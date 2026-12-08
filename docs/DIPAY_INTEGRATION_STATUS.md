@@ -4,7 +4,7 @@ Tanggal pemeriksaan: 9 Desember 2026
 
 ## Status saat ini
 
-Integrasi payment provider belum aktif pada source Biner. Di `src/index.js`, nilai `INTEGRATION_STATUS.depositProvider` masih `NOT_CONFIGURED`.
+Integrasi payment provider untuk invoice dan kredit saldo masih belum aktif. Di `src/index.js`, nilai `INTEGRATION_STATUS.depositProvider` masih `NOT_CONFIGURED`. Handler callback sekarang mengakui hanya event konektivitas `event: "test"` dengan HTTP 200; event pembayaran nyata tetap fail-closed HTTP 503.
 
 Endpoint User `POST /api/deposits` masih menjalankan alur internal: menerima deposit IDR dengan bukti transfer, membuat status PENDING, dan menunggu persetujuan Admin. Saldo tidak otomatis dikreditkan.
 
@@ -35,9 +35,12 @@ Untuk memasang melalui Cloudflare Dashboard: Workers & Pages → `biner` → Set
 - Seluruh 20 migrasi tercatat pada `d1_migrations` hingga `0020_trade_balance_snapshot.sql`.
 - Worker `biner` tersedia dan binding `DB` menunjuk ke D1 `biner-db`.
 - Workers.dev aktif pada `https://biner.premiumdigital-id.workers.dev`; preview URLs nonaktif.
-- Route callback `POST /api/dipay/callback` sudah terpasang di Worker tetapi masih fail-closed dan mengembalikan HTTP 503.
-- Pemeriksaan Cloudflare pada 9 Desember 2026 tidak menemukan zone `biner.my.id`, Worker Domain `biner.my.id`, atau Worker route untuk domain tersebut pada akun Cloudflare yang terhubung.
-- Domain kustom Biner belum dikonfigurasi.
+- Zone Cloudflare `biner.my.id` (ID `14bdf0d7d8a1d0a4cc70618c347eb0d6`) berstatus `active`.
+- Nameserver yang ditetapkan Cloudflare: `marty.ns.cloudflare.com` dan `sharon.ns.cloudflare.com`.
+- Custom Domain `biner.my.id` terpasang pada Worker `biner`, `enabled: true`, sertifikat TLS tercatat dengan ID `f64f715b-313d-4aa6-aadb-e45c9df54e29`.
+- DNS zone memiliki record AAAA proxied `100::`.
+- Worker versi 3 aktif 100% dengan binding `DB` tetap menunjuk ke D1 `biner-db`.
+- Secret Worker saat pemeriksaan masih kosong; `DIPAY_API_KEY` dan `DIPAY_SANDBOX_API_KEY` belum terpasang.
 
 ## Pemisahan dokumentasi produk
 
@@ -71,14 +74,21 @@ Setelah kontrak API dashboard tersedia:
 5. Sandbox diuji memakai key sandbox dan tombol simulasi bayar; transaksi sandbox tidak boleh mengkredit saldo produksi.
 
 URL callback Biner:
-`https://biner.premiumdigital-id.workers.dev/api/dipay/callback`
+`https://biner.my.id/api/dipay/callback`
 
-Endpoint saat ini mengembalikan HTTP 503 dengan kode `DIPAY_CALLBACK_NOT_CONFIGURED`, tidak memproses payload, dan tidak mengubah saldo. Jangan daftarkan sebagai callback aktif sebelum kontrak webhook produksi dan metode verifikasi signature dikonfirmasi Dipay.
+Status handler saat ini:
+- `POST` dengan payload `{ "event": "test" }` dijawab HTTP 200 (`{ "ok": true, "received": true, "event": "test" }`). Event uji ini tidak mengakses D1 dan tidak mengubah saldo atau ledger.
+- `POST` dengan event pembayaran nyata tetap dijawab HTTP 503 (`DIPAY_CALLBACK_NOT_CONFIGURED`) tanpa mengubah saldo sampai kontrak signature, invoice reference, nominal, dan mata uang diverifikasi.
+- Method selain POST dijawab HTTP 405.
 
-## Langkah pemeriksaan domain sebelum penautan
+Dipay harus diujikan ulang melalui tombol `Kirim callback uji` setelah URL ini disimpan. Lulus konektivitas tidak berarti pembayaran otomatis telah aktif.
 
-1. Tambahkan `biner.my.id` sebagai zone di akun Cloudflare Biner.
-2. Perbarui nameserver di registrar sesuai nameserver yang diberikan Cloudflare dan tunggu hingga status zone `active`.
-3. Setelah delegasi terverifikasi, tautkan hostname ke Worker `biner` sebagai custom domain atau Worker Domain, lalu uji HTTPS dan routing.
+## Status penautan domain
+
+- [x] Zone Cloudflare `biner.my.id` dibuat dan aktif.
+- [x] Nameserver Cloudflare ditetapkan: `marty.ns.cloudflare.com` dan `sharon.ns.cloudflare.com`.
+- [x] Custom Domain hostname `biner.my.id` ditautkan ke Worker `biner`.
+- [x] Cloudflare mengembalikan `enabled: true` untuk Worker Domain.
+- [ ] Pengujian browser HTTPS dan tombol callback Dipay perlu diulang dari sisi merchant untuk mengonfirmasi akses publik end-to-end.
 
 Automasi pemeriksaan domain berjalan setiap jam dan hanya akan memberi tahu pemilik ketika zone, nameserver, serta kesiapan penautan sudah terverifikasi.
