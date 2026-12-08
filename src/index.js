@@ -356,7 +356,7 @@ async function sessionForUser(env, userId, maxAgeSeconds = SESSION_SECONDS) {
   return token;
 }
 
-function base64UrlEncode(bytes) { return base64(bytes).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/g, ''); }
+function base64UrlEncode(bytes) { return base64(bytes).split('+').join('-').split('/').join('_').replace(/=+$/g, ''); }
 function base64UrlDecode(value) {
   const normalized = String(value || '').replace(/-/g, '+').replace(/_/g, '/');
   return fromBase64(normalized + '='.repeat((4 - normalized.length % 4) % 4));
