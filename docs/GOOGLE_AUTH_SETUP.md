@@ -53,4 +53,9 @@ The production D1 database `biner-db` has this migration applied and recorded as
 
 ## Current readiness
 
-The Google OAuth backend, login button, migration, and automated tests are in the repository. Production Google sign-in remains pending until the Client ID, Client Secret, and consent-screen setup are supplied and configured in Cloudflare. When these credentials are absent, the login button returns to Biner with an explanatory setup message rather than creating a session.
+- `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are installed as Cloudflare `secret_text` bindings on production Worker `biner`; credential values are intentionally not committed to this repository.
+- The OAuth client's registered redirect URI matches `https://biner.my.id/api/auth/google/callback`.
+- The Cloudflare zone `biner.my.id` is active and its apex hostname is attached to Worker `biner`.
+- Production D1 contains the `auth_identities` table, and migration `0021_google_auth_identities.sql` is recorded as applied (migration 21).
+- The Google Auth Platform screenshot supplied on 9 December 2026 displays a Testing / test-user access notice. Add the account used for practical testing under Google Auth Platform → Audience → Test users if Google blocks that account. Biner requests only the basic identity scopes `openid email profile`.
+- The production browser flow still needs a user-driven Google consent/login test. Cloudflare secret presence and database readiness have been verified, but an external tool cannot complete sign-in on the user's behalf.
