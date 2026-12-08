@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="440" viewBox="0 0 400 440" role="img" aria-labelledby="title desc">
+  <title id="title">BINER</title>
+  <desc id="desc">BINER monogram with three distinct accent strokes.</desc>
+  <text x="198" y="342" text-anchor="middle" font-family="Inter,Arial,Helvetica,sans-serif" font-size="330" font-weight="800" fill="#f8f9fc">B</text>
+  <path d="M70 382h260" stroke="#23c4cb" stroke-width="16" stroke-linecap="round"/>
+  <path d="M116 410h168" stroke="#1fa544" stroke-width="12" stroke-linecap="round"/>
+  <path d="M162 432h76" stroke="#e40035" stroke-width="8" stroke-linecap="round"/>
+</svg>
