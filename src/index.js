@@ -237,8 +237,9 @@ async function currentUser(request, env, cookieName = 'biner_session') {
   const token = parseCookie(request, cookieName);
   if (!token) return null;
   const tokenHash = await digest(token);
-  return await env.DB.prepare(`SELECT u.id, COALESCE(u.phone,u.display_name) AS email, u.phone, u.display_name, u.role, u.status, u.created_at, u.bank, u.account_number, u.account_name, u.is_verified
+  return await env.DB.prepare(`SELECT u.id, COALESCE(u.phone,ai.email,u.display_name) AS email, u.phone, u.display_name, u.role, u.status, u.created_at, u.bank, u.account_number, u.account_name, u.is_verified
     FROM sessions s JOIN users u ON u.id=s.user_id
+    LEFT JOIN auth_identities ai ON ai.user_id=u.id AND ai.provider='google'
     WHERE s.token_hash=? AND s.expires_at > ? AND u.status='ACTIVE' LIMIT 1`)
     .bind(tokenHash, new Date().toISOString()).first();
 }
