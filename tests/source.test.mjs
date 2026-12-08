@@ -102,15 +102,15 @@ test('Biner Admin retains wallet controls and Owner is limited to monitoring and
 
 test('Biner deployment stays isolated until Biner infrastructure is provisioned', async () => {
   const config = JSON.parse(await readFile(new URL('../wrangler.jsonc', import.meta.url), 'utf8'));
-  assert.equal(config.account_id, undefined);
+  assert.equal(config.account_id, '67d2069a9ae076d3ce63a9aca629ea8b');
   assert.equal(config.workers_dev, true);
-  assert.equal(config.preview_urls, true);
+  assert.equal(config.preview_urls, false);
   assert.equal(config.routes, undefined);
   assert.equal(config.observability.enabled, true);
   assert.equal(config.observability.logs.enabled, true);
   assert.equal(config.observability.traces.enabled, true);
   assert.equal(config.d1_databases[0].database_name, 'biner-db');
-  assert.equal(config.d1_databases[0].database_id, '00000000-0000-0000-0000-000000000000');
+  assert.equal(config.d1_databases[0].database_id, '25ca82bc-ff0a-48ef-8a53-71cfa9832485');
 });
 
 test('real-money integrations are explicitly not configured and API responses are not cacheable', () => {
