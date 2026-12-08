@@ -129,9 +129,10 @@ class FakeD1 {
         if (issued && issued.is_active === 1) { issued.use_count += 1; issued.last_used_at = args[0]; lastChanges = 1; }
         else if (!issued && [INVITE_HASH, SECOND_INVITE_HASH].includes(args[1])) { this.inviteUses += 1; lastChanges = 1; }
         else lastChanges = 0;
-      } else if (sql.startsWith('INSERT INTO users')) {
-        if (lastChanges === 1) {
-          const [id,email,phone,invite_code_used,display_name,password_hash] = args;
+      } else if (sql.startsWith('INSERT INTO users(id,email,phone,invite_code_used,display_name,password_hash) VALUES')) {
+        const [id,email,phone,invite_code_used,display_name,password_hash] = args;
+        const exists = this.users.some(row => row.phone === phone || row.email === email);
+        if (!exists) {
           this.users.push({
             id,email,phone,invite_code_used,display_name,password_hash,
             role:'user',status:'ACTIVE',created_at:new Date().toISOString()
@@ -185,7 +186,7 @@ test('registration creates an account, wallet, ledger, session, and a reusable l
   const DB = new FakeD1();
   const env = { DB };
   const response = await app.fetch(request('/api/auth/register', {
-    phone:'081234567890', password:'BinerTest!2026', inviteCode:INVITE
+    phone:'081234567890', password:'BinerTest!2026'
   }), env, {});
   assert.equal(response.status, 201);
   assert.match(response.headers.get('Set-Cookie') || '', /biner_session=.*HttpOnly; Secure/);
@@ -194,7 +195,7 @@ test('registration creates an account, wallet, ledger, session, and a reusable l
   assert.deepEqual(DB.wallets.map(row => row.asset), ['USDT','IDR','BTC','ETH','HT','TEST']);
   assert.equal(DB.ledger.length, 0);
   assert.equal(DB.sessions.length, 1);
-  assert.equal(DB.inviteUses, 1);
+  assert.equal(DB.inviteUses, 0);
 
   const cookie = response.headers.get('Set-Cookie').split(';')[0];
   const me = await app.fetch(request('/api/auth/me', undefined, { Cookie:cookie }), env, {});
@@ -208,36 +209,29 @@ test('registration creates an account, wallet, ledger, session, and a reusable l
   assert.equal(DB.sessions.length, 2);
 });
 
-test('only ibiner and binerlive are accepted after case and whitespace normalisation', async () => {
+test('registration no longer requires invitation codes and ignores legacy invite fields', async () => {
   const DB = new FakeD1();
   const env = { DB };
   const first = await app.fetch(request('/api/auth/register', {
-    phone:'081234567890', password:'BinerTest!2026', inviteCode:' BINERLIVE '
+    phone:'081234567890', password:'BinerTest!2026'
   }), env, {});
   assert.equal(first.status, 201);
   const second = await app.fetch(request('/api/auth/register', {
-    phone:'081234567891', password:'BinerTest!2026', inviteCode:' IBINER '
+    phone:'081234567891', password:'BinerTest!2026', inviteCode:'NOT-A-REAL-CODE'
   }), env, {});
   assert.equal(second.status, 201);
-  assert.equal(DB.inviteUses, 2);
+  assert.equal(DB.inviteUses, 0);
   assert.equal(DB.users.length, 2);
   assert.equal(DB.wallets.length, 12);
 
-  const revoked = await app.fetch(request('/api/auth/register', {
-    phone:'081234567892', password:'BinerTest!2026', inviteCode:' BINERLINE '
+  const duplicate = await app.fetch(request('/api/auth/register', {
+    phone:'081234567890', password:'AnotherPass!2026'
   }), env, {});
-  assert.equal(revoked.status, 403);
-  assert.equal((await revoked.json()).error.code, 'INVALID_INVITE_CODE');
-
-  const legacy = await app.fetch(request('/api/auth/register', {
-    phone:'081234567893', password:'BinerTest!2026', inviteCode:LEGACY_INVITE
-  }), env, {});
-  assert.equal(legacy.status, 403);
-  assert.equal((await legacy.json()).error.code, 'INVALID_INVITE_CODE');
+  assert.equal(duplicate.status, 409);
+  assert.equal((await duplicate.json()).error.code, 'PHONE_EXISTS');
   assert.equal(DB.users.length, 2);
-  assert.equal(DB.inviteUses, 2);
 });
-
+ 
 test('Admin and Owner credentials establish separate role-validated sessions', async () => {
   const DB = new FakeD1();
   const env = {
@@ -305,8 +299,9 @@ test('Admin invitation API is locked to the two-code whitelist and cannot issue 
   const legacy = await app.fetch(request('/api/auth/register', {
     phone:'089999900001', password:'BinerQA!2026', inviteCode:LEGACY_INVITE
   }), env, {});
-  assert.equal(legacy.status, 403);
-  assert.equal((await legacy.json()).error.code, 'INVALID_INVITE_CODE');
+  assert.equal(legacy.status, 201);
+  assert.equal((await legacy.json()).user.role, 'user');
+  assert.equal(DB.inviteUses, 0);
 
   const ownerLogin = await app.fetch(request('/api/owner/login', {
     username:env.OWNER_USERNAME, password:env.OWNER_PASSWORD
