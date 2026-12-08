@@ -6,7 +6,7 @@ Google is an additional User authentication method. Existing WhatsApp + password
 
 Register this exact Authorized redirect URI in the Google Cloud OAuth client:
 
-\`https://biner.my.id/api/auth/google/callback\`
+`https://biner.my.id/api/auth/google/callback`
 
 No JavaScript origin is required for this server-side authorization-code flow.
 
@@ -22,34 +22,34 @@ Google's authorization-code flow uses a state value to mitigate request forgery 
 
 ## Cloudflare Worker secrets
 
-In Cloudflare Dashboard → Workers & Pages → \`biner\` → Settings → Variables and Secrets, add:
+In Cloudflare Dashboard → Workers & Pages → `biner` → Settings → Variables and Secrets, add:
 
 | Name | Type | Value |
 |---|---|---|
-| \`GOOGLE_CLIENT_ID\` | Secret | OAuth Client ID copied from Google Cloud Console |
-| \`GOOGLE_CLIENT_SECRET\` | Secret | OAuth Client Secret copied from Google Cloud Console |
-| \`GOOGLE_REDIRECT_URI\` | Variable or Secret | \`https://biner.my.id/api/auth/google/callback\` |
+| `GOOGLE_CLIENT_ID` | Secret | OAuth Client ID copied from Google Cloud Console |
+| `GOOGLE_CLIENT_SECRET` | Secret | OAuth Client Secret copied from Google Cloud Console |
+| `GOOGLE_REDIRECT_URI` | Variable or Secret | `https://biner.my.id/api/auth/google/callback` |
 
-The redirect URI defaults to the value above if \`GOOGLE_REDIRECT_URI\` is omitted. The two Google client credentials are required to activate the login flow. Never put the Client Secret in source code, a public environment variable, GitHub, or the browser.
+The redirect URI defaults to the value above if `GOOGLE_REDIRECT_URI` is omitted. The two Google client credentials are required to activate the login flow. Never put the Client Secret in source code, a public environment variable, GitHub, or the browser.
 
 ## Biner implementation
 
-- Start endpoint: \`GET /api/auth/google/start\`
-- Callback endpoint: \`GET /api/auth/google/callback\`
-- Scopes: \`openid email profile\`
+- Start endpoint: `GET /api/auth/google/start`
+- Callback endpoint: `GET /api/auth/google/callback`
+- Scopes: `openid email profile`
 - Grant: authorization code with PKCE S256
 - Request validation: state, nonce, and PKCE verifier are stored in Secure, HttpOnly, SameSite=Lax cookies.
 - ID token validation: Google discovery metadata, RS256 signature against Google's rotating JWKS, issuer, audience, authorized presenter, expiration, issued-at, nonce, subject, and verified email.
-- Google account primary identity: stable Google \`sub\` claim, not email.
-- Account persistence: \`auth_identities\` table, linked to a normal Biner User and standard wallet rows.
-- User role: Google-created accounts are always created as \`user\`; Google sign-in cannot create Admin or Owner accounts.
+- Google account primary identity: stable Google `sub` claim, not email.
+- Account persistence: `auth_identities` table, linked to a normal Biner User and standard wallet rows.
+- User role: Google-created accounts are always created as `user`; Google sign-in cannot create Admin or Owner accounts.
 - Existing WhatsApp/password accounts are not silently linked based only on matching email. The user can continue using either sign-in method independently until an authenticated account-linking flow is implemented.
 
 ## Database
 
-Migration: \`0021_google_auth_identities.sql\`
+Migration: `0021_google_auth_identities.sql`
 
-The production D1 database \`biner-db\` has this migration applied and recorded as migration 21. It creates the Google identity mapping table with uniqueness constraints on provider + subject and provider + user.
+The production D1 database `biner-db` has this migration applied and recorded as migration 21. It creates the Google identity mapping table with uniqueness constraints on provider + subject and provider + user.
 
 ## Current readiness
 
