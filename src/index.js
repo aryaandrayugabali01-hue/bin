@@ -6,8 +6,6 @@ import { STATIC_ASSETS_CORE } from './static-assets-core.js';
 import { STATIC_ASSETS_EXTRA } from './static-assets-extra.js';
 
 const ASSETS = ['USDT', 'IDR', 'BTC', 'ETH', 'HT', 'TEST'];
-const INVITE_CODE_WHITELIST = Object.freeze(['ibiner', 'binerlive']);
-const INVITE_CODE_SET = new Set(INVITE_CODE_WHITELIST);
 const LEVERAGE_OPTIONS = Object.freeze([5, 10, 20, 40, 80, 160]);
 const SHARIA_EXCHANGE_RATES_IDR = Object.freeze({ HT: 13000 });
 const UNIT = 100000000;
@@ -534,14 +532,8 @@ async function routeApi(request, env, ctx) {
     const body = await readJson(request);
     const phone = normalizePhone(body.phone);
     const password = String(body.password || '');
-    const inviteCode = String(body.inviteCode || '').trim().toLowerCase().slice(0, 80);
     if (!/^0[0-9]{9,15}$/.test(phone)) return fail('Format nomor WhatsApp tidak valid. Gunakan nomor aktif dengan kode negara Indonesia atau awalan 08.');
     if (password.length < 6 || password.length > 128) return fail('Password harus terdiri dari 6 sampai 128 karakter.');
-    if (!inviteCode) return fail('Kode undangan wajib diisi.');
-    if (!INVITE_CODE_SET.has(inviteCode)) return fail('Kode undangan tidak tersedia. Gunakan ibiner atau binerlive.', 403, 'INVALID_INVITE_CODE');
-    const inviteHash = await digest(inviteCode);
-    const invitation = await env.DB.prepare('SELECT code_hash FROM invite_codes WHERE code_hash=? AND is_active=1 LIMIT 1').bind(inviteHash).first();
-    if (!invitation) return fail('Kode undangan tidak terdaftar atau sudah tidak aktif.', 403, 'INVALID_INVITE_CODE');
     const existing = await env.DB.prepare('SELECT id FROM users WHERE phone=? LIMIT 1').bind(phone).first();
     if (existing) return fail('Nomor WhatsApp sudah terdaftar.', 409, 'PHONE_EXISTS');
     const passwordHash = await hashPassword(password);
@@ -549,16 +541,14 @@ async function routeApi(request, env, ctx) {
     const displayName = phone;
     const internalEmail = 'wa-' + phone.replace(/[^0-9]/g, '') + '@internal.biner.invalid';
     try {
-      const now = new Date().toISOString();
       const statements = [
-        env.DB.prepare("UPDATE invite_codes SET use_count=use_count+1,last_used_at=? WHERE code_hash=? AND is_active=1").bind(now, inviteHash),
-        env.DB.prepare('INSERT INTO users(id,email,phone,invite_code_used,display_name,password_hash) SELECT ?,?,?,?,?,? WHERE changes()=1')
-          .bind(userId, internalEmail, phone, inviteHash, displayName, passwordHash)
+        env.DB.prepare('INSERT INTO users(id,email,phone,display_name,password_hash) VALUES(?,?,?,?,?)')
+          .bind(userId, internalEmail, phone, displayName, passwordHash)
       ];
       for (const asset of ASSETS) statements.push(env.DB.prepare('INSERT INTO wallets(user_id,asset,available_units,locked_units) SELECT ?,?,0,0 WHERE EXISTS(SELECT 1 FROM users WHERE id=?)').bind(userId, asset, userId));
-      statements.push(env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) SELECT ?,?,'USER_REGISTERED','USER',?,? WHERE EXISTS(SELECT 1 FROM users WHERE id=?)").bind(uuid(), userId, userId, JSON.stringify({ phone, inviteCodeHash: inviteHash, request: auditRequestContext(request) }), userId));
+      statements.push(env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) SELECT ?,?,'USER_REGISTERED','USER',?,? WHERE EXISTS(SELECT 1 FROM users WHERE id=?)").bind(uuid(), userId, userId, JSON.stringify({ phone, registrationMethod: 'password', request: auditRequestContext(request) }), userId));
       const registrationBatch = await env.DB.batch(statements);
-      if (!(registrationBatch[1]?.meta?.changes > 0)) return fail('Kode undangan tidak terdaftar atau sudah dinonaktifkan.', 403, 'INVALID_INVITE_CODE');
+      if (!(registrationBatch[0]?.meta?.changes > 0)) throw new Error('User registration insert did not complete.');
     } catch (error) {
       if (String(error).toLowerCase().includes('unique')) return fail('Nomor WhatsApp sudah terdaftar.', 409, 'PHONE_EXISTS');
       throw error;
@@ -1463,15 +1453,6 @@ async function routeApi(request, env, ctx) {
     if(path.startsWith('/api/owner/deposits/')&&path.endsWith('/proof')&&method==='GET'){requireRole(user,['owner']);const id=path.split('/')[4];if(!/^[0-9a-f-]{36}$/i.test(id))return fail('ID deposit tidak valid.',400);const p=await env.DB.prepare("SELECT proof_data_url,status FROM deposit_requests WHERE id=? AND status='APPROVED' LIMIT 1").bind(id).first();if(!p?.proof_data_url)return fail('Bukti transfer tidak ditemukan atau deposit belum disetujui.',404,'PROOF_NOT_FOUND');await audit(env,user,'DEPOSIT_PROOF_VIEWED','DEPOSIT',id,{scope:'owner',status:p.status},request);return json({ok:true,status:p.status,proofDataUrl:p.proof_data_url});}
     if(path.startsWith('/api/owner/withdrawals/')&&path.endsWith('/proof')&&method==='GET'){requireRole(user,['owner']);const id=path.split('/')[4];if(!/^[0-9a-f-]{36}$/i.test(id))return fail('ID withdrawal tidak valid.',400);const p=await env.DB.prepare("SELECT payout_proof_data_url,status,payout_proof_uploaded_at FROM withdrawal_requests WHERE id=? AND status='APPROVED' LIMIT 1").bind(id).first();if(!p?.payout_proof_data_url)return fail('Bukti pengiriman withdrawal belum diunggah.',404,'PROOF_NOT_FOUND');await audit(env,user,'WITHDRAWAL_PAYOUT_PROOF_VIEWED','WITHDRAWAL',id,{scope:'owner',status:p.status},request);return json({ok:true,status:p.status,uploadedAt:p.payout_proof_uploaded_at,proofDataUrl:p.payout_proof_data_url});}
     if(path.startsWith('/api/admin/users/')&&path.endsWith('/status')&&method==='POST'){requireRole(user,['admin']);const id=path.split('/')[4];const body=await readJson(request);const status=String(body.status||'').toUpperCase();if(!/^[0-9a-f-]{36}$/i.test(id)||!['ACTIVE','FROZEN'].includes(status))return fail('Status pengguna tidak valid.',400,'INVALID_USER_STATUS');const target=await env.DB.prepare('SELECT id,role,status FROM users WHERE id=? LIMIT 1').bind(id).first();if(!target)return fail('Pengguna tidak ditemukan.',404,'USER_NOT_FOUND');if(target.id===user.id||target.role!=='user')return fail('Admin hanya dapat mengubah status akun User.',403,'ROLE_CHANGE_FORBIDDEN');if(target.status!==status){await env.DB.prepare("UPDATE users SET status=?,updated_at=? WHERE id=? AND role='user'").bind(status,new Date().toISOString(),id).run();await audit(env,user,status==='FROZEN'?'USER_FROZEN':'USER_UNFROZEN','USER',id,{previousStatus:target.status,status},request);}return json({ok:true,status,changed:target.status!==status});}
-    if (path === '/api/admin/invites' && method === 'GET') {
-      requireRole(user, ['admin']);
-      const rows = await env.DB.prepare('SELECT id,is_active,use_count,created_at,last_used_at FROM invite_codes ORDER BY created_at DESC LIMIT 100').all();
-      return json({ ok: true, invites: rows.results || [], allowedCodes: INVITE_CODE_WHITELIST, invitationManagementLocked: true });
-    }
-    if (path === '/api/admin/invites' && method === 'POST') {
-      requireRole(user, ['admin']);
-      return fail('Pembuatan kode undangan dikunci. Hanya ibiner dan binerlive yang berlaku.', 403, 'INVITATION_WHITELIST_LOCKED');
-    }
     if(path==='/api/owner/admins'&&method==='GET'){
       requireRole(user,['owner']);
       const rows=await env.DB.prepare("SELECT id,display_name,status,created_at,email FROM users WHERE role='admin' ORDER BY created_at DESC").all();
