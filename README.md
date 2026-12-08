@@ -2,14 +2,15 @@
 
 BINER is a mobile-first digital-asset wallet and sandbox trading application built with Cloudflare Workers and D1. This repository is the Biner-branded continuation of source code copied from the private Nexus repository.
 
-## Current status — 9 December 2026
+## Current status — 8 December 2026
 
-- Source migration: the Biner-branded codebase is present in this repository. It contains Biner-specific UI, assets, migration, and configuration changes; do not replace it wholesale with the Nexus tree.
-- Database: the existing Cloudflare D1 database `biner-db` is present and its schema is initialized. All 20 migrations, through `0020_trade_balance_snapshot.sql`, are recorded as applied.
-- Production runtime: no Cloudflare Worker named `biner` is currently present in the connected account. No public Biner custom domain/zone is configured there, so the app is not verified as publicly deployed.
+- Source migration: Biner-branded source, tests, UI, assets, and independent Cloudflare configuration are in this repository.
+- Database: the existing Cloudflare D1 database `biner-db` is initialized. All 20 migrations, through `0020_trade_balance_snapshot.sql`, are recorded as applied.
+- Worker: the separate Cloudflare Worker `biner` is deployed and bound to `biner-db`. The Workers.dev subdomain is enabled at `https://biner.premiumdigital-id.workers.dev`. A Biner custom domain/zone has not been configured. External HTTP smoke testing remains unverified.
+- Callback: `POST /api/dipay/callback` exists in fail-closed mode and returns HTTP 503; it cannot change balances while the provider contract is unverified.
 - Trading: sandbox simulation only. Orders are not sent to a broker or exchange.
-- Deposits: the inherited flow records IDR deposit requests and requires Admin approval before crediting the internal ledger. No external payment gateway is active yet.
-- Dipay: integration is pending confirmation of the exact enabled Dipay product, credential type, request schema, and notification-signature verification. Provider credentials must be stored as Worker Secrets, never committed to this repository.
+- Deposits: the inherited IDR flow still requires Admin approval before crediting the internal ledger. Automatic Dipay invoice/payment processing is not active.
+- Dipay: the dashboard screenshot identifies the `dipayuk.com` API-key family, but its base URL, create-invoice schema, webhook payload, and production signature formula are still unknown. Keep credentials in Worker Secrets, not source code.
 
 ## Features
 
