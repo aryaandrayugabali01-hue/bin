@@ -2,6 +2,8 @@ import { APP_HTML } from './ui.js';
 import { MOU_TEMPLATE_HTML, MOU_TEMPLATE_CLIENT_SCRIPT } from './mou-template.js';
 import { getLiveMarketSnapshot, getLiveTradeMarketData } from './market-data.js';
 import { isTradeQuoteWithinTolerance } from './trade-quote.js';
+import { STATIC_ASSETS_CORE } from './static-assets-core.js';
+import { STATIC_ASSETS_EXTRA } from './static-assets-extra.js';
 
 const ASSETS = ['USDT', 'IDR', 'BTC', 'ETH', 'HT', 'TEST'];
 const INVITE_CODE_WHITELIST = Object.freeze(['ibiner', 'binerlive']);
@@ -1515,6 +1517,13 @@ export default {
       if (url.pathname.startsWith('/api/')) return await routeApi(request, env, ctx);
       if (url.pathname === '/favicon.svg') return response(FAVICON, 200, { 'Content-Type': 'image/svg+xml' });
       if (url.pathname === '/manifest.webmanifest') return response(MANIFEST, 200, { 'Content-Type': 'application/manifest+json' });
+      const staticAsset = STATIC_ASSETS_CORE[url.pathname] || STATIC_ASSETS_EXTRA[url.pathname];
+      if (staticAsset) {
+        const binary = atob(staticAsset.data);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        return response(bytes, 200, { 'Content-Type': staticAsset.type, 'Cache-Control': 'public, max-age=86400' });
+      }
       const pagePath=url.pathname.replace(/\/+$/,'')||'/';
       const mouPage = pagePath.match(/^\/mou\/([0-9a-f-]{36})$/i);
       if (mouPage) {
