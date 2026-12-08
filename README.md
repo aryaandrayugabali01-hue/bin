@@ -16,7 +16,7 @@ BINER is a mobile-first digital-asset wallet and sandbox trading application bui
 ## Features
 
 - WhatsApp number and password registration/login without invitation codes.
-- Google OAuth registration/login using the verified Google account identity. Configure `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and the exact redirect URI before enabling it; see [Google Auth Setup](docs/GOOGLE_AUTH_SETUP.md).
+- Google OAuth registration/login using the verified Google account identity. Production Worker secrets are configured; see [Google Auth Setup](docs/GOOGLE_AUTH_SETUP.md) for the redirect URI and consent-screen testing state.
 - Invitation-code records are retained for audit history only; all eight existing records are inactive and registration ignores legacy invite fields.
 - Separate User, Admin, and Owner sessions and portals.
 - Multi-asset wallet, append-only ledger, exchange, and simulated Long/Short trades.
@@ -45,7 +45,7 @@ Run `npm run check` and `npm test` to validate the source.
 
 ## Cloudflare configuration
 
-`wrangler.jsonc` targets Worker `biner`, the connected Cloudflare account, and the existing `biner-db` D1 UUID. The Worker is deployed with the `DB` binding. Workers.dev is enabled and preview URLs are disabled; no Biner custom-domain route is configured.
+`wrangler.jsonc` targets Worker `biner`, the connected Cloudflare account, and the existing `biner-db` D1 UUID. The Worker is deployed with the `DB` binding. Workers.dev is enabled and preview URLs are disabled. The active Cloudflare zone has the apex custom domain `biner.my.id` attached to Worker `biner`.
 
 The GitHub Actions workflow runs validation only. The Worker was deployed separately through the Cloudflare account API; GitHub pushes do not automatically deploy it.
 
