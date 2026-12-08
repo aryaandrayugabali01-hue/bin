@@ -6,7 +6,8 @@ BINER is a mobile-first digital-asset wallet and sandbox trading application bui
 
 - Source migration: Biner-branded source, tests, UI, assets, and independent Cloudflare configuration are in this repository.
 - Database: the existing Cloudflare D1 database `biner-db` is initialized. All 20 migrations, through `0020_trade_balance_snapshot.sql`, are recorded as applied.
-- Worker: Cloudflare Worker `biner` is deployed and bound to `biner-db`. Workers.dev URL: `https://biner.premiumdigital-id.workers.dev`. No Biner custom-domain route is configured.
+- Worker: Cloudflare Worker `biner` is deployed and bound to `biner-db`. Workers.dev URL: `https://biner.premiumdigital-id.workers.dev`.
+- Domain: Cloudflare zone `biner.my.id` was created in the connected account on 9 December 2026 (zone ID `14bdf0d7d8a1d0a4cc70618c347eb0d6`) but remains `pending`. Assigned nameservers: `marty.ns.cloudflare.com` and `sharon.ns.cloudflare.com`. Cloudflare reports the previous nameservers as `ns1.idwebhost.id` and `ns2.idwebhost.id`. Registrar delegation has not yet been updated/verified, so no custom domain is attached.
 - Callback: `POST /api/dipay/callback` is deployed fail-closed and returns HTTP 503 without changing balances until the actual provider signature contract is implemented.
 - Trading: sandbox simulation only. Orders are not sent to a broker or exchange.
 - Deposits: the current IDR flow still requires Admin approval. Automatic Dipay invoice/payment processing is not active.
