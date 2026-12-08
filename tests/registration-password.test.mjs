@@ -25,7 +25,7 @@ test('registration creates a user, wallet rows, and an audit record', () => {
   const handler = registrationHandler();
   assert.match(handler, /INSERT INTO users\(id,email,phone,display_name,password_hash\) VALUES\(\?,\?,\?,\?,\?\)/);
   assert.match(handler, /INSERT INTO wallets\(user_id,asset,available_units,locked_units\)/);
-  assert.match(handler, /USER_REGISTERED/);
+  assert.match(handler, /USER_REGISTERED/);\n  assert.match(handler, /\\.bind\\(userId, internalEmail, phone, '', displayName, passwordHash\\)/);
   assert.match(handler, /registrationMethod: 'password'/);
 });
 
