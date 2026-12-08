@@ -13,6 +13,8 @@ const MAX_UNITS = 1000000000000000;
 const SESSION_SECONDS = 60 * 60 * 24 * 7;
 const PASSWORD_HASH_ITERATIONS = 100000;
 let usdtIdrCache = null;
+let googleOidcConfigCache = null;
+let googleJwksCache = null;
 async function getLiveUsdtIdrRate() {
   const now = Date.now();
   const previous = usdtIdrCache;
@@ -352,6 +354,158 @@ async function sessionForUser(env, userId, maxAgeSeconds = SESSION_SECONDS) {
   await env.DB.prepare('INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (?,?,?)').bind(tokenHash, userId, expiresAt).run();
   return token;
 }
+
+function base64UrlEncode(bytes) { return base64(bytes).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/g, ''); }
+function base64UrlDecode(value) {
+  const normalized = String(value || '').replace(/-/g, '+').replace(/_/g, '/');
+  return fromBase64(normalized + '='.repeat((4 - normalized.length % 4) % 4));
+}
+function randomOAuthToken(size = 32) { return base64UrlEncode(crypto.getRandomValues(new Uint8Array(size))); }
+function googleCookie(name, value, maxAge = 600) {
+  return name + '=' + encodeURIComponent(value) + '; Path=/api/auth/google; HttpOnly; Secure; SameSite=Lax; Max-Age=' + maxAge;
+}
+function clearGoogleCookies() {
+  return ['biner_google_state','biner_google_nonce','biner_google_verifier'].map(name =>
+    name + '=; Path=/api/auth/google; HttpOnly; Secure; SameSite=Lax; Max-Age=0');
+}
+function redirectWithCookies(location, cookies = []) {
+  const headers = new Headers({ Location: location, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
+  for (const cookie of cookies) headers.append('Set-Cookie', cookie);
+  return new Response(null, { status: 302, headers });
+}
+async function getGoogleOidcConfig() {
+  if (googleOidcConfigCache && googleOidcConfigCache.expiresAt > Date.now()) return googleOidcConfigCache.value;
+  const response = await fetch('https://accounts.google.com/.well-known/openid-configuration', {
+    headers: { Accept: 'application/json' }, cache: 'no-store'
+  });
+  if (!response.ok) throw new Error('Google OpenID discovery unavailable.');
+  const data = await response.json();
+  if (data.issuer !== 'https://accounts.google.com' ||
+      data.authorization_endpoint !== 'https://accounts.google.com/o/oauth2/v2/auth' ||
+      data.token_endpoint !== 'https://oauth2.googleapis.com/token' ||
+      !String(data.jwks_uri || '').startsWith('https://www.googleapis.com/oauth2/v3/certs')) {
+    throw new Error('Google OpenID discovery metadata is not trusted.');
+  }
+  googleOidcConfigCache = { value: data, expiresAt: Date.now() + 10 * 60 * 1000 };
+  return data;
+}
+async function getGoogleJwks(jwksUri, refresh = false) {
+  if (!refresh && googleJwksCache && googleJwksCache.expiresAt > Date.now()) return googleJwksCache.value;
+  const response = await fetch(jwksUri, { headers: { Accept: 'application/json' }, cache: 'no-store' });
+  if (!response.ok) throw new Error('Google signing keys are unavailable.');
+  const data = await response.json();
+  if (!Array.isArray(data.keys) || !data.keys.length) throw new Error('Google signing keys are invalid.');
+  googleJwksCache = { value: data, expiresAt: Date.now() + 30 * 60 * 1000 };
+  return data;
+}
+async function verifyGoogleIdToken(idToken, expectedNonce, clientId, discovery) {
+  if (typeof idToken !== 'string' || idToken.length > 16384) throw new Error('Google ID token is invalid.');
+  const parts = idToken.split('.');
+  if (parts.length !== 3) throw new Error('Google ID token format is invalid.');
+  const header = JSON.parse(new TextDecoder().decode(base64UrlDecode(parts[0])));
+  const claims = JSON.parse(new TextDecoder().decode(base64UrlDecode(parts[1])));
+  if (header.alg !== 'RS256' || !header.kid) throw new Error('Google ID token algorithm is not allowed.');
+  let keys = await getGoogleJwks(discovery.jwks_uri);
+  let jwk = keys.keys.find(key => key.kid === header.kid && key.kty === 'RSA' && (!key.alg || key.alg === 'RS256') && (!key.use || key.use === 'sig'));
+  if (!jwk) {
+    keys = await getGoogleJwks(discovery.jwks_uri, true);
+    jwk = keys.keys.find(key => key.kid === header.kid && key.kty === 'RSA' && (!key.alg || key.alg === 'RS256') && (!key.use || key.use === 'sig'));
+  }
+  if (!jwk) throw new Error('Google signing key was not found.');
+  const publicKey = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+  const verified = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', publicKey, base64UrlDecode(parts[2]), new TextEncoder().encode(parts[0] + '.' + parts[1]));
+  if (!verified) throw new Error('Google ID token signature is invalid.');
+  const now = Math.floor(Date.now() / 1000);
+  const audienceOk = typeof claims.aud === 'string' ? claims.aud === clientId : Array.isArray(claims.aud) && claims.aud.includes(clientId);
+  if (!['https://accounts.google.com','accounts.google.com'].includes(claims.iss) ||
+      !audienceOk || (claims.azp && claims.azp !== clientId) ||
+      !Number.isFinite(Number(claims.exp)) || Number(claims.exp) <= now ||
+      !Number.isFinite(Number(claims.iat)) || Number(claims.iat) > now + 60 ||
+      !constantTimeEqual(claims.nonce || '', expectedNonce) ||
+      !String(claims.sub || '').trim() || !String(claims.email || '').trim() ||
+      !(claims.email_verified === true || claims.email_verified === 'true')) {
+    throw new Error('Google ID token claims did not pass validation.');
+  }
+  return claims;
+}
+function googleLoginErrorRedirect(request, reason) {
+  const target = new URL('/?auth=login&google_error=' + encodeURIComponent(reason), request.url);
+  return redirectWithCookies(target.href, clearGoogleCookies());
+}
+async function beginGoogleLogin(request, env) {
+  const clientId = String(env.GOOGLE_CLIENT_ID || '').trim();
+  const clientSecret = String(env.GOOGLE_CLIENT_SECRET || '').trim();
+  if (!clientId || !clientSecret) return googleLoginErrorRedirect(request, 'not_configured');
+  const redirectUri = String(env.GOOGLE_REDIRECT_URI || 'https://biner.my.id/api/auth/google/callback').trim();
+  const state = randomOAuthToken(32), nonce = randomOAuthToken(32), verifier = randomOAuthToken(48);
+  const challenge = base64UrlEncode(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
+  const discovery = await getGoogleOidcConfig();
+  const authorization = new URL(discovery.authorization_endpoint);
+  authorization.searchParams.set('client_id', clientId);
+  authorization.searchParams.set('redirect_uri', redirectUri);
+  authorization.searchParams.set('response_type', 'code');
+  authorization.searchParams.set('scope', 'openid email profile');
+  authorization.searchParams.set('state', state);
+  authorization.searchParams.set('nonce', nonce);
+  authorization.searchParams.set('code_challenge', challenge);
+  authorization.searchParams.set('code_challenge_method', 'S256');
+  authorization.searchParams.set('prompt', 'select_account');
+  return redirectWithCookies(authorization.href, [
+    googleCookie('biner_google_state', state), googleCookie('biner_google_nonce', nonce), googleCookie('biner_google_verifier', verifier)
+  ]);
+}
+async function completeGoogleLogin(request, env) {
+  const url = new URL(request.url);
+  const state = url.searchParams.get('state') || '', code = url.searchParams.get('code') || '';
+  const savedState = parseCookie(request, 'biner_google_state');
+  const nonce = parseCookie(request, 'biner_google_nonce');
+  const verifier = parseCookie(request, 'biner_google_verifier');
+  if (url.searchParams.get('error')) return googleLoginErrorRedirect(request, 'cancelled');
+  if (!code || !state || !savedState || !nonce || !verifier || !constantTimeEqual(state, savedState)) return googleLoginErrorRedirect(request, 'state');
+  const clientId = String(env.GOOGLE_CLIENT_ID || '').trim(), clientSecret = String(env.GOOGLE_CLIENT_SECRET || '').trim();
+  const redirectUri = String(env.GOOGLE_REDIRECT_URI || 'https://biner.my.id/api/auth/google/callback').trim();
+  if (!clientId || !clientSecret) return googleLoginErrorRedirect(request, 'not_configured');
+  try {
+    const discovery = await getGoogleOidcConfig();
+    const tokenResponse = await fetch(discovery.token_endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
+      body: new URLSearchParams({ code, client_id: clientId, client_secret: clientSecret, redirect_uri: redirectUri, grant_type: 'authorization_code', code_verifier: verifier })
+    });
+    const tokenData = await tokenResponse.json();
+    if (!tokenResponse.ok || !tokenData.id_token) throw new Error('Google authorization code exchange failed.');
+    const claims = await verifyGoogleIdToken(tokenData.id_token, nonce, clientId, discovery);
+    const subject = String(claims.sub), email = String(claims.email).trim().toLowerCase().slice(0, 254);
+    const now = new Date().toISOString();
+    const selectIdentity = () => env.DB.prepare('SELECT ai.id AS identity_id, ai.user_id, ai.email AS provider_email, u.display_name, u.role, u.status FROM auth_identities ai JOIN users u ON u.id=ai.user_id WHERE ai.provider=? AND ai.provider_subject=? LIMIT 1').bind('google', subject).first();
+    let identity = await selectIdentity();
+    if (!identity) {
+      const fingerprint = (await digest('google:' + subject)).replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 32);
+      const internalEmail = 'google-' + fingerprint + '@internal.biner.invalid';
+      const displayName = String(claims.name || email.split('@')[0] || 'Google User').trim().slice(0, 120);
+      const newUserId = uuid();
+      const statements = [
+        env.DB.prepare("INSERT OR IGNORE INTO users(id,email,phone,display_name,password_hash,role,status) VALUES(?,?,NULL,?,'oauth$google','user','ACTIVE')").bind(newUserId, internalEmail, displayName),
+        env.DB.prepare("INSERT OR IGNORE INTO auth_identities(id,provider,provider_subject,user_id,email,created_at,last_login_at) SELECT ?, 'google', ?, id, ?, ?, ? FROM users WHERE email=?").bind(uuid(), subject, email, now, now, internalEmail)
+      ];
+      for (const asset of ASSETS) statements.push(env.DB.prepare("INSERT OR IGNORE INTO wallets(user_id,asset,available_units,locked_units) SELECT user_id,?,0,0 FROM auth_identities WHERE provider='google' AND provider_subject=?").bind(asset, subject));
+      statements.push(env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) SELECT ?,user_id,'USER_REGISTERED','USER',?,? FROM auth_identities WHERE provider='google' AND provider_subject=?").bind(uuid(), newUserId, JSON.stringify({ registrationMethod: 'google', providerEmail: email, request: auditRequestContext(request) }), subject));
+      await env.DB.batch(statements);
+      identity = await selectIdentity();
+    } else {
+      await env.DB.prepare('UPDATE auth_identities SET email=?,last_login_at=? WHERE id=?').bind(email, now, identity.identity_id).run();
+    }
+    if (!identity || identity.status !== 'ACTIVE' || identity.role !== 'user') return googleLoginErrorRedirect(request, 'account_unavailable');
+    await audit(env, { id: identity.user_id, role: 'user' }, 'GOOGLE_LOGIN', 'AUTH_IDENTITY', identity.identity_id, { providerEmail: email }, request);
+    const session = await sessionForUser(env, identity.user_id);
+    const headers = new Headers({ Location: new URL('/', request.url).href, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
+    for (const cookie of clearGoogleCookies()) headers.append('Set-Cookie', cookie);
+    headers.append('Set-Cookie', sessionCookie(session));
+    return new Response(null, { status: 302, headers });
+  } catch (error) {
+    return googleLoginErrorRedirect(request, 'failed');
+  }
+}
 function constantTimeEqual(left, right) {
   const a = new TextEncoder().encode(String(left ?? ''));
   const b = new TextEncoder().encode(String(right ?? ''));
@@ -452,6 +606,14 @@ async function routeApi(request, env, ctx) {
     // Payment notifications remain fail-closed until their production
     // signature, invoice reference, amount, and currency contract is verified.
     return json({ ok: false, error: { code: 'DIPAY_CALLBACK_NOT_CONFIGURED', message: 'Verifikasi notifikasi pembayaran belum dikonfigurasi. Tidak ada saldo yang diubah.' } }, 503);
+  }
+
+  if (path === '/api/auth/google/start' && method === 'GET') {
+    try { return await beginGoogleLogin(request, env); }
+    catch (error) { return googleLoginErrorRedirect(request, 'unavailable'); }
+  }
+  if (path === '/api/auth/google/callback' && method === 'GET') {
+    return await completeGoogleLogin(request, env);
   }
 
   const publicMouSign = path.match(/^\/api\/public\/mous\/([0-9a-f-]{36})\/sign$/i);
