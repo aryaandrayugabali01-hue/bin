@@ -56,3 +56,17 @@ test('Google callback creates a normal user session and wallet rows', () => {
   assert.match(backend, /sessionCookie\(session\)/);
   assert.match(backend, /GOOGLE_LOGIN/);
 });
+
+test('Signed-in dashboard prioritizes account actions without the public promo carousel', () => {
+  const home = ui.split('function homeView(){')[1]?.split('function transactionsView()')[0] || '';
+  assert.ok(home.length > 0, 'homeView source should exist');
+  assert.doesNotMatch(home, /heroCarouselView\(\)/);
+  assert.match(home, /Akses cepat/);
+  assert.match(ui, /function publicLandingView\(\)/);
+  assert.match(ui, /heroCarouselView\(\)/);
+});
+
+test('User account controls have safe space above the fixed mobile navigation', () => {
+  assert.match(ui, /body\.user-portal-active \.main\{padding-bottom:calc\(124px \+ env\(safe-area-inset-bottom\)\)!important\}/);
+  assert.match(ui, /body\.user-portal-active \.nx-logout\{min-height:50px\}/);
+});
