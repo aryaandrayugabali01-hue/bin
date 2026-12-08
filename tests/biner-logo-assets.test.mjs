@@ -4,21 +4,25 @@ import test from 'node:test';
 import { APP_HTML } from '../src/ui.js';
 
 const wordmark = await readFile(new URL('../public/biner-wordmark.svg', import.meta.url), 'utf8');
+const darkWordmark = await readFile(new URL('../public/biner-wordmark-dark.svg', import.meta.url), 'utf8');
 const mark = await readFile(new URL('../public/biner-mark.svg', import.meta.url), 'utf8');
 const favicon = await readFile(new URL('../public/favicon.svg', import.meta.url), 'utf8');
 
-test('BINER wordmark is a standalone vector lockup with tagline and three accent colors', () => {
-  assert.match(wordmark, /<svg[^>]+viewBox="0 0 1962 621"/);
-  assert.match(wordmark, /CONNECTING MARKETS\. CREATING VALUE\./);
-  assert.match(wordmark, /#23c4cb/i);
-  assert.match(wordmark, /#1fa544/i);
-  assert.match(wordmark, /#e40035/i);
-  assert.match(wordmark, /<path/);
+test('BINER wordmarks spell the current brand and use the expected standalone vector layout', () => {
+  for (const asset of [wordmark, darkWordmark]) {
+    assert.match(asset, /<svg[^>]+viewBox="0 0 1962 621"/);
+    assert.match(asset, />BINER</);
+    assert.match(asset, /CONNECTING MARKETS\. CREATING VALUE\./);
+    assert.match(asset, /#23c4cb/i);
+    assert.match(asset, /#1fa544/i);
+    assert.match(asset, /#e40035/i);
+  }
 });
 
-test('BINER X is the compact application logo and favicon mark', () => {
+test('BINER application mark and favicon use the B monogram', () => {
   assert.match(mark, /viewBox="0 0 400 440"/);
-  for (const color of ['#23c4cb','#1fa544','#e40035']) assert.match(favicon,new RegExp(color,'i'));
+  assert.match(mark, />B</);
+  assert.match(favicon, />B</);
   assert.match(APP_HTML, /src="\/biner-mark\.svg"/);
   assert.match(APP_HTML, /src="\/biner-wordmark\.svg"/);
   assert.doesNotMatch(APP_HTML, /<symbol id="nx-logo-mark"|<symbol id="nx-logo-lockup"|<use href="#nx-logo-|nx-svg-definitions/);
