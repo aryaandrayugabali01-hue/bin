@@ -4,5 +4,11 @@ ADMIN_PASSWORD=replace-with-a-unique-local-admin-password
 OWNER_USERNAME=local-owner
 OWNER_PASSWORD=replace-with-a-unique-local-owner-password
 
+# Google OAuth web application credentials. Set matching values in .dev.vars locally
+# and as Cloudflare Worker secrets in production.
+GOOGLE_CLIENT_ID=your-google-oauth-client-id.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=replace-with-your-google-oauth-client-secret
+GOOGLE_REDIRECT_URI=https://biner.my.id/api/auth/google/callback
+
 # Legacy Owner bootstrap fallback only; not the normal login flow.
 BINER_BOOTSTRAP_KEY=replace-with-a-long-random-one-time-key
