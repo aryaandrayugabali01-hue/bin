@@ -146,7 +146,7 @@ test('WhatsApp login and password-only registration use phone identity', () => {
   assert.match(APP_HTML, /name="phone"/);
   assert.doesNotMatch(APP_HTML, /name="inviteCode"/);
   assert.match(APP_HTML, /name="password"/);
-  assert.match(APP_HTML, /Daftar \\/ Masuk dengan Google/);
+  assert.ok(APP_HTML.includes('Daftar / Masuk dengan Google'));
   assert.match(APP_HTML, /data-register-back/);
   assert.doesNotMatch(APP_HTML, /name="email"/);
   assert.match(whatsappAuthSchema, /ADD COLUMN phone TEXT/);
@@ -328,7 +328,7 @@ test('Owner transaction IP lookups have a supporting audit entity index', () => 
 });
 
 
-test('Admin invitation manager exposes fixed whitelist and disables code creation', () => {
+test('Admin invitation archive preserves history and disables code creation', () => {
   assert.ok(worker.includes("path === '/api/admin/invites' && method === 'GET'"));
   assert.ok(worker.includes("path === '/api/admin/invites' && method === 'POST'"));
   assert.ok(worker.includes("requireRole(user, ['admin'])"));
