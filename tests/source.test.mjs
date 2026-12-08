@@ -635,13 +635,21 @@ test('BINER favicon, brand mark and PWA icon use the same artwork', async () => 
   assert.ok(worker.includes("type: 'image/svg+xml'"));
 });
 
-test('Cloudflare Worker deploys public coin logos and favicon as static assets', async () => {
+test('Cloudflare Worker serves all branded static assets from isolated source modules', async () => {
   const config = JSON.parse(await readFile(new URL('../wrangler.jsonc', import.meta.url), 'utf8'));
-  assert.equal(config.assets.directory, './public');
+  assert.equal(config.assets, undefined);
+  const core = await import('../src/static-assets-core.js');
+  const extra = await import('../src/static-assets-extra.js');
   for (const symbol of ['bnb','btc','eth','paxg','sol','xrp','usdt']) {
-    const asset = await readFile(new URL('../public/coins/' + symbol + '.svg', import.meta.url), 'utf8');
-    assert.ok(asset.includes('<svg'), symbol + ' public logo exists');
+    const asset = core.STATIC_ASSETS_CORE['/coins/' + symbol + '.svg'] || extra.STATIC_ASSETS_EXTRA['/coins/' + symbol + '.svg'];
+    assert.equal(asset?.type, 'image/svg+xml', symbol + ' public logo exists');
+    assert.ok(asset.data.length > 20, symbol + ' asset contains data');
   }
+  for (const path of ['/biner-mark.svg','/biner-wordmark.svg','/biner-wordmark-dark.svg','/favicon.svg','/hero/biner-landing-hero.svg','/hero/1795070629700.webp','/run-block/assets/list.svg']) {
+    const asset = core.STATIC_ASSETS_CORE[path] || extra.STATIC_ASSETS_EXTRA[path];
+    assert.ok(asset, 'missing bundled asset ' + path);
+  }
+  assert.match(worker, /STATIC_ASSETS_CORE\[url\.pathname\] \|\| STATIC_ASSETS_EXTRA\[url\.pathname\]/);
 });
 
 test('Owner transaction activity renders an approved-time spreadsheet with city and IP columns', () => {
