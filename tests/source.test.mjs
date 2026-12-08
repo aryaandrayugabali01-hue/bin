@@ -25,7 +25,7 @@ test('Biner identity and independent Worker/D1 configuration', async () => {
   const config = await readFile(new URL('../wrangler.jsonc', import.meta.url), 'utf8');
   assert.match(config, /"name":\s*"biner"/);
   assert.match(config, /"database_name":\s*"biner-db"/);
-  assert.match(config, /biner\.web\.id/);
+  assert.doesNotMatch(config, /nexustrade\.web\.id|biner\.web\.id/);
   assert.doesNotMatch(config, /premiumdigital|shariaearn/i);
   assert.match(worker, /service:\s*'Biner'/);
   assert.match(APP_HTML, /BINER/);
