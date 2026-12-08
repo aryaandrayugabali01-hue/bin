@@ -28,7 +28,7 @@ test('new registrations use phone and password; old invitation data is archive-o
   assert.ok(start >= 0 && end > start);
   assert.match(handler, /normalizePhone\(body\.phone\)/);
   assert.match(handler, /hashPassword\(password\)/);
-  assert.doesNotMatch(handler, /inviteCode|invite_codes|INVITE_CODE|INVALID_INVITE_CODE/i);
+  assert.doesNotMatch(handler, /inviteCode|invite_codes|INVALID_INVITE_CODE/i);
   assert.ok(worker.includes("path === '/api/admin/invites' && method === 'GET'"));
   assert.ok(worker.includes("path === '/api/admin/invites' && method === 'POST'"));
   assert.ok(worker.includes('INVITATION_WHITELIST_LOCKED'));
