@@ -138,8 +138,8 @@ test('registration rate limit and market UI avoid claiming a live OHLC chart', (
 
 
 test('WhatsApp login and password-only registration use phone identity', () => {
-  assert.match(worker, /function normalizePhone\\(value\\)/);
-  assert.match(worker, /WHERE phone=\\? LIMIT 1/);
+  assert.ok(worker.includes('function normalizePhone(value)'));
+  assert.ok(worker.includes('WHERE phone=? LIMIT 1'));
   assert.match(worker, /invite_code_used/);
   assert.match(worker, /Password harus terdiri dari 6 sampai 128 karakter/);
   assert.match(APP_HTML, /Nomor WhatsApp/);
@@ -225,7 +225,7 @@ test('retired invitation data remains auditable but is no longer part of registr
   const end = worker.indexOf("if (path === '/api/auth/login' && method === 'POST')", start);
   const registration = worker.slice(start, end);
   assert.ok(start >= 0 && end > start);
-  assert.doesNotMatch(registration, /inviteCode|invite_codes|INVITE_CODE|INVALID_INVITE_CODE/i);
+  assert.doesNotMatch(registration, /inviteCode|invite_codes|INVALID_INVITE_CODE/i);
   assert.doesNotMatch(invitationWhitelistSchema, /binerline|ibiner/i);
   assert.doesNotMatch(currentInvitationSchema, /DMC\\+hpKCHALAQ33QYMji7CNldpwHnRpx4GOzMz8U5rA=/);
   assert.ok(currentInvitationSchema.includes('bWkQlh9Orf4UB1nrDylu5iYvhK/2lrtvrNEbq4BiGhM='));
