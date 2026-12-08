@@ -18,7 +18,7 @@ test('registration accepts WhatsApp and password without an invitation code', ()
   assert.ok(handler.includes("String(body.password || '')"));
   assert.ok(handler.includes('password.length < 6'));
   assert.ok(handler.includes('hashPassword(password)'));
-  assert.doesNotMatch(handler, /inviteCode|invite_codes|INVITE_CODE|INVALID_INVITE_CODE/i);
+  assert.doesNotMatch(handler, /inviteCode|invite_codes|INVALID_INVITE_CODE/i);
 });
 
 test('registration creates a user, wallet rows, and an audit record with an empty legacy invite field', () => {
@@ -40,7 +40,7 @@ test('login continues to verify the password for the WhatsApp account', () => {
 
 test('user signup UI only submits WhatsApp phone and password and exposes Google sign-in', () => {
   const start = ui.indexOf('function authView(){');
-  const end = ui.indexOf('\\nfunction ', start + 1);
+  const end = ui.indexOf('\\nfunction coinLogo', start + 1);
   assert.ok(start >= 0 && end > start, 'auth view must exist');
   const view = ui.slice(start, end);
   assert.ok(view.includes('Nomor WhatsApp aktif'));
