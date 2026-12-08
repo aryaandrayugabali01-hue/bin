@@ -443,6 +443,11 @@ async function routeApi(request, env, ctx) {
   if (path === '/api/trade/open') path = '/api/trading/open';
   const method = request.method.toUpperCase();
 
+  if (path === '/api/dipay/callback') {
+    if (method !== 'POST') return fail('Callback Dipay hanya menerima POST.', 405, 'METHOD_NOT_ALLOWED');
+    return json({ ok: false, error: { code: 'DIPAY_CALLBACK_NOT_CONFIGURED', message: 'Verifikasi notifikasi Dipay belum dikonfigurasi. Tidak ada saldo yang diubah.' } }, 503);
+  }
+
   const publicMouSign = path.match(/^\/api\/public\/mous\/([0-9a-f-]{36})\/sign$/i);
   if (publicMouSign && method === 'POST') {
     const id = publicMouSign[1];
