@@ -38,3 +38,17 @@ test('Dipay callback rejects non-POST methods', async () => {
   assert.equal(body.ok, false);
   assert.equal(body.error.code, 'METHOD_NOT_ALLOWED');
 });
+
+test('Dipay connectivity test event is acknowledged without changing balances', async () => {
+  const response = await app.fetch(new Request('https://biner.my.id/api/dipay/callback', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ event: 'test' })
+  }), env, {});
+
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.ok, true);
+  assert.equal(body.received, true);
+  assert.equal(body.event, 'test');
+});
