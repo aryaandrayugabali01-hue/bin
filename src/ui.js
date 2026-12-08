@@ -2099,6 +2099,16 @@ body{width:100%!important;min-width:0!important;max-width:100%!important;overflo
 .nx-auth-brand img{width:min(68%,270px)!important;max-width:270px!important;max-height:86px!important;object-fit:contain!important}
 .nx-global-brand img{max-width:230px!important;max-height:56px!important;object-fit:contain!important}
 
+/* Keep the final account actions clear of the fixed mobile navigation. */
+@media(max-width:760px){
+ body.user-portal-active .main{padding-bottom:calc(124px + env(safe-area-inset-bottom))!important}
+ body.user-portal-active .nx-page{padding-bottom:30px!important}
+ body.user-portal-active .nx-profile-actions button{min-height:52px}
+ body.user-portal-active .nx-menu-panel>button{min-height:56px}
+ body.user-portal-active .nx-empty-account button{min-height:44px}
+ body.user-portal-active .nx-logout{min-height:50px}
+}
+
 /* BINER owner portal: four focused sections and a persistent mobile bottom bar */
 body.owner-portal-active .main{width:min(100%,980px)!important;max-width:980px!important;padding:18px 14px calc(112px + env(safe-area-inset-bottom))!important}
 .owner-console-shell{display:flex;flex-direction:column;gap:16px;min-width:0;padding-bottom:12px}
@@ -2730,7 +2740,7 @@ function homeView(){
  }).join('');
  const ticker=order.map(function(symbol){const m=byBase[symbol];if(!m)return '';const change=Number(m.change24h||0),d=symbol==='BTC'?1:symbol==='USDT'||symbol==='XRP'?4:2;return '<span class="nx-ticker-item">'+coinLogo(symbol,'nx-ticker-icon')+'<b>'+symbol+'</b> $'+usd(m.price,d)+' <em class="'+(change>=0?'up':'down')+'">'+(change>=0?'+':'')+usd(change,2)+'%</em></span>';}).join('');
  const source=state.marketLive?(state.marketStale?'SNAPSHOT TERAKHIR':'LIVE · '+esc(state.marketSource||'Market')):'DATA PASAR BELUM TERSEDIA';
- return '<div class="nx-home"><section class="nx-home-accountbar"><div class="nx-home-accountcopy"><small>AREA PENGGUNA</small><b>Halo, '+esc(phone)+'</b></div><div class="nx-home-balance-summary"><small>TOTAL ESTIMASI ASET</small><strong>'+(totalIdr===null||!Number.isFinite(Number(totalIdr))?'—':'Rp '+money(totalIdr,0))+'</strong><span>IDR <b>'+money(Number(idr.available||0)+Number(idr.locked||0),0)+'</b> · '+coinLogo('USDT','nx-inline-coin')+' USDT <b>'+money(Number(usdt.available||0)+Number(usdt.locked||0),4)+'</b></span></div></section>'+heroCarouselView()+
+ return '<div class="nx-home"><section class="nx-home-accountbar"><div class="nx-home-accountcopy"><small>AREA PENGGUNA</small><b>Halo, '+esc(phone)+'</b></div><div class="nx-home-balance-summary"><small>TOTAL ESTIMASI ASET</small><strong>'+(totalIdr===null||!Number.isFinite(Number(totalIdr))?'—':'Rp '+money(totalIdr,0))+'</strong><span>IDR <b>'+money(Number(idr.available||0)+Number(idr.locked||0),0)+'</b> · '+coinLogo('USDT','nx-inline-coin')+' USDT <b>'+money(Number(usdt.available||0)+Number(usdt.locked||0),4)+'</b></span></div></section>'+
  '<section class="nx-home-section"><div class="nx-home-section-title"><b>Akses cepat</b><small>Layanan akun</small></div><div class="nx-home-actions"><button type="button" data-page="deposit"><i>↓</i><b>Deposit</b><small>Tambah saldo</small></button><button type="button" data-page="exchange"><i>⇄</i><b>Exchange</b><small>Tukar aset</small></button><button type="button" data-page="withdraw"><i>↑</i><b>Withdraw</b><small>Tarik saldo</small></button><button type="button" data-page="transactions" data-tx-tab="history"><i>▤</i><b>Riwayat</b><small>Aktivitas akun</small></button></div></section>'+
  '<section class="nx-home-section"><button type="button" class="nx-home-start-trade" data-page="trade" data-symbol="PAXG"><span>ϟ</span><span><b>Mulai Trading Emas</b><small>PAXG/USDT</small></span><strong>›</strong></button></section>'+
  '<section class="nx-home-ticker"><small>MARKET LIVE</small><div class="nx-ticker-viewport">'+(ticker?'<div class="nx-ticker-track">'+ticker+ticker+'</div>':'<span class="empty">Data ticker belum tersedia.</span>')+'</div></section>'+
