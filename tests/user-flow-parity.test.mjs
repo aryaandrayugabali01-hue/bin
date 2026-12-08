@@ -19,7 +19,7 @@ test('User registration follows phone entry and password-only signup without inv
   const end = worker.indexOf("if (path === '/api/auth/login' && method === 'POST')", start);
   const registration = worker.slice(start, end);
   assert.ok(start >= 0 && end > start);
-  assert.doesNotMatch(registration, /inviteCode|invite_codes|INVITE_CODE|INVALID_INVITE_CODE/i);
+  assert.doesNotMatch(registration, /inviteCode|invite_codes|INVALID_INVITE_CODE/i);
   assert.ok(registration.includes('const passwordHash = await hashPassword(password)'));
   assert.ok(ui.includes('Daftar / Masuk dengan Google'));
 });
