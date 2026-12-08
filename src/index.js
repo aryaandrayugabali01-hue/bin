@@ -445,7 +445,15 @@ async function routeApi(request, env, ctx) {
 
   if (path === '/api/dipay/callback') {
     if (method !== 'POST') return fail('Callback Dipay hanya menerima POST.', 405, 'METHOD_NOT_ALLOWED');
-    return json({ ok: false, error: { code: 'DIPAY_CALLBACK_NOT_CONFIGURED', message: 'Verifikasi notifikasi Dipay belum dikonfigurasi. Tidak ada saldo yang diubah.' } }, 503);
+    const callbackBody = await readJson(request);
+    // Dipay's dashboard connectivity check sends event="test". Acknowledge it
+    // without touching the wallet, ledger, or deposit state.
+    if (callbackBody && callbackBody.event === 'test') {
+      return json({ ok: true, received: true, event: 'test' }, 200);
+    }
+    // Payment notifications remain fail-closed until their production
+    // signature, invoice reference, amount, and currency contract is verified.
+    return json({ ok: false, error: { code: 'DIPAY_CALLBACK_NOT_CONFIGURED', message: 'Verifikasi notifikasi pembayaran belum dikonfigurasi. Tidak ada saldo yang diubah.' } }, 503);
   }
 
   const publicMouSign = path.match(/^\/api\/public\/mous\/([0-9a-f-]{36})\/sign$/i);
