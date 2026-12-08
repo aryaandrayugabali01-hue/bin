@@ -40,7 +40,7 @@ test('login continues to verify the password for the WhatsApp account', () => {
 
 test('user signup UI only submits WhatsApp phone and password and exposes Google sign-in', () => {
   const start = ui.indexOf('function authView(){');
-  const end = ui.indexOf('\\nfunction coinLogo', start + 1);
+  const end = ui.indexOf('function coinLogo', start + 1);
   assert.ok(start >= 0 && end > start, 'auth view must exist');
   const view = ui.slice(start, end);
   assert.ok(view.includes('Nomor WhatsApp aktif'));
