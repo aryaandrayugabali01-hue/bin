@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Gold bars">
+<defs>
+ <linearGradient id="goldTop" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff07a"/><stop offset=".48" stop-color="#f4c52e"/><stop offset="1" stop-color="#b87a0a"/></linearGradient>
+ <linearGradient id="goldLeft" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8d84a"/><stop offset="1" stop-color="#c1830e"/></linearGradient>
+ <linearGradient id="goldRight" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d79a16"/><stop offset="1" stop-color="#8a5306"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#000" flood-opacity=".25"/></filter>
+</defs>
+<g filter="url(#shadow)">
+ <g transform="translate(10 84)">
+  <path d="M3 24 36 4 85 14 52 35Z" fill="url(#goldTop)"/><path d="M3 24v25l49 12V35Z" fill="url(#goldLeft)"/><path d="M52 35v26l33-20V14Z" fill="url(#goldRight)"/>
+ </g>
+ <g transform="translate(66 69)">
+  <path d="M2 22 34 2 83 12 51 33Z" fill="url(#goldTop)"/><path d="M2 22v25l49 12V33Z" fill="url(#goldLeft)"/><path d="M51 33v26l32-21V12Z" fill="url(#goldRight)"/>
+ </g>
+ <g transform="translate(45 24)">
+  <path d="M2 24 36 3 91 14 55 37Z" fill="url(#goldTop)"/><path d="M2 24v28l53 13V37Z" fill="url(#goldLeft)"/><path d="M55 37v28l36-23V14Z" fill="url(#goldRight)"/>
+ </g>
+</g>
+</svg>
