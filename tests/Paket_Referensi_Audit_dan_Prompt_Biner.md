@@ -336,7 +336,7 @@ The recovered registration UI requires an invite code. The recovered registratio
 
 # BAGIAN IV — PROMPT RINGKAS UNTUK SESI CHAT BARU
 
-# PROMPT SESI BARU — FINALISASI BINER MENGIKUTI SHARIAEARN 100%
+# PROMPT SESI BARU — FINALISASI BINERTRADE MENGIKUTI SHARIAEARN 100%
 
 Lanjutkan proyek Biner langsung dari kondisi repository, Cloudflare, dan D1 terakhir. Keputusan desain dan ruang lingkup sudah final. Jangan mengulang pertanyaan atau perencanaan.
 

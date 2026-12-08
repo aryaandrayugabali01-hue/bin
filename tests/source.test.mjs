@@ -214,20 +214,20 @@ test('registration invite whitelist uses SHA-256 and preserves revoked records f
   assert.ok(invitationWhitelistSchema.includes('bWkQlh9Orf4UB1nrDylu5iYvhK/2lrtvrNEbq4BiGhM='));
   assert.match(invitationWhitelistSchema, /invite_codes_whitelist_insert/);
   assert.match(invitationWhitelistSchema, /invite_codes_whitelist_activate/);
-  assert.ok(worker.includes("const INVITE_CODE_WHITELIST = Object.freeze(['biner', 'binerlive'])"));
+  assert.ok(worker.includes("const INVITE_CODE_WHITELIST = Object.freeze(['ibiner', 'binerlive'])"));
   assert.ok(worker.includes("trim().toLowerCase().slice(0, 80)"));
   assert.ok(worker.includes('INVITE_CODE_SET.has(inviteCode)'));
   assert.ok(worker.includes('const inviteHash = await digest(inviteCode)'));
   assert.ok(worker.includes('WHERE code_hash=? AND is_active=1 LIMIT 1'));
   assert.ok(worker.includes('UPDATE invite_codes SET use_count=use_count+1,last_used_at=? WHERE code_hash=? AND is_active=1'));
   assert.ok(worker.includes('inviteCodeHash: inviteHash'));
-  assert.doesNotMatch(invitationWhitelistSchema, /binerline|biner/i);
+  assert.doesNotMatch(invitationWhitelistSchema, /binerline|ibiner/i);
   assert.doesNotMatch(currentInvitationSchema, /DMC\+hpKCHALAQ33QYMji7CNldpwHnRpx4GOzMz8U5rA=/);
   assert.ok(currentInvitationSchema.includes('bWkQlh9Orf4UB1nrDylu5iYvhK/2lrtvrNEbq4BiGhM='));
   assert.ok(currentInvitationSchema.includes('+pZuOf5C/WqJygYBpYDO4joUy4PcnSJ5hIPv5RWStDI='));
   assert.match(currentInvitationSchema, /invite_codes_whitelist_insert/);
   assert.match(currentInvitationSchema, /invite_codes_whitelist_activate/);
-  assert.ok(ui.includes('biner') && ui.includes('binerlive'));
+  assert.ok(ui.includes('ibiner') && ui.includes('binerlive'));
   assert.doesNotMatch(ui, /admin-invite-form/);
 });
 
@@ -329,7 +329,7 @@ test('Admin invitation manager exposes fixed whitelist and disables code creatio
   assert.ok(worker.includes('invitationManagementLocked: true'));
   assert.ok(ui.includes('data-admin-panel="invites"'));
   assert.ok(ui.includes('Whitelist Kode Undangan'));
-  assert.ok(ui.includes('biner') && ui.includes('binerlive'));
+  assert.ok(ui.includes('ibiner') && ui.includes('binerlive'));
   assert.doesNotMatch(ui, /admin-invite-form/);
 });
 

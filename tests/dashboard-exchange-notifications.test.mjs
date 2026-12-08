@@ -8,7 +8,7 @@ test('User dashboard moves total wallet summary into the account row and removes
   assert.match(ui, /class="nx-home-balance-summary"/);
   assert.match(ui, /TOTAL ESTIMASI ASET/);
   assert.doesNotMatch(ui, /<section class="nx-home-portfolio">/);
-  assert.doesNotMatch(ui, /BINER \+\+<\/div><small>Total estimasi aset/);
+  assert.doesNotMatch(ui, /BINERTRADE \+\+<\/div><small>Total estimasi aset/);
   assert.doesNotMatch(ui, /DATA SALDO AKUN<\/div>/);
   assert.match(ui, /Math\.max\(Number\(state\.walletTotalIdr\)\|\|0,idrTotal\)/);
 });

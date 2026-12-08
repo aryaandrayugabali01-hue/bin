@@ -1,4 +1,4 @@
-name: BINER CI
+name: Biner CI
 on:
   push:
     branches: [main]
@@ -18,7 +18,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Pack compressed distribution modules from canonical source
+        run: npm run source:pack
       - name: Install dependencies
         run: npm install --no-audit --no-fund
-      - name: Validate source and tests
+      - name: Validate source and regression tests
         run: npm run check && npm test

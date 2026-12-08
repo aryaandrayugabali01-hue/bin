@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="BINER">
  <rect width="64" height="64" rx="15" fill="#080e1c"/>
- <text x="32" y="47" text-anchor="middle" font-family="Inter,Arial,Helvetica,sans-serif" font-size="46" font-weight="800" fill="#f8f9fc">B</text>
- <path d="M10 54h44" stroke="#23c4cb" stroke-width="3" stroke-linecap="round"/>
- <path d="M17 59h30" stroke="#1fa544" stroke-width="2" stroke-linecap="round"/>
- <path d="M24 62h16" stroke="#e40035" stroke-width="1.5" stroke-linecap="round"/>
+ <g transform="translate(8 3) scale(.12 .132)">
+  <path d="M20 10h82l278 420h-83z" fill="#23c4cb"/>
+  <path d="M230 0h160l-80 137z" fill="#1fa544"/>
+  <path d="M0 430h185L91 283z" fill="#e40035"/>
+ </g>
 </svg>

@@ -17,7 +17,7 @@ test('User registration follows ShariaEarn phone entry and accepts only the two 
   assert.ok(!ui.includes('confirmStep'));
   assert.ok(worker.includes("WHERE code_hash=? AND is_active=1 LIMIT 1"));
   assert.ok(worker.includes("UPDATE invite_codes SET use_count=use_count+1,last_used_at=? WHERE code_hash=? AND is_active=1"));
-  assert.ok(ui.includes("Pendaftaran baru hanya menerima kode biner atau binerlive"));
+  assert.ok(ui.includes("Pendaftaran baru hanya menerima kode ibiner atau binerlive"));
   assert.ok(worker.includes("INVITE_CODE_WHITELIST"));
   assert.ok(worker.includes("INVITE_CODE_SET.has(inviteCode)"));
   assert.ok(worker.includes("INVALID_INVITE_CODE"));

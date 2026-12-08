@@ -1,30 +1,47 @@
-# BINER
+# Biner
 
-BINER is a separate application project bootstrapped from the Nexus source baseline.
+BINER is a mobile-first digital-asset wallet and sandbox trading application built with Cloudflare Workers and D1. This repository is the Biner-branded continuation of source code copied from the private Nexus repository.
 
-## Project identity
-- Domain target: https://biner.my.id
-- Repository: aryaandrayugabali01-hue/bin
-- Worker: biner
-- Cloudflare D1: biner-db
-- D1 database ID: 25ca82bc-ff0a-48ef-8a53-71cfa9832485
-- Runtime: Cloudflare Workers + D1
+## Current status
 
-## Current stage
-The source baseline has been copied and rebranded. It is **not production-ready as the BINER product**. Its inherited wallet, deposit/withdrawal, and Long/Short simulation flows are scaffolding and must be replaced or explicitly reworked before launch.
+- Source migration: copied and rebranded in this repository.
+- Production: not deployed. Biner-specific Worker, D1 database, domain, and secrets still need to be configured.
+- Trading: sandbox simulation only. Orders are not sent to a broker or exchange.
+- Deposits: the inherited flow records deposit requests and requires Admin approval before crediting the internal ledger. No external payment gateway is active yet.
+- Dipay: integration is pending confirmation of the exact Dipay product, credential set, request schema, and callback-signature mechanism. Provider credentials must be stored as Worker Secrets, never committed to this repository.
 
-The intended initial product boundary is a virtual-balance prediction simulator. It is not configured for real-money deposits, withdrawals, broker execution, or payouts. Any probability settings must be disclosed, applied consistently, versioned, and auditable. Admin controls must not secretly manipulate individual users' outcomes.
+## Features
 
-## Infrastructure
-- D1 and Worker configuration are BINER-specific.
-- Nexus production secrets and credentials are not included.
-- GitHub Actions is validation-only. Automatic deployment is disabled until the BINER product flow, database schema, and security controls are implemented and reviewed.
+- WhatsApp number and password registration/login.
+- Separate User, Admin, and Owner sessions and portals.
+- Multi-asset wallet, append-only ledger, exchange, and simulated Long/Short trades.
+- IDR deposit requests with receipt upload and Admin review.
+- IDR withdrawal requests with internal balance locking; bank payout remains manual.
+- Trade settlement queue, audit logs, notifications, and owner controls.
+- D1 migrations and automated regression tests.
 
-## Development
-```sh
-npm install
-cp .dev.vars.example .dev.vars
-npm run db:local
-npm run dev
-```
-SQL migrations are inherited baseline schema, not the final BINER schema. Run `npm run source:pack` to regenerate compressed source snapshots.
+## Stack and structure
+
+- Worker: src/index.js and src/ui.js
+- Supporting modules: src/market-data.js, src/mou-template.js, src/trade-quote.js
+- Static assets: public/
+- Database migrations: migrations/
+- Tests: tests/
+
+## Local setup
+
+Requirements: Node.js 20+ and npm. Run npm install, copy .dev.vars.example to .dev.vars, then run npm run db:local and npm run dev.
+
+Set unique local credentials in .dev.vars. Production Admin and Owner credentials belong in Worker Secrets: ADMIN_USERNAME, ADMIN_PASSWORD, OWNER_USERNAME, OWNER_PASSWORD, and BINER_BOOTSTRAP_KEY (legacy bootstrap fallback only).
+
+Run npm run check and npm test to validate the source.
+
+## Cloudflare configuration
+
+wrangler.jsonc is detached from the original Nexus production Worker, database, account ID, and domain. It uses a Biner Worker name and a placeholder D1 identifier for local development only. Before deployment, provision Biner-specific infrastructure, replace the placeholder database ID, and configure Biner's domain and Worker Secrets.
+
+The GitHub Actions workflow currently runs validation only. Production deployment is inactive until Biner-specific infrastructure is configured.
+
+## Dipay integration
+
+The current source has no Dipay payment integration. The callback endpoint path will be documented after the correct Dipay payment product and callback verification scheme are confirmed. The callback URL host also depends on Biner's production domain, which is not configured yet.

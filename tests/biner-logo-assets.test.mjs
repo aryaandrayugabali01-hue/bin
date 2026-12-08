@@ -9,14 +9,14 @@ const favicon = await readFile(new URL('../public/favicon.svg', import.meta.url)
 
 test('BINER wordmark is a standalone vector lockup with tagline and three accent colors', () => {
   assert.match(wordmark, /<svg[^>]+viewBox="0 0 1962 621"/);
-  assert.match(wordmark, /DIGITAL PREDICTION SIMULATOR/);
+  assert.match(wordmark, /CONNECTING MARKETS\. CREATING VALUE\./);
   assert.match(wordmark, /#23c4cb/i);
   assert.match(wordmark, /#1fa544/i);
   assert.match(wordmark, /#e40035/i);
   assert.match(wordmark, /<path/);
 });
 
-test('BINER monogram is the compact application logo and favicon mark', () => {
+test('BINER X is the compact application logo and favicon mark', () => {
   assert.match(mark, /viewBox="0 0 400 440"/);
   for (const color of ['#23c4cb','#1fa544','#e40035']) assert.match(favicon,new RegExp(color,'i'));
   assert.match(APP_HTML, /src="\/biner-mark\.svg"/);

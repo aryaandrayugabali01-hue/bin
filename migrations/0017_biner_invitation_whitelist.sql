@@ -1,5 +1,5 @@
 -- Biner migration 0017
--- Active registration codes are exactly biner and binerlive.
+-- Active registration codes are exactly ibiner and binerlive.
 -- Only SHA-256 digests are stored in D1; revoked entries remain for audit.
 
 DROP TRIGGER IF EXISTS invite_codes_whitelist_insert;

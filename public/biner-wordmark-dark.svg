@@ -1,9 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1962" height="621" viewBox="0 0 1962 621" role="img" aria-labelledby="title desc">
   <title id="title">BINER</title>
-  <desc id="desc">BINER. Digital prediction simulator.</desc>
-  <text x="100" y="375" fill="#142d46" font-family="Inter,Arial,Helvetica,sans-serif" font-size="340" font-weight="800" letter-spacing="24">BINER</text>
-  <path d="M108 430h640" stroke="#23c4cb" stroke-width="18" stroke-linecap="round"/>
-  <path d="M108 462h470" stroke="#1fa544" stroke-width="12" stroke-linecap="round"/>
-  <path d="M108 488h300" stroke="#e40035" stroke-width="8" stroke-linecap="round"/>
-  <text x="108" y="575" fill="#63d7d8" font-family="Inter,Arial,Helvetica,sans-serif" font-size="66" font-weight="500" letter-spacing="13">DIGITAL PREDICTION SIMULATOR</text>
+  <desc id="desc">BINER. Connecting markets. Creating value.</desc>
+  <g fill="#142d46">
+    <path d="M105 105h49v242l231-242h43v295h-49V158L146 400h-41z"/>
+    <path d="M468 105h291v49H518v69h237v49H518v79h241v49H468z"/>
+    <path d="M1202 105h50v198c0 31 18 49 49 49h104c32 0 50-18 50-49V105h50v202c0 61-38 93-100 93h-104c-62 0-99-32-99-93z"/>
+    <path d="M1854 105h-225c-50 0-79 31-79 77v16c0 49 31 75 82 75h140c27 0 40 13 40 38v1c0 25-13 38-40 38h-222v50h225c56 0 87-33 87-88v-1c0-54-32-88-88-88h-142c-22 0-33-10-33-28v-15c0-18 11-25 33-25h222z"/>
+  </g>
+  <g>
+    <path d="M808 20h76l294 403h-79z" fill="#23c4cb"/>
+    <path d="M1003 20h160l-80 117z" fill="#1fa544"/>
+    <path d="M800 423h181l-94-140z" fill="#e40035"/>
+  </g>
+  <text x="103" y="565" fill="#63d7d8" font-family="Inter,Arial,Helvetica,sans-serif" font-size="66" font-weight="400" letter-spacing="13">CONNECTING MARKETS. CREATING VALUE.</text>
 </svg>

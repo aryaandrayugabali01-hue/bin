@@ -7,7 +7,7 @@ if (!globalThis.crypto) globalThis.crypto = webcrypto;
 
 const INVITE = 'binerlive';
 const INVITE_HASH = createHash('sha256').update(INVITE).digest('base64');
-const SECOND_INVITE = 'biner';
+const SECOND_INVITE = 'ibiner';
 const SECOND_INVITE_HASH = createHash('sha256').update(SECOND_INVITE).digest('base64');
 const LEGACY_INVITE = 'NXSK82MHOGE0';
 const sourceText = (await import('node:fs')).readFileSync(new URL('../src/index.js', import.meta.url), 'utf8');
@@ -208,7 +208,7 @@ test('registration creates an account, wallet, ledger, session, and a reusable l
   assert.equal(DB.sessions.length, 2);
 });
 
-test('only biner and binerlive are accepted after case and whitespace normalisation', async () => {
+test('only ibiner and binerlive are accepted after case and whitespace normalisation', async () => {
   const DB = new FakeD1();
   const env = { DB };
   const first = await app.fetch(request('/api/auth/register', {
@@ -297,7 +297,7 @@ test('Admin invitation API is locked to the two-code whitelist and cannot issue 
   const listed = await app.fetch(request('/api/admin/invites', undefined, { Cookie:adminCookie }), env, {});
   assert.equal(listed.status, 200);
   const listBody = await listed.json();
-  assert.deepEqual(listBody.allowedCodes, ['biner', 'binerlive']);
+  assert.deepEqual(listBody.allowedCodes, ['ibiner', 'binerlive']);
   assert.equal(listBody.invitationManagementLocked, true);
   assert.equal(listBody.invites.length, 0);
   assert.equal(JSON.stringify(listBody).includes('code_hash'), false);
