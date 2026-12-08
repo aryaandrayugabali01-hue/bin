@@ -74,5 +74,5 @@ Rute internal Biner sudah tersedia pada `POST /api/dipay/callback` dengan URL se
 
 ## Penyimpanan kredensial
 
-API key produksi dan key sandbox tidak boleh dimasukkan ke source code, GitHub, dokumentasi, atau frontend. Setelah Worker Biner tersedia, simpan sebagai Cloudflare Worker Secrets (misalnya `DIPAY_API_KEY` dan `DIPAY_SANDBOX_API_KEY`). Secret verifikasi webhook terpisah hanya ditambahkan bila dokumentasi provider menyatakan ada key/secret khusus untuk itu. Gambar yang diberikan tidak mengungkap nilai penuh sandbox key.
+API key produksi dan key sandbox tidak boleh dimasukkan ke source code, GitHub, dokumentasi, atau frontend. Pemeriksaan Cloudflare menunjukkan belum ada Worker Secret yang terikat pada Worker `biner`. Secret perlu ditambahkan langsung pada Worker Biner melalui Cloudflare Dashboard sebagai `DIPAY_API_KEY` dan, bila key uji tersedia, `DIPAY_SANDBOX_API_KEY`. Kredensial Admin/Owner juga belum terikat. Secret verifikasi webhook terpisah hanya ditambahkan bila dokumentasi provider menyatakan ada key/secret khusus untuk itu. Gambar yang diberikan tidak mengungkap nilai penuh sandbox key.
 
