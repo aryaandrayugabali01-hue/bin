@@ -1,4 +1,4 @@
-# Biner — Dipay Integration Status
+# Biner — Dipay QRIS Invoice Integration Status
 
 Tanggal pemeriksaan: 9 Desember 2026
 
@@ -14,7 +14,20 @@ Endpoint User `POST /api/deposits` masih menjalankan alur internal:
 - mutasi menggunakan Idempotency-Key;
 - saldo internal tidak otomatis dikreditkan hanya karena User mengirim bukti.
 
-Credential berawalan `dp_` yang diberikan pemilik tidak dimasukkan ke source code, commit, dokumentasi publik, atau file contoh environment. Credential tersebut belum dipasang sebagai Worker Secret karena Worker Biner belum tersedia.
+## Bukti dari tangkapan layar dashboard pemilik
+
+Tangkapan layar dashboard di domain `dipayuk.com` menunjukkan halaman API key dan pengaturan biaya QRIS. Fakta yang tampak pada gambar:
+
+1. Dashboard menampilkan API key utama dengan prefix `dp_` dan API key uji coba dengan prefix `dps_`. Nilai penuh kredensial tidak disalin ke dokumentasi atau source code.
+2. Petunjuk dashboard menyatakan API key dikirim pada header bernama `apikey` di setiap permintaan API dan harus dirahasiakan.
+3. Key uji coba digunakan untuk tagihan sandbox. Tagihan sandbox tidak menambah saldo; pengujian pembayaran dilakukan melalui tombol `Simulasi Bayar` pada detail tagihan.
+4. Keterangan dashboard menyebut tanda tangan webhook uji coba memakai key uji coba tersebut.
+5. Biaya admin QRIS ditampilkan sebesar 0,7% per transaksi dan dapat diubah per tagihan melalui parameter API bernama `fee_by`.
+6. Pilihan biaya yang tampak:
+   - `Merchant (saya)`: pelanggan membayar nominal + kode unik; saldo merchant menerima nominal setelah dikurangi biaya.
+   - `Pelanggan`: pelanggan membayar nominal + biaya + kode unik; saldo merchant menerima nominal penuh.
+
+Tangkapan layar ini mengidentifikasi dashboard sebagai pengaturan API tagihan QRIS pada `dipayuk.com`. Tangkapan layar belum memuat base URL, endpoint create invoice, request body, response schema, callback URL, header webhook, atau formula signature produksi.
 
 ## Infrastruktur Biner yang sudah diperiksa
 
@@ -22,37 +35,43 @@ Credential berawalan `dp_` yang diberikan pemilik tidak dimasukkan ke source cod
 - Skema aplikasi tersedia; tabel `d1_migrations` mencatat 20 migrasi sudah diterapkan hingga `0020_trade_balance_snapshot.sql`.
 - Worker `biner` belum tersedia pada akun Cloudflare yang terhubung.
 - Zone/domain publik Biner belum tersedia pada daftar zone akun yang terhubung.
-- Karena hostname belum ditetapkan, belum ada callback URL produksi yang dapat didaftarkan.
+- Belum ada URL callback produksi yang dapat diuji atau didaftarkan.
 
-## Fakta dari dokumentasi resmi Dipay
+## Pemisahan dokumentasi produk
 
-1. [Dipay Open API](https://docs.dipay.id/) mencantumkan beberapa keluarga layanan, termasuk wallet management, QRIS payments, fund transfers, dan disbursement. Tiap layanan memiliki alur integrasi dan kredensial yang berbeda.
-2. Dokumentasi [QRIS MPM Issuer — Notify](https://docs.dipay.id/open-api-user--qris-mpm-issuer--qris-mpm-issuer-notify) menentukan method POST dan path `/v1.0/qr/qr-mpm-notify` untuk notifikasi QRIS MPM Issuer. Header yang dicantumkan: `X-PARTNER-ID`, `X-TIMESTAMP`, `X-SIGNATURE`, `CHANNEL-ID`, dan `X-EXTERNAL-ID`. Body memuat status transaksi, reference, nominal, dan mata uang; contoh response sukses adalah `responseCode=2005200`. Dokumentasi merujuk detail `X-SIGNATURE` ke bagian Notification Signature, tetapi formula verifikasi yang berlaku belum diverifikasi dari materi yang dapat diakses.
-3. Dokumentasi [QRIS MPM Issuer — Apply OTT](https://docs.dipay.id/open-api-user--qris-mpm-issuer--qris-mpm-issuer-apply-ott) menggambarkan alur QRIS MPM Issuer menggunakan B2B access token dan Authorization-Customer dari proses binding. Keberadaan credential `dp_` saja belum membuktikan layanan merchant deposit/checkout tersebut aktif pada akun pemilik.
-4. Dokumentasi [Dipay Disbursement Account](https://docs.dipay.id/open-api-disbursement--account--overview) menggunakan skema autentikasi terpisah: RSA SHA-256 untuk access token dan HMAC SHA-512 untuk inquiry/transfer/status. Layanan ini mensyaratkan akun enterprise dan aktivasi API oleh tim Dipay.
+Dokumentasi publik pada `docs.dipay.id` menjelaskan beberapa produk API Dipay, termasuk QRIS MPM Issuer dan Disbursement. Dokumentasi QRIS MPM Issuer mencantumkan path `/v1.0/qr/qr-mpm-notify` dengan header SNAP seperti `X-PARTNER-ID`, `X-TIMESTAMP`, dan `X-SIGNATURE`.
 
-## Callback URL
+Namun, tangkapan layar pemilik berasal dari dashboard `dipayuk.com` dan menunjukkan skema API key `apikey` serta parameter `fee_by`. Belum ada bukti bahwa dashboard ini menggunakan produk QRIS MPM Issuer pada `docs.dipay.id`. Karena itu, path SNAP `/v1.0/qr/qr-mpm-notify` tidak dianggap sebagai callback Biner untuk integrasi ini sampai Dipay mengonfirmasi kecocokan produknya.
 
-Jika produk yang diaktifkan adalah QRIS MPM Issuer, path callback menurut dokumentasi adalah:
+Referensi publik terpisah:
+- [Dipay Open API](https://docs.dipay.id/)
+- [QRIS MPM Issuer — Notify](https://docs.dipay.id/open-api-user--qris-mpm-issuer--qris-mpm-issuer-notify)
 
-`/v1.0/qr/qr-mpm-notify`
+## Informasi API yang belum diketahui
 
-Template URL lengkapnya:
+Dari tangkapan layar dan dokumentasi yang sudah dapat diakses, hal berikut belum diketahui:
+- Base URL API untuk dashboard `dipayuk.com`.
+- Method dan path endpoint untuk membuat tagihan QRIS.
+- Field wajib request, format nominal/kode unik, serta response yang berisi QR atau payment link.
+- Nama parameter dan nilai enum resmi `fee_by` untuk pilihan Merchant/Pelanggan.
+- Cara menetapkan callback URL: pengaturan dashboard atau field per permintaan tagihan.
+- Nama header webhook, field payload, status pembayaran final, dan formula signature untuk webhook produksi.
+- Endpoint untuk memeriksa status tagihan jika webhook gagal diterima.
+- Masa berlaku tagihan dan perilaku retry webhook.
+- Hostname publik Biner yang akan menerima callback.
 
-`https://<DOMAIN-PUBLIK-BINER>/v1.0/qr/qr-mpm-notify`
+## Rencana kontrak integrasi Biner
 
-Template tersebut belum menjadi URL produksi. Hostname Biner belum ditetapkan dan produk Dipay yang diaktifkan belum diketahui. Jika akun memakai produk Dipay selain QRIS MPM Issuer, path dan format callback dapat berbeda.
+Setelah dokumentasi/API contract dashboard ini tersedia:
+1. Backend Biner membuat invoice QRIS dari server menggunakan API key pada header `apikey`; key tidak dikirim ke browser.
+2. Biner menyimpan ID invoice, reference internal, nominal, biaya, dan status PENDING sebelum menampilkan QR/payment link kepada User.
+3. Callback diverifikasi menggunakan mekanisme produksi yang ditetapkan provider, dicocokkan dengan invoice/reference, nominal, dan mata uang IDR, serta diproses idempoten.
+4. Saldo hanya dikreditkan satu kali setelah status pembayaran sukses terverifikasi. Callback duplikat, signature tidak valid, reference tidak cocok, atau nominal berbeda tidak boleh mengubah ledger.
+5. Sandbox diuji memakai key uji coba dan tombol simulasi bayar; transaksi sandbox tidak boleh mengkredit saldo produksi.
 
-## Informasi yang belum diketahui
+Rute internal yang direncanakan untuk callback Biner adalah `/api/dipay/callback`. Ini adalah usulan path aplikasi Biner, bukan endpoint provider yang sudah dikonfirmasi. URL lengkap belum dapat dibuat karena Worker Biner dan hostname publik Biner belum tersedia.
 
-- Produk Dipay yang diaktifkan untuk akun pemilik: QRIS MPM Issuer, merchant acquiring/deposit checkout, atau produk lain.
-- Arti dan cakupan credential berawalan `dp_`: belum dipastikan apakah API key, client ID, client secret, atau credential khusus produk.
-- Sandbox/production base URL dan schema request untuk membuat transaksi deposit: belum terkonfirmasi.
-- Formula lengkap validasi `X-SIGNATURE` untuk notifikasi QRIS MPM Issuer: belum terverifikasi.
-- Hostname publik yang akan dipakai Biner: belum ditetapkan.
+## Penyimpanan kredensial
 
-## Aturan implementasi setelah kontrak API dikonfirmasi
+API key produksi dan key sandbox tidak boleh dimasukkan ke source code, GitHub, dokumentasi, atau frontend. Setelah Worker Biner tersedia, simpan sebagai Cloudflare Worker Secrets (misalnya `DIPAY_API_KEY` dan `DIPAY_SANDBOX_API_KEY`). Secret verifikasi webhook terpisah hanya ditambahkan bila dokumentasi provider menyatakan ada key/secret khusus untuk itu. Gambar yang diberikan tidak mengungkap nilai penuh sandbox key.
 
-Callback harus memverifikasi signature dan timestamp, mencocokkan partner reference dengan deposit PENDING Biner, memeriksa amount dan currency IDR, menolak reference duplikat, lalu mengkredit ledger secara atomik dan idempoten hanya untuk status sukses yang tervalidasi. Callback yang gagal validasi tidak boleh mengubah saldo.
-
-Credential final harus disimpan sebagai Cloudflare Worker Secret pada Worker Biner, bukan di GitHub atau source code.
