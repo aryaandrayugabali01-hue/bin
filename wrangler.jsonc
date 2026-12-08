@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "biner",
+  "account_id": "67d2069a9ae076d3ce63a9aca629ea8b",
+  "main": "src/index.js",
+  "assets": { "directory": "./public" },
+  "compatibility_date": "2026-11-16",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "head_sampling_rate": 1, "invocation_logs": true, "persist": true },
+    "traces": { "enabled": true, "head_sampling_rate": 1, "persist": true }
+  },
+  "routes": [{ "pattern": "biner.my.id", "custom_domain": true }],
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "biner-db",
+    "database_id": "25ca82bc-ff0a-48ef-8a53-71cfa9832485",
+    "migrations_dir": "migrations"
+  }]
+}
