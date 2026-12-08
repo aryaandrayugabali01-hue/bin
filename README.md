@@ -15,7 +15,8 @@ BINER is a mobile-first digital-asset wallet and sandbox trading application bui
 
 ## Features
 
-- WhatsApp number and password registration/login.
+- WhatsApp number and password registration/login without invitation codes.
+- Google OAuth registration/login using the verified Google account identity. Configure `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and the exact redirect URI before enabling it; see [Google Auth Setup](docs/GOOGLE_AUTH_SETUP.md).
 - Separate User, Admin, and Owner sessions and portals.
 - Multi-asset wallet, append-only ledger, exchange, and simulated Long/Short trades.
 - IDR deposit requests with receipt upload and Admin review.
