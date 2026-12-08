@@ -1,6 +1,6 @@
 # Biner — Dipay QRIS Invoice Integration Status
 
-Tanggal pemeriksaan: 9 Desember 2026
+Tanggal pemeriksaan: 8 Desember 2026
 
 ## Status saat ini
 
@@ -32,10 +32,11 @@ Tangkapan layar ini mengidentifikasi dashboard sebagai pengaturan API tagihan QR
 ## Infrastruktur Biner yang sudah diperiksa
 
 - D1 `biner-db` tersedia dengan UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
-- Skema aplikasi tersedia; tabel `d1_migrations` mencatat 20 migrasi sudah diterapkan hingga `0020_trade_balance_snapshot.sql`.
-- Worker `biner` belum tersedia pada akun Cloudflare yang terhubung.
-- Zone/domain publik Biner belum tersedia pada daftar zone akun yang terhubung.
-- Belum ada URL callback produksi yang dapat diuji atau didaftarkan.
+- Seluruh 20 migrasi tercatat pada `d1_migrations` hingga `0020_trade_balance_snapshot.sql`; tabel inti, kolom trading, trigger ledger append-only, trigger audit append-only, dan trigger notifikasi sudah diverifikasi.
+- Worker terpisah `biner` sudah diunggah dan dideploy pada akun Cloudflare; binding Worker `DB` menunjuk ke D1 `biner-db`.
+- Workers.dev diaktifkan untuk host `biner.premiumdigital-id.workers.dev`; preview URLs dimatikan.
+- Tidak ada zone/custom domain Biner pada akun Cloudflare saat pemeriksaan. Host Workers.dev di atas menjadi host uji sementara, bukan domain kustom.
+- Respons HTTP publik belum berhasil diuji dari lingkungan ini. Status deployment control-plane berhasil, tetapi runtime end-to-end eksternal belum diketahui.
 
 ## Pemisahan dokumentasi produk
 
@@ -69,7 +70,7 @@ Setelah dokumentasi/API contract dashboard ini tersedia:
 4. Saldo hanya dikreditkan satu kali setelah status pembayaran sukses terverifikasi. Callback duplikat, signature tidak valid, reference tidak cocok, atau nominal berbeda tidak boleh mengubah ledger.
 5. Sandbox diuji memakai key uji coba dan tombol simulasi bayar; transaksi sandbox tidak boleh mengkredit saldo produksi.
 
-Rute internal yang direncanakan untuk callback Biner adalah `/api/dipay/callback`. Ini adalah usulan path aplikasi Biner, bukan endpoint provider yang sudah dikonfirmasi. URL lengkap belum dapat dibuat karena Worker Biner dan hostname publik Biner belum tersedia.
+Rute internal Biner sudah tersedia pada `POST /api/dipay/callback` dengan URL sementara `https://biner.premiumdigital-id.workers.dev/api/dipay/callback`. Endpoint ini saat ini fail-closed dan merespons HTTP 503 dengan kode `DIPAY_CALLBACK_NOT_CONFIGURED`; endpoint belum memproses payload dan tidak mengubah saldo. Jangan daftarkan sebagai callback aktif sampai Dipay mengonfirmasi kontrak webhook produksi dan cara verifikasi signature. URL ini memakai Workers.dev, bukan domain kustom Biner.
 
 ## Penyimpanan kredensial
 
