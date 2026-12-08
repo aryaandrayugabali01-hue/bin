@@ -16,7 +16,7 @@ test('BINER wordmark is a standalone vector lockup with tagline and three accent
   assert.match(wordmark, /<path/);
 });
 
-test('BINER X is the compact application logo and favicon mark', () => {
+test('BINER monogram is the compact application logo and favicon mark', () => {
   assert.match(mark, /viewBox="0 0 400 440"/);
   for (const color of ['#23c4cb','#1fa544','#e40035']) assert.match(favicon,new RegExp(color,'i'));
   assert.match(APP_HTML, /src="\/biner-mark\.svg"/);
