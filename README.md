@@ -34,6 +34,8 @@ Requirements: Node.js 20+ and npm. Run npm install, copy .dev.vars.example to .d
 
 Set unique local credentials in .dev.vars. Production Admin and Owner credentials belong in Worker Secrets: ADMIN_USERNAME, ADMIN_PASSWORD, OWNER_USERNAME, OWNER_PASSWORD, and BINER_BOOTSTRAP_KEY (legacy bootstrap fallback only).
 
+Open `/admin/login` with the local Admin credentials or `/owner/login` with the local Owner credentials. The first successful login provisions that role's internal control account in the local D1 database. Admin and Owner remain separate portals and sessions.
+
 Run npm run check and npm test to validate the source.
 
 ## Cloudflare configuration
