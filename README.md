@@ -5,8 +5,8 @@ BINER is a mobile-first digital-asset wallet and sandbox trading application bui
 ## Current status — 9 December 2026
 
 - Source migration: Biner-branded source, tests, UI, assets, and independent Cloudflare configuration are in this repository.
-- Database: the existing Cloudflare D1 database `biner-db` is initialized. All 20 migrations, through `0020_trade_balance_snapshot.sql`, are recorded as applied.
-- Worker: Cloudflare Worker `biner` is deployed and bound to `biner-db`. Workers.dev URL: `https://biner.premiumdigital-id.workers.dev`.
+- Database: the existing Cloudflare D1 database `biner-db` is initialized. All 21 migrations, through `0021_google_auth_identities.sql`, are recorded as applied.
+- Worker: Cloudflare Worker `biner` is deployed and bound to `biner-db`. Workers.dev URL: `https://biner.premiumdigital-id.workers.dev`. Production version 4 is deployed at 100% with the existing D1 binding.
 - Domain: Cloudflare zone `biner.my.id` (ID `14bdf0d7d8a1d0a4cc70618c347eb0d6`) is `active`. Custom Domain `biner.my.id` is enabled and attached to Worker `biner`; the zone has a proxied AAAA record `100::`. Assigned nameservers are `marty.ns.cloudflare.com` and `sharon.ns.cloudflare.com`.
 - Callback: `POST /api/dipay/callback` acknowledges the dashboard connectivity payload `{ "event": "test" }` with HTTP 200 and no ledger/balance mutation. Payment notifications remain fail-closed with HTTP 503 until Dipay's production signature, invoice-reference, amount, and currency contract is verified.
 - Trading: sandbox simulation only. Orders are not sent to a broker or exchange.
@@ -17,6 +17,7 @@ BINER is a mobile-first digital-asset wallet and sandbox trading application bui
 
 - WhatsApp number and password registration/login without invitation codes.
 - Google OAuth registration/login using the verified Google account identity. Configure `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and the exact redirect URI before enabling it; see [Google Auth Setup](docs/GOOGLE_AUTH_SETUP.md).
+- Invitation-code records are retained for audit history only; all eight existing records are inactive and registration ignores legacy invite fields.
 - Separate User, Admin, and Owner sessions and portals.
 - Multi-asset wallet, append-only ledger, exchange, and simulated Long/Short trades.
 - IDR deposit requests with receipt upload and Admin review.
