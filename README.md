@@ -42,10 +42,12 @@ Run `npm run check` and `npm test` to validate the source.
 
 ## Cloudflare configuration
 
-`wrangler.jsonc` targets the Biner Worker name and the existing `biner-db` D1 database UUID. It currently enables `workers_dev` and does not define a Biner custom-domain route. The D1 database exists and has all 20 migrations applied, but the Biner Worker and public hostname still need to be provisioned/assigned before production traffic or callbacks can be served.
+`wrangler.jsonc` targets Worker `biner`, the connected Cloudflare account, and the existing `biner-db` D1 UUID. The Worker has been uploaded and deployed with the `DB` binding, and `workers.dev` is enabled at `https://biner.premiumdigital-id.workers.dev`; preview URLs are disabled. No Biner custom-domain route is configured. Public HTTP end-to-end verification remains outstanding.
 
-The GitHub Actions workflow currently runs validation only. It does not deploy the Worker.
+The GitHub Actions workflow runs validation only. The production Worker was uploaded separately through the Cloudflare account API; later GitHub pushes do not automatically deploy it.
+
+No Cloudflare Worker Secrets are currently bound. Admin/Owner credential secrets and the Dipay API secret must be configured before those integrations can be used.
 
 ## Dipay integration
 
-The current source has no Dipay payment integration. The QRIS MPM Issuer notification path is `/v1.0/qr/qr-mpm-notify`, but it is valid only if that is the product enabled for the account. The production callback URL cannot be finalized until Biner's public hostname and the enabled Dipay product are confirmed. See [docs/DIPAY_INTEGRATION_STATUS.md](docs/DIPAY_INTEGRATION_STATUS.md).
+Automatic Dipay invoice creation and payment verification are not enabled. `POST /api/dipay/callback` currently runs fail-closed and returns HTTP 503 without changing the ledger. The temporary callback URL is `https://biner.premiumdigital-id.workers.dev/api/dipay/callback`; do not register it until the `dipayuk.com` API base URL, invoice endpoint, webhook schema, and production signature method are confirmed. See [docs/DIPAY_INTEGRATION_STATUS.md](docs/DIPAY_INTEGRATION_STATUS.md).
