@@ -706,8 +706,8 @@ async function routeApi(request, env, ctx) {
     const internalEmail = 'wa-' + phone.replace(/[^0-9]/g, '') + '@internal.biner.invalid';
     try {
       const statements = [
-        env.DB.prepare('INSERT INTO users(id,email,phone,display_name,password_hash) VALUES(?,?,?,?,?)')
-          .bind(userId, internalEmail, phone, displayName, passwordHash)
+        env.DB.prepare('INSERT INTO users(id,email,phone,invite_code_used,display_name,password_hash) VALUES(?,?,?,?,?,?)')
+          .bind(userId, internalEmail, phone, '', displayName, passwordHash)
       ];
       for (const asset of ASSETS) statements.push(env.DB.prepare('INSERT INTO wallets(user_id,asset,available_units,locked_units) SELECT ?,?,0,0 WHERE EXISTS(SELECT 1 FROM users WHERE id=?)').bind(userId, asset, userId));
       statements.push(env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) SELECT ?,?,'USER_REGISTERED','USER',?,? WHERE EXISTS(SELECT 1 FROM users WHERE id=?)").bind(uuid(), userId, userId, JSON.stringify({ phone, registrationMethod: 'password', request: auditRequestContext(request) }), userId));
