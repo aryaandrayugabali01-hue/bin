@@ -7,8 +7,8 @@ BINER is a mobile-first digital-asset wallet and sandbox trading application bui
 - Source migration: Biner-branded source, tests, UI, assets, and independent Cloudflare configuration are in this repository.
 - Database: the existing Cloudflare D1 database `biner-db` is initialized. All 20 migrations, through `0020_trade_balance_snapshot.sql`, are recorded as applied.
 - Worker: Cloudflare Worker `biner` is deployed and bound to `biner-db`. Workers.dev URL: `https://biner.premiumdigital-id.workers.dev`.
-- Domain: Cloudflare zone `biner.my.id` was created in the connected account on 9 December 2026 (zone ID `14bdf0d7d8a1d0a4cc70618c347eb0d6`) but remains `pending`. Assigned nameservers: `marty.ns.cloudflare.com` and `sharon.ns.cloudflare.com`. Cloudflare reports the previous nameservers as `ns1.idwebhost.id` and `ns2.idwebhost.id`. Registrar delegation has not yet been updated/verified, so no custom domain is attached.
-- Callback: `POST /api/dipay/callback` is deployed fail-closed and returns HTTP 503 without changing balances until the actual provider signature contract is implemented.
+- Domain: Cloudflare zone `biner.my.id` (ID `14bdf0d7d8a1d0a4cc70618c347eb0d6`) is `active`. Custom Domain `biner.my.id` is enabled and attached to Worker `biner`; the zone has a proxied AAAA record `100::`. Assigned nameservers are `marty.ns.cloudflare.com` and `sharon.ns.cloudflare.com`.
+- Callback: `POST /api/dipay/callback` acknowledges the dashboard connectivity payload `{ "event": "test" }` with HTTP 200 and no ledger/balance mutation. Payment notifications remain fail-closed with HTTP 503 until Dipay's production signature, invoice-reference, amount, and currency contract is verified.
 - Trading: sandbox simulation only. Orders are not sent to a broker or exchange.
 - Deposits: the current IDR flow still requires Admin approval. Automatic Dipay invoice/payment processing is not active.
 - Dipay: owner supplied production and sandbox API keys. Neither key is confirmed installed as a Cloudflare Worker Secret. The dashboard's base URL, invoice schema, webhook payload, and production signature method remain unknown.
@@ -51,4 +51,4 @@ The production API key and sandbox API key were provided by the owner but are no
 
 ## Dipay integration
 
-Automatic Dipay invoice creation and payment verification are not enabled. `POST /api/dipay/callback` currently runs fail-closed and returns HTTP 503 without changing the ledger. The temporary callback URL is `https://biner.premiumdigital-id.workers.dev/api/dipay/callback`; do not register it until the `dipayuk.com` API base URL, invoice endpoint, webhook schema, and production signature method are confirmed. See [docs/DIPAY_INTEGRATION_STATUS.md](docs/DIPAY_INTEGRATION_STATUS.md).
+Automatic Dipay invoice creation and payment verification are not enabled. `POST /api/dipay/callback` currently runs fail-closed and returns HTTP 503 without changing the ledger. The callback URL configured for the custom hostname is `https://biner.my.id/api/dipay/callback`. Connectivity test events are acknowledged with HTTP 200 only; do not treat real payment callbacks as enabled until the `dipayuk.com` API base URL, invoice endpoint, webhook schema, and production signature method are confirmed. See [docs/DIPAY_INTEGRATION_STATUS.md](docs/DIPAY_INTEGRATION_STATUS.md).
