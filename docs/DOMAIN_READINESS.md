@@ -10,7 +10,7 @@ Last checked: 9 December 2026
 - Zone: `biner.my.id`
 - Zone ID: `14bdf0d7d8a1d0a4cc70618c347eb0d6`
 - Zone type: `full`
-- Zone status: `pending`
+- Zone status: `active`
 - Zone is not paused.
 
 ## Nameserver delegation
@@ -25,7 +25,7 @@ Cloudflare recorded these previous/original nameservers:
 - `ns1.idwebhost.id`
 - `ns2.idwebhost.id`
 
-The domain is not yet delegated to the Cloudflare nameservers. The current Cloudflare zone status remains `pending`. The actual registrar-side delegation has not been independently verified yet.
+The zone is now `active`, and the Cloudflare Workers Custom Domain resource is enabled for `biner.my.id` on Worker `biner`. Cloudflare's zone reports the assigned nameservers. Parent/registrar delegation was the action that moved the zone to active; public resolver checks are still recommended for a final independent DNS confirmation.
 
 ### Required registrar action
 
@@ -35,10 +35,10 @@ Before changing nameservers, export or inspect the existing DNS records at the o
 
 ## DNS state observed in Cloudflare
 
-- DNS records currently in new zone: 0
-- DNS scan parsed records: 0
-- DNS scan review entries: 0
-- Worker Domain records for `biner.my.id`: 0
+- DNS record: AAAA `biner.my.id` → `100::`, proxied, TTL automatic
+- Worker Domain records for `biner.my.id`: 1
+- Worker Domain: `biner.my.id` → service `biner`, `enabled: true`
+- TLS certificate ID: `f64f715b-313d-4aa6-aadb-e45c9df54e29`
 
 ## Worker hostname and TLS
 
@@ -50,7 +50,7 @@ Expected application URL after attachment:
 
 `https://biner.my.id`
 
-Expected Dipay callback after custom domain and TLS pass tests:
+Configured Dipay callback endpoint (connectivity test only; payment callbacks remain fail-closed):
 
 `https://biner.my.id/api/dipay/callback`
 
@@ -63,12 +63,11 @@ The existing workers.dev callback remains the only currently known endpoint unti
 - [x] Cloudflare zone `biner.my.id` created.
 - [x] Assigned Cloudflare nameservers recorded.
 - [ ] Existing DNS records reviewed/exported from old DNS provider.
-- [ ] Registrar delegation changed to Cloudflare nameservers.
-- [ ] Cloudflare zone status becomes `active`.
-- [ ] Registrar/parent delegation independently resolves to both assigned Cloudflare nameservers.
-- [ ] Custom Domain `biner.my.id` attached to Worker `biner`.
-- [ ] DNS and TLS/HTTPS verified from public resolvers.
-- [ ] Browser smoke test of `https://biner.my.id` completed.
+- [x] Cloudflare zone status is `active`.
+- [x] Custom Domain `biner.my.id` attached to Worker `biner` and enabled.
+- [x] Cloudflare DNS record is present.
+- [x] TLS certificate resource is assigned to the hostname.
+- [ ] Independent public resolver and browser HTTPS smoke test completed.
 
 ## References
 
