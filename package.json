@@ -2,7 +2,7 @@
   "name": "biner",
   "version": "0.1.0",
   "private": true,
-  "description": "BINER Biner application: Cloudflare Worker and D1 sandbox trading platform",
+  "description": "BINER digital-asset wallet and sandbox trading application",
   "type": "module",
   "scripts": {
     "source:pack": "node scripts/pack-source.mjs",
