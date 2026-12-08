@@ -17,8 +17,11 @@ Tangkapan layar dashboard `dipayuk.com` menunjukkan:
 4. Tanda tangan webhook uji coba disebut memakai key uji coba tersebut.
 5. Biaya admin QRIS ditampilkan sebesar 0,7% per transaksi dan dapat diubah per tagihan melalui parameter API `fee_by`.
 6. Pilihan biaya: Merchant (biaya dipotong dari saldo merchant) atau Pelanggan (biaya ditambahkan ke pembayaran pelanggan).
+7. Halaman pengaturan callback menampilkan keterangan bahwa callback dipanggil saat tagihan lunas dan boleh dikosongkan bila hanya mengecek status lewat API.
+8. Halaman pengaturan menyediakan tombol `Kirim callback uji`; keterangan layar menyebut payload callback uji berisi `event: "test"` dan instruksi verifikasi signature tersedia melalui tautan dokumentasi.
+9. Profil merchant menampilkan nama `Biner`. Ini mengonfirmasi identitas tampilan merchant, bukan keberhasilan pengaturan callback atau aktivasi API.
 
-Pemilik telah memberikan API key produksi sebelumnya dan API key sandbox pada percakapan ini. Nilai key tidak disalin ke repository atau dokumentasi. Percobaan pemasangan secret melalui koneksi Cloudflare ditolak sebelum perubahan dilakukan. Pemeriksaan secret Worker sebelumnya menunjukkan daftar kosong. Dengan demikian, kedua key **belum terverifikasi terpasang**.
+Pemilik telah memberikan API key produksi sebelumnya dan API key sandbox pada percakapan ini. Nilai key tidak disalin ke repository atau dokumentasi. Percobaan pemasangan secret melalui koneksi Cloudflare ditolak oleh pemeriksaan keamanan sebelum perubahan dilakukan. Pemeriksaan secret Worker menunjukkan daftar kosong. Dengan demikian, kedua key **belum terverifikasi terpasang**.
 
 Nama secret yang disiapkan untuk Worker `biner`:
 - `DIPAY_API_KEY` — API key produksi.
@@ -33,6 +36,7 @@ Untuk memasang melalui Cloudflare Dashboard: Workers & Pages → `biner` → Set
 - Worker `biner` tersedia dan binding `DB` menunjuk ke D1 `biner-db`.
 - Workers.dev aktif pada `https://biner.premiumdigital-id.workers.dev`; preview URLs nonaktif.
 - Route callback `POST /api/dipay/callback` sudah terpasang di Worker tetapi masih fail-closed dan mengembalikan HTTP 503.
+- Pemeriksaan Cloudflare pada 9 Desember 2026 tidak menemukan zone `biner.my.id`, Worker Domain `biner.my.id`, atau Worker route untuk domain tersebut pada akun Cloudflare yang terhubung.
 - Domain kustom Biner belum dikonfigurasi.
 
 ## Pemisahan dokumentasi produk
@@ -47,12 +51,13 @@ Referensi publik terpisah:
 
 ## Informasi API yang belum diketahui
 
+- URL dokumentasi yang tepat dari tautan pada halaman dashboard `dipayuk.com`.
 - Base URL API untuk dashboard `dipayuk.com`.
 - Method dan path endpoint untuk membuat tagihan QRIS.
 - Field request, format nominal/kode unik, serta response QR atau payment link.
 - Nilai enum resmi parameter `fee_by` untuk pilihan Merchant/Pelanggan.
-- Cara menetapkan callback URL.
-- Nama header webhook, field payload, status pembayaran final, dan formula signature produksi.
+- Nama header webhook, field payload lengkap, status pembayaran final, dan formula signature produksi.
+- Format kunci verifikasi signature dan aturan timestamp/replay protection.
 - Endpoint pemeriksaan status tagihan bila webhook gagal diterima.
 - Masa berlaku tagihan dan kebijakan retry webhook.
 
@@ -65,4 +70,15 @@ Setelah kontrak API dashboard tersedia:
 4. Saldo dikreditkan satu kali setelah pembayaran sukses terverifikasi. Callback duplikat, signature tidak valid, reference tidak cocok, atau nominal berbeda tidak boleh mengubah ledger.
 5. Sandbox diuji memakai key sandbox dan tombol simulasi bayar; transaksi sandbox tidak boleh mengkredit saldo produksi.
 
-URL callback sementara: `https://biner.premiumdigital-id.workers.dev/api/dipay/callback`. Endpoint saat ini mengembalikan HTTP 503 dengan kode `DIPAY_CALLBACK_NOT_CONFIGURED`, tidak memproses payload, dan tidak mengubah saldo. Jangan daftarkan sebagai callback aktif sebelum kontrak webhook produksi dan metode verifikasi signature dikonfirmasi Dipay.
+URL callback Biner:
+`https://biner.premiumdigital-id.workers.dev/api/dipay/callback`
+
+Endpoint saat ini mengembalikan HTTP 503 dengan kode `DIPAY_CALLBACK_NOT_CONFIGURED`, tidak memproses payload, dan tidak mengubah saldo. Jangan daftarkan sebagai callback aktif sebelum kontrak webhook produksi dan metode verifikasi signature dikonfirmasi Dipay.
+
+## Langkah pemeriksaan domain sebelum penautan
+
+1. Tambahkan `biner.my.id` sebagai zone di akun Cloudflare Biner.
+2. Perbarui nameserver di registrar sesuai nameserver yang diberikan Cloudflare dan tunggu hingga status zone `active`.
+3. Setelah delegasi terverifikasi, tautkan hostname ke Worker `biner` sebagai custom domain atau Worker Domain, lalu uji HTTPS dan routing.
+
+Automasi pemeriksaan domain berjalan setiap jam dan hanya akan memberi tahu pemilik ketika zone, nameserver, serta kesiapan penautan sudah terverifikasi.
