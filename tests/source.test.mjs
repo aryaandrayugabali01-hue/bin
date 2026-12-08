@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { APP_HTML } from '../src/ui.js';
+import BinerWorker from '../src/index.js';
 
 const worker = await readFile(new URL('../src/index.js', import.meta.url), 'utf8');
 const ui = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
@@ -682,4 +683,20 @@ test('User MOU is full-width and viewport-fitted on mobile while preserving desk
   assert.match(ui, /\.document-wrapper\{width:100%!important;max-width:none!important/);
   assert.match(ui, /\.nx-user-mou-fullscreen \.nx-mou-frame\{height:calc\(100dvh - 160px/);
   assert.match(ui, /\.nx-admin-stat-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);
+});
+
+test('Dipay callback is fail-closed until webhook verification is configured', async () => {
+  const post = await BinerWorker.fetch(new Request('https://biner.premiumdigital-id.workers.dev/api/dipay/callback', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ latestTransactionStatus: '00', amount: { value: '2000000', currency: 'IDR' } })
+  }), {}, {});
+  assert.equal(post.status, 503);
+  const payload = await post.json();
+  assert.equal(payload.ok, false);
+  assert.equal(payload.error.code, 'DIPAY_CALLBACK_NOT_CONFIGURED');
+  assert.match(payload.error.message, /Tidak ada saldo yang diubah/);
+
+  const get = await BinerWorker.fetch(new Request('https://biner.premiumdigital-id.workers.dev/api/dipay/callback', { method: 'GET' }), {}, {});
+  assert.equal(get.status, 405);
 });
