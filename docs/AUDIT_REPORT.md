@@ -4,25 +4,29 @@ Tanggal pemeriksaan: 9 Desember 2026
 
 ## Temuan terverifikasi
 
-- Repositori tujuan `aryaandrayugabali01-hue/bin` sudah memuat codebase Biner-branded yang berasal dari Nexus, termasuk aset, UI, konfigurasi, serta migrasi khusus Biner.
-- Repositori Nexus dan Biner sudah berbeda pada sejumlah file. Penyalinan mentah seluruh tree Nexus akan menimpa penyesuaian Biner; sinkronisasi kode harus dilakukan per perubahan.
-- Cloudflare D1 `biner-db` dengan UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485` tersedia pada akun yang terhubung.
-- Pemeriksaan tabel D1 mengonfirmasi skema aplikasi tersedia, termasuk `users`, `wallets`, `ledger`, `deposit_requests`, `withdrawal_requests`, `positions`, dan `d1_migrations`.
-- Tabel `d1_migrations` mencatat 20 migrasi sudah diterapkan, dari `0001_initial.sql` sampai `0020_trade_balance_snapshot.sql`.
-- Worker bernama `biner` belum tersedia pada daftar Worker akun Cloudflare yang terhubung.
-- Tidak ada zone/domain publik Biner pada daftar zone akun Cloudflare yang terhubung.
-- Workflow GitHub Actions Biner hanya menjalankan validasi; tidak mengirim deployment Worker.
-- Deposit masih menggunakan pengajuan bukti transfer dan persetujuan Admin. Integrasi Dipay belum aktif.
+- Repository `aryaandrayugabali01-hue/bin` berisi codebase Biner-branded yang disesuaikan dari Nexus. Beberapa file sumber dan konfigurasi berbeda, sehingga full-tree overwrite dari Nexus tidak aman.
+- Cloudflare D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, tersedia.
+- Tabel inti aplikasi tersedia dan tabel `d1_migrations` mencatat 20 migrasi diterapkan sampai `0020_trade_balance_snapshot.sql`.
+- Cloudflare Worker `biner` tersedia dan memiliki binding `DB` ke `biner-db`.
+- Workers.dev aktif pada `https://biner.premiumdigital-id.workers.dev`; preview URLs dimatikan.
+- Worker content yang diunduh dari Cloudflare menunjukkan rute `/api/dipay/callback` dan kode `DIPAY_CALLBACK_NOT_CONFIGURED` sudah berada pada deployment Worker.
+- Callback Dipay menerima POST saja; selama kontrak provider dan verifikasi signature belum tersedia, ia mengembalikan 503 dan tidak mengubah saldo.
+- Domain kustom Biner belum dikonfigurasi.
+- GitHub Actions menjalankan validasi dan tes; workflow tersebut bukan deployment pipeline.
+- Deposit masih memakai pengajuan bukti transfer dan persetujuan Admin. Invoice QRIS Dipay otomatis belum aktif.
+- Pemilik telah memberikan API key produksi dan API key sandbox. Upaya pemasangan Worker Secret melalui koneksi Cloudflare pada sesi ini ditolak sebelum perubahan; daftar secret Worker terakhir yang diperiksa kosong. Keduanya belum terverifikasi terpasang.
 
 ## Status kesiapan
 
 - Source repository: tersedia.
 - D1 database dan schema: tersedia; 20/20 migrasi tercatat diterapkan.
-- Worker runtime Biner: belum tersedia.
-- Hostname publik Biner: belum ditetapkan.
-- Deposit gateway Dipay: belum terintegrasi.
-- Callback produksi: belum dapat difinalisasi karena produk Dipay dan hostname Biner belum terkonfirmasi.
+- Worker runtime: tersedia di Workers.dev dengan binding D1.
+- Domain kustom: belum ditetapkan.
+- Callback route: tersedia tetapi fail-closed.
+- Dipay invoice API: belum terintegrasi karena base URL dan skema request belum diketahui.
+- Secret produksi dan sandbox: belum terverifikasi terpasang.
+- Transaksi QRIS end-to-end: belum diuji.
 
 ## Batas pemeriksaan
 
-Pemeriksaan D1 dilakukan melalui query baca-saja terhadap metadata tabel dan catatan migrasi. Pemeriksaan ini membuktikan keberadaan skema, bukan kesiapan endpoint aplikasi. Worker, callback, dan transaksi end-to-end belum dapat diuji pada produksi karena Worker Biner dan hostname publik belum tersedia. Hasil test otomatis terbaru perlu dikonfirmasi melalui workflow CI setelah ada commit aplikasi yang relevan.
+Pemeriksaan D1 dilakukan melalui query baca-saja atas tabel dan riwayat migrasi. Pemeriksaan Worker dilakukan melalui Cloudflare control plane dan unduhan content script yang aktif. Belum ada klaim bahwa pembayaran nyata atau webhook produksi berhasil; hal itu memerlukan kontrak API Dipay dan pengujian transaksi end-to-end.
