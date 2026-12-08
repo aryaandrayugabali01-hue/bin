@@ -25,7 +25,7 @@ BINER is a mobile-first digital-asset wallet and sandbox trading application bui
 
 - Worker source: `src/index.js` and `src/ui.js`
 - Supporting modules: `src/market-data.js`, `src/mou-template.js`, `src/trade-quote.js`
-- Static assets: `public/`
+- Public source assets: `public/`; Worker-delivery bundles: `src/static-assets-core.js` and `src/static-assets-extra.js`
 - Database migrations: `migrations/`
 - Tests: `tests/`
 
