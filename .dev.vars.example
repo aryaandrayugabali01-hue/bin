@@ -1,0 +1,8 @@
+# Local-only control credentials. Replace every placeholder in .dev.vars.
+ADMIN_USERNAME=local-admin
+ADMIN_PASSWORD=replace-with-a-unique-local-admin-password
+OWNER_USERNAME=local-owner
+OWNER_PASSWORD=replace-with-a-unique-local-owner-password
+
+# Legacy Owner bootstrap fallback only; not the normal login flow.
+BINER_BOOTSTRAP_KEY=replace-with-a-long-random-one-time-key

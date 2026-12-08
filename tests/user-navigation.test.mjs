@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { APP_HTML } from '../src/ui.js';
+
+function blockBetween(source, start, end) {
+  const first = source.indexOf(start);
+  const last = source.indexOf(end, first + start.length);
+  assert.ok(first >= 0 && last > first, 'expected source block ' + start);
+  return source.slice(first, last);
+}
+
+test('User bottom navigation has exactly four destinations in the requested order', () => {
+  const match = APP_HTML.match(/<nav id="bottom" class="bottom" aria-label="Navigasi utama">[\s\S]*?<\/nav>/);
+  assert.ok(match, 'User bottom navigation must exist');
+  const entries = Array.from(match[0].matchAll(/data-nav="([^"]+)"[\s\S]*?<span>([^<]+)<\/span>/g), item => [item[1], item[2]]);
+  assert.deepEqual(entries, [
+    ['home', 'Home'],
+    ['transactions', 'Transaksi'],
+    ['trade', 'Trading'],
+    ['profile', 'Profile']
+  ]);
+  assert.equal((match[0].match(/class="navbtn/g) || []).length, 4);
+});
+
+test('User sidebar replaces Dokumen MOU with Pesan while Admin MOU navigation remains separate', () => {
+  const userMenu = blockBetween(APP_HTML, 'function globalMenu(){', "if(state.portal==='admin'){");
+  assert.match(userMenu, /\['messages','✉','Pesan'\]/);
+  assert.doesNotMatch(userMenu, /Dokumen MOU|\['mou'/);
+  assert.match(APP_HTML, /\['mou','▧','Dokumen MOU'\]/);
+});
+
+test('Pesan opens the existing paginated notification inbox and preserves read actions', () => {
+  assert.match(APP_HTML, /function notificationListHtml\(inbox=false\)/);
+  assert.match(APP_HTML, /function messagesView\(\)/);
+  assert.match(APP_HTML, /messages:messagesView/);
+  assert.match(APP_HTML, /nx-message-inbox/);
+  assert.match(APP_HTML, /if\(state\.page==='messages'\)\{state\.notificationsOpen=false;await pollUserNotifications\(\);render\(\)\}/);
+  assert.match(APP_HTML, /const fromMessages=state\.page==='messages'/);
+  assert.match(APP_HTML, /data-notification-read=/);
+  assert.match(APP_HTML, /data-notifications-read-all/);
+});
+
+test('User inbox is independent from MOU links and never renders MOU notification actions', () => {
+  assert.doesNotMatch(APP_HTML, /data-notification-mou=/);
+  assert.match(APP_HTML, /visibleNotifications=\(state\.notifications\|\|\[\]\)\.filter/);
+  assert.doesNotMatch(APP_HTML, /nx-mou-notification-action/);
+  assert.match(APP_HTML, /function messagesView\(\)/);
+});
