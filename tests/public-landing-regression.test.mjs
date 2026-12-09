@@ -63,12 +63,17 @@ test('landing, authentication, privacy and terms share the same public header an
   assert.ok(landing.includes('PUBLIC_HEADER_HTML') && landing.includes('PUBLIC_FOOTER_HTML'));
   assert.ok(PUBLIC_HEADER_HTML.includes(PUBLIC_BRAND_HTML));
   assert.ok(PUBLIC_HEADER_HTML.includes('href="/?auth=register"') && PUBLIC_HEADER_HTML.includes('>Gabung</a>'));
-  assert.ok(PUBLIC_BRAND_HTML.includes('/brand/biner-favicon.webp?v=20261209-04'));
+  assert.ok(PUBLIC_BRAND_HTML.includes('/brand/biner-logo-light-wide.webp?v=20261209-05'));
+  assert.ok(PUBLIC_BRAND_HTML.includes('alt="BINER, One Decision, Maximum Potential"'));
+  assert.equal(PUBLIC_BRAND_HTML.includes('/brand/biner-favicon.webp'),false);
   assert.ok(PUBLIC_FOOTER_HTML.includes(PUBLIC_BRAND_HTML));
-  assert.equal(PUBLIC_HEADER_HTML.includes('biner-logo-dark-wide.webp'),false);
-  assert.equal(PUBLIC_FOOTER_HTML.includes('biner-logo-dark-wide.webp'),false);
-  assert.equal(APP_HTML.includes('biner-logo-dark-wide.webp'),false);
-  assert.equal(APP_HTML.includes('biner-logo-light-wide.webp'),false);
+  assert.ok(PUBLIC_HEADER_HTML.includes('biner-logo-light-wide.webp?v=20261209-05'));
+  assert.ok(PUBLIC_FOOTER_HTML.includes('biner-logo-light-wide.webp?v=20261209-05'));
+  assert.ok(APP_HTML.includes('biner-logo-light-wide.webp?v=20261209-05'));
+  
+  
+  
+  
   assert.equal(PUBLIC_HEADER_HTML.includes('href="/?auth=login"'), false);
   assert.ok(PUBLIC_FOOTER_HTML.includes('href="/privacy"') && PUBLIC_FOOTER_HTML.includes('href="/terms"'));
   const authStart=source.indexOf('function authView(){');
