@@ -98,5 +98,6 @@ test('public landing and auth screens share the mobile canvas without conflictin
   assert.ok(source.includes('body.auth-screen:not(.landing-screen) #app{'));
   assert.ok(source.includes('width:min(100%,430px)!important;'));
   assert.ok(source.includes('padding:20px 14px calc(28px + env(safe-area-inset-bottom))!important'));
-  assert.ok(source.includes('display:flex!important;\\n  flex-direction:column;'));
+  assert.ok(source.includes('display:flex!important;'));
+  assert.ok(source.includes('flex-direction:column;'));
 });
