@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { APP_HTML } from '../src/ui.js';
+import { PUBLIC_HEADER_HTML, PUBLIC_FOOTER_HTML, PUBLIC_SHELL_CSS } from '../src/public-shell.js';
+import { renderLegalPage } from '../src/legal-pages.js';
 
 const source = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
 const landing = source.slice(source.indexOf('function publicLandingMarketCard('), source.indexOf('function heroCarouselView()'));
@@ -53,10 +55,22 @@ test('landing canvas and responsive styles are scoped to the public landing rout
   assert.ok(source.includes('body.landing-screen .nx-global-header,body.landing-screen #bottom{display:none!important}'));
 });
 
-test('official BINER wordmark is used in the landing header and footer, with no hamburger', () => {
-  assert.equal(landing.split('src="/biner-wordmark-dark.svg"').length-1,2);
-  assert.equal(landing.includes('nx-public-logo-word'),false);
-  assert.equal(landing.includes('nx-public-menu'),false);
+test('landing, authentication, privacy and terms share the same public header and footer', () => {
+  assert.ok(landing.includes('PUBLIC_HEADER_HTML') && landing.includes('PUBLIC_FOOTER_HTML'));
+  assert.ok(PUBLIC_HEADER_HTML.includes('src="/biner-wordmark-dark.svg"'));
+  assert.ok(PUBLIC_HEADER_HTML.includes('href="/?auth=login"') && PUBLIC_HEADER_HTML.includes('href="/?auth=register"'));
+  assert.ok(PUBLIC_FOOTER_HTML.includes('href="/privacy"') && PUBLIC_FOOTER_HTML.includes('href="/terms"'));
+  const authStart=source.indexOf('function authView(){');
+  const authEnd=source.indexOf('function coinLogo(',authStart);
+  const auth=source.slice(authStart,authEnd);
+  assert.ok(auth.includes('PUBLIC_HEADER_HTML') && auth.includes('PUBLIC_FOOTER_HTML'));
+  for(const page of ['privacy','terms']){
+    const html=renderLegalPage(page);
+    assert.ok(html.includes(PUBLIC_HEADER_HTML) && html.includes(PUBLIC_FOOTER_HTML));
+    assert.ok(html.includes('href="/favicon.svg"'));
+  }
+  assert.equal((PUBLIC_SHELL_CSS.match(/\.nx-public-topbar\{/g)||[]).length,1);
+  assert.equal((PUBLIC_SHELL_CSS.match(/\.nx-public-footer\{/g)||[]).length,1);
 });
 
 test('full Run Block is directly below Hero and includes both seven-item marquee tracks', () => {
@@ -87,10 +101,11 @@ test('footer restores the previous marketing description instead of the sandbox 
 });
 
 
-test('public blue surfaces use the light BINER wordmark without a white patch', () => {
-  assert.ok(landing.includes('src="/biner-wordmark-dark.svg"'));
-  assert.equal(landing.includes('src="/biner-wordmark.svg"'),false);
-  assert.equal(source.includes('body.landing-screen #app .nx-public-brand img,\\nbody.landing-screen #app .nx-public-footer-brand img{\\n  background:#fff'),false);
+test('public landing and legal pages use the same branded blue header and footer', () => {
+  assert.ok(PUBLIC_HEADER_HTML.includes('src="/biner-wordmark-dark.svg"'));
+  assert.ok(PUBLIC_FOOTER_HTML.includes('src="/biner-wordmark-dark.svg"'));
+  assert.ok(PUBLIC_SHELL_CSS.includes('linear-gradient(110deg,#087fc9'));
+  assert.ok(PUBLIC_SHELL_CSS.includes('linear-gradient(180deg,#087fc9'));
 });
 
 test('public landing and auth screens share the mobile canvas without conflicting max widths', () => {
