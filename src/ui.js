@@ -2630,6 +2630,26 @@ body.landing-screen #app .nx-public-landing{width:100%!important;max-width:1180p
  .nx-public-features{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
 
+
+/* Preserve destructive and idle navigation states over the shared button base. */
+button.danger{
+ background:linear-gradient(115deg,#ef5b63,#d94a55)!important;
+ border-color:rgba(239,91,99,.44)!important;
+ color:#fff!important;
+ box-shadow:0 6px 18px rgba(239,91,99,.13)!important;
+}
+.bottom button.navbtn:not(.active){
+ background:transparent!important;
+ color:#a8b7c8!important;
+ border-color:transparent!important;
+ box-shadow:none!important;
+}
+.bottom button.navbtn.active{
+ background:rgba(0,213,232,.09)!important;
+ color:#00d5e8!important;
+ border-color:transparent!important;
+ box-shadow:none!important;
+}
 </style></head>
 <body>
 <div id="nx-boot-splash" class="nx-boot-splash" role="status" aria-label="Memuat Biner">
