@@ -47,14 +47,14 @@ test('landing CTA links still enter the existing Login and Register routes', () 
 });
 
 test('landing canvas and responsive styles are scoped to the public landing route', () => {
-  assert.ok(source.includes('body.landing-screen #app{width:min(100%,512px)!important'));
+  assert.ok(source.includes('body.landing-screen #app{width:min(100%,430px)!important'));
   assert.ok(source.includes('body.landing-screen #app .nx-public-landing'));
   assert.ok(source.includes('@media(max-width:390px)'));
   assert.ok(source.includes('body.landing-screen .nx-global-header,body.landing-screen #bottom{display:none!important}'));
 });
 
 test('official BINER wordmark is used in the landing header and footer, with no hamburger', () => {
-  assert.equal(landing.split('src="/biner-wordmark.svg"').length-1,2);
+  assert.equal(landing.split('src="/biner-wordmark-dark.svg"').length-1,2);
   assert.equal(landing.includes('nx-public-logo-word'),false);
   assert.equal(landing.includes('nx-public-menu'),false);
 });
@@ -84,4 +84,19 @@ test('footer restores the previous marketing description instead of the sandbox 
   assert.ok(landing.includes('platform ekosistem aset digital modern'));
   assert.ok(landing.includes('mengelola peluang di pasar digital secara praktis dalam satu ekosistem.'));
   assert.equal(landing.includes('aplikasi sandbox untuk evaluasi fungsional'),false);
+});
+
+
+test('public blue surfaces use the light BINER wordmark without a white patch', () => {
+  assert.ok(landing.includes('src="/biner-wordmark-dark.svg"'));
+  assert.equal(landing.includes('src="/biner-wordmark.svg"'),false);
+  assert.equal(source.includes('body.landing-screen #app .nx-public-brand img,\\nbody.landing-screen #app .nx-public-footer-brand img{\\n  background:#fff'),false);
+});
+
+test('public landing and auth screens share the mobile canvas without conflicting max widths', () => {
+  assert.ok(source.includes('body.landing-screen #app{width:min(100%,430px)!important;max-width:430px!important'));
+  assert.ok(source.includes('body.auth-screen:not(.landing-screen) #app{'));
+  assert.ok(source.includes('width:min(100%,430px)!important;'));
+  assert.ok(source.includes('padding:20px 14px calc(28px + env(safe-area-inset-bottom))!important'));
+  assert.ok(source.includes('display:flex!important;\\n  flex-direction:column;'));
 });
