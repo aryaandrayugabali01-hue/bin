@@ -1894,9 +1894,9 @@ body:has(.nx-admin-console){background:#f3f6fb!important;color:#172033!important
 body.landing-screen{padding-bottom:0!important;overflow-x:hidden!important;background:#06122b!important;color:#0a1d3e!important}
 body.landing-screen .main{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
 body.landing-screen .nx-global-header,body.landing-screen #bottom{display:none!important}
-body.landing-screen #app{width:min(100%,512px)!important;max-width:512px!important;min-height:100dvh!important;margin:0 auto!important;padding:0!important;overflow:hidden!important;background:#eef5ff!important}
-.nx-public-landing{--blue:#08bdf5;--cyan:#11dff0;width:100%;max-width:512px;min-height:100vh;margin:0 auto;overflow:hidden;background:linear-gradient(180deg,#087fc9 0,#075fae 21%,#edf5ff 25%,#f4f8ff 100%);color:#0b1e40;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-body.landing-screen #app .nx-public-landing{width:100%!important;max-width:512px!important;margin:0 auto!important}
+body.landing-screen #app{width:min(100%,430px)!important;max-width:430px!important;min-height:100dvh!important;margin:0 auto!important;padding:0!important;overflow:hidden!important;background:#eef5ff!important}
+.nx-public-landing{--blue:#08bdf5;--cyan:#11dff0;width:100%;max-width:430px;min-height:100vh;margin:0 auto;overflow:hidden;background:linear-gradient(180deg,#087fc9 0,#075fae 21%,#edf5ff 25%,#f4f8ff 100%);color:#0b1e40;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+body.landing-screen #app .nx-public-landing{width:100%!important;max-width:430px!important;margin:0 auto!important}
 body.landing-screen #app .nx-public-shell{width:100%!important;max-width:512px!important;margin:0 auto!important;padding-left:16px!important;padding-right:16px!important}
 .nx-public-topbar{height:76px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 16px 5px;background:linear-gradient(110deg,#087fc9,#086bb8 65%,#075fae);color:#fff}
 .nx-public-brand{justify-self:start;display:flex;flex-direction:column;align-items:center;gap:0;width:max-content;max-width:100%;text-decoration:none;line-height:1}
@@ -1984,7 +1984,7 @@ body.landing-screen #app .nx-public-shell{width:100%!important;max-width:512px!i
 .nx-public-footer-copy{max-width:430px;margin:0 auto;color:#c5d1e2;font-size:9px;line-height:1.48;text-align:center}
 .nx-public-footer-bottom{display:flex;justify-content:space-between;gap:9px;flex-wrap:wrap;margin-top:14px;padding-top:10px;border-top:1px solid rgba(198,219,244,.25);color:#a9b7cb;font-size:8px}
 .nx-public-footer-legal{display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap;margin:13px auto 0}.nx-public-footer-legal a{color:#e7f1ff;font-size:10px;font-weight:750;text-decoration:underline;text-decoration-color:#77dce6;text-underline-offset:3px}.nx-public-footer-legal a:focus-visible{outline:2px solid #77dce6;outline-offset:4px;border-radius:3px}
-.nx-public-landing .run-block{position:relative;width:100%;max-width:512px;min-height:78px;margin:0 auto;padding:10px 0 13px;display:flex;align-items:center;gap:20px;overflow:hidden;box-sizing:border-box;user-select:none;background:linear-gradient(110deg,#087fc9,#086bb8 52%,#087fc9);border-top:1px solid rgba(32,159,255,.35);border-bottom:1px solid rgba(20,109,236,.22)}
+.nx-public-landing .run-block{position:relative;width:100%;max-width:430px;min-height:78px;margin:0 auto;padding:10px 0 13px;display:flex;align-items:center;gap:20px;overflow:hidden;box-sizing:border-box;user-select:none;background:linear-gradient(110deg,#087fc9,#086bb8 52%,#087fc9);border-top:1px solid rgba(32,159,255,.35);border-bottom:1px solid rgba(20,109,236,.22)}
 .nx-public-landing .run-block:before,.nx-public-landing .run-block:after{content:"";position:absolute;z-index:2;top:0;width:9%;height:100%;pointer-events:none}
 .nx-public-landing .run-block:before{left:0;background:linear-gradient(90deg,#087fc9 0%,rgba(8,127,201,0) 100%)}
 .nx-public-landing .run-block:after{right:0;background:linear-gradient(90deg,rgba(8,127,201,0) 0%,#087fc9 100%)}
@@ -2345,13 +2345,14 @@ body.auth-screen{
     linear-gradient(180deg,#eaf4ff 0%,#f8fbff 54%,#eef5ff 100%)!important;
   min-height:100svh;
 }
-body.auth-screen #app{
-  width:min(100%,512px)!important;
-  max-width:512px!important;
+body.auth-screen:not(.landing-screen) #app{
+  width:min(100%,430px)!important;
+  max-width:430px!important;
   min-height:100svh;
   margin:0 auto!important;
   padding:30px 18px 36px!important;
-  display:flex;
+  display:flex!important;
+  flex-direction:column;
   align-items:center;
   justify-content:center;
 }
@@ -2362,16 +2363,7 @@ body.auth-screen.auth-user-screen{
   color:#0b1e40!important;
   color-scheme:light!important;
 }
-body.auth-screen.auth-user-screen #app{
-  width:min(100%,512px)!important;
-  max-width:512px!important;
-  min-height:100svh;
-  margin:0 auto!important;
-  padding:30px 18px 36px!important;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-}
+
 body.auth-screen.auth-user-screen .auth-user,
 body.auth-screen .auth-control{
   width:min(100%,460px)!important;
@@ -2569,17 +2561,23 @@ body.auth-screen .auth-control{
   background:#f0f8ff!important;
   color:#45617f!important;
 }
-body.landing-screen #app .nx-public-brand img,
-body.landing-screen #app .nx-public-footer-brand img{
-  background:#fff;
-  border-radius:10px;
-  padding:4px 8px;
-  box-sizing:border-box;
+
+.auth-user .auth-form label:not(:first-child){margin-top:15px!important}
+.auth-user .auth-submit:focus-visible,
+.auth-user .auth-google:focus-visible,
+.auth-user .auth-footer button:focus-visible,
+.auth-user .auth-eye:focus-visible,
+.auth-control form button:focus-visible,
+.nx-public-landing a:focus-visible{
+  outline:3px solid rgba(8,127,201,.34)!important;
+  outline-offset:3px!important;
 }
+
+
 @media(max-width:520px){
-  body.auth-screen #app,
-  body.auth-screen.auth-user-screen #app{
-    align-items:flex-start;
+  body.auth-screen:not(.landing-screen) #app{
+    align-items:center;
+    justify-content:flex-start;
     padding:20px 14px calc(28px + env(safe-area-inset-bottom))!important;
   }
   body.auth-screen.auth-user-screen .auth-user,
@@ -2933,7 +2931,7 @@ function publicLandingView(){
  const marketStatus=state.marketLive?'LIVE':state.marketStale?'SNAPSHOT':'DATA MENUNGGU';
  return '<div class="nx-public-landing" id="nx-public-top">'+
   '<header class="nx-public-topbar">'+
-   '<a class="nx-public-brand" href="/" aria-label="BINER Trade"><img src="/biner-wordmark.svg" alt="BINER" width="1962" height="621"></a>'+
+   '<a class="nx-public-brand" href="/" aria-label="BINER Trade"><img src="/biner-wordmark-dark.svg" alt="BINER" width="1962" height="621"></a>'+
    '<a class="nx-public-login" href="/?auth=login"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4.2 4.2 0 1 0 0-8.4A4.2 4.2 0 0 0 12 12Zm-8 9c.6-4.2 3.3-6.4 8-6.4s7.4 2.2 8 6.4" fill="currentColor"/></svg>Login</a>'+
   '</header>'+
   '<section class="nx-public-hero" aria-labelledby="nx-public-title">'+
@@ -2985,7 +2983,7 @@ function publicLandingView(){
    '<div class="nx-public-benefit"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 5h4M11 18h2"/></svg><b>Optimasi<br>Mobile</b></div>'+
    '<div class="nx-public-benefit"><svg viewBox="0 0 24 24"><path d="M4 13v-2a8 8 0 0 1 16 0v2M4 13h3v6H5a2 2 0 0 1-2-2v-2a2 2 0 0 1 1-2Zm16 0h-3v6h2a2 2 0 0 0 2-2v-2a2 2 0 0 0-1-2ZM17 20c-1 1-2.5 1.5-5 1.5"/></svg><b>Dukungan<br>Responsif</b></div>'+
   '</section>'+
-  '<footer class="nx-public-footer"><div class="nx-public-footer-wave" aria-hidden="true"></div><a class="nx-public-footer-brand" href="/" aria-label="BINER"><img src="/biner-wordmark.svg" alt="BINER — CONNECTING MARKETS. CREATING VALUE." width="1962" height="621"></a><div class="nx-public-footer-copy">Biner merupakan platform ekosistem aset digital modern, terintegrasi dengan fitur trading, manajemen aset, dan layanan transaksi yang aman serta profesional. Kami berkomitmen menghadirkan pengalaman terbaik, stabil, dan terpercaya bagi setiap pengguna dalam mengelola peluang di pasar digital secara praktis dalam satu ekosistem.</div><nav class="nx-public-footer-legal" aria-label="Dokumen hukum BINER"><a href="/privacy">Kebijakan Privasi</a><a href="/terms">Syarat dan Ketentuan</a></nav><div class="nx-public-footer-bottom"><span>© BINER · Biner</span><span>Connecting markets. Creating value.</span></div></footer>'+
+  '<footer class="nx-public-footer"><div class="nx-public-footer-wave" aria-hidden="true"></div><a class="nx-public-footer-brand" href="/" aria-label="BINER"><img src="/biner-wordmark-dark.svg" alt="BINER — CONNECTING MARKETS. CREATING VALUE." width="1962" height="621"></a><div class="nx-public-footer-copy">Biner merupakan platform ekosistem aset digital modern, terintegrasi dengan fitur trading, manajemen aset, dan layanan transaksi yang aman serta profesional. Kami berkomitmen menghadirkan pengalaman terbaik, stabil, dan terpercaya bagi setiap pengguna dalam mengelola peluang di pasar digital secara praktis dalam satu ekosistem.</div><nav class="nx-public-footer-legal" aria-label="Dokumen hukum BINER"><a href="/privacy">Kebijakan Privasi</a><a href="/terms">Syarat dan Ketentuan</a></nav><div class="nx-public-footer-bottom"><span>© BINER · Biner</span><span>Connecting markets. Creating value.</span></div></footer>'+
  '</div>';
 }
 function heroCarouselView(){
@@ -3598,7 +3596,7 @@ function syncTradeOverlays(){
   }
  });
 }
-function render(){const splash=$('#nx-boot-splash');if(splash){splash.classList.add('is-hidden');splash.hidden=true;splash.setAttribute('aria-hidden','true');const themeColor=$('meta[name="theme-color"]');if(themeColor)themeColor.content=(!state.user&&state.portal==='user')?'#ffffff':'#0a1020';}const app=$('#app');const userArea=Boolean(state.user&&state.user.role==='user'&&state.portal==='user');const bellSlot=$('#global-notification-slot'),notificationRoot=$('#global-notifications-root'),menuRoot=$('#global-menu-panel');if(bellSlot)bellSlot.innerHTML=userArea?notificationBell():'';if(!userArea&&state.user)bellSlot.innerHTML=globalNotificationControl();if(notificationRoot)notificationRoot.innerHTML=userArea?notificationsPanel():'';if(menuRoot){menuRoot.innerHTML=globalMenu();menuRoot.hidden=!state.globalMenuOpen;}document.body.classList.toggle('nx-user-drawer-open',Boolean(userArea&&state.globalMenuOpen));document.body.classList.toggle('owner-portal-active',Boolean(state.user&&state.user.role==='owner'&&state.portal==='owner'));const menuToggle=$('[data-global-menu-toggle]');if(menuToggle)menuToggle.setAttribute('aria-expanded',state.globalMenuOpen?'true':'false');document.body.classList.toggle('auth-screen',!state.user);document.body.classList.toggle('auth-user-screen',!state.user&&state.portal==='user');document.body.classList.toggle('trade-page-active',Boolean(state.user&&state.portal==='user'&&state.page==='trade'));document.body.classList.toggle('user-portal-active',userArea);document.body.classList.toggle('trade-sheet-open',Boolean(state.user&&state.portal==='user'&&state.page==='trade'&&(state.tradeConfirm||state.tradeResult)));$('#whoami').textContent=state.user?state.user.display_name+' · '+state.user.role:state.portal==='admin'?'Admin Login':state.portal==='owner'?'Owner Login':'Guest';document.title=state.user?'Biner | '+String(state.user.role||'Account').toUpperCase():state.portal==='admin'?'Admin Login | Biner':state.portal==='owner'?'Owner Login | Biner':'Biner | BINER';if(!state.user){const landing=isPublicLandingRoute();document.body.classList.toggle('landing-screen',landing);const globalHeader=$('.nx-global-header');if(landing){if(globalHeader)globalHeader.hidden=true;stopHeroCarousel();$('#bottom').style.display='none';app.innerHTML=publicLandingView();syncTradeOverlays();return}if(globalHeader)globalHeader.hidden=false;stopHeroCarousel();$('#bottom').style.display='none';app.innerHTML=authView();syncTradeOverlays();return}document.body.classList.remove('landing-screen');const globalHeader=$('.nx-global-header');if(globalHeader)globalHeader.hidden=false;$('#bottom').style.display=userArea?'flex':'none';$$('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===state.page));const views={home:homeView,transactions:transactionsView,deposit:depositView,exchange:exchangeView,withdraw:withdrawView,trade:tradeView,profile:profileView,messages:messagesView,mou:()=>'<div class="empty">Memuat dokumen MOU…</div>',admin:()=>'<div class="empty">Memuat admin…</div>',owner:()=>'<div class="empty">Memuat owner console…</div>'};app.innerHTML=(views[state.page]||homeView)();syncTradeOverlays();if(state.page==='home'&&userArea)initHeroCarousel();else stopHeroCarousel();if(state.page==='exchange'||(state.page==='transactions'&&state.txTab==='exchange'))loadExchangeRate();if(state.page==='trade')loadTradeMarket(!state.tradeMarketTimer||state.tradeMarketKey!==state.symbol+':'+state.tradePeriod);else if(state.tradeMarketTimer){clearInterval(state.tradeMarketTimer);state.tradeMarketTimer=null;}if(state.page==='mou'&&userArea)mouView().then(html=>{if(state.page==='mou')app.innerHTML=html}).catch(e=>{if(state.page==='mou')app.innerHTML='<section class="card"><h3>Dokumen MOU belum dapat dimuat</h3><p>'+esc(e.message)+'</p></section>'});if(state.page==='admin')adminView().then(html=>{if(state.page==='admin'){app.innerHTML=html;applyAdminTab()}}).catch(e=>{if(state.page==='admin')app.innerHTML='<section class="card"><h3>Dashboard Admin belum dapat dimuat</h3><p class="muted">'+esc(e.message)+'</p><button type="button" data-refresh>Ulangi memuat dashboard</button></section>';toast(e.message)});if(state.page==='owner'&&state.user.role==='owner')ownerView().then(html=>{if(state.page==='owner')app.innerHTML=html}).catch(e=>{if(state.page==='owner')app.innerHTML='<section class="card"><h3>Dashboard Owner belum dapat dimuat</h3><p class="muted">'+esc(e.message)+'</p><button type="button" data-refresh>Ulangi memuat dashboard</button></section>';toast(e.message)});if(state.page==='owner'&&state.user.role!=='owner'){state.page='home';render()}}
+function render(){const splash=$('#nx-boot-splash');if(splash){splash.classList.add('is-hidden');splash.hidden=true;splash.setAttribute('aria-hidden','true');const themeColor=$('meta[name="theme-color"]');const initialPublicLanding=isPublicLandingRoute();if(themeColor)themeColor.content=!state.user?(initialPublicLanding?'#087fc9':'#eef5ff'):'#0a1020';}const app=$('#app');const userArea=Boolean(state.user&&state.user.role==='user'&&state.portal==='user');const bellSlot=$('#global-notification-slot'),notificationRoot=$('#global-notifications-root'),menuRoot=$('#global-menu-panel');if(bellSlot)bellSlot.innerHTML=userArea?notificationBell():'';if(!userArea&&state.user)bellSlot.innerHTML=globalNotificationControl();if(notificationRoot)notificationRoot.innerHTML=userArea?notificationsPanel():'';if(menuRoot){menuRoot.innerHTML=globalMenu();menuRoot.hidden=!state.globalMenuOpen;}document.body.classList.toggle('nx-user-drawer-open',Boolean(userArea&&state.globalMenuOpen));document.body.classList.toggle('owner-portal-active',Boolean(state.user&&state.user.role==='owner'&&state.portal==='owner'));const menuToggle=$('[data-global-menu-toggle]');if(menuToggle)menuToggle.setAttribute('aria-expanded',state.globalMenuOpen?'true':'false');document.body.classList.toggle('auth-screen',!state.user);document.body.classList.toggle('auth-user-screen',!state.user&&state.portal==='user');document.body.classList.toggle('trade-page-active',Boolean(state.user&&state.portal==='user'&&state.page==='trade'));document.body.classList.toggle('user-portal-active',userArea);document.body.classList.toggle('trade-sheet-open',Boolean(state.user&&state.portal==='user'&&state.page==='trade'&&(state.tradeConfirm||state.tradeResult)));$('#whoami').textContent=state.user?state.user.display_name+' · '+state.user.role:state.portal==='admin'?'Admin Login':state.portal==='owner'?'Owner Login':'Guest';document.title=state.user?'Biner | '+String(state.user.role||'Account').toUpperCase():state.portal==='admin'?'Admin Login | Biner':state.portal==='owner'?'Owner Login | Biner':'Biner | BINER';if(!state.user){const landing=isPublicLandingRoute();document.body.classList.toggle('landing-screen',landing);const globalHeader=$('.nx-global-header');if(landing){if(globalHeader)globalHeader.hidden=true;stopHeroCarousel();$('#bottom').style.display='none';app.innerHTML=publicLandingView();syncTradeOverlays();return}if(globalHeader)globalHeader.hidden=false;stopHeroCarousel();$('#bottom').style.display='none';app.innerHTML=authView();syncTradeOverlays();return}document.body.classList.remove('landing-screen');const globalHeader=$('.nx-global-header');if(globalHeader)globalHeader.hidden=false;$('#bottom').style.display=userArea?'flex':'none';$$('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===state.page));const views={home:homeView,transactions:transactionsView,deposit:depositView,exchange:exchangeView,withdraw:withdrawView,trade:tradeView,profile:profileView,messages:messagesView,mou:()=>'<div class="empty">Memuat dokumen MOU…</div>',admin:()=>'<div class="empty">Memuat admin…</div>',owner:()=>'<div class="empty">Memuat owner console…</div>'};app.innerHTML=(views[state.page]||homeView)();syncTradeOverlays();if(state.page==='home'&&userArea)initHeroCarousel();else stopHeroCarousel();if(state.page==='exchange'||(state.page==='transactions'&&state.txTab==='exchange'))loadExchangeRate();if(state.page==='trade')loadTradeMarket(!state.tradeMarketTimer||state.tradeMarketKey!==state.symbol+':'+state.tradePeriod);else if(state.tradeMarketTimer){clearInterval(state.tradeMarketTimer);state.tradeMarketTimer=null;}if(state.page==='mou'&&userArea)mouView().then(html=>{if(state.page==='mou')app.innerHTML=html}).catch(e=>{if(state.page==='mou')app.innerHTML='<section class="card"><h3>Dokumen MOU belum dapat dimuat</h3><p>'+esc(e.message)+'</p></section>'});if(state.page==='admin')adminView().then(html=>{if(state.page==='admin'){app.innerHTML=html;applyAdminTab()}}).catch(e=>{if(state.page==='admin')app.innerHTML='<section class="card"><h3>Dashboard Admin belum dapat dimuat</h3><p class="muted">'+esc(e.message)+'</p><button type="button" data-refresh>Ulangi memuat dashboard</button></section>';toast(e.message)});if(state.page==='owner'&&state.user.role==='owner')ownerView().then(html=>{if(state.page==='owner')app.innerHTML=html}).catch(e=>{if(state.page==='owner')app.innerHTML='<section class="card"><h3>Dashboard Owner belum dapat dimuat</h3><p class="muted">'+esc(e.message)+'</p><button type="button" data-refresh>Ulangi memuat dashboard</button></section>';toast(e.message)});if(state.page==='owner'&&state.user.role!=='owner'){state.page='home';render()}}
 async function boot(){
   try{
     const endpoint=state.portal==='admin'?'/api/admin/login':state.portal==='owner'?'/api/owner/login':'/api/auth/me';
