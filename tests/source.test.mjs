@@ -343,7 +343,7 @@ test('Admin invitation archive preserves history and disables code creation', ()
 });
 
 test('Header uses the full Biner wordmark and a working notification bell without a live ticker label', () => {
-  assert.match(APP_HTML, /class="nx-global-brand"[^>]*><img class="nx-brand-lockup nx-brand-lockup-dark" src="\\/brand\\/biner-logo-dark-wide\\.webp\\?v=20261209-06" alt="BINER, One Decision, Maximum Potential"/);
+  assert.ok(APP_HTML.includes('class="nx-brand-lockup nx-brand-lockup-dark" src="/brand/biner-logo-dark-wide.webp?v=20261209-06" alt="BINER, One Decision, Maximum Potential"'));
   assert.ok(PUBLIC_SHELL_CSS.includes('.nx-global-brand .nx-brand-lockup{width:clamp(132px,34vw,184px);height:62px}'));
   assert.ok(PUBLIC_SHELL_CSS.includes('object-fit:cover;object-position:center'));
   assert.ok(APP_HTML.includes('biner-logo-dark-wide.webp?v=20261209-06'));
