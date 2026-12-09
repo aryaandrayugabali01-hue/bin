@@ -137,18 +137,19 @@ test('registration rate limit and market UI avoid claiming a live OHLC chart', (
 });
 
 
-test('WhatsApp login and password-only registration use phone identity', () => {
+test('Email and WhatsApp login plus separate Google signup and login actions', () => {
   assert.ok(worker.includes('function normalizePhone(value)'));
   assert.ok(worker.includes('WHERE phone=? LIMIT 1'));
   assert.match(worker, /invite_code_used/);
   assert.match(worker, /Password harus terdiri dari 6 sampai 128 karakter/);
-  assert.match(APP_HTML, /Nomor WhatsApp/);
+  assert.match(APP_HTML, /Email atau Nomor WhatsApp/);
+  assert.match(APP_HTML, /name="identifier"/);
   assert.match(APP_HTML, /name="phone"/);
+  assert.match(APP_HTML, /name="email"/);
   assert.doesNotMatch(APP_HTML, /name="inviteCode"/);
   assert.match(APP_HTML, /name="password"/);
-  assert.ok(APP_HTML.includes('Daftar / Masuk dengan Google'));
-  assert.match(APP_HTML, /data-register-back/);
-  assert.doesNotMatch(APP_HTML, /name="email"/);
+  assert.ok(APP_HTML.includes("(isLogin?'Masuk':'Daftar')"));
+  assert.ok(APP_HTML.includes('href="/api/auth/google/start"'));
   assert.match(whatsappAuthSchema, /ADD COLUMN phone TEXT/);
   assert.match(whatsappAuthSchema, /ADD COLUMN invite_code_used TEXT/);
   assert.match(whatsappAuthSchema, /users_phone_unique/);
@@ -577,18 +578,20 @@ test('Approved withdrawal payout proof is attachable by Admin and viewable by Ow
   assert.ok(worker.includes("path.startsWith('/api/owner/withdrawals/')"));
 });
 
-test('User login stays on the existing WhatsApp/password and registration flow without simulation disclaimers', () => {
+test('User login and registration use the new email/WhatsApp and Google authentication screens', () => {
   const authStart = APP_HTML.indexOf('function authView(){');
   const authEnd = APP_HTML.indexOf('function coinLogo(', authStart);
   const auth = APP_HTML.slice(authStart, authEnd);
   assert.ok(authStart >= 0 && authEnd > authStart);
   assert.match(auth, /id="auth-form"/);
+  assert.match(auth, /name="identifier"/);
+  assert.match(auth, /name="email"/);
   assert.match(auth, /name="phone"/);
   assert.match(auth, /name="password"/);
-  assert.match(auth, /data-tab="login"/);
-  assert.match(auth, /data-tab="register"/);
+  assert.ok(auth.includes("isLogin?'register':'login'"));
+  assert.ok(auth.includes('href="/api/auth/google/start"'));
   assert.doesNotMatch(auth, /MODE SIMULASI|saldo simulasi|trading simulasi|sandbox/i);
-  assert.doesNotMatch(APP_HTML, /MODE SIMULASI:\s*transaksi hanya berjalan pada saldo simulasi/i);
+  assert.doesNotMatch(APP_HTML, /MODE SIMULASI:\\s*transaksi hanya berjalan pada saldo simulasi/i);
 });
 
 test('Landing and boot splash show only the BINER logo and neutral spinner on a solid white canvas', () => {
@@ -602,7 +605,7 @@ test('Landing and boot splash show only the BINER logo and neutral spinner on a 
   assert.ok(!APP_HTML.includes('class="nx-boot-caption"'));
   assert.ok(!APP_HTML.includes('class="nx-boot-progress"'));
   assert.ok(APP_HTML.includes('<meta name="theme-color" content="#ffffff">'));
-  assert.ok(APP_HTML.includes("themeColor.content='#0a1020'"));
+  assert.ok(APP_HTML.includes("themeColor.content=(!state.user&&state.portal==='user')?'#ffffff':'#0a1020'"));
   assert.ok(APP_HTML.includes('is-hidden'));
 });
 
