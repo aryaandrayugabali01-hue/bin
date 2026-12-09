@@ -4,13 +4,13 @@ import { readFile } from 'node:fs/promises';
 
 const ui = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
 
-test('User dashboard moves total wallet summary into the account row and removes the old portfolio card', () => {
-  assert.match(ui, /class="nx-home-balance-summary"/);
-  assert.match(ui, /TOTAL ESTIMASI ASET/);
-  assert.doesNotMatch(ui, /<section class="nx-home-portfolio">/);
-  assert.doesNotMatch(ui, /BINERTRADE \+\+<\/div><small>Total estimasi aset/);
-  assert.doesNotMatch(ui, /DATA SALDO AKUN<\/div>/);
-  assert.match(ui, /Math\.max\(Number\(state\.walletTotalIdr\)\|\|0,idrTotal\)/);
+test('Member Home prioritizes the isolated virtual IDR simulator dashboard', () => {
+  const home = ui.slice(ui.indexOf('function homeView()'), ui.indexOf('function transactionsView()'));
+  assert.match(home, /biner-sim-home-balance/);
+  assert.match(home, /Saldo Simulasi Virtual/);
+  assert.match(home, /Ringkasan Simulasi/);
+  assert.doesNotMatch(home, /nx-home-balance-summary|TOTAL ESTIMASI ASET|data-page="deposit"|data-page="withdraw"|data-page="exchange"/);
+  assert.doesNotMatch(home, /<section class="nx-home-portfolio">/);
 });
 
 test('User notification bell is in the global header and polls the notification API', () => {
