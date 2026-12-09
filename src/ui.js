@@ -2650,6 +2650,42 @@ button.danger{
  border-color:transparent!important;
  box-shadow:none!important;
 }
+/* BINER Stage 1 · missing member pages and virtual IDR dashboard */
+.biner-sim-home{padding:18px;border:1px solid rgba(0,213,232,.3);border-radius:20px;background:radial-gradient(ellipse at 88% 0%,rgba(0,213,232,.15),transparent 48%),linear-gradient(145deg,#102b48,#081b31);box-shadow:0 12px 28px rgba(0,0,0,.2)}
+.biner-sim-home-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.biner-sim-eyebrow{color:#00d5e8;font-size:9px;font-weight:900;letter-spacing:.14em}
+.biner-sim-tag{padding:5px 8px;border:1px solid rgba(255,107,44,.3);border-radius:20px;color:#ff9b75;font-size:8px;font-weight:900}
+.biner-sim-home-label{margin-top:18px;color:#a8b7c8;font-size:11px}
+.biner-sim-home-balance{display:block;margin-top:5px;color:#f3f7fb;font-size:clamp(27px,7vw,35px);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.biner-sim-home p{max-width:560px;margin:8px 0 14px;color:#9eb3c8;font-size:10px;line-height:1.5}
+.biner-sim-home-actions{display:flex;flex-wrap:wrap;gap:7px}
+.biner-sim-home-actions button,.biner-member-actions button{min-height:38px;padding:8px 11px;border:1px solid rgba(0,213,232,.24);border-radius:11px;background:#0d2a45!important;color:#dffaff!important;box-shadow:none!important;font-size:10px}
+.nx-home-accountbar{border-color:rgba(130,164,197,.22)!important;background:linear-gradient(145deg,#0d223a,#091b30)!important}
+.biner-sim-separation-note{padding:9px 11px;border-left:2px solid #ff6b2c;border-radius:0 9px 9px 0;background:rgba(255,107,44,.055);color:#9fb1c3;font-size:9px;line-height:1.45}
+.biner-member-page{display:flex;flex-direction:column;gap:14px;width:100%;max-width:980px;margin:0 auto;padding:3px 0 24px}
+.biner-member-page .biner-page-heading{margin:2px 0 0}
+.biner-member-page .biner-page-heading h1{margin:6px 0;font-size:clamp(24px,5vw,31px);letter-spacing:-.035em}
+.biner-member-page .biner-page-heading p{margin:0;color:#a8b7c8;font-size:11px;line-height:1.5}
+.biner-member-page .biner-prototype-banner{margin:0}
+.biner-member-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+.biner-member-actions button{flex:1 1 135px}
+.biner-wallet-hero{padding:20px;border:1px solid rgba(0,213,232,.28);border-radius:19px;background:radial-gradient(ellipse at 90% 0%,rgba(0,213,232,.14),transparent 48%),linear-gradient(145deg,#123454,#091d33)}
+.biner-wallet-hero>small,.biner-wallet-hero>span{display:block;color:#a8b7c8;font-size:10px}
+.biner-wallet-hero>strong{display:block;margin:7px 0;color:#f3f7fb;font-size:clamp(27px,7vw,36px);font-variant-numeric:tabular-nums}
+.biner-wallet-hero>span{color:#00d5e8;font-size:9px;font-weight:900;letter-spacing:.1em}
+.biner-wallet-hero>div{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:16px;padding-top:12px;border-top:1px solid rgba(130,164,197,.2)}
+.biner-wallet-hero>div span{color:#a8b7c8;font-size:10px}
+.biner-wallet-hero>div b{display:block;margin-top:3px;color:#f3f7fb;font-size:12px}
+.biner-faq-list{display:flex;flex-direction:column;gap:7px}
+.biner-faq-item{overflow:hidden;border:1px solid rgba(130,164,197,.18);border-radius:12px;background:#0a2037}
+.biner-faq-item summary{padding:13px 14px;color:#f3f7fb;font-size:11px;font-weight:800;cursor:pointer;list-style:none}
+.biner-faq-item summary::-webkit-details-marker{display:none}
+.biner-faq-item summary:after{content:'+';float:right;color:#00d5e8;font-size:16px;line-height:12px}
+.biner-faq-item[open] summary:after{content:'−'}
+.biner-faq-item p{margin:0;padding:0 14px 14px;color:#a8b7c8;font-size:10px;line-height:1.55}
+@media(max-width:760px){.biner-sim-home{padding:15px;border-radius:17px}.biner-member-page{gap:12px;padding-left:0;padding-right:0}.biner-member-page .biner-panel{padding:13px}.biner-member-actions button{flex:1 1 42%}}
+@media(max-width:390px){.biner-sim-home-actions button{flex:1 1 100%}.biner-wallet-hero{padding:16px}.biner-member-actions{gap:6px}.biner-member-actions button{font-size:9px;padding:8px}}
+
 </style></head>
 <body>
 <div id="nx-boot-splash" class="nx-boot-splash" role="status" aria-label="Memuat Biner">
@@ -3103,7 +3139,7 @@ function homeView(){
  }).join('');
  const ticker=order.map(function(symbol){const m=byBase[symbol];if(!m)return '';const change=Number(m.change24h||0),d=symbol==='BTC'?1:symbol==='USDT'||symbol==='XRP'?4:2;return '<span class="nx-ticker-item">'+coinLogo(symbol,'nx-ticker-icon')+'<b>'+symbol+'</b> $'+usd(m.price,d)+' <em class="'+(change>=0?'up':'down')+'">'+(change>=0?'+':'')+usd(change,2)+'%</em></span>';}).join('');
  const source=state.marketLive?(state.marketStale?'SNAPSHOT TERAKHIR':'LIVE · '+esc(state.marketSource||'Market')):'DATA PASAR BELUM TERSEDIA';
- return '<div class="nx-home"><section class="biner-sim-home"><div class="biner-sim-home-top"><span class="biner-sim-eyebrow">BINER SIMULATION · MEMBER AREA</span><span class="biner-sim-tag">DATA CONTOH</span></div><div class="biner-sim-home-label">Saldo Simulasi Virtual</div><strong class="biner-sim-home-balance">Rp 12.500.000</strong><p>Ruang simulasi kontrak menggunakan IDR virtual. Tidak terhubung ke wallet transaksi akun.</p><div class="biner-sim-home-actions"><button type="button" data-page="sim-wallet">Dompet Simulasi</button><button type="button" data-page="contracts">Kontrak Aktif</button><button type="button" data-page="results">Lihat Hasil</button></div></section><section class="nx-home-accountbar"><div class="nx-home-accountcopy"><small>WALLET AKUN LAMA · SALDO AKTUAL</small><b>Halo, '+esc(phone)+'</b></div><div class="nx-home-balance-summary"><small>TOTAL ESTIMASI WALLET AKUN</small><strong>'+(totalIdr===null||!Number.isFinite(Number(totalIdr))?'—':'Rp '+money(totalIdr,0))+'</strong><span>IDR <b>'+money(Number(idr.available||0)+Number(idr.locked||0),0)+'</b> · '+coinLogo('USDT','nx-inline-coin')+' USDT <b>'+money(Number(usdt.available||0)+Number(usdt.locked||0),4)+'</b></span></div></section><div class="biner-sim-separation-note">Wallet akun lama dan simulasi IDR virtual adalah dua tampilan terpisah. Angka simulasi di atas hanya contoh visual.</div>'+
+ return '<div class="nx-home"><section class="biner-sim-home"><div class="biner-sim-home-top"><span class="biner-sim-eyebrow">BINER SIMULATION · MEMBER AREA</span><span class="biner-sim-tag">DATA CONTOH</span></div><div class="biner-sim-home-label">Saldo Simulasi Virtual</div><strong class="biner-sim-home-balance">Rp 12.500.000</strong><p>Ruang simulasi kontrak menggunakan IDR virtual. Tidak terhubung ke wallet transaksi akun.</p><div class="biner-sim-home-actions"><button type="button" data-page="sim-wallet">Dompet Simulasi</button><button type="button" data-page="contracts">Kontrak Aktif</button><button type="button" data-page="results">Lihat Hasil</button></div></section><section class="nx-home-accountbar"><div class="nx-home-accountcopy"><small>WALLET AKUN LAMA · SALDO AKTUAL</small><b>Halo, '+esc(phone)+'</b></div><div class="nx-home-balance-summary"><small>TOTAL ESTIMASI ASET · WALLET AKUN LAMA</small><strong>'+(totalIdr===null||!Number.isFinite(Number(totalIdr))?'—':'Rp '+money(totalIdr,0))+'</strong><span>IDR <b>'+money(Number(idr.available||0)+Number(idr.locked||0),0)+'</b> · '+coinLogo('USDT','nx-inline-coin')+' USDT <b>'+money(Number(usdt.available||0)+Number(usdt.locked||0),4)+'</b></span></div></section><div class="biner-sim-separation-note">Wallet akun lama dan simulasi IDR virtual adalah dua tampilan terpisah. Angka simulasi di atas hanya contoh visual.</div>'+
  '<section class="nx-home-section"><div class="nx-home-section-title"><b>Akses cepat</b><small>Layanan wallet akun</small></div><div class="nx-home-actions"><button type="button" data-page="deposit"><i>↓</i><b>Deposit</b><small>Tambah saldo</small></button><button type="button" data-page="exchange"><i>⇄</i><b>Exchange</b><small>Tukar aset</small></button><button type="button" data-page="withdraw"><i>↑</i><b>Withdraw</b><small>Tarik saldo</small></button><button type="button" data-page="transactions" data-tx-tab="history"><i>▤</i><b>Riwayat</b><small>Aktivitas akun</small></button></div></section>'+
  '<section class="nx-home-section"><button type="button" class="nx-home-start-trade" data-page="trade" data-symbol="PAXG"><span>ϟ</span><span><b>Mulai Trading Emas</b><small>PAXG/USDT</small></span><strong>›</strong></button></section>'+
  '<section class="nx-home-ticker"><small>MARKET LIVE</small><div class="nx-ticker-viewport">'+(ticker?'<div class="nx-ticker-track">'+ticker+ticker+'</div>':'<span class="empty">Data ticker belum tersedia.</span>')+'</div></section>'+
@@ -3460,43 +3496,7 @@ function mouDocumentHtml(doc,mobileUserView=false){
  const values={DOCUMENT_NUMBER:doc.document_number||'-',CREATED_DATE:date.toUpperCase(),INVESTOR_NAME:doc.investor_full_name||'',INVESTOR_PHONE:doc.investor_phone||'',INVESTOR_ADDRESS:doc.investor_address||'',INVESTMENT_AMOUNT:doc.investment_amount||'',TENOR:doc.tenor||'',MOU_ID:doc.id};
  let html=doc.body||MOU_TEMPLATE_HTML;
  if(!doc.body){Object.entries(values).forEach(([key,value])=>{html=html.split('{{'+key+'}}').join(esc(value||''))})}
- if(mobileUserView){html=html.replace('</head>',"<style>"+"html,body{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;overflow-x:hidden!important}body{padding:8px 8px 18px!important;min-height:100dvh!important}.document-wrapper{width:100%!important;max-width:none!important;margin:0!important;border-radius:16px!important}.document-inner{padding:clamp(24px,5vw,38px) clamp(14px,4vw,30px)!important}.watermark{max-width:100%;font-size:clamp(48px,12vw,100px);letter-spacing:clamp(4px,2vw,18px)}@media(max-width:380px){body{padding:6px 5px 14px!important}.document-wrapper{padding:5px!important}.document-inner{padding:22px 12px!important}}"+ "
-/* BINER Stage 1 · missing member pages and virtual IDR dashboard */
-.biner-sim-home{padding:18px;border:1px solid rgba(0,213,232,.3);border-radius:20px;background:radial-gradient(ellipse at 88% 0%,rgba(0,213,232,.15),transparent 48%),linear-gradient(145deg,#102b48,#081b31);box-shadow:0 12px 28px rgba(0,0,0,.2)}
-.biner-sim-home-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.biner-sim-eyebrow{color:#00d5e8;font-size:9px;font-weight:900;letter-spacing:.14em}
-.biner-sim-tag{padding:5px 8px;border:1px solid rgba(255,107,44,.3);border-radius:20px;color:#ff9b75;font-size:8px;font-weight:900}
-.biner-sim-home-label{margin-top:18px;color:#a8b7c8;font-size:11px}
-.biner-sim-home-balance{display:block;margin-top:5px;color:#f3f7fb;font-size:clamp(27px,7vw,35px);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
-.biner-sim-home p{max-width:560px;margin:8px 0 14px;color:#9eb3c8;font-size:10px;line-height:1.5}
-.biner-sim-home-actions{display:flex;flex-wrap:wrap;gap:7px}
-.biner-sim-home-actions button,.biner-member-actions button{min-height:38px;padding:8px 11px;border:1px solid rgba(0,213,232,.24);border-radius:11px;background:#0d2a45!important;color:#dffaff!important;box-shadow:none!important;font-size:10px}
-.nx-home-accountbar{border-color:rgba(130,164,197,.22)!important;background:linear-gradient(145deg,#0d223a,#091b30)!important}
-.biner-sim-separation-note{padding:9px 11px;border-left:2px solid #ff6b2c;border-radius:0 9px 9px 0;background:rgba(255,107,44,.055);color:#9fb1c3;font-size:9px;line-height:1.45}
-.biner-member-page{display:flex;flex-direction:column;gap:14px;width:100%;max-width:980px;margin:0 auto;padding:3px 0 24px}
-.biner-member-page .biner-page-heading{margin:2px 0 0}
-.biner-member-page .biner-page-heading h1{margin:6px 0;font-size:clamp(24px,5vw,31px);letter-spacing:-.035em}
-.biner-member-page .biner-page-heading p{margin:0;color:#a8b7c8;font-size:11px;line-height:1.5}
-.biner-member-page .biner-prototype-banner{margin:0}
-.biner-member-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
-.biner-member-actions button{flex:1 1 135px}
-.biner-wallet-hero{padding:20px;border:1px solid rgba(0,213,232,.28);border-radius:19px;background:radial-gradient(ellipse at 90% 0%,rgba(0,213,232,.14),transparent 48%),linear-gradient(145deg,#123454,#091d33)}
-.biner-wallet-hero>small,.biner-wallet-hero>span{display:block;color:#a8b7c8;font-size:10px}
-.biner-wallet-hero>strong{display:block;margin:7px 0;color:#f3f7fb;font-size:clamp(27px,7vw,36px);font-variant-numeric:tabular-nums}
-.biner-wallet-hero>span{color:#00d5e8;font-size:9px;font-weight:900;letter-spacing:.1em}
-.biner-wallet-hero>div{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:16px;padding-top:12px;border-top:1px solid rgba(130,164,197,.2)}
-.biner-wallet-hero>div span{color:#a8b7c8;font-size:10px}
-.biner-wallet-hero>div b{display:block;margin-top:3px;color:#f3f7fb;font-size:12px}
-.biner-faq-list{display:flex;flex-direction:column;gap:7px}
-.biner-faq-item{overflow:hidden;border:1px solid rgba(130,164,197,.18);border-radius:12px;background:#0a2037}
-.biner-faq-item summary{padding:13px 14px;color:#f3f7fb;font-size:11px;font-weight:800;cursor:pointer;list-style:none}
-.biner-faq-item summary::-webkit-details-marker{display:none}
-.biner-faq-item summary:after{content:'+';float:right;color:#00d5e8;font-size:16px;line-height:12px}
-.biner-faq-item[open] summary:after{content:'−'}
-.biner-faq-item p{margin:0;padding:0 14px 14px;color:#a8b7c8;font-size:10px;line-height:1.55}
-@media(max-width:760px){.biner-sim-home{padding:15px;border-radius:17px}.biner-member-page{gap:12px;padding-left:0;padding-right:0}.biner-member-page .biner-panel{padding:13px}.biner-member-actions button{flex:1 1 42%}}
-@media(max-width:390px){.biner-sim-home-actions button{flex:1 1 100%}.biner-wallet-hero{padding:16px}.biner-member-actions{gap:6px}.biner-member-actions button{font-size:9px;padding:8px}}
-</style></head>")}
+ if(mobileUserView){html=html.replace('</head>',"<style>"+"html,body{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;overflow-x:hidden!important}body{padding:8px 8px 18px!important;min-height:100dvh!important}.document-wrapper{width:100%!important;max-width:none!important;margin:0!important;border-radius:16px!important}.document-inner{padding:clamp(24px,5vw,38px) clamp(14px,4vw,30px)!important}.watermark{max-width:100%;font-size:clamp(48px,12vw,100px);letter-spacing:clamp(4px,2vw,18px)}@media(max-width:380px){body{padding:6px 5px 14px!important}.document-wrapper{padding:5px!important}.document-inner{padding:22px 12px!important}}"+ "</style></head>")}
  if(doc.status==='SIGNED'&&doc.signature_data_url){
   const canvasStart=html.indexOf('<div class="canvas-container" id="canvasWrapper">');
   const signatureLine=html.indexOf('<div class="sig-line">',canvasStart);
