@@ -12,7 +12,6 @@ export function renderLegalPage(kind) {
     '<meta name=\"robots\" content=\"index,follow\"><meta name=\"theme-color\" content=\"#087fc9\"><link rel=\"icon\" type=\"image/svg+xml\" href=\"/favicon.svg\"><link rel=\"manifest\" href=\"/manifest.webmanifest\"><meta name=\"description\" content=\"', esc(page.intro), '\">',
     '<title>', esc(page.title), ' | BINER</title><style>',
     `${PUBLIC_SHELL_CSS}
-body.nx-public-document{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .wrap{max-width:900px;margin:21px auto 66px;padding:0 20px}
 .hero{padding:34px 34px 30px;border:1px solid rgba(255,255,255,.22);border-radius:24px;background:radial-gradient(ellipse at 86% 16%,rgba(17,223,240,.25),transparent 43%),linear-gradient(112deg,#087fc9 0%,#086bb8 62%,#075fae 100%);box-shadow:0 20px 54px rgba(11,68,126,.18);position:relative;overflow:hidden}
 .hero:after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;border:1px solid rgba(255,255,255,.22);right:-120px;top:-135px;box-shadow:0 0 0 24px rgba(255,255,255,.05),0 0 0 48px rgba(255,255,255,.035);pointer-events:none}
