@@ -2803,7 +2803,6 @@ function publicLandingView(){
     '<div class="nx-public-hero-copy"><h1 id="nx-public-title">Ruang kerja aset digital dalam <span>satu ekosistem.</span></h1><p class="nx-public-lead">Pantau informasi pasar, kelola wallet multi-aset, dan jelajahi fitur Long atau Short dalam satu antarmuka yang responsif.</p></div>'+
     '<img class="nx-public-hero-art" src="/hero/biner-landing-hero.svg" alt="Ilustrasi ponsel trading, emas, Bitcoin dan Ethereum" width="440" height="440" fetchpriority="high">'+
    '</div>'+
-   '<div class="nx-public-hero-actions"><a class="nx-public-btn primary" href="/?auth=register">Buat Akun <span aria-hidden="true">→</span></a><a class="nx-public-btn secondary" href="/?auth=login">Masuk ke Akun</a></div>'+
   '</section>'+
   '<section class="run-block">'+
   '<div class="run-block__list marquee">'+
