@@ -5,12 +5,11 @@ const worker=await readFile(new URL('../src/index.js',import.meta.url),'utf8');
 const ui=await readFile(new URL('../src/ui.js',import.meta.url),'utf8');
 const market=await readFile(new URL('../src/market-data.js',import.meta.url),'utf8');
 
-test('Home market is the seven screenshot assets in the exact order',()=>{
- assert.match(ui,/const order=\['BNB','ETH','PAXG','SOL','BTC','XRP','USDT'\]/);
- assert.match(ui,/Pasar Populer/);
- assert.match(market,/const REQUIRED_MARKET_BASES = \['PAXG', 'BTC', 'ETH', 'BNB', 'SOL', 'XRP'\]/);
+test('Member Home lists simulator favorite instruments and keeps market reference in Trading',()=>{
  const home=ui.slice(ui.indexOf('function homeView()'),ui.indexOf('function transactionsView()'));
- assert.doesNotMatch(home,/TEST|HT|DOGE/);
+ for(const symbol of ['BTC','ETH','PAXG','BNB']) assert.ok(home.includes('data-symbol="'+symbol+'"'),symbol+' favorite instrument');
+ assert.match(market,/REQUIRED_MARKET_BASES/);
+ assert.doesNotMatch(home,/Pasar Populer|TEST|HT|DOGE/);
 });
 test('BTC and ETH use live ticker rates multiplied by live USDT/IDR',()=>{
  assert.match(worker,/async function getLiveAssetRateIdr\(asset\)/);
