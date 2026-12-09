@@ -83,7 +83,7 @@ test('User profile follows ShariaEarn account identity, linked bank and menu str
   assert.ok(profile.includes('data-copy-value'));
   assert.ok(profile.includes('Rekening Wallet Akun Lama'));
   assert.ok(profile.includes('WALLET AKUN LAMA · SALDO AKUN'));
-  assert.ok(profile.includes('Menu Akun'));
+  assert.ok(profile.includes('Menu Simulasi'));
   assert.ok(profile.includes('Keamanan Akun'));
   assert.ok(profile.includes('id="logout"'));
   assert.doesNotMatch(profile, /id="password-form"/);
