@@ -601,7 +601,12 @@ test('Landing and boot splash show only the BINER logo and neutral spinner on a 
   assert.ok(APP_HTML.includes('class="nx-boot-logo" src="/brand/biner-favicon.webp" alt="BINER" width="96" height="96"'));
   assert.ok(APP_HTML.includes('class="nx-boot-loader"'));
   assert.ok(APP_HTML.includes('<g fill="#087fc9">'));
-  assert.ok(APP_HTML.includes('animation:nx-boot-spin 1s linear infinite!important'));
+  assert.ok(PUBLIC_SHELL_CSS.includes('animation:nx-boot-spin 1.2s linear infinite!important'));
+  assert.ok(PUBLIC_SHELL_CSS.includes('nx-boot-logo{position:absolute!important;inset:0!important;z-index:2'));
+  assert.ok(PUBLIC_SHELL_CSS.includes('border-radius:50%;background:radial-gradient(circle at 35% 25%'));
+  assert.ok(PUBLIC_SHELL_CSS.includes('nx-boot-loader{position:absolute!important;inset:0!important;z-index:1'));
+  assert.ok(PUBLIC_SHELL_CSS.includes('width:132px!important;height:132px!important'));
+  assert.ok(PUBLIC_SHELL_CSS.includes('box-shadow:0 5px 18px rgba(7,38,74,.22),inset 0 1px 3px rgba(255,255,255,.9)'));
   assert.ok(APP_HTML.includes('#nx-boot-splash{position:fixed!important;inset:0!important;z-index:10000!important'));
   assert.ok(APP_HTML.includes('body:has(> #nx-boot-splash:not(.is-hidden):not([hidden]))'));
   assert.ok(!APP_HTML.includes('class="nx-boot-caption"'));
