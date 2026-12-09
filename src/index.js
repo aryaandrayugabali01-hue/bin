@@ -843,7 +843,7 @@ async function dipayCreateInvoice(env, body, user, request) {
       id,user_id,asset,amount_units,reference_note,status,method,proof_data_url,provider_name,provider_invoice_id,provider_ref,
       provider_status,provider_total_units,provider_unique_code,provider_fee_units,provider_net_units,provider_fee_by,
       provider_qris_type,provider_qris_payload,provider_qris_image,provider_pay_url,provider_expires_at,provider_checked_at,provider_sandbox
-    ) VALUES(?,?,'IDR',?,?,'PENDING','DIPAY_QRIS',NULL,'DIPAY',?,?, 'pending',?,?,?,?,?,?,?,?,?,?,?,?,?)`)
+    ) VALUES(?,?,'IDR',?,?,'PENDING','DIPAY_QRIS',NULL,'DIPAY',?,?, 'pending',?,?,?,?,?,?,?,?,?,?,?,?)`)
       .bind(localId, user.id, amount, note, invoiceId, ref, total, uniqueCode, fee, net, feeBy, result.qrisType, result.qris, qrisImage, payUrl, expiresAt, now, sandbox ? 1 : 0));
     statements.push(env.DB.prepare(`UPDATE idempotency_requests SET status='COMPLETED',response_json=?,completed_at=?
       WHERE user_id=? AND operation='dipay-invoice' AND idempotency_key=? AND status='PROCESSING'
@@ -1089,7 +1089,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
     try { return await dipayCreateInvoice(env, await readJson(request), user, request); }
     catch (error) { return fail(error.message || 'Gagal membuat tagihan QRIS Dipay.', Number(error.status) || 502, error.code || 'DIPAY_CREATE_FAILED'); }
   }
-  const dipayStatusMatch = path.match(/^\\/api\\/dipay\\/invoices\\/([0-9a-f-]{36})\\/status$/i);
+  const dipayStatusMatch = path.match(/^\/api\/dipay\/invoices\/([0-9a-f-]{36})\/status$/i);
   if (dipayStatusMatch && method === 'GET') {
     const row = await env.DB.prepare("SELECT * FROM deposit_requests WHERE id=? AND user_id=? AND method='DIPAY_QRIS' LIMIT 1").bind(dipayStatusMatch[1], user.id).first();
     if (!row) return fail('Tagihan QRIS tidak ditemukan.', 404, 'DIPAY_INVOICE_NOT_FOUND');
