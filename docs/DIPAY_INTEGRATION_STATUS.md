@@ -12,7 +12,7 @@ Endpoint User `POST /api/deposits` masih menjalankan alur internal: menerima dep
 
 Tangkapan layar dashboard `dipayuk.com` menunjukkan:
 1. API key utama memakai prefix `dp_`, sedangkan API key sandbox memakai prefix `dps_`.
-2. API key dikirim melalui HTTP header bernama `apikey` dan harus dirahasiakan.
+2. Semua endpoint pada layar dokumentasi tersebut memakai metode `GET`; API key dikirim sebagai parameter query bernama `apikey` pada URL. Karena itu, request harus dibuat dari backend dan URL lengkap tidak boleh dicatat ke log.
 3. Tagihan sandbox tidak menambah saldo. Pengujian pembayaran dilakukan melalui tombol `Simulasi Bayar` pada detail tagihan.
 4. Tanda tangan webhook uji coba disebut memakai key uji coba tersebut.
 5. Biaya admin QRIS ditampilkan sebesar 0,7% per transaksi dan dapat diubah per tagihan melalui parameter API `fee_by`.
@@ -21,7 +21,7 @@ Tangkapan layar dashboard `dipayuk.com` menunjukkan:
 8. Halaman pengaturan menyediakan tombol `Kirim callback uji`; keterangan layar menyebut payload callback uji berisi `event: "test"` dan instruksi verifikasi signature tersedia melalui tautan dokumentasi.
 9. Profil merchant menampilkan nama `Biner`. Ini mengonfirmasi identitas tampilan merchant, bukan keberhasilan pengaturan callback atau aktivasi API.
 
-Pemilik telah memberikan API key produksi sebelumnya dan API key sandbox pada percakapan ini. Nilai key tidak disalin ke repository atau dokumentasi. Percobaan pemasangan secret melalui koneksi Cloudflare ditolak oleh pemeriksaan keamanan sebelum perubahan dilakukan. Pemeriksaan secret Worker menunjukkan daftar kosong. Dengan demikian, kedua key **belum terverifikasi terpasang**.
+Pemilik telah memberikan API key produksi dan sandbox melalui percakapan serta screenshot. Nilai key tidak disalin ke repository atau dokumentasi. Karena nilai kredensial telah tampil dalam percakapan/screenshot, kedua key perlu dirotasi dari dashboard Dipay sebelum dipakai untuk pengujian lebih lanjut. Percobaan pemasangan secret melalui koneksi Cloudflare ditolak oleh pemeriksaan keamanan sebelum perubahan dilakukan. Pemeriksaan Worker menunjukkan `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET` tersedia, sedangkan `DIPAY_API_KEY` dan `DIPAY_SANDBOX_API_KEY` belum tersedia. Dengan demikian, key Dipay **belum terverifikasi terpasang**.
 
 Nama secret yang disiapkan untuk Worker `biner`:
 - `DIPAY_API_KEY` — API key produksi.
@@ -40,7 +40,7 @@ Untuk memasang melalui Cloudflare Dashboard: Workers & Pages → `biner` → Set
 - Custom Domain `biner.my.id` terpasang pada Worker `biner`, `enabled: true`, sertifikat TLS tercatat dengan ID `f64f715b-313d-4aa6-aadb-e45c9df54e29`.
 - DNS zone memiliki record AAAA proxied `100::`.
 - Worker versi 3 aktif 100% dengan binding `DB` tetap menunjuk ke D1 `biner-db`.
-- Secret Worker saat pemeriksaan masih kosong; `DIPAY_API_KEY` dan `DIPAY_SANDBOX_API_KEY` belum terpasang.
+- Secret Worker yang teridentifikasi: `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET`; `DIPAY_API_KEY` dan `DIPAY_SANDBOX_API_KEY` belum terpasang.
 
 ## Pemisahan dokumentasi produk
 
@@ -52,11 +52,19 @@ Referensi publik terpisah:
 - [Dipay Open API](https://docs.dipay.id/)
 - [QRIS MPM Issuer — Notify](https://docs.dipay.id/open-api-user--qris-mpm-issuer--qris-mpm-issuer-notify)
 
+## Kontrak API yang sudah terlihat pada screenshot dashboard
+
+- Base URL: `https://www.dipayuk.com/api`.
+- Metode endpoint yang ditampilkan: `GET`.
+- Parameter API key: query parameter `apikey`.
+- Respons: JSON; saat gagal, HTTP status bukan 200 dan pesan ada di field `error`.
+- Sandbox: pilih opsi `Coba dengan API key uji coba`; tagihan sandbox tidak menambah saldo merchant.
+- Layar pengujian membedakan `Baca data` (aman dicoba) dengan `Membuat data` (benar-benar membuat tagihan, perlu konfirmasi).
+
 ## Informasi API yang belum diketahui
 
 - URL dokumentasi yang tepat dari tautan pada halaman dashboard `dipayuk.com`.
-- Base URL API untuk dashboard `dipayuk.com`.
-- Method dan path endpoint untuk membuat tagihan QRIS.
+- Method, path, dan parameter endpoint untuk membuat tagihan QRIS.
 - Field request, format nominal/kode unik, serta response QR atau payment link.
 - Nilai enum resmi parameter `fee_by` untuk pilihan Merchant/Pelanggan.
 - Nama header webhook, field payload lengkap, status pembayaran final, dan formula signature produksi.
