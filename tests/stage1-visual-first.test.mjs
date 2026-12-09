@@ -56,7 +56,7 @@ test('Stage 1 design tokens use the approved BINER v1.1 palette and mobile break
 });
 
 test('Profit dashboard is registered and its fixture is clearly labelled as sample IDR data', () => {
-  const profit = blockBetween(ui, 'function profitView(){', 'function readProofDataUrl(blob){');
+  const profit = blockBetween(ui, 'const PROFIT_FIXTURE_ROWS=[', 'function memberPrototypeHeader(');
   assert.match(ui, /profit:profitView/);
   assert.match(ui, /\['profit','▤','Analitik Profit'\]/);
   assert.match(profit, /DATA CONTOH/);
