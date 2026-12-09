@@ -26,16 +26,15 @@ test('User registration uses a single email, WhatsApp and password form without 
   assert.ok(registration.includes('EMAIL_EXISTS'));
 });
 
-test('User pages follow ShariaEarn Home quick actions and separate transaction pages', () => {
-  for (const page of ['deposit','exchange','withdraw','transactions']) {
-    assert.ok(ui.includes('data-page="' + page + '"'), 'missing ShariaEarn page: ' + page);
-  }
+test('Member simulator dashboard is primary while legacy wallet routes stay reachable', () => {
+  for (const page of ['deposit','exchange','withdraw','transactions']) assert.ok(ui.includes('data-page="' + page + '"'), 'missing preserved legacy route: ' + page);
   for (const view of ['depositView','exchangeView','withdrawView']) assert.ok(ui.includes('function ' + view + '('));
-  assert.ok(ui.includes('Mulai Trading Emas'));
-  assert.ok(ui.includes('Pasar Populer'));
-  assert.ok(ui.includes('home-portfolio'));
-  assert.ok(ui.includes('class="nx-home-accountbar"'));
-  assert.ok(ui.includes('id="nx-hero-carousel"'));
+  const homeStart=ui.indexOf('function homeView()'),homeEnd=ui.indexOf('function transactionsView()',homeStart);
+  const home=ui.slice(homeStart,homeEnd);
+  assert.ok(home.includes('BINER SIMULATOR · MEMBER AREA'));
+  assert.ok(home.includes('Saldo Simulasi Virtual'));
+  assert.ok(home.includes('Ringkasan Simulasi'));
+  assert.doesNotMatch(home,/Mulai Trading Emas|Pasar Populer|nx-home-accountbar/);
   assert.ok(ui.includes("nx-global-header"));
 });
 
