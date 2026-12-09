@@ -63,6 +63,9 @@ test('Profit dashboard is registered and its fixture is clearly labelled as samp
   assert.match(profit, /Virtual IDR/);
   assert.match(profit, /Kurva Performa/);
   assert.match(profit, /Riwayat Hasil/);
+  assert.match(profit, /biner-profit-range/);
+  assert.match(profit, /biner-profit-symbol/);
+  assert.match(profit, /biner-profit-filter-summary/);
   assert.doesNotMatch(profit, /\bapi\s*\(/);
 });
 
@@ -73,6 +76,9 @@ test('Rise/Fall workspace is a disabled prototype with no order API or wallet mu
   assert.match(panel, /FALL/);
   assert.match(panel, /disabled/);
   assert.match(panel, /tidak mengirim transaksi/);
+  assert.match(panel, /distribusi hasil menggunakan profil winrate yang dikonfigurasi Admin/);
+  assert.match(panel, /bukan settlement berdasarkan harga pasar/);
+  assert.match(panel, /Ringkasan &amp; Konfirmasi/);
   assert.doesNotMatch(panel, /\bapi\s*\(/);
   assert.doesNotMatch(panel, /data-open-trade-side/);
 });
@@ -90,7 +96,8 @@ test('Winrate Control exposes the full Stage 1 configuration surface without per
   const adminPanels = blockBetween(ui, 'function adminStage1Panels(){', 'async function adminView(){');
   assert.match(adminPanels, /data-admin-panel="winrate"/);
   for (const field of [
-    'biner-winrate-target', 'biner-winrate-mode', 'Cakupan Instrumen',
+    'biner-winrate-target', 'biner-winrate-mode', 'Cakupan Instrumen', 'Cakupan Durasi',
+    'biner-winrate-duration', 'biner-winrate-pause', 'Jeda kontrak baru',
     'Kelompok Anggota', 'Periode Mulai', 'Periode Selesai',
     'Jadwal', 'biner-winrate-batch', 'Versi Kebijakan',
     'Pratinjau Pengaturan', 'Riwayat Perubahan', 'Admin Contoh'
@@ -100,13 +107,16 @@ test('Winrate Control exposes the full Stage 1 configuration surface without per
   assert.match(adminPanels, /simulasi virtual/);
   for (const id of [
     'biner-winrate-target', 'biner-winrate-mode', 'biner-winrate-scope',
-    'biner-winrate-group', 'biner-winrate-start', 'biner-winrate-end',
+    'biner-winrate-group', 'biner-winrate-duration', 'biner-winrate-pause',
+    'biner-winrate-start', 'biner-winrate-end',
     'biner-winrate-schedule', 'biner-winrate-batch', 'biner-winrate-status'
   ]) assert.ok(adminPanels.includes('id="' + id + '"'), 'missing local preview control: ' + id);
   assert.match(adminPanels, /AKTIF · pratinjau saja/);
   assert.match(adminPanels, /NONAKTIF · pratinjau saja/);
   assert.match(adminPanels, /id="biner-winrate-reason"/);
   assert.match(adminPanels, /Simpan konfigurasi · belum aktif/);
+  assert.match(adminPanels, /jumlah menang dibulatkan ke bilangan bulat terdekat/);
+  assert.match(adminPanels, /Jeda hanya menghentikan kontrak simulator baru/);
   assert.doesNotMatch(adminPanels, /\bapi\s*\(/);
   const preview = blockBetween(ui, 'function updateWinratePreview(){', '\nasync function adminView(){');
   assert.doesNotMatch(preview, /\bapi\s*\(/);
@@ -167,6 +177,12 @@ test('Open Contracts, Results, Simulated Wallet and Help are sample-only pages w
     assert.equal(page.includes('api('), false, name + ' must not call production APIs');
   }
   assert.match(contracts, /DEMO-OPEN-001/);
+  assert.match(contracts, /Harga Masuk/);
+  assert.match(contracts, /Sisa Waktu/);
+  assert.match(results, /Harga Ekspirasi/);
+  assert.match(results, /REF-DEMO-001/);
+  assert.match(results, /Payout/);
+  assert.match(results, /Durasi/);
   assert.match(contracts, /memberPrototypeHeader/);
   const header = blockBetween(ui, 'function memberPrototypeHeader(', 'function memberPrototypeNotice(');
   assert.match(header, /PROTOTYPE/);
@@ -186,6 +202,9 @@ test('Member Dashboard separates the virtual IDR sample portfolio from the exist
   assert.match(home, /data-page="sim-wallet"/);
   assert.match(home, /WALLET AKUN LAMA · SALDO AKTUAL/);
   assert.match(home, /Wallet akun lama dan simulasi IDR virtual adalah dua tampilan terpisah/);
+  assert.match(home, /P\/L hari ini/);
+  assert.match(home, /Instrumen Favorit/);
+  assert.match(home, /Aktivitas Simulasi Terakhir/);
 });
 
 

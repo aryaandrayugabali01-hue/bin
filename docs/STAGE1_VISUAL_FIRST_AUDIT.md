@@ -97,3 +97,25 @@ Tidak ada repository, Worker, database, domain, binding, atau migrasi baru yang 
 - `tests/admin-owner-controls.test.mjs`: tes batas simulasi virtual diperjelas.
 - `tests/stage1-visual-first.test.mjs`: tes regresi Stage 1, legal, landing, kontrol lokal, dan batas API.
 - `docs/STAGE1_VISUAL_FIRST_AUDIT.md`: hasil audit serta peta halaman.
+
+## 8. Audit ulang dan perbaikan kelengkapan — 10 Desember 2026
+
+Baseline yang diperiksa ulang: `main` pada commit `6a6e4ecc4ba3f36b022a0d25aa899b6719dc68e8`, setelah PR #9 digabung dan Worker `biner` versi 35 dideploy.
+
+### Temuan audit ulang
+- CI deployment #221 sukses: source packing, pemeriksaan sintaks, 320/320 tes, dan deploy Worker `biner` berhasil.
+- PR #9 memperjelas pemisahan wallet akun lama dengan dompet simulasi IDR, serta menambahkan label riwayat dan perbaikan kontras auth.
+- Kelengkapan visual Stage 1 masih memiliki gap: dashboard anggota kurang ringkasan P/L/kontrak/instrumen favorit/aktivitas; Dashboard Profit belum memiliki filter periode dan instrumen; daftar kontrak belum memuat harga masuk dan sisa waktu; Results belum memuat harga masuk/ekspirasi, durasi, payout, dan referensi; disclosure policy winrate belum tampil eksplisit pada tiket dan ringkasan konfirmasi; Winrate Control belum menunjukkan cakupan durasi, jeda pembukaan, dan aturan pembulatan batch.
+- Browser Rendering Cloudflare membatasi permintaan screenshot pada saat audit ulang. Uji browser halaman Member/Admin dengan sesi aktif tetap belum diketahui; tidak ada kredensial produksi yang digunakan untuk membuat sesi uji atau mengubah data.
+
+### Perbaikan UI yang dibuat pada branch `fix/stage1-acceptance-gaps`
+- Menambah ringkasan simulasi, instrumen favorit, dan aktivitas terakhir pada Dashboard Member dengan label DATA CONTOH.
+- Menambah filter lokal periode/instrumen pada Dashboard Profit tanpa API dan tanpa penyimpanan.
+- Melengkapi kolom Open Contracts dan Results.
+- Menampilkan disclosure hasil Admin-controlled simulation pada tiket Rise/Fall dan ringkasan konfirmasi; seluruh aksi tetap nonaktif.
+- Menambah cakupan durasi, kontrol jeda pratinjau, dan aturan pembulatan/sisa batch pada Winrate Control.
+
+### Batas dan status gerbang Tahap 1
+- Perubahan UI ini tidak memanggil endpoint transaksi dan tidak mengubah wallet, saldo, ledger, kontrak, settlement, callback pembayaran, skema D1, maupun konfigurasi Worker.
+- Tahap 1 belum boleh dinyatakan selesai sampai CI untuk patch ini lulus dan pengujian visual terautentikasi pada Member serta Admin di Android 360/390/430 px dan desktop dibuktikan. Browser Rendering saat audit ulang terkena rate limit; pemeriksaan tersebut belum dilakukan pada sesi ini.
+- Tahap 2 belum dimulai. Urutan sumber acuan tetap mengharuskan gerbang visual Stage 1 ditutup sebelum spesifikasi produk/kontrak simulasi Tahap 2 dimulai.
