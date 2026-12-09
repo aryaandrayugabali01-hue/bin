@@ -6,22 +6,25 @@ import { APP_HTML } from '../src/ui.js';
 const worker = await readFile(new URL('../src/index.js', import.meta.url), 'utf8');
 const ui = APP_HTML;
 
-test('User registration follows phone entry and password-only signup without invitation codes', () => {
-  assert.ok(ui.includes("state.registerStep==='phone'"));
-  assert.ok(ui.includes("state.registerStep='password'"));
-  assert.ok(ui.includes("state.registerPhone=normalizedPhone"));
+test('User registration uses a single email, WhatsApp and password form without invitation codes', () => {
+  for (const field of ['name="email"', 'name="password"', 'name="displayName"', 'name="phone"']) {
+    assert.ok(ui.includes(field), 'missing signup field: ' + field);
+  }
+  assert.ok(ui.includes("const email=String(data.email||'').trim().toLowerCase()"));
+  assert.ok(ui.includes("const displayName=String(data.displayName||'').trim()"));
+  assert.ok(ui.includes("const normalizedPhone=digits.startsWith('62')?'0'+digits.slice(2):digits"));
+  assert.ok(ui.includes("body:{email,phone:normalizedPhone,displayName,password:data.password}"));
+  assert.ok(ui.includes("isLogin?'Masuk':'Daftar'"));
+  assert.ok(ui.includes('href="/api/auth/google/start"'));
   assert.ok(!ui.includes('name="inviteCode"'));
-  assert.ok(ui.includes('data-register-back'));
-  assert.ok(!ui.includes('data-register-confirm'));
-  assert.ok(!ui.includes("state.registerStep='confirm'"));
-  assert.ok(!ui.includes('confirmStep'));
+  assert.ok(!ui.includes('data-register-back'));
   const start = worker.indexOf("if (path === '/api/auth/register' && method === 'POST')");
   const end = worker.indexOf("if (path === '/api/auth/login' && method === 'POST')", start);
   const registration = worker.slice(start, end);
   assert.ok(start >= 0 && end > start);
   assert.doesNotMatch(registration, /inviteCode|invite_codes|INVALID_INVITE_CODE/i);
   assert.ok(registration.includes('const passwordHash = await hashPassword(password)'));
-  assert.ok(ui.includes('Daftar / Masuk dengan Google'));
+  assert.ok(registration.includes('EMAIL_EXISTS'));
 });
 
 test('User pages follow ShariaEarn Home quick actions and separate transaction pages', () => {
