@@ -2819,6 +2819,21 @@ body.trade-page-active .nx-trade-action-footer .nx-trade-open{
  #app .nx-home{width:100%!important;max-width:980px!important;margin-left:auto!important;margin-right:auto!important}
 }
 
+
+/* Keep user authentication text readable after the shared public-shell defaults. */
+body.auth-screen.auth-user-screen #app .nx-public-auth-page .auth-user .title{
+ color:#0b1e40!important;
+}
+body.auth-screen.auth-user-screen #app .nx-public-auth-page .auth-user .auth-form label{
+ color:#244261!important;
+}
+body.auth-screen.auth-user-screen #app .nx-public-auth-page .auth-user .auth-subtitle{
+ color:#536985!important;
+}
+body.auth-screen.auth-user-screen #app .nx-public-auth-page .auth-user .auth-legal{
+ color:#536985!important;
+}
+
 /* Use the supplied wide dark logo while cropping its built-in white top/bottom margins. */
 .nx-global-brand .nx-brand-lockup{
   object-fit:cover!important;object-position:center center!important;
