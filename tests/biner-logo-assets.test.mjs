@@ -31,7 +31,7 @@ test('five BINER WebP assets are stored and served identically by the Worker', a
 });
 
 test('dashboard header uses the dark BINER wordmark on its dark navy surface', () => {
-  assert.match(APP_HTML, /class="nx-global-brand"[^>]*>\$\{BINER_BRAND_DARK_HTML\}/);
+  assert.ok(APP_HTML.includes('class="nx-brand-lockup nx-brand-lockup-dark" src="/brand/biner-logo-dark-wide.webp?v=20261209-06"'));
   assert.ok(APP_HTML.includes('/brand/biner-logo-dark-wide.webp?v=20261209-06'));
   assert.match(APP_HTML, /href="\/brand\/biner-favicon\.webp"/);
   assert.match(APP_HTML, /src="\/brand\/biner-favicon\.webp"/);
