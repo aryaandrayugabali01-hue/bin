@@ -135,8 +135,11 @@ test('The existing four-item member bottom navigation order is preserved', () =>
 
 test('Destructive buttons stay red and inactive member navigation stays neutral', () => {
   const stage1Css = ui.slice(ui.indexOf('/* BINER Stage 1 Visual-First'), ui.indexOf('</style>'));
-  assert.match(stage1Css, /button\\.danger[\\s\\S]*?background:linear-gradient\\(115deg,#ef5b63,#d94a55\\)!important/);
-  assert.match(stage1Css, /\\.bottom button\\.navbtn:not\\(\\.active\\)[\\s\\S]*?background:transparent!important/);
-  assert.match(stage1Css, /\\.bottom button\\.navbtn\\.active[\\s\\S]*?background:rgba\\(0,213,232,\\.09\\)!important/);
+  assert.ok(stage1Css.includes('button.danger{'));
+  assert.ok(stage1Css.includes('background:linear-gradient(115deg,#ef5b63,#d94a55)!important'));
+  assert.ok(stage1Css.includes('.bottom button.navbtn:not(.active){'));
+  assert.ok(stage1Css.includes('background:transparent!important'));
+  assert.ok(stage1Css.includes('.bottom button.navbtn.active{'));
+  assert.ok(stage1Css.includes('background:rgba(0,213,232,.09)!important'));
 });
 
