@@ -143,3 +143,48 @@ test('Destructive buttons stay red and inactive member navigation stays neutral'
   assert.ok(stage1Css.includes('background:rgba(0,213,232,.09)!important'));
 });
 
+
+test('Stage 1 member menu exposes Open Contracts, Results, virtual IDR Wallet and Help', () => {
+  const menu = blockBetween(ui, 'function globalMenu(){', "if(state.portal==='admin'){");
+  for (const entry of [
+    "['contracts','◷','Kontrak Aktif']",
+    "['results','⌁','Hasil / Results']",
+    "['sim-wallet','◈','Dompet Simulasi']",
+    "['help','?','Bantuan']"
+  ]) assert.ok(menu.includes(entry), 'missing member menu entry ' + entry);
+  for (const route of ['contracts:contractsView','results:resultsView',"'sim-wallet':simWalletView",'help:helpView']) {
+    assert.ok(ui.includes(route), 'missing member route ' + route);
+  }
+});
+
+test('Open Contracts, Results, Simulated Wallet and Help are sample-only pages without production API calls', () => {
+  const contracts = blockBetween(ui, 'function contractsView(){', 'function resultsView(){');
+  const results = blockBetween(ui, 'function resultsView(){', 'function simWalletView(){');
+  const wallet = blockBetween(ui, 'function simWalletView(){', 'function helpView(){');
+  const help = blockBetween(ui, 'function helpView(){', 'function readProofDataUrl(blob){');
+  for (const [name, page] of [['contracts',contracts],['results',results],['wallet',wallet],['help',help]]) {
+    assert.match(page, /DATA CONTOH|PANDUAN/);
+    assert.equal(page.includes('api('), false, name + ' must not call production APIs');
+  }
+  assert.match(contracts, /DEMO-OPEN-001/);
+  assert.match(contracts, /memberPrototypeHeader/);
+  const header = blockBetween(ui, 'function memberPrototypeHeader(', 'function memberPrototypeNotice(');
+  assert.match(header, /PROTOTYPE/);
+  assert.match(results, /Hasil \/ Results/);
+  assert.match(results, /DATA CONTOH/);
+  assert.match(wallet, /Dompet Simulasi IDR/);
+  assert.match(wallet, /tidak memiliki nilai ekonomi/);
+  assert.match(wallet, /tidak terhubung ke wallet akun lama/i);
+  assert.match(help, /Informasi kontak belum diketahui/);
+});
+
+test('Member Dashboard separates the virtual IDR sample portfolio from the existing account wallet', () => {
+  const home = blockBetween(ui, 'function homeView(){', 'function transactionsView(){');
+  assert.match(home, /BINER SIMULATION · MEMBER AREA/);
+  assert.match(home, /Saldo Simulasi Virtual/);
+  assert.match(home, /Rp 12\.500\.000/);
+  assert.match(home, /data-page="sim-wallet"/);
+  assert.match(home, /WALLET AKUN LAMA · SALDO AKTUAL/);
+  assert.match(home, /Wallet akun lama dan simulasi IDR virtual adalah dua tampilan terpisah/);
+});
+
