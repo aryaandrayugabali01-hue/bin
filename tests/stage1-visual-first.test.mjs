@@ -164,7 +164,7 @@ test('Open Contracts, Results, Simulated Wallet and Help are sample-only pages w
   const help = blockBetween(ui, 'function helpView(){', 'function readProofDataUrl(blob){');
   for (const [name, page] of [['contracts',contracts],['results',results],['wallet',wallet],['help',help]]) {
     assert.match(page, /DATA CONTOH|PANDUAN/);
-    assert.doesNotMatch(page, /\\bapi\\s*\\(/, name + ' must not call production APIs');
+    assert.equal(page.includes('api('), false, name + ' must not call production APIs');
   }
   assert.match(contracts, /DEMO-OPEN-001/);
   assert.match(contracts, /PROTOTYPE/);
