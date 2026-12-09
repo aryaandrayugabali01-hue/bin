@@ -27,7 +27,26 @@ export function renderLegalPage(kind) {
 .section p:last-child{margin-bottom:0}
 .notice{margin-top:18px;padding:15px 18px;border:1px solid #cbeaf1;border-left:3px solid #11b9d4;background:#e9f9fc;color:#28556b;border-radius:0 12px 12px 0;font-size:13px}
 .notice a{color:#087fc9!important;text-decoration:underline;text-underline-offset:2px}
-@media(max-width:680px){.wrap{width:100%;max-width:none;margin:15px 0 44px;padding:0}.hero{padding:26px 22px;border-radius:20px}.content{padding:16px 20px;border-radius:16px}.section h2{font-size:16px}.section p{font-size:14px}}`,
+@media(max-width:680px){.wrap{width:100%;max-width:none;margin:15px 0 44px;padding:0}.hero{padding:26px 22px;border-radius:20px}.content{padding:16px 20px;border-radius:16px}.section h2{font-size:16px}.section p{font-size:14px}}
+
+html:has(body.nx-public-document){background:#071629!important;color-scheme:dark}
+body.nx-public-document{min-height:100vh;background:radial-gradient(ellipse at 50% -15%,rgba(0,213,232,.12),transparent 48%),#071629!important;color:#f3f7fb!important}
+body.nx-public-document .wrap{width:100%;max-width:1080px;margin:28px auto 56px;padding:0 18px}
+body.nx-public-document .hero{border:1px solid rgba(0,213,232,.22);border-radius:22px;background:radial-gradient(ellipse at 86% 16%,rgba(0,213,232,.18),transparent 43%),linear-gradient(118deg,#0d223a,#173a5c 70%,#0d223a);box-shadow:0 18px 42px rgba(0,0,0,.24)}
+body.nx-public-document .hero:after{border-color:rgba(0,213,232,.18);box-shadow:0 0 0 24px rgba(0,213,232,.035),0 0 0 48px rgba(130,164,197,.025)}
+body.nx-public-document .eyebrow{color:#00d5e8}
+body.nx-public-document .hero h1{color:#f3f7fb}
+body.nx-public-document .intro{color:#d1dce8}
+body.nx-public-document .meta{color:#a8b7c8}
+body.nx-public-document .content{margin-top:18px;padding:26px 30px;border:1px solid rgba(130,164,197,.2);border-radius:20px;background:linear-gradient(150deg,#102b48,#0a1d33);box-shadow:0 12px 34px rgba(0,0,0,.2)}
+body.nx-public-document .section{border-bottom-color:rgba(130,164,197,.18)}
+body.nx-public-document .section h2{color:#00d5e8}
+body.nx-public-document .section p{color:#d1dce8}
+body.nx-public-document .notice{border:1px solid rgba(0,213,232,.22);border-left:3px solid #ff6b2c;background:rgba(13,34,58,.9);color:#d1dce8}
+body.nx-public-document .notice a{color:#00d5e8!important}
+body.nx-public-document .nx-public-nav a.nx-public-nav-cta{background:#ff6b2c!important;border-color:#ff6b2c!important;color:#fff!important}
+@media(max-width:680px){body.nx-public-document .wrap{margin:15px auto 40px;padding:0 12px}body.nx-public-document .hero{padding:26px 20px;border-radius:18px}body.nx-public-document .content{padding:18px 18px;border-radius:16px}body.nx-public-document .section p{font-size:14px}}
+`,
     '</style></head><body class=\"nx-public-document\">',
     PUBLIC_HEADER_HTML,
     '<main class=\"wrap\"><section class=\"hero\"><div class=\"eyebrow\">', esc(page.eyebrow), '</div><h1>', esc(page.title), '</h1><p class=\"intro\">', esc(page.intro), '</p><div class=\"meta\">Terakhir diperbarui: 9 Desember 2026</div></section>',
