@@ -2,58 +2,43 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const backend = readFileSync(new URL('../src/index.js', import.meta.url), 'utf8');
-const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+const backend=readFileSync(new URL('../src/index.js',import.meta.url),'utf8');
+const ui=readFileSync(new URL('../src/ui.js',import.meta.url),'utf8');
 
-function registrationHandler() {
-  const start = backend.indexOf("if (path === '/api/auth/register' && method === 'POST')");
-  const end = backend.indexOf("if (path === '/api/auth/login' && method === 'POST')", start);
-  assert.ok(start >= 0 && end > start, 'registration and login handlers must exist');
-  return backend.slice(start, end);
+function registrationHandler(){
+ const start=backend.indexOf("if (path === '/api/auth/register' && method === 'POST')");
+ const end=backend.indexOf("if (path === '/api/auth/login' && method === 'POST')",start);
+ assert.ok(start>=0&&end>start);
+ return backend.slice(start,end);
 }
 
-test('registration accepts WhatsApp and password without an invitation code', () => {
-  const handler = registrationHandler();
-  assert.ok(handler.includes('normalizePhone(body.phone)'));
-  assert.ok(handler.includes("String(body.password || '')"));
-  assert.ok(handler.includes('password.length < 6'));
-  assert.ok(handler.includes('hashPassword(password)'));
-  assert.doesNotMatch(handler, /inviteCode|invite_codes|INVALID_INVITE_CODE/i);
+test('registration accepts email, WhatsApp and password without an invitation code',()=>{
+ const h=registrationHandler();
+ for(const t of ['normalizePhone(body.phone)',"String(body.email || '').trim().toLowerCase()","String(body.displayName || '').trim()","String(body.password || '')",'password.length < 6','hashPassword(password)','EMAIL_EXISTS'])assert.ok(h.includes(t));
+ assert.doesNotMatch(h,/inviteCode|invite_codes|INVALID_INVITE_CODE/i);
 });
 
-test('registration creates a user, wallet rows, and an audit record with an empty legacy invite field', () => {
-  const handler = registrationHandler();
-  assert.ok(handler.includes('INSERT INTO users(id,email,phone,invite_code_used,display_name,password_hash) VALUES(?,?,?,?,?,?)'));
-  assert.ok(handler.includes('INSERT INTO wallets(user_id,asset,available_units,locked_units)'));
-  assert.ok(handler.includes('USER_REGISTERED'));
-  assert.ok(handler.includes(".bind(userId, internalEmail, phone, '', displayName, passwordHash)"));
-  assert.ok(handler.includes("registrationMethod: 'password'"));
+test('registration creates a user, wallet rows and audit record while retaining legacy phone signup',()=>{
+ const h=registrationHandler();
+ for(const t of ['INSERT INTO users(id,email,phone,invite_code_used,display_name,password_hash) VALUES(?,?,?,?,?,?)','INSERT INTO wallets(user_id,asset,available_units,locked_units)','USER_REGISTERED',".bind(userId, accountEmail, phone, '', displayName, passwordHash)","registrationMethod: 'password'"])assert.ok(h.includes(t));
 });
 
-test('login continues to verify the password for the WhatsApp account', () => {
-  const start = backend.indexOf("if (path === '/api/auth/login' && method === 'POST')");
-  const end = backend.indexOf("if (path === '/api/auth/logout'", start);
-  const handler = backend.slice(start, end > start ? end : start + 3000);
-  assert.ok(handler.includes('normalizePhone(body.phone)'));
-  assert.ok(handler.includes('verifyPassword(password, user.password_hash)'));
+test('login accepts email and retains WhatsApp compatibility',()=>{
+ const start=backend.indexOf("if (path === '/api/auth/login' && method === 'POST')"),end=backend.indexOf("if (path === '/api/auth/logout'",start);
+ const h=backend.slice(start,end);
+ for(const t of ['body.identifier || body.email || body.phone','lower(email)=?','normalizePhone(body.phone','verifyPassword(password, user.password_hash)'])assert.ok(h.includes(t));
 });
 
-test('user signup UI only submits WhatsApp phone and password and exposes Google sign-in', () => {
-  const start = ui.indexOf('function authView(){');
-  const end = ui.indexOf('function coinLogo', start + 1);
-  assert.ok(start >= 0 && end > start, 'auth view must exist');
-  const view = ui.slice(start, end);
-  assert.ok(view.includes('Nomor WhatsApp aktif'));
-  assert.ok(view.includes('Kata Sandi (minimal 6 karakter)'));
-  assert.ok(view.includes('name="password"'));
-  assert.ok(view.includes('Daftar / Masuk dengan Google'));
-  assert.ok(view.includes('href="/api/auth/google/start"'));
-  assert.doesNotMatch(view, /Kode Undangan|inviteCode|ibiner atau binerlive/i);
-  assert.doesNotMatch(ui, /name="inviteCode"/);
-  assert.ok(ui.includes('Arsip Kode Undangan'));
+test('signup UI uses the white reference layout with separate Google action labels',()=>{
+ const start=ui.indexOf('function authView(){'),end=ui.indexOf('function coinLogo',start),v=ui.slice(start,end);
+ for(const t of ['name="email"','name="displayName"','name="phone"','name="password"'])assert.ok(v.includes(t));
+ assert.ok(v.includes("isLogin?'Masuk':'Daftar'"));
+ assert.ok(v.includes('dengan Google</span>'));
+ assert.ok(v.includes('href="/api/auth/google/start"'));
+ assert.doesNotMatch(v,/Kode Undangan|inviteCode|ibiner atau binerlive/i);
 });
 
-test('registration request sends only phone and password', () => {
-  assert.ok(ui.includes("api('/api/auth/register',{method:'POST',body:{phone:state.registerPhone,password:data.password}})"));
-  assert.doesNotMatch(ui, /inviteCode:/);
+test('registration sends normalized phone, email, full name and password',()=>{
+ assert.ok(ui.includes("body:{email,phone:normalizedPhone,displayName,password:data.password}"));
+ assert.doesNotMatch(ui,/inviteCode:/);
 });
