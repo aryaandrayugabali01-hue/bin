@@ -51,13 +51,14 @@ test('wallet and other User data do not wait for the market feed', () => {
   assert.ok(walletRoute.includes('valuationSource:'));
 });
 
-test('first-deposit bank details are serialized inside the deposit form', () => {
-  assert.ok(ui.includes("</b></div><form id=\"deposit-form\">'+bankBinding"));
+test('first-deposit bank details are serialized inside the Dipay QRIS form', () => {
+  assert.ok(ui.includes("</b></div><form id=\"dipay-form\">'+bankBinding"));
   assert.ok(ui.includes('name="bank"'));
   assert.ok(ui.includes('name="accountNumber"'));
   assert.ok(ui.includes('name="accountName"'));
-  assert.ok(ui.includes(`const proofFile=f.querySelector('[name="proof"]')?.files?.[0]`));
+  assert.ok(ui.includes("const payload={amount:data.amount,referenceNote:data.referenceNote||'',bank:data.bank||'',accountNumber:data.accountNumber||'',accountName:data.accountName||''}"));
   assert.ok(worker.includes('Bank, nomor rekening, dan nama pemilik wajib diisi pada deposit pertama.'));
+  assert.ok(worker.includes("if (path === '/api/deposits' && method === 'POST')"));
 });
 
 test('User history includes pending requests, exchange records and trade settlement details', () => {

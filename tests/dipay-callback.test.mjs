@@ -2,36 +2,85 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import app from '../src/index.js';
 
-const env = {
+const guardedEnv = {
   DB: {
     prepare() {
-      throw new Error('Dipay callback guard must not access the database before signature verification is configured.');
+      throw new Error('Dipay callback must verify the HMAC before any database access.');
     }
   }
 };
 
-test('Dipay callback is fail-closed and cannot change balances while provider verification is unknown', async () => {
-  const response = await app.fetch(new Request('https://biner.premiumdigital-id.workers.dev/api/dipay/callback', {
+test('Dipay paid callback fails closed when the mode-specific API key is missing', async () => {
+  const response = await app.fetch(new Request('https://biner.my.id/api/dipay/callback', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      event: 'payment.paid',
-      data: { reference: 'ATTACKER-CONTROLLED', amount: 999999999, status: 'paid' }
+      event: 'invoice.paid',
+      id: 'INV-TEST-1001',
+      ref: 'BNR-TEST-1001',
+      amount: 2000000,
+      total: 2000123,
+      status: 'paid',
+      sandbox: false
     })
-  }), env, {});
+  }), guardedEnv, {});
 
   assert.equal(response.status, 503);
   assert.equal(response.headers.get('Cache-Control'), 'no-store');
   const body = await response.json();
   assert.equal(body.ok, false);
-  assert.equal(body.error.code, 'DIPAY_CALLBACK_NOT_CONFIGURED');
-  assert.match(body.error.message, /Tidak ada saldo yang diubah/);
+  assert.equal(body.error.code, 'DIPAY_CREDENTIALS_MISSING');
+});
+
+test('Dipay callback rejects an omitted sandbox flag before database access', async () => {
+  const response = await app.fetch(new Request('https://biner.my.id/api/dipay/callback', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      event: 'invoice.paid',
+      id: 'INV-TEST-1002',
+      ref: 'BNR-TEST-1002',
+      amount: 2000000,
+      total: 2000123,
+      status: 'paid'
+    })
+  }), guardedEnv, {});
+
+  assert.equal(response.status, 400);
+  const body = await response.json();
+  assert.equal(body.ok, false);
+  assert.equal(body.error.code, 'DIPAY_SANDBOX_FLAG_MISSING');
+});
+
+test('Dipay callback rejects an invalid HMAC before accessing invoice records', async () => {
+  const env = { ...guardedEnv, DIPAY_API_KEY: 'dp_testkey123' };
+  const response = await app.fetch(new Request('https://biner.my.id/api/dipay/callback', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Dipay-Signature': '0'.repeat(64)
+    },
+    body: JSON.stringify({
+      event: 'invoice.paid',
+      id: 'INV-TEST-1003',
+      ref: 'BNR-TEST-1003',
+      amount: 2000000,
+      total: 2000123,
+      status: 'paid',
+      sandbox: false
+    })
+  }), env, {});
+
+  assert.equal(response.status, 401);
+  const body = await response.json();
+  assert.equal(body.ok, false);
+  assert.equal(body.error.code, 'DIPAY_SIGNATURE_INVALID');
 });
 
 test('Dipay callback rejects non-POST methods', async () => {
   const response = await app.fetch(new Request('https://biner.premiumdigital-id.workers.dev/api/dipay/callback', {
     method: 'GET'
-  }), env, {});
+  }), guardedEnv, {});
 
   assert.equal(response.status, 405);
   const body = await response.json();
@@ -39,12 +88,12 @@ test('Dipay callback rejects non-POST methods', async () => {
   assert.equal(body.error.code, 'METHOD_NOT_ALLOWED');
 });
 
-test('Dipay connectivity test event is acknowledged without changing balances', async () => {
+test('Dipay dashboard connectivity test is acknowledged without database changes', async () => {
   const response = await app.fetch(new Request('https://biner.my.id/api/dipay/callback', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ event: 'test' })
-  }), env, {});
+  }), guardedEnv, {});
 
   assert.equal(response.status, 200);
   const body = await response.json();

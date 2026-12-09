@@ -5,13 +5,14 @@ BINER is a mobile-first digital-asset wallet and sandbox trading application bui
 ## Current status — 9 December 2026
 
 - Source migration: Biner-branded source, tests, UI, assets, and independent Cloudflare configuration are in this repository.
-- Database: the existing Cloudflare D1 database `biner-db` is initialized. All 21 migrations, through `0021_google_auth_identities.sql`, are recorded as applied.
-- Worker: Cloudflare Worker `biner` is deployed and bound to `biner-db`. Workers.dev URL: `https://biner.premiumdigital-id.workers.dev`. Production version 4 is deployed at 100% with the existing D1 binding.
+- Database: the existing Cloudflare D1 database `biner-db` is initialized. Migrations through `0022_dipay_qris_invoices.sql` are recorded as applied.
+- Worker: Cloudflare Worker `biner` is deployed and bound to `biner-db`. Workers.dev URL: `https://biner.premiumdigital-id.workers.dev`. Version 17 is deployed at 100% with the existing D1 binding.
 - Domain: Cloudflare zone `biner.my.id` (ID `14bdf0d7d8a1d0a4cc70618c347eb0d6`) is `active`. Custom Domain `biner.my.id` is enabled and attached to Worker `biner`; the zone has a proxied AAAA record `100::`. Assigned nameservers are `marty.ns.cloudflare.com` and `sharon.ns.cloudflare.com`.
-- Callback: `POST /api/dipay/callback` acknowledges the dashboard connectivity payload `{ "event": "test" }` with HTTP 200 and no ledger/balance mutation. Payment notifications remain fail-closed with HTTP 503 until Dipay's production signature, invoice-reference, amount, and currency contract is verified.
+- Dipay QRIS: backend invoice creation, status lookup, HMAC-SHA256 callback verification, sandbox isolation, and idempotent live wallet credit are implemented. Worker version 14 includes these changes.
+- Credentials: `DIPAY_API_KEY` and `DIPAY_SANDBOX_API_KEY` are not yet configured as Worker Secrets. The keys previously shown in the conversation/screenshot must be rotated before use.
+- Payment readiness: automatic QRIS payments are not yet ready for acceptance testing until the rotated sandbox key is saved as a Worker Secret and the dashboard `Simulasi Bayar` flow passes end-to-end.
 - Trading: sandbox simulation only. Orders are not sent to a broker or exchange.
-- Deposits: the current IDR flow still requires Admin approval. Automatic Dipay invoice/payment processing is not active.
-- Dipay: owner supplied production and sandbox API keys. Neither key is confirmed installed as a Cloudflare Worker Secret. The dashboard's base URL, invoice schema, webhook payload, and production signature method remain unknown.
+- Withdrawals: external bank payouts remain manual.
 
 ## Features
 
@@ -20,7 +21,8 @@ BINER is a mobile-first digital-asset wallet and sandbox trading application bui
 - Invitation-code records are retained for audit history only; all eight existing records are inactive and registration ignores legacy invite fields.
 - Separate User, Admin, and Owner sessions and portals.
 - Multi-asset wallet, append-only ledger, exchange, and simulated Long/Short trades.
-- IDR deposit requests with receipt upload and Admin review.
+- IDR deposits via legacy Admin-reviewed transfer proof or Dipay QRIS invoice.
+- Dipay invoice status polling and callback verification; sandbox callbacks never credit the production wallet.
 - IDR withdrawal requests with internal balance locking; bank payout remains manual.
 - Trade settlement queue, audit logs, notifications, and owner controls.
 - D1 migrations and automated regression tests.
@@ -49,8 +51,24 @@ Run `npm run check` and `npm test` to validate the source.
 
 The GitHub Actions workflow runs validation only. The Worker was deployed separately through the Cloudflare account API; GitHub pushes do not automatically deploy it.
 
-The production API key and sandbox API key were provided by the owner but are not confirmed installed as Worker Secrets. Add them through Cloudflare Dashboard → Workers & Pages → `biner` → Settings → Variables and Secrets → Add → Secret. Use names `DIPAY_API_KEY` and `DIPAY_SANDBOX_API_KEY` respectively.
+Dipay credentials belong in Cloudflare Worker Secrets only. Because the previous production and sandbox keys were exposed in a conversation screenshot, rotate both in the Dipay dashboard before adding the new values. Add the rotated values through Cloudflare Dashboard → Workers & Pages → `biner` → Settings → Variables and Secrets → Add → Secret:
+
+- `DIPAY_API_KEY` — rotated production key.
+- `DIPAY_SANDBOX_API_KEY` — rotated sandbox key.
+
+Set non-secret Worker variables as needed:
+- `DIPAY_MODE=sandbox` for the first payment acceptance test; change to `live` only after sandbox passes.
+- `DIPAY_FEE_BY=customer` (default) or `merchant`.
+- `DIPAY_QRIS_TYPE=qris` (default) or `qris_custom` only after merchant QRIS Custom activation is confirmed.
 
 ## Dipay integration
 
-Automatic Dipay invoice creation and payment verification are not enabled. The callback URL configured for the custom hostname is `https://biner.my.id/api/dipay/callback`. Connectivity test events `{ "event": "test" }` are acknowledged with HTTP 200 and do not access or modify the ledger; payment callbacks remain fail-closed with HTTP 503 until the `dipayuk.com` API base URL, invoice endpoint, webhook schema, and production signature method are confirmed. See [docs/DIPAY_INTEGRATION_STATUS.md](docs/DIPAY_INTEGRATION_STATUS.md).
+The merchant API contract uses `GET https://www.dipayuk.com/api/create`, `GET /status`, and API key query parameter `apikey`. Backend Biner endpoints are:
+
+- `POST /api/dipay/invoices` — create QRIS invoice and store it in D1.
+- `GET /api/dipay/invoices/:id/status` — refresh status for the authenticated invoice owner.
+- `POST /api/dipay/callback` — verify `X-Dipay-Signature` as HMAC-SHA256 of the raw JSON body.
+
+The callback URL is `https://biner.my.id/api/dipay/callback`. Live payment credits the saved IDR amount once only after signature, invoice ID, reference, amount, total, status, and sandbox mode match. Sandbox payments update the invoice status but never change production wallet balance or ledger. Legacy manual deposit requests remain supported through `POST /api/deposits`.
+
+See [Dipay integration status and sandbox checklist](docs/DIPAY_INTEGRATION_STATUS.md) before enabling live mode.
