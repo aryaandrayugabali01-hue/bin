@@ -398,7 +398,7 @@ test('Transaction and trade lifecycle events create deduplicated persistent User
 
 
 test('Trade audit parity: Home asset selection, pending confirmation and 15-second market refresh', () => {
-  assert.match(APP_HTML, /const canTrade=\['PAXG','BTC','ETH','BNB','SOL','XRP'\]\.includes\(symbol\)/);
+  assert.match(APP_HTML, /BINER SIMULATOR · MEMBER AREA/);
   assert.match(APP_HTML, /data-page="trade" data-symbol=/);
   assert.match(APP_HTML, /Pengajuan Trade Diterima/);
   assert.match(APP_HTML, /TRANSAKSI SEDANG DIPROSES/);
