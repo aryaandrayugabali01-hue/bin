@@ -31,14 +31,15 @@ test('five BINER WebP assets are stored and served identically by the Worker', a
 test('app, login, and loading screens use the new BINER brand assets', () => {
   assert.match(APP_HTML, /href="\/brand\/biner-favicon\.webp"/);
   assert.match(APP_HTML, /src="\/brand\/biner-favicon\.webp"/);
-  assert.match(APP_HTML, /class="nx-brand-symbol" src="\/brand\/biner-favicon\.webp\?v=20261209-04"/);
-  assert.match(APP_HTML, /ONE DECISION, MAXIMUM POTENTIAL/);
+  assert.match(APP_HTML, /class="nx-brand-lockup" src="\/brand\/biner-logo-light-wide\.webp\?v=20261209-05" alt="BINER, One Decision, Maximum Potential"/);
+  assert.ok(APP_HTML.includes('object-fit:cover;object-position:center'));
   assert.doesNotMatch(APP_HTML, /\/biner-wordmark(?:-dark)?\.svg|\/biner-mark\.svg|href="\/favicon\.svg"/);
 });
 
 test('public header and footer use the same local BINER logo', () => {
   assert.ok(PUBLIC_HEADER_HTML.includes(PUBLIC_BRAND_HTML));
   assert.ok(PUBLIC_FOOTER_HTML.includes(PUBLIC_BRAND_HTML));
-  assert.ok(PUBLIC_BRAND_HTML.includes("/brand/biner-favicon.webp?v=20261209-04"));
-  assert.match(PUBLIC_BRAND_HTML, /ONE DECISION, MAXIMUM POTENTIAL/);
+  assert.ok(PUBLIC_BRAND_HTML.includes('/brand/biner-logo-light-wide.webp?v=20261209-05'));
+  assert.match(PUBLIC_BRAND_HTML, /alt="BINER, One Decision, Maximum Potential"/);
+  assert.equal(PUBLIC_BRAND_HTML.includes('/brand/biner-favicon.webp'),false);
 });
