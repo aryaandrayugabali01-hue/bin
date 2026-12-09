@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
+import { renderLegalPage } from '../src/legal-pages.js';
 
 const ui = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
 
@@ -10,6 +11,38 @@ function blockBetween(source, start, end) {
   assert.ok(first >= 0 && last > first, 'expected source block ' + start);
   return source.slice(first, last);
 }
+
+
+test('Public landing follows the deep navy design system and scales beyond the mobile canvas', () => {
+  assert.match(ui, /body\.landing-screen\{background:#071629!important/);
+  assert.match(ui, /\.nx-public-landing\{width:100%!important;max-width:1180px!important/);
+  assert.match(ui, /\.nx-public-hero\{[\s\S]*?linear-gradient\(112deg,#071629 0%,#0d223a 58%,#173a5c 100%\)/);
+  assert.match(ui, /\.nx-public-feature\{[\s\S]*?linear-gradient\(145deg,#102b48,#0a1d33\)/);
+  assert.match(ui, /@media\(min-width:761px\)/);
+  assert.match(ui, /grid-template-columns:repeat\(4,minmax\(0,1fr\)\)!important/);
+  assert.match(ui, /@media\(max-width:760px\)/);
+});
+
+test('Privacy Policy and Terms use the same dark navy public design tokens', () => {
+  for (const kind of ['privacy', 'terms']) {
+    const html = renderLegalPage(kind);
+    assert.match(html, /body class="nx-public-document"/);
+    assert.match(html, /#071629/);
+    assert.match(html, /#0d223a/);
+    assert.match(html, /#173a5c/);
+    assert.match(html, /#00d5e8/);
+    assert.match(html, /#ff6b2c/);
+    assert.match(html, /background:linear-gradient\(150deg,#102b48,#0a1d33\)/);
+  }
+  assert.match(renderLegalPage('privacy'), /Kebijakan Privasi/);
+  assert.match(renderLegalPage('terms'), /Syarat dan Ketentuan/);
+});
+
+test('Member and public styles prevent page-level horizontal overflow and respect reduced motion', () => {
+  assert.match(ui, /html,body\{width:100%;min-width:0;max-width:100%;overflow-x:hidden/);
+  assert.match(ui, /\.biner-prototype-table-wrap\{max-width:100%;overflow-x:auto/);
+  assert.match(ui, /@media\(prefers-reduced-motion:reduce\)/);
+});
 
 test('Stage 1 design tokens use the approved BINER v1.1 palette and mobile breakpoints', () => {
   assert.match(ui, /--bg:#071629!important/);
