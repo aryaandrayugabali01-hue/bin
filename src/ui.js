@@ -455,12 +455,7 @@ th{color:#9bb5cd;font-weight:750}
 .up{color:#2cdda4}.down{color:#ff7587}
 
 /* Splash / login / registration */
-body.auth-screen{padding-bottom:24px}
 body.auth-screen .top{display:none}
-.auth-screen #app{
- min-height:100svh;display:flex;align-items:center;justify-content:center;
- padding-top:28px;padding-bottom:32px;
-}
 .auth{
  width:min(440px,100%);max-width:440px;
  margin:0 auto 24px;padding:26px;
@@ -2233,34 +2228,6 @@ body.trade-sheet-open .nx-trade-action-footer{visibility:hidden!important;pointe
 #app #tx-results .nx-history-accordion-body{padding:0 11px 9px!important}
 
 
-/* BINER public experience: shared visual system for every pre-login screen */
-body.auth-screen{
-  color-scheme:light!important;
-  color:#0b1e40!important;
-  background:
-    radial-gradient(ellipse at 50% -12%,rgba(8,127,201,.15),transparent 43%),
-    linear-gradient(180deg,#eaf4ff 0%,#f8fbff 54%,#eef5ff 100%)!important;
-  min-height:100svh;
-}
-body.auth-screen:not(.landing-screen) #app{
-  width:min(100%,430px)!important;
-  max-width:430px!important;
-  min-height:100svh;
-  margin:0 auto!important;
-  padding:30px 18px 36px!important;
-  display:flex!important;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-}
-body.auth-screen.auth-user-screen{
-  background:
-    radial-gradient(ellipse at 50% -12%,rgba(8,127,201,.15),transparent 43%),
-    linear-gradient(180deg,#eaf4ff 0%,#f8fbff 54%,#eef5ff 100%)!important;
-  color:#0b1e40!important;
-  color-scheme:light!important;
-}
-
 body.auth-screen.auth-user-screen .auth-user,
 body.auth-screen .auth-control{
   width:min(100%,460px)!important;
@@ -2472,11 +2439,6 @@ body.auth-screen .auth-control{
 
 
 @media(max-width:520px){
-  body.auth-screen:not(.landing-screen) #app{
-    align-items:center;
-    justify-content:flex-start;
-    padding:20px 14px calc(28px + env(safe-area-inset-bottom))!important;
-  }
   body.auth-screen.auth-user-screen .auth-user,
   body.auth-screen .auth-control{
     width:100%!important;
