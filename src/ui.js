@@ -2480,6 +2480,24 @@ label,.muted,.tiny{color:#a8b7c8!important}
 .kicker{color:#00d5e8!important}.title,.nx-page-title{color:#f3f7fb!important;letter-spacing:-.035em}
 .top,.nx-global-header{background:rgba(5,18,34,.96)!important;border-bottom:1px solid rgba(0,213,232,.2)!important;box-shadow:0 8px 24px rgba(0,0,0,.22)!important;backdrop-filter:blur(18px)}
 .nx-global-brand .nx-brand-lockup{width:clamp(132px,34vw,184px)!important;height:56px!important;object-fit:contain!important;object-position:left center!important;background:transparent!important}
+.biner-profile-identity{display:grid!important;gap:14px!important}
+.biner-profile-identity-action{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:13px;border-top:1px solid rgba(130,164,197,.18);color:#9db6cb;font-size:12px}
+.biner-profile-identity-action button,.nx-security>button{flex:0 0 auto;border:1px solid rgba(0,213,232,.35);border-radius:12px;background:rgba(0,213,232,.08);color:#8ceaf0;font-weight:800;padding:10px 13px}
+.biner-profile-menu .nx-menu-heading{padding-bottom:10px}
+.biner-profile-menu button[data-page="account-settings"]{display:flex}
+.biner-legacy-wallet-details{margin:16px 0;border:1px solid rgba(255,107,44,.25);border-radius:20px;background:rgba(17,31,49,.65);overflow:hidden}
+.biner-legacy-wallet-details>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:76px;padding:16px;cursor:pointer;list-style:none;color:#f3f7fb}
+.biner-legacy-wallet-details>summary::-webkit-details-marker{display:none}
+.biner-legacy-wallet-details>summary b,.biner-legacy-wallet-details>summary small{display:block}
+.biner-legacy-wallet-details>summary b{font-size:15px}
+.biner-legacy-wallet-details>summary small{margin-top:5px;color:#9db1c4;font-size:12px;line-height:1.45}
+.biner-legacy-wallet-details>summary i{color:#ff956c;font-size:22px}
+.biner-legacy-wallet-details[open]>summary{border-bottom:1px solid rgba(255,107,44,.2)}
+.biner-legacy-wallet-content{padding:0 12px 14px}
+.biner-legacy-wallet-content .nx-profile-legacy-label{margin:12px 0}
+.biner-legacy-wallet-content .nx-profile-hero{margin-bottom:12px}
+@media(max-width:390px){.biner-profile-identity-action{align-items:flex-start;flex-direction:column}.biner-profile-identity-action button{width:100%}}
+
 .nx-global-menu-panel{background:#091d32!important;border:1px solid rgba(0,213,232,.24)!important}
 .nx-user-navigation-links button,.nx-admin-hamburger-grid button{background:#0d223a!important;border-color:rgba(130,164,197,.18)!important;color:#f3f7fb!important}
 .nx-user-navigation-links button[aria-current="page"],.nx-admin-hamburger-grid button[aria-current="page"]{border-color:rgba(0,213,232,.5)!important;background:linear-gradient(130deg,rgba(0,213,232,.14),rgba(23,58,92,.8))!important}
@@ -3837,6 +3855,7 @@ function profileView(){
  const isVerified=Number(user.is_verified)===1||user.is_verified===true;
  const total=state.walletTotalIdr;
  const usdt=state.wallet.find(function(w){return w.asset==='USDT';})||{available:0,locked:0};
+ const accountName=isVerified&&user.account_name?user.account_name:(user.display_name||maskPhone(phone));
  const bank=account?
   '<section class="nx-profile-panel"><div class="nx-panel-heading"><span class="nx-panel-icon">▤</span><span><b>Rekening Wallet Akun Lama</b><small>Rekening pada modul akun lama</small></span><strong class="nx-status settled">TERKAIT</strong></div>'+
   '<div class="nx-profile-row"><span>Bank / E-Wallet</span><b>'+esc(user.bank||'—')+'</b></div>'+
@@ -3844,21 +3863,23 @@ function profileView(){
   '<div class="nx-profile-row"><span>Atas nama</span><b>'+esc(user.account_name||'—')+'</b></div>'+
   '<div class="nx-account-note">Rekening ini mengikuti pengaturan modul wallet akun lama dan digunakan pada proses penarikan. Terpisah dari Dompet Simulasi IDR.</div></section>'
   :'<section class="nx-profile-panel"><div class="nx-panel-heading"><span class="nx-panel-icon">▤</span><span><b>Rekening Wallet Akun Lama</b><small>Rekening pada modul akun lama</small></span><strong class="nx-status pending">BELUM ADA</strong></div><div class="nx-empty-account"><b>Rekening belum terhubung</b><small>Rekening wallet akun lama akan muncul setelah proses deposit pada modul lama.</small><button type="button" data-page="deposit">Buka Deposit</button></div></section>';
- return '<div class="nx-page nx-profile"><header class="nx-page-title"><span><small>BINERTRADE ++</small><b>Profil &amp; Keamanan</b></span><strong>Akun Saya</strong></header>'+
- '<section class="nx-profile-sim-link"><div><small>DOMPET SIMULASI IDR</small><b>Saldo virtual terpisah</b><span>DATA CONTOH · non-tunai · tidak terhubung ke wallet akun lama</span></div><button type="button" data-page="sim-wallet">Lihat Dompet</button></section>'+
- '<div class="nx-profile-legacy-label"><b>WALLET AKUN LAMA · SALDO AKUN</b><span>Data rekening dan aktivitas di bagian ini terpisah dari Dompet Simulasi IDR.</span></div>'+
- '<section class="nx-profile-hero"><div class="nx-profile-account"><span class="nx-profile-logo"><img src="/brand/biner-favicon.webp" alt="BINER" width="96" height="96"></span><div><small>NAMA AKUN</small><div class="nx-account-id"><b>'+esc(isVerified&&user.account_name?user.account_name:(user.display_name||maskPhone(phone)))+'</b><button type="button" data-copy-value="'+esc(isVerified&&user.account_name?user.account_name:(user.display_name||maskPhone(phone)))+'" aria-label="Salin nama akun">▢</button></div><span class="nx-verified">'+(isVerified?'◈ TERVERIFIKASI':'◈ BELUM TERVERIFIKASI')+'</span><small>'+esc(maskPhone(phone))+'</small></div></div>'+
- '<div class="nx-profile-total"><small>WALLET AKUN LAMA · TOTAL ESTIMASI ASET</small><b>'+(total===null||!Number.isFinite(Number(total))?'—':'Rp '+money(total,0))+'</b><span>Referensi setara '+money(Number(usdt.available||0)+Number(usdt.locked||0),4)+' USDT · terpisah dari simulasi</span><i>▣</i></div></section>'+
+ return '<div class="nx-page nx-profile biner-profile-simulator">'+
+ '<header class="nx-page-title"><span><small>BINER MEMBER AREA</small><b>Profil &amp; Keamanan</b></span><strong>Akun Saya</strong></header>'+
+ '<section class="nx-profile-hero biner-profile-identity"><div class="nx-profile-account"><span class="nx-profile-logo"><img src="/brand/biner-favicon.webp" alt="BINER" width="96" height="96"></span><div><small>IDENTITAS AKUN</small><div class="nx-account-id"><b>'+esc(accountName)+'</b><button type="button" data-copy-value="'+esc(accountName)+'" aria-label="Salin nama akun">▢</button></div><span class="nx-verified">'+(isVerified?'◈ TERVERIFIKASI':'◈ BELUM TERVERIFIKASI')+'</span><small>'+esc(maskPhone(phone))+'</small></div></div><div class="biner-profile-identity-action"><span>Kelola identitas, kata sandi, dan keamanan akun.</span><button type="button" data-page="account-settings">Pengaturan Akun</button></div></section>'+
+ '<section class="nx-profile-sim-link"><div><small>DOMPET SIMULASI IDR</small><b>Saldo virtual terpisah</b><span>DATA CONTOH · non-tunai · tidak terhubung ke wallet akun lama</span></div><button type="button" data-page="sim-wallet">Buka Dompet Simulasi</button></section>'+
+ '<section class="nx-menu-panel biner-profile-menu"><div class="nx-menu-heading"><b>Menu Simulasi</b><small>Fitur utama ruang simulasi BINER</small></div>'+
+ '<button type="button" data-page="trade"><span>▥</span><span><b>Trading Rise / Fall</b><small>Trading workspace simulasi</small></span><i>›</i></button>'+
+ '<button type="button" data-page="contracts"><span>◷</span><span><b>Kontrak Aktif</b><small>Pantau kontrak simulasi</small></span><i>›</i></button>'+
+ '<button type="button" data-page="results"><span>⌁</span><span><b>Hasil Kontrak</b><small>Riwayat hasil simulasi</small></span><i>›</i></button>'+
+ '<button type="button" data-page="profit"><span>▤</span><span><b>Analitik Profit</b><small>Statistik simulasi · data contoh</small></span><i>›</i></button>'+
+ '<button type="button" data-page="messages"><span>✉</span><span><b>Pesan &amp; Notifikasi</b><small>Pemberitahuan akun</small></span><i>›</i></button>'+
+ '<button type="button" data-page="help"><span>?</span><span><b>Bantuan</b><small>Panduan penggunaan platform</small></span><i>›</i></button></section>'+
+ '<section class="nx-security"><span>♢</span><div><b>Keamanan Akun</b><small>Jaga kerahasiaan kata sandi dan kode verifikasi. Nomor rekening ditampilkan tersamarkan sampai Anda memilih untuk melihatnya.</small></div><button type="button" data-page="account-settings">Kelola</button></section>'+
+ '<details class="biner-legacy-wallet-details"><summary><span><b>Modul Wallet Akun Lama</b><small>Saldo, rekening, deposit, withdraw dan transfer yang terpisah dari simulator IDR.</small></span><i>⌄</i></summary><div class="biner-legacy-wallet-content">'+
+ '<div class="nx-profile-legacy-label"><b>WALLET AKUN LAMA · SALDO AKUN</b><span>Fitur akun lama dipertahankan terpisah dari sistem simulasi BINER.</span></div>'+
+ '<section class="nx-profile-hero nx-profile-legacy-balance"><div class="nx-profile-total"><small>WALLET AKUN LAMA · TOTAL ESTIMASI ASET</small><b>'+(total===null||!Number.isFinite(Number(total))?'—':'Rp '+money(total,0))+'</b><span>Referensi setara '+money(Number(usdt.available||0)+Number(usdt.locked||0),4)+' USDT · terpisah dari simulasi</span></div></section>'+
  bank+
- '<div class="nx-profile-legacy-actions"><small>AKSI WALLET AKUN LAMA</small><section class="nx-profile-actions"><button type="button" data-page="deposit"><i>↓</i><b>Deposit</b></button><button type="button" data-page="withdraw"><i>↑</i><b>Withdraw</b></button><button type="button" data-page="exchange"><i>⇄</i><b>Transfer</b></button></section></div>'+
- '<section class="nx-menu-panel"><div class="nx-menu-heading"><b>Menu Akun</b><small>Akses cepat ke layanan akun</small></div>'+
- '<button type="button" data-page="profit"><span>▥</span><span><b>Dashboard Profit</b><small>Analitik simulasi virtual · data contoh</small></span><i>›</i></button>'+
- '<button type="button" data-page="transactions" data-tx-tab="history"><span>▤</span><span><b>Riwayat Transaksi</b><small>Lihat seluruh aktivitas saldo</small></span><i>›</i></button>'+
- '<button type="button" data-page="deposit"><span>↓</span><span><b>Deposit IDR</b><small>Kirim bukti pembayaran</small></span><i>›</i></button>'+
- '<button type="button" data-page="exchange"><span>⇄</span><span><b>Penukaran Mata Uang</b><small>Konversi antar aset</small></span><i>›</i></button>'+
- '<button type="button" data-page="withdraw"><span>↑</span><span><b>Withdraw</b><small>Ajukan penarikan saldo</small></span><i>›</i></button>'+
- '<button type="button" data-page="account-settings"><span>♢</span><span><b>Pengaturan Akun</b><small>Profil dan keamanan akun</small></span><i>›</i></button></section>'+
- '<section class="nx-security"><span>♢</span><div><b>Keamanan Akun</b><small>Jaga kerahasiaan kata sandi dan kode verifikasi. Nomor rekening ditampilkan tersamarkan sampai Anda memilih untuk melihatnya.</small></div></section>'+
+ '<div class="nx-profile-legacy-actions"><small>AKSI WALLET AKUN LAMA</small><section class="nx-profile-actions"><button type="button" data-page="deposit"><i>↓</i><b>Deposit</b></button><button type="button" data-page="withdraw"><i>↑</i><b>Withdraw</b></button><button type="button" data-page="exchange"><i>⇄</i><b>Transfer</b></button></section></div></div></details>'+
  '<button type="button" id="logout" class="nx-logout">⇥ Keluar dari Akun</button></div>';
 }
 function showOwnerProofModal(proofDataUrl,title){
