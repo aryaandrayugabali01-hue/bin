@@ -2738,6 +2738,12 @@ body.trade-page-active .nx-trade-action-footer .nx-trade-open{
   min-width:0!important;width:100%!important;min-height:58px!important;pointer-events:auto!important;
 }
 
+
+/* Use the supplied wide dark logo while cropping its built-in white top/bottom margins. */
+.nx-global-brand .nx-brand-lockup{
+  object-fit:cover!important;object-position:center center!important;
+}
+
 </style></head>
 <body>
 <div id="nx-boot-splash" class="nx-boot-splash" role="status" aria-label="Memuat Biner">
