@@ -99,12 +99,14 @@ D1 production biner-db telah menerapkan migrasi 0022. Kolom tambahan menyimpan i
 
 ## Status deployment dan verifikasi
 
-- Worker biner: versi 14.
-- Version ID: cfe1b288-6148-40f2-b94f-3d2632a8abc1.
+- Worker biner: versi 16.
+- Version ID: 2682c72e-0e96-4b76-8148-13c9ae3ee746.
+- Deployment ID: b067d46a-f178-4159-9c7f-4c83191f5439.
 - Deployment ID: b48253f4-8d72-461c-9f56-e0c7c2ab1542.
 - Traffic: 100%.
 - D1 binding DB: tetap menunjuk ke UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
 - Worker Secrets yang terlihat: GOOGLE_CLIENT_ID dan GOOGLE_CLIENT_SECRET; kedua secret Dipay belum ada.
+- GitHub Actions PR validation: lulus (Node tests dan source check).
 - Health endpoint publik belum diuji ulang dari lingkungan ini setelah deployment.
 
 ## Langkah uji sandbox
