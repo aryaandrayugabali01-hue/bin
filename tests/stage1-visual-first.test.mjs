@@ -221,3 +221,33 @@ test('Public login and registration text retains readable contrast after shared 
   assert.match(ui.slice(subtitle, subtitle + 190), /color:#536985!important/);
   assert.match(ui, /auth-google/);
 });
+
+test('Profile clearly separates the legacy account wallet from the non-cash IDR simulation wallet', () => {
+  const profile = blockBetween(ui, 'function profileView(){', 'function showOwnerProofModal(');
+  assert.match(profile, /Profil &amp; Keamanan/);
+  assert.match(profile, /DOMPET SIMULASI IDR/);
+  assert.match(profile, /data-page="sim-wallet"/);
+  assert.match(profile, /DATA CONTOH · non-tunai · tidak terhubung ke wallet akun lama/);
+  assert.match(profile, /WALLET AKUN LAMA · SALDO AKUN/);
+  assert.match(profile, /WALLET AKUN LAMA · TOTAL ESTIMASI ASET/);
+  assert.match(profile, /Rekening Wallet Akun Lama/);
+  assert.match(profile, /AKSI WALLET AKUN LAMA/);
+  for (const action of ['deposit', 'withdraw', 'exchange']) {
+    assert.ok(profile.includes('data-page="' + action + '"'), 'legacy wallet action remains available: ' + action);
+  }
+  assert.doesNotMatch(profile, /\bapi\s*\(/);
+  const wallet = blockBetween(ui, 'function simWalletView(){', 'function helpView(){');
+  assert.match(wallet, /tidak terhubung ke wallet akun lama/i);
+  assert.match(wallet, /tidak memiliki nilai ekonomi/);
+});
+
+test('Legacy transaction history is distinguished from the separate simulation results page', () => {
+  const history = blockBetween(ui, 'function transactionsView(){', 'function profitView(){');
+  assert.match(history, /WALLET AKUN LAMA/);
+  assert.match(history, /aktivitas wallet akun/);
+  assert.match(history, /Hasil kontrak simulasi IDR berada di halaman terpisah/);
+  assert.match(history, /data-page="results"/);
+  for (const filter of ['all', 'deposit', 'withdraw', 'trade', 'exchange']) {
+    assert.ok(history.includes("['" + filter + "'"), 'missing legacy transaction filter: ' + filter);
+  }
+});

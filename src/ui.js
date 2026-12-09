@@ -2819,7 +2819,6 @@ body.trade-page-active .nx-trade-action-footer .nx-trade-open{
  #app .nx-home{width:100%!important;max-width:980px!important;margin-left:auto!important;margin-right:auto!important}
 }
 
-
 /* Keep user authentication text readable after the shared public-shell defaults. */
 body.auth-screen.auth-user-screen #app .nx-public-auth-page .auth-user .title{
  color:#0b1e40!important;
@@ -2837,6 +2836,30 @@ body.auth-screen.auth-user-screen #app .nx-public-auth-page .auth-user .auth-leg
 /* Use the supplied wide dark logo while cropping its built-in white top/bottom margins. */
 .nx-global-brand .nx-brand-lockup{
   object-fit:cover!important;object-position:center center!important;
+}
+
+
+/* BINER Stage 1 · visibly separate the legacy account wallet from the IDR simulator. */
+.nx-profile-sim-link{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;border:1px solid rgba(0,213,232,.24);border-radius:16px;background:linear-gradient(145deg,#102f4b,#0a1d33)}
+.nx-profile-sim-link>div{display:flex;min-width:0;flex-direction:column;gap:4px}
+.nx-profile-sim-link small{color:#00d5e8;font-size:9px;font-weight:900;letter-spacing:.13em}
+.nx-profile-sim-link b{color:#f3f7fb;font-size:13px}
+.nx-profile-sim-link span{color:#a8b7c8;font-size:9px;line-height:1.4}
+.nx-profile-sim-link button,.nx-history-context button{flex:0 0 auto;min-height:38px;padding:8px 11px;border:1px solid rgba(0,213,232,.3);border-radius:11px;background:rgba(0,213,232,.09)!important;color:#8df4ff!important;box-shadow:none!important;font-size:10px}
+.nx-profile-legacy-label{padding:9px 12px;border-left:3px solid #ff6b2c;border-radius:0 10px 10px 0;background:rgba(255,107,44,.055)}
+.nx-profile-legacy-label b,.nx-profile-legacy-actions>small{display:block;color:#ff9a70;font-size:9px;font-weight:900;letter-spacing:.1em}
+.nx-profile-legacy-label span{display:block;margin-top:3px;color:#a8b7c8;font-size:9px;line-height:1.45}
+.nx-profile-legacy-actions{display:flex;flex-direction:column;gap:7px}
+.nx-profile-legacy-actions>small{padding-left:2px}
+.nx-history-context{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 13px;border:1px solid rgba(255,107,44,.2);border-radius:14px;background:rgba(255,107,44,.045)}
+.nx-history-context>div{display:flex;min-width:0;flex-direction:column;gap:4px}
+.nx-history-context b{color:#ff9a70;font-size:9px;letter-spacing:.1em}
+.nx-history-context small{color:#a8b7c8;font-size:9px;line-height:1.45}
+@media(max-width:390px){
+ .nx-profile-sim-link{align-items:flex-start;flex-direction:column}
+ .nx-profile-sim-link button{width:100%}
+ .nx-history-context{align-items:stretch;flex-direction:column}
+ .nx-history-context button{width:100%}
 }
 
 </style></head>
@@ -3306,6 +3329,7 @@ function transactionsView(){
  (state.transactionsError?'<div class="notice">Riwayat transaksi belum dapat dimuat: '+esc(state.transactionsError)+'</div>':'')+
  '<section class="nx-history-tools"><div class="nx-search"><span>⌕</span><input id="transaction-search" type="search" value="'+esc(state.txSearch||'')+'" placeholder="Cari transaksi, nominal, aset, status..."></div>'+
  '<div id="transaction-filter" class="nx-history-filters">'+filters.map(function(f){return '<button type="button" data-tx-filter="'+f[0]+'" class="'+((state.txFilter||'all')===f[0]?'active':'')+'">'+f[1]+' ('+count(f[0])+')</button>'}).join('')+'</div></section>'+
+ '<section class="nx-history-context"><div><b>WALLET AKUN LAMA</b><small>Riwayat pada halaman ini adalah aktivitas wallet akun. Hasil kontrak simulasi IDR berada di halaman terpisah.</small></div><button type="button" data-page="results">Hasil Simulasi</button></section>'+
  '<section id="tx-results" class="nx-history-list">'+transactionHistoryRows()+'</section></div>';
 }
 
@@ -3765,17 +3789,19 @@ function profileView(){
  const total=state.walletTotalIdr;
  const usdt=state.wallet.find(function(w){return w.asset==='USDT';})||{available:0,locked:0};
  const bank=account?
-  '<section class="nx-profile-panel"><div class="nx-panel-heading"><span class="nx-panel-icon">▤</span><span><b>Rekening Terikat</b><small>Informasi rekening yang terdaftar</small></span><strong class="nx-status settled">TERKAIT</strong></div>'+
+  '<section class="nx-profile-panel"><div class="nx-panel-heading"><span class="nx-panel-icon">▤</span><span><b>Rekening Wallet Akun Lama</b><small>Rekening pada modul akun lama</small></span><strong class="nx-status settled">TERKAIT</strong></div>'+
   '<div class="nx-profile-row"><span>Bank / E-Wallet</span><b>'+esc(user.bank||'—')+'</b></div>'+
   '<div class="nx-profile-row"><span>Nomor rekening</span><div class="nx-account-value"><b>'+esc(maskPrivateValue(account,state.showBankAccount))+'</b><button type="button" data-reveal-bank aria-label="Tampilkan / sembunyikan">◉</button><button type="button" data-copy-value="'+esc(account)+'" aria-label="Salin nomor rekening">▢</button></div></div>'+
   '<div class="nx-profile-row"><span>Atas nama</span><b>'+esc(user.account_name||'—')+'</b></div>'+
-  '<div class="nx-account-note">Rekening ini mengikuti pengaturan rekening terikat aplikasi dan digunakan pada proses penarikan.</div></section>'
-  :'<section class="nx-profile-panel"><div class="nx-panel-heading"><span class="nx-panel-icon">▤</span><span><b>Rekening Terikat</b><small>Informasi rekening yang terdaftar</small></span><strong class="nx-status pending">BELUM ADA</strong></div><div class="nx-empty-account"><b>Rekening belum terhubung</b><small>Informasi rekening akan muncul setelah mengikuti proses deposit pertama.</small><button type="button" data-page="deposit">Buka Deposit</button></div></section>';
- return '<div class="nx-page nx-profile"><header class="nx-page-title"><span><small>BINERTRADE ++</small><b>Profil &amp; Dompet</b></span><strong>Akun Saya</strong></header>'+
+  '<div class="nx-account-note">Rekening ini mengikuti pengaturan modul wallet akun lama dan digunakan pada proses penarikan. Terpisah dari Dompet Simulasi IDR.</div></section>'
+  :'<section class="nx-profile-panel"><div class="nx-panel-heading"><span class="nx-panel-icon">▤</span><span><b>Rekening Wallet Akun Lama</b><small>Rekening pada modul akun lama</small></span><strong class="nx-status pending">BELUM ADA</strong></div><div class="nx-empty-account"><b>Rekening belum terhubung</b><small>Rekening wallet akun lama akan muncul setelah proses deposit pada modul lama.</small><button type="button" data-page="deposit">Buka Deposit</button></div></section>';
+ return '<div class="nx-page nx-profile"><header class="nx-page-title"><span><small>BINERTRADE ++</small><b>Profil &amp; Keamanan</b></span><strong>Akun Saya</strong></header>'+
+ '<section class="nx-profile-sim-link"><div><small>DOMPET SIMULASI IDR</small><b>Saldo virtual terpisah</b><span>DATA CONTOH · non-tunai · tidak terhubung ke wallet akun lama</span></div><button type="button" data-page="sim-wallet">Lihat Dompet</button></section>'+
+ '<div class="nx-profile-legacy-label"><b>WALLET AKUN LAMA · SALDO AKUN</b><span>Data rekening dan aktivitas di bagian ini terpisah dari Dompet Simulasi IDR.</span></div>'+
  '<section class="nx-profile-hero"><div class="nx-profile-account"><span class="nx-profile-logo"><img src="/brand/biner-favicon.webp" alt="BINER" width="96" height="96"></span><div><small>NAMA AKUN</small><div class="nx-account-id"><b>'+esc(isVerified&&user.account_name?user.account_name:(user.display_name||maskPhone(phone)))+'</b><button type="button" data-copy-value="'+esc(isVerified&&user.account_name?user.account_name:(user.display_name||maskPhone(phone)))+'" aria-label="Salin nama akun">▢</button></div><span class="nx-verified">'+(isVerified?'◈ TERVERIFIKASI':'◈ BELUM TERVERIFIKASI')+'</span><small>'+esc(maskPhone(phone))+'</small></div></div>'+
- '<div class="nx-profile-total"><small>Total estimasi aset</small><b>'+(total===null||!Number.isFinite(Number(total))?'—':'Rp '+money(total,0))+'</b><span>Perkiraan setara '+money(Number(usdt.available||0)+Number(usdt.locked||0),4)+' USDT</span><i>▣</i></div></section>'+
+ '<div class="nx-profile-total"><small>WALLET AKUN LAMA · TOTAL ESTIMASI ASET</small><b>'+(total===null||!Number.isFinite(Number(total))?'—':'Rp '+money(total,0))+'</b><span>Referensi setara '+money(Number(usdt.available||0)+Number(usdt.locked||0),4)+' USDT · terpisah dari simulasi</span><i>▣</i></div></section>'+
  bank+
- '<section class="nx-profile-actions"><button type="button" data-page="deposit"><i>↓</i><b>Deposit</b></button><button type="button" data-page="withdraw"><i>↑</i><b>Withdraw</b></button><button type="button" data-page="exchange"><i>⇄</i><b>Transfer</b></button></section>'+
+ '<div class="nx-profile-legacy-actions"><small>AKSI WALLET AKUN LAMA</small><section class="nx-profile-actions"><button type="button" data-page="deposit"><i>↓</i><b>Deposit</b></button><button type="button" data-page="withdraw"><i>↑</i><b>Withdraw</b></button><button type="button" data-page="exchange"><i>⇄</i><b>Transfer</b></button></section></div>'+
  '<section class="nx-menu-panel"><div class="nx-menu-heading"><b>Menu Akun</b><small>Akses cepat ke layanan akun</small></div>'+
  '<button type="button" data-page="profit"><span>▥</span><span><b>Dashboard Profit</b><small>Analitik simulasi virtual · data contoh</small></span><i>›</i></button>'+
  '<button type="button" data-page="transactions" data-tx-tab="history"><span>▤</span><span><b>Riwayat Transaksi</b><small>Lihat seluruh aktivitas saldo</small></span><i>›</i></button>'+
