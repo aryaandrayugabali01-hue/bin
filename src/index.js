@@ -239,10 +239,14 @@ async function currentUser(request, env, cookieName = 'biner_session') {
   const token = parseCookie(request, cookieName);
   if (!token) return null;
   const tokenHash = await digest(token);
-  return await env.DB.prepare(`SELECT u.id, COALESCE(u.phone,ai.email,u.display_name) AS email, u.phone, u.display_name, u.role, u.status, u.created_at, u.bank, u.account_number, u.account_name, u.is_verified
+  return await env.DB.prepare(\`SELECT u.id,
+    CASE WHEN ai.email IS NOT NULL THEN ai.email
+         WHEN u.email NOT LIKE '%@internal.biner.invalid' THEN u.email
+         ELSE COALESCE(u.phone,u.display_name) END AS email,
+    u.phone, u.display_name, u.role, u.status, u.created_at, u.bank, u.account_number, u.account_name, u.is_verified
     FROM sessions s JOIN users u ON u.id=s.user_id
     LEFT JOIN auth_identities ai ON ai.user_id=u.id AND ai.provider='google'
-    WHERE s.token_hash=? AND s.expires_at > ? AND u.status='ACTIVE' LIMIT 1`)
+    WHERE s.token_hash=? AND s.expires_at > ? AND u.status='ACTIVE' LIMIT 1\`)
     .bind(tokenHash, new Date().toISOString()).first();
 }
 async function requireUser(request, env, cookieName = 'biner_session') {
@@ -696,50 +700,65 @@ async function routeApi(request, env, ctx) {
     await rateLimitAuth(env, registrationKey, false);
     const body = await readJson(request);
     const phone = normalizePhone(body.phone);
+    const email = String(body.email || '').trim().toLowerCase();
     const password = String(body.password || '');
+    const displayName = String(body.displayName || '').trim().slice(0, 120) || phone;
     if (!/^0[0-9]{9,15}$/.test(phone)) return fail('Format nomor WhatsApp tidak valid. Gunakan nomor aktif dengan kode negara Indonesia atau awalan 08.');
+    if (email && (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))) return fail('Format email tidak valid.');
+    if (displayName.length < 2) return fail('Nama lengkap minimal 2 karakter.');
     if (password.length < 6 || password.length > 128) return fail('Password harus terdiri dari 6 sampai 128 karakter.');
-    const existing = await env.DB.prepare('SELECT id FROM users WHERE phone=? LIMIT 1').bind(phone).first();
-    if (existing) return fail('Nomor WhatsApp sudah terdaftar.', 409, 'PHONE_EXISTS');
+    const existingPhone = await env.DB.prepare('SELECT id FROM users WHERE phone=? LIMIT 1').bind(phone).first();
+    if (existingPhone) return fail('Nomor WhatsApp sudah terdaftar.', 409, 'PHONE_EXISTS');
+    if (email) {
+      const existingEmail = await env.DB.prepare('SELECT id FROM users WHERE email=? COLLATE NOCASE LIMIT 1').bind(email).first();
+      const googleIdentity = await env.DB.prepare("SELECT user_id AS id FROM auth_identities WHERE provider='google' AND lower(email)=? LIMIT 1").bind(email).first();
+      if (existingEmail || googleIdentity) return fail('Email sudah terdaftar. Masuk menggunakan metode autentikasi yang sebelumnya dipakai.', 409, 'EMAIL_EXISTS');
+    }
     const passwordHash = await hashPassword(password);
     const userId = uuid();
-    const displayName = phone;
-    const internalEmail = 'wa-' + phone.replace(/[^0-9]/g, '') + '@internal.biner.invalid';
+    const accountEmail = email || ('wa-' + phone.replace(/[^0-9]/g, '') + '@internal.biner.invalid');
     try {
       const statements = [
         env.DB.prepare('INSERT INTO users(id,email,phone,invite_code_used,display_name,password_hash) VALUES(?,?,?,?,?,?)')
-          .bind(userId, internalEmail, phone, '', displayName, passwordHash)
+          .bind(userId, accountEmail, phone, '', displayName, passwordHash)
       ];
       for (const asset of ASSETS) statements.push(env.DB.prepare('INSERT INTO wallets(user_id,asset,available_units,locked_units) SELECT ?,?,0,0 WHERE EXISTS(SELECT 1 FROM users WHERE id=?)').bind(userId, asset, userId));
-      statements.push(env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) SELECT ?,?,'USER_REGISTERED','USER',?,? WHERE EXISTS(SELECT 1 FROM users WHERE id=?)").bind(uuid(), userId, userId, JSON.stringify({ phone, registrationMethod: 'password', request: auditRequestContext(request) }), userId));
+      statements.push(env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) SELECT ?,?,'USER_REGISTERED','USER',?,? WHERE EXISTS(SELECT 1 FROM users WHERE id=?)").bind(uuid(), userId, userId, JSON.stringify({ email: email || null, phone, registrationMethod: 'password', request: auditRequestContext(request) }), userId));
       const registrationBatch = await env.DB.batch(statements);
       if (!(registrationBatch[0]?.meta?.changes > 0)) throw new Error('User registration insert did not complete.');
     } catch (error) {
-      if (String(error).toLowerCase().includes('unique')) return fail('Nomor WhatsApp sudah terdaftar.', 409, 'PHONE_EXISTS');
+      if (String(error).toLowerCase().includes('unique')) return fail('Email atau nomor WhatsApp sudah terdaftar.', 409, 'ACCOUNT_EXISTS');
       throw error;
     }
     await rateLimitAuth(env, registrationKey, true);
     const token = await sessionForUser(env, userId);
-    return json({ ok: true, user: { id: userId, phone, email: phone, display_name: displayName, role: 'user', status: 'ACTIVE' } }, 201, { 'Set-Cookie': sessionCookie(token) });
+    return json({ ok: true, user: { id: userId, phone, email: email || phone, display_name: displayName, role: 'user', status: 'ACTIVE' } }, 201, { 'Set-Cookie': sessionCookie(token) });
   }
 
   if (path === '/api/auth/login' && method === 'POST') {
     const body = await readJson(request);
-    const phone = normalizePhone(body.phone);
+    const identifier = String(body.identifier || body.email || body.phone || '').trim();
+    const email = identifier.includes('@') ? identifier.toLowerCase() : '';
+    const phone = normalizePhone(body.phone || (email ? '' : identifier));
     const password = String(body.password || '');
     const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
-    const limiterKey = (ip + ':' + phone).slice(0, 220);
+    const limiterKey = (ip + ':' + (email || phone)).slice(0, 220);
     if (await authBlocked(env, limiterKey)) return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
-    const user = phone ? await env.DB.prepare('SELECT id,email,phone,display_name,password_hash,role,status FROM users WHERE phone=? LIMIT 1').bind(phone).first() : null;
+    const user = email
+      ? await env.DB.prepare('SELECT id,email,phone,display_name,password_hash,role,status FROM users WHERE lower(email)=? LIMIT 1').bind(email).first()
+      : phone
+        ? await env.DB.prepare('SELECT id,email,phone,display_name,password_hash,role,status FROM users WHERE phone=? LIMIT 1').bind(phone).first()
+        : null;
     const verified = Boolean(user && await verifyPassword(password, user.password_hash));
     await rateLimitAuth(env, limiterKey, verified);
-    if (!verified || !user || user.status !== 'ACTIVE') return fail('Nomor WhatsApp atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
+    if (!verified || !user || user.status !== 'ACTIVE') return fail('Email/nomor WhatsApp atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
     const token = await sessionForUser(env, user.id);
     await audit(env, user, 'USER_LOGIN', 'USER', user.id, {}, request);
-    return json({ ok: true, user: { id: user.id, phone: user.phone, email: user.phone, display_name: user.display_name, role: user.role, status: user.status } }, 200, { 'Set-Cookie': sessionCookie(token) });
+    const publicEmail = user.email && !String(user.email).endsWith('@internal.biner.invalid') ? user.email : (user.phone || phone);
+    return json({ ok: true, user: { id: user.id, phone: user.phone, email: publicEmail, display_name: user.display_name, role: user.role, status: user.status } }, 200, { 'Set-Cookie': sessionCookie(token) });
   }
 
-  if (path === '/api/auth/logout' && method === 'POST') {
+if (path === '/api/auth/logout' && method === 'POST') {
     const token = parseCookie(request, 'biner_session');
     const actor = token ? await currentUser(request,env,'biner_session') : null;
     if (token) await env.DB.prepare('DELETE FROM sessions WHERE token_hash=?').bind(await digest(token)).run();
