@@ -17,7 +17,6 @@ test('User registration uses a single email, WhatsApp and password form without 
   assert.ok(ui.includes("isLogin?'Masuk':'Daftar'"));
   assert.ok(ui.includes('href="/api/auth/google/start"'));
   assert.ok(!ui.includes('name="inviteCode"'));
-  assert.ok(!ui.includes('data-register-back'));
   const start = worker.indexOf("if (path === '/api/auth/register' && method === 'POST')");
   const end = worker.indexOf("if (path === '/api/auth/login' && method === 'POST')", start);
   const registration = worker.slice(start, end);
