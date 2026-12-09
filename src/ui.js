@@ -2739,6 +2739,75 @@ body.trade-page-active .nx-trade-action-footer .nx-trade-open{
 }
 
 
+
+/* BINER responsive desktop canvas: release the 430px mobile shell above the mobile breakpoint. */
+@media(min-width:761px){
+ #app{
+  display:block!important;
+  width:min(100%,1180px)!important;
+  max-width:1180px!important;
+  min-width:0!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+  padding-left:0!important;
+  padding-right:0!important;
+  overflow-x:clip!important;
+ }
+ #app .wrap,#app .nx-public-shell{
+  width:100%!important;
+  max-width:1180px!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+  padding-left:clamp(18px,3vw,32px)!important;
+  padding-right:clamp(18px,3vw,32px)!important;
+ }
+ #app .nx-public-landing{
+  width:100%!important;
+  max-width:1180px!important;
+  overflow:hidden!important;
+ }
+ #app .nx-admin-console{
+  width:100%!important;
+  max-width:1180px!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+  padding-left:16px!important;
+  padding-right:16px!important;
+ }
+ #app .nx-trade-page{
+  width:100%!important;
+  max-width:980px!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+  padding-left:20px!important;
+  padding-right:20px!important;
+ }
+ #app .nx-user-mou{
+  width:100%!important;
+  max-width:980px!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+  padding-left:16px!important;
+  padding-right:16px!important;
+ }
+ #app .grid{grid-template-columns:repeat(12,minmax(0,1fr))!important}
+ #app .grid>.span12{grid-column:span 12!important}
+ #app .grid>.span8{grid-column:span 8!important}
+ #app .grid>.span7{grid-column:span 7!important}
+ #app .grid>.span6{grid-column:span 6!important}
+ #app .grid>.span5{grid-column:span 5!important}
+ #app .grid>.span4{grid-column:span 4!important}
+ #app .formgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .nx-global-header{width:100%!important;max-width:100%!important;margin-left:auto!important;margin-right:auto!important}
+ .nx-global-header .topin{
+  width:100%!important;
+  max-width:1180px!important;
+  padding-left:clamp(18px,3vw,32px)!important;
+  padding-right:clamp(18px,3vw,32px)!important;
+ }
+ #app .nx-home{width:100%!important;max-width:980px!important;margin-left:auto!important;margin-right:auto!important}
+}
+
 /* Use the supplied wide dark logo while cropping its built-in white top/bottom margins. */
 .nx-global-brand .nx-brand-lockup{
   object-fit:cover!important;object-position:center center!important;
