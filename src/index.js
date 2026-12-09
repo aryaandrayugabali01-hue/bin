@@ -1,4 +1,5 @@
 import { APP_HTML } from './ui.js';
+import { renderLegalPage } from './legal-pages.js';
 import { MOU_TEMPLATE_HTML, MOU_TEMPLATE_CLIENT_SCRIPT } from './mou-template.js';
 import { getLiveMarketSnapshot, getLiveTradeMarketData } from './market-data.js';
 import { isTradeQuoteWithinTolerance } from './trade-quote.js';
@@ -1692,6 +1693,14 @@ export default {
         return response(bytes, 200, { 'Content-Type': staticAsset.type, 'Cache-Control': 'public, max-age=86400' });
       }
       const pagePath=url.pathname.replace(/\/+$/,'')||'/';
+      const legalKind = pagePath === '/privacy' || pagePath === '/privacy-policy' ? 'privacy' :
+        pagePath === '/terms' || pagePath === '/terms-of-service' ? 'terms' : null;
+      if (legalKind) return response(renderLegalPage(legalKind), 200, {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'public, max-age=3600',
+        'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+      });
+
       const mouPage = pagePath.match(/^\/mou\/([0-9a-f-]{36})$/i);
       if (mouPage) {
         const document = await env.DB.prepare('SELECT id,title,body,status,signature_data_url,signature_name,signed_at,document_number,investor_full_name,investor_phone,investor_address,investment_amount,tenor FROM mou_documents WHERE id=? LIMIT 1').bind(mouPage[1]).first();
