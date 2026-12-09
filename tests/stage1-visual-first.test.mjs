@@ -300,3 +300,15 @@ test('Primary Trading page is the Rise/Fall simulator workspace; legacy LONG/SHO
   assert.match(legacy, /data-open-trade-side/);
   assert.match(ui, /'legacy-trade':legacyTradeView/);
 });
+
+test('Member Profile prioritizes identity, simulator navigation and security over the legacy wallet', () => {
+  const profile = blockBetween(ui, 'function profileView(){', 'function showOwnerProofModal(');
+  assert.ok(profile.indexOf('IDENTITAS AKUN') < profile.indexOf('DOMPET SIMULASI IDR'));
+  assert.ok(profile.indexOf('DOMPET SIMULASI IDR') < profile.indexOf('Menu Simulasi'));
+  assert.ok(profile.indexOf('Menu Simulasi') < profile.indexOf('Modul Wallet Akun Lama'));
+  assert.match(profile, /<details class="biner-legacy-wallet-details">/);
+  assert.match(profile, /AKSI WALLET AKUN LAMA/);
+  assert.match(profile, /Keamanan Akun/);
+  assert.match(ui, /\.biner-legacy-wallet-details>summary/);
+});
+
