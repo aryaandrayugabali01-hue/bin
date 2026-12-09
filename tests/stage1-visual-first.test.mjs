@@ -98,6 +98,15 @@ test('Winrate Control exposes the full Stage 1 configuration surface without per
   assert.match(adminPanels, /min="0" max="100"/);
   assert.match(adminPanels, /Simpan konfigurasi · belum aktif/);
   assert.match(adminPanels, /simulasi virtual/);
+  for (const id of [
+    'biner-winrate-target', 'biner-winrate-mode', 'biner-winrate-scope',
+    'biner-winrate-group', 'biner-winrate-start', 'biner-winrate-end',
+    'biner-winrate-schedule', 'biner-winrate-batch', 'biner-winrate-status'
+  ]) assert.ok(adminPanels.includes('id="' + id + '"'), 'missing local preview control: ' + id);
+  assert.match(adminPanels, /AKTIF · pratinjau saja/);
+  assert.match(adminPanels, /NONAKTIF · pratinjau saja/);
+  assert.match(adminPanels, /id="biner-winrate-reason"/);
+  assert.match(adminPanels, /Simpan konfigurasi · belum aktif/);
   assert.doesNotMatch(adminPanels, /\bapi\s*\(/);
   const preview = blockBetween(ui, 'function updateWinratePreview(){', '\nasync function adminView(){');
   assert.doesNotMatch(preview, /\bapi\s*\(/);
