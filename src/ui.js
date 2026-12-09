@@ -2797,7 +2797,7 @@ function publicLandingMarketCard(symbol){
 function publicLandingView(){
  const marketStatus=state.marketLive?'LIVE':state.marketStale?'SNAPSHOT':'DATA MENUNGGU';
  return '<div class="nx-public-landing" id="nx-public-top">'+
-  PUBLIC_HEADER_HTML++
+  PUBLIC_HEADER_HTML+
   '<section class="nx-public-hero" aria-labelledby="nx-public-title">'+
    '<div class="nx-public-hero-stage">'+
     '<div class="nx-public-hero-copy"><h1 id="nx-public-title">Ruang kerja aset digital dalam <span>satu ekosistem.</span></h1><p class="nx-public-lead">Pantau informasi pasar, kelola wallet multi-aset, dan jelajahi fitur Long atau Short dalam satu antarmuka yang responsif.</p></div>'+
