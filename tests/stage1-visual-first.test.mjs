@@ -60,7 +60,7 @@ test('Profit dashboard is registered and its fixture is clearly labelled as samp
   assert.match(ui, /profit:profitView/);
   assert.match(ui, /\['profit','▤','Analitik Profit'\]/);
   assert.match(profit, /DATA CONTOH/);
-  assert.match(profit, /Virtual IDR/);
+  assert.match(profit, /IDR virtual/);
   assert.match(profit, /Kurva Performa/);
   assert.match(profit, /Riwayat Hasil/);
   assert.match(profit, /biner-profit-range/);
