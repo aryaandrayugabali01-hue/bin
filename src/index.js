@@ -5,6 +5,7 @@ import { getLiveMarketSnapshot, getLiveTradeMarketData } from './market-data.js'
 import { isTradeQuoteWithinTolerance } from './trade-quote.js';
 import { STATIC_ASSETS_CORE } from './static-assets-core.js';
 import { STATIC_ASSETS_EXTRA } from './static-assets-extra.js';
+import { STATIC_ASSETS_BRAND } from './static-assets-brand.js';
 
 const ASSETS = ['USDT', 'IDR', 'BTC', 'ETH', 'HT', 'TEST'];
 const LEVERAGE_OPTIONS = Object.freeze([5, 10, 20, 40, 80, 160]);
@@ -1702,9 +1703,9 @@ export default {
     try {
       const url = new URL(request.url);
       if (url.pathname.startsWith('/api/')) return await routeApi(request, env, ctx);
-      if (url.pathname === '/favicon.svg') return response(FAVICON, 200, { 'Content-Type': 'image/svg+xml' });
+      if (url.pathname === '/favicon.svg') return Response.redirect(new URL('/brand/biner-favicon.webp', url), 301);
       if (url.pathname === '/manifest.webmanifest') return response(MANIFEST, 200, { 'Content-Type': 'application/manifest+json' });
-      const staticAsset = STATIC_ASSETS_CORE[url.pathname] || STATIC_ASSETS_EXTRA[url.pathname];
+      const staticAsset = STATIC_ASSETS_BRAND[url.pathname] || STATIC_ASSETS_CORE[url.pathname] || STATIC_ASSETS_EXTRA[url.pathname];
       if (staticAsset) {
         const binary = atob(staticAsset.data);
         const bytes = new Uint8Array(binary.length);
@@ -1772,10 +1773,4 @@ export default {
   }
 };
 
-const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="BINER">
-<rect x="2" y="2" width="60" height="60" rx="15" fill="#0a1427" stroke="#233653" stroke-width="2"/>
-<text x="32" y="47" fill="#f6b94d" font-family="Arial,sans-serif" font-size="43" font-weight="900" text-anchor="middle">B</text>
-<path d="M12 54h20" stroke="#23c4cb" stroke-width="3" stroke-linecap="round"/>
-<circle cx="39" cy="54" r="2.2" fill="#1fa544"/><circle cx="47" cy="54" r="2.2" fill="#e40035"/>
-</svg>`;
-const MANIFEST = JSON.stringify({ name: 'Biner', short_name: 'BINER', start_url: '/', display: 'standalone', background_color: '#0a1020', theme_color: '#0a1020', icons: [{ src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml' }] });
+const MANIFEST = JSON.stringify({ name: 'Biner', short_name: 'BINER', start_url: '/', display: 'standalone', background_color: '#0a1020', theme_color: '#0a1020', icons: [{ src: '/brand/biner-favicon.webp', sizes: '96x96', type: 'image/webp', purpose: 'any' }] });

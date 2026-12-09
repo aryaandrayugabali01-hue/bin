@@ -9,7 +9,7 @@ export function renderLegalPage(kind) {
   const termsActive = kind === 'terms' ? 'aria-current=\"page\"' : '';
   return [
     '<!doctype html><html lang=\"id\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">',
-    '<meta name=\"robots\" content=\"index,follow\"><meta name=\"theme-color\" content=\"#087fc9\"><link rel=\"icon\" type=\"image/svg+xml\" href=\"/favicon.svg\"><link rel=\"manifest\" href=\"/manifest.webmanifest\"><meta name=\"description\" content=\"', esc(page.intro), '\">',
+    '<meta name=\"robots\" content=\"index,follow\"><meta name=\"theme-color\" content=\"#07111d\"><link rel=\"icon\" type=\"image/webp\" href=\"/brand/biner-favicon.webp\"><link rel=\"manifest\" href=\"/manifest.webmanifest\"><meta name=\"description\" content=\"', esc(page.intro), '\">',
     '<title>', esc(page.title), ' | BINER</title><style>',
     `${PUBLIC_SHELL_CSS}
 .wrap{max-width:900px;margin:21px auto 66px;padding:0 20px}

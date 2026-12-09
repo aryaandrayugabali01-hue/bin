@@ -2,36 +2,42 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { APP_HTML } from '../src/ui.js';
+import { PUBLIC_HEADER_HTML, PUBLIC_FOOTER_HTML } from '../src/public-shell.js';
+import { STATIC_ASSETS_BRAND } from '../src/static-assets-brand.js';
 
-const wordmark = await readFile(new URL('../public/biner-wordmark.svg', import.meta.url), 'utf8');
-const darkWordmark = await readFile(new URL('../public/biner-wordmark-dark.svg', import.meta.url), 'utf8');
-const mark = await readFile(new URL('../public/biner-mark.svg', import.meta.url), 'utf8');
-const favicon = await readFile(new URL('../public/favicon.svg', import.meta.url), 'utf8');
+const names = [
+  'biner-favicon.webp',
+  'biner-logo-dark.webp',
+  'biner-logo-light.webp',
+  'biner-logo-dark-wide.webp',
+  'biner-logo-light-wide.webp'
+];
 
-test('BINER wordmarks spell the current brand and use the expected standalone vector layout', () => {
-  for (const asset of [wordmark, darkWordmark]) {
-    assert.match(asset, /<svg[^>]+viewBox="0 0 1962 621"/);
-    assert.match(asset, />BINER</);
-    assert.match(asset, /CONNECTING MARKETS\. CREATING VALUE\./);
-    assert.match(asset, /#23c4cb/i);
-    assert.match(asset, /#1fa544/i);
-    assert.match(asset, /#e40035/i);
+test('five BINER WebP assets are stored and served identically by the Worker', async () => {
+  for (const name of names) {
+    const path = '/brand/' + name;
+    const stored = await readFile(new URL('../public' + path, import.meta.url));
+    const entry = STATIC_ASSETS_BRAND[path];
+    assert.ok(entry, name + ' is registered');
+    const served = Buffer.from(entry.data, 'base64');
+    assert.equal(stored.subarray(0, 4).toString('ascii'), 'RIFF', name + ' RIFF header');
+    assert.equal(stored.subarray(8, 12).toString('ascii'), 'WEBP', name + ' WebP marker');
+    assert.ok(stored.byteLength < 20_000, name + ' should remain optimized');
+    assert.deepEqual(stored, served, name + ' public and Worker payload must match');
+    assert.equal(entry.type, 'image/webp');
   }
 });
 
-test('BINER application mark and favicon use the B monogram', () => {
-  assert.match(mark, /viewBox="0 0 400 440"/);
-  assert.match(mark, />B</);
-  assert.match(favicon, />B</);
-  assert.match(APP_HTML, /src="\/biner-mark\.svg"/);
-  assert.match(APP_HTML, /src="\/biner-wordmark\.svg"/);
-  assert.doesNotMatch(APP_HTML, /<symbol id="nx-logo-mark"|<symbol id="nx-logo-lockup"|<use href="#nx-logo-|nx-svg-definitions/);
+test('app, login, and loading screens use the new BINER brand assets', () => {
+  assert.match(APP_HTML, /href="\/brand\/biner-favicon\.webp"/);
+  assert.match(APP_HTML, /src="\/brand\/biner-favicon\.webp"/);
+  assert.match(APP_HTML, /src="\/brand\/biner-logo-dark-wide\.webp"/);
+  assert.match(APP_HTML, /biner-logo-light-wide\.webp/);
+  assert.doesNotMatch(APP_HTML, /\/biner-wordmark(?:-dark)?\.svg|\/biner-mark\.svg|href="\/favicon\.svg"/);
 });
 
-test('Brand assets are used by loading, main header, authentication, Trade, Home and Profile', () => {
-  for (const className of ['nx-boot-logo','nx-logo-lockup','nx-auth-brand','nx-trade-brandmark','nx-home-logo','nx-profile-logo']) {
-    assert.ok(APP_HTML.includes(className), 'missing logo target: ' + className);
-  }
-  assert.match(APP_HTML, /biner-wordmark\.svg/);
-  assert.match(APP_HTML, /biner-mark\.svg/);
+test('public header and footer use the same local BINER logo', () => {
+  assert.match(PUBLIC_HEADER_HTML, /\/brand\/biner-logo-dark-wide\.webp/);
+  assert.match(PUBLIC_FOOTER_HTML, /\/brand\/biner-logo-dark-wide\.webp/);
+  assert.match(PUBLIC_FOOTER_HTML, /ONE DECISION, MAXIMUM POTENTIAL/);
 });
