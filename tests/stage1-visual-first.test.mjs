@@ -84,7 +84,7 @@ test('Rise/Fall workspace is a disabled prototype with no order API or wallet mu
 });
 
 test('Existing LONG/SHORT trading module remains available and keeps its USDT margin disclosure', () => {
-  const trade = blockBetween(ui, 'function tradeView(){', 'function assetPrice(');
+  const trade = blockBetween(ui, 'function legacyTradeView(){', 'function assetPrice(');
   assert.match(trade, /SIMULASI INTERNAL/);
   assert.match(trade, /Margin didebit dari saldo USDT Wallet BINER/);
   assert.match(trade, /MODUL TRADING LAMA · LONG \/ SHORT · USDT/);
@@ -138,7 +138,7 @@ test('The existing four-item member bottom navigation order is preserved', () =>
   assert.ok(match);
   const entries = Array.from(match[0].matchAll(/data-nav="([^"]+)"[\s\S]*?<span>([^<]+)<\/span>/g), item => [item[1], item[2]]);
   assert.deepEqual(entries, [
-    ['home', 'Home'], ['transactions', 'Transaksi'], ['trade', 'Trading'], ['profile', 'Profile']
+    ['home', 'Home'], ['results', 'Hasil'], ['trade', 'Trading'], ['profile', 'Profile']
   ]);
 });
 
@@ -160,7 +160,9 @@ test('Stage 1 member menu exposes Open Contracts, Results, virtual IDR Wallet an
     "['contracts','◷','Kontrak Aktif']",
     "['results','⌁','Hasil / Results']",
     "['sim-wallet','◈','Dompet Simulasi']",
-    "['help','?','Bantuan']"
+    "['help','?','Bantuan']",
+    "['legacy-trade','↗','Modul Trading Lama · USDT']",
+    "['transactions','⇄','Riwayat Wallet Lama']"
   ]) assert.ok(menu.includes(entry), 'missing member menu entry ' + entry);
   for (const route of ['contracts:contractsView','results:resultsView',"'sim-wallet':simWalletView",'help:helpView']) {
     assert.ok(ui.includes(route), 'missing member route ' + route);
@@ -269,4 +271,27 @@ test('Legacy transaction history is distinguished from the separate simulation r
   for (const filter of ['all', 'deposit', 'withdraw', 'trade', 'exchange']) {
     assert.ok(history.includes("['" + filter + "'"), 'missing legacy transaction filter: ' + filter);
   }
+});
+
+test('Member dashboard is focused on non-cash IDR simulation and keeps legacy wallet off its primary path', () => {
+  const home = blockBetween(ui, 'function homeView(){', 'function transactionsView(){');
+  assert.match(home, /BINER SIMULATOR · MEMBER AREA/);
+  assert.match(home, /Saldo Simulasi Virtual/);
+  assert.match(home, /Ringkasan Simulasi/);
+  assert.match(home, /Instrumen Favorit/);
+  assert.match(home, /Aktivitas Simulasi Terakhir/);
+  assert.doesNotMatch(home, /nx-home-accountbar|Akses cepat|Pasar Populer|data-page="deposit"|data-page="withdraw"|data-page="exchange"/);
+});
+
+test('Primary Trading page is the Rise/Fall simulator workspace; legacy LONG/SHORT remains isolated', () => {
+  const sim = blockBetween(ui, 'function tradeView(){', 'function legacyTradeView(){');
+  const legacy = blockBetween(ui, 'function legacyTradeView(){', 'function assetPrice(');
+  assert.match(sim, /Trading Rise \/ Fall/);
+  assert.match(sim, /MARKET REFERENCE/);
+  assert.match(sim, /riseFallPrototypePanel\(currentPrice\)/);
+  assert.doesNotMatch(sim, /LEVERAGE_OPTIONS|data-open-trade-side|Margin|LONG \/ SHORT/);
+  assert.match(legacy, /MODUL TRADING LAMA · LONG \/ SHORT · USDT/);
+  assert.match(legacy, /Margin didebit dari saldo USDT Wallet BINER/);
+  assert.match(legacy, /data-open-trade-side/);
+  assert.match(ui, /'legacy-trade':legacyTradeView/);
 });
