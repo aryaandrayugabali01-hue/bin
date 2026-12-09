@@ -49,7 +49,7 @@ Run `npm run check` and `npm test` to validate the source.
 
 `wrangler.jsonc` targets Worker `biner`, the connected Cloudflare account, and the existing `biner-db` D1 UUID. The Worker is deployed with the `DB` binding. Workers.dev is enabled and preview URLs are disabled. The active Cloudflare zone has the apex custom domain `biner.my.id` attached to Worker `biner`.
 
-The GitHub Actions workflow runs validation only. The Worker was deployed separately through the Cloudflare account API; GitHub pushes do not automatically deploy it.
+The GitHub Actions workflow `.github/workflows/deploy.yml` packs the source, runs `npm run check` and the full regression suite, then deploys the existing Worker `biner` on pushes to `main` when one of `CLOUDFLARE_API_TOKEN`, `CF_API_TOKEN`, or `CLOUDFLARE_TOKEN` is configured. If no supported secret is present, the deploy step is skipped with a notice. This was verified on 9 December 2026 for run #187: both `validate` and `Deploy existing BINER Worker` completed successfully. Verify each subsequent run and Cloudflare deployment before treating a push as production.
 
 Dipay credentials belong in Cloudflare Worker Secrets only. Because the previous production and sandbox keys were exposed in a conversation screenshot, rotate both in the Dipay dashboard before adding the new values. Add the rotated values through Cloudflare Dashboard → Workers & Pages → `biner` → Settings → Variables and Secrets → Add → Secret:
 

@@ -153,3 +153,31 @@ test('Transaction history filters use a collection query and search input stays 
   assert.match(ui, /\.nx-search input,\.nx-search input\[type="search"\]\{[\s\S]*?flex:1 1 auto;width:100%;min-width:0/);
   assert.match(ui, /\.nx-search input::placeholder\{color:#829bb5/);
 });
+
+
+test('User Profile exposes the existing display-name and password settings APIs', () => {
+  const profile = blockBetween(ui, 'function profileView(){', 'function showOwnerProofModal(');
+  assert.ok(profile.includes('<form id="profile-form"'));
+  assert.ok(profile.includes('name="name"'));
+  assert.ok(profile.includes('<form id="password-form"'));
+  assert.ok(profile.includes('name="currentPassword"'));
+  assert.ok(profile.includes('name="newPassword"'));
+  assert.match(ui, /if\(f\.id==='profile-form'\)/);
+  assert.match(ui, /if\(f\.id==='password-form'\)/);
+  assert.match(worker, /path === '\/api\/profile' && method === 'PATCH'/);
+  assert.match(worker, /path === '\/api\/profile\/password' && method === 'POST'/);
+});
+
+test('Dashboard market volume is rendered from live market data instead of fixed labels', () => {
+  const home = blockBetween(ui, 'function homeView(){', 'function transactionsView(){');
+  assert.ok(home.includes('volumeLabel(m.volume24h)'));
+  assert.ok(home.includes('Vol 24j'));
+  for (const fixture of ['880.4M', '245.8M', '1.2B']) assert.equal(home.includes(fixture), false);
+});
+
+test('Unknown transaction statuses are never presented as completed', () => {
+  const history = blockBetween(ui, 'function transactionHistoryRows(){', 'function depositView(){');
+  assert.ok(history.includes("'Status tidak dikenal'"));
+  assert.ok(history.includes("status==='settled'||status==='completed'?'Selesai'"));
+  assert.ok(history.includes("?'pending';"));
+});
