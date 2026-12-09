@@ -8,11 +8,48 @@ export function renderLegalPage(kind) {
   const termsActive = kind === 'terms' ? 'aria-current=\"page\"' : '';
   return [
     '<!doctype html><html lang=\"id\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">',
-    '<meta name=\"robots\" content=\"index,follow\"><meta name=\"theme-color\" content=\"#0a1020\"><meta name=\"description\" content=\"', esc(page.intro), '\">',
+    '<meta name=\"robots\" content=\"index,follow\"><meta name=\"theme-color\" content=\"#087fc9\"><meta name=\"description\" content=\"', esc(page.intro), '\">',
     '<title>', esc(page.title), ' | BINER</title><style>',
-    ':root{color-scheme:dark;--bg:#07101d;--panel:#0d1a2b;--line:#23364b;--gold:#e7c46b;--teal:#39c8c1;--text:#edf3fa;--muted:#a6b4c5}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#17263b 0,transparent 40%),radial-gradient(ellipse at 100% 40%,#0d2932 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.78 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}.top{max-width:980px;margin:auto;padding:24px 22px 12px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:12px;color:var(--text);text-decoration:none;font-weight:800;letter-spacing:2px}.mark{width:38px;height:38px;border:1px solid #52627b;border-radius:12px;display:grid;place-items:center;background:#101d31;color:var(--gold);font-size:22px;box-shadow:inset 0 0 16px #e7c46b18}.nav{display:flex;gap:16px;flex-wrap:wrap}.nav a,.back{color:#c9d5e2;text-decoration:none;font-size:13px}.nav a[aria-current=page]{color:var(--gold)}.nav a:hover,.back:hover{color:#fff}.wrap{max-width:900px;margin:24px auto 72px;padding:0 20px}.hero{padding:34px 34px 30px;border:1px solid #3a4a5e;border-radius:24px;background:linear-gradient(145deg,#122238ed,#0b1727f2);box-shadow:0 24px 70px #0006;position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;border:1px solid #e7c46b24;right:-120px;top:-135px;box-shadow:0 0 0 24px #e7c46b08,0 0 0 48px #e7c46b05;pointer-events:none}.eyebrow{color:var(--teal);font-size:11px;font-weight:800;letter-spacing:3px}.hero h1{font-size:clamp(30px,6vw,46px);line-height:1.14;letter-spacing:-1.2px;margin:12px 0;color:#fff}.intro{color:#c4d1df;max-width:720px;margin:0;font-size:15px}.meta{color:var(--muted);font-size:12px;margin-top:18px}.content{margin-top:18px;padding:24px 30px;border:1px solid var(--line);border-radius:20px;background:#0b1725df}.section{padding:18px 0;border-bottom:1px solid #23364b}.section:last-child{border-bottom:0;padding-bottom:4px}.section h2{margin:0 0 10px;font-size:17px;color:var(--gold);letter-spacing:.1px}.section p{margin:0 0 12px;color:#d4deea}.section p:last-child{margin-bottom:0}.notice{margin-top:18px;padding:15px 18px;border-left:3px solid var(--teal);background:#0e2930;color:#d6f3ef;border-radius:0 12px 12px 0;font-size:13px}.footer{max-width:900px;margin:0 auto;padding:0 20px 36px;color:#8597aa;font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.footer a{color:#c8d6e4;text-decoration:none}@media(max-width:560px){.top{align-items:flex-start;flex-direction:column;padding:18px 18px 8px}.nav{gap:14px}.wrap{margin:16px auto 48px;padding:0 14px}.hero{padding:26px 22px;border-radius:20px}.content{padding:16px 20px;border-radius:16px}.section h2{font-size:16px}.section p{font-size:14px}}',
+    `:root{color-scheme:light;--bg:#eef5ff;--panel:#fff;--line:#dce8f6;--blue:#087fc9;--blue-dark:#075fae;--cyan:#11dff0;--text:#0b1e40;--muted:#627894}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#eaf4ff 0%,#f8fbff 48%,#eef5ff 100%);color:var(--text);font:15px/1.72 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.top{width:100%;max-width:980px;margin:0 auto;padding:15px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:12px;color:var(--text);text-decoration:none;font-weight:800;letter-spacing:2px}
+.brand img{display:block;width:158px;max-width:38vw;height:auto;object-fit:contain}
+.nav{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.nav a,.back{display:inline-flex;align-items:center;justify-content:center;min-height:35px;padding:7px 11px;border:1px solid rgba(255,255,255,.2);border-radius:10px;background:rgba(255,255,255,.10);color:#e8f5ff;text-decoration:none;font-size:12px;font-weight:700}
+.nav a[aria-current=page],.nav a.nav-cta{border-color:#fff;background:#fff;color:#075fae}
+.nav a:hover,.back:hover{background:#fff;color:#075fae}
+.wrap{max-width:900px;margin:21px auto 66px;padding:0 20px}
+.hero{padding:34px 34px 30px;border:1px solid rgba(255,255,255,.22);border-radius:24px;background:radial-gradient(ellipse at 86% 16%,rgba(17,223,240,.25),transparent 43%),linear-gradient(112deg,#087fc9 0%,#086bb8 62%,#075fae 100%);box-shadow:0 20px 54px rgba(11,68,126,.18);position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;border:1px solid rgba(255,255,255,.22);right:-120px;top:-135px;box-shadow:0 0 0 24px rgba(255,255,255,.05),0 0 0 48px rgba(255,255,255,.035);pointer-events:none}
+.eyebrow{color:#8cf3f1;font-size:11px;font-weight:850;letter-spacing:3px}
+.hero h1{font-size:clamp(30px,6vw,46px);line-height:1.14;letter-spacing:-1.2px;margin:12px 0;color:#fff}
+.intro{color:#e2f0ff;max-width:720px;margin:0;font-size:15px}
+.meta{color:#c3dcf5;font-size:12px;margin-top:18px}
+.content{margin-top:18px;padding:24px 30px;border:1px solid var(--line);border-radius:20px;background:#fff;box-shadow:0 12px 34px rgba(36,83,137,.07)}
+.section{padding:18px 0;border-bottom:1px solid #e6eef8}
+.section:last-child{border-bottom:0;padding-bottom:4px}
+.section h2{margin:0 0 10px;font-size:17px;color:#087fc9;letter-spacing:.1px}
+.section p{margin:0 0 12px;color:#344c6b}
+.section p:last-child{margin-bottom:0}
+.notice{margin-top:18px;padding:15px 18px;border:1px solid #cbeaf1;border-left:3px solid #11b9d4;background:#e9f9fc;color:#28556b;border-radius:0 12px 12px 0;font-size:13px}
+.footer{max-width:900px;margin:0 auto;padding:0 20px 36px;color:#7186a2;font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.footer a{color:#087fc9;text-decoration:none}
+@media(max-width:680px){
+ .top{align-items:flex-start;flex-direction:column;padding:15px 16px 13px;gap:10px}
+ .brand img{width:142px;max-width:46vw}
+ .nav{gap:6px}
+ .nav a{min-height:33px;padding:6px 9px;font-size:11px}
+ .wrap{margin:15px auto 44px;padding:0 14px}
+ .hero{padding:26px 22px;border-radius:20px}
+ .content{padding:16px 20px;border-radius:16px}
+ .section h2{font-size:16px}
+ .section p{font-size:14px}
+ .footer{padding:0 14px 28px}
+}`,
     '</style></head><body>',
-    '<header class=\"top\"><a class=\"brand\" href=\"/\"><span class=\"mark\">B</span><span>BINER</span></a><nav class=\"nav\"><a href=\"/\">Beranda</a><a href=\"/privacy\" ', privacyActive, '>Privasi</a><a href=\"/terms\" ', termsActive, '>Syarat &amp; Ketentuan</a></nav></header>',
+    '<header class=\"top\"><a class=\"brand\" href=\"/\" aria-label=\"BINER Beranda\"><img src=\"/biner-wordmark-dark.svg\" alt=\"BINER\" width=\"1962\" height=\"621\"></a><nav class=\"nav\" aria-label=\"Navigasi publik\"><a href=\"/\">Beranda</a><a href=\"/?auth=login\">Masuk</a><a class=\"nav-cta\" href=\"/?auth=register\">Buat Akun</a><a href=\"/privacy\" ', privacyActive, '>Privasi</a><a href=\"/terms\" ', termsActive, '>Syarat &amp; Ketentuan</a></nav></header>',
     '<main class=\"wrap\"><section class=\"hero\"><div class=\"eyebrow\">', esc(page.eyebrow), '</div><h1>', esc(page.title), '</h1><p class=\"intro\">', esc(page.intro), '</p><div class=\"meta\">Terakhir diperbarui: 9 Desember 2026</div></section>',
     '<article class=\"content\">', sections, '</article><div class=\"notice\">Pertanyaan atau permintaan terkait dokumen ini: <a href=\"mailto:aryaandrayugabali01@gmail.com\" style=\"color:#fff\">aryaandrayugabali01@gmail.com</a>.</div></main>',
     '<footer class=\"footer\"><span>© 2026 BINER</span><span><a href=\"/privacy\">Kebijakan Privasi</a> · <a href=\"/terms\">Syarat dan Ketentuan</a></span></footer></body></html>'
