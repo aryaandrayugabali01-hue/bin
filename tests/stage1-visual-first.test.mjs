@@ -188,3 +188,19 @@ test('Member Dashboard separates the virtual IDR sample portfolio from the exist
   assert.match(home, /Wallet akun lama dan simulasi IDR virtual adalah dua tampilan terpisah/);
 });
 
+
+
+
+test('Desktop viewport releases the mobile-only 430px canvas and restores responsive page layouts', () => {
+  const start = ui.indexOf('/* BINER responsive desktop canvas: release the 430px mobile shell above the mobile breakpoint. */');
+  assert.ok(start >= 0, 'desktop canvas override is present');
+  const desktop = ui.slice(start, ui.indexOf('</style>', start));
+  assert.match(desktop, /@media\(min-width:761px\)/);
+  assert.match(desktop, /#app\{[\s\S]*?width:min\(100%,1180px\)!important;[\s\S]*?max-width:1180px!important/);
+  assert.match(desktop, /#app \.grid\{grid-template-columns:repeat\(12,minmax\(0,1fr\)\)!important\}/);
+  assert.match(desktop, /#app \.formgrid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important\}/);
+  for (const selector of ['#app .nx-public-landing', '#app .nx-admin-console', '#app .nx-trade-page', '#app .nx-user-mou', '.nx-global-header .topin']) {
+    assert.ok(desktop.includes(selector), 'desktop width is restored for ' + selector);
+  }
+  assert.match(ui, /@media\(max-width:760px\)/);
+});
