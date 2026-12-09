@@ -2335,6 +2335,270 @@ body.trade-sheet-open .nx-trade-action-footer{visibility:hidden!important;pointe
 #app #tx-results .nx-history-summary-foot{min-height:0!important;margin-top:5px!important;padding-top:6px!important}
 #app #tx-results .nx-history-accordion-body{padding:0 11px 9px!important}
 
+
+/* BINER public experience: shared visual system for every pre-login screen */
+body.auth-screen{
+  color-scheme:light!important;
+  color:#0b1e40!important;
+  background:
+    radial-gradient(ellipse at 50% -12%,rgba(8,127,201,.15),transparent 43%),
+    linear-gradient(180deg,#eaf4ff 0%,#f8fbff 54%,#eef5ff 100%)!important;
+  min-height:100svh;
+}
+body.auth-screen #app{
+  width:min(100%,512px)!important;
+  max-width:512px!important;
+  min-height:100svh;
+  margin:0 auto!important;
+  padding:30px 18px 36px!important;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+body.auth-screen.auth-user-screen{
+  background:
+    radial-gradient(ellipse at 50% -12%,rgba(8,127,201,.15),transparent 43%),
+    linear-gradient(180deg,#eaf4ff 0%,#f8fbff 54%,#eef5ff 100%)!important;
+  color:#0b1e40!important;
+  color-scheme:light!important;
+}
+body.auth-screen.auth-user-screen #app{
+  width:min(100%,512px)!important;
+  max-width:512px!important;
+  min-height:100svh;
+  margin:0 auto!important;
+  padding:30px 18px 36px!important;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+body.auth-screen.auth-user-screen .auth-user,
+body.auth-screen .auth-control{
+  width:min(100%,460px)!important;
+  max-width:460px!important;
+  margin:0 auto!important;
+  padding:28px 26px 25px!important;
+  border:1px solid #d8e6f6!important;
+  border-radius:24px!important;
+  background:rgba(255,255,255,.97)!important;
+  color:#0b1e40!important;
+  box-shadow:0 22px 58px rgba(27,77,136,.13),inset 0 1px 0 #fff!important;
+}
+.auth-user .nx-auth-brand,
+.auth-control .nx-auth-brand{
+  display:flex!important;
+  justify-content:center;
+  align-items:center;
+  margin:0 auto 20px!important;
+}
+.auth-user .nx-auth-brand img,
+.auth-control .nx-auth-brand img{
+  display:block;
+  width:min(68%,210px)!important;
+  max-width:210px;
+  max-height:none!important;
+  height:auto;
+  object-fit:contain;
+}
+.auth-user .kicker,
+.auth-control .kicker{
+  display:block!important;
+  margin:0 0 8px;
+  color:#087fc9!important;
+  text-align:center;
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:.18em;
+}
+.auth-user .title,
+.auth-control .title{
+  margin:0 0 9px!important;
+  color:#0b1e40!important;
+  text-align:center;
+  font-size:clamp(29px,7vw,36px)!important;
+  line-height:1.12;
+  font-weight:850;
+  letter-spacing:-.04em;
+}
+.auth-user .auth-subtitle,
+.auth-control .auth-subtitle{
+  display:block!important;
+  max-width:340px;
+  margin:0 auto 23px!important;
+  color:#647995!important;
+  text-align:center;
+  font-size:13px!important;
+  line-height:1.55;
+}
+.auth-user .auth-form,
+.auth-control form{
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  margin:0!important;
+}
+.auth-user .auth-form label,
+.auth-control form label{
+  display:block;
+  margin:13px 0 7px!important;
+  color:#244261!important;
+  font-size:13px!important;
+  font-weight:700;
+}
+.auth-user .auth-form input,
+.auth-control form input{
+  width:100%;
+  min-height:54px!important;
+  padding:13px 15px!important;
+  border:1px solid #d4e2f2!important;
+  border-radius:13px!important;
+  background:#f7faff!important;
+  color:#0b1e40!important;
+  font-size:15px;
+  box-shadow:none!important;
+}
+.auth-user .auth-form input::placeholder,
+.auth-control form input::placeholder{color:#9aaac0}
+.auth-user .auth-form input:focus,
+.auth-control form input:focus{
+  border-color:#087fc9!important;
+  background:#fff!important;
+  box-shadow:0 0 0 3px rgba(8,127,201,.12)!important;
+}
+.auth-user .auth-password-field{position:relative;display:flex;align-items:center}
+.auth-user .auth-password-field input{padding-right:58px!important}
+.auth-user .auth-eye{
+  position:absolute;
+  right:7px;
+  top:5px;
+  width:44px;
+  height:44px;
+  padding:0;
+  border:0;
+  border-radius:10px;
+  background:transparent!important;
+  color:#647995!important;
+  font-size:20px;
+  box-shadow:none!important;
+}
+.auth-user .auth-hint{
+  margin:7px 0 0!important;
+  color:#71839d!important;
+  font-size:11px!important;
+  line-height:1.5;
+}
+.auth-user .auth-submit,
+.auth-control form button[type=submit]{
+  width:100%;
+  min-height:55px!important;
+  margin:22px 0 0!important;
+  border:0!important;
+  border-radius:14px!important;
+  background:linear-gradient(105deg,#087fc9 0%,#096bfa 100%)!important;
+  color:#fff!important;
+  font-size:15px!important;
+  font-weight:850!important;
+  box-shadow:0 9px 22px rgba(8,107,201,.2)!important;
+}
+.auth-user .auth-submit:disabled,
+.auth-control form button[type=submit]:disabled{opacity:.55}
+.auth-user .auth-google-separator{
+  display:flex;
+  align-items:center;
+  gap:13px;
+  margin:21px 0 14px!important;
+  color:#8292a8!important;
+  font-size:10px!important;
+  letter-spacing:.12em;
+  font-weight:800;
+}
+.auth-user .auth-google-separator span{height:1px;flex:1;background:#e0e9f4}
+.auth-user .auth-google{
+  width:100%;
+  min-height:53px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:11px;
+  border:1px solid #d5e2f1!important;
+  border-radius:13px!important;
+  background:#fff!important;
+  color:#1b3655!important;
+  text-decoration:none;
+  font-size:14px;
+  font-weight:750;
+  box-shadow:0 3px 10px rgba(27,77,136,.04);
+}
+.auth-user .auth-google:active{background:#f4f8fd!important}
+.auth-user .auth-google-error{
+  margin:13px 0 0!important;
+  padding:12px;
+  border:1px solid #f0c9c3!important;
+  border-radius:12px;
+  background:#fff4f2!important;
+  color:#993a2b!important;
+  font-size:12px;
+}
+.auth-user .auth-footer{
+  margin:23px 0 0!important;
+  color:#536985!important;
+  text-align:center;
+  font-size:13px!important;
+}
+.auth-user .auth-footer button{
+  padding:0;
+  border:0;
+  background:transparent!important;
+  color:#087fc9!important;
+  font-weight:850!important;
+  text-decoration:none!important;
+}
+.auth-user .auth-legal{
+  max-width:380px;
+  margin:15px auto 0!important;
+  color:#8191a7!important;
+  font-size:10px!important;
+  line-height:1.6;
+  text-align:center;
+}
+.auth-user .auth-legal a{color:#087fc9!important;text-decoration:underline;text-underline-offset:2px}
+.auth-control .notice{
+  margin-top:18px;
+  border:1px solid #d9e8f5!important;
+  border-radius:13px;
+  background:#f0f8ff!important;
+  color:#45617f!important;
+}
+body.landing-screen #app .nx-public-brand img,
+body.landing-screen #app .nx-public-footer-brand img{
+  content:url("/biner-wordmark-dark.svg");
+}
+@media(max-width:520px){
+  body.auth-screen #app,
+  body.auth-screen.auth-user-screen #app{
+    align-items:flex-start;
+    padding:20px 14px calc(28px + env(safe-area-inset-bottom))!important;
+  }
+  body.auth-screen.auth-user-screen .auth-user,
+  body.auth-screen .auth-control{
+    width:100%!important;
+    padding:23px 19px 22px!important;
+    border-radius:21px!important;
+  }
+  .auth-user .nx-auth-brand,
+  .auth-control .nx-auth-brand{margin-bottom:16px!important}
+  .auth-user .nx-auth-brand img,
+  .auth-control .nx-auth-brand img{width:min(64%,190px)!important}
+  .auth-user .title,
+  .auth-control .title{font-size:30px!important}
+  .auth-user .auth-subtitle,
+  .auth-control .auth-subtitle{margin-bottom:18px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  body.auth-screen *,
+  body.landing-screen *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+
 </style></head>
 <body>
 <div id="nx-boot-splash" class="nx-boot-splash" role="status" aria-label="Memuat Biner">
@@ -2624,7 +2888,7 @@ function authView(){
   const footer=!isControl?'<p class="auth-footer">'+(isLogin?'Belum terdaftar?':'Sudah punya akun?')+' <button type="button" data-tab="'+(isLogin?'register':'login')+'">'+(isLogin?'Buat akun':'Masuk')+'</button></p>':'';
   const legal=!isControl?'<p class="auth-legal">'+(isLogin?'Masuk dengan Google akan menggunakan nama dan email terverifikasi dari Google. ':'Dengan mendaftar, Anda menyetujui ')+(isLogin?'Baca ':'')+'<a href="/privacy">Kebijakan Privasi</a> dan <a href="/terms">Syarat dan Ketentuan</a>.</p>':'';
   const subtitle=isControl?(state.portal==='owner'?'Masuk ke ruang kendali Owner Biner.':'Masuk ke ruang operasional Admin Biner.'):isLogin?'Masuk ke akun BINER Anda.':'Buat akun BINER untuk memulai.';
-  return '<div class="auth card '+(isControl?'auth-control':'auth-user')+'"><div class="nx-auth-brand"><img src="/biner-wordmark.svg" alt="BINER — CONNECTING MARKETS. CREATING VALUE." width="1962" height="621"></div><div class="kicker">'+portalKicker+'</div><h1 class="title">'+title+'</h1><p class="muted auth-subtitle">'+subtitle+'</p>'+form+googleButton+googleFeedback+footer+legal+notice+'</div>';
+  return '<div class="auth card '+(isControl?'auth-control':'auth-user')+'"><div class="nx-auth-brand"><a href="/" aria-label="Kembali ke beranda BINER"><img src="/biner-wordmark.svg" alt="BINER — CONNECTING MARKETS. CREATING VALUE." width="1962" height="621"></a></div><div class="kicker">'+portalKicker+'</div><h1 class="title">'+title+'</h1><p class="muted auth-subtitle">'+subtitle+'</p>'+form+googleButton+googleFeedback+footer+legal+notice+'</div>';
 }
 
 function coinLogo(symbol,className=''){
@@ -2666,7 +2930,7 @@ function publicLandingView(){
  const marketStatus=state.marketLive?'LIVE':state.marketStale?'SNAPSHOT':'DATA MENUNGGU';
  return '<div class="nx-public-landing" id="nx-public-top">'+
   '<header class="nx-public-topbar">'+
-   '<a class="nx-public-brand" href="/" aria-label="BINER Trade"><img src="/biner-wordmark.svg" alt="BINER" width="1962" height="621"></a>'+
+   '<a class="nx-public-brand" href="/" aria-label="BINER Trade"><img src="/biner-wordmark-dark.svg" alt="BINER" width="1962" height="621"></a>'+
    '<a class="nx-public-login" href="/?auth=login"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4.2 4.2 0 1 0 0-8.4A4.2 4.2 0 0 0 12 12Zm-8 9c.6-4.2 3.3-6.4 8-6.4s7.4 2.2 8 6.4" fill="currentColor"/></svg>Login</a>'+
   '</header>'+
   '<section class="nx-public-hero" aria-labelledby="nx-public-title">'+
@@ -2718,7 +2982,7 @@ function publicLandingView(){
    '<div class="nx-public-benefit"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 5h4M11 18h2"/></svg><b>Optimasi<br>Mobile</b></div>'+
    '<div class="nx-public-benefit"><svg viewBox="0 0 24 24"><path d="M4 13v-2a8 8 0 0 1 16 0v2M4 13h3v6H5a2 2 0 0 1-2-2v-2a2 2 0 0 1 1-2Zm16 0h-3v6h2a2 2 0 0 0 2-2v-2a2 2 0 0 0-1-2ZM17 20c-1 1-2.5 1.5-5 1.5"/></svg><b>Dukungan<br>Responsif</b></div>'+
   '</section>'+
-  '<footer class="nx-public-footer"><div class="nx-public-footer-wave" aria-hidden="true"></div><a class="nx-public-footer-brand" href="/" aria-label="BINER"><img src="/biner-wordmark.svg" alt="BINER — CONNECTING MARKETS. CREATING VALUE." width="1962" height="621"></a><div class="nx-public-footer-copy">Biner merupakan platform ekosistem aset digital modern, terintegrasi dengan fitur trading, manajemen aset, dan layanan transaksi yang aman serta profesional. Kami berkomitmen menghadirkan pengalaman terbaik, stabil, dan terpercaya bagi setiap pengguna dalam mengelola peluang di pasar digital secara praktis dalam satu ekosistem.</div><nav class="nx-public-footer-legal" aria-label="Dokumen hukum BINER"><a href="/privacy">Kebijakan Privasi</a><a href="/terms">Syarat dan Ketentuan</a></nav><div class="nx-public-footer-bottom"><span>© BINER · Biner</span><span>Connecting markets. Creating value.</span></div></footer>'+
+  '<footer class="nx-public-footer"><div class="nx-public-footer-wave" aria-hidden="true"></div><a class="nx-public-footer-brand" href="/" aria-label="BINER"><img src="/biner-wordmark-dark.svg" alt="BINER — CONNECTING MARKETS. CREATING VALUE." width="1962" height="621"></a><div class="nx-public-footer-copy">Biner merupakan platform ekosistem aset digital modern, terintegrasi dengan fitur trading, manajemen aset, dan layanan transaksi yang aman serta profesional. Kami berkomitmen menghadirkan pengalaman terbaik, stabil, dan terpercaya bagi setiap pengguna dalam mengelola peluang di pasar digital secara praktis dalam satu ekosistem.</div><nav class="nx-public-footer-legal" aria-label="Dokumen hukum BINER"><a href="/privacy">Kebijakan Privasi</a><a href="/terms">Syarat dan Ketentuan</a></nav><div class="nx-public-footer-bottom"><span>© BINER · Biner</span><span>Connecting markets. Creating value.</span></div></footer>'+
  '</div>';
 }
 function heroCarouselView(){
@@ -3331,7 +3595,7 @@ function syncTradeOverlays(){
   }
  });
 }
-function render(){const splash=$('#nx-boot-splash');if(splash){splash.classList.add('is-hidden');splash.hidden=true;splash.setAttribute('aria-hidden','true');const themeColor=$('meta[name="theme-color"]');if(themeColor)themeColor.content=(!state.user&&state.portal==='user')?'#ffffff':'#0a1020';}const app=$('#app');const userArea=Boolean(state.user&&state.user.role==='user'&&state.portal==='user');const bellSlot=$('#global-notification-slot'),notificationRoot=$('#global-notifications-root'),menuRoot=$('#global-menu-panel');if(bellSlot)bellSlot.innerHTML=userArea?notificationBell():'';if(!userArea&&state.user)bellSlot.innerHTML=globalNotificationControl();if(notificationRoot)notificationRoot.innerHTML=userArea?notificationsPanel():'';if(menuRoot){menuRoot.innerHTML=globalMenu();menuRoot.hidden=!state.globalMenuOpen;}document.body.classList.toggle('nx-user-drawer-open',Boolean(userArea&&state.globalMenuOpen));document.body.classList.toggle('owner-portal-active',Boolean(state.user&&state.user.role==='owner'&&state.portal==='owner'));const menuToggle=$('[data-global-menu-toggle]');if(menuToggle)menuToggle.setAttribute('aria-expanded',state.globalMenuOpen?'true':'false');document.body.classList.toggle('auth-screen',!state.user);document.body.classList.toggle('auth-user-screen',!state.user&&state.portal==='user');document.body.classList.toggle('trade-page-active',Boolean(state.user&&state.portal==='user'&&state.page==='trade'));document.body.classList.toggle('user-portal-active',userArea);document.body.classList.toggle('trade-sheet-open',Boolean(state.user&&state.portal==='user'&&state.page==='trade'&&(state.tradeConfirm||state.tradeResult)));$('#whoami').textContent=state.user?state.user.display_name+' · '+state.user.role:state.portal==='admin'?'Admin Login':state.portal==='owner'?'Owner Login':'Guest';document.title=state.user?'Biner | '+String(state.user.role||'Account').toUpperCase():state.portal==='admin'?'Admin Login | Biner':state.portal==='owner'?'Owner Login | Biner':'Biner | BINER';if(!state.user){const landing=isPublicLandingRoute();document.body.classList.toggle('landing-screen',landing);const globalHeader=$('.nx-global-header');if(landing){if(globalHeader)globalHeader.hidden=true;stopHeroCarousel();$('#bottom').style.display='none';app.innerHTML=publicLandingView();syncTradeOverlays();return}if(globalHeader)globalHeader.hidden=false;stopHeroCarousel();$('#bottom').style.display='none';app.innerHTML=authView();syncTradeOverlays();return}document.body.classList.remove('landing-screen');const globalHeader=$('.nx-global-header');if(globalHeader)globalHeader.hidden=false;$('#bottom').style.display=userArea?'flex':'none';$$('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===state.page));const views={home:homeView,transactions:transactionsView,deposit:depositView,exchange:exchangeView,withdraw:withdrawView,trade:tradeView,profile:profileView,messages:messagesView,mou:()=>'<div class="empty">Memuat dokumen MOU…</div>',admin:()=>'<div class="empty">Memuat admin…</div>',owner:()=>'<div class="empty">Memuat owner console…</div>'};app.innerHTML=(views[state.page]||homeView)();syncTradeOverlays();if(state.page==='home'&&userArea)initHeroCarousel();else stopHeroCarousel();if(state.page==='exchange'||(state.page==='transactions'&&state.txTab==='exchange'))loadExchangeRate();if(state.page==='trade')loadTradeMarket(!state.tradeMarketTimer||state.tradeMarketKey!==state.symbol+':'+state.tradePeriod);else if(state.tradeMarketTimer){clearInterval(state.tradeMarketTimer);state.tradeMarketTimer=null;}if(state.page==='mou'&&userArea)mouView().then(html=>{if(state.page==='mou')app.innerHTML=html}).catch(e=>{if(state.page==='mou')app.innerHTML='<section class="card"><h3>Dokumen MOU belum dapat dimuat</h3><p>'+esc(e.message)+'</p></section>'});if(state.page==='admin')adminView().then(html=>{if(state.page==='admin'){app.innerHTML=html;applyAdminTab()}}).catch(e=>{if(state.page==='admin')app.innerHTML='<section class="card"><h3>Dashboard Admin belum dapat dimuat</h3><p class="muted">'+esc(e.message)+'</p><button type="button" data-refresh>Ulangi memuat dashboard</button></section>';toast(e.message)});if(state.page==='owner'&&state.user.role==='owner')ownerView().then(html=>{if(state.page==='owner')app.innerHTML=html}).catch(e=>{if(state.page==='owner')app.innerHTML='<section class="card"><h3>Dashboard Owner belum dapat dimuat</h3><p class="muted">'+esc(e.message)+'</p><button type="button" data-refresh>Ulangi memuat dashboard</button></section>';toast(e.message)});if(state.page==='owner'&&state.user.role!=='owner'){state.page='home';render()}}
+function render(){const splash=$('#nx-boot-splash');if(splash){splash.classList.add('is-hidden');splash.hidden=true;splash.setAttribute('aria-hidden','true');const themeColor=$('meta[name="theme-color"]');if(themeColor)themeColor.content=(!state.user&&state.portal==='user')?'#eef5ff':'#0a1020';}const app=$('#app');const userArea=Boolean(state.user&&state.user.role==='user'&&state.portal==='user');const bellSlot=$('#global-notification-slot'),notificationRoot=$('#global-notifications-root'),menuRoot=$('#global-menu-panel');if(bellSlot)bellSlot.innerHTML=userArea?notificationBell():'';if(!userArea&&state.user)bellSlot.innerHTML=globalNotificationControl();if(notificationRoot)notificationRoot.innerHTML=userArea?notificationsPanel():'';if(menuRoot){menuRoot.innerHTML=globalMenu();menuRoot.hidden=!state.globalMenuOpen;}document.body.classList.toggle('nx-user-drawer-open',Boolean(userArea&&state.globalMenuOpen));document.body.classList.toggle('owner-portal-active',Boolean(state.user&&state.user.role==='owner'&&state.portal==='owner'));const menuToggle=$('[data-global-menu-toggle]');if(menuToggle)menuToggle.setAttribute('aria-expanded',state.globalMenuOpen?'true':'false');document.body.classList.toggle('auth-screen',!state.user);document.body.classList.toggle('auth-user-screen',!state.user&&state.portal==='user');document.body.classList.toggle('trade-page-active',Boolean(state.user&&state.portal==='user'&&state.page==='trade'));document.body.classList.toggle('user-portal-active',userArea);document.body.classList.toggle('trade-sheet-open',Boolean(state.user&&state.portal==='user'&&state.page==='trade'&&(state.tradeConfirm||state.tradeResult)));$('#whoami').textContent=state.user?state.user.display_name+' · '+state.user.role:state.portal==='admin'?'Admin Login':state.portal==='owner'?'Owner Login':'Guest';document.title=state.user?'Biner | '+String(state.user.role||'Account').toUpperCase():state.portal==='admin'?'Admin Login | Biner':state.portal==='owner'?'Owner Login | Biner':'Biner | BINER';if(!state.user){const landing=isPublicLandingRoute();document.body.classList.toggle('landing-screen',landing);const globalHeader=$('.nx-global-header');if(landing){if(globalHeader)globalHeader.hidden=true;stopHeroCarousel();$('#bottom').style.display='none';app.innerHTML=publicLandingView();syncTradeOverlays();return}if(globalHeader)globalHeader.hidden=false;stopHeroCarousel();$('#bottom').style.display='none';app.innerHTML=authView();syncTradeOverlays();return}document.body.classList.remove('landing-screen');const globalHeader=$('.nx-global-header');if(globalHeader)globalHeader.hidden=false;$('#bottom').style.display=userArea?'flex':'none';$$('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===state.page));const views={home:homeView,transactions:transactionsView,deposit:depositView,exchange:exchangeView,withdraw:withdrawView,trade:tradeView,profile:profileView,messages:messagesView,mou:()=>'<div class="empty">Memuat dokumen MOU…</div>',admin:()=>'<div class="empty">Memuat admin…</div>',owner:()=>'<div class="empty">Memuat owner console…</div>'};app.innerHTML=(views[state.page]||homeView)();syncTradeOverlays();if(state.page==='home'&&userArea)initHeroCarousel();else stopHeroCarousel();if(state.page==='exchange'||(state.page==='transactions'&&state.txTab==='exchange'))loadExchangeRate();if(state.page==='trade')loadTradeMarket(!state.tradeMarketTimer||state.tradeMarketKey!==state.symbol+':'+state.tradePeriod);else if(state.tradeMarketTimer){clearInterval(state.tradeMarketTimer);state.tradeMarketTimer=null;}if(state.page==='mou'&&userArea)mouView().then(html=>{if(state.page==='mou')app.innerHTML=html}).catch(e=>{if(state.page==='mou')app.innerHTML='<section class="card"><h3>Dokumen MOU belum dapat dimuat</h3><p>'+esc(e.message)+'</p></section>'});if(state.page==='admin')adminView().then(html=>{if(state.page==='admin'){app.innerHTML=html;applyAdminTab()}}).catch(e=>{if(state.page==='admin')app.innerHTML='<section class="card"><h3>Dashboard Admin belum dapat dimuat</h3><p class="muted">'+esc(e.message)+'</p><button type="button" data-refresh>Ulangi memuat dashboard</button></section>';toast(e.message)});if(state.page==='owner'&&state.user.role==='owner')ownerView().then(html=>{if(state.page==='owner')app.innerHTML=html}).catch(e=>{if(state.page==='owner')app.innerHTML='<section class="card"><h3>Dashboard Owner belum dapat dimuat</h3><p class="muted">'+esc(e.message)+'</p><button type="button" data-refresh>Ulangi memuat dashboard</button></section>';toast(e.message)});if(state.page==='owner'&&state.user.role!=='owner'){state.page='home';render()}}
 async function boot(){
   try{
     const endpoint=state.portal==='admin'?'/api/admin/login':state.portal==='owner'?'/api/owner/login':'/api/auth/me';
