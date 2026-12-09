@@ -167,7 +167,9 @@ test('Open Contracts, Results, Simulated Wallet and Help are sample-only pages w
     assert.equal(page.includes('api('), false, name + ' must not call production APIs');
   }
   assert.match(contracts, /DEMO-OPEN-001/);
-  assert.match(contracts, /PROTOTYPE/);
+  assert.match(contracts, /memberPrototypeHeader/);
+  const header = blockBetween(ui, 'function memberPrototypeHeader(', 'function memberPrototypeNotice(');
+  assert.match(header, /PROTOTYPE/);
   assert.match(results, /Hasil \/ Results/);
   assert.match(results, /DATA CONTOH/);
   assert.match(wallet, /Dompet Simulasi IDR/);
