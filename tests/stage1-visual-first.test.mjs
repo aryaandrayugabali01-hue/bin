@@ -196,6 +196,8 @@ test('Desktop viewport releases the mobile-only 430px canvas and restores respon
   assert.ok(start >= 0, 'desktop canvas override is present');
   const desktop = ui.slice(start, ui.indexOf('</style>', start));
   assert.match(desktop, /@media\(min-width:761px\)/);
+  assert.match(desktop, /body\.landing-screen #app\{[\s\S]*?max-width:1180px!important/);
+  assert.match(desktop, /body\.landing-screen #app \.nx-public-landing\{[\s\S]*?max-width:1180px!important/);
   assert.match(desktop, /#app\{[\s\S]*?width:min\(100%,1180px\)!important;[\s\S]*?max-width:1180px!important/);
   assert.match(desktop, /#app \.grid\{grid-template-columns:repeat\(12,minmax\(0,1fr\)\)!important\}/);
   assert.match(desktop, /#app \.formgrid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important\}/);
