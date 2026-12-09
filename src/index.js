@@ -685,6 +685,7 @@ function dipaySafeInvoice(row) {
 }
 function validateDipayPayment(row, payment) {
   if (!row || !payment || typeof payment !== 'object') throw Object.assign(new Error('Tagihan Dipay tidak ditemukan.'), { status: 404, code: 'DIPAY_INVOICE_NOT_FOUND' });
+  if (typeof payment.sandbox !== 'boolean') throw Object.assign(new Error('Field sandbox pada respons Dipay tidak valid.'), { status: 409, code: 'DIPAY_SANDBOX_FLAG_MISSING' });
   const sandbox = payment.sandbox === true;
   if (String(payment.id || '') !== String(row.provider_invoice_id || '') ||
       String(payment.ref || '') !== String(row.provider_ref || '') ||
@@ -765,7 +766,7 @@ async function dipayCallback(request, env) {
   try { payment = JSON.parse(rawBody); }
   catch { return fail('Payload callback Dipay bukan JSON valid.', 400, 'DIPAY_INVALID_CALLBACK'); }
   if (payment && payment.event === 'test') return json({ ok: true, received: true, event: 'test' });
-  if (!payment || payment.event !== 'invoice.paid') return json({ ok: true, received: true, ignored: true });
+  if (!payment || typeof payment.sandbox !== 'boolean') return fail('Field sandbox callback Dipay wajib boolean.', 400, 'DIPAY_SANDBOX_FLAG_MISSING');
   const sandbox = payment.sandbox === true;
   let key;
   try { key = dipayApiKey(env, sandbox); }
@@ -773,6 +774,7 @@ async function dipayCallback(request, env) {
   const signature = request.headers.get('X-Dipay-Signature') || '';
   const expected = await dipaySignature(rawBody, key);
   if (!dipayConstantTimeHexEqual(expected, signature)) return fail('Signature callback Dipay tidak valid.', 401, 'DIPAY_SIGNATURE_INVALID');
+  if (payment.event !== 'invoice.paid') return json({ ok: true, received: true, ignored: true });
   const row = await env.DB.prepare(`SELECT * FROM deposit_requests WHERE provider_name='DIPAY' AND provider_invoice_id=? AND provider_ref=? LIMIT 1`)
     .bind(String(payment.id || ''), String(payment.ref || '')).first();
   if (!row) return fail('Invoice Dipay tidak ditemukan pada Biner.', 404, 'DIPAY_INVOICE_NOT_FOUND');
