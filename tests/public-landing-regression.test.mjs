@@ -59,8 +59,9 @@ test('landing canvas and responsive styles are scoped to the public landing rout
 
 test('landing, authentication, privacy and terms share the same public header and footer', () => {
   assert.ok(landing.includes('PUBLIC_HEADER_HTML') && landing.includes('PUBLIC_FOOTER_HTML'));
-  assert.ok(PUBLIC_HEADER_HTML.includes('src="/brand/biner-logo-dark-wide.webp"'));
-  assert.ok(PUBLIC_HEADER_HTML.includes('href="/?auth=login"') && PUBLIC_HEADER_HTML.includes('href="/?auth=register"'));
+  assert.ok(PUBLIC_HEADER_HTML.includes('src="/brand/biner-logo-dark-wide.webp?v=20261209-03"'));
+  assert.ok(PUBLIC_HEADER_HTML.includes('href="/?auth=register"') && PUBLIC_HEADER_HTML.includes('>Gabung</a>'));
+  assert.equal(PUBLIC_HEADER_HTML.includes('href="/?auth=login"'), false);
   assert.ok(PUBLIC_FOOTER_HTML.includes('href="/privacy"') && PUBLIC_FOOTER_HTML.includes('href="/terms"'));
   const authStart=source.indexOf('function authView(){');
   const authEnd=source.indexOf('function coinLogo(',authStart);
@@ -73,6 +74,23 @@ test('landing, authentication, privacy and terms share the same public header an
   }
   assert.equal((PUBLIC_SHELL_CSS.match(/\.nx-public-topbar\{/g)||[]).length,2);
   assert.equal((PUBLIC_SHELL_CSS.match(/\.nx-public-footer\{/g)||[]).length,2);
+});
+
+
+test('landing hero has no login or registration action buttons', () => {
+  const heroStart=landing.indexOf('<section class="nx-public-hero"');
+  const heroEnd=landing.indexOf('</section>',heroStart);
+  const hero=landing.slice(heroStart,heroEnd);
+  assert.ok(heroStart>=0 && heroEnd>heroStart);
+  assert.equal(hero.includes('auth=login'),false);
+  assert.equal(hero.includes('auth=register'),false);
+  assert.equal(hero.includes('nx-public-hero-actions'),false);
+});
+
+test('privacy and terms mobile content use the full viewport width without stale-page caching', () => {
+  assert.ok(legal.includes('.wrap{display:block;width:100%;max-width:1080px'));
+  assert.ok(legal.includes('.wrap{width:100%;max-width:none;margin:15px 0 44px;padding:0}'));
+  assert.ok(index.includes("'Cache-Control': 'no-store'"));
 });
 
 test('full Run Block is directly below Hero and includes both seven-item marquee tracks', () => {
@@ -104,8 +122,8 @@ test('footer restores the previous marketing description instead of the sandbox 
 
 
 test('public landing and legal pages use the same branded blue header and footer', () => {
-  assert.ok(PUBLIC_HEADER_HTML.includes('src="/brand/biner-logo-dark-wide.webp"'));
-  assert.ok(PUBLIC_FOOTER_HTML.includes('src="/brand/biner-logo-dark-wide.webp"'));
+  assert.ok(PUBLIC_HEADER_HTML.includes('src="/brand/biner-logo-dark-wide.webp?v=20261209-03"'));
+  assert.ok(PUBLIC_FOOTER_HTML.includes('src="/brand/biner-logo-dark-wide.webp?v=20261209-03"'));
   assert.ok(PUBLIC_SHELL_CSS.includes('linear-gradient(110deg,#050a11,#0b1722 65%,#02060b'));
   assert.ok(PUBLIC_SHELL_CSS.includes('linear-gradient(180deg,#07111d,#030811 37%,#020407'));
 });
