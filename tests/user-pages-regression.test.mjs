@@ -155,13 +155,17 @@ test('Transaction history filters use a collection query and search input stays 
 });
 
 
-test('User Profile exposes the existing display-name and password settings APIs', () => {
+
+test('Account settings are available from User Profile without changing the profile identity panel contract', () => {
   const profile = blockBetween(ui, 'function profileView(){', 'function showOwnerProofModal(');
-  assert.ok(profile.includes('<form id="profile-form"'));
-  assert.ok(profile.includes('name="name"'));
-  assert.ok(profile.includes('<form id="password-form"'));
-  assert.ok(profile.includes('name="currentPassword"'));
-  assert.ok(profile.includes('name="newPassword"'));
+  const settings = blockBetween(ui, 'function accountSettingsView(){', 'function profileView(){');
+  assert.ok(profile.includes('data-page="account-settings"'));
+  assert.doesNotMatch(profile, /id="password-form"/);
+  assert.ok(settings.includes('<form id="profile-form"'));
+  assert.ok(settings.includes('name="name"'));
+  assert.ok(settings.includes('<form id="password-form"'));
+  assert.ok(settings.includes('name="currentPassword"'));
+  assert.ok(settings.includes('name="newPassword"'));
   assert.match(ui, /if\(f\.id==='profile-form'\)/);
   assert.match(ui, /if\(f\.id==='password-form'\)/);
   assert.match(worker, /path === '\/api\/profile' && method === 'PATCH'/);
@@ -178,6 +182,22 @@ test('Dashboard market volume is rendered from live market data instead of fixed
 test('Unknown transaction statuses are never presented as completed', () => {
   const history = blockBetween(ui, 'function transactionHistoryRows(){', 'function depositView(){');
   assert.ok(history.includes("'Status tidak dikenal'"));
-  assert.ok(history.includes("status==='settled'||status==='completed'?'Selesai'"));
-  assert.ok(history.includes("?'pending';"));
+  assert.ok(history.includes("const statusFailed=['rejected','failed','expired','cancelled','canceled'].includes(status)"));
+  assert.ok(history.includes("const statusSettled=['approved','paid','sandbox_paid','settled','completed'].includes(status)"));
+});
+
+test('Trade UI identifies the current Admin-settled simulation mode', () => {
+  const trade = blockBetween(ui, 'function tradeView(){', 'function assetPrice(');
+  assert.ok(trade.includes('SIMULASI INTERNAL'));
+  assert.ok(trade.includes('Profit/loss dicatat saat settlement Admin'));
+  assert.match(worker, /mode: 'SANDBOX'/);
+});
+
+test('Trade P/L is Admin-entered and does not claim an automatically calculated exit price', () => {
+  const settlement = worker.slice(worker.indexOf("const tradeSettlement = path.match"), worker.indexOf("if (path === '/api/admin/mous' && method === 'GET')"));
+  assert.ok(settlement.includes("const pnlText = String(body.profitLoss"));
+  assert.ok(settlement.includes('const exitPrice = null'));
+  assert.ok(settlement.includes("asset='USDT'"));
+  assert.ok(settlement.includes('const returnedUnits = Number(position.margin_units) + pnlUnits'));
+  assert.ok(settlement.includes('INSUFFICIENT_SETTLEMENT_BALANCE'));
 });

@@ -6,12 +6,12 @@ BINER is a mobile-first digital-asset wallet and sandbox trading application bui
 
 - Source migration: Biner-branded source, tests, UI, assets, and independent Cloudflare configuration are in this repository.
 - Database: the existing Cloudflare D1 database `biner-db` is initialized. Migrations through `0022_dipay_qris_invoices.sql` are recorded as applied.
-- Worker: Cloudflare Worker `biner` is deployed and bound to `biner-db`. Workers.dev URL: `https://biner.premiumdigital-id.workers.dev`. Version 17 is deployed at 100% with the existing D1 binding.
+- Worker: Cloudflare Worker `biner` is deployed and bound to `biner-db`. Workers.dev URL: `https://biner.premiumdigital-id.workers.dev`. Confirm its active version and traffic percentage in Cloudflare after each deployment.
 - Domain: Cloudflare zone `biner.my.id` (ID `14bdf0d7d8a1d0a4cc70618c347eb0d6`) is `active`. Custom Domain `biner.my.id` is enabled and attached to Worker `biner`; the zone has a proxied AAAA record `100::`. Assigned nameservers are `marty.ns.cloudflare.com` and `sharon.ns.cloudflare.com`.
 - Dipay QRIS: backend invoice creation, status lookup, HMAC-SHA256 callback verification, sandbox isolation, and idempotent live wallet credit are implemented. Worker version 14 includes these changes.
 - Credentials: `DIPAY_API_KEY` and `DIPAY_SANDBOX_API_KEY` are not yet configured as Worker Secrets. The keys previously shown in the conversation/screenshot must be rotated before use.
 - Payment readiness: automatic QRIS payments are not yet ready for acceptance testing until the rotated sandbox key is saved as a Worker Secret and the dashboard `Simulasi Bayar` flow passes end-to-end.
-- Trading: sandbox simulation only. Orders are not sent to a broker or exchange.
+- Trading: internal Admin-settled simulation only. Orders are not sent to a broker or exchange; P/L is entered during Admin settlement and is not auto-calculated from an exit quote.
 - Withdrawals: external bank payouts remain manual.
 
 ## Features

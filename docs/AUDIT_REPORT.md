@@ -1,71 +1,102 @@
-# BINER — Audit Source, Infrastruktur, dan Pasca-Login
+# BINER — Audit Source, Infrastruktur, Transaksi, dan Trading
 
 Tanggal pemeriksaan: 9 Desember 2026  
 Repository: `aryaandrayugabali01-hue/bin`  
 Branch: `main`  
-Commit baseline yang diaudit: `ce53fd337484211b758b06add94097d6bb07eefd`
+Commit baseline produksi yang diperiksa: `ce53fd337484211b758b06add94097d6bb07eefd`
 
-## 1. Infrastruktur terverifikasi
+## 1. Infrastruktur
 
-- Repository aktif dan dapat dibaca/ditulis melalui koneksi GitHub.
-- Worker produksi bernama `biner` menggunakan konfigurasi Wrangler yang ada.
-- Deployment aktif pada baseline audit: `157becc5-5c74-47cf-8396-5ddef5e2d447`, versi 25, traffic 100%.
-- Binding Worker `DB` menunjuk ke D1 `biner-db` dengan database ID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Repository: `aryaandrayugabali01-hue/bin`, branch `main`.
+- Worker: `biner`.
+- Deployment baseline: `157becc5-5c74-47cf-8396-5ddef5e2d447`, traffic 100%.
+- Binding D1 Worker `DB`: `biner-db`, database ID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- D1 mencatat 22 migrasi hingga `0022_dipay_qris_invoices.sql`.
 - Observability, invocation logs, traces, dan persistence aktif.
-- D1 mencatat 22 migrasi, terakhir `0022_dipay_qris_invoices.sql`.
-- GitHub Actions run #187 pada commit baseline berhasil pada job validasi dan deploy produksi.
 
 ## 2. Pemetaan halaman setelah login
 
-| Area | Source / endpoint utama |
+| Halaman | Implementasi |
 |---|---|
-| Dashboard | `homeView()`, `GET /api/wallet`, `GET /api/market` |
+| Dashboard / Home | `homeView()`, `GET /api/wallet`, `GET /api/market` |
 | Deposit | `depositView()`, `POST /api/deposits`, `POST /api/dipay/invoices` |
 | Exchange | `exchangeView()`, `POST /api/exchange` |
 | Withdraw | `withdrawView()`, `POST /api/withdrawals` |
 | Riwayat | `transactionsView()`, `transactionHistoryRows()`, `GET /api/transactions` |
 | Trading | `tradeView()`, `GET /api/trading/positions`, `POST /api/trading/open` |
-| Profile / keamanan | `profileView()`, `PATCH /api/profile`, `POST /api/profile/password` |
+| Profit/loss | Ditampilkan di posisi dan histori setelah settlement; tidak ada halaman Profit tersendiri |
+| Profile | `profileView()`, `GET /api/auth/me` |
+| Pengaturan akun | `accountSettingsView()`, `PATCH /api/profile`, `POST /api/profile/password` |
 | Notifikasi | `notificationBell()`, `messagesView()`, `GET /api/notifications` |
 | Navigasi | `globalMenu()`, header global, bottom navigation |
 
-## 3. Temuan dan perbaikan source dalam revisi audit
+## 3. Temuan profit dan penggunaan saldo
 
-1. User Profile sebelumnya belum menampilkan form edit nama tampilan dan ganti kata sandi, meskipun endpoint dan submit handler sudah tersedia. Kedua form ditampilkan kembali di Profile User dan terhubung ke API yang sudah ada.
-2. Volume pada daftar pasar populer memakai angka statis. Tampilan sekarang membaca `volume24h` dari response market; bila provider tidak menyediakan volume, UI menyatakan volume belum tersedia.
-3. Status transaksi yang tidak dikenal sebelumnya jatuh ke label "Selesai". Status tak dikenal sekarang ditandai "Status tidak dikenal" dengan gaya menunggu, bukan status sukses.
-4. Dashboard, Exchange, Deposit, Withdraw, History, Trading, Profile, notifikasi, dan menu menggunakan struktur halaman serta endpoint yang telah ada. Revisi ini tidak mengubah aturan bisnis atau skema transaksi.
+### Fakta source aktual
 
-## 4. Konsistensi saldo, ledger, dan histori
+- Saldo transaksi dan wallet dicatat sebagai unit integer di tabel `wallets`, dengan `available_units` dan `locked_units`.
+- Trading saat ini menggunakan wallet `USDT`, bukan IDR.
+- Harga market yang dipakai untuk hitung margin berasal dari provider market publik. Simbol trade meliputi PAXG, BTC, ETH, BNB, SOL, XRP, dan GOLD sebagai proxy PAXG.
+- Margin server dihitung dengan rumus `quantity × market price ÷ leverage`, dibulatkan ke empat desimal.
+- Saat posisi dibuka, saldo USDT tersedia berkurang dan saldo USDT terkunci bertambah.
+- Hasil profit/loss tidak dihitung otomatis dari perubahan harga. Endpoint settlement menerima angka `profitLoss` dari Admin.
+- Endpoint settlement saat ini menyetel `exit_price = NULL`.
+- Saldo yang dikembalikan dihitung sebagai `margin + profitLoss`; dana margin terkunci dikurangi dan hasil dikreditkan kembali ke wallet USDT.
+- Kerugian yang lebih besar daripada margin dapat menggunakan saldo tersedia pengguna. Server menolak settlement jika saldo akhir menjadi negatif.
+- Posisi trading belum dikirim ke broker/exchange eksternal. Response order menandai mode `SANDBOX`; settlement dilakukan Admin.
 
-- `GET /api/wallet` membaca saldo `wallets.available_units` dan `wallets.locked_units`, serta menghitung estimasi nilai IDR dari kurs/provider harga yang tersedia.
-- `GET /api/transactions` menyusun riwayat dari `deposit_requests`, `withdrawal_requests`, `exchange_trades`, `positions`, dan `ledger`, lalu menghindari penggandaan referensi transaksi.
-- Exchange mendebit wallet sumber, mengkredit wallet tujuan, serta menulis dua entri ledger dalam batch idempotent.
-- Withdrawal memindahkan nominal dari saldo tersedia ke saldo terkunci dan menulis entri ledger.
-- Trading menghitung ulang harga dan margin di server, menolak quote kedaluwarsa, lalu menahan margin di wallet untuk settlement Admin.
+### Implikasi
 
-### Snapshot D1 produksi saat audit (read-only)
+Halaman Profit saat ini bukan mesin kalkulasi laba/rugi otomatis. Catatan P/L merupakan hasil input saat settlement Admin. Halaman Trading lebih tepat disebut simulasi posisi internal Admin-settled, bukan broker terminal live yang mengeksekusi pesanan pasar.
+
+### Rekomendasi batas implementasi
+
+- Pisahkan simulasi dari wallet IDR yang dapat ditarik.
+- Setiap nilai IDR harus berasal dari kurs server yang tervalidasi dan menyimpan sumber/waktu kurs.
+- Profit/loss otomatis hanya layak ditampilkan jika ada harga keluar yang otoritatif, aturan kontrak yang sah, dan perhitungan server-side yang dapat diaudit.
+- Perubahan satuan dari USDT ke IDR memerlukan desain ulang kontrak, presisi unit, snapshot kurs, wallet debit/credit, settlement, histori, dan migrasi data. Mengubah label UI saja tidak aman.
+
+## 4. Binary option dan batas produk
+
+OJK/Satgas Waspada Investasi pada 17 Februari 2022 meminta masyarakat waspada terhadap penawaran binary option dan menyebut skema yang dibahas sebagai ilegal karena berbasis tebakan naik/turun dalam periode tertentu. Bappebti juga menyatakan tidak pernah menerbitkan izin untuk sistem binary option tersebut. Lihat siaran pers OJK dan bahan resmi Bappebti.
+
+BINER tidak boleh mengubah simulasi posisi yang ada menjadi kontrak taruhan expiry/payout berbasis prediksi arah harga. Arah desain yang dapat diaudit adalah terminal trading profesional atau paper-trading yang terpisah dari saldo uang nyata, dengan model kontrak dan izin yang sesuai sebelum transaksi uang nyata diaktifkan.
+
+## 5. Konsistensi wallet, ledger, dan histori
+
+- `GET /api/wallet` menggunakan `wallets` sebagai sumber saldo.
+- `GET /api/transactions` menggabungkan deposit, withdrawal, exchange, positions, dan ledger sambil menghindari penggandaan referensi transaksi.
+- Exchange mendebit wallet sumber, mengkredit wallet tujuan, dan menulis ledger debit/kredit dalam batch idempotent.
+- Withdrawal memindahkan saldo dari available ke locked dan menulis ledger hold.
+- Trading memindahkan margin USDT dari available ke locked; settlement menutup posisi, melepaskan locked margin, mencatat P/L pada ledger, dan membuat notifikasi.
+
+## 6. Snapshot D1 produksi (read-only)
 
 - 2 akun pengguna dengan role `user`.
-- 12 baris wallet, dua untuk setiap aset `BTC`, `ETH`, `HT`, `IDR`, `TEST`, dan `USDT`.
-- Semua total saldo wallet yang diperiksa bernilai nol.
-- 0 baris ledger, deposit, withdrawal, exchange, dan posisi trading.
+- 12 baris wallet: dua per aset BTC, ETH, HT, IDR, TEST, dan USDT.
+- Total saldo semua wallet yang diperiksa bernilai nol.
+- 0 ledger, deposit, withdrawal, exchange, dan posisi trading.
 - 0 sesi aktif.
-- 0 baris wallet yang berbeda dari agregat ledger.
+- 0 mismatch antara saldo wallet dan agregat ledger.
 
-Artinya struktur konsistensi saldo/ledger tidak menunjukkan mismatch pada snapshot ini, tetapi alur transaksi nyata belum dapat diuji dari data historis produksi karena belum terdapat transaksi tercatat. Tidak ada transaksi dummy yang dibuat.
+Karena belum ada histori transaksi pada snapshot ini, rekonsiliasi alur transaksi nyata belum bisa dibuktikan dari catatan produksi.
 
-## 5. Batas operasional yang belum terselesaikan
+## 7. Integrasi dan operasional belum terverifikasi
 
-- Worker settings saat audit menampilkan secret Google OAuth, tetapi tidak menampilkan `DIPAY_API_KEY` dan `DIPAY_SANDBOX_API_KEY`. Integrasi QRIS ada di source, namun penerimaan pembayaran otomatis belum dapat dinyatakan siap di produksi sampai secret Dipay diatur dan uji sandbox berhasil.
-- Trading adalah simulasi internal dan settlement diproses Admin; tidak ada broker/exchange eksternal yang terhubung.
-- Payout bank masih manual setelah permintaan withdrawal disetujui.
-- Uji visual langsung pada perangkat Android fisik dan uji transaksi end-to-end dengan akun pengguna belum dilakukan pada audit ini.
+- Worker settings menampilkan secret Google OAuth, tetapi belum menampilkan `DIPAY_API_KEY` dan `DIPAY_SANDBOX_API_KEY`. Uji pembayaran Dipay end-to-end belum bisa dinyatakan selesai.
+- Payout bank masih manual.
+- Trading tidak terhubung ke broker/exchange eksternal.
+- Pengujian browser pada Android fisik dan pengujian transaksi nyata belum dilakukan.
 
-## 6. Cakupan pengujian
+## 8. Perbaikan UI pada revisi audit
 
-- Sintaks dan regresi dijalankan melalui pipeline dengan `npm run check` dan `node --test tests/*.test.mjs`.
-- Cakupan tes mencakup user pages, dashboard, navigasi, wallet, deposit, exchange, withdrawal, notifications, dan trading.
-- Pipeline menjalankan `npm run source:pack` sebelum validasi dan deployment.
-- Tes source dan pipeline tidak menggantikan uji browser interaktif pada sesi login dan transaksi riil.
+- Volume pasar populer menggunakan `volume24h` dari API, bukan label volume hardcoded.
+- Status transaksi tidak dikenal tidak lagi ditampilkan sebagai selesai.
+- Pengaturan nama profil dan password tersedia pada halaman Pengaturan Akun tersendiri.
+- Halaman Trading menyatakan dengan jelas bahwa implementasi sekarang merupakan simulasi internal dengan settlement Admin.
 
+## 9. Cakupan QA
+
+- GitHub Actions menjalankan `npm run check` dan `npm test`.
+- Regresi mencakup navigasi, user pages, deposit, exchange, withdrawal, notifikasi, trading, settlement, dan konsistensi ledger.
+- UI browser/Android dan transaksi end-to-end masih memerlukan pengujian perangkat serta akun yang sesuai.
