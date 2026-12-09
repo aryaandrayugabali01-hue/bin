@@ -2742,6 +2742,17 @@ body.trade-page-active .nx-trade-action-footer .nx-trade-open{
 
 /* BINER responsive desktop canvas: release the 430px mobile shell above the mobile breakpoint. */
 @media(min-width:761px){
+ /* The landing selector is intentionally more specific than the shared mobile canvas. */
+ body.landing-screen #app{
+  width:min(100%,1180px)!important;
+  max-width:1180px!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+ }
+ body.landing-screen #app .nx-public-landing{
+  width:100%!important;
+  max-width:1180px!important;
+ }
  #app{
   display:block!important;
   width:min(100%,1180px)!important;
