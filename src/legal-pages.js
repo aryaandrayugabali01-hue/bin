@@ -12,7 +12,7 @@ export function renderLegalPage(kind) {
     '<meta name=\"robots\" content=\"index,follow\"><meta name=\"theme-color\" content=\"#07111d\"><link rel=\"icon\" type=\"image/webp\" href=\"/brand/biner-favicon.webp\"><link rel=\"manifest\" href=\"/manifest.webmanifest\"><meta name=\"description\" content=\"', esc(page.intro), '\">',
     '<title>', esc(page.title), ' | BINER</title><style>',
     `${PUBLIC_SHELL_CSS}
-.wrap{max-width:900px;margin:21px auto 66px;padding:0 20px}
+.wrap{display:block;width:100%;max-width:1080px;box-sizing:border-box;margin:21px auto 66px;padding:0}
 .hero{padding:34px 34px 30px;border:1px solid rgba(255,255,255,.22);border-radius:24px;background:radial-gradient(ellipse at 86% 16%,rgba(17,223,240,.25),transparent 43%),linear-gradient(112deg,#087fc9 0%,#086bb8 62%,#075fae 100%);box-shadow:0 20px 54px rgba(11,68,126,.18);position:relative;overflow:hidden}
 .hero:after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;border:1px solid rgba(255,255,255,.22);right:-120px;top:-135px;box-shadow:0 0 0 24px rgba(255,255,255,.05),0 0 0 48px rgba(255,255,255,.035);pointer-events:none}
 .eyebrow{color:#8cf3f1;font-size:11px;font-weight:850;letter-spacing:3px}
@@ -27,7 +27,7 @@ export function renderLegalPage(kind) {
 .section p:last-child{margin-bottom:0}
 .notice{margin-top:18px;padding:15px 18px;border:1px solid #cbeaf1;border-left:3px solid #11b9d4;background:#e9f9fc;color:#28556b;border-radius:0 12px 12px 0;font-size:13px}
 .notice a{color:#087fc9!important;text-decoration:underline;text-underline-offset:2px}
-@media(max-width:680px){.wrap{margin:15px auto 44px;padding:0 14px}.hero{padding:26px 22px;border-radius:20px}.content{padding:16px 20px;border-radius:16px}.section h2{font-size:16px}.section p{font-size:14px}}`,
+@media(max-width:680px){.wrap{width:100%;max-width:none;margin:15px 0 44px;padding:0}.hero{padding:26px 22px;border-radius:20px}.content{padding:16px 20px;border-radius:16px}.section h2{font-size:16px}.section p{font-size:14px}}`,
     '</style></head><body class=\"nx-public-document\">',
     PUBLIC_HEADER_HTML,
     '<main class=\"wrap\"><section class=\"hero\"><div class=\"eyebrow\">', esc(page.eyebrow), '</div><h1>', esc(page.title), '</h1><p class=\"intro\">', esc(page.intro), '</p><div class=\"meta\">Terakhir diperbarui: 9 Desember 2026</div></section>',
