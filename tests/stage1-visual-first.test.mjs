@@ -174,7 +174,7 @@ test('Open Contracts, Results, Simulated Wallet and Help are sample-only pages w
   assert.match(results, /DATA CONTOH/);
   assert.match(wallet, /Dompet Simulasi IDR/);
   assert.match(wallet, /tidak memiliki nilai ekonomi/);
-  assert.match(wallet, /tidak terhubung ke wallet akun lama/);
+  assert.match(wallet, /tidak terhubung ke wallet akun lama/i);
   assert.match(help, /Informasi kontak belum diketahui/);
 });
 
