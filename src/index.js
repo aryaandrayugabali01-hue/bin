@@ -2028,6 +2028,7 @@ export default {
       const pagePath=url.pathname.replace(/\/+$/,'')||'/';
       const legalKind = pagePath === '/privacy' || pagePath === '/privacy-policy' ? 'privacy' :
         pagePath === '/terms' || pagePath === '/terms-of-service' ? 'terms' : null;
+      // Public legal pages use no-store so mobile layout updates are not held by the browser cache.
       if (legalKind) return response(renderLegalPage(legalKind), 200, {
         'Content-Type': 'text/html; charset=utf-8',
         'Cache-Control': 'no-store',
