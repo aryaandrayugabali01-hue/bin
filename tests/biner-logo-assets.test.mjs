@@ -6,7 +6,8 @@ import {
   PUBLIC_HEADER_HTML,
   PUBLIC_FOOTER_HTML,
   BINER_BRAND_DARK_HTML,
-  BINER_BRAND_LIGHT_HTML
+  BINER_BRAND_LIGHT_HTML,
+  PUBLIC_SHELL_CSS
 } from '../src/public-shell.js';
 import { STATIC_ASSETS_BRAND } from '../src/static-assets-brand.js';
 
@@ -43,6 +44,7 @@ test('public header and footer use the dark BINER wordmark', () => {
   assert.ok(PUBLIC_HEADER_HTML.includes(BINER_BRAND_DARK_HTML));
   assert.ok(PUBLIC_FOOTER_HTML.includes(BINER_BRAND_DARK_HTML));
   assert.ok(BINER_BRAND_DARK_HTML.includes('/brand/biner-logo-dark-wide.webp?v=20261209-06'));
+  assert.ok(PUBLIC_SHELL_CSS.includes('.nx-brand-lockup-dark{object-fit:contain;object-position:center;background:transparent;border-radius:0}'));
   assert.equal(PUBLIC_HEADER_HTML.includes('/brand/biner-logo-light-wide.webp'), false);
   assert.equal(PUBLIC_FOOTER_HTML.includes('/brand/biner-logo-light-wide.webp'), false);
 });
