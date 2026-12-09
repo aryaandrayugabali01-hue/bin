@@ -39,8 +39,8 @@ test('All role and context coin marks have explicit compact dimensions and conta
     '.nx-coin-badge.owner-asset-coin,.nx-coin-badge.admin-asset-coin{display:inline-flex!important;width:22px!important',
     '.nx-admin-trade-coin .nx-coin-badge.admin-asset-coin{width:38px!important',
     '.nx-coin-badge>img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain',
-    '.nx-public-brand img{display:block;width:100%;max-width:188px;height:54px;max-height:54px;object-fit:cover;object-position:center',
-    '.nx-global-brand img{max-width:220px!important;max-height:56px!important;object-fit:cover!important;object-position:center!important'
+    '.nx-brand-symbol{display:block;width:42px;height:42px;max-width:none;max-height:none;flex:0 0 auto;object-fit:contain',
+    '.nx-brand-lockup{display:inline-flex;align-items:center;gap:8px;min-width:0;max-width:100%;color:inherit;line-height:1'
   ]) assert.ok(APP_HTML.includes(rule), 'Missing logo containment rule: ' + rule);
-  assert.ok(APP_HTML.includes('Final logo sizing guard'));
+  assert.match(APP_HTML, /class="nx-global-brand"[^>]*><span class="nx-brand-lockup"/);\n  assert.ok(APP_HTML.includes('Final logo sizing guard'));
 });
