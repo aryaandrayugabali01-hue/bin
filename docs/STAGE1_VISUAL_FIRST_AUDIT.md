@@ -78,14 +78,16 @@ Tidak ada repository, Worker, database, domain, binding, atau migrasi baru yang 
 
 - Pemeriksaan ZIP, sumber repository, serta peta halaman: selesai.
 - PR #3 `BINER Stage 1 · Visual-First Member & Admin UI` digabung ke `main` pada 9 Desember 2026, commit `e8527280db5b8949a972068f1b217177df28776e`.
-- Workflow produksi #204 (`48370161903`): `source:pack`, `npm run check`, `npm test`, dan deploy berhasil; tes saat rilis: 313/313 lulus.
-- Cloudflare Worker `biner`: version 28 (`1b8dcf2e-1a6e-4480-b756-f6424713aa3f`), deployment 100%; D1 `biner-db` dan binding `DB` tetap menggunakan database existing.
-- Browser Rendering memverifikasi `https://biner.my.id/` HTTP 200, title `Biner | BINER`, dan HTML memuat template Dashboard Profit, Winrate Control, Rise/Fall, serta palet v1.1.
-- Uji responsive langsung pada halaman publik: 360, 390, 430, dan 1280 px; `documentWidth` sama dengan viewport dan tidak ada horizontal overflow.
-- Login dan halaman anggota/Admin yang memerlukan sesi akun produksi: belum diverifikasi melalui login browser pada audit ini.
-- Lanjutan page-completion pada branch `stage1-page-completion`: menambahkan menu Kontrak Aktif, Hasil/Results, Dompet Simulasi IDR, Bantuan, dan ringkasan portofolio virtual di Home. Perubahan lanjutan ini masih menunggu CI/PR dan deployment.
-- Tidak ada D1 migration, wallet write, ledger, settlement, payment callback, atau konfigurasi Worker baru pada perubahan visual Stage 1.
-- Status PR #3: merged. PR lanjutan untuk branch `stage1-page-completion`: belum dibuat.
+- PR #4 `BINER Stage 1 · Complete member prototype pages` digabung ke `main` pada 9 Desember 2026, commit `05459c9888ba08f3e036bf5b2eccef7942a44387`.
+- Workflow produksi #204 (`48370161903`): validasi dan deploy sukses; tes saat rilis awal: 313/313 lulus.
+- Workflow produksi #209 (`48373380522`): `source:pack`, `npm run check`, `npm test`, dan deploy sukses; seluruh 316/316 tes lulus.
+- Cloudflare Worker `biner`: version 29 (`a59431e0-26a7-4e13-8126-26a6ea847207`), deployment 100%; binding `DB` tetap memakai D1 existing `biner-db` (UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`).
+- Browser Rendering memverifikasi `https://biner.my.id/` HTTP 200, title `Biner | BINER`, dan HTML produksi memuat Dashboard Profit, Kontrak Aktif, Hasil/Results, Dompet Simulasi IDR, Bantuan, Winrate Control, Rise/Fall, dan stylesheet Stage 1.
+- Uji responsive browser publik sebelumnya dilakukan pada 360, 390, 430, dan 1280 px; lebar dokumen sama dengan viewport dan tidak ada horizontal overflow. Uji ini memverifikasi landing publik, bukan session-authenticated Member/Admin.
+- Route anggota, menu, pemetaan view, pemisahan wallet simulasi dari wallet akun lama, dan larangan panggilan API produksi pada halaman contoh dilindungi oleh tes source-level. Sesi login anggota/Admin produksi belum diuji dengan kredensial akun aktif pada audit ini.
+- Winrate Control dan Rise/Fall baru tetap berupa pratinjau/prototype nonaktif; tidak mengubah hasil kontrak, wallet, atau transaksi finansial.
+- Tidak ada D1 migration, wallet write, ledger, settlement, payment callback, maupun Worker/repository/database baru pada pekerjaan visual Stage 1.
+- Status PR #3 dan #4: merged.
 
 ## 7. File perubahan Tahap 1
 
