@@ -2573,6 +2573,63 @@ label,.muted,.tiny{color:#a8b7c8!important}
 @media(max-width:390px){.biner-page-heading{flex-direction:column}.biner-status-chip{align-self:flex-start}.biner-contract-prototype-fields{grid-template-columns:1fr}.biner-contract-prototype-fields label:last-child{grid-column:auto}.biner-metric-card{padding:12px}.biner-prototype-banner{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.nx-ticker-track{animation:none!important}*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
 
+
+/* Public landing: desktop-ready deep navy surfaces, same BINER visual language */
+body.landing-screen{background:#071629!important;color:#f3f7fb!important}
+.nx-public-landing{width:100%!important;max-width:1180px!important;background:linear-gradient(180deg,#071629 0%,#0a1e35 100%)!important;color:#f3f7fb!important}
+body.landing-screen #app .nx-public-landing{width:100%!important;max-width:1180px!important;margin:0 auto!important}
+.nx-public-hero{padding:clamp(26px,4vw,52px)!important;background:radial-gradient(ellipse at 78% 55%,rgba(0,213,232,.18),transparent 46%),linear-gradient(112deg,#071629 0%,#0d223a 58%,#173a5c 100%)!important;color:#f3f7fb!important}
+.nx-public-hero:after{background:linear-gradient(90deg,rgba(0,213,232,.08),rgba(0,213,232,.18),rgba(23,58,92,.12))!important;filter:blur(18px)!important}
+.nx-public-hero-stage{width:100%;max-width:1060px;min-height:clamp(260px,34vw,390px)!important;margin:0 auto;display:flex;align-items:center}
+.nx-public-hero-copy{width:52%!important;padding-top:0!important}
+.nx-public-hero h1{max-width:570px!important;color:#f3f7fb!important;font-size:clamp(34px,5vw,58px)!important;letter-spacing:-1.8px!important}
+.nx-public-hero h1 span{color:#00d5e8!important}
+.nx-public-hero-art{right:0!important;top:0!important;width:48%!important;height:100%!important;max-height:390px;filter:drop-shadow(0 14px 28px rgba(0,0,0,.25))!important}
+.nx-public-trust{background:linear-gradient(180deg,#0d223a,#102b48)!important;color:#f3f7fb!important;border-top:1px solid rgba(0,213,232,.16);border-bottom:1px solid rgba(0,213,232,.16)}
+.nx-public-trust-item{border-right-color:rgba(130,164,197,.2)!important}
+.nx-public-trust-item svg,.nx-public-benefit svg{stroke:#00d5e8!important}
+.nx-public-market,.nx-public-promo-wrap,.nx-public-section,.nx-public-cta-wrap,.nx-public-benefits{background:#071629!important}
+.nx-public-market-head{color:#a8b7c8!important}
+.nx-public-market-head span:last-child{color:#00d5e8!important}
+.nx-public-promo,.nx-public-cta{background:radial-gradient(ellipse at 83% 42%,rgba(0,213,232,.2),transparent 44%),linear-gradient(110deg,#0d223a,#173a5c 70%,#0d223a)!important;border:1px solid rgba(0,213,232,.22);box-shadow:0 14px 28px rgba(0,0,0,.22)!important}
+.nx-public-promo-brand{color:#f3f7fb!important}
+.nx-public-section-head small{color:#00d5e8!important}
+.nx-public-section-head small:before,.nx-public-section-head small:after{background:#00d5e8!important}
+.nx-public-section-head h2{color:#f3f7fb!important}
+.nx-public-section-head p{color:#a8b7c8!important}
+.nx-public-feature{background:linear-gradient(145deg,#102b48,#0a1d33)!important;border:1px solid rgba(130,164,197,.2)!important;box-shadow:0 10px 20px rgba(0,0,0,.2)!important}
+.nx-public-feature-icon,.nx-public-feature-arrow{color:#00d5e8!important}
+.nx-public-feature h3{color:#f3f7fb!important}
+.nx-public-feature p{color:#a8b7c8!important}
+.nx-public-feature:nth-child(3) .nx-public-feature-icon{color:#20b981!important}
+.nx-public-benefit{border-right-color:rgba(130,164,197,.2)!important}
+.nx-public-benefit b{color:#d8e5f1!important}
+.nx-public-landing .run-block{width:100%!important;max-width:1180px!important;background:linear-gradient(110deg,#0d223a,#173a5c 50%,#0d223a)!important;border-top-color:rgba(0,213,232,.22)!important;border-bottom-color:rgba(0,213,232,.22)!important}
+.nx-public-landing .run-block:before{background:linear-gradient(90deg,#0d223a,rgba(13,34,58,0))!important}
+.nx-public-landing .run-block:after{background:linear-gradient(90deg,rgba(13,34,58,0),#0d223a)!important}
+.nx-public-landing .run-block__list-item{color:#d8e5f1!important}
+.nx-public-landing .run-block__item-desc{color:#00d5e8!important}
+.nx-public-landing .run-block__list-item:hover{color:#ff9a70!important}
+@media(min-width:761px){
+ .nx-public-trust,.nx-public-benefits{padding-top:22px!important;padding-bottom:22px!important}
+ .nx-public-features{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important}
+ .nx-public-feature{min-height:108px!important;padding:16px!important}
+ .nx-public-section,.nx-public-promo-wrap,.nx-public-cta-wrap{padding-left:clamp(24px,5vw,64px)!important;padding-right:clamp(24px,5vw,64px)!important}
+ .nx-public-section{padding-top:42px!important;padding-bottom:35px!important}
+ .nx-public-cta{min-height:190px!important;padding:28px!important}
+ .nx-public-cta h2,.nx-public-promo h2{font-size:clamp(26px,3vw,38px)!important}
+}
+@media(max-width:760px){
+ .nx-public-landing{max-width:100%!important}
+ .nx-public-hero-stage{min-height:232px!important}
+ .nx-public-hero-copy{width:52%!important}
+ .nx-public-hero h1{font-size:clamp(27px,6.3vw,35px)!important;letter-spacing:-1.2px!important}
+ .nx-public-hero-art{right:-8px!important;top:-10px!important;width:47%!important;height:226px!important}
+ .nx-public-trust{padding:14px 8px 13px!important}
+ .nx-public-section,.nx-public-promo-wrap,.nx-public-cta-wrap{padding-left:11px!important;padding-right:11px!important}
+ .nx-public-features{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+
 </style></head>
 <body>
 <div id="nx-boot-splash" class="nx-boot-splash" role="status" aria-label="Memuat Biner">
