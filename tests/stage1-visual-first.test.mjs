@@ -66,7 +66,7 @@ test('Winrate Control exposes the full Stage 1 configuration surface without per
   assert.match(adminPanels, /Simpan konfigurasi · belum aktif/);
   assert.match(adminPanels, /simulasi virtual/);
   assert.doesNotMatch(adminPanels, /\bapi\s*\(/);
-  const preview = blockBetween(ui, 'function updateWinratePreview(){', "document.addEventListener('input'");
+  const preview = blockBetween(ui, 'function updateWinratePreview(){', '\nasync function adminView(){');
   assert.doesNotMatch(preview, /\bapi\s*\(/);
 });
 
