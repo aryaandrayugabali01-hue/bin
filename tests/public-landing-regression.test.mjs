@@ -6,6 +6,8 @@ import { PUBLIC_HEADER_HTML, PUBLIC_FOOTER_HTML, PUBLIC_SHELL_CSS } from '../src
 import { renderLegalPage } from '../src/legal-pages.js';
 
 const source = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
+const legalSource = await readFile(new URL('../src/legal-pages.js', import.meta.url), 'utf8');
+const indexSource = await readFile(new URL('../src/index.js', import.meta.url), 'utf8');
 const landing = source.slice(source.indexOf('function publicLandingMarketCard('), source.indexOf('function heroCarouselView()'));
 
 test('public landing follows the mobile reference structure from header through footer', () => {
@@ -88,9 +90,9 @@ test('landing hero has no login or registration action buttons', () => {
 });
 
 test('privacy and terms mobile content use the full viewport width without stale-page caching', () => {
-  assert.ok(legal.includes('.wrap{display:block;width:100%;max-width:1080px'));
-  assert.ok(legal.includes('.wrap{width:100%;max-width:none;margin:15px 0 44px;padding:0}'));
-  assert.ok(index.includes("'Cache-Control': 'no-store'"));
+  assert.ok(legalSource.includes('.wrap{display:block;width:100%;max-width:1080px'));
+  assert.ok(legalSource.includes('.wrap{width:100%;max-width:none;margin:15px 0 44px;padding:0}'));
+  assert.ok(indexSource.includes("'Cache-Control': 'no-store'"));
 });
 
 test('full Run Block is directly below Hero and includes both seven-item marquee tracks', () => {
