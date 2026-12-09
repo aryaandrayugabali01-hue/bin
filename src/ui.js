@@ -2711,7 +2711,7 @@ function applyWalletMarketPrices(){
 }
 async function refresh(options={}){
   const hasUnsavedFormInput=form=>Boolean(form&&Array.from(form.querySelectorAll('input:not([type=hidden]),select,textarea')).some(input=>input.type==='file'?Boolean(input.files&&input.files.length):input.type==='checkbox'?input.checked!==input.defaultChecked:String(input.value||'')!==String(input.defaultValue||'')));
-  const deferBackgroundRender=()=>Boolean(options.background&&state.user&&state.portal==='user'&&((state.page==='deposit'&&hasUnsavedFormInput(document.querySelector('#deposit-form')))||(state.page==='withdraw'&&hasUnsavedFormInput(document.querySelector('#withdraw-form')))));
+  const deferBackgroundRender=()=>Boolean(options.background&&state.user&&state.portal==='user'&&((state.page==='deposit'&&hasUnsavedFormInput(document.querySelector('#dipay-form')))||(state.page==='withdraw'&&hasUnsavedFormInput(document.querySelector('#withdraw-form')))));
   state.market=[];state.marketLive=false;
   const marketTask=api('/api/market').then(function(data){state.market=Array.isArray(data.markets)?data.markets:[];state.marketLive=data.isLive===true;state.marketStale=Boolean(data.stale);state.marketSource=String(data.source||'');state.marketUpdatedAt=String(data.updatedAt||'');}).catch(function(){state.market=[];state.marketLive=false;state.marketStale=false;state.marketSource='';state.marketUpdatedAt='';});
   if(state.user&&state.portal==='user'){
