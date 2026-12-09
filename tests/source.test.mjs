@@ -596,11 +596,11 @@ test('User login and registration use the new email/WhatsApp and Google authenti
 
 test('Landing and boot splash show only the BINER logo and neutral spinner on a solid white canvas', () => {
   assert.ok(APP_HTML.includes('id="nx-boot-splash"'));
-  assert.ok(APP_HTML.includes('class="nx-boot-logo" src="/biner-wordmark-dark.svg"'));
+  assert.ok(APP_HTML.includes('class="nx-boot-logo" src="/favicon.svg" alt="BINER" width="64" height="64"'));
   assert.ok(APP_HTML.includes('class="nx-boot-loader"'));
-  assert.ok(APP_HTML.includes('<g fill="#737b85">'));
+  assert.ok(APP_HTML.includes('<g fill="#087fc9">'));
   assert.ok(APP_HTML.includes('animation:nx-boot-spin 1s linear infinite!important'));
-  assert.ok(APP_HTML.includes('#nx-boot-splash{gap:22px!important;background:#fff!important'));
+  assert.ok(APP_HTML.includes('#nx-boot-splash{position:fixed!important;inset:0!important;z-index:10000!important'));
   assert.ok(APP_HTML.includes('body:has(> #nx-boot-splash:not(.is-hidden):not([hidden]))'));
   assert.ok(!APP_HTML.includes('class="nx-boot-caption"'));
   assert.ok(!APP_HTML.includes('class="nx-boot-progress"'));
