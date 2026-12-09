@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { APP_HTML } from '../src/ui.js';
+import { PUBLIC_SHELL_CSS } from '../src/public-shell.js';
 import BinerWorker from '../src/index.js';
 
 const worker = await readFile(new URL('../src/index.js', import.meta.url), 'utf8');
@@ -715,10 +716,10 @@ test('public browser chrome follows the landing and authentication page palettes
   assert.ok(APP_HTML.includes("initialPublicLanding?'#087fc9':'#eef5ff'"));
 });
 
-test('authentication layout overrides the shared canvas and retains mobile side gutters', () => {
-  assert.ok(APP_HTML.includes('body.auth-screen:not(.landing-screen) #app{'));
-  assert.ok(APP_HTML.includes('display:flex!important;'));
-  assert.ok(APP_HTML.includes('flex-direction:column;'));
-  assert.ok(APP_HTML.includes('padding:20px 14px calc(28px + env(safe-area-inset-bottom))!important'));
+test('authentication layout uses the shared full-width page shell and mobile gutters', () => {
+  assert.ok(PUBLIC_SHELL_CSS.includes('body.auth-screen:not(.landing-screen) #app{'));
+  assert.ok(PUBLIC_SHELL_CSS.includes('display:block!important;width:100%!important;max-width:none!important'));
+  assert.ok(PUBLIC_SHELL_CSS.includes('display:flex;flex-direction:column;width:100%;min-height:100svh'));
+  assert.ok(PUBLIC_SHELL_CSS.includes('padding:24px 14px calc(28px + env(safe-area-inset-bottom))'));
   assert.ok(APP_HTML.includes('.auth-user .auth-form label:not(:first-child){margin-top:15px!important}'));
 });
