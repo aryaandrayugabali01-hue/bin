@@ -2479,7 +2479,7 @@ label,.muted,.tiny{color:#a8b7c8!important}
 .card,.nx-profile-panel,.nx-menu-panel,.nx-home-portfolio,.nx-trade-panel,.nx-admin-stat,.nx-admin-alert{background:linear-gradient(150deg,#102b48,#0a1d33)!important;border:1px solid rgba(130,164,197,.22)!important;box-shadow:0 12px 28px rgba(0,0,0,.22)!important}
 .kicker{color:#00d5e8!important}.title,.nx-page-title{color:#f3f7fb!important;letter-spacing:-.035em}
 .top,.nx-global-header{background:rgba(5,18,34,.96)!important;border-bottom:1px solid rgba(0,213,232,.2)!important;box-shadow:0 8px 24px rgba(0,0,0,.22)!important;backdrop-filter:blur(18px)}
-.nx-global-brand .nx-brand-lockup{width:clamp(132px,34vw,184px)!important;height:56px!important;object-fit:contain!important;object-position:left center!important;background:transparent!important}
+.nx-global-brand .nx-brand-lockup{width:min(100%,clamp(150px,42vw,200px))!important;height:56px!important;object-fit:contain!important;object-position:center center!important;background:transparent!important}
 .biner-profile-identity{display:grid!important;gap:14px!important}
 .biner-profile-identity-action{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:13px;border-top:1px solid rgba(130,164,197,.18);color:#9db6cb;font-size:12px}
 .biner-profile-identity-action button,.nx-security>button{flex:0 0 auto;border:1px solid rgba(0,213,232,.35);border-radius:12px;background:rgba(0,213,232,.08);color:#8ceaf0;font-weight:800;padding:10px 13px}
