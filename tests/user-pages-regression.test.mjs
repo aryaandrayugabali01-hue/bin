@@ -172,11 +172,14 @@ test('Account settings are available from User Profile without changing the prof
   assert.match(worker, /path === '\/api\/profile\/password' && method === 'POST'/);
 });
 
-test('Dashboard market volume is rendered from live market data instead of fixed labels', () => {
+test('Member Home prioritizes simulator data and keeps market reference on the Trading workspace', () => {
   const home = blockBetween(ui, 'function homeView(){', 'function transactionsView(){');
-  assert.ok(home.includes('volumeLabel(m.volume24h)'));
-  assert.ok(home.includes('Vol 24j'));
-  for (const fixture of ['880.4M', '245.8M', '1.2B']) assert.equal(home.includes(fixture), false);
+  const trade = blockBetween(ui, 'function tradeView(){', 'function legacyTradeView(){');
+  assert.ok(home.includes('Saldo Simulasi Virtual'));
+  assert.ok(home.includes('Ringkasan Simulasi'));
+  assert.doesNotMatch(home, /volumeLabel|Vol 24j|Market Live|Pasar Populer/);
+  assert.ok(trade.includes('MARKET REFERENCE'));
+  assert.ok(trade.includes('tradeCandleSvg'));
 });
 
 test('Unknown transaction statuses are never presented as completed', () => {
@@ -187,7 +190,7 @@ test('Unknown transaction statuses are never presented as completed', () => {
 });
 
 test('Trade UI identifies the current Admin-settled simulation mode', () => {
-  const trade = blockBetween(ui, 'function tradeView(){', 'function assetPrice(');
+  const trade = blockBetween(ui, 'function legacyTradeView(){', 'function assetPrice(');
   assert.ok(trade.includes('SIMULASI INTERNAL'));
   assert.ok(trade.includes('Margin didebit dari saldo USDT Wallet BINER'));
   assert.ok(trade.includes('profit/loss dicatat Admin saat settlement'));
