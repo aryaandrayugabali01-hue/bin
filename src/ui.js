@@ -1814,12 +1814,12 @@ body.landing-screen #app{width:min(100%,430px)!important;max-width:430px!importa
 body.landing-screen #app .nx-public-landing{width:100%!important;max-width:430px!important;margin:0 auto!important}
 .nx-public-hero{position:relative;padding:20px 16px 17px;overflow:hidden;background:radial-gradient(ellipse at 80% 68%,rgba(8,189,245,.42),transparent 47%),linear-gradient(112deg,#087fc9 0,#086bb8 68%,#075fae 100%);color:#fff}
 .nx-public-hero:after{content:"";position:absolute;left:-10%;right:-10%;bottom:-27px;height:54px;border-radius:50% 50% 0 0/45% 45% 0 0;background:linear-gradient(90deg,#08bdf5,#18dff0 48%,#087fc9);filter:blur(10px);opacity:.75}
-.nx-public-hero-stage{position:relative;min-height:228px;isolation:isolate}
-.nx-public-hero-copy{position:relative;z-index:2;width:65%;padding-top:4px}
+.nx-public-hero-stage{position:relative;min-height:232px;isolation:isolate}
+.nx-public-hero-copy{position:relative;z-index:2;width:52%;padding-top:4px}
 .nx-public-hero h1{max-width:330px;margin:0 0 12px;color:#f7fbff;font-size:clamp(27px,6.3vw,35px);font-weight:950;line-height:1.03;letter-spacing:-1.2px}
 .nx-public-hero h1 span{color:#14e4ec}
-.nx-public-lead{max-width:260px;margin:0;color:#e5efff;font-size:13px;line-height:1.35;font-weight:450}
-.nx-public-hero-art{position:absolute;z-index:1;right:-20px;top:-16px;width:65%;height:254px;object-fit:contain;object-position:center right;filter:drop-shadow(0 10px 26px rgba(0,112,255,.36));pointer-events:none}
+.nx-public-lead{max-width:207px;margin:0;color:#e5efff;font-size:13px;line-height:1.35;font-weight:450}
+.nx-public-hero-art{position:absolute;z-index:1;right:-8px;top:-10px;width:47%;height:226px;object-fit:contain;object-position:center right;filter:drop-shadow(0 10px 26px rgba(0,112,255,.36));pointer-events:none}
 .nx-public-hero-actions{position:relative;z-index:4;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:1px}
 .nx-public-btn{min-width:0;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 10px;border:1px solid transparent;border-radius:15px;text-decoration:none;font-size:12px;font-weight:900;white-space:nowrap;box-shadow:0 7px 18px rgba(6,40,110,.16)}
 .nx-public-btn.primary{background:linear-gradient(105deg,#16d8be 0%,#08bdf5 55%,#267ff1 100%);color:#fff;box-shadow:0 7px 20px rgba(0,111,255,.32)}
@@ -1902,11 +1902,11 @@ body.landing-screen #app .nx-public-landing{width:100%!important;max-width:430px
 @media(max-width:390px){
  .nx-public-logo-word{font-size:25px}
  .nx-public-hero{padding-right:13px;padding-left:13px}
- .nx-public-hero-stage{min-height:216px}
- .nx-public-hero-copy{width:67%}
+ .nx-public-hero-stage{min-height:232px}
+ .nx-public-hero-copy{width:52%}
  .nx-public-hero h1{font-size:27px}
- .nx-public-lead{font-size:12px;max-width:230px}
- .nx-public-hero-art{right:-23px;width:64%;height:242px}
+ .nx-public-lead{font-size:12px;max-width:188px}
+ .nx-public-hero-art{right:-8px;top:-10px;width:47%;height:226px}
  .nx-public-hero-actions{gap:8px}
  .nx-public-trust{padding-right:8px;padding-left:8px}
  .nx-public-trust-item b{font-size:9px}
