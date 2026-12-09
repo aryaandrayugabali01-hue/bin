@@ -73,15 +73,20 @@ Tidak ada repository, Worker, database, domain, binding, atau migrasi baru yang 
 
 ## 6. Validasi dan batas hasil
 
-- Pemeriksaan sumber serta peta halaman: selesai.
-- Penambahan source UI: dilakukan pada branch review.
-- Tes regresi Stage 1: ditambahkan; menunggu hasil GitHub Actions pada Pull Request.
-- Build lokal dan screenshot browser per halaman: belum diverifikasi pada perangkat/browser dalam sesi ini.
-- Uji fisik Android 360/390/430 px: belum dilakukan; CSS responsif dan test source-level telah disiapkan, tetapi bukan pengganti uji perangkat.
+- Pemeriksaan ZIP, sumber repository, serta peta halaman: selesai.
+- Source UI telah diterapkan pada branch review.
+- GitHub Actions pada commit validasi sebelumnya: `npm run check` sukses dan `npm test` 309/309 lulus.
+- Setelah penambahan styling landing/legal dan kontrol Winrate lokal, validasi CI terbaru masih perlu dikonfirmasi.
+- Browser screenshot untuk homepage, workspace, profit, dan Admin: belum tersedia pada sesi ini karena akses browser terautentikasi/perangkat tidak tersedia. Screenshot tidak direkayasa.
+- Uji fisik Android 360/390/430 px: belum dilakukan. CSS breakpoint dan tes source-level disiapkan, tetapi bukan pengganti uji perangkat.
 - Deployment produksi: tidak dilakukan.
+- Status PR: review terbuka pada `https://github.com/aryaandrayugabali01-hue/bin/pull/3`.
 
 ## 7. File perubahan Tahap 1
 
-- `src/ui.js`: design token, dashboard Profit contoh, Rise/Fall prototype nonaktif, Winrate Control dan panel Admin prototype, navigasi halaman.
-- `tests/stage1-visual-first.test.mjs`: tes batas prototype, navigasi, palet, dan panel Admin.
+- `src/ui.js`: design token, halaman Profit data contoh, Rise/Fall prototype nonaktif, Admin prototype, Winrate Control preview lokal, navigasi anggota/Admin, tema homepage, layout desktop 1180 px.
+- `src/legal-pages.js`: tema deep navy untuk Privacy Policy dan Terms tanpa mengubah konten hukum.
+- `tests/source.test.mjs`: ekspektasi tema browser dan warna halaman diselaraskan dengan sistem desain Stage 1.
+- `tests/admin-owner-controls.test.mjs`: tes batas simulasi virtual diperjelas.
+- `tests/stage1-visual-first.test.mjs`: tes regresi Stage 1, legal, landing, kontrol lokal, dan batas API.
 - `docs/STAGE1_VISUAL_FIRST_AUDIT.md`: hasil audit serta peta halaman.
