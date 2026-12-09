@@ -605,7 +605,7 @@ test('Landing and boot splash show only the BINER logo and neutral spinner on a 
   assert.ok(!APP_HTML.includes('class="nx-boot-caption"'));
   assert.ok(!APP_HTML.includes('class="nx-boot-progress"'));
   assert.ok(APP_HTML.includes('<meta name="theme-color" content="#ffffff">'));
-  assert.ok(APP_HTML.includes("themeColor.content=(!state.user&&state.portal==='user')?'#ffffff':'#0a1020'"));
+  assert.ok(APP_HTML.includes("themeColor.content=!state.user?(initialPublicLanding?'#087fc9':'#eef5ff'):'#0a1020'"));
   assert.ok(APP_HTML.includes('is-hidden'));
 });
 
@@ -706,4 +706,18 @@ test('Dipay callback is fail-closed until webhook verification is configured', a
 
   const get = await BinerWorker.fetch(new Request('https://biner.premiumdigital-id.workers.dev/api/dipay/callback', { method: 'GET' }), {}, {});
   assert.equal(get.status, 405);
+});
+
+
+test('public browser chrome follows the landing and authentication page palettes', () => {
+  assert.ok(APP_HTML.includes('<meta name="theme-color" content="#ffffff">'));
+  assert.ok(APP_HTML.includes("initialPublicLanding=isPublicLandingRoute()"));
+  assert.ok(APP_HTML.includes("initialPublicLanding?'#087fc9':'#eef5ff'"));
+});
+
+test('authentication layout overrides the shared canvas and retains mobile side gutters', () => {
+  assert.ok(APP_HTML.includes('body.auth-screen:not(.landing-screen) #app{'));
+  assert.ok(APP_HTML.includes('display:flex!important;\\n  flex-direction:column;'));
+  assert.ok(APP_HTML.includes('padding:20px 14px calc(28px + env(safe-area-inset-bottom))!important'));
+  assert.ok(APP_HTML.includes('.auth-user .auth-form label:not(:first-child){margin-top:15px!important}'));
 });
