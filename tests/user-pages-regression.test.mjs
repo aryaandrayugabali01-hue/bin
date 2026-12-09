@@ -14,7 +14,7 @@ function blockBetween(source, start, end) {
 
 test('Deposit preset resolves its amount input from the owning QRIS form', () => {
   assert.ok(ui.includes("b.closest('#dipay-form')?.querySelector('input[name=\"amount\"]')"));
-  assert.doesNotMatch(ui, "$('#txpanel')");
+  assert.equal(ui.includes("$('#txpanel')"), false);
   const deposit = blockBetween(ui, 'function txPanel(){', 'async function adminView(){');
   assert.ok(deposit.includes('<form id="dipay-form">'));
   assert.ok(deposit.includes('data-deposit-preset='));
