@@ -1,5 +1,5 @@
 import { MOU_TEMPLATE_HTML, MOU_TEMPLATE_CLIENT_SCRIPT } from './mou-template.js';
-import { PUBLIC_HEADER_HTML, PUBLIC_FOOTER_HTML, PUBLIC_SHELL_CSS } from './public-shell.js';
+import { PUBLIC_HEADER_HTML, PUBLIC_FOOTER_HTML, PUBLIC_BRAND_HTML, PUBLIC_SHELL_CSS } from './public-shell.js';
 const encodeTemplateBase64 = value => { const bytes = new TextEncoder().encode(value); let binary = ''; for (const byte of bytes) binary += String.fromCharCode(byte); return btoa(binary); };
 const MOU_TEMPLATE_HTML_B64 = encodeTemplateBase64(MOU_TEMPLATE_HTML);
 const MOU_TEMPLATE_CLIENT_SCRIPT_B64 = encodeTemplateBase64(MOU_TEMPLATE_CLIENT_SCRIPT);
@@ -465,7 +465,7 @@ body.auth-screen .top{display:none}
  box-shadow:0 24px 65px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.035);
 }
 .nx-auth-brand{display:flex;justify-content:center;align-items:center;margin:2px auto 24px}
-.nx-auth-brand img{width:min(76%,300px);height:auto;display:block}
+
 .auth .kicker{text-align:center}
 .auth .title{text-align:center;font-size:27px;margin:8px 0}
 .auth>p{text-align:center;font-size:12px;line-height:1.6;margin:0 auto 22px;max-width:310px}
@@ -710,7 +710,7 @@ body.auth-screen .top{display:none}
  .nx-home-portfolio>strong{font-size:27px}
  .nx-home-actions button{min-height:83px}
  .auth{padding:20px 16px}
- .nx-auth-brand img{width:84%}
+ 
  .owner-page-head .title{font-size:23px}
  .owner-head-actions button{padding:8px 9px;font-size:10px}
 }
@@ -926,7 +926,7 @@ body.auth-screen .top{display:none}
 .auth{position:relative;isolation:isolate;overflow:hidden;transform-style:preserve-3d;animation:nx-auth-arrive .62s cubic-bezier(.2,.8,.2,1) both}
 .auth::before{content:"";position:absolute;z-index:-1;inset:-45% -25% auto 28%;height:78%;border-radius:50%;background:radial-gradient(ellipse,rgba(27,183,172,.16),transparent 68%);pointer-events:none}
 .auth .nx-auth-brand{margin-bottom:17px}
-.auth .nx-auth-brand img{width:min(68%,270px);filter:drop-shadow(0 8px 20px rgba(41,199,195,.12))}
+.auth 
 .auth .title{font-size:clamp(25px,5vw,30px);letter-spacing:-.035em}
 .auth>p{margin-bottom:16px;color:#a8bdcb}
 .auth .tabs{display:flex;gap:6px;padding:5px;border:1px solid rgba(105,164,198,.15);border-radius:14px;background:rgba(3,17,31,.56)}
@@ -969,7 +969,7 @@ body.user-portal-active .nx-home-actions button,body.user-portal-active .nx-home
 /* Official BINER wordmark and X brand assets */
 .nx-logo-lockup{display:block;height:auto;max-height:64px;aspect-ratio:1962/621;object-fit:contain}
 .nx-boot-logo{display:block;height:auto;aspect-ratio:1/1;object-fit:contain}
-.nx-auth-brand img{display:block;width:100%;height:78px;aspect-ratio:16/9;object-fit:cover;object-position:center}
+
 .nx-home-logo img,.nx-profile-logo img,.nx-trade-brandmark img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
 .nx-home-logo,.nx-profile-logo,.nx-trade-brandmark{overflow:visible;background:transparent;border:0;border-radius:0;padding:2px}
 .nx-home-logo img,.nx-profile-logo img,.nx-trade-brandmark img{filter:drop-shadow(0 3px 8px rgba(20,190,198,.14))}
@@ -1037,7 +1037,7 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(7,77,107,.24),transpare
 .nx-global-menu-toggle{grid-column:1}
 .nx-global-menu-toggle svg,.nx-global-profile svg{width:24px;height:24px;display:block}
 .nx-global-brand{grid-column:2;justify-self:center;display:flex;align-items:center;justify-content:center;min-width:0;width:100%}
-.nx-global-brand img{width:clamp(180px,28vw,220px);height:56px;max-height:56px;object-fit:cover;object-position:center;filter:drop-shadow(0 0 11px rgba(16,226,232,.22))}
+
 .nx-global-actions{grid-column:3;display:flex;align-items:center;gap:9px}
 .nx-global-notification-slot .nx-trade-bell{width:42px;height:42px;border:1px solid rgba(110,190,224,.22);background:rgba(9,31,52,.84);color:#e4f7ff}
 .nx-global-notification-slot .nx-trade-bell svg{width:23px;height:23px}
@@ -1395,7 +1395,7 @@ html,body{width:100%;min-width:0;max-width:100%;overflow-x:hidden;background:#03
 .nx-global-header{background:rgba(3,13,27,.97)!important;border-bottom:1px solid rgba(25,231,242,.28)!important;box-shadow:0 8px 28px rgba(0,0,0,.32)!important}
 .nx-global-header .topin{width:100%!important;max-width:1180px!important;min-width:0!important;height:72px!important;margin:0 auto!important;padding-inline:clamp(12px,3vw,24px)!important;display:grid!important;grid-template-columns:44px minmax(0,1fr) auto!important;align-items:center!important;gap:clamp(8px,2vw,18px)!important}
 .nx-global-brand{min-width:0!important;justify-content:center!important}
-.nx-global-brand img{display:block!important;width:clamp(145px,34vw,230px)!important;max-width:100%!important;height:56px!important;max-height:56px!important;object-fit:cover!important;object-position:center!important;filter:drop-shadow(0 0 12px rgba(22,231,242,.2))!important}
+
 .nx-global-menu-toggle,.nx-global-profile,.nx-global-notification-slot .nx-trade-bell{width:40px!important;height:40px!important;border:1px solid rgba(38,213,237,.42)!important;border-radius:50%!important;background:linear-gradient(145deg,#102c49,#07182d)!important;color:#38eff2!important;box-shadow:0 0 15px rgba(16,155,255,.1),inset 0 1px 0 rgba(255,255,255,.05)!important}
 .nx-global-actions{display:flex!important;align-items:center!important;gap:8px!important}
 .nx-global-menu-panel{background:rgba(5,19,37,.98)!important;border:1px solid rgba(38,213,237,.35)!important}
@@ -1493,7 +1493,7 @@ body.trade-page-active .main{width:100%!important;max-width:none!important;paddi
 @media(max-width:760px){
  .nx-global-header .topin{height:66px!important;grid-template-columns:38px minmax(0,1fr) auto!important;gap:6px!important;padding-inline:10px!important}
  .nx-global-menu-toggle,.nx-global-profile,.nx-global-notification-slot .nx-trade-bell{width:36px!important;height:36px!important}
- .nx-global-brand img{width:clamp(138px,40vw,195px)!important;max-height:52px!important}
+ 
  .nx-global-actions{gap:5px!important}
  .nx-trade-page{padding:9px 12px 20px!important}
  .nx-trade-assets{gap:6px!important}
@@ -1512,7 +1512,7 @@ body.trade-page-active .main{width:100%!important;max-width:none!important;paddi
 }
 @media(max-width:390px){
  .nx-global-header .topin{grid-template-columns:34px minmax(0,1fr) auto!important;gap:4px!important;padding-inline:7px!important}
- .nx-global-brand img{width:clamp(128px,38vw,158px)!important}
+ 
  .nx-global-menu-toggle,.nx-global-profile,.nx-global-notification-slot .nx-trade-bell{width:33px!important;height:33px!important}
  .nx-trade-page{padding-inline:10px!important}
  .nx-trade-asset{min-height:65px!important}
@@ -1557,7 +1557,7 @@ body.trade-page-active .nx-trade-quote .nx-coin-badge{display:none!important;wid
 body.trade-page-active{background:radial-gradient(ellipse at 50% -12%,rgba(0,151,255,.18),transparent 48%),#030916!important;color:#edf7ff!important}
 body.trade-page-active .top,body.trade-page-active .nx-global-header{background:rgba(3,12,27,.97)!important;border-color:rgba(20,190,255,.28)!important}
 body.trade-page-active .nx-global-header .topin{width:100%!important;max-width:1180px!important;min-width:0!important;margin:0 auto!important;box-sizing:border-box!important}
-body.trade-page-active .nx-global-brand img{display:block!important;width:clamp(145px,42vw,205px)!important;height:56px!important;max-height:56px!important;object-fit:cover!important;object-position:center!important}
+body.trade-page-active 
 body.trade-page-active .nx-global-menu-toggle,body.trade-page-active .nx-global-profile,body.trade-page-active .nx-global-notification-slot .nx-trade-bell{border:1px solid rgba(25,208,255,.42)!important;background:linear-gradient(145deg,#0c2b49,#07172b)!important;color:#49eaff!important;box-shadow:0 0 12px rgba(0,170,255,.1)!important}
 body.trade-page-active .nx-trade-page{display:flex!important;flex-direction:column!important;gap:0!important;width:100%!important;max-width:1000px!important;min-width:0!important;margin:0 auto!important;padding:10px clamp(10px,2.8vw,22px) 26px!important;overflow:visible!important}
 body.trade-page-active .nx-trade-assets{width:100%!important;min-width:0!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important;margin:2px 0 12px!important}
@@ -1601,7 +1601,7 @@ body.trade-page-active .navbtn{color:#91abc1!important}
 body.trade-page-active .navbtn.active{color:#3beaff!important;background:linear-gradient(145deg,rgba(0,157,255,.2),rgba(0,218,240,.12))!important;box-shadow:inset 0 0 0 1px rgba(32,232,255,.55),0 0 17px rgba(0,174,255,.2)!important}
 @media(max-width:520px){
  body.trade-page-active .nx-global-header .topin{height:70px!important;grid-template-columns:36px minmax(0,1fr) auto!important;gap:5px!important;padding-inline:9px!important}
- body.trade-page-active .nx-global-brand img{width:clamp(138px,41vw,178px)!important;max-height:54px!important}
+ body.trade-page-active 
  body.trade-page-active .nx-global-actions{gap:4px!important}
  body.trade-page-active .nx-global-menu-toggle,body.trade-page-active .nx-global-profile,body.trade-page-active .nx-global-notification-slot .nx-trade-bell{width:33px!important;height:33px!important;min-width:33px!important;padding:0!important}
  body.trade-page-active .nx-trade-page{padding:9px 10px 24px!important}
@@ -2022,8 +2022,8 @@ body{width:100%!important;min-width:0!important;max-width:100%!important;overflo
 .nx-exchange-coin{width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;max-width:24px!important;max-height:24px!important;flex:0 0 24px!important}
 .nx-tx-coin{width:22px!important;height:22px!important;min-width:22px!important;min-height:22px!important;max-width:22px!important;max-height:22px!important;flex:0 0 22px!important}
 .nx-history-coin{width:17px!important;height:17px!important;min-width:17px!important;min-height:17px!important;max-width:17px!important;max-height:17px!important;flex:0 0 17px!important}
-.nx-auth-brand img{width:min(68%,270px)!important;max-width:270px!important;max-height:86px!important;object-fit:cover!important;object-position:center!important}
-.nx-global-brand img{max-width:220px!important;max-height:56px!important;object-fit:cover!important;object-position:center!important}
+
+
 
 /* Keep the final account actions clear of the fixed mobile navigation. */
 @media(max-width:760px){
@@ -2247,16 +2247,7 @@ body.auth-screen .auth-control{
   align-items:center;
   margin:0 auto 20px!important;
 }
-.auth-user .nx-auth-brand img,
-.auth-control .nx-auth-brand img{
-  display:block;
-  width:min(68%,210px)!important;
-  max-width:210px;
-  max-height:none!important;
-  height:78px;
-  object-fit:cover;
-  object-position:center;
-}
+
 .auth-user .kicker,
 .auth-control .kicker{
   display:block!important;
@@ -2448,8 +2439,7 @@ body.auth-screen .auth-control{
   }
   .auth-user .nx-auth-brand,
   .auth-control .nx-auth-brand{margin-bottom:16px!important}
-  .auth-user .nx-auth-brand img,
-  .auth-control .nx-auth-brand img{width:min(64%,190px)!important}
+  
   .auth-user .title,
   .auth-control .title{font-size:30px!important}
   .auth-user .auth-subtitle,
@@ -2479,7 +2469,7 @@ ${PUBLIC_SHELL_CSS}
   </g>
  </svg>
 </div>
-<header class="top nx-global-header"><div class="wrap topin"><button type="button" class="nx-global-menu-toggle" data-global-menu-toggle aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="global-menu-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><a class="nx-global-brand" href="/" aria-label="BINER Home"><img src="/brand/biner-logo-dark-wide.webp" alt="BINER — ONE DECISION, MAXIMUM POTENTIAL" width="480" height="270"></a><div class="nx-global-actions"><span id="whoami" class="nx-global-user sr-only">Guest</span><span id="global-notification-slot" class="nx-global-notification-slot"></span><button type="button" class="nx-global-profile" data-global-profile aria-label="Buka profil atau akun"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3 21c.5-4.4 3.6-7 9-7s8.5 2.6 9 7z"/></svg></button></div></div><div id="global-menu-panel" class="nx-global-menu-panel" hidden></div><div id="global-notifications-root" class="nx-global-notifications-root"></div></header><main id="app" class="wrap main"><div class="empty">Memuat Biner…</div></main><nav id="bottom" class="bottom" aria-label="Navigasi utama"><div class="bottomin"><button type="button" class="navbtn active" data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button><button type="button" class="navbtn" data-nav="transactions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h15m-4-3 4 3-4 3"/><path d="M20 17H5m4-3-4 3 4 3"/></svg><span>Transaksi</span></button><button type="button" class="navbtn" data-nav="trade"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20v-5M10 20V9M16 20V4M22 20V2"/></svg><span>Trading</span></button><button type="button" class="navbtn" data-nav="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 3.5-6 8-6s7.2 2 8 6"/></svg><span>Profile</span></button></div></nav><div id="toast" class="toast hidden"></div>
+<header class="top nx-global-header"><div class="wrap topin"><button type="button" class="nx-global-menu-toggle" data-global-menu-toggle aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="global-menu-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><a class="nx-global-brand" href="/" aria-label="BINER Home">${PUBLIC_BRAND_HTML}</a><div class="nx-global-actions"><span id="whoami" class="nx-global-user sr-only">Guest</span><span id="global-notification-slot" class="nx-global-notification-slot"></span><button type="button" class="nx-global-profile" data-global-profile aria-label="Buka profil atau akun"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3 21c.5-4.4 3.6-7 9-7s8.5 2.6 9 7z"/></svg></button></div></div><div id="global-menu-panel" class="nx-global-menu-panel" hidden></div><div id="global-notifications-root" class="nx-global-notifications-root"></div></header><main id="app" class="wrap main"><div class="empty">Memuat Biner…</div></main><nav id="bottom" class="bottom" aria-label="Navigasi utama"><div class="bottomin"><button type="button" class="navbtn active" data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button><button type="button" class="navbtn" data-nav="transactions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h15m-4-3 4 3-4 3"/><path d="M20 17H5m4-3-4 3 4 3"/></svg><span>Transaksi</span></button><button type="button" class="navbtn" data-nav="trade"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20v-5M10 20V9M16 20V4M22 20V2"/></svg><span>Trading</span></button><button type="button" class="navbtn" data-nav="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 3.5-6 8-6s7.2 2 8 6"/></svg><span>Profile</span></button></div></nav><div id="toast" class="toast hidden"></div>
 <script>
 const PUBLIC_HEADER_HTML = ${JSON.stringify(PUBLIC_HEADER_HTML)};
 const PUBLIC_FOOTER_HTML = ${JSON.stringify(PUBLIC_FOOTER_HTML)};
@@ -2756,7 +2746,7 @@ function authView(){
   const subtitle=isControl?(state.portal==='owner'?'Masuk ke ruang kendali Owner Biner.':'Masuk ke ruang operasional Admin Biner.'):isLogin?'Masuk ke akun BINER Anda.':'Buat akun BINER untuk memulai.';
   const publicStart=!isControl?'<div class="nx-public-auth-page">'+PUBLIC_HEADER_HTML+'<main class="nx-public-auth-main">':'';
   const publicEnd=!isControl?'</main>'+PUBLIC_FOOTER_HTML+'</div>':'';
-  return publicStart+'<div class="auth card '+(isControl?'auth-control':'auth-user')+'"><div class="nx-auth-brand"><a href="/" aria-label="Kembali ke beranda BINER"><img src="'+(isControl?'/brand/biner-logo-dark-wide.webp':'/brand/biner-logo-light-wide.webp')+'" alt="BINER — ONE DECISION, MAXIMUM POTENTIAL" width="480" height="270"></a></div><div class="kicker">'+portalKicker+'</div><h1 class="title">'+title+'</h1><p class="muted auth-subtitle">'+subtitle+'</p>'+form+googleButton+googleFeedback+footer+legal+notice+'</div>'+publicEnd;
+  return publicStart+'<div class="auth card '+(isControl?'auth-control':'auth-user')+'"><div class="nx-auth-brand"><a class="nx-auth-brand-link" href="/" aria-label="Kembali ke beranda BINER">'+${JSON.stringify(PUBLIC_BRAND_HTML)}+'</a></div><div class="kicker">'+portalKicker+'</div><h1 class="title">'+title+'</h1><p class="muted auth-subtitle">'+subtitle+'</p>'+form+googleButton+googleFeedback+footer+legal+notice+'</div>'+publicEnd;
 }
 
 function coinLogo(symbol,className=''){
