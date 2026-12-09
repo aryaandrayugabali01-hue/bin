@@ -20,5 +20,5 @@ test('Admin and Owner dashboard loading failures show a visible retry action', (
   assert.ok(ui.includes("Dashboard '+(state.portal==='owner'?'Owner':'Admin')+' belum dapat dimuat"));
   assert.ok(ui.includes('Dashboard Admin belum dapat dimuat')) || assert.ok(ui.includes('Dashboard Owner belum dapat dimuat'));
   assert.ok(ui.includes('Ulangi memuat dashboard'));
-  assert.ok(ui.includes("if(state.page==='admin'||state.page==='owner')render();else{await refresh();if(state.page==='trade')await loadTradeMarket(true)}}"));
+  assert.ok(ui.includes("if(state.page==='admin'||state.page==='owner')render();else{await refresh();if(state.page==='trade'||state.page==='legacy-trade')await loadTradeMarket(true)}}"));
 });
