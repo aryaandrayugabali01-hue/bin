@@ -13,7 +13,7 @@ export function renderLegalPage(kind) {
     `:root{color-scheme:light;--bg:#eef5ff;--panel:#fff;--line:#dce8f6;--blue:#087fc9;--blue-dark:#075fae;--cyan:#11dff0;--text:#0b1e40;--muted:#627894}
 *{box-sizing:border-box}
 body{margin:0;background:linear-gradient(180deg,#eaf4ff 0%,#f8fbff 48%,#eef5ff 100%);color:var(--text);font:15px/1.72 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
-.top{width:100%;max-width:980px;margin:0 auto;padding:15px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.top{width:100%;max-width:none;margin:0 auto;padding:15px max(16px,calc((100vw - 980px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px;background:linear-gradient(110deg,#087fc9,#086bb8 65%,#075fae);color:#fff}
 .brand{display:flex;align-items:center;gap:12px;color:var(--text);text-decoration:none;font-weight:800;letter-spacing:2px}
 .brand img{display:block;width:158px;max-width:38vw;height:auto;object-fit:contain}
 .nav{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
@@ -34,6 +34,7 @@ body{margin:0;background:linear-gradient(180deg,#eaf4ff 0%,#f8fbff 48%,#eef5ff 1
 .section p{margin:0 0 12px;color:#344c6b}
 .section p:last-child{margin-bottom:0}
 .notice{margin-top:18px;padding:15px 18px;border:1px solid #cbeaf1;border-left:3px solid #11b9d4;background:#e9f9fc;color:#28556b;border-radius:0 12px 12px 0;font-size:13px}
+.notice a{color:#087fc9!important;text-decoration:underline;text-underline-offset:2px}
 .footer{max-width:900px;margin:0 auto;padding:0 20px 36px;color:#7186a2;font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .footer a{color:#087fc9;text-decoration:none}
 @media(max-width:680px){
