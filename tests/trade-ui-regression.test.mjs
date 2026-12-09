@@ -266,7 +266,7 @@ test('Trade asset selector shows four cards per row and pages through all seven 
 test('First approved deposit verifies account and synchronizes display name to registered account holder', () => {
   assert.match(worker, /UPDATE users SET display_name=CASE WHEN trim\(COALESCE\(account_name,''\)\)<>'' THEN account_name ELSE display_name END,is_verified=CASE WHEN trim\(COALESCE\(bank,''\)\)<>'' AND trim\(COALESCE\(account_number,''\)\)<>'' AND trim\(COALESCE\(account_name,''\)\)<>'' THEN 1 ELSE is_verified END/);
   assert.match(worker, /batch\[4\]\?\.meta\?\.changes > 0/);
-  assert.match(APP_HTML, /<small>NAMA AKUN<\/small>/);
+  assert.match(APP_HTML, /<small>IDENTITAS AKUN<\/small>/);
   assert.match(APP_HTML, /isVerified&&user\.account_name\?user\.account_name/);
 });
 
