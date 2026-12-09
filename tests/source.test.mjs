@@ -343,7 +343,7 @@ test('Admin invitation archive preserves history and disables code creation', ()
 });
 
 test('Header uses the full Biner wordmark and a working notification bell without a live ticker label', () => {
-  assert.match(APP_HTML, /class="nx-global-brand"[^>]*>[\s\S]*?src="\/biner-wordmark\.svg"/);
+  assert.match(APP_HTML, /class="nx-global-brand"[^>]*>[\s\S]*?src="\/brand\/biner-logo-dark-wide\.webp"/);
   assert.doesNotMatch(APP_HTML, /LIVE TICKER|nx-live-chip|id="live-status"/);
   assert.match(APP_HTML, /id="global-notification-slot"/);
   assert.match(APP_HTML, /aria-controls="global-notifications-root"/);
@@ -597,7 +597,7 @@ test('User login and registration use the new email/WhatsApp and Google authenti
 
 test('Landing and boot splash show only the BINER logo and neutral spinner on a solid white canvas', () => {
   assert.ok(APP_HTML.includes('id="nx-boot-splash"'));
-  assert.ok(APP_HTML.includes('class="nx-boot-logo" src="/favicon.svg" alt="BINER" width="64" height="64"'));
+  assert.ok(APP_HTML.includes('class="nx-boot-logo" src="/brand/biner-favicon.webp" alt="BINER" width="96" height="96"'));
   assert.ok(APP_HTML.includes('class="nx-boot-loader"'));
   assert.ok(APP_HTML.includes('<g fill="#087fc9">'));
   assert.ok(APP_HTML.includes('animation:nx-boot-spin 1s linear infinite!important'));
@@ -629,36 +629,49 @@ test('legacy transaction notes are normalized so historical mode labels do not a
   assert.doesNotMatch(worker, /Posisi trading simulasi|Biaya pembukaan posisi sandbox/);
 });
 
-test('BINER favicon, brand mark and PWA icon use the same artwork', async () => {
-  const favicon = await readFile(new URL('../public/favicon.svg', import.meta.url), 'utf8');
-  const faviconMarker = 'const FAVICON = `';
-  const start = worker.indexOf(faviconMarker);
-  const end = worker.indexOf('`;', start);
-  const fallback = worker.slice(start + faviconMarker.length, end >= 0 ? end : worker.indexOf('`;', start));
-  const normalizeSvg = value => String(value).replace(/\s+/g, '');
-  assert.ok(start >= 0, 'Worker fallback favicon must exist');
-  assert.equal(normalizeSvg(fallback), normalizeSvg(favicon));
+test('BINER favicon, profile mark and PWA icon use the same optimized WebP artwork', async () => {
+  const favicon = await readFile(new URL('../public/brand/biner-favicon.webp', import.meta.url));
+  const brand = await import('../src/static-assets-brand.js');
+  const entry = brand.STATIC_ASSETS_BRAND['/brand/biner-favicon.webp'];
+  assert.equal(favicon.subarray(0, 4).toString('ascii'), 'RIFF');
+  assert.equal(favicon.subarray(8, 12).toString('ascii'), 'WEBP');
+  assert.deepEqual(favicon, Buffer.from(entry.data, 'base64'));
+  assert.equal(entry.type, 'image/webp');
+  assert.match(worker, /Response\.redirect\(new URL\('\/brand\/biner-favicon\.webp', url\), 301\)/);
+  assert.match(worker, /src: '\/brand\/biner-favicon\.webp', sizes: '96x96', type: 'image\/webp'/);
+  assert.match(APP_HTML, /class="nx-profile-logo"><img src="\/brand\/biner-favicon\.webp"/);
   assert.doesNotMatch(APP_HTML, /<symbol id="nx-logo-mark"|<symbol id="nx-logo-lockup"|<use href="#nx-logo-/);
-  for (const color of ['#23c4cb','#1fa544','#e40035']) assert.ok(favicon.includes(color), 'favicon brand color ' + color);
-  assert.ok(worker.includes("src: '/favicon.svg'"));
-  assert.ok(worker.includes("type: 'image/svg+xml'"));
 });
 
-test('Cloudflare Worker serves all branded static assets from isolated source modules', async () => {
+test('Cloudflare Worker serves coin and BINER WebP assets from isolated source modules', async () => {
   const config = JSON.parse(await readFile(new URL('../wrangler.jsonc', import.meta.url), 'utf8'));
   assert.equal(config.assets, undefined);
   const core = await import('../src/static-assets-core.js');
   const extra = await import('../src/static-assets-extra.js');
+  const brand = await import('../src/static-assets-brand.js');
   for (const symbol of ['bnb','btc','eth','paxg','sol','xrp','usdt']) {
     const asset = core.STATIC_ASSETS_CORE['/coins/' + symbol + '.svg'] || extra.STATIC_ASSETS_EXTRA['/coins/' + symbol + '.svg'];
     assert.equal(asset?.type, 'image/svg+xml', symbol + ' public logo exists');
     assert.ok(asset.data.length > 20, symbol + ' asset contains data');
   }
-  for (const path of ['/biner-mark.svg','/biner-wordmark.svg','/biner-wordmark-dark.svg','/favicon.svg','/hero/biner-landing-hero.svg','/hero/1795070629700.webp','/run-block/assets/list.svg']) {
+  const brandPaths = [
+    '/brand/biner-favicon.webp',
+    '/brand/biner-logo-dark.webp',
+    '/brand/biner-logo-light.webp',
+    '/brand/biner-logo-dark-wide.webp',
+    '/brand/biner-logo-light-wide.webp'
+  ];
+  for (const path of brandPaths) {
+    const asset = brand.STATIC_ASSETS_BRAND[path];
+    assert.equal(asset?.type, 'image/webp', 'missing WebP brand asset ' + path);
+    const stored = await readFile(new URL('../public' + path, import.meta.url));
+    assert.deepEqual(stored, Buffer.from(asset.data, 'base64'), path + ' public bytes match Worker bundle');
+  }
+  for (const path of ['/hero/biner-landing-hero.svg','/hero/1795070629700.webp','/run-block/assets/list.svg']) {
     const asset = core.STATIC_ASSETS_CORE[path] || extra.STATIC_ASSETS_EXTRA[path];
     assert.ok(asset, 'missing bundled asset ' + path);
   }
-  assert.match(worker, /STATIC_ASSETS_CORE\[url\.pathname\] \|\| STATIC_ASSETS_EXTRA\[url\.pathname\]/);
+  assert.match(worker, /STATIC_ASSETS_BRAND\[url\.pathname\] \|\| STATIC_ASSETS_CORE\[url\.pathname\] \|\| STATIC_ASSETS_EXTRA\[url\.pathname\]/);
 });
 
 test('Owner transaction activity renders an approved-time spreadsheet with city and IP columns', () => {

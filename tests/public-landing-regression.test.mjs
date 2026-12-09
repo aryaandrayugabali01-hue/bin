@@ -59,7 +59,7 @@ test('landing canvas and responsive styles are scoped to the public landing rout
 
 test('landing, authentication, privacy and terms share the same public header and footer', () => {
   assert.ok(landing.includes('PUBLIC_HEADER_HTML') && landing.includes('PUBLIC_FOOTER_HTML'));
-  assert.ok(PUBLIC_HEADER_HTML.includes('src="/biner-wordmark-dark.svg"'));
+  assert.ok(PUBLIC_HEADER_HTML.includes('src="/brand/biner-logo-dark-wide.webp"'));
   assert.ok(PUBLIC_HEADER_HTML.includes('href="/?auth=login"') && PUBLIC_HEADER_HTML.includes('href="/?auth=register"'));
   assert.ok(PUBLIC_FOOTER_HTML.includes('href="/privacy"') && PUBLIC_FOOTER_HTML.includes('href="/terms"'));
   const authStart=source.indexOf('function authView(){');
@@ -69,7 +69,7 @@ test('landing, authentication, privacy and terms share the same public header an
   for(const page of ['privacy','terms']){
     const html=renderLegalPage(page);
     assert.ok(html.includes(PUBLIC_HEADER_HTML) && html.includes(PUBLIC_FOOTER_HTML));
-    assert.ok(html.includes('href="/favicon.svg"'));
+    assert.ok(html.includes('href="/brand/biner-favicon.webp"'));
   }
   assert.equal((PUBLIC_SHELL_CSS.match(/\.nx-public-topbar\{/g)||[]).length,2);
   assert.equal((PUBLIC_SHELL_CSS.match(/\.nx-public-footer\{/g)||[]).length,2);
@@ -104,10 +104,10 @@ test('footer restores the previous marketing description instead of the sandbox 
 
 
 test('public landing and legal pages use the same branded blue header and footer', () => {
-  assert.ok(PUBLIC_HEADER_HTML.includes('src="/biner-wordmark-dark.svg"'));
-  assert.ok(PUBLIC_FOOTER_HTML.includes('src="/biner-wordmark-dark.svg"'));
-  assert.ok(PUBLIC_SHELL_CSS.includes('linear-gradient(110deg,#087fc9'));
-  assert.ok(PUBLIC_SHELL_CSS.includes('linear-gradient(180deg,#087fc9'));
+  assert.ok(PUBLIC_HEADER_HTML.includes('src="/brand/biner-logo-dark-wide.webp"'));
+  assert.ok(PUBLIC_FOOTER_HTML.includes('src="/brand/biner-logo-dark-wide.webp"'));
+  assert.ok(PUBLIC_SHELL_CSS.includes('linear-gradient(110deg,#050a11,#0b1722 65%,#02060b'));
+  assert.ok(PUBLIC_SHELL_CSS.includes('linear-gradient(180deg,#07111d,#030811 37%,#020407'));
 });
 
 test('public landing and auth screens share the mobile canvas without conflicting max widths', () => {
