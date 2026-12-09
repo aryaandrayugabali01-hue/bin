@@ -14,11 +14,10 @@ test('every supported Home market asset has a real local SVG logo', async () => 
   }
 });
 
-test('Home market, ticker and portfolio render self-hosted coin logos', () => {
+test('Simulator favorite instruments use self-hosted coin logos', () => {
   assert.match(APP_HTML, /function coinLogo\(symbol,className=/);
-  assert.ok(APP_HTML.includes("coinLogo(symbol,'nx-token')"));
-  assert.ok(APP_HTML.includes("coinLogo(symbol,'nx-ticker-icon')"));
-  assert.ok(APP_HTML.includes("coinLogo('USDT','nx-inline-coin')"));
+  for (const symbol of ['BTC','ETH','PAXG','BNB']) assert.ok(APP_HTML.includes("coinLogo('" + symbol + "','nx-token')"), symbol + ' favorite logo');
+  assert.ok(APP_HTML.includes("coinLogo(item[0],'nx-trade-asset-logo')"));
   assert.ok(APP_HTML.includes('src="/coins/'));
 });
 
