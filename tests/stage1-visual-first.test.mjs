@@ -206,3 +206,18 @@ test('Desktop viewport releases the mobile-only 430px canvas and restores respon
   }
   assert.match(ui, /@media\(max-width:760px\)/);
 });
+
+
+test('Public login and registration text retains readable contrast after shared shell CSS', () => {
+  const title = ui.indexOf('body.auth-screen.auth-user-screen #app .nx-public-auth-page .auth-user .title');
+  const labels = ui.indexOf('body.auth-screen.auth-user-screen #app .nx-public-auth-page .auth-user .auth-form label');
+  const subtitle = ui.indexOf('body.auth-screen.auth-user-screen #app .nx-public-auth-page .auth-user .auth-subtitle');
+  const shell = ui.indexOf('PUBLIC_SHELL_CSS}');
+  assert.ok(title > shell, 'auth title override follows public shell CSS');
+  assert.ok(labels > shell, 'auth label override follows public shell CSS');
+  assert.ok(subtitle > shell, 'auth subtitle override follows public shell CSS');
+  assert.match(ui.slice(title, title + 180), /color:#0b1e40!important/);
+  assert.match(ui.slice(labels, labels + 200), /color:#244261!important/);
+  assert.match(ui.slice(subtitle, subtitle + 190), /color:#536985!important/);
+  assert.match(ui, /auth-google/);
+});
