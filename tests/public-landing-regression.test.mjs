@@ -132,11 +132,11 @@ test('footer restores the previous marketing description instead of the sandbox 
 });
 
 
-test('public landing and legal pages use the same branded blue header and footer', () => {
+test('public landing and legal pages use the same metallic navy header and footer', () => {
   assert.ok(PUBLIC_HEADER_HTML.includes(PUBLIC_BRAND_HTML));
   assert.ok(PUBLIC_FOOTER_HTML.includes(PUBLIC_BRAND_HTML));
-  assert.ok(PUBLIC_SHELL_CSS.includes('linear-gradient(110deg,#050a11,#0b1722 65%,#02060b'));
-  assert.ok(PUBLIC_SHELL_CSS.includes('linear-gradient(180deg,#07111d,#030811 37%,#020407'));
+  assert.ok(PUBLIC_SHELL_CSS.includes('linear-gradient(112deg,#04172f 0%,#0a2b4d 20%,#17436b 42%,#0b2e53 63%,#061d3a 84%,#031329 100%)'));
+  assert.ok(PUBLIC_SHELL_CSS.includes('radial-gradient(ellipse at 50% 0%,rgba(81,143,197,.22),transparent 54%),linear-gradient(180deg,#0b2e53 0%,#082347 36%,#051a35 72%,#031329 100%)'));
 });
 
 test('public landing and auth screens share the mobile canvas without conflicting max widths', () => {
