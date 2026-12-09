@@ -112,9 +112,9 @@ test('public landing and legal pages use the same branded blue header and footer
 
 test('public landing and auth screens share the mobile canvas without conflicting max widths', () => {
   assert.ok(source.includes('body.landing-screen #app{width:min(100%,430px)!important;max-width:430px!important'));
-  assert.ok(source.includes('body.auth-screen:not(.landing-screen) #app{'));
-  assert.ok(source.includes('width:min(100%,430px)!important;'));
-  assert.ok(source.includes('padding:20px 14px calc(28px + env(safe-area-inset-bottom))!important'));
-  assert.ok(source.includes('display:flex!important;'));
-  assert.ok(source.includes('flex-direction:column;'));
+  assert.ok(PUBLIC_SHELL_CSS.includes('body.auth-screen:not(.landing-screen) #app{'));
+  assert.ok(PUBLIC_SHELL_CSS.includes('width:100%!important;max-width:none!important'));
+  assert.ok(PUBLIC_SHELL_CSS.includes('nx-public-auth-main'));
+  assert.ok(PUBLIC_SHELL_CSS.includes('padding:24px 14px calc(28px + env(safe-area-inset-bottom))'));
+  assert.ok(PUBLIC_SHELL_CSS.includes('display:flex;flex-direction:column;width:100%;min-height:100svh'));
 });
