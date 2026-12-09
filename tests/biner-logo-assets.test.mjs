@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { APP_HTML } from '../src/ui.js';
-import { PUBLIC_HEADER_HTML, PUBLIC_FOOTER_HTML } from '../src/public-shell.js';
+import { PUBLIC_HEADER_HTML, PUBLIC_FOOTER_HTML, PUBLIC_BRAND_HTML } from '../src/public-shell.js';
 import { STATIC_ASSETS_BRAND } from '../src/static-assets-brand.js';
 
 const names = [
@@ -31,13 +31,14 @@ test('five BINER WebP assets are stored and served identically by the Worker', a
 test('app, login, and loading screens use the new BINER brand assets', () => {
   assert.match(APP_HTML, /href="\/brand\/biner-favicon\.webp"/);
   assert.match(APP_HTML, /src="\/brand\/biner-favicon\.webp"/);
-  assert.match(APP_HTML, /src="\/brand\/biner-logo-dark-wide\.webp"/);
-  assert.match(APP_HTML, /biner-logo-light-wide\.webp/);
+  assert.match(APP_HTML, /class="nx-brand-symbol" src="\/brand\/biner-favicon\.webp\?v=20261209-04"/);
+  assert.match(APP_HTML, /ONE DECISION, MAXIMUM POTENTIAL/);
   assert.doesNotMatch(APP_HTML, /\/biner-wordmark(?:-dark)?\.svg|\/biner-mark\.svg|href="\/favicon\.svg"/);
 });
 
 test('public header and footer use the same local BINER logo', () => {
-  assert.match(PUBLIC_HEADER_HTML, /\/brand\/biner-logo-dark-wide\.webp/);
-  assert.match(PUBLIC_FOOTER_HTML, /\/brand\/biner-logo-dark-wide\.webp/);
-  assert.match(PUBLIC_FOOTER_HTML, /ONE DECISION, MAXIMUM POTENTIAL/);
+  assert.ok(PUBLIC_HEADER_HTML.includes(PUBLIC_BRAND_HTML));
+  assert.ok(PUBLIC_FOOTER_HTML.includes(PUBLIC_BRAND_HTML));
+  assert.ok(PUBLIC_BRAND_HTML.includes("/brand/biner-favicon.webp?v=20261209-04"));
+  assert.match(PUBLIC_BRAND_HTML, /ONE DECISION, MAXIMUM POTENTIAL/);
 });
