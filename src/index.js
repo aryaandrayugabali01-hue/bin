@@ -597,24 +597,311 @@ async function authBlocked(env, key) {
   const row = await env.DB.prepare('SELECT blocked_until FROM auth_attempts WHERE key=?').bind(key).first();
   return Number(row?.blocked_until || 0) > Math.floor(Date.now() / 1000);
 }
+
+const DIPAY_BASE_URL = 'https://www.dipayuk.com/api';
+const DIPAY_CALLBACK_URL = 'https://biner.my.id/api/dipay/callback';
+
+function dipayMode(env) {
+  const mode = String(env.DIPAY_MODE || 'sandbox').trim().toLowerCase();
+  if (mode !== 'sandbox' && mode !== 'live') throw Object.assign(new Error('DIPAY_MODE harus sandbox atau live.'), { status: 503, code: 'DIPAY_MODE_INVALID' });
+  return mode;
+}
+function dipayApiKey(env, sandbox) {
+  const key = String(sandbox ? env.DIPAY_SANDBOX_API_KEY || '' : env.DIPAY_API_KEY || '').trim();
+  if (!key) throw Object.assign(new Error(sandbox ? 'API key sandbox Dipay belum dipasang pada Worker Secret.' : 'API key produksi Dipay belum dipasang pada Worker Secret.'), { status: 503, code: 'DIPAY_CREDENTIALS_MISSING' });
+  if (sandbox ? !/^dps_[A-Za-z0-9]+$/.test(key) : !/^dp_[A-Za-z0-9]+$/.test(key)) {
+    throw Object.assign(new Error('Format API key Dipay tidak sesuai dengan mode yang dipilih.'), { status: 503, code: 'DIPAY_CREDENTIALS_INVALID' });
+  }
+  return key;
+}
+async function dipayGet(env, endpoint, params, sandbox) {
+  const key = dipayApiKey(env, sandbox);
+  const url = new URL(DIPAY_BASE_URL + endpoint);
+  url.searchParams.set('apikey', key);
+  for (const [name, value] of Object.entries(params || {})) {
+    if (value !== undefined && value !== null && String(value) !== '') url.searchParams.set(name, String(value));
+  }
+  let response;
+  try {
+    response = await fetch(url.toString(), {
+      method: 'GET',
+      headers: { 'Accept': 'application/json' },
+      cache: 'no-store',
+      signal: AbortSignal.timeout(12000)
+    });
+  } catch (error) {
+    throw Object.assign(new Error('Dipay tidak dapat dihubungi. Coba kembali beberapa saat lagi.'), { status: 502, code: 'DIPAY_UNAVAILABLE' });
+  }
+  let data;
+  try { data = await response.json(); }
+  catch { throw Object.assign(new Error('Respons Dipay bukan JSON yang valid.'), { status: 502, code: 'DIPAY_INVALID_RESPONSE' }); }
+  if (!response.ok || (data && typeof data === 'object' && data.error)) {
+    const providerMessage = String(data && data.error || 'Dipay menolak permintaan.').slice(0, 240);
+    throw Object.assign(new Error(providerMessage), { status: response.status >= 400 && response.status < 500 ? 400 : 502, code: 'DIPAY_API_ERROR' });
+  }
+  return data;
+}
+function dipayHex(bytes) {
+  return Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+async function dipaySignature(rawBody, key) {
+  const imported = await crypto.subtle.importKey('raw', new TextEncoder().encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return dipayHex(await crypto.subtle.sign('HMAC', imported, new TextEncoder().encode(rawBody)));
+}
+function dipayConstantTimeHexEqual(expected, received) {
+  const a = String(expected || '').trim().toLowerCase();
+  const b = String(received || '').trim().toLowerCase();
+  if (!/^[a-f0-9]{64}$/.test(a) || !/^[a-f0-9]{64}$/.test(b)) return false;
+  let mismatch = 0;
+  for (let i = 0; i < 64; i++) mismatch |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return mismatch === 0;
+}
+function dipayTrustedUrl(value) {
+  try {
+    const parsed = new URL(String(value || ''));
+    return parsed.protocol === 'https:' && parsed.hostname === 'www.dipayuk.com' ? parsed.toString() : '';
+  } catch { return ''; }
+}
+function dipaySafeInvoice(row) {
+  return {
+    id: row.id,
+    invoiceId: row.provider_invoice_id,
+    ref: row.provider_ref,
+    status: row.provider_status,
+    amount: Number(row.amount_units || 0),
+    total: Number(row.provider_total_units || 0),
+    uniqueCode: Number(row.provider_unique_code || 0),
+    fee: Number(row.provider_fee_units || 0),
+    net: Number(row.provider_net_units || 0),
+    feeBy: row.provider_fee_by,
+    qrisType: row.provider_qris_type,
+    qris: row.provider_qris_payload,
+    qrisImage: row.provider_qris_image,
+    payUrl: row.provider_pay_url,
+    expiresAt: row.provider_expires_at,
+    sandbox: Number(row.provider_sandbox) === 1,
+    walletCredited: Boolean(row.provider_credited_at)
+  };
+}
+function validateDipayPayment(row, payment) {
+  if (!row || !payment || typeof payment !== 'object') throw Object.assign(new Error('Tagihan Dipay tidak ditemukan.'), { status: 404, code: 'DIPAY_INVOICE_NOT_FOUND' });
+  const sandbox = payment.sandbox === true;
+  if (String(payment.id || '') !== String(row.provider_invoice_id || '') ||
+      String(payment.ref || '') !== String(row.provider_ref || '') ||
+      Number(payment.amount) !== Number(row.amount_units) ||
+      Number(payment.total) !== Number(row.provider_total_units) ||
+      sandbox !== (Number(row.provider_sandbox) === 1)) {
+    throw Object.assign(new Error('Data pembayaran Dipay tidak cocok dengan invoice Biner.'), { status: 409, code: 'DIPAY_PAYMENT_MISMATCH' });
+  }
+  if (String(payment.status || '').toLowerCase() !== 'paid') {
+    throw Object.assign(new Error('Status invoice Dipay belum paid.'), { status: 409, code: 'DIPAY_NOT_PAID' });
+  }
+}
+async function dipaySettleInvoice(env, row, payment, source) {
+  validateDipayPayment(row, payment);
+  const now = new Date().toISOString();
+  if (Number(row.provider_sandbox) === 1) {
+    const result = await env.DB.prepare(`UPDATE deposit_requests
+      SET provider_status='paid',provider_paid_at=?,provider_checked_at=?,review_note='Sandbox dibayar melalui simulasi Dipay; saldo produksi tidak dikreditkan'
+      WHERE id=? AND status='PENDING' AND provider_status='pending' AND provider_sandbox=1`)
+      .bind(now, now, row.id).run();
+    if (result.meta?.changes > 0) {
+      await env.DB.prepare(`INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json)
+        VALUES(?,NULL,'DIPAY_SANDBOX_PAID','DEPOSIT',?,?)`)
+        .bind(uuid(), row.id, JSON.stringify({ invoiceId: row.provider_invoice_id, ref: row.provider_ref, source, walletCredited: false })).run();
+    }
+    return { status: 'paid', sandbox: true, walletCredited: false, duplicate: !(result.meta?.changes > 0) };
+  }
+  const wallet = await env.DB.prepare("SELECT user_id FROM wallets WHERE user_id=? AND asset='IDR' LIMIT 1").bind(row.user_id).first();
+  if (!wallet) throw Object.assign(new Error('Wallet IDR tidak ditemukan; pembayaran belum dapat direkonsiliasi.'), { status: 503, code: 'DIPAY_WALLET_NOT_FOUND' });
+  const token = uuid();
+  const key = 'dipay-credit-' + String(row.provider_invoice_id).replace(/[^A-Za-z0-9._:-]/g, '').slice(0, 90);
+  const auditDetails = JSON.stringify({
+    provider: 'DIPAY', invoiceId: row.provider_invoice_id, ref: row.provider_ref,
+    amount: Number(row.amount_units), total: Number(row.provider_total_units),
+    fee: Number(row.provider_fee_units), net: Number(row.provider_net_units),
+    sandbox: false, source, creditToken: token
+  });
+  const batch = await env.DB.batch([
+    env.DB.prepare(`UPDATE deposit_requests
+      SET status='APPROVED',provider_status='paid',provider_paid_at=?,provider_checked_at=?,provider_credit_token=?,provider_credited_at=?,
+          reviewed_by=NULL,reviewed_at=?,review_note='Pembayaran QRIS Dipay terverifikasi otomatis'
+      WHERE id=? AND status='PENDING' AND provider_status='pending' AND provider_sandbox=0
+        AND provider_invoice_id=? AND provider_ref=? AND amount_units=? AND provider_total_units=?`)
+      .bind(now, now, token, now, now, row.id, row.provider_invoice_id, row.provider_ref, row.amount_units, row.provider_total_units),
+    env.DB.prepare(`UPDATE wallets SET available_units=available_units+?,updated_at=?
+      WHERE user_id=? AND asset='IDR'
+        AND EXISTS(SELECT 1 FROM deposit_requests WHERE id=? AND status='APPROVED' AND provider_credit_token=? AND provider_sandbox=0)`)
+      .bind(row.amount_units, now, row.user_id, row.id, token),
+    env.DB.prepare(`INSERT INTO ledger(id,user_id,asset,event_type,available_delta,reference_type,reference_id,idempotency_key,note)
+      SELECT ?,?,'IDR','DEPOSIT_CREDIT',?,'DEPOSIT',?,?,?
+      WHERE changes()=1 AND EXISTS(SELECT 1 FROM deposit_requests WHERE id=? AND provider_credit_token=? AND status='APPROVED')
+      ON CONFLICT(user_id,idempotency_key) DO NOTHING`)
+      .bind(uuid(), row.user_id, row.amount_units, row.id, key, 'Deposit QRIS Dipay terverifikasi', row.id, token),
+    env.DB.prepare(`UPDATE users SET display_name=CASE WHEN trim(COALESCE(account_name,''))<>'' THEN account_name ELSE display_name END,
+      is_verified=CASE WHEN trim(COALESCE(bank,''))<>'' AND trim(COALESCE(account_number,''))<>'' AND trim(COALESCE(account_name,''))<>'' THEN 1 ELSE is_verified END,
+      updated_at=? WHERE id=? AND EXISTS(SELECT 1 FROM ledger WHERE user_id=? AND reference_type='DEPOSIT' AND reference_id=? AND event_type='DEPOSIT_CREDIT' AND idempotency_key=?)`)
+      .bind(now, row.user_id, row.user_id, row.id, key),
+    env.DB.prepare(`INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json)
+      SELECT ?,NULL,'DIPAY_DEPOSIT_CREDITED','DEPOSIT',?,?
+      WHERE EXISTS(SELECT 1 FROM ledger WHERE user_id=? AND reference_type='DEPOSIT' AND reference_id=? AND event_type='DEPOSIT_CREDIT' AND idempotency_key=?)`)
+      .bind(uuid(), row.id, auditDetails, row.user_id, row.id, key)
+  ]);
+  if (!(batch[0]?.meta?.changes > 0)) {
+    const current = await env.DB.prepare('SELECT provider_status,provider_credited_at FROM deposit_requests WHERE id=?').bind(row.id).first();
+    if (current?.provider_status === 'paid') return { status: 'paid', sandbox: false, walletCredited: Boolean(current.provider_credited_at), duplicate: true };
+    throw Object.assign(new Error('Invoice tidak lagi berstatus pending atau sudah diproses.'), { status: 409, code: 'DIPAY_ALREADY_PROCESSED' });
+  }
+  if (!(batch[1]?.meta?.changes > 0) || !(batch[2]?.meta?.changes > 0) || !(batch[3]?.meta?.changes > 0) || !(batch[4]?.meta?.changes > 0)) {
+    throw Object.assign(new Error('Pembayaran terkonfirmasi tetapi pencatatan ledger belum lengkap. Perlu rekonsiliasi Owner.'), { status: 503, code: 'DIPAY_LEDGER_RECONCILIATION_REQUIRED' });
+  }
+  return { status: 'paid', sandbox: false, walletCredited: true, duplicate: false };
+}
+async function dipayCallback(request, env) {
+  if (request.method !== 'POST') return fail('Callback Dipay hanya menerima POST.', 405, 'METHOD_NOT_ALLOWED');
+  const rawBody = await request.text();
+  if (!rawBody || rawBody.length > 65536) return fail('Payload callback Dipay kosong atau terlalu besar.', 400, 'DIPAY_INVALID_CALLBACK');
+  let payment;
+  try { payment = JSON.parse(rawBody); }
+  catch { return fail('Payload callback Dipay bukan JSON valid.', 400, 'DIPAY_INVALID_CALLBACK'); }
+  if (payment && payment.event === 'test') return json({ ok: true, received: true, event: 'test' });
+  if (!payment || payment.event !== 'invoice.paid') return json({ ok: true, received: true, ignored: true });
+  const sandbox = payment.sandbox === true;
+  let key;
+  try { key = dipayApiKey(env, sandbox); }
+  catch (error) { return fail(error.message, 503, error.code || 'DIPAY_CREDENTIALS_MISSING'); }
+  const signature = request.headers.get('X-Dipay-Signature') || '';
+  const expected = await dipaySignature(rawBody, key);
+  if (!dipayConstantTimeHexEqual(expected, signature)) return fail('Signature callback Dipay tidak valid.', 401, 'DIPAY_SIGNATURE_INVALID');
+  const row = await env.DB.prepare(`SELECT * FROM deposit_requests WHERE provider_name='DIPAY' AND provider_invoice_id=? AND provider_ref=? LIMIT 1`)
+    .bind(String(payment.id || ''), String(payment.ref || '')).first();
+  if (!row) return fail('Invoice Dipay tidak ditemukan pada Biner.', 404, 'DIPAY_INVOICE_NOT_FOUND');
+  try {
+    const result = await dipaySettleInvoice(env, row, payment, 'WEBHOOK');
+    return json({ ok: true, received: true, event: 'invoice.paid', invoiceId: row.provider_invoice_id, ...result });
+  } catch (error) {
+    return fail(error.message || 'Callback Dipay gagal diproses.', Number(error.status) || 409, error.code || 'DIPAY_CALLBACK_FAILED');
+  }
+}
+async function dipayCreateInvoice(env, body, user, request) {
+  const mode = dipayMode(env);
+  const sandbox = mode === 'sandbox';
+  const amount = parseAssetUnits(body.amount, 'IDR');
+  if (amount < 2000000) throw Object.assign(new Error('Nominal minimum deposit Rp2.000.000.'), { status: 400, code: 'DEPOSIT_MINIMUM' });
+  const feeBy = String(env.DIPAY_FEE_BY || 'customer').trim().toLowerCase();
+  const qrisType = String(env.DIPAY_QRIS_TYPE || 'qris').trim().toLowerCase();
+  if (!['merchant', 'customer'].includes(feeBy)) throw Object.assign(new Error('DIPAY_FEE_BY harus merchant atau customer.'), { status: 503, code: 'DIPAY_CONFIGURATION_INVALID' });
+  if (!['qris', 'qris_custom'].includes(qrisType)) throw Object.assign(new Error('DIPAY_QRIS_TYPE harus qris atau qris_custom.'), { status: 503, code: 'DIPAY_CONFIGURATION_INVALID' });
+  const note = String(body.referenceNote || 'Deposit Biner').trim().slice(0, 120) || 'Deposit Biner';
+  const bank = String(body.bank || '').trim().slice(0, 60);
+  const accountNumber = String(body.accountNumber || '').replace(/\s/g, '').slice(0, 40);
+  const accountName = String(body.accountName || '').trim().slice(0, 80);
+  const bankRow = await env.DB.prepare('SELECT bank,account_number,account_name FROM users WHERE id=?').bind(user.id).first();
+  const firstBinding = !bankRow?.account_number;
+  if (firstBinding && (!bank || accountNumber.length < 5 || accountName.length < 2)) throw Object.assign(new Error('Bank, nomor rekening, dan nama pemilik wajib diisi pada deposit pertama.'), { status: 400, code: 'BANK_ACCOUNT_REQUIRED' });
+  const localId = uuid();
+  const ref = 'BNR-' + localId.replace(/-/g, '').toUpperCase();
+  const ticket = await beginIdempotency(env, user.id, 'dipay-invoice', request, {
+    amount, ref, feeBy, qrisType, note, bank, accountNumber, accountName, sandbox
+  });
+  if (ticket.response) return ticket.response;
+  try {
+    const invoice = await dipayGet(env, '/create', {
+      amount, ref, note, callback_url: DIPAY_CALLBACK_URL, fee_by: feeBy, qris_type: qrisType
+    }, sandbox);
+    const invoiceId = String(invoice && invoice.id || '');
+    const responseRef = String(invoice && invoice.ref || '');
+    const total = Number(invoice && invoice.total);
+    const fee = Number(invoice && invoice.fee || 0);
+    const net = Number(invoice && invoice.net || 0);
+    const uniqueCode = Number(invoice && invoice.unique_code || 0);
+    const qrisImage = dipayTrustedUrl(invoice && invoice.qris_image);
+    const payUrl = dipayTrustedUrl(invoice && invoice.pay_url);
+    const expiresAt = String(invoice && invoice.expires_at || '');
+    if (!/^[A-Za-z0-9_-]{6,100}$/.test(invoiceId) || responseRef !== ref ||
+        Number(invoice.amount) !== amount || !Number.isSafeInteger(total) || total < amount ||
+        !Number.isSafeInteger(fee) || fee < 0 || !Number.isSafeInteger(net) || net < 0 ||
+        !Number.isSafeInteger(uniqueCode) || uniqueCode < 0 || !qrisImage || !payUrl ||
+        !Number.isFinite(Date.parse(expiresAt)) || (invoice.status !== 'pending') ||
+        Boolean(invoice.sandbox) !== sandbox) {
+      throw Object.assign(new Error('Respons pembuatan tagihan Dipay tidak sesuai kontrak atau identitas invoice.'), { status: 502, code: 'DIPAY_INVALID_INVOICE_RESPONSE' });
+    }
+    const now = new Date().toISOString();
+    const result = {
+      ok: true, id: localId, invoiceId, ref, status: 'pending', amount, total,
+      uniqueCode, fee, net, feeBy, qrisType: String(invoice.qris_type || qrisType),
+      qris: String(invoice.qris || '').slice(0, 4000), qrisImage, payUrl,
+      expiresAt, sandbox, walletCredited: false
+    };
+    const auditDetails = {
+      provider: 'DIPAY', invoiceId, ref, amount, total, fee, net, feeBy,
+      qrisType: result.qrisType, sandbox, request: auditRequestContext(request)
+    };
+    const statements = [];
+    if (firstBinding) statements.push(env.DB.prepare("UPDATE users SET bank=?,account_number=?,account_name=?,is_verified=0,updated_at=? WHERE id=? AND (account_number IS NULL OR account_number='')").bind(bank, accountNumber, accountName, now, user.id));
+    statements.push(env.DB.prepare(`INSERT INTO deposit_requests(
+      id,user_id,asset,amount_units,reference_note,status,method,proof_data_url,provider_name,provider_invoice_id,provider_ref,
+      provider_status,provider_total_units,provider_unique_code,provider_fee_units,provider_net_units,provider_fee_by,
+      provider_qris_type,provider_qris_payload,provider_qris_image,provider_pay_url,provider_expires_at,provider_checked_at,provider_sandbox
+    ) VALUES(?,?,'IDR',?,?,'PENDING','DIPAY_QRIS',NULL,'DIPAY',?,?, 'pending',?,?,?,?,?,?,?,?,?,?,?,?,?)`)
+      .bind(localId, user.id, amount, note, invoiceId, ref, total, uniqueCode, fee, net, feeBy, result.qrisType, result.qris, qrisImage, payUrl, expiresAt, now, sandbox ? 1 : 0));
+    statements.push(env.DB.prepare(`UPDATE idempotency_requests SET status='COMPLETED',response_json=?,completed_at=?
+      WHERE user_id=? AND operation='dipay-invoice' AND idempotency_key=? AND status='PROCESSING'
+        AND EXISTS(SELECT 1 FROM deposit_requests WHERE id=? AND user_id=? AND provider_invoice_id=?)`)
+      .bind(JSON.stringify(result), now, user.id, ticket.key, localId, user.id, invoiceId));
+    statements.push(env.DB.prepare(`INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json)
+      SELECT ?,?,'DIPAY_INVOICE_CREATED','DEPOSIT',?,?
+      WHERE EXISTS(SELECT 1 FROM deposit_requests WHERE id=? AND user_id=? AND provider_invoice_id=?)`)
+      .bind(uuid(), user.id, localId, JSON.stringify(auditDetails), localId, user.id, invoiceId));
+    const batch = await env.DB.batch(statements);
+    if (!(batch[statements.length - 2]?.meta?.changes > 0) || !(batch[statements.length - 1]?.meta?.changes > 0)) {
+      throw Object.assign(new Error('Tagihan Dipay dibuat tetapi pencatatan database belum lengkap. Perlu rekonsiliasi berdasarkan referensi ' + ref + '.'), { status: 503, code: 'DIPAY_INVOICE_RECONCILIATION_REQUIRED' });
+    }
+    return json(result, 201);
+  } catch (error) {
+    await releaseIdempotency(env, user.id, ticket);
+    throw error;
+  }
+}
+async function dipayInvoiceStatus(env, row) {
+  const now = new Date().toISOString();
+  if (row.provider_status === 'pending' && (!row.provider_checked_at || Date.now() - Date.parse(row.provider_checked_at) > 15000)) {
+    await env.DB.prepare('UPDATE deposit_requests SET provider_checked_at=? WHERE id=? AND provider_status=\'pending\'').bind(now, row.id).run();
+    const sandbox = Number(row.provider_sandbox) === 1;
+    const status = await dipayGet(env, '/status', { id: row.provider_invoice_id }, sandbox);
+    if (String(status.id || '') !== String(row.provider_invoice_id) ||
+        String(status.ref || '') !== String(row.provider_ref) ||
+        Number(status.amount) !== Number(row.amount_units) ||
+        Number(status.total) !== Number(row.provider_total_units) ||
+        Boolean(status.sandbox) !== sandbox) {
+      throw Object.assign(new Error('Respons status Dipay tidak cocok dengan invoice Biner.'), { status: 502, code: 'DIPAY_STATUS_MISMATCH' });
+    }
+    const state = String(status.status || '').toLowerCase();
+    if (state === 'paid') {
+      await dipaySettleInvoice(env, row, status, 'STATUS_API');
+    } else if (state === 'expired') {
+      await env.DB.prepare(`UPDATE deposit_requests SET provider_status='expired',provider_checked_at=?,review_note='Tagihan QRIS Dipay kedaluwarsa'
+        WHERE id=? AND status='PENDING' AND provider_status='pending'`).bind(new Date().toISOString(), row.id).run();
+    } else if (state !== 'pending') {
+      throw Object.assign(new Error('Status invoice Dipay tidak dikenal.'), { status: 502, code: 'DIPAY_STATUS_INVALID' });
+    }
+  }
+  const fresh = await env.DB.prepare('SELECT * FROM deposit_requests WHERE id=? AND user_id=? LIMIT 1').bind(row.id, row.user_id).first();
+  return dipaySafeInvoice(fresh || row);
+}
+function dipayIntegrationStatus(env) {
+  const mode = String(env.DIPAY_MODE || 'sandbox').trim().toLowerCase();
+  const ready = mode === 'live' ? Boolean(env.DIPAY_API_KEY) : Boolean(env.DIPAY_SANDBOX_API_KEY);
+  return { ...INTEGRATION_STATUS, depositProvider: ready ? (mode === 'live' ? 'DIPAY_QRIS_LIVE_READY' : 'DIPAY_QRIS_SANDBOX_READY') : 'NOT_CONFIGURED' };
+}
+
 async function routeApi(request, env, ctx) {
   const url = new URL(request.url);
   let path = url.pathname;
   if (path === '/api/trade/open') path = '/api/trading/open';
   const method = request.method.toUpperCase();
 
-  if (path === '/api/dipay/callback') {
-    if (method !== 'POST') return fail('Callback Dipay hanya menerima POST.', 405, 'METHOD_NOT_ALLOWED');
-    const callbackBody = await readJson(request);
-    // Dipay's dashboard connectivity check sends event="test". Acknowledge it
-    // without touching the wallet, ledger, or deposit state.
-    if (callbackBody && callbackBody.event === 'test') {
-      return json({ ok: true, received: true, event: 'test' }, 200);
-    }
-    // Payment notifications remain fail-closed until their production
-    // signature, invoice reference, amount, and currency contract is verified.
-    return json({ ok: false, error: { code: 'DIPAY_CALLBACK_NOT_CONFIGURED', message: 'Verifikasi notifikasi pembayaran belum dikonfigurasi. Tidak ada saldo yang diubah.' } }, 503);
-  }
+  if (path === '/api/dipay/callback') return await dipayCallback(request, env);
 
   if (path === '/api/auth/google/start' && method === 'GET') {
     try { return await beginGoogleLogin(request, env); }
@@ -668,10 +955,10 @@ async function routeApi(request, env, ctx) {
 
   if (path === '/api/health' && method === 'GET') {
     const row = await env.DB.prepare('SELECT 1 AS ok').first();
-    return json({ ok: true, service: 'Biner', database: row?.ok === 1, mode: 'SANDBOX_TRADING', realExecution: false, integrations: INTEGRATION_STATUS });
+    return json({ ok: true, service: 'Biner', database: row?.ok === 1, mode: 'SANDBOX_TRADING', realExecution: false, integrations: dipayIntegrationStatus(env) });
   }
   if (path === '/api/config' && method === 'GET') {
-    return json({ ok: true, brand: 'BINER', app: 'Biner', assets: ASSETS, maxLeverage: 160, leverageOptions: LEVERAGE_OPTIONS, sandbox: true, realExecution: false, integrations: INTEGRATION_STATUS });
+    return json({ ok: true, brand: 'BINER', app: 'Biner', assets: ASSETS, maxLeverage: 160, leverageOptions: LEVERAGE_OPTIONS, sandbox: true, realExecution: false, integrations: dipayIntegrationStatus(env) });
   }
   if (path === '/api/market' && method === 'GET') {
     if (url.searchParams.get('rates') === 'exchange') {
@@ -798,6 +1085,22 @@ if (path === '/api/auth/logout' && method === 'POST') {
   const sessionName = path.startsWith('/api/admin/') ? 'biner_admin_session' : path.startsWith('/api/owner/') ? 'biner_owner_session' : 'biner_session';
   const user = await requireUser(request, env, sessionName);
 
+  if (path === '/api/dipay/invoices' && method === 'POST') {
+    try { return await dipayCreateInvoice(env, await readJson(request), user, request); }
+    catch (error) { return fail(error.message || 'Gagal membuat tagihan QRIS Dipay.', Number(error.status) || 502, error.code || 'DIPAY_CREATE_FAILED'); }
+  }
+  const dipayStatusMatch = path.match(/^\\/api\\/dipay\\/invoices\\/([0-9a-f-]{36})\\/status$/i);
+  if (dipayStatusMatch && method === 'GET') {
+    const row = await env.DB.prepare("SELECT * FROM deposit_requests WHERE id=? AND user_id=? AND method='DIPAY_QRIS' LIMIT 1").bind(dipayStatusMatch[1], user.id).first();
+    if (!row) return fail('Tagihan QRIS tidak ditemukan.', 404, 'DIPAY_INVOICE_NOT_FOUND');
+    try {
+      const invoice = await dipayInvoiceStatus(env, row);
+      return json({ ok: true, invoice });
+    } catch (error) {
+      return fail(error.message || 'Gagal memeriksa status QRIS.', Number(error.status) || 502, error.code || 'DIPAY_STATUS_FAILED');
+    }
+  }
+
   if (path === '/api/profile' && method === 'PATCH') {
     const body = await readJson(request);
     const name = String(body.name || '').trim().slice(0, 70);
@@ -860,7 +1163,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
   if (path === '/api/transactions' && method === 'GET') {
     const [ledgerRows, deposits, withdrawals, exchanges, positions] = await Promise.all([
       env.DB.prepare(`SELECT id,asset,event_type,available_delta,locked_delta,reference_type,reference_id,note,created_at FROM ledger WHERE user_id=? ORDER BY created_at DESC LIMIT 150`).bind(user.id).all(),
-      env.DB.prepare(`SELECT id,asset,amount_units,status,reference_note,method,review_note,created_at,reviewed_at FROM deposit_requests WHERE user_id=? ORDER BY created_at DESC LIMIT 100`).bind(user.id).all(),
+      env.DB.prepare(`SELECT id,asset,amount_units,status,reference_note,method,review_note,created_at,reviewed_at,provider_invoice_id,provider_ref,provider_status,provider_total_units,provider_unique_code,provider_fee_units,provider_net_units,provider_fee_by,provider_qris_type,provider_qris_image,provider_pay_url,provider_expires_at,provider_sandbox,provider_credited_at FROM deposit_requests WHERE user_id=? ORDER BY created_at DESC LIMIT 100`).bind(user.id).all(),
       env.DB.prepare(`SELECT id,asset,amount_units,status,destination,review_note,created_at,reviewed_at FROM withdrawal_requests WHERE user_id=? ORDER BY created_at DESC LIMIT 100`).bind(user.id).all(),
       env.DB.prepare(`SELECT id,from_asset,to_asset,from_units,to_units,from_price_usdt,to_price_usdt,fee_units,created_at FROM exchange_trades WHERE user_id=? ORDER BY created_at DESC LIMIT 100`).bind(user.id).all(),
       env.DB.prepare(`SELECT id,symbol,side,margin_units,quantity_units,multiplier_x,leverage,entry_price,exit_price,pnl_units,status,opened_at,closed_at,settlement_note FROM positions WHERE user_id=? ORDER BY opened_at DESC LIMIT 100`).bind(user.id).all()
@@ -868,9 +1171,16 @@ if (path === '/api/auth/logout' && method === 'POST') {
     const transactions = [];
     for (const row of deposits.results || []) transactions.push({
       id: row.id, type: 'deposit', event_type: 'DEPOSIT', asset: row.asset,
-      amount: formatAssetUnits(row.asset, row.amount_units), status: String(row.status || 'PENDING').toLowerCase(),
-      detail: JSON.stringify({ referenceNote: row.reference_note, method: row.method, reviewNote: row.review_note }),
-      note: row.reference_note || row.method, available: 0, locked: 0, created_at: row.created_at, reviewed_at: row.reviewed_at
+      amount: formatAssetUnits(row.asset, row.amount_units),
+      status: row.method === 'DIPAY_QRIS' ? (Number(row.provider_sandbox) === 1 && row.provider_status === 'paid' ? 'sandbox_paid' : String(row.provider_status || 'pending')) : String(row.status || 'PENDING').toLowerCase(),
+      detail: JSON.stringify({ referenceNote: row.reference_note, method: row.method, reviewNote: row.review_note,
+        invoiceId: row.provider_invoice_id, ref: row.provider_ref, total: row.provider_total_units,
+        uniqueCode: row.provider_unique_code, fee: row.provider_fee_units, net: row.provider_net_units,
+        feeBy: row.provider_fee_by, qrisType: row.provider_qris_type, qrisImage: row.provider_qris_image,
+        payUrl: row.provider_pay_url, expiresAt: row.provider_expires_at, sandbox: Number(row.provider_sandbox) === 1,
+        walletCredited: Boolean(row.provider_credited_at) }),
+      note: row.method === 'DIPAY_QRIS' ? 'Tagihan QRIS Dipay' : (row.reference_note || row.method),
+      available: 0, locked: 0, created_at: row.created_at, reviewed_at: row.reviewed_at
     });
     for (const row of withdrawals.results || []) transactions.push({
       id: row.id, type: 'withdraw', event_type: 'WITHDRAWAL', asset: row.asset,
@@ -1524,8 +1834,9 @@ if (path === '/api/auth/logout' && method === 'POST') {
       const [, id, action] = depositAction;
       const body = await readJson(request);
       const note = String(body.note || '').trim().slice(0, 180);
-      const row = await env.DB.prepare(`SELECT user_id,asset,amount_units FROM deposit_requests WHERE id=? AND status='PENDING'`).bind(id).first();
+      const row = await env.DB.prepare(`SELECT user_id,asset,amount_units,method,provider_status FROM deposit_requests WHERE id=? AND status='PENDING'`).bind(id).first();
       if (!row) return fail('Deposit tidak ditemukan atau sudah diproses.', 404);
+      if (row.method === 'DIPAY_QRIS') return fail('Tagihan QRIS Dipay diproses otomatis melalui verifikasi callback/status API dan tidak dapat disetujui manual.', 409, 'DIPAY_MANAGED_DEPOSIT');
       const status = action.toUpperCase() === 'APPROVE' ? 'APPROVED' : 'REJECTED';
       const now = new Date().toISOString();
       const auditDetails = { userId: row.user_id, asset: row.asset, amount: formatAssetUnits(row.asset, row.amount_units), note, request: auditRequestContext(request) };
