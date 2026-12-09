@@ -158,7 +158,7 @@ test('Stage 1 member menu exposes Open Contracts, Results, virtual IDR Wallet an
   const menu = blockBetween(ui, 'function globalMenu(){', "if(state.portal==='admin'){");
   for (const entry of [
     "['contracts','◷','Kontrak Aktif']",
-    "['results','⌁','Hasil / Results']",
+    "['results','⌁','Hasil Kontrak']",
     "['sim-wallet','◈','Dompet Simulasi']",
     "['help','?','Bantuan']",
     "['legacy-trade','↗','Modul Trading Lama · USDT']",
@@ -198,12 +198,11 @@ test('Open Contracts, Results, Simulated Wallet and Help are sample-only pages w
 
 test('Member Dashboard separates the virtual IDR sample portfolio from the existing account wallet', () => {
   const home = blockBetween(ui, 'function homeView(){', 'function transactionsView(){');
-  assert.match(home, /BINER SIMULATION · MEMBER AREA/);
+  assert.match(home, /BINER SIMULATOR · MEMBER AREA/);
   assert.match(home, /Saldo Simulasi Virtual/);
   assert.match(home, /Rp 12\.500\.000/);
   assert.match(home, /data-page="sim-wallet"/);
-  assert.match(home, /WALLET AKUN LAMA · SALDO AKTUAL/);
-  assert.match(home, /Wallet akun lama dan simulasi IDR virtual adalah dua tampilan terpisah/);
+  assert.doesNotMatch(home, /WALLET AKUN LAMA|Wallet akun lama|data-page="deposit"|data-page="withdraw"|data-page="exchange"/);
   assert.match(home, /P\/L hari ini/);
   assert.match(home, /Instrumen Favorit/);
   assert.match(home, /Aktivitas Simulasi Terakhir/);
