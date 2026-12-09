@@ -2030,7 +2030,7 @@ export default {
         pagePath === '/terms' || pagePath === '/terms-of-service' ? 'terms' : null;
       if (legalKind) return response(renderLegalPage(legalKind), 200, {
         'Content-Type': 'text/html; charset=utf-8',
-        'Cache-Control': 'public, max-age=3600',
+        'Cache-Control': 'no-store',
         'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
       });
 
