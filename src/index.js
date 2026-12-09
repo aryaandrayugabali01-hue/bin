@@ -801,12 +801,12 @@ async function dipayCreateInvoice(env, body, user, request) {
   const bankRow = await env.DB.prepare('SELECT bank,account_number,account_name FROM users WHERE id=?').bind(user.id).first();
   const firstBinding = !bankRow?.account_number;
   if (firstBinding && (!bank || accountNumber.length < 5 || accountName.length < 2)) throw Object.assign(new Error('Bank, nomor rekening, dan nama pemilik wajib diisi pada deposit pertama.'), { status: 400, code: 'BANK_ACCOUNT_REQUIRED' });
-  const localId = uuid();
-  const ref = 'BNR-' + localId.replace(/-/g, '').toUpperCase();
   const ticket = await beginIdempotency(env, user.id, 'dipay-invoice', request, {
-    amount, ref, feeBy, qrisType, note, bank, accountNumber, accountName, sandbox
+    amount, feeBy, qrisType, note, bank, accountNumber, accountName, sandbox
   });
   if (ticket.response) return ticket.response;
+  const localId = uuid();
+  const ref = 'BNR-' + localId.replace(/-/g, '').toUpperCase();
   try {
     const invoice = await dipayGet(env, '/create', {
       amount, ref, note, callback_url: DIPAY_CALLBACK_URL, fee_by: feeBy, qris_type: qrisType
