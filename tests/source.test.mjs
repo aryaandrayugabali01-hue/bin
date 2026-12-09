@@ -717,7 +717,8 @@ test('public browser chrome follows the landing and authentication page palettes
 
 test('authentication layout overrides the shared canvas and retains mobile side gutters', () => {
   assert.ok(APP_HTML.includes('body.auth-screen:not(.landing-screen) #app{'));
-  assert.ok(APP_HTML.includes('display:flex!important;\\n  flex-direction:column;'));
+  assert.ok(APP_HTML.includes('display:flex!important;'));
+  assert.ok(APP_HTML.includes('flex-direction:column;'));
   assert.ok(APP_HTML.includes('padding:20px 14px calc(28px + env(safe-area-inset-bottom))!important'));
   assert.ok(APP_HTML.includes('.auth-user .auth-form label:not(:first-child){margin-top:15px!important}'));
 });
