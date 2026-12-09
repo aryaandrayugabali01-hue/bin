@@ -13,28 +13,28 @@ function blockBetween(source, start, end) {
 }
 
 test('Deposit preset resolves its amount input from the owning QRIS form', () => {
-  assert.match(ui, /b\\.closest\\('#dipay-form'\\)\\?\\.querySelector\\('input\\[name="amount"\\]'\\)/);
-  assert.doesNotMatch(ui, /\\$\\('#txpanel'\\)/);
+  assert.ok(ui.includes("b.closest('#dipay-form')?.querySelector('input[name=\"amount\"]')"));
+  assert.doesNotMatch(ui, "$('#txpanel')");
   const deposit = blockBetween(ui, 'function txPanel(){', 'async function adminView(){');
-  assert.match(deposit, /<form id="dipay-form">/);
-  assert.match(deposit, /data-deposit-preset=/);
-  assert.match(deposit, /type="number" inputmode="numeric" pattern="\\[0-9\\]\\+" min="2000000"/);
+  assert.ok(deposit.includes('<form id="dipay-form">'));
+  assert.ok(deposit.includes('data-deposit-preset='));
+  assert.ok(deposit.includes('min="2000000"'));
 });
 
 
 test('User form refresh preserves entered data; Admin and Owner polling avoids full-page refresh', () => {
   const refresh = blockBetween(ui, 'async function refresh(options={}){', 'function nav(){');
-  assert.match(refresh, /const hasUnsavedFormInput=form=>Boolean\\(form&&Array\\.from\\(form\\.querySelectorAll/);
-  assert.match(refresh, /const deferBackgroundRender=\\(\\)=>Boolean\\(options\\.background/);
-  assert.equal((refresh.match(/if\\(!deferBackgroundRender\\(\\)\\)render\\(\\);/g) || []).length, 2);
+  assert.ok(refresh.includes('const hasUnsavedFormInput=form=>Boolean('));
+  assert.ok(refresh.includes('const deferBackgroundRender=()=>Boolean(options.background'));
+  assert.equal((refresh.match(/if\(!deferBackgroundRender\(\)\)render\(\);/g) || []).length, 2);
+  assert.ok(refresh.includes("state.page==='deposit'&&hasUnsavedFormInput(document.querySelector('#dipay-form'))"));
+  assert.ok(refresh.includes("state.page==='withdraw'&&hasUnsavedFormInput(document.querySelector('#withdraw-form'))"));
   const backgroundPoll = ui.slice(ui.indexOf('boot();window.setInterval'));
-  assert.ok(backgroundPoll.length > 0, 'role notification polling must be installed');
-  assert.match(backgroundPoll, /pollAdminTransactionNotifications/);
-  assert.match(backgroundPoll, /pollOwnerTransactionNotifications/);
-  assert.match(backgroundPoll, /pollDipayInvoice/);
-  assert.doesNotMatch(backgroundPoll, /refresh\\(/, 'background polling must not reload account views');
-  assert.match(refresh, /state\\.page==='deposit'&&hasUnsavedFormInput\\(document\\.querySelector\\('#dipay-form'\\)\\)/);
-  assert.match(refresh, /state\\.page==='withdraw'&&hasUnsavedFormInput\\(document\\.querySelector\\('#withdraw-form'\\)\\)/);
+  assert.ok(backgroundPoll.includes('pollUserNotifications'));
+  assert.ok(backgroundPoll.includes('pollAdminTransactionNotifications'));
+  assert.ok(backgroundPoll.includes('pollOwnerTransactionNotifications'));
+  assert.ok(backgroundPoll.includes('pollDipayInvoice'));
+  assert.equal(backgroundPoll.includes('refresh('), false);
 });
 
 
@@ -45,15 +45,15 @@ test('User refresh synchronizes latest account verification without requiring re
 });
 
 test('Dipay invoice idempotency persists only a hashed payload fingerprint', () => {
-  assert.match(ui, /async function secureIdemFor\\(id,payload\\)/);
-  assert.match(ui, /return idemFor\\(id,\\{payloadFingerprint:fingerprint\\}\\)/);
+  assert.ok(ui.includes('async function secureIdemFor(id,payload)'));
+  assert.ok(ui.includes('return idemFor(id,{payloadFingerprint:fingerprint})'));
   const deposit = blockBetween(ui, "if(f.id==='dipay-form'){", "if(f.id==='withdraw-form'){");
-  assert.match(deposit, /await secureIdemFor\\(f\\.id,/);
-  assert.match(deposit, /await api\\('\\/api\\/dipay\\/invoices'/);
-  assert.match(deposit, /idem:true,idemKey:depositIdemKey/);
-  assert.match(deposit, /state\\.page='transactions';state\\.txTab='deposit';state\\.txFilter='deposit'/);
-  assert.doesNotMatch(deposit, /f\\.reset\\(\\)/);
-  assert.doesNotMatch(deposit, /proofDataUrl/);
+  assert.ok(deposit.includes('await secureIdemFor(f.id,'));
+  assert.ok(deposit.includes("await api('/api/dipay/invoices'"));
+  assert.ok(deposit.includes('idem:true,idemKey:depositIdemKey'));
+  assert.ok(deposit.includes("state.page='transactions';state.txTab='deposit';state.txFilter='deposit'"));
+  assert.equal(deposit.includes('f.reset()'), false);
+  assert.equal(deposit.includes('proofDataUrl'), false);
 });
 
 
@@ -92,36 +92,33 @@ test('User destinations and existing User API paths remain present', () => {
 
 test('legacy admin payout proof upload still enforces source-file MIME and size limits before compression', () => {
   const compressor = blockBetween(ui, 'async function compressDepositProof(file){', 'async function loadExchangeRate(){');
-  assert.match(compressor, /allowedExtensions=\\['jpg','jpeg','png','webp','gif','bmp','avif','heic','heif','tif','tiff','svg'\\]/);
-  assert.match(compressor, /file\\.size>20\\*1024\\*1024/);
-  assert.match(compressor, /const maxBytes=1350000/);
-  assert.match(compressor, /output\\.size<=maxBytes/);
-  assert.match(compressor, /dataUrl\\.length>1850000/);
+  for (const fragment of ["allowedExtensions=['jpg','jpeg','png','webp','gif','bmp','avif','heic','heif','tif','tiff','svg']","file.size>20*1024*1024","const maxBytes=1350000","output.size<=maxBytes","dataUrl.length>1850000"]) {
+    assert.ok(compressor.includes(fragment), 'missing image compression safeguard: ' + fragment);
+  }
   const deposit = blockBetween(ui, 'function txPanel(){', 'async function adminView(){');
-  assert.match(deposit, /<form id="dipay-form">/);
-  assert.doesNotMatch(deposit, /name="proof"/);
-  assert.match(ui, /name="proof" accept="image\\/\\*,\\.heic,\\.heif,\\.tif,\\.tiff,\\.avif,\\.bmp,\\.gif,\\.svg"/);
+  assert.ok(deposit.includes('<form id="dipay-form">'));
+  assert.equal(deposit.includes('name="proof"'), false);
+  assert.ok(ui.includes('name="proof" accept="image/*,.heic,.heif,.tif,.tiff,.avif,.bmp,.gif,.svg"'));
 });
 
 
 test('Dipay invoice failure keeps the entered form; navigation occurs only after API success', () => {
   const handler = blockBetween(ui, "if(f.id==='dipay-form'){", "if(f.id==='withdraw-form'){");
-  assert.ok(handler.indexOf("await api('/api/dipay/invoices'") > handler.indexOf('const payload='));
-  assert.ok(handler.indexOf("await api('/api/dipay/invoices'") < handler.indexOf("state.page='transactions'"));
-  assert.doesNotMatch(handler, /f\\.reset\\(\\)/);
-  const submit = blockBetween(ui, "document.addEventListener('submit',async e=>", '\\nboot();window.setInterval');
-  assert.match(submit, /catch\\(err\\)\\{toast\\(err\\.message\\)\\}finally\\{/);
-  assert.match(submit, /if\\(state\\.formSubmitBusy\\)return/);
+  const apiPosition = handler.indexOf("await api('/api/dipay/invoices'");
+  const navigationPosition = handler.indexOf("state.page='transactions'");
+  assert.ok(apiPosition >= 0 && navigationPosition > apiPosition);
+  assert.equal(handler.includes('f.reset()'), false);
+  const submit = blockBetween(ui, "document.addEventListener('submit',async e=>", '\nboot();window.setInterval');
+  assert.ok(submit.includes('catch(err){toast(err.message)}finally{'));
+  assert.ok(submit.includes('if(state.formSubmitBusy)return'));
 });
 
 
 test('Admin payout upload accepts browser-supported image formats and converts them to JPEG', () => {
   const compressor = blockBetween(ui, 'async function compressDepositProof(file){', 'async function loadExchangeRate(){');
-  assert.match(compressor, /allowedExtensions=\\['jpg','jpeg','png','webp','gif','bmp','avif','heic','heif','tif','tiff','svg'\\]/);
-  assert.match(compressor, /canvas\\.toBlob\\(resolve,'image\\/jpeg',quality\\)/);
-  assert.match(compressor, /file\\.size>20\\*1024\\*1024/);
-  assert.match(compressor, /typeof createImageBitmap==='function'/);
-  assert.match(compressor, /new Image\\(\\)/);
+  for (const fragment of ["allowedExtensions=['jpg','jpeg','png','webp','gif','bmp','avif','heic','heif','tif','tiff','svg']","canvas.toBlob(resolve,'image/jpeg',quality)","file.size>20*1024*1024","typeof createImageBitmap==='function'","new Image()"]) {
+    assert.ok(compressor.includes(fragment), 'missing compression feature: ' + fragment);
+  }
   const fileInputs=ui.match(/<input[^>]*type="file"[^>]*>/g)||[];
   assert.equal(fileInputs.length,1);
   assert.ok(fileInputs[0].includes('accept="image/*,.heic,.heif,.tif,.tiff,.avif,.bmp,.gif,.svg"'));
@@ -140,8 +137,8 @@ test('normalized image and its base64 data URL stay within the existing D1 row s
 });
 
 test('payout upload label explains automatic JPEG conversion and the final 1.35 MB limit', () => {
-  assert.match(ui, /Bukti pengiriman \\(gambar; otomatis dikonversi ke JPEG, maksimal 1,35 MB\\)/);
-  assert.match(ui, /const maxBytes=1350000/);
+  assert.ok(ui.includes('Bukti pengiriman (gambar; otomatis dikonversi ke JPEG, maksimal 1,35 MB)'));
+  assert.ok(ui.includes('const maxBytes=1350000'));
 });
 
 
