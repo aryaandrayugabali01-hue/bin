@@ -706,7 +706,7 @@ test('User MOU is full-width and viewport-fitted on mobile while preserving desk
   assert.match(ui, /\.nx-admin-stat-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);
 });
 
-test('Dipay invoice backend is wired to merchant GET API, HMAC callback and sandbox-safe settlement', () => {
+test('Dipay invoice backend is wired to merchant GET API, HMAC callback and sandbox-safe settlement', async () => {
   assert.ok(worker.includes("const DIPAY_BASE_URL = 'https://www.dipayuk.com/api'"));
   assert.ok(worker.includes("url.searchParams.set('apikey', key)"));
   assert.ok(worker.includes("dipayGet(env, '/create'"));
