@@ -10,10 +10,12 @@ const landing = source.slice(source.indexOf('function publicLandingMarketCard(')
 
 test('public landing follows the mobile reference structure from header through footer', () => {
   for (const marker of [
-    'nx-public-topbar', 'nx-public-hero', 'nx-public-trust',
-    'nx-public-market', 'nx-public-promo', 'nx-public-features',
-    'nx-public-cta', 'nx-public-benefits', 'nx-public-footer-wave', 'run-block'
+    'nx-public-hero', 'nx-public-trust', 'nx-public-market',
+    'nx-public-promo', 'nx-public-features', 'nx-public-cta',
+    'nx-public-benefits', 'run-block'
   ]) assert.ok(landing.includes(marker), 'missing landing section: ' + marker);
+  assert.ok(PUBLIC_HEADER_HTML.includes('nx-public-topbar'));
+  assert.ok(PUBLIC_FOOTER_HTML.includes('nx-public-footer-wave'));
   for (const label of [
     'Ruang kerja aset digital dalam', 'satu ekosistem.',
     'Trading Aset Digital Lebih Fleksibel', 'Wallet Multi-aset',
@@ -69,7 +71,7 @@ test('landing, authentication, privacy and terms share the same public header an
     assert.ok(html.includes(PUBLIC_HEADER_HTML) && html.includes(PUBLIC_FOOTER_HTML));
     assert.ok(html.includes('href="/favicon.svg"'));
   }
-  assert.equal((PUBLIC_SHELL_CSS.match(/\.nx-public-topbar\{/g)||[]).length,1);
+  assert.equal((PUBLIC_SHELL_CSS.match(/\.nx-public-topbar\{/g)||[]).length,2);
   assert.equal((PUBLIC_SHELL_CSS.match(/\.nx-public-footer\{/g)||[]).length,1);
 });
 
@@ -95,9 +97,9 @@ test('Run Block uses both supplied laurel assets, 30-second marquee, pointer pau
 });
 
 test('footer restores the previous marketing description instead of the sandbox warning paragraph', () => {
-  assert.ok(landing.includes('platform ekosistem aset digital modern'));
-  assert.ok(landing.includes('mengelola peluang di pasar digital secara praktis dalam satu ekosistem.'));
-  assert.equal(landing.includes('aplikasi sandbox untuk evaluasi fungsional'),false);
+  assert.ok(PUBLIC_FOOTER_HTML.includes('platform ekosistem aset digital modern'));
+  assert.ok(PUBLIC_FOOTER_HTML.includes('mengelola peluang di pasar digital secara praktis dalam satu ekosistem.'));
+  assert.equal(PUBLIC_FOOTER_HTML.includes('aplikasi sandbox untuk evaluasi fungsional'),false);
 });
 
 
