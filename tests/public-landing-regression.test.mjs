@@ -72,7 +72,7 @@ test('landing, authentication, privacy and terms share the same public header an
     assert.ok(html.includes('href="/favicon.svg"'));
   }
   assert.equal((PUBLIC_SHELL_CSS.match(/\.nx-public-topbar\{/g)||[]).length,2);
-  assert.equal((PUBLIC_SHELL_CSS.match(/\.nx-public-footer\{/g)||[]).length,1);
+  assert.equal((PUBLIC_SHELL_CSS.match(/\.nx-public-footer\{/g)||[]).length,2);
 });
 
 test('full Run Block is directly below Hero and includes both seven-item marquee tracks', () => {
