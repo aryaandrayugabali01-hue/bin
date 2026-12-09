@@ -2686,6 +2686,58 @@ button.danger{
 @media(max-width:760px){.biner-sim-home{padding:15px;border-radius:17px}.biner-member-page{gap:12px;padding-left:0;padding-right:0}.biner-member-page .biner-panel{padding:13px}.biner-member-actions button{flex:1 1 42%}}
 @media(max-width:390px){.biner-sim-home-actions button{flex:1 1 100%}.biner-wallet-hero{padding:16px}.biner-member-actions{gap:6px}.biner-member-actions button{font-size:9px;padding:8px}}
 
+
+/* BINER QA FIX · restore dark cards for button-based member list items. */
+body.user-portal-active #app .nx-menu-panel>button,
+body.user-portal-active #app .nx-profile-actions button,
+body.user-portal-active #app .nx-market-row.is-tradable{
+  background:linear-gradient(145deg,#102b48,#0b1e34)!important;
+  border:1px solid rgba(130,164,197,.22)!important;
+  color:#f3f7fb!important;
+  box-shadow:0 7px 18px rgba(0,0,0,.16)!important;
+}
+body.user-portal-active #app .nx-menu-panel>button{
+  border-left:0!important;border-right:0!important;border-top:0!important;
+  border-radius:0!important;box-shadow:none!important;
+}
+body.user-portal-active #app .nx-menu-panel>button small,
+body.user-portal-active #app .nx-profile-actions button small,
+body.user-portal-active #app .nx-market-name small,
+body.user-portal-active #app .nx-market-price small{
+  color:#a8b7c8!important;
+}
+body.user-portal-active #app .nx-menu-panel>button>span:first-child{
+  background:#0d3550!important;color:#00d5e8!important;
+}
+body.user-portal-active #app .nx-market-row.is-tradable{
+  min-height:88px!important;margin:7px 0!important;padding:11px 10px!important;
+  border-radius:16px!important;text-align:left!important;
+}
+body.user-portal-active #app .nx-profile-actions button{
+  min-height:76px!important;
+}
+body.user-portal-active #app .nx-profile-actions button b,
+body.user-portal-active #app .nx-menu-panel>button b,
+body.user-portal-active #app .nx-market-price b{
+  color:#f3f7fb!important;
+}
+/* Trade direction buttons stay in document flow, above the fixed bottom navigation. */
+body.trade-page-active .main{
+  padding-bottom:calc(112px + env(safe-area-inset-bottom))!important;
+}
+body.trade-page-active .nx-trade-page{padding-bottom:20px!important}
+body.trade-page-active .nx-trade-action-footer{
+  position:relative!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
+  transform:none!important;z-index:1!important;width:100%!important;max-width:none!important;
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;
+  margin:14px 0 18px!important;padding:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;
+  pointer-events:auto!important;
+}
+body.trade-page-active .nx-trade-action-footer .nx-trade-open{
+  min-width:0!important;width:100%!important;min-height:58px!important;pointer-events:auto!important;
+}
+
 </style></head>
 <body>
 <div id="nx-boot-splash" class="nx-boot-splash" role="status" aria-label="Memuat Biner">
