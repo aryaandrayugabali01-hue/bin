@@ -615,14 +615,19 @@ test('Landing and boot splash show only the BINER logo and neutral spinner on a 
   assert.ok(!APP_HTML.includes('class="nx-boot-caption"'));
   assert.ok(!APP_HTML.includes('class="nx-boot-progress"'));
   assert.ok(APP_HTML.includes('<meta name="theme-color" content="#ffffff">'));
-  assert.ok(APP_HTML.includes("themeColor.content=!state.user?(initialPublicLanding?'#087fc9':'#eef5ff'):'#0a1020'"));
+  assert.ok(APP_HTML.includes("themeColor.content='#071629'"));
   assert.ok(APP_HTML.includes('is-hidden'));
 });
 
-test('User page colours remain at their original pre-palette baseline', () => {
+test('Member pages follow the BINER Stage 1 deep navy and metallic design tokens', () => {
   assert.ok(!APP_HTML.includes('BINER USER PALETTE'));
   assert.ok(!APP_HTML.includes('user-auth-screen'));
-  assert.ok(APP_HTML.includes('--bg:#071423'));
+  assert.ok(APP_HTML.includes('BINER Stage 1 Visual-First'));
+  assert.ok(APP_HTML.includes('--bg:#071629!important'));
+  assert.ok(APP_HTML.includes('--panel:#0d223a!important'));
+  assert.ok(APP_HTML.includes('--panel2:#173a5c!important'));
+  assert.ok(APP_HTML.includes('--blue:#00d5e8!important'));
+  assert.ok(APP_HTML.includes('--gold:#ff6b2c!important'));
 });
 test('User portal applies subtle 3D motion and honors reduced-motion preferences', () => {
   assert.match(APP_HTML, /user-portal-active/);
@@ -763,10 +768,10 @@ test('Dipay callback acknowledges the dashboard test event without database acce
 });
 
 
-test('public browser chrome follows the landing and authentication page palettes', () => {
+test('public browser chrome follows the BINER Stage 1 dark navy palette while boot starts neutral', () => {
   assert.ok(APP_HTML.includes('<meta name="theme-color" content="#ffffff">'));
   assert.ok(APP_HTML.includes("initialPublicLanding=isPublicLandingRoute()"));
-  assert.ok(APP_HTML.includes("initialPublicLanding?'#087fc9':'#eef5ff'"));
+  assert.ok(APP_HTML.includes("themeColor.content='#071629'"));
 });
 
 test('authentication layout uses the shared full-width page shell and mobile gutters', () => {

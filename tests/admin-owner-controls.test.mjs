@@ -63,10 +63,14 @@ test('new audit records include request IP and Cloudflare location metadata', ()
   assert.match(ui, /x\.reviewerIp/);
 });
 
-test('real execution and real payouts remain disabled', () => {
+test('real execution and real payouts remain disabled while Admin simulation controls stay preview-only', () => {
   assert.match(worker, /realExecution:\s*false/);
-  assert.doesNotMatch(ui, /MODE SIMULASI|saldo simulasi|transaksi hanya berjalan pada saldo simulasi/i);
   assert.match(ui, /tidak ada pencairan bank otomatis/i);
+  const panels = ui.slice(ui.indexOf('function adminStage1Panels(){'), ui.indexOf('async function adminView(){'));
+  assert.match(panels, /Kontrol winrate hanya untuk simulasi virtual/);
+  assert.match(panels, /tidak boleh ditentukan diam-diam/);
+  assert.match(panels, /Simpan konfigurasi · belum aktif/);
+  assert.doesNotMatch(panels, /\bapi\s*\(/);
 });
 
 test('a frozen Admin or Owner control account cannot be reactivated by login', () => {

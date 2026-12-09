@@ -1,0 +1,145 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readFile } from 'node:fs/promises';
+import { renderLegalPage } from '../src/legal-pages.js';
+
+const ui = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
+
+function blockBetween(source, start, end) {
+  const first = source.indexOf(start);
+  const last = source.indexOf(end, first + start.length);
+  assert.ok(first >= 0 && last > first, 'expected source block ' + start);
+  return source.slice(first, last);
+}
+
+
+test('Public landing follows the deep navy design system and scales beyond the mobile canvas', () => {
+  assert.match(ui, /body\.landing-screen\{background:#071629!important/);
+  assert.match(ui, /\.nx-public-landing\{width:100%!important;max-width:1180px!important/);
+  assert.match(ui, /\.nx-public-hero\{[\s\S]*?linear-gradient\(112deg,#071629 0%,#0d223a 58%,#173a5c 100%\)/);
+  assert.match(ui, /\.nx-public-feature\{[\s\S]*?linear-gradient\(145deg,#102b48,#0a1d33\)/);
+  assert.match(ui, /@media\(min-width:761px\)/);
+  assert.match(ui, /grid-template-columns:repeat\(4,minmax\(0,1fr\)\)!important/);
+  assert.match(ui, /@media\(max-width:760px\)/);
+});
+
+test('Privacy Policy and Terms use the same dark navy public design tokens', () => {
+  for (const kind of ['privacy', 'terms']) {
+    const html = renderLegalPage(kind);
+    assert.match(html, /body class="nx-public-document"/);
+    assert.match(html, /#071629/);
+    assert.match(html, /#0d223a/);
+    assert.match(html, /#173a5c/);
+    assert.match(html, /#00d5e8/);
+    assert.match(html, /#ff6b2c/);
+    assert.match(html, /background:linear-gradient\(150deg,#102b48,#0a1d33\)/);
+  }
+  assert.match(renderLegalPage('privacy'), /Kebijakan Privasi/);
+  assert.match(renderLegalPage('terms'), /Syarat dan Ketentuan/);
+});
+
+test('Member and public styles prevent page-level horizontal overflow and respect reduced motion', () => {
+  assert.match(ui, /html,body\{width:100%;min-width:0;max-width:100%;overflow-x:hidden/);
+  assert.match(ui, /\.biner-prototype-table-wrap\{max-width:100%;overflow-x:auto/);
+  assert.match(ui, /@media\(prefers-reduced-motion:reduce\)/);
+});
+
+test('Stage 1 design tokens use the approved BINER v1.1 palette and mobile breakpoints', () => {
+  assert.match(ui, /--bg:#071629!important/);
+  assert.match(ui, /--panel:#0d223a!important/);
+  assert.match(ui, /--panel2:#173a5c!important/);
+  assert.match(ui, /--blue:#00d5e8!important/);
+  assert.match(ui, /--gold:#ff6b2c!important/);
+  assert.match(ui, /@media\(max-width:760px\)/);
+  assert.match(ui, /@media\(max-width:390px\)/);
+  assert.match(ui, /prefers-reduced-motion:reduce/);
+});
+
+test('Profit dashboard is registered and its fixture is clearly labelled as sample IDR data', () => {
+  const profit = blockBetween(ui, 'function profitView(){', 'function readProofDataUrl(blob){');
+  assert.match(ui, /profit:profitView/);
+  assert.match(ui, /\['profit','▤','Profit'\]/);
+  assert.match(profit, /DATA CONTOH/);
+  assert.match(profit, /Virtual IDR/);
+  assert.match(profit, /Kurva Performa/);
+  assert.match(profit, /Riwayat Hasil/);
+  assert.doesNotMatch(profit, /\bapi\s*\(/);
+});
+
+test('Rise/Fall workspace is a disabled prototype with no order API or wallet mutation', () => {
+  const panel = blockBetween(ui, 'function riseFallPrototypePanel(currentPrice){', 'function tradeView(){');
+  assert.match(panel, /PROTOTYPE · NONAKTIF/);
+  assert.match(panel, /RISE/);
+  assert.match(panel, /FALL/);
+  assert.match(panel, /disabled/);
+  assert.match(panel, /tidak mengirim transaksi/);
+  assert.doesNotMatch(panel, /\bapi\s*\(/);
+  assert.doesNotMatch(panel, /data-open-trade-side/);
+});
+
+test('Existing LONG/SHORT trading module remains available and keeps its USDT margin disclosure', () => {
+  const trade = blockBetween(ui, 'function tradeView(){', 'function assetPrice(');
+  assert.match(trade, /SIMULASI INTERNAL/);
+  assert.match(trade, /Margin didebit dari saldo USDT Wallet BINER/);
+  assert.match(trade, /MODUL TRADING LAMA · LONG \/ SHORT · USDT/);
+  assert.match(trade, /data-open-trade-side/);
+  assert.match(ui, /async function loadTradeMarket\(/);
+});
+
+test('Winrate Control exposes the full Stage 1 configuration surface without persistence calls', () => {
+  const adminPanels = blockBetween(ui, 'function adminStage1Panels(){', 'async function adminView(){');
+  assert.match(adminPanels, /data-admin-panel="winrate"/);
+  for (const field of [
+    'biner-winrate-target', 'biner-winrate-mode', 'Cakupan Instrumen',
+    'Kelompok Anggota', 'Periode Mulai', 'Periode Selesai',
+    'Jadwal', 'biner-winrate-batch', 'Versi Kebijakan',
+    'Pratinjau Pengaturan', 'Riwayat Perubahan', 'Admin Contoh'
+  ]) assert.ok(adminPanels.includes(field), 'missing Winrate Control field: ' + field);
+  assert.match(adminPanels, /min="0" max="100"/);
+  assert.match(adminPanels, /Simpan konfigurasi · belum aktif/);
+  assert.match(adminPanels, /simulasi virtual/);
+  for (const id of [
+    'biner-winrate-target', 'biner-winrate-mode', 'biner-winrate-scope',
+    'biner-winrate-group', 'biner-winrate-start', 'biner-winrate-end',
+    'biner-winrate-schedule', 'biner-winrate-batch', 'biner-winrate-status'
+  ]) assert.ok(adminPanels.includes('id="' + id + '"'), 'missing local preview control: ' + id);
+  assert.match(adminPanels, /AKTIF · pratinjau saja/);
+  assert.match(adminPanels, /NONAKTIF · pratinjau saja/);
+  assert.match(adminPanels, /id="biner-winrate-reason"/);
+  assert.match(adminPanels, /Simpan konfigurasi · belum aktif/);
+  assert.doesNotMatch(adminPanels, /\bapi\s*\(/);
+  const preview = blockBetween(ui, 'function updateWinratePreview(){', '\nasync function adminView(){');
+  assert.doesNotMatch(preview, /\bapi\s*\(/);
+});
+
+test('Admin prototype panels cover settings, analytics, risk, payout, market, settlement, audit and system', () => {
+  for (const panel of [
+    'contract-settings', 'winrate-analytics', 'risk', 'payout-config',
+    'market-monitor', 'settlement-monitor', 'audit-log', 'system-settings'
+  ]) assert.ok(ui.includes('data-admin-panel="' + panel + '"'), 'missing Admin panel ' + panel);
+  for (const tab of [
+    'contract-settings', 'winrate', 'winrate-analytics', 'risk', 'payout-config',
+    'market-monitor', 'settlement-monitor', 'audit-log', 'system-settings'
+  ]) assert.ok(ui.includes("['" + tab + "'"), 'missing Admin navigation ' + tab);
+});
+
+test('The existing four-item member bottom navigation order is preserved', () => {
+  const match = ui.match(/<nav id="bottom" class="bottom" aria-label="Navigasi utama">[\s\S]*?<\/nav>/);
+  assert.ok(match);
+  const entries = Array.from(match[0].matchAll(/data-nav="([^"]+)"[\s\S]*?<span>([^<]+)<\/span>/g), item => [item[1], item[2]]);
+  assert.deepEqual(entries, [
+    ['home', 'Home'], ['transactions', 'Transaksi'], ['trade', 'Trading'], ['profile', 'Profile']
+  ]);
+});
+
+
+test('Destructive buttons stay red and inactive member navigation stays neutral', () => {
+  const stage1Css = ui.slice(ui.indexOf('/* BINER Stage 1 Visual-First'), ui.indexOf('</style>'));
+  assert.ok(stage1Css.includes('button.danger{'));
+  assert.ok(stage1Css.includes('background:linear-gradient(115deg,#ef5b63,#d94a55)!important'));
+  assert.ok(stage1Css.includes('.bottom button.navbtn:not(.active){'));
+  assert.ok(stage1Css.includes('background:transparent!important'));
+  assert.ok(stage1Css.includes('.bottom button.navbtn.active{'));
+  assert.ok(stage1Css.includes('background:rgba(0,213,232,.09)!important'));
+});
+
