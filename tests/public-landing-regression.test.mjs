@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { APP_HTML } from '../src/ui.js';
-import { PUBLIC_HEADER_HTML, PUBLIC_FOOTER_HTML, PUBLIC_SHELL_CSS } from '../src/public-shell.js';
+import { PUBLIC_HEADER_HTML, PUBLIC_FOOTER_HTML, PUBLIC_BRAND_HTML, PUBLIC_SHELL_CSS } from '../src/public-shell.js';
 import { renderLegalPage } from '../src/legal-pages.js';
 
 const source = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
@@ -61,14 +61,23 @@ test('landing canvas and responsive styles are scoped to the public landing rout
 
 test('landing, authentication, privacy and terms share the same public header and footer', () => {
   assert.ok(landing.includes('PUBLIC_HEADER_HTML') && landing.includes('PUBLIC_FOOTER_HTML'));
-  assert.ok(PUBLIC_HEADER_HTML.includes('src="/brand/biner-logo-dark-wide.webp?v=20261209-03"'));
+  assert.ok(PUBLIC_HEADER_HTML.includes(PUBLIC_BRAND_HTML));
   assert.ok(PUBLIC_HEADER_HTML.includes('href="/?auth=register"') && PUBLIC_HEADER_HTML.includes('>Gabung</a>'));
+  assert.ok(PUBLIC_BRAND_HTML.includes('/brand/biner-favicon.webp?v=20261209-04'));
+  assert.ok(PUBLIC_FOOTER_HTML.includes(PUBLIC_BRAND_HTML));
+  assert.equal(PUBLIC_HEADER_HTML.includes('biner-logo-dark-wide.webp'),false);
+  assert.equal(PUBLIC_FOOTER_HTML.includes('biner-logo-dark-wide.webp'),false);
+  assert.equal(APP_HTML.includes('biner-logo-dark-wide.webp'),false);
+  assert.equal(APP_HTML.includes('biner-logo-light-wide.webp'),false);
   assert.equal(PUBLIC_HEADER_HTML.includes('href="/?auth=login"'), false);
   assert.ok(PUBLIC_FOOTER_HTML.includes('href="/privacy"') && PUBLIC_FOOTER_HTML.includes('href="/terms"'));
   const authStart=source.indexOf('function authView(){');
   const authEnd=source.indexOf('function coinLogo(',authStart);
   const auth=source.slice(authStart,authEnd);
   assert.ok(auth.includes('PUBLIC_HEADER_HTML') && auth.includes('PUBLIC_FOOTER_HTML'));
+  assert.ok(auth.includes("${JSON.stringify(PUBLIC_BRAND_HTML)}"));
+  assert.equal((source.match(/\.nx-global-brand img\{/g)||[]).length,0);
+  assert.equal((source.match(/\.nx-auth-brand img\{/g)||[]).length,0);
   for(const page of ['privacy','terms']){
     const html=renderLegalPage(page);
     assert.ok(html.includes(PUBLIC_HEADER_HTML) && html.includes(PUBLIC_FOOTER_HTML));
@@ -124,8 +133,8 @@ test('footer restores the previous marketing description instead of the sandbox 
 
 
 test('public landing and legal pages use the same branded blue header and footer', () => {
-  assert.ok(PUBLIC_HEADER_HTML.includes('src="/brand/biner-logo-dark-wide.webp?v=20261209-03"'));
-  assert.ok(PUBLIC_FOOTER_HTML.includes('src="/brand/biner-logo-dark-wide.webp?v=20261209-03"'));
+  assert.ok(PUBLIC_HEADER_HTML.includes(PUBLIC_BRAND_HTML));
+  assert.ok(PUBLIC_FOOTER_HTML.includes(PUBLIC_BRAND_HTML));
   assert.ok(PUBLIC_SHELL_CSS.includes('linear-gradient(110deg,#050a11,#0b1722 65%,#02060b'));
   assert.ok(PUBLIC_SHELL_CSS.includes('linear-gradient(180deg,#07111d,#030811 37%,#020407'));
 });
