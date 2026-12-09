@@ -706,19 +706,50 @@ test('User MOU is full-width and viewport-fitted on mobile while preserving desk
   assert.match(ui, /\.nx-admin-stat-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);
 });
 
-test('Dipay callback is fail-closed until webhook verification is configured', async () => {
-  const post = await BinerWorker.fetch(new Request('https://biner.premiumdigital-id.workers.dev/api/dipay/callback', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ latestTransactionStatus: '00', amount: { value: '2000000', currency: 'IDR' } })
-  }), {}, {});
-  assert.equal(post.status, 503);
-  const payload = await post.json();
-  assert.equal(payload.ok, false);
-  assert.equal(payload.error.code, 'DIPAY_CALLBACK_NOT_CONFIGURED');
-  assert.match(payload.error.message, /Tidak ada saldo yang diubah/);
+test('Dipay invoice backend is wired to merchant GET API, HMAC callback and sandbox-safe settlement', () => {
+  assert.ok(worker.includes("const DIPAY_BASE_URL = 'https://www.dipayuk.com/api'"));
+  assert.ok(worker.includes("url.searchParams.set('apikey', key)"));
+  assert.ok(worker.includes("dipayGet(env, '/create'"));
+  assert.ok(worker.includes("dipayGet(env, '/status'"));
+  assert.ok(worker.includes("request.headers.get('X-Dipay-Signature')"));
+  assert.ok(worker.includes("await dipaySignature(rawBody, key)"));
+  assert.ok(worker.includes("DIPAY_SIGNATURE_INVALID"));
+  assert.ok(worker.includes("if (path === '/api/dipay/invoices' && method === 'POST')"));
+  assert.ok(worker.includes("const dipayStatusMatch = path.match"));
+  assert.ok(worker.includes("DIPAY_QRIS_SANDBOX_READY"));
+  assert.ok(worker.includes("DIPAY_QRIS_LIVE_READY"));
+  assert.ok(worker.includes("DIPAY_SANDBOX_FLAG_MISSING"));
+  assert.ok(worker.includes("DIPAY_DEPOSIT_CREDITED"));
+  assert.ok(worker.includes("provider_sandbox=1"));
+  assert.ok(worker.includes("provider_sandbox=0"));
+  assert.ok(worker.includes("dipay-credit-"));
+  assert.ok(worker.includes("DIPAY_LEDGER_RECONCILIATION_REQUIRED"));
+  assert.ok(worker.includes("DIPAY_MANAGED_DEPOSIT"));
+  assert.ok(ui.includes('id="dipay-form"'));
+  assert.ok(ui.includes("api('/api/dipay/invoices'"));
+  assert.ok(ui.includes("data-dipay-check"));
+  assert.ok(ui.includes("MODE SANDBOX"));
+  assert.match(await readFile(new URL('../migrations/0022_dipay_qris_invoices.sql', import.meta.url), 'utf8'), /provider_credit_token/);
+});
 
-  const get = await BinerWorker.fetch(new Request('https://biner.premiumdigital-id.workers.dev/api/dipay/callback', { method: 'GET' }), {}, {});
+test('Dipay callback acknowledges the dashboard test event without database access and rejects missing live credentials', async () => {
+  const guardedEnv = { DB: { prepare() { throw new Error('Database should not be accessed without a valid Dipay signature.'); } } };
+  const testResponse = await BinerWorker.fetch(new Request('https://biner.my.id/api/dipay/callback', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: 'test' })
+  }), guardedEnv, {});
+  assert.equal(testResponse.status, 200);
+  assert.deepEqual(await testResponse.json(), { ok: true, received: true, event: 'test' });
+
+  const paidResponse = await BinerWorker.fetch(new Request('https://biner.my.id/api/dipay/callback', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ event: 'invoice.paid', id: 'INV-TEST', ref: 'BNR-TEST', amount: 2000000, total: 2000123, status: 'paid', sandbox: false })
+  }), guardedEnv, {});
+  assert.equal(paidResponse.status, 503);
+  const payload = await paidResponse.json();
+  assert.equal(payload.ok, false);
+  assert.equal(payload.error.code, 'DIPAY_CREDENTIALS_MISSING');
+
+  const get = await BinerWorker.fetch(new Request('https://biner.premiumdigital-id.workers.dev/api/dipay/callback', { method: 'GET' }), guardedEnv, {});
   assert.equal(get.status, 405);
 });
 
