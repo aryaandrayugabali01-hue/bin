@@ -43,11 +43,11 @@ Commit baseline produksi yang diperiksa: `ce53fd337484211b758b06add94097d6bb07ee
 - Endpoint settlement saat ini menyetel `exit_price = NULL`.
 - Saldo yang dikembalikan dihitung sebagai `margin + profitLoss`; dana margin terkunci dikurangi dan hasil dikreditkan kembali ke wallet USDT.
 - Kerugian yang lebih besar daripada margin dapat menggunakan saldo tersedia pengguna. Server menolak settlement jika saldo akhir menjadi negatif.
-- Posisi trading belum dikirim ke broker/exchange eksternal. Response order menandai mode `SANDBOX`; settlement dilakukan Admin.
+- Posisi trading belum dikirim ke broker/exchange eksternal. Response order menandai mode `SANDBOX`; namun margin tetap didebit dari wallet USDT pengguna, bukan dari saldo demo terpisah. Settlement P/L dilakukan Admin.
 
 ### Implikasi
 
-Halaman Profit saat ini bukan mesin kalkulasi laba/rugi otomatis. Catatan P/L merupakan hasil input saat settlement Admin. Halaman Trading lebih tepat disebut simulasi posisi internal Admin-settled, bukan broker terminal live yang mengeksekusi pesanan pasar.
+Halaman Profit saat ini bukan mesin kalkulasi laba/rugi otomatis. Catatan P/L merupakan hasil input saat settlement Admin. Halaman Trading lebih tepat disebut simulasi posisi internal Admin-settled, bukan broker terminal live yang mengeksekusi pesanan pasar. Karena margin memakai saldo USDT pengguna, mode `SANDBOX` tidak berarti dana virtual atau bebas risiko.
 
 ### Rekomendasi batas implementasi
 

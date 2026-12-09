@@ -11,7 +11,7 @@ BINER is a mobile-first digital-asset wallet and sandbox trading application bui
 - Dipay QRIS: backend invoice creation, status lookup, HMAC-SHA256 callback verification, sandbox isolation, and idempotent live wallet credit are implemented. Worker version 14 includes these changes.
 - Credentials: `DIPAY_API_KEY` and `DIPAY_SANDBOX_API_KEY` are not yet configured as Worker Secrets. The keys previously shown in the conversation/screenshot must be rotated before use.
 - Payment readiness: automatic QRIS payments are not yet ready for acceptance testing until the rotated sandbox key is saved as a Worker Secret and the dashboard `Simulasi Bayar` flow passes end-to-end.
-- Trading: internal Admin-settled simulation only. Orders are not sent to a broker or exchange; P/L is entered during Admin settlement and is not auto-calculated from an exit quote.
+- Trading: internal Admin-settled simulation only. Orders are not sent to a broker or exchange. Margin is still debited from the user's USDT wallet (not a separate demo balance); P/L is entered during Admin settlement and is not auto-calculated from an exit quote.
 - Withdrawals: external bank payouts remain manual.
 
 ## Features

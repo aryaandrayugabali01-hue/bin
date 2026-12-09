@@ -189,7 +189,8 @@ test('Unknown transaction statuses are never presented as completed', () => {
 test('Trade UI identifies the current Admin-settled simulation mode', () => {
   const trade = blockBetween(ui, 'function tradeView(){', 'function assetPrice(');
   assert.ok(trade.includes('SIMULASI INTERNAL'));
-  assert.ok(trade.includes('Profit/loss dicatat saat settlement Admin'));
+  assert.ok(trade.includes('Margin didebit dari saldo USDT Wallet BINER'));
+  assert.ok(trade.includes('profit/loss dicatat Admin saat settlement'));
   assert.match(worker, /mode: 'SANDBOX'/);
 });
 
