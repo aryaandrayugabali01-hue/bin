@@ -119,3 +119,22 @@ Baseline yang diperiksa ulang: `main` pada commit `6a6e4ecc4ba3f36b022a0d25aa899
 - Perubahan UI ini tidak memanggil endpoint transaksi dan tidak mengubah wallet, saldo, ledger, kontrak, settlement, callback pembayaran, skema D1, maupun konfigurasi Worker.
 - Tahap 1 belum boleh dinyatakan selesai sampai CI untuk patch ini lulus dan pengujian visual terautentikasi pada Member serta Admin di Android 360/390/430 px dan desktop dibuktikan. Browser Rendering saat audit ulang terkena rate limit; pemeriksaan tersebut belum dilakukan pada sesi ini.
 - Tahap 2 belum dimulai. Urutan sumber acuan tetap mengharuskan gerbang visual Stage 1 ditutup sebelum spesifikasi produk/kontrak simulasi Tahap 2 dimulai.
+
+
+## 9. Verifikasi visual Android dari pemilik proyek — 10 Desember 2026
+
+Pemilik proyek mengirimkan bukti halaman Member setelah login melalui Android. Pemeriksaan visual memperlihatkan:
+- Dashboard masih menampilkan wallet akun lama, tombol Deposit/Exchange/Withdraw, ticker dan pasar populer di alur utama. Ini mengaburkan tujuan Dashboard Simulasi pada peta halaman v1.1.
+- Tab Transaksi utama membuka riwayat wallet lama, bukan hasil/aktivitas kontrak simulator.
+- Trading menampilkan panel Rise/Fall nonaktif dan tepat di bawahnya modul LONG/SHORT, leverage, margin USDT, serta settlement Admin. Dua model produk bercampur dalam satu halaman.
+- Profil menempatkan wallet akun lama dan aksi deposit/withdraw/transfer sebagai konten dominan walaupun sudah diberi label pemisahan.
+- Logo header pada screenshot Android tampak terpotong; render ulang terhadap aset resmi masih menjadi pemeriksaan tersisa.
+
+### Perbaikan UI yang dibuat pada branch
+- Dashboard utama difokuskan ke saldo IDR virtual, P/L, kontrak, instrumen favorit, dan aktivitas simulasi; wallet lama tidak lagi menjadi CTA dashboard.
+- Navigasi bawah diubah menjadi Home, Hasil, Trading, dan Profile. Riwayat wallet lama dipindahkan ke menu sekunder dengan label eksplisit.
+- Trading utama dipisahkan menjadi workspace Rise/Fall dengan chart sebagai market reference dan tiket simulasi Admin Winrate. Modul LONG/SHORT/USDT tetap dipertahankan pada route sekunder legacy-trade, tidak dihapus dan tidak dijadikan jalur utama.
+- Kontrol Rise/Fall tetap nonaktif pada Tahap 1. Perubahan hanya presentasi/navigasi, tanpa outcome engine dan tanpa operasi wallet.
+
+### Status pembuktian
+Screenshot membuktikan halaman Member pada konfigurasi Android yang dikirim. Ukuran CSS viewport persis belum terverifikasi; halaman Admin serta breakpoint Android 360/390/430 px dan desktop belum memiliki bukti terautentikasi. Header/logo juga harus diperiksa ulang pada hasil render setelah patch. Stage 1 belum boleh ditandai lulus berdasarkan screenshot ini saja.
