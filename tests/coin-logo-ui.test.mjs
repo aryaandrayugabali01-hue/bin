@@ -40,7 +40,7 @@ test('All role and context coin marks have explicit compact dimensions and conta
     '.nx-admin-trade-coin .nx-coin-badge.admin-asset-coin{width:38px!important',
     '.nx-coin-badge>img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain',
     '.nx-public-brand img{display:block;width:100%;max-width:188px;height:54px;max-height:54px;object-fit:cover;object-position:center',
-    '.nx-global-brand img{max-width:230px!important;max-height:56px!important'
+    '.nx-global-brand img{max-width:220px!important;max-height:56px!important;object-fit:cover!important;object-position:center!important'
   ]) assert.ok(APP_HTML.includes(rule), 'Missing logo containment rule: ' + rule);
   assert.ok(APP_HTML.includes('Final logo sizing guard'));
 });
