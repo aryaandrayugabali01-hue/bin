@@ -99,9 +99,9 @@ D1 production biner-db telah menerapkan migrasi 0022. Kolom tambahan menyimpan i
 
 ## Status deployment dan verifikasi
 
-- Worker biner: versi 16.
-- Version ID: 2682c72e-0e96-4b76-8148-13c9ae3ee746.
-- Deployment ID: b067d46a-f178-4159-9c7f-4c83191f5439.
+- Worker biner: versi 17.
+- Version ID: 31c70270-c2ae-4bd0-a20a-77b41a5145aa.
+- Deployment ID: 47919f18-aa09-4ad5-9968-d54ce7bcd91a.
 - Deployment ID: b48253f4-8d72-461c-9f56-e0c7c2ab1542.
 - Traffic: 100%.
 - D1 binding DB: tetap menunjuk ke UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
