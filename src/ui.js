@@ -3699,19 +3699,27 @@ function transactionsView(){
 }
 
 const PROFIT_FIXTURE_ROWS=[
- {date:'2026-12-10T14:32:00+07:00',symbol:'EUR/USD',side:'RISE',amount:50000,pnl:42500},
- {date:'2026-12-10T13:58:00+07:00',symbol:'BTC/USD',side:'FALL',amount:25000,pnl:-25000},
- {date:'2026-12-09T11:14:00+07:00',symbol:'GOLD/USD',side:'RISE',amount:100000,pnl:85000},
- {date:'2026-12-08T15:40:00+07:00',symbol:'BTC/USD',side:'RISE',amount:50000,pnl:42500},
- {date:'2026-12-07T13:10:00+07:00',symbol:'EUR/USD',side:'FALL',amount:50000,pnl:-50000},
- {date:'2026-12-05T09:35:00+07:00',symbol:'GOLD/USD',side:'RISE',amount:100000,pnl:85000},
- {date:'2026-12-03T10:20:00+07:00',symbol:'BTC/USD',side:'RISE',amount:50000,pnl:42500},
- {date:'2026-11-28T16:50:00+07:00',symbol:'EUR/USD',side:'FALL',amount:25000,pnl:-25000}
+ {hoursAgo:1,symbol:'EUR/USD',side:'RISE',amount:50000,pnl:42500},
+ {hoursAgo:3,symbol:'BTC/USD',side:'FALL',amount:25000,pnl:-25000},
+ {daysAgo:1,symbol:'GOLD/USD',side:'RISE',amount:100000,pnl:85000},
+ {daysAgo:2,symbol:'BTC/USD',side:'RISE',amount:50000,pnl:42500},
+ {daysAgo:3,symbol:'EUR/USD',side:'FALL',amount:50000,pnl:-50000},
+ {daysAgo:5,symbol:'GOLD/USD',side:'RISE',amount:100000,pnl:85000},
+ {daysAgo:6,symbol:'BTC/USD',side:'RISE',amount:50000,pnl:42500},
+ {daysAgo:12,symbol:'EUR/USD',side:'FALL',amount:25000,pnl:-25000}
 ];
 function profitFilteredRows(range,symbol){
- const now=new Date('2026-12-10T23:59:59+07:00');
- const min=range==='today'?new Date('2026-12-10T00:00:00+07:00'):range==='7d'?new Date('2026-12-04T00:00:00+07:00'):new Date('2026-11-11T00:00:00+07:00');
- return PROFIT_FIXTURE_ROWS.filter(row=>new Date(row.date)>=min&&new Date(row.date)<=now&&(symbol==='all'||row.symbol===symbol)).sort((a,b)=>new Date(a.date)-new Date(b.date));
+ const now=new Date();
+ const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ const days=range==='today'?0:range==='7d'?6:29;
+ const min=new Date(today.getFullYear(),today.getMonth(),today.getDate()-days);
+ const rows=PROFIT_FIXTURE_ROWS.map(row=>{
+  const date=Number.isFinite(row.hoursAgo)
+   ?new Date(now.getTime()-row.hoursAgo*60*60*1000)
+   :new Date(now.getFullYear(),now.getMonth(),now.getDate()-row.daysAgo,12,0,0,0);
+  return {...row,date:date.toISOString()};
+ });
+ return rows.filter(row=>new Date(row.date)>=min&&new Date(row.date)<=now&&(symbol==='all'||row.symbol===symbol)).sort((a,b)=>new Date(a.date)-new Date(b.date));
 }
 function profitChartMarkup(rows){
  if(!rows.length)return '<div class="biner-profit-empty">Belum ada DATA CONTOH untuk kombinasi filter ini.</div>';
