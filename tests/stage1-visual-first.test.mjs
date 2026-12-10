@@ -606,7 +606,7 @@ test('Winrate Control schedule defaults follow the current WIB date and preview 
   const preview = blockBetween(ui, 'function updateWinratePreview(){', 'async function adminView(){');
   assert.match(preview, /parseWibDateTime/);
   assert.match(preview, /Date\.UTC\(year,month-1,day,hour,minute\)-7\*60\*60\*1000/);
-  assert.match(preview, /timeZone:'Asia\\/Jakarta'/);
+  assert.ok(preview.includes("timeZone:'Asia/Jakarta'"));
   assert.match(preview, /startTime>endTime/);
 });
 
