@@ -2937,7 +2937,7 @@ body.auth-screen:not(.auth-user-screen) #app .auth-control{
  width:min(100%,460px)!important;max-width:460px!important;
  margin:0 auto!important;padding:27px 24px 22px!important;
  border:1px solid rgba(0,213,232,.28)!important;border-radius:23px!important;
- background:linear-gradient(155deg,rgba(13,34,58,.98),rgba(7,24,43,.99))!important;
+ background:linear-gradient(155deg,#0d223a,#07182b)!important;
  color:#f3f7fb!important;
  box-shadow:0 22px 60px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.055)!important
 }
