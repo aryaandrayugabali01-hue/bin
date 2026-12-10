@@ -66,3 +66,14 @@ Approved next actions within Gate 0:
 - New infrastructure: none.
 
 **Next exact Gate 0 item:** complete full endpoint-by-endpoint API contract and account-ownership review (including the remaining Admin/Owner write routes), then update this matrix; public screenshot capture remains a separate open blocker.
+
+## Decision refresh — 2026-12-11T03:32:41.735+07:00
+
+New evidence this run:
+- Worker architecture/deployment rechecked; existing deployment/version and 100% traffic unchanged.
+- Production D1 rechecked with SELECT-only queries: 22 migrations, no Koin/round/winrate/policy tables, zero rows in legacy ledger/positions/deposit/withdrawal/exchange/notification tables, and no Owner/owner_guard row. All D1 query metadata confirms rows_written=0 and changed_db=false.
+- Live Worker secret-name inventory contains only ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET; Owner bootstrap key/configuration is not present in the inspected binding inventory.
+- Public route HTTP smoke remains unverified because the execution environment cannot resolve the production hostname. No screenshot or visual baseline was produced.
+- Existing main CI run #319 remains successful for the current main SHA; no fresh local test run or restore/rollback drill was performed.
+
+**Decision remains NO-GO.** Critical blockers are still present: no Koin persistence/API/outcome implementation, Owner bootstrap readiness unproven, no exhaustive A/B resource tampering test, no verified public HTTP/screenshot baseline, and no D1 restore/Worker rollback drill. This refresh did not authorize Phase 1 or any functional round/ledger/schema/provisioning change.
