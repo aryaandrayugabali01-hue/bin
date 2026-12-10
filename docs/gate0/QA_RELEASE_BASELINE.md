@@ -1,0 +1,59 @@
+# QA and Release Baseline
+
+## Source scripts
+
+From current `package.json`:
+- `npm run source:pack`
+- `npm run check`: Node syntax check of `src/index.js` and `src/ui.js`.
+- `npm test`: `node --test tests/*.test.mjs`.
+- `npm run deploy`: `wrangler deploy`.
+- `npm run db:local` and `npm run db:remote`: migration apply commands.
+
+No separate lint, typecheck or production build command appears in `package.json`. The production artifact is packed from canonical source modules in CI before validation.
+
+## CI workflow
+
+`.github/workflows/deploy.yml`:
+1. Checkout.
+2. Setup Node.js 22.
+3. Pack source modules.
+4. Install dependencies.
+5. Run `npm run check && npm test`.
+6. Deployment job only runs for push/manual dispatch to `main`, after validation, and only deploys if a supported Cloudflare API token secret is present.
+7. PR events execute validation but do not meet the production deploy condition.
+
+Latest main run evidence at baseline:
+- Run #319, id `48618574693`.
+- Branch `main`, SHA `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`.
+- Conclusion `success`.
+- Run URL: https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48618574693
+
+## Existing test areas
+
+Current test directory includes:
+- Public/auth regression: `public-landing-regression.test.mjs`, `auth-runtime.test.mjs`, `auth-registration-regression.test.mjs`, `control-login-flow.test.mjs`.
+- Role/account controls: `role-isolation.test.mjs`, `owner-scope.test.mjs`, `admin-owner-controls.test.mjs`.
+- Member Koin UI: `member-koin-ui.test.mjs`, `user-navigation.test.mjs`, `user-pages-regression.test.mjs`, `stage1-visual-first.test.mjs`.
+- Legacy operations: deposit, Dipay callback, settlement, trade market, idempotency, notification and MOU workflow tests.
+- CSS hygiene: `css-cascade-dedup.test.mjs`, `css-empty-rule-hygiene.test.mjs`.
+
+Test names are coverage indicators only. Full assertion-to-requirement matrix and percentages are BELUM DIKETAHUI in this baseline.
+
+## Live smoke and visual QA
+
+- Production public URL browser smoke: BELUM DIKETAHUI (current browser open attempt returned internal inspection error).
+- Member/Admin/Owner authenticated screenshot matrix at 360, 390, 430 CSS px and desktop: BELUM DIKETAHUI.
+- Viewport/device pixel ratio/browser versions: BELUM DIKETAHUI.
+- Current run did not execute local npm tests; latest main CI run #319 is successful. Do not reinterpret CI success as visual QA.
+- No screenshot evidence or SHA-256 of actual production captures is available.
+
+## Backup/restore and rollback
+
+- 22 D1 migrations are applied.
+- D1 backup/restore capability, last backup timestamp, retention and tested restore drill: BELUM DIKETAHUI.
+- Cloudflare Worker active version and deployment ID are recorded in GATE0_BASELINE.md. Previous-version rollback action is not tested in this audit; operational rollback drill is BELUM DIKETAHUI.
+- Do not run a restore/rollback as part of Gate 0 unless a verified incident procedure requires it and owner approves.
+
+## Secret names
+
+Source references include `BINER_BOOTSTRAP_KEY`, Google OAuth configuration names, Dipay provider configuration names and deployment token alternatives in GitHub Actions. Presence/status of each secret should be inspected as a name-only configuration check. Secret values must never be fetched or written into reports. Owner bootstrap key status remains BELUM DIKETAHUI.
