@@ -140,10 +140,12 @@ test('Admin prototype panels cover settings, analytics, risk, payout, market, se
     'contract-settings', 'winrate-analytics', 'risk', 'payout-config',
     'market-monitor', 'settlement-monitor', 'audit-log', 'system-settings'
   ]) assert.ok(ui.includes('data-admin-panel="' + panel + '"'), 'missing Admin panel ' + panel);
+  const adminView = blockBetween(ui, 'async function adminView(){', 'function mouDocumentHtml(');
   for (const tab of [
-    'contract-settings', 'winrate', 'winrate-analytics', 'risk', 'payout-config',
-    'market-monitor', 'settlement-monitor', 'audit-log', 'system-settings'
-  ]) assert.ok(ui.includes("['" + tab + "'"), 'missing Admin navigation ' + tab);
+    'dashboard', 'users', 'settlement-monitor', 'winrate', 'deposits',
+    'withdrawals', 'trading', 'contract-settings', 'winrate-analytics',
+    'risk', 'payout-config', 'market-monitor', 'audit-log', 'system-settings'
+  ]) assert.ok(adminView.includes('data-admin-tab="' + tab + '"'), 'missing Admin navigation ' + tab);
 });
 
 test('The existing four-item member bottom navigation order is preserved', () => {
@@ -383,4 +385,93 @@ test('Admin and Owner login portals use the v1.1 dark control shell and the matc
   assert.match(ui, /async function adminView\(\)/);
   assert.match(ui, /data-admin-panel="winrate"/);
   assert.match(ui, /data-admin-panel="winrate-analytics"/);
+});
+
+
+test('Admin overview prioritizes simulator policy and separates legacy wallet operations', () => {
+  const admin = blockBetween(ui, 'async function adminView(){', 'function mouDocumentHtml(');
+  assert.match(admin, /biner-admin-sim-overview/);
+  assert.match(admin, /Ringkasan Simulator/);
+  assert.match(admin, /POLICY PRATINJAU · NONAKTIF/);
+  assert.match(admin, /WINRATE-PROTOTYPE-0\.1 · TARGET 60%/);
+  assert.match(admin, /OPERASIONAL AKUN LAMA/);
+  assert.match(admin, /Buka Winrate Control/);
+});
+
+test('Admin primary navigation opens Overview, Members, Contract Monitor and Winrate Control first', () => {
+  const admin = blockBetween(ui, 'async function adminView(){', 'function mouDocumentHtml(');
+  const start = admin.indexOf('<nav class="nx-admin-bottom"');
+  const end = admin.indexOf('</nav>', start);
+  const nav = admin.slice(start, end);
+  const tabs = Array.from(nav.matchAll(/data-admin-tab="([^"]+)"/g), match => match[1]);
+  assert.deepEqual(tabs, ['dashboard', 'users', 'settlement-monitor', 'winrate']);
+  assert.match(admin, /Deposit Wallet Lama/);
+  assert.match(admin, /Trading Wallet Lama/);
+  assert.match(admin, /Penyesuaian Saldo Lama/);
+});
+
+test('Admin Winrate Analytics distinguishes configured target from actual results by period, instrument and duration', () => {
+  const panels = blockBetween(ui, 'function adminStage1Panels(){', 'function updateWinratePreview(){');
+  const analytics = blockBetween(panels, 'data-admin-panel="winrate-analytics"', 'data-admin-panel="risk"');
+  for (const field of ['Target winrate', 'Winrate aktual', 'Selisih target', 'Target vs Winrate Aktual', 'Periode', 'Instrumen', 'Durasi', 'Kontrak', 'Menang', 'Kalah']) {
+    assert.ok(analytics.includes(field), 'missing Winrate Analytics field: ' + field);
+  }
+  assert.match(analytics, /60,0%/);
+  assert.match(analytics, /63,2%/);
+  assert.match(analytics, /DATA CONTOH/);
+  assert.equal(analytics.includes('api('), false);
+});
+
+test('Winrate Control uses contract counts for batch size and keeps policy application inactive in Stage 1', () => {
+  const panels = blockBetween(ui, 'function adminStage1Panels(){', 'function updateWinratePreview(){');
+  const control = blockBetween(panels, 'data-admin-panel="winrate"', 'data-admin-panel="winrate-analytics"');
+  const preview = blockBetween(ui, 'function updateWinratePreview(){', '\\nasync function adminView(){');
+  assert.match(control, /Ukuran Batch \(jumlah kontrak\)/);
+  assert.match(control, /batch contoh 100 kontrak/);
+  assert.match(control, /Simpan konfigurasi · belum aktif/);
+  assert.match(preview, /kontrak per batch/);
+  assert.match(control, /jumlah menang dibulatkan ke bilangan bulat terdekat/);
+  assert.equal(preview.includes('api('), false);
+});
+
+test('Risk preview includes simulator exposure, contract caps, cooldown and auto-pause controls', () => {
+  const panels = blockBetween(ui, 'function adminStage1Panels(){', 'function updateWinratePreview(){');
+  const risk = blockBetween(panels, 'data-admin-panel="risk"', 'data-admin-panel="payout-config"');
+  for (const field of ['Batas eksposur harian', 'Nilai kontrak maksimum', 'Jumlah kontrak aktif maksimum', 'Cooldown antar kontrak', 'Jeda otomatis jika', 'Scope risiko', 'Status auto-pause']) {
+    assert.ok(risk.includes(field), 'missing Risk Control field: ' + field);
+  }
+  assert.match(risk, /disabled/);
+  assert.match(risk, /Kontrak yang sudah dibuat tetap mengikuti snapshot policy/);
+});
+
+test('Contract Monitor shows contract state together with batch and policy identifiers', () => {
+  const panels = blockBetween(ui, 'function adminStage1Panels(){', 'function updateWinratePreview(){');
+  const monitor = blockBetween(panels, 'data-admin-panel="settlement-monitor"', 'data-admin-panel="audit-log"');
+  for (const field of ['Contract ID', 'Instrumen', 'Durasi', 'Batch ID', 'Policy Version', 'Status', 'Hasil']) {
+    assert.ok(monitor.includes(field), 'missing Contract Monitor field: ' + field);
+  }
+  assert.match(monitor, /DATA CONTOH/);
+  assert.equal(monitor.includes('api('), false);
+});
+
+test('Winrate audit preview records actor, time, scope, before/after, reason and policy version', () => {
+  const panels = blockBetween(ui, 'function adminStage1Panels(){', 'function updateWinratePreview(){');
+  const audit = blockBetween(panels, 'data-admin-panel="audit-log"', 'data-admin-panel="system-settings"');
+  for (const field of ['Waktu', 'Admin', 'Tindakan', 'Scope', 'Sebelum', 'Sesudah', 'Alasan', 'Policy Version']) {
+    assert.ok(audit.includes(field), 'missing audit field: ' + field);
+  }
+  assert.match(audit, /Admin Contoh/);
+  assert.match(audit, /0\.1-PROTOTYPE/);
+});
+
+test('Admin simulator layout is responsive and its new visual rules stay scoped to authenticated Admin components', () => {
+  const css = ui.slice(ui.lastIndexOf('/* BINER Stage 1 · authenticated Admin visual completion only */'), ui.indexOf('</style>'));
+  assert.ok(css.length > 0);
+  for (const selector of ['.biner-admin-sim-overview', '.biner-admin-sim-metrics', '.biner-admin-policy-strip', '.biner-admin-legacy-label']) {
+    assert.ok(css.includes(selector), 'missing Admin style ' + selector);
+  }
+  assert.match(css, /@media\(max-width:760px\)/);
+  assert.match(css, /@media\(max-width:390px\)/);
+  assert.equal(css.includes('.nx-public-landing'), false);
+  assert.equal(css.includes('body.landing-screen'), false);
 });
