@@ -595,3 +595,16 @@ test('Profit sample analytics use relative dates and exclude future fixture rows
   assert.match(filter, /new Date\(row\.date\)<=now/);
   assert.doesNotMatch(filter, /2026-12-10/);
 });
+
+test('Winrate Control schedule defaults follow the current WIB date and preview timestamps are explicitly WIB', () => {
+  const panels = blockBetween(ui, 'function adminStage1Panels(){', 'function updateWinratePreview(){');
+  assert.match(panels, /const wibNow=new Date\(Date\.now\(\)\+7\*60\*60\*1000\)/);
+  assert.match(panels, /const wibDate=offsetDays=>new Date\(Date\.UTC\(wibYear,wibMonth-1,wibDay\+offsetDays\)\)\.toISOString\(\)\.slice\(0,10\)/);
+  assert.match(panels, /winrateStartDefault=wibDate\(0\)\+'T00:00'/);
+  assert.match(panels, /winrateEndDefault=wibDate\(7\)\+'T23:59'/);
+  assert.doesNotMatch(panels, /2026-12-09T00:00|2026-12-16T23:59/);
+  const preview = blockBetween(ui, 'function updateWinratePreview(){', 'async function adminView(){');
+  assert.match(preview, /new Date\(start\+':00\+07:00'\)/);
+  assert.match(preview, /timeZone:'Asia\/Jakarta'/);
+  assert.match(preview, /new Date\(end\+':00\+07:00'\)/);
+});
