@@ -6,7 +6,7 @@ const packageJson = JSON.parse(await readFile(new URL('../package.json', import.
 const workflow = await readFile(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8');
 
 test('CI packages source exactly once before running checks and tests', () => {
-  const packSteps = [...workflow.matchAll(/^\\s*run: npm run source:pack\\s*$/gm)];
+  const packSteps = workflow.split('\n').filter(line => line.trim() === 'run: npm run source:pack');
   assert.equal(packSteps.length, 1, 'CI should invoke source:pack in one explicit step');
   assert.match(workflow, /run: npm run check && npm test/);
   assert.equal(Object.hasOwn(packageJson.scripts, 'precheck'), false);
