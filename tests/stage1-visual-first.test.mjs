@@ -483,7 +483,7 @@ test('Admin and Owner login portals use the v1.1 dark control shell and the matc
 test('Admin overview prioritizes simulator policy and separates legacy wallet operations', () => {
   const admin = blockBetween(ui, 'async function adminView(){', 'function mouDocumentHtml(');
   assert.match(admin, /biner-admin-sim-overview/);
-  assert.match(admin, /Ringkasan Simulator/);
+  assert.match(admin, /Ringkasan Game Koin/);
   assert.match(admin, /POLICY PRATINJAU · NONAKTIF/);
   assert.match(admin, /WINRATE-PROTOTYPE-0\.1 · TARGET 60%/);
   assert.match(admin, /OPERASIONAL AKUN LAMA/);
@@ -505,7 +505,7 @@ test('Admin primary navigation opens Overview, Members, Contract Monitor and Win
 test('Admin Winrate Analytics distinguishes configured target from actual results by period, instrument and duration', () => {
   const panels = blockBetween(ui, 'function adminStage1Panels(){', 'function updateWinratePreview(){');
   const analytics = blockBetween(panels, 'data-admin-panel="winrate-analytics"', 'data-admin-panel="risk"');
-  for (const field of ['Target winrate', 'Winrate aktual', 'Selisih target', 'Target vs Winrate Aktual', 'Periode', 'Instrumen', 'Durasi', 'Kontrak', 'Menang', 'Kalah']) {
+  for (const field of ['Target winrate', 'Akurasi aktual', 'Selisih target', 'Target vs Akurasi Aktual', 'Periode', 'Grafik Referensi', 'Durasi Ronde', 'Ronde', 'Tercapai', 'Terlewat']) {
     assert.ok(analytics.includes(field), 'missing Winrate Analytics field: ' + field);
   }
   assert.match(analytics, /60,0%/);
@@ -514,14 +514,14 @@ test('Admin Winrate Analytics distinguishes configured target from actual result
   assert.equal(analytics.includes('api('), false);
 });
 
-test('Winrate Control uses contract counts for batch size and keeps policy application inactive in Stage 1', () => {
+test('Winrate Control uses round counts for batch size and keeps policy application inactive in Stage 1', () => {
   const panels = blockBetween(ui, 'function adminStage1Panels(){', 'function updateWinratePreview(){');
   const control = blockBetween(panels, 'data-admin-panel="winrate"', 'data-admin-panel="winrate-analytics"');
   const preview = blockBetween(ui, 'function updateWinratePreview(){', 'async function adminView(){');
-  assert.match(control, /Ukuran Batch \(jumlah kontrak\)/);
-  assert.match(control, /batch contoh 100 kontrak/);
+  assert.match(control, /Ukuran Batch \(jumlah ronde\)/);
+  assert.match(control, /batch contoh 100 ronde/);
   assert.match(control, /Simpan konfigurasi · belum aktif/);
-  assert.match(preview, /kontrak per batch/);
+  assert.match(preview, /ronde per batch/);
   assert.match(control, /jumlah ronde tercapai dibulatkan ke bilangan bulat terdekat/);
   assert.equal(preview.includes('api('), false);
 });
@@ -738,5 +738,5 @@ test('Admin Koin dashboard and Winrate Analytics use round terminology while leg
   assert.match(analytics, /BTC\/USDT/);
   assert.match(analytics, /ETH\/USDT/);
   assert.match(analytics, /XAU\/USD/);
-  assert.doesNotMatch(analytics, /BTC\/USD|GOLD\/USD|5 menit|15 menit/);
+  assert.doesNotMatch(analytics, /GOLD\/USD|5 menit|15 menit/);
 });
