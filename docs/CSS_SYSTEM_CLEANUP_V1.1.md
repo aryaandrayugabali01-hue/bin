@@ -59,3 +59,8 @@ Hasil visual authenticated pada Android dan Admin tetap merupakan gerbang QA ter
 - Workflow CI sudah memiliki satu langkah eksplisit `npm run source:pack` sebelum `npm run check && npm test`. Hook `precheck` dan `pretest` menyebabkan perintah yang sama berjalan dua kali lagi pada job validasi; keduanya dihapus.
 - Perintah manual `source:pack` dan alias kompatibilitas `source:restore` dipertahankan. Script database, dev, deploy, check, dan test tetap tersedia.
 - Tes `tests/package-lifecycle-hygiene.test.mjs` memastikan packaging hanya sekali pada CI serta otomatis tetap berjalan pada dev/deploy.
+
+
+## Tambahan audit — sisa empty CSS rules
+
+Pemeriksaan ulang setelah deduplikasi rule identik menemukan 12 blok selector kosong dan satu wrapper media query kosong. Blok kosong tersebut tidak mempunyai deklarasi yang dapat memengaruhi computed style, sehingga seluruhnya dihapus. Tes `tests/css-empty-rule-hygiene.test.mjs` mengunci agar blok CSS kosong tidak kembali masuk ke stylesheet aplikasi.
