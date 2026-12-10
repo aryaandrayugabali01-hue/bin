@@ -474,7 +474,7 @@ Validasi CI untuk branch ini menunggu hasil pull request. Screenshot browser hal
 - Repository `main`: `36a4188966d2a7042a33c585dc51ba9c987862e4`.
 - Worker `biner`: deployment `3e152131-5548-4ec5-9d4a-3fe01980f766`, version `9f3114ef-2d43-402a-910a-ea960efba487`, trafik 100%.
 - Secret names tersedia: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`.
-- D1 `biner-db`: 21 tabel; tidak ada tabel bernama Koin/coin/round/game.
+- D1 `biner-db`: Cloudflare API melaporkan 19 tabel aplikasi; `sqlite_master` memuat 21 entri termasuk tabel internal `_cf_KV` dan `sqlite_sequence`. Tidak ada tabel bernama Koin/coin/round/game.
 - Pengguna aktif: 1 Admin, 3 Member, 0 Owner. Wallet legacy: 18 baris. Ledger: 0. Positions: 0. Deposit: 0. Withdrawal: 0. Notifikasi: 0. Migrasi: 22.
 - API legacy `/api/deposits`, `/api/withdrawals`, dan `/api/trading/open` masih ada di Worker dan berada di balik sesi Member. Provider Dipay pada health/config sebelumnya berstatus `NOT_CONFIGURED`. UI Koin baru tidak memanggil endpoint tersebut; isolasi/penonaktifan endpoint legacy harus diputuskan pada tahap backend/risk yang tepat sebelum beta.
 - `src/index.js` tidak memuat implementasi server-side Winrate/Outcome Engine Koin. Winrate Control Admin tetap prototype visual dan tidak dihubungkan ke API.
@@ -507,3 +507,15 @@ Validasi CI untuk branch ini menunggu hasil pull request. Screenshot browser hal
 - Stage 1 belum dinyatakan lulus: screenshot Member/Admin pada 360, 390, 430 CSS px dan desktop setelah autentikasi belum tersedia; Owner account tidak ada untuk validasi Owner Console.
 - Tahap 2 belum dimulai. Kontrak ronde, outcome server-side, saldo Koin, ledger, dan backend tetap ditahan.
 - Perubahan kali ini tidak mengubah saldo, ledger, positions/kontrak, settlement, deposit/withdrawal, migrasi, atau data produksi.
+
+
+## 25. Revalidasi source, deployment, dan disclosure — 11 Desember 2026
+
+- `main` pada awal eksekusi: `36a4188966d2a7042a33c585dc51ba9c987862e4`. PR #29 berada pada branch `fix/member-koin-visual-first-2026-12-11`; validasi GitHub Actions #313 lulus dan job deploy berstatus skipped karena event pull request.
+- Worker `biner`: Version 62, Version ID `9f3114ef-2d43-402a-910e-aea960efba487`, deployment `3e152131-5548-4ec5-9d4a-3fe01980f766`, 100% trafik. D1 binding tetap `biner-db`.
+- Cloudflare D1 API melaporkan 19 tabel aplikasi; `sqlite_master` berisi 21 entri termasuk `_cf_KV` dan `sqlite_sequence`. Migrasi 22; 1 Admin aktif, 3 Member aktif, 0 Owner; 18 wallet legacy (BTC, ETH, HT, IDR, TEST, USDT) seluruh saldo nol; 0 ledger, 0 positions, 0 deposit, 0 withdrawal, 0 notifikasi. Seluruh query read-only mencatat `rows_written: 0` dan `changed_db: false`.
+- Source `src/index.js` tidak memuat route/engine Winrate atau tabel Koin/round/game. API lama `/api/trading/open`, deposit, dan withdrawal tetap tersedia untuk modul lama; Member Koin baru tidak memanggilnya. Isolasi endpoint lama tetap wajib sebelum closed beta.
+- `publicLandingView()` dan `authView()` identik byte-for-byte antara `main` dan branch PR #29. `src/legal-pages.js`, `src/index.js`, `wrangler.jsonc`, serta migrasi tidak berubah pada PR.
+- Disclosure pratinjau diperjelas: hasil ronde menggunakan profil tingkat keberhasilan (winrate) yang dikonfigurasi Admin untuk permainan Koin internal, bukan settlement berdasarkan harga pasar. Pesan closed-loop menyatakan Koin tidak dapat dibeli dengan uang, dijual, ditarik, ditransfer, diperjualbelikan, atau ditukar menjadi uang/manfaat bernilai ekonomi.
+- Tahap 0 backend belum lulus karena skema/API Koin, formula target, status seri/expired, idempotensi mulai ronde, isolasi dua akun, serta isolasi/penonaktifan API uang lama belum disahkan. Tahap 2–4 tetap terkunci.
+- Tahap 1 visual masih terbuka: screenshot sesi Member dan Admin setelah login pada 360/390/430 CSS px dan desktop belum tersedia. Tidak ada perubahan saldo, ledger, kontrak/positions, settlement, deposit/withdrawal, migrasi, atau data produksi.
