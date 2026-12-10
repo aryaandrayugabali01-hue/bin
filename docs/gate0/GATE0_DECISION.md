@@ -103,3 +103,8 @@ New evidence recorded this execution:
 - Cloudflare's D1 export/time-travel restore API operations exist in its API specification, but backup configuration and an actual restore drill remain unknown.
 
 **Decision remains NO-GO.** Critical implementation evidence is absent: Koin balance/round/policy/outcome persistence and APIs; Owner initialization configuration; complete A/B tampering tests; public HTTP/screenshots; D1 restore and Worker rollback drills. No phase involving functional rounds, outcome, Koin balance/ledger, schema changes, migrations, provisioning, or production rollout is authorized by this decision.
+
+
+## Test coverage refinement — 2026-12-11T04:24:20+07:00
+
+The 370/370 successful main CI tests were reviewed by category. Existing role tests reject wrong-portal and unauthenticated cookies using mocked D1; Member runtime tests use one synthetic User with mocked D1; Owner scope/Admin controls tests primarily assert source markers; Member UI/navigation tests assert source-level screen and tab wiring. No authenticated A-vs-B resource-ID tampering matrix was found in these inspected test files. The account isolation criterion therefore remains **NO-GO**, despite green CI.

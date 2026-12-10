@@ -104,3 +104,15 @@ Cloudflare read-only `GET /workers/scripts/biner/settings` returned binding name
 The separate secret-name endpoint returned the same four secret names. `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent from the current Worker binding inventory. Secret values were never requested or read.
 
 Source lines 1492–1503 of main `src/index.js` show Owner bootstrap requires either configured Owner username/password or `BINER_BOOTSTRAP_KEY`; production D1 currently has zero Owner users and zero `owner_guard` rows. Therefore Owner login/bootstrap is not configured/proven in the live Worker configuration. No account creation, login attempt, bootstrap request, or provisioning action was performed.
+
+
+## Existing automated test scope review — 2026-12-11T04:24:20+07:00
+
+The following test files were inspected at main SHA `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`:
+
+- `tests/role-isolation.test.mjs`: two runtime tests reject wrong-portal cookies and requests without a session. The D1 object is a mock that fails if protected queries are reached. These tests do not authenticate two valid User accounts or attempt cross-account resource-ID substitution.
+- `tests/user-runtime.test.mjs`: five runtime tests use an in-memory/mock D1 and a single synthetic User identity; they cover missing-session rejection and legacy wallet/position response behavior, not A-vs-B ownership.
+- `tests/owner-scope.test.mjs`: six source-marker/UI assertions for Owner routes and controls; not an authenticated database isolation test.
+- `tests/admin-owner-controls.test.mjs`: ten source-level assertions for separate session namespaces, role controls and legacy Admin/Owner behavior; not a full per-endpoint IDOR matrix.
+
+No valid A/B authenticated session pair or two-account resource-tampering test was found in these inspected tests. This confirms the current coverage gap; it does not prove an exploitable IDOR. A/B ownership validation remains a critical Gate 0 task and must use isolated QA fixtures, not production user records.

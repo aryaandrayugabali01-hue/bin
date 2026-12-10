@@ -118,3 +118,17 @@ Only documentation on `audit/gate0-v11` was updated. Public/auth pages: unchange
 
 ### Decision and next exact work item
 Gate 0 remains **NO-GO**. Continue the remaining source-level API contract/consumer and per-route ownership review, then run isolated A/B resource-ID tampering tests without production writes. Keep public HTTP/screenshot baseline and D1/Worker recovery drills open until direct evidence is available. Do not start Phase 1 or functional Koin implementation while critical Gate 0 items remain open.
+
+
+## 2026-12-11T04:24:20+07:00
+
+### Additional Gate 0 evidence completed
+- Inspected six current main test files: `role-isolation.test.mjs`, `owner-scope.test.mjs`, `admin-owner-controls.test.mjs`, `member-koin-ui.test.mjs`, `user-runtime.test.mjs`, and `user-navigation.test.mjs`.
+- Confirmed current tests verify portal-cookie rejection, unauthenticated rejection, nine Member view wiring, four-tab navigation, and UI-only Koin preview. Role tests use mocked D1; Member runtime uses one synthetic account; Owner scope/Admin controls are primarily source-marker assertions.
+- No valid A/B session pair or authenticated cross-account resource-ID tampering test was found in these inspected tests. The report now distinguishes green CI from complete account-isolation proof; this is a confirmed test-coverage gap, not a claim of an exploitable IDOR.
+
+### Reports updated
+- `AUTH_ISOLATION_AUDIT.md`, `QA_RELEASE_BASELINE.md`, `FRONTEND_ROUTE_MAP.md`, `GATE0_DECISION.md`, and this progress ledger.
+
+### Boundary and next work
+No production or application files were changed. Continue source-level endpoint/ownership review and define isolated A/B QA test coverage; public HTTP/screenshot and backup/restore/rollback evidence remain open. Gate 0 remains NO-GO.

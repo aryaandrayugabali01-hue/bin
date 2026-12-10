@@ -57,3 +57,10 @@ No Koin-specific query cache/revalidation policy was observed. Loading, API erro
 Current Koin arena offers local asset pick, Koin presets, direction preview and a preview button. The preview does not create rounds, reserve Koin or send a request; the confirm button is disabled. This matches the current no-backend scaffold, not a finished game round feature.
 
 The legacy `trade`, `legacy-trade`, `deposit`, `withdraw`, `exchange`, `transactions` routes and handlers remain in source for older app roles/views. Their production isolation from all Member entry points and direct API access is a separate critical Gate 0 issue. Do not infer that removing links from the Member drawer disables the APIs.
+
+
+## Test-to-artboard evidence review — 2026-12-11T04:24:20+07:00
+
+- `tests/member-koin-ui.test.mjs` statically verifies all nine Member view functions are wired, Koin screens exclude legacy IDR/trading/sample-balance content, Arena preview is local with round-start disabled, and several profile/notification/help constraints.
+- `tests/user-navigation.test.mjs` verifies the exact four primary tabs (`home`, `results`, `arena`, `profile`), secondary pages are not primary tabs, legacy money routes are hidden from the Member drawer, and secondary back-stack behavior exists.
+- These tests establish source-level navigation/UI invariants. They do not provide per-artboard screenshot comparison, device/DPR coverage, API-backed loading/error/reconnect verification, or percentage coverage. Those remain BELUM DIKETAHUI.

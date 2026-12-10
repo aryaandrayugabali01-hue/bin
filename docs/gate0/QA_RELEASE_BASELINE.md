@@ -87,3 +87,16 @@ GitHub Actions run #319 (`48618574693`) was re-read for main SHA `db34a2608b48de
 - This is CI evidence for the main commit, not a fresh test run on the audit branch or visual/member production smoke evidence.
 
 Cloudflare API specification exposes a D1 SQL export endpoint and a D1 time-travel restore endpoint. Their existence establishes API capability only. Scheduled backup configuration, retention, last successful backup, restore-point availability, operational permissions, and a tested restore drill remain **BELUM DIKETAHUI**. No export or restore endpoint was invoked. Worker rollback procedure and rollback drill also remain **BELUM DIKETAHUI**.
+
+
+## Test assertion scope review — 2026-12-11T04:24:20+07:00
+
+The successful 370-test main CI run includes the existing Member and role-related test files, but their inspected assertions are primarily source/UI assertions or single-user mock-D1 runtime tests:
+
+- `member-koin-ui.test.mjs` verifies the nine Member view functions, absence of legacy money/trading/sample-balance UI, local Arena preview with disabled round-start action, and UI-only controls.
+- `user-navigation.test.mjs` verifies exactly four primary tabs, secondary-page back navigation, and removal of legacy money destinations from the Member drawer.
+- `role-isolation.test.mjs` verifies cross-portal cookie rejection and unauthenticated rejection using a mock DB.
+- `user-runtime.test.mjs` exercises one synthetic User with mock D1; it does not perform A/B account substitution.
+- `owner-scope.test.mjs` and `admin-owner-controls.test.mjs` assert source markers/role UI and are not exhaustive live authorization tests.
+
+Therefore 370/370 passing is useful regression evidence for the current main source, but does not close authenticated A/B resource-ID tampering, every protected route's ownership matrix, or production browser QA. Per-artboard test coverage percentages remain BELUM DIKETAHUI.
