@@ -604,9 +604,10 @@ test('Winrate Control schedule defaults follow the current WIB date and preview 
   assert.match(panels, /winrateEndDefault=wibDate\(7\)\+'T23:59'/);
   assert.doesNotMatch(panels, /2026-12-09T00:00|2026-12-16T23:59/);
   const preview = blockBetween(ui, 'function updateWinratePreview(){', 'async function adminView(){');
-  assert.match(preview, /new Date\(start\+':00\+07:00'\)/);
-  assert.match(preview, /timeZone:'Asia\/Jakarta'/);
-  assert.match(preview, /new Date\(end\+':00\+07:00'\)/);
+  assert.match(preview, /parseWibDateTime/);
+  assert.match(preview, /Date\.UTC\(year,month-1,day,hour,minute\)-7\*60\*60\*1000/);
+  assert.match(preview, /timeZone:'Asia\\/Jakarta'/);
+  assert.match(preview, /startTime>endTime/);
 });
 
 
