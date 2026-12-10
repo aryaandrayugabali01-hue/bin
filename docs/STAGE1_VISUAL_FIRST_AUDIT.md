@@ -324,3 +324,25 @@ Seluruh angka, filter Analytics, monitor, risk, dan log pada UI Tahap 1 tetap me
 - Perubahan hanya pada `src/ui.js`, `tests/stage1-visual-first.test.mjs`, dan dokumen audit ini.
 - Data tetap fixture lokal berlabel DATA CONTOH. Tidak ada pemanggilan API, perubahan route, halaman publik, endpoint, Worker binding, migrasi, saldo, ledger, kontrak, settlement, atau data produksi.
 - Validasi penuh dilakukan melalui workflow CI PR sebelum merge. Deployment produksi hanya dilakukan setelah seluruh tes lulus.
+
+## 19. Sinkronisasi konfigurasi Admin dan deployment — 10 Desember 2026
+
+### Verifikasi terbaru
+- Repository `main` berada pada commit `c4084fb91c08f4601af4ab7a5547d11eaeb78db1`.
+- Perbandingan dari commit PR #14 (`952376b941b375f81610318be745192129b19b94`) ke `main` menunjukkan 12 commit lanjutan. File yang berubah hanya `.github/workflows/deploy.yml`, `docs/STAGE1_VISUAL_FIRST_AUDIT.md`, `src/index.js`, `src/ui.js`, dan dua file tes. `src/public-shell.js` dan `src/legal-pages.js` tidak berubah pada rentang tersebut.
+- GitHub Actions run #294 (`48557601575`) pada branch `main` menyelesaikan job validasi dan deployment dengan status sukses. Log tes mencatat **356 lulus, 0 gagal, 0 dibatalkan, dan 0 dilewati**.
+- Cloudflare Worker `biner` memiliki deployment aktif `e2f9fa99-eae8-416e-a573-e3b431582a20`; versi `56` (`b5b1de9c-77f3-4368-a94f-40c9db4ddbed`) menerima 100% traffic.
+- Catatan versi Cloudflare menyebut perubahan `Add secret: ADMIN_PASSWORD`. Daftar binding Secret kini memuat `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, dan `GOOGLE_CLIENT_SECRET`. Nilai secret tidak dibaca.
+- Binding `DB` masih menunjuk ke D1 existing `biner-db` dengan UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`. Domain `biner.my.id` tetap terpasang pada Worker yang sama.
+- Tidak ada pull request terbuka saat verifikasi ini.
+
+### Batas pembuktian
+- Keberadaan nama Secret dan deployment aktif sudah terverifikasi; kebenaran nilai password, keberhasilan login pertama, pembuatan akun Admin di D1, dan sesi dashboard setelah autentikasi **belum diketahui** karena nilai password tidak dibaca dan sesi login produksi belum dijalankan.
+- Pengujian visual terautentikasi Member/Admin pada 360/390/430 CSS px dan desktop masih menjadi gerbang penerimaan.
+- Perbandingan source menunjukkan file public shell dan legal tidak berubah sejak PR #14. Perubahan UI lanjutan tetap berfokus pada Member/Admin; hasil render publik tetap perlu regresi visual setelah deployment.
+- Tidak ada perubahan D1, saldo, wallet, ledger, kontrak, settlement, endpoint transaksi, atau callback pembayaran dalam audit sinkronisasi ini.
+
+### Status keputusan
+- Konfigurasi awal Admin tidak lagi terhalang oleh Secret `ADMIN_PASSWORD` yang hilang.
+- Tahap 1 **belum dinyatakan final diterima** sampai login Admin dan pemeriksaan visual authenticated Member/Admin dibuktikan pada perangkat serta breakpoint yang ditentukan.
+- Tahap 2 tetap belum dimulai.
