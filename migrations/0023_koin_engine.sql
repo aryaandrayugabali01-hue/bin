@@ -45,6 +45,10 @@ CREATE TABLE IF NOT EXISTS koin_policies (
   UNIQUE(scope, target_user_id, version)
 );
 
+CREATE UNIQUE INDEX IF NOT EXISTS koin_global_policy_version_unique
+ON koin_policies(version) WHERE scope='GLOBAL';
+CREATE UNIQUE INDEX IF NOT EXISTS koin_user_policy_version_unique
+ON koin_policies(target_user_id, version) WHERE scope='PER_USER';
 CREATE INDEX IF NOT EXISTS koin_policies_effective_idx
 ON koin_policies(scope, target_user_id, effective_at DESC, version DESC);
 
@@ -203,6 +207,21 @@ BEGIN
   SELECT CASE WHEN NEW.policy_scope='GLOBAL' AND NEW.user_policy_id IS NOT NULL
   THEN RAISE(ABORT, 'KOIN_POLICY_SCOPE_MISMATCH') END;
 
+  SELECT CASE WHEN NEW.policy_scope='GLOBAL' AND EXISTS (
+    SELECT 1 FROM koin_policies p
+    WHERE p.scope='PER_USER' AND p.target_user_id=NEW.user_id
+      AND p.is_enabled=1 AND p.effective_at<=NEW.started_at
+      AND (p.expires_at IS NULL OR p.expires_at>NEW.started_at)
+      AND p.id=(SELECT p2.id FROM koin_policies p2
+        WHERE p2.scope='PER_USER' AND p2.target_user_id=NEW.user_id AND p2.effective_at<=NEW.started_at
+        ORDER BY p2.effective_at DESC,p2.version DESC LIMIT 1)
+  ) THEN RAISE(ABORT, 'KOIN_USER_POLICY_REQUIRED') END;
+
+  SELECT CASE WHEN NEW.policy_scope='GLOBAL' AND NEW.policy_id IS NOT NEW.global_policy_id
+    THEN RAISE(ABORT, 'KOIN_POLICY_SCOPE_MISMATCH') END;
+  SELECT CASE WHEN NEW.policy_scope='PER_USER' AND NEW.policy_id IS NOT NEW.user_policy_id
+    THEN RAISE(ABORT, 'KOIN_POLICY_SCOPE_MISMATCH') END;
+
   SELECT CASE WHEN NEW.effective_winrate_bps IS NOT (
     SELECT target_winrate_bps FROM koin_policies WHERE id=NEW.policy_id
   ) THEN RAISE(ABORT, 'KOIN_WINRATE_SNAPSHOT_MISMATCH') END;
@@ -267,7 +286,7 @@ BEGIN
     OR NEW.request_hash IS NOT OLD.request_hash OR NEW.started_at IS NOT OLD.started_at
     OR NEW.completes_at IS NOT OLD.completes_at
     THEN RAISE(ABORT, 'KOIN_ROUND_SNAPSHOT_IMMUTABLE') END;
-  SELECT CASE WHEN NEW.settled_at IS NULL
+  SELECT CASE WHEN NEW.settled_at IS NULL OR NEW.settled_at<NEW.completes_at
     THEN RAISE(ABORT, 'KOIN_SETTLEMENT_TIMESTAMP_REQUIRED') END;
   SELECT CASE WHEN NOT EXISTS (
     SELECT 1 FROM koin_wallets w WHERE w.user_id=NEW.user_id AND w.locked_units>=NEW.stake_units
