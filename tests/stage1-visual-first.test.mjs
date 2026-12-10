@@ -480,3 +480,38 @@ test('Admin simulator layout is responsive and its new visual rules stay scoped 
   assert.equal(css.includes('.nx-public-landing'), false);
   assert.equal(css.includes('body.landing-screen'), false);
 });
+
+
+test('Nested Member pages keep a meaningful active bottom-navigation destination', () => {
+  for (const [page,tab] of [
+    ['home','home'], ['results','results'], ['contracts','results'],
+    ['trade','trade'], ['legacy-trade','trade'], ['profile','profile'],
+    ['account-settings','profile'], ['sim-wallet','profile'], ['profit','profile'],
+    ['help','profile'], ['messages','profile'], ['transactions','profile'],
+    ['deposit','profile'], ['withdraw','profile'], ['exchange','profile'], ['mou','profile']
+  ]) {
+    assert.match(ui, new RegExp("if\\(route==='" + page + "'\\) return '" + tab + "'|" + (page==='home'?'return \\'home\\'':"")));
+  }
+  assert.match(ui, /function memberNavTarget\(page\)/);
+  assert.match(ui, /setAttribute\('aria-current','page'\)/);
+  assert.match(ui, /removeAttribute\('aria-current'\)/);
+});
+
+test('Member contract and result screens disclose that market reference prices do not determine simulated outcomes', () => {
+  const contracts = blockBetween(ui, 'function contractsView(){', 'function resultsView(){');
+  const results = blockBetween(ui, 'function resultsView(){', 'function simWalletView(){');
+  assert.match(contracts, /Harga pasar hanya referensi tampilan/);
+  assert.match(contracts, /hasil kontrak mengikuti profil winrate Admin/);
+  assert.match(contracts, /Referensi Pasar Awal/);
+  assert.match(results, /referensi awal\/akhir hanya informasi dan tidak menentukan hasil/i);
+  assert.match(results, /profil winrate Admin yang diungkapkan sebelum kontrak/i);
+  assert.match(results, /Referensi Pasar Awal/);
+  assert.match(results, /Referensi Pasar Akhir/);
+});
+
+test('Virtual wallet labels the opening balance as an allocation rather than a deposit', () => {
+  const wallet = blockBetween(ui, 'function simWalletView(){', 'function helpView(){');
+  assert.match(wallet, /Alokasi awal virtual/);
+  assert.doesNotMatch(wallet, /Deposit virtual/);
+  assert.match(wallet, /tidak dapat disetor, ditarik, ditransfer, atau ditukar/);
+});
