@@ -76,3 +76,14 @@ Source reviewed: main `src/index.js`, lines 1492–2096.
 - Koin account isolation is not implementable/testable from current production schema because no Koin rounds, balances, ledger, logs, statistics or winrate policy resources exist yet.
 
 Boundary: source reviewed read-only; no sessions, users, roles, bootstrap secrets, balances, ledgers or production records were modified.
+
+
+## Session and account creation details — source inspection
+
+- Member registration currently creates zeroed rows for each legacy asset in the `ASSETS` constant along with the user and session. This is legacy wallet initialization and is not a Koin account/balance implementation.
+- Member session cookie is HttpOnly, Secure, SameSite=Lax and defaults to 7 days. Admin session is 2 hours with Lax; Owner session is 4 hours with Strict. Sessions are stored by token hash, not raw cookie token.
+- Authentication attempts are tracked by IP/identifier keys. The source throttles repeated failures and can return 429 `RATE_LIMITED`; password input validation differs between Member registration (6–128 chars) and managed Admin creation (10–128 chars).
+- Owner control-login source returns 503 `CONTROL_LOGIN_NOT_CONFIGURED` if no Owner credentials are configured. Live Worker binding inventory did not show those credentials, so no Owner login readiness is evidenced.
+- Existing application-wide `system_control` pause is enforced before standard route dispatch; it is separate from the ZIP's required Winrate GLOBAL pause policy.
+- The helper's explicit response headers include security headers, but complete CORS/preflight policy remains BELUM DIKETAHUI.
+- No authentication, account creation, or session endpoint was invoked during this audit.
