@@ -45,7 +45,7 @@ test('Member and public styles prevent page-level horizontal overflow and respec
 });
 
 test('Stage 1 uses one canonical BINER v1.1 design-token root and mobile breakpoints', () => {
-  assert.equal((ui.match(/:root\\s*\\{/g) || []).length, 1);
+  assert.equal((ui.match(/:root\s*\{/g) || []).length, 1);
   assert.match(ui, /--bg:#071629/);
   assert.match(ui, /--panel:#0d223a/);
   assert.match(ui, /--panel2:#173a5c/);
@@ -53,10 +53,10 @@ test('Stage 1 uses one canonical BINER v1.1 design-token root and mobile breakpo
   assert.match(ui, /--gold:#ff6b2c/);
   assert.match(ui, /--green:#20b981/);
   assert.match(ui, /--red:#ef5b63/);
-  assert.match(ui, /--soft:rgba\\(130,164,197,\\.10\\)/);
+  assert.match(ui, /--soft:rgba\(130,164,197,\.10\)/);
   assert.match(ui, /--neon:#00d5e8/);
-  assert.match(ui, /@media\\(max-width:760px\\)/);
-  assert.match(ui, /@media\\(max-width:390px\\)/);
+  assert.match(ui, /@media\(max-width:760px\)/);
+  assert.match(ui, /@media\(max-width:390px\)/);
   assert.match(ui, /prefers-reduced-motion:reduce/);
   assert.doesNotMatch(ui, /--bg:#030b18/);
   assert.doesNotMatch(ui, /--bg:#050b18/);
