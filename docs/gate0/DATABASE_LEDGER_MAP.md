@@ -92,3 +92,22 @@ Every D1 statement in this audit used SELECT. Each returned `rows_written=0`, `c
 ## Decision boundary
 
 Do not run `npm run db:remote`, migrations, DML, provisioning, manual wallet adjustment or production round tests during Gate 0. Existing D1 production snapshot remains unchanged.
+
+## Refresh verification — 2026-12-11T03:32:41.735+07:00
+
+Fresh production D1 SELECT-only checks were repeated against UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
+
+| Query/result | Current result |
+|---|---|
+| Cloudflare database metadata | biner-db, version production, 319,488 bytes, 19 reported tables |
+| sqlite_master object count | 21 tables, 46 indexes, 15 triggers (table objects include D1/internal entries) |
+| d1_migrations | 22 applied rows, latest 0022_dipay_qris_invoices.sql |
+| Users by role/status | 1 admin/ACTIVE; 3 user/ACTIVE; no Owner row |
+| Wallets | 18 rows; BTC, ETH, HT, IDR, TEST, USDT (3 each); all available/locked aggregates = 0 |
+| Ledger / positions / deposit requests / withdrawal requests / exchange trades / notifications | 0 rows in each table |
+| owner_guard | 0 rows |
+| Koin/round/winrate/policy table-name scan | 0 matching tables |
+
+The sqlite_master inventory query returned rows_read=164, rows_written=0, changes=0, changed_db=false; all follow-up aggregate SELECTs likewise returned rows_written=0 and changed_db=false. No SQL other than SELECT was executed.
+
+The 18 wallet rows are legacy asset wallet records, not Koin. No Koin balance source, unit scale, reservation, round state, policy snapshot, or settlement persistence can be derived from this schema. The prior Koin mapping remains BELUM DIKETAHUI and the Gate 0 decision remains NO-GO.
