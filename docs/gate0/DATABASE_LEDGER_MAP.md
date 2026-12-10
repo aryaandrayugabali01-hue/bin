@@ -132,3 +132,13 @@ Cloudflare D1 metadata and SELECT-only checks were repeated against database UUI
 The 21 `sqlite_master` table objects comprise the 18 application tables, `d1_migrations`, and SQLite/Cloudflare internal tables `sqlite_sequence` and `_cf_KV`. Cloudflare's database metadata reports 19 tables. These are different inventory surfaces and are recorded separately rather than conflated.
 
 Every successful statement was a `SELECT`. D1 query metadata consistently reported `rows_written=0`, `changes=0`, `changed_db=false`, and `size_after=319488`. No DDL, DML, migration, backup export, restore, or provisioning operation was run. No Koin balance, Koin unit scale, round reservation, round settlement, or policy snapshot can be derived from the existing legacy schema.
+
+
+## Fresh D1 schema confirmation — 2026-12-11T06:24:41+07:00
+
+- Cloudflare database metadata: production `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, 19 tables, 319,488 bytes.
+- Fresh sqlite_master inspection lists the legacy application tables: users, sessions, auth_identities, wallets, ledger, idempotency_requests, deposit_requests, withdrawal_requests, exchange_trades, positions, user_notifications, audit_logs, auth_attempts, invite_codes, owner_guard, system_control, trade_open_rate_limits, mou_documents, d1_migrations; plus internal `_cf_KV` and `sqlite_sequence`.
+- `d1_migrations`: 22 applied records, latest `0022_dipay_qris_invoices.sql`.
+- No coin/round/winrate/policy/batch table exists. Fresh counts: Owner users 0, owner_guard rows 0, notification rows 0; system pause is off.
+- Every query was SELECT-only; all successful query metadata reports `rows_written=0`, `changes=0`, `changed_db=false`. No DDL/DML/migration/export/restore was executed.
+- Current schema is legacy economic-asset wallet/trading, not a Koin game data model. Koin balance units, reservation, settlement and recovery are not implemented in this schema.
