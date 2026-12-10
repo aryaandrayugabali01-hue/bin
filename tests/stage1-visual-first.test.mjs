@@ -44,15 +44,22 @@ test('Member and public styles prevent page-level horizontal overflow and respec
   assert.match(ui, /@media\(prefers-reduced-motion:reduce\)/);
 });
 
-test('Stage 1 design tokens use the approved BINER v1.1 palette and mobile breakpoints', () => {
-  assert.match(ui, /--bg:#071629!important/);
-  assert.match(ui, /--panel:#0d223a!important/);
-  assert.match(ui, /--panel2:#173a5c!important/);
-  assert.match(ui, /--blue:#00d5e8!important/);
-  assert.match(ui, /--gold:#ff6b2c!important/);
-  assert.match(ui, /@media\(max-width:760px\)/);
-  assert.match(ui, /@media\(max-width:390px\)/);
+test('Stage 1 uses one canonical BINER v1.1 design-token root and mobile breakpoints', () => {
+  assert.equal((ui.match(/:root\\s*\\{/g) || []).length, 1);
+  assert.match(ui, /--bg:#071629/);
+  assert.match(ui, /--panel:#0d223a/);
+  assert.match(ui, /--panel2:#173a5c/);
+  assert.match(ui, /--blue:#00d5e8/);
+  assert.match(ui, /--gold:#ff6b2c/);
+  assert.match(ui, /--green:#20b981/);
+  assert.match(ui, /--red:#ef5b63/);
+  assert.match(ui, /--soft:rgba\\(130,164,197,\\.10\\)/);
+  assert.match(ui, /--neon:#00d5e8/);
+  assert.match(ui, /@media\\(max-width:760px\\)/);
+  assert.match(ui, /@media\\(max-width:390px\\)/);
   assert.match(ui, /prefers-reduced-motion:reduce/);
+  assert.doesNotMatch(ui, /--bg:#030b18/);
+  assert.doesNotMatch(ui, /--bg:#050b18/);
 });
 
 test('Profit dashboard is registered and its fixture is clearly labelled as sample IDR data', () => {
