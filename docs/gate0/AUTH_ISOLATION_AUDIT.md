@@ -47,3 +47,20 @@ Admin/Owner endpoints are role-gated at the common `/api/admin/*` and `/api/owne
 ## No provisioning performed
 
 No User/Admin/Owner accounts, sessions or secrets were created or modified. No PII, password hashes, tokens or secret values were read into the report.
+
+## Live Worker credential-name inventory — 2026-12-11T03:32:41.735+07:00
+
+Cloudflare read-only GET /accounts/{account_id}/workers/scripts/biner/secrets returned only these secret names:
+
+- ADMIN_PASSWORD
+- ADMIN_USERNAME
+- GOOGLE_CLIENT_ID
+- GOOGLE_CLIENT_SECRET
+
+The live Worker settings response also shows the existing D1 binding DB and those four secret bindings. No secret/binding named OWNER_USERNAME, OWNER_PASSWORD, or BINER_BOOTSTRAP_KEY was present in the inspected live configuration. Secret values were not requested or read.
+
+Source confirmation: src/index.js lines 1492–1503 implement POST /api/owner/bootstrap; the handler checks env.OWNER_USERNAME/env.OWNER_PASSWORD and requires env.BINER_BOOTSTRAP_KEY to match a supplied key of at least 32 characters before attempting the one-time owner_guard insert. The current production D1 has zero Owner users and zero owner_guard rows. Therefore Owner bootstrap readiness is NOT CONFIGURED / NOT PROVEN from the live binding inventory; no bootstrap or provisioning request was attempted.
+
+Session enforcement source was rechecked at src/index.js lines 239–258: currentUser() hashes the session cookie, joins the session to its user, requires an unexpired session and ACTIVE user; requireRole() rejects roles outside the route's allowed set. This confirms the shared gate mechanism, not exhaustive resource-ID tampering safety for every endpoint.
+
+No users, credentials, sessions, roles, secrets or personal records were changed or exposed.
