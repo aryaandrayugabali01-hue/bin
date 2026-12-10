@@ -55,3 +55,38 @@ Public pages/auth pages: unchanged. Production Worker source/deployment: unchang
 
 ### Next exact checklist item
 Continue the source-level API inventory in src/index.js: inspect the remaining route handlers with line-backed evidence, record method/auth/role/owner-binding/request validation/idempotency/rate-limit/error contract in API_INVENTORY.md, and update the cross-account matrix in AUTH_ISOLATION_AUDIT.md. In parallel, preserve the public baseline as BELUM DIKETAHUI until actual HTTP/browser access is available.
+
+
+## 2026-12-11T03:58:03+07:00
+
+### Verified and completed this run
+- Added exact no-clarification execution rule to the existing hourly task instructions; automation remains enabled/active in Asia/Jakarta and next run is 2026-12-11 04:27 WIB. This was an update to the existing task, not a duplicate.
+- Reopened and hash-verified the final ZIP; exact SHA-256 match and archive integrity test passed.
+- Rechecked repo refs and branch history. main remains db34a2608b48de7ac52a9d8d8c442a1dfd12feb1. The audit branch has been updated through commit 71fbc75d85a5e761bf1540b3ae6acc0211b82a7c; this run wrote reports only to audit/gate0-v11.
+- Inspected main src/index.js session handling, idempotency, Member registration/login, Dipay, deposits, withdrawals, exchange, legacy trading, Admin settlement/wallet adjustment, Owner bootstrap, account status, Admin accounts and system pause. Updated API_INVENTORY.md and AUTH_ISOLATION_AUDIT.md with source-level method/role/validation/scope findings.
+- Updated QA_RELEASE_BASELINE.md with exact workflow branch conditions: validation for main pushes and PRs to main; production deployment only for main push/workflow_dispatch. Direct audit branch commits do not satisfy the deploy job condition.
+- Updated GATE0_DECISION.md with the source-level Admin/Owner review and current blockers.
+- Latest API inventory explicitly flags legacy IDR deposit/withdrawal, asset exchange, Dipay QRIS invoice/callback and LONG/SHORT trading endpoints still present in Worker source. They conflict with the final non-cash Koin-only scope and must be resolved before product release in the approved implementation sequence.
+- Latest main CI run #319 for db34a2608b48de7ac52a9d8d8c442a1dfd12feb1 passed validation and completed the existing Worker deployment. This is CI evidence for main, not visual or live API smoke evidence.
+
+### Reports committed on audit/gate0-v11
+- API_INVENTORY.md: 4815e8ab725491ca11cc07bb3c13a544340279df, d63f12c8979334ec9e37b91c977df30c7feec0fc, 71fbc75d85a5e761bf1540b3ae6acc0211b82a7c
+- AUTH_ISOLATION_AUDIT.md: 2fa1b201f780122a8fefd287fb1b8498c4f3b69a, 54de10ec39829ac17876f678b0d4b4aae5f8ea9c
+- QA_RELEASE_BASELINE.md: 3b92e2adc2acdd9abebf72921eaa6e7a9f935974
+- GATE0_DECISION.md: 1148d5607823e47db7bd1c995e4de0e8ef3bc3e7
+- RUN_PROGRESS.md: this update.
+
+### Remaining critical items
+- Gate 0 remains NO-GO: no Koin round/balance/ledger/reservation/policy/outcome persistence or API was found in the inspected active Worker/D1.
+- Owner login/bootstrap readiness remains unproven; no Owner role account or owner_guard row exists, and the inspected live Worker settings do not list Owner credential/bootstrap bindings.
+- Full endpoint contract including exact response schemas, external consumers and complete CORS/preflight policy is still BELUM DIKETAHUI where not proven.
+- A/B cross-account ID tampering tests for every protected resource remain not executed.
+- Public HTTP smoke/screenshot/viewport/DPR/hash and visual comparison remain BELUM DIKETAHUI; web inspection and container runtime could not access biner.my.id.
+- D1 restore and Worker rollback drills remain BELUM DIKETAHUI.
+- Main CI is green, but a fresh local run from a checked-out project workspace was not performed in this execution.
+
+### Change boundary
+No production source, public/auth page, Worker deployment, D1 schema/data, balances, ledger, positions, rounds, settlements, users, sessions or secrets were changed. No API endpoints were invoked. No migration, provisioning or new infrastructure was performed.
+
+### Next exact Gate 0 work item
+Finish the per-endpoint response/request/security matrix for remaining user and Owner/Admin routes using source evidence, then map every endpoint to external consumers and record CORS/preflight as BELUM DIKETAHUI unless evidenced. Continue A/B isolation test design against isolated QA fixtures without production calls. Keep public HTTP/screenshots and restore/rollback drill open until evidence can be obtained. Maintain Gate 0 NO-GO until all critical evidence is complete.
