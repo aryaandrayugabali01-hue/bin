@@ -9,17 +9,26 @@ function blockBetween(source, start, end) {
   return source.slice(first, last);
 }
 
-test('User bottom navigation has exactly four destinations in the requested order', () => {
+test('User bottom navigation follows the five destinations in the approved BINER visual order', () => {
   const match = APP_HTML.match(/<nav id="bottom" class="bottom" aria-label="Navigasi utama">[\s\S]*?<\/nav>/);
   assert.ok(match, 'User bottom navigation must exist');
   const entries = Array.from(match[0].matchAll(/data-nav="([^"]+)"[\s\S]*?<span>([^<]+)<\/span>/g), item => [item[1], item[2]]);
   assert.deepEqual(entries, [
-    ['home', 'Home'],
-    ['results', 'Hasil'],
+    ['home', 'Beranda'],
     ['trade', 'Trading'],
-    ['profile', 'Profile']
+    ['results', 'Riwayat'],
+    ['sim-wallet', 'Dompet'],
+    ['profile', 'Profil']
   ]);
-  assert.equal((match[0].match(/class="navbtn/g) || []).length, 4);
+  assert.equal((match[0].match(/class="navbtn/g) || []).length, 5);
+});
+
+test('Virtual IDR wallet has a dedicated tab and remains separate from the legacy wallet', () => {
+  const helper = blockBetween(APP_HTML, 'function memberNavTarget(page){', 'function render(){');
+  assert.match(helper, /route==='sim-wallet'\)return 'sim-wallet'/);
+  assert.doesNotMatch(helper, /\['profile','account-settings','sim-wallet'/);
+  assert.match(APP_HTML, /'sim-wallet':simWalletView/);
+  assert.match(APP_HTML, /if\(b\.dataset\.nav\)\{state\.page=b\.dataset\.nav/);
 });
 
 test('User sidebar replaces Dokumen MOU with Pesan while Admin MOU navigation remains separate', () => {
