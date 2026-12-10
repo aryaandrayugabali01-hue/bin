@@ -4713,7 +4713,7 @@ function memberKoinProfileView(){
   '<section class="biner-koin-panel"><div class="biner-koin-panel-head"><div><h2>Identitas &amp; Keamanan</h2><p>Pengaturan akun pemain dan perlindungan sesi.</p></div></div><div class="biner-koin-profile-menu">'+
    '<button type="button" data-page="account-settings"><span>Data Akun &amp; Kata Sandi</span><b>›</b></button>'+
    '<button type="button" disabled aria-disabled="true"><span>Perangkat &amp; Sesi · belum tersedia</span><b>—</b></button>'+
-   '<button type="button" data-page="account-settings"><span>Verifikasi Akun · '+(verified?'Terverifikasi':'Periksa status')+'</span><b>›</b></button>'+
+   '<button type="button" disabled aria-disabled="true"><span>Verifikasi Akun · '+(verified?'Terverifikasi':'Belum tersedia')+'</span><b>—</b></button>'+
    '<button type="button" data-page="messages"><span>Notifikasi</span><b>›</b></button>'+
    '<button type="button" data-page="help"><span>Pusat Bantuan</span><b>›</b></button>'+
   '</div></section>'+memberKoinNotice()+'<button type="button" id="logout" class="biner-koin-secondary-action">Keluar dari Akun</button></div>';
