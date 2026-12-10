@@ -3047,7 +3047,7 @@ body:has(.nx-admin-console){
  color:#f3f7fb!important;
  color-scheme:dark;
 }
-.nx-admin-console{color:#f3f7fb!important;background:transparent!important}
+.nx-admin-console{background:transparent!important}
 .nx-admin-console .title,
 .nx-admin-console .card h3,
 .nx-admin-console .listrow b,
@@ -3060,7 +3060,7 @@ body:has(.nx-admin-console){
 .nx-admin-console .card{
  background:linear-gradient(150deg,#0d223a,#091d33)!important;
  border:1px solid rgba(130,164,197,.2)!important;
- border-radius:16px!important;
+ padding:15px!important;
  box-shadow:0 12px 28px rgba(0,0,0,.16)!important;
  color:#f3f7fb!important;
 }
@@ -3118,9 +3118,6 @@ body:has(.nx-admin-console){
  border-color:rgba(255,183,76,.28)!important;
  color:#ffdda0!important;
 }
-.nx-admin-console .admin-transaction-alert b,
-.nx-admin-console .admin-transaction-alert small,
-.nx-admin-console .admin-transaction-alert span{color:inherit!important}
 .nx-admin-console input,
 .nx-admin-console select,
 .nx-admin-console textarea{
@@ -3214,11 +3211,8 @@ body:has(.nx-admin-console){
  background:#102b48!important;
  color:#a8b7c8!important;
 }
-.nx-admin-console .biner-admin-prototype .biner-prototype-table td{
- color:#f3f7fb!important;
-}
+.nx-admin-console .biner-admin-prototype .biner-prototype-table td{color:#f3f7fb!important}
 @media(min-width:761px){
- body:has(.nx-admin-console){padding-bottom:25px!important}
  .nx-admin-console .nx-admin-bottom{
   background:rgba(7,22,41,.94)!important;
   border:1px solid rgba(0,213,232,.2)!important;
@@ -3226,7 +3220,6 @@ body:has(.nx-admin-console){
 }
 @media(max-width:760px){
  body:has(.nx-admin-console){padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}
- .nx-admin-console .nx-admin-bottom{left:0;right:0}
 }
 @media(max-width:390px){
  .nx-admin-console .nx-admin-bottom button{font-size:8px!important;padding-left:1px;padding-right:1px}
