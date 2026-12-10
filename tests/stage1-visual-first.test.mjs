@@ -361,3 +361,19 @@ test('Trading pair label and simulated ticket denomination follow the selected m
   assert.ok(ticket.includes("esc(state.symbol)+'/'+quoteUnit"));
   assert.ok(ticket.includes("currentPrice+' '+quoteUnit"));
 });
+
+
+test('Admin and Owner login portals use the v1.1 dark control shell and the matching official dark logo', () => {
+  assert.match(ui, /path==='\\/admin'\|\|path==='\\/admin\\/login'/);
+  assert.match(ui, /state\.portal==='admin'\?\/api\/admin\/login/);
+  assert.match(ui, /Admin Console/);
+  assert.match(ui, /const authBrandHtml = isControl \?/);
+  const patch = ui.slice(ui.indexOf('/* BINER Admin/Owner control portal · v1.1 dark operational shell */'), ui.indexOf('</style>'));
+  assert.ok(patch.length > 0, 'Admin portal v1.1 CSS is present');
+  for (const token of ['#071629','#0d223a','#173a5c','#00d5e8','#ff6b2c','object-fit:contain!important','auth-control-back']) {
+    assert.ok(patch.includes(token), 'missing Admin portal visual token: ' + token);
+  }
+  assert.match(ui, /async function adminView\(\)/);
+  assert.match(ui, /data-admin-panel="winrate"/);
+  assert.match(ui, /data-admin-panel="winrate-analytics"/);
+});

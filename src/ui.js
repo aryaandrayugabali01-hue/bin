@@ -2919,6 +2919,89 @@ body.user-portal-active #app .biner-member-page{padding-left:12px!important;padd
 }
 @media(min-width:761px){.biner-results-mobile{display:none!important}}
 
+
+/* BINER Admin/Owner control portal · v1.1 dark operational shell */
+body.auth-screen:not(.auth-user-screen){
+ min-height:100vh!important;
+ background:radial-gradient(ellipse at 50% -20%,rgba(0,213,232,.16),transparent 46%),linear-gradient(180deg,#071629 0%,#081b31 100%)!important;
+ color:#f3f7fb!important
+}
+body.auth-screen:not(.auth-user-screen) .nx-global-header{display:none!important}
+body.auth-screen:not(.auth-user-screen) #app{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:100%!important;max-width:100%!important;min-height:100dvh!important;
+ margin:0!important;padding:24px 16px calc(34px + env(safe-area-inset-bottom))!important;
+ background:transparent!important
+}
+body.auth-screen:not(.auth-user-screen) #app .auth-control{
+ width:min(100%,460px)!important;max-width:460px!important;
+ margin:0 auto!important;padding:27px 24px 22px!important;
+ border:1px solid rgba(0,213,232,.28)!important;border-radius:23px!important;
+ background:linear-gradient(155deg,rgba(13,34,58,.98),rgba(7,24,43,.99))!important;
+ color:#f3f7fb!important;
+ box-shadow:0 22px 60px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.055)!important
+}
+body.auth-screen:not(.auth-user-screen) .auth-control .nx-auth-brand{margin:0 auto 18px!important}
+body.auth-screen:not(.auth-user-screen) .auth-control .nx-auth-brand-link{
+ display:block!important;width:min(280px,82vw)!important;height:auto!important;
+ max-width:100%!important;overflow:visible!important;margin:0 auto!important
+}
+body.auth-screen:not(.auth-user-screen) .auth-control .nx-brand-lockup{
+ display:block!important;width:100%!important;height:auto!important;
+ max-height:76px!important;aspect-ratio:280/77!important;
+ object-fit:contain!important;object-position:center!important;border-radius:0!important
+}
+body.auth-screen:not(.auth-user-screen) .auth-control .kicker{
+ margin:0 0 9px!important;color:#00d5e8!important;text-align:center!important;
+ font-size:10px!important;font-weight:900!important;letter-spacing:.2em!important
+}
+body.auth-screen:not(.auth-user-screen) .auth-control .title{
+ margin:0 0 9px!important;color:#f3f7fb!important;text-align:center!important;
+ font-size:clamp(27px,7vw,34px)!important;font-weight:850!important;letter-spacing:-.035em!important
+}
+body.auth-screen:not(.auth-user-screen) .auth-control .auth-subtitle{
+ display:block!important;max-width:340px!important;margin:0 auto 22px!important;
+ color:#a8b7c8!important;text-align:center!important;font-size:13px!important;line-height:1.55!important
+}
+body.auth-screen:not(.auth-user-screen) .auth-control form{display:flex!important;flex-direction:column!important;margin:0!important}
+body.auth-screen:not(.auth-user-screen) .auth-control form label{
+ margin:13px 0 7px!important;color:#cbd8e6!important;font-size:12px!important;font-weight:750!important
+}
+body.auth-screen:not(.auth-user-screen) .auth-control form input{
+ width:100%!important;min-height:52px!important;padding:13px 15px!important;
+ border:1px solid rgba(130,164,197,.28)!important;border-radius:12px!important;
+ background:#081b31!important;color:#f3f7fb!important;font-size:15px!important;
+ box-shadow:none!important
+}
+body.auth-screen:not(.auth-user-screen) .auth-control form input::placeholder{color:#8196ad!important}
+body.auth-screen:not(.auth-user-screen) .auth-control form input:focus{
+ border-color:#00d5e8!important;outline:0!important;box-shadow:0 0 0 3px rgba(0,213,232,.12)!important
+}
+body.auth-screen:not(.auth-user-screen) .auth-control form button[type=submit]{
+ width:100%!important;min-height:53px!important;margin:20px 0 0!important;
+ border:0!important;border-radius:13px!important;
+ background:linear-gradient(110deg,#ff6b2c,#ef5a2a)!important;
+ color:#fff!important;font-size:14px!important;font-weight:850!important;
+ box-shadow:0 8px 20px rgba(255,107,44,.2)!important
+}
+body.auth-screen:not(.auth-user-screen) .auth-control .notice{
+ margin:17px 0 0!important;padding:11px 12px!important;
+ border:1px solid rgba(0,213,232,.2)!important;border-radius:12px!important;
+ background:rgba(0,213,232,.07)!important;color:#a8c3d7!important;
+ font-size:10px!important;line-height:1.55!important
+}
+body.auth-screen:not(.auth-user-screen) .auth-control-back{
+ display:block!important;margin:16px auto 0!important;color:#00d5e8!important;
+ text-align:center!important;text-decoration:none!important;font-size:11px!important;font-weight:750!important
+}
+body.auth-screen:not(.auth-user-screen) .auth-control-back:focus-visible{
+ outline:2px solid #00d5e8!important;outline-offset:4px!important;border-radius:4px
+}
+@media(max-width:390px){
+ body.auth-screen:not(.auth-user-screen) #app{padding:18px 12px calc(24px + env(safe-area-inset-bottom))!important}
+ body.auth-screen:not(.auth-user-screen) #app .auth-control{padding:22px 18px 19px!important;border-radius:19px!important}
+}
+
 </style></head>
 <body>
 <div id="nx-boot-splash" class="nx-boot-splash" role="status" aria-label="Memuat Biner">
@@ -3245,7 +3328,9 @@ function authView(){
   const subtitle=isControl?(state.portal==='owner'?'Masuk ke ruang kendali Owner Biner.':'Masuk ke ruang operasional Admin Biner.'):isLogin?'Masuk ke akun BINER Anda.':'Buat akun BINER untuk memulai.';
   const publicStart=!isControl?'<div class="nx-public-auth-page">'+PUBLIC_HEADER_HTML+'<main class="nx-public-auth-main">':'';
   const publicEnd=!isControl?'</main>'+PUBLIC_FOOTER_HTML+'</div>':'';
-  return publicStart+'<div class="auth card '+(isControl?'auth-control':'auth-user')+'"><div class="nx-auth-brand"><a class="nx-auth-brand-link" href="/" aria-label="Kembali ke beranda BINER">'+${JSON.stringify(BINER_BRAND_LIGHT_HTML)}+'</a></div><div class="kicker">'+portalKicker+'</div><h1 class="title">'+title+'</h1><p class="muted auth-subtitle">'+subtitle+'</p>'+form+googleButton+googleFeedback+footer+legal+notice+'</div>'+publicEnd;
+  const authBrandHtml = isControl ? ${JSON.stringify(BINER_BRAND_DARK_HTML)} : ${JSON.stringify(BINER_BRAND_LIGHT_HTML)};
+  const controlBack=isControl?'<a class="auth-control-back" href="/">Kembali ke beranda BINER</a>':'';
+  return publicStart+'<div class="auth card '+(isControl?'auth-control':'auth-user')+'"><div class="nx-auth-brand"><a class="nx-auth-brand-link" href="/" aria-label="Kembali ke beranda BINER">'+authBrandHtml+'</a></div><div class="kicker">'+portalKicker+'</div><h1 class="title">'+title+'</h1><p class="muted auth-subtitle">'+subtitle+'</p>'+form+googleButton+googleFeedback+footer+legal+notice+controlBack+'</div>'+publicEnd;
 }
 
 function coinLogo(symbol,className=''){

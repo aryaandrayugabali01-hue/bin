@@ -186,3 +186,23 @@ Batas perubahan:
 - Hasil masih data contoh; kartu mobile tidak menambahkan data transaksi atau API baru.
 
 Verifikasi render authenticated sesudah deployment belum dilakukan melalui sesi Android pemilik proyek. Karena itu screenshot baru dari perangkat tetap menjadi bukti akhir untuk memastikan crop logo, pemenggalan teks, dan area aman navigasi sudah sesuai pada ukuran viewport perangkat.
+
+
+## 12. Audit akses dan tampilan Admin Portal — 10 Desember 2026
+
+Fakta source dan produksi:
+- Route publik Admin `/admin/login` dan `/admin` sudah terdaftar pada Worker. Route tersebut mengirim APP_HTML dan menjalankan portal Admin terpisah.
+- Dashboard operasional Admin sudah tersedia melalui `adminView()`, dengan panel anggota, monitor kontrak, Winrate Control, Winrate Analytics, Market Data, Risk, Audit Log, serta panel operasional lain.
+- Autentikasi memakai endpoint `POST /api/admin/login`, sesi cookie khusus `biner_admin_session`, dan pembatasan role `admin` pada endpoint Admin.
+- Cloudflare Worker saat audit hanya menampilkan Secret `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET`; Secret `ADMIN_USERNAME` dan `ADMIN_PASSWORD` belum ada.
+- Query D1 produksi menemukan belum ada row ber-role `admin` atau `owner`. Akun kontrol dibuat oleh aplikasi saat login pertama yang berhasil.
+- Halaman `/admin/login` berhasil dirender di produksi pada viewport ponsel 360 px. Render menunjukkan form tersedia, tetapi desain awal memakai panel putih yang tidak konsisten dengan sistem visual navy v1.1.
+
+Perbaikan source:
+- Admin/Owner control login memakai logo dark resmi BINER.
+- Panel login memakai navy metalik, teks cyan, aksen tombol oranye, dan responsivitas mobile sesuai design token v1.1.
+- Ditambahkan tautan kembali ke halaman utama.
+
+Batas operasional:
+- Upaya menulis `ADMIN_USERNAME` dan `ADMIN_PASSWORD` ke Cloudflare Worker Secrets ditolak oleh pemeriksaan keamanan alat; kedua Secret belum dibuat. Password tidak dibaca atau direkayasa dari konfigurasi yang sudah ada.
+- Karena Secret Admin belum tersedia, login Admin produksi dan dashboard sesudah autentikasi belum dapat diuji. Admin page tersedia; akun produksi aktif belum tersedia.
