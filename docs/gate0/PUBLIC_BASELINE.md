@@ -61,3 +61,9 @@ External inspection of `https://biner.my.id/`, `/privacy` and `/terms` did not r
 ## Acceptance gap
 
 The public baseline is NOT complete because route HTTP statuses, browser screenshots, viewport/device metadata, screenshot hashes and visual comparisons are missing. Do not modify public/auth source to compensate for missing evidence.
+
+## HTTP smoke re-attempt — 2026-12-11T03:32:41.735+07:00
+
+A fresh command-line attempt was made for /, /login, /register, /terms, /privacy, /help, /api/health, /api/config, /robots.txt, and /sitemap.xml on https://biner.my.id. The execution environment returned DNS resolution error Could not resolve host: biner.my.id for every request; curl reported transport result 000 and received no HTTP response. This is an inspection-environment/network limitation, not evidence of a site-side HTTP failure or success.
+
+Consequently all HTTP status cells remain BELUM DIKETAHUI. No screenshot was captured; viewport, DPR, browser version, screenshot SHA-256 and visual-diff evidence remain BELUM DIKETAHUI. Public/auth pages remain unchanged.
