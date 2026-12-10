@@ -121,3 +121,24 @@ test('Member email contact is masked when no phone number is available', () => {
   const profile=blockBetween(ui,'function memberKoinProfileView(){','function memberKoinNotificationsView(){');
   assert.match(profile,/memberKoinMaskEmail\(user\.email\|\|''\)/);
 });
+
+test('Member logout requires explicit confirmation before calling the session endpoint', () => {
+  const start=ui.indexOf("if(b.id==='logout'){");
+  const end=ui.indexOf("if(b.hasAttribute('data-koin-logout-confirm'))",start);
+  assert.ok(start>=0&&end>start);
+  const initial=ui.slice(start,end);
+  assert.match(initial,/memberKoinLogoutConfirmHtml\(\)/);
+  assert.doesNotMatch(initial,/api\s*\(/);
+  assert.match(ui,/data-koin-logout-confirm/);
+  assert.match(ui,/function memberKoinLogoutConfirmHtml\(\)/);
+});
+
+test('Member notifications exclude legacy financial notifications and retain Ronde/Sistem filters', () => {
+  const start=ui.indexOf('function notificationListHtml(inbox=false){');
+  const end=ui.indexOf('\nfunction ',start+10);
+  assert.ok(start>=0&&end>start);
+  const fn=ui.slice(start,end);
+  assert.match(fn,/const isRound=\/ronde\|round\//);
+  assert.match(fn,/const isSystem=\/sistem\|system\|keamanan\|security\|password\|verifikasi\//);
+  assert.match(fn,/return filter==='round'\?isRound:filter==='system'\?isSystem:\(isRound\|\|isSystem\)/);
+});
