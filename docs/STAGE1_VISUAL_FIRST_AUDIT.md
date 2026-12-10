@@ -311,3 +311,16 @@ Seluruh angka, filter Analytics, monitor, risk, dan log pada UI Tahap 1 tetap me
 - Perubahan hanya menyentuh markup src/ui.js, tes tests/stage1-visual-first.test.mjs, dan dokumen audit ini.
 - Tidak ada API, penyimpanan policy, outcome engine, endpoint, migration, konfigurasi Worker, halaman publik, saldo, ledger, kontrak, settlement, atau data produksi yang diubah.
 - Perbaikan ini melengkapi tampilan audit Tahap 1; semua aksi Winrate Control tetap nonaktif dan lokal.
+
+## 18. Sinkronisasi waktu tabel Results desktop — 10 Desember 2026
+
+### Temuan dan perbaikan
+- Kartu Results mobile menggunakan timestamp fixture relatif terhadap waktu halaman dibuka dan diformat dalam zona `Asia/Jakarta`.
+- Tabel Results desktop masih memakai tiga timestamp literal tanggal 9 Desember 2026. Akibatnya, satu referensi kontrak yang sama dapat menampilkan waktu berbeda antara mobile dan desktop serta menjadi usang pada hari berikutnya.
+- Tabel desktop sekarang dirender dari array `rows` yang sama dengan kartu mobile. Referensi, waktu WIB, instrumen, arah, nilai, harga referensi, durasi, payout, hasil, dan status berasal dari satu fixture.
+- Pengujian regresi merender fungsi Results dengan timestamp WIB deterministik dan memastikan setiap timestamp/referensi muncul tepat dua kali: satu di layout mobile dan satu di layout desktop.
+
+### Batas dan validasi
+- Perubahan hanya pada `src/ui.js`, `tests/stage1-visual-first.test.mjs`, dan dokumen audit ini.
+- Data tetap fixture lokal berlabel DATA CONTOH. Tidak ada pemanggilan API, perubahan route, halaman publik, endpoint, Worker binding, migrasi, saldo, ledger, kontrak, settlement, atau data produksi.
+- Validasi penuh dilakukan melalui workflow CI PR sebelum merge. Deployment produksi hanya dilakukan setelah seluruh tes lulus.
