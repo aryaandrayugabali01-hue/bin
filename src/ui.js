@@ -668,7 +668,7 @@ body.auth-screen .top{display:none}
  border-radius:18px;background:linear-gradient(150deg,#102944,#0a1c30);
 }
 [data-admin-panel]>.card,[data-admin-panel].card{box-shadow:none}
-.owner-console{}
+
 .owner-page-head .title{color:#f3f8ff}
 .owner-summary-card{
  background:linear-gradient(145deg,#103b5c,#102846);
@@ -720,7 +720,7 @@ body.auth-screen .top{display:none}
  .owner-head-actions button{padding:8px 9px;font-size:10px}
 }
 @media(prefers-reduced-motion:reduce){
- *,*::before,*::after{}
+ 
  .nx-boot-loader{animation-duration:4s}
 }
 
@@ -1382,11 +1382,10 @@ body.trade-page-active .bottom{background:linear-gradient(180deg,rgba(5,23,41,.9
  .nx-trade-chart-mode{width:29px!important}
  .nx-trade-fullscreen{width:25px!important}
 }
-@media(min-width:761px){
-}
+
 
 /* Final Trade shell spacing: reserve only the shared bottom navigation height. */
-body.trade-page-active .main{}
+
 
 /* Consolidated Biner visual system v3: neon blue, full-width shell, compact responsive Trade */
 
@@ -1619,7 +1618,7 @@ body.trade-page-active .navbtn.active{color:#3beaff!important;background:linear-
 }
 
 /* Trade actions stay directly below the form; bottom navigation owns the viewport edge. */
-body.trade-page-active .nx-trade-page{}
+
 body.trade-page-active .nx-trade-action-footer{
  
  z-index:auto!important;
@@ -1689,7 +1688,7 @@ body:has(.nx-admin-console){background:#f3f6fb!important;color:#172033!important
 .nx-admin-bell{width:42px;height:42px;padding:0;border:1px solid #ffffff2b;border-radius:50%;background:#ffffff12;color:#fff;font-size:19px}
 .nx-admin-bell-count{right:-3px;top:-4px;padding:1px 5px;border-radius:20px;background:#ef3348;color:white;line-height:17px}
 .nx-admin-notice-panel{margin:-5px 0 14px;padding:12px;border:1px solid #d9e2f1;border-radius:15px;background:white;box-shadow:0 8px 24px #20345412}
-.nx-admin-notice-panel.is-open{}
+
 .nx-admin-notice-item{padding:10px 2px;border-bottom:1px solid #edf1f7;font-size:12px}
 .nx-admin-notice-item:last-child{border:0}
 .nx-admin-console .title{margin:2px 0 4px;color:#14213a;font-size:27px}
@@ -2088,8 +2087,8 @@ body.nx-user-drawer-open #global-menu-panel[hidden]{display:none!important}
 
 /* Trade layout: one compact content flow plus the persistent bottom navigation. */
 body.trade-page-active .main{padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}
-body.trade-page-active .nx-trade-page{}
-body.trade-sheet-open .nx-trade-action-footer{}
+
+
 .nx-trade-sheet-backdrop{position:fixed;inset:0;z-index:150;display:flex;align-items:flex-end;justify-content:center;padding:0;background:rgba(0,0,0,.72);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
 .nx-trade-sheet{width:min(100%,720px);max-height:min(88dvh,760px);overflow-y:auto;overscroll-behavior:contain;margin:0;border:1px solid rgba(125,165,137,.28);border-bottom:0;border-radius:24px 24px 0 0;padding:12px 18px calc(20px + env(safe-area-inset-bottom));background:linear-gradient(145deg,#10241a,#08140d);box-shadow:0 -18px 64px rgba(0,0,0,.54);animation:nx-trade-sheet-enter .2s ease-out}
 .nx-trade-sheet-handle{width:42px;height:4px;margin:1px auto 15px;border-radius:8px;background:rgba(202,224,207,.38)}
@@ -2103,10 +2102,10 @@ body.nx-user-drawer-open .nx-global-header{z-index:131!important}
 body.nx-user-drawer-open #global-menu-panel{z-index:132!important;pointer-events:auto!important;touch-action:pan-y}
 /* Owner keeps the shared header brand and notifications, without the unused menu/profile controls. */
 body.owner-portal-active .nx-global-menu-toggle,body.owner-portal-active .nx-global-profile{display:none!important}
-body.owner-portal-active .nx-global-header .topin{}
+
 /* User bottom navigation: exactly Home, Trading and Profile. */
-body.user-portal-active #bottom{}
-body.user-portal-active #bottom .bottomin{}
+
+
 body.user-portal-active #bottom .navbtn{min-height:58px;padding:7px 4px}
 body.user-portal-active #bottom .navbtn svg{width:21px;height:21px}
 /* Compact transaction rows and strictly constrain coin logos inside each row. */
@@ -2117,7 +2116,7 @@ body.user-portal-active #bottom .navbtn svg{width:21px;height:21px}
 .nx-history-summary-foot{margin-top:7px!important;padding-top:7px!important}
 .nx-history-accordion-body{padding:0 12px 11px!important}
 /* One predictable confirmation sheet layout across phone and desktop widths. */
-.nx-trade-sheet-backdrop{}
+
 .nx-trade-sheet{background:linear-gradient(145deg,#102b45,#06172a)!important;box-shadow:0 -18px 64px rgba(0,0,0,.54)!important}
 .nx-trade-sheet .nx-trade-modal-actions{background:linear-gradient(180deg,rgba(6,23,42,0),#06172a 28%)!important}
 .nx-trade-sheet .nx-trade-modal-actions button{font-weight:800!important}
@@ -2173,9 +2172,7 @@ body.trade-page-active .nx-trade-action-footer{
  
  pointer-events:none!important
 }
-body.trade-page-active .nx-trade-action-footer .nx-trade-open{
- 
-}
+
 @media(max-width:760px){
  body.trade-page-active .main{padding-bottom:calc(164px + env(safe-area-inset-bottom))!important}
  body.trade-page-active .nx-trade-action-footer{bottom:calc(84px + env(safe-area-inset-bottom))!important;width:calc(100% - 26px)!important}
