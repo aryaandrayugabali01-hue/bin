@@ -416,6 +416,6 @@ Pemilik proyek mengirim empat screenshot Android untuk Dashboard Admin, bagian o
 - Halaman publik, API, autentikasi, Admin, Owner, dan route wallet lama tidak diubah.
 
 ### Validasi dan batas
-- Tes navigasi dan Stage 1 diperbarui untuk mengunci lima tujuan serta pemetaan route Dompet Simulasi.
+- Tes navigasi, Stage 1, dan shared-shell regression diperbarui untuk mengunci lima tujuan, urutan mockup, grid lima kolom, serta pemetaan route Dompet Simulasi. CI pertama menemukan satu assertion lama yang masih mengunci empat tab; assertion tersebut diperbarui.
 - Screenshot browser pada sesi Member terautentikasi untuk 360, 390, 430 CSS px dan desktop tetap menjadi bukti QA terpisah; perubahan ini belum menutup gerbang visual Tahap 1.
 - Tidak ada pemanggilan API transaksi, migrasi D1, atau penulisan data.
