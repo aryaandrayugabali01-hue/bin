@@ -2880,6 +2880,45 @@ body.auth-screen.auth-user-screen #app .nx-public-auth-page .auth-user .auth-leg
  .nx-history-context button{width:100%}
 }
 
+
+/* BINER Stage 1 mobile acceptance patch · v1.1 */
+.nx-global-header .nx-global-brand{width:100%!important;max-width:100%!important;min-width:0!important;overflow:visible!important}
+.nx-global-header .nx-global-brand .nx-brand-lockup{
+ display:block!important;width:min(100%,clamp(166px,48vw,196px))!important;
+ height:auto!important;max-height:54px!important;aspect-ratio:280/77!important;
+ object-fit:contain!important;object-position:center center!important;
+ flex:0 1 auto!important;overflow:visible!important
+}
+body.user-portal-active #app .biner-member-page{padding-left:12px!important;padding-right:12px!important}
+.biner-results-mobile{display:none}
+.biner-result-card{min-width:0;padding:12px;border:1px solid rgba(130,164,197,.2);border-radius:14px;background:linear-gradient(145deg,#102b48,#0a1d33)}
+.biner-result-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.biner-result-card-head>div{display:flex;min-width:0;flex-direction:column;gap:4px}
+.biner-result-card-head>div>b{color:#f3f7fb;font-size:11px;letter-spacing:.03em}
+.biner-result-card-head>div>small{color:#a8b7c8;font-size:9px}
+.biner-result-status{flex:0 0 auto;padding:5px 7px;border:1px solid currentColor;border-radius:999px;font-size:8px;font-weight:850;letter-spacing:.05em}
+.biner-result-instrument{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 10px;padding-bottom:9px;border-bottom:1px solid rgba(130,164,197,.16)}
+.biner-result-instrument>b{color:#f3f7fb;font-size:16px}
+.biner-result-instrument>span{color:#00d5e8;font-size:10px;font-weight:850;letter-spacing:.08em}
+.biner-result-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.biner-result-stat{display:flex;min-width:0;flex-direction:column;gap:3px}
+.biner-result-stat>small{color:#a8b7c8;font-size:9px}
+.biner-result-stat>b{color:#f3f7fb;font-size:11px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.biner-result-stat>b.positive,.positive{color:#20b981}
+.biner-result-stat>b.negative,.negative{color:#ef5b63}
+.biner-result-sample{margin-top:11px;padding-top:8px;border-top:1px solid rgba(130,164,197,.12);color:#20b981;font-size:8px;font-weight:800;letter-spacing:.07em}
+@media(max-width:760px){
+ .biner-results-mobile{display:grid;gap:9px}
+ .biner-results-desktop{display:none!important}
+ .biner-contract-confirm-preview .biner-prototype-table{width:100%!important;min-width:0!important;table-layout:fixed!important}
+ .biner-contract-confirm-preview .biner-prototype-table-wrap{overflow-x:hidden!important}
+ .biner-contract-confirm-preview .biner-prototype-table th,
+ .biner-contract-confirm-preview .biner-prototype-table td{white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;line-height:1.45}
+ .biner-contract-confirm-preview .biner-prototype-table th{width:34%;padding-left:5px;padding-right:7px}
+ .biner-contract-confirm-preview .biner-prototype-table td{padding-left:7px;padding-right:5px}
+}
+@media(min-width:761px){.biner-results-mobile{display:none!important}}
+
 </style></head>
 <body>
 <div id="nx-boot-splash" class="nx-boot-splash" role="status" aria-label="Memuat Biner">
@@ -3084,9 +3123,10 @@ function tradeMiniSparkline(candles,currentPrice=0){
  return '<svg viewBox="0 0 100 34" role="img" aria-label="Pergerakan harga pasar live" preserveAspectRatio="none"><polyline points="'+points.join(' ')+'" fill="none" stroke="'+(up?'#05e8b5':'#ff526b')+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 }
 
-function riseFallPrototypePanel(currentPrice){
- const shownPrice=currentPrice&&currentPrice!=='—'?currentPrice+' USDT':'Belum tersedia';
- return '<section class="biner-contract-prototype" aria-label="Pratinjau workspace kontrak Rise Fall"><header class="biner-contract-prototype-head"><div><small class="kicker">CONTRACT WORKSPACE</small><b>Kontrak Rise / Fall</b><div class="biner-contract-prototype-meta"><span>INSTRUMEN '+esc(state.symbol)+'/USDT</span><span>·</span><span>HARGA REFERENSI: '+esc(shownPrice)+'</span></div></div><span class="biner-status-chip">PROTOTYPE · NONAKTIF</span></header>'+
+function riseFallPrototypePanel(currentPrice,quoteCurrency){
+ const quoteUnit=quoteCurrency==='USD'?'USD':'USDT';
+ const shownPrice=currentPrice&&currentPrice!=='—'?currentPrice+' '+quoteUnit:'Belum tersedia';
+ return '<section class="biner-contract-prototype" aria-label="Pratinjau workspace kontrak Rise Fall"><header class="biner-contract-prototype-head"><div><small class="kicker">CONTRACT WORKSPACE</small><b>Kontrak Rise / Fall</b><div class="biner-contract-prototype-meta"><span>INSTRUMEN '+esc(state.symbol)+'/'+quoteUnit</span><span>·</span><span>HARGA REFERENSI: '+esc(shownPrice)+'</span></div></div><span class="biner-status-chip">PROTOTYPE · NONAKTIF</span></header>'+
  '<div><div class="tiny">ARAH KONTRAK · PRATINJAU</div><div class="biner-contract-prototype-directions"><button type="button" disabled aria-disabled="true">↑ RISE</button><button type="button" disabled aria-disabled="true">↓ FALL</button></div></div>'+
  '<div><div class="tiny">RINGKASAN KONTRAK</div><div class="biner-panel" style="padding:11px;margin-top:8px"><small class="muted">Payout referensi</small><strong style="display:block;font-size:22px;margin-top:5px">85% <span class="tiny">DATA CONTOH</span></strong><small class="muted">Nilai dan durasi belum dikonfigurasi backend.</small></div></div>'+
  '<div class="biner-contract-prototype-fields"><label>Nilai Kontrak (IDR)<input type="text" value="Rp 50.000" disabled></label><label>Durasi Kontrak<select disabled><option>1 menit · contoh</option></select></label><label>Instrumen<select disabled><option>'+esc(state.symbol)+'/USDT</option></select></label></div>'+
@@ -3101,15 +3141,16 @@ function tradeView(){
  const assets=[['PAXG','Paxos Gold'],['BTC','Bitcoin'],['ETH','Ethereum'],['BNB','BNB'],['SOL','Solana'],['XRP','XRP']];
  const source=m?((m.stale?'STALE · ':'LIVE · ')+esc(m.source||'Market')+' · '+(m.updatedAt?new Date(m.updatedAt).toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit'}):'Waktu tidak tersedia')):state.tradeMarketLoading?'Memuat market reference…':'Market reference belum tersedia';
  const currentPrice=price?money(price,4):'—';
+ const quoteCurrency=String(m?.source||'').toLowerCase().includes('kraken')?'USD':'USDT';
  const quoteName=({'PAXG':'Paxos Gold','BTC':'Bitcoin','ETH':'Ethereum','BNB':'BNB','SOL':'Solana','XRP':'XRP'})[state.symbol]||state.symbol;
  const selectedChart=state.tradeChartType==='line'?tradeLineSvg(m?.candles,price):tradeCandleSvg(m?.candles,price);
  const chartModeButtons='<button type="button" class="nx-trade-chart-mode '+(state.tradeChartType==='candles'?'active':'')+'" data-trade-chart-mode="candles" aria-label="Grafik candlestick">▥</button><button type="button" class="nx-trade-chart-mode '+(state.tradeChartType==='line'?'active':'')+'" data-trade-chart-mode="line" aria-label="Grafik garis">⌁</button>';
  return '<div class="nx-trade-page biner-simulator-workspace"><header class="biner-page-heading"><div><small class="kicker">BINER SIMULATOR / TRADING WORKSPACE</small><h1>Trading Rise / Fall</h1><p>Kontrak simulasi IDR virtual dengan distribusi hasil menurut kebijakan winrate Admin.</p></div><span class="biner-status-chip">STAGE 1 · NONAKTIF</span></header>'+
  '<div class="biner-prototype-banner"><div><strong>ADMIN WINRATE SIMULATION</strong>Ini adalah simulator virtual non-tunai. Hasil menggunakan profil winrate yang dikonfigurasi Admin, bukan ditentukan oleh pergerakan harga pasar. Harga di bawah hanya referensi edukasi.</div></div>'+
  '<section class="nx-trade-assets-shell"><div class="nx-trade-assets-controls"><small>PILIH INSTRUMEN</small></div><div class="nx-trade-assets-viewport"><nav class="nx-trade-assets" aria-label="Pilih instrumen simulasi">'+assets.map(function(item){return '<button type="button" class="nx-trade-asset '+(state.symbol===item[0]?'active':'')+'" data-trade-symbol="'+item[0]+'" aria-pressed="'+(state.symbol===item[0]?'true':'false')+'">'+coinLogo(item[0],'nx-trade-asset-logo')+'<span><b>'+item[0]+'</b><small>'+item[1]+'</small></span></button>';}).join('')+'</nav></div></section>'+
- '<section class="nx-trade-quote"><div class="nx-trade-quote-left"><div class="nx-trade-pair-title"><b>'+esc(state.symbol)+'/USD</b></div><small>'+quoteName+'</small><div class="nx-trade-source"><i></i>'+source+'</div></div><div class="nx-trade-quote-right"><strong class="nx-trade-price '+(Number(m?.change)>=0?'up':'down')+'">'+currentPrice+'</strong><span class="nx-trade-change '+(Number(m?.change)>=0?'up':'down')+'">'+(m?(Number(m.change)>=0?'+':'')+money(m.change,2)+'%':'Harga belum tersedia')+'</span></div></section>'+
+ '<section class="nx-trade-quote"><div class="nx-trade-quote-left"><div class="nx-trade-pair-title"><b>'+esc(state.symbol)+'/'+quoteCurrency+'</b></div><small>'+quoteName+'</small><div class="nx-trade-source"><i></i>'+source+'</div></div><div class="nx-trade-quote-right"><strong class="nx-trade-price '+(Number(m?.change)>=0?'up':'down')+'">'+currentPrice+'</strong><span class="nx-trade-change '+(Number(m?.change)>=0?'up':'down')+'">'+(m?(Number(m.change)>=0?'+':'')+money(m.change,2)+'%':'Harga belum tersedia')+'</span></div></section>'+
  '<section class="nx-trade-chart-panel nx-trade-panel"><div class="nx-trade-chart-toolbar"><div class="nx-trade-periods">'+periods.map(function(p){return '<button type="button" class="'+(state.tradePeriod===p?'active':'')+'" data-trade-period="'+p+'">'+p+'</button>';}).join('')+'</div><div class="nx-trade-chart-tools">'+chartModeButtons+'</div></div><div class="nx-trade-chart">'+(state.tradeMarketError?'<div class="empty">'+esc(state.tradeMarketError)+'</div>':selectedChart)+'</div><div class="nx-trade-chart-foot"><span>MARKET REFERENCE · '+(m?(m.stale?'STALE SNAPSHOT':'LIVE SNAPSHOT'):'WAITING')+'</span><b>'+currentPrice+'</b></div></section>'+
- riseFallPrototypePanel(currentPrice)+
+ riseFallPrototypePanel(currentPrice,quoteCurrency)+
  '<section class="biner-panel"><div class="biner-panel-head"><div><h2>Aktivitas Kontrak</h2><p>Pantau kontrak aktif dan hasil simulasi.</p></div></div><div class="biner-member-actions"><button type="button" data-page="contracts">Kontrak Aktif</button><button type="button" data-page="results">Hasil Kontrak</button><button type="button" data-page="profit">Analitik Profit</button></div></section></div>';
 }
 function legacyTradeView(){
@@ -3421,9 +3462,28 @@ function contractsView(){
  '<div class="biner-member-actions"><button type="button" data-page="trade">Buka Trading Workspace</button><button type="button" data-page="results">Lihat Results</button></div></div>';
 }
 function resultsView(){
+ const rows=[
+  {ref:'REF-DEMO-001',time:'09 Des 2026 · 14:32',instrument:'EUR/USD',direction:'RISE',amount:'Rp 50.000',entry:'1,08420',expiry:'1,08480',duration:'1 menit',payout:'85% · contoh',result:'+Rp 42.500',status:'WIN · CONTOH',positive:true},
+  {ref:'REF-DEMO-002',time:'09 Des 2026 · 13:58',instrument:'BTC/USD',direction:'FALL',amount:'Rp 25.000',entry:'96.420,00',expiry:'96.450,00',duration:'5 menit',payout:'85% · contoh',result:'−Rp 25.000',status:'LOSS · CONTOH',positive:false},
+  {ref:'REF-DEMO-003',time:'09 Des 2026 · 11:14',instrument:'GOLD/USD',direction:'RISE',amount:'Rp 100.000',entry:'2.650,00',expiry:'2.651,20',duration:'15 menit',payout:'85% · contoh',result:'+Rp 85.000',status:'WIN · CONTOH',positive:true}
+ ];
+ const mobileCards=rows.map(function(row){
+  return '<article class="biner-result-card"><header class="biner-result-card-head"><div><b>'+esc(row.ref)+'</b><small>'+esc(row.time)+'</small></div><span class="biner-result-status '+(row.positive?'positive':'negative')+'">'+esc(row.status)+'</span></header>'+
+   '<div class="biner-result-instrument"><b>'+esc(row.instrument)+'</b><span>'+esc(row.direction)+'</span></div>'+
+   '<div class="biner-result-grid">'+
+    '<div class="biner-result-stat"><small>Nilai</small><b>'+esc(row.amount)+'</b></div>'+
+    '<div class="biner-result-stat"><small>Durasi</small><b>'+esc(row.duration)+'</b></div>'+
+    '<div class="biner-result-stat"><small>Harga Masuk</small><b>'+esc(row.entry)+'</b></div>'+
+    '<div class="biner-result-stat"><small>Harga Ekspirasi</small><b>'+esc(row.expiry)+'</b></div>'+
+    '<div class="biner-result-stat"><small>Payout</small><b>'+esc(row.payout)+'</b></div>'+
+    '<div class="biner-result-stat"><small>Hasil</small><b class="'+(row.positive?'positive':'negative')+'">'+esc(row.result)+'</b></div>'+
+   '</div><div class="biner-result-sample">DATA CONTOH · SIMULASI VIRTUAL</div></article>';
+ }).join('');
  return '<div class="biner-member-page">'+memberPrototypeHeader('MEMBER AREA / RESULTS','Hasil / Results','Ringkasan hasil kontrak simulasi dan contoh riwayat.')+memberPrototypeNotice('Seluruh nilai, hasil, winrate, dan catatan di halaman ini adalah data contoh. Belum terhubung ke Contract Engine, saldo, atau ledger.')+
  '<section class="biner-metric-grid"><article class="biner-metric-card"><small>Kontrak selesai</small><strong>38</strong><em>DATA CONTOH</em></article><article class="biner-metric-card"><small>Menang</small><strong>26</strong><em>DATA CONTOH</em></article><article class="biner-metric-card"><small>Kalah</small><strong>12</strong><em>DATA CONTOH</em></article><article class="biner-metric-card"><small>Winrate</small><strong>68,4%</strong><em>26 dari 38 · contoh</em></article></section>'+
- '<section class="biner-panel"><div class="biner-panel-head"><div><h2>Riwayat Hasil</h2><p>Contoh tampilan settlement</p></div><span class="biner-status-chip">SIMULASI</span></div><div class="biner-prototype-table-wrap"><table class="biner-prototype-table"><thead><tr><th>Referensi</th><th>Waktu</th><th>Instrumen</th><th>Arah</th><th>Nilai</th><th>Harga Masuk</th><th>Harga Ekspirasi</th><th>Durasi</th><th>Payout</th><th>Hasil</th><th>Status</th></tr></thead><tbody><tr><td>REF-DEMO-001</td><td>09 Des 2026 · 14:32</td><td>EUR/USD</td><td>RISE</td><td>Rp 50.000</td><td>1,08420</td><td>1,08480</td><td>1 menit</td><td>85% · contoh</td><td style="color:#20b981">+Rp 42.500</td><td>WIN · CONTOH</td></tr><tr><td>REF-DEMO-002</td><td>09 Des 2026 · 13:58</td><td>BTC/USD</td><td>FALL</td><td>Rp 25.000</td><td>96.420,00</td><td>96.450,00</td><td>5 menit</td><td>85% · contoh</td><td style="color:#ef5b63">−Rp 25.000</td><td>LOSS · CONTOH</td></tr><tr><td>REF-DEMO-003</td><td>09 Des 2026 · 11:14</td><td>GOLD/USD</td><td>RISE</td><td>Rp 100.000</td><td>2.650,00</td><td>2.651,20</td><td>15 menit</td><td>85% · contoh</td><td style="color:#20b981">+Rp 85.000</td><td>WIN · CONTOH</td></tr></tbody></table></div></section>'+
+ '<section class="biner-panel"><div class="biner-panel-head"><div><h2>Riwayat Hasil</h2><p>Contoh tampilan settlement</p></div><span class="biner-status-chip">SIMULASI</span></div>'+
+ '<div class="biner-results-mobile" aria-label="Riwayat hasil simulasi untuk layar ponsel">'+mobileCards+'</div>'+
+ '<div class="biner-results-desktop biner-prototype-table-wrap"><table class="biner-prototype-table"><thead><tr><th>Referensi</th><th>Waktu</th><th>Instrumen</th><th>Arah</th><th>Nilai</th><th>Harga Masuk</th><th>Harga Ekspirasi</th><th>Durasi</th><th>Payout</th><th>Hasil</th><th>Status</th></tr></thead><tbody><tr><td>REF-DEMO-001</td><td>09 Des 2026 · 14:32</td><td>EUR/USD</td><td>RISE</td><td>Rp 50.000</td><td>1,08420</td><td>1,08480</td><td>1 menit</td><td>85% · contoh</td><td class="positive">+Rp 42.500</td><td>WIN · CONTOH</td></tr><tr><td>REF-DEMO-002</td><td>09 Des 2026 · 13:58</td><td>BTC/USD</td><td>FALL</td><td>Rp 25.000</td><td>96.420,00</td><td>96.450,00</td><td>5 menit</td><td>85% · contoh</td><td class="negative">−Rp 25.000</td><td>LOSS · CONTOH</td></tr><tr><td>REF-DEMO-003</td><td>09 Des 2026 · 11:14</td><td>GOLD/USD</td><td>RISE</td><td>Rp 100.000</td><td>2.650,00</td><td>2.651,20</td><td>15 menit</td><td>85% · contoh</td><td class="positive">+Rp 85.000</td><td>WIN · CONTOH</td></tr></tbody></table></div></section>'+
  '<div class="biner-member-actions"><button type="button" data-page="profit">Dashboard Profit</button><button type="button" data-page="sim-wallet">Dompet Simulasi</button><button type="button" data-page="help">Bantuan</button></div></div>';
 }
 function simWalletView(){

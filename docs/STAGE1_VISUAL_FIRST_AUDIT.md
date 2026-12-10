@@ -169,3 +169,20 @@ Screenshot membuktikan halaman Member pada konfigurasi Android yang dikirim. Uku
 - PR #10 tetap Draft dan belum merged.
 - Stage 1 belum dinyatakan lulus karena visual acceptance gate Member/Admin dan seluruh breakpoint belum tertutup, walaupun CI sudah lulus.
 - Stage 2 belum dimulai sesuai ketentuan v1.1: pekerjaan engine/kontrak tidak boleh mendahului persetujuan visual Stage 1.
+
+
+## 11. Perbaikan mobile QA setelah bukti Android — 10 Desember 2026
+
+Perubahan source pada revisi ini:
+- Header global memakai aset resmi logo wide dengan `object-fit: contain`, rasio aset dipertahankan, dan lebar dibatasi agar tidak memotong wordmark pada layar ponsel.
+- Halaman Hasil memiliki kartu ringkasan per kontrak untuk layar ponsel. Tabel lengkap tetap tersedia pada layar lebar.
+- Halaman prototype Member diberi gutter samping yang konsisten agar heading dan panel tidak menempel pada tepi layar.
+- Tabel Ringkasan & Konfirmasi Rise/Fall membungkus teks Policy pada layar ponsel, bukan memaksa satu baris lebar.
+- Label pair dan satuan harga referensi mengikuti provider market yang dipakai: Kraken menampilkan USD, Binance menampilkan USDT. Ini hanya label market reference, bukan perubahan aturan outcome.
+
+Batas perubahan:
+- Tidak mengubah endpoint order, wallet, saldo, ledger, settlement, pembayaran, skema/data D1, Worker binding, maupun konfigurasi domain.
+- Rise/Fall dan Winrate Control tetap nonaktif sesuai Tahap 1.
+- Hasil masih data contoh; kartu mobile tidak menambahkan data transaksi atau API baru.
+
+Verifikasi render authenticated sesudah deployment belum dilakukan melalui sesi Android pemilik proyek. Karena itu screenshot baru dari perangkat tetap menjadi bukti akhir untuk memastikan crop logo, pemenggalan teks, dan area aman navigasi sudah sesuai pada ukuran viewport perangkat.

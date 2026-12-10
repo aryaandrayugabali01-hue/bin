@@ -312,3 +312,52 @@ test('Member Profile prioritizes identity, simulator navigation and security ove
   assert.match(ui, /\.biner-legacy-wallet-details>summary/);
 });
 
+
+
+test('Official BINER wide wordmark is contained without cropping in the shared mobile header', () => {
+  const patch = ui.slice(ui.indexOf('/* BINER Stage 1 mobile acceptance patch · v1.1 */'), ui.indexOf('</style>'));
+  assert.ok(patch.length > 0);
+  assert.ok(patch.includes('object-fit:contain!important'));
+  assert.ok(patch.includes('object-position:center center!important'));
+  assert.ok(patch.includes('aspect-ratio:280/77!important'));
+  assert.equal(patch.includes('object-fit:cover!important'), false);
+});
+
+test('Results provides complete stacked mobile cards while preserving the detailed desktop history table', () => {
+  const results = blockBetween(ui, 'function resultsView(){', 'function simWalletView(){');
+  for (const field of ['biner-results-mobile','biner-results-desktop','Harga Masuk','Harga Ekspirasi','Durasi','Payout','DATA CONTOH']) {
+    assert.ok(results.includes(field), 'missing responsive Results field: ' + field);
+  }
+  assert.ok(results.includes('REF-DEMO-001'));
+  assert.ok(results.includes('REF-DEMO-002'));
+  assert.ok(results.includes('REF-DEMO-003'));
+  assert.equal(results.includes('api('), false);
+  const patch = ui.slice(ui.indexOf('/* BINER Stage 1 mobile acceptance patch · v1.1 */'), ui.indexOf('</style>'));
+  assert.ok(patch.includes('.biner-results-mobile{display:grid;gap:9px}'));
+  assert.ok(patch.includes('.biner-results-desktop{display:none!important}'));
+});
+
+test('Member prototype pages retain readable mobile side gutters', () => {
+  const patch = ui.slice(ui.indexOf('/* BINER Stage 1 mobile acceptance patch · v1.1 */'), ui.indexOf('</style>'));
+  assert.ok(patch.includes('body.user-portal-active #app .biner-member-page{padding-left:12px!important;padding-right:12px!important}'));
+});
+
+test('Contract confirmation table wraps long policy text instead of clipping the mobile viewport', () => {
+  const patch = ui.slice(ui.indexOf('/* BINER Stage 1 mobile acceptance patch · v1.1 */'), ui.indexOf('</style>'));
+  assert.ok(patch.includes('biner-contract-confirm-preview .biner-prototype-table{width:100%!important;min-width:0!important;table-layout:fixed!important}'));
+  assert.ok(patch.includes('white-space:normal!important;overflow-wrap:anywhere!important'));
+  const panel = blockBetween(ui, 'function riseFallPrototypePanel(', 'function tradeView(){');
+  assert.ok(panel.includes('Ringkasan &amp; Konfirmasi'));
+  assert.ok(panel.includes('biner-prototype-table'));
+});
+
+test('Trading pair label and simulated ticket denomination follow the selected market provider', () => {
+  const trade = blockBetween(ui, 'function tradeView(){', 'function legacyTradeView(){');
+  const ticket = blockBetween(ui, 'function riseFallPrototypePanel(', 'function tradeView(){');
+  assert.ok(trade.includes("const quoteCurrency=String(m?.source||'').toLowerCase().includes('kraken')?'USD':'USDT';"));
+  assert.ok(trade.includes("state.symbol+'/'+quoteCurrency"));
+  assert.ok(trade.includes("riseFallPrototypePanel(currentPrice,quoteCurrency)"));
+  assert.ok(ticket.includes("quoteCurrency==='USD'?'USD':'USDT'"));
+  assert.ok(ticket.includes("state.symbol)+'/'+quoteUnit"));
+  assert.ok(ticket.includes("currentPrice+' '+quoteUnit"));
+});
