@@ -168,3 +168,27 @@ No production or application files were changed. Continue source-level endpoint/
 Only documentation files under docs/gate0/ are changed on audit/gate0-v11. Public/auth pages: unchanged. Main branch: unchanged. Production Worker source/deployment: unchanged. D1 schema/data, balances, ledger, rounds, settlements, users, sessions and secrets: unchanged. No migration, provisioning, export/restore, endpoint mutation, PR merge, deployment or new infrastructure was performed.
 
 Next exact Gate 0 work: complete the remaining per-resource A/B ownership matrix in an isolated QA fixture for wallet/balance, transactions/ledger, positions/rounds, profile, statistics and Koin history; test the Owner bootstrap flow in isolated QA after a controlled test fixture exists; then close public HTTP/browser screenshot and recovery/rollback evidence. Until these are evidenced, Gate 0 remains NO-GO.
+
+
+## 2026-12-11T06:24:41+07:00 — Execution #4
+
+### Reopened authoritative source
+- Library ZIP SHA-256 verified: 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; archive test passed; 65 entries. Root README and active priority docs reread. 99_ARSIP_NON_AKTIF excluded.
+- Current main: db34a2608b48de7ac52a9d8d8c442a1dfd12feb1; audit branch before this update: 3758b67166fe195c991f57de188a8acfd407f930.
+- Worker deployment 37de8b00-b381-4313-b99f-d1671c47bffd, active version 921bb7a3-0e26-43e5-8f6b-85911d1364c7, traffic 100%; D1 binding DB points to existing biner-db.
+- D1 SELECT-only confirms 22 migrations, no Koin/round/winrate/policy/batch tables, Owner and owner_guard counts zero; all successful queries have rows_written=0, changed_db=false.
+
+### Measurable progress
+- Full route-dispatch family sweep of active Worker lines 920–2016.
+- 14/14 static assertions covering session identity, Member resource scoping, Admin/Owner role dispatch, Owner bootstrap ordering, legacy alias, Koin route absence and same-origin UI API helper.
+- Reconfirmed the Owner bootstrap cookie mismatch and missing Owner binding names.
+- Rechecked public domain via web inspection; no HTTP response or screenshot obtained.
+- Rechecked latest main CI #319: 370/370 recorded tests pass; no local npm run claimed.
+
+### Updated reports
+API_INVENTORY.md, AUTH_ISOLATION_AUDIT.md, DATABASE_LEDGER_MAP.md, PUBLIC_BASELINE.md, GATE0_BASELINE.md, QA_RELEASE_BASELINE.md, GATE0_DECISION.md, and RUN_PROGRESS.md.
+
+### Change boundary / next work
+Only docs/gate0/ on audit/gate0-v11 is updated. Main source, public/auth pages, production Worker, D1, balances, ledger, sessions, users, rounds and settlements remain unchanged.
+
+Gate 0 remains NO-GO. Next exact item: add isolated synthetic A/B ownership and resource-ID tampering tests for wallet/balance, transactions/ledger, profile, positions, and remaining protected resources; then capture public HTTP/screenshots and verify D1 restore plus Worker rollback evidence when those direct paths are available.
