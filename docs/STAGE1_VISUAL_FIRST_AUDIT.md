@@ -395,4 +395,7 @@ Pemilik proyek mengirim empat screenshot Android untuk Dashboard Admin, bagian o
 - Tes baru mensimulasikan perangkat dengan kalender lokal UTC ketika tanggal WIB sudah berganti, lalu memverifikasi fixture dan hasil filter Hari Ini tetap mengikuti WIB.
 - File yang diubah: src/ui.js, tests/stage1-visual-first.test.mjs, dan dokumen audit ini.
 - Perubahan terbatas pada perhitungan fixture lokal Dashboard Profit. Tidak ada API, route, halaman publik, wallet, saldo, ledger, kontrak, settlement, callback pembayaran, migrasi, binding, atau konfigurasi Worker yang diubah.
-- Status CI dan deployment untuk patch ini: menunggu hasil workflow pull request. Tahap 1 tetap terbuka sampai seluruh bukti visual Member/Admin pada 360/390/430 CSS px dan desktop tervalidasi.
+- PR #25 digabung ke main melalui commit `022e99784627347c83dfc2675f3d5427bcd745b4`.
+- GitHub Actions #299 (`48568298454`) pada branch PR dan #300 (`48568432413`) pada main sama-sama lulus: `npm run check`, 357/357 tes, 0 gagal, 0 dilewati. Job deployment pada run #300 berhasil.
+- Cloudflare Worker `biner` versi 59 (`702897f7-67ca-4476-be7e-e17a01701622`) menerima 100% trafik melalui deployment `457bf373-c385-4609-96e1-7a167f714824`.
+- Tahap 1 tetap terbuka sampai seluruh bukti visual Member/Admin pada 360/390/430 CSS px dan desktop tervalidasi.
