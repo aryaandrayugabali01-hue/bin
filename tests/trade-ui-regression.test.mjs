@@ -385,6 +385,8 @@ test('Trade confirmation uses one consistent bottom-sheet layout and colour syst
   assert.match(modal,/class="nx-trade-sheet-backdrop"/);
   assert.match(modal,/class="nx-trade-modal nx-trade-sheet"/);
   assert.ok(APP_HTML.includes('.nx-trade-sheet-backdrop,.nx-trade-modal-backdrop{\n position:fixed!important;inset:0!important;z-index:20000!important;isolation:isolate!important'));
-  assert.ok(APP_HTML.includes('.nx-trade-sheet{box-sizing:border-box!important;display:block!important;flex:0 1 620px!important;width:min(100%,620px)!important;'));
+  assert.match(APP_HTML, /\.nx-trade-sheet\{\s*display:flex!important;flex-direction:column!important;box-sizing:border-box!important;/);
+  assert.ok(APP_HTML.includes('width:min(100%,620px)!important;max-width:620px!important;max-height:min(88dvh,760px)!important;'));
+  assert.ok(APP_HTML.includes('overflow-y:auto!important;overscroll-behavior:contain!important'));
   assert.ok(APP_HTML.includes('.nx-trade-sheet .nx-trade-modal-details{display:flex!important;flex-direction:column!important;gap:12px!important;margin:0!important;padding:14px!important;border:1px solid rgba(119,173,210,.22)!important;border-radius:16px!important;background:#071a2b!important}'));
 });

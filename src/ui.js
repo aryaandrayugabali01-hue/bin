@@ -8,10 +8,27 @@ export const APP_HTML = `<!doctype html>
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff"><meta name="description" content="BINER digital asset wallet and trading platform"><link rel="icon" type="image/webp" href="/brand/biner-favicon.webp"><link rel="apple-touch-icon" href="/brand/biner-favicon.webp"><link rel="manifest" href="/manifest.webmanifest"><title>Biner | BINER</title>
 <style>
-:root{color-scheme:dark;--bg:#080e1b;--panel:#101a2d;--panel2:#15223a;--line:#24334d;--text:#eef4ff;--muted:#91a2bc;--gold:#f6b94d;--green:#35d6a0;--red:#ff6d7a;--blue:#72a9ff}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 70% -10%,#1d3155 0,transparent 32%),var(--bg);color:var(--text);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;padding-bottom:88px}button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:12px 15px;background:var(--gold);color:#1a1b20;font-weight:800}button:disabled{opacity:.45;cursor:not-allowed}input,select{width:100%;background:#091322;border:1px solid var(--line);border-radius:11px;color:var(--text);padding:12px;outline:none}input:focus,select:focus{border-color:var(--gold)}label{display:block;color:var(--muted);font-size:12px;margin:9px 0 5px}.wrap{width:min(1180px,100%);margin:auto;padding:0 18px}.top{position:sticky;top:0;z-index:5;background:#0a1020eF;border-bottom:1px solid #22304a;backdrop-filter:blur(18px)}.topin{height:68px;display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.12em}.brandmark{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#ffcd71,#d98a1a);color:#162033;font-size:20px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.22em}.status{font-size:11px;padding:6px 9px;border-radius:999px;background:#4c3b1b;color:#ffd88d}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:15px}.card{background:linear-gradient(145deg,#142039,#0f192c);border:1px solid var(--line);border-radius:19px;padding:18px;box-shadow:0 12px 35px #0003}.span12{grid-column:span 12}.span8{grid-column:span 8}.span7{grid-column:span 7}.span6{grid-column:span 6}.span5{grid-column:span 5}.span4{grid-column:span 4}.kicker{color:var(--gold);font-size:11px;font-weight:900;letter-spacing:.16em}.title{font-size:clamp(26px,4vw,42px);line-height:1.1;margin:7px 0 10px;font-weight:900}.muted{color:var(--muted)}.tiny{font-size:11px;color:var(--muted)}.balance{font-size:clamp(30px,5vw,48px);font-weight:900;letter-spacing:-.04em;margin:5px 0}.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.wraprow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pill{border:1px solid var(--line);background:#0c1729;color:#bdcbe0;border-radius:999px;padding:6px 10px;font-size:11px}.market{display:grid;grid-template-columns:1fr auto;gap:3px 10px;padding:13px 0;border-bottom:1px solid #26344a}.market:last-child{border:0}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions>*{flex:1}.tabs{display:flex;gap:8px;overflow:auto;margin:10px 0 16px}.tabs button{white-space:nowrap}.tabs button.active{background:var(--gold)}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.amountbox{display:flex;gap:8px;align-items:stretch}.amountbox button{min-width:44px;padding:8px}.presets{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.presets button{padding:7px 10px;font-size:12px}.sidebtn{flex:1;font-size:16px;padding:15px}.sidebtn.long{background:#166447;color:#c8ffe9}.sidebtn.short{background:#672d3a;color:#ffe2e5}.chart{height:190px;width:100%;background:linear-gradient(180deg,#182c49,#0d1729);border-radius:13px;border:1px solid #293a55}.bookrow{display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-bottom:1px solid #1e2c43}.bookline{height:5px;border-radius:9px;background:#284c46;margin-top:3px}.bookline.ask{background:#67333d}.listrow{padding:12px 0;border-bottom:1px solid #24334a}.listrow:last-child{border:0}.auth-screen{padding-bottom:24px}.overflow-x-auto{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}.overflow-x-auto table{display:table}.listrow{overflow-wrap:anywhere;min-width:0}.admin-tabs{scrollbar-width:thin;-webkit-overflow-scrolling:touch}.admin-tabs button{flex:0 0 auto}.notice{background:#2d291b;border:1px solid #63502a;color:#ffe2a2;border-radius:13px;padding:12px;font-size:12px;margin:12px 0}.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:20;max-width:90vw;background:#1a2942;border:1px solid #4c6487;color:#fff;border-radius:12px;padding:12px 16px;box-shadow:0 8px 30px #0008}.bottom{position:fixed;z-index:80;bottom:0;left:0;right:0;background:#0a1020f5;border-top:1px solid #283853;backdrop-filter:blur(16px);padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:none}.bottomin{display:grid;grid-template-columns:repeat(4,1fr);align-items:stretch;min-height:68px;max-width:650px;margin:auto}.navbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:64px;width:100%;touch-action:manipulation;cursor:pointer;pointer-events:auto;background:transparent;color:#91a2bc;padding:10px 4px;border-radius:12px;font-size:11px}.navbtn b{display:block;font-size:18px;margin-bottom:2px}.hidden{display:none!important}.empty{text-align:center;padding:25px;color:var(--muted)}table{width:100%;border-collapse:collapse;font-size:12px}td,th{text-align:left;padding:9px 6px;border-bottom:1px solid #26344a}.tag{font-size:10px;padding:4px 7px;border-radius:20px;background:#26354e;color:#d6e3f8}
+:root{
+ color-scheme:dark;
+ --bg:#071629;
+ --panel:#0d223a;
+ --panel2:#173a5c;
+ --line:rgba(130,164,197,.22);
+ --text:#f3f7fb;
+ --muted:#a8b7c8;
+ --gold:#ff6b2c;
+ --green:#20b981;
+ --red:#ef5b63;
+ --blue:#00d5e8;
+ --primary:#00d5e8;
+ --accent:#ff6b2c;
+ --neon:#00d5e8;
+ --card:linear-gradient(155deg,rgba(15,35,57,.98),rgba(9,24,42,.98));
+ --soft:rgba(130,164,197,.10);
+}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 70% -10%,#1d3155 0,transparent 32%),var(--bg);color:var(--text);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;padding-bottom:88px}button,input,select{font:inherit}button{cursor:pointer;border:0;padding:12px 15px;background:var(--gold);color:#1a1b20;font-weight:800}button:disabled{opacity:.45;cursor:not-allowed}input,select{width:100%;background:#091322;border:1px solid var(--line);border-radius:11px;color:var(--text);padding:12px;outline:none}input:focus,select:focus{border-color:var(--gold)}label{display:block;color:var(--muted);font-size:12px;margin:9px 0 5px}.wrap{width:min(1180px,100%);margin:auto;padding:0 18px}.top{position:sticky;top:0;z-index:5;background:#0a1020eF;border-bottom:1px solid #22304a;backdrop-filter:blur(18px)}.topin{display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.12em}.brandmark{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#ffcd71,#d98a1a);color:#162033;font-size:20px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.22em}.status{font-size:11px;padding:6px 9px;border-radius:999px;background:#4c3b1b;color:#ffd88d}.grid{display:grid;grid-template-columns:repeat(12,1fr);}.card{background:linear-gradient(145deg,#142039,#0f192c);border:1px solid var(--line);border-radius:19px;padding:18px;box-shadow:0 12px 35px #0003}.span12{grid-column:span 12}.span8{grid-column:span 8}.span7{grid-column:span 7}.span6{grid-column:span 6}.span5{grid-column:span 5}.span4{grid-column:span 4}.kicker{color:var(--gold);font-size:11px;font-weight:900;letter-spacing:.16em}.title{font-size:clamp(26px,4vw,42px);line-height:1.1;margin:7px 0 10px;font-weight:900}.muted{color:var(--muted)}.tiny{font-size:11px;color:var(--muted)}.balance{font-size:clamp(30px,5vw,48px);font-weight:900;letter-spacing:-.04em;margin:5px 0}.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.wraprow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pill{border:1px solid var(--line);background:#0c1729;color:#bdcbe0;border-radius:999px;padding:6px 10px;font-size:11px}.market{display:grid;grid-template-columns:1fr auto;gap:3px 10px;padding:13px 0;border-bottom:1px solid #26344a}.market:last-child{border:0}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions>*{flex:1}.tabs{display:flex;gap:8px;overflow:auto;margin:10px 0 16px}.tabs button{white-space:nowrap}.tabs button.active{background:var(--gold)}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.amountbox{display:flex;gap:8px;align-items:stretch}.amountbox button{min-width:44px;padding:8px}.presets{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.presets button{padding:7px 10px;font-size:12px}.sidebtn{flex:1;font-size:16px;padding:15px}.sidebtn.long{background:#166447;color:#c8ffe9}.sidebtn.short{background:#672d3a;color:#ffe2e5}.chart{height:190px;width:100%;background:linear-gradient(180deg,#182c49,#0d1729);border-radius:13px;border:1px solid #293a55}.bookrow{display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-bottom:1px solid #1e2c43}.bookline{height:5px;border-radius:9px;background:#284c46;margin-top:3px}.bookline.ask{background:#67333d}.listrow{padding:12px 0;border-bottom:1px solid #24334a}.listrow:last-child{border:0}.auth-screen{padding-bottom:24px}.overflow-x-auto{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}.overflow-x-auto table{display:table}.listrow{overflow-wrap:anywhere;min-width:0}.admin-tabs{-webkit-overflow-scrolling:touch}.admin-tabs button{flex:0 0 auto}.notice{background:#2d291b;border:1px solid #63502a;color:#ffe2a2;padding:12px;font-size:12px;margin:12px 0}.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:20;max-width:90vw;background:#1a2942;border:1px solid #4c6487;color:#fff;border-radius:12px;padding:12px 16px;box-shadow:0 8px 30px #0008}.bottom{position:fixed;z-index:80;bottom:0;left:0;right:0;background:#0a1020f5;border-top:1px solid #283853;backdrop-filter:blur(16px);padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:none}.bottomin{display:grid;grid-template-columns:repeat(4,1fr);align-items:stretch;min-height:68px;max-width:650px;margin:auto}.navbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:64px;width:100%;touch-action:manipulation;cursor:pointer;pointer-events:auto;color:#91a2bc;padding:10px 4px;border-radius:12px;}.navbtn b{display:block;margin-bottom:2px}.hidden{display:none!important}.empty{text-align:center;padding:25px;color:var(--muted)}table{width:100%;border-collapse:collapse;}td,th{text-align:left;padding:9px 6px;border-bottom:1px solid #26344a}.tag{font-size:10px;padding:4px 7px;border-radius:20px;background:#26354e;color:#d6e3f8}
 @media(max-width:760px){.wrap{padding:0 13px}.grid{gap:11px}.span8,.span7,.span6,.span5,.span4{grid-column:span 12}.chart{height:165px}.title{font-size:29px}.top .pill{display:none}.formgrid{grid-template-columns:1fr}.span6.mobilehalf{grid-column:span 6}}
 
-.nx-home{display:flex;flex-direction:column;gap:16px;max-width:720px;margin:0 auto;padding-bottom:20px}
+.nx-home{display:flex;flex-direction:column;margin:0 auto;padding-bottom:20px}
 .nx-home-header{height:64px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 3px 12px;border-bottom:1px solid rgba(134,164,144,.2)}
 .nx-home-brand{display:flex;align-items:center;gap:11px}
 .nx-home-logo{width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(215,179,91,.32);border-radius:50%;background:radial-gradient(circle,#286c49,#102a1c 70%);color:#e5c76f;font-size:20px;font-weight:900}
@@ -19,23 +36,23 @@ export const APP_HTML = `<!doctype html>
 .nx-home-brand b i{color:#efc65f;font-style:normal}
 .nx-home-notification{position:relative;width:40px;height:40px;padding:0;border:1px solid rgba(137,164,145,.26);border-radius:50%;background:#0d1b12;color:#c8d7cc;font-size:21px}
 .nx-home-notification i{position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#ef3b50}
-.nx-home-portfolio{position:relative;overflow:hidden;padding:20px;border:1px solid rgba(79,157,107,.42);border-radius:23px;background:radial-gradient(ellipse at 84% 15%,rgba(63,151,91,.34),transparent 48%),linear-gradient(138deg,#12462d,#0a2518);box-shadow:0 13px 32px rgba(0,0,0,.2)}
+.nx-home-portfolio{position:relative;overflow:hidden;border:1px solid rgba(79,157,107,.42);border-radius:23px;background:radial-gradient(ellipse at 84% 15%,rgba(63,151,91,.34),transparent 48%),linear-gradient(138deg,#12462d,#0a2518);box-shadow:0 13px 32px rgba(0,0,0,.2)}
 .nx-home-eyebrow{font-size:9px;color:#dfc46f;font-weight:900;letter-spacing:.17em}
 .nx-home-portfolio>small{display:block;margin-top:17px;color:#a9c2b0;font-size:11px}
-.nx-home-portfolio>strong{display:block;margin-top:5px;color:#fff;font-size:clamp(25px,7vw,34px);font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+.nx-home-portfolio>strong{display:block;margin-top:5px;font-size:clamp(25px,7vw,34px);font-variant-numeric:tabular-nums;letter-spacing:-.035em}
 .nx-home-balances{display:flex;flex-wrap:wrap;gap:20px;margin-top:16px;color:#9ab4a2;font-size:11px}
 .nx-home-balances b{margin-left:6px;color:#e9c76b}
 .nx-home-status{display:flex;align-items:center;gap:7px;margin-top:18px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1);color:#8da997;font-size:9px;letter-spacing:.12em;font-weight:800}
 .nx-home-status i{width:7px;height:7px;border-radius:50%;background:#20d998;box-shadow:0 0 8px #20d998}
-.nx-home-section{display:flex;flex-direction:column;gap:10px}
+.nx-home-section{display:flex;flex-direction:column;}
 .nx-home-section-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .nx-home-section-title small{font-size:10px;color:#83968a;text-align:right}
-.nx-home-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.nx-home-actions button{min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;padding:11px 3px;border:1px solid rgba(130,162,139,.19);border-radius:15px;background:#0e1d13;color:#eaf3ec}
+.nx-home-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));}
+.nx-home-actions button{min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;padding:11px 3px;border:1px solid rgba(130,162,139,.19);background:#0e1d13;color:#eaf3ec}
 .nx-home-actions i{width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:rgba(199,157,53,.13);border:1px solid rgba(199,157,53,.22);color:#e5be57;font-size:21px;font-style:normal}
 .nx-home-actions b{font-size:10px}
 .nx-home-actions small{font-size:8px;color:#829489}
-.nx-home-start-trade{width:100%;display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid rgba(139,159,144,.18);border-radius:16px;background:linear-gradient(100deg,#102319,#0b170f);color:#edf5ef;text-align:left}
+.nx-home-start-trade{width:100%;display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid rgba(139,159,144,.18);background:linear-gradient(100deg,#102319,#0b170f);color:#edf5ef;text-align:left}
 .nx-home-start-trade>span:first-child{width:39px;height:39px;display:grid;place-items:center;border-radius:12px;background:rgba(198,157,54,.14);color:#eac85e;font-size:22px}
 .nx-home-start-trade>span:nth-child(2){display:flex;flex:1;flex-direction:column;gap:4px}
 .nx-home-start-trade b{font-size:12px}
@@ -123,17 +140,17 @@ export const APP_HTML = `<!doctype html>
 .nx-security b{font-size:11px}
 .nx-security small{color:#899f8e;font-size:9px;line-height:1.5}
 .nx-logout{width:100%;padding:12px;border:1px solid rgba(226,70,80,.22);border-radius:14px;background:rgba(132,32,41,.09);color:#e76671;font-size:11px}
-.nx-trade-modal-backdrop{position:fixed;z-index:120;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.76);backdrop-filter:blur(8px)}.nx-trade-modal{width:min(100%,390px);border:1px solid rgba(125,165,137,.22);border-radius:22px;background:linear-gradient(145deg,#10241a,#08140d);padding:20px;color:#edf5ee;box-shadow:0 25px 80px rgba(0,0,0,.55)}.nx-trade-modal h3{margin:0;text-align:center;font-size:17px}.nx-trade-modal-symbol{margin:8px 0 15px;text-align:center;color:#e2c16a;font-size:12px;font-weight:800}.nx-trade-modal-details{display:flex;flex-direction:column;gap:12px;padding:14px;border:1px solid rgba(132,166,140,.16);border-radius:15px;background:rgba(3,14,8,.42)}.nx-trade-modal-details>div,.nx-trade-result-box>div{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:11px}.nx-trade-modal-details span,.nx-trade-result-box span{color:#94a99a}.nx-trade-modal-details b,.nx-trade-result-box strong{font-size:11px;text-align:right}.nx-trade-modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:15px}.nx-trade-modal-actions button,.nx-trade-result>button{height:44px;border:1px solid rgba(132,166,140,.2);border-radius:13px;background:#14291d;color:#e8f2e9;font-size:11px;font-weight:800}.nx-trade-result{text-align:center}.nx-trade-result-icon{width:60px;height:60px;display:grid;place-items:center;margin:0 auto 12px;border:3px solid rgba(206,165,63,.48);border-radius:50%;background:rgba(176,128,26,.2);color:#edc24e;font-size:29px}.nx-trade-result h3{color:#edc24e;font-size:22px}.nx-trade-result-box{display:flex;flex-direction:column;gap:13px;margin-top:15px;padding:15px;border:1px solid rgba(206,165,63,.25);border-radius:15px;background:rgba(87,61,17,.14);text-align:left}.nx-trade-result-box>b{color:#edc24e;text-align:center;font-size:12px}.nx-trade-result-note{margin:12px 0;padding:12px;border:1px solid rgba(211,117,43,.22);border-radius:12px;background:rgba(145,77,29,.12);color:#dfae73;font-size:10px;text-align:left}.nx-trade-result>button{width:100%}.nx-history-tools{display:flex;flex-direction:column;gap:11px}.nx-search input{border:0;background:transparent;padding:0;color:#eef7ef;font-size:12px;box-shadow:none}.nx-history-filters{display:flex;gap:8px;overflow-x:auto;padding:2px 0 5px;scrollbar-width:none}.nx-history-filters::-webkit-scrollbar{display:none}.nx-history-filters button{flex:0 0 auto;border:1px solid rgba(128,161,136,.18);border-radius:24px;background:#0d1e14;padding:8px 13px;color:#92a398;font-size:10px}.nx-history-list{display:flex;flex-direction:column;gap:12px}.nx-history-card{min-width:0;overflow:hidden;border:1px solid rgba(123,158,134,.18);border-radius:17px;background:linear-gradient(145deg,#102218,#09160e)}.nx-history-summary{display:block;padding:14px;cursor:pointer;list-style:none}.nx-history-summary::-webkit-details-marker{display:none}.nx-history-summary:focus-visible{outline:2px solid #27d49b;outline-offset:-3px;border-radius:16px}.nx-history-summary-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;padding-top:9px;border-top:1px solid rgba(128,160,137,.13);color:#87998c;font-size:9px}.nx-history-expand-label{color:#27d49b;font-weight:700}.nx-history-expand-label i{display:inline-block;margin-left:4px;font-style:normal;transition:transform .2s}.nx-history-card[open] .nx-history-expand-label i{transform:rotate(45deg)}.nx-history-accordion-body{padding:0 14px 14px}.nx-history-accordion-body .nx-tx-details{margin-top:0}.nx-history-head,.nx-history-amount,.nx-tx-detail-row{display:flex;align-items:center;justify-content:space-between;gap:10px}.nx-history-head>b{font-size:12px}.nx-history-amount{margin-top:10px;align-items:flex-start}.nx-history-amount>b{font-size:13px;font-variant-numeric:tabular-nums}.nx-history-amount small{color:#84978a;font-size:9px;text-align:right}.nx-tx-details{display:flex;flex-direction:column;gap:7px;margin-top:10px;padding:10px;border:1px solid rgba(126,159,135,.15);border-radius:13px;background:rgba(2,12,7,.34)}.nx-tx-instrument{display:flex;align-items:center;gap:9px;margin-bottom:2px;font-size:11px}.nx-tx-instrument span{padding:4px 8px;border-radius:16px;background:rgba(30,191,135,.13);color:#27d49b;font-size:8px;font-weight:900}.nx-tx-instrument span.is-short{background:rgba(220,68,76,.13);color:#f0767d}.nx-tx-detail-row{font-size:10px}.nx-tx-detail-row span{color:#93a599}.nx-tx-detail-row b{font-size:10px;font-variant-numeric:tabular-nums;text-align:right}.nx-tx-detail-row .positive,.nx-history-amount .positive{color:#1bd29a}.nx-tx-detail-row .negative,.nx-history-amount .negative{color:#f36f77}.nx-tx-detail-row .neutral{color:#e6c14f}.nx-tx-balance{border-top:1px solid rgba(128,160,137,.13);margin-top:2px;padding-top:9px;font-weight:800}.nx-tx-pending-note{color:#d9b65e;font-size:9px}.nx-history-date{margin-top:10px;padding-top:9px;border-top:1px solid rgba(128,160,137,.13);color:#87998c;font-size:9px;text-align:right}.nx-history-empty{display:flex;flex-direction:column;align-items:center;gap:7px;padding:36px 10px;text-align:center}.nx-history-empty span{font-size:26px;color:#809687}.nx-history-empty b{font-size:12px}.nx-history-empty small{color:#87998c;font-size:9px}
+.nx-trade-modal-backdrop{position:fixed;z-index:120;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.76);}.nx-trade-modal{width:min(100%,390px);border:1px solid rgba(125,165,137,.22);border-radius:22px;background:linear-gradient(145deg,#10241a,#08140d);padding:20px;color:#edf5ee;box-shadow:0 25px 80px rgba(0,0,0,.55)}.nx-trade-modal h3{margin:0;text-align:center;font-size:17px}.nx-trade-modal-symbol{margin:8px 0 15px;text-align:center;color:#e2c16a;font-size:12px;font-weight:800}.nx-trade-modal-details{display:flex;flex-direction:column;gap:12px;padding:14px;border:1px solid rgba(132,166,140,.16);border-radius:15px;background:rgba(3,14,8,.42)}.nx-trade-modal-details>div,.nx-trade-result-box>div{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:11px}.nx-trade-modal-details span,.nx-trade-result-box span{color:#94a99a}.nx-trade-modal-details b,.nx-trade-result-box strong{font-size:11px;text-align:right}.nx-trade-modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:15px}.nx-trade-modal-actions button,.nx-trade-result>button{height:44px;border:1px solid rgba(132,166,140,.2);border-radius:13px;background:#14291d;color:#e8f2e9;font-size:11px;font-weight:800}.nx-trade-result{text-align:center}.nx-trade-result-icon{width:60px;height:60px;display:grid;place-items:center;margin:0 auto 12px;border:3px solid rgba(206,165,63,.48);border-radius:50%;background:rgba(176,128,26,.2);color:#edc24e;font-size:29px}.nx-trade-result h3{color:#edc24e;font-size:22px}.nx-trade-result-box{display:flex;flex-direction:column;gap:13px;margin-top:15px;padding:15px;border:1px solid rgba(206,165,63,.25);border-radius:15px;background:rgba(87,61,17,.14);text-align:left}.nx-trade-result-box>b{color:#edc24e;text-align:center;font-size:12px}.nx-trade-result-note{margin:12px 0;padding:12px;border:1px solid rgba(211,117,43,.22);border-radius:12px;background:rgba(145,77,29,.12);color:#dfae73;font-size:10px;text-align:left}.nx-trade-result>button{width:100%}.nx-history-tools{display:flex;flex-direction:column;gap:11px}.nx-search input{border:0;background:transparent;padding:0;color:#eef7ef;font-size:12px;box-shadow:none}.nx-history-filters{display:flex;gap:8px;padding:2px 0 5px;scrollbar-width:none}.nx-history-filters::-webkit-scrollbar{display:none}.nx-history-filters button{flex:0 0 auto;border:1px solid rgba(128,161,136,.18);border-radius:24px;background:#0d1e14;padding:8px 13px;color:#92a398;font-size:10px}.nx-history-list{display:flex;flex-direction:column;gap:12px}.nx-history-card{min-width:0;overflow:hidden;border:1px solid rgba(123,158,134,.18);border-radius:17px;background:linear-gradient(145deg,#102218,#09160e)}.nx-history-summary{display:block;padding:14px;cursor:pointer;list-style:none}.nx-history-summary::-webkit-details-marker{display:none}.nx-history-summary:focus-visible{outline:2px solid #27d49b;outline-offset:-3px;border-radius:16px}.nx-history-summary-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;padding-top:9px;border-top:1px solid rgba(128,160,137,.13);color:#87998c;font-size:9px}.nx-history-expand-label{color:#27d49b;font-weight:700}.nx-history-expand-label i{display:inline-block;margin-left:4px;font-style:normal;transition:transform .2s}.nx-history-card[open] .nx-history-expand-label i{transform:rotate(45deg)}.nx-history-accordion-body{padding:0 14px 14px}.nx-history-accordion-body .nx-tx-details{margin-top:0}.nx-history-head,.nx-history-amount,.nx-tx-detail-row{display:flex;align-items:center;justify-content:space-between;gap:10px}.nx-history-head>b{font-size:12px}.nx-history-amount{margin-top:10px;align-items:flex-start}.nx-history-amount>b{font-size:13px;font-variant-numeric:tabular-nums}.nx-history-amount small{color:#84978a;font-size:9px;text-align:right}.nx-tx-details{display:flex;flex-direction:column;gap:7px;margin-top:10px;padding:10px;border:1px solid rgba(126,159,135,.15);border-radius:13px;background:rgba(2,12,7,.34)}.nx-tx-instrument{gap:9px;margin-bottom:2px;font-size:11px}.nx-tx-instrument span{padding:4px 8px;border-radius:16px;background:rgba(30,191,135,.13);color:#27d49b;font-size:8px;font-weight:900}.nx-tx-instrument span.is-short{background:rgba(220,68,76,.13);color:#f0767d}.nx-tx-detail-row{font-size:10px}.nx-tx-detail-row span{color:#93a599}.nx-tx-detail-row b{font-size:10px;font-variant-numeric:tabular-nums;text-align:right}.nx-tx-detail-row .positive,.nx-history-amount .positive{color:#1bd29a}.nx-tx-detail-row .negative,.nx-history-amount .negative{color:#f36f77}.nx-tx-detail-row .neutral{color:#e6c14f}.nx-tx-balance{border-top:1px solid rgba(128,160,137,.13);margin-top:2px;padding-top:9px;font-weight:800}.nx-tx-pending-note{color:#d9b65e;font-size:9px}.nx-history-date{margin-top:10px;padding-top:9px;border-top:1px solid rgba(128,160,137,.13);color:#87998c;font-size:9px;text-align:right}.nx-history-empty{display:flex;flex-direction:column;align-items:center;gap:7px;padding:36px 10px;text-align:center}.nx-history-empty span{font-size:26px;color:#809687}.nx-history-empty b{font-size:12px}.nx-history-empty small{color:#87998c;font-size:9px}
 .nx-exchange-page{gap:18px}
 .nx-exchange-heading{padding:20px 4px 18px;text-align:center}
 .nx-exchange-heading h2{font-size:20px;font-weight:800;line-height:1.25}
 .nx-exchange-heading span{display:block;margin-top:7px;color:#91a39a;font-size:13px}
 .nx-exchange-form{position:relative;display:flex;flex-direction:column;gap:0}
 .nx-exchange-card{position:relative;padding:22px 18px 20px;border:1px solid rgba(127,154,137,.23);border-radius:25px;background:linear-gradient(145deg,#101d15,#09130d)}
-.nx-exchange-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#95a59a;font-size:12px}
+.nx-exchange-card-head{align-items:center;color:#95a59a;font-size:12px}
 .nx-exchange-card-head b{font-size:12px;font-weight:600}
 .nx-exchange-input-row{display:flex;align-items:center;gap:12px;margin-top:20px}
-.nx-exchange-asset{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:15px 17px;border-radius:18px;background:#07120c;color:#f0f5f0;font-size:15px;font-weight:800}
+.nx-exchange-asset{flex:0 0 auto;display:flex;gap:8px;padding:15px 17px;border-radius:18px;background:#07120c;color:#f0f5f0;font-size:15px;font-weight:800}
 .nx-exchange-asset.is-idr{background:#17241c}
 .nx-exchange-asset.is-idr b{color:#f2bd23;font-size:20px}
 .nx-exchange-input-row input{width:100%;min-width:0;height:62px;border:0;border-radius:19px;background:#06110b;padding:0 16px;color:#eef6ef;text-align:right;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;box-shadow:none}
@@ -141,7 +158,7 @@ export const APP_HTML = `<!doctype html>
 .nx-exchange-all-row{display:flex;justify-content:flex-end;margin-top:12px}
 .nx-exchange-all-button{min-height:38px;padding:0 15px;border:1px solid rgba(19,197,138,.42);border-radius:12px;background:rgba(19,197,138,.10);color:#4be0b0;font-size:12px;font-weight:800;box-shadow:none}
 .nx-exchange-all-button:disabled{opacity:.42;cursor:not-allowed}
-.nx-exchange-switch{position:relative;z-index:2;align-self:center;width:69px;height:69px;margin:-9px 0 -8px;border:7px solid #07110b;border-radius:50%;background:#13c58a;color:#052318;font-size:27px;font-weight:900;box-shadow:0 5px 18px rgba(0,0,0,.35)}
+.nx-exchange-switch{position:relative;z-index:2;align-self:center;width:69px;height:69px;margin:-9px 0 -8px;border:7px solid #07110b;background:#13c58a;color:#052318;font-size:27px;font-weight:900;box-shadow:0 5px 18px rgba(0,0,0,.35)}
 .nx-exchange-to{padding-top:27px;padding-bottom:27px}
 .nx-exchange-rate{display:flex;flex-direction:column;gap:9px;margin-top:24px;padding:18px 16px;border:1px solid rgba(127,154,137,.23);border-radius:21px;background:#101c15}
 .nx-exchange-rate>div{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#95a59a;font-size:12px}
@@ -162,12 +179,12 @@ body.trade-page-active{background:#080e1b;color:#edf7ef}
 .nx-trade-bell{position:relative;width:42px;height:42px;padding:0;border:1px solid rgba(130,166,143,.24);border-radius:50%;background:#0c1c12;color:#dce9df;font-size:23px}
 .nx-trade-bell-dot{position:absolute;right:5px;top:5px;min-width:9px;height:9px;padding:0 3px;border-radius:9px;background:#f42f50;border:1px solid #07110b}
 .nx-trade-symbol{font-size:15px;font-weight:900;letter-spacing:-.03em}.nx-trade-symbol-select{width:auto;max-width:142px;margin:0;padding:2px 24px 2px 0;border:0;border-radius:0;background:transparent;color:#edf7ef;font-size:15px;font-weight:900;letter-spacing:-.03em;box-shadow:none}
-.nx-trade-price{text-align:right;font-size:23px;line-height:1;font-weight:900;font-variant-numeric:tabular-nums}
+.nx-trade-price{text-align:right;font-size:23px;font-weight:900;}
 .nx-trade-balance{min-width:132px;padding:8px 11px;border:1px solid rgba(26,205,143,.7);border-radius:17px;background:linear-gradient(125deg,#0b2115,#06150c);text-align:right}
 .nx-trade-balance small{display:block;color:#91a397;font-size:9px}
 .nx-trade-balance b{display:block;color:#edf7ef;font-size:14px;font-variant-numeric:tabular-nums}
-.nx-trade-market-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:9px;align-items:stretch}
-.nx-trade-periods{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:9px 7px;border-bottom:1px solid rgba(128,161,139,.18)}
+.nx-trade-market-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:stretch}
+.nx-trade-periods{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:9px 7px;border-bottom:1px solid rgba(128,161,139,.18)}
 .nx-trade-book-panel{padding:0 0 7px;display:flex;flex-direction:column;min-height:390px}
 .nx-trade-book-head{display:flex;justify-content:space-between;align-items:center;padding:13px 10px 9px;border-bottom:1px solid rgba(128,161,139,.15)}
 .nx-trade-book-head b{font-size:13px}
@@ -187,9 +204,9 @@ body.trade-page-active{background:#080e1b;color:#edf7ef}
 .nx-trade-field{margin-top:16px}
 .nx-trade-multipliers button.manual{border-color:#d4aa21;color:#e8c344;background:#171807}
 .nx-trade-manual{margin-top:9px}
-.nx-trade-quantity{height:74px;display:grid;grid-template-columns:58px minmax(0,1fr) 58px;gap:0;overflow:hidden;border:1px solid rgba(132,157,139,.27);border-radius:23px;background:#07120b}
+.nx-trade-quantity{height:74px;grid-template-columns:58px minmax(0,1fr) 58px;gap:0;border:1px solid rgba(132,157,139,.27);border-radius:23px;background:#07120b}
 .nx-trade-quantity button:disabled{opacity:.35}
-.nx-trade-estimate div{display:flex;justify-content:space-between;gap:7px;font-size:10px}
+.nx-trade-estimate div{justify-content:space-between;gap:7px;font-size:10px}
 .nx-trade-positions-title button{padding:6px 9px;border:1px solid rgba(128,161,139,.23);border-radius:10px;background:#102218;color:#a9b9ad;font-size:10px}
 .nx-trade-position{padding:11px 0;border-bottom:1px solid rgba(128,161,139,.15)}
 .nx-trade-position:last-child{border-bottom:0}
@@ -217,7 +234,7 @@ body.trade-page-active{background:#080e1b;color:#edf7ef}
  .nx-trade-page{padding-left:0;padding-right:0}
  .nx-trade-chart-panel,.nx-trade-book-panel{min-height:365px}
  .nx-trade-periods{padding:8px 4px;gap:1px}
- .nx-book-row{height:33px;padding:0 3px;font-size:9px}
+ .nx-book-row{height:33px;padding:0 3px;}
  .nx-trade-book-head{padding:11px 7px 8px}
  .nx-trade-book-head b{font-size:11px}
  .nx-trade-book-head small{font-size:8px}
@@ -265,15 +282,15 @@ body.trade-page-active{background:#080e1b;color:#edf7ef}
 .owner-console{display:grid;gap:14px;padding-bottom:24px}
 .owner-page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .owner-page-head p,.owner-section-head p,.owner-help{margin:0;color:var(--muted);font-size:12px;line-height:1.5}
-.owner-head-actions{display:flex;gap:7px;flex-shrink:0}
+.owner-head-actions{display:flex;flex-shrink:0}
 .owner-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .owner-summary-card{min-width:0;padding:15px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
 .owner-summary-card small,.owner-transaction-summary small,.owner-detail-grid small{display:block;color:var(--muted);font-size:10px;letter-spacing:.04em}
 .owner-summary-card strong{display:block;margin:7px 0 3px;font-size:27px;line-height:1.1}
-.owner-summary-card span{display:block;color:var(--muted);font-size:11px;overflow-wrap:anywhere}
+.owner-summary-card span{display:block;color:var(--muted);overflow-wrap:anywhere}
 .owner-approved-section,.owner-system-card,.owner-collapsible{min-width:0;padding:15px;border:1px solid var(--line);border-radius:17px;background:var(--card)}
 .owner-section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:9px;margin-bottom:12px}
-.owner-section-head h2{margin:0 0 4px;font-size:17px}
+.owner-section-head h2{margin:0 0 4px;}
 .owner-count,.owner-inline-status{flex-shrink:0;padding:5px 8px;border-radius:999px;background:var(--soft);font-size:10px;font-weight:700}
 .owner-type-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:4px;margin-bottom:10px;border-radius:12px;background:var(--soft)}
 .owner-type-tabs button{min-width:0;padding:9px 6px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-size:12px;font-weight:700}
@@ -310,7 +327,7 @@ body.trade-page-active{background:#080e1b;color:#edf7ef}
 .owner-proof-area{display:grid;gap:8px;padding-top:10px;border-top:1px solid var(--line)}
 .owner-proof-button{width:100%;padding:11px;border-radius:10px;background:var(--soft);color:var(--text);font-weight:700}
 .owner-proof-area img{display:block;width:100%;max-width:100%;max-height:360px;object-fit:contain;border:1px solid var(--line);border-radius:12px;background:#fff}
-.owner-proof-note{display:grid;gap:4px;margin-top:8px;padding:11px;border-radius:10px;background:var(--soft);color:var(--muted);font-size:11px;line-height:1.5}
+.owner-proof-note{display:grid;gap:4px;margin-top:8px;padding:11px;background:var(--soft);color:var(--muted);font-size:11px;line-height:1.5}
 .owner-proof-note b{color:var(--text)}
 .owner-proof-note span{overflow-wrap:anywhere}
 .owner-pagination{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;color:var(--muted);font-size:10px}
@@ -354,19 +371,7 @@ body.trade-page-active{background:#080e1b;color:#edf7ef}
  .owner-audit-row>div{flex-direction:column;gap:2px}
 }
 /* Image 1 visual specification: dark BINER phone UI, turquoise actions, blue asset cards */
-:root{
- --bg:#071423;
- --panel:#0c1c2f;
- --panel2:#132945;
- --line:rgba(110,157,190,.2);
- --text:#f3f8ff;
- --muted:#94abc1;
- --gold:#2dd8d0;
- --green:#28d7a0;
- --red:#ff6578;
- --blue:#328df5;
- --card:linear-gradient(155deg,rgba(15,35,57,.98),rgba(9,24,42,.98));
-}
+
 body{
  background:
   radial-gradient(ellipse at 14% -12%,rgba(10,99,124,.25),transparent 36%),
@@ -384,8 +389,8 @@ body{
 .status{background:rgba(16,183,173,.12);border:1px solid rgba(45,216,208,.2);color:#6de9e1}
 .pill{background:rgba(12,31,51,.9);border-color:var(--line);color:#c6d8e9}
 button{
- min-height:42px;
- border-radius:12px;
+ 
+ 
  background:linear-gradient(105deg,#16d8be 0%,#12bde4 55%,#267ff1 100%);
  color:#f8ffff;
  box-shadow:0 6px 18px rgba(0,183,203,.17);
@@ -627,7 +632,7 @@ body.auth-screen .top{display:none}
 .nx-logout{background:rgba(157,46,69,.13);border:1px solid rgba(225,74,97,.25);color:#ff8999}
 
 /* Trading terminal */
-.nx-trade-page{max-width:900px;padding-top:7px;color:#f0f7ff}
+.nx-trade-page{max-width:900px;padding-top:7px;}
 .nx-trade-header{height:62px;border-bottom-color:rgba(104,158,194,.16)}
 .nx-trade-brandmark{
  width:41px;height:41px;border:0;border-radius:0;
@@ -663,7 +668,7 @@ body.auth-screen .top{display:none}
  border-radius:18px;background:linear-gradient(150deg,#102944,#0a1c30);
 }
 [data-admin-panel]>.card,[data-admin-panel].card{box-shadow:none}
-.owner-console{gap:15px}
+.owner-console{}
 .owner-page-head .title{color:#f3f8ff}
 .owner-summary-card{
  background:linear-gradient(145deg,#103b5c,#102846);
@@ -685,7 +690,7 @@ body.auth-screen .top{display:none}
 }
 .navbtn{
  min-height:53px;padding:7px 2px;background:transparent;box-shadow:none;
- border:1px solid transparent;color:#94aec5;border-radius:13px;font-size:10px;
+ color:#94aec5;border-radius:13px;font-size:10px;
 }
 .navbtn b{font-size:18px}
 @media(max-width:760px){
@@ -694,7 +699,7 @@ body.auth-screen .top{display:none}
  .main{padding-top:15px;padding-bottom:24px}
  .card{padding:16px;border-radius:16px}
  .auth-screen #app{min-height:100svh;padding-top:20px;padding-bottom:22px}
- .auth{margin:0 auto 22px;padding:22px 19px}
+ .auth{margin:0 auto 22px;}
  .nx-auth-brand{margin-bottom:20px}
  .nx-home-portfolio{padding:18px;border-radius:18px}
  .nx-home-actions{gap:7px}
@@ -715,12 +720,12 @@ body.auth-screen .top{display:none}
  .owner-head-actions button{padding:8px 9px;font-size:10px}
 }
 @media(prefers-reduced-motion:reduce){
- *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}
+ *,*::before,*::after{}
  .nx-boot-loader{animation-duration:4s}
 }
 
 /* Admin console visual refinement */
-.nx-admin-console{display:grid;gap:15px;width:100%;max-width:1180px;margin:0 auto;padding:2px 0 28px;min-width:0}
+.nx-admin-console{display:grid;gap:15px;width:100%;max-width:1180px;padding:2px 0 28px;min-width:0}
 .nx-admin-console>.kicker{padding:0 4px;margin:0 0 -7px;color:#63e6dc;font-size:10px;letter-spacing:.2em}
 .nx-admin-console>.row.between{min-width:0;align-items:center;gap:12px;padding:16px 17px;border:1px solid rgba(69,196,205,.2);border-radius:18px;background:radial-gradient(ellipse at 92% 0,rgba(24,153,193,.18),transparent 45%),linear-gradient(145deg,#102d49,#0a1d33);box-shadow:0 12px 28px rgba(0,0,0,.18)}
 .nx-admin-console>.row.between>.title{margin:0;font-size:clamp(23px,3vw,31px);letter-spacing:-.04em}
@@ -728,7 +733,7 @@ body.auth-screen .top{display:none}
 .nx-admin-console>.row.between .actions button{min-height:39px;padding:8px 12px;font-size:11px}
 .nx-admin-console>.admin-tabs{margin:0;padding:6px;border-radius:15px;background:rgba(5,20,35,.8);border-color:rgba(95,156,195,.2)}
 .nx-admin-console>.grid{min-width:0;gap:13px;align-items:start}
-.nx-admin-console [data-admin-panel]{min-width:0;padding:18px;border:1px solid rgba(99,158,198,.2);border-radius:18px;background:linear-gradient(150deg,rgba(15,42,68,.98),rgba(8,25,44,.98));box-shadow:0 12px 28px rgba(0,0,0,.16)}
+.nx-admin-console [data-admin-panel]{padding:18px;border:1px solid rgba(99,158,198,.2);border-radius:18px;background:linear-gradient(150deg,rgba(15,42,68,.98),rgba(8,25,44,.98));box-shadow:0 12px 28px rgba(0,0,0,.16)}
 .nx-admin-console [data-admin-panel="dashboard"]{padding:0;border:0;background:transparent;box-shadow:none}
 .nx-admin-console [data-admin-panel="dashboard"]>.grid{gap:12px}
 .nx-admin-console [data-admin-panel="dashboard"] .card{position:relative;isolation:isolate;overflow:hidden;min-height:108px;padding:16px;border-radius:16px;border-color:rgba(92,167,204,.2);background:radial-gradient(ellipse at 100% 0,rgba(28,160,190,.17),transparent 55%),linear-gradient(145deg,#153a5c,#0c2440);box-shadow:0 10px 22px rgba(0,0,0,.16)}
@@ -823,7 +828,7 @@ body.auth-screen .top{display:none}
 
 
 /* Real cryptocurrency SVG logos (self-hosted in /public/coins) */
-.nx-coin-badge{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;overflow:hidden;border-radius:50%;vertical-align:middle}
+.nx-coin-badge{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;border-radius:50%;vertical-align:middle}
 .nx-coin-badge img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
 .nx-token.nx-coin-bnb{background:#f0b90b1c;border:1px solid #f0b90b42}
 .nx-token.nx-coin-btc{background:#f7931a1b;border:1px solid #f7931a42}
@@ -848,8 +853,8 @@ body.auth-screen .top{display:none}
 .nx-trade-symbol-wrap select{flex:1;min-width:0}
 .nx-trade-symbol-logo.nx-coin-eth,.nx-trade-symbol-logo.nx-coin-xrp{background:#eef1f5}
 /* Biner Trade terminal alignment */
-.nx-trade-symbol-logo{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;flex:0 0 44px!important;overflow:hidden!important;border-radius:50%!important}
-.nx-trade-symbol-logo img{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important}
+.nx-trade-symbol-logo{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;flex:0 0 44px!important;border-radius:50%!important}
+.nx-trade-symbol-logo img{display:block!important;max-width:100%!important;max-height:100%!important;}
 .nx-trade-quote-info{min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px}
 .nx-trade-balance-strip{width:100%;margin:0 0 13px}
 .nx-trade-balance{width:100%;min-width:0;min-height:66px;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:2px;padding:11px 16px;border-radius:20px}
@@ -978,8 +983,8 @@ body.user-portal-active .nx-home-actions button,body.user-portal-active .nx-home
 /* BINER unified shell and mobile-first dashboard carousel */
 .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .nx-global-header{position:sticky;top:0;z-index:90;background:rgba(5,14,27,.96);border-bottom:1px solid rgba(91,191,205,.16);box-shadow:0 8px 24px rgba(0,0,0,.16);backdrop-filter:blur(18px)}
-.nx-global-brand{display:flex;align-items:center;flex:0 1 auto;min-width:0;line-height:0;text-decoration:none}
-.nx-global-actions{display:flex;align-items:center;gap:12px;flex:0 0 auto}
+.nx-global-brand{flex:0 1 auto;line-height:0;text-decoration:none}
+.nx-global-actions{gap:12px;flex:0 0 auto}
 .nx-global-notification-slot{display:flex;align-items:center}
 .nx-global-notification-slot .nx-trade-bell{width:44px;height:44px;border-color:rgba(35,196,203,.34);background:rgba(12,48,68,.5);color:#70e2df}
 .nx-global-notification-slot .nx-trade-bell svg{display:block;width:22px;height:22px;margin:auto}
@@ -1068,7 +1073,7 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(7,77,107,.24),transpare
 .nx-trade-asset-logo{width:36px;height:36px;flex:0 0 36px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:transparent}
 .nx-trade-asset.active{border-color:#28fff0;background:linear-gradient(145deg,rgba(0,103,105,.88),rgba(3,39,57,.98));box-shadow:0 0 0 1px rgba(28,255,240,.38),0 0 25px rgba(0,255,227,.3),inset 0 0 18px rgba(0,241,221,.12);color:#fff}
 .nx-trade-asset.active small{color:#38f5d9}
-.nx-trade-quote-left{min-width:0;display:flex;flex-direction:column;gap:3px}
+.nx-trade-quote-left{display:flex;flex-direction:column;gap:3px}
 .nx-trade-pair-title{display:flex;align-items:center;gap:8px;color:#f5f9ff;font-size:clamp(16px,3.6vw,22px);font-weight:900}
 .nx-trade-pair-title span{font-size:22px;color:#d9e8f5}
 .nx-trade-source{display:flex;align-items:center;gap:6px;margin-top:4px;color:#83b4c9;font-size:9px}
@@ -1189,26 +1194,26 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(7,77,107,.24),transpare
 
 /* Final reference-aligned Trade layout: compact mobile terminal */
 body.trade-page-active .main{padding-bottom:28px!important}
-.nx-trade-asset{min-width:0!important;min-height:74px!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:7px!important;padding:7px 5px!important;border-radius:15px!important;text-align:left!important}
+.nx-trade-asset{min-height:74px!important;flex-direction:row!important;gap:7px!important;padding:7px 5px!important;border-radius:15px!important;text-align:left!important}
 .nx-trade-asset-logo{width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;flex:0 0 34px!important;overflow:hidden!important;border:0!important;background:transparent!important}
 .nx-trade-asset>span{min-width:0!important;gap:3px!important}
 .nx-trade-quote-left{min-width:0!important;gap:2px!important}
 .nx-trade-pair-title .nx-trade-symbol-logo{display:none!important}
-.nx-trade-source{margin-top:2px!important;font-size:8px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
-.nx-trade-quote-right{min-width:0!important;text-align:right!important}
-.nx-trade-periods{display:flex!important;min-width:0!important;gap:2px!important;padding:0!important;overflow-x:auto!important}
-.nx-trade-periods button{min-width:0!important;flex:1 0 0!important;padding:7px 3px!important;font-size:10px!important}
+.nx-trade-source{margin-top:2px!important;font-size:8px!important;}
+.nx-trade-quote-right{min-width:0!important;}
+.nx-trade-periods{display:flex!important;overflow-x:auto!important}
+.nx-trade-periods button{flex:1 0 0!important;padding:7px 3px!important;font-size:10px!important}
 .nx-trade-chart-mode{width:34px!important;height:33px!important;font-size:18px!important}
 .nx-trade-fullscreen{width:30px!important;height:33px!important;font-size:22px!important}
 .nx-trade-chart-foot b{font-size:12px!important}
-.nx-trade-balance-strip{display:grid!important;grid-template-columns:1fr 1fr!important;gap:0!important;overflow:hidden!important;margin:0 0 10px!important;padding:0!important;border:1px solid rgba(119,183,218,.48)!important;border-radius:16px!important;background:linear-gradient(125deg,rgba(10,35,56,.98),rgba(4,19,37,.98))!important}
-.nx-trade-balance-card{min-width:0!important;min-height:66px!important;padding:8px 10px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+.nx-trade-balance-strip{grid-template-columns:1fr 1fr!important;gap:0!important;overflow:hidden!important;margin:0 0 10px!important;padding:0!important;border:1px solid rgba(119,183,218,.48)!important;border-radius:16px!important;background:linear-gradient(125deg,rgba(10,35,56,.98),rgba(4,19,37,.98))!important}
+.nx-trade-balance-card{padding:8px 10px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
 .nx-trade-balance-card+ .nx-trade-balance-card{border-left:1px solid rgba(119,183,218,.42)!important}
 .nx-trade-balance-card>div{min-width:0!important;gap:2px!important}
 .nx-trade-balance-card small{font-size:9px!important;white-space:nowrap!important}
 .nx-trade-balance-card b{font-size:clamp(11px,3.1vw,15px)!important;line-height:1.25!important}
 .nx-trade-metric-icon{width:29px!important;height:29px!important;flex:0 0 29px!important;font-size:15px!important}
-.nx-trade-controls{display:grid!important;gap:8px!important;margin:0!important}
+.nx-trade-controls{gap:8px!important;margin:0!important}
 .nx-trade-field-head{margin-bottom:7px!important}
 .nx-trade-field-head small{font-size:9px!important}
 .nx-trade-quantity-card{grid-template-columns:minmax(0,1fr) minmax(125px,.82fr)!important;align-items:center!important;gap:8px!important}
@@ -1220,12 +1225,12 @@ body.trade-page-active .main{padding-bottom:28px!important}
 .nx-trade-quantity button{padding:0!important;font-size:22px!important}
 .nx-trade-estimate div{min-width:0!important;padding:9px 10px!important;border-radius:13px!important}
 .nx-trade-estimate b{font-size:clamp(11px,3vw,14px)!important;line-height:1.3!important}
-.nx-trade-required-row{padding:8px 10px!important;font-size:10px!important;border-radius:12px!important}
+.nx-trade-required-row{padding:8px 10px!important;font-size:10px!important;}
 .nx-trade-direction-card{margin:9px 0 0!important;padding:10px 11px!important;border:1px solid rgba(106,176,216,.4)!important;border-radius:15px!important;background:linear-gradient(140deg,rgba(8,29,48,.98),rgba(3,17,34,.98))!important;box-shadow:0 9px 20px rgba(0,0,0,.14)!important}
 .nx-trade-side{min-height:46px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;padding:6px!important;font-size:12px!important;border-radius:12px!important}
 .nx-trade-side>span{font-size:18px!important;line-height:1!important}
-.nx-trade-action-footer{position:relative!important;z-index:1!important;display:block!important;bottom:auto!important;left:auto!important;right:auto!important;margin:9px 0 10px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important}
-.nx-trade-open{width:100%!important;min-height:61px!important;border-radius:15px!important;font-size:15px!important}
+.nx-trade-action-footer{margin:9px 0 10px!important;border-radius:0!important;backdrop-filter:none!important}
+.nx-trade-open{min-height:61px!important;font-size:15px!important}
 .nx-trade-action-arrow{font-size:26px!important}
 .nx-trade-position{padding:8px 0!important}
 .nx-trade-position-main{align-items:center!important;flex-direction:row!important;gap:6px!important}
@@ -1238,7 +1243,7 @@ body.trade-page-active .main{padding-bottom:28px!important}
 .nx-trade-book-details .nx-trade-book-labels{grid-template-columns:1fr 1fr!important;padding:7px 6px!important;font-size:8px!important}
 .nx-trade-book-details .nx-book-row{height:27px!important;font-size:9px!important}
 @media(max-width:390px){
- .nx-trade-asset{min-height:65px!important;gap:4px!important;padding:5px 3px!important}
+ .nx-trade-asset{gap:4px!important;padding:5px 3px!important}
  .nx-trade-asset-logo{width:25px!important;height:25px!important;min-width:25px!important;min-height:25px!important;flex-basis:25px!important}
  .nx-trade-asset b{font-size:11px!important}
  .nx-trade-quote{min-height:82px!important;padding:8px 9px!important}
@@ -1271,19 +1276,19 @@ body.trade-page-active .main{padding-top:0!important;padding-bottom:calc(210px +
 body.trade-page-active .bottom{background:linear-gradient(180deg,rgba(5,23,41,.96),rgba(2,12,25,.99))!important;border-color:rgba(37,222,221,.34)!important}
 .nx-trade-asset{min-height:82px!important;justify-content:flex-start!important;gap:12px!important;padding:10px 13px!important;border-color:rgba(112,177,218,.55)!important;border-radius:19px!important;background:linear-gradient(145deg,#102c47,#071a30)!important;color:#f3f8ff!important;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease,filter .18s ease!important}
 .nx-trade-asset:hover,.nx-trade-asset:focus-visible{transform:translateY(-2px);border-color:#25f5e6!important;box-shadow:0 0 0 1px rgba(37,245,230,.35),0 0 24px rgba(0,236,220,.24),inset 0 0 18px rgba(0,241,221,.1)!important;filter:brightness(1.12)}
-.nx-trade-asset-logo,.nx-trade-asset-logo.nx-coin-badge{width:42px!important;height:42px!important;min-width:42px!important;max-width:42px!important;flex:0 0 42px!important;overflow:hidden!important;border:0!important;border-radius:50%!important;background:transparent!important}
-.nx-trade-asset-logo img{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;padding:0!important}
-.nx-trade-quote{grid-template-columns:minmax(0,1.05fr) minmax(0,.9fr) minmax(120px,.9fr)!important;align-items:center!important;gap:12px!important;min-height:92px!important;margin-bottom:12px!important;padding:12px 18px!important;border-color:rgba(113,178,217,.55)!important;border-radius:20px!important;background:linear-gradient(110deg,#0b2239,#06182c)!important}
+.nx-trade-asset-logo,.nx-trade-asset-logo.nx-coin-badge{width:42px!important;height:42px!important;min-width:42px!important;max-width:42px!important;flex:0 0 42px!important;border:0!important;border-radius:50%!important;background:transparent!important}
+.nx-trade-asset-logo img{padding:0!important}
+.nx-trade-quote{grid-template-columns:minmax(0,1.05fr) minmax(0,.9fr) minmax(120px,.9fr)!important;gap:12px!important;min-height:92px!important;margin-bottom:12px!important;padding:12px 18px!important;border-color:rgba(113,178,217,.55)!important;border-radius:20px!important;background:linear-gradient(110deg,#0b2239,#06182c)!important}
 .nx-trade-quote-left{min-width:0}
-.nx-trade-quote-spark{grid-column:auto!important;width:100%!important;height:48px!important;align-self:center!important}
+.nx-trade-quote-spark{grid-column:auto!important;height:48px!important;align-self:center!important}
 .nx-trade-panel,.nx-trade-control-card,.nx-trade-direction-card,.nx-trade-positions{border-color:rgba(104,175,216,.48)!important;background:linear-gradient(150deg,#0b2036,#041427)!important;box-shadow:0 9px 26px rgba(0,0,0,.2)!important}
-.nx-trade-chart-panel{min-height:0!important;margin-bottom:12px!important}
+.nx-trade-chart-panel{margin-bottom:12px!important}
 .nx-trade-chart-tools button{min-width:43px!important;height:40px!important;border:1px solid rgba(104,175,216,.38)!important;border-radius:13px!important;background:#0b2842!important;color:#e6f4ff!important}
 .nx-trade-chart-tools button.active{border-color:#13e9d2!important;color:#26f5df!important;box-shadow:0 0 14px rgba(0,240,220,.25)!important}
 .nx-trade-chart .chart{height:100%!important;width:100%!important}
 .nx-trade-chart-foot{min-height:37px!important;padding:7px 14px!important;border-top:1px solid rgba(104,175,216,.2)!important;color:#a9c4d7!important}
 .nx-trade-chart-foot b{color:#22e4bd!important}
-.nx-trade-balance-card{min-width:0;min-height:76px!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;padding:12px 16px!important;border:1px solid rgba(104,175,216,.48)!important;border-radius:20px!important;background:linear-gradient(145deg,#0d2943,#06192e)!important}
+.nx-trade-balance-card{min-width:0;min-height:76px!important;flex-direction:row!important;justify-content:flex-start!important;gap:12px!important;padding:12px 16px!important;border:1px solid rgba(104,175,216,.48)!important;border-radius:20px!important;background:linear-gradient(145deg,#0d2943,#06192e)!important}
 .nx-trade-balance-card>div{min-width:0;display:flex;flex-direction:column;gap:3px}
 .nx-trade-balance-card small{color:#c0d5e5!important;font-size:clamp(10px,1.6vw,14px)!important}
 .nx-trade-balance-card b{color:#f3f8ff!important;font-size:clamp(13px,2vw,21px)!important;white-space:nowrap}
@@ -1295,14 +1300,14 @@ body.trade-page-active .bottom{background:linear-gradient(180deg,rgba(5,23,41,.9
 .nx-trade-quantity{height:64px!important;border-color:rgba(112,181,220,.55)!important;border-radius:17px!important;background:#04172a!important}
 .nx-trade-quantity button{background:#10334f!important;color:#e9f6ff!important;transition:background .18s ease,box-shadow .18s ease!important}
 .nx-trade-quantity button:hover{background:#14506a!important;box-shadow:inset 0 0 16px rgba(32,237,223,.2)!important}
-.nx-trade-quantity input{color:#f4f9ff!important;font-size:23px!important}
+.nx-trade-quantity input{font-size:23px!important}
 .nx-trade-estimate{gap:9px!important;margin-top:10px!important;padding:12px!important;border-color:rgba(104,175,216,.4)!important;border-radius:17px!important;background:#071b30!important}
 .nx-trade-estimate>div{min-height:58px;display:flex!important;flex-direction:column!important;justify-content:center!important;gap:4px!important;padding:7px 10px!important;border:1px solid rgba(104,175,216,.42)!important;border-radius:13px!important;background:linear-gradient(145deg,#102c46,#071a30)!important}
 .nx-trade-estimate span{color:#b9ccdc!important;font-size:11px!important}
 .nx-trade-estimate b{color:#f3f8ff!important;font-size:clamp(12px,1.8vw,18px)!important;text-align:left!important}
 .nx-trade-required-row{padding:11px 13px!important;border-color:rgba(104,175,216,.32)!important;border-radius:15px!important;background:#06172a!important}
 .nx-trade-required-row b{color:#28e8cb!important}
-.nx-trade-hint{margin:9px 0 0!important;padding:11px 13px!important;border:1px solid rgba(91,205,239,.65)!important;border-radius:14px!important;background:linear-gradient(110deg,#0c3657,#092640)!important;color:#e1f0fa!important;font-size:clamp(10px,1.6vw,14px)!important;line-height:1.5!important}
+.nx-trade-hint{margin:9px 0 0!important;padding:11px 13px!important;border:1px solid rgba(91,205,239,.65)!important;border-radius:14px!important;background:linear-gradient(110deg,#0c3657,#092640)!important;color:#e1f0fa!important;font-size:clamp(10px,1.6vw,14px)!important;}
 .nx-trade-direction-card{margin:10px 0 0!important;padding:13px 15px!important;border-radius:18px!important}
 .nx-trade-side{min-height:58px!important;border-radius:16px!important;font-size:clamp(13px,2vw,18px)!important}
 .nx-trade-side.is-long{border-color:#14e8ac!important;background:linear-gradient(135deg,#087c55,#06432f)!important;color:#f1fff8!important;box-shadow:0 0 17px rgba(0,232,170,.28)!important}
@@ -1312,7 +1317,7 @@ body.trade-page-active .bottom{background:linear-gradient(180deg,rgba(5,23,41,.9
 .nx-trade-open:hover:not(:disabled){filter:brightness(1.1);box-shadow:0 0 25px rgba(0,232,220,.28)!important}
 .nx-trade-positions{margin-top:13px!important;padding:14px 16px!important;border-radius:18px!important}
 .nx-trade-book-details{margin-top:12px!important;border-color:rgba(104,175,216,.48)!important;border-radius:18px!important;background:linear-gradient(145deg,#0b2036,#06172b)!important}
-.nx-trade-book-columns{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}
+.nx-trade-book-columns{grid-template-columns:1fr 1fr!important;gap:8px!important}
 .nx-book-row.is-ask span:first-of-type{color:#ff7180!important}
 .nx-trade-modal{background:linear-gradient(145deg,#102b45,#06172a)!important;border-color:rgba(104,175,216,.45)!important}
 .nx-trade-modal-actions button:last-child,.nx-trade-result>button{background:#08b98a!important;border-color:#22e4c5!important;color:#031b20!important}
@@ -1351,11 +1356,11 @@ body.trade-page-active .bottom{background:linear-gradient(180deg,rgba(5,23,41,.9
 
 /* Final audit refinements: live estimate synchronization and reference chart sizing */
 .nx-trade-candlestick-svg{display:block;width:100%;height:100%;overflow:hidden}
-.nx-trade-asset-logo img{display:block!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important}
+.nx-trade-asset-logo img{display:block!important;}
 .nx-trade-symbol-logo{display:none!important}
 @media(max-width:760px){
- .nx-trade-assets{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
- .nx-trade-asset{height:82px!important;min-height:82px!important;max-height:82px!important;flex-direction:column!important;justify-content:center!important;gap:5px!important;padding:6px 2px!important;text-align:center!important}
+ .nx-trade-assets{grid-template-columns:repeat(4,minmax(0,1fr))!important;}
+ .nx-trade-asset{height:82px!important;min-height:82px!important;max-height:82px!important;flex-direction:column!important;justify-content:center!important;gap:5px!important;text-align:center!important}
  .nx-trade-asset-logo,.nx-trade-asset-logo.nx-coin-badge{width:32px!important;height:32px!important;min-width:32px!important;max-width:32px!important;min-height:32px!important;max-height:32px!important;flex:0 0 32px!important}
  .nx-trade-asset>span:last-child{align-items:center!important;gap:3px!important}
  .nx-trade-asset b{font-size:clamp(10px,2.8vw,14px)!important}
@@ -1373,7 +1378,7 @@ body.trade-page-active .bottom{background:linear-gradient(180deg,rgba(5,23,41,.9
  .nx-trade-asset small{font-size:7px!important}
  .nx-trade-quote{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;min-height:80px!important}
  .nx-trade-quote-spark{display:none!important}
- .nx-trade-periods button{font-size:8px!important;padding-left:1px!important;padding-right:1px!important}
+ .nx-trade-periods button{padding-left:1px!important;padding-right:1px!important}
  .nx-trade-chart-mode{width:29px!important}
  .nx-trade-fullscreen{width:25px!important}
 }
@@ -1381,16 +1386,12 @@ body.trade-page-active .bottom{background:linear-gradient(180deg,rgba(5,23,41,.9
 }
 
 /* Final Trade shell spacing: reserve only the shared bottom navigation height. */
-body.trade-page-active .main{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
+body.trade-page-active .main{}
 
 /* Consolidated Biner visual system v3: neon blue, full-width shell, compact responsive Trade */
-:root{
- --bg:#030b18;--panel:#091a2e;--panel2:#0d2540;--line:rgba(75,153,210,.28);
- --text:#edf6ff;--muted:#9bb6cc;--gold:#f2c85b;--green:#18d6ad;--red:#ff6478;--blue:#168cff;
- --primary:#16e7f2;--accent:#168cff;
-}
+
 *,*::before,*::after{box-sizing:border-box}
-html,body{width:100%;min-width:0;max-width:100%;overflow-x:hidden;background:#030b18}
+html,body{background:#030b18}
 #app,.top,.nx-global-header,.main,.bottom{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important}
 .nx-global-header{background:rgba(3,13,27,.97)!important;border-bottom:1px solid rgba(25,231,242,.28)!important;box-shadow:0 8px 28px rgba(0,0,0,.32)!important}
 .nx-global-header .topin{width:100%!important;max-width:1180px!important;min-width:0!important;height:72px!important;margin:0 auto!important;padding-inline:clamp(12px,3vw,24px)!important;display:grid!important;grid-template-columns:44px minmax(0,1fr) auto!important;align-items:center!important;gap:clamp(8px,2vw,18px)!important}
@@ -1537,7 +1538,7 @@ body.trade-page-active .main{width:100%!important;max-width:none!important;paddi
 }
 
 /* Trade logo containment across desktop and mobile */
-body.trade-page-active .nx-trade-assets .nx-coin-badge{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:42px!important;height:42px!important;min-width:42px!important;max-width:42px!important;min-height:42px!important;max-height:42px!important;flex:0 0 42px!important;overflow:hidden!important}
+body.trade-page-active .nx-trade-assets .nx-coin-badge{width:42px!important;height:42px!important;min-width:42px!important;max-width:42px!important;min-height:42px!important;max-height:42px!important;flex:0 0 42px!important;}
 body.trade-page-active .nx-trade-assets .nx-coin-badge img{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important}
 body.trade-page-active .nx-trade-quote .nx-coin-badge{display:none!important;width:0!important;height:0!important;min-width:0!important;max-width:0!important;flex:0 0 0!important;overflow:hidden!important}
 @media(max-width:760px){
@@ -1553,7 +1554,7 @@ body.trade-page-active .nx-trade-quote .nx-coin-badge{display:none!important;wid
 
 
 /* BINER TRADE VISUAL REPAIR — consolidated final mobile layout */
-:root{--bg:#050b18;--panel:#081a30;--panel2:#0c2744;--line:#1c4d75;--blue:#08bdf5;--neon:#20e8ff;--text:#edf7ff;--muted:#9ab6cc}
+
 body.trade-page-active{background:radial-gradient(ellipse at 50% -12%,rgba(0,151,255,.18),transparent 48%),#030916!important;color:#edf7ff!important}
 body.trade-page-active .top,body.trade-page-active .nx-global-header{background:rgba(3,12,27,.97)!important;border-color:rgba(20,190,255,.28)!important}
 body.trade-page-active .nx-global-header .topin{width:100%!important;max-width:1180px!important;min-width:0!important;margin:0 auto!important;box-sizing:border-box!important}
@@ -1618,16 +1619,16 @@ body.trade-page-active .navbtn.active{color:#3beaff!important;background:linear-
 }
 
 /* Trade actions stay directly below the form; bottom navigation owns the viewport edge. */
-body.trade-page-active .nx-trade-page{padding-bottom:0!important}
+body.trade-page-active .nx-trade-page{}
 body.trade-page-active .nx-trade-action-footer{
- position:relative!important;inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
- transform:none!important;z-index:auto!important;width:100%!important;max-width:none!important;
- display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;
- margin:12px 0 0!important;padding:0!important;border:0!important;border-radius:0!important;
- background:transparent!important;box-shadow:none!important;backdrop-filter:none!important
+ 
+ z-index:auto!important;
+ 
+ margin:12px 0 0!important;
+ 
 }
 body.trade-page-active .nx-trade-action-footer .nx-trade-open{
- min-width:0!important;width:100%!important;min-height:58px!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
  gap:8px!important;padding:8px 5px!important;border:1px solid rgba(30,221,255,.65)!important;border-radius:13px!important;
  background:linear-gradient(110deg,#087fc4,#08b8d0)!important;color:#03182a!important;font-size:clamp(13px,3.3vw,16px)!important;
  font-weight:900!important;box-shadow:0 0 15px rgba(0,181,255,.2)!important
@@ -1685,11 +1686,11 @@ body:has(.nx-admin-console){background:#f3f6fb!important;color:#172033!important
 .nx-admin-brandmark{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(140deg,#36a1ff,#1655dc);color:white;font-size:19px}
 .nx-admin-brand small{display:block;color:#b8c8e1;font-size:10px;font-weight:500;letter-spacing:0}
 .nx-admin-head-actions{display:flex;align-items:center;gap:8px}
-.nx-admin-bell{position:relative;width:42px;height:42px;padding:0;border:1px solid #ffffff2b;border-radius:50%;background:#ffffff12;color:#fff;font-size:19px}
-.nx-admin-bell-count{position:absolute;right:-3px;top:-4px;min-width:19px;height:19px;padding:1px 5px;border-radius:20px;background:#ef3348;color:white;font-size:10px;line-height:17px}
-.nx-admin-notice-panel{display:none;margin:-5px 0 14px;padding:12px;border:1px solid #d9e2f1;border-radius:15px;background:white;box-shadow:0 8px 24px #20345412}
-.nx-admin-notice-panel.is-open{display:block}
-.nx-admin-notice-item{display:flex;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid #edf1f7;font-size:12px}
+.nx-admin-bell{width:42px;height:42px;padding:0;border:1px solid #ffffff2b;border-radius:50%;background:#ffffff12;color:#fff;font-size:19px}
+.nx-admin-bell-count{right:-3px;top:-4px;padding:1px 5px;border-radius:20px;background:#ef3348;color:white;line-height:17px}
+.nx-admin-notice-panel{margin:-5px 0 14px;padding:12px;border:1px solid #d9e2f1;border-radius:15px;background:white;box-shadow:0 8px 24px #20345412}
+.nx-admin-notice-panel.is-open{}
+.nx-admin-notice-item{padding:10px 2px;border-bottom:1px solid #edf1f7;font-size:12px}
 .nx-admin-notice-item:last-child{border:0}
 .nx-admin-console .title{margin:2px 0 4px;color:#14213a;font-size:27px}
 .nx-admin-subtitle{margin:0 0 14px;color:#64748b;font-size:12px}
@@ -1811,7 +1812,7 @@ body.landing-screen .main{width:100%!important;max-width:none!important;margin:0
 body.landing-screen .nx-global-header,body.landing-screen #bottom{display:none!important}
 body.landing-screen #app{width:min(100%,430px)!important;max-width:430px!important;min-height:100dvh!important;margin:0 auto!important;padding:0!important;overflow:hidden!important;background:#eef5ff!important}
 .nx-public-landing{--blue:#08bdf5;--cyan:#11dff0;width:100%;max-width:430px;min-height:100vh;margin:0 auto;overflow:hidden;background:linear-gradient(180deg,#087fc9 0,#075fae 21%,#edf5ff 25%,#f4f8ff 100%);color:#0b1e40;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-body.landing-screen #app .nx-public-landing{width:100%!important;max-width:430px!important;margin:0 auto!important}
+body.landing-screen #app .nx-public-landing{max-width:430px!important;}
 .nx-public-hero{position:relative;padding:20px 16px 17px;overflow:hidden;background:radial-gradient(ellipse at 80% 68%,rgba(8,189,245,.42),transparent 47%),linear-gradient(112deg,#087fc9 0,#086bb8 68%,#075fae 100%);color:#fff}
 .nx-public-hero:after{content:"";position:absolute;left:-10%;right:-10%;bottom:-27px;height:54px;border-radius:50% 50% 0 0/45% 45% 0 0;background:linear-gradient(90deg,#08bdf5,#18dff0 48%,#087fc9);filter:blur(10px);opacity:.75}
 .nx-public-hero-stage{position:relative;min-height:232px;isolation:isolate}
@@ -1932,7 +1933,7 @@ body.landing-screen #app .nx-public-landing{width:100%!important;max-width:430px
 }
 @media(prefers-reduced-motion:reduce){.nx-public-landing *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 .nx-admin-users-scroll{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}.nx-admin-users-table{min-width:980px;width:100%;border-collapse:separate;border-spacing:0;font-size:12px}.nx-admin-users-table th{position:sticky;top:0;background:#142039;color:#c5d4e9;font-size:10px;letter-spacing:.05em;white-space:nowrap}.nx-admin-users-table td{vertical-align:middle;padding:11px 9px;white-space:nowrap}.nx-admin-users-table td:first-child{white-space:normal;min-width:145px}.nx-admin-users-table td small{display:block;margin-top:4px;color:var(--muted);font-size:10px;white-space:normal}.nx-admin-users-table code{font-size:10px;color:#9fb7d9}.nx-admin-users-table button{padding:7px 10px;font-size:10px}/* Admin portal: one mobile-first layout and one navigation source */
-.nx-admin-console{width:100%!important;max-width:720px!important;margin:0 auto!important;padding:10px 0 28px!important;gap:14px!important}
+.nx-admin-console{max-width:720px!important;padding:10px 0 28px!important;gap:14px!important}
 .nx-admin-console .grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
 .nx-admin-console .span12,.nx-admin-console .span8,.nx-admin-console .span7,.nx-admin-console .span6,.nx-admin-console .span5,.nx-admin-console .span4{grid-column:1/-1!important}
 .nx-admin-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
@@ -1941,11 +1942,11 @@ body.landing-screen #app .nx-public-landing{width:100%!important;max-width:430px
 .nx-global-menu-admin .nx-global-menu-title{border-bottom:1px solid #dce5f1!important}
 .nx-global-menu-admin .nx-global-menu-title b{color:#172640!important}
 .nx-global-menu-admin .nx-global-menu-title small{color:#64748b!important}
-.nx-global-menu-admin .nx-admin-hamburger-grid{display:flex!important;flex-wrap:nowrap!important;gap:7px!important;margin:10px 0!important;padding:2px 1px 8px!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:thin!important;overscroll-behavior-x:contain}
-.nx-global-menu-admin .nx-admin-hamburger-grid button{display:flex!important;flex:0 0 auto!important;flex-direction:row!important;align-items:center!important;gap:7px!important;width:auto!important;min-height:42px!important;padding:8px 11px!important;border:1px solid #d7e1ee!important;border-radius:11px!important;background:#fff!important;color:#243650!important;white-space:nowrap!important}
-.nx-global-menu-admin .nx-admin-hamburger-grid button span{width:auto!important;flex:0 0 auto!important;color:#087e91!important;font-size:16px!important}
-.nx-global-menu-admin .nx-admin-hamburger-grid button b{flex:0 0 auto!important;color:inherit!important;font-size:11px!important;white-space:nowrap!important}
-.nx-global-menu-admin .nx-admin-hamburger-grid button[aria-current="page"]{background:#e5f4f5!important;border-color:#0b9aa3!important;color:#075d69!important}
+.nx-global-menu-admin .nx-admin-hamburger-grid{padding:2px 1px 8px!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:thin!important;overscroll-behavior-x:contain}
+.nx-global-menu-admin .nx-admin-hamburger-grid button{gap:7px!important;width:auto!important;min-height:42px!important;padding:8px 11px!important;white-space:nowrap!important}
+.nx-global-menu-admin .nx-admin-hamburger-grid button span{width:auto!important;flex:0 0 auto!important;font-size:16px!important}
+.nx-global-menu-admin .nx-admin-hamburger-grid button b{flex:0 0 auto!important;font-size:11px!important;white-space:nowrap!important}
+.nx-global-menu-admin .nx-admin-hamburger-grid button[aria-current="page"]{color:#075d69!important}
 .nx-global-menu-admin>button{width:100%!important;min-height:42px!important;margin:4px 0!important;padding:10px 12px!important;border:1px solid #d7e1ee!important;background:#fff!important;color:#243650!important}
 .nx-admin-console .nx-admin-toolbar{margin-bottom:12px!important}
 .nx-admin-console .nx-admin-table-wrap{width:100%;overflow-x:auto}
@@ -2087,8 +2088,8 @@ body.nx-user-drawer-open #global-menu-panel[hidden]{display:none!important}
 
 /* Trade layout: one compact content flow plus the persistent bottom navigation. */
 body.trade-page-active .main{padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}
-body.trade-page-active .nx-trade-page{padding-bottom:0!important}
-body.trade-sheet-open .nx-trade-action-footer{visibility:hidden!important;pointer-events:none!important}
+body.trade-page-active .nx-trade-page{}
+body.trade-sheet-open .nx-trade-action-footer{}
 .nx-trade-sheet-backdrop{position:fixed;inset:0;z-index:150;display:flex;align-items:flex-end;justify-content:center;padding:0;background:rgba(0,0,0,.72);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
 .nx-trade-sheet{width:min(100%,720px);max-height:min(88dvh,760px);overflow-y:auto;overscroll-behavior:contain;margin:0;border:1px solid rgba(125,165,137,.28);border-bottom:0;border-radius:24px 24px 0 0;padding:12px 18px calc(20px + env(safe-area-inset-bottom));background:linear-gradient(145deg,#10241a,#08140d);box-shadow:0 -18px 64px rgba(0,0,0,.54);animation:nx-trade-sheet-enter .2s ease-out}
 .nx-trade-sheet-handle{width:42px;height:4px;margin:1px auto 15px;border-radius:8px;background:rgba(202,224,207,.38)}
@@ -2102,10 +2103,10 @@ body.nx-user-drawer-open .nx-global-header{z-index:131!important}
 body.nx-user-drawer-open #global-menu-panel{z-index:132!important;pointer-events:auto!important;touch-action:pan-y}
 /* Owner keeps the shared header brand and notifications, without the unused menu/profile controls. */
 body.owner-portal-active .nx-global-menu-toggle,body.owner-portal-active .nx-global-profile{display:none!important}
-body.owner-portal-active .nx-global-header .topin{grid-template-columns:minmax(0,1fr) auto!important}
+body.owner-portal-active .nx-global-header .topin{}
 /* User bottom navigation: exactly Home, Trading and Profile. */
-body.user-portal-active #bottom{display:flex!important}
-body.user-portal-active #bottom .bottomin{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+body.user-portal-active #bottom{}
+body.user-portal-active #bottom .bottomin{}
 body.user-portal-active #bottom .navbtn{min-height:58px;padding:7px 4px}
 body.user-portal-active #bottom .navbtn svg{width:21px;height:21px}
 /* Compact transaction rows and strictly constrain coin logos inside each row. */
@@ -2116,10 +2117,10 @@ body.user-portal-active #bottom .navbtn svg{width:21px;height:21px}
 .nx-history-summary-foot{margin-top:7px!important;padding-top:7px!important}
 .nx-history-accordion-body{padding:0 12px 11px!important}
 /* One predictable confirmation sheet layout across phone and desktop widths. */
-.nx-trade-sheet-backdrop{z-index:160!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;padding:0 10px!important}
-.nx-trade-sheet{box-sizing:border-box!important;width:min(100%,620px)!important;max-height:min(86dvh,740px)!important;overflow-y:auto!important;overscroll-behavior:contain!important;margin:0 auto!important;border-radius:24px 24px 0 0!important;padding:15px 18px calc(18px + env(safe-area-inset-bottom))!important;background:linear-gradient(145deg,#102b45,#06172a)!important;border:1px solid rgba(104,175,216,.45)!important;box-shadow:0 -18px 64px rgba(0,0,0,.54)!important}
-.nx-trade-sheet .nx-trade-modal-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;position:sticky!important;bottom:0!important;padding-top:12px!important;background:linear-gradient(180deg,rgba(6,23,42,0),#06172a 28%)!important}
-.nx-trade-sheet .nx-trade-modal-actions button{min-width:0!important;min-height:48px!important;border-radius:13px!important;font-weight:800!important}
+.nx-trade-sheet-backdrop{}
+.nx-trade-sheet{background:linear-gradient(145deg,#102b45,#06172a)!important;box-shadow:0 -18px 64px rgba(0,0,0,.54)!important}
+.nx-trade-sheet .nx-trade-modal-actions{background:linear-gradient(180deg,rgba(6,23,42,0),#06172a 28%)!important}
+.nx-trade-sheet .nx-trade-modal-actions button{font-weight:800!important}
 @media(min-width:761px){.nx-trade-sheet-backdrop{padding:0 24px!important}.nx-trade-sheet{max-height:min(82dvh,740px)!important}}
 
 /* BINER targeted UI finalization: keep role controls and compact history deterministic. */
@@ -2138,8 +2139,8 @@ body.user-portal-active #bottom .navbtn{display:flex!important;min-width:0!impor
 #tx-results .nx-history-asset-label>.nx-coin-badge.nx-history-coin>img{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important}
 #tx-results .nx-history-summary-foot{margin-top:7px!important;padding-top:7px!important}
 /* One confirmation-sheet geometry, hierarchy and colour system at every viewport size. */
-.nx-trade-sheet-backdrop{position:fixed!important;inset:0!important;z-index:160!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;padding:0 10px!important;background:rgba(1,8,18,.76)!important;backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important}
-.nx-trade-sheet{box-sizing:border-box!important;display:block!important;flex:0 1 620px!important;width:min(100%,620px)!important;max-width:620px!important;max-height:min(86dvh,740px)!important;overflow-y:auto!important;overscroll-behavior:contain!important;margin:0 auto!important;padding:15px 18px calc(18px + env(safe-area-inset-bottom))!important;border:1px solid rgba(104,175,216,.45)!important;border-bottom:0!important;border-radius:24px 24px 0 0!important;background:linear-gradient(145deg,#14314f,#071b30)!important;color:#eff7ff!important;box-shadow:0 -18px 64px rgba(0,0,0,.56)!important;animation:nx-trade-sheet-enter .2s ease-out!important}
+.nx-trade-sheet-backdrop{position:fixed!important;inset:0!important;z-index:160!important;background:rgba(1,8,18,.76)!important;}
+.nx-trade-sheet{display:block!important;flex:0 1 620px!important;max-height:min(86dvh,740px)!important;margin:0 auto!important;padding:15px 18px calc(18px + env(safe-area-inset-bottom))!important;border:1px solid rgba(104,175,216,.45)!important;border-bottom:0!important;border-radius:24px 24px 0 0!important;background:linear-gradient(145deg,#14314f,#071b30)!important;color:#eff7ff!important;box-shadow:0 -18px 64px rgba(0,0,0,.56)!important;animation:nx-trade-sheet-enter .2s ease-out!important}
 .nx-trade-sheet h3{margin:0!important;color:#f3f8ff!important;text-align:center!important;font-size:18px!important;font-weight:850!important;line-height:1.3!important}
 .nx-trade-sheet .nx-trade-sheet-handle{width:42px!important;height:5px!important;margin:1px auto 16px!important;border-radius:8px!important;background:rgba(194,220,240,.4)!important}
 .nx-trade-sheet .nx-trade-modal-symbol{margin:9px 0 16px!important;color:#e8c45e!important;text-align:center!important;font-size:13px!important;font-weight:850!important}
@@ -2149,8 +2150,8 @@ body.user-portal-active #bottom .navbtn{display:flex!important;min-width:0!impor
 .nx-trade-sheet .nx-trade-modal-details b{color:#eef6ff!important;font-size:12px!important;font-weight:800!important;text-align:right!important}
 .nx-trade-sheet .nx-trade-modal-details b.up{color:#27d6a3!important}
 .nx-trade-sheet .nx-trade-modal-details b.down{color:#ff7a85!important}
-.nx-trade-sheet .nx-trade-modal-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;position:sticky!important;bottom:0!important;margin-top:14px!important;padding-top:12px!important;background:linear-gradient(180deg,rgba(7,27,48,0),#071b30 28%)!important}
-.nx-trade-sheet .nx-trade-modal-actions button{min-width:0!important;min-height:48px!important;height:48px!important;border:1px solid rgba(126,174,206,.25)!important;border-radius:13px!important;background:#173651!important;color:#eaf5ff!important;font-size:12px!important;font-weight:850!important}
+.nx-trade-sheet .nx-trade-modal-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin-top:14px!important;}
+.nx-trade-sheet .nx-trade-modal-actions button{min-width:0!important;border:1px solid rgba(126,174,206,.25)!important;border-radius:13px!important;background:#173651!important;color:#eaf5ff!important;font-size:12px!important;font-weight:850!important}
 .nx-trade-sheet .nx-trade-modal-actions button[data-trade-confirm]{border-color:rgba(35,218,192,.45)!important;background:linear-gradient(110deg,#0da98f,#087eaa)!important;color:#fff!important}
 .nx-trade-sheet .nx-trade-modal-actions button:disabled{opacity:.55!important}
 @media(max-width:420px){
@@ -2164,16 +2165,16 @@ body.user-portal-active #bottom .navbtn{display:flex!important;min-width:0!impor
 body.trade-page-active .main{padding-bottom:calc(174px + env(safe-area-inset-bottom))!important}
 body.trade-page-active .nx-trade-page{padding-bottom:0!important}
 body.trade-page-active .nx-trade-action-footer{
- position:fixed!important;left:50%!important;right:auto!important;top:auto!important;
+ position:fixed!important;left:50%!important;
  bottom:calc(94px + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;
  z-index:79!important;width:min(720px,calc(100% - 26px))!important;max-width:720px!important;
- display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;
- margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
- background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;
+ 
+ margin:0!important;
+ 
  pointer-events:none!important
 }
 body.trade-page-active .nx-trade-action-footer .nx-trade-open{
- min-width:0!important;width:100%!important;min-height:58px!important;pointer-events:auto!important
+ 
 }
 @media(max-width:760px){
  body.trade-page-active .main{padding-bottom:calc(164px + env(safe-area-inset-bottom))!important}
@@ -2466,7 +2467,7 @@ ${PUBLIC_SHELL_CSS}
 @media(max-width:390px){.nx-profile-settings{padding:12px!important}.nx-profile-settings-form input{font-size:16px}.nx-trade-disclosure{gap:7px;padding:10px}}
 
 /* BINER Stage 1 Visual-First · Design System v1.1 */
-:root{--bg:#071629!important;--panel:#0d223a!important;--panel2:#173a5c!important;--line:rgba(130,164,197,.22)!important;--text:#f3f7fb!important;--muted:#a8b7c8!important;--gold:#ff6b2c!important;--green:#20b981!important;--red:#ef5b63!important;--blue:#00d5e8!important;--primary:#00d5e8!important;--accent:#ff6b2c!important;color-scheme:dark}
+
 html,body{width:100%;min-width:0;max-width:100%;overflow-x:hidden;background:#071629!important;color:#f3f7fb!important}
 body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important}
 body:not(.landing-screen):not(.auth-screen){background:radial-gradient(ellipse at 50% -18%,rgba(0,213,232,.13),transparent 48%),linear-gradient(180deg,#071629,#081b31)!important}
@@ -2479,7 +2480,7 @@ label,.muted,.tiny{color:#a8b7c8!important}
 .card,.nx-profile-panel,.nx-menu-panel,.nx-home-portfolio,.nx-trade-panel,.nx-admin-stat,.nx-admin-alert{background:linear-gradient(150deg,#102b48,#0a1d33)!important;border:1px solid rgba(130,164,197,.22)!important;box-shadow:0 12px 28px rgba(0,0,0,.22)!important}
 .kicker{color:#00d5e8!important}.title,.nx-page-title{color:#f3f7fb!important;letter-spacing:-.035em}
 .top,.nx-global-header{background:rgba(5,18,34,.96)!important;border-bottom:1px solid rgba(0,213,232,.2)!important;box-shadow:0 8px 24px rgba(0,0,0,.22)!important;backdrop-filter:blur(18px)}
-.nx-global-brand .nx-brand-lockup{width:min(100%,clamp(150px,42vw,200px))!important;height:56px!important;object-fit:contain!important;object-position:center center!important;background:transparent!important}
+.nx-global-brand .nx-brand-lockup{width:min(100%,clamp(150px,42vw,200px))!important;height:56px!important;object-fit:contain!important;background:transparent!important}
 .biner-profile-identity{display:grid!important;gap:14px!important}
 .biner-profile-identity-action{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:13px;border-top:1px solid rgba(130,164,197,.18);color:#9db6cb;font-size:12px}
 .biner-profile-identity-action button,.nx-security>button{flex:0 0 auto;border:1px solid rgba(0,213,232,.35);border-radius:12px;background:rgba(0,213,232,.08);color:#8ceaf0;font-weight:800;padding:10px 13px}
