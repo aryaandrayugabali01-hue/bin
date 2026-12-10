@@ -157,18 +157,18 @@ test('Winrate Control exposes the full Stage 1 configuration surface without per
   const adminPanels = blockBetween(ui, 'function adminStage1Panels(){', 'async function adminView(){');
   assert.match(adminPanels, /data-admin-panel="winrate"/);
   for (const field of [
-    'biner-winrate-target', 'biner-winrate-mode', 'Cakupan Instrumen', 'Cakupan Durasi',
-    'biner-winrate-duration', 'biner-winrate-pause', 'Jeda kontrak baru',
-    'Kelompok Anggota', 'Periode Mulai', 'Periode Selesai',
+    'biner-winrate-target', 'biner-winrate-mode', 'Cakupan Grafik', 'Cakupan Durasi Ronde',
+    'biner-winrate-duration', 'biner-winrate-pause', 'Jeda ronde baru',
+    'Kelompok Pemain', 'Periode Mulai', 'Periode Selesai',
     'Jadwal', 'biner-winrate-batch', 'Versi Kebijakan',
     'Pratinjau Pengaturan', 'Riwayat Perubahan', 'Admin Contoh'
   ]) assert.ok(adminPanels.includes(field), 'missing Winrate Control field: ' + field);
   const winrateHistory = adminPanels.slice(adminPanels.indexOf('Riwayat Perubahan'));
   assert.match(winrateHistory, /<th>Scope<\/th>/);
-  assert.match(winrateHistory, /Simulator · semua instrumen · semua durasi/);
+  assert.match(winrateHistory, /Game Koin · semua grafik · semua durasi ronde/);
   assert.match(adminPanels, /min="0" max="100"/);
   assert.match(adminPanels, /Simpan konfigurasi · belum aktif/);
-  assert.match(adminPanels, /simulasi virtual/);
+  assert.match(adminPanels, /Koin internal non-tunai/);
   for (const id of [
     'biner-winrate-target', 'biner-winrate-mode', 'biner-winrate-scope',
     'biner-winrate-group', 'biner-winrate-duration', 'biner-winrate-pause',
@@ -179,8 +179,8 @@ test('Winrate Control exposes the full Stage 1 configuration surface without per
   assert.match(adminPanels, /NONAKTIF · pratinjau saja/);
   assert.match(adminPanels, /id="biner-winrate-reason"/);
   assert.match(adminPanels, /Simpan konfigurasi · belum aktif/);
-  assert.match(adminPanels, /jumlah menang dibulatkan ke bilangan bulat terdekat/);
-  assert.match(adminPanels, /Jeda hanya menghentikan kontrak simulator baru/);
+  assert.match(adminPanels, /jumlah ronde tercapai dibulatkan ke bilangan bulat terdekat/);
+  assert.match(adminPanels, /Jeda hanya menghentikan ronde baru/);
   assert.doesNotMatch(adminPanels, /\bapi\s*\(/);
   const preview = blockBetween(ui, 'function updateWinratePreview(){', '\nasync function adminView(){');
   assert.doesNotMatch(preview, /\bapi\s*\(/);
@@ -522,7 +522,7 @@ test('Winrate Control uses contract counts for batch size and keeps policy appli
   assert.match(control, /batch contoh 100 kontrak/);
   assert.match(control, /Simpan konfigurasi · belum aktif/);
   assert.match(preview, /kontrak per batch/);
-  assert.match(control, /jumlah menang dibulatkan ke bilangan bulat terdekat/);
+  assert.match(control, /jumlah ronde tercapai dibulatkan ke bilangan bulat terdekat/);
   assert.equal(preview.includes('api('), false);
 });
 
@@ -711,4 +711,25 @@ test('Winrate preview validates whole-number batch size and WIB date range befor
   assert.equal(elements['biner-winrate-preview-win'].textContent,'—');
   assert.match(elements['biner-winrate-validation'].textContent,/Periode selesai harus sama dengan atau setelah periode mulai/);
   assert.doesNotMatch(preview, /\bapi\s*\(/);
+});
+
+ 
+test('Admin Koin dashboard and Winrate Analytics use round terminology while legacy operations remain separated', () => {
+  const adminView = blockBetween(ui, 'async function adminView(){', 'function mouDocumentHtml(');
+  assert.match(adminView, /Ringkasan Game Koin/);
+  assert.match(adminView, /Ronde selesai/);
+  assert.match(adminView, /Akurasi tantangan/);
+  assert.match(adminView, /120 tercapai \/ 70 terlewat/);
+  assert.match(adminView, /100 ronde · Semua grafik · Semua durasi ronde/);
+  assert.match(adminView, /OPERASIONAL AKUN LAMA/);
+  const panels = blockBetween(ui, 'function adminStage1Panels(){', 'function updateWinratePreview(){');
+  const winrate = panels.slice(panels.indexOf('data-admin-panel="winrate"'), panels.indexOf('data-admin-panel="winrate-analytics"'));
+  assert.match(winrate, /BTC\/USDT/);
+  assert.match(winrate, /ETH\/USDT/);
+  assert.match(winrate, /XAU\/USD/);
+  assert.match(winrate, /EUR\/USD/);
+  assert.match(winrate, /disabled>1 menit · acuan visual, belum disahkan/);
+  assert.match(winrate, /tidak memengaruhi transaksi uang, manfaat ekonomi, atau hasil ronde yang sudah dimulai/);
+  assert.match(winrate, /Simpan konfigurasi · belum aktif/);
+  assert.doesNotMatch(winrate, /\bapi\s*\(/);
 });
