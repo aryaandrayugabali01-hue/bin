@@ -41,7 +41,7 @@ test('Koin Member screens do not render legacy IDR, trading or sample-balance co
   }
   const screens=blockBetween(ui,'function memberKoinHeader(','function render(){');
   assert.match(screens,/KOIN INTERNAL · CLOSED-LOOP NON-TUNAI/);
-  assert.match(screens,/Koin tidak dapat ditarik, ditransfer, diperjualbelikan, atau ditukar menjadi uang/);
+  assert.match(screens,/Koin tidak dapat dibeli dengan uang, dijual, ditarik, ditransfer, diperjualbelikan, atau ditukar menjadi uang maupun manfaat bernilai ekonomi/);
   assert.match(screens,/Data Koin untuk akun ini belum tersedia/);
 });
 
@@ -56,6 +56,8 @@ test('Arena preview opens a local accessible dialog while round-start actions re
   assert.match(modal,/data-koin-asset-search/);
   assert.match(modal,/BTC\/USDT/);
   assert.match(modal,/Konfirmasi &amp; Mulai Ronde/);
+  assert.match(modal,/profil tingkat keberhasilan \(winrate\) yang dikonfigurasi Admin/);
+  assert.match(modal,/bukan settlement berdasarkan harga pasar/);
   assert.match(modal,/disabled aria-disabled="true"/);
   assert.match(modal,/tidak membuat ronde/);
   assert.match(ui,/data-koin-modal-close/);
