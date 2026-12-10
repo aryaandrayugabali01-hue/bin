@@ -75,3 +75,14 @@ Workflow: `.github/workflows/deploy.yml`.
 ## Next checklist item
 
 Complete the public route baseline and the frontend map for all nine Member artboards, preserving unknown screenshot/HTTP evidence as unknown rather than inferred.
+
+## Refresh verification — 2026-12-11T03:32:41.735+07:00
+
+- Authoritative ZIP was reopened from /mnt/data/BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip; SHA-256 again equals 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad. Library canonical path remains /biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip.
+- Main remains db34a2608b48de7ac52a9d8d8c442a1dfd12feb1. Existing audit branch audit/gate0-v11 was verified at prior HEAD 478668d7c0868e460830bc3cf29be6063932d6d8; all ten required Gate 0 reports already exist there.
+- Cloudflare architecture refresh at 2026-12-10T20:32:22.374Z again reports Worker biner, custom domain biner.my.id enabled, workers.dev enabled, and D1 binding DB to biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485. Latest deployment remains 37de8b00-b381-4313-b99f-d1671c47bffd, version 921bb7a3-0e26-43e5-8f6b-85911d1364c7, 100% traffic.
+- Live D1 metadata refresh: production database, 319,488 bytes, Cloudflare-reported 19 tables; sqlite_master SELECT returns 21 table objects (including internal _cf_KV and sqlite_sequence), 46 indexes and 15 triggers. The 22 applied migrations remain unchanged.
+- A fresh table-name scan returned no table matching Koin, round, winrate or policy. Aggregate account/wallet/ledger counts and SELECT metadata are recorded in DATABASE_LEDGER_MAP.md.
+- No Worker deployment, D1 schema/data change, migration, account provisioning, balance/ledger/position/round/settlement mutation, or public/auth page change was made.
+
+**Current Gate 0 status remains NO-GO.** Public HTTP status/screenshots, complete endpoint contract/consumer mapping, exhaustive account A/B tampering tests, and rollback/restore evidence remain open.
