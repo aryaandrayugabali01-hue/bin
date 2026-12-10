@@ -90,3 +90,31 @@ No production source, public/auth page, Worker deployment, D1 schema/data, balan
 
 ### Next exact Gate 0 work item
 Finish the per-endpoint response/request/security matrix for remaining user and Owner/Admin routes using source evidence, then map every endpoint to external consumers and record CORS/preflight as BELUM DIKETAHUI unless evidenced. Continue A/B isolation test design against isolated QA fixtures without production calls. Keep public HTTP/screenshots and restore/rollback drill open until evidence can be obtained. Maintain Gate 0 NO-GO until all critical evidence is complete.
+
+
+## 2026-12-11T04:23:36+07:00
+
+### Verified and completed this run
+- Reopened the exact final ZIP at the supplied runtime path; SHA-256 matched `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; `unzip -t` passed. Re-read the root README and the active master plan, product decisions, 11 December revision notes, Admin Winrate specification, pre-Gate-0 audit, and public-baseline template. Root README remains highest authority; inactive archive folder was not used as instructions.
+- Rechecked GitHub refs: main `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`; audit branch head before this commit `72c01ac1d44ed60c9073e2a113e01ead75e36285`. Compared branch to main: 26 commits ahead, 0 behind; the only changed paths are the 11 `docs/gate0/*.md` reports. No application source or workflow files differ from main.
+- Re-read deployed Worker architecture: `biner`, deployment `37de8b00-b381-4313-b99f-d1671c47bffd`, active version `921bb7a3-0e26-43e5-8f6b-85911d1364c7` at 100%; existing domain and D1 binding unchanged.
+- Re-read live Worker settings and secret names. Bindings are `DB`, `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`; no Owner username/password/bootstrap key binding. No secret values were requested.
+- Re-ran D1 production SELECT-only schema, migration, account, wallet, ledger, transaction and Koin-name checks. 22 migrations; 21 sqlite_master table objects, 46 indexes, 15 triggers; 4 users (1 active Admin, 3 active Users, 0 Owner); 18 wallet rows (3 per BTC/ETH/HT/IDR/TEST/USDT) with all available/locked aggregates zero; ledger, positions, deposits, withdrawals, exchange trades and notifications each zero; no Koin/round/winrate/policy/batch objects. Every successful query returned `rows_written=0`, `changes=0`, `changed_db=false`, size 319,488 bytes.
+- Rechecked GitHub Actions run #319: validation job passed; test log reports 370 tests, 370 pass, 0 fail. Existing Worker deployment job also succeeded for main; current active version matches Cloudflare deployment metadata.
+- Re-attempted public HTTP smoke. Curl returned exit 6 / DNS resolution failure for `biner.my.id`; browser inspection returned internal error. No HTTP status or screenshot was claimed.
+- Inspected Cloudflare API spec for D1 export and time-travel restore capabilities. No backup export or restore operation was executed; backup configuration/retention and restore drill remain unknown.
+
+### Reports updated on existing audit branch
+- `DATABASE_LEDGER_MAP.md`: fresh schema/data counts and explicit zero-write metadata.
+- `AUTH_ISOLATION_AUDIT.md`: live Worker binding names only; Owner config absence recorded.
+- `GATE0_BASELINE.md`: current repository, Worker and D1 identity.
+- `PUBLIC_BASELINE.md`: current DNS/HTTP limitation; status remains unknown.
+- `QA_RELEASE_BASELINE.md`: 370/370 CI result and backup API capability distinction.
+- `GATE0_DECISION.md`: refreshed evidence and NO-GO decision.
+- `RUN_PROGRESS.md`: this execution ledger.
+
+### Change boundary
+Only documentation on `audit/gate0-v11` was updated. Public/auth pages: unchanged. Main branch: unchanged. Production Worker source/deployment: unchanged by this run. D1 schema/data: unchanged. Balances, ledger, positions, rounds, settlements, users, sessions and secrets: unchanged. No migration, provisioning, export/restore, endpoint mutation or new infrastructure was performed.
+
+### Decision and next exact work item
+Gate 0 remains **NO-GO**. Continue the remaining source-level API contract/consumer and per-route ownership review, then run isolated A/B resource-ID tampering tests without production writes. Keep public HTTP/screenshot baseline and D1/Worker recovery drills open until direct evidence is available. Do not start Phase 1 or functional Koin implementation while critical Gate 0 items remain open.

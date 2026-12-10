@@ -87,3 +87,19 @@ The endpoint source review through `src/index.js` lines 1492–2096 confirms the
 - Latest main CI #319 passed validation and deployment on main SHA db34a2608b48de7ac52a9d8d8c442a1dfd12feb1. This does not close public HTTP/browser baseline or restore/rollback drill.
 
 **Decision remains NO-GO.** Critical items not evidenced include Koin data/API/outcome implementation, Owner readiness, public HTTP/screenshots, exhaustive A/B tampering tests, and recovery/rollback drills. No functional round, outcome, Koin balance/ledger, schema/migration, provisioning or production rollout is authorized by this Gate 0 result.
+
+
+## Decision refresh — 2026-12-11T04:23:36+07:00
+
+New evidence recorded this execution:
+
+- Exact authoritative ZIP reopened and SHA-256 verified; archive integrity passed.
+- Main remains `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`; existing audit branch was at `72c01ac1d44ed60c9073e2a113e01ead75e36285` before this documentation commit.
+- Cloudflare confirms Worker `biner`, active version `921bb7a3-0e26-43e5-8f6b-85911d1364c7` at 100%, and existing D1 binding `DB` to `biner-db`.
+- Fresh production D1 SELECT-only inspection confirms 22 migrations, 18 application tables plus internal metadata tables, no Koin/round/winrate/policy/batch objects, no Owner/owner_guard record, 18 legacy wallet rows with zero available/locked units, and zero ledger/positions/deposit/withdrawal/exchange/notification rows. All successful query metadata reports zero writes and `changed_db=false`.
+- Live Worker bindings do not contain Owner username/password or bootstrap key names.
+- Main CI #319 has a successful validation step (370/370 tests) and successful deployment job. This does not close the audit-branch test, public HTTP/screenshot, account-tampering, or recovery drills.
+- Current HTTP request still cannot resolve `biner.my.id`; HTTP status and screenshot baseline remain unknown.
+- Cloudflare's D1 export/time-travel restore API operations exist in its API specification, but backup configuration and an actual restore drill remain unknown.
+
+**Decision remains NO-GO.** Critical implementation evidence is absent: Koin balance/round/policy/outcome persistence and APIs; Owner initialization configuration; complete A/B tampering tests; public HTTP/screenshots; D1 restore and Worker rollback drills. No phase involving functional rounds, outcome, Koin balance/ledger, schema changes, migrations, provisioning, or production rollout is authorized by this decision.

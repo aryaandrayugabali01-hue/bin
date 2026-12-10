@@ -86,3 +86,21 @@ Complete the public route baseline and the frontend map for all nine Member artb
 - No Worker deployment, D1 schema/data change, migration, account provisioning, balance/ledger/position/round/settlement mutation, or public/auth page change was made.
 
 **Current Gate 0 status remains NO-GO.** Public HTTP status/screenshots, complete endpoint contract/consumer mapping, exhaustive account A/B tampering tests, and rollback/restore evidence remain open.
+
+## Execution refresh — 2026-12-11T04:23:36+07:00
+
+| Item | Freshly verified value |
+|---|---|
+| Authoritative ZIP SHA-256 | `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad` (exact match; archive integrity check passed) |
+| Main | `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1` |
+| Audit branch before this report update | `72c01ac1d44ed60c9073e2a113e01ead75e36285` |
+| Worker deployment | `37de8b00-b381-4313-b99f-d1671c47bffd` |
+| Active Worker version / traffic | `921bb7a3-0e26-43e5-8f6b-85911d1364c7` / 100% |
+| D1 binding / UUID | `DB` / `25ca82bc-ff0a-48ef-8a53-71cfa9832485` |
+| D1 production size / migrations | 319,488 bytes / 22 applied |
+
+Cloudflare Worker architecture and deployment were read again at approximately 04:22 WIB. The current Worker remains connected to the existing `biner-db`; no binding, deployment, or production setting was changed. Fresh D1 SELECT-only results are recorded in `DATABASE_LEDGER_MAP.md`.
+
+The live Worker binding inventory contains `DB`, Admin credentials, and Google OAuth credentials only. Owner login/bootstrap variables are absent. Public HTTP access remains unverified because the audit runtime cannot resolve `biner.my.id`; no HTTP status or screenshot is inferred.
+
+No public/auth page, production Worker, D1 schema/data, balance, ledger, position, round, settlement, user, session, or secret was changed. No migration, provisioning, backup/restore, or production deployment was performed by this audit update.

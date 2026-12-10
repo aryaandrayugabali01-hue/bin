@@ -75,3 +75,15 @@ The current `.github/workflows/deploy.yml` on main was inspected.
 - Latest existing main run #319 (commit `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`) completed both validation and existing Worker deployment successfully. Validation steps include source pack, install, `npm run check && npm test`; all succeeded. This is CI evidence for main, not evidence of public page browser smoke or D1 restore/Worker rollback drills.
 - Package scripts do not define a separate `build`, `lint`, or `typecheck` command. `check` is Node syntax validation of `src/index.js` and `src/ui.js`; tests are `node --test tests/*.test.mjs`.
 - No audit branch commit was merged into main or deployed in this run.
+
+
+## Verified CI job and backup API capability — 2026-12-11T04:23:36+07:00
+
+GitHub Actions run #319 (`48618574693`) was re-read for main SHA `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`:
+
+- Validation job: `success`; the workflow step `npm run check && npm test` completed successfully.
+- Test log summary: **370 tests, 370 pass, 0 fail**.
+- Existing Worker deployment job: `success`; Cloudflare architecture still reports active version `921bb7a3-0e26-43e5-8f6b-85911d1364c7` at 100% traffic.
+- This is CI evidence for the main commit, not a fresh test run on the audit branch or visual/member production smoke evidence.
+
+Cloudflare API specification exposes a D1 SQL export endpoint and a D1 time-travel restore endpoint. Their existence establishes API capability only. Scheduled backup configuration, retention, last successful backup, restore-point availability, operational permissions, and a tested restore drill remain **BELUM DIKETAHUI**. No export or restore endpoint was invoked. Worker rollback procedure and rollback drill also remain **BELUM DIKETAHUI**.

@@ -87,3 +87,20 @@ Boundary: source reviewed read-only; no sessions, users, roles, bootstrap secret
 - Existing application-wide `system_control` pause is enforced before standard route dispatch; it is separate from the ZIP's required Winrate GLOBAL pause policy.
 - The helper's explicit response headers include security headers, but complete CORS/preflight policy remains BELUM DIKETAHUI.
 - No authentication, account creation, or session endpoint was invoked during this audit.
+
+
+## Fresh live Worker binding verification — 2026-12-11T04:23:36+07:00
+
+Cloudflare read-only `GET /workers/scripts/biner/settings` returned binding names/types only:
+
+| Binding name | Type |
+|---|---|
+| `ADMIN_PASSWORD` | `secret_text` |
+| `ADMIN_USERNAME` | `secret_text` |
+| `DB` | `d1` |
+| `GOOGLE_CLIENT_ID` | `secret_text` |
+| `GOOGLE_CLIENT_SECRET` | `secret_text` |
+
+The separate secret-name endpoint returned the same four secret names. `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent from the current Worker binding inventory. Secret values were never requested or read.
+
+Source lines 1492–1503 of main `src/index.js` show Owner bootstrap requires either configured Owner username/password or `BINER_BOOTSTRAP_KEY`; production D1 currently has zero Owner users and zero `owner_guard` rows. Therefore Owner login/bootstrap is not configured/proven in the live Worker configuration. No account creation, login attempt, bootstrap request, or provisioning action was performed.

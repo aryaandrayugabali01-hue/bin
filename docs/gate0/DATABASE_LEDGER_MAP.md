@@ -111,3 +111,24 @@ Fresh production D1 SELECT-only checks were repeated against UUID 25ca82bc-ff0a-
 The sqlite_master inventory query returned rows_read=164, rows_written=0, changes=0, changed_db=false; all follow-up aggregate SELECTs likewise returned rows_written=0 and changed_db=false. No SQL other than SELECT was executed.
 
 The 18 wallet rows are legacy asset wallet records, not Koin. No Koin balance source, unit scale, reservation, round state, policy snapshot, or settlement persistence can be derived from this schema. The prior Koin mapping remains BELUM DIKETAHUI and the Gate 0 decision remains NO-GO.
+
+## Fresh production snapshot — 2026-12-11T04:23:36+07:00
+
+Cloudflare D1 metadata and SELECT-only checks were repeated against database UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+
+| Evidence | Result |
+|---|---|
+| Database identity | `biner-db`, version `production` |
+| Cloudflare metadata table count | 19 |
+| Database size | 319,488 bytes |
+| `sqlite_master` objects | 21 tables, 46 indexes, 15 triggers |
+| `d1_migrations` | 22 applied; latest `0022_dipay_qris_invoices.sql` |
+| Users | 4 total: 1 Admin ACTIVE, 3 User ACTIVE, 0 Owner |
+| `owner_guard` | 0 rows |
+| Wallets | 18 rows: BTC, ETH, HT, IDR, TEST, USDT (3 each); every available/locked aggregate is 0 |
+| Ledger / positions / deposits / withdrawals / exchange trades / notifications | 0 rows in each |
+| Koin/round/winrate/policy/batch name scan | 0 matching schema objects |
+
+The 21 `sqlite_master` table objects comprise the 18 application tables, `d1_migrations`, and SQLite/Cloudflare internal tables `sqlite_sequence` and `_cf_KV`. Cloudflare's database metadata reports 19 tables. These are different inventory surfaces and are recorded separately rather than conflated.
+
+Every successful statement was a `SELECT`. D1 query metadata consistently reported `rows_written=0`, `changes=0`, `changed_db=false`, and `size_after=319488`. No DDL, DML, migration, backup export, restore, or provisioning operation was run. No Koin balance, Koin unit scale, round reservation, round settlement, or policy snapshot can be derived from the existing legacy schema.

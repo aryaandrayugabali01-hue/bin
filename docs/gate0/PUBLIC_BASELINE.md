@@ -67,3 +67,9 @@ The public baseline is NOT complete because route HTTP statuses, browser screens
 A fresh command-line attempt was made for /, /login, /register, /terms, /privacy, /help, /api/health, /api/config, /robots.txt, and /sitemap.xml on https://biner.my.id. The execution environment returned DNS resolution error Could not resolve host: biner.my.id for every request; curl reported transport result 000 and received no HTTP response. This is an inspection-environment/network limitation, not evidence of a site-side HTTP failure or success.
 
 Consequently all HTTP status cells remain BELUM DIKETAHUI. No screenshot was captured; viewport, DPR, browser version, screenshot SHA-256 and visual-diff evidence remain BELUM DIKETAHUI. Public/auth pages remain unchanged.
+
+## HTTP re-attempt — 2026-12-11T04:23:36+07:00
+
+A fresh command-line request to `https://biner.my.id/` returned curl exit code `6` with `Could not resolve host: biner.my.id`. No response headers, body, or HTTP status were received. A separate browser open attempt returned an internal inspection error. These results describe the current audit network/browser limitation and do not establish that the production site is down or healthy.
+
+Route HTTP status, redirect behavior, screenshot, viewport, device-pixel-ratio, browser version, screenshot SHA-256, and visual-diff results remain **BELUM DIKETAHUI**. No production screenshot was fabricated from the ZIP mockups. Public/auth routes and source remain untouched.
