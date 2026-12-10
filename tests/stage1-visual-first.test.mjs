@@ -163,6 +163,9 @@ test('Winrate Control exposes the full Stage 1 configuration surface without per
     'Jadwal', 'biner-winrate-batch', 'Versi Kebijakan',
     'Pratinjau Pengaturan', 'Riwayat Perubahan', 'Admin Contoh'
   ]) assert.ok(adminPanels.includes(field), 'missing Winrate Control field: ' + field);
+  const winrateHistory = adminPanels.slice(adminPanels.indexOf('Riwayat Perubahan'));
+  assert.match(winrateHistory, /<th>Scope<\/th>/);
+  assert.match(winrateHistory, /Simulator · semua instrumen · semua durasi/);
   assert.match(adminPanels, /min="0" max="100"/);
   assert.match(adminPanels, /Simpan konfigurasi · belum aktif/);
   assert.match(adminPanels, /simulasi virtual/);

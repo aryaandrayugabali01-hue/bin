@@ -299,3 +299,15 @@ Seluruh angka, filter Analytics, monitor, risk, dan log pada UI Tahap 1 tetap me
 - Tidak ada perubahan route transaksi, migrasi, binding, atau konfigurasi Worker.
 - Seluruh pemeriksaan D1 bersifat read-only; tidak ada perubahan saldo, ledger, kontrak, settlement, atau data produksi.
 - Screenshot halaman setelah autentikasi tetap menjadi gerbang visual terpisah. Tahap 1 belum dinyatakan selesai dan Tahap 2 belum dimulai.
+
+## 17. Kelengkapan scope pada riwayat Winrate Control — 10 Desember 2026
+
+### Temuan dan perbaikan
+- Tabel Riwayat Perubahan pada panel Winrate Control sudah menampilkan waktu, Admin, nilai sebelum/sesudah, alasan, dan versi kebijakan, tetapi belum menampilkan scope perubahan.
+- Kolom Scope ditambahkan dengan contoh cakupan eksplisit: simulator, semua instrumen, semua durasi.
+- Tes regresi memastikan scope muncul pada tabel riwayat Winrate Control, bukan hanya pada Audit Log umum.
+
+### Batas perubahan
+- Perubahan hanya menyentuh markup src/ui.js, tes tests/stage1-visual-first.test.mjs, dan dokumen audit ini.
+- Tidak ada API, penyimpanan policy, outcome engine, endpoint, migration, konfigurasi Worker, halaman publik, saldo, ledger, kontrak, settlement, atau data produksi yang diubah.
+- Perbaikan ini melengkapi tampilan audit Tahap 1; semua aksi Winrate Control tetap nonaktif dan lokal.
