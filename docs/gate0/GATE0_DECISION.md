@@ -123,3 +123,10 @@ Additional source/API and test evidence:
 - Nine source assertions passed; no local npm run is claimed because repository clone failed DNS resolution. Latest main CI evidence remains 370/370.
 
 **Gate 0 remains NO-GO.** Critical blockers: no Koin API/data/outcome implementation; Owner bootstrap/configuration readiness; full A/B resource-ownership matrix; public HTTP/screenshot baseline; D1 restore and Worker rollback drills. No functional round, Koin ledger/schema/data/provisioning change or production rollout is permitted by this decision.
+
+
+## Decision refresh — 2026-12-11T06:24:41+07:00
+
+New evidence: authoritative ZIP hash and archive integrity reverified; current main SHA db34a2608b48de7ac52a9d8d8c442a1dfd12feb1; Cloudflare Worker deployment/version/100% traffic refreshed; D1 SELECT-only schema and migration count refreshed; Worker binding names show no Owner configuration; source route sweep completed and 14/14 static assertions passed; public domain web inspection remains inaccessible.
+
+Gate 0 remains NO-GO. Critical criteria still open: Koin persistence/API/outcome engine absent from current source/schema; Owner bootstrap is blocked by Owner-cookie path selection and missing Owner secret names; A/B ownership matrix is only partially covered by a notification mock test; public HTTP/screenshot baseline is unknown; D1 restore and Worker rollback drills are unverified. No Phase 1 or functional Koin implementation, provisioning, migration, ledger or production rollout is authorized by this Gate 0 decision.
