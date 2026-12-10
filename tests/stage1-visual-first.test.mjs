@@ -205,9 +205,9 @@ test('Admin prototype panels cover settings, analytics, risk, payout, market, se
 });
 
 test('The four-item Member bottom navigation follows the latest game-mode plan', () => {
-  const match = ui.match(/<nav id="bottom" class="bottom" aria-label="Navigasi utama">[\\s\\S]*?<\\/nav>/);
+  const match = ui.match(/<nav id="bottom" class="bottom" aria-label="Navigasi utama">[\s\S]*?<\/nav>/);
   assert.ok(match);
-  const entries = Array.from(match[0].matchAll(/data-nav="([^"]+)"[\\s\\S]*?<span>([^<]+)<\\/span>/g), item => [item[1], item[2]]);
+  const entries = Array.from(match[0].matchAll(/data-nav="([^"]+)"[\s\S]*?<span>([^<]+)<\/span>/g), item => [item[1], item[2]]);
   assert.deepEqual(entries, [
     ['home', 'Beranda'],
     ['results', 'Log'],
@@ -215,7 +215,7 @@ test('The four-item Member bottom navigation follows the latest game-mode plan',
     ['profile', 'Profil']
   ]);
   assert.equal((match[0].match(/class="navbtn/g) || []).length, 4);
-  assert.match(ui, /grid-template-columns:repeat\\(4,minmax\\(0,1fr)\\)!important/);
+  assert.ok(ui.includes('grid-template-columns:repeat(4,minmax(0,1fr))!important'));
 });
 
 
@@ -571,17 +571,17 @@ test('Admin simulator layout is responsive and its new visual rules stay scoped 
 
 test('Only four Member primary pages highlight the bottom navigation; secondary pages stay neutral', () => {
   const helper = blockBetween(ui, 'function memberNavTarget(page){', 'function render(){');
-  assert.match(helper, /if\\(\\['home','results','trade','profile'\\]\\.includes\\(route\\)\\)return route/);
-  assert.match(helper, /if\\(route==='account-settings'\\)return 'profile'/);
-  assert.match(helper, /return ''/);
+  assert.ok(helper.includes("if(['home','results','trade','profile'].includes(route))return route;"));
+  assert.ok(helper.includes("if(route==='account-settings')return 'profile';"));
+  assert.ok(helper.includes("return '';"));
   for (const page of ['contracts','profit','help','messages','sim-wallet','transactions','deposit','withdraw','exchange','mou','legacy-trade']) {
-    assert.doesNotMatch(helper, new RegExp("route===['\\\"]" + page + "['\\\"]"));
+    assert.ok(!helper.includes("route==='" + page + "'"), page + ' must remain a secondary route');
   }
-  assert.match(ui, /function memberNavigate\\(page\\)/);
-  assert.match(ui, /function memberBack\\(\\)/);
-  assert.match(ui, /data-member-back/);
-  assert.match(ui, /setAttribute\\('aria-current','page'\\)/);
-  assert.match(ui, /removeAttribute\\('aria-current'\\)/);
+  assert.ok(ui.includes('function memberNavigate(page)'));
+  assert.ok(ui.includes('function memberBack()'));
+  assert.ok(ui.includes('data-member-back'));
+  assert.ok(ui.includes("setAttribute('aria-current','page')"));
+  assert.ok(ui.includes("removeAttribute('aria-current')"));
 });
 
 test('Member contract and result screens disclose that market reference prices do not determine simulated outcomes', () => {
