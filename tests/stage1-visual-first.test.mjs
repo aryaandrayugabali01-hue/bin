@@ -259,7 +259,11 @@ test('Member Dashboard separates the virtual IDR sample portfolio from the exist
   const home = blockBetween(ui, 'function homeView(){', 'function transactionsView(){');
   assert.match(home, /BINER SIMULATOR · MEMBER AREA/);
   assert.match(home, /Saldo Simulasi Virtual/);
-  assert.match(home, /Rp 12\.500\.000/);
+  assert.match(home, /simulatorSampleWalletSummary\(\)/);
+  assert.match(home, /simulatorSampleFormatIdr\(wallet\.total\)/);
+  assert.match(home, /REF-DEMO-001/);
+  assert.match(home, /REF-DEMO-002/);
+  assert.doesNotMatch(home, /DEMO-OPEN-001/);
   assert.match(home, /data-page="sim-wallet"/);
   assert.doesNotMatch(home, /WALLET AKUN LAMA|Wallet akun lama|data-page="deposit"|data-page="withdraw"|data-page="exchange"/);
   assert.match(home, /P\/L hari ini/);
@@ -570,16 +574,15 @@ test('Authenticated Admin console uses BINER v1.1 deep-navy surfaces at mobile a
 
 
 test('Profit sample analytics use relative dates and exclude future fixture rows', () => {
-  const start = ui.indexOf('function profitFilteredRows(range,symbol){');
+  const start = ui.indexOf('function profitFixtureDate(row,now=new Date()){');
   const end = ui.indexOf('function profitChartMarkup(rows){', start);
-  assert.ok(start >= 0 && end > start, 'profit filter function must exist');
+  assert.ok(start >= 0 && end > start, 'profit fixture date and filter helpers must exist');
   const filter = ui.slice(start, end);
   assert.match(ui, /\{hoursAgo:1,symbol:'EUR\/USD'/);
   assert.match(ui, /\{daysAgo:12,symbol:'EUR\/USD'/);
-  assert.match(filter, /const now=new Date\(\)/);
-  assert.match(filter, /const today=new Date\(now\.getFullYear\(\),now\.getMonth\(\),now\.getDate\(\)\)/);
-  assert.match(filter, /row\.hoursAgo/);
+  assert.match(filter, /Number\.isFinite\(row\.hoursAgo\)/);
   assert.match(filter, /row\.daysAgo/);
+  assert.match(filter, /const now=new Date\(\)/);
   assert.match(filter, /new Date\(row\.date\)<=now/);
   assert.doesNotMatch(filter, /2026-12-10/);
 });
