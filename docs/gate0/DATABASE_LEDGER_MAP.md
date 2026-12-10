@@ -1,0 +1,94 @@
+# Database and Ledger Map
+
+**Database:** D1 `biner-db`  
+**UUID:** `25ca82bc-ff0a-48ef-8a53-71cfa9832485`  
+**Mode:** production SELECT-only inspection. No DDL/DML/migrations.
+
+## Actual schema inventory
+
+The inspected `sqlite_master` inventory includes the legacy application tables:
+
+- `users`
+- `sessions`
+- `auth_identities`
+- `auth_attempts`
+- `wallets`
+- `ledger`
+- `idempotency_requests`
+- `positions`
+- `trade_open_rate_limits`
+- `deposit_requests`
+- `withdrawal_requests`
+- `exchange_trades`
+- `user_notifications`
+- `audit_logs`
+- `system_control`
+- `owner_guard`
+- `invite_codes`
+- `mou_documents`
+- plus D1/internal tables `d1_migrations`, `sqlite_sequence` and `_cf_KV`.
+
+No Koin-specific accounts, Koin balances, round/round-event, round reservation, round settlement or winrate-policy tables were identified in the current schema.
+
+## Applied migrations
+
+22 rows were returned from `d1_migrations`:
+`0001_initial.sql`, `0002_idempotency.sql`, `0003_whatsapp_auth.sql`, `0004_idr_deposit_proof_trade_settlement.sql`, `0005_system_control.sql`, `0006_account_review_audit_immutability.sql`, `0007_invite_codes.sql`, `0008_trade_contract.sql`, `0009_audit_entity_lookup.sql`, `0010_align_user_wallets_with_shariaearn.sql`, `0011_user_notifications.sql`, `0012_trade_open_rate_limit.sql`, `0013_withdrawal_payout_proof.sql`, `0014_invitation_whitelist.sql`, `0015_transaction_notifications.sql`, `0016_exchange_notifications.sql`, `0017_biner_invitation_whitelist.sql`, `0018_mou_digital_signature.sql`, `0019_mou_investor_fields_signature_image.sql`, `0020_trade_balance_snapshot.sql`, `0021_google_auth_identities.sql`, `0022_dipay_qris_invoices.sql`.
+
+## Read-only operational snapshot
+
+| Query | Result |
+|---|---:|
+| Users | 1 Admin ACTIVE; 3 Users ACTIVE; no Owner |
+| Wallet rows | 18 |
+| Wallet asset groups | BTC, ETH, HT, IDR, TEST, USDT (3 each) |
+| Wallet available aggregate | 0 units for every listed asset |
+| Wallet locked aggregate | 0 units for every listed asset |
+| Ledger rows | 0 |
+| Positions rows | 0 |
+| Deposit requests | 0 |
+| Withdrawal requests | 0 |
+| Exchange trades | 0 |
+| User notifications | 0 |
+| Owner guard rows | 0 |
+| Applied migrations | 22 |
+| Database size | 319,488 bytes |
+
+Every D1 statement in this audit used SELECT. Each returned `rows_written=0`, `changes=0`, `changed_db=false`. No production data was changed.
+
+## Legacy balance and ledger model
+
+- `wallets` stores materialized per-user/per-asset available and locked units; source reads this table for the legacy wallet API.
+- `ledger` records balance deltas, event type, asset, reference and idempotency key.
+- Migration 0001 creates `ledger_no_update` and `ledger_no_delete` triggers, making ledger rows immutable in the legacy model.
+- `idempotency_requests` stores processing/completed request state and response replay metadata.
+- Owner wallet view compares materialized wallet totals with aggregated ledger deltas.
+- Current production wallets are zero and ledger has no rows. This proves no current balance data to migrate from those tables, but it does not establish a future Koin balance model.
+- Legacy code uses asset-specific unit formatters and an asset `UNIT`; Koin denomination/cents scale is BELUM DIKETAHUI. Do not map old USDT/IDR units to Koin by assumption.
+
+## Legacy reservation/debit/settlement semantics (source facts)
+
+- Legacy trading open computes margin from a live market quote, debits available USDT, increases locked USDT, inserts a `positions` row and a ledger entry in a D1 batch. The open request uses idempotency and a per-user rate limit.
+- User close endpoint currently returns 403 `ADMIN_SETTLEMENT_REQUIRED`; legacy Admin settlement manually sets profit/loss and closes OPEN position.
+- Legacy Admin settlement validates locked margin and available balance, then updates position, wallet, ledger, notification, idempotency response and audit in a batch.
+- Legacy deposit approval, withdrawal hold/release/settlement, and exchange similarly mutate legacy wallet and ledger.
+- These semantics are economically denominated asset/currency operations and must not be repurposed for the Koin closed-loop game.
+
+## Koin mapping — unresolved
+
+| Question | Finding |
+|---|---|
+| Koin balance source (materialized vs ledger aggregate) | BELUM DIKETAHUI; no Koin schema/API exists. |
+| Koin denomination / 2-decimal storage unit | BELUM DIKETAHUI; package rule exists, implementation absent. |
+| Koin reservation/lock semantics | BELUM DIKETAHUI; no round reservation table/logic. |
+| Atomic round creation + reserve | BELUM DIKETAHUI; no Koin round endpoint. |
+| Double round creation / replay behavior | BELUM DIKETAHUI; generic idempotency exists but no Koin operation. |
+| Recovery after Worker restart/disconnect | BELUM DIKETAHUI for Koin state. |
+| Active/completed round invariant | BELUM DIKETAHUI in executable Koin persistence. |
+| Double settlement protection | BELUM DIKETAHUI for Koin; generic legacy settlement idempotency does not prove it. |
+| Restore after refresh/reconnect | BELUM DIKETAHUI; no persisted Koin round query exists. |
+| Data migration/source mapping | BELUM DIKETAHUI; no migration approved at Gate 0. |
+
+## Decision boundary
+
+Do not run `npm run db:remote`, migrations, DML, provisioning, manual wallet adjustment or production round tests during Gate 0. Existing D1 production snapshot remains unchanged.
