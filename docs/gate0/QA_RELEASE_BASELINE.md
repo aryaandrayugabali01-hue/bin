@@ -57,3 +57,11 @@ Test names are coverage indicators only. Full assertion-to-requirement matrix an
 ## Secret names
 
 Source references include `BINER_BOOTSTRAP_KEY`, Google OAuth configuration names, Dipay provider configuration names and deployment token alternatives in GitHub Actions. Presence/status of each secret should be inspected as a name-only configuration check. Secret values must never be fetched or written into reports. Owner bootstrap key status remains BELUM DIKETAHUI.
+
+## Current release and execution refresh — 2026-12-11T03:32:41.735+07:00
+
+- GitHub Actions latest main run rechecked: Biner CI run #319, ID 48618574693, commit db34a2608b48de7ac52a9d8d8c442a1dfd12feb1, conclusion success; https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48618574693.
+- Main still points to the same SHA as the successful run. The currently active Cloudflare Worker remains version 921bb7a3-0e26-43e5-8f6b-85911d1364c7 at 100% traffic; this audit did not deploy.
+- No local npm run check or npm test was executed in this run because a checked-out project working tree and installed Node dependencies were not available in the execution workspace. The CI success is evidence for the main commit, not a fresh local test run or live visual QA.
+- Live HTTP smoke remains blocked by runtime DNS resolution; all route status/screenshot evidence remains BELUM DIKETAHUI. D1 restore drill and Worker rollback drill remain BELUM DIKETAHUI.
+- Current Worker secret names were inspected without values and are recorded in AUTH_ISOLATION_AUDIT.md.
