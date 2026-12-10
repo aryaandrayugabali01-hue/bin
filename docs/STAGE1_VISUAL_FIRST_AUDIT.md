@@ -519,3 +519,19 @@ Validasi CI untuk branch ini menunggu hasil pull request. Screenshot browser hal
 - Disclosure pratinjau diperjelas: hasil ronde menggunakan profil tingkat keberhasilan (winrate) yang dikonfigurasi Admin untuk permainan Koin internal, bukan settlement berdasarkan harga pasar. Pesan closed-loop menyatakan Koin tidak dapat dibeli dengan uang, dijual, ditarik, ditransfer, diperjualbelikan, atau ditukar menjadi uang/manfaat bernilai ekonomi.
 - Tahap 0 backend belum lulus karena skema/API Koin, formula target, status seri/expired, idempotensi mulai ronde, isolasi dua akun, serta isolasi/penonaktifan API uang lama belum disahkan. Tahap 2–4 tetap terkunci.
 - Tahap 1 visual masih terbuka: screenshot sesi Member dan Admin setelah login pada 360/390/430 CSS px dan desktop belum tersedia. Tidak ada perubahan saldo, ledger, kontrak/positions, settlement, deposit/withdrawal, migrasi, atau data produksi.
+
+
+## 26. Admin Console diselaraskan dengan Mode Game Koin — 11 Desember 2026
+
+### Perubahan visual
+- Dashboard Admin mengubah ringkasan simulator menjadi Ringkasan Game Koin: Ronde selesai, Akurasi tantangan, Ronde aktif, dan jumlah tercapai/terlewat. Angka tetap diberi label fixture visual `DATA CONTOH`; operasi akun lama dipisahkan secara eksplisit.
+- Winrate Control tetap memiliki target 0–100%, mode probabilitas/kuota batch, cakupan grafik, cakupan durasi ronde, kelompok pemain, jadwal WIB, ukuran batch, status, jeda ronde baru, policy version, alasan perubahan, preview, dan audit history.
+- Cakupan grafik mengikuti BTC/USDT, ETH/USDT, XAU/USD, dan EUR/USD. Durasi khusus 1 menit ditampilkan sebagai acuan visual tetapi dinonaktifkan sampai durasi ronde disahkan.
+- Label batch dan preview memakai istilah ronde/tercapai/terlewat. Winrate Analytics menggunakan grafik referensi dan istilah ronde.
+- Disclosure Admin menyatakan kontrol hanya untuk permainan Koin internal non-tunai; tidak memengaruhi transaksi uang/manfaat ekonomi atau ronde yang sudah dimulai. Seluruh kontrol simpan/penerapan tetap nonaktif; preview tetap lokal.
+
+### Batas implementasi
+- Perubahan hanya pada `src/ui.js` dan tes `tests/stage1-visual-first.test.mjs`.
+- Tidak ada route API Winrate/Koin, tidak ada perubahan `src/index.js`, D1, migrasi, wallet, ledger, positions/kontrak, settlement, deposit, atau withdrawal.
+- Dashboard dan analytics Admin masih memakai angka fixture yang ditandai sebagai contoh. Owner Console belum dapat diverifikasi karena belum ada akun Owner.
+- Validasi CI dan deployment menunggu hasil pull request ini. Tahap 1 tetap terbuka sampai screenshot Member/Admin terautentikasi pada 360, 390, 430 CSS px dan desktop diperoleh; Tahap 0 backend tetap belum lulus.
