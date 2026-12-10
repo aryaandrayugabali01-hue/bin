@@ -64,3 +64,15 @@ Source confirmation: src/index.js lines 1492–1503 implement POST /api/owner/bo
 Session enforcement source was rechecked at src/index.js lines 239–258: currentUser() hashes the session cookie, joins the session to its user, requires an unexpired session and ACTIVE user; requireRole() rejects roles outside the route's allowed set. This confirms the shared gate mechanism, not exhaustive resource-ID tampering safety for every endpoint.
 
 No users, credentials, sessions, roles, secrets or personal records were changed or exposed.
+
+## Additional role and target-ownership review — 2026-12-11
+
+Source reviewed: main `src/index.js`, lines 1492–2096.
+- The common Admin/Owner route prefix gate enforces `requireRole(user, ['admin'])` for `/api/admin/*` and `requireRole(user, ['owner'])` for `/api/owner/*`. Unauthenticated requests are rejected earlier by the shared session gate.
+- Owner bootstrap is a separate exceptional path before the common Owner prefix gate. It requires an already authenticated Member session plus a valid server-side bootstrap secret unless Owner username/password login is configured. Production Worker binding inspection did not show the required Owner variables; D1 Owner count and owner_guard rows are both zero. Readiness remains NOT CONFIGURED / NOT PROVEN; no attempt was made.
+- Admin target management is role-gated and constrained: user-status change only targets role=user, rejects the acting Admin and rejects roles other than user; Admin-wallet adjustment intentionally receives a target `userId` from the Admin UI and is a cross-user administrative mutation, protected by Admin role/idempotency/audit rather than Member self-ownership.
+- Owner Admin-account create/delete and global system pause are separately Owner-gated. Owner can view global wallet, activity, proof and audit resources by design. Admin and Owner audit scopes differ.
+- This does not prove route-by-route authorization tests, resource UUID tampering resistance, or absence of IDOR in every proof/MOU/admin target route. A/B tests remain not executed.
+- Koin account isolation is not implementable/testable from current production schema because no Koin rounds, balances, ledger, logs, statistics or winrate policy resources exist yet.
+
+Boundary: source reviewed read-only; no sessions, users, roles, bootstrap secrets, balances, ledgers or production records were modified.
