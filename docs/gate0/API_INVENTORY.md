@@ -235,3 +235,19 @@ This is a critical source/configuration readiness defect to resolve in an approv
 ### Static source assertions executed
 
 Nine bounded assertions against the current main source passed: session-derived Member identity; Owner-cookie selection; bootstrap route ordering; missing explicit bootstrap role guard; bootstrap role update; absence of CORS allow headers; same-origin UI fetch; absence of Koin API paths in Member UI; and absence of separate build/lint/typecheck scripts. Result: 9 passed, 0 failed. These are source assertions, not live endpoint or account-isolation tests.
+
+
+## Fresh route-dispatch and ownership sweep — 2026-12-11T06:24:41+07:00
+
+Source: `src/index.js` blob `3404333204784e93bfa5aaba4bcc00dd12041dae`, dispatch lines 920–2016; UI helper: `src/ui.js` blob `69928dc7dc539207d15e042b90d11c15574256d0`, line 3378.
+
+### Route families confirmed
+- Public/no session: GET `/api/health`, `/api/config`, `/api/market`; GET Google OAuth start/callback; POST Dipay callback; POST public MOU bearer signing; Member register/login/me/logout.
+- Session-gated Member: POST Dipay invoice; GET invoice status; PATCH profile; POST password; GET wallet/transactions/MOU/notifications; POST MOU sign/notifications/deposits/withdrawals/exchange/trading open; GET positions; POST position close (403 `ADMIN_SETTLEMENT_REQUIRED`). Legacy `/api/trade/open` aliases `/api/trading/open`.
+- Admin namespace: GET/POST login, POST logout; GET trades; POST trade settlement; GET/POST MOU, GET MOU detail, POST acknowledge; GET overview/accounts/users/deposits/deposit proof/withdrawals/withdrawal proof/positions/invites/audit; POST withdrawal proof, deposit approve/reject, withdrawal approve/reject, wallet adjustment, user status, invites (403 locked).
+- Owner namespace: GET/POST login, POST logout/bootstrap; GET wallets/activity/deposit proof/withdrawal proof/admins/system/audit; POST admins/system; DELETE admin account.
+- Shared Admin/Owner dispatch enforces role. Member identity is derived from hashed session token joined to `sessions.user_id` and active users. Inspected Member wallet/profile/password/transactions/notifications/MOU queries use session-derived `user.id`.
+- Critical Owner bootstrap mismatch persists: `/api/owner/*` selects `biner_owner_session` before bootstrap; ordinary Member login issues `biner_session`. Bootstrap precedes shared role gate, but the normal Member cookie is not selected. No production bootstrap request was sent.
+- No active Worker route for Koin round create/active/history/balance/statistics/winrate policy/outcome settlement exists.
+- UI calls relative same-origin fetch with credentials. No CORS allow headers or explicit OPTIONS handler was found; external cross-origin browser API use is unproven.
+- Fourteen bounded source assertions passed 14/14. Static assertions are not authenticated endpoint/A-B runtime tests.
