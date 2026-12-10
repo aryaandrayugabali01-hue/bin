@@ -99,7 +99,7 @@ CREATE TABLE IF NOT EXISTS koin_rounds (
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
   market_symbol TEXT NOT NULL CHECK(market_symbol IN ('BTC/USDT','ETH/USDT','XAU/USD','EUR/USD')),
   direction TEXT NOT NULL CHECK(direction IN ('NAIK','TURUN')),
-  stake_units INTEGER NOT NULL CHECK(stake_units > 0),
+  stake_units INTEGER NOT NULL CHECK(stake_units BETWEEN 1 AND 90071992547409),
   duration_seconds INTEGER NOT NULL CHECK(duration_seconds BETWEEN 1 AND 86400),
   policy_scope TEXT NOT NULL CHECK(policy_scope IN ('GLOBAL','PER_USER')),
   effective_winrate_bps INTEGER NOT NULL CHECK(effective_winrate_bps BETWEEN 0 AND 10000),
@@ -222,9 +222,25 @@ BEGIN
   SELECT CASE WHEN NEW.policy_scope='PER_USER' AND NEW.policy_id IS NOT NEW.user_policy_id
     THEN RAISE(ABORT, 'KOIN_POLICY_SCOPE_MISMATCH') END;
 
+  SELECT CASE WHEN NEW.policy_version IS NOT (
+    SELECT version FROM koin_policies WHERE id=NEW.policy_id
+  ) THEN RAISE(ABORT, 'KOIN_POLICY_VERSION_SNAPSHOT_MISMATCH') END;
+  SELECT CASE WHEN NEW.global_policy_version IS NOT (
+    SELECT version FROM koin_policies WHERE id=NEW.global_policy_id
+  ) THEN RAISE(ABORT, 'KOIN_GLOBAL_VERSION_SNAPSHOT_MISMATCH') END;
+  SELECT CASE WHEN NEW.user_policy_version IS NOT (
+    SELECT version FROM koin_policies WHERE id=NEW.user_policy_id
+  ) THEN RAISE(ABORT, 'KOIN_USER_VERSION_SNAPSHOT_MISMATCH') END;
   SELECT CASE WHEN NEW.effective_winrate_bps IS NOT (
     SELECT target_winrate_bps FROM koin_policies WHERE id=NEW.policy_id
   ) THEN RAISE(ABORT, 'KOIN_WINRATE_SNAPSHOT_MISMATCH') END;
+  SELECT CASE WHEN NEW.policy_scope='GLOBAL' AND NEW.user_policy_version IS NOT NULL
+    THEN RAISE(ABORT, 'KOIN_POLICY_SCOPE_MISMATCH') END;
+  SELECT CASE WHEN NEW.policy_scope='PER_USER' AND NEW.user_policy_version IS NULL
+    THEN RAISE(ABORT, 'KOIN_POLICY_SCOPE_MISMATCH') END;
+  SELECT CASE WHEN NEW.status<>'RUNNING' OR NEW.completes_at<=NEW.started_at
+    OR length(trim(NEW.idempotency_key))=0 OR length(trim(NEW.request_hash))=0
+    THEN RAISE(ABORT, 'KOIN_ROUND_INITIAL_STATE_INVALID') END;
 
   SELECT CASE WHEN NEW.distribution_mode='BATCH_QUOTA' AND NOT EXISTS (
     SELECT 1 FROM koin_batches b
@@ -237,6 +253,8 @@ BEGIN
       AND b.rounds_remaining=NEW.batch_slots_before
       AND b.wins_remaining=NEW.batch_wins_before
       AND b.losses_remaining=NEW.batch_losses_before
+      AND b.target_winrate_bps=NEW.effective_winrate_bps
+      AND b.batch_size=(SELECT batch_size FROM koin_policies WHERE id=NEW.global_policy_id)
       AND b.rounds_remaining>0
       AND ((NEW.outcome='MENANG' AND b.wins_remaining>0)
         OR (NEW.outcome='KALAH' AND b.losses_remaining>0))
@@ -246,12 +264,6 @@ END;
 CREATE TRIGGER IF NOT EXISTS koin_round_apply_reservation
 AFTER INSERT ON koin_rounds
 BEGIN
-  UPDATE koin_wallets
-  SET available_units=available_units-NEW.stake_units,
-      locked_units=locked_units+NEW.stake_units,
-      updated_at=NEW.started_at
-  WHERE user_id=NEW.user_id;
-
   INSERT INTO koin_ledger(id,user_id,round_id,event_type,delta_available_units,delta_locked_units,event_key,metadata_json,created_at)
   VALUES(
     lower(hex(randomblob(16))), NEW.user_id, NEW.id, 'ROUND_STAKE_RESERVED',
@@ -292,7 +304,7 @@ BEGIN
     SELECT 1 FROM koin_wallets w WHERE w.user_id=NEW.user_id AND w.locked_units>=NEW.stake_units
   ) THEN RAISE(ABORT, 'KOIN_LOCKED_BALANCE_MISMATCH') END;
   SELECT CASE WHEN NEW.outcome='MENANG' AND (
-    NEW.payout_factor_bps NOT BETWEEN 89 AND 95
+    NEW.payout_factor_bps IS NULL OR NEW.payout_factor_bps NOT BETWEEN 89 AND 95
     OR NEW.profit_units<>CAST((NEW.stake_units*NEW.payout_factor_bps+99)/100 AS INTEGER)
     OR NEW.reward_units<>NEW.stake_units+NEW.profit_units
   ) THEN RAISE(ABORT, 'KOIN_WIN_PAYOUT_INVALID') END;
@@ -305,12 +317,6 @@ CREATE TRIGGER IF NOT EXISTS koin_round_apply_settlement
 AFTER UPDATE OF status ON koin_rounds
 WHEN OLD.status='RUNNING' AND NEW.status='SETTLED'
 BEGIN
-  UPDATE koin_wallets
-  SET available_units=available_units+CASE WHEN NEW.outcome='MENANG' THEN NEW.reward_units ELSE 0 END,
-      locked_units=locked_units-NEW.stake_units,
-      updated_at=NEW.settled_at
-  WHERE user_id=NEW.user_id;
-
   INSERT INTO koin_ledger(id,user_id,round_id,event_type,delta_available_units,delta_locked_units,event_key,metadata_json,created_at)
   VALUES(
     lower(hex(randomblob(16))), NEW.user_id, NEW.id,
@@ -326,4 +332,156 @@ BEGIN
     NEW.profit_units, 0, NEW.id||':settle-profit',
     json_object('payoutFactorBps',NEW.payout_factor_bps),
     NEW.settled_at WHERE NEW.outcome='MENANG';
+END;
+
+
+-- Wallet balances are projections of the append-only ledger, never mutable sources.
+CREATE TRIGGER IF NOT EXISTS koin_wallets_validate_insert
+BEFORE INSERT ON koin_wallets
+BEGIN
+  SELECT CASE WHEN NEW.available_units<>0 OR NEW.locked_units<>0
+    THEN RAISE(ABORT, 'KOIN_WALLET_MUST_START_EMPTY') END;
+END;
+
+CREATE TRIGGER IF NOT EXISTS koin_wallets_validate_update
+BEFORE UPDATE ON koin_wallets
+BEGIN
+  SELECT CASE WHEN NEW.user_id IS NOT OLD.user_id
+    THEN RAISE(ABORT, 'KOIN_WALLET_OWNER_IMMUTABLE') END;
+  SELECT CASE WHEN NEW.available_units<>COALESCE((
+      SELECT SUM(delta_available_units) FROM koin_ledger WHERE user_id=NEW.user_id
+    ),0)
+    OR NEW.locked_units<>COALESCE((
+      SELECT SUM(delta_locked_units) FROM koin_ledger WHERE user_id=NEW.user_id
+    ),0)
+    THEN RAISE(ABORT, 'KOIN_WALLET_LEDGER_MISMATCH') END;
+END;
+
+CREATE TRIGGER IF NOT EXISTS koin_wallets_no_delete
+BEFORE DELETE ON koin_wallets BEGIN SELECT RAISE(ABORT, 'KOIN_WALLET_IMMUTABLE'); END;
+
+CREATE TRIGGER IF NOT EXISTS koin_ledger_validate_insert
+BEFORE INSERT ON koin_ledger
+BEGIN
+  SELECT CASE WHEN
+    COALESCE((SELECT SUM(delta_available_units) FROM koin_ledger WHERE user_id=NEW.user_id),0)
+      + NEW.delta_available_units NOT BETWEEN 0 AND 9007199254740991
+    OR COALESCE((SELECT SUM(delta_locked_units) FROM koin_ledger WHERE user_id=NEW.user_id),0)
+      + NEW.delta_locked_units NOT BETWEEN 0 AND 9007199254740991
+    THEN RAISE(ABORT, 'KOIN_LEDGER_BALANCE_OUT_OF_RANGE') END;
+  SELECT CASE WHEN NOT EXISTS (
+    SELECT 1 FROM koin_wallets WHERE user_id=NEW.user_id
+  ) THEN RAISE(ABORT, 'KOIN_WALLET_NOT_FOUND') END;
+  SELECT CASE WHEN NEW.round_id IS NULL
+    THEN RAISE(ABORT, 'KOIN_LEDGER_ROUND_REQUIRED') END;
+  SELECT CASE WHEN NEW.event_type='ROUND_STAKE_RESERVED' AND NOT EXISTS (
+    SELECT 1 FROM koin_rounds r WHERE r.id=NEW.round_id AND r.user_id=NEW.user_id
+      AND r.status='RUNNING' AND NEW.event_key=r.id||':reserve'
+      AND NEW.delta_available_units=-r.stake_units AND NEW.delta_locked_units=r.stake_units
+  ) THEN RAISE(ABORT, 'KOIN_LEDGER_RESERVATION_INVALID') END;
+  SELECT CASE WHEN NEW.event_type='ROUND_STAKE_RELEASED' AND NOT EXISTS (
+    SELECT 1 FROM koin_rounds r WHERE r.id=NEW.round_id AND r.user_id=NEW.user_id
+      AND r.status='SETTLED' AND r.outcome='MENANG' AND NEW.event_key=r.id||':settle-stake'
+      AND NEW.delta_available_units=r.stake_units AND NEW.delta_locked_units=-r.stake_units
+  ) THEN RAISE(ABORT, 'KOIN_LEDGER_RELEASE_INVALID') END;
+  SELECT CASE WHEN NEW.event_type='ROUND_STAKE_CONSUMED' AND NOT EXISTS (
+    SELECT 1 FROM koin_rounds r WHERE r.id=NEW.round_id AND r.user_id=NEW.user_id
+      AND r.status='SETTLED' AND r.outcome='KALAH' AND NEW.event_key=r.id||':settle-stake'
+      AND NEW.delta_available_units=0 AND NEW.delta_locked_units=-r.stake_units
+  ) THEN RAISE(ABORT, 'KOIN_LEDGER_CONSUMPTION_INVALID') END;
+  SELECT CASE WHEN NEW.event_type='ROUND_WIN_PROFIT' AND NOT EXISTS (
+    SELECT 1 FROM koin_rounds r WHERE r.id=NEW.round_id AND r.user_id=NEW.user_id
+      AND r.status='SETTLED' AND r.outcome='MENANG' AND NEW.event_key=r.id||':settle-profit'
+      AND NEW.delta_available_units=r.profit_units AND NEW.delta_locked_units=0
+      AND r.profit_units>0
+  ) THEN RAISE(ABORT, 'KOIN_LEDGER_PROFIT_INVALID') END;
+END;
+
+CREATE TRIGGER IF NOT EXISTS koin_ledger_apply_wallet
+AFTER INSERT ON koin_ledger
+BEGIN
+  UPDATE koin_wallets
+  SET available_units=(SELECT COALESCE(SUM(delta_available_units),0) FROM koin_ledger WHERE user_id=NEW.user_id),
+      locked_units=(SELECT COALESCE(SUM(delta_locked_units),0) FROM koin_ledger WHERE user_id=NEW.user_id),
+      updated_at=NEW.created_at
+  WHERE user_id=NEW.user_id;
+END;
+
+CREATE TRIGGER IF NOT EXISTS koin_batches_validate_insert
+BEFORE INSERT ON koin_batches
+BEGIN
+  SELECT CASE WHEN NOT EXISTS (
+    SELECT 1 FROM koin_policies g
+    WHERE g.id=NEW.global_policy_id AND g.scope='GLOBAL'
+      AND g.distribution_mode='BATCH_QUOTA' AND g.batch_size=NEW.batch_size
+      AND g.is_paused=0 AND g.is_enabled=1
+  ) THEN RAISE(ABORT, 'KOIN_BATCH_GLOBAL_POLICY_INVALID') END;
+  SELECT CASE WHEN NEW.scope='GLOBAL' AND (
+    NEW.scope_key<>'GLOBAL' OR NEW.policy_id IS NOT NEW.global_policy_id
+      OR NEW.user_policy_id IS NOT NULL
+      OR NEW.target_winrate_bps<>(SELECT target_winrate_bps FROM koin_policies WHERE id=NEW.global_policy_id)
+  ) THEN RAISE(ABORT, 'KOIN_BATCH_SCOPE_INVALID') END;
+  SELECT CASE WHEN NEW.scope='PER_USER' AND NOT EXISTS (
+    SELECT 1 FROM koin_policies p
+    WHERE p.id=NEW.policy_id AND p.scope='PER_USER'
+      AND p.target_user_id=NEW.scope_key AND p.id=NEW.user_policy_id
+      AND p.is_enabled=1 AND p.target_winrate_bps=NEW.target_winrate_bps
+      AND p.effective_at<=NEW.created_at AND (p.expires_at IS NULL OR p.expires_at>NEW.created_at)
+  ) THEN RAISE(ABORT, 'KOIN_BATCH_USER_POLICY_INVALID') END;
+  SELECT CASE WHEN NEW.rounds_remaining<>NEW.batch_size
+    OR NEW.wins_remaining<>CAST((NEW.batch_size*NEW.target_winrate_bps+NEW.carry_in_bps)/10000 AS INTEGER)
+    OR NEW.losses_remaining<>NEW.batch_size-NEW.wins_remaining
+    OR NEW.carry_out_bps<>(NEW.batch_size*NEW.target_winrate_bps+NEW.carry_in_bps)%10000
+    THEN RAISE(ABORT, 'KOIN_BATCH_INITIAL_QUOTA_INVALID') END;
+END;
+
+CREATE TRIGGER IF NOT EXISTS koin_batches_validate_update
+BEFORE UPDATE ON koin_batches
+BEGIN
+  SELECT CASE WHEN NEW.id IS NOT OLD.id OR NEW.scope IS NOT OLD.scope
+    OR NEW.scope_key IS NOT OLD.scope_key OR NEW.policy_id IS NOT OLD.policy_id
+    OR NEW.global_policy_id IS NOT OLD.global_policy_id OR NEW.user_policy_id IS NOT OLD.user_policy_id
+    OR NEW.target_winrate_bps IS NOT OLD.target_winrate_bps OR NEW.batch_size IS NOT OLD.batch_size
+    OR NEW.carry_in_bps IS NOT OLD.carry_in_bps OR NEW.carry_out_bps IS NOT OLD.carry_out_bps
+    OR NEW.created_at IS NOT OLD.created_at
+    THEN RAISE(ABORT, 'KOIN_BATCH_SNAPSHOT_IMMUTABLE') END;
+  SELECT CASE WHEN OLD.status<>'OPEN' THEN RAISE(ABORT, 'KOIN_BATCH_TERMINAL_IMMUTABLE') END;
+  SELECT CASE WHEN NOT (
+    (NEW.status='SUPERSEDED' AND NEW.rounds_remaining=OLD.rounds_remaining
+      AND NEW.wins_remaining=OLD.wins_remaining AND NEW.losses_remaining=OLD.losses_remaining
+      AND NEW.superseded_at IS NOT NULL AND NEW.completed_at IS OLD.completed_at)
+    OR
+    (NEW.status IN ('OPEN','COMPLETED') AND NEW.rounds_remaining=OLD.rounds_remaining-1
+      AND ((NEW.wins_remaining=OLD.wins_remaining-1 AND NEW.losses_remaining=OLD.losses_remaining)
+        OR (NEW.wins_remaining=OLD.wins_remaining AND NEW.losses_remaining=OLD.losses_remaining-1))
+      AND ((NEW.rounds_remaining=0 AND NEW.status='COMPLETED' AND NEW.completed_at IS NOT NULL)
+        OR (NEW.rounds_remaining>0 AND NEW.status='OPEN' AND NEW.completed_at IS OLD.completed_at))
+      AND NEW.superseded_at IS NULL)
+  ) THEN RAISE(ABORT, 'KOIN_BATCH_TRANSITION_INVALID') END;
+END;
+
+CREATE TRIGGER IF NOT EXISTS koin_batches_no_delete
+BEFORE DELETE ON koin_batches BEGIN SELECT RAISE(ABORT, 'KOIN_BATCH_IMMUTABLE'); END;
+
+CREATE TRIGGER IF NOT EXISTS koin_rounds_no_delete
+BEFORE DELETE ON koin_rounds BEGIN SELECT RAISE(ABORT, 'KOIN_ROUND_IMMUTABLE'); END;
+
+CREATE TRIGGER IF NOT EXISTS koin_policy_validate_insert
+BEFORE INSERT ON koin_policies
+BEGIN
+  SELECT CASE WHEN NEW.version<>COALESCE((
+    SELECT MAX(version) FROM koin_policies
+    WHERE scope=NEW.scope AND target_user_id IS NEW.target_user_id
+  ),0)+1 THEN RAISE(ABORT, 'KOIN_POLICY_VERSION_NOT_SEQUENTIAL') END;
+END;
+
+CREATE TRIGGER IF NOT EXISTS koin_policy_audit_validate_insert
+BEFORE INSERT ON koin_policy_audit
+BEGIN
+  SELECT CASE WHEN NOT EXISTS (
+    SELECT 1 FROM koin_policies p WHERE p.id=NEW.policy_id
+      AND p.scope=NEW.scope AND p.target_user_id IS NEW.target_user_id
+      AND p.version=NEW.policy_version AND p.actor_user_id=NEW.actor_user_id
+      AND p.reason=NEW.reason
+  ) THEN RAISE(ABORT, 'KOIN_POLICY_AUDIT_POLICY_MISMATCH') END;
 END;
