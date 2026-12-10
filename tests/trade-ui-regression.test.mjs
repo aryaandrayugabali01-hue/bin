@@ -366,7 +366,7 @@ test('Owner login immediately activates the Owner-only header layout', () => {
   const login=APP_HTML.slice(start,end);
   assert.ok(start>=0&&end>start);
   assert.ok(login.includes("document.body.classList.toggle('owner-portal-active',state.portal==='owner'&&res.user.role==='owner')"));
-  assert.ok(APP_HTML.replaceAll(' ', '').includes('body.owner-portal-active.nx-global-menu-toggle,body.owner-portal-active.nx-global-profile{display:none!important}'));
+  assert.ok(APP_HTML.replaceAll(String.fromCharCode(10), '').replaceAll(' ', '').includes('body.owner-portal-active.nx-global-menu-toggle,body.owner-portal-active.nx-global-profile{display:none!important}'));
 });
 
 test('User transaction cards enforce compact rows and 18px coin logos on the live results container', () => {
