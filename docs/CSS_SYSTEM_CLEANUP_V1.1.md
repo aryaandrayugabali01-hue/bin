@@ -64,3 +64,21 @@ Hasil visual authenticated pada Android dan Admin tetap merupakan gerbang QA ter
 ## Tambahan audit — sisa empty CSS rules
 
 Pemeriksaan ulang setelah deduplikasi rule identik menemukan 12 blok selector kosong dan satu wrapper media query kosong. Blok kosong tersebut tidak mempunyai deklarasi yang dapat memengaruhi computed style, sehingga seluruhnya dihapus. Tes `tests/css-empty-rule-hygiene.test.mjs` mengunci agar blok CSS kosong tidak kembali masuk ke stylesheet aplikasi.
+
+
+## Pemeriksaan deduplikasi lanjutan — main terkini
+
+Pemeriksaan dilakukan ulang pada snapshot `main` tanggal 10 Desember 2026 setelah upstream juga menghapus rule kosong dan mengurangi packaging ganda.
+
+- Aturan stylesheet yang dipindai: 2495.
+- Salinan deklarasi identik yang tersisa sebelum pass ini: 112.
+- Deklarasi universal `box-sizing:border-box` yang dipusatkan pada public shell: 2.
+- Rule yang habis setelah deduplikasi: 6.
+- Pengurangan tambahan stylesheet aplikasi: 2,116 karakter (0.76%).
+- Deduplikasi identik tersisa pada source CSS: 0.
+- Deduplikasi identik tersisa setelah `PUBLIC_SHELL_CSS` digabung: 0.
+- Rule kosong tersisa: 0.
+
+Seluruh deklarasi dengan nilai berbeda tetap dipertahankan sebagai override berurutan. Source di luar blok style aplikasi pada `src/ui.js` dipertahankan, kecuali satu assertion tes Owner dinormalisasi agar tidak bergantung pada spasi kosmetik selector.
+
+Tes baru `tests/css-cascade-dedup.test.mjs` memindai stylesheet hasil kompilasi sehingga shell bersama ikut divalidasi. CI saat snapshot main sebelum pass ini telah lulus dan deployment Worker berhasil; pass lanjutan menunggu CI berikutnya.
