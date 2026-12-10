@@ -75,7 +75,7 @@ test('Stage 1 uses one canonical BINER v1.1 design-token root and mobile breakpo
 test('Profit dashboard is registered and its fixture is clearly labelled as sample IDR data', () => {
   const profit = blockBetween(ui, 'const PROFIT_FIXTURE_ROWS=[', 'function memberPrototypeHeader(');
   assert.match(ui, /profit:profitView/);
-  assert.match(ui, /\['profit','▤','Analitik Profit'\]/);
+  assert.match(ui, /\['profit','▤','Statistik & Performa'\]/);
   assert.match(profit, /DATA CONTOH/);
   assert.match(profit, /IDR virtual/);
   assert.match(profit, /Kurva Performa/);
