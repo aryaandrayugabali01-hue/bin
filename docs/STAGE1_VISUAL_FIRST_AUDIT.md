@@ -399,3 +399,23 @@ Pemilik proyek mengirim empat screenshot Android untuk Dashboard Admin, bagian o
 - GitHub Actions #299 (`48568298454`) pada branch PR dan #300 (`48568432413`) pada main sama-sama lulus: `npm run check`, 357/357 tes, 0 gagal, 0 dilewati. Job deployment pada run #300 berhasil.
 - Cloudflare Worker `biner` versi 59 (`702897f7-67ca-4476-be7e-e17a01701622`) menerima 100% trafik melalui deployment `457bf373-c385-4609-96e1-7a167f714824`.
 - Tahap 1 tetap terbuka sampai seluruh bukti visual Member/Admin pada 360/390/430 CSS px dan desktop tervalidasi.
+
+
+## 22. Paritas navigasi Member dengan mockup visual pemilik — 10 Desember 2026
+
+### Temuan
+- Shell Member pada branch main masih menampilkan empat tujuan: Home, Hasil, Trading, dan Profile.
+- Mockup visual yang disetujui menunjukkan lima tujuan berurutan: Beranda, Trading, Riwayat, Dompet, dan Profil.
+- Route sim-wallet sebelumnya hanya menandai tab Profile, sehingga Dompet Simulasi belum menjadi tujuan utama pada bottom navigation.
+
+### Implementasi
+- Bottom navigation Member menjadi lima tab sesuai urutan mockup: Beranda, Trading, Riwayat, Dompet, Profil.
+- Tab Dompet langsung membuka route sim-wallet, bukan wallet akun lama.
+- Pemetaan tab aktif menandai Dompet Simulasi sebagai tujuan tersendiri.
+- Grid bottom navigation berubah menjadi lima kolom dengan min-width 0; menu akun lama tetap terpisah.
+- Halaman publik, API, autentikasi, Admin, Owner, dan route wallet lama tidak diubah.
+
+### Validasi dan batas
+- Tes navigasi, Stage 1, dan shared-shell regression diperbarui untuk mengunci lima tujuan, urutan mockup, grid lima kolom, serta pemetaan route Dompet Simulasi. CI pertama menemukan satu assertion lama yang masih mengunci empat tab; assertion tersebut diperbarui.
+- Screenshot browser pada sesi Member terautentikasi untuk 360, 390, 430 CSS px dan desktop tetap menjadi bukti QA terpisah; perubahan ini belum menutup gerbang visual Tahap 1.
+- Tidak ada pemanggilan API transaksi, migrasi D1, atau penulisan data.
