@@ -1,0 +1,92 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readFile } from 'node:fs/promises';
+
+const ui = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
+
+function blockBetween(source, start, end) {
+  const first = source.indexOf(start);
+  const last = source.indexOf(end, first + start.length);
+  assert.ok(first >= 0 && last > first, 'expected source block ' + start);
+  return source.slice(first, last);
+}
+
+test('Authenticated Member is routed to the nine Koin-mode screens', () => {
+  assert.match(ui, /data-nav="arena"/);
+  assert.match(ui, /\['arena','▥','Arena Tantangan'\]/);
+  assert.match(ui, /const primary=\['home','results','arena','profile'\]/);
+  assert.match(ui, /if\(route==='trade'\)return 'arena'/);
+  assert.match(ui, /if\(userArea&&state\.page==='trade'\)state\.page='arena'/);
+  assert.match(ui, /Object\.assign\(views,\{home:memberKoinHomeView,arena:memberKoinArenaView,contracts:memberKoinRoundsView,results:memberKoinLogView,profit:memberKoinStatsView,'sim-wallet':memberKoinBagView,help:memberKoinHelpView,profile:memberKoinProfileView,messages:memberKoinNotificationsView\}\)/);
+  for (const fn of ['memberKoinHomeView','memberKoinArenaView','memberKoinRoundsView','memberKoinLogView','memberKoinStatsView','memberKoinBagView','memberKoinProfileView','memberKoinNotificationsView','memberKoinHelpView']) {
+    assert.ok(ui.includes('function '+fn+'()'), 'missing Member screen '+fn);
+  }
+});
+
+test('Koin Member screens do not render legacy IDR, trading or sample-balance content', () => {
+  const names = [
+    ['home','function memberKoinHomeView(){','function memberKoinArenaView(){'],
+    ['arena','function memberKoinArenaView(){','function memberKoinModalHtml(kind){'],
+    ['rounds','function memberKoinRoundsView(){','function memberKoinLogView(){'],
+    ['log','function memberKoinLogView(){','function memberKoinStatsView(){'],
+    ['stats','function memberKoinStatsView(){','function memberKoinBagView(){'],
+    ['bag','function memberKoinBagView(){','function memberKoinProfileView(){'],
+    ['profile','function memberKoinProfileView(){','function memberKoinNotificationsView(){'],
+    ['help','function memberKoinHelpView(){','function render(){']
+  ];
+  for (const [name,start,end] of names) {
+    const page=blockBetween(ui,start,end);
+    assert.doesNotMatch(page,/DATA CONTOH|IDR|USDT|Rp\s*\d|Rise\s*\/\s*Fall|Winrate|Payout/i,name+' must not show legacy financial simulator labels');
+    assert.doesNotMatch(page,/\bapi\s*\(/,name+' must not call production APIs');
+  }
+  const screens=blockBetween(ui,'function memberKoinHeader(','function render(){');
+  assert.match(screens,/KOIN INTERNAL · CLOSED-LOOP NON-TUNAI/);
+  assert.match(screens,/Koin tidak dapat ditarik, ditransfer, diperjualbelikan, atau ditukar menjadi uang/);
+  assert.match(screens,/Data Koin untuk akun ini belum tersedia/);
+});
+
+test('Arena preview opens a local accessible dialog while round-start actions remain disabled', () => {
+  const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinModalHtml(kind){');
+  const modal=blockBetween(ui,'function memberKoinModalHtml(kind){','function memberKoinRoundsView(){');
+  assert.match(arena,/data-koin-stage-open/);
+  assert.match(arena,/data-koin-preview/);
+  assert.match(arena,/disabled aria-disabled="true">↑ MULAI NAIK/);
+  assert.match(arena,/disabled aria-disabled="true">↓ MULAI TURUN/);
+  assert.match(modal,/role="dialog" aria-modal="true"/);
+  assert.match(modal,/tidak memulai ronde/);
+  assert.match(ui,/data-koin-modal-close/);
+  assert.match(ui,/document\.querySelector\('\.biner-koin-modal-backdrop'\)\?\.remove\(\)/);
+  assert.match(ui,/if\(e\.key==='Escape'\)document\.querySelector\('\.biner-koin-modal-backdrop'\)/);
+});
+
+test('Member profile no longer exposes the legacy wallet, bank account or cash actions', () => {
+  const profile=blockBetween(ui,'function memberKoinProfileView(){','function memberKoinNotificationsView(){');
+  assert.doesNotMatch(profile,/Rekening Wallet Akun Lama|Saldo IDR|Deposit|Withdraw|Exchange|USDT|Rp\s*\d/i);
+  assert.match(profile,/Data Akun &amp; Kata Sandi/);
+  assert.match(profile,/Perangkat &amp; Sesi · belum tersedia/);
+  assert.match(profile,/Verifikasi Akun · /);
+  assert.match(profile,/id="logout"/);
+});
+
+test('Koin Member layout is scoped and includes the requested phone and desktop breakpoints', () => {
+  const start=ui.indexOf('/* BINER Member · Koin internal visual-first');
+  const end=ui.indexOf('</style>',start);
+  assert.ok(start>=0&&end>start);
+  const css=ui.slice(start,end);
+  for (const selector of ['.biner-koin-page','.biner-koin-balance-card','.biner-koin-arena-grid','.biner-koin-empty','.biner-koin-modal']) {
+    assert.ok(css.includes(selector),'missing Koin visual component '+selector);
+  }
+  assert.match(css,/@media\(max-width:360px\)/);
+  assert.match(css,/@media\(max-width:390px\)/);
+  assert.match(css,/@media\(min-width:391px\) and \(max-width:430px\)/);
+  assert.match(css,/@media\(min-width:761px\)/);
+  assert.doesNotMatch(css,/\.nx-public-landing|body\.landing-screen/);
+});
+
+test('Member notifications reuse the authenticated inbox and Help explains the non-cash game boundary', () => {
+  const inbox=blockBetween(ui,'function memberKoinNotificationsView(){','function memberKoinHelpView(){');
+  const help=blockBetween(ui,'function memberKoinHelpView(){','function render(){');
+  assert.match(inbox,/notificationListHtml\(true\)/);
+  assert.match(help,/Koin adalah poin permainan internal dan bersifat non-tunai/);
+  assert.match(help,/Akun Koin, daftar arena, target ronde, dan penyimpanan hasil belum tersedia/);
+});
