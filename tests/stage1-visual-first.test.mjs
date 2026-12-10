@@ -528,3 +528,19 @@ test('Authenticated Admin console uses BINER v1.1 deep-navy surfaces at mobile a
   assert.equal(css.includes('.nx-public-landing'), false);
   assert.equal(css.includes('body.landing-screen'), false);
 });
+
+
+test('Profit sample analytics use relative dates and exclude future fixture rows', () => {
+  const start = ui.indexOf('function profitFilteredRows(range,symbol){');
+  const end = ui.indexOf('function profitChartMarkup(rows){', start);
+  assert.ok(start >= 0 && end > start, 'profit filter function must exist');
+  const filter = ui.slice(start, end);
+  assert.match(ui, /\{hoursAgo:1,symbol:'EUR\/USD'/);
+  assert.match(ui, /\{daysAgo:12,symbol:'EUR\/USD'/);
+  assert.match(filter, /const now=new Date\(\)/);
+  assert.match(filter, /const today=new Date\(now\.getFullYear\(\),now\.getMonth\(\),now\.getDate\(\)\)/);
+  assert.match(filter, /row\.hoursAgo/);
+  assert.match(filter, /row\.daysAgo/);
+  assert.match(filter, /new Date\(row\.date\)<=now/);
+  assert.doesNotMatch(filter, /2026-12-10/);
+});
