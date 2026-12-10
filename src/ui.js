@@ -3680,11 +3680,12 @@ function initHeroCarousel(){
  if(!state.heroTimer)state.heroTimer=window.setInterval(function(){heroGoTo(state.heroIndex+1);},5500);
 }
 function homeView(){
+ const wallet=simulatorSampleWalletSummary();
  return '<div class="nx-home biner-simulator-home">'+
- '<section class="biner-sim-home"><div class="biner-sim-home-top"><span class="biner-sim-eyebrow">BINER SIMULATOR · MEMBER AREA</span><span class="biner-sim-tag">DATA CONTOH</span></div><div class="biner-sim-home-label">Saldo Simulasi Virtual</div><strong class="biner-sim-home-balance">Rp 12.500.000</strong><p>Saldo IDR virtual untuk latihan kontrak Rise/Fall. Tidak dapat ditarik, ditransfer, dibeli, atau ditukar menjadi manfaat bernilai uang.</p><div class="biner-sim-home-actions"><button type="button" data-page="sim-wallet">Dompet Simulasi</button><button type="button" data-page="contracts">Kontrak Aktif</button><button type="button" data-page="results">Lihat Hasil</button></div></section>'+
- '<section class="nx-home-section"><div class="nx-home-section-title"><b>Ringkasan Simulasi</b><small>DATA CONTOH · IDR virtual</small></div><div class="biner-metric-grid"><article class="biner-metric-card"><small>Kontrak aktif</small><strong>2</strong><em>DATA CONTOH</em></article><article class="biner-metric-card"><small>P/L hari ini</small><strong>+Rp 84.500</strong><em>DATA CONTOH</em></article><article class="biner-metric-card"><small>Winrate aktual</small><strong>68,4%</strong><em>26 / 38 · contoh</em></article><article class="biner-metric-card"><small>Kontrak selesai</small><strong>38</strong><em>DATA CONTOH</em></article></div><div class="tiny">Seluruh angka merupakan data contoh dan belum terhubung ke wallet atau ledger.</div></section>'+
+ '<section class="biner-sim-home"><div class="biner-sim-home-top"><span class="biner-sim-eyebrow">BINER SIMULATOR · MEMBER AREA</span><span class="biner-sim-tag">DATA CONTOH</span></div><div class="biner-sim-home-label">Saldo Simulasi Virtual</div><strong class="biner-sim-home-balance">'+simulatorSampleFormatIdr(wallet.total)+'</strong><p>Saldo IDR virtual untuk latihan kontrak Rise/Fall. Tidak dapat ditarik, ditransfer, dibeli, atau ditukar menjadi manfaat bernilai uang.</p><div class="biner-sim-home-actions"><button type="button" data-page="sim-wallet">Dompet Simulasi</button><button type="button" data-page="contracts">Kontrak Aktif</button><button type="button" data-page="results">Lihat Hasil</button></div></section>'+
+ '<section class="nx-home-section"><div class="nx-home-section-title"><b>Ringkasan Simulasi</b><small>DATA CONTOH · IDR virtual</small></div><div class="biner-metric-grid"><article class="biner-metric-card"><small>Kontrak aktif</small><strong>2</strong><em>DATA CONTOH</em></article><article class="biner-metric-card"><small>P/L hari ini</small><strong>'+simulatorSampleFormatIdr(wallet.todayPnl,true)+'</strong><em>DATA CONTOH</em></article><article class="biner-metric-card"><small>Winrate aktual</small><strong>68,4%</strong><em>26 / 38 · contoh</em></article><article class="biner-metric-card"><small>Kontrak selesai</small><strong>38</strong><em>DATA CONTOH</em></article></div><div class="tiny">Seluruh angka merupakan data contoh dan belum terhubung ke wallet atau ledger.</div></section>'+
  '<section class="biner-panel"><div class="biner-panel-head"><div><h2>Instrumen Favorit</h2><p>Pilih instrumen untuk membuka Trading Workspace.</p></div><span class="biner-status-chip">MARKET REFERENCE</span></div><div class="biner-member-actions"><button type="button" data-page="trade" data-symbol="BTC">'+coinLogo('BTC','nx-token')+'<span>BTC/USD</span></button><button type="button" data-page="trade" data-symbol="ETH">'+coinLogo('ETH','nx-token')+'<span>ETH/USD</span></button><button type="button" data-page="trade" data-symbol="PAXG">'+coinLogo('PAXG','nx-token')+'<span>PAXG/USD</span></button><button type="button" data-page="trade" data-symbol="BNB">'+coinLogo('BNB','nx-token')+'<span>BNB/USD</span></button></div><div class="tiny">Harga pasar hanya menjadi referensi chart. Hasil kontrak simulasi mengikuti profil winrate Admin yang diungkapkan sebelum kontrak.</div></section>'+
- '<section class="biner-panel"><div class="biner-panel-head"><div><h2>Aktivitas Simulasi Terakhir</h2><p>Contoh riwayat kontrak virtual.</p></div><span class="biner-status-chip">DATA CONTOH</span></div><div class="biner-prototype-table-wrap"><table class="biner-prototype-table"><thead><tr><th>Referensi</th><th>Instrumen</th><th>Arah</th><th>Nilai</th><th>Hasil</th></tr></thead><tbody><tr><td>DEMO-OPEN-001</td><td>EUR/USD</td><td>RISE</td><td>Rp 50.000</td><td>+Rp 42.500</td></tr><tr><td>DEMO-OPEN-002</td><td>BTC/USD</td><td>FALL</td><td>Rp 25.000</td><td>−Rp 25.000</td></tr></tbody></table></div><button type="button" data-page="results">Lihat seluruh hasil</button></section></div>';
+ '<section class="biner-panel"><div class="biner-panel-head"><div><h2>Aktivitas Simulasi Terakhir</h2><p>Contoh riwayat kontrak virtual.</p></div><span class="biner-status-chip">DATA CONTOH</span></div><div class="biner-prototype-table-wrap"><table class="biner-prototype-table"><thead><tr><th>Referensi</th><th>Instrumen</th><th>Arah</th><th>Nilai</th><th>Hasil</th></tr></thead><tbody><tr><td>REF-DEMO-001</td><td>EUR/USD</td><td>RISE</td><td>Rp 50.000</td><td>+Rp 42.500</td></tr><tr><td>REF-DEMO-002</td><td>BTC/USD</td><td>FALL</td><td>Rp 25.000</td><td>−Rp 25.000</td></tr></tbody></table></div><button type="button" data-page="results">Lihat seluruh hasil</button></section></div>';
 }
 function transactionsView(){
  const rows=Array.isArray(state.transactions)?state.transactions:[];
@@ -3708,18 +3709,35 @@ const PROFIT_FIXTURE_ROWS=[
  {daysAgo:6,symbol:'BTC/USD',side:'RISE',amount:50000,pnl:42500},
  {daysAgo:12,symbol:'EUR/USD',side:'FALL',amount:25000,pnl:-25000}
 ];
+function profitFixtureDate(row,now=new Date()){
+ return Number.isFinite(row.hoursAgo)
+  ?new Date(now.getTime()-row.hoursAgo*60*60*1000)
+  :new Date(now.getFullYear(),now.getMonth(),now.getDate()-row.daysAgo,12,0,0,0);
+}
+function profitFixtureTimeLabel(row){
+ return profitFixtureDate(row).toLocaleString('id-ID',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'});
+}
 function profitFilteredRows(range,symbol){
  const now=new Date();
  const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
  const days=range==='today'?0:range==='7d'?6:29;
  const min=new Date(today.getFullYear(),today.getMonth(),today.getDate()-days);
- const rows=PROFIT_FIXTURE_ROWS.map(row=>{
-  const date=Number.isFinite(row.hoursAgo)
-   ?new Date(now.getTime()-row.hoursAgo*60*60*1000)
-   :new Date(now.getFullYear(),now.getMonth(),now.getDate()-row.daysAgo,12,0,0,0);
-  return {...row,date:date.toISOString()};
- });
+ const rows=PROFIT_FIXTURE_ROWS.map(row=>({...row,date:profitFixtureDate(row,now).toISOString()}));
  return rows.filter(row=>new Date(row.date)>=min&&new Date(row.date)<=now&&(symbol==='all'||row.symbol===symbol)).sort((a,b)=>new Date(a.date)-new Date(b.date));
+}
+function simulatorSampleWalletSummary(){
+ const allRows=profitFilteredRows('30d','all');
+ const todayRows=profitFilteredRows('today','all');
+ const initial=12500000;
+ const pnl=allRows.reduce((sum,row)=>sum+row.pnl,0);
+ const locked=75000;
+ const total=initial+pnl;
+ return {initial,pnl,total,locked,available:total-locked,todayPnl:todayRows.reduce((sum,row)=>sum+row.pnl,0)};
+}
+function simulatorSampleFormatIdr(value,signed=false){
+ const amount=Number(value)||0;
+ const sign=amount<0?'−':signed&&amount>0?'+':'';
+ return sign+'Rp '+Math.abs(amount).toLocaleString('id-ID');
 }
 function profitChartMarkup(rows){
  if(!rows.length)return '<div class="biner-profit-empty">Belum ada DATA CONTOH untuk kombinasi filter ini.</div>';
@@ -3735,8 +3753,9 @@ function profitChartMarkup(rows){
 }
 function profitMetricsMarkup(rows){
  const wins=rows.filter(r=>r.pnl>0).length,losses=rows.length-wins,pnl=rows.reduce((sum,r)=>sum+r.pnl,0),rate=rows.length?Math.round(wins/rows.length*1000)/10:0,avg=rows.length?Math.round(pnl/rows.length):0;
+ const wallet=simulatorSampleWalletSummary();
  const fmt=n=>(n<0?'−':'')+'Rp '+Math.abs(n).toLocaleString('id-ID');
- return '<section class="biner-metric-grid"><article class="biner-metric-card"><small>Dana Virtual (IDR)</small><strong>Rp 12.500.000</strong><em>DATA CONTOH</em></article><article class="biner-metric-card"><small>P/L sesuai filter</small><strong>'+fmt(pnl)+'</strong><em>'+rows.length+' kontrak · DATA CONTOH</em></article><article class="biner-metric-card"><small>Winrate aktual</small><strong>'+rate.toLocaleString('id-ID')+'%</strong><em>'+wins+' menang / '+losses+' kalah</em></article><article class="biner-metric-card"><small>Rata-rata hasil</small><strong>'+fmt(avg)+'</strong><em>Per kontrak · DATA CONTOH</em></article></section>';
+ return '<section class="biner-metric-grid"><article class="biner-metric-card"><small>Dana Virtual (IDR)</small><strong>'+fmt(wallet.total)+'</strong><em>DATA CONTOH</em></article><article class="biner-metric-card"><small>P/L sesuai filter</small><strong>'+fmt(pnl)+'</strong><em>'+rows.length+' kontrak · DATA CONTOH</em></article><article class="biner-metric-card"><small>Winrate aktual</small><strong>'+rate.toLocaleString('id-ID')+'%</strong><em>'+wins+' menang / '+losses+' kalah</em></article><article class="biner-metric-card"><small>Rata-rata hasil</small><strong>'+fmt(avg)+'</strong><em>Per kontrak · DATA CONTOH</em></article></section>';
 }
 function profitHistoryMarkup(rows){
  if(!rows.length)return '<div class="biner-profit-empty">Tidak ada hasil contoh pada filter yang dipilih.</div>';
@@ -3778,9 +3797,9 @@ function contractsView(){
 }
 function resultsView(){
  const rows=[
-  {ref:'REF-DEMO-001',time:'09 Des 2026 · 14:32',instrument:'EUR/USD',direction:'RISE',amount:'Rp 50.000',entry:'1,08420',expiry:'1,08480',duration:'1 menit',payout:'85% · contoh',result:'+Rp 42.500',status:'WIN · CONTOH',positive:true},
-  {ref:'REF-DEMO-002',time:'09 Des 2026 · 13:58',instrument:'BTC/USD',direction:'FALL',amount:'Rp 25.000',entry:'96.420,00',expiry:'96.450,00',duration:'5 menit',payout:'85% · contoh',result:'−Rp 25.000',status:'LOSS · CONTOH',positive:false},
-  {ref:'REF-DEMO-003',time:'09 Des 2026 · 11:14',instrument:'GOLD/USD',direction:'RISE',amount:'Rp 100.000',entry:'2.650,00',expiry:'2.651,20',duration:'15 menit',payout:'85% · contoh',result:'+Rp 85.000',status:'WIN · CONTOH',positive:true}
+  {ref:'REF-DEMO-001',time:profitFixtureTimeLabel({hoursAgo:1}),instrument:'EUR/USD',direction:'RISE',amount:'Rp 50.000',entry:'1,08420',expiry:'1,08480',duration:'1 menit',payout:'85% · contoh',result:'+Rp 42.500',status:'WIN · CONTOH',positive:true},
+  {ref:'REF-DEMO-002',time:profitFixtureTimeLabel({hoursAgo:3}),instrument:'BTC/USD',direction:'FALL',amount:'Rp 25.000',entry:'96.420,00',expiry:'96.450,00',duration:'5 menit',payout:'85% · contoh',result:'−Rp 25.000',status:'LOSS · CONTOH',positive:false},
+  {ref:'REF-DEMO-003',time:profitFixtureTimeLabel({daysAgo:1}),instrument:'GOLD/USD',direction:'RISE',amount:'Rp 100.000',entry:'2.650,00',expiry:'2.651,20',duration:'15 menit',payout:'85% · contoh',result:'+Rp 85.000',status:'WIN · CONTOH',positive:true}
  ];
  const mobileCards=rows.map(function(row){
   return '<article class="biner-result-card"><header class="biner-result-card-head"><div><b>'+esc(row.ref)+'</b><small>'+esc(row.time)+'</small></div><span class="biner-result-status '+(row.positive?'positive':'negative')+'">'+esc(row.status)+'</span></header>'+
@@ -3802,10 +3821,11 @@ function resultsView(){
  '<div class="biner-member-actions"><button type="button" data-page="profit">Dashboard Profit</button><button type="button" data-page="sim-wallet">Dompet Simulasi</button><button type="button" data-page="help">Bantuan</button></div></div>';
 }
 function simWalletView(){
+ const wallet=simulatorSampleWalletSummary();
  return '<div class="biner-member-page">'+memberPrototypeHeader('MEMBER AREA / VIRTUAL WALLET','Dompet Simulasi IDR','Saldo dan aktivitas virtual khusus rancangan simulasi Stage 1.')+memberPrototypeNotice('Ini adalah dompet virtual contoh. Nilai tidak dapat disetor, ditarik, ditransfer, atau ditukar dan tidak memiliki nilai ekonomi. Tidak terhubung ke wallet akun lama.')+
- '<section class="biner-wallet-hero"><small>ESTIMASI SALDO VIRTUAL</small><strong>Rp 12.500.000</strong><span>DATA CONTOH · IDR SIMULASI</span><div><span>Tersedia <b>Rp 12.350.000</b></span><span>Tertahan <b>Rp 150.000</b></span></div></section>'+
- '<section class="biner-metric-grid"><article class="biner-metric-card"><small>Alokasi awal virtual</small><strong>Rp 12.500.000</strong><em>Contoh awal</em></article><article class="biner-metric-card"><small>Nilai kontrak</small><strong>Rp 150.000</strong><em>Contoh tertahan</em></article><article class="biner-metric-card"><small>Profit bersih</small><strong>+Rp 984.500</strong><em>Data contoh 30 hari</em></article><article class="biner-metric-card"><small>Wallet engine</small><strong>NONAKTIF</strong><em>Belum diimplementasikan</em></article></section>'+
- '<section class="biner-panel"><div class="biner-panel-head"><div><h2>Aktivitas Dompet</h2><p>Contoh ledger virtual</p></div><span class="biner-status-chip">DATA CONTOH</span></div><div class="biner-prototype-table-wrap"><table class="biner-prototype-table"><thead><tr><th>Waktu</th><th>Aktivitas</th><th>Masuk</th><th>Keluar</th><th>Saldo</th></tr></thead><tbody><tr><td>09 Des 2026 · 09:00</td><td>Saldo awal virtual</td><td>Rp 12.500.000</td><td>—</td><td>Rp 12.500.000</td></tr><tr><td>09 Des 2026 · 14:32</td><td>Kontrak DEMO-OPEN-001</td><td>—</td><td>Rp 50.000</td><td>Rp 12.450.000</td></tr><tr><td>09 Des 2026 · 14:33</td><td>Hasil kontrak DEMO-OPEN-001</td><td>Rp 92.500</td><td>—</td><td>Rp 12.542.500</td></tr><tr><td>09 Des 2026 · 13:58</td><td>Kontrak DEMO-OPEN-002</td><td>—</td><td>Rp 25.000</td><td>Rp 12.517.500</td></tr></tbody></table></div></section>'+
+ '<section class="biner-wallet-hero"><small>ESTIMASI SALDO VIRTUAL</small><strong>'+simulatorSampleFormatIdr(wallet.total)+'</strong><span>DATA CONTOH · IDR SIMULASI</span><div><span>Tersedia <b>'+simulatorSampleFormatIdr(wallet.available)+'</b></span><span>Tertahan <b>'+simulatorSampleFormatIdr(wallet.locked)+'</b></span></div></section>'+
+ '<section class="biner-metric-grid"><article class="biner-metric-card"><small>Alokasi awal virtual</small><strong>'+simulatorSampleFormatIdr(wallet.initial)+'</strong><em>Contoh awal</em></article><article class="biner-metric-card"><small>Nilai kontrak aktif</small><strong>'+simulatorSampleFormatIdr(wallet.locked)+'</strong><em>2 kontrak · contoh</em></article><article class="biner-metric-card"><small>Profit bersih</small><strong>'+simulatorSampleFormatIdr(wallet.pnl,true)+'</strong><em>Data contoh 30 hari</em></article><article class="biner-metric-card"><small>Wallet engine</small><strong>NONAKTIF</strong><em>Belum diimplementasikan</em></article></section>'+
+ '<section class="biner-panel"><div class="biner-panel-head"><div><h2>Aktivitas Dompet</h2><p>Contoh ledger virtual · saldo tersedia setelah setiap baris</p></div><span class="biner-status-chip">DATA CONTOH</span></div><div class="biner-prototype-table-wrap"><table class="biner-prototype-table"><thead><tr><th>Waktu</th><th>Aktivitas</th><th>Masuk</th><th>Keluar</th><th>Saldo Tersedia</th></tr></thead><tbody><tr><td>Saldo awal</td><td>Alokasi virtual</td><td>'+simulatorSampleFormatIdr(wallet.initial)+'</td><td>—</td><td>'+simulatorSampleFormatIdr(wallet.initial)+'</td></tr><tr><td>'+profitFixtureTimeLabel({hoursAgo:3})+'</td><td>Penyelesaian REF-DEMO-002 · LOSS</td><td>—</td><td>Rp 25.000</td><td>Rp 12.475.000</td></tr><tr><td>'+profitFixtureTimeLabel({hoursAgo:1})+'</td><td>Reservasi REF-DEMO-001</td><td>—</td><td>Rp 50.000</td><td>Rp 12.425.000</td></tr><tr><td>'+profitFixtureTimeLabel({hoursAgo:1})+'</td><td>Hasil REF-DEMO-001 · WIN</td><td>Rp 92.500</td><td>—</td><td>Rp 12.517.500</td></tr><tr><td>30 hari · agregat</td><td>Hasil kontrak lainnya</td><td>Rp 180.000</td><td>—</td><td>'+simulatorSampleFormatIdr(wallet.total)+'</td></tr><tr><td>Hari ini</td><td>Reservasi DEMO-OPEN-001</td><td>—</td><td>Rp 50.000</td><td>Rp 12.647.500</td></tr><tr><td>Hari ini</td><td>Reservasi DEMO-OPEN-002</td><td>—</td><td>Rp 25.000</td><td>'+simulatorSampleFormatIdr(wallet.available)+'</td></tr></tbody></table></div></section>'+
  '<div class="biner-member-actions"><button type="button" data-page="contracts">Kontrak Aktif</button><button type="button" data-page="results">Hasil / Results</button><button type="button" data-page="help">Pusat Bantuan</button></div></div>';
 }
 function helpView(){
