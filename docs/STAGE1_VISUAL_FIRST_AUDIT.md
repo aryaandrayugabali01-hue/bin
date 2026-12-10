@@ -206,3 +206,33 @@ Perbaikan source:
 Batas operasional:
 - `ADMIN_USERNAME` berhasil tersimpan pada Cloudflare Worker Secrets dengan nama login `bineradmin`. `ADMIN_PASSWORD` belum berhasil disimpan karena penulisan nilai password ditolak oleh pemeriksaan keamanan alat. Tidak ada password produksi yang dibaca atau direkayasa dari konfigurasi yang sudah ada.
 - Karena Secret Admin belum tersedia, login Admin produksi dan dashboard sesudah autentikasi belum dapat diuji. Admin page tersedia; akun produksi aktif belum tersedia.
+
+
+## 13. Penyelesaian UI terautentikasi Tahap 1 — 10 Desember 2026
+
+### Perubahan Admin setelah login
+PR #14, `BINER Stage 1: complete authenticated Member and Admin UI`, telah digabung ke `main` pada commit `952376b941b375f81610318be745192129b19b94`.
+
+- Dashboard Admin menampilkan ringkasan simulator, status policy pratinjau, batch, kontrak aktif/selesai, dan pemisahan tegas dari operasional wallet akun lama.
+- Navigasi utama Admin dipusatkan pada Ringkasan, Anggota, Monitor Kontrak, dan Winrate Control. Deposit, withdrawal, trading, wallet adjustment, rekening, undangan, MOU, dan konfigurasi sekunder tetap berada di menu Lainnya.
+- Winrate Analytics membedakan target policy dengan winrate aktual dan menyajikan perbandingan contoh menurut periode, instrumen, serta durasi.
+- Monitor Kontrak menampilkan Contract ID, instrumen, durasi, Batch ID, Policy Version, status, dan hasil.
+- Risk Management menampilkan rancangan batas eksposur, nilai dan jumlah kontrak aktif, cooldown, durasi sesi, scope, serta auto-pause.
+- Audit Log menampilkan waktu, Admin, tindakan, scope, nilai sebelum/sesudah, alasan, dan Policy Version.
+- Satuan Ukuran Batch diperjelas sebagai jumlah kontrak. Pratinjau menampilkan jumlah menang hasil pembulatan terdekat dan jumlah kalah sebagai sisa batch.
+
+Seluruh angka, filter Analytics, monitor, risk, dan log pada UI Tahap 1 tetap merupakan fixture/contoh. Winrate Control belum tersimpan, belum mengubah outcome, dan tombol Simpan/Aktifkan/Jeda tetap nonaktif. Tidak ada perubahan API transaksi, wallet, saldo, ledger, settlement, callback pembayaran, skema/data D1, binding, atau kredensial.
+
+### Validasi source dan batas publik
+- GitHub Actions PR #14, run #262 `48486635523`: source packing sukses, validasi sintaks sukses, **342/342 tes lulus**, 0 gagal, 0 skipped.
+- Tiga file publik/infrastruktur dibandingkan langsung dengan `main` sebelum merge dan identik: `src/public-shell.js`, `src/legal-pages.js`, dan `src/index.js`.
+- Pada `src/ui.js`, fungsi `publicLandingView()`, `authView()`, serta seluruh stylesheet aplikasi sebelum blok baru Admin identik dengan baseline `main`.
+- File yang berubah pada PR #14: `src/ui.js`, `tests/stage1-visual-first.test.mjs`, dan `tests/trade-ui-regression.test.mjs`.
+- Tidak ada perubahan landing, Login/Registrasi, Privacy Policy, Terms, Google OAuth, maupun layout/header/footer publik.
+
+### Status deployment dan gerbang visual
+- Merge PR #14 berhasil. Pada pemeriksaan Cloudflare setelah merge, deployment Worker terbaru masih deployment `ea5518c6-1fd3-4d0a-a7dd-1263ff219c4a`, version `53345b9c-0c19-4436-88d9-59976cab870f` (version 43, traffic 100%). Belum ada bukti versi baru pasca-merge pada saat pencatatan.
+- Binding `DB` tetap memakai D1 existing `biner-db`. Tidak ada D1 write atau migration.
+- Visual Member terautentikasi pada perangkat pemilik dan visual Admin terautentikasi pada viewport 360/390/430 px serta desktop belum seluruhnya dibuktikan. Screenshot simulasi/test fixture bukan bukti login produksi.
+- Secret `ADMIN_PASSWORD` masih belum terpasang pada Worker ketika audit sebelumnya dilakukan; kredensial produksi tidak dibaca atau dibuat selama pekerjaan ini.
+- Tahap 1 belum boleh dinyatakan final diterima dan Tahap 2 tetap belum dimulai sampai deployment pasca-merge dan gerbang visual Member/Admin terautentikasi dapat dibuktikan.
