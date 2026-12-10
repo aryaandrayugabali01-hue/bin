@@ -483,15 +483,13 @@ test('Admin simulator layout is responsive and its new visual rules stay scoped 
 
 
 test('Nested Member pages keep a meaningful active bottom-navigation destination', () => {
-  for (const [page,tab] of [
-    ['home','home'], ['results','results'], ['contracts','results'],
-    ['trade','trade'], ['legacy-trade','trade'], ['profile','profile'],
-    ['account-settings','profile'], ['sim-wallet','profile'], ['profit','profile'],
-    ['help','profile'], ['messages','profile'], ['transactions','profile'],
-    ['deposit','profile'], ['withdraw','profile'], ['exchange','profile'], ['mou','profile']
-  ]) {
-    assert.match(ui, new RegExp("if\\(route==='" + page + "'\\) return '" + tab + "'|" + (page==='home'?'return \\'home\\'':"")));
+  const helper = blockBetween(ui, 'function memberNavTarget(page){', 'function render(){');
+  assert.match(helper, /route==='trade'\|\|route==='legacy-trade'\)return 'trade'/);
+  assert.match(helper, /route==='results'\|\|route==='contracts'\)return 'results'/);
+  for (const page of ['profile','account-settings','sim-wallet','profit','help','messages','transactions','deposit','withdraw','exchange','mou']) {
+    assert.ok(helper.includes("'" + page + "'"), 'missing profile-tab route ' + page);
   }
+  assert.match(helper, /return 'home'/);
   assert.match(ui, /function memberNavTarget\(page\)/);
   assert.match(ui, /setAttribute\('aria-current','page'\)/);
   assert.match(ui, /removeAttribute\('aria-current'\)/);
