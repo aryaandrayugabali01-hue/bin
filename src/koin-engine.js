@@ -223,6 +223,83 @@ async function adminAudit(db){
  const sql="SELECT a.*,actor.display_name AS actor_name,target.display_name AS target_name FROM koin_policy_audit a LEFT JOIN users actor ON actor.id=a.actor_user_id LEFT JOIN users target ON target.id=a.target_user_id ORDER BY a.created_at DESC LIMIT 200";
  const r=await db.prepare(sql).all();return r.results||[];
 }
+async function ownerKoinAccounts(db){
+ const rows=await db.prepare(`
+  SELECT u.id,u.display_name,u.phone,u.email,u.status,
+    COALESCE(w.available_units,0) AS available_units,
+    COALESCE(w.locked_units,0) AS locked_units,
+    a.delta_available_units AS initial_allocation_units,
+    a.created_at AS provisioned_at,
+    a.reason AS provision_reason,
+    actor.display_name AS provisioned_by
+  FROM users u
+  LEFT JOIN koin_wallets w ON w.user_id=u.id
+  LEFT JOIN koin_ledger a ON a.user_id=u.id AND a.event_type='INITIAL_ALLOCATION'
+  LEFT JOIN users actor ON actor.id=a.actor_user_id
+  WHERE u.role='user'
+  ORDER BY u.created_at DESC,u.id
+  LIMIT 200
+ `).all();
+ return (rows.results||[]).map(row=>({
+  userId:row.id,displayName:row.display_name,phone:row.phone||'',email:row.email,
+  status:row.status,provisioned:row.initial_allocation_units!==null&&row.initial_allocation_units!==undefined,
+  initialAllocationUnits:row.initial_allocation_units===null||row.initial_allocation_units===undefined?null:Number(row.initial_allocation_units),
+  initialAllocation:row.initial_allocation_units===null||row.initial_allocation_units===undefined?null:formatKoinUnits(row.initial_allocation_units),
+  provisionedAt:row.provisioned_at||null,provisionedBy:row.provisioned_by||null,
+  provisionReason:row.provision_reason||null,
+  wallet:{available:formatKoinUnits(Number(row.available_units||0)),locked:formatKoinUnits(Number(row.locked_units||0))}
+ }));
+}
+async function ownerKoinProvision(db,owner,body,request){
+ const userId=String(body.userId||body.user_id||'').trim();
+ if(!userId)throw Object.assign(new Error('Pilih satu akun Member untuk alokasi awal.'),{status:400,code:'KOIN_TARGET_REQUIRED'});
+ const amountUnits=parseKoinUnits(body.amount??body.initialAllocation??body.initial_allocation);
+ const reason=String(body.reason||'').trim();
+ if(reason.length<5||reason.length>1000)throw Object.assign(new Error('Alasan alokasi wajib 5 sampai 1000 karakter.'),{status:400,code:'KOIN_PROVISION_REASON_REQUIRED'});
+ const requestId=String(request.headers.get('Idempotency-Key')||body.requestId||body.idempotencyKey||'').trim();
+ if(requestId.length<8||requestId.length>128||!/^[A-Za-z0-9._:-]+$/.test(requestId))throw Object.assign(new Error('Idempotency-Key alokasi wajib 8 sampai 128 karakter.'),{status:400,code:'KOIN_PROVISION_IDEMPOTENCY_REQUIRED'});
+ const requestHash=await hashText(JSON.stringify({userId,amountUnits,reason}));
+ const existingRequest=await db.prepare("SELECT * FROM koin_ledger WHERE request_id=? AND event_type='INITIAL_ALLOCATION' LIMIT 1").bind(requestId).first();
+ if(existingRequest){
+  let metadata={};try{metadata=JSON.parse(existingRequest.metadata_json||'{}')}catch{}
+  if(metadata.requestHash!==requestHash)throw Object.assign(new Error('Idempotency-Key sudah digunakan untuk alokasi berbeda.'),{status:409,code:'KOIN_PROVISION_IDEMPOTENCY_CONFLICT'});
+  return {ok:true,replayed:true,allocation:{id:existingRequest.id,userId:existingRequest.user_id,amount:formatKoinUnits(existingRequest.delta_available_units),createdAt:existingRequest.created_at,reason:existingRequest.reason},wallet:await walletSnapshot(db,existingRequest.user_id)};
+ }
+ const target=await db.prepare("SELECT id FROM users WHERE id=? AND role='user' AND status='ACTIVE' LIMIT 1").bind(userId).first();
+ if(!target)throw Object.assign(new Error('Akun Member aktif tidak ditemukan.'),{status:404,code:'KOIN_TARGET_USER_NOT_FOUND'});
+ const previous=await db.prepare("SELECT id FROM koin_ledger WHERE user_id=? AND event_type='INITIAL_ALLOCATION' LIMIT 1").bind(userId).first();
+ if(previous)throw Object.assign(new Error('Alokasi awal untuk akun ini sudah tercatat dan tidak dapat diulang.'),{status:409,code:'KOIN_ALREADY_PROVISIONED'});
+ const id=crypto.randomUUID(),at=nowIso();
+ try{
+  await db.prepare(`INSERT INTO koin_ledger(
+    id,user_id,round_id,event_type,delta_available_units,delta_locked_units,
+    event_key,metadata_json,created_at,actor_user_id,reason,request_id
+  ) VALUES(?,?,NULL,'INITIAL_ALLOCATION',?,0,?,?,?,?,?,?)`).bind(
+   id,userId,amountUnits,'initial-allocation:'+userId,
+   JSON.stringify({source:'OWNER_INITIAL_ALLOCATION',requestHash}),at,owner.id,reason,requestId
+  ).run();
+ }catch(error){
+  const raced=await db.prepare("SELECT * FROM koin_ledger WHERE user_id=? AND event_type='INITIAL_ALLOCATION' LIMIT 1").bind(userId).first();
+  if(raced)throw Object.assign(new Error('Alokasi awal akun ini sudah diproses.'),{status:409,code:'KOIN_ALREADY_PROVISIONED'});
+  throw error;
+ }
+ return {ok:true,replayed:false,allocation:{id,userId,amount:formatKoinUnits(amountUnits),createdAt:at,reason},wallet:await walletSnapshot(db,userId)};
+}
+export async function handleOwnerKoinApi(request,env,user,path){
+ const method=request.method.toUpperCase(),db=env.DB;
+ if(user.role!=='owner')return fail('Provisioning Koin hanya dapat dilakukan Owner.',403,'ROLE_FORBIDDEN');
+ try{
+  if(method==='GET'&&path==='/api/owner/koin/accounts')return json({ok:true,accounts:await ownerKoinAccounts(db)});
+  if(method==='POST'&&path==='/api/owner/koin/provision'){
+   const body=await request.json(),result=await ownerKoinProvision(db,user,body,request);
+   return json(result,result.replayed?200:201);
+  }
+  return fail('Endpoint provisioning Koin tidak ditemukan.',404,'NOT_FOUND');
+ }catch(error){
+  return fail(error.message||'Provisioning Koin tidak dapat diproses.',Number(error.status)||500,error.code||'KOIN_PROVISION_FAILED');
+ }
+}
+
 export async function handleMemberKoinApi(request,env,user,path){
  const method=request.method.toUpperCase(),db=env.DB,url=new URL(request.url);
  if(user.role!=='user')return fail('Endpoint Koin Member hanya untuk akun pemain.',403,'ROLE_FORBIDDEN');
