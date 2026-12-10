@@ -199,9 +199,9 @@ test('Open Contracts, Results, Simulated Wallet and Help are sample-only pages w
     assert.equal(page.includes('api('), false, name + ' must not call production APIs');
   }
   assert.match(contracts, /DEMO-OPEN-001/);
-  assert.match(contracts, /Harga Masuk/);
+  assert.match(contracts, /Referensi Pasar Awal/);
   assert.match(contracts, /Sisa Waktu/);
-  assert.match(results, /Harga Ekspirasi/);
+  assert.match(results, /Referensi Pasar Akhir/);
   assert.match(results, /REF-DEMO-001/);
   assert.match(results, /Payout/);
   assert.match(results, /Durasi/);
@@ -339,7 +339,7 @@ test('Official BINER wide wordmark is contained without cropping in the shared m
 
 test('Results provides complete stacked mobile cards while preserving the detailed desktop history table', () => {
   const results = blockBetween(ui, 'function resultsView(){', 'function simWalletView(){');
-  for (const field of ['biner-results-mobile','biner-results-desktop','Harga Masuk','Harga Ekspirasi','Durasi','Payout','DATA CONTOH']) {
+  for (const field of ['biner-results-mobile','biner-results-desktop','Referensi Pasar Awal','Referensi Pasar Akhir','Durasi','Payout','DATA CONTOH']) {
     assert.ok(results.includes(field), 'missing responsive Results field: ' + field);
   }
   assert.ok(results.includes('REF-DEMO-001'));
