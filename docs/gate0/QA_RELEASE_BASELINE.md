@@ -115,3 +115,13 @@ Coverage status after full review of the relevant runtime suites:
 Nine read-only source assertions against current main passed (9/9), including confirmation of session-derived identity, Owner bootstrap route mismatch, same-origin-only API transport, absence of Koin endpoints and package script inventory. These are static assertions, not a Node test run.
 
 A fresh local clone/test run could not be started because the execution container could not resolve github.com. Latest main CI #319 remains the available suite evidence (370/370 passed); no new audit-branch test execution is claimed. Public browser smoke, screenshots, D1 restore drill and Worker rollback drill remain BELUM DIKETAHUI.
+
+
+## QA refresh — 2026-12-11T06:24:41+07:00
+
+- Latest main workflow remains Biner CI #319, run ID 48618574693, SHA db34a2608b48de7ac52a9d8d8c442a1dfd12feb1, completed success. Its recorded test summary is 370 passed, 0 failed.
+- Fourteen fresh static source assertions passed 14/14; these do not replace npm run check or npm test.
+- No fresh local npm command was executed because no checked-out working tree/dependency installation exists in this runtime. No local test pass is claimed.
+- No separate build/lint/typecheck script exists in package.json.
+- Production public HTTP/screenshots, authenticated A/B coverage beyond notifications, D1 restore drill, and Worker rollback drill remain BELUM DIKETAHUI.
+- No audit-branch commit was merged or deployed; CI #319 is evidence for main only.
