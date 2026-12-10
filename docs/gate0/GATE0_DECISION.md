@@ -1,0 +1,68 @@
+# Gate 0 Decision Matrix
+
+**Decision:** **NO-GO** for functional Koin round integration, balance/ledger mutation, outcome engine, schema changes, provisioning or production migrations.  
+**Reason:** multiple critical requirements are either absent from the active Worker/D1 or have not yet been evidenced.  
+**Baseline:** main `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`; Worker active version ID `921bb7a3-0e26-43e5-8f6b-85911d1364c7`; D1 `biner-db`.
+
+## Gate 0 matrix
+
+| Gate area | Evidence | Status |
+|---|---|---|
+| Package identity and precedence | ZIP name and SHA-256 verified; root README is highest authority | PASS |
+| Repo/branch/commit identity | Main SHA and audit branch captured | PASS |
+| Worker/D1 binding | Worker diagram confirms `biner`, custom domain, 100% traffic, DB binding/UUID | PASS |
+| D1 schema/applied migrations | Full sqlite_master table inventory and 22 migrations inspected read-only | PARTIAL (Koin schema absent; legacy schema mapped) |
+| D1 data/ledger invariants | Query reports zero legacy wallet units and zero ledger/positions/deposit/withdrawal rows; SELECT meta no writes | PARTIAL (future Koin model unknown) |
+| Public route inventory | Source routes listed | PARTIAL |
+| Public HTTP smoke + screenshot baseline | Browser/HTTP status and screenshot/DPR/hash unavailable | NO-GO |
+| Nine Member artboard route map | All nine source view functions mapped | PARTIAL (visual states/API mapping incomplete) |
+| Worker API inventory | Current legacy API routes mapped at source level | PARTIAL (full schemas/external consumers/CORS details not captured) |
+| Koin round API | Not found in inspected active Worker | NO-GO |
+| Koin balance/ledger/reservation | No Koin schema/API found | NO-GO |
+| Admin Global/Per User policy | No active policy resolver/schema/API found; UI is local preview | NO-GO |
+| Probability/Batch Quota engine | No active Koin engine found | NO-GO |
+| Immutable policy snapshot | No Koin round snapshot found | NO-GO |
+| Server-side MENANG/KALAH outcome | No active Koin outcome/settlement found | NO-GO |
+| Market Reference mapping | Existing providers cover legacy symbols; EUR/USD and 30m missing; XAU is PAXG proxy | PARTIAL |
+| Auth/session basics | Session and role gates confirmed in source | PARTIAL |
+| A/B ownership tampering | Not tested for every resource; no Koin resources exist | NO-GO |
+| Owner initialization | No Owner account/owner_guard row; bootstrap secret presence unknown | NO-GO |
+| QA/CI | Latest main CI #319 success; visual/smoke/restore drill incomplete | PARTIAL |
+| Backup/restore/rollback | No verified D1 restore or rollback drill evidence | NO-GO |
+
+## Critical blockers
+
+1. No Koin round or result API/table. Current Koin Arena confirm is disabled; rounds/log/stats/Tas Koin are empty placeholders.
+2. Production D1 is still legacy finance/trading schema: wallets, ledger, deposit/withdrawal, exchange and positions. Current balances and ledger are zero, but old handlers remain in Worker source.
+3. Legacy API still exposes authenticated IDR deposit/withdrawal, asset exchange, market-priced LONG/SHORT trading, and Admin-controlled manual position settlement. These are not Koin game APIs and require a deliberate isolation/surface review before any Koin feature integration.
+4. No active Koin Admin Global/Per User policy resolver, PROBABILITY/BATCH_QUOTA engine, policy version, effective schedule, batch isolation, immutable round snapshot or MENANG/KALAH server outcome.
+5. Public baseline HTTP/screenshot/DPR/visual comparison is incomplete.
+6. Full account A/B resource-ID tampering matrix is not executed; no Owner account is provisioned and bootstrap secret state is unknown.
+7. Market feed lacks direct EUR/USD, direct XAU/USD and 30m interval; market UI is currently placeholder and must remain visual-only.
+8. D1 backup/restore and Worker rollback drill have not been verified.
+
+## Gate 0 safety decision
+
+Remain Gate 0 NO-GO. No implementation round endpoint, Koin balance, ledger, reservation, settlement, winrate engine, migration, provisioning or production deployment may begin until each critical item has source/deployment evidence and this matrix is updated to GO.
+
+Approved next actions within Gate 0:
+- Complete public route smoke/screenshot baseline at recorded viewports without changing public pages.
+- Finish frontend per-artboard data/control/state/CSS/coverage map.
+- Finish request/response schema, CORS, external-consumer and role/ownership matrix for every legacy API.
+- Inspect all source modules for Koin outcome/admin policy symbols and confirm negative findings.
+- Complete A/B ownership tests with non-production QA account/session fixtures where possible; do not create production users.
+- Verify secret names only and establish backup/rollback documentation without executing destructive changes.
+- Maintain progress ledger in this folder and continue hourly from the first incomplete checklist item.
+
+## Change statement for this Gate 0 report
+
+- Public pages/auth pages: NOT changed.
+- Production Worker/source: NOT changed.
+- Production D1 schema/data: NOT changed.
+- Wallet balances: NOT changed.
+- Ledger: NOT changed.
+- Positions/rounds/settlements: NOT changed.
+- Users/Admin/Owner provisioning: NOT changed.
+- New infrastructure: none.
+
+**Next exact Gate 0 item:** complete full endpoint-by-endpoint API contract and account-ownership review (including the remaining Admin/Owner write routes), then update this matrix; public screenshot capture remains a separate open blocker.
