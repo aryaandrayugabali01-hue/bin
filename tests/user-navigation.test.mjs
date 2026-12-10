@@ -10,9 +10,9 @@ function blockBetween(source, start, end) {
 }
 
 test('Member bottom navigation has four primary destinations in game mode order', () => {
-  const match = APP_HTML.match(/<nav id="bottom" class="bottom" aria-label="Navigasi utama">[\\s\\S]*?<\\/nav>/);
+  const match = APP_HTML.match(/<nav id="bottom" class="bottom" aria-label="Navigasi utama">[\s\S]*?<\/nav>/);
   assert.ok(match, 'Member bottom navigation must exist');
-  const entries = Array.from(match[0].matchAll(/data-nav="([^"]+)"[\\s\\S]*?<span>([^<]+)<\\/span>/g), item => [item[1], item[2]]);
+  const entries = Array.from(match[0].matchAll(/data-nav="([^"]+)"[\s\S]*?<span>([^<]+)<\/span>/g), item => [item[1], item[2]]);
   assert.deepEqual(entries, [
     ['home', 'Beranda'],
     ['results', 'Log'],
@@ -20,17 +20,17 @@ test('Member bottom navigation has four primary destinations in game mode order'
     ['profile', 'Profil']
   ]);
   assert.equal((match[0].match(/class="navbtn/g) || []).length, 4);
-  assert.match(APP_HTML, /grid-template-columns:repeat\\(4,minmax\\(0,1fr)\\)!important/);
+  assert.ok(APP_HTML.includes('grid-template-columns:repeat(4,minmax(0,1fr))!important'));
 });
 
 test('Tas Koin and other secondary pages do not occupy a primary bottom tab', () => {
   const helper = blockBetween(APP_HTML, 'function memberNavTarget(page){', 'function render(){');
-  assert.match(helper, /if\\(\\['home','results','trade','profile'\\]\\.includes\\(route\\)\\)return route/);
-  assert.match(helper, /if\\(route==='account-settings'\\)return 'profile'/);
-  assert.match(helper, /return ''/);
-  const nav = APP_HTML.match(/<nav id="bottom" class="bottom" aria-label="Navigasi utama">[\\s\\S]*?<\\/nav>/)?.[0] || '';
+  assert.ok(helper.includes("if(['home','results','trade','profile'].includes(route))return route;"));
+  assert.ok(helper.includes("if(route==='account-settings')return 'profile';"));
+  assert.ok(helper.includes("return '';"));
+  const nav = APP_HTML.match(/<nav id="bottom" class="bottom" aria-label="Navigasi utama">[\s\S]*?<\/nav>/)?.[0] || '';
   assert.doesNotMatch(nav, /data-nav="sim-wallet"/);
-  assert.match(APP_HTML, /'sim-wallet':simWalletView/);
+  assert.ok(APP_HTML.includes("'sim-wallet':simWalletView"));
 });
 
 test('Member drawer follows the nine game-mode destinations and hides legacy money routes', () => {
@@ -47,33 +47,34 @@ test('Member drawer follows the nine game-mode destinations and hides legacy mon
     "['help','?','Pusat Bantuan']"
   ]) assert.ok(userMenu.includes(entry), 'missing Member destination ' + entry);
   assert.doesNotMatch(userMenu, /legacy-trade|transactions|deposit|withdraw|exchange/);
-  assert.match(APP_HTML, /'sim-wallet':simWalletView/);
-  assert.match(APP_HTML, /help:helpView/);
+  assert.ok(APP_HTML.includes("'sim-wallet':simWalletView"));
+  assert.ok(APP_HTML.includes("help:helpView"));
 });
 
 test('Notifikasi opens the existing paginated inbox and preserves read actions', () => {
-  assert.match(APP_HTML, /function notificationListHtml\\(inbox=false\\)/);
-  assert.match(APP_HTML, /function messagesView\\(\\)/);
-  assert.match(APP_HTML, /messages:messagesView/);
-  assert.match(APP_HTML, /<h1>Notifikasi<\\/h1>/);
-  assert.match(APP_HTML, /nx-message-inbox/);
-  assert.match(APP_HTML, /if\\(state\\.page==='messages'\\)\\{state\\.notificationsOpen=false;await pollUserNotifications\\(\\);render\\(\\)\\}/);
-  assert.match(APP_HTML, /const fromMessages=state\\.page==='messages'/);
-  assert.match(APP_HTML, /data-notification-read=/);
-  assert.match(APP_HTML, /data-notifications-read-all/);
+  assert.ok(APP_HTML.includes('function notificationListHtml(inbox=false)'));
+  assert.ok(APP_HTML.includes('function messagesView()'));
+  assert.ok(APP_HTML.includes('messages:messagesView'));
+  assert.ok(APP_HTML.includes('<h1>Notifikasi</h1>'));
+  assert.ok(APP_HTML.includes('nx-message-inbox'));
+  assert.ok(APP_HTML.includes("if(state.page==='messages'){state.notificationsOpen=false;await pollUserNotifications();render()}"));
+  assert.ok(APP_HTML.includes("const fromMessages=state.page==='messages'"));
+  assert.ok(APP_HTML.includes('data-notification-read='));
+  assert.ok(APP_HTML.includes('data-notifications-read-all'));
 });
 
 test('Member secondary pages have a working back-stack control', () => {
-  assert.match(APP_HTML, /function memberNavigate\\(page\\)/);
-  assert.match(APP_HTML, /function memberBack\\(\\)/);
-  assert.match(APP_HTML, /function memberBackControl\\(\\)/);
-  assert.match(APP_HTML, /data-member-back/);
-  assert.match(APP_HTML, /state\\.memberBackStack=stack\\.slice\\(-12\\)/);
-  assert.match(APP_HTML, /if\\(b\\.hasAttribute\\('data-member-back'\\)\\)\\{memberBack\\(\\);render\\(\\);return\\}/);
+  assert.ok(APP_HTML.includes('function memberNavigate(page)'));
+  assert.ok(APP_HTML.includes('function memberBack()'));
+  assert.ok(APP_HTML.includes('function memberBackControl()'));
+  assert.ok(APP_HTML.includes('data-member-back'));
+  assert.ok(APP_HTML.includes('state.memberBackStack=stack.slice(-12)'));
+  assert.ok(APP_HTML.includes("if(b.hasAttribute('data-member-back')){memberBack();render();return}"));
 });
+
 test('Member inbox is independent from MOU links and never renders MOU notification actions', () => {
   assert.doesNotMatch(APP_HTML, /data-notification-mou=/);
-  assert.match(APP_HTML, /visibleNotifications=\\(state\\.notifications\\|\\|\\[\\]\\)\\.filter/);
+  assert.ok(APP_HTML.includes('visibleNotifications=(state.notifications||[]).filter'));
   assert.doesNotMatch(APP_HTML, /nx-mou-notification-action/);
-  assert.match(APP_HTML, /function messagesView\\(\\)/);
+  assert.ok(APP_HTML.includes('function messagesView()'));
 });
