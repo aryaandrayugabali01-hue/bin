@@ -6,6 +6,7 @@ import { isTradeQuoteWithinTolerance } from './trade-quote.js';
 import { STATIC_ASSETS_CORE } from './static-assets-core.js';
 import { STATIC_ASSETS_EXTRA } from './static-assets-extra.js';
 import { STATIC_ASSETS_BRAND } from './static-assets-brand.js';
+import { handleMemberKoinApi, handleAdminKoinApi, settleDueKoinRounds } from './koin-engine.js';
 
 const ASSETS = ['USDT', 'IDR', 'BTC', 'ETH', 'HT', 'TEST'];
 const LEVERAGE_OPTIONS = Object.freeze([5, 10, 20, 40, 80, 160]);
@@ -908,7 +909,7 @@ async function routeApi(request, env, ctx) {
   if (path === '/api/trade/open') path = '/api/trading/open';
   const method = request.method.toUpperCase();
 
-  if (path === '/api/dipay/callback') return await dipayCallback(request, env);
+  if (path === '/api/dipay/callback') return fail('Callback pembayaran lama telah dinonaktifkan; Koin tidak menggunakan pembayaran.', 410, 'LEGACY_PAYMENT_DISABLED');
 
   if (path === '/api/auth/google/start' && method === 'GET') {
     try { return await beginGoogleLogin(request, env); }
@@ -962,16 +963,13 @@ async function routeApi(request, env, ctx) {
 
   if (path === '/api/health' && method === 'GET') {
     const row = await env.DB.prepare('SELECT 1 AS ok').first();
-    return json({ ok: true, service: 'Biner', database: row?.ok === 1, mode: 'SANDBOX_TRADING', realExecution: false, integrations: dipayIntegrationStatus(env) });
+    return json({ ok: true, service: 'BINER', database: row?.ok === 1, mode: 'KOIN_INTERNAL_CLOSED_LOOP', paymentsEnabled: false });
   }
   if (path === '/api/config' && method === 'GET') {
-    return json({ ok: true, brand: 'BINER', app: 'Biner', assets: ASSETS, maxLeverage: 160, leverageOptions: LEVERAGE_OPTIONS, sandbox: true, realExecution: false, integrations: dipayIntegrationStatus(env) });
+    return json({ ok: true, brand: 'BINER', app: 'BINER v1.1', mode: 'KOIN_INTERNAL_CLOSED_LOOP', paymentsEnabled: false, marketReferenceOnly: true });
   }
   if (path === '/api/market' && method === 'GET') {
-    if (url.searchParams.get('rates') === 'exchange') {
-      try { return json({ ok: true, data: await getLiveUsdtIdrRate() }); }
-      catch (error) { return fail(error instanceof Error ? error.message : 'Kurs USDT/IDR live tidak tersedia.', Number(error?.status) || 503, error?.code || 'EXCHANGE_RATE_UNAVAILABLE'); }
-    }
+    if (url.searchParams.get('rates') === 'exchange') return fail('Endpoint kurs/penukaran lama tidak digunakan oleh BINER Koin.', 410, 'LEGACY_EXCHANGE_DISABLED');
     const requestedSymbol = String(url.searchParams.get('symbol') || '').trim().toUpperCase();
     if (requestedSymbol) {
       const interval = String(url.searchParams.get('interval') || '1m');
@@ -1091,6 +1089,13 @@ if (path === '/api/auth/logout' && method === 'POST') {
 
   const sessionName = path.startsWith('/api/admin/') ? 'biner_admin_session' : path.startsWith('/api/owner/') ? 'biner_owner_session' : 'biner_session';
   const user = await requireUser(request, env, sessionName);
+
+  if (path.startsWith('/api/koin/')) return await handleMemberKoinApi(request, env, user, path);
+
+  const legacyMemberPaths = ['/api/wallet','/api/transactions','/api/deposits','/api/withdrawals','/api/exchange'];
+  if (legacyMemberPaths.includes(path) || path.startsWith('/api/trading/') || path.startsWith('/api/trade/') || path.startsWith('/api/dipay/invoices')) {
+    return fail('Jalur transaksi lama telah dinonaktifkan. Gunakan sistem Koin internal BINER.', 410, 'LEGACY_MEMBER_API_DISABLED');
+  }
 
   if (path === '/api/dipay/invoices' && method === 'POST') {
     try { return await dipayCreateInvoice(env, await readJson(request), user, request); }
@@ -1505,6 +1510,11 @@ if (path === '/api/auth/logout' && method === 'POST') {
 
   if (path.startsWith('/api/admin/') || path.startsWith('/api/owner/')) {
     requireRole(user, path.startsWith('/api/admin/') ? ['admin'] : ['owner']);
+    if (path.startsWith('/api/admin/koin/')) return await handleAdminKoinApi(request, env, user, path);
+    const legacyAdminPaths = ['/api/admin/deposits','/api/admin/withdrawals','/api/admin/trades','/api/admin/positions','/api/admin/wallet/adjust','/api/admin/overview'];
+    if (legacyAdminPaths.includes(path) || path.startsWith('/api/admin/deposits/') || path.startsWith('/api/admin/withdrawals/') || path.startsWith('/api/admin/trades/') || path.startsWith('/api/admin/positions/')) {
+      return fail('Panel transaksi dan settlement lama telah dinonaktifkan pada BINER v1.1.', 410, 'LEGACY_ADMIN_API_DISABLED');
+    }
     if (path === '/api/owner/wallets' && method === 'GET') {
       const rows = await env.DB.prepare(`SELECT u.id AS user_id,u.display_name,u.phone,w.asset,w.available_units,w.locked_units,
         COALESCE(l.available_delta,0) AS ledger_available_units,COALESCE(l.locked_delta,0) AS ledger_locked_units,
@@ -2017,6 +2027,11 @@ if (path === '/api/auth/logout' && method === 'POST') {
 }
 
 export default {
+  async scheduled(controller, env, ctx) {
+    ctx.waitUntil(settleDueKoinRounds(env.DB, 50).catch(error => {
+      console.error('BINER scheduled Koin settlement pass failed', error?.stack || error);
+    }));
+  },
   async fetch(request, env, ctx) {
     try {
       const url = new URL(request.url);
