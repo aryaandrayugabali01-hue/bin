@@ -513,3 +513,18 @@ test('Virtual wallet labels the opening balance as an allocation rather than a d
   assert.doesNotMatch(wallet, /Deposit virtual/);
   assert.match(wallet, /tidak dapat disetor, ditarik, ditransfer, atau ditukar/);
 });
+
+
+test('Authenticated Admin console uses BINER v1.1 deep-navy surfaces at mobile and desktop without touching public styles', () => {
+  const start = ui.lastIndexOf('/* BINER v1.1 · authenticated Admin console dark navy alignment */');
+  const css = ui.slice(start, ui.indexOf('</style>', start));
+  assert.ok(start >= 0, 'authenticated Admin theme override is present');
+  for (const token of ['body:has(.nx-admin-console)', '#071629', 'color-scheme:dark', '.nx-admin-console .card', '#0d223a', '.nx-admin-console .biner-admin-prototype', '#f3f7fb']) {
+    assert.ok(css.includes(token), 'missing authenticated Admin theme token: ' + token);
+  }
+  assert.match(css, /@media\(max-width:760px\)/);
+  assert.match(css, /@media\(max-width:390px\)/);
+  assert.match(css, /@media\(min-width:761px\)/);
+  assert.equal(css.includes('.nx-public-landing'), false);
+  assert.equal(css.includes('body.landing-screen'), false);
+});
