@@ -104,3 +104,14 @@ Cloudflare Worker architecture and deployment were read again at approximately 0
 The live Worker binding inventory contains `DB`, Admin credentials, and Google OAuth credentials only. Owner login/bootstrap variables are absent. Public HTTP access remains unverified because the audit runtime cannot resolve `biner.my.id`; no HTTP status or screenshot is inferred.
 
 No public/auth page, production Worker, D1 schema/data, balance, ledger, position, round, settlement, user, session, or secret was changed. No migration, provisioning, backup/restore, or production deployment was performed by this audit update.
+
+
+## Execution refresh — 2026-12-11T06:24:41+07:00
+
+- Exact Library ZIP reopened and verified: BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip, SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; archive integrity passed (65 entries). Root README and active priority docs were reread; historical archive folder was excluded.
+- Current main remains db34a2608b48de7ac52a9d8d8c442a1dfd12feb1; audit branch before this update was 3758b67166fe195c991f57de188a8acfd407f930.
+- Cloudflare architecture snapshot fetched 2026-12-11T06:24:41.865+07:00: existing Worker biner, deployment 37de8b00-b381-4313-b99f-d1671c47bffd, active version 921bb7a3-0e26-43e5-8f6b-85911d1364c7 at 100%. Existing custom domain and D1 binding are confirmed by Cloudflare.
+- Fresh D1 read-only: biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485, 22 migrations, no Koin/round/winrate/policy/batch tables, no Owner/owner_guard records, system pause off. Every SELECT reports zero writes and changed_db=false.
+- Worker binding/secret-name inventory contains Admin and Google names plus DB only; Owner username/password/bootstrap key names are absent.
+- Source route sweep plus 14/14 static assertions passed. Public domain inspection remains inaccessible; HTTP/screenshot evidence is unknown.
+- No public/auth pages, main source, Worker deployment, D1, balances, ledger, sessions, users, rounds or settlements were changed.
