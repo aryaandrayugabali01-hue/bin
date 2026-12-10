@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
+import vm from 'node:vm';
 import { renderLegalPage } from '../src/legal-pages.js';
 
 const ui = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
@@ -80,6 +81,44 @@ test('Profit dashboard is registered and its fixture is clearly labelled as samp
   assert.match(profit, /biner-profit-chart/);
   assert.match(profit, /biner-profit-history/);
   assert.doesNotMatch(profit, /\bapi\s*\(/);
+});
+
+test('Member simulator sample balances and recent results reconcile with Profit fixtures', () => {
+  const fixtureMatch = ui.match(/const PROFIT_FIXTURE_ROWS=(\[[\s\S]*?\]);/);
+  assert.ok(fixtureMatch, 'profit fixture rows must remain a local literal');
+  const rows = vm.runInNewContext(fixtureMatch[1]);
+  const net30 = rows.reduce((sum, row) => sum + row.pnl, 0);
+  const todayPnl = rows.filter(row => Number.isFinite(row.hoursAgo)).reduce((sum, row) => sum + row.pnl, 0);
+  assert.equal(net30, 197500);
+  assert.equal(todayPnl, 17500);
+  const total = 12500000 + net30;
+  const locked = 75000;
+  const available = total - locked;
+  assert.equal(total, 12697500);
+  assert.equal(available, 12622500);
+
+  const home = blockBetween(ui, 'function homeView(){', 'function transactionsView(){');
+  assert.match(home, /simulatorSampleWalletSummary\(\)/);
+  assert.match(home, /simulatorSampleFormatIdr\(wallet\.todayPnl,true\)/);
+  assert.match(home, /REF-DEMO-001/);
+  assert.match(home, /REF-DEMO-002/);
+  assert.doesNotMatch(home, /DEMO-OPEN-001/);
+
+  const results = blockBetween(ui, 'function resultsView(){', 'function simWalletView(){');
+  assert.match(results, /profitFixtureTimeLabel/);
+
+  const wallet = blockBetween(ui, 'function simWalletView(){', 'function helpView(){');
+  assert.match(wallet, /simulatorSampleWalletSummary\(\)/);
+  assert.match(wallet, /Saldo Tersedia/);
+  assert.match(wallet, /wallet\.available/);
+  assert.match(wallet, /wallet\.locked/);
+  assert.match(wallet, /REF-DEMO-002 · LOSS/);
+  assert.match(wallet, /DEMO-OPEN-001/);
+  assert.match(wallet, /DEMO-OPEN-002/);
+
+  const metrics = blockBetween(ui, 'function profitMetricsMarkup(rows){', 'function profitHistoryMarkup');
+  assert.match(metrics, /simulatorSampleWalletSummary\(\)/);
+  assert.match(metrics, /wallet\.total/);
 });
 
 test('Rise/Fall workspace is a disabled prototype with no order API or wallet mutation', () => {
