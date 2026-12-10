@@ -622,6 +622,27 @@ test('Profit sample analytics use relative dates and exclude future fixture rows
   assert.doesNotMatch(filter, /2026-12-10/);
 });
 
+test('Profit period boundaries use the Asia/Jakarta calendar independently of device timezone', () => {
+  const start = ui.indexOf('function profitWibDate(now,daysAgo=0,hour=12){');
+  const end = ui.indexOf('function profitChartMarkup(rows){', start);
+  assert.ok(start >= 0 && end > start, 'WIB profit calendar helpers must exist');
+  const helpers = ui.slice(start, end);
+  class UtcDeviceDate extends Date {
+    getFullYear() { return this.getUTCFullYear(); }
+    getMonth() { return this.getUTCMonth(); }
+    getDate() { return this.getUTCDate(); }
+  }
+  const result = vm.runInNewContext(helpers + `
+    const now = new Date('2026-12-10T20:30:00.000Z');
+    ({
+      fixtureDate: profitFixtureDate({ daysAgo: 0 }, now).toISOString(),
+      todaySymbols: profitFilteredRows('today', 'all', now).map(row => row.symbol)
+    });
+  `, { Date: UtcDeviceDate, Intl });
+  assert.equal(result.fixtureDate, '2026-12-11T05:00:00.000Z');
+  assert.deepEqual(Array.from(result.todaySymbols), ['EUR/USD', 'BTC/USD']);
+});
+
 test('Winrate Control schedule defaults follow the current WIB date and preview timestamps are explicitly WIB', () => {
   const panels = blockBetween(ui, 'function adminStage1Panels(){', 'function updateWinratePreview(){');
   assert.match(panels, /const wibNow=new Date\(Date\.now\(\)\+7\*60\*60\*1000\)/);
