@@ -135,3 +135,17 @@ All `/api/owner/*` paths require `role='owner'`.
 - Koin create/list-active/history/result/balance/policy/outcome/settlement routes remain absent from inspected `src/index.js`.
 - Full JSON request/response schemas, external API clients, every field validation and live CORS behavior remain BELUM DIKETAHUI where not explicitly recorded above. Do not infer them from UI or route names.
 - These are source inspection findings only; no authenticated Admin/Owner write endpoint was invoked.
+
+
+## Additional public auth, session and pause behavior — source review
+
+- `POST /api/auth/register`: public; reads phone, optional email, password and displayName. Phone normalized and must match Indonesian format 0 plus 9–15 digits; optional email is validated; display name 2–120 characters; password 6–128 characters. IP-based registration attempts are checked before processing, and the request creates a user, zero-balance legacy wallet rows for configured legacy ASSETS, audit row and Member session (src/index.js lines 990–1028).
+- `POST /api/auth/login`: public; accepts identifier/email/phone plus password, validates active user and password, applies IP+identifier throttling, then creates Member session and writes audit (lines 1029–1065).
+- `GET /api/auth/me` returns current Member session identity; `POST /api/auth/logout` deletes the token-hash session and clears cookie.
+- `GET/POST /api/admin/login` and `GET/POST /api/owner/login` use separate control-login identities/cookies. Control login is rate-limited. Owner POST login returns 503 `CONTROL_LOGIN_NOT_CONFIGURED` when Owner secret credentials are absent; Admin uses configured Admin credentials or managed Admin accounts (src/index.js lines 520–590 and 1065–1120). The live Worker settings inspection this run did not show Owner credentials.
+- Session cookies are `HttpOnly; Secure`; Member and Admin use SameSite=Lax, Owner uses SameSite=Strict. Source defaults Member session lifetime to 7 days; Admin control login uses 2 hours and Owner 4 hours (sessionCookie/sessionForUser and controlLogin).
+- Authentication throttling uses `auth_attempts`; the implementation blocks a key for 15 minutes after 8 failed attempts in the active window. The exact registration/login/control-login keys are IP-based, with Member login also including identifier (src/index.js lines 520–570 and 990–1080).
+- Global legacy application pause reads `system_control` before route dispatch and returns 503 `SYSTEM_PAUSED` for non-GET requests except login/logout and Owner resume; while paused it also blocks non-Owner GET requests (routeApi around lines 940–960). This is the existing application-wide Owner pause, not the ZIP-required Admin Winrate GLOBAL pause.
+- The response helper attaches nosniff, Referrer-Policy, X-Frame-Options and Permissions-Policy headers. This helper snippet does not establish the complete CORS policy; Access-Control-Allow-Origin/credentials/preflight behavior remains BELUM DIKETAHUI.
+- Public Dipay callback is dispatched before session enforcement. The callback is an external provider consumer. Other external consumers and complete CORS/preflight contract remain BELUM DIKETAHUI.
+- Legacy Member registration currently creates zeroed wallets for the legacy asset list, while the ZIP forbids production Koin fixture balances. This is evidence of legacy wallet model only, not an approved Koin provisioning rule.
