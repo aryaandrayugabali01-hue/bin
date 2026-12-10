@@ -1,74 +1,86 @@
-# Biner
+# BINER v1.1
 
-BINER is a mobile-first digital-asset wallet and sandbox trading application built with Cloudflare Workers and D1. This repository is the Biner-branded continuation of source code copied from the private Nexus repository.
+BINER v1.1 is being transitioned to a closed-loop, non-cash Koin game. This repository remains the existing Cloudflare Worker/D1 application; the implementation branch is not a production release.
 
-## Current status — 9 December 2026
+## Active project authority
 
-- Source migration: Biner-branded source, tests, UI, assets, and independent Cloudflare configuration are in this repository.
-- Database: the existing Cloudflare D1 database `biner-db` is initialized. Migrations through `0022_dipay_qris_invoices.sql` are recorded as applied.
-- Worker: Cloudflare Worker `biner` is deployed and bound to `biner-db`. Workers.dev URL: `https://biner.premiumdigital-id.workers.dev`. Confirm its active version and traffic percentage in Cloudflare after each deployment.
-- Domain: Cloudflare zone `biner.my.id` (ID `14bdf0d7d8a1d0a4cc70618c347eb0d6`) is `active`. Custom Domain `biner.my.id` is enabled and attached to Worker `biner`; the zone has a proxied AAAA record `100::`. Assigned nameservers are `marty.ns.cloudflare.com` and `sharon.ns.cloudflare.com`.
-- Dipay QRIS: backend invoice creation, status lookup, HMAC-SHA256 callback verification, sandbox isolation, and idempotent live wallet credit are implemented. Worker version 14 includes these changes.
-- Credentials: `DIPAY_API_KEY` and `DIPAY_SANDBOX_API_KEY` are not yet configured as Worker Secrets. The keys previously shown in the conversation/screenshot must be rotated before use.
-- Payment readiness: automatic QRIS payments are not yet ready for acceptance testing until the rotated sandbox key is saved as a Worker Secret and the dashboard `Simulasi Bayar` flow passes end-to-end.
-- Trading: internal Admin-settled simulation only. Orders are not sent to a broker or exchange. Margin is still debited from the user's USDT wallet (not a separate demo balance); P/L is entered during Admin settlement and is not auto-calculated from an exit quote.
-- Withdrawals: external bank payouts remain manual.
+The only active product specification is:
 
-## Features
+`BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip`
 
-- WhatsApp number and password registration/login without invitation codes.
-- Google OAuth registration/login using the verified Google account identity. Production Worker secrets are configured; see [Google Auth Setup](docs/GOOGLE_AUTH_SETUP.md) for the redirect URI and consent-screen testing state.
-- Invitation-code records are retained for audit history only; all eight existing records are inactive and registration ignores legacy invite fields.
-- Separate User, Admin, and Owner sessions and portals.
-- Multi-asset wallet, append-only ledger, exchange, and simulated Long/Short trades.
-- IDR deposits via legacy Admin-reviewed transfer proof or Dipay QRIS invoice.
-- Dipay invoice status polling and callback verification; sandbox callbacks never credit the production wallet.
-- IDR withdrawal requests with internal balance locking; bank payout remains manual.
-- Trade settlement queue, audit logs, notifications, and owner controls.
-- D1 migrations and automated regression tests.
+The Gate 0 findings and current implementation status are recorded in [Gate 0 Audit — 11 December 2026](docs/GATE0_AUDIT_2026-12-11.md).
 
-## Stack and structure
+**Current Gate: NO-GO.** The Koin implementation is under review on `implementation/biner-v1.1-koin`. Do not merge, deploy, or apply remote D1 migrations until the Gate 0 criteria and release acceptance in the specification are proven.
 
-- Worker source: `src/index.js` and `src/ui.js`
-- Supporting modules: `src/market-data.js`, `src/mou-template.js`, `src/trade-quote.js`
-- Public source assets: `public/`; Worker-delivery bundles: `src/static-assets-core.js` and `src/static-assets-extra.js`
-- Database migrations: `migrations/`
-- Tests: `tests/`
+## Infrastructure baseline
 
-## Local setup
+| Resource | Existing resource |
+|---|---|
+| GitHub repository | `aryaandrayugabali01-hue/bin` |
+| Production branch | `main` |
+| Implementation branch | `implementation/biner-v1.1-koin` |
+| Cloudflare Worker | `biner` |
+| D1 database | `biner-db` |
+| D1 binding | `DB` |
+| Domain | `biner.my.id` |
 
-Requirements: Node.js 20+ and npm. Run `npm install`, copy `.dev.vars.example` to `.dev.vars`, then run `npm run db:local` and `npm run dev`.
+No replacement repository, Worker, D1 database, or domain is part of this work.
 
-Set unique local credentials in `.dev.vars`. Production Admin and Owner credentials belong in Worker Secrets: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` (legacy bootstrap fallback only).
+## Current verified status
 
-Open `/admin/login` with the local Admin credentials or `/owner/login` with the local Owner credentials. The first successful login provisions that role's internal control account in the local D1 database. Admin and Owner remain separate portals and sessions.
+- Production `main` baseline: `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`.
+- Implementation branch at the Gate 0 audit: `fdd7b5127bb274f808447ee8c09bb67ead86f73e` before the audit-documentation commits.
+- Production Worker version 64 was observed at 100% traffic on 10 December 2026.
+- Production D1 migration history is recorded through `0022_dipay_qris_invoices.sql`; Koin tables and migrations 0023/0024 are not present in production.
+- The implementation branch contains the Koin engine/API/UI and forward migrations. Branch-specific CI and local D1 integration results are not yet available.
+- Koin production allocation amount and provisioning mechanism are **not yet established**. The mockup fixture `125000.00` is not a production allocation.
+- The branch includes a scheduled settlement handler and a one-minute cron declaration. The production Worker has not been updated from this branch.
 
-Run `npm run check` and `npm test` to validate the source.
+The live production deployment and the implementation branch are therefore different states. Source changes on the implementation branch do not mean the production site has changed.
 
-## Cloudflare configuration
+## Product boundary
 
-`wrangler.jsonc` targets Worker `biner`, the connected Cloudflare account, and the existing `biner-db` D1 UUID. The Worker is deployed with the `DB` binding. Workers.dev is enabled and preview URLs are disabled. The active Cloudflare zone has the apex custom domain `biner.my.id` attached to Worker `biner`.
+Koin is an internal, non-cash game point. It has no purchase, deposit, withdrawal, transfer, exchange, sale, cash-out, or money-conversion feature. Member screens must not show IDR, Rupiah, exchange rates, or monetary value for Koin.
 
-The GitHub Actions workflow `.github/workflows/deploy.yml` packs the source, runs `npm run check` and the full regression suite, then deploys the existing Worker `biner` on pushes to `main` when one of `CLOUDFLARE_API_TOKEN`, `CF_API_TOKEN`, or `CLOUDFLARE_TOKEN` is configured. If no supported secret is present, the deploy step is skipped with a notice. This was verified on 9 December 2026 for run #187: both `validate` and `Deploy existing BINER Worker` completed successfully. Verify each subsequent run and Cloudflare deployment before treating a push as production.
+Market Reference is visual/educational only. The server owns policy resolution, outcomes, balance, ledger, and settlement. Winrate controls MENANG/KALAH selection, not the payout factor.
 
-Dipay credentials belong in Cloudflare Worker Secrets only. Because the previous production and sandbox keys were exposed in a conversation screenshot, rotate both in the Dipay dashboard before adding the new values. Add the rotated values through Cloudflare Dashboard → Workers & Pages → `biner` → Settings → Variables and Secrets → Add → Secret:
+Top Up is not part of this release. The fixture allocation in mockups must not be copied into production data.
 
-- `DIPAY_API_KEY` — rotated production key.
-- `DIPAY_SANDBOX_API_KEY` — rotated sandbox key.
+## Source layout
 
-Set non-secret Worker variables as needed:
-- `DIPAY_MODE=sandbox` for the first payment acceptance test; change to `live` only after sandbox passes.
-- `DIPAY_FEE_BY=customer` (default) or `merchant`.
-- `DIPAY_QRIS_TYPE=qris` (default) or `qris_custom` only after merchant QRIS Custom activation is confirmed.
+- `src/index.js` — Worker routes, session/authentication, role checks, public pages and existing Owner functions.
+- `src/koin-engine.js` — Koin policy resolution, Member/Admin Koin APIs, round creation and scheduled settlement.
+- `src/ui.js` — public shell, Member screens, Admin and Owner interfaces.
+- `src/market-data.js` — existing legacy market-data providers; Koin Market Reference integration still requires verification.
+- `migrations/` — additive D1 migrations. Earlier migrations remain part of historical data lineage.
+- `tests/` — existing regression tests. Dedicated Koin/database/integration acceptance is still required.
+- `wrangler.jsonc` — existing Worker and D1 target configuration; branch cron declaration is not production activation.
 
-## Dipay integration
+## Development and validation
 
-The merchant API contract uses `GET https://www.dipayuk.com/api/create`, `GET /status`, and API key query parameter `apikey`. Backend Biner endpoints are:
+Requirements: Node.js 20+ and npm.
 
-- `POST /api/dipay/invoices` — create QRIS invoice and store it in D1.
-- `GET /api/dipay/invoices/:id/status` — refresh status for the authenticated invoice owner.
-- `POST /api/dipay/callback` — verify `X-Dipay-Signature` as HMAC-SHA256 of the raw JSON body.
+For an isolated local environment:
 
-The callback URL is `https://biner.my.id/api/dipay/callback`. Live payment credits the saved IDR amount once only after signature, invoice ID, reference, amount, total, status, and sandbox mode match. Sandbox payments update the invoice status but never change production wallet balance or ledger. Legacy manual deposit requests remain supported through `POST /api/deposits`.
+1. `npm install`
+2. `npm run check`
+3. `npm test`
 
-See [Dipay integration status and sandbox checklist](docs/DIPAY_INTEGRATION_STATUS.md) before enabling live mode.
+Local D1 commands:
+
+- `npm run db:local` — applies the repository migration chain to the local D1 database.
+- `npm run dev` — starts the local Worker.
+
+Use an isolated local/test database and test accounts for mutation tests. Production D1, real accounts, balances, ledger, secrets, DNS, and Worker deployment are outside the implementation test environment.
+
+The repository workflow deploys the existing Worker when the configured deployment workflow runs for `main`. Do not push implementation work directly to `main`; a push to that branch may trigger production deployment.
+
+## Documentation status
+
+- [Gate 0 Audit — 11 December 2026](docs/GATE0_AUDIT_2026-12-11.md): current verified source/deployment facts, blockers, and NO-GO decision.
+- [Google Authentication Setup](docs/GOOGLE_AUTH_SETUP.md): retained authentication reference; end-to-end regression remains part of Gate 0/QA.
+- Other legacy audit, Dipay, wallet/trading, and ShariaEarn documents are historical candidates until they are reconciled with the active specification. They are not implementation instructions for Koin.
+
+## Release control
+
+A release requires Gate 0 GO, all implementation and QA acceptance criteria from the active ZIP, public-page regression proof, account-isolation proof, migration validation on a disposable D1 database, and a verified rollback path. Until then, work remains on `implementation/biner-v1.1-koin`.
