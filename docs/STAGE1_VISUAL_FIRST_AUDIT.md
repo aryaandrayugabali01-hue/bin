@@ -378,3 +378,21 @@ Pemilik proyek mengirim empat screenshot Android untuk Dashboard Admin, bagian o
 - Bukti ini menutup gerbang akses Admin dan memberi bukti visual mobile awal untuk Dashboard/Admin Winrate Control.
 - Tahap 1 **belum dinyatakan final diterima** sampai visual Member setelah login, breakpoint CSS 360/390/430, dan desktop tervalidasi. Tahap 2 belum dimulai.
 
+## 21. Konsistensi kalender Dashboard Profit dengan WIB — 10 Desember 2026
+
+### Temuan
+- Filter Dashboard Profit sebelumnya menghitung awal hari dan tanggal fixture harian memakai zona waktu lokal perangkat (getFullYear, getMonth, getDate).
+- Label waktu hasil sudah diformat memakai Asia/Jakarta. Pada perangkat yang zona waktunya bukan WIB, batas filter dan label dapat berbeda hari sehingga baris contoh masuk ke periode yang keliru.
+- Filter periode tidak menerima waktu acuan sebagai parameter, sehingga perilaku lintas-zona sulit diuji secara deterministik.
+
+### Perbaikan pada branch fix/profit-calendar-wib-v11
+- Menambahkan helper kalender profitWibDate yang membaca komponen tanggal melalui Intl.DateTimeFormat dengan timeZone Asia/Jakarta.
+- Fixture harian dibuat pada pukul 12.00 WIB dan batas periode dihitung dari pukul 00.00 WIB.
+- profitFilteredRows menerima parameter waktu opsional agar pengujian periode dapat memakai waktu acuan deterministik.
+- Filter Hari Ini, 7 Hari, dan 30 Hari kini menggunakan kalender WIB yang sama dengan label waktu tabel.
+
+### Tes dan batas perubahan
+- Tes baru mensimulasikan perangkat dengan kalender lokal UTC ketika tanggal WIB sudah berganti, lalu memverifikasi fixture dan hasil filter Hari Ini tetap mengikuti WIB.
+- File yang diubah: src/ui.js, tests/stage1-visual-first.test.mjs, dan dokumen audit ini.
+- Perubahan terbatas pada perhitungan fixture lokal Dashboard Profit. Tidak ada API, route, halaman publik, wallet, saldo, ledger, kontrak, settlement, callback pembayaran, migrasi, binding, atau konfigurasi Worker yang diubah.
+- Status CI dan deployment untuk patch ini: menunggu hasil workflow pull request. Tahap 1 tetap terbuka sampai seluruh bukti visual Member/Admin pada 360/390/430 CSS px dan desktop tervalidasi.

@@ -84,7 +84,7 @@ test('Profit dashboard is registered and its fixture is clearly labelled as samp
   assert.match(profit, /biner-profit-symbol/);
   assert.match(profit, /biner-profit-filter-summary/);
   assert.match(profit, /PROFIT_FIXTURE_ROWS/);
-  assert.match(profit, /profitFilteredRows\(range,symbol\)/);
+  assert.match(profit, /profitFilteredRows\(range,symbol,now=new Date\(\)\)/);
   assert.match(profit, /updateProfitPreview\(\)/);
   assert.match(profit, /biner-profit-metrics/);
   assert.match(profit, /biner-profit-chart/);
@@ -617,9 +617,30 @@ test('Profit sample analytics use relative dates and exclude future fixture rows
   assert.match(ui, /\{daysAgo:12,symbol:'EUR\/USD'/);
   assert.match(filter, /Number\.isFinite\(row\.hoursAgo\)/);
   assert.match(filter, /row\.daysAgo/);
-  assert.match(filter, /const now=new Date\(\)/);
+  assert.match(filter, /function profitFilteredRows\(range,symbol,now=new Date\(\)\)/);
   assert.match(filter, /new Date\(row\.date\)<=now/);
   assert.doesNotMatch(filter, /2026-12-10/);
+});
+
+test('Profit period boundaries use the Asia/Jakarta calendar independently of device timezone', () => {
+  const start = ui.indexOf('const PROFIT_FIXTURE_ROWS=[');
+  const end = ui.indexOf('function profitChartMarkup(rows){', start);
+  assert.ok(start >= 0 && end > start, 'WIB profit calendar helpers must exist');
+  const helpers = ui.slice(start, end);
+  class UtcDeviceDate extends Date {
+    getFullYear() { return this.getUTCFullYear(); }
+    getMonth() { return this.getUTCMonth(); }
+    getDate() { return this.getUTCDate(); }
+  }
+  const result = vm.runInNewContext(helpers + `
+    const now = new Date('2026-12-10T20:30:00.000Z');
+    ({
+      fixtureDate: profitFixtureDate({ daysAgo: 0 }, now).toISOString(),
+      todaySymbols: profitFilteredRows('today', 'all', now).map(row => row.symbol)
+    });
+  `, { Date: UtcDeviceDate, Intl });
+  assert.equal(result.fixtureDate, '2026-12-11T05:00:00.000Z');
+  assert.deepEqual(Array.from(result.todaySymbols), ['BTC/USD', 'EUR/USD']);
 });
 
 test('Winrate Control schedule defaults follow the current WIB date and preview timestamps are explicitly WIB', () => {
