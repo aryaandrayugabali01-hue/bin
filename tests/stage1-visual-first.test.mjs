@@ -732,4 +732,11 @@ test('Admin Koin dashboard and Winrate Analytics use round terminology while leg
   assert.match(winrate, /tidak memengaruhi transaksi uang, manfaat ekonomi, atau hasil ronde yang sudah dimulai/);
   assert.match(winrate, /Simpan konfigurasi · belum aktif/);
   assert.doesNotMatch(winrate, /\bapi\s*\(/);
+  const analytics = panels.slice(panels.indexOf('data-admin-panel="winrate-analytics"'), panels.indexOf('data-admin-panel="risk"'));
+  assert.match(analytics, /Grafik Referensi/);
+  assert.match(analytics, /Durasi Ronde/);
+  assert.match(analytics, /BTC\/USDT/);
+  assert.match(analytics, /ETH\/USDT/);
+  assert.match(analytics, /XAU\/USD/);
+  assert.doesNotMatch(analytics, /BTC\/USD|GOLD\/USD|5 menit|15 menit/);
 });
