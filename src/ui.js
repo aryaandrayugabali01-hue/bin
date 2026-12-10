@@ -3709,19 +3709,22 @@ const PROFIT_FIXTURE_ROWS=[
  {daysAgo:6,symbol:'BTC/USD',side:'RISE',amount:50000,pnl:42500},
  {daysAgo:12,symbol:'EUR/USD',side:'FALL',amount:25000,pnl:-25000}
 ];
+function profitWibDate(now,daysAgo=0,hour=12){
+ const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);
+ const value=type=>Number(parts.find(part=>part.type===type)?.value);
+ return new Date(Date.UTC(value('year'),value('month')-1,value('day')-daysAgo,hour-7,0,0,0));
+}
 function profitFixtureDate(row,now=new Date()){
  return Number.isFinite(row.hoursAgo)
   ?new Date(now.getTime()-row.hoursAgo*60*60*1000)
-  :new Date(now.getFullYear(),now.getMonth(),now.getDate()-row.daysAgo,12,0,0,0);
+  :profitWibDate(now,row.daysAgo,12);
 }
 function profitFixtureTimeLabel(row){
  return profitFixtureDate(row).toLocaleString('id-ID',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'});
 }
-function profitFilteredRows(range,symbol){
- const now=new Date();
- const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+function profitFilteredRows(range,symbol,now=new Date()){
  const days=range==='today'?0:range==='7d'?6:29;
- const min=new Date(today.getFullYear(),today.getMonth(),today.getDate()-days);
+ const min=profitWibDate(now,days,0);
  const rows=PROFIT_FIXTURE_ROWS.map(row=>({...row,date:profitFixtureDate(row,now).toISOString()}));
  return rows.filter(row=>new Date(row.date)>=min&&new Date(row.date)<=now&&(symbol==='all'||row.symbol===symbol)).sort((a,b)=>new Date(a.date)-new Date(b.date));
 }
