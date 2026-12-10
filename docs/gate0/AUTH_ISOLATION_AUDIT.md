@@ -141,3 +141,10 @@ Live Worker settings at this execution still expose binding names only: ADMIN_PA
 The UI api helper at src/ui.js:3378 calls relative fetch(path) with credentials=include. Worker CORS_HEADERS at src/index.js:54–61 contains security headers only; no Access-Control-Allow-* header, explicit OPTIONS route or Origin validation was found. First-party same-origin calls are the observed client contract; cross-origin browser API use is not supported/proven. Google OAuth and Dipay callback are the identified external integration entry points.
 
 Nine source assertions passed (9/9) for session-derived identity, role cookie selection, bootstrap path ordering/guard, CORS absence, same-origin fetch, absence of Koin API endpoints and package scripts. These checks do not substitute for authenticated A/B endpoint tests.
+
+
+## Source isolation verification refresh — 2026-12-11T06:24:41+07:00
+
+Fourteen bounded assertions against current main passed 14/14: session token/user join, requireUser, Member wallet/profile/password/transaction/notification/MOU scoping, Admin/Owner role dispatch, Owner bootstrap ordering/cookie namespace, legacy route alias, absence of Koin routes, and same-origin UI fetch.
+
+This does not close the A/B acceptance matrix. The existing notification mock-runtime test is the only confirmed cross-account resource slice. Wallet/balance, transactions/ledger, positions/rounds, profile, statistics, Koin history and remaining direct resource-ID tampering lack equivalent A/B coverage. No live user sessions or production records were used. Owner bootstrap remains blocked by route/cookie mismatch and absent Owner secret names.
