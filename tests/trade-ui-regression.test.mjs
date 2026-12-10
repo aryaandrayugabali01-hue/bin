@@ -113,7 +113,7 @@ test('BINER global header and bottom nav remain one shared responsive shell', ()
   const bottomEnd=APP_HTML.indexOf('</nav>',bottomStart);
   const bottomNav=APP_HTML.slice(bottomStart,bottomEnd+6);
   assert.deepEqual([...bottomNav.matchAll(/data-nav="([^"]+)"/g)].map(match=>match[1]),['home','results','trade','profile']);
-  assert.equal((bottomNav.match(/class="navbtn/g)||[]).length,5);
+  assert.equal((bottomNav.match(/class="navbtn/g)||[]).length,4);
   assert.ok(APP_HTML.includes('body.user-portal-active #bottom .bottomin{grid-template-columns:repeat(4,minmax(0,1fr))!important}'));
   assert.match(APP_HTML, /data-global-nav/);
   assert.match(APP_HTML, /nx-global-menu-toggle:hover/);
