@@ -32,3 +32,26 @@ GATE 0 NO-GO. Critical blockers remain: no Koin backend/persistence/outcome engi
 
 ### Next exact work item
 Continue endpoint-by-endpoint request/response, role and ownership review for all remaining Admin/Owner routes in src/index.js, update API_INVENTORY.md and AUTH_ISOLATION_AUDIT.md with line-backed findings, and run available source tests/CI checks. Keep public HTTP/screenshot baseline open until a network/browser environment can reach the production domain.
+
+## 2026-12-11T03:53:16+07:00
+
+### Verified this run
+- Reopened the exact Library source archive /biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip (runtime copy named BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip); SHA-256 is 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad, and unzip -t completed without archive errors.
+- Re-read root README, 00_PANDUAN/00_MASTER_PLAN.md, 02_KEPUTUSAN_PRODUK_FINAL.md, 03_CATATAN_REVISI_11_DESEMBER_2026.md, and 04_SPESIFIKASI_ADMIN_WINRATE_FINAL.md. Root README remains the highest authority; 99_ARSIP_NON_AKTIF remains excluded from active instructions.
+- Rechecked repository refs: main = db34a2608b48de7ac52a9d8d8c442a1dfd12feb1; audit/gate0-v11 was 8f2ceebdb468e5184e6133ad74f5e781dca971ca before this progress update. All ten required Gate 0 reports plus this progress ledger exist on the audit branch.
+- Rechecked Worker deployment through Cloudflare API: Worker biner; latest deployment 37de8b00-b381-4313-b99f-d1671c47bffd; active version 921bb7a3-0e26-43e5-8f6b-85911d1364c7 at 100% traffic. Existing D1 binding DB still targets biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485. Secret names observed only: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET; no Owner bootstrap secret binding was present in this inspected Worker settings result.
+- Rechecked production D1 using SELECT only: 22 applied migrations through 0022_dipay_qris_invoices.sql; 21 table objects in sqlite_master (including D1/internal tables); no table name matching coin/round/winrate/policy; users grouped as 1 active admin and 3 active users; owner_guard count 0; wallets 18 legacy rows; ledger, positions, deposits, withdrawals, exchanges, and notifications each 0 rows.
+- Every successful D1 query reported rows_written=0, changes=0, and changed_db=false; database size remained 319,488 bytes. A compound-count SELECT was rejected by SQLite's term limit and was rerun as separate SELECT queries; no writes occurred.
+- Latest main CI run rechecked: run #319 for commit db34a2608b48de7ac52a9d8d8c442a1dfd12feb1, completed with conclusion success.
+
+### Decision and unresolved critical items
+- Gate 0 remains NO-GO. Active Koin persistence, round API/state, outcome engine, Admin Global/Per User policy resolver, and immutable policy snapshot are not present in the inspected D1 schema/Worker binding state.
+- Owner initialization remains unproven: no Owner role row or owner_guard row exists, and the inspected Worker settings did not expose an Owner bootstrap secret binding.
+- Public HTTP/screenshot baseline, complete endpoint ownership matrix, cross-account tampering tests, D1 restore, and Worker rollback drill remain incomplete or BELUM DIKETAHUI.
+- Existing CI success does not replace a fresh local npm run check / npm test run or public/auth/member smoke tests.
+
+### Change boundary
+Public pages/auth pages: unchanged. Production Worker source/deployment: unchanged. Production D1 schema/data: unchanged. Wallets, ledger, positions, rounds, settlements and users: unchanged. No migration, provisioning, production deployment, or new infrastructure was performed.
+
+### Next exact checklist item
+Continue the source-level API inventory in src/index.js: inspect the remaining route handlers with line-backed evidence, record method/auth/role/owner-binding/request validation/idempotency/rate-limit/error contract in API_INVENTORY.md, and update the cross-account matrix in AUTH_ISOLATION_AUDIT.md. In parallel, preserve the public baseline as BELUM DIKETAHUI until actual HTTP/browser access is available.
