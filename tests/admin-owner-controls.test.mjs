@@ -67,8 +67,8 @@ test('real execution and real payouts remain disabled while Admin simulation con
   assert.match(worker, /realExecution:\s*false/);
   assert.match(ui, /tidak ada pencairan bank otomatis/i);
   const panels = ui.slice(ui.indexOf('function adminStage1Panels(){'), ui.indexOf('async function adminView(){'));
-  assert.match(panels, /Kontrol winrate hanya untuk simulasi virtual/);
-  assert.match(panels, /tidak boleh ditentukan diam-diam/);
+  assert.match(panels, /Kontrol winrate hanya untuk permainan Koin internal non-tunai/);
+  assert.match(panels, /Grafik referensi bukan penentu hasil ronde/);
   assert.match(panels, /Simpan konfigurasi · belum aktif/);
   assert.doesNotMatch(panels, /\bapi\s*\(/);
 });
