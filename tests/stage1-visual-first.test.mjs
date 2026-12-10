@@ -211,7 +211,7 @@ test('The four-item Member bottom navigation follows the latest game-mode plan',
   assert.deepEqual(entries, [
     ['home', 'Beranda'],
     ['results', 'Log'],
-    ['trade', 'Arena'],
+    ['arena', 'Arena'],
     ['profile', 'Profil']
   ]);
   assert.equal((match[0].match(/class="navbtn/g) || []).length, 4);
@@ -235,7 +235,7 @@ test('Member drawer exposes the nine game-mode pages without legacy money destin
   for (const entry of [
     "['home','⌂','Beranda Gim']",
     "['results','⌁','Log Ronde']",
-    "['trade','▥','Arena Tantangan']",
+    "['arena','▥','Arena Tantangan']",
     "['contracts','◷','Ronde Berjalan']",
     "['profit','▤','Statistik & Performa']",
     "['sim-wallet','◈','Tas Koin']",
@@ -571,7 +571,8 @@ test('Admin simulator layout is responsive and its new visual rules stay scoped 
 
 test('Only four Member primary pages highlight the bottom navigation; secondary pages stay neutral', () => {
   const helper = blockBetween(ui, 'function memberNavTarget(page){', 'function render(){');
-  assert.ok(helper.includes("if(['home','results','trade','profile'].includes(route))return route;"));
+  assert.ok(helper.includes("if(['home','results','arena','profile'].includes(route))return route;"));
+  assert.ok(helper.includes("if(route==='trade')return 'arena';"));
   assert.ok(helper.includes("if(route==='account-settings')return 'profile';"));
   assert.ok(helper.includes("return '';"));
   for (const page of ['contracts','profit','help','messages','sim-wallet','transactions','deposit','withdraw','exchange','mou','legacy-trade']) {

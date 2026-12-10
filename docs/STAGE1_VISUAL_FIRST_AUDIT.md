@@ -460,3 +460,62 @@ Cloudflare API menunjukkan Worker biner masih pada Version ID e576337e-452e-4f13
 ### Status dan pekerjaan tersisa
 
 Validasi CI untuk branch ini menunggu hasil pull request. Screenshot browser halaman Member/Admin setelah autentikasi belum diambil pada viewport CSS 360, 390, 430, dan desktop. Konten halaman Member yang lebih dalam masih memuat istilah Rise/Fall, IDR, serta fixture lama; halaman Profil juga masih memuat panel wallet lama. Migrasi konten ke mode Koin internal dan audit route/API lama merupakan pekerjaan terpisah yang belum selesai. Admin/Owner visual acceptance juga belum ditutup. Tahap 2 belum dimulai.
+
+
+## 24. Member Koin visual-first migration — 11 Desember 2026
+
+### Acuan dan batas yang diverifikasi
+- Paket teknis `BINER_ACUAN_IMPLEMENTASI_v1.1.zip` tercatat di Library, tetapi file MD teknis di dalamnya tidak dapat dibaca atau dimaterialisasi pada eksekusi ini. Audit ini tidak mengklaim telah membaca ulang seluruh teks paket tersebut.
+- Dokumen Member revisi yang dapat ditelusuri melalui Library menetapkan sembilan layar Member, empat tab utama, lima halaman sekunder dengan tombol kembali, istilah Koin internal, empty state tanpa angka contoh, dan layout mobile-first.
+- README revisi terbaru menempatkan acuan teknis v1.1 sebagai gerbang fase, `pelengkp.md` sebagai referensi tata letak/istilah, dan `panduan.md` sebagai batas closed-loop non-tunai.
+- Konflik Top Up: `pelengkp.md` menyebut kontrol Top Up, sedangkan `panduan.md` melarang top-up tunai dan README revisi menunda Top Up, invoice, provider pembayaran, dan konversi Rupiah. Implementasi mengikuti README/panduan: tidak ada alur Top Up atau pembayaran.
+
+### Baseline produksi sebelum perubahan
+- Repository `main`: `36a4188966d2a7042a33c585dc51ba9c987862e4`.
+- Worker `biner`: deployment `3e152131-5548-4ec5-9d4a-3fe01980f766`, version `9f3114ef-2d43-402a-910a-ea960efba487`, trafik 100%.
+- Secret names tersedia: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`.
+- D1 `biner-db`: Cloudflare API melaporkan 19 tabel aplikasi; `sqlite_master` memuat 21 entri termasuk tabel internal `_cf_KV` dan `sqlite_sequence`. Tidak ada tabel bernama Koin/coin/round/game.
+- Pengguna aktif: 1 Admin, 3 Member, 0 Owner. Wallet legacy: 18 baris. Ledger: 0. Positions: 0. Deposit: 0. Withdrawal: 0. Notifikasi: 0. Migrasi: 22.
+- API legacy `/api/deposits`, `/api/withdrawals`, dan `/api/trading/open` masih ada di Worker dan berada di balik sesi Member. Provider Dipay pada health/config sebelumnya berstatus `NOT_CONFIGURED`. UI Koin baru tidak memanggil endpoint tersebut; isolasi/penonaktifan endpoint legacy harus diputuskan pada tahap backend/risk yang tepat sebelum beta.
+- `src/index.js` tidak memuat implementasi server-side Winrate/Outcome Engine Koin. Winrate Control Admin tetap prototype visual dan tidak dihubungkan ke API.
+
+### Temuan dan implementasi
+- Source Member lama masih merender halaman trading Rise/Fall, IDR/P&L/Profit, dan wallet legacy.
+- Route `arena` ditambahkan sebagai route Koin terpisah. Route Member lama `trade` diarahkan ke `arena` agar tidak memanggil loader market/trading legacy.
+- Sembilan layar Koin dipetakan hanya untuk sesi Member: Home, Arena, Ronde Berjalan, Log Ronde, Statistik & Performa, Tas Koin, Profil & Pengaturan, Notifikasi, dan Pusat Bantuan.
+- Navigasi bawah: Beranda, Log, Arena, Profil. Halaman sekunder memakai tombol kembali; tab utama tidak salah aktif.
+- Ditambahkan disclosure Koin internal closed-loop non-tunai, nilai kosong `—` saat data Koin belum ada, pencarian grafik, filter log/statistik/notifikasi, pratinjau lokal, empty states, dan konfirmasi logout.
+- Pratinjau/seleksi hanya state lokal. Tombol konfirmasi mulai ronde tetap nonaktif; tidak ada API Koin, saldo, ledger, kontrak, atau settlement baru.
+- Profil tidak menampilkan panel wallet/bank legacy; kontak email dimasking. Perangkat/Sesi dan Verifikasi tetap berstatus belum tersedia.
+- CSS baru memakai namespace `.biner-koin-*` dan breakpoint 360, 390, 391–430, serta desktop. Tidak ada perubahan markup halaman publik, file legal, `src/index.js`, `wrangler.jsonc`, atau migrasi.
+- Admin/Owner Console tidak diubah pada pekerjaan ini.
+
+### Audit delapan aspek
+| Aspek | Hasil |
+|---|---|
+| Urutan fase/acuan | PASS untuk tetap di visual-first; gerbang belum ditutup |
+| Route dan navigasi | PASS secara source dan tes |
+| Design tokens/komponen | PASS untuk komponen baru; audit seluruh sistem masih berjalan |
+| Duplikasi/konflik CSS | PARTIAL; CSS baru scoped, audit cascade global belum selesai |
+| Responsivitas | PARTIAL; breakpoint tersedia, screenshot autentikasi belum diperoleh |
+| Fungsi/regresi | Menunggu CI untuk commit ini |
+| Keamanan/disclosure | PASS untuk batas UI Koin; API legacy uang tetap menjadi risiko sebelum beta |
+| Integritas data/deployment | Baseline read-only; tidak ada query tulis atau migrasi |
+
+### Gerbang dan pekerjaan tersisa
+- Stage 0 belum lulus: belum ada skema/endpoint Koin, spesifikasi state outcome/error final, uji isolasi dua akun Koin, dan verifikasi penuh penonaktifan endpoint uang legacy.
+- Stage 1 belum dinyatakan lulus: screenshot Member/Admin pada 360, 390, 430 CSS px dan desktop setelah autentikasi belum tersedia; Owner account tidak ada untuk validasi Owner Console.
+- Tahap 2 belum dimulai. Kontrak ronde, outcome server-side, saldo Koin, ledger, dan backend tetap ditahan.
+- Perubahan kali ini tidak mengubah saldo, ledger, positions/kontrak, settlement, deposit/withdrawal, migrasi, atau data produksi.
+
+
+## 25. Revalidasi source, deployment, dan disclosure — 11 Desember 2026
+
+- `main` pada awal eksekusi: `36a4188966d2a7042a33c585dc51ba9c987862e4`. PR #29 berada pada branch `fix/member-koin-visual-first-2026-12-11`; validasi GitHub Actions #313 lulus dan job deploy berstatus skipped karena event pull request.
+- Worker `biner`: Version 62, Version ID `9f3114ef-2d43-402a-910e-aea960efba487`, deployment `3e152131-5548-4ec5-9d4a-3fe01980f766`, 100% trafik. D1 binding tetap `biner-db`.
+- Cloudflare D1 API melaporkan 19 tabel aplikasi; `sqlite_master` berisi 21 entri termasuk `_cf_KV` dan `sqlite_sequence`. Migrasi 22; 1 Admin aktif, 3 Member aktif, 0 Owner; 18 wallet legacy (BTC, ETH, HT, IDR, TEST, USDT) seluruh saldo nol; 0 ledger, 0 positions, 0 deposit, 0 withdrawal, 0 notifikasi. Seluruh query read-only mencatat `rows_written: 0` dan `changed_db: false`.
+- Source `src/index.js` tidak memuat route/engine Winrate atau tabel Koin/round/game. API lama `/api/trading/open`, deposit, dan withdrawal tetap tersedia untuk modul lama; Member Koin baru tidak memanggilnya. Isolasi endpoint lama tetap wajib sebelum closed beta.
+- `publicLandingView()` dan `authView()` identik byte-for-byte antara `main` dan branch PR #29. `src/legal-pages.js`, `src/index.js`, `wrangler.jsonc`, serta migrasi tidak berubah pada PR.
+- Disclosure pratinjau diperjelas: hasil ronde menggunakan profil tingkat keberhasilan (winrate) yang dikonfigurasi Admin untuk permainan Koin internal, bukan settlement berdasarkan harga pasar. Pesan closed-loop menyatakan Koin tidak dapat dibeli dengan uang, dijual, ditarik, ditransfer, diperjualbelikan, atau ditukar menjadi uang/manfaat bernilai ekonomi.
+- Tahap 0 backend belum lulus karena skema/API Koin, formula target, status seri/expired, idempotensi mulai ronde, isolasi dua akun, serta isolasi/penonaktifan API uang lama belum disahkan. Tahap 2–4 tetap terkunci.
+- Tahap 1 visual masih terbuka: screenshot sesi Member dan Admin setelah login pada 360/390/430 CSS px dan desktop belum tersedia. Tidak ada perubahan saldo, ledger, kontrak/positions, settlement, deposit/withdrawal, migrasi, atau data produksi.

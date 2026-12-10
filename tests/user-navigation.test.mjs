@@ -16,7 +16,7 @@ test('Member bottom navigation has four primary destinations in game mode order'
   assert.deepEqual(entries, [
     ['home', 'Beranda'],
     ['results', 'Log'],
-    ['trade', 'Arena'],
+    ['arena', 'Arena'],
     ['profile', 'Profil']
   ]);
   assert.equal((match[0].match(/class="navbtn/g) || []).length, 4);
@@ -25,7 +25,8 @@ test('Member bottom navigation has four primary destinations in game mode order'
 
 test('Tas Koin and other secondary pages do not occupy a primary bottom tab', () => {
   const helper = blockBetween(APP_HTML, 'function memberNavTarget(page){', 'function render(){');
-  assert.ok(helper.includes("if(['home','results','trade','profile'].includes(route))return route;"));
+  assert.ok(helper.includes("if(['home','results','arena','profile'].includes(route))return route;"));
+  assert.ok(helper.includes("if(route==='trade')return 'arena';"));
   assert.ok(helper.includes("if(route==='account-settings')return 'profile';"));
   assert.ok(helper.includes("return '';"));
   const nav = APP_HTML.match(/<nav id="bottom" class="bottom" aria-label="Navigasi utama">[\s\S]*?<\/nav>/)?.[0] || '';
@@ -38,7 +39,7 @@ test('Member drawer follows the nine game-mode destinations and hides legacy mon
   for (const entry of [
     "['home','⌂','Beranda Gim']",
     "['results','⌁','Log Ronde']",
-    "['trade','▥','Arena Tantangan']",
+    "['arena','▥','Arena Tantangan']",
     "['contracts','◷','Ronde Berjalan']",
     "['profit','▤','Statistik & Performa']",
     "['sim-wallet','◈','Tas Koin']",
