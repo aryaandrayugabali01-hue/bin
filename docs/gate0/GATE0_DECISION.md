@@ -108,3 +108,18 @@ New evidence recorded this execution:
 ## Test coverage refinement — 2026-12-11T04:24:20+07:00
 
 The 370/370 successful main CI tests were reviewed by category. Existing role tests reject wrong-portal and unauthenticated cookies using mocked D1; Member runtime tests use one synthetic User with mocked D1; Owner scope/Admin controls tests primarily assert source markers; Member UI/navigation tests assert source-level screen and tab wiring. No authenticated A-vs-B resource-ID tampering matrix was found in these inspected test files. The account isolation criterion therefore remains **NO-GO**, despite green CI.
+
+
+## Decision refresh — 2026-12-11T05:23:22+07:00
+
+Additional source/API and test evidence:
+
+- Current source contract review confirms Member wallet/transaction/profile/notification queries use session-derived user.id. Notification ownership has one meaningful mock-runtime A/B test: tests/notifications-runtime.test.mjs proves a foreign notification ID returns 404 and User A cannot mark User B's row. This closes only the notification resource slice.
+- No equivalent A/B test is evidenced for wallet/balance, ledger, positions/rounds, profile, statistics, Koin history or all Admin/Owner target-resource routes. The account-isolation matrix remains NO-GO.
+- A critical Owner bootstrap route inconsistency is now recorded: /api/owner/bootstrap is gated by biner_owner_session before the handler, while the intended first-owner bootstrap promotes a non-Owner account using a bootstrap key. The standard Member cookie is biner_session and is not selected for this route. Live Worker settings also lack Owner username/password/bootstrap-key bindings, and D1 has no Owner/owner_guard row. Owner readiness remains NO-GO.
+- The API UI client uses same-origin relative fetch with credentials. Worker source has security headers but no Access-Control-Allow-* response headers, OPTIONS handler or Origin validation. Cross-origin browser API behavior is not supported/proven.
+- No Koin round, balance, policy, outcome or settlement endpoint exists in current Member UI/Worker source. Legacy wallet, IDR, Dipay, exchange, trading and Admin settlement APIs remain incompatible with the final ZIP.
+- Public route behavior has been mapped from source, but actual HTTP statuses and screenshots remain unknown because production host and workers.dev endpoints could not be inspected by the available network/browser tools.
+- Nine source assertions passed; no local npm run is claimed because repository clone failed DNS resolution. Latest main CI evidence remains 370/370.
+
+**Gate 0 remains NO-GO.** Critical blockers: no Koin API/data/outcome implementation; Owner bootstrap/configuration readiness; full A/B resource-ownership matrix; public HTTP/screenshot baseline; D1 restore and Worker rollback drills. No functional round, Koin ledger/schema/data/provisioning change or production rollout is permitted by this decision.

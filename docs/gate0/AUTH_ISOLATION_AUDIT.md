@@ -116,3 +116,28 @@ The following test files were inspected at main SHA `db34a2608b48de7ac52a9d8d8c4
 - `tests/admin-owner-controls.test.mjs`: ten source-level assertions for separate session namespaces, role controls and legacy Admin/Owner behavior; not a full per-endpoint IDOR matrix.
 
 No valid A/B authenticated session pair or two-account resource-tampering test was found in these inspected tests. This confirms the current coverage gap; it does not prove an exploitable IDOR. A/B ownership validation remains a critical Gate 0 task and must use isolated QA fixtures, not production user records.
+
+
+## Source-path and test-coverage correction — 2026-12-11T05:23:22+07:00
+
+### Existing notification A/B isolation test found
+
+A reinspection of the full test directory corrected the earlier overbroad statement that no cross-account resource-ID test exists.
+
+- tests/notifications-runtime.test.mjs (blob SHA 3d11c0b4edf99eafdb81a9b22d8d26c63e61d354) creates User A's valid Member session and a mock D1 notification row owned by another synthetic account.
+- Its runtime assertions verify GET returns only User A's notifications, marking A's notification does not mutate the other account's row, attempting to mark the other account's notification ID returns 404, and mark-all only updates A's rows.
+- This is valid, resource-specific mocked-D1 isolation coverage for notifications. It is not a live production test, not a two-session A/B test, and does not prove isolation for balances, profile, rounds, logs, statistics, Koin history or other resource IDs.
+- tests/user-runtime.test.mjs still uses one synthetic User for wallet, transactions and positions. tests/role-isolation.test.mjs checks wrong-portal and missing cookies, not A/B ownership. Existing deposit, settlement and other runtime tests primarily exercise one synthetic account.
+- Therefore the accurate status is: **notifications A/B resource isolation = PARTIAL/PASS in mock runtime; remaining resource ownership matrix = NOT TESTED; overall Gate 0 account-isolation criterion = NO-GO**.
+
+### Owner bootstrap source-path defect
+
+The current main source chooses biner_owner_session for every /api/owner/* path and calls requireUser before the POST /api/owner/bootstrap handler (src/index.js:1088–1093). The bootstrap handler then expects to promote a non-Owner user after validating BINER_BOOTSTRAP_KEY (src/index.js:1492–1503), but a normal Member session is stored in biner_session. The ordinary Member login path therefore cannot reach this bootstrap handler with its standard cookie. The special bootstrap handler also has no explicit requireRole guard; currentUser validates token hash, expiry and ACTIVE status but not role. This is a source-level defect/risk, not a runtime exploit finding. No bootstrap request or production session was used.
+
+Live Worker settings at this execution still expose binding names only: ADMIN_PASSWORD, ADMIN_USERNAME, DB, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET. OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent. D1 read-only counts show no Owner user and no owner_guard row. Secret values were never read.
+
+### Same-origin API transport
+
+The UI api helper at src/ui.js:3378 calls relative fetch(path) with credentials=include. Worker CORS_HEADERS at src/index.js:54–61 contains security headers only; no Access-Control-Allow-* header, explicit OPTIONS route or Origin validation was found. First-party same-origin calls are the observed client contract; cross-origin browser API use is not supported/proven. Google OAuth and Dipay callback are the identified external integration entry points.
+
+Nine source assertions passed (9/9) for session-derived identity, role cookie selection, bootstrap path ordering/guard, CORS absence, same-origin fetch, absence of Koin API endpoints and package scripts. These checks do not substitute for authenticated A/B endpoint tests.

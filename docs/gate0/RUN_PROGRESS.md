@@ -132,3 +132,39 @@ Gate 0 remains **NO-GO**. Continue the remaining source-level API contract/consu
 
 ### Boundary and next work
 No production or application files were changed. Continue source-level endpoint/ownership review and define isolated A/B QA test coverage; public HTTP/screenshot and backup/restore/rollback evidence remain open. Gate 0 remains NO-GO.
+
+
+## 2026-12-11T05:23:22+07:00
+
+### Authoritative package and baseline refreshed
+
+- Reopened Library package /biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip; source archive name BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip. SHA-256 matched 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad. ZIP integrity check passed. Root README, Master Plan, final product decisions, 11 December revision, Admin Winrate specification, pre-Gate-0 audit and work/QA/API/interaction templates were re-read. 99_ARSIP_NON_AKTIF was excluded from active instructions.
+- Current main SHA: db34a2608b48de7ac52a9d8d8c442a1dfd12feb1. Existing audit branch head before this update: 3715c02cea1979228569772c6517b08b83bf5f93. Tree comparison confirms the audit branch differs from main only by docs/gate0 reports; no application source, public/auth source, package or deployment workflow changes are present on the audit branch.
+- Cloudflare Worker biner active deployment: 37de8b00-b381-4313-b99f-d1671c47bffd, version 921bb7a3-0e26-43e5-8f6b-85911d1364c7, 100% traffic. Existing D1 binding DB -> biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
+- Fresh production D1 read-only SELECTs reconfirm 22 applied migrations; 18 application tables plus internal metadata; no Koin/round/winrate/policy/batch tables; 4 active accounts (1 Admin, 3 Users, 0 Owner); 18 legacy wallet rows across six legacy assets, all available/locked aggregates zero; ledger, positions, deposits, withdrawals, exchange trades, notifications and owner_guard rows all zero. system_control.is_paused=0. Every successful SQL query reported rows_written=0, changes=0 and changed_db=false; no DDL/DML was run.
+- Worker settings expose binding names/types only: ADMIN_PASSWORD, ADMIN_USERNAME, DB, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner username/password/bootstrap key are absent. Secret values were never requested.
+ 
+### API and ownership audit progress
+
+- Source baseline: src/index.js blob 3404333204784e93bfa5aaba4bcc00dd12041dae; src/ui.js blob 69928dc7dc539207d15e042b90d11c15574256d0.
+- Reviewed Member request/response contracts for auth, profile/password, wallet, transaction history, notifications, MOU, deposit, withdrawal, exchange and legacy trading. Confirmed the acting Member user ID is derived from token-hash session -> sessions.user_id -> users.id; core Member queries bind user.id.
+- UI helper uses relative same-origin fetch with credentials included. No Koin round, balance, history, statistics or policy endpoint is referenced by the current UI. Existing wallet response exposes IDR valuation and legacy asset wallets, contrary to final product scope.
+- CORS_HEADERS contains security headers only; no Access-Control-Allow-* headers, explicit OPTIONS preflight handler or Origin validation was found. Google OAuth and Dipay callback are identified external integration paths; public MOU signing is a bearer-link action. Other consumers outside repository remain unknown.
+- Critical source issue found: /api/owner/bootstrap selects biner_owner_session before requireUser, while its handler is intended to promote a non-Owner user using BINER_BOOTSTRAP_KEY. The standard Member cookie is biner_session, so the normal Member session cannot reach the bootstrap handler through the current route. No runtime request was made.
+- Test review correction: tests/notifications-runtime.test.mjs does contain a notification-specific A/B mock-D1 test; it proves a foreign notification ID returns 404 and mark-all does not mutate the other user's row. This is not a two-session live A/B test and does not cover other resource families. The earlier blanket statement that no A/B resource test exists has been corrected.
+- Nine source assertions passed, 0 failed. Local git clone and fresh Node test execution were blocked by container DNS resolution for github.com; latest main CI #319 remains the available test result (370 passed, 0 failed). No fresh test run on audit branch is claimed.
+
+### Reports updated on existing audit branch
+
+- API_INVENTORY.md: route contract, request/response, CORS, external consumer and bootstrap findings.
+- PUBLIC_BASELINE.md: exact source route inventory separated from actual HTTP status evidence.
+- AUTH_ISOLATION_AUDIT.md: Owner bootstrap mismatch and correction for notification-only A/B coverage.
+- QA_RELEASE_BASELINE.md: corrected test-coverage statement and static assertion result.
+- GATE0_DECISION.md: refreshed blockers and NO-GO matrix.
+- RUN_PROGRESS.md: this execution ledger.
+
+### Change boundary and next exact item
+
+Only documentation files under docs/gate0/ are changed on audit/gate0-v11. Public/auth pages: unchanged. Main branch: unchanged. Production Worker source/deployment: unchanged. D1 schema/data, balances, ledger, rounds, settlements, users, sessions and secrets: unchanged. No migration, provisioning, export/restore, endpoint mutation, PR merge, deployment or new infrastructure was performed.
+
+Next exact Gate 0 work: complete the remaining per-resource A/B ownership matrix in an isolated QA fixture for wallet/balance, transactions/ledger, positions/rounds, profile, statistics and Koin history; test the Owner bootstrap flow in isolated QA after a controlled test fixture exists; then close public HTTP/browser screenshot and recovery/rollback evidence. Until these are evidenced, Gate 0 remains NO-GO.

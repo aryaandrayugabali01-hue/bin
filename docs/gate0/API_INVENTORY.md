@@ -162,3 +162,76 @@ Source review confirms these authenticated legacy routes remain implemented in `
 - Admin also retains legacy manual position settlement and wallet adjustment routes documented above.
 
 These handlers are present in source and behind Member/Admin session gates; production invocation/reachability was not tested. Their presence is a critical scope mismatch with the final ZIP (non-cash Koin only, no deposit, withdrawal, exchange, QRIS/payment/invoice, or live trading). Keep this mismatch in the Gate 0 blocker register. No endpoint was called, no wallet/ledger data was mutated, and no route was disabled in Gate 0. The required remediation must be handled in the approved implementation sequence after Gate 0 and before product release, while preserving public/auth pages.
+
+
+## Contract refinement — 2026-12-11T05:23:22+07:00
+
+Baseline source: main commit db34a2608b48de7ac52a9d8d8c442a1dfd12feb1. Worker source blob SHA 3404333204784e93bfa5aaba4bcc00dd12041dae (src/index.js); UI source blob SHA 69928dc7dc539207d15e042b90d11c15574256d0 (src/ui.js).
+
+### Router, identity and common behavior
+
+- routeApi normalizes the legacy alias POST /api/trade/open to POST /api/trading/open, then dispatches the Dipay callback, Google OAuth and public MOU signing before the common session gate (src/index.js:905–958).
+- The common Member session is resolved by the server from the HttpOnly biner_session cookie. currentUser hashes the token and joins sessions.user_id to users.id, requiring an unexpired session and ACTIVE user (src/index.js:239–256). The client does not supply the acting user ID for Member wallet, transaction, notification, profile or position reads.
+- /api/admin/* selects biner_admin_session; /api/owner/* selects biner_owner_session before requireUser (src/index.js:1088–1093). Role-specific routes then use requireRole; wrong-portal and unauthenticated cases have automated coverage.
+- fail responses use the standard {ok:false,error:{code,message}} shape; route-level handlers return explicit 400/401/403/404/409/429/503 codes where defined. Unhandled exceptions are converted by the Worker fetch catch to a generic server response (src/index.js:67–76 and 2080–2092).
+- Idempotency-Key is mandatory on legacy balance-changing operations, length 16–128, scoped by user ID and operation. The server hashes the normalized payload, replays a COMPLETED response with replayed=true, rejects a changed payload with 409 IDEMPOTENCY_KEY_REUSED, and rejects PROCESSING with 409 IDEMPOTENCY_IN_PROGRESS (src/index.js:300–330). Failed PROCESSING tickets are released; this behavior belongs to the legacy transaction engine and is not evidence of Koin-round recovery.
+- Authentication failure throttling is 8 attempts in the active 15-minute window; trade-open rate limit is 30 requests per user in 60 seconds. Registration/login/control-login return 429 RATE_LIMITED; trading open returns 429 TRADE_RATE_LIMITED.
+- Legacy balance mutations use D1 batch statements with conditional changes checks. This is not a Koin ledger contract.
+
+### Member endpoint contracts observed in source
+
+| Method and route | Request/query contract | Top-level response or behavior | Server ownership |
+|---|---|---|---|
+| GET /api/health | None | ok, service, database, mode, realExecution, integrations | Public health read |
+| GET /api/config | None | brand, app, assets, leverage options, sandbox, realExecution, integrations | Public configuration |
+| GET /api/market | Optional rates=exchange OR symbol and interval | Exchange-rate data; requested market data with tradingMode=SANDBOX; or public snapshot/unavailable state | Public reference data |
+| POST /api/auth/register | phone, optional email, password, optional displayName; phone 0 plus 9–15 digits, password 6–128, displayName minimum 2, duplicate phone/email rejected | 201 with user identity and Member session cookie | Creates new user; not a Koin provisioning contract |
+| POST /api/auth/login | identifier/email/phone and password | User identity and Member session cookie; 401 INVALID_CREDENTIALS or 429 RATE_LIMITED | Identity selected server-side |
+| GET /api/auth/me; POST /api/auth/logout | Session cookie | Current user or 401; logout revokes token-hash session and clears cookie | Session-derived |
+| PATCH /api/profile | name, 2–70 characters | ok and display_name | UPDATE users WHERE id=user.id |
+| POST /api/profile/password | currentPassword and newPassword, 10–128 characters | ok and replacement Member cookie; existing user sessions revoked | UPDATE/DELETE scoped by user.id |
+| GET /api/wallet | None | wallets, totalIdr, valuationComplete, valuationSource, marketSource, marketAvailable, exchangeRateSource | walletRows receives user.id; legacy assets and monetary valuation, not Koin |
+| GET /api/transactions | None | transactions array, max 50, assembled from ledger, deposits, withdrawals, exchanges and positions | Every source query filters user_id=user.id |
+| GET /api/notifications | unread=true optional; limit 1–100, default 30 | items array and unreadCount | Every query filters user_id=user.id |
+| POST /api/notifications | markAllRead=true OR notificationId | marked/count or notificationId/marked; foreign ID returns 404 NOTIFICATION_NOT_FOUND | UPDATE/SELECT include user_id=user.id |
+| GET /api/mous; POST /api/mous/:id/sign | Signature route accepts signatureDataUrl PNG data URL, max 450 KB; UUID validated | Documents list or SIGNED result; 404 MOU_NOT_FOUND; 409 MOU_NOT_PENDING/MOU_ALREADY_PROCESSED | Document SELECT and UPDATE include id plus user.id |
+| POST /api/deposits | Legacy IDR amount, method, transfer proof and first-deposit bank identity | 201 PENDING deposit request | user.id; idempotency; forbidden by final Koin scope |
+| POST /api/withdrawals | Legacy IDR amount and destination; verified bound bank account required | 201 PENDING request; 409 INSUFFICIENT_FUNDS | user.id; locks IDR and writes ledger; forbidden by final scope |
+| POST /api/exchange | fromAsset, toAsset and amount | Exchange result | user.id; idempotent D1 batch; forbidden by final scope |
+| GET /api/trading/positions; POST /api/trading/open | Open accepts symbol, side LONG/SHORT, hands/quantity and fixed multiplier; 30/minute limit | Positions list or 201 OPEN position; stale quote 503, changed quote 409, insufficient funds 409 | positions and wallet writes scoped to user.id; legacy trading only |
+| POST /api/trading/positions/:id/close | Position ID | Always rejected with 403 ADMIN_SETTLEMENT_REQUIRED | Settlement reserved to Admin legacy route |
+
+The wallet response explicitly exposes totalIdr and legacy monetary valuation fields (src/index.js:1132–1168). This is a direct product-scope conflict with the final ZIP, not a Koin balance implementation.
+
+### Admin and Owner contract details
+
+- Admin settlement: POST /api/admin/trades/:id/settle; request includes profitLoss and note, requires Admin role and Idempotency-Key. The server loads the OPEN position and its owner user_id, validates locked margin, then D1-batches position close, wallet release/return, ledger, notification, idempotency completion and audit (src/index.js:1631–1698). It is a legacy Admin-entered P/L workflow, not the approved Koin outcome engine.
+- Admin wallet adjustment: POST /api/admin/wallet/adjust; request fields userId, asset, amount, direction and note; requires Admin role and Idempotency-Key. It intentionally targets another User's legacy wallet and writes an economic-asset ledger event (src/index.js:1922–1954). It must not be reused for Koin outcomes.
+- Admin user status: POST /api/admin/users/:id/status; only ACTIVE/FROZEN, cannot change own status or non-User roles (src/index.js:1958 onward).
+- Owner system: GET/POST /api/owner/system; POST accepts paused and reason (minimum 5 chars when pausing), requires Owner role, and writes system_control plus audit. This is the legacy whole-application pause, not Winrate GLOBAL pause.
+- Owner admin management: GET/POST /api/owner/admins and delete-by-ID route require Owner role. Full field-level response schemas for every Admin/Owner listing/proof route are not reproduced here; see source handlers around src/index.js:1700–2009. Any untranscribed field remains BELUM DIKETAHUI.
+
+### Koin API coverage
+
+No Member UI request to a Koin balance, round-create, active-round, result, history, statistics, Koin-ledger or Winrate-policy endpoint was found. The UI api helper uses relative fetch(path) with credentials=include (src/ui.js:3378). Member Koin Arena preview and Admin Winrate save controls remain UI-only; the API call inventory contains no corresponding Koin routes. Consequently create-round, active-round, recovery, settlement, policy snapshot and Koin ownership contracts are **BELUM DIKETAHUI / NOT IMPLEMENTED IN CURRENT SOURCE**.
+
+### CORS, transport and external consumers
+
+- CORS_HEADERS contains X-Content-Type-Options, Referrer-Policy, X-Frame-Options and Permissions-Policy only (src/index.js:54–61). No Access-Control-Allow-Origin, credentials, headers or methods response headers exist in the inspected source.
+- No explicit OPTIONS preflight handler or Origin validation was found. The first-party UI calls relative same-origin paths with credentials included. Cross-origin browser API support is not implemented/proven.
+- Identified external integration entry points are Google OAuth start/callback and public Dipay callback. The public MOU bearer-link signing endpoint is also externally reachable by link. No other external consumer is identified in this repository; consumers outside the repository and provider-side callback configuration remain BELUM DIKETAHUI.
+- Public MOU and Dipay callback routes are dispatched before the common Member/Admin/Owner session gate; their own validation and signatures are route-specific.
+
+### Owner bootstrap route inconsistency
+
+A source-path inconsistency was confirmed:
+1. Any /api/owner/* path selects biner_owner_session and calls requireUser before reaching the bootstrap handler (src/index.js:1088–1093).
+2. POST /api/owner/bootstrap then checks the bootstrap key and upgrades the current user to Owner, but does not call requireRole in that special handler (src/index.js:1492–1503).
+3. A normal Member session is stored/read under biner_session, not biner_owner_session. The standard Member cookie therefore does not satisfy the bootstrap route's selected cookie namespace. The source's current routing does not demonstrate a usable first-Owner bootstrap path.
+4. Live Worker binding inventory also lacks OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY. No bootstrap request was sent.
+
+This is a critical source/configuration readiness defect to resolve in an approved post-Gate-0 implementation task. It was not changed or invoked in production.
+
+### Static source assertions executed
+
+Nine bounded assertions against the current main source passed: session-derived Member identity; Owner-cookie selection; bootstrap route ordering; missing explicit bootstrap role guard; bootstrap role update; absence of CORS allow headers; same-origin UI fetch; absence of Koin API paths in Member UI; and absence of separate build/lint/typecheck scripts. Result: 9 passed, 0 failed. These are source assertions, not live endpoint or account-isolation tests.

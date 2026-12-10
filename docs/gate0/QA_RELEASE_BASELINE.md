@@ -100,3 +100,18 @@ The successful 370-test main CI run includes the existing Member and role-relate
 - `owner-scope.test.mjs` and `admin-owner-controls.test.mjs` assert source markers/role UI and are not exhaustive live authorization tests.
 
 Therefore 370/370 passing is useful regression evidence for the current main source, but does not close authenticated A/B resource-ID tampering, every protected route's ownership matrix, or production browser QA. Per-artboard test coverage percentages remain BELUM DIKETAHUI.
+
+
+## Cross-account coverage correction and source assertions — 2026-12-11T05:23:22+07:00
+
+The existing 370/370 main CI result includes tests/notifications-runtime.test.mjs. That file does contain one authenticated-session-to-other-account resource-ID isolation test in a mock D1: User A cannot read/mark User B's notification, and mark-all does not change B's record. The earlier test coverage summary that implied no A/B resource test of any kind was too broad.
+
+Coverage status after full review of the relevant runtime suites:
+- Notifications: PARTIAL/PASS in mock runtime for list, single-ID mutation, foreign ID 404 and mark-all isolation.
+- Wallet/balance, transaction ledger, positions/rounds, profile, statistics, Koin history, and other per-resource ID tampering: no equivalent A/B matrix evidenced.
+- Wrong-role portal cookies and unauthenticated access are covered separately by role-isolation tests; these are not cross-account ownership tests.
+- No live production account test was performed.
+
+Nine read-only source assertions against current main passed (9/9), including confirmation of session-derived identity, Owner bootstrap route mismatch, same-origin-only API transport, absence of Koin endpoints and package script inventory. These are static assertions, not a Node test run.
+
+A fresh local clone/test run could not be started because the execution container could not resolve github.com. Latest main CI #319 remains the available suite evidence (370/370 passed); no new audit-branch test execution is claimed. Public browser smoke, screenshots, D1 restore drill and Worker rollback drill remain BELUM DIKETAHUI.
