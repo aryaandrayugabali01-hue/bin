@@ -108,3 +108,30 @@ All `/api/owner/*` paths require `role='owner'`.
 - Error examples include `UNAUTHENTICATED`, `FORBIDDEN`, `MISSING_IDEMPOTENCY_KEY`, `INVALID_IDEMPOTENCY_KEY`, `IDEMPOTENCY_KEY_REUSED`, `IDEMPOTENCY_IN_PROGRESS`, `TRADE_RATE_LIMITED`, `STALE_MARKET_DATA`, and `ADMIN_SETTLEMENT_REQUIRED`.
 - Full request/response JSON schemas for every endpoint, CORS policy and external consumers (other apps/clients) are BELUM DIKETAHUI from this pass.
 - Current Admin manual settlement is a legacy economic-asset path. It must not be reused as Koin outcome logic.
+
+
+## Additional source-level contract inspection — Admin and Owner routes (main src/index.js lines 1492–2096)
+
+### Owner bootstrap and shared role gate
+- `POST /api/owner/bootstrap` (lines 1492–1503): returns `OWNER_LOGIN_SEPARATE` if `OWNER_USERNAME` and `OWNER_PASSWORD` are configured; otherwise requires a logged-in Member session, checks `BINER_BOOTSTRAP_KEY` against `body.bootstrapKey` (minimum supplied length 32), inserts the one-time `owner_guard`, then updates the current session user to role `owner` and writes audit. Errors include `OWNER_LOGIN_SEPARATE`, `INVALID_BOOTSTRAP_KEY`, and `OWNER_ALREADY_INITIALIZED`. No bootstrap was attempted. Live bindings inspected this run did not list Owner credentials or bootstrap key, and D1 has no Owner/guard row.
+- The common `/api/admin/*` and `/api/owner/*` prefix block enforces Admin-only and Owner-only roles respectively before route dispatch (around lines 1505 onward). Several handlers repeat the corresponding role check.
+- `GET /api/owner/wallets` joins wallets and ledger for all regular users. This is an Owner-wide legacy financial admin view, not a Member Koin balance endpoint.
+- `GET /api/owner/activity` supports type all/deposit/withdraw, limit 1–100, offset 0–100000, optional date/search filters; exact full query schema and all response fields are in the handler but not transcribed here (lines 1510–1601).
+
+### Admin legacy trade and account controls
+- `GET /api/admin/trades` lists OPEN legacy positions (lines 1601–1610).
+- `POST /api/admin/trades/:id/settle` accepts Admin-provided numeric `profitLoss` plus optional note, validates an OPEN position and locked margin, and runs D1 batch updates to position, wallet, ledger, notification, idempotency result and audit (lines 1611–1690). This is legacy USDT trading settlement, not Koin MENANG/KALAH logic.
+- `GET /api/admin/overview`, `/accounts`, `/users`, `/deposits`, `/withdrawals`, `/positions`, and `/audit` are Admin-scoped legacy dashboard reads (lines 1751–1900, 2015–2096).
+- Deposit approve/reject is `POST /api/admin/deposits/:id/(approve|reject)`; it only processes PENDING requests and blocks manual approval for DIPAY_QRIS records. Approval batches request status, wallet credit, ledger, user verification, and audit (source lines approx. 1850–1900).
+- Withdrawal proof attachment is `POST /api/admin/withdrawals/:id/proof`; it accepts a valid JPG/PNG/WEBP data URL within the size limit and only attaches to APPROVED withdrawal records. Proof read is GET. Approve/reject paths operate legacy wallet locks and ledger (source lines approx. 1880–1980).
+- `POST /api/admin/wallet/adjust` accepts `userId`, asset (defaults USDT), amount, direction ADD/SUBTRACT, and note (minimum 5 characters); uses Admin session actor for idempotency, updates target wallet, writes ledger and audit in an idempotent batch (lines 1935–1975). The client-supplied `userId` is an intentional Admin target selector under Admin role, not proof of Member self-ownership. It is a legacy economic-wallet control and must not be used for Koin.
+- `POST /api/admin/users/:id/status` validates UUID and status ACTIVE/FROZEN; only modifies a target with role user and rejects self/other Admin or Owner targets (lines 1975–1985).
+- `POST /api/admin/invites` is intentionally locked and returns 403 `INVITATION_WHITELIST_LOCKED` (lines 1985–1995).
+- `POST /api/owner/admins` validates username 3–40 chars [A-Za-z0-9_.-] and password 10–128 chars, then creates an Admin account. `DELETE /api/owner/admins/:id` only closes Admin accounts and prevents closing the last active Admin; it removes their sessions (lines 1995–2055).
+- `GET/POST /api/owner/system` reads/sets global system pause; a pause requires reason length at least 5 and writes audit. This is the legacy system-wide pause, not a Koin Admin Winrate GLOBAL policy (lines 2055–2075).
+- Admin audit GET is scoped to own Admin activity plus Admin actors; Owner audit GET reads global audit logs (lines 2075–2096).
+
+### Confirmed gaps
+- Koin create/list-active/history/result/balance/policy/outcome/settlement routes remain absent from inspected `src/index.js`.
+- Full JSON request/response schemas, external API clients, every field validation and live CORS behavior remain BELUM DIKETAHUI where not explicitly recorded above. Do not infer them from UI or route names.
+- These are source inspection findings only; no authenticated Admin/Owner write endpoint was invoked.
