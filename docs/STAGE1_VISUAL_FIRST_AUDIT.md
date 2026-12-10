@@ -236,3 +236,29 @@ Seluruh angka, filter Analytics, monitor, risk, dan log pada UI Tahap 1 tetap me
 - Visual Member terautentikasi pada perangkat pemilik dan visual Admin terautentikasi pada viewport 360/390/430 px serta desktop belum seluruhnya dibuktikan. Screenshot simulasi/test fixture bukan bukti login produksi.
 - Secret `ADMIN_PASSWORD` masih belum terpasang pada Worker ketika audit sebelumnya dilakukan; kredensial produksi tidak dibaca atau dibuat selama pekerjaan ini.
 - Tahap 1 belum boleh dinyatakan final diterima dan Tahap 2 tetap belum dimulai sampai deployment pasca-merge dan gerbang visual Member/Admin terautentikasi dapat dibuktikan.
+
+
+## 14. Rekonsiliasi fixture Member, Results, Profit, dan Dompet — 10 Desember 2026
+
+### Temuan audit
+- Home menampilkan saldo virtual Rp12.500.000 dan P/L hari ini +Rp84.500, sementara fixture Dashboard Profit menghasilkan P/L hari ini +Rp17.500 dan P/L 30 hari +Rp197.500.
+- Dompet Simulasi menampilkan saldo tersedia/tertahan yang tidak konsisten dengan total, dan saldo akhir tabel aktivitas tidak sama dengan ringkasan dompet.
+- Referensi `DEMO-OPEN-001` dan `DEMO-OPEN-002` sebelumnya dipakai sekaligus sebagai kontrak aktif pada halaman Kontrak Aktif dan hasil selesai pada Home. Identitas contoh tersebut saling bertentangan.
+
+### Perbaikan pada PR #19
+- Perhitungan ringkasan fixture lokal disatukan untuk Home, Dashboard Profit, dan Dompet Simulasi.
+- Fixture saat ini: alokasi awal Rp12.500.000; P/L hari ini +Rp17.500; P/L 30 hari +Rp197.500; total virtual Rp12.697.500; nilai tertahan dua kontrak aktif Rp75.000; saldo tersedia Rp12.622.500.
+- Hasil selesai memakai referensi `REF-DEMO-001/002`; kontrak aktif tetap memakai `DEMO-OPEN-001/002`.
+- Waktu hasil fixture dibuat relatif terhadap waktu halaman dibuka agar label hari ini tidak tertinggal tanggal tetap.
+- Tabel dompet menyebut saldo tersedia dan merekonsiliasi alokasi awal, hasil kontrak selesai, hasil agregat 30 hari, dan dua reservasi kontrak aktif.
+
+### Batas dan validasi
+- Perubahan hanya menyentuh `src/ui.js`, `tests/stage1-visual-first.test.mjs`, dan dokumen audit ini.
+- Seluruh angka tetap fixture lokal; tidak ada pemanggilan API baru atau penulisan ke wallet, ledger, kontrak, settlement, D1, callback pembayaran, atau konfigurasi Worker.
+- GitHub Actions PR #19 run #279: source packaging sukses, `npm run check` sukses, **348/348 tes lulus**, 0 gagal.
+- Deployment produksi dilewati karena perubahan masih berada pada pull request. Worker produksi tetap pada deployment yang telah ada; PR #19 belum mengubah produksi.
+
+### Gerbang Stage 1 yang masih terbuka
+- Secret Cloudflare `ADMIN_PASSWORD` belum terpasang. Daftar Secret hanya memperlihatkan `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, dan `GOOGLE_CLIENT_SECRET`.
+- Query D1 produksi bersifat read-only: 3 user, 0 admin/owner, 0 ledger, 0 positions, 0 deposit request, 0 withdrawal request, dan 22 migration tercatat.
+- Screenshot Member dan Admin setelah autentikasi pada viewport 360/390/430 CSS px serta desktop masih belum terbukti. Karena itu Stage 1 belum dinyatakan lulus dan Tahap 2 belum dimulai.

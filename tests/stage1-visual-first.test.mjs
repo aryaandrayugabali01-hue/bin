@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
+import vm from 'node:vm';
 import { renderLegalPage } from '../src/legal-pages.js';
 
 const ui = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
+const stage1Audit = await readFile(new URL('../docs/STAGE1_VISUAL_FIRST_AUDIT.md', import.meta.url), 'utf8');
 
 function blockBetween(source, start, end) {
   const first = source.indexOf(start);
@@ -36,6 +38,14 @@ test('Privacy Policy and Terms use the same dark navy public design tokens', () 
   }
   assert.match(renderLegalPage('privacy'), /Kebijakan Privasi/);
   assert.match(renderLegalPage('terms'), /Syarat dan Ketentuan/);
+});
+
+test('Stage 1 audit log records the reconciled local simulator fixtures and open access gate', () => {
+  assert.match(stage1Audit, /Rekonsiliasi fixture Member, Results, Profit, dan Dompet/);
+  assert.match(stage1Audit, /Rp12\.697\.500/);
+  assert.match(stage1Audit, /Rp12\.622\.500/);
+  assert.match(stage1Audit, /ADMIN_PASSWORD/);
+  assert.match(stage1Audit, /Tahap 2 belum dimulai/);
 });
 
 test('Member and public styles prevent page-level horizontal overflow and respect reduced motion', () => {
@@ -80,6 +90,44 @@ test('Profit dashboard is registered and its fixture is clearly labelled as samp
   assert.match(profit, /biner-profit-chart/);
   assert.match(profit, /biner-profit-history/);
   assert.doesNotMatch(profit, /\bapi\s*\(/);
+});
+
+test('Member simulator sample balances and recent results reconcile with Profit fixtures', () => {
+  const fixtureMatch = ui.match(/const PROFIT_FIXTURE_ROWS=(\[[\s\S]*?\]);/);
+  assert.ok(fixtureMatch, 'profit fixture rows must remain a local literal');
+  const rows = vm.runInNewContext(fixtureMatch[1]);
+  const net30 = rows.reduce((sum, row) => sum + row.pnl, 0);
+  const todayPnl = rows.filter(row => Number.isFinite(row.hoursAgo)).reduce((sum, row) => sum + row.pnl, 0);
+  assert.equal(net30, 197500);
+  assert.equal(todayPnl, 17500);
+  const total = 12500000 + net30;
+  const locked = 75000;
+  const available = total - locked;
+  assert.equal(total, 12697500);
+  assert.equal(available, 12622500);
+
+  const home = blockBetween(ui, 'function homeView(){', 'function transactionsView(){');
+  assert.match(home, /simulatorSampleWalletSummary\(\)/);
+  assert.match(home, /simulatorSampleFormatIdr\(wallet\.todayPnl,true\)/);
+  assert.match(home, /REF-DEMO-001/);
+  assert.match(home, /REF-DEMO-002/);
+  assert.doesNotMatch(home, /DEMO-OPEN-001/);
+
+  const results = blockBetween(ui, 'function resultsView(){', 'function simWalletView(){');
+  assert.match(results, /profitFixtureTimeLabel/);
+
+  const wallet = blockBetween(ui, 'function simWalletView(){', 'function helpView(){');
+  assert.match(wallet, /simulatorSampleWalletSummary\(\)/);
+  assert.match(wallet, /Saldo Tersedia/);
+  assert.match(wallet, /wallet\.available/);
+  assert.match(wallet, /wallet\.locked/);
+  assert.match(wallet, /REF-DEMO-002 · LOSS/);
+  assert.match(wallet, /DEMO-OPEN-001/);
+  assert.match(wallet, /DEMO-OPEN-002/);
+
+  const metrics = blockBetween(ui, 'function profitMetricsMarkup(rows){', 'function profitHistoryMarkup');
+  assert.match(metrics, /simulatorSampleWalletSummary\(\)/);
+  assert.match(metrics, /wallet\.total/);
 });
 
 test('Rise/Fall workspace is a disabled prototype with no order API or wallet mutation', () => {
@@ -220,7 +268,11 @@ test('Member Dashboard separates the virtual IDR sample portfolio from the exist
   const home = blockBetween(ui, 'function homeView(){', 'function transactionsView(){');
   assert.match(home, /BINER SIMULATOR · MEMBER AREA/);
   assert.match(home, /Saldo Simulasi Virtual/);
-  assert.match(home, /Rp 12\.500\.000/);
+  assert.match(home, /simulatorSampleWalletSummary\(\)/);
+  assert.match(home, /simulatorSampleFormatIdr\(wallet\.total\)/);
+  assert.match(home, /REF-DEMO-001/);
+  assert.match(home, /REF-DEMO-002/);
+  assert.doesNotMatch(home, /DEMO-OPEN-001/);
   assert.match(home, /data-page="sim-wallet"/);
   assert.doesNotMatch(home, /WALLET AKUN LAMA|Wallet akun lama|data-page="deposit"|data-page="withdraw"|data-page="exchange"/);
   assert.match(home, /P\/L hari ini/);
@@ -531,16 +583,15 @@ test('Authenticated Admin console uses BINER v1.1 deep-navy surfaces at mobile a
 
 
 test('Profit sample analytics use relative dates and exclude future fixture rows', () => {
-  const start = ui.indexOf('function profitFilteredRows(range,symbol){');
+  const start = ui.indexOf('function profitFixtureDate(row,now=new Date()){');
   const end = ui.indexOf('function profitChartMarkup(rows){', start);
-  assert.ok(start >= 0 && end > start, 'profit filter function must exist');
+  assert.ok(start >= 0 && end > start, 'profit fixture date and filter helpers must exist');
   const filter = ui.slice(start, end);
   assert.match(ui, /\{hoursAgo:1,symbol:'EUR\/USD'/);
   assert.match(ui, /\{daysAgo:12,symbol:'EUR\/USD'/);
-  assert.match(filter, /const now=new Date\(\)/);
-  assert.match(filter, /const today=new Date\(now\.getFullYear\(\),now\.getMonth\(\),now\.getDate\(\)\)/);
-  assert.match(filter, /row\.hoursAgo/);
+  assert.match(filter, /Number\.isFinite\(row\.hoursAgo\)/);
   assert.match(filter, /row\.daysAgo/);
+  assert.match(filter, /const now=new Date\(\)/);
   assert.match(filter, /new Date\(row\.date\)<=now/);
   assert.doesNotMatch(filter, /2026-12-10/);
 });
