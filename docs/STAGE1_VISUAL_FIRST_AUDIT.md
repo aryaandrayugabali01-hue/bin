@@ -279,3 +279,23 @@ Seluruh angka, filter Analytics, monitor, risk, dan log pada UI Tahap 1 tetap me
 - Tes baru menjalankan fungsi preview dengan DOM stub untuk kasus batch tidak valid, batch valid 100 kontrak, dan rentang tanggal terbalik.
 - Tidak ada perubahan halaman publik, endpoint, Worker configuration, migrasi, saldo, ledger, kontrak, settlement, atau data produksi.
 - Gerbang screenshot Member/Admin terautentikasi tetap terbuka sampai kredensial Admin produksi tersedia dan render 360/390/430 CSS px serta desktop dapat diverifikasi.
+
+
+## 16. Diagnostik konfigurasi login Admin — 10 Desember 2026
+
+### Temuan terverifikasi
+- Daftar Cloudflare Worker Secrets menampilkan nama `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, dan `GOOGLE_CLIENT_SECRET`; pasangan `ADMIN_PASSWORD` dan pasangan alternatif `ADMIN_USERNAME2/ADMIN_PASSWORD2` tidak tercatat.
+- Query read-only D1 `biner-db` menemukan 3 akun `user/ACTIVE` dan tidak menemukan role Admin atau Owner. Tabel `ledger`, `positions`, `deposit_requests`, dan `withdrawal_requests` masing-masing berisi 0 baris. `d1_migrations` mencatat 22 migrasi sampai `0022_dipay_qris_invoices.sql`.
+- Sebelum perbaikan, jika tidak ada pasangan kredensial Admin lengkap dan tidak ada akun Admin terkelola, `controlLogin()` tetap mengembalikan `401 INVALID_CREDENTIALS` serta mencatat percobaan login gagal. Respons itu menyamarkan masalah konfigurasi sebagai kesalahan password dan dapat memicu rate limit yang tidak perlu.
+
+### Perbaikan
+- Login Admin kini mengembalikan `503 CONTROL_LOGIN_NOT_CONFIGURED` dengan nama secret yang harus dilengkapi bila tidak ada pasangan kredensial lengkap dan tidak ada akun Admin terkelola.
+- Jalur login Admin terkelola yang sudah ada tetap diperiksa terlebih dahulu; akun aktif dengan password hash valid masih dapat masuk meskipun pasangan secret bootstrap tidak digunakan.
+- Kesalahan konfigurasi tidak lagi dihitung sebagai percobaan password gagal.
+- Notice pada portal kontrol menjadi live region `role=status` agar pesan konfigurasi dapat diumumkan pembaca layar. Perubahan ini hanya berlaku pada portal Admin/Owner; konten dan layout publik sebelum login tidak berubah.
+
+### Validasi dan batas
+- Tes runtime khusus mencakup konfigurasi Admin yang hilang (503 tanpa rate-limit), kredensial terkonfigurasi yang salah (401 dengan rate-limit), dan akun Admin terkelola aktif (login tetap diizinkan).
+- Tidak ada perubahan route transaksi, migrasi, binding, atau konfigurasi Worker.
+- Seluruh pemeriksaan D1 bersifat read-only; tidak ada perubahan saldo, ledger, kontrak, settlement, atau data produksi.
+- Screenshot halaman setelah autentikasi tetap menjadi gerbang visual terpisah. Tahap 1 belum dinyatakan selesai dan Tahap 2 belum dimulai.
