@@ -65,3 +65,13 @@ Source references include `BINER_BOOTSTRAP_KEY`, Google OAuth configuration name
 - No local npm run check or npm test was executed in this run because a checked-out project working tree and installed Node dependencies were not available in the execution workspace. The CI success is evidence for the main commit, not a fresh local test run or live visual QA.
 - Live HTTP smoke remains blocked by runtime DNS resolution; all route status/screenshot evidence remains BELUM DIKETAHUI. D1 restore drill and Worker rollback drill remain BELUM DIKETAHUI.
 - Current Worker secret names were inspected without values and are recorded in AUTH_ISOLATION_AUDIT.md.
+
+## Workflow branch-scope verification — 2026-12-11
+
+The current `.github/workflows/deploy.yml` on main was inspected.
+- Validation job runs for pushes to main and pull requests targeting main. It performs `npm run source:pack`, dependency installation, `npm run check`, and `npm test`.
+- Production deployment job runs only when the event is push or workflow_dispatch AND `github.ref == refs/heads/main`. It deploys the existing Worker `biner` when a supported Cloudflare token variable is present.
+- Therefore, direct commits to `audit/gate0-v11` do not satisfy the production deployment job condition. A future pull request can run validation, but production deploy remains scoped to main push/dispatch.
+- Latest existing main run #319 (commit `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`) completed both validation and existing Worker deployment successfully. Validation steps include source pack, install, `npm run check && npm test`; all succeeded. This is CI evidence for main, not evidence of public page browser smoke or D1 restore/Worker rollback drills.
+- Package scripts do not define a separate `build`, `lint`, or `typecheck` command. `check` is Node syntax validation of `src/index.js` and `src/ui.js`; tests are `node --test tests/*.test.mjs`.
+- No audit branch commit was merged into main or deployed in this run.
