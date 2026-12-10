@@ -296,6 +296,42 @@ async function getCoinGeckoTickerPrices() {
   return prices;
 }
 
+
+const KOIN_REFERENCE_CACHE=new Map();
+async function getFrankfurterReference(base,quote,symbol){
+  const today=new Date().toISOString().slice(0,10);
+  const from=new Date(Date.now()-35*86400000).toISOString().slice(0,10);
+  const url='https://api.frankfurter.dev/v2/rates?base='+encodeURIComponent(base)+'&quotes='+encodeURIComponent(quote)+'&from='+encodeURIComponent(from)+'&to='+encodeURIComponent(today);
+  const rows=await requestJson(url,'Frankfurter daily reference');
+  if(!Array.isArray(rows)||!rows.length)throw new Error('Data referensi '+symbol+' belum tersedia.');
+  const valid=rows.filter(row=>row&&Number.isFinite(Number(row.rate))&&Number(row.rate)>0&&/^\d{4}-\d{2}-\d{2}$/.test(String(row.date||''))).sort((a,b)=>a.date.localeCompare(b.date));
+  if(!valid.length)throw new Error('Data referensi '+symbol+' tidak valid.');
+  const latest=valid[valid.length-1],previous=valid.length>1?valid[valid.length-2]:latest;
+  const price=Number(latest.rate),prior=Number(previous.rate),change=prior>0?(price-prior)/prior*100:0;
+  const updatedAt=new Date(latest.date+'T00:00:00.000Z').toISOString();
+  const stale=Date.now()-Date.parse(updatedAt)>5*86400000;
+  return {symbol,source:'Frankfurter · daily reference',price,change,updatedAt,stale,interval:'1d',
+    candles:valid.slice(-35).map(row=>{const value=Number(row.rate),t=Date.parse(row.date+'T00:00:00.000Z');return {t,open:value,high:value,low:value,close:value,volume:0};})};
+}
+export async function getKoinMarketReference(symbol){
+  const key=String(symbol||'').trim().toUpperCase(),cached=KOIN_REFERENCE_CACHE.get(key);
+  if(cached&&Date.now()-cached.cachedAt<60000)return cached.value;
+  let value;
+  if(key==='BTC/USDT'||key==='ETH/USDT'){
+    const asset=key.split('/')[0],data=await getBinanceSnapshot(asset,'1d');
+    value={symbol:key,source:data.source,price:data.price,change:data.change,updatedAt:data.updatedAt,stale:Boolean(data.stale),interval:'1d',
+      candles:(data.candles||[]).map(c=>({t:c.t,open:c.open,high:c.high,low:c.low,close:c.close,volume:c.volume}))};
+  }else if(key==='XAU/USD'){
+    value=await getFrankfurterReference('XAU','USD',key);
+  }else if(key==='EUR/USD'){
+    value=await getFrankfurterReference('EUR','USD',key);
+  }else{
+    throw new Error('Market Reference tidak tersedia untuk simbol ini.');
+  }
+  KOIN_REFERENCE_CACHE.set(key,{cachedAt:Date.now(),value});
+  return value;
+}
+
 export async function getLiveMarketSnapshot() {
   const now = Date.now();
   const cached = MARKET_TICKER_CACHE.data;
