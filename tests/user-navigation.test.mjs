@@ -15,7 +15,7 @@ test('User bottom navigation has exactly four destinations in the requested orde
   const entries = Array.from(match[0].matchAll(/data-nav="([^"]+)"[\s\S]*?<span>([^<]+)<\/span>/g), item => [item[1], item[2]]);
   assert.deepEqual(entries, [
     ['home', 'Home'],
-    ['transactions', 'Transaksi'],
+    ['results', 'Hasil'],
     ['trade', 'Trading'],
     ['profile', 'Profile']
   ]);

@@ -56,13 +56,22 @@ test('Stage 1 design tokens use the approved BINER v1.1 palette and mobile break
 });
 
 test('Profit dashboard is registered and its fixture is clearly labelled as sample IDR data', () => {
-  const profit = blockBetween(ui, 'function profitView(){', 'function readProofDataUrl(blob){');
+  const profit = blockBetween(ui, 'const PROFIT_FIXTURE_ROWS=[', 'function memberPrototypeHeader(');
   assert.match(ui, /profit:profitView/);
-  assert.match(ui, /\['profit','▤','Profit'\]/);
+  assert.match(ui, /\['profit','▤','Analitik Profit'\]/);
   assert.match(profit, /DATA CONTOH/);
-  assert.match(profit, /Virtual IDR/);
+  assert.match(profit, /IDR virtual/);
   assert.match(profit, /Kurva Performa/);
   assert.match(profit, /Riwayat Hasil/);
+  assert.match(profit, /biner-profit-range/);
+  assert.match(profit, /biner-profit-symbol/);
+  assert.match(profit, /biner-profit-filter-summary/);
+  assert.match(profit, /PROFIT_FIXTURE_ROWS/);
+  assert.match(profit, /profitFilteredRows\(range,symbol\)/);
+  assert.match(profit, /updateProfitPreview\(\)/);
+  assert.match(profit, /biner-profit-metrics/);
+  assert.match(profit, /biner-profit-chart/);
+  assert.match(profit, /biner-profit-history/);
   assert.doesNotMatch(profit, /\bapi\s*\(/);
 });
 
@@ -73,12 +82,15 @@ test('Rise/Fall workspace is a disabled prototype with no order API or wallet mu
   assert.match(panel, /FALL/);
   assert.match(panel, /disabled/);
   assert.match(panel, /tidak mengirim transaksi/);
+  assert.match(panel, /distribusi hasil menggunakan profil winrate yang dikonfigurasi Admin/);
+  assert.match(panel, /bukan settlement berdasarkan harga pasar/);
+  assert.match(panel, /Ringkasan &amp; Konfirmasi/);
   assert.doesNotMatch(panel, /\bapi\s*\(/);
   assert.doesNotMatch(panel, /data-open-trade-side/);
 });
 
 test('Existing LONG/SHORT trading module remains available and keeps its USDT margin disclosure', () => {
-  const trade = blockBetween(ui, 'function tradeView(){', 'function assetPrice(');
+  const trade = blockBetween(ui, 'function legacyTradeView(){', 'function assetPrice(');
   assert.match(trade, /SIMULASI INTERNAL/);
   assert.match(trade, /Margin didebit dari saldo USDT Wallet BINER/);
   assert.match(trade, /MODUL TRADING LAMA · LONG \/ SHORT · USDT/);
@@ -90,7 +102,8 @@ test('Winrate Control exposes the full Stage 1 configuration surface without per
   const adminPanels = blockBetween(ui, 'function adminStage1Panels(){', 'async function adminView(){');
   assert.match(adminPanels, /data-admin-panel="winrate"/);
   for (const field of [
-    'biner-winrate-target', 'biner-winrate-mode', 'Cakupan Instrumen',
+    'biner-winrate-target', 'biner-winrate-mode', 'Cakupan Instrumen', 'Cakupan Durasi',
+    'biner-winrate-duration', 'biner-winrate-pause', 'Jeda kontrak baru',
     'Kelompok Anggota', 'Periode Mulai', 'Periode Selesai',
     'Jadwal', 'biner-winrate-batch', 'Versi Kebijakan',
     'Pratinjau Pengaturan', 'Riwayat Perubahan', 'Admin Contoh'
@@ -100,13 +113,16 @@ test('Winrate Control exposes the full Stage 1 configuration surface without per
   assert.match(adminPanels, /simulasi virtual/);
   for (const id of [
     'biner-winrate-target', 'biner-winrate-mode', 'biner-winrate-scope',
-    'biner-winrate-group', 'biner-winrate-start', 'biner-winrate-end',
+    'biner-winrate-group', 'biner-winrate-duration', 'biner-winrate-pause',
+    'biner-winrate-start', 'biner-winrate-end',
     'biner-winrate-schedule', 'biner-winrate-batch', 'biner-winrate-status'
   ]) assert.ok(adminPanels.includes('id="' + id + '"'), 'missing local preview control: ' + id);
   assert.match(adminPanels, /AKTIF · pratinjau saja/);
   assert.match(adminPanels, /NONAKTIF · pratinjau saja/);
   assert.match(adminPanels, /id="biner-winrate-reason"/);
   assert.match(adminPanels, /Simpan konfigurasi · belum aktif/);
+  assert.match(adminPanels, /jumlah menang dibulatkan ke bilangan bulat terdekat/);
+  assert.match(adminPanels, /Jeda hanya menghentikan kontrak simulator baru/);
   assert.doesNotMatch(adminPanels, /\bapi\s*\(/);
   const preview = blockBetween(ui, 'function updateWinratePreview(){', '\nasync function adminView(){');
   assert.doesNotMatch(preview, /\bapi\s*\(/);
@@ -128,7 +144,7 @@ test('The existing four-item member bottom navigation order is preserved', () =>
   assert.ok(match);
   const entries = Array.from(match[0].matchAll(/data-nav="([^"]+)"[\s\S]*?<span>([^<]+)<\/span>/g), item => [item[1], item[2]]);
   assert.deepEqual(entries, [
-    ['home', 'Home'], ['transactions', 'Transaksi'], ['trade', 'Trading'], ['profile', 'Profile']
+    ['home', 'Home'], ['results', 'Hasil'], ['trade', 'Trading'], ['profile', 'Profile']
   ]);
 });
 
@@ -148,9 +164,11 @@ test('Stage 1 member menu exposes Open Contracts, Results, virtual IDR Wallet an
   const menu = blockBetween(ui, 'function globalMenu(){', "if(state.portal==='admin'){");
   for (const entry of [
     "['contracts','◷','Kontrak Aktif']",
-    "['results','⌁','Hasil / Results']",
+    "['results','⌁','Hasil Kontrak']",
     "['sim-wallet','◈','Dompet Simulasi']",
-    "['help','?','Bantuan']"
+    "['help','?','Bantuan']",
+    "['legacy-trade','↗','Modul Trading Lama · USDT']",
+    "['transactions','⇄','Riwayat Wallet Lama']"
   ]) assert.ok(menu.includes(entry), 'missing member menu entry ' + entry);
   for (const route of ['contracts:contractsView','results:resultsView',"'sim-wallet':simWalletView",'help:helpView']) {
     assert.ok(ui.includes(route), 'missing member route ' + route);
@@ -167,6 +185,12 @@ test('Open Contracts, Results, Simulated Wallet and Help are sample-only pages w
     assert.equal(page.includes('api('), false, name + ' must not call production APIs');
   }
   assert.match(contracts, /DEMO-OPEN-001/);
+  assert.match(contracts, /Harga Masuk/);
+  assert.match(contracts, /Sisa Waktu/);
+  assert.match(results, /Harga Ekspirasi/);
+  assert.match(results, /REF-DEMO-001/);
+  assert.match(results, /Payout/);
+  assert.match(results, /Durasi/);
   assert.match(contracts, /memberPrototypeHeader/);
   const header = blockBetween(ui, 'function memberPrototypeHeader(', 'function memberPrototypeNotice(');
   assert.match(header, /PROTOTYPE/);
@@ -180,12 +204,14 @@ test('Open Contracts, Results, Simulated Wallet and Help are sample-only pages w
 
 test('Member Dashboard separates the virtual IDR sample portfolio from the existing account wallet', () => {
   const home = blockBetween(ui, 'function homeView(){', 'function transactionsView(){');
-  assert.match(home, /BINER SIMULATION · MEMBER AREA/);
+  assert.match(home, /BINER SIMULATOR · MEMBER AREA/);
   assert.match(home, /Saldo Simulasi Virtual/);
   assert.match(home, /Rp 12\.500\.000/);
   assert.match(home, /data-page="sim-wallet"/);
-  assert.match(home, /WALLET AKUN LAMA · SALDO AKTUAL/);
-  assert.match(home, /Wallet akun lama dan simulasi IDR virtual adalah dua tampilan terpisah/);
+  assert.doesNotMatch(home, /WALLET AKUN LAMA|Wallet akun lama|data-page="deposit"|data-page="withdraw"|data-page="exchange"/);
+  assert.match(home, /P\/L hari ini/);
+  assert.match(home, /Instrumen Favorit/);
+  assert.match(home, /Aktivitas Simulasi Terakhir/);
 });
 
 
@@ -251,3 +277,38 @@ test('Legacy transaction history is distinguished from the separate simulation r
     assert.ok(history.includes("['" + filter + "'"), 'missing legacy transaction filter: ' + filter);
   }
 });
+
+test('Member dashboard is focused on non-cash IDR simulation and keeps legacy wallet off its primary path', () => {
+  const home = blockBetween(ui, 'function homeView(){', 'function transactionsView(){');
+  assert.match(home, /BINER SIMULATOR · MEMBER AREA/);
+  assert.match(home, /Saldo Simulasi Virtual/);
+  assert.match(home, /Ringkasan Simulasi/);
+  assert.match(home, /Instrumen Favorit/);
+  assert.match(home, /Aktivitas Simulasi Terakhir/);
+  assert.doesNotMatch(home, /nx-home-accountbar|Akses cepat|Pasar Populer|data-page="deposit"|data-page="withdraw"|data-page="exchange"/);
+});
+
+test('Primary Trading page is the Rise/Fall simulator workspace; legacy LONG/SHORT remains isolated', () => {
+  const sim = blockBetween(ui, 'function tradeView(){', 'function legacyTradeView(){');
+  const legacy = blockBetween(ui, 'function legacyTradeView(){', 'function assetPrice(');
+  assert.match(sim, /Trading Rise \/ Fall/);
+  assert.match(sim, /MARKET REFERENCE/);
+  assert.match(sim, /riseFallPrototypePanel\(currentPrice\)/);
+  assert.doesNotMatch(sim, /LEVERAGE_OPTIONS|data-open-trade-side|Margin|LONG \/ SHORT/);
+  assert.match(legacy, /MODUL TRADING LAMA · LONG \/ SHORT · USDT/);
+  assert.match(legacy, /Margin didebit dari saldo USDT Wallet BINER/);
+  assert.match(legacy, /data-open-trade-side/);
+  assert.match(ui, /'legacy-trade':legacyTradeView/);
+});
+
+test('Member Profile prioritizes identity, simulator navigation and security over the legacy wallet', () => {
+  const profile = blockBetween(ui, 'function profileView(){', 'function showOwnerProofModal(');
+  assert.ok(profile.indexOf('IDENTITAS AKUN') < profile.indexOf('DOMPET SIMULASI IDR'));
+  assert.ok(profile.indexOf('DOMPET SIMULASI IDR') < profile.indexOf('Menu Simulasi'));
+  assert.ok(profile.indexOf('Menu Simulasi') < profile.indexOf('Modul Wallet Akun Lama'));
+  assert.match(profile, /<details class="biner-legacy-wallet-details">/);
+  assert.match(profile, /AKSI WALLET AKUN LAMA/);
+  assert.match(profile, /Keamanan Akun/);
+  assert.match(ui, /\.biner-legacy-wallet-details>summary/);
+});
+

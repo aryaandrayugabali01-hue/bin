@@ -15,12 +15,12 @@ test('Trade market loader is idempotent when render re-enters the loader', () =>
 });
 
 test('re-entering Trade restarts its market refresh without recursive requests', () => {
-  assert.match(APP_HTML, /if\(state\.page==='trade'\)loadTradeMarket\(!state\.tradeMarketTimer\|\|state\.tradeMarketKey!==state\.symbol\+':'\+state\.tradePeriod\)/);
+  assert.match(APP_HTML, /if\(state\.page==='trade'\|\|state\.page==='legacy-trade'\)loadTradeMarket\(!state\.tradeMarketTimer\|\|state\.tradeMarketKey!==state\.symbol\+':'\+state\.tradePeriod\)/);
 });
 
 test('Trade opens with Long and Home instrument entry resets the direction to Long', () => {
   assert.match(APP_HTML, /side:'LONG'/);
-  assert.match(APP_HTML, /if\(b\.dataset\.symbol\)\{state\.symbol=b\.dataset\.symbol;if\(state\.page==='trade'\)state\.side='LONG';\}/);
+  assert.match(APP_HTML, /if\(b\.dataset\.symbol\)\{state\.symbol=b\.dataset\.symbol;if\(state\.page==='legacy-trade'\)state\.side='LONG';\}/);
   assert.match(APP_HTML, /data-open-trade-side="LONG"/);
   assert.match(APP_HTML, /data-open-trade-side="SHORT"/);
   assert.match(APP_HTML, /state\.side=b\.getAttribute\('data-open-trade-side'\)/);
@@ -112,7 +112,7 @@ test('BINER global header and bottom nav remain one shared responsive shell', ()
   const bottomStart=APP_HTML.indexOf('<nav id="bottom"');
   const bottomEnd=APP_HTML.indexOf('</nav>',bottomStart);
   const bottomNav=APP_HTML.slice(bottomStart,bottomEnd+6);
-  assert.deepEqual([...bottomNav.matchAll(/data-nav="([^"]+)"/g)].map(match=>match[1]),['home','transactions','trade','profile']);
+  assert.deepEqual([...bottomNav.matchAll(/data-nav="([^"]+)"/g)].map(match=>match[1]),['home','results','trade','profile']);
   assert.equal((bottomNav.match(/class="navbtn/g)||[]).length,4);
   assert.ok(APP_HTML.includes('body.user-portal-active #bottom .bottomin{grid-template-columns:repeat(4,minmax(0,1fr))!important}'));
   assert.match(APP_HTML, /data-global-nav/);
@@ -121,8 +121,8 @@ test('BINER global header and bottom nav remain one shared responsive shell', ()
   assert.match(APP_HTML, /navbtn.active/);
 });
 
-test('Trade page follows compact reference proportions and fixed LONG/SHORT action order', () => {
-  const start=APP_HTML.indexOf('function tradeView(){');
+test('Legacy Trade page preserves compact reference proportions and fixed LONG/SHORT action order', () => {
+  const start=APP_HTML.indexOf('function legacyTradeView(){');
   const end=APP_HTML.indexOf('function assetPrice(',start);
   const view=APP_HTML.slice(start,end);
   assert.ok(start>=0&&end>start);
@@ -266,7 +266,7 @@ test('Trade asset selector shows four cards per row and pages through all seven 
 test('First approved deposit verifies account and synchronizes display name to registered account holder', () => {
   assert.match(worker, /UPDATE users SET display_name=CASE WHEN trim\(COALESCE\(account_name,''\)\)<>'' THEN account_name ELSE display_name END,is_verified=CASE WHEN trim\(COALESCE\(bank,''\)\)<>'' AND trim\(COALESCE\(account_number,''\)\)<>'' AND trim\(COALESCE\(account_name,''\)\)<>'' THEN 1 ELSE is_verified END/);
   assert.match(worker, /batch\[4\]\?\.meta\?\.changes > 0/);
-  assert.match(APP_HTML, /<small>NAMA AKUN<\/small>/);
+  assert.match(APP_HTML, /<small>IDENTITAS AKUN<\/small>/);
   assert.match(APP_HTML, /isVerified&&user\.account_name\?user\.account_name/);
 });
 

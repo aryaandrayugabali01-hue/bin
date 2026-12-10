@@ -97,3 +97,75 @@ Tidak ada repository, Worker, database, domain, binding, atau migrasi baru yang 
 - `tests/admin-owner-controls.test.mjs`: tes batas simulasi virtual diperjelas.
 - `tests/stage1-visual-first.test.mjs`: tes regresi Stage 1, legal, landing, kontrol lokal, dan batas API.
 - `docs/STAGE1_VISUAL_FIRST_AUDIT.md`: hasil audit serta peta halaman.
+
+## 8. Audit ulang dan perbaikan kelengkapan — 10 Desember 2026
+
+Baseline yang diperiksa ulang: `main` pada commit `6a6e4ecc4ba3f36b022a0d25aa899b6719dc68e8`, setelah PR #9 digabung dan Worker `biner` versi 35 dideploy.
+
+### Temuan audit ulang
+- CI deployment #221 sukses: source packing, pemeriksaan sintaks, 320/320 tes, dan deploy Worker `biner` berhasil.
+- PR #9 memperjelas pemisahan wallet akun lama dengan dompet simulasi IDR, serta menambahkan label riwayat dan perbaikan kontras auth.
+- Kelengkapan visual Stage 1 masih memiliki gap: dashboard anggota kurang ringkasan P/L/kontrak/instrumen favorit/aktivitas; Dashboard Profit belum memiliki filter periode dan instrumen; daftar kontrak belum memuat harga masuk dan sisa waktu; Results belum memuat harga masuk/ekspirasi, durasi, payout, dan referensi; disclosure policy winrate belum tampil eksplisit pada tiket dan ringkasan konfirmasi; Winrate Control belum menunjukkan cakupan durasi, jeda pembukaan, dan aturan pembulatan batch.
+- Browser Rendering Cloudflare membatasi permintaan screenshot pada saat audit ulang. Uji browser halaman Member/Admin dengan sesi aktif tetap belum diketahui; tidak ada kredensial produksi yang digunakan untuk membuat sesi uji atau mengubah data.
+
+### Perbaikan UI yang dibuat pada branch `fix/stage1-acceptance-gaps`
+- Menambah ringkasan simulasi, instrumen favorit, dan aktivitas terakhir pada Dashboard Member dengan label DATA CONTOH.
+- Menambah filter lokal periode/instrumen pada Dashboard Profit tanpa API dan tanpa penyimpanan.
+- Melengkapi kolom Open Contracts dan Results.
+- Menampilkan disclosure hasil Admin-controlled simulation pada tiket Rise/Fall dan ringkasan konfirmasi; seluruh aksi tetap nonaktif.
+- Menambah cakupan durasi, kontrol jeda pratinjau, dan aturan pembulatan/sisa batch pada Winrate Control.
+
+### Batas dan status gerbang Tahap 1
+- Perubahan UI ini tidak memanggil endpoint transaksi dan tidak mengubah wallet, saldo, ledger, kontrak, settlement, callback pembayaran, skema D1, maupun konfigurasi Worker.
+- Tahap 1 belum boleh dinyatakan selesai sampai CI untuk patch ini lulus dan pengujian visual terautentikasi pada Member serta Admin di Android 360/390/430 px dan desktop dibuktikan. Browser Rendering saat audit ulang terkena rate limit; pemeriksaan tersebut belum dilakukan pada sesi ini.
+- Tahap 2 belum dimulai. Urutan sumber acuan tetap mengharuskan gerbang visual Stage 1 ditutup sebelum spesifikasi produk/kontrak simulasi Tahap 2 dimulai.
+
+
+## 9. Verifikasi visual Android dari pemilik proyek — 10 Desember 2026
+
+Pemilik proyek mengirimkan bukti halaman Member setelah login melalui Android. Pemeriksaan visual memperlihatkan:
+- Dashboard masih menampilkan wallet akun lama, tombol Deposit/Exchange/Withdraw, ticker dan pasar populer di alur utama. Ini mengaburkan tujuan Dashboard Simulasi pada peta halaman v1.1.
+- Tab Transaksi utama membuka riwayat wallet lama, bukan hasil/aktivitas kontrak simulator.
+- Trading menampilkan panel Rise/Fall nonaktif dan tepat di bawahnya modul LONG/SHORT, leverage, margin USDT, serta settlement Admin. Dua model produk bercampur dalam satu halaman.
+- Profil menempatkan wallet akun lama dan aksi deposit/withdraw/transfer sebagai konten dominan walaupun sudah diberi label pemisahan.
+- Logo header pada screenshot Android tampak terpotong; render ulang terhadap aset resmi masih menjadi pemeriksaan tersisa.
+
+### Perbaikan UI yang dibuat pada branch
+- Dashboard utama difokuskan ke saldo IDR virtual, P/L, kontrak, instrumen favorit, dan aktivitas simulasi; wallet lama tidak lagi menjadi CTA dashboard.
+- Navigasi bawah diubah menjadi Home, Hasil, Trading, dan Profile. Riwayat wallet lama dipindahkan ke menu sekunder dengan label eksplisit.
+- Trading utama dipisahkan menjadi workspace Rise/Fall dengan chart sebagai market reference dan tiket simulasi Admin Winrate. Modul LONG/SHORT/USDT tetap dipertahankan pada route sekunder legacy-trade, tidak dihapus dan tidak dijadikan jalur utama.
+- Kontrol Rise/Fall tetap nonaktif pada Tahap 1. Perubahan hanya presentasi/navigasi, tanpa outcome engine dan tanpa operasi wallet.
+
+### Status pembuktian
+Screenshot membuktikan halaman Member pada konfigurasi Android yang dikirim. Ukuran CSS viewport persis belum terverifikasi; halaman Admin serta breakpoint Android 360/390/430 px dan desktop belum memiliki bukti terautentikasi. Header/logo juga harus diperiksa ulang pada hasil render setelah patch. Stage 1 belum boleh ditandai lulus berdasarkan screenshot ini saja.
+
+
+
+## 10. Status terbaru setelah refaktor UX Member — 10 Desember 2026
+
+### Perbaikan lanjutan
+- Dashboard Member kini memakai simulator IDR virtual sebagai konten utama: saldo virtual, ringkasan kontrak/P&L, instrumen favorit dengan logo lokal, dan aktivitas simulasi contoh. CTA deposit, exchange, withdrawal, ticker pasar, dan portfolio wallet lama tidak lagi mendominasi Home.
+- Navigasi bawah Member menjadi Home, Hasil, Trading, Profile. Riwayat wallet lama tetap tersedia melalui menu sekunder.
+- Trading utama kini hanya workspace Rise/Fall simulator; data market tetap berlabel referensi. Modul LONG/SHORT/USDT tetap dipertahankan sebagai route sekunder legacy-trade untuk menjaga kompatibilitas fungsi lama.
+- Analitik Profit sekarang memakai fixture lokal: filter rentang dan instrumen mengubah metrik, kurva kumulatif, dan tabel riwayat secara bersama. Tidak ada API atau penulisan data.
+- Profil Member disusun ulang menjadi Identitas Akun, Dompet Simulasi, Menu Simulasi, dan Keamanan Akun. Detail wallet lama ditempatkan di panel terpisah yang tertutup secara default; rekening, deposit, withdraw, dan transfer tetap tersedia di dalamnya.
+- Ukuran logo header disesuaikan menjadi responsif dengan containment dan posisi tengah untuk memberi ruang lebih lebar pada lebar layar ponsel.
+- Menu Admin sudah memuat akses ke Dashboard, Member Management, Contract Monitoring, Contract Settings, Winrate Control, Winrate Analytics, Risk Management, Payout Configuration, Market Data, Settlement Monitoring, Audit Log, System Settings, serta modul operasional lama.
+- Winrate Control Stage 1 tetap pratinjau lokal/nonaktif. Tidak menulis policy atau audit log ke database; tidak menjalankan outcome engine.
+
+### Validasi teknis
+- Commit branch saat validasi: `8e4c9526c55b315a669c365adb68ca6960dd4b8d`.
+- GitHub Actions run `48424283884`: `node --test tests/*.test.mjs`, 323 tes lulus, 0 gagal, 0 skipped. Validasi build/source juga sukses.
+- Job deployment Worker produksi berstatus skipped karena run berasal dari pull request. Worker produksi tidak dideploy dari PR ini.
+- Tidak ada perubahan pada saldo/wallet transaksi, ledger, API transaksi, contract settlement, callback pembayaran, D1 schema/data, binding, Worker, domain, atau repositori utama.
+
+### Gerbang visual yang masih terbuka
+- Bukti Android dari pemilik proyek menunjukkan halaman Member sebelum refaktor. Hasil render baru setelah refaktor belum dapat diverifikasi lewat screenshot aktual.
+- Screenshot yang tersedia berukuran 720×1600 piksel. CSS viewport/DPR yang tepat belum diketahui, sehingga tidak dapat dianggap sebagai bukti terpisah untuk 360/390/430 CSS px.
+- Pengujian visual Member dan Admin yang terautentikasi pada 360/390/430 CSS px dan desktop belum lengkap. Khusus halaman Admin, bukti render setelah login belum tersedia; kredensial produksi tidak digunakan.
+- Logo header sudah diperbaiki pada CSS, tetapi crop/contain hasil akhir masih perlu bukti render.
+
+### Keputusan status
+- PR #10 tetap Draft dan belum merged.
+- Stage 1 belum dinyatakan lulus karena visual acceptance gate Member/Admin dan seluruh breakpoint belum tertutup, walaupun CI sudah lulus.
+- Stage 2 belum dimulai sesuai ketentuan v1.1: pekerjaan engine/kontrak tidak boleh mendahului persetujuan visual Stage 1.
