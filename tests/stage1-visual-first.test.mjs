@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import { renderLegalPage } from '../src/legal-pages.js';
 
 const ui = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
+const stage1Audit = await readFile(new URL('../docs/STAGE1_VISUAL_FIRST_AUDIT.md', import.meta.url), 'utf8');
 
 function blockBetween(source, start, end) {
   const first = source.indexOf(start);
@@ -37,6 +38,14 @@ test('Privacy Policy and Terms use the same dark navy public design tokens', () 
   }
   assert.match(renderLegalPage('privacy'), /Kebijakan Privasi/);
   assert.match(renderLegalPage('terms'), /Syarat dan Ketentuan/);
+});
+
+test('Stage 1 audit log records the reconciled local simulator fixtures and open access gate', () => {
+  assert.match(stage1Audit, /Rekonsiliasi fixture Member, Results, Profit, dan Dompet/);
+  assert.match(stage1Audit, /Rp12\.697\.500/);
+  assert.match(stage1Audit, /Rp12\.622\.500/);
+  assert.match(stage1Audit, /ADMIN_PASSWORD/);
+  assert.match(stage1Audit, /Tahap 2 belum dimulai/);
 });
 
 test('Member and public styles prevent page-level horizontal overflow and respect reduced motion', () => {
