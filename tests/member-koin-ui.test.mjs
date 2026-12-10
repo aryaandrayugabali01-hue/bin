@@ -85,6 +85,10 @@ test('Koin Member layout is scoped and includes the requested phone and desktop 
   assert.match(css,/@media\(min-width:391px\) and \(max-width:430px\)/);
   assert.match(css,/@media\(min-width:761px\)/);
   assert.doesNotMatch(css,/\.nx-public-landing|body\.landing-screen/);
+  assert.equal((css.match(/\.biner-koin-asset-option\{/g)||[]).length,1);
+  assert.equal((css.match(/\.biner-koin-modal-footer\{/g)||[]).length,1);
+  assert.equal((css.match(/@media\(max-width:390px\)/g)||[]).length,1);
+  assert.equal((css.match(/@media\(max-width:360px\)/g)||[]).length,1);
 });
 
 test('Member notifications reuse the authenticated inbox and Help explains the non-cash game boundary', () => {
