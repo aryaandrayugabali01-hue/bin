@@ -1,3 +1,4 @@
+import { getKoinMarketReference } from './market-data.js';
 const KOIN_UNITS_PER_COIN=100;
 const MAX_STAKE_UNITS=90071992547409;
 const SYMBOLS=new Set(['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD']);
@@ -305,6 +306,12 @@ export async function handleMemberKoinApi(request,env,user,path){
  if(user.role!=='user')return fail('Endpoint Koin Member hanya untuk akun pemain.',403,'ROLE_FORBIDDEN');
  if(method==='GET'&&path==='/api/koin/summary')return json(await memberOverview(db,user.id));
  if(method==='GET'&&path==='/api/koin/policy')return json({ok:true,...await memberPolicy(db,user.id,nowIso())});
+ if(method==='GET'&&path==='/api/koin/market-reference'){
+  const symbol=String(url.searchParams.get('symbol')||'').trim().toUpperCase();
+  if(!SYMBOLS.has(symbol))return fail('Simbol Market Reference tidak didukung.',400,'INVALID_MARKET_SYMBOL');
+  try{return json({ok:true,reference:await getKoinMarketReference(symbol)});}
+  catch(error){return fail(error.message||'Market Reference belum tersedia.',503,'KOIN_MARKET_REFERENCE_UNAVAILABLE');}
+ }
  if(method==='GET'&&path==='/api/koin/rounds'){try{return json({ok:true,rounds:await memberRounds(db,user.id,url)});}catch(e){return fail(e.message,400,e.code||'INVALID_ROUND_FILTER');}}
  const detail=path.match(/^\/api\/koin\/rounds\/([0-9a-f-]{36})$/i);
  if(method==='GET'&&detail){await settleDueKoinRounds(db,50,user.id);const r=await db.prepare('SELECT * FROM koin_rounds WHERE id=? AND user_id=? LIMIT 1').bind(detail[1],user.id).first();return r?json({ok:true,round:roundDto(r)}):fail('Ronde tidak ditemukan.',404,'KOIN_ROUND_NOT_FOUND');}
