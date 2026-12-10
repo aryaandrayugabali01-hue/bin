@@ -6,7 +6,7 @@ import { isTradeQuoteWithinTolerance } from './trade-quote.js';
 import { STATIC_ASSETS_CORE } from './static-assets-core.js';
 import { STATIC_ASSETS_EXTRA } from './static-assets-extra.js';
 import { STATIC_ASSETS_BRAND } from './static-assets-brand.js';
-import { handleMemberKoinApi, handleAdminKoinApi, settleDueKoinRounds } from './koin-engine.js';
+import { handleMemberKoinApi, handleAdminKoinApi, handleOwnerKoinApi, settleDueKoinRounds } from './koin-engine.js';
 
 const ASSETS = ['USDT', 'IDR', 'BTC', 'ETH', 'HT', 'TEST'];
 const LEVERAGE_OPTIONS = Object.freeze([5, 10, 20, 40, 80, 160]);
@@ -1511,6 +1511,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
   if (path.startsWith('/api/admin/') || path.startsWith('/api/owner/')) {
     requireRole(user, path.startsWith('/api/admin/') ? ['admin'] : ['owner']);
     if (path.startsWith('/api/admin/koin/')) return await handleAdminKoinApi(request, env, user, path);
+    if (path.startsWith('/api/owner/koin/')) return await handleOwnerKoinApi(request, env, user, path);
     const legacyAdminPaths = ['/api/admin/deposits','/api/admin/withdrawals','/api/admin/trades','/api/admin/positions','/api/admin/wallet/adjust','/api/admin/overview'];
     if (legacyAdminPaths.includes(path) || path.startsWith('/api/admin/deposits/') || path.startsWith('/api/admin/withdrawals/') || path.startsWith('/api/admin/trades/') || path.startsWith('/api/admin/positions/')) {
       return fail('Panel transaksi dan settlement lama telah dinonaktifkan pada BINER v1.1.', 410, 'LEGACY_ADMIN_API_DISABLED');
