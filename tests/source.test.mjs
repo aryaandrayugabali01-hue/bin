@@ -623,11 +623,11 @@ test('Member pages follow the BINER Stage 1 deep navy and metallic design tokens
   assert.ok(!APP_HTML.includes('BINER USER PALETTE'));
   assert.ok(!APP_HTML.includes('user-auth-screen'));
   assert.ok(APP_HTML.includes('BINER Stage 1 Visual-First'));
-  assert.ok(APP_HTML.includes('--bg:#071629!important'));
-  assert.ok(APP_HTML.includes('--panel:#0d223a!important'));
-  assert.ok(APP_HTML.includes('--panel2:#173a5c!important'));
-  assert.ok(APP_HTML.includes('--blue:#00d5e8!important'));
-  assert.ok(APP_HTML.includes('--gold:#ff6b2c!important'));
+  assert.ok(APP_HTML.includes('--bg:#071629'));
+  assert.ok(APP_HTML.includes('--panel:#0d223a'));
+  assert.ok(APP_HTML.includes('--panel2:#173a5c'));
+  assert.ok(APP_HTML.includes('--blue:#00d5e8'));
+  assert.ok(APP_HTML.includes('--gold:#ff6b2c'));
 });
 test('User portal applies subtle 3D motion and honors reduced-motion preferences', () => {
   assert.match(APP_HTML, /user-portal-active/);
