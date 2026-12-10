@@ -346,3 +346,35 @@ Seluruh angka, filter Analytics, monitor, risk, dan log pada UI Tahap 1 tetap me
 - Konfigurasi awal Admin tidak lagi terhalang oleh Secret `ADMIN_PASSWORD` yang hilang.
 - Tahap 1 **belum dinyatakan final diterima** sampai login Admin dan pemeriksaan visual authenticated Member/Admin dibuktikan pada perangkat serta breakpoint yang ditentukan.
 - Tahap 2 tetap belum dimulai.
+
+## 20. Bukti visual Admin setelah login — 10 Desember 2026
+
+### Bukti yang diterima
+Pemilik proyek mengirim empat screenshot Android untuk Dashboard Admin, bagian operasional akun lama, Winrate Control, dan menu Lainnya. Berkas gambar berukuran 686 × 1536 piksel; CSS viewport dan device-pixel ratio perangkat tidak tercantum.
+
+### Hasil pemeriksaan visual
+- Dashboard Admin berhasil dibuka setelah autentikasi. Header BINER, judul Dashboard Admin, notifikasi transaksi, ringkasan simulator, dan navigasi bawah terlihat.
+- Ringkasan simulator menandai metrik 190 kontrak selesai, winrate aktual 63,2% (120 menang/70 kalah), batch berjalan, dan kontrak aktif sebagai `DATA CONTOH`. Policy strip menyebut `NONAKTIF`.
+- Bagian `OPERASIONAL AKUN LAMA` dipisahkan dari ringkasan simulator melalui label dan keterangan yang jelas. Kartu deposit, penarikan, pengguna, dan daftar transaksi lama ditampilkan pada bagian terpisah; tidak dicampur ke metrik simulator.
+- Tabel transaksi menunggu memiliki area gulir horizontal di dalam pembungkus tabel. Kolom di sisi kanan belum terlihat tanpa menggeser tabel; screenshot tidak menunjukkan bukti horizontal overflow pada keseluruhan halaman.
+- Winrate Control menampilkan label `PROTOTYPE`, disclosure batas operasional simulator virtual, target 60%, mode `Probabilitas agregat`, dan status `BELUM TERSIMPAN`. Ini konsisten dengan batas Tahap 1: pratinjau lokal, bukan policy aktif.
+- Menu `Lainnya` berhasil terbuka. Menu memperlihatkan modul operasional lama dan modul sekunder seperti Pengaturan Kontrak, Winrate Analytics, Risk Management, Payout Configuration, Market Data, Audit Log, dan System Settings.
+- Logo di header dan navigasi bawah tampak terbaca pada screenshot yang diberikan. Tidak terlihat pemotongan logo atau kontrol utama pada empat tangkapan layar tersebut.
+
+### Verifikasi data autentikasi dan database
+- Setelah bukti login diberikan, query D1 read-only menemukan 1 akun `admin/ACTIVE` dan 3 akun `user/ACTIVE`; total empat akun konsisten dengan kartu Pengguna pada screenshot.
+- Tabel `d1_migrations` tetap mencatat 22 migrasi.
+- Query hanya membaca data. Tidak ada saldo, wallet, ledger, kontrak, settlement, maupun data produksi yang ditulis.
+
+### Status gerbang visual
+- **Admin authenticated:** bukti visual tersedia pada satu konfigurasi Android.
+- **Winrate Control:** struktur dan disclosure utama terlihat; seluruh field bagian bawah serta alur interaksi tidak dibuktikan hanya dari screenshot.
+- **Breakpoint:** ukuran gambar 686 × 1536 bukan bukti ukuran CSS viewport 360/390/430 karena DPR tidak diketahui.
+- **Member authenticated:** screenshot Home, Trading, Results, Profit, Wallet simulasi, dan Profile setelah login belum diterima pada pemeriksaan ini.
+- **Desktop:** bukti tampilan Admin dan Member desktop belum tersedia.
+
+### Keputusan
+- Hambatan akun Admin sebelumnya telah teratasi: Secret `ADMIN_PASSWORD` dan `ADMIN_USERNAME` terdaftar, login Admin terbukti berhasil melalui screenshot, dan D1 mencatat satu akun Admin aktif.
+- Bukti ini menutup gerbang akses Admin dan memberi bukti visual mobile awal untuk Dashboard/Admin Winrate Control.
+- Tahap 1 **belum dinyatakan final diterima** sampai visual Member setelah login, breakpoint CSS 360/390/430, dan desktop tervalidasi. Tahap 2 belum dimulai.
+
