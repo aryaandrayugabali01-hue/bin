@@ -199,9 +199,9 @@ test('Open Contracts, Results, Simulated Wallet and Help are sample-only pages w
     assert.equal(page.includes('api('), false, name + ' must not call production APIs');
   }
   assert.match(contracts, /DEMO-OPEN-001/);
-  assert.match(contracts, /Harga Masuk/);
+  assert.match(contracts, /Referensi Pasar Awal/);
   assert.match(contracts, /Sisa Waktu/);
-  assert.match(results, /Harga Ekspirasi/);
+  assert.match(results, /Referensi Pasar Akhir/);
   assert.match(results, /REF-DEMO-001/);
   assert.match(results, /Payout/);
   assert.match(results, /Durasi/);
@@ -339,7 +339,7 @@ test('Official BINER wide wordmark is contained without cropping in the shared m
 
 test('Results provides complete stacked mobile cards while preserving the detailed desktop history table', () => {
   const results = blockBetween(ui, 'function resultsView(){', 'function simWalletView(){');
-  for (const field of ['biner-results-mobile','biner-results-desktop','Harga Masuk','Harga Ekspirasi','Durasi','Payout','DATA CONTOH']) {
+  for (const field of ['biner-results-mobile','biner-results-desktop','Referensi Pasar Awal','Referensi Pasar Akhir','Durasi','Payout','DATA CONTOH']) {
     assert.ok(results.includes(field), 'missing responsive Results field: ' + field);
   }
   assert.ok(results.includes('REF-DEMO-001'));
@@ -479,4 +479,37 @@ test('Admin simulator layout is responsive and its new visual rules stay scoped 
   assert.match(css, /@media\(max-width:390px\)/);
   assert.equal(css.includes('.nx-public-landing'), false);
   assert.equal(css.includes('body.landing-screen'), false);
+});
+
+
+test('Nested Member pages keep a meaningful active bottom-navigation destination', () => {
+  const helper = blockBetween(ui, 'function memberNavTarget(page){', 'function render(){');
+  assert.match(helper, /route==='trade'\|\|route==='legacy-trade'\)return 'trade'/);
+  assert.match(helper, /route==='results'\|\|route==='contracts'\)return 'results'/);
+  for (const page of ['profile','account-settings','sim-wallet','profit','help','messages','transactions','deposit','withdraw','exchange','mou']) {
+    assert.ok(helper.includes("'" + page + "'"), 'missing profile-tab route ' + page);
+  }
+  assert.match(helper, /return 'home'/);
+  assert.match(ui, /function memberNavTarget\(page\)/);
+  assert.match(ui, /setAttribute\('aria-current','page'\)/);
+  assert.match(ui, /removeAttribute\('aria-current'\)/);
+});
+
+test('Member contract and result screens disclose that market reference prices do not determine simulated outcomes', () => {
+  const contracts = blockBetween(ui, 'function contractsView(){', 'function resultsView(){');
+  const results = blockBetween(ui, 'function resultsView(){', 'function simWalletView(){');
+  assert.match(contracts, /Harga pasar hanya referensi tampilan/);
+  assert.match(contracts, /hasil kontrak mengikuti profil winrate Admin/);
+  assert.match(contracts, /Referensi Pasar Awal/);
+  assert.match(results, /referensi awal\/akhir hanya informasi dan tidak menentukan hasil/i);
+  assert.match(results, /profil winrate Admin yang diungkapkan sebelum kontrak/i);
+  assert.match(results, /Referensi Pasar Awal/);
+  assert.match(results, /Referensi Pasar Akhir/);
+});
+
+test('Virtual wallet labels the opening balance as an allocation rather than a deposit', () => {
+  const wallet = blockBetween(ui, 'function simWalletView(){', 'function helpView(){');
+  assert.match(wallet, /Alokasi awal virtual/);
+  assert.doesNotMatch(wallet, /Deposit virtual/);
+  assert.match(wallet, /tidak dapat disetor, ditarik, ditransfer, atau ditukar/);
 });
