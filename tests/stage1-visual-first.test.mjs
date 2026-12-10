@@ -204,13 +204,19 @@ test('Admin prototype panels cover settings, analytics, risk, payout, market, se
   ]) assert.ok(adminView.includes(entry), 'missing secondary Admin menu item ' + entry);
 });
 
-test('The existing four-item member bottom navigation order is preserved', () => {
+test('The five-item member bottom navigation follows the BINER v1.1 visual reference', () => {
   const match = ui.match(/<nav id="bottom" class="bottom" aria-label="Navigasi utama">[\s\S]*?<\/nav>/);
   assert.ok(match);
   const entries = Array.from(match[0].matchAll(/data-nav="([^"]+)"[\s\S]*?<span>([^<]+)<\/span>/g), item => [item[1], item[2]]);
   assert.deepEqual(entries, [
-    ['home', 'Home'], ['results', 'Hasil'], ['trade', 'Trading'], ['profile', 'Profile']
+    ['home', 'Beranda'],
+    ['trade', 'Trading'],
+    ['results', 'Riwayat'],
+    ['sim-wallet', 'Dompet'],
+    ['profile', 'Profil']
   ]);
+  assert.equal((match[0].match(/class="navbtn/g) || []).length, 5);
+  assert.match(ui, /grid-template-columns:repeat\(5,minmax\(0,1fr\)\)!important/);
 });
 
 
@@ -564,7 +570,9 @@ test('Nested Member pages keep a meaningful active bottom-navigation destination
   const helper = blockBetween(ui, 'function memberNavTarget(page){', 'function render(){');
   assert.match(helper, /route==='trade'\|\|route==='legacy-trade'\)return 'trade'/);
   assert.match(helper, /route==='results'\|\|route==='contracts'\)return 'results'/);
-  for (const page of ['profile','account-settings','sim-wallet','profit','help','messages','transactions','deposit','withdraw','exchange','mou']) {
+  assert.match(helper, /route==='sim-wallet'\)return 'sim-wallet'/);
+  assert.doesNotMatch(helper, /\['profile','account-settings','sim-wallet'/);
+  for (const page of ['profile','account-settings','profit','help','messages','transactions','deposit','withdraw','exchange','mou']) {
     assert.ok(helper.includes("'" + page + "'"), 'missing profile-tab route ' + page);
   }
   assert.match(helper, /return 'home'/);
