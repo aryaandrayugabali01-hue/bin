@@ -294,20 +294,18 @@ test('Admin Trade settlement form remains connected to the idempotent settlement
   assert.match(worker, /TRADE_SETTLED/);
 });
 
-test('Admin restores the mobile bottom navigation and exposes secondary portal menus', () => {
+test('Admin restores the mobile bottom navigation and exposes focused primary and secondary portal menus', () => {
   assert.match(APP_HTML, /class="nx-admin-bottom"/);
-  for (const tab of ['dashboard','deposits','trading','users']) {
+  for (const tab of ['dashboard','users','settlement-monitor','winrate']) {
     assert.ok(APP_HTML.includes('data-admin-tab="'+tab+'"'));
   }
-  for (const tab of ['withdrawals','wallet','accounts','invites','mou']) {
+  for (const tab of ['deposits','withdrawals','trading','contract-settings','winrate-analytics','risk','payout-config','market-monitor','audit-log','system-settings','wallet','accounts','invites','mou']) {
     assert.ok(APP_HTML.includes("['"+tab+"'"));
   }
-  assert.ok(APP_HTML.includes(String.raw`data-admin-tab="'+item[0]+'"`));
+  assert.ok(APP_HTML.includes(String.raw`data-admin-tab="'+item[0]+'`));
   assert.match(APP_HTML, /data-admin-more-toggle/);
   assert.match(APP_HTML, /id="nx-admin-more-menu"/);
-});
-
-test('Admin settlement form explains the existing profit and loss limits and stays compact on mobile', () => {
+});test('Admin settlement form explains the existing profit and loss limits and stays compact on mobile', () => {
   assert.match(APP_HTML, /Profit maksimum/);
   assert.match(APP_HTML, /Tidak dibatasi sistem/);
   assert.match(APP_HTML, /Kerugian maksimum/);
