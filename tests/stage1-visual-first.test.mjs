@@ -76,7 +76,7 @@ test('Profit dashboard is registered and its fixture is clearly labelled as samp
 });
 
 test('Rise/Fall workspace is a disabled prototype with no order API or wallet mutation', () => {
-  const panel = blockBetween(ui, 'function riseFallPrototypePanel(currentPrice){', 'function tradeView(){');
+  const panel = blockBetween(ui, 'function riseFallPrototypePanel(currentPrice,quoteCurrency){', 'function tradeView(){');
   assert.match(panel, /PROTOTYPE · NONAKTIF/);
   assert.match(panel, /RISE/);
   assert.match(panel, /FALL/);
@@ -293,7 +293,7 @@ test('Primary Trading page is the Rise/Fall simulator workspace; legacy LONG/SHO
   const legacy = blockBetween(ui, 'function legacyTradeView(){', 'function assetPrice(');
   assert.match(sim, /Trading Rise \/ Fall/);
   assert.match(sim, /MARKET REFERENCE/);
-  assert.match(sim, /riseFallPrototypePanel\(currentPrice\)/);
+  assert.match(sim, /riseFallPrototypePanel\(currentPrice,quoteCurrency\)/);
   assert.doesNotMatch(sim, /LEVERAGE_OPTIONS|data-open-trade-side|Margin|LONG \/ SHORT/);
   assert.match(legacy, /MODUL TRADING LAMA · LONG \/ SHORT · USDT/);
   assert.match(legacy, /Margin didebit dari saldo USDT Wallet BINER/);
@@ -355,9 +355,9 @@ test('Trading pair label and simulated ticket denomination follow the selected m
   const trade = blockBetween(ui, 'function tradeView(){', 'function legacyTradeView(){');
   const ticket = blockBetween(ui, 'function riseFallPrototypePanel(', 'function tradeView(){');
   assert.ok(trade.includes("const quoteCurrency=String(m?.source||'').toLowerCase().includes('kraken')?'USD':'USDT';"));
-  assert.ok(trade.includes("state.symbol+'/'+quoteCurrency"));
+  assert.ok(trade.includes("esc(state.symbol)+'/'+quoteCurrency"));
   assert.ok(trade.includes("riseFallPrototypePanel(currentPrice,quoteCurrency)"));
   assert.ok(ticket.includes("quoteCurrency==='USD'?'USD':'USDT'"));
-  assert.ok(ticket.includes("state.symbol)+'/'+quoteUnit"));
+  assert.ok(ticket.includes("esc(state.symbol)+'/'+quoteUnit"));
   assert.ok(ticket.includes("currentPrice+' '+quoteUnit"));
 });
