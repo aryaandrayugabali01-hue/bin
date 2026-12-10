@@ -50,7 +50,7 @@ test('Owner activity query binds every SQL placeholder', () => {
 });
 
 test('User login and registration render the authenticated home before market refresh', () => {
-  assert.ok(ui.includes("state.user=res.user;state.page='home';render();toast('Selamat datang kembali.'"));
+  assert.ok(ui.includes("state.user=res.user;state.page='home';state.memberBackStack=[];render();toast('Selamat datang kembali.'"));
   assert.ok(ui.includes("state.registerStep='phone';state.registerPhone='';state.page='home';render();toast('Pendaftaran berhasil. Akun dan sesi berhasil dibuat.'"));
 });
 
