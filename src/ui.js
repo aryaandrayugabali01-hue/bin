@@ -3040,6 +3040,198 @@ body.auth-screen:not(.auth-user-screen) .auth-control-back:focus-visible{
  .nx-admin-bottom button{font-size:8px!important;padding-left:1px;padding-right:1px}
 }
 
+
+/* BINER v1.1 · authenticated Admin console dark navy alignment */
+body:has(.nx-admin-console){
+ background:#071629!important;
+ color:#f3f7fb!important;
+ color-scheme:dark;
+}
+.nx-admin-console{color:#f3f7fb!important;background:transparent!important}
+.nx-admin-console .title,
+.nx-admin-console .card h3,
+.nx-admin-console .listrow b,
+.nx-admin-console .nx-admin-toolbar b{color:#f3f7fb!important}
+.nx-admin-console .nx-admin-subtitle,
+.nx-admin-console .tiny,
+.nx-admin-console .muted,
+.nx-admin-console label,
+.nx-admin-console .listrow .tiny{color:#a8b7c8!important}
+.nx-admin-console .card{
+ background:linear-gradient(150deg,#0d223a,#091d33)!important;
+ border:1px solid rgba(130,164,197,.2)!important;
+ border-radius:16px!important;
+ box-shadow:0 12px 28px rgba(0,0,0,.16)!important;
+ color:#f3f7fb!important;
+}
+.nx-admin-console .nx-admin-toolbar{
+ background:#0d223a!important;
+ border:1px solid rgba(0,213,232,.2)!important;
+ box-shadow:none!important;
+}
+.nx-admin-console .nx-admin-toolbar small{color:#00d5e8!important}
+.nx-admin-console .nx-admin-refresh{
+ background:#102b48!important;
+ border-color:rgba(130,164,197,.25)!important;
+ color:#00d5e8!important;
+}
+.nx-admin-console .nx-admin-notice-panel{
+ background:#0d223a!important;
+ border-color:rgba(130,164,197,.22)!important;
+ box-shadow:0 12px 28px rgba(0,0,0,.2)!important;
+}
+.nx-admin-console .nx-admin-notice-item{
+ background:#102b48!important;
+ border-color:rgba(130,164,197,.16)!important;
+ color:#f3f7fb!important;
+}
+.nx-admin-console .nx-admin-notice-item small{color:#a8b7c8!important}
+.nx-admin-console .nx-admin-stat{
+ background:linear-gradient(150deg,#102b48,#0a1d33)!important;
+ border-color:rgba(130,164,197,.2)!important;
+ box-shadow:none!important;
+}
+.nx-admin-console .nx-admin-stat-label,
+.nx-admin-console .nx-admin-stat small{color:#a8b7c8!important}
+.nx-admin-console .nx-admin-stat strong{color:#f3f7fb!important}
+.nx-admin-console .nx-admin-stat-icon{
+ background:rgba(0,213,232,.1)!important;
+ color:#00d5e8!important;
+}
+.nx-admin-console .nx-admin-alert{
+ background:rgba(255,107,44,.1)!important;
+ border-color:rgba(255,107,44,.28)!important;
+ color:#ffd0bc!important;
+}
+.nx-admin-console .nx-admin-alert-icon{
+ background:rgba(255,107,44,.16)!important;
+ color:#ff9a70!important;
+}
+.nx-admin-console .admin-transaction-alert,
+.nx-admin-console .admin-transaction-alert.is-clear{
+ background:rgba(32,185,129,.09)!important;
+ border-color:rgba(32,185,129,.24)!important;
+ color:#a9efd0!important;
+}
+.nx-admin-console .admin-transaction-alert.is-pending{
+ background:rgba(255,183,76,.1)!important;
+ border-color:rgba(255,183,76,.28)!important;
+ color:#ffdda0!important;
+}
+.nx-admin-console .admin-transaction-alert b,
+.nx-admin-console .admin-transaction-alert small,
+.nx-admin-console .admin-transaction-alert span{color:inherit!important}
+.nx-admin-console input,
+.nx-admin-console select,
+.nx-admin-console textarea{
+ background:#081b31!important;
+ color:#f3f7fb!important;
+ border-color:rgba(130,164,197,.3)!important;
+}
+.nx-admin-console input::placeholder,
+.nx-admin-console textarea::placeholder{color:#8298ad!important}
+.nx-admin-console .pill,
+.nx-admin-console .tag{
+ background:#173a5c!important;
+ color:#dceaf7!important;
+ border-color:rgba(130,164,197,.25)!important;
+}
+.nx-admin-console .tag.success{
+ background:rgba(32,185,129,.13)!important;
+ color:#80e2b7!important;
+ border-color:rgba(32,185,129,.28)!important;
+}
+.nx-admin-console .tag.warning{
+ background:rgba(255,183,76,.13)!important;
+ color:#ffd28a!important;
+ border-color:rgba(255,183,76,.28)!important;
+}
+.nx-admin-console .nx-admin-table-wrap,
+.nx-admin-console .nx-admin-users-scroll,
+.nx-admin-console .nx-admin-users-table-wrap{
+ border-color:rgba(130,164,197,.2)!important;
+}
+.nx-admin-console table{
+ background:#0b2037!important;
+ color:#f3f7fb!important;
+}
+.nx-admin-console th{
+ background:#102b48!important;
+ color:#a8b7c8!important;
+}
+.nx-admin-console td{
+ background:transparent!important;
+ border-color:rgba(130,164,197,.16)!important;
+ color:#f3f7fb!important;
+}
+.nx-admin-console .nx-admin-bottom{
+ background:rgba(7,22,41,.97)!important;
+ border-color:rgba(0,213,232,.2)!important;
+ box-shadow:0 -8px 24px rgba(0,0,0,.3)!important;
+}
+.nx-admin-console .nx-admin-bottom button{color:#a8b7c8!important}
+.nx-admin-console .nx-admin-bottom button.active{
+ background:rgba(0,213,232,.12)!important;
+ color:#00d5e8!important;
+}
+.nx-admin-console .nx-admin-more-menu{
+ background:#0d223a!important;
+ border-color:rgba(130,164,197,.24)!important;
+ box-shadow:0 14px 38px rgba(0,0,0,.42)!important;
+}
+.nx-admin-console .nx-admin-more-menu button{
+ background:#102b48!important;
+ border:1px solid rgba(130,164,197,.16)!important;
+ color:#f3f7fb!important;
+}
+.nx-admin-console .nx-admin-more-menu button:hover,
+.nx-admin-console .nx-admin-more-menu button:focus-visible{
+ background:#173a5c!important;
+ color:#00d5e8!important;
+}
+.nx-admin-console .biner-admin-prototype{color:#f3f7fb!important}
+.nx-admin-console .biner-admin-prototype .biner-page-heading h1,
+.nx-admin-console .biner-admin-prototype .biner-panel h2{color:#f3f7fb!important}
+.nx-admin-console .biner-admin-prototype .biner-page-heading p,
+.nx-admin-console .biner-admin-prototype .biner-panel p,
+.nx-admin-console .biner-admin-prototype .tiny{color:#a8b7c8!important}
+.nx-admin-console .biner-admin-prototype .biner-form-grid label{color:#dce8f3!important}
+.nx-admin-console .biner-admin-prototype .biner-form-grid input,
+.nx-admin-console .biner-admin-prototype .biner-form-grid select,
+.nx-admin-console .biner-admin-prototype .biner-form-grid textarea{
+ background:#081b31!important;
+ color:#f3f7fb!important;
+ border-color:rgba(130,164,197,.3)!important;
+}
+.nx-admin-console .biner-admin-prototype .biner-form-grid input:disabled,
+.nx-admin-console .biner-admin-prototype .biner-form-grid select:disabled,
+.nx-admin-console .biner-admin-prototype .biner-form-grid textarea:disabled{
+ background:#0a2038!important;
+ color:#a8b7c8!important;
+ opacity:1!important;
+}
+.nx-admin-console .biner-admin-prototype .biner-prototype-table th{
+ background:#102b48!important;
+ color:#a8b7c8!important;
+}
+.nx-admin-console .biner-admin-prototype .biner-prototype-table td{
+ color:#f3f7fb!important;
+}
+@media(min-width:761px){
+ body:has(.nx-admin-console){padding-bottom:25px!important}
+ .nx-admin-console .nx-admin-bottom{
+  background:rgba(7,22,41,.94)!important;
+  border:1px solid rgba(0,213,232,.2)!important;
+ }
+}
+@media(max-width:760px){
+ body:has(.nx-admin-console){padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}
+ .nx-admin-console .nx-admin-bottom{left:0;right:0}
+}
+@media(max-width:390px){
+ .nx-admin-console .nx-admin-bottom button{font-size:8px!important;padding-left:1px;padding-right:1px}
+}
+
 </style></head>
 <body>
 <div id="nx-boot-splash" class="nx-boot-splash" role="status" aria-label="Memuat Biner">
