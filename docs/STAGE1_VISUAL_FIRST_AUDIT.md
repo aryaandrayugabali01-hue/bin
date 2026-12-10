@@ -419,3 +419,44 @@ Pemilik proyek mengirim empat screenshot Android untuk Dashboard Admin, bagian o
 - Tes navigasi, Stage 1, dan shared-shell regression diperbarui untuk mengunci lima tujuan, urutan mockup, grid lima kolom, serta pemetaan route Dompet Simulasi. CI pertama menemukan satu assertion lama yang masih mengunci empat tab; assertion tersebut diperbarui.
 - Screenshot browser pada sesi Member terautentikasi untuk 360, 390, 430 CSS px dan desktop tetap menjadi bukti QA terpisah; perubahan ini belum menutup gerbang visual Tahap 1.
 - Tidak ada pemanggilan API transaksi, migrasi D1, atau penulisan data.
+
+## 23. Rekonsiliasi navigasi Member dengan revisi mode Koin internal — 10 Desember 2026
+
+### Acuan dan keputusan
+
+Audit Library menemukan dokumen pemilik yang lebih baru di folder /biner: README.md, panduan.md, dan pelengkp.md. README tersebut menetapkan alur Member mode permainan/Koin internal dan menyatakan acuan teknis v1.1 tetap berlaku sepanjang tidak bertentangan. Untuk navigasi Member, revisi terbaru menetapkan empat tab primer: Beranda, Log, Arena, dan Profil. Ronde Berjalan, Statistik & Performa, Tas Koin, Notifikasi, serta Pusat Bantuan adalah halaman sekunder dan tidak menandai tab bawah. Halaman publik yang telah disetujui tetap berada di luar lingkup perubahan.
+
+### Temuan source sebelum perbaikan
+
+- src/ui.js pada main 7abeea349759ae9c20bc9e596709da10c96485e6 masih menampilkan lima tab Member: Beranda, Trading, Riwayat, Dompet, Profil.
+- memberNavTarget() menandai Tas Koin sebagai tab primer dan memetakan beberapa halaman sekunder ke Profil.
+- Override CSS Member masih memakai lima kolom.
+- Drawer Member masih menampilkan tautan modul trading lama dan riwayat wallet lama.
+- Halaman inbox masih memakai judul Pesan, sedangkan revisi terbaru menyebut Notifikasi.
+
+### Implementasi pada branch fix/member-four-tab-secondary-navigation
+
+- Bottom navigation diubah menjadi empat tab primer: home, results, trade, profile, dengan label Beranda, Log, Arena, Profil.
+- memberNavTarget() hanya menandai empat halaman primer; contracts, profit, sim-wallet, messages, dan help tidak menandai tab bawah. account-settings tetap berada di bawah Profil.
+- Ditambahkan memberNavigate(), memberBack(), memberBackControl(), dan stack riwayat halaman sekunder dengan batas 12 entri.
+- Halaman Ronde Berjalan, Statistik & Performa, Tas Koin, Pusat Bantuan, dan Notifikasi memperoleh kontrol Kembali.
+- Drawer Member menampilkan sembilan destinasi sesuai revisi terbaru dan tidak lagi menampilkan tautan legacy-trade atau transactions.
+- Label inbox diubah menjadi Notifikasi.
+- Override grid bottom navigation diselaraskan ke empat kolom.
+
+### File yang diubah
+
+- src/ui.js
+- tests/user-navigation.test.mjs
+- tests/stage1-visual-first.test.mjs
+- tests/trade-ui-regression.test.mjs
+
+### Batas perubahan dan audit data
+
+Tidak ada perubahan pada halaman publik, src/index.js, API, migration, skema D1, atau data produksi. Tidak ada saldo, ledger, kontrak, posisi, atau settlement yang dibuat/diubah. Pemeriksaan D1 read-only pada 10 Desember 2026 menunjukkan 1 Admin aktif, 3 User aktif, belum ada Owner, 18 wallet row (BTC, ETH, HT, IDR, TEST, USDT), 0 ledger entry, 0 posisi, 0 deposit, 0 withdrawal, dan 22 migrasi; seluruh query mencatat rows_written: 0.
+
+Cloudflare API menunjukkan Worker biner masih pada Version ID e576337e-452e-4f13-826e-2ce020753ef9, deployment ee1f13e9-4365-4e99-905f-4da8d95828f5, 100% trafik. Secret ADMIN_PASSWORD dan ADMIN_USERNAME tersedia. Health endpoint tidak berhasil diakses ulang pada eksekusi ini, sehingga status health HTTP tidak diklaim sebagai hasil baru.
+
+### Status dan pekerjaan tersisa
+
+Validasi CI untuk branch ini menunggu hasil pull request. Screenshot browser halaman Member/Admin setelah autentikasi belum diambil pada viewport CSS 360, 390, 430, dan desktop. Konten halaman Member yang lebih dalam masih memuat istilah Rise/Fall, IDR, serta fixture lama; halaman Profil juga masih memuat panel wallet lama. Migrasi konten ke mode Koin internal dan audit route/API lama merupakan pekerjaan terpisah yang belum selesai. Admin/Owner visual acceptance juga belum ditutup. Tahap 2 belum dimulai.
