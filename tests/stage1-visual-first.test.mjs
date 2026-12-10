@@ -141,11 +141,16 @@ test('Admin prototype panels cover settings, analytics, risk, payout, market, se
     'market-monitor', 'settlement-monitor', 'audit-log', 'system-settings'
   ]) assert.ok(ui.includes('data-admin-panel="' + panel + '"'), 'missing Admin panel ' + panel);
   const adminView = blockBetween(ui, 'async function adminView(){', 'function mouDocumentHtml(');
-  for (const tab of [
-    'dashboard', 'users', 'settlement-monitor', 'winrate', 'deposits',
-    'withdrawals', 'trading', 'contract-settings', 'winrate-analytics',
-    'risk', 'payout-config', 'market-monitor', 'audit-log', 'system-settings'
-  ]) assert.ok(adminView.includes('data-admin-tab="' + tab + '"'), 'missing Admin navigation ' + tab);
+  for (const tab of ['dashboard', 'users', 'settlement-monitor', 'winrate']) {
+    assert.ok(adminView.includes('data-admin-tab="' + tab + '"'), 'missing primary Admin navigation ' + tab);
+  }
+  for (const entry of [
+    "['deposits','Deposit Wallet Lama']", "['withdrawals','Penarikan Wallet Lama']",
+    "['trading','Trading Wallet Lama']", "['contract-settings','Pengaturan Kontrak']",
+    "['winrate-analytics','Winrate Analytics']", "['risk','Risk Management']",
+    "['payout-config','Payout Configuration']", "['market-monitor','Market Data']",
+    "['audit-log','Audit Log']", "['system-settings','System Settings']"
+  ]) assert.ok(adminView.includes(entry), 'missing secondary Admin menu item ' + entry);
 });
 
 test('The existing four-item member bottom navigation order is preserved', () => {
@@ -425,7 +430,7 @@ test('Admin Winrate Analytics distinguishes configured target from actual result
 test('Winrate Control uses contract counts for batch size and keeps policy application inactive in Stage 1', () => {
   const panels = blockBetween(ui, 'function adminStage1Panels(){', 'function updateWinratePreview(){');
   const control = blockBetween(panels, 'data-admin-panel="winrate"', 'data-admin-panel="winrate-analytics"');
-  const preview = blockBetween(ui, 'function updateWinratePreview(){', '\\nasync function adminView(){');
+  const preview = blockBetween(ui, 'function updateWinratePreview(){', 'async function adminView(){');
   assert.match(control, /Ukuran Batch \(jumlah kontrak\)/);
   assert.match(control, /batch contoh 100 kontrak/);
   assert.match(control, /Simpan konfigurasi · belum aktif/);
