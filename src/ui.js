@@ -3060,7 +3060,6 @@ body:has(.nx-admin-console){
 .nx-admin-console .card{
  background:linear-gradient(150deg,#0d223a,#091d33)!important;
  border:1px solid rgba(130,164,197,.2)!important;
- padding:15px!important;
  box-shadow:0 12px 28px rgba(0,0,0,.16)!important;
  color:#f3f7fb!important;
 }
