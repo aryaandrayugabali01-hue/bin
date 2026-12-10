@@ -1,0 +1,64 @@
+# Outcome and Admin Winrate Audit
+
+**Target specification:** authoritative ZIP `BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip`, revision 11 December 2026.  
+**Source inspected:** `src/index.js`, `src/ui.js`, actual production D1 schema.
+
+## Product rules locked by package
+
+- Admin policy is simulation-only for the closed-loop, non-cash Koin game.
+- Global is default policy; Per User override applies to one `user_id`.
+- Disabled/expired/no override returns to Global.
+- Global pause blocks new rounds for all users, including users with overrides.
+- Modes: PROBABILITY and BATCH_QUOTA; global and each per-user batch are isolated.
+- Policy version/effective time/actor/reason/status/audit trail are required.
+- The accepted round stores immutable policy snapshot. Policy changes do not change active/completed rounds.
+- Client must not determine outcome or effective winrate.
+- Market Reference is visual only and is not an outcome source.
+- Terminal outcome must be MENANG or KALAH. Technical states are recovery statuses, not outcomes.
+- This audit does not implement any policy or engine.
+
+## Source findings
+
+Search/inspection of active Worker `src/index.js` and Koin UI shows:
+- No active Koin Global policy resolver found.
+- No Per User override resolver found.
+- No PROBABILITY/BATCH_QUOTA outcome-selection engine found.
+- No per-scope batch state/isolation logic found.
+- No Koin policy version/effective-time/audit persistence found.
+- No immutable policy snapshot on a Koin round found.
+- No Koin round API, Koin round table or outcome record found.
+- No Koin server-side terminal MENANG/KALAH settlement path found.
+- No Koin payout multiplier or two-decimal integer-cents settlement logic found.
+- No Koin active/completed immutability/replay behavior found.
+- No Koin technical-state recovery/reconciliation path found.
+- No effective winrate API exposed to Member.
+- Existing Admin Winrate UI is a local preview/scaffolding only; latest main commit states preview is local and Save/Apply remain disabled, with no backend/D1 changes.
+
+The Member preview modal contains explanatory text saying Admin-configured winrate is used, but it displays no server-sourced effective rate/scope. This text is not evidence that the policy/engine exists.
+
+## Legacy settlement must remain separate
+
+The legacy Admin endpoint `POST /api/admin/trades/:id/settle` accepts an Admin-supplied `profitLoss` for a legacy LONG/SHORT asset position and updates the legacy wallet/ledger. It is not the Koin outcome engine and must not be reused as one.
+
+## Required acceptance evidence missing
+
+| Requirement | Status |
+|---|---|
+| Global default policy | NOT IMPLEMENTED / not found |
+| Per User precedence | NOT IMPLEMENTED / not found |
+| Policy disable/expire fallback | NOT IMPLEMENTED / not found |
+| Global pause precedence | Legacy system pause exists, Koin round block behavior not implemented |
+| Probability selection | NOT IMPLEMENTED / not found |
+| Batch quota selection/isolation/shuffle/partial accounting | NOT IMPLEMENTED / not found |
+| Policy version/effective_at/actor/reason/status | NOT IMPLEMENTED / not found |
+| Immutable accepted-round snapshot | NOT IMPLEMENTED / not found |
+| Server-side outcome | NOT IMPLEMENTED / not found |
+| MENANG/KALAH-only terminal state | NOT IMPLEMENTED / not found |
+| Two-decimal Koin arithmetic/ROUND_UP | Package rule exists; executable code/storage not found |
+| Active/completed round invariance | NOT IMPLEMENTED / not found |
+| Idempotent Koin settlement | BELUM DIKETAHUI; generic idempotency exists but no Koin operation |
+| Technical state recovery | BELUM DIKETAHUI / not found |
+
+## Gate 0 decision contribution
+
+Outcome/Admin engine is a critical NO-GO item. Do not connect the Winrate UI to production or mutate legacy wallet/ledger/positions. Implementation begins only after Gate 0 GO and according to the ordered phase plan in the ZIP.
