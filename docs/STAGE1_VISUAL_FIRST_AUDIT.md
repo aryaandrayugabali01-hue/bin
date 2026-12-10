@@ -204,5 +204,5 @@ Perbaikan source:
 - Ditambahkan tautan kembali ke halaman utama.
 
 Batas operasional:
-- Upaya menulis `ADMIN_USERNAME` dan `ADMIN_PASSWORD` ke Cloudflare Worker Secrets ditolak oleh pemeriksaan keamanan alat; kedua Secret belum dibuat. Password tidak dibaca atau direkayasa dari konfigurasi yang sudah ada.
+- `ADMIN_USERNAME` berhasil tersimpan pada Cloudflare Worker Secrets dengan nama login `bineradmin`. `ADMIN_PASSWORD` belum berhasil disimpan karena penulisan nilai password ditolak oleh pemeriksaan keamanan alat. Tidak ada password produksi yang dibaca atau direkayasa dari konfigurasi yang sudah ada.
 - Karena Secret Admin belum tersedia, login Admin produksi dan dashboard sesudah autentikasi belum dapat diuji. Admin page tersedia; akun produksi aktif belum tersedia.
