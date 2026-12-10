@@ -106,3 +106,8 @@ The Admin/Owner paths above are application shells, not proof that the associate
 Web inspection attempts to open the production root, privacy, terms and the Worker workers.dev health/wallet endpoints returned inspection-tool internal errors. The execution container also could not resolve the production host. No HTTP response headers, status code, response body or screenshot were obtained. These failures are not evidence of site failure or success.
 
 Screenshot files, SHA-256 hashes, viewport/device-pixel-ratio/browser metadata and visual diff remain BELUM DIKETAHUI. No ZIP mockup was misrepresented as a production screenshot. Public/auth source and routes were not changed.
+
+
+## Fresh public transport attempt — 2026-12-11T06:24:41+07:00
+
+A fresh web inspection of `https://biner.my.id/` returned `URL is not accessible via this tool`. This is a tooling/network result only and does not establish a production outage or successful HTTP response. Cloudflare confirms the custom domain is configured, but route HTTP status, redirects, response headers/body, screenshot, viewport/device-pixel-ratio, browser version, screenshot SHA-256 and visual comparison remain **BELUM DIKETAHUI**. No ZIP mockup was represented as a production screenshot; no public/auth route was changed.
