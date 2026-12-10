@@ -54,7 +54,7 @@ test('Arena preview opens a local accessible dialog while round-start actions re
   assert.match(arena,/data-koin-direction="down"/);
   assert.match(modal,/role="dialog" aria-modal="true"/);
   assert.match(modal,/data-koin-asset-search/);
-  assert.match(modal,/BTC\\/USDT/);
+  assert.match(modal,/BTC\/USDT/);
   assert.match(modal,/Konfirmasi &amp; Mulai Ronde/);
   assert.match(modal,/disabled aria-disabled="true"/);
   assert.match(modal,/tidak membuat ronde/);
