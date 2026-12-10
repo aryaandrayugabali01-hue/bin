@@ -77,3 +77,13 @@ New evidence this run:
 - Existing main CI run #319 remains successful for the current main SHA; no fresh local test run or restore/rollback drill was performed.
 
 **Decision remains NO-GO.** Critical blockers are still present: no Koin persistence/API/outcome implementation, Owner bootstrap readiness unproven, no exhaustive A/B resource tampering test, no verified public HTTP/screenshot baseline, and no D1 restore/Worker rollback drill. This refresh did not authorize Phase 1 or any functional round/ledger/schema/provisioning change.
+
+## Decision refresh — 2026-12-11 source-level Admin/Owner audit
+
+The endpoint source review through `src/index.js` lines 1492–2096 confirms the existing Admin/Owner controls are legacy wallet/trading/deposit/withdrawal/admin-account operations. The legacy Admin settlement route accepts Admin-supplied `profitLoss` and mutates legacy positions/wallet/ledger in a batch; it is not the approved Koin outcome engine. The Admin wallet-adjust route intentionally accepts a target userId and writes an economic-asset ledger. Neither is an acceptable Koin round/outcome mechanism.
+- Admin/Owner prefix role gate and several target validations are confirmed at source level. However, no exhaustive A/B ID-tampering runtime tests were performed; per-resource isolation is still PARTIAL/NO-GO.
+- Owner bootstrap requires server-side configuration not present in the inspected live Worker binding inventory; no Owner user/owner_guard exists in D1.
+- Workflow file confirms audit-branch-only commits do not deploy production Worker; deployment job is limited to main push/workflow_dispatch. No production deployment was performed by this audit update.
+- Latest main CI #319 passed validation and deployment on main SHA db34a2608b48de7ac52a9d8d8c442a1dfd12feb1. This does not close public HTTP/browser baseline or restore/rollback drill.
+
+**Decision remains NO-GO.** Critical items not evidenced include Koin data/API/outcome implementation, Owner readiness, public HTTP/screenshots, exhaustive A/B tampering tests, and recovery/rollback drills. No functional round, outcome, Koin balance/ledger, schema/migration, provisioning or production rollout is authorized by this Gate 0 result.
