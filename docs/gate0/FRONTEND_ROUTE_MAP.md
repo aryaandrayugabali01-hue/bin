@@ -1,0 +1,59 @@
+# Frontend Route Map — Nine Member Artboards
+
+**Source:** `src/ui.js` at main `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`.  
+**Shared style scope:** Koin UI CSS begins around lines 3229–3317.  
+**View/render ownership:** Member Koin functions around lines 4662–4793; main `render()` around line 4792.
+
+## Route/page map
+
+| Artboard | Internal page key | View function | Current data source / state | Current state coverage |
+|---|---|---|---|---|
+| 01 Beranda Gim | `home` | `memberKoinHomeView()` | `state.user` for display name; Koin values are placeholders | Account Koin unavailable; metrics show em dash; recent rounds empty; market cards say reference only/unavailable. |
+| 02 Arena Tantangan | `arena` | `memberKoinArenaView()` | Local `state.koinSelectedAsset`, `koinSelectedAmount`, `koinPreviewDirection` | Local selection, preset buttons, preview, chart placeholder and disabled confirm. No round request. |
+| 03 Ronde Berjalan | `contracts` | `memberKoinRoundsView()` | No Koin-round API observed | Empty active-round state. |
+| 04 Log Ronde | `results` | `memberKoinLogView()` | Local filter `state.koinLogFilter` | Filters exist; records are empty placeholder. |
+| 05 Statistik & Performa | `profit` | `memberKoinStatsView()` | Local `state.koinStatsPeriod` | Period selector exists; totals and chart are unavailable placeholders. |
+| 06 Tas Koin | `sim-wallet` | `memberKoinBagView()` | No Koin balance source observed | Koin totals and history shown as unavailable; no legacy wallet rendered by this Koin view. |
+| 07 Profil & Keamanan | `profile` | `memberKoinProfileView()` | `state.user` from authenticated session; account settings route | Name/contact/status shown; contact masked; password/account settings reachable; session/device detail disabled. |
+| 08 Notifikasi | `messages` | `memberKoinNotificationsView()` | Shared `notificationListHtml(true)`; current notification API is `/api/notifications` | Existing notifications subsystem exists; mapping of notification types to Koin round/system categories requires verification. |
+| 09 Pusat Bantuan | `help` | `memberKoinHelpView()` | Static FAQ array in `src/ui.js` | FAQ/search UI; content states Koin round/account and result storage not active. |
+
+## Navigation and shared ownership
+
+- `memberNavigate()`, `memberBack()`, `memberNavTarget()` implement Member route stack and active tab mapping.
+- Primary tabs in current source: `home`, `results`, `arena`, `profile` (four tabs).
+- Secondary destinations include `contracts`, `profit`, `sim-wallet`, `messages`, `help`; route stack/back control handles these pages.
+- Shared menu/drawer and notification bell are rendered in `render()`.
+- `memberKoinHeader()`, `memberKoinNotice()`, `memberKoinMetric()`, `memberKoinEmptyState()` provide shared Member UI.
+- `memberKoinModalHtml()` handles local arena picker and local preview sheet.
+- `memberKoinLogoutConfirmHtml()` handles logout confirmation.
+
+## Data/fetch/cache map
+
+| Concern | Existing code | Gate 0 finding |
+|---|---|---|
+| Session/user identity | `/api/auth/me`, `currentUser()`, `state.user` | Session-backed User identity exists. |
+| Koin balance | No Koin balance API/table identified | BELUM DIKETAHUI for any external service; not present in inspected Worker/D1. |
+| Active Koin rounds | No Koin-round endpoint/table identified | No persisted round source found. |
+| Koin history/log | No Koin-round result endpoint/table identified | No persisted round result source found. |
+| Koin statistics | No aggregate Koin round query identified | No server data hook found. |
+| Koin policy/effective winrate | No Member policy read API identified | Modal currently states policy is configured by Admin but displays no server-sourced effective rate. |
+| Market Reference | New Koin UI uses placeholders/static symbol list; legacy `/api/market` and `src/market-data.js` exist | Old market data is not evidence of Koin outcome integration. |
+| Notifications | `/api/notifications`; `notificationListHtml(true)` | Existing generic account notification subsystem; Koin-specific event contracts unknown. |
+| Profile | `/api/auth/me`, `PATCH /api/profile`, `POST /api/profile/password` | Uses session identity; verify resource tampering through tests before Gate 0 GO. |
+
+No Koin-specific query cache/revalidation policy was observed. Loading, API error, reconnect and empty states for actual Koin data are therefore BELUM DIKETAHUI / not implemented in this UI scaffold.
+
+## CSS dependencies
+
+- Koin page classes: `.biner-koin-page`, `.biner-koin-heading`, `.biner-koin-panel`, `.biner-koin-empty`, `.biner-koin-arena-grid`, `.biner-koin-modal*`, etc.
+- Responsive media blocks are present for max 760px, max 390px, max 360px, 391–430px and min 761px.
+- Shared theme tokens are consumed from the existing application CSS; exact cascade and runtime computed-style coverage has not been collected per each artboard.
+- Existing automated tests include `member-koin-ui.test.mjs`, `user-navigation.test.mjs`, `user-pages-regression.test.mjs`, `user-runtime.test.mjs`, `stage1-visual-first.test.mjs`, and `public-landing-regression.test.mjs`.
+- Per-artboard test coverage percentage: BELUM DIKETAHUI. Test names do not establish full visual/functional coverage.
+
+## Preserved controls / scope boundary
+
+Current Koin arena offers local asset pick, Koin presets, direction preview and a preview button. The preview does not create rounds, reserve Koin or send a request; the confirm button is disabled. This matches the current no-backend scaffold, not a finished game round feature.
+
+The legacy `trade`, `legacy-trade`, `deposit`, `withdraw`, `exchange`, `transactions` routes and handlers remain in source for older app roles/views. Their production isolation from all Member entry points and direct API access is a separate critical Gate 0 issue. Do not infer that removing links from the Member drawer disables the APIs.
