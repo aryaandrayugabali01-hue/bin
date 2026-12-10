@@ -1,0 +1,49 @@
+# Authentication and Account Isolation Audit
+
+**Source:** `src/index.js`, current production D1 SELECT results, existing auth/role tests list.
+
+## Current account snapshot
+
+Read-only production query:
+- 1 active Admin.
+- 3 active Users.
+- 0 Owner.
+- `owner_guard` count 0.
+- No PII or credential values are reproduced in this report.
+
+## Authentication implementation observed
+
+- Session cookie token is hashed before lookup.
+- `currentUser()` joins `sessions` and `users`, requires session expiry later than current time and `users.status='ACTIVE'`.
+- `requireUser()` returns 401 `UNAUTHENTICATED` if no valid session.
+- Cookie namespaces are separate for member/admin/owner paths.
+- `requireRole()` enforces Admin vs Owner route groups.
+- Password update verifies current password, requires new password length 10–128, revokes old sessions and issues a replacement session.
+- Registration/login use authentication attempt throttling.
+- Google identity table `auth_identities` exists and OAuth start/callback routes are implemented.
+
+## Resource ownership checks observed
+
+Examples of user-bound server-side identity:
+- `GET /api/wallet`: wallet rows queried using session-derived `user.id`.
+- `GET /api/transactions`: ledger/deposit/withdrawal/exchange/position queries bind session `user.id`.
+- `GET /api/trading/positions`: positions filtered by session `user.id`.
+- `GET/POST /api/notifications`: notifications scoped to session `user.id`.
+- `GET /api/mous`, `POST /api/mous/:id/sign`: row query binds both document ID and session user ID.
+- `GET /api/dipay/invoices/:id/status`: deposit/invoice query binds invoice ID and session user ID.
+
+Admin/Owner endpoints are role-gated at the common `/api/admin/*` and `/api/owner/*` prefix gate.
+
+## Critical gaps / not established
+
+- No Owner account currently exists; `owner_guard` is empty.
+- Owner initialization requires `BINER_BOOTSTRAP_KEY`; whether the corresponding Worker secret is configured is BELUM DIKETAHUI. Never expose secret values.
+- Complete A-vs-B account resource tampering tests were not run for every route/resource type.
+- No Koin round, log, Koin balance or Koin ledger endpoints exist to test ownership isolation.
+- Authentication recovery/reset/credential rotation end-to-end coverage in production is BELUM DIKETAHUI.
+- Role enforcement for every specific Admin/Owner route should be covered by negative tests; existing repository tests include `role-isolation.test.mjs`, `owner-scope.test.mjs`, `admin-owner-controls.test.mjs`, `control-login-flow.test.mjs`, but test names alone are not proof of all route coverage.
+- User-facing Member notification view uses generic notification subsystem, but Koin event-type mapping and dedup semantics are not proven.
+
+## No provisioning performed
+
+No User/Admin/Owner accounts, sessions or secrets were created or modified. No PII, password hashes, tokens or secret values were read into the report.
