@@ -204,19 +204,18 @@ test('Admin prototype panels cover settings, analytics, risk, payout, market, se
   ]) assert.ok(adminView.includes(entry), 'missing secondary Admin menu item ' + entry);
 });
 
-test('The five-item member bottom navigation follows the BINER v1.1 visual reference', () => {
-  const match = ui.match(/<nav id="bottom" class="bottom" aria-label="Navigasi utama">[\s\S]*?<\/nav>/);
+test('The four-item Member bottom navigation follows the latest game-mode plan', () => {
+  const match = ui.match(/<nav id="bottom" class="bottom" aria-label="Navigasi utama">[\\s\\S]*?<\\/nav>/);
   assert.ok(match);
-  const entries = Array.from(match[0].matchAll(/data-nav="([^"]+)"[\s\S]*?<span>([^<]+)<\/span>/g), item => [item[1], item[2]]);
+  const entries = Array.from(match[0].matchAll(/data-nav="([^"]+)"[\\s\\S]*?<span>([^<]+)<\\/span>/g), item => [item[1], item[2]]);
   assert.deepEqual(entries, [
     ['home', 'Beranda'],
-    ['trade', 'Trading'],
-    ['results', 'Riwayat'],
-    ['sim-wallet', 'Dompet'],
+    ['results', 'Log'],
+    ['trade', 'Arena'],
     ['profile', 'Profil']
   ]);
-  assert.equal((match[0].match(/class="navbtn/g) || []).length, 5);
-  assert.match(ui, /grid-template-columns:repeat\(5,minmax\(0,1fr\)\)!important/);
+  assert.equal((match[0].match(/class="navbtn/g) || []).length, 4);
+  assert.match(ui, /grid-template-columns:repeat\\(4,minmax\\(0,1fr)\\)!important/);
 });
 
 
@@ -231,18 +230,22 @@ test('Destructive buttons stay red and inactive member navigation stays neutral'
 });
 
 
-test('Stage 1 member menu exposes Open Contracts, Results, virtual IDR Wallet and Help', () => {
+test('Member drawer exposes the nine game-mode pages without legacy money destinations', () => {
   const menu = blockBetween(ui, 'function globalMenu(){', "if(state.portal==='admin'){");
   for (const entry of [
-    "['contracts','◷','Kontrak Aktif']",
-    "['results','⌁','Hasil Kontrak']",
-    "['sim-wallet','◈','Dompet Simulasi']",
-    "['help','?','Bantuan']",
-    "['legacy-trade','↗','Modul Trading Lama · USDT']",
-    "['transactions','⇄','Riwayat Wallet Lama']"
-  ]) assert.ok(menu.includes(entry), 'missing member menu entry ' + entry);
+    "['home','⌂','Beranda Gim']",
+    "['results','⌁','Log Ronde']",
+    "['trade','▥','Arena Tantangan']",
+    "['contracts','◷','Ronde Berjalan']",
+    "['profit','▤','Statistik & Performa']",
+    "['sim-wallet','◈','Tas Koin']",
+    "['profile','◉','Profil & Keamanan']",
+    "['messages','✉','Notifikasi']",
+    "['help','?','Pusat Bantuan']"
+  ]) assert.ok(menu.includes(entry), 'missing Member menu entry ' + entry);
+  assert.doesNotMatch(menu, /legacy-trade|transactions|deposit|withdraw|exchange/);
   for (const route of ['contracts:contractsView','results:resultsView',"'sim-wallet':simWalletView",'help:helpView']) {
-    assert.ok(ui.includes(route), 'missing member route ' + route);
+    assert.ok(ui.includes(route), 'missing Member route ' + route);
   }
 });
 
@@ -566,19 +569,19 @@ test('Admin simulator layout is responsive and its new visual rules stay scoped 
 });
 
 
-test('Nested Member pages keep a meaningful active bottom-navigation destination', () => {
+test('Only four Member primary pages highlight the bottom navigation; secondary pages stay neutral', () => {
   const helper = blockBetween(ui, 'function memberNavTarget(page){', 'function render(){');
-  assert.match(helper, /route==='trade'\|\|route==='legacy-trade'\)return 'trade'/);
-  assert.match(helper, /route==='results'\|\|route==='contracts'\)return 'results'/);
-  assert.match(helper, /route==='sim-wallet'\)return 'sim-wallet'/);
-  assert.doesNotMatch(helper, /\['profile','account-settings','sim-wallet'/);
-  for (const page of ['profile','account-settings','profit','help','messages','transactions','deposit','withdraw','exchange','mou']) {
-    assert.ok(helper.includes("'" + page + "'"), 'missing profile-tab route ' + page);
+  assert.match(helper, /if\\(\\['home','results','trade','profile'\\]\\.includes\\(route\\)\\)return route/);
+  assert.match(helper, /if\\(route==='account-settings'\\)return 'profile'/);
+  assert.match(helper, /return ''/);
+  for (const page of ['contracts','profit','help','messages','sim-wallet','transactions','deposit','withdraw','exchange','mou','legacy-trade']) {
+    assert.doesNotMatch(helper, new RegExp("route===['\\\"]" + page + "['\\\"]"));
   }
-  assert.match(helper, /return 'home'/);
-  assert.match(ui, /function memberNavTarget\(page\)/);
-  assert.match(ui, /setAttribute\('aria-current','page'\)/);
-  assert.match(ui, /removeAttribute\('aria-current'\)/);
+  assert.match(ui, /function memberNavigate\\(page\\)/);
+  assert.match(ui, /function memberBack\\(\\)/);
+  assert.match(ui, /data-member-back/);
+  assert.match(ui, /setAttribute\\('aria-current','page'\\)/);
+  assert.match(ui, /removeAttribute\\('aria-current'\\)/);
 });
 
 test('Member contract and result screens disclose that market reference prices do not determine simulated outcomes', () => {
