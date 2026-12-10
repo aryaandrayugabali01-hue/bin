@@ -604,7 +604,52 @@ test('Winrate Control schedule defaults follow the current WIB date and preview 
   assert.match(panels, /winrateEndDefault=wibDate\(7\)\+'T23:59'/);
   assert.doesNotMatch(panels, /2026-12-09T00:00|2026-12-16T23:59/);
   const preview = blockBetween(ui, 'function updateWinratePreview(){', 'async function adminView(){');
-  assert.match(preview, /new Date\(start\+':00\+07:00'\)/);
-  assert.match(preview, /timeZone:'Asia\/Jakarta'/);
-  assert.match(preview, /new Date\(end\+':00\+07:00'\)/);
+  assert.match(preview, /parseWibDateTime/);
+  assert.match(preview, /Date\.UTC\(year,month-1,day,hour,minute\)-7\*60\*60\*1000/);
+  assert.ok(preview.includes("timeZone:'Asia/Jakarta'"));
+  assert.match(preview, /startTime>endTime/);
+});
+
+
+test('Winrate preview validates whole-number batch size and WIB date range before calculating distributions', () => {
+  const adminPanels = blockBetween(ui, 'function adminStage1Panels(){', 'async function adminView(){');
+  assert.match(adminPanels, /type="number" min="1" max="10000" step="1" inputmode="numeric"/);
+  assert.match(adminPanels, /id="biner-winrate-validation" class="tiny" role="status" aria-live="polite"/);
+  const preview = blockBetween(ui, 'function updateWinratePreview(){', '\nasync function adminView(){');
+  const ids = [
+    'biner-winrate-target','biner-winrate-batch','biner-winrate-mode','biner-winrate-duration',
+    'biner-winrate-pause','biner-winrate-schedule','biner-winrate-status','biner-winrate-start',
+    'biner-winrate-end','biner-winrate-scope','biner-winrate-group','biner-winrate-target-output',
+    'biner-winrate-preview-pct','biner-winrate-preview-win','biner-winrate-preview-loss',
+    'biner-winrate-preview-note','biner-winrate-validation'
+  ];
+  const values = {
+    'biner-winrate-target':'60','biner-winrate-batch':'0','biner-winrate-mode':'quota',
+    'biner-winrate-duration':'1m','biner-winrate-pause':'running','biner-winrate-schedule':'daily',
+    'biner-winrate-status':'inactive','biner-winrate-start':'2026-12-10T00:00',
+    'biner-winrate-end':'2026-12-17T23:59','biner-winrate-scope':'all','biner-winrate-group':'all'
+  };
+  const elements = Object.fromEntries(ids.map(id => [id, {
+    value:values[id]||'',textContent:'',selectedOptions:[{textContent:'Contoh'}],attributes:{},
+    setAttribute(name,value){this.attributes[name]=value;},
+    removeAttribute(name){delete this.attributes[name];}
+  }]));
+  const document = { getElementById(id){ return elements[id] || null; } };
+  vm.runInNewContext(preview + '\nupdateWinratePreview();', {document});
+  assert.equal(elements['biner-winrate-batch'].attributes['aria-invalid'],'true');
+  assert.equal(elements['biner-winrate-preview-win'].textContent,'—');
+  assert.match(elements['biner-winrate-validation'].textContent,/bilangan bulat antara 1 dan 10\.000/);
+  elements['biner-winrate-batch'].value='100';
+  vm.runInNewContext(preview + '\nupdateWinratePreview();', {document});
+  assert.equal(elements['biner-winrate-preview-win'].textContent,'60');
+  assert.equal(elements['biner-winrate-preview-loss'].textContent,'40');
+  assert.equal(elements['biner-winrate-validation'].textContent,'');
+  assert.equal(elements['biner-winrate-batch'].attributes['aria-invalid'],undefined);
+  elements['biner-winrate-start'].value='2026-12-18T00:00';
+  vm.runInNewContext(preview + '\nupdateWinratePreview();', {document});
+  assert.equal(elements['biner-winrate-start'].attributes['aria-invalid'],'true');
+  assert.equal(elements['biner-winrate-end'].attributes['aria-invalid'],'true');
+  assert.equal(elements['biner-winrate-preview-win'].textContent,'—');
+  assert.match(elements['biner-winrate-validation'].textContent,/Periode selesai harus sama dengan atau setelah periode mulai/);
+  assert.doesNotMatch(preview, /\bapi\s*\(/);
 });

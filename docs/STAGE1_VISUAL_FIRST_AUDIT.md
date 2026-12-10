@@ -262,3 +262,20 @@ Seluruh angka, filter Analytics, monitor, risk, dan log pada UI Tahap 1 tetap me
 - Secret Cloudflare `ADMIN_PASSWORD` belum terpasang. Daftar Secret hanya memperlihatkan `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, dan `GOOGLE_CLIENT_SECRET`.
 - Query D1 produksi bersifat read-only: 3 user, 0 admin/owner, 0 ledger, 0 positions, 0 deposit request, 0 withdrawal request, dan 22 migration tercatat.
 - Screenshot Member dan Admin setelah autentikasi pada viewport 360/390/430 CSS px serta desktop masih belum terbukti. Karena itu Stage 1 belum dinyatakan lulus dan Tahap 2 belum dimulai.
+
+
+## 15. Validasi input Winrate Control — 10 Desember 2026
+
+### Temuan dan perbaikan
+- Input ukuran batch sebelumnya hanya memiliki batas HTML min/max; nilai kosong, pecahan, nol, negatif, atau lebih dari 10.000 dapat tetap menghasilkan pratinjau yang diam-diam dibatasi ke angka lain.
+- Rentang waktu WIB sebelumnya diformat untuk tampilan tetapi belum divalidasi sebagai tanggal kalender yang sah atau memastikan waktu selesai tidak mendahului waktu mulai.
+- Input batch dan rentang waktu kini memiliki validasi lokal: batch wajib bilangan bulat 1–10.000; tanggal/waktu diperiksa sebagai WIB (UTC+7), termasuk tanggal kalender dan urutan rentang.
+- Saat input tidak valid, preview menang/kalah menampilkan tanda pisah, field ditandai aria-invalid, dan pesan validasi diumumkan melalui status live region. Preview dihitung kembali setelah nilai valid.
+- Mode probabilitas/kuota, pembulatan kuota, dan status nonaktif Tahap 1 tetap tidak berubah.
+
+### Batas dan pengujian
+- Perubahan hanya pada src/ui.js, tests/stage1-visual-first.test.mjs, dan dokumen audit ini.
+- Fungsi pratinjau tetap lokal, tidak memanggil API, tidak menulis ke D1, dan tidak mengaktifkan outcome engine.
+- Tes baru menjalankan fungsi preview dengan DOM stub untuk kasus batch tidak valid, batch valid 100 kontrak, dan rentang tanggal terbalik.
+- Tidak ada perubahan halaman publik, endpoint, Worker configuration, migrasi, saldo, ledger, kontrak, settlement, atau data produksi.
+- Gerbang screenshot Member/Admin terautentikasi tetap terbuka sampai kredensial Admin produksi tersedia dan render 360/390/430 CSS px serta desktop dapat diverifikasi.
