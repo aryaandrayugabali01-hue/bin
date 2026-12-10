@@ -406,6 +406,29 @@ test('Results provides complete stacked mobile cards while preserving the detail
   assert.ok(patch.includes('.biner-results-desktop{display:none!important}'));
 });
 
+test('Results desktop table uses the same relative WIB fixture timestamps as mobile cards', () => {
+  const results = blockBetween(ui, 'function resultsView(){', 'function simWalletView(){');
+  const sandbox = {
+    memberPrototypeHeader: () => '',
+    memberPrototypeNotice: () => '',
+    profitFixtureTimeLabel: row => row.hoursAgo === 1
+      ? '10 Des 2026 · 19:00'
+      : row.hoursAgo === 3
+        ? '10 Des 2026 · 17:00'
+        : '09 Des 2026 · 12:00',
+    esc: value => String(value ?? '')
+  };
+  vm.runInNewContext(results + '\nthis.renderResults = resultsView;', sandbox);
+  const html = sandbox.renderResults();
+  for (const timestamp of ['10 Des 2026 · 19:00', '10 Des 2026 · 17:00', '09 Des 2026 · 12:00']) {
+    assert.equal(html.split(timestamp).length - 1, 2, 'timestamp must appear once in mobile and once in desktop');
+  }
+  for (const reference of ['REF-DEMO-001', 'REF-DEMO-002', 'REF-DEMO-003']) {
+    assert.equal(html.split(reference).length - 1, 2, 'reference must be shared by mobile and desktop');
+  }
+  assert.doesNotMatch(html, /09 Des 2026 · 14:32|09 Des 2026 · 13:58|09 Des 2026 · 11:14/);
+});
+
 test('Member prototype pages retain readable mobile side gutters', () => {
   const patch = ui.slice(ui.indexOf('/* BINER Stage 1 mobile acceptance patch · v1.1 */'), ui.indexOf('</style>'));
   assert.ok(patch.includes('body.user-portal-active #app .biner-member-page{padding-left:12px!important;padding-right:12px!important}'));
