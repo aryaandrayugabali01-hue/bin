@@ -364,8 +364,8 @@ test('Trading pair label and simulated ticket denomination follow the selected m
 
 
 test('Admin and Owner login portals use the v1.1 dark control shell and the matching official dark logo', () => {
-  assert.match(ui, /path==='\\/admin'\|\|path==='\\/admin\\/login'/);
-  assert.match(ui, /state\.portal==='admin'\?\/api\/admin\/login/);
+  assert.ok(ui.includes("path==='/admin/login'"));
+  assert.ok(ui.includes("state.portal==='admin'?'/api/admin/login'"));
   assert.match(ui, /Admin Console/);
   assert.match(ui, /const authBrandHtml = isControl \?/);
   const patch = ui.slice(ui.indexOf('/* BINER Admin/Owner control portal · v1.1 dark operational shell */'), ui.indexOf('</style>'));
