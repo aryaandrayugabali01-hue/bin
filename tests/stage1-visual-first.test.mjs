@@ -640,7 +640,7 @@ test('Profit period boundaries use the Asia/Jakarta calendar independently of de
     });
   `, { Date: UtcDeviceDate, Intl });
   assert.equal(result.fixtureDate, '2026-12-11T05:00:00.000Z');
-  assert.deepEqual(Array.from(result.todaySymbols), ['EUR/USD', 'BTC/USD']);
+  assert.deepEqual(Array.from(result.todaySymbols), ['BTC/USD', 'EUR/USD']);
 });
 
 test('Winrate Control schedule defaults follow the current WIB date and preview timestamps are explicitly WIB', () => {
