@@ -149,3 +149,16 @@ All `/api/owner/*` paths require `role='owner'`.
 - The response helper attaches nosniff, Referrer-Policy, X-Frame-Options and Permissions-Policy headers. This helper snippet does not establish the complete CORS policy; Access-Control-Allow-Origin/credentials/preflight behavior remains BELUM DIKETAHUI.
 - Public Dipay callback is dispatched before session enforcement. The callback is an external provider consumer. Other external consumers and complete CORS/preflight contract remain BELUM DIKETAHUI.
 - Legacy Member registration currently creates zeroed wallets for the legacy asset list, while the ZIP forbids production Koin fixture balances. This is evidence of legacy wallet model only, not an approved Koin provisioning rule.
+
+
+## Product-scope conflict: legacy economic transaction routes remain in source
+
+Source review confirms these authenticated legacy routes remain implemented in `src/index.js`:
+- `POST /api/deposits`: accepts IDR deposits with proof/bank details and creates a pending deposit request; this is an economic-money workflow.
+- `POST /api/withdrawals`: accepts IDR withdrawal requests and holds legacy IDR wallet balance; this is a cash withdrawal workflow.
+- `POST /api/exchange`: exchanges IDR and legacy assets using external market/reference rates; writes wallet, exchange and ledger records.
+- `POST /api/trading/open` (plus alias `/api/trade/open`): opens LONG/SHORT asset positions using market price and USDT margin.
+- `POST /api/dipay/invoices` and `GET /api/dipay/invoices/:id/status`: Dipay QRIS invoice integration. Live Worker settings did not show Dipay provider credentials; provider readiness remains NOT CONFIGURED in inspected settings. Public `POST /api/dipay/callback` remains routed to provider callback handler.
+- Admin also retains legacy manual position settlement and wallet adjustment routes documented above.
+
+These handlers are present in source and behind Member/Admin session gates; production invocation/reachability was not tested. Their presence is a critical scope mismatch with the final ZIP (non-cash Koin only, no deposit, withdrawal, exchange, QRIS/payment/invoice, or live trading). Keep this mismatch in the Gate 0 blocker register. No endpoint was called, no wallet/ledger data was mutated, and no route was disabled in Gate 0. The required remediation must be handled in the approved implementation sequence after Gate 0 and before product release, while preserving public/auth pages.
