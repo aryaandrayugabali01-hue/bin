@@ -3000,6 +3000,46 @@ body.auth-screen:not(.auth-user-screen) .auth-control-back:focus-visible{
  body.auth-screen:not(.auth-user-screen) #app .auth-control{padding:22px 18px 19px!important;border-radius:19px!important}
 }
 
+/* BINER Stage 1 · authenticated Admin visual completion only */
+.biner-admin-sim-overview{display:flex;flex-direction:column;gap:13px;margin:0 0 18px;padding:16px;border:1px solid rgba(0,213,232,.25);border-radius:18px;background:radial-gradient(ellipse at 92% 0,rgba(0,213,232,.15),transparent 46%),linear-gradient(145deg,#102b48,#091d33);box-shadow:0 12px 28px rgba(0,0,0,.18)}
+.biner-admin-sim-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.biner-admin-sim-head small,.biner-admin-legacy-label b{display:block;color:#00d5e8;font-size:9px;font-weight:900;letter-spacing:.15em}
+.biner-admin-sim-head h2{margin:5px 0;color:#f3f7fb;font-size:18px;letter-spacing:-.025em}
+.biner-admin-sim-head p{margin:0;color:#a8b7c8;font-size:10px;line-height:1.45}
+.biner-admin-sim-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.biner-admin-sim-metrics article{min-width:0;padding:12px;border:1px solid rgba(130,164,197,.18);border-radius:13px;background:rgba(5,21,38,.55)}
+.biner-admin-sim-metrics small{display:block;color:#a8b7c8;font-size:9px}
+.biner-admin-sim-metrics strong{display:block;margin-top:6px;color:#f3f7fb;font-size:clamp(18px,3vw,24px);font-variant-numeric:tabular-nums}
+.biner-admin-sim-metrics em{display:block;margin-top:4px;color:#20b981;font-size:9px;font-style:normal}
+.biner-admin-policy-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid rgba(255,107,44,.22);border-radius:13px;background:rgba(255,107,44,.055)}
+.biner-admin-policy-strip>div{display:flex;min-width:0;flex-direction:column;gap:4px}
+.biner-admin-policy-strip small{color:#ff9a70;font-size:9px;font-weight:900;letter-spacing:.1em}
+.biner-admin-policy-strip b{color:#f3f7fb;font-size:11px;overflow-wrap:anywhere}
+.biner-admin-policy-strip span,.biner-admin-sample-note{color:#a8b7c8;font-size:9px;line-height:1.45}
+.biner-admin-policy-strip button{flex:0 0 auto;min-height:38px;padding:8px 12px;font-size:10px}
+.biner-admin-sample-note{margin:0}
+.biner-admin-legacy-label{display:flex;flex-direction:column;gap:4px;margin:4px 0 10px;padding:10px 12px;border-left:2px solid #ff6b2c;border-radius:0 10px 10px 0;background:rgba(255,107,44,.045)}
+.biner-admin-legacy-label b{color:#ff9a70}
+.biner-admin-legacy-label span{color:#a8b7c8;font-size:9px;line-height:1.4}
+.biner-admin-prototype .biner-form-grid select:disabled,.biner-admin-prototype .biner-form-grid input:disabled{opacity:.88;color:#a8b7c8}
+.biner-admin-prototype .biner-prototype-table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.nx-admin-bottom button{min-width:0;white-space:normal;line-height:1.15}
+@media(max-width:760px){
+ .biner-admin-sim-overview{padding:13px;border-radius:16px}
+ .biner-admin-sim-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .biner-admin-policy-strip{align-items:stretch;flex-direction:column}
+ .biner-admin-policy-strip button{width:100%}
+ .nx-admin-bottom button{font-size:9px!important;min-height:56px!important}
+}
+@media(max-width:390px){
+ .biner-admin-sim-head{gap:7px}
+ .biner-admin-sim-head h2{font-size:16px}
+ .biner-admin-sim-head>.biner-status-chip{font-size:8px;padding:5px 7px}
+ .biner-admin-policy-strip{padding:10px}
+ .nx-admin-bottom{gap:2px;padding-left:5px;padding-right:5px}
+ .nx-admin-bottom button{font-size:8px!important;padding-left:1px;padding-right:1px}
+}
+
 </style></head>
 <body>
 <div id="nx-boot-splash" class="nx-boot-splash" role="status" aria-label="Memuat Biner">
@@ -3902,45 +3942,6 @@ function mouDocumentHtml(doc,mobileUserView=false){
  if(!doc.body){Object.entries(values).forEach(([key,value])=>{html=html.split('{{'+key+'}}').join(esc(value||''))})}
  if(mobileUserView){html=html.replace('</head>',"<style>"+"html,body{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;overflow-x:hidden!important}body{padding:8px 8px 18px!important;min-height:100dvh!important}.document-wrapper{width:100%!important;max-width:none!important;margin:0!important;border-radius:16px!important}.document-inner{padding:clamp(24px,5vw,38px) clamp(14px,4vw,30px)!important}.watermark{max-width:100%;font-size:clamp(48px,12vw,100px);letter-spacing:clamp(4px,2vw,18px)}@media(max-width:380px){body{padding:6px 5px 14px!important}.document-wrapper{padding:5px!important}.document-inner{padding:22px 12px!important}}"+ "
 
-/* BINER Stage 1 · authenticated Admin visual completion only */
-.biner-admin-sim-overview{display:flex;flex-direction:column;gap:13px;margin:0 0 18px;padding:16px;border:1px solid rgba(0,213,232,.25);border-radius:18px;background:radial-gradient(ellipse at 92% 0,rgba(0,213,232,.15),transparent 46%),linear-gradient(145deg,#102b48,#091d33);box-shadow:0 12px 28px rgba(0,0,0,.18)}
-.biner-admin-sim-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.biner-admin-sim-head small,.biner-admin-legacy-label b{display:block;color:#00d5e8;font-size:9px;font-weight:900;letter-spacing:.15em}
-.biner-admin-sim-head h2{margin:5px 0;color:#f3f7fb;font-size:18px;letter-spacing:-.025em}
-.biner-admin-sim-head p{margin:0;color:#a8b7c8;font-size:10px;line-height:1.45}
-.biner-admin-sim-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
-.biner-admin-sim-metrics article{min-width:0;padding:12px;border:1px solid rgba(130,164,197,.18);border-radius:13px;background:rgba(5,21,38,.55)}
-.biner-admin-sim-metrics small{display:block;color:#a8b7c8;font-size:9px}
-.biner-admin-sim-metrics strong{display:block;margin-top:6px;color:#f3f7fb;font-size:clamp(18px,3vw,24px);font-variant-numeric:tabular-nums}
-.biner-admin-sim-metrics em{display:block;margin-top:4px;color:#20b981;font-size:9px;font-style:normal}
-.biner-admin-policy-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid rgba(255,107,44,.22);border-radius:13px;background:rgba(255,107,44,.055)}
-.biner-admin-policy-strip>div{display:flex;min-width:0;flex-direction:column;gap:4px}
-.biner-admin-policy-strip small{color:#ff9a70;font-size:9px;font-weight:900;letter-spacing:.1em}
-.biner-admin-policy-strip b{color:#f3f7fb;font-size:11px;overflow-wrap:anywhere}
-.biner-admin-policy-strip span,.biner-admin-sample-note{color:#a8b7c8;font-size:9px;line-height:1.45}
-.biner-admin-policy-strip button{flex:0 0 auto;min-height:38px;padding:8px 12px;font-size:10px}
-.biner-admin-sample-note{margin:0}
-.biner-admin-legacy-label{display:flex;flex-direction:column;gap:4px;margin:4px 0 10px;padding:10px 12px;border-left:2px solid #ff6b2c;border-radius:0 10px 10px 0;background:rgba(255,107,44,.045)}
-.biner-admin-legacy-label b{color:#ff9a70}
-.biner-admin-legacy-label span{color:#a8b7c8;font-size:9px;line-height:1.4}
-.biner-admin-prototype .biner-form-grid select:disabled,.biner-admin-prototype .biner-form-grid input:disabled{opacity:.88;color:#a8b7c8}
-.biner-admin-prototype .biner-prototype-table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
-.nx-admin-bottom button{min-width:0;white-space:normal;line-height:1.15}
-@media(max-width:760px){
- .biner-admin-sim-overview{padding:13px;border-radius:16px}
- .biner-admin-sim-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
- .biner-admin-policy-strip{align-items:stretch;flex-direction:column}
- .biner-admin-policy-strip button{width:100%}
- .nx-admin-bottom button{font-size:9px!important;min-height:56px!important}
-}
-@media(max-width:390px){
- .biner-admin-sim-head{gap:7px}
- .biner-admin-sim-head h2{font-size:16px}
- .biner-admin-sim-head>.biner-status-chip{font-size:8px;padding:5px 7px}
- .biner-admin-policy-strip{padding:10px}
- .nx-admin-bottom{gap:2px;padding-left:5px;padding-right:5px}
- .nx-admin-bottom button{font-size:8px!important;padding-left:1px;padding-right:1px}
-}
 </style></head>")}
  if(doc.status==='SIGNED'&&doc.signature_data_url){
   const canvasStart=html.indexOf('<div class="canvas-container" id="canvasWrapper">');
