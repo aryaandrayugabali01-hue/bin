@@ -70,3 +70,10 @@ Current main source still contains no Koin round outcome or Admin Winrate persis
 Current D1 schema has no Koin round, policy, batch, snapshot or settlement tables. No server-side GLOBAL/PER_USER resolver, PROBABILITY/BATCH_QUOTA allocator, immutable policy snapshot, or Koin MENANG/KALAH settlement endpoint is evidenced. The existing Admin position settlement endpoint is legacy trading settlement and is not the Koin outcome engine.
 
 Gate 0 remains NO-GO for round/outcome/balance/ledger implementation. No outcome or financial data was mutated.
+
+
+## Current main source verification — 2026-12-11T05:39:47.487Z (2026-12-11 12:39:47 Asia/Jakarta)
+
+Search of current `src/index.js` blob `3404333204784e93bfa5aaba4bcc00dd12041dae` finds no Koin round or Winrate API route: no `/api/rounds`, `/api/koin`, `/api/admin/winrate`, policy resolver, batch allocator, policy snapshot, or Koin settlement handler. The matching source tokens are legacy `positions` and `trade-settlement` only.
+`src/ui.js` contains a Winrate prototype panel (`data-admin-panel="winrate"`, around line 4181) and Winrate Analytics prototype. The control panel states it changes local preview only, labels the policy `WINRATE-PROTOTYPE-0.1`, and has a disabled `Simpan konfigurasi · belum aktif` action. It exposes target, probability/quota preview, chart scope and batch size, but has no Global/Per User selector or user_id override. The audit table contains sample Admin/time/version rows. No API invocation is wired to the panel. This is not an active Admin Winrate implementation.
+The Koin Member screens remain static UI scaffold; the only backend market feed is legacy `/api/market`, and legacy `/api/trading/open` consumes its price for position entry/margin. No Koin outcome consumes Market Reference. No production outcome or policy code exists.
