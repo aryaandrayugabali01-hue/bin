@@ -11,7 +11,7 @@
 | `/index.html` | Same application shell as root | **200** | Live Browser Rendering content: title `Biner | BINER`; 637,268 HTML characters at 1440×1000. |
 | `/privacy` | `renderLegalPage('privacy')` | **200** | Live Browser Rendering content: title `Kebijakan Privasi | BINER`; 19,368 HTML characters at 1440×1000. |
 | `/privacy-policy` | Alias to privacy page | **200** | Live Browser Rendering content: title `Kebijakan Privasi | BINER`; 19,368 HTML characters at 1440×1000. Chrome 152 full-page screenshot stored below. |
-| `/terms` | `renderLegalPage('terms')` | BELUM DIKETAHUI | Source response is 200. |
+| `/terms` | `renderLegalPage('terms')` | **200** | Live Browser Rendering content: title `Syarat dan Ketentuan | BINER`; 19,794 HTML characters at 1440×1000. |
 | `/terms-of-service` | Alias to terms page | **200** | Live Browser Rendering content: title `Syarat dan Ketentuan | BINER`; 19,794 HTML characters at 1440×1000. Chrome 152 desktop/mobile screenshots stored below. |
 | `/mou/:uuid` | Reads MOU by UUID and renders public signature/status view | BELUM DIKETAHUI | Tokenized document route; response sets noindex/nofollow. |
 | `/manifest.webmanifest` | Returns application manifest | BELUM DIKETAHUI | |
@@ -593,3 +593,5 @@ Fresh Browser Rendering content verification for `https://biner.my.id/privacy-po
 Fresh Browser Rendering content verification for `https://biner.my.id/index.html` returned HTTP 200 with the same `Biner | BINER` title and 637,268 HTML characters as `/` at 1440×1000 CSS viewport.
 
 Fresh Browser Rendering content verification for `https://biner.my.id/privacy` returned HTTP 200 with title `Kebijakan Privasi | BINER` and 19,368 HTML characters. This confirms the short privacy route and its `/privacy-policy` alias return the same live legal page.
+
+Fresh Browser Rendering content verification for `https://biner.my.id/terms` returned HTTP 200 with title `Syarat dan Ketentuan | BINER` and 19,794 HTML characters. This confirms the short Terms route and its `/terms-of-service` alias return the same live legal page.
