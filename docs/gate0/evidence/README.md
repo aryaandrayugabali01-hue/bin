@@ -23,3 +23,7 @@ GitHub Actions Node fetch of the same URL received a Cloudflare `Just a moment..
 ## Fixed desktop privacy capture
 
 `public/privacy-desktop-1440.jpeg`: full-page capture of `https://biner.my.id/privacy`, requested viewport 1440×1000 CSS px, desktop mode, deviceScaleFactor 1, requested User-Agent Chrome 131.0.0.0. Actual image 1440×2570, 304,209 bytes, SHA-256 `33a5f8d67611a0afc41490a6c118edf269b6a8f0639f407b7f739be9ac48e50a`. Underlying Chromium build remains unknown.
+
+## Remaining desktop screenshot gap
+
+A fresh `/terms` desktop screenshot was not produced: Browser Rendering screenshot API returned 404 for the endpoint, then 422 `Page.captureScreenshot: Cannot take screenshot with 0 width`; a later content request returned 429 rate limit. Existing `public/terms-390.jpeg` remains the only terms screenshot. A matching home desktop capture and paired visual diff are still pending.
