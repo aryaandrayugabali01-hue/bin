@@ -1,3 +1,14 @@
+## Current execution refresh — 2026-12-11
+
+- Deployed Worker is now version 65 (deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`). GitHub Actions #432 deployed commit `e11a6a5e5370b452828a695d638af722f05c9adf`; the commit changed only `AGENTS.md`, repository README, and documentation. The current `main` head `1f05f2d08072441ac14f5890cfcab4c39efcd66b` is also documentation-only. Public route source ownership and blobs are unchanged from the screenshot baseline.
+- Live Browser Rendering recheck on version 65: `GET /` returned HTTP 200 at 2026-12-11T09:34:59Z (16:34:59 WIB), title `Biner | BINER`, HTML content type. The response still carries the legacy description “BINER digital asset wallet and trading platform”; this is a recorded product-copy mismatch, not a change request to the frozen public page.
+- Prior public smoke evidence `evidence/public/public-http-smoke-48713586013.txt` records 16 page/API route checks, all HTTP 200 (favicon path follows its redirect to 200). PR #32 CI #426 independently checks all 22 production static assets for HTTP 200 and expected media type, and its CORS probe confirms no `Access-Control-Allow-Origin` header. Those probes are read-only.
+- Nine existing screenshot files and their SHA-256 records remain in `evidence/public/`; capture method is Chrome 152, fixed viewport, DPR 1, JPEG quality 60. Since the deployment commit changed documentation only, the public source pixels are expected unchanged. A fresh full screenshot set was not persisted in this run: Browser Rendering rate-limited subsequent requests with HTTP 429 after the first capture; direct fetch from the execution sandbox returned 403. Current route-by-route recheck on v65 is therefore partial, not a fresh all-routes pass.
+- Public pages and auth pages remain unchanged. Current public root capture is evidence only; no public-source diff or production deployment was made by this audit branch.
+
+
+---
+
 # Public Baseline
 
 **Baseline reference:** main `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`; Worker active version `921bb7a3-0e26-43e5-8f6b-85911d1364c7`.  
