@@ -1,3 +1,15 @@
+## Run 11 live baseline refresh — 2026-12-12T00:35:34.387+07:00
+
+- Authoritative package reopened: Library /biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip; internal package name BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip; SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad. unzip -t passed. MANIFEST.json declares 64 payload files; all 64 file sizes and SHA-256 hashes verified against the manifest (64/64, zero mismatches).
+- Current GitHub main: 1f05f2d08072441ac14f5890cfcab4c39efcd66b (documentation-only checkpoint). Current audit branch immediately before this report refresh: 8dc7ee2b8caae80ac50ac66e5d99534c4fba6b7f; compare reports 421 commits ahead / 2 behind, merge base db34a2608b48de7ac52a9d8d8c442a1dfd12feb1. Compared paths remain confined to docs/gate0/** and audit evidence.
+- Deployed Worker biner: version 65, version ID 50c0d0f0-2d1e-4e5f-8802-cfa307043fd5, deployment 96b26110-9432-4d9d-915b-2e7193fd9c54, traffic 100%. Cloudflare architecture read at 2026-12-11T17:32:41.052Z (2026-12-12T00:32:41.052+07:00). Existing domain and D1 binding unchanged.
+- D1 binding DB to biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485. Fresh D1 Studio inventory: 19 tables (18 application tables plus d1_migrations); read-only migration query confirms 22 applied migrations, latest 0022_dipay_qris_invoices.sql at 2026-12-09 03:28:10. The 19-table inventory contains no Koin wallet, Koin ledger, round, policy or batch tables. SELECT result metadata: rowsRead=5, rowsWritten=0; no schema/data mutation.
+- Fresh public evidence: Worker v65 root screenshot at 390×844 CSS px, DPR 1, Chrome 152, JPEG quality 60, 42,197 bytes; SHA-256 f96ec4e8095e538396aab08328697f574bb288daceb33e67ac2767e72c618d5b. Stored under docs/gate0/evidence/public/home-v65-390x844-20261212.*.
+- Main source blobs rechecked: src/index.js 3404333204784e93bfa5aaba4bcc00dd12041dae; src/ui.js 69928dc7dc539207d15e042b90d11c15574256d0; src/market-data.js d6913319fcdf4268022f8ef6cee02b157f24fc43.
+- Run mode: production inspection read-only plus audit-branch documentation/evidence writes. No production source, public/auth page, Worker version/traffic, D1 schema/data, secret, account, user, session, balance, ledger, round or settlement was changed.
+
+---
+
 ## Current execution refresh — 2026-12-11T16:23:17+07:00
 
 - Authoritative package reopened from Library path `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; archive SHA-256 matches `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`. Root README and required policy/master-plan documents were read. Package manifest verifies 64/64 payload files; archive contains 65 entries including manifest.
