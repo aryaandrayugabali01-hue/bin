@@ -258,7 +258,7 @@ async function adminPolicyUpdate(env,actor,scope,targetUserId,body,request) {
         .bind(uid(),actor.id,id,JSON.stringify(record))
     ]
     : [
-      env.DB.prepare("INSERT OR IGNORE INTO winrate_policy_versions(id,scope,target_user_id,version,target_basis_points,distribution_mode,batch_size,effective_at,expires_at,status,paused,actor_user_id,reason,request_key,request_hash) VALUES(?,'PER_USER',?,?,?,?,?,?,?, ?,0,?,?,?,?,?)")
+      env.DB.prepare("INSERT OR IGNORE INTO winrate_policy_versions(id,scope,target_user_id,version,target_basis_points,distribution_mode,batch_size,effective_at,expires_at,status,paused,actor_user_id,reason,request_key,request_hash) VALUES(?,'PER_USER',?,?,?,?,?,?,?, ?,0,?,?,?,?)")
         .bind(id,targetUserId,version,targetBps,mode,batchSize,effectiveAt,expiresAt,active,actor.id,reason,requestKey,requestHash),
       env.DB.prepare("INSERT INTO winrate_policy_audit(id,policy_id,actor_user_id,scope,target_user_id,version,before_json,after_json,reason) SELECT ?,?,?,'PER_USER',?,?,?,?,? WHERE changes()=1")
         .bind(uid(),id,actor.id,targetUserId,version,JSON.stringify(previous||{}),JSON.stringify(record),reason),
