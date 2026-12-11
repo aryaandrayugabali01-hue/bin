@@ -436,7 +436,7 @@ Update the current consolidated matrix above: live Browser Rendering has now con
 
 Main remains `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`; Worker remains version 64 at 100%; D1 remains at 22 migrations. Public/auth pages, production Worker, D1, balances, ledger, rounds, settlements, users, sessions and secrets were not changed. All production D1 queries were SELECT-only with `rows_written=0` and `changed_db=false`.
 
-**Next exact Gate 0 task:** capture legal desktop screenshots and a consistent fixed-viewport public set with recorded user-agent/DPR, then run a paired visual comparison. The MOU negative path is verified; the positive path is unavailable with zero records. Then continue the endpoint-by-endpoint API contract matrix. Gate 0 remains NO-GO.
+**Next exact Gate 0 task:** capture terms desktop and a matching home desktop at the same Chrome 131/DPR 1 settings, then run a paired visual comparison; record underlying Chromium build if available. The MOU negative path is verified; the positive path is unavailable with zero records. Then continue the endpoint-by-endpoint API contract matrix. Gate 0 remains NO-GO.
 
 ## Static asset matrix closure — 2026-12-11T12:56:50+07:00 (Asia/Jakarta; run start)
 
