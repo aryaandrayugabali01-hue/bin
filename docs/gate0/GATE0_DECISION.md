@@ -1126,3 +1126,25 @@ Change boundary: public/auth pages unchanged; production Worker and traffic unch
 **Overall decision: GATE 0 NO-GO.** Functional round, outcome, Koin balance/ledger, provisioning, schema migration and production release remain locked. The fresh telemetry does not identify all external clients; the missing production Owner identity and Koin data/API/outcome implementation remain critical blockers.
 
 Change boundary: public/auth pages unchanged; production Worker/version/traffic unchanged; production D1 schema/data unchanged; balances, ledger, positions, rounds, settlements, users, sessions and secrets unchanged. All production D1 statements were SELECT-only with `rows_written=0` and `changed_db=false`. Observability queries were dry aggregate-only.
+
+## Run 17 — refreshed Gate 0 decision (2026-12-12T06:25:15+07:00)
+
+| Gate 0 area | Fresh evidence | Decision |
+|---|---|---|
+| 1. Baseline identity | Exact package SHA and 64/64 manifest hashes; main SHA; audit branch head; Worker v65/deployment/100%; D1 binding, UUID, 19 tables and 22 migrations refreshed | PASS |
+| 2. Public baseline | Candidate CI #534 rechecked all 22 embedded assets by GET and media type; existing 38-URL smoke remains available; new screenshot blocked by Browser Rendering rate limit; historical approved pixel diff absent | PARTIAL |
+| 3. Frontend 9 screens / 14 states | Existing source map remains; runtime behavior, all state transitions and 360/390/430/desktop acceptance not proven | PARTIAL |
+| 4. Worker/API | Current-main Owner bootstrap cookie-selection defect and Admin wallet target-role gap verified in source; PR #40 fixes are candidate-only; Koin APIs and complete external-consumer contracts absent | NO-GO |
+| 5. DB/ledger | Fresh SELECT-only snapshot: 19 tables, 22 migrations, no Koin schema, owner_guard 0, legacy ledger and positions empty | NO-GO |
+| 6. Auth/ownership | Main Owner bootstrap unreachable for Member session; no production Owner identity/guard; candidate tests pass but are not deployed; Koin A/B/resource-ID acceptance absent | NO-GO |
+| 7. Outcome/Admin Winrate | No active production Koin outcome/policy/batch engine, immutable Koin snapshot or Koin settlement | NO-GO |
+| 8. Market Reference | Direct XAU/USD, EUR/USD, 30m and Koin-specific freshness/recovery remain absent or BELUM DIKETAHUI | NO-GO |
+| 9. Migration/backup/rollback | Candidate local D1 export/restore passes; remote D1 restore and Worker rollback drill remain unverified | NO-GO |
+| 10. Tests/release | Candidate CI #534 passes 396/396; main workflow lacks local D1 restore step; production deploy skipped | PARTIAL / NO-GO |
+
+**Overall: GATE 0 NO-GO.** The new evidence improves source diagnosis and candidate QA but does not close production Owner readiness, Koin schema/API/outcome, external consumer attribution, historical public visual comparison, market-reference contract, or remote recovery acceptance. No functional Koin round, balance/ledger, provisioning, schema migration or production release work is authorized by this decision.
+
+### Exact next Gate 0 work
+1. After the Browser Rendering rate-limit window expires, capture the public route baseline at fixed 390x844 and 1440x1000 viewports with browser/DPR metadata and SHA-256; obtain or locate the approved historical same-route reference before claiming visual parity.
+2. Complete the route-by-route API contract matrix and the external-consumer/Origin ownership evidence without reading request bodies or PII.
+3. Continue non-production review of PR #40 and record the production Owner identity/credential authority as BELUM DIKETAHUI until a source authorized by the owner establishes it. Keep production unchanged.
