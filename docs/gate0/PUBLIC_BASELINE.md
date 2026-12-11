@@ -458,3 +458,15 @@ No complete image bytes were available to calculate SHA-256 or persist a new scr
 - **Browser metadata caveat:** User-Agent is the explicit request override, not verification of the underlying Chromium build. Actual browser binary version remains BELUM DIKETAHUI.
 - **Production change statement:** read-only browser requests; no public/auth source, main, Worker, D1, balances, ledger, rounds, settlements, users, sessions or secrets changed.
 - **Next exact item:** capture `/` using the same 1440×1000 / DPR 1 / User-Agent settings and compare the same-viewport captures. Gate 0 remains NO-GO.
+
+
+## Fixed desktop capture — home route — 2026-12-11 (Asia/Jakarta)
+
+- **Task ID:** `G0-02-HOME-DESKTOP-CAPTURE`.
+- **Route:** `https://biner.my.id/`; screenshot endpoint returned a JPEG data URL successfully. The separate rendered-HTML status check was rate-limited (HTTP 429) and is not claimed as a fresh HTTP smoke result in this entry.
+- **Evidence file:** `docs/gate0/evidence/public/home-desktop-1440.jpeg`.
+- **Capture settings:** requested viewport 1440×1000 CSS px, DPR 1, desktop; explicit Chrome 131 User-Agent override; screenshotOptions viewport capture, JPEG quality 45. Actual pixel dimensions were not parsed independently in this run and remain BELUM DIKETAHUI.
+- **File evidence:** 76,974 bytes; SHA-256 `523269cd7ee9a564d0908898c1274814d5d463a3e571d5d7f912068e1db81de1`.
+- **Pairing:** terms desktop screenshot is stored at `evidence/public/terms-desktop-1440.jpeg` with requested same viewport/DPR/UA; privacy desktop evidence is stored at `evidence/public/privacy-desktop-1440.jpeg`. A same-viewport pixel/structural comparison has not yet been run; do not treat screenshot capture as visual-baseline acceptance.
+- **Browser metadata:** actual Chromium build remains BELUM DIKETAHUI; UA override is not proof of browser binary version.
+- **Production change statement:** read-only screenshot attempt only; no public/auth source, main, Worker, D1, balances, ledger, rounds, settlements, users, sessions or secrets changed.

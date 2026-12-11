@@ -816,3 +816,14 @@ Verified the complete audit branch tree: no `baseline/` directory or production 
 - **Browser version:** underlying Chromium binary/build number remains BELUM DIKETAHUI.
 - **Commit boundary:** audit-only evidence/documentation commit; no app source change, no deployment.
 - **Next task:** capture root/home page at identical desktop settings, then perform same-viewport visual comparison. Continue remaining API external-consumer/error-path inventory independently. Gate 0 remains NO-GO.
+
+
+## Execution run — G0-02 home desktop screenshot blob persisted — 2026-12-11 (Asia/Jakarta)
+
+- **Task ID:** `G0-02-HOME-DESKTOP-CAPTURE`.
+- **Authoritative ZIP:** SHA-256 reconfirmed `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+- **Capture:** Browser Rendering screenshot for `https://biner.my.id/` returned JPEG successfully; requested 1440×1000 CSS px, DPR 1, desktop, explicit Chrome 131 UA override, JPEG quality 45.
+- **Evidence:** `docs/gate0/evidence/public/home-desktop-1440.jpeg`; 76,974 bytes; SHA-256 `523269cd7ee9a564d0908898c1274814d5d463a3e571d5d7f912068e1db81de1`. Actual image pixel dimensions were not independently parsed and remain BELUM DIKETAHUI.
+- **Live status caveat:** subsequent root rendered-HTML call returned rate limit 429; no new root HTTP status is claimed by this run.
+- **Commit boundary:** screenshot and Gate 0 documentation only; no application source or production settings changed. No deployment.
+- **Next task:** run a same-viewport comparison using the stored privacy, terms and home captures, then finish remaining API consumer/error-route matrix. Gate 0 remains NO-GO.
