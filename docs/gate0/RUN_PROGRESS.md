@@ -245,3 +245,13 @@ Gate 0 remains NO-GO. Next exact item: add isolated synthetic A/B ownership and 
 - The technical design draft `docs/KOIN_TECHNICAL_DESIGN.md` was reviewed against the ZIP and clarified as non-final. Unit scaling 1e8/1e6, outcome timing, five-minute stale PROCESSING threshold, one-minute Cron, table/route names, and Owner grant route remain proposals/unknowns; ZIP final controls.
 - The first test failure #344 was only a test expectation that omitted the position-derived transaction record; corrected expectation is now validated by #346.
 - Gate 0 remains NO-GO for functional Koin work because production Koin schema/API/outcome are absent; public HTTP/screenshot SHA-256 and backup/restore/rollback evidence remain incomplete.
+
+
+## Final CI confirmation and branch integrity — 2026-12-11T07:36:50+07:00
+
+- PR #31 current QA head: `87b72218a2654d74e298b1b9e8b5fb5b3573c6c5`.
+- GitHub Actions run #347: SUCCESS; validation job `149638498937`; `npm run db:local` passed on isolated local D1; `npm run check && npm test` passed 384/384; production deployment job `149638798625` was SKIPPED.
+- The technical design document was explicitly downgraded to a draft proposal and now marks unit scale, provisioning grant, outcome timing, stale PROCESSING threshold, Cron cadence, schema names, API names and Owner grants as unapproved/unknown until reconciled with the authoritative ZIP.
+- Audit branch head: `c04e15fe0b176d9494287ad5032c03d9eceb631d`. A tree comparison against current `main` confirms the audit branch changes only the 12 `docs/gate0/*.md` deliverables; no source, tests, workflow, public/auth or application assets are changed on that branch.
+- Current `main` remains `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`. Production Worker deployment/version/traffic and D1 were not changed.
+- Gate 0 remains **NO-GO**. Passing QA fixtures and local migration validation do not create missing production Koin schema/API/outcome, do not prove live public HTTP/SHA-256, and do not replace backup/restore or rollback drills.
