@@ -323,3 +323,56 @@ Browser Rendering GET `/favicon.svg` followed the source redirect and returned f
 | `/hero/biner-landing-hero.svg` | 200 | image/svg+xml | public, max-age=86400 |
 | `/run-block/assets/list.svg` | 200 | image/svg+xml | public, max-age=86400 |
 These representative checks cover all four static asset classes. The remaining mapped asset paths are source-verified but not individually live-tested.
+
+
+## Verified production GET smoke and preserved screenshot evidence — 2026-12-11T12:56:50+07:00 (Asia/Jakarta; run start)
+
+### Production HTTP smoke
+
+Source: [GitHub Actions run #48713586013](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48713586013), job **Read-only production public HTTP baseline**. GET-only curl probes against the deployed domain; no application state mutation. Capture: `2026-12-11T04:29:26Z` (11:29:26 Asia/Jakarta). Branch/head: `qa/gate0-local-d1-migration-check` / `81f0b2817b06e65c951cbd7496e6364c9459ef5f`.
+
+- Artifact: `biner-public-http-smoke-48713586013.zip`, ID `16487147310`.
+- Artifact SHA-256: `af3f3e01ee47365be41bb2c040942080d6c9a372000f98e6ea2023b9b83ae22e`.
+- Extracted text SHA-256: `1e6a2d3a9cfffa1e9c004f56b9da7b3c083ad2d0937a430d27695413bb3276d4`.
+- All 16 requests returned curl exit 0 and final HTTP 200.
+
+| Route | Final HTTP | Redirects | Content type |
+|---|---:|---:|---|
+| `/` | 200 | 0 | `text/html; charset=utf-8` |
+| `/index.html` | 200 | 0 | `text/html; charset=utf-8` |
+| `/privacy` | 200 | 0 | `text/html; charset=utf-8` |
+| `/privacy-policy` | 200 | 0 | `text/html; charset=utf-8` |
+| `/terms` | 200 | 0 | `text/html; charset=utf-8` |
+| `/terms-of-service` | 200 | 0 | `text/html; charset=utf-8` |
+| `/manifest.webmanifest` | 200 | 0 | `application/manifest+json` |
+| `/favicon.svg` → `/brand/biner-favicon.webp` | 200 final | 1 | `image/webp` |
+| `/?auth=login` | 200 | 0 | `text/html; charset=utf-8` |
+| `/admin/login` | 200 | 0 | `text/html; charset=utf-8` |
+| `/owner/login` | 200 | 0 | `text/html; charset=utf-8` |
+| `/admin` | 200 | 0 | `text/html; charset=utf-8` |
+| `/owner` | 200 | 0 | `text/html; charset=utf-8` |
+| `/api/health` | 200 | 0 | `application/json; charset=utf-8` |
+| `/api/config` | 200 | 0 | `application/json; charset=utf-8` |
+| `/api/market` | 200 | 0 | `application/json; charset=utf-8` |
+
+For `/favicon.svg`, the final URL is `/brand/biner-favicon.webp` after one redirect; the artifact records final 200 and redirect count, not the intermediate status code. `/mou/:uuid` was not exercised because a valid document identifier is required. The full static-asset matrix remains incomplete. The public HTTP job is separate from PR #31's failing validation job; PR #31 was not merged and its production deployment job was skipped. The local audit container cannot resolve `biner.my.id`; this is a local DNS limitation, not evidence of a production outage.
+
+### Screenshot baseline files
+
+The source PR #31 branch manifests attribute these files to production captures made through Cloudflare Browser Rendering on 11 December 2026. Nine image files were copied byte-for-byte into `docs/gate0/evidence/` and checked for JPEG signature, byte count, decoded dimensions and SHA-256. Git blob SHA is distinct from the calculated file SHA-256.
+
+| Audit evidence file | Route | CSS viewport | Actual dimensions | Bytes | SHA-256 |
+|---|---|---:|---:|---:|---|
+| `evidence/public/home-360.jpeg` | `/` | 360×800 | 360×1690 | 85,356 | `a1d142fa16abb20699ca7de366ade669a5beafe734b93ec42ee7a3b0bee6fa01` |
+| `evidence/public/home-390.jpeg` | `/` | 390×844 | 390×1675 | 88,612 | `5517c6757bcfd3b967cf3ac02ef580ff6d0aadb5198252dba5d8420506c704b7` |
+| `evidence/public/home-430.jpeg` | `/` | 430×932 | 430×1727 | 94,860 | `d290f73b255daede2b4eec88bfa58d8519b19e9f65b9b62fe6ad0029b1ff4a40` |
+| `evidence/public/home-desktop-1440.jpeg` | `/` | 1440×1000 | 1440×2086 | 172,536 | `3359f09c6499dcc4ef0eb50e0e7ae28eb384d557ab551afe5b6845292011d3cc` |
+| `evidence/public/privacy-390.jpeg` | `/privacy` | 390×844 | 390×4113 | 250,221 | `58378dec7ab603aafcae8493cb3caaae8fe6cc0874f23118b69cf7f2e098cc70` |
+| `evidence/public/terms-390.jpeg` | `/terms` | 390×844 | 390×4564 | 268,819 | `6c66db46d896c3d2d2cce75c4a2a9e5e5f4859a262dff47f9594ffb8161de295` |
+| `evidence/auth/user-login-390.jpeg` | `/?auth=login` | 390×844 | 390×1050 | 42,143 | `564ee6766800d7254a5b9e2f12dfc3c0b4662c822785ad5256b348a128b92fee` |
+| `evidence/auth/admin-login-390.jpeg` | `/admin/login` | 390×844 | 390×844 | 9,277 | `055af34549cf5a0ef7949cafce652f0d643f4c5b21126767053a82f823156e41` |
+| `evidence/auth/owner-login-390.jpeg` | `/owner/login` | 390×844 | 390×844 | 19,342 | `ca9384cdba1bcef16063b278201db18f272db59f5712c2e557719eaed07a4958` |
+
+Capture settings recorded by the source manifests: mobile/touch emulation for mobile captures, full-page JPEG quality 60; desktop home at 1440×1000 CSS px. Browser build/version and deviceScaleFactor/DPR were not recorded and remain **BELUM DIKETAHUI**. No paired before/after visual diff has been run. Future comparison must use the same URL, CSS viewport, browser build, DPR, mobile/touch mode, full-page setting and encoding; then compute pixel-difference and SSIM after masking dynamic content.
+
+The source PR branch contains unrelated code/migration changes; only its read-only HTTP artifact and screenshot bytes/metadata are used here. No application source, public route, Worker or production D1 was changed by this audit.
