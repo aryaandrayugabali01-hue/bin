@@ -649,3 +649,9 @@ Verified the complete audit branch tree: no `baseline/` directory or production 
 
 - Browser Rendering GET `/terms-of-service`: HTTP 200, final URL unchanged, `text/html; charset=utf-8`, `X-Frame-Options: DENY`.
 - Confirmed live page/auth/manifest route count is now 11. `/favicon.svg` redirect and individual static assets remain open.
+
+
+## Favicon route verified — 2026-12-11T05:53:08.670Z (2026-12-11 12:53:08 Asia/Jakarta)
+
+- GET `/favicon.svg` resolved through redirect to `/brand/biner-favicon.webp`, final HTTP 200, `image/webp`, `public, max-age=86400`.
+- Favicon route is now verified; next static asset check is representative brand/coin/hero/run-block paths.
