@@ -23,7 +23,7 @@ test('Authenticated Member is routed to the nine Koin-mode screens', () => {
   }
 });
 
-test('Koin Member screens do not render legacy IDR, trading or sample-balance content', () => {
+test('Koin Member screens preserve the non-cash boundary and do not show legacy wallet actions', () => {
   const names = [
     ['home','function memberKoinHomeView(){','function memberKoinArenaView(){'],
     ['arena','function memberKoinArenaView(){','function memberKoinModalHtml(kind){'],
@@ -36,31 +36,37 @@ test('Koin Member screens do not render legacy IDR, trading or sample-balance co
   ];
   for (const [name,start,end] of names) {
     const page=blockBetween(ui,start,end);
-    assert.doesNotMatch(page,/DATA CONTOH|IDR|Rp\s*\d|Rise\s*\/\s*Fall|Winrate|Payout|Top\s*Up|Deposit|Penarikan/i,name+' must not show legacy financial simulator labels');
-    assert.doesNotMatch(page,/\bapi\s*\(/,name+' must not call production APIs');
+    assert.doesNotMatch(page,/DATA CONTOH|Saldo IDR|Rp\s*\d|Rise\s*\/\s*Fall|Top\s*Up|Deposit|Penarikan|Withdrawal/i,name+' must not show legacy cash or wallet actions');
   }
   const screens=blockBetween(ui,'function memberKoinHeader(','function render(){');
   assert.match(screens,/KOIN INTERNAL · CLOSED-LOOP NON-TUNAI/);
   assert.match(screens,/Koin tidak dapat dibeli dengan uang, dijual, ditarik, ditransfer, diperjualbelikan, atau ditukar menjadi uang maupun manfaat bernilai ekonomi/);
   assert.match(screens,/Data Koin untuk akun ini belum tersedia/);
+  assert.match(blockBetween(ui,'async function loadMemberKoinData','function nav(){'),/api\('\/api\/koin\/summary'\)/);
+  assert.match(blockBetween(ui,'async function loadMemberKoinData','function nav(){'),/api\('\/api\/koin\/history\?limit=100'\)/);
 });
 
-test('Arena preview opens a local accessible dialog while round-start actions remain disabled', () => {
+test('Arena shows approved duration choices and keeps round start fail-closed until settlement is ready', () => {
   const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinModalHtml(kind){');
   const modal=blockBetween(ui,'function memberKoinModalHtml(kind){','function memberKoinRoundsView(){');
   assert.match(arena,/data-koin-stage-open/);
   assert.match(arena,/data-koin-preview/);
   assert.match(arena,/data-koin-direction="up"/);
   assert.match(arena,/data-koin-direction="down"/);
+  for (const seconds of [15,30,45,60,300]) assert.ok(arena.includes('data-koin-duration="'+seconds+'"'),'missing duration '+seconds);
+  assert.match(arena,/HYBRID_5M/);
+  assert.match(arena,/100\.00 sampai 50,000\.00 Koin/);
   assert.match(modal,/role="dialog" aria-modal="true"/);
   assert.match(modal,/data-koin-asset-search/);
   assert.match(modal,/BTC\/USDT/);
   assert.match(modal,/Konfirmasi &amp; Mulai Ronde/);
-  assert.match(modal,/profil tingkat keberhasilan \(winrate\) yang dikonfigurasi Admin/);
-  assert.match(modal,/bukan settlement berdasarkan harga pasar/);
-  assert.match(modal,/disabled aria-disabled="true"/);
-  assert.match(modal,/tidak membuat ronde/);
+  assert.match(modal,/const canStart=false/);
+  assert.match(modal,/resolver policy saat expiry/);
+  assert.match(modal,/disabled/);
   assert.match(ui,/data-koin-modal-close/);
+  assert.match(ui,/if\(b\.hasAttribute\('data-koin-round-confirm'\)\)\{toast\('Ronde baru masih ditahan/);
+  assert.doesNotMatch(ui,/api\('\/api\/koin\/rounds',\{method:'POST'/);
+  assert.match(ui,/koinDurationLabel\(state\.koinSelectedDurationSeconds\|\|60\)/);
   assert.match(ui,/document\.querySelector\('\.biner-koin-modal-backdrop'\)\?\.remove\(\)/);
   assert.match(ui,/if\(e\.key==='Escape'\)document\.querySelector\('\.biner-koin-modal-backdrop'\)/);
 });
@@ -93,7 +99,7 @@ test('Koin Member layout is scoped and includes the requested phone and desktop 
   assert.equal((css.match(/@media\(max-width:360px\)/g)||[]).length,1);
 });
 
-test('Member notifications reuse the authenticated inbox and Help explains the non-cash game boundary', () => {
+test('Member notifications reuse the authenticated inbox and Help reports the blocked round engine accurately', () => {
   const inbox=blockBetween(ui,'function memberKoinNotificationsView(){','function memberKoinHelpView(){');
   const help=blockBetween(ui,'function memberKoinHelpView(){','function render(){');
   assert.match(inbox,/notificationListHtml\(true\)/);
@@ -101,13 +107,15 @@ test('Member notifications reuse the authenticated inbox and Help explains the n
   assert.match(inbox,/data-koin-notification-filter="round"/);
   assert.match(inbox,/data-koin-notification-filter="system"/);
   assert.match(help,/Koin adalah poin permainan internal dan bersifat non-tunai/);
-  assert.match(help,/Akun Koin, daftar arena, target ronde, dan penyimpanan hasil belum tersedia/);
+  assert.match(help,/Saldo Koin, riwayat ledger, Admin credit, dan penyimpanan policy tersedia/);
+  assert.match(help,/Pembuatan ronde masih ditahan/);
   assert.match(help,/data-koin-help-search/);
 });
 
-test('Local Arena, Log, Statistik and Help controls remain UI-only', () => {
+test('Member Koin data is server-backed while local filters remain local and round creation is blocked', () => {
   assert.match(ui,/state\.koinSelectedAsset=b\.dataset\.koinAssetSelect/);
   assert.match(ui,/state\.koinSelectedAmount=b\.dataset\.koinAmount/);
+  assert.match(ui,/state\.koinSelectedDurationSeconds=Number\(b\.dataset\.koinDuration\)/);
   assert.match(ui,/state\.koinPreviewDirection=b\.dataset\.koinDirection/);
   assert.match(ui,/state\.koinLogFilter=b\.dataset\.koinLogFilter/);
   assert.match(ui,/state\.koinStatsPeriod=b\.dataset\.koinStatsPeriod/);
@@ -116,9 +124,14 @@ test('Local Arena, Log, Statistik and Help controls remain UI-only', () => {
   assert.match(ui,/data-koin-asset-search/);
   const modal=blockBetween(ui,'function memberKoinModalHtml(kind){','function memberKoinRoundsView(){');
   assert.match(modal,/Konfirmasi &amp; Mulai Ronde/);
-  assert.match(modal,/disabled aria-disabled="true"/);
-  assert.match(modal,/tidak mengunci atau mengubah Koin/);
+  assert.match(modal,/const canStart=false/);
+  assert.match(modal,/resolver policy saat expiry/);
   assert.doesNotMatch(modal,/api\s*\(/);
+  const loader=blockBetween(ui,'async function loadMemberKoinData','function nav(){');
+  assert.match(loader,/api\('\/api\/koin\/summary'\)/);
+  assert.match(loader,/api\('\/api\/koin\/rounds\?limit=100'\)/);
+  assert.match(loader,/api\('\/api\/koin\/history\?limit=100'\)/);
+  assert.match(loader,/api\('\/api\/koin\/winrate\/effective'\)/);
 });
 
 test('Member email contact is masked when no phone number is available', () => {
