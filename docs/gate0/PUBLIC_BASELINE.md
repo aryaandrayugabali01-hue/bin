@@ -23,6 +23,19 @@
 
 Static logo/brand/core assets are served from Worker asset maps. Their complete route list and public HTTP status were not independently smoke-tested; BELUM DIKETAHUI.
 
+
+
+## Complete static asset route inventory from current main
+
+Source blobs were read directly from main. These are source-defined asset paths; HTTP status for each asset remains BELUM DIKETAHUI until individual live requests are made.
+
+| Source file | Count | Asset routes |
+|---|---:|---|
+| `src/static-assets-brand.js` (`1ae4a61cbf8c526575f171e942a1ca11b60cb463`) | 5 | `/brand/biner-favicon.webp`, `/brand/biner-logo-dark.webp`, `/brand/biner-logo-dark-wide.webp`, `/brand/biner-logo-light.webp`, `/brand/biner-logo-light-wide.webp` |
+| `src/static-assets-core.js` (`31d00596ac6efe372c19497bba5f297c1137196f`) | 6 | `/coins/bnb.svg`, `/coins/btc.svg`, `/coins/eth.svg`, `/coins/paxg.svg`, `/coins/sol.svg`, `/coins/usdt.svg` |
+| `src/static-assets-extra.js` (`fd11281d511e001c9126ba3f2481175a97f1cb86`) | 11 | `/coins/xrp.svg`, `/hero/02-alternative-transactions.webp`, `/hero/03-expert-support.webp`, `/hero/1795070629700.webp`, `/hero/1795070738028.webp`, `/hero/biner-landing-cta.svg`, `/hero/biner-landing-hero.svg`, `/hero/biner-landing-promo.svg`, `/hero/biner-market-workspace.webp`, `/run-block/assets/list-hover.svg`, `/run-block/assets/list.svg` |
+| **Total** | **22** | **22 source-defined static asset routes** |
+
 ## Source ownership
 
 - `src/index.js`: request router, application shell response, static asset dispatch, public/legal/MOU route branching.
@@ -30,7 +43,7 @@ Static logo/brand/core assets are served from Worker asset maps. Their complete 
 - `src/public-shell.js`: public header/footer markup and public/auth shell CSS.
 - `src/legal-pages.js`: public legal document rendering.
 - `src/mou-template.js`: public MOU signing template/client logic.
-- `src/brand-assets.js` and Worker asset maps: logos and static image ownership (exact complete asset map not reproduced here).
+- `src/static-assets-brand.js`, `src/static-assets-core.js`, and `src/static-assets-extra.js`: exact Worker static asset path maps; `src/index.js` imports and dispatches these maps.
 
 ## Frozen public/auth baseline
 
