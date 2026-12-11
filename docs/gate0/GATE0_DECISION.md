@@ -334,3 +334,8 @@ Source ownership is now mapped for APP_HTML, shared shell, legal pages, MOU bear
 ## Database/ledger recovery decision update — 2026-12-11T05:45:21.054Z (2026-12-11 12:45:21 Asia/Jakarta)
 
 Actual D1/source audit confirms materialized `wallets` balance (8-decimal units) with immutable `ledger` journal and no ledger-to-wallet trigger; reconciliation compares aggregates and currently shows 0 mismatches, but ledger is empty. Legacy margin reservation is `locked_units` inside wallet, not a separate reservation table. Legacy Admin settlement is manual P/L, not Winrate outcome. Generic idempotency has PROCESSING/COMPLETED only; no lease/recovery/reconciliation path exists for an orphaned PROCESSING ticket. D1 batch is atomic per official docs, but that does not solve a Worker crash before batch or stuck idempotency row. Koin schema/recovery remains absent. Gate 0 remains NO-GO.
+
+
+## Account provisioning/credential gap — 2026-12-11T05:45:56.225Z (2026-12-11 12:45:56 Asia/Jakarta)
+
+Current registration creates legacy asset-wallet rows and does not validate invite codes; password change requires the old password and there is no password-reset endpoint. The final package leaves per-player provisioning and initial Koin allocation to be determined from the existing system after Gate 0, so no new provisioning/reset flow is assumed. Current production has 3 active Members/3 sessions but they are not proven to be final player accounts. Owner credentials/bootstrap remain unconfigured. Gate 0 remains NO-GO.
