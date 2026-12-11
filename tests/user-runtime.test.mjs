@@ -81,12 +81,9 @@ test('Koin Member summary rejects an unauthenticated request before touching wal
 });
 
 test('Admin session cannot call Member Koin APIs',async()=>{
-  const adminToken='biner-admin-as-member-session';
-  const adminHash=createHash('sha256').update(adminToken).digest('base64');
   const admin={...member,id:'admin-runtime-1',role:'admin'};
   const db=new AuthD1(admin);
-  db.user.token_hash=adminHash;
-  const response=await app.fetch(new Request('https://biner.my.id/api/koin/summary',{headers:{Cookie:'biner_session='+adminToken}}),{DB:db},{});
+  const response=await app.fetch(new Request('https://biner.my.id/api/koin/summary',{headers:{Cookie:'biner_session='+token}}),{DB:db},{});
   assert.equal(response.status,403);
   assert.equal((await response.json()).error.code,'KOIN_MEMBER_ROLE_REQUIRED');
 });
