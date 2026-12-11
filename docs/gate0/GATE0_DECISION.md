@@ -324,3 +324,8 @@ Cloudflare returned a current D1 Time Travel bookmark and exposes a restore endp
 ## Owner bootstrap deployment gap — 2026-12-11T05:42:03.599Z (2026-12-11 12:42:03 Asia/Jakarta)
 
 Owner bootstrap code exists, but deployed configuration does not satisfy either path: Worker version 64 has no `OWNER_USERNAME`, `OWNER_PASSWORD` or `BINER_BOOTSTRAP_KEY` secret bindings; D1 has no Owner user and `owner_guard=0`. `controlLogin()` therefore cannot authenticate an Owner (503), and `/api/owner/bootstrap` cannot accept a key (403). PR #32 fix candidate passes CI but remains unmerged. This is a critical Gate 0 NO-GO item. No secrets or users were changed.
+
+
+## Public baseline completion delta — 2026-12-11T05:44:04.000Z (2026-12-11 12:44:04 Asia/Jakarta)
+
+Source ownership is now mapped for APP_HTML, shared shell, legal pages, MOU bearer page, manifest/favicon and 22 embedded assets. Live Browser Rendering confirms `/`, `/privacy`, `/terms`, `/admin`, `/owner` 200; MOU synthetic 404 is expected because no production MOU rows. The 13 public source-regression tests pass in PR #32 CI. Remaining public baseline gaps: live status for aliases, manifest/favicon/static assets; same-viewport legal desktop screenshot persistence and visual comparison. Existing public pages describe digital-asset trading/multi-asset wallet/Long-Short, a recorded scope mismatch but frozen by owner direction. `system_control.is_paused=0`. Gate 0 remains NO-GO while critical public evidence and other matrix items remain open.
