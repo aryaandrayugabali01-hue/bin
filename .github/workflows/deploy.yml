@@ -36,6 +36,23 @@ jobs:
             echo "Koin ledger immutability guard failed"
             exit 1
           fi
+          npx wrangler d1 execute biner-db --local --persist-to .wrangler/gate0-d1 --command "INSERT INTO users(id,email,display_name,password_hash,role,status) VALUES('ci-koin-admin','ci-koin-admin@biner.invalid','CI Koin Admin','not-a-real-password-hash','admin','ACTIVE')"
+          npx wrangler d1 execute biner-db --local --persist-to .wrangler/gate0-d1 --command "UPDATE coin_accounts SET available_minor=1000 WHERE user_id='ci-koin-user'"
+          npx wrangler d1 execute biner-db --local --persist-to .wrangler/gate0-d1 --command "INSERT INTO coin_ledger(id,user_id,event_type,available_delta_minor,reserved_delta_minor,available_after_minor,reserved_after_minor,reference_type,reference_id,actor_user_id,actor_role,reason,idempotency_key) VALUES('ci-admin-credit-ledger','ci-koin-user','ADMIN_CREDIT',1000,0,1000,0,'ADMIN_CREDIT','ci-admin-credit','ci-koin-admin','admin','CI house counter-ledger verification','ci-admin-credit-key')"
+          npx wrangler d1 execute biner-db --local --persist-to .wrangler/gate0-d1 --command "INSERT INTO coin_house_ledger(id,event_type,member_user_id,member_ledger_id,reference_type,reference_id,house_delta_minor,actor_user_id,actor_role,reason,idempotency_key) VALUES('ci-house-credit-ledger','ADMIN_CREDIT_ISSUANCE','ci-koin-user','ci-admin-credit-ledger','ADMIN_CREDIT','ci-admin-credit',-1000,'ci-koin-admin','admin','CI house counter-ledger verification','ci-house-credit-key')"
+          RESULT=$(npx wrangler d1 execute biner-db --local --persist-to .wrangler/gate0-d1 --command "SELECT CASE WHEN (SELECT available_delta_minor+reserved_delta_minor FROM coin_ledger WHERE id='ci-admin-credit-ledger')+(SELECT house_delta_minor FROM coin_house_ledger WHERE id='ci-house-credit-ledger')=0 THEN 'PASS' ELSE 'FAIL' END AS result")
+          echo "$RESULT"
+          echo "$RESULT" | grep -q PASS
+          if npx wrangler d1 execute biner-db --local --persist-to .wrangler/gate0-d1 --command "UPDATE coin_house_ledger SET reason='tampered' WHERE id='ci-house-credit-ledger'" >/tmp/koin-house-ledger-guard.log 2>&1; then
+            cat /tmp/koin-house-ledger-guard.log
+            echo "Koin house ledger immutability guard failed"
+            exit 1
+          fi
+          if npx wrangler d1 execute biner-db --local --persist-to .wrangler/gate0-d1 --command "INSERT INTO coin_house_ledger(id,event_type,member_user_id,member_ledger_id,reference_type,reference_id,house_delta_minor,actor_user_id,actor_role,reason,idempotency_key) VALUES('ci-house-credit-invalid','ADMIN_CREDIT_ISSUANCE','ci-koin-user','ci-admin-credit-ledger','ADMIN_CREDIT','ci-admin-credit-invalid',1000,'ci-koin-admin','admin','Invalid positive issuance sign','ci-house-credit-invalid-key')" >/tmp/koin-house-sign-guard.log 2>&1; then
+            cat /tmp/koin-house-sign-guard.log
+            echo "Koin house counter-ledger sign constraint failed"
+            exit 1
+          fi
       - name: Verify Koin expiry state machine and technical refund constraints
         shell: bash
         run: |
