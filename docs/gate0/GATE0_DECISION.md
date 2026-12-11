@@ -599,3 +599,32 @@ Decision: keep CORS/preflight as BELUM DIKETAHUI at edge/action level. No unrequ
 PR #32 head `75a876b441066315fc9888851befc3e987bce461`; CI run [#48735024635](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48735024635) succeeded. PR remains draft/open/unmerged, production deploy skipped.
 
 **Gate decision remains NO-GO.** Main's Owner bootstrap defect has a tested isolated fix but is not in main. Production Owner prerequisites, external caller attribution, CORS edge action, historical visual comparison/browser metadata, and operational restore/rollback remain critical unknowns. No functional Koin/round/ledger/schema/provisioning work begins.
+
+
+## Fresh evidence update — 2026-12-11T14:25:56+07:00
+
+### Reverified
+- Exact authoritative ZIP SHA matches.
+- Main remains `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`; existing audit branch was reused.
+- Worker `biner` remains at deployment `37de8b00-b381-4313-b99f-d1671c47bffd`, active version `921bb7a3-0e26-43e5-8f6b-85911d1364c7), 100% traffic; domain and D1 binding remain unchanged.
+- Production D1 still has 22 migrations and 18 application tables; no Koin/round/winrate policy tables. Aggregate SELECTs show no Owner/owner_guard and zero ledger/position/deposit/withdrawal/exchange/idempotency/notification rows. Legacy wallets are all zero.
+- PR #32 latest validation run #48735024635 succeeded: isolated D1 migration, local export/SQLite restore (19 tables, 22 migrations, 0 FK violations), `npm run check`, `npm test` 390/390. Production deployment skipped.
+- Current Koin views and Admin Winrate remain local-only prototypes; no server Koin API or policy engine exists in main.
+
+### Current matrix
+| Area | Status | Evidence / remaining gap |
+|---|---|---|
+| Package/repo/Worker/D1 identity | PASS | Exact ZIP, main SHA, Worker version/traffic, D1 UUID/binding verified. |
+| Public baseline | PARTIAL | Prior HTTP/screenshot evidence persists; browser binary metadata and historical same-route pixel diff remain unknown. Current inspection retry failed internally and is not an HTTP result. |
+| Nine Member screens / 14 states / three Admin screens | PARTIAL | Nine view functions and four-tab/secondary navigation are mapped; Koin data hooks and most derived states are not functional. |
+| API inventory | PARTIAL | Legacy endpoints, role/session flow and current Koin route absence mapped; external consumers and complete future API contract remain unknown. |
+| DB/ledger | PASS for existing schema inventory; NO-GO for Koin | 22 legacy migrations; 18 app tables; Koin model absent; production reads only. |
+| Auth/ownership | PARTIAL | Main session-derived identity and current tests mapped; 29 wrong-role cases pass on PR #32; production Owner prerequisites absent and exhaustive future Koin A/B coverage impossible before APIs exist. |
+| Outcome/Admin Winrate | VERIFIED ABSENT | No server resolver, Global/Per User policy, probability/batch, snapshot or Koin settlement found. |
+| Market reference | PARTIAL | Legacy provider behavior mapped; direct XAU/USD, EUR/USD and 30m unsupported; Koin chart has no live loading/stale/recovery integration. |
+| QA/release/recovery | PARTIAL | PR CI 390/390 and isolated local D1 export/restore pass; production D1 restore and Worker rollback drills not performed. |
+| External consumers/CORS | NO-GO / BELUM DIKETAHUI | External callers cannot be fully attributed; OPTIONS 403 edge cause remains unknown. |
+| Migration/release | NO-GO | No approved Koin migration plan can be applied until Gate 0 critical evidence closes. |
+
+### Decision
+**GATE 0 remains NO-GO.** The confirmed absence of Koin backend/schema/outcome/Admin Winrate is a functional implementation gap that must be addressed only after Gate 0 GO. Critical Gate 0 blockers still include production Owner readiness/bootstrap path, external API consumer attribution, CORS edge-action cause, historical visual regression/browser metadata, and an operational D1 restore plus Worker rollback rehearsal. No public/auth source, production Worker, D1 schema/data, balances, ledger, positions, rounds, settlements, users, sessions or secrets changed in this run.
