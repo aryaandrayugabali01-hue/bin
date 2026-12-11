@@ -1343,3 +1343,10 @@ Gate 0 remains **NO-GO**. The exact next item is public baseline item 2: live st
 
 ### Change boundary
 Public/auth pages: unchanged. Production Worker/version/traffic: unchanged. Production D1 schema/data: unchanged. Balances, ledger, positions, rounds, settlements, users, sessions and secrets: unchanged. No migration, deployment, restore, provisioning or new infrastructure.
+
+## Run 9 supplemental verification and CI root-cause review (2026-12-11T22:31:20+07:00)
+
+- Additional D1 SELECTs confirmed wallet rows are 3 each for BTC/ETH/HT/IDR/TEST/USDT with zero available/locked sums; roles are 1 ACTIVE Admin and 3 ACTIVE Members; deposits, withdrawals, exchanges and notifications are empty.
+- D1 Time Travel GET returned bookmark `000001d5-00000000-0000513e-c73dad76b397b596f0e4c5c1af4662d6`. No restore was invoked.
+- Inspected PR #37 failing assertion and source serialization. CI #493 fails at `tests/koin-runtime-sqlite.test.mjs:182` because the test expects MENANG in the create-round response while the round is ACTIVE. Candidate `serialRound` intentionally returns null terminal outcome until settlement and stores planned outcome separately. This is a test expectation defect; no Koin candidate code/test was changed because Gate 0 remains NO-GO.
+- No production D1 write, migration, restore, Worker deployment, secret change, account change or application source change occurred.
