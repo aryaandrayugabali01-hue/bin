@@ -1,3 +1,17 @@
+## Current execution refresh — 2026-12-11
+
+- Current main `src/index.js` blob `340433...` remains the deployed source baseline (deployment run #432 used commit `e11a6a5...`, which changed docs only). Main exposes legacy health/config/market, auth, Member, Admin, Owner, MOU, Dipay, wallet, exchange, and trading endpoints. No `/api/koin/*`, round, Koin ledger, policy, batch, or Admin Winrate persistence endpoint exists on main.
+- Public/auth entry points include `GET /api/health`, `GET /api/config`, `GET /api/market`, `POST /api/dipay/callback`, `GET /auth/google/start`, `GET /auth/google/callback`, `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, `POST /api/auth/logout`, `POST /api/admin/login`, and `POST /api/owner/login`. Member endpoints include profile/password, wallet, transactions, MOU, notifications, deposits, Dipay invoices/status, withdrawals, exchange, and trading positions/open/close. Admin endpoints cover trades/settlement, MOU, overview/accounts/users, deposit/withdrawal review, positions, wallet adjustment, invites, and audit. Owner endpoints cover bootstrap, wallets/activity, proof reads, Admin management, system control, and audit.
+- Member route queries bind `user.id` from the authenticated server session; user-supplied `user_id` is not used as the owner for wallet/history/profile. Admin/Owner namespaces select distinct cookies and enforce role checks. PR #32 adds synthetic A/B tests for wallets, ledger/transactions, notifications, MOU, positions, profile updates, foreign resource IDs, and role namespace rejection; CI #426 passed.
+- Production Owner bootstrap defect is confirmed: main selects `biner_owner_session` for every `/api/owner/*` path before the bootstrap handler, so a normal Member session cannot reach first-time promotion. PR #32 corrects this, restricts to active Member, uses an atomic D1 batch, writes audit/session together, and issues a distinct HttpOnly/Secure/Strict Owner cookie. PR #32 is draft and undeployed. Production currently has no Owner user, zero `owner_guard` rows, and no Owner/bootstrap secret binding.
+- Auth rate limit: 8 failed attempts per 900 seconds. Legacy trade-open limit: 30 attempts per user per 60 seconds. Idempotency keys are 16–128 characters; duplicate completed requests replay, conflicting payloads return 409, and processing requests return 409. No general API rate limiter or stale PROCESSING recovery was found.
+- No explicit `OPTIONS` route or `Access-Control-Allow-Origin` header is implemented; PR #32 read-only production preflight test passed by confirming no ACAO header. Security headers include CSP, X-Frame-Options DENY, X-Content-Type-Options nosniff, Referrer-Policy, and API no-store behavior.
+- Legacy deposit/withdrawal/Dipay/exchange/trading routes still exist in production source. Dipay secrets are not bound and the integration is not configured. These are legacy surfaces outside the current non-cash Koin scope and must be accounted for in later acceptance; no endpoint was changed in Gate 0.
+- Full per-endpoint JSON schema/error matrix and external consumers beyond same-origin UI, Google OAuth, Dipay callback, market providers, and public MOU links remain partially documented; unknown consumers stay BELUM DIKETAHUI.
+
+
+---
+
 # Worker API Inventory
 
 **Source:** `src/index.js` at main SHA `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`.  
