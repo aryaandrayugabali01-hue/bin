@@ -145,3 +145,18 @@ Koin-specific click handlers only change local state, render preview/modal, dire
 Current `main` source blobs remain `src/index.js` `3404333204784e93bfa5aaba4bcc00dd12041dae` and `src/ui.js` `69928dc7dc539207d15e042b90d11c15574256d0`. The nine Member screens are client-side state views in `src/ui.js`: `memberKoinHomeView`, `memberKoinArenaView`, `memberKoinRoundsView`, `memberKoinLogView`, `memberKoinStatsView`, `memberKoinBagView`, `memberKoinProfileView`, `memberKoinNotificationsView`, and `memberKoinHelpView`. They are not nine independent HTTP routes.
 
 The Koin screen views and preview handlers are local UI only; the view functions do not call the shared `api()` helper. The Arena preview states explicitly that no server request, round creation or Koin reservation occurs; the confirm button is disabled. The Member page state is `state.page`; the four primary targets are home/results/arena/profile, while contracts/profit/sim-wallet/messages/help are secondary and use back/drawer navigation. No server Koin loading, retry, cache, disconnect or recovery state exists in this main source.
+
+
+## Run 5 source comparison — main versus unmerged Koin candidate
+
+### Active main
+- Main remains the visual-first source mapped in this document. Its nine `memberKoin*View` functions are local preview scaffolding; no Koin API loader, retry, cache or server-backed round state is present on main.
+- Public/auth ownership remains unchanged.
+
+### Candidate PR #38 (audit only; not production)
+- Branch: `work/gate0-koin-engine-2026-12-11`, head `b9575c768666fb94d149fe067396bb511c6ba9da`.
+- Nine Member view functions are mapped in the candidate: Home, Arena, Rounds, Log, Stats, Bag, Profile, Notifications and Help. Four primary destinations remain home/results/arena/profile; secondary pages use context/back/drawer.
+- Candidate Arena opens one modal for reference selection or preview; NAIK/TURUN fills direction; explicit confirm sends one `POST /api/koin/rounds` with an idempotency key. The preview itself does not submit.
+- Candidate UI gaps against the authoritative README: required exact disclosure copy is absent; primary preview action is labelled `PERIKSA RONDE` rather than `PRATINJAU`; duration is hard-coded to 60 seconds although the active package does not specify a duration catalogue; preset buttons render whole-number labels rather than canonical two-decimal Koin text.
+- The candidate's test suite contains obsolete assertions that forbid Winrate text on Arena and expect the confirm button to remain disabled/UI-only. Those assertions conflict with the final README's disclosure and explicit confirm request. One separate assertion exposes the missing exact disclosure copy.
+- The candidate is not merged, not deployed and is not evidence that production Member routes are integrated. Full mapping of all 14 derived states and 3 Admin Winrate artboards to live API states remains **BELUM DIKETAHUI**.
