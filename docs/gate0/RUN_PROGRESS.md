@@ -234,3 +234,14 @@ Gate 0 remains NO-GO. Next exact item: add isolated synthetic A/B ownership and 
 - No production migration, DDL, DML, seed or provisioning executed.
 
 **Decision:** Gate 0 remains **NO-GO**. The next concrete item is to verify CI for corrected commit `e75a44d44501e1c1415d052e1bdb2ad1562039c3`; then close remaining A/B resource families and complete D1 restore/Worker rollback evidence. Continue public HTTP/screenshot SHA-256 verification as network access permits.
+
+
+## CI follow-up — 2026-12-11T07:35:11+07:00
+
+- PR #31 corrected head `613ca5366a4eaa36de8d3dd0fd38f68816775f80` completed CI run #346: **384/384 tests passed**.
+- The `db:local` migration step passed on isolated local D1.
+- Deploy job was skipped; production Worker remained untouched.
+- The A/B fixture tests now pass for wallet, combined ledger/position transaction history, position list, profile mutation ignoring a foreign client `userId`, and MOU list/sign foreign-ID rejection. Existing notification A/B test also passes in the full suite.
+- The technical design draft `docs/KOIN_TECHNICAL_DESIGN.md` was reviewed against the ZIP and clarified as non-final. Unit scaling 1e8/1e6, outcome timing, five-minute stale PROCESSING threshold, one-minute Cron, table/route names, and Owner grant route remain proposals/unknowns; ZIP final controls.
+- The first test failure #344 was only a test expectation that omitted the position-derived transaction record; corrected expectation is now validated by #346.
+- Gate 0 remains NO-GO for functional Koin work because production Koin schema/API/outcome are absent; public HTTP/screenshot SHA-256 and backup/restore/rollback evidence remain incomplete.
