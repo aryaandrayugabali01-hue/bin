@@ -1260,3 +1260,12 @@ Gate 0 remains **NO-GO**. The exact next item is public baseline item 2: live st
 - Current route probes for `/favicon.svg` and a new Owner-login screenshot attempt hit Browser Rendering service HTTP 429. No origin failure is claimed. Owner-login HTML route itself returned 200.
 - PR #37 run #473 is confirmed 329/378 pass, 49 fail; PR #32 run #426 390/390 pass; PR #38 run #470 385/388 pass. All candidate deployment jobs skipped.
 - Next exact item: probe `/admin`, `/owner`, `/favicon.svg`, and one invalid MOU UUID route after Browser Rendering rate limit clears; then continue static asset status inventory and isolated recovery/rollback tests.
+
+
+
+### Run 8 public inventory closure — 38-URL Browser Run
+- One Cloudflare Browser Rendering Playwright script checked 38 URLs on active Worker v65: 37 HTTP 200 and one deliberately invalid MOU UUID 404 `MOU_NOT_FOUND`; all 22/22 static assets returned 200.
+- Live API routes `/api/health`, `/api/config`, `/api/market` all returned 200. API health/config report database=true, SANDBOX_TRADING, realExecution=false; market source Kraken, live/non-stale, seven legacy symbols.
+- Page/auth/legal aliases, `/admin`, `/owner`, manifest and favicon redirect all returned expected HTTP 200. Login/dashboard shell reachability does not prove authorization.
+- Machine-readable route, content-type, byte-length and SHA-256 results are saved in `docs/gate0/evidence/public/public-v65-smoke.json`.
+- Public route/asset reachability is now PASS. Positive MOU bearer flow and historical visual diff remain open. No source/auth/public page changed.

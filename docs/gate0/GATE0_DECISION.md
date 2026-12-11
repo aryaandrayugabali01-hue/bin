@@ -849,3 +849,10 @@ Continue public baseline item 2 against active Worker v65: obtain HTTP status/re
 - Browser Rendering HTTP 429 responses are service rate limits, not production route failures.
 
 **Overall decision remains GATE 0 NO-GO.**
+
+
+
+## Run 8 — public route inventory closure
+The active-v65 Browser Rendering run now checks 38 source-derived URLs: 37 HTTP 200 and the deliberately invalid MOU UUID returns 404 `MOU_NOT_FOUND`. All 22/22 static assets are HTTP 200 with SHA-256 and byte-length evidence in `evidence/public/public-v65-smoke.json`. Page aliases, manifest, favicon redirect, Admin/Owner shells, health, config and market endpoints are reachable.
+
+Public route/asset inventory is now **PASS for reachability**. Visual baseline comparison remains PARTIAL because no approved historical same-route image set has yet been proven canonical; positive MOU bearer-signing remains BELUM DIKETAHUI because no isolated QA MOU fixture exists. Overall Gate 0 remains NO-GO for unrelated critical API, ownership, schema, outcome, market-mapping and recovery blockers.

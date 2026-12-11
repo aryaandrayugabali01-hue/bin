@@ -728,3 +728,19 @@ The admin login shell was captured at 390×844 CSS px, DPR1, JPEG quality82. Evi
 A new Owner-login screenshot attempt and a favicon content probe were rate-limited by the Browser Rendering service (HTTP 429 / rate-limit code 2001). This is not an origin HTTP result. The Owner-login route itself had already returned HTTP 200 through a separate content probe. No authenticated Owner session or dashboard access was exercised.
 
 Current live route coverage is now 11 HTTP-200 routes: `/`, `/index.html`, `/privacy`, `/privacy-policy`, `/terms`, `/terms-of-service`, `/manifest.webmanifest`, `/admin/login`, `/owner/login`, `/api/health`, `/api/market`. Still BELUM DIKETAHUI: `/admin`, `/owner`, `/favicon.svg` final response, valid positive MOU bearer flow, and each of the 22 static assets. `/api/config` also remains unverified in this live pass due Browser Rendering rate limiting.
+
+
+
+## Run 8 — consolidated active-v65 route and static-asset smoke (38 URLs)
+
+A single Cloudflare Browser Rendering Playwright session navigated to the production root and fetched all source-defined public routes and static assets from the same origin. Full machine-readable response metadata, response-byte counts and SHA-256 hashes are stored in `evidence/public/public-v65-smoke.json`.
+
+- **38 URLs checked:** 12 page/auth/legal/manifest/favicon routes, 1 deliberately invalid MOU UUID route, 3 public API routes, and all **22/22 static assets** found in `src/static-assets-core.js`, `src/static-assets-extra.js`, and `src/static-assets-brand.js`.
+- **37 URLs returned HTTP 200**; the deliberately invalid MOU UUID returned expected HTTP 404 `MOU_NOT_FOUND`. No static asset failed.
+- `/favicon.svg` correctly redirects to `/brand/biner-favicon.webp` and returns image/webp 200.
+- `/admin`, `/owner`, `/admin/login`, and `/owner/login` all return the application HTML shell with HTTP 200. This is route reachability only, not authenticated access or role-authorization proof.
+- `/api/health`, `/api/config`, and `/api/market` all return HTTP 200. Health/config report SANDBOX_TRADING and `realExecution=false`; deposit, payout, broker and custody integrations are NOT_CONFIGURED. Market snapshot is Kraken, live and not stale, but contains only legacy ticker symbols.
+- The invalid MOU test does not prove the positive bearer-signing flow; production `mou_documents` has no test record and no synthetic production row was created.
+- Static asset SHA-256 values, response content types and byte lengths are in the JSON evidence file. All 22 assets returned 200.
+
+This closes the active-v65 public page/alias/manifest/favicon/static-asset HTTP inventory. Remaining public-baseline work is positive MOU flow evidence (requires an isolated QA record) and a quantitative visual comparison against an approved historical same-viewport image. No public/auth source was changed.

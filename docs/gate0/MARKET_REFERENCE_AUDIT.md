@@ -180,3 +180,8 @@ The required Koin reference set remains BTC/USDT, ETH/USDT, XAU/USD and EUR/USD 
 
 ### Additional current-main provider host confirmation
 The current `src/market-data.js` source blob `d6913319fcdf4268022f8ef6cee02b157f24fc43` (367 lines) uses Binance hosts `data-api.binance.vision` / `api.binance.com`, Kraken `api.kraken.com` for OHLC/Depth/Ticker, and CoinGecko `api.coingecko.com` as ticker fallback. The live v65 response at 14:33:33.459Z used Kraken and returned seven symbols only. This provider evidence does not change the Koin requirement: Market Reference remains visual-only and cannot determine outcome.
+
+
+
+### Run 8 consolidated market snapshot
+The 38-URL Browser Rendering evidence file `evidence/public/public-v65-smoke.json` confirms `GET /api/market` HTTP 200, source Kraken, `isLive=true`, `stale=false`, timestamp `2026-12-11T14:39:40.947Z`, and exactly seven legacy symbols: PAXGUSDT, BTCUSDT, ETHUSDT, BNBUSDT, SOLUSDT, XRPUSDT, USDT. Required direct XAU/USD, EUR/USD and 30m remain absent. This endpoint remains legacy market data, not a Koin outcome source.

@@ -1,0 +1,338 @@
+{
+  "observedDuringRun": "2026-12-11T14:38:55Z–14:39:41Z (exact browser-script start time not returned)",
+  "workerVersion": 65,
+  "workerVersionId": "50c0d0f0-2d1e-4e5f-8802-cfa307043fd5",
+  "deploymentId": "96b26110-9432-4d9d-915b-2e7193fd9c54",
+  "browser": "Cloudflare Browser Rendering / Playwright",
+  "navigationStatus": 200,
+  "routeResults": [
+    {
+      "path": "/",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/",
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 637406,
+      "sha256": "debb89b3e10d1c83fb3d0cf209f0ca5bb69c5762a652fba09ea873668ac825f0"
+    },
+    {
+      "path": "/index.html",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/index.html",
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 637406,
+      "sha256": "debb89b3e10d1c83fb3d0cf209f0ca5bb69c5762a652fba09ea873668ac825f0"
+    },
+    {
+      "path": "/privacy",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/privacy",
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 18943,
+      "sha256": "53c4c07b3ce177dc3e5b1f70e8a5fbe45202b0c3bc45f2784e3a47fea437a8c5"
+    },
+    {
+      "path": "/privacy-policy",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/privacy-policy",
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 18943,
+      "sha256": "53c4c07b3ce177dc3e5b1f70e8a5fbe45202b0c3bc45f2784e3a47fea437a8c5"
+    },
+    {
+      "path": "/terms",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/terms",
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 19369,
+      "sha256": "320232de27a0a19de8c3cf1a390b2caae3a7d82706de3bc37690a62465c95ef9"
+    },
+    {
+      "path": "/terms-of-service",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/terms-of-service",
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 19369,
+      "sha256": "320232de27a0a19de8c3cf1a390b2caae3a7d82706de3bc37690a62465c95ef9"
+    },
+    {
+      "path": "/manifest.webmanifest",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/manifest.webmanifest",
+      "contentType": "application/manifest+json",
+      "bytes": 227,
+      "sha256": "42513f92d0352de8306b87272b91bd03024c219b85b50cb40eb459840a29cbff"
+    },
+    {
+      "path": "/favicon.svg",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/brand/biner-favicon.webp",
+      "redirected": true,
+      "contentType": "image/webp",
+      "bytes": 1654,
+      "sha256": "c1db4cd1e88da131cdeabb43215a6090422458c79927d78a34cafc173013fccf"
+    },
+    {
+      "path": "/admin/login",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/admin/login",
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 637406,
+      "sha256": "debb89b3e10d1c83fb3d0cf209f0ca5bb69c5762a652fba09ea873668ac825f0"
+    },
+    {
+      "path": "/owner/login",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/owner/login",
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 637406,
+      "sha256": "debb89b3e10d1c83fb3d0cf209f0ca5bb69c5762a652fba09ea873668ac825f0"
+    },
+    {
+      "path": "/admin",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/admin",
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 637406,
+      "sha256": "debb89b3e10d1c83fb3d0cf209f0ca5bb69c5762a652fba09ea873668ac825f0"
+    },
+    {
+      "path": "/owner",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/owner",
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 637406,
+      "sha256": "debb89b3e10d1c83fb3d0cf209f0ca5bb69c5762a652fba09ea873668ac825f0"
+    },
+    {
+      "path": "/mou/00000000-0000-0000-0000-000000000000",
+      "status": 404,
+      "finalUrl": "https://biner.my.id/mou/00000000-0000-0000-0000-000000000000",
+      "contentType": "application/json; charset=utf-8",
+      "bytes": 110,
+      "sha256": "1c52b3f1fcaf2593cec722ba8c4d708a91cf170be6af028037d2f66261347532",
+      "detail": {
+        "errorCode": "MOU_NOT_FOUND"
+      }
+    },
+    {
+      "path": "/api/health",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/api/health",
+      "contentType": "application/json; charset=utf-8",
+      "bytes": 301,
+      "sha256": "313e24e174a8b40569576219e96ecddf1a59b77800507b0618ef77bbd9e663eb",
+      "detail": {
+        "database": true,
+        "mode": "SANDBOX_TRADING",
+        "realExecution": false,
+        "integrations": {
+          "marketData": "LIVE_TICKER_WITH_STALE_CACHE_NO_SAMPLE_QUOTES",
+          "brokerExecution": "NOT_CONFIGURED",
+          "depositProvider": "NOT_CONFIGURED",
+          "payoutProvider": "NOT_CONFIGURED",
+          "custody": "NOT_CONFIGURED"
+        }
+      }
+    },
+    {
+      "path": "/api/config",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/api/config",
+      "contentType": "application/json; charset=utf-8",
+      "bytes": 391,
+      "sha256": "2f4073d1cf0001d8e5a9cbaec0e7aac0a7552cbd861034f6dba642012829549a",
+      "detail": {
+        "brand": "BINER",
+        "app": "Biner",
+        "sandbox": true,
+        "realExecution": false,
+        "assetCount": 6,
+        "integrations": {
+          "marketData": "LIVE_TICKER_WITH_STALE_CACHE_NO_SAMPLE_QUOTES",
+          "brokerExecution": "NOT_CONFIGURED",
+          "depositProvider": "NOT_CONFIGURED",
+          "payoutProvider": "NOT_CONFIGURED",
+          "custody": "NOT_CONFIGURED"
+        }
+      }
+    },
+    {
+      "path": "/api/market",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/api/market",
+      "contentType": "application/json; charset=utf-8",
+      "bytes": 1844,
+      "sha256": "e6ab4b7c62cb3261bcd00f610c3ed6aced555fe5e9182007be3810e2583cf27a",
+      "detail": {
+        "source": "Kraken",
+        "isLive": true,
+        "stale": false,
+        "updatedAt": "2026-12-11T14:39:40.947Z",
+        "marketAvailable": true,
+        "symbols": [
+          "PAXGUSDT",
+          "BTCUSDT",
+          "ETHUSDT",
+          "BNBUSDT",
+          "SOLUSDT",
+          "XRPUSDT",
+          "USDT"
+        ]
+      }
+    },
+    {
+      "path": "/brand/biner-favicon.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 1654,
+      "sha256": "c1db4cd1e88da131cdeabb43215a6090422458c79927d78a34cafc173013fccf"
+    },
+    {
+      "path": "/brand/biner-logo-dark.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 6158,
+      "sha256": "f71ec87c9065afc0ffc132e81fd8acbd090c731a234960f68cb483edf48b49ce"
+    },
+    {
+      "path": "/brand/biner-logo-dark-wide.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 14622,
+      "sha256": "ecb4dd44b9052c7e647d3899809c1f8edd26c13c8a13e212cf986e05cb17d08d"
+    },
+    {
+      "path": "/brand/biner-logo-light.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 5672,
+      "sha256": "ee2fc9318800f2ce6f746c051df0e1093f3fb557adcae5c998e9967beb5015ae"
+    },
+    {
+      "path": "/brand/biner-logo-light-wide.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 6980,
+      "sha256": "c1016ee6f0dbbb0f6621805a74af249a3ff7971dc894b5445ad53cdc71d700e1"
+    },
+    {
+      "path": "/coins/bnb.svg",
+      "status": 200,
+      "contentType": "image/svg+xml",
+      "bytes": 1241,
+      "sha256": "61388ff793f553702b5486d40438747be7dad8f0f4863e8a5018c41497a326dd"
+    },
+    {
+      "path": "/coins/btc.svg",
+      "status": 200,
+      "contentType": "image/svg+xml",
+      "bytes": 1182,
+      "sha256": "31e84ca4756fb6fb062172835f5cb22f7cf1be7770c68a95c781932df88bc488"
+    },
+    {
+      "path": "/coins/eth.svg",
+      "status": 200,
+      "contentType": "image/svg+xml",
+      "bytes": 717,
+      "sha256": "fe14039cccb8e766452aacf6cb508ec24d25c96c5cd5561221b243d74d2e5466"
+    },
+    {
+      "path": "/coins/paxg.svg",
+      "status": 200,
+      "contentType": "image/svg+xml",
+      "bytes": 1398,
+      "sha256": "fe500c4739b5ba28a7d668d70c99855d1ebea13d02ee98cf76ba4324a36acaad"
+    },
+    {
+      "path": "/coins/sol.svg",
+      "status": 200,
+      "contentType": "image/svg+xml",
+      "bytes": 1674,
+      "sha256": "5f674e57c963e1cc13d6a6671790cf647803b90fb46f830d8d12a0200e0119ff"
+    },
+    {
+      "path": "/coins/usdt.svg",
+      "status": 200,
+      "contentType": "image/svg+xml",
+      "bytes": 758,
+      "sha256": "7aa669468eff574dc10cbfebc7a4fb4858c123a4fb4f19d122a4c12c58cc3e0e"
+    },
+    {
+      "path": "/coins/xrp.svg",
+      "status": 200,
+      "contentType": "image/svg+xml",
+      "bytes": 336,
+      "sha256": "83039696db6527ed25d50a7559670ea251e93ea5a726c409a4ee7ccfb1581b96"
+    },
+    {
+      "path": "/hero/02-alternative-transactions.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 69168,
+      "sha256": "19ccd11b68281635369cd3470896302dd5246d70ee965b25dfcd590132bd3edc"
+    },
+    {
+      "path": "/hero/03-expert-support.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 70790,
+      "sha256": "0b66aa9495545abec4c4bd49af6561101fc7887c1b8e805935444206607521c0"
+    },
+    {
+      "path": "/hero/1795070629700.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 87854,
+      "sha256": "5ad608d517c0102c4e9c72db521213538f2d1a35661ebd1e64d8ae8af82471fc"
+    },
+    {
+      "path": "/hero/1795070738028.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 88154,
+      "sha256": "b9fc64706527b2272330259e8f25f6622179fc06524723e60e8f20015b1149bc"
+    },
+    {
+      "path": "/hero/biner-landing-cta.svg",
+      "status": 200,
+      "contentType": "image/svg+xml",
+      "bytes": 2673,
+      "sha256": "2029bc04a0ecd1e7d90f9a6d8251cb99f9922f51e386c9f342bcf15d746fd72c"
+    },
+    {
+      "path": "/hero/biner-landing-hero.svg",
+      "status": 200,
+      "contentType": "image/svg+xml",
+      "bytes": 5777,
+      "sha256": "08b13f2495696427243b335e563af6334e85548e5b459a7d1f7bf405626a1765"
+    },
+    {
+      "path": "/hero/biner-landing-promo.svg",
+      "status": 200,
+      "contentType": "image/svg+xml",
+      "bytes": 3197,
+      "sha256": "26827a867a87af8dc87e0c9a17eeb3b3ca42c3f66baca1532770a97f87cd68a0"
+    },
+    {
+      "path": "/hero/biner-market-workspace.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "bytes": 9662,
+      "sha256": "b1626e3b937eb0c56d70dd96b6f0a1acf08a915fd2828f7501637c0f372c971f"
+    },
+    {
+      "path": "/run-block/assets/list-hover.svg",
+      "status": 200,
+      "contentType": "image/svg+xml",
+      "bytes": 2944,
+      "sha256": "b768d1fb9c0c8c38fb94bbde542126eb1944e8c86a479cf23c803a6dde02df5f"
+    },
+    {
+      "path": "/run-block/assets/list.svg",
+      "status": 200,
+      "contentType": "image/svg+xml",
+      "bytes": 2944,
+      "sha256": "1da02c6110b80a57084e6701435d251755f4523bb1de7ab1294680202a411f20"
+    }
+  ]
+}

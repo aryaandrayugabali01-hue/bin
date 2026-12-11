@@ -786,3 +786,8 @@ Current `src/market-data.js` blob `d6913319fcdf4268022f8ef6cee02b157f24fc43` (36
 - Kraken OHLC, Depth and Ticker: `api.kraken.com`.
 - CoinGecko ticker fallback: `api.coingecko.com`.
 - These are Worker-to-provider calls; the browser Member helper remains relative same-origin `fetch(path)` with session cookies. No third-party Member client is identified by these outbound provider URLs.
+
+
+
+### Run 8 consolidated live endpoint evidence
+A single Browser Rendering Playwright session returned HTTP 200 for `GET /api/health`, `GET /api/config`, and `GET /api/market` on active Worker v65. Health/config confirm database connectivity, SANDBOX_TRADING, `realExecution=false`, and legacy broker/deposit/payout/custody integrations NOT_CONFIGURED. `/api/market` returns a live, non-stale Kraken snapshot. Full selected response metadata and hashes are stored in `evidence/public/public-v65-smoke.json`. This does not add any Koin API; all Koin balance/round/policy/outcome routes remain absent on main.

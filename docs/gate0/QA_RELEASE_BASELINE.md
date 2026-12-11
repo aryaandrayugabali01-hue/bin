@@ -560,3 +560,8 @@ Current main SHA `1f05f2d08072441ac14f5890cfcab4c39efcd66b` is a documentation-o
 - Browser Rendering live probes: `/index.html`, `/privacy-policy`, `/terms-of-service`, `/manifest.webmanifest`, `/admin/login`, `/owner/login` all HTTP 200. Admin login screenshot saved at 390×844 with SHA-256 in PUBLIC_BASELINE.md.
 - `/favicon.svg` and a new Owner-login screenshot attempt received Browser Rendering service HTTP 429 rate limit; these are not origin failures. `/admin`, `/owner`, positive MOU and 22 asset statuses remain open.
 - Worker v64 is the prior listed version; current v65 remains 100% traffic. Neither version was changed and no rollback drill was run.
+
+
+
+### Run 8 complete public route/asset smoke
+Cloudflare Browser Rendering / Playwright checked 38 source-derived URLs in one same-origin session: 37 HTTP 200 and one deliberate invalid MOU UUID 404 `MOU_NOT_FOUND`; all 22/22 static assets returned 200. The full route/content-type/bytes/SHA-256 evidence is committed in `docs/gate0/evidence/public/public-v65-smoke.json`. This is production read-only GET traffic only. No user/session data was accessed, and no production resource was changed.

@@ -466,3 +466,8 @@ External API caller identity and cross-origin authorization remain BELUM DIKETAH
 - A current v65 Admin-login screenshot is stored at `evidence/auth/admin-login-v65-390.jpeg` with SHA-256 `fdc2ff8cb1568fbe0cad0137ce544a30fc02a8a4d95374664b18a1f3ae2706d6`.
 - PR #32 Owner bootstrap correction remains draft/unmerged; exact validation run #426 passed 390/390 and deployment was skipped. Production Worker settings expose only ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET as secret names; no Owner bootstrap secret binding name is present. Production `owner_guard` remains 0 rows and no Owner account role exists in aggregate counts.
 - A/B resource-ID tampering, full Admin/Owner route matrix, successful Owner bootstrap, and session revocation remain unverified in production. No credentials, secrets or personal records were read.
+
+
+
+### Run 8 route-shell reachability (not auth proof)
+The consolidated v65 smoke confirms `/admin`, `/owner`, `/admin/login`, and `/owner/login` all return HTTP 200 application HTML. These unauthenticated shell responses do not prove session issuance, successful Owner bootstrap, role enforcement or access to protected data. PR #32 remains the only tested Owner bootstrap correction (390/390 pass, draft/unmerged); production Owner binding names and Owner account remain absent.
