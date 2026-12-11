@@ -633,3 +633,12 @@ Read-only GitHub Actions probe `#48713586013` recorded HTTP 200 and JSON content
 - Downloaded ZIP SHA-256: `af3f3e01ee47365be41bb2c040942080d6c9a372000f98e6ea202b9b83ae22e`. Extracted `public-http-smoke.txt` SHA-256: `1e6a2d3a9cfffa1e9c004f56b9da7b3c083ad2d0937a430d27695413bb3276d4`.
 - This smoke capture predates Worker v65 deployment at `2026-12-11T08:55:44Z`; it is valid historical live-route evidence, not a fresh all-route pass against v65. A fresh complete v65 screenshot/HTTP refresh remains incomplete. Current direct web inspection could not retrieve the domain in this execution.
 - Existing nine screenshot files and hashes remain the recorded baseline. No screenshot was regenerated or public/auth source modified in this run.
+
+
+## Run 5 revalidation — 2026-12-11T18:23:30+07:00
+
+- Current `main` SHA: `1f05f2d08072441ac14f5890cfcab4c39efcd66b`.
+- Active Worker deployment confirmed by Cloudflare: version ID `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5`, deployment ID `96b26110-9432-4d9d-915b-2e7193fd9c54`, traffic 100%.
+- Existing nine screenshot artifacts and SHA-256 values remain the recorded baseline. Earlier smoke evidence covered 16 routes, but predates the currently active Worker deployment; it is historical evidence, not a fresh all-route pass.
+- Fresh direct inspection was attempted through the web reader and container HTTP client. The web reader could not retrieve the domain; the container could not resolve `biner.my.id` (DNS resolution failure). Therefore no new HTTP status or screenshot is claimed for this run.
+- No public/auth source or assets were modified. Current active-deployment all-route visual comparison remains **BELUM DIKETAHUI** pending a browser-capable capture.
