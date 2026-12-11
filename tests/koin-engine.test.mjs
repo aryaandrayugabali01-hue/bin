@@ -21,7 +21,10 @@ test('Koin amount normalization rounds positive values upward to 0.01 without fl
 });
 
 test('Koin amount normalization rejects zero, negative, exponent and malformed values', () => {
-  for (const value of ['0', '0.000', '-1', '+1', '1e3', '01.00', '1,25', '']) {
+  for (const value of ['0', '0.000']) {
+    assert.throws(() => parseKoinAmountToMinor(value), { code: 'KOIN_AMOUNT_OUT_OF_RANGE' });
+  }
+  for (const value of ['-1', '+1', '1e3', '01.00', '1,25', '']) {
     assert.throws(() => parseKoinAmountToMinor(value), { code: 'INVALID_KOIN_AMOUNT' });
   }
 });
