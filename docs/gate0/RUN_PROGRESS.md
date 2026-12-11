@@ -440,3 +440,13 @@ Gate 0 remains **NO-GO**. Next: observe CI for PR #32 head c81de4b...; inspect/f
 - Historical bookmark lookup at/before 2026-12-10T23:00:00Z returned 00000130-00000006-0000513d-c03baa30539221e9744a635fab929e61.
 - Worker version 63 b8707b65-e8ee-405e-8ebd-bbd156706029 remains available in version inventory; it has the same DB/Admin/Google binding names as active version 64.
 - No Time Travel restore POST, Worker redeploy, traffic shift or production mutation was performed. Metadata availability is verified; restore/rollback execution remains NOT TESTED.
+
+
+## Local recovery CI result — 2026-12-11T11:36:13+07:00
+
+- PR #32 head 415d8ac7c6d5d0add993fdc19d2d942e67b1ec19 passed [run #48714344758](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48714344758).
+- npm run db:local applied all 22 current-main migrations to isolated local D1. The log lists 0001_initial.sql through 0022_dipay_qris_invoices.sql.
+- npx wrangler d1 export biner-db --local succeeded. The SQL dump restored into a separate in-memory SQLite DB: 19 tables, 22 d1_migrations rows, 0 foreign-key violations.
+- npm run check && npm test passed 384/384, 0 failed. Worker production deployment job SKIPPED.
+- Production D1 was not written, exported or restored. The local migration/export/restore commands used --local; the SQL dump was restored into memory.
+- Documented rollback target: Worker version 63 b8707b65-e8ee-405e-8ebd-bbd156706029; candidate command npx wrangler rollback b8707b65-e8ee-405e-8ebd-bbd156706029 --name biner. It was not executed because rollback immediately changes production traffic and does not restore D1. Schema migration 0022 was applied before version 63, but data/asset compatibility remains untested.
