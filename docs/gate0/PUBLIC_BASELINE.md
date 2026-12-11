@@ -431,3 +431,9 @@ PR #32's Node-based MOU test was removed after it reproduced the Cloudflare chal
 A fresh desktop full-page capture of `https://biner.my.id/privacy` was generated through Cloudflare Browser Rendering with requested viewport 1440×1000 CSS px, `deviceScaleFactor=1`, desktop mode, and User-Agent `Chrome/131.0.0.0`. Actual JPEG dimensions are 1440×2570; bytes 304,209; SHA-256 `33a5f8d67611a0afc41490a6c118edf269b6a8f0639f407b7f739be9ac48e50a`. Evidence file: `evidence/public/privacy-desktop-1440.jpeg`.
 
 The requested User-Agent and DPR are recorded for reproducibility. The underlying Chromium build/version remains BELUM DIKETAHUI. This capture is the first desktop legal-page baseline with explicit DPR; terms desktop, a matching home desktop recapture and paired visual diff remain open.
+
+## Terms desktop capture attempt and remaining visual baseline
+
+Existing production GET smoke confirms `/terms` and `/terms-of-service` return HTTP 200; a 390×844 full-page terms screenshot is preserved from the earlier Browser Rendering capture. A fresh 1440×1000 desktop screenshot attempt did not produce an image: the `/terms` screenshot endpoint first returned API 404 (`Could not route to .../browser-rendering/screenshot`), then `/terms-of-service` returned HTTP 422 `Page.captureScreenshot: Cannot take screenshot with 0 width` (`cf-ray a68262b4881fad0e-MSP`). A subsequent content request returned HTTP 429 rate limit (`cf-ray a68262d5dc9cf370-MSP`) and requested a 10-second cooldown.
+
+No terms desktop image or matching home desktop recapture is claimed. This is a Browser Rendering service limitation in this run, not an observed production route failure. The fixed desktop privacy screenshot is preserved; underlying Chromium build remains unknown; paired visual diff is not yet run.
