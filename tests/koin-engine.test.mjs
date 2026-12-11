@@ -165,6 +165,8 @@ class CreditDb {
     this.idempotency = new Map();
     this.ledger = [];
     this.audit = [];
+    this.assertions = new Set();
+    this.failAudit = false;
   }
   prepare(sql) {
     const db = this;
@@ -206,14 +208,22 @@ class CreditDb {
       account: { ...this.account },
       ledger: [...this.ledger],
       audit: [...this.audit],
-      idempotency: new Map(this.idempotency)
+      idempotency: new Map(this.idempotency),
+      assertions: new Set(this.assertions)
     };
     try {
       const results = [];
       let changed = 0;
+      let lastChanges = 0;
       for (const statement of statements) {
         const { sql, args } = statement;
-        if (sql.includes('UPDATE coin_accounts SET available_minor=available_minor+?')) {
+        if (sql.includes('INSERT INTO coin_txn_assertions(id,changed) VALUES(?,changes())')) {
+          if (lastChanges !== 1) throw new Error('CHECK constraint failed: changed=1');
+          this.assertions.add(args[0]);
+          changed = 1;
+        } else if (sql.includes('DELETE FROM coin_txn_assertions WHERE id IN')) {
+          changed = args.filter(id => this.assertions.delete(id)).length;
+        } else if (sql.includes('UPDATE coin_accounts SET available_minor=available_minor+?')) {
           const valid = this.target?.id === args[2] &&
             this.target.role === 'user' && this.target.status === 'ACTIVE' &&
             this.account.available_minor === args[6] &&
@@ -235,6 +245,7 @@ class CreditDb {
             changed = 1;
           } else changed = 0;
         } else if (sql.includes("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) SELECT")) {
+          if (this.failAudit) throw new Error('Simulated audit persistence failure');
           if (this.ledger.some(item => item.id === args[4])) {
             this.audit.push({ id: args[0], actor_user_id: args[1], action: 'KOIN_ADMIN_CREDIT', entity_id: args[2] });
             changed = 1;
@@ -253,6 +264,7 @@ class CreditDb {
         } else {
           throw new Error('Unexpected batch statement: ' + sql);
         }
+        lastChanges = changed;
         results.push({ meta: { changes: changed } });
       }
       return results;
@@ -261,6 +273,7 @@ class CreditDb {
       this.ledger = snapshot.ledger;
       this.audit = snapshot.audit;
       this.idempotency = snapshot.idempotency;
+      this.assertions = snapshot.assertions;
       throw error;
     }
   }
