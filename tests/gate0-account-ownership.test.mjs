@@ -126,8 +126,8 @@ test('A/B sessions receive only their own transaction and ledger history', async
   const b = await app.fetch(request('/api/transactions', tokenB), { DB }, {});
   assert.equal(a.status, 200);
   assert.equal(b.status, 200);
-  assert.deepEqual((await a.json()).transactions.map(row => row.id), ['ledger-a']);
-  assert.deepEqual((await b.json()).transactions.map(row => row.id), ['ledger-b']);
+  assert.deepEqual((await a.json()).transactions.map(row => row.id).sort(), ['ledger-a', 'position-a']);
+  assert.deepEqual((await b.json()).transactions.map(row => row.id).sort(), ['ledger-b', 'position-b']);
 });
 
 test('A/B sessions receive only their own position history', async () => {
