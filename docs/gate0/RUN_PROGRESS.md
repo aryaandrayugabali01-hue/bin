@@ -578,3 +578,11 @@ Re-read `src/index.js` around line 2038 and `tests/mou-workflow.test.mjs:64`. A 
 - Three Admin Winrate artboards (Global, Per User, Audit Log) remain local prototype only. No API in main.
 - `tests/member-koin-ui.test.mjs` has 10 source tests; CI run #48721532940 passed them. They do not cover the 14 state end-to-end or backend integration.
 - Updated FRONTEND_ROUTE_MAP.md, QA_RELEASE_BASELINE.md, GATE0_DECISION.md and progress ledger. No source or production changes.
+
+
+## Legacy financial mutation surface audit — 2026-12-11T05:48:34.944Z (2026-12-11 12:48:34 Asia/Jakarta)
+
+- Confirmed current main mutation routes: `POST /api/deposits`, `POST /api/withdrawals`, `POST /api/exchange`, `POST /api/dipay/invoices`, `GET /api/dipay/invoices/:id/status`, `POST /api/dipay/callback`; Admin review and Owner proof endpoints also exist.
+- Worker v64 lacks `DIPAY_API_KEY` and `DIPAY_SANDBOX_API_KEY`, so Dipay integration status is NOT_CONFIGURED; manual deposit/withdrawal/exchange handlers remain in code.
+- Production counts: deposits=0, withdrawals=0, exchanges=0, wallets all zero, ledger=0, positions=0. No POST, DML or production mutation was issued.
+- Recorded as legacy scope conflict; future functional phase must isolate/disable these endpoints before release. No code changed during Gate 0.
