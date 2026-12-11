@@ -1,4 +1,11 @@
+import {
+  normalizeKoinRoundDurationSeconds,
+  validateKoinStakeMinor
+} from './koin-round-rules.js';
+
 const MAX_MINOR = Number.MAX_SAFE_INTEGER;
+// Keep round creation fail-closed until expiry-time policy, Hybrid 5m feed and balanced settlement are integrated.
+const KOIN_ROUND_ENGINE_READY = false;
 const IDEMPOTENCY_TTL_MS = 5 * 60 * 1000;
 
 function apiJson(data, status = 200) {
@@ -47,6 +54,10 @@ export function parseKoinAmountToMinor(value) {
     throw Object.assign(new Error('Nominal Koin harus lebih besar dari nol dan berada dalam batas aman.'), { status: 400, code: 'KOIN_AMOUNT_OUT_OF_RANGE' });
   }
   return minor;
+}
+
+export function parseKoinStakeToMinor(value) {
+  return validateKoinStakeMinor(parseKoinAmountToMinor(value));
 }
 
 export function planBatchQuota(targetBps, batchSize, remainderIn = 0) {
@@ -359,11 +370,22 @@ async function createRound(env, user, request) {
   const body = await readBody(request);
   const symbol = String(body.symbol || '').trim().toUpperCase();
   const direction = String(body.direction || '').trim().toUpperCase();
-  const durationSeconds = Number(body.durationSeconds ?? 60);
+  let durationSeconds;
+  let stakeMinor;
   if (!['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'].includes(symbol)) return apiFail('Instrumen tidak didukung.', 400, 'INVALID_SYMBOL');
   if (!['NAIK','TURUN'].includes(direction)) return apiFail('Arah ronde harus NAIK atau TURUN.', 400, 'INVALID_DIRECTION');
-  if (!Number.isInteger(durationSeconds) || durationSeconds !== 60) return apiFail('Durasi ronde yang disahkan saat ini adalah 1 menit.', 400, 'INVALID_DURATION');
-  const stakeMinor = parseKoinAmountToMinor(body.stakeKoin);
+  try {
+    durationSeconds = normalizeKoinRoundDurationSeconds(body.durationSeconds);
+    stakeMinor = parseKoinStakeToMinor(body.stakeKoin);
+  } catch (error) {
+    return apiFail(error.message, error.status || 400, error.code || 'INVALID_ROUND_TERMS');
+  }
+  if (durationSeconds === 300) {
+    return apiFail('Mode HYBRID_5M belum aktif sebelum feed historical tick dan bukti expiry tervalidasi.', 503, 'HYBRID_5M_FEED_NOT_READY');
+  }
+  if (!KOIN_ROUND_ENGINE_READY) {
+    return apiFail('Ronde baru belum aktif sampai resolver policy saat expiry, recovery, dan settlement house ledger lulus Gate 0.', 503, 'ROUND_ENGINE_NOT_READY');
+  }
   const operation = 'koin-round-create';
   const payload = { symbol, direction, stakeMinor, durationSeconds };
   const ticket = await beginIdempotency(env, user.id, operation, request, payload);
