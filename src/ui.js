@@ -4179,7 +4179,7 @@ function adminDateTimeLocal(value){
 }
 function adminWinrateAuditMarkup(){
  const entries=Array.isArray(state.winrateAudit)?state.winrateAudit:[];
- return '<section data-admin-panel="audit-log" class="biner-admin-prototype"><header class="biner-page-heading"><div><small class="kicker">ADMIN CONSOLE / AUDIT</small><h1>Winrate Policy Audit</h1><p>Catatan perubahan policy yang disimpan backend.</p></div><span class="biner-status-chip">D1 · APPEND ONLY</span></header><div class="biner-prototype-table-wrap biner-panel"><table class="biner-prototype-table"><thead><tr><th>Waktu</th><th>Actor</th><th>Scope</th><th>User Target</th><th>Versi</th><th>Alasan</th><th>Perubahan</th></tr></thead><tbody>'+
+ return '<section data-admin-panel="audit-log" class="biner-admin-prototype"><header class="biner-page-heading"><div><small class="kicker">ADMIN CONSOLE / AUDIT</small><h1>Winrate Policy Audit</h1><p>Catatan perubahan policy yang disimpan backend.</p></div><span class="biner-status-chip">D1 · APPEND ONLY</span></header><div class="biner-prototype-table-wrap biner-panel"><table class="biner-prototype-table"><thead><tr><th>Waktu</th><th>Actor</th><th>Scope</th><th>User Target</th><th>Versi</th><th>Alasan</th><th>Sebelum / Sesudah</th></tr></thead><tbody>'+
  (entries.map(x=>'<tr><td>'+esc(x.created_at||'-')+'</td><td>'+esc(x.actor_user_id||'-')+'</td><td>'+esc(x.scope||'-')+'</td><td>'+esc(x.target_user_id||'-')+'</td><td>'+esc(x.version||'-')+'</td><td>'+esc(x.reason||'-')+'</td><td><details><summary>Lihat</summary><pre>'+esc(x.after_json||'{}')+'</pre></details></td></tr>').join('')||'<tr><td colspan="7">Belum ada perubahan policy.</td></tr>')+
  '</tbody></table></div></section>';
 }
@@ -4203,7 +4203,7 @@ function adminWinratePanel(){
  '<div class="biner-panel"><div class="biner-panel-head"><div><h2>Winrate Global</h2><p>Nilai bawaan untuk semua akun tanpa override aktif.</p></div><span class="biner-status-chip">'+(global?('VERSI '+esc(global.version)):'BELUM DIKONFIGURASI')+'</span></div>'+
  '<div class="biner-form-grid"><label>Target Winrate (%)<input id="biner-winrate-global-target" type="number" min="0" max="100" step="0.01" value="'+globalTarget.toFixed(2)+'"></label>'+
  '<label>Mode Distribusi<select id="biner-winrate-global-mode"><option value="PROBABILITY" '+(mode==='PROBABILITY'?'selected':'')+'>Probability</option><option value="BATCH_QUOTA" '+(mode==='BATCH_QUOTA'?'selected':'')+'>Batch Quota</option></select></label>'+
- '<label>Ukuran Batch<input id="biner-winrate-global-batch" type="number" min="1" max="10000" step="1" value="'+Number(global?.batch_size||100)+'"></label>'+
+ '<label>Ukuran Batch<input id="biner-winrate-global-batch" type="number" min="1" max="10000" step="1" inputmode="numeric" value="'+Number(global?.batch_size||100)+'"></label>'+
  '<label>Waktu Efektif<input id="biner-winrate-global-effective" type="datetime-local" value="'+adminDateTimeLocal(global?.effective_at||'')+'"></label>'+
  '<label>Status Policy<select id="biner-winrate-global-active"><option value="true" '+(active?'selected':'')+'>Aktif</option><option value="false" '+(!active?'selected':'')+'>Nonaktif</option></select></label>'+
  '<label>Kontrol Ronde Baru<select id="biner-winrate-global-paused"><option value="false" '+(!paused?'selected':'')+'>Berjalan</option><option value="true" '+(paused?'selected':'')+'>Pause Global</option></select></label>'+
@@ -4234,7 +4234,7 @@ function adminWinrateAnalyticsPanel(){
 
 function adminKoinMonitorPanel(){
  const data=state.koinMonitor||{},rounds=Array.isArray(data.rounds)?data.rounds:[],batches=Array.isArray(state.koinBatches?.batches)?state.koinBatches.batches:[];
- const active=rounds.filter(x=>x.status==='ACTIVE').length,settled=rounds.filter(x=>x.status==='SETTLED').length,recon=rounds.filter(x=>x.status==='RECONCILIATION_REQUIRED').length;
+ const counts=data.counts||{},active=Number(counts.active||0),settled=Number(counts.settled||0),recon=Number(counts.reconciliation||0);
  const roundRows=rounds.map(r=>'<tr><td>'+esc(r.id)+'</td><td>'+esc(r.user?.name||r.user?.id||'-')+'</td><td>'+esc(r.symbol)+' · '+esc(r.direction)+'</td><td>'+esc(r.stake)+' Koin</td><td>'+esc(r.policy?.scope)+' · '+esc(r.policy?.targetWinrate)+'%</td><td>'+esc(r.policy?.version)+'</td><td>'+esc(r.batch?.id||'-')+'</td><td>'+esc(r.status)+'</td><td>'+esc(r.outcome||'—')+'</td><td>'+esc(r.lastSettlementError||'-')+'</td></tr>').join('');
  const batchRows=batches.map(b=>'<tr><td>'+esc(b.id)+'</td><td>'+esc(b.scope_key)+'</td><td>'+esc(b.policy_version_key)+'</td><td>'+Number(b.batch_size||0)+'</td><td>'+Number(b.wins_used||0)+' / '+Number(b.wins_quota||0)+'</td><td>'+Number(b.losses_used||0)+' / '+Number(b.losses_quota||0)+'</td><td>'+esc(b.status)+'</td></tr>').join('');
  return '<section data-admin-panel="settlement-monitor" class="biner-admin-prototype"><header class="biner-page-heading"><div><small class="kicker">ADMIN CONSOLE / KOIN MONITOR</small><h1>Monitor Ronde &amp; Recovery</h1><p>Status ronde, snapshot policy, batch quota, dan rekonsiliasi dari D1.</p></div><span class="biner-status-chip">DATA BACKEND</span></header>'+
