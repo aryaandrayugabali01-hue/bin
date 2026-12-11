@@ -463,3 +463,28 @@ Gate 0 remains **NO-GO**. Next: observe CI for PR #32 head c81de4b...; inspect/f
 - PR #32 CI run #48714344758 passed local 22-migration apply, local D1 export/isolated SQLite restore (19 tables, 22 migration rows, zero FK violations), npm run check and 384/384 tests. Production deployment was SKIPPED.
 
 Production public pages/auth pages, Worker, D1, balances, ledger, positions, rounds, settlements, users and sessions were unchanged. Gate 0 remains NO-GO. Next: finish remaining security/target-resource tests and complete the public visual/asset and market reference evidence; keep PR #31 unmerged and do not deploy PR #32.
+
+
+## Execution #9 — 2026-12-11T05:36:04.707Z (2026-12-11 12:36:04 Asia/Jakarta)
+
+### Authoritative package
+- Reopened `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 verified as `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP integrity passed. Root README and active documents remain controlling; inactive archive excluded.
+
+### Current identity and production snapshot
+- Repository main `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`; audit branch parent before this report `e3e24ca886e27c324eec4b6158b30018f8375cdf`.
+- Worker `biner`: deployment `37de8b00-b381-4313-b99f-d1671c47bffd`, version 64 `921bb7a3-0e26-43e5-8f6b-85911d1364c7`, 100% traffic. Existing binding `DB` -> `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Worker binding/secret names only: DB, ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. No Owner credential/bootstrap name; no secret values read.
+- Production D1 SELECT-only: 22 migrations, 18 application tables, 4 active users (1 Admin, 3 User, 0 Owner), 18 zero-available/zero-locked legacy wallets, `owner_guard=0`, `ledger=0`, `positions=0`. Every successful query: `rows_written=0`, `changes=0`, `changed_db=false`, `size_after=319488`.
+
+### Concrete work
+1. Added synthetic A/B Member ownership test on existing non-production PR #32 branch: `tests/gate0-member-owner-isolation.test.mjs`; commits `fc4ab2f21bb668c4cf6e963be1feb7e157a19491` and `b24873b8e9f7fe01bd38d30684c1d49a8e33df07`.
+2. Test covers wallet, notifications, MOU, positions and auth profile; wrong-owner notification/MOU resource-ID attempts expect 404 and zero writes; profile PATCH must bind server-session user despite foreign client `userId`.
+3. `node --check /tmp/gate0-member-owner-isolation.test.mjs`: PASS. No CI run for new PR #32 head yet; runtime acceptance remains BELUM DIKETAHUI. Prior PR #32 CI `48714344758` (384/384) is for previous head only.
+4. Rechecked main CI `48618574693`: SUCCESS. PR #34/#35 feature branch runs remain FAILURE and unmerged.
+5. Updated `AUTH_ISOLATION_AUDIT.md`, `DATABASE_LEDGER_MAP.md`, `QA_RELEASE_BASELINE.md`, `GATE0_DECISION.md` and this ledger on the existing audit branch.
+
+### Change boundary
+Only Gate 0 documentation and a non-production QA test branch changed. Main, public/auth source, production Worker, production D1 schema/data, balances, ledger, rounds, settlements, users and sessions unchanged. No DDL/DML, migration, provisioning, production deployment, restore or rollback.
+
+### Decision and next exact task
+Gate 0 remains **NO-GO**. Next: obtain runtime/CI evidence for the new A/B tests; finish full public static asset and `/mou/:uuid` coverage plus legal desktop screenshot persistence; continue Koin API/schema absence and safe recovery/rollback verification. Do not advance to functional phases while critical evidence remains open.
