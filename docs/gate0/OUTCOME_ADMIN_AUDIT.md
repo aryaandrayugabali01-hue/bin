@@ -129,7 +129,7 @@ Verified source:
 Verified source:
 - `src/koin-engine.js` blob `d123943825412f3751e46fc0a31d06e3d0fb13be`; migration `migrations/0023_koin_engine_winrate.sql` blob `3c34e02fcd338e2c505d3e34cd9c9cb0ce82135d`.
 - Uses integer minor units, Global/Per User policy versions, immutable policy/round/ledger triggers, randomized batch quotas, idempotency and `RECONCILIATION_REQUIRED` state. Migration applied successfully to isolated local D1 in CI.
-- Gaps found in source/schema: no persisted `rounding_remainder` field; no verified-user condition was found in the Koin policy/provisioning module; provisioning is Admin-controlled and no Owner Koin endpoint exists in this branch; legacy financial routes remain in place; no fixed four-symbol server allowlist was evidenced in the inspected Koin module.
+- Gaps found in source/schema: no persisted `rounding_remainder` field; no verified-user condition was found in the Koin policy/provisioning module; provisioning is Admin-controlled and no Owner Koin endpoint exists in this branch; legacy financial routes remain in place; fixed four-symbol server allowlist is present in the inspected Koin module.
 - CI source check passed, but test module import fails at `src/ui.js:4287` with `ReferenceError: globalPolicy is not defined`. This causes 29 test failures (162 passed / 29 failed); the UI is not release-ready.
 
 ### Active outcome conclusion
