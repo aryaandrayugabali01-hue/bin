@@ -81,6 +81,11 @@ jobs:
             echo "Resolved Koin technical refund facts must be immutable"
             exit 1
           fi
+          if npx wrangler d1 execute biner-db --local --persist-to .wrangler/gate0-d1 --command "UPDATE coin_rounds SET expiry_price_ticks=123,expiry_quote_age_ms=1 WHERE id='ci-koin-pending'" >/tmp/koin-expiry-evidence-guard.log 2>&1; then
+            cat /tmp/koin-expiry-evidence-guard.log
+            echo "Resolved Koin expiry quote evidence must be immutable"
+            exit 1
+          fi
           if npx wrangler d1 execute biner-db --local --persist-to .wrangler/gate0-d1 --command "UPDATE coin_rounds SET policy_context_at_open='{}' WHERE id='ci-koin-pending'" >/tmp/koin-snapshot-guard.log 2>&1; then
             cat /tmp/koin-snapshot-guard.log
             echo "Accepted Koin opening snapshot must be immutable"
