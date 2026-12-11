@@ -978,3 +978,30 @@ Recursive comparison against production main confirms zero changes to applicatio
 - Production Owner identity/credentials: NO-GO; no Owner role row, no owner_guard row, and no Owner/bootstrap secret names.
 - Privileged legacy Admin target operations: role-protected but can address a target userId supplied in the request body. This is legacy economic-wallet administration and is not approved as Koin provisioning.
 - Overall Auth/ownership row remains NO-GO until the fix is accepted on current main under safe release control and Koin-specific A/B/resource-tampering tests are completed.
+
+
+## Run 12 decision refresh — 2026-12-12T01:32:03+07:00
+
+| Gate 0 area | Current evidence | Decision |
+|---|---|---|
+| Baseline identity | ZIP hash + 64/64 manifest verified; main SHA, Worker v65/100%, D1 binding/UUID refreshed | PASS for identity snapshot |
+| Public baseline | Existing 38-URL/22-asset smoke remains; no historical pixel diff; positive MOU synthetic test awaits CI #495 | PARTIAL |
+| Frontend | Nine screens mapped in main/candidate; PR #38 has missing exact disclosure, separate stage modal path and stale FAQ; 14 derived states/3 Admin screens not runtime-accepted | NO-GO |
+| API | Production main has no Koin routes; external HTTP consumers remain BELUM DIKETAHUI | NO-GO |
+| DB/ledger | Production D1 remains 19 app/migration tables, 22 migrations through 0022; no Koin schema; SELECT-only snapshot | NO-GO |
+| Auth/ownership | PR #40 current-main candidate CI #494 passes 390/390; current head CI #495 pending; production Owner secret names absent and no authorized Owner identity/guard | NO-GO |
+| Outcome/Admin | No production Koin engine; PR #37 CI red with four unresolved P2 findings; PR #38 UI acceptance red | NO-GO |
+| Market | Required direct XAU/USD and EUR/USD provider/freshness/fallback contract remains unproven; current legacy market code is not Koin acceptance | NO-GO |
+| QA/rollback | Local D1 export/SQLite restore passes in PR #40; remote D1 restore and Worker rollback not exercised | NO-GO |
+| Migration/release | Production remains at 0022; no canonical Koin migration or release acceptance | NO-GO |
+
+### Critical blockers
+1. No authorized Owner identity/bootstrap secret policy is specified in the active ZIP; live Worker lacks Owner/bootstrap secret names and D1 owner_guard remains empty.
+2. Production main has no Koin API/schema/outcome engine; candidate implementations are unmerged.
+3. External API consumer ownership and complete per-route contracts remain BELUM DIKETAHUI.
+4. Koin Market Reference symbol/provider/freshness/fallback acceptance is incomplete.
+5. PR #37 outcome candidate has four unresolved P2 findings and one red test; PR #38 UI candidate has three red assertions plus exact disclosure/sheet/FAQ gaps.
+6. Positive MOU flow synthetic test CI #495 is pending; historical public pixel comparison remains unverified.
+7. Remote/isolated D1 restore and Worker rollback drills remain unverified.
+
+**Decision: GATE 0 NO-GO.** Continue Gate 0 evidence and candidate QA only. No functional Koin implementation, migration, provisioning, balance/ledger/round/outcome mutation or production release is authorized by this decision.
