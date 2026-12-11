@@ -26,6 +26,39 @@ jobs:
         run: npm run db:local
       - name: Validate source and regression tests
         run: npm run check && npm test
+  public-http-smoke:
+    name: Read-only production public HTTP baseline
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe approved public and auth routes (GET only)
+        shell: bash
+        run: |
+          set +e
+          {
+            printf 'captured_at_utc\t%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            printf 'route\tcurl_exit\tstatus\teffective_url\tcontent_type\tremote_ip\tredirects\n'
+            for route in "/" "/index.html" "/privacy" "/privacy-policy" "/terms" "/terms-of-service" "/manifest.webmanifest" "/favicon.svg" "/?auth=login" "/admin/login" "/owner/login" "/admin" "/owner" "/api/health" "/api/config" "/api/market"; do
+              response="$(curl --silent --show-error --location --retry 1 --retry-delay 2 --connect-timeout 10 --max-time 25 --user-agent 'BINER-Gate0-ReadOnly-Smoke/1.0' --output /dev/null --write-out '%{http_code}\t%{url_effective}\t%{content_type}\t%{remote_ip}\t%{num_redirects}' "https://biner.my.id${route}" 2>&1)"
+              curl_exit=$?
+              printf '%s\t%s\t%s\n' "$route" "$curl_exit" "$response"
+            done
+          } | tee public-http-smoke.txt
+          {
+            echo '### Read-only production public HTTP baseline'
+            echo
+            echo 'All requests are GET-only. Raw route/status/redirect/content-type/IP results are attached as an artifact.'
+            echo
+            echo '```text'
+            cat public-http-smoke.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload public HTTP smoke evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: biner-public-http-smoke-${{ github.run_id }}
+          path: public-http-smoke.txt
+          if-no-files-found: warn
   deploy-production:
     name: Deploy existing BINER Worker
     runs-on: ubuntu-latest
