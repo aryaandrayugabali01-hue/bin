@@ -34,15 +34,15 @@
 | GET `/api/health` | Public health; checks DB connectivity, reports SANDBOX_TRADING and realExecution false. |
 | GET `/api/config` | Public config. |
 | GET `/api/market` | Public market snapshot; optional `symbol`/interval and `rates=exchange` branches. |
-| GET `/api/auth/google/start` | Google OAuth start. |
-| GET `/api/auth/google/callback` | Google OAuth callback. |
+| GET `/auth/google/start` | Google OAuth start. |
+| GET `/auth/google/callback` | Google OAuth callback. |
 | POST `/api/auth/register` | Public registration with IP auth throttling. |
 | POST `/api/auth/login` | Public login with auth throttling. |
 | POST `/api/auth/logout` | Member session logout. |
 | GET `/api/auth/me` | Current authenticated Member identity. |
-| GET/POST `/api/admin/login` | Dedicated Admin login surface/session. |
+| POST `/api/admin/login` | Dedicated Admin login surface/session. |
 | POST `/api/admin/logout` | Admin logout. |
-| GET/POST `/api/owner/login` | Dedicated Owner login surface/session. |
+| POST `/api/owner/login` | Dedicated Owner login surface/session. |
 | POST `/api/owner/logout` | Owner logout. |
 | POST `/api/public/mous/:uuid/sign` | Public MOU signature workflow; validates fields/image and updates MOU. |
 | POST `/api/dipay/callback` | Provider callback is dispatched before regular session routing. |
@@ -79,7 +79,7 @@ All `/api/admin/*` paths require `role='admin'` through `requireRole()`.
 - GET `/api/admin/accounts`.
 - GET `/api/admin/users`; POST `/api/admin/users/:id/status`.
 - GET `/api/admin/deposits`; GET `/api/admin/deposits/:id/proof`; POST `/api/admin/deposits/:id/approve`; POST `/api/admin/deposits/:id/reject`.
-- GET `/api/admin/withdrawals`; POST `/api/admin/withdrawals/:id/proof`; POST `/api/admin/withdrawals/:id/approve`; POST `/api/admin/withdrawals/:id/reject`.
+- GET `/api/admin/withdrawals`; GET `/api/admin/withdrawals/:id/proof` reads approved payout proof; POST `/api/admin/withdrawals/:id/proof` uploads payout proof; POST `/api/admin/withdrawals/:id/approve`; POST `/api/admin/withdrawals/:id/reject`.
 - GET `/api/admin/positions`.
 - POST `/api/admin/wallet/adjust`: legacy wallet adjustment and ledger record.
 - GET/POST `/api/admin/invites`; POST is locked/returns forbidden.
@@ -89,7 +89,7 @@ All `/api/admin/*` paths require `role='admin'` through `requireRole()`.
 
 All `/api/owner/*` paths require `role='owner'`.
 
-- POST `/api/owner/bootstrap`: one-time bootstrap flow depends on `BINER_BOOTSTRAP_KEY` and `owner_guard`.
+- POST `/api/owner/bootstrap`: on production main the shared prefix selects `biner_owner_session` before this handler, so a normal Member cookie cannot bootstrap the first Owner. The handler also requires `BINER_BOOTSTRAP_KEY` and `owner_guard`; PR #32 fixes the cookie selection and creates a separate Owner session.
 - GET `/api/owner/wallets`: legacy wallet rows reconciled against ledger aggregate.
 - GET `/api/owner/activity`: approved legacy deposits/withdrawals and related audit context.
 - GET `/api/owner/deposits/:id/proof`.
@@ -127,7 +127,7 @@ All `/api/owner/*` paths require `role='owner'`.
 ## Additional source-level contract inspection — Admin and Owner routes (main src/index.js lines 1492–2096)
 
 ### Owner bootstrap and shared role gate
-- `POST /api/owner/bootstrap` (lines 1492–1503): returns `OWNER_LOGIN_SEPARATE` if `OWNER_USERNAME` and `OWNER_PASSWORD` are configured; otherwise requires a logged-in Member session, checks `BINER_BOOTSTRAP_KEY` against `body.bootstrapKey` (minimum supplied length 32), inserts the one-time `owner_guard`, then updates the current session user to role `owner` and writes audit. Errors include `OWNER_LOGIN_SEPARATE`, `INVALID_BOOTSTRAP_KEY`, and `OWNER_ALREADY_INITIALIZED`. No bootstrap was attempted. Live bindings inspected this run did not list Owner credentials or bootstrap key, and D1 has no Owner/guard row.
+- `POST /api/owner/bootstrap` (handler around lines 1492–1503): production main first selects `biner_owner_session` for `/api/owner/*`, so the Member-session bootstrap branch is unreachable through the normal Member cookie. The handler also checks `OWNER_USERNAME`/`OWNER_PASSWORD`, validates `BINER_BOOTSTRAP_KEY` against `body.bootstrapKey` (minimum 32 characters), and uses `owner_guard`. PR #32 corrects session selection, atomically promotes the first active Member, writes audit/session, and issues a separate Owner cookie. No bootstrap was attempted; live bindings do not list Owner credentials or bootstrap key, and D1 has no Owner/guard row.
 - The common `/api/admin/*` and `/api/owner/*` prefix block enforces Admin-only and Owner-only roles respectively before route dispatch (around lines 1505 onward). Several handlers repeat the corresponding role check.
 - `GET /api/owner/wallets` joins wallets and ledger for all regular users. This is an Owner-wide legacy financial admin view, not a Member Koin balance endpoint.
 - `GET /api/owner/activity` supports type all/deposit/withdraw, limit 1–100, offset 0–100000, optional date/search filters; exact full query schema and all response fields are in the handler but not transcribed here (lines 1510–1601).
