@@ -296,3 +296,8 @@ Browser Rendering GET `/favicon.svg` followed the source redirect and returned f
 ## Brand asset live smoke — 2026-12-11T05:53:30.140Z (2026-12-11 12:53:30 Asia/Jakarta)
 
 `/brand/biner-logo-dark-wide.webp` returned HTTP 200, final URL unchanged, `image/webp`, `Cache-Control: public, max-age=86400`. This verifies the official wide dark logo asset path. The 22 embedded asset paths are mapped from source (6 coin core, 11 extra hero/run-block, 5 brand); individual live checks for the remaining 21 paths remain open.
+
+
+## Coin icon asset live smoke — 2026-12-11T05:53:41.743Z (2026-12-11 12:53:41 Asia/Jakarta)
+
+`/coins/btc.svg` returned HTTP 200, `image/svg+xml`, `Cache-Control: public, max-age=86400`. Coin asset route is live; remaining coin icons have source-map evidence but no individual live status.
