@@ -51,7 +51,70 @@ jobs:
           required_triggers = {'koin_ledger_no_update', 'koin_ledger_no_delete', 'koin_policy_audit_no_update', 'koin_policy_audit_no_delete', 'koin_settings_audit_no_update', 'koin_settings_audit_no_delete', 'koin_winrate_policies_no_update', 'koin_winrate_policies_no_delete', 'koin_rounds_no_delete', 'koin_round_requires_plan', 'koin_ledger_round_reservation_guard', 'koin_ledger_round_settlement_guard', 'koin_round_plan_immutable', 'koin_batch_slots_outcome_immutable', 'koin_batch_slots_no_delete', 'koin_batch_slot_claim_once', 'koin_policy_batches_identity_immutable', 'koin_policy_batches_no_delete', 'koin_member_wallet_provision_insert', 'koin_member_wallet_provision_activate'}
           missing_triggers = sorted(required_triggers - triggers)
           assert not missing_triggers, f"Missing Koin integrity triggers: {missing_triggers}"
-          print(f"Local D1 restored in isolated SQLite: {len(tables)} tables, {migration_count} migrations, 0 FK violations, {len(required_triggers)} Koin integrity triggers")
+
+          # Exercise zero-wallet provisioning and the actual D1 settlement guards.
+          restored.execute("INSERT INTO users(id,email,display_name,password_hash,role,status) VALUES(?,?,?,?, 'user','ACTIVE')", ('ci-member-1','ci-member-1@biner.invalid','CI Member 1','ci-hash'))
+          wallet = restored.execute("SELECT available_units,reserved_units FROM koin_wallets WHERE user_id='ci-member-1'").fetchone()
+          assert wallet == (0,0), f"Active Member must be provisioned with zero Koin: {wallet}"
+          restored.execute("INSERT INTO users(id,email,display_name,password_hash,role,status) VALUES(?,?,?,?, 'user','FROZEN')", ('ci-member-2','ci-member-2@biner.invalid','CI Member 2','ci-hash'))
+          assert restored.execute("SELECT COUNT(*) FROM koin_wallets WHERE user_id='ci-member-2'").fetchone()[0] == 0
+          restored.execute("UPDATE users SET status='ACTIVE' WHERE id='ci-member-2'")
+          assert restored.execute("SELECT available_units,reserved_units FROM koin_wallets WHERE user_id='ci-member-2'").fetchone() == (0,0)
+
+          restored.execute("INSERT INTO koin_ledger(id,user_id,event_type,amount_units,available_delta,reserved_delta,reference_type,reference_id,idempotency_key,note,metadata_json) VALUES(?,?,'ALLOCATION',1000,1000,0,'ALLOCATION','ci-grant','ci-grant-key','CI seed allocation','{}')", ('ci-grant-ledger','ci-member-1'))
+          restored.execute("UPDATE koin_wallets SET available_units=1000 WHERE user_id='ci-member-1'")
+
+          def insert_round(round_id, planned):
+              restored.execute("""INSERT INTO koin_rounds(
+                  id,user_id,symbol,direction,stake_units,duration_seconds,status,planned_outcome,
+                  policy_scope,effective_winrate_bps,policy_version,global_policy_version,user_policy_version,
+                  distribution_mode,batch_id,batch_slot_index,request_key,request_hash,started_at,due_at,policy_effective_at
+              ) VALUES(?, 'ci-member-1','BTC','NAIK',100,60,'ACTIVE',?,'GLOBAL',6000,1,1,NULL,'PROBABILITY',NULL,NULL,?,?, '2026-12-11T00:00:00.000Z','2026-12-11T00:01:00.000Z','2026-12-11T00:00:00.000Z')""",
+                  (round_id,planned,round_id,round_id+'-hash'))
+
+          def reserve_round(round_id, key):
+              restored.execute("INSERT INTO koin_ledger(id,user_id,event_type,amount_units,available_delta,reserved_delta,reference_type,reference_id,idempotency_key,note,metadata_json) VALUES(?,?,'ROUND_RESERVED',100,-100,100,'ROUND',?,?, 'CI reservation','{}')",
+                               (key,'ci-member-1',round_id,key))
+              restored.execute("UPDATE koin_wallets SET available_units=available_units-100,reserved_units=reserved_units+100 WHERE user_id='ci-member-1'")
+              restored.execute("UPDATE koin_rounds SET status='PROCESSING' WHERE id=?", (round_id,))
+
+          insert_round('ci-win-round','MENANG')
+          reserve_round('ci-win-round','ci-win-reserve')
+          try:
+              restored.execute("INSERT INTO koin_ledger(id,user_id,event_type,amount_units,available_delta,reserved_delta,reference_type,reference_id,idempotency_key,note,metadata_json) VALUES('ci-bad-loss','ci-member-1','ROUND_LOSS_SETTLEMENT',100,0,-100,'ROUND','ci-win-round','ci-bad-loss-key','invalid outcome','{\"outcome\":\"KALAH\",\"factorHundredths\":null,\"profitUnits\":0}')")
+              raise AssertionError("Settlement guard accepted KALAH for a MENANG-planned round")
+          except sqlite3.IntegrityError:
+              pass
+          restored.execute("INSERT INTO koin_ledger(id,user_id,event_type,amount_units,available_delta,reserved_delta,reference_type,reference_id,idempotency_key,note,metadata_json) VALUES('ci-win-settle','ci-member-1','ROUND_WIN_SETTLEMENT',189,189,-100,'ROUND','ci-win-round','ci-win-settle-key','CI MENANG settlement','{\"outcome\":\"MENANG\",\"factorHundredths\":89,\"profitUnits\":89}')")
+          restored.execute("UPDATE koin_wallets SET available_units=available_units+189,reserved_units=reserved_units-100 WHERE user_id='ci-member-1'")
+          restored.execute("UPDATE koin_rounds SET status='COMPLETED',outcome='MENANG',payout_factor_hundredths=89,profit_units=89,award_units=189 WHERE id='ci-win-round'")
+          assert restored.execute("SELECT outcome FROM koin_rounds WHERE id='ci-win-round'").fetchone()[0] == 'MENANG'
+
+          insert_round('ci-loss-round','KALAH')
+          reserve_round('ci-loss-round','ci-loss-reserve')
+          try:
+              restored.execute("INSERT INTO koin_ledger(id,user_id,event_type,amount_units,available_delta,reserved_delta,reference_type,reference_id,idempotency_key,note,metadata_json) VALUES('ci-bad-win','ci-member-1','ROUND_WIN_SETTLEMENT',189,189,-100,'ROUND','ci-loss-round','ci-bad-win-key','invalid outcome','{\"outcome\":\"MENANG\",\"factorHundredths\":89,\"profitUnits\":89}')")
+              raise AssertionError("Settlement guard accepted MENANG for a KALAH-planned round")
+          except sqlite3.IntegrityError:
+              pass
+          restored.execute("INSERT INTO koin_ledger(id,user_id,event_type,amount_units,available_delta,reserved_delta,reference_type,reference_id,idempotency_key,note,metadata_json) VALUES('ci-loss-settle','ci-member-1','ROUND_LOSS_SETTLEMENT',100,0,-100,'ROUND','ci-loss-round','ci-loss-settle-key','CI KALAH settlement','{\"outcome\":\"KALAH\",\"factorHundredths\":null,\"profitUnits\":0}')")
+          restored.execute("UPDATE koin_wallets SET reserved_units=reserved_units-100 WHERE user_id='ci-member-1'")
+          restored.execute("UPDATE koin_rounds SET status='COMPLETED',outcome='KALAH',profit_units=0,award_units=0 WHERE id='ci-loss-round'")
+          balance = restored.execute("SELECT available_units,reserved_units FROM koin_wallets WHERE user_id='ci-member-1'").fetchone()
+          ledger = restored.execute("SELECT COALESCE(SUM(available_delta),0),COALESCE(SUM(reserved_delta),0) FROM koin_ledger WHERE user_id='ci-member-1'").fetchone()
+          assert balance == ledger == (989,0), f"Wallet and ledger diverged after MENANG/KALAH fixtures: {balance} vs {ledger}"
+
+          for operation in ("UPDATE koin_ledger SET note='tampered' WHERE id='ci-win-settle'", "DELETE FROM koin_ledger WHERE id='ci-win-settle'"):
+              try:
+                  restored.execute(operation)
+                  raise AssertionError("Koin ledger append-only trigger did not block: "+operation)
+              except sqlite3.IntegrityError:
+                  pass
+          active_after_fixture = restored.execute("SELECT COUNT(*) FROM users WHERE role='user' AND status='ACTIVE'").fetchone()[0]
+          wallets_after_fixture = restored.execute("SELECT COUNT(*) FROM koin_wallets").fetchone()[0]
+          assert active_after_fixture == wallets_after_fixture, "Active Member provisioning trigger did not provision every wallet"
+
+          print(f"Local D1 restored in isolated SQLite: {len(tables)} tables, {migration_count} migrations, 0 FK violations, {len(required_triggers)} Koin integrity triggers; zero-wallet provisioning, MENANG/KALAH outcome guards and append-only ledger passed")
           PY
       - name: Validate source and regression tests
         run: npm run check && npm test
