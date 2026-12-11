@@ -343,3 +343,10 @@ Owner proof endpoints are Owner-role global lookups by resource ID and approved 
 ## Public MOU share-link route check — 2026-12-11T05:38:25.768Z (2026-12-11 12:38:25 Asia/Jakarta)
 
 `POST /api/admin/mous` returns a `shareUrl` built from `/mou/` plus the generated document ID (`src/index.js:1734`). The deployed GET route for a synthetic UUID returned 404. Current main's `portalFromPath()` (`src/ui.js:3369`) has no MOU path branch, and `mouView()` (`src/ui.js:4328`) fetches `/api/mous` for the logged-in Member rather than resolving a public bearer ID. The API therefore advertises a public URL that the deployed app does not serve. This is a proven legacy-route defect and a Gate 0 public/API inventory finding; no code was changed because the approved public/auth surface remains frozen.
+
+
+## Koin and market endpoint absence/legacy boundary — 2026-12-11T05:39:47.487Z (2026-12-11 12:39:47 Asia/Jakarta)
+
+Current main `src/index.js` has `GET /api/market` (with optional `symbol`/`interval` and `rates=exchange`) but no `/api/koin`, `/api/rounds`, `/api/rounds/active`, `/api/rounds/history`, `/api/rounds/settle`, `/api/admin/winrate`, or policy audit endpoints. Search of the current source blob found no `winrate`, `koin`, `rounds`, `policy_version`, `batch_quota` or `probability` handler tokens; legacy `positions` and `trade-settlement` handlers remain.
+`GET /api/market` calls the legacy market snapshot. `GET /api/market?symbol=...&interval=...` calls detailed Binance/Kraken market data. Legacy trade-open handler at `src/index.js:1432-1468` uses live market price to calculate margin and persist entry price. This market endpoint is not a visual-only Koin service and must be isolated from Koin integration.
+The Koin UI has no backend fetch calls for rounds, Koin balance, or Admin Winrate. The current Member `refresh()` still fetches legacy `/api/wallet`, `/api/transactions`, `/api/trading/positions`, `/api/notifications`, `/api/auth/me`, and `/api/market`; those are not the final Koin API contract. These facts keep API/ownership and legacy-route isolation open.
