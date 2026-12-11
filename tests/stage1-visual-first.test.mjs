@@ -512,7 +512,7 @@ test('Risk preview includes simulator exposure, contract caps, cooldown and auto
 
 test('Contract Monitor shows contract state together with batch and policy identifiers', () => {
   const panels = blockBetween(ui, 'function adminStage1Panels(){', 'function updateWinratePreview(){');
-  const monitor = blockBetween(panels, 'data-admin-panel="settlement-monitor"', 'data-admin-panel="audit-log"');
+  const monitor = blockBetween(panels, 'data-admin-panel="settlement-monitor"', 'data-admin-panel="system-settings"');
   for (const field of ['Contract ID', 'Instrumen', 'Durasi', 'Batch ID', 'Policy Version', 'Status', 'Hasil']) {
     assert.ok(monitor.includes(field), 'missing Contract Monitor field: ' + field);
   }
