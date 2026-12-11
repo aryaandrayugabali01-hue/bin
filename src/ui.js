@@ -3634,7 +3634,7 @@ async function refresh(options={}){
     state.koinRounds=results[1].status==='fulfilled'&&Array.isArray(results[1].value.rounds)?results[1].value.rounds:[];
     state.koinStats=results[2].status==='fulfilled'?results[2].value:null;
     state.koinPolicy=results[3].status==='fulfilled'?results[3].value.policy:null;
-    state.koinLedger=results[4].status==='fulfilled'&&Array.isArray(results[4].value.entries)?results[4].value.entries:[];
+    state.koinLedger=results[4].status==='fulfilled'&&Array.isArray(results[4].value.entries)?{entries:results[4].value.entries,reconciliation:results[4].value.reconciliation||null}:{entries:[],reconciliation:null};
     if(results[5].status==='fulfilled'){state.notifications=Array.isArray(results[5].value.items)?results[5].value.items:[];state.notificationsUnread=Number(results[5].value.unreadCount||0);state.notificationsError='';}
     else state.notificationsError=results[5].reason?.message||'Notifikasi belum dapat dimuat.';
     if(results[6].status==='fulfilled'&&results[6].value.user)state.user=results[6].value.user;
@@ -4749,11 +4749,11 @@ function memberKoinStatsView(){
    '</div></section></div>';
 }
 function memberKoinBagView(){
-  const account=state.koinAccount||{total:0,available:0,inUse:0},ledger=state.koinLedger||[];
+  const account=state.koinAccount||{total:0,available:0,inUse:0},ledgerState=Array.isArray(state.koinLedger)?{entries:state.koinLedger}:state.koinLedger||{},ledger=ledgerState.entries||[],reconciliation=ledgerState.reconciliation;
   const rows=ledger.map(r=>'<div class="biner-koin-round-row"><div><b>'+esc(r.event_type.replaceAll('_',' '))+'</b><small>'+esc(r.note||'')+'</small><small>'+new Date(r.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})+'</small></div><strong>'+((r.availableDelta+r.inUseDelta)>=0?'+':'')+koinFormat(r.availableDelta+r.inUseDelta)+' Koin</strong></div>').join('');
   return '<div class="biner-koin-page">'+memberKoinHeader('GAME AREA / TAS KOIN','Tas Koin','Saldo dan mutasi Koin internal non-tunai.')+memberKoinNotice()+
    '<section class="biner-koin-balance-card"><div class="biner-koin-balance-top"><div><small>TOTAL KOIN</small><strong>'+koinFormat(account.total)+' <span>Koin</span></strong><p>Saldo internal closed-loop.</p></div><span class="biner-koin-balance-symbol" aria-hidden="true">◈</span></div><div class="biner-koin-balance-split"><div><small>Koin Tersedia</small><b>'+koinFormat(account.available)+'</b></div><div><small>Koin di Ronde Aktif</small><b>'+koinFormat(account.inUse)+'</b></div></div></section>'+
-   '<section class="biner-koin-panel"><div class="biner-koin-panel-head"><div><h2>Riwayat Koin</h2><p>Ledger append-only akun ini.</p></div><span>'+ledger.length+' MUTASI</span></div>'+(rows||memberKoinEmptyState('Belum ada riwayat Koin','Alokasi dan penggunaan Koin akan tercatat di ledger.'))+'</section><button type="button" class="biner-koin-primary-action" disabled aria-disabled="true">TOP UP · SEGERA HADIR</button></div>';
+   '<section class="biner-koin-panel"><div class="biner-koin-panel-head"><div><h2>Riwayat Koin</h2><p>Ledger append-only akun ini.</p></div><span>'+ledger.length+' MUTASI</span></div><p class="biner-koin-ledger-check">REKONSILIASI · '+(reconciliation?(reconciliation.matches?'SESUAI':'PERLU AUDIT'):'BELUM DIPERIKSA')+'</p>'+(rows||memberKoinEmptyState('Belum ada riwayat Koin','Alokasi dan penggunaan Koin akan tercatat di ledger.'))+'</section><button type="button" class="biner-koin-primary-action" disabled aria-disabled="true">TOP UP · SEGERA HADIR</button></div>';
 }
 function memberKoinProfileView(){
  const user=state.user||{};
