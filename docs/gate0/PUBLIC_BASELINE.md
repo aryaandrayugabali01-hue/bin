@@ -301,3 +301,8 @@ Browser Rendering GET `/favicon.svg` followed the source redirect and returned f
 ## Coin icon asset live smoke — 2026-12-11T05:53:41.743Z (2026-12-11 12:53:41 Asia/Jakarta)
 
 `/coins/btc.svg` returned HTTP 200, `image/svg+xml`, `Cache-Control: public, max-age=86400`. Coin asset route is live; remaining coin icons have source-map evidence but no individual live status.
+
+
+## Hero asset live smoke — 2026-12-11T05:53:54.183Z (2026-12-11 12:53:54 Asia/Jakarta)
+
+`/hero/biner-landing-hero.svg` returned HTTP 200, `image/svg+xml`, `Cache-Control: public, max-age=86400`. This verifies the public hero asset route; remaining hero/run-block assets are still source-mapped but not individually live-tested.
