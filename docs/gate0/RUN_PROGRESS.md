@@ -319,3 +319,31 @@ Gate 0 remains **NO-GO**. First observe the CI run/artifact for PR #31 head `f01
 
 ### Boundary after run #348
 Only QA workflow on PR #31 and Gate 0 documentation on `audit/gate0-v11` changed. PR #31 remains open/unmerged; deploy job skipped. `main`, production Worker, D1, public/auth source, balances, ledger, positions, rounds, settlements and users remain unchanged. Gate 0 remains NO-GO for functional Koin work.
+
+
+## Execution #7 — 2026-12-11T09:27+07:00 (Asia/Jakarta)
+
+### Authoritative package
+- Reopened Library ZIP `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 verified exactly: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+- Re-read root `README.md`, `00_PANDUAN/00_MASTER_PLAN.md`, final product decisions, revision note, Admin Winrate specification, work breakdown, Gate 0 checklist, API invariants, QA acceptance and change-control. `99_ARSIP_NON_AKTIF` excluded.
+
+### Current repository baseline
+- `main` remains `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`.
+- Existing Gate 0 audit branch head before this run: `bd90fa84e8daa3ed1748db21d2687b0312640864`.
+- Existing production Worker, D1 and public routes were not changed in this run.
+
+### Concrete code work
+1. Reproduced the Owner bootstrap route mismatch from current `src/index.js`: all `/api/owner/*` paths selected `biner_owner_session`, although the bootstrap handler promotes the Member authenticated by `biner_session`.
+2. Corrected the bootstrap route in a dedicated non-production branch `fix/gate0-owner-bootstrap-session`.
+3. Bootstrap now accepts only an active Member role, uses a conditional role update, clears the just-created guard if promotion fails, and returns a distinct HttpOnly/Secure/Strict `biner_owner_session` after successful promotion.
+4. Added `tests/owner-bootstrap-runtime.test.mjs` with five isolated runtime scenarios: successful Member-to-Owner bootstrap and Owner session; invalid key; Owner cookie cannot substitute for Member cookie; Admin-role and already-initialized guard rejection; dedicated Owner credentials disable bootstrap.
+5. Opened draft PR #32: https://github.com/aryaandrayugabali01-hue/bin/pull/32. Commits: `e5df80b0e0096c905103644e3edb3404a1acb221` (source fix), `aac9943d49074791713a1b0d1e1881b023ea6469` (runtime tests). CI run #353 was in progress at report time; no pass result claimed.
+6. Updated `AUTH_ISOLATION_AUDIT.md` with exact cause, patch scope, test coverage and remaining production secret/configuration unknowns.
+
+### Gate 0 decision and boundaries
+- Gate 0 remains **NO-GO**. The bootstrap code defect has a proposed regression-tested fix, but it is not merged/deployed; the production Owner/bootstrap secret names remain unverified; Koin backend/schema/outcome remain absent; remaining public visual and recovery/rollback acceptance items remain open.
+- `main`, production Worker, D1, balances, ledger, users, sessions, rounds, settlements and public/auth UI pages: **unchanged**.
+- No production secrets were read or changed; no production DDL/DML, migration, provisioning, restore, rollback or deployment was run.
+
+### Next exact task
+- Observe CI run #353 for PR #32. If a test fails, inspect the failing assertion/runtime path, fix it in the same branch and rerun CI. Then verify the remaining production Owner configuration contract without exposing or changing secret values; continue independent Gate 0 recovery and public visual evidence tasks.
