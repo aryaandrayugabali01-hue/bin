@@ -291,3 +291,14 @@ The Owner bootstrap route mismatch and missing Owner binding names remain open. 
 PR #31 run #348 performed GET-only requests against the production domain. `/api/health`, `/api/config` and `/api/market` each returned HTTP 200 with `application/json`; root, legal aliases, manifest, favicon and login/admin/owner shell paths also returned final HTTP 200. Full status, content-type and redirect evidence is stored in artifact `biner-public-http-smoke-48691295616` (ID `16477380422`).
 
 This validates transport reachability only. The smoke job discarded response bodies; it does not prove API payload contracts, authentication, ownership, or that market data is fresh. No Koin API was discovered by this probe or source inventory.
+
+
+## Extended ownership regression candidate — 2026-12-11T11:29:29+07:00
+
+A new isolated test file, tests/gate0-extended-ownership.test.mjs, was committed to the existing non-production Owner-fix branch at c81de4bcbf59665c87920cb4b18c1994b7263b39. It tests:
+- A/B Member sessions receiving only their own deposit, withdrawal, exchange, ledger and position history through GET /api/transactions.
+- Valid Member/Admin/Owner session identities rejected with HTTP 403 when placed in the wrong Admin/Owner namespace, across 12 read/mutation/proof route shapes.
+
+The test uses synthetic in-memory D1 rows only. CI has not yet returned for this new commit; no PASS is claimed. It does not establish all target-ID mutation cases, Koin account/round/ledger ownership, live production auth, CORS/preflight or external consumer behavior. Existing Member A/B tests for wallet, transaction/position history, profile, MOU and notifications remain limited to their documented routes.
+
+Important branch-boundary finding: PR #31 branch qa/gate0-local-d1-migration-check is not a Gate-0-only QA branch. Its current compare against main is 48 commits ahead / 0 behind and includes migrations/0023_koin_engine.sql, changes to src/index.js and src/ui.js, package/source-packing changes, plus QA assets/tests. These are unmerged branch changes, not production state. They are not Gate 0 evidence and must not be merged or deployed before Gate 0 GO. Keep its CI/test evidence clearly separated from the current main baseline.
