@@ -192,3 +192,45 @@ API_INVENTORY.md, AUTH_ISOLATION_AUDIT.md, DATABASE_LEDGER_MAP.md, PUBLIC_BASELI
 Only docs/gate0/ on audit/gate0-v11 is updated. Main source, public/auth pages, production Worker, D1, balances, ledger, sessions, users, rounds and settlements remain unchanged.
 
 Gate 0 remains NO-GO. Next exact item: add isolated synthetic A/B ownership and resource-ID tampering tests for wallet/balance, transactions/ledger, profile, positions, and remaining protected resources; then capture public HTTP/screenshots and verify D1 restore plus Worker rollback evidence when those direct paths are available.
+
+
+## Execution #5 — 2026-12-11T07:28:58+07:00 (Asia/Jakarta)
+
+**Authoritative package**
+- Library path: `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`
+- Original filename: `BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip`
+- SHA-256: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`
+- ZIP integrity/listing verified again this run; archive SHA matched.
+
+**Current identity**
+- Main: `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`.
+- Audit branch: `audit/gate0-v11`; Gate 0 documentation refreshed in this execution.
+- Existing QA PR: [#31](https://github.com/aryaandrayugabali01-hue/bin/pull/31), branch `qa/gate0-local-d1-migration-check`; remains open/unmerged.
+- Production Worker: `biner`; deployment `37de8b00-b381-4313-b99f-d1671c47bffd`; version `921bb7a3-0e26-43e5-8f6b-85911d1364c7`, version 64, 100% traffic.
+- Custom domain `biner.my.id` enabled. Active bindings: Admin username/password, Google client ID/secret, D1 `DB`; no Owner credential/bootstrap binding names.
+- D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+
+**Measurable work**
+1. Re-read current main Worker source and current production D1 schema/row counts.
+2. Recorded 21 SQLite tables (18 application tables), 22 migrations through `0022_dipay_qris_invoices.sql`, no Koin/round/winrate/policy/batch table names, no Owner account/owner_guard row, 18 wallet rows with zero available/locked totals, and zero ledger/positions/deposit/withdrawal/exchange/notification/MOU/idempotency rows. All SQL was SELECT-only; all returned `rows_written=0`, `changes=0`, `changed_db=false`.
+3. Discovered and documented real production screenshots in PR #31: home at 360/390/430 mobile and 1440 desktop, privacy and terms at 390 mobile, plus three login-entry captures. Screenshot files have Git blob IDs, but byte SHA-256 is still unknown. The PR's route smoke suite tests in-process Worker responses, not live production HTTP.
+4. Verified PR #31 CI run #343: 379/379 tests passed, all existing migrations applied to isolated local D1, and deploy job skipped.
+5. Added isolated synthetic A/B tests for wallet, transaction/ledger history, positions, profile and MOU to PR #31. First run #344 returned 383/384; the single assertion failure was corrected because transaction history legitimately includes both the user's position row and ledger row. Correction commit: `e75a44d44501e1c1415d052e1bdb2ad1562039c3`. Follow-up CI for this commit is not yet observed.
+6. Updated `PUBLIC_BASELINE.md`, `AUTH_ISOLATION_AUDIT.md`, `API_INVENTORY.md`, `DATABASE_LEDGER_MAP.md`, `QA_RELEASE_BASELINE.md`, `GATE0_DECISION.md`, and this progress ledger on the existing audit branch.
+
+**Tests and release evidence**
+- Main CI run #319: 370/370 passed on main SHA `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`.
+- PR #31 CI #343: 379/379 passed; local D1 migration step passed; production deployment skipped.
+- PR #31 CI #344: 383/384; one A/B fixture expectation fixed in commit `e75a44d44501e1c1415d052e1bdb2ad1562039c3`; recheck pending.
+- Production public HTTP smoke and screenshot byte SHA-256 remain unknown.
+- D1 restore and Worker rollback drill remain unknown.
+
+**Production safety**
+- Public pages/auth source: unchanged.
+- Main branch: unchanged.
+- Production Worker/deployment: unchanged.
+- Production D1/schema/data: unchanged.
+- Balances, ledger, rounds, settlements and user accounts: unchanged.
+- No production migration, DDL, DML, seed or provisioning executed.
+
+**Decision:** Gate 0 remains **NO-GO**. The next concrete item is to verify CI for corrected commit `e75a44d44501e1c1415d052e1bdb2ad1562039c3`; then close remaining A/B resource families and complete D1 restore/Worker rollback evidence. Continue public HTTP/screenshot SHA-256 verification as network access permits.
