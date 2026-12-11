@@ -350,3 +350,13 @@ The current `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485` was queried u
 All five successful query calls returned `rows_written=0`, `changes=0`, `changed_db=false`. No user-level or personal data was selected. These observations reconfirm the legacy production state; they do not create or imply a Koin balance model.
 
 **Koin status remains VERIFIED ABSENT:** no Koin balance/ledger/reservation, round, policy, batch, snapshot, or settlement tables were found in the current production catalog. The legacy wallet/ledger units and semantics are not reusable as the final Koin cents contract without the post-Gate-0 architecture and migration work.
+
+
+## Non-production migration collision — 2026-12-11T15:37:07+07:00
+
+Repository branch inspection found three different, unmerged migration files all numbered `0023`:
+- PR #33: `0023_koin_core.sql` (blob `f56bd11465e71bd69974c69dad7f8b539237c5d3`), Koin tables `koin_wallets`, `koin_ledger`, `koin_policy_versions`, `koin_policy_audit`, `koin_batches`, `koin_rounds`.
+- PR #34: `0023_koin_engine.sql` (blob `15fd14f18059c40dbc26c82b421bc23d6a193d89`), Koin tables `koin_accounts`, `koin_policies`, `koin_policy_audit`, `koin_batches`, `koin_rounds`, `koin_ledger`.
+- PR #35: `0023_koin_engine_winrate.sql` (blob `3c34e02fcd338e2c505d3e34cd9c9cb0ce82135d`), Koin tables `coin_accounts`, `coin_ledger`, `winrate_policy_versions`, `winrate_policy_audit`, `koin_batches`, `koin_rounds`, `coin_idempotency`.
+
+These are mutually incompatible migration contracts and all branches are unmerged. The production D1 remains at 22 applied migrations with latest `0022_dipay_qris_invoices.sql`; no Koin table or migration 0023 exists in production. No migration was run against production. The conflict is a release blocker and must be resolved into one final migration sequence only after Gate 0 GO.
