@@ -194,18 +194,18 @@ test('Koin engine D1-local integration: reservation, snapshot, settlement, batch
 
   const globalBatch = await call('/api/admin/winrate/global', {
     cookie: cookies.admin, method: 'PUT', idem: 'admin-global-policy-v003',
-    body: { targetWinrate: 50, distributionMode: 'BATCH_QUOTA', batchSize: 4, reason: 'Integration test starts exact four-round batches.' }
+    body: { targetWinrate: 55, distributionMode: 'BATCH_QUOTA', batchSize: 10, reason: 'Integration test starts exact four-round batches.' }
   });
   assertOk(globalBatch, 201);
   const userBatch = await call('/api/admin/winrate/users/' + ids.a, {
     cookie: cookies.admin, method: 'PUT', idem: 'admin-user-a-policy-v002',
-    body: { targetWinrate: 50, enabled: true, reason: 'Player A uses a separate per-user batch scope.' }
+    body: { targetWinrate: 55, enabled: true, reason: 'Player A uses a separate per-user batch scope.' }
   });
   assertOk(userBatch, 201);
 
   const createBatch = async (userCookie, prefix, symbol) => {
     const rows=[];
-    for(let i=0;i<4;i++) rows.push(await call('/api/koin/rounds', {
+    for(let i=0;i<10;i++) rows.push(await call('/api/koin/rounds', {
       cookie: userCookie, method: 'POST', idem: prefix + '-round-' + String(i+1).padStart(2,'0') + '-key',
       body: { symbol, direction: i%2?'TURUN':'NAIK', amount: '1', durationSeconds: 1 }
     }));
@@ -228,8 +228,8 @@ test('Koin engine D1-local integration: reservation, snapshot, settlement, batch
   const outcomesA=await Promise.all(idsA.map(id=>call('/api/koin/rounds/'+id,{cookie:cookies.a})));
   const outcomesB=await Promise.all(idsB.map(id=>call('/api/koin/rounds/'+id,{cookie:cookies.b})));
   outcomesA.forEach(r=>assertOk(r)); outcomesB.forEach(r=>assertOk(r));
-  assert.equal(outcomesA.filter(r=>r.data.round.outcome==='MENANG').length,2,'Per User batch has exact rounded quota');
-  assert.equal(outcomesB.filter(r=>r.data.round.outcome==='MENANG').length,2,'Global batch has exact rounded quota');
+  assert.equal(outcomesA.filter(r=>r.data.round.outcome==='MENANG').length,6,'Per User batch rounds 5.5 wins up to 6 and records the remainder');
+  assert.equal(outcomesB.filter(r=>r.data.round.outcome==='MENANG').length,6,'Global batch rounds 5.5 wins up to 6 and records the remainder');
 
   const paused = await call('/api/admin/winrate/global', {
     cookie: cookies.admin, method: 'PUT', idem: 'admin-global-policy-v004',
