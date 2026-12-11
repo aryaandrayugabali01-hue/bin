@@ -570,3 +570,14 @@ Account-wide Cloudflare Observability contains multiple Workers. `nexustrade.web
 7. Koin APIs, round lifecycle, policy, settlement and data schema are absent in production source/schema.
 
 **Change boundary:** only audit reports and public screenshot evidence are changed on `audit/gate0-v11`. No public/auth application source, main, production Worker/version/traffic, D1 schema/data, balances, ledger, rounds, settlements, users, sessions or secrets changed. D1 reads were SELECT-only; `rows_written=0`; `changed_db=false`. No migration, provisioning, restore, rollback or production deployment.
+
+
+# Gate 0 CORS decision update — 2026-12-11T14:08:40+07:00
+
+CORS diagnosis has improved but remains a security-critical partial:
+- src/index.js lines 62–68 confirms no OPTIONS branch and no Access-Control-Allow-* response headers; CORS_HEADERS contains only security headers.
+- The existing UI uses same-origin API calls; Biner-scoped telemetry has not identified another verified external client.
+- Zone Browser Check is enabled, security level medium; no custom request firewall or response-header transform entrypoint exists in inspected zone rulesets; the rate-limit entrypoint is only leaked-credential blocking.
+- OPTIONS /api/health returned 403 in a prior probe. Firewall Events access is unavailable, so Browser Check cannot yet be causally linked to this response.
+
+Decision: keep CORS/preflight as BELUM DIKETAHUI at edge/action level. No unrequested CORS policy or security bypass is added. Gate 0 remains NO-GO because Owner readiness, complete external caller ownership and operational recovery remain unresolved.
