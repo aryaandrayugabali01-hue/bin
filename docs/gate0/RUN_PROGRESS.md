@@ -1079,3 +1079,32 @@ Gate 0 remains **NO-GO**. Next task: close the remaining source-level API matrix
 - Evidence refresh commit: `7ec801a2ba8f153b136f6a5a7c2a0b6068740f89`.
 - Commit updates the eight Gate 0 documents listed above and changes no application source/test/workflow/public/auth file.
 - This ledger confirmation is being committed separately so the evidence commit SHA is permanently recorded in the progress file.
+
+
+## Run 5 — 2026-12-11T18:23:30+07:00
+
+### Task ledger
+- **T5-01 — Reopen and verify authoritative ZIP:** PASS. SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP integrity PASS; manifest 64/64 verified, 0 mismatch, 0 missing.
+- **T5-02 — Recheck current repository/deployment identity:** PASS. Main `1f05f2d08072441ac14f5890cfcab4c39efcd66b`; audit branch `audit/gate0-v11`; active Worker version ID `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5`, deployment ID `96b26110-9432-4d9d-915b-2e7193fd9c54`, traffic 100%.
+- **T5-03 — Recheck production D1 read-only:** PASS. Six SELECT-only steps; latest migration 0022; 1 Admin/3 Member; owner_guard 0; 18 legacy wallets; 0 legacy ledger; 0 positions/deposit/withdrawal/exchange/notifications; no Koin/round/Winrate/policy/batch tables. Every query `rows_written=0`; `changed_db=false`.
+- **T5-04 — Audit candidate PR #38 API/outcome/recovery:** COMPLETE AS AUDIT. Candidate head `b9575c768666fb94d149fe067396bb511c6ba9da`; route list and session-derived ownership mapped. Critical defect found: `RECONCILIATION_REQUIRED` rounds are excluded from the due-round sweep and no Owner recovery route exists.
+- **T5-05 — Revalidate candidate CI:** FAIL reproduced from run #470 `48757417640`. Local migration through 0023 and provisioning/immutable-ledger checks pass; `npm test` is 385/388. Two assertions are stale against the final ZIP; one failure identifies the missing exact Member disclosure. Deploy job skipped.
+- **T5-06 — Market Reference source audit:** COMPLETE AS AUDIT. Current main provider order, cache TTL/stale window, timeouts, supported symbols and interval mapping recorded. Required XAU/USD, EUR/USD and 30m are not supported by current chart contract; Koin Arena still uses a placeholder.
+- **T5-07 — Public active-deployment refresh:** BLOCKED. Web reader cannot retrieve the domain and container DNS cannot resolve it; no fresh HTTP status or screenshot is claimed.
+
+### Files updated on `audit/gate0-v11`
+- `docs/gate0/GATE0_BASELINE.md` — commit `4de299379cef90b1bd97aa9581cf04bc12309997`
+- `docs/gate0/FRONTEND_ROUTE_MAP.md` — commit `441ff821a59995bb63c58a635169ad241f4a25df`
+- `docs/gate0/API_INVENTORY.md` — commit `668a8b5bb707d5fc670307b1698d34eb01175f0c`
+- `docs/gate0/OUTCOME_ADMIN_AUDIT.md` — commit `a519e6684d60245ea54d0843852067f1b79ba6c0`
+- `docs/gate0/MARKET_REFERENCE_AUDIT.md` — commit `8a29d1d8fed92cb98c8c0a9800934635a09e3865`
+- `docs/gate0/AUTH_ISOLATION_AUDIT.md` — commit `f8bbc3a27d7dc6590ac00faaa0b9ade56f283e62`
+- `docs/gate0/QA_RELEASE_BASELINE.md` — commit `684f66b4757671f55b07efa702c55abbfed852c5`
+- `docs/gate0/GATE0_DECISION.md` — commit `fe18ecaee61163919c2943856f7f80cda8304a70`
+- `docs/gate0/PUBLIC_BASELINE.md` — commit `6d7e82d474635d8e10be90308e2719fffa5a5e83`
+
+### Safety and next task
+- Only Gate 0 documentation changed on the audit branch. No application source, tests, workflow, public/auth asset or production resource changed.
+- Public pages, auth, Worker production, D1 production, balances, ledger, rounds, settlements, users, sessions and secrets: **NOT CHANGED**.
+- **Next exact checklist item:** Gate 0 item 2 — refresh every public route and capture same-viewport screenshots against the active Worker deployment. Current network/browser access is blocked; resume this first when access is available, then close the remaining API external-consumer/CORS/rate-limit matrix.
+- Gate 0 decision remains **NO-GO**. Do not begin Koin round/ledger/schema/provisioning implementation until all critical evidence is complete and the matrix becomes GO.
