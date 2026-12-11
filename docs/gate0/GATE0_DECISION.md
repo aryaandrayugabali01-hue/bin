@@ -215,7 +215,7 @@ New verified evidence:
 | Frontend 9-screen route/data/state map | PARTIAL; source UI scaffolding exists, Koin runtime data contracts absent |
 | Legacy Member A/B isolation | PASS for tested synthetic wallet/transaction/position/profile/MOU/notification slices |
 | Complete account isolation | NO-GO: no Koin resources; Admin/Owner target-resource matrix and live production checks incomplete |
-| Owner provisioning/auth | NO-GO: no Owner user/owner_guard, missing binding names, bootstrap cookie-path mismatch |
+| Owner provisioning/auth | NO-GO: bootstrap cookie-path fix proposed in PR #32 and CI passes, but PR unmerged and Owner/bootstrap secret configuration remains unverified |
 | Koin database/API/round lifecycle | NO-GO: no active Koin schema or endpoints |
 | Admin Global/Per User outcome engine | NO-GO: no active server-side policy/outcome/snapshot implementation |
 | Market Reference compatibility | PARTIAL/NO-GO: direct XAU/USD, EUR/USD and 30m missing |
@@ -232,3 +232,10 @@ The new external GET-only smoke evidence changes the public transport sub-item f
 This does not make the complete public baseline GO: `/mou/:uuid`, every static asset, legal desktop captures, full viewport/DPR/browser metadata and pixel comparison remain incomplete. Login URLs returning HTTP 200 confirm shell delivery only, not successful authentication.
 
 The validation job on the same run passed 384/384 tests and local D1 migrations; production deployment was skipped. Overall Gate 0 remains **NO-GO** because Koin persistence/API/outcome, Owner readiness, full ownership matrix, and restore/rollback drills remain critical blockers.
+
+
+## Owner bootstrap remediation update — 2026-12-11T09:31+07:00
+
+The route/session mismatch has been reproduced and a minimal non-production fix with isolated runtime tests is proposed in draft PR #32. GitHub Actions run #353 passed validation; production deployment was skipped. This removes the source-level bootstrap cookie mismatch from the open-code findings once the PR is merged, but does not establish production readiness: the Owner credential/bootstrap secrets are still unverified, the PR is unmerged, and no production Owner account/session was created. Therefore the Owner provisioning decision remains NO-GO until configuration and QA evidence exist.
+
+Overall Gate 0 remains **NO-GO**. The PR does not implement Koin persistence/API/outcome or close the remaining public visual, complete ownership, D1 restore, and Worker rollback requirements.
