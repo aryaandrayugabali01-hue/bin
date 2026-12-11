@@ -957,3 +957,11 @@ Verified the complete audit branch tree: no `baseline/` directory or production 
 - Confirmed `calculateWinQuota` rounds the batch count but the PR #35 migration has no explicit persisted rounding-remainder field; its batch table stores win/loss quotas and used counts.
 - Corrected the exact PR #33 source blob reference in `OUTCOME_ADMIN_AUDIT.md` to `95b3a08c5318dd2a3d19d502da2025f43312d9b2`.
 - Branch head after the correction commits: `b4efa86bced4ff0611c4d0b0c9aed82278ef65b8`. No production code or data changed.
+
+
+### Addendum — Terms mobile capture and live route status — 2026-12-11T15:37:07+07:00
+
+- The Chrome 152 Terms mobile screenshot retry succeeded and was stored as `docs/gate0/evidence/public/terms-mobile-390x844-chrome152.jpeg.base64`; decoded JPEG is 390×844, 25,888 bytes, SHA-256 `c2c0dcd0193dcdb186d13f59110405a32cfea88bc08fcafb2a491b59e0bb28ab`.
+- Fresh Browser Rendering content verification for `/terms-of-service` returned HTTP 200, title `Syarat dan Ketentuan | BINER`, HTML length 19,794 characters.
+- Updated `PUBLIC_BASELINE.md` with the capture, hash and live Terms status. The previous 429 was transient for screenshot capture; no retry was made before the 10-second interval.
+- Production source, Worker, D1 and public content remain unchanged.
