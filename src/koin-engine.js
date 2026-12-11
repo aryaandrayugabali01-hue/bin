@@ -327,7 +327,7 @@ async function savePolicy(env, user, request, modeOverride = null) {
   const effectiveUntil = parseEffectiveDate(body.effectiveUntil, null);
   if (effectiveUntil && effectiveUntil <= effectiveFrom) return apiFail('Waktu akhir harus setelah waktu mulai.', 400, 'INVALID_EFFECTIVE_WINDOW');
   const operation = 'koin-winrate-policy';
-  const payload = { scope, targetUserId, targetBps, distributionMode, batchSize, enabled, effectiveFrom, effectiveUntil, reason };
+  const payload = { scope, targetUserId, targetBps, distributionMode, batchSize, enabled, effectiveFromInput: body.effectiveFrom ?? null, effectiveUntilInput: body.effectiveUntil ?? null, reason };
   const ticket = await beginIdempotency(env, user.id, operation, request, payload);
   if (ticket.replay) return ticket.replay;
   const whereTarget = scope === 'GLOBAL' ? "scope='GLOBAL' AND target_user_id IS NULL" : "scope='PER_USER' AND target_user_id=?";
@@ -398,7 +398,7 @@ async function pauseGlobal(env, user, request) {
       distributionMode: previous.distribution_mode,
       batchSize: previous.batch_size,
       enabled: !(body.paused === true || String(body.paused).toLowerCase() === 'true'),
-      effectiveFrom: body.effectiveFrom || new Date().toISOString(),
+      effectiveFrom: body.effectiveFrom ?? null,
       effectiveUntil: body.effectiveUntil ?? null,
       reason: body.reason
     })
@@ -448,6 +448,8 @@ export async function handleKoinApi(request, env, user) {
     }
     return null;
   } catch (error) {
-    return apiFail(error.message || 'Permintaan Koin gagal.', Number(error.status) || 500, error.code || 'KOIN_ENGINE_FAILED');
+    const status = Number(error.status) || 500;
+    if (status >= 500) console.error('Koin API failure', error?.stack || error);
+    return apiFail(status >= 500 ? 'Terjadi kesalahan server.' : error.message || 'Permintaan Koin gagal.', status, error.code || 'KOIN_ENGINE_FAILED');
   }
 }
