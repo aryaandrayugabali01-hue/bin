@@ -113,7 +113,7 @@ function requestKey(request){
  return key;
 }
 async function makeBatch(env,policy){
- const scopeKey=policy.scope==='PER_USER'?policy.targetUserId:'GLOBAL';
+ const scopeKey=policy.scope==='PER_USER'?'PER_USER:'+policy.targetUserId+':GLOBAL:'+policy.globalVersion:'GLOBAL';
  await env.DB.prepare('INSERT OR IGNORE INTO koin_batch_counters(scope,scope_key,policy_version,next_batch_no,carried_remainder_bps) VALUES(?,?,?,0,0)')
   .bind(policy.scope,scopeKey,policy.version).run();
  for(let attempt=0;attempt<5;attempt++){
@@ -138,7 +138,7 @@ async function makeBatch(env,policy){
  throw problem('Batch sedang dibuat oleh proses lain. Permintaan ronde belum diproses; coba lagi dengan Idempotency-Key baru.',409,'KOIN_BATCH_CONCURRENCY');
 }
 async function findBatch(env,policy){
- const key=policy.scope==='PER_USER'?policy.targetUserId:'GLOBAL';
+ const key=policy.scope==='PER_USER'?'PER_USER:'+policy.targetUserId+':GLOBAL:'+policy.globalVersion:'GLOBAL';
  const query=()=>env.DB.prepare("SELECT id FROM koin_policy_batches WHERE scope=? AND scope_key=? AND policy_version=? AND status='OPEN' AND used_count<batch_size ORDER BY batch_no DESC LIMIT 1").bind(policy.scope,key,policy.version).first();
  const row=await query();if(row)return row.id;
  try{return await makeBatch(env,policy);}catch(error){const concurrent=await query();if(concurrent)return concurrent.id;throw error;}
@@ -148,6 +148,9 @@ async function createRound(request,env,user){
  const body=await request.json().catch(()=>{throw problem('Format data ronde tidak valid.',400,'INVALID_JSON')});
  const key=requestKey(request),symbol=String(body.symbol||'').trim().toUpperCase(),direction=String(body.direction||'').trim().toUpperCase();
  const duration=Number(body.durationSeconds),stake=parseCoinUnits(body.amount);
+ const requestHash=await digest(JSON.stringify({symbol:symbol,direction:direction,duration:duration,stake:stake}));
+ const old=await env.DB.prepare('SELECT * FROM koin_rounds WHERE user_id=? AND request_key=? LIMIT 1').bind(user.id,key).first();
+ if(old){if(old.request_hash!==requestHash)throw problem('Idempotency-Key dipakai untuk data berbeda.',409,'IDEMPOTENCY_KEY_REUSED');return json({ok:true,replayed:true,round:serialRound(old)});}
  const cfg=await settings(env);let durations=[],symbols=[];
  try{durations=JSON.parse(cfg&&cfg.allowed_durations_json||'[]')}catch{}
  try{symbols=JSON.parse(cfg&&cfg.allowed_symbols_json||'[]')}catch{}
@@ -155,9 +158,6 @@ async function createRound(request,env,user){
  if(!durations.includes(duration))throw problem('Durasi ronde tidak tersedia.',400,'INVALID_KOIN_DURATION');
  if(!Array.isArray(symbols)||symbols.length===0||!symbols.includes(symbol))throw problem('Grafik referensi belum dikonfigurasi Owner.',409,'KOIN_SYMBOL_NOT_CONFIGURED');
  if(direction!=='NAIK'&&direction!=='TURUN')throw problem('Arah harus NAIK atau TURUN.',400,'INVALID_KOIN_DIRECTION');
- const requestHash=await digest(JSON.stringify({symbol:symbol,direction:direction,duration:duration,stake:stake}));
- const old=await env.DB.prepare('SELECT * FROM koin_rounds WHERE user_id=? AND request_key=? LIMIT 1').bind(user.id,key).first();
- if(old){if(old.request_hash!==requestHash)throw problem('Idempotency-Key dipakai untuk data berbeda.',409,'IDEMPOTENCY_KEY_REUSED');return json({ok:true,replayed:true,round:serialRound(old)});}
  const now=new Date().toISOString(),resolved=await resolvePolicy(env,user.id,now);
  if(!resolved.available)throw problem('Policy Winrate Global belum aktif atau sedang dijeda.',409,resolved.reason||'KOIN_POLICY_UNAVAILABLE');
  const policy=Object.assign({},resolved,{targetUserId:user.id});
@@ -237,13 +237,14 @@ async function summary(env,user){
   env.DB.prepare('SELECT available_units,reserved_units FROM koin_wallets WHERE user_id=?').bind(user.id).first(),
   env.DB.prepare("SELECT COUNT(*) AS total,SUM(CASE WHEN outcome='MENANG' THEN 1 ELSE 0 END) AS wins,SUM(CASE WHEN outcome='KALAH' THEN 1 ELSE 0 END) AS losses,SUM(CASE WHEN status='ACTIVE' THEN 1 ELSE 0 END) AS active FROM koin_rounds WHERE user_id=?").bind(user.id).first(),
   env.DB.prepare('SELECT * FROM koin_rounds WHERE user_id=? ORDER BY created_at DESC LIMIT 20').bind(user.id).all(),
-  settings(env),resolvePolicy(env,user.id,new Date().toISOString())
+  settings(env),resolvePolicy(env,user.id,new Date().toISOString()),
+  env.DB.prepare('SELECT event_type,available_delta,reserved_delta,note,created_at FROM koin_ledger WHERE user_id=? ORDER BY created_at DESC LIMIT 50').bind(user.id).all()
  ]);
  const wallet=serialWallet(data[0]),agg=data[1]||{},cfg=data[3]||{};
  let durations=[],symbols=SYMBOLS.slice();try{durations=JSON.parse(cfg.allowed_durations_json||'[]')}catch{}try{symbols=JSON.parse(cfg.allowed_symbols_json||JSON.stringify(SYMBOLS))}catch{}
  const played=Number(agg.wins||0)+Number(agg.losses||0);
  return json({ok:true,wallet,stats:{totalRounds:Number(agg.total||0),wins:Number(agg.wins||0),losses:Number(agg.losses||0),activeRounds:Number(agg.active||0),winrateActual:played?Number(agg.wins||0)/played*100:null},
-  policy:data[4].available?{configured:true,scope:data[4].scope,targetBps:data[4].targetBps,target:percentFromBps(data[4].targetBps),version:data[4].version,mode:data[4].mode,effectiveAt:data[4].effectiveAt}:{configured:false,reason:data[4].reason},
+  policy:data[4].available?{configured:true,scope:data[4].scope,source:data[4].scope,targetBps:data[4].targetBps,targetWinrate:percentFromBps(data[4].targetBps),target:percentFromBps(data[4].targetBps),version:data[4].version,globalVersion:data[4].globalVersion,userVersion:data[4].userVersion,mode:data[4].mode,effectiveAt:data[4].effectiveAt}:{configured:false,reason:data[4].reason},
   settings:{allowedDurations:Array.isArray(durations)?durations:[],allowedSymbols:Array.isArray(symbols)?symbols:[]},rounds:(data[2].results||[]).map(serialRound),ledger:(data[5].results||[]).map(x=>({eventType:x.event_type,availableDelta:formatCoinUnits(x.available_delta),reservedDelta:formatCoinUnits(x.reserved_delta),note:x.note,createdAt:x.created_at}))});
 }
 function serializePolicy(row){return {id:row.id,scope:row.scope,userId:row.target_user_id||null,targetWinrate:percentFromBps(row.target_bps),targetBps:Number(row.target_bps),distributionMode:row.distribution_mode,batchSize:row.batch_size==null?null:Number(row.batch_size),scheduleType:row.schedule_type,effectiveAt:row.effective_at,expiresAt:row.expires_at,status:row.status,version:Number(row.version),reason:row.reason,createdAt:row.created_at};}
@@ -256,8 +257,8 @@ async function updatePolicy(request,env,admin){
  if(scope==='PER_USER'&&!await env.DB.prepare("SELECT id FROM users WHERE id=? AND role='user' AND status='ACTIVE' AND is_verified=1").bind(userId).first())throw problem('Per User hanya dapat diberikan kepada Member aktif yang sudah terverifikasi.',404,'KOIN_TARGET_USER_NOT_VERIFIED');
  const bps=bpsFromPercent(body.targetWinrate),reason=String(body.reason||'').trim();
  if(reason.length<5||reason.length>500)throw problem('Alasan perubahan wajib 5–500 karakter.',400,'POLICY_REASON_REQUIRED');
- const now=new Date().toISOString(),effective=validDate(body.effectiveAt||now),expires=body.expiresAt?validDate(body.expiresAt):null;
- if(!effective||(expires&&expires<=effective))throw problem('Waktu efektif tidak valid.',400,'INVALID_POLICY_TIME');
+ const now=new Date().toISOString(),requestedEffective=body.effectiveAt?validDate(body.effectiveAt):null,effective=requestedEffective||now,expires=body.expiresAt?validDate(body.expiresAt):null;
+ if((body.effectiveAt&&!requestedEffective)||(body.expiresAt&&!expires)||(expires&&expires<=effective))throw problem('Waktu efektif tidak valid.',400,'INVALID_POLICY_TIME');
  let mode='INHERIT',batchSize=null,schedule='INHERIT',status=String(body.status||'ACTIVE').toUpperCase();
  if(scope==='GLOBAL'){
   mode=String(body.distributionMode||'PROBABILITY').toUpperCase();batchSize=mode==='BATCH_QUOTA'?Number(body.batchSize):null;
@@ -271,7 +272,7 @@ async function updatePolicy(request,env,admin){
   if(!global)throw problem('Policy Global harus dibuat sebelum override Per User.',409,'GLOBAL_POLICY_REQUIRED');
   if(status==='ACTIVE'&&global.status!=='ACTIVE')throw problem('Policy Per User tidak dapat aktif ketika Global sedang dijeda atau dinonaktifkan.',409,'GLOBAL_POLICY_REQUIRED');
  }
- const hash=await digest(JSON.stringify({scope:scope,scopeKey:scopeKey,bps:bps,status:status,mode:mode,batchSize:batchSize,schedule:schedule,effective:effective,expires:expires,reason:reason}));
+ const hash=await digest(JSON.stringify({scope:scope,scopeKey:scopeKey,bps:bps,status:status,mode:mode,batchSize:batchSize,schedule:schedule,effective:requestedEffective,expires:expires,reason:reason}));
  const old=await env.DB.prepare('SELECT * FROM koin_winrate_policies WHERE scope=? AND scope_key=? AND idempotency_key=?').bind(scope,scopeKey,key).first();
  if(old){if(old.request_hash!==hash)throw problem('Idempotency-Key sudah dipakai untuk policy berbeda.',409,'IDEMPOTENCY_KEY_REUSED');return json({ok:true,replayed:true,policy:serializePolicy(old)});}
  if(scope==='PER_USER'){const g=await latestPolicy(env,'GLOBAL','GLOBAL',now);mode='INHERIT';batchSize=null;schedule='INHERIT';}
@@ -340,7 +341,7 @@ async function ownerProvision(request,env,owner){
   env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) SELECT ?,?,'KOIN_ALLOCATION_GRANTED','KOIN_WALLET',?,? WHERE EXISTS(SELECT 1 FROM koin_ledger WHERE id=?)")
    .bind(uuid(),owner.id,userId,JSON.stringify({amount:formatCoinUnits(amount),reason:reason}),id)
  ]);
- if(!(rows[1]?.meta?.changes>0))throw problem('Alokasi Koin gagal dicatat.',500,'KOIN_ALLOCATION_COMMIT_FAILED');
+ if(!(rows[0]?.meta?.changes>0)||!(rows[1]?.meta?.changes>0))throw problem('Alokasi Koin gagal dicatat. Saldo tidak boleh berubah tanpa ledger.',409,'KOIN_ALLOCATION_COMMIT_FAILED');
  return json({ok:true,ledgerId:id,amount:formatCoinUnits(amount)},201);
 }
 async function settleOne(env,id,now){
@@ -374,7 +375,7 @@ export async function settleDueRounds(env,limit,userId){
 }
 async function memberRoutes(request,env,user,path,method,url){
  if(user.role!=='user')return fail('Endpoint Koin Member hanya untuk akun pemain.',403,'KOIN_MEMBER_ROLE_REQUIRED');
- if(path==='/api/koin/summary'&&method==='GET')return json(await summary(env,user));
+ if(path==='/api/koin/summary'&&method==='GET')return await summary(env,user);
  if(path==='/api/koin/rounds'&&method==='GET')return await listRounds(env,user.id,url);
  if(path==='/api/koin/rounds'&&method==='POST'){
   try{return await createRound(request,env,user)}catch(e){return fail(e.message||'Ronde belum dapat dibuat.',e.status||500,e.code||'KOIN_ROUND_FAILED')}
@@ -389,7 +390,7 @@ async function memberRoutes(request,env,user,path,method,url){
  }
  if(path==='/api/koin/policy'&&method==='GET'){
   const p=await resolvePolicy(env,user.id,new Date().toISOString());
-  return json({ok:true,policy:p.available?{scope:p.scope,targetWinrate:percentFromBps(p.targetBps),version:p.version,mode:p.mode}:{configured:false,reason:p.reason}});
+  return json({ok:true,policy:p.available?{scope:p.scope,source:p.scope,targetWinrate:percentFromBps(p.targetBps),targetBps:p.targetBps,version:p.version,globalVersion:p.globalVersion,userVersion:p.userVersion,mode:p.mode,effectiveAt:p.effectiveAt}:{configured:false,reason:p.reason}});
  }
  return fail('Endpoint Koin Member tidak ditemukan.',404,'NOT_FOUND');
 }
@@ -534,13 +535,13 @@ async function ownerRoutes(request,env,owner,path,method){
    if(old){if(Number(old.amount_units)!==amount)throw problem('Idempotency-Key dipakai untuk alokasi berbeda.',409,'IDEMPOTENCY_KEY_REUSED');return json({ok:true,replayed:true,ledgerId:old.id})}
    await ensureWallet(env,userId);const id=uuid(),now=new Date().toISOString();
    const rows=await env.DB.batch([
-    env.DB.prepare('UPDATE koin_wallets SET available_units=available_units+?,updated_at=? WHERE user_id=?').bind(amount,now,userId),
+    env.DB.prepare('UPDATE koin_wallets SET available_units=available_units+?,updated_at=? WHERE user_id=? AND available_units+reserved_units<=9007199254740991-?').bind(amount,now,userId,amount),
     env.DB.prepare("INSERT INTO koin_ledger(id,user_id,event_type,amount_units,available_delta,reserved_delta,reference_type,reference_id,idempotency_key,actor_user_id,note,metadata_json) SELECT ?,?,'ALLOCATION',?,?,0,'ALLOCATION',?,?,?,?,? WHERE changes()=1")
      .bind(id,userId,amount,amount,id,idem,owner.id,reason,JSON.stringify({source:'OWNER',requestId:key})),
     env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) SELECT ?,?,'KOIN_ALLOCATION_GRANTED','KOIN_WALLET',?,? WHERE EXISTS(SELECT 1 FROM koin_ledger WHERE id=?)")
      .bind(uuid(),owner.id,userId,JSON.stringify({amount:formatCoinUnits(amount),reason:reason}),id)
    ]);
-   if(!(rows[1]?.meta?.changes>0))throw problem('Alokasi Koin gagal dicatat.',500,'KOIN_ALLOCATION_COMMIT_FAILED');
+   if(!(rows[0]?.meta?.changes>0)||!(rows[1]?.meta?.changes>0))throw problem('Alokasi Koin gagal dicatat. Saldo tidak boleh berubah tanpa ledger.',409,'KOIN_ALLOCATION_COMMIT_FAILED');
    return json({ok:true,ledgerId:id,amount:formatCoinUnits(amount)},201);
   }catch(e){return fail(e.message||'Alokasi gagal.',e.status||500,e.code||'KOIN_ALLOCATION_FAILED')}
  }
