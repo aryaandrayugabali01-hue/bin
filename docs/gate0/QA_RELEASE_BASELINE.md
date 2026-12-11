@@ -282,3 +282,15 @@ The previous Worker version 63 is b8707b65-e8ee-405e-8ebd-bbd156706029. A rollba
     npx wrangler rollback b8707b65-e8ee-405e-8ebd-bbd156706029 --name biner
 
 Cloudflare documents that rollback creates a new deployment with the selected version at 100% traffic and does not roll back D1/storage state. Before any future release rollback, compare old Worker code against the current D1 schema/data and confirm static assets/API compatibility. All 22 production migrations, including 0022, were applied before version 63 was created, but data compatibility has not been tested. No rollback command was run. References: Cloudflare D1 export/import docs https://developers.cloudflare.com/d1/best-practices/import-export-data/ and Worker rollback docs https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/.
+
+
+## Final live-state verification — 2026-12-11T11:37:42+07:00
+
+After PR #32 run #48714344758 completed, a fresh read-only check confirmed:
+- Main SHA remains db34a2608b48de7ac52a9d8d8c442a1dfd12feb1.
+- Active Worker deployment remains 37de8b00-b381-4313-b99f-d1671c47bffd, version 64 921bb7a3-0e26-43e5-8f6b-85911d1364c7 at 100%.
+- Production D1 remains at 22 migrations, 4 users, 18 legacy wallet rows, 0 ledger rows and 0 owner_guard rows; rows_written=0, changes=0, changed_db=false, size_after=319488.
+- PR #32 is still draft/open/unmerged at 415d8ac7c6d5d0add993fdc19d2d942e67b1ec19. Its 10-commit diff against main touches only deploy workflow, Owner bootstrap backend source and tests; no public page, UI, migration or D1 production file.
+- PR #31 remains open/unmerged at 81f0b2817b06e65c951cbd7496e6364c9459ef5f and contains the pre-Gate-0 Koin implementation/migration candidate.
+
+No production Worker, D1 schema/data, users, sessions, wallets, ledger, rounds or settlements changed.
