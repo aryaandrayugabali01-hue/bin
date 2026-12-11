@@ -197,7 +197,19 @@ async function createRound(request,env,user){
     SELECT ?,?,'KOIN_ROUND_CREATED','KOIN_ROUND',?,? WHERE EXISTS(SELECT 1 FROM koin_ledger WHERE reference_type='ROUND' AND reference_id=? AND event_type='ROUND_RESERVED')`)
    .bind(uuid(),user.id,id,JSON.stringify({policyScope:policy.scope,policyVersion:policy.version,stake:formatCoinUnits(stake)}),id)
  );
- const result=await env.DB.batch(statements);
+ let result;
+ try{
+  result=await env.DB.batch(statements);
+ }catch(batchError){
+  const replay=await env.DB.prepare('SELECT * FROM koin_rounds WHERE user_id=? AND request_key=? LIMIT 1').bind(user.id,key).first();
+  if(replay){
+   if(replay.request_hash!==requestHash)throw problem('Idempotency-Key sudah digunakan untuk permintaan ronde berbeda.',409,'IDEMPOTENCY_KEY_REUSED');
+   return json({ok:true,replayed:true,round:serialRound(replay)});
+  }
+  const currentWallet=await env.DB.prepare('SELECT available_units FROM koin_wallets WHERE user_id=?').bind(user.id).first();
+  if(!currentWallet||Number(currentWallet.available_units)<stake)throw problem('Koin tersedia tidak mencukupi.',409,'INSUFFICIENT_KOIN');
+  throw problem('Reservasi ronde gagal secara atomik. Tidak ada perubahan saldo yang dipertahankan; kirim ulang permintaan dengan kunci idempotensi yang sama.',409,'KOIN_ROUND_RECONCILIATION_REQUIRED');
+ }
  const roundResultIndex=batchId?2:1,ledgerResultIndex=batchId?4:2;
  if(!(result[0]?.meta?.changes>0)||!(result[roundResultIndex]?.meta?.changes>0)||!(result[ledgerResultIndex]?.meta?.changes>0)){
   throw problem('Reservasi Koin tidak tercatat utuh. Tidak ada ronde yang dapat digunakan.',409,'KOIN_ROUND_RECONCILIATION_REQUIRED');
@@ -534,12 +546,7 @@ async function ownerRoutes(request,env,owner,path,method){
  }
  return fail('Endpoint Owner Koin tidak ditemukan.',404,'NOT_FOUND');
 }
-export async function settleDueRounds(env,limit,userId){
- const now=new Date().toISOString(),max=Math.min(100,Math.max(1,Number(limit)||50));
- const rows=userId?await env.DB.prepare("SELECT id FROM koin_rounds WHERE status='ACTIVE' AND due_at<=? AND user_id=? ORDER BY due_at LIMIT ?").bind(now,userId,max).all()
-  :await env.DB.prepare("SELECT id FROM koin_rounds WHERE status='ACTIVE' AND due_at<=? ORDER BY due_at LIMIT ?").bind(now,max).all();
- let count=0;for(const item of rows.results||[])if(await settleOne(env,item.id,now))count++;return count;
-}
+
 export async function handleKoinApi(request,env,user,path,method){
  const url=new URL(request.url);
  if(path.startsWith('/api/admin/koin/'))return await adminRoutes(request,env,user,path,method,url);
