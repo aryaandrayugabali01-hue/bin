@@ -10,7 +10,7 @@ const MEMBER_TOKEN = 'isolated-member-session-token';
 const hash = (value) => createHash('sha256').update(value).digest('base64');
 
 class BootstrapD1 {
-  constructor({ role = 'user', ownerId = null } = {}) {
+  constructor({ role = 'user', ownerId = null, failOn = null } = {}) {
     this.user = {
       id: 'member-a',
       email: 'member-a@example.test',
@@ -21,6 +21,8 @@ class BootstrapD1 {
       created_at: new Date().toISOString()
     };
     this.ownerId = ownerId;
+    this.failOn = failOn;
+    this.lastChanges = 0;
     this.sessions = [{
       token_hash: hash(MEMBER_TOKEN),
       user_id: this.user.id,
@@ -66,38 +68,70 @@ class BootstrapD1 {
     throw new Error('Unexpected FakeD1 first() query: ' + sql);
   }
 
+  async batch(statements) {
+    const snapshot = {
+      user: { ...this.user },
+      ownerId: this.ownerId,
+      sessions: this.sessions.map(row => ({ ...row })),
+      audit: this.audit.map(row => [...row]),
+      lastChanges: this.lastChanges
+    };
+    try {
+      const results = [];
+      for (const statement of statements) results.push(await this.run(statement.sql, statement.args));
+      return results;
+    } catch (error) {
+      this.user = snapshot.user;
+      this.ownerId = snapshot.ownerId;
+      this.sessions = snapshot.sessions;
+      this.audit = snapshot.audit;
+      this.lastChanges = snapshot.lastChanges;
+      throw error;
+    }
+  }
+
   async run(sql, args) {
+    if (this.failOn === 'audit' && sql.includes('INSERT INTO audit_logs')) throw new Error('Simulated audit insert failure');
+    if (this.failOn === 'session' && sql.includes('INSERT INTO sessions')) throw new Error('Simulated Owner session insert failure');
+
+    let changes = 0;
     if (sql.includes('INSERT INTO owner_guard')) {
-      if (this.ownerId) return { meta: { changes: 0 } };
-      this.ownerId = args[0];
-      return { meta: { changes: 1 } };
-    }
-    if (sql.includes("UPDATE users SET role='owner'")) {
-      const [updatedAt, userId] = args;
-      if (this.user.id !== userId || this.user.role !== 'user' || this.user.status !== 'ACTIVE') {
-        return { meta: { changes: 0 } };
+      if (!this.ownerId) {
+        this.ownerId = args[0];
+        changes = 1;
       }
-      this.user.role = 'owner';
-      this.user.updated_at = updatedAt;
-      return { meta: { changes: 1 } };
-    }
-    if (sql.includes('DELETE FROM owner_guard')) {
-      if (this.ownerId === args[0]) {
-        this.ownerId = null;
-        return { meta: { changes: 1 } };
+    } else if (sql.includes("UPDATE users SET role='owner'")) {
+      const [updatedAt, userId, guardUserId] = args;
+      if (this.user.id === userId && this.user.role === 'user' &&
+          this.user.status === 'ACTIVE' && this.ownerId === guardUserId) {
+        this.user.role = 'owner';
+        this.user.updated_at = updatedAt;
+        changes = 1;
       }
-      return { meta: { changes: 0 } };
-    }
-    if (sql.includes('INSERT INTO sessions')) {
+    } else if (sql.includes('INSERT INTO audit_logs')) {
+      const [id, actorId, entityId, metadata] = args;
+      if (this.lastChanges === 1 && this.user.role === 'owner' && this.ownerId === this.user.id) {
+        this.audit.push([id, actorId, entityId, metadata]);
+        changes = 1;
+      }
+    } else if (sql.includes('INSERT INTO sessions')) {
       const [tokenHash, userId, expiresAt] = args;
-      this.sessions.push({ token_hash: tokenHash, user_id: userId, expires_at: expiresAt });
-      return { meta: { changes: 1 } };
+      if (this.lastChanges === 1 && this.user.role === 'owner' && this.ownerId === userId) {
+        this.sessions.push({ token_hash: tokenHash, user_id: userId, expires_at: expiresAt });
+        changes = 1;
+      }
+    } else if (sql.includes('DELETE FROM owner_guard')) {
+      const [guardUserId, userId] = args;
+      if (this.ownerId === guardUserId &&
+          !(this.user.id === userId && this.user.role === 'owner' && this.user.status === 'ACTIVE')) {
+        this.ownerId = null;
+        changes = 1;
+      }
+    } else {
+      throw new Error('Unexpected FakeD1 run() query: ' + sql);
     }
-    if (sql.includes('INSERT INTO audit_logs')) {
-      this.audit.push(args);
-      return { meta: { changes: 1 } };
-    }
-    throw new Error('Unexpected FakeD1 run() query: ' + sql);
+    this.lastChanges = changes;
+    return { meta: { changes } };
   }
 }
 
@@ -139,6 +173,36 @@ test('bootstrap accepts an authenticated Member session, promotes once, and retu
     {}
   );
   assert.equal(memberCookieCannotReplaceTheOwnerSession.status, 401);
+});
+
+test('bootstrap recovers a guard already reserved for the same Member after an interrupted legacy attempt', async () => {
+  const DB = new BootstrapD1({ ownerId: 'member-a' });
+  const response = await app.fetch(
+    request('/api/owner/bootstrap', { bootstrapKey: BOOTSTRAP_KEY }, 'biner_session=' + MEMBER_TOKEN),
+    { DB, BINER_BOOTSTRAP_KEY: BOOTSTRAP_KEY },
+    {}
+  );
+  assert.equal(response.status, 200);
+  assert.equal(DB.user.role, 'owner');
+  assert.equal(DB.ownerId, 'member-a');
+  assert.equal(DB.audit.length, 1);
+  assert.equal(DB.sessions.length, 2);
+});
+
+test('bootstrap rolls back guard, role, audit and session if an atomic batch statement fails', async () => {
+  for (const failOn of ['audit', 'session']) {
+    const DB = new BootstrapD1({ failOn });
+    const response = await app.fetch(
+      request('/api/owner/bootstrap', { bootstrapKey: BOOTSTRAP_KEY }, 'biner_session=' + MEMBER_TOKEN),
+      { DB, BINER_BOOTSTRAP_KEY: BOOTSTRAP_KEY },
+      {}
+    );
+    assert.equal(response.status, 500, failOn);
+    assert.equal(DB.user.role, 'user', failOn);
+    assert.equal(DB.ownerId, null, failOn);
+    assert.equal(DB.audit.length, 0, failOn);
+    assert.equal(DB.sessions.length, 1, failOn);
+  }
 });
 
 test('bootstrap rejects a missing or incorrect key without changing the account or guard', async () => {
