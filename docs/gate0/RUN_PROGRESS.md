@@ -643,3 +643,9 @@ Verified the complete audit branch tree: no `baseline/` directory or production 
 
 - `/index.html` returned HTTP 200 via Browser Rendering; `/privacy-policy` returned HTTP 200 via Browser Rendering. Both final URLs remain unchanged and match their canonical page families.
 - Remaining checks: `/terms-of-service`, `/favicon.svg` redirect, and representative/complete static asset URLs. No source changes.
+
+
+## Terms-of-service alias verified — 2026-12-11T05:52:43.386Z (2026-12-11 12:52:43 Asia/Jakarta)
+
+- Browser Rendering GET `/terms-of-service`: HTTP 200, final URL unchanged, `text/html; charset=utf-8`, `X-Frame-Options: DENY`.
+- Confirmed live page/auth/manifest route count is now 11. `/favicon.svg` redirect and individual static assets remain open.
