@@ -43,7 +43,7 @@ Identitas aktor Admin harus berasal dari sesi Admin terautentikasi di server. Se
 Kredit manual wajib:
 1. menggunakan satu sumber saldo Koin dan satu ledger otoritatif;
 2. dieksekusi secara atomik pada D1 yang sudah ada;
-3. menolak jumlah nol, negatif, format lebih dari dua desimal, target tidak valid, alasan kosong, serta saldo melampaui batas aman;
+3. menolak jumlah nol/negatif, target tidak valid, alasan kosong, serta saldo melampaui batas aman; nominal positif dinormalisasi dengan ROUND_UP ke 0.01 sebelum ledger ditulis sesuai aturan presisi Koin v1.1;
 4. menggunakan idempotensi: pengulangan dengan key dan payload sama mengembalikan hasil operasi semula; penggunaan key sama dengan payload berbeda ditolak;
 5. mencatat event ledger append-only beserta actor, target Member, jumlah, alasan, waktu, reference, dan saldo sebelum/sesudah;
 6. mencatat audit Admin append-only yang terhubung dengan reference ledger;
