@@ -1,5 +1,52 @@
 # Gate 0 Decision Matrix
 
+
+## Current consolidated Gate 0 decision — 2026-12-11T05:52:33.786Z (2026-12-11 12:52:33 Asia/Jakarta)
+
+**Overall: NO-GO.** The Gate 0 baseline has made measurable progress, but the remaining critical acceptance evidence is not complete. This consolidated section supersedes older run-by-run matrix rows below; historical notes are retained only as an audit trail.
+
+### Verified current identity
+- Authoritative ZIP: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`, SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+- Repository main: `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`; audit branch `audit/gate0-v11` head `7197e4e5ca58ddd42db834797c0898003f71718a`.
+- Worker `biner`: active version 64 `921bb7a3-0e26-43e5-8f6b-85911d1364c7`, 100% traffic; existing D1 binding `DB` -> `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Production D1: 22 applied migrations, 18 application tables; 4 active users (1 Admin, 3 Member, 0 Owner); 18 legacy wallet rows all zero; ledger, positions, deposits, withdrawals, exchanges, idempotency and MOU records all zero. SELECT metadata confirms `rows_written=0`, `changed_db=false`.
+
+### Consolidated acceptance matrix
+| Area | Current evidence | Status |
+|---|---|---|
+| Package precedence / repo / Worker / D1 identity | Exact ZIP SHA, main SHA, Worker v64/100%, D1 binding/UUID verified | PASS |
+| Public routes | 10 live page/auth/manifest routes return 200; synthetic MOU 404 is expected with zero MOU rows | PARTIAL |
+| Public assets / screenshots / visual comparison | 22 asset paths mapped; favicon/asset status incomplete; no production screenshots persisted in audit branch; SHA-256/viewport/DPR/browser visual diff absent | NO-GO |
+| Nine Member screens | All nine view functions mapped; Koin views mostly placeholders | PARTIAL |
+| Fourteen derived states / three Admin Winrate screens | State-by-state map exists; states 14–19 incomplete; Admin Global/Per User/Audit Log remain local prototype | NO-GO for functional acceptance |
+| Worker/API inventory | 49 literal method/path pairs + 10 regex route families; namespace role guard mapped | PARTIAL; request/response schemas, CORS/rate-limit/retry and external consumers not exhaustive |
+| Koin API/schema/outcome | Absence verified in current main/production; no Koin tables or endpoints | VERIFIED ABSENT; future implementation scope, not an unknown |
+| Legacy cash/trading surface | Deposit/withdrawal/exchange/Dipay and LONG/SHORT/manual settlement routes remain mutation-capable | SCOPE CONFLICT; must be isolated before release |
+| DB/ledger semantics | Materialized wallet + immutable legacy ledger, 8-decimal units, locked_units reservation, manual P/L settlement, PROCESSING/COMPLETED idempotency | PARTIAL; Koin model absent and stale PROCESSING recovery missing |
+| Auth/account isolation | PR #32 synthetic A/B query/resource-ID/profile tests and Owner bootstrap rollback tests pass CI #48723360803; extended foreign user_id test passes CI #48723360803? latest head c371bce8 and run #48723360803 | PASS for tested legacy fixture slices; Koin resources/live production A/B absent |
+| Owner initialization | Worker lacks OWNER_USERNAME, OWNER_PASSWORD, BINER_BOOTSTRAP_KEY; D1 Owner=0, owner_guard=0 | NO-GO |
+| Market Reference | Kraken/Binance/CoinGecko legacy feed; PAXG proxy only, no direct XAU/USD or EUR/USD, no 30m; legacy trading consumes price | PARTIAL / SCOPE CONFLICT |
+| QA / local migration / restore | Main and PR #32 CI pass; local D1 migration/export/isolated restore pass; no build/lint/typecheck scripts exist | PASS for available checks |
+| Production recovery / rollback | D1 Time Travel bookmark exists; Worker version 63 target exists | PARTIAL; restore/rollback drills not run |
+
+### Why NO-GO
+1. Public baseline still lacks persisted production screenshots with viewport/DPR/browser metadata, SHA-256 and same-viewport visual comparison; favicon/static asset and alias status checks are incomplete.
+2. Full API contract matrix is incomplete: request/response schemas, validation/error codes, rate limit/retry, CORS and external consumers are not evidenced for every endpoint.
+3. Owner login/bootstrap cannot run in production because the required secret names are absent and no Owner account/guard exists.
+4. D1 restore and Worker rollback are capability-inventoried but not rehearsed in isolated QA.
+5. The Koin backend is verified absent, which is the future implementation scope after Gate 0; current legacy financial/trading endpoints remain active and must not be reused for Koin.
+
+### Latest non-production validation
+- PR #32 head `c371bce8a1eaa576608c4967524c94bc30dba14f`; CI [#48723360803](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48723360803) SUCCESS. Local D1 migration, export/isolated restore and regression test step passed; production deployment SKIPPED.
+- Main CI #48618574693 SUCCESS. No `build`, `lint` or `typecheck` script exists in current `package.json`; `npm run check` and `npm test` are the available source/test checks.
+- PR #32 remains draft/open/unmerged. No audit-only docs were pushed to main.
+
+### Change boundary
+Public/auth source, main, production Worker, production D1 schema/data, balances, ledger, positions, rounds, settlements, users and sessions were not changed. No DDL/DML, migration, provisioning, secret mutation, production deployment, restore or rollback was performed.
+
+### Next exact Gate 0 task
+Complete live status for `/terms-of-service`, `/favicon.svg` redirect and representative static assets; capture and persist public/auth screenshots at fixed 390×844 and 1440×1000 viewports with DPR/browser metadata, SHA-256 and visual diff. Then finish route-by-route API request/response, CORS, rate-limit/retry and external-consumer matrix. Gate 0 remains NO-GO until every critical item is evidenced.
+
 **Decision:** **NO-GO** for functional Koin round integration, balance/ledger mutation, outcome engine, schema changes, provisioning or production migrations.  
 **Reason:** multiple critical requirements are either absent from the active Worker/D1 or have not yet been evidenced.  
 **Baseline:** main `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`; Worker active version ID `921bb7a3-0e26-43e5-8f6b-85911d1364c7`; D1 `biner-db`.
