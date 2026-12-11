@@ -56,6 +56,15 @@ test('winning payout is rounded upward to cents after applying one allowed facto
   assert.throws(() => payoutForWin(1000, 8800));
 });
 
+test('payout arithmetic remains exact and rejects unsafe total awards', () => {
+  const maxSafeStake = Number((BigInt(Number.MAX_SAFE_INTEGER) * 10000n) / 19500n);
+  const payout = payoutForWin(maxSafeStake, 9500);
+  assert.ok(Number.isSafeInteger(payout.netWinCents));
+  assert.ok(Number.isSafeInteger(payout.payoutCents));
+  assert.ok(payout.payoutCents <= Number.MAX_SAFE_INTEGER);
+  assert.throws(() => payoutForWin(Number.MAX_SAFE_INTEGER, 9500), /batas presisi integer yang aman/);
+});
+
 test('Per User override applies only to the targeted account and Global pause blocks both', () => {
   const global = { scope:'GLOBAL', version:4, target_winrate_bp:6000, distribution_mode:'PROBABILITY', batch_size:null, status:'ACTIVE', is_paused:0, effective_at:'2026-12-11T00:00:00.000Z', expires_at:null };
   const a = { scope:'PER_USER', target_user_id:'user-a', version:2, target_winrate_bp:7500, status:'ACTIVE', is_paused:0, effective_at:'2026-12-11T00:00:00.000Z', expires_at:null };
