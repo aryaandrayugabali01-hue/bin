@@ -1115,3 +1115,38 @@ Gate 0 remains **NO-GO**. Next task: close the remaining source-level API matrix
 - Auth/control failed attempts are blocked at 8 within 15 minutes; registration uses the same limiter. Legacy trading open has a separate 30 requests/60 seconds limit. No explicit Koin-specific rate limiter was found in the unmerged candidate dispatcher.
 - `docs/gate0/API_INVENTORY.md` updated in commit `9a7a70061be0d9c511556475260bb725139ff6db`.
 - Next: Gate 0 item 2 remains first incomplete (fresh active-deployment public route/screenshot pass). Once browser/DNS access is available, capture all public routes at identical viewports; continue any remaining external-consumer mapping without invoking production mutations.
+
+
+## Run 6 — 2026-12-11T19:29:18+07:00 (Asia/Jakarta)
+
+### Authoritative package and repository identity
+- Reopened `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; source name `BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip`; SHA-256 exactly `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`. Archive integrity and all 64 manifest payload hashes passed.
+- Current main: `1f05f2d08072441ac14f5890cfcab4c39efcd66b`. Audit branch before run: `ad60e919519aefc60b473123682caf9d4552b7bd`. Main's latest commit is documentation-only `[skip ci]`; source blobs remain `src/index.js` `3404333204784e93bfa5aaba4bcc00dd12041dae`, `src/ui.js` `69928dc7dc539207d15e042b90d11c15574256d0`.
+- Worker `biner`: version 65 `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5`; active deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`, 100% traffic, created `2026-12-11T08:55:44.383269Z`.
+- D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; metadata 19 tables, 319,488 bytes; 22 migrations, latest `0022_dipay_qris_invoices.sql`.
+
+### Task ledger and concrete work
+- **R6-01 — Authoritative ZIP:** PASS; SHA and 64/64 manifest entries verified.
+- **R6-02 — Repository/branch/deployment:** PASS; main, audit ref, Worker version/deployment and D1 metadata refreshed.
+- **R6-03 — Production D1 schema/data:** PASS as read-only. Eight SELECT statements checked migrations, account roles, owner_guard, wallet aggregates, ledger, Koin/round/policy table names, legacy transaction counts and system pause. All returned `rows_written=0`, `changes=0`, `changed_db=false`; D1 size remained 319,488 bytes.
+- **R6-04 — Legacy balance/idempotency source:** PASS for inspected legacy code. `UNIT=100000000`; `GET /api/wallet` reads materialized `wallets` rows by server session `user.id`; `GET /api/transactions` separately reads ledger and event tables by the same owner. Legacy idempotency hashes request payloads, replays completed responses and rejects changed/in-progress keys. Koin unit and Koin balance semantics remain absent on main.
+- **R6-05 — API middleware/callers:** PARTIAL. Same-origin browser helper uses relative API paths and credentials. Source has security headers but no explicit CORS allow/preflight or Retry-After contract. Google OIDC, ExchangeRate-API/CoinGecko and Dipay are identified provider integrations. Other external clients and edge/WAF preflight behavior remain **BELUM DIKETAHUI**.
+- **R6-06 — Auth/Owner:** PASS as production read-only evidence; 1 Admin, 3 Member, 0 Owner and 0 owner_guard. Active Worker bindings include DB/Admin/Google names only; no Owner secret names. PR #32 head `75a876b441066315fc9888851befc3e987bce461` remains draft/unmerged; CI #426 passed 390/390 with local D1 migration/export/restore; deploy skipped.
+- **R6-07 — Candidate CI:** PR #37 run #431 failed 49/378; local migration and export/restore steps passed; deploy skipped. PR #38 run #470 failed 3/388; migration through 0023 and Koin provisioning/immutable-ledger checks passed; deploy skipped. PR #38 failures include missing exact mandatory disclosure and two stale tests that conflict with the final Arena disclosure/confirm contract.
+- **R6-08 — Public active-deployment refresh:** BLOCKED by DNS. Four direct GET attempts against `biner.my.id` failed before HTTP with curl exit 6; web reader could not retrieve custom or Worker preview URL. No new HTTP status/screenshot is claimed. Existing 16-route smoke and screenshots predate Worker v65.
+
+### Files updated on `audit/gate0-v11`
+- Eight Gate 0 reports updated in commit `e76ea64bca140a81d0c70648387491d8f026f0d0`: `GATE0_BASELINE.md`, `DATABASE_LEDGER_MAP.md`, `API_INVENTORY.md`, `AUTH_ISOLATION_AUDIT.md`, `QA_RELEASE_BASELINE.md`, `PUBLIC_BASELINE.md`, `OUTCOME_ADMIN_AUDIT.md`, `GATE0_DECISION.md`.
+- This progress entry is recorded in the follow-up commit.
+- No application source, tests, workflow, public/auth asset or production configuration was changed.
+
+### Safety boundary
+- Public/auth pages: NOT CHANGED.
+- Production Worker/version/traffic: NOT CHANGED.
+- Production D1 schema/data: NOT CHANGED.
+- Balances, ledger, positions, rounds, settlements, users, sessions and secrets: NOT CHANGED.
+- No production DDL/DML, migration, provisioning, restore, rollback or deployment.
+- All eight production SQL statements were SELECT-only and returned `rows_written=0`, `changed_db=false`.
+
+### Gate 0 decision and next exact task
+Gate 0 remains **NO-GO**. Next exact work: continue Gate 0 item 4 by finishing per-endpoint request/response/validation/error and external-consumer mapping from current source; continue item 2 active Worker v65 route/screenshot capture when DNS/browser access is available; then perform D1 restore and Worker rollback drills only in isolated QA. Do not start functional Koin work before every critical matrix row is evidenced.
