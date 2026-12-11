@@ -294,3 +294,8 @@ Fresh post-CI production inspection confirms main is unchanged, Worker version 6
 ## Decision refresh — 2026-12-11T05:36:04.707Z (2026-12-11 12:36:04 Asia/Jakarta)
 
 New evidence adds synthetic Member A/B checks for wallet, notification list, MOU list, position list and auth profile; wrong-owner notification/MOU IDs are expected to return 404 without writes, and profile PATCH must use the server-session user despite a foreign client `userId`. The test file passed Node syntax checking but has no runtime/CI result yet. Current production D1 still has no Owner account/guard and no Koin schema. Public visual/asset coverage, direct XAU/USD/EUR/USD and 30m market mapping, complete Koin API/ownership evidence, D1 restore and Worker rollback drills remain open. **Gate 0 remains NO-GO.**
+
+
+## Auth isolation acceptance update — 2026-12-11T05:37:01.795Z (2026-12-11 12:37:01 Asia/Jakarta)
+
+PR #32 head `b24873b8e9f7fe01bd38d30684c1d49a8e33df07` passed [CI run #48721532940](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48721532940). Its validation job passed local D1 migration apply, local D1 export/isolated SQLite restore, source validation and regression tests; production deploy was skipped. The new synthetic A/B test for wallet, notification, MOU, position and auth profile ownership plus wrong-owner notification/MOU IDs and client-supplied userId is now CI-verified. This closes only those fixture-tested legacy ownership slices; production account testing and Koin-specific ownership remain unproven. Owner configuration/account, Koin API/schema/outcome, public visual/asset coverage, market mapping and recovery/rollback evidence remain critical. **Gate 0 remains NO-GO.**
