@@ -6,12 +6,13 @@
 - D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`. Read-only snapshot: 22 applied migrations, 19 tables including migration metadata, 4 users (1 Admin, 3 Member), 18 legacy wallet rows, 3 sessions, zero ledger/position/deposit/withdrawal/exchange/idempotency rows, and zero `owner_guard` rows. Wallet available/locked aggregate units are zero. All D1 calls in this run were SELECT-only; metadata: `rows_written=0`, `changed_db=false`.
 - Worker secret binding names observed only: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent. No secret values were retrieved.
 - Existing PR #32 already contains the complete Owner bootstrap correction and stronger tests. It is draft, mergeable, and CI run #426 passed 372/372 tests; production deploy job was skipped. Main CI run #432 passed 370/370 tests and deployed Worker v65. No duplicate fix was retained on this audit branch. Duplicate PR #39 was closed and its two commits discarded.
+- Ten Gate 0 outputs were refreshed on this branch: `GATE0_BASELINE.md`, `PUBLIC_BASELINE.md`, `FRONTEND_ROUTE_MAP.md`, `API_INVENTORY.md`, `DATABASE_LEDGER_MAP.md`, `OUTCOME_ADMIN_AUDIT.md`, `MARKET_REFERENCE_AUDIT.md`, `AUTH_ISOLATION_AUDIT.md`, `QA_RELEASE_BASELINE.md`, and `GATE0_DECISION.md`. Latest audit branch head before this ledger closeout: `96104727a2a368e5c3012be3072764953eece7d6`. No application source file was changed on the audit branch.
 - No production Worker, D1, public page, auth UI, user, balance, ledger, round, settlement, or secret was changed.
 
 ### Progress ledger — run 3
 - Task: `G0-RUN03-IDENTITY-API-OWNER-RECONCILIATION`.
 - Evidence inspected: authoritative ZIP + manifest; current main and deployment provenance; Worker settings/deployment; D1 schema, migrations, aggregate counts, and Time Travel bookmark; current source route/session logic; Koin UI mapping; open PRs and CI.
-- Existing fix reused: PR #32 (`fix/gate0-owner-bootstrap-session`), head `75a876b441066315fc9888851befc3e987bce461`; CI #426 success. No new source commit made on audit branch in this run.
+- Existing fix reused: PR #32 (`fix/gate0-owner-bootstrap-session`), head `75a876b441066315fc9888851befc3e987bce461`; CI #426 success (372/372). Main CI #432 passed 370/370. PR #38 latest run #457 failed 5 tests (382/387). No new source commit made on audit branch in this run.
 - Remaining blocker: Owner bootstrap key is not configured in production; Owner account/guard absent. PR #32 remains draft and undeployed. Koin implementation proposals have incompatible migration 0023 variants.
 - Next task: finish endpoint request/response and external-consumer inventory, verify all public routes on the current Worker, and complete backup/restore and decision-matrix evidence.
 
