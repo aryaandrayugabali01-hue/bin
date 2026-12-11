@@ -180,3 +180,16 @@ The current main test gap remains real production A/B runtime validation and cov
 The first CI execution of the new synthetic A/B suite was run #344 (commit `f816407d5aa7e409ada6d8f0a765` is recorded separately below as the exact commit `f816407d5aa7e409ada6da66404fb8c9f8d0a765`). Result: 383/384 tests passed. The only failure was the transaction-history assertion: the implementation intentionally merges position-derived history rows into `/api/transactions`, while the test expected only the ledger row. The actual output contained the correct same-user position and ledger rows; no foreign-account row appeared. The other four new A/B tests (wallet, positions, profile, MOU) passed.
 
 The test expectation was corrected to include the owning user's position record and ledger record, sorted for stable comparison. Correction commit: `e75a44d44501e1c1415d052e1bdb2ad1562039c3`. The new head is present on the QA branch and PR #31. A new successful CI result for this corrected commit has not yet been observed. Therefore A/B coverage remains **PENDING CI**, not PASS.
+
+
+## Corrected A/B test result — 2026-12-11T07:35:11+07:00
+
+The corrected two-account test suite now passes in PR #31 CI run #346:
+- Head commit: `613ca5366a4eaa36de8d3dd0fd38f68816775f80`.
+- Validation job: `149637537567`, conclusion SUCCESS.
+- Test summary: 384 passed, 0 failed.
+- Five new synthetic A/B tests pass for wallet, combined transaction/ledger history, position history, profile mutation with foreign `userId` ignored, and MOU list/foreign-ID rejection.
+- Existing notification A/B test remains covered by the same full suite.
+- Local D1 migration step also passed; production deploy job was skipped.
+
+This is a **PASS for the listed synthetic Worker/D1 fixture paths only**. It is not a live production A/B penetration test and does not cover Koin rounds, Koin ledger, statistics, per-user policy visibility, or production data isolation. Gate 0 ownership remains PARTIAL until those resources exist and are tested.
