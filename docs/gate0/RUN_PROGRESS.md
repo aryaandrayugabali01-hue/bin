@@ -1161,3 +1161,9 @@ Gate 0 remains **NO-GO**. Next exact work: continue Gate 0 item 4 by finishing p
 - This progress entry is committed separately. No source/test/workflow/public/auth asset or production resource changed.
 
 Next exact work: finish response/request/error/retry schemas and external-client attribution for each endpoint; keep live v65 HTTP/screenshots pending DNS/browser access; continue isolated QA restore and Worker rollback evidence. Gate 0 remains **NO-GO**.
+
+
+### Run 6 API inventory correction — 2026-12-11T19:37:00+07:00
+- Corrected the route-count wording to distinguish 67 source condition lines from 65 distinct extracted path-pattern expressions, including the prefix guard and legacy alias.
+- Split `PATCH /api/profile` and `POST /api/profile/password` into separate API inventory rows.
+- Correction commit: `8f02ddf5c600181d6356ca9e9f9c9b2e69e5502e`. No source/runtime behavior changed.
