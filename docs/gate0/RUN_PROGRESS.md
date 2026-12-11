@@ -728,3 +728,12 @@ Verified the complete audit branch tree: no `baseline/` directory or production 
 - **Production change statement:** no public/auth source, main, Worker, D1, balance, ledger, round, settlement, user, session or secret changes.
 - **Remaining:** positive MOU page cannot be tested because `mou_documents=0`; legal desktop captures, browser build/DPR metadata for the full screenshot set, paired visual diff and complete API contract inventory remain open.
 - **Next exact task:** obtain legal desktop screenshots and consistent fixed-viewport captures, then run visual comparison; proceed to full API contract matrix after public baseline closes. Gate 0 remains NO-GO.
+
+## Execution run — G0-02 fixed desktop legal capture — 2026-12-11T06:14Z (13:14 Asia/Jakarta; Cloudflare Browser Rendering capture)
+
+- **Task ID:** `G0-02-PRIVACY-DESKTOP-CAPTURE`.
+- **Capture:** Cloudflare Browser Rendering full-page screenshot of `/privacy`; requested viewport 1440×1000 CSS px, desktop mode, DPR 1, User-Agent Chrome 131.0.0.0; actual 1440×2570 JPEG, 304,209 bytes; SHA-256 `33a5f8d67611a0afc41490a6c118edf269b6a8f0639f407b7f739be9ac48e50a`.
+- **Evidence file:** `docs/gate0/evidence/public/privacy-desktop-1440.jpeg`; commit `55ba68254458633bf6eed8b39affd14d1c2d772c`.
+- **Remaining:** terms desktop and matching home desktop at same settings; underlying Chromium build unknown; paired visual diff not run.
+- **Production change statement:** none. Screenshot capture was read-only; main, Worker, D1, public/auth source, balances, ledger, rounds, settlements and users unchanged.
+- **Next exact task:** capture terms and home desktop with identical viewport/UA/DPR, then run visual comparison; after public baseline closes, continue API contract inventory.
