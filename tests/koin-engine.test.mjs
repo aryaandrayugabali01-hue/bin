@@ -149,3 +149,25 @@ test('Worker keeps public page handlers and legacy API route handlers in place',
   assert.match(worker,/handleKoinApi\(request, env, user, path, method\)/);
   assert.match(worker,/async scheduled\(controller, env, ctx\)/);
 });
+
+test('Admin policy writes reject missing idempotency keys before any D1 mutation', async()=>{
+  const db=new KoinAuthD1();
+  const response=await app.fetch(new Request('https://biner.my.id/api/admin/winrate/global',{
+    method:'POST',headers:{cookie:'biner_admin_session='+adminToken,'content-type':'application/json'},
+    body:JSON.stringify({targetWinrate:60,distributionMode:'PROBABILITY',batchSize:0,effectiveAt:'2026-12-11T00:00:00.000Z',active:true,paused:false,reason:'baseline policy setup'})
+  }),{DB:db},{});
+  assert.equal(response.status,400);
+  const body=await response.json();
+  assert.equal(body.error.code,'IDEMPOTENCY_KEY_REQUIRED');
+});
+
+test('Round creation rejects missing idempotency keys before reservation', async()=>{
+  const db=new KoinAuthD1();
+  const response=await app.fetch(new Request('https://biner.my.id/api/koin/rounds',{
+    method:'POST',headers:{cookie:'biner_session='+memberToken,'content-type':'application/json'},
+    body:JSON.stringify({amount:'10.00',symbol:'BTC/USDT',direction:'NAIK',durationSeconds:60})
+  }),{DB:db},{});
+  assert.equal(response.status,400);
+  const body=await response.json();
+  assert.equal(body.error.code,'IDEMPOTENCY_KEY_REQUIRED');
+});
