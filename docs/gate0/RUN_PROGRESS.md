@@ -661,3 +661,8 @@ Verified the complete audit branch tree: no `baseline/` directory or production 
 
 - `/brand/biner-logo-dark-wide.webp`: HTTP 200, `image/webp`, cache 86400s.
 - Source maps 22 embedded assets (6 core coin icons, 11 extra hero/run-block, 5 brand). Remaining individual asset smoke tests open.
+
+
+## Coin icon asset smoke — 2026-12-11T05:53:41.743Z (2026-12-11 12:53:41 Asia/Jakarta)
+
+- `/coins/btc.svg`: HTTP 200, `image/svg+xml`, cache 86400s.
