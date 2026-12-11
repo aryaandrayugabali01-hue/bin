@@ -423,3 +423,6 @@ Capture window: Cloudflare Worker API at 2026-12-11T16:24:00.983Z (23:24:00.983+
 - Live Worker settings expose secret names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. No OWNER_USERNAME, OWNER_PASSWORD, or BINER_BOOTSTRAP_KEY binding is present. Live Cron schedule list is empty.
 - D1 metadata: production database, 19 tables, 319,488 bytes; applied migration ledger remains 22 entries, latest 0022_dipay_qris_invoices.sql. No Koin/round/policy/batch table is present.
 - All inspection was read-only. No Worker setting/version/traffic, D1 schema/data, public/auth page, user, session, balance, ledger, round, settlement, or secret was changed.
+
+### Post-write branch integrity check
+After all Run 10 report commits, GitHub compare reports audit/gate0-v11 at 411 commits ahead and 2 behind current main, with merge base db34a2608b48de7ac52a9d8d8c442a1dfd12feb1. The final Run 10 report commit is e63aa3c25db00b46a196999a9cdccb58b0a05efb. The compared changed-file set remains restricted to docs/gate0/** and docs/gate0/evidence/**.
