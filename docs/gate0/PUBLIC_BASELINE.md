@@ -558,10 +558,11 @@ All captures were requested from the live domain through Cloudflare Browser Rend
 | Terms `/terms-of-service` | 1440×1000, DPR 1, desktop, viewport capture, JPEG q25 | 1440×1000 | 69,941 | `ec51950b9fdad9723c173868800348634f6b275d0ae17a7a3bb51ee64f15f234` | `evidence/public/terms-desktop-1440x1000-chrome152.jpeg.base64` |
 | Privacy `/privacy-policy` | 1440×1000, DPR 1, desktop, full-page capture, JPEG q20 | 1440×2570 | 164,259 | `82c616df2ce96225cd3f46bf310239414b7c59958025325fd921c2682fde8c31` | `evidence/public/privacy-fullpage-1440-chrome152.jpeg.base64` |
 | Home `/` | 390×844, DPR 1, mobile + touch, viewport capture, JPEG q25 | 390×844 | 25,749 | `88f93018da25be4b9a1e8a32cd646d0c3ed1f9eb1b61011b455c5ef6729ee28a` | `evidence/public/home-mobile-390x844-chrome152.jpeg.base64` |
+| Terms `/terms-of-service` | 390×844, DPR 1, mobile + touch, viewport capture, JPEG q25 | 390×844 | 25,888 | `c2c0dcd0193dcdb186d13f59110405a32cfea88bc08fcafb2a491b59e0bb28ab` | `evidence/public/terms-mobile-390x844-chrome152.jpeg.base64` |
 
 To reconstruct a raw JPEG from a persisted evidence file, decode its base64 content (for example, `base64 -d file.jpeg.base64 > file.jpeg`). The JPEG dimensions and decoded byte lengths were checked from the stored files after commit.
 
-The earlier mobile Terms capture remains recorded above (390×844, 38,679 bytes, SHA-256 `5a0b8453bbc7a805b94e7a5229a5fea81aca8eaec976d176701e1e30020577ad`); it used the prior Chrome 131 User-Agent override and is not represented as a Chrome 152 capture. A fresh Chrome 152 mobile Terms capture and a fresh content/status inspection were rate-limited by Cloudflare (HTTP 429); no new status is inferred from those failed requests.
+The earlier mobile Terms capture remains in the prior evidence set (390×844, 38,679 bytes, SHA-256 `5a0b8453bbc7a805b94e7a5229a5fea81aca8eaec976d176701e1e30020577ad`); it used the prior Chrome 131 User-Agent override. A retry captured Terms at 390×844 using the actual Chrome 152 runtime and persisted the decoded-byte hash above. A fresh content/status inspection was still rate-limited by Cloudflare (HTTP 429); no new HTTP status is inferred from the screenshot endpoint.
 
 ### Comparison method and remaining gap
 - Desktop Home and Terms are captured at the same 1440×1000 CSS viewport and DPR 1; mobile Home is 390×844 at DPR 1.
