@@ -298,12 +298,12 @@ async function adminWinrate(request,env,user,path,method){
   if(path==='/api/admin/winrate/global'&&method==='PUT')return await policyUpdate(env,user,request,'GLOBAL',null,await readJson(request));
   if(path==='/api/admin/winrate/users'&&method==='GET'){
     const q=String(new URL(request.url).searchParams.get('q')||'').trim().slice(0,80),like='%'+q+'%';
-    const rows=await env.DB.prepare("SELECT u.id,u.display_name,u.phone,u.email,u.status,u.created_at,COALESCE(a.available_cents,0) AS koin_available_cents,COALESCE(a.reserved_cents,0) AS koin_reserved_cents,(SELECT p.target_winrate FROM koin_policies p WHERE p.scope='PER_USER' AND p.target_user_id=u.id ORDER BY p.version DESC LIMIT 1) AS override_winrate,(SELECT p.enabled FROM koin_policies p WHERE p.scope='PER_USER' AND p.target_user_id=u.id ORDER BY p.version DESC LIMIT 1) AS override_enabled,(SELECT p.version FROM koin_policies p WHERE p.scope='PER_USER' AND p.target_user_id=u.id ORDER BY p.version DESC LIMIT 1) AS override_version FROM users u LEFT JOIN koin_accounts a ON a.user_id=u.id WHERE u.role='user' AND (?='' OR u.id LIKE ? OR u.phone LIKE ? OR u.display_name LIKE ?) ORDER BY u.created_at DESC LIMIT 100").bind(q,like,like,like).all();
+    const rows=await env.DB.prepare("SELECT u.id,u.display_name,u.phone,u.email,u.status,u.created_at,COALESCE(a.available_cents,0) AS koin_available_cents,COALESCE(a.reserved_cents,0) AS koin_reserved_cents,(SELECT p.target_winrate FROM koin_policies p WHERE p.scope='PER_USER' AND p.target_user_id=u.id ORDER BY p.version DESC LIMIT 1) AS override_winrate,(SELECT p.enabled FROM koin_policies p WHERE p.scope='PER_USER' AND p.target_user_id=u.id ORDER BY p.version DESC LIMIT 1) AS override_enabled,(SELECT p.version FROM koin_policies p WHERE p.scope='PER_USER' AND p.target_user_id=u.id ORDER BY p.version DESC LIMIT 1) AS override_version FROM users u LEFT JOIN koin_accounts a ON a.user_id=u.id WHERE u.role='user' AND u.is_verified=1 AND (?='' OR u.id LIKE ? OR u.phone LIKE ? OR u.display_name LIKE ?) ORDER BY u.created_at DESC LIMIT 100").bind(q,like,like,like).all();
     return json({ok:true,users:rows.results||[]});
   }
   const userMatch=path.match(/^\/api\/admin\/winrate\/users\/([0-9a-f-]{36})$/i);
   if(userMatch&&method==='PUT'){
-    const id=userMatch[1],target=await env.DB.prepare("SELECT id FROM users WHERE id=? AND role='user' AND status='ACTIVE' LIMIT 1").bind(id).first();
+    const id=userMatch[1],target=await env.DB.prepare("SELECT id FROM users WHERE id=? AND role='user' AND status='ACTIVE' AND is_verified=1 LIMIT 1").bind(id).first();
     if(!target)return fail('Akun pemain tidak ditemukan atau tidak aktif.',404,'TARGET_USER_NOT_FOUND');
     return await policyUpdate(env,user,request,'PER_USER',id,await readJson(request));
   }
@@ -372,7 +372,7 @@ async function memberKoin(request,env,user,path,method){
 async function ownerKoin(request,env,user,path,method){
   if(user.role!=='owner')return fail('Akses Owner diperlukan.',403,'FORBIDDEN');
   if(path==='/api/owner/koin/accounts'&&method==='GET'){
-    const rows=await env.DB.prepare("SELECT u.id,u.display_name,u.phone,a.available_cents,a.reserved_cents,a.version FROM koin_accounts a JOIN users u ON u.id=a.user_id WHERE u.role='user' ORDER BY u.created_at DESC LIMIT 300").all();
+    const rows=await env.DB.prepare("SELECT u.id,u.display_name,u.phone,a.available_cents,a.reserved_cents,a.version FROM koin_accounts a JOIN users u ON u.id=a.user_id WHERE u.role='user' AND u.is_verified=1 ORDER BY u.created_at DESC LIMIT 300").all();
     return json({ok:true,accounts:(rows.results||[]).map(r=>({userId:r.id,displayName:r.display_name,phone:r.phone,total:centsValue(r.available_cents+r.reserved_cents),available:centsValue(r.available_cents),inUse:centsValue(r.reserved_cents),version:r.version}))});
   }
   if(path==='/api/owner/koin/allocate'&&method==='POST'){
