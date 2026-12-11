@@ -148,3 +148,28 @@ Nine source assertions passed (9/9) for session-derived identity, role cookie se
 Fourteen bounded assertions against current main passed 14/14: session token/user join, requireUser, Member wallet/profile/password/transaction/notification/MOU scoping, Admin/Owner role dispatch, Owner bootstrap ordering/cookie namespace, legacy route alias, absence of Koin routes, and same-origin UI fetch.
 
 This does not close the A/B acceptance matrix. The existing notification mock-runtime test is the only confirmed cross-account resource slice. Wallet/balance, transactions/ledger, positions/rounds, profile, statistics, Koin history and remaining direct resource-ID tampering lack equivalent A/B coverage. No live user sessions or production records were used. Owner bootstrap remains blocked by route/cookie mismatch and absent Owner secret names.
+
+
+## A/B ownership matrix refresh — 2026-12-11T07:28:58+07:00
+
+Current main source blob: `src/index.js` SHA `3404333204784e93bfa5aaba4bcc00dd12041dae`. Source inspection confirms session-derived ownership on Member routes:
+
+| Resource | Source evidence | Existing test evidence | Current result |
+|---|---|---|---|
+| Wallet/balance | `walletRows(env,user.id)`, helper binds `userId` to `wallets WHERE user_id=?` (lines 352–355, 1132–1134) | `user-runtime.test.mjs` is single-user fixture; its `all(sql)` mock does not accept/assert bind args | Source-scoped; A/B runtime test newly added, CI pending |
+| Transactions/ledger | All five history queries bind `user.id` (lines 1171–1176) | Same single-user mock limitation | Source-scoped; A/B runtime test newly added, CI pending |
+| Positions | `WHERE user_id=?` bound to `user.id` (line 1399) | Single-user fixture only | Source-scoped; A/B runtime test newly added, CI pending |
+| Profile | PATCH and password lookup/update bind `user.id` (lines 1115, 1123–1127) | No dedicated two-user profile runtime test found | Source-scoped; A/B mutation test newly added, CI pending |
+| MOU | List filters by `user_id=user.id`; detail/sign SELECT and UPDATE include both `id` and `user.id` (lines 1231–1252) | Existing MOU tests are mainly static/flow assertions | Source-scoped; list and foreign-ID rejection tests newly added, CI pending |
+| Notifications | SELECT/UPDATE all include `user.id` (lines 1263–1284) | `notifications-runtime.test.mjs` tests User A vs User B, foreign ID returns 404, and mark-all isolation | Mock A/B PASS |
+| Statistics/Koin history | No corresponding current Koin endpoints or persistence tables | No runtime tests possible against absent endpoints | **BELUM DIKETAHUI / absent implementation** |
+
+A new isolated test file was committed to the existing QA PR branch:
+- File: `tests/gate0-account-ownership.test.mjs`
+- Commit: `f816407d5aa7e409ada6da66404fb8c9f8d0a765`
+- PR: [#31](https://github.com/aryaandrayugabali01-hue/bin/pull/31)
+- It creates synthetic User A/User B sessions and fixtures, then tests wallet rows, transaction/ledger history, positions, profile mutation ignoring a client-supplied foreign `userId`, MOU list scoping, and foreign MOU identifier rejection.
+- The test is isolated from production data and does not call the production Worker or D1.
+- GitHub Actions check run `149636512875` was **in progress** at the time of this audit refresh; its result must be verified before treating this added coverage as passing.
+
+The current main test gap remains real production A/B runtime validation and coverage of every protected resource family. A passing synthetic test would close only the listed mock-runtime slices, not prove live production authorization. Admin/Owner global target-resource operations remain separately protected by role gates and are not Member self-service ownership routes.
