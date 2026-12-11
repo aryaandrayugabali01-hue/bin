@@ -286,3 +286,10 @@ The exact GET /workers/scripts/biner/settings response exposes only binding meta
 The active Worker version is 64, 921bb7a3-0e26-43e5-8f6b-85911d1364c7, at 100% traffic. D1 currently has one active Admin, three active Users, no Owner and zero owner_guard rows. Owner login/bootstrap readiness is therefore not configured or evidenced. No secret values, account records or sessions were exposed.
 
 PR #32 remains draft/open and unmerged. Its earlier source-fix head b67e0e40551e8824e398fcb1c48760fd35c3dbc2 passed CI run #48706344813, with 377/377 tests and production deploy skipped. The new Gate 0 regression file tests/gate0-extended-ownership.test.mjs was added at head c81de4bcbf59665c87920cb4b18c1994b7263b39; its CI result is pending at this report. It adds synthetic A/B transaction-source checks for deposits, withdrawals, exchanges, ledger and positions, plus 12 valid-session wrong-role checks across Admin/Owner route shapes. This is QA-fixture evidence only, not live production authentication evidence.
+
+
+## Extended Gate 0 CI result — 2026-12-11T11:31:07+07:00
+
+PR #32 head c81de4bcbf59665c87920cb4b18c1994b7263b39 passed [GitHub Actions run #48713513169](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48713513169). The validation job ran npm run check and npm test; **379/379 tests passed, 0 failed**. The production Worker deployment job was SKIPPED. The new A/B transaction-source and wrong-role route tests therefore pass against the non-production branch containing the Owner bootstrap source fix. This remains synthetic test evidence, not a live production account test.
+
+The PR32 diff against main is limited to src/index.js, tests/audit-context.test.mjs, tests/owner-bootstrap-runtime.test.mjs and tests/gate0-extended-ownership.test.mjs. No public page, Member/Admin/Owner UI, workflow, migration or D1 file is changed. PR #32 remains draft/open/unmerged.
