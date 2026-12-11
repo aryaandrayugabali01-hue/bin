@@ -138,21 +138,14 @@ async function beginIdempotency(env, actorId, operation, request, payload) {
   return { key, replay: null };
 }
 
-function latestPolicySql(scope) {
-  if (scope === 'GLOBAL') {
-    return "SELECT * FROM winrate_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL ORDER BY version DESC LIMIT 1";
-  }
-  return "SELECT * FROM winrate_policy_versions WHERE scope='PER_USER' AND target_user_id=? ORDER BY version DESC LIMIT 1";
-}
-
 export async function findEffectivePolicy(env, userId, now = new Date().toISOString()) {
   const global = await env.DB.prepare(
     "SELECT * FROM winrate_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL AND effective_from<=? ORDER BY version DESC LIMIT 1"
-  ).bind(now, now).first();
+  ).bind(now).first();
   if (!global || Number(global.enabled) !== 1 || (global.effective_until && global.effective_until <= now)) return { enabled: false, reason: 'GLOBAL_POLICY_INACTIVE', globalPolicy: global || null, userPolicy: null };
   const override = await env.DB.prepare(
-    "SELECT * FROM winrate_policy_versions WHERE scope='PER_USER' AND target_user_id=? AND effective_from<=? AND (effective_until IS NULL OR effective_until>?) ORDER BY version DESC LIMIT 1"
-  ).bind(userId, now, now).first();
+    "SELECT * FROM winrate_policy_versions WHERE scope='PER_USER' AND target_user_id=? AND effective_from<=? ORDER BY version DESC LIMIT 1"
+  ).bind(userId, now).first();
   if (override && Number(override.enabled) === 1 && (!override.effective_until || override.effective_until > now)) {
     return {
       enabled: true, source: 'PER_USER', targetBps: Number(override.target_bps),
@@ -330,7 +323,6 @@ async function savePolicy(env, user, request, modeOverride = null) {
   const payload = { scope, targetUserId, targetBps, distributionMode, batchSize, enabled, effectiveFromInput: body.effectiveFrom ?? null, effectiveUntilInput: body.effectiveUntil ?? null, reason };
   const ticket = await beginIdempotency(env, user.id, operation, request, payload);
   if (ticket.replay) return ticket.replay;
-  const whereTarget = scope === 'GLOBAL' ? "scope='GLOBAL' AND target_user_id IS NULL" : "scope='PER_USER' AND target_user_id=?";
   const previous = scope === 'GLOBAL'
     ? await env.DB.prepare("SELECT * FROM winrate_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL ORDER BY version DESC LIMIT 1").first()
     : await env.DB.prepare("SELECT * FROM winrate_policy_versions WHERE scope='PER_USER' AND target_user_id=? ORDER BY version DESC LIMIT 1").bind(targetUserId).first();
