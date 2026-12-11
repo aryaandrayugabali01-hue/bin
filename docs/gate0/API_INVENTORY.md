@@ -481,3 +481,17 @@ Current main still exposes active legacy cash/economic routes: IDR deposit (mini
 Read-only GitHub Actions probe sent `OPTIONS https://biner.my.id/api/health` with `Origin: https://gate0.invalid`, `Access-Control-Request-Method: GET`, and `Access-Control-Request-Headers: content-type`. Result: HTTP **403**, no `Access-Control-Allow-Origin`, `Access-Control-Allow-Methods`, or `Access-Control-Allow-Headers`; `cf-ray=a682625f8b6bf8be-IAD`. The probe test asserts absence of the allow-origin header and passed.
 
 Combined with source inspection (no explicit OPTIONS branch; `CORS_HEADERS` contains security headers only) and zone setting `browser_check=on`, this indicates cross-origin preflight is not supported through the current edge path. The 403 body/edge rule is not the Worker route response; exact challenge rule remains BELUM DIKETAHUI. Same-origin `src/ui.js` calls are the only in-repo client usage found.
+
+## Fresh active-source and external-consumer recheck — 2026-12-11T13:25:39.485+07:00
+
+Source blobs re-fetched from current `main`:
+- `src/index.js`: `3404333204784e93bfa5aaba4bcc00dd12041dae`, 2,096 lines.
+- `src/ui.js`: `69928dc7dc539207d15e042b90d11c15574256d0`, 4,949 lines.
+
+A bounded source scan reconfirmed that the active Worker contains no `/api/koin`, `/api/rounds`, `/api/admin/winrate`, `policy_version`, `batch_quota`, `probability` or `winrate` route/engine tokens. The Member UI contains Koin view/event handlers, but the API helper remains same-origin `fetch(path, { credentials: 'include' })`; startup refresh still calls legacy wallet, transactions, trading positions, notifications, auth-me and market endpoints. No Koin balance/round/history/statistics/outcome/policy API call exists in the active UI source.
+
+A connected GitHub code-search sweep for `biner.my.id` and Koin API route terms returned no additional indexed consumer matches. The deployed Worker one-hop architecture scan showed no additional incoming service binding beyond the public entry points already documented. This is not proof about systems outside indexed repositories or provider dashboards: external consumers beyond the bundled browser UI and provider-side callback configuration remain **BELUM DIKETAHUI**. Known external entry points remain Google OAuth start/callback, the public Dipay callback and MOU bearer-link signing.
+
+The GET/OPTIONS-only CORS probe on PR #32 returned HTTP 403 for `OPTIONS /api/health`, with no `Access-Control-Allow-Origin`, `Access-Control-Allow-Methods` or `Access-Control-Allow-Headers`. Source has no explicit OPTIONS handler or CORS allow headers. Cloudflare Browser Check is enabled; the exact edge challenge event/rule remains **BELUM DIKETAHUI**. The in-repo client is same-origin, so this is a boundary/security finding, not evidence that same-origin API calls fail.
+
+The API inventory remains PARTIAL: no Koin endpoints exist on current main/production, external consumers outside indexed sources are unknown, and complete route-by-route validation/error/retry contracts are not proven for every legacy Admin/Owner handler.
