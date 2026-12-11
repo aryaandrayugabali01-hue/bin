@@ -213,3 +213,12 @@ PR #31 current head `f01c7bf2e6a7cfff0c2a8165ad7e0d99eb25f4e4` completed GitHub 
 - `deploy-production` job `149667291973`: SKIPPED.
 - Artifact `biner-public-http-smoke-48691295616`, ID `16477380422`, contains all 15 route results. Every route returned curl exit 0 and HTTP 200; favicon had one redirect to the WebP asset.
 - This is a GET-only production transport check. It does not exercise authenticated sessions or mutate application data.
+
+
+## Owner bootstrap fix CI result — 2026-12-11T09:31+07:00
+
+- PR #32 validation run #353 completed SUCCESS: https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48698684406
+- Validation job succeeded, including source packing and the `npm run check && npm test` step. The production Worker deploy job was SKIPPED.
+- This confirms the Owner bootstrap runtime regression suite passes on the PR branch. No test count is claimed here because the run summary exposed the job conclusion but not the test output line count.
+- PR #32 remains draft/open/unmerged. No code has reached `main` or production.
+- Production Owner/bootstrap binding names and secret configuration remain unverified; no secret values were read or changed. Gate 0 remains NO-GO.
