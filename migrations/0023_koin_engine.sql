@@ -347,7 +347,7 @@ CREATE TRIGGER IF NOT EXISTS coin_rounds_state_transition_guard
 BEFORE UPDATE OF technical_status ON coin_rounds
 WHEN NOT (
   OLD.technical_status=NEW.technical_status
-  OR (OLD.technical_status='ACTIVE' AND NEW.technical_status IN ('PENDING_SETTLEMENT','SETTLED','RECONCILIATION_REQUIRED'))
+  OR (OLD.technical_status='ACTIVE' AND NEW.technical_status IN ('PENDING_SETTLEMENT','RECONCILIATION_REQUIRED'))
   OR (OLD.technical_status='PENDING_SETTLEMENT' AND NEW.technical_status IN ('PROCESSING','DLQ','SETTLED','VOID_REFUNDED','RECONCILIATION_REQUIRED'))
   OR (OLD.technical_status='PROCESSING' AND NEW.technical_status IN ('DLQ','SETTLED','VOID_REFUNDED','RECONCILIATION_REQUIRED'))
   OR (OLD.technical_status='DLQ' AND NEW.technical_status IN ('PROCESSING','SETTLED','VOID_REFUNDED','RECONCILIATION_REQUIRED'))
