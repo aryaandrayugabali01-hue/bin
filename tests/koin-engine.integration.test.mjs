@@ -61,8 +61,8 @@ test('Koin engine D1-local integration: reservation, snapshot, settlement, batch
     [ids.owner,'owner','Owner Test','owner','628111000004',tokens.owner]
   ];
   const inserts = userRows.map(([id,email,name,role,phone,token]) =>
-    'INSERT INTO users(id,email,display_name,password_hash,role,status,phone) VALUES('+
-    [id,email+'@test.invalid',name,'not-used',role,'ACTIVE',phone].map(quote).join(',')+');'+
+    'INSERT INTO users(id,email,display_name,password_hash,role,status,phone,is_verified) VALUES('+
+    [id,email+'@test.invalid',name,'not-used',role,'ACTIVE',phone,role==='user'?1:0].map(quote).join(',')+');'+
     'INSERT INTO sessions(token_hash,user_id,expires_at) VALUES('+[tokenHash(token),id,'2099-01-01T00:00:00.000Z'].map(quote).join(',')+');'+
     'INSERT OR IGNORE INTO koin_accounts(user_id,available_cents,reserved_cents) VALUES('+quote(id)+',0,0);'
   ).join('\n');
