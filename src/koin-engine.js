@@ -328,13 +328,15 @@ async function createRound(db, user, body, request, at) {
   return reply({ ok: true, round: serializeRound(round), wallet: await walletSummary(db, user.id) }, 201);
 }
 async function createPolicy(db, actor, body, request, at) {
+  const idempotencyKey = String(request.headers.get('Idempotency-Key') || '').trim();
+  if (idempotencyKey.length < 16 || idempotencyKey.length > 128) return problem('Idempotency-Key wajib berisi 16–128 karakter.', 400, 'IDEMPOTENCY_KEY_REQUIRED');
   const scope = String(body.scope || '').toUpperCase();
   if (!['GLOBAL','PER_USER'].includes(scope)) return problem('Scope policy harus GLOBAL atau PER_USER.', 400, 'INVALID_POLICY_SCOPE');
   const reason = String(body.reason || '').trim().slice(0, 240);
   if (reason.length < 5) return problem('Alasan perubahan wajib minimal 5 karakter.', 400, 'POLICY_REASON_REQUIRED');
   const targetWinrateBp = parseWinrateBasisPoints(body.targetWinrate);
-  const effectiveAt = normalizeTimestamp(body.effectiveAt, at);
-  const expiresAt = body.expiresAt ? normalizeTimestamp(body.expiresAt, null) : null;
+  let effectiveAt = normalizeTimestamp(body.effectiveAt, at);
+  let expiresAt = body.expiresAt ? normalizeTimestamp(body.expiresAt, null) : null;
   if (expiresAt && Date.parse(expiresAt) <= Date.parse(effectiveAt)) return problem('Waktu akhir harus setelah waktu efektif.', 400, 'INVALID_POLICY_SCHEDULE');
   let targetUserId = null, mode = null, batchSize = null, paused = 0, status = String(body.status || 'ACTIVE').toUpperCase();
   if (!['ACTIVE','INACTIVE'].includes(status)) return problem('Status policy tidak valid.', 400, 'INVALID_POLICY_STATUS');
@@ -350,6 +352,16 @@ async function createPolicy(db, actor, body, request, at) {
     targetUserId = String(body.targetUserId || '').trim();
     const target = await db.prepare("SELECT id FROM users WHERE id=? AND role='user' AND status='ACTIVE' LIMIT 1").bind(targetUserId).first();
     if (!target) return problem('Target Per User tidak ditemukan atau akun tidak aktif.', 404, 'KOIN_TARGET_USER_NOT_FOUND');
+    // Per User inherits Global mode, batch size, pause and schedule; only its winrate and active flag differ.
+    effectiveAt = at;
+    expiresAt = null;
+  }
+  const requestPayload = { scope, targetUserId, targetWinrateBp, mode, batchSize, status, paused, effectiveAt, expiresAt, reason };
+  const requestHash = await requestDigest(requestPayload);
+  const replay = await db.prepare('SELECT * FROM koin_policy_versions WHERE created_by=? AND idempotency_key=? LIMIT 1').bind(actor.id, idempotencyKey).first();
+  if (replay) {
+    if (replay.request_hash !== requestHash) return problem('Idempotency-Key policy sudah dipakai untuk perubahan berbeda.', 409, 'IDEMPOTENCY_CONFLICT');
+    return reply({ ok: true, replayed: true, policy: serializePolicy(replay) });
   }
   const prior = await db.prepare("SELECT * FROM koin_policy_versions WHERE scope=? AND COALESCE(target_user_id,'')=COALESCE(?, '') ORDER BY version DESC LIMIT 1")
     .bind(scope, targetUserId).first();
@@ -365,8 +377,8 @@ async function createPolicy(db, actor, body, request, at) {
   const beforeJson = prior ? JSON.stringify(serializePolicy(prior)) : null;
   const afterJson = JSON.stringify(serializePolicy(row));
   const requestId = request.headers.get('x-request-id') || request.headers.get('cf-ray') || null;
-  const insertPolicy = db.prepare("INSERT INTO koin_policy_versions(id,scope,target_user_id,version,target_winrate_bp,distribution_mode,batch_size,status,is_paused,effective_at,expires_at,created_by,reason,created_at) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,? WHERE (SELECT COALESCE(MAX(version),0) FROM koin_policy_versions WHERE scope=? AND COALESCE(target_user_id,'')=COALESCE(?,''))=?")
-    .bind(row.id,scope,targetUserId,version,targetWinrateBp,mode,batchSize,status,paused,effectiveAt,expiresAt,actor.id,reason,at,scope,targetUserId,version-1);
+  const insertPolicy = db.prepare("INSERT INTO koin_policy_versions(id,scope,target_user_id,version,target_winrate_bp,distribution_mode,batch_size,status,is_paused,effective_at,expires_at,created_by,reason,idempotency_key,request_hash,created_at) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,? WHERE (SELECT COALESCE(MAX(version),0) FROM koin_policy_versions WHERE scope=? AND COALESCE(target_user_id,'')=COALESCE(?,''))=?")
+    .bind(row.id,scope,targetUserId,version,targetWinrateBp,mode,batchSize,status,paused,effectiveAt,expiresAt,actor.id,reason,idempotencyKey,requestHash,at,scope,targetUserId,version-1);
   const insertAudit = db.prepare('INSERT INTO koin_policy_audit(id,policy_id,actor_user_id,actor_role,scope,target_user_id,action,before_json,after_json,reason,effective_at,policy_version,request_id,created_at) SELECT ?,?,? ,\'admin\',?,?,?,?,?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM koin_policy_versions WHERE id=?)')
     .bind(uid(),row.id,actor.id,scope,targetUserId,action,beforeJson,afterJson,reason,effectiveAt,version,requestId,at,row.id);
   const auditLog = db.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json,created_at) SELECT ?,?,'KOIN_POLICY_CHANGED','KOIN_POLICY',?,?,? WHERE EXISTS(SELECT 1 FROM koin_policy_versions WHERE id=?)")
