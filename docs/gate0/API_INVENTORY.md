@@ -568,3 +568,17 @@ The namespace-level check at source line 1537 uses only role from the server-sid
 PR #32 now includes 29 wrong-role request cases in `tests/gate0-extended-ownership.test.mjs`, expanded by 17 cases in commit `75a876b441066315fc9888851befc3e987bce461`. CI run `48735024635` succeeded; `npm run check`, `npm test`, local D1 migrations and isolated export/restore all succeeded; deploy skipped. This verifies covered role denial through synthetic sessions/in-memory D1 only. Per-resource authorization with rightful roles and all cross-account writes are not implied by the wrong-role matrix.
 
 **Main branch bootstrap defect:** `POST /api/owner/bootstrap` is currently assigned the Owner session cookie by generic prefix logic in main, although bootstrap must authenticate the initial Member session. PR #32 fixes this by selecting Member cookie only for bootstrap and issuing a distinct Owner session atomically. Main is not changed; PR remains draft/unmerged.
+
+
+## Current-main API source recheck — 2026-12-11T14:25:56+07:00
+
+Source: `main` commit `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`; `src/index.js` blob `3404333204784e93bfa5aaba4bcc00dd12041dae`.
+
+- Router dispatches all `/api/*` paths through `routeApi()`. It derives the Member/Admin/Owner principal from the session cookie hash and the active session/user row. Generic Admin and Owner namespaces require their respective server-derived roles.
+- Current source still exposes legacy financial endpoints: `/api/wallet`, `/api/transactions`, `/api/deposits`, `/api/withdrawals`, `/api/exchange`, `/api/dipay/invoices`, Dipay callback/status, `/api/trading/positions`, `/api/trading/open`, Admin trade settlement and Admin wallet adjustment. The old `/api/trade/open` alias maps to `/api/trading/open`.
+- The legacy Member balance response reads materialized `wallets`, computes IDR valuation from live market/FX sources, and returns `totalIdr`; transaction history combines deposit, withdrawal, exchange, position and ledger records. This is incompatible with the final Koin-only Member contract and must be isolated in the later approved implementation sequence.
+- No Koin-specific route family was found for provisioning, balance, reservation, round creation/active/history/result, Koin ledger, statistics, policy read/write, Global/Per User override, probability/batch quota, pause, immutable policy snapshot or recovery.
+- Owner route namespace includes bootstrap, wallet reconciliation, activity, Admin management, system pause/resume and audit. The production bootstrap cookie-path defect on main is covered by the non-production PR #32 fix, but that fix is not merged.
+- External consumers beyond the same-origin bundled UI, documented Google OAuth, public MOU signing and Dipay callback remain BELUM DIKETAHUI. Current Biner telemetry does not attribute clients by Origin/Referer; negative repository search is not proof that no external client exists.
+
+No API call that mutates production state was sent. Source inventory only; production Worker remains unchanged.
