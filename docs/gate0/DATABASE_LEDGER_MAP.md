@@ -327,3 +327,26 @@ All six legacy wallet assets have aggregate available and locked units equal to 
 - Koin account/balance, reservation, Koin ledger, round, round-event, policy, batch-quota and snapshot tables remain absent. Koin scale, reservation atomicity, recovery and settlement are therefore not implemented in production.
 
 Every successful SQL statement in this refresh was SELECT-only and returned `rows_written=0`, `changes=0`, `changed_db=false`. The failed compound SELECT returned an SQLite validation error before execution and was replaced by independent SELECTs. No DDL/DML/migration was executed.
+
+
+## Production read-only recheck — 2026-12-11T15:32:13+07:00
+
+The current `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485` was queried using independent SELECT statements only.
+
+| Read-only query | Result |
+|---|---|
+| `d1_migrations` | 22 applied; max id 22; latest `0022_dipay_qris_invoices.sql` |
+| `users GROUP BY role` | admin 1; user 3; owner absent |
+| `owner_guard` | 0 rows |
+| `wallets` | 18 rows; 3 users; 6 assets; aggregate available_units 0; locked_units 0 |
+| `ledger` | 0 rows |
+| `positions` | 0 rows |
+| `deposit_requests` | 0 rows |
+| `withdrawal_requests` | 0 rows |
+| `exchange_trades` | 0 rows |
+| `idempotency_requests` | 0 rows |
+| `user_notifications` | 0 rows |
+
+All five successful query calls returned `rows_written=0`, `changes=0`, `changed_db=false`. No user-level or personal data was selected. These observations reconfirm the legacy production state; they do not create or imply a Koin balance model.
+
+**Koin status remains VERIFIED ABSENT:** no Koin balance/ledger/reservation, round, policy, batch, snapshot, or settlement tables were found in the current production catalog. The legacy wallet/ledger units and semantics are not reusable as the final Koin cents contract without the post-Gate-0 architecture and migration work.
