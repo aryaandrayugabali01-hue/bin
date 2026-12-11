@@ -47,6 +47,12 @@ CREATE TABLE IF NOT EXISTS winrate_policy_versions (
   UNIQUE(scope, target_user_id, version)
 );
 CREATE INDEX IF NOT EXISTS idx_winrate_policy_effective ON winrate_policy_versions(scope, target_user_id, effective_at DESC, version DESC);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_winrate_global_version_unique ON winrate_policy_versions(version) WHERE scope='GLOBAL';
+CREATE UNIQUE INDEX IF NOT EXISTS idx_winrate_per_user_version_unique ON winrate_policy_versions(target_user_id,version) WHERE scope='PER_USER';
+CREATE TRIGGER IF NOT EXISTS winrate_policy_versions_no_update
+BEFORE UPDATE ON winrate_policy_versions BEGIN SELECT RAISE(ABORT, 'winrate policy versions are immutable'); END;
+CREATE TRIGGER IF NOT EXISTS winrate_policy_versions_no_delete
+BEFORE DELETE ON winrate_policy_versions BEGIN SELECT RAISE(ABORT, 'winrate policy versions are immutable'); END;
 
 CREATE TABLE IF NOT EXISTS winrate_policy_audit (
   id TEXT PRIMARY KEY,
@@ -93,6 +99,7 @@ CREATE TABLE IF NOT EXISTS koin_rounds (
   policy_scope TEXT NOT NULL CHECK (policy_scope IN ('GLOBAL','PER_USER')),
   effective_basis_points INTEGER NOT NULL CHECK (effective_basis_points BETWEEN 0 AND 10000),
   policy_version INTEGER NOT NULL,
+  policy_effective_at TEXT NOT NULL,
   global_policy_version INTEGER NOT NULL,
   per_user_policy_version INTEGER,
   distribution_mode TEXT NOT NULL CHECK (distribution_mode IN ('PROBABILITY','BATCH_QUOTA')),
@@ -114,6 +121,11 @@ CREATE TABLE IF NOT EXISTS koin_rounds (
 );
 CREATE INDEX IF NOT EXISTS idx_koin_rounds_user_status ON koin_rounds(user_id, status, started_at DESC);
 CREATE INDEX IF NOT EXISTS idx_koin_rounds_due ON koin_rounds(status, settle_at);
+CREATE TRIGGER IF NOT EXISTS koin_rounds_snapshot_no_update
+BEFORE UPDATE OF user_id,symbol,direction,stake_minor,duration_seconds,started_at,settle_at,policy_scope,effective_basis_points,policy_version,policy_effective_at,global_policy_version,per_user_policy_version,distribution_mode,batch_id,outcome,payout_factor_basis_points,win_minor,total_payout_minor,idempotency_key,request_hash
+ON koin_rounds BEGIN SELECT RAISE(ABORT, 'koin round snapshots are immutable'); END;
+CREATE TRIGGER IF NOT EXISTS koin_rounds_no_delete
+BEFORE DELETE ON koin_rounds BEGIN SELECT RAISE(ABORT, 'koin rounds are immutable'); END;
 
 CREATE TABLE IF NOT EXISTS coin_idempotency (
   user_id TEXT NOT NULL REFERENCES users(id),
