@@ -149,3 +149,8 @@ D1 metadata now records `version=production`, `created_at=2026-12-08T16:39:40.33
 - Fresh direct SELECT from sqlite_master found 21 table objects (20 non-sqlite_% objects, including Cloudflare _cf_KV and d1_migrations; 18 application tables), 46 indexes and 15 triggers. No Koin account, Koin ledger, round, reservation, policy, batch, snapshot or settlement table exists.
 - Cloudflare D1 list metadata returned num_tables=0, while direct sqlite_master returned the objects above. The meaning of this metadata discrepancy is BELUM DIKETAHUI; schema evidence is taken from the read-only SQL query.
 - Every fresh D1 query was SELECT-only and returned rows_written=0, changes=0, changed_db=false; database size remained 319488 bytes.
+
+
+## Owner provisioning identity cross-check — 2026-12-11T05:42:03.599Z (2026-12-11 12:42:03 Asia/Jakarta)
+
+Current production Worker version 64 has no bindings for `OWNER_USERNAME`, `OWNER_PASSWORD` or `BINER_BOOTSTRAP_KEY`; only Admin and Google auth secret names are present. Source `controlLogin()` requires OWNER_USERNAME+OWNER_PASSWORD for Owner login and returns 503 when absent. The fallback `POST /api/owner/bootstrap` requires an authenticated user plus BINER_BOOTSTRAP_KEY (minimum 32 characters) and a one-time `owner_guard` insert. Production D1 SELECT shows no Owner user and `owner_guard=0`. Owner bootstrap is therefore a critical configuration blocker. No secret values were read/set and no account was provisioned.
