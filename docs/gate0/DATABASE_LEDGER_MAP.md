@@ -220,3 +220,26 @@ The D1 database-list response reports num_tables=0, inconsistent with the direct
 ## Fresh read-only production D1 recheck — 2026-12-11T05:36:04.707Z (2026-12-11 12:36:04 Asia/Jakarta)
 
 Cloudflare D1 SQL queries were SELECT-only and returned no PII values. Applied migrations remain 22 (IDs 1–22), ending `0022_dipay_qris_invoices.sql`. SQLite catalog lists 18 application tables plus `_cf_KV`, `d1_migrations` and `sqlite_sequence`. Aggregate results: users = 1 active Admin + 3 active Users, no Owner; `owner_guard` = 0; wallets = 18 rows (3 per BTC/ETH/HT/IDR/TEST/USDT), all available/locked totals zero; `ledger` = 0; `positions` = 0. Each successful query returned `rows_written=0`, `changes=0`, `changed_db=false`, and `size_after=319488`. No Koin-specific account, ledger, reservation, round, policy, batch, snapshot or settlement schema is present. No DDL/DML or production data mutation occurred.
+
+
+## Actual balance, ledger, reservation and recovery semantics — 2026-12-11T05:45:21.054Z (2026-12-11 12:45:21 Asia/Jakarta)
+
+### Source of balance and unit
+- `wallets` is the materialized balance source: `(user_id,asset)` primary key with non-negative INTEGER `available_units` and `locked_units`. `walletRows()` reads this table directly; `GET /api/wallet` formats those values and then adds live fiat/market valuation for legacy assets.
+- `ledger` is a separate immutable event journal: INTEGER `available_delta` / `locked_delta`, `UNIQUE(user_id,idempotency_key)`, plus reference and event type. SQLite triggers `ledger_no_update` and `ledger_no_delete` reject mutation. No trigger derives or updates `wallets` from `ledger`.
+- Admin reconciliation query aggregates ledger deltas by user/asset and compares them with materialized wallet rows. Fresh SELECT-only check found 0 mismatches; all 18 wallet rows and all ledger rows currently zero. The 0 mismatch result is vacuous because ledger=0 and no transaction history exists.
+- Legacy numeric scaling is `UNIT=100000000` (8 decimal places) via `parseUnits`/`formatUnits`; positions also store `entry_price`/`exit_price` as REAL. This is not the final Koin two-decimal integer-cent contract.
+
+### Reservation/debit and settlement
+- There is no separate reservation table. Legacy `POST /api/trading/open` locks margin by one D1 batch: wallet `available_units -= margin`, `locked_units += margin`; inserts `positions.status='OPEN'`; appends `TRADE_MARGIN_LOCK` ledger delta; records notification, audit and idempotency response.
+- Legacy Admin settlement uses another D1 batch: changes position OPEN→CLOSED, moves locked margin out, credits `margin + Admin-supplied pnl`, appends `TRADE_SETTLEMENT` ledger row, notification, audit and completed idempotency response. This is manual P/L settlement, not Koin MENANG/KALAH outcome or Admin Winrate.
+- Position terminal schema only allows OPEN/CLOSED; no Koin round states, immutable policy snapshot or terminal MENANG/KALAH result.
+
+### Idempotency and recovery
+- `idempotency_requests` primary key `(user_id,operation,idempotency_key)`, request hash, status only PROCESSING/COMPLETED, response JSON and timestamps. Duplicate same payload replays COMPLETED response; changed payload returns 409; PROCESSING returns 409 `IDEMPOTENCY_IN_PROGRESS`.
+- Normal caught errors release PROCESSING rows; successful D1 batch marks them COMPLETED. If the Worker terminates after the PROCESSING insert but before cleanup/commit, there is no lease, expiry, heartbeat, reconciliation state or automatic recovery endpoint; a retry remains 409 until manual repair. Current table count is 0, so no stuck row exists now.
+- D1 `batch()` is atomic: Cloudflare documentation states statements run in order in one SQLite transaction and all changes roll back if a statement fails. This protects multi-write wallet/ledger/position consistency inside the batch; it does not resolve an orphaned PROCESSING row created before the batch or a timeout after commit. See https://developers.cloudflare.com/d1/worker-api/d1-database/ and https://developers.cloudflare.com/d1/best-practices/retry-queries/.
+- Fresh production counts: sessions=3; idempotency_requests=0; deposits=0; withdrawals=0; exchanges=0; notifications=0; MOU=0; auth_attempts=0; trade_open_rate_limits=0; positions=0; ledger=0; reconciliation mismatches=0. Every query SELECT-only, rows_written=0, changed_db=false.
+
+### Koin implications
+Current schema cannot be treated as the final Koin ledger/reservation model: it has asset wallets, 8-decimal units, legacy trade positions, manual P/L settlement and no round/policy/snapshot/recovery tables. No migration or production data change was performed.
