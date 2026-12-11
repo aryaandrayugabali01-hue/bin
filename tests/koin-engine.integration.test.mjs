@@ -81,6 +81,8 @@ test('Koin engine D1-local integration: reservation, snapshot, settlement, batch
   assert.equal(publicHome.status, 200, 'public home page remains available');
   const publicAdmin = await fetch(base + '/admin');
   assert.equal(publicAdmin.status, 200, 'Admin login page remains available');
+  const publicOwner = await fetch(base + '/owner');
+  assert.equal(publicOwner.status, 200, 'Owner login page remains available');
 
   const allocA = await call('/api/owner/koin/allocate', {
     cookie: cookies.owner, method: 'POST', idem: 'owner-allocation-player-a-001',
@@ -288,6 +290,10 @@ test('Koin engine D1-local integration: reservation, snapshot, settlement, batch
   const legacy=await call('/api/deposits',{cookie:cookies.a,method:'POST',body:{amount:100}});
   assert.equal(legacy.status,410);
   assert.equal(legacy.data.error.code,'LEGACY_FINANCIAL_API_DISABLED');
+  const legacyTrade=await call('/api/trading/open',{cookie:cookies.a,method:'POST',body:{symbol:'BTC/USDT',amount:1}});
+  const legacyTradeAlias=await call('/api/trade/close',{cookie:cookies.a,method:'POST',body:{id:'old'}});
+  const legacyTransfer=await call('/api/wallet/transfer',{cookie:cookies.a,method:'POST',body:{amount:1}});
+  for(const result of [legacyTrade,legacyTradeAlias,legacyTransfer]){assert.equal(result.status,410);assert.equal(result.data.error.code,'LEGACY_FINANCIAL_API_DISABLED');}
 
   for (const userId of [ids.a,ids.b]) {
     const account=await call('/api/koin/account',{cookie:userId===ids.a?cookies.a:cookies.b});
