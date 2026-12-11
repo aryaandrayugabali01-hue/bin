@@ -171,13 +171,13 @@ CREATE TABLE IF NOT EXISTS koin_ledger (
   reserved_delta_cents INTEGER NOT NULL DEFAULT 0,
   available_after_cents INTEGER NOT NULL CHECK (available_after_cents >= 0),
   reserved_after_cents INTEGER NOT NULL CHECK (reserved_after_cents >= 0),
-  CHECK (available_after_cents + reserved_after_cents <= 9007199254740991),
   reference_type TEXT NOT NULL,
   reference_id TEXT NOT NULL,
   idempotency_key TEXT NOT NULL,
   note TEXT NOT NULL DEFAULT '',
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
-  UNIQUE(user_id, idempotency_key)
+  UNIQUE(user_id, idempotency_key),
+  CHECK (available_after_cents + reserved_after_cents <= 9007199254740991)
 );
 CREATE INDEX IF NOT EXISTS idx_koin_ledger_user_created
   ON koin_ledger(user_id, created_at DESC);
