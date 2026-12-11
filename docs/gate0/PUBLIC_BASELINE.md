@@ -601,3 +601,5 @@ Fresh Browser Rendering content verification for `https://biner.my.id/manifest.w
 Fresh Browser Rendering navigation to `https://biner.my.id/favicon.svg` resolved to the favicon image with final HTTP 200. Current main source explicitly returns `Response.redirect(new URL('/brand/biner-favicon.webp', url), 301)`; the Browser Rendering content response exposed only the final status, not the intermediate redirect status.
 
 Fresh unauthenticated Browser Rendering GET for `https://biner.my.id/admin/login` returned HTTP 200 with the shared `Biner | BINER` application shell (637,268 HTML characters). This verifies route reachability only; no credentials were submitted and no authenticated Admin session was created.
+
+Fresh unauthenticated Browser Rendering GET for `https://biner.my.id/owner/login` returned HTTP 200 with the shared `Biner | BINER` application shell (637,268 HTML characters). This verifies route reachability only; no credentials were submitted and no authenticated Owner session was created.
