@@ -6,6 +6,7 @@ import { isTradeQuoteWithinTolerance } from './trade-quote.js';
 import { STATIC_ASSETS_CORE } from './static-assets-core.js';
 import { STATIC_ASSETS_EXTRA } from './static-assets-extra.js';
 import { STATIC_ASSETS_BRAND } from './static-assets-brand.js';
+import { handleKoinApi, handleKoinScheduled } from './koin-engine.js';
 
 const ASSETS = ['USDT', 'IDR', 'BTC', 'ETH', 'HT', 'TEST'];
 const LEVERAGE_OPTIONS = Object.freeze([5, 10, 20, 40, 80, 160]);
@@ -104,7 +105,7 @@ function mouEscapeHtml(value) { return String(value ?? '').replace(/[&<>"']/g, c
 function mouReplaceLegacyValue(html, className, oldValue, replacement) {
   const exact = '<span class="' + className + '">' + mouEscapeHtml(oldValue || '') + '</span>';
   if (html.includes(exact)) return html.replace(exact, replacement);
-  const pattern = new RegExp('<span class="' + className + '">[\\s\\S]*?<\\/span>');
+  const pattern = new RegExp('<span class="' + className + '">[\\s\\S]*?<\/span>');
   return html.replace(pattern, replacement);
 }
 function mouPrepareSigningBody(body, document) {
@@ -143,13 +144,13 @@ function mouFinalizeBody(body, values, previousDocument) {
     const value = mouEscapeHtml(values[key]);
     const span = '<span class="' + className + '">' + value + '</span>';
     const inputPattern = new RegExp('<input\\b(?=[^>]*\\bid="' + id + '")[^>]*>', 'i');
-    const textareaPattern = new RegExp('<textarea\\b(?=[^>]*\\bid="' + id + '")[^>]*>[\\s\\S]*?<\\/textarea>', 'i');
+    const textareaPattern = new RegExp('<textarea\\b(?=[^>]*\\bid="' + id + '")[^>]*>[\\s\\S]*?<\/textarea>', 'i');
     if (inputPattern.test(html)) html = html.replace(inputPattern, span);
     else if (textareaPattern.test(html)) html = html.replace(textareaPattern, span);
     else html = mouReplaceLegacyValue(html, className, oldValue, span);
   }
   for (const [key, value] of Object.entries(values)) {
-    const pattern = new RegExp('(<[^>]*data-mou-mirror="' + key + '"[^>]*>)[\\s\\S]*?(<\\/[^>]+>)', 'g');
+    const pattern = new RegExp('(<[^>]*data-mou-mirror="' + key + '"[^>]*>)[\\s\\S]*?(<\/[^>]+>)', 'g');
     const escaped = mouEscapeHtml(value);
     html = html.replace(pattern, (all, open, close) => open + escaped + close);
   }
@@ -496,7 +497,7 @@ async function completeGoogleLogin(request, env) {
         env.DB.prepare("INSERT OR IGNORE INTO users(id,email,phone,display_name,password_hash,role,status) VALUES(?,?,NULL,?,'oauth$google','user','ACTIVE')").bind(newUserId, internalEmail, displayName),
         env.DB.prepare("INSERT OR IGNORE INTO auth_identities(id,provider,provider_subject,user_id,email,created_at,last_login_at) SELECT ?, 'google', ?, id, ?, ?, ? FROM users WHERE email=?").bind(uuid(), subject, email, now, now, internalEmail)
       ];
-      for (const asset of ASSETS) statements.push(env.DB.prepare("INSERT OR IGNORE INTO wallets(user_id,asset,available_units,locked_units) SELECT user_id,?,0,0 FROM auth_identities WHERE provider='google' AND provider_subject=?").bind(asset, subject));
+      statements.push(env.DB.prepare("INSERT OR IGNORE INTO koin_accounts(user_id,available_cents,reserved_cents) SELECT user_id,0,0 FROM auth_identities WHERE provider='google' AND provider_subject=?").bind(subject));
       statements.push(env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) SELECT ?,user_id,'USER_REGISTERED','USER',?,? FROM auth_identities WHERE provider='google' AND provider_subject=?").bind(uuid(), newUserId, JSON.stringify({ registrationMethod: 'google', providerEmail: email, request: auditRequestContext(request) }), subject));
       await env.DB.batch(statements);
       identity = await selectIdentity();
@@ -908,7 +909,13 @@ async function routeApi(request, env, ctx) {
   if (path === '/api/trade/open') path = '/api/trading/open';
   const method = request.method.toUpperCase();
 
-  if (path === '/api/dipay/callback') return await dipayCallback(request, env);
+  const legacyFinancialApi = /^\/api\/(?:dipay|wallet|transactions|deposits|withdrawals|exchange)(?:\/|$)/.test(path) ||
+    /^\/api\/trading(?:\/|$)/.test(path) ||
+    /^\/api\/trade(?:\/|$)/.test(path) ||
+    /^\/api\/(?:admin|owner)\/(?:trades|deposits|withdrawals|wallets)(?:\/|$)/.test(path) ||
+    path === '/api/admin/wallet/adjust';
+  const legacyProofRead = method==='GET' && /^\\/api\\/(?:admin|owner)\\/(?:deposits|withdrawals)\\/[^/]+\\/(?:proof|payout-proof)$/.test(path);
+  if (legacyFinancialApi && !legacyProofRead) return fail('Jalur transaksi finansial lama dinonaktifkan. Gunakan sistem Koin internal non-tunai.', 410, 'LEGACY_FINANCIAL_API_DISABLED');
 
   if (path === '/api/auth/google/start' && method === 'GET') {
     try { return await beginGoogleLogin(request, env); }
@@ -1017,7 +1024,7 @@ async function routeApi(request, env, ctx) {
         env.DB.prepare('INSERT INTO users(id,email,phone,invite_code_used,display_name,password_hash) VALUES(?,?,?,?,?,?)')
           .bind(userId, accountEmail, phone, '', displayName, passwordHash)
       ];
-      for (const asset of ASSETS) statements.push(env.DB.prepare('INSERT INTO wallets(user_id,asset,available_units,locked_units) SELECT ?,?,0,0 WHERE EXISTS(SELECT 1 FROM users WHERE id=?)').bind(userId, asset, userId));
+      statements.push(env.DB.prepare('INSERT INTO koin_accounts(user_id,available_cents,reserved_cents) SELECT ?,0,0 WHERE EXISTS(SELECT 1 FROM users WHERE id=?)').bind(userId, userId));
       statements.push(env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) SELECT ?,?,'USER_REGISTERED','USER',?,? WHERE EXISTS(SELECT 1 FROM users WHERE id=?)").bind(uuid(), userId, userId, JSON.stringify({ email: email || null, phone, registrationMethod: 'password', request: auditRequestContext(request) }), userId));
       const registrationBatch = await env.DB.batch(statements);
       if (!(registrationBatch[0]?.meta?.changes > 0)) throw new Error('User registration insert did not complete.');
@@ -1091,6 +1098,9 @@ if (path === '/api/auth/logout' && method === 'POST') {
 
   const sessionName = path.startsWith('/api/admin/') ? 'biner_admin_session' : path.startsWith('/api/owner/') ? 'biner_owner_session' : 'biner_session';
   const user = await requireUser(request, env, sessionName);
+  if (path.startsWith('/api/koin/') || path.startsWith('/api/admin/winrate') || path.startsWith('/api/owner/koin/')) {
+    return await handleKoinApi(request, env, user);
+  }
 
   if (path === '/api/dipay/invoices' && method === 'POST') {
     try { return await dipayCreateInvoice(env, await readJson(request), user, request); }
@@ -2089,6 +2099,9 @@ export default {
       if (status >= 500) console.error('Biner request failure', error?.stack || error);
       return fail(status >= 500 ? 'Terjadi kesalahan server.' : error.message || 'Permintaan gagal.', status, error?.code || 'REQUEST_FAILED');
     }
+  },
+  scheduled(controller, env, ctx) {
+    ctx.waitUntil(handleKoinScheduled(env));
   }
 };
 
