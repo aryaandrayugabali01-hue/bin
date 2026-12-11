@@ -226,3 +226,23 @@ Still PARTIAL / NO-GO:
 - Public live HTTP and production auth smoke remain BELUM DIKETAHUI due DNS failure from this runtime.
 
 No production account, session, balance, ledger, or user data was created or modified.
+
+
+## Owner bootstrap runtime defect — 2026-12-11
+
+### Verified source cause
+- Active `routeApi` selected `biner_owner_session` for every `/api/owner/*` path before dispatching the bootstrap handler.
+- The one-time bootstrap handler is designed to promote the authenticated Member identified by `biner_session` after validating `BINER_BOOTSTRAP_KEY`. Therefore a normal Member session could not reach its intended bootstrap handler.
+- On successful promotion, the previous handler returned no `biner_owner_session` cookie, so the browser remained without the distinct session required by Owner routes.
+
+### Non-production remediation
+- PR #32: https://github.com/aryaandrayugabali01-hue/bin/pull/32 (draft, open, unmerged).
+- Branch: `fix/gate0-owner-bootstrap-session`; head `aac9943d49074791713a1b0d1e1881b023ea6469`.
+- Source change: special-case `POST /api/owner/bootstrap` to authenticate with `biner_session`; permit promotion only for an active `user` role; update the role conditionally; remove the newly-created guard if promotion fails; issue a separate HttpOnly/Secure/Strict Owner cookie after success.
+- Added isolated runtime tests for success, owner-cookie separation, wrong/missing key, pre-existing Owner guard, Admin-role rejection, and the dedicated Owner credential path.
+- CI run #353 was in progress at documentation time; no test result is claimed until GitHub reports completion.
+
+### Remaining Gate 0 status
+- Production Worker still has no verified `BINER_BOOTSTRAP_KEY`, `OWNER_USERNAME`, or `OWNER_PASSWORD` binding names in the last inspected configuration snapshot. No secret values were read or changed.
+- The PR is not merged and is not deployed. Owner provisioning in production remains unverified and must stay NO-GO until the intended existing secrets are configured through the owner-controlled Cloudflare process and the flow is validated in isolated QA.
+- This fix does not add a Koin endpoint, schema, balance, ledger, or outcome engine.
