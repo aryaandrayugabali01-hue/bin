@@ -151,3 +151,15 @@ The latest main CI remains run #319 on `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1
 - The wallet, positions, profile and MOU A/B tests passed in that run.
 - The assertion was fixed in commit `e75a44d44501e1c1415d052e1bdb2ad1562039c3`. A subsequent CI run for that exact commit is not yet visible, so the corrected suite remains pending.
 - The run #344 production deploy job was skipped. No Worker/D1 production change occurred.
+
+
+## Corrected A/B suite — PASS, 2026-12-11T07:35:11+07:00
+
+The corrected PR #31 head `613ca5366a4eaa36de8d3dd0fd38f68816775f80` completed GitHub Actions run #346 successfully:
+- Validation job `149637537567`: SUCCESS.
+- `npm run db:local`: SUCCESS against isolated local D1.
+- `npm run check && npm test`: SUCCESS; 384 tests passed, 0 failed.
+- Production deploy job `149637798286`: SKIPPED (pull request).
+- No production Worker or D1 change.
+
+The previous #344 assertion-only failure was corrected; #346 is the authoritative passing result for the current QA PR head at this time. This does not replace production live HTTP, screenshot SHA-256, D1 restore, or Worker rollback evidence.
