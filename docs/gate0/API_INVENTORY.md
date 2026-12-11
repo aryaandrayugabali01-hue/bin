@@ -1,3 +1,31 @@
+## Run 11 — privileged route and external-consumer mapping — 2026-12-12T00:35:34.387+07:00
+
+Source baseline: current main src/index.js blob 3404333204784e93bfa5aaba4bcc00dd12041dae; src/ui.js blob 69928dc7dc539207d15e042b90d11c15574256d0; src/mou-template.js blob d2d9c9a76749d58d5f04aab6c5924144733cbbe1.
+
+### UI and external consumer evidence
+
+- The Member/Admin/Owner SPA uses the same-origin API helper at src/ui.js:3378: fetch(path, { credentials: 'include' }); mapped calls include /api/market, /api/wallet, /api/admin/overview, /api/admin/trades, /api/owner/activity, /api/owner/system, /api/owner/admins, MOU, Dipay, notifications, withdrawals, exchange and trading routes. This proves an in-repository same-origin consumer, not the complete set of callers.
+- The public MOU signing page has a second same-origin client at src/mou-template.js:2, which POSTs /api/public/mous/:uuid/sign using same-origin credentials.
+- Source-defined external integrations are Google OAuth, the Dipay callback/webhook, market-data providers Kraken/Binance/CoinGecko, and Google Fonts for the MOU document. These are provider/callback integrations, not proof of all clients calling the public API.
+- GitHub code search across the connected owner account's indexed default branches returned zero hits for biner.my.id, api/koin, and the Worker hostname. Search coverage is not exhaustive and does not include arbitrary HTTP callers, unindexed/private repositories, mobile clients or third-party integrations. External consumer identity/contract therefore remains BELUM DIKETAHUI.
+- Cloudflare Worker architecture confirms the custom-domain and workers.dev HTTP entry points and no named incoming service binding. This cannot identify arbitrary HTTP clients or prove that no external caller exists.
+
+### Admin/Owner route-level scope (source inspection)
+
+- src/index.js:1092 selects distinct session cookies for Admin and Owner namespaces; src/index.js:1506-1507 applies the Admin-vs-Owner role gate to the namespace.
+- Owner global routes: GET /api/owner/wallets (1508+) reads all User wallet rows and compares materialized wallet values to ledger aggregates; GET /api/owner/activity (1537+) reads approved deposit/withdrawal history with bounded type/date/search/pagination filters; GET/POST /api/owner/system (2005-2006) controls the singleton global pause; GET/POST /api/owner/admins (1968-1973) lists/creates Admin accounts; DELETE /api/owner/admins/:id checks target role and protects the last active Admin; GET /api/owner/audit reads the global audit trail; proof routes are Owner-only and address approved records by path ID.
+- Admin global routes include GET /api/admin/trades, POST /api/admin/trades/:id/settle, MOU list/create/detail/acknowledge, overview/accounts/users, deposit/withdrawal review and proof, positions, invites, audit and wallet adjustment. These are global Admin operations, not Member self-service.
+- POST /api/admin/trades/:id/settle obtains the target position.user_id from the database row selected by the path ID; the request body supplies P/L and note, not a free target user ID. Idempotency and D1 batch conditions are implemented in this legacy economic-asset path.
+- POST /api/admin/users/:id/status (line 1958) resolves the target from the path, rejects self-targeting and non-User roles, and only accepts ACTIVE/FROZEN.
+- POST /api/admin/wallet/adjust (lines 1922-1935) is a privileged legacy economic-wallet operation: actor is the session Admin, but target userId is supplied in the body. The handler validates asset, amount/direction and reason, then writes wallet/ledger/idempotency/audit as a batch. No target-role filter is visible in this handler; a synthetic QA test must establish intended target eligibility. This endpoint must not be reused for Koin provisioning or outcome control.
+- Member ownership remains session-derived: currentUser() and requireUser() at src/index.js:239-260 resolve the session record; Member route queries use user.id. Koin APIs and their owner enforcement are absent from production main.
+
+### Gate 0 API decision
+
+API inventory is more complete at source level, but external caller identity, complete live response/error contracts, and authenticated route-level QA remain BELUM DIKETAHUI. No Koin API exists on main. API row remains PARTIAL / Gate 0 NO-GO.
+
+---
+
 ## Current execution refresh — 2026-12-11
 
 - Current main `src/index.js` blob `340433...` remains the deployed source baseline (deployment run #432 used commit `e11a6a5...`, which changed docs only). Main exposes legacy health/config/market, auth, Member, Admin, Owner, MOU, Dipay, wallet, exchange, and trading endpoints. No `/api/koin/*`, round, Koin ledger, policy, batch, or Admin Winrate persistence endpoint exists on main.
