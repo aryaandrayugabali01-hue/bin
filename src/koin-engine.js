@@ -145,7 +145,7 @@ function publicRound(row){
     startedAt:row.started_at,endsAt:row.ends_at,settledAt:row.settled_at
   };
 }
-async function settleRound(env,userId,roundId){
+async function settleRound(env,userId,roundId,actorUserId=userId){
   const row=await env.DB.prepare('SELECT * FROM koin_rounds WHERE id=? AND user_id=? LIMIT 1').bind(roundId,userId).first();
   if(!row)return null;
   if(row.status==='SETTLED')return row;
@@ -162,7 +162,7 @@ async function settleRound(env,userId,roundId){
     env.DB.prepare("INSERT INTO koin_ledger(id,user_id,event_type,available_delta_cents,reserved_delta_cents,available_after_cents,reserved_after_cents,reference_type,reference_id,idempotency_key,note) SELECT ?,?,?,?, ?,available_cents,reserved_cents,'ROUND',?,?,? FROM koin_accounts WHERE user_id=? AND EXISTS(SELECT 1 FROM koin_rounds WHERE id=? AND status='SETTLED')")
       .bind(uuid(),userId,win?'ROUND_WIN_SETTLEMENT':'ROUND_LOSS_SETTLEMENT',returned,-Number(row.stake_cents),roundId,'round-settlement:'+roundId,win?'Ronde MENANG: modal kembali dan nilai kemenangan dikreditkan.':'Ronde KALAH: seluruh modal dikonsumsi.',userId,roundId),
     env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) SELECT ?,?,'KOIN_ROUND_SETTLED','KOIN_ROUND',?,? WHERE EXISTS(SELECT 1 FROM koin_rounds WHERE id=? AND status='SETTLED')")
-      .bind(uuid(),userId,roundId,JSON.stringify({outcome:row.assigned_outcome,stakeCents:row.stake_cents,payoutCents:payout,totalReturnCents:returned,policyScope:row.policy_scope,policyVersion:row.policy_version}),roundId)
+      .bind(uuid(),actorUserId,roundId,JSON.stringify({outcome:row.assigned_outcome,stakeCents:row.stake_cents,payoutCents:payout,totalReturnCents:returned,policyScope:row.policy_scope,policyVersion:row.policy_version}),roundId)
   ]);
   if(!(batch[0]?.meta?.changes>0)){
     const fresh=await env.DB.prepare('SELECT * FROM koin_rounds WHERE id=? AND user_id=? LIMIT 1').bind(roundId,userId).first();
@@ -403,5 +403,12 @@ export async function handleKoinApi(request,env,user){
   if(path.startsWith('/api/owner/koin/'))return await ownerKoin(request,env,user,path,method);
   if(path.startsWith('/api/koin/'))return await memberKoin(request,env,user,path,method);
   return fail('Endpoint Koin tidak ditemukan.',404,'NOT_FOUND');
+}
+
+export async function handleKoinScheduled(env){
+  const due=await env.DB.prepare("SELECT id,user_id FROM koin_rounds WHERE status='ACTIVE' AND ends_at<=? ORDER BY ends_at LIMIT 500").bind(nowIso()).all();
+  let settled=0,failed=0;
+  for(const row of due.results||[]){try{const result=await settleRound(env,row.user_id,row.id,null);if(result?.status==='SETTLED')settled++;}catch(error){failed++;console.error('Koin scheduled recovery deferred',row.id,error?.code||error?.message||error);}}
+  return {scanned:(due.results||[]).length,settled,failed};
 }
 export {toCents,roundUpCents,centsValue,resolvePolicy,publicRound};
