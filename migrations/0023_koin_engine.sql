@@ -37,6 +37,10 @@ CREATE TABLE IF NOT EXISTS koin_policies (
 );
 CREATE INDEX IF NOT EXISTS idx_koin_policies_effective
   ON koin_policies(scope, target_user_id, starts_at DESC, version DESC);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_koin_policy_global_version
+  ON koin_policies(version) WHERE scope='GLOBAL';
+CREATE UNIQUE INDEX IF NOT EXISTS idx_koin_policy_user_version
+  ON koin_policies(target_user_id,version) WHERE scope='PER_USER';
 
 CREATE TRIGGER IF NOT EXISTS koin_policies_no_update
 BEFORE UPDATE ON koin_policies
