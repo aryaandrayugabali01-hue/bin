@@ -415,7 +415,7 @@ Update the current consolidated matrix above: live Browser Rendering has now con
 | Gate area | Fresh evidence | Status |
 |---|---|---|
 | Package / identity | Exact ZIP SHA verified; main SHA, Worker v64/100%, domain, D1 binding/UUID rechecked | PASS |
-| Public route HTTP smoke | 16 GET routes final HTTP 200; favicon resolves after one redirect; smoke artifact/hash persisted | PARTIAL: MOU bearer route not exercised; static-asset matrix PASS (22/22) |
+| Public route HTTP smoke | 16 GET routes final HTTP 200; favicon resolves after one redirect; smoke artifact/hash persisted | PARTIAL: MOU negative path verified 404; positive path unavailable (mou_documents=0); static-asset matrix PASS (22/22) |
 | Public/auth screenshots | 9 production captures preserved and SHA-256 verified at 360/390/430/1440 home, legal 390, auth 390 | PARTIAL: browser build/DPR unknown; legal desktop, authenticated Member/Admin and visual diff missing |
 | Nine Member artboards | All nine source view functions and four-tab/secondary navigation mapped | PARTIAL: Koin views mostly placeholders; per-artboard loading/error/reconnect coverage not proven |
 | API inventory | Legacy routes/role gates mapped; public health/config/market GETs return 200 | PARTIAL: complete request/response contracts, CORS, rate-limit/retry and external consumers not exhaustive |
@@ -427,7 +427,7 @@ Update the current consolidated matrix above: live Browser Rendering has now con
 
 ### Remaining critical blockers
 
-1. Public baseline is incomplete: `/mou/:uuid`, legal desktop captures, browser/DPR metadata and same-viewport visual comparison remain open; all 22 embedded static assets now pass.
+1. Public baseline is incomplete: a valid MOU document cannot be exercised because production has zero MOU rows; legal desktop captures, browser/DPR metadata and same-viewport visual comparison remain open. The MOU negative path and all 22 embedded static assets pass.
 2. API inventory still lacks endpoint-by-endpoint request/response schemas, validation/error contracts, CORS/preflight, rate-limit/retry and external-consumer mapping.
 3. Owner control is not production-ready: active Worker has no Owner credential/bootstrap secret names and D1 has no Owner/owner_guard record. PR #32 is a tested non-production repair candidate only.
 4. Market Reference gaps are known: direct XAU/USD and EUR/USD plus 30m are absent; Koin UI has no actual quote/loading/stale/reconnect implementation. This must remain a visual reference and never feed outcomes.
@@ -436,7 +436,7 @@ Update the current consolidated matrix above: live Browser Rendering has now con
 
 Main remains `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`; Worker remains version 64 at 100%; D1 remains at 22 migrations. Public/auth pages, production Worker, D1, balances, ledger, rounds, settlements, users, sessions and secrets were not changed. All production D1 queries were SELECT-only with `rows_written=0` and `changed_db=false`.
 
-**Next exact Gate 0 task:** complete the remaining `/mou/:uuid` bearer-route evidence, legal desktop captures, browser build/DPR metadata and fixed-viewport visual comparison. Then continue the endpoint-by-endpoint API contract matrix. The 22-path static-asset matrix is already PASS. Gate 0 remains NO-GO.
+**Next exact Gate 0 task:** capture legal desktop screenshots and a consistent fixed-viewport public set with recorded user-agent/DPR, then run a paired visual comparison. The MOU negative path is verified; the positive path is unavailable with zero records. Then continue the endpoint-by-endpoint API contract matrix. Gate 0 remains NO-GO.
 
 ## Static asset matrix closure — 2026-12-11T12:56:50+07:00 (Asia/Jakarta; run start)
 
