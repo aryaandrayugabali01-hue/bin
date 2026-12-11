@@ -44,7 +44,7 @@ async function ensureAccount(env,userId) {
   return await env.DB.prepare('SELECT user_id,available_minor,reserved_minor,updated_at FROM coin_accounts WHERE user_id=?').bind(userId).first();
 }
 async function latestPolicy(env,scope,targetUserId,now) {
-  if(scope==='GLOBAL') return await env.DB.prepare("SELECT * FROM winrate_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL AND effective_at<=? ORDER BY version DESC LIMIT 1").bind(now).first();
+  if(scope==='GLOBAL') return await env.DB.prepare("SELECT * FROM winrate_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL AND effective_at<=? ORDER BY effective_at DESC,version DESC LIMIT 1").bind(now).first();
   return await env.DB.prepare("SELECT * FROM winrate_policy_versions WHERE scope='PER_USER' AND target_user_id=? AND effective_at<=? ORDER BY version DESC LIMIT 1").bind(targetUserId,now).first();
 }
 async function resolvePolicy(env,userId,now=isoNow()) {
@@ -89,9 +89,9 @@ function chooseBatchOutcome(batch) {
   return secureRandomInt(remaining)<wins?'MENANG':'KALAH';
 }
 function policyGuardSql(policy,now) {
-  const base="EXISTS(SELECT 1 FROM winrate_policy_versions g WHERE g.id=? AND g.scope='GLOBAL' AND g.status='ACTIVE' AND g.paused=0 AND g.effective_at<=? AND g.id=(SELECT g2.id FROM winrate_policy_versions g2 WHERE g2.scope='GLOBAL' AND g2.effective_at<=? ORDER BY g2.version DESC LIMIT 1))";
+  const base="EXISTS(SELECT 1 FROM winrate_policy_versions g WHERE g.id=? AND g.scope='GLOBAL' AND g.status='ACTIVE' AND g.paused=0 AND g.effective_at<=? AND g.id=(SELECT g2.id FROM winrate_policy_versions g2 WHERE g2.scope='GLOBAL' AND g2.effective_at<=? ORDER BY g2.effective_at DESC,g2.version DESC LIMIT 1))";
   if(policy.scope==='GLOBAL') return {sql:base,bind:[policy.globalPolicyId,now,now]};
-  return {sql:base+" AND EXISTS(SELECT 1 FROM winrate_policy_versions p WHERE p.id=? AND p.scope='PER_USER' AND p.target_user_id=? AND p.status='ACTIVE' AND p.effective_at<=? AND (p.expires_at IS NULL OR p.expires_at>?) AND p.id=(SELECT p2.id FROM winrate_policy_versions p2 WHERE p2.scope='PER_USER' AND p2.target_user_id=? AND p2.effective_at<=? ORDER BY p2.version DESC LIMIT 1))",
+  return {sql:base+" AND EXISTS(SELECT 1 FROM winrate_policy_versions p WHERE p.id=? AND p.scope='PER_USER' AND p.target_user_id=? AND p.status='ACTIVE' AND p.effective_at<=? AND (p.expires_at IS NULL OR p.expires_at>?) AND p.id=(SELECT p2.id FROM winrate_policy_versions p2 WHERE p2.scope='PER_USER' AND p2.target_user_id=? AND p2.effective_at<=? ORDER BY p2.effective_at DESC,p2.version DESC LIMIT 1))",
     bind:[policy.globalPolicyId,now,now,policy.userPolicyId,policy.targetUserId,now,now,policy.targetUserId,now]};
 }
 function safeRound(row) {
@@ -116,9 +116,11 @@ async function settleRound(env,row) {
   if(!(batch[0]?.meta?.changes>0)||!(batch[1]?.meta?.changes>0)||!(batch[2]?.meta?.changes>0)) return false;
   return true;
 }
-export async function settleDueKoinRounds(env,limit=100) {
+export async function settleDueKoinRounds(env,limit=100,userId=null) {
   const now=isoNow();
-  const due=await env.DB.prepare("SELECT * FROM koin_rounds WHERE status IN ('ACTIVE','RECONCILIATION_REQUIRED') AND settle_at<=? ORDER BY settle_at LIMIT ?").bind(now,limit).all();
+  const due=userId
+    ? await env.DB.prepare("SELECT * FROM koin_rounds WHERE user_id=? AND status IN ('ACTIVE','RECONCILIATION_REQUIRED') AND settle_at<=? ORDER BY settle_at LIMIT ?").bind(userId,now,limit).all()
+    : await env.DB.prepare("SELECT * FROM koin_rounds WHERE status IN ('ACTIVE','RECONCILIATION_REQUIRED') AND settle_at<=? ORDER BY settle_at LIMIT ?").bind(now,limit).all();
   const results=[];
   for(const row of due.results||[]) {
     try {
@@ -240,7 +242,7 @@ async function adminPolicyUpdate(env,actor,scope,targetUserId,body) {
   const maxVersion=await env.DB.prepare("SELECT COALESCE(MAX(version),0) AS n FROM winrate_policy_versions WHERE scope='PER_USER' AND target_user_id=?").bind(targetUserId).first();
   const version=Number(maxVersion?.n||0)+1,id=uid(),active=body.active===false?'INACTIVE':'ACTIVE';
   const expiresAt=body.expiresAt?String(body.expiresAt):null;
-  if(expiresAt&&!validDate(expiresAt)) return fail('Waktu kedaluwarsa override tidak valid.',400,'INVALID_EXPIRY');
+  if(expiresAt&&(!validDate(expiresAt)||Date.parse(expiresAt)<=Date.parse(effectiveAt))) return fail('Waktu kedaluwarsa override harus setelah waktu efektif.',400,'INVALID_EXPIRY');
   const record={scope:'PER_USER',targetUserId,targetWinrate:targetPct,active:active==='ACTIVE',effectiveAt,expiresAt,version,reason,distributionMode:global.distribution_mode,batchSize:Number(global.batch_size||0)};
   await env.DB.batch([
     env.DB.prepare("INSERT INTO winrate_policy_versions(id,scope,target_user_id,version,target_basis_points,distribution_mode,batch_size,effective_at,expires_at,status,paused,actor_user_id,reason) VALUES(?,'PER_USER',?,?,?,?,?,?,?, ?,0,?,?)")
@@ -312,7 +314,7 @@ export async function handleKoinApi(request,env,user,path,method) {
     catch(error) { return fail(error.message||'Data ronde tidak valid.',error.status||400,error.code||'ROUND_CREATE_FAILED'); }
   }
   if(path==='/api/koin/rounds/active'&&method==='GET') {
-    await settleDueKoinRounds(env,50);
+    await settleDueKoinRounds(env,50,user.id);
     const rows=await env.DB.prepare("SELECT * FROM koin_rounds WHERE user_id=? AND status IN ('ACTIVE','RECONCILIATION_REQUIRED') ORDER BY started_at DESC LIMIT 50").bind(user.id).all();
     return json({ok:true,rounds:(rows.results||[]).map(safeRound)});
   }
@@ -324,7 +326,7 @@ export async function handleKoinApi(request,env,user,path,method) {
   }
   if(path==='/api/admin/winrate'&&method==='GET') {
     const now=isoNow(),global=await latestPolicy(env,'GLOBAL',null,now);
-    const users=await env.DB.prepare("SELECT p.*,u.display_name,u.phone FROM winrate_policy_versions p JOIN users u ON u.id=p.target_user_id WHERE p.scope='PER_USER' AND p.version=(SELECT MAX(p2.version) FROM winrate_policy_versions p2 WHERE p2.scope='PER_USER' AND p2.target_user_id=p.target_user_id AND p2.effective_at<=?) ORDER BY p.created_at DESC LIMIT 200").bind(now).all();
+    const users=await env.DB.prepare("SELECT p.*,u.display_name,u.phone FROM winrate_policy_versions p JOIN users u ON u.id=p.target_user_id WHERE p.scope='PER_USER' AND p.id=(SELECT p2.id FROM winrate_policy_versions p2 WHERE p2.scope='PER_USER' AND p2.target_user_id=p.target_user_id AND p2.effective_at<=? ORDER BY p2.effective_at DESC,p2.version DESC LIMIT 1) ORDER BY p.created_at DESC LIMIT 200").bind(now).all();
     const metrics=await env.DB.prepare("SELECT COUNT(*) AS completed, SUM(CASE WHEN outcome='MENANG' THEN 1 ELSE 0 END) AS wins, SUM(CASE WHEN outcome='KALAH' THEN 1 ELSE 0 END) AS losses FROM koin_rounds WHERE status='SETTLED'").first();
     return json({ok:true,global:global?{...global,targetWinrate:Number(global.target_basis_points)/100}:null,perUser:(users.results||[]).map(p=>({...p,targetWinrate:Number(p.target_basis_points)/100})),metrics:{completed:Number(metrics?.completed||0),wins:Number(metrics?.wins||0),losses:Number(metrics?.losses||0),actualWinrate:Number(metrics?.completed?Number(metrics.wins||0)/Number(metrics.completed)*100:0).toFixed(2)}});
   }
