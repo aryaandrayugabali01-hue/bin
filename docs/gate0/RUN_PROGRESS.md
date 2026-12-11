@@ -706,3 +706,10 @@ Verified the complete audit branch tree: no `baseline/` directory or production 
 - **Production changes:** none. Main remains unchanged; Worker v64 remains 100%; D1 remains 22 migrations. No public/auth source, production Worker, D1, balances, ledger, rounds, settlements, users, sessions or secrets changed.
 - **Remaining public baseline:** `/mou/:uuid`, legal desktop capture, browser build/DPR metadata and paired visual diff. The 22 embedded static asset paths are now verified PASS.
 - **Next exact task:** complete remaining screenshot/browser comparison and MOU route evidence, then proceed to the full API endpoint contract matrix. Gate 0 remains NO-GO.
+
+## Commit ledger addendum — 2026-12-11T12:56:50+07:00 (Asia/Jakarta)
+
+- PR #32 tests-only commit: `c2bf618aa51622722ba7128e2c3fd91876774e78`; CI run #48725845900 SUCCESS, 389/389.
+- Audit evidence bundle commit: `3cb40b907c0e4370065f197be49a84c5693c1226`.
+- Audit documentation commits: `d413454d13eac8d0b0e3f955b05cca48fd01609d`, `fc92c25c58dabd0504e31615b1ffc67dd549ac7d`, `edc4437af6bb1f6adfd3d558bb1ac343cabbd973`, `39e02b0ef7f2fd378d44a0ef5b956ebd2f3ed5ec`, `9cdd5f833ee38e15689deb5ece9e0bf2c2b5296d`, `75bf09f0f4eabde4c0bbdaa4ee7f8147ce1b3598`, `67f9f893d00dd9e716d4e7c93a9c613d4a17e9b2`, `eb7b4d7abfd9215ccc77d5469cc9f5ae28b769ac`, `dd9144ff31e00190d2550a5c8bbf38ab413cbf97`, `800e86046aa3c9f0ae451f2be8034ef72579cd2c`, `03b8b5164106e0413d98ceb2b0259183043a76de`, `9f9d56a18191115a33f12842f58d26b9951824bc`, `bdda155c05dd3cfe40eeb394ee208d43b0345e02`, `815240d680d62d041300700c9c7c6199e558fb27`, `5a19a74018c44e72cfb3ec881752b2e35c4087dd`, `8378e266cd819894437e8e057454b8ae6dd8b3ad`.
+- Latest audit branch head at this addendum: `8378e266cd819894437e8e057454b8ae6dd8b3ad`.
