@@ -469,3 +469,24 @@ The API inventory now contains source-level contracts for public/auth/Member and
 ## CORS preflight evidence — 2026-12-11T06:20:35Z (13:20:35 Asia/Jakarta)
 
 GitHub Actions `OPTIONS /api/health` probe returned 403 with no CORS allow headers (`cf-ray=a682625f8b6bf8be-IAD`). Source has no OPTIONS handler and no Access-Control-Allow headers; Cloudflare zone has Browser Check enabled. Exact edge challenge event is unknown. Same-origin UI remains the only in-repo client. API inventory remains PARTIAL until the edge challenge and external consumers are fully identified.
+
+## Fresh Gate 0 decision refresh — 2026-12-11T13:25:39.485+07:00
+
+**Overall decision: NO-GO.** The authoritative package hash, current main SHA, Worker version/traffic, D1 binding/schema/migration inventory and latest non-production CI were rechecked. New evidence improves identity, DB schema and QA confidence but does not close every critical Gate 0 requirement.
+
+| Gate area | Fresh evidence | Status |
+|---|---|---|
+| Package / identity | Exact ZIP SHA verified; main SHA and existing audit branch verified; Worker v64/100%, domain and D1 binding/UUID read from Cloudflare | PASS |
+| Public baseline | 16 GET routes and all 22 embedded static assets have HTTP 200 evidence; MOU negative path is expected 404 with zero production MOU rows | PARTIAL: matching terms/home desktop captures, browser build/DPR for the full set and paired visual diff remain open |
+| Frontend route map | Nine Koin screens and navigation are mapped; active UI source rechecked | PARTIAL: Koin views/events remain local UI; per-artboard live data, loading/error/recovery and functional API bindings are absent |
+| API inventory | Current Worker and UI blobs re-fetched; legacy handlers and same-origin consumer mapped; no Koin endpoints/API calls | PARTIAL: external consumers outside indexed repositories and exhaustive legacy Admin/Owner contracts remain unknown; OPTIONS probe is 403/no CORS allow headers |
+| Database / ledger | 19 production tables, 22 applied migrations, full legacy table definitions and non-PII counts read-only | PASS for legacy inventory only; Koin schema/reservation/policy/round/ledger contract is absent |
+| Auth / ownership | PR #32 synthetic A/B and Owner-bootstrap regression suite passes in CI | PARTIAL: production Owner secrets/account/guard are absent; Koin resource ownership cannot be exercised before Koin resources exist |
+| Outcome / Admin | Active Worker has no Koin Global/Per User policy resolver, probability/batch engine, immutable round snapshot or Koin settlement | VERIFIED ABSENT; implementation remains locked behind Gate 0 |
+| Market reference | Legacy Binance/Kraken/CoinGecko provider/cache paths mapped | PARTIAL: direct XAU/USD, EUR/USD and 30m are absent; Koin loading/stale/disconnect/recovery states are not implemented |
+| QA / release | PR #32 attempt 2 passes 390/390 plus isolated local D1 migration/export/restore; production deployment skipped | PARTIAL: production restore/rollback drills and full fixed-viewport visual comparison remain untested |
+| Migration / data | Active production schema contains only legacy wallet/ledger/position and cash-rail tables | NO-GO for Koin DDL/DML/provisioning until all other critical items and release controls are evidenced |
+
+Production D1 recheck used SELECT-only SQL and reported `rows_written=0`; `changed_db=false`. No production public/auth source, Worker deployment/traffic, D1 schema/data, balance, ledger, round, settlement, user, session or secret changed during this run. PR #32 remains draft and unmerged; no audit-only docs were deployed.
+
+**Next exact Gate 0 work:** complete the fixed-viewport public baseline and paired visual comparison when Browser Rendering is available; independently continue the remaining endpoint-by-endpoint Admin/Owner validation/error and external-consumer inventory. Gate 0 remains NO-GO for all functional round, Koin ledger, provisioning and schema/data changes.
