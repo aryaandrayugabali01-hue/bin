@@ -125,3 +125,19 @@ A fresh local clone/test run could not be started because the execution containe
 - No separate build/lint/typecheck script exists in package.json.
 - Production public HTTP/screenshots, authenticated A/B coverage beyond notifications, D1 restore drill, and Worker rollback drill remain BELUM DIKETAHUI.
 - No audit-branch commit was merged or deployed; CI #319 is evidence for main only.
+
+
+## Additional Gate 0 QA evidence — 2026-12-11T07:28:58+07:00
+
+Existing [PR #31](https://github.com/aryaandrayugabali01-hue/bin/pull/31) adds a CI-only local D1 migration validation step:
+- Workflow step: `npm run db:local`.
+- Package command: `wrangler d1 migrations apply biner-db --local`.
+- GitHub Actions run #343 (run ID `48679277242`) on commit `5639bd278ec093d806cb0e0142267f6e1bcf39da` completed successfully. Its validation job completed source pack, dependency install, local D1 migration application, `npm run check && npm test`; the production deployment job was skipped because this was a pull request.
+- This demonstrates the existing 22-migration chain can apply to a fresh isolated local D1 in CI. It does not exercise production D1, prove restore capability, or validate any future Koin migration.
+- PR #31 remains open and unmerged. No production deployment resulted from this CI run.
+
+The same PR adds public route baseline tests and capture metadata. The capture README lists six production screenshots (home at 360/390/430 and desktop 1440; privacy and terms at 390) plus three unauthenticated login-entry screenshots at 390. Git blob IDs are recorded; byte-level SHA-256 values remain BELUM DIKETAHUI. The route smoke tests run against in-process Worker fixtures, not the live production hostname.
+
+A synthetic A/B account ownership test was added to the PR branch in commit `f816407d5aa7e409ada6da66404fb8c9f8d0a765`. GitHub Actions check run `149636512875` was in progress at this refresh; no pass/fail claim is made for that commit yet.
+
+The latest main CI remains run #319 on `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`, successful with 370/370 tests. Main CI has not yet incorporated the PR #31 workflow or new A/B test. Public live HTTP, image SHA-256, complete account A/B coverage, D1 restore, and Worker rollback remain open.
