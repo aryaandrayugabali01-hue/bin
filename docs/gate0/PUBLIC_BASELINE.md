@@ -763,3 +763,10 @@ This closes the active-v65 public page/alias/manifest/favicon/static-asset HTTP 
 - The active-v65 Admin login screenshot is persisted at `evidence/auth/admin-login-v65-390.jpeg`: 390×844, DPR1, 29,735 bytes, SHA-256 `fdc2ff8cb1568fbe0cad0137ce544a30fc02a8a4d95374664b18a1f3ae2706d6`.
 - The complete 38-URL route/asset response record, including all 22 static-asset SHA-256 values, is stored in `evidence/public/public-v65-smoke.json`. It supersedes earlier statements that individual static-asset status was unknown.
 - A pixel-diff attempt using Browser Rendering to fetch old/new JPEGs from raw GitHub failed at cross-origin `fetch` with a Browser Rendering 422. No pixel-diff metric is claimed. The comparison method remains: same URL/viewport/DPR/browser build, decode to RGBA, pixel-difference heatmap plus SSIM, mask only documented dynamic regions, then manual review. A matching approved historical reference still needs to be established.
+
+
+## Run 12 — public-flow QA update
+
+- Existing active-v65 route/asset smoke evidence remains the recorded baseline: 38 source-derived URLs, 37 HTTP 200 and one deliberate invalid MOU UUID 404; all 22 static assets HTTP 200. No new production screenshot or historical pixel comparison was performed in this run.
+- The positive public MOU capability-link signing flow was previously unverified. A synthetic-only regression test was added to current-main QA PR #40 for success, one-time use and invalid signature no-write behavior; CI #495 is pending. This is not a production record test and does not close the positive-flow acceptance until CI evidence is complete.
+- Historical same-viewport pixel comparison/SSIM remains BELUM DIKETAHUI. Public pages and auth pages were not modified.
