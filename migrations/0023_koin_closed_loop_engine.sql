@@ -32,8 +32,8 @@ CREATE TABLE IF NOT EXISTS koin_ledger (
  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),UNIQUE(user_id,idempotency_key),
  CHECK((event_type='ALLOCATION' AND available_delta=amount_units AND reserved_delta=0) OR
        (event_type='ROUND_RESERVED' AND available_delta=-amount_units AND reserved_delta=amount_units) OR
-       (event_type='ROUND_WIN_SETTLEMENT' AND available_delta>0 AND reserved_delta<0) OR
-       (event_type='ROUND_LOSS_SETTLEMENT' AND available_delta=0 AND reserved_delta<0))
+       (event_type='ROUND_WIN_SETTLEMENT' AND available_delta=amount_units AND available_delta>0 AND reserved_delta<0) OR
+       (event_type='ROUND_LOSS_SETTLEMENT' AND amount_units>0 AND available_delta=0 AND reserved_delta<0))
 );
 CREATE INDEX IF NOT EXISTS idx_koin_ledger_owner_created ON koin_ledger(user_id,created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_koin_ledger_reference ON koin_ledger(reference_type,reference_id);
@@ -156,6 +156,16 @@ WHEN NEW.event_type IN ('ROUND_WIN_SETTLEMENT','ROUND_LOSS_SETTLEMENT') AND NOT 
    ON reserve.user_id=r.user_id AND reserve.reference_type='ROUND' AND reserve.reference_id=r.id AND reserve.event_type='ROUND_RESERVED'
  WHERE r.id=NEW.reference_id AND r.user_id=NEW.user_id AND r.status='PROCESSING'
    AND reserve.amount_units=r.stake_units AND NEW.reserved_delta=-r.stake_units
+   AND ((NEW.event_type='ROUND_WIN_SETTLEMENT' AND r.planned_outcome='MENANG'
+         AND NEW.amount_units=NEW.available_delta
+         AND NEW.amount_units=r.stake_units+CAST(json_extract(NEW.metadata_json,'$.profitUnits') AS INTEGER)
+         AND CAST(json_extract(NEW.metadata_json,'$.factorHundredths') AS INTEGER) BETWEEN 89 AND 95
+         AND json_extract(NEW.metadata_json,'$.outcome')='MENANG')
+     OR (NEW.event_type='ROUND_LOSS_SETTLEMENT' AND r.planned_outcome='KALAH'
+         AND NEW.amount_units=r.stake_units AND NEW.available_delta=0
+         AND COALESCE(CAST(json_extract(NEW.metadata_json,'$.profitUnits') AS INTEGER),0)=0
+         AND json_extract(NEW.metadata_json,'$.factorHundredths') IS NULL
+         AND json_extract(NEW.metadata_json,'$.outcome')='KALAH'))
    AND NOT EXISTS (SELECT 1 FROM koin_ledger settled WHERE settled.user_id=r.user_id AND settled.reference_type='ROUND'
      AND settled.reference_id=r.id AND settled.event_type IN ('ROUND_WIN_SETTLEMENT','ROUND_LOSS_SETTLEMENT'))
 )
