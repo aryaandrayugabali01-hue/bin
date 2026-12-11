@@ -49,6 +49,39 @@ export function parseKoinAmountToMinor(value) {
   return minor;
 }
 
+export function planBatchQuota(targetBps, batchSize, remainderIn = 0) {
+  if (!Number.isInteger(targetBps) || targetBps < 0 || targetBps > 10000) throw new RangeError('Winrate basis points must be between 0 and 10000.');
+  if (!Number.isInteger(batchSize) || batchSize < 1 || batchSize > 10000) throw new RangeError('Batch size must be between 1 and 10000.');
+  if (!Number.isInteger(remainderIn) || remainderIn < 0 || remainderIn > 9999) throw new RangeError('Quota remainder must be between 0 and 9999.');
+  const numerator = targetBps * batchSize + remainderIn;
+  const winsPlanned = Math.floor(numerator / 10000);
+  return {
+    winsPlanned,
+    lossesPlanned: batchSize - winsPlanned,
+    remainderIn,
+    remainderOut: numerator % 10000
+  };
+}
+
+export function randomBelow(limit) {
+  if (!Number.isInteger(limit) || limit < 1 || limit > 0x100000000) throw new RangeError('Random limit must be an integer between 1 and 2^32.');
+  if (limit === 1) return 0;
+  const range = 0x100000000;
+  const ceiling = Math.floor(range / limit) * limit;
+  const sample = new Uint32Array(1);
+  do { crypto.getRandomValues(sample); } while (sample[0] >= ceiling);
+  return sample[0] % limit;
+}
+
+export function calculateWinProfitMinor(stakeMinor, factorHundredths) {
+  if (!Number.isSafeInteger(stakeMinor) || stakeMinor <= 0 || stakeMinor > MAX_MINOR) throw new RangeError('Stake minor units are invalid.');
+  if (!Number.isInteger(factorHundredths) || factorHundredths < 89 || factorHundredths > 95) throw new RangeError('Win factor must be 0.89 through 0.95.');
+  const stake = BigInt(stakeMinor);
+  const profit = (stake * BigInt(factorHundredths) + 99n) / 100n;
+  if (profit > BigInt(MAX_MINOR) || stake + profit > BigInt(MAX_MINOR)) throw new RangeError('Win settlement exceeds the safe Koin balance limit.');
+  return Number(profit);
+}
+
 export function roundKoinMinor(value) {
   if (!Number.isSafeInteger(value) || value < 0 || value > MAX_MINOR) throw new RangeError('Nilai Koin minor units tidak valid.');
   return value;
