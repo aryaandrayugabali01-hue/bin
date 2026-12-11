@@ -154,3 +154,16 @@ D1 metadata now records `version=production`, `created_at=2026-12-08T16:39:40.33
 ## Owner provisioning identity cross-check — 2026-12-11T05:42:03.599Z (2026-12-11 12:42:03 Asia/Jakarta)
 
 Current production Worker version 64 has no bindings for `OWNER_USERNAME`, `OWNER_PASSWORD` or `BINER_BOOTSTRAP_KEY`; only Admin and Google auth secret names are present. Source `controlLogin()` requires OWNER_USERNAME+OWNER_PASSWORD for Owner login and returns 503 when absent. The fallback `POST /api/owner/bootstrap` requires an authenticated user plus BINER_BOOTSTRAP_KEY (minimum 32 characters) and a one-time `owner_guard` insert. Production D1 SELECT shows no Owner user and `owner_guard=0`. Owner bootstrap is therefore a critical configuration blocker. No secret values were read/set and no account was provisioned.
+
+
+## Fresh live baseline refresh — 2026-12-11T12:56:50+07:00 (Asia/Jakarta; run start)
+
+- Exact authoritative Library package reopened: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; `unzip -t` passed. Active README, master plan, product decisions, 11 December revision notes, Admin Winrate specification, WBS, Gate 0 checklist, data/API invariants, interaction flow, QA acceptance, change control and templates were reread; `99_ARSIP_NON_AKTIF` was excluded.
+- Production `main`: `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`; audit branch before evidence commit: `a15a2fb43e4993b894ff63a0a379067fe083af06`.
+- Worker `biner`: deployment `37de8b00-b381-4313-b99f-d1671c47bffd`; active version `921bb7a3-0e26-43e5-8f6b-85911d1364c7` (version 64), 100% traffic; custom domain `biner.my.id`; D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Fresh production D1 SELECT snapshot: 21 sqlite_master table objects (18 application tables plus `_cf_KV`, `d1_migrations`, `sqlite_sequence`); 22 applied migrations through `0022_dipay_qris_invoices.sql`; size 319,488 bytes.
+- Aggregate counts: users 4 (1 active Admin, 3 active Member, 0 Owner); wallets 18; ledger 0; positions 0; deposits 0; withdrawals 0; exchanges 0; idempotency requests 0; notifications 0; owner_guard 0. No Koin account, Koin ledger, reservation, round, policy, batch, snapshot or settlement table exists.
+- Every D1 statement was SELECT-only; metadata: `rows_written=0`, `changes=0`, `changed_db=false`; size remained 319,488 bytes. D1 list metadata still reports `num_tables=0`, while `sqlite_master` returns 21 table objects; meaning of that metadata discrepancy remains BELUM DIKETAHUI.
+- Public GET smoke confirms 16 final HTTP 200 responses; screenshots and hashes are preserved under `docs/gate0/evidence/` and detailed in `PUBLIC_BASELINE.md`.
+- PR #32 Owner-bootstrap regression candidate head `c371bce8a1eaa576608c4967524c94bc30dba14f`: CI #48723360803 passed 388/388 tests, local D1 migration, export and isolated SQLite restore; production deploy skipped. PR remains draft/open/unmerged.
+- No public/auth source, production Worker, D1 schema/data, balances, ledger, rounds, settlements, users, sessions or secrets were changed. No production migration, provisioning, restore or deployment was run.
