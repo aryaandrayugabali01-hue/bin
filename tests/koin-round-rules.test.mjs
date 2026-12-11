@@ -141,9 +141,11 @@ test('Expiry resolver rejects invalid instrument precision and impossible synthe
     direction: 'NAIK', expiryQuoteAgeMs: 10, exactExpiryTickAvailable: true,
     feedHealthyAtExpiry: true, policyEnabled: true, targetBps: 5000, winrateTicket: 1
   }), { code: 'SYNTHETIC_TICK_TOO_LARGE' });
-  assert.throws(() => resolveHybrid5mRound({
+  const invalidAge = resolveHybrid5mRound({
     entryTicks: 100000, closingTicks: 100001, pipSizeTicks: 10, tickSizeTicks: 1,
     direction: 'NAIK', expiryQuoteAgeMs: -1, exactExpiryTickAvailable: true,
     feedHealthyAtExpiry: true, policyEnabled: true, targetBps: 5000, winrateTicket: 1
-  }), { code: 'EXPIRY_QUOTE_STALE_OR_INVALID' });
+  });
+  assert.equal(invalidAge.technicalStatus, 'VOID_REFUNDED');
+  assert.equal(invalidAge.resolverReason, 'EXPIRY_QUOTE_STALE_OR_INVALID');
 });
