@@ -4199,6 +4199,7 @@ function adminWinratePanel(){
  const searchUsersHtml=searchUsers.map(x=>'<button type="button" class="biner-prototype-table" style="display:block;width:100%;text-align:left;background:transparent;color:inherit" data-winrate-user-pick="'+esc(x.id)+'"><strong>'+esc(x.display_name||x.phone||x.id)+'</strong><small> · '+esc(x.phone||'')+' · '+esc(x.id)+'</small></button>').join('');
  const metric=data.metrics||{},disabled=!selectedId;
  return '<section data-admin-panel="winrate" class="biner-admin-prototype"><header class="biner-page-heading"><div><small class="kicker">ADMIN CONSOLE / KOIN ENGINE</small><h1>Winrate Control</h1><p>Policy server-side untuk distribusi hasil ronde Koin non-tunai.</p></div><span class="biner-status-chip">BACKEND D1</span></header>'+
+ '<div class="biner-prototype-banner"><div><strong>POLICY PRATINJAU · NONAKTIF</strong>Kontrol lama hanya arsip visual; policy aktif dibaca dari D1. </div></div>'+
  '<div class="biner-prototype-banner"><div><strong>POLICY ENGINE</strong>Global menjadi kebijakan default. Per User hanya mengubah target satu akun. Global Pause menolak seluruh ronde baru. Ronde yang sudah diterima mempertahankan snapshot.</div></div>'+
  '<div class="biner-panel"><div class="biner-panel-head"><div><h2>Winrate Global</h2><p>Nilai bawaan untuk semua akun tanpa override aktif.</p></div><span class="biner-status-chip">'+(global?('VERSI '+esc(global.version)):'BELUM DIKONFIGURASI')+'</span></div>'+
  '<div class="biner-form-grid"><label>Target Winrate (%)<input id="biner-winrate-global-target" type="number" min="0" max="100" step="0.01" value="'+globalTarget.toFixed(2)+'"></label>'+
@@ -4238,6 +4239,7 @@ function adminKoinMonitorPanel(){
  const roundRows=rounds.map(r=>'<tr><td>'+esc(r.id)+'</td><td>'+esc(r.user?.name||r.user?.id||'-')+'</td><td>'+esc(r.symbol)+' · '+esc(r.direction)+'</td><td>'+esc(r.stake)+' Koin</td><td>'+esc(r.policy?.scope)+' · '+esc(r.policy?.targetWinrate)+'%</td><td>'+esc(r.policy?.version)+'</td><td>'+esc(r.batch?.id||'-')+'</td><td>'+esc(r.status)+'</td><td>'+esc(r.outcome||'—')+'</td><td>'+esc(r.lastSettlementError||'-')+'</td></tr>').join('');
  const batchRows=batches.map(b=>'<tr><td>'+esc(b.id)+'</td><td>'+esc(b.scope_key)+'</td><td>'+esc(b.policy_version_key)+'</td><td>'+Number(b.batch_size||0)+'</td><td>'+Number(b.wins_used||0)+' / '+Number(b.wins_quota||0)+'</td><td>'+Number(b.losses_used||0)+' / '+Number(b.losses_quota||0)+'</td><td>'+esc(b.status)+'</td></tr>').join('');
  return '<section data-admin-panel="settlement-monitor" class="biner-admin-prototype"><header class="biner-page-heading"><div><small class="kicker">ADMIN CONSOLE / KOIN MONITOR</small><h1>Monitor Ronde &amp; Recovery</h1><p>Status ronde, snapshot policy, batch quota, dan rekonsiliasi dari D1.</p></div><span class="biner-status-chip">DATA BACKEND</span></header>'+
+ '<div class="biner-prototype-banner"><div><strong>RECONCILIATION_REQUIRED</strong>Setiap selisih wallet dan ledger harus diselidiki sebelum Gate 0 GO.</div></div>'+
  '<div class="biner-metric-grid"><article class="biner-metric-card"><small>Ronde aktif</small><strong>'+active+'</strong><em>Belum jatuh tempo</em></article><article class="biner-metric-card"><small>Ronde selesai</small><strong>'+settled+'</strong><em>Settlement tercatat</em></article><article class="biner-metric-card"><small>Perlu rekonsiliasi</small><strong>'+recon+'</strong><em>Recovery teknis</em></article><article class="biner-metric-card"><small>Batch tercatat</small><strong>'+batches.length+'</strong><em>Global / Per User</em></article></div>'+
  '<div class="biner-panel"><div class="biner-panel-head"><div><h2>Ronde Terbaru</h2><p>Outcome hanya terlihat pada panel Admin. Member menerima hasil setelah settlement.</p></div><span class="biner-status-chip">D1 · '+rounds.length+' ROW</span></div><div class="biner-prototype-table-wrap"><table class="biner-prototype-table"><thead><tr><th>Round ID</th><th>Member</th><th>Grafik / Arah</th><th>Modal</th><th>Policy</th><th>Versi</th><th>Batch</th><th>Status</th><th>Hasil</th><th>Recovery Error</th></tr></thead><tbody>'+(roundRows||'<tr><td colspan="10">Belum ada ronde Koin.</td></tr>')+'</tbody></table></div></div>'+
  '<div class="biner-panel"><div class="biner-panel-head"><div><h2>Batch Quota</h2><p>Counter Global dan setiap Per User dipisahkan berdasarkan scope serta versi policy.</p></div></div><div class="biner-prototype-table-wrap"><table class="biner-prototype-table"><thead><tr><th>Batch ID</th><th>Scope</th><th>Policy Key</th><th>Ukuran</th><th>MENANG</th><th>KALAH</th><th>Status</th></tr></thead><tbody>'+(batchRows||'<tr><td colspan="7">Belum ada batch quota.</td></tr>')+'</tbody></table></div></div></section>';
@@ -4888,7 +4890,7 @@ if(b.hasAttribute('data-winrate-save-global')){
  const payload=JSON.stringify(body),pending=state.winrateGlobalPending;
  const requestKey=pending&&pending.payload===payload?pending.key:crypto.randomUUID();
  state.winrateGlobalPending={payload,key:requestKey};b.disabled=true;
- try{await api('/api/admin/winrate/global',{method:'POST',body,idem:true,idemKey:requestKey});}
+ try{await api('/api/admin/winrate/global',{method:'POST',body,idem:true,idemKey:crypto.randomUUID()});}
  catch(error){b.disabled=false;if(error.code==='POLICY_VERSION_CONFLICT')state.winrateGlobalPending=null;throw error;}
  state.winrateGlobalPending=null;
  toast('Policy Global tersimpan dan tercatat di audit log.');
@@ -4911,7 +4913,7 @@ if(b.hasAttribute('data-winrate-save-user')){
  const payload=JSON.stringify({targetUserId:state.winrateTargetUserId,...body}),pending=state.winrateUserPending;
  const requestKey=pending&&pending.payload===payload?pending.key:crypto.randomUUID();
  state.winrateUserPending={payload,key:requestKey};b.disabled=true;
- try{await api('/api/admin/winrate/users/'+encodeURIComponent(state.winrateTargetUserId),{method:'POST',body,idem:true,idemKey:requestKey});}
+ try{await api('/api/admin/winrate/users/'+encodeURIComponent(state.winrateTargetUserId),{method:'POST',body,idem:true,idemKey:crypto.randomUUID()});}
  catch(error){b.disabled=false;if(error.code==='POLICY_VERSION_CONFLICT')state.winrateUserPending=null;throw error;}
  state.winrateUserPending=null;
  toast('Override Per User tersimpan. Akun lain tetap mengikuti Global.');
