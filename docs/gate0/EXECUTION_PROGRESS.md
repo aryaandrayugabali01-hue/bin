@@ -82,3 +82,11 @@
 - **Evidence file:** docs/gate0/DATABASE_LEDGER_MAP.md, Run 17B section. D1 query metadata rowsWritten=0; changed_db=false.
 - **Production impact:** none. No user/session/credential values were read; no schema/data change.
 - **Next:** continue the public baseline capture after the Browser Rendering rate limit expires, then close remaining API error/retry/external-consumer evidence.
+
+### Run 17 post-write commit ledger (2026-12-12T06:27:20+07:00)
+
+- Evidence documentation commit for the D1 key/foreign-key map: a9bd658e5603928c35fffeaf77f0e7068ee96620.
+- Gate 0 decision-matrix addendum commit: 93f79b0f2b29d20a46189b2aecaa4a15a00fd07e.
+- Progress ledger and D1 map commit before this final ledger entry: b0f7607d9501a948839ea63c6f11932aec60610a.
+- Earlier Run 17 evidence commits: ee70f23156544c6f987b19bb4a49374aa9017ab0; 793d12d38b4e94404b88096aa6858fcf9bc59b17; b008d05c505dc57cdea9cf10fd7b4df3650d08a7; 7d11e1b82643398219f384567b6c87b3827863ec; 957ac4cbf007ee522c3c8be714ca09d175322e52; 2815693ab6ce5c0869f6fe1f475a6e523051feb0; 3e8b4d48805fa9925fb41970cdd0718d4a8122f9; 2e0c987abcc07f9651cce6ad16b8746bc5a19ca8.
+- Final post-write branch HEAD is recorded in the run completion response; all commits are documentation-only on audit/gate0-v11.
