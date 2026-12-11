@@ -420,3 +420,10 @@ The successful isolated export/restore proves the CI's local QA snapshot round-t
 A fresh attempt to open `https://biner.my.id`, `/terms-of-service`, `/privacy-policy`, `/favicon.svg` and `/manifest.webmanifest` via the available web inspection path returned internal inspection errors. This is an inspection-path failure, not an HTTP status assertion. Persisted browser captures and prior route smoke evidence remain the reference; actual browser executable/build and historical same-route pixel comparison remain BELUM DIKETAHUI.
 
 No local npm test command was run in this execution environment because the repository working tree/dependencies are not mounted here. The PR CI log is the fresh test evidence for this run.
+
+
+## Current recovery identifiers — 2026-12-11T14:25:56+07:00
+
+- Read-only GET of the existing production D1 Time Travel bookmark succeeded. Current bookmark: `000001a8-00000000-0000513e-88b6f2236a21a3ecf33cc83f6f6f649c`. The Cloudflare API also exposes a restore endpoint, but no restore request was sent.
+- Cloudflare identifies active Worker v64 `921bb7a3-0e26-43e5-8f6b-85911d1364c7` and previous v63 `b8707b65-e8ee-405e-8ebd-bbd156706029`. GitHub main run #319 deploy log confirms the v64 ID was produced by deploying main SHA `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`.
+- Previous version and Time Travel bookmark are recovery prerequisites only. Worker rollback, traffic shift, production D1 restore and post-restore verification remain NOT TESTED. No production recovery operation was executed.
