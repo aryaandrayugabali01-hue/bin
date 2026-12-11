@@ -561,3 +561,11 @@ Re-read `src/index.js` around line 2038 and `tests/mou-workflow.test.mjs:64`. A 
 - Idempotency rows have PROCESSING/COMPLETED only; caught errors release PROCESSING, completed requests replay response, but there is no lease/expiry/recovery endpoint for Worker termination before cleanup. Current idempotency_requests count=0.
 - Production aggregate counts: sessions 3; idempotency 0; deposits 0; withdrawals 0; exchanges 0; notifications 0; MOU 0; auth_attempts 0; rate limits 0; ledger 0; positions 0; wallet/ledger mismatches 0. All SELECT-only, rows_written=0, changed_db=false.
 - Official Cloudflare D1 docs confirm `batch()` is a single SQLite transaction and rolls back all statements on failure; that still does not recover orphaned PROCESSING tickets. No schema/data changes.
+
+
+## Account lifecycle audit — 2026-12-11T05:45:56.225Z (2026-12-11 12:45:56 Asia/Jakarta)
+
+- Verified registration: phone + optional email + password, active Member creation, legacy zero-wallet rows for each ASSET, audit log and session in D1 batch; no invite-code validation despite table. Not final Koin provisioning.
+- Verified login by email/phone, active status and rate limiting; session hash stored, 7-day lifetime, HttpOnly/Secure/SameSite=Lax cookie.
+- Password endpoint only changes password with current-password proof (new length 10–128), invalidates prior sessions and reissues current session. No forgot/reset endpoint found. Final ZIP does not specify a new reset mechanism; keep BELUM DIKETAHUI.
+- Production currently has 3 active Member accounts and 3 sessions; they are not assumed to be the final per-player accounts. No provisioning or initial Koin allocation occurred.
