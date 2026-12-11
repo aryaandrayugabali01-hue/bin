@@ -1308,3 +1308,38 @@ Gate 0 remains **NO-GO**. The exact next item is public baseline item 2: live st
 - Current required Gate0 documents all exist: GATE0_BASELINE, PUBLIC_BASELINE, FRONTEND_ROUTE_MAP, API_INVENTORY, DATABASE_LEDGER_MAP, OUTCOME_ADMIN_AUDIT, MARKET_REFERENCE_AUDIT, AUTH_ISOLATION_AUDIT, QA_RELEASE_BASELINE and GATE0_DECISION.
 - Run 8 deliverables are audit reports, public/auth screenshots and machine-readable HTTP/asset evidence only. Production pages, auth, Worker, D1, balances, ledger, rounds, settlements, users, secrets and DNS remain unchanged.
 - Gate 0 remains **NO-GO**. Next task: finish the per-endpoint API validation/error/retry/external-consumer matrix and Owner bootstrap authorization evidence; then perform only isolated QA recovery/rollback verification. Koin functional implementation remains blocked until all critical decision rows are evidenced GO.
+
+## Run 9 — live Cloudflare and candidate CI verification (2026-12-11T22:30:32+07:00)
+
+### Authoritative package
+- Reopened Library file `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`.
+- SHA-256: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad` (exact match).
+- `unzip -t` passed; manifest 64/64 entries verified.
+
+### Repository
+- Main: `1f05f2d08072441ac14f5890cfcab4c39efcd66b`.
+- Audit branch before Run 9 updates: `24d63b682e32d096df022fb6193651b925c3ae35`.
+- All changes in this run are documentation-only on `audit/gate0-v11`; no application source or workflow file changed.
+
+### Worker and D1
+- Cloudflare Worker `biner`: version 65, active version `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5`, deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`, 100% traffic.
+- D1 binding `DB` -> `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- D1 metadata: 19 tables, 22 migrations, latest `0022_dipay_qris_invoices.sql`, 319,488 bytes.
+- SELECT counts: users 4; wallets 18; ledger 0; positions 0; owner_guard 0; sessions 3. Koin wallet/ledger/round/policy tables are absent.
+- Every successful D1 query reports `rows_written=0`, `changes=0`, `changed_db=false`. No DDL/DML/migration/provisioning/export/restore occurred.
+- Worker secret names only: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; no Owner bootstrap/credential binding. Worker schedules endpoint returned an empty list.
+
+### CI and code findings
+- Main workflow run #432, source commit `e11a6a5e5370b452828a695d638af722f05c9adf`: validation and production deployment both succeeded. Deployed Worker v65 was created at `2026-12-11T08:55:43.793302Z`; deployment at `08:55:44.383269Z`.
+- Current main source `src/index.js` blob `3404333204784e93bfa5aaba4bcc00dd12041dae` has no Koin engine import, no `handleKoinApi`, and no `/api/koin/*` route literals. Main `wrangler.jsonc` has no Cron trigger.
+- PR #37 head `a7a32292f2bcdb012bf745632fc7e2a26e202a83`, base SHA `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`; run #493 failed at tests: 329 total, 328 passed, 1 failed. Failing assertion in `tests/koin-runtime-sqlite.test.mjs`: after Owner recovery, expected round outcome MENANG but actual was null. Local migration and isolated SQLite restore steps passed.
+- PR #32 Owner bootstrap fix head `75a876b441066315fc9888851befc3e987bce461`; run #426 passed, but PR remains draft, based on older main SHA, and required Owner secret is absent from live Worker bindings.
+
+### Next exact Gate 0 work item
+- Complete the remaining external-consumer/API contract review and verify every Admin/Owner route's actor/target ownership.
+- Resolve Owner bootstrap readiness on an isolated QA path without production secret or user changes.
+- Obtain current public deployment screenshot/visual baseline and complete non-destructive Worker rollback/D1 restore evidence.
+- Keep Gate 0 NO-GO while any critical item remains unverified.
+
+### Change boundary
+Public/auth pages: unchanged. Production Worker/version/traffic: unchanged. Production D1 schema/data: unchanged. Balances, ledger, positions, rounds, settlements, users, sessions and secrets: unchanged. No migration, deployment, restore, provisioning or new infrastructure.
