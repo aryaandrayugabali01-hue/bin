@@ -642,7 +642,7 @@ The current production Worker version is confirmed as v64. GitHub main run #319 
 | Gate area | Fresh evidence | Status |
 |---|---|---|
 | Package / repo / Worker / D1 identity | Exact ZIP SHA; main SHA; Worker v64/deployment/100% traffic; D1 binding and UUID rechecked | PASS |
-| Public baseline | Chrome 152.0.7977.64 verified; Home/Terms desktop 1440×1000, Privacy full-page 1440×2570, Home mobile 390×844 captures stored with decoded-byte SHA-256 | PARTIAL: historical same-route release capture/pixel diff still absent; fresh Terms mobile/content calls rate-limited |
+| Public baseline | Chrome 152.0.7977.64 verified; Home/Terms desktop 1440×1000, Privacy full-page 1440×2570, Home mobile 390×844 captures stored with decoded-byte SHA-256 | PARTIAL: `/`, `/privacy-policy`, and `/terms-of-service` live HTTP 200 plus five Chrome 152 screenshots verified; remaining public routes/auth shells and historical pixel diff still open |
 | Frontend 9 screens / 14 states / 3 Admin screens | Existing source and route map remain as previously recorded | PARTIAL: Member data hooks/recovery and Admin Winrate are not server-integrated |
 | API inventory / consumers | Current Worker source and legacy routes mapped in prior audit | PARTIAL / CRITICAL: external callers outside indexed repository and full per-endpoint validation/retry/edge behavior remain BELUM DIKETAHUI |
 | Database / ledger | Fresh SELECT-only inventory confirms 22 migrations, 18 app tables, no Koin schema, no Owner/owner_guard record, all legacy wallet and event aggregates zero | PASS for legacy inventory; NO-GO for Koin schema/mutation |
