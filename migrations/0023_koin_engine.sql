@@ -1,6 +1,13 @@
 -- BINER v1.1 Koin engine foundation. Additive only; legacy wallet/ledger remain isolated.
 PRAGMA foreign_keys = ON;
 
+-- Transaction-local guards: CHECK(changed=1) forces a D1.batch rollback if any
+-- conditional balance/ledger/audit/idempotency mutation unexpectedly affects 0 rows.
+CREATE TABLE IF NOT EXISTS coin_txn_assertions (
+  id TEXT PRIMARY KEY,
+  changed INTEGER NOT NULL CHECK (changed=1)
+);
+
 CREATE TABLE IF NOT EXISTS coin_accounts (
   user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE RESTRICT,
   available_minor INTEGER NOT NULL DEFAULT 0 CHECK (available_minor >= 0 AND available_minor <= 9007199254740991),
