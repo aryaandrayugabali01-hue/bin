@@ -655,3 +655,9 @@ Verified the complete audit branch tree: no `baseline/` directory or production 
 
 - GET `/favicon.svg` resolved through redirect to `/brand/biner-favicon.webp`, final HTTP 200, `image/webp`, `public, max-age=86400`.
 - Favicon route is now verified; next static asset check is representative brand/coin/hero/run-block paths.
+
+
+## Brand asset smoke — 2026-12-11T05:53:30.140Z (2026-12-11 12:53:30 Asia/Jakarta)
+
+- `/brand/biner-logo-dark-wide.webp`: HTTP 200, `image/webp`, cache 86400s.
+- Source maps 22 embedded assets (6 core coin icons, 11 extra hero/run-block, 5 brand). Remaining individual asset smoke tests open.
