@@ -226,3 +226,11 @@ Production `mou_documents` count is 0. Browser Rendering of a synthetic valid-fo
 - Mode: production inspection read-only plus previously successful isolated QA CI; no production deployment, migration, DML, provisioning, restore, rollback, or account operation occurred.
 
 **Decision remains NO-GO.** Production identity is verified, but Koin persistence/outcome/Admin policy is absent; Owner bootstrap prerequisites are absent; remaining external-caller, edge CORS, visual-regression and operational recovery evidence is incomplete.
+
+
+## Deployment provenance and recovery identifiers — 2026-12-11T14:25:56+07:00
+
+- Cloudflare version metadata confirms active Worker version **64**, ID `921bb7a3-0e26-43e5-8f6b-85911d1364c7`, created `2026-12-10T18:39:16.310051Z`.
+- GitHub Actions main run #319 deployment job log fetched read-only: it checked out exact main SHA `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`, deployed existing Worker `biner`, and printed the same active Version ID `921bb7a3-0e26-43e5-8f6b-85911d1364c7`. This ties the deployed version to the current main commit.
+- Previous Worker version 63 is identified as `b8707b65-e8ee-405e-8ebd-bbd156706029`, created `2026-12-10T18:30:08.132392Z`. No rollback or traffic shift was performed.
+- Current D1 Time Travel bookmark retrieval succeeded on the existing `biner-db`; bookmark identifier is recorded in the QA recovery notes. No restore request was sent.
