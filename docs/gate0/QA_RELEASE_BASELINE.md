@@ -652,3 +652,12 @@ The CI script restored the exported SQL into an isolated in-memory SQLite databa
 - Synthetic regression file tests/owner-bootstrap-runtime.test.mjs contains cases for Member-session promotion, same-member guard recovery, batch rollback on audit/session failure, invalid key, wrong cookie, Admin-role rejection, existing Owner guard, and dedicated Owner credential configuration.
 - GitHub Actions run #426 for PR #32 completed success; recorded suite result 390/390. This is isolated test evidence only.
 - PR #32 remains draft and two commits behind current main; live production Owner secrets are absent. No merge/deployment/provisioning occurred. Local npm commands were not run because github.com DNS resolution is unavailable in this runtime.
+
+
+## Run 12 — current-main Owner candidate and public MOU QA
+
+- Draft PR #40, current-main base, run #494 (48848098102) completed validation success. npm run check && npm test: 390 tests, 390 passed, 0 failed. The local D1 export/restore step restored 19 tables and 22 migrations into isolated SQLite with 0 foreign-key violations. Production deploy job was skipped.
+- PR #40 then added tests/gate0-mou-public-signing.test.mjs with synthetic D1 coverage for successful public capability-link signing, single-use behavior after SIGNED, and invalid-signature no-write behavior. New head c8ef8826cbdbabc9e05bddbb6815596c157b6bf9; CI run #495 (48848508488) was in progress at capture. This test uses synthetic data and does not access or mutate production MOU records.
+- PR #37 run #493 remains failed: 328/329 tests, with the only failing assertion expecting a terminal MENANG outcome before due_at; four P2 review threads remain unresolved (settlement scan cap, reconciliation visibility, obsolete Help FAQ, maximum-win balance headroom).
+- PR #38 run #470 remains failed: three UI regression tests still encode visual-only/disabled behavior that conflicts with the final active-round contract. Source inspection also found the required exact non-cash disclosure missing, a separate stage-picker modal path, and obsolete Help FAQ copy in the unmerged candidate.
+- The PR #40 local SQLite restore proves local schema export/restore only; remote D1 restore and Worker rollback drills remain unverified. No production deploy, D1 write, restore, rollback, secret mutation, user provisioning or balance/ledger/round/settlement change occurred.
