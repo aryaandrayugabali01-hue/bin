@@ -1,0 +1,314 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { webcrypto } from 'node:crypto';
+import {
+  findEffectivePolicy,
+  handleKoinApi,
+  parseKoinAmountToMinor,
+  roundKoinMinor
+} from '../src/koin-engine.js';
+
+if (!globalThis.crypto) globalThis.crypto = webcrypto;
+
+test('Koin amount normalization rounds positive values upward to 0.01 without float arithmetic', () => {
+  assert.equal(parseKoinAmountToMinor('0.001'), 1);
+  assert.equal(parseKoinAmountToMinor('1.231'), 124);
+  assert.equal(parseKoinAmountToMinor('1.230'), 123);
+  assert.equal(parseKoinAmountToMinor('9.999'), 1000);
+  assert.equal(parseKoinAmountToMinor('10'), 1000);
+  assert.equal(parseKoinAmountToMinor('10.0000'), 1000);
+  assert.equal(parseKoinAmountToMinor('10.0001'), 1001);
+});
+
+test('Koin amount normalization rejects zero, negative, exponent and malformed values', () => {
+  for (const value of ['0', '0.000', '-1', '+1', '1e3', '01.00', '1,25', '']) {
+    assert.throws(() => parseKoinAmountToMinor(value), { code: 'INVALID_KOIN_AMOUNT' });
+  }
+});
+
+test('Koin amounts remain within JavaScript safe integer minor-unit precision', () => {
+  assert.equal(roundKoinMinor(9007199254740991), 9007199254740991);
+  assert.throws(() => roundKoinMinor(9007199254740992), RangeError);
+  assert.throws(() => roundKoinMinor(-1), RangeError);
+});
+
+class PolicyDb {
+  constructor(globalPolicy, userPolicy) {
+    this.globalPolicy = globalPolicy;
+    this.userPolicy = userPolicy;
+    this.calls = [];
+  }
+  prepare(sql) {
+    const db = this;
+    return {
+      args: [],
+      bind(...args) { this.args = args; return this; },
+      async first() {
+        db.calls.push({ sql, args: this.args });
+        if (sql.includes("scope='GLOBAL'")) return db.globalPolicy;
+        if (sql.includes("scope='PER_USER'")) return db.userPolicy;
+        throw new Error('Unexpected policy query: ' + sql);
+      }
+    };
+  }
+}
+
+const globalPolicy = overrides => ({
+  id: 'global-v1', scope: 'GLOBAL', target_user_id: null, version: 1,
+  target_bps: 6000, distribution_mode: 'BATCH_QUOTA', batch_size: 25,
+  enabled: 1, effective_from: '2026-12-11T00:00:00.000Z',
+  effective_until: null, ...overrides
+});
+const userPolicy = overrides => ({
+  id: 'user-v3', scope: 'PER_USER', target_user_id: 'member-a', version: 3,
+  target_bps: 7500, distribution_mode: null, batch_size: null,
+  enabled: 1, effective_from: '2026-12-11T00:00:00.000Z',
+  effective_until: null, ...overrides
+});
+
+test('Per User overrides only target winrate and inherits mode and batch size from Global', async () => {
+  const db = new PolicyDb(globalPolicy(), userPolicy());
+  const result = await findEffectivePolicy({ DB: db }, 'member-a', '2026-12-11T12:00:00.000Z');
+  assert.equal(result.enabled, true);
+  assert.equal(result.source, 'PER_USER');
+  assert.equal(result.targetBps, 7500);
+  assert.equal(result.mode, 'BATCH_QUOTA');
+  assert.equal(result.batchSize, 25);
+  assert.equal(db.calls.length, 2);
+});
+
+test('Global pause blocks round policy resolution even when Per User override is enabled', async () => {
+  const db = new PolicyDb(globalPolicy({ enabled: 0 }), userPolicy());
+  const result = await findEffectivePolicy({ DB: db }, 'member-a', '2026-12-11T12:00:00.000Z');
+  assert.equal(result.enabled, false);
+  assert.equal(result.reason, 'GLOBAL_POLICY_INACTIVE');
+  assert.equal(db.calls.length, 1);
+});
+
+test('Disabled or expired Per User override falls back to the active Global target', async () => {
+  for (const override of [
+    userPolicy({ enabled: 0 }),
+    userPolicy({ effective_until: '2026-12-11T11:00:00.000Z' })
+  ]) {
+    const result = await findEffectivePolicy(
+      { DB: new PolicyDb(globalPolicy(), override) },
+      'member-a',
+      '2026-12-11T12:00:00.000Z'
+    );
+    assert.equal(result.enabled, true);
+    assert.equal(result.source, 'GLOBAL');
+    assert.equal(result.targetBps, 6000);
+    assert.equal(result.mode, 'BATCH_QUOTA');
+    assert.equal(result.batchSize, 25);
+  }
+});
+
+test('Expired latest Global policy blocks older versions instead of resurrecting them', async () => {
+  const db = new PolicyDb(globalPolicy({ version: 2, effective_until: '2026-12-11T11:00:00.000Z' }), userPolicy());
+  const result = await findEffectivePolicy({ DB: db }, 'member-a', '2026-12-11T12:00:00.000Z');
+  assert.equal(result.enabled, false);
+  assert.equal(db.calls.length, 1);
+});
+
+class CreditDb {
+  constructor({ targetRole = 'user', available = 10000, reserved = 500 } = {}) {
+    this.target = { id: 'member-1', role: targetRole, status: 'ACTIVE' };
+    this.account = { available_minor: available, reserved_minor: reserved };
+    this.idempotency = new Map();
+    this.ledger = [];
+    this.audit = [];
+  }
+  prepare(sql) {
+    const db = this;
+    return {
+      sql, args: [],
+      bind(...args) { this.args = args; return this; },
+      first() { return db.first(this.sql, this.args); },
+      run() { return db.run(this.sql, this.args); }
+    };
+  }
+  async first(sql, args) {
+    if (sql.includes('SELECT id,role,status FROM users')) return this.target?.id === args[0] ? this.target : null;
+    if (sql.includes('SELECT available_minor,reserved_minor FROM coin_accounts')) return { ...this.account };
+    if (sql.includes('SELECT request_hash,status,response_json,created_at FROM idempotency_requests')) {
+      return this.idempotency.get([args[0], args[1], args[2]].join('|')) || null;
+    }
+    throw new Error('Unexpected D1 first query: ' + sql);
+  }
+  async run(sql, args) {
+    if (sql.includes('INSERT INTO idempotency_requests(user_id,operation,idempotency_key,request_hash,status)')) {
+      const key = [args[0], args[1], args[2]].join('|');
+      if (this.idempotency.has(key)) throw new Error('UNIQUE constraint failed: idempotency_requests');
+      this.idempotency.set(key, {
+        request_hash: args[3], status: 'PROCESSING',
+        response_json: null, created_at: new Date().toISOString()
+      });
+      return { meta: { changes: 1 } };
+    }
+    if (sql.includes('DELETE FROM idempotency_requests')) {
+      const key = [args[0], args[1], args[2]].join('|');
+      const row = this.idempotency.get(key);
+      if (row?.status === 'PROCESSING') this.idempotency.delete(key);
+      return { meta: { changes: row?.status === 'PROCESSING' ? 1 : 0 } };
+    }
+    throw new Error('Unexpected D1 run query: ' + sql);
+  }
+  async batch(statements) {
+    const snapshot = {
+      account: { ...this.account },
+      ledger: [...this.ledger],
+      audit: [...this.audit],
+      idempotency: new Map(this.idempotency)
+    };
+    try {
+      const results = [];
+      let changed = 0;
+      for (const statement of statements) {
+        const { sql, args } = statement;
+        if (sql.includes('UPDATE coin_accounts SET available_minor=available_minor+?')) {
+          const valid = this.target?.id === args[2] &&
+            this.target.role === 'user' && this.target.status === 'ACTIVE' &&
+            this.account.available_minor === args[6] &&
+            this.account.reserved_minor === args[7] &&
+            this.account.available_minor + args[0] + this.account.reserved_minor <= args[4] &&
+            this.idempotency.get([args[8], args[9], args[10]].join('|'))?.status === 'PROCESSING';
+          if (valid) {
+            this.account.available_minor += args[0];
+            changed = 1;
+          } else changed = 0;
+        } else if (sql.includes("INSERT INTO coin_ledger(id,user_id,event_type")) {
+          if (changed === 1) {
+            this.ledger.push({
+              id: args[0], user_id: args[1], event_type: 'ADMIN_CREDIT',
+              available_delta_minor: args[2], available_after_minor: this.account.available_minor,
+              reserved_after_minor: this.account.reserved_minor,
+              reference_id: args[3], actor_user_id: args[4], reason: args[5], idempotency_key: args[6]
+            });
+            changed = 1;
+          } else changed = 0;
+        } else if (sql.includes("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) SELECT")) {
+          if (this.ledger.some(item => item.id === args[4])) {
+            this.audit.push({ id: args[0], actor_user_id: args[1], action: 'KOIN_ADMIN_CREDIT', entity_id: args[2] });
+            changed = 1;
+          } else changed = 0;
+        } else if (sql.includes("UPDATE idempotency_requests SET status='COMPLETED'")) {
+          const key = [args[2], args[3], args[4]].join('|');
+          const row = this.idempotency.get(key);
+          const ledgerExists = this.ledger.some(item => item.id === args[5]);
+          const auditExists = this.audit.some(item => item.entity_id === args[6]);
+          if (row && ledgerExists && auditExists) {
+            row.status = 'COMPLETED';
+            row.response_json = args[0];
+            this.idempotency.set(key, row);
+            changed = 1;
+          } else changed = 0;
+        } else {
+          throw new Error('Unexpected batch statement: ' + sql);
+        }
+        results.push({ meta: { changes: changed } });
+      }
+      return results;
+    } catch (error) {
+      this.account = snapshot.account;
+      this.ledger = snapshot.ledger;
+      this.audit = snapshot.audit;
+      this.idempotency = snapshot.idempotency;
+      throw error;
+    }
+  }
+}
+
+function creditRequest({ amountKoin = '10.123', targetUserId = 'member-1', reason = 'Operational Koin grant', key = 'credit-op-0001' } = {}) {
+  return new Request('https://biner.test/api/admin/koin/credit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key },
+    body: JSON.stringify({ amountKoin, targetUserId, reason })
+  });
+}
+
+test('Admin manual credit atomically updates Koin balance, immutable ledger and audit reference', async () => {
+  const db = new CreditDb();
+  const response = await handleKoinApi(creditRequest(), { DB: db }, { id: 'admin-1', role: 'admin', status: 'ACTIVE' });
+  assert.equal(response.status, 201);
+  const payload = await response.json();
+  assert.equal(payload.credit.amountKoin, '10.13');
+  assert.equal(payload.credit.availableAfter, '110.13');
+  assert.equal(payload.credit.reservedAfter, '5.00');
+  assert.equal(payload.credit.totalAfter, '115.13');
+  assert.equal(db.account.available_minor, 11013);
+  assert.equal(db.account.reserved_minor, 500);
+  assert.equal(db.ledger.length, 1);
+  assert.equal(db.ledger[0].actor_user_id, 'admin-1');
+  assert.equal(db.ledger[0].reason, 'Operational Koin grant');
+  assert.equal(db.audit.length, 1);
+  assert.equal(db.audit[0].action, 'KOIN_ADMIN_CREDIT');
+});
+
+test('Admin manual credit replays an identical idempotency key without a second ledger event', async () => {
+  const db = new CreditDb();
+  const actor = { id: 'admin-1', role: 'admin', status: 'ACTIVE' };
+  const first = await handleKoinApi(creditRequest(), { DB: db }, actor);
+  const firstBody = await first.json();
+  const second = await handleKoinApi(creditRequest(), { DB: db }, actor);
+  const secondBody = await second.json();
+  assert.equal(second.status, 201);
+  assert.deepEqual(secondBody, firstBody);
+  assert.equal(db.ledger.length, 1);
+  assert.equal(db.account.available_minor, 11013);
+});
+
+test('Admin manual credit rejects idempotency-key reuse with a different payload', async () => {
+  const db = new CreditDb();
+  const actor = { id: 'admin-1', role: 'admin', status: 'ACTIVE' };
+  await handleKoinApi(creditRequest(), { DB: db }, actor);
+  const response = await handleKoinApi(creditRequest({ amountKoin: '10.14' }), { DB: db }, actor);
+  assert.equal(response.status, 409);
+  assert.equal((await response.json()).error.code, 'IDEMPOTENCY_KEY_REUSED');
+  assert.equal(db.ledger.length, 1);
+});
+
+test('Admin manual credit rejects an Admin or Owner as the target account', async () => {
+  const db = new CreditDb({ targetRole: 'admin' });
+  const response = await handleKoinApi(creditRequest(), { DB: db }, { id: 'admin-1', role: 'admin', status: 'ACTIVE' });
+  assert.equal(response.status, 404);
+  assert.equal((await response.json()).error.code, 'MEMBER_NOT_FOUND');
+  assert.equal(db.ledger.length, 0);
+});
+
+test('Member and Admin Koin APIs enforce their own portal roles', async () => {
+  const noDb = { prepare() { throw new Error('DB must not be reached after role rejection'); } };
+  const memberPath = new Request('https://biner.test/api/koin/summary');
+  const adminPath = new Request('https://biner.test/api/admin/koin/winrate');
+  const memberDenied = await handleKoinApi(memberPath, { DB: noDb }, { id: 'admin-1', role: 'admin', status: 'ACTIVE' });
+  const adminDenied = await handleKoinApi(adminPath, { DB: noDb }, { id: 'member-1', role: 'user', status: 'ACTIVE' });
+  assert.equal(memberDenied.status, 403);
+  assert.equal(adminDenied.status, 403);
+});
+
+test('Member summary uses only the authenticated account and integer minor units', async () => {
+  const db = {
+    prepare(sql) {
+      return {
+        bind(id) {
+          assert.equal(id, 'member-a');
+          return this;
+        },
+        async first() {
+          assert.match(sql, /FROM coin_accounts WHERE user_id=\?/);
+          return { available_minor: 12622500, reserved_minor: 75000, updated_at: '2026-12-11T12:00:00.000Z' };
+        }
+      };
+    }
+  };
+  const response = await handleKoinApi(
+    new Request('https://biner.test/api/koin/summary'),
+    { DB: db },
+    { id: 'member-a', role: 'user', status: 'ACTIVE' }
+  );
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.deepEqual(body.coin, {
+    available: '126225.00', reserved: '750.00', total: '126975.00',
+    updatedAt: '2026-12-11T12:00:00.000Z'
+  });
+});
