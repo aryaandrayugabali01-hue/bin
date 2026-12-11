@@ -4221,7 +4221,7 @@ function updateWinratePreview(){
  set('biner-winrate-target-output',valid?pct+'%':'—');
  set('biner-winrate-preview-pct',valid?pct+'%':'—');
  if(valid&&mode.value==='BATCH_QUOTA'&&batchValid){const wins=Math.round(pct*size/100);set('biner-winrate-preview-win',String(wins));set('biner-winrate-preview-loss',String(size-wins));}
- else if(valid&&mode.value==='PROBABILITY'){set('biner-winrate-preview-win','—');set('biner-winrate-preview-loss','—');}
+ else if(valid&&mode.value==='PROBABILITY'){set('biner-winrate-preview-win',String(pct));set('biner-winrate-preview-loss',String(100-pct));}
  else{set('biner-winrate-preview-win','—');set('biner-winrate-preview-loss','—');}
  set('biner-winrate-validation',!valid?'Target harus bilangan bulat 0–100.':!batchValid?'Ukuran batch harus 1–10.000.':mode.value==='PROBABILITY'?'Setiap ronde memiliki peluang sesuai target; hasil sampel dapat bervariasi.':'Proyeksi kuota batch berdasarkan pembulatan terdekat.');
 }
