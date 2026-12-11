@@ -57,8 +57,8 @@ test('Arena shows the effective Winrate policy before confirmation and starts th
   assert.match(arena,/policy\.scope/);
   assert.match(modal,/role="dialog" aria-modal="true"/);
   assert.match(modal,/data-koin-asset-search/);
-  assert.match(modal,/Target Winrate/);
-  assert.match(modal,/Cakupan policy/);
+  assert.match(modal,/Winrate efektif/);
+  assert.match(modal,/Sumber policy/);
   assert.match(modal,/Outcome memakai snapshot policy Admin/);
   assert.match(modal,/data-koin-confirm/);
   assert.match(ui,/api\('\/api\/koin\/rounds'/);
