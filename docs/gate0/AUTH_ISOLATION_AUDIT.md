@@ -324,3 +324,14 @@ Active Worker version 64 binding metadata exposes secret names `ADMIN_USERNAME`,
 ## Owner bootstrap regression coverage in PR #32 — 2026-12-11T05:42:44.834Z (2026-12-11 12:42:44 Asia/Jakarta)
 
 `tests/owner-bootstrap-runtime.test.mjs` on the existing non-production PR #32 branch covers: authenticated Member bootstrap; separate `biner_owner_session` issuance; Member cookie rejected by Owner session check; interrupted guard recovery for the same Member; atomic rollback of guard/role/audit/session when audit or session insert fails; missing/wrong bootstrap key rejection; missing Member session rejection; Admin-role rejection; already-initialized guard rejection; and dedicated Owner credential mode disabling bootstrap. The PR #32 validation run `48721532940` passed. This proves the synthetic runtime path under QA D1 mocks, not production configuration. Production remains blocked because version 64 lacks `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY`; D1 has no Owner user and `owner_guard=0`.
+
+
+## Member provisioning and credential lifecycle — 2026-12-11T05:45:56.225Z (2026-12-11 12:45:56 Asia/Jakarta)
+
+Current main `src/index.js` evidence:
+- `POST /api/auth/register` validates Indonesian phone, optional email, display name, password 6–128 chars; rate-limits by IP; creates an ACTIVE `user` and zero-balance wallet rows for every legacy `ASSETS` code in one D1 batch, then creates a Member session. It does not validate an invite code despite `invite_codes` table existing; `invite_code_used` is stored empty. This is legacy registration, not the final per-player Koin provisioning/allocation mechanism.
+- `POST /api/auth/login` accepts email or phone + password, checks ACTIVE status, rate-limits by IP/identifier, and issues a session. Session tokens are hashed in D1; current session lifetime is 7 days; cookie is HttpOnly/Secure/SameSite=Lax.
+- `POST /api/profile/password` is an authenticated password change only: verifies current password, requires new password 10–128 chars, deletes the user's existing sessions, and issues a new session. No forgot-password/reset endpoint or recovery-token flow exists in current main. The final package does not define a new password-reset mechanism; this remains BELUM DIKETAHUI, not an invitation to invent one.
+- `POST /api/auth/register` minimum password length 6 differs from password-change minimum 10. This legacy policy mismatch should be resolved in the later auth acceptance design, without modifying the frozen public/auth surface during Gate 0.
+- Production D1 has 3 active Member accounts and 3 sessions, but no evidence that these are the intended demo-player accounts. The package explicitly says provisioning mechanism and initial Koin allocation must be determined from existing system after Gate 0; no provisioning or seed was performed.
+- Owner credentials/bootstrap remain unconfigured as documented above. Admin secret names exist; no values read.
