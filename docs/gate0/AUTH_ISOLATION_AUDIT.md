@@ -293,3 +293,16 @@ PR #32 remains draft/open and unmerged. Its earlier source-fix head b67e0e40551e
 PR #32 head c81de4bcbf59665c87920cb4b18c1994b7263b39 passed [GitHub Actions run #48713513169](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48713513169). The validation job ran npm run check and npm test; **379/379 tests passed, 0 failed**. The production Worker deployment job was SKIPPED. The new A/B transaction-source and wrong-role route tests therefore pass against the non-production branch containing the Owner bootstrap source fix. This remains synthetic test evidence, not a live production account test.
 
 The PR32 diff against main is limited to src/index.js, tests/audit-context.test.mjs, tests/owner-bootstrap-runtime.test.mjs and tests/gate0-extended-ownership.test.mjs. No public page, Member/Admin/Owner UI, workflow, migration or D1 file is changed. PR #32 remains draft/open/unmerged.
+
+
+## Additional Member ownership coverage — 2026-12-11T05:35:51.202Z (2026-12-11 12:35:51 Asia/Jakarta)
+
+A new synthetic regression test was added on the existing non-production branch `fix/gate0-owner-bootstrap-session`:
+- File: `tests/gate0-member-owner-isolation.test.mjs`.
+- Commits: `fc4ab2f21bb668c4cf6e963be1feb7e157a19491` (test file), `b24873b8e9f7fe01bd38d30684c1d49a8e33df07` (fixture pause-query support).
+- A/B checks cover wallet rows, notification lists, MOU lists, position lists and `/api/auth/me` profile identity.
+- Resource-ID tampering: Member A attempts to mark Member B's notification and sign Member B's MOU; expected 404 and zero writes.
+- Profile ownership: Member A submits Member B's `userId` in PATCH body; expected SQL binds Member A's server-session ID and audit actor.
+- Local `node --check` on the exact test file passed. GitHub Actions has no run for head `b24873b8e9f7fe01bd38d30684c1d49a8e33df07` yet; runtime/CI acceptance is PENDING, not passed.
+
+This is isolated QA-fixture evidence only. It does not establish production A/B sessions, and it does not cover Koin rounds/statistics because those routes do not exist in current main. Existing PR #32 run #48714344758 (384/384) belongs to the previous head `415d8ac7c6d5d0add993fdc19d2d942e67b1ec19`, not this new test.
