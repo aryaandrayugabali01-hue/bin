@@ -342,3 +342,12 @@ Recovery note: current `system_control.is_paused=0` by SELECT-only query. No pro
 ## Available npm validation scripts — 2026-12-11T05:51:18.681Z (2026-12-11 12:51:18 Asia/Jakarta)
 
 `package.json` current main exposes only `source:pack`, `source:restore`, `dev`, `deploy`, `db:local`, `db:remote`, `test` and `check`. There is no `build`, `lint` or `typecheck` script. CI #48723360803 passed `npm run check && npm test` after source packing and local D1 migration/export/restore. Production deploy job was SKIPPED. Do not claim build/lint/typecheck was run; those scripts do not exist in current package manifest.
+
+
+## Fresh QA and public smoke evidence — 2026-12-11T12:56:50+07:00 (Asia/Jakarta; run start)
+
+- PR #32 head `c371bce8a1eaa576608c4967524c94bc30dba14f`, CI [#48723360803](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48723360803): **388/388 tests passed**. Source packing, dependency installation, isolated local D1 migration, local D1 export/SQLite restore and `npm run check && npm test` passed. Production deploy job was SKIPPED. PR #32 remains draft/open/unmerged.
+- PR #31 head `81f0b2817b06e65c951cbd7496e6364c9459ef5f`, run #48713586013: separate read-only public HTTP smoke job passed and uploaded `biner-public-http-smoke-48713586013.zip`; 16 GET routes returned final HTTP 200. Its validation job failed with 369/378 tests passing and 9 failing, including compressed-source snapshot missing, registration expectation drift, local setup docs, refresh source-block expectations and User API path assertions. Production deployment was SKIPPED. Use only the GET artifact and screenshot files as baseline evidence; do not treat PR #31 as accepted code.
+- PRs #33, #34 and #35 are open/unmerged Koin implementation branches. Their Koin migration/backend/UI diffs are not active production evidence and are not merged to main.
+- Production Worker remains version 64 at 100%; D1 remains at 22 migrations. No production rollback/restore drill was performed. Local isolated restore passed; production restore/retention and Worker rollback rehearsal remain BELUM DIKETAHUI.
+- `package.json` on main exposes `source:pack`, `source:restore`, `dev`, `deploy`, `db:local`, `db:remote`, `test`, `check`; no separate `build`, `lint` or `typecheck` script exists.
