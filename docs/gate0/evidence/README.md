@@ -11,3 +11,11 @@ HTTP smoke: GitHub Actions run #48713586013, job `Read-only production public HT
 See `public/public-http-smoke-48713586013.txt` for the 16 route results. All final statuses were HTTP 200; `/favicon.svg` followed one redirect to `/brand/biner-favicon.webp`.
 
 A visual regression comparison has not yet been run. Future captures must match URL, CSS viewport, browser build, DPR, mobile/touch mode, full-page behavior and encoding. Compare normalized images using pixel-difference plus SSIM after masking dynamic text/time/market content. Do not claim a pixel match until browser build and DPR are recorded and a paired capture exists.
+
+## MOU route diagnostic
+
+Cloudflare Browser Rendering `content` request for synthetic UUID `00000000-0000-4000-8000-000000000001` returned HTTP 404 with `MOU_NOT_FOUND`; response `cf-ray` was `a68257ae8f884e9b-PHL`, `server-timing` included `cfWorker;dur=295` and `cfOrigin;dur=0`. Production `mou_documents` row count is 0.
+
+Diagnostic image: `public/mou-not-found-browser-980x2121.jpeg`, 20,890 bytes, SHA-256 `e5f82ec21dfa5e4f6be85514ac28109fcfa6d9fdd4f3780369ba76a96a25c741`. The requested mobile viewport was 390×844, but the JSON error wrapper rendered at 980×2121 because it lacks a viewport meta; do not treat this as a 390px visual baseline.
+
+GitHub Actions Node fetch of the same URL received a Cloudflare `Just a moment...` 403 challenge. Zone `browser_check=on`; exact challenge rule/event remains unknown. The Node test was removed; browser-rendered 404 is the route evidence.
