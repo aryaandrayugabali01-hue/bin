@@ -277,3 +277,10 @@ Gate 0 remains **NO-GO**. Passing the PR #32 regression suite closes only the so
 ## Recovery metadata update — 2026-12-11T11:32:03+07:00
 
 D1 current and historical Time Travel bookmarks are now verified by read-only GET calls, and Worker version 63 is still present with the same binding names as active version 64. This improves recoverability inventory evidence only. No restore/rollback drill was run because the D1 restore operation and Worker deployment change are production mutations. Gate 0 remains NO-GO until a safe QA/local recovery drill and release rollback procedure are evidenced.
+
+
+## Local recovery acceptance update — 2026-12-11T11:36:13+07:00
+
+The Gate 0 QA branch now verifies the existing 22 migrations against isolated local D1, exports the local D1 database, restores the SQL dump into a separate in-memory SQLite database, and checks 19 tables, 22 migration rows and zero foreign-key violations. The complete validation job passes 384/384 tests. Production deploy is skipped. This closes the local migration/export/restore smoke-test item.
+
+Production Time Travel restore remains untested. A Worker rollback target (version 63) and exact command are documented, but rollback is not executed; Cloudflare rollback does not restore D1 state, and old-code/data compatibility remains untested. Gate 0 remains NO-GO for the other critical blockers: Owner config/account absent, Koin API/schema/outcome/recovery absent from main/production, complete public visual/asset baseline incomplete, market symbol/timeframe gaps, and remaining target-resource/security tests.
