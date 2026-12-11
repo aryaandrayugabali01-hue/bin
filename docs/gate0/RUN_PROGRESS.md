@@ -514,3 +514,13 @@ Gate 0 remains **NO-GO**. Next: obtain runtime/CI evidence for the new A/B tests
 - Browser Rendering GET of synthetic `https://biner.my.id/mou/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa`: HTTP 404, final URL unchanged, JSON response. No user record or PII was accessed.
 - Main source: `src/index.js:1734` emits `/mou/<id>` as `shareUrl`; `src/ui.js:3369` has no MOU path resolver and defaults non-Admin/Owner paths to User; `src/ui.js:4328` `mouView()` is authenticated list-only. The advertised public share URL is therefore broken in the deployed app.
 - Finding recorded in PUBLIC_BASELINE.md, API_INVENTORY.md and GATE0_DECISION.md. No public/auth source changed. Next: complete public route inventory and decide through the existing change-control gate whether the legacy MOU share path is in or out of final scope.
+
+
+## Execution #11 — 2026-12-11T05:39:47.487Z (2026-12-11 12:39:47 Asia/Jakarta)
+
+- Inspected current `src/market-data.js` (SHA `d6913319fcdf4268022f8ef6cee02b157f24fc43`), `src/index.js` (SHA `3404333204784e93bfa5aaba4bcc00dd12041dae`) and `src/ui.js` (SHA `69928dc7dc539207d15e042b90d11c15574256d0`).
+- Confirmed ticker providers Kraken → Binance → CoinGecko; detailed chart/order-book Binance → Kraken; 5s ticker TTL, 60s stale ceiling, 5s/7s fetch timeouts, fetch-time timestamps, no explicit Retry-After/backoff. Required direct XAU/USD and EUR/USD are absent; XAU uses PAXG proxy; 30m is absent from API intervals.
+- Confirmed Koin picker is placeholder-only (four symbols show `Harga belum tersedia`), timeframe chips are static spans, and no Koin market fetch/error/reconnect handling exists. Legacy `/api/trading/open` uses live market price for margin and entry price, violating visual-only if reused.
+- Confirmed no `/api/koin`, `/api/rounds`, `/api/admin/winrate` or policy/outcome API in current main. Admin Winrate UI is local prototype with disabled save and no Global/Per User selector.
+- Updated MARKET_REFERENCE_AUDIT.md, OUTCOME_ADMIN_AUDIT.md, API_INVENTORY.md, FRONTEND_ROUTE_MAP.md, GATE0_DECISION.md and this progress ledger on `audit/gate0-v11`.
+- No source code, public/auth page, Worker, D1, balances, ledger, rounds, settlements or users changed. Gate 0 remains NO-GO. Next: finish API/route inventory and verify Worker fallback/static assets plus D1 recovery/Worker rollback evidence.
