@@ -3620,28 +3620,21 @@ function applyWalletMarketPrices(){
     return {...row,price_usdt:state.marketLive&&Number.isFinite(price)&&price>0?price:0};
   });
 }
-async function refresh(options={}){
-  const hasUnsavedFormInput=form=>Boolean(form&&Array.from(form.querySelectorAll('input:not([type=hidden]),select,textarea')).some(input=>input.type==='file'?Boolean(input.files&&input.files.length):input.type==='checkbox'?input.checked!==input.defaultChecked:String(input.value||'')!==String(input.defaultValue||'')));
-  const deferBackgroundRender=()=>Boolean(options.background&&state.user&&state.portal==='user'&&((state.page==='deposit'&&hasUnsavedFormInput(document.querySelector('#dipay-form')))||(state.page==='withdraw'&&hasUnsavedFormInput(document.querySelector('#withdraw-form')))));
+async function refresh(){
   state.market=[];state.marketLive=false;
   const marketTask=api('/api/market').then(function(data){state.market=Array.isArray(data.markets)?data.markets:[];state.marketLive=data.isLive===true;state.marketStale=Boolean(data.stale);state.marketSource=String(data.source||'');state.marketUpdatedAt=String(data.updatedAt||'');}).catch(function(){state.market=[];state.marketLive=false;state.marketStale=false;state.marketSource='';state.marketUpdatedAt='';});
   if(state.user&&state.portal==='user'){
-    const results=await Promise.allSettled([api('/api/wallet'),api('/api/transactions'),api('/api/trading/positions'),api('/api/notifications'),api('/api/auth/me')]);
-    if(results[0].status==='fulfilled'){state.wallet=Array.isArray(results[0].value.wallets)?results[0].value.wallets:[];state.walletTotalIdr=results[0].value.totalIdr!==null&&results[0].value.totalIdr!==undefined&&Number.isFinite(Number(results[0].value.totalIdr))?Number(results[0].value.totalIdr):null;state.walletError='';}
-    else{state.walletTotalIdr=null;state.walletError=results[0].reason&&results[0].reason.message||'Saldo tidak dapat dimuat.';}
-    if(results[1].status==='fulfilled'){state.transactions=Array.isArray(results[1].value.transactions)?results[1].value.transactions:[];state.transactionsError='';}
-    else state.transactionsError=results[1].reason&&results[1].reason.message||'Riwayat tidak dapat dimuat.';
-    if(results[2].status==='fulfilled'){state.positions=Array.isArray(results[2].value.positions)?results[2].value.positions:[];state.positionsError='';}
-    else state.positionsError=results[2].reason&&results[2].reason.message||'Posisi belum dapat dimuat.';
-    if(results[3].status==='fulfilled'){state.notifications=Array.isArray(results[3].value.items)?results[3].value.items:[];state.notificationsUnread=Number(results[3].value.unreadCount||0);state.notificationsError='';}
-    else state.notificationsError=results[3].reason&&results[3].reason.message||'Notifikasi belum dapat dimuat.';
-    if(results[4].status==='fulfilled'&&results[4].value.user)state.user=results[4].value.user;
+    state.wallet=[];state.transactions=[];state.positions=[];state.walletTotalIdr=null;
+    const results=await Promise.allSettled([api('/api/notifications'),api('/api/auth/me')]);
+    if(results[0].status==='fulfilled'){state.notifications=Array.isArray(results[0].value.items)?results[0].value.items:[];state.notificationsUnread=Number(results[0].value.unreadCount||0);state.notificationsError='';}
+    else state.notificationsError=results[0].reason&&results[0].reason.message||'Notifikasi belum dapat dimuat.';
+    if(results[1].status==='fulfilled'&&results[1].value.user)state.user=results[1].value.user;
   }else{state.wallet=[];state.transactions=[];state.positions=[];state.notifications=[];state.notificationsUnread=0;}
-  applyWalletMarketPrices();
-  if(!deferBackgroundRender())render();
+  if(state.portal!=='user')applyWalletMarketPrices();
+  render();
   await marketTask;
-  applyWalletMarketPrices();
-  if(!deferBackgroundRender())render();
+  if(state.portal!=='user')applyWalletMarketPrices();
+  render();
 }
 function nav(){return \`<div class="kicker">BINER MARKETS</div><div class="title">Pasar bergerak. <span style="color:var(--gold)">Tetap terukur.</span></div><p class="muted">Terminal aset digital dengan dompet multi-aset dan alat trading dalam satu ruang kerja.</p>\`}
 function authView(){

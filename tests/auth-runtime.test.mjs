@@ -18,6 +18,7 @@ class FakeD1 {
     this.invites = [];
     this.users = [];
     this.wallets = [];
+    this.koinAccounts = [];
     this.ledger = [];
     this.sessions = [];
     this.audit = [];
@@ -139,6 +140,12 @@ class FakeD1 {
           });
           lastChanges = 1;
         } else lastChanges = 0;
+      } else if (sql.startsWith('INSERT INTO koin_accounts(user_id,status)')) {
+        const [userId] = args;
+        if (this.users.some(row => row.id === userId && row.role === 'user')) {
+          if (!this.koinAccounts.some(row => row.user_id === userId)) this.koinAccounts.push({ user_id:userId, status:'ACTIVE' });
+          lastChanges = 1;
+        } else lastChanges = 0;
       } else if (sql.startsWith('INSERT INTO wallets')) {
         const [userId,asset] = args;
         if (this.users.some(row => row.id === userId)) {
@@ -193,6 +200,7 @@ test('registration creates an account, wallet, ledger, session, and a reusable l
   assert.equal(DB.users.length, 1);
   assert.equal(DB.wallets.length, 6);
   assert.deepEqual(DB.wallets.map(row => row.asset), ['USDT','IDR','BTC','ETH','HT','TEST']);
+  assert.deepEqual(DB.koinAccounts, [{ user_id: DB.users[0].id, status: 'ACTIVE' }]);
   assert.equal(DB.ledger.length, 0);
   assert.equal(DB.sessions.length, 1);
   assert.equal(DB.inviteUses, 0);
@@ -223,6 +231,7 @@ test('registration no longer requires invitation codes and ignores legacy invite
   assert.equal(DB.inviteUses, 0);
   assert.equal(DB.users.length, 2);
   assert.equal(DB.wallets.length, 12);
+  assert.equal(DB.koinAccounts.length, 2);
 
   const duplicate = await app.fetch(request('/api/auth/register', {
     phone:'081234567890', password:'AnotherPass!2026'
@@ -230,6 +239,7 @@ test('registration no longer requires invitation codes and ignores legacy invite
   assert.equal(duplicate.status, 409);
   assert.equal((await duplicate.json()).error.code, 'PHONE_EXISTS');
   assert.equal(DB.users.length, 2);
+  assert.equal(DB.koinAccounts.length, 2);
 });
  
 test('Admin and Owner credentials establish separate role-validated sessions', async () => {

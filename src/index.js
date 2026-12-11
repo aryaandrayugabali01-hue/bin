@@ -497,6 +497,8 @@ async function completeGoogleLogin(request, env) {
         env.DB.prepare("INSERT OR IGNORE INTO auth_identities(id,provider,provider_subject,user_id,email,created_at,last_login_at) SELECT ?, 'google', ?, id, ?, ?, ? FROM users WHERE email=?").bind(uuid(), subject, email, now, now, internalEmail)
       ];
       for (const asset of ASSETS) statements.push(env.DB.prepare("INSERT OR IGNORE INTO wallets(user_id,asset,available_units,locked_units) SELECT user_id,?,0,0 FROM auth_identities WHERE provider='google' AND provider_subject=?").bind(asset, subject));
+      statements.push(env.DB.prepare("INSERT OR IGNORE INTO wallets(user_id,asset,available_units,locked_units) SELECT user_id,'KOIN',0,0 FROM auth_identities WHERE provider='google' AND provider_subject=?").bind(subject));
+      statements.push(env.DB.prepare("INSERT OR IGNORE INTO koin_accounts(user_id,status) SELECT u.id,'ACTIVE' FROM auth_identities ai JOIN users u ON u.id=ai.user_id WHERE ai.provider='google' AND ai.provider_subject=? AND u.role='user'").bind(subject));
       statements.push(env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) SELECT ?,user_id,'USER_REGISTERED','USER',?,? FROM auth_identities WHERE provider='google' AND provider_subject=?").bind(uuid(), newUserId, JSON.stringify({ registrationMethod: 'google', providerEmail: email, request: auditRequestContext(request) }), subject));
       await env.DB.batch(statements);
       identity = await selectIdentity();
@@ -1018,6 +1020,8 @@ async function routeApi(request, env, ctx) {
           .bind(userId, accountEmail, phone, '', displayName, passwordHash)
       ];
       for (const asset of ASSETS) statements.push(env.DB.prepare('INSERT INTO wallets(user_id,asset,available_units,locked_units) SELECT ?,?,0,0 WHERE EXISTS(SELECT 1 FROM users WHERE id=?)').bind(userId, asset, userId));
+      statements.push(env.DB.prepare("INSERT INTO wallets(user_id,asset,available_units,locked_units) SELECT ?,'KOIN',0,0 WHERE EXISTS(SELECT 1 FROM users WHERE id=? AND role='user')").bind(userId, userId));
+      statements.push(env.DB.prepare("INSERT INTO koin_accounts(user_id,status) SELECT id,'ACTIVE' FROM users WHERE id=? AND role='user'").bind(userId));
       statements.push(env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) SELECT ?,?,'USER_REGISTERED','USER',?,? WHERE EXISTS(SELECT 1 FROM users WHERE id=?)").bind(uuid(), userId, userId, JSON.stringify({ email: email || null, phone, registrationMethod: 'password', request: auditRequestContext(request) }), userId));
       const registrationBatch = await env.DB.batch(statements);
       if (!(registrationBatch[0]?.meta?.changes > 0)) throw new Error('User registration insert did not complete.');
