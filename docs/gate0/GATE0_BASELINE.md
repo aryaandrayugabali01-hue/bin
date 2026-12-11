@@ -456,3 +456,13 @@ After all Run 10 report commits, GitHub compare reports audit/gate0-v11 at 411 c
 - Repository: `aryaandrayugabali01-hue/bin`; default branch `main` SHA `1f05f2d08072441ac14f5890cfcab4c39efcd66b`. Existing audit branch `audit/gate0-v11` head before this run: `3f89434c95bd4cdd4d2e9d117a76d2e707496ea2`.
 - Live Cloudflare architecture refresh: Worker `biner`; active version 65, ID `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5`, 100% traffic; active deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`. Existing custom domain `biner.my.id`; binding `DB` points to existing D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
 - Execution mode: read-only production inspection plus isolated CI evidence. No production mutation or deployment was performed.
+
+## Run 14 — identity and read-only production snapshot (2026-12-12T04:29:12+07:00)
+
+- Authoritative Library package reopened from `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; source filename `BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`. `unzip -t` passed and all 64 manifest payload hashes/byte lengths matched.
+- Repository `aryaandrayugabali01-hue/bin`: current `main` remains `1f05f2d08072441ac14f5890cfcab4c39efcd66b`. Existing audit branch before this report update: `audit/gate0-v11` at `dc30c56abb817fc2f1e1535c0262475d22c7d411`. QA candidate branch `fix/gate0-owner-bootstrap-session-main-current`, PR #40 head `daddc68a97825d872f3eed6a74a0cb451fd888f6`.
+- Cloudflare architecture re-read at `2026-12-11T21:29:12.093Z`: Worker `biner`, active version ID `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5`, 100% traffic, deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`; custom domain `biner.my.id`; binding `DB` → D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Production D1 was queried with SELECT only. `d1_migrations` contains 22 applied migrations, latest `0022_dipay_qris_invoices.sql`; application/migration tables remain 19 plus Cloudflare internal `_cf_KV`; role aggregates are 1 Admin and 3 Member, no Owner; 18 legacy wallet rows all belong to Member-role accounts. No Koin/round/policy/batch tables are present.
+- D1 query metadata reported `rows_written=0` and `changed_db=false`. No production DDL/DML, migration, provisioning, balance, ledger, round, settlement, user, session, secret or Worker change occurred.
+- QA CI #534 for PR #40 head `daddc68a97825d872f3eed6a74a0cb451fd888f6` passed 396/396 tests; local D1 migration/export/isolated SQLite restore passed with 19 tables, 22 migrations and 0 foreign-key violations. Production deploy job was skipped.
+- Execution mode: production read-only inspection plus isolated QA branch/CI. Overall Gate 0 remains NO-GO.
