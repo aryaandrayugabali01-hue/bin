@@ -281,3 +281,8 @@ Current audit branch tree contains no `baseline/` screenshot directory and no pr
 - `/index.html`: Browser Rendering GET HTTP 200, final URL unchanged, `text/html; charset=utf-8`, same landing links as `/`.
 - `/privacy-policy`: Browser Rendering GET HTTP 200, final URL unchanged, `text/html; charset=utf-8`, same legal navigation as `/privacy`.
 These results supersede BELUM DIKETAHUI for the two routes in the consolidated matrix. `/terms-of-service`, `/favicon.svg` redirect and individual static assets remain open.
+
+
+## Terms alias live confirmation — 2026-12-11T05:52:43.386Z (2026-12-11 12:52:43 Asia/Jakarta)
+
+`/terms-of-service` returned HTTP 200 via GET-only Browser Rendering, final URL unchanged, `text/html; charset=utf-8`, with `X-Frame-Options: DENY`. The consolidated live page/auth/manifest route count is now 11: `/`, `/index.html`, `/admin`, `/owner`, `/admin/login`, `/owner/login`, `/privacy`, `/privacy-policy`, `/terms`, `/terms-of-service`, `/manifest.webmanifest`. `/favicon.svg` and individual static assets remain unverified.
