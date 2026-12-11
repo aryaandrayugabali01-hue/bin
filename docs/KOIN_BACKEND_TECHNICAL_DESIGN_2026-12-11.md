@@ -55,7 +55,7 @@ Event minimum: `ADMIN_CREDIT`, `ROUND_RESERVE`, `ROUND_WIN_SETTLEMENT`, `ROUND_L
 Satu record per ronde yang telah diterima:
 - identitas ronde, `user_id`, modal minor, instrumen, arah, durasi;
 - status teknis `ACTIVE`, `SETTLED`, atau `RECONCILIATION_REQUIRED`;
-- outcome nullable sampai settlement, lalu hanya `MENANG` atau `KALAH`;
+- outcome internal `MENANG`/`KALAH` dipilih dan disimpan server saat ronde diterima, tetapi tidak pernah dikirim ke Member sebelum settlement; API hanya mengungkap hasil setelah `settle_at`;
 - `accepted_at`, `settle_at`, `settled_at`;
 - faktor kemenangan dan nilai kemenangan/total pengembalian bila MENANG;
 - immutable policy snapshot: scope efektif, target winrate, versi Global, versi Per User bila ada, mode distribusi, batch ID bila dipakai, effective time, target user;
