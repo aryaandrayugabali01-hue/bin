@@ -111,3 +111,29 @@ Screenshot files, SHA-256 hashes, viewport/device-pixel-ratio/browser metadata a
 ## Fresh public transport attempt — 2026-12-11T06:24:41+07:00
 
 A fresh web inspection of `https://biner.my.id/` returned `URL is not accessible via this tool`. This is a tooling/network result only and does not establish a production outage or successful HTTP response. Cloudflare confirms the custom domain is configured, but route HTTP status, redirects, response headers/body, screenshot, viewport/device-pixel-ratio, browser version, screenshot SHA-256 and visual comparison remain **BELUM DIKETAHUI**. No ZIP mockup was represented as a production screenshot; no public/auth route was changed.
+
+
+## Additional production capture evidence — 2026-12-11T07:28:58+07:00
+
+An existing, still-open Gate 0 QA PR was found and inspected: [PR #31](https://github.com/aryaandrayugabali01-hue/bin/pull/31), head branch `qa/gate0-local-d1-migration-check`, capture/test baseline commit `5639bd278ec093d806cb0e0142267f6e1bcf39da`, base `main` SHA `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`. The PR is unmerged and has not changed production.
+
+The PR contains real production captures attributed in `baseline/public/README.md` to Cloudflare Browser Rendering API:
+
+| Capture | Route | Viewport | File size | Git blob SHA |
+|---|---|---:|---:|---|
+| `home-360.jpeg` | `/` | 360 × 800 CSS px | 85,356 B | `18d714a9b9f6a89b1eafdf679a6c01e615e3e30a` |
+| `home-390.jpeg` | `/` | 390 × 844 CSS px | 88,612 B | `9fe28addc6b615b345f66fbd78b85b8334cfbb10` |
+| `home-430.jpeg` | `/` | 430 × 932 CSS px | 94,860 B | `c7a431322a6fabc543308cc5a0c59dbebed5e006` |
+| `home-desktop-1440.jpeg` | `/` | 1440 × 1000 CSS px | 172,536 B | `3b5d59af26b830a1c8eb4c78ce751cc8d44e14dc` |
+| `privacy-390.jpeg` | `/privacy` | 390 × 844 CSS px | 250,221 B | `0f8ffa682499a255e2f5a9cc19bea382c1955dfa` |
+| `terms-390.jpeg` | `/terms` | 390 × 844 CSS px | 268,819 B | `f7f2982e83ec82e5f8cfc91e871419a986aa3c75` |
+
+The same PR contains unauthenticated entry screenshots at 390 × 844 CSS px for `/?auth=login`, `/admin/login`, and `/owner/login`. The Owner capture is only the entry page, not a successful Owner session.
+
+Important evidence distinction:
+- The values above are Git blob SHA identifiers, not the required SHA-256 hashes of the image bytes. Cryptographic SHA-256 remains **BELUM DIKETAHUI**.
+- `tests/gate0-baseline-dependency.test.mjs` passed in PR CI run #343 and exercises Worker route responses using an in-process `app.fetch` fixture. It verifies the source-level route response contract, not an external live HTTP request to production.
+- The screenshots are attributed to the production Browser Rendering capture path, but actual live HTTP status/header records for every public route remain **BELUM DIKETAHUI**.
+- Legal desktop captures, other public routes/assets, authenticated Member/Admin screens, screenshot SHA-256, and an actual same-viewport pixel-diff run remain open.
+
+These captures improve the visual baseline substantially. They do not close the public HTTP and cryptographic evidence requirements. No public/auth source was changed.
