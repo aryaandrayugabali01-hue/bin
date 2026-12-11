@@ -263,3 +263,12 @@ New evidence:
 5. Existing public HTTP smoke for 15 GET routes passed in PR #31 run #348; screenshot SHA-256 for nine captures is already recorded. Legal desktop captures, full route/asset coverage and same-viewport visual comparison remain incomplete.
 
 **Decision: Gate 0 remains NO-GO.** Critical blockers remain: Koin API/schema/outcome/recovery are absent from current main/production; Owner bootstrap credentials and Owner record are absent; complete target-resource A/B mutation tests and the new extended CI result are pending; public visual/route coverage is incomplete; D1 restore and Worker rollback are not verified; direct XAU/USD, EUR/USD and 30m reference mapping are absent. No functional Koin implementation, schema change, provisioning, ledger/round mutation or production rollout is authorized before Gate 0 GO.
+
+
+## CI decision update — 2026-12-11T11:31:07+07:00
+
+PR #32's current Gate 0 candidate passed 379/379 tests, including the new synthetic A/B transaction-source and valid wrong-role route checks; production deployment was skipped. The candidate diff is limited to the Owner bootstrap source fix and test files, remains draft/open, and has not changed main or production.
+
+PR #31 remains a separate unmerged implementation branch containing migration 0023 and Koin source/UI/package changes. Its latest validation run failed 9 of 378 tests (369 passed); its local D1 migration check and public GET smoke job passed, and production deployment was skipped. This does not authorize merging or deployment.
+
+Gate 0 remains **NO-GO**. Passing the PR #32 regression suite closes only the source-level bootstrap fix and the tested synthetic ownership slices. It does not configure an Owner secret/account, create missing Koin backend/schema/outcome/recovery, complete all target-resource mutation tests, finish public visual/asset coverage, or verify D1 restore/Worker rollback.
