@@ -90,6 +90,12 @@ async function accountSnapshot(env,userId){
   const a=Number(row.available_cents||0),r=Number(row.reserved_cents||0);
   return {total:centsValue(a+r),available:centsValue(a),inUse:centsValue(r),version:Number(row.version||0),updatedAt:row.updated_at};
 }
+async function ledgerReconciliation(env,userId){
+  const row=await env.DB.prepare('SELECT a.available_cents,a.reserved_cents,COALESCE(SUM(l.available_delta_cents),0) AS ledger_available_cents,COALESCE(SUM(l.reserved_delta_cents),0) AS ledger_reserved_cents,COUNT(l.id) AS entries FROM koin_accounts a LEFT JOIN koin_ledger l ON l.user_id=a.user_id WHERE a.user_id=? GROUP BY a.user_id').bind(userId).first();
+  if(!row)return {matches:false,entries:0,available:0,inUse:0,ledgerAvailable:0,ledgerInUse:0};
+  const available=Number(row.available_cents||0),inUse=Number(row.reserved_cents||0),ledgerAvailable=Number(row.ledger_available_cents||0),ledgerInUse=Number(row.ledger_reserved_cents||0);
+  return {matches:available===ledgerAvailable&&inUse===ledgerInUse,entries:Number(row.entries||0),available:centsValue(available),inUse:centsValue(inUse),ledgerAvailable:centsValue(ledgerAvailable),ledgerInUse:centsValue(ledgerInUse)};
+}
 async function latestPolicy(env,scope,userId=null,at=nowIso()){
   const row=scope==='GLOBAL'
     ? await env.DB.prepare("SELECT * FROM koin_policies WHERE scope='GLOBAL' AND target_user_id IS NULL AND starts_at<=? ORDER BY version DESC LIMIT 1").bind(at).first()
@@ -296,8 +302,9 @@ async function adminWinrate(request,env,user,path,method){
     const effective=await latestPolicy(env,'GLOBAL',null,nowIso());
     const stats=await env.DB.prepare("SELECT COUNT(*) AS settled,SUM(CASE WHEN outcome='MENANG' THEN 1 ELSE 0 END) AS wins,SUM(CASE WHEN outcome='KALAH' THEN 1 ELSE 0 END) AS losses,SUM(CASE WHEN status='ACTIVE' THEN 1 ELSE 0 END) AS active FROM koin_rounds").first();
     const batches=await env.DB.prepare("SELECT COUNT(*) AS total,SUM(CASE WHEN status='OPEN' THEN 1 ELSE 0 END) AS open,SUM(CASE WHEN status='COMPLETE' THEN 1 ELSE 0 END) AS complete,COALESCE(SUM(assigned_count),0) AS assigned,COALESCE(SUM(wins_assigned),0) AS wins_assigned,COALESCE(SUM(rounding_remainder),0) AS rounding_remainder FROM koin_batches").first();
+    const ledger=await env.DB.prepare("SELECT COUNT(*) AS accounts,SUM(CASE WHEN a.available_cents<>COALESCE(l.available_cents,0) OR a.reserved_cents<>COALESCE(l.reserved_cents,0) THEN 1 ELSE 0 END) AS mismatches FROM koin_accounts a LEFT JOIN (SELECT user_id,SUM(available_delta_cents) AS available_cents,SUM(reserved_delta_cents) AS reserved_cents FROM koin_ledger GROUP BY user_id) l ON l.user_id=a.user_id").first();
     const settled=Number(stats?.settled||0),wins=Number(stats?.wins||0);
-    return json({ok:true,globalPolicy:serializePolicy(global),effectivePolicy:serializePolicy(effective),metrics:{settledRounds:settled,wins,losses:Number(stats?.losses||0),activeRounds:Number(stats?.active||0),actualWinrate:settled?Number((wins/settled*100).toFixed(1)):null,batches:{total:Number(batches?.total||0),open:Number(batches?.open||0),complete:Number(batches?.complete||0),assigned:Number(batches?.assigned||0),winsAssigned:Number(batches?.wins_assigned||0),roundingRemainder:Number(batches?.rounding_remainder||0)}}});
+    return json({ok:true,globalPolicy:serializePolicy(global),effectivePolicy:serializePolicy(effective),metrics:{settledRounds:settled,wins,losses:Number(stats?.losses||0),activeRounds:Number(stats?.active||0),actualWinrate:settled?Number((wins/settled*100).toFixed(1)):null,batches:{total:Number(batches?.total||0),open:Number(batches?.open||0),complete:Number(batches?.complete||0),assigned:Number(batches?.assigned||0),winsAssigned:Number(batches?.wins_assigned||0),roundingRemainder:Number(batches?.rounding_remainder||0)},ledger:{accounts:Number(ledger?.accounts||0),mismatches:Number(ledger?.mismatches||0)}}});
   }
   if(path==='/api/admin/winrate/global'&&method==='PUT')return await policyUpdate(env,user,request,'GLOBAL',null,await readJson(request));
   if(path==='/api/admin/winrate/users'&&method==='GET'){
@@ -328,7 +335,7 @@ async function adminWinrate(request,env,user,path,method){
 async function memberKoin(request,env,user,path,method){
   if(user.role!=='user')return fail('Akun pemain diperlukan.',403,'FORBIDDEN');
   await ensureAccount(env,user.id);
-  if(path==='/api/koin/account'&&method==='GET'){await reconcileDueRounds(env,user.id);return json({ok:true,account:await accountSnapshot(env,user.id)});}
+  if(path==='/api/koin/account'&&method==='GET'){await reconcileDueRounds(env,user.id);return json({ok:true,account:await accountSnapshot(env,user.id),reconciliation:await ledgerReconciliation(env,user.id)});}
   if(path==='/api/koin/policy'&&method==='GET'){
     const policy=await resolvePolicy(env,user.id);
     if(!policy)return fail('Winrate Global belum tersedia.',503,'GLOBAL_POLICY_UNAVAILABLE');
@@ -349,9 +356,10 @@ async function memberKoin(request,env,user,path,method){
     return json({ok:true,rounds:(rows.results||[]).map(publicRound)});
   }
   if(path==='/api/koin/ledger'&&method==='GET'){
+    await reconcileDueRounds(env,user.id);
     const limit=Math.max(1,Math.min(100,Number(new URL(request.url).searchParams.get('limit')||50)));
     const rows=await env.DB.prepare('SELECT id,event_type,available_delta_cents,reserved_delta_cents,available_after_cents,reserved_after_cents,reference_type,reference_id,note,created_at FROM koin_ledger WHERE user_id=? ORDER BY created_at DESC LIMIT ?').bind(user.id,limit).all();
-    return json({ok:true,entries:(rows.results||[]).map(r=>({...r,availableDelta:centsValue(r.available_delta_cents),inUseDelta:centsValue(r.reserved_delta_cents),availableAfter:centsValue(r.available_after_cents),inUseAfter:centsValue(r.reserved_after_cents)}))});
+    return json({ok:true,entries:(rows.results||[]).map(r=>({...r,availableDelta:centsValue(r.available_delta_cents),inUseDelta:centsValue(r.reserved_delta_cents),availableAfter:centsValue(r.available_after_cents),inUseAfter:centsValue(r.reserved_after_cents)})),reconciliation:await ledgerReconciliation(env,user.id)});
   }
   if(path==='/api/koin/stats'&&method==='GET'){
     await reconcileDueRounds(env,user.id);
