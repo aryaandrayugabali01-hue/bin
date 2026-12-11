@@ -359,3 +359,7 @@ Added tests-only file `tests/gate0-public-assets-http.test.mjs` to PR #32 head `
 ## MOU route browser probe and CI recovery — 2026-12-11T06:13:17Z (13:13:17 Asia/Jakarta)
 
 PR #32 head `458c726059095b523745279bcfef07dabcc4cd36` removes the Node-based MOU probe that received a Cloudflare 403 browser-check challenge. The subsequent GitHub Actions run [#48726702692](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48726702692) completed SUCCESS: **389/389 tests passed, 0 failed**; local D1 migration and isolated export/restore passed; production deployment was SKIPPED. The 22-asset production GET test remains in the branch and passed. The MOU negative path was verified separately using Cloudflare Browser Rendering, which reached the Worker and returned 404 `MOU_NOT_FOUND`.
+
+## CORS preflight QA result — 2026-12-11T06:20:35Z (13:20:35 Asia/Jakarta)
+
+PR #32 read-only CORS probe was executed in GitHub Actions run [#48727386207](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48727386207), attempt 2. Suite: **390/390 passed, 0 failed**; local D1 migration and isolated export/restore passed; production deploy skipped. The `OPTIONS /api/health` request returned 403 with no CORS allow headers (`cf-ray=a682625f8b6bf8be-IAD`). The probe logic was subsequently moved to dedicated `tests/gate0-api-cors-preflight.test.mjs` on PR #32 head `ff6ab132f5a6ee1d8a8bb9f326c7a08e0e72d08d`; the equivalent logic was executed in the successful run.
