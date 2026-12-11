@@ -439,3 +439,18 @@ No local npm test command was run in this execution environment because the repo
 - The CI local SQLite restore is a non-production test, not a production D1 restore drill. Production D1 restore and Worker rollback rehearsal remain NOT TESTED.
 
 **Safety:** no production Worker deployment, D1 restore, DDL/DML, migration, provisioning, balance/ledger/round/settlement/user/session mutation, or secret-value read occurred.
+
+
+## Koin candidate PR CI failure audit — 2026-12-11T15:37:07+07:00
+
+Three open PRs now identified; none is merged or deployed:
+
+| PR / run | Branch | Migration result | Source/test result |
+|---|---|---|---|
+| [#33](https://github.com/aryaandrayugabali01-hue/bin/pull/33) / [run 48701289831](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48701289831) | `codex/biner-koin-backend-winrate` | `0023_koin_core.sql` applied to local D1 | `npm run check` passed; 381/382 tests passed. One Admin navigation assertion failed at `tests/admin-navigation.test.mjs:21`. |
+| [#34](https://github.com/aryaandrayugabali01-hue/bin/pull/34) / [run 48712910123](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48712910123) | `feature/koin-engine-admin-winrate-v1.1` | D1-local migration step skipped | Syntax check failed at `src/index.js:917` with invalid regex flags; integration tests skipped. |
+| [#35](https://github.com/aryaandrayugabali01-hue/bin/pull/35) / [run 48740916100](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48740916100) | `feature/koin-engine-winrate-v1` | `0023_koin_engine_winrate.sql` applied to local D1 | `npm run check` passed; `npm test` 162 passed / 29 failed. Test imports fail because `src/ui.js:4287` evaluates `globalPolicy` before it is defined. |
+
+The three PRs all target the same main commit and use incompatible definitions for migration 0023. No PR is currently eligible for merge or deployment. The newest PR #35 is draft and still has 29 failing tests. The earlier PR #32 Owner-bootstrap repair remains open/draft with its separate 390/390 successful CI evidence; it does not resolve the Koin PR failures.
+
+No failing candidate CI run triggered production deployment. No production D1 migration or Worker version change occurred.
