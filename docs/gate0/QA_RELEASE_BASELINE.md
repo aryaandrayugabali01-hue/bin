@@ -565,3 +565,10 @@ Current main SHA `1f05f2d08072441ac14f5890cfcab4c39efcd66b` is a documentation-o
 
 ### Run 8 complete public route/asset smoke
 Cloudflare Browser Rendering / Playwright checked 38 source-derived URLs in one same-origin session: 37 HTTP 200 and one deliberate invalid MOU UUID 404 `MOU_NOT_FOUND`; all 22/22 static assets returned 200. The full route/content-type/bytes/SHA-256 evidence is committed in `docs/gate0/evidence/public/public-v65-smoke.json`. This is production read-only GET traffic only. No user/session data was accessed, and no production resource was changed.
+
+
+
+### Run 8 final browser evidence and visual-diff attempt
+- `evidence/public/public-v65-smoke.json` stores all 38 same-origin v65 GET results: 37 HTTP 200 and one deliberate invalid MOU UUID 404; all 22/22 static assets returned 200 with byte length and SHA-256.
+- Active-v65 Owner login screenshot is saved at `evidence/auth/owner-login-v65-390.jpeg`, 390×844/DPR1, 20,079 bytes, SHA-256 `6c55925e6708ddab11970807b0597017993e3b94eaaab98ca042eaa9d52378df`.
+- A pixel-diff experiment tried fetching the historical and active screenshots from raw GitHub inside Browser Rendering; cross-origin fetch failed (422). No quantitative visual comparison was produced. The visual-diff method is documented but the acceptance result remains open.

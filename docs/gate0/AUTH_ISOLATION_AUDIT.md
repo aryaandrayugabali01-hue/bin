@@ -471,3 +471,9 @@ External API caller identity and cross-origin authorization remain BELUM DIKETAH
 
 ### Run 8 route-shell reachability (not auth proof)
 The consolidated v65 smoke confirms `/admin`, `/owner`, `/admin/login`, and `/owner/login` all return HTTP 200 application HTML. These unauthenticated shell responses do not prove session issuance, successful Owner bootstrap, role enforcement or access to protected data. PR #32 remains the only tested Owner bootstrap correction (390/390 pass, draft/unmerged); production Owner binding names and Owner account remain absent.
+
+
+
+### Active-v65 Owner login screenshot
+- `/owner/login` navigation returned HTTP 200 and title `Owner Login | Biner`; screenshot stored at `evidence/auth/owner-login-v65-390.jpeg`, 390×844/DPR1, 20,079 bytes, SHA-256 `6c55925e6708ddab11970807b0597017993e3b94eaaab98ca042eaa9d52378df`.
+- This remains only the unauthenticated login shell. No Owner credential was entered and no Owner session was created. Production Owner binding/guard gaps remain.

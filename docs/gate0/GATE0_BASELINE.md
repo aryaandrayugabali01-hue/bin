@@ -384,3 +384,10 @@ Run timestamp uses the D1 read snapshot at `2026-12-11T14:32:29.338Z` (21:32:29.
 - D1 Time Travel bookmark GET succeeded at `2026-12-11T14:35Z`; current bookmark returned: `000001ce-00000000-0000513e-3f7d49425aec7a67bdff42b06f9a8b7c`. This proves a bookmark is available; no restore was executed.
 - Live route probes now include `/index.html`, `/privacy-policy`, `/terms-of-service`, `/manifest.webmanifest`, `/admin/login`, and `/owner/login`, all HTTP 200. These are response-shell checks only; Owner authentication is not proven by the login shell response.
 - Fresh admin login screenshot saved at `docs/gate0/evidence/auth/admin-login-v65-390.jpeg`, 390×844 CSS px/DPR1, SHA-256 `fdc2ff8cb1568fbe0cad0137ce544a30fc02a8a4d95374664b18a1f3ae2706d6`.
+
+
+
+### Run 8 final public evidence
+- Active-v65 route/asset smoke evidence is stored in `docs/gate0/evidence/public/public-v65-smoke.json` (38 URLs; 37 HTTP 200, deliberate invalid MOU 404; all 22 assets HTTP 200).
+- Active-v65 Owner login screenshot: 390×844/DPR1, 20,079 bytes, SHA-256 `6c55925e6708ddab11970807b0597017993e3b94eaaab98ca042eaa9d52378df`, capture `2026-12-11T14:41:11.530Z`–`14:41:12.084Z`.
+- Public source, auth source, Worker, D1 and production settings remain unchanged.

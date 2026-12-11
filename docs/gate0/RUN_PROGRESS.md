@@ -1269,3 +1269,11 @@ Gate 0 remains **NO-GO**. The exact next item is public baseline item 2: live st
 - Page/auth/legal aliases, `/admin`, `/owner`, manifest and favicon redirect all returned expected HTTP 200. Login/dashboard shell reachability does not prove authorization.
 - Machine-readable route, content-type, byte-length and SHA-256 results are saved in `docs/gate0/evidence/public/public-v65-smoke.json`.
 - Public route/asset reachability is now PASS. Positive MOU bearer flow and historical visual diff remain open. No source/auth/public page changed.
+
+
+
+### Run 8 final public/auth evidence
+- Full 38-URL Browser Rendering Playwright result is persisted in `docs/gate0/evidence/public/public-v65-smoke.json`; 37 HTTP 200, one deliberate invalid MOU 404, and 22/22 static assets HTTP 200 with hashes.
+- Active-v65 Owner login screenshot persisted: `docs/gate0/evidence/auth/owner-login-v65-390.jpeg`, captured 14:41:11.530Z–14:41:12.084Z, 20,079 bytes, SHA-256 `6c55925e6708ddab11970807b0597017993e3b94eaaab98ca042eaa9d52378df`.
+- Admin login screenshot already persisted at 390×844/DPR1 with SHA-256 `fdc2ff8cb1568fbe0cad0137ce544a30fc02a8a4d95374664b18a1f3ae2706d6`.
+- Attempted pixel-diff of historical vs active screenshots through Browser Rendering; raw GitHub cross-origin fetch failed 422. No pixel diff result claimed; visual comparison remains open.

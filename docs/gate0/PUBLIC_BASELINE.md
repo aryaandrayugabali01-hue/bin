@@ -744,3 +744,11 @@ A single Cloudflare Browser Rendering Playwright session navigated to the produc
 - Static asset SHA-256 values, response content types and byte lengths are in the JSON evidence file. All 22 assets returned 200.
 
 This closes the active-v65 public page/alias/manifest/favicon/static-asset HTTP inventory. Remaining public-baseline work is positive MOU flow evidence (requires an isolated QA record) and a quantitative visual comparison against an approved historical same-viewport image. No public/auth source was changed.
+
+
+
+### Run 8 final screenshot/auth capture supplement
+- Active-v65 Owner login screenshot is now persisted at `evidence/auth/owner-login-v65-390.jpeg`: 390×844 CSS px, DPR1, JPEG, 20,079 bytes, SHA-256 `6c55925e6708ddab11970807b0597017993e3b94eaaab98ca042eaa9d52378df`; capture `2026-12-11T14:41:11.530Z`–`14:41:12.084Z`. Navigation returned HTTP 200 and title `Owner Login | Biner`.
+- The active-v65 Admin login screenshot is persisted at `evidence/auth/admin-login-v65-390.jpeg`: 390×844, DPR1, 29,735 bytes, SHA-256 `fdc2ff8cb1568fbe0cad0137ce544a30fc02a8a4d95374664b18a1f3ae2706d6`.
+- The complete 38-URL route/asset response record, including all 22 static-asset SHA-256 values, is stored in `evidence/public/public-v65-smoke.json`. It supersedes earlier statements that individual static-asset status was unknown.
+- A pixel-diff attempt using Browser Rendering to fetch old/new JPEGs from raw GitHub failed at cross-origin `fetch` with a Browser Rendering 422. No pixel-diff metric is claimed. The comparison method remains: same URL/viewport/DPR/browser build, decode to RGBA, pixel-difference heatmap plus SSIM, mask only documented dynamic regions, then manual review. A matching approved historical reference still needs to be established.

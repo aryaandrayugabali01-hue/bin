@@ -1,5 +1,5 @@
 {
-  "observedDuringRun": "2026-12-11T14:38:55Z–14:39:41Z (exact browser-script start time not returned)",
+  "observedDuringRun": "Run 8; exact Playwright route-probe timestamp was not returned. The /api/market payload updatedAt is 2026-12-11T14:39:40.947Z; the Owner-login screenshot was captured at 2026-12-11T14:41:12.084Z.",
   "workerVersion": 65,
   "workerVersionId": "50c0d0f0-2d1e-4e5f-8802-cfa307043fd5",
   "deploymentId": "96b26110-9432-4d9d-915b-2e7193fd9c54",
@@ -334,5 +334,15 @@
       "bytes": 2944,
       "sha256": "1da02c6110b80a57084e6701435d251755f4523bb1de7ab1294680202a411f20"
     }
-  ]
+  ],
+  "ownerLoginScreenshot": {
+    "status": 200,
+    "title": "Owner Login | Biner",
+    "path": "evidence/auth/owner-login-v65-390.jpeg",
+    "capturedAt": "2026-12-11T14:41:12.084Z",
+    "viewport": "390x844 CSS px",
+    "dpr": 1,
+    "bytes": 20079,
+    "sha256": "6c55925e6708ddab11970807b0597017993e3b94eaaab98ca042eaa9d52378df"
+  }
 }

@@ -856,3 +856,11 @@ Continue public baseline item 2 against active Worker v65: obtain HTTP status/re
 The active-v65 Browser Rendering run now checks 38 source-derived URLs: 37 HTTP 200 and the deliberately invalid MOU UUID returns 404 `MOU_NOT_FOUND`. All 22/22 static assets are HTTP 200 with SHA-256 and byte-length evidence in `evidence/public/public-v65-smoke.json`. Page aliases, manifest, favicon redirect, Admin/Owner shells, health, config and market endpoints are reachable.
 
 Public route/asset inventory is now **PASS for reachability**. Visual baseline comparison remains PARTIAL because no approved historical same-route image set has yet been proven canonical; positive MOU bearer-signing remains BELUM DIKETAHUI because no isolated QA MOU fixture exists. Overall Gate 0 remains NO-GO for unrelated critical API, ownership, schema, outcome, market-mapping and recovery blockers.
+
+
+
+### Run 8 final public/auth evidence
+- Public route and asset reachability is PASS: 38 source-derived URLs checked, 37 HTTP 200 and one intentional invalid MOU UUID HTTP 404; all 22 static assets HTTP 200 with SHA-256 in `evidence/public/public-v65-smoke.json`.
+- Active-v65 Admin and Owner login screenshots are both persisted at 390×844/DPR1 with SHA-256. These are login shells only, not authenticated Admin/Owner acceptance.
+- Historical visual comparison remains open: Browser Rendering could not fetch raw GitHub images cross-origin, so no pixel-diff/SSIM result is claimed. Positive MOU bearer flow remains unverified due no production MOU record.
+- Public baseline route/asset reachability is closed; visual comparison and positive MOU remain partial. Overall Gate 0 stays NO-GO due API ownership, Owner bootstrap, canonical Koin schema/outcome, required market symbols and recovery/rollback blockers.
