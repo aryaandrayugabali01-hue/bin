@@ -178,3 +178,59 @@ PR #33–#35 juga merupakan kandidat terdahulu dengan base `main` lebih lama. Ja
 - Business decision yang telah ditetapkan tidak dibuka ulang. Nilai feed/pip yang belum dibuktikan dicatat sebagai **belum diketahui**, bukan diisi dengan asumsi.
 
 **Kesimpulan: PR #38 adalah satu-satunya kandidat yang layak dijadikan basis review lanjutan karena base-nya paling baru dan sudah memiliki fondasi Admin credit/ledger/policy; tetapi implementasinya masih belum sesuai kontrak expiry, HYBRID_5M, treasury, dan technical refund. Gate 0 tetap NO-GO sampai acceptance sequence bagian 5 selesai.**
+
+
+## 7. Implementation checkpoint after remediation — 12 December 2026
+
+### 7.1 Changes now present on the working branch
+
+| File | Change | Verification boundary |
+|---|---|---|
+| `src/koin-round-rules.js` | Added a pure rules module listing the five approved durations, 100.00–50,000.00 Koin minor-unit bounds, one-tick synthetic display price for ADMIN_WINRATE, and HYBRID_5M market/fallback/refund decision helpers | Unit-tested; **not yet wired into `settleRound`** |
+| `src/koin-engine.js` | Added server-side duration and stake parsing/validation. Round creation returns a technical 503 before idempotency or reservation until expiry resolver, recovery and balanced house ledger are integrated | API test proves no reservation/balance query occurs |
+| `migrations/0023_koin_engine.sql` | D1 now constrains `stake_minor BETWEEN 10000 AND 5000000` and `duration_seconds IN (15,30,45,60,300)` | All migrations applied successfully to isolated local D1 |
+| `src/ui.js` | Member Arena displays authorized duration options and the stake range. Five-minute option is disabled while feed evidence is unverified. Start-round button is disabled; the UI no longer sends a round-create POST while engine is blocked. Member summary/history/round/policy are read from Koin APIs | UI regression tests passed |
+| `tests/koin-round-rules.test.mjs` | Added boundary tests for durations, stakes, ADMIN_WINRATE, HYBRID_5M at/above/below two pips, stale/missing feed, and proof that the policy is effective at expiry | Passed in current CI |
+| `tests/koin-engine.test.mjs` and `tests/member-koin-ui.test.mjs` | Added API fail-closed tests and updated obsolete UI-only expectations into API-backed/non-cash/disabled-round acceptance assertions | Passed in current CI |
+
+The create-round API guard returns:
+- `400 INVALID_DURATION` for durations outside the exact approved set.
+- `400 STAKE_OUT_OF_RANGE` for stake outside the inclusive approved bounds after ROUND_UP to 0.01.
+- `503 HYBRID_5M_FEED_NOT_READY` for 300 seconds until exact-expiry feed contract/evidence is implemented.
+- `503 ROUND_ENGINE_NOT_READY` for 15–60 seconds until policy-at-expiry resolution, recovery, and house settlement are integrated.
+
+These 503 responses occur before reservation/idempotency writes; a failed request cannot lock or debit Member Koin.
+
+### 7.2 Resolver helper behavior covered by tests
+
+- ADMIN_WINRATE requires explicit proof that the policy is effective at expiry. Without it the helper returns `RECONCILIATION_REQUIRED` with no outcome.
+- For the 5-minute branch, invalid/stale quote evidence, missing exact-expiry historical tick, or feed not healthy at expiry returns `VOID_REFUNDED` with `houseLedgerMutation=false`.
+- At `deltaTicks >= 2 × pipSizeTicks`, the helper selects market direction and does not use the Admin target.
+- Below two pips, the helper requires both active policy and explicit expiry-effective policy evidence before using the policy ticket. Synthetic output is marked `SYNTHETIC_FOR_DISPLAY`.
+- Tests use integer ticks to avoid binary floating-point comparison at the two-pip boundary. Instrument-specific pip/tick mapping itself remains unapproved and **belum diketahui**.
+
+### 7.3 Latest CI result
+
+Current tested branch head: `3c4e36cc920b0f796efacbbbd25df1b40894771f`.
+
+GitHub Actions:
+- Run `48876325321`; validation job `150305901635`: **success**.
+- `npm run source:pack`: passed.
+- Apply all migrations to isolated local D1: passed.
+- Verify zero-balance Koin account provisioning and append-only ledger: passed.
+- `npm run check && npm test`: **400 tests passed, 0 failed**.
+- Production Worker deploy job `150306337881`: **skipped** because this is a Pull Request event.
+
+The previous failing UI tests #117/#118/#122 are now replaced by assertions that enforce the live read APIs, non-cash boundary, approved durations, and server/UI fail-closed behavior. Their old failures are historical and superseded by this successful run.
+
+### 7.4 Still not implemented — Gate 0 blockers
+
+Passing the current CI does not make the Koin round engine production-ready. Specifically:
+1. `settleRound` still relies on outcome/payout prepared at round opening. It does not call the new helper or resolve Global/Per User policy effective at expiry.
+2. The `coin_rounds` schema still requires a final MENANG/KALAH outcome on creation and has no complete `PENDING_SETTLEMENT` → resolver → final settlement/technical refund state machine.
+3. Member-only ledger postings remain; the balanced internal house/treasury journal for win/loss and no-house-mutation refund path is not implemented.
+4. `VOID_REFUNDED` is not yet persisted or processed as a full 100% release from reserved to available Koin.
+5. Exact expiry tick retrieval, feed timestamp contract, quote freshness evidence, approved symbol list, pip size, tick size and precision mapping are not established. Current chart/cache feed is not accepted as a settlement feed.
+6. Durable retry/DLQ and measured late-scheduler recovery are not implemented. Current minute Cron does not satisfy the 1,000ms recovery requirement.
+
+**Decision remains: GATE 0 NO-GO / PR #38 KEEP DRAFT / NO MERGE / NO PRODUCTION DEPLOY.** The current round block is a protective control, not a claim that settlement is complete. Only the existing Worker `biner`, D1 `biner-db`, repo and domain remain in scope; no new production resource or remote migration has been created.
