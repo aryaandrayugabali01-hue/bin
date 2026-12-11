@@ -4681,12 +4681,15 @@ function memberKoinHomeView(){
 function memberKoinArenaView(){
   const selectedAsset=String(state.koinSelectedAsset||''),selectedAmount=String(state.koinSelectedAmount||'');
   const policy=state.koinPolicy,account=state.koinAccount||{available:0},duration=policy?.roundDurationSeconds;
+  const baseSymbol=selectedAsset.split('/')[0],marketRow=(state.market||[]).find(item=>String(item.base||item.symbol||'').replace(/USDT$/,'').toUpperCase()===baseSymbol),marketPrice=Number(marketRow?.price),marketChange=Number(marketRow?.change24h??marketRow?.change),marketStatus=state.marketLive?'LIVE':state.marketStale?'SNAPSHOT':'DATA MENUNGGU';
+  const marketPriceText=Number.isFinite(marketPrice)&&marketPrice>0?'$ '+marketPrice.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';
+  const marketChangeText=Number.isFinite(marketChange)?(marketChange>=0?'▲ +':'▼ ')+Math.abs(marketChange).toFixed(2)+'%':'Perubahan belum tersedia';
   const presets=['250','500','1000','2500'];
   const presetHtml=presets.map(amount=>'<button type="button" data-koin-amount="'+amount+'" class="'+(selectedAmount===amount?'is-selected':'')+'" aria-pressed="'+(selectedAmount===amount?'true':'false')+'">'+Number(amount).toLocaleString('id-ID')+' Koin</button>').join('');
   return '<div class="biner-koin-page">'+memberKoinHeader('GAME AREA / TANTANGAN','Arena Tantangan','Pilih grafik referensi dan atur Koin ronde.')+memberKoinNotice()+
    '<div class="biner-koin-arena-grid">'+
     '<section class="biner-koin-panel"><div class="biner-koin-panel-head"><div><h2>Chart Edukasi / Pola</h2><p>Grafik hanya referensi visual. Tidak menentukan outcome.</p></div><span>'+(selectedAsset?esc(selectedAsset):'REFERENSI VISUAL')+'</span></div>'+
-     '<div class="biner-koin-chart-placeholder" role="img" aria-label="Grafik referensi visual"><svg viewBox="0 0 420 145" aria-hidden="true"><path d="M0 28H420M0 72H420M0 116H420" stroke="rgba(130,164,197,.17)" stroke-width="1"/><path d="M0 105L45 92L84 101L128 67L170 79L214 45L255 61L300 34L340 49L382 20L420 30" fill="none" stroke="#00d5e8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6"/></svg><p>'+esc(selectedAsset||'Pilih grafik referensi.')+'</p></div>'+
+     '<div class="biner-koin-chart-placeholder"><div class="biner-koin-market-snapshot"><small>MARKET REFERENCE · '+esc(marketStatus)+'</small><strong>'+marketPriceText+'</strong><span class="'+(Number.isFinite(marketChange)?marketChange>=0?'is-win':'is-loss':'')+'">'+marketChangeText+'</span><p>'+esc(selectedAsset||'Pilih grafik referensi.')+' · '+esc(state.marketSource||'Provider belum tersedia')+'</p><small>Updated: '+esc(state.marketUpdatedAt||'belum tersedia')+'</small></div></div>'+
      '<div class="biner-koin-timeframes" aria-label="Pilihan timeframe referensi"><span>1m</span><span>5m</span><span>15m</span><span>30m</span><span>1H</span></div>'+
      '<div class="biner-koin-stage-picker"><div><b>'+(selectedAsset?esc(selectedAsset):'Pilih Grafik')+'</b><small>Harga grafik tidak menentukan hasil ronde.</small></div><button type="button" data-koin-stage-open>PILIH</button></div></section>'+
     '<section class="biner-koin-panel"><div class="biner-koin-panel-head"><div><h2>Pengaturan Ronde</h2><p>Saldo tersedia: '+koinFormat(account.available)+' Koin</p></div></div>'+
