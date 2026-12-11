@@ -45,8 +45,8 @@ CREATE TABLE IF NOT EXISTS coin_ledger (
   )),
   available_delta_minor INTEGER NOT NULL DEFAULT 0,
   reserved_delta_minor INTEGER NOT NULL DEFAULT 0,
-  available_after_minor INTEGER NOT NULL CHECK (available_after_minor >= 0),
-  reserved_after_minor INTEGER NOT NULL CHECK (reserved_after_minor >= 0),
+  available_after_minor INTEGER NOT NULL CHECK (available_after_minor >= 0 AND available_after_minor <= 9007199254740991),
+  reserved_after_minor INTEGER NOT NULL CHECK (reserved_after_minor >= 0 AND reserved_after_minor <= 9007199254740991),
   reference_type TEXT NOT NULL,
   reference_id TEXT NOT NULL,
   actor_user_id TEXT REFERENCES users(id),
@@ -59,6 +59,34 @@ CREATE TABLE IF NOT EXISTS coin_ledger (
 CREATE INDEX IF NOT EXISTS idx_coin_ledger_user_created ON coin_ledger(user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_coin_ledger_reference ON coin_ledger(reference_type, reference_id);
 CREATE INDEX IF NOT EXISTS idx_coin_ledger_actor_created ON coin_ledger(actor_user_id, created_at DESC);
+
+-- Every empty account has an explicit, immutable zero-balance provisioning event.
+INSERT OR IGNORE INTO coin_ledger(
+  id,user_id,event_type,available_delta_minor,reserved_delta_minor,
+  available_after_minor,reserved_after_minor,reference_type,reference_id,
+  actor_user_id,actor_role,reason,idempotency_key
+)
+SELECT 'coin-account-' || user_id,user_id,'ACCOUNT_PROVISIONED',0,0,
+  available_minor,reserved_minor,'KOIN_ACCOUNT',user_id,NULL,'system',
+  'Akun Koin diprovisikan dengan saldo awal nol.',
+  'account-provisioned:' || user_id
+FROM coin_accounts;
+
+CREATE TRIGGER IF NOT EXISTS coin_ledger_provision_after_account
+AFTER INSERT ON coin_accounts
+BEGIN
+  INSERT OR IGNORE INTO coin_ledger(
+    id,user_id,event_type,available_delta_minor,reserved_delta_minor,
+    available_after_minor,reserved_after_minor,reference_type,reference_id,
+    actor_user_id,actor_role,reason,idempotency_key
+  )
+  VALUES(
+    'coin-account-' || NEW.user_id,NEW.user_id,'ACCOUNT_PROVISIONED',0,0,
+    NEW.available_minor,NEW.reserved_minor,'KOIN_ACCOUNT',NEW.user_id,NULL,'system',
+    'Akun Koin diprovisikan dengan saldo awal nol.',
+    'account-provisioned:' || NEW.user_id
+  );
+END;
 
 CREATE TRIGGER IF NOT EXISTS coin_ledger_no_update
 BEFORE UPDATE ON coin_ledger
@@ -152,8 +180,8 @@ CREATE TABLE IF NOT EXISTS winrate_batches (
   losses_planned INTEGER NOT NULL CHECK (losses_planned BETWEEN 0 AND batch_size),
   wins_remaining INTEGER NOT NULL CHECK (wins_remaining BETWEEN 0 AND wins_planned),
   losses_remaining INTEGER NOT NULL CHECK (losses_remaining BETWEEN 0 AND losses_planned),
-  remainder_in INTEGER NOT NULL DEFAULT 0,
-  remainder_out INTEGER NOT NULL DEFAULT 0,
+  remainder_in INTEGER NOT NULL DEFAULT 0 CHECK (remainder_in BETWEEN 0 AND 9999),
+  remainder_out INTEGER NOT NULL DEFAULT 0 CHECK (remainder_out BETWEEN 0 AND 9999),
   status TEXT NOT NULL CHECK (status IN ('OPEN','COMPLETED','PARTIAL_CLOSED')),
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   closed_at TEXT,
@@ -194,15 +222,15 @@ CREATE TABLE IF NOT EXISTS coin_rounds (
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
   symbol TEXT NOT NULL CHECK (symbol IN ('BTC/USDT','ETH/USDT','XAU/USD','EUR/USD')),
   direction TEXT NOT NULL CHECK (direction IN ('NAIK','TURUN')),
-  stake_minor INTEGER NOT NULL CHECK (stake_minor > 0),
+  stake_minor INTEGER NOT NULL CHECK (stake_minor > 0 AND stake_minor <= 9007199254740991),
   duration_seconds INTEGER NOT NULL CHECK (duration_seconds > 0),
   accepted_at TEXT NOT NULL,
   settle_at TEXT NOT NULL,
   technical_status TEXT NOT NULL CHECK (technical_status IN ('ACTIVE','SETTLED','RECONCILIATION_REQUIRED')),
   outcome TEXT NOT NULL CHECK (outcome IN ('MENANG','KALAH')),
   win_factor_hundredths INTEGER CHECK (win_factor_hundredths IS NULL OR win_factor_hundredths BETWEEN 89 AND 95),
-  profit_minor INTEGER NOT NULL DEFAULT 0 CHECK (profit_minor >= 0),
-  total_return_minor INTEGER NOT NULL DEFAULT 0 CHECK (total_return_minor >= 0),
+  profit_minor INTEGER NOT NULL DEFAULT 0 CHECK (profit_minor >= 0 AND profit_minor <= 9007199254740991),
+  total_return_minor INTEGER NOT NULL DEFAULT 0 CHECK (total_return_minor >= 0 AND total_return_minor <= 9007199254740991),
   policy_scope TEXT NOT NULL CHECK (policy_scope IN ('GLOBAL','PER_USER')),
   effective_winrate_bps INTEGER NOT NULL CHECK (effective_winrate_bps BETWEEN 0 AND 10000),
   policy_version INTEGER NOT NULL,
