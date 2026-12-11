@@ -127,3 +127,13 @@ Current deployed binding inventory (names/types only): `ADMIN_PASSWORD`, `ADMIN_
 ## D1 recovery and Worker version history refresh — 2026-12-11T07:39:18+07:00
 
 D1 metadata now records `version=production`, `created_at=2026-12-08T16:39:40.339Z`. Current Time Travel bookmark lookup and a historical lookup for `2026-12-10T23:00:00Z` both succeeded read-only. No restore was executed. Worker `biner` has 64 versions; version 64 is active at 100%, and the previous deployment points to version 63. This is version-history evidence only; rollback was not performed.
+
+## Baseline refresh — 2026-12-11T08:31:36+07:00 (Asia/Jakarta)
+
+- Authoritative package reopened: `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity passed.
+- Repository `aryaandrayugabali01-hue/bin`: main `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`; Gate 0 documentation branch `audit/gate0-v11`.
+- Worker `biner`: deployment `37de8b00-b381-4313-b99f-d1671c47bffd`; active version `921bb7a3-0e26-43e5-8f6b-85911d1364c7`, version 64, 100% traffic; custom domain `biner.my.id` configured.
+- Existing D1 binding `DB` points to `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`. D1 version `production`, size 319,488 bytes, 22 applied migrations.
+- Live Worker binding names observed: `DB`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; no Owner credential/bootstrap binding name present in the inspected settings. Values were not read.
+- Audit mode: read-only Cloudflare/GitHub inspection plus isolated QA fixtures and CI. Production HTTP is not reachable from the local audit runtime because DNS resolution fails; a separate GET-only GitHub Actions probe has been added to the existing QA PR and awaits a run.
+- No production DDL/DML, migration, provisioning, Worker deployment, user/balance/ledger/round/settlement mutation was performed.

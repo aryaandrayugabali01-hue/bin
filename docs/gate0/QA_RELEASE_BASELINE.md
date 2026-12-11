@@ -194,3 +194,12 @@ Cryptographic SHA-256 has been calculated for all six public captures and all th
 - Cloudflare reports 64 existing versions for Worker `biner`; current version 64 is 100% deployed.
 - Previous deployment record exists for version 63 (deployment `e40de573-1cc8-4da0-931d-8e71c96ea512`).
 - This establishes version history and a previous deployment candidate, not a proven rollback procedure. No production rollback was executed; rollback drill remains **NOT TESTED**.
+
+## Final Gate 0 CI and additional public transport probe — 2026-12-11T08:31:36+07:00
+
+- PR #31 remains OPEN / UNMERGED; current QA head is `f01c7bf2e6a7cfff0c2a8165ad7e0d99eb25f4e4`.
+- Last completed CI run #347: SUCCESS on prior head `87b72218a2654d74e298b1b9e8b5fb5b3573c6c5`; validation job passed, `npm run db:local` passed on isolated D1, `npm run check && npm test` passed 384/384, production deploy job SKIPPED.
+- The current PR workflow adds a separate read-only `public-http-smoke` job for approved public/auth GET routes. It records status/redirect/content-type/remote-IP data as an artifact. A new run for the current head had not yet appeared at report time; outcome is PENDING / BELUM DIKETAHUI.
+- The job does not call POST/PUT/PATCH/DELETE routes and does not write application data. The existing deploy job condition still requires push or workflow_dispatch on `refs/heads/main`; a pull_request run does not deploy Worker.
+- The local audit runtime still cannot resolve the custom domain or workers.dev hostname. No local HTTP result is claimed.
+- D1 Time Travel bookmark capability and prior Worker version inventory remain documented; restore and rollback drills are still NOT TESTED.

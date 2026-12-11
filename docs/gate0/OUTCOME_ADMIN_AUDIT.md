@@ -62,3 +62,11 @@ The legacy Admin endpoint `POST /api/admin/trades/:id/settle` accepts an Admin-s
 ## Gate 0 decision contribution
 
 Outcome/Admin engine is a critical NO-GO item. Do not connect the Winrate UI to production or mutate legacy wallet/ledger/positions. Implementation begins only after Gate 0 GO and according to the ordered phase plan in the ZIP.
+
+## Current source/test confirmation — 2026-12-11T08:31:36+07:00
+
+Current main source still contains no Koin round outcome or Admin Winrate persistence/API. The QA branch test `tests/admin-owner-controls.test.mjs` asserts the Admin Winrate panels are preview-only: the panel states the Koin control is not active, includes the visual-only market disclaimer, shows `Simpan konfigurasi · belum aktif`, and contains no API invocation in the Admin Winrate panel slice. This is a UI/test assertion, not a production outcome engine.
+
+Current D1 schema has no Koin round, policy, batch, snapshot or settlement tables. No server-side GLOBAL/PER_USER resolver, PROBABILITY/BATCH_QUOTA allocator, immutable policy snapshot, or Koin MENANG/KALAH settlement endpoint is evidenced. The existing Admin position settlement endpoint is legacy trading settlement and is not the Koin outcome engine.
+
+Gate 0 remains NO-GO for round/outcome/balance/ledger implementation. No outcome or financial data was mutated.

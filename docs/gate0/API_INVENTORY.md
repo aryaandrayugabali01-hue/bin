@@ -275,3 +275,13 @@ Admin/Owner routes intentionally perform role-gated global monitoring or target-
 ## A/B test validation result — 2026-12-11T07:35:11+07:00
 
 PR #31 run #346 on commit `613ca5366a4eaa36de8d3dd0fd38f68816775f80` passed the complete suite (384/384). Its synthetic A/B tests verify session ownership for wallet, transaction/ledger history, positions, profile mutation and MOU, with notification A/B coverage retained from the existing suite. These tests confirm the current legacy Member handlers use session-scoped query parameters for the tested resources. They do not establish Koin/round/statistics APIs, which remain absent from current main.
+
+## A/B contract validation and current QA head — 2026-12-11T08:31:36+07:00
+
+PR #31 remains open and unmerged. Its current head is `f01c7bf2e6a7cfff0c2a8165ad7e0d99eb25f4e4`; the last completed regression run is #347 on the immediately preceding head `87b72218a2654d74e298b1b9e8b5fb5b3573c6c5` (384/384 pass, isolated local D1 migration pass, production deploy skipped).
+
+The QA A/B fixture `tests/gate0-account-ownership.test.mjs` confirms the tested legacy Member routes derive owner scope from session-resolved `user.id` for wallet, transaction/ledger history, positions, profile and MOU. Notification ownership is covered by a separate synthetic A/B test. This evidence is limited to those handlers and mocked D1; it does not establish live production behavior or coverage of all Admin/Owner routes.
+
+No active Koin round-create, active-round, Koin-balance, Koin-history, statistics, Admin winrate-policy, outcome, or settlement endpoint was found in the current main `src/index.js` blob `3404333204784e93bfa5aaba4bcc00dd12041dae`. Existing routes remain legacy wallet/IDR/Dipay deposit-withdrawal/exchange/LONG-SHORT trading and Admin position settlement. They are not interchangeable with the final Koin game contract.
+
+The Owner bootstrap route mismatch and missing Owner binding names remain open. CORS/OPTIONS/Origin behavior and external consumers outside the repository remain BELUM DIKETAHUI where not proven by source.

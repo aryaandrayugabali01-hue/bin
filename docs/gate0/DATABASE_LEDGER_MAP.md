@@ -166,3 +166,35 @@ This snapshot confirms the legacy wallet/ledger schema exists but contains no cu
 ## D1 recovery bookmark evidence — 2026-12-11T07:39:18+07:00
 
 The existing `biner-db` uses D1 `version=production` and was created `2026-12-08T16:39:40.339Z`. Read-only Cloudflare Time Travel API returned a current bookmark and a historical bookmark for `2026-12-10T23:00:00Z`. Requests for timestamps before database creation returned Cloudflare internal error 7500; no inference about plan retention is made. The official Cloudflare documentation describes Time Travel retention as 7 days (Free) or 30 days (Paid), but the account plan is not verified. No restore/export was executed; restore drill remains untested.
+
+## Fresh production D1 snapshot — 2026-12-11T08:31:36+07:00 (SELECT-only)
+
+Cloudflare D1 metadata:
+- Database: `biner-db`; UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; version `production`; size 319,488 bytes.
+- Applied migration count: 22, latest `0022_dipay_qris_invoices.sql`.
+- `sqlite_master` counts: 21 table objects, 46 index objects, 15 trigger objects. Cloudflare database metadata reports `num_tables=19`; internal SQLite/D1 objects are included in the sqlite_master count.
+- No table/index/trigger name for Koin, rounds, winrate policy, batch quota or immutable round snapshots was found in the schema inventory.
+
+Aggregate row counts (no personal fields selected):
+| Table | Rows |
+|---|---:|
+| users | 4 (1 active Admin, 3 active User, 0 Owner) |
+| owner_guard | 0 |
+| wallets | 18 |
+| ledger | 0 |
+| positions | 0 |
+| deposit_requests | 0 |
+| withdrawal_requests | 0 |
+| exchange_trades | 0 |
+| user_notifications | 0 |
+| mou_documents | 0 |
+| idempotency_requests | 0 |
+| sessions | 3 |
+| auth_identities | 3 |
+| audit_logs | 10 |
+
+Wallet aggregate: `available_units=0`, `locked_units=0`. `system_control.is_paused=0`.
+
+Every successful query was SELECT-only and returned `rows_written=0`, `changes=0`, `changed_db=false`; file size remained 319,488 bytes. No production DDL/DML, migration, provisioning or ledger operation was run.
+
+Interpretation unchanged: current production persistence is legacy multi-asset wallets/ledger/trading schema; Koin unit scale, Koin balance source, reservation semantics and Koin settlement cannot be inferred from these legacy tables.
