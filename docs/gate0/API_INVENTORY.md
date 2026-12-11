@@ -443,3 +443,35 @@ Read-only GitHub Actions run #48713586013 recorded `GET /api/health`, `GET /api/
 Current main still exposes active legacy cash/economic routes: IDR deposit (minimum Rp2,000,000), IDR withdrawal, IDR/asset exchange, Dipay QRIS invoice/callback and Admin wallet adjustment/legacy asset settlement. `GET /api/wallet` returns IDR valuation; `GET /api/transactions` includes deposit/withdrawal/exchange/position history. These are not compliant with the final closed-loop non-cash Koin scope and must not be reused by Koin. No route was changed during Gate 0.
 
 `src/ui.js` contains Koin modal/state handlers (`data-koin-*`) but no `/api/koin/*` request. The current Koin UI controls are local presentation only; no server-side Koin round, balance, ledger, policy or outcome integration exists in main.
+
+## Source-level request/response contract pass — Admin and Owner routes
+
+**Source:** `src/index.js` SHA `3404333204784e93bfa5aaba4bcc00dd12041dae`, lines 1492–2013. All `/api/admin/*` routes are gated by Admin role; all `/api/owner/*` routes are gated by Owner role before endpoint dispatch. This is source inspection only; no privileged production request was sent.
+
+- `POST /api/owner/bootstrap`: Member session required before the Admin/Owner namespace gate. JSON `{bootstrapKey}`; requires `BINER_BOOTSTRAP_KEY` length at least 32 and exact match; `owner_guard` singleton is inserted with `ON CONFLICT DO NOTHING`, then role changes to `owner`. If `OWNER_USERNAME` and `OWNER_PASSWORD` exist, bootstrap returns 403 `OWNER_LOGIN_SEPARATE`; invalid key 403 `INVALID_BOOTSTRAP_KEY`; existing owner guard 409 `OWNER_ALREADY_INITIALIZED`. Current production Worker has no Owner credential/bootstrap binding and D1 has no Owner/guard row.
+- `GET /api/owner/wallets`: Owner only; returns up to 2,000 wallet/ledger rows for Member accounts with user ID, display name, phone, asset, available/locked balances, ledger aggregates, differences and synchronization flag.
+- `GET /api/owner/activity`: Owner only; query `type=all|deposit|withdraw`, `limit` 1–100, `offset` 0–100000, `from`/`to` valid ISO dates, `search` max 100. Returns approved deposit/withdrawal items, amount/status/bank/account, masked phone, proof flag, reviewer, ledger references and user/reviewer IP/city/region/country metadata; summary totals are global.
+- `GET /api/admin/trades`: Admin only; up to 300 OPEN positions with phone/display name and formatted margin/quantity.
+- `POST /api/admin/trades/:id/settle`: Admin only; JSON `{profitLoss,note?}`, P/L decimal up to 12 integer digits and 8 decimal places, note max 180; requires `Idempotency-Key`. Atomic batch closes OPEN position, unlocks USDT margin, updates wallet, inserts `TRADE_SETTLEMENT` ledger, notification and audit log. Returns `{ok,id,status:'CLOSED',margin,profitLoss,returnedBalance}`. Errors include `TRADE_NOT_PENDING`, `TRADE_MARGIN_MISMATCH`, `INSUFFICIENT_SETTLEMENT_BALANCE`. This is legacy Admin-entered economic settlement, not the final server-side Koin outcome engine.
+- `GET /api/admin/mous`: Admin only; latest 100 MOU documents; `includeSignature=true` includes full signature data URL. `GET /api/admin/mous/:id` returns a single document. `POST /api/admin/mous` JSON `{documentNumber?}` creates a `PENDING_SIGNATURE` MOU and public bearer `shareUrl`; duplicate document number 409 `MOU_NUMBER_EXISTS`. `POST /api/admin/mous/:id/acknowledge` transitions a signed document once; otherwise 409 `MOU_NOT_AWAITING_ADMIN`.
+- `GET /api/admin/overview`: Admin only; global user/verification/frozen/position/deposit/withdrawal/ledger counts and IDR/USDT totals.
+- `GET /api/admin/accounts`: Admin only; up to 300 bank-linked accounts with phone, bank, account number/name, IDR/USDT balances and transaction count.
+- `GET /api/admin/users`: Admin only; up to 200 users with phone, role/status, bank details, USDT total and latest IP/city/region/country metadata.
+- `GET /api/admin/deposits`, `GET /api/admin/withdrawals`: Admin only; up to 200 each with user/bank/status/amount/proof metadata. Proof routes return full `proofDataUrl`; withdrawal proof can be attached only after APPROVED, max 1.35 MB after conversion, with audit log.
+- `POST /api/admin/deposits/:id/approve|reject`: Admin only; JSON `{note?}` max 180. Conditional PENDING transition and D1 batch; approval credits wallet, inserts ledger/audit, and may verify account. Dipay QRIS deposits cannot be manually approved (`DIPAY_MANAGED_DEPOSIT`).
+- `POST /api/admin/withdrawals/:id/approve|reject`: Admin only; JSON `{note?}`. Approval consumes locked units and writes `WITHDRAWAL_SETTLED`; rejection releases locked units to available and writes `WITHDRAWAL_RELEASE`. External payout is still manual.
+- `GET /api/admin/positions`: Admin only; latest 200 positions across users.
+- `POST /api/admin/wallet/adjust`: Admin only; JSON `{userId,asset,amount,direction,note}`; valid asset, note at least 5 chars, `Idempotency-Key` required. Idempotent D1 batch updates wallet, inserts ledger `ADMIN_ADJUSTMENT`, completes idempotency record and audit. This is a legacy balance mutation path.
+- `POST /api/admin/users/:id/status`: Admin only; JSON `{status:'ACTIVE'|'FROZEN'}`; prevents changing self or non-Member role; writes audit.
+- `GET /api/admin/invites`: Admin only; returns invite history and whitelist; `POST /api/admin/invites` is locked with 403 `INVITATION_WHITELIST_LOCKED`.
+- `GET /api/admin/audit`: Admin only; up to 200 records scoped to current Admin and Admin actors. `GET /api/owner/audit`: Owner only; up to 300 global audit records.
+- `GET /api/owner/admins`: Owner only; lists Admin accounts. `POST /api/owner/admins` JSON `{username,password}`; username 3–40 `[A-Za-z0-9_.-]`, password 10–128; creates managed Admin, 201. `DELETE /api/owner/admins/:id` disables Admin and deletes sessions; prevents disabling the last active Admin (`LAST_ACTIVE_ADMIN`).
+- `GET /api/owner/system`: Owner only; returns global pause state/reason/actor/time. `POST /api/owner/system` JSON `{paused,reason?}`; pause requires reason at least 5 chars; updates singleton system control and audit.
+- Owner proof routes return full deposit/withdrawal proof data URLs for approved records; all Admin/Owner data endpoints use role-gated namespace plus session-derived `user` object.
+
+### Admin/Owner risks and boundaries
+
+- Admin can manually set legacy trade P/L and adjust Member balances; these are economic asset paths and must never be reused for Koin or the Admin Winrate outcome policy.
+- Admin/Owner APIs expose phone, bank account details, IP/geolocation, MOU signature and payment proof data. Access is role-gated, but report files must not contain actual user records.
+- The source enforces Admin/Owner namespace role checks centrally and repeats some checks per handler. Production Owner account/credentials remain absent; PR #32 bootstrap repair is not merged or deployed.
+- External Admin/Owner API consumers outside `src/ui.js` remain BELUM DIKETAHUI.
