@@ -443,3 +443,9 @@ Main remains `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`; Worker remains version 
 Current main source contains 22 embedded assets across 5 brand, 6 core and 11 extra entries. PR #32 tests-only probe passed all 22 production GET checks on CI run #48725845900 (389/389 suite, no failures). The public baseline row is therefore updated: static-asset status matrix = PASS; public HTTP baseline remains PARTIAL only for `/mou/:uuid` and remaining screenshot/browser comparison evidence.
 
 Active Worker version metadata reports `source=wrangler` but no source commit annotation, so the exact deployed bundle-to-main commit relationship remains BELUM DIKETAHUI. This is retained as a deployment provenance risk, not guessed.
+
+## MOU route negative-path evidence — 2026-12-11T06:13:17Z (13:13:17 Asia/Jakarta)
+
+The public MOU negative path is now verified through Cloudflare Browser Rendering: synthetic UUID returns HTTP 404 `MOU_NOT_FOUND`, with Worker execution timing present. Production `mou_documents` count is 0, so a valid positive document cannot be exercised without creating production data. A Node fetch received a Cloudflare browser-check challenge (403); no Cloudflare security setting was changed. The MOU row remains PARTIAL because only the negative path is available.
+
+**Next exact Gate 0 task:** capture legal desktop screenshots and a consistent fixed-viewport public set with recorded user-agent/DPR, then run a paired visual comparison. After that, complete the endpoint-by-endpoint API contract matrix. The 22 static-asset matrix is PASS; MOU negative-path is PASS, positive-path is unavailable with zero records.
