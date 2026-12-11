@@ -145,7 +145,7 @@ function latestPolicySql(scope) {
   return "SELECT * FROM winrate_policy_versions WHERE scope='PER_USER' AND target_user_id=? ORDER BY version DESC LIMIT 1";
 }
 
-async function findEffectivePolicy(env, userId, now = new Date().toISOString()) {
+export async function findEffectivePolicy(env, userId, now = new Date().toISOString()) {
   const global = await env.DB.prepare(
     "SELECT * FROM winrate_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL AND effective_from<=? ORDER BY version DESC LIMIT 1"
   ).bind(now, now).first();
