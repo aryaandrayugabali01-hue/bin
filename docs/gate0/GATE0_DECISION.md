@@ -459,3 +459,9 @@ Additional risk: `POST /api/public/mous/:uuid/sign` is an unauthenticated public
 Source-level CORS finding: no explicit `Access-Control-Allow-*` headers or `OPTIONS` handler; `CORS_HEADERS` is actually a set of security headers. Same-origin UI is the only in-repo API client found; external API consumers remain BELUM DIKETAHUI.
 
 These findings do not authorize production changes during Gate 0. The full API matrix remains PARTIAL until Admin/Owner route contracts, all validation/error paths, provider callback verification and external consumers are fully inventoried.
+
+## Admin/Owner API source findings — 2026-12-11T13:17:00+07:00 (Asia/Jakarta; source inspection)
+
+Admin/Owner routes are centrally role-gated, but the legacy Admin can still manually settle economic positions and adjust Member wallets; Owner can inspect wallet/ledger reconciliation and pause the legacy system. These controls are separate from and must not become the Koin Admin Winrate engine. Admin/Owner endpoints also expose personal, bank, location, signature and payment-proof data. Production Owner provisioning remains absent; PR #32 is unmerged.
+
+The API inventory now contains source-level contracts for public/auth/Member and Admin/Owner routes. Full external-consumer inventory, exhaustive validation/error branches and edge CORS/preflight behavior remain open.
