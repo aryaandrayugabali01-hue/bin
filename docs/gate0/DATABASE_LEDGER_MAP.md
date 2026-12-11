@@ -1,3 +1,15 @@
+## Current execution refresh — 2026-12-11
+
+- Production D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`, has 22 applied migrations through `0022_trade_open_rate_limit.sql`. D1 Studio reports 19 tables (18 application tables plus `d1_migrations`): `users`, `sessions`, `auth_identities`, `wallets`, `ledger`, `positions`, `idempotency_requests`, `owner_guard`, `system_control`, `user_notifications`, `audit_logs`, `deposit_requests`, `withdrawal_requests`, `exchange_trades`, `trade_open_rate_limits`, `auth_attempts`, `invite_codes`, `mou_documents`, and migration metadata.
+- Current read-only counts: 4 users (1 Admin, 3 Member), 3 sessions, 18 wallet rows (3 each for BNB/BTC/ETH/IDR/PAXG/USDT), zero aggregate available/locked units, zero ledger rows, zero positions, zero deposit/withdrawal/exchange rows, zero idempotency requests, zero notifications, and zero `owner_guard` rows. No PII or balance detail was emitted.
+- Legacy wallet balance is materialized in `wallets.available_units/locked_units`; `ledger` is the append-only event trail. The app's legacy unit constant is 100,000,000 (8-decimal asset scaling), not the Koin integer-cent unit required by the package. Ledger update/delete guards and related integrity triggers are present. No Koin account, Koin ledger, reservation, round, policy, or batch table exists in production.
+- Legacy idempotency uses a request record keyed by owner/operation/key and a request hash; PROCESSING/COMPLETED states exist. No Koin restart/reconciliation state exists. Legacy trade positions/locks are not reusable as Koin round reservations without a separately approved design.
+- Current D1 Time Travel bookmark was read successfully: `000001b9-8d1c-4a8e-93f0-6b1e2a4c0f71` at `2026-12-11T09:37:05Z`. Restore capability is exposed by the existing Cloudflare D1 Time Travel API; no production restore was executed. PR #32 CI #426 passed local migration + export/restore into isolated SQLite: 19 tables, 22 migrations, 0 foreign-key violations.
+- Every production database operation in this run was SELECT-only: `rows_written=0`, `changed_db=false`.
+
+
+---
+
 # Database and Ledger Map
 
 **Database:** D1 `biner-db`  
