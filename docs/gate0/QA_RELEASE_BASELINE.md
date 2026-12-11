@@ -515,3 +515,14 @@ Current main SHA `1f05f2d08072441ac14f5890cfcab4c39efcd66b` is a documentation-o
 - Read-only D1 Time Travel bookmark request succeeded. Current bookmark: `000001c5-00000000-0000513e-ee05e814e56ba23b0be89d80cfe398fb`. The restore endpoint can use a bookmark, but no restore was executed against production. The isolated CI export/restore result from PR #32 remains the only actual restore drill evidence.
 - Worker v64 (`921bb7a3-0e26-43e5-8f6b-85911d1364c7`) is present in version history; active v65 is `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5`. Both version records have identical script ETag `a7414c3cfc8f686765dab1b13c3720d3058d49d7ebd73688f9e5ef102274dca7` and identical bindings. This identifies a prior version candidate but does not prove a rollback drill or production rollback safety.
 - QA/release decision remains partial: isolated D1 restore passed in PR #32 CI; production restore and Worker rollback were not executed.
+
+
+## Run 7 QA, CI and public network recheck — 2026-12-11T20:29:46+07:00
+
+- Current-main latest push CI is run #432 (48749169535) on commit e11a6a5e5370b452828a695d638af722f05c9adf: success, 370/370. Current main head 1f05f2d08072441ac14f5890cfcab4c39efcd66b is documentation-only after that run; current source blobs match the tested source. No new test run exists for the docs-only head.
+- PR #32 CI #426 (48735024635): 390/390 success; draft/unmerged; deploy skipped.
+- PR #37 CI #431 (48748978494): 49/378 failed. Local 23-migration D1 apply and isolated export/restore steps passed; deploy skipped.
+- PR #38 CI #470 (48757417640): 3/388 failed. Local migration through 0023 and Koin provisioning/immutable-ledger checks passed; deploy skipped. Failures: legacy financial/sample content detected in Arena, missing exact mandatory disclosure wording, and a stale UI-only test expecting disabled confirmation.
+- Direct curl public refresh attempted eight URLs on custom domain and Worker preview hostname; all failed DNS resolution before HTTP (curl exit 6, status 000). No fresh v65 screenshot/HTTP success is claimed.
+- package.json scripts: npm run check checks src/index.js and src/ui.js syntax; npm test runs node --test tests/*.test.mjs. No build/lint/typecheck script is defined in the inspected package manifest.
+- D1 restore and Worker rollback have metadata/isolated-CI evidence only; no operational restore or rollback drill was executed. Production remains unchanged.

@@ -407,3 +407,19 @@ Eight production SQL statements were executed through the D1 query API. Every st
 - Current main has no Koin account, reservation, round, policy, batch or Koin-ledger schema. Koin cents/scaling and production balance semantics therefore remain **BELUM DIKETAHUI**.
 
 Production D1 was not altered; no DDL, DML, migration, provisioning, balance, ledger, position or round mutation occurred.
+
+
+## Run 7 fresh production D1 read-only snapshot — 2026-12-11T20:29:46+07:00
+
+D1 Studio confirmed database biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485, with 19 application tables. Seven successful SELECT steps returned:
+
+- Applied migrations: 22; latest 0022_dipay_qris_invoices.sql.
+- Account aggregates: 1 active Admin and 3 active Member accounts; no PII returned.
+- owner_guard: 0 rows.
+- Legacy wallets: 18 rows; aggregate available_units=0, locked_units=0.
+- Legacy ledger: 0 rows.
+- Legacy positions: 0 rows.
+- SQLite object-name scan using LIKE patterns for coin/koin/round/winrate/policy/batch/reservation returned 0 rows.
+- GitHub main migration directory independently lists 0001_initial.sql through 0022_dipay_qris_invoices.sql; no migration 0023 is present on main.
+- Every successful D1 query reported rows_written=0; changed_db=false. An initial exploratory query using unsupported SQLite REGEXP failed read-only and was replaced by the successful LIKE scan; it made no database change.
+- Production still has no Koin account, Koin ledger, reservation, round, Winrate policy or batch persistence. No DDL/DML/migration/provisioning/restore was executed.

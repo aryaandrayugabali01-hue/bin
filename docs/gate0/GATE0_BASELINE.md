@@ -343,3 +343,14 @@ Mode: production read-only inspection plus isolated CI evidence. Candidate PR #3
 
 - Cloudflare D1 Time Travel current-bookmark GET succeeded for `biner-db`. Current bookmark: `000001c5-00000000-0000513e-ee05e814e56ba23b0be89d80cfe398fb`. This proves bookmark retrieval only; no restore was requested or executed.
 - Worker version 64 exists in version history (`921bb7a3-0e26-43e5-8f6b-85911d1364c7`, created `2026-12-10T18:39:16.310051Z`) immediately before active version 65. Both version records report the same script ETag `a7414c3cfc8f686765dab1b13c3720d3058d49d7ebd73688f9e5ef102274dca7` and identical binding names. Version 64 is an available rollback candidate; no rollback/deployment action was executed.
+
+
+## Run 7 identity and deployment refresh — 2026-12-11T20:29:46+07:00 (Asia/Jakarta)
+
+- Authoritative package re-opened and verified: BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip; source name BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip; SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad.
+- Archive integrity: unzip -t passed; MANIFEST.json declares 64 files excluding the manifest; all 64 entries passed exact byte-length and SHA-256 checks.
+- Current main: 1f05f2d08072441ac14f5890cfcab4c39efcd66b.
+- Audit branch before this run: audit/gate0-v11 at 8108e763bfa1d9b51173b91262c9e7cebd64bb1e. GitHub compare reports 373 commits ahead and 2 behind main; compared file set is limited to docs/gate0 and audit evidence assets. No application source is included in the audit-branch diff.
+- Cloudflare Worker biner: active deployment 96b26110-9432-4d9d-915b-2e7193fd9c54, version ID 50c0d0f0-2d1e-4e5f-8802-cfa307043fd5, 100% traffic. Prior deployment record identifies this as Worker v65.
+- Domain https://biner.my.id. D1 binding DB; database biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
+- Execution mode: production metadata and SELECT-only D1 inspection; GitHub documentation writes only to the existing non-production audit branch. No deployment or production data operation.

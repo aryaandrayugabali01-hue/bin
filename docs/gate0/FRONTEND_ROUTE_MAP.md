@@ -160,3 +160,28 @@ The Koin screen views and preview handlers are local UI only; the view functions
 - Candidate UI gaps against the authoritative README: required exact disclosure copy is absent; primary preview action is labelled `PERIKSA RONDE` rather than `PRATINJAU`; duration is hard-coded to 60 seconds although the active package does not specify a duration catalogue; preset buttons render whole-number labels rather than canonical two-decimal Koin text.
 - The candidate's test suite contains obsolete assertions that forbid Winrate text on Arena and expect the confirm button to remain disabled/UI-only. Those assertions conflict with the final README's disclosure and explicit confirm request. One separate assertion exposes the missing exact disclosure copy.
 - The candidate is not merged, not deployed and is not evidence that production Member routes are integrated. Full mapping of all 14 derived states and 3 Admin Winrate artboards to live API states remains **BELUM DIKETAHUI**.
+
+
+## Run 7 current-main Member/Admin UI source map — 2026-12-11T20:29:46+07:00
+
+Current src/ui.js (4,949 lines; blob 69928dc7dc539207d15e042b90d11c15574256d0) defines nine Koin Member view functions and maps them in render():
+
+| Artboard | Current state.page | Source function |
+|---|---|---|
+| 01 Beranda Gim | home | memberKoinHomeView() |
+| 02 Arena Tantangan | arena | memberKoinArenaView() |
+| 03 Ronde Berjalan | contracts | memberKoinRoundsView() |
+| 04 Log Ronde | results | memberKoinLogView() |
+| 05 Statistik & Performa | profit | memberKoinStatsView() |
+| 06 Tas Koin | sim-wallet | memberKoinBagView() |
+| 07 Profil & Keamanan | profile | memberKoinProfileView() |
+| 08 Notifikasi | messages | memberKoinNotificationsView() |
+| 09 Pusat Bantuan | help | memberKoinHelpView() |
+
+Source evidence: src/ui.js:4657-4790; view dispatch and active navigation mapping: src/ui.js:4792; secondary back-stack and nav-target helpers immediately before line 4657. The four primary nav targets are home, results, arena and profile; secondary destinations map to no active tab and use the back-stack helper.
+
+- Koin Member views still render placeholder balances, empty states and a local Arena preview. memberKoinModalHtml() renders the confirm button disabled pending Gate 0; no Koin create-round, summary, history, balance or policy API caller exists in current-main src/ui.js.
+- Arena symbol/timeframe lists are static UI labels; they are not connected to the current market-data module.
+- Three Admin Winrate-related prototype panels exist in current src/ui.js: Winrate Control, Winrate Analytics and Audit Log (src/ui.js:4205-4215); updateWinratePreview() is local preview logic (src/ui.js:4194-4237), not persisted policy state.
+- The 14 derived states and exact 26-mockup acceptance mapping remain BELUM DIKETAHUI at runtime; source function count alone does not prove all state transitions.
+- Legacy Member/Admin prototype strings containing IDR, Rp and DATA CONTOH remain elsewhere in shared UI source. Current Koin pages are not yet proven to be the only reachable post-login surfaces.

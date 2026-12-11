@@ -449,3 +449,12 @@ External API caller identity and cross-origin authorization remain BELUM DIKETAH
 - `POST /api/dipay/callback` is a provider callback protected by HMAC-SHA256 signature verification and invoice/ref/amount/sandbox matching. Active Worker v65 has no Dipay API-key secret binding names, so the inspected handler would return `DIPAY_CREDENTIALS_MISSING` unless configuration is supplied through another unobserved mechanism.
 - `GET /api/wallet` and `GET /api/transactions` derive the resource owner from the authenticated session `user.id`; all inspected SQL filters use that ID. Admin/Owner routes use route-specific session cookies and `requireRole`; a complete per-resource A/B tampering matrix is still not available.
 - The current-main Owner bootstrap cookie-routing defect remains reproducible from route order. PR #32 head `75a876b441066315fc9888851befc3e987bce461` passes CI #426 (390/390) but remains draft/unmerged, and active production has no Owner record or Owner credential binding names.
+
+
+## Run 7 production Owner/account isolation recheck — 2026-12-11T20:29:46+07:00
+
+- Fresh production D1 aggregates: 1 active Admin, 3 active Member accounts, 0 owner_guard rows. No personal records were returned.
+- Current main selects the Owner session cookie for every /api/owner/* path before the /api/owner/bootstrap handler. The handler's intended one-time bootstrap promotes the current authenticated Member, so the production path remains inaccessible to a normal Member session until the tested PR #32 correction is merged and deployed.
+- PR #32 latest verified CI #426 passed 390/390, but the PR remains draft/open/unmerged and its deployment job was skipped. Production Owner credentials/bootstrap secret bindings and an initialized Owner guard remain absent.
+- Legacy GET /api/wallet and GET /api/transactions derive ownership from the authenticated session's user.id; this does not prove every Admin/Owner route or any future Koin A/B resource-ID isolation path.
+- No Koin A/B account test, Koin round/ledger tampering test, or real-D1 Owner recovery test has been accepted. Auth/account isolation remains NO-GO for the new product.

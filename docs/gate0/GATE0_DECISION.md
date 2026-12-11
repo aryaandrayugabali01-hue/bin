@@ -790,3 +790,21 @@ API remains **NO-GO** until external consumers, all response/error/retry contrac
 - D1 current Time Travel bookmark retrieval is verified, but restore remains untested in a fresh isolated QA environment. Production restore was not executed.
 - Worker v64 is available as a prior version and shares the same script ETag/binding names as active v65. This is a rollback candidate only; no rollback drill was run.
 - QA/release remains **NO-GO** until isolated restore and Worker rollback acceptance are evidenced without affecting production.
+
+
+## Run 7 Gate 0 decision refresh — 2026-12-11T20:29:46+07:00
+
+| Area | Fresh evidence | Decision |
+|---|---|---|
+| Package and identity | Exact ZIP SHA, archive integrity and 64/64 manifest hashes verified; main/audit refs and active Worker/D1 identifiers refreshed | PASS |
+| Public baseline | Eight fresh HTTP attempts failed before HTTP due environment DNS resolution; no fresh v65 screenshots or route status evidence | PARTIAL |
+| Frontend | Nine Koin view functions and four primary nav targets source-mapped; local placeholders/no Koin API; 14 derived-state acceptance remains unknown | PARTIAL |
+| API | Main has no Koin dispatcher; legacy routes mapped; external clients, edge CORS/preflight and complete retry/error contract remain unknown | NO-GO |
+| Database/ledger | 19 tables, 22 migrations latest 0022; no Koin/round/policy/batch objects; owner_guard empty; legacy wallet/ledger/positions aggregates verified read-only | NO-GO |
+| Outcome/Admin | No active main implementation; PR #37 has an unmerged Owner recovery candidate; PR #38 lacks Owner recovery; both schemas conflict and both CI runs fail | NO-GO |
+| Market reference | Main legacy provider lacks EUR/USD and 30m; GOLD is PAXG proxy; Koin UI labels are placeholders | NO-GO |
+| Auth/ownership | 1 Admin/3 Member, no Owner/owner_guard; PR #32 tested but unmerged; full A/B Koin ownership matrix absent | NO-GO |
+| Migration | Main has 0022 only; multiple incompatible 0023 proposals remain unmerged | NO-GO |
+| QA/release | Main CI passes unchanged source; candidate PRs fail; public DNS refresh and production restore/rollback drills unavailable | NO-GO |
+
+**Overall: GATE 0 NO-GO.** Critical blockers: active-deployment public HTTP/screenshots; production Owner readiness; external API consumers/CORS/retry contract; Koin A/B isolation; canonical migration 0023; real-D1 concurrency/settlement/recovery tests; exact disclosure; required market mapping; and isolated restore/Worker rollback drills. No functional Koin implementation, schema migration, provisioning, production data mutation or deployment is authorized by this evidence.

@@ -659,3 +659,12 @@ In addition to the 16 historical public GET route checks, current-main source ex
 - `POST /api/dipay/callback`: external Dipay webhook, HMAC signature verification inside handler.
 
 These are source-level route findings only. Current Worker v65 HTTP status, redirect/content-type, screenshot and external-provider reachability remain **BELUM DIKETAHUI** because the live hostname could not be resolved during Run 6. No public page or auth page was modified.
+
+
+## Run 7 active-deployment public smoke refresh — 2026-12-11T20:29:46+07:00
+
+- Re-attempted 8 direct GETs: /, /privacy, /terms, /api/health, /api/config, /api/market on biner.my.id, plus / and /api/health on the Worker preview hostname.
+- All 8 requests failed before HTTP with curl exit 6 (Could not resolve host); reported HTTP status was 000. getent ahosts biner.my.id returned no address rows.
+- This is a fresh environment DNS blocker, not evidence of an HTTP 4xx/5xx response or a production outage. No new HTTP success, screenshot, or visual comparison is claimed.
+- Existing screenshots and the 16-route smoke artifact remain historical evidence predating active v65. A same-viewport refresh against v65 remains BELUM DIKETAHUI until DNS/browser retrieval is available.
+- Public/auth files and routes were not modified.

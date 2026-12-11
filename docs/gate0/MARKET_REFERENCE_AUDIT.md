@@ -142,3 +142,15 @@ Source: `src/market-data.js`, blob SHA `d6913319fcdf4268022f8ef6cee02b157f24fc43
 - Explicit provider rate-limit/backoff/Retry-After behavior is not evidenced. Failures fall through to the next provider; stale cache is used within the 60-second bound; after that the chart endpoint returns 503.
 - Main Koin Arena uses a static SVG/reference placeholder and does not load the market API. Candidate PR #38 also uses a placeholder. Therefore freshness/loading/disconnected behavior for the Koin Arena is not implemented.
 - Candidate outcome creation uses symbol/direction/stake/duration/policy only; no market quote is read to decide MENANG/KALAH. Market Reference remains a visual-only source as required.
+
+
+## Run 7 market reference source revalidation — 2026-12-11T20:29:46+07:00
+
+Current src/market-data.js is 367 lines. Exact source mapping:
+
+- Chart intervals: 1m, 5m, 15m, 1H, 4H, 1D, 1W, 1M (src/market-data.js:1-3). Required 30m is absent.
+- Supported trade bases include PAXG, BTC, ETH, BNB, SOL, XRP and GOLD (src/market-data.js:183,334-339). BTC/USDT and ETH/USDT are mapped; GOLD/PAXG is a PAXG proxy, not a direct XAU/USD source. EUR/USD is not supported.
+- Binance and Kraken provide chart/ticker sources; CoinGecko is a ticker fallback. GOLD/PAXG maps to PAXGUSDT/PAXGUSD (src/market-data.js:55-80,132-170,219,249-293).
+- Ticker cache TTL is 5 seconds and maximum stale cache is 60 seconds (src/market-data.js:175-176); provider request timeouts are 5–7 seconds in the inspected helpers.
+- Koin Arena UI displays BTC/USDT, ETH/USDT, XAU/USD and EUR/USD and timeframes 1m/5m/15m/30m/1H as static labels/placeholders (src/ui.js:4672-4718); it does not call the live market-data API.
+- Current legacy chart providers are not a valid implementation of the required Koin visual-only contract. XAU/USD, EUR/USD and 30m require a separate verified mapping before Koin market reference acceptance. Market values must remain display-only and must never feed outcome selection.

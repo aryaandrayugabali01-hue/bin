@@ -188,3 +188,16 @@ Current main/production still has no Koin outcome engine, policy tables, batch t
 - PR #38 candidate UI lacks the exact mandatory Member disclosure. Two other failing tests assert obsolete UI-only behavior and must be rewritten to match the final one-sheet confirm contract, not used to disable the required server request.
 - Previously identified candidate recovery defect remains open: `RECONCILIATION_REQUIRED` is not reprocessed by the due-round sweep and no Owner recovery endpoint is present in PR #38. No production recovery path exists.
 - No policy/outcome code from either candidate is merged or deployed. Gate 0 remains **NO-GO**.
+
+
+## Run 7 outcome/Admin candidate recovery comparison — 2026-12-11T20:29:46+07:00
+
+Production main still has no Koin outcome engine, Winrate policy resolver, batch engine, round lifecycle or Koin recovery API. Findings below concern unmerged candidate branches only:
+
+- PR #37 (feat/gate0-koin-engine-winrate-v2, head 14ac714698347ed6cc875a6ad20364c14a03cccf) contains an Owner recovery handler in src/koin-engine.js around lines 438-555 and exposes /api/owner/koin/recovery. It inspects PROCESSING/RECONCILIATION_REQUIRED rounds, verifies reservation and wallet/ledger aggregates, finalizes only from an existing settlement ledger record, or requeues a due round after reservation proof. Its ordinary due sweep selects ACTIVE rounds only; RECONCILIATION_REQUIRED requires the explicit Owner recovery path. This is source-level candidate evidence, not proof of real-D1 concurrency/restart recovery.
+- PR #38 (work/gate0-koin-engine-2026-12-11, head b9575c768666fb94d149fe067396bb511c6ba9da) has no ownerRecovery function or /api/owner/koin/recovery route in its inspected src/koin-engine.js. Its due sweep handles ACTIVE rounds; its schema permits RECONCILIATION_REQUIRED, so the missing controlled Owner recovery path remains a candidate defect.
+- The two candidates use incompatible migration 0023 schemas. PR #37 adds 0023_koin_closed_loop_engine.sql with koin_wallets, koin_ledger, koin_winrate_policies, koin_rounds and batch/settings tables. PR #38 adds 0023_koin_engine.sql with coin_accounts, coin_ledger, winrate_policy_versions, winrate_batches and coin_rounds. Neither migration is on main or applied to production.
+- PR #37 CI #431 failed 49/378 tests; PR #38 CI #470 failed 3/388. Both deployment jobs were skipped. Neither candidate is accepted as canonical.
+- PR #38 failed tests identify legacy financial/sample labels still detected in Member Arena; missing exact mandatory disclosure wording; and an older UI-only assertion expecting disabled confirmation while the candidate attempts API integration. The third assertion needs an acceptance-aligned test, not a regression to disabled behavior.
+- PR #38 manual Admin credit endpoint is not defined by the active ZIP and remains an unapproved candidate scope addition.
+- Candidate recovery source does not change production evidence or authorize functional implementation before Gate 0 GO.

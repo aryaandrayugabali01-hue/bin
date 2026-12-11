@@ -732,3 +732,13 @@ The public MOU signing handler runs before the session guard, accepts an ID-addr
 Active Worker v65 binding metadata contains no `DIPAY_API_KEY` or `DIPAY_SANDBOX_API_KEY` binding name. The callback source returns `DIPAY_CREDENTIALS_MISSING` when the required key is absent. No secret values were read.
 
 Third-party API clients outside this repository, real inbound traffic for these endpoints, edge/WAF CORS behavior, and the complete live request/response/error contract remain **BELUM DIKETAHUI**. No Koin endpoint exists on current main.
+
+
+## Run 7 current-main API source revalidation — 2026-12-11T20:29:46+07:00
+
+- Current src/index.js is 2,096 lines (blob 3404333204784e93bfa5aaba4bcc00dd12041dae). A source scan found no /api/koin, /api/round, Koin policy or Winrate dispatcher in current main. The nine Koin Member views are therefore not connected to an active Koin backend.
+- Existing auth/role source evidence: requireUser at line 253; requireRole at line 258; session-cookie selection at lines 1092-1093; Owner bootstrap handler at lines 1492-1507. /api/admin/* selects the Admin cookie, /api/owner/* selects the Owner cookie, and other API paths select the Member cookie before the handler.
+- Security response headers at lines 63-68 are not CORS allow headers. No Access-Control-Allow-Origin, allowed-method/header declaration, or explicit OPTIONS preflight branch was found in the inspected dispatcher. Edge/WAF behavior remains BELUM DIKETAHUI.
+- Current auth limiter and legacy trade limiter remain as previously mapped; there is no Koin-specific rate limiter on main. No generic Retry-After response contract was found.
+- The 65 distinct source path-pattern expressions and 39 literal same-origin UI caller paths remain source-level inventory, not proof of third-party clients. External consumer attribution and full response/error/retry contracts remain BELUM DIKETAHUI.
+- PR #37 and PR #38 add candidate Koin endpoints only on unmerged branches; neither is active production API.
