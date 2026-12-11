@@ -234,3 +234,18 @@ Production `mou_documents` count is 0. Browser Rendering of a synthetic valid-fo
 - GitHub Actions main run #319 deployment job log fetched read-only: it checked out exact main SHA `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`, deployed existing Worker `biner`, and printed the same active Version ID `921bb7a3-0e26-43e5-8f6b-85911d1364c7`. This ties the deployed version to the current main commit.
 - Previous Worker version 63 is identified as `b8707b65-e8ee-405e-8ebd-bbd156706029`, created `2026-12-10T18:30:08.132392Z`. No rollback or traffic shift was performed.
 - Current D1 Time Travel bookmark retrieval succeeded on the existing `biner-db`; bookmark identifier is recorded in the QA recovery notes. No restore request was sent.
+
+
+## Fresh execution identity and read-only database snapshot — 2026-12-11T15:32:13+07:00
+
+- Authoritative Library ZIP reopened; archive CRC test succeeded; filename `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+- GitHub main remains `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`. Existing audit branch `audit/gate0-v11` was reused. Screenshot evidence commits were added only to this audit branch.
+- Cloudflare production Worker `biner`: active version 64 `921bb7a3-0e26-43e5-8f6b-85911d1364c7`; deployment `37de8b00-b381-4313-b99f-d1671c47bffd`; active traffic 100%. Existing custom domain `biner.my.id`.
+- Worker D1 binding `DB` resolves to `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`. D1 metadata: production, APAC primary, read replication disabled, 319,488 bytes, 19 application/migration tables reported by the database metadata endpoint.
+- Worker secret/binding names only: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; no Owner bootstrap/login names. No secret values were read.
+- Fresh D1 catalog SELECT: 18 application tables plus `d1_migrations`; internal `_cf_KV` and `sqlite_sequence` also appear in `sqlite_master`. Applied migration count 22, latest `0022_dipay_qris_invoices.sql`.
+- Aggregate SELECTs: roles `admin=1`, `user=3`; `owner_guard=0`; wallets 18 rows, 3 users, 6 assets, available_units sum 0, locked_units sum 0; legacy ledger/positions/deposits/withdrawals/exchange/idempotency/notifications each 0 rows.
+- Every successful query in this refresh reported `rows_written=0` and `changed_db=false`. This was production read-only inspection; no DDL, DML, migration, provisioning, restore, or data change occurred.
+- Current browser build and fixed-viewport screenshot evidence are recorded in `PUBLIC_BASELINE.md`; Chrome 152.0.7977.64 is now verified for the new captures.
+
+**Execution mode:** production read-only inspection + existing isolated CI evidence. Public/auth source, main, production Worker/version/traffic, D1 schema/data, balances, ledger, positions, rounds, settlements, users, sessions and secrets were unchanged.
