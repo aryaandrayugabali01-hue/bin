@@ -650,3 +650,12 @@ Candidate branch `work/gate0-koin-engine-2026-12-11`, head `b9575c768666fb94d149
 - PER_USER target IDs are client-supplied for Admin operations but are checked against the users table and role/status/verification before writing.
 - No Koin Owner/reconciliation/recovery endpoint is present in the candidate dispatcher. Koin-specific rate limiting, CORS preflight behavior, external consumers, and complete error/retry matrix remain **BELUM DIKETAHUI**.
 - Production main still has legacy money-related APIs; the candidate branch does not remove them. Their consumers and safe deprecation plan remain incomplete.
+
+
+### Main middleware security/rate-limit recheck — current main
+- Shared response headers include `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, and a restrictive Permissions-Policy. The app HTML sets a same-origin CSP `connect-src 'self'`.
+- No `Access-Control-Allow-Origin`, allowed-method/header declaration, or explicit `OPTIONS` preflight handler was found in `src/index.js`. Same-origin behavior is evident; external cross-origin contract remains **BELUM DIKETAHUI**.
+- Auth/control login rate limiting is implemented in the existing middleware: failed attempts are counted and blocked at 8 within a 15-minute window; successful auth clears the key. Registration also uses this limiter.
+- Legacy `POST /api/trading/open` has a separate limit of 30 requests per 60 seconds.
+- No corresponding rate-limit call exists in the candidate Koin endpoint dispatcher; Koin round creation and Admin policy writes have idempotency keys but no explicit Koin request-rate limiter in the inspected handler.
+- No `Retry-After` response header or generic retry contract was found in the inspected handlers. Provider timeout/fallback behavior is documented separately in MARKET_REFERENCE_AUDIT.md.
