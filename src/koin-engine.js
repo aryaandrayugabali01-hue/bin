@@ -93,7 +93,7 @@ async function accountSnapshot(env,userId){
 async function latestPolicy(env,scope,userId=null,at=nowIso()){
   const row=scope==='GLOBAL'
     ? await env.DB.prepare("SELECT * FROM koin_policies WHERE scope='GLOBAL' AND target_user_id IS NULL AND starts_at<=? ORDER BY version DESC LIMIT 1").bind(at).first()
-    : await env.DB.prepare("SELECT * FROM koin_policies WHERE scope='PER_USER' AND target_user_id=? AND starts_at<=? ORDER BY version DESC LIMIT 1").bind(userId,at).first();
+    : await env.DB.prepare("SELECT p.* FROM koin_policies p JOIN users target ON target.id=p.target_user_id AND target.is_verified=1 AND target.status='ACTIVE' WHERE p.scope='PER_USER' AND p.target_user_id=? AND p.starts_at<=? ORDER BY p.version DESC LIMIT 1").bind(userId,at).first();
   if(!row||Number(row.enabled)!==1||(row.ends_at&&row.ends_at<=at))return null;
   return row;
 }
@@ -112,8 +112,9 @@ async function resolvePolicy(env,userId,at=nowIso()){
 function policyGuard(alias,scope,policyId,at,targetUserId=null){
   const newerCondition=scope==='GLOBAL'?"newer.scope='GLOBAL' AND newer.target_user_id IS NULL":"newer.scope='PER_USER' AND newer.target_user_id=?";
   const params=scope==='GLOBAL'?[policyId,at,at,at]:[policyId,at,at,targetUserId,at];
+  const targetJoin=scope==='PER_USER'?" JOIN users target ON target.id="+alias+".target_user_id AND target.is_verified=1 AND target.status='ACTIVE'":"";
   return {
-    sql:"EXISTS(SELECT 1 FROM koin_policies "+alias+" WHERE "+alias+".id=? AND "+alias+".enabled=1 AND "+alias+".starts_at<=? AND ("+alias+".ends_at IS NULL OR "+alias+".ends_at>?) AND NOT EXISTS(SELECT 1 FROM koin_policies newer WHERE "+newerCondition+" AND newer.version>"+alias+".version AND newer.starts_at<=?))",
+    sql:"EXISTS(SELECT 1 FROM koin_policies "+alias+targetJoin+" WHERE "+alias+".id=? AND "+alias+".enabled=1 AND "+alias+".starts_at<=? AND ("+alias+".ends_at IS NULL OR "+alias+".ends_at>?) AND NOT EXISTS(SELECT 1 FROM koin_policies newer WHERE "+newerCondition+" AND newer.version>"+alias+".version AND newer.starts_at<=?))",
     params
   };
 }
