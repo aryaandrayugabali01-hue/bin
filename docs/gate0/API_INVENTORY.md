@@ -804,3 +804,15 @@ The read-only production preflight probe in `tests/gate0-api-cors-preflight.test
 - Observed HTTP **403**; `Access-Control-Allow-Origin`, `Access-Control-Allow-Methods`, and `Access-Control-Allow-Headers` were all absent; Cloudflare Ray `a682b5ac6d76ff1a-PDX`.
 
 This confirms the current public API does not advertise cross-origin access. Source inspection also finds no explicit OPTIONS route or ACAO response header, while the browser shell uses same-origin relative requests and CSP `connect-src 'self'`. The exact source of the 403 (Cloudflare edge policy vs Worker route) remains BELUM DIKETAHUI; the test asserts only that ACAO is absent. No API mutation was made.
+
+
+
+### Run 8 — legacy economic routes remain in production source (scope boundary)
+Main `src/index.js` still dispatches these legacy financial/trading operations:
+- `POST /api/deposits`: creates an IDR deposit request with amount/proof/reference fields and idempotency handling.
+- `POST /api/withdrawals`: creates an IDR withdrawal request with bank/account fields and idempotency handling.
+- `POST /api/exchange`: legacy asset conversion path.
+- `POST /api/trading/open`: opens a USDT-margin position, reserves available units into locked units, inserts a position and ledger event.
+- `POST /api/admin/trades/:id/settle`: Admin settlement of legacy economic positions using the Admin-supplied `pnlUnits` value.
+
+These handlers are still present on main/production source. The health/config endpoint reports deposit/payout/custody providers NOT_CONFIGURED and `realExecution=false`, but that does not prove the request handlers are disabled. No production POST was issued. The final Member scope forbids active deposit/withdrawal/exchange/payment/checkout/top-up flows and forbids applying Admin Winrate outcomes to economic assets. These legacy endpoints must remain isolated from the new Koin game; their retirement/disable plan is a release blocker to be addressed only after Gate 0 GO and in the approved phase plan.

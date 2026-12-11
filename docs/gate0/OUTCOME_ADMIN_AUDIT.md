@@ -201,3 +201,10 @@ Production main still has no Koin outcome engine, Winrate policy resolver, batch
 - PR #38 failed tests identify legacy financial/sample labels still detected in Member Arena; missing exact mandatory disclosure wording; and an older UI-only assertion expecting disabled confirmation while the candidate attempts API integration. The third assertion needs an acceptance-aligned test, not a regression to disabled behavior.
 - PR #38 manual Admin credit endpoint is not defined by the active ZIP and remains an unapproved candidate scope addition.
 - Candidate recovery source does not change production evidence or authorize functional implementation before Gate 0 GO.
+
+
+
+## Run 8 — separation from legacy economic Admin settlement
+Main `src/index.js` contains an existing Admin-only `POST /api/admin/trades/:id/settle` handler for legacy USDT-margin positions. It accepts an Admin-supplied `pnlUnits`, releases the locked USDT margin, updates the legacy position, credits wallet units, writes a `TRADE_SETTLEMENT` ledger event and audit/notification in a D1 batch. This is a manual economic-trading settlement path, not the final Admin Winrate policy engine.
+
+The final Koin specification explicitly prohibits applying Admin outcome control to funds/assets/products with economic benefit. Therefore this legacy settlement route is outside the Koin outcome boundary and must not be reused by the new Koin round service. The same main source still exposes legacy deposit, withdrawal and exchange handlers. No production mutation was invoked; these endpoints are identified as scope-conflict risks for the post-Gate0 approved release plan.

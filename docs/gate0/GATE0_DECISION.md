@@ -874,3 +874,10 @@ Public route/asset inventory is now **PASS for reachability**. Visual baseline c
 - Koin-specific A/B balance/round/log/statistics/ledger isolation cannot be tested because those endpoints/schema are absent on main.
 
 **Overall Gate 0 remains NO-GO.** The legacy A/B test matrix is a partial pass; Owner bootstrap authorization and Koin ownership remain critical unknowns.
+
+
+
+### Run 8 — legacy financial/trading boundary
+- Main source still contains legacy IDR deposit/withdrawal, asset exchange, USDT-margin trading-open and Admin manual trade-settlement endpoints. Health/config says realExecution=false and providers NOT_CONFIGURED, but no live POST was sent; active mutation behavior is not inferred from health flags alone.
+- Source shows legacy trade-open reserves USDT available units into locked units and writes a position + ledger event in a D1 batch; Admin settlement releases locked margin and credits Admin-supplied PnL in a D1 batch. This is an economic-asset model, not Koin.
+- The final Koin scope forbids deposit/withdrawal/exchange/payment/checkout/top-up and forbids Admin outcome on economic assets. Legacy routes are therefore a critical scope boundary; they must not be called by the new Koin UI/engine and require an explicit disable/retirement acceptance in the post-Gate0 release plan.

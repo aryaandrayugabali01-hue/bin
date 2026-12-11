@@ -1286,3 +1286,10 @@ Gate 0 remains **NO-GO**. The exact next item is public baseline item 2: live st
 - Owner bootstrap code in PR #32 requires `BINER_BOOTSTRAP_KEY` (minimum 32 chars). That binding and `OWNER_USERNAME`/`OWNER_PASSWORD` are absent from current production Worker settings; owner_guard=0; no Owner role. The ZIP does not identify the authorized bootstrap account or secret-provisioning rule. PR #32 remains draft/unmerged.
 - No production secret, user, session, role, Worker or D1 mutation occurred.
 - Next exact task: complete the external-consumer/API contract matrix from current main and verify remaining CORS/security route behavior; then document Owner bootstrap authorization as unresolved until an authoritative source exists. Continue A/B checks only against synthetic QA; no production Owner bootstrap.
+
+
+
+### Run 8 — legacy economic-route boundary audit
+- Re-read main `src/index.js` around `POST /api/trading/open` and `POST /api/admin/trades/:id/settle`: USDT margin is moved available→locked; positions and `TRADE_OPEN` ledger event are inserted atomically; Admin settlement accepts `pnlUnits`, releases locked margin, credits USDT wallet, updates position, writes `TRADE_SETTLEMENT`, audit and notification in a D1 batch.
+- Confirmed main source still contains IDR deposit, withdrawal and asset-exchange mutation routes. No production POST or mutation was executed. These routes are outside final Koin scope and must remain isolated; their disable/retirement acceptance is a post-Gate0 release blocker.
+- Next exact task: close remaining API external-consumer/response-schema evidence and verify owner bootstrap authorization requirements against the final ZIP; keep all production financial routes read-only during Gate 0.

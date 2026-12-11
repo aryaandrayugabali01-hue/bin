@@ -440,3 +440,12 @@ D1 Studio's read-only catalog and aggregate checks reconfirm the current product
 - Sixteen SELECT-only statements were run through D1 Studio across the two read-only snapshots. Each successful statement reports `rowsWritten=0`; no DDL/DML/migration/provisioning/restore was attempted, and no database mutation occurred.
 
 The schema above is legacy inventory only. It does not authorize mapping legacy USDT/IDR wallets or economic trading positions into the final closed-loop non-cash Koin system.
+
+
+
+### Legacy trade reservation/settlement semantics — main source only
+Source review of `src/index.js:1398-1495` and the Admin settlement handler around `1630-1745` confirms the existing economic-trading model:
+- `POST /api/trading/open` reads the authenticated session user, checks a USDT wallet row and available units, then uses a D1 batch to decrement `wallets.available_units`, increment `wallets.locked_units`, insert an open `positions` row, append a `TRADE_OPEN` ledger event, and store idempotency/rate-limit records.
+- `POST /api/admin/trades/:id/settle` is an Admin-only manual settlement path. It reads the position's locked margin and Admin-supplied `pnlUnits`, then atomically releases locked units, credits the return/PnL to the legacy USDT wallet, updates the position, appends a `TRADE_SETTLEMENT` ledger event, records audit/notification and completes idempotency.
+- This is a materialized wallet + event ledger + locked-margin position model for economic USDT trading. It is not the final closed-loop Koin model and must not be reused as the Koin outcome or payout engine.
+- Legacy deposit/withdrawal/exchange handlers remain in source. No production POST, settlement, debit, credit or reservation was executed during this audit.
