@@ -297,3 +297,33 @@ Cloudflare D1 API `GET /accounts/{account_id}/d1/database/{database_id}/time_tra
 `000001a4-00000000-0000513e-55a68af5939d463ab988dde8d21846a1`.
 
 Cloudflare's API specification exposes `POST .../time_travel/restore` with a bookmark or timestamp parameter. Neither that restore endpoint nor any production restore was called. A current bookmark and endpoint availability do not establish a verified recovery drill; production restore, point-in-time selection, replacement database behavior and post-restore application validation remain BELUM DIKETAHUI. Existing isolated SQLite export/restore evidence remains a local QA test only.
+
+
+## Fresh production D1 read-only snapshot — 2026-12-11T14:25:56+07:00
+
+Database: `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; version `production`; reported size `319488` bytes. Cloudflare database metadata reports 19 user tables. `sqlite_master` returns 18 application tables plus `d1_migrations` and internal `_cf_KV`. Applied migration records remain 22, ending at `0022_dipay_qris_invoices.sql`.
+
+### Aggregate records (no user identifiers or PII)
+| Record set | Current count |
+|---|---:|
+| Users | 4: 1 active Admin, 3 active User, 0 Owner |
+| Wallet rows | 18: three each for BTC, ETH, HT, IDR, TEST, USDT |
+| Ledger | 0 |
+| Positions | 0 |
+| Deposit requests | 0 |
+| Withdrawal requests | 0 |
+| Exchange trades | 0 |
+| Idempotency requests | 0 |
+| User notifications | 0 |
+| Owner guard | 0 |
+
+All six legacy wallet assets have aggregate available and locked units equal to zero. The singleton legacy `system_control` row exists and `is_paused=0`.
+
+### Confirmed unit and balance semantics from current main source
+- `src/index.js` defines `UNIT=100000000`. Legacy non-IDR asset values are represented in 8-decimal integer units; IDR is parsed/stored as whole integer rupiah. This is not the final Koin two-decimal integer-cent model.
+- `/api/wallet` reads `wallets.available_units` and `wallets.locked_units`; the materialized `wallets` row is the value returned to the Member UI.
+- The `ledger` table stores integer available/locked deltas with a unique `(user_id,idempotency_key)`. Owner wallet reconciliation aggregates ledger deltas and compares them with materialized wallet values; this does not make the ledger the current API balance source.
+- Existing legacy trading reservation moves USDT from available to locked and records corresponding ledger deltas in a D1 batch. This is legacy asset-wallet behavior, not an approved Koin reservation contract.
+- Koin account/balance, reservation, Koin ledger, round, round-event, policy, batch-quota and snapshot tables remain absent. Koin scale, reservation atomicity, recovery and settlement are therefore not implemented in production.
+
+Every successful SQL statement in this refresh was SELECT-only and returned `rows_written=0`, `changes=0`, `changed_db=false`. The failed compound SELECT returned an SQLite validation error before execution and was replaced by independent SELECTs. No DDL/DML/migration was executed.
