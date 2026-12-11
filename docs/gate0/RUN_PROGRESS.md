@@ -1150,3 +1150,14 @@ Gate 0 remains **NO-GO**. Next task: close the remaining source-level API matrix
 
 ### Gate 0 decision and next exact task
 Gate 0 remains **NO-GO**. Next exact work: continue Gate 0 item 4 by finishing per-endpoint request/response/validation/error and external-consumer mapping from current source; continue item 2 active Worker v65 route/screenshot capture when DNS/browser access is available; then perform D1 restore and Worker rollback drills only in isolated QA. Do not start functional Koin work before every critical matrix row is evidenced.
+
+
+### Run 6 additional API route extraction — 2026-12-11T19:36:00+07:00
+
+- **R6-09 — Enumerate active main API dispatcher and UI callers:** PASS for source-level enumeration. Fetched full current-main `src/index.js` (2,096 lines) and `src/ui.js` (4,949 lines), matching blobs `3404333204784e93bfa5aaba4bcc00dd12041dae` and `69928dc7dc539207d15e042b90d11c15574256d0`. Parsed 67 path/method dispatch condition lines and 39 distinct literal UI API caller paths. Grouped route/method/auth ownership is recorded in `API_INVENTORY.md`.
+- Identified the public MOU signing capability `POST /api/public/mous/:uuid/sign`: it runs before session guard and updates a pending MOU by UUID; no separate token check appears in the handler. UUID capability intent and abuse controls remain **BELUM DIKETAHUI**.
+- Identified the Dipay callback `POST /api/dipay/callback`: source enforces HMAC-SHA256 `X-Dipay-Signature`, constant-time signature compare, sandbox flag and invoice/ref/amount match. Active Worker v65 binding metadata has no Dipay API-key secret names, so the handler's key lookup returns `DIPAY_CREDENTIALS_MISSING` absent an unobserved binding source.
+- Four reports updated in commit `2e7875438f4f573f0dbf3770edf075a98d34d43c`: `API_INVENTORY.md`, `AUTH_ISOLATION_AUDIT.md`, `PUBLIC_BASELINE.md`, `GATE0_DECISION.md`.
+- This progress entry is committed separately. No source/test/workflow/public/auth asset or production resource changed.
+
+Next exact work: finish response/request/error/retry schemas and external-client attribution for each endpoint; keep live v65 HTTP/screenshots pending DNS/browser access; continue isolated QA restore and Worker rollback evidence. Gate 0 remains **NO-GO**.
