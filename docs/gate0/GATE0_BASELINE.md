@@ -122,3 +122,8 @@ No public/auth page, production Worker, D1 schema/data, balance, ledger, positio
 Cloudflare API confirms the production custom domain record for `biner.my.id` is enabled and attached to Worker `biner`. Worker `routes` API returns an empty array; the custom domain is represented by the dedicated domains record. Active deployment remains `37de8b00-b381-4313-b99f-d1671c47bffd`, active version `921bb7a3-0e26-43e5-8f6b-85911d1364c7` (version 64) at 100% traffic.
 
 Current deployed binding inventory (names/types only): `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `DB` (D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. No Owner username/password/bootstrap-key binding name is present in the active Worker settings response. Secret values were not accessed.
+
+
+## D1 recovery and Worker version history refresh — 2026-12-11T07:39:18+07:00
+
+D1 metadata now records `version=production`, `created_at=2026-12-08T16:39:40.339Z`. Current Time Travel bookmark lookup and a historical lookup for `2026-12-10T23:00:00Z` both succeeded read-only. No restore was executed. Worker `biner` has 64 versions; version 64 is active at 100%, and the previous deployment points to version 63. This is version-history evidence only; rollback was not performed.
