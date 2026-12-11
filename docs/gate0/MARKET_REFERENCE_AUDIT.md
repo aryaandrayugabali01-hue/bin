@@ -129,3 +129,16 @@ Cloudflare Observability query (dataset `otel`, `cloudflare.script_name=biner`, 
 - 17 requests to the workers.dev hostname were only `GET /` HTTP 200; no API route appeared there.
 - No XAU/USD direct endpoint, EUR/USD endpoint or 30m chart support was added. Existing code mapping gaps documented above remain unchanged.
 - Telemetry queries were aggregate-only; no user payload, IP, cookie or account data was read. No provider test call or market setting change was made.
+
+
+## Run 5 provider and symbol audit — current main
+
+Source: `src/market-data.js`, blob SHA `d6913319fcdf4268022f8ef6cee02b157f24fc43`; `src/index.js` `/api/market` handler, blob SHA `3404333204784e93bfa5aaba4bcc00dd12041dae`.
+
+- Ticker snapshot provider order: Kraken → Binance → CoinGecko. Snapshot cache TTL: 5 seconds; last-good stale allowance: 60 seconds; response includes ISO `updatedAt` and `stale`. Ticker request timeout is 5 seconds.
+- Chart/order-book provider order: Binance first, Kraken fallback. Request timeout: 7 seconds. Cache TTL: 5 seconds; a cached chart may be returned as stale for up to 60 seconds; after that the endpoint returns `503 MARKET_DATA_UNAVAILABLE`.
+- Existing chart symbol contract accepts `PAXG`, `BTC`, `ETH`, `BNB`, `SOL`, `XRP`, `GOLD`; it does not directly accept the final display strings `BTC/USDT`, `ETH/USDT`, `XAU/USD`, `EUR/USD`. BTC/USDT and ETH/USDT require a mapping layer. GOLD is only a PAXG proxy, not a direct XAU/USD feed. EUR/USD is unsupported.
+- Existing interval contract supports `1m`, `5m`, `15m`, `1H`, `4H`, `1D`, `1W`, `1M`; required `30m` is absent.
+- Explicit provider rate-limit/backoff/Retry-After behavior is not evidenced. Failures fall through to the next provider; stale cache is used within the 60-second bound; after that the chart endpoint returns 503.
+- Main Koin Arena uses a static SVG/reference placeholder and does not load the market API. Candidate PR #38 also uses a placeholder. Therefore freshness/loading/disconnected behavior for the Koin Arena is not implemented.
+- Candidate outcome creation uses symbol/direction/stake/duration/policy only; no market quote is read to decide MENANG/KALAH. Market Reference remains a visual-only source as required.
