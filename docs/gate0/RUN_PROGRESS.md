@@ -1467,3 +1467,26 @@ Immediately before this close-out entry, GitHub compare showed audit/gate0-v11 4
 - Evidence files: tests/gate0-account-ownership.test.mjs (7b1e2837eace3177c7b2e75e20856f65f6b05b95), tests/gate0-extended-ownership.test.mjs (38e86f6d5749e1f1bc142b2717dec7bfca9d6e6d), tests/gate0-member-owner-isolation.test.mjs (97409ad084822fcd4784c22194dde5f97d4cdcdd), tests/owner-bootstrap-runtime.test.mjs (076ba9d5771f5b06827b32b818bb3a0dfe928546), tests/owner-scope.test.mjs and tests/owner-admin-management.test.mjs.
 - Result: legacy Member A/B and wrong-role coverage is substantial in the PR32 candidate, but no valid-Admin target-ID test exists for /api/admin/wallet/adjust and no Koin-specific ownership test exists. PR32 remains draft/unmerged; production remains unchanged.
 - Updated AUTH_ISOLATION_AUDIT.md and QA_RELEASE_BASELINE.md. No source, test, workflow, migration, Worker or D1 changes were made.
+
+
+## Run 12 — 2026-12-12T01:32:03+07:00
+
+### Completed work
+- **G0-12-PKG-VERIFY:** Reopened the exact Library ZIP; SHA-256 matched 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; unzip -t passed; manifest verified 64/64 payload hashes and sizes.
+- **G0-12-IDENTITY-D1:** Refreshed main SHA 1f05f2d08072441ac14f5890cfcab4c39efcd66b, Worker v65/deployment/100% traffic, D1 biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; three SELECT-only production queries confirmed 22 migrations through 0022, no Koin tables, 1 Admin/3 Members, 0 Owner guard, 18 legacy wallets and zero legacy ledger/positions/deposits/withdrawals/exchanges/notifications. rows_written=0; changed_db=false.
+- **G0-12-OWNER-REBASE:** Created fix/gate0-owner-bootstrap-session-main-current and draft PR #40 on current main. Head 73852f7f9f6f8dc8a1bd81a4fee27fe6c670c7b0 passed CI #494 (48848098102): npm run check && npm test, 390/390; local D1 export restored into isolated SQLite: 19 tables, 22 migrations, 0 FK violations. Production deploy job skipped.
+- **G0-12-MOU-PUBLIC:** Added tests/gate0-mou-public-signing.test.mjs at commit c8ef8826cbdbabc9e05bddbb6815596c157b6bf9 on PR #40 for synthetic public MOU sign success, single-use and invalid-signature no-write cases. CI #495 (48848508488) is in progress at capture.
+- **G0-12-KOIN-UI-AUDIT:** Inspected PR #38 UI source and CI #470. Identified three obsolete test assertions and concrete candidate gaps: exact disclosure copy absent, separate stage-picker modal path, and stale Help FAQ. No candidate UI code was changed.
+
+### Files/branches and test results
+- Existing audit branch audit/gate0-v11: updated GATE0_BASELINE.md, DATABASE_LEDGER_MAP.md, AUTH_ISOLATION_AUDIT.md, QA_RELEASE_BASELINE.md, FRONTEND_ROUTE_MAP.md, OUTCOME_ADMIN_AUDIT.md, API_INVENTORY.md, PUBLIC_BASELINE.md, GATE0_DECISION.md, and this progress ledger.
+- QA branch fix/gate0-owner-bootstrap-session-main-current, draft PR #40: one source routing fix plus synthetic test suite and local restore workflow; no production deployment.
+- CI #494: PASS 390/390; local SQLite restore PASS. CI #495: PENDING at capture.
+- PR #37 CI #493: FAIL 1/329; PR #38 CI #470: FAIL 3 UI assertions.
+
+### Blockers / impact statement
+- Gate 0 remains NO-GO due Owner authorization/readiness, no production Koin API/schema, external consumers unknown, market contract incomplete, candidate outcome/UI failures, public visual diff partial, remote D1 restore and Worker rollback unverified.
+- Public pages: NOT CHANGED. Auth pages: NOT CHANGED. Production Worker: NOT CHANGED. Production D1 schema/data: NOT CHANGED. Balances, ledger, rounds, settlements, users, sessions and secret values: NOT CHANGED.
+
+### Next exact task
+- Inspect CI #495 for the synthetic positive MOU signing test. If green, record the result and keep public baseline PARTIAL until historical visual comparison is evidenced. Then continue Gate 0 with the remaining Admin/Owner valid-target and external-consumer inventory checks; do not open functional Koin work while the decision matrix remains NO-GO.
