@@ -294,3 +294,10 @@ After PR #32 run #48714344758 completed, a fresh read-only check confirmed:
 - PR #31 remains open/unmerged at 81f0b2817b06e65c951cbd7496e6364c9459ef5f and contains the pre-Gate-0 Koin implementation/migration candidate.
 
 No production Worker, D1 schema/data, users, sessions, wallets, ledger, rounds or settlements changed.
+
+
+## QA follow-up — 2026-12-11T05:36:04.707Z (2026-12-11 12:36:04 Asia/Jakarta)
+
+- Main SHA `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`, main CI run `48618574693`: SUCCESS.
+- PR #32 head `b24873b8e9f7fe01bd38d30684c1d49a8e33df07` includes `tests/gate0-member-owner-isolation.test.mjs`. Local Node syntax check passed. No GitHub Actions run was found for this new head at this timestamp; runtime test result remains BELUM DIKETAHUI. Previous run `48714344758` (384/384) belongs to prior head `415d8ac7c6d5d0add993fdc19d2d942e67b1ec19` only.
+- PR #34 runs `48712910123` / `48712910118` and PR #35 run `48716694429` concluded FAILURE. These branches include functional Koin changes and remain unmerged; no migration or production deploy occurred.
