@@ -171,3 +171,22 @@ test('Member profile updates bind the owner from the server session, not a clien
   assert.ok(auditWrite);
   assert.equal(auditWrite.args[1], users.a.id);
 });
+
+test('Member A cannot read Member B records by supplying a foreign user_id query parameter', async () => {
+  const DB = new MemberOwnershipD1();
+  const foreign = encodeURIComponent(users.b.id);
+  const [wallet, notifications, mous, positions] = await Promise.all([
+    app.fetch(request('/api/wallet?user_id=' + foreign, tokens.a), { DB }, {}),
+    app.fetch(request('/api/notifications?user_id=' + foreign, tokens.a), { DB }, {}),
+    app.fetch(request('/api/mous?user_id=' + foreign, tokens.a), { DB }, {}),
+    app.fetch(request('/api/trading/positions?user_id=' + foreign, tokens.a), { DB }, {})
+  ]);
+  assert.equal(wallet.status, 200);
+  assert.deepEqual((await wallet.json()).wallets.map(row => row.available_units), [100000]);
+  assert.equal(notifications.status, 200);
+  assert.deepEqual((await notifications.json()).items.map(row => row.id), ['notification-a']);
+  assert.equal(mous.status, 200);
+  assert.deepEqual((await mous.json()).documents.map(row => row.id), [mouIds.a]);
+  assert.equal(positions.status, 200);
+  assert.deepEqual((await positions.json()).positions.map(row => row.id), ['position-a']);
+});
