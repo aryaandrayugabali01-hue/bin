@@ -98,7 +98,7 @@ Audit source branch dan pembacaan D1 produksi dilakukan read-only pada 11 Desemb
 Ketentuan produk final:
 - Koin adalah poin game internal closed-loop non-cash.
 - Top Up ditunda; deposit uang, withdrawal, transfer, exchange, jual-beli dan cash-out Koin berada di luar lingkup.
-- Global adalah policy default semua akun. Per User aktif hanya override user target.
+- Global adalah policy default semua akun. Per User aktif hanya mengoverride target winrate user target; mode, batch size, dan jadwal tetap mengikuti Global.
 - Mode Winrate: PROBABILITY dan BATCH_QUOTA. Kuota batch Global dan setiap user override dihitung terpisah.
 - Hasil final hanya MENANG atau KALAH.
 - Kemenangan mengembalikan modal dan menambahkan nilai kemenangan; kekalahan menghilangkan seluruh modal.
@@ -257,7 +257,7 @@ Resolver server:
 4. Member menerima winrate efektif dan sumber policy GLOBAL/PER_USER sebelum konfirmasi.
 5. Client tidak boleh mengirim atau memaksa effective_winrate, scope, version, mode, batch ID, outcome atau faktor payout.
 
-Setiap ronde menyimpan snapshot immutable berupa scope, target winrate, policy version, mode, batch size bila relevan, batch ID bila Kuota Batch, serta outcome server yang telah ditentukan untuk ronde tersebut. Perubahan policy hanya berlaku pada ronde baru. Ronde yang telah diterima tetap memakai snapshot lama.
+Setiap ronde menyimpan snapshot immutable berupa scope, target winrate, policy version, Global policy version, Per User policy version bila ada, mode distribusi dan batch size dari konfigurasi Global, batch ID bila Kuota Batch, serta outcome server yang telah ditentukan untuk ronde tersebut. Per User hanya mengoverride target winrate; mode, batch size, dan jadwal mengikuti Global. Perubahan policy hanya berlaku pada ronde baru. Ronde yang telah diterima tetap memakai snapshot lama.
 
 ### 5.1 PROBABILITY
 
