@@ -612,3 +612,13 @@ This closes the source-root-cause and isolated regression-test portion of the Ow
 - Fresh production D1 aggregate SELECT: role counts remain 1 Admin and 3 Member users; `owner_guard` has 0 rows. No Owner identity is evidenced in production.
 - Draft PR #40 still contains the current-main-based Member-session bootstrap correction and synthetic regression coverage, but it is not merged or deployed. Its passing isolated tests do not establish a configured production Owner credential/bootstrap authority.
 - Production Owner identity, credential issuer, bootstrap authority and secret provisioning remain **BELUM DIKETAHUI / NO-GO**. No account, role, session, secret, public/auth page, Worker or D1 record was changed.
+
+## Run 17 — current-main Owner bootstrap reachability and QA candidate verification (2026-12-12T06:25:15+07:00)
+
+- Current main src/index.js blob 3404333204784e93bfa5aaba4bcc00dd12041dae selects biner_owner_session for all /api/owner/* routes, including /api/owner/bootstrap. The bootstrap handler is dispatched after requireUser. A Member session using biner_session is therefore rejected before the handler; an Owner session reaches the handler but is rejected as already initialized. This proves the current-main bootstrap path is unreachable for its intended Member caller.
+- PR #40 candidate changes only the bootstrap route's session selector to biner_session and creates a distinct Owner session after the guarded bootstrap. The synthetic runtime test covers success, separate cookie, wrong cookie, Admin rejection, invalid key, interrupted guard recovery and atomic rollback for failed audit/session inserts.
+- Production aggregate still shows 1 ACTIVE Admin, 3 ACTIVE Members and owner_guard=0. No Owner identity is established by this snapshot.
+- PR #40 also closes the legacy Admin wallet-adjust target-role gap in candidate code with a role check before idempotency and a role predicate inside the atomic wallet UPDATE. The SQLite regression covers Admin/Owner target rejection, Member success and a synthetic role-change race.
+- Candidate CI #534 passed 396/396 tests; this closes candidate regression evidence only. PR #40 remains draft/open/unmerged and production main still contains the defects.
+- The authorized production Owner identity, credential issuer and bootstrap-secret provisioning authority remain BELUM DIKETAHUI. Owner-specific secret values were not read; no production secret, account, role, session or owner_guard row was changed.
+- Koin-specific A/B isolation remains unavailable because production Koin APIs/tables do not exist. Legacy synthetic A/B tests are not Koin acceptance evidence.
