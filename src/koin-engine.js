@@ -4,7 +4,13 @@ const IDEMPOTENCY_TTL_MS = 5 * 60 * 1000;
 function apiJson(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'strict-origin-when-cross-origin',
+      'X-Frame-Options': 'DENY'
+    }
   });
 }
 
@@ -185,8 +191,10 @@ async function memberSummary(env, user) {
 
 async function memberHistory(env, user, url) {
   assertMember(user);
-  const limit = Math.min(100, Math.max(1, Number(url.searchParams.get('limit') || 30) || 30));
-  const offset = Math.min(10000, Math.max(0, Number(url.searchParams.get('offset') || 0) || 0));
+  const limitValue = Number(url.searchParams.get('limit') || 30);
+  const offsetValue = Number(url.searchParams.get('offset') || 0);
+  const limit = Math.min(100, Math.max(1, Number.isFinite(limitValue) ? Math.trunc(limitValue) : 30));
+  const offset = Math.min(10000, Math.max(0, Number.isFinite(offsetValue) ? Math.trunc(offsetValue) : 0));
   const result = await env.DB.prepare(
     'SELECT id,event_type,available_delta_minor,reserved_delta_minor,available_after_minor,reserved_after_minor,reference_type,reference_id,reason,created_at FROM coin_ledger WHERE user_id=? ORDER BY created_at DESC,id DESC LIMIT ? OFFSET ?'
   ).bind(user.id, limit, offset).all();
@@ -284,10 +292,10 @@ async function adminGetPolicy(env, url) {
   return apiJson({ ok: true, scope, target: { id: target.id, displayName: target.display_name, status: target.status, verified: Number(target.is_verified) === 1 }, versions: rows.results || [] });
 }
 
-async function savePolicy(env, user, request, modeOverride = null) {
+async function savePolicy(env, user, request) {
   assertAdmin(user);
   const body = await readBody(request);
-  const scope = String(body.scope || (modeOverride ? 'GLOBAL' : '')).toUpperCase();
+  const scope = String(body.scope || '').toUpperCase();
   if (!['GLOBAL','PER_USER'].includes(scope)) return apiFail('Scope harus GLOBAL atau PER_USER.', 400, 'INVALID_SCOPE');
   const targetUserId = scope === 'PER_USER' ? String(body.targetUserId || '').trim() : null;
   if (scope === 'PER_USER' && !targetUserId) return apiFail('Member target wajib dipilih.', 400, 'TARGET_REQUIRED');
@@ -433,6 +441,7 @@ export async function handleKoinApi(request, env, user) {
       if (path === '/api/admin/koin/winrate/pause' && method === 'POST') return await pauseGlobal(env, user, request);
       if (path === '/api/admin/koin/winrate/audit' && method === 'GET') {
         const scope = url.searchParams.get('scope');
+        if (scope && !['GLOBAL','PER_USER'].includes(String(scope).toUpperCase())) return apiFail('Scope audit tidak valid.', 400, 'INVALID_SCOPE');
         const result = scope
           ? await env.DB.prepare('SELECT * FROM winrate_policy_audit WHERE scope=? ORDER BY created_at DESC LIMIT 200').bind(String(scope).toUpperCase()).all()
           : await env.DB.prepare('SELECT * FROM winrate_policy_audit ORDER BY created_at DESC LIMIT 200').all();
