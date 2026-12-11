@@ -260,3 +260,8 @@ Gate 0 remains NO-GO. Next exact item: add isolated synthetic A/B ownership and 
 ## Screenshot SHA-256 closure — 2026-12-11T07:36:50+07:00
 
 Calculated cryptographic SHA-256 for the six public screenshots and three unauthenticated login-entry screenshots stored on PR #31. All decoded byte sizes matched the recorded capture sizes and Git blob IDs. Hashes are persisted in `PUBLIC_BASELINE.md`; screenshot-file hash requirement is now PASS for those nine files. Live HTTP status/header checks remain unverified: `curl` could not resolve either `biner.my.id` or `biner.premiumdigital-id.workers.dev` from this audit runtime. Legal desktop captures and full route/asset coverage remain open.
+
+
+## Recovery capability inspection — 2026-12-11T07:39:18+07:00
+
+Read-only Cloudflare API inspection established D1 `version=production`, database creation time `2026-12-08T16:39:40.339Z`, current bookmark and a historical bookmark for `2026-12-10T23:00:00Z`. No production restore/export was run. Official Cloudflare docs state 7-day Time Travel retention on Free and 30-day on Paid; account plan is not verified. Worker `biner` has 64 versions and a previous deployment record for version 63; no rollback drill was run. D1 restore and Worker rollback remain operationally untested.
