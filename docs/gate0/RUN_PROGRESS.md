@@ -1548,3 +1548,8 @@ Public/auth pages: unchanged. Production Worker/version/traffic: unchanged. Prod
 - Inspected the persisted active-v65 evidence bundle and decoded the two stored Chrome 152 / 390×844 home screenshots through the repository evidence. The existing v65 probe records 38 URLs (37 HTTP 200; one expected synthetic invalid-MOU 404) and all 22 static assets HTTP 200. Current home screenshot metadata ties Worker v65 and deployment `96b26110-9432-4d9d-915b-2e7193fd9c54` to the capture.
 - Manual side-by-side review: header, hero, market cards and lower-card structure are consistent; award ticker position differs due dynamic/animated content. This is current-state review only; the older capture lacks explicit Worker-version metadata and no approved historical release image exists, so no pixel-diff/SSIM is claimed.
 - Public baseline is therefore PARTIAL for historical same-route comparison and authenticated/positive-MOU proof, not because no screenshot/HTTP evidence exists. Run 13's web/curl DNS failure prevented a fresh repeat only.
+
+### Run 13 final decision reconciliation
+
+- Reconciled the latest Gate 0 matrix public row to the persisted evidence: active-v65 38-URL/22-asset smoke and Chrome 152/DPR 1 screenshots are present; historical approved-release visual diff, authenticated Admin/Owner session proof, and production positive-MOU flow remain unverified. The synthetic positive-MOU regression is separately proven by PR #40 CI #495.
+- Latest decision-document correction commit: `e60619cf0ab9efee91a6cc12c34929e3fbd0d54f`. Overall Gate 0 remains NO-GO due the independent Owner, external-consumer, API contract, Koin/market, and operational recovery blockers.
