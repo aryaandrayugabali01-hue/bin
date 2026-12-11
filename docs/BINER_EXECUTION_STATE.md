@@ -60,7 +60,7 @@ The scoped decision addendum is recorded as `docs/BINER_KOIN_ENGINE_ADDENDUM_202
 | Persistent execution workflow | DONE | Commit `e11a6a5e5370b452828a695d638af722f05c9adf`; five files verified on main; GitHub Actions run #432 validation and Worker deployment succeeded. |
 | Gate 0 baseline and dependency map | IN PROGRESS | Initial live/source map recorded in `docs/GATE0_DEPENDENCY_MAP_2026-12-11.md` (branch commit `fab09358f5ab40109dcde8536a45cbedbc74abd4`). Public live HTTP/screenshot, full resource A/B tests, restore/rollback drill, and remaining security acceptance are still open. |
 | Koin valuation and Admin manual credit specification | DONE FOR DOCUMENTATION | Addendum `docs/BINER_KOIN_ENGINE_ADDENDUM_2026-12-11.md` committed and precision wording aligned with ROUND_UP to 0.01; implementation and acceptance tests not started. |
-| Koin backend technical design | DESIGN READY FOR IMPLEMENTATION REVIEW | `docs/KOIN_BACKEND_TECHNICAL_DESIGN_2026-12-11.md` (latest content commit `a1a016eab6b7233eb729bd758633c9ffb8f4ad84`); no migration or application code yet. |\n| Koin provisioning, balance, reservation, ledger, recovery | NOT STARTED / NOT VERIFIED | Implement only on local D1 after obtaining a local source checkout; initial allocation amount/trigger remains **belum diketahui**. |
+| Koin backend technical design | DESIGN READY FOR IMPLEMENTATION REVIEW | `docs/KOIN_BACKEND_TECHNICAL_DESIGN_2026-12-11.md` (latest content commit `897d3059b72c93ddb005f245a0eee25d3f491b30`); Per User is restricted to target winrate only, while distribution mode, batch size and schedule inherit Global; legacy chart/duration/group preview controls are explicitly non-contract and must be removed from the final UI. No migration or application code yet. |\n| Koin provisioning, balance, reservation, ledger, recovery | NOT STARTED / NOT VERIFIED | Implement only on local D1 after obtaining a local source checkout; initial allocation amount/trigger remains **belum diketahui**. |
 | Admin Winrate Global / Per User backend | NOT STARTED / NOT VERIFIED | Preview UI exists; no persisted policy resolver, scheduling, pause, quota allocator, immutable version snapshot, or Admin policy API found. |
 | Outcome engine and regression invariants | NOT STARTED / NOT VERIFIED | Implement server-authoritative MENANG/KALAH, independent payout factor, secure random selection, immutable snapshot, idempotent settlement, recovery, and A/B isolation tests. |
 | Public pages and authentication regression | IN PROGRESS | Source ownership/route map recorded. No live browser screenshots/HTTP smoke or full A/B ownership matrix were obtained in this session. Preserve public pages. |
@@ -110,3 +110,12 @@ For schema work, verify the local D1 schema and migration history first. Remote 
 |---|---|---|
 | 2026-12-11 | Added detailed Koin backend technical design | `docs/KOIN_BACKEND_TECHNICAL_DESIGN_2026-12-11.md`; latest content commit `a1a016eab6b7233eb729bd758633c9ffb8f4ad84`; design ready for implementation review, not implemented |
 | 2026-12-11 | Corrected precision requirement in Admin credit addendum | `docs/BINER_KOIN_ENGINE_ADDENDUM_2026-12-11.md`; positive input is normalized ROUND_UP to 0.01 in line with package invariant |
+
+
+## 11. Specification reconciliation
+
+| Date | Finding | Resolution |
+|---|---|---|
+| 2026-12-11 | Final Admin Winrate spec says Per User overrides only target winrate; mode, batch size, and schedule inherit Global | Technical design updated; no independent Per User mode/batch/schedule policy fields |
+| 2026-12-11 | Current legacy Admin preview exposes chart, duration, and player-group scopes | Marked as prototype leftovers; exclude from final UI/API and update their old UI tests when implementation begins |
+| 2026-12-11 | Package requires record of batch rounding remainder but does not define carry-forward semantics | Carry-forward remains a candidate requiring explicit acceptance; no silent assumption in release |
