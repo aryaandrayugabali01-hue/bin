@@ -737,3 +737,14 @@ Verified the complete audit branch tree: no `baseline/` directory or production 
 - **Remaining:** terms desktop and matching home desktop at same settings; underlying Chromium build unknown; paired visual diff not run.
 - **Production change statement:** none. Screenshot capture was read-only; main, Worker, D1, public/auth source, balances, ledger, rounds, settlements and users unchanged.
 - **Next exact task:** capture terms and home desktop with identical viewport/UA/DPR, then run visual comparison; after public baseline closes, continue API contract inventory.
+
+## Execution run — G0-04 public/auth/Member API contract source pass — 2026-12-11T13:15:00+07:00 (Asia/Jakarta; source inspection)
+
+- **Task ID:** `G0-04-API-CONTRACT-PUBLIC-AUTH-MEMBER`.
+- **Source:** main `src/index.js` SHA `3404333204784e93bfa5aaba4bcc00dd12041dae`; inspected lines 63–81, 289–349, 542–607, 905–1491, 2019–2093. Frontend caller `src/ui.js` SHA `69928dc7dc539207d15e042b90d11c15574256d0`, helper line 3378 and API call sites.
+- **Contract details recorded:** public health/config/market; Member registration/login/logout/me; Admin/Owner login; profile/password; wallet/transactions; MOU/notifications; deposits/withdrawals/exchange; positions/trading; Dipay invoice/status/callback; validation, response envelopes, error codes, idempotency and rate limits.
+- **Security findings:** no explicit CORS allow headers or OPTIONS handler; auth lockout 8 failures/15 minutes; trade-open 30/user/60 seconds; public MOU signature is unauthenticated D1 write with PII and no explicit rate limit/idempotency; current UI uses same-origin credentials.
+- **Product mismatch:** current main/UI still exposes IDR deposit/withdrawal/exchange/Dipay QRIS and legacy asset trading; Koin handlers have no `/api/koin/*` calls. These remain source findings only; no production routes changed.
+- **Files updated:** `API_INVENTORY.md`, `FRONTEND_ROUTE_MAP.md`, `GATE0_DECISION.md`, `RUN_PROGRESS.md`.
+- **Tests:** source-level inspection only; no production write requests, no DDL/DML, no migration. Existing CI #48726702692 remains 389/389 success.
+- **Next exact Gate 0 task:** complete public visual baseline (terms desktop/home desktop, matching viewport/DPR and diff), then finish Admin/Owner endpoint contract matrix and external consumer inventory. Gate 0 remains NO-GO.
