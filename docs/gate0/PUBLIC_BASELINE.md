@@ -213,3 +213,23 @@ Source correlation on main: `src/index.js:1734` creates and returns a public `sh
 ## Correction: `/mou/:uuid` is a valid Worker route — 2026-12-11T05:41:04.060Z (2026-12-11 12:41:04 Asia/Jakarta)
 
 An earlier audit note incorrectly concluded that `/mou/:uuid` had no route resolver because the search inspected `src/ui.js`/literal path strings but missed the server-side regular-expression handler. That conclusion is withdrawn. Current `src/index.js` around line 2038 contains `const mouPage = pagePath.match(/^\\/mou\\/([0-9a-f-]{36})$/i)` and loads `mou_documents` by the bearer UUID; PENDING_SIGNATURE and SIGNED documents return HTML, inactive documents return 410, and missing IDs return `MOU_NOT_FOUND` 404. `tests/mou-workflow.test.mjs:64` also asserts the server route exists. The synthetic UUID returned 404 because the production `mou_documents` table currently has 0 rows (SELECT count only; rows_written=0, changed_db=false). This is expected no-record behavior, not a proven route regression. The public MOU route remains in the route inventory; positive live rendering is BELUM DIKETAHUI because no production MOU row exists. No code or data was changed.
+
+
+## Current public route and asset ownership map — 2026-12-11T05:44:04.000Z (2026-12-11 12:44:04 Asia/Jakarta)
+
+Current main commit: `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`.
+
+| Public route/resource | Source owner | Current evidence |
+|---|---|---|
+| `/`, `/index.html`, `/admin`, `/owner`, `/admin/login`, `/owner/login` | `APP_HTML` from `src/ui.js`; shared public header/footer from `src/public-shell.js` | Browser Rendering GET: `/` 200, `/admin` 200, `/owner` 200. Other listed aliases are source-routed; live status not yet separately captured. |
+| `/?auth=login`, `/?auth=register` | `src/ui.js` `isPublicLandingRoute()` + `authView()` | Public landing links and 13-test source regression suite verify these entry links. |
+| `/privacy`, `/privacy-policy` | `renderLegalPage('privacy')` in `src/legal-pages.js` | `/privacy` Browser Rendering GET 200; script-src none CSP, no-store. Alias source-routed. |
+| `/terms`, `/terms-of-service` | `renderLegalPage('terms')` in `src/legal-pages.js` | `/terms` Browser Rendering GET 200 from prior live check; alias source-routed. |
+| `/mou/:uuid` | `src/index.js` bearer route + `src/mou-template.js` | Source handler exists; synthetic UUID returned expected 404 because production `mou_documents` count is 0. Positive live page not available without a record. |
+| `/manifest.webmanifest` | `MANIFEST` constant in `src/index.js` | Source returns application/manifest+json; live status not separately captured. |
+| `/favicon.svg` | `src/index.js` redirect to `/brand/biner-favicon.webp` | Source 301 redirect; live status not separately captured. |
+| `/brand/*`, `/coins/*`, `/hero/*`, `/run-block/assets/*` | `src/static-assets-brand.js`, `src/static-assets-core.js`, `src/static-assets-extra.js` | 22 embedded assets: 5 brand, 6 coin, 9 hero/run-block. Source map hashes below; live asset smoke not separately captured this run. |
+
+Source ownership hashes: `src/ui.js` `69928dc7dc539207d15e042b90d11c15574256d0`; `src/public-shell.js` `6434c250fd31318fcda08d19b8545d2073522eec`; `src/legal-pages.js` `83f212262ac46d6ccbe3fa48a3a26c7503663d6c`; `src/mou-template.js` `d2d9c9a76749d58d5f04aab6c5924144733cbbe1`; `src/static-assets-brand.js` `1ae4a61cbf8c526575f171e942a1ca11b60cb463`; `src/static-assets-core.js` `31d00596ac6efe372c19497bba5f297c1137196f`; `src/static-assets-extra.js` `fd11281d511e001c9126ba3f2481175a97f1cb86`.
+`tests/public-landing-regression.test.mjs` (`3ed98db4ac4b7df3a7d84fccfbbf0fcd6b15301e`) contains 13 source-level regression tests for landing structure/copy, artwork, live ticker binding (no hardcoded quotes), auth CTA routes, responsive styles, legal header/footer, no-store behavior, Run Block and footer copy. It is not an HTTP smoke test. PR #32 CI #48721532940 passed the test step. The public page currently describes digital-asset trading, multi-asset wallet and Long/Short; these approved pages remain frozen per owner direction, and that content is recorded as a product-scope risk, not changed.
+Production `system_control.is_paused` SELECT returned 0 (`rows_written=0`, `changed_db=false`), so the blank maintenance-shell branch is not active during this baseline.
