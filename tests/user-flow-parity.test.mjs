@@ -90,5 +90,5 @@ test('MOU and public landing resources remain part of the authenticated and publ
   assert.ok(worker.includes("pagePath === '/privacy'"));
   assert.ok(worker.includes("pagePath === '/terms'"));
   assert.ok(ui.includes('admin-mou-form'));
-  assert.ok(worker.includes('/api/public/mous/'));
+  assert.ok(worker.includes("path === '/api/admin/mous'"));
 });
