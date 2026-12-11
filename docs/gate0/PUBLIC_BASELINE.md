@@ -561,7 +561,7 @@ All captures were requested from the live domain through Cloudflare Browser Rend
 
 To reconstruct a raw JPEG from a persisted evidence file, decode its base64 content (for example, `base64 -d file.jpeg.base64 > file.jpeg`). The JPEG dimensions and decoded byte lengths were checked from the stored files after commit.
 
-The earlier mobile Terms capture remains recorded above (390×844, 38,679 bytes, SHA-256 `5a0b8453bbc7a805b94e7a5229a5fea81aca8eaec976d176e1e30020577ad`); it used the prior Chrome 131 User-Agent override and is not represented as a Chrome 152 capture. A fresh Chrome 152 mobile Terms capture and a fresh content/status inspection were rate-limited by Cloudflare (HTTP 429); no new status is inferred from those failed requests.
+The earlier mobile Terms capture remains recorded above (390×844, 38,679 bytes, SHA-256 `5a0b8453bbc7a805b94e7a5229a5fea81aca8eaec976d176701e1e30020577ad`); it used the prior Chrome 131 User-Agent override and is not represented as a Chrome 152 capture. A fresh Chrome 152 mobile Terms capture and a fresh content/status inspection were rate-limited by Cloudflare (HTTP 429); no new status is inferred from those failed requests.
 
 ### Comparison method and remaining gap
 - Desktop Home and Terms are captured at the same 1440×1000 CSS viewport and DPR 1; mobile Home is 390×844 at DPR 1.
