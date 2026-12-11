@@ -68,7 +68,7 @@ test('ADMIN_WINRATE outcome uses the server ticket and creates display-only one-
   });
   assert.equal(lossDown.syntheticClosingTicks, 100003);
   assert.throws(() => resolveAdminWinrateRound({
-    targetBps: 10001, ticket: 0, direction: 'NAIK', entryTicks: 100000, tickSizeTicks: 1
+    targetBps: 10001, ticket: 0, policyEffectiveAtExpiry: true, direction: 'NAIK', entryTicks: 100000, tickSizeTicks: 1
   }), { code: 'INVALID_WINRATE' });
 });
 
