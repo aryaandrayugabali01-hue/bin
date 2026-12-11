@@ -178,3 +178,19 @@ The previous #344 assertion-only failure was corrected; #346 is the authoritativ
 ## Screenshot hash completion — 2026-12-11T07:36:50+07:00
 
 Cryptographic SHA-256 has been calculated for all six public captures and all three unauthenticated login-entry captures stored in PR #31. Exact file sizes match the capture README; the values are recorded in `PUBLIC_BASELINE.md`. This closes the screenshot-file SHA-256 requirement for those nine images. It does not close live external HTTP response capture, desktop legal-page screenshots, or full public route/asset coverage.
+
+
+## D1 Time Travel and Worker rollback inventory — 2026-12-11T07:39:18+07:00
+
+**D1**
+- Production database metadata: `version=production`, created `2026-12-08T16:39:40.339Z`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Read-only Time Travel bookmark lookup succeeded for the current state: `00000170-00000000-0000513e-719c9a54a3fd0f115d5ac66e4a76cfef`.
+- Read-only historical bookmark lookup succeeded for `2026-12-10T23:00:00Z`: `00000130-00000006-0000513d-c03baa30539221e9744a635fab929e61`.
+- Historical lookups before database creation returned Cloudflare API error 7500; this does not establish retention duration. Database creation date is 8 December, so older timestamps precede the database.
+- Cloudflare's official D1 Time Travel documentation states Time Travel is always on, with a retention window of 7 days on Workers Free and 30 days on Workers Paid. The account plan/actual configured retention was not established here. See [Time Travel and backups](https://developers.cloudflare.com/d1/reference/time-travel/) and [Get D1 database bookmark API](https://developers.cloudflare.com/api/d1/time-travel/methods/get-bookmark/).
+- The restore API is documented and available, but restore is destructive. No production restore or export was run. A restore drill remains **NOT TESTED**. See [Restore D1 Database API](https://developers.cloudflare.com/api/d1/time-travel/methods/restore/).
+
+**Worker**
+- Cloudflare reports 64 existing versions for Worker `biner`; current version 64 is 100% deployed.
+- Previous deployment record exists for version 63 (deployment `e40de573-1cc8-4da0-931d-8e71c96ea512`).
+- This establishes version history and a previous deployment candidate, not a proven rollback procedure. No production rollback was executed; rollback drill remains **NOT TESTED**.
