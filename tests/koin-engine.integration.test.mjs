@@ -96,6 +96,9 @@ test('Koin engine D1-local integration: reservation, snapshot, settlement, batch
   runD1("UPDATE idempotency_requests SET status='PROCESSING',response_json=NULL,completed_at=NULL WHERE user_id="+quote(ids.owner)+" AND operation='koin-owner-allocation' AND idempotency_key='owner-allocation-player-a-001';");
   const allocARecovered=await call('/api/owner/koin/allocate',{cookie:cookies.owner,method:'POST',idem:'owner-allocation-player-a-001',body:{userId:ids.a,amount:'1000.00',reason:'Seed Koin internal test allocation for player A.'}});
   assertOk(allocARecovered);assert.equal(allocARecovered.data.account.total,1000,'Owner recovery after committed allocation does not double-credit');
+  const ownerDirectory=await call('/api/owner/koin/accounts',{cookie:cookies.owner});assertOk(ownerDirectory);
+  assert.ok(ownerDirectory.data.accounts.some(x=>x.userId===ids.a));
+  assert.ok(!ownerDirectory.data.accounts.some(x=>x.userId===ids.unverified),'Owner directory excludes unverified users');
 
   const unverifiedAllocation = await call('/api/owner/koin/allocate', { cookie: cookies.owner, method: 'POST', idem: 'owner-allocation-unverified-01', body: { userId: ids.unverified, amount: '10', reason: 'Reject allocation to unverified player.' } });
   assert.equal(unverifiedAllocation.status,404,'Owner cannot allocate Koin to an unverified player');
@@ -246,6 +249,7 @@ test('Koin engine D1-local integration: reservation, snapshot, settlement, batch
   assert.equal(adminSummary.data.metrics.batches.assigned,20);
   assert.equal(adminSummary.data.metrics.batches.winsAssigned,12);
   assert.equal(adminSummary.data.metrics.batches.roundingRemainder,100,'both 55% × 10 batches persist a 50-point remainder');
+  assert.equal(adminSummary.data.effectivePolicy.targetWinrate,55);
   const createPartialBatch=async(userCookie,prefix,symbol)=>{const rows=[];for(let i=0;i<3;i++)rows.push(await call('/api/koin/rounds',{cookie:userCookie,method:'POST',idem:prefix+'-round-'+String(i+1).padStart(2,'0')+'-key',body:{symbol,direction:i%2?'TURUN':'NAIK',amount:'1',durationSeconds:1}}));return rows;};
   const [partialA,partialB]=await Promise.all([createPartialBatch(cookies.a,'member-a-partial','BTC/USDT'),createPartialBatch(cookies.b,'member-b-partial','ETH/USDT')]);
   partialA.forEach(r=>assertOk(r,201));partialB.forEach(r=>assertOk(r,201));
@@ -265,6 +269,7 @@ test('Koin engine D1-local integration: reservation, snapshot, settlement, batch
   });
   assert.equal(blocked.status,503);
   assert.equal(blocked.data.error.code,'GLOBAL_POLICY_UNAVAILABLE','Global pause overrides Per User policy');
+  const pausedSummary=await call('/api/admin/winrate',{cookie:cookies.admin});assertOk(pausedSummary);assert.equal(pausedSummary.data.effectivePolicy,null,'disabled Global policy has no effective version');
   await delay(1250);await call('/api/koin/account',{cookie:cookies.a});await call('/api/koin/account',{cookie:cookies.b});
   const partialResults=await Promise.all([...partialA.map(r=>call('/api/koin/rounds/'+r.data.round.id,{cookie:cookies.a})),...partialB.map(r=>call('/api/koin/rounds/'+r.data.round.id,{cookie:cookies.b}))]);
   partialResults.forEach(r=>assertOk(r));
@@ -273,6 +278,7 @@ test('Koin engine D1-local integration: reservation, snapshot, settlement, batch
   const userList=await call('/api/admin/winrate/users',{cookie:cookies.admin});
   assertOk(userList);
   assert.ok(userList.data.users.some(u=>u.id===ids.a&&Number(u.koin_available_cents)>=0));
+  assert.ok(!userList.data.users.some(u=>u.id===ids.unverified),'Admin Winrate directory excludes unverified users');
   const audit=await call('/api/admin/winrate/audit',{cookie:cookies.admin});
   assertOk(audit); assert.ok(audit.data.logs.length>=4);
   const analytics=await call('/api/admin/winrate/analytics',{cookie:cookies.admin});
