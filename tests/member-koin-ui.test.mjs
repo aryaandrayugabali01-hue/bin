@@ -41,7 +41,8 @@ test('Koin Member screens preserve the non-cash boundary and do not show legacy 
   const screens=blockBetween(ui,'function memberKoinHeader(','function render(){');
   assert.match(screens,/KOIN INTERNAL · CLOSED-LOOP NON-TUNAI/);
   assert.match(screens,/Koin tidak dapat dibeli dengan uang, dijual, ditarik, ditransfer, diperjualbelikan, atau ditukar menjadi uang maupun manfaat bernilai ekonomi/);
-  assert.match(screens,/Data Koin untuk akun ini belum tersedia/);
+  assert.match(screens,/function memberKoinDataNotice\(\)/);
+  assert.match(screens,/DATA KOIN BELUM LENGKAP/);
   assert.match(blockBetween(ui,'async function loadMemberKoinData','function nav(){'),/api\('\/api\/koin\/summary'\)/);
   assert.match(blockBetween(ui,'async function loadMemberKoinData','function nav(){'),/api\('\/api\/koin\/history\?limit=100'\)/);
 });
@@ -53,7 +54,9 @@ test('Arena shows approved duration choices and keeps round start fail-closed un
   assert.match(arena,/data-koin-preview/);
   assert.match(arena,/data-koin-direction="up"/);
   assert.match(arena,/data-koin-direction="down"/);
-  for (const seconds of [15,30,45,60,300]) assert.ok(arena.includes('data-koin-duration="'+seconds+'"'),'missing duration '+seconds);
+  assert.match(arena,/const durationOptions=\[15,30,45,60,300\]/);
+  assert.match(arena,/data-koin-duration=/);
+  assert.match(arena,/selectedDurationSeconds===seconds/);
   assert.match(arena,/HYBRID_5M/);
   assert.match(arena,/100\.00 sampai 50,000\.00 Koin/);
   assert.match(modal,/role="dialog" aria-modal="true"/);
