@@ -351,3 +351,7 @@ Recovery note: current `system_control.is_paused=0` by SELECT-only query. No pro
 - PRs #33, #34 and #35 are open/unmerged Koin implementation branches. Their Koin migration/backend/UI diffs are not active production evidence and are not merged to main.
 - Production Worker remains version 64 at 100%; D1 remains at 22 migrations. No production rollback/restore drill was performed. Local isolated restore passed; production restore/retention and Worker rollback rehearsal remain BELUM DIKETAHUI.
 - `package.json` on main exposes `source:pack`, `source:restore`, `dev`, `deploy`, `db:local`, `db:remote`, `test`, `check`; no separate `build`, `lint` or `typecheck` script exists.
+
+## Production static-asset probe — PR #32 — 2026-12-11T12:56:50+07:00 (Asia/Jakarta; run start)
+
+Added tests-only file `tests/gate0-public-assets-http.test.mjs` to PR #32 head `c2bf618aa51622722ba7128e2c3fd91876774e78`. GitHub Actions run [#48725845900](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48725845900) completed SUCCESS: **389/389 tests passed, 0 failed**. The new read-only test verified all 22 current main embedded asset paths returned HTTP 200, the expected `image/webp` or `image/svg+xml` content type, and a non-empty body. It runs only on GitHub Actions and sends GET requests only. Existing local D1 migration/export/isolated restore steps also passed; production deployment was skipped. PR #32 remains draft/open/unmerged.
