@@ -1076,3 +1076,7 @@ The audit branch already contains a persisted active-v65 38-URL GET smoke artifa
 **Decision: GATE 0 NO-GO.** No functional round, outcome, balance, ledger, provisioning, schema migration or production release is authorized. Continue with the next independent Gate 0 evidence item: close the historical public-baseline comparison and external API consumer inventory while preserving the existing production baseline.
 
 Change boundary: public/auth pages unchanged; production Worker unchanged; production D1 unchanged; balances, ledger, rounds, settlements, users, sessions and secrets unchanged. Production D1 queries were SELECT-only with `rows_written=0` and `changed_db=false`.
+
+### Run 14 continuation — external API consumer evidence
+
+Owner-scoped GitHub code search returned no indexed references to the BINER custom domain or workers.dev hostname outside the BINER repository. An exact-path match for `/api/admin/wallet/adjust` exists in the separate `nexus` repository, but its Wrangler config points to Worker `nexus`, domain `nexustrade.web.id`, and D1 `nexustrade-db`; it is not evidence of a BINER API consumer. This narrows the repository-search result but does not establish all external callers. External consumer ownership remains **BELUM DIKETAHUI**; API row stays NO-GO.
