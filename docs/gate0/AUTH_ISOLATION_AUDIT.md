@@ -503,3 +503,9 @@ The ZIP does not designate which existing Member is authorized to become Owner o
 - PR #32 (`fix/gate0-owner-bootstrap-session`, head `75a876b441066315fc9888851befc3e987bce461`) has a successful historical CI run #426, but remains draft and its recorded base SHA is `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`, older than current main `1f05f2d08072441ac14f5890cfcab4c39efcd66b`. Its test evidence does not configure the production Owner secret or create an Owner user.
 - Owner readiness therefore remains NO-GO. Do not infer that a passing isolated bootstrap test establishes a production Owner identity.
 - No production user, session, role, secret or guard row was changed.
+
+## Run 9 supplemental role snapshot (2026-12-11T22:31:20+07:00)
+
+- Fresh read-only aggregate confirms 1 ACTIVE Admin, 3 ACTIVE Member users, and no Owner role; `owner_guard` remains empty.
+- Legacy wallet rows are 3 per asset (BTC, ETH, HT, IDR, TEST, USDT); available and locked aggregates are zero for every asset.
+- This aggregate does not substitute for account A/B resource-ID tampering tests. Owner readiness remains unproven because the live Worker lacks the Owner credential/bootstrap secret names.
