@@ -175,3 +175,20 @@ Dengan bukti ini provider chart yang ada belum layak menjadi sumber settlement H
 - Durable Object Alarms permit millisecond scheduled timestamps and at-least-once execution, but Cloudflare documents possible delays up to one minute during maintenance/failover and retry backoff starting at 2 seconds. It is a candidate wake-up scheduler, not a guaranteed 1-second SLA. <https://developers.cloudflare.com/durable-objects/api/alarms/>
 - Queues support retries and a DLQ after consumer retries, but delivery is at-least-once and message `delaySeconds` uses integer seconds. The consumer must be idempotent; Queue is a retry/DLQ path, not a millisecond timer. <https://developers.cloudflare.com/queues/configuration/batching-retries/> <https://developers.cloudflare.com/queues/configuration/dead-letter-queues/> <https://developers.cloudflare.com/queues/configuration/javascript-apis/>
 - No Durable Object/Queue resource or binding was created. The exact expiry contract must measure actual processing delay and route delayed/stale outcomes to the approved technical recovery/refund path; no hard real-time guarantee is claimed.
+
+
+### 12.6 Implementation remediation — current tested checkpoint
+
+**Head sebelum sinkronisasi checkpoint:** `3c4e36cc920b0f796efacbbbd25df1b40894771f`  
+**CI:** run `48876325321`, validate job `150305901635`: **400 passed / 0 failed**. Deploy job `150306337881`: skipped.
+
+Perubahan yang sudah dilakukan:
+- Tambah `src/koin-round-rules.js` dengan durasi 15s, 30s, 45s, 60s, 300s; stake minor unit 10,000 sampai 5,000,000; helper ADMIN_WINRATE dan HYBRID_5M berbasis integer ticks; dan guard policy effective-at-expiry.
+- `src/koin-engine.js` kini memvalidasi durasi/stake dan menghentikan request round sebelum membuka idempotency/reservation. 15–60 detik mendapat `ROUND_ENGINE_NOT_READY`; 5 menit mendapat `HYBRID_5M_FEED_NOT_READY`; nominal/durasi di luar aturan ditolak 400.
+- Migration `0023_koin_engine.sql` membatasi stake dan durasi melalui CHECK constraint D1.
+- UI Member menampilkan opsi durasi resmi dan batas stake. Opsi 5m disabled ketika feed belum tervalidasi; aksi mulai ronde disabled sampai resolver expiry, recovery, dan house ledger tersedia. Pembacaan summary/round/history/policy tetap memakai API server.
+- Acceptance tests diperbarui, termasuk 400 tes seluruh repository lulus di run terbaru.
+
+**Batas penting:** helper resolver baru diuji secara unit, tetapi belum terhubung ke `settleRound`. Kode settlement saat ini masih menyelesaikan outcome yang sudah disiapkan saat round dibuka. House/treasury double-entry, state `PENDING_SETTLEMENT`/DLQ, `VOID_REFUNDED` persistence/refund, historical exact-expiry tick provider, instrument pip/tick mapping, dan recovery terukur tetap belum selesai.
+
+Akibatnya status operasional tidak berubah: **GATE 0 NO-GO**. PR #38 tetap draft dan tidak digabung. Tidak ada deployment Worker produksi, remote D1 migration, perubahan secret, data produksi, atau resource baru.
