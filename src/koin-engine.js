@@ -335,8 +335,10 @@ async function createPolicy(db, actor, body, request, at) {
   const reason = String(body.reason || '').trim().slice(0, 240);
   if (reason.length < 5) return problem('Alasan perubahan wajib minimal 5 karakter.', 400, 'POLICY_REASON_REQUIRED');
   const targetWinrateBp = parseWinrateBasisPoints(body.targetWinrate);
-  let effectiveAt = normalizeTimestamp(body.effectiveAt, at);
-  let expiresAt = body.expiresAt ? normalizeTimestamp(body.expiresAt, null) : null;
+  const requestedEffectiveAt = body.effectiveAt ? normalizeTimestamp(body.effectiveAt, null) : null;
+  const requestedExpiresAt = body.expiresAt ? normalizeTimestamp(body.expiresAt, null) : null;
+  let effectiveAt = requestedEffectiveAt || at;
+  let expiresAt = requestedExpiresAt;
   if (expiresAt && Date.parse(expiresAt) <= Date.parse(effectiveAt)) return problem('Waktu akhir harus setelah waktu efektif.', 400, 'INVALID_POLICY_SCHEDULE');
   let targetUserId = null, mode = null, batchSize = null, paused = 0, status = String(body.status || 'ACTIVE').toUpperCase();
   if (!['ACTIVE','INACTIVE'].includes(status)) return problem('Status policy tidak valid.', 400, 'INVALID_POLICY_STATUS');
@@ -356,7 +358,7 @@ async function createPolicy(db, actor, body, request, at) {
     effectiveAt = at;
     expiresAt = null;
   }
-  const requestPayload = { scope, targetUserId, targetWinrateBp, mode, batchSize, status, paused, effectiveAt, expiresAt, reason };
+  const requestPayload = { scope, targetUserId, targetWinrateBp, mode, batchSize, status, paused, effectiveAt: requestedEffectiveAt, expiresAt: scope === 'PER_USER' ? null : requestedExpiresAt, reason };
   const requestHash = await requestDigest(requestPayload);
   const replay = await db.prepare('SELECT * FROM koin_policy_versions WHERE created_by=? AND idempotency_key=? LIMIT 1').bind(actor.id, idempotencyKey).first();
   if (replay) {
@@ -376,7 +378,7 @@ async function createPolicy(db, actor, body, request, at) {
     : status === 'ACTIVE' ? 'POLICY_ENABLED' : 'POLICY_DISABLED';
   const beforeJson = prior ? JSON.stringify(serializePolicy(prior)) : null;
   const afterJson = JSON.stringify(serializePolicy(row));
-  const requestId = request.headers.get('x-request-id') || request.headers.get('cf-ray') || null;
+  const requestId = request.headers.get('x-request-id') || request.headers.get('cf-ray') || idempotencyKey;
   const insertPolicy = db.prepare("INSERT INTO koin_policy_versions(id,scope,target_user_id,version,target_winrate_bp,distribution_mode,batch_size,status,is_paused,effective_at,expires_at,created_by,reason,idempotency_key,request_hash,created_at) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,? WHERE (SELECT COALESCE(MAX(version),0) FROM koin_policy_versions WHERE scope=? AND COALESCE(target_user_id,'')=COALESCE(?,''))=?")
     .bind(row.id,scope,targetUserId,version,targetWinrateBp,mode,batchSize,status,paused,effectiveAt,expiresAt,actor.id,reason,idempotencyKey,requestHash,at,scope,targetUserId,version-1);
   const insertAudit = db.prepare('INSERT INTO koin_policy_audit(id,policy_id,actor_user_id,actor_role,scope,target_user_id,action,before_json,after_json,reason,effective_at,policy_version,request_id,created_at) SELECT ?,?,? ,\'admin\',?,?,?,?,?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM koin_policy_versions WHERE id=?)')
