@@ -249,6 +249,7 @@ async function policyUpdate(env,user,request,scope,targetUserId,body){
   const enabled=scope==='GLOBAL'?!(body.paused===true||body.enabled===false):(body.enabled!==false&&body.active!==false);
   const now=nowIso();let startsAt=now,endsAt=null;
   try{startsAt=body.startsAt?new Date(body.startsAt).toISOString():now;endsAt=body.endsAt?new Date(body.endsAt).toISOString():null;}catch{return fail('Jadwal policy tidak valid.',400,'INVALID_POLICY_SCHEDULE');}
+  if(scope==='PER_USER'){startsAt=now;endsAt=null;}
   if((endsAt&&endsAt<=startsAt))return fail('Jadwal policy tidak valid.',400,'INVALID_POLICY_SCHEDULE');
   let mode=null,batchSize=null;
   if(scope==='GLOBAL'){
