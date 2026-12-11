@@ -401,3 +401,13 @@ Current main `src/index.js` selects the Owner session cookie for every `/api/own
 The CI test log includes A/B transaction history isolation, foreign `user_id` query rejection, profile mutation ignoring a client-supplied foreign userId, MOU ownership checks, notification read isolation, and the extended wrong-role matrix. These are synthetic/in-memory D1 tests, not exhaustive live production authorization proof. Resource-level A/B coverage for every future Koin balance/round/ledger/statistics/notification/profile endpoint is not applicable yet because those endpoints do not exist.
 
 External API caller identity and cross-origin authorization remain BELUM DIKETAHUI. Production Owner readiness remains NO-GO. No session, user, role, owner_guard, credential, secret or production record was modified.
+
+
+## Source-level route matrix recheck — 2026-12-11T15:32:13+07:00
+
+- PR #32 remains open, draft and unmerged. Base `main` SHA `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`; head `fix/gate0-owner-bootstrap-session` SHA `75a876b441066315fc9888851befc3e987bce461`.
+- Inspected `tests/gate0-extended-ownership.test.mjs` at blob `38e86f6d5749e1f1bc142b2717dec7bfca9d6e6d`: synthetic A/B transaction-history isolation covers deposit, withdrawal, exchange, ledger and position rows; the wrong-role matrix contains 29 Admin/Owner endpoint scenarios and asserts 403 before protected handlers.
+- Inspected `tests/role-isolation.test.mjs` at blob `8d106ec0948af8d70446125fa4ab282047a74287`: cross-portal cookies and missing session cookies are rejected with 401; the mock database throws if unauthenticated requests reach protected data queries.
+- GitHub Actions run #48735024635 for the PR head is completed SUCCESS. This validates the tested source branch and synthetic D1 harness only. It does not provision a production Owner or establish production Owner credentials.
+- Fresh production D1 aggregate SELECT still reports roles admin=1/user=3, no Owner, and owner_guard=0. Current Worker binding-name list still lacks Owner bootstrap/login secret names. No values were read.
+- **Readiness remains PARTIAL / NO-GO:** production Owner bootstrap cannot be verified until the tested repair is accepted through change control and production bootstrap prerequisites are present. No production user, role, session, credential, secret, or guard row was changed.
