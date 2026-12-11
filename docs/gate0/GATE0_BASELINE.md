@@ -409,3 +409,17 @@ Run timestamp uses the D1 read snapshot at `2026-12-11T14:32:29.338Z` (21:32:29.
 - Cloudflare D1 metadata: production database, 19 tables, size 319,488 bytes, APAC. Worker schedules API returns an empty schedule list; main `wrangler.jsonc` has no cron triggers.
 - Live Worker binding/secret-name inventory only: `DB`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. No Owner credential or `BINER_BOOTSTRAP_KEY` binding appears in this live inventory. Secret values were not requested.
 - Execution mode: production inspection is read-only; all D1 queries were SELECT. No Worker/D1 mutation or deployment occurred.
+
+## Run 10 — live identity and deployment refresh (2026-12-11)
+
+Capture window: Cloudflare Worker API at 2026-12-11T16:24:00.983Z (23:24:00.983+07:00); D1 read-only queries through 2026-12-11T16:25:35.666Z (23:25:35.666+07:00).
+
+- Authoritative ZIP reopened from /biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip; SHA-256 again matches 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad. unzip -t passes. Manifest has 64 payload entries and all 64 byte-length/SHA-256 entries match; ZIP has 65 entries including the manifest.
+- Current GitHub main: 1f05f2d08072441ac14f5890cfcab4c39efcd66b (documentation-only checkpoint). Production source commit recorded by successful main deployment workflow: e11a6a5e5370b452828a695d638af722f05c9adf.
+- Main source blobs are identical to the deployed source commit: src/index.js blob 3404333204784e93bfa5aaba4bcc00dd12041dae; src/ui.js blob 69928dc7dc539207d15e042b90d11c15574256d0.
+- Existing audit branch audit/gate0-v11 compares as 403 commits ahead / 2 behind main, merge base db34a2608b48de7ac52a9d8d8c442a1dfd12feb1. Compared paths remain limited to docs/gate0/** and audit evidence; no application source, tests, migrations, workflow or Wrangler config is changed by the audit branch.
+- Cloudflare Worker biner: active version 65, version ID 50c0d0f0-2d1e-4e5f-8802-cfa307043fd5, deployment 96b26110-9432-4d9d-915b-2e7193fd9c54, 100% traffic. Previous version 64 remains listed; no rollback was performed.
+- Existing custom domain remains biner.my.id; deployed D1 binding DB points to biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
+- Live Worker settings expose secret names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. No OWNER_USERNAME, OWNER_PASSWORD, or BINER_BOOTSTRAP_KEY binding is present. Live Cron schedule list is empty.
+- D1 metadata: production database, 19 tables, 319,488 bytes; applied migration ledger remains 22 entries, latest 0022_dipay_qris_invoices.sql. No Koin/round/policy/batch table is present.
+- All inspection was read-only. No Worker setting/version/traffic, D1 schema/data, public/auth page, user, session, balance, ledger, round, settlement, or secret was changed.
