@@ -239,3 +239,12 @@ The validation job on the same run passed 384/384 tests and local D1 migrations;
 The route/session mismatch has been reproduced and a minimal non-production fix with isolated runtime tests is proposed in draft PR #32. GitHub Actions run #353 passed validation; production deployment was skipped. This removes the source-level bootstrap cookie mismatch from the open-code findings once the PR is merged, but does not establish production readiness: the Owner credential/bootstrap secrets are still unverified, the PR is unmerged, and no production Owner account/session was created. Therefore the Owner provisioning decision remains NO-GO until configuration and QA evidence exist.
 
 Overall Gate 0 remains **NO-GO**. The PR does not implement Koin persistence/API/outcome or close the remaining public visual, complete ownership, D1 restore, and Worker rollback requirements.
+
+
+## Owner bootstrap refresh — 2026-12-11 10:27 WIB
+
+- Live Worker settings and secret-name inventory were re-read. The active deployment still has only the existing Admin and Google OAuth secret names plus the D1 binding. `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent from the returned secret bindings. No values were read.
+- Production D1 aggregate SELECT: `active_owner_count=0`, `owner_guard_rows=0`, `consistent_owner_guard_rows=0`. Query metadata: `rows_written=0`, `changes=0`, `changed_db=false`.
+- PR #32 contains a non-production Owner bootstrap repair. It makes the guard/role/audit/session writes atomic and adds rollback/recovery regression cases. PR remains draft/open, not merged or deployed. Latest CI for head `b67e0e40551e8824e398fcb1c48760fd35c3dbc2` is run #48706344813 and was still in progress at report time. The preceding run failed only the old static audit-context assertion; that assertion was updated in the latest commit.
+
+**Gate 0 remains NO-GO.** The code candidate does not create a live Owner configuration. Owner readiness is still not configured/proven, and the active Koin schema/API/outcome engine remain absent. No functional Koin work or production migration is authorized by this matrix.
