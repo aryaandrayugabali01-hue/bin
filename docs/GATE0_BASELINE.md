@@ -72,7 +72,7 @@ These routes share the SPA HTML shell but are not part of the approved public ma
 
 ### 2.5 Visual capture
 
-The source and runtime route smoke-test baseline is recorded in this PR. A real production Browser Rendering capture is stored at `baseline/public/home-390.jpeg` (390 × 844 CSS px, mobile emulation, full page, JPEG quality 60; 88,612 bytes; Git blob SHA `9fe28addc6b615b345f66fbd78b85b8334cfbb10`). It is a visual reference for the public home route at capture time, not a golden pixel-test fixture. Legal-page captures and 360/430/desktop viewport captures remain pending. Browser screenshot evidence supplements, not replaces, runtime route smoke tests.
+The source and runtime route smoke-test baseline is recorded in this PR. Real production Browser Rendering captures are stored under `baseline/public/`: `home-390.jpeg` (88,612 bytes; Git blob SHA `9fe28addc6b615b345f66fbd78b85b8334cfbb10`), `privacy-390.jpeg` (250,221 bytes; Git blob SHA `0f8ffa682499a255e2f5a9cc19bea382c1955dfa`), and `terms-390.jpeg` (268,819 bytes; Git blob SHA `f7f2982e83ec82e5f8cfc91e871419a986aa3c75`). All were captured on 11 December 2026 at 390 × 844 CSS px with mobile emulation, full-page JPEG quality 60. They are visual references at capture time, not golden pixel-test fixtures. Captures at 360/430 CSS px and desktop remain pending. Browser screenshot evidence supplements, not replaces, runtime route smoke tests.
 
 ## 3. Frontend route and page dependency map
 
