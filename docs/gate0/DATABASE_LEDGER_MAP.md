@@ -289,3 +289,11 @@ Important live definitions reconfirmed:
 - No Koin balance/reservation/round/Admin policy/snapshot/quota/settlement table exists in production schema.
 
 The catalog query metadata reported `rows_read=140`, `rows_written=0`, `changes=0`, `changed_db=false`, size unchanged at 319,488 bytes. The migration-list query read 22 rows and reported `rows_written=0`, `changes=0`, `changed_db=false`. No SELECT result contained user PII in the report. No DDL/DML ran.
+
+
+## Read-only Time Travel bookmark availability — 2026-12-11T14:05:34+07:00
+
+Cloudflare D1 API `GET /accounts/{account_id}/d1/database/{database_id}/time_travel/bookmark` returned a valid current bookmark for existing `biner-db`:
+`000001a4-00000000-0000513e-55a68af5939d463ab988dde8d21846a1`.
+
+Cloudflare's API specification exposes `POST .../time_travel/restore` with a bookmark or timestamp parameter. Neither that restore endpoint nor any production restore was called. A current bookmark and endpoint availability do not establish a verified recovery drill; production restore, point-in-time selection, replacement database behavior and post-restore application validation remain BELUM DIKETAHUI. Existing isolated SQLite export/restore evidence remains a local QA test only.
