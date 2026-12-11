@@ -864,3 +864,13 @@ Public route/asset inventory is now **PASS for reachability**. Visual baseline c
 - Active-v65 Admin and Owner login screenshots are both persisted at 390×844/DPR1 with SHA-256. These are login shells only, not authenticated Admin/Owner acceptance.
 - Historical visual comparison remains open: Browser Rendering could not fetch raw GitHub images cross-origin, so no pixel-diff/SSIM result is claimed. Positive MOU bearer flow remains unverified due no production MOU record.
 - Public baseline route/asset reachability is closed; visual comparison and positive MOU remain partial. Overall Gate 0 stays NO-GO due API ownership, Owner bootstrap, canonical Koin schema/outcome, required market symbols and recovery/rollback blockers.
+
+
+
+## Run 8 — ownership/CORS evidence and Owner bootstrap blocker
+- Legacy account isolation in synthetic QA is now strongly evidenced by PR #32 CI #426 (390/390): A/B wallet, notification, MOU, position and profile isolation; foreign resource-ID tampering rejected with 404/no writes; client-supplied `userId` and foreign `user_id` query parameters ignored; A/B legacy ledger/deposit/withdrawal/exchange history; 28 wrong-role Admin/Owner route cases.
+- Production cross-origin preflight probe returned HTTP 403 with no ACAO, allow-methods or allow-headers. This is consistent with the current same-origin-only API shell; exact Cloudflare edge-vs-Worker source of 403 remains unknown.
+- Critical Owner blocker: PR #32's bootstrap endpoint requires `BINER_BOOTSTRAP_KEY` (at least 32 characters). Production Worker settings do not contain that binding name; `OWNER_USERNAME` and `OWNER_PASSWORD` are also absent; `owner_guard` is empty and no Owner account exists. The ZIP does not specify an authorized Member or secret provisioning policy. PR #32 is draft/unmerged and cannot establish production Owner readiness.
+- Koin-specific A/B balance/round/log/statistics/ledger isolation cannot be tested because those endpoints/schema are absent on main.
+
+**Overall Gate 0 remains NO-GO.** The legacy A/B test matrix is a partial pass; Owner bootstrap authorization and Koin ownership remain critical unknowns.

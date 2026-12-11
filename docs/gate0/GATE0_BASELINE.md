@@ -391,3 +391,10 @@ Run timestamp uses the D1 read snapshot at `2026-12-11T14:32:29.338Z` (21:32:29.
 - Active-v65 route/asset smoke evidence is stored in `docs/gate0/evidence/public/public-v65-smoke.json` (38 URLs; 37 HTTP 200, deliberate invalid MOU 404; all 22 assets HTTP 200).
 - Active-v65 Owner login screenshot: 390×844/DPR1, 20,079 bytes, SHA-256 `6c55925e6708ddab11970807b0597017993e3b94eaaab98ca042eaa9d52378df`, capture `2026-12-11T14:41:11.530Z`–`14:41:12.084Z`.
 - Public source, auth source, Worker, D1 and production settings remain unchanged.
+
+
+
+### Run 8 — Owner bootstrap secret-name reconciliation
+- PR #32 candidate requires `BINER_BOOTSTRAP_KEY` for `POST /api/owner/bootstrap` (minimum 32 characters); tests inject a synthetic value. Current production Worker settings do not list this binding, nor `OWNER_USERNAME` or `OWNER_PASSWORD`.
+- Existing production secret names remain `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; values were not read.
+- Production Owner guard remains 0 rows and aggregate users contain no Owner. No bootstrap key was created, no user promoted, and no secret/configuration changed.

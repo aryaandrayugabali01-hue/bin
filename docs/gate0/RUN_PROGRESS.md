@@ -1277,3 +1277,12 @@ Gate 0 remains **NO-GO**. The exact next item is public baseline item 2: live st
 - Active-v65 Owner login screenshot persisted: `docs/gate0/evidence/auth/owner-login-v65-390.jpeg`, captured 14:41:11.530Z–14:41:12.084Z, 20,079 bytes, SHA-256 `6c55925e6708ddab11970807b0597017993e3b94eaaab98ca042eaa9d52378df`.
 - Admin login screenshot already persisted at 390×844/DPR1 with SHA-256 `fdc2ff8cb1568fbe0cad0137ce544a30fc02a8a4d95374664b18a1f3ae2706d6`.
 - Attempted pixel-diff of historical vs active screenshots through Browser Rendering; raw GitHub cross-origin fetch failed 422. No pixel diff result claimed; visual comparison remains open.
+
+
+
+### Run 8 — ownership/CORS/Owner bootstrap continuation
+- PR #32 tests inspected at source level: A/B isolation for wallet, notifications, MOU, positions and profile; foreign resource-ID tampering rejected with no write; client userId and foreign user_id query parameters ignored; legacy ledger/deposit/withdrawal/exchange A/B isolation; 28 wrong-role Admin/Owner route cases.
+- PR #32 CI #426 logs: 390/390 pass. Production CORS preflight `OPTIONS /api/health` returned 403 with no ACAO/allow-methods/allow-headers; Cloudflare Ray `a682b5ac6d76ff1a-PDX`.
+- Owner bootstrap code in PR #32 requires `BINER_BOOTSTRAP_KEY` (minimum 32 chars). That binding and `OWNER_USERNAME`/`OWNER_PASSWORD` are absent from current production Worker settings; owner_guard=0; no Owner role. The ZIP does not identify the authorized bootstrap account or secret-provisioning rule. PR #32 remains draft/unmerged.
+- No production secret, user, session, role, Worker or D1 mutation occurred.
+- Next exact task: complete the external-consumer/API contract matrix from current main and verify remaining CORS/security route behavior; then document Owner bootstrap authorization as unresolved until an authoritative source exists. Continue A/B checks only against synthetic QA; no production Owner bootstrap.

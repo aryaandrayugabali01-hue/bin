@@ -791,3 +791,16 @@ Current `src/market-data.js` blob `d6913319fcdf4268022f8ef6cee02b157f24fc43` (36
 
 ### Run 8 consolidated live endpoint evidence
 A single Browser Rendering Playwright session returned HTTP 200 for `GET /api/health`, `GET /api/config`, and `GET /api/market` on active Worker v65. Health/config confirm database connectivity, SANDBOX_TRADING, `realExecution=false`, and legacy broker/deposit/payout/custody integrations NOT_CONFIGURED. `/api/market` returns a live, non-stale Kraken snapshot. Full selected response metadata and hashes are stored in `evidence/public/public-v65-smoke.json`. This does not add any Koin API; all Koin balance/round/policy/outcome routes remain absent on main.
+
+
+
+### Run 8 — production CORS/preflight result from PR #32 CI
+The read-only production preflight probe in `tests/gate0-api-cors-preflight.test.mjs` ran on GitHub Actions in PR #32 CI #426 at `2026-12-11T07:17:27.511Z`:
+
+- `OPTIONS https://biner.my.id/api/health`
+- `Origin: https://gate0.invalid`
+- `Access-Control-Request-Method: GET`
+- `Access-Control-Request-Headers: content-type`
+- Observed HTTP **403**; `Access-Control-Allow-Origin`, `Access-Control-Allow-Methods`, and `Access-Control-Allow-Headers` were all absent; Cloudflare Ray `a682b5ac6d76ff1a-PDX`.
+
+This confirms the current public API does not advertise cross-origin access. Source inspection also finds no explicit OPTIONS route or ACAO response header, while the browser shell uses same-origin relative requests and CSP `connect-src 'self'`. The exact source of the 403 (Cloudflare edge policy vs Worker route) remains BELUM DIKETAHUI; the test asserts only that ACAO is absent. No API mutation was made.

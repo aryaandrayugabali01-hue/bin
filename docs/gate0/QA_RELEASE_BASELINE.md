@@ -572,3 +572,14 @@ Cloudflare Browser Rendering / Playwright checked 38 source-derived URLs in one 
 - `evidence/public/public-v65-smoke.json` stores all 38 same-origin v65 GET results: 37 HTTP 200 and one deliberate invalid MOU UUID 404; all 22/22 static assets returned 200 with byte length and SHA-256.
 - Active-v65 Owner login screenshot is saved at `evidence/auth/owner-login-v65-390.jpeg`, 390×844/DPR1, 20,079 bytes, SHA-256 `6c55925e6708ddab11970807b0597017993e3b94eaaab98ca042eaa9d52378df`.
 - A pixel-diff experiment tried fetching the historical and active screenshots from raw GitHub inside Browser Rendering; cross-origin fetch failed (422). No quantitative visual comparison was produced. The visual-diff method is documented but the acceptance result remains open.
+
+
+
+### Run 8 — Gate 0 ownership/CORS test evidence from PR #32
+PR #32 `fix/gate0-owner-bootstrap-session` CI run #426 passed **390/390**. Relevant tests:
+- `gate0-member-owner-isolation.test.mjs`: synthetic A/B isolation for wallet, notification, MOU, positions and profile; direct foreign resource IDs rejected; client `userId` and foreign `user_id` query tampering ignored.
+- `gate0-extended-ownership.test.mjs`: A/B isolation for legacy deposit, withdrawal, exchange, ledger and positions; 28 wrong-role Admin/Owner route cases.
+- `gate0-api-cors-preflight.test.mjs`: production OPTIONS returned 403 with no ACAO/allow-methods/allow-headers.
+- `gate0-public-assets-http.test.mjs`: all 22 static assets and expected media types.
+
+The same CI logs confirm CORS result `status=403`, no allow headers, Ray `a682b5ac6d76ff1a-PDX`. These are test results on an unmerged draft branch; they are not production implementation. PR #32's Owner bootstrap code requires `BINER_BOOTSTRAP_KEY` (min 32 chars), absent from current production Worker settings. No secret was read or changed.

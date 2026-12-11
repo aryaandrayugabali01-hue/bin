@@ -477,3 +477,21 @@ The consolidated v65 smoke confirms `/admin`, `/owner`, `/admin/login`, and `/ow
 ### Active-v65 Owner login screenshot
 - `/owner/login` navigation returned HTTP 200 and title `Owner Login | Biner`; screenshot stored at `evidence/auth/owner-login-v65-390.jpeg`, 390×844/DPR1, 20,079 bytes, SHA-256 `6c55925e6708ddab11970807b0597017993e3b94eaaab98ca042eaa9d52378df`.
 - This remains only the unauthenticated login shell. No Owner credential was entered and no Owner session was created. Production Owner binding/guard gaps remain.
+
+
+
+## Run 8 — synthetic A/B ownership and Owner bootstrap security review
+
+PR #32 branch `fix/gate0-owner-bootstrap-session` adds and passes these read-only/synthetic Gate 0 tests in CI run #426 (390/390):
+
+- `tests/gate0-member-owner-isolation.test.mjs`: Member A/B isolation for wallet, notifications, MOU, positions and profile; direct foreign notification/MOU resource IDs return 404 with no write; profile update ignores client-supplied `userId` and uses session owner; foreign `user_id` query parameters do not change account scope.
+- `tests/gate0-extended-ownership.test.mjs`: A/B isolation for legacy deposit, withdrawal, exchange, ledger and position history; wrong-role requests are denied across 28 Admin/Owner route cases.
+- `tests/gate0-api-cors-preflight.test.mjs`: production OPTIONS probe from GitHub Actions; exact log: `status=403`, `allowOrigin=null`, `allowMethods=null`, `allowHeaders=null`, Cloudflare Ray `a682b5ac6d76ff1a-PDX`. The test asserts no `Access-Control-Allow-Origin`; the response's precise edge-vs-Worker origin remains BELUM DIKETAHUI.
+- `tests/gate0-public-assets-http.test.mjs`: all 22 embedded static assets expected to return HTTP 200 and correct media type; CI passed.
+
+These tests use synthetic D1 and test legacy resources; they do not prove Koin balance/round/log/statistics endpoints because those endpoints do not exist on main. PR #32 is draft/unmerged, so its fixes are not active production code.
+
+### Owner bootstrap remains a critical unresolved authorization issue
+PR #32 `src/index.js:1492-1532` requires a `BINER_BOOTSTRAP_KEY` of at least 32 characters for `POST /api/owner/bootstrap`; the key is checked server-side before a Member session can be promoted. The test fixture injects a synthetic key. Current production Worker settings expose only secret names `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; **`BINER_BOOTSTRAP_KEY`, `OWNER_USERNAME`, and `OWNER_PASSWORD` are absent**. Production `owner_guard` remains empty and there is no Owner role row.
+
+The ZIP does not designate which existing Member is authorized to become Owner or define a bootstrap-secret provisioning procedure. Therefore PR #32's passing synthetic tests do not establish production Owner readiness; do not deploy it or assume a Member may self-select as Owner. This remains BELUM DIKETAHUI / NO-GO pending an authoritative owner-authorization mechanism.
