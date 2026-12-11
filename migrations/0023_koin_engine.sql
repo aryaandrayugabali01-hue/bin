@@ -363,19 +363,4 @@ BEGIN
   SELECT RAISE(ABORT, 'Koin round rows are retained');
 END;
 
--- Accepted policy and outcome facts cannot be rewritten during settlement/recovery.
-CREATE TRIGGER IF NOT EXISTS coin_rounds_snapshot_no_change
-BEFORE UPDATE OF user_id, symbol, direction, stake_minor, duration_seconds,
-  accepted_at, settle_at, outcome, win_factor_hundredths, profit_minor,
-  total_return_minor, policy_scope, effective_winrate_bps, policy_version,
-  global_policy_version, user_policy_version, distribution_mode, batch_id,
-  policy_effective_at, outcome_ticket, idempotency_key
-ON coin_rounds
-BEGIN
-  SELECT RAISE(ABORT, 'Accepted Koin round snapshot is immutable');
-END;
-CREATE TRIGGER IF NOT EXISTS coin_rounds_no_delete
-BEFORE DELETE ON coin_rounds
-BEGIN
-  SELECT RAISE(ABORT, 'Koin round rows are retained');
-END;
+-- End of Koin round schema.
