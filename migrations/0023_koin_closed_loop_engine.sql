@@ -9,13 +9,31 @@ CREATE TABLE IF NOT EXISTS koin_wallets (
 INSERT OR IGNORE INTO koin_wallets(user_id,available_units,reserved_units)
  SELECT id,0,0 FROM users WHERE role='user' AND status='ACTIVE';
 
+-- Keep provisioning complete for every Member who becomes active after this migration.
+CREATE TRIGGER IF NOT EXISTS koin_member_wallet_provision_insert
+AFTER INSERT ON users
+WHEN NEW.role='user' AND NEW.status='ACTIVE'
+BEGIN
+ INSERT OR IGNORE INTO koin_wallets(user_id,available_units,reserved_units) VALUES(NEW.id,0,0);
+END;
+CREATE TRIGGER IF NOT EXISTS koin_member_wallet_provision_activate
+AFTER UPDATE OF role,status ON users
+WHEN NEW.role='user' AND NEW.status='ACTIVE'
+BEGIN
+ INSERT OR IGNORE INTO koin_wallets(user_id,available_units,reserved_units) VALUES(NEW.id,0,0);
+END;
+
 CREATE TABLE IF NOT EXISTS koin_ledger (
  id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id),
  event_type TEXT NOT NULL CHECK(event_type IN ('ALLOCATION','ROUND_RESERVED','ROUND_WIN_SETTLEMENT','ROUND_LOSS_SETTLEMENT')),
  amount_units INTEGER NOT NULL CHECK(amount_units>0),available_delta INTEGER NOT NULL DEFAULT 0,reserved_delta INTEGER NOT NULL DEFAULT 0,
  reference_type TEXT NOT NULL,reference_id TEXT NOT NULL,idempotency_key TEXT NOT NULL,
  actor_user_id TEXT REFERENCES users(id),note TEXT NOT NULL DEFAULT '',metadata_json TEXT NOT NULL DEFAULT '{}',
- created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),UNIQUE(user_id,idempotency_key)
+ created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),UNIQUE(user_id,idempotency_key),
+ CHECK((event_type='ALLOCATION' AND available_delta=amount_units AND reserved_delta=0) OR
+       (event_type='ROUND_RESERVED' AND available_delta=-amount_units AND reserved_delta=amount_units) OR
+       (event_type='ROUND_WIN_SETTLEMENT' AND available_delta>0 AND reserved_delta<0) OR
+       (event_type='ROUND_LOSS_SETTLEMENT' AND available_delta=0 AND reserved_delta<0))
 );
 CREATE INDEX IF NOT EXISTS idx_koin_ledger_owner_created ON koin_ledger(user_id,created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_koin_ledger_reference ON koin_ledger(reference_type,reference_id);
@@ -130,6 +148,18 @@ WHEN NEW.event_type='ROUND_RESERVED' AND NOT EXISTS (
  AND r.status='ACTIVE' AND r.planned_outcome IS NOT NULL AND r.stake_units=NEW.amount_units
 )
 BEGIN SELECT RAISE(ABORT,'KOIN_ROUND_RESERVATION_INVARIANT'); END;
+
+CREATE TRIGGER IF NOT EXISTS koin_ledger_round_settlement_guard
+BEFORE INSERT ON koin_ledger
+WHEN NEW.event_type IN ('ROUND_WIN_SETTLEMENT','ROUND_LOSS_SETTLEMENT') AND NOT EXISTS (
+ SELECT 1 FROM koin_rounds r JOIN koin_ledger reserve
+   ON reserve.user_id=r.user_id AND reserve.reference_type='ROUND' AND reserve.reference_id=r.id AND reserve.event_type='ROUND_RESERVED'
+ WHERE r.id=NEW.reference_id AND r.user_id=NEW.user_id AND r.status='PROCESSING'
+   AND reserve.amount_units=r.stake_units AND NEW.reserved_delta=-r.stake_units
+   AND NOT EXISTS (SELECT 1 FROM koin_ledger settled WHERE settled.user_id=r.user_id AND settled.reference_type='ROUND'
+     AND settled.reference_id=r.id AND settled.event_type IN ('ROUND_WIN_SETTLEMENT','ROUND_LOSS_SETTLEMENT'))
+)
+BEGIN SELECT RAISE(ABORT,'KOIN_ROUND_SETTLEMENT_INVARIANT'); END;
 
 -- Versioned winrate policies are append-only; updates create a new version.
 CREATE TRIGGER IF NOT EXISTS koin_winrate_policies_no_update
