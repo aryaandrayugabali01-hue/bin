@@ -203,3 +203,13 @@ Cryptographic SHA-256 has been calculated for all six public captures and all th
 - The job does not call POST/PUT/PATCH/DELETE routes and does not write application data. The existing deploy job condition still requires push or workflow_dispatch on `refs/heads/main`; a pull_request run does not deploy Worker.
 - The local audit runtime still cannot resolve the custom domain or workers.dev hostname. No local HTTP result is claimed.
 - D1 Time Travel bookmark capability and prior Worker version inventory remain documented; restore and rollback drills are still NOT TESTED.
+
+## Public HTTP probe CI result — 2026-12-11T08:34:53+07:00
+
+PR #31 current head `f01c7bf2e6a7cfff0c2a8165ad7e0d99eb25f4e4` completed GitHub Actions run #348 successfully:
+- Run URL: https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48691295616
+- `public-http-smoke` job `149667075680`: SUCCESS.
+- `validate` job `149667075866`: SUCCESS; local D1 migrations passed; `npm run check && npm test` passed 384/384.
+- `deploy-production` job `149667291973`: SKIPPED.
+- Artifact `biner-public-http-smoke-48691295616`, ID `16477380422`, contains all 15 route results. Every route returned curl exit 0 and HTTP 200; favicon had one redirect to the WebP asset.
+- This is a GET-only production transport check. It does not exercise authenticated sessions or mutate application data.

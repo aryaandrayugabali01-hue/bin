@@ -285,3 +285,9 @@ The QA A/B fixture `tests/gate0-account-ownership.test.mjs` confirms the tested 
 No active Koin round-create, active-round, Koin-balance, Koin-history, statistics, Admin winrate-policy, outcome, or settlement endpoint was found in the current main `src/index.js` blob `3404333204784e93bfa5aaba4bcc00dd12041dae`. Existing routes remain legacy wallet/IDR/Dipay deposit-withdrawal/exchange/LONG-SHORT trading and Admin position settlement. They are not interchangeable with the final Koin game contract.
 
 The Owner bootstrap route mismatch and missing Owner binding names remain open. CORS/OPTIONS/Origin behavior and external consumers outside the repository remain BELUM DIKETAHUI where not proven by source.
+
+## External public API/page GET status evidence — 2026-12-11T08:34:53+07:00
+
+PR #31 run #348 performed GET-only requests against the production domain. `/api/health`, `/api/config` and `/api/market` each returned HTTP 200 with `application/json`; root, legal aliases, manifest, favicon and login/admin/owner shell paths also returned final HTTP 200. Full status, content-type and redirect evidence is stored in artifact `biner-public-http-smoke-48691295616` (ID `16477380422`).
+
+This validates transport reachability only. The smoke job discarded response bodies; it does not prove API payload contracts, authentication, ownership, or that market data is fresh. No Koin API was discovered by this probe or source inventory.

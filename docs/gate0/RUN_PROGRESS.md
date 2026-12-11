@@ -305,3 +305,17 @@ Read-only Cloudflare API inspection established D1 `version=production`, databas
 
 ### Decision and next exact work item
 Gate 0 remains **NO-GO**. First observe the CI run/artifact for PR #31 head `f01c7bf...` and record actual public HTTP outcomes; continue the remaining Admin/Owner endpoint ownership/response contract and recovery-drill evidence. Do not open functional Koin implementation while critical Gate 0 items remain unproven.
+
+## Public HTTP baseline completed for 15 GET routes — 2026-12-11T08:34:53+07:00
+
+- PR #31 head: `f01c7bf2e6a7cfff0c2a8165ad7e0d99eb25f4e4`.
+- GitHub Actions run #348: SUCCESS, https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48691295616.
+- Read-only public HTTP job: `149667075680`, SUCCESS. Validation job: `149667075866`, SUCCESS. Production Worker deploy job: SKIPPED.
+- Validation log: `npm run db:local` succeeded; `npm run check && npm test` reported 384 tests, 384 pass, 0 fail.
+- Public HTTP artifact: `biner-public-http-smoke-48691295616`, artifact ID `16477380422`, 529 bytes. Captured at `2026-12-11T01:34:53Z`.
+- All 15 GET routes returned curl exit 0 and final HTTP 200: `/`, `/index.html`, `/privacy`, `/privacy-policy`, `/terms`, `/terms-of-service`, `/manifest.webmanifest`, `/favicon.svg` (one redirect to `/brand/biner-favicon.webp`), `/?auth=login`, `/admin/login`, `/owner/login`, `/admin`, `/owner`, `/api/health`, `/api/config`, `/api/market`.
+- This closes external HTTP status/redirect/content-type smoke for those 15 GET endpoints. It does not validate API response payload semantics, successful account authentication, `/mou/:uuid` bearer flows, or every static asset. Public visual comparison and remaining route/asset coverage stay open.
+- Artifact was downloaded and its route table inspected. No production write request was made.
+
+### Boundary after run #348
+Only QA workflow on PR #31 and Gate 0 documentation on `audit/gate0-v11` changed. PR #31 remains open/unmerged; deploy job skipped. `main`, production Worker, D1, public/auth source, balances, ledger, positions, rounds, settlements and users remain unchanged. Gate 0 remains NO-GO for functional Koin work.

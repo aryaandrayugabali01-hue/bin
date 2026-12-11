@@ -224,3 +224,11 @@ New verified evidence:
 | QA/release | PARTIAL: 384/384 synthetic/local CI pass; live HTTP probe pending |
 
 **Gate 0 remains NO-GO.** The new CI probe is evidence collection only; it does not authorize Phase 1 or functional Koin implementation. Critical blockers are absent Koin persistence/API/outcome, Owner readiness, complete authorization matrix, live public HTTP evidence, and restore/rollback drills. No production code, schema, user, balance, ledger, round, settlement or public-page change is authorized at this gate.
+
+## Public HTTP evidence refresh — 2026-12-11T08:34:53+07:00
+
+The new external GET-only smoke evidence changes the public transport sub-item from BELUM DIKETAHUI to **PASS for the 15 enumerated endpoints**. Run #348 returned HTTP 200 for all 15, with curl exit 0; `/favicon.svg` completed one redirect to the WebP favicon and returned 200. Evidence is in artifact `biner-public-http-smoke-48691295616`, ID `16477380422`.
+
+This does not make the complete public baseline GO: `/mou/:uuid`, every static asset, legal desktop captures, full viewport/DPR/browser metadata and pixel comparison remain incomplete. Login URLs returning HTTP 200 confirm shell delivery only, not successful authentication.
+
+The validation job on the same run passed 384/384 tests and local D1 migrations; production deployment was skipped. Overall Gate 0 remains **NO-GO** because Koin persistence/API/outcome, Owner readiness, full ownership matrix, and restore/rollback drills remain critical blockers.

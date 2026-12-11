@@ -164,3 +164,30 @@ A fresh command-line GET attempt to both `https://biner.my.id` and `https://bine
 The nine stored production/public and unauthenticated login-entry captures already have verified image-byte SHA-256 values in the section above. Remaining gaps are live external HTTP status/header/redirect evidence, legal-page desktop captures, complete route/asset coverage, and same-viewport pixel comparison.
 
 To obtain a network-capable measurement, PR #31 head `f01c7bf2e6a7cfff0c2a8165ad7e0d99eb25f4e4` adds a separate `public-http-smoke` GitHub Actions job. It sends GET-only requests to `/`, `/index.html`, privacy/terms routes and aliases, manifest, favicon, login entry routes, Admin/Owner shells, and `/api/health`, `/api/config`, `/api/market`; it records curl exit, HTTP status, effective URL, content type, remote IP and redirect count as a downloadable artifact. The job is observational and does not write application data. No run for this head was visible at the time of this report; therefore no live HTTP result is claimed. The existing production deploy job remains gated to push/workflow_dispatch on `main`.
+
+## External HTTP smoke — PASS for 15 GET endpoints, 2026-12-11T08:34:53+07:00
+
+Evidence source: PR #31 GitHub Actions run #348, job `149667075680`, artifact `biner-public-http-smoke-48691295616` (artifact ID `16477380422`). Capture timestamp from artifact: `2026-12-11T01:34:53Z`. Every request was GET-only; curl exit code was 0 for all routes.
+
+| Route | Final HTTP | Content type | Redirects | Result |
+|---|---:|---|---:|---|
+| `/` | 200 | text/html | 0 | PASS |
+| `/index.html` | 200 | text/html | 0 | PASS |
+| `/privacy` | 200 | text/html | 0 | PASS |
+| `/privacy-policy` | 200 | text/html | 0 | PASS |
+| `/terms` | 200 | text/html | 0 | PASS |
+| `/terms-of-service` | 200 | text/html | 0 | PASS |
+| `/manifest.webmanifest` | 200 | application/manifest+json | 0 | PASS |
+| `/favicon.svg` | 200 | image/webp | 1 (to `/brand/biner-favicon.webp`) | PASS |
+| `/?auth=login` | 200 | text/html | 0 | PASS |
+| `/admin/login` | 200 | text/html | 0 | PASS |
+| `/owner/login` | 200 | text/html | 0 | PASS |
+| `/admin` | 200 | text/html | 0 | PASS |
+| `/owner` | 200 | text/html | 0 | PASS |
+| `/api/health` | 200 | application/json | 0 | PASS |
+| `/api/config` | 200 | application/json | 0 | PASS |
+| `/api/market` | 200 | application/json | 0 | PASS |
+
+The job recorded the effective URL, content type, remote IP and redirect count for each route. This closes the live HTTP status/redirect smoke requirement for the listed endpoints. It is not an assertion of successful Member/Admin/Owner authentication; login paths returned the public application shell. API response bodies were not validated by this transport-only probe. `/mou/:uuid` and the complete static asset map were not exercised.
+
+Run #348 also passed the validation job (384/384 tests, isolated local D1 migrations) and skipped the production deployment job. No public/auth source was modified.
