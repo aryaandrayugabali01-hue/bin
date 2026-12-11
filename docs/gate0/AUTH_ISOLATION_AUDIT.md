@@ -349,3 +349,7 @@ PR #32 (`fix/gate0-owner-bootstrap-session`) head `c371bce8a1eaa576608c4967524c9
 Synthetic QA tests cover A/B session ownership for wallet, deposits, withdrawals, exchange, ledger/transaction history, positions, notifications, MOU and profile; foreign `user_id` query tampering; foreign notification/MOU resource-ID tampering; client-supplied `userId` profile mutation; wrong-role access to Admin/Owner namespaces; and Owner bootstrap success, separate Owner cookie issuance, guard recovery, atomic rollback, invalid/missing key, missing Member session, Admin-role rejection and already-initialized guard.
 
 This closes a tested QA regression slice, not live production account isolation. Production Worker still has no `OWNER_USERNAME`, `OWNER_PASSWORD` or `BINER_BOOTSTRAP_KEY` binding; production D1 still has 0 Owner users and `owner_guard=0`. PR #32 remains draft/open/unmerged. No account, session, secret or production record was created or changed.
+
+## PR #32 current branch and regression suite — 2026-12-11T06:13:17Z (13:13:17 Asia/Jakarta)
+
+PR #32 current head is `458c726059095b523745279bcfef07dabcc4cd36`; CI #48726702692 passed 389/389 with the Owner-bootstrap/A-B ownership tests and the 22-asset read-only probe. The temporary Node MOU test was removed because Cloudflare Browser Check challenged the non-browser request; the MOU route itself was verified through Browser Rendering. PR #32 remains draft/open/unmerged and no Owner credentials/account were provisioned.
