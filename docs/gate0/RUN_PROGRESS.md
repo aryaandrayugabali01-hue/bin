@@ -537,3 +537,11 @@ Re-read `src/index.js` around line 2038 and `tests/mou-workflow.test.mjs:64`. A 
 - Worker `biner` active deployment still routes 100% to version 64 `921bb7a3-0e26-43e5-8f6b-85911d1364c7`; prior version 63 `b8707b65-e8ee-405e-8ebd-bbd156706029` exists. Deployment API can target a version; no rollback deployment was issued.
 - `.github/workflows/deploy.yml` runs validation on PR/push and production deployment only on push/workflow_dispatch to main; PR validation deploy job is skipped.
 - Recovery capability is evidenced, operational QA restore/rollback drill is NOT TESTED. No production changes.
+
+
+## Owner bootstrap blocker verified — 2026-12-11T05:42:03.599Z (2026-12-11 12:42:03 Asia/Jakarta)
+
+- `src/index.js:544-550`: Owner control login requires `OWNER_USERNAME` + `OWNER_PASSWORD`, otherwise 503 `CONTROL_LOGIN_NOT_CONFIGURED`.
+- `src/index.js:1492-1502`: fallback bootstrap requires authenticated user plus `BINER_BOOTSTRAP_KEY` (min 32 chars), then one-time `owner_guard` insert and role promotion.
+- Active Worker v64 binding metadata contains none of those three Owner secret names. D1 SELECT shows 0 Owner users and `owner_guard=0`.
+- Both production Owner paths are therefore blocked by missing secret configuration; no secret values were read/set, no account was provisioned, no production changes.
