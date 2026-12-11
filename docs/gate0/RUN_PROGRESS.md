@@ -488,3 +488,13 @@ Only Gate 0 documentation and a non-production QA test branch changed. Main, pub
 
 ### Decision and next exact task
 Gate 0 remains **NO-GO**. Next: obtain runtime/CI evidence for the new A/B tests; finish full public static asset and `/mou/:uuid` coverage plus legal desktop screenshot persistence; continue Koin API/schema absence and safe recovery/rollback verification. Do not advance to functional phases while critical evidence remains open.
+
+
+## Execution #10 — 2026-12-11T05:37:01.795Z (2026-12-11 12:37:01 Asia/Jakarta)
+
+- Rechecked the authoritative ZIP SHA-256: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+- PR #32 new head `b24873b8e9f7fe01bd38d30684c1d49a8e33df07` completed CI run `48721532940`: SUCCESS. Validation passed source packing, dependency install, local D1 migration apply, local D1 export/isolated SQLite restore, and source/regression test step. Production deployment was SKIPPED. This verifies the new synthetic A/B Member ownership test. Exact test count unavailable because log download returned 404; no count claimed.
+- Browser Rendering GET-only link inspection of `https://biner.my.id/` returned status 200, final URL unchanged, and links `/`, `/?auth=register`, `/?auth=login`, `/privacy`, `/terms`. Security response headers observed include CSP, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and restrictive Permissions-Policy. This is fresh home-route transport/header evidence; complete static asset and legal desktop capture persistence remain open.
+- Audit branch updated: AUTH_ISOLATION_AUDIT.md, QA_RELEASE_BASELINE.md, GATE0_DECISION.md and this ledger.
+- Main, public/auth source, production Worker, D1, balances, ledger, rounds, settlements, users and sessions unchanged. No production mutation or deployment.
+- Gate 0 remains NO-GO. Next: inspect `/privacy`, `/terms` and invalid `/mou/:uuid` live routes with GET-only browser checks; finish static asset map and keep recovery/rollback drills open.
