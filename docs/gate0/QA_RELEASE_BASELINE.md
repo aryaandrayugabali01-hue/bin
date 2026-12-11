@@ -318,3 +318,9 @@ No production Worker, D1 schema/data, users, sessions, wallets, ledger, rounds o
 - Worker `biner` active deployment `37de8b00-b381-4313-b99f-d1671c47bffd` routes 100% traffic to version 64 `921bb7a3-0e26-43e5-8f6b-85911d1364c7`. Previous version 63 `b8707b65-e8ee-405e-8ebd-bbd156706029` exists and its metadata/bindings were read. Cloudflare deployment API supports a new 100% deployment pointing to an existing version. No rollback deployment was issued.
 - Existing GitHub workflow `.github/workflows/deploy.yml` validates push/PR; production deploy job runs only on push or workflow_dispatch to `main` and deploys existing Worker `biner`. PR validation job skips deployment. Secret names are referenced only; no secret values read.
 - D1 restore and Worker rollback are capability-evidenced but operational restore/rollback drills remain NOT TESTED. A safe QA restore rehearsal and rollback runbook review remain open before release.
+
+
+## Public baseline source/test coverage — 2026-12-11T05:44:04.000Z (2026-12-11 12:44:04 Asia/Jakarta)
+
+`tests/public-landing-regression.test.mjs` contains 13 source-level checks for public landing structure, dedicated artwork, live market ticker binding, login/register CTA routes, responsive scope, shared header/footer, legal no-store and Run Block/footer content. It is not a live HTTP smoke test. PR #32 CI run `48721532940` passed the regression test step. Current live Browser Rendering checks returned `/`, `/privacy`, `/terms`, `/admin`, `/owner` HTTP 200; synthetic `/mou/:uuid` 404 is expected with zero production MOU rows. Static asset and manifest/favicon HTTP status checks remain open.
+Recovery note: current `system_control.is_paused=0` by SELECT-only query. No production write.
