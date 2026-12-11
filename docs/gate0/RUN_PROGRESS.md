@@ -524,3 +524,8 @@ Gate 0 remains **NO-GO**. Next: obtain runtime/CI evidence for the new A/B tests
 - Confirmed no `/api/koin`, `/api/rounds`, `/api/admin/winrate` or policy/outcome API in current main. Admin Winrate UI is local prototype with disabled save and no Global/Per User selector.
 - Updated MARKET_REFERENCE_AUDIT.md, OUTCOME_ADMIN_AUDIT.md, API_INVENTORY.md, FRONTEND_ROUTE_MAP.md, GATE0_DECISION.md and this progress ledger on `audit/gate0-v11`.
 - No source code, public/auth page, Worker, D1, balances, ledger, rounds, settlements or users changed. Gate 0 remains NO-GO. Next: finish API/route inventory and verify Worker fallback/static assets plus D1 recovery/Worker rollback evidence.
+
+
+## Audit correction: public MOU route — 2026-12-11T05:41:04.060Z (2026-12-11 12:41:04 Asia/Jakarta)
+
+Re-read `src/index.js` around line 2038 and `tests/mou-workflow.test.mjs:64`. A server-side `/mou/:uuid` bearer route exists; it queries `mou_documents`, serves pending/signed HTML, returns 410 for inactive and 404 for missing records. The synthetic live UUID 404 is expected because production `mou_documents` count is 0 (read-only SELECT; rows_written=0, changed_db=false). Previous claim of an unhandled route was incorrect and is superseded. Positive live route test remains BELUM DIKETAHUI due zero production MOU rows. No code/data changes.
