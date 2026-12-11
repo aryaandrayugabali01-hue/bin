@@ -272,3 +272,8 @@ PR #32's current Gate 0 candidate passed 379/379 tests, including the new synthe
 PR #31 remains a separate unmerged implementation branch containing migration 0023 and Koin source/UI/package changes. Its latest validation run failed 9 of 378 tests (369 passed); its local D1 migration check and public GET smoke job passed, and production deployment was skipped. This does not authorize merging or deployment.
 
 Gate 0 remains **NO-GO**. Passing the PR #32 regression suite closes only the source-level bootstrap fix and the tested synthetic ownership slices. It does not configure an Owner secret/account, create missing Koin backend/schema/outcome/recovery, complete all target-resource mutation tests, finish public visual/asset coverage, or verify D1 restore/Worker rollback.
+
+
+## Recovery metadata update — 2026-12-11T11:32:03+07:00
+
+D1 current and historical Time Travel bookmarks are now verified by read-only GET calls, and Worker version 63 is still present with the same binding names as active version 64. This improves recoverability inventory evidence only. No restore/rollback drill was run because the D1 restore operation and Worker deployment change are production mutations. Gate 0 remains NO-GO until a safe QA/local recovery drill and release rollback procedure are evidenced.
