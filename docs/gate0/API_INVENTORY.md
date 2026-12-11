@@ -742,3 +742,38 @@ Third-party API clients outside this repository, real inbound traffic for these 
 - Current auth limiter and legacy trade limiter remain as previously mapped; there is no Koin-specific rate limiter on main. No generic Retry-After response contract was found.
 - The 65 distinct source path-pattern expressions and 39 literal same-origin UI caller paths remain source-level inventory, not proof of third-party clients. External consumer attribution and full response/error/retry contracts remain BELUM DIKETAHUI.
 - PR #37 and PR #38 add candidate Koin endpoints only on unmerged branches; neither is active production API.
+
+
+
+## Run 8 — external integration and consumer-source reconciliation (2026-12-11)
+
+### Browser API ownership
+- Main `src/ui.js` blob `69928dc7dc539207d15e042b90d11c15574256d0` defines one shared `api(path, options)` helper. It calls relative same-origin paths using `fetch(path, { credentials: 'include' })`; mutation calls add an `Idempotency-Key` only when the caller explicitly enables idempotency.
+- The inspected Worker CSP sets `connect-src 'self'`; browser API callers are therefore same-origin in the current application shell. No direct cross-origin Member API base URL was found in `src/ui.js`.
+- Cloudflare Worker architecture for `biner` shows the existing custom domain, workers.dev hostname and D1 resource binding. No Worker service binding appears in the returned relationship graph. This does not enumerate third-party clients calling public endpoints; external consumer attribution outside this repository remains **BELUM DIKETAHUI**.
+
+### Source-defined outbound providers and callbacks
+Main `src/index.js` blob `3404333204784e93bfa5aaba4bcc00dd12041dae` contains these server-side integrations:
+
+| Provider / host | Purpose | Source evidence |
+|---|---|---|
+| `open.er-api.com/v6/latest/USD` | USD/IDR exchange-rate lookup | `src/index.js:27` |
+| `api.coingecko.com/api/v3/simple/price` | Tether/IDR fallback rate | `src/index.js:38` |
+| `accounts.google.com` | Google OIDC discovery and authorization | `src/index.js:386-394,447` |
+| `oauth2.googleapis.com` | Google OAuth token exchange | `src/index.js:478` |
+| `www.googleapis.com/oauth2/v3/certs` | Google JWT signing-key set | `src/index.js:394,402` |
+| `www.dipayuk.com/api` | Legacy Dipay invoice/status API | `src/index.js:606-638,793-890` |
+| `fonts.googleapis.com`, `fonts.gstatic.com` | Public font/style resources allowed by CSP | `src/index.js:2074,2083` |
+
+Incoming callback/bearer surfaces found in source: Google OAuth redirect `/api/auth/google/callback`; Dipay webhook `POST /api/dipay/callback` (HMAC validation); public MOU bearer-link `/mou/:uuid` and `POST /api/public/mous/:uuid/sign`. These are known source integrations, not a complete inventory of third-party callers.
+
+### Fresh live API probes on active Worker v65
+- `GET /api/health`: HTTP 200, JSON; `database=true`, `mode=SANDBOX_TRADING`, `realExecution=false`; integrations report market data as live ticker/stale-cache capable, while broker execution, deposit provider, payout provider and custody are NOT_CONFIGURED.
+- `GET /api/market`: HTTP 200, JSON; live Kraken ticker snapshot, `isLive=true`, `stale=false`; exact returned symbols are recorded in MARKET_REFERENCE_AUDIT.md.
+- `GET /api/config`: fresh Browser Rendering request was rate-limited before origin request; status remains BELUM DIKETAHUI for this live pass.
+- No Koin-specific endpoint, round lifecycle, Koin balance/ledger, policy read/write, batch, outcome or settlement route exists on production main.
+
+### Security/consumer boundary
+- Main source has no explicit OPTIONS route and no `Access-Control-Allow-Origin` response header. The browser shell's `connect-src 'self'` and relative API helper support a same-origin design, but do not prove the set of external consumers.
+- Legacy auth throttling and trade-open throttling remain the only mapped route-specific limits; no general API rate limiter or standard Retry-After/retry contract was found. Full per-endpoint response schemas and external consumer ownership remain BELUM DIKETAHUI.
+- Legacy Dipay/deposit/withdrawal/exchange/trading routes remain in production source and are outside the final Koin-only Member scope. They were not modified in Gate 0.

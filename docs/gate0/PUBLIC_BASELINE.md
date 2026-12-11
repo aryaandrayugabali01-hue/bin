@@ -668,3 +668,42 @@ These are source-level route findings only. Current Worker v65 HTTP status, redi
 - This is a fresh environment DNS blocker, not evidence of an HTTP 4xx/5xx response or a production outage. No new HTTP success, screenshot, or visual comparison is claimed.
 - Existing screenshots and the 16-route smoke artifact remain historical evidence predating active v65. A same-viewport refresh against v65 remains BELUM DIKETAHUI until DNS/browser retrieval is available.
 - Public/auth files and routes were not modified.
+
+
+
+## Run 8 — active Worker v65 live baseline refresh (2026-12-11; Asia/Jakarta)
+
+### Cloudflare DNS and origin identity
+- Cloudflare zone `biner.my.id` is **active** and not paused. Assigned nameservers: `marty.ns.cloudflare.com` and `sharon.ns.cloudflare.com`.
+- Apex Worker custom-domain DNS record is an automatically managed, proxied `AAAA 100::` record with `origin_worker_id=85cc90f0dbe7ecd9e6dbc8a6c86e87d91f981c8b`; Cloudflare marks the record read-only. A Google verification TXT record also exists. No manual DNS mutation was performed.
+- The execution container's resolver still returns no address for `biner.my.id`, but Cloudflare Browser Rendering reached the same custom domain and received live origin responses. The local resolver failure is not evidence of a production outage.
+
+### Fresh live route responses
+Cloudflare Browser Rendering `content` metadata returned these origin responses on active Worker v65:
+
+| Route | HTTP | Final URL / title | Content type |
+|---|---:|---|---|
+| `/` | **200** | `https://biner.my.id/` · Biner \| BINER | `text/html; charset=utf-8` |
+| `/privacy` | **200** | `https://biner.my.id/privacy` · Kebijakan Privasi \| BINER | `text/html; charset=utf-8` |
+| `/terms` | **200** | `https://biner.my.id/terms` · Syarat dan Ketentuan \| BINER | `text/html; charset=utf-8` |
+| `/api/health` | **200** | JSON health response; database reachable, SANDBOX_TRADING, realExecution=false | `application/json; charset=utf-8` |
+| `/api/market` | **200** | JSON market snapshot; source Kraken, isLive=true, stale=false | `application/json; charset=utf-8` |
+
+The `/api/config` Browser Rendering retry was rate-limited (HTTP 429 from the Browser Rendering service, Retry-After 10 seconds); no site HTTP result is inferred for that attempt. Prior CI evidence remains separately identified in QA_RELEASE_BASELINE.md.
+
+### New active-v65 screenshot evidence
+All three screenshots were captured from the production custom domain at **1440 × 1000 CSS px**, DPR 1, JPEG quality 82, using Cloudflare Browser Rendering's default Chrome 152 user agent. SHA-256 values below are computed from the decoded JPEG bytes, not Git object IDs.
+
+| File | Route | Bytes | SHA-256 |
+|---|---|---:|---|
+| `evidence/public/home-v65-1440.jpeg` | `/` | 132,098 | `f8761649a0695bc65f96ba7b46676b6f89c2705c7e36ea688f8071e9d788c975` |
+| `evidence/public/privacy-v65-1440.jpeg` | `/privacy` | 162,409 | `b771694d01984e58ad79c2657fa748e7ae0d31e28274a7bd71865cb522322da3` |
+| `evidence/public/terms-v65-1440.jpeg` | `/terms` | 162,818 | `741104540c7a03e39d56ab49a2aa07f784a5c7cbc0b10f00c4425a81daad8696` |
+
+The terms capture ran from `2026-12-11T14:32:11.288Z` through `14:32:13.288Z` (21:32:11.288–21:32:13.288 WIB). Exact capture timestamps were not returned by the first home and privacy screenshot calls; their file bytes and SHA-256 are verified. The files are committed under `docs/gate0/evidence/public/` on the audit branch.
+
+### Remaining public-baseline gaps
+- Fresh v65 checks are still required for `/index.html`, `/privacy-policy`, `/terms-of-service`, `/manifest.webmanifest`, `/favicon.svg`, `/admin/login`, `/owner/login`, `/admin`, `/owner`, the positive `/mou/:uuid` bearer-link flow, and all 22 static assets.
+- `/api/health` and `/api/market` are live 200; `/api/config` remains BELUM DIKETAHUI for this fresh live pass.
+- No approved historical same-route image set was found for quantitative pixel-diff comparison. The new captures establish a current active-v65 baseline, not a historical before/after diff.
+- Public/auth source and production routes were not changed.

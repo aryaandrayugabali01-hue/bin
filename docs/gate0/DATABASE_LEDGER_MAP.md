@@ -423,3 +423,20 @@ D1 Studio confirmed database biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485
 - GitHub main migration directory independently lists 0001_initial.sql through 0022_dipay_qris_invoices.sql; no migration 0023 is present on main.
 - Every successful D1 query reported rows_written=0; changed_db=false. An initial exploratory query using unsupported SQLite REGEXP failed read-only and was replaced by the successful LIKE scan; it made no database change.
 - Production still has no Koin account, Koin ledger, reservation, round, Winrate policy or batch persistence. No DDL/DML/migration/provisioning/restore was executed.
+
+
+
+## Run 8 — production schema and legacy ledger refresh (2026-12-11T14:32:29.338Z)
+
+D1 Studio's read-only catalog and aggregate checks reconfirm the current production model:
+
+- `d1_migrations` contains 22 applied migrations through `0022_dipay_qris_invoices.sql`.
+- `sqlite_master` returns 20 table objects including Cloudflare internal `_cf_KV`; the D1 Studio application table list has 19 entries including migration metadata (18 application tables).
+- `users.role` is constrained to `user`, `admin`, or `owner`; aggregate count is 1 Admin and 3 User, with no Owner.
+- `wallets` uses `(user_id, asset)` as primary key and materialized integer `available_units` and `locked_units` columns. It is the legacy available/locked balance source; units are the existing 10^8 scale, not the final Koin cents model.
+- `ledger` is a separate legacy event table with `available_delta`, `locked_delta`, `event_type`, references, and unique `(user_id,idempotency_key)`. Current row count is zero.
+- Current aggregate counts: 18 wallet rows; 0 ledger rows; 0 positions; 0 deposits; 0 withdrawals; 0 exchange trades; 0 idempotency requests; 0 notifications; one `system_control` row with pause off; 0 `owner_guard` rows.
+- No Koin account/balance, Koin ledger, reservation, round, policy, batch, immutable snapshot or outcome table is present on main/production.
+- Sixteen SELECT-only statements were run through D1 Studio across the two read-only snapshots. Each successful statement reports `rowsWritten=0`; no DDL/DML/migration/provisioning/restore was attempted, and no database mutation occurred.
+
+The schema above is legacy inventory only. It does not authorize mapping legacy USDT/IDR wallets or economic trading positions into the final closed-loop non-cash Koin system.

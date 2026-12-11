@@ -354,3 +354,26 @@ Mode: production read-only inspection plus isolated CI evidence. Candidate PR #3
 - Cloudflare Worker biner: active deployment 96b26110-9432-4d9d-915b-2e7193fd9c54, version ID 50c0d0f0-2d1e-4e5f-8802-cfa307043fd5, 100% traffic. Prior deployment record identifies this as Worker v65.
 - Domain https://biner.my.id. D1 binding DB; database biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
 - Execution mode: production metadata and SELECT-only D1 inspection; GitHub documentation writes only to the existing non-production audit branch. No deployment or production data operation.
+
+
+
+## Run 8 — fresh identity, Worker, DNS and D1 snapshot (2026-12-11T14:32:29Z / 21:32:29 WIB)
+
+- Authoritative Library package reopened and reverified: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP integrity and 64/64 payload manifest entries pass.
+- Production main: `1f05f2d08072441ac14f5890cfcab4c39efcd66b`. Existing audit branch before this report update: `audit/gate0-v11`, head `5f2dc3e600fa5c7805314e8746077fb56e87c296`. Audit writes remain isolated to this branch.
+- Worker `biner`: active deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`, version ID `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5` (version 65), 100% traffic. Previous version 64 remains in history; no rollback was performed.
+- D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`. Wrangler source config confirms the same binding and existing migrations directory.
+- Cloudflare zone `biner.my.id`: active, unpaused; nameservers `marty.ns.cloudflare.com`, `sharon.ns.cloudflare.com`; apex Worker record is proxied AAAA `100::` with origin Worker ID `85cc90f0dbe7ecd9e6dbc8a6c86e87d91f981c8b`. No DNS changes were made.
+- Worker settings were read with names/types only: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `DB`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Owner credential/bootstrap binding names are absent. Secret values were not requested or read.
+
+### Fresh D1 production snapshot — SELECT only
+- `d1_migrations`: 22 applied migrations.
+- `sqlite_master`: 20 table objects including Cloudflare internal `_cf_KV`; D1 Studio lists 19 application/migration tables (18 application tables plus `d1_migrations`).
+- `users` role aggregates: 1 Admin, 3 User; no Owner role row.
+- `wallets`: 18 legacy rows. Schema uses composite key `(user_id, asset)` and materialized integer `available_units` / `locked_units`.
+- `ledger`: 0 rows. Its legacy schema stores `available_delta`, `locked_delta`, `event_type`, reference fields and unique `(user_id,idempotency_key)`.
+- `positions`: 0 rows. Deposits 0, withdrawals 0, exchange trades 0, idempotency requests 0, notifications 0. `system_control` has one row with pause off. `owner_guard`: 0 rows.
+- No Koin balance, Koin ledger, reservation, round, policy, batch or outcome table exists on production main.
+- Two D1 Studio calls executed 16 read-only SELECT statements in total; each successful statement reports `rowsWritten=0`. No DDL/DML, migration, provisioning, restore or other database write was issued; `changed_db=false` for this run.
+
+Run timestamp uses the D1 read snapshot at `2026-12-11T14:32:29.338Z` (21:32:29.338 WIB). No production Worker, D1, user, session, balance, ledger, position, round or settlement was changed.

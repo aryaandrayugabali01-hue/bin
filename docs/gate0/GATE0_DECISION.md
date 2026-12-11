@@ -808,3 +808,34 @@ API remains **NO-GO** until external consumers, all response/error/retry contrac
 | QA/release | Main CI passes unchanged source; candidate PRs fail; public DNS refresh and production restore/rollback drills unavailable | NO-GO |
 
 **Overall: GATE 0 NO-GO.** Critical blockers: active-deployment public HTTP/screenshots; production Owner readiness; external API consumers/CORS/retry contract; Koin A/B isolation; canonical migration 0023; real-D1 concurrency/settlement/recovery tests; exact disclosure; required market mapping; and isolated restore/Worker rollback drills. No functional Koin implementation, schema migration, provisioning, production data mutation or deployment is authorized by this evidence.
+
+
+
+## Run 8 — current decision matrix (2026-12-11T14:33:33Z / 21:33:33 WIB)
+
+| Gate 0 item | New evidence in Run 8 | Current decision |
+|---|---|---|
+| 1. Baseline identity | Exact ZIP SHA; main SHA; audit branch; Worker v65/version/deployment/100%; D1 binding UUID; active DNS zone and Worker record; secret names only | PASS for identity snapshot |
+| 2. Public baseline | Live 200 for `/`, `/privacy`, `/terms`, `/api/health`, `/api/market`; three current-v65 screenshots with byte SHA-256 | PARTIAL: aliases, auth shells, MOU, 22 static assets and full public route matrix remain open; no historical pixel diff |
+| 3. Frontend 9 screens / 14 states | Existing route/view mapping remains confirmed | PARTIAL: Koin screens still have no live Koin data API; state/viewport runtime acceptance incomplete |
+| 4. Worker/API | Same-origin UI helper, CSP, outbound Google/FX/Dipay providers and callbacks mapped; live health/market 200 | PARTIAL: external consumers, full request/response schemas, CORS/OPTIONS acceptance, generic retry and Koin APIs remain open/absent |
+| 5. DB/ledger | Fresh SELECT-only schema/count snapshot; legacy wallets materialized, ledger separate; 22 migrations; no Koin schema | NO-GO for functional Koin data/ledger/schema changes |
+| 6. Outcome/Admin | Main has no Koin outcome/policy engine; PR #37/#38 remain unmerged and CI failing | NO-GO |
+| 7. Market | Live Kraken endpoint 200 with 7 legacy symbols; no direct XAU/USD, EUR/USD or 30m; Koin UI does not consume it | NO-GO for required Koin reference acceptance |
+| 8. Auth/isolation | PR #32 owner-bootstrap fix passes 390/390 but remains draft; production Owner secret bindings and owner_guard absent | PARTIAL; production Owner readiness and full A/B tamper matrix not closed |
+| 9. QA/release | PR #32 success; PR #37 329/378; PR #38 385/388; no deploy; restore/rollback drills not run | PARTIAL / NO-GO |
+| 10. Final matrix | Critical schema/API/outcome/ownership/public/restore items remain unresolved | **NO-GO** |
+
+### Remaining critical blockers
+1. Complete active-v65 public route and 22-asset HTTP inventory, plus same-viewport auth/legal captures and visual-diff baseline where a historical approved image exists.
+2. Complete per-endpoint request/response/error/retry and external-consumer inventory; CORS/preflight and API access policy remain incomplete.
+3. Owner bootstrap correction is only in draft PR #32; production Owner credential/bootstrap bindings are absent and `owner_guard` has no row.
+4. Execute QA A/B resource-ID tampering and full User/Admin/Owner route-role matrix; current passing PR #32 tests do not establish every endpoint.
+5. No canonical Koin schema/API/outcome/ledger exists on main. Competing candidate migration 0023 branches remain unmerged; PR #37 and #38 CI currently fail.
+6. Koin market mapping still lacks direct XAU/USD, EUR/USD and 30m, and Koin UI has no live visual-reference hook.
+7. Complete isolated D1 restore and Worker rollback drills; metadata/previous-version existence is not an operational drill.
+
+**Decision: GATE 0 NO-GO.** No Koin functional implementation, production schema migration, provisioning, balance/ledger/round/settlement mutation, or deployment is authorized by current evidence. Continue with the remaining public-route/asset baseline and API/ownership/recovery checks.
+
+### Next exact task
+Continue public baseline item 2 against active Worker v65: obtain HTTP status/redirect metadata for `/index.html`, legal aliases, `/manifest.webmanifest`, `/favicon.svg`, `/admin/login`, `/owner/login`, `/admin`, `/owner`, then verify the 22 source-defined static assets. Keep the existing 1440×1000/DPR1 capture settings for comparable screenshots.

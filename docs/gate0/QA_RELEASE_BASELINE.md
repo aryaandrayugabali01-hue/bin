@@ -526,3 +526,29 @@ Current main SHA `1f05f2d08072441ac14f5890cfcab4c39efcd66b` is a documentation-o
 - Direct curl public refresh attempted eight URLs on custom domain and Worker preview hostname; all failed DNS resolution before HTTP (curl exit 6, status 000). No fresh v65 screenshot/HTTP success is claimed.
 - package.json scripts: npm run check checks src/index.js and src/ui.js syntax; npm test runs node --test tests/*.test.mjs. No build/lint/typecheck script is defined in the inspected package manifest.
 - D1 restore and Worker rollback have metadata/isolated-CI evidence only; no operational restore or rollback drill was executed. Production remains unchanged.
+
+
+
+## Run 8 — latest CI, live smoke and release-boundary refresh (2026-12-11)
+
+### GitHub validation
+- Main remains `1f05f2d08072441ac14f5890cfcab4c39efcd66b`; existing main CI #432 previously passed 370/370 and its production deployment is the active Worker v65 deployment. This run did not trigger a deployment.
+- PR #32 Owner bootstrap correction remains draft. Validation run #426 passed **390/390** tests; the existing Worker deploy job was skipped. It remains unmerged and its production Owner/bootstrap secret names are still absent.
+- PR #37 Koin candidate head `550114432a74ca1dc01688a7b6388dc017f1af1a`, CI run #473 failed: **329 passed / 49 failed of 378**. Local D1 migration and isolated export/restore steps passed; failures include Stage 1 Admin panel source assertions, legacy User API/UI parity, trade-rate-limit and navigation regression. Deployment job was skipped.
+- PR #38 Koin candidate head `b9575c768666fb94d149fe067396bb511c6ba9da`, CI run #470 failed **3 of 388**; deployment job was skipped. It remains draft.
+- PR #33–#35 and other open candidate branches still contain competing/unmerged Koin migration proposals. None is a production schema or active implementation.
+
+### Current scripts and tests
+- `npm run check` runs `node --check src/index.js && node --check src/ui.js`.
+- `npm test` runs `node --test tests/*.test.mjs`.
+- `package.json` has no separate lint, build or typecheck script. Local repository tests were not rerun in this connector-only pass; CI evidence above is attributed to the exact commit/run.
+
+### Live public smoke
+- Cloudflare Browser Rendering verified `/`, `/privacy`, `/terms`, `/api/health`, and `/api/market` with origin HTTP 200 on active Worker v65.
+- Three new 1440×1000/DPR1 JPEG captures (home, privacy, terms) with decoded-byte SHA-256 are stored under `docs/gate0/evidence/public/` on the audit branch.
+- The local execution container still cannot resolve the public hostname; Cloudflare Browser Rendering succeeds, so the local DNS limitation is not treated as site downtime.
+
+### Recovery and release
+- D1 Time Travel bookmarks and prior-version metadata remain available from earlier read-only inspection; no production restore was run.
+- Worker v64 is recorded as the prior deployment version; no rollback was executed.
+- Isolated operational D1 restore and Worker rollback drills remain open. Production migration, provisioning, Worker deployment and balance/ledger/round mutation remain prohibited while Gate 0 is NO-GO.

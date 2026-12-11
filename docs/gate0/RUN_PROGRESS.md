@@ -1205,3 +1205,47 @@ Next exact work: finish response/request/error/retry schemas and external-client
 
 ### Gate 0 decision and next exact work
 Gate 0 remains **NO-GO**. Next: (1) repeat public route HTTP/screenshot baseline when DNS/browser access is available; (2) close external API consumer, CORS/preflight, rate-limit and retry/error contract inventory; (3) execute isolated D1 restore and Worker rollback drills; (4) complete A/B/Owner role and resource-tampering tests. No functional Koin implementation or migration begins until the full decision matrix is GO.
+
+
+
+## Run 8 — G0-RUN08-PUBLIC-LIVE-BASELINE-DNS-API-AND-D1-REVALIDATION
+
+**Run timestamp:** 2026-12-11T21:26:54+07:00 (Asia/Jakarta).  
+**Authoritative package:** `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP integrity and 64/64 manifest entries passed.
+
+### Identity at start of Run 8
+- Repository: `aryaandrayugabali01-hue/bin`; main `1f05f2d08072441ac14f5890cfcab4c39efcd66b`.
+- Audit branch: `audit/gate0-v11`; head before Run 8 report commit `5f2dc3e600fa5c7805314e8746077fb56e87c296`.
+- Worker `biner`: active version 65, version ID `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5`, deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`, traffic 100%.
+- D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 22 applied migrations.
+- Cloudflare zone active/unpaused; apex Worker record is proxied AAAA `100::`. Secret binding names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET; no Owner bootstrap/credential binding names.
+
+### Work performed and evidence
+1. Reopened the authoritative ZIP from Library, recomputed SHA-256, ran `unzip -t`, checked 64/64 manifest file hashes and sizes, and reread root README, Master Plan, final product decisions, revision notes, Admin Winrate spec, WBS, data/API contract and QA acceptance.
+2. Revalidated active Worker settings/deployment, Cloudflare zone and DNS record metadata, Worker/D1 graph, and existing resource binding. No deployment, route, DNS or setting mutation.
+3. Ran two D1 Studio snapshots (16 SELECT-only statements). Confirmed 22 migrations, 18 application tables plus migration metadata, internal `_cf_KV`, 1 Admin/3 User, 18 legacy wallets, 0 ledger/positions/deposit/withdrawal/exchange/idempotency/notification rows, 0 Owner guard, pause off, and no Koin/round/policy/batch schema. Every query reported rowsWritten=0.
+4. Used Cloudflare Browser Rendering against active v65: `/`, `/privacy`, `/terms`, `/api/health`, and `/api/market` returned origin HTTP 200. The local container DNS lookup still fails, but the Cloudflare browser reached the domain; this is not treated as a production outage.
+5. Captured and committed three current-v65 screenshots at 1440×1000 CSS px/DPR1: home, privacy and terms. Decoded JPEG SHA-256 and byte sizes are recorded in PUBLIC_BASELINE.md; files are under `docs/gate0/evidence/public/`.
+6. Re-scanned current main source blobs for external integrations. Identified ExchangeRate-API, CoinGecko, Google OIDC/token/JWKS, Dipay API/callback, Google OAuth callback, public MOU bearer flow, same-origin UI API helper, CSP connect-src self, and absence of Worker service bindings in the architecture relationship graph. External third-party consumer attribution remains BELUM DIKETAHUI.
+7. Revalidated live market endpoint: HTTP 200, Kraken, isLive=true, stale=false, 7 symbols (PAXGUSDT, BTCUSDT, ETHUSDT, BNBUSDT, SOLUSDT, XRPUSDT, USDT). Koin UI still does not consume this legacy endpoint; direct XAU/USD, EUR/USD and 30m remain missing.
+8. Rechecked CI: PR #32 validation 390/390 pass (deploy skipped); PR #37 run #473 329/378 pass (49 fail, deploy skipped); PR #38 run #470 385/388 pass (3 fail, deploy skipped). No candidate PR was merged or deployed.
+
+### Files / branch updated
+- Added binary screenshots: `docs/gate0/evidence/public/home-v65-1440.jpeg`, `privacy-v65-1440.jpeg`, `terms-v65-1440.jpeg`.
+- Updated this run's reports: PUBLIC_BASELINE, GATE0_BASELINE, API_INVENTORY, DATABASE_LEDGER_MAP, MARKET_REFERENCE_AUDIT, QA_RELEASE_BASELINE, GATE0_DECISION, and RUN_PROGRESS.
+- Source files, tests, workflows and production assets were not changed.
+
+### Tests and acceptance evidence
+- ZIP integrity/manifest: PASS.
+- Live public route probes: 5 routes HTTP 200; public route matrix still PARTIAL.
+- D1 SELECT-only: PASS; rowsWritten=0; no writes.
+- PR #32 Owner bootstrap regression: 390/390 PASS, draft/unmerged.
+- PR #37 Koin candidate: 329 PASS / 49 FAIL.
+- PR #38 Koin candidate: 385 PASS / 3 FAIL.
+- No new production deployment, migration, restore or rollback was run.
+
+### Production impact
+Public pages: NO change. Auth pages: NO change. Worker production: NO change. D1 production: NO change. Balances: NO change. Ledger: NO change. Rounds: NO change. Settlements: NO change. Users/sessions: NO change. Secrets: NO change. DNS: NO change.
+
+### Blockers and next task
+Gate 0 remains **NO-GO**. The exact next item is public baseline item 2: live status/redirect checks for the remaining page aliases, manifest/favicon, Admin/Owner shells, MOU route behavior, and all 22 static assets on active Worker v65, keeping the same 1440×1000/DPR1 capture settings. Then continue external API contract/consumer and A/B/Owner ownership verification, followed by isolated D1 restore and Worker rollback drills. No functional Koin phase begins until the complete decision matrix is GO.
