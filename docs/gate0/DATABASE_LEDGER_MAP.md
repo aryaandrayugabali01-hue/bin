@@ -256,3 +256,18 @@ Applied migration history contains IDs 1–22, ending `0022_dipay_qris_invoices.
 - `idempotency_requests=0`; `user_notifications=0`; `owner_guard=0`.
 
 Every query reports `rows_written=0`, `changes=0`, `changed_db=false`, `size_after=319488`. No DDL/DML/migration was executed. D1 list endpoint `num_tables=0` disagrees with direct catalog inventory; meaning remains BELUM DIKETAHUI. Existing semantics remain: materialized `wallets`, separate immutable `ledger`, legacy 8-decimal units and `locked_units` reservation; no Koin-specific model.
+
+## Fresh production D1 schema and row-count recheck — 2026-12-11T13:25:39.485+07:00
+
+A new read-only `sqlite_master` query returned 19 table definitions: 18 application tables plus `d1_migrations`. A separate read-only migration query returned the complete applied sequence `0001_initial.sql` through `0022_dipay_qris_invoices.sql` (22 applied migrations).
+
+The live schema confirms:
+- `wallets` is a materialized legacy balance table with integer `available_units` and `locked_units`, keyed by `(user_id, asset)`.
+- `ledger` stores integer `available_delta` / `locked_delta` and has `UNIQUE(user_id, idempotency_key)`.
+- `idempotency_requests` uses `(user_id, operation, idempotency_key)` as its primary key and permits `PROCESSING` / `COMPLETED`.
+- `positions` is the legacy LONG/SHORT model with `OPEN` / `CLOSED`, margin, entry/exit price and settlement fields.
+- There is no dedicated Koin balance, Koin reservation, Koin round, policy snapshot, batch quota or Koin settlement table in the active production schema.
+
+Non-PII aggregate SELECT returned: users 4; wallet rows 18; ledger rows 0; positions 0; deposits 0; withdrawals 0; exchange trades 0; notifications 0; Owner guard rows 0; MOU documents 0.
+
+All production D1 queries in this recheck were SELECT-only. The schema and migration query each reported `rowsWritten=0`; the aggregate query reported `rowsWritten=0`. **`rows_written=0`; `changed_db=false`.** These findings describe the existing legacy schema only; final Koin balance source, unit scale, reservation/debit timing and recovery remain unimplemented / not established.
