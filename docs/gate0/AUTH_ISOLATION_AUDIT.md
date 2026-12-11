@@ -421,3 +421,13 @@ External API caller identity and cross-origin authorization remain BELUM DIKETAH
 - GitHub Actions run #48735024635 for the PR head is completed SUCCESS. This validates the tested source branch and synthetic D1 harness only. It does not provision a production Owner or establish production Owner credentials.
 - Fresh production D1 aggregate SELECT still reports roles admin=1/user=3, no Owner, and owner_guard=0. Current Worker binding-name list still lacks Owner bootstrap/login secret names. No values were read.
 - **Readiness remains PARTIAL / NO-GO:** production Owner bootstrap cannot be verified until the tested repair is accepted through change control and production bootstrap prerequisites are present. No production user, role, session, credential, secret, or guard row was changed.
+
+
+## Run 5 session and ownership revalidation — 2026-12-11T18:23:30+07:00
+
+- Production D1 aggregate SELECT: 1 active Admin, 3 active Member; `owner_guard` has 0 rows; no Koin account/round/policy schema exists.
+- Current main still has the existing route-specific session selection and `requireUser` flow. The Koin candidate invokes `handleKoinApi` only after `requireUser`; Member handlers use the server session's `user.id` for summary/history/round queries, and direct round lookup filters both round ID and owner ID.
+- Candidate Admin handlers call `assertAdmin`; PER_USER writes validate the target as a Member and require active/verified status. Client user_id is not accepted as the Member owner for reads or round creation.
+- No Owner Koin recovery/reconciliation route exists in candidate code. Current production has no Owner guard row and no confirmed Owner account.
+- Candidate unit tests and CI provisioning check do not prove the complete A/B real-D1 matrix for balance, active round, log, ledger, statistics, notifications, profile and resource-ID tampering. This remains **BELUM DIKETAHUI**.
+- No Koin-specific rate-limit control was found in the candidate handler; CORS/preflight and external-client access controls remain **BELUM DIKETAHUI**.
