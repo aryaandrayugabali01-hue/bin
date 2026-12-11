@@ -126,9 +126,21 @@ test('Koin schema declares fixed-point balances, immutable ledger and policy/rou
   assert.match(migration,/coin_ledger_no_delete/);
   assert.match(migration,/winrate_policy_audit_no_update/);
   assert.match(migration,/global_policy_version INTEGER NOT NULL/);
+  assert.match(migration,/policy_effective_at TEXT NOT NULL/);
+  assert.match(migration,/request_key TEXT NOT NULL UNIQUE/);
+  assert.match(migration,/winrate_policy_versions_no_update/);
+  assert.match(migration,/koin_rounds_snapshot_no_update/);
   assert.match(migration,/effective_basis_points INTEGER NOT NULL/);
   assert.match(migration,/batch_id TEXT REFERENCES koin_batches/);
   assert.match(migration,/users_create_coin_account/);
+});
+
+test('Admin policy writes require request idempotency keys and UI sends them', async()=>{
+  const engine=await readFile(new URL('../src/koin-engine.js',import.meta.url),'utf8');
+  const ui=await readFile(new URL('../src/ui.js',import.meta.url),'utf8');
+  assert.match(engine,/request\.headers\.get\('Idempotency-Key'\)/);
+  assert.match(engine,/request_key TEXT|request_key/);
+  assert.match(ui,/idem:true,idemKey:crypto\.randomUUID\(\)/);
 });
 
 test('Worker keeps public page handlers and legacy API route handlers in place', async()=>{
