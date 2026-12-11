@@ -179,3 +179,13 @@ PR #32 head advanced to `c2bf618aa51622722ba7128e2c3fd91876774e78` after adding 
 ## MOU route and edge challenge snapshot — 2026-12-11T06:13:17Z (13:13:17 Asia/Jakarta)
 
 Production `mou_documents` count is 0. Browser Rendering of a synthetic valid-format UUID reached Worker and returned 404 `MOU_NOT_FOUND` (`cfWorker;dur=295`, `cfOrigin;dur=0`). GitHub Node fetch received Cloudflare 403 challenge HTML; zone `browser_check=on`, `security_level=medium`; no Access app or User-Agent rule was found. Exact challenge event remains BELUM DIKETAHUI. No security settings or production data were changed.
+
+## Fresh identity and deployed-resource recheck — 2026-12-11T13:25:39.485+07:00
+
+- Authoritative Library package reopened from `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; exact source name and SHA-256 verified: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`. Materialized archive size: 7,873,015 bytes; archive listing contains 65 entries; root `README.md` is the governing source.
+- Repository: `aryaandrayugabali01-hue/bin`; current `main` full SHA `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`. Existing audit branch `audit/gate0-v11) was at `be52390e16717459101d76ccab4750e8663f3e85` before this documentation update.
+- Cloudflare read-only architecture and version inspection: Worker `biner`; deployment `37de8b00-b381-4313-b99f-d1671c47bffd`; version 64 `921bb7a3-0e26-43e5-8f6b-85911d1364c7` receives 100% traffic. Custom domain `biner.my.id`; workers.dev hostname `biner.premiumdigital-id.workers.dev`.
+- D1: `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`. Read-only settings show compatibility date `2026-11-16`, `nodejs_compat`, persisted logs/traces.
+- Active Worker secret-name inventory: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Owner bootstrap/login names `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY` and Dipay API keys were not present in this active binding inventory. Secret values were not read.
+- Worker version metadata reports source `wrangler` but no source commit annotation. Exact deployed bundle-to-Git commit relationship remains **BELUM DIKETAHUI**.
+- Execution mode: read-only production inspection plus non-production GitHub Actions QA. No production D1 writes, source changes, account provisioning, secret mutation, traffic changes, or deployment were performed.
