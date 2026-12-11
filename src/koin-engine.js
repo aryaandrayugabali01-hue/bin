@@ -705,6 +705,8 @@ async function settleRound(env, roundId, now = new Date().toISOString()) {
 }
 
 async function settleDueRounds(env, { userId = null, limit = 100, now = new Date().toISOString() } = {}) {
+  // Do not run the opening-time outcome engine. Round processing stays disabled until the expiry resolver and balanced journal are wired.
+  if (!KOIN_ROUND_ENGINE_READY) return 0;
   const safeLimit = Math.min(100, Math.max(1, Math.trunc(Number(limit) || 100)));
   const query = userId
     ? env.DB.prepare("SELECT id FROM coin_rounds WHERE user_id=? AND technical_status='ACTIVE' AND settle_at<=? ORDER BY settle_at,id LIMIT ?").bind(userId, now, safeLimit)
@@ -719,8 +721,18 @@ async function settleDueRounds(env, { userId = null, limit = 100, now = new Date
 }
 
 export async function runKoinSettlementSweep(env, controller = null) {
-  const settled = await settleDueRounds(env, { limit: 100, now: controller?.scheduledTime ? new Date(controller.scheduledTime).toISOString() : new Date().toISOString() });
-  console.log(JSON.stringify({ event: 'koin_settlement_sweep', settled, cron: controller?.cron || null, at: new Date().toISOString() }));
+  const enabled = KOIN_ROUND_ENGINE_READY;
+  const settled = enabled
+    ? await settleDueRounds(env, { limit: 100, now: controller?.scheduledTime ? new Date(controller.scheduledTime).toISOString() : new Date().toISOString() })
+    : 0;
+  console.log(JSON.stringify({
+    event: 'koin_settlement_sweep',
+    settled,
+    blocked: !enabled,
+    reason: enabled ? null : 'ROUND_ENGINE_NOT_READY',
+    cron: controller?.cron || null,
+    at: new Date().toISOString()
+  }));
   return settled;
 }
 
