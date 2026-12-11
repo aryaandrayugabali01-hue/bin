@@ -791,3 +791,12 @@ This closes the active-v65 public page/alias/manifest/favicon/static-asset HTTP 
 - Persisted active-v65 screenshots include home, privacy, terms and Admin/Owner login captures. Chrome 152 / DPR 1 metadata and decoded JPEG SHA-256 values are recorded for the current captures; the 390×844 home capture also has a JSON manifest tying it to Worker v65 and deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`.
 - Manual side-by-side inspection of the two stored 390×844 Chrome 152 home captures shows the same header, hero, market-card and lower-card structure. The award ticker position differs, consistent with dynamic/animated content. This is current-state review only: the older image lacks an explicit Worker-version association, and neither image is an approved historical-release reference. No pixel-diff/SSIM result is claimed.
 - Therefore the existing active-v65 route/asset and screenshot baseline evidence remains valid; this run's web/curl DNS failure only prevented a new repeat. Public baseline is **PARTIAL** solely for the missing approved historical same-route comparison and incomplete authenticated/positive-MOU proof; public/auth source remains unchanged.
+
+
+## Run 16 — current screenshot re-capture attempt — 2026-12-12T05:27+07:00
+
+- Attempted a read-only Cloudflare Browser Rendering screenshot of `https://biner.my.id/` at 390×844 CSS px, DPR 1, mobile emulation, JPEG quality 60, viewport-only.
+- Browser Rendering API returned HTTP **429** with Cloudflare rate-limit error code `2001` and requested a wait of **5,551 seconds**. No screenshot bytes were returned and no new screenshot SHA-256 is claimed.
+- This is a Browser Rendering service rate limit, not an HTTP status or health result for `biner.my.id`. No application route, public page, authentication state or production resource was changed.
+- Existing active-v65 screenshots and the prior 38-URL / 22-static-asset smoke evidence remain the available baseline. Historical approved-release same-route pixel comparison remains **NOT RUN**; no matching approved historical capture has been evidenced.
+- Next screenshot attempt must remain outside the returned rate-limit window. Until then, retain the existing evidence and do not infer site failure from this API 429.
