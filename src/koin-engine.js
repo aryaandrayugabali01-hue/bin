@@ -301,7 +301,8 @@ async function savePolicy(env, user, request, modeOverride = null) {
   const reason = String(body.reason || '').trim().slice(0, 180);
   if (reason.length < 5) return apiFail('Alasan perubahan wajib diisi minimal 5 karakter.', 400, 'REASON_REQUIRED');
   const targetBps = normalizePercent(body.targetWinrate);
-  const enabled = body.enabled === true || String(body.enabled).toLowerCase() === 'true';
+  if (typeof body.enabled !== 'boolean') return apiFail('Status aktif/nonaktif wajib ditentukan secara eksplisit.', 400, 'ENABLED_FLAG_REQUIRED');
+  const enabled = body.enabled;
   let distributionMode = null, batchSize = null;
   if (scope === 'GLOBAL') {
     distributionMode = String(body.distributionMode || '').toUpperCase();
@@ -357,7 +358,7 @@ async function savePolicy(env, user, request, modeOverride = null) {
       statement,
       env.DB.prepare(
         'INSERT INTO winrate_policy_audit(id,actor_user_id,scope,target_user_id,previous_version,new_version,previous_json,next_json,reason,effective_from,request_id) VALUES(?,?,?,?,?,?,?,?,?,?,?)'
-      ).bind(auditId, user.id, scope, targetUserId, previous ? Number(previous.version) : null, version, previousJson, nextJson, reason, effectiveFrom, ticket.key),
+      ).bind(auditId, user.id, scope, targetUserId, previous ? Number(previous.version) : null, version, previousJson, nextJson, reason, effectiveFrom, 'winrate-policy:' + ticket.key),
       env.DB.prepare(
         'INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) VALUES(?,?,?,?,?,?)'
       ).bind(logId, user.id, 'KOIN_WINRATE_POLICY_CREATED', 'WINRATE_POLICY', policyId, auditMetadata({ scope, targetUserId, previousVersion: previous ? Number(previous.version) : null, newVersion: version, reason, requestId: ticket.key })),
@@ -379,6 +380,7 @@ async function savePolicy(env, user, request, modeOverride = null) {
 async function pauseGlobal(env, user, request) {
   assertAdmin(user);
   const body = await readBody(request);
+  if (typeof body.paused !== 'boolean') return apiFail('Nilai paused harus boolean.', 400, 'PAUSE_FLAG_REQUIRED');
   const previous = await env.DB.prepare("SELECT * FROM winrate_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL ORDER BY version DESC LIMIT 1").first();
   if (!previous) return apiFail('Konfigurasi Winrate Global belum tersedia.', 409, 'GLOBAL_POLICY_NOT_CONFIGURED');
   return savePolicy(env, user, new Request(request.url, {
