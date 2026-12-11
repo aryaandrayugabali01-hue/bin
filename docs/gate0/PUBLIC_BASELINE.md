@@ -497,3 +497,24 @@ The visible terms page describes BINER as a digital-asset wallet/sandbox trading
 
 ### Change boundary
 All routes were inspected read-only. Only evidence/report files were changed on the audit branch. Public/auth source, main, Worker, D1 and user data remain unchanged.
+
+
+## Additional mobile and alias evidence — 2026-12-11T14:05:34+07:00
+
+### Mobile captures
+| Page | Requested viewport / DPR | Browser emulation | Actual pixels | Bytes | SHA-256 |
+|---|---|---|---:|---:|---|
+| Home `/` | 390×844 / DPR 1 | isMobile=true; Android 13 Pixel 7 UA override, Chrome 131 | 390×844 | 37,691 | `c90c6f6a8db010c59dd9d1e441df4aa9a59ee689af9d2638bdadbdb6921ac918` |
+| Terms `/terms-of-service` | 390×844 / DPR 1 | isMobile=true; Android 13 Pixel 7 UA override, Chrome 131 | 390×844 | 38,679 | `f9b596b5bc24ad4e07f26cd167ef145120e0cdf4579333e65840dc747b42b439` |
+
+Stored files: `evidence/public/home-mobile-390.jpeg` and `evidence/public/terms-mobile-390.jpeg`. The UA string is a requested override; actual Chromium executable/build remains BELUM DIKETAHUI. These are current-state captures, not old-vs-new release screenshots.
+
+### Additional route observations
+- `GET /privacy-policy`: HTTP 200, title `Kebijakan Privasi | BINER`, final URL unchanged.
+- `GET /favicon.svg`: HTTP 301 to `/brand/biner-favicon.webp`; destination HTTP 200, content type `image/webp`, 96×96.
+- `GET /manifest.webmanifest`: HTTP 200, content type `application/manifest+json`.
+- Biner-scoped telemetry observed `/terms`, `/terms-of-service`, `/privacy`, and `/privacy-policy` as GET 200.
+- The sampled Biner telemetry recorded `/robots.txt`, `/sitemap.xml`, and `/favicon.ico` as 404. Whether these are required product routes is BELUM DIKETAHUI.
+- `/admin`, `/admin/login`, `/owner`, `/owner/login` were observed as GET 200. This is route smoke only, not proof of protected operation readiness.
+
+No public/auth source, page content or production configuration was changed.
