@@ -1108,3 +1108,10 @@ Gate 0 remains **NO-GO**. Next task: close the remaining source-level API matrix
 - Public pages, auth, Worker production, D1 production, balances, ledger, rounds, settlements, users, sessions and secrets: **NOT CHANGED**.
 - **Next exact checklist item:** Gate 0 item 2 — refresh every public route and capture same-viewport screenshots against the active Worker deployment. Current network/browser access is blocked; resume this first when access is available, then close the remaining API external-consumer/CORS/rate-limit matrix.
 - Gate 0 decision remains **NO-GO**. Do not begin Koin round/ledger/schema/provisioning implementation until all critical evidence is complete and the matrix becomes GO.
+
+
+### Run 5 additional API middleware closure — 2026-12-11T18:23:30+07:00
+- Inspected `src/index.js` lines 63–71, 587–605, 1415 and route handling. Shared security headers and same-origin CSP are present; no explicit CORS allow-origin/preflight handler or Retry-After contract was found.
+- Auth/control failed attempts are blocked at 8 within 15 minutes; registration uses the same limiter. Legacy trading open has a separate 30 requests/60 seconds limit. No explicit Koin-specific rate limiter was found in the unmerged candidate dispatcher.
+- `docs/gate0/API_INVENTORY.md` updated in commit `9a7a70061be0d9c511556475260bb725139ff6db`.
+- Next: Gate 0 item 2 remains first incomplete (fresh active-deployment public route/screenshot pass). Once browser/DNS access is available, capture all public routes at identical viewports; continue any remaining external-consumer mapping without invoking production mutations.
