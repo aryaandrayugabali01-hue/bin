@@ -39,6 +39,8 @@ CREATE TABLE IF NOT EXISTS winrate_policy_versions (
   paused INTEGER NOT NULL DEFAULT 0 CHECK (paused IN (0,1)),
   actor_user_id TEXT NOT NULL REFERENCES users(id),
   reason TEXT NOT NULL,
+  request_key TEXT NOT NULL UNIQUE,
+  request_hash TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   CHECK ((scope='GLOBAL' AND target_user_id IS NULL) OR (scope='PER_USER' AND target_user_id IS NOT NULL)),
   CHECK ((distribution_mode='PROBABILITY' AND batch_size=0) OR (distribution_mode='BATCH_QUOTA' AND batch_size BETWEEN 1 AND 10000)),
