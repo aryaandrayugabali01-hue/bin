@@ -148,6 +148,10 @@ test('Koin engine D1-local integration: reservation, snapshot, settlement, batch
   const ledgerAfterReplay = await call('/api/koin/ledger', { cookie: cookies.a });
   assertOk(ledgerAfterReplay);
   assert.equal(ledgerAfterReplay.data.entries.length, ledgerBeforeReplay.data.entries.length, 'settlement replay does not append a second ledger event');
+  const createReplayAfterSettlement = await call('/api/koin/rounds', { cookie: cookies.a, method: 'POST', idem: 'member-a-round-create-0001', body: { symbol: 'BTC/USDT', direction: 'NAIK', amount: '10.01', durationSeconds: 1 } });
+  assertOk(createReplayAfterSettlement);
+  assert.equal(createReplayAfterSettlement.data.round.status, 'SETTLED', 'create idempotency replay returns current settlement state');
+  assert.equal(createReplayAfterSettlement.data.round.outcome, 'MENANG');
 
   const perUser100 = await call('/api/admin/winrate/users/' + ids.a, {
     cookie: cookies.admin, method: 'PUT', idem: 'admin-user-a-policy-v001',
