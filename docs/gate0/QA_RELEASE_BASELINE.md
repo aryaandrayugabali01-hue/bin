@@ -620,3 +620,11 @@ The CI script restored the exported SQL into an isolated in-memory SQLite databa
 - Current D1 Time Travel bookmark is readable, but remote/isolated restore remains untested. The prior local export/restore-to-SQLite CI assertion is not a remote restore drill. Worker v64 is listed as a previous version; no rollback drill was run.
 - Local npm run check / npm test were not run in this execution because the runtime cannot resolve github.com for a read-only clone. GitHub connector source/CI evidence was used instead. No test result is inferred from the failed clone attempt.
 - No production deployment, migration, D1 write, restore, Worker rollback, secret mutation, user provisioning, or balance/ledger/round/settlement change occurred.
+
+## Run 10B — Owner bootstrap regression test evidence
+
+- Confirmed main source defect: all /api/owner/* routes, including /api/owner/bootstrap, are routed through biner_owner_session before the handler checks for an authenticated Member.
+- Existing PR #32 branch fix routes only the bootstrap endpoint through the Member cookie, then returns a separate Owner session cookie after atomic role/guard/audit/session creation.
+- Synthetic regression file tests/owner-bootstrap-runtime.test.mjs contains cases for Member-session promotion, same-member guard recovery, batch rollback on audit/session failure, invalid key, wrong cookie, Admin-role rejection, existing Owner guard, and dedicated Owner credential configuration.
+- GitHub Actions run #426 for PR #32 completed success; recorded suite result 390/390. This is isolated test evidence only.
+- PR #32 remains draft and two commits behind current main; live production Owner secrets are absent. No merge/deployment/provisioning occurred. Local npm commands were not run because github.com DNS resolution is unavailable in this runtime.
