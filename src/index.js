@@ -911,6 +911,7 @@ async function routeApi(request, env, ctx) {
 
   const legacyFinancialApi = /^\/api\/(?:dipay|wallet|transactions|deposits|withdrawals|exchange)(?:\/|$)/.test(path) ||
     /^\/api\/trading(?:\/|$)/.test(path) ||
+    /^\/api\/trade(?:\/|$)/.test(path) ||
     /^\/api\/(?:admin|owner)\/(?:trades|deposits|withdrawals|wallets)(?:\/|$)/.test(path) ||
     path === '/api/admin/wallet/adjust';
   if (legacyFinancialApi) return fail('Jalur transaksi finansial lama dinonaktifkan. Gunakan sistem Koin internal non-tunai.', 410, 'LEGACY_FINANCIAL_API_DISABLED');
