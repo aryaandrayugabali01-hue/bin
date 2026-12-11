@@ -552,3 +552,12 @@ Re-read `src/index.js` around line 2038 and `tests/mou-workflow.test.mjs:64`. A 
 - Parsed current `src/index.js`: 49 literal method/path pairs plus 10 dynamic regex route families. Added missing Google OAuth start/callback and Admin/Owner session-check/logout routes to API_INVENTORY.md.
 - Confirmed namespace-wide Admin/Owner role guard and server-session user identity; dynamic public MOU signing and `/mou/:uuid` routes are present. External consumers beyond bundled UI/OAuth callback remain BELUM DIKETAHUI.
 - Inspected PR #32 `tests/owner-bootstrap-runtime.test.mjs`: synthetic tests cover one-time bootstrap, separate Owner session, interruption recovery, atomic rollback on audit/session failure, invalid/missing key, wrong role, existing guard, and dedicated credential mode. CI run #48721532940 passed; production Owner secret bindings remain absent.
+
+
+## Database/ledger lifecycle verification — 2026-12-11T05:45:21.054Z (2026-12-11 12:45:21 Asia/Jakarta)
+
+- Inspected actual D1 schemas for wallets, ledger, positions, idempotency_requests, sessions, owner_guard, system_control and user_notifications; inspected all current triggers. `wallets` is materialized balance; ledger is immutable journal, with no ledger-to-wallet trigger. Admin reconciliation compares sums; current mismatches=0 with ledger=0.
+- Legacy unit scaling is `UNIT=100000000` (8 decimals). Reservation is wallet `locked_units`, not a separate reservation table. Trade-open and Admin settlement use D1 batches; settlement accepts Admin P/L and updates OPEN→CLOSED positions.
+- Idempotency rows have PROCESSING/COMPLETED only; caught errors release PROCESSING, completed requests replay response, but there is no lease/expiry/recovery endpoint for Worker termination before cleanup. Current idempotency_requests count=0.
+- Production aggregate counts: sessions 3; idempotency 0; deposits 0; withdrawals 0; exchanges 0; notifications 0; MOU 0; auth_attempts 0; rate limits 0; ledger 0; positions 0; wallet/ledger mismatches 0. All SELECT-only, rows_written=0, changed_db=false.
+- Official Cloudflare D1 docs confirm `batch()` is a single SQLite transaction and rolls back all statements on failure; that still does not recover orphaned PROCESSING tickets. No schema/data changes.
