@@ -664,3 +664,17 @@ The current production Worker version is confirmed as v64. GitHub main run #319 
 Only evidence files and Gate 0 reports were added/updated on `audit/gate0-v11`. Main, public/auth application source, production Worker/version/traffic, D1 schema/data, balances, ledger, positions, rounds, settlements, users, sessions and secrets were unchanged. All production D1 queries were SELECT-only with `rows_written=0` and `changed_db=false`. No deployment, migration, provisioning, restore, rollback or secret mutation occurred.
 
 **Next exact Gate 0 work:** complete the route-by-route API consumer/validation/error matrix and isolate the CORS 403 edge cause using available non-destructive evidence; in parallel finish a non-production recovery rehearsal and close the historical visual-comparison gap if an approved baseline can be found. Gate 0 remains NO-GO until all critical evidence is complete.
+
+
+## Competing Koin PRs and migration conflict — 2026-12-11T15:37:07+07:00
+
+A repository-wide open-PR search found three unmerged Koin implementations (#33, #34, #35), in addition to the separate Owner bootstrap repair (#32). All Koin PRs target the same main SHA and independently define migration version `0023` with incompatible table names/contracts:
+- #33: `koin_wallets`, `koin_policy_versions`, `koin_batches`, `koin_rounds`.
+- #34: `koin_accounts`, `koin_policies`, `koin_batches`, `koin_rounds`.
+- #35: `coin_accounts`, `coin_ledger`, `winrate_policy_versions`, `koin_batches`, `koin_rounds`.
+
+Their CI is not green: #33 has one failing Admin navigation test (381/382); #34 fails syntax validation at `src/index.js:917` before migration/integration tests; #35 applies migration locally and passes syntax but fails 29 tests due `ReferenceError: globalPolicy is not defined` at `src/ui.js:4287`. Candidate source also has distinct policy/round/API contracts and differing provisioning roles.
+
+This adds a critical Gate 0 release blocker: there is no single tested, canonical Koin migration/API contract. The candidate branches cannot be treated as production-active and cannot be combined by applying all three migration 0023 files. The active main/production state remains at 22 migrations, latest 0022, with no Koin tables or outcome engine.
+
+**Decision remains NO-GO.** After Gate 0 evidence is complete, the implementation stage must consolidate one canonical schema/API from the final ZIP, resolve the documented candidate gaps, then pass full local D1 and regression CI before any release. No candidate PR was merged; no production schema, Worker, traffic, or data changed.
