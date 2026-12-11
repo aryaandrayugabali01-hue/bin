@@ -398,3 +398,14 @@ Run timestamp uses the D1 read snapshot at `2026-12-11T14:32:29.338Z` (21:32:29.
 - PR #32 candidate requires `BINER_BOOTSTRAP_KEY` for `POST /api/owner/bootstrap` (minimum 32 characters); tests inject a synthetic value. Current production Worker settings do not list this binding, nor `OWNER_USERNAME` or `OWNER_PASSWORD`.
 - Existing production secret names remain `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; values were not read.
 - Production Owner guard remains 0 rows and aggregate users contain no Owner. No bootstrap key was created, no user promoted, and no secret/configuration changed.
+
+## Run 9 — live deployment identity refresh (2026-12-11T22:30:32+07:00)
+
+- Authoritative package reopened: `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 exact match `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; `unzip -t` passed; manifest 64/64 entries verified.
+- GitHub main: `1f05f2d08072441ac14f5890cfcab4c39efcd66b`. Existing audit branch before this update: `24d63b682e32d096df022fb6193651b925c3ae35`.
+- Cloudflare Worker `biner`: active version number 65, version ID `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5`, deployment ID `96b26110-9432-4d9d-915b-2e7193fd9c54`, 100% traffic; deployment created `2026-12-11T08:55:44.383269Z`.
+- Deployed Worker version 65 was produced by main CI run #432 for source commit `e11a6a5e5370b452828a695d638af722f05c9adf`; that run's validation and production deployment jobs both succeeded. Current main `1f05f2d` is a later documentation checkpoint; its `src/index.js` blob matches the deployed source commit's blob.
+- Existing domain: `biner.my.id`. Worker D1 binding `DB` points to `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Cloudflare D1 metadata: production database, 19 tables, size 319,488 bytes, APAC. Worker schedules API returns an empty schedule list; main `wrangler.jsonc` has no cron triggers.
+- Live Worker binding/secret-name inventory only: `DB`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. No Owner credential or `BINER_BOOTSTRAP_KEY` binding appears in this live inventory. Secret values were not requested.
+- Execution mode: production inspection is read-only; all D1 queries were SELECT. No Worker/D1 mutation or deployment occurred.
