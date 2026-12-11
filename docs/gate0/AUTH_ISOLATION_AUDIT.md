@@ -578,3 +578,10 @@ This closes the source-root-cause and isolated regression-test portion of the Ow
 - PR #40 updated head c8ef8826cbdbabc9e05bddbb6815596c157b6bf9 passed run #495: 393/393 tests, 0 failures, including the new public MOU synthetic tests. Local D1 export/SQLite restore passed with 19 tables, 22 migrations and 0 FK violations; production deploy job skipped.
 - This confirms the Owner bootstrap source/test candidate is current-main-based and its full regression suite passes. It does not resolve production Owner authorization: the live Worker still lacks BINER_BOOTSTRAP_KEY, OWNER_USERNAME and OWNER_PASSWORD, and D1 owner_guard remains empty.
 - PR #40 remains draft and unmerged. No production secret, user, role, session or D1 row was changed.
+
+## Run 13 — production Owner readiness refresh (2026-12-12T02:26:50+07:00)
+
+- Live Worker settings exposed secret binding names only: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`, plus D1 binding `DB`. Names `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent from the current settings response. No secret values were read.
+- Production D1 aggregate remains 1 ACTIVE Admin and 3 ACTIVE Members; `owner_guard` has zero rows. Therefore there is no evidenced production Owner identity or completed Owner bootstrap.
+- PR #40 remains a draft, open, unmerged current-main QA candidate. Its head `c8ef8826cbdbabc9e05bddbb6815596c157b6bf9` passed CI run #495 (393/393); this proves the isolated code/test path only, not production Owner authorization or secret provisioning.
+- The active ZIP specifies Admin Winrate role authorization but does not identify an authorized production Owner identity, credential issuer, or bootstrap-secret authority. Those items remain **BELUM DIKETAHUI**; no production account, role, session, secret, or guard row was created or changed.
