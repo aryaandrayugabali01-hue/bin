@@ -382,7 +382,7 @@ async function ownerKoin(request,env,user,path,method){
   if(path==='/api/owner/koin/allocate'&&method==='POST'){
     const body=await readJson(request),targetUserId=String(body.userId||'').trim(),reason=String(body.reason||'').trim().slice(0,240);
     if(!targetUserId||reason.length<10)return fail('User ID dan alasan alokasi minimal 10 karakter wajib diisi.',400,'INVALID_ALLOCATION');
-    const target=await env.DB.prepare("SELECT id FROM users WHERE id=? AND role='user' AND status='ACTIVE' LIMIT 1").bind(targetUserId).first();
+    const target=await env.DB.prepare("SELECT id FROM users WHERE id=? AND role='user' AND status='ACTIVE' AND is_verified=1 LIMIT 1").bind(targetUserId).first();
     if(!target)return fail('Akun pemain tidak ditemukan atau tidak aktif.',404,'TARGET_USER_NOT_FOUND');
     const amount=toCents(body.amount);await ensureAccount(env,targetUserId);
     const ticket=await beginIdempotency(env,user.id,'koin-owner-allocation',request,{targetUserId,amount,reason});
