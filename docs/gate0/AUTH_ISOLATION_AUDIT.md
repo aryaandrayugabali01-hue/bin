@@ -173,3 +173,10 @@ A new isolated test file was committed to the existing QA PR branch:
 - GitHub Actions check run `149636512875` was **in progress** at the time of this audit refresh; its result must be verified before treating this added coverage as passing.
 
 The current main test gap remains real production A/B runtime validation and coverage of every protected resource family. A passing synthetic test would close only the listed mock-runtime slices, not prove live production authorization. Admin/Owner global target-resource operations remain separately protected by role gates and are not Member self-service ownership routes.
+
+
+## A/B CI failure analysis and correction — 2026-12-11T07:28:58+07:00
+
+The first CI execution of the new synthetic A/B suite was run #344 (commit `f816407d5aa7e409ada6d8f0a765` is recorded separately below as the exact commit `f816407d5aa7e409ada6da66404fb8c9f8d0a765`). Result: 383/384 tests passed. The only failure was the transaction-history assertion: the implementation intentionally merges position-derived history rows into `/api/transactions`, while the test expected only the ledger row. The actual output contained the correct same-user position and ledger rows; no foreign-account row appeared. The other four new A/B tests (wallet, positions, profile, MOU) passed.
+
+The test expectation was corrected to include the owning user's position record and ledger record, sorted for stable comparison. Correction commit: `e75a44d44501e1c1415d052e1bdb2ad1562039c3`. The new head is present on the QA branch and PR #31. A new successful CI result for this corrected commit has not yet been observed. Therefore A/B coverage remains **PENDING CI**, not PASS.
