@@ -54,6 +54,7 @@ class MemberOwnershipD1 {
   }
 
   async first(sql, args) {
+    if (sql.includes('SELECT is_paused FROM system_control')) return { is_paused:0 };
     if (sql.includes('FROM sessions s JOIN users u')) return this.sessions.get(args[0]) || null;
     if (sql.includes('SELECT COUNT(*) AS unread_count FROM user_notifications')) {
       return { unread_count:this.notifications.filter(row => row.user_id === args[0] && Number(row.is_read) === 0 && row.reference_type !== 'MOU').length };
