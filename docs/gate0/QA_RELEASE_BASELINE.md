@@ -395,3 +395,11 @@ The available scripts remain `source:pack`, `source:restore`, `dev`, `deploy`, `
 - Cloudflare API exposes the Time Travel restore endpoint. No restore request was sent. No production data or configuration changed.
 - “Time Travel bookmark retrievable” is evidenced; “production restore/rollback successfully rehearsed” remains NOT VERIFIED. Local isolated SQLite restore is not equivalent to this acceptance criterion.
 - Worker v64 and previous v63 metadata are available for version identification; no rollback or traffic shift was performed.
+
+
+## CORS edge diagnostic status — 2026-12-11T14:08:40+07:00
+
+- Source confirms no explicit preflight handler and no Access-Control-Allow response headers; all responses receive security headers only.
+- Cloudflare Zone has Browser Check enabled, security level medium and challenge TTL 1800 seconds. No custom HTTP request firewall or response-header transform entrypoint is configured in the inspected zone ruleset phases. The sole inspected rate-limit rule is leaked-credential blocking.
+- The preflight response 403 is recorded, but Firewall Events data for the zone was unavailable to the connected analytics permission. The exact edge action is therefore NOT VERIFIED; Browser Check is a possible cause only.
+- Same-origin Member UI path is the current observed API consumer. No code fix or edge setting change is justified by present evidence; if a cross-origin client is required, allowed origins, methods, headers, credentials and CSRF protections must first be evidenced and regression-tested in QA.
