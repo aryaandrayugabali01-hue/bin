@@ -371,3 +371,8 @@ Parser pass against current main `src/index.js` blob `3404333204784e93bfa5aaba4b
 | POST `/api/owner/logout` | Owner session cookie | Deletes only the supplied Owner session and clears cookie; audit event if session resolves. |
 
 Current main has no `/api/koin`, `/api/rounds`, `/api/admin/winrate`, policy, batch, or Koin settlement routes. The Worker applies a namespace-wide role guard to `/api/admin/*` and `/api/owner/*` after their login/logout/bootstrap exceptions; Member self-service endpoints derive `user.id` from the server session. Dynamic route families include Dipay status, trading position close, Admin trade settlement, MOU Admin detail, Admin deposit/withdrawal proof and review, Owner Admin deletion, public MOU signing, and public `/mou/:uuid` page handling. External consumers beyond the bundled browser UI/OAuth callback remain BELUM DIKETAHUI.
+
+
+## Auth lifecycle route details — 2026-12-11T05:45:56.225Z (2026-12-11 12:45:56 Asia/Jakarta)
+
+`POST /api/auth/register` creates an ACTIVE Member and legacy zero-wallet rows (asset list from `ASSETS`) in a D1 batch; no invite code validation is present. `POST /api/auth/login` authenticates by email/phone + password and issues a hashed 7-day session. `POST /api/profile/password` changes an authenticated user's password only; it requires the old password, invalidates that user's other sessions and reissues the current session. No forgot/reset route or recovery-token endpoint was found. Google OAuth start/callback is present; exact provisioning parity and external callback consumers remain BELUM DIKETAHUI. Final per-player Koin provisioning/allocation is not implemented and must follow the package's instruction to use the existing mechanism only after Gate 0.
