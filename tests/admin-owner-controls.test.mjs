@@ -71,8 +71,8 @@ test('Koin Admin policy is persisted server-side while real cash payouts remain 
   assert.match(panel, /Override Per User/);
   assert.match(panel, /Simpan Policy Global/);
   assert.match(panel, /Simpan Override Per User/);
-  assert.match(ui, /api\\('\/api\/admin\/winrate\/global'/);
-  assert.match(ui, /api\\('\/api\/admin\/winrate\/users\//);
+  assert.ok(ui.includes("api('/api/admin/winrate/global'"));
+  assert.ok(ui.includes("api('/api/admin/winrate/users/'"));
   assert.match(worker, /handleKoinApi/);
   assert.match(ui, /BACKEND D1/);
   assert.doesNotMatch(panel, /Simpan konfigurasi · belum aktif|pratinjau saja/);
