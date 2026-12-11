@@ -586,3 +586,10 @@ Re-read `src/index.js` around line 2038 and `tests/mou-workflow.test.mjs:64`. A 
 - Worker v64 lacks `DIPAY_API_KEY` and `DIPAY_SANDBOX_API_KEY`, so Dipay integration status is NOT_CONFIGURED; manual deposit/withdrawal/exchange handlers remain in code.
 - Production counts: deposits=0, withdrawals=0, exchanges=0, wallets all zero, ledger=0, positions=0. No POST, DML or production mutation was issued.
 - Recorded as legacy scope conflict; future functional phase must isolate/disable these endpoints before release. No code changed during Gate 0.
+
+
+## A/B query tampering regression CI — 2026-12-11T05:48:56.627Z (2026-12-11 12:48:56 Asia/Jakarta)
+
+- Added foreign `user_id` query parameter test for wallet, notifications, MOU and positions on PR #32 branch.
+- New head `c371bce8a1eaa576608c4967524c94bc30dba14f` passed CI run `48723360803`; validation steps including local D1 migration apply, export/isolated SQLite restore and regression test step all SUCCESS; Worker deployment SKIPPED.
+- This verifies synthetic A/B owner isolation for query tampering plus previous wrong resource-ID and profile body tampering. No production accounts/data touched.
