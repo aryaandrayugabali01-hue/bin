@@ -883,3 +883,9 @@ Current main source confirms:
 
 - PR #40 CI #495 passed the synthetic public MOU capability-link test: no session cookie is required for the UUID capability route, one valid submission records SIGNED and an audit event, repeated submission is rejected, and invalid signature input performs no write.
 - This confirms only the isolated legacy MOU route contract. It does not establish Koin API availability; production main still has no /api/koin/* endpoint and external consumers remain BELUM DIKETAHUI.
+
+## Run 13 — external consumer boundary refresh (2026-12-12T02:26:50+07:00)
+
+- Re-read the current audit inventory: 39 literal same-origin browser caller paths in `src/ui.js` use the shared relative-path `api()` helper with `credentials: include`; the broader source inventory records 65 route-pattern expressions. These identify repository-owned browser calls, not third-party clients.
+- Live Worker architecture discovery confirms the existing custom domain, workers.dev hostname and D1 binding. It does not identify arbitrary clients calling the public HTTPS endpoints.
+- Third-party API clients outside this repository, observed request owners, and a complete endpoint-to-external-consumer map remain **BELUM DIKETAHUI**. No Koin endpoint exists on current production main. No API endpoint was invoked or changed in this run.
