@@ -63,15 +63,21 @@ test('new audit records include request IP and Cloudflare location metadata', ()
   assert.match(ui, /x\.reviewerIp/);
 });
 
-test('real execution and real payouts remain disabled while Admin simulation controls stay preview-only', () => {
+test('Koin remains non-cash while Admin Winrate and provisioning are persisted through protected D1 APIs', () => {
   assert.match(worker, /realExecution:\s*false/);
   assert.match(ui, /tidak ada pencairan bank otomatis/i);
-  const panels = ui.slice(ui.indexOf('function adminStage1Panels(){'), ui.indexOf('async function adminView(){'));
-  assert.match(panels, /Kontrol winrate hanya untuk permainan Koin internal non-tunai/);
-  assert.match(panels, /Grafik referensi bukan penentu hasil ronde/);
-  assert.match(panels, /Simpan konfigurasi · belum aktif/);
-  assert.doesNotMatch(panels, /\bapi\s*\(/);
+  assert.match(worker, /handleKoinMember/);
+  assert.match(worker, /handleKoinAdmin/);
+  assert.match(ui, /admin-koin-global-form/);
+  assert.match(ui, /admin-koin-user-form/);
+  assert.match(ui, /admin-koin-provision-form/);
+  assert.match(ui, /admin-koin-reconcile-form/);
+  assert.match(ui, /data-koin-admin-recover/);
+  assert.match(ui, /\/api\/admin\/koin\/winrate/);
+  assert.match(ui, /\/api\/admin\/koin\/provision/);
+  assert.match(ui, /\/api\/admin\/koin\/reconcile/);
 });
+
 
 test('a frozen Admin or Owner control account cannot be reactivated by login', () => {
   assert.match(worker, /CONTROL_ACCOUNT_DISABLED/);
