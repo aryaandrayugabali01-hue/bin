@@ -1,3 +1,22 @@
+## Run 11 — decision matrix refresh — 2026-12-12T00:35:34.387+07:00
+
+| Gate 0 area | Fresh evidence | Decision |
+|---|---|---|
+| 1. Baseline identity | Exact ZIP SHA and 64/64 manifest hashes verified; main/audit commits, Worker v65/100%, deployment, D1 binding/UUID and migration ledger refreshed | PASS |
+| 2. Public baseline | Fresh v65 landing capture at 390×844 with decoded-byte SHA-256 persisted; existing 38-URL smoke covers 37 HTTP 200 plus expected invalid-MOU 404 and 22/22 assets | PARTIAL — positive MOU flow and approved historical pixel-diff reference remain unknown |
+| 3. Frontend 9 artboards / 14 states | Source/API call ownership refreshed; all 9 screen runtime/state acceptance and responsive 360/390/430/desktop evidence remain incomplete | PARTIAL |
+| 4. Worker/API | Admin/Owner role and target-scope source map improved; same-origin UI and known provider integrations mapped; external HTTP callers and full live contracts remain unknown; no Koin API on main | PARTIAL / NO-GO |
+| 5. DB/ledger | Fresh 19-table/22-migration read-only snapshot; no Koin tables or provisioning evidence in production | NO-GO |
+| 6. Auth/account isolation | Session-derived Member identity and privileged route roles confirmed; production Owner bootstrap remains unreachable on main; Koin A/B/resource-ID tests absent | NO-GO |
+| 7. Outcome/Admin Winrate | No active production Koin/outcome/policy engine; PR #37/38 remain unmerged and CI/review blockers remain | NO-GO |
+| 8. Market reference | Legacy Kraken/Binance/CoinGecko feeds use PAXG as Gold proxy; exact XAU/USD and EUR/USD reference contract remains absent | NO-GO |
+| 9. Migration/backup/rollback | 22 legacy migrations only; no Koin migration applied; Time Travel bookmark available but restore verification/rollback drill not performed | NO-GO |
+| 10. Tests/release | Main #432 and PR #32 #426 passed historically; PR #37 #493 failed 1/329; PR #38 #470 failed; no fresh local run or release acceptance | NO-GO |
+
+**Overall decision: GATE 0 NO-GO.** Do not begin functional round/outcome/balance/ledger/provisioning/schema migration or production release work. Continue isolated QA for the remaining Admin/Owner ownership tests, positive MOU route, candidate CI/test contract, and backup/restore verification. No production resource or user data was changed in this run.
+
+---
+
 ## Current execution refresh — 2026-12-11T16:23:17+07:00
 
 | Gate 0 area | Current evidence | Decision |
