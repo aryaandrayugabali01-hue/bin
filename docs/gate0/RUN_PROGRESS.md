@@ -1167,3 +1167,9 @@ Next exact work: finish response/request/error/retry schemas and external-client
 - Corrected the route-count wording to distinguish 67 source condition lines from 65 distinct extracted path-pattern expressions, including the prefix guard and legacy alias.
 - Split `PATCH /api/profile` and `POST /api/profile/password` into separate API inventory rows.
 - Correction commit: `8f02ddf5c600181d6356ca9e9f9c9b2e69e5502e`. No source/runtime behavior changed.
+
+
+### Run 6 recovery metadata check — 2026-12-11T19:39:00+07:00
+- **R6-10 — D1 Time Travel and Worker version history:** PASS for metadata retrieval. Current D1 bookmark GET succeeded; bookmark recorded in `GATE0_BASELINE.md` and `QA_RELEASE_BASELINE.md`. Worker v64 is present as prior version; v64 and v65 have the same script ETag and binding names. No restore or rollback action was executed.
+- Three reports updated in commit `711c07ea34aa6f7641d23db9a9e95a67016de55b`: `GATE0_BASELINE.md`, `QA_RELEASE_BASELINE.md`, `GATE0_DECISION.md`.
+- Restore/rollback remains unverified as an operational drill; only D1 bookmark retrieval and isolated CI export/restore are evidenced. Production was not modified.
