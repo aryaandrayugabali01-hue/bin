@@ -731,3 +731,23 @@ This adds a critical Gate 0 release blocker: there is no single tested, canonica
 7. Required Koin symbol/timeframe reference contract and Koin A/B ownership/outcome recovery acceptance remain unimplemented.
 
 **Decision: GATE 0 NO-GO.** Continue Gate 0 evidence closure. No Koin round, outcome, balance, ledger, provisioning, schema migration, production data mutation or production deployment is authorized by the current evidence.
+
+
+## Run 5 decision refresh — 2026-12-11T18:23:30+07:00
+
+| Gate 0 area | Current evidence | Decision |
+|---|---|---|
+| Identity | Package hash/manifest verified; main SHA, active Worker deployment and D1 UUID confirmed | PASS |
+| Public baseline | Nine historical screenshots and 16-route historical smoke evidence exist; fresh active-deployment route/screenshot pass unavailable | PARTIAL |
+| Frontend | Nine main view functions and nav ownership mapped; candidate API-integrated UI is unmerged; 14 derived states/3 Admin screens not fully evidenced | PARTIAL |
+| API | Main production Koin routes absent; PR #38 candidate endpoints and session guards mapped; external consumers, CORS/preflight, rate limits and full error/retry matrix unknown | NO-GO |
+| Database/ledger | Production schema has 22 migrations, no Koin tables; legacy wallet rows exist; source-of-truth semantics for legacy balances still need complete evidence | PARTIAL |
+| Outcome/Admin | No active production engine; candidate has policy/batch/snapshot/settlement code but strands RECONCILIATION_REQUIRED rounds and lacks Owner recovery | NO-GO |
+| Market reference | Existing providers/cache mapped; required XAU/USD, EUR/USD and 30m contract unsupported; Koin UI still placeholder | NO-GO |
+| Auth/ownership | Session-derived owner is evident in candidate source; Owner bootstrap absent in production; full A/B real-D1 matrix and Owner recovery unknown | NO-GO |
+| Migration | Candidate 0023 passes isolated local migration, but is not canonical/merged and production remains at 0022 | NO-GO |
+| QA/rollback | Candidate CI #470 fails 3/388; production restore and Worker rollback drills not verified | NO-GO |
+
+Critical unresolved items: fresh active-deployment public screenshots and all-route smoke; complete 9-screen/14-state/3-admin mapping; external API consumers and CORS/rate-limit/retry inventory; authoritative legacy balance semantics; Owner bootstrap/recovery; real-D1 A/B isolation and concurrency/restart tests; reconciliation recovery; exact disclosure; market symbol/timeframe mapping; production backup/restore and Worker rollback evidence.
+
+**Decision: GATE 0 NO-GO.** No functional Koin round/ledger/schema/provisioning work or production deployment is authorized until every critical row has source/deployment evidence and the decision matrix becomes GO.
