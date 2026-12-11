@@ -289,3 +289,8 @@ Production Time Travel restore remains untested. A Worker rollback target (versi
 ## Final state check — 2026-12-11T11:37:42+07:00
 
 Fresh post-CI production inspection confirms main is unchanged, Worker version 64 still serves 100%, and D1 still has 22 migrations, 4 users, 18 legacy wallet rows, zero ledger rows and zero Owner guard rows. All inspected D1 metadata reports zero writes and changed_db=false. PR #32 remains unmerged and deploy skipped. No production changes occurred. Gate 0 remains NO-GO for the previously listed identity, Koin backend/schema, market, visual baseline and release acceptance gaps.
+
+
+## Decision refresh — 2026-12-11T05:36:04.707Z (2026-12-11 12:36:04 Asia/Jakarta)
+
+New evidence adds synthetic Member A/B checks for wallet, notification list, MOU list, position list and auth profile; wrong-owner notification/MOU IDs are expected to return 404 without writes, and profile PATCH must use the server-session user despite a foreign client `userId`. The test file passed Node syntax checking but has no runtime/CI result yet. Current production D1 still has no Owner account/guard and no Koin schema. Public visual/asset coverage, direct XAU/USD/EUR/USD and 30m market mapping, complete Koin API/ownership evidence, D1 restore and Worker rollback drills remain open. **Gate 0 remains NO-GO.**
