@@ -437,3 +437,12 @@ The requested User-Agent and DPR are recorded for reproducibility. The underlyin
 Existing production GET smoke confirms `/terms` and `/terms-of-service` return HTTP 200; a 390×844 full-page terms screenshot is preserved from the earlier Browser Rendering capture. A fresh 1440×1000 desktop screenshot attempt did not produce an image: the `/terms` screenshot endpoint first returned API 404 (`Could not route to .../browser-rendering/screenshot`), then `/terms-of-service` returned HTTP 422 `Page.captureScreenshot: Cannot take screenshot with 0 width` (`cf-ray a68262b4881fad0e-MSP`). A subsequent content request returned HTTP 429 rate limit (`cf-ray a68262d5dc9cf370-MSP`) and requested a 10-second cooldown.
 
 No terms desktop image or matching home desktop recapture is claimed. This is a Browser Rendering service limitation in this run, not an observed production route failure. The fixed desktop privacy screenshot is preserved; underlying Chromium build remains unknown; paired visual diff is not yet run.
+
+## Desktop screenshot recovery attempts — 2026-12-11T13:29:07.295+07:00
+
+The Cloudflare Browser Rendering screenshot endpoint was rechecked using the documented `POST /accounts/{account_id}/browser-rendering/screenshot` API and fixed desktop request settings (1440×1000 CSS viewport, DPR 1, Chrome 131 User-Agent):
+- Default backend with the full-page request returned HTTP 422 `Page.captureScreenshot: Cannot take screenshot with 0 width` (Ray `a6826af25909e86d-IAD`).
+- A successful screenshot response was returned once with the Kitesurf backend, but its 256,527-byte base64 image payload was truncated by the connector output limit before it could be persisted; Kitesurf also rejects `viewport.deviceScaleFactor`, `hasTouch` and `isMobile` as unsupported (HTTP 422, Ray `a6826e582dddd6c3-IAD`).
+- Default backend viewport capture at JPEG quality 1 was also truncated at the 6,000-token response limit; a subsequent attempt received HTTP 429 rate limit (Ray `a6826ea00d9cb098-IAD`).
+
+No complete image bytes were available to calculate SHA-256 or persist a new screenshot. No screenshot artifact or visual-diff result is claimed. Existing nine public/auth captures, privacy desktop capture and MOU diagnostic remain the only persisted screenshot evidence. Terms desktop and a matching recaptured home desktop remain open; this is a Browser Rendering response/transfer limitation, not a production route failure.
