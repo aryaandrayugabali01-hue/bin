@@ -247,3 +247,10 @@ PR #31 current head `f01c7bf2e6a7cfff0c2a8165ad7e0d99eb25f4e4` completed GitHub 
 - Main package.json provides check, test, db:local, db:remote, deploy and source-pack scripts; there are no separate lint, build or typecheck scripts. Main CI workflow deploys only for push/workflow_dispatch on main; PR jobs skip production deployment.
 - Prior PR #31 run #348 completed the GET-only public HTTP smoke: all 15 probed routes returned HTTP 200, while the production deploy job was SKIPPED. That transport evidence does not prove API payload/auth semantics or full public route/asset/browser coverage.
 - D1 restore and Worker rollback drills remain NOT TESTED. Production restore/rollback operations were not attempted.
+
+
+## CI completion — 2026-12-11T11:31:07+07:00
+
+- PR #32 head c81de4bcbf59665c87920cb4b18c1994b7263b39: [run #48713513169](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48713513169) SUCCESS. npm run check and npm test passed **379/379**, 0 failures. Production Worker deployment job SKIPPED.
+- PR #32 compare against main is 7 commits ahead / 0 behind. Changed files are src/index.js, tests/audit-context.test.mjs, tests/owner-bootstrap-runtime.test.mjs and tests/gate0-extended-ownership.test.mjs only. This is an isolated Owner-bootstrap/auth regression candidate plus QA tests; it is not merged or deployed.
+- PR #31 current head is 81f0b2817b06e65c951cbd7496e6364c9459ef5f. Latest run #48713586013 failed validation: 378 tests, 369 passed, 9 failed. The local D1 migration step passed; public HTTP GET smoke job passed; production deployment job SKIPPED. Failures include missing compressed source snapshots, registration fake-D1 expectations, local setup documentation assertions, market-feed independence, User refresh assertions and missing legacy User API markers. This branch also contains the unmerged 0023 Koin migration and Koin source/UI/package changes, so it remains outside Gate 0 and must not be merged/deployed.
