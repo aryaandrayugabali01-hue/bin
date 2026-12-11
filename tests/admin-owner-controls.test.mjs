@@ -64,7 +64,7 @@ test('new audit records include request IP and Cloudflare location metadata', ()
 });
 
 test('Koin Admin policy is persisted server-side while real cash payouts remain disabled', () => {
-  assert.match(worker, /realExecution:\\s*false/);
+  assert.match(worker, /realExecution:\s*false/);
   assert.match(ui, /tidak ada pencairan bank otomatis/i);
   const panel = ui.slice(ui.indexOf('function adminWinratePanel(){'), ui.indexOf('function adminWinrateAnalyticsPanel(){'));
   assert.match(panel, /Global menjadi kebijakan default/);
