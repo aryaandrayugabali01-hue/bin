@@ -604,3 +604,11 @@ This closes the source-root-cause and isolated regression-test portion of the Ow
 - The active ZIP does not identify an authorized production Owner identity, credential issuer or bootstrap-secret provisioning authority. These remain BELUM DIKETAHUI. No Owner account, role, session, guard row or secret was created.
 - Koin-specific A/B isolation remains untestable on production because Koin round/balance/ledger/notification endpoints and tables do not exist. Existing A/B tests are isolated legacy API fixtures and do not establish Koin ownership acceptance.
 - Decision: candidate Admin target-role test PASS in QA; production Admin target fix and production Owner readiness remain NO-GO. No production user/session/role/secret/data changed.
+
+
+## Run 16 — production Owner binding and identity readiness recheck — 2026-12-12T05:27:01+07:00
+
+- Read deployed Worker script settings for `biner`. The returned binding inventory lists D1 `DB` and secret-text bindings `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`. No Owner-specific binding name (`OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY`) appears in the deployed settings response. Secret values were not read.
+- Fresh production D1 aggregate SELECT: role counts remain 1 Admin and 3 Member users; `owner_guard` has 0 rows. No Owner identity is evidenced in production.
+- Draft PR #40 still contains the current-main-based Member-session bootstrap correction and synthetic regression coverage, but it is not merged or deployed. Its passing isolated tests do not establish a configured production Owner credential/bootstrap authority.
+- Production Owner identity, credential issuer, bootstrap authority and secret provisioning remain **BELUM DIKETAHUI / NO-GO**. No account, role, session, secret, public/auth page, Worker or D1 record was changed.
