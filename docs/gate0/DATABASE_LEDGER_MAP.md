@@ -473,3 +473,20 @@ Read-only Cloudflare D1 API queries against `biner-db` UUID `25ca82bc-ff0a-48ef-
 - Legacy `deposit_requests`, `withdrawal_requests`, `exchange_trades`, and `user_notifications` each have 0 rows.
 - Cloudflare D1 Time Travel bookmark endpoint returned a current bookmark: `000001d5-00000000-0000513e-c73dad76b397b596f0e4c5c1af4662d6`. This proves a bookmark is available, not that a restore has been exercised.
 - All SQL operations in this supplemental check were SELECT; query metadata reports `rows_written=0`, `changed_db=false`, and unchanged size 319,488 bytes. No restore was invoked.
+
+## Run 10 — current D1 schema and aggregate refresh (read-only)
+
+Capture: 2026-12-11T16:23:50Z–2026-12-11T16:25:35.666Z (UTC; 23:23:50–23:25:35.666+07:00).
+
+- Cloudflare D1 metadata still reports biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485, production version, 19 tables and 319,488 bytes.
+- Applied migration ledger contains 22 migrations, from 0001_initial.sql through 0022_dipay_qris_invoices.sql; no 0023 is applied.
+- Live table inventory: audit_logs, auth_attempts, auth_identities, d1_migrations, deposit_requests, exchange_trades, idempotency_requests, invite_codes, ledger, mou_documents, owner_guard, positions, sessions, system_control, trade_open_rate_limits, user_notifications, users, wallets, withdrawal_requests. No Koin wallet, Koin ledger, round, policy, batch or round-event table exists.
+- Fresh sqlite_master SELECT reconfirmed the legacy schema:
+  - users: identity/email/display name/password hash, role constrained to user/admin/owner, status constrained to ACTIVE/FROZEN/CLOSED, profile/phone/verification fields.
+  - wallets: materialized per-user/per-asset available_units and locked_units, integer units, primary key (user_id, asset).
+  - ledger: per-user/per-asset integer available/locked deltas, reference fields, unique (user_id, idempotency_key).
+  - positions: LONG/SHORT economic-asset position, integer margin/quantity, leverage, entry/exit price, P/L, OPEN/CLOSED state and Admin settlement metadata.
+  - sessions: token hash, user ID and expiry; auth_identities: provider subject linked to user; owner_guard: singleton Owner user reference.
+- Fresh aggregates: 1 ACTIVE Admin, 3 ACTIVE Member users; 18 wallet rows; 3 sessions; 0 Owner guard rows; 0 legacy ledger rows; 0 positions; 0 deposit requests; 0 withdrawal requests; 0 exchange trades; 0 user notifications. All six wallet assets (BTC, ETH, HT, IDR, TEST, USDT) have zero available and locked aggregates.
+- Current D1 Time Travel bookmark is readable: 000001d7-00000000-0000513e-0dd6dbf0055f00700f7ae12d9d9adb81. Bookmark availability is not restore verification; no restore was invoked.
+- Every D1 query in this run was a single SELECT. Query metadata reports rowsWritten=0; no DDL/DML/migration/seed/provisioning/restore was executed. Record rows_written=0, changed_db=false.
