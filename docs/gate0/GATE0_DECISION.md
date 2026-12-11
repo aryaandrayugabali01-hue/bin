@@ -252,3 +252,14 @@ Overall Gate 0 remains **NO-GO**. The PR does not implement Koin persistence/API
 ## Owner candidate CI result — 2026-12-11T10:27+07:00
 
 PR #32 latest head `b67e0e40551e8824e398fcb1c48760fd35c3dbc2` passed [CI run #48706344813](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48706344813): source validation and **377/377 tests** passed; production deployment job skipped. The candidate remains draft/open and not merged. The live Worker still lacks Owner credential/bootstrap secret bindings and D1 still has no active Owner/owner_guard row. Therefore Owner readiness remains NO-GO despite the isolated code fix passing CI.
+
+## Decision refresh — 2026-12-11T11:29:29+07:00
+
+New evidence:
+1. Revalidated the live Worker settings and dedicated secret-name inventory. Active version 64 serves 100% traffic. Only DB, Admin credentials and Google OAuth secrets are bound; no Owner credential/bootstrap binding or plaintext variable exists.
+2. Revalidated production D1 with SELECT-only queries: 22 applied migrations; 18 application tables; 46 indexes; 15 triggers; no Koin/round/reservation/policy/batch/snapshot/settlement schema. Four users (one Admin, three Users, no Owner), zero owner_guard, 18 zero-balance wallet rows, and zero ledger/position/deposit/withdrawal/exchange rows. Every query reports zero writes and changed_db=false.
+3. PR #32's Owner bootstrap fix previously passed 377/377 tests, with production deploy skipped. A new isolated A/B ownership and wrong-role test candidate is committed at c81de4bcbf59665c87920cb4b18c1994b7263b39; its CI is pending.
+4. PR #31 has 48 commits ahead of main and includes an unmerged Koin migration 0023_koin_engine.sql, source/UI and package changes. It is not a Gate 0-only branch. No part of that branch is deployed or applied to production; it must remain unmerged until Gate 0 GO.
+5. Existing public HTTP smoke for 15 GET routes passed in PR #31 run #348; screenshot SHA-256 for nine captures is already recorded. Legal desktop captures, full route/asset coverage and same-viewport visual comparison remain incomplete.
+
+**Decision: Gate 0 remains NO-GO.** Critical blockers remain: Koin API/schema/outcome/recovery are absent from current main/production; Owner bootstrap credentials and Owner record are absent; complete target-resource A/B mutation tests and the new extended CI result are pending; public visual/route coverage is incomplete; D1 restore and Worker rollback are not verified; direct XAU/USD, EUR/USD and 30m reference mapping are absent. No functional Koin implementation, schema change, provisioning, ledger/round mutation or production rollout is authorized before Gate 0 GO.
