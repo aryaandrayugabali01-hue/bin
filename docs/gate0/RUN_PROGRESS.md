@@ -759,3 +759,13 @@ Verified the complete audit branch tree: no `baseline/` directory or production 
 - **Files updated:** `API_INVENTORY.md`, `GATE0_DECISION.md`, `RUN_PROGRESS.md`.
 - **Tests:** source-level inspection only; no production write request, no DDL/DML, no migration.
 - **Next exact task:** complete public screenshot set and visual diff when Browser Rendering is available; continue API external-consumer/CORS/error-path inventory independently. Gate 0 remains NO-GO.
+
+## Execution run — G0-04 CORS preflight verification — 2026-12-11T06:20:35Z (13:20:35 Asia/Jakarta)
+
+- **Task ID:** `G0-04-CORS-PREFLIGHT-PROBE`.
+- **Test:** read-only `OPTIONS /api/health` with a synthetic cross-origin Origin and requested GET/content-type.
+- **Result:** HTTP 403; no `Access-Control-Allow-Origin`, `Access-Control-Allow-Methods`, or `Access-Control-Allow-Headers`; Ray ID `a682625f8b6bf8be-IAD`. Source contains no OPTIONS handler or CORS allow headers; Cloudflare `browser_check=on`; exact edge challenge rule remains BELUM DIKETAHUI.
+- **CI:** run #48727386207 attempt 2 SUCCESS, 390/390 tests; local D1 migration/export/restore passed; production deploy skipped. Probe logic later isolated to `tests/gate0-api-cors-preflight.test.mjs` on PR32 head `ff6ab132f5a6ee1d8a8bb9f326c7a08e0e72d08d`.
+- **Files updated:** `API_INVENTORY.md`, `GATE0_DECISION.md`, `QA_RELEASE_BASELINE.md`, `RUN_PROGRESS.md`.
+- **Production change statement:** none; only GET/OPTIONS probes. No source, Worker, D1, balance, ledger, round, settlement, user or session mutation.
+- **Next exact task:** continue fixed-viewport public screenshot set and visual diff; then complete remaining API external-consumer and error-path inventory. Gate 0 remains NO-GO.
