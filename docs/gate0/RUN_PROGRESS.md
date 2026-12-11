@@ -1173,3 +1173,35 @@ Next exact work: finish response/request/error/retry schemas and external-client
 - **R6-10 — D1 Time Travel and Worker version history:** PASS for metadata retrieval. Current D1 bookmark GET succeeded; bookmark recorded in `GATE0_BASELINE.md` and `QA_RELEASE_BASELINE.md`. Worker v64 is present as prior version; v64 and v65 have the same script ETag and binding names. No restore or rollback action was executed.
 - Three reports updated in commit `711c07ea34aa6f7641d23db9a9e95a67016de55b`: `GATE0_BASELINE.md`, `QA_RELEASE_BASELINE.md`, `GATE0_DECISION.md`.
 - Restore/rollback remains unverified as an operational drill; only D1 bookmark retrieval and isolated CI export/restore are evidenced. Production was not modified.
+
+
+## Run 7 — 2026-12-11T20:27:14+07:00 to 2026-12-11T20:29:46+07:00 (Asia/Jakarta)
+
+### Authoritative package and identity
+- Reopened BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip (source name `BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip`), SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`. `unzip -t` passed; manifest revision 7 dated 2026-12-11; all 64 manifest file entries passed exact byte-length and SHA-256 checks.
+- Current `main`: `1f05f2d08072441ac14f5890cfcab4c39efcd66b`. Audit branch before run: `8108e763bfa1d9b51173b91262c9e7cebd64bb1e`; compare reports 373 ahead / 2 behind, with only `docs/gate0/*` and audit evidence paths in the changed-file list.
+- Worker `biner`: active deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`, version ID `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5`, 100% traffic (deployment record identifies v65). D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+
+### Task ledger and concrete evidence
+- **R7-01 — Reopen and verify authoritative ZIP:** PASS. SHA matches; archive test passes; 64/64 manifest entries verified.
+- **R7-02 — Refresh repository/deployment identity:** PASS. Main and audit refs fetched; branch comparison confirms audit-only paths; Cloudflare confirms active Worker deployment/version/traffic and D1 binding/database.
+- **R7-03 — Production D1 read-only snapshot:** PASS. 19 tables, 22 applied migrations (latest 0022), 1 Admin/3 Member aggregates, owner_guard 0, 18 legacy wallet rows with available/locked aggregate zero, ledger 0, positions 0, no Koin/round/policy/batch object names. All successful statements were SELECT and returned rows_written=0; changed_db=false. One exploratory REGEXP query failed read-only because SQLite lacks REGEXP; replacement LIKE query passed.
+- **R7-04 — Current-main frontend/API/market source audit:** PASS as source mapping. Nine Koin Member view functions mapped to state.page; three Admin Winrate prototype panels identified. Current main has no Koin API dispatcher or Koin API caller; Member pages remain placeholder/local-state. Legacy market module lacks direct EUR/USD and 30m; GOLD is a PAXG proxy. Source line evidence is appended to FRONTEND_ROUTE_MAP.md, API_INVENTORY.md and MARKET_REFERENCE_AUDIT.md.
+- **R7-05 — Candidate recovery comparison:** PASS as non-production source audit. PR #37 has an Owner recovery route for PROCESSING/RECONCILIATION_REQUIRED with ledger/reservation verification; PR #38 lacks that Owner recovery route. Both are unmerged and use incompatible migration 0023 schemas. PR #37 CI #431 failed 49/378; PR #38 CI #470 failed 3/388. No candidate was merged or deployed.
+- **R7-06 — Active public smoke refresh:** BLOCKED by environment DNS. Eight curl GET attempts against custom-domain and Worker preview routes failed before HTTP (exit 6, status 000). No new screenshot/HTTP status is claimed; previous evidence predates v65.
+- **R7-07 — CI status refresh:** PASS as evidence collection. Main run #432 passed 370/370 on unchanged source; PR #32 run #426 passed 390/390 but remains draft/unmerged; PR #37 and #38 candidate runs remain failing, deployment jobs skipped.
+
+### Files and commits
+- Ten Gate 0 reports updated: `GATE0_BASELINE.md`, `PUBLIC_BASELINE.md`, `FRONTEND_ROUTE_MAP.md`, `API_INVENTORY.md`, `DATABASE_LEDGER_MAP.md`, `OUTCOME_ADMIN_AUDIT.md`, `MARKET_REFERENCE_AUDIT.md`, `AUTH_ISOLATION_AUDIT.md`, `QA_RELEASE_BASELINE.md`, `GATE0_DECISION.md`.
+- Documentation commit: `2a81428511747747f7844e1cec8681b5022a2b24`.
+- This progress entry is being committed as the follow-up ledger update on the same `audit/gate0-v11` branch. No application source, tests, workflow, public/auth asset or production configuration changed.
+
+### Safety boundary
+- Public/auth pages: NOT CHANGED.
+- Production Worker/version/traffic: NOT CHANGED.
+- Production D1 schema/data: NOT CHANGED.
+- Balances, ledger, positions, rounds, settlements, users, sessions and secrets: NOT CHANGED.
+- No production DDL/DML, migration, provisioning, restore, rollback or deployment.
+
+### Gate 0 decision and next exact work
+Gate 0 remains **NO-GO**. Next: (1) repeat public route HTTP/screenshot baseline when DNS/browser access is available; (2) close external API consumer, CORS/preflight, rate-limit and retry/error contract inventory; (3) execute isolated D1 restore and Worker rollback drills; (4) complete A/B/Owner role and resource-tampering tests. No functional Koin implementation or migration begins until the full decision matrix is GO.
