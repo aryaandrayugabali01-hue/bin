@@ -22,6 +22,75 @@ jobs:
         run: npm run source:pack
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Apply all D1 migrations to an isolated local database
+        run: npx wrangler d1 migrations apply biner-db --local --persist-to .wrangler/gate0-d1
+      - name: Verify Koin account provisioning and immutable ledger
+        shell: bash
+        run: |
+          npx wrangler d1 execute biner-db --local --persist-to .wrangler/gate0-d1 --command "INSERT INTO users(id,email,display_name,password_hash,role,status) VALUES('ci-koin-user','ci-koin-user@biner.invalid','CI Koin Member','not-a-real-password-hash','user','ACTIVE')"
+          RESULT=$(npx wrangler d1 execute biner-db --local --persist-to .wrangler/gate0-d1 --command "SELECT CASE WHEN (SELECT COUNT(*) FROM coin_accounts WHERE user_id='ci-koin-user' AND available_minor=0 AND reserved_minor=0)=1 AND (SELECT COUNT(*) FROM coin_ledger WHERE user_id='ci-koin-user' AND event_type='ACCOUNT_PROVISIONED')=1 THEN 'PASS' ELSE 'FAIL' END AS result")
+          echo "$RESULT"
+          echo "$RESULT" | grep -q PASS
+          if npx wrangler d1 execute biner-db --local --persist-to .wrangler/gate0-d1 --command "UPDATE coin_ledger SET reason='tampered' WHERE user_id='ci-koin-user'" >/tmp/koin-ledger-guard.log 2>&1; then
+            cat /tmp/koin-ledger-guard.log
+            echo "Koin ledger immutability guard failed"
+            exit 1
+          fi
+          npx wrangler d1 execute biner-db --local --persist-to .wrangler/gate0-d1 --command "INSERT INTO users(id,email,display_name,password_hash,role,status) VALUES('ci-koin-admin','ci-koin-admin@biner.invalid','CI Koin Admin','not-a-real-password-hash','admin','ACTIVE')"
+          npx wrangler d1 execute biner-db --local --persist-to .wrangler/gate0-d1 --command "UPDATE coin_accounts SET available_minor=1000 WHERE user_id='ci-koin-user'"
+          npx wrangler d1 execute biner-db --local --persist-to .wrangler/gate0-d1 --command "INSERT INTO coin_ledger(id,user_id,event_type,available_delta_minor,reserved_delta_minor,available_after_minor,reserved_after_minor,reference_type,reference_id,actor_user_id,actor_role,reason,idempotency_key) VALUES('ci-admin-credit-ledger','ci-koin-user','ADMIN_CREDIT',1000,0,1000,0,'ADMIN_CREDIT','ci-admin-credit','ci-koin-admin','admin','CI house counter-ledger verification','ci-admin-credit-key')"
+          npx wrangler d1 execute biner-db --local --persist-to .wrangler/gate0-d1 --command "INSERT INTO coin_house_ledger(id,event_type,member_user_id,member_ledger_id,reference_type,reference_id,house_delta_minor,actor_user_id,actor_role,reason,idempotency_key) VALUES('ci-house-credit-ledger','ADMIN_CREDIT_ISSUANCE','ci-koin-user','ci-admin-credit-ledger','ADMIN_CREDIT','ci-admin-credit',-1000,'ci-koin-admin','admin','CI house counter-ledger verification','ci-house-credit-key')"
+          RESULT=$(npx wrangler d1 execute biner-db --local --persist-to .wrangler/gate0-d1 --command "SELECT CASE WHEN (SELECT available_delta_minor+reserved_delta_minor FROM coin_ledger WHERE id='ci-admin-credit-ledger')+(SELECT house_delta_minor FROM coin_house_ledger WHERE id='ci-house-credit-ledger')=0 THEN 'PASS' ELSE 'FAIL' END AS result")
+          echo "$RESULT"
+          echo "$RESULT" | grep -q PASS
+          if npx wrangler d1 execute biner-db --local --persist-to .wrangler/gate0-d1 --command "UPDATE coin_house_ledger SET reason='tampered' WHERE id='ci-house-credit-ledger'" >/tmp/koin-house-ledger-guard.log 2>&1; then
+            cat /tmp/koin-house-ledger-guard.log
+            echo "Koin house ledger immutability guard failed"
+            exit 1
+          fi
+          if npx wrangler d1 execute biner-db --local --persist-to .wrangler/gate0-d1 --command "INSERT INTO coin_house_ledger(id,event_type,member_user_id,member_ledger_id,reference_type,reference_id,house_delta_minor,actor_user_id,actor_role,reason,idempotency_key) VALUES('ci-house-credit-invalid','ADMIN_CREDIT_ISSUANCE','ci-koin-user','ci-admin-credit-ledger','ADMIN_CREDIT','ci-admin-credit-invalid',1000,'ci-koin-admin','admin','Invalid positive issuance sign','ci-house-credit-invalid-key')" >/tmp/koin-house-sign-guard.log 2>&1; then
+            cat /tmp/koin-house-sign-guard.log
+            echo "Koin house counter-ledger sign constraint failed"
+            exit 1
+          fi
+      - name: Verify Koin expiry state machine and technical refund constraints
+        shell: bash
+        run: |
+          npx wrangler d1 execute biner-db --local --persist-to .wrangler/gate0-d1 --command "INSERT INTO coin_rounds(id,user_id,symbol,direction,stake_minor,duration_seconds,accepted_at,settle_at,technical_status,decision_mode,idempotency_key) VALUES('ci-koin-pending','ci-koin-user','BTC/USDT','NAIK',10000,15,'2026-12-12T00:00:00.000Z','2026-12-12T00:00:15.000Z','ACTIVE','ADMIN_WINRATE','ci-koin-pending-key')"
+          RESULT=$(npx wrangler d1 execute biner-db --local --persist-to .wrangler/gate0-d1 --command "SELECT CASE WHEN technical_status='ACTIVE' AND outcome IS NULL AND policy_context_at_open='{}' THEN 'PASS' ELSE 'FAIL' END AS result FROM coin_rounds WHERE id='ci-koin-pending'")
+          echo "$RESULT"
+          echo "$RESULT" | grep -q PASS
+          if npx wrangler d1 execute biner-db --local --persist-to .wrangler/gate0-d1 --command "INSERT INTO coin_rounds(id,user_id,symbol,direction,stake_minor,duration_seconds,accepted_at,settle_at,technical_status,outcome,decision_mode,idempotency_key) VALUES('ci-koin-invalid-outcome','ci-koin-user','BTC/USDT','NAIK',10000,15,'2026-12-12T00:00:00.000Z','2026-12-12T00:00:15.000Z','ACTIVE','MENANG','ADMIN_WINRATE','ci-koin-invalid-outcome-key')" >/tmp/koin-outcome-guard.log 2>&1; then
+            cat /tmp/koin-outcome-guard.log
+            echo "Koin outcome must not be final before expiry settlement"
+            exit 1
+          fi
+          if npx wrangler d1 execute biner-db --local --persist-to .wrangler/gate0-d1 --command "UPDATE coin_rounds SET technical_status='SETTLED',outcome='MENANG',win_factor_hundredths=90,profit_minor=9000,total_return_minor=19000,settled_at='2026-12-12T00:00:16.000Z',resolved_at='2026-12-12T00:00:16.000Z' WHERE id='ci-koin-pending'" >/tmp/koin-transition-guard.log 2>&1; then
+            cat /tmp/koin-transition-guard.log
+            echo "Koin round must pass through PENDING_SETTLEMENT before final settlement"
+            exit 1
+          fi
+          npx wrangler d1 execute biner-db --local --persist-to .wrangler/gate0-d1 --command "UPDATE coin_rounds SET technical_status='PENDING_SETTLEMENT' WHERE id='ci-koin-pending'"
+          npx wrangler d1 execute biner-db --local --persist-to .wrangler/gate0-d1 --command "UPDATE coin_rounds SET technical_status='PROCESSING' WHERE id='ci-koin-pending'"
+          npx wrangler d1 execute biner-db --local --persist-to .wrangler/gate0-d1 --command "UPDATE coin_rounds SET technical_status='VOID_REFUNDED',settled_at='2026-12-12T00:00:17.000Z',resolved_at='2026-12-12T00:00:17.000Z',resolver_reason='CI_TECHNICAL_REFUND' WHERE id='ci-koin-pending'"
+          RESULT=$(npx wrangler d1 execute biner-db --local --persist-to .wrangler/gate0-d1 --command "SELECT CASE WHEN technical_status='VOID_REFUNDED' AND outcome IS NULL AND profit_minor=0 AND total_return_minor=0 THEN 'PASS' ELSE 'FAIL' END AS result FROM coin_rounds WHERE id='ci-koin-pending'")
+          echo "$RESULT"
+          echo "$RESULT" | grep -q PASS
+          if npx wrangler d1 execute biner-db --local --persist-to .wrangler/gate0-d1 --command "UPDATE coin_rounds SET resolver_reason='tampered' WHERE id='ci-koin-pending'" >/tmp/koin-resolution-guard.log 2>&1; then
+            cat /tmp/koin-resolution-guard.log
+            echo "Resolved Koin technical refund facts must be immutable"
+            exit 1
+          fi
+          if npx wrangler d1 execute biner-db --local --persist-to .wrangler/gate0-d1 --command "UPDATE coin_rounds SET expiry_price_ticks=123,expiry_quote_age_ms=1 WHERE id='ci-koin-pending'" >/tmp/koin-expiry-evidence-guard.log 2>&1; then
+            cat /tmp/koin-expiry-evidence-guard.log
+            echo "Resolved Koin expiry quote evidence must be immutable"
+            exit 1
+          fi
+          if npx wrangler d1 execute biner-db --local --persist-to .wrangler/gate0-d1 --command "UPDATE coin_rounds SET policy_context_at_open='{}' WHERE id='ci-koin-pending'" >/tmp/koin-snapshot-guard.log 2>&1; then
+            cat /tmp/koin-snapshot-guard.log
+            echo "Accepted Koin opening snapshot must be immutable"
+            exit 1
+          fi
       - name: Validate source and regression tests
         run: npm run check && npm test
   deploy-production:
