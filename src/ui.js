@@ -4925,7 +4925,12 @@ if(b.hasAttribute('data-winrate-save-global')){
  const value=id=>document.getElementById(id)?.value||'';
  const effective=value('biner-winrate-global-effective');
  const body={targetWinrate:Number(value('biner-winrate-global-target')),distributionMode:value('biner-winrate-global-mode'),batchSize:Number(value('biner-winrate-global-batch')),effectiveAt:effective?new Date(effective).toISOString():new Date().toISOString(),active:value('biner-winrate-global-active')==='true',paused:value('biner-winrate-global-paused')==='true',reason:value('biner-winrate-global-reason')};
- await api('/api/admin/winrate/global',{method:'POST',body,idem:true,idemKey:crypto.randomUUID()});
+ const payload=JSON.stringify(body),pending=state.winrateGlobalPending;
+ const requestKey=pending&&pending.payload===payload?pending.key:crypto.randomUUID();
+ state.winrateGlobalPending={payload,key:requestKey};b.disabled=true;
+ try{await api('/api/admin/winrate/global',{method:'POST',body,idem:true,idemKey:requestKey});}
+ catch(error){b.disabled=false;if(error.code==='POLICY_VERSION_CONFLICT')state.winrateGlobalPending=null;throw error;}
+ state.winrateGlobalPending=null;
  toast('Policy Global tersimpan dan tercatat di audit log.');
  const html=await adminView();if(state.page==='admin'){$('#app').innerHTML=html;applyAdminTab();}return;
 }
@@ -4943,7 +4948,12 @@ if(b.hasAttribute('data-winrate-save-user')){
  const value=id=>document.getElementById(id)?.value||'';
  const effective=value('biner-winrate-user-effective'),expires=value('biner-winrate-user-expires');
  const body={targetWinrate:Number(value('biner-winrate-user-target')),active:value('biner-winrate-user-active')==='true',effectiveAt:effective?new Date(effective).toISOString():new Date().toISOString(),expiresAt:expires?new Date(expires).toISOString():null,reason:value('biner-winrate-user-reason')};
- await api('/api/admin/winrate/users/'+encodeURIComponent(state.winrateTargetUserId),{method:'POST',body,idem:true,idemKey:crypto.randomUUID()});
+ const payload=JSON.stringify({targetUserId:state.winrateTargetUserId,...body}),pending=state.winrateUserPending;
+ const requestKey=pending&&pending.payload===payload?pending.key:crypto.randomUUID();
+ state.winrateUserPending={payload,key:requestKey};b.disabled=true;
+ try{await api('/api/admin/winrate/users/'+encodeURIComponent(state.winrateTargetUserId),{method:'POST',body,idem:true,idemKey:requestKey});}
+ catch(error){b.disabled=false;if(error.code==='POLICY_VERSION_CONFLICT')state.winrateUserPending=null;throw error;}
+ state.winrateUserPending=null;
  toast('Override Per User tersimpan. Akun lain tetap mengikuti Global.');
  const html=await adminView();if(state.page==='admin'){$('#app').innerHTML=html;applyAdminTab();}return;
 }
