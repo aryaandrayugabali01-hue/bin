@@ -1050,3 +1050,29 @@ Change boundary for this run: public/auth source unchanged; production Worker un
 ### Run 13 public-baseline evidence clarification
 
 The audit branch already contains a persisted active-v65 38-URL GET smoke artifact (37 expected HTTP 200, one synthetic invalid-MOU 404), 22/22 static-asset HTTP 200 results, and current Chrome 152/DPR 1 screenshot artifacts with decoded-byte SHA-256. The latest 390×844 home capture is tied by JSON metadata to Worker v65/deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`. Manual side-by-side review confirms current-state layout consistency, with a dynamic award ticker difference; this is not a historical release comparison or pixel-diff. Public baseline remains PARTIAL, not absent. Run 13's DNS failures prevented a repeat but do not invalidate the stored v65 evidence.
+
+## Run 14 — Gate 0 decision refresh (2026-12-12T04:29:12+07:00)
+
+| Gate 0 area | Fresh evidence | Decision |
+|---|---|---|
+| Package / identity | Exact final ZIP SHA and 64/64 payload manifest verified; current main `1f05f2d08072441ac14f5890cfcab4c39efcd66b`; Worker v65 / 100% traffic / deployment and D1 binding refreshed | PASS for identity snapshot |
+| Public baseline | Existing active-v65 route/asset smoke and current screenshots remain available; historical approved-release pixel comparison remains unproven | PARTIAL |
+| API / Admin target | Production main still has no Koin endpoints; legacy Admin wallet target-role defect now has a current-main-based candidate fix and 396/396 CI pass in PR #40; production code remains unchanged | NO-GO |
+| Database / ledger | Production D1 SELECT snapshot: 19 application/migration tables, 22 migrations, 18 legacy wallet rows, no Koin/round/policy/batch schema; `rows_written=0`, `changed_db=false` | NO-GO |
+| Auth / ownership | Candidate target-role isolation tests pass, but production Owner identity/bootstrap authority remains absent/unverified; Koin A/B resource ownership tests cannot run against nonexistent production routes | NO-GO |
+| Outcome / Admin Winrate | No production Koin outcome/policy engine; candidate PR #37 review/test blockers remain | NO-GO |
+| Market Reference | Required direct XAU/USD, EUR/USD, 30m and Koin freshness/error/fallback behavior remain unproven | NO-GO |
+| QA / rollback | PR #40 CI #534 passed 396/396; local D1 export/restore passed; remote D1 restore and Worker rollback drills remain unperformed | PARTIAL / NO-GO |
+| Migration / release | Production remains at migration 0022; no approved Koin migration or production release acceptance | NO-GO |
+
+### Run 14 concrete change and remaining blockers
+
+1. PR #40 added a server-side target-role guard to legacy `POST /api/admin/wallet/adjust`, including a second role predicate in the atomic wallet UPDATE. Synthetic SQLite tests prove Admin/Owner targets are rejected without wallet, ledger, idempotency or audit writes; Member target succeeds; role-change race is blocked. CI #534 passed 396/396.
+2. The fix remains on draft PR #40, not production main. The active Worker still runs v65 from the unchanged production source.
+3. Production Owner identity, credential issuer and bootstrap-secret authority remain BELUM DIKETAHUI; the live Owner identity/guard remains unestablished.
+4. External API consumer ownership, historical public pixel comparison, complete Koin Market Reference contract, remote D1 restore and Worker rollback drills remain unresolved.
+5. No Koin backend/schema/outcome implementation is evidenced on production main.
+
+**Decision: GATE 0 NO-GO.** No functional round, outcome, balance, ledger, provisioning, schema migration or production release is authorized. Continue with the next independent Gate 0 evidence item: close the historical public-baseline comparison and external API consumer inventory while preserving the existing production baseline.
+
+Change boundary: public/auth pages unchanged; production Worker unchanged; production D1 unchanged; balances, ledger, rounds, settlements, users, sessions and secrets unchanged. Production D1 queries were SELECT-only with `rows_written=0` and `changed_db=false`.
