@@ -92,8 +92,8 @@ Event assignment/outcome tiap ronde tersimpan pada `coin_rounds` dengan `batch_i
 
 Resolver berjalan di server saat ronde diterima:
 1. Cari policy Global yang enabled dan berada pada rentang waktu efektif. Jika tidak ada atau Global paused, tolak pembuatan ronde untuk semua Member, termasuk yang mempunyai override.
-2. Cari policy Per User yang enabled dan efektif untuk `user_id` dari sesi. Jika ada, gunakan versi itu sebagai policy efektif; jika tidak, gunakan Global.
-3. Snapshot mencatat versi Global dan versi Per User (bila ada), sumber efektif, target, mode, batch size, dan effective time.
+2. Cari policy Per User yang enabled dan efektif untuk `user_id` dari sesi. Jika ada, gunakan target dari versi Per User; jika tidak, gunakan target Global.
+3. Mode distribusi, batch size, dan jadwal dasar selalu berasal dari Global. Snapshot mencatat versi Global dan versi Per User (bila ada), sumber target efektif, target, mode/batch Global, dan effective time.
 4. Client tidak pernah mengirim target winrate efektif sebagai nilai tepercaya.
 5. Perubahan policy hanya memengaruhi ronde baru setelah effective time; snapshot yang sudah melekat pada ronde tidak berubah.
 
@@ -117,7 +117,7 @@ Untuk target `T` basis points, batch size `B`, dan sisa pembulatan `R_in`:
 
 Pada setiap ronde, server mengambil slot MENANG/KALAH tanpa pengembalian dengan probabilitas proporsional terhadap sisa kuota (wins remaining / slots remaining), menggunakan CSPRNG. Ini menghasilkan urutan acak dengan jumlah outcome penuh sesuai quota. Update slot kuota dilakukan dengan compare-and-swap dalam batch D1 agar dua request bersamaan tidak mengonsumsi slot yang sama.
 
-Remainder hanya diteruskan ke batch berikutnya untuk scope dan policy version yang sama. Saat policy version berubah, batch lama ditutup `PARTIAL_CLOSED`; sisa slot/kuota dan remainder dicatat dan tidak dicampur dengan policy baru. Batch parsial tidak dinyatakan telah mencapai target batch penuh.
+Semantik remainder perlu diputuskan secara eksplisit sebelum engine diaktifkan. Paket mewajibkan sisa pembulatan, pergantian batch, dan batch parsial dicatat, tetapi tidak menetapkan apakah remainder dibawa ke batch berikutnya atau disimpan sebagai residu yang tidak memengaruhi batch selanjutnya. Rancangan kandidat adalah membawa remainder hanya di scope dan policy version yang sama; keputusan itu harus disahkan melalui test acceptance. Saat policy version/scope efektif berubah, batch lama ditutup `PARTIAL_CLOSED`; sisa slot dan remainder dicatat dan tidak dicampur dengan policy baru. Batch parsial tidak dinyatakan telah mencapai target batch penuh.
 
 ### 4.3 Payout
 
