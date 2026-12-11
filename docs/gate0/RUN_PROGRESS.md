@@ -695,3 +695,14 @@ Verified the complete audit branch tree: no `baseline/` directory or production 
 - **Unresolved:** full static-asset status matrix, browser/DPR metadata, legal desktop captures, visual diff, complete API contracts/external consumers, production Owner credentials/account, production restore/rollback drill, direct XAU/USD/EUR/USD/30m Market Reference support.
 - **Production change statement:** public/auth pages NO; main NO; Worker NO; D1 schema/data NO; balances NO; ledger NO; rounds/settlements NO; users/sessions/secrets NO.
 - **Next exact task:** finish G0-02 public static assets and screenshot metadata/visual comparison, then proceed to full API contract inventory. Gate 0 remains NO-GO.
+
+## Execution run — G0-02 complete 22-asset GET matrix — 2026-12-11T12:56:50+07:00 (Asia/Jakarta; run start)
+
+- **Task ID:** `G0-02-PUBLIC-ASSET-HTTP-MATRIX`.
+- **Source inventory:** current main imports `STATIC_ASSETS_BRAND` (5), `STATIC_ASSETS_CORE` (6), `STATIC_ASSETS_EXTRA` (11) in `src/index.js:6-8`; handler `src/index.js:2024-2031` serves these 22 paths with declared media type and one-day cache.
+- **QA change:** added `tests/gate0-public-assets-http.test.mjs` on existing PR #32 branch `fix/gate0-owner-bootstrap-session`; commit `c2bf618aa51622722ba7128e2c3fd91876774e78`. Test is GitHub-Actions-only and GET-only; it does not sign in or mutate application state.
+- **CI:** run [#48725845900](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48725845900) completed SUCCESS; 389/389 tests passed, 0 failed. The new subtest for all 22 embedded production static assets passed; existing local D1 migration/export/restore passed; production deploy skipped.
+- **Audit branch docs:** `PUBLIC_BASELINE.md`, `GATE0_BASELINE.md`, `QA_RELEASE_BASELINE.md` and `GATE0_DECISION.md` updated. Evidence bundle is already committed under `docs/gate0/evidence/`.
+- **Production changes:** none. Main remains unchanged; Worker v64 remains 100%; D1 remains 22 migrations. No public/auth source, production Worker, D1, balances, ledger, rounds, settlements, users, sessions or secrets changed.
+- **Remaining public baseline:** `/mou/:uuid`, legal desktop capture, browser build/DPR metadata and paired visual diff. The 22 embedded static asset paths are now verified PASS.
+- **Next exact task:** complete remaining screenshot/browser comparison and MOU route evidence, then proceed to the full API endpoint contract matrix. Gate 0 remains NO-GO.
