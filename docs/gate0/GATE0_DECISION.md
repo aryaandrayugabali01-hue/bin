@@ -161,3 +161,10 @@ New evidence this execution:
 | QA/release | PARTIAL: main CI 370/370 and PR #31 local migration/public route CI passed; latest A/B test CI pending |
 
 **Gate 0 decision remains NO-GO.** The newly closed evidence is limited to local validation of the existing migration chain and partial public visual capture. Critical blockers remain Koin persistence/API/outcome implementation, Owner readiness, complete A/B isolation evidence, production HTTP baseline plus screenshot SHA-256, and D1 restore/Worker rollback drills. No Phase 1 or functional Koin implementation, provisioning, production migration, ledger/round/outcome change or production rollout is authorized by this decision.
+
+
+## A/B validation correction — 2026-12-11T07:28:58+07:00
+
+PR #31's first new A/B test run (#344) was **383/384**, with one assertion-only failure because `/api/transactions` combines position-derived and ledger-derived records. The actual result contained only the signed-in account's own position and ledger entries. The expected result was corrected in commit `e75a44d44501e1c1415d052e1bdb2ad1562039c3`; the follow-up CI result is not yet available. The A/B matrix therefore stays **PARTIAL / PENDING**, and does not qualify as a Gate 0 PASS.
+
+The earlier PR #31 run #343 remains a clean result for the pre-A/B commit: 379/379 tests passed, the existing migration chain applied to isolated local D1, and the production deploy job was skipped.
