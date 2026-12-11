@@ -881,3 +881,10 @@ Public route/asset inventory is now **PASS for reachability**. Visual baseline c
 - Main source still contains legacy IDR deposit/withdrawal, asset exchange, USDT-margin trading-open and Admin manual trade-settlement endpoints. Health/config says realExecution=false and providers NOT_CONFIGURED, but no live POST was sent; active mutation behavior is not inferred from health flags alone.
 - Source shows legacy trade-open reserves USDT available units into locked units and writes a position + ledger event in a D1 batch; Admin settlement releases locked margin and credits Admin-supplied PnL in a D1 batch. This is an economic-asset model, not Koin.
 - The final Koin scope forbids deposit/withdrawal/exchange/payment/checkout/top-up and forbids Admin outcome on economic assets. Legacy routes are therefore a critical scope boundary; they must not be called by the new Koin UI/engine and require an explicit disable/retirement acceptance in the post-Gate0 release plan.
+
+
+
+### Run 8 — D1 backup/restore acceptance clarification
+- Local D1 export/restore is now evidenced by PR #32 CI #426: local Wrangler export restored into isolated SQLite, 19 tables, 22 migrations, 0 foreign-key violations; source/deployment snapshot byte-identity test passed.
+- Existing production Time Travel bookmark is readable. A remote restore against production has not been performed; no isolated remote QA D1 exists in the approved resource inventory. Worker v64 is available as previous version, but a Worker rollback drill has not been run.
+- QA/release item remains PARTIAL: local restore procedure passes; production-data restore and Worker rollback acceptance are not yet proven.

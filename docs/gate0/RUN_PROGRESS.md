@@ -1293,3 +1293,9 @@ Gate 0 remains **NO-GO**. The exact next item is public baseline item 2: live st
 - Re-read main `src/index.js` around `POST /api/trading/open` and `POST /api/admin/trades/:id/settle`: USDT margin is moved available→locked; positions and `TRADE_OPEN` ledger event are inserted atomically; Admin settlement accepts `pnlUnits`, releases locked margin, credits USDT wallet, updates position, writes `TRADE_SETTLEMENT`, audit and notification in a D1 batch.
 - Confirmed main source still contains IDR deposit, withdrawal and asset-exchange mutation routes. No production POST or mutation was executed. These routes are outside final Koin scope and must remain isolated; their disable/retirement acceptance is a post-Gate0 release blocker.
 - Next exact task: close remaining API external-consumer/response-schema evidence and verify owner bootstrap authorization requirements against the final ZIP; keep all production financial routes read-only during Gate 0.
+
+
+
+### Run 8 — local D1 export/restore evidence revalidated
+- PR #32 CI #426 job `149813242815` ran `npx wrangler d1 export biner-db --local --output /tmp/biner-local-d1.sql`, restored into isolated in-memory SQLite, asserted 19 tables/22 migrations and `PRAGMA foreign_key_check`; output: 0 FK violations. Source/deployment snapshot byte-identity test passed.
+- This is a local empty/synthetic schema restore, not a production-data restore. Current D1 Time Travel bookmark exists; no remote restore or Worker rollback was executed.

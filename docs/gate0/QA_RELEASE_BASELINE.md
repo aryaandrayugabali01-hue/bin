@@ -583,3 +583,14 @@ PR #32 `fix/gate0-owner-bootstrap-session` CI run #426 passed **390/390**. Relev
 - `gate0-public-assets-http.test.mjs`: all 22 static assets and expected media types.
 
 The same CI logs confirm CORS result `status=403`, no allow headers, Ray `a682b5ac6d76ff1a-PDX`. These are test results on an unmerged draft branch; they are not production implementation. PR #32's Owner bootstrap code requires `BINER_BOOTSTRAP_KEY` (min 32 chars), absent from current production Worker settings. No secret was read or changed.
+
+
+
+### Run 8 — exact local D1 export/restore CI evidence
+PR #32 CI #426 job `149813242815` ran:
+
+```sh
+npx wrangler d1 export biner-db --local --output /tmp/biner-local-d1.sql
+```
+
+The CI script restored the exported SQL into an isolated in-memory SQLite database, verified the expected tables, counted 22 migrations, ran `PRAGMA foreign_key_check`, and reported: `Local D1 export restored in isolated SQLite: 19 tables, 22 migrations, 0 foreign-key violations`. It also passed the source/deployment snapshot byte-identity test. This is a local schema/export/restore drill, not a production-data backup restore. The existing production D1 Time Travel bookmark is available, but no remote restore was attempted.

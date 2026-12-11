@@ -449,3 +449,8 @@ Source review of `src/index.js:1398-1495` and the Admin settlement handler aroun
 - `POST /api/admin/trades/:id/settle` is an Admin-only manual settlement path. It reads the position's locked margin and Admin-supplied `pnlUnits`, then atomically releases locked units, credits the return/PnL to the legacy USDT wallet, updates the position, appends a `TRADE_SETTLEMENT` ledger event, records audit/notification and completes idempotency.
 - This is a materialized wallet + event ledger + locked-margin position model for economic USDT trading. It is not the final closed-loop Koin model and must not be reused as the Koin outcome or payout engine.
 - Legacy deposit/withdrawal/exchange handlers remain in source. No production POST, settlement, debit, credit or reservation was executed during this audit.
+
+
+
+### Local export/restore verification (PR #32 CI #426)
+The existing CI job ran `npx wrangler d1 export biner-db --local --output /tmp/biner-local-d1.sql`, restored the SQL into an isolated in-memory SQLite database, asserted all expected tables and 22 migration records, and ran `PRAGMA foreign_key_check`. Result: **19 tables, 22 migrations, 0 foreign-key violations**. This validates the local migration/export/restore procedure only; it does not contain production rows or prove a remote production-data restore. The current production Time Travel bookmark is separately recorded in GATE0_BASELINE.md; remote restore remains intentionally unexecuted.
