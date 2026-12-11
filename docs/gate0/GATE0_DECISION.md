@@ -893,3 +893,27 @@ Public route/asset inventory is now **PASS for reachability**. Visual baseline c
 
 ### Run 8 audit-branch integrity
 Recursive comparison against production main confirms zero changes to application source, tests, migrations, workflows, package scripts or Wrangler configuration. Run 8 commits are documentation/evidence-only on `audit/gate0-v11`; production main remains unchanged. All ten required Gate 0 report files exist.
+
+## Run 9 decision refresh (2026-12-11T22:30:32+07:00)
+
+### New evidence
+- Exact final ZIP reopened and SHA-256/ZIP integrity verified; manifest 64/64.
+- GitHub main `1f05f2d08072441ac14f5890cfcab4c39efcd66b`; audit branch prior head `24d63b682e32d096df022fb6193651b925c3ae35`.
+- Worker `biner` v65, active version `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5`, deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`, 100% traffic.
+- D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`: 19 tables, 22 migrations, latest 0022; no Koin tables; 4 users, 18 wallets, zero ledger/positions/Owner guard; read-only metadata confirms zero writes.
+- Live Worker secret-name inventory has no Owner credential/bootstrap binding. Live Cron schedule list is empty.
+- Main deployed source contains no Koin backend route/import. PR #37 candidate contains a Koin engine and proposed cron, but CI #493 fails 1 of 329 tests and the PR base is stale.
+- Main CI/deployment run #432 succeeded for source commit `e11a6a5e5370b452828a695d638af722f05c9adf`; current main documentation checkpoint has no separate CI run.
+
+### Decision matrix
+- Baseline identity: PASS for current GitHub/Worker/D1 identifiers; exact deployed source mapping is supported by successful main run #432 and matching `src/index.js` blob.
+- Public baseline: PARTIAL; prior Run 8 HTTP/assets evidence exists, but no new screenshot/visual comparison was performed in Run 9.
+- Frontend 9 artboards: PARTIAL; source maps and UI exist, but runtime/API integration and full responsive acceptance remain incomplete.
+- API and external consumers: NO-GO; main has no Koin API, legacy financial endpoints remain, and external consumers are not fully identified.
+- DB/ledger: NO-GO; no Koin schema in production; no migration/restore release drill.
+- Owner/auth isolation: NO-GO; no Owner guard/account or required Owner secret binding; candidate bootstrap PR remains draft and based on old main.
+- Outcome/Admin: NO-GO; no deployed Koin engine/cron; PR #37 candidate fails 1 test.
+- Market Reference: NO-GO; full required symbol/timeframe/freshness/fallback contract is not proven on deployed source.
+- QA/rollback: NO-GO; candidate CI failure, no production restore/Worker rollback drill.
+
+**Gate 0 remains NO-GO.** No Phase 1 or functional round/ledger/schema/provisioning work is authorized by this decision refresh.
