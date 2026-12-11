@@ -1,3 +1,14 @@
+## Run 11 — fresh active-v65 mobile capture — 2026-12-12T00:35:34.387+07:00
+
+- Captured the live public landing page https://biner.my.id/ through Cloudflare Browser Rendering while Worker v65 remained at 100% traffic.
+- Screenshot: evidence/public/home-v65-390x844-20261212.jpeg.base64; metadata: evidence/public/home-v65-390x844-20261212.json.
+- Capture: 390×844 CSS px, DPR 1, Chrome 152, JPEG quality 60, viewport screenshot (not full-page), 42,197 decoded bytes. Capture timestamp 2026-12-11T17:31:33.691Z / 2026-12-12T00:31:33.691+07:00. SHA-256 of decoded JPEG bytes: f96ec4e8095e538396aab08328697f574bb288daceb33e67ac2767e72c618d5b.
+- Visual inspection confirms the frozen public landing still presents the legacy digital-asset/trading message and imagery. This is recorded as a product-copy mismatch against the new Member-only Koin scope; the approved public page was not edited.
+- Existing active-v65 38-URL smoke evidence remains: 37 HTTP 200 and the deliberately invalid MOU UUID returns expected HTTP 404; all 22 static assets returned HTTP 200. The new screenshot is an additional fresh viewport capture, not a new 38-route HTTP run.
+- Pixel diff/SSIM remains NOT RUN because there is no approved historical same-route screenshot at the same viewport/browser build. Positive MOU bearer-signing flow remains BELUM DIKETAHUI. Public/auth source and production routes remain unchanged.
+
+---
+
 ## Current execution refresh — 2026-12-11
 
 - Deployed Worker is now version 65 (deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`). GitHub Actions #432 deployed commit `e11a6a5e5370b452828a695d638af722f05c9adf`; the commit changed only `AGENTS.md`, repository README, and documentation. The current `main` head `1f05f2d08072441ac14f5890cfcab4c39efcd66b` is also documentation-only. Public route source ownership and blobs are unchanged from the screenshot baseline.
