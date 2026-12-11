@@ -529,3 +529,11 @@ Gate 0 remains **NO-GO**. Next: obtain runtime/CI evidence for the new A/B tests
 ## Audit correction: public MOU route — 2026-12-11T05:41:04.060Z (2026-12-11 12:41:04 Asia/Jakarta)
 
 Re-read `src/index.js` around line 2038 and `tests/mou-workflow.test.mjs:64`. A server-side `/mou/:uuid` bearer route exists; it queries `mou_documents`, serves pending/signed HTML, returns 410 for inactive and 404 for missing records. The synthetic live UUID 404 is expected because production `mou_documents` count is 0 (read-only SELECT; rows_written=0, changed_db=false). Previous claim of an unhandled route was incorrect and is superseded. Positive live route test remains BELUM DIKETAHUI due zero production MOU rows. No code/data changes.
+
+
+## Recovery capability check — 2026-12-11T05:41:32.150Z (2026-12-11 12:41:32 Asia/Jakarta)
+
+- Existing D1 `biner-db` returned a current Time Travel bookmark; API schema exposes restore by bookmark or timestamp. No restore POST was executed.
+- Worker `biner` active deployment still routes 100% to version 64 `921bb7a3-0e26-43e5-8f6b-85911d1364c7`; prior version 63 `b8707b65-e8ee-405e-8ebd-bbd156706029` exists. Deployment API can target a version; no rollback deployment was issued.
+- `.github/workflows/deploy.yml` runs validation on PR/push and production deployment only on push/workflow_dispatch to main; PR validation deploy job is skipped.
+- Recovery capability is evidenced, operational QA restore/rollback drill is NOT TESTED. No production changes.
