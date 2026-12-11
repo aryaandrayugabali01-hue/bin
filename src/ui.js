@@ -4231,12 +4231,18 @@ function adminWinrateAnalyticsPanel(){
  '<div class="biner-prototype-banner"><div><strong>SUMBER DATA</strong>Angka dihitung dari ronde berstatus SETTLED. Target Winrate adalah policy aktif; Winrate Aktual adalah rasio MENANG terhadap seluruh ronde selesai.</div></div></section>';
 }
 
+
+function adminKoinMonitorPanel(){
+ const data=state.koinMonitor||{},rounds=Array.isArray(data.rounds)?data.rounds:[],batches=Array.isArray(state.koinBatches?.batches)?state.koinBatches.batches:[];
+ const active=rounds.filter(x=>x.status==='ACTIVE').length,settled=rounds.filter(x=>x.status==='SETTLED').length,recon=rounds.filter(x=>x.status==='RECONCILIATION_REQUIRED').length;
+ const roundRows=rounds.map(r=>'<tr><td>'+esc(r.id)+'</td><td>'+esc(r.user?.name||r.user?.id||'-')+'</td><td>'+esc(r.symbol)+' · '+esc(r.direction)+'</td><td>'+esc(r.stake)+' Koin</td><td>'+esc(r.policy?.scope)+' · '+esc(r.policy?.targetWinrate)+'%</td><td>'+esc(r.policy?.version)+'</td><td>'+esc(r.batch?.id||'-')+'</td><td>'+esc(r.status)+'</td><td>'+esc(r.outcome||'—')+'</td><td>'+esc(r.lastSettlementError||'-')+'</td></tr>').join('');
+ const batchRows=batches.map(b=>'<tr><td>'+esc(b.id)+'</td><td>'+esc(b.scope_key)+'</td><td>'+esc(b.policy_version_key)+'</td><td>'+Number(b.batch_size||0)+'</td><td>'+Number(b.wins_used||0)+' / '+Number(b.wins_quota||0)+'</td><td>'+Number(b.losses_used||0)+' / '+Number(b.losses_quota||0)+'</td><td>'+esc(b.status)+'</td></tr>').join('');
+ return '<section data-admin-panel="settlement-monitor" class="biner-admin-prototype"><header class="biner-page-heading"><div><small class="kicker">ADMIN CONSOLE / KOIN MONITOR</small><h1>Monitor Ronde &amp; Recovery</h1><p>Status ronde, snapshot policy, batch quota, dan rekonsiliasi dari D1.</p></div><span class="biner-status-chip">DATA BACKEND</span></header>'+
+ '<div class="biner-metric-grid"><article class="biner-metric-card"><small>Ronde aktif</small><strong>'+active+'</strong><em>Belum jatuh tempo</em></article><article class="biner-metric-card"><small>Ronde selesai</small><strong>'+settled+'</strong><em>Settlement tercatat</em></article><article class="biner-metric-card"><small>Perlu rekonsiliasi</small><strong>'+recon+'</strong><em>Recovery teknis</em></article><article class="biner-metric-card"><small>Batch tercatat</small><strong>'+batches.length+'</strong><em>Global / Per User</em></article></div>'+
+ '<div class="biner-panel"><div class="biner-panel-head"><div><h2>Ronde Terbaru</h2><p>Outcome hanya terlihat pada panel Admin. Member menerima hasil setelah settlement.</p></div><span class="biner-status-chip">D1 · '+rounds.length+' ROW</span></div><div class="biner-prototype-table-wrap"><table class="biner-prototype-table"><thead><tr><th>Round ID</th><th>Member</th><th>Grafik / Arah</th><th>Modal</th><th>Policy</th><th>Versi</th><th>Batch</th><th>Status</th><th>Hasil</th><th>Recovery Error</th></tr></thead><tbody>'+(roundRows||'<tr><td colspan="10">Belum ada ronde Koin.</td></tr>')+'</tbody></table></div></div>'+
+ '<div class="biner-panel"><div class="biner-panel-head"><div><h2>Batch Quota</h2><p>Counter Global dan setiap Per User dipisahkan berdasarkan scope serta versi policy.</p></div></div><div class="biner-prototype-table-wrap"><table class="biner-prototype-table"><thead><tr><th>Batch ID</th><th>Scope</th><th>Policy Key</th><th>Ukuran</th><th>MENANG</th><th>KALAH</th><th>Status</th></tr></thead><tbody>'+(batchRows||'<tr><td colspan="7">Belum ada batch quota.</td></tr>')+'</tbody></table></div></div></section>';
+}
 function adminStage1Panels(){
- const wibNow=new Date(Date.now()+7*60*60*1000);
- const [wibYear,wibMonth,wibDay]=wibNow.toISOString().slice(0,10).split('-').map(Number);
- const wibDate=offsetDays=>new Date(Date.UTC(wibYear,wibMonth-1,wibDay+offsetDays)).toISOString().slice(0,10);
- const winrateStartDefault=wibDate(0)+'T00:00';
- const winrateEndDefault=wibDate(7)+'T23:59';
  return '<section data-admin-panel="contract-settings" class="biner-admin-prototype"><header class="biner-page-heading"><div><small class="kicker">ADMIN CONSOLE / CONTRACTS</small><h1>Pengaturan Kontrak</h1><p>Rancangan instrumen, durasi, nilai minimum, dan ketentuan kontrak.</p></div><span class="biner-status-chip">PROTOTYPE</span></header><div class="biner-prototype-banner"><div><strong>MODE PRATINJAU</strong>Konfigurasi belum tersimpan dan belum terhubung ke Contract Engine.</div></div><div class="biner-admin-prototype-grid"><article class="biner-admin-prototype-card"><small>Instrumen tersedia</small><strong>7 · DATA CONTOH</strong></article><article class="biner-admin-prototype-card"><small>Durasi</small><strong>1m · 5m · 15m</strong></article><article class="biner-admin-prototype-card"><small>Nominal</small><strong>IDR Virtual</strong></article></div><div class="biner-panel"><h2>Parameter Kontrak</h2><div class="biner-form-grid"><label>Instrumen<select disabled><option>EUR/USD · Contoh</option></select></label><label>Durasi<select disabled><option>1 menit</option></select></label><label>Nilai minimum<input value="Rp 10.000" disabled></label><label>Nilai maksimum<input value="Rp 1.000.000" disabled></label><label class="full">Ketentuan<textarea rows="2" disabled>Ketentuan final akan diisi pada tahap Contract Engine.</textarea></label></div></div><button class="biner-inactive-action" type="button" disabled>Pengaturan belum aktif</button></section>'+
  adminWinratePanel()+
  adminWinrateAnalyticsPanel()+
@@ -4244,59 +4250,13 @@ function adminStage1Panels(){
   '<section data-admin-panel="payout-config" class="biner-admin-prototype"><header class="biner-page-heading"><div><small class="kicker">ADMIN CONSOLE / PAYOUT</small><h1>Payout Configuration</h1><p>Pratinjau rasio payout per instrumen dan durasi.</p></div><span class="biner-status-chip">PROTOTYPE</span></header><div class="biner-prototype-banner"><div><strong>DATA CONTOH</strong>Nilai payout belum memengaruhi kontrak atau pembayaran.</div></div><div class="biner-prototype-table-wrap biner-panel"><table class="biner-prototype-table"><thead><tr><th>Instrumen</th><th>Durasi</th><th>Payout contoh</th><th>Status</th></tr></thead><tbody><tr><td>EUR/USD</td><td>1 menit</td><td>85%</td><td>Preview</td></tr><tr><td>BTC/USD</td><td>5 menit</td><td>82%</td><td>Preview</td></tr><tr><td>GOLD/USD</td><td>15 menit</td><td>88%</td><td>Preview</td></tr></tbody></table></div><button type="button" class="biner-inactive-action" disabled>Simpan payout belum aktif</button></section>'+
  '<section data-admin-panel="market-monitor" class="biner-admin-prototype"><header class="biner-page-heading"><div><small class="kicker">ADMIN CONSOLE / MARKET</small><h1>Market Data Monitoring</h1><p>Status sumber harga, timestamp, dan konektivitas.</p></div><span class="biner-status-chip">DATA CONTOH</span></header><div class="biner-prototype-table-wrap biner-panel"><table class="biner-prototype-table"><thead><tr><th>Instrumen</th><th>Sumber</th><th>Update</th><th>Status</th></tr></thead><tbody><tr><td>EUR/USD</td><td>Provider contoh</td><td>21:45:00 WIB</td><td>Preview</td></tr><tr><td>BTC/USD</td><td>Provider contoh</td><td>21:44:58 WIB</td><td>Preview</td></tr><tr><td>GOLD/USD</td><td>Provider contoh</td><td>21:44:56 WIB</td><td>Preview</td></tr></tbody></table></div></section>'+
  '<section data-admin-panel="settlement-monitor" class="biner-admin-prototype"><header class="biner-page-heading"><div><small class="kicker">ADMIN CONSOLE / CONTRACT MONITOR</small><h1>Monitor Kontrak</h1><p>Rancangan pemantauan kontrak aktif/selesai, hasil, policy version, dan batch.</p></div><span class="biner-status-chip">PROTOTYPE</span></header><div class="biner-prototype-banner"><div><strong>READ-ONLY PREVIEW</strong>Fixture contoh tidak membaca atau mengubah ledger produksi maupun hasil kontrak lama.</div></div><div class="biner-metric-grid"><article class="biner-metric-card"><small>Kontrak aktif</small><strong>12</strong><em>DATA CONTOH</em></article><article class="biner-metric-card"><small>Kontrak selesai</small><strong>190</strong><em>DATA CONTOH</em></article><article class="biner-metric-card"><small>Batch berjalan</small><strong>1</strong><em>DATA CONTOH</em></article><article class="biner-metric-card"><small>Policy version</small><strong>0.1</strong><em>PROTOTYPE</em></article></div><div class="biner-panel"><div class="biner-panel-head"><div><h2>Daftar Kontrak</h2><p>Identitas dan konteks policy untuk setiap kontrak contoh.</p></div><span class="biner-status-chip">DATA CONTOH</span></div><div class="biner-prototype-table-wrap"><table class="biner-prototype-table"><thead><tr><th>Contract ID</th><th>Instrumen</th><th>Durasi</th><th>Batch ID</th><th>Policy Version</th><th>Status</th><th>Hasil</th></tr></thead><tbody><tr><td>DEMO-001</td><td>EUR/USD</td><td>1 menit</td><td>WB-0001</td><td>0.1-PROTOTYPE</td><td>Settled</td><td>Win · contoh</td></tr><tr><td>DEMO-002</td><td>BTC/USD</td><td>5 menit</td><td>WB-0001</td><td>0.1-PROTOTYPE</td><td>Pending</td><td>—</td></tr></tbody></table></div></div></section>' + 
+  adminKoinMonitorPanel()+
   adminWinrateAuditMarkup()+
   '<section data-admin-panel="system-settings" class="biner-admin-prototype"><header class="biner-page-heading"><div><small class="kicker">ADMIN CONSOLE / SYSTEM</small><h1>System Settings</h1><p>Status layanan dan konfigurasi lingkungan.</p></div><span class="biner-status-chip">READ ONLY</span></header><div class="biner-admin-prototype-grid"><article class="biner-admin-prototype-card"><small>Worker</small><strong>biner · production</strong></article><article class="biner-admin-prototype-card"><small>Database</small><strong>biner-db</strong></article><article class="biner-admin-prototype-card"><small>Tahap</small><strong>Stage 1 · UI</strong></article></div><div class="biner-prototype-banner"><div><strong>READ ONLY</strong>Kontrol belum mengubah Worker, D1, atau variabel produksi.</div></div></section>';
 }
-function updateWinratePreview(){
- const target=document.getElementById('biner-winrate-target'),batch=document.getElementById('biner-winrate-batch');
- if(!target||!batch)return;
- const pct=Math.max(0,Math.min(100,Math.round(Number(target.value)||0)));
- const rawBatch=String(batch.value??'').trim(),batchNumber=Number(rawBatch);
- const batchValid=/^\d+$/.test(rawBatch)&&Number.isSafeInteger(batchNumber)&&batchNumber>=1&&batchNumber<=10000;
- const get=id=>document.getElementById(id),value=id=>{const el=get(id);return el?String(el.value||''):'-'};
- const mode=value('biner-winrate-mode');
- const duration=value('biner-winrate-duration'),pause=value('biner-winrate-pause');
- const schedule=value('biner-winrate-schedule'),status=value('biner-winrate-status');
- const start=value('biner-winrate-start'),end=value('biner-winrate-end');
- const startInput=get('biner-winrate-start'),endInput=get('biner-winrate-end');
- const label=id=>{const el=get(id);return el&&el.selectedOptions&&el.selectedOptions[0]?el.selectedOptions[0].textContent:String(value(id))};
- const set=(id,text)=>{const el=get(id);if(el)el.textContent=text};
- const parseWibDateTime=value=>{
-  const match=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(String(value||''));
-  if(!match)return NaN;
-  const year=Number(match[1]),month=Number(match[2]),day=Number(match[3]),hour=Number(match[4]),minute=Number(match[5]);
-  const normalized=new Date(Date.UTC(year,month-1,day,hour,minute));
-  if(normalized.getUTCFullYear()!==year||normalized.getUTCMonth()!==month-1||normalized.getUTCDate()!==day||normalized.getUTCHours()!==hour||normalized.getUTCMinutes()!==minute)return NaN;
-  return Date.UTC(year,month-1,day,hour,minute)-7*60*60*1000;
- };
- const startTime=parseWibDateTime(start),endTime=parseWibDateTime(end);
- const startValid=Number.isFinite(startTime),endValid=Number.isFinite(endTime);
- const reversedRange=startValid&&endValid&&startTime>endTime;
- const setInvalid=(element,invalid)=>{if(!element)return;if(invalid)element.setAttribute('aria-invalid','true');else element.removeAttribute('aria-invalid')};
- setInvalid(batch,!batchValid);
- setInvalid(startInput,!startValid||reversedRange);
- setInvalid(endInput,!endValid||reversedRange);
- const errors=[];
- if(!batchValid)errors.push('Ukuran batch harus berupa bilangan bulat antara 1 dan 10.000 ronde.');
- if(!startValid)errors.push('Periode mulai harus berisi tanggal dan waktu WIB yang valid.');
- if(!endValid)errors.push('Periode selesai harus berisi tanggal dan waktu WIB yang valid.');
- if(reversedRange)errors.push('Periode selesai harus sama dengan atau setelah periode mulai.');
- const previewValid=errors.length===0,size=previewValid?batchNumber:0;
- const wins=Math.round(size*pct/100),losses=size-wins;
- set('biner-winrate-target-output',pct+'%');set('biner-winrate-preview-pct',pct+'%');
- set('biner-winrate-preview-win',previewValid?wins.toLocaleString('id-ID'):'—');
- set('biner-winrate-preview-loss',previewValid?losses.toLocaleString('id-ID'):'—');
- const startLabel=startValid?new Date(startTime).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'medium',timeStyle:'short'}):'Belum diatur';
- const endLabel=endValid?new Date(endTime).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'medium',timeStyle:'short'}):'Belum diatur';
- set('biner-winrate-validation',errors.join(' '));
- set('biner-winrate-preview-note',previewValid?
-  (mode==='quota'?'Kuota batch':'Probabilitas agregat')+' · '+label('biner-winrate-scope')+' · '+label('biner-winrate-duration')+' · '+label('biner-winrate-group')+' · '+startLabel+' s.d. '+endLabel+' · '+label('biner-winrate-schedule')+' · Status '+label('biner-winrate-status')+' · Pembukaan '+label('biner-winrate-pause')+' · '+size.toLocaleString('id-ID')+' ronde per batch. Pratinjau lokal; tidak disimpan atau diterapkan.':
-  'Pratinjau belum dihitung. Perbaiki input yang ditandai.');
-}
-
 async function adminView(){
-  const [o,d,w,u,p,t,ac,inv,mou,winrate,winrateAudit]=await Promise.all([api('/api/admin/overview'),api('/api/admin/deposits'),api('/api/admin/withdrawals'),api('/api/admin/users'),api('/api/admin/positions'),api('/api/admin/trades'),api('/api/admin/accounts'),api('/api/admin/invites'),api('/api/admin/mous?includeSignature=true'),api('/api/admin/winrate'),api('/api/admin/winrate/audit')]);
-  state.winrateData=winrate;state.winrateAudit=winrateAudit.entries||[];
+  const [o,d,w,u,p,t,ac,inv,mou,winrate,winrateAudit,koinMonitor,koinBatches]=await Promise.all([api('/api/admin/overview'),api('/api/admin/deposits'),api('/api/admin/withdrawals'),api('/api/admin/users'),api('/api/admin/positions'),api('/api/admin/trades'),api('/api/admin/accounts'),api('/api/admin/invites'),api('/api/admin/mous?includeSignature=true'),api('/api/admin/winrate'),api('/api/admin/winrate/audit'),api('/api/admin/koin/rounds?status=ALL&limit=100'),api('/api/admin/koin/batches')]);
+  state.winrateData=winrate;state.winrateAudit=winrateAudit.entries||[];state.koinMonitor=koinMonitor;state.koinBatches=koinBatches;
   const stats=o.stats||{};
   const pendingDepositCount=Number(stats.pendingDeposits||0),pendingWithdrawalCount=Number(stats.pendingWithdrawals||0),pendingTradeCount=(t.trades||[]).length;
   state.adminPendingDepositCount=pendingDepositCount;
@@ -4661,8 +4621,6 @@ function updateTradeMarketElements(){
   const bookPrice=document.querySelector('.nx-book-last b');if(bookPrice)bookPrice.textContent=price>0?money(price,4):'—';
   updateTradeOpenButton();
 }
-document.addEventListener('input',event=>{if(event.target&&event.target.closest('[data-winrate-preview-input]'))updateWinratePreview()});
-document.addEventListener('change',event=>{if(event.target&&event.target.closest('[data-winrate-preview-input]'))updateWinratePreview()});
 function applyAdminTab(){const active=state.adminTab||'dashboard';$$('[data-admin-panel]').forEach(panel=>{panel.style.display=panel.dataset.adminPanel===active?'':'none'});$$('[data-admin-tab]').forEach(button=>{const selected=button.dataset.adminTab===active;button.classList.toggle('active',selected);button.classList.toggle('secondary',!selected)});const more=$('[data-admin-more-toggle]');if(more)more.classList.toggle('active',!['dashboard','users','settlement-monitor','winrate'].includes(active));}
 function syncTradeOverlays(){
  const app=$('#app');
