@@ -486,3 +486,8 @@ After all Run 10 report commits, GitHub compare reports audit/gate0-v11 at 411 c
 - Cloudflare read-only architecture refresh: Worker `biner`, active version `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5`, 100% traffic; deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`; custom domain `biner.my.id`.
 - D1: binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`. Production queries in this run were SELECT-only. Aggregate D1 metadata: `rows_written=0`, `changes=0`, `changed_db=false`.
 - Mode: production observation/read-only plus aggregate-only Worker telemetry; isolated QA evidence remains PR #40 CI #534. No production deployment, schema/data write, migration, restore, rollback, account or session mutation was performed.
+
+
+### Run 16 post-write deployment verification — 2026-12-12T05:30:14+07:00
+
+- Cloudflare architecture was refreshed after the documentation writes. Worker `biner` remains on deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`, version `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5` at 100% traffic. The custom domain and existing DB binding remain configured. No deployment or binding mutation was performed.
