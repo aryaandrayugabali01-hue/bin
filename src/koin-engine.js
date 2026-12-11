@@ -97,7 +97,7 @@ function policyGuardSql(policy,now) {
 function safeRound(row) {
   const settled=row.status==='SETTLED';
   return {id:row.id,symbol:row.symbol,direction:row.direction,stake:minorText(row.stake_minor),durationSeconds:row.duration_seconds,status:row.status,
-    startedAt:row.started_at,settleAt:row.settle_at,policy:{scope:row.policy_scope,targetWinrate:Number(row.effective_basis_points)/100,version:row.policy_version,globalVersion:row.global_policy_version,perUserVersion:row.per_user_policy_version,mode:row.distribution_mode},
+    startedAt:row.started_at,settleAt:row.settle_at,policy:{scope:row.policy_scope,targetWinrate:Number(row.effective_basis_points)/100,version:row.policy_version,globalVersion:row.global_policy_version,perUserVersion:row.per_user_policy_version,effectiveAt:row.policy_effective_at,mode:row.distribution_mode},
     outcome:settled?row.outcome:null,payoutFactor:settled&&row.payout_factor_basis_points?Number(row.payout_factor_basis_points)/10000:null,
     winAmount:settled?minorText(row.win_minor):null,totalPayout:settled?minorText(row.total_payout_minor):null,settledAt:row.settled_at};
 }
@@ -185,11 +185,11 @@ async function createRound(request,env,user,body) {
     if(batch) statements.push(env.DB.prepare("UPDATE koin_batches SET wins_used=wins_used+CASE WHEN ?='MENANG' THEN 1 ELSE 0 END,losses_used=losses_used+CASE WHEN ?='KALAH' THEN 1 ELSE 0 END,status=CASE WHEN wins_used+losses_used+1>=batch_size THEN 'FULL' ELSE 'OPEN' END WHERE id=? AND status='OPEN' AND changes()=1 AND ((?='MENANG' AND wins_used<wins_quota) OR (?='KALAH' AND losses_used<losses_quota))")
       .bind(outcome,outcome,batch.id,outcome,outcome));
     const gate=batch?'changes()=1':'changes()=1';
-    statements.push(env.DB.prepare("INSERT INTO koin_rounds(id,user_id,symbol,direction,stake_minor,duration_seconds,status,started_at,settle_at,policy_scope,effective_basis_points,policy_version,policy_effective_at,global_policy_version,per_user_policy_version,distribution_mode,batch_id,outcome,payout_factor_basis_points,win_minor,total_payout_minor,idempotency_key,request_hash) SELECT ?,?,?,?,?,?,'ACTIVE',?,?,?,?,?,?,?,?,?,?,?,?,?,?,? WHERE "+gate)
+    statements.push(env.DB.prepare("INSERT INTO koin_rounds(id,user_id,symbol,direction,stake_minor,duration_seconds,status,started_at,settle_at,policy_scope,effective_basis_points,policy_version,policy_effective_at,global_policy_version,per_user_policy_version,distribution_mode,batch_id,outcome,payout_factor_basis_points,win_minor,total_payout_minor,idempotency_key,request_hash) SELECT ?,?,?,?,?,?,'ACTIVE',?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,? WHERE "+gate)
       .bind(id,user.id,symbol,direction,amount,duration,now,settleAt,policy.scope,policy.targetBasisPoints,policy.policyVersion,policy.effectiveAt,policy.globalPolicyVersion,policy.perUserPolicyVersion,policy.distributionMode,batch?.id||null,outcome,factor,winMinor,totalPayout,idempotencyKey,requestHash));
     statements.push(env.DB.prepare("INSERT INTO coin_ledger(id,user_id,event_type,available_delta_minor,reserved_delta_minor,reference_type,reference_id,idempotency_key,actor_user_id,note) SELECT ?,?,'ROUND_RESERVE',?,?,'KOIN_ROUND',?,?,?,'Modal ronde direservasi' WHERE EXISTS(SELECT 1 FROM koin_rounds WHERE id=?)")
       .bind(uid(),user.id,-amount,amount,id,'round-reserve:'+id,user.id,id));
-    const payload={ok:true,round:{id,symbol,direction,stake:minorText(amount),durationSeconds:duration,status:'ACTIVE',startedAt:now,settleAt,policy:{scope:policy.scope,targetWinrate:policy.targetBasisPoints/100,version:policy.policyVersion,globalVersion:policy.globalPolicyVersion,perUserVersion:policy.perUserPolicyVersion,mode:policy.distributionMode}}};
+    const payload={ok:true,round:{id,symbol,direction,stake:minorText(amount),durationSeconds:duration,status:'ACTIVE',startedAt:now,settleAt,policy:{scope:policy.scope,targetWinrate:policy.targetBasisPoints/100,version:policy.policyVersion,globalVersion:policy.globalPolicyVersion,perUserVersion:policy.perUserPolicyVersion,effectiveAt:policy.effectiveAt,mode:policy.distributionMode}}};
     statements.push(env.DB.prepare("UPDATE coin_idempotency SET status='COMPLETED',response_json=?,completed_at=? WHERE user_id=? AND operation='create-round' AND idempotency_key=? AND status='PROCESSING' AND EXISTS(SELECT 1 FROM koin_rounds WHERE id=?)")
       .bind(JSON.stringify(payload),now,user.id,idempotencyKey,id));
     const results=await env.DB.batch(statements);
