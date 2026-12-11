@@ -912,3 +912,25 @@ Current main source confirms:
 - GitHub Actions run #534 (`48879634418`) for PR #40 head `daddc68a97825d872f3eed6a74a0cb451fd888f6` passed 396/396. Production deployment job was skipped. PR #40 remains draft/open/unmerged; production main still has the old handler.
 - Koin create-round, active-round, history, result, Koin balance/ledger/reservation, effective Winrate, policy write/version and outcome routes remain absent from current production main. Full external consumer ownership and exhaustive per-endpoint live JSON/error/retry contracts remain BELUM DIKETAHUI.
 - Decision: candidate legacy Admin target-role regression is QA-PASS; production API authorization row remains NO-GO until the candidate is accepted through the existing release process. This legacy route must not be reused for Koin.
+
+
+## Run 16 — fresh 24-hour Worker telemetry and external-consumer boundary — 2026-12-12T05:27:01+07:00
+
+### Read-only telemetry method
+- Queried Cloudflare Workers Observability dataset `otel`, filtered to `cloudflare.script_name = biner`, over `2026-12-11T05:26:46.253+07:00` through `2026-12-12T05:26:46.253+07:00`.
+- Queries were `dry=true`, aggregate-only, grouped by destination host, URL path, method and response status. No request bodies, cookies, client IPs, user identities or raw event rows were retrieved.
+- API aggregate query run ID: `nz4qqrhkb7ov6wlzuz17wwjr`. Aggregate execution read 10,387,200 telemetry rows and returned grouped counts; this is telemetry aggregation, not a database/application write.
+
+### Destination hosts and consumer attribution
+- Filtered `server.address` values: `biner.my.id`, `biner.premiumdigital-id.workers.dev`, and `api.kraken.com`.
+- `api.kraken.com` is the Worker's outbound market provider; observed request `GET /0/public/Ticker` returned HTTP 200 (67 calls in the 24-hour aggregate). It is not an inbound BINER API consumer.
+- The workers.dev hostname had 17 observed `GET /` requests and no API route in the sampled values.
+- Observed inbound API paths in the grouped sample target `biner.my.id`. Highest source-defined paths include `GET /api/market` (200: 70), `GET /api/auth/me` (401: 57; 200: 6), `GET /api/health` (200: 9), `GET /api/notifications` (200: 9), `GET /api/config` (200: 9), `GET /api/wallet` (200: 3), `GET /api/transactions` (200: 3), and `GET /api/trading/positions` (200: 3). Admin/Owner login probes also returned 401 in the sample.
+- Several unmatched paths such as `/api/proxy`, `/api/fetch`, `/api/import`, and `/api/pdf` returned 401 and do not match current-main route dispatch. They are not evidence of registered application handlers or an identified product integration.
+- The filtered telemetry key inventory did not expose Origin/Referer header keys or values. `server.address` identifies the destination host, not the calling client. The bundled UI still uses same-origin relative API paths with credentials; the telemetry cannot attribute an external caller behind `biner.my.id`.
+- Owner-scoped GitHub code search for `biner.my.id` and `biner.premiumdigital-id.workers.dev` returned no indexed matches outside the BINER repository in the connected account's searchable default branches. This is a bounded repository search, not proof that no external client exists.
+
+### API inventory decision
+- No `/api/koin/*` endpoint appears in current production-main source or the observed API path sample. Koin balance, provisioning, round lifecycle, policy, batch, outcome, ledger and settlement endpoints remain absent on production main.
+- External client identity, owner, calling application, full request contract and observed request ownership remain **BELUM DIKETAHUI**. The telemetry narrows known destinations and observed paths but does not close the external-consumer requirement.
+- No API POST was issued to the application. Observability queries were dry/aggregate-only; no Worker setting, route, D1 row, or application state was changed.
