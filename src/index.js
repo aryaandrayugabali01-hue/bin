@@ -105,7 +105,7 @@ function mouEscapeHtml(value) { return String(value ?? '').replace(/[&<>"']/g, c
 function mouReplaceLegacyValue(html, className, oldValue, replacement) {
   const exact = '<span class="' + className + '">' + mouEscapeHtml(oldValue || '') + '</span>';
   if (html.includes(exact)) return html.replace(exact, replacement);
-  const pattern = new RegExp('<span class="' + className + '">[\\s\\S]*?<\\/span>');
+  const pattern = new RegExp('<span class="' + className + '">[\\s\\S]*?<\/span>');
   return html.replace(pattern, replacement);
 }
 function mouPrepareSigningBody(body, document) {
@@ -144,13 +144,13 @@ function mouFinalizeBody(body, values, previousDocument) {
     const value = mouEscapeHtml(values[key]);
     const span = '<span class="' + className + '">' + value + '</span>';
     const inputPattern = new RegExp('<input\\b(?=[^>]*\\bid="' + id + '")[^>]*>', 'i');
-    const textareaPattern = new RegExp('<textarea\\b(?=[^>]*\\bid="' + id + '")[^>]*>[\\s\\S]*?<\\/textarea>', 'i');
+    const textareaPattern = new RegExp('<textarea\\b(?=[^>]*\\bid="' + id + '")[^>]*>[\\s\\S]*?<\/textarea>', 'i');
     if (inputPattern.test(html)) html = html.replace(inputPattern, span);
     else if (textareaPattern.test(html)) html = html.replace(textareaPattern, span);
     else html = mouReplaceLegacyValue(html, className, oldValue, span);
   }
   for (const [key, value] of Object.entries(values)) {
-    const pattern = new RegExp('(<[^>]*data-mou-mirror="' + key + '"[^>]*>)[\\s\\S]*?(<\\/[^>]+>)', 'g');
+    const pattern = new RegExp('(<[^>]*data-mou-mirror="' + key + '"[^>]*>)[\\s\\S]*?(<\/[^>]+>)', 'g');
     const escaped = mouEscapeHtml(value);
     html = html.replace(pattern, (all, open, close) => open + escaped + close);
   }
@@ -911,7 +911,7 @@ async function routeApi(request, env, ctx) {
 
   const legacyFinancialApi = /^\/api\/(?:dipay|wallet|transactions|deposits|withdrawals|exchange)(?:\/|$)/.test(path) ||
     /^\/api\/trading(?:\/|$)/.test(path) ||
-    /^\/api\/(?:admin|owner)\\/(?:trades|deposits|withdrawals|wallets)(?:\/|$)/.test(path) ||
+    /^\/api\/(?:admin|owner)\/(?:trades|deposits|withdrawals|wallets)(?:\/|$)/.test(path) ||
     path === '/api/admin/wallet/adjust';
   if (legacyFinancialApi) return fail('Jalur transaksi finansial lama dinonaktifkan. Gunakan sistem Koin internal non-tunai.', 410, 'LEGACY_FINANCIAL_API_DISABLED');
 
