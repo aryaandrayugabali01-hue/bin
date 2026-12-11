@@ -562,3 +562,12 @@ An existing non-production fix is already present on branch fix/gate0-owner-boot
 - PR #32 validation run #426 completed successfully (390/390 as recorded in the branch evidence).
 
 This closes the source-root-cause and isolated regression-test portion of the Owner bootstrap defect. Production readiness remains NO-GO: PR #32 is still draft, its base is db34a2608b48de7ac52a9d8d8c442a1dfd12feb1 (two commits behind current main), live Worker lacks OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY, and D1 owner_guard remains empty. No production secret, account, role, session or database row was changed.
+
+
+## Run 12 — Owner bootstrap fix rebased and CI-verified on current main
+
+- Reconfirmed current-main defect in src/index.js: the session selector routes every /api/owner/* path through biner_owner_session, so a Member cannot reach the one-time /api/owner/bootstrap handler that is designed to promote an authenticated Member.
+- Created current-main QA branch fix/gate0-owner-bootstrap-session-main-current and draft PR #40, base 1f05f2d08072441ac14f5890cfcab4c39efcd66b. The branch carries the one-route session-cookie exception, atomic Owner guard/role/audit/session flow, synthetic A/B and wrong-role tests, and local-only D1 export/restore CI checks.
+- PR #40 head before the additional MOU test, 73852f7f9f6f8dc8a1bd81a4fee27fe6c670c7b0, passed GitHub Actions run #494: 390/390 tests, 0 failures; local D1 export restored to isolated SQLite with 19 tables, 22 migrations and 0 foreign-key violations. Production deploy job was skipped. The branch then added tests/gate0-mou-public-signing.test.mjs; new head c8ef8826cbdbabc9e05bddbb6815596c157b6bf9 is under CI run #495, still in progress at capture.
+- Live Worker secret-name/settings recheck confirms only ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET plus D1 binding DB; BINER_BOOTSTRAP_KEY, OWNER_USERNAME, and OWNER_PASSWORD remain absent. D1 still has 1 Admin, 3 Members and zero owner_guard rows.
+- The ZIP does not identify an authorized production Owner identity or a credential/bootstrap-secret provisioning authority. Therefore Owner readiness remains NO-GO even though the candidate source fix and isolated test suite pass. No secret, account, role, session or production row was changed.
