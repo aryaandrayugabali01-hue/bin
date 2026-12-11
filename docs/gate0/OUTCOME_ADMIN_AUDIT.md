@@ -88,3 +88,10 @@ Legacy `positions` only allow OPEN/CLOSED. `POST /api/admin/trades/:id/settle` a
 ## Legacy financial outcome and payment scope conflict — 2026-12-11T05:48:34.944Z (2026-12-11 12:48:34 Asia/Jakarta)
 
 Current main retains manual IDR deposit/withdrawal and asset exchange mutation endpoints, plus Dipay QRIS invoice/status/callback routes. The deployed Worker has no Dipay API key secret bindings, so Dipay reports NOT_CONFIGURED; manual deposit/withdrawal and exchange handlers remain in source. Legacy trade-open and Admin P/L settlement also remain. These are not part of the locked non-cash Koin product and must not be reused for Koin or left reachable in the final release. Current production counts for deposits, withdrawals, exchanges, ledger and positions are all zero; no mutation was tested or executed.
+
+
+## Current-main source confirmation — 2026-12-11T14:25:56+07:00
+
+Current main `src/index.js` contains no server-side Koin outcome/policy route or Koin round settlement engine. `src/ui.js` contains the Admin Winrate prototype in `adminStage1Panels()` and local-only `updateWinratePreview()`. The Save action is disabled, the preview states it is local and not saved/applied, and the Winrate panel contains no API call. The analytics and audit-history rows are fixed fixture content. There is no Global/Per User policy resolver, precedence, effective-time scheduler, server-side probability or isolated batch quota, policy version/snapshot, immutable round policy, Koin audit persistence, pause enforcement for Koin rounds, or technical-state recovery.
+
+The legacy `system_control` pause is an application-wide legacy control; it is not the required Admin Winrate GLOBAL pause policy. Legacy Admin settlement and wallet operations remain attached to the old asset/position model and are not Koin settlement. This is source absence verified on current main, not a claim that the product engine works.
