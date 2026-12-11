@@ -411,7 +411,7 @@ export async function handleKoinApi(request,env,user){
 }
 
 export async function handleKoinScheduled(env){
-  const due=await env.DB.prepare("SELECT id,user_id FROM koin_rounds WHERE status='ACTIVE' AND ends_at<=? ORDER BY ends_at LIMIT 500").bind(nowIso()).all();
+  const due=await env.DB.prepare("SELECT id,user_id FROM koin_rounds WHERE status='ACTIVE' AND ends_at<=? ORDER BY ends_at LIMIT 50").bind(nowIso()).all();
   let settled=0,failed=0;
   for(const row of due.results||[]){try{const result=await settleRound(env,row.user_id,row.id,null);if(result?.status==='SETTLED')settled++;}catch(error){failed++;console.error('Koin scheduled recovery deferred',row.id,error?.code||error?.message||error);}}
   return {scanned:(due.results||[]).length,settled,failed};
