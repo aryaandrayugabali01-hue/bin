@@ -119,3 +119,50 @@ For schema work, verify the local D1 schema and migration history first. Remote 
 | 2026-12-11 | Final Admin Winrate spec says Per User overrides only target winrate; mode, batch size, and schedule inherit Global | Technical design updated; no independent Per User mode/batch/schedule policy fields |
 | 2026-12-11 | Current legacy Admin preview exposes chart, duration, and player-group scopes | Marked as prototype leftovers; exclude from final UI/API and update their old UI tests when implementation begins |
 | 2026-12-11 | Package requires record of batch rounding remainder but does not define carry-forward semantics | Carry-forward remains a candidate requiring explicit acceptance; no silent assumption in release |
+
+
+## 12. Session update — final specification reconciliation
+
+**Tanggal:** 2026-12-12 WIB  
+**Branch implementasi yang ditinjau:** `work/gate0-koin-engine-2026-12-11`  
+**PR kandidat:** #38, head saat pemeriksaan `b9575c768666fb94d149fe067396bb511c6ba9da`, base `main` `1f05f2d08072441ac14f5890cfcab4c39efcd66b`.
+
+Bagian 2–11 di atas adalah checkpoint bertanggal 11 Desember dan menggambarkan keadaan sebelum kandidat implementasi PR #38 ditinjau. Pembaruan ini menjadi status pemeriksaan terbaru; baris status lama tidak boleh dibaca sebagai keadaan kode pada branch PR #38.
+
+### 12.1 Hasil code review kandidat
+
+- PR #38 menambahkan migration `0023_koin_engine.sql`, `src/koin-engine.js`, integrasi route pada `src/index.js`, UI Member/Admin pada `src/ui.js`, scheduled settlement sweep, dan tests.
+- Provisioning akun Koin nol, ledger immutable, Admin manual credit idempotent/audit, policy Global/Per User immutable, dan D1 batch reservation sudah memiliki fondasi implementasi.
+- Implementasi ronde masih hanya menerima 60 detik; min/max stake 100.00–50,000.00 belum dipaksakan di server.
+- Policy dan outcome dipilih pada waktu pembukaan, bukan pada expiry. Outcome, payout factor, dan return disimpan pada round sejak awal. Ini bertentangan dengan keputusan final yang mewajibkan policy effective-at-expiry dan decision engine terpisah dari ledger.
+- HYBRID_5M, entry/closing tick evidence, pip/tick metadata, synthetic provenance, house/treasury posting, dan VOID_REFUNDED belum tersedia.
+- Cron `* * * * *` adalah sweep satu menit, bukan pemenuhan recovery >1.000 ms. Belum ada bukti DLQ/retry dan rekaman tick expiry.
+- Detail, temuan, serta acceptance test tercatat di `docs/BINER_GATE0_SPEC_RECONCILIATION_2026-12-12.md`.
+
+### 12.2 Validasi kandidat
+
+| Kandidat | Hasil CI | Kesimpulan |
+|---|---|---|
+| PR #38, run `48757417640` | Migration lokal, provisioning nol, dan ledger append-only lulus; 3 UI regression test gagal (#117, #118, #122) | Pilihan basis review berikutnya, belum merge-ready |
+| PR #37, run `48809357075` | Migration dan export/restore SQLite lulus; test runtime gagal pada assertion outcome `MENANG` yang masih `null` setelah jalur recovery | Tidak dipilih sebagai basis final; arsitektur dan role provisioning juga berbeda dari keputusan |
+
+Test UI PR #38 yang gagal masih menuntut perilaku preview/UI-only lama. Test harus diperbarui menjadi uji layar API-backed yang memverifikasi alur server, ownership, non-cash, dan konfirmasi. Test tidak boleh dihapus atau dilewati untuk menutupi kegagalan.
+
+### 12.3 Pemetaan market feed
+
+Modul `src/market-data.js` saat ini adalah infrastruktur snapshot/chart:
+- cache chart sekitar 5 detik, stale fallback hingga 60 detik;
+- timestamp snapshot dibuat oleh waktu server mengambil data, bukan timestamp event tick provider;
+- simbol `GOLD` dipetakan ke proxy PAXG;
+- EUR/USD tidak tersedia;
+- tidak ditemukan tick archive/historical exact-expiry API.
+
+Dengan bukti ini provider chart yang ada belum layak menjadi sumber settlement HYBRID_5M. Pip size, tick size, presisi, simbol yang disetujui, provider, freshness SLA, timestamp contract, dan historical exact-expiry retrieval tetap **belum diketahui**. Tidak dibuat asumsi untuk menutup blocker ini.
+
+### 12.4 Status operasional terbaru
+
+- **Gate 0: NO-GO.**
+- Tidak ada perubahan source/migration kandidat yang diterapkan ke production.
+- Tidak ada migration remote, D1 data mutation, secret change, Worker production deploy, atau resource baru.
+- PR #38 dipertahankan sebagai satu-satunya branch kandidat untuk review lanjutan. PR lama tidak digabungkan karena skema migration `0023` dan arsitekturnya saling berbeda.
+- Tahap berikutnya adalah koreksi state machine/resolver expiry, decision mode, house ledger, technical refund/recovery, feed contract dan D1-local runtime tests. Halaman publik tetap baseline yang dilindungi; implementasi UI fokus pasca-login.
