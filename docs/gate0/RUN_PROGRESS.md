@@ -1388,3 +1388,12 @@ Public/auth pages: unchanged. Production Worker/version/traffic: unchanged. Prod
 - After the eight report updates, the audit branch compare is 411 commits ahead / 2 behind main (merge base db34a2608b48de7ac52a9d8d8c442a1dfd12feb1), not the pre-write 403-ahead count noted above.
 - Final report commit: e63aa3c25db00b46a196999a9cdccb58b0a05efb.
 - GitHub compare confirms changed paths remain docs/gate0/*.md and docs/gate0/evidence/* only. No application source, tests, migrations, workflow, package scripts or Wrangler config changed.
+
+## Run 10B — Owner bootstrap defect verification
+
+- Task ID: G0-RUN10B-OWNER-BOOTSTRAP-ROOT-CAUSE.
+- Inspected current main src/index.js lines 239–260, 1092, 1492–1507, and 1922–1935. Confirmed server session-derived actor, role guard, Owner bootstrap cookie mismatch, and separate privileged legacy Admin target ID.
+- Inspected existing fix/gate0-owner-bootstrap-session branch and tests/owner-bootstrap-runtime.test.mjs. The candidate uses the Member session only for bootstrap, then creates a distinct Owner session; synthetic tests cover positive, replay/recovery, wrong role/cookie/key and atomic rollback cases.
+- PR #32 run #426 success (390/390). PR remains draft, base is two commits behind current main, and production Owner secrets/owner_guard remain absent.
+- No new application code or test was committed in this run because the exact fix and regression suite already exist on the designated non-production branch. No PR state change, merge, deployment, secret change, provisioning or D1 mutation was performed.
+- Gate 0 progress: Owner bootstrap root cause is now source-proven and an isolated tested fix exists; production Owner readiness remains NO-GO.
