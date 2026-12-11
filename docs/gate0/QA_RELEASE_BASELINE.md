@@ -387,3 +387,11 @@ The available scripts remain `source:pack`, `source:restore`, `dev`, `deploy`, `
 - Existing previous Worker version 63 remains identifiable; rollback was not executed. D1 Time Travel API capability exists but restore/rollback operation was not run.
 - No separate `build`, `lint`, or `typecheck` scripts exist in current `package.json`; available project checks are `npm run check` and `npm test`.
 - No production changes or secret-value reads occurred.
+
+
+## Additional recovery capability evidence — 2026-12-11T14:05:34+07:00
+
+- D1 Time Travel bookmark GET on the existing production database returned `000001a4-00000000-0000513e-55a68af5939d463ab988dde8d21846a1`.
+- Cloudflare API exposes the Time Travel restore endpoint. No restore request was sent. No production data or configuration changed.
+- “Time Travel bookmark retrievable” is evidenced; “production restore/rollback successfully rehearsed” remains NOT VERIFIED. Local isolated SQLite restore is not equivalent to this acceptance criterion.
+- Worker v64 and previous v63 metadata are available for version identification; no rollback or traffic shift was performed.
