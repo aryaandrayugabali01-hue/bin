@@ -338,3 +338,8 @@ Source reviewed: main src/index.js lines 1506–2013. The common prefix gate che
 | GET /api/admin/audit; GET /api/owner/audit | No query | Admin receives max 200 logs scoped to self plus Admin actors; Owner receives max 300 global logs. |
 
 Owner proof endpoints are Owner-role global lookups by resource ID and approved status; Admin proof endpoints are Admin-role global lookups. They are not Member self-service resources. Exact external consumer usage and production endpoint behavior remain BELUM DIKETAHUI. Legacy deposit, withdrawal, QRIS/Dipay, IDR/USDT wallet adjustment, exchange and Admin-settled trading routes are an explicit conflict with the final non-cash Koin product boundary and must be excluded/disabled in the approved implementation/release sequence. No route was invoked during this source inspection.
+
+
+## Public MOU share-link route check — 2026-12-11T05:38:25.768Z (2026-12-11 12:38:25 Asia/Jakarta)
+
+`POST /api/admin/mous` returns a `shareUrl` built from `/mou/` plus the generated document ID (`src/index.js:1734`). The deployed GET route for a synthetic UUID returned 404. Current main's `portalFromPath()` (`src/ui.js:3369`) has no MOU path branch, and `mouView()` (`src/ui.js:4328`) fetches `/api/mous` for the logged-in Member rather than resolving a public bearer ID. The API therefore advertises a public URL that the deployed app does not serve. This is a proven legacy-route defect and a Gate 0 public/API inventory finding; no code was changed because the approved public/auth surface remains frozen.
