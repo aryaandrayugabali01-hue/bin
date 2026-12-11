@@ -295,3 +295,34 @@ Production `mou_documents` count is 0. Browser Rendering of a synthetic valid-fo
 - Current `package.json` exposes `npm run check`, `npm test`, `npm run db:local`, `npm run db:remote`, source packing and deploy. `.github/workflows/deploy.yml` validates PRs and main pushes; production deployment is limited to push/workflow_dispatch on `main` after validation and a supported Cloudflare token.
 - GitHub compare `main...audit/gate0-v11`: audit branch is 351 commits ahead and 2 behind, with the changed-file set limited to `docs/gate0/**` and stored audit evidence. No application source, tests, public/auth assets or workflow files are changed by the audit branch.
 - No production source, Worker version/traffic, D1 schema/data, public/auth page, balance, ledger, round, settlement, user, session or secret value was changed.
+
+
+## Revalidation Run 5 — 2026-12-11T18:23:30+07:00
+
+### Authoritative package
+- Library file: `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`.
+- Source filename in package: `BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip`.
+- Expected SHA-256: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+- Recomputed SHA-256: MATCH. ZIP integrity test: PASS. `MANIFEST.json`: 64/64 entries verified, 0 mismatch, 0 missing.
+
+### Current source and deployment identity
+- Repository: `aryaandrayugabali01-hue/bin`.
+- Current `main`: `1f05f2d08072441ac14f5890cfcab4c39efcd66b` (GitHub commits/main API, 2026-12-11T08:56:37Z).
+- Existing audit branch: `audit/gate0-v11`.
+- Candidate Koin PR #38 head: `b9575c768666fb94d149fe067396bb511c6ba9da`, branch `work/gate0-koin-engine-2026-12-11`; not merged and not deployed.
+- Cloudflare Worker `biner`: active version ID `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5`; active deployment ID `96b26110-9432-4d9d-915b-2e7193fd9c54`; traffic 100%. No deployment was made in this run.
+- Domain: `https://biner.my.id`.
+- Existing D1: `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; binding `DB` in the existing Worker configuration.
+- Applied production migrations: 22, latest `0022_dipay_qris_invoices.sql`, timestamp `2026-12-09 03:28:10`.
+
+### Production D1 read-only recheck
+Six SELECT-only query steps were executed:
+- Active accounts: 1 Admin, 3 Member.
+- `owner_guard`: 0 rows.
+- Legacy wallets: 18 rows; legacy ledger: 0 rows.
+- Positions, deposit requests, withdrawal requests, exchange trades and user notifications: 0 rows each.
+- No production tables matching coin/Koin, round, winrate, policy or batch.
+- Every query returned `rows_written=0`; no DDL/DML was executed; `changed_db=false`.
+
+### Execution mode and impact
+Mode: production read-only inspection plus isolated CI evidence. Candidate PR #38 local migration tests are not production schema evidence. Public pages, auth pages, Worker production, D1 production, balances, ledger, rounds, settlements, users, sessions and secrets were not changed.
