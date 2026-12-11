@@ -1444,3 +1444,18 @@ Immediately before this close-out entry, GitHub compare showed audit/gate0-v11 4
 - Gate 0 remains NO-GO: production Owner bootstrap defect and missing Owner secret bindings; no Koin schema/API on production; external HTTP consumer inventory incomplete; positive MOU signing flow not tested; pixel-diff reference missing; restore/rollback drill not verified; PR #37/38 candidate acceptance remains blocked.
 - Next task: run isolated QA route matrix for Admin/Owner path-ID and body.userId target tampering (including /api/admin/wallet/adjust), and positive MOU bearer-signing flow without production records; then reconcile PR #37 early-outcome test contract and rerun its CI after Gate 0 constraints permit.
 - Changes this run: audit-branch docs/evidence only. Public pages: NO. Production Worker: NO. Production D1 schema/data: NO. Balances/ledger/rounds/settlements/users/secrets: NO.
+
+
+### Run 11 commit map and branch verification
+
+- Screenshot evidence commit: 7b5a9f3b7dee9582b99cac748e4acf83555a7fe7 (JPEG base64); metadata commit: 8dc7ee2b8caae80ac50ac66e5d99534c4fba6b7f.
+- GATE0_BASELINE.md: 89d0e02f29044ca31bc437ef77b6fae7dc30c699.
+- PUBLIC_BASELINE.md: f5d4e32f2eba9db4ab284ddd4ebfcefa9d289ce7.
+- API_INVENTORY.md: e09471714d1a97fdad8011ac50ce0a4f906eb515.
+- DATABASE_LEDGER_MAP.md: 45f562df99a867f78e9072909bc62f283cc826ec.
+- AUTH_ISOLATION_AUDIT.md: 56179daa316cde95333bb472e0fefd8f8fc0ecdf.
+- QA_RELEASE_BASELINE.md: e91bf7bddceb34407349f7ae52d8cef968492355.
+- MARKET_REFERENCE_AUDIT.md: 5bc4a7f6dca4e05bfd3cb89afe63ee33c7578bc9.
+- OUTCOME_ADMIN_AUDIT.md: 424af03f3cd4238c394f2a610640e3928b731783.
+- GATE0_DECISION.md: 62c3d88cdf60c3bdeec72ba95a20199c9d0c5cb9.
+- This Run 11 progress entry was committed after those report updates. A post-write fetch/compare is recorded in the run response; the compared file set remains docs/gate0/** only.
