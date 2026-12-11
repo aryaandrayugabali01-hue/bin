@@ -6,6 +6,7 @@ import {
   findEffectivePolicy,
   handleKoinApi,
   parseKoinAmountToMinor,
+  parseKoinStakeToMinor,
   planBatchQuota,
   randomBelow,
   roundKoinMinor
@@ -78,6 +79,39 @@ test('Koin amounts remain within JavaScript safe integer minor-unit precision', 
   assert.equal(roundKoinMinor(9007199254740991), 9007199254740991);
   assert.throws(() => roundKoinMinor(9007199254740992), RangeError);
   assert.throws(() => roundKoinMinor(-1), RangeError);
+});
+
+test('Round stake parser enforces the final inclusive 100.00–50,000.00 Koin range', () => {
+  assert.equal(parseKoinStakeToMinor('100'), 10000);
+  assert.equal(parseKoinStakeToMinor('50000'), 5000000);
+  assert.equal(parseKoinStakeToMinor('99.999'), 10000);
+  assert.equal(parseKoinStakeToMinor('100.001'), 10001);
+  assert.throws(() => parseKoinStakeToMinor('99.99'), { code: 'STAKE_OUT_OF_RANGE' });
+  assert.throws(() => parseKoinStakeToMinor('50000.001'), { code: 'STAKE_OUT_OF_RANGE' });
+});
+
+test('Round creation fails closed after validating the authorized durations and stake', async () => {
+  const actor = { id: 'member-a', role: 'user', status: 'ACTIVE' };
+  const noDb = { prepare() { throw new Error('No reservation or balance query must run before Gate 0 is complete'); } };
+  const makeRequest = (durationSeconds, stakeKoin = '100.00') => new Request('https://biner.test/api/koin/rounds', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': 'round-terms-0001' },
+    body: JSON.stringify({ symbol: 'BTC/USDT', direction: 'NAIK', durationSeconds, stakeKoin })
+  });
+  for (const durationSeconds of [15, 30, 45, 60]) {
+    const response = await handleKoinApi(makeRequest(durationSeconds), { DB: noDb }, actor);
+    assert.equal(response.status, 503);
+    assert.equal((await response.json()).error.code, 'ROUND_ENGINE_NOT_READY');
+  }
+  const hybrid = await handleKoinApi(makeRequest(300), { DB: noDb }, actor);
+  assert.equal(hybrid.status, 503);
+  assert.equal((await hybrid.json()).error.code, 'HYBRID_5M_FEED_NOT_READY');
+  const tooSmall = await handleKoinApi(makeRequest(60, '99.99'), { DB: noDb }, actor);
+  assert.equal(tooSmall.status, 400);
+  assert.equal((await tooSmall.json()).error.code, 'STAKE_OUT_OF_RANGE');
+  const tooLarge = await handleKoinApi(makeRequest(60, '50000.01'), { DB: noDb }, actor);
+  assert.equal(tooLarge.status, 400);
+  assert.equal((await tooLarge.json()).error.code, 'STAKE_OUT_OF_RANGE');
 });
 
 class PolicyDb {
