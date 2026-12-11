@@ -40,3 +40,14 @@
 - **Files changed:** nine Gate 0 report/progress files listed in `RUN_PROGRESS.md`; all writes are documentation-only on `audit/gate0-v11`.
 - **Blockers:** PR #40 not merged; production Owner identity/bootstrap authority, Koin data model/API/outcome, external API callers, historical public visual comparison, remote D1 restore and Worker rollback remain unresolved.
 - **Next task:** complete remaining endpoint and external-consumer contract evidence, then continue public-baseline paired comparison feasibility. Gate 0 remains NO-GO.
+
+
+## Run 16 — 2026-12-12T05:27:01+07:00
+
+- **Acuan:** ZIP final SHA-256 cocok; archive valid; 64/64 manifest payload checks lulus.
+- **Identitas:** main `1f05f2d08072441ac14f5890cfcab4c39efcd66b`; audit branch `audit/gate0-v11`; Worker v65 100%; D1 `biner-db` binding `DB`.
+- **Deliverable:** API inventory diperbarui dengan telemetry 24 jam; audit Auth/Owner dan DB diperbarui dengan settings binding dan SELECT counts; Public Baseline mencatat screenshot API rate-limit; decision matrix dan progress ledger diperbarui.
+- **Bukti:** telemetry dry aggregate-only; D1 22 migrations, no Koin tables, owner_guard 0, 1 Admin/3 Members, 18 legacy wallets, ledger/positions/idempotency/notifications 0; Worker settings tidak menampilkan Owner-specific secret binding.
+- **QA:** PR #40 CI #534 candidate pass 396/396; production deploy skipped. Gate 0 tetap NO-GO.
+- **Blocker:** external consumer identity tetap BELUM DIKETAHUI; Owner authority belum terbukti; Koin API/schema/outcome belum ada; historical public visual diff dan remote restore/rollback belum teruji. Browser Rendering screenshot call returned 429 with 5,551-second wait.
+- **Next:** lanjut bukti Gate 0 independen; tunggu rate-limit sebelum screenshot baru; jangan mulai functional Koin work.
