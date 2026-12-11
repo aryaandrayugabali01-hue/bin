@@ -1459,3 +1459,11 @@ Immediately before this close-out entry, GitHub compare showed audit/gate0-v11 4
 - OUTCOME_ADMIN_AUDIT.md: 424af03f3cd4238c394f2a610640e3928b731783.
 - GATE0_DECISION.md: 62c3d88cdf60c3bdeec72ba95a20199c9d0c5cb9.
 - This Run 11 progress entry was committed after those report updates. A post-write fetch/compare is recorded in the run response; the compared file set remains docs/gate0/** only.
+
+
+## Run 11B — 2026-12-12T00:36:59.010+07:00
+
+- Task G0-11B-LEGACY-AB: inspected the PR #32 synthetic ownership suite and mapped exact coverage for A/B wallet, transaction/ledger, positions, notifications, MOU, profile, foreign resource IDs, query/userId tampering, wrong-role route access and Owner bootstrap.
+- Evidence files: tests/gate0-account-ownership.test.mjs (7b1e2837eace3177c7b2e75e20856f65f6b05b95), tests/gate0-extended-ownership.test.mjs (38e86f6d5749e1f1bc142b2717dec7bfca9d6e6d), tests/gate0-member-owner-isolation.test.mjs (97409ad084822fcd4784c22194dde5f97d4cdcdd), tests/owner-bootstrap-runtime.test.mjs (076ba9d5771f5b06827b32b818bb3a0dfe928546), tests/owner-scope.test.mjs and tests/owner-admin-management.test.mjs.
+- Result: legacy Member A/B and wrong-role coverage is substantial in the PR32 candidate, but no valid-Admin target-ID test exists for /api/admin/wallet/adjust and no Koin-specific ownership test exists. PR32 remains draft/unmerged; production remains unchanged.
+- Updated AUTH_ISOLATION_AUDIT.md and QA_RELEASE_BASELINE.md. No source, test, workflow, migration, Worker or D1 changes were made.
