@@ -783,3 +783,10 @@ Newly isolated public-capability findings:
 - Same-origin UI callers are mapped; third-party API consumers and edge/WAF CORS behavior remain unknown.
 
 API remains **NO-GO** until external consumers, all response/error/retry contracts and edge CORS/preflight are evidenced. Overall Gate 0 remains **NO-GO**.
+
+
+## Run 6 recovery/rollback metadata addendum — 2026-12-11T19:39:00+07:00
+
+- D1 current Time Travel bookmark retrieval is verified, but restore remains untested in a fresh isolated QA environment. Production restore was not executed.
+- Worker v64 is available as a prior version and shares the same script ETag/binding names as active v65. This is a rollback candidate only; no rollback drill was run.
+- QA/release remains **NO-GO** until isolated restore and Worker rollback acceptance are evidenced without affecting production.

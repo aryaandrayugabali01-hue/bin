@@ -337,3 +337,9 @@ Mode: production read-only inspection plus isolated CI evidence. Candidate PR #3
 - D1 binding `DB`: `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; Cloudflare metadata reports 19 tables and 319,488 bytes.
 - Production D1 migration history: 22 rows, latest `0022_dipay_qris_invoices.sql`, applied at `2026-12-09 03:28:10`.
 - Execution mode: production read-only metadata/SELECT inspection plus non-production GitHub audit documentation. No application source, migration, or production write was executed.
+
+
+## Run 6 backup/deployment rollback metadata check — 2026-12-11T19:39:00+07:00
+
+- Cloudflare D1 Time Travel current-bookmark GET succeeded for `biner-db`. Current bookmark: `000001c5-00000000-0000513e-ee05e814e56ba23b0be89d80cfe398fb`. This proves bookmark retrieval only; no restore was requested or executed.
+- Worker version 64 exists in version history (`921bb7a3-0e26-43e5-8f6b-85911d1364c7`, created `2026-12-10T18:39:16.310051Z`) immediately before active version 65. Both version records report the same script ETag `a7414c3cfc8f686765dab1b13c3720d3058d49d7ebd73688f9e5ef102274dca7` and identical binding names. Version 64 is an available rollback candidate; no rollback/deployment action was executed.

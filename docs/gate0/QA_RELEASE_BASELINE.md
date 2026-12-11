@@ -508,3 +508,10 @@ No failing candidate CI run triggered production deployment. No production D1 mi
 - PR #32 passing CI is limited to its isolated branch and synthetic/local D1 tests. It does not prove live Owner credentials, production Owner provisioning, production restore, or deployment rollback.
 
 Current main SHA `1f05f2d08072441ac14f5890cfcab4c39efcd66b` is a documentation-only `[skip ci]` commit. The last inspected main deployment workflow run #432 (`48749169535`) for the preceding documentation checkpoint completed successfully; active Worker version 65 is independently confirmed through Cloudflare. No candidate PR deploy job ran.
+
+
+## Run 6 Time Travel and Worker rollback metadata — 2026-12-11T19:39:00+07:00
+
+- Read-only D1 Time Travel bookmark request succeeded. Current bookmark: `000001c5-00000000-0000513e-ee05e814e56ba23b0be89d80cfe398fb`. The restore endpoint can use a bookmark, but no restore was executed against production. The isolated CI export/restore result from PR #32 remains the only actual restore drill evidence.
+- Worker v64 (`921bb7a3-0e26-43e5-8f6b-85911d1364c7`) is present in version history; active v65 is `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5`. Both version records have identical script ETag `a7414c3cfc8f686765dab1b13c3720d3058d49d7ebd73688f9e5ef102274dca7` and identical bindings. This identifies a prior version candidate but does not prove a rollback drill or production rollback safety.
+- QA/release decision remains partial: isolated D1 restore passed in PR #32 CI; production restore and Worker rollback were not executed.
