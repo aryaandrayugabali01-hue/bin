@@ -286,3 +286,8 @@ These results supersede BELUM DIKETAHUI for the two routes in the consolidated m
 ## Terms alias live confirmation — 2026-12-11T05:52:43.386Z (2026-12-11 12:52:43 Asia/Jakarta)
 
 `/terms-of-service` returned HTTP 200 via GET-only Browser Rendering, final URL unchanged, `text/html; charset=utf-8`, with `X-Frame-Options: DENY`. The consolidated live page/auth/manifest route count is now 11: `/`, `/index.html`, `/admin`, `/owner`, `/admin/login`, `/owner/login`, `/privacy`, `/privacy-policy`, `/terms`, `/terms-of-service`, `/manifest.webmanifest`. `/favicon.svg` and individual static assets remain unverified.
+
+
+## Favicon live redirect check — 2026-12-11T05:53:08.670Z (2026-12-11 12:53:08 Asia/Jakarta)
+
+Browser Rendering GET `/favicon.svg` followed the source redirect and returned final HTTP 200 at `https://biner.my.id/brand/biner-favicon.webp`, content type `image/webp`, cache `public, max-age=86400`. Source in `src/index.js` declares the 301 redirect; Browser Rendering reports the final response after following it. This closes the favicon route check.
