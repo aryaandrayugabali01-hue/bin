@@ -403,3 +403,20 @@ The available scripts remain `source:pack`, `source:restore`, `dev`, `deploy`, `
 - Cloudflare Zone has Browser Check enabled, security level medium and challenge TTL 1800 seconds. No custom HTTP request firewall or response-header transform entrypoint is configured in the inspected zone ruleset phases. The sole inspected rate-limit rule is leaked-credential blocking.
 - The preflight response 403 is recorded, but Firewall Events data for the zone was unavailable to the connected analytics permission. The exact edge action is therefore NOT VERIFIED; Browser Check is a possible cause only.
 - Same-origin Member UI path is the current observed API consumer. No code fix or edge setting change is justified by present evidence; if a cross-origin client is required, allowed origins, methods, headers, credentials and CSRF protections must first be evidenced and regression-tested in QA.
+
+
+## Latest non-production regression and recovery evidence — 2026-12-11T14:25:56+07:00
+
+GitHub Actions run [#48735024635](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48735024635), PR #32 head `75a876b441066315fc9888851befc3e987bce461`:
+- Validation job: SUCCESS.
+- Source packing and dependency installation: SUCCESS.
+- Existing migrations applied to isolated local D1: SUCCESS.
+- Local D1 SQL export restored into isolated SQLite: SUCCESS; 19 tables, 22 migrations, 0 foreign-key violations.
+- `npm run check && npm test`: SUCCESS; exact test log summary 390 passed, 0 failed.
+- Existing production Worker deploy job: SKIPPED.
+
+The successful isolated export/restore proves the CI's local QA snapshot round-trip for the current legacy schema. It does not prove a production D1 restore drill, restore-point recovery under incident timing, or Worker traffic rollback. Cloudflare Time Travel bookmark/API capability was previously identified; no restore request or traffic shift has been executed.
+
+A fresh attempt to open `https://biner.my.id`, `/terms-of-service`, `/privacy-policy`, `/favicon.svg` and `/manifest.webmanifest` via the available web inspection path returned internal inspection errors. This is an inspection-path failure, not an HTTP status assertion. Persisted browser captures and prior route smoke evidence remain the reference; actual browser executable/build and historical same-route pixel comparison remain BELUM DIKETAHUI.
+
+No local npm test command was run in this execution environment because the repository working tree/dependencies are not mounted here. The PR CI log is the fresh test evidence for this run.
