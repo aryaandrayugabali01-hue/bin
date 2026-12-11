@@ -377,7 +377,7 @@ async function memberKoin(request,env,user,path,method){
 async function ownerKoin(request,env,user,path,method){
   if(user.role!=='owner')return fail('Akses Owner diperlukan.',403,'FORBIDDEN');
   if(path==='/api/owner/koin/accounts'&&method==='GET'){
-    const rows=await env.DB.prepare("SELECT u.id,u.display_name,u.phone,a.available_cents,a.reserved_cents,a.version FROM koin_accounts a JOIN users u ON u.id=a.user_id WHERE u.role='user' AND u.status='ACTIVE' AND u.is_verified=1 ORDER BY u.created_at DESC LIMIT 300").all();
+    const rows=await env.DB.prepare("SELECT u.id,u.display_name,u.phone,COALESCE(a.available_cents,0) AS available_cents,COALESCE(a.reserved_cents,0) AS reserved_cents,COALESCE(a.version,0) AS version FROM users u LEFT JOIN koin_accounts a ON a.user_id=u.id WHERE u.role='user' AND u.status='ACTIVE' AND u.is_verified=1 ORDER BY u.created_at DESC LIMIT 300").all();
     return json({ok:true,accounts:(rows.results||[]).map(r=>({userId:r.id,displayName:r.display_name,phone:r.phone,total:centsValue(r.available_cents+r.reserved_cents),available:centsValue(r.available_cents),inUse:centsValue(r.reserved_cents),version:r.version}))});
   }
   if(path==='/api/owner/koin/allocate'&&method==='POST'){
