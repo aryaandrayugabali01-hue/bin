@@ -208,3 +208,12 @@ Production main still has no Koin outcome engine, Winrate policy resolver, batch
 Main `src/index.js` contains an existing Admin-only `POST /api/admin/trades/:id/settle` handler for legacy USDT-margin positions. It accepts an Admin-supplied `pnlUnits`, releases the locked USDT margin, updates the legacy position, credits wallet units, writes a `TRADE_SETTLEMENT` ledger event and audit/notification in a D1 batch. This is a manual economic-trading settlement path, not the final Admin Winrate policy engine.
 
 The final Koin specification explicitly prohibits applying Admin outcome control to funds/assets/products with economic benefit. Therefore this legacy settlement route is outside the Koin outcome boundary and must not be reused by the new Koin round service. The same main source still exposes legacy deposit, withdrawal and exchange handlers. No production mutation was invoked; these endpoints are identified as scope-conflict risks for the post-Gate0 approved release plan.
+
+## Run 9 — deployed outcome engine versus candidate PR (2026-12-11T22:30:32+07:00)
+
+- Current deployed main source commit associated with Worker v65 is `e11a6a5e5370b452828a695d638af722f05c9adf`. Its `src/index.js` blob is identical to current main and contains no `koin-engine` import, no `handleKoinApi` reference, and no `/api/koin/*` route literals.
+- Current main `wrangler.jsonc` has no cron trigger. Cloudflare's live Worker schedules endpoint also returns `[]`.
+- PR #37 candidate (`feat/gate0-koin-engine-winrate-v2`, head `a7a32292f2bcdb012bf745632fc7e2a26e202a83`) contains `src/koin-engine.js`, Koin routes, Owner recovery and a proposed `* * * * *` cron. These are unmerged candidate code, not deployed production behavior.
+- PR #37 CI run #493 completed failure: 329 tests, 328 passed, 1 failed. Failing test: `tests/koin-runtime-sqlite.test.mjs`, assertion expected `round.outcome === 'MENANG'` after Owner recovery but actual value was `null` (line 182 in the run's test output). Local migration and SQLite export/restore steps passed before the test step.
+- PR #37's base SHA is `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`, not current main. Candidate code must not be treated as a Gate 0 pass.
+- Production has no Koin round/outcome/policy implementation. No outcome or settlement code was deployed in this run.
