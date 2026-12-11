@@ -1535,3 +1535,10 @@ Immediately before this close-out entry, GitHub compare showed audit/gate0-v11 4
 Public/auth pages: unchanged. Production Worker/version/traffic: unchanged. Production D1 schema/data: unchanged. Balances, ledger, positions, rounds, settlements, users, sessions and secret values: unchanged. No DDL/DML, migration, provisioning, production restore, rollback or deployment was performed.
 
 **Gate 0 remains NO-GO.** The next exact work item is to close the Admin/Owner route and target-resource authorization matrix using current-main source and isolated QA-only requests; preserve BELUM DIKETAHUI for any external consumer or live HTTP behavior that cannot be evidenced.
+
+### Run 13 post-write verification
+
+- Final audit branch head after the eight report updates: `1b2674854d764b163573fe939e24b6c39c29d538`.
+- GitHub compare `main...audit/gate0-v11`: audit branch is 462 commits ahead and 2 behind main; 40 changed paths are confined to `docs/gate0/**` reports and evidence (including screenshots and smoke artifacts). No application source, auth/public page, test, migration, workflow, or Wrangler config is present in the branch diff.
+- Follow-up SELECT count confirms exactly 22 applied D1 migrations; metadata: `rows_read=22`, `rows_written=0`, `changes=0`, `changed_db=false`.
+- Existing v65 public evidence bundle includes a 16-route GET smoke (all expected routes HTTP 200 except the synthetic nonexistent MOU UUID 404), 22 static asset checks, and current Chrome 152 screenshots. This run could not repeat live requests because its web/container network paths failed before HTTP; the evidence remains timestamped historical v65 evidence, not a new live pass.
