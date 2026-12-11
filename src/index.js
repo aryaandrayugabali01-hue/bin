@@ -2096,10 +2096,10 @@ export default {
       const status = Number(error?.status) || 500;
       if (status >= 500) console.error('Biner request failure', error?.stack || error);
       return fail(status >= 500 ? 'Terjadi kesalahan server.' : error.message || 'Permintaan gagal.', status, error?.code || 'REQUEST_FAILED');
-    },
-    scheduled(controller, env, ctx) {
-      ctx.waitUntil(handleKoinScheduled(env));
     }
+  },
+  scheduled(controller, env, ctx) {
+    ctx.waitUntil(handleKoinScheduled(env));
   }
 };
 
