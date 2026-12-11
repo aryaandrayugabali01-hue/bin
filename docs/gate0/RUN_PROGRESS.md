@@ -631,3 +631,9 @@ Verified the complete audit branch tree: no `baseline/` directory or production 
 
 ### Next exact Gate 0 task
 `G0-02 PUBLIC-BASELINE`: finish live status for `/index.html`, `/privacy-policy`, `/terms-of-service`, `/favicon.svg` redirect and 22 static assets; capture and persist public/auth screenshots at fixed 390×844 and 1440×1000 viewports with DPR/browser metadata, SHA-256 and visual diff. If screenshot persistence remains technically blocked, record the exact transfer blocker and continue the API route contract matrix.
+
+
+## Validation command inventory — 2026-12-11T05:51:18.681Z (2026-12-11 12:51:18 Asia/Jakarta)
+
+- `package.json` has scripts `source:pack`, `source:restore`, `dev`, `deploy`, `db:local`, `db:remote`, `test`, `check`; no `build`, `lint`, or `typecheck` script exists.
+- CI run #48723360803 passed the `npm run check && npm test` step plus local D1 migration and export/restore steps. No production deploy.
