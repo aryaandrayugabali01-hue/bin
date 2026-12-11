@@ -917,3 +917,10 @@ Recursive comparison against production main confirms zero changes to applicatio
 - QA/rollback: NO-GO; candidate CI failure, no production restore/Worker rollback drill.
 
 **Gate 0 remains NO-GO.** No Phase 1 or functional round/ledger/schema/provisioning work is authorized by this decision refresh.
+
+## Run 9 supplemental decision evidence (2026-12-11T22:31:20+07:00)
+
+- Wallet aggregates are zero across all six legacy assets; 1 ACTIVE Admin and 3 ACTIVE Members; no Owner; legacy deposits, withdrawals, exchanges and notifications are empty.
+- A current D1 Time Travel bookmark is available, but restore has not been executed or verified. QA restore evidence remains isolated SQLite only.
+- PR #37's lone CI failure is a test expectation mismatch: its test expects MENANG on an ACTIVE round before `due_at`, while the candidate API correctly serializes terminal outcome as null and keeps `planned_outcome` server-side. CI still must be corrected and rerun; this does not make the candidate production-ready.
+- Gate 0 remains NO-GO for independent critical reasons: no deployed Koin schema/API/outcome engine, no Owner readiness, no production Cron, incomplete external-consumer and public visual evidence, and no restore/rollback drill.
