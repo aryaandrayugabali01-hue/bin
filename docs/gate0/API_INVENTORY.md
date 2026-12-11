@@ -392,3 +392,54 @@ Active Worker v64 secret names do not include `DIPAY_API_KEY` or `DIPAY_SANDBOX_
 ## Production GET smoke — 2026-12-11T04:29:26Z
 
 Read-only GitHub Actions run #48713586013 recorded `GET /api/health`, `GET /api/config` and `GET /api/market` as final HTTP 200 with JSON content type. This verifies reachability only; it does not capture response JSON schemas, validation branches, error codes, CORS/preflight, external consumers, rate-limit thresholds or retry semantics. Those remain BELUM DIKETAHUI where not proven by source/tests. Koin-specific balance/round/log/result/policy endpoints remain absent from current main and production.
+
+## Source-level request/response contract pass — public, auth and Member routes
+
+**Source:** `src/index.js` SHA `3404333204784e93bfa5aaba4bcc00dd12041dae`, lines 63–81, 289–349, 542–607, 905–1491, 2019–2093. This is source inspection; no production requests were sent for write methods.
+
+### Public and auth contracts
+
+- `GET /api/health`: no body; returns `{ok,service,database,mode,realExecution,integrations}`. `database` is a `SELECT 1` result; mode is `SANDBOX_TRADING`, `realExecution=false`.
+- `GET /api/config`: no body; returns brand/app, asset list, leverage settings, `sandbox=true`, `realExecution=false`, integration status.
+- `GET /api/market`: optional `symbol` and `interval` query for a live ticker; `rates=exchange` returns USDT/IDR rate; no query returns market snapshot or an unavailable-but-200 empty snapshot. Provider failures in symbol/rate branches return 503 with provider error code.
+- `POST /api/auth/register`: JSON `{phone,email?,password,displayName?}`; phone normalized to Indonesian `0...` format, password 6–128 chars, displayName at least 2 chars. Success 201 `{ok,user}` plus `biner_session` cookie; inserts user, legacy wallet rows and audit log.
+- `POST /api/auth/login`: JSON `{identifier|email|phone,password}`; success 200 `{ok,user}` plus Member session cookie; invalid/inactive credentials 401 `INVALID_CREDENTIALS`.
+- `POST /api/auth/logout`: no required body; deletes current Member session and expires cookie; returns `{ok:true}`.
+- `GET /api/auth/me`: returns `{ok:true,user}` or 401 `UNAUTHENTICATED`.
+- `GET /api/admin/login` and `GET /api/owner/login`: return authenticated control user or 401. `POST` variants call `controlLogin` with JSON `{username,password}`. Admin session max age 2h/SameSite=Lax; Owner 4h/SameSite=Strict. Missing Owner credentials returns 503 `CONTROL_LOGIN_NOT_CONFIGURED`.
+- `POST /api/public/mous/:uuid/sign`: **unauthenticated public write**. JSON `{signatureDataUrl,investorName,investorPhone,investorAddress,investmentAmount,tenor}`; PNG data URL 100–600,000 chars; name 2–120; phone 8–24 normalized digits; address 5–500; investment amount positive integer IDR; tenor 1–36,500 days. Updates MOU from `PENDING_SIGNATURE` to `SIGNED`, stores personal data/signature/IP/User-Agent and audit log; missing record 404 `MOU_NOT_FOUND`, already processed 409. No `Idempotency-Key` or per-route rate limit found.
+- `POST /api/dipay/callback`: public provider callback, raw JSON body max 65,536 chars, requires boolean `sandbox`, verifies `X-Dipay-Signature` against configured provider key using constant-time comparison; handles `invoice.paid`, ignores other events, returns provider-specific 4xx/5xx codes. This is an external callback consumer.
+
+### Authenticated Member contracts
+
+- `PATCH /api/profile`: JSON `{name}`; 2–70 chars; updates only `user.id` from session; returns `{ok,display_name}`.
+- `POST /api/profile/password`: JSON `{currentPassword,newPassword}`; new password 10–128 chars; revokes all existing sessions for the session user and issues a new Member cookie.
+- `GET /api/wallet`: no body; returns `wallets`, `totalIdr`, `valuationComplete`, valuation/market/exchange-rate sources. It exposes legacy asset balances and IDR valuation; not a Koin contract.
+- `GET /api/transactions`: no body; aggregates up to 150 ledger rows, 100 deposit rows, 100 withdrawal rows, 100 exchange rows and 100 positions, then returns latest 50 as `transactions`. Includes legacy cash/asset activity.
+- `GET /api/mous`: returns up to 50 documents filtered by session `user.id`.
+- `POST /api/mous/:id/sign`: JSON `{signatureDataUrl}`; PNG data URL 100–600,000 chars; SQL binds both MOU ID and session `user.id`; only `PENDING_SIGNATURE` can transition to `SIGNED`.
+- `GET /api/notifications`: query `unread=true|false`, `limit` 1–100 (default 30); returns `{ok,items,unreadCount}` filtered by session user.
+- `POST /api/notifications`: either `{markAllRead:true}` or `{notificationId}`; updates only rows owned by session user; missing ID 400, foreign/missing row 404 `NOTIFICATION_NOT_FOUND`.
+- `POST /api/deposits`: legacy IDR-only request, minimum Rp2,000,000, requires method and valid JPG/PNG/WEBP proof; first request can bind bank details. Requires `Idempotency-Key`; success 201 PENDING.
+- `POST /api/withdrawals`: legacy IDR-only request; requires verified/bound bank account and `Idempotency-Key`; atomically moves available units to locked units and creates withdrawal/ledger/audit rows; insufficient balance 409.
+- `POST /api/exchange`: legacy IDR↔asset conversion `{fromAsset,toAsset,amount}`; live rate required; `Idempotency-Key`; batch writes wallet, exchange, ledger, idempotency and audit; returns source/target amounts and rate metadata.
+- `GET /api/trading/positions`: returns up to 100 positions owned by session user.
+- `POST /api/trading/open` (alias `/api/trade/open`): JSON `{symbol,side|direction,quantity,multiplier,expectedPrice?,expectedMargin?}`; supported legacy symbols PAXG/BTC/ETH/BNB/SOL/XRP/GOLD; multiplier 5/10/20/40/80/160; max 30 requests/user/60s; requires fresh market quote and `Idempotency-Key`; locks USDT margin and inserts position/ledger/notification/audit.
+- `POST /api/trading/positions/:id/close`: currently always returns 403 `ADMIN_SETTLEMENT_REQUIRED`; Admin settlement is a separate legacy route.
+- `POST /api/dipay/invoices` and `GET /api/dipay/invoices/:id/status`: Member session required; create/status external QRIS invoice; status SQL binds invoice ID and session `user.id`.
+
+### Common validation, retry, CORS and security
+
+- `json()` sets `Content-Type: application/json; charset=utf-8` and `Cache-Control: no-store`. Errors use `{ok:false,error:{code,message}}`.
+- `readJson()` malformed JSON returns 400 with default code `BAD_REQUEST`.
+- `Idempotency-Key` is required for legacy balance-changing operations, 16–128 chars matching `[A-Za-z0-9._:-]`; payload hash is stored. Completed requests replay the saved response, reused key with different payload returns 409 `IDEMPOTENCY_KEY_REUSED`, PROCESSING collision returns 409 `IDEMPOTENCY_IN_PROGRESS`. Failure cleanup deletes PROCESSING tickets; no time-based stale-PROCESSING recovery was found in this source pass.
+- Auth lockout is keyed by IP+identifier (Member) or role+IP (Admin/Owner): 8 failed attempts within 15 minutes blocks for 15 minutes; successful auth clears the counter. Legacy trade-open limit is 30/user/60 seconds.
+- `CORS_HEADERS` is a misleading identifier: it contains only `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, and `Permissions-Policy`. No `Access-Control-Allow-*` headers or explicit `OPTIONS` handler were found. The in-repo UI uses same-origin `fetch` with `credentials:'include'`; cross-origin API support is not established.
+- HTML routes set CSP, no-store, frame-ancestors none; session cookies are HttpOnly, Secure and role-specific SameSite.
+- In-repository API consumer found: `src/ui.js` helper at line 3378 and UI callers. Google OAuth and Dipay callback are external integrations. Other external API consumers remain BELUM DIKETAHUI.
+
+### Product-scope conflict requiring later approved implementation
+
+Current main still exposes active legacy cash/economic routes: IDR deposit (minimum Rp2,000,000), IDR withdrawal, IDR/asset exchange, Dipay QRIS invoice/callback and Admin wallet adjustment/legacy asset settlement. `GET /api/wallet` returns IDR valuation; `GET /api/transactions` includes deposit/withdrawal/exchange/position history. These are not compliant with the final closed-loop non-cash Koin scope and must not be reused by Koin. No route was changed during Gate 0.
+
+`src/ui.js` contains Koin modal/state handlers (`data-koin-*`) but no `/api/koin/*` request. The current Koin UI controls are local presentation only; no server-side Koin round, balance, ledger, policy or outcome integration exists in main.
