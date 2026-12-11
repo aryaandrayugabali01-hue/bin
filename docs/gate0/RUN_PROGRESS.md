@@ -1397,3 +1397,17 @@ Public/auth pages: unchanged. Production Worker/version/traffic: unchanged. Prod
 - PR #32 run #426 success (390/390). PR remains draft, base is two commits behind current main, and production Owner secrets/owner_guard remain absent.
 - No new application code or test was committed in this run because the exact fix and regression suite already exist on the designated non-production branch. No PR state change, merge, deployment, secret change, provisioning or D1 mutation was performed.
 - Gate 0 progress: Owner bootstrap root cause is now source-proven and an isolated tested fix exists; production Owner readiness remains NO-GO.
+
+## Run 10 close-out — commit ledger and branch integrity
+
+Report commits created during this execution:
+- GATE0_BASELINE.md: fc0c348de57aee56e947e55658edf0f4369c3f67; correction 76ef63d00a1b69390619ac0d998633f0898adc44.
+- DATABASE_LEDGER_MAP.md: 30ab9413b0fac46d4bb09abfa859386698f780e6.
+- OUTCOME_ADMIN_AUDIT.md: 40a00c0d725528e88b4e34d97183fa95e0ce5a40.
+- QA_RELEASE_BASELINE.md: c3287e2fcfad035326ef050470244c0cdc33e600; Owner bootstrap supplement ae2f37a74e640418d311f6d0efbb8362c474e716.
+- API_INVENTORY.md: bbd8f43bbabf66609f9662099f3fd7050902f347; ownership supplement ca41ec0be92027543a793f77b8842a1db44f30d2.
+- AUTH_ISOLATION_AUDIT.md: 4d764a831b8ec3f11fd605602eba927403e7f88a; Owner bootstrap supplement ed6d61e369ddf39445abd20f3dcb8d7087444389.
+- GATE0_DECISION.md: f3790b7aaa5876d2f25910482284c2820e795683; Owner bootstrap matrix supplement 66e5502c82efbd9cb55bd458a30bd530d6ee9761.
+- RUN_PROGRESS.md: e63aa3c25db00b46a196999a9cdccb58b0a05efb; branch-count correction 2363d36b8c836bdc22e808ff2cf2661a5ae8d4a9; Owner bootstrap close-out ab7e35e80d40dcdd5c82783623f1ca8c20ecb68b.
+
+Immediately before this close-out entry, GitHub compare showed audit/gate0-v11 418 commits ahead / 2 behind main, merge base db34a2608b48de7ac52a9d8d8c442a1dfd12feb1. The complete compared file set remains docs/gate0/** and evidence only. No application source, tests, migrations, workflow, package scripts or Wrangler configuration changed on the audit branch.
