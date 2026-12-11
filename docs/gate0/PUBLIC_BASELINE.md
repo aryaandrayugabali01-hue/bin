@@ -777,3 +777,10 @@ This closes the active-v65 public page/alias/manifest/favicon/static-asset HTTP 
 - PR #40 CI #495 passed the new synthetic public capability-link tests: valid signature transitions PENDING_SIGNATURE to SIGNED and writes audit; a repeated submission is rejected as MOU_NOT_PENDING; invalid signature input does not mutate the document.
 - The public API uses the UUID path as the bearer capability; the synthetic test sends no session cookie. No production MOU record was read or changed.
 - Public baseline remains PARTIAL because the historical same-viewport pixel comparison is still missing; the new test closes only the isolated positive-flow regression evidence.
+
+## Run 13 — public reachability refresh (2026-12-12T02:26:50+07:00)
+
+- Fresh attempts to open `https://biner.my.id/`, `/robots.txt`, and `/sitemap.xml` through the available web reader returned “URL is not accessible” before an HTTP response.
+- Container `curl -I` attempts to both `https://biner.my.id` and the configured `biner.premiumdigital-id.workers.dev/api/health` failed at DNS resolution (`Could not resolve host`). No HTTP status is inferred from these failures.
+- This run produced no browser screenshot, viewport/DPR capture, screenshot SHA-256, or historical pixel-diff evidence. Existing route/source inventory and earlier smoke evidence remain historical evidence only; the current visual-comparison acceptance remains PARTIAL/NO-GO.
+- No public/auth page, asset, route, or shared component was changed.
