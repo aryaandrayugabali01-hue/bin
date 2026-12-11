@@ -748,3 +748,14 @@ Verified the complete audit branch tree: no `baseline/` directory or production 
 - **Files updated:** `API_INVENTORY.md`, `FRONTEND_ROUTE_MAP.md`, `GATE0_DECISION.md`, `RUN_PROGRESS.md`.
 - **Tests:** source-level inspection only; no production write requests, no DDL/DML, no migration. Existing CI #48726702692 remains 389/389 success.
 - **Next exact Gate 0 task:** complete public visual baseline (terms desktop/home desktop, matching viewport/DPR and diff), then finish Admin/Owner endpoint contract matrix and external consumer inventory. Gate 0 remains NO-GO.
+
+## Execution run — G0-04 Admin/Owner API contract source pass — 2026-12-11T13:17:00+07:00 (Asia/Jakarta; source inspection)
+
+- **Task ID:** `G0-04-API-CONTRACT-ADMIN-OWNER`.
+- **Source:** main `src/index.js` SHA `3404333204784e93bfa5aaba4bcc00dd12041dae`, lines 1492–2013.
+- **Contracts mapped:** Owner bootstrap/wallets/activity/admin/system/audit/proof routes; Admin overview/accounts/users/deposits/withdrawals/trades/settlement/MOU/wallet adjustment/status/invites/audit.
+- **Security/ownership:** Admin/Owner namespace uses central `requireRole` and session-derived user. Owner bootstrap requires Member session plus bootstrap secret and singleton guard. Sensitive PII/proof/signature endpoints are role-gated.
+- **Critical legacy behavior:** Admin P/L settlement and wallet adjustment mutate economic balances; these must remain isolated from Koin outcome. No Koin Winrate API exists in main.
+- **Files updated:** `API_INVENTORY.md`, `GATE0_DECISION.md`, `RUN_PROGRESS.md`.
+- **Tests:** source-level inspection only; no production write request, no DDL/DML, no migration.
+- **Next exact task:** complete public screenshot set and visual diff when Browser Rendering is available; continue API external-consumer/CORS/error-path inventory independently. Gate 0 remains NO-GO.
