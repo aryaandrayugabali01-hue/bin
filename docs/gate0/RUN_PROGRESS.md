@@ -600,3 +600,8 @@ Re-read `src/index.js` around line 2038 and `tests/mou-workflow.test.mjs:64`. A 
 - Live GET-only Browser Rendering: `/admin/login` 200; `/owner/login` 200; `/manifest.webmanifest` 200 (`application/manifest+json`).
 - Previously verified live: `/` 200, `/privacy` 200, `/terms` 200, `/admin` 200, `/owner` 200. Synthetic `/mou/:uuid` 404 is expected because D1 has 0 MOU rows.
 - Remaining public status checks: `/index.html`, `/favicon.svg` redirect, legal aliases and individual static asset URLs. Browser Rendering API rate limit requires spacing requests; site responses remain unaffected.
+
+
+## Public screenshot evidence correction — 2026-12-11T05:50:06.644Z (2026-12-11 12:50:06 Asia/Jakarta)
+
+Verified the complete audit branch tree: no `baseline/` directory or production screenshot artifacts exist. Earlier progress text referring to nine persisted screenshots was unsupported and is withdrawn. ZIP mockups and existing product artwork are not production screenshots. Browser Rendering produced an ephemeral legal screenshot but the binary transfer was truncated; no screenshot hash/artifact is claimed. Public route status matrix now consolidated in PUBLIC_BASELINE.md. Remaining screenshot/viewport/DPR/browser/SHA-256/visual-diff evidence is open.
