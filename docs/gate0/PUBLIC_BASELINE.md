@@ -569,3 +569,7 @@ The earlier mobile Terms capture remains in the prior evidence set (390×844, 38
 - Existing current-state captures remain available for side-by-side review. The current captures are not a historical before/after pair.
 - A quantitative same-route historical pixel comparison against the prior approved release is still BELUM DIKETAHUI because no matching historical release screenshot was found in the audit evidence.
 - No public page, public source component, auth page, Worker, or production configuration was changed.
+
+
+### Terms route HTTP/content verification — 2026-12-11T15:37:07+07:00
+A fresh Browser Rendering content request for `https://biner.my.id/terms-of-service` returned HTTP 200, title `Syarat dan Ketentuan | BINER`, and 19,794 HTML characters at a 1440×1000 CSS viewport. This independently verifies the live Terms route status; the matching Chrome 152 desktop and mobile screenshots are persisted above.
