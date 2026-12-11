@@ -637,3 +637,9 @@ Verified the complete audit branch tree: no `baseline/` directory or production 
 
 - `package.json` has scripts `source:pack`, `source:restore`, `dev`, `deploy`, `db:local`, `db:remote`, `test`, `check`; no `build`, `lint`, or `typecheck` script exists.
 - CI run #48723360803 passed the `npm run check && npm test` step plus local D1 migration and export/restore steps. No production deploy.
+
+
+## Public alias checks — 2026-12-11T05:51:48.538Z (2026-12-11 12:51:48 Asia/Jakarta)
+
+- `/index.html` returned HTTP 200 via Browser Rendering; `/privacy-policy` returned HTTP 200 via Browser Rendering. Both final URLs remain unchanged and match their canonical page families.
+- Remaining checks: `/terms-of-service`, `/favicon.svg` redirect, and representative/complete static asset URLs. No source changes.
