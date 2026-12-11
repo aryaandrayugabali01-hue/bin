@@ -189,3 +189,15 @@ Production `mou_documents` count is 0. Browser Rendering of a synthetic valid-fo
 - Active Worker secret-name inventory: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Owner bootstrap/login names `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY` and Dipay API keys were not present in this active binding inventory. Secret values were not read.
 - Worker version metadata reports source `wrangler` but no source commit annotation. Exact deployed bundle-to-Git commit relationship remains **BELUM DIKETAHUI**.
 - Execution mode: read-only production inspection plus non-production GitHub Actions QA. No production D1 writes, source changes, account provisioning, secret mutation, traffic changes, or deployment were performed.
+
+
+## Runtime identity, observability and recovery metadata — 2026-12-11T14:05:34+07:00
+
+- Reopened authoritative archive this execution; SHA-256 remains `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+- GitHub main unchanged at `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`; audit branch continues on the existing Gate 0 branch.
+- Worker `biner` version 64 (`921bb7a3-0e26-43e5-8f6b-85911d1364c7`) remains at 100% traffic; D1 binding `DB` remains `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Worker Observability read-only settings: enabled; logs persisted and invocation logs enabled, head sampling 1.0; traces persisted, head sampling 1.0; logpush false; no tail consumers. No settings changed.
+- Account-wide Cloudflare telemetry contains multiple Workers. A separate Worker `nexus` serves `nexustrade.web.id` and uses a different D1 UUID `d67caf1c-4768-4dcb-bd3e-f80a0a5b050b`; its traffic is excluded from Biner findings.
+- Biner-scoped telemetry (dataset `otel`, filter `cloudflare.script_name=biner`, 24h window ending 2026-12-11T14:03:19.470+07:00) exposed only `biner.my.id`, `biner.premiumdigital-id.workers.dev`, and `api.kraken.com` as server addresses.
+- D1 Time Travel bookmark GET succeeded and returned `000001a4-00000000-0000513e-55a68af5939d463ab988dde8d21846a1`. No restore call was executed; operational restore/rollback remains unverified.
+- Production D1 access was read-only; SQL SELECT only; `rows_written=0`, `changed_db=false`.
