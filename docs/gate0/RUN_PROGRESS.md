@@ -498,3 +498,12 @@ Gate 0 remains **NO-GO**. Next: obtain runtime/CI evidence for the new A/B tests
 - Audit branch updated: AUTH_ISOLATION_AUDIT.md, QA_RELEASE_BASELINE.md, GATE0_DECISION.md and this ledger.
 - Main, public/auth source, production Worker, D1, balances, ledger, rounds, settlements, users and sessions unchanged. No production mutation or deployment.
 - Gate 0 remains NO-GO. Next: inspect `/privacy`, `/terms` and invalid `/mou/:uuid` live routes with GET-only browser checks; finish static asset map and keep recovery/rollback drills open.
+
+
+## Public route transport follow-up — 2026-12-11T05:37:33.137Z (2026-12-11 12:37:33 Asia/Jakarta)
+
+- Cloudflare Browser Rendering GET-only check of `/` returned HTTP 200 and discovered public links `/`, `/?auth=register`, `/?auth=login`, `/privacy`, `/terms`.
+- `/privacy` returned HTTP 200 with same final URL, `text/html; charset=utf-8`, strict CSP with `script-src 'none'`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, and strict-origin referrer policy.
+- `/terms` Browser Rendering API request was rate-limited (HTTP 429 from the inspection API, not the website); prior CI GET smoke already records `/terms` HTTP 200.
+- A legal desktop screenshot was generated but its large binary could not be persisted from the connector response; no new artifact/hash claimed. Existing nine screenshot files remain the accepted stored evidence.
+- Public/auth source and production resources remain unchanged. Gate 0 stays NO-GO; next public work is full static asset and `/mou/:uuid` route coverage plus persisted legal desktop screenshot evidence.
