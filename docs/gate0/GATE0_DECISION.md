@@ -173,3 +173,13 @@ The earlier PR #31 run #343 remains a clean result for the pre-A/B commit: 379/3
 ## Updated A/B evidence — 2026-12-11T07:35:11+07:00
 
 PR #31 run #346 passed 384/384 tests after correcting the transaction-history fixture expectation. The local migration chain also passed on isolated D1 and production deployment was skipped. The added synthetic A/B suite passes wallet, transaction/ledger, positions, profile and MOU ownership; notification A/B remains covered by the existing suite. This upgrades the tested legacy resource slice to PASS in QA fixtures, while the overall ownership criterion remains PARTIAL because Koin rounds, Koin ledger, statistics, policy visibility and live production A/B checks are not available.
+
+
+## Final CI confirmation and branch integrity — 2026-12-11T07:36:50+07:00
+
+- PR #31 current QA head: `87b72218a2654d74e298b1b9e8b5fb5b3573c6c5`.
+- GitHub Actions run #347: SUCCESS; validation job `149638498937`; `npm run db:local` passed on isolated local D1; `npm run check && npm test` passed 384/384; production deployment job `149638798625` was SKIPPED.
+- The technical design document was explicitly downgraded to a draft proposal and now marks unit scale, provisioning grant, outcome timing, stale PROCESSING threshold, Cron cadence, schema names, API names and Owner grants as unapproved/unknown until reconciled with the authoritative ZIP.
+- Audit branch head: `c04e15fe0b176d9494287ad5032c03d9eceb631d`. A tree comparison against current `main` confirms the audit branch changes only the 12 `docs/gate0/*.md` deliverables; no source, tests, workflow, public/auth or application assets are changed on that branch.
+- Current `main` remains `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`. Production Worker deployment/version/traffic and D1 were not changed.
+- Gate 0 remains **NO-GO**. Passing QA fixtures and local migration validation do not create missing production Koin schema/API/outcome, do not prove live public HTTP/SHA-256, and do not replace backup/restore or rollback drills.
