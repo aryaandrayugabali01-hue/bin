@@ -695,3 +695,13 @@ The CI script restored the exported SQL into an isolated in-memory SQLite databa
 - Cloudflare production metadata: Worker v65 at 100%; D1 current bookmark/rollback capability is not a restore drill. Remote D1 restore and Worker rollback rehearsal remain unverified.
 - Production read-only D1 snapshot reconfirmed 22 migrations, 19 application/migration tables, 1 Admin, 3 Members, 0 Owner guard rows, 18 wallets, 0 ledger rows, 0 positions/deposits/withdrawals/exchanges/notifications. All SQL metadata: `rows_written=0`, `changed_db=false`.
 - No production deploy, migration, D1 restore, rollback, secret mutation, account provisioning, balance/ledger/round/settlement change occurred.
+
+## Run 17 — current-main workflow versus candidate QA pipeline (2026-12-12T06:25:15+07:00)
+
+- Current main package.json exposes source:pack, dev, deploy, db:local, db:remote, test and check. npm run check is Node syntax checking for src/index.js and src/ui.js; npm test runs node --test tests/*.test.mjs. No build, lint or typecheck script is defined.
+- Current main .github/workflows/deploy.yml performs source packing, dependency installation, then npm run check && npm test. It deploys the existing Worker only for a push/workflow_dispatch on main. The current-main workflow does not apply local D1 migrations or perform an export/restore check.
+- PR #40 candidate workflow adds a local-only migration step (npm run db:local), exports the local biner-db to SQL, restores that export into isolated in-memory SQLite, checks the expected legacy tables, confirms 22 migration records and runs PRAGMA foreign_key_check. It does not target production D1.
+- Candidate head daddc68a97825d872f3eed6a74a0cb451fd888f6, PR #40, remains draft/open/unmerged. GitHub Actions run #534 / 48879634418 completed successfully: 396 tests, 396 passed, 0 failed, 0 skipped. The Worker deployment job was skipped by the main-only release condition.
+- Local restore evidence is 19 application/migration tables, 22 migration rows and 0 foreign-key violations. It does not prove remote Cloudflare D1 restore or a production recovery drill.
+- Worker version 65 is still at 100% traffic. The prior D1 Time Travel bookmark is evidence of bookmark availability only; no restore was invoked. Worker rollback and remote D1 restore drills remain BELUM DIKETAHUI.
+- No production deployment, D1 migration, restore, secret mutation, user provisioning or application data change occurred in this run.
