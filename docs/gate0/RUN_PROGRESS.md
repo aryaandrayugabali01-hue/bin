@@ -965,3 +965,12 @@ Verified the complete audit branch tree: no `baseline/` directory or production 
 - Fresh Browser Rendering content verification for `/terms-of-service` returned HTTP 200, title `Syarat dan Ketentuan | BINER`, HTML length 19,794 characters.
 - Updated `PUBLIC_BASELINE.md` with the capture, hash and live Terms status. The previous 429 was transient for screenshot capture; no retry was made before the 10-second interval.
 - Production source, Worker, D1 and public content remain unchanged.
+
+
+### Addendum — live Home and Privacy route status — 2026-12-11T15:37:07+07:00
+
+- Browser Rendering content check for `/` returned HTTP 200, title `Biner | BINER`, HTML length 637,268 characters at 1440×1000.
+- Browser Rendering content check for `/privacy-policy` returned HTTP 200, title `Kebijakan Privasi | BINER`, HTML length 19,368 characters at 1440×1000.
+- Together with the prior Terms verification, live HTTP 200 is now confirmed for `/`, `/privacy-policy`, and `/terms-of-service`. The source aliases `/privacy` and `/terms`, `/index.html`, MOU, manifest, favicon, static assets and Admin/Owner shells remain unverified.
+- Reconciled the top-level route/screenshot/acceptance tables in `PUBLIC_BASELINE.md`; updated `GATE0_DECISION.md` and `QA_RELEASE_BASELINE.md` to remove the obsolete “Terms mobile retry still rate-limited” status.
+- Public/auth source and production resources remain unchanged.
