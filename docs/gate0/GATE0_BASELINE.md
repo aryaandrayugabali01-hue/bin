@@ -175,3 +175,7 @@ Fresh version metadata for active Worker version 64 (`921bb7a3-0e26-43e5-8f6b-85
 ## PR #32 follow-up CI after static asset probe — 2026-12-11T12:56:50+07:00 (Asia/Jakarta; run start)
 
 PR #32 head advanced to `c2bf618aa51622722ba7128e2c3fd91876774e78` after adding the read-only 22-asset test. CI run #48725845900 completed SUCCESS with 389/389 tests, local D1 migration and isolated export/restore passed, and production deployment skipped. The Owner-bootstrap regression tests remain part of this suite; no Owner credentials or account were provisioned.
+
+## MOU route and edge challenge snapshot — 2026-12-11T06:13:17Z (13:13:17 Asia/Jakarta)
+
+Production `mou_documents` count is 0. Browser Rendering of a synthetic valid-format UUID reached Worker and returned 404 `MOU_NOT_FOUND` (`cfWorker;dur=295`, `cfOrigin;dur=0`). GitHub Node fetch received Cloudflare 403 challenge HTML; zone `browser_check=on`, `security_level=medium`; no Access app or User-Agent rule was found. Exact challenge event remains BELUM DIKETAHUI. No security settings or production data were changed.
