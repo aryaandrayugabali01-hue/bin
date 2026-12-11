@@ -217,3 +217,13 @@ The final Koin specification explicitly prohibits applying Admin outcome control
 - PR #37 CI run #493 completed failure: 329 tests, 328 passed, 1 failed. Failing test: `tests/koin-runtime-sqlite.test.mjs`, assertion expected `round.outcome === 'MENANG'` after Owner recovery but actual value was `null` (line 182 in the run's test output). Local migration and SQLite export/restore steps passed before the test step.
 - PR #37's base SHA is `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`, not current main. Candidate code must not be treated as a Gate 0 pass.
 - Production has no Koin round/outcome/policy implementation. No outcome or settlement code was deployed in this run.
+
+## Run 9 CI failure classification correction (2026-12-11T22:31:20+07:00)
+
+The single PR #37 CI failure is a test expectation defect, not evidence that Owner recovery returned a completed round with a null outcome:
+
+- Workflow #493 identifies the failing assertion at `tests/koin-runtime-sqlite.test.mjs:182`.
+- That exact line asserts `winRoundResult.body.round.outcome === 'MENANG'` immediately after `POST /api/koin/rounds`, before `due_at`.
+- Candidate `src/koin-engine.js` serializes `outcome` as `row.outcome || null`; round creation stores the server-only `planned_outcome` field and leaves terminal `outcome` unset. Therefore `null` is the correct response for an ACTIVE round; revealing the planned outcome before settlement would violate the intended terminal-state boundary.
+- The correct test contract is to expect `outcome: null` while ACTIVE and assert MENANG/KALAH only after the round reaches COMPLETED. No candidate code change was made because Gate 0 has not passed.
+- PR #37 remains CI-failing until that test assertion is corrected and the full suite is rerun. This is classified as a test-contract blocker, not a proven settlement-recovery bug.
