@@ -1542,3 +1542,9 @@ Public/auth pages: unchanged. Production Worker/version/traffic: unchanged. Prod
 - GitHub compare `main...audit/gate0-v11`: audit branch is 462 commits ahead and 2 behind main; 40 changed paths are confined to `docs/gate0/**` reports and evidence (including screenshots and smoke artifacts). No application source, auth/public page, test, migration, workflow, or Wrangler config is present in the branch diff.
 - Follow-up SELECT count confirms exactly 22 applied D1 migrations; metadata: `rows_read=22`, `rows_written=0`, `changes=0`, `changed_db=false`.
 - Existing v65 public evidence bundle includes a 16-route GET smoke (all expected routes HTTP 200 except the synthetic nonexistent MOU UUID 404), 22 static asset checks, and current Chrome 152 screenshots. This run could not repeat live requests because its web/container network paths failed before HTTP; the evidence remains timestamped historical v65 evidence, not a new live pass.
+
+### Run 13 public-evidence supplement
+
+- Inspected the persisted active-v65 evidence bundle and decoded the two stored Chrome 152 / 390×844 home screenshots through the repository evidence. The existing v65 probe records 38 URLs (37 HTTP 200; one expected synthetic invalid-MOU 404) and all 22 static assets HTTP 200. Current home screenshot metadata ties Worker v65 and deployment `96b26110-9432-4d9d-915b-2e7193fd9c54` to the capture.
+- Manual side-by-side review: header, hero, market cards and lower-card structure are consistent; award ticker position differs due dynamic/animated content. This is current-state review only; the older capture lacks explicit Worker-version metadata and no approved historical release image exists, so no pixel-diff/SSIM is claimed.
+- Public baseline is therefore PARTIAL for historical same-route comparison and authenticated/positive-MOU proof, not because no screenshot/HTTP evidence exists. Run 13's web/curl DNS failure prevented a fresh repeat only.
