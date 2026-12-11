@@ -387,3 +387,39 @@ Only QA workflow on PR #31 and Gate 0 documentation on `audit/gate0-v11` changed
 - `npm run check` passed; `npm test` passed **377/377**, 0 failures. The production deploy job was skipped as expected for a pull request.
 - The previous failure in run #48706220882 was traced to one stale source assertion in `tests/audit-context.test.mjs`; the assertion was updated to verify request-context serialization and the atomic audit SQL. The latest run confirms that regression is resolved.
 - PR #32 remains draft/open, not merged. The production Owner secrets are still absent and no Owner record exists; the code fix alone does not close Owner readiness or Gate 0.
+
+## Execution #8 — 2026-12-11T11:29:29+07:00 (Asia/Jakarta)
+
+### Authoritative source
+- Reopened /biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip; SHA-256 verified as 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; archive integrity passed. Root README and active Gate 0/decision/revision/Admin Winrate docs remain authoritative; 99_ARSIP_NON_AKTIF excluded.
+
+### Current baseline
+- Main: db34a2608b48de7ac52a9d8d8c442a1dfd12feb1.
+- Audit branch before this report: 908a7743e48ef4ce9b556142cf7f9620f46f1ccf.
+- Worker biner: deployment 37de8b00-b381-4313-b99f-d1671c47bffd, version 64 921bb7a3-0e26-43e5-8f6b-85911d1364c7, 100% traffic; custom domain biner.my.id remains attached.
+- D1 biner-db: UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485, 22 migrations, 18 application tables, 46 indexes, 15 triggers, no Koin schema. Live settings/secret-name inventory contains only DB, Admin and Google OAuth bindings; no Owner credentials/bootstrap key or plaintext vars.
+
+### Concrete work completed
+1. Ran five fresh production D1 SELECT-only queries for schema objects, migration rows, aggregate counts, roles, wallet assets, owner_guard and legacy pause state. All report rows_written=0, changes=0, changed_db=false; size remains 319488 bytes.
+2. Confirmed one active Admin, three active Users, no Owner, no Owner guard; 18 legacy wallet rows across six assets, all available/locked aggregates zero; no ledger, positions, deposits, withdrawals, exchanges or notifications.
+3. Re-read live Worker script settings and version bindings, then the dedicated secret-name endpoint. It returns only ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET; no Owner secret names or plaintext variables. Secret values were not read.
+4. Verified PR #32 prior CI #48706344813: npm run check && npm test, 377/377 passed; production deployment skipped.
+5. Added tests/gate0-extended-ownership.test.mjs to existing branch fix/gate0-owner-bootstrap-session, commit c81de4bcbf59665c87920cb4b18c1994b7263b39. The synthetic QA test covers A/B deposit, withdrawal, exchange, ledger and position history plus valid-session wrong-role rejection across 12 Admin/Owner route shapes. CI result for this new commit is pending; no pass claimed.
+6. Discovered PR #31 branch qa/gate0-local-d1-migration-check is 48 commits ahead / 0 behind main and includes migrations/0023_koin_engine.sql, Koin provisioning source changes, UI/package/source-packing changes and QA assets. It remains open/unmerged; these are unapproved pre-Gate-0 branch changes and were not deployed or applied.
+
+### Files/branches and checks
+- Updated Gate 0 reports only on audit/gate0-v11: baseline, database map, auth isolation, API inventory, QA/release baseline, decision matrix and progress ledger.
+- Code/test change is isolated to the existing PR #32 branch; no production branch or infrastructure write was made.
+- Latest PR #31 run #48713495833 was in progress at this report. Latest PR #32 new-head CI was not yet visible.
+- Container runtime could not resolve GitHub for a local clone (DNS failure); CI is the executable validation path. No local tests are claimed.
+
+### Gate 0 boundary
+- Public pages/auth pages: unchanged.
+- Main branch: unchanged.
+- Production Worker/deployment: unchanged.
+- Production D1 schema/data: unchanged.
+- Balances, ledger, positions, rounds, settlements, users and sessions: unchanged.
+- No DDL/DML, migration, provisioning, restore, rollback or production deployment occurred.
+
+### Decision and next exact task
+Gate 0 remains **NO-GO**. Next: observe CI for PR #32 head c81de4b...; inspect/fix only test failures in the same Gate 0 branch. Continue the complete Admin/Owner target-resource ownership matrix and document safe recovery/rollback capability without touching production. Keep PR #31's Koin migration/provisioning branch unmerged until Gate 0 GO.
