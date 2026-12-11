@@ -715,3 +715,16 @@ Verified the complete audit branch tree: no `baseline/` directory or production 
 - Pre-addendum audit branch head: `8378e266cd819894437e8e057454b8ae6dd8b3ad`.
 
 - Progress ledger reconciliation committed as `51bb72f8ae2b003c7ba7126df1d1c51a2d405dc9`.
+
+
+## Execution run — G0-02 MOU negative-path verification — 2026-12-11T06:13:17Z (13:13:17 Asia/Jakarta)
+
+- **Task ID:** `G0-02-MOU-NEGATIVE-PATH-VERIFY`.
+- **Source evidence:** `src/index.js:2043-2075` maps `/mou/:uuid`; missing record returns 404 `MOU_NOT_FOUND`. Production D1 SELECT count `mou_documents=0`.
+- **Browser verification:** Cloudflare Browser Rendering `content` request returned HTTP 404 `MOU_NOT_FOUND`; `cf-ray=a68257ae8f884e9b-PHL`, `server-timing cfWorker;dur=295,cfOrigin;dur=0`. Diagnostic JPEG stored as `docs/gate0/evidence/public/mou-not-found-browser-980x2121.jpeg`, 20,890 bytes, SHA-256 `e5f82ec21dfa5e4f6be85514ac28109fcfa6d9fdd4f3780369ba76a96a25c741`. Requested 390×844 mobile emulation rendered 980×2121 because the JSON wrapper lacks viewport meta; diagnostic only.
+- **Edge challenge:** GitHub Node fetch returned 403 `Just a moment...`; Cloudflare zone `browser_check=on`, security level medium. Exact challenge rule/event remains BELUM DIKETAHUI. No Cloudflare security settings changed.
+- **QA cleanup:** removed Node MOU probe from PR #32; final head `458c726059095b523745279bcfef07dabcc4cd36`; CI #48726702692 SUCCESS, 389/389, local D1 migration/export/restore passed, production deploy skipped.
+- **Files updated:** `PUBLIC_BASELINE.md`, `GATE0_DECISION.md`, `QA_RELEASE_BASELINE.md`, `AUTH_ISOLATION_AUDIT.md`, `GATE0_BASELINE.md`, `evidence/README.md`, `RUN_PROGRESS.md`; diagnostic screenshot preserved. No app source changed.
+- **Production change statement:** no public/auth source, main, Worker, D1, balance, ledger, round, settlement, user, session or secret changes.
+- **Remaining:** positive MOU page cannot be tested because `mou_documents=0`; legal desktop captures, browser build/DPR metadata for the full screenshot set, paired visual diff and complete API contract inventory remain open.
+- **Next exact task:** obtain legal desktop screenshots and consistent fixed-viewport captures, then run visual comparison; proceed to full API contract matrix after public baseline closes. Gate 0 remains NO-GO.
