@@ -605,3 +605,5 @@ Fresh unauthenticated Browser Rendering GET for `https://biner.my.id/admin/login
 Fresh unauthenticated Browser Rendering GET for `https://biner.my.id/owner/login` returned HTTP 200 with the shared `Biner | BINER` application shell (637,268 HTML characters). This verifies route reachability only; no credentials were submitted and no authenticated Owner session was created.
 
 Fresh unauthenticated Browser Rendering GET for `https://biner.my.id/admin` returned HTTP 200 with the shared `Biner | BINER` application shell (637,268 HTML characters). This verifies shell route reachability only, not successful Admin authentication or access to protected data.
+
+Fresh unauthenticated Browser Rendering GET for `https://biner.my.id/owner` returned HTTP 200 with the shared `Biner | BINER` application shell (637,268 HTML characters). This verifies shell route reachability only, not successful Owner authentication or access to protected data.
