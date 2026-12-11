@@ -1,3 +1,23 @@
+## Current execution refresh — 2026-12-11T16:23:17+07:00
+
+- Authoritative package reopened from Library path `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; archive SHA-256 matches `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`. Root README and required policy/master-plan documents were read. Package manifest verifies 64/64 payload files; archive contains 65 entries including manifest.
+- Current remote `main`: `1f05f2d08072441ac14f5890cfcab4c39efcd66b`. Current audit branch before this refresh: `d3d472290a63c90e8dc32038d99800213b7eda5b`. Source blobs `src/index.js` and `src/ui.js` match the deployed code baseline; the later main checkpoint is documentation-only.
+- Worker `biner`: active version 65, version ID `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5`, deployment ID `96b26110-9432-4d9d-915b-2e7193fd9c54`, traffic 100%. GitHub Actions run #432 deployed from `e11a6a5e5370b452828a695d638af722f05c9adf`; that commit changed documentation only. The Worker version metadata itself has no source SHA field.
+- D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`. Read-only snapshot: 22 applied migrations, 19 tables including migration metadata, 4 users (1 Admin, 3 Member), 18 legacy wallet rows, 3 sessions, zero ledger/position/deposit/withdrawal/exchange/idempotency rows, and zero `owner_guard` rows. Wallet available/locked aggregate units are zero. All D1 calls in this run were SELECT-only; metadata: `rows_written=0`, `changed_db=false`.
+- Worker secret binding names observed only: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent. No secret values were retrieved.
+- Existing PR #32 already contains the complete Owner bootstrap correction and stronger tests. It is draft, mergeable, and CI run #426 passed; production deploy job was skipped. No duplicate fix was retained on this audit branch. Duplicate PR #39 was closed and its two commits discarded.
+- No production Worker, D1, public page, auth UI, user, balance, ledger, round, settlement, or secret was changed.
+
+### Progress ledger — run 3
+- Task: `G0-RUN03-IDENTITY-API-OWNER-RECONCILIATION`.
+- Evidence inspected: authoritative ZIP + manifest; current main and deployment provenance; Worker settings/deployment; D1 schema, migrations, aggregate counts, and Time Travel bookmark; current source route/session logic; Koin UI mapping; open PRs and CI.
+- Existing fix reused: PR #32 (`fix/gate0-owner-bootstrap-session`), head `75a876b441066315fc9888851befc3e987bce461`; CI #426 success. No new source commit made on audit branch in this run.
+- Remaining blocker: Owner bootstrap key is not configured in production; Owner account/guard absent. PR #32 remains draft and undeployed. Koin implementation proposals have incompatible migration 0023 variants.
+- Next task: finish endpoint request/response and external-consumer inventory, verify all public routes on the current Worker, and complete backup/restore and decision-matrix evidence.
+
+
+---
+
 # Gate 0 Baseline Identity
 
 **Status:** IN PROGRESS · Gate 0 decision is NO-GO until every critical unknown is resolved.  
