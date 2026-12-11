@@ -1080,3 +1080,30 @@ Change boundary: public/auth pages unchanged; production Worker unchanged; produ
 ### Run 14 continuation — external API consumer evidence
 
 Owner-scoped GitHub code search returned no indexed references to the BINER custom domain or workers.dev hostname outside the BINER repository. An exact-path match for `/api/admin/wallet/adjust` exists in the separate `nexus` repository, but its Wrangler config points to Worker `nexus`, domain `nexustrade.web.id`, and D1 `nexustrade-db`; it is not evidence of a BINER API consumer. This narrows the repository-search result but does not establish all external callers. External consumer ownership remains **BELUM DIKETAHUI**; API row stays NO-GO.
+
+## Run 15 — Gate 0 decision matrix refresh (2026-12-12T04:39:32+07:00)
+
+| Gate 0 area | Fresh evidence | Decision |
+|---|---|---|
+| Package / baseline identity | Exact ZIP SHA, ZIP integrity and 64/64 manifest payload hashes verified; main SHA, audit branch and current Worker/D1 identity rechecked | PASS for identity snapshot |
+| Public baseline | Existing active-v65 route/asset smoke and screenshot evidence remain available; no new paired approved-release pixel comparison was captured this run | PARTIAL |
+| Frontend routes / 9 artboards / 14 states | Current Koin Home/Arena source remains placeholder-driven; data hooks, complete state coverage, and 360/390/430/desktop acceptance remain incomplete | PARTIAL |
+| API / Admin target role | Current main still has the legacy target-role gap; PR #40 candidate adds role lookup + atomic predicate and CI #534 396/396 passes; PR remains draft/unmerged | NO-GO for production |
+| Database / ledger | Fresh SELECT-only schema/count snapshot: 19 application/migration tables, 22 migrations, no Koin schema; rows_written=0, changed_db=false | NO-GO |
+| Auth / account ownership | Candidate Admin target isolation passes synthetic QA; production Owner bootstrap selector/credentials remain unresolved; Koin A/B routes absent | NO-GO |
+| Outcome / Admin Winrate | No active production Koin outcome/policy engine or Koin settlement/recovery schema | NO-GO |
+| Market Reference | Legacy providers do not implement direct XAU/USD, EUR/USD or 30m; Koin UI is static placeholder with no live market fetch | NO-GO |
+| Migration / backup / rollback | Local D1 export/restore to isolated SQLite passes; remote D1 restore and Worker rollback drill remain unverified | PARTIAL / NO-GO |
+| Tests / release | PR #40 CI #534 passed 396/396; production deploy job skipped; no production acceptance or release evidence | PARTIAL / NO-GO |
+
+### Run 15 findings and change boundary
+
+1. The Admin wallet target-role vulnerability has a regression-tested fix on PR #40 only; production main/Worker remain unchanged.
+2. The current Worker is still v65 at 100% traffic. D1 remains at 22 migrations with no Koin schema or Owner guard row.
+3. The Koin Market Reference UI is static and does not call the legacy market endpoint; the legacy endpoint itself lacks required XAU/USD, EUR/USD and 30m support.
+4. Production Owner identity, credential issuer and bootstrap-secret provisioning authority remain BELUM DIKETAHUI.
+5. Public historical paired visual comparison, complete external API consumer ownership, remote D1 restore and Worker rollback drills remain unresolved.
+
+**Decision: GATE 0 NO-GO.** Functional round, outcome, Koin balance/ledger, provisioning, schema migration and production release remain locked. Next exact work: complete remaining endpoint/consumer and public-baseline evidence; retain BELUM DIKETAHUI for any behavior not backed by source, deployment or QA evidence.
+
+Change boundary: public/auth pages unchanged; production Worker and traffic unchanged; production D1 schema/data unchanged; balances, ledger, rounds, settlements, users, sessions and secrets unchanged. All production SQL in this run was SELECT-only with `rows_written=0` and `changed_db=false`.
