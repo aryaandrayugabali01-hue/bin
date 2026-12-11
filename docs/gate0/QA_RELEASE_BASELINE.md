@@ -427,3 +427,15 @@ No local npm test command was run in this execution environment because the repo
 - Read-only GET of the existing production D1 Time Travel bookmark succeeded. Current bookmark: `000001a8-00000000-0000513e-88b6f2236a21a3ecf33cc83f6f6f649c`. The Cloudflare API also exposes a restore endpoint, but no restore request was sent.
 - Cloudflare identifies active Worker v64 `921bb7a3-0e26-43e5-8f6b-85911d1364c7` and previous v63 `b8707b65-e8ee-405e-8ebd-bbd156706029`. GitHub main run #319 deploy log confirms the v64 ID was produced by deploying main SHA `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`.
 - Previous version and Time Travel bookmark are recovery prerequisites only. Worker rollback, traffic shift, production D1 restore and post-restore verification remain NOT TESTED. No production recovery operation was executed.
+
+
+## Current QA and browser-runtime evidence — 2026-12-11T15:32:13+07:00
+
+- Rechecked PR #32 via GitHub: open, draft, unmerged, mergeable; base `main` at `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`; head `fix/gate0-owner-bootstrap-session` at `75a876b441066315fc9888851befc3e987bce461`.
+- GitHub Actions run [#48735024635](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48735024635) for PR #32 is completed with conclusion SUCCESS. Its job log records local D1 migration success, isolated SQL export/SQLite restore (19 tables, 22 migrations, 0 FK violations), `npm run check`, and `npm test` with 390 passed and 0 failed. Production deployment was skipped.
+- Current main `package.json` exposes `npm run check` and `npm test`; no `build`, `lint`, or `typecheck` script is defined. The current execution environment has no mounted repository working tree, so no local npm command is claimed for this run.
+- A temporary Cloudflare Browser Rendering session returned actual browser build `Chrome/152.0.7977.64`, CDP 1.3 and V8 15.2.124.18; the session was closed. Four fresh screenshot captures were persisted on the audit branch as base64 text with decoded JPEG dimensions, byte lengths and SHA-256 in `PUBLIC_BASELINE.md`.
+- D1 Time Travel bookmark GET capability remains identified. The current bookmark was not used for restore. Worker v63 is still the identified previous version; no traffic shift or rollback was executed.
+- The CI local SQLite restore is a non-production test, not a production D1 restore drill. Production D1 restore and Worker rollback rehearsal remain NOT TESTED.
+
+**Safety:** no production Worker deployment, D1 restore, DDL/DML, migration, provisioning, balance/ledger/round/settlement/user/session mutation, or secret-value read occurred.
