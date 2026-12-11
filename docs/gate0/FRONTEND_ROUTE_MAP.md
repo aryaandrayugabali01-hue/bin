@@ -1,3 +1,16 @@
+## Current execution refresh — 2026-12-11
+
+- Current source `src/ui.js` blob `69928e8c3a5f3bd2d...` (main); Koin Member view functions are at lines 4672–4793. They are client-side page states, not separate server routes.
+- Nine artboard mapping confirmed in `render()`: 01 Beranda Gim → `home/memberKoinHomeView`; 02 Arena Tantangan → `arena/memberKoinArenaView`; 03 Ronde Berjalan → `contracts/memberKoinRoundsView`; 04 Log Ronde → `results/memberKoinLogView`; 05 Statistik & Performa → `profit/memberKoinStatsView`; 06 Tas Koin → `sim-wallet/memberKoinBagView`; 07 Profil & Keamanan → `profile/memberKoinProfileView`; 08 Notifikasi → `messages/memberKoinNotificationsView`; 09 Pusat Bantuan → `help/memberKoinHelpView`.
+- Bottom navigation is exactly four destinations: `home`, `results`, `arena`, `profile`. `memberNavTarget`, `memberNavigate`, `memberBack`, and the global drawer own secondary navigation; secondary pages do not map to a highlighted tab.
+- Koin CSS, view templates, and interaction handlers are in the monolithic `src/ui.js`. Existing app refresh hooks still call legacy `/api/wallet`, `/api/transactions`, `/api/trading/positions`, and `/api/notifications`; the nine Koin views do not call a Koin API or read a Koin data hook/cache.
+- State coverage from the authoritative matrix: Drawer, Picker, combined Preview/Confirm sheet, Processing, Active Round, Result, Log Detail, Koin Bag Detail, Notification Detail, Profile Subpage, Logout Confirmation, consolidated Empty States, and disabled Top Up placeholder. Main currently has Drawer, Picker, one Preview/Confirm sheet, direction selection, Logout confirmation, and partial/static empty states. Confirm button is disabled; Processing, Active Round, terminal Result, Log Detail, Koin Bag Detail, and Notification Detail are not connected/implemented. Profile subpage is only a legacy account-settings destination. Top Up is absent/inert; no active modal/API.
+- Admin Winrate prototype is in `src/ui.js` lines 4181–4240: Winrate Control, Analytics, and Audit Log panels. It is local UI state, not the final Global/Per User policy workflow. Save/pause actions are disabled and legacy chart/duration/group controls remain.
+- `tests/member-koin-ui.test.mjs` provides source-level assertions; it does not prove live API integration or all 14 derived-state acceptance cases. Responsive acceptance across 360/390/430/desktop remains incomplete.
+
+
+---
+
 # Frontend Route Map — Nine Member Artboards
 
 **Source:** `src/ui.js` at main `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`.  
