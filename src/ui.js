@@ -4203,7 +4203,7 @@ function adminKoinWinratePanels(data, users) {
     '<label class="full">Alasan perubahan<textarea name="reason" rows="2" minlength="5" maxlength="240" required></textarea></label><div class="full"><button type="submit">Simpan Policy Global · Versi Baru</button></div></form></section>' +
     '<section class="biner-panel"><h2>Winrate Per User</h2><p class="tiny">Override hanya mengubah target Winrate akun yang dipilih. Mode dan distribusi mengikuti Global.</p>' +
     '<form id="admin-koin-user-form" class="biner-form-grid"><label>User Aktif<select name="targetUserId" required>' + (options || '<option value="">Tidak ada User aktif</option>') + '</select></label><label>Target Winrate (%)<input name="targetWinrate" type="number" min="0" max="100" step="0.01" required></label>' +
-    '<label>Status<select name="status"><option value="ACTIVE">ACTIVE</option><option value="INACTIVE">INACTIVE · kembali ke Global</option></select></label><label>Efektif mulai<input name="effectiveAt" type="datetime-local"></label><label>Efektif sampai<input name="expiresAt" type="datetime-local"></label>' +
+    '<label>Status<select name="status"><option value="ACTIVE">ACTIVE</option><option value="INACTIVE">INACTIVE · kembali ke Global</option></select></label>' +
     '<label class="full">Alasan perubahan<textarea name="reason" rows="2" minlength="5" maxlength="240" required></textarea></label><div class="full"><button type="submit"' + (activeUsers.length ? '' : ' disabled') + '>Simpan Override · Versi Baru</button></div></form>' +
     '<div class="biner-prototype-table-wrap"><table class="biner-prototype-table"><thead><tr><th>User</th><th>Target</th><th>Versi</th><th>Status</th><th>Aktual</th></tr></thead><tbody>' + (overridesHtml || '<tr><td colspan="5">Belum ada override Per User.</td></tr>') + '</tbody></table></div></section>' +
     '<section class="biner-panel"><h2>Provisioning Koin</h2><p class="tiny">Saldo awal Member = 0. Provisioning harus ditetapkan Admin dengan alasan dan masuk ledger append-only.</p>' +
@@ -5009,13 +5009,15 @@ const parseWib=value=>value?new Date(String(value)+':00+07:00').toISOString():nu
 const reloadKoinAdmin=async()=>{state.adminTab=state.adminTab||'winrate';const dashboard=await adminView();if(state.page==='admin'){$('#app').innerHTML=dashboard;applyAdminTab();}};
 if(f.id==='admin-koin-global-form'){
  const body={scope:'GLOBAL',targetWinrate:data.targetWinrate,distributionMode:data.distributionMode,batchSize:data.distributionMode==='BATCH_QUOTA'?data.batchSize:null,status:data.status,paused:data.paused==='true',effectiveAt:parseWib(data.effectiveAt),expiresAt:parseWib(data.expiresAt),reason:data.reason};
- await api('/api/admin/koin/winrate',{method:'POST',body});
- toast('Policy Global tersimpan sebagai versi baru.');state.adminTab='winrate';await reloadKoinAdmin();
+ const policyKey=idemFor(f.id,data);
+ await api('/api/admin/koin/winrate',{method:'POST',body,idem:true,idemKey:policyKey});
+ clearIdem(f.id);toast('Policy Global tersimpan sebagai versi baru.');state.adminTab='winrate';await reloadKoinAdmin();
 }
 if(f.id==='admin-koin-user-form'){
- const body={scope:'PER_USER',targetUserId:data.targetUserId,targetWinrate:data.targetWinrate,status:data.status,effectiveAt:parseWib(data.effectiveAt),expiresAt:parseWib(data.expiresAt),reason:data.reason};
- await api('/api/admin/koin/winrate',{method:'POST',body});
- toast('Override Per User tersimpan sebagai versi baru.');state.adminTab='winrate';await reloadKoinAdmin();
+ const body={scope:'PER_USER',targetUserId:data.targetUserId,targetWinrate:data.targetWinrate,status:data.status,reason:data.reason};
+ const policyKey=idemFor(f.id,data);
+ await api('/api/admin/koin/winrate',{method:'POST',body,idem:true,idemKey:policyKey});
+ clearIdem(f.id);toast('Override Per User tersimpan sebagai versi baru.');state.adminTab='winrate';await reloadKoinAdmin();
 }
 if(f.id==='admin-koin-provision-form'){
  const idemId='admin-koin-provision:'+data.userId,provisionKey=idemFor(idemId,data);
