@@ -934,3 +934,30 @@ Current main source confirms:
 - No `/api/koin/*` endpoint appears in current production-main source or the observed API path sample. Koin balance, provisioning, round lifecycle, policy, batch, outcome, ledger and settlement endpoints remain absent on production main.
 - External client identity, owner, calling application, full request contract and observed request ownership remain **BELUM DIKETAHUI**. The telemetry narrows known destinations and observed paths but does not close the external-consumer requirement.
 - No API POST was issued to the application. Observability queries were dry/aggregate-only; no Worker setting, route, D1 row, or application state was changed.
+
+## Run 17 — live-main Owner bootstrap and Admin target authorization source recheck (2026-12-12T06:25:15+07:00)
+
+### Current main source facts
+
+Source: current main src/index.js, blob 3404333204784e93bfa5aaba4bcc00dd12041dae.
+
+- Around line 1092, the shared authenticated-route selector chooses biner_admin_session for /api/admin/* and biner_owner_session for every /api/owner/* path. The /api/owner/bootstrap route is included in that prefix.
+- Around line 1492, /api/owner/bootstrap is handled only after requireUser has already been called with the selected cookie. A Member only has the biner_session cookie, so the bootstrap request cannot authenticate with the current selector. If an Owner cookie is supplied, the handler returns the already-owner conflict. This is a reproducible source-level reachability defect on current main, not a missing secret alone.
+- The same bootstrap handler reserves owner_guard, promotes the account and writes audit as separate sequential calls rather than one D1 batch. Current main therefore lacks the candidate's atomic rollback/session issuance path.
+- Around line 1927, POST /api/admin/wallet/adjust reads target userId from the Admin request and performs the wallet update without checking the target account role. This is a legacy Admin authorization gap; it is not a Koin endpoint and must not be reused for Koin provisioning or settlement.
+
+### Existing non-production remediation candidate
+
+PR #40 remains draft/open/unmerged, base main 1f05f2d08072441ac14f5890cfcab4c39efcd66b, head daddc68a97825d872f3eed6a74a0cb451fd888f6.
+
+- Candidate src/index.js selects biner_session only for the exact /api/owner/bootstrap path, then returns a distinct biner_owner_session after atomic guard/role/audit/session creation.
+- tests/owner-bootstrap-runtime.test.mjs covers Member-session success, distinct Owner session, wrong cookie, existing guard recovery, invalid key, Admin-role rejection and rollback when audit/session batch statements fail.
+- Candidate Admin wallet adjustment adds a target role lookup and repeats the Member-role predicate inside the atomic UPDATE. tests/gate0-admin-wallet-target-role.test.mjs covers Admin/Owner target rejection, Member success with one ledger/audit record, and a role-change race.
+- tests/gate0-api-cors-preflight.test.mjs checks that the legacy same-origin API does not advertise cross-origin Access-Control-Allow-Origin. This does not establish the full per-route CORS/error/retry contract.
+- GitHub Actions run #534 (ID 48879634418) for the candidate head passed 396/396 tests. The candidate is not merged or deployed; production main retains both source gaps.
+
+### Current API boundary
+
+- No Koin create-round, active-round, history, result/settlement, balance/ledger/reservation, effective-Winrate, policy write/version, batch or recovery route exists on current production main.
+- External HTTP caller identity and full request ownership remain BELUM DIKETAHUI. The latest aggregate telemetry and repository search do not identify every private/unindexed consumer.
+- No application POST was issued. This run used source reads and the existing CI result only.
