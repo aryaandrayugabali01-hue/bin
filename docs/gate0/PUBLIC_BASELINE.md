@@ -535,3 +535,36 @@ Both screenshots were requested with viewport 390×844 CSS px, DPR 1, `isMobile=
 Direct open attempts for `/`, `/terms-of-service`, `/privacy-policy`, `/favicon.svg` and `/manifest.webmanifest` returned internal inspection errors from the available web inspection path. No HTTP status, response header, screenshot or site availability conclusion is inferred from these failures.
 
 Previously stored browser/HTTP evidence remains intact: current-state desktop and mobile screenshots, checksums, root/terms/privacy route observations, privacy alias, favicon redirect and manifest response. The current public baseline remains PARTIAL because the browser executable/build is unknown and no historical same-route release capture exists for quantitative visual comparison. No public/auth page was changed.
+
+
+## Fixed-viewport browser baseline refresh — 2026-12-11T15:32:13+07:00
+
+### Browser build verified
+A temporary Cloudflare Browser Rendering DevTools session was created, queried through the browser-version endpoint, then closed. Actual browser metadata:
+- Browser: `Chrome/152.0.7977.64`
+- User-Agent: `HeadlessChrome/152.0.7977.64`
+- CDP Protocol: `1.3`
+- V8: `15.2.124.18`
+- WebKit build: `537.36 (@506c834ecceaa943c5f41e6cfe7f68acb5c45346)`
+
+This closes the prior “underlying browser build BELUM DIKETAHUI” gap for the new captures. The temporary browser session was closed after metadata retrieval.
+
+### New production captures
+All captures were requested from the live domain through Cloudflare Browser Rendering using DPR 1 and the actual Chrome 152 runtime, without a Chrome 131 User-Agent override. The GitHub Contents API accepts UTF-8 text, so the JPEG bytes are persisted as base64 text files; the listed SHA-256 values are calculated from the decoded JPEG bytes.
+
+| Page | CSS viewport / capture | Decoded JPEG | Bytes | SHA-256 | Persisted evidence |
+|---|---|---:|---:|---|---|
+| Home `/` | 1440×1000, DPR 1, desktop, viewport capture, JPEG q25 | 1440×1000 | 57,144 | `ac49dcaeddf81c61129da03acb9ed92dc4f06c77e8c904660c041dfcc3a4e950` | `evidence/public/home-desktop-1440x1000-chrome152.jpeg.base64` |
+| Terms `/terms-of-service` | 1440×1000, DPR 1, desktop, viewport capture, JPEG q25 | 1440×1000 | 69,941 | `ec51950b9fdad9723c173868800348634f6b275d0ae17a7a3bb51ee64f15f234` | `evidence/public/terms-desktop-1440x1000-chrome152.jpeg.base64` |
+| Privacy `/privacy-policy` | 1440×1000, DPR 1, desktop, full-page capture, JPEG q20 | 1440×2570 | 164,259 | `82c616df2ce96225cd3f46bf310239414b7c59958025325fd921c2682fde8c31` | `evidence/public/privacy-fullpage-1440-chrome152.jpeg.base64` |
+| Home `/` | 390×844, DPR 1, mobile + touch, viewport capture, JPEG q25 | 390×844 | 25,749 | `88f93018da25be4b9a1e8a32cd646d0c3ed1f9eb1b61011b455c5ef6729ee28a` | `evidence/public/home-mobile-390x844-chrome152.jpeg.base64` |
+
+To reconstruct a raw JPEG from a persisted evidence file, decode its base64 content (for example, `base64 -d file.jpeg.base64 > file.jpeg`). The JPEG dimensions and decoded byte lengths were checked from the stored files after commit.
+
+The earlier mobile Terms capture remains recorded above (390×844, 38,679 bytes, SHA-256 `5a0b8453bbc7a805b94e7a5229a5fea81aca8eaec976d176e1e30020577ad`); it used the prior Chrome 131 User-Agent override and is not represented as a Chrome 152 capture. A fresh Chrome 152 mobile Terms capture and a fresh content/status inspection were rate-limited by Cloudflare (HTTP 429); no new status is inferred from those failed requests.
+
+### Comparison method and remaining gap
+- Desktop Home and Terms are captured at the same 1440×1000 CSS viewport and DPR 1; mobile Home is 390×844 at DPR 1.
+- Existing current-state captures remain available for side-by-side review. The current captures are not a historical before/after pair.
+- A quantitative same-route historical pixel comparison against the prior approved release is still BELUM DIKETAHUI because no matching historical release screenshot was found in the audit evidence.
+- No public page, public source component, auth page, Worker, or production configuration was changed.
