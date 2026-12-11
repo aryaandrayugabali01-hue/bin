@@ -167,3 +167,7 @@ Current production Worker version 64 has no bindings for `OWNER_USERNAME`, `OWNE
 - Public GET smoke confirms 16 final HTTP 200 responses; screenshots and hashes are preserved under `docs/gate0/evidence/` and detailed in `PUBLIC_BASELINE.md`.
 - PR #32 Owner-bootstrap regression candidate head `c371bce8a1eaa576608c4967524c94bc30dba14f`: CI #48723360803 passed 388/388 tests, local D1 migration, export and isolated SQLite restore; production deploy skipped. PR remains draft/open/unmerged.
 - No public/auth source, production Worker, D1 schema/data, balances, ledger, rounds, settlements, users, sessions or secrets were changed. No production migration, provisioning, restore or deployment was run.
+
+## Worker version source-to-commit mapping — 2026-12-11T12:56:50+07:00 (Asia/Jakarta; run start)
+
+Fresh version metadata for active Worker version 64 (`921bb7a3-0e26-43e5-8f6b-85911d1364c7`) reports `source=wrangler`, `last_deployed_from=wrangler`, compatibility date `2026-11-16`, and the existing D1 binding. The deployment is 100% on that version. The version metadata contains no Git commit SHA or source revision annotation; exact deployed bundle-to-main commit mapping therefore remains **BELUM DIKETAHUI**. Do not infer that the current main SHA is the deployed source solely from matching timestamps.
