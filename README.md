@@ -72,3 +72,16 @@ The merchant API contract uses `GET https://www.dipayuk.com/api/create`, `GET /s
 The callback URL is `https://biner.my.id/api/dipay/callback`. Live payment credits the saved IDR amount once only after signature, invoice ID, reference, amount, total, status, and sandbox mode match. Sandbox payments update the invoice status but never change production wallet balance or ledger. Legacy manual deposit requests remain supported through `POST /api/deposits`.
 
 See [Dipay integration status and sandbox checklist](docs/DIPAY_INTEGRATION_STATUS.md) before enabling live mode.
+
+
+## Persistent execution and session continuity
+
+BINER work uses a persistent, evidence-based workflow. Every new session resumes from the latest checkpoint instead of repeating the same full ZIP inspection and repository audit.
+
+Start here:
+- [AI agent and contributor rules](AGENTS.md)
+- [Persistent execution workflow](docs/EXECUTION_WORKFLOW.md)
+- [Reference ZIP baseline manifest](docs/BASELINE_MANIFEST.md)
+- [Current execution checkpoint](docs/BINER_EXECUTION_STATE.md)
+
+The reference ZIP is pinned by SHA-256. If the supplied archive hash is unchanged, its integrity audit is reused; only changed source, dependencies, configuration, migrations, and relevant evidence are rechecked. Gate status must be based on actual code, D1, tests, and deployment evidence, not on a plan or visual preview.
