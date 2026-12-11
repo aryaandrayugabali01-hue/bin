@@ -215,7 +215,7 @@ test('Koin engine D1-local integration: reservation, snapshot, settlement, batch
   await call('/api/koin/account',{cookie:cookies.b});
   const outcomesA=await Promise.all(idsA.map(id=>call('/api/koin/rounds/'+id,{cookie:cookies.a})));
   const outcomesB=await Promise.all(idsB.map(id=>call('/api/koin/rounds/'+id,{cookie:cookies.b})));
-  outcomesA.forEach(assertOk); outcomesB.forEach(assertOk);
+  outcomesA.forEach(r=>assertOk(r)); outcomesB.forEach(r=>assertOk(r));
   assert.equal(outcomesA.filter(r=>r.data.round.outcome==='MENANG').length,2,'Per User batch has exact rounded quota');
   assert.equal(outcomesB.filter(r=>r.data.round.outcome==='MENANG').length,2,'Global batch has exact rounded quota');
 
