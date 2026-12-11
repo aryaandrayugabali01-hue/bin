@@ -1148,3 +1148,9 @@ Change boundary: public/auth pages unchanged; production Worker/version/traffic 
 1. After the Browser Rendering rate-limit window expires, capture the public route baseline at fixed 390x844 and 1440x1000 viewports with browser/DPR metadata and SHA-256; obtain or locate the approved historical same-route reference before claiming visual parity.
 2. Complete the route-by-route API contract matrix and the external-consumer/Origin ownership evidence without reading request bodies or PII.
 3. Continue non-production review of PR #40 and record the production Owner identity/credential authority as BELUM DIKETAHUI until a source authorized by the owner establishes it. Keep production unchanged.
+
+## Run 17B — D1 constraint evidence added (2026-12-12T06:26:57+07:00)
+
+Read-only PRAGMA checks now establish the existing legacy key/ownership structure: wallets use (user_id, asset) as their composite primary key; ledger has unique (user_id, idempotency_key); sessions and idempotency_requests are user-linked; owner_guard has a singleton primary key and a foreign key to users; positions and ledger also reference users; system_control has a singleton pause row shape. This improves the legacy DB map but does not establish the required Koin balance/ledger/reservation/outcome schema.
+
+D1 query metadata remains rowsWritten=0 and changed_db=false. Gate 0 database decision remains NO-GO because the Koin schema and all Koin lifecycle semantics are absent from production.
