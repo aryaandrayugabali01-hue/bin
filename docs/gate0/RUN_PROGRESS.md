@@ -593,3 +593,10 @@ Re-read `src/index.js` around line 2038 and `tests/mou-workflow.test.mjs:64`. A 
 - Added foreign `user_id` query parameter test for wallet, notifications, MOU and positions on PR #32 branch.
 - New head `c371bce8a1eaa576608c4967524c94bc30dba14f` passed CI run `48723360803`; validation steps including local D1 migration apply, export/isolated SQLite restore and regression test step all SUCCESS; Worker deployment SKIPPED.
 - This verifies synthetic A/B owner isolation for query tampering plus previous wrong resource-ID and profile body tampering. No production accounts/data touched.
+
+
+## Additional public/auth route status — 2026-12-11T05:49:21.491Z (2026-12-11 12:49:21 Asia/Jakarta)
+
+- Live GET-only Browser Rendering: `/admin/login` 200; `/owner/login` 200; `/manifest.webmanifest` 200 (`application/manifest+json`).
+- Previously verified live: `/` 200, `/privacy` 200, `/terms` 200, `/admin` 200, `/owner` 200. Synthetic `/mou/:uuid` 404 is expected because D1 has 0 MOU rows.
+- Remaining public status checks: `/index.html`, `/favicon.svg` redirect, legal aliases and individual static asset URLs. Browser Rendering API rate limit requires spacing requests; site responses remain unaffected.
