@@ -4,11 +4,11 @@ CREATE TABLE IF NOT EXISTS koin_wallets (
   user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
   available_cents INTEGER NOT NULL DEFAULT 0 CHECK (available_cents >= 0 AND available_cents <= 9007199254740991),
   reserved_cents INTEGER NOT NULL DEFAULT 0 CHECK (reserved_cents >= 0 AND reserved_cents <= 9007199254740991),
-  CHECK (available_cents + reserved_cents <= 9007199254740991),
   version INTEGER NOT NULL DEFAULT 0 CHECK (version >= 0),
   last_mutation_id TEXT,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
-  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  CHECK (available_cents + reserved_cents <= 9007199254740991)
 );
 
 INSERT OR IGNORE INTO koin_wallets(user_id)
