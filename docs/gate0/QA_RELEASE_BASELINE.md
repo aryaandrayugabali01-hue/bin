@@ -329,3 +329,11 @@ Recovery note: current `system_control.is_paused=0` by SELECT-only query. No pro
 ## Koin UI regression coverage — 2026-12-11T05:46:54.133Z (2026-12-11 12:46:54 Asia/Jakarta)
 
 `tests/member-koin-ui.test.mjs` has 10 source-level tests. They pass in PR #32 CI run `48721532940` and assert the nine Koin view functions, exact four-tab mapping, non-cash copy, absence of Rp/IDR/DATA CONTOH and API calls within Koin views, disabled local preview, profile disabled controls, responsive CSS breakpoints, notification filters and logout confirmation. They do not test the 14 derived states end-to-end, server API, market data, or Admin Winrate backend. States 14/15 active/16 result/17–19 details are not implemented; 20 is legacy account settings; 23 has no rendered Top Up control (inert). Admin Winrate 24–26 remain local prototype only.
+
+
+## Latest PR #32 ownership CI — 2026-12-11T05:48:56.627Z (2026-12-11 12:48:56 Asia/Jakarta)
+
+- Head `c371bce8a1eaa576608c4967524c94bc30dba14f`; run [#48723360803](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48723360803): SUCCESS.
+- `validate` job passed: source pack, dependency install, local D1 migration apply, local D1 export/isolated SQLite restore, `npm run check && npm test` regression step. Production deploy job SKIPPED.
+- The new query-tampering test verifies Member A cannot retrieve Member B wallet/notification/MOU/position records by supplying foreign `user_id`; previous resource-ID and profile-body tampering tests also pass in the same run.
+- Exact total test count was not available from log retrieval; no count claimed. PR #32 remains draft/open/unmerged.
