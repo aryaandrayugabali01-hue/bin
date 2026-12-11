@@ -255,3 +255,18 @@ No production account, session, balance, ledger, or user data was created or mod
 - This confirms the Owner bootstrap runtime regression suite passes on the PR branch. No test count is claimed here because the run summary exposed the job conclusion but not the test output line count.
 - PR #32 remains draft/open/unmerged. No code has reached `main` or production.
 - Production Owner/bootstrap binding names and secret configuration remain unverified; no secret values were read or changed. Gate 0 remains NO-GO.
+
+
+## Owner bootstrap atomic remediation — PR #32 (candidate only; not deployed)
+
+Source branch: `fix/gate0-owner-bootstrap-session`; PR: [#32](https://github.com/aryaandrayugabali01-hue/bin/pull/32). Latest branch head at this audit: `b67e0e40551e8824e398fcb1c48760fd35c3dbc2`. Base `main` remains `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`; PR remains draft/open and is not merged.
+
+The PR now routes only `POST /api/owner/bootstrap` through the authenticated Member cookie, retains the one-time `owner_guard`, requires an active Member role, and issues the distinct Strict Owner cookie after successful initialization. The guard insert, Member-to-Owner role update, audit row, and Owner session insert now execute in one D1 `batch()`; audit/session inserts are gated by SQLite `changes()=1`, and the guard cleanup statement removes a newly inserted guard when the role promotion did not succeed. A same-user stale guard can be recovered; a guard owned by another account remains protected.
+
+New runtime regression coverage includes same-user stale-guard recovery and transaction rollback when audit or Owner-session insertion fails. An isolated in-memory SQLite harness executed five SQL scenarios: fresh bootstrap, same-user guard recovery, conflicting other-owner guard, injected audit failure, and injected session failure. Success/recovery scenarios produced one role promotion, one audit row and one Owner session; conflicting guard made no changes to the target account; injected failures rolled back guard/role/audit/session. This is SQLite semantics validation, not a D1 production or D1-local drill.
+
+CI history: run [#48706220882](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48706220882) failed one test because `tests/audit-context.test.mjs` still expected the pre-batch direct `audit()` call. That assertion was updated in commit `b67e0e4` to verify the request-context JSON and atomic audit SQL. New CI run [#48706344813](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48706344813) is in progress at the time of this report; passing status is not yet established.
+
+Live production readiness remains blocked independently of the code candidate: Cloudflare's active Worker secret-name inventory contains only `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`; `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent. A fresh aggregate D1 SELECT reports 0 active Owner users, 0 `owner_guard` rows, and 0 consistent owner/guard pairs. Secret values were not accessed. No bootstrap request was attempted.
+
+This PR is a non-production remediation candidate. It does not close Owner readiness until CI passes and the existing production Owner configuration is deliberately provisioned/verified through the approved secure change process.
