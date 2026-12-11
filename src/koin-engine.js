@@ -22,6 +22,12 @@ function makeId() {
   return crypto.randomUUID();
 }
 
+function assertLastChange(env, id) {
+  return env.DB.prepare(
+    'INSERT INTO coin_txn_assertions(id,changed) VALUES(?,changes())'
+  ).bind(id);
+}
+
 function formatKoin(minor) {
   const value = BigInt(minor);
   return String(value / 100n) + '.' + String(value % 100n).padStart(2, '0');
@@ -250,23 +256,28 @@ async function adminCredit(env, user, request) {
     }
   };
   const envelope = JSON.stringify({ status: 201, payload: responsePayload });
+  const guardIds = [makeId(), makeId(), makeId(), makeId()];
   try {
     const batch = await env.DB.batch([
       env.DB.prepare(
-        "UPDATE coin_accounts SET available_minor=available_minor+?,updated_at=? WHERE user_id=? AND available_minor+?+reserved_minor<=? AND EXISTS(SELECT 1 FROM users WHERE id=? AND role='user' AND status='ACTIVE') AND available_minor=? AND reserved_minor=? AND EXISTS(SELECT 1 FROM idempotency_requests WHERE user_id=? AND operation=? AND idempotency_key=? AND status='PROCESSING')"
-      ).bind(amountMinor, now, targetUserId, amountMinor, MAX_MINOR, targetUserId, availableBefore, reservedBefore, user.id, operation, ticket.key),
+        "UPDATE coin_accounts SET available_minor=available_minor+?,updated_at=? WHERE user_id=? AND available_minor+?+reserved_minor<=? AND available_minor=? AND reserved_minor=? AND EXISTS(SELECT 1 FROM users WHERE id=? AND role='user' AND status='ACTIVE') AND EXISTS(SELECT 1 FROM idempotency_requests WHERE user_id=? AND operation=? AND idempotency_key=? AND status='PROCESSING')"
+      ).bind(amountMinor, now, targetUserId, amountMinor, MAX_MINOR, availableBefore, reservedBefore, targetUserId, user.id, operation, ticket.key),
+      assertLastChange(env, guardIds[0]),
       env.DB.prepare(
         "INSERT INTO coin_ledger(id,user_id,event_type,available_delta_minor,reserved_delta_minor,available_after_minor,reserved_after_minor,reference_type,reference_id,actor_user_id,actor_role,reason,idempotency_key) SELECT ?,?,'ADMIN_CREDIT',?,0,available_minor,reserved_minor,'ADMIN_CREDIT',?,?,'admin',?,?,? FROM coin_accounts WHERE user_id=? AND changes()=1"
       ).bind(ledgerId, targetUserId, amountMinor, ledgerId, user.id, reason, ledgerKey, targetUserId),
+      assertLastChange(env, guardIds[1]),
       env.DB.prepare(
         "INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) SELECT ?,?,'KOIN_ADMIN_CREDIT','KOIN_ACCOUNT',?,? WHERE EXISTS(SELECT 1 FROM coin_ledger WHERE id=? AND event_type='ADMIN_CREDIT')"
       ).bind(makeId(), user.id, targetUserId, auditMetadata({ targetUserId, amountKoin: formatKoin(amountMinor), reason, ledgerId, requestId: ticket.key }), ledgerId),
+      assertLastChange(env, guardIds[2]),
       env.DB.prepare(
         "UPDATE idempotency_requests SET status='COMPLETED',response_json=?,completed_at=? WHERE user_id=? AND operation=? AND idempotency_key=? AND status='PROCESSING' AND EXISTS(SELECT 1 FROM coin_ledger WHERE id=? AND event_type='ADMIN_CREDIT') AND EXISTS(SELECT 1 FROM audit_logs WHERE entity_id=? AND action='KOIN_ADMIN_CREDIT')"
-      ).bind(envelope, now, user.id, operation, ticket.key, ledgerId, targetUserId)
+      ).bind(envelope, now, user.id, operation, ticket.key, ledgerId, targetUserId),
+      assertLastChange(env, guardIds[3]),
+      env.DB.prepare('DELETE FROM coin_txn_assertions WHERE id IN (?,?,?,?)').bind(...guardIds)
     ]);
-    if (!(batch[0]?.meta?.changes > 0) || !(batch[1]?.meta?.changes > 0) ||
-        !(batch[2]?.meta?.changes > 0) || !(batch[3]?.meta?.changes > 0)) {
+    if (batch.some(item => !(item?.meta?.changes > 0))) {
       await releaseIdempotency(env, user.id, operation, ticket.key);
       return apiFail('Kredit tidak dapat diselesaikan secara atomik. Periksa akun dan saldo, lalu coba dengan kunci baru.', 409, 'KOIN_CREDIT_CONFLICT');
     }
