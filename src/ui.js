@@ -4194,17 +4194,17 @@ function adminKoinWinratePanels(data, users) {
     '<div class="biner-prototype-banner"><div><strong>ENGINE KOIN</strong>Target winrate dan hasil aktual ditampilkan terpisah. Policy tersimpan sebagai versi immutable; ronde berjalan menggunakan snapshot policy ketika diterima.</div></div>' +
     '<section class="biner-panel"><h2>Policy Global</h2>' +
     '<div class="biner-admin-prototype-grid"><article class="biner-admin-prototype-card"><small>Target Global</small><strong>' + rate(globalPolicy && globalPolicy.targetWinrate) + '</strong></article><article class="biner-admin-prototype-card"><small>Mode</small><strong>' + esc(globalPolicy && globalPolicy.distributionMode || '—') + '</strong></article><article class="biner-admin-prototype-card"><small>Versi</small><strong>' + (globalPolicy ? 'v' + n(globalPolicy.version) : '—') + '</strong></article><article class="biner-admin-prototype-card"><small>Status</small><strong>' + (globalPolicy ? esc(globalPolicy.status) + (globalPolicy.paused ? ' · PAUSED' : '') : 'BELUM ADA') + '</strong></article></div>' +
-    '<form id="admin-koin-global-form" class="biner-form-grid"><label>Target Winrate (%)<input name="targetWinrate" type="number" min="0" max="100" step="0.01" required value="' + (globalPolicy ? esc(globalPolicy.targetWinrate) : '') + '"></label>' +
-    '<label>Mode Distribusi<select name="distributionMode"><option value="PROBABILITY"' + (globalPolicy && globalPolicy.distributionMode === 'PROBABILITY' ? ' selected' : '') + '>Probability</option><option value="BATCH_QUOTA"' + (globalPolicy && globalPolicy.distributionMode === 'BATCH_QUOTA' ? ' selected' : '') + '>Batch Quota</option></select></label>' +
-    '<label>Ukuran Batch<input name="batchSize" type="number" min="1" max="10000" step="1" inputmode="numeric" value="' + (globalPolicy && globalPolicy.batchSize ? esc(globalPolicy.batchSize) : '100') + '"></label>' +
+    '<form id="admin-koin-global-form" class="biner-form-grid"><label>Target Winrate (%)<input name="targetWinrate" type="number" min="0" max="100" step="0.01" data-winrate-preview-input required value="' + (globalPolicy ? esc(globalPolicy.targetWinrate) : '') + '"></label>' +
+    '<label>Mode Distribusi<select name="distributionMode" data-winrate-preview-input><option value="PROBABILITY"' + (globalPolicy && globalPolicy.distributionMode === 'PROBABILITY' ? ' selected' : '') + '>Probability</option><option value="BATCH_QUOTA"' + (globalPolicy && globalPolicy.distributionMode === 'BATCH_QUOTA' ? ' selected' : '') + '>Batch Quota</option></select></label>' +
+    '<label>Ukuran Batch<input name="batchSize" type="number" min="1" max="10000" step="1" inputmode="numeric" data-winrate-preview-input value="' + (globalPolicy && globalPolicy.batchSize ? esc(globalPolicy.batchSize) : '100') + '"></label>' +
     '<label>Status<select name="status"><option value="ACTIVE"' + (!globalPolicy || globalPolicy.status === 'ACTIVE' ? ' selected' : '') + '>ACTIVE</option><option value="INACTIVE"' + (globalPolicy && globalPolicy.status === 'INACTIVE' ? ' selected' : '') + '>INACTIVE</option></select></label>' +
     '<label>Kontrol ronde baru<select name="paused"><option value="false"' + (!globalPolicy || !globalPolicy.paused ? ' selected' : '') + '>RUNNING</option><option value="true"' + (globalPolicy && globalPolicy.paused ? ' selected' : '') + '>PAUSED</option></select></label>' +
     '<label>Efektif mulai<input name="effectiveAt" type="datetime-local"></label><label>Efektif sampai<input name="expiresAt" type="datetime-local"></label>' +
-    '<label class="full">Alasan perubahan<textarea name="reason" rows="2" minlength="5" maxlength="240" required></textarea></label><div class="full"><button type="submit">Simpan Policy Global · Versi Baru</button></div></form></section>' +
+    '<label class="full">Alasan perubahan<textarea name="reason" rows="2" minlength="5" maxlength="240" required></textarea></label><div class="full notice" data-koin-policy-preview>Pratinjau akan dihitung dari target dan mode yang dipilih. Pratinjau Probability adalah estimasi, bukan jaminan.</div><div class="full"><button type="submit">Simpan Policy Global · Versi Baru</button></div></form></section>' +
     '<section class="biner-panel"><h2>Winrate Per User</h2><p class="tiny">Override hanya mengubah target Winrate akun yang dipilih. Mode dan distribusi mengikuti Global.</p>' +
     '<form id="admin-koin-user-form" class="biner-form-grid"><label>User Aktif<select name="targetUserId" required>' + (options || '<option value="">Tidak ada User aktif</option>') + '</select></label><label>Target Winrate (%)<input name="targetWinrate" type="number" min="0" max="100" step="0.01" required></label>' +
     '<label>Status<select name="status"><option value="ACTIVE">ACTIVE</option><option value="INACTIVE">INACTIVE · kembali ke Global</option></select></label>' +
-    '<label class="full">Alasan perubahan<textarea name="reason" rows="2" minlength="5" maxlength="240" required></textarea></label><div class="full"><button type="submit"' + (activeUsers.length ? '' : ' disabled') + '>Simpan Override · Versi Baru</button></div></form>' +
+    '<label class="full">Alasan perubahan<textarea name="reason" rows="2" minlength="5" maxlength="240" required></textarea></label><div class="full notice" data-koin-policy-preview>Pratinjau Per User mengikuti mode dan ukuran batch Global.</div><div class="full"><button type="submit"' + (activeUsers.length ? '' : ' disabled') + '>Simpan Override · Versi Baru</button></div></form>' +
     '<div class="biner-prototype-table-wrap"><table class="biner-prototype-table"><thead><tr><th>User</th><th>Target</th><th>Versi</th><th>Status</th><th>Aktual</th></tr></thead><tbody>' + (overridesHtml || '<tr><td colspan="5">Belum ada override Per User.</td></tr>') + '</tbody></table></div></section>' +
     '<section class="biner-panel"><h2>Provisioning Koin</h2><p class="tiny">Saldo awal Member = 0. Provisioning harus ditetapkan Admin dengan alasan dan masuk ledger append-only.</p>' +
     '<form id="admin-koin-provision-form" class="biner-form-grid"><label>User<select name="userId" required>' + (options || '<option value="">Tidak ada User aktif</option>') + '</select></label><label>Jumlah Koin<input name="amount" type="number" min="0.01" step="0.01" required></label>' +
@@ -4234,50 +4234,39 @@ function adminStage1Panels(){
   '<section data-admin-panel="system-settings" class="biner-admin-prototype"><header class="biner-page-heading"><div><small class="kicker">ADMIN CONSOLE / SYSTEM</small><h1>System Settings</h1><p>Status layanan dan konfigurasi lingkungan.</p></div><span class="biner-status-chip">READ ONLY</span></header><div class="biner-admin-prototype-grid"><article class="biner-admin-prototype-card"><small>Worker</small><strong>biner · production</strong></article><article class="biner-admin-prototype-card"><small>Database</small><strong>biner-db</strong></article><article class="biner-admin-prototype-card"><small>Tahap</small><strong>Stage 1 · UI</strong></article></div><div class="biner-prototype-banner"><div><strong>READ ONLY</strong>Kontrol belum mengubah Worker, D1, atau variabel produksi.</div></div></section>';
 }
 function updateWinratePreview(){
- const target=document.getElementById('biner-winrate-target'),batch=document.getElementById('biner-winrate-batch');
- if(!target||!batch)return;
- const pct=Math.max(0,Math.min(100,Math.round(Number(target.value)||0)));
- const rawBatch=String(batch.value??'').trim(),batchNumber=Number(rawBatch);
- const batchValid=/^\d+$/.test(rawBatch)&&Number.isSafeInteger(batchNumber)&&batchNumber>=1&&batchNumber<=10000;
- const get=id=>document.getElementById(id),value=id=>{const el=get(id);return el?String(el.value||''):'-'};
- const mode=value('biner-winrate-mode');
- const duration=value('biner-winrate-duration'),pause=value('biner-winrate-pause');
- const schedule=value('biner-winrate-schedule'),status=value('biner-winrate-status');
- const start=value('biner-winrate-start'),end=value('biner-winrate-end');
- const startInput=get('biner-winrate-start'),endInput=get('biner-winrate-end');
- const label=id=>{const el=get(id);return el&&el.selectedOptions&&el.selectedOptions[0]?el.selectedOptions[0].textContent:String(value(id))};
- const set=(id,text)=>{const el=get(id);if(el)el.textContent=text};
- const parseWibDateTime=value=>{
-  const match=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(String(value||''));
-  if(!match)return NaN;
-  const year=Number(match[1]),month=Number(match[2]),day=Number(match[3]),hour=Number(match[4]),minute=Number(match[5]);
-  const normalized=new Date(Date.UTC(year,month-1,day,hour,minute));
-  if(normalized.getUTCFullYear()!==year||normalized.getUTCMonth()!==month-1||normalized.getUTCDate()!==day||normalized.getUTCHours()!==hour||normalized.getUTCMinutes()!==minute)return NaN;
-  return Date.UTC(year,month-1,day,hour,minute)-7*60*60*1000;
+ const globalForm=document.getElementById('admin-koin-global-form');
+ const userForm=document.getElementById('admin-koin-user-form');
+ const globalPolicy=state.adminKoinWinrate&&state.adminKoinWinrate.global||null;
+ const render=(form,isGlobal)=>{
+  if(!form)return;
+  const output=form.querySelector('[data-koin-policy-preview]');
+  if(!output)return;
+  const targetInput=form.elements.namedItem('targetWinrate');
+  const target=Number(targetInput&&targetInput.value);
+  if(!targetInput||String(targetInput.value).trim()===''||!Number.isFinite(target)||target<0||target>100){
+   output.textContent='Masukkan target Winrate antara 0 sampai 100 untuk melihat pratinjau.';
+   return;
+  }
+  const mode=isGlobal?String(form.elements.namedItem('distributionMode')?.value||'PROBABILITY'):String(globalPolicy&&globalPolicy.distributionMode||'');
+  if(!mode){output.textContent='Simpan Policy Global terlebih dahulu. Per User mewarisi mode dan ukuran batch Global.';return;}
+  const batchRaw=isGlobal?String(form.elements.namedItem('batchSize')?.value||''):String(globalPolicy&&globalPolicy.batchSize||'');
+  const batchSize=Number(batchRaw);
+  if(mode==='BATCH_QUOTA'&&(!Number.isSafeInteger(batchSize)||batchSize<1||batchSize>10000)){
+   output.textContent='Ukuran Batch Global harus 1–10.000 ronde.';
+   return;
+  }
+  const sample=mode==='BATCH_QUOTA'?batchSize:100;
+  const wins=mode==='BATCH_QUOTA'?Math.round(sample*target/100):sample*target/100;
+  const losses=sample-wins;
+  const scope=isGlobal?'GLOBAL':'PER USER';
+  const stateLabel=isGlobal?(form.elements.namedItem('paused')?.value==='true'?'PAUSED':'RUNNING'):(form.elements.namedItem('status')?.value||'ACTIVE');
+  const projection=mode==='BATCH_QUOTA'
+    ? 'Kuota batch '+sample.toLocaleString('id-ID')+' ronde: '+wins.toLocaleString('id-ID')+' MENANG, '+losses.toLocaleString('id-ID')+' KALAH. Urutan outcome diacak server.'
+    : 'Ilustrasi ekspektasi 100 ronde: '+wins.toLocaleString('id-ID',{maximumFractionDigits:2})+' MENANG dan '+losses.toLocaleString('id-ID',{maximumFractionDigits:2})+' KALAH. Hasil sampel nyata dapat berbeda.';
+  output.textContent=scope+' · Target '+target.toLocaleString('id-ID',{maximumFractionDigits:2})+'% · '+mode+' · '+stateLabel+' · '+projection;
  };
- const startTime=parseWibDateTime(start),endTime=parseWibDateTime(end);
- const startValid=Number.isFinite(startTime),endValid=Number.isFinite(endTime);
- const reversedRange=startValid&&endValid&&startTime>endTime;
- const setInvalid=(element,invalid)=>{if(!element)return;if(invalid)element.setAttribute('aria-invalid','true');else element.removeAttribute('aria-invalid')};
- setInvalid(batch,!batchValid);
- setInvalid(startInput,!startValid||reversedRange);
- setInvalid(endInput,!endValid||reversedRange);
- const errors=[];
- if(!batchValid)errors.push('Ukuran batch harus berupa bilangan bulat antara 1 dan 10.000 ronde.');
- if(!startValid)errors.push('Periode mulai harus berisi tanggal dan waktu WIB yang valid.');
- if(!endValid)errors.push('Periode selesai harus berisi tanggal dan waktu WIB yang valid.');
- if(reversedRange)errors.push('Periode selesai harus sama dengan atau setelah periode mulai.');
- const previewValid=errors.length===0,size=previewValid?batchNumber:0;
- const wins=Math.round(size*pct/100),losses=size-wins;
- set('biner-winrate-target-output',pct+'%');set('biner-winrate-preview-pct',pct+'%');
- set('biner-winrate-preview-win',previewValid?wins.toLocaleString('id-ID'):'—');
- set('biner-winrate-preview-loss',previewValid?losses.toLocaleString('id-ID'):'—');
- const startLabel=startValid?new Date(startTime).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'medium',timeStyle:'short'}):'Belum diatur';
- const endLabel=endValid?new Date(endTime).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'medium',timeStyle:'short'}):'Belum diatur';
- set('biner-winrate-validation',errors.join(' '));
- set('biner-winrate-preview-note',previewValid?
-  (mode==='quota'?'Kuota batch':'Probabilitas agregat')+' · '+label('biner-winrate-scope')+' · '+label('biner-winrate-duration')+' · '+label('biner-winrate-group')+' · '+startLabel+' s.d. '+endLabel+' · '+label('biner-winrate-schedule')+' · Status '+label('biner-winrate-status')+' · Pembukaan '+label('biner-winrate-pause')+' · '+size.toLocaleString('id-ID')+' ronde per batch. Pratinjau lokal; tidak disimpan atau diterapkan.':
-  'Pratinjau belum dihitung. Perbaiki input yang ditandai.');
+ render(globalForm,true);
+ render(userForm,false);
 }
 
 async function adminView(){
@@ -4649,7 +4638,7 @@ function updateTradeMarketElements(){
 }
 document.addEventListener('input',event=>{if(event.target&&event.target.closest('[data-winrate-preview-input]'))updateWinratePreview()});
 document.addEventListener('change',event=>{if(event.target&&event.target.closest('[data-winrate-preview-input]'))updateWinratePreview()});
-function applyAdminTab(){const active=state.adminTab||'dashboard';$$('[data-admin-panel]').forEach(panel=>{panel.style.display=panel.dataset.adminPanel===active?'':'none'});$$('[data-admin-tab]').forEach(button=>{const selected=button.dataset.adminTab===active;button.classList.toggle('active',selected);button.classList.toggle('secondary',!selected)});const more=$('[data-admin-more-toggle]');if(more)more.classList.toggle('active',!['dashboard','users','settlement-monitor','winrate'].includes(active));}
+function applyAdminTab(){const active=state.adminTab||'dashboard';$('[data-admin-panel]').forEach(panel=>{panel.style.display=panel.dataset.adminPanel===active?'':'none'});$('[data-admin-tab]').forEach(button=>{const selected=button.dataset.adminTab===active;button.classList.toggle('active',selected);button.classList.toggle('secondary',!selected)});const more=$('[data-admin-more-toggle]');if(more)more.classList.toggle('active',!['dashboard','users','settlement-monitor','winrate'].includes(active));updateWinratePreview();}
 function syncTradeOverlays(){
  const app=$('#app');
  const inAppDock=app?.querySelector('.nx-trade-action-footer');
