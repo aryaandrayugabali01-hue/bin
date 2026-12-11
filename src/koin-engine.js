@@ -294,7 +294,8 @@ async function adminCredit(env, user, request) {
   const responsePayload = {
     ok: true,
     credit: {
-      ledgerId, targetUserId, amountKoin: formatKoin(amountMinor),
+      ledgerId, houseLedgerId, targetUserId, amountKoin: formatKoin(amountMinor),
+      houseDeltaKoin: '-' + formatKoin(amountMinor),
       availableAfter: formatKoin(availableAfter),
       reservedAfter: formatKoin(reservedBefore),
       totalAfter: formatKoin(availableAfter + reservedBefore),
@@ -319,7 +320,7 @@ async function adminCredit(env, user, request) {
       assertLastChange(env, guardIds[2]),
       env.DB.prepare(
         "INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) SELECT ?,?,'KOIN_ADMIN_CREDIT','KOIN_ACCOUNT',?,? WHERE EXISTS(SELECT 1 FROM coin_ledger WHERE id=? AND event_type='ADMIN_CREDIT') AND EXISTS(SELECT 1 FROM coin_house_ledger WHERE id=? AND event_type='ADMIN_CREDIT_ISSUANCE')"
-      ).bind(makeId(), user.id, targetUserId, auditMetadata({ targetUserId, amountKoin: formatKoin(amountMinor), reason, ledgerId, houseLedgerId, houseDeltaKoin: formatKoin(amountMinor), requestId: ticket.key }), ledgerId, houseLedgerId),
+      ).bind(makeId(), user.id, targetUserId, auditMetadata({ targetUserId, amountKoin: formatKoin(amountMinor), reason, ledgerId, houseLedgerId, houseDeltaKoin: '-' + formatKoin(amountMinor), houseDeltaMinor: -amountMinor, requestId: ticket.key }), ledgerId, houseLedgerId),
       assertLastChange(env, guardIds[3]),
       env.DB.prepare(
         "UPDATE idempotency_requests SET status='COMPLETED',response_json=?,completed_at=? WHERE user_id=? AND operation=? AND idempotency_key=? AND status='PROCESSING' AND EXISTS(SELECT 1 FROM coin_ledger WHERE id=? AND event_type='ADMIN_CREDIT') AND EXISTS(SELECT 1 FROM coin_house_ledger WHERE id=? AND event_type='ADMIN_CREDIT_ISSUANCE') AND EXISTS(SELECT 1 FROM audit_logs WHERE entity_id=? AND action='KOIN_ADMIN_CREDIT')"
