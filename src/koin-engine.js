@@ -317,8 +317,8 @@ async function savePolicy(env, user, request) {
     if (!target || target.role !== 'user') return apiFail('Policy Per User hanya dapat ditetapkan untuk Member.', 404, 'MEMBER_NOT_FOUND');
     if (target.status !== 'ACTIVE' || Number(target.is_verified) !== 1) return apiFail('Policy Per User memerlukan Member aktif dan terverifikasi.', 409, 'MEMBER_NOT_VERIFIED');
   }
-  const reason = String(body.reason || '').trim().slice(0, 180);
-  if (reason.length < 5) return apiFail('Alasan perubahan wajib diisi minimal 5 karakter.', 400, 'REASON_REQUIRED');
+  const reason = String(body.reason || '').trim();
+  if (reason.length < 5 || reason.length > 180) return apiFail('Alasan perubahan wajib diisi 5–180 karakter.', 400, 'REASON_REQUIRED');
   const targetBps = normalizePercent(body.targetWinrate);
   if (typeof body.enabled !== 'boolean') return apiFail('Status aktif/nonaktif wajib ditentukan secara eksplisit.', 400, 'ENABLED_FLAG_REQUIRED');
   const enabled = body.enabled;
@@ -372,18 +372,24 @@ async function savePolicy(env, user, request) {
     : env.DB.prepare(
       'INSERT INTO winrate_policy_versions(id,scope,target_user_id,version,target_bps,distribution_mode,batch_size,enabled,effective_from,effective_until,actor_user_id,reason) VALUES(?,?,?, ?,?,NULL,NULL,?,?,?,?,?)'
     ).bind(policyId, scope, targetUserId, version, targetBps, enabled ? 1 : 0, effectiveFrom, effectiveUntil, user.id, reason);
+  const guardIds = [makeId(), makeId(), makeId(), makeId()];
   try {
     const batch = await env.DB.batch([
       statement,
+      assertLastChange(env, guardIds[0]),
       env.DB.prepare(
         'INSERT INTO winrate_policy_audit(id,actor_user_id,scope,target_user_id,previous_version,new_version,previous_json,next_json,reason,effective_from,request_id) VALUES(?,?,?,?,?,?,?,?,?,?,?)'
       ).bind(auditId, user.id, scope, targetUserId, previous ? Number(previous.version) : null, version, previousJson, nextJson, reason, effectiveFrom, 'winrate-policy:' + ticket.key),
+      assertLastChange(env, guardIds[1]),
       env.DB.prepare(
         'INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) VALUES(?,?,?,?,?,?)'
       ).bind(logId, user.id, 'KOIN_WINRATE_POLICY_CREATED', 'WINRATE_POLICY', policyId, auditMetadata({ scope, targetUserId, previousVersion: previous ? Number(previous.version) : null, newVersion: version, reason, requestId: ticket.key })),
+      assertLastChange(env, guardIds[2]),
       env.DB.prepare(
         "UPDATE idempotency_requests SET status='COMPLETED',response_json=?,completed_at=? WHERE user_id=? AND operation=? AND idempotency_key=? AND status='PROCESSING' AND EXISTS(SELECT 1 FROM winrate_policy_versions WHERE id=?) AND EXISTS(SELECT 1 FROM winrate_policy_audit WHERE id=?) AND EXISTS(SELECT 1 FROM audit_logs WHERE id=?)"
-      ).bind(envelope, createdAt, user.id, operation, ticket.key, policyId, auditId, logId)
+      ).bind(envelope, createdAt, user.id, operation, ticket.key, policyId, auditId, logId),
+      assertLastChange(env, guardIds[3]),
+      env.DB.prepare('DELETE FROM coin_txn_assertions WHERE id IN (?,?,?,?)').bind(...guardIds)
     ]);
     if (batch.some(item => !(item?.meta?.changes > 0))) {
       await releaseIdempotency(env, user.id, operation, ticket.key);
