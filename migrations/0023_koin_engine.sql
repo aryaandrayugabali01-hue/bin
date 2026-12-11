@@ -377,8 +377,10 @@ BEFORE UPDATE OF outcome, win_factor_hundredths, profit_minor, total_return_mino
   user_policy_version, distribution_mode, batch_id, policy_effective_at,
   outcome_ticket, policy_scope_applied, policy_target_bps_applied,
   policy_version_applied, global_policy_version_applied, user_policy_version_applied,
-  policy_mode_applied, policy_effective_at_expiry, closing_price_ticks,
-  closing_price_provenance, resolver_version, resolver_reason, resolved_at
+  policy_mode_applied, policy_effective_at_expiry,
+  expiry_price_ticks, expiry_quote_timestamp, expiry_quote_source, expiry_quote_age_ms,
+  closing_price_ticks, closing_price_provenance, settlement_ledger_id,
+  resolver_version, resolver_reason, resolved_at
 ON coin_rounds
 WHEN OLD.outcome IS NOT NULL OR OLD.technical_status IN ('SETTLED','VOID_REFUNDED')
 BEGIN
