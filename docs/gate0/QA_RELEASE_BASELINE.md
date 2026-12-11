@@ -1,3 +1,15 @@
+## Run 11 — candidate CI failure diagnosis — 2026-12-12T00:35:34.387+07:00
+
+- Current main remains 1f05f2d08072441ac14f5890cfcab4c39efcd66b; it is a documentation-only checkpoint marked [skip ci], so no new main workflow run is expected. Latest successful main deploy remains Actions #432 (370/370 tests), production Worker v65.
+- PR #32 remains draft/unmerged and based on older main db34a2608b48de7ac52a9d8d8c442a1dfd12feb1. CI #426 passed 390/390 synthetic Owner bootstrap and A/B regression tests; deploy job was skipped. The fix is not live.
+- PR #37 is open, non-draft, 45 commits, head a7a32292f2bcdb012bf745632fc7e2a26e202a83, based on older main db34a2608b48de7ac52a9d8d8c442a1dfd12feb1. Latest observed workflow #493 failed 1 of 329 tests. Failure source: tests/koin-runtime-sqlite.test.mjs:182 expects round.outcome === 'MENANG' immediately after round creation. The candidate serializer src/koin-engine.js maps the persisted terminal row.outcome and returns null while the round is ACTIVE; settlement writes the terminal outcome only after due_at. The same test later asserts that technical settlement failure leaves outcome:null, then Owner recovery settles the original planned outcome. This is a test-contract inconsistency to resolve in QA; no engine or test source was modified in this Gate 0 run.
+- PR #37 still has four unresolved P2 review findings recorded on the PR: reserve maximum win-award headroom before accepting a round; drain more than 100 overdue rounds per sweep; show reconciliation-needed state in Member UI; and update the legacy FAQ copy. The PR is not acceptance-ready.
+- PR #38 remains draft, based on current main, and its latest observed CI run #470 failed; no subsequent passing run was found. No merge/deploy is claimed.
+- Package scripts include npm run check, npm test, and npm run db:local; no separate lint/typecheck script is declared. This run did not execute local npm commands because a local repository checkout is unavailable in the execution container; CI evidence above is used without claiming a local run.
+- D1 Time Travel bookmark availability is documented, but remote restore verification remains untested. Previous Worker v64 is listed as a rollback target, but no rollback drill was run.
+
+---
+
 ## Current execution refresh — 2026-12-11
 
 - Main CI run #432 on `e11a6a5e5370b452828a695d638af722f05c9adf` completed successfully: 370/370 tests passed, then deployed existing Worker version 65. Current main head `1f05f2d08072441ac14f5890cfcab4c39efcd66b` is a documentation-only checkpoint.
