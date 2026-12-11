@@ -355,3 +355,19 @@ The Koin UI has no backend fetch calls for rounds, Koin balance, or Admin Winrat
 ## Correction to public MOU share-link finding — 2026-12-11T05:41:04.060Z (2026-12-11 12:41:04 Asia/Jakarta)
 
 Withdraw the earlier statement that `/mou/:uuid` is unhandled. The Worker has a server-side route at `src/index.js` around line 2038 using a UUID regex and `mou_documents` lookup. The route returns a public HTML signing page for PENDING_SIGNATURE, signed confirmation for SIGNED, 410 for inactive, and `MOU_NOT_FOUND` 404 when no row exists. The deployed synthetic UUID returned 404 because `mou_documents` count is 0; this does not prove a defect. `tests/mou-workflow.test.mjs:64` asserts the route source. Positive live bearer-link behavior remains BELUM DIKETAHUI until a QA/local fixture is tested. The previous route-defect claim is superseded.
+
+
+## Route completeness pass — 2026-12-11T05:42:44.834Z (2026-12-11 12:42:44 Asia/Jakarta)
+
+Parser pass against current main `src/index.js` blob `3404333204784e93bfa5aaba4bcc00dd12041dae` found 49 literal method/path pairs plus 10 UUID/path regex route families. The existing inventory table uses combined method labels for some rows; the following route pairs were not separately represented and are added here:
+
+| Method + route | Auth / owner source | Behavior |
+|---|---|---|
+| GET `/api/auth/google/start` | Public auth entry; Google OAuth state/PKCE flow | Starts Google OAuth redirect; external consumer is the browser. |
+| GET `/api/auth/google/callback` | OAuth state/session validation | Validates Google callback and creates user session; exact external callback configuration is deployment-dependent. |
+| GET `/api/admin/login` | `biner_admin_session` | Session check for Admin; returns authenticated user or 401. |
+| POST `/api/admin/logout` | Admin session cookie | Deletes only the supplied Admin session and clears cookie; audit event if session resolves. |
+| GET `/api/owner/login` | `biner_owner_session` | Session check for Owner; returns authenticated user or 401. |
+| POST `/api/owner/logout` | Owner session cookie | Deletes only the supplied Owner session and clears cookie; audit event if session resolves. |
+
+Current main has no `/api/koin`, `/api/rounds`, `/api/admin/winrate`, policy, batch, or Koin settlement routes. The Worker applies a namespace-wide role guard to `/api/admin/*` and `/api/owner/*` after their login/logout/bootstrap exceptions; Member self-service endpoints derive `user.id` from the server session. Dynamic route families include Dipay status, trading position close, Admin trade settlement, MOU Admin detail, Admin deposit/withdrawal proof and review, Owner Admin deletion, public MOU signing, and public `/mou/:uuid` page handling. External consumers beyond the bundled browser UI/OAuth callback remain BELUM DIKETAHUI.
