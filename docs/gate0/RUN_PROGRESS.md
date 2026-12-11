@@ -1498,3 +1498,9 @@ Immediately before this close-out entry, GitHub compare showed audit/gate0-v11 4
 - Local D1 export/restore step: PASS, 19 tables / 22 migrations / 0 FK violations in isolated SQLite. Existing Worker deployment job: SKIPPED. No production deployment or production database operation.
 - Audit branch post-write comparison: 445 commits ahead / 2 behind main; all changed paths remain docs/gate0/** and evidence only. No application source, test, migration, workflow or Wrangler file was added to audit/gate0-v11.
 - Next exact task: continue the Admin valid-target/ID tampering matrix and external API consumer inventory; separately close historical public visual comparison. Owner readiness remains NO-GO due absent production Owner/bootstrap secret names and no authorized Owner identity.
+
+
+### Run 12 market source confirmation
+
+- Task G0-12-MARKET-SOURCE: inspected current main src/market-data.js (blob d6913319fcdf4268022f8ef6cee02b157f24fc43). Confirmed Binance/Kraken chart fallback, Kraken/Binance/CoinGecko ticker fallback, 7s/5s request timeouts, 5s chart cache and 60s stale allowance. Current source uses PAXG proxy for GOLD/XAU, does not support EUR/USD or 30m. PR #38 Koin chart is a static SVG with labels only and no freshness state.
+- Result: required Koin Market Reference contract remains NO-GO; market data remains visual-only in the candidate, not an outcome input.
