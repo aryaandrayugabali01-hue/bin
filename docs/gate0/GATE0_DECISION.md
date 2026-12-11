@@ -1,3 +1,30 @@
+## Current execution refresh — 2026-12-11T16:23:17+07:00
+
+| Gate 0 area | Current evidence | Decision |
+|---|---|---|
+| 1. Baseline identity | Main SHA, Worker v65/deployment, D1 UUID/binding, 22 migrations, 19 tables verified | PASS |
+| 2. Public baseline | Existing 16-route smoke + 9 screenshots + 22-asset CI; current v65 root 200; full v65 refresh rate-limited | PARTIAL |
+| 3. Frontend 9 artboards / 14 states | Nine view templates and four-tab/drawer mapping found; state coverage and responsive runtime acceptance incomplete | PARTIAL |
+| 4. Worker/API | Legacy routes, session/role enforcement, rate limits, idempotency, and CORS behavior mapped; complete schemas/external consumers and Koin API absent | PARTIAL |
+| 5. DB/ledger | Actual legacy schema/counts and Time Travel bookmark verified read-only; no Koin tables/ledger/reservations | NO-GO |
+| 6. Outcome/Admin | No active Koin engine/policy/outcome; five incompatible migration 0023 proposals | NO-GO |
+| 7. Market reference | Legacy provider map known; XAU/USD, EUR/USD, 30m and Koin-only freshness/fallback contract missing | NO-GO |
+| 8. Auth/isolation | Legacy A/B tests pass; Owner bootstrap fix exists in draft PR #32; no production Owner secret/account; Koin isolation unimplemented | PARTIAL |
+| 9. QA/release | Main CI #432 and PR #32 CI #426 pass; local restore proven; production rollback/restore not executed | PARTIAL |
+| 10. Final matrix | Multiple critical implementation and deployment facts remain unknown/unimplemented | NO-GO |
+
+### Critical blockers
+1. Koin balance/ledger/round/policy/outcome schema and APIs do not exist on production main.
+2. Five competing PR branches define incompatible migration 0023 schemas; no canonical implementation can be selected from source evidence.
+3. Owner bootstrap fix PR #32 is draft and not deployed; required Owner secret bindings are absent and no Owner is provisioned.
+4. Public v65 route refresh is partial after Browser Rendering rate limiting; prior route and screenshot evidence is preserved and public source did not change in the deployment commit.
+5. Koin A/B ownership, outcome recovery, Admin policy precedence/snapshot, market feed contract, and production rollback acceptance remain unproven.
+
+**Decision: GATE 0 NO-GO.** No functional Koin round, ledger, provisioning, schema, or production-data phase is authorized by the evidence in this run. Continue from the remaining API/external-consumer inventory, public-route refresh, and backup/restore verification. Reuse PR #32 for the existing Owner bootstrap correction; do not create a duplicate fix.
+
+
+---
+
 # Current consolidated Gate 0 decision — 2026-12-11T13:56:17+07:00
 
 **Overall: NO-GO.** The owner's “GO” is treated as an instruction to continue execution, not as evidence that the technical Gate 0 acceptance matrix has passed. No functional Koin/round/ledger/schema/provisioning work is authorized until critical evidence is complete.
