@@ -666,3 +666,8 @@ Verified the complete audit branch tree: no `baseline/` directory or production 
 ## Coin icon asset smoke — 2026-12-11T05:53:41.743Z (2026-12-11 12:53:41 Asia/Jakarta)
 
 - `/coins/btc.svg`: HTTP 200, `image/svg+xml`, cache 86400s.
+
+
+## Hero asset smoke — 2026-12-11T05:53:54.183Z (2026-12-11 12:53:54 Asia/Jakarta)
+
+- `/hero/biner-landing-hero.svg`: HTTP 200, `image/svg+xml`, cache 86400s.
