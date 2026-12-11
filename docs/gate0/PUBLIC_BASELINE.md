@@ -770,3 +770,10 @@ This closes the active-v65 public page/alias/manifest/favicon/static-asset HTTP 
 - Existing active-v65 route/asset smoke evidence remains the recorded baseline: 38 source-derived URLs, 37 HTTP 200 and one deliberate invalid MOU UUID 404; all 22 static assets HTTP 200. No new production screenshot or historical pixel comparison was performed in this run.
 - The positive public MOU capability-link signing flow was previously unverified. A synthetic-only regression test was added to current-main QA PR #40 for success, one-time use and invalid signature no-write behavior; CI #495 is pending. This is not a production record test and does not close the positive-flow acceptance until CI evidence is complete.
 - Historical same-viewport pixel comparison/SSIM remains BELUM DIKETAHUI. Public pages and auth pages were not modified.
+
+
+### Run 12 continuation — synthetic positive MOU flow passed
+
+- PR #40 CI #495 passed the new synthetic public capability-link tests: valid signature transitions PENDING_SIGNATURE to SIGNED and writes audit; a repeated submission is rejected as MOU_NOT_PENDING; invalid signature input does not mutate the document.
+- The public API uses the UUID path as the bearer capability; the synthetic test sends no session cookie. No production MOU record was read or changed.
+- Public baseline remains PARTIAL because the historical same-viewport pixel comparison is still missing; the new test closes only the isolated positive-flow regression evidence.
