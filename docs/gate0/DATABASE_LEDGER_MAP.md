@@ -215,3 +215,8 @@ Fresh aggregate counts (no PII selected):
 Each of the five fresh SELECT queries returned rows_written=0, changes=0, changed_db=false, and size_after=319488. No DDL, DML, migration, provisioning or restore was performed.
 
 The D1 database-list response reports num_tables=0, inconsistent with the direct SQLite catalog. This API metadata discrepancy remains BELUM DIKETAHUI and is not used to infer the actual schema.
+
+
+## Fresh read-only production D1 recheck — 2026-12-11T05:36:04.707Z (2026-12-11 12:36:04 Asia/Jakarta)
+
+Cloudflare D1 SQL queries were SELECT-only and returned no PII values. Applied migrations remain 22 (IDs 1–22), ending `0022_dipay_qris_invoices.sql`. SQLite catalog lists 18 application tables plus `_cf_KV`, `d1_migrations` and `sqlite_sequence`. Aggregate results: users = 1 active Admin + 3 active Users, no Owner; `owner_guard` = 0; wallets = 18 rows (3 per BTC/ETH/HT/IDR/TEST/USDT), all available/locked totals zero; `ledger` = 0; `positions` = 0. Each successful query returned `rows_written=0`, `changes=0`, `changed_db=false`, and `size_after=319488`. No Koin-specific account, ledger, reservation, round, policy, batch, snapshot or settlement schema is present. No DDL/DML or production data mutation occurred.
