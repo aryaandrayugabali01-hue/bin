@@ -166,3 +166,12 @@ Dengan bukti ini provider chart yang ada belum layak menjadi sumber settlement H
 - Tidak ada migration remote, D1 data mutation, secret change, Worker production deploy, atau resource baru.
 - PR #38 dipertahankan sebagai satu-satunya branch kandidat untuk review lanjutan. PR lama tidak digabungkan karena skema migration `0023` dan arsitekturnya saling berbeda.
 - Tahap berikutnya adalah koreksi state machine/resolver expiry, decision mode, house ledger, technical refund/recovery, feed contract dan D1-local runtime tests. Halaman publik tetap baseline yang dilindungi; implementasi UI fokus pasca-login.
+
+
+### 12.5 Scheduler and recovery platform verification
+
+- Branch `wrangler.jsonc` declares only the existing D1 binding and Cron `* * * * *`; no Durable Object or Queue binding is present.
+- Cloudflare Cron docs describe `* * * * *` as once per minute, so current scheduled sweep cannot dispatch a round settlement at a 1-second threshold. <https://developers.cloudflare.com/workers/configuration/cron-triggers/>
+- Durable Object Alarms permit millisecond scheduled timestamps and at-least-once execution, but Cloudflare documents possible delays up to one minute during maintenance/failover and retry backoff starting at 2 seconds. It is a candidate wake-up scheduler, not a guaranteed 1-second SLA. <https://developers.cloudflare.com/durable-objects/api/alarms/>
+- Queues support retries and a DLQ after consumer retries, but delivery is at-least-once and message `delaySeconds` uses integer seconds. The consumer must be idempotent; Queue is a retry/DLQ path, not a millisecond timer. <https://developers.cloudflare.com/queues/configuration/batching-retries/> <https://developers.cloudflare.com/queues/configuration/dead-letter-queues/> <https://developers.cloudflare.com/queues/configuration/javascript-apis/>
+- No Durable Object/Queue resource or binding was created. The exact expiry contract must measure actual processing delay and route delayed/stale outcomes to the approved technical recovery/refund path; no hard real-time guarantee is claimed.
