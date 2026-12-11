@@ -477,3 +477,12 @@ After all Run 10 report commits, GitHub compare reports audit/gate0-v11 at 411 c
 - Every successful D1 query returned `rows_written=0`, `changes=0`, `changed_db=false`; database size remained 319,488 bytes. No secret values were requested.
 - Current main still contains the pre-fix Admin wallet-adjust handler and the Owner bootstrap cookie-selection defect. PR #40 contains isolated candidate fixes only; no production merge/deploy.
 - Execution mode: production read-only metadata/SELECT inspection plus isolated GitHub CI and documentation writes to this existing audit branch. Public/auth pages, production Worker, D1 schema/data, balances, ledger, rounds, settlements, users, sessions and secrets were not changed. Gate 0 remains NO-GO.
+
+
+## Run 16 — identity and deployment refresh — 2026-12-12T05:27:01+07:00
+
+- Authoritative package: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`. Archive test passed; MANIFEST.json has 64 payload entries and all 64 size/SHA-256 checks passed.
+- Repository: `aryaandrayugabali01-hue/bin`; production `main` full SHA `1f05f2d08072441ac14f5890cfcab4c39efcd66b`; existing audit branch `audit/gate0-v11`, pre-run head `a961f5e89937292ca6d6ae08628f23b851d4bc1b`.
+- Cloudflare read-only architecture refresh: Worker `biner`, active version `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5`, 100% traffic; deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`; custom domain `biner.my.id`.
+- D1: binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`. Production queries in this run were SELECT-only. Aggregate D1 metadata: `rows_written=0`, `changes=0`, `changed_db=false`.
+- Mode: production observation/read-only plus aggregate-only Worker telemetry; isolated QA evidence remains PR #40 CI #534. No production deployment, schema/data write, migration, restore, rollback, account or session mutation was performed.
