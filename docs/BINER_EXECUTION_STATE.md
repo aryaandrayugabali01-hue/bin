@@ -192,3 +192,30 @@ Perubahan yang sudah dilakukan:
 **Batas penting:** helper resolver baru diuji secara unit, tetapi belum terhubung ke `settleRound`. Kode settlement saat ini masih menyelesaikan outcome yang sudah disiapkan saat round dibuka. House/treasury double-entry, state `PENDING_SETTLEMENT`/DLQ, `VOID_REFUNDED` persistence/refund, historical exact-expiry tick provider, instrument pip/tick mapping, dan recovery terukur tetap belum selesai.
 
 Akibatnya status operasional tidak berubah: **GATE 0 NO-GO**. PR #38 tetap draft dan tidak digabung. Tidak ada deployment Worker produksi, remote D1 migration, perubahan secret, data produksi, atau resource baru.
+
+
+### 12.7 D1 expiry schema, house counter-ledger, and latest verified checkpoint
+
+**Code head tested:** `5f2e70607154802c13c4c6631c4f652664096f5d`  
+**GitHub Actions:** run `48878442625`, validation job `150313288621`: **success, 401 passed / 0 failed**.  
+**Production deploy:** job `150313892312` skipped (Pull Request event).
+
+Verified implementation:
+- `coin_rounds` no longer requires a final MENANG/KALAH outcome when a round is opened. Outcome and expiry-applied policy metadata may remain NULL while technical state is `ACTIVE`, `PENDING_SETTLEMENT`, `PROCESSING`, `DLQ`, or `RECONCILIATION_REQUIRED`.
+- The round schema supports terminal `SETTLED` with MENANG/KALAH and technical `VOID_REFUNDED` with no game outcome. D1 checks disallow outcome data before `SETTLED`, disallow direct `ACTIVE → SETTLED`, and require `PENDING_SETTLEMENT` before normal terminal transitions.
+- Opening snapshot fields, resolved facts after terminal state, and round rows are immutable. The local D1 workflow exercised pending insert, invalid early outcome rejection, invalid direct terminal transition, `PENDING_SETTLEMENT → PROCESSING → VOID_REFUNDED`, and immutable snapshot/final refund checks.
+- New `coin_house_ledger` is append-only. Signed counter-postings pair the Member ledger movements: `ADMIN_CREDIT_ISSUANCE` negative, `ROUND_WIN_PROFIT_DEBIT` negative, and `ROUND_LOSS_STAKE_CREDIT` positive. It is a Koin-only counter-ledger, not cash, a payment instrument, withdrawal balance, or deposit account.
+- Admin Credit now writes Member balance, Member ledger, house counter-ledger, audit and idempotency in one D1 batch. House posting must reference the exact Member ledger entry. Audit/idempotency completion is conditional on both ledger writes.
+- Unit tests verify Admin Credit counter-posting sign, replay without duplicate house posting, and rollback of both ledgers/account/audit if a later batch write fails. Local D1 workflow verifies the counterposting sum equals zero, immutable house rows, and rejects the wrong sign.
+- `runKoinSettlementSweep` and `settleDueRounds` now return without querying/settling rounds while `KOIN_ROUND_ENGINE_READY=false`. This prevents the old opening-time settlement implementation from processing any round before the expiry resolver/house settlement is integrated. A regression test proves the scheduler does not touch D1 while blocked.
+- `npm run check` now syntax-checks `src/koin-engine.js` and `src/koin-round-rules.js` as well as the existing Worker entry/UI modules.
+
+Remaining blockers:
+1. The current `settleRound` implementation is still the earlier opening-time decision path and is not wired to expiry resolver helpers. It is deliberately unreachable while the round engine constant is false.
+2. Create-round API still returns 503 before idempotency/reservation; the approved rules are validated but no new reservation is accepted. The opening snapshot JSON must be populated with verified policy/quote facts when that path is implemented.
+3. The helper `resolveAdminWinrateRound`/`resolveHybrid5mRound` remains a pure unit-tested resolver, not a complete integrated D1 settlement transaction.
+4. Round win/loss house postings are schema-reserved but not yet inserted by a settlement path; void state is schema-tested but no real Member reserved-to-available refund has been wired.
+5. Policy Global/Per User resolver-at-expiry, Batch Quota slot reservation at expiry, payout 0.89–0.95, and exact-once D1 settlement transaction remain to be integrated.
+6. Market provider, exact historical expiry tick, feed health evidence, pip/tick/precision/symbol mapping and operational recovery/DLQ timing remain unapproved or unavailable. Existing chart cache remains unsuitable as settlement evidence.
+
+**Status remains GATE 0 NO-GO / PR #38 KEEP DRAFT / NO MERGE / NO PRODUCTION DEPLOY.** All tests above ran only against isolated local D1 and the CI checkout. No remote migration, production data change, Worker deployment, new Worker, new D1, or new domain was performed.
