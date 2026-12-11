@@ -685,3 +685,13 @@ The CI script restored the exported SQL into an isolated in-memory SQLite databa
 - Existing Worker production deployment job was skipped because the candidate is not on `main`. PR #40 remains draft/open/unmerged. This CI result is not production acceptance.
 - Initial CI #531 on the first test harness revision failed 4 tests because the synthetic SQLite schema omitted `system_control` and the legacy idempotency fixture did not recognize the new target lookup. Both test harness defects were corrected; final CI #534 is green.
 - Remote/isolated Cloudflare D1 restore and Worker rollback drills remain unverified. No production Worker deployment, D1 restore, migration, secret mutation, account provisioning or balance/ledger/round/settlement change occurred.
+
+## Run 15 — PR #40 current-main CI and local D1 recovery checks (2026-12-12T04:39:32+07:00)
+
+- PR #40 head `daddc68a97825d872f3eed6a74a0cb451fd888f6`, base current main `1f05f2d08072441ac14f5890cfcab4c39efcd66b`, remains draft/open/unmerged.
+- GitHub Actions run #534 (`48879634418`), validation job `150317484853`: source packing, dependency install, existing migrations applied to isolated local D1, local D1 export, restore into isolated SQLite, and `npm run check && npm test) all completed successfully. Test summary: 396 tests, 396 passed, 0 failed, 0 skipped. The new Admin target-role and role-change-race regressions are included.
+- The existing Worker deployment job completed as `skipped`; no production deployment was performed.
+- Local restore evidence: 19 application/migration tables, 22 migrations, 0 foreign-key violations. This is local D1→isolated SQLite verification only; it does not prove Cloudflare remote D1 restore.
+- Cloudflare production metadata: Worker v65 at 100%; D1 current bookmark/rollback capability is not a restore drill. Remote D1 restore and Worker rollback rehearsal remain unverified.
+- Production read-only D1 snapshot reconfirmed 22 migrations, 19 application/migration tables, 1 Admin, 3 Members, 0 Owner guard rows, 18 wallets, 0 ledger rows, 0 positions/deposits/withdrawals/exchanges/notifications. All SQL metadata: `rows_written=0`, `changed_db=false`.
+- No production deploy, migration, D1 restore, rollback, secret mutation, account provisioning, balance/ledger/round/settlement change occurred.
