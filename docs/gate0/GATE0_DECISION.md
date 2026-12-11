@@ -1026,7 +1026,7 @@ Recursive comparison against production main confirms zero changes to applicatio
 |---|---|---|
 | Package / repository identity | ZIP SHA verified; 64/64 manifest hashes pass; main SHA `1f05f2d08072441ac14f5890cfcab4c39efcd66b`; audit branch head before update `3f89434c95bd4cdd4d2e9d117a76d2e707496ea2` | PASS |
 | Worker / D1 identity | Worker `biner` v65, 100% traffic; deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`; domain and DB binding/UUID verified | PASS |
-| Public baseline | Active-v65 38-URL smoke: 37 HTTP 200 plus expected synthetic invalid-MOU 404; 22/22 static assets HTTP 200; current Chrome 152/DPR 1 screenshot hashes and active-v65 screenshot metadata persisted. Historical approved-release same-route diff and authenticated/positive-MOU proof remain incomplete | PARTIAL |
+| Public baseline | Active-v65 38-URL smoke: 37 HTTP 200 plus expected synthetic invalid-MOU 404; 22/22 static assets HTTP 200; current Chrome 152/DPR 1 screenshot hashes and active-v65 screenshot metadata persisted. Historical approved-release same-route diff, authenticated Admin/Owner session proof and production positive-MOU flow remain unverified (synthetic MOU regression passed CI #495) | PARTIAL |
 | API / external consumers | 39 repository-owned same-origin UI caller paths documented; outside-repository consumer ownership remains BELUM DIKETAHUI; production main has no Koin routes | NO-GO |
 | Production DB / ledger | 19 application tables; latest migration ID 22; no Koin/round/winrate/policy tables; 1 Admin, 3 Members, 0 Owner; all legacy wallet aggregates zero | NO-GO |
 | Auth / Owner | Live Worker settings lack Owner credential/bootstrap secret names; owner_guard=0; no authorized production Owner identity evidenced | NO-GO |
