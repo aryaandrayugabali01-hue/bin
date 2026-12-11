@@ -465,3 +465,7 @@ These findings do not authorize production changes during Gate 0. The full API m
 Admin/Owner routes are centrally role-gated, but the legacy Admin can still manually settle economic positions and adjust Member wallets; Owner can inspect wallet/ledger reconciliation and pause the legacy system. These controls are separate from and must not become the Koin Admin Winrate engine. Admin/Owner endpoints also expose personal, bank, location, signature and payment-proof data. Production Owner provisioning remains absent; PR #32 is unmerged.
 
 The API inventory now contains source-level contracts for public/auth/Member and Admin/Owner routes. Full external-consumer inventory, exhaustive validation/error branches and edge CORS/preflight behavior remain open.
+
+## CORS preflight evidence — 2026-12-11T06:20:35Z (13:20:35 Asia/Jakarta)
+
+GitHub Actions `OPTIONS /api/health` probe returned 403 with no CORS allow headers (`cf-ray=a682625f8b6bf8be-IAD`). Source has no OPTIONS handler and no Access-Control-Allow headers; Cloudflare zone has Browser Check enabled. Exact edge challenge event is unknown. Same-origin UI remains the only in-repo client. API inventory remains PARTIAL until the edge challenge and external consumers are fully identified.
