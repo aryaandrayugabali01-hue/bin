@@ -335,15 +335,9 @@ function batchStreamKey(policy, userId) {
 }
 
 async function getStaleBatchRows(env, stream, userId) {
-  if (stream.scope === 'GLOBAL') {
-    const result = await env.DB.prepare(
-      "SELECT * FROM winrate_batches WHERE status='OPEN' AND ((scope='GLOBAL' AND global_policy_version<>?) OR (scope='PER_USER' AND target_user_id=?))"
-    ).bind(stream.globalVersion, userId).all();
-    return result.results || [];
-  }
   const result = await env.DB.prepare(
-    "SELECT * FROM winrate_batches WHERE status='OPEN' AND scope='PER_USER' AND target_user_id=? AND (global_policy_version<>? OR user_policy_version<>?)"
-  ).bind(userId, stream.globalVersion, stream.userVersion).all();
+    "SELECT * FROM winrate_batches WHERE status='OPEN' AND ((scope='GLOBAL' AND global_policy_version<>?) OR (scope='PER_USER' AND target_user_id=? AND (global_policy_version<>? OR user_policy_version IS NOT ?)))"
+  ).bind(stream.globalVersion, userId, stream.globalVersion, stream.userVersion).all();
   return result.results || [];
 }
 
@@ -637,7 +631,7 @@ async function settleRound(env, roundId, now = new Date().toISOString()) {
   }
   const won = round.outcome === 'MENANG';
   const creditMinor = won ? Number(round.total_return_minor) : 0;
-  if (!Number.isSafeInteger(creditMinor) || creditMinor < 0 || availableBefore + creditMinor > MAX_MINOR) {
+  if (!Number.isSafeInteger(creditMinor) || creditMinor < 0 || availableBefore + creditMinor + reservedBefore - stake > MAX_MINOR) {
     await markRoundReconciliation(env, round, 'SETTLEMENT_BALANCE_LIMIT');
     return;
   }
