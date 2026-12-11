@@ -205,7 +205,7 @@ async function createRound(request,env,user,body) {
     return fail(error?.message||'Ronde gagal dibuat.',Number(error?.status)||500,error?.code||'ROUND_CREATE_FAILED');
   }
 }
-async function adminPolicyUpdate(env,actor,scope,targetUserId,body) {
+async function adminPolicyUpdate(env,actor,scope,targetUserId,body,request) {
   const reason=cleanReason(body.reason);
   if(reason.length<5) return fail('Alasan perubahan minimal 5 karakter.',400,'POLICY_REASON_REQUIRED');
   const targetPct=Number(body.targetWinrate);
@@ -213,45 +213,65 @@ async function adminPolicyUpdate(env,actor,scope,targetUserId,body) {
   const targetBps=Math.round(targetPct*100);
   const now=isoNow(),effectiveAt=body.effectiveAt?String(body.effectiveAt):now;
   if(!validDate(effectiveAt)) return fail('Waktu efektif tidak valid.',400,'INVALID_EFFECTIVE_AT');
-  const global=scope==='GLOBAL'?null:await latestPolicy(env,'GLOBAL',null,now);
-  if(scope==='PER_USER'&&(!global||global.status!=='ACTIVE')) return fail('Policy Global harus dikonfigurasi sebelum override Per User.',409,'GLOBAL_POLICY_REQUIRED');
+  const requestKey=String(request.headers.get('Idempotency-Key')||'').trim();
+  if(!/^[A-Za-z0-9._:-]{8,128}$/.test(requestKey)) return fail('Idempotency-Key wajib 8–128 karakter untuk perubahan policy.',400,'IDEMPOTENCY_KEY_REQUIRED');
+  let mode=null,batchSize=0,paused=0,active='ACTIVE',expiresAt=null,global=null;
   if(scope==='GLOBAL') {
-    const mode=String(body.distributionMode||'').toUpperCase();
+    mode=String(body.distributionMode||'').toUpperCase();
     if(!MODES.has(mode)) return fail('Mode distribusi tidak valid.',400,'INVALID_DISTRIBUTION_MODE');
-    const batchSize=mode==='BATCH_QUOTA'?Number(body.batchSize):0;
+    batchSize=mode==='BATCH_QUOTA'?Number(body.batchSize):0;
     if(mode==='BATCH_QUOTA'&&(!Number.isInteger(batchSize)||batchSize<1||batchSize>10000)) return fail('Ukuran batch harus 1–10000.',400,'INVALID_BATCH_SIZE');
-    const previous=await latestPolicy(env,'GLOBAL',null,now);
-    const maxVersion=await env.DB.prepare("SELECT COALESCE(MAX(version),0) AS n FROM winrate_policy_versions WHERE scope='GLOBAL'").first();
-    const version=Number(maxVersion?.n||0)+1,id=uid();
-    const paused=body.paused===true?1:0;
-    const active=body.active===false?'INACTIVE':'ACTIVE';
-    const record={scope,targetWinrate:targetPct,distributionMode:mode,batchSize,effectiveAt,active:active==='ACTIVE',paused:Boolean(paused),version,reason};
-    await env.DB.batch([
-      env.DB.prepare("INSERT INTO winrate_policy_versions(id,scope,target_user_id,version,target_basis_points,distribution_mode,batch_size,effective_at,status,paused,actor_user_id,reason) VALUES(?,'GLOBAL',NULL,?,?,?,?,?,?,?,?,?)")
-        .bind(id,version,targetBps,mode,batchSize,effectiveAt,active,paused,actor.id,reason),
-      env.DB.prepare("INSERT INTO winrate_policy_audit(id,policy_id,actor_user_id,scope,target_user_id,version,before_json,after_json,reason) VALUES(?,?,?,'GLOBAL',NULL,?,?,?,?)")
-        .bind(uid(),id,actor.id,version,JSON.stringify(previous||{}),JSON.stringify(record),reason),
-      env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) VALUES(?,?,'WINRATE_GLOBAL_UPDATED','WINRATE_POLICY',?,?)")
-        .bind(uid(),actor.id,id,JSON.stringify(record))
-    ]);
-    return json({ok:true,policy:record},201);
+    paused=body.paused===true?1:0;
+    active=body.active===false?'INACTIVE':'ACTIVE';
+  } else {
+    global=await latestPolicy(env,'GLOBAL',null,now);
+    if(!global||global.status!=='ACTIVE') return fail('Policy Global harus dikonfigurasi sebelum override Per User.',409,'GLOBAL_POLICY_REQUIRED');
+    mode=global.distribution_mode;
+    batchSize=Number(global.batch_size||0);
+    active=body.active===false?'INACTIVE':'ACTIVE';
+    expiresAt=body.expiresAt?String(body.expiresAt):null;
+    if(expiresAt&&(!validDate(expiresAt)||Date.parse(expiresAt)<=Date.parse(effectiveAt))) return fail('Waktu kedaluwarsa override harus setelah waktu efektif.',400,'INVALID_EXPIRY');
+    const target=await env.DB.prepare("SELECT id,role,status FROM users WHERE id=? LIMIT 1").bind(targetUserId).first();
+    if(!target||target.role!=='user'||target.status!=='ACTIVE') return fail('Akun pemain target tidak ditemukan atau tidak aktif.',404,'TARGET_USER_NOT_AVAILABLE');
   }
-  const target=await env.DB.prepare("SELECT id,role,status FROM users WHERE id=? LIMIT 1").bind(targetUserId).first();
-  if(!target||target.role!=='user'||target.status!=='ACTIVE') return fail('Akun pemain target tidak ditemukan atau tidak aktif.',404,'TARGET_USER_NOT_AVAILABLE');
-  const previous=await latestPolicy(env,'PER_USER',targetUserId,now);
-  const maxVersion=await env.DB.prepare("SELECT COALESCE(MAX(version),0) AS n FROM winrate_policy_versions WHERE scope='PER_USER' AND target_user_id=?").bind(targetUserId).first();
-  const version=Number(maxVersion?.n||0)+1,id=uid(),active=body.active===false?'INACTIVE':'ACTIVE';
-  const expiresAt=body.expiresAt?String(body.expiresAt):null;
-  if(expiresAt&&(!validDate(expiresAt)||Date.parse(expiresAt)<=Date.parse(effectiveAt))) return fail('Waktu kedaluwarsa override harus setelah waktu efektif.',400,'INVALID_EXPIRY');
-  const record={scope:'PER_USER',targetUserId,targetWinrate:targetPct,active:active==='ACTIVE',effectiveAt,expiresAt,version,reason,distributionMode:global.distribution_mode,batchSize:Number(global.batch_size||0)};
-  await env.DB.batch([
-    env.DB.prepare("INSERT INTO winrate_policy_versions(id,scope,target_user_id,version,target_basis_points,distribution_mode,batch_size,effective_at,expires_at,status,paused,actor_user_id,reason) VALUES(?,'PER_USER',?,?,?,?,?,?,?, ?,0,?,?)")
-      .bind(id,targetUserId,version,targetBps,global.distribution_mode,Number(global.batch_size||0),effectiveAt,expiresAt,active,actor.id,reason),
-    env.DB.prepare("INSERT INTO winrate_policy_audit(id,policy_id,actor_user_id,scope,target_user_id,version,before_json,after_json,reason) VALUES(?,?,?,'PER_USER',?,?,?,?,?,?)")
-      .bind(uid(),id,actor.id,targetUserId,version,JSON.stringify(previous||{}),JSON.stringify(record),reason),
-    env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) VALUES(?,?,'WINRATE_PER_USER_UPDATED','WINRATE_POLICY',?,?)")
-      .bind(uid(),actor.id,id,JSON.stringify(record))
-  ]);
+  const requestHash=await sha256(JSON.stringify({scope,targetUserId:targetUserId||null,targetBps,mode,batchSize,effectiveAt,expiresAt,active,paused,reason}));
+  const existing=await env.DB.prepare('SELECT * FROM winrate_policy_versions WHERE request_key=? LIMIT 1').bind(requestKey).first();
+  if(existing) {
+    if(existing.request_hash!==requestHash) return fail('Idempotency-Key telah dipakai untuk perubahan policy berbeda.',409,'IDEMPOTENCY_KEY_REUSED');
+    return json({ok:true,policy:{...existing,targetWinrate:Number(existing.target_basis_points)/100},replayed:true});
+  }
+  const previous=scope==='GLOBAL'
+    ? await latestPolicy(env,'GLOBAL',null,now)
+    : await latestPolicy(env,'PER_USER',targetUserId,now);
+  const maxVersion=scope==='GLOBAL'
+    ? await env.DB.prepare("SELECT COALESCE(MAX(version),0) AS n FROM winrate_policy_versions WHERE scope='GLOBAL'").first()
+    : await env.DB.prepare("SELECT COALESCE(MAX(version),0) AS n FROM winrate_policy_versions WHERE scope='PER_USER' AND target_user_id=?").bind(targetUserId).first();
+  const version=Number(maxVersion?.n||0)+1,id=uid();
+  const record={scope,targetUserId:targetUserId||null,targetWinrate:targetPct,distributionMode:mode,batchSize,effectiveAt,expiresAt,status:active,active:active==='ACTIVE',paused:Boolean(paused),version,reason};
+  const statements=scope==='GLOBAL'
+    ? [
+      env.DB.prepare("INSERT OR IGNORE INTO winrate_policy_versions(id,scope,target_user_id,version,target_basis_points,distribution_mode,batch_size,effective_at,status,paused,actor_user_id,reason,request_key,request_hash) VALUES(?,'GLOBAL',NULL,?,?,?,?,?,?,?,?,?,?,?)")
+        .bind(id,version,targetBps,mode,batchSize,effectiveAt,active,paused,actor.id,reason,requestKey,requestHash),
+      env.DB.prepare("INSERT INTO winrate_policy_audit(id,policy_id,actor_user_id,scope,target_user_id,version,before_json,after_json,reason) SELECT ?,?,?,'GLOBAL',NULL,?,?,?,? WHERE changes()=1")
+        .bind(uid(),id,actor.id,version,JSON.stringify(previous||{}),JSON.stringify(record),reason),
+      env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) SELECT ?,?,'WINRATE_GLOBAL_UPDATED','WINRATE_POLICY',?,? WHERE changes()=1")
+        .bind(uid(),actor.id,id,JSON.stringify(record))
+    ]
+    : [
+      env.DB.prepare("INSERT OR IGNORE INTO winrate_policy_versions(id,scope,target_user_id,version,target_basis_points,distribution_mode,batch_size,effective_at,expires_at,status,paused,actor_user_id,reason,request_key,request_hash) VALUES(?,'PER_USER',?,?,?,?,?,?,?, ?,0,?,?,?,?,?)")
+        .bind(id,targetUserId,version,targetBps,mode,batchSize,effectiveAt,expiresAt,active,actor.id,reason,requestKey,requestHash),
+      env.DB.prepare("INSERT INTO winrate_policy_audit(id,policy_id,actor_user_id,scope,target_user_id,version,before_json,after_json,reason) SELECT ?,?,?,'PER_USER',?,?,?,?,? WHERE changes()=1")
+        .bind(uid(),id,actor.id,targetUserId,version,JSON.stringify(previous||{}),JSON.stringify(record),reason),
+      env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) SELECT ?,?,'WINRATE_PER_USER_UPDATED','WINRATE_POLICY',?,? WHERE changes()=1")
+        .bind(uid(),actor.id,id,JSON.stringify(record))
+    ];
+  const results=await env.DB.batch(statements);
+  if(!(results[0]?.meta?.changes>0)) {
+    const raced=await env.DB.prepare('SELECT * FROM winrate_policy_versions WHERE request_key=? LIMIT 1').bind(requestKey).first();
+    if(raced&&raced.request_hash===requestHash) return json({ok:true,policy:{...raced,targetWinrate:Number(raced.target_basis_points)/100},replayed:true});
+    if(raced) return fail('Idempotency-Key telah dipakai untuk perubahan policy berbeda.',409,'IDEMPOTENCY_KEY_REUSED');
+    return fail('Policy berubah bersamaan dengan permintaan lain. Muat ulang dan kirim perubahan baru.',409,'POLICY_VERSION_CONFLICT');
+  }
   return json({ok:true,policy:record},201);
 }
 async function provisionCoins(env,actor,body,request) {
@@ -340,12 +360,12 @@ export async function handleKoinApi(request,env,user,path,method) {
     return json({ok:true,users:rows.results||[]});
   }
   if(path==='/api/admin/winrate/global'&&method==='POST') {
-    try { const body=await request.json(); return await adminPolicyUpdate(env,user,'GLOBAL',null,body); }
+    try { const body=await request.json(); return await adminPolicyUpdate(env,user,'GLOBAL',null,body,request); }
     catch(error) { return fail(error.message||'Policy Global gagal disimpan.',error.status||400,error.code||'POLICY_UPDATE_FAILED'); }
   }
   const perUserMatch=path.match(/^\/api\/admin\/winrate\/users\/([0-9a-f-]{36})$/i);
   if(perUserMatch&&method==='POST') {
-    try { const body=await request.json(); return await adminPolicyUpdate(env,user,'PER_USER',perUserMatch[1],body); }
+    try { const body=await request.json(); return await adminPolicyUpdate(env,user,'PER_USER',perUserMatch[1],body,request); }
     catch(error) { return fail(error.message||'Policy Per User gagal disimpan.',error.status||400,error.code||'POLICY_UPDATE_FAILED'); }
   }
   if(path==='/api/admin/koin/provision'&&method==='POST') {
