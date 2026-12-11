@@ -539,3 +539,34 @@ GitHub Actions `OPTIONS /api/health` probe returned 403 with no CORS allow heade
 Production D1 recheck used SELECT-only SQL and reported `rows_written=0`; `changed_db=false`. No production public/auth source, Worker deployment/traffic, D1 schema/data, balance, ledger, round, settlement, user, session or secret changed during this run. PR #32 remains draft and unmerged; no audit-only docs were deployed.
 
 **Next exact Gate 0 work:** complete the fixed-viewport public baseline and paired visual comparison when Browser Rendering is available; independently continue the remaining endpoint-by-endpoint Admin/Owner validation/error and external-consumer inventory. Gate 0 remains NO-GO for all functional round, Koin ledger, provisioning and schema/data changes.
+
+
+# Gate 0 current decision update — 2026-12-11T14:05:34+07:00
+
+**Decision remains NO-GO.** The owner instruction “GO” continues execution but does not override mandatory evidence-based Gate 0 criteria.
+
+| Gate 0 area | New evidence | Updated status |
+|---|---|---|
+| Baseline identity | Worker Observability settings, D1 binding, active version and account-scoped telemetry partition confirmed | PASS for identity |
+| Public baseline | Mobile home and terms captures 390×844; desktop home/terms 1440×1000; privacy-policy 200; favicon 301→200; manifest 200 | PARTIAL: Chromium build and same-route historical comparison unavailable |
+| API inventory / consumers | Biner-scoped 24h telemetry shows paths/statuses; workers.dev host used only for GET /; no Origin/Referer values | PARTIAL: external clients behind the same host or without those headers remain BELUM DIKETAHUI |
+| Database / ledger | Live D1 catalog remains 18 app tables and 22 migrations; Time Travel bookmark GET succeeds; zero writes | PASS for read-only mapping; Koin model absent pending Gate 0 GO |
+| Auth / ownership | Live API mix observed; Owner user/guard/bootstrap bindings absent; PR #32 test suite is green but draft | PARTIAL / critical |
+| Market reference | Kraken ticker provider traffic observed; direct XAU/USD, EUR/USD and 30m support absent | PARTIAL |
+| Backup / rollback | D1 Time Travel bookmark retrievable; restore API exists; v63 Worker identified | PARTIAL: no restore drill or Worker rollback rehearsal |
+| Tests / release | PR #32 CI #48727403292 previously passed 390/390; production deployment skipped | PASS for that CI run only |
+| Outcome/Admin | No live Koin outcome/Admin Winrate engine or Koin data tables found | VERIFIED ABSENT |
+
+## Telemetry isolation note
+Account-wide Cloudflare Observability contains multiple Workers. `nexustrade.web.id` belongs to Worker `nexus`, with a separate D1 database, and is not treated as a Biner consumer. All Biner API telemetry conclusions use explicit `cloudflare.script_name=biner` filter. The only Biner workers.dev requests observed were 17 GET `/` requests. Lack of Origin/Referer values means external clients behind the Biner domain cannot be excluded.
+
+## Critical unresolved blockers
+1. Production Owner account, Owner guard and Owner bootstrap bindings are absent.
+2. External clients behind Biner hostname and callers without captured Origin/Referer remain BELUM DIKETAHUI.
+3. CORS preflight 403 and exact Cloudflare edge challenge rule remain unresolved.
+4. Historical same-route screenshot comparison and actual Chromium version remain unavailable; current-state visual review is not a release regression diff.
+5. Operational D1 restore and Worker rollback have not been rehearsed.
+6. Legacy public terms still describe financial wallet/IDR flows; later approved change-control is needed because public pages are frozen during Gate 0.
+7. Koin APIs, round lifecycle, policy, settlement and data schema are absent in production source/schema.
+
+**Change boundary:** only audit reports and public screenshot evidence are changed on `audit/gate0-v11`. No public/auth application source, main, production Worker/version/traffic, D1 schema/data, balances, ledger, rounds, settlements, users, sessions or secrets changed. D1 reads were SELECT-only; `rows_written=0`; `changed_db=false`. No migration, provisioning, restore, rollback or production deployment.
