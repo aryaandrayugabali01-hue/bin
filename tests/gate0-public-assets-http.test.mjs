@@ -47,3 +47,25 @@ test('all 22 embedded production static assets return their expected media type'
     assert.ok(body.byteLength > 0, path);
   }
 });
+
+test('public MOU route returns the documented 404 for a synthetic nonexistent UUID', async t => {
+  if (process.env.GITHUB_ACTIONS !== 'true') {
+    t.skip('read-only production HTTP probe runs only on GitHub Actions');
+    return;
+  }
+
+  const response = await fetch(
+    'https://biner.my.id/mou/00000000-0000-4000-8000-000000000001',
+    {
+      method: 'GET',
+      redirect: 'follow',
+      cache: 'no-store',
+      signal: AbortSignal.timeout(15000)
+    }
+  );
+  assert.equal(response.status, 404);
+  assert.ok(response.headers.get('content-type')?.startsWith('application/json'));
+  const body = await response.json();
+  assert.equal(body.ok, false);
+  assert.equal(body.error?.code, 'MOU_NOT_FOUND');
+});
