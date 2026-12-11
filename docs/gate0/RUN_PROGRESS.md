@@ -507,3 +507,10 @@ Gate 0 remains **NO-GO**. Next: obtain runtime/CI evidence for the new A/B tests
 - `/terms` Browser Rendering API request was rate-limited (HTTP 429 from the inspection API, not the website); prior CI GET smoke already records `/terms` HTTP 200.
 - A legal desktop screenshot was generated but its large binary could not be persisted from the connector response; no new artifact/hash claimed. Existing nine screenshot files remain the accepted stored evidence.
 - Public/auth source and production resources remain unchanged. Gate 0 stays NO-GO; next public work is full static asset and `/mou/:uuid` route coverage plus persisted legal desktop screenshot evidence.
+
+
+## Public MOU route defect confirmed — 2026-12-11T05:38:25.768Z (2026-12-11 12:38:25 Asia/Jakarta)
+
+- Browser Rendering GET of synthetic `https://biner.my.id/mou/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa`: HTTP 404, final URL unchanged, JSON response. No user record or PII was accessed.
+- Main source: `src/index.js:1734` emits `/mou/<id>` as `shareUrl`; `src/ui.js:3369` has no MOU path resolver and defaults non-Admin/Owner paths to User; `src/ui.js:4328` `mouView()` is authenticated list-only. The advertised public share URL is therefore broken in the deployed app.
+- Finding recorded in PUBLIC_BASELINE.md, API_INVENTORY.md and GATE0_DECISION.md. No public/auth source changed. Next: complete public route inventory and decide through the existing change-control gate whether the legacy MOU share path is in or out of final scope.
