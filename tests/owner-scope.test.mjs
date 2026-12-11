@@ -58,8 +58,8 @@ test('Admin retains account, MOU and Koin controls while Member money routes are
   for (const marker of [
     "path === '/api/admin/users'",
     "path === '/api/admin/mous'",
-    "path === '/api/admin/audit'"
-  ]) assert.ok(worker.includes(marker), 'Admin route missing '+marker);
+    /path\s*===\s*'\/api\/admin\/audit'/
+  ]) assert.ok(marker instanceof RegExp ? marker.test(worker) : worker.includes(marker), 'Admin route missing '+String(marker));
   for (const route of [
     '/api/admin/koin/policies','/api/admin/koin/analytics',
     '/api/admin/koin/audit','/api/admin/koin/reconciliation'
