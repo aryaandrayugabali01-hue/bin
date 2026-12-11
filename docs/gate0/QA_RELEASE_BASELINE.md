@@ -222,3 +222,12 @@ PR #31 current head `f01c7bf2e6a7cfff0c2a8165ad7e0d99eb25f4e4` completed GitHub 
 - This confirms the Owner bootstrap runtime regression suite passes on the PR branch. No test count is claimed here because the run summary exposed the job conclusion but not the test output line count.
 - PR #32 remains draft/open/unmerged. No code has reached `main` or production.
 - Production Owner/bootstrap binding names and secret configuration remain unverified; no secret values were read or changed. Gate 0 remains NO-GO.
+
+
+## PR #32 CI and atomic bootstrap validation — 2026-12-11 10:27 WIB
+
+- PR: [#32](https://github.com/aryaandrayugabali01-hue/bin/pull/32), branch `fix/gate0-owner-bootstrap-session`, latest head `b67e0e40551e8824e398fcb1c48760fd35c3dbc2`; draft/open, not merged.
+- CI run [#48706220882](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48706220882) failed at test #24, `owner bootstrap audit stores request context`, because the source assertion expected the previous helper call. The implementation now writes audit metadata within the D1 atomic batch; `tests/audit-context.test.mjs` was updated to assert the request-context serialization and atomic audit SQL.
+- Latest CI run [#48706344813](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48706344813) is in progress; no green result is claimed yet. Production deployment job is not eligible for this pull-request event and remains skipped.
+- A local in-memory SQLite harness validated the exact batch statement sequence for fresh bootstrap, recovery of a guard reserved for the same Member, conflict with another owner's guard, and atomic rollback when audit/session inserts fail. This is not a D1 local or production test.
+- Existing active Worker version and production D1 remain unchanged. No production secrets, users, sessions, roles, schema, balances or ledger were changed.
