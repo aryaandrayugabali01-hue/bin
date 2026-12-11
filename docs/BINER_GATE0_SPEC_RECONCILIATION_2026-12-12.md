@@ -109,7 +109,16 @@ Aturan final yang harus diimplementasikan:
 7. Void bukan outcome ketiga dan tidak dihitung dalam statistik Winrate.
 8. Jika reservation committed tetapi respons hilang, pemulihan harus membaca idempotency/round authoritative terlebih dahulu; tidak boleh melakukan debit atau refund kedua.
 
-Cron satu menit pada kandidat tidak memenuhi SLA 1.000 ms. Pilih mekanisme queue/alarm/retry yang benar-benar didukung runtime Cloudflare, lalu buktikan lewat uji integrasi dan pengamatan waktu; jangan menyatakan DLQ aktif hanya dari nama fungsi atau dokumentasi.
+Cron `* * * * *` pada kandidat dijalankan setiap menit menurut dokumentasi Cloudflare, sehingga tidak memenuhi SLA 1.000 ms. Pemeriksaan `wrangler.jsonc` juga hanya menemukan binding D1 dan Cron; belum ada binding Durable Objects atau Queues.
+
+Dokumentasi Cloudflare saat pemeriksaan menyatakan:
+- Durable Object Alarms dapat dijadwalkan pada presisi millisecond dan memiliki eksekusi at-least-once, tetapi alarm dapat tertunda hingga sekitar satu menit saat maintenance/failover; retry setelah kegagalan dimulai dengan backoff 2 detik dan memiliki batas retry default yang didokumentasikan. Jadi ini kandidat scheduler yang lebih tepat daripada Cron, bukan jaminan SLA 1 detik.
+- Cloudflare Queues mendukung retry dan DLQ setelah batas percobaan konsumen, tetapi `delaySeconds` berupa integer detik (0–86.400), dan pengiriman bersifat at-least-once sehingga consumer harus idempotent. Queue dapat menjadi jalur retry/DLQ, bukan jam expiry millisecond.
+- Desain yang perlu diuji adalah timer per round/shard (misalnya Durable Object Alarm) ditambah persistent pending state dan queue/DLQ untuk retry/reconciliation. Setiap event tetap harus menguji `expiry_timestamp` dari sumber waktu server, lalu menerapkan aturan stale-feed/void jika terlambat atau bukti tick tidak sah. Jangan menganggap scheduled alarm selalu tepat waktu.
+
+Sumber resmi: [Cron Triggers](https://developers.cloudflare.com/workers/configuration/cron-triggers/), [Durable Object Alarms](https://developers.cloudflare.com/durable-objects/api/alarms/), [Queue Retries](https://developers.cloudflare.com/queues/configuration/batching-retries/), [Queue DLQ](https://developers.cloudflare.com/queues/configuration/dead-letter-queues/), [Queue JavaScript API](https://developers.cloudflare.com/queues/configuration/javascript-apis/).
+
+Implementasi queue/alarm belum ditambahkan karena binding/namespace tersebut belum ada pada branch/config saat diperiksa. Pemilihan atau pembuatan resource harus tetap memakai Worker `biner` dan database `biner-db` yang sudah ada; verifikasi izin dan biaya sebelum mengaktifkan resource tambahan.
 
 ## 4. Hasil validasi PR kandidat
 
