@@ -816,3 +816,10 @@ Main `src/index.js` still dispatches these legacy financial/trading operations:
 - `POST /api/admin/trades/:id/settle`: Admin settlement of legacy economic positions using the Admin-supplied `pnlUnits` value.
 
 These handlers are still present on main/production source. The health/config endpoint reports deposit/payout/custody providers NOT_CONFIGURED and `realExecution=false`, but that does not prove the request handlers are disabled. No production POST was issued. The final Member scope forbids active deposit/withdrawal/exchange/payment/checkout/top-up flows and forbids applying Admin Winrate outcomes to economic assets. These legacy endpoints must remain isolated from the new Koin game; their retirement/disable plan is a release blocker to be addressed only after Gate 0 GO and in the approved phase plan.
+
+## Run 9 — active API/source boundary refresh (2026-12-11T22:30:32+07:00)
+
+- Main source `src/index.js` at current main SHA `1f05f2d08072441ac14f5890cfcab4c39efcd66b` has blob SHA `3404333204784e93bfa5aaba4bcc00dd12041dae`. A source scan found no Koin engine import, no `handleKoinApi` call, and no literal `/api/koin/*` route.
+- Main source still contains legacy economic-asset Admin wallet adjustment at the inspected `src/index.js` region 1900–2060: request-supplied `userId` selects a target wallet and the handler writes legacy `wallets`/ `ledger` with idempotency and audit. This is not a Koin allocation API and remains outside the final closed-loop product contract.
+- Main Worker configuration has no Cron trigger. Candidate PR #37 adds a scheduled handler and `* * * * *` trigger, but production Worker schedules are empty and candidate code is not deployed.
+- Complete external-consumer mapping remains BELUM DIKETAHUI where no source/config evidence exists. The live source/deployment facts above do not prove absence of consumers outside the repository.
