@@ -181,6 +181,8 @@ CREATE TABLE IF NOT EXISTS winrate_batches (
   scope TEXT NOT NULL CHECK (scope IN ('GLOBAL','PER_USER')),
   target_user_id TEXT REFERENCES users(id),
   policy_version INTEGER NOT NULL,
+  global_policy_version INTEGER NOT NULL,
+  user_policy_version INTEGER,
   target_bps INTEGER NOT NULL CHECK (target_bps BETWEEN 0 AND 10000),
   batch_size INTEGER NOT NULL CHECK (batch_size BETWEEN 1 AND 10000),
   wins_planned INTEGER NOT NULL CHECK (wins_planned BETWEEN 0 AND batch_size),
@@ -197,7 +199,7 @@ CREATE TABLE IF NOT EXISTS winrate_batches (
   CHECK (wins_remaining + losses_remaining <= batch_size)
 );
 CREATE UNIQUE INDEX IF NOT EXISTS idx_winrate_batches_open_scope
-ON winrate_batches(scope, COALESCE(target_user_id,''), policy_version) WHERE status='OPEN';
+ON winrate_batches(scope, COALESCE(target_user_id,''), global_policy_version, COALESCE(user_policy_version,0)) WHERE status='OPEN';
 
 CREATE TABLE IF NOT EXISTS winrate_batch_events (
   id TEXT PRIMARY KEY,
