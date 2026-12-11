@@ -72,3 +72,48 @@ Current `src/ui.js` maps the nine Koin Member views in `render()` as follows: `h
 `memberKoinHomeView()` displays no Koin balance (dash placeholders), static activity metrics and reference-card placeholders. `memberKoinArenaView()` displays a static dashed SVG, static timeframe spans, local presets and local preview; `memberKoinModalHtml()` explicitly states no round is created/reserved and disables confirm. The four picker symbols are labels only and prices are unavailable. Rounds, log, statistics, Koin bag, profile, notifications and help use empty/placeholder state functions; no Koin fetch/cache/revalidation was found.
 Member `refresh()` still fetches legacy `/api/wallet`, `/api/transactions`, `/api/trading/positions`, `/api/notifications`, `/api/auth/me` and `/api/market` for every user session, then applies market prices to legacy wallet rows. This is not a Koin-specific data hook and is a legacy integration dependency to isolate before functional release.
 Admin Winrate panels are in `src/ui.js` around lines 4181–4190 and remain prototype-only, with disabled save and local preview. No backend API exists in current main. Existing tests verify the static scaffold, not data-driven acceptance.
+
+
+## Artboard/state implementation coverage recheck — 2026-12-11T05:46:54.133Z (2026-12-11 12:46:54 Asia/Jakarta)
+
+### Nine main screens
+| Artboard | Current main source function | Current behavior |
+|---|---|---|
+| 01 Beranda Gim | `memberKoinHomeView()` | Static Koin balance/metric placeholders and recent activity; no Koin fetch. |
+| 02 Arena Tantangan | `memberKoinArenaView()` | Static SVG chart, local symbol/amount/direction state, local preview; no live quote or round API. |
+| 03 Ronde Berjalan | `memberKoinRoundsView()` | Empty state only; no active-round endpoint. |
+| 04 Log Ronde | `memberKoinLogView()` | Local All/Reached/Missed filters; empty state; no round-history endpoint. |
+| 05 Statistik & Performa | `memberKoinStatsView()` | Local Today/7d/30d filters and dash metrics; no statistics endpoint. |
+| 06 Tas Koin | `memberKoinBagView()` | Available/in-use placeholders and empty ledger history; no Koin balance/ledger endpoint; no Top Up control is rendered. |
+| 07 Profil & Keamanan | `memberKoinProfileView()` | Reads `state.user`; account/password link; Devices/Sessions and Verification disabled; logout confirmation. |
+| 08 Notifikasi | `memberKoinNotificationsView()` | Uses legacy authenticated `notificationListHtml(true)` and local All/Round/System filters; no Koin-specific event source. |
+| 09 Pusat Bantuan | `memberKoinHelpView()` | Static non-cash FAQ and local search; no API. |
+
+### Navigation and shared ownership
+- `memberNavTarget()` maps only `home`, `results`, `arena`, `profile` to the four primary tabs; `trade` aliases Arena, `account-settings` aliases Profil, and all other secondary routes return empty active target. `memberKoinHeader()` adds a back control for `contracts`, `profit`, `sim-wallet`, `messages`, `help`.
+- `globalMenu()` is the shared drawer/menu owner; `memberBackControl()`/`memberBack()` own secondary-page back navigation. The current user SPA uses `state.page`, not separate URL routes for the nine post-login screens.
+- CSS is inline/scoped in `src/ui.js` (`BINER Member · Koin internal visual-first` block); tested breakpoints: 360px, 390px, 391–430px and 761px+. Public landing/legal CSS is in separate shared modules.
+- `refresh()` still fetches legacy `/api/wallet`, `/api/transactions`, `/api/trading/positions`, `/api/notifications`, `/api/auth/me` and `/api/market`. The Koin view functions themselves contain no API calls. There is no Koin-specific loading/error/reconnect/cache state; current Koin views render placeholders/empty states.
+
+### Fourteen derived states from authoritative mockups
+| State | Current source coverage |
+|---|---|
+| 10 Drawer Navigasi | `globalMenu()` exists; exact final drawer destinations/visual match still needs screenshot comparison. |
+| 11 Pilih Grafik | `memberKoinModalHtml('picker')` local picker/search exists; no quote/timestamp/stale state. |
+| 12 Pratinjau | `memberKoinModalHtml('preview')` same dialog, direction unset by PRATINJAU. |
+| 13 Konfirmasi Mulai Ronde | Same dialog/button slot; confirm is disabled, no backend request. |
+| 14 Pemrosesan Ronde | NOT IMPLEMENTED. |
+| 15 Ronde Berjalan Aktif | Only empty state in `memberKoinRoundsView()`; active state NOT IMPLEMENTED. |
+| 16 Ronde Selesai | NOT IMPLEMENTED as a result state. |
+| 17 Detail Log Ronde | NOT IMPLEMENTED. |
+| 18 Detail Riwayat Koin | NOT IMPLEMENTED. |
+| 19 Detail Notifikasi | NOT IMPLEMENTED. |
+| 20 Sub-Halaman Profil | Legacy `account-settings` view is linked; final profile subpage/data-session controls are incomplete. |
+| 21 Konfirmasi Keluar | `memberKoinLogoutConfirmHtml()` exists and requires explicit confirmation. |
+| 22 Empty States | `memberKoinEmptyState()` exists; current screens cover several empty states but not all 14 artboard variants. |
+| 23 Top Up Placeholder | No Top Up control rendered in Koin Bag; this is inert and does not open modal/API/ledger. |
+
+### Three Admin Winrate artboards
+Mockups 24 Global, 25 Per User and 26 Audit Log are not implemented as three functional screens. Current `src/ui.js` has a local Winrate prototype and analytics panel; save is disabled, preview changes are local, no Per User user_id override, no audit-log persistence. No matching API exists in `src/index.js`.
+
+`tests/member-koin-ui.test.mjs` contains 10 source-level tests for the nine view functions, primary navigation, non-cash copy, no legacy money labels/API calls inside Koin views, local preview disabled, profile omissions, scoped CSS breakpoints, notification filters and logout confirmation. It does not verify the 14 state interactions, real API data, or Admin Winrate backend. PR #32 CI #48721532940 passed this test file as part of the regression step.
