@@ -254,3 +254,12 @@ PR #31 current head `f01c7bf2e6a7cfff0c2a8165ad7e0d99eb25f4e4` completed GitHub 
 - PR #32 head c81de4bcbf59665c87920cb4b18c1994b7263b39: [run #48713513169](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48713513169) SUCCESS. npm run check and npm test passed **379/379**, 0 failures. Production Worker deployment job SKIPPED.
 - PR #32 compare against main is 7 commits ahead / 0 behind. Changed files are src/index.js, tests/audit-context.test.mjs, tests/owner-bootstrap-runtime.test.mjs and tests/gate0-extended-ownership.test.mjs only. This is an isolated Owner-bootstrap/auth regression candidate plus QA tests; it is not merged or deployed.
 - PR #31 current head is 81f0b2817b06e65c951cbd7496e6364c9459ef5f. Latest run #48713586013 failed validation: 378 tests, 369 passed, 9 failed. The local D1 migration step passed; public HTTP GET smoke job passed; production deployment job SKIPPED. Failures include missing compressed source snapshots, registration fake-D1 expectations, local setup documentation assertions, market-feed independence, User refresh assertions and missing legacy User API markers. This branch also contains the unmerged 0023 Koin migration and Koin source/UI/package changes, so it remains outside Gate 0 and must not be merged/deployed.
+
+
+## Recovery capability metadata — 2026-12-11T11:32:03+07:00
+
+Read-only Cloudflare D1 Time Travel bookmark requests succeeded:
+- Current D1 bookmark: 0000018c-00000000-0000513e-206bb04b24bb628efd2ad723d04d305a.
+- Nearest bookmark at/before 2026-12-10T23:00:00Z: 00000130-00000006-0000513d-c03baa30539221e9744a635fab929e61.
+
+Read-only Worker version inspection confirms previous version 63 (b8707b65-e8ee-405e-8ebd-bbd156706029, created 2026-12-10T18:30:08.132392Z) remains listed, with the same DB/Admin/Google binding names as active version 64. This establishes that a previous version and D1 Time Travel bookmarks are discoverable. It does NOT establish a verified restore or rollback procedure. The Time Travel restore endpoint is a POST operation and was not invoked; no production database restore, Worker rollback or traffic change was attempted. Operational restore/rollback drills remain NOT TESTED.
