@@ -1,3 +1,13 @@
+## Run 11 — production/candidate outcome status — 2026-12-12T00:35:34.387+07:00
+
+- Production main source and D1 were rechecked: no /api/koin/* endpoints, Koin wallet/ledger, round, policy, batch or outcome tables are present. Admin Winrate Global/Per User is not active in production.
+- PR #37 candidate contains Koin engine and policy code but remains unmerged; CI #493 failed 1/329. The failing assertion at tests/koin-runtime-sqlite.test.mjs:182 expects terminal outcome immediately on create while the candidate serializer returns null until due-time settlement. Resolve the test contract before accepting the candidate.
+- PR #37 has four unresolved P2 review findings: maximum-award headroom, backlog sweep limit, Member reconciliation status, and FAQ consistency. No production effect.
+- PR #38 is still draft and its latest observed CI run #470 failed; no passing current run or merge is evidenced.
+- Therefore no production implementation is proven for Global/Per User precedence, PROBABILITY/BATCH_QUOTA, batch isolation, policy version/effective time, immutable round snapshot, global pause, audit trail, server-side terminal outcome, payout factor, once-only settlement or recovery. Candidate source is not production evidence.
+
+---
+
 ## Current execution refresh — 2026-12-11
 
 - Active main/production has no Koin round lifecycle, terminal MENANG/KALAH outcome engine, Global/Per User winrate policy, PROBABILITY/BATCH_QUOTA, precedence/effective time, pause policy, immutable round snapshot, policy audit, payout factor, idempotent Koin settlement, or technical-state recovery. No Admin Winrate backend endpoint or schema is present.
