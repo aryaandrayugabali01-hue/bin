@@ -1,3 +1,17 @@
+## Run 11B — isolated legacy A/B test coverage inspected — 2026-12-12T00:36:59.010+07:00
+
+PR #32 branch fix/gate0-owner-bootstrap-session (not merged/deployed) contains these synthetic tests:
+
+- tests/gate0-account-ownership.test.mjs, blob 7b1e2837eace3177c7b2e75e20856f65f6b05b95: A/B sessions receive only their own wallet rows, transaction/ledger history and position history; profile PATCH ignores a foreign client userId; MOU list is session-scoped and a foreign MOU signing ID returns 404.
+- tests/gate0-member-owner-isolation.test.mjs, blob 97409ad084822fcd4784c22194dde5f97d4cdcdd: A/B wallet, notification, MOU, position and auth-profile isolation; foreign notification/MOU IDs return 404 without writes; foreign user_id query parameters do not change the session owner; profile update binds to the session user.
+- tests/gate0-extended-ownership.test.mjs, blob 38e86f6d5749e1f1bc142b2717dec7bfca9d6e6d: A/B deposits, withdrawals, exchange, ledger and positions; wrong-role tokens are rejected across Admin/Owner route namespaces, including wallet adjustment, Admin settlement and Owner proof/system/admin routes.
+- tests/owner-bootstrap-runtime.test.mjs, blob 076ba9d5771f5b06827b32b818bb3a0dfe928546: Member-session bootstrap, separate Owner cookie, same-member recovery, atomic rollback on audit/session failure, invalid key, wrong cookie, Admin-role rejection, existing Owner guard and dedicated credential mode.
+- tests/owner-scope.test.mjs and tests/owner-admin-management.test.mjs are source/UI contract tests for Owner global monitoring/pause and Admin account lifecycle; they do not replace runtime A/B testing of privileged target mutations.
+
+Coverage boundary: these tests are isolated legacy asset/API fixtures, not production access and not Koin tests. No valid-Admin A/B test was found for body.userId targeting in POST /api/admin/wallet/adjust; the current wrong-role test only proves a Member/Owner cannot invoke the route. No Koin round, Koin ledger, Koin statistics, Koin notification or Admin Winrate target-isolation test exists in this PR. The privileged target matrix and all Koin-specific isolation remain open.
+
+---
+
 ## Run 11 — Admin/Owner target ownership refinement — 2026-12-12T00:35:34.387+07:00
 
 Current main source blobs: src/index.js 3404333204784e93bfa5aaba4bcc00dd12041dae; src/ui.js 69928dc7dc539207d15e042b90d11c15574256d0.
