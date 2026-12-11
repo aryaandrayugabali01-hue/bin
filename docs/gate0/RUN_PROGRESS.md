@@ -677,3 +677,21 @@ Verified the complete audit branch tree: no `baseline/` directory or production 
 
 - `/run-block/assets/list.svg`: HTTP 200, `image/svg+xml`, cache 86400s.
 - Representative live asset classes now verified: brand WebP, coin SVG, hero SVG and Run Block SVG.
+
+
+## Execution run — G0-02 public baseline evidence — 2026-12-11T12:56:50+07:00 (Asia/Jakarta; run start)
+
+- **Task ID:** `G0-02-PUBLIC-BASELINE-SMOKE-AND-CAPTURES`.
+- **Authoritative package:** `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity passed.
+- **Repository:** `aryaandrayugabali01-hue/bin`; main SHA `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`; audit branch before this run `a15a2fb43e4993b894ff63a0a379067fe083af06`.
+- **Evidence commits:** screenshot/smoke bundle `3cb40b907c0e4370065f197be49a84c5693c1226`; documentation refresh commits `d413454d13eac8d0b0e3f955b05cca48fd01609d`, `fc92c25c58dabd0504e31615b1ffc67dd549ac7d`, `edc4437af6bb1f6adfd3d558bb1ac343cabbd973`, `39e02b0ef7f2fd378d44a0ef5b956ebd2f3ed5ec`.
+- **Worker/D1:** `biner`, version 64 `921bb7a3-0e26-43e5-8f6b-85911d1364c7`, 100%; deployment `37de8b00-b381-4313-b99f-d1671c47bffd`; D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- **Evidence persisted:** 9 production screenshot JPEGs and 1 GET-only HTTP smoke result under `docs/gate0/evidence/`; hashes/dimensions recorded in `PUBLIC_BASELINE.md` and `evidence/README.md`.
+- **HTTP evidence:** run #48713586013, job `Read-only production public HTTP baseline`, 16 routes final HTTP 200; artifact SHA-256 `af3f3e01ee47365be41bb2c040942080d6c9a372000f98e6ea2023b9b83ae22e`; extracted text SHA-256 `1e6a2d3a9cfffa1e9c004f56b9da7b3c083ad2d0937a430d27695413bb3276d4`.
+- **Auth/QA:** PR #32 head `c371bce8a1eaa576608c4967524c94bc30dba14f`; CI #48723360803 passed 388/388; local D1 migration/export/restore passed; deploy skipped.
+- **D1 verification:** SELECT-only table/migration/count/role queries; 21 table objects (18 app), 22 migrations, users 4 (1 Admin/3 Member), wallets 18; ledger/positions/deposits/withdrawals/exchanges/idempotency/notifications/owner_guard all 0; `rows_written=0`, `changed_db=false`.
+- **Files changed:** `PUBLIC_BASELINE.md`, `GATE0_BASELINE.md`, `DATABASE_LEDGER_MAP.md`, `AUTH_ISOLATION_AUDIT.md`, `QA_RELEASE_BASELINE.md`, `API_INVENTORY.md`, `GATE0_DECISION.md`, `RUN_PROGRESS.md`, plus evidence images and smoke artifact. No application source files changed.
+- **Tests:** PR #32 CI `npm run check && npm test` passed 388/388; local D1 migration/export/restore passed. PR #31 validation separately failed 9/378; its public GET smoke job passed. Local production HTTP could not be independently queried because container DNS cannot resolve the domain.
+- **Unresolved:** full static-asset status matrix, browser/DPR metadata, legal desktop captures, visual diff, complete API contracts/external consumers, production Owner credentials/account, production restore/rollback drill, direct XAU/USD/EUR/USD/30m Market Reference support.
+- **Production change statement:** public/auth pages NO; main NO; Worker NO; D1 schema/data NO; balances NO; ledger NO; rounds/settlements NO; users/sessions/secrets NO.
+- **Next exact task:** finish G0-02 public static assets and screenshot metadata/visual comparison, then proceed to full API contract inventory. Gate 0 remains NO-GO.
