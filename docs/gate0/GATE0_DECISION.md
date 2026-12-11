@@ -7,7 +7,7 @@
 
 ### Verified current identity
 - Authoritative ZIP: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`, SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
-- Repository main: `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`; audit branch `audit/gate0-v11` head `7197e4e5ca58ddd42db834797c0898003f71718a`.
+- Repository main: `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`; audit branch `audit/gate0-v11` head `b5daf4e69da18ed5119258f9338e1ba6891167a5`.
 - Worker `biner`: active version 64 `921bb7a3-0e26-43e5-8f6b-85911d1364c7`, 100% traffic; existing D1 binding `DB` -> `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
 - Production D1: 22 applied migrations, 18 application tables; 4 active users (1 Admin, 3 Member, 0 Owner); 18 legacy wallet rows all zero; ledger, positions, deposits, withdrawals, exchanges, idempotency and MOU records all zero. SELECT metadata confirms `rows_written=0`, `changed_db=false`.
 
@@ -15,7 +15,7 @@
 | Area | Current evidence | Status |
 |---|---|---|
 | Package precedence / repo / Worker / D1 identity | Exact ZIP SHA, main SHA, Worker v64/100%, D1 binding/UUID verified | PASS |
-| Public routes | 10 live page/auth/manifest routes return 200; synthetic MOU 404 is expected with zero MOU rows | PARTIAL |
+| Public routes | 11 live page/auth/manifest routes return 200; synthetic MOU 404 is expected with zero MOU rows | PARTIAL |
 | Public assets / screenshots / visual comparison | 22 asset paths mapped; favicon/asset status incomplete; no production screenshots persisted in audit branch; SHA-256/viewport/DPR/browser visual diff absent | NO-GO |
 | Nine Member screens | All nine view functions mapped; Koin views mostly placeholders | PARTIAL |
 | Fourteen derived states / three Admin Winrate screens | State-by-state map exists; states 14–19 incomplete; Admin Global/Per User/Audit Log remain local prototype | NO-GO for functional acceptance |
