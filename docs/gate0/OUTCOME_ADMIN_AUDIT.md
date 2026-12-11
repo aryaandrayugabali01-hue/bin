@@ -95,3 +95,44 @@ Current main retains manual IDR deposit/withdrawal and asset exchange mutation e
 Current main `src/index.js` contains no server-side Koin outcome/policy route or Koin round settlement engine. `src/ui.js` contains the Admin Winrate prototype in `adminStage1Panels()` and local-only `updateWinratePreview()`. The Save action is disabled, the preview states it is local and not saved/applied, and the Winrate panel contains no API call. The analytics and audit-history rows are fixed fixture content. There is no Global/Per User policy resolver, precedence, effective-time scheduler, server-side probability or isolated batch quota, policy version/snapshot, immutable round policy, Koin audit persistence, pause enforcement for Koin rounds, or technical-state recovery.
 
 The legacy `system_control` pause is an application-wide legacy control; it is not the required Admin Winrate GLOBAL pause policy. Legacy Admin settlement and wallet operations remain attached to the old asset/position model and are not Koin settlement. This is source absence verified on current main, not a claim that the product engine works.
+
+
+## Non-production Koin candidate branches audit — 2026-12-11T15:37:07+07:00
+
+The active production source and `main` still have no Koin engine, Admin Winrate resolver, or applied Koin migration. However, three unmerged PR branches contain competing implementations. These are **candidate code, not active production evidence**.
+
+| PR | Branch / head | Migration 0023 | CI evidence | Current status |
+|---|---|---|---|---|
+| [#33](https://github.com/aryaandrayugabali01-hue/bin/pull/33) | `codex/biner-koin-backend-winrate` / `1a7fb3f87b0c05ef2f3b22315825dc3087c83c63` | `0023_koin_core.sql` | D1-local migration passed; `npm run check` passed; test suite 381 passed / 1 failed in run `48701289831` | Open, unmerged |
+| [#34](https://github.com/aryaandrayugabali01-hue/bin/pull/34) | `feature/koin-engine-admin-winrate-v1.1` / `dd44adad2dea7ecca7c3e41296d7793de3788062` | `0023_koin_engine.sql` | `npm run check` failed at `src/index.js:917` with `SyntaxError: Invalid regular expression flags`; D1-local migration/integration steps skipped in run `48712910123` | Open, unmerged |
+| [#35](https://github.com/aryaandrayugabali01-hue/bin/pull/35) | `feature/koin-engine-winrate-v1` / `f1c03b5c1b315eda12dc8a502beaaa8d27e98163` | `0023_koin_engine_winrate.sql` | D1-local migration passed and `npm run check` passed; `npm test` 162 passed / 29 failed in run `48740916100` | Open, draft, unmerged |
+
+All three PRs target `main` at `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`. They assign different tables, column contracts and endpoint names to migration number 0023. They are mutually incompatible as-is; only one canonical migration sequence/API contract can be accepted after Gate 0 GO. None has been deployed or applied to production.
+
+### Candidate #33 — strongest current recovery shape, incomplete acceptance
+Verified source:
+- `src/koin-engine.js` blob `f4e...` (branch source inspected); migration `migrations/0023_koin_core.sql` blob `f56bd11465e71bd69974c69dad7f8b539237c5d3`.
+- Uses integer cents, ROUND_UP, cryptographic random selection, Global/Per User resolution, Probability and randomized Batch Quota, immutable policy/batch/round/ledger triggers, idempotency, and `RECONCILIATION_REQUIRED` round state.
+- Per User inherits Global mode/batch and cannot bypass Global pause. Outcome is assigned server-side and hidden from the Member response until settlement.
+- Gaps found in source: `koin_batches` has target, batch size, assignments JSON and assigned count but no explicit persisted rounding-remainder field; Per User target lookup checks role/status but does not check `is_verified=1`; round symbol validation accepts a generic symbol pattern instead of the final four-symbol allowlist. Member UI test still asserts round-start actions are disabled/local preview only.
+- CI failure is specifically `tests/admin-navigation.test.mjs:19-21`: `APP_HTML.includes("$$('[data-admin-panel]').forEach(")` is false. The full suite is not green.
+
+### Candidate #34 — stronger product-boundary metadata, syntax blocked
+Verified source:
+- `src/koin-engine.js` blob `2d522e5e98eb0937031459d625c44bc5542c070c`; migration `migrations/0023_koin_engine.sql` blob `15fd14f18059c40dbc26c82b421bc23d6a193d89`.
+- Schema includes explicit batch `win_quota`, `rounding_remainder`, `assigned_count`, `wins_assigned`, and OPEN/COMPLETE status; fixed four-symbol CHECK; verified Per User target checks; Owner-only verified-account allocation; immutable policy/round/batch snapshots and append-only ledger.
+- D1-local integration test source covers A/B round ownership, unverified target rejection, idempotent allocation/round/settlement, policy snapshot immutability, independent Global/Per User batches, 55% × 10 remainder persistence, partial batches, Global pause and legacy-route isolation. The workflow did not reach these tests.
+- Critical blocker: `src/index.js:917` contains an over-escaped regex literal and fails Node syntax validation. The migration and integration tests were skipped in the failing job.
+- Schema round status is only ACTIVE/SETTLED; no explicit persisted `RECONCILIATION_REQUIRED` status or manual ledger repair endpoint was evidenced. Recovery currently retries due ACTIVE rounds; handling of a permanently inconsistent settlement remains to be proven.
+
+### Candidate #35 — latest branch, UI module-load regression
+Verified source:
+- `src/koin-engine.js` blob `d123943825412f3751e46fc0a31d06e3d0fb13be`; migration `migrations/0023_koin_engine_winrate.sql` blob `3c34e02fcd338e2c505d3e34cd9c9cb0ce82135d`.
+- Uses integer minor units, Global/Per User policy versions, immutable policy/round/ledger triggers, randomized batch quotas, idempotency and `RECONCILIATION_REQUIRED` state. Migration applied successfully to isolated local D1 in CI.
+- Gaps found in source/schema: no persisted `rounding_remainder` field; no verified-user condition was found in the Koin policy/provisioning module; provisioning is Admin-controlled and no Owner Koin endpoint exists in this branch; legacy financial routes remain in place; no fixed four-symbol server allowlist was evidenced in the inspected Koin module.
+- CI source check passed, but test module import fails at `src/ui.js:4287` with `ReferenceError: globalPolicy is not defined`. This causes 29 test failures (162 passed / 29 failed); the UI is not release-ready.
+
+### Active outcome conclusion
+- In `main` and production Worker v64: no active Koin outcome engine, no Admin Global/Per User policy, no batch resolver, no policy snapshot or Koin settlement.
+- In non-production branches: implementations exist, but none passes full CI and none is an accepted canonical source. Their schema/API differences and the conflicting migration 0023 are a critical release-design risk.
+- No branch was merged, no migration was applied to production, and no production Worker/D1 data was changed.
