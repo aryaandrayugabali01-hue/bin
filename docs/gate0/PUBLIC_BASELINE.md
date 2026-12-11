@@ -14,7 +14,7 @@
 | `/terms` | `renderLegalPage('terms')` | **200** | Live Browser Rendering content: title `Syarat dan Ketentuan | BINER`; 19,794 HTML characters at 1440×1000. |
 | `/terms-of-service` | Alias to terms page | **200** | Live Browser Rendering content: title `Syarat dan Ketentuan | BINER`; 19,794 HTML characters at 1440×1000. Chrome 152 desktop/mobile screenshots stored below. |
 | `/mou/:uuid` | Reads MOU by UUID and renders public signature/status view | BELUM DIKETAHUI | Tokenized document route; response sets noindex/nofollow. |
-| `/manifest.webmanifest` | Returns application manifest | BELUM DIKETAHUI | |
+| `/manifest.webmanifest` | Returns application manifest | **200** | Live Browser Rendering content returned the Biner web manifest (`name=Biner`, `short_name=BINER`, `start_url=/`, `display=standalone`). |
 | `/favicon.svg` | Redirects to BINER favicon WebP | BELUM DIKETAHUI | |
 | `/admin/login` | Serves shared application shell; Admin auth UI is client-rendered | BELUM DIKETAHUI | Authentication surface; preserve. |
 | `/owner/login` | Serves shared application shell; Owner auth UI is client-rendered | BELUM DIKETAHUI | Authentication surface; preserve. |
@@ -595,3 +595,5 @@ Fresh Browser Rendering content verification for `https://biner.my.id/index.html
 Fresh Browser Rendering content verification for `https://biner.my.id/privacy` returned HTTP 200 with title `Kebijakan Privasi | BINER` and 19,368 HTML characters. This confirms the short privacy route and its `/privacy-policy` alias return the same live legal page.
 
 Fresh Browser Rendering content verification for `https://biner.my.id/terms` returned HTTP 200 with title `Syarat dan Ketentuan | BINER` and 19,794 HTML characters. This confirms the short Terms route and its `/terms-of-service` alias return the same live legal page.
+
+Fresh Browser Rendering content verification for `https://biner.my.id/manifest.webmanifest` returned HTTP 200 and the expected Biner manifest payload. The endpoint wrapper returned 390 characters of rendered JSON content; response content-type metadata was not exposed by this Browser Rendering call.
