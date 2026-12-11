@@ -676,3 +676,12 @@ The CI script restored the exported SQL into an isolated in-memory SQLite databa
 - Cloudflare lists Worker version 65 at 100% traffic and prior version 64 as an available historical version. This establishes a prior version record, not a rehearsed rollback.
 - D1 Time Travel returned a current bookmark. This establishes bookmark availability only; no restore drill was performed against production or a remote QA database. Local SQLite restore evidence does not substitute for a Cloudflare D1 restore drill.
 - No production Worker deployment, D1 restore, rollback, migration, or data mutation was performed.
+
+## Run 14 — Admin target-role QA and CI (2026-12-12T04:29:12+07:00)
+
+- PR #40 current-main QA branch head: `daddc68a97825d872f3eed6a74a0cb451fd888f6`; GitHub Actions run #534 (`48879634418`) completed successfully.
+- Validation executed `npm run check && npm test`: 396 tests, 396 passed, 0 failed. The new SQLite-backed target-role regression covers Admin/Owner rejection, Member success, and role-change race protection. The legacy idempotency batch-failure test also passes with the updated synthetic target lookup.
+- CI applied all 22 existing migrations to isolated local D1, exported the local D1 database, restored it into isolated SQLite, and verified 19 application/migration tables, 22 migrations and 0 foreign-key violations.
+- Existing Worker production deployment job was skipped because the candidate is not on `main`. PR #40 remains draft/open/unmerged. This CI result is not production acceptance.
+- Initial CI #531 on the first test harness revision failed 4 tests because the synthetic SQLite schema omitted `system_control` and the legacy idempotency fixture did not recognize the new target lookup. Both test harness defects were corrected; final CI #534 is green.
+- Remote/isolated Cloudflare D1 restore and Worker rollback drills remain unverified. No production Worker deployment, D1 restore, migration, secret mutation, account provisioning or balance/ledger/round/settlement change occurred.
