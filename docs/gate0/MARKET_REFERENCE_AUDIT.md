@@ -1,3 +1,15 @@
+## Run 11 — current market source mapping — 2026-12-12T00:35:34.387+07:00
+
+Current main market source: src/market-data.js blob d6913319fcdf4268022f8ef6cee02b157f24fc43.
+
+- Provider code uses Kraken OHLC/depth/ticker endpoints (lines 135-139, 219), Binance Spot hosts data-api.binance.vision and api.binance.com (lines 57, 250), and CoinGecko simple-price fallback (line 281).
+- Source maps GOLD to PAXGUSDT / PAXGUSD as a PAX Gold proxy (lines 56, 135-139). REQUIRED_MARKET_BASES at line 183 is PAXG, BTC, ETH, BNB, SOL, XRP; there is no direct XAU/USD or EUR/USD mapping in this source. The new required visual symbols BTC/USDT, ETH/USDT, XAU/USD, EUR/USD therefore are not implemented as the specified exact reference set on production main.
+- Existing active-v65 public smoke evidence returned GET /api/market HTTP 200, source Kraken, live=true and stale=false, but this is a legacy multi-asset ticker snapshot, not proof of the required four-symbol/timeframe contract.
+- The new Member scope must keep Market Reference visual-only. Current legacy market feed is coupled to existing trading surfaces; no Koin outcome engine is present on main and no outcome should be inferred from these prices.
+- Required-symbol mapping, 1m/5m/15m/30m/1H completeness, provider timestamp/freshness thresholds, stale/error fallback and disconnect recovery remain PARTIAL / BELUM DIKETAHUI.
+
+---
+
 ## Current execution refresh — 2026-12-11
 
 - Main `src/market-data.js` is the legacy market service. Provider fallback uses Kraken/Binance/CoinGecko; ticker cache TTL is 5 seconds and stale fallback is 60 seconds. The timestamp exposed by the service is server fetch/cache time; a provider-source timestamp/freshness contract for each symbol is not established.
