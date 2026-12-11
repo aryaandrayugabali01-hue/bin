@@ -805,3 +805,14 @@ Verified the complete audit branch tree: no `baseline/` directory or production 
 - **Result:** no new screenshot file, SHA-256 or visual diff is claimed. `PUBLIC_BASELINE.md` records the exact blocker and existing evidence.
 - **Production change statement:** no public/auth page source, main, Worker, D1, balances, ledger, rounds, settlements, users or secrets changed. Screenshot requests were read-only.
 - **Next exact task:** resume public desktop capture after Browser Rendering rate limit clears; if image transfer remains truncated, continue the endpoint-by-endpoint API and public route evidence without marking the screenshot criterion complete. Gate 0 remains NO-GO.
+
+
+## Execution run — G0-02 fixed desktop terms capture persisted — 2026-12-11T13:50:21+07:00
+
+- **Task ID:** `G0-02-TERMS-DESKTOP-CAPTURE`.
+- **Authoritative archive:** reopened exact Library ZIP; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+- **Live route:** `/terms-of-service` returned HTTP 200 in Cloudflare Browser Rendering; title `Syarat dan Ketentuan | BINER`, final URL unchanged.
+- **Screenshot stored:** `docs/gate0/evidence/public/terms-desktop-1440.jpeg`; actual 1440×1000 px, 96,765 bytes; requested viewport 1440×1000 CSS px, DPR 1, Chrome 131 UA override; SHA-256 `b6c459d049cf35a8711e465cfa6655e55f0d57a438b3233eb4b25adbd0b09910`.
+- **Browser version:** underlying Chromium binary/build number remains BELUM DIKETAHUI.
+- **Commit boundary:** audit-only evidence/documentation commit; no app source change, no deployment.
+- **Next task:** capture root/home page at identical desktop settings, then perform same-viewport visual comparison. Continue remaining API external-consumer/error-path inventory independently. Gate 0 remains NO-GO.

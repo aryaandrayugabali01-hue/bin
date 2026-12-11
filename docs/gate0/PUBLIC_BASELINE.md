@@ -446,3 +446,15 @@ The Cloudflare Browser Rendering screenshot endpoint was rechecked using the doc
 - Default backend viewport capture at JPEG quality 1 was also truncated at the 6,000-token response limit; a subsequent attempt received HTTP 429 rate limit (Ray `a6826ea00d9cb098-IAD`).
 
 No complete image bytes were available to calculate SHA-256 or persist a new screenshot. No screenshot artifact or visual-diff result is claimed. Existing nine public/auth captures, privacy desktop capture and MOU diagnostic remain the only persisted screenshot evidence. Terms desktop and a matching recaptured home desktop remain open; this is a Browser Rendering response/transfer limitation, not a production route failure.
+
+
+## Fixed desktop capture — terms of service — 2026-12-11T13:50:21+07:00
+
+- **Task ID:** `G0-02-TERMS-DESKTOP-CAPTURE`.
+- **Live HTTP:** Cloudflare Browser Rendering verified `https://biner.my.id/terms-of-service` returned HTTP 200; title `Syarat dan Ketentuan | BINER`; final URL unchanged.
+- **Evidence file:** `docs/gate0/evidence/public/terms-desktop-1440.jpeg`.
+- **Capture settings:** requested viewport 1440×1000 CSS px; DPR 1; desktop; User-Agent override Chrome 131.0.0.0; viewport capture (not full-page); JPEG quality 45.
+- **Actual capture:** 1440×1000 px; 96,765 bytes; SHA-256 `b6c459d049cf35a8711e465cfa6655e55f0d57a438b3233eb4b25adbd0b09910`.
+- **Browser metadata caveat:** User-Agent is the explicit request override, not verification of the underlying Chromium build. Actual browser binary version remains BELUM DIKETAHUI.
+- **Production change statement:** read-only browser requests; no public/auth source, main, Worker, D1, balances, ledger, rounds, settlements, users, sessions or secrets changed.
+- **Next exact item:** capture `/` using the same 1440×1000 / DPR 1 / User-Agent settings and compare the same-viewport captures. Gate 0 remains NO-GO.
