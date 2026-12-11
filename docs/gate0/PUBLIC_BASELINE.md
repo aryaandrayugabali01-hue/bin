@@ -411,3 +411,17 @@ CI run [#48725845900](https://github.com/aryaandrayugabali01-hue/bin/actions/run
 | `/run-block/assets/list.svg` | `image/svg+xml` | HTTP 200, non-empty body |
 
 This closes the complete 22-path static-asset GET status matrix for the current main source map. `/mou/:uuid`, browser build/DPR metadata, legal desktop capture and paired visual diff remain open. The test exists only on PR #32 and is not deployed.
+
+## MOU public route browser verification — 2026-12-11T06:13:17Z (13:13:17 Asia/Jakarta)
+
+Source: `src/index.js:2043-2075`. The public `/mou/:uuid` handler validates a UUID, reads `mou_documents`, returns `404 MOU_NOT_FOUND` when no document exists, renders a page only for `PENDING_SIGNATURE` or `SIGNED`, and returns 410 for other terminal document states.
+
+Fresh production D1 SELECT: `SELECT COUNT(*) AS count FROM mou_documents` returned **0**. No valid production MOU record exists for a positive-path capture.
+
+Cloudflare Browser Rendering `content` request against synthetic UUID `00000000-0000-4000-8000-000000000001` returned **HTTP 404** with JSON code `MOU_NOT_FOUND`. Response metadata: `content-type: application/json; charset=utf-8`; `cf-ray: a68257ae8f884e9b-PHL`; `server: cloudflare`; `server-timing: cfEdge;dur=34,cfOrigin;dur=0,cfWorker;dur=295`; `cache-control: no-store`. The non-zero Worker timing and zero origin timing confirm this response reached the deployed Worker handler.
+
+A Node `fetch` probe from GitHub Actions returned HTTP 403 with Cloudflare `Just a moment...` challenge HTML (`cf-ray: a682577dec102e2d-DFW`). Zone settings read-only: `browser_check=on`, `security_level=medium`; no Access apps or User-Agent rules were present; the only zone rate-limit rule targets leaked-password checks. This is consistent with a non-browser edge challenge, not the application MOU response. Exact challenge rule/event remains BELUM DIKETAHUI; no security setting was changed.
+
+Diagnostic screenshot: `evidence/public/mou-not-found-browser-980x2121.jpeg`, 20,890 bytes, SHA-256 `e5f82ec21dfa5e4f6be85514ac28109fcfa6d9fdd4f3780369ba76a96a25c741`. The request asked for 390×844 mobile emulation, but the JSON error wrapper rendered at 980×2121 because it has no viewport meta; this is retained as a diagnostic capture, **not** a 390px visual baseline.
+
+PR #32's Node-based MOU test was removed after it reproduced the Cloudflare challenge rather than the application response. The subsequent CI run #48726702692 passed 389/389; the Browser Rendering result above is the valid browser-based negative-path evidence. Positive MOU rendering remains unverified because production contains zero MOU rows.
