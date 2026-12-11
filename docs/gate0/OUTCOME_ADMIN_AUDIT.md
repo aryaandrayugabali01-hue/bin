@@ -254,3 +254,11 @@ The candidate test mismatch already recorded in Run 9 remains separate: tests/ko
 Earlier review threads for migration-before-deploy, summary query count, response wrapping, batch identity, idempotent default effective time, and cumulative provisioning cap are marked resolved by the PR author. Resolution status alone is not test evidence.
 
 Production main still has no Koin engine import, no handleKoinApi, no /api/koin/* route, and no Cron trigger. Cloudflare confirms no production schedule. These candidate findings do not describe deployed behavior; they are blockers to accepting the candidate. No candidate source/test or production code was changed in this run.
+
+
+## Run 12 — current candidate outcome/UI blockers
+
+- PR #37 candidate head a7a32292f2bcdb012bf745632fc7e2a26e202a83; CI #493 remains 328/329. The early-outcome assertion is a test-contract mismatch: an ACTIVE round must return outcome: null until due-time settlement, not reveal planned_outcome at creation.
+- Four unresolved P2 review findings remain on PR #37: (1) cron scan caps at 100 overdue rounds per minute and can accumulate backlog; (2) RECONCILIATION_REQUIRED is presented as BERJALAN and can be hidden from active/history filters; (3) Help FAQ says the feature is unavailable after server-backed round flow is added; (4) admission does not reserve maximum-win payout headroom, risking a reconciliation hold on settlement.
+- PR #38 candidate CI #470 fails three obsolete UI assertions. Source-level final-spec gaps remain: exact non-cash disclosure absent; separate stage-picker modal path remains; Help FAQ availability text is stale. The API-confirm handler uses a single idempotency-keyed POST, but this does not cure the missing disclosure/sheet acceptance.
+- Production main still has no Koin engine, policy, batch, round, outcome or settlement route. Candidate branches are not deployment evidence. Gate 0 remains NO-GO.
