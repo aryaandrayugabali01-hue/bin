@@ -339,3 +339,8 @@ Actual D1/source audit confirms materialized `wallets` balance (8-decimal units)
 ## Account provisioning/credential gap — 2026-12-11T05:45:56.225Z (2026-12-11 12:45:56 Asia/Jakarta)
 
 Current registration creates legacy asset-wallet rows and does not validate invite codes; password change requires the old password and there is no password-reset endpoint. The final package leaves per-player provisioning and initial Koin allocation to be determined from the existing system after Gate 0, so no new provisioning/reset flow is assumed. Current production has 3 active Members/3 sessions but they are not proven to be final player accounts. Owner credentials/bootstrap remain unconfigured. Gate 0 remains NO-GO.
+
+
+## Frontend acceptance gap update — 2026-12-11T05:46:54.133Z (2026-12-11 12:46:54 Asia/Jakarta)
+
+Nine Koin screen functions exist, but they are mostly static placeholders; only local Arena picker/preview, filters, logout confirmation and empty states are interactive. No Koin API/cache/loading/error/recovery exists. Derived states 14, active 15, result 16, details 17–19 are absent; profile state 20 uses legacy settings; Top Up state 23 is not rendered. Three Admin Winrate artboards are not functional; current local prototype has disabled save and no Global/Per User persistence/audit log. Ten source-level UI tests pass but do not establish end-to-end acceptance. Gate 0 remains NO-GO.
