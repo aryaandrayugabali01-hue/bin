@@ -168,3 +168,8 @@ New evidence this execution:
 PR #31's first new A/B test run (#344) was **383/384**, with one assertion-only failure because `/api/transactions` combines position-derived and ledger-derived records. The actual result contained only the signed-in account's own position and ledger entries. The expected result was corrected in commit `e75a44d44501e1c1415d052e1bdb2ad1562039c3`; the follow-up CI result is not yet available. The A/B matrix therefore stays **PARTIAL / PENDING**, and does not qualify as a Gate 0 PASS.
 
 The earlier PR #31 run #343 remains a clean result for the pre-A/B commit: 379/379 tests passed, the existing migration chain applied to isolated local D1, and the production deploy job was skipped.
+
+
+## Updated A/B evidence — 2026-12-11T07:35:11+07:00
+
+PR #31 run #346 passed 384/384 tests after correcting the transaction-history fixture expectation. The local migration chain also passed on isolated D1 and production deployment was skipped. The added synthetic A/B suite passes wallet, transaction/ledger, positions, profile and MOU ownership; notification A/B remains covered by the existing suite. This upgrades the tested legacy resource slice to PASS in QA fixtures, while the overall ownership criterion remains PARTIAL because Koin rounds, Koin ledger, statistics, policy visibility and live production A/B checks are not available.
