@@ -75,8 +75,10 @@ const admin = { id:'admin', role:'admin', status:'ACTIVE' };
 const userA = { id:'user-a', role:'user', status:'ACTIVE' };
 const userB = { id:'user-b', role:'user', status:'ACTIVE' };
 
-async function createPolicy(db, env, body) {
-  return call(handleKoinAdmin, request('/api/admin/koin/winrate','POST',body), env, admin, '/api/admin/koin/winrate');
+let policyRequestSequence = 0;
+async function createPolicy(db, env, body, key) {
+  const idempotencyKey = key || 'policy-runtime-test-' + String(++policyRequestSequence).padStart(8,'0');
+  return call(handleKoinAdmin, request('/api/admin/koin/winrate','POST',body,idempotencyKey), env, admin, '/api/admin/koin/winrate');
 }
 async function provision(db, env, userId, amount, key) {
   return call(handleKoinAdmin, request('/api/admin/koin/provision','POST',{userId,amount,reason:'Alokasi uji invariant'},key), env, admin, '/api/admin/koin/provision');
@@ -109,6 +111,38 @@ test('runtime: provisioning is zero-seeded, idempotent and isolated from legacy 
     assert.throws(() => db.raw.prepare('DELETE FROM koin_ledger WHERE user_id=?').run('user-a'),/KOIN_LEDGER_APPEND_ONLY/);
     const legacy = db.raw.prepare('SELECT COUNT(*) AS count FROM sqlite_master WHERE type=? AND name=?').get('table','wallets');
     assert.equal(legacy.count,0);
+  } finally { db.close(); }
+});
+
+test('runtime: Admin policy writes are idempotent and Per User inherits the Global schedule', async () => {
+  const db = new FakeD1();
+  try {
+    insertUser(db,'admin','admin'); insertUser(db,'user-a');
+    const env={DB:db};
+    const globalBody={scope:'GLOBAL',targetWinrate:'60',distributionMode:'PROBABILITY',status:'ACTIVE',reason:'Policy global idempotency test'};
+    const key='policy-save-idempotency-000001';
+    const first=await createPolicy(db,env,globalBody,key);
+    assert.equal(first.status,201);
+    const replay=await createPolicy(db,env,globalBody,key);
+    assert.equal(replay.status,200);
+    assert.equal(replay.body.replayed,true);
+    assert.equal(replay.body.policy.id,first.body.policy.id);
+    const conflict=await createPolicy(db,env,{...globalBody,targetWinrate:'61'},key);
+    assert.equal(conflict.status,409);
+    assert.equal(db.raw.prepare("SELECT COUNT(*) AS total FROM koin_policy_versions WHERE scope='GLOBAL'").get().total,1);
+    assert.equal(db.raw.prepare('SELECT COUNT(*) AS total FROM koin_policy_audit').get().total,1);
+
+    const perUser=await createPolicy(db,env,{
+      scope:'PER_USER',targetUserId:'user-a',targetWinrate:'75',status:'ACTIVE',
+      effectiveAt:'2027-01-01T00:00:00.000Z',expiresAt:'2027-02-01T00:00:00.000Z',
+      reason:'Override inherits Global schedule'
+    });
+    assert.equal(perUser.status,201);
+    const saved=db.raw.prepare("SELECT effective_at,expires_at,distribution_mode,batch_size FROM koin_policy_versions WHERE scope='PER_USER' AND target_user_id='user-a'").get();
+    assert.equal(saved.effective_at,perUser.body.policy.createdAt);
+    assert.equal(saved.expires_at,null);
+    assert.equal(saved.distribution_mode,null);
+    assert.equal(saved.batch_size,null);
   } finally { db.close(); }
 });
 
