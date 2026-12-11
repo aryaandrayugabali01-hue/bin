@@ -551,3 +551,17 @@ Database: existing biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485, reached 
 - Every query was a single read-only SELECT. D1 Studio metadata reports rowsWritten=0; no data/schema changes were performed. Record changed_db=false.
 - This confirms the existing legacy wallet/ledger model remains the only production balance model. No Koin account, Koin balance, Koin ledger, reservation, round, Winrate policy, batch, immutable snapshot or settlement-recovery schema exists on production.
 - No production migration, DDL/DML, provisioning, balance mutation, ledger mutation, round/settlement mutation, export/restore or backup restore was executed.
+
+## Run 17B — live D1 key, foreign-key and idempotency structure (2026-12-12T06:26:57+07:00)
+
+Read-only PRAGMA evidence from the existing production D1:
+
+- wallets primary key is the composite (user_id, asset); available_units and locked_units are INTEGER columns.
+- ledger has primary key id and a separate unique index on (user_id, idempotency_key). Its user_id foreign key references users.id with NO ACTION on delete. available_delta and locked_delta are INTEGER columns.
+- sessions uses token_hash as primary key; user_id references users.id with ON DELETE CASCADE; expires_at is TEXT.
+- idempotency_requests primary key is (user_id, operation, idempotency_key); user_id references users.id. The row contains request_hash, PROCESSING/COMPLETED status, response_json and timestamps.
+- owner_guard singleton_id is INTEGER PRIMARY KEY; owner_user_id is a required TEXT foreign key to users.id with NO ACTION on delete. The table has no additional secondary index. The primary key permits at most one guard row; current aggregate count remains zero.
+- positions.user_id references users.id with NO ACTION on delete.
+- system_control uses singleton_id INTEGER PRIMARY KEY, is_paused INTEGER default 0, reason, updated_by and updated_at.
+- All PRAGMA calls were read-only. D1 metadata reported rowsWritten=0; changed_db=false. No row values, session tokens, credential hashes or personal account records were retrieved.
+- These are legacy asset-wallet constraints, not a Koin ledger contract. They do not establish Koin integer-cent scale, reservation, settlement, policy snapshot or technical recovery semantics.
