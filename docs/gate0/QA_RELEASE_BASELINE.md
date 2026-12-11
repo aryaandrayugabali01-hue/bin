@@ -1,3 +1,16 @@
+## Current execution refresh — 2026-12-11
+
+- Main CI run #432 on `e11a6a5e5370b452828a695d638af722f05c9adf` completed successfully and deployed existing Worker version 65. Current main head `1f05f2d08072441ac14f5890cfcab4c39efcd66b` is a documentation-only checkpoint.
+- Existing PR #32 run #426 passed: source pack, dependency install, local D1 migrations, export/restore into isolated SQLite, and `npm run check && npm test` all passed. The restore assertion found 19 tables, 22 migrations, and zero foreign-key violations. Its production Worker deploy job was skipped.
+- PR #32 includes read-only production checks for 22 static assets (HTTP 200 + expected media types) and CORS preflight (no ACAO header), plus synthetic A/B ownership and Owner bootstrap runtime tests. This is evidence for legacy surfaces only, not Koin.
+- Current open Koin proposals remain divergent: PR #33/#34/#35/#37 latest runs failed; PR #38 run #448 passed while run #450 was in progress at last check. PR #32 is draft/mergeable; no PR was merged during this run.
+- Package scripts include `npm run check`, `npm test`, `npm run db:local`, and source packaging. No dedicated lint/typecheck script is defined. Production rollback target is previous Worker version 64; no rollback was executed. D1 Time Travel bookmark is available; production restore was not run.
+- Browser Rendering recheck returned HTTP 200 for `/`; subsequent requests were rate-limited (429). Existing route smoke and screenshot artifacts are retained; the complete v65 route/screenshot refresh remains partial.
+- No production Worker deployment, D1 mutation/migration, user provisioning, balance/ledger/round/settlement change, or secret write occurred.
+
+
+---
+
 # QA and Release Baseline
 
 ## Source scripts
