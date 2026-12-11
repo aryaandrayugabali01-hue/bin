@@ -23,7 +23,7 @@ test('Authenticated Member is routed to the nine Koin-mode screens', () => {
   }
 });
 
-test('Koin Member screens do not render legacy IDR, trading or sample-balance content', () => {
+test('Koin Member pages read live wallet, rounds, ledger and effective Winrate without mixing legacy money services', () => {
   const names = [
     ['home','function memberKoinHomeView(){','function memberKoinArenaView(){'],
     ['arena','function memberKoinArenaView(){','function memberKoinModalHtml(kind){'],
@@ -36,14 +36,16 @@ test('Koin Member screens do not render legacy IDR, trading or sample-balance co
   ];
   for (const [name,start,end] of names) {
     const page=blockBetween(ui,start,end);
-    assert.doesNotMatch(page,/DATA CONTOH|IDR|Rp\s*\d|Rise\s*\/\s*Fall|Winrate|Payout|Top\s*Up|Deposit|Penarikan/i,name+' must not show legacy financial simulator labels');
-    assert.doesNotMatch(page,/\bapi\s*\(/,name+' must not call production APIs');
+    assert.doesNotMatch(page,/DATA CONTOH|IDR|Rp\s*\d|Rise\s*\/\s*Fall|Payout|Top\s*Up|Deposit|Penarikan/i,name+' must not show legacy financial simulator labels');
+    assert.doesNotMatch(page,/\bapi\s*\(/,name+' must not call production APIs directly');
   }
   const screens=blockBetween(ui,'function memberKoinHeader(','function render(){');
   assert.match(screens,/KOIN INTERNAL · CLOSED-LOOP NON-TUNAI/);
   assert.match(screens,/Koin tidak dapat dibeli dengan uang, dijual, ditarik, ditransfer, diperjualbelikan, atau ditukar menjadi uang maupun manfaat bernilai ekonomi/);
-  assert.match(screens,/Data Koin untuk akun ini belum tersedia/);
+  assert.match(screens,/memberKoinFormat\(wallet\.available\)/);
+  assert.match(screens,/memberKoinFormat\(wallet\.reserved\)/);
 });
+
 
 test('Arena preview opens a local accessible dialog while round-start actions remain disabled', () => {
   const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinModalHtml(kind){');

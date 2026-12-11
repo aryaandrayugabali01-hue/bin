@@ -22,6 +22,8 @@ jobs:
         run: npm run source:pack
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Apply full migration chain to local D1
+        run: npm run db:local
       - name: Validate source and regression tests
         run: npm run check && npm test
   deploy-production:

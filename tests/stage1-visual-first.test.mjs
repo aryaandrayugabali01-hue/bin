@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { renderLegalPage } from '../src/legal-pages.js';
 
@@ -153,37 +154,21 @@ test('Existing LONG/SHORT trading module remains available and keeps its USDT ma
   assert.match(ui, /async function loadTradeMarket\(/);
 });
 
-test('Winrate Control exposes the full Stage 1 configuration surface without persistence calls', () => {
-  const adminPanels = blockBetween(ui, 'function adminStage1Panels(){', 'async function adminView(){');
-  assert.match(adminPanels, /data-admin-panel="winrate"/);
-  for (const field of [
-    'biner-winrate-target', 'biner-winrate-mode', 'Cakupan Grafik', 'Cakupan Durasi Ronde',
-    'biner-winrate-duration', 'biner-winrate-pause', 'Jeda ronde baru',
-    'Kelompok Pemain', 'Periode Mulai', 'Periode Selesai',
-    'Jadwal', 'biner-winrate-batch', 'Versi Kebijakan',
-    'Pratinjau Pengaturan', 'Riwayat Perubahan', 'Admin Contoh'
-  ]) assert.ok(adminPanels.includes(field), 'missing Winrate Control field: ' + field);
-  const winrateHistory = adminPanels.slice(adminPanels.indexOf('Riwayat Perubahan'));
-  assert.match(winrateHistory, /<th>Scope<\/th>/);
-  assert.match(winrateHistory, /Game Koin · semua grafik · semua durasi ronde/);
-  assert.match(adminPanels, /min="0" max="100"/);
-  assert.match(adminPanels, /Simpan konfigurasi · belum aktif/);
-  assert.match(adminPanels, /Koin internal non-tunai/);
-  for (const id of [
-    'biner-winrate-target', 'biner-winrate-mode', 'biner-winrate-scope',
-    'biner-winrate-group', 'biner-winrate-duration', 'biner-winrate-pause',
-    'biner-winrate-start', 'biner-winrate-end',
-    'biner-winrate-schedule', 'biner-winrate-batch', 'biner-winrate-status'
-  ]) assert.ok(adminPanels.includes('id="' + id + '"'), 'missing local preview control: ' + id);
-  assert.match(adminPanels, /AKTIF · pratinjau saja/);
-  assert.match(adminPanels, /NONAKTIF · pratinjau saja/);
-  assert.match(adminPanels, /id="biner-winrate-reason"/);
-  assert.match(adminPanels, /Simpan konfigurasi · belum aktif/);
-  assert.match(adminPanels, /jumlah ronde tercapai dibulatkan ke bilangan bulat terdekat/);
-  assert.match(adminPanels, /Jeda hanya menghentikan ronde baru/);
-  assert.doesNotMatch(adminPanels, /\bapi\s*\(/);
-  const preview = blockBetween(ui, 'function updateWinratePreview(){', '\nasync function adminView(){');
-  assert.doesNotMatch(preview, /\bapi\s*\(/);
+test('Winrate Control exposes persisted Global and Per User controls backed by D1', () => {
+  const panel = blockBetween(ui, 'function adminKoinWinratePanels(', 'function adminStage1Panels(){');
+  for (const marker of [
+    'data-admin-panel="winrate"', 'data-admin-panel="winrate-analytics"',
+    'admin-koin-global-form', 'admin-koin-user-form', 'admin-koin-provision-form',
+    'admin-koin-reconcile-form', 'data-koin-admin-recover', 'data-koin-policy-preview',
+    'Target Winrate (%)', 'Policy Global', 'Winrate Per User',
+    'Batch Quota', 'Riwayat Policy Winrate'
+  ]) assert.ok(panel.includes(marker), 'missing D1-backed Winrate control: '+marker);
+  assert.match(panel, /type="number" min="1" max="10000" step="1" inputmode="numeric"/);
+  assert.match(panel, /min="0" max="100"/);
+  assert.match(panel, /append-only/);
+  assert.match(ui, /api\('\/api\/admin\/koin\/winrate'/);
+  assert.match(ui, /api\('\/api\/admin\/koin\/provision'/);
+  assert.match(ui, /api\('\/api\/admin\/koin\/reconcile'/);
 });
 
 test('Admin prototype panels cover settings, analytics, risk, payout, market, settlement, audit and system', () => {
@@ -502,28 +487,17 @@ test('Admin primary navigation opens Overview, Members, Contract Monitor and Win
   assert.match(admin, /Penyesuaian Saldo Lama/);
 });
 
-test('Admin Winrate Analytics distinguishes configured target from actual results by period, instrument and duration', () => {
-  const panels = blockBetween(ui, 'function adminStage1Panels(){', 'function updateWinratePreview(){');
-  const analytics = blockBetween(panels, 'data-admin-panel="winrate-analytics"', 'data-admin-panel="risk"');
-  for (const field of ['Target winrate', 'Akurasi aktual', 'Selisih target', 'Target vs Akurasi Aktual', 'Periode', 'Grafik Referensi', 'Durasi Ronde', 'Ronde', 'Tercapai', 'Terlewat']) {
-    assert.ok(analytics.includes(field), 'missing Winrate Analytics field: ' + field);
-  }
-  assert.match(analytics, /60,0%/);
-  assert.match(analytics, /63,2%/);
-  assert.match(analytics, /DATA CONTOH/);
-  assert.equal(analytics.includes('api('), false);
-});
-
-test('Winrate Control uses round counts for batch size and keeps policy application inactive in Stage 1', () => {
-  const panels = blockBetween(ui, 'function adminStage1Panels(){', 'function updateWinratePreview(){');
-  const control = blockBetween(panels, 'data-admin-panel="winrate"', 'data-admin-panel="winrate-analytics"');
-  const preview = blockBetween(ui, 'function updateWinratePreview(){', 'async function adminView(){');
-  assert.match(control, /Ukuran Batch \(jumlah ronde\)/);
-  assert.match(control, /batch contoh 100 ronde/);
-  assert.match(control, /Simpan konfigurasi · belum aktif/);
-  assert.match(preview, /ronde per batch/);
-  assert.match(control, /jumlah ronde tercapai dibulatkan ke bilangan bulat terdekat/);
-  assert.equal(preview.includes('api('), false);
+test('Admin Winrate Analytics separates configured target from actual D1 round outcomes and batch policy', () => {
+  const panel = blockBetween(ui, 'function adminKoinWinratePanels(', 'function adminStage1Panels(){');
+  assert.match(panel, /data-admin-panel="winrate-analytics"/);
+  assert.match(panel, /globalPolicy && globalPolicy\.targetWinrate/);
+  assert.match(panel, /actual\.actualWinrate/);
+  assert.match(panel, /actual\.wins/);
+  assert.match(panel, /actual\.losses/);
+  assert.match(panel, /Batch Quota/);
+  assert.match(panel, /batchHtml/);
+  assert.match(panel, /reconciliationRequired/);
+  assert.match(panel, /name="batchSize" type="number" min="1" max="10000" step="1" inputmode="numeric"/);
 });
 
 test('Risk preview includes simulator exposure, contract caps, cooldown and auto-pause controls', () => {
@@ -538,7 +512,7 @@ test('Risk preview includes simulator exposure, contract caps, cooldown and auto
 
 test('Contract Monitor shows contract state together with batch and policy identifiers', () => {
   const panels = blockBetween(ui, 'function adminStage1Panels(){', 'function updateWinratePreview(){');
-  const monitor = blockBetween(panels, 'data-admin-panel="settlement-monitor"', 'data-admin-panel="audit-log"');
+  const monitor = blockBetween(panels, 'data-admin-panel="settlement-monitor"', 'data-admin-panel="system-settings"');
   for (const field of ['Contract ID', 'Instrumen', 'Durasi', 'Batch ID', 'Policy Version', 'Status', 'Hasil']) {
     assert.ok(monitor.includes(field), 'missing Contract Monitor field: ' + field);
   }
@@ -546,14 +520,16 @@ test('Contract Monitor shows contract state together with batch and policy ident
   assert.equal(monitor.includes('api('), false);
 });
 
-test('Winrate audit preview records actor, time, scope, before/after, reason and policy version', () => {
-  const panels = blockBetween(ui, 'function adminStage1Panels(){', 'function updateWinratePreview(){');
-  const audit = blockBetween(panels, 'data-admin-panel="audit-log"', 'data-admin-panel="system-settings"');
-  for (const field of ['Waktu', 'Admin', 'Tindakan', 'Scope', 'Sebelum', 'Sesudah', 'Alasan', 'Policy Version']) {
-    assert.ok(audit.includes(field), 'missing audit field: ' + field);
-  }
-  assert.match(audit, /Admin Contoh/);
-  assert.match(audit, /0\.1-PROTOTYPE/);
+test('Winrate policy audit records Admin, timestamp, scope, before/after, reason and immutable versions', () => {
+  const panel = blockBetween(ui, 'function adminKoinWinratePanels(', 'function adminStage1Panels(){');
+  for (const field of ['Waktu','Admin','Aksi','Scope','Alasan','Versi']) assert.ok(panel.includes(field));
+  assert.match(panel, /auditRows\.map/);
+  const migration=readFileSync(new URL('../migrations/0023_koin_core.sql',import.meta.url),'utf8');
+  assert.match(migration,/CREATE TABLE IF NOT EXISTS koin_policy_audit/);
+  assert.match(migration,/koin_policy_versions_no_update/);
+  assert.match(migration,/koin_policy_versions_no_delete/);
+  assert.match(migration,/koin_policy_audit_no_update/);
+  assert.match(migration,/koin_policy_audit_no_delete/);
 });
 
 test('Admin simulator layout is responsive and its new visual rules stay scoped to authenticated Admin components', () => {
@@ -655,88 +631,37 @@ test('Profit period boundaries use the Asia/Jakarta calendar independently of de
   assert.deepEqual(Array.from(result.todaySymbols), ['BTC/USD', 'EUR/USD']);
 });
 
-test('Winrate Control schedule defaults follow the current WIB date and preview timestamps are explicitly WIB', () => {
-  const panels = blockBetween(ui, 'function adminStage1Panels(){', 'function updateWinratePreview(){');
-  assert.match(panels, /const wibNow=new Date\(Date\.now\(\)\+7\*60\*60\*1000\)/);
-  assert.match(panels, /const wibDate=offsetDays=>new Date\(Date\.UTC\(wibYear,wibMonth-1,wibDay\+offsetDays\)\)\.toISOString\(\)\.slice\(0,10\)/);
-  assert.match(panels, /winrateStartDefault=wibDate\(0\)\+'T00:00'/);
-  assert.match(panels, /winrateEndDefault=wibDate\(7\)\+'T23:59'/);
-  assert.doesNotMatch(panels, /2026-12-09T00:00|2026-12-16T23:59/);
-  const preview = blockBetween(ui, 'function updateWinratePreview(){', 'async function adminView(){');
-  assert.match(preview, /parseWibDateTime/);
-  assert.match(preview, /Date\.UTC\(year,month-1,day,hour,minute\)-7\*60\*60\*1000/);
-  assert.ok(preview.includes("timeZone:'Asia/Jakarta'"));
-  assert.match(preview, /startTime>endTime/);
+test('Winrate Global and Batch Quota inputs validate bounds and effective WIB timestamps before persistence', () => {
+  const panel = blockBetween(ui, 'function adminKoinWinratePanels(', 'function adminStage1Panels(){');
+  assert.match(panel,/name="targetWinrate" type="number" min="0" max="100" step="0.01"/);
+  assert.match(panel,/name="batchSize" type="number" min="1" max="10000" step="1" inputmode="numeric"/);
+  assert.match(panel,/name="reason" rows="2" minlength="5"/);
+  assert.match(panel,/type="datetime-local"/);
+  assert.match(ui,/new Date\(String\(value\)\+':00\+07:00'\)\.toISOString\(\)/);
+  assert.match(ui,/effectiveAt:parseWib\(data\.effectiveAt\)/);
+  assert.match(ui,/expiresAt:parseWib\(data\.expiresAt\)/);
+  const engine=readFileSync(new URL('../src/koin-engine.js',import.meta.url),'utf8');
+  assert.match(engine,/parseWinrateBasisPoints/);
+  assert.match(engine,/batchSize > 10000/);
+  assert.match(engine,/reason.length < 5/);
+  assert.match(engine,/POLICY_VERSION_CONFLICT/);
 });
 
-
-test('Winrate preview validates whole-number batch size and WIB date range before calculating distributions', () => {
-  const adminPanels = blockBetween(ui, 'function adminStage1Panels(){', 'async function adminView(){');
-  assert.match(adminPanels, /type="number" min="1" max="10000" step="1" inputmode="numeric"/);
-  assert.match(adminPanels, /id="biner-winrate-validation" class="tiny" role="status" aria-live="polite"/);
-  const preview = blockBetween(ui, 'function updateWinratePreview(){', '\nasync function adminView(){');
-  const ids = [
-    'biner-winrate-target','biner-winrate-batch','biner-winrate-mode','biner-winrate-duration',
-    'biner-winrate-pause','biner-winrate-schedule','biner-winrate-status','biner-winrate-start',
-    'biner-winrate-end','biner-winrate-scope','biner-winrate-group','biner-winrate-target-output',
-    'biner-winrate-preview-pct','biner-winrate-preview-win','biner-winrate-preview-loss',
-    'biner-winrate-preview-note','biner-winrate-validation'
-  ];
-  const values = {
-    'biner-winrate-target':'60','biner-winrate-batch':'0','biner-winrate-mode':'quota',
-    'biner-winrate-duration':'1m','biner-winrate-pause':'running','biner-winrate-schedule':'daily',
-    'biner-winrate-status':'inactive','biner-winrate-start':'2026-12-10T00:00',
-    'biner-winrate-end':'2026-12-17T23:59','biner-winrate-scope':'all','biner-winrate-group':'all'
-  };
-  const elements = Object.fromEntries(ids.map(id => [id, {
-    value:values[id]||'',textContent:'',selectedOptions:[{textContent:'Contoh'}],attributes:{},
-    setAttribute(name,value){this.attributes[name]=value;},
-    removeAttribute(name){delete this.attributes[name];}
-  }]));
-  const document = { getElementById(id){ return elements[id] || null; } };
-  vm.runInNewContext(preview + '\nupdateWinratePreview();', {document});
-  assert.equal(elements['biner-winrate-batch'].attributes['aria-invalid'],'true');
-  assert.equal(elements['biner-winrate-preview-win'].textContent,'—');
-  assert.match(elements['biner-winrate-validation'].textContent,/bilangan bulat antara 1 dan 10\.000/);
-  elements['biner-winrate-batch'].value='100';
-  vm.runInNewContext(preview + '\nupdateWinratePreview();', {document});
-  assert.equal(elements['biner-winrate-preview-win'].textContent,'60');
-  assert.equal(elements['biner-winrate-preview-loss'].textContent,'40');
-  assert.equal(elements['biner-winrate-validation'].textContent,'');
-  assert.equal(elements['biner-winrate-batch'].attributes['aria-invalid'],undefined);
-  elements['biner-winrate-start'].value='2026-12-18T00:00';
-  vm.runInNewContext(preview + '\nupdateWinratePreview();', {document});
-  assert.equal(elements['biner-winrate-start'].attributes['aria-invalid'],'true');
-  assert.equal(elements['biner-winrate-end'].attributes['aria-invalid'],'true');
-  assert.equal(elements['biner-winrate-preview-win'].textContent,'—');
-  assert.match(elements['biner-winrate-validation'].textContent,/Periode selesai harus sama dengan atau setelah periode mulai/);
-  assert.doesNotMatch(preview, /\bapi\s*\(/);
-});
-
- 
-test('Admin Koin dashboard and Winrate Analytics use round terminology while legacy operations remain separated', () => {
-  const adminView = blockBetween(ui, 'async function adminView(){', 'function mouDocumentHtml(');
-  assert.match(adminView, /Ringkasan Game Koin/);
-  assert.match(adminView, /Ronde selesai/);
-  assert.match(adminView, /Akurasi tantangan/);
-  assert.match(adminView, /120 tercapai \/ 70 terlewat/);
-  assert.match(adminView, /100 ronde · Semua grafik · Semua durasi ronde/);
-  assert.match(adminView, /OPERASIONAL AKUN LAMA/);
-  const panels = blockBetween(ui, 'function adminStage1Panels(){', 'function updateWinratePreview(){');
-  const winrate = panels.slice(panels.indexOf('data-admin-panel="winrate"'), panels.indexOf('data-admin-panel="winrate-analytics"'));
-  assert.match(winrate, /BTC\/USDT/);
-  assert.match(winrate, /ETH\/USDT/);
-  assert.match(winrate, /XAU\/USD/);
-  assert.match(winrate, /EUR\/USD/);
-  assert.match(winrate, /disabled>1 menit · acuan visual, belum disahkan/);
-  assert.match(winrate, /tidak memengaruhi transaksi uang, manfaat ekonomi, atau hasil ronde yang sudah dimulai/);
-  assert.match(winrate, /Simpan konfigurasi · belum aktif/);
-  assert.doesNotMatch(winrate, /\bapi\s*\(/);
-  const analytics = panels.slice(panels.indexOf('data-admin-panel="winrate-analytics"'), panels.indexOf('data-admin-panel="risk"'));
-  assert.match(analytics, /Grafik Referensi/);
-  assert.match(analytics, /Durasi Ronde/);
-  assert.match(analytics, /BTC\/USDT/);
-  assert.match(analytics, /ETH\/USDT/);
-  assert.match(analytics, /XAU\/USD/);
-  assert.doesNotMatch(analytics, /GOLD\/USD|5 menit|15 menit/);
+test('Admin Koin controls and analytics use live D1 records while legacy operations remain isolated', () => {
+  const panel = blockBetween(ui, 'function adminKoinWinratePanels(', 'function adminStage1Panels(){');
+  const dashboard = blockBetween(ui, 'async function adminView(){', 'function mouDocumentHtml(');
+  assert.match(dashboard,/api\('\/api\/admin\/koin\/winrate'/);
+  assert.match(dashboard,/api\('\/api\/admin\/koin\/reconciliation'/);
+  assert.match(dashboard,/state\.adminKoinWinrate=koin/);
+  assert.match(panel,/data-admin-panel="winrate"/);
+  assert.match(panel,/data-admin-panel="winrate-analytics"/);
+  assert.match(panel,/Winrate Per User/);
+  assert.match(panel,/Provisioning Koin/);
+  assert.match(panel,/Rekonsiliasi Wallet dari Ledger/);
+  const memberModal=blockBetween(ui,'function memberKoinModalHtml(kind){','function memberKoinLogoutConfirmHtml(){');
+  assert.match(memberModal,/BTC\/USDT/);
+  assert.match(memberModal,/ETH\/USDT/);
+  assert.match(memberModal,/XAU\/USD/);
+  assert.match(memberModal,/Konfirmasi &amp; Mulai Ronde/);
+  assert.match(dashboard,/OPERASIONAL AKUN LAMA/);
 });
