@@ -4872,8 +4872,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
 if(b.hasAttribute('data-koin-user-save')){
  const userId=String(document.getElementById('biner-winrate-user')?.value||''),target=Number(document.getElementById('biner-winrate-user-target')?.value);
  const enabled=document.getElementById('biner-winrate-user-enabled')?.value==='true',reason=String(document.getElementById('biner-winrate-user-reason')?.value||'').trim();
- const end=document.getElementById('biner-winrate-user-end')?.value||'',body={targetWinrate:target,enabled,reason};
- if(end)body.endsAt=new Date(end+':00+07:00').toISOString();
+ const body={targetWinrate:target,enabled,reason};
  if(!userId)throw new Error('Pilih akun pemain terlebih dahulu.');
  await api('/api/admin/winrate/users/'+encodeURIComponent(userId),{method:'PUT',body,idem:true,idemKey:crypto.randomUUID()});
  toast('Override Winrate Per User tersimpan.');
