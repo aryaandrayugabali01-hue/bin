@@ -633,3 +633,34 @@ PR #32 head `75a876b441066315fc9888851befc3e987bce461`; CI run [#48735024635](ht
 ## Deployment/recovery provenance supplement — 2026-12-11T14:25:56+07:00
 
 The current production Worker version is confirmed as v64. GitHub main run #319 deployment log checks out main SHA `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1` and prints the same active Worker version ID, closing the main-to-deployment identity mapping. Previous v63 is identified. The existing D1 Time Travel bookmark can be read. These facts improve rollback readiness, but no Worker rollback or D1 restore was rehearsed; recovery acceptance remains PARTIAL and Gate 0 remains NO-GO.
+
+
+## Gate 0 decision refresh — 2026-12-11T15:32:13+07:00
+
+**Overall decision: NO-GO.** New evidence closes the browser-build metadata gap for current captures and strengthens the read-only D1 baseline. It does not close production Owner readiness, external caller attribution, edge CORS causality, historical visual regression, or operational restore/rollback acceptance.
+
+| Gate area | Fresh evidence | Status |
+|---|---|---|
+| Package / repo / Worker / D1 identity | Exact ZIP SHA; main SHA; Worker v64/deployment/100% traffic; D1 binding and UUID rechecked | PASS |
+| Public baseline | Chrome 152.0.7977.64 verified; Home/Terms desktop 1440×1000, Privacy full-page 1440×2570, Home mobile 390×844 captures stored with decoded-byte SHA-256 | PARTIAL: historical same-route release capture/pixel diff still absent; fresh Terms mobile/content calls rate-limited |
+| Frontend 9 screens / 14 states / 3 Admin screens | Existing source and route map remain as previously recorded | PARTIAL: Member data hooks/recovery and Admin Winrate are not server-integrated |
+| API inventory / consumers | Current Worker source and legacy routes mapped in prior audit | PARTIAL / CRITICAL: external callers outside indexed repository and full per-endpoint validation/retry/edge behavior remain BELUM DIKETAHUI |
+| Database / ledger | Fresh SELECT-only inventory confirms 22 migrations, 18 app tables, no Koin schema, no Owner/owner_guard record, all legacy wallet and event aggregates zero | PASS for legacy inventory; NO-GO for Koin schema/mutation |
+| Auth / ownership | PR #32 head 75a876b; CI #48735024635 SUCCESS, 390/390, synthetic role/A-B coverage | PARTIAL: fix remains draft/unmerged; production Owner account/guard and Owner bootstrap/login secret names absent |
+| Outcome / Admin Winrate | No active Koin Global/Per User resolver, Probability/Batch engine, immutable policy snapshot, Koin outcome or settlement in main/production | VERIFIED ABSENT; future implementation remains gated |
+| Market Reference | Legacy providers and gaps remain mapped | PARTIAL: direct XAU/USD, EUR/USD, 30m and Koin stale/reconnect handling not evidenced |
+| QA / recovery | Existing CI local migration/export/SQLite restore passed; actual Chrome runtime verified | PARTIAL: production D1 restore and Worker rollback rehearsal not executed |
+| Migration / release boundary | Audit-only branch only; no production change | NO-GO for functional schema, Koin, round, ledger, provisioning or deployment |
+
+### Critical blockers that remain
+1. Production Owner readiness is absent: no Owner account, no `owner_guard` row, and no `OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY` binding names. PR #32 is a tested non-production repair candidate but remains draft/open/unmerged.
+2. External API clients cannot be fully attributed from the indexed repository or current telemetry. Same-host clients without Origin/Referer remain BELUM DIKETAHUI.
+3. `OPTIONS /api/health` previously returned 403 without CORS allow headers. Source has no explicit preflight handler; the exact Cloudflare edge action remains BELUM DIKETAHUI.
+4. New browser build and current captures are verified, but no historical same-route release screenshot exists for quantitative pixel comparison.
+5. Production D1 restore and Worker rollback have not been rehearsed. Local SQLite restore does not satisfy production recovery acceptance.
+6. Current production Worker/D1 contain legacy financial/trading endpoints and no Koin implementation. These are not the closed-loop Koin backend and cannot be treated as compliant implementation.
+
+### Change boundary for this refresh
+Only evidence files and Gate 0 reports were added/updated on `audit/gate0-v11`. Main, public/auth application source, production Worker/version/traffic, D1 schema/data, balances, ledger, positions, rounds, settlements, users, sessions and secrets were unchanged. All production D1 queries were SELECT-only with `rows_written=0` and `changed_db=false`. No deployment, migration, provisioning, restore, rollback or secret mutation occurred.
+
+**Next exact Gate 0 work:** complete the route-by-route API consumer/validation/error matrix and isolate the CORS 403 edge cause using available non-destructive evidence; in parallel finish a non-production recovery rehearsal and close the historical visual-comparison gap if an approved baseline can be found. Gate 0 remains NO-GO until all critical evidence is complete.
