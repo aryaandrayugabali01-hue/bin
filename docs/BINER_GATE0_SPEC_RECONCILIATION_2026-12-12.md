@@ -287,3 +287,24 @@ This is stronger local validation, not production activation. It does not assert
 - Complete concurrency, response-loss, Member A/B isolation, role matrix, backup/restore and rollback acceptance tests before enabling the round engine.
 
 **Decision: GATE 0 NO-GO. PR #38 remains DRAFT; do not merge or deploy until these integration blockers pass.**
+
+
+## 9. Admin Credit traceability result — 12 December 2026
+
+Admin Credit now returns a direct cross-reference for both sides of the internal posting:
+- `ledgerId`: Member's positive Koin credit ledger row.
+- `houseLedgerId`: linked negative house counter-ledger row.
+- `houseDeltaKoin`: signed negative Koin amount matching the house row, e.g. `-10.13`.
+- Audit metadata also records signed `houseDeltaKoin` and integer `houseDeltaMinor`.
+
+The new test ensures the returned house ID matches the stored counter-ledger entry and the signed response value agrees with the stored minor-unit amount. This supplements the prior tests for atomic Member/house posting, zero-sum movement, idempotent replay, rollback, and append-only house journal.
+
+Latest tested head: `6b42aac11f273527e2eefd2a9293db5bdff68461`.
+
+GitHub Actions run `48879279536`:
+- Validation job `150316221923`: success.
+- D1 migration and all schema/provisioning/ledger/state-transition checks: success.
+- Regression suite: **401 passed, 0 failed**.
+- Existing Worker deploy job `150316778559`: skipped because this event is a Pull Request.
+
+This is the latest completed verification for code at `6b42aac`. The execution-state documentation update that follows has its own CI run; production remains untouched and Gate 0 remains **NO-GO**.
