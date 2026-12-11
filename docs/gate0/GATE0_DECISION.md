@@ -449,3 +449,13 @@ Active Worker version metadata reports `source=wrangler` but no source commit an
 The public MOU negative path is now verified through Cloudflare Browser Rendering: synthetic UUID returns HTTP 404 `MOU_NOT_FOUND`, with Worker execution timing present. Production `mou_documents` count is 0, so a valid positive document cannot be exercised without creating production data. A Node fetch received a Cloudflare browser-check challenge (403); no Cloudflare security setting was changed. The MOU row remains PARTIAL because only the negative path is available.
 
 **Next exact Gate 0 task:** capture legal desktop screenshots and a consistent fixed-viewport public set with recorded user-agent/DPR, then run a paired visual comparison. After that, complete the endpoint-by-endpoint API contract matrix. The 22 static-asset matrix is PASS; MOU negative-path is PASS, positive-path is unavailable with zero records.
+
+## API contract and legacy cash-rail risk update — 2026-12-11T13:15:00+07:00 (Asia/Jakarta; source inspection)
+
+Source inspection confirms the current Member UI still calls legacy IDR wallet/deposit/withdrawal/exchange/Dipay and asset-trading endpoints, while Koin event handlers make no Koin API requests. The current API is not yet the final closed-loop Koin contract.
+
+Additional risk: `POST /api/public/mous/:uuid/sign` is an unauthenticated public D1 write accepting personal details and a signature image; source has a conditional `PENDING_SIGNATURE` transition but no explicit route-specific rate limit or Idempotency-Key. Production MOU table is empty. This is a legacy public endpoint and must be included in the security/retirement plan.
+
+Source-level CORS finding: no explicit `Access-Control-Allow-*` headers or `OPTIONS` handler; `CORS_HEADERS` is actually a set of security headers. Same-origin UI is the only in-repo API client found; external API consumers remain BELUM DIKETAHUI.
+
+These findings do not authorize production changes during Gate 0. The full API matrix remains PARTIAL until Admin/Owner route contracts, all validation/error paths, provider callback verification and external consumers are fully inventoried.
