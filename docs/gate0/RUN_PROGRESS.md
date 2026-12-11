@@ -605,3 +605,29 @@ Re-read `src/index.js` around line 2038 and `tests/mou-workflow.test.mjs:64`. A 
 ## Public screenshot evidence correction — 2026-12-11T05:50:06.644Z (2026-12-11 12:50:06 Asia/Jakarta)
 
 Verified the complete audit branch tree: no `baseline/` directory or production screenshot artifacts exist. Earlier progress text referring to nine persisted screenshots was unsupported and is withdrawn. ZIP mockups and existing product artwork are not production screenshots. Browser Rendering produced an ephemeral legal screenshot but the binary transfer was truncated; no screenshot hash/artifact is claimed. Public route status matrix now consolidated in PUBLIC_BASELINE.md. Remaining screenshot/viewport/DPR/browser/SHA-256/visual-diff evidence is open.
+
+
+## Structured Gate 0 task ledger — 2026-12-11T05:50:58.234Z (2026-12-11 12:50:58 Asia/Jakarta)
+
+| Task ID | Evidence / files | Commit | Command / test | Result | Blocker / next exact task |
+|---|---|---|---|---|---|
+| G0-01 BASELINE-IDENTITY | `GATE0_BASELINE.md` | `56d0a08e13a52bd5ec2fa1e0fae9ce19eda5dfa0` | Cloudflare Worker settings/version/deployment GET; D1 SELECT | Repo main, Worker v64/100%, DB binding/UUID, migration count recorded | Owner secrets absent; keep configuration gap documented, no production secret changes during Gate 0. |
+| G0-02 PUBLIC-BASELINE | `PUBLIC_BASELINE.md` | `30feec308eee17b0ba10555be1392cece0d12ffc` | Browser Rendering GET `/`, `/privacy`, `/terms`, `/admin`, `/owner`, `/admin/login`, `/owner/login`, `/manifest.webmanifest` | 8 routes HTTP 200; synthetic MOU 404 expected with 0 records | No production screenshots persisted; `/index.html`, aliases, favicon and static asset status still open. Capture and persist same-viewport screenshots with SHA-256, then run visual diff. |
+| G0-03 FRONTEND-MAP | `FRONTEND_ROUTE_MAP.md` | `53ad587a98f71005f806f008bc075c6652c40afc` | Source inspection; `tests/member-koin-ui.test.mjs` via CI #48723360803 | Nine screens mapped; 14 derived states and 3 Admin Winrate artboards mapped; static/placeholder gaps identified | Implement only after Gate 0 GO; next verify exact artboard-to-function and control/event mapping against ZIP. |
+| G0-04 API-INVENTORY | `API_INVENTORY.md` | `53bf4affff89b6ef6cc327922e227e5074745c79` | Parse `src/index.js`; inspect route guards and handlers | 49 literal method/path pairs + 10 regex route families; no Koin/round/Winrate API; legacy cash/trading endpoints present | Request/response schema, rate-limit/retry and external consumers are not proven for every endpoint; finish route-by-route matrix. |
+| G0-05 DATABASE-LEDGER | `DATABASE_LEDGER_MAP.md` | `3df2ee1ebd16dae964b0cd8ae33dad05339ed32e` | D1 SELECT/PRAGMA/sqlite_master; local D1 migration/export/restore CI #48723360803 | 22 migrations; materialized wallets, immutable ledger, 8-decimal legacy units, zero current records; local restore CI passed | Production restore not exercised; legacy PROCESSING idempotency has no lease/recovery; finish non-destructive reconciliation/restore evidence. |
+| G0-06 OUTCOME-ADMIN | `OUTCOME_ADMIN_AUDIT.md` | `1903627b1b26c8d381367a3ecf9c151b71bfc6d3` | Source search in `src/index.js` and `src/ui.js` | No Koin outcome/Winrate API; Admin Winrate is local prototype; legacy manual P/L settlement exists | Verify no hidden external scheduler/consumer; retain NO-GO for functional rounds until design implementation phase. |
+| G0-07 MARKET-REFERENCE | `MARKET_REFERENCE_AUDIT.md` | `5f18cab941b3799887718ac5d33fedbb8f77e1d2` | Inspect `src/market-data.js`, `/api/market`, `/api/trading/open` | Provider order, symbols, intervals, cache/stale and legacy price use documented | Target XAU/USD/EUR/USD/30m and Koin loading/stale states absent; confirm final provider plan only after Gate 0. |
+| G0-08 AUTH-ISOLATION | `AUTH_ISOLATION_AUDIT.md` | `c399ee293712cb77bc40b7c0a1f0dc25b56f1b0e` | PR #32 CI #48723360803; A/B fixtures, foreign user_id and resource ID tampering | Synthetic A/B wallet/notification/MOU/position/profile tests and Owner bootstrap rollback tests passed | Production Owner secrets/account absent; Koin round/ledger/stats APIs do not exist yet; map final provisioning without creating users. |
+| G0-09 QA-RELEASE | `QA_RELEASE_BASELINE.md` | `75579e523d7840044ba0c36c7bfba09144dfe5d1` | Main CI #48618574693; PR #32 CI #48723360803; D1 bookmark/version GET | CI passes; D1 Time Travel bookmark and Worker v63 rollback target exist; PR deploy skipped | Production restore/rollback drills not run; prepare safe QA drill and verify runbook before release. |
+| G0-10 DECISION | `GATE0_DECISION.md` | `acf7fadbbc9081be15a96608310a6f1a885187c9` | Evidence cross-check across all Gate 0 outputs | NO-GO | Public screenshot/asset evidence, full route contracts/external consumers, Owner config and production recovery gaps remain open. |
+
+### Active non-production code task
+- Task ID: `G0-08-OWNER-MEMBER-REGRESSION`.
+- Branch: `fix/gate0-owner-bootstrap-session`; head `c371bce8a1eaa576608c4967524c94bc30dba14f`.
+- Changed file: `tests/gate0-member-owner-isolation.test.mjs` (A/B read isolation, foreign `user_id` query, wrong-owner notification/MOU resource IDs, profile userId tampering).
+- Command: `node --check /tmp/gate0-member-owner-isolation.test.mjs` PASS; GitHub Actions run `48723360803` SUCCESS (local D1 migration, export/isolated restore, source/regression test step); Worker deployment SKIPPED.
+- PR #32 remains draft/open/unmerged; production Owner secrets and account remain unconfigured.
+
+### Next exact Gate 0 task
+`G0-02 PUBLIC-BASELINE`: finish live status for `/index.html`, `/privacy-policy`, `/terms-of-service`, `/favicon.svg` redirect and 22 static assets; capture and persist public/auth screenshots at fixed 390×844 and 1440×1000 viewports with DPR/browser metadata, SHA-256 and visual diff. If screenshot persistence remains technically blocked, record the exact transfer blocker and continue the API route contract matrix.
