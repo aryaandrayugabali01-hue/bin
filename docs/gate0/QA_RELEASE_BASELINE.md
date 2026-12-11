@@ -363,3 +363,16 @@ PR #32 head `458c726059095b523745279bcfef07dabcc4cd36` removes the Node-based MO
 ## CORS preflight QA result — 2026-12-11T06:20:35Z (13:20:35 Asia/Jakarta)
 
 PR #32 read-only CORS probe was executed in GitHub Actions run [#48727386207](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48727386207), attempt 2. Suite: **390/390 passed, 0 failed**; local D1 migration and isolated export/restore passed; production deploy skipped. The `OPTIONS /api/health` request returned 403 with no CORS allow headers (`cf-ray=a682625f8b6bf8be-IAD`). The probe logic was subsequently moved to dedicated `tests/gate0-api-cors-preflight.test.mjs` on PR #32 head `ff6ab132f5a6ee1d8a8bb9f326c7a08e0e72d08d`; the equivalent logic was executed in the successful run.
+
+## Latest PR #32 validation rerun — 2026-12-11T13:25:39.485+07:00
+
+PR #32 (`fix/gate0-owner-bootstrap-session`) remains draft/open/unmerged at head `ff6ab132f5a6ee1d8a8bb9f326c7a08e0e72d08d`. Its initially cancelled validation job was explicitly rerun. GitHub Actions run [#48727403292](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48727403292), attempt 2, completed SUCCESS:
+- Source packing and dependency installation passed.
+- Existing migrations applied to an isolated local D1 passed.
+- Local D1 export restored into isolated in-memory SQLite passed: 19 tables, 22 migrations, 0 foreign-key violations.
+- `npm run check && npm test) passed: **390 tests, 390 passed, 0 failed, 0 skipped**.
+- Production deployment job was SKIPPED because this is a pull-request event.
+
+This is CI evidence for the non-production Owner bootstrap/ownership/CORS/public-asset test branch, not a production release or proof of a production Owner account. PR #32 remains unmerged. Current main CI remains run #319 SUCCESS on `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`.
+
+The available scripts remain `source:pack`, `source:restore`, `dev`, `deploy`, `db:local`, `db:remote`, `test` and `check`; no separate `build`, `lint` or `typecheck` script exists. Production D1 restore and Worker rollback drills remain **BELUM DIKETAHUI / NOT TESTED**; the successful local isolated restore does not close those production recovery requirements.
