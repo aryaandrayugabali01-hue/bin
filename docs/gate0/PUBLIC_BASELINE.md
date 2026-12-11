@@ -311,3 +311,15 @@ Browser Rendering GET `/favicon.svg` followed the source redirect and returned f
 ## Run Block asset live smoke — 2026-12-11T05:54:05.554Z (2026-12-11 12:54:05 Asia/Jakarta)
 
 `/run-block/assets/list.svg` returned HTTP 200, `image/svg+xml`, `Cache-Control: public, max-age=86400`. Representative live asset checks now cover brand WebP, coin SVG, hero SVG and Run Block SVG; remaining mapped assets have not been individually requested.
+
+
+## Representative static asset status matrix — 2026-12-11T05:54:33.221Z (2026-12-11 12:54:33 Asia/Jakarta)
+
+| Asset | HTTP | Content type | Cache |
+|---|---:|---|---|
+| `/brand/biner-logo-dark-wide.webp` | 200 | image/webp | public, max-age=86400 |
+| `/brand/biner-favicon.webp` (via `/favicon.svg`) | 200 final | image/webp | public, max-age=86400 |
+| `/coins/btc.svg` | 200 | image/svg+xml | public, max-age=86400 |
+| `/hero/biner-landing-hero.svg` | 200 | image/svg+xml | public, max-age=86400 |
+| `/run-block/assets/list.svg` | 200 | image/svg+xml | public, max-age=86400 |
+These representative checks cover all four static asset classes. The remaining mapped asset paths are source-verified but not individually live-tested.
