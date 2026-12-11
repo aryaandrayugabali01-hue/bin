@@ -1367,3 +1367,19 @@ Public/auth pages: unchanged. Production Worker/version/traffic: unchanged. Prod
 - PR #37 CI #493 remains red for one test assertion that expects MENANG before the active round is due. Candidate code serializes terminal outcome as null while ACTIVE; this is a test-contract mismatch. Candidate code was not changed during Gate 0.
 - Final boundary: audit docs only. No production/public/auth source, Worker, D1, balances, ledger, rounds, settlements, users, sessions or secrets changed. No migration, deployment, restore or rollback operation occurred.
 - Next exact work item: complete external API consumer and per-route Owner/Admin target ownership evidence; then complete public v65 screenshot/visual comparison and isolated restore/rollback verification. Gate 0 remains NO-GO.
+
+## Run 10 — live identity/D1 and candidate review reconciliation (2026-12-11T23:23:07+07:00)
+
+- Task ID: G0-RUN10-CURRENT-DEPLOYMENT-D1-REVIEW-RECONCILIATION
+- Authoritative package: /biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip; SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad. unzip -t passed; manifest 64/64 entries and all SHA-256/byte lengths verified.
+- Repository: aryaandrayugabali01-hue/bin; current main 1f05f2d08072441ac14f5890cfcab4c39efcd66b; audit branch audit/gate0-v11 compare 403 ahead / 2 behind, merge base db34a2608b48de7ac52a9d8d8c442a1dfd12feb1. Audit diff remains docs/evidence only.
+- Deployed source: main CI/deployment source e11a6a5e5370b452828a695d638af722f05c9adf; src/index.js and src/ui.js blob IDs match current main exactly.
+- Worker: biner, v65, version 50c0d0f0-2d1e-4e5f-8802-cfa307043fd5, deployment 96b26110-9432-4d9d-915b-2e7193fd9c54, traffic 100%. Cron schedules empty. Previous version v64 exists; rollback not exercised.
+- D1: DB → biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; production, 19 tables, 319,488 bytes, 22 migrations latest 0022. Fresh counts: 1 Admin, 3 Members, 3 sessions, 18 wallets, 0 Owner guard, 0 ledger, 0 positions, 0 deposits, 0 withdrawals, 0 exchanges, 0 user notifications. No Koin schema.
+- Live Worker names only: secret bindings ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET; no Owner/bootstrap bindings. No secret values read.
+- Candidate review: PR #37 unresolved P2 findings at src/koin-engine.js:170,370 and src/ui.js:4680,4899 cover max-win headroom, 100-round scan cap, reconciliation visibility, and stale FAQ copy. Candidate CI #493 remains 328/329 because its test expects terminal outcome before an ACTIVE round is due. No candidate code/test was changed.
+- Commands/evidence: ZIP SHA-256 + ZIP integrity + manifest script PASS; Cloudflare Workers diagram/version/deployment/settings/secrets/schedules GET PASS; D1 SELECT-only schema/migration/role/wallet/count queries PASS with rows_written=0, changed_db=false; GitHub source blob equality PASS; git clone attempt blocked by DNS resolution, so local npm run check and npm test were not run. Main and candidate CI results are cited above.
+- Files updated on audit branch: GATE0_BASELINE.md, DATABASE_LEDGER_MAP.md, OUTCOME_ADMIN_AUDIT.md, QA_RELEASE_BASELINE.md, API_INVENTORY.md, AUTH_ISOLATION_AUDIT.md, GATE0_DECISION.md, and this progress ledger.
+- Change boundary: public pages/auth pages unchanged; production Worker/version/traffic unchanged; production D1/schema/data unchanged; balances, ledger, rounds, settlements, users, sessions and secrets unchanged. No DDL/DML/migration/provisioning/deployment/restore/rollback performed.
+- Decision: Gate 0 remains NO-GO.
+- Next exact task: complete per-route Admin/Owner target ownership and external-consumer contract evidence against current main; then resume the remaining public visual-baseline and isolated restore/Worker rollback evidence. Do not move to functional phases while critical rows remain unknown.
