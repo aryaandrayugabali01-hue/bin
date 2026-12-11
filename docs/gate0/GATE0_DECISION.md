@@ -319,3 +319,8 @@ The earlier claim that the public MOU route was broken is withdrawn. Current Wor
 ## Recovery/rollback evidence update — 2026-12-11T05:41:32.150Z (2026-12-11 12:41:32 Asia/Jakarta)
 
 Cloudflare returned a current D1 Time Travel bookmark and exposes a restore endpoint by bookmark/timestamp; Worker version 63 exists alongside active version 64 and can be targeted by a deployment. These establish capability, not successful restore/rollback. No restore or rollback was executed. Gate 0 remains NO-GO until safe QA restore rehearsal, rollback procedure verification and remaining critical matrix items are evidenced.
+
+
+## Owner bootstrap deployment gap — 2026-12-11T05:42:03.599Z (2026-12-11 12:42:03 Asia/Jakarta)
+
+Owner bootstrap code exists, but deployed configuration does not satisfy either path: Worker version 64 has no `OWNER_USERNAME`, `OWNER_PASSWORD` or `BINER_BOOTSTRAP_KEY` secret bindings; D1 has no Owner user and `owner_guard=0`. `controlLogin()` therefore cannot authenticate an Owner (503), and `/api/owner/bootstrap` cannot accept a key (403). PR #32 fix candidate passes CI but remains unmerged. This is a critical Gate 0 NO-GO item. No secrets or users were changed.
