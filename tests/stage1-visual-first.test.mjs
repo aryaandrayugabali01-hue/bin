@@ -159,7 +159,7 @@ test('Winrate Control exposes persisted Global and Per User controls backed by D
   for (const marker of [
     'data-admin-panel="winrate"', 'data-admin-panel="winrate-analytics"',
     'admin-koin-global-form', 'admin-koin-user-form', 'admin-koin-provision-form',
-    'admin-koin-reconcile-form', 'data-koin-admin-recover',
+    'admin-koin-reconcile-form', 'data-koin-admin-recover', 'data-koin-policy-preview',
     'Target Winrate (%)', 'Policy Global', 'Winrate Per User',
     'Batch Quota', 'Riwayat Policy Winrate'
   ]) assert.ok(panel.includes(marker), 'missing D1-backed Winrate control: '+marker);
