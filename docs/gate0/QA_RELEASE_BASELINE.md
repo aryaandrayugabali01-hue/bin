@@ -173,3 +173,8 @@ The previous #344 assertion-only failure was corrected; #346 is the authoritativ
 - Audit branch head: `c04e15fe0b176d9494287ad5032c03d9eceb631d`. A tree comparison against current `main` confirms the audit branch changes only the 12 `docs/gate0/*.md` deliverables; no source, tests, workflow, public/auth or application assets are changed on that branch.
 - Current `main` remains `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`. Production Worker deployment/version/traffic and D1 were not changed.
 - Gate 0 remains **NO-GO**. Passing QA fixtures and local migration validation do not create missing production Koin schema/API/outcome, do not prove live public HTTP/SHA-256, and do not replace backup/restore or rollback drills.
+
+
+## Screenshot hash completion — 2026-12-11T07:36:50+07:00
+
+Cryptographic SHA-256 has been calculated for all six public captures and all three unauthenticated login-entry captures stored in PR #31. Exact file sizes match the capture README; the values are recorded in `PUBLIC_BASELINE.md`. This closes the screenshot-file SHA-256 requirement for those nine images. It does not close live external HTTP response capture, desktop legal-page screenshots, or full public route/asset coverage.
