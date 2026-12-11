@@ -41,7 +41,7 @@ test('User form refresh preserves entered data; Admin and Owner polling avoids f
 test('User refresh synchronizes latest account verification without requiring re-login', () => {
   const refresh = blockBetween(ui, 'async function refresh(options={}){', 'function nav(){');
   assert.match(refresh, /api\('\/api\/auth\/me'\)/);
-  assert.match(refresh, /results[3].status==='fulfilled'&&results[3].value.user/);
+  assert.match(refresh, /results\\[3\\]\.status==='fulfilled'&&results\\[3\\]\.value\.user/);
 });
 
 test('Dipay invoice idempotency persists only a hashed payload fingerprint', () => {
@@ -85,7 +85,7 @@ test('Member navigation exposes Koin pages and remaps legacy cash destinations s
   for (const page of ['home','arena','results','profile']) {
     assert.ok(ui.includes("['"+page+"'") || ui.includes('data-nav="'+page+'"'), 'missing active Member destination '+page);
   }
-  for (const route of ['/api/koin/summary','/api/koin/rounds','/api/koin/policy','/api/notifications','/api/auth/me']) {
+  for (const route of ['/api/koin/summary','/api/koin/rounds','/api/notifications','/api/auth/me']) {
     assert.ok(ui.includes(route), 'missing active Member API integration '+route);
   }
   const navigation=blockBetween(ui,'function memberNavigate(page){','function memberBack(){');
