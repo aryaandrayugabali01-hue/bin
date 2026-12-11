@@ -302,3 +302,8 @@ A new isolated test file, tests/gate0-extended-ownership.test.mjs, was committed
 The test uses synthetic in-memory D1 rows only. CI has not yet returned for this new commit; no PASS is claimed. It does not establish all target-ID mutation cases, Koin account/round/ledger ownership, live production auth, CORS/preflight or external consumer behavior. Existing Member A/B tests for wallet, transaction/position history, profile, MOU and notifications remain limited to their documented routes.
 
 Important branch-boundary finding: PR #31 branch qa/gate0-local-d1-migration-check is not a Gate-0-only QA branch. Its current compare against main is 48 commits ahead / 0 behind and includes migrations/0023_koin_engine.sql, changes to src/index.js and src/ui.js, package/source-packing changes, plus QA assets/tests. These are unmerged branch changes, not production state. They are not Gate 0 evidence and must not be merged or deployed before Gate 0 GO. Keep its CI/test evidence clearly separated from the current main baseline.
+
+
+## Extended ownership test execution — 2026-12-11T11:31:07+07:00
+
+The new synthetic regression file on PR #32 passed in CI run #48713513169: 379 tests total, 379 passed, 0 failed. Its two new tests cover A/B history isolation for deposit, withdrawal, exchange, ledger and position sources, and valid wrong-role rejection across 12 Admin/Owner route shapes. The test is limited to in-memory D1 and does not exercise a production session or every Admin/Owner target mutation. Koin account, balance, round, policy and settlement API contracts remain absent from current main/production.
