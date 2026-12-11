@@ -344,3 +344,8 @@ Current registration creates legacy asset-wallet rows and does not validate invi
 ## Frontend acceptance gap update — 2026-12-11T05:46:54.133Z (2026-12-11 12:46:54 Asia/Jakarta)
 
 Nine Koin screen functions exist, but they are mostly static placeholders; only local Arena picker/preview, filters, logout confirmation and empty states are interactive. No Koin API/cache/loading/error/recovery exists. Derived states 14, active 15, result 16, details 17–19 are absent; profile state 20 uses legacy settings; Top Up state 23 is not rendered. Three Admin Winrate artboards are not functional; current local prototype has disabled save and no Global/Per User persistence/audit log. Ten source-level UI tests pass but do not establish end-to-end acceptance. Gate 0 remains NO-GO.
+
+
+## Legacy financial API scope blocker — 2026-12-11T05:48:34.944Z (2026-12-11 12:48:34 Asia/Jakarta)
+
+Main still exposes mutation-capable `POST /api/deposits`, `/api/withdrawals`, `/api/exchange`, and Dipay QRIS invoice/status/callback handlers, plus Admin review/Owner proof routes. Dipay secrets are absent so invoice creation is not configured, but manual deposit/withdrawal and exchange code remains. Legacy trade-open and manual Admin P/L settlement also remain. These routes conflict with the final non-cash Koin scope and must be isolated/disabled in a later approved functional phase; no production writes were performed. Gate 0 remains NO-GO.
