@@ -291,3 +291,8 @@ These results supersede BELUM DIKETAHUI for the two routes in the consolidated m
 ## Favicon live redirect check — 2026-12-11T05:53:08.670Z (2026-12-11 12:53:08 Asia/Jakarta)
 
 Browser Rendering GET `/favicon.svg` followed the source redirect and returned final HTTP 200 at `https://biner.my.id/brand/biner-favicon.webp`, content type `image/webp`, cache `public, max-age=86400`. Source in `src/index.js` declares the 301 redirect; Browser Rendering reports the final response after following it. This closes the favicon route check.
+
+
+## Brand asset live smoke — 2026-12-11T05:53:30.140Z (2026-12-11 12:53:30 Asia/Jakarta)
+
+`/brand/biner-logo-dark-wide.webp` returned HTTP 200, final URL unchanged, `image/webp`, `Cache-Control: public, max-age=86400`. This verifies the official wide dark logo asset path. The 22 embedded asset paths are mapped from source (6 coin core, 11 extra hero/run-block, 5 brand); individual live checks for the remaining 21 paths remain open.
