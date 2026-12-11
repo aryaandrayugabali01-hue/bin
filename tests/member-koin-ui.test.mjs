@@ -27,3 +27,14 @@ test('Member navigation keeps four primary destinations', () => {
   assert.match(ui, /const primary=\['home','results','arena','profile'\]/);
   assert.match(ui, /data-nav="arena"/);
 });
+
+test('Member startup no longer calls legacy wallet, transaction or trading APIs', () => {
+  const start = ui.indexOf('async function refresh(){');
+  const end = ui.indexOf('\nfunction nav(){', start);
+  assert.ok(start >= 0 && end > start);
+  const refresh = ui.slice(start, end);
+  assert.match(refresh, /api\('\/api\/notifications'\)/);
+  assert.match(refresh, /api\('\/api\/auth\/me'\)/);
+  assert.doesNotMatch(refresh, /api\('\/api\/(?:wallet|transactions|trading\/positions)'\)/);
+  assert.doesNotMatch(refresh, /dipay-form|withdraw-form/);
+});
