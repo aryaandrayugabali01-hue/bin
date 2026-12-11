@@ -349,3 +349,8 @@ Nine Koin screen functions exist, but they are mostly static placeholders; only 
 ## Legacy financial API scope blocker — 2026-12-11T05:48:34.944Z (2026-12-11 12:48:34 Asia/Jakarta)
 
 Main still exposes mutation-capable `POST /api/deposits`, `/api/withdrawals`, `/api/exchange`, and Dipay QRIS invoice/status/callback handlers, plus Admin review/Owner proof routes. Dipay secrets are absent so invoice creation is not configured, but manual deposit/withdrawal and exchange code remains. Legacy trade-open and manual Admin P/L settlement also remain. These routes conflict with the final non-cash Koin scope and must be isolated/disabled in a later approved functional phase; no production writes were performed. Gate 0 remains NO-GO.
+
+
+## Account isolation CI update — 2026-12-11T05:48:56.627Z (2026-12-11 12:48:56 Asia/Jakarta)
+
+PR #32 head `c371bce8a1eaa576608c4967524c94bc30dba14f` passed CI #48723360803; local D1 migration/restore and regression steps passed, production deployment skipped. Synthetic A/B tests now cover foreign `user_id` query tampering on wallet, notifications, MOU and positions; wrong-owner notification/MOU IDs; profile body `userId` tampering; and Owner bootstrap rollback/role checks. This closes the tested legacy ownership cases only. Koin round/ledger/statistics endpoints do not exist yet, and production Owner secrets/account remain absent. Gate 0 remains NO-GO.
