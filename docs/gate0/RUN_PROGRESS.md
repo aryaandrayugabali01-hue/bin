@@ -949,3 +949,11 @@ Verified the complete audit branch tree: no `baseline/` directory or production 
 - **Gate 0:** NO-GO. Candidate implementation code exists only in unmerged branches and none passes complete CI; the active main/production source still has no Koin engine.
 - **Change boundary:** audit branch docs only; main NO; public/auth source NO; Worker production NO; D1 production NO; balances/ledger/positions/rounds/settlements/users/sessions/secrets NO. No production DDL/DML/migration/provisioning/restore/rollback/deploy.
 - **Next exact item:** close the remaining active-API consumer/ownership and CORS edge evidence; continue non-production recovery/rollback verification. After Gate 0 GO, consolidate one canonical migration 0023/API contract and fix the candidate CI failures before feature acceptance.
+
+
+### Addendum — PR #35 source verification correction — 2026-12-11T15:37:07+07:00
+
+- Re-read the exact PR #35 `src/koin-engine.js` lines 1–391 (blob `d123943825412f3751e46fc0a31d06e3d0fb13be`). Confirmed the fixed four-symbol allowlist is present; the audit now records that fact. Confirmed the Koin module's Per User target and Admin provisioning lookups check role/status but do not check `is_verified=1`; no Owner Koin endpoint is present in this module.
+- Confirmed `calculateWinQuota` rounds the batch count but the PR #35 migration has no explicit persisted rounding-remainder field; its batch table stores win/loss quotas and used counts.
+- Corrected the exact PR #33 source blob reference in `OUTCOME_ADMIN_AUDIT.md` to `95b3a08c5318dd2a3d19d502da2025f43312d9b2`.
+- Branch head after the correction commits: `b4efa86bced4ff0611c4d0b0c9aed82278ef65b8`. No production code or data changed.
