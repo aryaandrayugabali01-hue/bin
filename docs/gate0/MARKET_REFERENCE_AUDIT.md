@@ -197,3 +197,12 @@ The current `src/market-data.js` source blob `d6913319fcdf4268022f8ef6cee02b157f
 
 ### Run 8 consolidated market snapshot
 The 38-URL Browser Rendering evidence file `evidence/public/public-v65-smoke.json` confirms `GET /api/market` HTTP 200, source Kraken, `isLive=true`, `stale=false`, timestamp `2026-12-11T14:39:40.947Z`, and exactly seven legacy symbols: PAXGUSDT, BTCUSDT, ETHUSDT, BNBUSDT, SOLUSDT, XRPUSDT, USDT. Required direct XAU/USD, EUR/USD and 30m remain absent. This endpoint remains legacy market data, not a Koin outcome source.
+
+
+## Run 12 — current market-data source contract
+
+- Current main source: src/market-data.js blob d6913319fcdf4268022f8ef6cee02b157f24fc43. Legacy chart providers are Binance Spot with fallback to Kraken; market ticker fallback order is Kraken, Binance, then CoinGecko. Request timeouts are 7 seconds for chart endpoints and 5 seconds for ticker endpoints.
+- Legacy symbols map PAXG, BTC, ETH, BNB, SOL and XRP. BTC/ETH can be represented against USDT or USD depending on provider. GOLD/XAU is mapped to PAXG (PAX Gold) proxy, not direct XAU/USD. EUR/USD is not supported by the source.
+- Legacy chart intervals include 1m, 5m, 15m, 1H, 4H, 1D, 1W and 1M; required 30m is absent. Chart cache TTL is 5 seconds; a cached chart may be returned stale for up to 60 seconds after both providers fail. Ticker fallback may return stale cache for up to 60 seconds; provider timestamps are assigned at fetch time.
+- Candidate PR #38 Koin Arena renders a static illustrative SVG and labels 1m/5m/15m/30m/1H; it does not call the market-data provider and has no live timestamp/freshness/error/disconnect state. It also does not use market data to determine outcome, which matches the visual-only boundary but does not satisfy the required reference-data acceptance.
+- Required Koin symbols BTC/USDT, ETH/USDT, XAU/USD and EUR/USD plus timeframe 30m, provider mapping, freshness, loading/missing/stale/disconnect/rate-limit/error/fallback are not fully implemented. Market reference remains NO-GO.
