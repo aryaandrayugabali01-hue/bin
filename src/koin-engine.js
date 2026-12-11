@@ -354,7 +354,8 @@ async function memberKoin(request,env,user,path,method){
     const days=Math.max(1,Math.min(90,Number(new URL(request.url).searchParams.get('days')||7))),since=new Date(Date.now()-days*86400000).toISOString();
     const row=await env.DB.prepare("SELECT COUNT(*) AS settled,SUM(CASE WHEN outcome='MENANG' THEN 1 ELSE 0 END) AS wins,SUM(CASE WHEN outcome='KALAH' THEN 1 ELSE 0 END) AS losses,COALESCE(SUM(CASE WHEN outcome='MENANG' THEN payout_cents ELSE -stake_cents END),0) AS net_cents FROM koin_rounds WHERE user_id=? AND status='SETTLED' AND settled_at>=?").bind(user.id,since).first();
     const settled=Number(row?.settled||0),wins=Number(row?.wins||0);
-    return json({ok:true,days,settled,wins,losses:Number(row?.losses||0),accuracy:settled?Number((wins/settled*100).toFixed(1)):null,averageNet:settled?centsValue(Math.trunc(Number(row.net_cents||0)/settled)):null});
+    const netCents=Number(row?.net_cents||0),averageNetCents=settled?(netCents<0?-roundUpCents(-netCents,settled):roundUpCents(netCents,settled)):0;
+    return json({ok:true,days,settled,wins,losses:Number(row?.losses||0),accuracy:settled?Number((wins/settled*100).toFixed(1)):null,averageNet:settled?centsValue(averageNetCents):null});
   }
   const detail=path.match(/^\/api\/koin\/rounds\/([0-9a-f-]{36})$/i);
   if(detail&&method==='GET'){
