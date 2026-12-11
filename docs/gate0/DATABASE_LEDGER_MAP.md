@@ -465,3 +465,11 @@ Read-only Cloudflare D1 API queries against `biner-db` UUID `25ca82bc-ff0a-48ef-
 - The live schema still contains legacy materialized `wallets`, append-only `ledger`, `positions`, `deposit_requests`, `withdrawal_requests`, `exchange_trades`, and legacy notification triggers. These are not the approved closed-loop Koin ledger.
 - Successful query metadata: `rows_written=0`, `changes=0`, `changed_db=false`. Database size remained 319,488 bytes.
 - No DDL, DML, migration, seed, provisioning, export, or restore was executed.
+
+## Run 9 supplemental read-only verification (2026-12-11T22:31:20+07:00)
+
+- Wallet aggregate by asset: BTC, ETH, HT, IDR, TEST, USDT each have 3 rows; every asset has `SUM(available_units)=0` and `SUM(locked_units)=0`.
+- User role aggregate: 1 ACTIVE Admin, 3 ACTIVE Member users; no Owner role.
+- Legacy `deposit_requests`, `withdrawal_requests`, `exchange_trades`, and `user_notifications` each have 0 rows.
+- Cloudflare D1 Time Travel bookmark endpoint returned a current bookmark: `000001d5-00000000-0000513e-c73dad76b397b596f0e4c5c1af4662d6`. This proves a bookmark is available, not that a restore has been exercised.
+- All SQL operations in this supplemental check were SELECT; query metadata reports `rows_written=0`, `changed_db=false`, and unchanged size 319,488 bytes. No restore was invoked.
