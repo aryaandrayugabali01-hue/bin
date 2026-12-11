@@ -913,3 +913,21 @@ Verified the complete audit branch tree: no `baseline/` directory or production 
 - Read the existing production D1 Time Travel bookmark successfully. No restore endpoint was called. No production data or traffic was changed.
 - Updated GATE0_BASELINE.md, QA_RELEASE_BASELINE.md and GATE0_DECISION.md with exact deployment provenance and recovery identifiers.
 - Recovery remains partial: local CI export/restore passed, but production D1 restore and Worker rollback drills remain untested.
+
+
+## Execution run — fixed-viewport public baseline and fresh D1/CI verification — 2026-12-11T15:32:13+07:00
+
+- **Task ID:** `G0-02-PUBLIC-BROWSER152-D1-READONLY-20261211T153213+0700`.
+- Reopened the exact Library ZIP and verified the required filename and SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive CRC test passed.
+- Rechecked main SHA `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`; reused `audit/gate0-v11`. Audit branch HEAD before screenshot/report updates: `d5785dfc683fb0a25bada175ffcfe9aef384f713`. Latest report commit after this run: `a26c526e46f0a5f224624a6238e66299c63135c9`.
+- Rechecked Worker `biner`: active v64 `921bb7a3-0e26-43e5-8f6b-85911d1364c7`, deployment `37de8b00-b381-4313-b99f-d1671c47bffd`, 100% traffic; D1 binding `DB` -> `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Fresh production SELECTs confirm 22 migrations; 18 application tables; roles admin=1/user=3; Owner=0 and owner_guard=0; 18 zero-unit wallet rows; legacy ledger, positions, deposits, withdrawals, exchanges, idempotency and notifications each 0 rows. All successful query metadata: `rows_written=0`, `changed_db=false`.
+- Created and closed a temporary Browser Rendering DevTools session. Actual browser build is now verified: Chrome 152.0.7977.64, CDP 1.3, V8 15.2.124.18.
+- Persisted four new public screenshot evidence files on the audit branch (JPEG bytes encoded as base64 text): Home desktop 1440×1000, Terms desktop 1440×1000, Privacy full-page 1440×2570, Home mobile 390×844. Decoded byte lengths and SHA-256 are recorded in `PUBLIC_BASELINE.md`.
+- GitHub PR #32 rechecked: still draft/open/unmerged, head `75a876b441066315fc9888851befc3e987bce461`; Actions run #48735024635 completed SUCCESS; CI evidence remains 390/390 with local migration/export/SQLite restore and production deployment skipped.
+- Updated `GATE0_BASELINE.md`, `PUBLIC_BASELINE.md`, `DATABASE_LEDGER_MAP.md`, `QA_RELEASE_BASELINE.md`, and `GATE0_DECISION.md`; screenshot evidence files added under `docs/gate0/evidence/public/`.
+- Cloudflare Browser Rendering rate-limited a fresh Terms mobile screenshot and a content/status retry (HTTP 429; retry window 10 seconds). No HTTP status was inferred from the failed calls. Existing Terms mobile and route-smoke evidence remains recorded.
+- **Tests:** no local npm run claimed because no repository working tree is mounted in this execution environment. Verified CI run #48735024635: `npm run check` and `npm test` successful, 390 passed, 0 failed; isolated D1 migration/export/SQLite restore successful; production deploy skipped.
+- **Gate 0:** NO-GO. Browser build metadata is now closed for the new screenshots; historical visual diff, external caller attribution, CORS edge cause, production Owner readiness, and operational D1/Worker recovery remain critical.
+- **Change boundary:** public/auth source NO; main NO; production Worker/version/traffic NO; production D1 schema/data NO; balances/ledger/positions/rounds/settlements/users/sessions/secrets NO. No production deployment, DDL/DML, migration, provisioning, restore or rollback.
+- **Next exact item:** complete route-by-route API external-consumer/validation/error and CORS edge-action evidence; in parallel complete a non-production recovery rehearsal and locate any approved historical public screenshots for same-route comparison.
