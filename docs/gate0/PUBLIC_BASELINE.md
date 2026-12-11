@@ -470,3 +470,30 @@ No complete image bytes were available to calculate SHA-256 or persist a new scr
 - **Pairing:** terms desktop screenshot is stored at `evidence/public/terms-desktop-1440.jpeg` with requested same viewport/DPR/UA; privacy desktop evidence is stored at `evidence/public/privacy-desktop-1440.jpeg`. A same-viewport pixel/structural comparison has not yet been run; do not treat screenshot capture as visual-baseline acceptance.
 - **Browser metadata:** actual Chromium build remains BELUM DIKETAHUI; UA override is not proof of browser binary version.
 - **Production change statement:** read-only screenshot attempt only; no public/auth source, main, Worker, D1, balances, ledger, rounds, settlements, users, sessions or secrets changed.
+
+
+## Current public baseline refresh — 2026-12-11T13:56:17+07:00
+
+### Live route checks
+- `GET /` through Cloudflare Browser Rendering rendered HTML successfully: HTTP 200, title `Biner | BINER`, final URL `https://biner.my.id/`.
+- `GET /terms-of-service` rendered HTML successfully: HTTP 200, title `Syarat dan Ketentuan | BINER`, final URL unchanged.
+- The 22 static asset paths already recorded in this file have successful GET evidence from the read-only CI probe. This refresh did not repeat each asset request.
+- The previous synthetic `/mou/:uuid` negative path is an expected application 404 `MOU_NOT_FOUND` because production `mou_documents=0`; it is not a public landing-route outage.
+
+### Persisted desktop screenshots
+| Evidence | Actual pixels | Bytes | SHA-256 |
+|---|---:|---:|---|
+| `evidence/public/home-desktop-1440.jpeg` | 1440×1000 | 76,974 | `523269cd7ee9a564d0908898c1274814d5d463a3e571d5d7f912068e1db81de1` |
+| `evidence/public/terms-desktop-1440.jpeg` | 1440×1000 | 96,765 | `b6c459d049cf35a8711e465cfa6655e55f0d57a438b3233eb4b25adbd0b09910` |
+| `evidence/public/privacy-desktop-1440.jpeg` | 1440×2570 full-page | 304,209 | `33a5f8d67611a0afc41490a6c118edf269b6a8f0639f407b7f739be9ac48e50a` |
+
+The home and terms captures were requested at 1440×1000 CSS pixels, DPR 1, desktop, with the same Chrome 131 User-Agent override and JPEG quality 45. Privacy is the previously saved full-page capture with requested 1440×1000 CSS viewport and DPR 1. These are current production references. The underlying Chromium binary version is not exposed by the browser endpoint and remains BELUM DIKETAHUI; User-Agent override is not equivalent to binary metadata.
+
+### Visual review method and result
+The stored home, terms and privacy captures were opened from the audit branch and manually reviewed side by side. The shared public header has consistent BINER logo styling, navy surfaces, and orange Gabung CTA. This review covers current-state visual consistency only. No same-route historical release image was available for a quantitative pixel diff, so visual regression comparison remains PARTIAL.
+
+### Public product-scope finding
+The visible terms page describes BINER as a digital-asset wallet/sandbox trading service and mentions IDR deposit/withdrawal. This conflicts with the locked future Koin non-cash product definition. Public/auth pages are frozen by the package; no public wording or component was changed during Gate 0. Record this as a release-scope risk for the later approved change-control stage.
+
+### Change boundary
+All routes were inspected read-only. Only evidence/report files were changed on the audit branch. Public/auth source, main, Worker, D1 and user data remain unchanged.

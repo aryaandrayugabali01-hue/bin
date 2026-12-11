@@ -376,3 +376,14 @@ PR #32 (`fix/gate0-owner-bootstrap-session`) remains draft/open/unmerged at head
 This is CI evidence for the non-production Owner bootstrap/ownership/CORS/public-asset test branch, not a production release or proof of a production Owner account. PR #32 remains unmerged. Current main CI remains run #319 SUCCESS on `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`.
 
 The available scripts remain `source:pack`, `source:restore`, `dev`, `deploy`, `db:local`, `db:remote`, `test` and `check`; no separate `build`, `lint` or `typecheck` script exists. Production D1 restore and Worker rollback drills remain **BELUM DIKETAHUI / NOT TESTED**; the successful local isolated restore does not close those production recovery requirements.
+
+
+## Current PR/production identity and release-boundary refresh — 2026-12-11T13:56:17+07:00
+
+- Main remains `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`; production Worker remains v64 at 100% traffic; current D1 binding/UUID unchanged.
+- PR #32 remains draft/open/unmerged at `ff6ab132f5a6ee1d8a8bb9f326c7a08e0e72d08d`.
+- GitHub Actions [run #48727403292](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48727403292): source pack, dependency install, local migration apply, export/isolated SQLite restore, `npm run check` and `npm test` all succeeded; 390/390 tests passed; production deploy was SKIPPED.
+- Local restore result: 19 app/migration tables, 22 applied migration records, 0 foreign-key violations. This is not a production restore drill.
+- Existing previous Worker version 63 remains identifiable; rollback was not executed. D1 Time Travel API capability exists but restore/rollback operation was not run.
+- No separate `build`, `lint`, or `typecheck` scripts exist in current `package.json`; available project checks are `npm run check` and `npm test`.
+- No production changes or secret-value reads occurred.

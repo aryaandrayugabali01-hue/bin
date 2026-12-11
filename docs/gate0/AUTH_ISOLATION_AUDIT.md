@@ -353,3 +353,12 @@ This closes a tested QA regression slice, not live production account isolation.
 ## PR #32 current branch and regression suite — 2026-12-11T06:13:17Z (13:13:17 Asia/Jakarta)
 
 PR #32 current head is `458c726059095b523745279bcfef07dabcc4cd36`; CI #48726702692 passed 389/389 with the Owner-bootstrap/A-B ownership tests and the 22-asset read-only probe. The temporary Node MOU test was removed because Cloudflare Browser Check challenged the non-browser request; the MOU route itself was verified through Browser Rendering. PR #32 remains draft/open/unmerged and no Owner credentials/account were provisioned.
+
+## Owner configuration and current regression status — 2026-12-11T13:56:17+07:00
+
+Cloudflare Worker settings and secret metadata were read by name only:
+- Present bindings: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and D1 binding `DB`.
+- Absent from current Worker bindings: `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY`.
+- Production D1 has no Owner account and `owner_guard=0` (aggregate result previously recorded); no Owner bootstrap or account provisioning was attempted.
+
+PR #32 remains draft/open/unmerged. Its current head is `ff6ab132f5a6ee1d8a8bb9f326c7a08e0e72d08d`; GitHub Actions run [#48727403292](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48727403292) completed SUCCESS with 390/390 tests, local D1 migrations, isolated export/SQLite restore, and deployment skipped. This proves isolated regression coverage for tested Owner bootstrap/A-B flows; it does not configure a production Owner or prove every live resource route.

@@ -271,3 +271,21 @@ The live schema confirms:
 Non-PII aggregate SELECT returned: users 4; wallet rows 18; ledger rows 0; positions 0; deposits 0; withdrawals 0; exchange trades 0; notifications 0; Owner guard rows 0; MOU documents 0.
 
 All production D1 queries in this recheck were SELECT-only. The schema and migration query each reported `rowsWritten=0`; the aggregate query reported `rowsWritten=0`. **`rows_written=0`; `changed_db=false`.** These findings describe the existing legacy schema only; final Koin balance source, unit scale, reservation/debit timing and recovery remain unimplemented / not established.
+
+
+## Direct production catalog recheck — 2026-12-11T13:56:17+07:00
+
+The Cloudflare D1 Query API executed only:
+- `SELECT type,name,tbl_name,sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' ORDER BY type,name`
+- `SELECT name,applied_at FROM d1_migrations ORDER BY name`
+
+The application schema has 18 tables: `audit_logs`, `auth_attempts`, `auth_identities`, `deposit_requests`, `exchange_trades`, `idempotency_requests`, `invite_codes`, `ledger`, `mou_documents`, `owner_guard`, `positions`, `sessions`, `system_control`, `trade_open_rate_limits`, `user_notifications`, `users`, `wallets`, and `withdrawal_requests`; plus `d1_migrations`. Cloudflare internal `_cf_KV` was also visible in the catalog, separate from application-owned schema. The applied migration sequence is 22 entries from `0001_initial.sql` through `0022_dipay_qris_invoices.sql`.
+
+Important live definitions reconfirmed:
+- `wallets`: materialized integer `available_units` and `locked_units`, primary key `(user_id,asset)`.
+- `ledger`: immutable integer `available_delta`/`locked_delta`, unique `(user_id,idempotency_key)`, with no-update/no-delete triggers.
+- `idempotency_requests`: primary key `(user_id,operation,idempotency_key)`; status permits `PROCESSING` and `COMPLETED`.
+- `positions`: legacy LONG/SHORT model, OPEN/CLOSED state, market price and manual settlement fields.
+- No Koin balance/reservation/round/Admin policy/snapshot/quota/settlement table exists in production schema.
+
+The catalog query metadata reported `rows_read=140`, `rows_written=0`, `changes=0`, `changed_db=false`, size unchanged at 319,488 bytes. The migration-list query read 22 rows and reported `rows_written=0`, `changes=0`, `changed_db=false`. No SELECT result contained user PII in the report. No DDL/DML ran.

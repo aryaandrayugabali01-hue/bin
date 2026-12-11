@@ -495,3 +495,15 @@ A connected GitHub code-search sweep for `biner.my.id` and Koin API route terms 
 The GET/OPTIONS-only CORS probe on PR #32 returned HTTP 403 for `OPTIONS /api/health`, with no `Access-Control-Allow-Origin`, `Access-Control-Allow-Methods` or `Access-Control-Allow-Headers`. Source has no explicit OPTIONS handler or CORS allow headers. Cloudflare Browser Check is enabled; the exact edge challenge event/rule remains **BELUM DIKETAHUI**. The in-repo client is same-origin, so this is a boundary/security finding, not evidence that same-origin API calls fail.
 
 The API inventory remains PARTIAL: no Koin endpoints exist on current main/production, external consumers outside indexed sources are unknown, and complete route-by-route validation/error/retry contracts are not proven for every legacy Admin/Owner handler.
+
+
+## Fresh mechanical source-route and consumer scan — 2026-12-11T13:56:17+07:00
+
+A separate source scan was run against the exact current-main blobs:
+- `src/index.js` SHA `3404333204784e93bfa5aaba4bcc00dd12041dae`, 2,096 lines / 171,355 bytes: 52 literal `path === '/api/...'` equality conditions (includes repeated/branch-dependent checks, so this is not a count of unique endpoints) and 10 regex-based dynamic route families.
+- `src/ui.js` SHA `69928dc7dc539207d15e042b90d11c15574256d0`, 4,949 lines / 569,959 bytes: 39 unique literal `/api/...` path strings.
+- UI caller scan confirms Member Koin views have local presentation/state handlers but no `/api/koin/*`, `/api/rounds/*` or Admin Winrate API consumer.
+- Existing route matrix in this document remains source-level inventory; route strings alone do not prove response behavior or third-party usage.
+- GitHub indexed repository scan and Worker one-hop architecture scan found no additional connected internal service consumer. Google OAuth callback, Dipay callback and public MOU bearer-link flow remain known external integrations. Consumers outside this repository/provider configuration remain **BELUM DIKETAHUI**.
+- `OPTIONS /api/health` read-only probe returned HTTP 403 with no CORS allow headers. No source OPTIONS branch or Access-Control-Allow headers exist. Cloudflare Browser Check is enabled; specific challenge event/rule remains BELUM DIKETAHUI.
+- No production write request was issued. This is source/API audit evidence only.

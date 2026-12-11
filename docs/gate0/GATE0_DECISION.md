@@ -1,3 +1,52 @@
+# Current consolidated Gate 0 decision — 2026-12-11T13:56:17+07:00
+
+**Overall: NO-GO.** The owner's “GO” is treated as an instruction to continue execution, not as evidence that the technical Gate 0 acceptance matrix has passed. No functional Koin/round/ledger/schema/provisioning work is authorized until critical evidence is complete.
+
+## Reverified identity
+- Authoritative source: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+- Main: `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1` (unchanged).
+- Existing audit branch before this evidence commit: `3f6e543086d25bf8a86825838875c960f8657cc6`.
+- Worker: `biner`, active version 64 `921bb7a3-0e26-43e5-8f6b-85911d1364c7`, deployment `37de8b00-b381-4313-b99f-d1671c47bffd`, 100% traffic.
+- D1 binding `DB` points to existing `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Current local date/time: 2026-12-11T13:56:17+07:00.
+
+## Refreshed decision matrix
+| Area | Current evidence | Status |
+|---|---|---|
+| Package/repo/Worker/D1 identity | Exact ZIP SHA; main SHA; deployed version/traffic; binding/UUID | PASS |
+| Public routes and static assets | Root `/` HTTP 200 (title `Biner | BINER`); `/terms-of-service` HTTP 200 (title `Syarat dan Ketentuan | BINER`); existing 22-path static asset GET evidence passes | PARTIAL: favicon redirect and full route alias matrix still need exact status evidence |
+| Public screenshots | Home and terms desktop captures both 1440×1000; Privacy full-page 1440×2570; SHA-256 stored; mobile captures and MOU negative diagnostic exist | PARTIAL: browser binary version absent; full mobile/auth capture metadata and quantitative same-route before/after visual diff incomplete |
+| Visual review | Side-by-side review of stored home/terms/privacy images: shared navy header, BINER logo treatment and orange Gabung CTA are visually consistent | PARTIAL: this is current-state consistency review, not a historical release pixel diff |
+| Frontend 9 screens/14 states/3 Admin screens | Routes/view functions and navigation are mapped | PARTIAL: Member data hooks/loading/error/recovery and Admin winrate remain local UI/prototype; no Koin service calls |
+| Worker/API inventory | Main source SHA `3404333204784e93bfa5aaba4bcc00dd12041dae`; 52 literal path equality checks and 10 regex route families; UI source SHA `69928dc7dc539207d15e042b90d11c15574256d0` with 39 unique literal API path strings | PARTIAL: external consumers outside indexed repo remain BELUM DIKETAHUI; complete per-route Admin/Owner error/retry/consumer proof remains open; OPTIONS preflight is 403 without CORS allow headers |
+| Database/ledger | Direct read-only catalog shows 18 application tables plus `d1_migrations`; 22 migrations through `0022_dipay_qris_invoices.sql`; no Koin tables; D1 queries wrote 0 rows | PASS for existing legacy inventory; Koin model is confirmed absent and is future implementation scope |
+| Auth/account isolation | Synthetic A/B and Owner bootstrap regression suites on PR #32 pass CI #48727403292, 390/390; isolated D1 migration/export/restore passed | PARTIAL: no production Owner account/guard or Owner bootstrap secret bindings; full live/protected-route evidence not established |
+| Outcome/Admin | No active Global/Per User policy resolver, probability/batch engine, immutable Koin round snapshot, Koin outcome or settlement was found in main/production | VERIFIED ABSENT; audited fact, not proof of implementation |
+| Market reference | Legacy provider/API/caching mapped; direct XAU/USD, EUR/USD and 30m paths absent; existing PAXG proxy is not direct XAU/USD | PARTIAL; future visual-reference capability requirements remain unimplemented |
+| QA/recovery | CI #48727403292 success; local D1 migration/export/isolated restore success; previous Worker v63 recorded; D1 Time Travel API capability identified | PARTIAL: no isolated operational Worker rollback or D1 restore drill; production restore/rollback not performed |
+| Migration/release boundary | Production D1 schema is legacy; audit-only docs are not deployed | NO-GO for production migration, provisioning, balance/ledger/round mutations or deployment |
+
+## New public screenshot evidence and review
+- `docs/gate0/evidence/public/home-desktop-1440.jpeg`: 1440×1000, 76,974 bytes, SHA-256 `523269cd7ee9a564d0908898c1274814d5d463a3e571d5d7f912068e1db81de1`; root HTTP 200, title `Biner | BINER`.
+- `docs/gate0/evidence/public/terms-desktop-1440.jpeg`: 1440×1000, 96,765 bytes, SHA-256 `b6c459d049cf35a8711e465cfa6655e55f0d57a438b3233eb4b25adbd0b09910`; `/terms-of-service` HTTP 200.
+- `docs/gate0/evidence/public/privacy-desktop-1440.jpeg`: 1440×2570, 304,209 bytes, SHA-256 `33a5f8d67611a0afc41490a6c118edf269b6a8f0639f407b7f739be9ac48e50a`.
+- Requested CSS viewport for desktop captures: 1440×1000, DPR 1, desktop, Chrome 131 User-Agent override. Underlying Chromium executable/build is BELUM DIKETAHUI.
+- Side-by-side manual comparison confirms consistent shared header branding/nav styling. No pixel-diff or same-page old-release comparison is claimed.
+- Visible terms copy still describes digital-asset wallet, IDR deposit/withdrawal and sandbox trading. Public/auth surfaces remain frozen; this is a documented scope contradiction, not a change request executed in Gate 0.
+
+## Critical remaining blockers
+1. External API consumers beyond the indexed repository and documented OAuth/Dipay/MOU callbacks remain BELUM DIKETAHUI.
+2. The public screenshot baseline still lacks verified Chromium build metadata and a historical same-route visual regression comparison; favicon redirect/alias checks remain incomplete.
+3. Production Owner readiness is absent: Worker secrets do not include `OWNER_USERNAME`, `OWNER_PASSWORD` or `BINER_BOOTSTRAP_KEY`; D1 Owner account and `owner_guard` rows are both zero. PR #32 fixes the bootstrap code path in non-production but remains draft/open/unmerged.
+4. CORS preflight `OPTIONS /api/health` returned 403 with no allow headers; source has no explicit OPTIONS handler. Exact edge challenge rule remains BELUM DIKETAHUI.
+5. Operational D1 restore and Worker rollback drills have not been rehearsed. Local SQLite restore is verified, but it is not a production recovery drill.
+6. Full per-route external consumer, ownership, and technical recovery coverage remains incomplete.
+
+## Change boundary
+This execution changed only documentation and screenshot evidence on `audit/gate0-v11`. No public/auth source, main branch, production Worker/version/traffic, production D1 schema/data, balances, ledger, rounds, settlements, users, sessions or secret values changed. D1 reads were SELECT-only; `rows_written=0`; `changed_db=false`. No production deployment, DDL/DML, migration, provisioning, restore or rollback was run.
+
+**Decision:** remain **NO-GO** for functional Koin/round/ledger/schema/provisioning changes until the remaining critical evidence is closed and the decision matrix is reassessed.
+
 # Gate 0 Decision Matrix
 
 
