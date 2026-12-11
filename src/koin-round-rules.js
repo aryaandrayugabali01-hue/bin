@@ -69,8 +69,16 @@ function validatePolicyTicket(targetBps, ticket) {
 }
 
 export function resolveAdminWinrateRound({
-  targetBps, ticket, direction, entryTicks, tickSizeTicks
+  targetBps, ticket, direction, entryTicks, tickSizeTicks, policyEffectiveAtExpiry
 }) {
+  if (policyEffectiveAtExpiry !== true) {
+    return {
+      technicalStatus: 'RECONCILIATION_REQUIRED',
+      outcome: null,
+      resolverReason: 'POLICY_NOT_PROVEN_EFFECTIVE_AT_EXPIRY',
+      houseLedgerMutation: false
+    };
+  }
   validatePolicyTicket(targetBps, ticket);
   validateDirection(direction);
   validatePriceTicks({ entryTicks, tickSizeTicks });
@@ -93,6 +101,7 @@ export function resolveHybrid5mRound({
   expiryQuoteAgeMs,
   exactExpiryTickAvailable,
   feedHealthyAtExpiry,
+  policyEffectiveAtExpiry,
   policyEnabled,
   targetBps,
   winrateTicket
@@ -136,6 +145,17 @@ export function resolveHybrid5mRound({
       resolverReason: 'MARKET_DIRECTION_AT_LEAST_TWO_PIPS',
       policyUsed: false,
       houseLedgerMutation: true
+    };
+  }
+
+  if (policyEffectiveAtExpiry !== true) {
+    return {
+      technicalStatus: 'RECONCILIATION_REQUIRED',
+      outcome: null,
+      decisionMode: 'HYBRID_5M_WINRATE_FALLBACK',
+      deltaTicks,
+      resolverReason: 'POLICY_NOT_PROVEN_EFFECTIVE_AT_EXPIRY',
+      houseLedgerMutation: false
     };
   }
 
