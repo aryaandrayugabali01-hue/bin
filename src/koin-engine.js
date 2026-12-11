@@ -146,13 +146,13 @@ function latestPolicySql(scope) {
 
 async function findEffectivePolicy(env, userId, now = new Date().toISOString()) {
   const global = await env.DB.prepare(
-    "SELECT * FROM winrate_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL AND effective_from<=? AND (effective_until IS NULL OR effective_until>?) ORDER BY version DESC LIMIT 1"
+    "SELECT * FROM winrate_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL AND effective_from<=? ORDER BY version DESC LIMIT 1"
   ).bind(now, now).first();
-  if (!global || Number(global.enabled) !== 1) return { enabled: false, reason: 'GLOBAL_POLICY_INACTIVE', globalPolicy: global || null, userPolicy: null };
+  if (!global || Number(global.enabled) !== 1 || (global.effective_until && global.effective_until <= now)) return { enabled: false, reason: 'GLOBAL_POLICY_INACTIVE', globalPolicy: global || null, userPolicy: null };
   const override = await env.DB.prepare(
     "SELECT * FROM winrate_policy_versions WHERE scope='PER_USER' AND target_user_id=? AND effective_from<=? AND (effective_until IS NULL OR effective_until>?) ORDER BY version DESC LIMIT 1"
   ).bind(userId, now, now).first();
-  if (override && Number(override.enabled) === 1) {
+  if (override && Number(override.enabled) === 1 && (!override.effective_until || override.effective_until > now)) {
     return {
       enabled: true, source: 'PER_USER', targetBps: Number(override.target_bps),
       globalPolicy: global, userPolicy: override, mode: global.distribution_mode,
@@ -251,8 +251,8 @@ async function adminCredit(env, user, request) {
   try {
     const batch = await env.DB.batch([
       env.DB.prepare(
-        "UPDATE coin_accounts SET available_minor=available_minor+?,updated_at=? WHERE user_id=? AND available_minor+?+reserved_minor<=? AND EXISTS(SELECT 1 FROM users WHERE id=? AND role='user' AND status='ACTIVE') AND EXISTS(SELECT 1 FROM idempotency_requests WHERE user_id=? AND operation=? AND idempotency_key=? AND status='PROCESSING')"
-      ).bind(amountMinor, now, targetUserId, amountMinor, MAX_MINOR, targetUserId, user.id, operation, ticket.key),
+        "UPDATE coin_accounts SET available_minor=available_minor+?,updated_at=? WHERE user_id=? AND available_minor+?+reserved_minor<=? AND EXISTS(SELECT 1 FROM users WHERE id=? AND role='user' AND status='ACTIVE') AND available_minor=? AND reserved_minor=? AND EXISTS(SELECT 1 FROM idempotency_requests WHERE user_id=? AND operation=? AND idempotency_key=? AND status='PROCESSING')"
+      ).bind(amountMinor, now, targetUserId, amountMinor, MAX_MINOR, targetUserId, availableBefore, reservedBefore, user.id, operation, ticket.key),
       env.DB.prepare(
         "INSERT INTO coin_ledger(id,user_id,event_type,available_delta_minor,reserved_delta_minor,available_after_minor,reserved_after_minor,reference_type,reference_id,actor_user_id,actor_role,reason,idempotency_key) SELECT ?,?,'ADMIN_CREDIT',?,0,available_minor,reserved_minor,'ADMIN_CREDIT',?,?,'admin',?,?,? FROM coin_accounts WHERE user_id=? AND changes()=1"
       ).bind(ledgerId, targetUserId, amountMinor, ledgerId, user.id, reason, ledgerKey, targetUserId),
