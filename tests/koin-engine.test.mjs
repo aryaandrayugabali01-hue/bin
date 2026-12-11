@@ -217,6 +217,7 @@ class CreditDb {
     this.account = { available_minor: available, reserved_minor: reserved };
     this.idempotency = new Map();
     this.ledger = [];
+    this.houseLedger = [];
     this.audit = [];
     this.assertions = new Set();
     this.failAudit = false;
@@ -260,6 +261,7 @@ class CreditDb {
     const snapshot = {
       account: { ...this.account },
       ledger: [...this.ledger],
+      houseLedger: [...this.houseLedger],
       audit: [...this.audit],
       idempotency: new Map(this.idempotency),
       assertions: new Set(this.assertions)
@@ -297,9 +299,19 @@ class CreditDb {
             });
             changed = 1;
           } else changed = 0;
+        } else if (sql.includes("INSERT INTO coin_house_ledger")) {
+          if (this.ledger.some(item => item.id === args[8])) {
+            this.houseLedger.push({
+              id: args[0], event_type: 'ADMIN_CREDIT_ISSUANCE',
+              member_user_id: args[1], member_ledger_id: args[2],
+              reference_id: args[3], house_delta_minor: args[4],
+              actor_user_id: args[5], reason: args[6], idempotency_key: args[7]
+            });
+            changed = 1;
+          } else changed = 0;
         } else if (sql.includes("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) SELECT")) {
           if (this.failAudit) throw new Error('Simulated audit persistence failure');
-          if (this.ledger.some(item => item.id === args[4])) {
+          if (this.ledger.some(item => item.id === args[4]) && this.houseLedger.some(item => item.id === args[5])) {
             this.audit.push({ id: args[0], actor_user_id: args[1], action: 'KOIN_ADMIN_CREDIT', entity_id: args[2] });
             changed = 1;
           } else changed = 0;
@@ -307,8 +319,9 @@ class CreditDb {
           const key = [args[2], args[3], args[4]].join('|');
           const row = this.idempotency.get(key);
           const ledgerExists = this.ledger.some(item => item.id === args[5]);
-          const auditExists = this.audit.some(item => item.entity_id === args[6]);
-          if (row && ledgerExists && auditExists) {
+          const houseLedgerExists = this.houseLedger.some(item => item.id === args[6]);
+          const auditExists = this.audit.some(item => item.entity_id === args[7]);
+          if (row && ledgerExists && houseLedgerExists && auditExists) {
             row.status = 'COMPLETED';
             row.response_json = args[0];
             this.idempotency.set(key, row);
@@ -324,6 +337,7 @@ class CreditDb {
     } catch (error) {
       this.account = snapshot.account;
       this.ledger = snapshot.ledger;
+      this.houseLedger = snapshot.houseLedger;
       this.audit = snapshot.audit;
       this.idempotency = snapshot.idempotency;
       this.assertions = snapshot.assertions;
@@ -354,6 +368,11 @@ test('Admin manual credit atomically updates Koin balance, immutable ledger and 
   assert.equal(db.ledger.length, 1);
   assert.equal(db.ledger[0].actor_user_id, 'admin-1');
   assert.equal(db.ledger[0].reason, 'Operational Koin grant');
+  assert.equal(db.houseLedger.length, 1);
+  assert.equal(db.houseLedger[0].event_type, 'ADMIN_CREDIT_ISSUANCE');
+  assert.equal(db.houseLedger[0].member_ledger_id, db.ledger[0].id);
+  assert.equal(db.houseLedger[0].house_delta_minor, -1013);
+  assert.equal(db.houseLedger[0].actor_user_id, 'admin-1');
   assert.equal(db.audit.length, 1);
   assert.equal(db.audit[0].action, 'KOIN_ADMIN_CREDIT');
 });
@@ -368,6 +387,7 @@ test('Admin manual credit replays an identical idempotency key without a second 
   assert.equal(second.status, 201);
   assert.deepEqual(secondBody, firstBody);
   assert.equal(db.ledger.length, 1);
+  assert.equal(db.houseLedger.length, 1);
   assert.equal(db.account.available_minor, 11013);
 });
 
@@ -379,9 +399,10 @@ test('Admin manual credit rejects idempotency-key reuse with a different payload
   assert.equal(response.status, 409);
   assert.equal((await response.json()).error.code, 'IDEMPOTENCY_KEY_REUSED');
   assert.equal(db.ledger.length, 1);
+  assert.equal(db.houseLedger.length, 1);
 });
 
-test('Admin manual credit rolls back balance, ledger and audit when a later write fails', async () => {
+test('Admin manual credit rolls back Member and house postings, balance and audit when a later write fails', async () => {
   const db = new CreditDb();
   db.failAudit = true;
   const response = await handleKoinApi(
@@ -393,6 +414,7 @@ test('Admin manual credit rolls back balance, ledger and audit when a later writ
   assert.equal(db.account.available_minor, 10000);
   assert.equal(db.account.reserved_minor, 500);
   assert.equal(db.ledger.length, 0);
+  assert.equal(db.houseLedger.length, 0);
   assert.equal(db.audit.length, 0);
   assert.equal(db.assertions.size, 0);
   assert.equal(db.idempotency.size, 0);
