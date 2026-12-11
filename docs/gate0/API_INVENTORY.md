@@ -270,3 +270,8 @@ A/B evidence is now being expanded in PR #31 through a synthetic two-account tes
 The current UI's startup still references legacy wallet/transaction/position/notification APIs. The PR #31 baseline dependency test also asserts that the current Worker has legacy financial/trading routes and no Koin/Winrate endpoints. No create-round, active-round, Koin-balance, Koin-history, policy or outcome/settlement API exists in the current active source inspected here.
 
 Admin/Owner routes intentionally perform role-gated global monitoring or target-user operations (for example Admin wallet adjustment). Those are not Member self-service APIs; they require separate Admin/Owner authorization and audit review. Their production A/B negative-test matrix remains incomplete.
+
+
+## A/B test validation result — 2026-12-11T07:35:11+07:00
+
+PR #31 run #346 on commit `613ca5366a4eaa36de8d3dd0fd38f68816775f80` passed the complete suite (384/384). Its synthetic A/B tests verify session ownership for wallet, transaction/ledger history, positions, profile mutation and MOU, with notification A/B coverage retained from the existing suite. These tests confirm the current legacy Member handlers use session-scoped query parameters for the tested resources. They do not establish Koin/round/statistics APIs, which remain absent from current main.
