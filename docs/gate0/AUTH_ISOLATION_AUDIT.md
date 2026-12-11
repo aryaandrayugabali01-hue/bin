@@ -1,3 +1,17 @@
+## Run 11 — Admin/Owner target ownership refinement — 2026-12-12T00:35:34.387+07:00
+
+Current main source blobs: src/index.js 3404333204784e93bfa5aaba4bcc00dd12041dae; src/ui.js 69928dc7dc539207d15e042b90d11c15574256d0.
+
+- Session identity is server-derived in currentUser() (src/index.js:239-251); requireUser() and requireRole() are at lines 253-260. Admin and Owner namespace cookies are selected at line 1092 and the namespace role gate is at lines 1506-1507.
+- Owner global access is intentionally privileged: wallet/activity/system/audit and proof reads span all Member records. These endpoints are not Member resource-owner endpoints and require Owner-only route tests.
+- Admin global access is intentionally privileged for trade settlement, MOU, overview, account/user, deposit/withdrawal, positions and audit operations. Resource IDs are taken from path parameters and target rows are fetched server-side for the settlement and user-status handlers.
+- The legacy POST /api/admin/wallet/adjust takes body.userId as an Admin-selected target, not as the acting identity. Its handler does not show a target-role predicate; verify User-vs-Admin/Owner target behavior with synthetic QA accounts before any future reuse. It is an economic-asset adjustment route and cannot serve as Koin provisioning.
+- POST /api/admin/users/:id/status blocks self-targeting and refuses targets whose role is not user. Owner Admin-management routes restrict targets to role admin and prevent removal of the last active Admin.
+- The Owner bootstrap defect remains on production main: the selector at src/index.js:1092 chooses biner_owner_session for /api/owner/bootstrap, while the handler at line 1492 expects the Member session that it will promote. PR #32 contains the correction and synthetic regression suite (390/390), but remains draft/unmerged; production still has no Owner identity/guard row and lacks the Owner/bootstrap secret bindings.
+- Koin-specific A/B account ownership, round/log/ledger/statistics/notification resource-ID tampering, and Admin Winrate target isolation remain NOT TESTED because those APIs/tables do not exist on main. Existing legacy A/B tests do not close this gap.
+
+---
+
 ## Current execution refresh — 2026-12-11
 
 - Member sessions are hashed before storage and resolved through the server session table; Member endpoints derive owner IDs from the resolved session user. Admin and Owner use separate cookies and role namespaces. PR #32 synthetic A/B tests cover wallet, transaction/ledger, deposit/withdrawal/exchange, positions, notifications, MOU, profile mutation, foreign resource IDs, and wrong-role access; CI #426 passed.
