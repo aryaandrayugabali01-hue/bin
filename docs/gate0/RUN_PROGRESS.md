@@ -931,3 +931,21 @@ Verified the complete audit branch tree: no `baseline/` directory or production 
 - **Gate 0:** NO-GO. Browser build metadata is now closed for the new screenshots; historical visual diff, external caller attribution, CORS edge cause, production Owner readiness, and operational D1/Worker recovery remain critical.
 - **Change boundary:** public/auth source NO; main NO; production Worker/version/traffic NO; production D1 schema/data NO; balances/ledger/positions/rounds/settlements/users/sessions/secrets NO. No production deployment, DDL/DML, migration, provisioning, restore or rollback.
 - **Next exact item:** complete route-by-route API external-consumer/validation/error and CORS edge-action evidence; in parallel complete a non-production recovery rehearsal and locate any approved historical public screenshots for same-route comparison.
+
+
+## Execution run — non-production Koin candidate and migration conflict audit — 2026-12-11T15:37:07+07:00
+
+- **Task ID:** `G0-06-KOIN-CANDIDATE-PR-AUDIT-20261211T153707+0700`.
+- Reopened the exact final ZIP and reverified SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+- Confirmed active main remains `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`; production Worker remains v64 at 100% traffic; production D1 remains at 22 migrations, latest 0022.
+- Inspected all three open Koin PRs and source/migration/test files:
+  - PR #33 `codex/biner-koin-backend-winrate`, head `1a7fb3f87b0c05ef2f3b22315825dc3087c83c63`; local D1 migration 0023 passed; 381/382 tests passed; one Admin navigation assertion failed.
+  - PR #34 `feature/koin-engine-admin-winrate-v1.1`, head `dd44adad2dea7ecca7c3e41296d7793de3788062`; Node syntax failed at `src/index.js:917` due invalid regex flags; migration/integration tests skipped.
+  - PR #35 `feature/koin-engine-winrate-v1`, head `f1c03b5c1b315eda12dc8a502beaaa8d27e98163`; local migration 0023 and `npm run check` passed; 162 tests passed / 29 failed because `src/ui.js:4287` references undefined `globalPolicy` at module load.
+- Verified the three branches each define a different incompatible migration 0023 and different API paths/provisioning roles. Production has none of these migrations/routes. This is a critical canonical-source and release blocker.
+- Source gaps recorded: PR #33 has no explicit batch remainder field, no verified-user check for Per User target and generic symbol validation; PR #34 has the strongest explicit remainder/verified-user/Owner-allocation schema but fails syntax and has no persisted reconciliation state/manual ledger repair proven; PR #35 has no explicit remainder, no verified-user check, Admin provisioning and legacy financial routes remain active.
+- Updated `OUTCOME_ADMIN_AUDIT.md`, `QA_RELEASE_BASELINE.md`, `GATE0_DECISION.md`, `DATABASE_LEDGER_MAP.md`, and `API_INVENTORY.md` with source hashes, route contracts, CI logs and the 0023 collision.
+- **Tests:** no local source execution claimed. Verified actual GitHub Actions logs for PRs #33–#35. No candidate PR was merged or deployed.
+- **Gate 0:** NO-GO. Candidate implementation code exists only in unmerged branches and none passes complete CI; the active main/production source still has no Koin engine.
+- **Change boundary:** audit branch docs only; main NO; public/auth source NO; Worker production NO; D1 production NO; balances/ledger/positions/rounds/settlements/users/sessions/secrets NO. No production DDL/DML/migration/provisioning/restore/rollback/deploy.
+- **Next exact item:** close the remaining active-API consumer/ownership and CORS edge evidence; continue non-production recovery/rollback verification. After Gate 0 GO, consolidate one canonical migration 0023/API contract and fix the candidate CI failures before feature acceptance.
