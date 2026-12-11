@@ -310,3 +310,11 @@ No production Worker, D1 schema/data, users, sessions, wallets, ledger, rounds o
 - Passed steps: canonical source pack, dependency install, isolated local D1 migration apply, local D1 export/isolated SQLite restore, `npm run check && npm test` step.
 - This run includes `tests/gate0-member-owner-isolation.test.mjs`; synthetic A/B ownership and wrong-owner resource-ID tests are CI-verified. Exact test count unavailable because the log download endpoint returned 404; no count is asserted.
 - PR #32 remains draft/open/unmerged. No production source, Worker, D1 or account data changed.
+
+
+## Production recovery capability recheck — 2026-12-11T05:41:32.150Z (2026-12-11 12:41:32 Asia/Jakarta)
+
+- D1 current Time Travel bookmark endpoint returned a bookmark successfully for `biner-db`; the documented restore operation accepts either a bookmark or timestamp. This proves a current bookmark and API capability exist, not that a restore has been exercised. No restore POST was issued.
+- Worker `biner` active deployment `37de8b00-b381-4313-b99f-d1671c47bffd` routes 100% traffic to version 64 `921bb7a3-0e26-43e5-8f6b-85911d1364c7`. Previous version 63 `b8707b65-e8ee-405e-8ebd-bbd156706029` exists and its metadata/bindings were read. Cloudflare deployment API supports a new 100% deployment pointing to an existing version. No rollback deployment was issued.
+- Existing GitHub workflow `.github/workflows/deploy.yml` validates push/PR; production deploy job runs only on push or workflow_dispatch to `main` and deploys existing Worker `biner`. PR validation job skips deployment. Secret names are referenced only; no secret values read.
+- D1 restore and Worker rollback are capability-evidenced but operational restore/rollback drills remain NOT TESTED. A safe QA restore rehearsal and rollback runbook review remain open before release.
