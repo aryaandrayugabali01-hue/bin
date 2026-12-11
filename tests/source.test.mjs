@@ -746,28 +746,17 @@ test('Dipay invoice backend is wired to merchant GET API, HMAC callback and sand
   assert.match(await readFile(new URL('../migrations/0022_dipay_qris_invoices.sql', import.meta.url), 'utf8'), /provider_credit_token/);
 });
 
-test('Dipay callback acknowledges the dashboard test event without database access and rejects missing live credentials', async () => {
-  const guardedEnv = { DB: { prepare() { throw new Error('Database should not be accessed without a valid Dipay signature.'); } } };
-  const testResponse = await BinerWorker.fetch(new Request('https://biner.my.id/api/dipay/callback', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: 'test' })
-  }), guardedEnv, {});
-  assert.equal(testResponse.status, 200);
-  assert.deepEqual(await testResponse.json(), { ok: true, received: true, event: 'test' });
 
-  const paidResponse = await BinerWorker.fetch(new Request('https://biner.my.id/api/dipay/callback', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ event: 'invoice.paid', id: 'INV-TEST', ref: 'BNR-TEST', amount: 2000000, total: 2000123, status: 'paid', sandbox: false })
-  }), guardedEnv, {});
-  assert.equal(paidResponse.status, 503);
-  const payload = await paidResponse.json();
-  assert.equal(payload.ok, false);
-  assert.equal(payload.error.code, 'DIPAY_CREDENTIALS_MISSING');
-
-  const get = await BinerWorker.fetch(new Request('https://biner.premiumdigital-id.workers.dev/api/dipay/callback', { method: 'GET' }), guardedEnv, {});
-  assert.equal(get.status, 405);
+test('legacy Dipay callback is permanently disabled without touching D1', async () => {
+  const env={DB:{prepare(){throw new Error('Retired payment callback must not access D1')}}};
+  const response=await BinerWorker.fetch(new Request('https://biner.my.id/api/dipay/callback',{
+    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event:'invoice.paid'})
+  }),env,{});
+  assert.equal(response.status,410);
+  const body=await response.json();
+  assert.equal(body.ok,false);
+  assert.equal(body.error.code,'LEGACY_PAYMENT_CALLBACK_RETIRED');
 });
-
-
 test('public browser chrome follows the BINER Stage 1 dark navy palette while boot starts neutral', () => {
   assert.ok(APP_HTML.includes('<meta name="theme-color" content="#ffffff">'));
   assert.ok(APP_HTML.includes("initialPublicLanding=isPublicLandingRoute()"));

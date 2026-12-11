@@ -6,6 +6,7 @@ import { isTradeQuoteWithinTolerance } from './trade-quote.js';
 import { STATIC_ASSETS_CORE } from './static-assets-core.js';
 import { STATIC_ASSETS_EXTRA } from './static-assets-extra.js';
 import { STATIC_ASSETS_BRAND } from './static-assets-brand.js';
+import { handleKoinApi, settleDueRounds } from './koin-engine.js';
 
 const ASSETS = ['USDT', 'IDR', 'BTC', 'ETH', 'HT', 'TEST'];
 const LEVERAGE_OPTIONS = Object.freeze([5, 10, 20, 40, 80, 160]);
@@ -908,7 +909,7 @@ async function routeApi(request, env, ctx) {
   if (path === '/api/trade/open') path = '/api/trading/open';
   const method = request.method.toUpperCase();
 
-  if (path === '/api/dipay/callback') return await dipayCallback(request, env);
+  if (path === '/api/dipay/callback') return fail('Provider pembayaran lama dinonaktifkan untuk BINER Koin.', 410, 'LEGACY_PAYMENT_CALLBACK_RETIRED');
 
   if (path === '/api/auth/google/start' && method === 'GET') {
     try { return await beginGoogleLogin(request, env); }
@@ -1091,6 +1092,19 @@ if (path === '/api/auth/logout' && method === 'POST') {
 
   const sessionName = path.startsWith('/api/admin/') ? 'biner_admin_session' : path.startsWith('/api/owner/') ? 'biner_owner_session' : 'biner_session';
   const user = await requireUser(request, env, sessionName);
+
+  const koinResponse = await handleKoinApi(request, env, user, path, method);
+  if (koinResponse) return koinResponse;
+
+  if (user.role === 'user' && [
+    '/api/wallet', '/api/transactions', '/api/deposits', '/api/withdrawals',
+    '/api/exchange', '/api/trading/positions', '/api/trading/open'
+  ].includes(path)) {
+    return fail('Wallet multi-aset dan trading lama sudah ditutup. Member menggunakan Game Koin BINER.', 410, 'LEGACY_MEMBER_API_RETIRED');
+  }
+  if (user.role === 'user' && (path === '/api/dipay/invoices' || /^\/api\/dipay\/invoices\//.test(path))) {
+    return fail('Deposit QRIS dan alur uang lama tidak tersedia pada Game Koin BINER.', 410, 'LEGACY_PAYMENT_API_RETIRED');
+  }
 
   if (path === '/api/dipay/invoices' && method === 'POST') {
     try { return await dipayCreateInvoice(env, await readJson(request), user, request); }
@@ -2017,6 +2031,9 @@ if (path === '/api/auth/logout' && method === 'POST') {
 }
 
 export default {
+  async scheduled(controller, env, ctx) {
+    await settleDueRounds(env, 100);
+  },
   async fetch(request, env, ctx) {
     try {
       const url = new URL(request.url);

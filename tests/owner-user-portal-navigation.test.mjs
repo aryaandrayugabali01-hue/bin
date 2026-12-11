@@ -3,8 +3,8 @@ import test from 'node:test';
 import { APP_HTML } from '../src/ui.js';
 
 test('Owner console is split into Home, Transaksi, Kelola Admin and Kontrol Sistem', () => {
-  const tabs = ['home','transactions','admins','system'];
-  assert.ok(APP_HTML.includes("ownerNav=[['home','⌂','Home'],['transactions','⇄','Transaksi'],['admins','♙','Kelola Admin'],['system','⚙','Kontrol Sistem']]"));
+  const tabs = ['home','transactions','koin','admins','system'];
+  assert.ok(APP_HTML.includes("ownerNav=[['home','⌂','Home'],['transactions','⇄','Transaksi'],['koin','◈','Koin Game'],['admins','♙','Kelola Admin'],['system','⚙','Kontrol Sistem']]"));
   const quote = String.fromCharCode(39);
   assert.ok(APP_HTML.includes('data-owner-tab="' + quote + '+item[0]+' + quote + '"'), 'Owner nav data binding is missing');
   assert.ok(APP_HTML.includes('data-owner-panel="' + quote + '+name+' + quote + '"'), 'Owner panel data binding is missing');
@@ -16,6 +16,9 @@ test('Owner console is split into Home, Transaksi, Kelola Admin and Kontrol Sist
   assert.match(APP_HTML, /TOTAL WITHDRAWAL/);
   assert.match(APP_HTML, /owner-data-table/);
   assert.match(APP_HTML, /owner-admin-create-form/);
+  assert.match(APP_HTML, /owner-koin-provision-form/);
+  assert.match(APP_HTML, /owner-koin-settings-form/);
+  assert.match(APP_HTML, /owner-koin-recovery-form/);
   assert.match(APP_HTML, /owner-system-form/);
   assert.match(APP_HTML, /if\(b\.dataset\.ownerTab\)/);
 });

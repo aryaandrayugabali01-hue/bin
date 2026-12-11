@@ -63,16 +63,29 @@ test('new audit records include request IP and Cloudflare location metadata', ()
   assert.match(ui, /x\.reviewerIp/);
 });
 
-test('real execution and real payouts remain disabled while Admin simulation controls stay preview-only', () => {
-  assert.match(worker, /realExecution:\s*false/);
-  assert.match(ui, /tidak ada pencairan bank otomatis/i);
-  const panels = ui.slice(ui.indexOf('function adminStage1Panels(){'), ui.indexOf('async function adminView(){'));
-  assert.match(panels, /Kontrol winrate hanya untuk permainan Koin internal non-tunai/);
-  assert.match(panels, /Grafik referensi bukan penentu hasil ronde/);
-  assert.match(panels, /Simpan konfigurasi · belum aktif/);
-  assert.doesNotMatch(panels, /\bapi\s*\(/);
-});
 
+test('Koin Winrate and Owner recovery are server-backed but remain closed-loop and non-cash', () => {
+  const engine = read('src/koin-engine.js');
+  const migration = read('migrations/0023_koin_closed_loop_engine.sql');
+  assert.match(worker, /realExecution:\s*false/);
+  assert.match(ui, /Koin tidak dapat dibeli dengan uang/);
+  assert.match(ui, /id="admin-koin-global-form"/);
+  assert.match(ui, /id="admin-koin-user-form"/);
+  assert.match(ui, /id="owner-koin-provision-form"/);
+  assert.match(ui, /id="owner-koin-settings-form"/);
+  assert.match(ui, /id="owner-koin-recovery-form"/);
+  for (const route of ['/api/admin/koin/policies','/api/admin/koin/analytics','/api/admin/koin/audit','/api/admin/koin/reconciliation','/api/owner/koin/provision','/api/owner/koin/settings','/api/owner/koin/recovery']) {
+    assert.ok(engine.includes(route), 'missing Koin control route '+route);
+  }
+  assert.match(engine, /GLOBAL_PAUSED/);
+  assert.match(engine, /KOIN_ROUND_RECONCILIATION_REQUIRED/);
+  assert.match(engine, /RECONCILIATION_REQUIRED/);
+  assert.match(migration, /koin_ledger_no_update/);
+  assert.match(migration, /koin_policy_audit_no_delete/);
+  assert.match(migration, /koin_round_plan_immutable/);
+  assert.match(migration, /koin_ledger_round_settlement_guard/);
+  assert.doesNotMatch(engine, /DIPAY|QRIS|withdrawal|cashout/i);
+});
 test('a frozen Admin or Owner control account cannot be reactivated by login', () => {
   assert.match(worker, /CONTROL_ACCOUNT_DISABLED/);
   assert.match(worker, /CONTROL_ROLE_MISMATCH/);

@@ -294,32 +294,20 @@ test('Admin Trade settlement form remains connected to the idempotent settlement
   assert.match(worker, /TRADE_SETTLED/);
 });
 
-test('Admin restores the mobile bottom navigation and exposes focused primary and secondary portal menus', () => {
-  assert.match(APP_HTML, /class="nx-admin-bottom"/);
-  for (const tab of ['dashboard','users','settlement-monitor','winrate']) {
-    assert.ok(APP_HTML.includes('data-admin-tab="'+tab+'"'));
-  }
-  for (const tab of ['deposits','withdrawals','trading','contract-settings','winrate-analytics','risk','payout-config','market-monitor','audit-log','system-settings','wallet','accounts','invites','mou']) {
-    assert.ok(APP_HTML.includes("['"+tab+"'"));
-  }
-  assert.ok(APP_HTML.includes(String.raw`data-admin-tab="'+item[0]+'`));
-  assert.match(APP_HTML, /data-admin-more-toggle/);
-  assert.match(APP_HTML, /id="nx-admin-more-menu"/);
-});test('Admin settlement form explains the existing profit and loss limits and stays compact on mobile', () => {
-  assert.match(APP_HTML, /Profit maksimum/);
-  assert.match(APP_HTML, /Tidak dibatasi sistem/);
-  assert.match(APP_HTML, /Kerugian maksimum/);
-  assert.match(APP_HTML, /Kerugian maksimum.*Tidak dibatasi sistem/);
-  assert.ok(!APP_HTML.includes("min=\"-'+maxLoss+'\""));
-  assert.match(APP_HTML, /Tidak ada batas nominal tetap/);
-  assert.doesNotMatch(worker, /LOSS_EXCEEDS_MARGIN/);
-  assert.match(APP_HTML, /nx-admin-trade-coin/);
-  assert.match(APP_HTML, /nx-admin-settlement-limits/);
-  assert.match(APP_HTML, /nx-admin-settlement-form/);
-  assert.match(APP_HTML, /Keep Admin trade asset artwork inside its compact logo slot/);
-  assert.match(APP_HTML, /max-width:22px!important;max-height:22px!important/);
-});
 
+test('Admin navigation exposes operational Member, Koin Winrate, Audit and MOU sections', () => {
+  assert.match(APP_HTML,/class="nx-admin-bottom"/);
+  for(const tab of ['dashboard','users','winrate-user','winrate']) {
+    assert.ok(APP_HTML.includes('data-admin-tab="'+tab+'"'),'missing primary Admin tab '+tab);
+  }
+  for(const tab of ['winrate-analytics','audit-log','mou']) {
+    assert.ok(APP_HTML.includes("['"+tab+"'")||APP_HTML.includes('data-admin-tab="'+tab+'"'),'missing Admin secondary tab '+tab);
+  }
+  assert.ok(APP_HTML.includes('id="admin-koin-global-form"'));
+  assert.ok(APP_HTML.includes('id="admin-koin-user-form"'));
+  assert.match(APP_HTML,/data-admin-more-toggle/);
+  assert.match(APP_HTML,/id="nx-admin-more-menu"/);
+});
 test('Admin hamburger opens a vertical sidebar with a close button', () => {
   assert.match(APP_HTML, /class="nx-global-menu-close" data-global-menu-close/);
   assert.match(APP_HTML, /data-global-menu-close/);

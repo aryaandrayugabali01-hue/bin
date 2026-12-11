@@ -49,26 +49,26 @@ test('Owner monitoring includes User and Admin IP/location and transaction proof
   assert.ok(worker.includes('WITHDRAWAL_PAYOUT_PROOF_ATTACHED'));
 });
 
-test('Admin retains all eight operations sections and its existing server routes', () => {
-  const tabs = ['dashboard','deposits','withdrawals','trading','wallet','users','accounts','invites','mou'];
-  for (const tab of tabs) {
-    assert.ok(ui.includes("['" + tab + "'"), 'Admin tab removed: ' + tab);
-    assert.ok(ui.includes('data-admin-panel="' + tab + '"'), 'Admin panel removed: ' + tab);
-  }
-  assert.ok(!ui.includes('data-admin-panel="audit"'));
-  assert.ok(!ui.includes('data-admin-tab="audit"'));
-  for (const route of [
-    "path === '/api/admin/overview'",
-    "path === '/api/admin/accounts'",
-    "path === '/api/admin/users'",
-    "path === '/api/admin/deposits'",
-    "path === '/api/admin/withdrawals'",
-    "path === '/api/admin/positions'",
-    "path === '/api/admin/wallet/adjust'",
-    "path==='/api/admin/audit'"
-  ]) assert.ok(worker.includes(route), 'Admin route removed: ' + route);
-});
 
+test('Admin retains account, MOU and Koin controls while Member money routes are retired', () => {
+  const engine = readFileSync(new URL('../src/koin-engine.js', import.meta.url), 'utf8');
+  for (const tab of ['dashboard','users','winrate-user','winrate','mou']) {
+    assert.ok(ui.includes('data-admin-tab="'+tab+'"') || ui.includes("['"+tab+"'"), 'Admin navigation missing '+tab);
+  }
+  for (const marker of [
+    "path === '/api/admin/users'",
+    "path === '/api/admin/mous'",
+    /path\s*===\s*'\/api\/admin\/audit'/
+  ]) assert.ok(marker instanceof RegExp ? marker.test(worker) : worker.includes(marker), 'Admin route missing '+String(marker));
+  for (const route of [
+    '/api/admin/koin/policies','/api/admin/koin/analytics',
+    '/api/admin/koin/audit','/api/admin/koin/reconciliation'
+  ]) assert.ok(engine.includes(route), 'Koin Admin route missing '+route);
+  assert.match(worker, /LEGACY_MEMBER_API_RETIRED/);
+  assert.match(worker, /LEGACY_PAYMENT_API_RETIRED/);
+  assert.match(ui, /id="admin-koin-global-form"/);
+  assert.match(ui, /id="admin-koin-user-form"/);
+});
 test('Global pause blocks User and Admin mutations, while Owner can resume', () => {
   assert.ok(worker.includes("if(paused&&method!=='GET'&&!pauseExemptPaths.includes(path)&&!ownerResume)"));
   assert.ok(worker.includes("const ownerResume=path==='/api/owner/system'&&method==='POST'"));

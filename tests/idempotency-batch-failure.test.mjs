@@ -116,41 +116,32 @@ async function assertBatchFailureReleasesTicket({ path, token, cookieName, role,
   assert.equal(db.idempotency, null, 'failed D1 batch must not leave a PROCESSING ticket');
 }
 
-test('withdrawal releases its idempotency ticket when the D1 batch throws', async () => {
-  await assertBatchFailureReleasesTicket({
-    path: '/api/withdrawals',
-    token: userToken,
-    cookieName: 'biner_session',
-    role: 'user',
-    key: 'withdrawal-batch-failure-0001',
-    body: { asset: 'IDR', amount: '2000000' }
-  });
+
+test('legacy withdrawal API is retired before creating an idempotency ticket', async () => {
+  const db = new FailingBatchD1(account('user','user-retired-test',userToken));
+  const response = await app.fetch(
+    mutationRequest('/api/withdrawals',userToken,'biner_session','withdrawal-batch-failure-0001',{asset:'IDR',amount:'2000000'}),
+    {DB:db},{}
+  );
+  assert.equal(response.status,410);
+  assert.equal(db.batchCount,0);
+  assert.equal(db.insertCount,0);
+  assert.equal(db.releaseCount,0);
+  assert.equal(db.idempotency,null);
 });
 
-test('exchange releases its idempotency ticket when the D1 batch throws', async () => {
-  const originalFetch = globalThis.fetch;
-  globalThis.fetch = async url => {
-    assert.equal(String(url), 'https://open.er-api.com/v6/latest/USD');
-    return new Response(JSON.stringify({
-      result: 'success',
-      rates: { IDR: 16000 },
-      time_last_update_utc: 'Tue, 17 Nov 2026 00:00:01 +0000'
-    }), { headers: { 'Content-Type': 'application/json' } });
-  };
-  try {
-    await assertBatchFailureReleasesTicket({
-      path: '/api/exchange',
-      token: userToken,
-      cookieName: 'biner_session',
-      role: 'user',
-      key: 'exchange-batch-failure-0001',
-      body: { fromAsset: 'IDR', toAsset: 'USDT', amount: '2000000' }
-    });
-  } finally {
-    globalThis.fetch = originalFetch;
-  }
+test('legacy exchange API is retired before creating an idempotency ticket', async () => {
+  const db = new FailingBatchD1(account('user','user-retired-test',userToken));
+  const response = await app.fetch(
+    mutationRequest('/api/exchange',userToken,'biner_session','exchange-batch-failure-0001',{fromAsset:'IDR',toAsset:'USDT',amount:'2000000'}),
+    {DB:db},{}
+  );
+  assert.equal(response.status,410);
+  assert.equal(db.batchCount,0);
+  assert.equal(db.insertCount,0);
+  assert.equal(db.releaseCount,0);
+  assert.equal(db.idempotency,null);
 });
-
 test('Admin wallet adjustment releases its idempotency ticket when the D1 batch throws', async () => {
   await assertBatchFailureReleasesTicket({
     path: '/api/admin/wallet/adjust',
