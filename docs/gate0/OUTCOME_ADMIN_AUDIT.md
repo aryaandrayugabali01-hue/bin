@@ -156,3 +156,25 @@ Verified source:
 - PR #38 is still draft. Its head is `b9575c768666fb94d149fe067396bb511c6ba9da`; latest observed Actions run #470 (run ID `48757417640`) failed at `npm run check && npm test`. The local migration step applied 23 migrations including its proposal `0023_koin_engine.sql` to isolated local D1; 26 commands completed and the provisioning/immutable-ledger check passed. No remote D1 migration was run.
 - The run's Node test summary is 388 total, 385 passed, 3 failed. Failures are in `tests/member-koin-ui.test.mjs`: (1) Arena still matches legacy financial simulator labels; (2) the preview lacks the required Admin-configured Winrate disclosure copy; (3) the expected disabled/aria-disabled confirmation state is absent. These are proposal-branch acceptance failures, not active-main behavior.
 - PR #38 production deploy job was skipped. This CI evidence does not authorize Koin implementation before Gate 0 GO.
+
+
+## Run 5 candidate outcome and recovery audit — PR #38 (not production)
+
+### Implemented in candidate source, not active
+- `findEffectivePolicy` resolves Global first; an active PER_USER override changes only that target's winrate and inherits Global distribution mode/batch size. Disabled/expired Per User falls back to Global. A disabled/expired Global blocks new rounds.
+- PROBABILITY uses server-side random sampling over basis points. BATCH_QUOTA creates isolated GLOBAL or per-user streams, randomizes slot selection, records planned/remaining wins and losses, remainder, partial-close events and batch IDs.
+- `createRound` calculates the outcome server-side, stores Global/Per User policy versions and effective time, and atomically reserves Koin, appends a ledger event and records the round/idempotency response in a D1 batch.
+- Candidate schema constrains terminal outcomes to MENANG/KALAH and makes policy, audit, batch events and accepted round snapshot fields immutable. `roundToApi` withholds outcome until `technical_status='SETTLED'`.
+- Settlement attempts to update account, append one ledger event, mark the round SETTLED and write audit in one D1 batch. The ACTIVE compare-and-set and unique ledger idempotency key are useful safeguards, but real-D1 concurrency/restart acceptance remains unproven.
+
+### Critical recovery defect
+- `markRoundReconciliation` changes an ACTIVE round to `RECONCILIATION_REQUIRED` and records an audit event.
+- `settleDueRounds` and the scheduled sweep select only `technical_status='ACTIVE'`; they never select `RECONCILIATION_REQUIRED`.
+- The Admin/Member API dispatcher has no Owner reconciliation endpoint or controlled recovery operation. A round marked RECONCILIATION_REQUIRED is therefore stranded by the candidate code and cannot be reconciled through the exposed API. This violates the final requirement to recover technical states from the server record without inventing an outcome or refund.
+- Candidate `coin_rounds` stores the preselected MENANG/KALAH value at acceptance while the Member response hides it until settlement. This is server-side, but the data-at-rest exposure and recovery procedure still require security review.
+- Candidate round duration is fixed at 60 seconds. The active README requires a selectable duration but does not provide the approved duration set; this remains **BELUM DIKETAHUI**.
+- Candidate Member modal shows effective Winrate and source but does not render the exact mandatory disclosure string from the README. Its preview button is labelled `PERIKSA RONDE`, not `PRATINJAU`.
+- Manual Admin credit exists in candidate code but is not defined by the active ZIP. Provisioning and initial allocation remain unresolved; no credit path is approved by this audit.
+
+### Production finding
+Current main/production still has no Koin outcome engine, policy tables, batch tables or round tables. PR #38 is an unmerged candidate and does not change Gate 0 production evidence.
