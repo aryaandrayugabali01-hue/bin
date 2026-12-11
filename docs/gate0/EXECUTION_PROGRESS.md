@@ -19,3 +19,11 @@
 - **Production impact:** no public/auth source, Worker, D1 schema/data, balance, ledger, round, settlement, user, session or secret changed.
 - **Next exact task:** finish historical public-baseline comparison and external API consumer inventory; keep Gate 0 NO-GO until all critical rows are evidenced.
 
+## Run 14 continuation — external API consumer inventory
+
+- **Task ID:** `G0-API-EXTERNAL-CONSUMERS-014B`
+- **Search:** owner-scoped GitHub code search for `biner.my.id`, `biner.premiumdigital-id.workers.dev`, and `/api/admin/wallet/adjust`.
+- **Finding:** no indexed direct Biner-host references were found outside the BINER repository. A same-path handler exists in `nexus`, but its Wrangler config uses Worker `nexus`, domain `nexustrade.web.id`, and D1 `nexustrade-db`; this is a separate deployment/source copy, not a proven Biner consumer.
+- **Status:** repository search narrowed the known set; complete external caller ownership remains BELUM DIKETAHUI because private/unindexed code, third-party clients and live request-owner mapping are not established.
+- **Production impact:** none.
+- **Next:** continue public baseline historical paired capture feasibility and close remaining route/API error/retry evidence where source/deployment evidence permits.
