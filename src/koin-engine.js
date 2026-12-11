@@ -13,7 +13,7 @@ function toCents(value){
   if(!/^(?:0|[1-9][0-9]{0,12})(?:\.[0-9]{1,8})?$/.test(text))throw Object.assign(new Error('Nominal Koin tidak valid.'),{status:400,code:'INVALID_KOIN_AMOUNT'});
   const [whole,fraction='']=text.split('.');
   const cents=Number(whole)*100+Number((fraction+'00').slice(0,2))+(/[1-9]/.test(fraction.slice(2))?1:0);
-  if(!Number.isSafeInteger(cents)||cents<=0||cents>MAX_SAFE)throw Object.assign(new Error('Nominal Koin di luar batas.'),{status:400,code:'INVALID_KOIN_AMOUNT'});
+  if(!Number.isSafeInteger(cents)||cents<=0||cents>Math.floor(MAX_SAFE/100))throw Object.assign(new Error('Nominal Koin di luar batas.'),{status:400,code:'INVALID_KOIN_AMOUNT'});
   return cents;
 }
 function roundUpCents(numerator,denominator){
@@ -48,7 +48,7 @@ async function findCommitted(env,userId,operation,key){
   }
   if(operation==='koin-owner-allocation'){
     const row=await env.DB.prepare("SELECT entity_id FROM audit_logs WHERE actor_user_id=? AND action='KOIN_INITIAL_ALLOCATION' AND json_valid(metadata_json) AND json_extract(metadata_json,'$.requestId')=? ORDER BY created_at DESC LIMIT 1").bind(userId,key).first();
-    if(row)return {allocationId:row.entity_id};
+    if(row)return {targetUserId:row.entity_id};
   }
   if(operation.startsWith('koin-policy-')){
     const row=await env.DB.prepare('SELECT policy_id FROM koin_policy_audit WHERE actor_user_id=? AND request_id=? LIMIT 1').bind(userId,key).first();
@@ -119,11 +119,11 @@ function policyGuard(alias,scope,policyId,at,targetUserId=null){
 }
 async function getOrCreateBatch(env,policy,userId){
   const scopeKey=policy.scope==='PER_USER'?'USER:'+userId:'GLOBAL';
-  let row=await env.DB.prepare("SELECT * FROM koin_batches WHERE scope_key=? AND policy_version=? AND status='OPEN' LIMIT 1").bind(scopeKey,policy.policyVersion).first();
+  let row=await env.DB.prepare("SELECT * FROM koin_batches WHERE scope_key=? AND policy_version=? AND global_policy_version=? AND status='OPEN' LIMIT 1").bind(scopeKey,policy.policyVersion,policy.globalPolicyVersion).first();
   if(row)return row;
   const id=uuid(),quota=Math.round(policy.targetWinrate*policy.batchSize/100);
-  await env.DB.prepare("INSERT OR IGNORE INTO koin_batches(id,scope_key,policy_version,target_winrate,batch_size,win_quota,assigned_count,wins_assigned,status) VALUES(?,?,?,?,?,?,0,0,'OPEN')").bind(id,scopeKey,policy.policyVersion,policy.targetWinrate,policy.batchSize,quota).run();
-  row=await env.DB.prepare("SELECT * FROM koin_batches WHERE scope_key=? AND policy_version=? AND status='OPEN' LIMIT 1").bind(scopeKey,policy.policyVersion).first();
+  await env.DB.prepare("INSERT OR IGNORE INTO koin_batches(id,scope_key,policy_version,global_policy_version,target_winrate,batch_size,win_quota,assigned_count,wins_assigned,status) VALUES(?,?,?,?,?,?,?,0,0,'OPEN')").bind(id,scopeKey,policy.policyVersion,policy.globalPolicyVersion,policy.targetWinrate,policy.batchSize,quota).run();
+  row=await env.DB.prepare("SELECT * FROM koin_batches WHERE scope_key=? AND policy_version=? AND global_policy_version=? AND status='OPEN' LIMIT 1").bind(scopeKey,policy.policyVersion,policy.globalPolicyVersion).first();
   if(!row)throw Object.assign(new Error('Batch outcome belum tersedia.'),{status:503,code:'BATCH_UNAVAILABLE'});
   return row;
 }
@@ -247,8 +247,9 @@ async function policyUpdate(env,user,request,scope,targetUserId,body){
   if(!Number.isInteger(target)||target<0||target>100)return fail('Target winrate harus bilangan bulat 0 sampai 100.',400,'INVALID_WINRATE');
   if(reason.length<10)return fail('Alasan perubahan wajib minimal 10 karakter.',400,'POLICY_REASON_REQUIRED');
   const enabled=scope==='GLOBAL'?!(body.paused===true||body.enabled===false):(body.enabled!==false&&body.active!==false);
-  const now=nowIso(),startsAt=body.startsAt?new Date(body.startsAt).toISOString():now,endsAt=body.endsAt?new Date(body.endsAt).toISOString():null;
-  if(!Number.isFinite(Date.parse(startsAt))||(endsAt&&(!Number.isFinite(Date.parse(endsAt))||endsAt<=startsAt)))return fail('Jadwal policy tidak valid.',400,'INVALID_POLICY_SCHEDULE');
+  const now=nowIso();let startsAt=now,endsAt=null;
+  try{startsAt=body.startsAt?new Date(body.startsAt).toISOString():now;endsAt=body.endsAt?new Date(body.endsAt).toISOString():null;}catch{return fail('Jadwal policy tidak valid.',400,'INVALID_POLICY_SCHEDULE');}
+  if((endsAt&&endsAt<=startsAt))return fail('Jadwal policy tidak valid.',400,'INVALID_POLICY_SCHEDULE');
   let mode=null,batchSize=null;
   if(scope==='GLOBAL'){
     mode=String(body.distributionMode||'').toUpperCase();
@@ -378,7 +379,7 @@ async function ownerKoin(request,env,user,path,method){
     const ticket=await beginIdempotency(env,user.id,'koin-owner-allocation',request,{targetUserId,amount,reason});
     if(ticket.response)return json(ticket.response);
     if(ticket.recover?.allocationId){
-      const ledger=await env.DB.prepare("SELECT * FROM koin_ledger WHERE reference_id=? AND event_type='ADMIN_ALLOCATION' LIMIT 1").bind(ticket.recover.allocationId).first();
+      const ledger=await env.DB.prepare("SELECT * FROM koin_ledger WHERE user_id=? AND idempotency_key=? AND event_type='ADMIN_ALLOCATION' LIMIT 1").bind(ticket.recover.targetUserId,'owner-allocation:'+ticket.key).first();
       if(ledger){const result={ok:true,userId:targetUserId,amount:centsValue(amount),account:await accountSnapshot(env,targetUserId),replayed:true};await completeIdempotency(env,user.id,ticket,result);return json(result);}
     }
     try{
