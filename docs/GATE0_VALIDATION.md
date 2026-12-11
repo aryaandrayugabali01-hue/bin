@@ -8,7 +8,7 @@ Acuan: `BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip`
 
 - D1 yang dipakai tetap database `biner-db`, binding `DB`.
 - Migration terakhir yang sudah diterapkan di production adalah `0022_dipay_qris_invoices.sql` (id 22).
-- Database production memiliki 19 tabel aplikasi dan 4 row `users`.
+- Database production memiliki 18 tabel aplikasi (di luar `d1_migrations`) dan 4 row `users`.
 - Snapshot role/status: 1 Admin dan 3 Member, semuanya `ACTIVE`; seluruh akun pada snapshot memiliki `is_verified=0`.
 - Belum ada tabel `koin_*` di D1 production.
 - Tidak ada migration production atau deployment Worker yang dilakukan dalam pekerjaan ini.
