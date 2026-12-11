@@ -594,3 +594,13 @@ npx wrangler d1 export biner-db --local --output /tmp/biner-local-d1.sql
 ```
 
 The CI script restored the exported SQL into an isolated in-memory SQLite database, verified the expected tables, counted 22 migrations, ran `PRAGMA foreign_key_check`, and reported: `Local D1 export restored in isolated SQLite: 19 tables, 22 migrations, 0 foreign-key violations`. It also passed the source/deployment snapshot byte-identity test. This is a local schema/export/restore drill, not a production-data backup restore. The existing production D1 Time Travel bookmark is available, but no remote restore was attempted.
+
+## Run 9 — fresh CI and release-path evidence (2026-12-11T22:30:32+07:00)
+
+- Main run #432 (workflow run ID `48749169535`) validated and deployed successfully for source commit `e11a6a5e5370b452828a695d638af722f05c9adf`. Its validation job and existing Worker deployment job both concluded success.
+- Current main is now `1f05f2d08072441ac14f5890cfcab4c39efcd66b`; a run lookup for that exact SHA returned no workflow run. It is a documentation checkpoint; deployed Worker version 65 still maps to the preceding source commit noted above.
+- PR #37 run #493 (`48809357075`) failed at `npm run check && npm test`: 329 tests, 328 pass, 1 fail. The failed runtime assertion is documented in OUTCOME_ADMIN_AUDIT.md. Local D1 migrations and export/restore into isolated SQLite completed successfully earlier in the same job.
+- PR #32 run #426 (`48735024635`) passed its validation suite (390/390 reported in the PR evidence) but remains draft and is based on an older main SHA.
+- Cloudflare Worker v65 is serving 100% traffic. Live Cron schedule list is empty; no scheduled settlement scan is configured in production.
+- D1 Time Travel/restore API capability is available, but no production restore was attempted. Prior isolated SQLite restore evidence remains the only restore verification. Worker rollback has not been exercised.
+- No production deploy, D1 migration, backup restore, secret mutation or rollback occurred in this run.
