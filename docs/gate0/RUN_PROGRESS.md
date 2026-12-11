@@ -569,3 +569,12 @@ Re-read `src/index.js` around line 2038 and `tests/mou-workflow.test.mjs:64`. A 
 - Verified login by email/phone, active status and rate limiting; session hash stored, 7-day lifetime, HttpOnly/Secure/SameSite=Lax cookie.
 - Password endpoint only changes password with current-password proof (new length 10–128), invalidates prior sessions and reissues current session. No forgot/reset endpoint found. Final ZIP does not specify a new reset mechanism; keep BELUM DIKETAHUI.
 - Production currently has 3 active Member accounts and 3 sessions; they are not assumed to be the final per-player accounts. No provisioning or initial Koin allocation occurred.
+
+
+## Frontend 9-screen / 14-state / Admin Winrate map — 2026-12-11T05:46:54.133Z (2026-12-11 12:46:54 Asia/Jakarta)
+
+- Mapped all nine Koin view functions, four-tab `memberNavTarget`, shared `globalMenu` drawer and `memberKoinHeader` back behavior.
+- Mapped all 14 mockup states: 10 drawer; 11 picker; 12/13 same preview/confirm dialog (confirm disabled); 14 processing missing; 15 active round missing; 16 result missing; 17–19 detail screens missing; 20 legacy account settings; 21 logout confirmation; 22 partial empty states; 23 Top Up control absent/inert.
+- Three Admin Winrate artboards (Global, Per User, Audit Log) remain local prototype only. No API in main.
+- `tests/member-koin-ui.test.mjs` has 10 source tests; CI run #48721532940 passed them. They do not cover the 14 state end-to-end or backend integration.
+- Updated FRONTEND_ROUTE_MAP.md, QA_RELEASE_BASELINE.md, GATE0_DECISION.md and progress ledger. No source or production changes.
