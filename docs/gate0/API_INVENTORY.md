@@ -823,3 +823,12 @@ These handlers are still present on main/production source. The health/config en
 - Main source still contains legacy economic-asset Admin wallet adjustment at the inspected `src/index.js` region 1900–2060: request-supplied `userId` selects a target wallet and the handler writes legacy `wallets`/ `ledger` with idempotency and audit. This is not a Koin allocation API and remains outside the final closed-loop product contract.
 - Main Worker configuration has no Cron trigger. Candidate PR #37 adds a scheduled handler and `* * * * *` trigger, but production Worker schedules are empty and candidate code is not deployed.
 - Complete external-consumer mapping remains BELUM DIKETAHUI where no source/config evidence exists. The live source/deployment facts above do not prove absence of consumers outside the repository.
+
+## Run 10 — deployed Worker architecture and API boundary refresh
+
+- Cloudflare Worker architecture was fetched from the live account at 2026-12-11T16:24:00.983Z. It confirms the existing custom domain, workers.dev endpoint and D1 resource binding DB → biner-db; the diagram scan found no configured incoming service binding, queue, dead-letter queue, tail consumer or Cron schedule. Configuration discovery is not proof of all real-world clients or observed traffic.
+- Direct Worker schedules API returns an empty list. Main wrangler.jsonc has no triggers.crons. Production therefore has no scheduled Koin settlement worker.
+- Live main src/index.js blob 3404333204784e93bfa5aaba4bcc00dd12041dae is byte-identical at Git blob level to the deployed source commit e11a6a5e5370b452828a695d638af722f05c9adf. It contains no Koin dispatcher/import or /api/koin/* route.
+- Same-origin Member UI API calls and outbound market/Dipay/Google providers remain mapped in earlier sections. The Cloudflare diagram cannot identify external clients that call the public HTTPS API directly; external consumer ownership remains BELUM DIKETAHUI without request logs, integration inventory or client-owner evidence.
+- Worker binding/secret names only: DB, ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. No secret values were read. Owner bootstrap/credential bindings are absent.
+- API inventory remains NO-GO for Koin integration because no Koin endpoint exists on production main and external consumer ownership, complete per-endpoint response/error/retry contracts and edge CORS/preflight behavior remain unresolved.
