@@ -362,3 +362,31 @@ Cloudflare Worker settings and secret metadata were read by name only:
 - Production D1 has no Owner account and `owner_guard=0` (aggregate result previously recorded); no Owner bootstrap or account provisioning was attempted.
 
 PR #32 remains draft/open/unmerged. Its current head is `ff6ab132f5a6ee1d8a8bb9f326c7a08e0e72d08d`; GitHub Actions run [#48727403292](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48727403292) completed SUCCESS with 390/390 tests, local D1 migrations, isolated export/SQLite restore, and deployment skipped. This proves isolated regression coverage for tested Owner bootstrap/A-B flows; it does not configure a production Owner or prove every live resource route.
+
+
+## Per-route role matrix and Owner bootstrap regression refresh — 2026-12-11T14:10:00+07:00
+
+### Main-vs-PR bootstrap finding
+- Current main remains `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`. In main, the session cookie selection is based only on the `/api/owner/` prefix, which routes `POST /api/owner/bootstrap` through `biner_owner_session`. Bootstrap is intended to start from an authenticated Member session, so this blocks the first Owner initialization path. Main remains unchanged.
+- PR #32 changes the exception so `/api/owner/bootstrap` uses the Member `biner_session`, rejects non-Member roles, validates a configured bootstrap key, creates a separate Owner session, and commits guard, role, audit and Owner session atomically using existing tables. No schema change is required.
+- PR #32 is still open/draft/unmerged. Head commit `75a876b441066315fc9888851befc3e987bce461`; base is current main. Production Owner account, `owner_guard` row, and bindings `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY` remain absent. This is regression-fix evidence in an isolated branch, not production Owner readiness.
+
+### Endpoint namespace and role coverage
+In the PR branch `src/index.js` SHA `7733657af525cc13546c2d219fc57b36b2b93356`:
+- `currentUser()` resolves an active session by token hash and active user record. `requireUser()` returns 401 for absent/expired/invalid session; `requireRole()` returns 403 unless the session user role is in the allowed list.
+- Namespace guard at source line 1537 enforces Admin-only for every `/api/admin/*` route and Owner-only for every `/api/owner/*` route. Explicit route-level requireRole checks also exist on the dynamic Admin/Owner handlers.
+- Admin endpoints: login/logout; trades list and per-trade settlement; MOU list/create/detail/acknowledge; overview; accounts; users list/status; deposits list/proof/approve/reject; withdrawals list/proof/approve/reject; positions; wallet adjustment; invites list/create; audit.
+- Owner endpoints: login/logout/bootstrap; wallets; activity; admins list/create/delete; system GET/POST; deposits proof; withdrawals proof; audit.
+
+### CI route-denial matrix
+- Expanded `tests/gate0-extended-ownership.test.mjs` from 12 to **29** role-denial request scenarios, including Accounts, User status, Deposit detail/proof/action, Withdrawal detail/proof/action, Position, Trade settlement, MOU detail/acknowledge, Invite write, Admin audit, Owner Admin create/delete.
+- Each case sends a valid session cookie for the wrong role and asserts HTTP 403 before a protected handler can mutate data. It supplements existing A/B tests for wallet, transaction/ledger history, positions, profile, MOU, notification, client user_id tampering, and resource-ID tampering.
+- The update is commit `75a876b441066315fc9888851befc3e987bce461`. GitHub Actions run [#48735024635](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48735024635) completed SUCCESS. Dependency install, source pack, local D1 migration, isolated SQL export/SQLite restore, `npm run check`, and `npm test` steps succeeded. Production deploy job was SKIPPED.
+- Test harness uses synthetic sessions and in-memory D1 mocks. These tests prove source-level authorization branches for the covered requests; they are not a live production Owner test or exhaustive A/B data isolation proof for every Admin/Owner resource.
+
+### External caller repository search
+- GitHub repository listing for the connected owner exposed seven repositories; file-code search for `biner.my.id` and `biner_session` returned no matches in the indexed results. The BINER repo itself and one other repo were not marked code-search-indexed, so absence of hits is not proof of no external consumer.
+- Separate `nexus` repo has similar Owner endpoint names but no `biner.my.id` or `biner_session` references in indexed search; Cloudflare confirms it is a different Worker and D1, not a Biner consumer.
+- Biner-scoped production telemetry has no Origin/Referer value for attribution. External clients behind the same hostname or outside the 24h sample remain BELUM DIKETAHUI.
+
+**Readiness:** Owner bootstrap bug fix and expanded role matrix are validated only on PR #32 branch. Main/production Owner readiness remains NO-GO until branch is accepted under change control and the configured production Owner bootstrap prerequisites can be verified safely.
