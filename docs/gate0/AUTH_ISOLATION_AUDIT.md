@@ -495,3 +495,11 @@ These tests use synthetic D1 and test legacy resources; they do not prove Koin b
 PR #32 `src/index.js:1492-1532` requires a `BINER_BOOTSTRAP_KEY` of at least 32 characters for `POST /api/owner/bootstrap`; the key is checked server-side before a Member session can be promoted. The test fixture injects a synthetic key. Current production Worker settings expose only secret names `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; **`BINER_BOOTSTRAP_KEY`, `OWNER_USERNAME`, and `OWNER_PASSWORD` are absent**. Production `owner_guard` remains empty and there is no Owner role row.
 
 The ZIP does not designate which existing Member is authorized to become Owner or define a bootstrap-secret provisioning procedure. Therefore PR #32's passing synthetic tests do not establish production Owner readiness; do not deploy it or assume a Member may self-select as Owner. This remains BELUM DIKETAHUI / NO-GO pending an authoritative owner-authorization mechanism.
+
+## Run 9 — live Owner readiness and auth evidence (2026-12-11T22:30:32+07:00)
+
+- Live Worker secret names only: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; Worker settings expose D1 binding `DB`. No `OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY` binding is present in this live settings/secret-name response.
+- Production D1 aggregate still shows 4 users, 3 sessions and 0 `owner_guard` rows. No production Owner account/guard is established.
+- PR #32 (`fix/gate0-owner-bootstrap-session`, head `75a876b441066315fc9888851befc3e987bce461`) has a successful historical CI run #426, but remains draft and its recorded base SHA is `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`, older than current main `1f05f2d08072441ac14f5890cfcab4c39efcd66b`. Its test evidence does not configure the production Owner secret or create an Owner user.
+- Owner readiness therefore remains NO-GO. Do not infer that a passing isolated bootstrap test establishes a production Owner identity.
+- No production user, session, role, secret or guard row was changed.
