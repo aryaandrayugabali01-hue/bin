@@ -1,18 +1,18 @@
 # Public Baseline
 
 **Baseline reference:** main `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`; Worker active version `921bb7a3-0e26-43e5-8f6b-85911d1364c7`.  
-**Inspection mode:** source inventory and attempted public URL inspection only. No public page changes made.
+**Inspection mode:** source inventory + live Cloudflare Browser Rendering HTTP/content checks + fixed-viewport production screenshots. No public page changes made.
 
 ## Route inventory from `src/index.js`
 
 | Route | Source behavior | HTTP smoke status | Notes |
 |---|---|---|---|
-| `/` | Serves `APP_HTML`; unauthenticated render chooses `publicLandingView()` | BELUM DIKETAHUI | Live browser fetch was not completed. |
+| `/` | Serves `APP_HTML`; unauthenticated render chooses `publicLandingView()` | **200** | Live Browser Rendering content: title `Biner | BINER`; 637,268 HTML characters at 1440×1000. Chrome 152 desktop/mobile screenshots stored below. |
 | `/index.html` | Same application shell as root | BELUM DIKETAHUI | |
 | `/privacy` | `renderLegalPage('privacy')` | BELUM DIKETAHUI | Source response is 200. |
-| `/privacy-policy` | Alias to privacy page | BELUM DIKETAHUI | Source response is 200. |
+| `/privacy-policy` | Alias to privacy page | **200** | Live Browser Rendering content: title `Kebijakan Privasi | BINER`; 19,368 HTML characters at 1440×1000. Chrome 152 full-page screenshot stored below. |
 | `/terms` | `renderLegalPage('terms')` | BELUM DIKETAHUI | Source response is 200. |
-| `/terms-of-service` | Alias to terms page | BELUM DIKETAHUI | Source response is 200. |
+| `/terms-of-service` | Alias to terms page | **200** | Live Browser Rendering content: title `Syarat dan Ketentuan | BINER`; 19,794 HTML characters at 1440×1000. Chrome 152 desktop/mobile screenshots stored below. |
 | `/mou/:uuid` | Reads MOU by UUID and renders public signature/status view | BELUM DIKETAHUI | Tokenized document route; response sets noindex/nofollow. |
 | `/manifest.webmanifest` | Returns application manifest | BELUM DIKETAHUI | |
 | `/favicon.svg` | Redirects to BINER favicon WebP | BELUM DIKETAHUI | |
@@ -44,29 +44,29 @@ The root-level repository README also has an older asset-wallet trading descript
 
 | Required evidence | Result |
 |---|---|
-| Baseline screenshot for landing at a recorded viewport/device | BELUM DIKETAHUI |
-| Privacy screenshot | BELUM DIKETAHUI |
-| Terms screenshot | BELUM DIKETAHUI |
+| Baseline screenshot for landing at a recorded viewport/device | **PASS** — 1440×1000 desktop + 390×844 mobile, Chrome 152, DPR 1; hashes recorded below |
+| Privacy screenshot | **PASS** — 1440×2570 full-page desktop, Chrome 152, DPR 1; hash recorded below |
+| Terms screenshot | **PASS** — 1440×1000 desktop + 390×844 mobile, Chrome 152, DPR 1; hashes recorded below |
 | Admin/Owner auth screenshot at same viewport | BELUM DIKETAHUI |
-| Screenshot SHA-256 | Not available; no screenshot captured |
-| Pixel/visual diff method | Not run; no baseline image captured |
-| Viewport metadata (CSS px, DPR, browser) | BELUM DIKETAHUI |
+| Screenshot SHA-256 | **PASS** — decoded JPEG SHA-256 recorded for all five current captures |
+| Pixel/visual diff method | **NOT RUN** — no matching historical approved-release screenshot for same-route comparison |
+| Viewport metadata (CSS px, DPR, browser) | **PASS** — Chrome/152.0.7977.64, CDP 1.3, V8 15.2.124.18; DPR 1; 1440×1000 and 390×844 |
 
 The uploaded visual reference/mockups are design references, not production screenshots, and must not be used as the baseline image for this table.
 
 ## HTTP smoke attempt
 
-External inspection of `https://biner.my.id/`, `/privacy` and `/terms` did not return usable HTTP evidence in the current browser inspection environment (internal open error). Do not interpret that tool error as a site failure or success. All route status cells therefore remain BELUM DIKETAHUI until an actual HTTP/browser smoke test is completed.
+External inspection initially returned an internal open error. That historical failure is superseded for `/`, `/privacy-policy`, and `/terms-of-service` by the fresh Browser Rendering content checks below; all other route statuses remain unverified.
 
 ## Acceptance gap
 
-The public baseline is NOT complete because route HTTP statuses, browser screenshots, viewport/device metadata, screenshot hashes and visual comparisons are missing. Do not modify public/auth source to compensate for missing evidence.
+The public baseline is PARTIAL. Live HTTP/content status and screenshot/hash/browser metadata are verified for `/`, `/privacy-policy`, and `/terms-of-service`. `/index.html`, `/privacy`, `/terms`, `/mou/:uuid`, `/manifest.webmanifest`, `/favicon.svg`, Admin/Owner shells, and static asset routes still need HTTP smoke evidence. No approved historical same-route screenshots were found, so quantitative pixel comparison remains unavailable. Public/auth source remains frozen.
 
 ## HTTP smoke re-attempt — 2026-12-11T03:32:41.735+07:00
 
 A fresh command-line attempt was made for /, /login, /register, /terms, /privacy, /help, /api/health, /api/config, /robots.txt, and /sitemap.xml on https://biner.my.id. The execution environment returned DNS resolution error Could not resolve host: biner.my.id for every request; curl reported transport result 000 and received no HTTP response. This is an inspection-environment/network limitation, not evidence of a site-side HTTP failure or success.
 
-Consequently all HTTP status cells remain BELUM DIKETAHUI. No screenshot was captured; viewport, DPR, browser version, screenshot SHA-256 and visual-diff evidence remain BELUM DIKETAHUI. Public/auth pages remain unchanged.
+At the time of that historical attempt, no HTTP response or screenshot was available. Later Browser Rendering checks supersede the status for `/`, `/privacy-policy`, and `/terms-of-service`; the remaining routes are still BELUM DIKETAHUI. Public/auth pages remain unchanged.
 
 ## HTTP re-attempt — 2026-12-11T04:23:36+07:00
 
