@@ -509,3 +509,11 @@ Capture: 2026-12-11T16:23:50Z–2026-12-11T16:25:35.666Z (UTC; 23:23:50–23:25:
 - Aggregate-only counts: 1 ACTIVE Admin, 3 ACTIVE Member; owner_guard=0; legacy wallets 18; legacy ledger 0; positions 0; deposits 0; withdrawals 0; exchanges 0; notifications 0.
 - No production table for Koin accounts, Koin ledger, reservations, rounds, winrate policy, batch quota, outcome or settlement exists. Candidate migration 0023 remains unmerged and is not production schema evidence.
 - Three D1 Studio queries were SELECT-only. Each returned rows_written=0; changed_db=false. No migration, DDL/DML, balance, ledger, round, settlement or user write occurred.
+
+## Run 13 — production D1 read-only snapshot (2026-12-12T02:26:50+07:00)
+
+- Live D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485` was queried using SELECT statements only. Application table count: 19. Latest applied migration row: ID 22, `0022_dipay_qris_invoices.sql` (applied 2026-12-09 03:28:10). The current table-name scan for coin/round/winrate/policy returned no matches.
+- User aggregate: 1 ACTIVE `admin`, 3 ACTIVE `user`, no Owner role. `owner_guard` count: 0.
+- Legacy `wallets`: 18 rows across BTC, ETH, HT, IDR, TEST and USDT (3 rows per asset); all available and locked aggregate units are zero. `ledger`, `positions`, `deposit_requests`, `withdrawal_requests`, `exchange_trades`, and `user_notifications` each returned zero rows.
+- Successful query metadata consistently reported `rows_written=0`, `changes=0`, `changed_db=false`; database size remained 319,488 bytes. A current D1 Time Travel bookmark is available, but no restore was executed. No DDL/DML, migration, provisioning, or production restore was performed.
+- The 19-table/22-migration production schema still has no Koin account, Koin ledger, reservation, round, winrate-policy, batch, or settlement-recovery persistence.
