@@ -138,6 +138,9 @@ jobs:
       - name: Deploy Worker biner to production
         if: env.CLOUDFLARE_API_TOKEN != ''
         run: npm run deploy
+      - name: Verify deployed domain, D1 binding, Cron and Koin authentication
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npm run verify:production
       - name: Report missing Cloudflare token
         if: env.CLOUDFLARE_API_TOKEN == ''
         run: echo "::notice::Cloudflare deployment skipped because no supported API token secret is configured."
