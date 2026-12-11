@@ -360,6 +360,8 @@ test('Admin manual credit atomically updates Koin balance, immutable ledger and 
   assert.equal(response.status, 201);
   const payload = await response.json();
   assert.equal(payload.credit.amountKoin, '10.13');
+  assert.equal(payload.credit.houseLedgerId, db.houseLedger[0].id);
+  assert.equal(payload.credit.houseDeltaKoin, '-10.13');
   assert.equal(payload.credit.availableAfter, '110.13');
   assert.equal(payload.credit.reservedAfter, '5.00');
   assert.equal(payload.credit.totalAfter, '115.13');
