@@ -905,3 +905,11 @@ Verified the complete audit branch tree: no `baseline/` directory or production 
 - **Gate 0:** NO-GO. Koin backend/schema/outcome/Admin Winrate are absent; Owner readiness, external caller attribution, CORS edge cause, browser-build/historical visual diff and operational production recovery remain critical gaps.
 - **Change boundary:** public/auth pages NO; production Worker/version/traffic NO; production D1 schema/data NO; balances/ledger/positions/rounds/settlements/users/sessions NO; secrets NO. No production deployment, restore, rollback or migration.
 - **Next exact task:** finish the Admin/Owner rightful-role and resource-level route matrix against synthetic QA data, then complete a non-production recovery rehearsal using the existing CI/local D1 export/restore path and documented Worker previous-version identification. Reassess critical external-caller/CORS and visual baseline gaps; do not start functional Koin changes while Gate 0 remains NO-GO.
+
+
+## Execution supplement — deployment provenance and recovery-point identification — 2026-12-11T14:25:56+07:00
+
+- Confirmed Cloudflare Worker version 64 and previous version 63 metadata. Active v64 ID matches the version printed by GitHub main run #319 deployment log after checkout of main SHA `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`.
+- Read the existing production D1 Time Travel bookmark successfully. No restore endpoint was called. No production data or traffic was changed.
+- Updated GATE0_BASELINE.md, QA_RELEASE_BASELINE.md and GATE0_DECISION.md with exact deployment provenance and recovery identifiers.
+- Recovery remains partial: local CI export/restore passed, but production D1 restore and Worker rollback drills remain untested.
