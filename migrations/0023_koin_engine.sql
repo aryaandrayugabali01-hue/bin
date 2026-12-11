@@ -103,6 +103,18 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_koin_batches_one_open_scope
 CREATE INDEX IF NOT EXISTS idx_koin_batches_scope_created
   ON koin_batches(scope_key, created_at DESC);
 
+CREATE TRIGGER IF NOT EXISTS koin_batches_snapshot_immutable
+BEFORE UPDATE OF scope_key, policy_version, global_policy_version, target_winrate, batch_size, win_quota, rounding_remainder, created_at ON koin_batches
+BEGIN
+  SELECT RAISE(ABORT, 'Koin batch snapshot is immutable');
+END;
+
+CREATE TRIGGER IF NOT EXISTS koin_batches_no_delete
+BEFORE DELETE ON koin_batches
+BEGIN
+  SELECT RAISE(ABORT, 'Koin batches cannot be deleted');
+END;
+
 CREATE TABLE IF NOT EXISTS koin_rounds (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id),
@@ -152,6 +164,12 @@ CREATE TRIGGER IF NOT EXISTS koin_rounds_no_delete
 BEFORE DELETE ON koin_rounds
 BEGIN
   SELECT RAISE(ABORT, 'Koin rounds cannot be deleted');
+END;
+
+CREATE TRIGGER IF NOT EXISTS koin_rounds_snapshot_immutable
+BEFORE UPDATE OF user_id, symbol, direction, stake_cents, duration_seconds, assigned_outcome, payout_factor_percent, policy_scope, effective_winrate, policy_version, global_policy_version, user_policy_version, distribution_mode, batch_id, effective_at, create_idempotency_key, started_at, ends_at ON koin_rounds
+BEGIN
+  SELECT RAISE(ABORT, 'Koin round snapshot is immutable');
 END;
 CREATE TRIGGER IF NOT EXISTS koin_rounds_no_update_after_settlement
 BEFORE UPDATE ON koin_rounds
