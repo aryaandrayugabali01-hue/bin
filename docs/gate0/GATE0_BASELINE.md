@@ -438,3 +438,14 @@ Capture window: Cloudflare Worker API at 2026-12-11T16:24:00.983Z (23:24:00.983+
 
 ### Post-write branch integrity check
 After all Run 10 report commits, GitHub compare reports audit/gate0-v11 at 411 commits ahead and 2 behind current main, with merge base db34a2608b48de7ac52a9d8d8c442a1dfd12feb1. The final Run 10 report commit is e63aa3c25db00b46a196999a9cdccb58b0a05efb. The compared changed-file set remains restricted to docs/gate0/** and docs/gate0/evidence/**.
+
+
+## Run 12 — fresh package, Worker and D1 identity — 2026-12-12T01:32:03+07:00
+
+- Reopened /biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip; source filename BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip; SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad matches. unzip -t passed; manifest 64/64 payload files match exact byte lengths and SHA-256 values.
+- Current repository main: 1f05f2d08072441ac14f5890cfcab4c39efcd66b. Existing audit branch pre-update comparison: 435 commits ahead / 2 behind; changed paths remain limited to docs/gate0/** and evidence assets.
+- Existing audit/QA work branch: fix/gate0-owner-bootstrap-session-main-current; PR #40 is draft and based directly on current main. Current PR head after adding the synthetic MOU test: c8ef8826cbdbabc9e05bddbb6815596c157b6bf9.
+- Cloudflare Worker biner: active version 65, version ID 50c0d0f0-2d1e-4e5f-8802-cfa307043fd5, deployment ID 96b26110-9432-4d9d-915b-2e7193fd9c54, 100% traffic; custom domain biner.my.id enabled. Worker diagram read at 2026-12-11T18:32:03.559Z confirms D1 binding DB to biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
+- Current Worker settings/secret-name inventory: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET; bindings also include DB. No OWNER_USERNAME, OWNER_PASSWORD, or BINER_BOOTSTRAP_KEY exists. Secret values were not requested.
+- D1 SELECT snapshot at 2026-12-12T01:29:35.247+07:00: 19 application/migration tables plus Cloudflare internal _cf_KV and SQLite sqlite_sequence; 22 applied migrations, latest 0022_dipay_qris_invoices.sql at 2026-12-09 03:28:10; roles 1 ACTIVE Admin and 3 ACTIVE Members; owner_guard=0; wallets 18; legacy ledger, positions, deposits, withdrawals, exchanges and notifications all 0. No Koin/round/policy/batch tables.
+- Every production D1 statement in this run was SELECT-only; successful metadata reports rows_written=0; no DDL/DML, migration, provisioning, restore or production mutation was issued. No public/auth source, Worker version/traffic, D1 schema/data, balance, ledger, round, settlement, user, session or secret was changed.
