@@ -538,3 +538,16 @@ Cloudflare D1 API was called using SELECT statements only against existing datab
 - Aggregate counts: `users` grouped by role = 1 `admin`, 3 `user`; `owner_guard` = 0; `wallets` = 18; `ledger` = 0; `positions` = 0; `idempotency_requests` = 0; `user_notifications` = 0.
 - Query metadata for all statements: `rows_written=0`, `changes=0`, `changed_db=false`. No personal records or account identifiers were read.
 - Result: production still has no Koin account, round, winrate-policy or batch schema. Existing wallet/ledger structures remain legacy economic-asset structures and cannot be assumed to satisfy the final closed-loop Koin contract.
+
+## Run 17 — production D1 schema and aggregate refresh (2026-12-12T06:25:15+07:00)
+
+Database: existing biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485, reached through the existing Worker DB binding.
+
+- sqlite_master application/migration inventory: 19 tables. The separate catalog card also exposes Cloudflare internal _cf_KV, which is not counted as an application table.
+- Applied migration ledger: 22 rows, latest ID 22 / 0022_dipay_qris_invoices.sql.
+- Aggregate roles/status: 1 ACTIVE admin and 3 ACTIVE user accounts; owner_guard count 0.
+- Legacy aggregate counts: wallets 18; ledger 0; positions 0; deposits 0; withdrawals 0; exchanges 0; user_notifications 0.
+- Koin/coin/round/policy/batch table-name search returned zero rows.
+- Every query was a single read-only SELECT. D1 Studio metadata reports rowsWritten=0; no data/schema changes were performed. Record changed_db=false.
+- This confirms the existing legacy wallet/ledger model remains the only production balance model. No Koin account, Koin balance, Koin ledger, reservation, round, Winrate policy, batch, immutable snapshot or settlement-recovery schema exists on production.
+- No production migration, DDL/DML, provisioning, balance mutation, ledger mutation, round/settlement mutation, export/restore or backup restore was executed.
