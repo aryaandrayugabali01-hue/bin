@@ -401,3 +401,8 @@ Main still exposes mutation-capable `POST /api/deposits`, `/api/withdrawals`, `/
 ## Account isolation CI update — 2026-12-11T05:48:56.627Z (2026-12-11 12:48:56 Asia/Jakarta)
 
 PR #32 head `c371bce8a1eaa576608c4967524c94bc30dba14f` passed CI #48723360803; local D1 migration/restore and regression steps passed, production deployment skipped. Synthetic A/B tests now cover foreign `user_id` query tampering on wallet, notifications, MOU and positions; wrong-owner notification/MOU IDs; profile body `userId` tampering; and Owner bootstrap rollback/role checks. This closes the tested legacy ownership cases only. Koin round/ledger/statistics endpoints do not exist yet, and production Owner secrets/account remain absent. Gate 0 remains NO-GO.
+
+
+## Consolidated matrix correction — 2026-12-11T05:52:43.386Z (2026-12-11 12:52:43 Asia/Jakarta)
+
+Update the current consolidated matrix above: live Browser Rendering has now confirmed `/terms-of-service` HTTP 200, bringing the confirmed page/auth/manifest route count to **11**, not 10. Audit branch head after the consolidated decision commit is `2fea15df9a0a9740f625afad4144174daa721b44`; the current follow-up documentation commits supersede that head value. `/favicon.svg` redirect and static asset URLs remain open.
