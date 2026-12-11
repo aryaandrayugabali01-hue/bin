@@ -249,3 +249,16 @@ Production `mou_documents` count is 0. Browser Rendering of a synthetic valid-fo
 - Current browser build and fixed-viewport screenshot evidence are recorded in `PUBLIC_BASELINE.md`; Chrome 152.0.7977.64 is now verified for the new captures.
 
 **Execution mode:** production read-only inspection + existing isolated CI evidence. Public/auth source, main, production Worker/version/traffic, D1 schema/data, balances, ledger, positions, rounds, settlements, users, sessions and secrets were unchanged.
+
+
+## Execution identity refresh — 2026-12-11T15:37:07+07:00
+
+- Reopened authoritative ZIP from Library and verified archive CRC and SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+- Current production `main`: `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`; existing audit branch `audit/gate0-v11` HEAD at the start of this refresh: `41f6d3c507f1ff70072adb3858611e0b04c5bd50`. No new repository, branch family, Worker, D1, domain or account was created.
+- Worker `biner`: active version 64 `921bb7a3-0e26-43e5-8f6b-85911d1364c7`, deployment `37de8b00-b381-4313-b99f-d1671c47bffd`, 100% traffic. Domain `biner.my.id`. D1 binding `DB` -> `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Fresh production D1 SELECT snapshot: 22 applied migrations, latest 0022; 18 application tables plus `d1_migrations`; roles Admin 1 / User 3 / Owner 0; `owner_guard=0`; 18 legacy wallet rows with zero aggregate available/locked units; legacy ledger, positions, deposits, withdrawals, exchange, idempotency and notifications all zero. All successful query metadata `rows_written=0`, `changed_db=false`.
+- Public Browser Rendering now verifies HTTP 200 for `/`, `/privacy-policy`, and `/terms-of-service`; five Chrome 152 screenshots are stored with decoded-byte SHA-256 and dimensions in `PUBLIC_BASELINE.md`. Other public/auth routes and historical pixel comparison remain open.
+- Open Koin PRs #33, #34 and #35 contain three incompatible migration-0023 variants; none passes full CI. They remain non-production candidates. See `OUTCOME_ADMIN_AUDIT.md`, `DATABASE_LEDGER_MAP.md`, `API_INVENTORY.md` and `QA_RELEASE_BASELINE.md`.
+- **Gate 0 remains NO-GO.** No public/auth source, main, production Worker, production D1 schema/data, balances, ledger, positions, rounds, settlements, users, sessions or secrets were changed. No migration, deployment, provisioning, restore or rollback was performed.
+
+**Next checklist item:** complete live HTTP smoke for remaining public/auth routes and static assets, then close API consumer/owner enforcement/CORS evidence and non-production recovery/rollback verification. Keep all unknowns explicit.
