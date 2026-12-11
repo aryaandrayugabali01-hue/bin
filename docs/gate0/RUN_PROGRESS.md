@@ -872,3 +872,18 @@ Verified the complete audit branch tree: no `baseline/` directory or production 
 - Decision: no source or zone change is made; current bundled app calls same-origin APIs, and a verified third-party consumer/allowed-origin contract remains absent.
 - Production boundary: only docs updated on audit branch; no public/auth source, main, Worker, zone settings, D1, balances, ledger, rounds, settlements, users, sessions or secrets changed.
 - Next exact task: complete route-by-route owner enforcement and API error/retry evidence; define a safe QA D1 Time Travel restore / Worker rollback rehearsal, and close missing baseline/visual acceptance where possible. Gate 0 remains NO-GO.
+
+
+## Execution run — Admin/Owner route ownership coverage expanded and CI verified — 2026-12-11T14:10:00+07:00
+
+- **Task ID:** `G0-08-ADMIN-OWNER-ROLE-MATRIX`.
+- **Authoritative source:** exact Library ZIP SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad` was reopened/reverified earlier in this same execution.
+- **PR branch code change:** `fix/gate0-owner-bootstrap-session`, file `tests/gate0-extended-ownership.test.mjs`; previous blob `9856154d55bfaae5362bf36ddfc184e3d9e71ef5`, new blob `38e86f6d5749e1f1bc142b2717dec7bfca9d6e6d`; commit `75a876b441066315fc9888851befc3e987bce461`.
+- **Test improvement:** 17 additional wrong-role requests, 29 total scenarios across Admin and Owner routes. All deny cases assert HTTP 403. Existing A/B ownership tests remain.
+- **CI:** [GitHub Actions #48735024635](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48735024635), conclusion SUCCESS. Steps succeeded: dependency install; canonical source pack; existing migrations applied to isolated local D1; local D1 SQL export restored into isolated SQLite; `npm run check`; `npm test`. Production Worker deploy job SKIPPED. Run output did not expose test count in the retrieved response; do not reuse the previous 390 count as this run's exact count.
+- **Source authorization:** PR source `src/index.js` SHA `7733657af525cc13546c2d219fc57b36b2b93356`; active Member session is derived by hashed session token and active user; namespace guard enforces Admin-only/Owner-only, with additional role checks on dynamic endpoints.
+- **Main blocker:** main's bootstrap cookie selection still routes `/api/owner/bootstrap` to Owner cookie and cannot start from the first authenticated Member session. PR fixes this, but PR remains draft/open/unmerged.
+- **Production readiness:** Owner account, `owner_guard` row and OWNER_USERNAME/OWNER_PASSWORD/BINER_BOOTSTRAP_KEY bindings remain absent. No bootstrap/provisioning attempted.
+- **External consumer search:** accessible repo code search found no indexed references to `biner.my.id` or `biner_session`; BINER repo itself and one other repo are not indexed. Biner telemetry lacks Origin/Referer values. External callers remain BELUM DIKETAHUI.
+- **Production change boundary:** main, public/auth pages, production Worker and traffic, D1, balances, ledger, rounds, settlements, users, sessions, secrets unchanged. No production deployment, DML/DDL, migration, provisioning, restore or rollback. All prior D1 production reads were SELECT-only.
+- **Next exact item:** finish the remaining rightful-role/resource-level ownership tests for each Admin and Owner endpoint with synthetic QA data, then design/execute only a safe local D1 Time Travel-compatible recovery rehearsal without creating infrastructure or touching production. Gate 0 remains NO-GO.
