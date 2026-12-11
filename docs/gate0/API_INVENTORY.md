@@ -387,3 +387,8 @@ Current main still exposes mutation-capable legacy routes that conflict with the
 - `POST /api/dipay/invoices`, `GET /api/dipay/invoices/:id/status`, and `POST /api/dipay/callback` implement QRIS invoice/status/webhook processing.
 - Admin routes review/approve/reject deposit and withdrawal requests; Owner routes inspect proof and settlement state.
 Active Worker v64 secret names do not include `DIPAY_API_KEY` or `DIPAY_SANDBOX_API_KEY`; `dipayIntegrationStatus()` therefore resolves `NOT_CONFIGURED`, and invoice creation returns `DIPAY_CREDENTIALS_MISSING` (503). This does not disable the manual deposit/withdrawal or exchange handlers. Production aggregate counts for deposits, withdrawals and exchanges are 0; all wallets are zero. These routes remain mutation-capable legacy code and must be removed/disabled in the later functional phase before final release. No POST was issued and no production row changed.
+
+
+## Production GET smoke — 2026-12-11T04:29:26Z
+
+Read-only GitHub Actions run #48713586013 recorded `GET /api/health`, `GET /api/config` and `GET /api/market` as final HTTP 200 with JSON content type. This verifies reachability only; it does not capture response JSON schemas, validation branches, error codes, CORS/preflight, external consumers, rate-limit thresholds or retry semantics. Those remain BELUM DIKETAHUI where not proven by source/tests. Koin-specific balance/round/log/result/policy endpoints remain absent from current main and production.
