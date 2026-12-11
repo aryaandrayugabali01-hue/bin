@@ -53,6 +53,9 @@ class FailingBatchD1 {
       assert.equal(args[0], this.user.token_hash);
       return this.user;
     }
+    if (sql === 'SELECT id,role FROM users WHERE id=? LIMIT 1') {
+      return { id: args[0], role: 'user' };
+    }
     if (sql.includes('SELECT request_hash,status,response_json FROM idempotency_requests')) {
       return this.idempotency;
     }
