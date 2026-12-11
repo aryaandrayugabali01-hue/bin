@@ -924,3 +924,29 @@ Recursive comparison against production main confirms zero changes to applicatio
 - A current D1 Time Travel bookmark is available, but restore has not been executed or verified. QA restore evidence remains isolated SQLite only.
 - PR #37's lone CI failure is a test expectation mismatch: its test expects MENANG on an ACTIVE round before `due_at`, while the candidate API correctly serializes terminal outcome as null and keeps `planned_outcome` server-side. CI still must be corrected and rerun; this does not make the candidate production-ready.
 - Gate 0 remains NO-GO for independent critical reasons: no deployed Koin schema/API/outcome engine, no Owner readiness, no production Cron, incomplete external-consumer and public visual evidence, and no restore/rollback drill.
+
+## Run 10 decision refresh — 2026-12-11T16:25Z / 23:25 WIB
+
+| Gate 0 area | Fresh evidence | Decision |
+|---|---|---|
+| 1. Baseline identity | Exact ZIP SHA and 64/64 manifest verified; current main SHA; deployed Worker v65/version/deployment/100%; live DB binding/UUID and settings refreshed | PASS for identity snapshot |
+| 2. Public baseline | Prior active-v65 38-URL smoke and 22/22 static assets remain recorded; no new same-viewport historical visual comparison or positive MOU bearer test in this run | PARTIAL |
+| 3. Frontend | Nine Koin views exist in candidate/UI source, but production main has no Koin API; 14 derived states and full responsive runtime acceptance remain incomplete | PARTIAL |
+| 4. API | Production main has no Koin endpoints or Cron; Worker diagram/schedules refreshed; external consumer ownership and full per-route contract/retry remain unknown | NO-GO |
+| 5. DB/ledger | Fresh D1 snapshot: 19 legacy tables, 22 migrations through 0022, no Koin schema, no Owner guard; SELECT-only aggregate/schema verified | NO-GO for Koin data/schema/ledger |
+| 6. Outcome/Admin | No production Koin outcome engine. PR #37 candidate remains unmerged/CI-failing with four unresolved P2 review findings | NO-GO |
+| 7. Market | Production market remains legacy provider/symbol contract; required direct XAU/USD, EUR/USD, 30m and Koin visual freshness/fallback acceptance remain unproven | NO-GO |
+| 8. Auth/ownership | Live Owner credential/bootstrap secret names absent; 0 Owner guard rows; full Koin A/B matrix unavailable | NO-GO |
+| 9. QA/release | Main deployed CI is successful; candidate CI #493 fails 1/329; no isolated remote restore or Worker rollback drill | NO-GO |
+| 10. Migration | Production remains at 0022; no canonical approved Koin migration applied or proven against current main | NO-GO |
+
+### Critical blockers retained
+1. External API consumer ownership and complete request/response/error/retry/CORS contract remain BELUM DIKETAHUI.
+2. Owner bootstrap/credential readiness is absent in production; no authorized Owner identity exists.
+3. No production Koin schema, API, outcome engine, policy, batch accounting or settlement recovery exists.
+4. PR #37 candidate has unresolved backlog/reconciliation visibility/FAQ/headroom review findings and a red CI test-contract assertion.
+5. Required Koin market symbol/timeframe/freshness/fallback contract remains unproven.
+6. Public baseline historical pixel comparison and positive MOU bearer-flow proof remain partial.
+7. Remote/isolated D1 restore and Worker rollback drills remain unverified.
+
+**Decision: GATE 0 NO-GO.** Do not begin functional round, outcome, balance, ledger, provisioning, schema migration, or production release work. Continue Gate 0 evidence collection and resolve the blockers in a non-production path where the final package permits.
