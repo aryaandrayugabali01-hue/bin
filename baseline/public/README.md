@@ -8,6 +8,7 @@ Capture date: 11 December 2026 (Asia/Jakarta).
 |---|---|---:|---|---:|---|
 | `home-360.jpeg` | `/` | 360 × 800 CSS px | Mobile, touch, full page, JPEG quality 60 | 85,356 bytes | `18d714a9b9f6a89b1eafdf679a6c01e615e3e30a` |
 | `home-390.jpeg` | `/` | 390 × 844 CSS px | Mobile, touch, full page, JPEG quality 60 | 88,612 bytes | `9fe28addc6b615b345f66fbd78b85b8334cfbb10` |
+| `home-430.jpeg` | `/` | 430 × 932 CSS px | Mobile, touch, full page, JPEG quality 60 | 94,860 bytes | `c7a431322a6fabc543308cc5a0c59dbebed5e006` |
 | `privacy-390.jpeg` | `/privacy` | 390 × 844 CSS px | Mobile, touch, full page, JPEG quality 60 | 250,221 bytes | `0f8ffa682499a255e2f5a9cc19bea382c1955dfa` |
 | `terms-390.jpeg` | `/terms` | 390 × 844 CSS px | Mobile, touch, full page, JPEG quality 60 | 268,819 bytes | `f7f2982e83ec82e5f8cfc91e871419a986aa3c75` |
 
