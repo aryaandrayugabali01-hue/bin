@@ -40,7 +40,7 @@ export function validateKoinStakeMinor(value) {
 }
 
 function validatePriceTicks({ entryTicks, tickSizeTicks }) {
-  if (!Number.isSafeInteger(entryTicks) || !isSafePositiveInteger(tickSizeTicks)) {
+  if (!isSafePositiveInteger(entryTicks) || !isSafePositiveInteger(tickSizeTicks)) {
     throw invalid('Harga entry atau tick size tidak valid.', 'INVALID_PRICE_TICK');
   }
 }
@@ -123,7 +123,7 @@ export function resolveHybrid5mRound({
     throw invalid('Jarak harga expiry melampaui batas numerik.', 'INVALID_EXPIRY_DELTA');
   }
 
-  if (deltaTicks >= pipSizeTicks * 2) {
+  if (BigInt(deltaTicks) >= BigInt(pipSizeTicks) * 2n) {
     const marketUp = closingTicks > entryTicks;
     const won = (direction === 'NAIK') === marketUp;
     return {
@@ -151,7 +151,7 @@ export function resolveHybrid5mRound({
   }
   validatePolicyTicket(targetBps, winrateTicket);
 
-  if (tickSizeTicks * 2 >= pipSizeTicks * 2) {
+  if (BigInt(tickSizeTicks) >= BigInt(pipSizeTicks) * 2n) {
     throw invalid('Tick size tidak memungkinkan harga sintetis tetap di bawah dua pip.', 'SYNTHETIC_TICK_TOO_LARGE');
   }
 
