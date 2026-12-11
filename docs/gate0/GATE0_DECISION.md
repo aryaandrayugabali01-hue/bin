@@ -329,3 +329,8 @@ Owner bootstrap code exists, but deployed configuration does not satisfy either 
 ## Public baseline completion delta — 2026-12-11T05:44:04.000Z (2026-12-11 12:44:04 Asia/Jakarta)
 
 Source ownership is now mapped for APP_HTML, shared shell, legal pages, MOU bearer page, manifest/favicon and 22 embedded assets. Live Browser Rendering confirms `/`, `/privacy`, `/terms`, `/admin`, `/owner` 200; MOU synthetic 404 is expected because no production MOU rows. The 13 public source-regression tests pass in PR #32 CI. Remaining public baseline gaps: live status for aliases, manifest/favicon/static assets; same-viewport legal desktop screenshot persistence and visual comparison. Existing public pages describe digital-asset trading/multi-asset wallet/Long-Short, a recorded scope mismatch but frozen by owner direction. `system_control.is_paused=0`. Gate 0 remains NO-GO while critical public evidence and other matrix items remain open.
+
+
+## Database/ledger recovery decision update — 2026-12-11T05:45:21.054Z (2026-12-11 12:45:21 Asia/Jakarta)
+
+Actual D1/source audit confirms materialized `wallets` balance (8-decimal units) with immutable `ledger` journal and no ledger-to-wallet trigger; reconciliation compares aggregates and currently shows 0 mismatches, but ledger is empty. Legacy margin reservation is `locked_units` inside wallet, not a separate reservation table. Legacy Admin settlement is manual P/L, not Winrate outcome. Generic idempotency has PROCESSING/COMPLETED only; no lease/recovery/reconciliation path exists for an orphaned PROCESSING ticket. D1 batch is atomic per official docs, but that does not solve a Worker crash before batch or stuck idempotency row. Koin schema/recovery remains absent. Gate 0 remains NO-GO.
