@@ -1,3 +1,12 @@
+## Current execution refresh — 2026-12-11
+
+- Main `src/market-data.js` is the legacy market service. Provider fallback uses Kraken/Binance/CoinGecko; ticker cache TTL is 5 seconds and stale fallback is 60 seconds. The timestamp exposed by the service is server fetch/cache time; a provider-source timestamp/freshness contract for each symbol is not established.
+- Legacy symbols include BTC/USDT and ETH/USDT; gold is represented through PAXGUSDT/PAXGUSD, not a verified XAU/USD feed. EUR/USD is absent. Legacy chart intervals include 1m, 5m, 15m, 1H, 4H, 1D, 1W, 1M; 30m is absent.
+- Koin UI shows the requested market symbols/timeframes as static reference content but does not fetch the existing market API. No Koin outcome code consumes market data. The required XAU/USD and EUR/USD provider mapping, source timestamps, stale threshold, disconnect/rate-limit/fallback behavior, and 30m interval remain BELUM DIKETAHUI for the final reference panel.
+
+
+---
+
 # Market Reference Audit
 
 **Source:** `src/market-data.js` and `src/index.js` at current main SHA.  
