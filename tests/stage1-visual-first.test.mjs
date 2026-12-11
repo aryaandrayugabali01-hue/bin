@@ -505,7 +505,7 @@ test('Winrate Control submits policy updates with idempotency keys and no client
 });
 
 test('Risk preview includes simulator exposure, contract caps, cooldown and auto-pause controls', () => {
-  const panels = blockBetween(ui, 'function adminStage1Panels(){', 'function updateWinratePreview(){');
+  const panels = blockBetween(ui, 'function adminStage1Panels(){', 'async function adminView(){');
   const risk = blockBetween(panels, 'data-admin-panel="risk"', 'data-admin-panel="payout-config"');
   for (const field of ['Batas eksposur harian', 'Nilai kontrak maksimum', 'Jumlah kontrak aktif maksimum', 'Cooldown antar kontrak', 'Jeda otomatis jika', 'Scope risiko', 'Status auto-pause']) {
     assert.ok(risk.includes(field), 'missing Risk Control field: ' + field);
@@ -520,7 +520,7 @@ test('Koin monitor reads actual rounds, batch counters and recovery state from D
     assert.ok(monitor.includes(field), 'missing Koin monitor field '+field);
   }
   assert.doesNotMatch(monitor, /DATA CONTOH|DEMO-001|WB-0001/);
-  assert.match(ui, /api\('\/api\/admin\/koin\/rounds\?status=ALL&amp;limit=100'/);
+  assert.ok(ui.includes("api('/api/admin/koin/rounds?status=ALL&limit=100'"));
 });
 
 test('Winrate policy audit is backed by append-only D1 before/after history', () => {
