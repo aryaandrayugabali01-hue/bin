@@ -1504,3 +1504,34 @@ Immediately before this close-out entry, GitHub compare showed audit/gate0-v11 4
 
 - Task G0-12-MARKET-SOURCE: inspected current main src/market-data.js (blob d6913319fcdf4268022f8ef6cee02b157f24fc43). Confirmed Binance/Kraken chart fallback, Kraken/Binance/CoinGecko ticker fallback, 7s/5s request timeouts, 5s chart cache and 60s stale allowance. Current source uses PAXG proxy for GOLD/XAU, does not support EUR/USD or 30m. PR #38 Koin chart is a static SVG with labels only and no freshness state.
 - Result: required Koin Market Reference contract remains NO-GO; market data remains visual-only in the candidate, not an outcome input.
+
+## Run 13 — 2026-12-12T02:26:50+07:00
+
+### Authoritative package and identity
+- Reopened `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; exact filename and SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad` verified. `unzip -t` passed. Manifest contains 64 payload files; all 64 SHA-256 checks passed.
+- Current repository main: `1f05f2d08072441ac14f5890cfcab4c39efcd66b`. Existing audit branch `audit/gate0-v11` head before this run: `3f89434c95bd4cdd4d2e9d117a76d2e707496ea2`.
+- Cloudflare read-only architecture/settings refresh: Worker `biner` version 65 ID `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5`, 100% traffic; deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`; custom domain `biner.my.id`; D1 binding `DB` → `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+
+### Completed Gate 0 checks
+- **G0-13-PACKAGE:** archive integrity and all 64 manifest payload hashes verified.
+- **G0-13-D1-READONLY:** SELECT-only snapshot confirms 19 application tables, latest migration ID 22 (`0022_dipay_qris_invoices.sql`), no table names matching coin/round/winrate/policy; 1 ACTIVE Admin, 3 ACTIVE Members, 0 Owner guard rows; 18 legacy wallet rows with all available/locked aggregates zero; ledger, positions, deposits, withdrawals, exchanges and notifications each zero rows. Successful query metadata: `rows_written=0`, `changes=0`, `changed_db=false`.
+- **G0-13-OWNER-SETTINGS:** live Worker secret names only include ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET; Owner credential/bootstrap secret names absent. Secret values were not accessed.
+- **G0-13-CI-PR40:** GitHub Actions run #495 (`48848508488`) passed 393/393; local D1 migration and export/restore into isolated SQLite passed; deployment job skipped. PR #40 remains draft/open/unmerged.
+- **G0-13-RECOVERY-CAPABILITY:** current D1 Time Travel bookmark exists; Worker version 64 is listed as a prior version. Neither remote restore nor rollback was exercised.
+- **G0-13-PUBLIC-REACHABILITY:** web reader could not access the public host; container DNS could not resolve `biner.my.id` or workers.dev. No HTTP status/screenshot/pixel diff is claimed.
+- **G0-13-EXTERNAL-CONSUMERS:** existing API inventory records 39 same-origin UI caller paths and 65 source route-pattern expressions; outside-repository clients and observed request ownership remain BELUM DIKETAHUI.
+
+### Files updated on the existing audit branch
+- `docs/gate0/GATE0_BASELINE.md`
+- `docs/gate0/PUBLIC_BASELINE.md`
+- `docs/gate0/API_INVENTORY.md`
+- `docs/gate0/DATABASE_LEDGER_MAP.md`
+- `docs/gate0/AUTH_ISOLATION_AUDIT.md`
+- `docs/gate0/QA_RELEASE_BASELINE.md`
+- `docs/gate0/GATE0_DECISION.md`
+- `docs/gate0/RUN_PROGRESS.md`
+
+### Change boundary and decision
+Public/auth pages: unchanged. Production Worker/version/traffic: unchanged. Production D1 schema/data: unchanged. Balances, ledger, positions, rounds, settlements, users, sessions and secret values: unchanged. No DDL/DML, migration, provisioning, production restore, rollback or deployment was performed.
+
+**Gate 0 remains NO-GO.** The next exact work item is to close the Admin/Owner route and target-resource authorization matrix using current-main source and isolated QA-only requests; preserve BELUM DIKETAHUI for any external consumer or live HTTP behavior that cannot be evidenced.
