@@ -769,3 +769,11 @@ Verified the complete audit branch tree: no `baseline/` directory or production 
 - **Files updated:** `API_INVENTORY.md`, `GATE0_DECISION.md`, `QA_RELEASE_BASELINE.md`, `RUN_PROGRESS.md`.
 - **Production change statement:** none; only GET/OPTIONS probes. No source, Worker, D1, balance, ledger, round, settlement, user or session mutation.
 - **Next exact task:** continue fixed-viewport public screenshot set and visual diff; then complete remaining API external-consumer and error-path inventory. Gate 0 remains NO-GO.
+
+## Execution run — G0-02 terms desktop capture attempt — 2026-12-11T13:20:45+07:00 (Asia/Jakarta)
+
+- **Task ID:** `G0-02-TERMS-DESKTOP-CAPTURE`.
+- **Outcome:** no new image. `/terms` screenshot API returned 404 route error; `/terms-of-service` returned 422 `Page.captureScreenshot: Cannot take screenshot with 0 width` (Ray `a68262b4881fad0e-MSP`); subsequent content request returned 429 rate limit (Ray `a68262d5dc9cf370-MSP`).
+- **Existing evidence:** `/terms` mobile 390×844 capture and 200 HTTP smoke remain available. `/privacy` desktop 1440×1000 requested viewport, DPR 1, Chrome 131 UA is stored at `evidence/public/privacy-desktop-1440.jpeg`.
+- **Remaining:** terms desktop and matching home desktop at the same settings; underlying Chromium build unknown; paired visual diff not run.
+- **Next exact task:** retry desktop captures after Browser Rendering service recovers; then run fixed-viewport visual comparison. Gate 0 remains NO-GO.
