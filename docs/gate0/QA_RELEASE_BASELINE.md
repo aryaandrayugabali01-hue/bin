@@ -604,3 +604,9 @@ The CI script restored the exported SQL into an isolated in-memory SQLite databa
 - Cloudflare Worker v65 is serving 100% traffic. Live Cron schedule list is empty; no scheduled settlement scan is configured in production.
 - D1 Time Travel/restore API capability is available, but no production restore was attempted. Prior isolated SQLite restore evidence remains the only restore verification. Worker rollback has not been exercised.
 - No production deploy, D1 migration, backup restore, secret mutation or rollback occurred in this run.
+
+## Run 9 supplemental CI interpretation (2026-12-11T22:31:20+07:00)
+
+- PR #37's only failed test is `tests/koin-runtime-sqlite.test.mjs:182`: it expects MENANG immediately from the create-round response. Source serialization deliberately returns `null` for terminal `outcome` while the round is ACTIVE and persists a separate `planned_outcome`. The test must be corrected to assert null before due time, then MENANG after successful settlement. This explains the 1/329 failure; it does not establish a recovery-engine defect.
+- PR #37 remains unaccepted because CI is red and the branch is based on an older main SHA. No changes were made to that functional candidate during Gate 0.
+- A current D1 Time Travel bookmark was observed via GET. Restore remains untested; bookmark availability is not restore verification.
