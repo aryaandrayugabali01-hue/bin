@@ -1957,6 +1957,9 @@ if (path === '/api/auth/logout' && method === 'POST') {
       const delta = String(body.direction || 'ADD').toUpperCase() === 'SUBTRACT' ? -magnitude : magnitude;
       const note = String(body.note || '').trim().slice(0, 180);
       if (!targetId || !ASSETS.includes(asset) || note.length < 5) return fail('User, aset, dan alasan wajib diisi.');
+      const target = await env.DB.prepare('SELECT id,role FROM users WHERE id=? LIMIT 1').bind(targetId).first();
+      if (!target) return fail('User tidak ditemukan.', 404, 'WALLET_TARGET_NOT_FOUND');
+      if (target.role !== 'user') return fail('Penyesuaian hanya dapat diberikan kepada akun Member.', 403, 'WALLET_TARGET_ROLE_FORBIDDEN');
       const ticket = await beginIdempotency(env, user.id, 'admin-wallet-adjust', request, { targetId, asset, delta, note });
       if (ticket.response) return ticket.response;
       const now = new Date().toISOString();
@@ -1964,8 +1967,8 @@ if (path === '/api/auth/logout' && method === 'POST') {
       const ledgerKey = 'admin-adjust-' + ticket.key;
       const auditDetails = { asset, delta: formatAssetUnits(asset, delta), note, request: auditRequestContext(request) };
       const batch = await runIdempotentBatch(env, user.id, ticket, [
-        env.DB.prepare(`UPDATE wallets SET available_units=available_units+?,updated_at=? WHERE user_id=? AND asset=? AND available_units+?>=0 AND EXISTS(SELECT 1 FROM idempotency_requests WHERE user_id=? AND operation='admin-wallet-adjust' AND idempotency_key=? AND status='PROCESSING')`)
-          .bind(delta, now, targetId, asset, delta, user.id, ticket.key),
+        env.DB.prepare(`UPDATE wallets SET available_units=available_units+?,updated_at=? WHERE user_id=? AND asset=? AND available_units+?>=0 AND EXISTS(SELECT 1 FROM users WHERE id=? AND role='user') AND EXISTS(SELECT 1 FROM idempotency_requests WHERE user_id=? AND operation='admin-wallet-adjust' AND idempotency_key=? AND status='PROCESSING')`)
+          .bind(delta, now, targetId, asset, delta, targetId, user.id, ticket.key),
         env.DB.prepare(`INSERT INTO ledger(id,user_id,asset,event_type,available_delta,reference_type,reference_id,idempotency_key,note)
           SELECT ?,?,?,'ADMIN_ADJUSTMENT',?,'ADMIN',?,?,? WHERE changes()=1`)
           .bind(uuid(), targetId, asset, delta, user.id, ledgerKey, note),
