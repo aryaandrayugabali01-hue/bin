@@ -171,3 +171,7 @@ Current production Worker version 64 has no bindings for `OWNER_USERNAME`, `OWNE
 ## Worker version source-to-commit mapping — 2026-12-11T12:56:50+07:00 (Asia/Jakarta; run start)
 
 Fresh version metadata for active Worker version 64 (`921bb7a3-0e26-43e5-8f6b-85911d1364c7`) reports `source=wrangler`, `last_deployed_from=wrangler`, compatibility date `2026-11-16`, and the existing D1 binding. The deployment is 100% on that version. The version metadata contains no Git commit SHA or source revision annotation; exact deployed bundle-to-main commit mapping therefore remains **BELUM DIKETAHUI**. Do not infer that the current main SHA is the deployed source solely from matching timestamps.
+
+## PR #32 follow-up CI after static asset probe — 2026-12-11T12:56:50+07:00 (Asia/Jakarta; run start)
+
+PR #32 head advanced to `c2bf618aa51622722ba7128e2c3fd91876774e78` after adding the read-only 22-asset test. CI run #48725845900 completed SUCCESS with 389/389 tests, local D1 migration and isolated export/restore passed, and production deployment skipped. The Owner-bootstrap regression tests remain part of this suite; no Owner credentials or account were provisioned.
