@@ -242,3 +242,35 @@ Additional GET-only Cloudflare Browser Rendering results:
 - `/owner/login`: HTTP 200, final URL unchanged, `text/html; charset=utf-8`, same auth-shell CSP and `X-Frame-Options: DENY`.
 - `/manifest.webmanifest`: HTTP 200, final URL unchanged, `application/manifest+json; charset=utf-8`.
 Combined with earlier live checks: `/`, `/privacy`, `/terms`, `/admin`, `/owner` all HTTP 200. `/mou/<synthetic UUID>` 404 is expected because production `mou_documents` count is 0. `/favicon.svg`, `/index.html`, aliases `/privacy-policy` and `/terms-of-service`, and individual static asset URLs remain to be checked. Browser Rendering rate-limits rapid calls (HTTP 429 from inspection API); the website itself did not return 429.
+
+
+## Consolidated current public baseline — 2026-12-11T05:50:06.644Z (2026-12-11 12:50:06 Asia/Jakarta)
+
+This section supersedes the earlier `BELUM DIKETAHUI` HTTP table and any unsupported screenshot-count statements in this file.
+
+| Route | Current live evidence | Status |
+|---|---|---|
+| `/` | Browser Rendering GET, final URL unchanged, `text/html` | 200 |
+| `/index.html` | Source maps to `APP_HTML`; not live-tested | BELUM DIKETAHUI |
+| `/admin` | Browser Rendering GET, final URL unchanged, `text/html` | 200 |
+| `/owner` | Browser Rendering GET, final URL unchanged, `text/html` | 200 |
+| `/admin/login` | Browser Rendering GET, final URL unchanged, `text/html`, auth CSP | 200 |
+| `/owner/login` | Browser Rendering GET, final URL unchanged, `text/html`, auth CSP | 200 |
+| `/privacy` | Browser Rendering GET, final URL unchanged, `text/html`, strict no-script CSP | 200 |
+| `/privacy-policy` | Source alias to privacy; not live-tested | BELUM DIKETAHUI |
+| `/terms` | Browser Rendering GET, final URL unchanged, `text/html` | 200 |
+| `/terms-of-service` | Source alias to terms; not live-tested | BELUM DIKETAHUI |
+| `/manifest.webmanifest` | Browser Rendering GET, `application/manifest+json` | 200 |
+| `/favicon.svg` | Source redirects to `/brand/biner-favicon.webp`; live redirect not yet tested | BELUM DIKETAHUI |
+| `/mou/:uuid` | Synthetic UUID returned 404; production MOU count=0, so expected not-found. Valid bearer record page not live-tested | BELUM DIKETAHUI (positive path) |
+| 22 embedded `/brand/*`, `/coins/*`, `/hero/*`, `/run-block/assets/*` assets | Source map verified; individual live status not tested | BELUM DIKETAHUI |
+
+### Screenshot correction
+Current audit branch tree contains no `baseline/` screenshot directory and no production screenshot artifacts. Earlier statements in the progress ledger referring to nine persisted screenshots are unsupported and are withdrawn. ZIP mockups and repository product artwork are not production baseline screenshots. Browser Rendering successfully generated an ephemeral legal screenshot, but its binary was truncated in the connector response and could not be committed; no screenshot hash is accepted. Landing/privacy/terms/admin/owner screenshots, viewport+DPR/browser metadata, SHA-256 image evidence and visual diff are still **NOT COMPLETE**.
+
+### Consolidated source ownership and live headers
+- Main SHA `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`; Worker version 64 `921bb7a3-0e26-43e5-8f6b-85911d1364c7`.
+- `src/index.js` owns route dispatch, manifest, favicon redirect, MOU bearer route and static asset maps; `src/ui.js` owns APP_HTML/public/auth/member UI; `src/public-shell.js` owns shared header/footer; `src/legal-pages.js` owns privacy/terms; `src/mou-template.js` owns bearer MOU page; static asset maps are `src/static-assets-brand.js`, `src/static-assets-core.js`, `src/static-assets-extra.js`.
+- `/privacy` CSP has `script-src 'none'`, `frame-ancestors 'none'`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`. Admin/Owner shell uses `script-src 'self' 'unsafe-inline'` and `X-Frame-Options: DENY`.
+- `system_control.is_paused=0` by read-only SELECT. `tests/public-landing-regression.test.mjs` has 13 source-level checks; CI run #48723360803 passed the regression test step, but these are not live route/screenshot tests.
+- The approved public landing still describes digital-asset trading, multi-asset wallet and Long/Short. It is frozen per owner instruction and was not changed; this remains a product messaging risk.
