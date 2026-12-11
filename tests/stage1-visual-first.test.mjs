@@ -630,20 +630,15 @@ test('Profit period boundaries use the Asia/Jakarta calendar independently of de
   assert.deepEqual(Array.from(result.todaySymbols), ['BTC/USD', 'EUR/USD']);
 });
 
-test('Winrate Control schedule defaults follow the current WIB date and preview timestamps are explicitly WIB', () => {
-  const panels = blockBetween(ui, 'function adminStage1Panels(){', 'function updateWinratePreview(){');
-  assert.match(panels, /const wibNow=new Date\(Date\.now\(\)\+7\*60\*60\*1000\)/);
-  assert.match(panels, /const wibDate=offsetDays=>new Date\(Date\.UTC\(wibYear,wibMonth-1,wibDay\+offsetDays\)\)\.toISOString\(\)\.slice\(0,10\)/);
-  assert.match(panels, /winrateStartDefault=wibDate\(0\)\+'T00:00'/);
-  assert.match(panels, /winrateEndDefault=wibDate\(7\)\+'T23:59'/);
-  assert.doesNotMatch(panels, /2026-12-09T00:00|2026-12-16T23:59/);
-  const preview = blockBetween(ui, 'function updateWinratePreview(){', 'async function adminView(){');
-  assert.match(preview, /parseWibDateTime/);
-  assert.match(preview, /Date\.UTC\(year,month-1,day,hour,minute\)-7\*60\*60\*1000/);
-  assert.ok(preview.includes("timeZone:'Asia/Jakarta'"));
-  assert.match(preview, /startTime>endTime/);
+test('Winrate effective dates are rendered in browser local time and submitted as UTC instants', () => {
+  const helper = blockBetween(ui, 'function adminDateTimeLocal(value){', 'function adminWinrateAuditMarkup(){');
+  assert.match(helper, /getTimezoneOffset\(\)/);
+  assert.match(helper, /toISOString\(\)\.slice\(0,16\)/);
+  const control = blockBetween(ui, 'function adminWinratePanel(){', 'function adminWinrateAnalyticsPanel(){');
+  assert.match(control, /type="datetime-local"/);
+  assert.match(ui, /new Date\(effective\)\.toISOString\(\)/);
+  assert.doesNotMatch(ui, /function updateWinratePreview|data-winrate-preview-input/);
 });
-
 
 test('Winrate form validates policy ranges and uses effective-time controls', () => {
   const control = blockBetween(ui, 'function adminWinratePanel(){', 'function adminWinrateAnalyticsPanel(){');
