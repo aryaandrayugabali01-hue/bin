@@ -6,6 +6,7 @@ import { isTradeQuoteWithinTolerance } from './trade-quote.js';
 import { STATIC_ASSETS_CORE } from './static-assets-core.js';
 import { STATIC_ASSETS_EXTRA } from './static-assets-extra.js';
 import { STATIC_ASSETS_BRAND } from './static-assets-brand.js';
+import { handleKoinApi } from './koin-engine.js';
 
 const ASSETS = ['USDT', 'IDR', 'BTC', 'ETH', 'HT', 'TEST'];
 const LEVERAGE_OPTIONS = Object.freeze([5, 10, 20, 40, 80, 160]);
@@ -1091,6 +1092,9 @@ if (path === '/api/auth/logout' && method === 'POST') {
 
   const sessionName = path.startsWith('/api/admin/') ? 'biner_admin_session' : path.startsWith('/api/owner/') ? 'biner_owner_session' : 'biner_session';
   const user = await requireUser(request, env, sessionName);
+
+  const koinResponse = await handleKoinApi(request, env, user);
+  if (koinResponse) return koinResponse;
 
   if (path === '/api/dipay/invoices' && method === 'POST') {
     try { return await dipayCreateInvoice(env, await readJson(request), user, request); }
