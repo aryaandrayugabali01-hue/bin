@@ -1,3 +1,15 @@
+## Run 11B — legacy ownership test evidence detail — 2026-12-12T00:36:59.010+07:00
+
+Inspection of PR #32 test source confirms its 390/390 CI suite includes:
+- Member A/B wallet, ledger/transaction, position, notification, MOU and profile isolation.
+- Foreign resource-ID rejection and client-supplied user_id query/profile tampering.
+- Wrong-role rejection for Admin and Owner route namespaces.
+- Synthetic Owner bootstrap and cookie separation, including atomic failure recovery.
+
+Key test blobs are recorded in AUTH_ISOLATION_AUDIT.md. These are isolated legacy-source regression tests on an unmerged PR branch; they do not prove production Owner provisioning or Koin-specific A/B isolation. A valid Admin actor targeting another account through /api/admin/wallet/adjust is not covered by the wrong-role tests. PR #32 remains draft/unmerged and its deployment job was skipped.
+
+---
+
 ## Run 11 — candidate CI failure diagnosis — 2026-12-12T00:35:34.387+07:00
 
 - Current main remains 1f05f2d08072441ac14f5890cfcab4c39efcd66b; it is a documentation-only checkpoint marked [skip ci], so no new main workflow run is expected. Latest successful main deploy remains Actions #432 (370/370 tests), production Worker v65.
