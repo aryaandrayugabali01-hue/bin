@@ -357,3 +357,27 @@ Only QA workflow on PR #31 and Gate 0 documentation on `audit/gate0-v11` changed
 - PR #32 remains draft/open/unmerged. No production source, Worker, D1, account, session, balance, ledger, round or settlement was changed.
 - Owner bootstrap source-level mismatch has a passing non-production regression fix; production readiness remains unverified because Worker Owner/bootstrap secret configuration is still unknown and no Owner account/session was provisioned.
 - Gate 0 remains NO-GO. Next exact task: resolve Owner configuration evidence through read-only binding metadata; then continue restore/rollback proof and remaining Admin/Owner ownership matrix. No production secret values are to be read or changed.
+
+
+## 2026-12-11T10:27:00+07:00
+
+### Authoritative source and baseline recheck
+- Reopened Library file `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad` matched exactly. `unzip -t` passed for all 65 entries. Root README, Master Plan, final product decisions, Gate 0 checklist and release change-control were re-read; `99_ARSIP_NON_AKTIF` was excluded.
+- Main remains `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`. Existing production Worker `biner` remains deployment `37de8b00-b381-4313-b99f-d1671c47bffd`, active version `921bb7a3-0e26-43e5-8f6b-85911d1364c7` at 100%. D1 binding `DB` remains `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 22 applied migrations and no Koin/round/winrate/policy tables.
+- Live secret-name inventory: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; no Owner username/password/bootstrap key names. Production D1 aggregate SELECT returned 0 active Owner, 0 owner_guard rows, 0 consistent owner/guard pairs. Query metadata `rows_written=0`, `changes=0`, `changed_db=false`.
+
+### Concrete code/test work completed
+- Continued PR #32 on existing branch `fix/gate0-owner-bootstrap-session`; latest head `b67e0e40551e8824e398fcb1c48760fd35c3dbc2`.
+- `src/index.js`: converted Owner bootstrap's guard, role promotion, audit and Owner session writes into one D1 batch. Audit/session writes are gated on the immediately preceding successful statement; failed promotion cleans a guard belonging to that candidate. Existing `OWNER_ALREADY_INITIALIZED` response for a different Owner guard is preserved.
+- `tests/owner-bootstrap-runtime.test.mjs`: added same-user stale-guard recovery and injected audit/session failure rollback tests. `tests/audit-context.test.mjs`: updated the source assertion to the new atomic audit SQL/request-context path.
+- Isolated in-memory SQLite harness passed five scenarios: fresh bootstrap; same-user guard recovery; other-owner conflict with no target mutation; audit insert failure rollback; session insert failure rollback. This is not evidence of live D1 behavior.
+- CI run #48706220882 exposed one stale audit-context source assertion. The assertion was corrected in commit `b67e0e4`. Latest CI run #48706344813 is in progress; no passing status is claimed.
+
+### Files/commits and change boundary
+- PR #32 currently changes only `src/index.js`, `tests/owner-bootstrap-runtime.test.mjs`, and `tests/audit-context.test.mjs`; no public page/UI source or Worker configuration changed.
+- Audit branch reports updated in this run: `AUTH_ISOLATION_AUDIT.md`, `GATE0_DECISION.md`, `QA_RELEASE_BASELINE.md`, and this ledger.
+- Public pages/auth pages: unchanged. Production Worker/version/traffic: unchanged. Production D1 schema/data: unchanged. Balances, ledger, users, roles, sessions, rounds, settlements and secrets: unchanged. No migration, provisioning, production deployment or new infrastructure.
+
+### Gate 0 decision and next exact work
+- Gate 0 remains **NO-GO**: production Owner configuration is absent; Koin schema/API/outcome engine is absent; full public HTTP/screenshot baseline, exhaustive A/B resource tampering tests, D1 restore verification and Worker rollback drill remain incomplete.
+- Next: verify CI run #48706344813 for the latest PR head. If green, retain PR #32 as a reviewed non-production fix pending secure Owner configuration; if red, inspect the failed test log and fix that exact regression. Then continue the remaining Gate 0 auth/ownership matrix and public/restore/rollback evidence.
