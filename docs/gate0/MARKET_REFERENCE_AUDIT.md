@@ -109,3 +109,14 @@ Source blobs on current main: `src/market-data.js` = `d6913319fcdf4268022f8ef6ce
 
 ### Critical isolation conflict
 `src/index.js:1432-1468` calls `getLiveTradeMarketData(symbol,'1m')` when opening a legacy LONG/SHORT position and uses the returned market price to calculate margin, persist `entry_price`, and store provider/timestamp. This is legacy trade execution logic, not a visual-only Koin reference. It must not be reused by Koin; legacy trade routes must be isolated from the final Member path. No provider or production source was changed.
+
+
+## Production Biner-scoped provider telemetry — 2026-12-11T14:05:34+07:00
+
+Cloudflare Observability query (dataset `otel`, `cloudflare.script_name=biner`, 24h ending 2026-12-11T14:03:19.470+07:00) found:
+- `api.kraken.com /0/public/Ticker`: GET 200, 52 requests.
+- `/api/market` on `biner.my.id`: GET 200, 53 requests.
+- Unique Biner-scoped server addresses: `biner.my.id`, `biner.premiumdigital-id.workers.dev`, `api.kraken.com`. Binance and CoinGecko hosts were not observed in this sample. That does not remove their source-code configuration or prove they will never be called; the observed provider traffic in this sample is dominated by Kraken ticker.
+- 17 requests to the workers.dev hostname were only `GET /` HTTP 200; no API route appeared there.
+- No XAU/USD direct endpoint, EUR/USD endpoint or 30m chart support was added. Existing code mapping gaps documented above remain unchanged.
+- Telemetry queries were aggregate-only; no user payload, IP, cookie or account data was read. No provider test call or market setting change was made.
