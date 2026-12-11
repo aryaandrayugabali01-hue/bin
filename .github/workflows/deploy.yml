@@ -22,6 +22,37 @@ jobs:
         run: npm run source:pack
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Apply all migrations to isolated local D1
+        run: npm run db:local
+      - name: Export local D1 and restore into isolated SQLite
+        run: |
+          npx wrangler d1 export biner-db --local --output /tmp/biner-local-d1.sql
+          python3 - <<'PY'
+          import sqlite3
+          from pathlib import Path
+
+          dump = Path('/tmp/biner-local-d1.sql').read_text()
+          restored = sqlite3.connect(':memory:')
+          restored.executescript(dump)
+          tables = {row[0] for row in restored.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")}
+          required = {'users', 'wallets', 'ledger', 'positions', 'sessions', 'system_control', 'owner_guard', 'd1_migrations', 'koin_wallets', 'koin_ledger', 'koin_winrate_policies', 'koin_policy_audit', 'koin_policy_batches', 'koin_batch_slots', 'koin_rounds', 'koin_game_settings'}
+          missing = sorted(required - tables)
+          assert not missing, f"Restored snapshot is missing tables: {missing}"
+          migration_count = restored.execute('SELECT COUNT(*) FROM d1_migrations').fetchone()[0]
+          assert migration_count == 23, f"Expected 23 restored migrations, found {migration_count}"
+          violations = restored.execute('PRAGMA foreign_key_check').fetchall()
+          assert not violations, f"Foreign key violations after restore: {violations[:5]}"
+          nonzero = restored.execute('SELECT COUNT(*) FROM koin_wallets WHERE available_units<>0 OR reserved_units<>0').fetchone()[0]
+          assert nonzero == 0, f"New Koin wallets must start with zero balance, found {nonzero} funded wallets"
+          active = restored.execute("SELECT COUNT(*) FROM users WHERE role='user' AND status='ACTIVE'").fetchone()[0]
+          provisioned = restored.execute('SELECT COUNT(*) FROM koin_wallets').fetchone()[0]
+          assert active == provisioned, f"Every active Member must receive a zero-balance Koin wallet: {active} vs {provisioned}"
+          triggers = {row[0] for row in restored.execute("SELECT name FROM sqlite_master WHERE type='trigger'")}
+          required_triggers = {'koin_ledger_no_update', 'koin_ledger_no_delete', 'koin_policy_audit_no_update', 'koin_policy_audit_no_delete', 'koin_winrate_policies_no_update', 'koin_winrate_policies_no_delete', 'koin_rounds_no_delete', 'koin_round_requires_plan', 'koin_ledger_round_reservation_guard', 'koin_round_plan_immutable', 'koin_batch_slots_outcome_immutable', 'koin_batch_slots_no_delete', 'koin_batch_slot_claim_once', 'koin_policy_batches_identity_immutable', 'koin_policy_batches_no_delete'}
+          missing_triggers = sorted(required_triggers - triggers)
+          assert not missing_triggers, f"Missing Koin integrity triggers: {missing_triggers}"
+          print(f"Local D1 restored in isolated SQLite: {len(tables)} tables, {migration_count} migrations, 0 FK violations, {len(required_triggers)} Koin integrity triggers")
+          PY
       - name: Validate source and regression tests
         run: npm run check && npm test
   deploy-production:
