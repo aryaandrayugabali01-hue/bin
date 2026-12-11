@@ -82,6 +82,7 @@ CREATE TABLE IF NOT EXISTS koin_batches (
   id TEXT PRIMARY KEY,
   scope_key TEXT NOT NULL,
   policy_version INTEGER NOT NULL,
+  global_policy_version INTEGER NOT NULL,
   target_winrate INTEGER NOT NULL CHECK (target_winrate BETWEEN 0 AND 100),
   batch_size INTEGER NOT NULL CHECK (batch_size BETWEEN 1 AND 10000),
   win_quota INTEGER NOT NULL CHECK (win_quota BETWEEN 0 AND batch_size),
@@ -92,7 +93,7 @@ CREATE TABLE IF NOT EXISTS koin_batches (
   completed_at TEXT
 );
 CREATE UNIQUE INDEX IF NOT EXISTS idx_koin_batches_one_open_scope
-  ON koin_batches(scope_key, policy_version) WHERE status='OPEN';
+  ON koin_batches(scope_key, policy_version, global_policy_version) WHERE status='OPEN';
 CREATE INDEX IF NOT EXISTS idx_koin_batches_scope_created
   ON koin_batches(scope_key, created_at DESC);
 
