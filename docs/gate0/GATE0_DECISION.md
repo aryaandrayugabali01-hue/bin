@@ -437,3 +437,9 @@ Update the current consolidated matrix above: live Browser Rendering has now con
 Main remains `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`; Worker remains version 64 at 100%; D1 remains at 22 migrations. Public/auth pages, production Worker, D1, balances, ledger, rounds, settlements, users, sessions and secrets were not changed. All production D1 queries were SELECT-only with `rows_written=0` and `changed_db=false`.
 
 **Next exact Gate 0 task:** continue G0-02 by completing the full public static-asset HTTP matrix and obtaining browser build/DPR metadata plus legal desktop screenshots; then run fixed-viewport visual comparison. After G0-02 closes, continue the endpoint-by-endpoint API contract matrix. Gate 0 remains NO-GO.
+
+## Static asset matrix closure — 2026-12-11T12:56:50+07:00 (Asia/Jakarta; run start)
+
+Current main source contains 22 embedded assets across 5 brand, 6 core and 11 extra entries. PR #32 tests-only probe passed all 22 production GET checks on CI run #48725845900 (389/389 suite, no failures). The public baseline row is therefore updated: static-asset status matrix = PASS; public HTTP baseline remains PARTIAL only for `/mou/:uuid` and remaining screenshot/browser comparison evidence.
+
+Active Worker version metadata reports `source=wrangler` but no source commit annotation, so the exact deployed bundle-to-main commit relationship remains BELUM DIKETAHUI. This is retained as a deployment provenance risk, not guessed.
