@@ -784,3 +784,10 @@ This closes the active-v65 public page/alias/manifest/favicon/static-asset HTTP 
 - Container `curl -I` attempts to both `https://biner.my.id` and the configured `biner.premiumdigital-id.workers.dev/api/health` failed at DNS resolution (`Could not resolve host`). No HTTP status is inferred from these failures.
 - This run produced no browser screenshot, viewport/DPR capture, screenshot SHA-256, or historical pixel-diff evidence. Existing route/source inventory and earlier smoke evidence remain historical evidence only; the current visual-comparison acceptance remains PARTIAL/NO-GO.
 - No public/auth page, asset, route, or shared component was changed.
+
+### Run 13 supplement — persisted active-v65 public evidence review
+
+- Re-read the existing `public-v65-smoke.json` and evidence README. The recorded active-v65 probe covers 38 source-derived URLs: 37 HTTP 200 and one expected 404 for a deliberately nonexistent MOU UUID; all 22 static assets returned HTTP 200. The favicon redirect resolves to the WebP asset.
+- Persisted active-v65 screenshots include home, privacy, terms and Admin/Owner login captures. Chrome 152 / DPR 1 metadata and decoded JPEG SHA-256 values are recorded for the current captures; the 390×844 home capture also has a JSON manifest tying it to Worker v65 and deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`.
+- Manual side-by-side inspection of the two stored 390×844 Chrome 152 home captures shows the same header, hero, market-card and lower-card structure. The award ticker position differs, consistent with dynamic/animated content. This is current-state review only: the older image lacks an explicit Worker-version association, and neither image is an approved historical-release reference. No pixel-diff/SSIM result is claimed.
+- Therefore the existing active-v65 route/asset and screenshot baseline evidence remains valid; this run's web/curl DNS failure only prevented a new repeat. Public baseline is **PARTIAL** solely for the missing approved historical same-route comparison and incomplete authenticated/positive-MOU proof; public/auth source remains unchanged.
