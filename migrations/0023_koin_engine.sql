@@ -235,38 +235,133 @@ CREATE TABLE IF NOT EXISTS coin_rounds (
   duration_seconds INTEGER NOT NULL CHECK (duration_seconds IN (15,30,45,60,300)),
   accepted_at TEXT NOT NULL,
   settle_at TEXT NOT NULL,
-  technical_status TEXT NOT NULL CHECK (technical_status IN ('ACTIVE','SETTLED','RECONCILIATION_REQUIRED')),
-  outcome TEXT NOT NULL CHECK (outcome IN ('MENANG','KALAH')),
+  technical_status TEXT NOT NULL CHECK (technical_status IN (
+    'ACTIVE','PENDING_SETTLEMENT','PROCESSING','SETTLED','DLQ',
+    'RECONCILIATION_REQUIRED','VOID_REFUNDED'
+  )),
+  -- Outcome and settlement-specific policy fields are intentionally NULL until the expiry resolver runs.
+  outcome TEXT CHECK (outcome IS NULL OR outcome IN ('MENANG','KALAH')),
   win_factor_hundredths INTEGER CHECK (win_factor_hundredths IS NULL OR win_factor_hundredths BETWEEN 89 AND 95),
   profit_minor INTEGER NOT NULL DEFAULT 0 CHECK (profit_minor >= 0 AND profit_minor <= 9007199254740991),
   total_return_minor INTEGER NOT NULL DEFAULT 0 CHECK (total_return_minor >= 0 AND total_return_minor <= 9007199254740991),
-  policy_scope TEXT NOT NULL CHECK (policy_scope IN ('GLOBAL','PER_USER')),
-  effective_winrate_bps INTEGER NOT NULL CHECK (effective_winrate_bps BETWEEN 0 AND 10000),
-  policy_version INTEGER NOT NULL,
-  global_policy_version INTEGER NOT NULL,
+  policy_scope TEXT CHECK (policy_scope IS NULL OR policy_scope IN ('GLOBAL','PER_USER')),
+  effective_winrate_bps INTEGER CHECK (effective_winrate_bps IS NULL OR effective_winrate_bps BETWEEN 0 AND 10000),
+  policy_version INTEGER,
+  global_policy_version INTEGER,
   user_policy_version INTEGER,
-  distribution_mode TEXT NOT NULL CHECK (distribution_mode IN ('PROBABILITY','BATCH_QUOTA')),
+  distribution_mode TEXT CHECK (distribution_mode IS NULL OR distribution_mode IN ('PROBABILITY','BATCH_QUOTA')),
   batch_id TEXT REFERENCES winrate_batches(id),
-  policy_effective_at TEXT NOT NULL,
-  outcome_ticket INTEGER NOT NULL CHECK (outcome_ticket BETWEEN 0 AND 9999),
+  policy_effective_at TEXT,
+  outcome_ticket INTEGER CHECK (outcome_ticket IS NULL OR outcome_ticket BETWEEN 0 AND 9999),
   idempotency_key TEXT NOT NULL,
   reserve_ledger_id TEXT,
   settlement_ledger_id TEXT,
   settled_at TEXT,
+  -- Immutable accepted/opening context, retained separately from the expiry policy actually applied.
+  policy_context_at_open TEXT NOT NULL DEFAULT '{}',
+  decision_mode TEXT NOT NULL CHECK (decision_mode IN ('ADMIN_WINRATE','HYBRID_5M')),
+  -- Instrument fields are integer ticks; instrument mappings remain unavailable until feed contract approval.
+  entry_price_ticks INTEGER CHECK (entry_price_ticks IS NULL OR entry_price_ticks > 0),
+  tick_size_ticks INTEGER CHECK (tick_size_ticks IS NULL OR tick_size_ticks > 0),
+  pip_size_ticks INTEGER CHECK (pip_size_ticks IS NULL OR pip_size_ticks > 0),
+  entry_quote_timestamp TEXT,
+  entry_quote_source TEXT,
+  expiry_price_ticks INTEGER CHECK (expiry_price_ticks IS NULL OR expiry_price_ticks > 0),
+  expiry_quote_timestamp TEXT,
+  expiry_quote_source TEXT,
+  expiry_quote_age_ms INTEGER CHECK (expiry_quote_age_ms IS NULL OR expiry_quote_age_ms >= 0),
+  closing_price_ticks INTEGER CHECK (closing_price_ticks IS NULL OR closing_price_ticks > 0),
+  closing_price_provenance TEXT CHECK (closing_price_provenance IS NULL OR closing_price_provenance IN (
+    'MARKET_EXPIRY_TICK','SYNTHETIC_FOR_DISPLAY'
+  )),
+  -- Resolver metadata captures exactly which expiry-time policy and logic produced the final result.
+  policy_scope_applied TEXT CHECK (policy_scope_applied IS NULL OR policy_scope_applied IN ('GLOBAL','PER_USER')),
+  policy_target_bps_applied INTEGER CHECK (policy_target_bps_applied IS NULL OR policy_target_bps_applied BETWEEN 0 AND 10000),
+  policy_version_applied INTEGER,
+  global_policy_version_applied INTEGER,
+  user_policy_version_applied INTEGER,
+  policy_mode_applied TEXT CHECK (policy_mode_applied IS NULL OR policy_mode_applied IN ('PROBABILITY','BATCH_QUOTA')),
+  policy_effective_at_expiry TEXT,
+  resolver_version TEXT,
+  resolver_reason TEXT,
+  resolved_at TEXT,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   UNIQUE(user_id, idempotency_key),
   CHECK (
-    (outcome='MENANG' AND win_factor_hundredths BETWEEN 89 AND 95
-      AND total_return_minor = stake_minor + profit_minor)
-    OR
-    (outcome='KALAH' AND win_factor_hundredths IS NULL
-      AND profit_minor = 0 AND total_return_minor = 0)
+    outcome IS NULL
+    OR (
+      technical_status='SETTLED'
+      AND outcome='MENANG'
+      AND win_factor_hundredths BETWEEN 89 AND 95
+      AND total_return_minor = stake_minor + profit_minor
+    )
+    OR (
+      technical_status='SETTLED'
+      AND outcome='KALAH'
+      AND win_factor_hundredths IS NULL
+      AND profit_minor = 0 AND total_return_minor = 0
+    )
   ),
-  CHECK (technical_status<>'SETTLED' OR settled_at IS NOT NULL)
+  CHECK (
+    technical_status<>'SETTLED'
+    OR (outcome IN ('MENANG','KALAH') AND settled_at IS NOT NULL AND resolved_at IS NOT NULL)
+  ),
+  CHECK (
+    technical_status<>'VOID_REFUNDED'
+    OR (outcome IS NULL AND win_factor_hundredths IS NULL AND profit_minor=0
+      AND total_return_minor=0 AND settled_at IS NOT NULL AND resolved_at IS NOT NULL)
+  ),
+  CHECK (outcome IS NULL OR technical_status='SETTLED')
 );
 CREATE INDEX IF NOT EXISTS idx_coin_rounds_user_created ON coin_rounds(user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_coin_rounds_due ON coin_rounds(technical_status, settle_at);
 CREATE INDEX IF NOT EXISTS idx_coin_rounds_batch ON coin_rounds(batch_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_coin_rounds_policy_expiry ON coin_rounds(technical_status, settle_at, policy_version_applied);
+
+-- The opening snapshot can never be rewritten. Expiry policy/outcome fields are populated only by the resolver.
+CREATE TRIGGER IF NOT EXISTS coin_rounds_snapshot_no_change
+BEFORE UPDATE OF user_id, symbol, direction, stake_minor, duration_seconds,
+  accepted_at, settle_at, idempotency_key, reserve_ledger_id, policy_context_at_open,
+  decision_mode, entry_price_ticks, tick_size_ticks, pip_size_ticks,
+  entry_quote_timestamp, entry_quote_source
+ON coin_rounds
+BEGIN
+  SELECT RAISE(ABORT, 'Accepted Koin round snapshot is immutable');
+END;
+
+CREATE TRIGGER IF NOT EXISTS coin_rounds_resolved_facts_no_change
+BEFORE UPDATE OF outcome, win_factor_hundredths, profit_minor, total_return_minor,
+  policy_scope, effective_winrate_bps, policy_version, global_policy_version,
+  user_policy_version, distribution_mode, batch_id, policy_effective_at,
+  outcome_ticket, policy_scope_applied, policy_target_bps_applied,
+  policy_version_applied, global_policy_version_applied, user_policy_version_applied,
+  policy_mode_applied, policy_effective_at_expiry, closing_price_ticks,
+  closing_price_provenance, resolver_version, resolver_reason, resolved_at
+ON coin_rounds
+WHEN OLD.outcome IS NOT NULL OR OLD.technical_status IN ('SETTLED','VOID_REFUNDED')
+BEGIN
+  SELECT RAISE(ABORT, 'Resolved Koin round facts are immutable');
+END;
+
+CREATE TRIGGER IF NOT EXISTS coin_rounds_state_transition_guard
+BEFORE UPDATE OF technical_status ON coin_rounds
+WHEN NOT (
+  OLD.technical_status=NEW.technical_status
+  OR (OLD.technical_status='ACTIVE' AND NEW.technical_status IN ('PENDING_SETTLEMENT','SETTLED','RECONCILIATION_REQUIRED'))
+  OR (OLD.technical_status='PENDING_SETTLEMENT' AND NEW.technical_status IN ('PROCESSING','DLQ','SETTLED','VOID_REFUNDED','RECONCILIATION_REQUIRED'))
+  OR (OLD.technical_status='PROCESSING' AND NEW.technical_status IN ('DLQ','SETTLED','VOID_REFUNDED','RECONCILIATION_REQUIRED'))
+  OR (OLD.technical_status='DLQ' AND NEW.technical_status IN ('PROCESSING','SETTLED','VOID_REFUNDED','RECONCILIATION_REQUIRED'))
+  OR (OLD.technical_status='RECONCILIATION_REQUIRED' AND NEW.technical_status IN ('PROCESSING','SETTLED','VOID_REFUNDED'))
+)
+BEGIN
+  SELECT RAISE(ABORT, 'Invalid Koin round technical state transition');
+END;
+
+CREATE TRIGGER IF NOT EXISTS coin_rounds_no_delete
+BEFORE DELETE ON coin_rounds
+BEGIN
+  SELECT RAISE(ABORT, 'Koin round rows are retained');
+END;
 
 -- Accepted policy and outcome facts cannot be rewritten during settlement/recovery.
 CREATE TRIGGER IF NOT EXISTS coin_rounds_snapshot_no_change
