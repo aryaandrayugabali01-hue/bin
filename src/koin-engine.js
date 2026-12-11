@@ -328,11 +328,11 @@ async function ownerProvision(request,env,owner){
  const key=String(request.headers.get('Idempotency-Key')||'').trim();
  if(!/^[A-Za-z0-9._:-]{16,128}$/.test(key))throw problem('Idempotency-Key wajib 16–128 karakter.',400,'MISSING_OR_INVALID_IDEMPOTENCY_KEY');
  const userId=String(body.userId||'').trim(),amount=parseCoinUnits(body.amount),reason=String(body.reason||'').trim();
- if(!userId||reason.length<5)throw problem('Member tujuan dan alasan alokasi wajib diisi.',400,'KOIN_ALLOCATION_INVALID');
+ if(!userId||reason.length<5||reason.length>500)throw problem('Member tujuan dan alasan alokasi wajib 5–500 karakter.',400,'KOIN_ALLOCATION_INVALID');
  const member=await env.DB.prepare("SELECT id FROM users WHERE id=? AND role='user' AND status='ACTIVE'").bind(userId).first();
  if(!member)throw problem('Member aktif tidak ditemukan.',404,'KOIN_TARGET_USER_NOT_FOUND');
- const idem='owner-allocation:'+key,old=await env.DB.prepare('SELECT id,amount_units FROM koin_ledger WHERE user_id=? AND idempotency_key=?').bind(userId,idem).first();
- if(old){if(Number(old.amount_units)!==amount)throw problem('Idempotency-Key dipakai untuk alokasi berbeda.',409,'IDEMPOTENCY_KEY_REUSED');return json({ok:true,replayed:true,ledgerId:old.id});}
+ const idem='owner-allocation:'+key,old=await env.DB.prepare('SELECT id,amount_units,note FROM koin_ledger WHERE user_id=? AND idempotency_key=?').bind(userId,idem).first();
+ if(old){if(Number(old.amount_units)!==amount||String(old.note||'')!==reason)throw problem('Idempotency-Key dipakai untuk alokasi berbeda.',409,'IDEMPOTENCY_KEY_REUSED');return json({ok:true,replayed:true,ledgerId:old.id});}
  await ensureWallet(env,userId);const id=uuid(),now=new Date().toISOString();
  const rows=await env.DB.batch([
   env.DB.prepare('UPDATE koin_wallets SET available_units=available_units+?,updated_at=? WHERE user_id=? AND available_units+reserved_units<=9007199254740991-?').bind(amount,now,userId,amount),
@@ -351,8 +351,8 @@ async function settleOne(env,id,now){
  const award=win?Number(row.stake_units)+profit:0,key='round-settlement:'+id,deltaAvailable=award;
  const result=await env.DB.batch([
   env.DB.prepare("UPDATE koin_rounds SET status='PROCESSING' WHERE id=? AND status='ACTIVE' AND due_at<=?").bind(id,now),
-  env.DB.prepare("UPDATE koin_wallets SET available_units=available_units+?,reserved_units=reserved_units-?,updated_at=? WHERE user_id=? AND reserved_units>=? AND available_units<=9007199254740991-? AND EXISTS(SELECT 1 FROM koin_rounds WHERE id=? AND status='PROCESSING')")
-   .bind(deltaAvailable,row.stake_units,now,row.user_id,row.stake_units,deltaAvailable,id),
+  env.DB.prepare("UPDATE koin_wallets SET available_units=available_units+?,reserved_units=reserved_units-?,updated_at=? WHERE user_id=? AND reserved_units>=? AND available_units<=9007199254740991-reserved_units-? AND EXISTS(SELECT 1 FROM koin_rounds WHERE id=? AND status='PROCESSING')")
+   .bind(deltaAvailable,row.stake_units,now,row.user_id,row.stake_units,profit,id),
   env.DB.prepare("INSERT INTO koin_ledger(id,user_id,event_type,amount_units,available_delta,reserved_delta,reference_type,reference_id,idempotency_key,actor_user_id,note,metadata_json) SELECT ?,?,?,?,?,?,'ROUND',?,?,NULL,?,? WHERE changes()=1")
    .bind(uuid(),row.user_id,win?'ROUND_WIN_SETTLEMENT':'ROUND_LOSS_SETTLEMENT',win?award:row.stake_units,deltaAvailable,-Number(row.stake_units),id,key,
     win?'Modal kembali dan hadiah kemenangan':'Seluruh modal ronde kalah',JSON.stringify({outcome:win?'MENANG':'KALAH',factorHundredths:factor,profitUnits:profit})),
@@ -371,7 +371,20 @@ export async function settleDueRounds(env,limit,userId){
  const rows=userId
   ?await env.DB.prepare("SELECT id FROM koin_rounds WHERE status='ACTIVE' AND due_at<=? AND user_id=? ORDER BY due_at LIMIT ?").bind(now,userId,max).all()
   :await env.DB.prepare("SELECT id FROM koin_rounds WHERE status='ACTIVE' AND due_at<=? ORDER BY due_at LIMIT ?").bind(now,max).all();
- let count=0;for(const row of rows.results||[])if(await settleOne(env,row.id,now))count++;return count;
+ let count=0;
+ for(const row of rows.results||[]){
+  try{
+   if(await settleOne(env,row.id,now))count++;
+  }catch(error){
+   console.error('KOIN_ROUND_SETTLEMENT_RETRY',row.id,error&&error.message?error.message:'settlement_failed');
+   try{
+    await env.DB.prepare("UPDATE koin_rounds SET status='RECONCILIATION_REQUIRED',updated_at=? WHERE id=? AND status='ACTIVE' AND due_at<=?").bind(now,row.id,now).run();
+   }catch(reconcileError){
+    console.error('KOIN_ROUND_RECONCILIATION_MARK_FAILED',row.id,reconcileError&&reconcileError.message?reconcileError.message:'mark_failed');
+   }
+  }
+ }
+ return count;
 }
 async function memberRoutes(request,env,user,path,method,url){
  if(user.role!=='user')return fail('Endpoint Koin Member hanya untuk akun pemain.',403,'KOIN_MEMBER_ROLE_REQUIRED');
@@ -529,10 +542,10 @@ async function ownerRoutes(request,env,owner,path,method){
    const body=await request.json(),key=String(request.headers.get('Idempotency-Key')||'').trim();
    if(!/^[A-Za-z0-9._:-]{16,128}$/.test(key))throw problem('Idempotency-Key wajib 16–128 karakter.',400,'MISSING_OR_INVALID_IDEMPOTENCY_KEY');
    const userId=String(body.userId||'').trim(),amount=parseCoinUnits(body.amount),reason=String(body.reason||'').trim();
-   if(!userId||reason.length<5)throw problem('Member tujuan dan alasan alokasi wajib diisi.',400,'KOIN_ALLOCATION_INVALID');
+   if(!userId||reason.length<5||reason.length>500)throw problem('Member tujuan dan alasan alokasi wajib 5–500 karakter.',400,'KOIN_ALLOCATION_INVALID');
    if(!await env.DB.prepare("SELECT id FROM users WHERE id=? AND role='user' AND status='ACTIVE'").bind(userId).first())throw problem('Member aktif tidak ditemukan.',404,'KOIN_TARGET_USER_NOT_FOUND');
-   const idem='owner-allocation:'+key,old=await env.DB.prepare('SELECT id,amount_units FROM koin_ledger WHERE user_id=? AND idempotency_key=?').bind(userId,idem).first();
-   if(old){if(Number(old.amount_units)!==amount)throw problem('Idempotency-Key dipakai untuk alokasi berbeda.',409,'IDEMPOTENCY_KEY_REUSED');return json({ok:true,replayed:true,ledgerId:old.id})}
+   const idem='owner-allocation:'+key,old=await env.DB.prepare('SELECT id,amount_units,note FROM koin_ledger WHERE user_id=? AND idempotency_key=?').bind(userId,idem).first();
+   if(old){if(Number(old.amount_units)!==amount||String(old.note||'')!==reason)throw problem('Idempotency-Key dipakai untuk alokasi berbeda.',409,'IDEMPOTENCY_KEY_REUSED');return json({ok:true,replayed:true,ledgerId:old.id})}
    await ensureWallet(env,userId);const id=uuid(),now=new Date().toISOString();
    const rows=await env.DB.batch([
     env.DB.prepare('UPDATE koin_wallets SET available_units=available_units+?,updated_at=? WHERE user_id=? AND available_units+reserved_units<=9007199254740991-?').bind(amount,now,userId,amount),
