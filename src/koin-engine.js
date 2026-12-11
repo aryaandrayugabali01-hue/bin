@@ -10,7 +10,7 @@ const cleanReason = value => String(value||'').trim().slice(0,500);
 const validDate = value => Number.isFinite(Date.parse(value||''));
 export function parseKoinMinor(value) {
   const raw=String(value??'').trim().replace(',','.');
-  if(!/^(?:0|[1-9]\\d{0,11})(?:\\.\\d{1,8})?$/.test(raw)) throw Object.assign(new Error('Nominal Koin tidak valid.'),{status:400});
+  if(!/^(?:0|[1-9]\d{0,11})(?:\.\d{1,8})?$/.test(raw)) throw Object.assign(new Error('Nominal Koin tidak valid.'),{status:400});
   const [whole,frac='']=raw.split('.');
   const firstTwo=(frac+'00').slice(0,2);
   let minor=Number(whole)*100+Number(firstTwo);
