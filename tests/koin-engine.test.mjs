@@ -505,7 +505,7 @@ test('Member round API hides policy and outcome until terminal expiry resolution
   }
   assert.equal(settled.outcome, 'MENANG');
   assert.equal(settled.policyScope, 'PER_USER');
-  assert.equal(settled.effectiveWinrate, '70.0%');
+  assert.equal(settled.effectiveWinrate, '70');
   assert.equal(settled.winFactor, '0.90');
   assert.equal(settled.totalReturnKoin, '190.00');
   assert.equal(voided.technicalStatus, 'VOID_REFUNDED');
