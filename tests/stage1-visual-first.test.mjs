@@ -108,5 +108,5 @@ test('Worker and D1 production identities stay bound to the existing infrastruct
   assert.equal(config.d1_databases[0].database_id,'25ca82bc-ff0a-48ef-8a53-71cfa9832485');
   assert.equal(config.d1_databases[0].binding,'DB');
   assert.match(worker,/scheduled\(/);
-  assert.match(worker,/settleDueRounds\(env,100\)/);
+  assert.match(worker,/settleDueRounds\(env,\s*100\)/);
 });
