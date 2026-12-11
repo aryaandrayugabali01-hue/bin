@@ -92,8 +92,8 @@ Event assignment/outcome tiap ronde tersimpan pada `coin_rounds` dengan `batch_i
 
 Resolver berjalan di server saat ronde diterima:
 1. Cari policy Global yang enabled dan berada pada rentang waktu efektif. Jika tidak ada atau Global paused, tolak pembuatan ronde untuk semua Member, termasuk yang mempunyai override.
-2. Cari policy Per User yang enabled dan efektif untuk `user_id` dari sesi. Jika ada, gunakan target dari versi Per User; jika tidak, gunakan target Global.
-3. Mode distribusi, batch size, dan jadwal dasar selalu berasal dari Global. Snapshot mencatat versi Global dan versi Per User (bila ada), sumber target efektif, target, mode/batch Global, dan effective time.
+2. Cari policy Per User yang enabled dan effective untuk `user_id` dari sesi. Jika ada, gunakan hanya target winrate dari versi Per User; jika tidak, gunakan target Global.
+3. Mode distribusi, batch size, dan jadwal distribusi selalu berasal dari Global. Snapshot mencatat versi Global, versi Per User (bila ada), sumber target efektif, target, mode/batch/jadwal Global, dan effective time.
 4. Client tidak pernah mengirim target winrate efektif sebagai nilai tepercaya.
 5. Perubahan policy hanya memengaruhi ronde baru setelah effective time; snapshot yang sudah melekat pada ronde tidak berubah.
 
@@ -205,7 +205,13 @@ Uji pada D1 lokal sebelum deploy:
 9. ownership A/B, Member vs Admin vs Owner, hidden internal policy, route role target;
 10. regression legacy routes, auth, public pages, market reference, mobile UI, and all existing tests.
 
-## 8. Hal yang belum diketahui / blocker sebelum implementasi penuh
+## 8. Ketidaksesuaian UI Winrate lama yang harus dibersihkan
+
+Source UI Admin yang ada saat baseline masih menyediakan preview field `Cakupan Grafik`, `Cakupan Durasi Ronde`, dan `Kelompok Pemain`. Spesifikasi final secara eksplisit melarang penambahan scope instrumen/grafik, durasi, atau kelompok pada UI final. Kontrol ini adalah sisa preview/prototype, bukan policy contract. Pada implementasi UI Admin berikutnya, hapus dari UI final dan dari payload/API policy; scope hanya `GLOBAL` dan satu target `PER_USER`.
+
+`PER_USER` hanya mengubah target winrate. Mode, ukuran batch, dan jadwal distribusi diwariskan dari Global. Test yang sebelumnya mengharuskan kontrol scope grafik/durasi/kelompok harus diubah mengikuti spesifikasi final; jangan mempertahankan UI lama sebagai alasan mengubah ketentuan produk.
+
+## 9. Hal yang belum diketahui / blocker sebelum implementasi penuh
 
 - Alokasi awal sebenarnya: nominal, waktu pemberian, dan apakah hanya melalui kredit Admin. Mockup 125000 Koin adalah fixture, bukan seed produksi.
 - Status target (misalnya akun FROZEN) yang boleh menerima kredit manual.
@@ -214,7 +220,7 @@ Uji pada D1 lokal sebelum deploy:
 - Schedule/cron Worker aktif dan dukungan backup/restore D1.
 - Penggunaan D1 local di runtime ini: source repository tidak berhasil di-checkout karena host GitHub tidak dapat di-resolve dari container. Oleh sebab itu rancangan belum diuji dengan `wrangler d1 --local` dan belum boleh dianggap tervalidasi.
 
-## 9. Gate teknis
+## 10. Gate teknis
 
 **Status: DESIGN READY FOR IMPLEMENTATION REVIEW; NOT IMPLEMENTED; GATE 0 NO-GO.**
 
