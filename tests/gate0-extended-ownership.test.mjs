@@ -111,7 +111,24 @@ test('valid sessions from the wrong role cannot enter Admin or Owner route names
     { path:'/api/owner/system', cookie:'biner_owner_session', token:tokens.admin, method:'POST', body:{ paused:true, reason:'Gate0 QA only' } },
     { path:'/api/owner/audit', cookie:'biner_owner_session', token:tokens.a },
     { path:'/api/owner/deposits/11111111-1111-4111-8111-111111111111/proof', cookie:'biner_owner_session', token:tokens.admin },
-    { path:'/api/owner/withdrawals/11111111-1111-4111-8111-111111111111/proof', cookie:'biner_owner_session', token:tokens.a }
+    { path:'/api/owner/withdrawals/11111111-1111-4111-8111-111111111111/proof', cookie:'biner_owner_session', token:tokens.a },
+    { path:'/api/admin/accounts', cookie:'biner_admin_session', token:tokens.a },
+    { path:'/api/admin/users/11111111-1111-4111-8111-111111111111/status', cookie:'biner_admin_session', token:tokens.owner, method:'POST', body:{status:'FROZEN'} },
+    { path:'/api/admin/deposits', cookie:'biner_admin_session', token:tokens.a },
+    { path:'/api/admin/deposits/11111111-1111-4111-8111-111111111111/proof', cookie:'biner_admin_session', token:tokens.owner },
+    { path:'/api/admin/deposits/11111111-1111-4111-8111-111111111111/approve', cookie:'biner_admin_session', token:tokens.a, method:'POST', body:{} },
+    { path:'/api/admin/withdrawals', cookie:'biner_admin_session', token:tokens.owner },
+    { path:'/api/admin/withdrawals/11111111-1111-4111-8111-111111111111/proof', cookie:'biner_admin_session', token:tokens.a },
+    { path:'/api/admin/withdrawals/11111111-1111-4111-8111-111111111111/proof', cookie:'biner_admin_session', token:tokens.owner, method:'POST', body:{} },
+    { path:'/api/admin/withdrawals/11111111-1111-4111-8111-111111111111/approve', cookie:'biner_admin_session', token:tokens.a, method:'POST', body:{} },
+    { path:'/api/admin/positions', cookie:'biner_admin_session', token:tokens.owner },
+    { path:'/api/admin/trades/11111111-1111-4111-8111-111111111111/settle', cookie:'biner_admin_session', token:tokens.a, method:'POST', body:{} },
+    { path:'/api/admin/mous/11111111-1111-4111-8111-111111111111', cookie:'biner_admin_session', token:tokens.owner },
+    { path:'/api/admin/mous/11111111-1111-4111-8111-111111111111/acknowledge', cookie:'biner_admin_session', token:tokens.a, method:'POST', body:{} },
+    { path:'/api/admin/invites', cookie:'biner_admin_session', token:tokens.owner, method:'POST', body:{} },
+    { path:'/api/admin/audit', cookie:'biner_admin_session', token:tokens.a },
+    { path:'/api/owner/admins', cookie:'biner_owner_session', token:tokens.admin, method:'POST', body:{} },
+    { path:'/api/owner/admins/11111111-1111-4111-8111-111111111111', cookie:'biner_owner_session', token:tokens.a, method:'DELETE' }
   ];
   for (const item of cases) {
     const response = await app.fetch(
