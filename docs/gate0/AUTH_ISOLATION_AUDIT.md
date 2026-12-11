@@ -509,3 +509,11 @@ The ZIP does not designate which existing Member is authorized to become Owner o
 - Fresh read-only aggregate confirms 1 ACTIVE Admin, 3 ACTIVE Member users, and no Owner role; `owner_guard` remains empty.
 - Legacy wallet rows are 3 per asset (BTC, ETH, HT, IDR, TEST, USDT); available and locked aggregates are zero for every asset.
 - This aggregate does not substitute for account A/B resource-ID tampering tests. Owner readiness remains unproven because the live Worker lacks the Owner credential/bootstrap secret names.
+
+## Run 10 — production Owner readiness refresh
+
+- Live Worker settings and secret-name list contain ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET; OWNER_USERNAME, OWNER_PASSWORD, and BINER_BOOTSTRAP_KEY are absent. Secret values were not accessed.
+- Current D1 read-only aggregate: 1 ACTIVE Admin, 3 ACTIVE Member users, 3 sessions, and 0 owner_guard rows. No production Owner identity/guard is established.
+- PR #32 (fix/gate0-owner-bootstrap-session) remains draft and its recorded CI pass is against an older base commit. It cannot establish production Owner readiness without an authorized production bootstrap/credential process. No Owner provisioning or secret change was attempted.
+- Legacy account A/B synthetic test evidence remains limited to the earlier PR #32 test suite. Koin-specific A/B balance/round/log/ledger/statistics/notification/profile isolation remains untestable because Koin production schema and routes do not exist.
+- Auth/ownership remains NO-GO. Do not equate HTTP 200 on an Admin/Owner login shell with authenticated role authorization.
