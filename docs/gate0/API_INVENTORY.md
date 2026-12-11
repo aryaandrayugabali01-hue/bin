@@ -672,3 +672,62 @@ Current main source blobs: `src/index.js` `3404333204784e93bfa5aaba4bcc00dd12041
 - Legacy `GET /api/wallet` and `GET /api/transactions` derive ownership from the authenticated session's `user.id`; SQL filters use that ID. This confirms those two legacy read paths, not every Admin/Owner route.
 - Main contains no Koin API dispatcher. Candidate PR #38 remains unmerged; its Koin route and external-consumer contracts are not active production behavior.
 - Source-level inspection does not establish edge/WAF preflight behavior or actual external client traffic. Those remain **BELUM DIKETAHUI** until deployment-level request evidence is available.
+
+
+## Run 6 full current-main route and caller extraction — 2026-12-11T19:36:00+07:00
+
+Source re-extraction on current `main` confirms `src/index.js` is 2,096 lines (blob `3404333204784e93bfa5aaba4bcc00dd12041dae`) and `src/ui.js` is 4,949 lines (blob `69928dc7dc539207d15e042b90d11c15574256d0`). The route dispatcher contains 67 path/method condition lines including aliases and prefix guards. The UI contains 39 distinct literal API caller paths. These are source facts, not live HTTP verification.
+
+### Current main route/method inventory
+
+| Scope | Route | Method | Authentication / ownership evidence |
+|---|---|---|---|
+| Public/system | `/api/health`, `/api/config`, `/api/market` | GET | Public |
+| Public OAuth | `/api/auth/google/start`, `/api/auth/google/callback` | GET | OAuth state/nonce/verifier cookie flow |
+| Authentication | `/api/auth/register`, `/api/auth/login`, `/api/auth/logout` | POST | Register/login public; logout uses Member session |
+| Authentication | `/api/auth/me` | GET | Member session |
+| Admin control | `/api/admin/login` | GET, POST; `/api/admin/logout` | GET/logout require Admin session; POST verifies control credentials |
+| Owner control | `/api/owner/login` | GET, POST; `/api/owner/logout` | GET/logout require Owner session; POST verifies control credentials |
+| Public capability | `/api/public/mous/:uuid/sign` | POST | No session requirement in dispatcher; MOU UUID lookup plus pending-state check |
+| Provider callback | `/api/dipay/callback` | POST | HMAC-SHA256 `X-Dipay-Signature`, constant-time comparison, invoice/ref/amount/sandbox validation |
+| Member | `/api/dipay/invoices` | POST | Member session; creates legacy QRIS invoice |
+| Member | `/api/dipay/invoices/:uuid/status` | GET | Member session; query filters invoice ID and authenticated `user.id` |
+| Member | `/api/profile` | PATCH; `/api/profile/password` | POST | Member session; updates only authenticated user |
+| Member | `/api/wallet`, `/api/transactions` | GET | Member session; queries use authenticated `user.id` |
+| Member | `/api/mous` | GET; `/api/mous/:id/sign` | GET/POST respectively; user role and owner-scoped document query |
+| Member | `/api/notifications` | GET, POST | Member session; owner ID derived from session |
+| Member legacy financial | `/api/deposits`, `/api/withdrawals`, `/api/exchange` | POST | Member session; legacy money/asset routes, outside Koin scope |
+| Member legacy trading | `/api/trading/positions` | GET; `/api/trading/open` | GET/POST; `/api/trading/positions/:id/close` POST; Member session |
+| Alias | `/api/trade/open` | Alias | Rewritten to `/api/trading/open` before dispatch |
+| Owner | `/api/owner/bootstrap` | POST | Current main selects Owner cookie for all `/api/owner/*` before this handler; Member bootstrap cannot reach the intended promotion flow. PR #32 contains a tested non-production correction, still unmerged. |
+| Owner | `/api/owner/wallets`, `/api/owner/activity` | GET | Owner session and Owner role |
+| Owner | `/api/owner/deposits/:id/proof`, `/api/owner/withdrawals/:id/proof` | GET | Owner session and Owner role |
+| Owner | `/api/owner/admins` | GET, POST; `/api/owner/admins/:id` DELETE | Owner role |
+| Owner | `/api/owner/system` | GET, POST | Owner role; global pause/resume |
+| Owner | `/api/owner/audit` | GET | Owner role |
+| Admin | `/api/admin/trades` | GET; `/api/admin/trades/:id/settle` POST | Admin session and role |
+| Admin | `/api/admin/mous` | GET, POST; `/api/admin/mous/:id` GET; `/api/admin/mous/:id/acknowledge` POST | Admin role |
+| Admin | `/api/admin/overview`, `/api/admin/accounts`, `/api/admin/users` | GET | Admin role |
+| Admin | `/api/admin/users/:id/status` | POST | Admin role; target ID is explicit Admin action |
+| Admin | `/api/admin/deposits`, `/api/admin/withdrawals` | GET | Admin role |
+| Admin | `/api/admin/deposits/:id/proof`, `/api/admin/withdrawals/:id/proof` | GET | Admin role |
+| Admin | `/api/admin/deposits/:id/(approve\|reject)`, `/api/admin/withdrawals/:id/(approve\|reject)` | POST | Admin role |
+| Admin | `/api/admin/positions` | GET; `/api/admin/wallet/adjust` POST | Admin role |
+| Admin | `/api/admin/invites` | GET, POST; `/api/admin/audit` GET | Admin role |
+
+### UI caller map and external integrations
+
+The 39 literal caller paths in `src/ui.js` cover Market, Member wallet/history/notifications/auth/profile, Admin overview/accounts/users/deposits/withdrawals/positions/trades/MOU/invites, Owner activity/system/admins, Dipay invoice status/create, and legacy adjustment/settlement actions. They all use the shared relative-path `api()` helper with `credentials: 'include'`; this is the confirmed same-origin browser consumer. Dynamic URL suffixes account for detail/proof/status/settlement calls.
+
+Known non-browser integrations in current source:
+- Google OpenID discovery and JWKS retrieval.
+- ExchangeRate-API `open.er-api.com` with CoinGecko fallback.
+- Dipay QRIS API and inbound HMAC callback.
+- Market-data providers imported by `market-data.js`.
+- Public MOU recipient signing through `POST /api/public/mous/:uuid/sign`.
+
+The public MOU signing handler runs before the session guard, accepts an ID-addressed pending document, and writes signature/body fields plus an audit entry. No separate bearer-token field or signature token check is present in the inspected handler; whether the UUID is intended as the capability secret and its abuse/rate-limit controls remain **BELUM DIKETAHUI**. This is a legacy MOU flow, not a Koin API.
+
+Active Worker v65 binding metadata contains no `DIPAY_API_KEY` or `DIPAY_SANDBOX_API_KEY` binding name. The callback source returns `DIPAY_CREDENTIALS_MISSING` when the required key is absent. No secret values were read.
+
+Third-party API clients outside this repository, real inbound traffic for these endpoints, edge/WAF CORS behavior, and the complete live request/response/error contract remain **BELUM DIKETAHUI**. No Koin endpoint exists on current main.

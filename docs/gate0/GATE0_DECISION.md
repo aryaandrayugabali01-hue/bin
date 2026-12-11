@@ -771,3 +771,15 @@ Critical unresolved items: fresh active-deployment public screenshots and all-ro
 Critical unknowns still include current v65 public screenshots/HTTP statuses; complete API response/error/external-consumer inventory; CORS/preflight edge behavior; complete A/B/Admin/Owner ownership matrix; production Owner configuration; candidate reconciliation recovery; exact Member disclosure; canonical migration 0023; market XAU/USD/EUR/USD and 30m mapping; and QA restore/Worker rollback proof.
 
 **Decision: GATE 0 NO-GO.** This run authorizes no Koin functional implementation, production schema change, provisioning, ledger/round mutation or deployment.
+
+
+## Run 6 route-inventory decision addendum — 2026-12-11T19:36:00+07:00
+
+Current-main source extraction now identifies 67 route-dispatch condition lines and 39 distinct literal API caller paths in the Member/Admin/Owner UI. The full route/method groups and source ownership are recorded in `API_INVENTORY.md`. This closes the source-level route enumeration portion of Gate 0 item 4, but not the complete request/response/error and external-consumer contract.
+
+Newly isolated public-capability findings:
+- Public MOU signing is an unauthenticated ID-addressed POST that mutates a pending MOU record. UUID capability intent and abuse controls remain unknown.
+- Dipay callback is HMAC-protected in source, but required Dipay API-key binding names are absent from active Worker v65 metadata.
+- Same-origin UI callers are mapped; third-party API consumers and edge/WAF CORS behavior remain unknown.
+
+API remains **NO-GO** until external consumers, all response/error/retry contracts and edge CORS/preflight are evidenced. Overall Gate 0 remains **NO-GO**.

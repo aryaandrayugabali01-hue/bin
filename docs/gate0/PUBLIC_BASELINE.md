@@ -650,3 +650,12 @@ Read-only GitHub Actions probe `#48713586013` recorded HTTP 200 and JSON content
 - Web reader attempts against `https://biner.my.id` and the Worker preview hostname also returned an internal fetch error. No HTTP status or screenshot is claimed from those attempts.
 - Existing 16-route smoke evidence and nine fixed-viewport screenshots remain historical artifacts; their capture predates active Worker v65 deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`.
 - Current active-deployment all-route HTTP and same-viewport screenshot baseline remains **BELUM DIKETAHUI**. No public/auth source or asset was modified.
+
+
+## Run 6 source-level public API ownership inventory — 2026-12-11T19:36:00+07:00
+
+In addition to the 16 historical public GET route checks, current-main source exposes two non-page public/integration POST handlers:
+- `POST /api/public/mous/:uuid/sign`: public MOU recipient signing, ID-addressed pending document, no session guard in dispatcher.
+- `POST /api/dipay/callback`: external Dipay webhook, HMAC signature verification inside handler.
+
+These are source-level route findings only. Current Worker v65 HTTP status, redirect/content-type, screenshot and external-provider reachability remain **BELUM DIKETAHUI** because the live hostname could not be resolved during Run 6. No public page or auth page was modified.

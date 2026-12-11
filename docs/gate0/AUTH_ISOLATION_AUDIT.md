@@ -441,3 +441,11 @@ External API caller identity and cross-origin authorization remain BELUM DIKETAH
 - PR #32 therefore supplies a tested non-production Owner bootstrap/session fix, but does not provision an Owner or configure production credentials. Production Owner readiness remains **NO-GO**.
 - Current main `GET /api/wallet` and `GET /api/transactions` query by the server-authenticated `user.id`; the full Admin/Owner resource matrix and live A/B tampering tests remain incomplete.
 - No production user, role, session, credential, secret or Owner guard was changed.
+
+
+## Run 6 public-capability and control-route ownership audit — 2026-12-11T19:36:00+07:00
+
+- Current main exposes `POST /api/public/mous/:uuid/sign` before the authenticated session guard. It selects a pending MOU by UUID, validates submitted identity/signature fields, updates the MOU and writes an audit row. The handler has no separate token verification in the inspected source. UUID-as-capability intent and abuse/rate-limit controls are **BELUM DIKETAHUI**; this endpoint is a legacy public MOU flow, not a Koin member resource.
+- `POST /api/dipay/callback` is a provider callback protected by HMAC-SHA256 signature verification and invoice/ref/amount/sandbox matching. Active Worker v65 has no Dipay API-key secret binding names, so the inspected handler would return `DIPAY_CREDENTIALS_MISSING` unless configuration is supplied through another unobserved mechanism.
+- `GET /api/wallet` and `GET /api/transactions` derive the resource owner from the authenticated session `user.id`; all inspected SQL filters use that ID. Admin/Owner routes use route-specific session cookies and `requireRole`; a complete per-resource A/B tampering matrix is still not available.
+- The current-main Owner bootstrap cookie-routing defect remains reproducible from route order. PR #32 head `75a876b441066315fc9888851befc3e987bce461` passes CI #426 (390/390) but remains draft/unmerged, and active production has no Owner record or Owner credential binding names.
