@@ -1,0 +1,31 @@
+name: BINER Gate 0 - Koin and Winrate
+on:
+  push:
+    branches:
+      - feature/koin-engine-admin-winrate-v1.1
+  pull_request:
+    branches:
+      - main
+jobs:
+  koin-d1-local:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Check Worker, UI, Koin module and test syntax
+        run: npm run check
+      - name: Apply migrations to local D1
+        run: npm run db:local
+      - name: Run unit and D1-local integration regressions
+        run: npm test
+        env:
+          BINER_KOIN_D1_TEST: '1'
+          BINER_KOIN_TEST_PORT: '8790'
