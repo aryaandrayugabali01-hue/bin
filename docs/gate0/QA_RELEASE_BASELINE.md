@@ -141,3 +141,13 @@ The same PR adds public route baseline tests and capture metadata. The capture R
 A synthetic A/B account ownership test was added to the PR branch in commit `f816407d5aa7e409ada6da66404fb8c9f8d0a765`. GitHub Actions check run `149636512875` was in progress at this refresh; no pass/fail claim is made for that commit yet.
 
 The latest main CI remains run #319 on `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`, successful with 370/370 tests. Main CI has not yet incorporated the PR #31 workflow or new A/B test. Public live HTTP, image SHA-256, complete account A/B coverage, D1 restore, and Worker rollback remain open.
+
+
+## A/B test run correction — 2026-12-11T07:28:58+07:00
+
+- PR #31 CI run #344 (run ID `48682445081`) completed with 383 passed / 1 failed out of 384.
+- Local D1 migration step passed before the regression suite.
+- The only failure was in the newly added test expectation for `/api/transactions`: this endpoint merges position-derived rows with ledger rows. The actual same-user output included both `position-a` and `ledger-a`; this was a fixture assertion mismatch, not a demonstrated cross-account leak.
+- The wallet, positions, profile and MOU A/B tests passed in that run.
+- The assertion was fixed in commit `e75a44d44501e1c1415d052e1bdb2ad1562039c3`. A subsequent CI run for that exact commit is not yet visible, so the corrected suite remains pending.
+- The run #344 production deploy job was skipped. No Worker/D1 production change occurred.
