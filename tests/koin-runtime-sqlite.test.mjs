@@ -27,11 +27,12 @@ class SQLiteD1 {
   }
 
   first(sql, args=[]) {
-    return this.sqlite.prepare(sql).get(...args) ?? null;
+    const row = this.sqlite.prepare(sql).get(...args);
+    return row ? { ...row } : null;
   }
 
   all(sql, args=[]) {
-    return { results: this.sqlite.prepare(sql).all(...args) };
+    return { results: this.sqlite.prepare(sql).all(...args).map(row => ({ ...row })) };
   }
 
   run(sql, args=[]) {
