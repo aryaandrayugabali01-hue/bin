@@ -381,3 +381,29 @@ These are mutually incompatible migration contracts and all branches are unmerge
 - Role/status aggregate: `admin / ACTIVE = 1`; `user / ACTIVE = 3`. `ledger=0`, `positions=0`, `deposit_requests=0`, `withdrawal_requests=0`, `exchange_trades=0`, `idempotency_requests=0`, `user_notifications=0`, `owner_guard=0`.
 - Production schema still has legacy materialized `wallets.available_units/locked_units` plus append-only legacy `ledger`; the current legacy app unit constant is 1e8. No Koin wallet/account, Koin ledger, reservation, round, policy or batch table exists on production.
 - Queries were individual SELECT statements only. All successful results reported `rows_written=0`, `changes=0`, `changed_db=false`; database size remained unchanged. No DDL/DML, migration, provisioning, backup restore or production mutation occurred.
+
+ 
+## Run 6 live D1 and source-of-balance verification — 2026-12-11T19:29:18+07:00
+
+Eight production SQL statements were executed through the D1 query API. Every statement was a single `SELECT`; every returned `rows_written=0`, `changes=0`, `changed_db=false`, and `size_after=319488`.
+
+| Read-only query | Result |
+|---|---|
+| Migration history | 22 applied; latest `0022_dipay_qris_invoices.sql` |
+| Account roles/status | 1 active Admin, 3 active Member; no Owner |
+| `owner_guard` | 0 rows |
+| Wallet aggregate | 18 rows across BTC/ETH/HT/IDR/TEST/USDT; available and locked totals are zero for every asset |
+| Legacy ledger | 0 rows; available/locked delta aggregates zero |
+| Koin/round/policy/batch/reservation table-name search | No matching table |
+| Legacy positions/deposit/withdrawal/exchange/notifications/idempotency | 0 rows in each |
+| `system_control` | `is_paused=0`, empty reason |
+
+### Source semantics verified on current main
+
+- `src/index.js` blob `3404333204784e93bfa5aaba4bcc00dd12041dae`: `UNIT = 100000000`; legacy wallet rows use 8-decimal base units.
+- `walletRows(env,userId)` reads `wallets.available_units` and `wallets.locked_units` filtered by the authenticated `userId`. `GET /api/wallet` derives displayed balances from those materialized wallet rows, not by summing the ledger.
+- `GET /api/transactions` reads ledger rows and deposit/withdrawal/exchange/position records separately, each scoped by the authenticated `user.id`, then combines them for history. This establishes the legacy displayed-balance source as `wallets`; the ledger is an event/history record. A non-zero ledger-to-wallet reconciliation cannot be empirically checked because all live wallet units and ledger rows are zero.
+- Legacy idempotency uses `Idempotency-Key`, stores a request hash, replays completed responses, rejects changed payloads, and returns `IDEMPOTENCY_IN_PROGRESS` for an unfinished ticket. `runIdempotentBatch` uses D1 batch execution. This is evidence for the legacy transaction path only, not a Koin implementation.
+- Current main has no Koin account, reservation, round, policy, batch or Koin-ledger schema. Koin cents/scaling and production balance semantics therefore remain **BELUM DIKETAHUI**.
+
+Production D1 was not altered; no DDL, DML, migration, provisioning, balance, ledger, position or round mutation occurred.

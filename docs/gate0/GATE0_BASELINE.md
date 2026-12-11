@@ -326,3 +326,14 @@ Six SELECT-only query steps were executed:
 
 ### Execution mode and impact
 Mode: production read-only inspection plus isolated CI evidence. Candidate PR #38 local migration tests are not production schema evidence. Public pages, auth pages, Worker production, D1 production, balances, ledger, rounds, settlements, users, sessions and secrets were not changed.
+
+ 
+## Run 6 identity refresh — 2026-12-11T19:29:18+07:00 (Asia/Jakarta)
+
+- Authoritative Library ZIP reopened: `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; source filename `BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`. Archive integrity and all 64 manifest payload hashes verified in the active run.
+- Repository `aryaandrayugabali01-hue/bin`: current `main` SHA `1f05f2d08072441ac14f5890cfcab4c39efcd66b`; audit branch pre-run SHA `ad60e919519aefc60b473123682caf9d4552b7bd`. The audit branch is 365 commits ahead and 2 behind main; the compared changes are audit/evidence work, not a source merge.
+- Worker `biner`: active version 65, version ID `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5`; active deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`; 100% traffic; deployment created `2026-12-11T08:55:44.383269Z`.
+- Domain: `https://biner.my.id`.
+- D1 binding `DB`: `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; Cloudflare metadata reports 19 tables and 319,488 bytes.
+- Production D1 migration history: 22 rows, latest `0022_dipay_qris_invoices.sql`, applied at `2026-12-09 03:28:10`.
+- Execution mode: production read-only metadata/SELECT inspection plus non-production GitHub audit documentation. No application source, migration, or production write was executed.

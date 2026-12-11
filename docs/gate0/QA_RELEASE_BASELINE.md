@@ -491,3 +491,20 @@ No failing candidate CI run triggered production deployment. No production D1 mi
 - Production remains at 22 migrations through 0022. No production migration was run.
 - Fresh public HTTP/screenshot revalidation could not be performed: web reader could not fetch the domain and container DNS could not resolve it. Existing screenshots remain historical evidence only.
 - Production Worker rollback and production D1 restore drills remain unperformed. Candidate local migration success is not a production restore/rollback drill.
+
+ 
+## Run 6 CI and release revalidation — 2026-12-11T19:29:18+07:00
+
+| PR / source | Latest inspected run | Result | Important evidence |
+|---|---:|---|---|
+| PR #32 Owner bootstrap head `75a876b441066315fc9888851befc3e987bce461` | #426 / `48735024635` | PASS | Local migrations and D1 export/restore succeeded; validation passed; 390/390 tests; production deploy skipped |
+| PR #37 Koin candidate head `14ac714698347ed6cc875a6ad20364c14a03cccf` | #431 / `48748978494` | FAIL | Local migration and restore steps passed; test suite 329/378, 49 failed; production deploy skipped |
+| PR #38 Koin candidate head `b9575c768666fb94d149fe067396bb511c6ba9da` | #470 / `48757417640` | FAIL | Local migrations through 0023 and Koin provisioning/immutable-ledger checks passed; 385/388 tests, 3 failed; production deploy skipped |
+
+### Failure classification
+
+- PR #37 run #431 includes legacy endpoint assertions expecting 200/201 while the candidate intentionally returns 410 for retired deposit/withdrawal/exchange/trading paths; additional Admin navigation and source-parity assertions fail. The candidate is not acceptance-ready even if the retirement intent matches the final non-cash product decision; its test contract must be reconciled to the final ZIP and all unrelated regressions resolved.
+- PR #38 run #470 fails tests 117, 118 and 122 in `tests/member-koin-ui.test.mjs`. Tests 117 and 122 encode obsolete expectations (no Winrate disclosure and disabled round confirmation) that conflict with the final README. Test 118 exposes a real acceptance defect: the exact mandatory Member disclosure string is missing from the candidate UI.
+- PR #32 passing CI is limited to its isolated branch and synthetic/local D1 tests. It does not prove live Owner credentials, production Owner provisioning, production restore, or deployment rollback.
+
+Current main SHA `1f05f2d08072441ac14f5890cfcab4c39efcd66b` is a documentation-only `[skip ci]` commit. The last inspected main deployment workflow run #432 (`48749169535`) for the preceding documentation checkpoint completed successfully; active Worker version 65 is independently confirmed through Cloudflare. No candidate PR deploy job ran.

@@ -178,3 +178,13 @@ Verified source:
 
 ### Production finding
 Current main/production still has no Koin outcome engine, policy tables, batch tables or round tables. PR #38 is an unmerged candidate and does not change Gate 0 production evidence.
+
+ 
+## Run 6 candidate outcome and UI acceptance recheck — 2026-12-11T19:29:18+07:00
+
+- Production main remains at 22 migrations with no Koin/round/policy/batch/reservation tables and no active Koin outcome engine.
+- PR #37 is open and unmerged. Its latest inspected CI run #431 fails 49/378 tests; its proposed migration 0023 and outcome engine are not production evidence.
+- PR #38 is open/draft/unmerged. Its latest inspected CI run #470 confirms local migration/provisioning/immutable-ledger checks pass but the full suite fails 3/388.
+- PR #38 candidate UI lacks the exact mandatory Member disclosure. Two other failing tests assert obsolete UI-only behavior and must be rewritten to match the final one-sheet confirm contract, not used to disable the required server request.
+- Previously identified candidate recovery defect remains open: `RECONCILIATION_REQUIRED` is not reprocessed by the due-round sweep and no Owner recovery endpoint is present in PR #38. No production recovery path exists.
+- No policy/outcome code from either candidate is merged or deployed. Gate 0 remains **NO-GO**.

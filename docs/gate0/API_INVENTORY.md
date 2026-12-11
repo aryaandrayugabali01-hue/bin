@@ -659,3 +659,16 @@ Candidate branch `work/gate0-koin-engine-2026-12-11`, head `b9575c768666fb94d149
 - Legacy `POST /api/trading/open` has a separate limit of 30 requests per 60 seconds.
 - No corresponding rate-limit call exists in the candidate Koin endpoint dispatcher; Koin round creation and Admin policy writes have idempotency keys but no explicit Koin request-rate limiter in the inspected handler.
 - No `Retry-After` response header or generic retry contract was found in the inspected handlers. Provider timeout/fallback behavior is documented separately in MARKET_REFERENCE_AUDIT.md.
+
+ 
+## Run 6 middleware, caller and integration recheck — 2026-12-11T19:29:18+07:00
+
+Current main source blobs: `src/index.js` `3404333204784e93bfa5aaba4bcc00dd12041dae`; `src/ui.js` `69928dc7dc539207d15e042b90d11c15574256d0`.
+
+- `src/ui.js` shared `api(path, options)` uses relative same-origin paths, `credentials: 'include'`, JSON requests and optional `Idempotency-Key`. The Member browser UI is therefore a known same-origin API consumer.
+- `src/index.js` `CORS_HEADERS` contains security response headers only (nosniff, referrer policy, frame denial and permissions policy). No `Access-Control-Allow-Origin`, allow-method/header contract, or explicit `OPTIONS` preflight handler was found in the inspected current-main request path. Cross-origin API use is not evidenced; external consumers beyond the same-origin UI and documented provider callbacks remain **BELUM DIKETAHUI**.
+- Known outbound/provider integrations in current source: Google OpenID discovery/JWKS; ExchangeRate-API `open.er-api.com` with CoinGecko fallback for USD/IDR; Dipay API with callback URL `https://biner.my.id/api/dipay/callback`; market-data providers in `market-data.js`. These are outbound calls/callback relationships, not proof of third-party clients consuming Member APIs.
+- Auth/control and registration attempts share the existing 8-attempt/15-minute limiter. Legacy `POST /api/trading/open` has a separate 30-per-60-second limiter. No `Retry-After` response contract or Koin-specific rate limiter is present in the inspected active main path.
+- Legacy `GET /api/wallet` and `GET /api/transactions` derive ownership from the authenticated session's `user.id`; SQL filters use that ID. This confirms those two legacy read paths, not every Admin/Owner route.
+- Main contains no Koin API dispatcher. Candidate PR #38 remains unmerged; its Koin route and external-consumer contracts are not active production behavior.
+- Source-level inspection does not establish edge/WAF preflight behavior or actual external client traffic. Those remain **BELUM DIKETAHUI** until deployment-level request evidence is available.

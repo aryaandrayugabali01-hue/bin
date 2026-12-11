@@ -431,3 +431,13 @@ External API caller identity and cross-origin authorization remain BELUM DIKETAH
 - No Owner Koin recovery/reconciliation route exists in candidate code. Current production has no Owner guard row and no confirmed Owner account.
 - Candidate unit tests and CI provisioning check do not prove the complete A/B real-D1 matrix for balance, active round, log, ledger, statistics, notifications, profile and resource-ID tampering. This remains **BELUM DIKETAHUI**.
 - No Koin-specific rate-limit control was found in the candidate handler; CORS/preflight and external-client access controls remain **BELUM DIKETAHUI**.
+
+ 
+## Run 6 production identity and Owner recheck — 2026-12-11T19:29:18+07:00
+
+- Fresh D1 aggregate SELECT: active roles are 1 Admin and 3 Member; `owner_guard` has 0 rows. No account IDs, names, emails, phone numbers or other PII were retrieved.
+- Active Worker version 65 binding metadata lists `DB`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`. No Owner credential/bootstrap secret binding name is present in this active version. Secret values were not read.
+- PR #32 current head `75a876b441066315fc9888851befc3e987bce461`, open/draft/unmerged. Its latest inspected CI run #426 (`48735024635`) completed successfully: local migration application, local D1 export/restore and validation all passed; tests 390/390. Production deploy job was skipped.
+- PR #32 therefore supplies a tested non-production Owner bootstrap/session fix, but does not provision an Owner or configure production credentials. Production Owner readiness remains **NO-GO**.
+- Current main `GET /api/wallet` and `GET /api/transactions` query by the server-authenticated `user.id`; the full Admin/Owner resource matrix and live A/B tampering tests remain incomplete.
+- No production user, role, session, credential, secret or Owner guard was changed.

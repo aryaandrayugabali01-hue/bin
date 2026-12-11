@@ -751,3 +751,23 @@ This adds a critical Gate 0 release blocker: there is no single tested, canonica
 Critical unresolved items: fresh active-deployment public screenshots and all-route smoke; complete 9-screen/14-state/3-admin mapping; external API consumers and CORS/rate-limit/retry inventory; authoritative legacy balance semantics; Owner bootstrap/recovery; real-D1 A/B isolation and concurrency/restart tests; reconciliation recovery; exact disclosure; market symbol/timeframe mapping; production backup/restore and Worker rollback evidence.
 
 **Decision: GATE 0 NO-GO.** No functional Koin round/ledger/schema/provisioning work or production deployment is authorized until every critical row has source/deployment evidence and the decision matrix becomes GO.
+
+ 
+## Run 6 decision refresh — 2026-12-11T19:29:18+07:00
+
+| Gate 0 area | Fresh evidence | Decision |
+|---|---|---|
+| Identity | ZIP SHA/manifest verified; main SHA, audit branch, Worker v65 deployment and D1 UUID/metadata refreshed | PASS |
+| Public baseline | Historical 16-route/9-screenshot evidence exists; live v65 HTTP refresh fails before HTTP because DNS cannot resolve the domain | PARTIAL |
+| Frontend | Main's nine Koin views remain local state-only; candidate UI is unmerged and misses exact disclosure; 14 states/3 Admin screens not fully accepted | PARTIAL |
+| API | Same-origin browser caller and legacy session-derived owner are evidenced; no explicit CORS/preflight or Retry-After; external consumers and edge behavior unknown | NO-GO |
+| Database/ledger | 22 migrations; legacy balance API reads materialized `wallets`; 8-decimal base units; no Koin schema; ledger is empty, so non-zero reconciliation remains unproven | PARTIAL |
+| Outcome/Admin | No production Koin engine; PR #38 candidate fails UI acceptance and has unresolved reconciliation recovery | NO-GO |
+| Market reference | Current main market contract still lacks required Koin-only symbol/timeframe mapping and freshness/fallback acceptance | NO-GO |
+| Auth/ownership | PR #32 CI 390/390 passes, but remains draft/unmerged; no production Owner or Owner secret bindings; full A/B matrix incomplete | NO-GO |
+| Migration | Multiple incompatible 0023 proposals remain unmerged; production remains on 0022 | NO-GO |
+| QA/rollback | PR #32 validation passes; PR #37 fails 49/378; PR #38 fails 3/388; active deployment restore/rollback drills not verified | NO-GO |
+
+Critical unknowns still include current v65 public screenshots/HTTP statuses; complete API response/error/external-consumer inventory; CORS/preflight edge behavior; complete A/B/Admin/Owner ownership matrix; production Owner configuration; candidate reconciliation recovery; exact Member disclosure; canonical migration 0023; market XAU/USD/EUR/USD and 30m mapping; and QA restore/Worker rollback proof.
+
+**Decision: GATE 0 NO-GO.** This run authorizes no Koin functional implementation, production schema change, provisioning, ledger/round mutation or deployment.

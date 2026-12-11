@@ -642,3 +642,11 @@ Read-only GitHub Actions probe `#48713586013` recorded HTTP 200 and JSON content
 - Existing nine screenshot artifacts and SHA-256 values remain the recorded baseline. Earlier smoke evidence covered 16 routes, but predates the currently active Worker deployment; it is historical evidence, not a fresh all-route pass.
 - Fresh direct inspection was attempted through the web reader and container HTTP client. The web reader could not retrieve the domain; the container could not resolve `biner.my.id` (DNS resolution failure). Therefore no new HTTP status or screenshot is claimed for this run.
 - No public/auth source or assets were modified. Current active-deployment all-route visual comparison remains **BELUM DIKETAHUI** pending a browser-capable capture.
+
+ 
+## Run 6 active-deployment HTTP refresh attempt — 2026-12-11T19:29:18+07:00
+
+- Attempted direct GET requests to `https://biner.my.id/`, `/api/health`, `/api/config`, and `/api/market` using the container HTTP client. All four failed before HTTP with DNS resolution error `curl: (6) Could not resolve host: biner.my.id`; HTTP status is **not available**.
+- Web reader attempts against `https://biner.my.id` and the Worker preview hostname also returned an internal fetch error. No HTTP status or screenshot is claimed from those attempts.
+- Existing 16-route smoke evidence and nine fixed-viewport screenshots remain historical artifacts; their capture predates active Worker v65 deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`.
+- Current active-deployment all-route HTTP and same-viewport screenshot baseline remains **BELUM DIKETAHUI**. No public/auth source or asset was modified.
