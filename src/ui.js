@@ -4733,6 +4733,9 @@ function memberKoinHomeView(){
   '<section class="biner-koin-panel"><div class="biner-koin-panel-head"><div><h2>Ronde Terakhir</h2><p>Ringkasan aktivitas ronde akun ini.</p></div><span>LOG RONDE</span></div>'+(rounds.length?'<div class="biner-koin-round-list">'+rounds.map(x=>'<article><b>'+esc(x.symbol)+' · '+esc(x.direction)+'</b><span>'+esc(x.outcome||x.status)+' · '+memberKoinFormat(x.stake)+' Koin</span></article>').join('')+'</div>':memberKoinEmptyState('Belum ada data ronde','Log ronde akan tampil setelah ronde selesai.'))+'<button type="button" data-page="results">Lihat Log Ronde</button>'+'</section></div>';
 }
 function memberKoinArenaView(){
+ const koinPolicy=state.koinState&&state.koinState.policy||null;
+ const policyRate=koinPolicy?Number(koinPolicy.targetWinrate).toLocaleString('id-ID',{maximumFractionDigits:2})+'%':'Belum aktif';
+ const policySource=koinPolicy?(koinPolicy.scope==='PER_USER'?'Per User':'Global'):'Policy Global belum diaktifkan';
  const selectedAsset=String(state.koinSelectedAsset||'');
  const selectedAmount=String(state.koinSelectedAmount||'');
  const presets=['250','500','1000','2500'];
@@ -4745,6 +4748,7 @@ function memberKoinArenaView(){
     '<div class="biner-koin-stage-picker"><div><b>'+(selectedAsset?esc(selectedAsset):'Pilih Arena')+'</b><small>Grafik referensi belum memiliki harga pada Mode Pratinjau.</small></div><button type="button" data-koin-stage-open>PILIH</button></div></section>'+
    '<section class="biner-koin-panel"><div class="biner-koin-panel-head"><div><h2>Pengaturan Ronde</h2><p>Atur Koin dan waktu untuk satu ronde.</p></div></div>'+
     '<label>Koin Ronde</label><div class="biner-koin-presets">'+presetHtml+'</div>'+
+    '<div class="biner-koin-setting-row"><span>Winrate Efektif</span><strong>'+esc(policyRate)+' · '+esc(policySource)+'</strong></div>'+
     '<div class="biner-koin-setting-row"><span>Waktu Ronde</span><strong>Belum ditetapkan</strong></div>'+
     '<button type="button" class="biner-koin-preview-button" data-koin-preview>PRATINJAU</button>'+
     '<div class="biner-koin-mode-note"><strong>MODE PRATINJAU</strong><p>Pratinjau hanya menampilkan pilihan lokal. Konfirmasi dan mulai ronde menunggu Gate Tahap 0 serta spesifikasi backend.</p></div>'+
@@ -4752,13 +4756,16 @@ function memberKoinArenaView(){
   '</div></div>';
 }
 function memberKoinModalHtml(kind){
+ const policy=state.koinState&&state.koinState.policy||null;
+ const policyRate=policy?Number(policy.targetWinrate).toLocaleString('id-ID',{maximumFractionDigits:2})+'%':'Belum tersedia';
+ const policySource=policy?(policy.scope==='PER_USER'?'Per User':'Global'):'Tidak ada policy aktif';
  const preview=kind==='preview';
  const title=preview?'Pratinjau Ronde':'Pilih Grafik Referensi';
  const selectedAsset=String(state.koinSelectedAsset||'Belum dipilih');
  const selectedAmount=state.koinSelectedAmount?Number(state.koinSelectedAmount).toLocaleString('id-ID')+' Koin':'Belum dipilih';
  const direction=state.koinPreviewDirection==='up'?'NAIK':state.koinPreviewDirection==='down'?'TURUN':'Belum dipilih';
  const content=preview?
-  '<div class="biner-koin-modal-grid"><div><small>Arena / Grafik</small><strong>'+esc(selectedAsset)+'</strong></div><div><small>Arah Pilihan</small><strong>'+direction+'</strong></div><div><small>Koin Ronde</small><strong>'+esc(selectedAmount)+'</strong></div><div><small>Waktu Ronde</small><strong>Belum ditetapkan</strong></div><div><small>Target / Aturan</small><strong>Belum dikonfigurasi</strong></div><div><small>Status</small><strong>MODE PRATINJAU</strong></div></div><p>Hasil ronde menggunakan profil tingkat keberhasilan (winrate) yang dikonfigurasi Admin khusus permainan Koin internal. Hasil bukan settlement berdasarkan harga pasar; grafik hanya referensi edukasi.</p><p>Pratinjau ini tidak membuat ronde, tidak mengunci atau mengubah Koin, dan tidak mengirim permintaan ke server.</p>'
+  '<div class="biner-koin-modal-grid"><div><small>Arena / Grafik</small><strong>'+esc(selectedAsset)+'</strong></div><div><small>Arah Pilihan</small><strong>'+direction+'</strong></div><div><small>Koin Ronde</small><strong>'+esc(selectedAmount)+'</strong></div><div><small>Waktu Ronde</small><strong>Belum ditetapkan</strong></div><div><small>Winrate Efektif</small><strong>'+esc(policyRate)+' · '+esc(policySource)+'</strong></div><div><small>Target / Aturan</small><strong>Belum dikonfigurasi</strong></div><div><small>Status</small><strong>MODE PRATINJAU</strong></div></div><p>Hasil ronde menggunakan profil tingkat keberhasilan (winrate) yang dikonfigurasi Admin khusus permainan Koin internal. Hasil bukan settlement berdasarkan harga pasar; grafik hanya referensi edukasi.</p><p>Pratinjau ini tidak membuat ronde, tidak mengunci atau mengubah Koin, dan tidak mengirim permintaan ke server.</p>'
   :'<label class="biner-koin-asset-search">Cari grafik<input type="search" data-koin-asset-search placeholder="Cari BTC/USDT, ETH/USDT..." autocomplete="off"></label><p class="biner-koin-asset-empty" data-koin-asset-empty hidden>Grafik tidak ditemukan.</p><div class="biner-koin-asset-list">'+['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'].map(function(symbol){const active=String(state.koinSelectedAsset||'')===symbol;return '<button type="button" class="biner-koin-asset-option'+(active?' is-selected':'')+'" data-koin-asset-select="'+symbol+'" aria-pressed="'+(active?'true':'false')+'"><span><b>'+symbol+'</b><small>Grafik referensi</small></span><em>'+(active?'Dipilih':'Harga belum tersedia')+'</em></button>';}).join('')+'</div><p>Daftar ini hanya menunjukkan jenis grafik referensi. Harga dan hasil ronde tidak ditentukan oleh pilihan grafik.</p>';
  const footer=preview?'<button type="button" class="biner-koin-confirm-disabled" disabled aria-disabled="true" title="Menunggu kelulusan Gate Tahap 0 dan spesifikasi ronde">Konfirmasi &amp; Mulai Ronde</button><button type="button" data-koin-modal-close>Batal</button>':'<button type="button" data-koin-modal-close>Tutup</button>';
  return '<div class="biner-koin-modal-backdrop"><section class="biner-koin-modal" role="dialog" aria-modal="true" aria-labelledby="biner-koin-modal-title"><div class="biner-koin-modal-head"><small>BINER · MODE PRATINJAU</small><button type="button" class="biner-koin-modal-close" data-koin-modal-close aria-label="Tutup dialog">×</button></div><h2 id="biner-koin-modal-title">'+title+'</h2>'+content+'<div class="biner-koin-modal-footer">'+footer+'</div></section></div>';
