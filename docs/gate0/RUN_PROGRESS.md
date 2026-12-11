@@ -432,3 +432,11 @@ Gate 0 remains **NO-GO**. Next: observe CI for PR #32 head c81de4b...; inspect/f
 - PR #31 current head 81f0b2817b06e65c951cbd7496e6364c9459ef5f; run #48713586013 completed FAILURE: 378 tests, 369 passed, 9 failed. The local D1 migration step and GET-only public HTTP job passed; production deploy skipped. The branch includes the unmerged Koin migration 0023 and functional Koin source/UI/package changes, so it is not Gate 0-only and remains unmerged.
 - The PR #31 test failures were not changed in this run because that branch is a pre-Gate-0 Koin implementation candidate; modifying it would continue functional work before Gate 0 GO. The Gate 0 fix/tests remain isolated on PR #32.
 - Gate 0 remains NO-GO. Next exact work: complete remaining Admin/Owner target-resource authorization cases and safe recovery/rollback evidence; keep production untouched and PR #31 unmerged.
+
+
+## Recovery inventory recheck — 2026-12-11T11:32:03+07:00
+
+- Read-only D1 Time Travel current bookmark returned 0000018c-00000000-0000513e-206bb04b24bb628efd2ad723d04d305a.
+- Historical bookmark lookup at/before 2026-12-10T23:00:00Z returned 00000130-00000006-0000513d-c03baa30539221e9744a635fab929e61.
+- Worker version 63 b8707b65-e8ee-405e-8ebd-bbd156706029 remains available in version inventory; it has the same DB/Admin/Google binding names as active version 64.
+- No Time Travel restore POST, Worker redeploy, traffic shift or production mutation was performed. Metadata availability is verified; restore/rollback execution remains NOT TESTED.
