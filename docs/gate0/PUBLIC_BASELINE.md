@@ -8,7 +8,7 @@
 | Route | Source behavior | HTTP smoke status | Notes |
 |---|---|---|---|
 | `/` | Serves `APP_HTML`; unauthenticated render chooses `publicLandingView()` | **200** | Live Browser Rendering content: title `Biner | BINER`; 637,268 HTML characters at 1440×1000. Chrome 152 desktop/mobile screenshots stored below. |
-| `/index.html` | Same application shell as root | BELUM DIKETAHUI | |
+| `/index.html` | Same application shell as root | **200** | Live Browser Rendering content: title `Biner | BINER`; 637,268 HTML characters at 1440×1000. |
 | `/privacy` | `renderLegalPage('privacy')` | BELUM DIKETAHUI | Source response is 200. |
 | `/privacy-policy` | Alias to privacy page | **200** | Live Browser Rendering content: title `Kebijakan Privasi | BINER`; 19,368 HTML characters at 1440×1000. Chrome 152 full-page screenshot stored below. |
 | `/terms` | `renderLegalPage('terms')` | BELUM DIKETAHUI | Source response is 200. |
@@ -576,3 +576,5 @@ A fresh Browser Rendering content request for `https://biner.my.id/terms-of-serv
 
 
 Fresh Browser Rendering content verification for `https://biner.my.id/privacy-policy` returned HTTP 200, title `Kebijakan Privasi | BINER`, and 19,368 HTML characters at 1440×1000 CSS viewport. The matching Chrome 152 full-page desktop screenshot is stored above.
+
+Fresh Browser Rendering content verification for `https://biner.my.id/index.html` returned HTTP 200 with the same `Biner | BINER` title and 637,268 HTML characters as `/` at 1440×1000 CSS viewport.
