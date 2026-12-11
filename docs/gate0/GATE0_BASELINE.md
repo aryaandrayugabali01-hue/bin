@@ -377,3 +377,10 @@ Mode: production read-only inspection plus isolated CI evidence. Candidate PR #3
 - Two D1 Studio calls executed 16 read-only SELECT statements in total; each successful statement reports `rowsWritten=0`. No DDL/DML, migration, provisioning, restore or other database write was issued; `changed_db=false` for this run.
 
 Run timestamp uses the D1 read snapshot at `2026-12-11T14:32:29.338Z` (21:32:29.338 WIB). No production Worker, D1, user, session, balance, ledger, position, round or settlement was changed.
+
+
+
+### Run 8 continuation — backup and route snapshot
+- D1 Time Travel bookmark GET succeeded at `2026-12-11T14:35Z`; current bookmark returned: `000001ce-00000000-0000513e-3f7d49425aec7a67bdff42b06f9a8b7c`. This proves a bookmark is available; no restore was executed.
+- Live route probes now include `/index.html`, `/privacy-policy`, `/terms-of-service`, `/manifest.webmanifest`, `/admin/login`, and `/owner/login`, all HTTP 200. These are response-shell checks only; Owner authentication is not proven by the login shell response.
+- Fresh admin login screenshot saved at `docs/gate0/evidence/auth/admin-login-v65-390.jpeg`, 390×844 CSS px/DPR1, SHA-256 `fdc2ff8cb1568fbe0cad0137ce544a30fc02a8a4d95374664b18a1f3ae2706d6`.

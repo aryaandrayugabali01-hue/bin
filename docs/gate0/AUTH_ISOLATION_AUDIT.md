@@ -458,3 +458,11 @@ External API caller identity and cross-origin authorization remain BELUM DIKETAH
 - PR #32 latest verified CI #426 passed 390/390, but the PR remains draft/open/unmerged and its deployment job was skipped. Production Owner credentials/bootstrap secret bindings and an initialized Owner guard remain absent.
 - Legacy GET /api/wallet and GET /api/transactions derive ownership from the authenticated session's user.id; this does not prove every Admin/Owner route or any future Koin A/B resource-ID isolation path.
 - No Koin A/B account test, Koin round/ledger tampering test, or real-D1 Owner recovery test has been accepted. Auth/account isolation remains NO-GO for the new product.
+
+
+
+## Run 8 — live auth-shell and Owner-readiness recheck (2026-12-11)
+- Current v65 Browser Rendering returned HTTP 200 for `/admin/login` and `/owner/login` at 390×844/DPR1. This proves only that the login HTML shell is served; it does not prove successful Admin/Owner authentication or endpoint-level role enforcement.
+- A current v65 Admin-login screenshot is stored at `evidence/auth/admin-login-v65-390.jpeg` with SHA-256 `fdc2ff8cb1568fbe0cad0137ce544a30fc02a8a4d95374664b18a1f3ae2706d6`.
+- PR #32 Owner bootstrap correction remains draft/unmerged; exact validation run #426 passed 390/390 and deployment was skipped. Production Worker settings expose only ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET as secret names; no Owner bootstrap secret binding name is present. Production `owner_guard` remains 0 rows and no Owner account role exists in aggregate counts.
+- A/B resource-ID tampering, full Admin/Owner route matrix, successful Owner bootstrap, and session revocation remain unverified in production. No credentials, secrets or personal records were read.

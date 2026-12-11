@@ -839,3 +839,13 @@ API remains **NO-GO** until external consumers, all response/error/retry contrac
 
 ### Next exact task
 Continue public baseline item 2 against active Worker v65: obtain HTTP status/redirect metadata for `/index.html`, legal aliases, `/manifest.webmanifest`, `/favicon.svg`, `/admin/login`, `/owner/login`, `/admin`, `/owner`, then verify the 22 source-defined static assets. Keep the existing 1440×1000/DPR1 capture settings for comparable screenshots.
+
+
+
+## Run 8 continuation — route/auth/backup evidence
+- Public baseline improved: 11 active-v65 routes now have live HTTP 200 evidence, including legal aliases, manifest, Admin login shell and Owner login shell. Three 1440×1000 screenshots and one 390×844 Admin-login screenshot are stored with SHA-256. This remains PARTIAL because `/admin`, `/owner`, favicon final response, positive MOU flow and all 22 assets remain unverified; no historical pixel-diff baseline exists.
+- Auth shell HTTP 200 is not an authentication or authorization pass. PR #32 is still draft/unmerged despite 390/390 CI; Owner secret binding and Owner account are absent, and A/B/tampering tests are incomplete.
+- Existing D1 Time Travel bookmark is currently readable, but an isolated restore drill and Worker rollback drill have not been performed.
+- Browser Rendering HTTP 429 responses are service rate limits, not production route failures.
+
+**Overall decision remains GATE 0 NO-GO.**

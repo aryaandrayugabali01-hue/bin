@@ -552,3 +552,11 @@ Current main SHA `1f05f2d08072441ac14f5890cfcab4c39efcd66b` is a documentation-o
 - D1 Time Travel bookmarks and prior-version metadata remain available from earlier read-only inspection; no production restore was run.
 - Worker v64 is recorded as the prior deployment version; no rollback was executed.
 - Isolated operational D1 restore and Worker rollback drills remain open. Production migration, provisioning, Worker deployment and balance/ledger/round mutation remain prohibited while Gate 0 is NO-GO.
+
+
+
+### Run 8 continuation — current backup bookmark and auth-shell probes
+- Cloudflare D1 Time Travel bookmark GET returned `000001ce-00000000-0000513e-3f7d49425aec7a67bdff42b06f9a8b7c` for existing `biner-db`. No restore POST or production write was issued.
+- Browser Rendering live probes: `/index.html`, `/privacy-policy`, `/terms-of-service`, `/manifest.webmanifest`, `/admin/login`, `/owner/login` all HTTP 200. Admin login screenshot saved at 390×844 with SHA-256 in PUBLIC_BASELINE.md.
+- `/favicon.svg` and a new Owner-login screenshot attempt received Browser Rendering service HTTP 429 rate limit; these are not origin failures. `/admin`, `/owner`, positive MOU and 22 asset statuses remain open.
+- Worker v64 is the prior listed version; current v65 remains 100% traffic. Neither version was changed and no rollback drill was run.

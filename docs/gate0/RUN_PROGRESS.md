@@ -1249,3 +1249,14 @@ Public pages: NO change. Auth pages: NO change. Worker production: NO change. D1
 
 ### Blockers and next task
 Gate 0 remains **NO-GO**. The exact next item is public baseline item 2: live status/redirect checks for the remaining page aliases, manifest/favicon, Admin/Owner shells, MOU route behavior, and all 22 static assets on active Worker v65, keeping the same 1440×1000/DPR1 capture settings. Then continue external API contract/consumer and A/B/Owner ownership verification, followed by isolated D1 restore and Worker rollback drills. No functional Koin phase begins until the complete decision matrix is GO.
+
+
+
+### Run 8 continuation — route/auth/backup evidence
+- Additional live v65 routes: `/index.html`, `/privacy-policy`, `/terms-of-service`, `/manifest.webmanifest`, `/admin/login`, `/owner/login` all HTTP 200. Public live coverage now 11 routes including the five checked earlier.
+- Added active-v65 Admin login screenshot at `docs/gate0/evidence/auth/admin-login-v65-390.jpeg`, 29,735 bytes, SHA-256 `fdc2ff8cb1568fbe0cad0137ce544a30fc02a8a4d95374664b18a1f3ae2706d6`, captured 14:36:49.208Z–14:36:51.200Z.
+- Additional source sweep confirmed Binance, Kraken and CoinGecko provider hosts in `src/market-data.js`; live API response remains Kraken-only in the current seven-symbol snapshot.
+- D1 Time Travel bookmark GET returned `000001ce-00000000-0000513e-3f7d49425aec7a67bdff42b06f9a8b7c`; no restore was run.
+- Current route probes for `/favicon.svg` and a new Owner-login screenshot attempt hit Browser Rendering service HTTP 429. No origin failure is claimed. Owner-login HTML route itself returned 200.
+- PR #37 run #473 is confirmed 329/378 pass, 49 fail; PR #32 run #426 390/390 pass; PR #38 run #470 385/388 pass. All candidate deployment jobs skipped.
+- Next exact item: probe `/admin`, `/owner`, `/favicon.svg`, and one invalid MOU UUID route after Browser Rendering rate limit clears; then continue static asset status inventory and isolated recovery/rollback tests.

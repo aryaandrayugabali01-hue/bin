@@ -777,3 +777,12 @@ Incoming callback/bearer surfaces found in source: Google OAuth redirect `/api/a
 - Main source has no explicit OPTIONS route and no `Access-Control-Allow-Origin` response header. The browser shell's `connect-src 'self'` and relative API helper support a same-origin design, but do not prove the set of external consumers.
 - Legacy auth throttling and trade-open throttling remain the only mapped route-specific limits; no general API rate limiter or standard Retry-After/retry contract was found. Full per-endpoint response schemas and external consumer ownership remain BELUM DIKETAHUI.
 - Legacy Dipay/deposit/withdrawal/exchange/trading routes remain in production source and are outside the final Koin-only Member scope. They were not modified in Gate 0.
+
+
+
+### Additional market-provider URL sweep — main source
+Current `src/market-data.js` blob `d6913319fcdf4268022f8ef6cee02b157f24fc43` (367 lines) confirms these server-side outbound hosts:
+- Binance candle/ticker: `data-api.binance.vision` and `api.binance.com`.
+- Kraken OHLC, Depth and Ticker: `api.kraken.com`.
+- CoinGecko ticker fallback: `api.coingecko.com`.
+- These are Worker-to-provider calls; the browser Member helper remains relative same-origin `fetch(path)` with session cookies. No third-party Member client is identified by these outbound provider URLs.

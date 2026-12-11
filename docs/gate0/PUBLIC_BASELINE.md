@@ -707,3 +707,24 @@ The terms capture ran from `2026-12-11T14:32:11.288Z` through `14:32:13.288Z` (2
 - `/api/health` and `/api/market` are live 200; `/api/config` remains BELUM DIKETAHUI for this fresh live pass.
 - No approved historical same-route image set was found for quantitative pixel-diff comparison. The new captures establish a current active-v65 baseline, not a historical before/after diff.
 - Public/auth source and production routes were not changed.
+
+
+
+## Run 8 continuation — additional live routes and auth-shell evidence (2026-12-11T14:36Z–14:37Z)
+
+Additional Cloudflare Browser Rendering origin results on active Worker v65:
+
+| Route | HTTP | Final URL / title | Content type |
+|---|---:|---|---|
+| `/index.html` | **200** | `/index.html` · Biner \| BINER | `text/html; charset=utf-8` |
+| `/privacy-policy` | **200** | `/privacy-policy` · Kebijakan Privasi \| BINER | `text/html; charset=utf-8` |
+| `/terms-of-service` | **200** | `/terms-of-service` · Syarat dan Ketentuan \| BINER | `text/html; charset=utf-8` |
+| `/manifest.webmanifest` | **200** | `/manifest.webmanifest` | `application/manifest+json` |
+| `/admin/login` | **200** | `/admin/login` · Biner \| BINER | `text/html; charset=utf-8` |
+| `/owner/login` | **200** | `/owner/login` · Biner \| BINER | `text/html; charset=utf-8` |
+
+The admin login shell was captured at 390×844 CSS px, DPR1, JPEG quality82. Evidence: `evidence/auth/admin-login-v65-390.jpeg`, 29,735 bytes, SHA-256 `fdc2ff8cb1568fbe0cad0137ce544a30fc02a8a4d95374664b18a1f3ae2706d6`, capture window `2026-12-11T14:36:49.208Z`–`14:36:51.200Z` (21:36:49.208–21:36:51.200 WIB).
+
+A new Owner-login screenshot attempt and a favicon content probe were rate-limited by the Browser Rendering service (HTTP 429 / rate-limit code 2001). This is not an origin HTTP result. The Owner-login route itself had already returned HTTP 200 through a separate content probe. No authenticated Owner session or dashboard access was exercised.
+
+Current live route coverage is now 11 HTTP-200 routes: `/`, `/index.html`, `/privacy`, `/privacy-policy`, `/terms`, `/terms-of-service`, `/manifest.webmanifest`, `/admin/login`, `/owner/login`, `/api/health`, `/api/market`. Still BELUM DIKETAHUI: `/admin`, `/owner`, `/favicon.svg` final response, valid positive MOU bearer flow, and each of the 22 static assets. `/api/config` also remains unverified in this live pass due Browser Rendering rate limiting.

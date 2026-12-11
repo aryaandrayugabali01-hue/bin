@@ -175,3 +175,8 @@ Source and live response agree on the required gaps:
 - Main Koin Home/Arena still render placeholders/static labels and do not call the live market API. Loading, missing, stale, disconnect, rate-limit and reconnect states for the Koin visual-only reference remain unimplemented.
 
 The required Koin reference set remains BTC/USDT, ETH/USDT, XAU/USD and EUR/USD with 1m/5m/15m/30m/1H. Current production market endpoint does not satisfy XAU/USD, EUR/USD or 30m; it remains legacy-only. No market/provider code or production setting was changed.
+
+
+
+### Additional current-main provider host confirmation
+The current `src/market-data.js` source blob `d6913319fcdf4268022f8ef6cee02b157f24fc43` (367 lines) uses Binance hosts `data-api.binance.vision` / `api.binance.com`, Kraken `api.kraken.com` for OHLC/Depth/Ticker, and CoinGecko `api.coingecko.com` as ticker fallback. The live v65 response at 14:33:33.459Z used Kraken and returned seven symbols only. This provider evidence does not change the Koin requirement: Market Reference remains visual-only and cannot determine outcome.
