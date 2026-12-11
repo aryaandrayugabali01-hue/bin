@@ -500,3 +500,12 @@ Capture: 2026-12-11T16:23:50Z–2026-12-11T16:25:35.666Z (UTC; 23:23:50–23:25:
 - Fresh aggregates: 1 ACTIVE Admin, 3 ACTIVE Member users; 18 wallet rows; 3 sessions; 0 Owner guard rows; 0 legacy ledger rows; 0 positions; 0 deposit requests; 0 withdrawal requests; 0 exchange trades; 0 user notifications. All six wallet assets (BTC, ETH, HT, IDR, TEST, USDT) have zero available and locked aggregates.
 - Current D1 Time Travel bookmark is readable: 000001d7-00000000-0000513e-0dd6dbf0055f00700f7ae12d9d9adb81. Bookmark availability is not restore verification; no restore was invoked.
 - Every D1 query in this run was a single SELECT. Query metadata reports rowsWritten=0; no DDL/DML/migration/seed/provisioning/restore was executed. Record rows_written=0, changed_db=false.
+
+
+## Run 12 — current production D1 read-only recheck — 2026-12-12T01:29:35+07:00
+
+- sqlite_master lists 19 application/migration tables: audit_logs, auth_attempts, auth_identities, d1_migrations, deposit_requests, exchange_trades, idempotency_requests, invite_codes, ledger, mou_documents, owner_guard, positions, sessions, system_control, trade_open_rate_limits, user_notifications, users, wallets, withdrawal_requests. Cloudflare internal _cf_KV and SQLite sqlite_sequence are also present.
+- Migration ledger: 22 rows, latest ID 22 / 0022_dipay_qris_invoices.sql, applied 2026-12-09 03:28:10.
+- Aggregate-only counts: 1 ACTIVE Admin, 3 ACTIVE Member; owner_guard=0; legacy wallets 18; legacy ledger 0; positions 0; deposits 0; withdrawals 0; exchanges 0; notifications 0.
+- No production table for Koin accounts, Koin ledger, reservations, rounds, winrate policy, batch quota, outcome or settlement exists. Candidate migration 0023 remains unmerged and is not production schema evidence.
+- Three D1 Studio queries were SELECT-only. Each returned rows_written=0; changed_db=false. No migration, DDL/DML, balance, ledger, round, settlement or user write occurred.
