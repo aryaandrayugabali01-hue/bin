@@ -1411,3 +1411,36 @@ Report commits created during this execution:
 - RUN_PROGRESS.md: e63aa3c25db00b46a196999a9cdccb58b0a05efb; branch-count correction 2363d36b8c836bdc22e808ff2cf2661a5ae8d4a9; Owner bootstrap close-out ab7e35e80d40dcdd5c82783623f1ca8c20ecb68b.
 
 Immediately before this close-out entry, GitHub compare showed audit/gate0-v11 418 commits ahead / 2 behind main, merge base db34a2608b48de7ac52a9d8d8c442a1dfd12feb1. The complete compared file set remains docs/gate0/** and evidence only. No application source, tests, migrations, workflow, package scripts or Wrangler configuration changed on the audit branch.
+
+
+## Run 11 — 2026-12-12T00:35:34.387+07:00
+
+### Tasks completed
+- G0-11-PACKAGE: reopened the exact authoritative ZIP; SHA-256 matched; unzip -t passed; all 64 manifest payload hashes and sizes verified (64/64).
+- G0-11-DEPLOYMENT: refreshed Cloudflare Worker architecture; confirmed version 65 at 100% traffic, deployment 96b26110-9432-4d9d-915b-2e7193fd9c54, custom domain and D1 binding.
+- G0-11-D1: refreshed D1 Studio table inventory and latest applied migration; 19 tables, 22 migrations through 0022; SELECT-only, rows_written=0, changed_db=false.
+- G0-11-PUBLIC: captured and visually inspected fresh live landing screenshot at 390×844, DPR1, Chrome152; 42,197 bytes; SHA-256 f96ec4e8095e538396aab08328697f574bb288daceb33e67ac2767e72c618d5b. Added image base64 and JSON metadata to the audit branch.
+- G0-11-API-AUTH: mapped current Admin/Owner privileged route scopes and same-origin UI API helper against current main source; searched connected owner GitHub code index for known Biner host/API references (zero hits, non-exhaustive).
+- G0-11-CI-TRIAGE: inspected PR #37 failing test and PR #32/#38 status. Identified PR #37 test assertion at line 182 that expects MENANG before due-time settlement; no functional source/test change made while Gate 0 is NO-GO.
+
+### Evidence / files
+- Package: BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip, SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad.
+- Main: 1f05f2d08072441ac14f5890cfcab4c39efcd66b; audit branch at run start: 8dc7ee2b8caae80ac50ac66e5d99534c4fba6b7f.
+- Source blobs: src/index.js 3404333204784e93bfa5aaba4bcc00dd12041dae; src/ui.js 69928dc7dc539207d15e042b90d11c15574256d0; src/market-data.js d6913319fcdf4268022f8ef6cee02b157f24fc43.
+- New screenshot evidence: docs/gate0/evidence/public/home-v65-390x844-20261212.jpeg.base64 and home-v65-390x844-20261212.json.
+- Updated docs: GATE0_BASELINE.md, PUBLIC_BASELINE.md, API_INVENTORY.md, DATABASE_LEDGER_MAP.md, AUTH_ISOLATION_AUDIT.md, QA_RELEASE_BASELINE.md, MARKET_REFERENCE_AUDIT.md, OUTCOME_ADMIN_AUDIT.md, GATE0_DECISION.md, and this ledger.
+
+### Test / result
+- unzip -t: PASS.
+- Manifest integrity: 64/64 PASS, zero mismatches.
+- Live public screenshot capture: PASS; decoded-byte SHA-256 verified and persisted.
+- D1: SELECT-only; rows_written=0; changed_db=false.
+- PR #32 CI #426: 390/390 PASS (historical candidate test evidence; PR remains draft/unmerged).
+- PR #37 CI #493: FAIL, 1/329; early-outcome assertion mismatch at tests/koin-runtime-sqlite.test.mjs:182.
+- PR #38 CI #470: FAIL; draft branch, no passing rerun evidenced.
+- Local npm run check / npm test: NOT RUN in this execution; no local repo checkout available.
+
+### Blockers / next exact task
+- Gate 0 remains NO-GO: production Owner bootstrap defect and missing Owner secret bindings; no Koin schema/API on production; external HTTP consumer inventory incomplete; positive MOU signing flow not tested; pixel-diff reference missing; restore/rollback drill not verified; PR #37/38 candidate acceptance remains blocked.
+- Next task: run isolated QA route matrix for Admin/Owner path-ID and body.userId target tampering (including /api/admin/wallet/adjust), and positive MOU bearer-signing flow without production records; then reconcile PR #37 early-outcome test contract and rerun its CI after Gate 0 constraints permit.
+- Changes this run: audit-branch docs/evidence only. Public pages: NO. Production Worker: NO. Production D1 schema/data: NO. Balances/ledger/rounds/settlements/users/secrets: NO.
