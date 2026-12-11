@@ -324,3 +324,8 @@ No production Worker, D1 schema/data, users, sessions, wallets, ledger, rounds o
 
 `tests/public-landing-regression.test.mjs` contains 13 source-level checks for public landing structure, dedicated artwork, live market ticker binding, login/register CTA routes, responsive scope, shared header/footer, legal no-store and Run Block/footer content. It is not a live HTTP smoke test. PR #32 CI run `48721532940` passed the regression test step. Current live Browser Rendering checks returned `/`, `/privacy`, `/terms`, `/admin`, `/owner` HTTP 200; synthetic `/mou/:uuid` 404 is expected with zero production MOU rows. Static asset and manifest/favicon HTTP status checks remain open.
 Recovery note: current `system_control.is_paused=0` by SELECT-only query. No production write.
+
+
+## Koin UI regression coverage — 2026-12-11T05:46:54.133Z (2026-12-11 12:46:54 Asia/Jakarta)
+
+`tests/member-koin-ui.test.mjs` has 10 source-level tests. They pass in PR #32 CI run `48721532940` and assert the nine Koin view functions, exact four-tab mapping, non-cash copy, absence of Rp/IDR/DATA CONTOH and API calls within Koin views, disabled local preview, profile disabled controls, responsive CSS breakpoints, notification filters and logout confirmation. They do not test the 14 derived states end-to-end, server API, market data, or Admin Winrate backend. States 14/15 active/16 result/17–19 details are not implemented; 20 is legacy account settings; 23 has no rendered Top Up control (inert). Admin Winrate 24–26 remain local prototype only.
