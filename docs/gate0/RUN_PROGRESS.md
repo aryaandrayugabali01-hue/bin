@@ -671,3 +671,9 @@ Verified the complete audit branch tree: no `baseline/` directory or production 
 ## Hero asset smoke — 2026-12-11T05:53:54.183Z (2026-12-11 12:53:54 Asia/Jakarta)
 
 - `/hero/biner-landing-hero.svg`: HTTP 200, `image/svg+xml`, cache 86400s.
+
+
+## Run Block asset smoke — 2026-12-11T05:54:05.554Z (2026-12-11 12:54:05 Asia/Jakarta)
+
+- `/run-block/assets/list.svg`: HTTP 200, `image/svg+xml`, cache 86400s.
+- Representative live asset classes now verified: brand WebP, coin SVG, hero SVG and Run Block SVG.
