@@ -19,3 +19,7 @@ Cloudflare Browser Rendering `content` request for synthetic UUID `00000000-0000
 Diagnostic image: `public/mou-not-found-browser-980x2121.jpeg`, 20,890 bytes, SHA-256 `e5f82ec21dfa5e4f6be85514ac28109fcfa6d9fdd4f3780369ba76a96a25c741`. The requested mobile viewport was 390×844, but the JSON error wrapper rendered at 980×2121 because it lacks a viewport meta; do not treat this as a 390px visual baseline.
 
 GitHub Actions Node fetch of the same URL received a Cloudflare `Just a moment...` 403 challenge. Zone `browser_check=on`; exact challenge rule/event remains unknown. The Node test was removed; browser-rendered 404 is the route evidence.
+
+## Fixed desktop privacy capture
+
+`public/privacy-desktop-1440.jpeg`: full-page capture of `https://biner.my.id/privacy`, requested viewport 1440×1000 CSS px, desktop mode, deviceScaleFactor 1, requested User-Agent Chrome 131.0.0.0. Actual image 1440×2570, 304,209 bytes, SHA-256 `33a5f8d67611a0afc41490a6c118edf269b6a8f0639f407b7f739be9ac48e50a`. Underlying Chromium build remains unknown.
