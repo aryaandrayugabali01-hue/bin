@@ -48,7 +48,7 @@ function assertOk(result, status = 200) {
 }
 
 test('Koin engine D1-local integration: reservation, snapshot, settlement, batch quota, recovery and legacy isolation', { skip: !enabled }, async t => {
-  const ids = { a: randomUUID(), b: randomUUID(), admin: randomUUID(), owner: randomUUID() };
+  const ids = { a: randomUUID(), b: randomUUID(), unverified: randomUUID(), admin: randomUUID(), owner: randomUUID() };
   const tokens = { a: randomUUID()+randomUUID(), b: randomUUID()+randomUUID(), admin: randomUUID()+randomUUID(), owner: randomUUID()+randomUUID() };
   const cookies = {
     a: cookie('biner_session', tokens.a), b: cookie('biner_session', tokens.b),
@@ -66,7 +66,7 @@ test('Koin engine D1-local integration: reservation, snapshot, settlement, batch
     'INSERT INTO sessions(token_hash,user_id,expires_at) VALUES('+[tokenHash(token),id,'2099-01-01T00:00:00.000Z'].map(quote).join(',')+');'+
     'INSERT OR IGNORE INTO koin_accounts(user_id,available_cents,reserved_cents) VALUES('+quote(id)+',0,0);'
   ).join('\n');
-  runD1(inserts);
+  runD1(inserts + '\nINSERT INTO users(id,email,display_name,password_hash,role,status,phone,is_verified) VALUES('+[ids.unverified,'unverified@test.invalid','Unverified Player','not-used','user','ACTIVE','628111000005',0].map(quote).join(',')+'); INSERT OR IGNORE INTO koin_accounts(user_id,available_cents,reserved_cents) VALUES('+quote(ids.unverified)+',0,0);');
 
   const logs = { value: '' };
   const worker = spawn(npx, ['wrangler','dev','--local','--port',String(port),'--var','KOIN_ROUND_DURATION_SECONDS:1','--log-level','error'], {
@@ -94,6 +94,10 @@ test('Koin engine D1-local integration: reservation, snapshot, settlement, batch
   assertOk(allocAReplay);
   assert.equal(allocAReplay.data.account.total, 1000, 'allocation replay does not double-credit');
 
+  const unverifiedAllocation = await call('/api/owner/koin/allocate', { cookie: cookies.owner, method: 'POST', idem: 'owner-allocation-unverified-01', body: { userId: ids.unverified, amount: '10', reason: 'Reject allocation to unverified player.' } });
+  assert.equal(unverifiedAllocation.status,404,'Owner cannot allocate Koin to an unverified player');
+  const unverifiedOverride = await call('/api/admin/winrate/users/' + ids.unverified, { cookie: cookies.admin, method: 'PUT', idem: 'admin-unverified-policy-01', body: { targetWinrate: 50, enabled: true, reason: 'Reject override for unverified player.' } });
+  assert.equal(unverifiedOverride.status,404,'Admin cannot set Per User policy for an unverified player');
   const allocB = await call('/api/owner/koin/allocate', {
     cookie: cookies.owner, method: 'POST', idem: 'owner-allocation-player-b-001',
     body: { userId: ids.b, amount: '1000.00', reason: 'Seed Koin internal test allocation for player B.' }
