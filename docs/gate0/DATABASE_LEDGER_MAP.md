@@ -142,3 +142,22 @@ Every successful statement was a `SELECT`. D1 query metadata consistently report
 - No coin/round/winrate/policy/batch table exists. Fresh counts: Owner users 0, owner_guard rows 0, notification rows 0; system pause is off.
 - Every query was SELECT-only; all successful query metadata reports `rows_written=0`, `changes=0`, `changed_db=false`. No DDL/DML/migration/export/restore was executed.
 - Current schema is legacy economic-asset wallet/trading, not a Koin game data model. Koin balance units, reservation, settlement and recovery are not implemented in this schema.
+
+
+## Fresh production D1 snapshot — 2026-12-11T07:28:58+07:00
+
+Database identity: `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; Worker binding `DB` points to this existing database.
+
+Fresh SQL read-only inspection:
+- 21 SQLite tables including internal `_cf_KV`, `d1_migrations`, and `sqlite_sequence`; 18 application tables.
+- 22 applied migrations; latest `0022_dipay_qris_invoices.sql`.
+- A table-name search for `coin`, `round`, `winrate`, `policy`, or `batch` returned zero matches.
+- 4 users total: 1 active Admin and 3 active Users; 0 active Owner accounts.
+- `owner_guard`: 0 rows; active Worker settings contain no Owner username/password/bootstrap-key binding names.
+- Wallets: 18 rows; aggregate available units = 0 and locked units = 0.
+- Ledger, positions, deposits, withdrawals, exchange trades, notifications, MOU documents, and idempotency requests: 0 rows each.
+- Sessions: 3 rows; no token or account-identifying data is included in this report.
+
+All SQL statements were SELECT-only. Each successful query returned `rows_written=0`, `changes=0`, and `changed_db=false`. No DDL/DML, migration, seed, backup export, restore or provisioning was executed.
+
+This snapshot confirms the legacy wallet/ledger schema exists but contains no current transactions and no Koin/round/winrate persistence model. The Koin balance source, Koin units/scaling, reservation semantics, settlement atomicity, and recovery behavior remain **BELUM DIKETAHUI** because the corresponding schema and endpoints do not exist.
