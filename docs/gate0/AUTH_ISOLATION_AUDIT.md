@@ -306,3 +306,8 @@ A new synthetic regression test was added on the existing non-production branch 
 - Local `node --check` on the exact test file passed. GitHub Actions has no run for head `b24873b8e9f7fe01bd38d30684c1d49a8e33df07` yet; runtime/CI acceptance is PENDING, not passed.
 
 This is isolated QA-fixture evidence only. It does not establish production A/B sessions, and it does not cover Koin rounds/statistics because those routes do not exist in current main. Existing PR #32 run #48714344758 (384/384) belongs to the previous head `415d8ac7c6d5d0add993fdc19d2d942e67b1ec19`, not this new test.
+
+
+## Member ownership test CI acceptance — 2026-12-11T05:37:01.795Z (2026-12-11 12:37:01 Asia/Jakarta)
+
+PR #32 head `b24873b8e9f7fe01bd38d30684c1d49a8e33df07` completed GitHub Actions run [#48721532940](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48721532940): overall SUCCESS. The `validate` job passed all steps, including source packing, dependency install, isolated local D1 migration apply, local D1 export/isolated SQLite restore, and `Validate source and regression tests`. The production Worker deployment job was SKIPPED. This run includes `tests/gate0-member-owner-isolation.test.mjs`, so its synthetic A/B wallet/notification/MOU/position/profile and wrong-owner ID cases are CI-verified. Exact test count was not retrievable from the run log endpoint (log blob returned 404); no count is claimed. This remains fixture-based CI evidence, not live production A/B account testing. PR #32 remains draft/open/unmerged.
