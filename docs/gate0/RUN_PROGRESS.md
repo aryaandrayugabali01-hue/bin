@@ -1383,3 +1383,8 @@ Public/auth pages: unchanged. Production Worker/version/traffic: unchanged. Prod
 - Change boundary: public pages/auth pages unchanged; production Worker/version/traffic unchanged; production D1/schema/data unchanged; balances, ledger, rounds, settlements, users, sessions and secrets unchanged. No DDL/DML/migration/provisioning/deployment/restore/rollback performed.
 - Decision: Gate 0 remains NO-GO.
 - Next exact task: complete per-route Admin/Owner target ownership and external-consumer contract evidence against current main; then resume the remaining public visual-baseline and isolated restore/Worker rollback evidence. Do not move to functional phases while critical rows remain unknown.
+
+### Run 10 post-write integrity correction
+- After the eight report updates, the audit branch compare is 411 commits ahead / 2 behind main (merge base db34a2608b48de7ac52a9d8d8c442a1dfd12feb1), not the pre-write 403-ahead count noted above.
+- Final report commit: e63aa3c25db00b46a196999a9cdccb58b0a05efb.
+- GitHub compare confirms changed paths remain docs/gate0/*.md and docs/gate0/evidence/* only. No application source, tests, migrations, workflow, package scripts or Wrangler config changed.
