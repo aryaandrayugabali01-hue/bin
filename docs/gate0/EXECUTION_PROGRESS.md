@@ -27,3 +27,16 @@
 - **Status:** repository search narrowed the known set; complete external caller ownership remains BELUM DIKETAHUI because private/unindexed code, third-party clients and live request-owner mapping are not established.
 - **Production impact:** none.
 - **Next:** continue public baseline historical paired capture feasibility and close remaining route/API error/retry evidence where source/deployment evidence permits.
+
+## Run 15 — 2026-12-12T04:39:32+07:00
+
+- **Task IDs:** `G0-PACKAGE-VERIFY-015`, `G0-CF-WORKER-D1-015`, `G0-API-ADMIN-TARGET-ROLE-015`, `G0-CI-PR40-015`, `G0-MARKET-REFERENCE-015`.
+- **Authoritative package:** `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; source name `BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP integrity PASS; 64/64 manifest payload hashes PASS.
+- **Source identity:** main `1f05f2d08072441ac14f5890cfcab4c39efcd66b`; QA PR #40 head `daddc68a97825d872f3eed6a74a0cb451fd888f6`; PR open/draft/unmerged.
+- **Worker/D1:** Worker v65, 100% traffic, deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`.
+- **QA:** Actions #534 / run `48879634418`; validation succeeded, 396/396 tests passed, local 22-migration D1 export/restore to isolated SQLite passed with 0 FK violations; production deployment skipped.
+- **Production D1:** 19 application/migration tables, 22 migrations, 1 Admin, 3 Members, owner_guard 0, wallets 18, ledger/positions/deposits/withdrawals/exchanges/notifications 0; every query `rows_written=0`, `changed_db=false`.
+- **Source findings:** current main still lacks target-role check on legacy Admin wallet adjustment and still blocks Member-session Owner bootstrap; PR #40 contains candidate fixes and tests only. Koin API/schema/outcome engine absent. Market provider lacks XAU/USD, EUR/USD and 30m; Koin chart is static placeholder.
+- **Files changed:** nine Gate 0 report/progress files listed in `RUN_PROGRESS.md`; all writes are documentation-only on `audit/gate0-v11`.
+- **Blockers:** PR #40 not merged; production Owner identity/bootstrap authority, Koin data model/API/outcome, external API callers, historical public visual comparison, remote D1 restore and Worker rollback remain unresolved.
+- **Next task:** complete remaining endpoint and external-consumer contract evidence, then continue public-baseline paired comparison feasibility. Gate 0 remains NO-GO.
