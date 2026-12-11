@@ -4750,7 +4750,7 @@ function memberKoinArenaView(){
     '<div class="biner-koin-stage-picker"><div><b>'+(selectedAsset?esc(selectedAsset):'Pilih Grafik Referensi')+'</b><small>Simbol digunakan sebagai label ronde.</small></div><button type="button" data-koin-stage-open>PILIH</button></div></section>'+
    '<section class="biner-koin-panel"><div class="biner-koin-panel-head"><div><h2>Pengaturan Ronde</h2><p>Ronde aktif menggunakan snapshot policy dari server.</p></div></div>'+
     '<div class="biner-koin-setting-row"><span>Koin Tersedia</span><strong>'+esc(available)+' Koin</strong></div>'+
-    '<label>Koin Ronde</label><div class="biner-koin-presets">'+presetHtml+'</div>'+
+    '<label>Koin Ronde</label><div class="biner-koin-presets">'+presetHtml+'</div><p class="tiny">Modal ronde: 100.00 sampai 50,000.00 Koin.</p>'+
     '<label>Durasi Ronde</label><div class="biner-koin-presets biner-koin-duration-options" role="group" aria-label="Durasi ronde">'+durationHtml+'</div><p class="tiny">15–60 detik: ADMIN_WINRATE. Durasi 5 menit memakai HYBRID_5M dan menunggu validasi feed.</p>'+
     '<div class="biner-koin-setting-row"><span>Winrate Efektif</span><strong>'+winrate+'</strong></div>'+
     '<p class="tiny">'+(policy.enabled?'Sumber policy: '+esc(policy.source||'GLOBAL')+'.':'Winrate Global belum aktif. Ronde baru belum dapat dibuat.')+'</p>'+
