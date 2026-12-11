@@ -45,6 +45,16 @@ test('inactive Per User override falls back to Global policy', async () => {
   assert.equal(policy.userPolicyVersion, null);
 });
 
+test('expired Per User override falls back to the active Global policy', async () => {
+  const global = { id: 'g1', scope: 'GLOBAL', target_winrate: 55, distribution_mode: 'PROBABILITY', batch_size: null, version: 3, enabled: 1, starts_at: '2026-01-01T00:00:00.000Z', ends_at: null };
+  const personal = { id: 'u1', scope: 'PER_USER', target_user_id: 'player-1', target_winrate: 72, distribution_mode: null, batch_size: null, version: 2, enabled: 1, starts_at: '2026-01-01T00:00:00.000Z', ends_at: '2026-12-10T00:00:00.000Z' };
+  const env = { DB: { prepare(sql) { return { bind(...args) { return { first: async () => sql.includes("scope='GLOBAL'") ? global : personal }; } }; } } };
+  const policy = await resolvePolicy(env, 'player-1', '2026-12-11T00:00:00.000Z');
+  assert.equal(policy.scope, 'GLOBAL');
+  assert.equal(policy.targetWinrate, 55);
+  assert.equal(policy.userPolicyVersion, null);
+});
+
 test('active round response never reveals its server-assigned outcome before settlement', () => {
   const row = {
     id: 'round-1', symbol: 'BTC/USDT', direction: 'NAIK', stake_cents: 1000, duration_seconds: 60,
