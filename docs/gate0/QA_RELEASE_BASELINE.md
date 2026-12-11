@@ -475,3 +475,19 @@ No failing candidate CI run triggered production deployment. No production D1 mi
 - PR #38 Actions run #470 / ID `48757417640`: source packing passed; dependencies installed; isolated local D1 migration including proposed `0023_koin_engine.sql` passed (26 commands); Koin provisioning and immutable-ledger assertion passed; `npm run check` passed because the chained test command executed; `npm test` failed 3 of 388 (385 pass). Failures are the three Koin UI assertions documented in `OUTCOME_ADMIN_AUDIT.md`. Production deploy job was skipped.
 - Current scripts remain `npm run check`, `npm test`, `npm run db:local`, `npm run db:remote`; no separate lint/typecheck script exists in `package.json`.
 - Worker rollback and production D1 restore drills remain unperformed. Existing local SQLite migration/export/restore evidence from earlier CI is not an operational production restore/rollback drill.
+
+
+## Run 5 CI and release evidence — 2026-12-11T18:23:30+07:00
+
+- Current main SHA: `1f05f2d08072441ac14f5890cfcab4c39efcd66b`.
+- Candidate PR #38 head: `b9575c768666fb94d149fe067396bb511c6ba9da`.
+- GitHub Actions run #470: [48757417640](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48757417640), completed FAILURE. Validation job failed; production deploy job was SKIPPED.
+- In the candidate workflow, local D1 migrations through 0023 completed successfully; the zero-balance Member provisioning and immutable-ledger guard checks passed. `npm run check` completed sufficiently for the test runner to execute.
+- `npm test`: 388 total, 385 passed, 3 failed:
+  1. Test 117 incorrectly forbids Winrate text in Arena, although the final README requires Winrate disclosure there.
+  2. Test 118 expects obsolete disclosure wording; candidate UI shows effective rate/source but lacks the exact mandatory final disclosure string.
+  3. Test 122 expects the confirm action to remain disabled/UI-only, contradicting the final requirement that explicit confirmation sends one create request.
+- These failures are not a production regression because PR #38 is unmerged and its deploy job was skipped. The test suite must be reconciled with the authoritative ZIP before the candidate can be accepted; the missing exact disclosure remains a real UI acceptance defect.
+- Production remains at 22 migrations through 0022. No production migration was run.
+- Fresh public HTTP/screenshot revalidation could not be performed: web reader could not fetch the domain and container DNS could not resolve it. Existing screenshots remain historical evidence only.
+- Production Worker rollback and production D1 restore drills remain unperformed. Candidate local migration success is not a production restore/rollback drill.
