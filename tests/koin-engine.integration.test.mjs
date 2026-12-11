@@ -126,7 +126,7 @@ test('Koin engine D1-local integration: reservation, snapshot, settlement, batch
   });
   assertOk(roundA, 201);
   const roundIdA = roundA.data.round.id;
-  assert.throws(()=>runD1("UPDATE koin_rounds SET effective_winrate=99 WHERE id="+quote(roundIdA)+";"),'active round snapshot is immutable');
+  assert.throws(()=>runD1("UPDATE koin_rounds SET effective_winrate=99 WHERE id="+quote(roundIdA)+";"),/Koin round snapshot is immutable/);
   assert.equal(roundA.data.round.status, 'ACTIVE');
   assert.equal(roundA.data.round.outcome, null, 'active outcome is not disclosed');
   assert.equal(roundA.data.account.available, 989.99);
@@ -229,8 +229,8 @@ test('Koin engine D1-local integration: reservation, snapshot, settlement, batch
   const idsA=batchA.map(r=>r.data.round.id),idsB=batchB.map(r=>r.data.round.id);
   const batchIdsA=new Set(batchA.map(r=>r.data.round.policy.batchId));
   const firstBatchId=[...batchIdsA][0];
-  assert.throws(()=>runD1("UPDATE koin_batches SET target_winrate=99 WHERE id="+quote(firstBatchId)+";"),'batch policy snapshot is immutable');
-  assert.throws(()=>runD1("DELETE FROM koin_batches WHERE id="+quote(firstBatchId)+";"),'batch rows cannot be deleted');
+  assert.throws(()=>runD1("UPDATE koin_batches SET target_winrate=99 WHERE id="+quote(firstBatchId)+";"),/Koin batch snapshot is immutable/);
+  assert.throws(()=>runD1("DELETE FROM koin_batches WHERE id="+quote(firstBatchId)+";"),/Koin batches cannot be deleted/);
   const batchIdsB=new Set(batchB.map(r=>r.data.round.policy.batchId));
   assert.equal(batchIdsA.size,1,'Per User rounds share one isolated batch');
   assert.equal(batchIdsB.size,1,'Global rounds share one Global batch');
@@ -301,9 +301,9 @@ test('Koin engine D1-local integration: reservation, snapshot, settlement, batch
     assert.equal(Number(sumReserved.toFixed(2)),Number(account.data.account.inUse.toFixed(2)),'reserved balance reconciles to immutable ledger');
   }
 
-  assert.throws(()=>runD1("UPDATE koin_ledger SET note='tampered' WHERE user_id="+quote(ids.a)+";"),'ledger rows are immutable');
-  assert.throws(()=>runD1("UPDATE koin_policies SET target_winrate=1 WHERE scope='GLOBAL';"),'Koin policies are immutable');
-  assert.throws(()=>runD1("UPDATE koin_policy_audit SET reason='tampered' WHERE policy_version=1;"),'policy audit is append-only');
-  assert.throws(()=>runD1("UPDATE koin_rounds SET outcome='KALAH' WHERE id="+quote(roundIdA)+";"),'Settled Koin rounds are immutable');
+  assert.throws(()=>runD1("UPDATE koin_ledger SET note='tampered' WHERE user_id="+quote(ids.a)+";"),/Koin ledger rows are immutable/);
+  assert.throws(()=>runD1("UPDATE koin_policies SET target_winrate=1 WHERE scope='GLOBAL';"),/Koin policies are immutable/);
+  assert.throws(()=>runD1("UPDATE koin_policy_audit SET reason='tampered' WHERE policy_version=1;"),/Koin policy audit is append-only/);
+  assert.throws(()=>runD1("UPDATE koin_rounds SET outcome='KALAH' WHERE id="+quote(roundIdA)+";"),/Settled Koin rounds are immutable/);
   assert.throws(()=>runD1("UPDATE koin_accounts SET available_cents=-1 WHERE user_id="+quote(ids.a)+";"));
 });
