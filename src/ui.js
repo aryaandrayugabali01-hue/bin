@@ -4180,7 +4180,7 @@ function adminDateTimeLocal(value){
 function adminWinrateAuditMarkup(){
  const entries=Array.isArray(state.winrateAudit)?state.winrateAudit:[];
  return '<section data-admin-panel="audit-log" class="biner-admin-prototype"><header class="biner-page-heading"><div><small class="kicker">ADMIN CONSOLE / AUDIT</small><h1>Winrate Policy Audit</h1><p>Catatan perubahan policy yang disimpan backend.</p></div><span class="biner-status-chip">D1 · APPEND ONLY</span></header><div class="biner-prototype-table-wrap biner-panel"><table class="biner-prototype-table"><thead><tr><th>Waktu</th><th>Actor</th><th>Scope</th><th>User Target</th><th>Versi</th><th>Alasan</th><th>Sebelum / Sesudah</th></tr></thead><tbody>'+
- (entries.map(x=>'<tr><td>'+esc(x.created_at||'-')+'</td><td>'+esc(x.actor_user_id||'-')+'</td><td>'+esc(x.scope||'-')+'</td><td>'+esc(x.target_user_id||'-')+'</td><td>'+esc(x.version||'-')+'</td><td>'+esc(x.reason||'-')+'</td><td><details><summary>Lihat</summary><pre>'+esc(x.after_json||'{}')+'</pre></details></td></tr>').join('')||'<tr><td colspan="7">Belum ada perubahan policy.</td></tr>')+
+ (entries.map(x=>'<tr><td>'+esc(x.created_at||'-')+'</td><td>'+esc(x.actor_user_id||'-')+'</td><td>'+esc(x.scope||'-')+'</td><td>'+esc(x.target_user_id||'-')+'</td><td>'+esc(x.version||'-')+'</td><td>'+esc(x.reason||'-')+'</td><td><details><summary>Lihat</summary><strong>Sebelum</strong><pre>'+esc(x.before_json||'{}')+'</pre><strong>Sesudah</strong><pre>'+esc(x.after_json||'{}')+'</pre></details></td></tr>').join('')||'<tr><td colspan="7">Belum ada perubahan policy.</td></tr>')+
  '</tbody></table></div></section>';
 }
 function adminWinratePanel(){
