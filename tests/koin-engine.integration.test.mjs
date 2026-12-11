@@ -199,10 +199,14 @@ test('Koin engine D1-local integration: reservation, snapshot, settlement, batch
   });
   assertOk(userBatch, 201);
 
-  const createBatch = async (userCookie, prefix, symbol) => Promise.all(Array.from({length:4}, (_,i) => call('/api/koin/rounds', {
-    cookie: userCookie, method: 'POST', idem: prefix + '-round-' + String(i+1).padStart(2,'0') + '-key',
-    body: { symbol, direction: i%2?'TURUN':'NAIK', amount: '1', durationSeconds: 1 }
-  })));
+  const createBatch = async (userCookie, prefix, symbol) => {
+    const rows=[];
+    for(let i=0;i<4;i++) rows.push(await call('/api/koin/rounds', {
+      cookie: userCookie, method: 'POST', idem: prefix + '-round-' + String(i+1).padStart(2,'0') + '-key',
+      body: { symbol, direction: i%2?'TURUN':'NAIK', amount: '1', durationSeconds: 1 }
+    }));
+    return rows;
+  };
   const [batchA,batchB] = await Promise.all([
     createBatch(cookies.a,'member-a-batch','BTC/USDT'),
     createBatch(cookies.b,'member-b-batch','ETH/USDT')
