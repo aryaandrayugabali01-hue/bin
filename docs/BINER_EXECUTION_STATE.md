@@ -219,3 +219,13 @@ Remaining blockers:
 6. Market provider, exact historical expiry tick, feed health evidence, pip/tick/precision/symbol mapping and operational recovery/DLQ timing remain unapproved or unavailable. Existing chart cache remains unsuitable as settlement evidence.
 
 **Status remains GATE 0 NO-GO / PR #38 KEEP DRAFT / NO MERGE / NO PRODUCTION DEPLOY.** All tests above ran only against isolated local D1 and the CI checkout. No remote migration, production data change, Worker deployment, new Worker, new D1, or new domain was performed.
+
+
+### 12.8 Admin Credit response traceability — latest verification
+
+- Admin Credit response now returns both `ledgerId` (Member) and `houseLedgerId` (internal house counter-ledger), plus `houseDeltaKoin` with an explicit negative sign for issuance.
+- Audit metadata stores the matching signed values: `houseDeltaKoin: -<amount>` and `houseDeltaMinor: -amountMinor`. This sign matches `coin_house_ledger.house_delta_minor`.
+- Unit acceptance test verifies that the response house reference matches the persisted house posting and the signed display amount equals the posting amount.
+- Latest tested code head: `6b42aac11f273527e2eefd2a9293db5bdff68461`.
+- GitHub Actions run `48879279536`, validation job `150316221923`: success; D1 migrations, provisioning, expiry state machine, house ledger assertions and `npm run check && npm test` all passed; **401 passed, 0 failed**.
+- Production deploy job `150316778559`: skipped (PR event). No production change.
