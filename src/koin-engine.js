@@ -122,8 +122,8 @@ async function getOrCreateBatch(env,policy,userId){
   const scopeKey=policy.scope==='PER_USER'?'USER:'+userId:'GLOBAL';
   let row=await env.DB.prepare("SELECT * FROM koin_batches WHERE scope_key=? AND policy_version=? AND global_policy_version=? AND status='OPEN' LIMIT 1").bind(scopeKey,policy.policyVersion,policy.globalPolicyVersion).first();
   if(row)return row;
-  const id=uuid(),quota=Math.round(policy.targetWinrate*policy.batchSize/100);
-  await env.DB.prepare("INSERT OR IGNORE INTO koin_batches(id,scope_key,policy_version,global_policy_version,target_winrate,batch_size,win_quota,assigned_count,wins_assigned,status) VALUES(?,?,?,?,?,?,?,0,0,'OPEN')").bind(id,scopeKey,policy.policyVersion,policy.globalPolicyVersion,policy.targetWinrate,policy.batchSize,quota).run();
+  const id=uuid(),scaled=policy.targetWinrate*policy.batchSize,quota=Math.round(scaled/100),remainder=scaled%100;
+  await env.DB.prepare("INSERT OR IGNORE INTO koin_batches(id,scope_key,policy_version,global_policy_version,target_winrate,batch_size,win_quota,rounding_remainder,assigned_count,wins_assigned,status) VALUES(?,?,?,?,?,?,?,?,0,0,'OPEN')").bind(id,scopeKey,policy.policyVersion,policy.globalPolicyVersion,policy.targetWinrate,policy.batchSize,quota,remainder).run();
   row=await env.DB.prepare("SELECT * FROM koin_batches WHERE scope_key=? AND policy_version=? AND global_policy_version=? AND status='OPEN' LIMIT 1").bind(scopeKey,policy.policyVersion,policy.globalPolicyVersion).first();
   if(!row)throw Object.assign(new Error('Batch outcome belum tersedia.'),{status:503,code:'BATCH_UNAVAILABLE'});
   return row;
@@ -293,8 +293,9 @@ async function adminWinrate(request,env,user,path,method){
   if(path==='/api/admin/winrate'&&method==='GET'){
     const global=await env.DB.prepare("SELECT * FROM koin_policies WHERE scope='GLOBAL' AND target_user_id IS NULL ORDER BY version DESC LIMIT 1").first();
     const stats=await env.DB.prepare("SELECT COUNT(*) AS settled,SUM(CASE WHEN outcome='MENANG' THEN 1 ELSE 0 END) AS wins,SUM(CASE WHEN outcome='KALAH' THEN 1 ELSE 0 END) AS losses,SUM(CASE WHEN status='ACTIVE' THEN 1 ELSE 0 END) AS active FROM koin_rounds").first();
+    const batches=await env.DB.prepare("SELECT COUNT(*) AS total,SUM(CASE WHEN status='OPEN' THEN 1 ELSE 0 END) AS open,SUM(CASE WHEN status='COMPLETE' THEN 1 ELSE 0 END) AS complete,COALESCE(SUM(assigned_count),0) AS assigned,COALESCE(SUM(wins_assigned),0) AS wins_assigned,COALESCE(SUM(rounding_remainder),0) AS rounding_remainder FROM koin_batches").first();
     const settled=Number(stats?.settled||0),wins=Number(stats?.wins||0);
-    return json({ok:true,globalPolicy:serializePolicy(global),metrics:{settledRounds:settled,wins,losses:Number(stats?.losses||0),activeRounds:Number(stats?.active||0),actualWinrate:settled?Number((wins/settled*100).toFixed(1)):null}});
+    return json({ok:true,globalPolicy:serializePolicy(global),metrics:{settledRounds:settled,wins,losses:Number(stats?.losses||0),activeRounds:Number(stats?.active||0),actualWinrate:settled?Number((wins/settled*100).toFixed(1)):null,batches:{total:Number(batches?.total||0),open:Number(batches?.open||0),complete:Number(batches?.complete||0),assigned:Number(batches?.assigned||0),winsAssigned:Number(batches?.wins_assigned||0),roundingRemainder:Number(batches?.rounding_remainder||0)}}});
   }
   if(path==='/api/admin/winrate/global'&&method==='PUT')return await policyUpdate(env,user,request,'GLOBAL',null,await readJson(request));
   if(path==='/api/admin/winrate/users'&&method==='GET'){
