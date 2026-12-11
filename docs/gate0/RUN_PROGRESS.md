@@ -423,3 +423,12 @@ Only QA workflow on PR #31 and Gate 0 documentation on `audit/gate0-v11` changed
 
 ### Decision and next exact task
 Gate 0 remains **NO-GO**. Next: observe CI for PR #32 head c81de4b...; inspect/fix only test failures in the same Gate 0 branch. Continue the complete Admin/Owner target-resource ownership matrix and document safe recovery/rollback capability without touching production. Keep PR #31's Koin migration/provisioning branch unmerged until Gate 0 GO.
+
+
+## CI follow-up — 2026-12-11T11:31:07+07:00
+
+- PR #32 current head c81de4bcbf59665c87920cb4b18c1994b7263b39 passed run #48713513169: npm run check and npm test; 379/379 passed, 0 failed. Production Worker deploy job SKIPPED.
+- PR #32 diff against main is 7 commits ahead / 0 behind and changes only src/index.js plus audit-context, Owner bootstrap and Gate 0 extended-ownership tests. No UI, migration, workflow or public-page files changed. The branch remains draft/open/unmerged.
+- PR #31 current head 81f0b2817b06e65c951cbd7496e6364c9459ef5f; run #48713586013 completed FAILURE: 378 tests, 369 passed, 9 failed. The local D1 migration step and GET-only public HTTP job passed; production deploy skipped. The branch includes the unmerged Koin migration 0023 and functional Koin source/UI/package changes, so it is not Gate 0-only and remains unmerged.
+- The PR #31 test failures were not changed in this run because that branch is a pre-Gate-0 Koin implementation candidate; modifying it would continue functional work before Gate 0 GO. The Gate 0 fix/tests remain isolated on PR #32.
+- Gate 0 remains NO-GO. Next exact work: complete remaining Admin/Owner target-resource authorization cases and safe recovery/rollback evidence; keep production untouched and PR #31 unmerged.
