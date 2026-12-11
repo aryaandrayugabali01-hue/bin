@@ -585,3 +585,12 @@ This closes the source-root-cause and isolated regression-test portion of the Ow
 - Production D1 aggregate remains 1 ACTIVE Admin and 3 ACTIVE Members; `owner_guard` has zero rows. Therefore there is no evidenced production Owner identity or completed Owner bootstrap.
 - PR #40 remains a draft, open, unmerged current-main QA candidate. Its head `c8ef8826cbdbabc9e05bddbb6815596c157b6bf9` passed CI run #495 (393/393); this proves the isolated code/test path only, not production Owner authorization or secret provisioning.
 - The active ZIP specifies Admin Winrate role authorization but does not identify an authorized production Owner identity, credential issuer, or bootstrap-secret authority. Those items remain **BELUM DIKETAHUI**; no production account, role, session, secret, or guard row was created or changed.
+
+## Run 14 — Admin target-role isolation regression (2026-12-12T04:29:12+07:00)
+
+- Reproduced the source-level target boundary gap in production main: the Admin session correctly authenticates the actor, but `POST /api/admin/wallet/adjust` accepted a request-supplied target `userId` without checking that the target role was `user`.
+- PR #40 now performs the target-role lookup before creating an idempotency ticket and rejects Admin/Owner targets. Its wallet UPDATE repeats the Member-role predicate inside the atomic D1 batch to close the lookup-to-write race.
+- `tests/gate0-admin-wallet-target-role.test.mjs` verifies: (1) Admin target rejected, (2) Owner target rejected, (3) Member target succeeds with exactly one wallet adjustment, ledger event and audit row, and (4) a synthetic role change after eligibility lookup is rejected by the atomic UPDATE with no wallet/ledger/idempotency/audit residue.
+- The existing `tests/idempotency-batch-failure.test.mjs` fixture now returns a synthetic Member target for the new lookup, preserving the original failed-batch cleanup assertion.
+- PR #40 head `daddc68a97825d872f3eed6a74a0cb451fd888f6` passed CI #534: 396/396 tests. The CI local D1 migration and export/restore checks also passed; production deploy was skipped.
+- This closes the candidate-source and isolated-regression portion of the legacy Admin target-role issue only. Production main remains unchanged and still has the old route; PR #40 remains draft/unmerged. Production Owner readiness is still NO-GO because the live Owner identity/credential/bootstrap authority and `owner_guard` are not established. Koin-specific A/B ownership remains untestable while production Koin endpoints/schema are absent.
