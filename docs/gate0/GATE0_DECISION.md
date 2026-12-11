@@ -1005,3 +1005,10 @@ Recursive comparison against production main confirms zero changes to applicatio
 7. Remote/isolated D1 restore and Worker rollback drills remain unverified.
 
 **Decision: GATE 0 NO-GO.** Continue Gate 0 evidence and candidate QA only. No functional Koin implementation, migration, provisioning, balance/ledger/round/outcome mutation or production release is authorized by this decision.
+
+
+### Run 12 continuation — CI #495 result
+
+- PR #40 head c8ef8826cbdbabc9e05bddbb6815596c157b6bf9 passed CI #495: 393/393 tests, including positive public MOU signing, single-use and invalid-signature no-write cases. Local D1 export/SQLite restore passed; Worker deploy job skipped.
+- Public baseline's positive MOU synthetic test is now PASS; visual comparison remains PARTIAL. Auth/ownership remains NO-GO because production Owner credentials/bootstrap secret and an authorized Owner identity are absent. All other critical NO-GO rows remain unchanged.
+- Overall decision remains GATE 0 NO-GO.
