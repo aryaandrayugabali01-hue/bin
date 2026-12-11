@@ -517,3 +517,20 @@ The ZIP does not designate which existing Member is authorized to become Owner o
 - PR #32 (fix/gate0-owner-bootstrap-session) remains draft and its recorded CI pass is against an older base commit. It cannot establish production Owner readiness without an authorized production bootstrap/credential process. No Owner provisioning or secret change was attempted.
 - Legacy account A/B synthetic test evidence remains limited to the earlier PR #32 test suite. Koin-specific A/B balance/round/log/ledger/statistics/notification/profile isolation remains untestable because Koin production schema and routes do not exist.
 - Auth/ownership remains NO-GO. Do not equate HTTP 200 on an Admin/Owner login shell with authenticated role authorization.
+
+## Run 10B — Owner bootstrap source defect and existing QA fix
+
+A source-level control-flow defect is confirmed in current main:
+
+- Main src/index.js line 1092 selects biner_owner_session for every /api/owner/* path, including POST /api/owner/bootstrap.
+- The bootstrap handler at main src/index.js line 1492 expects the authenticated user to be a Member and promotes that Member after validating BINER_BOOTSTRAP_KEY.
+- Therefore a normal Member session cookie is rejected before the handler can run; the intended one-time bootstrap path is unreachable for the Member identity it is designed to promote.
+
+An existing non-production fix is already present on branch fix/gate0-owner-bootstrap-session (PR #32):
+
+- The branch changes the session selection so only /api/owner/bootstrap uses biner_session; all other Owner endpoints still use biner_owner_session.
+- The handler rejects non-Member roles, atomically initializes owner_guard, promotes the active Member, writes audit, creates a distinct Owner session and returns the HttpOnly/Secure/SameSite=Strict biner_owner_session cookie.
+- New synthetic tests in tests/owner-bootstrap-runtime.test.mjs cover successful Member-session bootstrap, same-member recovery, atomic rollback on audit/session failures, invalid key, cookie separation, Admin-role rejection, pre-existing Owner guard and dedicated Owner credential mode.
+- PR #32 validation run #426 completed successfully (390/390 as recorded in the branch evidence).
+
+This closes the source-root-cause and isolated regression-test portion of the Owner bootstrap defect. Production readiness remains NO-GO: PR #32 is still draft, its base is db34a2608b48de7ac52a9d8d8c442a1dfd12feb1 (two commits behind current main), live Worker lacks OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY, and D1 owner_guard remains empty. No production secret, account, role, session or database row was changed.
