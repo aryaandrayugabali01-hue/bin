@@ -17,7 +17,8 @@ function makeId() {
 }
 
 function formatKoin(minor) {
-  return (Number(minor) / 100).toFixed(2);
+  const value = BigInt(minor);
+  return String(value / 100n) + '.' + String(value % 100n).padStart(2, '0');
 }
 
 export function parseKoinAmountToMinor(value) {
@@ -200,8 +201,8 @@ async function memberHistory(env, user, url) {
     ok: true,
     events: (result.results || []).map(row => ({
       id: row.id, eventType: row.event_type,
-      availableDelta: formatKoin(Math.abs(Number(row.available_delta_minor))) * (Number(row.available_delta_minor) < 0 ? -1 : 1),
-      reservedDelta: formatKoin(Math.abs(Number(row.reserved_delta_minor))) * (Number(row.reserved_delta_minor) < 0 ? -1 : 1),
+      availableDelta: (Number(row.available_delta_minor) < 0 ? '-' : '') + formatKoin(Math.abs(Number(row.available_delta_minor))),
+      reservedDelta: (Number(row.reserved_delta_minor) < 0 ? '-' : '') + formatKoin(Math.abs(Number(row.reserved_delta_minor))),
       availableAfter: formatKoin(Number(row.available_after_minor)),
       reservedAfter: formatKoin(Number(row.reserved_after_minor)),
       referenceType: row.reference_type, referenceId: row.reference_id,
