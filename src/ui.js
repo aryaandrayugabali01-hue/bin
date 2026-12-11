@@ -4693,23 +4693,42 @@ function memberKoinEmptyState(title,description,page,label){
  const action=page?'<button type="button" data-page="'+esc(page)+'">'+esc(label||'Buka Arena Tantangan')+'</button>':'';
  return '<section class="biner-koin-empty" aria-live="polite"><span class="biner-koin-empty-icon" aria-hidden="true">◈</span><h3>'+esc(title)+'</h3><p>'+esc(description)+'</p>'+action+'</section>';
 }
-function memberKoinHomeView(){
- const user=state.user||{};
- const name=String(user.display_name||'Pemain');
- const popular=['BTC/USDT','ETH/USDT','XAU/USD'];
- const popularCards=popular.map(function(symbol){return '<button type="button" class="biner-koin-asset-card" data-koin-stage-open><b>'+esc(symbol)+'</b><span>Grafik referensi</span><em>Belum tersedia</em></button>';}).join('');
- return '<div class="biner-koin-page biner-koin-home">'+
-  '<header class="biner-koin-welcome"><div><small>BINER · MEMBER AREA</small><h1>Halo, '+esc(name)+'</h1><p>Siap bermain hari ini?</p></div><span class="biner-koin-account-state">AKUN PEMAIN</span></header>'+
-  '<section class="biner-koin-balance-card"><div class="biner-koin-balance-top"><div><small>TOTAL KOIN GAME</small><strong>— <span>Koin</span></strong><p>Data Koin untuk akun ini belum tersedia.</p></div><span class="biner-koin-balance-symbol" aria-hidden="true">◈</span></div><div class="biner-koin-balance-split"><div><small>Koin Tersedia</small><b>—</b></div><div><small>Dipakai di Ronde</small><b>—</b></div></div></section>'+
-  memberKoinNotice()+
-  '<section class="biner-koin-section"><div class="biner-koin-section-head"><div><small>RINGKASAN HARI INI</small><h2>Aktivitas Pemain</h2></div><span>DATA AKUN</span></div><div class="biner-koin-metrics">'+
-   memberKoinMetric('Skor / Koin Hari Ini','— Koin','Belum ada data ronde')+
-   memberKoinMetric('Ronde Aktif','—','Belum tersedia')+
-   memberKoinMetric('Ronde Selesai','—','Belum tersedia')+
-  '</div></section>'+
-  '<section class="biner-koin-panel"><div class="biner-koin-panel-head"><div><h2>Arena Populer</h2><p>Grafik referensi untuk tantangan pola.</p></div></div><div class="biner-koin-asset-grid">'+popularCards+'</div><button type="button" class="biner-koin-primary-action" data-page="arena">Buka Arena Tantangan</button></section>'+
-  '<section class="biner-koin-panel"><div class="biner-koin-panel-head"><div><h2>Ronde Terakhir</h2><p>Ringkasan aktivitas ronde akun ini.</p></div><span>LOG RONDE</span></div>'+memberKoinEmptyState('Belum ada data ronde','Log ronde akan tampil setelah akun Koin dan sistem ronde tersedia.','results','Lihat Log Ronde')+'</section></div>';
+function memberKoinRefreshButton(){return '<button type="button" class="biner-koin-secondary-action" data-koin-refresh '+(state.koinLoading?'disabled':'')+'>'+(state.koinLoading?'Memuat…':'Perbarui Data Koin')+'</button>'}
+function memberKoinDataNotice(){
+ if(state.koinLoading)return '<p class="tiny" role="status">Memuat saldo, ronde, dan ledger Koin…</p>';
+ if(state.koinError)return '<aside class="biner-koin-disclosure" role="alert"><strong>DATA KOIN BELUM LENGKAP</strong><p>'+esc(state.koinError)+'</p>'+memberKoinRefreshButton()+'</aside>';
+ return '';
 }
+function memberKoinRoundCard(round){
+ const settled=round.technicalStatus==='SETTLED';
+ const reconciliation=round.technicalStatus==='RECONCILIATION_REQUIRED';
+ const status=settled?(round.outcome==='MENANG'?'MENANG':'KALAH'):reconciliation?'PERLU REKONSILIASI':'BERJALAN';
+ const result=settled?'<div><small>Hasil</small><b>'+status+'</b></div><div><small>Profit</small><b>'+esc(round.profitKoin||'0.00')+' Koin</b></div>':'<div><small>Status</small><b>'+status+'</b></div><div><small>Jadwal selesai</small><b>'+esc(round.settleAt?new Date(round.settleAt).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'short',timeStyle:'short'}):'Belum tersedia')+'</b></div>';
+ return '<article class="biner-koin-panel"><div class="biner-koin-panel-head"><div><h3>'+esc(round.symbol)+' · '+esc(round.direction)+'</h3><p>Ronde '+esc(round.id||'')+'</p></div><span class="biner-koin-mode">'+status+'</span></div><div class="biner-koin-modal-grid"><div><small>Modal</small><strong>'+esc(round.stakeKoin)+' Koin</strong></div><div><small>Winrate efektif</small><strong>'+esc(round.effectiveWinrate||'—')+'%</strong></div>'+result+'</div><p class="tiny">Policy '+esc(round.policyScope||'—')+' · versi Global '+esc(round.globalPolicyVersion??'—')+(round.userPolicyVersion!=null?' · Per User '+esc(round.userPolicyVersion):'')+' · '+esc(round.distributionMode||'—')+'</p></article>';
+}
+function memberKoinHomeView(){
+ const user=state.user||{},coin=state.koinSummary||{};
+ const rounds=Array.isArray(state.koinRounds)?state.koinRounds:[];
+ const active=rounds.filter(item=>item.technicalStatus==='ACTIVE'||item.technicalStatus==='RECONCILIATION_REQUIRED');
+ const settled=rounds.filter(item=>item.technicalStatus==='SETTLED');
+ const wins=settled.filter(item=>item.outcome==='MENANG').length;
+ const losses=settled.filter(item=>item.outcome==='KALAH').length;
+ const net=settled.reduce((total,item)=>total+(item.outcome==='MENANG'?Number(item.profitKoin||0):-Number(item.stakeKoin||0)),0);
+ const popular=['BTC/USDT','ETH/USDT','XAU/USD'];
+ const popularCards=popular.map(function(symbol){return '<button type="button" class="biner-koin-asset-card" data-koin-asset-quick="'+symbol+'"><b>'+esc(symbol)+'</b><span>Grafik referensi</span><em>Pilih arena</em></button>';}).join('');
+ return '<div class="biner-koin-page biner-koin-home">'+
+  '<header class="biner-koin-welcome"><div><small>BINER · MEMBER AREA</small><h1>Halo, '+esc(user.display_name||'Pemain')+'</h1><p>Saldo dan aktivitas Koin internal.</p></div><span class="biner-koin-account-state">AKUN PEMAIN</span></header>'+
+  '<section class="biner-koin-balance-card"><div class="biner-koin-balance-top"><div><small>TOTAL KOIN GAME</small><strong>'+esc(coin.total||'—')+' <span>Koin</span></strong><p>Saldo internal untuk aktivitas permainan.</p></div><span class="biner-koin-balance-symbol" aria-hidden="true">◈</span></div><div class="biner-koin-balance-split"><div><small>Koin Tersedia</small><b>'+esc(coin.available||'—')+'</b></div><div><small>Dipakai di Ronde</small><b>'+esc(coin.reserved||'—')+'</b></div></div></section>'+
+  memberKoinNotice()+memberKoinDataNotice()+
+  '<section class="biner-koin-section"><div class="biner-koin-section-head"><div><small>RINGKASAN AKTIVITAS</small><h2>Aktivitas Pemain</h2></div><span>DATA AKUN</span></div><div class="biner-koin-metrics">'+
+   memberKoinMetric('Net Koin Hasil Ronde',state.koinLoaded?money(net,2)+' Koin':'—','Profit menang dikurangi modal yang hilang')+
+   memberKoinMetric('Ronde Aktif',String(active.length),'Termasuk ronde yang menunggu rekonsiliasi')+
+   memberKoinMetric('Ronde Selesai',String(settled.length),'Menang '+wins+' · Kalah '+losses)+
+  '</div></section>'+
+  '<section class="biner-koin-panel"><div class="biner-koin-panel-head"><div><h2>Arena Populer</h2><p>Grafik hanya referensi visual, bukan penentu hasil.</p></div></div><div class="biner-koin-asset-grid">'+popularCards+'</div><button type="button" class="biner-koin-primary-action" data-page="arena">Buka Arena Tantangan</button></section>'+
+  '<section class="biner-koin-panel"><div class="biner-koin-panel-head"><div><h2>Ronde Terakhir</h2><p>Hasil hanya tampil setelah waktu settlement.</p></div><span>LOG RONDE</span></div>'+(rounds.length?rounds.slice(0,2).map(memberKoinRoundCard).join(''):memberKoinEmptyState('Belum ada ronde','Mulai tantangan untuk melihat riwayat aktivitas.','arena','Buka Arena'))+'</section>'+memberKoinRefreshButton()+'</div>';
+}
+
 function memberKoinArenaView(){
  const selectedAsset=String(state.koinSelectedAsset||'');
  const selectedAmount=String(state.koinSelectedAmount||'');
