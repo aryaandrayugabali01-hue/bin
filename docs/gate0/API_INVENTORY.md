@@ -877,3 +877,9 @@ Current main source confirms:
 - Current production main src/index.js blob 3404333204784e93bfa5aaba4bcc00dd12041dae has no Koin engine import, handleKoinApi dispatch or /api/koin/* route. Candidate PR #38 contains Koin endpoints, but it is unmerged and not deployed; external consumers of the existing HTTPS API remain BELUM DIKETAHUI.
 - The legacy public MOU signature route is POST /api/public/mous/{uuid}/sign (src/index.js:921-957). It uses the UUID path as a public capability link, validates form/signature input, conditionally transitions only PENDING_SIGNATURE to SIGNED, stores body/signature hashes, and records a public audit row. It is outside the non-cash Koin API surface.
 - Added isolated positive-flow regression tests/gate0-mou-public-signing.test.mjs on PR #40: success, single-use after signing, and invalid signature with no mutation. It uses a synthetic UUID and in-memory D1 double; CI #495 is pending. No production MOU row or public page was accessed/changed.
+
+
+### Run 12 continuation — public MOU positive-flow evidence
+
+- PR #40 CI #495 passed the synthetic public MOU capability-link test: no session cookie is required for the UUID capability route, one valid submission records SIGNED and an audit event, repeated submission is rejected, and invalid signature input performs no write.
+- This confirms only the isolated legacy MOU route contract. It does not establish Koin API availability; production main still has no /api/koin/* endpoint and external consumers remain BELUM DIKETAHUI.
