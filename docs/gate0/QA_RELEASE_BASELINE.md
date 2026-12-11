@@ -661,3 +661,11 @@ The CI script restored the exported SQL into an isolated in-memory SQLite databa
 - PR #37 run #493 remains failed: 328/329 tests, with the only failing assertion expecting a terminal MENANG outcome before due_at; four P2 review threads remain unresolved (settlement scan cap, reconciliation visibility, obsolete Help FAQ, maximum-win balance headroom).
 - PR #38 run #470 remains failed: three UI regression tests still encode visual-only/disabled behavior that conflicts with the final active-round contract. Source inspection also found the required exact non-cash disclosure missing, a separate stage-picker modal path, and obsolete Help FAQ copy in the unmerged candidate.
 - The PR #40 local SQLite restore proves local schema export/restore only; remote D1 restore and Worker rollback drills remain unverified. No production deploy, D1 write, restore, rollback, secret mutation, user provisioning or balance/ledger/round/settlement change occurred.
+
+
+### Run 12 continuation — PR #40 CI #495 complete
+
+- Updated PR #40 head c8ef8826cbdbabc9e05bddbb6815596c157b6bf9 passed GitHub Actions run #495 (48848508488): npm run check and npm test succeeded, 393 tests, 393 passed, 0 failed.
+- The two new public MOU tests passed: positive capability-link signing with audit persistence and single-use behavior after SIGNED. The invalid-signature no-write test is also in the suite and passed.
+- Local D1 export restored to isolated SQLite: 19 tables, 22 migrations, 0 foreign-key violations. Deploy-existing-Worker job was skipped. PR #40 remains draft/unmerged; this is not production Owner readiness.
+- No production Worker, D1, MOU record, account, secret, public/auth page or user data was changed.
