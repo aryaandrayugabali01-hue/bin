@@ -1522,6 +1522,10 @@ if (path === '/api/auth/logout' && method === 'POST') {
     if (!(bootstrapResults[1]?.meta?.changes > 0) ||
         !(bootstrapResults[2]?.meta?.changes > 0) ||
         !(bootstrapResults[3]?.meta?.changes > 0)) {
+      const ownerGuard = await env.DB.prepare('SELECT owner_user_id FROM owner_guard WHERE singleton_id=1').first();
+      if (ownerGuard?.owner_user_id && ownerGuard.owner_user_id !== user.id) {
+        return fail('Owner utama sudah ditetapkan.', 409, 'OWNER_ALREADY_INITIALIZED');
+      }
       return fail('Inisialisasi Owner tidak dapat diselesaikan. Periksa status akun dan coba kembali.', 409, 'OWNER_BOOTSTRAP_CONFLICT');
     }
     return json({ ok: true, role: 'owner', message: 'Owner Biner berhasil diinisialisasi.' }, 200, {
