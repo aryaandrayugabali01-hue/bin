@@ -416,7 +416,7 @@ Update the current consolidated matrix above: live Browser Rendering has now con
 |---|---|---|
 | Package / identity | Exact ZIP SHA verified; main SHA, Worker v64/100%, domain, D1 binding/UUID rechecked | PASS |
 | Public route HTTP smoke | 16 GET routes final HTTP 200; favicon resolves after one redirect; smoke artifact/hash persisted | PARTIAL: MOU negative path verified 404; positive path unavailable (mou_documents=0); static-asset matrix PASS (22/22) |
-| Public/auth screenshots | 9 production captures preserved and SHA-256 verified at 360/390/430/1440 home, legal 390, auth 390 | PARTIAL: browser build/DPR unknown; legal desktop, authenticated Member/Admin and visual diff missing |
+| Public/auth screenshots | 9 original production captures plus privacy desktop and MOU diagnostic preserved with SHA-256 | PARTIAL: terms desktop and matching home desktop missing; underlying Chromium build unknown; authenticated Member/Admin and visual diff missing |
 | Nine Member artboards | All nine source view functions and four-tab/secondary navigation mapped | PARTIAL: Koin views mostly placeholders; per-artboard loading/error/reconnect coverage not proven |
 | API inventory | Legacy routes/role gates mapped; public health/config/market GETs return 200 | PARTIAL: complete request/response contracts, CORS, rate-limit/retry and external consumers not exhaustive |
 | Production DB/ledger | 18 application tables, 22 migrations, legacy balance/ledger/reservation semantics and row counts verified read-only | PASS for legacy inventory; Koin schema verified absent |
