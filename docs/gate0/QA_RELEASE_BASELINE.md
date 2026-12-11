@@ -237,3 +237,13 @@ PR #31 current head `f01c7bf2e6a7cfff0c2a8165ad7e0d99eb25f4e4` completed GitHub 
 - Latest PR head: `b67e0e40551e8824e398fcb1c48760fd35c3dbc2`.
 - [GitHub Actions run #48706344813](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48706344813): validate job **SUCCESS**; `npm run check` passed; `npm test` summary **377 passed, 0 failed**; duration approximately 2.05 seconds for the test suite.
 - Existing Worker production deploy job: **SKIPPED** (pull-request event). PR #32 remains draft/open and not merged. This is QA evidence for the candidate branch only; no production Worker/D1/secret/account state changed.
+
+## Latest CI and branch-scope recheck — 2026-12-11T11:29:29+07:00
+
+- PR #32 prior head b67e0e40551e8824e398fcb1c48760fd35c3dbc2: run #48706344813 SUCCESS; npm run check && npm test; 377/377 tests passed; Worker production deployment job SKIPPED.
+- PR #32 new head c81de4bcbf59665c87920cb4b18c1994b7263b39 adds tests/gate0-extended-ownership.test.mjs. No Actions run was visible immediately after commit creation; result remains PENDING, not PASS.
+- PR #31 current head 9f3606a67f6ce8c7af934a3b3450eefb63df47a0; run #48713495833 was IN_PROGRESS at this report. PR #31 remains open/unmerged.
+- PR #31 compare against main is 48 commits ahead / 0 behind. Its file set includes migrations/0023_koin_engine.sql, Koin provisioning source changes, src/ui.js changes, package/source-packing changes and QA artifacts. This is a functional Koin candidate branch, not an isolated Gate 0 audit branch. No migration was applied and no production deployment occurred. Keep PR #31 unmerged and non-production until Gate 0 GO.
+- Main package.json provides check, test, db:local, db:remote, deploy and source-pack scripts; there are no separate lint, build or typecheck scripts. Main CI workflow deploys only for push/workflow_dispatch on main; PR jobs skip production deployment.
+- Prior PR #31 run #348 completed the GET-only public HTTP smoke: all 15 probed routes returned HTTP 200, while the production deploy job was SKIPPED. That transport evidence does not prove API payload/auth semantics or full public route/asset/browser coverage.
+- D1 restore and Worker rollback drills remain NOT TESTED. Production restore/rollback operations were not attempted.
