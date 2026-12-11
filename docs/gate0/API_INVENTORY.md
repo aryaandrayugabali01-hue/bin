@@ -582,3 +582,18 @@ Source: `main` commit `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`; `src/index.js`
 - External consumers beyond the same-origin bundled UI, documented Google OAuth, public MOU signing and Dipay callback remain BELUM DIKETAHUI. Current Biner telemetry does not attribute clients by Origin/Referer; negative repository search is not proof that no external client exists.
 
 No API call that mutates production state was sent. Source inventory only; production Worker remains unchanged.
+
+
+## Non-production Koin API contract divergence — 2026-12-11T15:37:07+07:00
+
+The following paths were found only in unmerged candidate PRs and are **not active production endpoints**:
+
+| Candidate | Candidate route family | Role / ownership observations |
+|---|---|---|
+| PR #33 | `/api/koin/state`, `/api/koin/rounds`, `/api/koin/ledger`, `/api/admin/koin/winrate`, `/api/admin/koin/provision`, `/api/admin/koin/reconcile`, `/api/admin/koin/recover` | Member handler checks role=user and queries by session user ID; Admin handler checks role=admin. Provisioning is Admin-controlled. |
+| PR #34 | `/api/koin/account`, `/api/koin/policy`, `/api/koin/rounds`, `/api/koin/ledger`, `/api/koin/stats`, `/api/admin/winrate/*`, `/api/owner/koin/accounts`, `/api/owner/koin/allocate` | Member routes bind resource lookup to session user ID; Admin policy target is verified User; initial allocation is Owner-only and verified-account scoped. |
+| PR #35 | `/api/koin/balance`, `/api/koin/ledger`, `/api/koin/policy/effective`, `/api/koin/rounds*`, `/api/admin/koin/rounds`, `/api/admin/koin/batches`, `/api/admin/winrate*`, `/api/admin/koin/provision`, `/api/admin/koin/accounts` | Member/Admin handlers are separate; provisioning is Admin-controlled. No Owner Koin endpoint was found in this module. |
+
+The three route contracts do not match one another. They also differ in migration table names and provisioning role. They must not be exposed as active API inventory or merged as separate feature slices. Canonical endpoint naming, Owner/Admin permission mapping, and session-derived ownership must be settled against the final ZIP and verified active auth architecture after Gate 0 GO.
+
+Production `main`/Worker v64 still expose the legacy API inventory already documented above; no candidate Koin route is deployed.
