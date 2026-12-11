@@ -304,3 +304,8 @@ PR #32 head `b24873b8e9f7fe01bd38d30684c1d49a8e33df07` passed [CI run #487215329
 ## Public route regression evidence — 2026-12-11T05:38:25.768Z (2026-12-11 12:38:25 Asia/Jakarta)
 
 Live GET-only inspection of a synthetic `/mou/<uuid>` URL returned 404, while `src/index.js:1734` still emits that URL as `shareUrl`. `src/ui.js:3369` has no MOU path resolver; `mouView()` is the authenticated list. Record as a confirmed legacy public route defect. It remains unresolved and requires the public-route change-control gate; no public/auth files were modified. Gate 0 remains NO-GO.
+
+
+## Market/UI/API source audit update — 2026-12-11T05:39:47.487Z (2026-12-11 12:39:47 Asia/Jakarta)
+
+Current main Koin screens are static placeholders with no Koin API/cache. The target picker lists four required symbols, but all prices are unavailable; the visible home cards omit EUR/USD. Timeframe chips include 30m visually, but the legacy market API lacks 30m. Legacy market providers are Kraken/Binance/CoinGecko for ticker and Binance/Kraken for candles; XAU is only PAXG proxy and EUR/USD is absent. Source timestamps are Worker fetch times; stale cache max 60s; explicit rate-limit backoff is absent. Crucially, legacy `/api/trading/open` consumes market price for margin/entry, so that service is not visual-only and must be isolated. No Koin/Winrate API or outcome engine exists. These critical source/deployment gaps keep Gate 0 NO-GO.
