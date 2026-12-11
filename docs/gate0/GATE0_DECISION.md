@@ -406,3 +406,34 @@ PR #32 head `c371bce8a1eaa576608c4967524c94bc30dba14f` passed CI #48723360803; l
 ## Consolidated matrix correction — 2026-12-11T05:52:43.386Z (2026-12-11 12:52:43 Asia/Jakarta)
 
 Update the current consolidated matrix above: live Browser Rendering has now confirmed `/terms-of-service` HTTP 200, bringing the confirmed page/auth/manifest route count to **11**, not 10. Audit branch head after the consolidated decision commit is `2fea15df9a0a9740f625afad4144174daa721b44`; the current follow-up documentation commits supersede that head value. `/favicon.svg` redirect and static asset URLs remain open.
+
+
+## Consolidated Gate 0 decision refresh — 2026-12-11T12:56:50+07:00 (Asia/Jakarta; run start)
+
+**Overall decision: NO-GO.** New evidence closes part of the public baseline and QA ownership work, but not every critical Gate 0 acceptance requirement.
+
+| Gate area | Fresh evidence | Status |
+|---|---|---|
+| Package / identity | Exact ZIP SHA verified; main SHA, Worker v64/100%, domain, D1 binding/UUID rechecked | PASS |
+| Public route HTTP smoke | 16 GET routes final HTTP 200; favicon resolves after one redirect; smoke artifact/hash persisted | PARTIAL: MOU bearer route and full static-asset matrix not exercised |
+| Public/auth screenshots | 9 production captures preserved and SHA-256 verified at 360/390/430/1440 home, legal 390, auth 390 | PARTIAL: browser build/DPR unknown; legal desktop, authenticated Member/Admin and visual diff missing |
+| Nine Member artboards | All nine source view functions and four-tab/secondary navigation mapped | PARTIAL: Koin views mostly placeholders; per-artboard loading/error/reconnect coverage not proven |
+| API inventory | Legacy routes/role gates mapped; public health/config/market GETs return 200 | PARTIAL: complete request/response contracts, CORS, rate-limit/retry and external consumers not exhaustive |
+| Production DB/ledger | 18 application tables, 22 migrations, legacy balance/ledger/reservation semantics and row counts verified read-only | PASS for legacy inventory; Koin schema verified absent |
+| Auth/account isolation | PR #32 synthetic A/B, foreign-ID and Owner-bootstrap tests; 388/388 CI pass | PARTIAL: no production Owner configuration/account; no Koin resource isolation until resources exist |
+| Outcome/Admin | Current main/Worker has no active Koin Global/Per User policy resolver, probability/batch engine, snapshot or Koin settlement | VERIFIED ABSENT; implementation remains post-Gate-0 scope |
+| Market Reference | Legacy providers/cache/stale behavior mapped; Koin UI uses placeholders | PARTIAL: no direct XAU/USD, EUR/USD or 30m in current provider; Koin loading/stale/error/reconnect states absent |
+| QA/release/rollback | PR #32 local migration + export/restore + 388 tests pass; PR #31 HTTP smoke passes | PARTIAL: PR #31 validation failed 9/378; production restore and Worker rollback drills not rehearsed |
+
+### Remaining critical blockers
+
+1. Public baseline is incomplete: `/mou/:uuid`, full static-asset status coverage, legal desktop captures, browser/DPR metadata and same-viewport visual comparison remain open.
+2. API inventory still lacks endpoint-by-endpoint request/response schemas, validation/error contracts, CORS/preflight, rate-limit/retry and external-consumer mapping.
+3. Owner control is not production-ready: active Worker has no Owner credential/bootstrap secret names and D1 has no Owner/owner_guard record. PR #32 is a tested non-production repair candidate only.
+4. Market Reference gaps are known: direct XAU/USD and EUR/USD plus 30m are absent; Koin UI has no actual quote/loading/stale/reconnect implementation. This must remain a visual reference and never feed outcomes.
+5. Production restore/rollback procedures have not been rehearsed in isolated QA with evidence. Local D1 restore succeeded; this is not a production restore drill.
+6. Open Koin implementation PRs #33–#35 and QA PR #31 contain pre-Gate-0 functional/schema changes but are unmerged and are not evidence of active main/production implementation.
+
+Main remains `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`; Worker remains version 64 at 100%; D1 remains at 22 migrations. Public/auth pages, production Worker, D1, balances, ledger, rounds, settlements, users, sessions and secrets were not changed. All production D1 queries were SELECT-only with `rows_written=0` and `changed_db=false`.
+
+**Next exact Gate 0 task:** continue G0-02 by completing the full public static-asset HTTP matrix and obtaining browser build/DPR metadata plus legal desktop screenshots; then run fixed-viewport visual comparison. After G0-02 closes, continue the endpoint-by-endpoint API contract matrix. Gate 0 remains NO-GO.
