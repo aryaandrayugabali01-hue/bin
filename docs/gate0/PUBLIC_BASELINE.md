@@ -233,3 +233,12 @@ Current main commit: `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`.
 Source ownership hashes: `src/ui.js` `69928dc7dc539207d15e042b90d11c15574256d0`; `src/public-shell.js` `6434c250fd31318fcda08d19b8545d2073522eec`; `src/legal-pages.js` `83f212262ac46d6ccbe3fa48a3a26c7503663d6c`; `src/mou-template.js` `d2d9c9a76749d58d5f04aab6c5924144733cbbe1`; `src/static-assets-brand.js` `1ae4a61cbf8c526575f171e942a1ca11b60cb463`; `src/static-assets-core.js` `31d00596ac6efe372c19497bba5f297c1137196f`; `src/static-assets-extra.js` `fd11281d511e001c9126ba3f2481175a97f1cb86`.
 `tests/public-landing-regression.test.mjs` (`3ed98db4ac4b7df3a7d84fccfbbf0fcd6b15301e`) contains 13 source-level regression tests for landing structure/copy, artwork, live ticker binding (no hardcoded quotes), auth CTA routes, responsive styles, legal header/footer, no-store behavior, Run Block and footer copy. It is not an HTTP smoke test. PR #32 CI #48721532940 passed the test step. The public page currently describes digital-asset trading, multi-asset wallet and Long/Short; these approved pages remain frozen per owner direction, and that content is recorded as a product-scope risk, not changed.
 Production `system_control.is_paused` SELECT returned 0 (`rows_written=0`, `changed_db=false`), so the blank maintenance-shell branch is not active during this baseline.
+
+
+## Live route status matrix extension — 2026-12-11T05:49:21.491Z (2026-12-11 12:49:21 Asia/Jakarta)
+
+Additional GET-only Cloudflare Browser Rendering results:
+- `/admin/login`: HTTP 200, final URL unchanged, `text/html; charset=utf-8`, CSP includes `script-src 'self' 'unsafe-inline'`, `frame-ancestors 'none'`, `X-Frame-Options: DENY`.
+- `/owner/login`: HTTP 200, final URL unchanged, `text/html; charset=utf-8`, same auth-shell CSP and `X-Frame-Options: DENY`.
+- `/manifest.webmanifest`: HTTP 200, final URL unchanged, `application/manifest+json; charset=utf-8`.
+Combined with earlier live checks: `/`, `/privacy`, `/terms`, `/admin`, `/owner` all HTTP 200. `/mou/<synthetic UUID>` 404 is expected because production `mou_documents` count is 0. `/favicon.svg`, `/index.html`, aliases `/privacy-policy` and `/terms-of-service`, and individual static asset URLs remain to be checked. Browser Rendering rate-limits rapid calls (HTTP 429 from inspection API); the website itself did not return 429.
