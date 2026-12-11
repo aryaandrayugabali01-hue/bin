@@ -475,3 +475,9 @@ Current main still exposes active legacy cash/economic routes: IDR deposit (mini
 - Admin/Owner APIs expose phone, bank account details, IP/geolocation, MOU signature and payment proof data. Access is role-gated, but report files must not contain actual user records.
 - The source enforces Admin/Owner namespace role checks centrally and repeats some checks per handler. Production Owner account/credentials remain absent; PR #32 bootstrap repair is not merged or deployed.
 - External Admin/Owner API consumers outside `src/ui.js` remain BELUM DIKETAHUI.
+
+## Live CORS preflight probe — 2026-12-11T06:20:35Z (13:20:35 Asia/Jakarta)
+
+Read-only GitHub Actions probe sent `OPTIONS https://biner.my.id/api/health` with `Origin: https://gate0.invalid`, `Access-Control-Request-Method: GET`, and `Access-Control-Request-Headers: content-type`. Result: HTTP **403**, no `Access-Control-Allow-Origin`, `Access-Control-Allow-Methods`, or `Access-Control-Allow-Headers`; `cf-ray=a682625f8b6bf8be-IAD`. The probe test asserts absence of the allow-origin header and passed.
+
+Combined with source inspection (no explicit OPTIONS branch; `CORS_HEADERS` contains security headers only) and zone setting `browser_check=on`, this indicates cross-origin preflight is not supported through the current edge path. The 403 body/edge rule is not the Worker route response; exact challenge rule remains BELUM DIKETAHUI. Same-origin `src/ui.js` calls are the only in-repo client usage found.
