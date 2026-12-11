@@ -130,3 +130,34 @@ Additional source/API and test evidence:
 New evidence: authoritative ZIP hash and archive integrity reverified; current main SHA db34a2608b48de7ac52a9d8d8c442a1dfd12feb1; Cloudflare Worker deployment/version/100% traffic refreshed; D1 SELECT-only schema and migration count refreshed; Worker binding names show no Owner configuration; source route sweep completed and 14/14 static assertions passed; public domain web inspection remains inaccessible.
 
 Gate 0 remains NO-GO. Critical criteria still open: Koin persistence/API/outcome engine absent from current source/schema; Owner bootstrap is blocked by Owner-cookie path selection and missing Owner secret names; A/B ownership matrix is only partially covered by a notification mock test; public HTTP/screenshot baseline is unknown; D1 restore and Worker rollback drills are unverified. No Phase 1 or functional Koin implementation, provisioning, migration, ledger or production rollout is authorized by this Gate 0 decision.
+
+
+## Decision refresh — 2026-12-11T07:28:58+07:00
+
+New evidence this execution:
+
+1. Reopened the authoritative Library ZIP and verified SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity passed.
+2. Re-read current remote `main` and existing Gate 0 audit branch. Main remains `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`; this report update remains on `audit/gate0-v11`.
+3. Refreshed Cloudflare deployment: Worker `biner`, deployment `37de8b00-b381-4313-b99f-d1671c47bffd`, active version `921bb7a3-0e26-43e5-8f6b-85911d1364c7` (version 64), 100% traffic. Custom domain `biner.my.id` is enabled. Worker settings show only Admin, Google and D1 binding names; Owner configuration names are absent.
+4. Fresh production D1 SELECTs confirm 21 tables, 22 migrations, no Koin/round/winrate/policy/batch tables, no Owner/owner_guard record, 18 zero-balance wallet rows and zero rows in ledger, positions, deposit, withdrawal, exchange, notifications, MOU and idempotency tables. All successful query metadata reports `rows_written=0`, `changes=0`, `changed_db=false`.
+5. Existing PR #31 provides production capture assets and an in-process public route smoke suite. Its CI run #343 successfully applied all existing migrations to isolated local D1 and passed `npm run check && npm test`; its deploy job was skipped. The screenshots cover public home at four viewports and privacy/terms at 390 px, plus three unauthenticated login-entry captures. Their Git blob IDs exist, but required image-byte SHA-256 hashes and full public live HTTP evidence remain unknown.
+6. A new synthetic A/B ownership test for wallet, transactions/ledger, positions, profile and MOU was added to the existing QA PR branch. Its check run was in progress at this refresh, so the new tests are not yet marked PASS.
+
+### Updated decision matrix
+
+| Gate 0 area | Current result |
+|---|---|
+| Baseline identity / deployed Worker / D1 binding | PASS for metadata identity; Owner configuration remains blocked |
+| Public visual capture | PARTIAL: real captures exist; SHA-256 and some routes/viewports missing |
+| Public live HTTP smoke | BELUM DIKETAHUI; in-process CI route smoke is not live HTTP |
+| Frontend route map | PARTIAL; 9 Koin screens mapped, runtime data dependencies remain legacy |
+| API ownership | PARTIAL: source uses session-derived user ID for Member routes; A/B tests expanded but latest run pending |
+| Database/ledger | NO-GO: legacy schema only; no Koin/round/policy model |
+| Auth/Owner provisioning | NO-GO: no active Owner/owner_guard and missing Owner binding names; bootstrap cookie-path mismatch remains |
+| Outcome/Admin Winrate | NO-GO: no active Koin policy/outcome engine |
+| Market reference | PARTIAL; existing legacy provider behavior does not prove the final Koin visual-only mapping |
+| Existing migration-chain validation | PASS in isolated local D1 CI (PR #31 run #343); no production migration executed |
+| D1 restore / Worker rollback | BELUM DIKETAHUI; no drill |
+| QA/release | PARTIAL: main CI 370/370 and PR #31 local migration/public route CI passed; latest A/B test CI pending |
+
+**Gate 0 decision remains NO-GO.** The newly closed evidence is limited to local validation of the existing migration chain and partial public visual capture. Critical blockers remain Koin persistence/API/outcome implementation, Owner readiness, complete A/B isolation evidence, production HTTP baseline plus screenshot SHA-256, and D1 restore/Worker rollback drills. No Phase 1 or functional Koin implementation, provisioning, production migration, ledger/round/outcome change or production rollout is authorized by this decision.
