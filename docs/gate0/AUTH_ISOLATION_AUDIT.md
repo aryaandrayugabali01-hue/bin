@@ -571,3 +571,10 @@ This closes the source-root-cause and isolated regression-test portion of the Ow
 - PR #40 head before the additional MOU test, 73852f7f9f6f8dc8a1bd81a4fee27fe6c670c7b0, passed GitHub Actions run #494: 390/390 tests, 0 failures; local D1 export restored to isolated SQLite with 19 tables, 22 migrations and 0 foreign-key violations. Production deploy job was skipped. The branch then added tests/gate0-mou-public-signing.test.mjs; new head c8ef8826cbdbabc9e05bddbb6815596c157b6bf9 is under CI run #495, still in progress at capture.
 - Live Worker secret-name/settings recheck confirms only ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET plus D1 binding DB; BINER_BOOTSTRAP_KEY, OWNER_USERNAME, and OWNER_PASSWORD remain absent. D1 still has 1 Admin, 3 Members and zero owner_guard rows.
 - The ZIP does not identify an authorized production Owner identity or a credential/bootstrap-secret provisioning authority. Therefore Owner readiness remains NO-GO even though the candidate source fix and isolated test suite pass. No secret, account, role, session or production row was changed.
+
+
+### Run 12 continuation — Owner candidate CI #495
+
+- PR #40 updated head c8ef8826cbdbabc9e05bddbb6815596c157b6bf9 passed run #495: 393/393 tests, 0 failures, including the new public MOU synthetic tests. Local D1 export/SQLite restore passed with 19 tables, 22 migrations and 0 FK violations; production deploy job skipped.
+- This confirms the Owner bootstrap source/test candidate is current-main-based and its full regression suite passes. It does not resolve production Owner authorization: the live Worker still lacks BINER_BOOTSTRAP_KEY, OWNER_USERNAME and OWNER_PASSWORD, and D1 owner_guard remains empty.
+- PR #40 remains draft and unmerged. No production secret, user, role, session or D1 row was changed.
