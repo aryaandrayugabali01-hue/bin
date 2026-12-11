@@ -236,10 +236,9 @@ test('Koin engine D1-local integration: reservation, snapshot, settlement, batch
   assert.equal(adminSummary.data.metrics.batches.assigned,20);
   assert.equal(adminSummary.data.metrics.batches.winsAssigned,12);
   assert.equal(adminSummary.data.metrics.batches.roundingRemainder,100,'both 55% × 10 batches persist a 50-point remainder');
-  const partialA=await createBatch(cookies.a,'member-a-partial','BTC/USDT').then(rows=>rows.slice(0,3));
-  const partialB=await createBatch(cookies.b,'member-b-partial','ETH/USDT').then(rows=>rows.slice(0,3));
+  const createPartialBatch=async(userCookie,prefix,symbol)=>{const rows=[];for(let i=0;i<3;i++)rows.push(await call('/api/koin/rounds',{cookie:userCookie,method:'POST',idem:prefix+'-round-'+String(i+1).padStart(2,'0')+'-key',body:{symbol,direction:i%2?'TURUN':'NAIK',amount:'1',durationSeconds:1}}));return rows;};
+  const [partialA,partialB]=await Promise.all([createPartialBatch(cookies.a,'member-a-partial','BTC/USDT'),createPartialBatch(cookies.b,'member-b-partial','ETH/USDT')]);
   partialA.forEach(r=>assertOk(r,201));partialB.forEach(r=>assertOk(r,201));
-  const partialIds=[...partialA.map(r=>r.data.round.id),...partialB.map(r=>r.data.round.id)];
   const partialSummary=await call('/api/admin/winrate',{cookie:cookies.admin});assertOk(partialSummary);
   assert.equal(partialSummary.data.metrics.batches.open,2,'partial Global and Per User batches remain separately open');
   assert.equal(partialSummary.data.metrics.batches.assigned,26);
@@ -257,7 +256,7 @@ test('Koin engine D1-local integration: reservation, snapshot, settlement, batch
   assert.equal(blocked.status,503);
   assert.equal(blocked.data.error.code,'GLOBAL_POLICY_UNAVAILABLE','Global pause overrides Per User policy');
   await delay(1250);await call('/api/koin/account',{cookie:cookies.a});await call('/api/koin/account',{cookie:cookies.b});
-  const partialResults=await Promise.all(partialIds.map(id=>call('/api/koin/rounds/'+id,{cookie:id===partialIds[0]?cookies.a:cookies.a})));
+  const partialResults=await Promise.all([...partialA.map(r=>call('/api/koin/rounds/'+r.data.round.id,{cookie:cookies.a})),...partialB.map(r=>call('/api/koin/rounds/'+r.data.round.id,{cookie:cookies.b}))]);
   partialResults.forEach(r=>assertOk(r));
   assert.ok(partialResults.every(r=>r.data.round.status==='SETTLED'&&r.data.round.policy.globalVersion===3),'Global pause does not rewrite accepted round snapshots');
 
