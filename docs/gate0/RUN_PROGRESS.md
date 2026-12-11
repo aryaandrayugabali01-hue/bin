@@ -1568,3 +1568,37 @@ Public/auth pages: unchanged. Production Worker/version/traffic: unchanged. Prod
 - **Blockers:** PR #40 remains draft/unmerged; Owner credential/bootstrap authority and production Owner identity remain BELUM DIKETAHUI; Koin API/schema/outcome absent; external consumer inventory, historical public pixel comparison, remote D1 restore and Worker rollback drills incomplete.
 - **Production impact:** no public/auth page, Worker version/traffic, D1 schema/data, balance, ledger, round, settlement, user, session or secret changed. All D1 SQL was SELECT-only; `rows_written=0`, `changed_db=false`.
 - **Next exact task:** finish remaining endpoint response/error/retry inventory and public-baseline historical comparison; continue Owner bootstrap readiness evidence without creating production credentials or accounts.
+
+
+## Run 16 — 2026-12-12T05:27:01+07:00
+
+### Task ledger
+- **G0-PACKAGE-VERIFY-016** — reopened the exact Library ZIP; SHA-256 matched `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive test and all 64/64 manifest payload hashes passed.
+- **G0-CF-IDENTITY-016** — refreshed Worker architecture/settings and D1 binding. Worker `biner` v65 remains at 100%; deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`; D1 binding `DB` to existing `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- **G0-API-TELEMETRY-016** — ran Biner-filtered 24-hour Cloudflare Observability aggregate-only queries (dry=true). Captured destination hosts, observed API paths/methods/statuses, and confirmed the data cannot identify external callers because Origin/Referer values are unavailable. External consumer ownership remains BELUM DIKETAHUI.
+- **G0-D1-READONLY-016** — rechecked 22 applied migrations, table names, role counts, Owner guard, wallet/ledger/position/idempotency/notification counts. No Koin-related schema; every query reported `rows_written=0`, `changes=0`, `changed_db=false`.
+- **G0-OWNER-SETTINGS-016** — deployed Worker binding inventory contains Admin and Google secret-text names only; no Owner-specific secret binding name; production Owner guard remains empty.
+- **G0-PUBLIC-CAPTURE-016** — attempted current 390×844 public screenshot through Cloudflare Browser Rendering. API returned 429 and requested 5,551 seconds before retry. No screenshot was returned; existing baseline retained; this is not a site health result.
+
+### Files updated on existing audit branch
+- `docs/gate0/GATE0_BASELINE.md`
+- `docs/gate0/PUBLIC_BASELINE.md`
+- `docs/gate0/API_INVENTORY.md`
+- `docs/gate0/DATABASE_LEDGER_MAP.md`
+- `docs/gate0/AUTH_ISOLATION_AUDIT.md`
+- `docs/gate0/GATE0_DECISION.md`
+- `docs/gate0/RUN_PROGRESS.md`
+- `docs/gate0/EXECUTION_PROGRESS.md`
+
+### Tests / acceptance
+- Archive integrity: PASS; manifest: 64/64 PASS.
+- Production SQL: SELECT-only; rows_written=0; changed_db=false.
+- Observability: dry aggregate-only; no raw event, request body, cookie, IP or user identity retrieval.
+- PR #40 CI #534 remains candidate QA evidence: 396/396 passed; deployment job skipped.
+- Gate 0: NO-GO.
+
+### Change boundary
+Public pages: unchanged. Auth pages: unchanged. Production Worker: unchanged. Production D1 schema/data: unchanged. Balances, ledger, positions, rounds, settlements, users, sessions and secrets: unchanged.
+
+### Next exact task
+Continue Gate 0 without retrying Browser Rendering before its 5,551-second rate-limit window expires. Reconcile remaining public baseline evidence and production Owner authority, while keeping external caller attribution BELUM DIKETAHUI unless direct client-owner evidence becomes available.
