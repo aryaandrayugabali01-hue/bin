@@ -974,3 +974,13 @@ Verified the complete audit branch tree: no `baseline/` directory or production 
 - Together with the prior Terms verification, live HTTP 200 is now confirmed for `/`, `/privacy-policy`, and `/terms-of-service`. The source aliases `/privacy` and `/terms`, `/index.html`, MOU, manifest, favicon, static assets and Admin/Owner shells remain unverified.
 - Reconciled the top-level route/screenshot/acceptance tables in `PUBLIC_BASELINE.md`; updated `GATE0_DECISION.md` and `QA_RELEASE_BASELINE.md` to remove the obsolete “Terms mobile retry still rate-limited” status.
 - Public/auth source and production resources remain unchanged.
+
+
+### Addendum — remaining public page/shell route smoke — 2026-12-11T15:37:07+07:00
+
+- Live Browser Rendering GETs returned HTTP 200 for `/index.html`, `/privacy`, `/terms`, `/manifest.webmanifest`, `/admin/login`, `/owner/login`, `/admin`, and `/owner`. The legal aliases match the canonical titles/HTML lengths. Admin/Owner routes return the shared `Biner | BINER` shell only; no credentials were submitted and no protected data was accessed.
+- `/favicon.svg` resolved to the image with final HTTP 200; current main source explicitly returns a 301 redirect to `/brand/biner-favicon.webp`. Browser Rendering exposed only final status.
+- Current main static asset maps were corrected and inventoried: 5 brand, 6 core coin, 11 extra/hero/run-block routes (22 total), with exact source blob SHAs in `PUBLIC_BASELINE.md`. Asset-by-asset live HTTP status remains BELUM DIKETAHUI.
+- Read-only CI run #48713586013 provides HTTP 200 + JSON content-type evidence for `GET /api/health`, `GET /api/config`, and `GET /api/market`.
+- Updated `PUBLIC_BASELINE.md`, `GATE0_DECISION.md`, `QA_RELEASE_BASELINE.md`, and `GATE0_BASELINE.md` to reflect the expanded route evidence. Public/auth source remains unchanged.
+- Remaining public gaps: positive MOU bearer-link flow (production `mou_documents` is empty), MOU signing POST, Dipay callback, per-asset HTTP checks, and authenticated Admin/Owner smoke.
