@@ -72,7 +72,7 @@ These routes share the SPA HTML shell but are not part of the approved public ma
 
 ### 2.5 Visual capture
 
-The source and runtime route smoke-test baseline is recorded in this PR. Browser screenshot captures are an additional artifact, not a substitute for the runtime smoke tests. No screenshot is represented as captured in this document until the corresponding file, viewport, and SHA-256 are committed under `baseline/public/`.
+The source and runtime route smoke-test baseline is recorded in this PR. A real production Browser Rendering capture is stored at `baseline/public/home-390.jpeg` (390 × 844 CSS px, mobile emulation, full page, JPEG quality 60; 88,612 bytes; Git blob SHA `9fe28addc6b615b345f66fbd78b85b8334cfbb10`). It is a visual reference for the public home route at capture time, not a golden pixel-test fixture. Legal-page captures and 360/430/desktop viewport captures remain pending. Browser screenshot evidence supplements, not replaces, runtime route smoke tests.
 
 ## 3. Frontend route and page dependency map
 
