@@ -610,3 +610,13 @@ The CI script restored the exported SQL into an isolated in-memory SQLite databa
 - PR #37's only failed test is `tests/koin-runtime-sqlite.test.mjs:182`: it expects MENANG immediately from the create-round response. Source serialization deliberately returns `null` for terminal `outcome` while the round is ACTIVE and persists a separate `planned_outcome`. The test must be corrected to assert null before due time, then MENANG after successful settlement. This explains the 1/329 failure; it does not establish a recovery-engine defect.
 - PR #37 remains unaccepted because CI is red and the branch is based on an older main SHA. No changes were made to that functional candidate during Gate 0.
 - A current D1 Time Travel bookmark was observed via GET. Restore remains untested; bookmark availability is not restore verification.
+
+## Run 10 — CI, release and candidate review refresh
+
+- Current main remains 1f05f2d08072441ac14f5890cfcab4c39efcd66b, a documentation-only commit. The deployed source commit remains e11a6a5e5370b452828a695d638af722f05c9adf; main src/index.js and src/ui.js blobs exactly match that deployed commit.
+- Main CI/deployment run #432 previously completed successfully for e11a6a5e5370b452828a695d638af722f05c9adf; active Worker v65 remains 100% traffic.
+- PR #37 candidate CI #493 remains failed: 329 tests, 328 passed, 1 failed at tests/koin-runtime-sqlite.test.mjs:182. The assertion expects a terminal outcome before the round is due. Candidate review also has four unresolved P2 threads for due-round scan capacity, reconciliation visibility, obsolete FAQ copy, and maximum-win headroom; see OUTCOME_ADMIN_AUDIT.md.
+- PR #32 Owner bootstrap correction run #426 passed 390/390 in its recorded CI, but PR #32 remains draft, is based on db34a2608b48de7ac52a9d8d8c442a1dfd12feb1 rather than current main, and its production-required Owner secrets are absent. Passing isolated tests does not establish production Owner readiness.
+- Current D1 Time Travel bookmark is readable, but remote/isolated restore remains untested. The prior local export/restore-to-SQLite CI assertion is not a remote restore drill. Worker v64 is listed as a previous version; no rollback drill was run.
+- Local npm run check / npm test were not run in this execution because the runtime cannot resolve github.com for a read-only clone. GitHub connector source/CI evidence was used instead. No test result is inferred from the failed clone attempt.
+- No production deployment, migration, D1 write, restore, Worker rollback, secret mutation, user provisioning, or balance/ledger/round/settlement change occurred.
