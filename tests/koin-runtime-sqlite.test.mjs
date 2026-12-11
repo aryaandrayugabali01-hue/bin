@@ -119,7 +119,7 @@ test('Koin runtime preserves provisioning, idempotency, snapshots, batch quota, 
 
   // Active Member provisioning is zero-value and automatic, including Members activated later.
   assert.deepEqual(
-    DB.sqlite.prepare("SELECT user_id,available_units,reserved_units FROM koin_wallets ORDER BY user_id").all(),
+    DB.sqlite.prepare("SELECT user_id,available_units,reserved_units FROM koin_wallets ORDER BY user_id").all().map(row => ({ ...row })),
     [
       { user_id:'member-a', available_units:0, reserved_units:0 },
       { user_id:'member-b', available_units:0, reserved_units:0 }
