@@ -1,7 +1,7 @@
 # Rancangan Teknis BINER Member v1.1
 ## Provisioning Koin, saldo, reservation, ledger, dan recovery
 
-**Status:** rancangan teknis berbasis audit source dan skema D1 aktual.  
+**Status:** DRAFT proposal teknis berbasis audit source dan skema D1 aktual; seluruh schema, unit Koin, route, timing outcome, dan recovery trigger baru tetap non-final sampai cocok dengan ZIP final dan acceptance Gate 0.  
 **Acuan produk:** paket BINER Member v1.1 ACUAN FINAL Gate 0, disahkan 11 Desember 2026.  
 **Baseline source:** branch qa/gate0-local-d1-migration-check, commit 5639bd278ec093d806cb0e0142267f6e1bcf39da.  
 **Target:** Worker biner, binding DB, database biner-db yang sudah ada.  
@@ -121,7 +121,7 @@ Angka 125000.00 Koin pada mockup adalah fixture QA, bukan saldo awal produksi. N
 
 ### 3.1 Satuan integer
 
-Gunakan satuan internal yang sama dengan helper existing, yaitu 100000000 unit untuk satu Koin. Presisi produk dua desimal berarti satu centi-Koin adalah 1000000 unit internal.
+**Proposal, belum dikunci:** kandidat satuan menggunakan 100000000 unit untuk satu Koin dan 1000000 unit untuk 0.01 Koin. ZIP final memberi contoh skala sumber 100 (12.697.500 menjadi 126975.00 Koin) dan secara eksplisit memerintahkan verifikasi satuan per sumber data. Karena itu pemetaan 1e8/1e6 pada tabel di bawah belum boleh dianggap kontrak Koin sebelum dibuktikan terhadap tipe/semantik field existing dan direkonsiliasi dengan contoh skala 100.
 
 | Nominal layar | Nilai integer wallet |
 |---:|---:|
@@ -661,7 +661,7 @@ Penting: migration tabel policy saja belum cukup untuk membuka POST round. Polic
 
 ## 13. Status rancangan dan Gate 0
 
-**Rancangan teknis provisioning, saldo, reservation, ledger, dan recovery: SELESAI.**
+**Draft proposal teknis: tersusun, tetapi belum disahkan sebagai kontrak implementasi.**
 
 **Gate 0 keseluruhan tetap NO-GO sampai implementasi dan bukti invariant selesai.** Skema Koin, endpoint, policy persistence, outcome engine, Cron, dan saldo produksi belum aktif pada baseline.
 
@@ -680,3 +680,21 @@ Urutan implementasi:
 - Cloudflare D1 SQL statements: https://developers.cloudflare.com/d1/sql-api/sql-statements/
 - Cloudflare D1 best practices: https://developers.cloudflare.com/d1/best-practices/query-d1/
 - Ketentuan produk: BINER Member v1.1 ACUAN FINAL Gate 0, README utama dan 02_KEPUTUSAN_PRODUK_FINAL.md.
+
+
+## 14. Audit kesesuaian dengan ZIP final — 2026-12-11
+
+Dokumen ini berada di bawah otoritas `README.md` pada paket `BINER_Member_v1.1_ACUAN_FINAL_Gate0`, SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`. Jika ada perbedaan, ZIP final berlaku. Item berikut adalah proposal teknis, bukan keputusan produk:
+
+1. **Unit Koin:** angka 1e8 per Koin/1e6 per centi-Koin belum disahkan. README dan kontrak data memberi contoh skala sumber 100 dan melarang konversi database secara membabi buta. Audit tipe dan semantik setiap kolom sumber harus selesai lebih dulu.
+2. **Alokasi awal:** 125000.00 Koin adalah fixture, bukan saldo produksi. Saldo provisioning 0.00 adalah default aman sementara, tetapi sumber grant, nominal, actor, dan otorisasi final tetap BELUM DIKETAHUI.
+3. **Outcome timing:** menyimpan outcome saat ronde diterima adalah proposal recovery. ZIP mengunci policy snapshot saat ronde diterima dan mewajibkan hasil server-side, tetapi timing final pemilihan outcome/faktor belum dinyatakan eksplisit. Jangan menganggap desain timing ini sudah disahkan.
+4. **Stale PROCESSING threshold:** 5 menit pada Bagian 9.3 adalah angka proposal. ZIP tidak menetapkan ambang waktu; nilai operasional harus dibuktikan/ditetapkan sebelum implementasi.
+5. **Cron:** jadwal satu menit pada Bagian 9.5 adalah proposal. ZIP mewajibkan pemulihan berdasarkan record server, tetapi tidak menetapkan interval Cron. Worker existing harus diperiksa dan jadwal tidak boleh diasumsikan.
+6. **Nama tabel, route dan migration:** `koin_accounts`, `koin_rounds`, `koin_reservations`, endpoint `/api/koin/*`, dan migration `0023` adalah rancangan kandidat. Kontrak data ZIP menyatakan nama tabel/field/route/payload bukan nama final dan harus diputuskan dari audit Tahap 0.
+7. **Wallet/ledger reuse:** penggunaan `wallets` asset KOIN dan `ledger` existing adalah kandidat satu sumber saldo, bukan keputusan final yang telah lolos dampak. Harus dibuktikan bahwa legacy wallet, exchange, deposit, withdrawal, UI, Admin dan consumer lain tidak dapat memperlakukan KOIN sebagai aset ekonomi atau menampilkan jalur transaksi yang dilarang.
+8. **Owner grant/reconciliation:** route Owner tidak dapat diaktifkan sampai provisioning dan role enforcement Owner terbukti. Baseline aktif belum menunjukkan Owner credential/bootstrap binding maupun owner_guard record.
+9. **Reservation dan ledger invariants:** perpindahan available/locked, event ledger, idempotency, dan state transition di dokumen ini adalah usulan implementasi yang harus diuji pada D1 lokal/QA. Belum ada tabel atau mutasi Koin production.
+10. **Cron/GET settlement:** pemicu Cron atau GET detail adalah opsi rancangan, bukan kontrak final. Kedua pemicu, jika dipakai, wajib memanggil satu settlement idempotent yang sama.
+
+Sampai semua item tersebut dibuktikan dan Gate 0 mendapat GO, dokumen ini hanya bahan desain untuk tahap setelah Gate 0. Tidak ada migration, provisioning, saldo, ledger, round, outcome atau Worker production yang diubah oleh dokumen ini.
