@@ -54,7 +54,7 @@ test('Member refresh loads Koin summary, rounds and account state independently 
 test('Legacy deposit, withdrawal, exchange, wallet and trading endpoints fail closed for Members', () => {
   assert.match(worker,/LEGACY_MEMBER_API_RETIRED/);
   assert.match(worker,/LEGACY_PAYMENT_API_RETIRED/);
-  assert.match(worker,/path === '\/api\/wallet'.*'\/api\/transactions'.*'\/api\/deposits'.*'\/api\/withdrawals'/s);
+  for(const path of ['/api/wallet','/api/transactions','/api/deposits','/api/withdrawals','/api/exchange','/api/trading/open']) assert.ok(worker.includes("'"+path+"'"),'legacy route missing '+path);
   assert.match(worker,/path === '\/api\/dipay\/callback'.*410/);
   assert.match(ui,/legacyMap=\{trade:'arena','legacy-trade':'arena',transactions:'results',deposit:'profile',withdraw:'profile',exchange:'profile'\}/);
 });
@@ -87,8 +87,8 @@ test('Koin policy snapshots, reservations and settlement are persisted by server
 test('MOU and public landing resources remain part of the authenticated and public application', () => {
   assert.ok(ui.includes('PUBLIC_HEADER_HTML'));
   assert.ok(ui.includes('PUBLIC_FOOTER_HTML'));
-  assert.ok(ui.includes('/privacy'));
-  assert.ok(ui.includes('/terms'));
+  assert.ok(worker.includes("pagePath === '/privacy'"));
+  assert.ok(worker.includes("pagePath === '/terms'"));
   assert.ok(ui.includes('admin-mou-form'));
   assert.ok(worker.includes('/api/public/mous/'));
 });
