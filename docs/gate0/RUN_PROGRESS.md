@@ -1553,3 +1553,18 @@ Public/auth pages: unchanged. Production Worker/version/traffic: unchanged. Prod
 
 - Reconciled the latest Gate 0 matrix public row to the persisted evidence: active-v65 38-URL/22-asset smoke and Chrome 152/DPR 1 screenshots are present; historical approved-release visual diff, authenticated Admin/Owner session proof, and production positive-MOU flow remain unverified. The synthetic positive-MOU regression is separately proven by PR #40 CI #495.
 - Latest decision-document correction commit: `e60619cf0ab9efee91a6cc12c34929e3fbd0d54f`. Overall Gate 0 remains NO-GO due the independent Owner, external-consumer, API contract, Koin/market, and operational recovery blockers.
+
+## Run 15 — 2026-12-12T04:39:32+07:00
+
+### Task ledger
+
+- **G0-PACKAGE-VERIFY-015** — reopened the exact Library ZIP; recomputed SHA-256; `unzip -t`; verified all 64 manifest payload sizes/hashes. Result: PASS.
+- **G0-CF-WORKER-D1-015** — refreshed Cloudflare Worker architecture, active deployment/version traffic, settings names/types, D1 schema/migration ledger and aggregate row counts. Result: evidence captured; production remains unchanged.
+- **G0-API-ADMIN-TARGET-ROLE-015** — re-read current-main and PR #40 wallet-adjust handlers plus the new synthetic SQLite regression file. Result: candidate target-role guard and atomic role recheck are proven; current main remains vulnerable until PR accepted.
+- **G0-CI-PR40-015** — inspected GitHub Actions run #534 job steps and logs. Result: `npm run check && npm test`, 396/396 passed; local D1 migration/export/isolated SQLite restore passed; production deploy job skipped.
+- **G0-MARKET-REFERENCE-015** — inspected current-main `src/market-data.js` and Koin Arena section in `src/ui.js`. Result: required XAU/USD, EUR/USD and 30m unsupported by legacy provider; Koin UI remains static placeholder and does not call live market API.
+- **Files updated on this branch:** `GATE0_BASELINE.md`, `API_INVENTORY.md`, `AUTH_ISOLATION_AUDIT.md`, `DATABASE_LEDGER_MAP.md`, `MARKET_REFERENCE_AUDIT.md`, `QA_RELEASE_BASELINE.md`, `GATE0_DECISION.md`, `RUN_PROGRESS.md`, `EXECUTION_PROGRESS.md`.
+- **Audit branch pre-write HEAD:** `caf150ad835dad9b1bdf33b1110711286df5c716`; **main:** `1f05f2d08072441ac14f5890cfcab4c39efcd66b`.
+- **Blockers:** PR #40 remains draft/unmerged; Owner credential/bootstrap authority and production Owner identity remain BELUM DIKETAHUI; Koin API/schema/outcome absent; external consumer inventory, historical public pixel comparison, remote D1 restore and Worker rollback drills incomplete.
+- **Production impact:** no public/auth page, Worker version/traffic, D1 schema/data, balance, ledger, round, settlement, user, session or secret changed. All D1 SQL was SELECT-only; `rows_written=0`, `changed_db=false`.
+- **Next exact task:** finish remaining endpoint response/error/retry inventory and public-baseline historical comparison; continue Owner bootstrap readiness evidence without creating production credentials or accounts.
