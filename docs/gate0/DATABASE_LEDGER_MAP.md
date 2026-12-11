@@ -517,3 +517,15 @@ Capture: 2026-12-11T16:23:50Z–2026-12-11T16:25:35.666Z (UTC; 23:23:50–23:25:
 - Legacy `wallets`: 18 rows across BTC, ETH, HT, IDR, TEST and USDT (3 rows per asset); all available and locked aggregate units are zero. `ledger`, `positions`, `deposit_requests`, `withdrawal_requests`, `exchange_trades`, and `user_notifications` each returned zero rows.
 - Successful query metadata consistently reported `rows_written=0`, `changes=0`, `changed_db=false`; database size remained 319,488 bytes. A current D1 Time Travel bookmark is available, but no restore was executed. No DDL/DML, migration, provisioning, or production restore was performed.
 - The 19-table/22-migration production schema still has no Koin account, Koin ledger, reservation, round, winrate-policy, batch, or settlement-recovery persistence.
+
+## Run 15 — live production D1 schema and row-count refresh (2026-12-12T04:39:32+07:00)
+
+Cloudflare D1 API was called using SELECT statements only against existing database `biner-db` (UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`).
+
+- `sqlite_master`: 19 application/migration tables plus Cloudflare internal `_cf_KV`; no Koin account, Koin ledger, reservation, round, policy, batch, outcome or recovery table.
+- `d1_migrations`: 22 rows; latest `0022_dipay_qris_invoices.sql`, applied `2026-12-09 03:28:10`.
+- Role aggregate: 1 ACTIVE `admin`, 3 ACTIVE `user`; `owner_guard` has 0 rows.
+- Counts: `wallets=18`; `ledger=0`; `positions=0`; `deposit_requests=0`; `withdrawal_requests=0`; `exchange_trades=0`; `user_notifications=0`.
+- Confirmed legacy model: `wallets.available_units` and `locked_units` are materialized integer fields keyed by `(user_id,asset)`; `ledger` stores integer available/locked deltas and unique `(user_id,idempotency_key)`. Production ledger is empty, so no live aggregate reconciliation sample exists.
+- All successful queries report `rows_written=0`, `changes=0`, `changed_db=false`; database size remains 319,488 bytes. No DDL/DML, migration, provisioning, restore or seed was executed.
+- Decision remains NO-GO for Koin schema/ledger/provisioning: actual production schema is legacy asset-wallet/trading only and cannot establish Koin source-of-truth or settlement semantics.
