@@ -554,7 +554,7 @@ export async function handleKoinApi(request,env,user,path,method){
  if(path.startsWith('/api/owner/koin/'))return await ownerRoutes(request,env,user,path,method);
  if(!path.startsWith('/api/koin/'))return null;
  if(user.role!=='user')return fail('Endpoint Koin Member hanya untuk akun pemain.',403,'KOIN_MEMBER_ROLE_REQUIRED');
- if(path==='/api/koin/summary'&&method==='GET')return json(await summary(env,user));
+ if(path==='/api/koin/summary'&&method==='GET')return await summary(env,user);
  if(path==='/api/koin/rounds'&&method==='GET')return await listRounds(env,user.id,url);
  if(path==='/api/koin/rounds'&&method==='POST'){try{return await createRound(request,env,user)}catch(e){return fail(e.message||'Ronde belum dapat dibuat.',e.status||500,e.code||'KOIN_ROUND_FAILED')}}
  const detail=path.match(/^\/api\/koin\/rounds\/([0-9a-f-]{36})$/i);
