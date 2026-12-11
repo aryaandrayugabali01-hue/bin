@@ -255,3 +255,8 @@ Gate 0 remains NO-GO. Next exact item: add isolated synthetic A/B ownership and 
 - Audit branch head: `c04e15fe0b176d9494287ad5032c03d9eceb631d`. A tree comparison against current `main` confirms the audit branch changes only the 12 `docs/gate0/*.md` deliverables; no source, tests, workflow, public/auth or application assets are changed on that branch.
 - Current `main` remains `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`. Production Worker deployment/version/traffic and D1 were not changed.
 - Gate 0 remains **NO-GO**. Passing QA fixtures and local migration validation do not create missing production Koin schema/API/outcome, do not prove live public HTTP/SHA-256, and do not replace backup/restore or rollback drills.
+
+
+## Screenshot SHA-256 closure — 2026-12-11T07:36:50+07:00
+
+Calculated cryptographic SHA-256 for the six public screenshots and three unauthenticated login-entry screenshots stored on PR #31. All decoded byte sizes matched the recorded capture sizes and Git blob IDs. Hashes are persisted in `PUBLIC_BASELINE.md`; screenshot-file hash requirement is now PASS for those nine files. Live HTTP status/header checks remain unverified: `curl` could not resolve either `biner.my.id` or `biner.premiumdigital-id.workers.dev` from this audit runtime. Legal desktop captures and full route/asset coverage remain open.
