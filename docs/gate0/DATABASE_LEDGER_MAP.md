@@ -243,3 +243,16 @@ Cloudflare D1 SQL queries were SELECT-only and returned no PII values. Applied m
 
 ### Koin implications
 Current schema cannot be treated as the final Koin ledger/reservation model: it has asset wallets, 8-decimal units, legacy trade positions, manual P/L settlement and no round/policy/snapshot/recovery tables. No migration or production data change was performed.
+
+
+## Fresh production D1 SELECT snapshot — 2026-12-11T12:56:50+07:00 (Asia/Jakarta; run start)
+
+Cloudflare D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, was queried directly. Inventory: 21 sqlite_master table objects; 18 application tables (`audit_logs`, `auth_attempts`, `auth_identities`, `deposit_requests`, `exchange_trades`, `idempotency_requests`, `invite_codes`, `ledger`, `mou_documents`, `owner_guard`, `positions`, `sessions`, `system_control`, `trade_open_rate_limits`, `user_notifications`, `users`, `wallets`, `withdrawal_requests`) plus `_cf_KV`, `d1_migrations` and `sqlite_sequence`.
+
+Applied migration history contains IDs 1–22, ending `0022_dipay_qris_invoices.sql`. Fresh aggregate SELECTs returned:
+- `users=4`; roles/status: 1 active Admin, 3 active Users, no Owner.
+- `wallets=18`; `ledger=0`; `positions=0`.
+- `deposit_requests=0`; `withdrawal_requests=0`; `exchange_trades=0`.
+- `idempotency_requests=0`; `user_notifications=0`; `owner_guard=0`.
+
+Every query reports `rows_written=0`, `changes=0`, `changed_db=false`, `size_after=319488`. No DDL/DML/migration was executed. D1 list endpoint `num_tables=0` disagrees with direct catalog inventory; meaning remains BELUM DIKETAHUI. Existing semantics remain: materialized `wallets`, separate immutable `ledger`, legacy 8-decimal units and `locked_units` reservation; no Koin-specific model.
