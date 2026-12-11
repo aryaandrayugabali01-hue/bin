@@ -251,3 +251,22 @@ Source: `src/index.js` blob `3404333204784e93bfa5aaba4bcc00dd12041dae`, dispatch
 - No active Worker route for Koin round create/active/history/balance/statistics/winrate policy/outcome settlement exists.
 - UI calls relative same-origin fetch with credentials. No CORS allow headers or explicit OPTIONS handler was found; external cross-origin browser API use is unproven.
 - Fourteen bounded source assertions passed 14/14. Static assertions are not authenticated endpoint/A-B runtime tests.
+
+
+## Member ownership contract and QA evidence refresh — 2026-12-11T07:28:58+07:00
+
+Current main Worker source blob SHA: `3404333204784e93bfa5aaba4bcc00dd12041dae`.
+
+- Session identity is resolved from the selected session cookie by token hash, joined through `sessions.user_id → users.id`, and returned only for an active account (`currentUser`, lines 239–256).
+- Member wallet reads call `walletRows(env,user.id)`; helper binds the session user ID to `wallets WHERE user_id=?` (lines 352–355, 1132–1134).
+- Member transaction history issues separate ledger, deposit, withdrawal, exchange and position queries, each with `WHERE user_id=?` bound to the same session-derived `user.id` (lines 1171–1176).
+- Member positions list filters by `user_id=user.id` (line 1399).
+- Profile and password changes use `user.id` from the authenticated session; client-supplied target IDs are not used for those Member mutations (lines 1111–1130).
+- MOU list/sign uses session user ownership, including conditional update on both document ID and owner ID (lines 1229–1255).
+- Notifications list and mutation similarly scope by session user ID (lines 1257–1286).
+
+A/B evidence is now being expanded in PR #31 through a synthetic two-account test fixture. The test covers wallet, transaction/ledger, positions, profile and MOU resource isolation. Check run `149636512875` was still in progress at this report timestamp. Existing notification A/B test remains the only confirmed A/B runtime test on main.
+
+The current UI's startup still references legacy wallet/transaction/position/notification APIs. The PR #31 baseline dependency test also asserts that the current Worker has legacy financial/trading routes and no Koin/Winrate endpoints. No create-round, active-round, Koin-balance, Koin-history, policy or outcome/settlement API exists in the current active source inspected here.
+
+Admin/Owner routes intentionally perform role-gated global monitoring or target-user operations (for example Admin wallet adjustment). Those are not Member self-service APIs; they require separate Admin/Owner authorization and audit review. Their production A/B negative-test matrix remains incomplete.
