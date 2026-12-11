@@ -376,3 +376,14 @@ Current main has no `/api/koin`, `/api/rounds`, `/api/admin/winrate`, policy, ba
 ## Auth lifecycle route details — 2026-12-11T05:45:56.225Z (2026-12-11 12:45:56 Asia/Jakarta)
 
 `POST /api/auth/register` creates an ACTIVE Member and legacy zero-wallet rows (asset list from `ASSETS`) in a D1 batch; no invite code validation is present. `POST /api/auth/login` authenticates by email/phone + password and issues a hashed 7-day session. `POST /api/profile/password` changes an authenticated user's password only; it requires the old password, invalidates that user's other sessions and reissues the current session. No forgot/reset route or recovery-token endpoint was found. Google OAuth start/callback is present; exact provisioning parity and external callback consumers remain BELUM DIKETAHUI. Final per-player Koin provisioning/allocation is not implemented and must follow the package's instruction to use the existing mechanism only after Gate 0.
+
+
+## Legacy cash/asset mutation endpoints — 2026-12-11T05:48:34.944Z (2026-12-11 12:48:34 Asia/Jakarta)
+
+Current main still exposes mutation-capable legacy routes that conflict with the locked non-cash Koin scope:
+- `POST /api/deposits` creates an IDR deposit request.
+- `POST /api/withdrawals` creates an IDR withdrawal request.
+- `POST /api/exchange` converts between legacy assets and updates `wallets` + `ledger`.
+- `POST /api/dipay/invoices`, `GET /api/dipay/invoices/:id/status`, and `POST /api/dipay/callback` implement QRIS invoice/status/webhook processing.
+- Admin routes review/approve/reject deposit and withdrawal requests; Owner routes inspect proof and settlement state.
+Active Worker v64 secret names do not include `DIPAY_API_KEY` or `DIPAY_SANDBOX_API_KEY`; `dipayIntegrationStatus()` therefore resolves `NOT_CONFIGURED`, and invoice creation returns `DIPAY_CREDENTIALS_MISSING` (503). This does not disable the manual deposit/withdrawal or exchange handlers. Production aggregate counts for deposits, withdrawals and exchanges are 0; all wallets are zero. These routes remain mutation-capable legacy code and must be removed/disabled in the later functional phase before final release. No POST was issued and no production row changed.
