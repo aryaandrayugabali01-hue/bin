@@ -705,3 +705,29 @@ Their CI is not green: #33 has one failing Admin navigation test (381/382); #34 
 This adds a critical Gate 0 release blocker: there is no single tested, canonical Koin migration/API contract. The candidate branches cannot be treated as production-active and cannot be combined by applying all three migration 0023 files. The active main/production state remains at 22 migrations, latest 0022, with no Koin tables or outcome engine.
 
 **Decision remains NO-GO.** After Gate 0 evidence is complete, the implementation stage must consolidate one canonical schema/API from the final ZIP, resolve the documented candidate gaps, then pass full local D1 and regression CI before any release. No candidate PR was merged; no production schema, Worker, traffic, or data changed.
+
+## Consolidated decision refresh — 2026-12-11T17:29:07+07:00 (Asia/Jakarta)
+
+| Gate 0 area | Latest evidence | Status |
+|---|---|---|
+| 1. Identity | Exact ZIP SHA and all 64 manifest payload hashes verified; main `1f05f2d...`; Worker v65/100%; D1 UUID/binding and 22 migrations verified | PASS |
+| 2. Public baseline | Archived live GET smoke covers 16 routes, all HTTP 200; favicon redirects once; nine screenshot hashes remain stored. Smoke predates v65 and fresh v65 full-route/screenshot refresh is incomplete | PARTIAL |
+| 3. Frontend | Nine artboards and four-tab/drawer mapping are source-mapped; Koin data hooks and functional states remain incomplete | PARTIAL |
+| 4. API | Legacy public/auth/Member/Admin/Owner endpoints are mapped; no Koin API on main; external consumers and full live request/response/error matrix remain incomplete | PARTIAL |
+| 5. DB/ledger | Current production D1 schema, migration history and aggregate rows verified by SELECT; 18 legacy tables, zero Koin tables; no production writes | NO-GO for Koin functional phase |
+| 6. Outcome/Admin | No active Koin outcome or Winrate policy implementation on main; five incompatible migration 0023 proposals; PR #38 run #470 fails 3/388 UI assertions | NO-GO |
+| 7. Market | Legacy Binance/Kraken feeds do not satisfy the required Koin-only symbol/timeframe contract; direct XAU/USD, EUR/USD and 30m remain absent | NO-GO |
+| 8. Auth/isolation | Legacy session-backed ownership is mapped and synthetic tests exist; production Owner remains absent/unconfigured; full Koin A/B/tampering tests cannot pass until Koin resources exist | PARTIAL |
+| 9. QA/release | Main CI #432 passed 370/370 and deployed v65; PR #38 local migration/provisioning passed but tests 385/388; production rollback/restore drill remains unverified | PARTIAL |
+| 10. Final matrix | Multiple critical items remain unimplemented or unverified | NO-GO |
+
+### Critical blockers retained
+1. Production has no Koin account/ledger/reservation/round/policy/batch/outcome tables or API.
+2. Competing proposals #33/#34/#35/#37/#38 reuse migration number 0023 with different schemas; no canonical implementation is selected.
+3. Owner bootstrap/account readiness is not proven on production; no Owner row or `owner_guard` row exists. PR #32 remains separate non-production work.
+4. Public v65 full-route and fixed-viewport screenshot refresh remains incomplete; archived 16-route smoke predates v65.
+5. External API consumers, complete CORS/preflight and per-route response/error/retry matrix remain incomplete.
+6. Production D1 restore and Worker rollback drills remain untested.
+7. Required Koin symbol/timeframe reference contract and Koin A/B ownership/outcome recovery acceptance remain unimplemented.
+
+**Decision: GATE 0 NO-GO.** Continue Gate 0 evidence closure. No Koin round, outcome, balance, ledger, provisioning, schema migration, production data mutation or production deployment is authorized by the current evidence.

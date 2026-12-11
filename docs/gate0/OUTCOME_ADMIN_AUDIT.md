@@ -148,3 +148,11 @@ Verified source:
 - In `main` and production Worker v64: no active Koin outcome engine, no Admin Global/Per User policy, no batch resolver, no policy snapshot or Koin settlement.
 - In non-production branches: implementations exist, but none passes full CI and none is an accepted canonical source. Their schema/API differences and the conflicting migration 0023 are a critical release-design risk.
 - No branch was merged, no migration was applied to production, and no production Worker/D1 data was changed.
+
+## Implementation proposal and CI recheck — 2026-12-11T17:29:07+07:00
+
+- Active `main` and production D1 remain without Koin round/outcome/settlement or Admin Winrate policy endpoints/tables. This is verified absence on the deployed baseline, not an unknown implementation.
+- Five open proposals (#33, #34, #35, #37, #38) continue to define incompatible migration `0023` schemas. They are not on main and none is applied to production. No canonical schema is selected by Gate 0 evidence.
+- PR #38 is still draft. Its head is `b9575c768666fb94d149fe067396bb511c6ba9da`; latest observed Actions run #470 (run ID `48757417640`) failed at `npm run check && npm test`. The local migration step applied 23 migrations including its proposal `0023_koin_engine.sql` to isolated local D1; 26 commands completed and the provisioning/immutable-ledger check passed. No remote D1 migration was run.
+- The run's Node test summary is 388 total, 385 passed, 3 failed. Failures are in `tests/member-koin-ui.test.mjs`: (1) Arena still matches legacy financial simulator labels; (2) the preview lacks the required Admin-configured Winrate disclosure copy; (3) the expected disabled/aria-disabled confirmation state is absent. These are proposal-branch acceptance failures, not active-main behavior.
+- PR #38 production deploy job was skipped. This CI evidence does not authorize Koin implementation before Gate 0 GO.

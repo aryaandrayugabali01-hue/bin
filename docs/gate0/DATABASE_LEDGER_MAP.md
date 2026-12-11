@@ -372,3 +372,12 @@ Repository branch inspection found three different, unmerged migration files all
 - PR #35: `0023_koin_engine_winrate.sql` (blob `3c34e02fcd338e2c505d3e34cd9c9cb0ce82135d`), Koin tables `coin_accounts`, `coin_ledger`, `winrate_policy_versions`, `winrate_policy_audit`, `koin_batches`, `koin_rounds`, `coin_idempotency`.
 
 These are mutually incompatible migration contracts and all branches are unmerged. The production D1 remains at 22 applied migrations with latest `0022_dipay_qris_invoices.sql`; no Koin table or migration 0023 exists in production. No migration was run against production. The conflict is a release blocker and must be resolved into one final migration sequence only after Gate 0 GO.
+
+## Production D1 read-only reconciliation — 2026-12-11T17:29:07+07:00
+
+- Rechecked Cloudflare D1 metadata: `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, version `production`, file size `319488` bytes, metadata table count 19. Applied migration table confirms 22 migrations through `0022_dipay_qris_invoices.sql`.
+- Current catalog names 18 application tables: `audit_logs`, `auth_attempts`, `auth_identities`, `deposit_requests`, `exchange_trades`, `idempotency_requests`, `invite_codes`, `ledger`, `mou_documents`, `owner_guard`, `positions`, `sessions`, `system_control`, `trade_open_rate_limits`, `user_notifications`, `users`, `wallets`, `withdrawal_requests`; plus `d1_migrations`. Internal `_cf_KV` is visible in sqlite_master but is not an application table.
+- Corrected current wallet asset inventory from direct SQL: BTC, ETH, HT, IDR, TEST and USDT, three rows per asset (18 total). Every group has aggregate `available_units=0` and `locked_units=0`. Older audit text listing BNB/PAXG is stale for this snapshot.
+- Role/status aggregate: `admin / ACTIVE = 1`; `user / ACTIVE = 3`. `ledger=0`, `positions=0`, `deposit_requests=0`, `withdrawal_requests=0`, `exchange_trades=0`, `idempotency_requests=0`, `user_notifications=0`, `owner_guard=0`.
+- Production schema still has legacy materialized `wallets.available_units/locked_units` plus append-only legacy `ledger`; the current legacy app unit constant is 1e8. No Koin wallet/account, Koin ledger, reservation, round, policy or batch table exists on production.
+- Queries were individual SELECT statements only. All successful results reported `rows_written=0`, `changes=0`, `changed_db=false`; database size remained unchanged. No DDL/DML, migration, provisioning, backup restore or production mutation occurred.

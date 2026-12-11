@@ -623,3 +623,13 @@ Fresh unauthenticated Browser Rendering GET for `https://biner.my.id/owner` retu
 ## Public API smoke status evidence
 
 Read-only GitHub Actions probe `#48713586013` recorded HTTP 200 and JSON content type for `GET /api/health`, `GET /api/config`, and `GET /api/market`. This is reachability evidence only; it does not establish complete response schemas, CORS/preflight, external consumer attribution, or authenticated behavior. The public MOU signing POST and provider Dipay callback were not invoked.
+
+## Revalidated archived live HTTP smoke artifact — 2026-12-11T17:29:07+07:00
+
+- Downloaded the existing GitHub Actions artifact `biner-public-http-smoke-48713586013`, artifact ID `16487147310`, from run ID `48713586013` on branch `qa/gate0-local-d1-migration-check`, head `81f0b2817b06e65c951cbd7496e6364c9459ef5f`.
+- Capture timestamp: `2026-12-11T04:29:26Z` (11:29:26 WIB). The artifact contains 16 GET route checks; all have `curl_exit=0` and final HTTP status 200.
+- Routes: `/`, `/index.html`, `/privacy`, `/privacy-policy`, `/terms`, `/terms-of-service`, `/manifest.webmanifest`, `/favicon.svg`, `/?auth=login`, `/admin/login`, `/owner/login`, `/admin`, `/owner`, `/api/health`, `/api/config`, `/api/market`.
+- `/favicon.svg` resolves through one redirect to `/brand/biner-favicon.webp` (final HTTP 200, `image/webp`). HTML routes return `text/html`; API routes return `application/json`; manifest returns `application/manifest+json`.
+- Downloaded ZIP SHA-256: `af3f3e01ee47365be41bb2c040942080d6c9a372000f98e6ea202b9b83ae22e`. Extracted `public-http-smoke.txt` SHA-256: `1e6a2d3a9cfffa1e9c004f56b9da7b3c083ad2d0937a430d27695413bb3276d4`.
+- This smoke capture predates Worker v65 deployment at `2026-12-11T08:55:44Z`; it is valid historical live-route evidence, not a fresh all-route pass against v65. A fresh complete v65 screenshot/HTTP refresh remains incomplete. Current direct web inspection could not retrieve the domain in this execution.
+- Existing nine screenshot files and hashes remain the recorded baseline. No screenshot was regenerated or public/auth source modified in this run.

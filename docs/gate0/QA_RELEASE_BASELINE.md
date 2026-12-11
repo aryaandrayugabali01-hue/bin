@@ -467,3 +467,11 @@ Three open PRs now identified; none is merged or deployed:
 The three PRs all target the same main commit and use incompatible definitions for migration 0023. No PR is currently eligible for merge or deployment. The newest PR #35 is draft and still has 29 failing tests. The earlier PR #32 Owner-bootstrap repair remains open/draft with its separate 390/390 successful CI evidence; it does not resolve the Koin PR failures.
 
 No failing candidate CI run triggered production deployment. No production D1 migration or Worker version change occurred.
+
+## Latest QA evidence refresh — 2026-12-11T17:29:07+07:00
+
+- Main current head `1f05f2d08072441ac14f5890cfcab4c39efcd66b` is documentation-only. Worker v65 deployment was created at `2026-12-11T08:55:44.383269Z`; the deployment commit recorded in the prior verified workflow is `e11a6a5e5370b452828a695d638af722f05c9adf` (documentation-only). No deployment was run by this execution.
+- Existing production route smoke artifact from Actions run `48713586013`: 16 GET routes returned HTTP 200, one favicon redirect, all curl exit codes 0. Artifact SHA-256 `af3f3e01ee47365be41bb2c040942080d6c9a372000f98e6ea202b9b83ae22e`; extracted text SHA-256 `1e6a2d3a9cfffa1e9c004f56b9da7b3c083ad2d0937a430d27695413bb3276d4`. Capture predates v65, so it is not a fresh v65 smoke result.
+- PR #38 Actions run #470 / ID `48757417640`: source packing passed; dependencies installed; isolated local D1 migration including proposed `0023_koin_engine.sql` passed (26 commands); Koin provisioning and immutable-ledger assertion passed; `npm run check` passed because the chained test command executed; `npm test` failed 3 of 388 (385 pass). Failures are the three Koin UI assertions documented in `OUTCOME_ADMIN_AUDIT.md`. Production deploy job was skipped.
+- Current scripts remain `npm run check`, `npm test`, `npm run db:local`, `npm run db:remote`; no separate lint/typecheck script exists in `package.json`.
+- Worker rollback and production D1 restore drills remain unperformed. Existing local SQLite migration/export/restore evidence from earlier CI is not an operational production restore/rollback drill.

@@ -1034,3 +1034,42 @@ Verified the complete audit branch tree: no `baseline/` directory or production 
 1. Complete per-endpoint request/response/validation/error inventory for the remaining Member/Admin/Owner handlers and enumerate every repository consumer of those endpoints.
 2. Re-run the remaining public route checks and fixed-viewport screenshot capture on Worker v65 when Browser Rendering quota permits; retain the existing screenshots as the source baseline until then.
 3. Verify the D1 Time Travel restore procedure only against an isolated local/QA database, then update the Gate 0 decision matrix. Gate 0 remains NO-GO.
+
+## Execution #4 — 2026-12-11T17:29:07+07:00 (Asia/Jakarta)
+
+### Authoritative package reopened
+- Library path: `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`.
+- Original filename: `BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip`.
+- SHA-256: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad` (exact match).
+- ZIP integrity passed. Manifest lists 64 payload files; all 64 sizes and SHA-256 hashes verified; archive contains 65 entries including MANIFEST.json.
+- Root README, Master Plan, final product decisions, 11 December revision, Admin Winrate specification, Gate 0 checklist, data/API invariants, WBS, QA acceptance and public-baseline template were reopened. Root README remains highest authority; 99_ARSIP_NON_AKTIF excluded.
+
+### Identity and deployment evidence
+- Main: `1f05f2d08072441ac14f5890cfcab4c39efcd66b`; source blobs `src/index.js` `3404333204784e93bfa5aaba4bcc00dd12041dae`, `src/ui.js` `69928dc7dc539207d15e042b90d11c15574256d0`.
+- Audit branch before this run: `bea2fd777e3d650c90d7452766b2640d3557cb76`.
+- Worker `biner`: version 65, ID `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5`, deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`, 100% traffic; domain `biner.my.id`.
+- D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`; 22 applied migrations, 19 tables by Cloudflare metadata, 319,488 bytes.
+
+### Measurable work and evidence
+1. Verified the complete ZIP manifest: 64/64 payload files match declared byte lengths and SHA-256 digests.
+2. Rechecked Worker architecture and current D1 metadata/catalog through Cloudflare APIs.
+3. Re-ran individual production SELECT aggregates: 1 active Admin, 3 active Members; 18 wallet rows (BTC/ETH/HT/IDR/TEST/USDT, three each), all available/locked totals zero; ledger, positions, deposits, withdrawals, exchange, idempotency, notifications and owner_guard each zero. Every successful query reports `rows_written=0`, `changed_db=false`.
+4. Retrieved and hashed the existing public smoke artifact from Actions run `48713586013`: 16 GET routes, 16 final HTTP 200, favicon one redirect. ZIP SHA-256 `af3f3e01ee47365be41bb2c040942080d6c9a372000f98e6ea202b9b83ae22e`; extracted report SHA-256 `1e6a2d3a9cfffa1e9c004f56b9da7b3c083ad2d0937a430d27695413bb3276d4`. Capture predates Worker v65.
+5. Rechecked PR #38 run #470 / ID `48757417640`: local migration 0023 and Koin provisioning/immutable-ledger step passed; source check passed; Node tests 385/388 with 3 Koin UI assertion failures; production deploy job skipped.
+6. Compared `main...audit/gate0-v11`: 351 commits ahead, 2 behind; changed paths are Gate 0 documents and evidence only. No app source/tests/workflow/public/auth file changed in the audit branch.
+
+### Files updated on existing audit branch
+- `docs/gate0/GATE0_BASELINE.md`
+- `docs/gate0/PUBLIC_BASELINE.md`
+- `docs/gate0/DATABASE_LEDGER_MAP.md`
+- `docs/gate0/API_INVENTORY.md`
+- `docs/gate0/OUTCOME_ADMIN_AUDIT.md`
+- `docs/gate0/QA_RELEASE_BASELINE.md`
+- `docs/gate0/GATE0_DECISION.md`
+- `docs/gate0/RUN_PROGRESS.md`
+
+### Production safety boundary
+Public/auth pages: unchanged. Production Worker/version/traffic: unchanged. Production D1 schema/data: unchanged. Balances, ledger, rounds, settlements, users and sessions: unchanged. No DDL/DML, migration, provisioning, restore, rollback, deployment or secret-value read/write. D1 query metadata confirms `rows_written=0` and `changed_db=false`.
+
+### Decision and next exact item
+Gate 0 remains **NO-GO**. Next task: close the remaining source-level API matrix with exact per-route request/response/error and external-consumer evidence, then capture a complete fixed-viewport public baseline against Worker v65 and verify QA-only recovery/rollback procedures. Preserve unknowns as BELUM DIKETAHUI; do not begin Koin functional work before Gate 0 GO.

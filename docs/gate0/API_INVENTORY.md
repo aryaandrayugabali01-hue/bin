@@ -611,3 +611,11 @@ The following paths were found only in unmerged candidate PRs and are **not acti
 The three route contracts do not match one another. They also differ in migration table names and provisioning role. They must not be exposed as active API inventory or merged as separate feature slices. Canonical endpoint naming, Owner/Admin permission mapping, and session-derived ownership must be settled against the final ZIP and verified active auth architecture after Gate 0 GO.
 
 Production `main`/Worker v64 still expose the legacy API inventory already documented above; no candidate Koin route is deployed.
+
+## Source and release contract refresh — 2026-12-11T17:29:07+07:00
+
+- Current `main` head is `1f05f2d08072441ac14f5890cfcab4c39efcd66b`; it is a documentation-only checkpoint. Active source blobs remain `src/index.js` `3404333204784e93bfa5aaba4bcc00dd12041dae`, `src/ui.js` `69928dc7dc539207d15e042b90d11c15574256d0`, `src/market-data.js` `d6913319fcdf4268022f8ef6cee02b157f24fc43`, and `wrangler.jsonc` `e413ba3f6f7005e860617ee98336f97a177cdfd5`.
+- `wrangler.jsonc` binds only the existing D1 resource as `DB` → `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; main has no Koin API or persisted round/policy handler. The existing API inventory remains a source-level legacy route map, not a live authenticated request/response capture.
+- `package.json`: `check = node --check src/index.js && node --check src/ui.js`; `test = node --test tests/*.test.mjs`; `db:local` uses `wrangler d1 migrations apply biner-db --local`; `db:remote` targets remote D1 and is not used in Gate 0.
+- `.github/workflows/deploy.yml` runs source pack, install, check and tests on PR/main validation. Production deploy job condition is push or workflow_dispatch AND `refs/heads/main`; audit branch commits do not trigger production deployment.
+- External consumers beyond the indexed same-origin UI, Google OAuth, legacy Dipay callback, MOU links, market providers and FX-rate providers remain BELUM DIKETAHUI. No new authenticated route was invoked in this run.
