@@ -88,3 +88,24 @@ Exact current-source facts:
 | 30m | Absent | NOT IMPLEMENTED |
 
 Direct EUR/USD, direct XAU/USD, 30m candles, and full Koin UI loading/stale/disconnect/rate-limit/recovery verification remain open. No market provider or production source was changed.
+
+
+## Current source recheck against the locked Koin market reference — 2026-12-11T05:39:47.487Z (2026-12-11 12:39:47 Asia/Jakarta)
+
+Source blobs on current main: `src/market-data.js` = `d6913319fcdf4268022f8ef6cee02b157f24fc43`; `src/index.js` = `3404333204784e93bfa5aaba4bcc00dd12041dae`; `src/ui.js` = `69928dc7dc539207d15e042b90d11c15574256d0`.
+
+### Legacy provider implementation
+- Ticker snapshot provider order: Kraken (`api.kraken.com/0/public/Ticker`) -> Binance (`data-api.binance.vision` then `api.binance.com`, `/api/v3/ticker/24hr`) -> CoinGecko (`api.coingecko.com/api/v3/simple/price`). Ticker set is PAXG, BTC, ETH, BNB, SOL, XRP plus fixed USDT; it does not include EUR/USD or direct XAU/USD.
+- Detailed candles/order-book provider order: Binance first, Kraken fallback. Binance maps `GOLD`/`PAXG` to `PAXGUSDT`; Kraken maps GOLD/PAXG to `PAXGUSD`, BTC to XBTUSD, and ETH to ETHUSD. PAXG is a token proxy, not a direct XAU/USD instrument.
+- `TRADE_INTERVALS`: 1m, 5m, 15m, 1H, 4H, 1D, 1W, 1M. No 30m. Target 1H maps to provider `1h`.
+- Ticker fetch timeout 5s; chart/order-book fetch timeout 7s. Ticker cache TTL 5s and max stale 60s; per-symbol/interval chart cache TTL 5s and stale fallback up to 60s; chart cache maximum 48 items.
+- `updatedAt` is generated from Worker receipt/fetch time (`new Date(fetchedAt).toISOString()` / `new Date().toISOString()`), not a provider-supplied source timestamp. Ticker cache under 5s is returned fresh; provider failure can return cached data marked `stale:true` up to 60s; after that it returns 503 `MARKET_DATA_UNAVAILABLE`. Chart provider HTTP failures fall through to the next provider; there is no explicit Retry-After/backoff policy or per-provider rate-limit handling.
+- `/api/market` without symbol returns ticker snapshot; `/api/market?symbol=...&interval=...` returns detailed legacy chart/order-book data. For all-provider failure on default snapshot, endpoint returns 200 with `marketAvailable:false`; symbol-specific failures return 503.
+
+### Current Koin UI vs required reference
+- `memberKoinHomeView()` (`src/ui.js:4670+`) lists BTC/USDT, ETH/USDT and XAU/USD as placeholders; it does not load quotes. The picker includes BTC/USDT, ETH/USDT, XAU/USD and EUR/USD but labels each `Harga belum tersedia`.
+- `memberKoinArenaView()` shows a dashed static SVG placeholder and timeframe `<span>` labels 1m/5m/15m/30m/1H. They are not wired to a chart request or selection handler. The preview says market data is visual only and no request is sent.
+- Current Koin UI therefore has no provider mapping, quote timestamp, stale threshold, loading/missing/disconnect/rate-limit/error/reconnect behavior. Those states remain BELUM DIKETAHUI / not implemented for Koin.
+
+### Critical isolation conflict
+`src/index.js:1432-1468` calls `getLiveTradeMarketData(symbol,'1m')` when opening a legacy LONG/SHORT position and uses the returned market price to calculate margin, persist `entry_price`, and store provider/timestamp. This is legacy trade execution logic, not a visual-only Koin reference. It must not be reused by Koin; legacy trade routes must be isolated from the final Member path. No provider or production source was changed.
