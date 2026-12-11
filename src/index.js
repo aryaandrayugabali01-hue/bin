@@ -6,6 +6,7 @@ import { isTradeQuoteWithinTolerance } from './trade-quote.js';
 import { STATIC_ASSETS_CORE } from './static-assets-core.js';
 import { STATIC_ASSETS_EXTRA } from './static-assets-extra.js';
 import { STATIC_ASSETS_BRAND } from './static-assets-brand.js';
+import { handleKoinApi, settleDueKoinRounds } from './koin-engine.js';
 
 const ASSETS = ['USDT', 'IDR', 'BTC', 'ETH', 'HT', 'TEST'];
 const LEVERAGE_OPTIONS = Object.freeze([5, 10, 20, 40, 80, 160]);
@@ -1092,6 +1093,9 @@ if (path === '/api/auth/logout' && method === 'POST') {
   const sessionName = path.startsWith('/api/admin/') ? 'biner_admin_session' : path.startsWith('/api/owner/') ? 'biner_owner_session' : 'biner_session';
   const user = await requireUser(request, env, sessionName);
 
+  const koinApiResponse = await handleKoinApi(request, env, user, path, method);
+  if (koinApiResponse) return koinApiResponse;
+
   if (path === '/api/dipay/invoices' && method === 'POST') {
     try { return await dipayCreateInvoice(env, await readJson(request), user, request); }
     catch (error) { return fail(error.message || 'Gagal membuat tagihan QRIS Dipay.', Number(error.status) || 502, error.code || 'DIPAY_CREATE_FAILED'); }
@@ -2089,6 +2093,11 @@ export default {
       if (status >= 500) console.error('Biner request failure', error?.stack || error);
       return fail(status >= 500 ? 'Terjadi kesalahan server.' : error.message || 'Permintaan gagal.', status, error?.code || 'REQUEST_FAILED');
     }
+  },
+  async scheduled(controller, env, ctx) {
+    const recovery = settleDueKoinRounds(env);
+    if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(recovery);
+    else await recovery;
   }
 };
 

@@ -63,14 +63,19 @@ test('new audit records include request IP and Cloudflare location metadata', ()
   assert.match(ui, /x\.reviewerIp/);
 });
 
-test('real execution and real payouts remain disabled while Admin simulation controls stay preview-only', () => {
+test('Koin Admin policy is persisted server-side while real cash payouts remain disabled', () => {
   assert.match(worker, /realExecution:\s*false/);
   assert.match(ui, /tidak ada pencairan bank otomatis/i);
-  const panels = ui.slice(ui.indexOf('function adminStage1Panels(){'), ui.indexOf('async function adminView(){'));
-  assert.match(panels, /Kontrol winrate hanya untuk permainan Koin internal non-tunai/);
-  assert.match(panels, /Grafik referensi bukan penentu hasil ronde/);
-  assert.match(panels, /Simpan konfigurasi · belum aktif/);
-  assert.doesNotMatch(panels, /\bapi\s*\(/);
+  const panel = ui.slice(ui.indexOf('function adminWinratePanel(){'), ui.indexOf('function adminWinrateAnalyticsPanel(){'));
+  assert.match(panel, /Global menjadi kebijakan default/);
+  assert.match(panel, /Override Per User/);
+  assert.match(panel, /Simpan Policy Global/);
+  assert.match(panel, /Simpan Override Per User/);
+  assert.ok(ui.includes("api('/api/admin/winrate/global'"));
+  assert.ok(ui.includes("api('/api/admin/winrate/users/'"));
+  assert.match(worker, /handleKoinApi/);
+  assert.match(ui, /BACKEND D1/);
+  assert.doesNotMatch(panel, /Simpan konfigurasi · belum aktif|pratinjau saja/);
 });
 
 test('a frozen Admin or Owner control account cannot be reactivated by login', () => {
