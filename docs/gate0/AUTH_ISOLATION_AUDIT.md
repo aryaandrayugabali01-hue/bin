@@ -1,3 +1,13 @@
+## Current execution refresh — 2026-12-11
+
+- Member sessions are hashed before storage and resolved through the server session table; Member endpoints derive owner IDs from the resolved session user. Admin and Owner use separate cookies and role namespaces. PR #32 synthetic A/B tests cover wallet, transaction/ledger, deposit/withdrawal/exchange, positions, notifications, MOU, profile mutation, foreign resource IDs, and wrong-role access; CI #426 passed.
+- Main production still has the Owner bootstrap cookie-selection defect: `/api/owner/bootstrap` is routed through `biner_owner_session` before an Owner exists. PR #32 fixes this with Member-session authentication, active-user role restriction, one-time guard, atomic guard/role/audit/session batch, and a separate Owner cookie. PR #32 remains draft and undeployed.
+- Current production evidence: 4 users (1 Admin, 3 Member), zero Owner guard rows. Worker secret names do not include `BINER_BOOTSTRAP_KEY`, `OWNER_USERNAME`, or `OWNER_PASSWORD`. Therefore production Owner bootstrap/login remains unprovisioned; no secret values were read or changed.
+- Koin A/B isolation cannot be tested yet because Koin endpoints/tables are absent. Existing legacy isolation tests do not prove Koin ownership, Koin resource-ID tampering, or Admin policy target scoping.
+
+
+---
+
 # Authentication and Account Isolation Audit
 
 **Source:** `src/index.js`, current production D1 SELECT results, existing auth/role tests list.
