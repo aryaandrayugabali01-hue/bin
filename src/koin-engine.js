@@ -295,7 +295,7 @@ async function adminWinrate(request,env,user,path,method){
     const rows=await env.DB.prepare("SELECT u.id,u.display_name,u.phone,u.status,(SELECT p.target_winrate FROM koin_policies p WHERE p.scope='PER_USER' AND p.target_user_id=u.id ORDER BY p.version DESC LIMIT 1) AS override_winrate,(SELECT p.enabled FROM koin_policies p WHERE p.scope='PER_USER' AND p.target_user_id=u.id ORDER BY p.version DESC LIMIT 1) AS override_enabled,(SELECT p.version FROM koin_policies p WHERE p.scope='PER_USER' AND p.target_user_id=u.id ORDER BY p.version DESC LIMIT 1) AS override_version FROM users u WHERE u.role='user' AND (?='' OR u.id LIKE ? OR u.phone LIKE ? OR u.display_name LIKE ?) ORDER BY u.created_at DESC LIMIT 100").bind(q,like,like,like).all();
     return json({ok:true,users:rows.results||[]});
   }
-  const userMatch=path.match(/^\\/api\\/admin\\/winrate\\/users\\/([0-9a-f-]{36})$/i);
+  const userMatch=path.match(/^\/api\/admin\/winrate\/users\/([0-9a-f-]{36})$/i);
   if(userMatch&&method==='PUT'){
     const id=userMatch[1],target=await env.DB.prepare("SELECT id FROM users WHERE id=? AND role='user' AND status='ACTIVE' LIMIT 1").bind(id).first();
     if(!target)return fail('Akun pemain tidak ditemukan atau tidak aktif.',404,'TARGET_USER_NOT_FOUND');
@@ -350,13 +350,13 @@ async function memberKoin(request,env,user,path,method){
     const settled=Number(row?.settled||0),wins=Number(row?.wins||0);
     return json({ok:true,days,settled,wins,losses:Number(row?.losses||0),accuracy:settled?Number((wins/settled*100).toFixed(1)):null,averageNet:settled?centsValue(Math.trunc(Number(row.net_cents||0)/settled)):null});
   }
-  const detail=path.match(/^\\/api\\/koin\\/rounds\\/([0-9a-f-]{36})$/i);
+  const detail=path.match(/^\/api\/koin\/rounds\/([0-9a-f-]{36})$/i);
   if(detail&&method==='GET'){
     await reconcileDueRounds(env,user.id);
     const row=await env.DB.prepare('SELECT * FROM koin_rounds WHERE id=? AND user_id=? LIMIT 1').bind(detail[1],user.id).first();
     return row?json({ok:true,round:publicRound(row)}):fail('Ronde tidak ditemukan.',404,'ROUND_NOT_FOUND');
   }
-  const settle=path.match(/^\\/api\\/koin\\/rounds\\/([0-9a-f-]{36})\\/settle$/i);
+  const settle=path.match(/^\/api\/koin\/rounds\/([0-9a-f-]{36})\/settle$/i);
   if(settle&&method==='POST'){
     const row=await settleRound(env,user.id,settle[1]);
     return row?json({ok:true,round:publicRound(row),account:await accountSnapshot(env,user.id)}):fail('Ronde tidak ditemukan.',404,'ROUND_NOT_FOUND');
