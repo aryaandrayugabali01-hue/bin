@@ -2,6 +2,7 @@
 // Deliberately isolated from legacy cash/asset wallets and the legacy trading ledger.
 const JSON_HEADERS = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
 const MAX_SAFE_CENTS = Number.MAX_SAFE_INTEGER;
+const MAX_SAFE_STAKE_CENTS = Number((BigInt(MAX_SAFE_CENTS) * 10000n) / 19500n);
 
 function reply(payload, status = 200) {
   return new Response(JSON.stringify(payload), { status, headers: JSON_HEADERS });
@@ -81,8 +82,13 @@ function batchAssignments(winrateBp, batchSize) {
 function payoutForWin(stakeCents, factorBp) {
   if (!Number.isSafeInteger(stakeCents) || stakeCents <= 0) throw new Error('Modal Koin tidak valid.');
   if (![8900,9000,9100,9200,9300,9400,9500].includes(factorBp)) throw new Error('Faktor kemenangan tidak valid.');
-  const netWin = Math.ceil(stakeCents * factorBp / 10000);
-  return { netWinCents: netWin, payoutCents: stakeCents + netWin };
+  const stake = BigInt(stakeCents);
+  const netWin = (stake * BigInt(factorBp) + 9999n) / 10000n;
+  const payout = stake + netWin;
+  if (netWin > BigInt(MAX_SAFE_CENTS) || payout > BigInt(MAX_SAFE_CENTS)) {
+    throw new Error('Total hadiah Koin melebihi batas presisi integer yang aman.');
+  }
+  return { netWinCents: Number(netWin), payoutCents: Number(payout) };
 }
 function factorForWin() {
   return 8900 + randomInt(7) * 100;
@@ -265,6 +271,7 @@ async function createRound(db, user, body, request, at) {
   const key = String(request.headers.get('Idempotency-Key') || '').trim();
   if (key.length < 16 || key.length > 128) return problem('Idempotency-Key wajib berisi 16–128 karakter.', 400, 'IDEMPOTENCY_KEY_REQUIRED');
   const stakeCents = parseKoinCents(body.stake ?? body.amount);
+  if (stakeCents > MAX_SAFE_STAKE_CENTS) return problem('Modal Koin melebihi batas perhitungan hadiah yang aman.', 400, 'KOIN_STAKE_LIMIT_EXCEEDED');
   const durationSeconds = Number(body.durationSeconds);
   if (!Number.isSafeInteger(durationSeconds) || durationSeconds < 1 || durationSeconds > 2147483647) return problem('Durasi ronde harus berupa bilangan detik positif.', 400, 'INVALID_ROUND_DURATION');
   const symbol = String(body.symbol || '').trim().toUpperCase();
