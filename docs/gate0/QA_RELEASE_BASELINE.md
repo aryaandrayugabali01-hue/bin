@@ -669,3 +669,10 @@ The CI script restored the exported SQL into an isolated in-memory SQLite databa
 - The two new public MOU tests passed: positive capability-link signing with audit persistence and single-use behavior after SIGNED. The invalid-signature no-write test is also in the suite and passed.
 - Local D1 export restored to isolated SQLite: 19 tables, 22 migrations, 0 foreign-key violations. Deploy-existing-Worker job was skipped. PR #40 remains draft/unmerged; this is not production Owner readiness.
 - No production Worker, D1, MOU record, account, secret, public/auth page or user data was changed.
+
+## Run 13 — CI and recovery capability refresh (2026-12-12T02:26:50+07:00)
+
+- PR #40 head `c8ef8826cbdbabc9e05bddbb6815596c157b6bf9`, base current main `1f05f2d08072441ac14f5890cfcab4c39efcd66b`, remains draft/open/unmerged. GitHub Actions run #495 (`48848508488`) completed successfully: validation job passed; local D1 migration, export/restore into isolated SQLite and regression suite passed (393/393); Worker deployment job was **skipped**.
+- Cloudflare lists Worker version 65 at 100% traffic and prior version 64 as an available historical version. This establishes a prior version record, not a rehearsed rollback.
+- D1 Time Travel returned a current bookmark. This establishes bookmark availability only; no restore drill was performed against production or a remote QA database. Local SQLite restore evidence does not substitute for a Cloudflare D1 restore drill.
+- No production Worker deployment, D1 restore, rollback, migration, or data mutation was performed.
