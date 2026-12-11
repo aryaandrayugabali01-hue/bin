@@ -59,8 +59,8 @@ The scoped decision addendum is recorded as `docs/BINER_KOIN_ENGINE_ADDENDUM_202
 |---|---|---|
 | Persistent execution workflow | DONE | Commit `e11a6a5e5370b452828a695d638af722f05c9adf`; five files verified on main; GitHub Actions run #432 validation and Worker deployment succeeded. |
 | Gate 0 baseline and dependency map | IN PROGRESS | Initial live/source map recorded in `docs/GATE0_DEPENDENCY_MAP_2026-12-11.md` (branch commit `fab09358f5ab40109dcde8536a45cbedbc74abd4`). Public live HTTP/screenshot, full resource A/B tests, restore/rollback drill, and remaining security acceptance are still open. |
-| Koin valuation and Admin manual credit specification | DONE FOR DOCUMENTATION | Addendum `docs/BINER_KOIN_ENGINE_ADDENDUM_2026-12-11.md` committed on work branch; implementation and acceptance tests not started. |
-| Koin provisioning, balance, reservation, ledger, recovery | NOT STARTED / NOT VERIFIED | Design and implement only on local D1 after mapping the existing identity and legacy ledger boundary; initial allocation amount/trigger remains **belum diketahui**. |
+| Koin valuation and Admin manual credit specification | DONE FOR DOCUMENTATION | Addendum `docs/BINER_KOIN_ENGINE_ADDENDUM_2026-12-11.md` committed and precision wording aligned with ROUND_UP to 0.01; implementation and acceptance tests not started. |
+| Koin backend technical design | DESIGN READY FOR IMPLEMENTATION REVIEW | `docs/KOIN_BACKEND_TECHNICAL_DESIGN_2026-12-11.md` (latest content commit `a1a016eab6b7233eb729bd758633c9ffb8f4ad84`); no migration or application code yet. |\n| Koin provisioning, balance, reservation, ledger, recovery | NOT STARTED / NOT VERIFIED | Implement only on local D1 after obtaining a local source checkout; initial allocation amount/trigger remains **belum diketahui**. |
 | Admin Winrate Global / Per User backend | NOT STARTED / NOT VERIFIED | Preview UI exists; no persisted policy resolver, scheduling, pause, quota allocator, immutable version snapshot, or Admin policy API found. |
 | Outcome engine and regression invariants | NOT STARTED / NOT VERIFIED | Implement server-authoritative MENANG/KALAH, independent payout factor, secure random selection, immutable snapshot, idempotent settlement, recovery, and A/B isolation tests. |
 | Public pages and authentication regression | IN PROGRESS | Source ownership/route map recorded. No live browser screenshots/HTTP smoke or full A/B ownership matrix were obtained in this session. Preserve public pages. |
@@ -75,7 +75,7 @@ Commands declared by package.json:
 - npm run db:local
 - npm run db:remote
 
-The commands were not run locally during this session because the repository source was reviewed through the GitHub connector and was not checked out into the runtime. The earlier GitHub Actions run #432 passed source packing, `npm run check`, `npm test`, and deployment for its specific documentation commit only. That result does not prove Koin backend invariants. The two new commits on `work/gate0-koin-engine-2026-12-11` update documentation only; no local test result or new production deployment is claimed.
+The commands were not run locally during this session because the repository source was reviewed through the GitHub connector and was not checked out into the runtime. A container `git ls-remote` attempt failed because `github.com` could not be resolved from the runtime; no repository checkout or local D1 instance could be created. The earlier GitHub Actions run #432 passed source packing, `npm run check`, `npm test`, and deployment for its specific documentation commit only. That result does not prove Koin backend invariants. The changes on `work/gate0-koin-engine-2026-12-11` are documentation only; no local test result or new production deployment is claimed.
 
 For schema work, verify the local D1 schema and migration history first. Remote migrations and production data mutations remain separately controlled operations.
 
@@ -102,3 +102,11 @@ For schema work, verify the local D1 schema and migration history first. Remote 
 | 2026-12-11 | Recorded Koin valuation and Admin manual-credit addendum | `docs/BINER_KOIN_ENGINE_ADDENDUM_2026-12-11.md`, commit `a465a4265850b2d11fecb3e1d905f32e848309de` on `work/gate0-koin-engine-2026-12-11` |
 | 2026-12-11 | Recorded current auth/API/D1 dependency map | `docs/GATE0_DEPENDENCY_MAP_2026-12-11.md`, commit `fab09358f5ab40109dcde8536a45cbedbc74abd4` on `work/gate0-koin-engine-2026-12-11` |
 | 2026-12-11 | Refreshed this operational checkpoint | Work branch only; documentation changes; no source code, migration, secret, production data, or deployment changes |
+
+
+## 10. Technical design update
+
+| Date | Change | Evidence |
+|---|---|---|
+| 2026-12-11 | Added detailed Koin backend technical design | `docs/KOIN_BACKEND_TECHNICAL_DESIGN_2026-12-11.md`; latest content commit `a1a016eab6b7233eb729bd758633c9ffb8f4ad84`; design ready for implementation review, not implemented |
+| 2026-12-11 | Corrected precision requirement in Admin credit addendum | `docs/BINER_KOIN_ENGINE_ADDENDUM_2026-12-11.md`; positive input is normalized ROUND_UP to 0.01 in line with package invariant |
