@@ -155,7 +155,8 @@ async function settleRound(env,userId,roundId,actorUserId=userId){
   const win=row.assigned_outcome==='MENANG';
   const payout=win?roundUpCents(Number(row.stake_cents)*Number(row.payout_factor_percent),100):0;
   const returned=win?Number(row.stake_cents)+payout:0;
-  const batch=await env.DB.batch([
+  let batch;
+  try{batch=await env.DB.batch([
     env.DB.prepare("UPDATE koin_rounds SET status='SETTLED',outcome=?,payout_cents=?,total_return_cents=?,settled_at=?,settlement_idempotency_key=? WHERE id=? AND user_id=? AND status='ACTIVE' AND ends_at<=? AND EXISTS(SELECT 1 FROM koin_accounts WHERE user_id=? AND reserved_cents>=?)")
       .bind(row.assigned_outcome,payout,returned,now,'round-settlement:'+roundId,roundId,userId,now,userId,row.stake_cents),
     env.DB.prepare('UPDATE koin_accounts SET reserved_cents=reserved_cents-?,available_cents=available_cents+?,version=version+1,updated_at=? WHERE user_id=? AND reserved_cents>=? AND changes()=1')
@@ -164,7 +165,7 @@ async function settleRound(env,userId,roundId,actorUserId=userId){
       .bind(uuid(),userId,win?'ROUND_WIN_SETTLEMENT':'ROUND_LOSS_SETTLEMENT',returned,-Number(row.stake_cents),roundId,'round-settlement:'+roundId,win?'Ronde MENANG: modal kembali dan nilai kemenangan dikreditkan.':'Ronde KALAH: seluruh modal dikonsumsi.',userId,roundId),
     env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) SELECT ?,?,'KOIN_ROUND_SETTLED','KOIN_ROUND',?,? WHERE EXISTS(SELECT 1 FROM koin_rounds WHERE id=? AND status='SETTLED')")
       .bind(uuid(),actorUserId,roundId,JSON.stringify({outcome:row.assigned_outcome,stakeCents:row.stake_cents,payoutCents:payout,totalReturnCents:returned,policyScope:row.policy_scope,policyVersion:row.policy_version}),roundId)
-  ]);
+  ]);}catch(error){const fresh=await env.DB.prepare('SELECT * FROM koin_rounds WHERE id=? AND user_id=? LIMIT 1').bind(roundId,userId).first();if(fresh?.status==='SETTLED')return fresh;throw error;}
   if(!(batch[0]?.meta?.changes>0)){
     const fresh=await env.DB.prepare('SELECT * FROM koin_rounds WHERE id=? AND user_id=? LIMIT 1').bind(roundId,userId).first();
     if(fresh?.status==='SETTLED')return fresh;
