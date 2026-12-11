@@ -239,3 +239,18 @@ Remaining blockers:
 - API-level tests cover ACTIVE, PENDING_SETTLEMENT, SETTLED and VOID_REFUNDED response shapes.
 - Latest tested code head: `3fd2d0b79e37f46bbac49201515be69c31c8f32a`.
 - GitHub Actions run `48879857660`, validation job succeeded: **402 passed, 0 failed**. Production deploy job skipped because this is a Pull Request.
+
+
+### 12.10 Expiry policy and final evidence immutability — latest checkpoint
+
+**Tested code head:** `80bd2ebdd5a916a0f1e39a0893ba7f5529774c9a`  
+**CI run:** `48880483551`, validation job `150320438108`: **405 passed / 0 failed**.  
+**Production deploy:** skipped (Pull Request event).
+
+Additional verified controls:
+- D1 terminal-resolution trigger now also locks expiry price ticks, quote timestamp/source, quote age, and settlement ledger reference, in addition to resolved policy/outcome/profit and resolver fields.
+- Local D1 tests attempt to rewrite terminal expiry evidence after `VOID_REFUNDED`; the update is rejected.
+- Policy resolution tests pass an explicit expiry timestamp to `findEffectivePolicy`. Active Per User policy overrides only target Winrate, inheriting Global distribution mode and batch size. Expired/absent Per User policy falls back to Global. Inactive Global policy returns disabled.
+- Batch Quota is still assigned by the legacy create-round path at opening and is **not** yet compliant. The old flow remains unreachable because `KOIN_ROUND_ENGINE_READY=false`.
+
+Remaining core blocker is the real settlement refactor: claim/lease and state transition, expiry-time policy selection, Batch Quota slot assignment inside the final atomic settlement transaction, Member+house win/loss/refund postings, and recovery. Existing quote provider/precision inputs remain unverified.
