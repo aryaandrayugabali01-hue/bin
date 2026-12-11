@@ -162,7 +162,7 @@ test('current backend still exposes legacy financial/trading routes and has no K
 
   assert.ok(index.includes("path === '/api/admin/trades/'") || index.includes("path.match(/^\\/api\\/admin\\/trades"));
   assert.ok(index.includes("path === '/api/owner/bootstrap'"));
-  assert.ok(index.includes("path === '/api/public/mous"));
+  assert.ok(index.includes('const publicMouSign = path.match'));
 });
 
 test('Owner login/bootstrap dependencies are explicit in source', () => {
