@@ -381,3 +381,9 @@ Only QA workflow on PR #31 and Gate 0 documentation on `audit/gate0-v11` changed
 ### Gate 0 decision and next exact work
 - Gate 0 remains **NO-GO**: production Owner configuration is absent; Koin schema/API/outcome engine is absent; full public HTTP/screenshot baseline, exhaustive A/B resource tampering tests, D1 restore verification and Worker rollback drill remain incomplete.
 - Next: verify CI run #48706344813 for the latest PR head. If green, retain PR #32 as a reviewed non-production fix pending secure Owner configuration; if red, inspect the failed test log and fix that exact regression. Then continue the remaining Gate 0 auth/ownership matrix and public/restore/rollback evidence.
+
+### CI completion update — PR #32 — 2026-12-11T10:27:00+07:00
+- Latest PR head `b67e0e40551e8824e398fcb1c48760fd35c3dbc2` completed [GitHub Actions run #48706344813](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48706344813) with validation **SUCCESS**.
+- `npm run check` passed; `npm test` passed **377/377**, 0 failures. The production deploy job was skipped as expected for a pull request.
+- The previous failure in run #48706220882 was traced to one stale source assertion in `tests/audit-context.test.mjs`; the assertion was updated to verify request-context serialization and the atomic audit SQL. The latest run confirms that regression is resolved.
+- PR #32 remains draft/open, not merged. The production Owner secrets are still absent and no Owner record exists; the code fix alone does not close Owner readiness or Gate 0.
