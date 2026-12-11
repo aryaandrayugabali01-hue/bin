@@ -274,3 +274,15 @@ This PR is a non-production remediation candidate. It does not close Owner readi
 ## PR #32 CI verification result — 2026-12-11T10:27+07:00
 
 Latest head `b67e0e40551e8824e398fcb1c48760fd35c3dbc2` completed GitHub Actions run [#48706344813](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48706344813) successfully. The validation job completed `npm run check && npm test`; test summary: **377 passed, 0 failed**. Production deploy job was skipped for the pull-request event. PR #32 remains draft/open, not merged. This verifies the candidate source/tests in CI, not the production Owner secret configuration or live bootstrap path.
+
+## Live Worker identity and role revalidation — 2026-12-11T11:29:29+07:00
+
+The exact GET /workers/scripts/biner/settings response exposes only binding metadata (names/types), and the dedicated GET /workers/scripts/biner/secrets response exposes secret names without values:
+- DB: D1 binding.
+- ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET: secret_text.
+- Plain-text Worker variable map: empty.
+- OWNER_USERNAME, OWNER_PASSWORD, BINER_BOOTSTRAP_KEY: absent from both binding and secret-name inventories.
+
+The active Worker version is 64, 921bb7a3-0e26-43e5-8f6b-85911d1364c7, at 100% traffic. D1 currently has one active Admin, three active Users, no Owner and zero owner_guard rows. Owner login/bootstrap readiness is therefore not configured or evidenced. No secret values, account records or sessions were exposed.
+
+PR #32 remains draft/open and unmerged. Its earlier source-fix head b67e0e40551e8824e398fcb1c48760fd35c3dbc2 passed CI run #48706344813, with 377/377 tests and production deploy skipped. The new Gate 0 regression file tests/gate0-extended-ownership.test.mjs was added at head c81de4bcbf59665c87920cb4b18c1994b7263b39; its CI result is pending at this report. It adds synthetic A/B transaction-source checks for deposits, withdrawals, exchanges, ledger and positions, plus 12 valid-session wrong-role checks across Admin/Owner route shapes. This is QA-fixture evidence only, not live production authentication evidence.
