@@ -306,3 +306,8 @@ Browser Rendering GET `/favicon.svg` followed the source redirect and returned f
 ## Hero asset live smoke — 2026-12-11T05:53:54.183Z (2026-12-11 12:53:54 Asia/Jakarta)
 
 `/hero/biner-landing-hero.svg` returned HTTP 200, `image/svg+xml`, `Cache-Control: public, max-age=86400`. This verifies the public hero asset route; remaining hero/run-block assets are still source-mapped but not individually live-tested.
+
+
+## Run Block asset live smoke — 2026-12-11T05:54:05.554Z (2026-12-11 12:54:05 Asia/Jakarta)
+
+`/run-block/assets/list.svg` returned HTTP 200, `image/svg+xml`, `Cache-Control: public, max-age=86400`. Representative live asset checks now cover brand WebP, coin SVG, hero SVG and Run Block SVG; remaining mapped assets have not been individually requested.
