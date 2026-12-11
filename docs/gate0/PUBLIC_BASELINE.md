@@ -137,3 +137,22 @@ Important evidence distinction:
 - Legal desktop captures, other public routes/assets, authenticated Member/Admin screens, screenshot SHA-256, and an actual same-viewport pixel-diff run remain open.
 
 These captures improve the visual baseline substantially. They do not close the public HTTP and cryptographic evidence requirements. No public/auth source was changed.
+
+
+## Verified screenshot SHA-256 — 2026-12-11T07:36:50+07:00
+
+Correction to the earlier note: screenshot SHA-256 values have now been calculated from the exact base64-decoded repository file bytes. Decoded byte sizes match the capture README, and Git blob IDs match the recorded files.
+
+| File | Bytes | SHA-256 |
+|---|---:|---|
+| `baseline/public/home-360.jpeg` | 85,356 | `a1d142fa16abb20699ca7de366ade669a5beafe734b93ec42ee7a3b0bee6fa01` |
+| `baseline/public/home-390.jpeg` | 88,612 | `5517c6757bcfd3b967cf3ac02ef580ff6d0aadb5198252dba5d8420506c704b7` |
+| `baseline/public/home-430.jpeg` | 94,860 | `d290f73b255daede2b4eec88bfa58d8519b19e9f65b9b62fe6ad0029b1ff4a40` |
+| `baseline/public/home-desktop-1440.jpeg` | 172,536 | `3359f09c6499dcc4ef0eb50e0e7ae28eb384d557ab551afe5b6845292011d3cc` |
+| `baseline/public/privacy-390.jpeg` | 250,221 | `58378dec7ab603aafcae8493cb3caaae8fe6cc0874f23118b69cf7f2e098cc70` |
+| `baseline/public/terms-390.jpeg` | 268,819 | `6c66db46d896c3d2d2cce75c4a2a9e5e5f4859a262dff47f9594ffb8161de295` |
+| `baseline/auth/user-login-390.jpeg` | 42,143 | `564ee6766800d7254a5b9e2f12dfc3c0b4662c822785ad5256b348a128b92fee` |
+| `baseline/auth/admin-login-390.jpeg` | 9,277 | `055af34549cf5a0ef7949cafce652f0d643f4c5b21126767053a82f823156e41` |
+| `baseline/auth/owner-login-390.jpeg` | 19,342 | `ca9384cdba1bcef16063b278201db18f272db59f5712c2e557719eaed07a4958` |
+
+SHA-256 is now verified for all nine stored captures. Remaining public-baseline gaps are live external HTTP status/header evidence, legal-page desktop captures, coverage of the remaining public routes/assets, and same-viewport before/after comparison after any future visual change.
