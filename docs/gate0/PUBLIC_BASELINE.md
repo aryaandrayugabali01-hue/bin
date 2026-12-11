@@ -425,3 +425,9 @@ A Node `fetch` probe from GitHub Actions returned HTTP 403 with Cloudflare `Just
 Diagnostic screenshot: `evidence/public/mou-not-found-browser-980x2121.jpeg`, 20,890 bytes, SHA-256 `e5f82ec21dfa5e4f6be85514ac28109fcfa6d9fdd4f3780369ba76a96a25c741`. The request asked for 390×844 mobile emulation, but the JSON error wrapper rendered at 980×2121 because it has no viewport meta; this is retained as a diagnostic capture, **not** a 390px visual baseline.
 
 PR #32's Node-based MOU test was removed after it reproduced the Cloudflare challenge rather than the application response. The subsequent CI run #48726702692 passed 389/389; the Browser Rendering result above is the valid browser-based negative-path evidence. Positive MOU rendering remains unverified because production contains zero MOU rows.
+
+## Fixed desktop Browser Rendering capture — 2026-12-11T06:14Z (13:14 Asia/Jakarta; Cloudflare Browser Rendering capture)
+
+A fresh desktop full-page capture of `https://biner.my.id/privacy` was generated through Cloudflare Browser Rendering with requested viewport 1440×1000 CSS px, `deviceScaleFactor=1`, desktop mode, and User-Agent `Chrome/131.0.0.0`. Actual JPEG dimensions are 1440×2570; bytes 304,209; SHA-256 `33a5f8d67611a0afc41490a6c118edf269b6a8f0639f407b7f739be9ac48e50a`. Evidence file: `evidence/public/privacy-desktop-1440.jpeg`.
+
+The requested User-Agent and DPR are recorded for reproducibility. The underlying Chromium build/version remains BELUM DIKETAHUI. This capture is the first desktop legal-page baseline with explicit DPR; terms desktop, a matching home desktop recapture and paired visual diff remain open.
