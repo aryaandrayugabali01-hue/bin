@@ -21,6 +21,7 @@ The repository default branch was inspected on 2026-12-11. The source snapshot b
 - HEAD: db34a2608b48de7ac52a9d8d8c442a1dfd12feb1
 - Recent commit subject: "Align Admin Winrate Control with Koin rounds"
 - Repository tree SHA: 28da23633f02dfec85e13280da9b3ef1253d1c1c
+- Workflow documentation commit now on main: e11a6a5e5370b452828a695d638af722f05c9adf (documentation-only; 5 paths; no application source or migration changes).
 - Main implementation paths: src/index.js and src/ui.js, with supporting source modules, migrations/, tests/, public/, scripts/, and .github/workflows/deploy.yml.
 - package.json provides source:pack, check, test, db:local, db:remote, dev, and deploy scripts.
 - The checked deployment workflow validates on push/PR to main and can deploy Worker biner on a main push when a supported Cloudflare token is configured.
@@ -40,7 +41,7 @@ Repository configuration names:
 
 The repository README dated 2026-12-09 claims that migrations through 0022_dipay_qris_invoices.sql are recorded as applied and that Worker biner is deployed. Those are documentation claims, not a fresh live D1 or Cloudflare verification in this checkpoint. Current production Worker version, traffic allocation, remote migration history, and latest CI run are **belum diketahui** and must be checked when a task depends on them.
 
-No production database, Worker, deployment, authentication, or payment operation was executed while this checkpoint was created.
+No remote D1 migration, production data mutation, authentication change, or payment operation was executed. The docs-only main push automatically triggered the repository's existing deployment workflow; GitHub Actions run #432 reported deployment success. Cloudflare's read-only deployment API confirms latest deployment 96b26110-9432-4d9d-915b-2e7193fd9c54, Worker version 50c0d0f0-2d1e-4e5f-8802-cfa307043fd5, 100% allocation, created 2026-12-11T08:55:44.383269Z.
 
 ## 4. Relevant product decisions carried forward
 
@@ -56,7 +57,7 @@ A companion specification was generated in the prior session as BINER_PELENGKAP_
 
 | Workstream | Status | Evidence / next action |
 |---|---|---|
-| Persistent execution workflow | IN PROGRESS | This commit adds AGENTS.md, execution workflow, baseline manifest, checkpoint, and README links. Verify all files on main after commit. |
+| Persistent execution workflow | DONE | Commit e11a6a5e5370b452828a695d638af722f05c9adf; five files verified on main; GitHub Actions run #432 validation and Worker deployment succeeded. |
 | Gate 0 baseline and dependency map | IN PROGRESS | Source and repository structure have only been sampled. Complete auth, public-page, legacy API, data ownership, Worker, and D1 dependency mapping from current code. |
 | Koin valuation and Admin manual credit specification | NOT STARTED in repository | Add the companion addendum and reconcile it against the active package. |
 | Koin provisioning, balance, reservation, ledger, recovery | NOT STARTED / NOT VERIFIED | Design against actual D1 tables, APIs, and migration history before modifying schema or routes. |
@@ -74,7 +75,7 @@ Commands declared by package.json:
 - npm run db:local
 - npm run db:remote
 
-These commands were not executed during checkpoint initialization. The latest GitHub Actions result and live deployment state were not verified. Do not record tests or deployment as passing until they are run and inspected.
+The commands were not run manually during checkpoint initialization. For the documentation commit e11a6a5e5370b452828a695d638af722f05c9adf, GitHub Actions run #432 completed successfully: source packing, npm run check, npm test, and deployment of the existing Worker all reported success. A read-only Cloudflare deployment query confirmed version 50c0d0f0-2d1e-4e5f-8802-cfa307043fd5 at 100%. This validates the repository pipeline and deployment for that commit only; it does not prove Gate 0 business invariants, D1 schema correctness, or Member backend functionality.
 
 For schema work, verify the local D1 schema and migration history first. Remote migrations and production data mutations remain separately controlled operations.
 
@@ -90,3 +91,4 @@ For schema work, verify the local D1 schema and migration history first. Remote 
 | Date | Change | Evidence |
 |---|---|---|
 | 2026-12-11 | Initialized persistent workflow and pinned reference ZIP baseline | 64/64 package manifest hashes verified; repository main snapshot recorded |
+| 2026-12-11 | Committed and verified persistent execution rules | Commit e11a6a5e5370b452828a695d638af722f05c9adf; all 5 files verified; Actions #432 validate/deploy passed; Cloudflare Worker version 50c0d0f0-2d1e-4e5f-8802-cfa307043fd5 at 100% |
