@@ -325,3 +325,60 @@ GitHub Actions run `48879857660`:
 - Existing Worker deploy job: skipped (Pull Request event).
 
 This closes an API disclosure issue, not the expiry settlement implementation itself. The pure resolver still needs to be wired into the real D1 settlement transaction, and the round engine remains disabled. Gate 0 remains **NO-GO**.
+
+
+## 11. Expiry policy and settlement-evidence immutability — 12 December 2026
+
+### 11.1 Final evidence lock
+
+The resolved-facts D1 trigger now protects:
+- expiry price ticks;
+- expiry quote timestamp, source and age;
+- final closing ticks and provenance;
+- settlement ledger reference;
+- applied policy versions/scope/target/mode;
+- outcome, payout, resolver version/reason and resolution timestamp.
+
+Local D1 integration attempts to alter expiry quote evidence after the terminal `VOID_REFUNDED` transition and confirms the update is rejected. This supplements the previously tested immutable opening snapshot, final outcome and refund state.
+
+### 11.2 Policy-at-expiry resolver tests
+
+New tests exercise `findEffectivePolicy(env,userId,expiryTimestamp)`:
+- an active Per User override at expiry changes only the target Winrate;
+- distribution mode and batch size continue to inherit from Global;
+- an expired or absent Per User policy falls back to Global;
+- an inactive Global policy is returned as disabled;
+- both Global and Per User lookups receive the exact supplied expiry timestamp.
+
+These tests verify the resolver function's time selection contract. They do not yet prove that the actual settlement transaction calls it at expiry; this integration remains outstanding.
+
+### 11.3 Latest CI
+
+Tested head: `80bd2ebdd5a916a0f1e39a0893ba7f5529774c9a`.
+
+GitHub Actions run `48880483551`:
+- source packing/install: passed;
+- all migrations on isolated local D1: passed;
+- zero provisioning and Member ledger immutability: passed;
+- pending/final/refund state machine: passed;
+- expiry quote evidence immutability: passed;
+- house counter-ledger balance/sign/immutability: passed;
+- policy-at-expiry Global/Per User resolver tests: passed;
+- `npm run check && npm test`: **405 passed, 0 failed**;
+- production Worker deployment: skipped (Pull Request event).
+
+### 11.4 Batch quota timing remains a blocker
+
+The current legacy `createRound` code still creates/consumes a Batch Quota slot during opening. The final contract requires policy and quota assignment at expiry. The old path cannot be enabled; `KOIN_ROUND_ENGINE_READY=false` and both create-round/scheduler flows are fail-closed.
+
+The remaining engine refactor must:
+1. accept a round as a reservation only, preserving immutable opening context without outcome/payout/quota assignment;
+2. persist expiry and processing claim/lease state;
+3. fetch policy effective at exact expiry;
+4. select or create the corresponding quota stream and atomically consume one slot with settlement;
+5. post Member and house ledger entries, final outcome and audit in one idempotent D1 transaction;
+6. recover abandoned PROCESSING/DLQ work without duplicate settlement or refund.
+
+No provider or instrument pip/tick assumption has been added. Existing feed data still fails the 5m exact-expiry evidence gate.
+
+**Status remains GATE 0 NO-GO / PR #38 KEEP DRAFT / NO MERGE / NO PRODUCTION DEPLOY.**
