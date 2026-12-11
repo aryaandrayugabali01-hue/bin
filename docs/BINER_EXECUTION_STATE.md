@@ -229,3 +229,13 @@ Remaining blockers:
 - Latest tested code head: `6b42aac11f273527e2eefd2a9293db5bdff68461`.
 - GitHub Actions run `48879279536`, validation job `150316221923`: success; D1 migrations, provisioning, expiry state machine, house ledger assertions and `npm run check && npm test` all passed; **401 passed, 0 failed**.
 - Production deploy job `150316778559`: skipped (PR event). No production change.
+
+
+### 12.9 Member round API terminal visibility — latest CI
+
+- `roundToApi` no longer exposes opening-time `policy_scope`, `effective_winrate_bps`, or `distribution_mode` as the policy actually applied while a round is `ACTIVE` or `PENDING_SETTLEMENT`.
+- Only a terminal `SETTLED` response exposes `policy_scope_applied`, `policy_target_bps_applied`, `policy_mode_applied`, and final MENANG/KALAH/payout fields.
+- `VOID_REFUNDED` response exposes the refund amount and technical resolver reason without a game outcome.
+- API-level tests cover ACTIVE, PENDING_SETTLEMENT, SETTLED and VOID_REFUNDED response shapes.
+- Latest tested code head: `3fd2d0b79e37f46bbac49201515be69c31c8f32a`.
+- GitHub Actions run `48879857660`, validation job succeeded: **402 passed, 0 failed**. Production deploy job skipped because this is a Pull Request.
