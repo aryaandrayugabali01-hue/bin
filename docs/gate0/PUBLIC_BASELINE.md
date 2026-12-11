@@ -599,3 +599,5 @@ Fresh Browser Rendering content verification for `https://biner.my.id/terms` ret
 Fresh Browser Rendering content verification for `https://biner.my.id/manifest.webmanifest` returned HTTP 200 and the expected Biner manifest payload. The endpoint wrapper returned 390 characters of rendered JSON content; response content-type metadata was not exposed by this Browser Rendering call.
 
 Fresh Browser Rendering navigation to `https://biner.my.id/favicon.svg` resolved to the favicon image with final HTTP 200. Current main source explicitly returns `Response.redirect(new URL('/brand/biner-favicon.webp', url), 301)`; the Browser Rendering content response exposed only the final status, not the intermediate redirect status.
+
+Fresh unauthenticated Browser Rendering GET for `https://biner.my.id/admin/login` returned HTTP 200 with the shared `Biner | BINER` application shell (637,268 HTML characters). This verifies route reachability only; no credentials were submitted and no authenticated Admin session was created.
