@@ -301,3 +301,12 @@ No production Worker, D1 schema/data, users, sessions, wallets, ledger, rounds o
 - Main SHA `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`, main CI run `48618574693`: SUCCESS.
 - PR #32 head `b24873b8e9f7fe01bd38d30684c1d49a8e33df07` includes `tests/gate0-member-owner-isolation.test.mjs`. Local Node syntax check passed. No GitHub Actions run was found for this new head at this timestamp; runtime test result remains BELUM DIKETAHUI. Previous run `48714344758` (384/384) belongs to prior head `415d8ac7c6d5d0add993fdc19d2d942e67b1ec19` only.
 - PR #34 runs `48712910123` / `48712910118` and PR #35 run `48716694429` concluded FAILURE. These branches include functional Koin changes and remain unmerged; no migration or production deploy occurred.
+
+
+## PR #32 Member ownership CI — 2026-12-11T05:37:01.795Z (2026-12-11 12:37:01 Asia/Jakarta)
+
+- Head: `b24873b8e9f7fe01bd38d30684c1d49a8e33df07`.
+- Run [#48721532940](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48721532940): overall SUCCESS; `validate` job SUCCESS; production Worker deployment SKIPPED.
+- Passed steps: canonical source pack, dependency install, isolated local D1 migration apply, local D1 export/isolated SQLite restore, `npm run check && npm test` step.
+- This run includes `tests/gate0-member-owner-isolation.test.mjs`; synthetic A/B ownership and wrong-owner resource-ID tests are CI-verified. Exact test count unavailable because the log download endpoint returned 404; no count is asserted.
+- PR #32 remains draft/open/unmerged. No production source, Worker, D1 or account data changed.
