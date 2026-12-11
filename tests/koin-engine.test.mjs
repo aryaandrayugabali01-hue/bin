@@ -328,6 +328,23 @@ test('Admin manual credit rejects idempotency-key reuse with a different payload
   assert.equal(db.ledger.length, 1);
 });
 
+test('Admin manual credit rolls back balance, ledger and audit when a later write fails', async () => {
+  const db = new CreditDb();
+  db.failAudit = true;
+  const response = await handleKoinApi(
+    creditRequest({ key: 'credit-rollback-0001' }),
+    { DB: db },
+    { id: 'admin-1', role: 'admin', status: 'ACTIVE' }
+  );
+  assert.equal(response.status, 500);
+  assert.equal(db.account.available_minor, 10000);
+  assert.equal(db.account.reserved_minor, 500);
+  assert.equal(db.ledger.length, 0);
+  assert.equal(db.audit.length, 0);
+  assert.equal(db.assertions.size, 0);
+  assert.equal(db.idempotency.size, 0);
+});
+
 test('Admin manual credit rejects an Admin or Owner as the target account', async () => {
   const db = new CreditDb({ targetRole: 'admin' });
   const response = await handleKoinApi(creditRequest(), { DB: db }, { id: 'admin-1', role: 'admin', status: 'ACTIVE' });
