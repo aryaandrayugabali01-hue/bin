@@ -56,6 +56,9 @@ test('active round response never reveals its server-assigned outcome before set
   };
   const result = publicRound(row);
   assert.equal(result.outcome, null);
+  assert.equal(result.payoutFactor, null, 'win-only payout factor is not leaked before settlement');
+  assert.equal(result.payout, null);
+  assert.equal(result.totalReturn, null);
   assert.equal(Object.hasOwn(result, 'assigned_outcome'), false);
   assert.equal(result.policy.effectiveWinrate, 60);
 });
