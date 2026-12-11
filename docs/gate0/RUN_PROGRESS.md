@@ -1073,3 +1073,9 @@ Public/auth pages: unchanged. Production Worker/version/traffic: unchanged. Prod
 
 ### Decision and next exact item
 Gate 0 remains **NO-GO**. Next task: close the remaining source-level API matrix with exact per-route request/response/error and external-consumer evidence, then capture a complete fixed-viewport public baseline against Worker v65 and verify QA-only recovery/rollback procedures. Preserve unknowns as BELUM DIKETAHUI; do not begin Koin functional work before Gate 0 GO.
+
+### Commit and report verification — 2026-12-11T17:29:07+07:00
+
+- Evidence refresh commit: `7ec801a2ba8f153b136f6a5a7c2a0b6068740f89`.
+- Commit updates the eight Gate 0 documents listed above and changes no application source/test/workflow/public/auth file.
+- This ledger confirmation is being committed separately so the evidence commit SHA is permanently recorded in the progress file.
