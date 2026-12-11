@@ -201,3 +201,13 @@ Production `mou_documents` count is 0. Browser Rendering of a synthetic valid-fo
 - Biner-scoped telemetry (dataset `otel`, filter `cloudflare.script_name=biner`, 24h window ending 2026-12-11T14:03:19.470+07:00) exposed only `biner.my.id`, `biner.premiumdigital-id.workers.dev`, and `api.kraken.com` as server addresses.
 - D1 Time Travel bookmark GET succeeded and returned `000001a4-00000000-0000513e-55a68af5939d463ab988dde8d21846a1`. No restore call was executed; operational restore/rollback remains unverified.
 - Production D1 access was read-only; SQL SELECT only; `rows_written=0`, `changed_db=false`.
+
+
+## CORS / Zone security read-only diagnostic — 2026-12-11T14:08:40+07:00
+
+- Zone setting browser_check=on, security_level=medium, challenge_ttl=1800. Read-only GET; no setting was changed.
+- Zone ruleset inventory contains managed normalization, managed response firewall default, DDoS L7, managed free ruleset, and an http_ratelimit zone ruleset. The rate-limit entrypoint has one enabled block rule: Leaked credential check on cf.waf.credential_check.password_leaked.
+- No entrypoint ruleset was found for http_request_firewall_custom, http_request_firewall_managed, or http_response_headers_transform (Cloudflare returned entrypoint-not-found for the first, second, and response-header phase). This is limited to these inspected zone phases; it does not prove there are no global/managed edge protections.
+- Worker src/index.js SHA 3404333204784e93bfa5aaba4bcc00dd12041dae: lines 62–68 define CORS_HEADERS containing only security headers; lines 70–72 attach them to responses. No Access-Control-Allow-* header strings and no explicit OPTIONS route branch appear in the 2,096-line source. The only OPTIONS identifier found is the unrelated LEVERAGE_OPTIONS constant.
+- A prior preflight probe to OPTIONS /api/health returned 403 with no CORS allow headers. The precise edge rule/action producing 403 remains BELUM DIKETAHUI; GraphQL Firewall Events query was rejected for zone analytics access. Browser Check being on is a possible contributor, not a proven cause.
+- No production security/zone settings, Worker source or traffic were modified.
