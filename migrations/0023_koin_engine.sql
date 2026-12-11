@@ -91,6 +91,7 @@ CREATE TABLE IF NOT EXISTS koin_batches (
   target_winrate INTEGER NOT NULL CHECK (target_winrate BETWEEN 0 AND 100),
   batch_size INTEGER NOT NULL CHECK (batch_size BETWEEN 1 AND 10000),
   win_quota INTEGER NOT NULL CHECK (win_quota BETWEEN 0 AND batch_size),
+  rounding_remainder INTEGER NOT NULL DEFAULT 0 CHECK (rounding_remainder BETWEEN 0 AND 99),
   assigned_count INTEGER NOT NULL DEFAULT 0 CHECK (assigned_count BETWEEN 0 AND batch_size),
   wins_assigned INTEGER NOT NULL DEFAULT 0 CHECK (wins_assigned BETWEEN 0 AND win_quota),
   status TEXT NOT NULL DEFAULT 'OPEN' CHECK (status IN ('OPEN','COMPLETE')),
