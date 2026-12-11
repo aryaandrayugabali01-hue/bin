@@ -860,3 +860,15 @@ Verified the complete audit branch tree: no `baseline/` directory or production 
 - **Production boundary:** no app source, main, public/auth page, Worker, D1 data/schema, balances, ledger, rounds, settlements, users, sessions or secrets changed. D1 SELECT-only; rows_written=0; changed_db=false. No deployment.
 - **Gate 0:** remains NO-GO. Remaining critical gaps: Owner readiness, external callers behind same host/without origin evidence, CORS challenge cause, actual browser build/historical pixel comparison, and operational restore/rollback drill.
 - **Next exact task:** diagnose CORS preflight from Cloudflare zone rules and Worker code read-only; complete every Admin/Owner route owner-enforcement evidence and QA test; define a safe non-production restore/rollback rehearsal using existing resources only.
+
+
+## Execution run — CORS / edge-security root-cause narrowing — 2026-12-11T14:08:40+07:00
+
+- Task ID: G0-04-CORS-PREFLIGHT-DIAGNOSIS.
+- Source commit audited: main db34a2608b48de7ac52a9d8d8c442a1dfd12feb1; src/index.js SHA 3404333204784e93bfa5aaba4bcc00dd12041dae.
+- Source evidence: lines 62–68 show CORS_HEADERS contains only security headers; lines 70–72 attach them to each response. Full 2,096-line scan found no Access-Control-Allow headers and no OPTIONS route; the OPTIONS substring at line 11 belongs to LEVERAGE_OPTIONS.
+- Zone evidence: browser_check=on, security_level=medium, challenge_ttl=1800; no custom request firewall or response header transform entrypoint found; rate-limit entrypoint has only a leaked-credential block rule.
+- Preflight: existing OPTIONS /api/health observation HTTP 403/no CORS allow headers. GraphQL Firewall Events query was denied by Cloudflare zone analytics access; exact edge rule/action remains BELUM DIKETAHUI. Browser Check is not asserted as cause.
+- Decision: no source or zone change is made; current bundled app calls same-origin APIs, and a verified third-party consumer/allowed-origin contract remains absent.
+- Production boundary: only docs updated on audit branch; no public/auth source, main, Worker, zone settings, D1, balances, ledger, rounds, settlements, users, sessions or secrets changed.
+- Next exact task: complete route-by-route owner enforcement and API error/retry evidence; define a safe QA D1 Time Travel restore / Worker rollback rehearsal, and close missing baseline/visual acceptance where possible. Gate 0 remains NO-GO.
