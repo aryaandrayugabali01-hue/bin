@@ -203,3 +203,26 @@ This is a **PASS for the listed synthetic Worker/D1 fixture paths only**. It is 
 - Audit branch head: `c04e15fe0b176d9494287ad5032c03d9eceb631d`. A tree comparison against current `main` confirms the audit branch changes only the 12 `docs/gate0/*.md` deliverables; no source, tests, workflow, public/auth or application assets are changed on that branch.
 - Current `main` remains `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`. Production Worker deployment/version/traffic and D1 were not changed.
 - Gate 0 remains **NO-GO**. Passing QA fixtures and local migration validation do not create missing production Koin schema/API/outcome, do not prove live public HTTP/SHA-256, and do not replace backup/restore or rollback drills.
+
+## Synthetic A/B test result — final CI verification, 2026-12-11T08:31:36+07:00
+
+The current QA evidence is stronger than the earlier pending notes above. PR #31 run #347 completed successfully on head `87b72218a2654d74e298b1b9e8b5fb5b3573c6c5`: 384 tests passed, 0 failed; isolated local D1 migrations passed; production deploy job was skipped.
+
+The dedicated fixture file `tests/gate0-account-ownership.test.mjs` (QA PR branch, blob `7b1e2837eace3177c7b2e75e20856f65f6b05b95`) creates separate hashed sessions for synthetic User A and User B and proves these current legacy Member-handler slices:
+- Wallet response returns only the current session owner's wallet rows.
+- Transaction history returns only that owner's ledger and position-derived rows.
+- Position history returns only that owner's positions.
+- Profile PATCH ignores a client-supplied foreign `userId` and updates only the session owner.
+- MOU list is owner-scoped and a foreign MOU identifier is rejected with 404 without mutating the foreign record.
+- Existing `tests/notifications-runtime.test.mjs` separately proves notification A/B isolation and foreign notification ID rejection.
+
+**Result:** PASS for the listed synthetic mock-D1 runtime slices only. The previous pending-CI statements in this report are superseded by run #347.
+
+Still PARTIAL / NO-GO:
+- These are isolated synthetic fixtures, not live production A/B sessions or penetration tests.
+- No Koin round, Koin balance/ledger, statistics, or policy-visibility endpoint/table exists to test.
+- Admin/Owner global target-resource authorization and resource-ID tampering do not have a complete A/B runtime matrix.
+- Owner initialization remains unproven: production has 0 Owner users and 0 owner_guard rows; inspected Worker settings do not expose Owner credential/bootstrap binding names; bootstrap cookie selection mismatch remains.
+- Public live HTTP and production auth smoke remain BELUM DIKETAHUI due DNS failure from this runtime.
+
+No production account, session, balance, ledger, or user data was created or modified.

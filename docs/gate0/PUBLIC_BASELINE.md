@@ -156,3 +156,11 @@ Correction to the earlier note: screenshot SHA-256 values have now been calculat
 | `baseline/auth/owner-login-390.jpeg` | 19,342 | `ca9384cdba1bcef16063b278201db18f272db59f5712c2e557719eaed07a4958` |
 
 SHA-256 is now verified for all nine stored captures. Remaining public-baseline gaps are live external HTTP status/header evidence, legal-page desktop captures, coverage of the remaining public routes/assets, and same-viewport before/after comparison after any future visual change.
+
+## Fresh transport attempt and CI probe — 2026-12-11T08:31:36+07:00
+
+A fresh command-line GET attempt to both `https://biner.my.id` and `https://biner.premiumdigital-id.workers.dev` returned curl exit 6 (`Could not resolve host`), HTTP status `000`, and no response headers/body. This is an audit-runtime DNS limitation and does not establish a production outage or successful response.
+
+The nine stored production/public and unauthenticated login-entry captures already have verified image-byte SHA-256 values in the section above. Remaining gaps are live external HTTP status/header/redirect evidence, legal-page desktop captures, complete route/asset coverage, and same-viewport pixel comparison.
+
+To obtain a network-capable measurement, PR #31 head `f01c7bf2e6a7cfff0c2a8165ad7e0d99eb25f4e4` adds a separate `public-http-smoke` GitHub Actions job. It sends GET-only requests to `/`, `/index.html`, privacy/terms routes and aliases, manifest, favicon, login entry routes, Admin/Owner shells, and `/api/health`, `/api/config`, `/api/market`; it records curl exit, HTTP status, effective URL, content type, remote IP and redirect count as a downloadable artifact. The job is observational and does not write application data. No run for this head was visible at the time of this report; therefore no live HTTP result is claimed. The existing production deploy job remains gated to push/workflow_dispatch on `main`.

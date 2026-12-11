@@ -195,3 +195,32 @@ SHA-256 is now verified for all nine existing screenshot files (six public and t
 - D1 Time Travel capability: **PASS (availability only)**. Production D1 version is `production`; current and one-day historical bookmarks were returned by read-only API. Restore is documented but not exercised because it overwrites the database. Plan-specific retention and a restore drill remain **BELUM DIKETAHUI / NOT TESTED**.
 - Worker rollback inventory: **PARTIAL**. 64 versions exist, current version 64 is 100% active, and previous deployment version 63 exists. Actual rollback procedure/verification remains untested.
 - This reduces the infrastructure recovery unknown to a documented capability plus untested operational drill; it does not change overall Gate 0 NO-GO.
+
+## Decision refresh — execution #6, 2026-12-11T08:31:36+07:00
+
+New verified evidence:
+- Exact final ZIP SHA-256 rechecked and archive integrity passed.
+- Main remains `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`; audit branch head before this update was `4261c9f4a6c99dba484080691f020a03c566a100`. Compare shows audit branch 66 commits ahead/0 behind and only 11 `docs/gate0/*.md` paths differ from main.
+- Worker `biner` version 64 remains 100% active; D1 binding remains `DB` to `biner-db`. Live settings still contain no Owner credential/bootstrap binding names.
+- Fresh SELECT-only D1 snapshot: 22 migrations, 21 sqlite_master table objects, 46 indexes, 15 triggers; 4 accounts (1 Admin, 3 User, 0 Owner), owner_guard 0, 18 wallets with zero available/locked aggregate, and no rows in ledger/positions/deposit/withdrawal/exchange/notifications/MOU/idempotency. All SQL metadata reports rows_written=0 and changed_db=false.
+- PR #31 run #347 passes 384/384 and local D1 migrations; deploy skipped. Synthetic A/B tests pass for legacy wallet, transaction/ledger, positions, profile and MOU; notification A/B test also passes. This is limited QA fixture coverage, not production or Koin resource proof.
+- Nine stored screenshot files have verified SHA-256, but actual live HTTP status/header evidence remains unknown. A GET-only GitHub Actions smoke job was added to PR #31; run result not yet visible.
+- Current market provider source does not implement direct XAU/USD, EUR/USD or 30m. Koin Arena does not consume legacy market feed and market reference remains visual-only by product rule.
+
+| Critical area | Current decision |
+|---|---|
+| Baseline identity / Worker / D1 binding | PASS for identity metadata |
+| Public screenshots | PARTIAL: nine image-byte SHA-256 values verified; legal desktop/remaining route captures and pixel diff incomplete |
+| Public live HTTP status/headers | BELUM DIKETAHUI; GET-only CI probe pending |
+| Frontend 9-screen route/data/state map | PARTIAL; source UI scaffolding exists, Koin runtime data contracts absent |
+| Legacy Member A/B isolation | PASS for tested synthetic wallet/transaction/position/profile/MOU/notification slices |
+| Complete account isolation | NO-GO: no Koin resources; Admin/Owner target-resource matrix and live production checks incomplete |
+| Owner provisioning/auth | NO-GO: no Owner user/owner_guard, missing binding names, bootstrap cookie-path mismatch |
+| Koin database/API/round lifecycle | NO-GO: no active Koin schema or endpoints |
+| Admin Global/Per User outcome engine | NO-GO: no active server-side policy/outcome/snapshot implementation |
+| Market Reference compatibility | PARTIAL/NO-GO: direct XAU/USD, EUR/USD and 30m missing |
+| Existing migration chain | PASS in isolated local D1 CI |
+| D1 restore / Worker rollback | PARTIAL capability inventory; operational drills NOT TESTED |
+| QA/release | PARTIAL: 384/384 synthetic/local CI pass; live HTTP probe pending |
+
+**Gate 0 remains NO-GO.** The new CI probe is evidence collection only; it does not authorize Phase 1 or functional Koin implementation. Critical blockers are absent Koin persistence/API/outcome, Owner readiness, complete authorization matrix, live public HTTP evidence, and restore/rollback drills. No production code, schema, user, balance, ledger, round, settlement or public-page change is authorized at this gate.

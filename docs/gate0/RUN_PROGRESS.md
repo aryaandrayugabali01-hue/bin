@@ -265,3 +265,43 @@ Calculated cryptographic SHA-256 for the six public screenshots and three unauth
 ## Recovery capability inspection — 2026-12-11T07:39:18+07:00
 
 Read-only Cloudflare API inspection established D1 `version=production`, database creation time `2026-12-08T16:39:40.339Z`, current bookmark and a historical bookmark for `2026-12-10T23:00:00Z`. No production restore/export was run. Official Cloudflare docs state 7-day Time Travel retention on Free and 30-day on Paid; account plan is not verified. Worker `biner` has 64 versions and a previous deployment record for version 63; no rollback drill was run. D1 restore and Worker rollback remain operationally untested.
+
+## Execution #6 — 2026-12-11T08:31:36+07:00 (Asia/Jakarta)
+
+### Authoritative source reopened
+- Library path: `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; original filename `BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip`.
+- SHA-256: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; exact match. `unzip -t` passed.
+- Re-read root README, Master Plan, final product decisions, 11 December revision, Admin Winrate specification, pre-Gate-0 audit, work breakdown, Gate 0 checklist, data/API invariants, QA acceptance, and public-baseline template. Root README remains highest authority; `99_ARSIP_NON_AKTIF` was excluded.
+
+### Current identity and production snapshot
+- Current `main`: `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`.
+- Existing audit branch before this update: `4261c9f4a6c99dba484080691f020a03c566a100`.
+- GitHub compare `main...audit/gate0-v11`: 66 commits ahead, 0 behind; changed paths are only the 11 `docs/gate0/*.md` files (10 required reports plus RUN_PROGRESS). No source, tests, public/auth assets, or workflow paths are in the audit branch diff.
+- Worker `biner`: deployment `37de8b00-b381-4313-b99f-d1671c47bffd`; active version `921bb7a3-0e26-43e5-8f6b-85911d1364c7` (version 64), 100% traffic. Existing custom domain `biner.my.id` remains enabled.
+- Worker settings expose binding names/types only: `DB`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. No Owner credential/bootstrap binding name is present in the inspected live settings; no secret values were read.
+- D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, version `production`, file size 319,488 bytes. Applied migrations: 22 through `0022_dipay_qris_invoices.sql`. `sqlite_master`: 21 table objects, 46 index objects, 15 trigger objects. No Koin/round/winrate/policy/batch objects.
+- Read-only aggregate snapshot: 4 users (1 active Admin, 3 active Users, 0 Owner); `owner_guard` 0; wallets 18 with aggregate available=0 and locked=0; ledger 0; positions 0; deposit requests 0; withdrawal requests 0; exchange trades 0; notifications 0; MOU 0; idempotency requests 0; sessions 3; auth identities 3; audit logs 10; system pause=0.
+- Every successful D1 query returned `rows_written=0`, `changes=0`, `changed_db=false`; database size remained 319,488 bytes. All statements were SELECT-only.
+
+### Measurable Gate 0 progress
+1. Verified PR #31 remains open/unmerged, current head `f01c7bf2e6a7cfff0c2a8165ad7e0d99eb25f4e4`. Existing run #347 on prior QA head `87b72218a2654d74e298b1b9e8b5fb5b3573c6c5` succeeded: 384/384 tests, local D1 migrations passed, production deploy job skipped.
+2. Inspected `tests/gate0-account-ownership.test.mjs` (blob `7b1e2837eace3177c7b2e75e20856f65f6b05b95`). Synthetic A/B sessions cover wallet rows, transaction/ledger history, position history, profile mutation ignoring a client-supplied foreign userId, MOU list and foreign-MOU ID rejection. Existing notification runtime test covers notification A/B. This is a PASS only for those legacy mock-runtime resource slices, not live production authorization or absent Koin resources.
+3. Rechecked market source `src/market-data.js` blob `d6913319fcdf4268022f8ef6cee02b157f24fc43`. Required EUR/USD and direct XAU/USD are absent; gold is represented by PAXG proxy. Required 30m interval is absent. 1H maps to provider interval 1h. Existing feed is legacy trading data and is not wired as a Koin outcome source.
+4. Re-attempted command-line GET transport to `https://biner.my.id` and `https://biner.premiumdigital-id.workers.dev`: both returned curl exit 6 / DNS resolution failure; HTTP status remains 000/unknown.
+5. Added a separate GET-only public HTTP smoke job to the existing QA PR workflow on branch `qa/gate0-local-d1-migration-check`, commit `f01c7bf2e6a7cfff0c2a8165ad7e0d99eb25f4e4`. It probes approved public/auth routes and writes status, effective URL, content type, remote IP and redirect count to a CI artifact. At this report timestamp no new Actions run for that commit had appeared; no result is claimed. Its deploy-production condition remains restricted to main push/workflow_dispatch on main.
+
+### Remaining critical items
+- No active Koin balance/round/ledger/reservation/policy/outcome API or persistence exists in current main/production D1.
+- Owner initialization remains blocked/unproven: no Owner user or owner_guard row, no Owner binding names, and the bootstrap route cookie selection mismatch remains.
+- A/B QA covers listed legacy resources only; Koin rounds, Koin ledger, statistics, policy visibility, and Admin/Owner target-resource runtime tampering remain untested or absent.
+- Public screenshot SHA-256 is verified for nine existing captures, but live external HTTP statuses/headers, legal desktop captures, complete route/asset coverage and same-viewport pixel comparison remain open.
+- D1 Time Travel capability and prior Worker version inventory exist, but restore and rollback drills remain NOT TESTED.
+- Market mapping remains incompatible with the four required symbols and five required timeframes.
+
+### Change boundary
+- This commit updates only documentation under `docs/gate0/` on `audit/gate0-v11`.
+- The separate QA workflow change is confined to the existing PR #31 head branch; it is GET-only and not deployed.
+- `main`, public/auth page source, production Worker, production D1, balances, ledger, positions, rounds, settlements, users, sessions and secrets were not changed. No production migration, DDL, DML, provisioning, restore, rollback, or deployment occurred.
+
+### Decision and next exact work item
+Gate 0 remains **NO-GO**. First observe the CI run/artifact for PR #31 head `f01c7bf...` and record actual public HTTP outcomes; continue the remaining Admin/Owner endpoint ownership/response contract and recovery-drill evidence. Do not open functional Koin implementation while critical Gate 0 items remain unproven.
