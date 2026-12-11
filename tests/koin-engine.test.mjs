@@ -440,6 +440,80 @@ test('Member and Admin Koin APIs enforce their own portal roles', async () => {
   assert.equal(adminDenied.status, 403);
 });
 
+test('Member round API hides policy and outcome until terminal expiry resolution', async () => {
+  const rows = [
+    {
+      id: 'round-active-0001', user_id: 'member-a', symbol: 'BTC/USDT', direction: 'NAIK',
+      stake_minor: 10000, duration_seconds: 15, accepted_at: '2026-12-12T00:00:00.000Z',
+      settle_at: '2026-12-12T00:00:15.000Z', technical_status: 'ACTIVE', outcome: null,
+      effective_winrate_bps: null, policy_scope_applied: null, policy_target_bps_applied: null,
+      policy_mode_applied: null, batch_id: null, profit_minor: 0, total_return_minor: 0
+    },
+    {
+      id: 'round-pending-0001', user_id: 'member-a', symbol: 'ETH/USDT', direction: 'TURUN',
+      stake_minor: 10000, duration_seconds: 30, accepted_at: '2026-12-12T00:01:00.000Z',
+      settle_at: '2026-12-12T00:01:30.000Z', technical_status: 'PENDING_SETTLEMENT', outcome: null,
+      effective_winrate_bps: null, policy_scope_applied: null, policy_target_bps_applied: null,
+      policy_mode_applied: null, batch_id: null, profit_minor: 0, total_return_minor: 0
+    },
+    {
+      id: 'round-settled-0001', user_id: 'member-a', symbol: 'BTC/USDT', direction: 'NAIK',
+      stake_minor: 10000, duration_seconds: 60, accepted_at: '2026-12-12T00:02:00.000Z',
+      settle_at: '2026-12-12T00:03:00.000Z', technical_status: 'SETTLED', outcome: 'MENANG',
+      policy_scope_applied: 'PER_USER', policy_target_bps_applied: 7000,
+      policy_mode_applied: 'PROBABILITY', batch_id: null, win_factor_hundredths: 90,
+      profit_minor: 9000, total_return_minor: 19000, settled_at: '2026-12-12T00:03:00.100Z'
+    },
+    {
+      id: 'round-void-0001', user_id: 'member-a', symbol: 'BTC/USDT', direction: 'TURUN',
+      stake_minor: 10000, duration_seconds: 300, accepted_at: '2026-12-12T00:04:00.000Z',
+      settle_at: '2026-12-12T00:09:00.000Z', technical_status: 'VOID_REFUNDED', outcome: null,
+      profit_minor: 0, total_return_minor: 0, resolver_reason: 'EXPIRY_QUOTE_STALE_OR_INVALID',
+      settled_at: '2026-12-12T00:09:00.100Z'
+    }
+  ];
+  const db = {
+    prepare(sql) {
+      assert.match(sql, /SELECT \* FROM coin_rounds WHERE user_id=\?/);
+      return {
+        bind(userId, limit) {
+          assert.equal(userId, 'member-a');
+          assert.equal(limit, 30);
+          return this;
+        },
+        async all() { return { results: rows }; }
+      };
+    }
+  };
+  const response = await handleKoinApi(
+    new Request('https://biner.test/api/koin/rounds?limit=30'),
+    { DB: db },
+    { id: 'member-a', role: 'user', status: 'ACTIVE' }
+  );
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  const active = body.rounds.find(round => round.id === 'round-active-0001');
+  const pending = body.rounds.find(round => round.id === 'round-pending-0001');
+  const settled = body.rounds.find(round => round.id === 'round-settled-0001');
+  const voided = body.rounds.find(round => round.id === 'round-void-0001');
+
+  for (const round of [active, pending]) {
+    assert.equal(round.outcome, undefined);
+    assert.equal(round.effectiveWinrate, undefined);
+    assert.equal(round.policyScope, undefined);
+    assert.equal(round.distributionMode, undefined);
+  }
+  assert.equal(settled.outcome, 'MENANG');
+  assert.equal(settled.policyScope, 'PER_USER');
+  assert.equal(settled.effectiveWinrate, '70.0%');
+  assert.equal(settled.winFactor, '0.90');
+  assert.equal(settled.totalReturnKoin, '190.00');
+  assert.equal(voided.technicalStatus, 'VOID_REFUNDED');
+  assert.equal(voided.outcome, undefined);
+  assert.equal(voided.refundedKoin, '100.00');
+  assert.equal(voided.resolverReason, 'EXPIRY_QUOTE_STALE_OR_INVALID');
+});
+
 test('Member summary uses only the authenticated account and integer minor units', async () => {
   const db = {
     prepare(sql) {
