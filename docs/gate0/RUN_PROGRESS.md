@@ -1490,3 +1490,11 @@ Immediately before this close-out entry, GitHub compare showed audit/gate0-v11 4
 
 ### Next exact task
 - Inspect CI #495 for the synthetic positive MOU signing test. If green, record the result and keep public baseline PARTIAL until historical visual comparison is evidenced. Then continue Gate 0 with the remaining Admin/Owner valid-target and external-consumer inventory checks; do not open functional Koin work while the decision matrix remains NO-GO.
+
+
+### Run 12 continuation — CI #495 completion — 2026-12-12T01:33:42.134+07:00
+
+- Task G0-12-MOU-PUBLIC: PASS in PR #40 CI #495 (48848508488). Full validation: 393/393 tests, 0 failures. The positive public MOU capability-link signing test, single-use test and invalid-signature no-write test all pass.
+- Local D1 export/restore step: PASS, 19 tables / 22 migrations / 0 FK violations in isolated SQLite. Existing Worker deployment job: SKIPPED. No production deployment or production database operation.
+- Audit branch post-write comparison: 445 commits ahead / 2 behind main; all changed paths remain docs/gate0/** and evidence only. No application source, test, migration, workflow or Wrangler file was added to audit/gate0-v11.
+- Next exact task: continue the Admin valid-target/ID tampering matrix and external API consumer inventory; separately close historical public visual comparison. Owner readiness remains NO-GO due absent production Owner/bootstrap secret names and no authorized Owner identity.
