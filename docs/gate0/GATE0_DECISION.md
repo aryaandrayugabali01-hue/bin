@@ -1019,3 +1019,30 @@ Recursive comparison against production main confirms zero changes to applicatio
 - Production main market-data module supports legacy BTC/ETH and other crypto pairs, but XAU/GOLD resolves to PAXG proxy, EUR/USD is absent, and 30m interval is absent. Provider fallbacks and 5s/60s caches are documented in MARKET_REFERENCE_AUDIT.md.
 - Candidate Koin Arena uses a static illustrative chart and has no market timestamp/freshness/error states. It correctly does not determine outcome from market data, but required reference-data behavior remains incomplete.
 - Market row remains NO-GO; overall Gate 0 remains NO-GO.
+
+## Run 13 — consolidated Gate 0 decision refresh (2026-12-12T02:26:50+07:00)
+
+| Area | Fresh evidence | Status |
+|---|---|---|
+| Package / repository identity | ZIP SHA verified; 64/64 manifest hashes pass; main SHA `1f05f2d08072441ac14f5890cfcab4c39efcd66b`; audit branch head before update `3f89434c95bd4cdd4d2e9d117a76d2e707496ea2` | PASS |
+| Worker / D1 identity | Worker `biner` v65, 100% traffic; deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`; domain and DB binding/UUID verified | PASS |
+| Public baseline | Web reader and container DNS could not reach public host; no current HTTP status or screenshot/hash/pixel diff produced | NO-GO |
+| API / external consumers | 39 repository-owned same-origin UI caller paths documented; outside-repository consumer ownership remains BELUM DIKETAHUI; production main has no Koin routes | NO-GO |
+| Production DB / ledger | 19 application tables; latest migration ID 22; no Koin/round/winrate/policy tables; 1 Admin, 3 Members, 0 Owner; all legacy wallet aggregates zero | NO-GO |
+| Auth / Owner | Live Worker settings lack Owner credential/bootstrap secret names; owner_guard=0; no authorized production Owner identity evidenced | NO-GO |
+| Outcome / Admin | No production Koin outcome/policy engine; candidate PR #37 remains unmerged with recorded failing validation/review issues | NO-GO |
+| Market Reference | Required direct XAU/USD, EUR/USD, 30m and Koin freshness/error/fallback behavior remain unproven | NO-GO |
+| QA / rollback | PR #40 CI #495 passed 393/393; local D1 export/isolated SQLite restore passed; D1 bookmark and previous Worker version exist, but remote restore/rollback drills remain unperformed | PARTIAL / NO-GO |
+| Migration / release | Production remains at migration 0022; no approved Koin migration or release acceptance | NO-GO |
+
+### Run 13 blockers and change boundary
+
+1. Production Owner identity and credential/bootstrap authority are not specified by the active ZIP and are absent from live Worker secret bindings / D1 owner_guard.
+2. Public HTTP/screenshot/pixel-comparison evidence remains inaccessible in the current execution environment.
+3. External API consumer ownership and exhaustive endpoint response/error/retry contracts remain BELUM DIKETAHUI.
+4. Production Koin API/schema/outcome engine remain absent; feature candidate PRs are unmerged and not production evidence.
+5. Required Koin Market Reference coverage and remote D1 restore / Worker rollback drills remain incomplete.
+
+**Decision: GATE 0 NO-GO.** Functional round, outcome, balance, ledger, provisioning, schema migration, and production release remain locked.
+
+Change boundary for this run: public/auth source unchanged; production Worker unchanged; production D1 schema/data unchanged; balances, ledger, positions, rounds, settlements, users, sessions and secrets unchanged. All D1 operations were SELECT-only with `rows_written=0` and `changed_db=false`.
