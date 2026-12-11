@@ -227,3 +227,20 @@ The single PR #37 CI failure is a test expectation defect, not evidence that Own
 - Candidate `src/koin-engine.js` serializes `outcome` as `row.outcome || null`; round creation stores the server-only `planned_outcome` field and leaves terminal `outcome` unset. Therefore `null` is the correct response for an ACTIVE round; revealing the planned outcome before settlement would violate the intended terminal-state boundary.
 - The correct test contract is to expect `outcome: null` while ACTIVE and assert MENANG/KALAH only after the round reaches COMPLETED. No candidate code change was made because Gate 0 has not passed.
 - PR #37 remains CI-failing until that test assertion is corrected and the full suite is rerun. This is classified as a test-contract blocker, not a proven settlement-recovery bug.
+
+## Run 10 — candidate outcome-engine review findings (not production code)
+
+PR #37 remains an unmerged candidate; its review threads identify candidate head a7a32292f2bcdb012bf745632fc7e2a26e202a83 on feat/gate0-koin-engine-winrate-v2. The review receipt references commit dc9d50933466d6df127b51933083cc00a62ca007. Four new P2 threads remain unresolved:
+
+| Candidate location | Finding | Gate/acceptance impact |
+|---|---|---|
+| src/koin-engine.js:370 | settleDueRounds clamps each scan to 100 rows. A once-per-minute cron cannot drain a sustained backlog above 100 due rounds/minute; overdue stakes may remain reserved and results delayed. | Recovery/throughput acceptance is not proven; requires bounded resumable draining and load test. |
+| src/ui.js:4680 | RECONCILIATION_REQUIRED is formatted as BERJALAN, while active/history lists filter ACTIVE and COMPLETED. A round requiring Owner recovery can be hidden from both lists or shown with a false state. | Technical recovery visibility is not accepted. |
+| src/ui.js:4899 | Help FAQ still says Koin accounts, arena, target rounds and saved results are unavailable after the candidate starts server-backed round flow. | Member-facing availability/disclosure copy is inconsistent with candidate behavior. |
+| src/koin-engine.js:170 | Round admission checks stake availability but not sufficient wallet headroom for the maximum possible win profit. Settlement may then fail and leave reserved Koin in reconciliation. | Ledger/settlement invariant is not proven; require preflight headroom or a safe bounded balance model plus regression. |
+
+The candidate test mismatch already recorded in Run 9 remains separate: tests/koin-runtime-sqlite.test.mjs:182 expects terminal MENANG in the immediate create response while the round is ACTIVE. Candidate serialization keeps terminal outcome null until settlement; test must assert ACTIVE/null first and terminal outcome only after due settlement. Candidate CI #493 was 328/329, one failure.
+
+Earlier review threads for migration-before-deploy, summary query count, response wrapping, batch identity, idempotent default effective time, and cumulative provisioning cap are marked resolved by the PR author. Resolution status alone is not test evidence.
+
+Production main still has no Koin engine import, no handleKoinApi, no /api/koin/* route, and no Cron trigger. Cloudflare confirms no production schedule. These candidate findings do not describe deployed behavior; they are blockers to accepting the candidate. No candidate source/test or production code was changed in this run.
