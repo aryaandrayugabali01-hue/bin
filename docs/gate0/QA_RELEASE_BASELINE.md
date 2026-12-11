@@ -263,3 +263,22 @@ Read-only Cloudflare D1 Time Travel bookmark requests succeeded:
 - Nearest bookmark at/before 2026-12-10T23:00:00Z: 00000130-00000006-0000513d-c03baa30539221e9744a635fab929e61.
 
 Read-only Worker version inspection confirms previous version 63 (b8707b65-e8ee-405e-8ebd-bbd156706029, created 2026-12-10T18:30:08.132392Z) remains listed, with the same DB/Admin/Google binding names as active version 64. This establishes that a previous version and D1 Time Travel bookmarks are discoverable. It does NOT establish a verified restore or rollback procedure. The Time Travel restore endpoint is a POST operation and was not invoked; no production database restore, Worker rollback or traffic change was attempted. Operational restore/rollback drills remain NOT TESTED.
+
+
+## Local D1 migration and restore acceptance — 2026-12-11T11:36:13+07:00
+
+PR #32 current head 415d8ac7c6d5d0add993fdc19d2d942e67b1ec19 passed [run #48714344758](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48714344758):
+- npm run db:local applied all 22 existing migrations to the isolated Wrangler local D1 database; CLI listed migrations 0001 through 0022 and completed successfully.
+- npx wrangler d1 export biner-db --local exported the local database. The workflow restored the SQL dump into a separate in-memory SQLite database, asserted 19 required tables including d1_migrations, confirmed 22 migration rows and 0 foreign-key violations.
+- npm run check && npm test passed 384/384, 0 failed.
+- Production Worker deployment job was SKIPPED. The workflow used --local for migration/export and the restore target was in-memory SQLite; production D1 was not accessed for writes.
+
+This verifies the local export/restore path, not a Cloudflare production Time Travel restore. D1 current/historical bookmarks were separately read by GET only. The production restore POST remains untested.
+
+## Worker rollback procedure (documented, not executed)
+
+The previous Worker version 63 is b8707b65-e8ee-405e-8ebd-bbd156706029. A rollback command candidate is:
+
+    npx wrangler rollback b8707b65-e8ee-405e-8ebd-bbd156706029 --name biner
+
+Cloudflare documents that rollback creates a new deployment with the selected version at 100% traffic and does not roll back D1/storage state. Before any future release rollback, compare old Worker code against the current D1 schema/data and confirm static assets/API compatibility. All 22 production migrations, including 0022, were applied before version 63 was created, but data compatibility has not been tested. No rollback command was run. References: Cloudflare D1 export/import docs https://developers.cloudflare.com/d1/best-practices/import-export-data/ and Worker rollback docs https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/.
