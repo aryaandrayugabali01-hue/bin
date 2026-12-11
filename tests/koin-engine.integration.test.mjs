@@ -250,6 +250,7 @@ test('Koin engine D1-local integration: reservation, snapshot, settlement, batch
   assert.equal(adminSummary.data.metrics.batches.winsAssigned,12);
   assert.equal(adminSummary.data.metrics.batches.roundingRemainder,100,'both 55% × 10 batches persist a 50-point remainder');
   assert.equal(adminSummary.data.effectivePolicy.targetWinrate,55);
+  assert.equal(adminSummary.data.metrics.ledger.mismatches,0,'Admin reports zero ledger reconciliation mismatches');
   const createPartialBatch=async(userCookie,prefix,symbol)=>{const rows=[];for(let i=0;i<3;i++)rows.push(await call('/api/koin/rounds',{cookie:userCookie,method:'POST',idem:prefix+'-round-'+String(i+1).padStart(2,'0')+'-key',body:{symbol,direction:i%2?'TURUN':'NAIK',amount:'1',durationSeconds:1}}));return rows;};
   const [partialA,partialB]=await Promise.all([createPartialBatch(cookies.a,'member-a-partial','BTC/USDT'),createPartialBatch(cookies.b,'member-b-partial','ETH/USDT')]);
   partialA.forEach(r=>assertOk(r,201));partialB.forEach(r=>assertOk(r,201));
@@ -291,6 +292,7 @@ test('Koin engine D1-local integration: reservation, snapshot, settlement, batch
   for (const userId of [ids.a,ids.b]) {
     const account=await call('/api/koin/account',{cookie:userId===ids.a?cookies.a:cookies.b});
     assertOk(account);
+    assert.equal(account.data.reconciliation.matches,true,'account balance matches complete immutable ledger');
     const ledger=await call('/api/koin/ledger',{cookie:userId===ids.a?cookies.a:cookies.b});
     assertOk(ledger);
     const sumAvailable=ledger.data.entries.reduce((sum,row)=>sum+Number(row.availableDelta||0),0);
