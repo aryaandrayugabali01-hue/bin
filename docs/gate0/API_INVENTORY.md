@@ -870,3 +870,10 @@ Current main source confirms:
 - The Owner bootstrap exception is defective on main: its route is assigned the Owner cookie before the handler's Member-role promotion check; see AUTH_ISOLATION_AUDIT.md and PR #32 candidate fix.
 - A legacy privileged POST /api/admin/wallet/adjust uses body.userId as a target wallet ID (src/index.js:1922–1935), while actor identity remains the session-derived Admin. This is a legacy economic-asset adjustment route, not a Koin provisioning API; it must not be reused for closed-loop Koin or outcome control.
 - External consumers of these privileged legacy endpoints remain BELUM DIKETAHUI. Same-origin UI paths are source-mapped, but no complete outside-client inventory or observed-traffic owner mapping is available.
+
+
+## Run 12 — Koin route and public MOU test boundary
+
+- Current production main src/index.js blob 3404333204784e93bfa5aaba4bcc00dd12041dae has no Koin engine import, handleKoinApi dispatch or /api/koin/* route. Candidate PR #38 contains Koin endpoints, but it is unmerged and not deployed; external consumers of the existing HTTPS API remain BELUM DIKETAHUI.
+- The legacy public MOU signature route is POST /api/public/mous/{uuid}/sign (src/index.js:921-957). It uses the UUID path as a public capability link, validates form/signature input, conditionally transitions only PENDING_SIGNATURE to SIGNED, stores body/signature hashes, and records a public audit row. It is outside the non-cash Koin API surface.
+- Added isolated positive-flow regression tests/gate0-mou-public-signing.test.mjs on PR #40: success, single-use after signing, and invalid signature with no mutation. It uses a synthetic UUID and in-memory D1 double; CI #495 is pending. No production MOU row or public page was accessed/changed.
