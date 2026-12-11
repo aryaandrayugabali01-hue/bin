@@ -117,3 +117,12 @@ Admin Winrate panels are in `src/ui.js` around lines 4181–4190 and remain prot
 Mockups 24 Global, 25 Per User and 26 Audit Log are not implemented as three functional screens. Current `src/ui.js` has a local Winrate prototype and analytics panel; save is disabled, preview changes are local, no Per User user_id override, no audit-log persistence. No matching API exists in `src/index.js`.
 
 `tests/member-koin-ui.test.mjs` contains 10 source-level tests for the nine view functions, primary navigation, non-cash copy, no legacy money labels/API calls inside Koin views, local preview disabled, profile omissions, scoped CSS breakpoints, notification filters and logout confirmation. It does not verify the 14 state interactions, real API data, or Admin Winrate backend. PR #32 CI #48721532940 passed this test file as part of the regression step.
+
+
+## API caller and Koin wiring verification — main src/ui.js
+
+Source `src/ui.js` SHA `69928dc7dc539207d15e042b90d11c15574256d0`, 4,949 lines. The shared `api()` helper at line 3378 sends same-origin JSON requests with `credentials:'include'`, optional `Idempotency-Key`, parses `{ok,error}` responses and throws on HTTP or application errors. Member refresh calls `/api/wallet`, `/api/transactions`, `/api/trading/positions`, `/api/notifications`, `/api/auth/me`; market polling calls `/api/market`.
+
+Admin UI calls legacy overview/deposit/withdrawal/user/position/trade/account/invite/MOU endpoints; Owner UI calls activity/system/admin endpoints. Form handlers still call `/api/dipay/invoices`, `/api/withdrawals`, `/api/exchange`, `/api/admin/wallet/adjust`, and legacy Admin settlement.
+
+Koin-specific click handlers only change local state, render preview/modal, direction, amount, log filter and statistics period. No Koin API call is present in `src/ui.js`; therefore the Koin screen scaffolding is not connected to a server-side Koin contract. External clients beyond this UI and the documented Google/Dipay integrations remain BELUM DIKETAHUI.
