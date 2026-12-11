@@ -1299,3 +1299,12 @@ Gate 0 remains **NO-GO**. The exact next item is public baseline item 2: live st
 ### Run 8 — local D1 export/restore evidence revalidated
 - PR #32 CI #426 job `149813242815` ran `npx wrangler d1 export biner-db --local --output /tmp/biner-local-d1.sql`, restored into isolated in-memory SQLite, asserted 19 tables/22 migrations and `PRAGMA foreign_key_check`; output: 0 FK violations. Source/deployment snapshot byte-identity test passed.
 - This is a local empty/synthetic schema restore, not a production-data restore. Current D1 Time Travel bookmark exists; no remote restore or Worker rollback was executed.
+
+
+
+### Run 8 close-out — branch integrity and current checkpoint
+- Current audit branch head before this close-out: `43bfdd63542872b628cf027bceb23e99ca5d0cc3`; production main remains `1f05f2d08072441ac14f5890cfcab4c39efcd66b`.
+- Recursive tree comparison main vs audit: 48 changed paths total, 45 under `docs/` (reports/evidence), plus pre-existing root `README.md`, `AGENTS.md` and docs-directory divergence inherited from the audit branch. **Zero** changes to `src/`, `tests/`, `migrations/`, `.github/workflows/`, `package.json` or Wrangler configuration.
+- Current required Gate0 documents all exist: GATE0_BASELINE, PUBLIC_BASELINE, FRONTEND_ROUTE_MAP, API_INVENTORY, DATABASE_LEDGER_MAP, OUTCOME_ADMIN_AUDIT, MARKET_REFERENCE_AUDIT, AUTH_ISOLATION_AUDIT, QA_RELEASE_BASELINE and GATE0_DECISION.
+- Run 8 deliverables are audit reports, public/auth screenshots and machine-readable HTTP/asset evidence only. Production pages, auth, Worker, D1, balances, ledger, rounds, settlements, users, secrets and DNS remain unchanged.
+- Gate 0 remains **NO-GO**. Next task: finish the per-endpoint API validation/error/retry/external-consumer matrix and Owner bootstrap authorization evidence; then perform only isolated QA recovery/rollback verification. Koin functional implementation remains blocked until all critical decision rows are evidenced GO.

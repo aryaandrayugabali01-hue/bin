@@ -888,3 +888,8 @@ Public route/asset inventory is now **PASS for reachability**. Visual baseline c
 - Local D1 export/restore is now evidenced by PR #32 CI #426: local Wrangler export restored into isolated SQLite, 19 tables, 22 migrations, 0 foreign-key violations; source/deployment snapshot byte-identity test passed.
 - Existing production Time Travel bookmark is readable. A remote restore against production has not been performed; no isolated remote QA D1 exists in the approved resource inventory. Worker v64 is available as previous version, but a Worker rollback drill has not been run.
 - QA/release item remains PARTIAL: local restore procedure passes; production-data restore and Worker rollback acceptance are not yet proven.
+
+
+
+### Run 8 audit-branch integrity
+Recursive comparison against production main confirms zero changes to application source, tests, migrations, workflows, package scripts or Wrangler configuration. Run 8 commits are documentation/evidence-only on `audit/gate0-v11`; production main remains unchanged. All ten required Gate 0 report files exist.
