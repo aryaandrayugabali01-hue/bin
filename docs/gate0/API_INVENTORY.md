@@ -676,7 +676,7 @@ Current main source blobs: `src/index.js` `3404333204784e93bfa5aaba4bcc00dd12041
 
 ## Run 6 full current-main route and caller extraction — 2026-12-11T19:36:00+07:00
 
-Source re-extraction on current `main` confirms `src/index.js` is 2,096 lines (blob `3404333204784e93bfa5aaba4bcc00dd12041dae`) and `src/ui.js` is 4,949 lines (blob `69928dc7dc539207d15e042b90d11c15574256d0`). The route dispatcher contains 67 path/method condition lines including aliases and prefix guards. The UI contains 39 distinct literal API caller paths. These are source facts, not live HTTP verification.
+Source re-extraction on current `main` confirms `src/index.js` is 2,096 lines (blob `3404333204784e93bfa5aaba4bcc00dd12041dae`) and `src/ui.js` is 4,949 lines (blob `69928dc7dc539207d15e042b90d11c15574256d0`). The source contains 67 lines with path/method dispatch conditions (including the shared Admin/Owner prefix guard and the legacy alias); 65 distinct path-pattern expressions were extracted. The UI contains 39 distinct literal API caller paths. These are source facts, not live HTTP verification.
 
 ### Current main route/method inventory
 
@@ -692,7 +692,8 @@ Source re-extraction on current `main` confirms `src/index.js` is 2,096 lines (b
 | Provider callback | `/api/dipay/callback` | POST | HMAC-SHA256 `X-Dipay-Signature`, constant-time comparison, invoice/ref/amount/sandbox validation |
 | Member | `/api/dipay/invoices` | POST | Member session; creates legacy QRIS invoice |
 | Member | `/api/dipay/invoices/:uuid/status` | GET | Member session; query filters invoice ID and authenticated `user.id` |
-| Member | `/api/profile` | PATCH; `/api/profile/password` | POST | Member session; updates only authenticated user |
+| Member | `/api/profile` | PATCH | Member session; updates only authenticated user |
+| Member | `/api/profile/password` | POST | Member session; updates only authenticated user |
 | Member | `/api/wallet`, `/api/transactions` | GET | Member session; queries use authenticated `user.id` |
 | Member | `/api/mous` | GET; `/api/mous/:id/sign` | GET/POST respectively; user role and owner-scoped document query |
 | Member | `/api/notifications` | GET, POST | Member session; owner ID derived from session |
