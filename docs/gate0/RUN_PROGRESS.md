@@ -984,3 +984,53 @@ Verified the complete audit branch tree: no `baseline/` directory or production 
 - Read-only CI run #48713586013 provides HTTP 200 + JSON content-type evidence for `GET /api/health`, `GET /api/config`, and `GET /api/market`.
 - Updated `PUBLIC_BASELINE.md`, `GATE0_DECISION.md`, `QA_RELEASE_BASELINE.md`, and `GATE0_BASELINE.md` to reflect the expanded route evidence. Public/auth source remains unchanged.
 - Remaining public gaps: positive MOU bearer-link flow (production `mou_documents` is empty), MOU signing POST, Dipay callback, per-asset HTTP checks, and authenticated Admin/Owner smoke.
+
+
+## Run 3 — 2026-12-11T16:23:17+07:00 (Asia/Jakarta)
+
+**Task ID:** `G0-RUN03-IDENTITY-API-OWNER-RECONCILIATION`
+
+**Authoritative package**
+- Reopened `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+- Root README and required master plan/product/Admin Winrate documents read.
+- Manifest verified: 64/64 payload files; 65 ZIP entries including manifest.
+
+**Repository and deployment evidence**
+- `main`: `1f05f2d08072441ac14f5890cfcab4c39efcd66b`.
+- Audit branch before this run: `d3d472290a63c90e8dc32038d99800213b7eda5b`.
+- Audit branch after document refresh: `33cfdbe057450726552f5ec575bf9fb5f05fae6d` (before this progress-ledger append).
+- Worker deployment baseline revalidated: version 65, deployment ID `96b26110-9432-4d9d-915b-2e7193fd9c54`, traffic 100%; Actions #432 deployed from docs-only commit `e11a6a5e5370b452828a695d638af722f05c9adf`.
+- D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`; 22 applied migrations and 19 tables.
+
+**Files updated on `audit/gate0-v11`**
+- `docs/gate0/GATE0_BASELINE.md` — latest commit `33cfdbe057450726552f5ec575bf9fb5f05fae6d`.
+- `docs/gate0/PUBLIC_BASELINE.md` — `a029031b4bd747e2ead6e0ef48e083dda606d3f1`.
+- `docs/gate0/FRONTEND_ROUTE_MAP.md` — `a9f1a44b52731879f1a88da33f2e2b4fb33606ff`.
+- `docs/gate0/API_INVENTORY.md` — `c79392f304aa048acbb631c831423ffa50913b89`.
+- `docs/gate0/DATABASE_LEDGER_MAP.md` — `591910999235bbace54d5b5acee8854ada29bbf5`.
+- `docs/gate0/OUTCOME_ADMIN_AUDIT.md` — `96104727a2a368e5c3012be3072764953eece7d6`.
+- `docs/gate0/MARKET_REFERENCE_AUDIT.md` — `396f3b94f63b51c246da86a78bfa727bdb39beca`.
+- `docs/gate0/AUTH_ISOLATION_AUDIT.md` — `0d8863d8ed7bc7c072c2ed35525eed9038e9a813`.
+- `docs/gate0/QA_RELEASE_BASELINE.md` — `d859f169a2a6239db9e22934416cc3d7e4b63782`.
+- `docs/gate0/GATE0_DECISION.md` — `ff1e63a37f8373c9f31b5ceebb93b209243c8abf`.
+- No application source file was changed on the audit branch.
+
+**Verification and outcomes**
+- Main CI #432: 370/370 tests passed; existing Worker deployment completed.
+- Existing PR #32 (`fix/gate0-owner-bootstrap-session`): CI #426, 372/372 tests passed; local D1 migrations and export/restore passed (19 tables, 22 migrations, 0 FK violations); production deployment skipped. It already contains the complete Owner bootstrap fix and A/B ownership tests, so no duplicate fix was kept.
+- Koin proposal PR #38 latest CI #457: 382/387 passed; 3 Admin manual-credit tests returned 500 and 2 deployment/static-asset tests failed to parse `wrangler.jsonc`. PRs #33/#34/#35/#37 latest runs failed.
+- Five distinct, incompatible migration 0023 definitions exist across PRs #33/#34/#35/#37/#38; none is applied to production.
+- Current live root route returned HTTP 200 at 2026-12-11T09:34:59Z. Prior 16-route smoke and 22-asset checks remain in evidence. Further Browser Rendering requests were rate-limited (429); full current-version route/screenshot refresh remains partial.
+- D1 production inspection was SELECT-only; `rows_written=0`, `changed_db=false`. Current Time Travel bookmark was read; no restore was executed.
+- Duplicate PR #39 was closed and its two commits discarded. Existing PR #32 remains draft/mergeable and undeployed.
+
+**Blockers**
+- No Koin API/schema/ledger/round/outcome implementation exists on main.
+- Owner/bootstrap secret bindings are absent and no Owner is provisioned; PR #32 is not merged/deployed.
+- Incompatible migration 0023 proposals prevent selecting a canonical schema.
+- XAU/USD, EUR/USD, 30m, Koin market freshness/fallback, complete endpoint schemas/external consumers, current full public route refresh, and production rollback acceptance remain unverified.
+
+**Next exact task**
+1. Complete per-endpoint request/response/validation/error inventory for the remaining Member/Admin/Owner handlers and enumerate every repository consumer of those endpoints.
+2. Re-run the remaining public route checks and fixed-viewport screenshot capture on Worker v65 when Browser Rendering quota permits; retain the existing screenshots as the source baseline until then.
+3. Verify the D1 Time Travel restore procedure only against an isolated local/QA database, then update the Gate 0 decision matrix. Gate 0 remains NO-GO.
