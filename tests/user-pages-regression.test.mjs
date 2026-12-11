@@ -41,7 +41,7 @@ test('User form refresh preserves entered data; Admin and Owner polling avoids f
 test('User refresh synchronizes latest account verification without requiring re-login', () => {
   const refresh = blockBetween(ui, 'async function refresh(options={}){', 'function nav(){');
   assert.match(refresh, /api\('\/api\/auth\/me'\)/);
-  assert.match(refresh, /results\[4\]\.status==='fulfilled'&&results\[4\]\.value\.user/);
+  assert.match(refresh, /results[3].status==='fulfilled'&&results[3].value.user/);
 });
 
 test('Dipay invoice idempotency persists only a hashed payload fingerprint', () => {
@@ -80,16 +80,23 @@ test('bound bank account and Admin verification remain distinct', async () => {
   assert.match(security, /SET is_verified = 1/);
 });
 
-test('User destinations and existing User API paths remain present', () => {
-  for (const page of ['deposit','exchange','withdraw','transactions','trade','profile']) {
-    assert.ok(ui.includes('data-page="' + page + '"') || ui.includes('data-nav="' + page + '"'), 'missing User destination ' + page);
+
+test('Member navigation exposes Koin pages and remaps legacy cash destinations safely', () => {
+  for (const page of ['home','arena','results','profile']) {
+    assert.ok(ui.includes("['"+page+"'") || ui.includes('data-nav="'+page+'"'), 'missing active Member destination '+page);
   }
-  for (const route of ['/api/wallet','/api/transactions','/api/notifications','/api/exchange','/api/withdrawals','/api/trade/open','/api/profile/password']) {
-    assert.ok(ui.includes(route), 'missing User API integration ' + route);
+  for (const route of ['/api/koin/summary','/api/koin/rounds','/api/koin/policy','/api/notifications','/api/auth/me']) {
+    assert.ok(ui.includes(route), 'missing active Member API integration '+route);
   }
+  const navigation=blockBetween(ui,'function memberNavigate(page){','function memberBack(){');
+  assert.match(navigation,/trade:'arena'/);
+  assert.match(navigation,/transactions:'results'/);
+  assert.match(navigation,/deposit:'profile'/);
+  assert.match(navigation,/withdraw:'profile'/);
+  assert.match(navigation,/exchange:'profile'/);
+  const renderer=blockBetween(ui,'function render(){','async function pollDipayInvoice(){');
+  assert.match(renderer,/legacyMap\[state\.page\]/);
 });
-
-
 test('legacy admin payout proof upload still enforces source-file MIME and size limits before compression', () => {
   const compressor = blockBetween(ui, 'async function compressDepositProof(file){', 'async function loadExchangeRate(){');
   for (const fragment of ["allowedExtensions=['jpg','jpeg','png','webp','gif','bmp','avif','heic','heif','tif','tiff','svg']","file.size>20*1024*1024","const maxBytes=1350000","output.size<=maxBytes","dataUrl.length>1850000"]) {
