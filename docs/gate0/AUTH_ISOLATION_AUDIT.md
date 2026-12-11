@@ -335,3 +335,8 @@ Current main `src/index.js` evidence:
 - `POST /api/auth/register` minimum password length 6 differs from password-change minimum 10. This legacy policy mismatch should be resolved in the later auth acceptance design, without modifying the frozen public/auth surface during Gate 0.
 - Production D1 has 3 active Member accounts and 3 sessions, but no evidence that these are the intended demo-player accounts. The package explicitly says provisioning mechanism and initial Koin allocation must be determined from existing system after Gate 0; no provisioning or seed was performed.
 - Owner credentials/bootstrap remain unconfigured as documented above. Admin secret names exist; no values read.
+
+
+## Foreign user_id query tampering CI acceptance — 2026-12-11T05:48:56.627Z (2026-12-11 12:48:56 Asia/Jakarta)
+
+Updated PR #32 head `c371bce8a1eaa576608c4967524c94bc30dba14f` passed [CI run #48723360803](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48723360803). The `validate` job passed source packing, dependency installation, local D1 migration apply, local D1 export/isolated SQLite restore, and source/regression tests; production deploy was SKIPPED. The added test sends Member A's session with Member B's `user_id` query parameter to wallet, notifications, MOU and positions endpoints and asserts only A's records are returned. Existing wrong-owner notification/MOU resource-ID attempts and profile body `userId` tampering remain covered. This is synthetic A/B CI evidence; no production account was accessed or changed. PR #32 remains draft/open/unmerged.
