@@ -33,6 +33,104 @@ test('Scheduled Koin settlement stays fail-closed while expiry resolver and hous
   assert.equal(databaseReads, 0);
 });
 
+test('Expiry timestamp selects Global policy and Per User overrides only the target Winrate', async () => {
+  const expiry = '2026-12-12T00:05:00.000Z';
+  const globalPolicy = {
+    id: 'global-v4', scope: 'GLOBAL', version: 4, enabled: 1, target_bps: 6200,
+    distribution_mode: 'BATCH_QUOTA', batch_size: 25,
+    effective_from: '2026-12-12T00:00:00.000Z', effective_until: null
+  };
+  const userPolicy = {
+    id: 'user-a-v2', scope: 'PER_USER', target_user_id: 'member-a', version: 2,
+    enabled: 1, target_bps: 8100, effective_from: '2026-12-12T00:04:00.000Z',
+    effective_until: '2026-12-12T00:06:00.000Z',
+    distribution_mode: null, batch_size: null
+  };
+  const calls = [];
+  const env = {
+    DB: {
+      prepare(sql) {
+        const global = sql.includes("scope='GLOBAL'");
+        return {
+          bind(...args) {
+            calls.push({ global, args });
+            return this;
+          },
+          async first() { return global ? globalPolicy : userPolicy; }
+        };
+      }
+    }
+  };
+  const result = await findEffectivePolicy(env, 'member-a', expiry);
+  assert.deepEqual(calls, [
+    { global: true, args: [expiry] },
+    { global: false, args: ['member-a', expiry] }
+  ]);
+  assert.equal(result.enabled, true);
+  assert.equal(result.source, 'PER_USER');
+  assert.equal(result.targetBps, 8100);
+  assert.equal(result.mode, 'BATCH_QUOTA');
+  assert.equal(result.batchSize, 25);
+  assert.equal(result.globalPolicy.version, 4);
+  assert.equal(result.userPolicy.version, 2);
+});
+
+test('Expired or not-yet-effective Per User policy falls back to Global at the supplied expiry time', async () => {
+  const expiry = '2026-12-12T00:05:00.000Z';
+  const globalPolicy = {
+    id: 'global-v4', scope: 'GLOBAL', version: 4, enabled: 1, target_bps: 6200,
+    distribution_mode: 'PROBABILITY', batch_size: null,
+    effective_from: '2026-12-12T00:00:00.000Z', effective_until: null
+  };
+  const expiredOverride = {
+    id: 'user-a-v1', scope: 'PER_USER', target_user_id: 'member-a', version: 1,
+    enabled: 1, target_bps: 9000, effective_from: '2026-12-12T00:01:00.000Z',
+    effective_until: '2026-12-12T00:04:59.999Z'
+  };
+  for (const override of [expiredOverride, null]) {
+    let index = 0;
+    const env = {
+      DB: {
+        prepare(sql) {
+          const global = sql.includes("scope='GLOBAL'");
+          return {
+            bind() { return this; },
+            async first() { return global ? globalPolicy : override; }
+          };
+        }
+      }
+    };
+    const result = await findEffectivePolicy(env, 'member-a', expiry);
+    assert.equal(result.enabled, true);
+    assert.equal(result.source, 'GLOBAL');
+    assert.equal(result.targetBps, 6200);
+    assert.equal(result.mode, 'PROBABILITY');
+    assert.equal(result.batchSize, null);
+    index += 1;
+  }
+});
+
+test('Inactive Global policy at expiry prevents a policy-based outcome', async () => {
+  const expiry = '2026-12-12T00:05:00.000Z';
+  const env = {
+    DB: {
+      prepare(sql) {
+        return {
+          bind() { return this; },
+          async first() {
+            return sql.includes("scope='GLOBAL'")
+              ? { scope: 'GLOBAL', version: 5, enabled: 0, target_bps: 7000, effective_from: '2026-12-12T00:00:00.000Z' }
+              : null;
+          }
+        };
+      }
+    }
+  };
+  const result = await findEffectivePolicy(env, 'member-a', expiry);
+  assert.equal(result.enabled, false);
+  assert.equal(result.reason, 'GLOBAL_POLICY_INACTIVE');
+});
+
 test('Batch quota carries rounding remainder only within the same policy stream', () => {
   const first = planBatchQuota(6300, 25, 0);
   assert.deepEqual(first, { winsPlanned: 15, lossesPlanned: 10, remainderIn: 0, remainderOut: 7500 });
