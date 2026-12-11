@@ -54,7 +54,7 @@ Tabel wallet dan ledger lama tetap merupakan data historis. Migrasi Koin tidak m
 
 ### Model saldo
 
-Semua nilai uang internal disimpan sebagai integer satuan sen Koin (1 Koin = 100 satuan). Akun menyimpan:
+Semua nilai Koin disimpan sebagai integer satuan sen (1 Koin = 100 satuan). Input positif dan payout dibulatkan ROUND_UP ke 0,01 Koin. Batas integer aman diterapkan pada saldo dan perhitungan payout. Akun menyimpan:
 
 - \`available_cents\`: saldo yang dapat digunakan.
 - \`reserved_cents\`: saldo yang sedang dikunci oleh ronde.
@@ -87,14 +87,14 @@ Saldo tidak boleh negatif. Setiap perubahan saldo dipasangkan dengan satu event 
 ### Policy Winrate
 
 - Global adalah policy default.
-- Per User hanya mengubah target winrate satu user.
+- Per User hanya mengubah target winrate satu user aktif dan terverifikasi (`is_verified=1`).
 - Mode distribusi, ukuran batch, dan jadwal Per User mengikuti Global.
 - Global pause menghentikan ronde baru termasuk user yang memiliki override.
 - Policy baru tidak mengubah snapshot ronde yang sudah dibuat.
 - Policy disimpan sebagai versi baru; versi lama dan audit tidak ditimpa.
 - PROBABILITY memakai secure random sampling per ronde.
-- BATCH_QUOTA memakai kuota jumlah MENANG hasil pembulatan terdekat dan CAS dalam transaksi D1; batch Global dan Per User memiliki scope terpisah.
-- Faktor payout 0,89–0,95 disimpan sebagai snapshot ronde dan dibulatkan ke atas pada satuan 0,01 Koin.
+- BATCH_QUOTA memakai kuota jumlah MENANG hasil pembulatan terdekat (`Math.round(target × batchSize / 100)`); sisa pembulatan 0–99 disimpan pada `rounding_remainder`. CAS menjaga alokasi batch di transaksi D1; batch Global dan setiap Per User memiliki scope terpisah. Batch parsial tetap OPEN dengan assigned_count dan wins_assigned tersimpan.
+- Faktor payout 0,89–0,95 disimpan sebagai snapshot ronde; nilai kemenangan dibulatkan ke atas pada satuan 0,01 Koin. Saat MENANG, modal yang direservasi kembali sekali dan nilai kemenangan dikreditkan sekali.
 
 ### API baru
 
