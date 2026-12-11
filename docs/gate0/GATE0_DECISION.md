@@ -188,3 +188,10 @@ PR #31 run #346 passed 384/384 tests after correcting the transaction-history fi
 ## Public evidence hash update — 2026-12-11T07:36:50+07:00
 
 SHA-256 is now verified for all nine existing screenshot files (six public and three unauthenticated login-entry captures); byte sizes match the capture README. The screenshot hash sub-item is PASS. Public visual baseline remains PARTIAL because legal desktop and remaining route/asset captures are missing; live external HTTP status/header checks remain BELUM DIKETAHUI because DNS resolution for both the custom domain and workers.dev fails in the audit runtime. Gate 0 remains NO-GO for the other critical blockers.
+
+
+## Recovery capability evidence — 2026-12-11T07:39:18+07:00
+
+- D1 Time Travel capability: **PASS (availability only)**. Production D1 version is `production`; current and one-day historical bookmarks were returned by read-only API. Restore is documented but not exercised because it overwrites the database. Plan-specific retention and a restore drill remain **BELUM DIKETAHUI / NOT TESTED**.
+- Worker rollback inventory: **PARTIAL**. 64 versions exist, current version 64 is 100% active, and previous deployment version 63 exists. Actual rollback procedure/verification remains untested.
+- This reduces the infrastructure recovery unknown to a documented capability plus untested operational drill; it does not change overall Gate 0 NO-GO.
