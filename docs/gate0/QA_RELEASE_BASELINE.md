@@ -163,3 +163,13 @@ The corrected PR #31 head `613ca5366a4eaa36de8d3dd0fd38f68816775f80` completed G
 - No production Worker or D1 change.
 
 The previous #344 assertion-only failure was corrected; #346 is the authoritative passing result for the current QA PR head at this time. This does not replace production live HTTP, screenshot SHA-256, D1 restore, or Worker rollback evidence.
+
+
+## Final CI confirmation and branch integrity — 2026-12-11T07:36:50+07:00
+
+- PR #31 current QA head: `87b72218a2654d74e298b1b9e8b5fb5b3573c6c5`.
+- GitHub Actions run #347: SUCCESS; validation job `149638498937`; `npm run db:local` passed on isolated local D1; `npm run check && npm test` passed 384/384; production deployment job `149638798625` was SKIPPED.
+- The technical design document was explicitly downgraded to a draft proposal and now marks unit scale, provisioning grant, outcome timing, stale PROCESSING threshold, Cron cadence, schema names, API names and Owner grants as unapproved/unknown until reconciled with the authoritative ZIP.
+- Audit branch head: `c04e15fe0b176d9494287ad5032c03d9eceb631d`. A tree comparison against current `main` confirms the audit branch changes only the 12 `docs/gate0/*.md` deliverables; no source, tests, workflow, public/auth or application assets are changed on that branch.
+- Current `main` remains `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`. Production Worker deployment/version/traffic and D1 were not changed.
+- Gate 0 remains **NO-GO**. Passing QA fixtures and local migration validation do not create missing production Koin schema/API/outcome, do not prove live public HTTP/SHA-256, and do not replace backup/restore or rollback drills.
