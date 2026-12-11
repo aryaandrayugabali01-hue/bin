@@ -67,7 +67,10 @@ CREATE TABLE IF NOT EXISTS koin_policy_versions (
   expires_at TEXT,
   created_by TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
   reason TEXT NOT NULL CHECK (length(trim(reason)) >= 5),
+  idempotency_key TEXT NOT NULL,
+  request_hash TEXT NOT NULL,
   created_at TEXT NOT NULL,
+  UNIQUE(created_by, idempotency_key),
   CHECK (
     (scope='GLOBAL' AND target_user_id IS NULL AND distribution_mode IS NOT NULL
       AND ((distribution_mode='PROBABILITY' AND batch_size IS NULL)
