@@ -1350,3 +1350,20 @@ Public/auth pages: unchanged. Production Worker/version/traffic: unchanged. Prod
 - D1 Time Travel GET returned bookmark `000001d5-00000000-0000513e-c73dad76b397b596f0e4c5c1af4662d6`. No restore was invoked.
 - Inspected PR #37 failing assertion and source serialization. CI #493 fails at `tests/koin-runtime-sqlite.test.mjs:182` because the test expects MENANG in the create-round response while the round is ACTIVE. Candidate `serialRound` intentionally returns null terminal outcome until settlement and stores planned outcome separately. This is a test expectation defect; no Koin candidate code/test was changed because Gate 0 remains NO-GO.
 - No production D1 write, migration, restore, Worker deployment, secret change, account change or application source change occurred.
+
+## Run 9 commit and branch integrity close-out (2026-12-11T22:32:10+07:00)
+
+- GitHub compare `main...audit/gate0-v11`: audit branch is 402 commits ahead and 2 commits behind; merge base is `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`. The compared file list contains only `docs/gate0/*.md` and `docs/gate0/evidence/*`; no application source or deployment workflow path is changed by the audit branch.
+- Run 9 report commits:
+  - GATE0_BASELINE: `7a62a058936c794a31bbbfba34a6f1e3d77e2ce2`
+  - DATABASE_LEDGER_MAP: `dee5488f7c10e746abbf637616b766686d3626c7`
+  - AUTH_ISOLATION_AUDIT: `3d023d18e445ace2b80cdf5e94ec0c175a3c1e50`
+  - OUTCOME_ADMIN_AUDIT: `3f74a63e09e61d8c787094a17764e9d6606aec83`
+  - QA_RELEASE_BASELINE: `1f660870650b7d2fcbe09b32c730fe3089e85529`
+  - API_INVENTORY: `dd36577f43ff8d9eb836f4bcb2227d7876ea1723`
+  - GATE0_DECISION: `34e12ea5606bf0cefd5bae86751eecd90711d5bb`
+  - RUN_PROGRESS prior close-out: `047012681ca563c695c6d712a241b3ed8df3d99e`
+- The authoritative ZIP was verified before inspection; production Worker v65/D1 schema/secret names/Cron schedule were rechecked; D1 SELECT-only snapshots and current Time Travel bookmark were captured.
+- PR #37 CI #493 remains red for one test assertion that expects MENANG before the active round is due. Candidate code serializes terminal outcome as null while ACTIVE; this is a test-contract mismatch. Candidate code was not changed during Gate 0.
+- Final boundary: audit docs only. No production/public/auth source, Worker, D1, balances, ledger, rounds, settlements, users, sessions or secrets changed. No migration, deployment, restore or rollback operation occurred.
+- Next exact work item: complete external API consumer and per-route Owner/Admin target ownership evidence; then complete public v65 screenshot/visual comparison and isolated restore/rollback verification. Gate 0 remains NO-GO.
