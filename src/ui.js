@@ -4680,7 +4680,7 @@ function memberNavTarget(page){
 }
 function memberKoinHeader(eyebrow,title,description){
  const secondary=['contracts','profit','sim-wallet','messages','help'].includes(String(state.page||''));
- const badge=state.page==='arena'?'<span class="biner-koin-mode">MODE PRATINJAU</span>':'';
+ const badge=state.page==='arena'?'<span class="biner-koin-mode">KOIN ENGINE</span>':'';
  return (secondary?memberBackControl():'')+'<header class="biner-koin-heading"><div><small>'+esc(eyebrow)+'</small><h1>'+esc(title)+'</h1><p>'+esc(description)+'</p></div>'+badge+'</header>';
 }
 function memberKoinNotice(){
@@ -4732,33 +4732,45 @@ function memberKoinHomeView(){
 function memberKoinArenaView(){
  const selectedAsset=String(state.koinSelectedAsset||'');
  const selectedAmount=String(state.koinSelectedAmount||'');
+ const coin=state.koinSummary||{};
+ const policy=state.koinPolicy||{};
  const presets=['250','500','1000','2500'];
  const presetHtml=presets.map(function(amount){return '<button type="button" data-koin-amount="'+amount+'" class="'+(selectedAmount===amount?'is-selected':'')+'" aria-pressed="'+(selectedAmount===amount?'true':'false')+'">'+Number(amount).toLocaleString('id-ID')+' Koin</button>';}).join('');
- return '<div class="biner-koin-page">'+memberKoinHeader('GAME AREA / TANTANGAN','Arena Tantangan','Pilih grafik tantangan dan atur Koin ronde.')+memberKoinNotice()+
+ const winrate=policy.enabled?esc(policy.effectiveWinrate)+'%':'Belum aktif';
+ const available=coin.available||'—';
+ return '<div class="biner-koin-page">'+memberKoinHeader('GAME AREA / TANTANGAN','Arena Tantangan','Pilih grafik referensi, Koin ronde, dan arah tantangan.')+memberKoinNotice()+memberKoinDataNotice()+
   '<div class="biner-koin-arena-grid">'+
-   '<section class="biner-koin-panel"><div class="biner-koin-panel-head"><div><h2>Chart Edukasi / Pola</h2><p>Grafik hanya referensi visual untuk membaca pola permainan.</p></div><span>'+(selectedAsset?esc(selectedAsset):'REFERENSI VISUAL')+'</span></div>'+
-    '<div class="biner-koin-chart-placeholder" role="img" aria-label="Grafik pola belum tersedia"><svg viewBox="0 0 420 145" aria-hidden="true"><path d="M0 28H420M0 72H420M0 116H420" stroke="rgba(130,164,197,.17)" stroke-width="1"/><path d="M0 105L45 92L84 101L128 67L170 79L214 45L255 61L300 34L340 49L382 20L420 30" fill="none" stroke="#00d5e8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6"/></svg><p>'+(selectedAsset?'Grafik '+esc(selectedAsset)+' belum dimuat.':'Pilih grafik referensi untuk melihat pola.')+'</p></div>'+
-    '<div class="biner-koin-timeframes" aria-label="Pilihan timeframe referensi"><span>1m</span><span>5m</span><span>15m</span><span>30m</span><span>1H</span></div>'+
-    '<div class="biner-koin-stage-picker"><div><b>'+(selectedAsset?esc(selectedAsset):'Pilih Arena')+'</b><small>Grafik referensi belum memiliki harga pada Mode Pratinjau.</small></div><button type="button" data-koin-stage-open>PILIH</button></div></section>'+
-   '<section class="biner-koin-panel"><div class="biner-koin-panel-head"><div><h2>Pengaturan Ronde</h2><p>Atur Koin dan waktu untuk satu ronde.</p></div></div>'+
+   '<section class="biner-koin-panel"><div class="biner-koin-panel-head"><div><h2>Chart Referensi</h2><p>Grafik hanya referensi visual, bukan penentu hasil ronde.</p></div><span>'+(selectedAsset?esc(selectedAsset):'PILIH GRAFIK')+'</span></div>'+
+    '<div class="biner-koin-chart-placeholder" role="img" aria-label="Grafik referensi ilustratif"><svg viewBox="0 0 420 145" aria-hidden="true"><path d="M0 28H420M0 72H420M0 116H420" stroke="rgba(130,164,197,.17)" stroke-width="1"/><path d="M0 105L45 92L84 101L128 67L170 79L214 45L255 61L300 34L340 49L382 20L420 30" fill="none" stroke="#00d5e8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6"/></svg><p>Visual referensi ilustratif. Harga aktual belum menjadi input penentu hasil.</p></div>'+
+    '<div class="biner-koin-timeframes" aria-label="Keterangan visual"><span>1m</span><span>5m</span><span>15m</span><span>30m</span><span>1H</span></div>'+
+    '<div class="biner-koin-stage-picker"><div><b>'+(selectedAsset?esc(selectedAsset):'Pilih Grafik Referensi')+'</b><small>Simbol digunakan sebagai label ronde.</small></div><button type="button" data-koin-stage-open>PILIH</button></div></section>'+
+   '<section class="biner-koin-panel"><div class="biner-koin-panel-head"><div><h2>Pengaturan Ronde</h2><p>Ronde aktif menggunakan snapshot policy dari server.</p></div></div>'+
+    '<div class="biner-koin-setting-row"><span>Koin Tersedia</span><strong>'+esc(available)+' Koin</strong></div>'+
     '<label>Koin Ronde</label><div class="biner-koin-presets">'+presetHtml+'</div>'+
-    '<div class="biner-koin-setting-row"><span>Waktu Ronde</span><strong>Belum ditetapkan</strong></div>'+
-    '<button type="button" class="biner-koin-preview-button" data-koin-preview>PRATINJAU</button>'+
-    '<div class="biner-koin-mode-note"><strong>MODE PRATINJAU</strong><p>Pratinjau hanya menampilkan pilihan lokal. Konfirmasi dan mulai ronde menunggu Gate Tahap 0 serta spesifikasi backend.</p></div>'+
-    '<div class="biner-koin-directions"><button type="button" data-koin-direction="up" aria-label="Pratinjau arah naik">↑ NAIK</button><button type="button" data-koin-direction="down" aria-label="Pratinjau arah turun">↓ TURUN</button></div></section>'+
-  '</div></div>';
+    '<div class="biner-koin-setting-row"><span>Durasi</span><strong>1 Menit</strong></div>'+
+    '<div class="biner-koin-setting-row"><span>Winrate Efektif</span><strong>'+winrate+'</strong></div>'+
+    '<p class="tiny">'+(policy.enabled?'Sumber policy: '+esc(policy.source||'GLOBAL')+'.':'Winrate Global belum aktif. Ronde baru belum dapat dibuat.')+'</p>'+
+    '<button type="button" class="biner-koin-preview-button" data-koin-preview>PERIKSA RONDE</button>'+
+    '<div class="biner-koin-mode-note"><strong>HASIL SERVER-SIDE</strong><p>Server menentukan hasil sesuai policy aktif. Grafik, harga, dan arah pilihan bukan dasar penentuan hasil.</p></div>'+
+    '<div class="biner-koin-directions"><button type="button" data-koin-direction="up" aria-label="Pilih arah naik">↑ NAIK</button><button type="button" data-koin-direction="down" aria-label="Pilih arah turun">↓ TURUN</button></div></section>'+
+  '</div>'+memberKoinRefreshButton()+'</div>';
 }
 function memberKoinModalHtml(kind){
  const preview=kind==='preview';
- const title=preview?'Pratinjau Ronde':'Pilih Grafik Referensi';
+ const title=preview?'Konfirmasi Ronde':'Pilih Grafik Referensi';
  const selectedAsset=String(state.koinSelectedAsset||'Belum dipilih');
  const selectedAmount=state.koinSelectedAmount?Number(state.koinSelectedAmount).toLocaleString('id-ID')+' Koin':'Belum dipilih';
  const direction=state.koinPreviewDirection==='up'?'NAIK':state.koinPreviewDirection==='down'?'TURUN':'Belum dipilih';
+ const policy=state.koinPolicy||{};
+ const available=Number(String(state.koinSummary?.available||'0').replace(',','.'));
+ const stake=Number(state.koinSelectedAmount||0);
+ const canStart=Boolean(selectedAsset!=='Belum dipilih'&&stake>0&&direction!=='Belum dipilih'&&policy.enabled===true&&Number.isFinite(available)&&available>=stake&&!state.koinRoundBusy);
+ const reason=!policy.enabled?'Winrate Global belum aktif.':direction==='Belum dipilih'?'Pilih arah NAIK atau TURUN.':stake<=0?'Pilih jumlah Koin ronde.':available<stake?'Saldo Koin tersedia tidak mencukupi.':'';
  const content=preview?
-  '<div class="biner-koin-modal-grid"><div><small>Arena / Grafik</small><strong>'+esc(selectedAsset)+'</strong></div><div><small>Arah Pilihan</small><strong>'+direction+'</strong></div><div><small>Koin Ronde</small><strong>'+esc(selectedAmount)+'</strong></div><div><small>Waktu Ronde</small><strong>Belum ditetapkan</strong></div><div><small>Target / Aturan</small><strong>Belum dikonfigurasi</strong></div><div><small>Status</small><strong>MODE PRATINJAU</strong></div></div><p>Hasil ronde menggunakan profil tingkat keberhasilan (winrate) yang dikonfigurasi Admin khusus permainan Koin internal. Hasil bukan settlement berdasarkan harga pasar; grafik hanya referensi edukasi.</p><p>Pratinjau ini tidak membuat ronde, tidak mengunci atau mengubah Koin, dan tidak mengirim permintaan ke server.</p>'
-  :'<label class="biner-koin-asset-search">Cari grafik<input type="search" data-koin-asset-search placeholder="Cari BTC/USDT, ETH/USDT..." autocomplete="off"></label><p class="biner-koin-asset-empty" data-koin-asset-empty hidden>Grafik tidak ditemukan.</p><div class="biner-koin-asset-list">'+['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'].map(function(symbol){const active=String(state.koinSelectedAsset||'')===symbol;return '<button type="button" class="biner-koin-asset-option'+(active?' is-selected':'')+'" data-koin-asset-select="'+symbol+'" aria-pressed="'+(active?'true':'false')+'"><span><b>'+symbol+'</b><small>Grafik referensi</small></span><em>'+(active?'Dipilih':'Harga belum tersedia')+'</em></button>';}).join('')+'</div><p>Daftar ini hanya menunjukkan jenis grafik referensi. Harga dan hasil ronde tidak ditentukan oleh pilihan grafik.</p>';
- const footer=preview?'<button type="button" class="biner-koin-confirm-disabled" disabled aria-disabled="true" title="Menunggu kelulusan Gate Tahap 0 dan spesifikasi ronde">Konfirmasi &amp; Mulai Ronde</button><button type="button" data-koin-modal-close>Batal</button>':'<button type="button" data-koin-modal-close>Tutup</button>';
- return '<div class="biner-koin-modal-backdrop"><section class="biner-koin-modal" role="dialog" aria-modal="true" aria-labelledby="biner-koin-modal-title"><div class="biner-koin-modal-head"><small>BINER · MODE PRATINJAU</small><button type="button" class="biner-koin-modal-close" data-koin-modal-close aria-label="Tutup dialog">×</button></div><h2 id="biner-koin-modal-title">'+title+'</h2>'+content+'<div class="biner-koin-modal-footer">'+footer+'</div></section></div>';
+  '<div class="biner-koin-modal-grid"><div><small>Grafik Referensi</small><strong>'+esc(selectedAsset)+'</strong></div><div><small>Arah</small><strong>'+direction+'</strong></div><div><small>Modal Ronde</small><strong>'+esc(selectedAmount)+'</strong></div><div><small>Durasi</small><strong>1 Menit</strong></div><div><small>Winrate Efektif</small><strong>'+(policy.enabled?esc(policy.effectiveWinrate)+'% · '+esc(policy.source||'GLOBAL'):'Belum aktif')+'</strong></div><div><small>Koin Tersedia</small><strong>'+esc(state.koinSummary?.available||'—')+'</strong></div></div><p>Server menentukan hasil ronde berdasarkan snapshot Winrate yang aktif. Grafik hanya label referensi.</p><p>Ketika tombol mulai digunakan, server akan mengunci modal Koin sebagai reservasi. Hasil tidak ditampilkan sampai waktu settlement selesai.</p>'+(reason?'<p class="tiny" role="status">'+esc(reason)+'</p>':'')
+  :'<label class="biner-koin-asset-search">Cari grafik<input type="search" data-koin-asset-search placeholder="Cari BTC/USDT, ETH/USDT..." autocomplete="off"></label><p class="biner-koin-asset-empty" data-koin-asset-empty hidden>Grafik tidak ditemukan.</p><div class="biner-koin-asset-list">'+['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'].map(function(symbol){const active=String(state.koinSelectedAsset||'')===symbol;return '<button type="button" class="biner-koin-asset-option'+(active?' is-selected':'')+'" data-koin-asset-select="'+symbol+'" aria-pressed="'+(active?'true':'false')+'"><span><b>'+symbol+'</b><small>Grafik referensi</small></span><em>'+(active?'Dipilih':'Pilih')+'</em></button>';}).join('')+'</div><p>Grafik tidak menentukan outcome atau settlement ronde.</p>';
+ const footer=preview?'<button type="button" class="biner-koin-primary-action" data-koin-round-confirm '+(canStart?'':'disabled')+'>'+ (state.koinRoundBusy?'Memproses…':'Konfirmasi &amp; Mulai Ronde')+'</button><button type="button" data-koin-modal-close>Batal</button>':'<button type="button" data-koin-modal-close>Tutup</button>';
+ return '<div class="biner-koin-modal-backdrop"><section class="biner-koin-modal" role="dialog" aria-modal="true" aria-labelledby="biner-koin-modal-title"><div class="biner-koin-modal-head"><small>BINER · KOIN INTERNAL</small><button type="button" class="biner-koin-modal-close" data-koin-modal-close aria-label="Tutup dialog">×</button></div><h2 id="biner-koin-modal-title">'+title+'</h2>'+content+'<div class="biner-koin-modal-footer">'+footer+'</div></section></div>';
 }
 function memberKoinLogoutConfirmHtml(){
  return '<div class="biner-koin-modal-backdrop"><section class="biner-koin-modal" role="dialog" aria-modal="true" aria-labelledby="biner-koin-logout-title"><div class="biner-koin-modal-head"><small>BINER · KEAMANAN AKUN</small><button type="button" class="biner-koin-modal-close" data-koin-modal-close aria-label="Tutup dialog">×</button></div><h2 id="biner-koin-logout-title">Keluar dari BINER?</h2><p>Sesi akun ini akan diakhiri pada perangkat yang sedang digunakan.</p><div class="biner-koin-modal-footer"><button type="button" data-koin-modal-close>Batal</button><button type="button" class="biner-koin-logout-confirm" data-koin-logout-confirm>Keluar</button></div></section></div>';
