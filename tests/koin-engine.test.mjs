@@ -226,8 +226,8 @@ class CreditDb {
         } else if (sql.includes('UPDATE coin_accounts SET available_minor=available_minor+?')) {
           const valid = this.target?.id === args[2] &&
             this.target.role === 'user' && this.target.status === 'ACTIVE' &&
-            this.account.available_minor === args[6] &&
-            this.account.reserved_minor === args[7] &&
+            this.account.available_minor === args[5] &&
+            this.account.reserved_minor === args[6] &&
             this.account.available_minor + args[0] + this.account.reserved_minor <= args[4] &&
             this.idempotency.get([args[8], args[9], args[10]].join('|'))?.status === 'PROCESSING';
           if (valid) {
