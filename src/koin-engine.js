@@ -600,25 +600,40 @@ async function createRound(env, user, request) {
 }
 
 function roundToApi(row) {
+  const stakeMinor = Number(row.stake_minor);
   const result = {
-    id: row.id, symbol: row.symbol, direction: row.direction,
-    stakeKoin: formatKoin(Number(row.stake_minor)),
+    id: row.id,
+    symbol: row.symbol,
+    direction: row.direction,
+    stakeKoin: formatKoin(stakeMinor),
     durationSeconds: Number(row.duration_seconds),
-    acceptedAt: row.accepted_at, settleAt: row.settle_at,
+    acceptedAt: row.accepted_at,
+    settleAt: row.settle_at,
     technicalStatus: row.technical_status,
-    policyScope: row.policy_scope,
-    effectiveWinrate: formatPercent(Number(row.effective_winrate_bps)),
-    distributionMode: row.distribution_mode,
-    batchId: row.batch_id || null,
     settledAt: row.settled_at || null
   };
+
+  // Do not expose an opening-time policy as though it were the policy actually applied.
+  // Applied policy and game outcome become visible only after expiry resolution is terminal.
   if (row.technical_status === 'SETTLED') {
+    if (row.policy_scope_applied) result.policyScope = row.policy_scope_applied;
+    if (row.policy_target_bps_applied != null) {
+      result.effectiveWinrate = formatPercent(Number(row.policy_target_bps_applied));
+    }
+    if (row.policy_mode_applied) result.distributionMode = row.policy_mode_applied;
+    result.batchId = row.batch_id || null;
     result.outcome = row.outcome;
-    result.winFactor = row.win_factor_hundredths == null ? null : '0.' + String(row.win_factor_hundredths).padStart(2, '0');
+    result.winFactor = row.win_factor_hundredths == null
+      ? null
+      : '0.' + String(row.win_factor_hundredths).padStart(2, '0');
     result.profitKoin = formatKoin(Number(row.profit_minor));
     result.totalReturnKoin = formatKoin(Number(row.total_return_minor));
-    result.lostKoin = row.outcome === 'KALAH' ? formatKoin(Number(row.stake_minor)) : '0.00';
+    result.lostKoin = row.outcome === 'KALAH' ? formatKoin(stakeMinor) : '0.00';
+  } else if (row.technical_status === 'VOID_REFUNDED') {
+    result.refundedKoin = formatKoin(stakeMinor);
+    if (row.resolver_reason) result.resolverReason = row.resolver_reason;
   }
+
   return result;
 }
 
