@@ -314,3 +314,8 @@ Current main Koin screens are static placeholders with no Koin API/cache. The ta
 ## Correction to MOU route risk — 2026-12-11T05:41:04.060Z (2026-12-11 12:41:04 Asia/Jakarta)
 
 The earlier claim that the public MOU route was broken is withdrawn. Current Worker source contains a server-side `/mou/:uuid` handler (`src/index.js` around line 2038), and `tests/mou-workflow.test.mjs` asserts its presence. The synthetic live 404 is expected because production `mou_documents` count is 0. Positive live rendering with a valid document remains BELUM DIKETAHUI. Do not treat MOU routing as a confirmed regression or Gate 0 blocker.
+
+
+## Recovery/rollback evidence update — 2026-12-11T05:41:32.150Z (2026-12-11 12:41:32 Asia/Jakarta)
+
+Cloudflare returned a current D1 Time Travel bookmark and exposes a restore endpoint by bookmark/timestamp; Worker version 63 exists alongside active version 64 and can be targeted by a deployment. These establish capability, not successful restore/rollback. No restore or rollback was executed. Gate 0 remains NO-GO until safe QA restore rehearsal, rollback procedure verification and remaining critical matrix items are evidenced.
