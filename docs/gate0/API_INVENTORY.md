@@ -897,3 +897,9 @@ Current main source confirms:
 - New `tests/gate0-admin-wallet-target-role.test.mjs` uses an isolated Node SQLite D1-compatible harness and verifies Admin-target and Owner-target rejection with no wallet/ledger/idempotency/audit mutation, successful Member adjustment with one ledger and one audit row, and a target-role race rejected inside the atomic batch. The existing idempotency batch-failure fixture was updated to model the new target lookup.
 - PR #40 head `daddc68a97825d872f3eed6a74a0cb451fd888f6`, CI run #534, passed 396/396. This is candidate code/test evidence only; PR #40 is draft/unmerged and the deployed Worker still runs the production main source.
 - This legacy economic-wallet route is not a Koin provisioning/outcome API and must not be reused for closed-loop Koin. Koin endpoints remain absent on production main. External consumers outside this repository remain BELUM DIKETAHUI.
+
+### Run 14 continuation — cross-repository consumer search
+
+- GitHub code search scoped to owner `aryaandrayugabali01-hue` found no indexed references to `biner.my.id` or `biner.premiumdigital-id.workers.dev` outside the BINER repository.
+- Search for the exact legacy path `/api/admin/wallet/adjust` found a similarly shaped handler and related tests in repository `aryaandrayugabali01-hue/nexus`. Inspection of that repository's `wrangler.jsonc` identifies a separate Worker `nexus`, custom domain `nexustrade.web.id`, and D1 `nexustrade-db` (UUID `d67caf1c-4768-4dcb-bd3e-f80a0a5b050b`). No Biner hostname appears in that repository's indexed code. This is a parallel source copy, not evidence that Nexus calls the BINER Worker.
+- The search covers indexed/default-branch GitHub code accessible to the connected account only. Direct clients, private/unindexed repositories, mobile apps, third-party scripts and observed request owners remain BELUM DIKETAHUI. No external API consumer is declared proven.
