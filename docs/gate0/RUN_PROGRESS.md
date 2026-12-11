@@ -797,3 +797,11 @@ Verified the complete audit branch tree: no `baseline/` directory or production 
 - **Production change statement:** approved public pages NO; auth pages NO; main NO; Worker NO; D1 schema/data NO; balances NO; ledger NO; rounds/settlements NO; users/sessions/secrets NO. All production D1 activity was SELECT-only.
 - **Gate decision:** NO-GO. Public fixed-viewport screenshot pair/visual diff, exhaustive external-consumer and legacy Admin/Owner contract coverage, production Owner configuration, Koin backend/schema/outcome/recovery, direct XAU/USD/EUR/USD and 30m support, and production restore/rollback drills remain unresolved.
 - **Next exact task:** resume G0-02 fixed-viewport public screenshot/visual-diff evidence when Browser Rendering is available; continue G0-04 route-by-route validation/error and external-consumer inventory independently. Do not start functional Koin/round/ledger/provisioning/schema work while Gate 0 remains NO-GO.
+
+## Execution run — G0-02 desktop screenshot persistence retry — 2026-12-11T13:29:07.295+07:00
+
+- **Task ID:** `G0-02-DESKTOP-SCREENSHOT-PERSISTENCE`.
+- **Browser Rendering attempts:** fixed 1440×1000 CSS viewport / DPR 1 / Chrome 131 request. Default screenshot full-page capture returned HTTP 422 `Page.captureScreenshot: Cannot take screenshot with 0 width` (Ray `a6826af25909e86d-IAD`). Kitesurf backend rejects DPR/mobile viewport properties (422, Ray `a6826e582dddd6c3-IAD`); one returned 256,527-byte image payload was truncated before persistence. Default viewport JPEG quality 1 response was still truncated at the 6,000-token connector limit; the next request was rate-limited (429, Ray `a6826ea00d9cb098-IAD`).
+- **Result:** no new screenshot file, SHA-256 or visual diff is claimed. `PUBLIC_BASELINE.md` records the exact blocker and existing evidence.
+- **Production change statement:** no public/auth page source, main, Worker, D1, balances, ledger, rounds, settlements, users or secrets changed. Screenshot requests were read-only.
+- **Next exact task:** resume public desktop capture after Browser Rendering rate limit clears; if image transfer remains truncated, continue the endpoint-by-endpoint API and public route evidence without marking the screenshot criterion complete. Gate 0 remains NO-GO.
