@@ -293,10 +293,11 @@ async function adminWinrate(request,env,user,path,method){
   if(user.role!=='admin')return fail('Akses Admin diperlukan.',403,'FORBIDDEN');
   if(path==='/api/admin/winrate'&&method==='GET'){
     const global=await env.DB.prepare("SELECT * FROM koin_policies WHERE scope='GLOBAL' AND target_user_id IS NULL ORDER BY version DESC LIMIT 1").first();
+    const effective=await latestPolicy(env,'GLOBAL',null,nowIso());
     const stats=await env.DB.prepare("SELECT COUNT(*) AS settled,SUM(CASE WHEN outcome='MENANG' THEN 1 ELSE 0 END) AS wins,SUM(CASE WHEN outcome='KALAH' THEN 1 ELSE 0 END) AS losses,SUM(CASE WHEN status='ACTIVE' THEN 1 ELSE 0 END) AS active FROM koin_rounds").first();
     const batches=await env.DB.prepare("SELECT COUNT(*) AS total,SUM(CASE WHEN status='OPEN' THEN 1 ELSE 0 END) AS open,SUM(CASE WHEN status='COMPLETE' THEN 1 ELSE 0 END) AS complete,COALESCE(SUM(assigned_count),0) AS assigned,COALESCE(SUM(wins_assigned),0) AS wins_assigned,COALESCE(SUM(rounding_remainder),0) AS rounding_remainder FROM koin_batches").first();
     const settled=Number(stats?.settled||0),wins=Number(stats?.wins||0);
-    return json({ok:true,globalPolicy:serializePolicy(global),metrics:{settledRounds:settled,wins,losses:Number(stats?.losses||0),activeRounds:Number(stats?.active||0),actualWinrate:settled?Number((wins/settled*100).toFixed(1)):null,batches:{total:Number(batches?.total||0),open:Number(batches?.open||0),complete:Number(batches?.complete||0),assigned:Number(batches?.assigned||0),winsAssigned:Number(batches?.wins_assigned||0),roundingRemainder:Number(batches?.rounding_remainder||0)}}});
+    return json({ok:true,globalPolicy:serializePolicy(global),effectivePolicy:serializePolicy(effective),metrics:{settledRounds:settled,wins,losses:Number(stats?.losses||0),activeRounds:Number(stats?.active||0),actualWinrate:settled?Number((wins/settled*100).toFixed(1)):null,batches:{total:Number(batches?.total||0),open:Number(batches?.open||0),complete:Number(batches?.complete||0),assigned:Number(batches?.assigned||0),winsAssigned:Number(batches?.wins_assigned||0),roundingRemainder:Number(batches?.rounding_remainder||0)}}});
   }
   if(path==='/api/admin/winrate/global'&&method==='PUT')return await policyUpdate(env,user,request,'GLOBAL',null,await readJson(request));
   if(path==='/api/admin/winrate/users'&&method==='GET'){
