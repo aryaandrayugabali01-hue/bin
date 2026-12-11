@@ -115,3 +115,10 @@ No public/auth page, production Worker, D1 schema/data, balance, ledger, positio
 - Worker binding/secret-name inventory contains Admin and Google names plus DB only; Owner username/password/bootstrap key names are absent.
 - Source route sweep plus 14/14 static assertions passed. Public domain inspection remains inaccessible; HTTP/screenshot evidence is unknown.
 - No public/auth pages, main source, Worker deployment, D1, balances, ledger, sessions, users, rounds or settlements were changed.
+
+
+## Cloudflare identity refresh — 2026-12-11T07:28:58+07:00
+
+Cloudflare API confirms the production custom domain record for `biner.my.id` is enabled and attached to Worker `biner`. Worker `routes` API returns an empty array; the custom domain is represented by the dedicated domains record. Active deployment remains `37de8b00-b381-4313-b99f-d1671c47bffd`, active version `921bb7a3-0e26-43e5-8f6b-85911d1364c7` (version 64) at 100% traffic.
+
+Current deployed binding inventory (names/types only): `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `DB` (D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. No Owner username/password/bootstrap-key binding name is present in the active Worker settings response. Secret values were not accessed.
