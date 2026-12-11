@@ -93,6 +93,9 @@ test('Koin engine D1-local integration: reservation, snapshot, settlement, batch
   });
   assertOk(allocAReplay);
   assert.equal(allocAReplay.data.account.total, 1000, 'allocation replay does not double-credit');
+  runD1("UPDATE idempotency_requests SET status='PROCESSING',response_json=NULL,completed_at=NULL WHERE user_id="+quote(ids.owner)+" AND operation='koin-owner-allocation' AND idempotency_key='owner-allocation-player-a-001';");
+  const allocARecovered=await call('/api/owner/koin/allocate',{cookie:cookies.owner,method:'POST',idem:'owner-allocation-player-a-001',body:{userId:ids.a,amount:'1000.00',reason:'Seed Koin internal test allocation for player A.'}});
+  assertOk(allocARecovered);assert.equal(allocARecovered.data.account.total,1000,'Owner recovery after committed allocation does not double-credit');
 
   const unverifiedAllocation = await call('/api/owner/koin/allocate', { cookie: cookies.owner, method: 'POST', idem: 'owner-allocation-unverified-01', body: { userId: ids.unverified, amount: '10', reason: 'Reject allocation to unverified player.' } });
   assert.equal(unverifiedAllocation.status,404,'Owner cannot allocate Koin to an unverified player');
@@ -130,6 +133,9 @@ test('Koin engine D1-local integration: reservation, snapshot, settlement, batch
   });
   assertOk(roundAReplay);
   assert.equal(roundAReplay.data.round.id, roundIdA, 'idempotent create returns the same round');
+  runD1("UPDATE idempotency_requests SET status='PROCESSING',response_json=NULL,completed_at=NULL WHERE user_id="+quote(ids.a)+" AND operation='koin-round-create' AND idempotency_key='member-a-round-create-0001';");
+  const roundARecovered=await call('/api/koin/rounds',{cookie:cookies.a,method:'POST',idem:'member-a-round-create-0001',body:{symbol:'BTC/USDT',direction:'NAIK',amount:'10.01',durationSeconds:1}});
+  assertOk(roundARecovered);assert.equal(roundARecovered.data.round.id,roundIdA,'round recovery returns the committed round');
 
   const global0 = await call('/api/admin/winrate/global', {
     cookie: cookies.admin, method: 'PUT', idem: 'admin-global-policy-v002',
