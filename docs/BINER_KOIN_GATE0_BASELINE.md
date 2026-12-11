@@ -71,7 +71,7 @@ Public route handling, legal page rendering, public MOU rendering, static assets
 - Payout factor is selected server-side from 0.89 through 0.95 in 0.01 increments and is applied only after MENANG.
 - Winrate target is stored as basis points (0–10000), independently of payout factor.
 - Global policy is the default. An active Per User policy overrides only the selected user. Global pause blocks all new rounds.
-- Policy version, scope, effective target, distribution mode, Global version, Per User version, and batch ID are snapshotted on each round.
+- Policy version, scope, effective target, distribution mode, effective time, Global version, Per User version, and batch ID are snapshotted on each round. Policy writes require unique idempotency keys; policy versions and audit rows are append-only.
 - Batch Quota allocates a randomized outcome against isolated Global or per-user quota counters.
 - Round outcomes are decided server-side at acceptance and are withheld from Member responses until settlement.
 - Settlement is idempotent and scheduled recovery retries due active/reconciliation rounds.
