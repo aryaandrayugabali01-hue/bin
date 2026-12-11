@@ -29,7 +29,7 @@
       "database_id": "25ca82bc-ff0a-48ef-8a53-71cfa9832485",
       "migrations_dir": "migrations"
     }
-  ],  "triggers": { "crons": ["* * * * *"] },
-
+  ],
+  "triggers": { "crons": ["* * * * *"] },
   "account_id": "67d2069a9ae076d3ce63a9aca629ea8b"
 }
