@@ -48,7 +48,7 @@ Worker tetap melayani landing page \`/\` dan \`/index.html\`, halaman masuk \`/a
 | Admin transaksi lama | Deposit, withdrawal, trade, penyesuaian wallet | Tidak dipakai sebagai sumber transaksi Koin |
 | Admin Winrate | Belum ada backend persisten | Diganti endpoint Koin Winrate Global/Per User |
 
-Tabel wallet dan ledger lama tetap merupakan data historis. Migrasi Koin tidak menyalin saldo lama dan tidak mengonversi aset lama menjadi Koin.
+Tabel wallet dan ledger lama tetap merupakan data historis. Migrasi Koin tidak menyalin saldo lama dan tidak mengonversi aset lama menjadi Koin. Karena seluruh akun pada snapshot production belum terverifikasi, daftar target Per User dan daftar alokasi Owner akan kosong sampai proses verifikasi akun yang sudah ada berjalan.
 
 ## 2. Rancangan teknis Koin
 
