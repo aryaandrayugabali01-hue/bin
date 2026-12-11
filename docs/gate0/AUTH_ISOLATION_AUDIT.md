@@ -311,3 +311,11 @@ This is isolated QA-fixture evidence only. It does not establish production A/B 
 ## Member ownership test CI acceptance — 2026-12-11T05:37:01.795Z (2026-12-11 12:37:01 Asia/Jakarta)
 
 PR #32 head `b24873b8e9f7fe01bd38d30684c1d49a8e33df07` completed GitHub Actions run [#48721532940](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48721532940): overall SUCCESS. The `validate` job passed all steps, including source packing, dependency install, isolated local D1 migration apply, local D1 export/isolated SQLite restore, and `Validate source and regression tests`. The production Worker deployment job was SKIPPED. This run includes `tests/gate0-member-owner-isolation.test.mjs`, so its synthetic A/B wallet/notification/MOU/position/profile and wrong-owner ID cases are CI-verified. Exact test count was not retrievable from the run log endpoint (log blob returned 404); no count is claimed. This remains fixture-based CI evidence, not live production A/B account testing. PR #32 remains draft/open/unmerged.
+
+
+## Owner bootstrap source-to-deployment proof — 2026-12-11T05:42:03.599Z (2026-12-11 12:42:03 Asia/Jakarta)
+
+Current main `src/index.js` facts:
+- `controlLogin()` uses `OWNER_USERNAME` and `OWNER_PASSWORD`; if either is absent it returns 503 `CONTROL_LOGIN_NOT_CONFIGURED` (`src/index.js:544-550`).
+- `POST /api/owner/bootstrap` requires an authenticated user session and `BINER_BOOTSTRAP_KEY` with at least 32 characters; otherwise returns 403 `INVALID_BOOTSTRAP_KEY` (`src/index.js:1492-1502`). It writes `owner_guard` and promotes the session user to role `owner` only after the one-time guard insert succeeds.
+Active Worker version 64 binding metadata exposes secret names `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` only; neither `OWNER_USERNAME`, `OWNER_PASSWORD` nor `BINER_BOOTSTRAP_KEY` is bound. Production D1 has 0 Owner users and `owner_guard` count 0. This proves production Owner login/bootstrap is not configured. No secret values were read or changed. PR #32 is a tested non-production fix candidate but remains open/unmerged; no production auth change occurred.
