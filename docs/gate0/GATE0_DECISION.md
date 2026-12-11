@@ -1012,3 +1012,10 @@ Recursive comparison against production main confirms zero changes to applicatio
 - PR #40 head c8ef8826cbdbabc9e05bddbb6815596c157b6bf9 passed CI #495: 393/393 tests, including positive public MOU signing, single-use and invalid-signature no-write cases. Local D1 export/SQLite restore passed; Worker deploy job skipped.
 - Public baseline's positive MOU synthetic test is now PASS; visual comparison remains PARTIAL. Auth/ownership remains NO-GO because production Owner credentials/bootstrap secret and an authorized Owner identity are absent. All other critical NO-GO rows remain unchanged.
 - Overall decision remains GATE 0 NO-GO.
+
+
+### Run 12 market-data source confirmation
+
+- Production main market-data module supports legacy BTC/ETH and other crypto pairs, but XAU/GOLD resolves to PAXG proxy, EUR/USD is absent, and 30m interval is absent. Provider fallbacks and 5s/60s caches are documented in MARKET_REFERENCE_AUDIT.md.
+- Candidate Koin Arena uses a static illustrative chart and has no market timestamp/freshness/error states. It correctly does not determine outcome from market data, but required reference-data behavior remains incomplete.
+- Market row remains NO-GO; overall Gate 0 remains NO-GO.
