@@ -454,3 +454,14 @@ Source review of `src/index.js:1398-1495` and the Admin settlement handler aroun
 
 ### Local export/restore verification (PR #32 CI #426)
 The existing CI job ran `npx wrangler d1 export biner-db --local --output /tmp/biner-local-d1.sql`, restored the SQL into an isolated in-memory SQLite database, asserted all expected tables and 22 migration records, and ran `PRAGMA foreign_key_check`. Result: **19 tables, 22 migrations, 0 foreign-key violations**. This validates the local migration/export/restore procedure only; it does not contain production rows or prove a remote production-data restore. The current production Time Travel bookmark is separately recorded in GATE0_BASELINE.md; remote restore remains intentionally unexecuted.
+
+## Run 9 — production D1 snapshot (2026-12-11T22:30:32+07:00)
+
+Read-only Cloudflare D1 API queries against `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`:
+
+- Metadata: 19 tables; 22 applied migrations; latest `0022_dipay_qris_invoices.sql`; database size 319,488 bytes.
+- Aggregate counts: `users=4`, `wallets=18`, `ledger=0`, `positions=0`, `owner_guard=0`, `sessions=3`.
+- Direct SELECT probes for `koin_wallets`, `koin_ledger`, `koin_rounds`, `koin_winrate_policies`, `koin_policy_audit`, and `koin_policy_batches` returned SQLite `no such table`. No production Koin schema exists.
+- The live schema still contains legacy materialized `wallets`, append-only `ledger`, `positions`, `deposit_requests`, `withdrawal_requests`, `exchange_trades`, and legacy notification triggers. These are not the approved closed-loop Koin ledger.
+- Successful query metadata: `rows_written=0`, `changes=0`, `changed_db=false`. Database size remained 319,488 bytes.
+- No DDL, DML, migration, seed, provisioning, export, or restore was executed.
