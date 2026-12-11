@@ -88,6 +88,12 @@ CREATE TABLE audit_logs (
   metadata_json TEXT NOT NULL DEFAULT '{}',
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
+CREATE TABLE system_control (
+  singleton_id INTEGER PRIMARY KEY CHECK (singleton_id = 1),
+  is_paused INTEGER NOT NULL DEFAULT 0 CHECK (is_paused IN (0, 1)),
+  reason TEXT NOT NULL DEFAULT ''
+);
+INSERT INTO system_control(singleton_id,is_paused,reason) VALUES(1,0,'');
 `;
 
 function createD1({ changeTargetToOwnerAfterLookup = null } = {}) {
