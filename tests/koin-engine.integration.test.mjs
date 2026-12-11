@@ -194,7 +194,7 @@ test('Koin engine D1-local integration: reservation, snapshot, settlement, batch
 
   const globalBatch = await call('/api/admin/winrate/global', {
     cookie: cookies.admin, method: 'PUT', idem: 'admin-global-policy-v003',
-    body: { targetWinrate: 55, distributionMode: 'BATCH_QUOTA', batchSize: 10, reason: 'Integration test starts exact four-round batches.' }
+    body: { targetWinrate: 55, distributionMode: 'BATCH_QUOTA', batchSize: 10, reason: 'Integration test starts ten-round batches with recorded rounding remainder.' }
   });
   assertOk(globalBatch, 201);
   const userBatch = await call('/api/admin/winrate/users/' + ids.a, {
@@ -230,6 +230,12 @@ test('Koin engine D1-local integration: reservation, snapshot, settlement, batch
   outcomesA.forEach(r=>assertOk(r)); outcomesB.forEach(r=>assertOk(r));
   assert.equal(outcomesA.filter(r=>r.data.round.outcome==='MENANG').length,6,'Per User batch rounds 5.5 wins up to 6 and records the remainder');
   assert.equal(outcomesB.filter(r=>r.data.round.outcome==='MENANG').length,6,'Global batch rounds 5.5 wins up to 6 and records the remainder');
+  const adminSummary=await call('/api/admin/winrate',{cookie:cookies.admin});
+  assertOk(adminSummary);
+  assert.equal(adminSummary.data.metrics.batches.complete,2,'Global and Per User batches complete independently');
+  assert.equal(adminSummary.data.metrics.batches.assigned,20);
+  assert.equal(adminSummary.data.metrics.batches.winsAssigned,12);
+  assert.equal(adminSummary.data.metrics.batches.roundingRemainder,100,'both 55% × 10 batches persist a 50-point remainder');
 
   const paused = await call('/api/admin/winrate/global', {
     cookie: cookies.admin, method: 'PUT', idem: 'admin-global-policy-v004',
@@ -249,7 +255,7 @@ test('Koin engine D1-local integration: reservation, snapshot, settlement, batch
   const audit=await call('/api/admin/winrate/audit',{cookie:cookies.admin});
   assertOk(audit); assert.ok(audit.data.logs.length>=4);
   const analytics=await call('/api/admin/winrate/analytics',{cookie:cookies.admin});
-  assertOk(analytics); assert.ok(analytics.data.settled>=10);
+  assertOk(analytics); assert.ok(analytics.data.settled>=23);
 
   const legacy=await call('/api/deposits',{cookie:cookies.a,method:'POST',body:{amount:100}});
   assert.equal(legacy.status,410);
