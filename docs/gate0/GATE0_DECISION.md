@@ -581,3 +581,21 @@ CORS diagnosis has improved but remains a security-critical partial:
 - OPTIONS /api/health returned 403 in a prior probe. Firewall Events access is unavailable, so Browser Check cannot yet be causally linked to this response.
 
 Decision: keep CORS/preflight as BELUM DIKETAHUI at edge/action level. No unrequested CORS policy or security bypass is added. Gate 0 remains NO-GO because Owner readiness, complete external caller ownership and operational recovery remain unresolved.
+
+
+# Gate 0 auth coverage update — 2026-12-11T14:10:00+07:00
+
+| Check | Evidence | Result |
+|---|---|---|
+| Server-derived identity | currentUser session token-hash lookup; active session/user | PASS at source level |
+| Admin/Owner namespace role gate | PR source line 1537 plus route-specific checks for dynamic endpoints | PASS at source level |
+| Wrong-role endpoint tests | 29 synthetic request cases cover broad Admin/Owner read/write routes | PASS in CI |
+| A/B Member resource ownership | synthetic tests cover wallet, transaction/ledger, positions, profile, notifications, MOU and tampered user/resource IDs | PASS for covered cases |
+| Owner first bootstrap | Main selects Owner cookie for bootstrap, blocking Member-first bootstrap; PR #32 corrects it and creates Owner session atomically | PR FIX PASS; MAIN NOT FIXED |
+| Production Owner readiness | Owner account/guard and Owner bootstrap bindings absent | NO-GO |
+| External API callers | indexed repo search negative but incomplete; Biner telemetry has no Origin/Referer | BELUM DIKETAHUI |
+| Operational recovery and CORS | no restore/rollback rehearsal; no OPTIONS/CORS headers; edge cause not confirmed | PARTIAL / NO-GO |
+
+PR #32 head `75a876b441066315fc9888851befc3e987bce461`; CI run [#48735024635](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48735024635) succeeded. PR remains draft/open/unmerged, production deploy skipped.
+
+**Gate decision remains NO-GO.** Main's Owner bootstrap defect has a tested isolated fix but is not in main. Production Owner prerequisites, external caller attribution, CORS edge action, historical visual comparison/browser metadata, and operational restore/rollback remain critical unknowns. No functional Koin/round/ledger/schema/provisioning work begins.
