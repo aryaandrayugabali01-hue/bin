@@ -161,3 +161,8 @@ Fresh SQL read-only inspection:
 All SQL statements were SELECT-only. Each successful query returned `rows_written=0`, `changes=0`, and `changed_db=false`. No DDL/DML, migration, seed, backup export, restore or provisioning was executed.
 
 This snapshot confirms the legacy wallet/ledger schema exists but contains no current transactions and no Koin/round/winrate persistence model. The Koin balance source, Koin units/scaling, reservation semantics, settlement atomicity, and recovery behavior remain **BELUM DIKETAHUI** because the corresponding schema and endpoints do not exist.
+
+
+## D1 recovery bookmark evidence — 2026-12-11T07:39:18+07:00
+
+The existing `biner-db` uses D1 `version=production` and was created `2026-12-08T16:39:40.339Z`. Read-only Cloudflare Time Travel API returned a current bookmark and a historical bookmark for `2026-12-10T23:00:00Z`. Requests for timestamps before database creation returned Cloudflare internal error 7500; no inference about plan retention is made. The official Cloudflare documentation describes Time Travel retention as 7 days (Free) or 30 days (Paid), but the account plan is not verified. No restore/export was executed; restore drill remains untested.
