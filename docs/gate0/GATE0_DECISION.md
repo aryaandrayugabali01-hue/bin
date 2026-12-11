@@ -1107,3 +1107,22 @@ Owner-scoped GitHub code search returned no indexed references to the BINER cust
 **Decision: GATE 0 NO-GO.** Functional round, outcome, Koin balance/ledger, provisioning, schema migration and production release remain locked. Next exact work: complete remaining endpoint/consumer and public-baseline evidence; retain BELUM DIKETAHUI for any behavior not backed by source, deployment or QA evidence.
 
 Change boundary: public/auth pages unchanged; production Worker and traffic unchanged; production D1 schema/data unchanged; balances, ledger, rounds, settlements, users, sessions and secrets unchanged. All production SQL in this run was SELECT-only with `rows_written=0` and `changed_db=false`.
+
+
+## Run 16 — Gate 0 decision refresh — 2026-12-12T05:27:01+07:00
+
+| Gate 0 area | Fresh evidence | Decision |
+|---|---|---|
+| Package / baseline identity | Exact ZIP SHA; 64/64 manifest payload hashes; current main/audit branch, Worker v65 traffic/deployment, domain and D1 binding refreshed | PASS for identity snapshot |
+| Public baseline | Existing v65 screenshots and prior HTTP/asset smoke retained; fresh Browser Rendering capture attempt was rate-limited (429, wait 5,551s); historical approved-release pixel diff unavailable | PARTIAL |
+| API / external consumers | Fresh 24-hour Biner-filtered aggregate telemetry identifies observed API paths and destination hosts; Origin/Referer/client identity unavailable; outside consumers remain unknown; no production Koin routes | NO-GO |
+| Database / ledger | 22 applied migrations; 19 application tables plus platform table; no Koin/round/policy/batch table; owner_guard 0; legacy wallets 18; ledger/positions/idempotency/notifications 0; SELECT metadata clean | NO-GO |
+| Auth / ownership | Deployed settings show Admin/Google secret bindings only; no Owner-specific binding name; production has 1 Admin, 3 Members, no Owner guard row; PR #40 remains unmerged | NO-GO |
+| Outcome / Admin Winrate | No production Koin outcome/policy engine or Koin settlement/recovery schema | NO-GO |
+| Market Reference | Existing legacy providers still do not meet direct XAU/USD, EUR/USD and 30m contract; Koin reference remains unverified | NO-GO |
+| QA / rollback | PR #40 CI #534 candidate suite passed 396/396; production deploy skipped; remote D1 restore and Worker rollback drills remain unverified | PARTIAL / NO-GO |
+| Migration / release | No Koin migration or production release acceptance; no production mutation | NO-GO |
+
+**Overall decision: GATE 0 NO-GO.** Functional round, outcome, Koin balance/ledger, provisioning, schema migration and production release remain locked. The fresh telemetry does not identify all external clients; the missing production Owner identity and Koin data/API/outcome implementation remain critical blockers.
+
+Change boundary: public/auth pages unchanged; production Worker/version/traffic unchanged; production D1 schema/data unchanged; balances, ledger, positions, rounds, settlements, users, sessions and secrets unchanged. All production D1 statements were SELECT-only with `rows_written=0` and `changed_db=false`. Observability queries were dry aggregate-only.
