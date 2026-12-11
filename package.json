@@ -1,15 +1,11 @@
 {
   "name": "biner",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
-  "description": "BINER digital-asset wallet and sandbox trading application",
+  "description": "BINER Member v1.1 closed-loop Koin simulator on Cloudflare Workers and D1",
   "type": "module",
   "scripts": {
-    "source:pack": "node scripts/pack-source.mjs",
-    "source:restore": "npm run source:pack",
-    "predev": "npm run source:pack",
     "dev": "wrangler dev",
-    "predeploy": "npm run source:pack",
     "deploy": "wrangler deploy",
     "db:local": "wrangler d1 migrations apply biner-db --local",
     "db:remote": "wrangler d1 migrations apply biner-db --remote",
