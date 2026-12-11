@@ -832,3 +832,13 @@ These handlers are still present on main/production source. The health/config en
 - Same-origin Member UI API calls and outbound market/Dipay/Google providers remain mapped in earlier sections. The Cloudflare diagram cannot identify external clients that call the public HTTPS API directly; external consumer ownership remains BELUM DIKETAHUI without request logs, integration inventory or client-owner evidence.
 - Worker binding/secret names only: DB, ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. No secret values were read. Owner bootstrap/credential bindings are absent.
 - API inventory remains NO-GO for Koin integration because no Koin endpoint exists on production main and external consumer ownership, complete per-endpoint response/error/retry contracts and edge CORS/preflight behavior remain unresolved.
+
+## Run 10B — session-derived identity and privileged target audit
+
+Current main source confirms:
+- currentUser() (src/index.js:239–251) hashes the named session cookie, joins sessions to users, enforces expiry and ACTIVE status, and returns the server-side user ID/role.
+- requireUser() (src/index.js:253–256) derives the actor from that session; requireRole() (src/index.js:258–260) enforces the role.
+- Admin/Owner dispatch selects distinct cookies and applies a group role guard (src/index.js:1092, 1506–1507). The Koin endpoints do not exist on production main.
+- The Owner bootstrap exception is defective on main: its route is assigned the Owner cookie before the handler's Member-role promotion check; see AUTH_ISOLATION_AUDIT.md and PR #32 candidate fix.
+- A legacy privileged POST /api/admin/wallet/adjust uses body.userId as a target wallet ID (src/index.js:1922–1935), while actor identity remains the session-derived Admin. This is a legacy economic-asset adjustment route, not a Koin provisioning API; it must not be reused for closed-loop Koin or outcome control.
+- External consumers of these privileged legacy endpoints remain BELUM DIKETAHUI. Same-origin UI paths are source-mapped, but no complete outside-client inventory or observed-traffic owner mapping is available.
