@@ -73,3 +73,12 @@
 - **Production impact:** public/auth pages NO CHANGE; Worker NO CHANGE; D1 schema/data NO CHANGE; balances/ledger/rounds/settlements/users/sessions/secrets NO CHANGE; no deploy or migration.
 - **Blockers:** production Owner identity/credential/bootstrap authority unknown; candidate PR #40 not merged; Koin schema/API/outcome absent; complete external API consumers unknown; historical public screenshot comparison and remote D1/Worker rollback drills not verified; required direct XAU/USD, EUR/USD and 30m market mapping absent.
 - **Next exact task:** repeat fixed-viewport public capture after the Browser Rendering rate-limit expiry; continue per-route API/CORS/external-consumer inventory; retain Gate 0 NO-GO until every critical decision-matrix row is evidenced.
+
+### Run 17B — D1 key and ownership constraint inspection (2026-12-12T06:26:57+07:00)
+
+- **Task ID:** G0-RUN-017B-D1-CONSTRAINT-MAP.
+- **Queries:** read-only PRAGMA table_info, index_list, index_info and foreign_key_list on owner_guard, users, wallets, ledger, sessions, idempotency_requests, system_control and positions.
+- **Verified:** wallets composite PK (user_id, asset); ledger unique key (user_id, idempotency_key); sessions token_hash PK and user_id FK with CASCADE; idempotency PK (user_id, operation, idempotency_key); owner_guard singleton PK plus owner_user_id FK; positions and ledger user ownership FKs; system_control singleton pause fields.
+- **Evidence file:** docs/gate0/DATABASE_LEDGER_MAP.md, Run 17B section. D1 query metadata rowsWritten=0; changed_db=false.
+- **Production impact:** none. No user/session/credential values were read; no schema/data change.
+- **Next:** continue the public baseline capture after the Browser Rendering rate limit expires, then close remaining API error/retry/external-consumer evidence.
