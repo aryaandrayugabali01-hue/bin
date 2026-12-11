@@ -126,3 +126,9 @@ Source `src/ui.js` SHA `69928dc7dc539207d15e042b90d11c15574256d0`, 4,949 lines. 
 Admin UI calls legacy overview/deposit/withdrawal/user/position/trade/account/invite/MOU endpoints; Owner UI calls activity/system/admin endpoints. Form handlers still call `/api/dipay/invoices`, `/api/withdrawals`, `/api/exchange`, `/api/admin/wallet/adjust`, and legacy Admin settlement.
 
 Koin-specific click handlers only change local state, render preview/modal, direction, amount, log filter and statistics period. No Koin API call is present in `src/ui.js`; therefore the Koin screen scaffolding is not connected to a server-side Koin contract. External clients beyond this UI and the documented Google/Dipay integrations remain BELUM DIKETAHUI.
+
+## Source recheck — 2026-12-11T14:25:56+07:00
+
+Current `main` source blobs remain `src/index.js` `3404333204784e93bfa5aaba4bcc00dd12041dae` and `src/ui.js` `69928dc7dc539207d15e042b90d11c15574256d0`. The nine Member screens are client-side state views in `src/ui.js`: `memberKoinHomeView`, `memberKoinArenaView`, `memberKoinRoundsView`, `memberKoinLogView`, `memberKoinStatsView`, `memberKoinBagView`, `memberKoinProfileView`, `memberKoinNotificationsView`, and `memberKoinHelpView`. They are not nine independent HTTP routes.
+
+The Koin screen views and preview handlers are local UI only; the view functions do not call the shared `api()` helper. The Arena preview states explicitly that no server request, round creation or Koin reservation occurs; the confirm button is disabled. The Member page state is `state.page`; the four primary targets are home/results/arena/profile, while contracts/profit/sim-wallet/messages/help are secondary and use back/drawer navigation. No server Koin loading, retry, cache, disconnect or recovery state exists in this main source.
