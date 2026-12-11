@@ -274,3 +274,10 @@ Current audit branch tree contains no `baseline/` screenshot directory and no pr
 - `/privacy` CSP has `script-src 'none'`, `frame-ancestors 'none'`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`. Admin/Owner shell uses `script-src 'self' 'unsafe-inline'` and `X-Frame-Options: DENY`.
 - `system_control.is_paused=0` by read-only SELECT. `tests/public-landing-regression.test.mjs` has 13 source-level checks; CI run #48723360803 passed the regression test step, but these are not live route/screenshot tests.
 - The approved public landing still describes digital-asset trading, multi-asset wallet and Long/Short. It is frozen per owner instruction and was not changed; this remains a product messaging risk.
+
+
+## Additional alias live checks — 2026-12-11T05:51:48.538Z (2026-12-11 12:51:48 Asia/Jakarta)
+
+- `/index.html`: Browser Rendering GET HTTP 200, final URL unchanged, `text/html; charset=utf-8`, same landing links as `/`.
+- `/privacy-policy`: Browser Rendering GET HTTP 200, final URL unchanged, `text/html; charset=utf-8`, same legal navigation as `/privacy`.
+These results supersede BELUM DIKETAHUI for the two routes in the consolidated matrix. `/terms-of-service`, `/favicon.svg` redirect and individual static assets remain open.
