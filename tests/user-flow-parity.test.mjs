@@ -38,9 +38,9 @@ test('Member simulator dashboard is primary while legacy wallet routes stay reac
   assert.ok(ui.includes("nx-global-header"));
 });
 
-test('wallet and other User data do not wait for the market feed', () => {
+test('wallet, Koin and other User data load independently of the market feed', () => {
   assert.ok(ui.includes("api('/api/market').then"));
-  assert.ok(ui.includes('Promise.allSettled([api(\'/api/wallet\'),api(\'/api/transactions\'),api(\'/api/trading/positions\'),api(\'/api/notifications\'),api(\'/api/auth/me\')])'));
+  assert.ok(ui.includes("Promise.allSettled([api('/api/wallet'),api('/api/transactions'),api('/api/trading/positions'),api('/api/notifications'),api('/api/auth/me'),api('/api/koin/state'),api('/api/koin/rounds?status=history'),api('/api/koin/ledger')])"));
   const walletStart=worker.indexOf("if (path === '/api/wallet' && method === 'GET') {");
   const walletEnd=worker.indexOf("if (path === '/api/transactions' && method === 'GET') {",walletStart);
   const walletRoute=worker.slice(walletStart,walletEnd);
@@ -48,7 +48,11 @@ test('wallet and other User data do not wait for the market feed', () => {
   assert.ok(walletRoute.includes('walletRows(env, user.id)'));
   assert.ok(!walletRoute.includes('marketData()'));
   assert.ok(walletRoute.includes('valuationSource:'));
+  assert.ok(ui.includes("api('/api/koin/state')"));
+  assert.ok(ui.includes("api('/api/koin/rounds?status=history')"));
+  assert.ok(ui.includes("api('/api/koin/ledger')"));
 });
+
 
 test('first-deposit bank details are serialized inside the Dipay QRIS form', () => {
   assert.ok(ui.includes("</b></div><form id=\"dipay-form\">'+bankBinding"));
