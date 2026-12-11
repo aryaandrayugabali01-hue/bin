@@ -619,3 +619,34 @@ Production `main`/Worker v64 still expose the legacy API inventory already docum
 - `package.json`: `check = node --check src/index.js && node --check src/ui.js`; `test = node --test tests/*.test.mjs`; `db:local` uses `wrangler d1 migrations apply biner-db --local`; `db:remote` targets remote D1 and is not used in Gate 0.
 - `.github/workflows/deploy.yml` runs source pack, install, check and tests on PR/main validation. Production deploy job condition is push or workflow_dispatch AND `refs/heads/main`; audit branch commits do not trigger production deployment.
 - External consumers beyond the indexed same-origin UI, Google OAuth, legacy Dipay callback, MOU links, market providers and FX-rate providers remain BELUM DIKETAHUI. No new authenticated route was invoked in this run.
+
+
+## Run 5 candidate API audit — PR #38 only (not active production)
+
+Candidate branch `work/gate0-koin-engine-2026-12-11`, head `b9575c768666fb94d149fe067396bb511c6ba9da`, adds `handleKoinApi` in `src/koin-engine.js` and invokes it from `src/index.js` after `requireUser`. These routes do not exist in current production main and production D1 has no corresponding tables.
+
+### Candidate Member endpoints
+| Method | Path | Request/response evidence |
+|---|---|---|
+| GET | `/api/koin/summary` | Reads the session user's `coin_accounts`; returns available/reserved/total Koin. |
+| GET | `/api/koin/history` | Pagination by limit/offset; reads only the session user's ledger rows. |
+| GET | `/api/koin/winrate/effective` | Returns effective target, source, effective time and policy versions. |
+| GET | `/api/koin/rounds` | Lists only rounds where `user_id=user.id`; triggers due settlement for that user. |
+| POST | `/api/koin/rounds` | Body: symbol, direction, stakeKoin, durationSeconds; requires `Idempotency-Key`. |
+| GET | `/api/koin/rounds/:id` | Resource lookup includes both round ID and session `user.id`. |
+
+### Candidate Admin endpoints
+| Method | Path | Request/response evidence |
+|---|---|---|
+| GET | `/api/admin/koin/winrate?scope=GLOBAL` | Returns policy versions; PER_USER requires targetUserId and validates Member target. |
+| POST/PUT | `/api/admin/koin/winrate` | Scope, targetUserId for PER_USER, targetWinrate, enabled, Global distributionMode/batchSize, effectiveFrom/effectiveUntil and reason; requires idempotency key. |
+| POST | `/api/admin/koin/winrate/pause` | Boolean paused and reason; writes a new Global policy version through the policy-save path. |
+| GET | `/api/admin/koin/winrate/audit` | Reads policy audit events, optionally filtered by scope. |
+| POST | `/api/admin/koin/credit` | Candidate-only manual credit endpoint. The active ZIP does not define manual credit amount/source/authority; treat as an undocumented scope addition, not an approved production contract. |
+
+### Authentication and request controls
+- `src/index.js` chooses `biner_session` for Member routes and `biner_admin_session` for `/api/admin/*`, then calls `requireUser` before `handleKoinApi`.
+- `handleKoinApi` calls `assertMember` or `assertAdmin`. Member balance/history/round reads bind the owner from `user.id`, not a client-supplied user_id.
+- PER_USER target IDs are client-supplied for Admin operations but are checked against the users table and role/status/verification before writing.
+- No Koin Owner/reconciliation/recovery endpoint is present in the candidate dispatcher. Koin-specific rate limiting, CORS preflight behavior, external consumers, and complete error/retry matrix remain **BELUM DIKETAHUI**.
+- Production main still has legacy money-related APIs; the candidate branch does not remove them. Their consumers and safe deprecation plan remain incomplete.
