@@ -321,6 +321,414 @@ async function adminCredit(env, user, request) {
   }
 }
 
+function batchStreamKey(policy, userId) {
+  const source = policy.source;
+  const globalVersion = Number(policy.globalPolicy.version);
+  const userVersion = source === 'PER_USER' ? Number(policy.userPolicy.version) : null;
+  return {
+    scope: source,
+    targetUserId: source === 'PER_USER' ? userId : null,
+    policyVersion: source === 'PER_USER' ? userVersion : globalVersion,
+    globalVersion,
+    userVersion
+  };
+}
+
+async function getStaleBatchRows(env, stream, userId) {
+  if (stream.scope === 'GLOBAL') {
+    const result = await env.DB.prepare(
+      "SELECT * FROM winrate_batches WHERE status='OPEN' AND ((scope='GLOBAL' AND global_policy_version<>?) OR (scope='PER_USER' AND target_user_id=?))"
+    ).bind(stream.globalVersion, userId).all();
+    return result.results || [];
+  }
+  const result = await env.DB.prepare(
+    "SELECT * FROM winrate_batches WHERE status='OPEN' AND scope='PER_USER' AND target_user_id=? AND (global_policy_version<>? OR user_policy_version<>?)"
+  ).bind(userId, stream.globalVersion, stream.userVersion).all();
+  return result.results || [];
+}
+
+async function getOpenBatch(env, stream) {
+  return env.DB.prepare(
+    "SELECT * FROM winrate_batches WHERE scope=? AND target_user_id IS ? AND global_policy_version=? AND user_policy_version IS ? AND status='OPEN' LIMIT 1"
+  ).bind(stream.scope, stream.targetUserId, stream.globalVersion, stream.userVersion).first();
+}
+
+async function getPreviousBatchRemainder(env, stream) {
+  const row = await env.DB.prepare(
+    "SELECT remainder_out FROM winrate_batches WHERE scope=? AND target_user_id IS ? AND global_policy_version=? AND user_policy_version IS ? AND status='COMPLETED' ORDER BY created_at DESC,id DESC LIMIT 1"
+  ).bind(stream.scope, stream.targetUserId, stream.globalVersion, stream.userVersion).first();
+  return Number(row?.remainder_out || 0);
+}
+
+async function createRound(env, user, request) {
+  assertMember(user);
+  const body = await readBody(request);
+  const symbol = String(body.symbol || '').trim().toUpperCase();
+  const direction = String(body.direction || '').trim().toUpperCase();
+  const durationSeconds = Number(body.durationSeconds ?? 60);
+  if (!['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'].includes(symbol)) return apiFail('Instrumen tidak didukung.', 400, 'INVALID_SYMBOL');
+  if (!['NAIK','TURUN'].includes(direction)) return apiFail('Arah ronde harus NAIK atau TURUN.', 400, 'INVALID_DIRECTION');
+  if (!Number.isInteger(durationSeconds) || durationSeconds !== 60) return apiFail('Durasi ronde yang disahkan saat ini adalah 1 menit.', 400, 'INVALID_DURATION');
+  const stakeMinor = parseKoinAmountToMinor(body.stakeKoin);
+  const operation = 'koin-round-create';
+  const payload = { symbol, direction, stakeMinor, durationSeconds };
+  const ticket = await beginIdempotency(env, user.id, operation, request, payload);
+  if (ticket.replay) return ticket.replay;
+
+  const policy = await findEffectivePolicy(env, user.id);
+  if (!policy.enabled) {
+    await releaseIdempotency(env, user.id, operation, ticket.key);
+    return apiFail('Winrate Global sedang tidak aktif. Ronde baru belum dapat dimulai.', 409, 'GLOBAL_WINRATE_PAUSED');
+  }
+  if (!['PROBABILITY','BATCH_QUOTA'].includes(policy.mode)) {
+    await releaseIdempotency(env, user.id, operation, ticket.key);
+    return apiFail('Mode distribusi Winrate belum valid.', 409, 'INVALID_ACTIVE_POLICY');
+  }
+
+  const account = await env.DB.prepare(
+    'SELECT available_minor,reserved_minor FROM coin_accounts WHERE user_id=? LIMIT 1'
+  ).bind(user.id).first();
+  if (!account) {
+    await releaseIdempotency(env, user.id, operation, ticket.key);
+    return apiFail('Akun Koin belum diprovisikan.', 409, 'KOIN_ACCOUNT_NOT_PROVISIONED');
+  }
+  const availableBefore = Number(account.available_minor);
+  const reservedBefore = Number(account.reserved_minor);
+  if (!Number.isSafeInteger(availableBefore) || !Number.isSafeInteger(reservedBefore) || availableBefore < stakeMinor) {
+    await releaseIdempotency(env, user.id, operation, ticket.key);
+    return apiFail('Saldo Koin tersedia tidak mencukupi.', 409, 'INSUFFICIENT_KOIN');
+  }
+  if (availableBefore < 0 || reservedBefore < 0 || availableBefore + reservedBefore > MAX_MINOR) {
+    await releaseIdempotency(env, user.id, operation, ticket.key);
+    return apiFail('Saldo Koin memerlukan rekonsiliasi.', 409, 'KOIN_BALANCE_INVALID');
+  }
+
+  const nowMs = Date.now();
+  const acceptedAt = new Date(nowMs).toISOString();
+  const settleAt = new Date(nowMs + durationSeconds * 1000).toISOString();
+  const stream = batchStreamKey(policy, user.id);
+  const staleBatches = await getStaleBatchRows(env, stream, user.id);
+  let openBatch = null;
+  let newBatch = null;
+  let batchId = null;
+  let quotaTicket = null;
+  let winsRemaining = 0;
+  let lossesRemaining = 0;
+  let decrementWins = 0;
+  let decrementLosses = 0;
+  let outcomeTicket;
+  let isWin;
+
+  if (policy.mode === 'PROBABILITY') {
+    outcomeTicket = randomBelow(10000);
+    isWin = outcomeTicket < policy.targetBps;
+  } else {
+    const batchSize = Number(policy.batchSize);
+    if (!Number.isInteger(batchSize) || batchSize < 1 || batchSize > 10000) {
+      await releaseIdempotency(env, user.id, operation, ticket.key);
+      return apiFail('Ukuran batch Global belum valid.', 409, 'INVALID_BATCH_SIZE');
+    }
+    openBatch = await getOpenBatch(env, stream);
+    if (!openBatch) {
+      const remainderIn = await getPreviousBatchRemainder(env, stream);
+      const plan = planBatchQuota(policy.targetBps, batchSize, remainderIn);
+      batchId = makeId();
+      newBatch = {
+        id: batchId, scope: stream.scope, targetUserId: stream.targetUserId,
+        policyVersion: stream.policyVersion, globalVersion: stream.globalVersion,
+        userVersion: stream.userVersion, targetBps: policy.targetBps, batchSize,
+        winsPlanned: plan.winsPlanned, lossesPlanned: plan.lossesPlanned,
+        winsRemaining: plan.winsPlanned, lossesRemaining: plan.lossesPlanned,
+        remainderIn: plan.remainderIn, remainderOut: plan.remainderOut
+      };
+      winsRemaining = plan.winsPlanned;
+      lossesRemaining = plan.lossesPlanned;
+    } else {
+      batchId = openBatch.id;
+      winsRemaining = Number(openBatch.wins_remaining);
+      lossesRemaining = Number(openBatch.losses_remaining);
+      if (Number(openBatch.target_bps) !== policy.targetBps || Number(openBatch.batch_size) !== batchSize ||
+          Number(openBatch.global_policy_version) !== stream.globalVersion ||
+          (openBatch.user_policy_version == null ? null : Number(openBatch.user_policy_version)) !== stream.userVersion) {
+        await releaseIdempotency(env, user.id, operation, ticket.key);
+        return apiFail('Snapshot batch tidak sesuai policy aktif.', 409, 'BATCH_POLICY_MISMATCH');
+      }
+    }
+    const slotsRemaining = winsRemaining + lossesRemaining;
+    if (!Number.isInteger(slotsRemaining) || slotsRemaining < 1 || slotsRemaining > 10000) {
+      await releaseIdempotency(env, user.id, operation, ticket.key);
+      return apiFail('Kuota batch memerlukan rekonsiliasi.', 409, 'BATCH_QUOTA_INVALID');
+    }
+    quotaTicket = randomBelow(slotsRemaining);
+    isWin = quotaTicket < winsRemaining;
+    outcomeTicket = quotaTicket;
+    decrementWins = isWin ? 1 : 0;
+    decrementLosses = isWin ? 0 : 1;
+  }
+
+  const roundId = makeId();
+  const reserveLedgerId = makeId();
+  const factorHundredths = isWin ? 89 + randomBelow(7) : null;
+  const profitMinor = isWin ? calculateWinProfitMinor(stakeMinor, factorHundredths) : 0;
+  const totalReturnMinor = isWin ? stakeMinor + profitMinor : 0;
+  if (totalReturnMinor > MAX_MINOR) {
+    await releaseIdempotency(env, user.id, operation, ticket.key);
+    return apiFail('Nilai settlement ronde melampaui batas aman.', 409, 'KOIN_SETTLEMENT_LIMIT');
+  }
+
+  const effectiveAt = policy.source === 'PER_USER' ? policy.userPolicy.effective_from : policy.globalPolicy.effective_from;
+  const policyVersion = stream.policyVersion;
+  const responsePayload = {
+    ok: true,
+    round: {
+      id: roundId, symbol, direction, stakeKoin: formatKoin(stakeMinor),
+      durationSeconds, acceptedAt, settleAt, technicalStatus: 'ACTIVE',
+      policyScope: stream.scope, effectiveWinrate: formatPercent(policy.targetBps),
+      globalPolicyVersion: stream.globalVersion, userPolicyVersion: stream.userVersion,
+      distributionMode: policy.mode, batchId
+    }
+  };
+  const envelope = JSON.stringify({ status: 201, payload: responsePayload });
+  const reserveKey = 'round-reserve:' + roundId;
+  const guards = [];
+  const statements = [];
+  const addGuard = () => {
+    const id = makeId();
+    guards.push(id);
+    statements.push(assertLastChange(env, id));
+  };
+
+  try {
+    for (const stale of staleBatches) {
+      const eventId = makeId();
+      statements.push(env.DB.prepare(
+        "UPDATE winrate_batches SET status='PARTIAL_CLOSED',closed_at=? WHERE id=? AND status='OPEN'"
+      ).bind(acceptedAt, stale.id));
+      addGuard();
+      statements.push(env.DB.prepare(
+        "INSERT INTO winrate_batch_events(id,batch_id,event_type,wins_remaining,losses_remaining,remainder_in,remainder_out,round_id,actor_user_id,details_json) SELECT ?,id,'PARTIAL_CLOSED',wins_remaining,losses_remaining,remainder_in,remainder_out,NULL,?,'{}' FROM winrate_batches WHERE id=? AND status='PARTIAL_CLOSED'"
+      ).bind(eventId, user.id, stale.id));
+      addGuard();
+    }
+
+    if (newBatch) {
+      statements.push(env.DB.prepare(
+        "INSERT INTO winrate_batches(id,scope,target_user_id,policy_version,global_policy_version,user_policy_version,target_bps,batch_size,wins_planned,losses_planned,wins_remaining,losses_remaining,remainder_in,remainder_out,status) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,'OPEN')"
+      ).bind(
+        newBatch.id, newBatch.scope, newBatch.targetUserId, newBatch.policyVersion,
+        newBatch.globalVersion, newBatch.userVersion, newBatch.targetBps, newBatch.batchSize,
+        newBatch.winsPlanned, newBatch.lossesPlanned, newBatch.winsRemaining,
+        newBatch.lossesRemaining, newBatch.remainderIn, newBatch.remainderOut
+      ));
+      addGuard();
+      statements.push(env.DB.prepare(
+        "INSERT INTO winrate_batch_events(id,batch_id,event_type,wins_remaining,losses_remaining,remainder_in,remainder_out,round_id,actor_user_id,details_json) VALUES(?,?,'CREATED',?,?,?,?,NULL,?,'{}')"
+      ).bind(makeId(), batchId, newBatch.winsRemaining, newBatch.lossesRemaining, newBatch.remainderIn, newBatch.remainderOut, user.id));
+      addGuard();
+    }
+
+    statements.push(env.DB.prepare(
+      "UPDATE coin_accounts SET available_minor=available_minor-?,reserved_minor=reserved_minor+?,updated_at=? WHERE user_id=? AND available_minor>=? AND available_minor=? AND reserved_minor=? AND EXISTS(SELECT 1 FROM users WHERE id=? AND role='user' AND status='ACTIVE') AND EXISTS(SELECT 1 FROM idempotency_requests WHERE user_id=? AND operation=? AND idempotency_key=? AND status='PROCESSING')"
+    ).bind(stakeMinor, stakeMinor, acceptedAt, user.id, stakeMinor, availableBefore, reservedBefore, user.id, user.id, operation, ticket.key));
+    addGuard();
+    statements.push(env.DB.prepare(
+      "INSERT INTO coin_ledger(id,user_id,event_type,available_delta_minor,reserved_delta_minor,available_after_minor,reserved_after_minor,reference_type,reference_id,actor_user_id,actor_role,reason,idempotency_key) SELECT ?,?,'ROUND_RESERVE',-?,?,available_minor,reserved_minor,'ROUND',?,?,'user','Modal ronde direservasi.',?,? FROM coin_accounts WHERE user_id=? AND changes()=1"
+    ).bind(reserveLedgerId, user.id, stakeMinor, stakeMinor, roundId, user.id, reserveKey, user.id));
+    addGuard();
+
+    if (policy.mode === 'BATCH_QUOTA') {
+      statements.push(env.DB.prepare(
+        "UPDATE winrate_batches SET wins_remaining=wins_remaining-?,losses_remaining=losses_remaining-?,status=CASE WHEN wins_remaining+losses_remaining=1 THEN 'COMPLETED' ELSE 'OPEN' END,closed_at=CASE WHEN wins_remaining+losses_remaining=1 THEN ? ELSE NULL END WHERE id=? AND status='OPEN' AND wins_remaining=? AND losses_remaining=?"
+      ).bind(decrementWins, decrementLosses, acceptedAt, batchId, winsRemaining, lossesRemaining));
+      addGuard();
+      statements.push(env.DB.prepare(
+        "INSERT INTO winrate_batch_events(id,batch_id,event_type,wins_remaining,losses_remaining,remainder_in,remainder_out,round_id,actor_user_id,details_json) SELECT ?,id,'SLOT_ASSIGNED',wins_remaining,losses_remaining,remainder_in,remainder_out,?,? ,? FROM winrate_batches WHERE id=?"
+      ).bind(makeId(), roundId, user.id, JSON.stringify({ ticket: quotaTicket, outcome: isWin ? 'MENANG' : 'KALAH' }), batchId));
+      addGuard();
+    }
+
+    statements.push(env.DB.prepare(
+      "INSERT INTO coin_rounds(id,user_id,symbol,direction,stake_minor,duration_seconds,accepted_at,settle_at,technical_status,outcome,win_factor_hundredths,profit_minor,total_return_minor,policy_scope,effective_winrate_bps,policy_version,global_policy_version,user_policy_version,distribution_mode,batch_id,policy_effective_at,outcome_ticket,idempotency_key,reserve_ledger_id) VALUES(?,?,?,?,?,?,?,?,'ACTIVE',?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
+    ).bind(
+      roundId, user.id, symbol, direction, stakeMinor, durationSeconds, acceptedAt, settleAt,
+      isWin ? 'MENANG' : 'KALAH', factorHundredths, profitMinor, totalReturnMinor,
+      stream.scope, policy.targetBps, policyVersion, stream.globalVersion, stream.userVersion,
+      policy.mode, batchId, effectiveAt, outcomeTicket, ticket.key, reserveLedgerId
+    ));
+    addGuard();
+    statements.push(env.DB.prepare(
+      "UPDATE idempotency_requests SET status='COMPLETED',response_json=?,completed_at=? WHERE user_id=? AND operation=? AND idempotency_key=? AND status='PROCESSING' AND EXISTS(SELECT 1 FROM coin_rounds WHERE id=? AND reserve_ledger_id=?) AND EXISTS(SELECT 1 FROM coin_ledger WHERE id=? AND event_type='ROUND_RESERVE')"
+    ).bind(envelope, acceptedAt, user.id, operation, ticket.key, roundId, reserveLedgerId, reserveLedgerId));
+    addGuard();
+    statements.push(env.DB.prepare('DELETE FROM coin_txn_assertions WHERE id IN (' + guards.map(() => '?').join(',') + ')').bind(...guards));
+
+    const batchResults = await env.DB.batch(statements);
+    if (batchResults.some(item => !(item?.meta?.changes > 0))) {
+      throw Object.assign(new Error('Ronde tidak tersimpan atomik.'), { status: 409, code: 'ROUND_ATOMIC_WRITE_FAILED' });
+    }
+    return apiJson(responsePayload, 201);
+  } catch (error) {
+    await releaseIdempotency(env, user.id, operation, ticket.key).catch(() => {});
+    if (/idx_winrate_batches_open_scope|UNIQUE constraint failed: winrate_batches/i.test(error?.message || '')) {
+      return apiFail('Batch Winrate sedang diambil request lain. Ulangi request dengan Idempotency-Key baru.', 409, 'BATCH_POLICY_CONTENTION');
+    }
+    throw error;
+  }
+}
+
+function roundToApi(row) {
+  const result = {
+    id: row.id, symbol: row.symbol, direction: row.direction,
+    stakeKoin: formatKoin(Number(row.stake_minor)),
+    durationSeconds: Number(row.duration_seconds),
+    acceptedAt: row.accepted_at, settleAt: row.settle_at,
+    technicalStatus: row.technical_status,
+    policyScope: row.policy_scope,
+    effectiveWinrate: formatPercent(Number(row.effective_winrate_bps)),
+    distributionMode: row.distribution_mode,
+    batchId: row.batch_id || null,
+    settledAt: row.settled_at || null
+  };
+  if (row.technical_status === 'SETTLED') {
+    result.outcome = row.outcome;
+    result.winFactor = row.win_factor_hundredths == null ? null : '0.' + String(row.win_factor_hundredths).padStart(2, '0');
+    result.profitKoin = formatKoin(Number(row.profit_minor));
+    result.totalReturnKoin = formatKoin(Number(row.total_return_minor));
+    result.lostKoin = row.outcome === 'KALAH' ? formatKoin(Number(row.stake_minor)) : '0.00';
+  }
+  return result;
+}
+
+async function markRoundReconciliation(env, round, detail) {
+  const now = new Date().toISOString();
+  const guardIds = [makeId(), makeId()];
+  try {
+    await env.DB.batch([
+      env.DB.prepare(
+        "UPDATE coin_rounds SET technical_status='RECONCILIATION_REQUIRED' WHERE id=? AND technical_status='ACTIVE'"
+      ).bind(round.id),
+      assertLastChange(env, guardIds[0]),
+      env.DB.prepare(
+        "INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) VALUES(?,NULL,'KOIN_ROUND_RECONCILIATION_REQUIRED','COIN_ROUND',?,?)"
+      ).bind(makeId(), round.id, auditMetadata({ roundId: round.id, userId: round.user_id, detail, at: now })),
+      assertLastChange(env, guardIds[1]),
+      env.DB.prepare('DELETE FROM coin_txn_assertions WHERE id IN (?,?)').bind(...guardIds)
+    ]);
+  } catch (error) {
+    const current = await env.DB.prepare('SELECT technical_status FROM coin_rounds WHERE id=?').bind(round.id).first();
+    if (current?.technical_status === 'SETTLED' || current?.technical_status === 'RECONCILIATION_REQUIRED') return;
+    throw error;
+  }
+}
+
+async function settleRound(env, roundId, now = new Date().toISOString()) {
+  const round = await env.DB.prepare('SELECT * FROM coin_rounds WHERE id=? LIMIT 1').bind(roundId).first();
+  if (!round || round.technical_status !== 'ACTIVE' || round.settle_at > now) return;
+  const account = await env.DB.prepare(
+    'SELECT available_minor,reserved_minor FROM coin_accounts WHERE user_id=? LIMIT 1'
+  ).bind(round.user_id).first();
+  const stake = Number(round.stake_minor);
+  const availableBefore = Number(account?.available_minor);
+  const reservedBefore = Number(account?.reserved_minor);
+  if (!account || !Number.isSafeInteger(stake) || !Number.isSafeInteger(availableBefore) ||
+      !Number.isSafeInteger(reservedBefore) || reservedBefore < stake) {
+    await markRoundReconciliation(env, round, 'RESERVATION_MISMATCH');
+    return;
+  }
+  const won = round.outcome === 'MENANG';
+  const creditMinor = won ? Number(round.total_return_minor) : 0;
+  if (!Number.isSafeInteger(creditMinor) || creditMinor < 0 || availableBefore + creditMinor > MAX_MINOR) {
+    await markRoundReconciliation(env, round, 'SETTLEMENT_BALANCE_LIMIT');
+    return;
+  }
+  const availableDelta = creditMinor;
+  const reservedDelta = -stake;
+  const ledgerId = makeId();
+  const ledgerKey = 'round-settle:' + round.id;
+  const settledAt = now;
+  const eventType = won ? 'ROUND_WIN_SETTLEMENT' : 'ROUND_LOSS_SETTLEMENT';
+  const audit = auditMetadata({
+    roundId: round.id, userId: round.user_id, outcome: round.outcome,
+    stakeKoin: formatKoin(stake),
+    winFactor: round.win_factor_hundredths == null ? null : '0.' + String(round.win_factor_hundredths).padStart(2, '0'),
+    profitKoin: formatKoin(Number(round.profit_minor)),
+    totalReturnKoin: formatKoin(Number(round.total_return_minor)),
+    policyScope: round.policy_scope, globalPolicyVersion: Number(round.global_policy_version),
+    userPolicyVersion: round.user_policy_version == null ? null : Number(round.user_policy_version)
+  });
+  const guardIds = [makeId(), makeId(), makeId(), makeId()];
+  try {
+    const batch = await env.DB.batch([
+      env.DB.prepare(
+        "UPDATE coin_accounts SET available_minor=available_minor+?,reserved_minor=reserved_minor-?,updated_at=? WHERE user_id=? AND reserved_minor>=? AND available_minor=? AND reserved_minor=? AND EXISTS(SELECT 1 FROM coin_rounds WHERE id=? AND technical_status='ACTIVE' AND settle_at<=?)"
+      ).bind(creditMinor, stake, settledAt, round.user_id, stake, availableBefore, reservedBefore, round.id, settledAt),
+      assertLastChange(env, guardIds[0]),
+      env.DB.prepare(
+        "INSERT INTO coin_ledger(id,user_id,event_type,available_delta_minor,reserved_delta_minor,available_after_minor,reserved_after_minor,reference_type,reference_id,actor_user_id,actor_role,reason,idempotency_key) SELECT ?,?,?,?, ?,available_minor,reserved_minor,'ROUND',?,NULL,'system',?,? FROM coin_accounts WHERE user_id=? AND changes()=1"
+      ).bind(ledgerId, round.user_id, eventType, availableDelta, reservedDelta, round.id, 'Ronde ' + round.outcome + ' diselesaikan.', ledgerKey, round.user_id),
+      assertLastChange(env, guardIds[1]),
+      env.DB.prepare(
+        "UPDATE coin_rounds SET technical_status='SETTLED',settlement_ledger_id=?,settled_at=? WHERE id=? AND user_id=? AND technical_status='ACTIVE' AND settle_at<=? AND EXISTS(SELECT 1 FROM coin_ledger WHERE id=? AND event_type=?)"
+      ).bind(ledgerId, settledAt, round.id, round.user_id, settledAt, ledgerId, eventType),
+      assertLastChange(env, guardIds[2]),
+      env.DB.prepare(
+        "INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) VALUES(?,NULL,?,'COIN_ROUND',?,?)"
+      ).bind(makeId(), 'KOIN_ROUND_SETTLED', round.id, audit),
+      assertLastChange(env, guardIds[3]),
+      env.DB.prepare('DELETE FROM coin_txn_assertions WHERE id IN (?,?,?,?)').bind(...guardIds)
+    ]);
+    if (batch.some(item => !(item?.meta?.changes > 0))) {
+      throw Object.assign(new Error('Settlement tidak tersimpan atomik.'), { status: 409, code: 'ROUND_SETTLEMENT_CONFLICT' });
+    }
+    return;
+  } catch (error) {
+    const current = await env.DB.prepare('SELECT technical_status FROM coin_rounds WHERE id=?').bind(round.id).first();
+    if (current?.technical_status === 'SETTLED' || current?.technical_status === 'RECONCILIATION_REQUIRED') return;
+    throw error;
+  }
+}
+
+async function settleDueRounds(env, { userId = null, limit = 100, now = new Date().toISOString() } = {}) {
+  const safeLimit = Math.min(100, Math.max(1, Math.trunc(Number(limit) || 100)));
+  const query = userId
+    ? env.DB.prepare("SELECT id FROM coin_rounds WHERE user_id=? AND technical_status='ACTIVE' AND settle_at<=? ORDER BY settle_at,id LIMIT ?").bind(userId, now, safeLimit)
+    : env.DB.prepare("SELECT id FROM coin_rounds WHERE technical_status='ACTIVE' AND settle_at<=? ORDER BY settle_at,id LIMIT ?").bind(now, safeLimit);
+  const result = await query.all();
+  let settled = 0;
+  for (const item of result.results || []) {
+    await settleRound(env, item.id, now);
+    settled += 1;
+  }
+  return settled;
+}
+
+export async function runKoinSettlementSweep(env, controller = null) {
+  const settled = await settleDueRounds(env, { limit: 100, now: controller?.scheduledTime ? new Date(controller.scheduledTime).toISOString() : new Date().toISOString() });
+  console.log(JSON.stringify({ event: 'koin_settlement_sweep', settled, cron: controller?.cron || null, at: new Date().toISOString() }));
+  return settled;
+}
+
+async function listMemberRounds(env, user, url) {
+  assertMember(user);
+  await settleDueRounds(env, { userId: user.id, limit: 50 });
+  const limitValue = Number(url.searchParams.get('limit') || 30);
+  const limit = Math.min(100, Math.max(1, Number.isFinite(limitValue) ? Math.trunc(limitValue) : 30));
+  const rows = await env.DB.prepare(
+    'SELECT * FROM coin_rounds WHERE user_id=? ORDER BY created_at DESC,id DESC LIMIT ?'
+  ).bind(user.id, limit).all();
+  return apiJson({ ok: true, rounds: (rows.results || []).map(roundToApi) });
+}
+
+async function getMemberRound(env, user, roundId) {
+  assertMember(user);
+  await settleDueRounds(env, { userId: user.id, limit: 50 });
+  const row = await env.DB.prepare(
+    'SELECT * FROM coin_rounds WHERE id=? AND user_id=? LIMIT 1'
+  ).bind(roundId, user.id).first();
+  if (!row) return apiFail('Ronde tidak ditemukan.', 404, 'ROUND_NOT_FOUND');
+  return apiJson({ ok: true, round: roundToApi(row) });
+}
+
 async function adminGetPolicy(env, url) {
   const scope = String(url.searchParams.get('scope') || 'GLOBAL').toUpperCase();
   if (!['GLOBAL','PER_USER'].includes(scope)) return apiFail('Scope policy tidak valid.', 400, 'INVALID_SCOPE');
@@ -478,9 +886,10 @@ export async function handleKoinApi(request, env, user) {
           userVersion: policy.source === 'PER_USER' ? Number(policy.userPolicy.version) : null
         });
       }
-      if (path === '/api/koin/rounds' && method === 'GET') {
-        return apiJson({ ok: true, rounds: [], available: false, reason: 'ROUND_ENGINE_NOT_IMPLEMENTED' }, 501);
-      }
+      if (path === '/api/koin/rounds' && method === 'GET') return await listMemberRounds(env, user, url);
+      if (path === '/api/koin/rounds' && method === 'POST') return await createRound(env, user, request);
+      const roundMatch = path.match(/^\/api\/koin\/rounds\/([A-Za-z0-9-]{8,128})$/);
+      if (roundMatch && method === 'GET') return await getMemberRound(env, user, roundMatch[1]);
       return apiFail('Endpoint Koin tidak ditemukan.', 404, 'NOT_FOUND');
     }
     if (path.startsWith('/api/admin/koin/')) {
