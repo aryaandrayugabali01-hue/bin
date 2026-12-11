@@ -309,3 +309,8 @@ Live GET-only inspection of a synthetic `/mou/<uuid>` URL returned 404, while `s
 ## Market/UI/API source audit update — 2026-12-11T05:39:47.487Z (2026-12-11 12:39:47 Asia/Jakarta)
 
 Current main Koin screens are static placeholders with no Koin API/cache. The target picker lists four required symbols, but all prices are unavailable; the visible home cards omit EUR/USD. Timeframe chips include 30m visually, but the legacy market API lacks 30m. Legacy market providers are Kraken/Binance/CoinGecko for ticker and Binance/Kraken for candles; XAU is only PAXG proxy and EUR/USD is absent. Source timestamps are Worker fetch times; stale cache max 60s; explicit rate-limit backoff is absent. Crucially, legacy `/api/trading/open` consumes market price for margin/entry, so that service is not visual-only and must be isolated. No Koin/Winrate API or outcome engine exists. These critical source/deployment gaps keep Gate 0 NO-GO.
+
+
+## Correction to MOU route risk — 2026-12-11T05:41:04.060Z (2026-12-11 12:41:04 Asia/Jakarta)
+
+The earlier claim that the public MOU route was broken is withdrawn. Current Worker source contains a server-side `/mou/:uuid` handler (`src/index.js` around line 2038), and `tests/mou-workflow.test.mjs` asserts its presence. The synthetic live 404 is expected because production `mou_documents` count is 0. Positive live rendering with a valid document remains BELUM DIKETAHUI. Do not treat MOU routing as a confirmed regression or Gate 0 blocker.
