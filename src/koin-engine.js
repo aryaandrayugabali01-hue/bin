@@ -288,6 +288,8 @@ async function adminCredit(env, user, request) {
   const now = new Date().toISOString();
   const ledgerId = makeId();
   const ledgerKey = 'admin-credit:' + user.id + ':' + ticket.key;
+  const houseLedgerId = makeId();
+  const houseLedgerKey = 'house-admin-credit:' + user.id + ':' + ticket.key;
   const availableAfter = availableBefore + amountMinor;
   const responsePayload = {
     ok: true,
@@ -300,7 +302,7 @@ async function adminCredit(env, user, request) {
     }
   };
   const envelope = JSON.stringify({ status: 201, payload: responsePayload });
-  const guardIds = [makeId(), makeId(), makeId(), makeId()];
+  const guardIds = [makeId(), makeId(), makeId(), makeId(), makeId()];
   try {
     const batch = await env.DB.batch([
       env.DB.prepare(
@@ -312,14 +314,18 @@ async function adminCredit(env, user, request) {
       ).bind(ledgerId, targetUserId, amountMinor, ledgerId, user.id, reason, ledgerKey, targetUserId),
       assertLastChange(env, guardIds[1]),
       env.DB.prepare(
-        "INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) SELECT ?,?,'KOIN_ADMIN_CREDIT','KOIN_ACCOUNT',?,? WHERE EXISTS(SELECT 1 FROM coin_ledger WHERE id=? AND event_type='ADMIN_CREDIT')"
-      ).bind(makeId(), user.id, targetUserId, auditMetadata({ targetUserId, amountKoin: formatKoin(amountMinor), reason, ledgerId, requestId: ticket.key }), ledgerId),
+        "INSERT INTO coin_house_ledger(id,event_type,member_user_id,member_ledger_id,reference_type,reference_id,house_delta_minor,actor_user_id,actor_role,reason,idempotency_key) SELECT ?,'ADMIN_CREDIT_ISSUANCE',?,?,'ADMIN_CREDIT',?, ?,?,'admin',?,? WHERE EXISTS(SELECT 1 FROM coin_ledger WHERE id=? AND event_type='ADMIN_CREDIT')"
+      ).bind(houseLedgerId, targetUserId, ledgerId, ledgerId, -amountMinor, user.id, reason, houseLedgerKey, ledgerId),
       assertLastChange(env, guardIds[2]),
       env.DB.prepare(
-        "UPDATE idempotency_requests SET status='COMPLETED',response_json=?,completed_at=? WHERE user_id=? AND operation=? AND idempotency_key=? AND status='PROCESSING' AND EXISTS(SELECT 1 FROM coin_ledger WHERE id=? AND event_type='ADMIN_CREDIT') AND EXISTS(SELECT 1 FROM audit_logs WHERE entity_id=? AND action='KOIN_ADMIN_CREDIT')"
-      ).bind(envelope, now, user.id, operation, ticket.key, ledgerId, targetUserId),
+        "INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) SELECT ?,?,'KOIN_ADMIN_CREDIT','KOIN_ACCOUNT',?,? WHERE EXISTS(SELECT 1 FROM coin_ledger WHERE id=? AND event_type='ADMIN_CREDIT') AND EXISTS(SELECT 1 FROM coin_house_ledger WHERE id=? AND event_type='ADMIN_CREDIT_ISSUANCE')"
+      ).bind(makeId(), user.id, targetUserId, auditMetadata({ targetUserId, amountKoin: formatKoin(amountMinor), reason, ledgerId, houseLedgerId, houseDeltaKoin: formatKoin(amountMinor), requestId: ticket.key }), ledgerId, houseLedgerId),
       assertLastChange(env, guardIds[3]),
-      env.DB.prepare('DELETE FROM coin_txn_assertions WHERE id IN (?,?,?,?)').bind(...guardIds)
+      env.DB.prepare(
+        "UPDATE idempotency_requests SET status='COMPLETED',response_json=?,completed_at=? WHERE user_id=? AND operation=? AND idempotency_key=? AND status='PROCESSING' AND EXISTS(SELECT 1 FROM coin_ledger WHERE id=? AND event_type='ADMIN_CREDIT') AND EXISTS(SELECT 1 FROM coin_house_ledger WHERE id=? AND event_type='ADMIN_CREDIT_ISSUANCE') AND EXISTS(SELECT 1 FROM audit_logs WHERE entity_id=? AND action='KOIN_ADMIN_CREDIT')"
+      ).bind(envelope, now, user.id, operation, ticket.key, ledgerId, houseLedgerId, targetUserId),
+      assertLastChange(env, guardIds[4]),
+      env.DB.prepare('DELETE FROM coin_txn_assertions WHERE id IN (?,?,?,?,?)').bind(...guardIds)
     ]);
     if (batch.some(item => !(item?.meta?.changes > 0))) {
       await releaseIdempotency(env, user.id, operation, ticket.key);
