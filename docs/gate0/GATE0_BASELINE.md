@@ -211,3 +211,18 @@ Production `mou_documents` count is 0. Browser Rendering of a synthetic valid-fo
 - Worker src/index.js SHA 3404333204784e93bfa5aaba4bcc00dd12041dae: lines 62–68 define CORS_HEADERS containing only security headers; lines 70–72 attach them to responses. No Access-Control-Allow-* header strings and no explicit OPTIONS route branch appear in the 2,096-line source. The only OPTIONS identifier found is the unrelated LEVERAGE_OPTIONS constant.
 - A prior preflight probe to OPTIONS /api/health returned 403 with no CORS allow headers. The precise edge rule/action producing 403 remains BELUM DIKETAHUI; GraphQL Firewall Events query was rejected for zone analytics access. Browser Check being on is a possible contributor, not a proven cause.
 - No production security/zone settings, Worker source or traffic were modified.
+
+
+## Execution refresh — 2026-12-11T14:25:56+07:00 (Asia/Jakarta)
+
+- Exact authoritative Library archive was reopened from `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 verified again as `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`. Archive extraction and file inventory succeeded.
+- Current GitHub `main` remains `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`. Existing `audit/gate0-v11` branch was reused; its HEAD before this update was `4a6ef1a98dddffbd4fc857027cb6226251894ff3`.
+- Fresh Cloudflare Worker architecture snapshot at `2026-12-11T07:25:56.436Z`: Worker `biner`; deployment `37de8b00-b381-4313-b99f-d1671c47bffd`; active version `921bb7a3-0e26-43e5-8f6b-85911d1364c7` at 100%; custom domain `biner.my.id`; D1 binding `DB` -> `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Fresh Worker settings returned only binding names/types: `DB` D1, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. No Owner bootstrap/login secret names were present. Secret values were not requested.
+- D1 metadata reports production database size 319,488 bytes and 19 user tables. Read-only `sqlite_master` inspection enumerated 18 application tables plus `d1_migrations` and internal `_cf_KV`; 22 migrations are applied through `0022_dipay_qris_invoices.sql`.
+- Fresh aggregate SELECTs: 1 active Admin, 3 active Users, no Owner; 18 legacy wallet rows (3 each for BTC, ETH, HT, IDR, TEST, USDT), all available/locked units zero; ledger, positions, deposits, withdrawals, exchanges, idempotency requests, notifications and owner_guard each contain zero rows; legacy `system_control.is_paused=0`.
+- Every successful D1 query returned `rows_written=0`, `changes=0`, `changed_db=false`. One oversized compound SELECT was rejected by SQLite's compound-term limit and was rerun as independent SELECT statements; no write was issued.
+- Current public URL opens through the available browser/web inspection path failed with an internal inspection error. This does not establish an HTTP outage; previously persisted HTTP/screenshot evidence remains the current baseline, with the browser-build and historical pixel-diff gaps still open.
+- Mode: production inspection read-only plus previously successful isolated QA CI; no production deployment, migration, DML, provisioning, restore, rollback, or account operation occurred.
+
+**Decision remains NO-GO.** Production identity is verified, but Koin persistence/outcome/Admin policy is absent; Owner bootstrap prerequisites are absent; remaining external-caller, edge CORS, visual-regression and operational recovery evidence is incomplete.
