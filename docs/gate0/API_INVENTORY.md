@@ -553,3 +553,18 @@ The query is filtered to Worker `biner`. Earlier account-wide rows for `nexustra
 - Zone rate-limit entrypoint has one enabled rule: block leaked-credential checks. No custom HTTP request firewall entrypoint and no HTTP response-header transform entrypoint were found.
 - The prior OPTIONS /api/health observation was HTTP 403, without CORS allow headers. Cloudflare Firewall Events analytics was inaccessible for this zone, so the exact rule/action is BELUM DIKETAHUI. Browser Check is only a candidate contributor, not a proven cause.
 - No CORS code or security configuration was modified. Do not infer that OPTIONS is safe merely because GET APIs work; cross-origin integration remains unsupported/unverified until exact consumer and allowed-origin contract are evidenced.
+
+
+## Complete Admin/Owner route groups and role-test coverage refresh — 2026-12-11T14:10:00+07:00
+
+The active PR branch source (`src/index.js` SHA `7733657af525cc13546c2d219fc57b36b2b93356`) exposes the following administrative route groups under the shared authenticated role gate:
+
+**Admin:** login/logout; trades read/settle; MOU list/create/detail/acknowledge; overview; accounts; users list/status; deposits list/proof/approve/reject; withdrawals list/proof/approve/reject; positions; wallet adjustment; invites list/create; audit.
+
+**Owner:** login/logout/bootstrap; wallets; activity; Admin list/create/delete; system GET/POST; deposit proof; withdrawal proof; audit.
+
+The namespace-level check at source line 1537 uses only role from the server-side session: `/api/admin/*` requires `admin`; `/api/owner/*` requires `owner`. Dynamic handlers also contain route-specific role checks. Authentication resolves session token hash to active user and active session; no free client-supplied role is trusted.
+
+PR #32 now includes 29 wrong-role request cases in `tests/gate0-extended-ownership.test.mjs`, expanded by 17 cases in commit `75a876b441066315fc9888851befc3e987bce461`. CI run `48735024635` succeeded; `npm run check`, `npm test`, local D1 migrations and isolated export/restore all succeeded; deploy skipped. This verifies covered role denial through synthetic sessions/in-memory D1 only. Per-resource authorization with rightful roles and all cross-account writes are not implied by the wrong-role matrix.
+
+**Main branch bootstrap defect:** `POST /api/owner/bootstrap` is currently assigned the Owner session cookie by generic prefix logic in main, although bootstrap must authenticate the initial Member session. PR #32 fixes this by selecting Member cookie only for bootstrap and issuing a distinct Owner session atomically. Main is not changed; PR remains draft/unmerged.
