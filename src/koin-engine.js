@@ -186,7 +186,11 @@ async function createRound(request,env,user,body){
   if(!policy)throw Object.assign(new Error('Winrate Global belum aktif. Ronde baru belum dapat dibuka.'),{status:503,code:'GLOBAL_POLICY_UNAVAILABLE'});
   const payload={symbol,direction,amountCents:stake,durationSeconds:duration};
   const ticket=await beginIdempotency(env,user.id,'koin-round-create',request,payload);
-  if(ticket.response)return json(ticket.response);
+  if(ticket.response){
+    const cachedId=ticket.response.round?.id;
+    if(cachedId){const current=await env.DB.prepare('SELECT * FROM koin_rounds WHERE id=? AND user_id=? LIMIT 1').bind(cachedId,user.id).first();if(current)return json({...ticket.response,round:publicRound(current),account:await accountSnapshot(env,user.id),replayed:true});}
+    return json(ticket.response);
+  }
   if(ticket.recover?.roundId){
     const existing=await env.DB.prepare('SELECT * FROM koin_rounds WHERE id=? AND user_id=?').bind(ticket.recover.roundId,user.id).first();
     if(existing){const result={ok:true,round:publicRound(existing),account:await accountSnapshot(env,user.id),replayed:true};await completeIdempotency(env,user.id,ticket,result);return json(result);}
@@ -378,8 +382,8 @@ async function ownerKoin(request,env,user,path,method){
     if(!target)return fail('Akun pemain tidak ditemukan atau tidak aktif.',404,'TARGET_USER_NOT_FOUND');
     const amount=toCents(body.amount);await ensureAccount(env,targetUserId);
     const ticket=await beginIdempotency(env,user.id,'koin-owner-allocation',request,{targetUserId,amount,reason});
-    if(ticket.response)return json(ticket.response);
-    if(ticket.recover?.allocationId){
+    if(ticket.response)return json({...ticket.response,account:await accountSnapshot(env,targetUserId),replayed:true});
+    if(ticket.recover?.targetUserId){
       const ledger=await env.DB.prepare("SELECT * FROM koin_ledger WHERE user_id=? AND idempotency_key=? AND event_type='ADMIN_ALLOCATION' LIMIT 1").bind(ticket.recover.targetUserId,'owner-allocation:'+ticket.key).first();
       if(ledger){const result={ok:true,userId:targetUserId,amount:centsValue(amount),account:await accountSnapshot(env,targetUserId),replayed:true};await completeIdempotency(env,user.id,ticket,result);return json(result);}
     }
