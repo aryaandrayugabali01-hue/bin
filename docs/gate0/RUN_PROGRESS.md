@@ -450,3 +450,16 @@ Gate 0 remains **NO-GO**. Next: observe CI for PR #32 head c81de4b...; inspect/f
 - npm run check && npm test passed 384/384, 0 failed. Worker production deployment job SKIPPED.
 - Production D1 was not written, exported or restored. The local migration/export/restore commands used --local; the SQL dump was restored into memory.
 - Documented rollback target: Worker version 63 b8707b65-e8ee-405e-8ebd-bbd156706029; candidate command npx wrangler rollback b8707b65-e8ee-405e-8ebd-bbd156706029 --name biner. It was not executed because rollback immediately changes production traffic and does not restore D1. Schema migration 0022 was applied before version 63, but data/asset compatibility remains untested.
+
+
+## Final post-CI production verification — 2026-12-11T11:37:42+07:00
+
+- Main SHA: db34a2608b48de7ac52a9d8d8c442a1dfd12feb1 (unchanged).
+- Audit branch head: 22a55ed37ca5bdc0efdb496777f6b61315b3f965.
+- PR #32 head: 415d8ac7c6d5d0add993fdc19d2d942e67b1ec19, draft/open/unmerged; 10 commits ahead, 0 behind. Diff files: deploy workflow, src/index.js Owner bootstrap fix, and four test files only.
+- PR #31 head: 81f0b2817b06e65c951cbd7496e6364c9459ef5f, open/unmerged; contains Koin migration/source/UI changes and remains outside Gate 0.
+- Worker biner remains on deployment 37de8b00-b381-4313-b99f-d1671c47bffd, version 64 921bb7a3-0e26-43e5-8f6b-85911d1364c7 at 100%.
+- Production D1 remains 22 migrations, 4 users, 18 wallets, 0 ledger and 0 owner_guard rows; final SELECT reports rows_written=0, changes=0, changed_db=false and size_after=319488.
+- PR #32 CI run #48714344758 passed local 22-migration apply, local D1 export/isolated SQLite restore (19 tables, 22 migration rows, zero FK violations), npm run check and 384/384 tests. Production deployment was SKIPPED.
+
+Production public pages/auth pages, Worker, D1, balances, ledger, positions, rounds, settlements, users and sessions were unchanged. Gate 0 remains NO-GO. Next: finish remaining security/target-resource tests and complete the public visual/asset and market reference evidence; keep PR #31 unmerged and do not deploy PR #32.
