@@ -308,3 +308,20 @@ GitHub Actions run `48879279536`:
 - Existing Worker deploy job `150316778559`: skipped because this event is a Pull Request.
 
 This is the latest completed verification for code at `6b42aac`. The execution-state documentation update that follows has its own CI run; production remains untouched and Gate 0 remains **NO-GO**.
+
+
+## 10. Member round response visibility — 12 December 2026
+
+The Member round API now separates opening context from the policy actually applied:
+- `ACTIVE` and `PENDING_SETTLEMENT` responses do not disclose an opening-time Winrate as the applied Winrate and do not expose an outcome.
+- A `SETTLED` response exposes only the expiry-resolved fields: applied policy scope, applied target, applied mode, final outcome, and payout.
+- `VOID_REFUNDED` is represented as a technical refund with the refund amount and resolver reason, without MENANG/KALAH or a third game result.
+
+An API-level test exercises all four statuses. Latest tested code head: `3fd2d0b79e37f46bbac49201515be69c31c8f32a`.
+
+GitHub Actions run `48879857660`:
+- Validation: success.
+- Regression suite: **402 passed, 0 failed**.
+- Existing Worker deploy job: skipped (Pull Request event).
+
+This closes an API disclosure issue, not the expiry settlement implementation itself. The pure resolver still needs to be wired into the real D1 settlement transaction, and the round engine remains disabled. Gate 0 remains **NO-GO**.
