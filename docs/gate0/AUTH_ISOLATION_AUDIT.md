@@ -390,3 +390,14 @@ In the PR branch `src/index.js` SHA `7733657af525cc13546c2d219fc57b36b2b93356`:
 - Biner-scoped production telemetry has no Origin/Referer value for attribution. External clients behind the same hostname or outside the 24h sample remain BELUM DIKETAHUI.
 
 **Readiness:** Owner bootstrap bug fix and expanded role matrix are validated only on PR #32 branch. Main/production Owner readiness remains NO-GO until branch is accepted under change control and the configured production Owner bootstrap prerequisites can be verified safely.
+
+
+## Production identity and PR regression refresh — 2026-12-11T14:25:56+07:00
+
+Fresh aggregate production D1 SELECTs confirm 1 active Admin, 3 active Users, no Owner and zero `owner_guard` rows. Current Worker binding-name inspection confirms `DB`, Admin username/password secrets and Google OAuth secrets only; `OWNER_USERNAME`, `OWNER_PASSWORD` and `BINER_BOOTSTRAP_KEY` are absent. Secret values were not read.
+
+Current main `src/index.js` selects the Owner session cookie for every `/api/owner/*` path, including `POST /api/owner/bootstrap`. The first bootstrap is intended to begin from an authenticated Member session, so the main-branch path remains defective. PR #32 (`fix/gate0-owner-bootstrap-session`) contains the isolated correction and the 29-case wrong-role route matrix. Its latest inspected head is `75a876b441066315fc9888851befc3e987bce461`; it remains unmerged. CI run #48735024635 succeeded; production deployment was skipped.
+
+The CI test log includes A/B transaction history isolation, foreign `user_id` query rejection, profile mutation ignoring a client-supplied foreign userId, MOU ownership checks, notification read isolation, and the extended wrong-role matrix. These are synthetic/in-memory D1 tests, not exhaustive live production authorization proof. Resource-level A/B coverage for every future Koin balance/round/ledger/statistics/notification/profile endpoint is not applicable yet because those endpoints do not exist.
+
+External API caller identity and cross-origin authorization remain BELUM DIKETAHUI. Production Owner readiness remains NO-GO. No session, user, role, owner_guard, credential, secret or production record was modified.
