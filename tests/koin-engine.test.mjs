@@ -9,10 +9,29 @@ import {
   parseKoinStakeToMinor,
   planBatchQuota,
   randomBelow,
-  roundKoinMinor
+  roundKoinMinor,
+  runKoinSettlementSweep
 } from '../src/koin-engine.js';
 
 if (!globalThis.crypto) globalThis.crypto = webcrypto;
+
+test('Scheduled Koin settlement stays fail-closed while expiry resolver and house journal are incomplete', async () => {
+  let databaseReads = 0;
+  const env = {
+    DB: {
+      prepare() {
+        databaseReads += 1;
+        throw new Error('The legacy settlement query must not execute while Gate 0 is NO-GO');
+      }
+    }
+  };
+  const settled = await runKoinSettlementSweep(env, {
+    cron: '* * * * *',
+    scheduledTime: Date.parse('2026-12-12T00:00:00.000Z')
+  });
+  assert.equal(settled, 0);
+  assert.equal(databaseReads, 0);
+});
 
 test('Batch quota carries rounding remainder only within the same policy stream', () => {
   const first = planBatchQuota(6300, 25, 0);
