@@ -376,3 +376,38 @@ The source PR #31 branch manifests attribute these files to production captures 
 Capture settings recorded by the source manifests: mobile/touch emulation for mobile captures, full-page JPEG quality 60; desktop home at 1440×1000 CSS px. Browser build/version and deviceScaleFactor/DPR were not recorded and remain **BELUM DIKETAHUI**. No paired before/after visual diff has been run. Future comparison must use the same URL, CSS viewport, browser build, DPR, mobile/touch mode, full-page setting and encoding; then compute pixel-difference and SSIM after masking dynamic content.
 
 The source PR branch contains unrelated code/migration changes; only its read-only HTTP artifact and screenshot bytes/metadata are used here. No application source, public route, Worker or production D1 was changed by this audit.
+
+## Complete static asset HTTP smoke — 2026-12-11T12:56:50+07:00 (Asia/Jakarta; run start)
+
+Source ownership on current main: `src/index.js:6-8` imports `STATIC_ASSETS_BRAND`, `STATIC_ASSETS_CORE` and `STATIC_ASSETS_EXTRA`; `src/index.js:2024-2031` maps `/favicon.svg` to the favicon WebP and serves matched assets with their declared Content-Type and `Cache-Control: public, max-age=86400`. Source maps contain 5 brand + 6 core + 11 extra = **22 unique embedded assets**.
+
+Read-only CI test added to the existing non-production PR #32 branch: `tests/gate0-public-assets-http.test.mjs`, commit `c2bf618aa51622722ba7128e2c3fd91876774e78`. It runs only on GitHub Actions, sends GET requests to `https://biner.my.id`, follows redirects, and asserts final HTTP 200, expected media type and non-empty body. It does not sign in or mutate state.
+
+CI run [#48725845900](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48725845900) completed SUCCESS on head `c2bf618aa51622722ba7128e2c3fd91876774e78`: **389/389 tests passed, 0 failed**. The new subtest `all 22 embedded production static assets return their expected media type` passed. The job also completed local D1 migration and isolated export/restore; production deployment was skipped.
+
+| Embedded asset path | Expected media type | Result |
+|---|---|---|
+| `/brand/biner-favicon.webp` | `image/webp` | HTTP 200, non-empty body |
+| `/brand/biner-logo-dark.webp` | `image/webp` | HTTP 200, non-empty body |
+| `/brand/biner-logo-dark-wide.webp` | `image/webp` | HTTP 200, non-empty body |
+| `/brand/biner-logo-light.webp` | `image/webp` | HTTP 200, non-empty body |
+| `/brand/biner-logo-light-wide.webp` | `image/webp` | HTTP 200, non-empty body |
+| `/coins/bnb.svg` | `image/svg+xml` | HTTP 200, non-empty body |
+| `/coins/btc.svg` | `image/svg+xml` | HTTP 200, non-empty body |
+| `/coins/eth.svg` | `image/svg+xml` | HTTP 200, non-empty body |
+| `/coins/paxg.svg` | `image/svg+xml` | HTTP 200, non-empty body |
+| `/coins/sol.svg` | `image/svg+xml` | HTTP 200, non-empty body |
+| `/coins/usdt.svg` | `image/svg+xml` | HTTP 200, non-empty body |
+| `/coins/xrp.svg` | `image/svg+xml` | HTTP 200, non-empty body |
+| `/hero/02-alternative-transactions.webp` | `image/webp` | HTTP 200, non-empty body |
+| `/hero/03-expert-support.webp` | `image/webp` | HTTP 200, non-empty body |
+| `/hero/1795070629700.webp` | `image/webp` | HTTP 200, non-empty body |
+| `/hero/1795070738028.webp` | `image/webp` | HTTP 200, non-empty body |
+| `/hero/biner-landing-cta.svg` | `image/svg+xml` | HTTP 200, non-empty body |
+| `/hero/biner-landing-hero.svg` | `image/svg+xml` | HTTP 200, non-empty body |
+| `/hero/biner-landing-promo.svg` | `image/svg+xml` | HTTP 200, non-empty body |
+| `/hero/biner-market-workspace.webp` | `image/webp` | HTTP 200, non-empty body |
+| `/run-block/assets/list-hover.svg` | `image/svg+xml` | HTTP 200, non-empty body |
+| `/run-block/assets/list.svg` | `image/svg+xml` | HTTP 200, non-empty body |
+
+This closes the complete 22-path static-asset GET status matrix for the current main source map. `/mou/:uuid`, browser build/DPR metadata, legal desktop capture and paired visual diff remain open. The test exists only on PR #32 and is not deployed.
