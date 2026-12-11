@@ -545,3 +545,10 @@ Re-read `src/index.js` around line 2038 and `tests/mou-workflow.test.mjs:64`. A 
 - `src/index.js:1492-1502`: fallback bootstrap requires authenticated user plus `BINER_BOOTSTRAP_KEY` (min 32 chars), then one-time `owner_guard` insert and role promotion.
 - Active Worker v64 binding metadata contains none of those three Owner secret names. D1 SELECT shows 0 Owner users and `owner_guard=0`.
 - Both production Owner paths are therefore blocked by missing secret configuration; no secret values were read/set, no account was provisioned, no production changes.
+
+
+## API route completeness and Owner test coverage — 2026-12-11T05:42:44.834Z (2026-12-11 12:42:44 Asia/Jakarta)
+
+- Parsed current `src/index.js`: 49 literal method/path pairs plus 10 dynamic regex route families. Added missing Google OAuth start/callback and Admin/Owner session-check/logout routes to API_INVENTORY.md.
+- Confirmed namespace-wide Admin/Owner role guard and server-session user identity; dynamic public MOU signing and `/mou/:uuid` routes are present. External consumers beyond bundled UI/OAuth callback remain BELUM DIKETAHUI.
+- Inspected PR #32 `tests/owner-bootstrap-runtime.test.mjs`: synthetic tests cover one-time bootstrap, separate Owner session, interruption recovery, atomic rollback on audit/session failure, invalid/missing key, wrong role, existing guard, and dedicated credential mode. CI run #48721532940 passed; production Owner secret bindings remain absent.
