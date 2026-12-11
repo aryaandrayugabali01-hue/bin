@@ -2,13 +2,58 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { webcrypto } from 'node:crypto';
 import {
+  calculateWinProfitMinor,
   findEffectivePolicy,
   handleKoinApi,
   parseKoinAmountToMinor,
+  planBatchQuota,
+  randomBelow,
   roundKoinMinor
 } from '../src/koin-engine.js';
 
 if (!globalThis.crypto) globalThis.crypto = webcrypto;
+
+test('Batch quota carries rounding remainder only within the same policy stream', () => {
+  const first = planBatchQuota(6300, 25, 0);
+  assert.deepEqual(first, { winsPlanned: 15, lossesPlanned: 10, remainderIn: 0, remainderOut: 7500 });
+  const second = planBatchQuota(6300, 25, first.remainderOut);
+  assert.deepEqual(second, { winsPlanned: 16, lossesPlanned: 9, remainderIn: 7500, remainderOut: 5000 });
+  const third = planBatchQuota(6300, 25, second.remainderOut);
+  assert.deepEqual(third, { winsPlanned: 16, lossesPlanned: 9, remainderIn: 5000, remainderOut: 2500 });
+  assert.equal(first.winsPlanned + second.winsPlanned + third.winsPlanned, 47);
+  assert.deepEqual(planBatchQuota(0, 10), { winsPlanned: 0, lossesPlanned: 10, remainderIn: 0, remainderOut: 0 });
+  assert.deepEqual(planBatchQuota(10000, 10), { winsPlanned: 10, lossesPlanned: 0, remainderIn: 0, remainderOut: 0 });
+});
+
+test('Batch quota rejects invalid target, size or remainder', () => {
+  assert.throws(() => planBatchQuota(-1, 10), RangeError);
+  assert.throws(() => planBatchQuota(10001, 10), RangeError);
+  assert.throws(() => planBatchQuota(5000, 0), RangeError);
+  assert.throws(() => planBatchQuota(5000, 10001), RangeError);
+  assert.throws(() => planBatchQuota(5000, 10, 10000), RangeError);
+});
+
+test('Secure random sampler returns within range and has degenerate boundary handling', () => {
+  for (const limit of [1, 2, 7, 100, 10000]) {
+    const value = randomBelow(limit);
+    assert.ok(Number.isInteger(value));
+    assert.ok(value >= 0 && value < limit);
+  }
+  assert.throws(() => randomBelow(0), RangeError);
+  assert.throws(() => randomBelow(0x100000001), RangeError);
+});
+
+test('Win payout uses integer ROUND_UP to 0.01 for all allowed factors', () => {
+  assert.equal(calculateWinProfitMinor(1, 89), 1);
+  assert.equal(calculateWinProfitMinor(1000, 90), 900);
+  assert.equal(calculateWinProfitMinor(1000, 95), 950);
+  for (let factor = 89; factor <= 95; factor += 1) {
+    const profit = calculateWinProfitMinor(1001, factor);
+    assert.equal(Number.isSafeInteger(profit), true);
+    assert.equal(profit, Math.ceil(1001 * factor / 100));
+  }
+  assert.throws(() => calculateWinProfitMinor(1000, 88), RangeError);
+});
 
 test('Koin amount normalization rounds positive values upward to 0.01 without float arithmetic', () => {
   assert.equal(parseKoinAmountToMinor('0.001'), 1);
