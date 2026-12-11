@@ -106,6 +106,48 @@ BEGIN
   SELECT RAISE(ABORT, 'Koin ledger rows are immutable');
 END;
 
+-- Signed counter-postings balance Member Koin issuance and future round profit/loss.
+-- This is an internal closed-loop Koin ledger, never a cash/payment/withdrawal account.
+CREATE TABLE IF NOT EXISTS coin_house_ledger (
+  id TEXT PRIMARY KEY,
+  event_type TEXT NOT NULL CHECK (event_type IN (
+    'ADMIN_CREDIT_ISSUANCE','ROUND_WIN_PROFIT_DEBIT','ROUND_LOSS_STAKE_CREDIT'
+  )),
+  member_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+  member_ledger_id TEXT NOT NULL UNIQUE REFERENCES coin_ledger(id) ON DELETE RESTRICT,
+  reference_type TEXT NOT NULL CHECK (reference_type IN ('ADMIN_CREDIT','ROUND')),
+  reference_id TEXT NOT NULL,
+  house_delta_minor INTEGER NOT NULL CHECK (
+    house_delta_minor <> 0
+    AND house_delta_minor BETWEEN -9007199254740991 AND 9007199254740991
+  ),
+  actor_user_id TEXT REFERENCES users(id) ON DELETE RESTRICT,
+  actor_role TEXT NOT NULL CHECK (actor_role IN ('admin','system')),
+  reason TEXT NOT NULL,
+  idempotency_key TEXT NOT NULL UNIQUE,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  CHECK (
+    (event_type IN ('ADMIN_CREDIT_ISSUANCE','ROUND_WIN_PROFIT_DEBIT') AND house_delta_minor < 0)
+    OR (event_type='ROUND_LOSS_STAKE_CREDIT' AND house_delta_minor > 0)
+  ),
+  UNIQUE(event_type,reference_type,reference_id)
+);
+CREATE INDEX IF NOT EXISTS idx_coin_house_ledger_member_created
+ON coin_house_ledger(member_user_id,created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_coin_house_ledger_reference
+ON coin_house_ledger(reference_type,reference_id);
+
+CREATE TRIGGER IF NOT EXISTS coin_house_ledger_no_update
+BEFORE UPDATE ON coin_house_ledger
+BEGIN
+  SELECT RAISE(ABORT, 'Koin house ledger rows are immutable');
+END;
+CREATE TRIGGER IF NOT EXISTS coin_house_ledger_no_delete
+BEFORE DELETE ON coin_house_ledger
+BEGIN
+  SELECT RAISE(ABORT, 'Koin house ledger rows are immutable');
+END;
+
 CREATE TABLE IF NOT EXISTS winrate_policy_versions (
   id TEXT PRIMARY KEY,
   scope TEXT NOT NULL CHECK (scope IN ('GLOBAL','PER_USER')),
