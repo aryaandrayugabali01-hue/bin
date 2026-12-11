@@ -355,7 +355,7 @@ Source: [GitHub Actions run #48713586013](https://github.com/aryaandrayugabali01
 | `/api/config` | 200 | 0 | `application/json; charset=utf-8` |
 | `/api/market` | 200 | 0 | `application/json; charset=utf-8` |
 
-For `/favicon.svg`, the final URL is `/brand/biner-favicon.webp` after one redirect; the artifact records final 200 and redirect count, not the intermediate status code. `/mou/:uuid` was not exercised because a valid document identifier is required. At the time of this initial smoke capture the static-asset matrix had not yet been exercised; it was closed by CI run #48725845900 and is documented below. The public HTTP job is separate from PR #31's failing validation job; PR #31 was not merged and its production deployment job was skipped. The local audit container cannot resolve `biner.my.id`; this is a local DNS limitation, not evidence of a production outage.
+For `/favicon.svg`, the final URL is `/brand/biner-favicon.webp` after one redirect; the artifact records final 200 and redirect count, not the intermediate status code. At the time of this initial HTTP smoke capture, `/mou/:uuid` was not exercised because a valid document identifier is required; the negative path was later verified through Browser Rendering below. At the time of this initial smoke capture the static-asset matrix had not yet been exercised; it was closed by CI run #48725845900 and is documented below. The public HTTP job is separate from PR #31's failing validation job; PR #31 was not merged and its production deployment job was skipped. The local audit container cannot resolve `biner.my.id`; this is a local DNS limitation, not evidence of a production outage.
 
 ### Screenshot baseline files
 
