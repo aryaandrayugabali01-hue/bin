@@ -4178,6 +4178,7 @@ function mouShareLinkModalHtml(url){
 }
 
 
+function toWibDateTimeInput(value){if(!value)return '';const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(value));const data=Object.fromEntries(parts.filter(p=>p.type!=='literal').map(p=>[p.type,p.value]));return data.year+'-'+data.month+'-'+data.day+'T'+data.hour+':'+data.minute;}
 function adminStage1Panels(data={}){
  const policy=data.globalPolicy||{},effective=data.effectivePolicy||null,users=data.users||[],logs=data.audit||[],analytics=data.analytics||{},metrics=data.metrics||{};
  const nowMs=Date.now(),startMs=Date.parse(policy.startsAt||''),endMs=Date.parse(policy.endsAt||''),policyStatus=!policy.id?'BELUM DIATUR':!policy.enabled?'PAUSE':Number.isFinite(startMs)&&startMs>nowMs?'TERJADWAL':Number.isFinite(endMs)&&endMs<=nowMs?'BERAKHIR':'AKTIF';
@@ -4200,7 +4201,7 @@ function adminStage1Panels(data={}){
  html+='<label>Mode Distribusi<select id="biner-winrate-mode" data-winrate-preview-input><option value="PROBABILITY" '+(mode==='PROBABILITY'?'selected':'')+'>PROBABILITY</option><option value="BATCH_QUOTA" '+(mode==='BATCH_QUOTA'?'selected':'')+'>BATCH_QUOTA</option></select></label>';
  html+='<label>Ukuran Batch<input id="biner-winrate-batch" type="number" min="1" max="10000" step="1" value="'+esc(batchValue)+'" placeholder="Wajib untuk BATCH_QUOTA" data-winrate-preview-input></label>';
  html+='<label>Status Global<select id="biner-winrate-pause"><option value="running" '+(policy.enabled?'selected':'')+'>AKTIF · izinkan ronde baru</option><option value="paused" '+(policy.id&&!policy.enabled?'selected':'')+'>PAUSE · hentikan ronde baru</option></select></label>';
- html+='<label>Mulai Efektif (WIB)<input id="biner-winrate-start" type="datetime-local" step="60" value=""></label><label>Selesai Efektif (opsional)<input id="biner-winrate-end" type="datetime-local" step="60" value=""></label>';
+ html+='<label>Mulai Efektif (WIB)<input id="biner-winrate-start" type="datetime-local" step="60" value="'+esc(toWibDateTimeInput(policy.startsAt))+'"></label><label>Selesai Efektif (opsional)<input id="biner-winrate-end" type="datetime-local" step="60" value="'+esc(toWibDateTimeInput(policy.endsAt))+'"></label>';
  html+='<label class="full">Alasan perubahan<textarea id="biner-winrate-reason" rows="2" maxlength="240" placeholder="Alasan wajib minimal 10 karakter"></textarea></label></div>';
  html+='<div class="biner-winrate-preview"><div><small>Target</small><strong id="biner-winrate-preview-pct">'+(targetValue===''?'—':esc(targetValue)+'%')+'</strong></div><div><small>Proyeksi MENANG</small><strong id="biner-winrate-preview-win">—</strong></div><div><small>Proyeksi KALAH</small><strong id="biner-winrate-preview-loss">—</strong></div></div><p id="biner-winrate-validation" class="tiny" role="status" aria-live="polite"></p>';
  html+='<p class="tiny">BATCH_QUOTA membulatkan target ke jumlah MENANG terdekat pada setiap batch. Batch Global dan Per User dipisahkan. PROBABILITY menggunakan peluang per ronde, bukan kuota yang dijamin.</p><button type="button" class="biner-koin-primary-action" data-koin-global-save>Simpan Policy Global</button></div></section>';
@@ -4224,7 +4225,7 @@ function updateWinratePreview(){
  if(valid&&mode.value==='BATCH_QUOTA'&&batchValid){const wins=Math.round(pct*size/100);set('biner-winrate-preview-win',String(wins));set('biner-winrate-preview-loss',String(size-wins));}
  else if(valid&&mode.value==='PROBABILITY'){set('biner-winrate-preview-win',String(pct));set('biner-winrate-preview-loss',String(100-pct));}
  else{set('biner-winrate-preview-win','—');set('biner-winrate-preview-loss','—');}
- set('biner-winrate-validation',!valid?'Target harus bilangan bulat 0–100.':!batchValid?'Ukuran batch harus 1–10.000.':mode.value==='PROBABILITY'?'Setiap ronde memiliki peluang sesuai target; hasil sampel dapat bervariasi.':'Proyeksi kuota batch berdasarkan pembulatan terdekat.');
+ set('biner-winrate-validation',!valid?'Target harus bilangan bulat 0–100.':!batchValid?'Ukuran batch harus 1–10.000.':mode.value==='PROBABILITY'?'Angka MENANG/KALAH adalah ekspektasi per 100 ronde, bukan jaminan hasil.':'Angka MENANG/KALAH adalah kuota satu batch; pembulatan terdekat dicatat pada ledger batch.');
 }
 async function adminView(){
   const [wr,wrUsers,wrAudit,wrAnalytics,u,inv,mou]=await Promise.all([api('/api/admin/winrate'),api('/api/admin/winrate/users'),api('/api/admin/winrate/audit'),api('/api/admin/winrate/analytics'),api('/api/admin/users'),api('/api/admin/invites'),api('/api/admin/mous?includeSignature=true')]);
