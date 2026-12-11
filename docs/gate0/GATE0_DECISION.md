@@ -1046,3 +1046,7 @@ Recursive comparison against production main confirms zero changes to applicatio
 **Decision: GATE 0 NO-GO.** Functional round, outcome, balance, ledger, provisioning, schema migration, and production release remain locked.
 
 Change boundary for this run: public/auth source unchanged; production Worker unchanged; production D1 schema/data unchanged; balances, ledger, positions, rounds, settlements, users, sessions and secrets unchanged. All D1 operations were SELECT-only with `rows_written=0` and `changed_db=false`.
+
+### Run 13 public-baseline evidence clarification
+
+The audit branch already contains a persisted active-v65 38-URL GET smoke artifact (37 expected HTTP 200, one synthetic invalid-MOU 404), 22/22 static-asset HTTP 200 results, and current Chrome 152/DPR 1 screenshot artifacts with decoded-byte SHA-256. The latest 390×844 home capture is tied by JSON metadata to Worker v65/deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`. Manual side-by-side review confirms current-state layout consistency, with a dynamic award ticker difference; this is not a historical release comparison or pixel-diff. Public baseline remains PARTIAL, not absent. Run 13's DNS failures prevented a repeat but do not invalidate the stored v65 evidence.
