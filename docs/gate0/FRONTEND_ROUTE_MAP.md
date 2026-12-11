@@ -185,3 +185,14 @@ Source evidence: src/ui.js:4657-4790; view dispatch and active navigation mappin
 - Three Admin Winrate-related prototype panels exist in current src/ui.js: Winrate Control, Winrate Analytics and Audit Log (src/ui.js:4205-4215); updateWinratePreview() is local preview logic (src/ui.js:4194-4237), not persisted policy state.
 - The 14 derived states and exact 26-mockup acceptance mapping remain BELUM DIKETAHUI at runtime; source function count alone does not prove all state transitions.
 - Legacy Member/Admin prototype strings containing IDR, Rp and DATA CONTOH remain elsewhere in shared UI source. Current Koin pages are not yet proven to be the only reachable post-login surfaces.
+
+
+## Run 12 — PR #38 candidate Arena contract audit (not production)
+
+Candidate source: branch work/gate0-koin-engine-2026-12-11, src/ui.js blob 7ede3ee4c094e66590a706eef629718f6e4d3ff4; test file tests/member-koin-ui.test.mjs blob 425d8935483dbc479afb3eeaea0d95c0f59a4ebf.
+
+- Candidate memberKoinArenaView() exposes chart label, Koin amount, duration and effective Winrate; data-koin-preview opens preview without direction, while data-koin-direction fills NAIK/TURUN and opens preview. Preview itself has no API call.
+- data-koin-round-confirm sends one POST /api/koin/rounds with an idempotency key and koinRoundBusy guard. This is candidate code only, not deployed main.
+- Contract gaps: memberKoinModalHtml('preview') does not render the exact required disclosure sentence; data-koin-stage-open opens a separate stage picker modal in addition to the preview modal; Help FAQ still states that Koin accounts, arena, target rounds and saved results are unavailable. The exact final bottom-sheet/no-second-modal behavior is therefore not proven.
+- PR #38 CI #470 fails three assertions in tests/member-koin-ui.test.mjs: the screen-content test incorrectly bans Winrate and Top Up (both required/allowed by the final specification in their proper contexts); the preview test expects the confirm button to stay disabled and legacy wording; the UI-only test expects no API action despite the final confirm flow requiring one request. Tests need to be rewritten against the final product contract, then the actual disclosure/sheet/FAQ gaps corrected on a non-production candidate branch.
+- This candidate remains unmerged/un-deployed. Production main has no Koin API loader or backend route. No Member UI or public/auth source was changed in this run.
