@@ -950,3 +950,12 @@ Recursive comparison against production main confirms zero changes to applicatio
 7. Remote/isolated D1 restore and Worker rollback drills remain unverified.
 
 **Decision: GATE 0 NO-GO.** Do not begin functional round, outcome, balance, ledger, provisioning, schema migration, or production release work. Continue Gate 0 evidence collection and resolve the blockers in a non-production path where the final package permits.
+
+## Run 10B — Owner bootstrap matrix update
+
+- Session actor derivation: PASS at source level for normal Member/Admin/Owner paths; actor comes from the session cookie and active session record.
+- Owner bootstrap on production main: FAIL / NO-GO. The session-cookie selector chooses the Owner cookie before a Member can reach the promotion handler.
+- Non-production fix: PASS for isolated synthetic regression evidence in PR #32 CI #426 (390/390); PR remains draft/stale and has not changed production.
+- Production Owner identity/credentials: NO-GO; no Owner role row, no owner_guard row, and no Owner/bootstrap secret names.
+- Privileged legacy Admin target operations: role-protected but can address a target userId supplied in the request body. This is legacy economic-wallet administration and is not approved as Koin provisioning.
+- Overall Auth/ownership row remains NO-GO until the fix is accepted on current main under safe release control and Koin-specific A/B/resource-tampering tests are completed.
