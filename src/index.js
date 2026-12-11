@@ -6,7 +6,7 @@ import { isTradeQuoteWithinTolerance } from './trade-quote.js';
 import { STATIC_ASSETS_CORE } from './static-assets-core.js';
 import { STATIC_ASSETS_EXTRA } from './static-assets-extra.js';
 import { STATIC_ASSETS_BRAND } from './static-assets-brand.js';
-import { handleKoinApi } from './koin-engine.js';
+import { handleKoinApi, runKoinSettlementSweep } from './koin-engine.js';
 
 const ASSETS = ['USDT', 'IDR', 'BTC', 'ETH', 'HT', 'TEST'];
 const LEVERAGE_OPTIONS = Object.freeze([5, 10, 20, 40, 80, 160]);
@@ -2093,6 +2093,9 @@ export default {
       if (status >= 500) console.error('Biner request failure', error?.stack || error);
       return fail(status >= 500 ? 'Terjadi kesalahan server.' : error.message || 'Permintaan gagal.', status, error?.code || 'REQUEST_FAILED');
     }
+  },
+  async scheduled(controller, env, ctx) {
+    await runKoinSettlementSweep(env, controller);
   }
 };
 
