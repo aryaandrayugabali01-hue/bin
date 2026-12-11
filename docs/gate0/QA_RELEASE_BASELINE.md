@@ -337,3 +337,8 @@ Recovery note: current `system_control.is_paused=0` by SELECT-only query. No pro
 - `validate` job passed: source pack, dependency install, local D1 migration apply, local D1 export/isolated SQLite restore, `npm run check && npm test` regression step. Production deploy job SKIPPED.
 - The new query-tampering test verifies Member A cannot retrieve Member B wallet/notification/MOU/position records by supplying foreign `user_id`; previous resource-ID and profile-body tampering tests also pass in the same run.
 - Exact total test count was not available from log retrieval; no count claimed. PR #32 remains draft/open/unmerged.
+
+
+## Available npm validation scripts — 2026-12-11T05:51:18.681Z (2026-12-11 12:51:18 Asia/Jakarta)
+
+`package.json` current main exposes only `source:pack`, `source:restore`, `dev`, `deploy`, `db:local`, `db:remote`, `test` and `check`. There is no `build`, `lint` or `typecheck` script. CI #48723360803 passed `npm run check && npm test` after source packing and local D1 migration/export/restore. Production deploy job was SKIPPED. Do not claim build/lint/typecheck was run; those scripts do not exist in current package manifest.
