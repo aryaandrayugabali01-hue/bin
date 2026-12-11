@@ -234,3 +234,56 @@ Passing the current CI does not make the Koin round engine production-ready. Spe
 6. Durable retry/DLQ and measured late-scheduler recovery are not implemented. Current minute Cron does not satisfy the 1,000ms recovery requirement.
 
 **Decision remains: GATE 0 NO-GO / PR #38 KEEP DRAFT / NO MERGE / NO PRODUCTION DEPLOY.** The current round block is a protective control, not a claim that settlement is complete. Only the existing Worker `biner`, D1 `biner-db`, repo and domain remain in scope; no new production resource or remote migration has been created.
+
+
+## 8. Latest D1 and ledger validation — 12 December 2026
+
+### 8.1 Pending/expiry state schema
+
+Migration `0023_koin_engine.sql` has now been revised before any production application:
+- A round can be inserted without a game outcome. Opening policy context is retained separately from policy fields to be resolved at expiry.
+- Technical states now include `ACTIVE`, `PENDING_SETTLEMENT`, `PROCESSING`, `DLQ`, `RECONCILIATION_REQUIRED`, and terminal `VOID_REFUNDED`; terminal `SETTLED` requires MENANG/KALAH.
+- D1 rejects outcomes before SETTLED, direct ACTIVE→SETTLED, mutation of accepted snapshot, mutation of resolved facts after terminal state, and deletion of round rows.
+- The tested technical refund path is `ACTIVE → PENDING_SETTLEMENT → PROCESSING → VOID_REFUNDED`; refund has no game outcome and no win/profit/return amount. The actual Member reserved-balance release remains to be implemented in the settlement transaction.
+
+### 8.2 House counter-ledger
+
+New immutable table `coin_house_ledger` provides a signed counter-posting paired to the Member ledger:
+- `ADMIN_CREDIT_ISSUANCE`: negative amount, paired to Member's positive manual credit.
+- `ROUND_WIN_PROFIT_DEBIT`: negative profit amount, reserved for future round settlement.
+- `ROUND_LOSS_STAKE_CREDIT`: positive lost stake, reserved for future round settlement.
+- Each posting references exactly one Member ledger row, is unique by Member ledger reference/idempotency key, records actor and reason, and cannot be updated/deleted.
+- Admin Credit now posts both ledger entries, account update, audit event and idempotency completion in one D1 batch. Failure rolls back both ledger entries. A replay cannot create a second house posting.
+- House deltas are internal Koin book entries only. They are not cash or withdrawable amounts; this model does not infer an external funding/payment mechanism.
+
+### 8.3 Scheduler safety
+
+- `runKoinSettlementSweep` and member `settleDueRounds` now fail closed while `KOIN_ROUND_ENGINE_READY=false`. The previous settlement path no longer reads or settles rows while the expiry resolver and balanced round journal are incomplete.
+- CI includes an assertion that the blocked scheduler returns zero and does not query D1.
+- The Cron trigger still runs every minute, so the operational recovery/DLQ timing requirement is unresolved. No Queue or Durable Object resource has been provisioned.
+
+### 8.4 Latest verification
+
+Tested code head: `5f2e70607154802c13c4c6631c4f652664096f5d`.
+
+GitHub Actions run `48878442625`:
+- Pack source and install dependencies: passed.
+- Apply all migrations in isolated local D1: passed.
+- Verify zero-balance provisioning, immutable Member ledger: passed.
+- Verify paired Member/house deltas sum to zero, house append-only constraint and sign guard: passed.
+- Verify expiry state transitions, pending round with NULL outcome, direct terminal settlement rejected, technical refund state and immutable snapshot/resolution facts: passed.
+- `npm run check && npm test`: **401 passed, 0 failed**.
+- Production Worker deploy job `150313892312`: skipped (Pull Request event).
+
+This is stronger local validation, not production activation. It does not assert that round settlement is complete.
+
+### 8.5 Remaining integration blockers
+
+- Implement the actual transition `ACTIVE → PENDING_SETTLEMENT`, read policy by the round's exact expiry timestamp, assign Batch Quota atomically at expiry, call the resolver once, then post the balanced Member/house settlement.
+- Implement full `VOID_REFUNDED` with available += locked stake and reserved -= locked stake in one idempotent transaction; no house posting.
+- Wire payout factor 89–95 to the winner's settlement and pair it to a negative house counter-entry. Wire lost stake to a positive house counter-entry. Ensure aggregate Member movements + house movements are zero for every final posting.
+- Resolve and approve the asset quote contract, exact expiry tick/historical evidence, quote age/freshness, symbol mapping, pip/tick size and price precision. Values not supplied/verified remain **belum diketahui**.
+- Implement supported retry/DLQ and measure scheduler lateness/technical void behavior. The existing one-minute Cron cannot prove a 1,000ms recovery guarantee.
+- Complete concurrency, response-loss, Member A/B isolation, role matrix, backup/restore and rollback acceptance tests before enabling the round engine.
+
+**Decision: GATE 0 NO-GO. PR #38 remains DRAFT; do not merge or deploy until these integration blockers pass.**
