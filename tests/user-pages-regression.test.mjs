@@ -41,7 +41,7 @@ test('User form refresh preserves entered data; Admin and Owner polling avoids f
 test('User refresh synchronizes latest account verification without requiring re-login', () => {
   const refresh = blockBetween(ui, 'async function refresh(options={}){', 'function nav(){');
   assert.match(refresh, /api\('\/api\/auth\/me'\)/);
-  assert.match(refresh, /results\\[3\\]\.status==='fulfilled'&&results\\[3\\]\.value\.user/);
+  assert.ok(refresh.includes("results[3].status==='fulfilled'&&results[3].value.user"));
 });
 
 test('Dipay invoice idempotency persists only a hashed payload fingerprint', () => {
