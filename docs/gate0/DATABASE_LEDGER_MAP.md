@@ -198,3 +198,20 @@ Wallet aggregate: `available_units=0`, `locked_units=0`. `system_control.is_paus
 Every successful query was SELECT-only and returned `rows_written=0`, `changes=0`, `changed_db=false`; file size remained 319,488 bytes. No production DDL/DML, migration, provisioning or ledger operation was run.
 
 Interpretation unchanged: current production persistence is legacy multi-asset wallets/ledger/trading schema; Koin unit scale, Koin balance source, reservation semantics and Koin settlement cannot be inferred from these legacy tables.
+
+
+## Production schema and aggregate recheck — 2026-12-11T11:29:29+07:00
+
+Direct Cloudflare D1 SQL API inspection was read-only. Applied migrations remain 22, through 0022_dipay_qris_invoices.sql. The current schema has 18 application tables plus _cf_KV and d1_migrations; sqlite_master reports 46 indexes and 15 triggers. No Koin-specific table or column family for accounts, Koin ledger, reservations, rounds, policy versions, batch quotas, immutable snapshots or settlements was found.
+
+Fresh aggregate counts (no PII selected):
+- Users: 4 total, 1 ACTIVE Admin, 3 ACTIVE Users, 0 Owner.
+- owner_guard: 0 rows.
+- Wallets: 18 rows across BTC, ETH, HT, IDR, TEST and USDT (3 rows per asset); every asset aggregate has available=0 and locked=0.
+- Ledger: 0; positions: 0; deposits: 0; withdrawals: 0; exchange trades: 0.
+- Sessions: 3; auth identities: 3; audit logs: 10; notifications: 0.
+- Legacy system_control: is_paused=0.
+
+Each of the five fresh SELECT queries returned rows_written=0, changes=0, changed_db=false, and size_after=319488. No DDL, DML, migration, provisioning or restore was performed.
+
+The D1 database-list response reports num_tables=0, inconsistent with the direct SQLite catalog. This API metadata discrepancy remains BELUM DIKETAHUI and is not used to infer the actual schema.
