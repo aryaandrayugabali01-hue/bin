@@ -8,7 +8,8 @@ CREATE TABLE IF NOT EXISTS koin_accounts (
   reserved_cents INTEGER NOT NULL DEFAULT 0 CHECK (reserved_cents >= 0),
   version INTEGER NOT NULL DEFAULT 0 CHECK (version >= 0),
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
-  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  CHECK (available_cents + reserved_cents <= 9007199254740991)
 );
 
 CREATE TABLE IF NOT EXISTS koin_policies (
@@ -106,14 +107,14 @@ CREATE TABLE IF NOT EXISTS koin_rounds (
   user_id TEXT NOT NULL REFERENCES users(id),
   symbol TEXT NOT NULL CHECK (symbol IN ('BTC/USDT','ETH/USDT','XAU/USD','EUR/USD')),
   direction TEXT NOT NULL CHECK (direction IN ('NAIK','TURUN')),
-  stake_cents INTEGER NOT NULL CHECK (stake_cents > 0),
+  stake_cents INTEGER NOT NULL CHECK (stake_cents > 0 AND stake_cents <= 90071992547409),
   duration_seconds INTEGER NOT NULL CHECK (duration_seconds > 0),
   status TEXT NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE','SETTLED')),
   assigned_outcome TEXT NOT NULL CHECK (assigned_outcome IN ('MENANG','KALAH')),
   outcome TEXT CHECK (outcome IN ('MENANG','KALAH')),
   payout_factor_percent INTEGER CHECK (payout_factor_percent BETWEEN 89 AND 95),
-  payout_cents INTEGER NOT NULL DEFAULT 0 CHECK (payout_cents >= 0),
-  total_return_cents INTEGER NOT NULL DEFAULT 0 CHECK (total_return_cents >= 0),
+  payout_cents INTEGER NOT NULL DEFAULT 0 CHECK (payout_cents BETWEEN 0 AND 9007199254740991),
+  total_return_cents INTEGER NOT NULL DEFAULT 0 CHECK (total_return_cents BETWEEN 0 AND 9007199254740991),
   policy_scope TEXT NOT NULL CHECK (policy_scope IN ('GLOBAL','PER_USER')),
   effective_winrate INTEGER NOT NULL CHECK (effective_winrate BETWEEN 0 AND 100),
   policy_version INTEGER NOT NULL,
@@ -169,6 +170,7 @@ CREATE TABLE IF NOT EXISTS koin_ledger (
   reserved_delta_cents INTEGER NOT NULL DEFAULT 0,
   available_after_cents INTEGER NOT NULL CHECK (available_after_cents >= 0),
   reserved_after_cents INTEGER NOT NULL CHECK (reserved_after_cents >= 0),
+  CHECK (available_after_cents + reserved_after_cents <= 9007199254740991),
   reference_type TEXT NOT NULL,
   reference_id TEXT NOT NULL,
   idempotency_key TEXT NOT NULL,
