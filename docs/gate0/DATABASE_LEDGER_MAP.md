@@ -1,3 +1,13 @@
+## Run 11 — fresh production D1 schema snapshot — 2026-12-12T00:35:34.387+07:00
+
+- Cloudflare D1 Studio read-only inventory reconfirmed database biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485, binding DB.
+- Current table set (19 total): audit_logs, auth_attempts, auth_identities, d1_migrations, deposit_requests, exchange_trades, idempotency_requests, invite_codes, ledger, mou_documents, owner_guard, positions, sessions, system_control, trade_open_rate_limits, user_notifications, users, wallets, withdrawal_requests.
+- Fresh SELECT from d1_migrations returned latest applied migration 0022_dipay_qris_invoices.sql at 2026-12-09 03:28:10; the applied count remains 22. D1 Studio query metadata: rowsRead=5, rowsWritten=0. No DDL/DML, migration, seed, provisioning or restore was executed.
+- This current inventory still contains no Koin wallet, Koin ledger, round, round-event, reservation, policy, batch or outcome table. Production Koin balance/ledger semantics therefore remain NOT IMPLEMENTED / BELUM DIKETAHUI; the legacy asset wallet is not evidence of a Koin ledger.
+- rows_written=0; changed_db=false. Production D1 data and schema were not changed.
+
+---
+
 ## Current execution refresh — 2026-12-11
 
 - Production D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`, has 22 applied migrations through `0022_trade_open_rate_limit.sql`. D1 Studio reports 19 tables (18 application tables plus `d1_migrations`): `users`, `sessions`, `auth_identities`, `wallets`, `ledger`, `positions`, `idempotency_requests`, `owner_guard`, `system_control`, `user_notifications`, `audit_logs`, `deposit_requests`, `withdrawal_requests`, `exchange_trades`, `trade_open_rate_limits`, `auth_attempts`, `invite_codes`, `mou_documents`, and migration metadata.
