@@ -137,3 +137,15 @@ D1 metadata now records `version=production`, `created_at=2026-12-08T16:39:40.33
 - Live Worker binding names observed: `DB`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; no Owner credential/bootstrap binding name present in the inspected settings. Values were not read.
 - Audit mode: read-only Cloudflare/GitHub inspection plus isolated QA fixtures and CI. Production HTTP is not reachable from the local audit runtime because DNS resolution fails; a separate GET-only GitHub Actions probe has been added to the existing QA PR and awaits a run.
 - No production DDL/DML, migration, provisioning, Worker deployment, user/balance/ledger/round/settlement mutation was performed.
+
+
+## Fresh live-resource revalidation — 2026-12-11T11:29:29+07:00
+
+- Repository aryaandrayugabali01-hue/bin, main SHA db34a2608b48de7ac52a9d8d8c442a1dfd12feb1; audit branch head before this report 908a7743e48ef4ce9b556142cf7f9620f46f1ccf.
+- Worker biner: active deployment 37de8b00-b381-4313-b99f-d1671c47bffd; version 64 921bb7a3-0e26-43e5-8f6b-85911d1364c7; 100% traffic. The deployed version was created 2026-12-10T18:39:16.310051Z; deployment 2026-12-10T18:39:17.040334Z.
+- Existing custom domain biner.my.id remains attached. The Worker graph shows the existing D1 binding; no new infrastructure was created.
+- Read-only Worker settings/version inspection reports bindings: DB (D1), ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET (secret_text). Plain-text variable map is empty. Dedicated secret-name listing returned exactly those four names; no Owner credential/bootstrap name exists. Secret values were not requested or read.
+- D1 biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485, version production, size 319488 bytes. Applied migration rows are 22, through 0022_dipay_qris_invoices.sql.
+- Fresh direct SELECT from sqlite_master found 21 table objects (20 non-sqlite_% objects, including Cloudflare _cf_KV and d1_migrations; 18 application tables), 46 indexes and 15 triggers. No Koin account, Koin ledger, round, reservation, policy, batch, snapshot or settlement table exists.
+- Cloudflare D1 list metadata returned num_tables=0, while direct sqlite_master returned the objects above. The meaning of this metadata discrepancy is BELUM DIKETAHUI; schema evidence is taken from the read-only SQL query.
+- Every fresh D1 query was SELECT-only and returned rows_written=0, changes=0, changed_db=false; database size remained 319488 bytes.
