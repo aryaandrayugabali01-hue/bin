@@ -18,6 +18,8 @@ Preserve:
 | Lifecycle hooks | Removed `source:pack`, `source:restore`, `predev`, `predeploy` | Wrangler bundles canonical source directly. |
 | CI | Removed source-pack step | Validate canonical files and local D1 directly. |
 | Package metadata | Updated project description to BINER Member v1.1 | Removed old wallet/trading product identity. |
+| Member startup | Removed `/api/wallet`, `/api/transactions`, and `/api/trading/positions` from authenticated Member refresh; retained session and notification refresh | Member no longer initializes from legacy financial/trading APIs. Legacy Admin/Owner routes remain pending their own dependency review. |
+| Baseline tests | Removed prototype assertions that required legacy Member APIs and prohibited future Koin API integration | Keep public/auth/role boundary tests without freezing obsolete runtime contracts. |
 | Dipay documentation | Replaced operational instructions with retirement notice | QRIS/deposit is outside v1.1 product scope. |
 
 ## Runtime legacy still present; retirement is pending
