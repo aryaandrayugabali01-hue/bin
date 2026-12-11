@@ -573,3 +573,6 @@ The earlier mobile Terms capture remains in the prior evidence set (390×844, 38
 
 ### Terms route HTTP/content verification — 2026-12-11T15:37:07+07:00
 A fresh Browser Rendering content request for `https://biner.my.id/terms-of-service` returned HTTP 200, title `Syarat dan Ketentuan | BINER`, and 19,794 HTML characters at a 1440×1000 CSS viewport. This independently verifies the live Terms route status; the matching Chrome 152 desktop and mobile screenshots are persisted above.
+
+
+Fresh Browser Rendering content verification for `https://biner.my.id/privacy-policy` returned HTTP 200, title `Kebijakan Privasi | BINER`, and 19,368 HTML characters at 1440×1000 CSS viewport. The matching Chrome 152 full-page desktop screenshot is stored above.
