@@ -183,3 +183,8 @@ PR #31 run #346 passed 384/384 tests after correcting the transaction-history fi
 - Audit branch head: `c04e15fe0b176d9494287ad5032c03d9eceb631d`. A tree comparison against current `main` confirms the audit branch changes only the 12 `docs/gate0/*.md` deliverables; no source, tests, workflow, public/auth or application assets are changed on that branch.
 - Current `main` remains `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`. Production Worker deployment/version/traffic and D1 were not changed.
 - Gate 0 remains **NO-GO**. Passing QA fixtures and local migration validation do not create missing production Koin schema/API/outcome, do not prove live public HTTP/SHA-256, and do not replace backup/restore or rollback drills.
+
+
+## Public evidence hash update — 2026-12-11T07:36:50+07:00
+
+SHA-256 is now verified for all nine existing screenshot files (six public and three unauthenticated login-entry captures); byte sizes match the capture README. The screenshot hash sub-item is PASS. Public visual baseline remains PARTIAL because legal desktop and remaining route/asset captures are missing; live external HTTP status/header checks remain BELUM DIKETAHUI because DNS resolution for both the custom domain and workers.dev fails in the audit runtime. Gate 0 remains NO-GO for the other critical blockers.
