@@ -73,7 +73,7 @@ External inspection initially returned an internal open error. That historical f
 
 ## Acceptance gap
 
-The public baseline is PARTIAL. Live HTTP/content status and screenshot/hash/browser metadata are verified for `/`, `/privacy-policy`, and `/terms-of-service`. `/index.html`, `/privacy`, `/terms`, `/mou/:uuid`, `/manifest.webmanifest`, `/favicon.svg`, Admin/Owner shells, and static asset routes still need HTTP smoke evidence. No approved historical same-route screenshots were found, so quantitative pixel comparison remains unavailable. Public/auth source remains frozen.
+The public baseline is PARTIAL. Twelve page/static route checks now have live reachability evidence: `/`, `/index.html`, `/privacy`, `/privacy-policy`, `/terms`, `/terms-of-service`, `/manifest.webmanifest`, `/favicon.svg` (source 301 then final 200), `/admin/login`, `/owner/login`, `/admin`, and `/owner`. Three public API GET routes (`/api/health`, `/api/config`, `/api/market`) returned HTTP 200 in the existing read-only CI probe. Remaining unknowns: positive `/mou/:uuid` bearer-link flow (production has no MOU rows), public MOU signing POST, Dipay callback, individual HTTP status for the 22 static asset paths, and authenticated Admin/Owner access. No approved historical same-route screenshots were found, so quantitative pixel comparison remains unavailable. Public/auth source remains frozen.
 
 ## HTTP smoke re-attempt — 2026-12-11T03:32:41.735+07:00
 
@@ -607,3 +607,8 @@ Fresh unauthenticated Browser Rendering GET for `https://biner.my.id/owner/login
 Fresh unauthenticated Browser Rendering GET for `https://biner.my.id/admin` returned HTTP 200 with the shared `Biner | BINER` application shell (637,268 HTML characters). This verifies shell route reachability only, not successful Admin authentication or access to protected data.
 
 Fresh unauthenticated Browser Rendering GET for `https://biner.my.id/owner` returned HTTP 200 with the shared `Biner | BINER` application shell (637,268 HTML characters). This verifies shell route reachability only, not successful Owner authentication or access to protected data.
+
+
+## Public API smoke status evidence
+
+Read-only GitHub Actions probe `#48713586013` recorded HTTP 200 and JSON content type for `GET /api/health`, `GET /api/config`, and `GET /api/market`. This is reachability evidence only; it does not establish complete response schemas, CORS/preflight, external consumer attribution, or authenticated behavior. The public MOU signing POST and provider Dipay callback were not invoked.
