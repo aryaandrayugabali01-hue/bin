@@ -628,3 +628,8 @@ PR #32 head `75a876b441066315fc9888851befc3e987bce461`; CI run [#48735024635](ht
 
 ### Decision
 **GATE 0 remains NO-GO.** The confirmed absence of Koin backend/schema/outcome/Admin Winrate is a functional implementation gap that must be addressed only after Gate 0 GO. Critical Gate 0 blockers still include production Owner readiness/bootstrap path, external API consumer attribution, CORS edge-action cause, historical visual regression/browser metadata, and an operational D1 restore plus Worker rollback rehearsal. No public/auth source, production Worker, D1 schema/data, balances, ledger, positions, rounds, settlements, users, sessions or secrets changed in this run.
+
+
+## Deployment/recovery provenance supplement — 2026-12-11T14:25:56+07:00
+
+The current production Worker version is confirmed as v64. GitHub main run #319 deployment log checks out main SHA `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1` and prints the same active Worker version ID, closing the main-to-deployment identity mapping. Previous v63 is identified. The existing D1 Time Travel bookmark can be read. These facts improve rollback readiness, but no Worker rollback or D1 restore was rehearsed; recovery acceptance remains PARTIAL and Gate 0 remains NO-GO.
