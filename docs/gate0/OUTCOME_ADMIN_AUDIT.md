@@ -111,7 +111,7 @@ All three PRs target `main` at `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`. They 
 
 ### Candidate #33 — strongest current recovery shape, incomplete acceptance
 Verified source:
-- `src/koin-engine.js` blob `f4e...` (branch source inspected); migration `migrations/0023_koin_core.sql` blob `f56bd11465e71bd69974c69dad7f8b539237c5d3`.
+- `src/koin-engine.js` blob `95b3a08c5318dd2a3d19d502da2025f43312d9b2` (branch source inspected); migration `migrations/0023_koin_core.sql` blob `f56bd11465e71bd69974c69dad7f8b539237c5d3`.
 - Uses integer cents, ROUND_UP, cryptographic random selection, Global/Per User resolution, Probability and randomized Batch Quota, immutable policy/batch/round/ledger triggers, idempotency, and `RECONCILIATION_REQUIRED` round state.
 - Per User inherits Global mode/batch and cannot bypass Global pause. Outcome is assigned server-side and hidden from the Member response until settlement.
 - Gaps found in source: `koin_batches` has target, batch size, assignments JSON and assigned count but no explicit persisted rounding-remainder field; Per User target lookup checks role/status but does not check `is_verified=1`; round symbol validation accepts a generic symbol pattern instead of the final four-symbol allowlist. Member UI test still asserts round-start actions are disabled/local preview only.
