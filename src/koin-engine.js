@@ -344,6 +344,18 @@ export async function handleKoinApi(request,env,user,path,method) {
     const row=await env.DB.prepare('SELECT * FROM koin_rounds WHERE id=? AND user_id=? LIMIT 1').bind(roundMatch[1],user.id).first();
     return row?json({ok:true,round:safeRound(row)}):fail('Ronde tidak ditemukan.',404,'ROUND_NOT_FOUND');
   }
+  if(path==='/api/admin/koin/rounds'&&method==='GET') {
+    const url=new URL(request.url),requested=String(url.searchParams.get('status')||'ALL').toUpperCase();
+    const allowed=['ALL','ACTIVE','SETTLED','RECONCILIATION_REQUIRED'];
+    if(!allowed.includes(requested)) return fail('Filter status ronde tidak valid.',400,'INVALID_ROUND_FILTER');
+    const limit=Math.max(1,Math.min(200,Number(url.searchParams.get('limit')||100)||100));
+    const rows=await env.DB.prepare("SELECT r.*,u.display_name,u.phone,b.batch_number,b.wins_quota,b.losses_quota,b.wins_used,b.losses_used,b.status AS batch_status FROM koin_rounds r JOIN users u ON u.id=r.user_id LEFT JOIN koin_batches b ON b.id=r.batch_id WHERE (?='ALL' OR r.status=?) ORDER BY r.started_at DESC LIMIT ?").bind(requested,requested,limit).all();
+    return json({ok:true,rounds:(rows.results||[]).map(r=>({...safeRound(r),user:{id:r.user_id,name:r.display_name,phone:r.phone},outcome:r.outcome,payoutFactor:r.payout_factor_basis_points?Number(r.payout_factor_basis_points)/10000:null,winAmount:minorText(r.win_minor),totalPayout:minorText(r.total_payout_minor),batch:r.batch_id?{id:r.batch_id,number:r.batch_number,status:r.batch_status,winsQuota:r.wins_quota,lossesQuota:r.losses_quota,winsUsed:r.wins_used,lossesUsed:r.losses_used}:null,settlementAttempts:Number(r.settlement_attempts||0),lastSettlementError:r.last_settlement_error||null}))});
+  }
+  if(path==='/api/admin/koin/batches'&&method==='GET') {
+    const rows=await env.DB.prepare('SELECT * FROM koin_batches ORDER BY created_at DESC LIMIT 200').all();
+    return json({ok:true,batches:rows.results||[]});
+  }
   if(path==='/api/admin/winrate'&&method==='GET') {
     const now=isoNow(),global=await latestPolicy(env,'GLOBAL',null,now);
     const users=await env.DB.prepare("SELECT p.*,u.display_name,u.phone FROM winrate_policy_versions p JOIN users u ON u.id=p.target_user_id WHERE p.scope='PER_USER' AND p.id=(SELECT p2.id FROM winrate_policy_versions p2 WHERE p2.scope='PER_USER' AND p2.target_user_id=p.target_user_id AND p2.effective_at<=? ORDER BY p2.effective_at DESC,p2.version DESC LIMIT 1) ORDER BY p.created_at DESC LIMIT 200").bind(now).all();
