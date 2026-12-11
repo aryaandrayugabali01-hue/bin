@@ -222,6 +222,10 @@ test('runtime: role boundaries and snapshot immutability are enforced', async ()
     assert.equal(deniedMember.status,403);
     const deniedAdmin=await call(handleKoinAdmin,request('/api/admin/koin/winrate'),env,userA,'/api/admin/koin/winrate');
     assert.equal(deniedAdmin.status,403);
-    assert.throws(() => db.raw.prepare("UPDATE koin_rounds SET target_winrate_bp=1 WHERE id='nope'").run(),/KOIN_ROUND_SNAPSHOT_IMMUTABLE|/);
+    const saved = await createPolicy(db,env,{scope:'GLOBAL',targetWinrate:'60',distributionMode:'PROBABILITY',status:'ACTIVE',reason:'Policy untuk uji immutability'});
+    assert.equal(saved.status,201);
+    const policyId = db.raw.prepare("SELECT id FROM koin_policy_versions WHERE scope='GLOBAL'").get().id;
+    assert.throws(() => db.raw.prepare("UPDATE koin_policy_versions SET status='INACTIVE' WHERE id=?").run(policyId),/KOIN_POLICY_VERSION_IMMUTABLE/);
+    assert.throws(() => db.raw.prepare("DELETE FROM koin_policy_audit").run(),/KOIN_POLICY_AUDIT_APPEND_ONLY/);
   } finally { db.close(); }
 });
