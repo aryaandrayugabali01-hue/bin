@@ -87,3 +87,13 @@ Rule: Gate 0 only; no production writes, migration, provisioning, balance/ledger
 - Evidence: docs/gate0/evidence/public/public-route-hash-compare-20261212-1504wib.json.
 - Blocker: HTML body drift not yet classified; response headers/DOM-level comparison required. Historical approved release reference remains absent.
 - Next task: G0-PUBLIC-BASELINE-042 — inspect headers and DOM-derived dynamic fields on the changed HTML routes, repeat a root/legal capture to distinguish dynamic nonce/timestamp from source drift, and preserve static-asset hash baseline.
+
+
+## Run 42 — G0-PUBLIC-BASELINE-042
+
+- Timestamp: 2026-12-12T15:05:28.871+07:00.
+- Work: repeated root/privacy/terms navigations; collected body/DOM hashes, cache headers, script metadata and market updatedAt.
+- Result: repeated responses are stable within one minute; no script nonce, no ETag/Last-Modified, Cache-Control no-store. Prior-day hash drift remains unexplained.
+- Evidence: docs/gate0/evidence/public/public-dynamic-html-inspection-202612121504wib.json.
+- Limitation: Browser Rendering content extraction endpoint returned HTTP 429 / Retry-After 10 seconds; no additional HTML extraction result.
+- Next task: G0-PUBLIC-BASELINE-043 — map deployed HTML source ownership and determine whether dynamic market/time fields are injected by Worker or static page source. Preserve all public files.
