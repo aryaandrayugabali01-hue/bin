@@ -1928,3 +1928,17 @@ All commits above are documentation-only on `audit/gate0-v11`; no source, tests,
 - evidence index commit: 9c69b1b4d0a93d0466f75cfed28ecf48b4d0e01c.
 - GitHub compare main...audit/gate0-v11 confirms the changed paths are Gate 0 documentation/evidence only; no src/, public/, migrations/, tests/ or workflow file changed. The audit branch is two commits behind main; its purpose remains audit-only and it is not merged/deployed.
 - Content verification: evidence document contains all 16 Admin/Owner route families, task ID, D1 rowsWritten=0 and NO-GO marker; RUN_PROGRESS contains G0-API-ROUTE-CONTRACT-027. No production mutation.
+
+
+## Run 25 supplemental — Admin/Owner isolation test coverage review (2026-12-12T13:36:00+07:00)
+
+- **Task ID:** G0-AUTH-ISOLATION-028.
+- **Candidate source:** PR #40 head daddc68a97825d872f3eed6a74a0cb451fd888f6; current main remains 1f05f2d08072441ac14f5890cfcab4c39efcd66b.
+- **Files inspected:** tests/gate0-account-ownership.test.mjs (5 cases), gate0-member-owner-isolation.test.mjs (4), gate0-extended-ownership.test.mjs (2), gate0-admin-wallet-target-role.test.mjs (3), owner-bootstrap-runtime.test.mjs (7), gate0-api-cors-preflight.test.mjs (1). Candidate CI #534 / 48879634418 passed 396/396.
+- **Deliverable:** added docs/gate0/evidence/admin-owner-isolation-coverage-20261212.md; appended coverage classification to AUTH_ISOLATION_AUDIT.md, QA_RELEASE_BASELINE.md and GATE0_DECISION.md.
+- **Verified:** synthetic A/B tests cover Member wallet/history/positions/profile/MOU/notifications; wrong-role route matrix covers listed Admin/Owner namespaces; candidate bootstrap and wallet target-role tests include rollback and role-race assertions.
+- **Unresolved:** complete authorized Admin/Owner target-ID tampering across deposit/withdrawal/trade/MOU/proof/account/system/audit; Admin visibility of Owner control-account data; production Owner identity/secret issuer; all Koin-specific A/B isolation.
+- **Test status:** no local npm run check/npm test executed; existing PR candidate CI only. No production authenticated request.
+- **Change boundary:** audit docs/evidence only. No src/tests/main/public/auth, Worker, D1, balances, ledger, rounds, settlements, users, sessions or secrets changed.
+- **Gate 0:** auth/ownership remains NO-GO.
+- **Next exact task:** G0-AUTH-ISOLATION-029 — close the authorized-role target-resource matrix using isolated synthetic fixtures for every Admin/Owner ID-bearing route; add candidate regression tests only if a reproducible defect is found. Then verify production Owner provisioning authority and continue public visual/rollback blockers.
