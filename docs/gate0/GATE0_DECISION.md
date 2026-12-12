@@ -1497,3 +1497,11 @@ NaNNaN
 - Current route status is VERIFIED. The new probe records status/final URL/content type; existing probe retains per-route response SHA-256 and 22/22 asset hashes.
 - Historical approved release reference and numeric same-viewport pixel comparison remain BELUM DIKETAHUI. Public baseline remains PARTIAL/NO-GO.
 - No public/auth source or production resource was changed.
+
+
+## Run 41 response-hash decision
+
+- Fresh 38-route Playwright probe: 37 HTTP 200, one expected invalid-MOU UUID 404, zero navigation errors.
+- 27/38 response-body SHA-256 values match the prior v65 manifest. All 22 static asset hashes match; manifest and favicon responses also match. The 11 differences are the shared SPA shell, privacy/legal HTML, and live /api/market response.
+- The /api/market change is live-data drift. HTML drift is not yet proven dynamic; response headers/DOM comparison is the next check.
+- Public route reachability and static asset integrity are VERIFIED for this probe. Historical approved release reference and numeric visual comparison remain BELUM DIKETAHUI; public baseline remains PARTIAL/NO-GO.
