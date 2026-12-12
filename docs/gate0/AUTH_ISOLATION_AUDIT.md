@@ -731,3 +731,12 @@ Cloudflare Worker settings returned binding names/types only: `ADMIN_PASSWORD`, 
 - Evidence: docs/gate0/evidence/admin-owner-resource-id-tampering-20261212.md.
 - No production source, Worker, D1 schema/data, balance, ledger, round, settlement, user, session or secret value changed. D1 SELECT reads reported rows_written=0.
 - **Result:** synthetic privileged resource-ID test coverage closes this task only; production Owner readiness and overall Gate 0 remain **NO-GO**.
+
+
+## Run 48 — Member access to legacy economic routes
+
+- Current-main generic API dispatch authenticates Member via `biner_session` but does not enforce the new Koin non-cash feature boundary for legacy wallet, deposit, withdrawal, Dipay, exchange or trading endpoints.
+- Existing synthetic tests use a Member role/session to exercise `POST /api/deposits` and `POST /api/trading/open`. Endpoint SQL binds the authenticated `user.id`, so the observed issue is scope exposure rather than demonstrated A/B account crossover.
+- Koin navigation currently has no explicit route allowlist; legacy views remain in the shared base view map. Normal Koin menu does not link them, but deep-link/stale route reachability remains unverified.
+- Candidate PR #41 adds route/API boundaries and synthetic tests; CI #556 was in progress at capture. No production auth/session/Worker/D1 change.
+- External consumers remain BELUM DIKETAHUI; Gate 0 remains NO-GO.
