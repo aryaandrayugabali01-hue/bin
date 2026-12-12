@@ -511,3 +511,12 @@ After all Run 10 report commits, GitHub compare reports audit/gate0-v11 at 411 c
 - Fresh production D1 read-only snapshot: 18 application tables plus `d1_migrations` (Cloudflare metadata reports 19 tables; platform internal `_cf_KV` is separate); 22 applied migrations through `0022_dipay_qris_invoices.sql). Aggregate SELECTs: 1 ACTIVE Admin, 3 ACTIVE Members, `owner_guard=0`, `wallets=18`, `ledger=0`, `positions=0`, `user_notifications=0`. No Koin/round/policy/batch schema exists in the table inventory.
 - Every D1 query was SELECT-only; observed metadata for all calls: `rows_written=0`, `changes=0`, `changed_db=false`; database size remained 319,488 bytes.
 - Mode: production metadata/read-only inspection, SELECT-only D1, public Browser Rendering capture, and audit-branch evidence/report commits. No production Worker, D1, balance, ledger, round, settlement, user, session or secret was changed.
+
+
+## Run 19 — refreshed identity and read-only production snapshot (2026-12-12T08:36:00+07:00)
+
+- Reopened the exact authoritative Library archive `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad` matched. `unzip -t` passed; all 64 manifest payload paths, byte lengths and SHA-256 values passed.
+- Repository: `main`=`1f05f2d08072441ac14f5890cfcab4c39efcd66b`; existing audit branch pre-write commit `ceea27c9222731850e3a7467e94bb5b4c61367dc`. GitHub compare reports 522 commits ahead / 2 behind; the existing audit diff is confined to `docs/gate0/**`.
+- Cloudflare read-only architecture refresh at `2026-12-12T01:35:59.500Z`: Worker `biner`, active version `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5` at 100%, deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`; custom domain `biner.my.id`; binding `DB` points to existing D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Production D1 read-only snapshot: 18 application tables plus `d1_migrations` (19 listed table objects), 22 applied migrations through `0022_dipay_qris_invoices.sql`; aggregate role/status counts: 1 ACTIVE Admin and 3 ACTIVE Members; `owner_guard=0`, `wallets=18`, `ledger=0`. No Koin/round/policy/batch/reservation/settlement table names were returned.
+- D1 query mode was SELECT/PRAGMA-read-only only. All executed query metadata reported `rows_written=0`; no DDL/DML, migration, provisioning, balance, ledger, round, settlement, user, session, secret or Worker change occurred. Mode remains production metadata/read-only plus isolated QA evidence.
