@@ -30,3 +30,15 @@ Rule: Gate 0 only; no production writes, migration, provisioning, balance/ledger
 - G0-API-ROUTE-CONTRACT-027: docs/gate0/evidence/admin-owner-api-contracts-20261212.md.
 - G0-AUTH-ISOLATION-028: docs/gate0/evidence/admin-owner-isolation-coverage-20261212.md.
 - G0-AUTH-ISOLATION-029: docs/gate0/evidence/admin-owner-resource-id-tampering-20261212.md.
+
+
+## Run 38 — G0-PUBLIC-BASELINE-038
+
+- Timestamp: 2026-12-12T14:59:10+07:00 (Asia/Jakarta).
+- Deliverable: fresh active-v65 root screenshot and metadata stored under docs/gate0/evidence/public/.
+- Files: home-v65-390x844-20261212-1454wib.jpeg.base64 and matching .json; PUBLIC_BASELINE.md and GATE0_DECISION.md updated.
+- Screenshot: 390×844 CSS px, DPR 1, mobile/touch, JPEG 60, 42,307 decoded bytes, SHA-256 e765169529269c3201b686a75a5581cf1f351e7c8b9320a79c76337676f798ee.
+- Test/probe: Browser Rendering screenshot request succeeded; no navigation status was returned. Prior 38-URL/22-asset smoke evidence remains unchanged.
+- Result: new screenshot/hash verified in metadata; historical approved reference and pixel-diff/SSIM remain BELUM DIKETAHUI; Gate 0 remains NO-GO.
+- Change boundary: audit docs/evidence only; no public/auth pages, Worker, D1, balance, ledger, round, settlement, user or session changed.
+- Next task: G0-PUBLIC-BASELINE-039 — locate and verify an approved historical same-route reference or record that none exists, then establish a reproducible same-viewport comparison and dynamic-region mask. Continue other independent Gate 0 checks if the historical reference is absent.
