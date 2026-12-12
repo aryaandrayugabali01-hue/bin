@@ -37,3 +37,8 @@ A fresh `/terms` desktop screenshot was not produced: Browser Rendering screensh
 ## Admin/Owner isolation test coverage
 
 - Synthetic A/B and wrong-role Admin/Owner route coverage, candidate bootstrap and wallet-target regression, and remaining privileged target-ID gaps: admin-owner-isolation-coverage-20261212.md.
+
+
+## 2026-12-12 additional evidence
+
+- [Admin/Owner target-resource matrix](admin-owner-target-resource-matrix-20261212.md) — source-backed ID-bearing route matrix, authorized-role semantics, test coverage, and two reproduced race defects with candidate fixes.
