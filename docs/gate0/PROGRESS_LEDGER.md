@@ -49,3 +49,10 @@ Rule: Gate 0 only; no production writes, migration, provisioning, balance/ledger
 - Canonical complete capture path: docs/gate0/evidence/public/home-v65-390x844-20261212-1500wib.jpeg.base64 and matching .json.
 - Captured 2026-12-12T15:00:08.470+07:00; 56,412 base64 characters; 42,307 decoded bytes; SHA-256 e765169529269c3201b686a75a5581cf1f351e7c8b9320a79c76337676f798ee.
 - Superseded misnamed/truncated 1454wib files removed from audit branch.
+
+
+### Run 38 visual comparison result
+
+- Manual same-viewport comparison: active-v65 07:24 vs 15:00, both 390×844/DPR1; static regions match, awards ticker offset changes and is designated dynamic mask.
+- No numeric SSIM/pixel diff; no approved historical reference identified yet.
+- Next task remains G0-PUBLIC-BASELINE-039: inspect GitHub tags/releases/history and stored screenshot provenance for an approved historical public baseline. If none exists, record the absence and continue the next independent Gate 0 item.
