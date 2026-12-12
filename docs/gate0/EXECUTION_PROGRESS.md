@@ -198,3 +198,13 @@
 
 - Mapped auth/trade rate limits, idempotency, error envelopes, upstream timeouts/fallback and test gaps. No Retry-After header, generic retry or route-wide rate limit.
 - Evidence: `evidence/api-rate-limit-retry-error-audit-20261212.md`. No production change; Gate 0 remains NO-GO.
+
+
+## Run 47 — G0-MARKET-REFERENCE-047 (2026-12-12T15:23:34+07:00)
+
+- Reopened and fully verified the authoritative package: SHA-256 matched; ZIP CRC PASS; 64/64 manifest files passed byte-count and SHA checks; root README hash matched.
+- Rechecked main `1f05f2d08072441ac14f5890cfcab4c39efcd66b`, audit branch pre-write `614bdce0898ba60571a27c0ff1c10bd4815e5342`, current Worker/D1 metadata and read-only role/schema results.
+- Source-inventoried required Koin symbols/timeframes against the actual legacy provider map. BTC/ETH are available through legacy mappings only; XAU/USD is only a PAXG proxy; EUR/USD and 30m are absent. Koin Arena remains local placeholder without a market fetch or freshness/error state.
+- Added detailed evidence and updated the market decision, Gate 0 decision and progress ledger. No tests rerun; existing provider fallback tests were inspected only.
+- No production, public/auth, Worker, D1, balance, ledger, round, settlement, user, session or secret changes.
+- Next: G0-UI-LEGACY-ROUTE-048.
