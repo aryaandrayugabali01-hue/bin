@@ -42,3 +42,10 @@ Rule: Gate 0 only; no production writes, migration, provisioning, balance/ledger
 - Result: new screenshot/hash verified in metadata; historical approved reference and pixel-diff/SSIM remain BELUM DIKETAHUI; Gate 0 remains NO-GO.
 - Change boundary: audit docs/evidence only; no public/auth pages, Worker, D1, balance, ledger, round, settlement, user or session changed.
 - Next task: G0-PUBLIC-BASELINE-039 — locate and verify an approved historical same-route reference or record that none exists, then establish a reproducible same-viewport comparison and dynamic-region mask. Continue other independent Gate 0 checks if the historical reference is absent.
+
+
+### Run 38 evidence correction
+
+- Canonical complete capture path: docs/gate0/evidence/public/home-v65-390x844-20261212-1500wib.jpeg.base64 and matching .json.
+- Captured 2026-12-12T15:00:08.470+07:00; 56,412 base64 characters; 42,307 decoded bytes; SHA-256 e765169529269c3201b686a75a5581cf1f351e7c8b9320a79c76337676f798ee.
+- Superseded misnamed/truncated 1454wib files removed from audit branch.
