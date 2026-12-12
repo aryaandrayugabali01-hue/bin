@@ -2,7 +2,7 @@
 
 **Decision date:** 2026-12-13  
 **Product target:** BINER Member v1.1  
-**Status:** LIVE on the existing Cloudflare Worker `biner`; Cloudflare control-plane confirms 100% traffic on version `abfbee1a-6ea4-4821-a360-e203a0733a12`.
+**Status:** LIVE on the existing Cloudflare Worker `biner`; Cloudflare control-plane confirms 100% traffic on version `d2e174cf-23b4-49d8-8257-05aa479f3b4e`.
 
 ## Purpose
 
@@ -52,9 +52,9 @@ Legacy handlers, helpers, migration files, and old historical data are not all p
 ## Release verification
 
 - Pull request #44 merged to `main` at commit `2adf2fef8287caae0c723c0ec88fded018e8b30f`.
-- GitHub Actions PR run #648 and main push/deploy run #649 completed successfully.
+- GitHub Actions PR run #648 and latest main push/deploy run #651 completed successfully.
 - `npm run source:pack`, `npm run check`, and `npm test` passed. Final test suite: 359 passed, 0 failed.
-- Existing Worker `biner` deployed version `abfbee1a-6ea4-4821-a360-e203a0733a12`, deployment `eea4d1c8-1c75-4a4a-8c11-343c7d1c3b15`, at 100% traffic.
+- Existing Worker `biner` deployed version `d2e174cf-23b4-49d8-8257-05aa479f3b4e`, deployment `96443d16-9e2f-4594-a7cd-ea3ccfa27849`, at 100% traffic.
 - Deployment log confirms D1 `biner-db` is still bound as `DB` and `BINER_LEGACY_FEATURES="disabled"`.
 - CI tests verify retired APIs and public MOU return 410 before D1 access. Direct external HTTP probe from this tool environment could not be completed, so do not claim a separate browser-level live smoke test.
 - Historical D1 data and 22 applied legacy migrations were retained; no remote D1 migration or production data mutation occurred.
