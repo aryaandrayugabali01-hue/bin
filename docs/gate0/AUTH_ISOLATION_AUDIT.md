@@ -799,3 +799,12 @@ Cloudflare Worker settings returned binding names/types only: `ADMIN_PASSWORD`, 
 - PR #40 commit `da17d319dc19b5aac3b2475535e663769ab9f2f1` adds a shared User-role check for all `biner_session` routes, except exact POST `/api/owner/bootstrap`, which retains its own active-User check.
 - CI #567 first reproduced the Admin token bypass (414/415, 1 failure: expected 403, got 200). After the correction, CI #568 SUCCESS: `npm run check` PASS; `npm test` 415/415 PASS. The local migration/export/restore stage also passed (22 migrations, 19 tables, 0 FK violations); production deploy skipped.
 - The correction is still only on an OPEN/draft PR and is not in main or production. Production Owner readiness and Koin A/B isolation remain NO-GO.
+
+
+## Run 59 — fresh production Owner readiness check — 2026-12-12T18:31:11.200+07:00 (Asia/Jakarta)
+
+- Cloudflare Worker settings were read by name/type only. Existing bindings: ADMIN_PASSWORD secret_text, ADMIN_USERNAME secret_text, DB D1, GOOGLE_CLIENT_ID secret_text, GOOGLE_CLIENT_SECRET secret_text. No OWNER_USERNAME, OWNER_PASSWORD, or BINER_BOOTSTRAP_KEY binding was present. Secret values were not requested or exposed.
+- Production D1 aggregate-only SELECT: owner_guard=0, active Owner=0, active Admin=1, active Member=3, sessions=3; 22 migrations applied through 0022_dipay_qris_invoices.sql.
+- The generic Member API role bypass correction remains candidate-only on PR #40; the fresh production snapshot does not promote that candidate to production evidence. Production role bypass remains a release blocker until the approved correction is in main and deployed.
+- Koin-specific balance/round/log/ledger/statistics/notification/profile resources remain absent, so Koin A/B resource-ID tampering cannot yet be tested against actual Koin endpoints.
+- All D1 statements were SELECT-only; rows_written=0; changed_db=false. No production account, role, session, credential or secret was changed.
