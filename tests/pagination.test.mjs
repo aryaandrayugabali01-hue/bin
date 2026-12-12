@@ -11,7 +11,7 @@ test('shared pagination caps rows and clamps stale page indexes',()=>{
  assert.match(APP_HTML,/if\(b\.dataset\.listPageKey\)/);
 });
 test('active Admin and Owner views use the intended Member and audit APIs',()=>{
- const admin=APP_HTML.slice(APP_HTML.indexOf('async function adminView(){'),APP_HTML.indexOf('function mouDocumentHtml('));
+ const admin=APP_HTML.slice(APP_HTML.indexOf('async function adminView(){'),APP_HTML.indexOf('async function ownerView(){'));
  const owner=APP_HTML.slice(APP_HTML.indexOf('async function ownerView(){'),APP_HTML.indexOf('function maskPrivateValue('));
  assert.ok(admin.includes("api('/api/admin/users')"));assert.ok(admin.includes("api('/api/admin/audit')"));
  assert.ok(owner.includes("api('/api/owner/admins')"));assert.ok(owner.includes("api('/api/owner/audit')"));

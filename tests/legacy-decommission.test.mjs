@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import app from '../src/index.js';
 
 const workerSource=readFileSync(new URL('../src/index.js',import.meta.url),'utf8');
+const uiSource=readFileSync(new URL('../src/ui.js',import.meta.url),'utf8');
 
 const id='00000000-0000-4000-8000-000000000001';
 const routes=[
@@ -130,4 +131,23 @@ test('retired backend implementations are physically removed while active routes
   ]) assert.ok(workerSource.includes(route),'active route missing: '+route);
   assert.doesNotMatch(workerSource,/from '\.\/mou-template\.js'/);
   assert.doesNotMatch(workerSource,/from '\.\/trade-quote\.js'/);
+});
+
+test('retired MOU and payment integrations are absent from the Member UI bundle',()=>{
+  for(const symbol of [
+    'MOU_TEMPLATE_HTML_B64',
+    'MOU_TEMPLATE_CLIENT_SCRIPT_B64',
+    'mouDocumentHtml(',
+    'mouView()',
+    'pollDipayInvoice',
+    'pollAdminTransactionNotifications',
+    'pollOwnerTransactionNotifications',
+    '/api/dipay/',
+    '/api/admin/mous/',
+    'data-mouAck'
+  ]) assert.equal(uiSource.includes(symbol),false,'retired UI integration remains: '+symbol);
+  assert.ok(uiSource.includes("boot();window.setInterval(()=>{if(state.user&&state.user.role==='user'&&state.portal==='user')pollUserNotifications().catch(()=>{})},30000);"));
+  assert.match(uiSource,/function adminView\(\)/);
+  assert.match(uiSource,/function ownerView\(\)/);
+  assert.match(uiSource,/function memberKoinArenaView\(\)/);
 });

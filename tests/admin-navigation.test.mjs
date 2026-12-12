@@ -3,7 +3,7 @@ import test from 'node:test';
 import { APP_HTML } from '../src/ui.js';
 
 test('Admin console exposes only Member, Winrate status and audit sections',()=>{
- const admin=APP_HTML.slice(APP_HTML.indexOf('async function adminView(){'),APP_HTML.indexOf('function mouDocumentHtml('));
+ const admin=APP_HTML.slice(APP_HTML.indexOf('async function adminView(){'),APP_HTML.indexOf('async function ownerView(){'));
  for(const marker of ["nav=[['dashboard','⌂','Ringkasan'],['users','♙','Anggota'],['winrate','％','Winrate'],['audit-log','▤','Audit']]","panel('dashboard',","panel('users',","panel('winrate',","panel('audit-log',"])assert.ok(admin.includes(marker),'missing Admin section '+marker);
  assert.ok(admin.includes("api('/api/admin/users')"));
  assert.ok(admin.includes("api('/api/admin/audit')"));
