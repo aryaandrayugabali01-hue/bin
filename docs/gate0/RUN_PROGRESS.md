@@ -1834,3 +1834,14 @@ All commits above are documentation-only on `audit/gate0-v11`; no source, tests,
 - **Tests:** no code tests run; this pass used read-only GraphQL/API and GitHub source inspection. ZIP integrity and all 64 manifest file hashes passed.
 - **Change statement:** public/auth pages NO; source code NO; main NO; production Worker NO; production D1 NO; balances/ledger/rounds/settlements/users NO; secrets NO.
 - **Next exact task:** G0-API-RECOVERY-025 — complete the public callback contract matrix for Google OAuth, public MOU signing, and Dipay callback (method, authentication proof, validation, success/error responses, and consumer evidence); keep any unidentifiable caller marked BELUM DIKETAHUI. Then resume the first incomplete Gate 0 route/API item.
+
+
+## Run 23 supplemental — D1 binding and actual schema verification — 2026-12-12T04:31:16Z / 2026-12-12T11:31:16+07:00 Asia/Jakarta
+
+- **Task ID:** G0-DB-BASELINE-023.
+- **Cloudflare deployed binding:** Worker `biner`, deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`, version 65 `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5` at 100%; binding `DB` -> `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- **Read-only SQL evidence:** `sqlite_master` returned 20 table definitions (19 application + internal `_cf_KV`); `d1_migrations` count is 22, latest `0022_dipay_qris_invoices.sql` at 2026-12-09 03:28:10. No Koin/round/policy/Winrate tables are present.
+- **Metadata note:** Cloudflare D1 metadata returned `num_tables=0`, inconsistent with actual SQLite schema. The schema SELECT is authoritative for table count.
+- **Safety:** schema query `rowsRead=102, rowsWritten=0`; migration query `rowsRead=22, rowsWritten=0`; `changed_db=false`. No DDL/DML or migration.
+- **Files updated:** `docs/gate0/DATABASE_LEDGER_MAP.md`, `docs/gate0/GATE0_DECISION.md`, `docs/gate0/RUN_PROGRESS.md`.
+- **Next exact task:** G0-API-RECOVERY-025 — complete the public callback contract matrix for Google OAuth, public MOU signing, and Dipay callback, then resume the first incomplete Gate 0 route/API item. Keep all external caller ownership that cannot be attributed as BELUM DIKETAHUI.
