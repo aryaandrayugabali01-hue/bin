@@ -684,3 +684,16 @@ This closes the source-root-cause and isolated regression-test portion of the Ow
 - Koin A/B cannot be tested because Koin tables/endpoints do not exist. Production Owner identity remains unproven: no Owner secret names, owner_guard=0, active Owner=0 in read-only D1 aggregate.
 - Candidate CI #534 passed 396/396; no local rerun or authenticated production request occurred. PR #40 remains OPEN/DRAFT/unmerged.
 - Auth/ownership remains NO-GO. No account, role, session, secret, source or production data changed.
+
+
+## Run 26 — Admin/Owner target-resource matrix and race regressions — 2026-12-12T14:31:00+07:00
+
+Evidence: [Admin/Owner Target-Resource Matrix](evidence/admin-owner-target-resource-matrix-20261212.md).
+
+- Completed a source-backed matrix for all 13 current Admin/Owner ID-bearing route families plus the separate public MOU bearer-capability route. The matrix distinguishes intentionally global Admin/Owner oversight from Member-owned resources and records exact target-ID source, target role/state predicate, mutation/audit behavior, and test evidence.
+- Reproduced two candidate-only integrity defects with synthetic SQLite fixtures: concurrent Owner deletion of the last two active Admins; and stale Admin User-status target after role changed between SELECT and UPDATE. CI run #545 failed on both regression expectations as intended.
+- Candidate source commit `ddf1095cf224f52034703b535a3b2d2afe49bd24` adds conditional count/role/status predicates and atomic audit gating. Commit `348ffb1ecce32e5f2bf36526edb2c6ea53e7dea6` corrects the Owner route regex after CI exposed a syntax error in the first patch.
+- The first post-fix run #547 failed at source syntax validation due to that regex; corrected commit #348ffb1 triggers run #548, which is queued at report time.
+- Test coverage still partial: Owner/Admin deposit and withdrawal proof/action targets and Admin MOU detail/acknowledge have source mapping but no dedicated authenticated target-ID runtime fixture. Production Owner route tests cannot run because no active Owner and no Owner credential/bootstrap bindings are configured.
+- No production sessions or PII were read; no production API mutation was attempted. Koin resources remain absent and therefore not testable at this stage.
+- **Result:** Admin/Owner source route matrix COMPLETED; two defects reproduced and candidate fixes committed; post-fix CI pending. Overall account-isolation criterion remains NO-GO.
