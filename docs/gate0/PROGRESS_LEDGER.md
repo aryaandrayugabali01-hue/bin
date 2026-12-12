@@ -140,3 +140,20 @@ Rule: Gate 0 only; no production writes, migration, provisioning, balance/ledger
 - Tests: existing legacy trade/settlement/idempotency suites identified; candidate CI #555 412/412 PASS, not a Koin runtime acceptance suite.
 - Change boundary: audit docs only; production Worker, D1, balances, ledger, positions, settlements, users, sessions and public/auth pages unchanged.
 - Next task: G0-DATABASE-LEDGER-MAP-047 — verify current production wallet/ledger balance source (materialized vs aggregate), unit scaling and reservation/debit semantics using schema and read-only aggregates only; keep PII out of output.
+
+
+## Run 60 — G0-ROLLBACK-BASELINE-060
+
+- Timestamp: 2026-12-12T19:31:12+07:00 (Asia/Jakarta).
+- Authoritative ZIP: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; unzip integrity PASS.
+- Repository: `aryaandrayugabali01-hue/bin`; main `1f05f2d08072441ac14f5890cfcab4c39efcd66b`; audit branch `audit/gate0-v11`; branch head before run `730ddea7708e8bd145f609fd9f36d2b07aa8db96`.
+- Production snapshot: Worker `biner` v65 `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5` at 100%; previous v64 `921bb7a3-0e26-43e5-8f6b-85911d1364c7) remains listed at 100% in its deployment. D1 `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, metadata 19 tables, current bookmark `00000225-00000000-0000513f-b6506cfc90d8c257e76829d450930747`.
+- Commands/reads: SHA-256 + `unzip -t`; GitHub branch refs, workflow/source inventory and CI job logs; Cloudflare GET deployment/version/settings/database/bookmark endpoints; Cloudflare OpenAPI schema inspection; D1 timestamp bookmark GETs; offline Node dry-run test.
+- Test results: archive hash PASS; ZIP integrity PASS; offline rollback-plan test 5/5 PASS; PR #40 CI run #568 PASS, local D1 export/restore 19 tables/22 migrations/0 FK violations, `npm run check` PASS, `npm test` 415/415 PASS, production deploy SKIPPED.
+- Evidence files: `docs/gate0/evidence/worker-d1-rollback-readonly-20261212.md`; `docs/gate0/evidence/worker-d1-rollback-dry-run.test.mjs`.
+- Report files updated: `docs/gate0/QA_RELEASE_BASELINE.md`; `docs/gate0/GATE0_DECISION.md`; `docs/gate0/GATE0_BASELINE.md`; this progress ledger.
+- Commit SHAs: evidence report `8e942facafaf15d9963f68501376d9f6eafe8447`; dry-run test `05c6e39c850b7d26f17b0ffeda9ae5cea2b78a31`; QA release `87409e40a1e54e470acfce50871bee8666c5ebc9`; Gate 0 decision `b93b8efbddcf9d3cacd9686b2dec2d5ecf4038b1`; baseline `ac4028b9196f9fedf32fb2039e48015662e88894`; final progress ledger commit will be the current update result.
+- Result: existing v64 Worker version is available as a rollback candidate and its API payload passes offline schema-shape checks. D1 Time Travel bookmarks are retrievable across the tested timestamps. Actual Worker rollback, v64 compatibility against current DB/runtime bindings, production D1 restore/undo, and retention horizon remain unverified. QA/release PARTIAL; Gate 0 NO-GO.
+- Production impact: public/auth pages NO; Worker NO; D1 schema/data NO; balances/ledger/rounds/settlements/users/sessions NO; secrets values NO; deployment/restore/traffic shift NO. No Cloudflare mutation endpoint called; `rows_written=0`; `changed_db=false`.
+- Blockers: no rollback workflow/runbook in source before this evidence; production D1 restore and Time Travel retention unverified; current-main push CI not present for the inspected main SHA; PR #40 remains open/draft/unmerged.
+- Next task: `G0-API-EXTERNAL-CONSUMERS-061` — map API consumers, CORS and security from current source/configuration and observed traffic without changing production.
