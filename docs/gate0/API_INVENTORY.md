@@ -1023,3 +1023,38 @@ Legacy alias: `/api/trade/open` is normalized to `/api/trading/open`. `POST /api
 - Simulated a caught D1 batch failure: the existing `releaseIdempotency` behavior deletes the PROCESSING ticket, allowing retry. Simulated a successful atomic batch: wallet mutation, ledger event and COMPLETED response commit together; replay returns `200 REPLAYED`.
 - Result: normal caught failure and successful atomic replay are covered by the current pattern, but abrupt interruption between ticket creation and batch execution can strand a key. Do not generically delete stale tickets: Dipay/external-provider operations require provider reconciliation, while purely local operations need an operation-specific proof that no side effect committed. Production currently has 0 idempotency rows, so no stuck production record was found.
 - QA artifact used only in this run workspace: `/mnt/data/biner_run11/reproduce_idempotency.py`; all data was synthetic and in-memory. No production write or migration.
+
+
+## Run 22 — operation-specific idempotency side-effect map — 2026-12-12T03:31:14.191Z (2026-12-12T10:31:14.191+07:00 Asia/Jakarta)
+
+### Source evidence on current main
+- Source: `src/index.js` at main HEAD `1f05f2d08072441ac14f5890cfcab4c39efcd66b`, blob `3404333204784e93bfa5aaba4bcc00dd12041dae`.
+- Shared helper `beginIdempotency` lines 289–314 inserts a PROCESSING row before operation work, replays only COMPLETED rows, and returns `409 IDEMPOTENCY_IN_PROGRESS` for an existing PROCESSING row. `runIdempotentBatch` lines 326–336 removes PROCESSING only when a batch throws and cleanup itself succeeds. The schema has no lease, owner token, expiry, attempt or recovery status.
+
+### All seven helper call sites and side-effect boundary
+| Operation | Source lines | Work after ticket | Completion boundary | Recovery classification |
+|---|---:|---|---|---|
+| `dipay-invoice` | 809–870 | External Dipay `GET /create` occurs before the local D1 batch | Invoice row + idempotency COMPLETED + audit are written after provider call | **External side effect; unsafe to auto-release/retry**. A crash or D1 batch error after provider creation can orphan a provider invoice and the current catch releases the ticket. |
+| `deposit` | 1305–1320 | Local validation and D1 writes only | Bank binding + deposit request + COMPLETED + audit in one D1 batch | Local atomic path; no remote side effect. Current crash window can leave only PROCESSING before batch; lease/fencing is still needed before reclamation. |
+| `withdrawal` | 1329–1343 | Local D1 writes only | Wallet hold + withdrawal row + ledger + COMPLETED + audit in one batch via `runIdempotentBatch` | Local atomic path; no remote side effect. |
+| `exchange` | 1370–1394 | FX/market-rate GET before ticket, then local writes | Wallet debit/credit + trade + ledger + COMPLETED + audit in one batch | Local atomic path after read-only rate lookup. |
+| `trade-open` | 1429–1487 | Read-only market-data GET after ticket | Wallet lock + position + notification + ledger + COMPLETED + audit in one batch | Local atomic path after read-only market fetch; lease/fencing required for safe stale recovery. |
+| `trade-settlement` | 1648–1698 | Local SELECT/validation after ticket | Position close + wallet release + ledger + notification + COMPLETED + audit in one batch | Local atomic path; lease/fencing required for safe stale recovery. |
+| `admin-wallet-adjust` | 1930–1954 | Local D1 writes only | Wallet adjustment + ledger + COMPLETED + audit in one batch via `runIdempotentBatch` | Local atomic path; lease/fencing required for safe stale recovery. |
+
+### Provider callback/status path
+- `dipayCallback` lines 766–792 verifies HMAC, then looks up `deposit_requests` by provider invoice ID and ref; if the row does not exist it returns `404 DIPAY_INVOICE_NOT_FOUND`. The settlement batch at lines 706–764 is conditionally guarded by pending state and writes the wallet, ledger, verification and audit together.
+- `dipayInvoiceStatus` lines 873–897 polls provider `GET /status` by invoice ID only. Source does not show a provider query-by-ref or a provider idempotency key for `/create`. Whether Dipay supports either is **BELUM DIKETAHUI**.
+- `dipayCreateInvoice` generates the local ID/ref after opening the ticket, calls the provider, and only persists invoice ID/ref in the subsequent D1 batch. A worker interruption after provider creation but before the D1 batch leaves no local invoice row; callback then cannot resolve it. The catch also releases the PROCESSING ticket on a caught post-provider persistence failure, so a retry can call provider create again. This is a concrete external-side-effect recovery gap, not merely a generic stale ticket.
+
+### Existing regression coverage
+- `tests/idempotency-batch-failure.test.mjs` covers caught batch failure release for withdrawal, exchange and Admin wallet adjustment. It does not simulate abrupt interruption before the batch or Dipay create followed by local persistence failure.
+- `tests/deposit-runtime.test.mjs` covers successful first-deposit batch, completed replay, payload mismatch and validation, but not crash-window recovery.
+- `tests/dipay-callback.test.mjs` covers callback method/HMAC/missing-key fail-closed paths and the test event, not provider invoice creation/persistence interruption.
+- No current test was run in this read-only source pass; the findings are source/test coverage inspection only.
+
+### Recovery conclusion
+- Cloudflare documents that `D1Database.batch()` runs all statements in one SQLite transaction and commits them together; if a statement fails, none of the batch changes take effect: https://developers.cloudflare.com/d1/worker-api/d1-database/.
+- For the six local-only operations, a PROCESSING row after a process interruption means the atomic operation batch did not commit, because the COMPLETED transition is in that same batch. A stale-recovery implementation still needs a lease/fencing token checked by the first state-changing statement and the completion update, so a delayed original request cannot commit after another request reclaims the key.
+- Dipay create is different: provider side effect occurs outside D1. Do not auto-release or replay a PROCESSING Dipay create ticket until provider idempotency or lookup-by-ref is verified and a reconciliation contract is available. The final BINER Member scope excludes payment rails; this legacy route must remain outside the Koin design.
+- Koin round idempotency must be designed independently around server-derived owner, immutable policy snapshot, and one atomic D1 batch for reservation/debit + round + ledger event + COMPLETED response. No Koin implementation is started before Gate 0 GO.
