@@ -1400,3 +1400,10 @@ Overall Gate 0 remains NO-GO.
 - Koin schema/API/outcome/ledger/account isolation remain absent on production main. Public historical visual comparison, full external consumer/CORS contract, remote D1 restore and Worker rollback evidence remain open.
 - Overall Gate 0 remains **NO-GO**.
 NaNNaN
+
+## Run 30 API/CORS decision update — 2026-12-12T14:42:00+07:00
+
+- Repository external-consumer inventory: **COMPLETED**; bundled browser API is same-origin-only, no CORS allowlist or OPTIONS handler.
+- Read-only production preflight probe from candidate CI #553 returned 403 with no CORS headers at Cloudflare edge; Worker route response cannot be inferred from that edge status.
+- External consumers outside the repository remain BELUM DIKETAHUI. This is an unresolved contract item; no CORS change was made.
+- Gate 0 remains **NO-GO**.
