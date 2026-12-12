@@ -586,3 +586,12 @@ After all Run 10 report commits, GitHub compare reports audit/gate0-v11 at 411 c
 | Blockers | No approved historical screenshot reference or numeric diff; Owner bindings absent and owner_guard=0; rollback runbook and restore/retention evidence incomplete |
 | Next task | G0-ROLLBACK-BASELINE-060 |
 
+
+
+## Run 60 — read-only rollback identity refresh — 2026-12-12T19:31:12+07:00 (Asia/Jakarta)
+
+- Repository main: `1f05f2d08072441ac14f5890cfcab4c39efcd66b`; audit branch before this run: `730ddea7708e8bd145f609fd9f36d2b07aa8db96`.
+- Worker `biner`: active deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`, v65 `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5` at 100%; previous deployment `37de8b00-b381-4313-b99f-d1671c47bffd`, v64 `921bb7a3-0e26-43e5-8f6b-85911d1364c7` at 100%.
+- D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; metadata reports 19 tables. Current Time Travel bookmark: `00000225-00000000-0000513f-b6506cfc90d8c257e76829d450930747`.
+- Time Travel GET verified timestamp bookmarks at 2026-12-08T17:00Z, 2026-12-09T00:00Z, 2026-12-10T00:00Z, 2026-12-11T00:00Z and 2026-12-12T00:00Z. Retention horizon remains BELUM DIKETAHUI.
+- Mode: production read-only; no D1 query mutation, DDL/DML, deployment, restore, or traffic shift.
