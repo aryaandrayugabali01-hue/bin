@@ -1861,3 +1861,15 @@ All commits above are documentation-only on `audit/gate0-v11`; no source, tests,
 - **Gate 0:** callback source map completed; API remains PARTIAL; overall decision remains NO-GO because external caller attribution, positive-path callback tests, MOU abuse-control evidence, current-main Owner readiness, Koin schema/API/outcome, public historical visual pair and remote recovery remain open.
 - **Change statement:** public/auth pages NO; source code NO; main NO; production Worker/version/traffic NO; production D1 schema/data NO; balances/ledger/rounds/settlements/users/sessions/secrets NO; no provider callback sent; no production DDL/DML/migration.
 - **Next exact task:** `G0-API-ROUTE-CONTRACT-026` — reconcile the first incomplete non-callback API inventory block against current main: enumerate every method/path/role for Member, Admin and Owner; finish response/error/retry/rate-limit/CORS fields for high-impact wallet, profile, notification, round/history/result, market and Admin/Owner routes; retain BELUM DIKETAHUI where source does not prove it. Do not implement or migrate Koin before Gate 0 GO.
+
+
+## Run 24 supplemental — Member API route contract refresh — 2026-12-12T12:29:06+07:00 (Asia/Jakarta)
+
+- **Task ID:** `G0-API-ROUTE-CONTRACT-026A`.
+- **Evidence:** current main `src/index.js` blob `3404333204784e93bfa5aaba4bcc00dd12041dae`, lines 70–82, 236–260, 963–989 and 1092–1287; `src/ui.js` API caller map.
+- **Deliverable:** added `docs/gate0/evidence/member-api-contracts-20261212.md`; appended exact Member profile/password/wallet/history/notification/market contracts to `API_INVENTORY.md`; updated `GATE0_DECISION.md`.
+- **Verified:** Member route owner IDs are derived from the active server session; profile, wallet, transactions and notifications bind `user.id`; notification item and mark-read updates are owner-filtered. Wallet response includes legacy IDR valuation; transactions merge legacy ledger/deposit/withdrawal/exchange/position rows; no Koin API is present.
+- **Gaps:** no route-specific rate limiter on profile/password/wallet/transactions/notifications; no Idempotency-Key on profile/password/notification writes; no pagination cursor on wallet/history/notifications; no explicit OPTIONS/CORS allow handler; full A/B runtime tampering tests remain incomplete.
+- **Tests:** source inspection only; no test execution or production API request. Existing main CI #432 remains the last successful validation observed, not a new run.
+- **Change statement:** public/auth pages NO; source NO; main NO; Worker NO; D1 schema/data NO; balances/ledger/rounds/settlements/users/sessions/secrets NO.
+- **Next exact task:** `G0-API-ROUTE-CONTRACT-026B` — complete current-main Admin/Owner response/error/validation and role-boundary matrix (including bootstrap reachability, target-user role enforcement, wallet adjustment, Admin/Owner user/audit/system endpoints); reconcile every gap with the existing draft PR #40 without merging or deploying it.
