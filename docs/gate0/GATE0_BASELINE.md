@@ -555,3 +555,14 @@ After all Run 10 report commits, GitHub compare reports audit/gate0-v11 at 411 c
 - Domain routes: `biner.my.id/*`, `www.biner.my.id/*`; D1 binding `DB` -> `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
 - Logs/traces enabled; previews disabled. No service binding/queue shown in Worker diagram.
 - See `evidence/d1-schema-owner-guard-20261212.md` for the fresh deployment and D1 snapshot. Production unchanged.
+
+
+## Run 59 — identity and read-only deployment snapshot — 2026-12-12T18:31:11.200+07:00 (Asia/Jakarta)
+
+- Authoritative Library archive BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip SHA-256: 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; unzip -t PASS; manifest payload 64/64 byte-length and SHA-256 checks PASS.
+- GitHub main: 1f05f2d08072441ac14f5890cfcab4c39efcd66b. Existing audit/gate0-v11 before this report update: 92786a96613c9965ac686a0a8b1402d01ec1462d.
+- Cloudflare Worker biner: deployment 96b26110-9432-4d9d-915b-2e7193fd9c54, active v65 50c0d0f0-2d1e-4e5f-8802-cfa307043fd5 at 100%; domain biner.my.id; D1 binding DB → biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
+- Fresh Worker settings returned binding names/types only: ADMIN_PASSWORD, ADMIN_USERNAME, DB (D1), GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. No Owner-specific credential/bootstrap binding was present; no secret value was read.
+- Fresh D1 schema SELECT returned 19 application/migration tables plus internal _cf_KV; d1_migrations has 22 rows and latest 0022_dipay_qris_invoices.sql. Aggregate-only SELECT returned owner_guard=0, active Owner=0, active Admin=1, active Member=3, sessions=3.
+- D1 metadata: rowsRead=102 for schema inventory and rowsWritten=0; aggregate query rowsRead=38 and rowsWritten=0. Both were SELECT-only. changed_db=false.
+- Production mode remained read-only. No DDL/DML, migration, provisioning, secret read, deployment, restore, balance/ledger/round/settlement/user/session change occurred.
