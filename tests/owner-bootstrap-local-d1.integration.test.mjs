@@ -95,7 +95,7 @@ async function stopWorker(worker) {
   if (worker.exitCode === null) worker.kill('SIGKILL');
 }
 
-test('Owner bootstrap batch is atomic and issues a distinct Owner session against local D1', {
+test('Owner bootstrap and Admin wallet target-role guard work against local D1', {
   skip: !enabled,
   timeout: 120000
 }, async () => {
@@ -232,6 +232,68 @@ test('Owner bootstrap batch is atomic and issues a distinct Owner session agains
       headers: { Cookie: memberCookie, Origin: baseUrl, Referer: `${baseUrl}/` }
     });
     assert.equal(memberRead.status, 401, 'Member session must not authorize Owner API');
+
+    // Exercise the Admin wallet target-role guard against the same real local D1.
+    const adminId = randomUUID();
+    const targetAdminId = randomUUID();
+    const adminEmail = `qa-admin-wallet-${adminId}@example.test`;
+    const targetAdminEmail = `qa-target-admin-${targetAdminId}@example.test`;
+    const adminToken = randomBytes(32).toString('hex');
+    const adminTokenHash = createHash('sha256').update(adminToken).digest('base64');
+    const adminExpiresAt = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+    runSql(`
+      INSERT INTO users (id,email,display_name,password_hash,role,status)
+      VALUES (${sqlLiteral(adminId)},${sqlLiteral(adminEmail)},'QA Admin Wallet Actor','integration-test-only','admin','ACTIVE');
+      INSERT INTO sessions (token_hash,user_id,expires_at)
+      VALUES (${sqlLiteral(adminTokenHash)},${sqlLiteral(adminId)},${sqlLiteral(adminExpiresAt)});
+      INSERT INTO users (id,email,display_name,password_hash,role,status)
+      VALUES (${sqlLiteral(targetAdminId)},${sqlLiteral(targetAdminEmail)},'QA Target Admin','integration-test-only','admin','ACTIVE');
+      INSERT INTO wallets (user_id,asset,available_units,locked_units)
+      VALUES (${sqlLiteral(userId)},'USDT',100000000,0),(${sqlLiteral(targetAdminId)},'USDT',100000000,0);
+    `, tempDir);
+
+    const beforeRoleGuard = queryRows(`
+      SELECT
+        (SELECT available_units FROM wallets WHERE user_id=${sqlLiteral(userId)} AND asset='USDT') AS owner_balance,
+        (SELECT available_units FROM wallets WHERE user_id=${sqlLiteral(targetAdminId)} AND asset='USDT') AS admin_balance,
+        (SELECT COUNT(*) FROM ledger WHERE user_id IN (${sqlLiteral(userId)},${sqlLiteral(targetAdminId)})) AS ledger_count,
+        (SELECT COUNT(*) FROM idempotency_requests WHERE user_id=${sqlLiteral(adminId)} AND operation='admin-wallet-adjust') AS idempotency_count,
+        (SELECT COUNT(*) FROM audit_logs WHERE actor_user_id=${sqlLiteral(adminId)} AND action='WALLET_ADJUSTED') AS audit_count
+    `);
+    const adminHeaders = {
+      'Content-Type': 'application/json',
+      Cookie: `biner_admin_session=${adminToken}`,
+      Origin: baseUrl,
+      Referer: `${baseUrl}/`
+    };
+    for (const target of [
+      { id: targetAdminId, role: 'admin' },
+      { id: userId, role: 'owner' }
+    ]) {
+      const blocked = await fetch(`${baseUrl}/api/admin/wallet/adjust`, {
+        method: 'POST',
+        headers: { ...adminHeaders, 'Idempotency-Key': randomUUID() },
+        body: JSON.stringify({
+          userId: target.id,
+          asset: 'USDT',
+          amount: 1,
+          direction: 'ADD',
+          note: 'Gate0 local D1 target-role regression'
+        })
+      });
+      assert.equal(blocked.status, 403, `Admin must not adjust a ${target.role} wallet`);
+      assert.equal((await blocked.json()).error.code, 'WALLET_TARGET_ROLE_FORBIDDEN');
+    }
+
+    const afterRoleGuard = queryRows(`
+      SELECT
+        (SELECT available_units FROM wallets WHERE user_id=${sqlLiteral(userId)} AND asset='USDT') AS owner_balance,
+        (SELECT available_units FROM wallets WHERE user_id=${sqlLiteral(targetAdminId)} AND asset='USDT') AS admin_balance,
+        (SELECT COUNT(*) FROM ledger WHERE user_id IN (${sqlLiteral(userId)},${sqlLiteral(targetAdminId)})) AS ledger_count,
+        (SELECT COUNT(*) FROM idempotency_requests WHERE user_id=${sqlLiteral(adminId)} AND operation='admin-wallet-adjust') AS idempotency_count,
+        (SELECT COUNT(*) FROM audit_logs WHERE actor_user_id=${sqlLiteral(adminId)} AND action='WALLET_ADJUSTED') AS audit_count
+    `);
+    assert.deepEqual(afterRoleGuard, beforeRoleGuard, 'rejected Admin/Owner targets must not mutate wallets, ledger, idempotency or audit');
   } finally {
     await stopWorker(worker);
     if (triggerCreated) {
