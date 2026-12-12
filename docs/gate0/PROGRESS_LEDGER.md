@@ -66,3 +66,14 @@ Rule: Gate 0 only; no production writes, migration, provisioning, balance/ledger
 - Evidence: PUBLIC_BASELINE.md and GATE0_DECISION.md updated; no code/public/production changes.
 - Result: historical approved baseline is BELUM DIKETAHUI and remains a critical NO-GO item.
 - Next task: G0-PUBLIC-BASELINE-040 — retry the 38-route status probe after the returned rate-limit window, then compare fresh status/content hashes with the prior active-v65 evidence.
+
+
+## Run 40 — G0-PUBLIC-BASELINE-040
+
+- Timestamp: 2026-12-12T15:03:48.825+07:00.
+- Work: fresh Playwright Browser Run probe across all 38 source-derived public routes.
+- Result: 37 HTTP 200, one deliberate invalid-MOU UUID 404, zero navigation errors. New evidence: docs/gate0/evidence/public/public-route-smoke-20261212-1503wib.json.
+- Test environment: active Worker v65 / deployment 96b26110-9432-4d9d-915b-2e7193fd9c54; read-only GET navigation only.
+- Change boundary: audit evidence only; no public/auth code, Worker, D1, balances, ledger, rounds, settlements, users or sessions changed.
+- Blocker: approved historical release reference and numeric pixel diff/SSIM remain BELUM DIKETAHUI.
+- Next task: G0-PUBLIC-BASELINE-041 — run same-route response-body hash comparison for the 38 URLs against the stored v65 smoke manifest, and record exact changed/dynamic routes. If browser quota blocks, use the stored previous hashes and record the limitation.
