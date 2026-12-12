@@ -77,7 +77,7 @@ test('bound bank account and Admin verification remain distinct', async () => {
 test('active Member destinations use Koin pages and do not invoke retired money APIs',()=>{
  for(const page of ['home','results','arena','contracts','profit','sim-wallet','help','profile','account-settings','messages'])assert.ok(ui.includes("'"+page+"'"),'missing Koin page '+page);
  const sameRefresh=blockBetween(ui,'async function refresh(options={}){','function nav(){');
- for(const route of ['/api/wallet','/api/transactions','/api/trading/positions','/api/deposits','/api/withdrawals','/api/exchange','/api/dipay/invoices'])assert.equal(refresh.includes(route),false);
+ for(const route of ['/api/wallet','/api/transactions','/api/trading/positions','/api/deposits','/api/withdrawals','/api/exchange','/api/dipay/invoices'])assert.equal(sameRefresh.includes(route),false);
  assert.ok(sameRefresh.includes("api('/api/notifications')"));
  assert.ok(sameRefresh.includes("api('/api/auth/me')"));
 });
