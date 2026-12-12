@@ -978,3 +978,39 @@ PR #40 remains draft/open/unmerged, base main 1f05f2d08072441ac14f5890cfcab4c39e
 - Presence aggregate: `$workers.event.request.headers.origin` existed on 0 requests; `$workers.event.request.headers.referer` existed on 803 requests in the window. Raw Referer values were not retrieved because they can contain identifying URL data. No client identity can be safely inferred from this aggregate.
 - External API consumers remain **BELUM DIKETAHUI**. Zero Origin headers does not prove absence of server-to-server or same-origin external clients; 803 Referer-bearing requests are not attributable without a safe, authorized client registry or redacted host-only evidence. Do not use path/status telemetry as a substitute for a consumer inventory.
 - The 24-hour query is a bounded observation only. It does not establish complete response schemas, error/retry contracts, authentication ownership, or all-time external consumers.
+
+
+## Run 20 — current-main route, guard, CORS, retry and idempotency pass — 2026-12-12T09:30:22+07:00
+
+**Source evidence:** `src/index.js` blob `3404333204784e93bfa5aaba4bcc00dd12041dae`; route dispatcher begins at line 907. `src/ui.js` blob `69928dc7dc539207d15e042b90d11c15574256d0`; same-origin UI helper uses `fetch(path, { credentials: 'include' })` at line 3378. Public MOU client is `src/mou-template.js` (previously mapped). Static route scan found 76 route-condition clauses including parameterized/regex route families; this is a source scan, not a published OpenAPI contract.
+
+### Current-main route and method families
+
+| Boundary | Routes / methods found in source | Authentication / owner |
+|---|---|---|
+| Public / provider callbacks | `GET /api/health`, `GET /api/config`, `GET /api/market` (including `rates=exchange` and `symbol/interval` query modes); `GET /api/auth/google/start`, `GET /api/auth/google/callback`; `POST /api/public/mous/:uuid/sign`; `/api/dipay/callback` dispatches before session auth (callback helper performs provider handling) | Public/capability/provider callback; external callback ownership beyond Google/Dipay remains BELUM DIKETAHUI |
+| Authentication | `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`; Admin `GET/POST /api/admin/login`, `POST /api/admin/logout`; Owner `GET/POST /api/owner/login`, `POST /api/owner/logout` | Cookie sessions; control namespaces use separate Admin/Owner cookies |
+| Member | `POST /api/dipay/invoices`, `GET /api/dipay/invoices/:uuid/status`; `PATCH /api/profile`, `POST /api/profile/password`; `GET /api/wallet`, `GET /api/transactions`; `GET /api/mous`, `POST /api/mous/:id/sign`; `GET/POST /api/notifications`; `POST /api/deposits`, `POST /api/withdrawals`, `POST /api/exchange`; `GET /api/trading/positions`, `POST /api/trading/open` | `biner_session`; SQL uses the server-derived `user.id` for wallet, ledger/history, deposit, withdrawal, exchange, position, MOU, notification and profile ownership |
+| Admin | `GET /api/admin/trades`, `POST /api/admin/trades/:id/settle`; MOU list/detail/create/acknowledge; `GET /api/admin/overview`, `accounts`, `users`, `deposits`, `withdrawals`, `positions`, `invites`, `audit`; deposit/withdrawal proof and approve/reject actions; `POST /api/admin/wallet/adjust`; `POST /api/admin/users/:id/status` | `biner_admin_session` then namespace `requireRole(user,['admin'])`; additional route checks exist on sensitive operations |
+| Owner | `GET /api/owner/wallets`, `GET /api/owner/activity`; deposit/withdrawal proof; `GET/POST /api/owner/admins`, `DELETE /api/owner/admins/:id`; `GET/POST /api/owner/system`; `GET /api/owner/audit`; `POST /api/owner/bootstrap` | `biner_owner_session` then namespace `requireRole(user,['owner'])`; bootstrap is currently unreachable from a Member cookie on main due to session selection order |
+
+Legacy alias: `/api/trade/open` is normalized to `/api/trading/open`. `POST /api/trading/positions/:id/close` is explicitly rejected with `403 ADMIN_SETTLEMENT_REQUIRED`. No `/api/koin/*`, `/api/rounds/*`, or Admin Winrate policy endpoint exists on current main.
+
+### Authentication, ownership and error/retry contract
+
+- `currentUser` hashes the presented cookie token and joins `sessions.user_id` to `users.id`, requiring unexpired session and ACTIVE user; `requireUser` returns 401 `UNAUTHENTICATED` when absent. `requireRole` returns 403 `FORBIDDEN` for a wrong role (source lines 239–258).
+- Standard failure envelope is `{ ok:false, error:{ code, message } }`; successful payloads are route-specific. No machine-readable OpenAPI/request-response schema was found; complete per-route response and validation catalog remains PARTIAL.
+- Authentication rate limit: after 8 failed attempts for the IP/identifier key within the 15-minute window, subsequent register/login is blocked for 900 seconds with 429 `RATE_LIMITED` (source lines 587–605).
+- Legacy trade-open limit: 30 requests per user per 60 seconds, 429 `TRADE_RATE_LIMITED` (source lines 339–349).
+- Idempotency requires `Idempotency-Key` length 16–128. Key scope is `(user_id, operation, key)`; same payload after COMPLETED replays the stored response with `replayed:true`; changed payload returns 409 `IDEMPOTENCY_KEY_REUSED`; existing PROCESSING returns 409 `IDEMPOTENCY_IN_PROGRESS`. Used by Dipay invoice, deposit, withdrawal, exchange, trade-open, trade-settlement and Admin wallet-adjust paths (source lines 289–327 and route call sites).
+- `runIdempotentBatch` attempts to delete a PROCESSING ticket after a caught D1 batch failure. No lease/expiry column or stale-PROCESSING recovery/sweeper was found in current source/schema. A Worker interruption after ticket creation but before operation completion can leave a PROCESSING key that replays as 409; operation-specific external-provider recovery must be designed before changing this behavior. Production currently has 0 idempotency rows.
+- `CORS_HEADERS` (source lines 63–75) contains security headers only; it does not set `Access-Control-Allow-Origin/Methods/Headers`. No explicit OPTIONS route exists. PR #40's read-only production preflight probe recorded `OPTIONS /api/health` status 403 and all three allow headers null (CI log, run 48879634418); the exact Cloudflare edge rule causing the 403 remains BELUM DIKETAHUI. Same-origin SPA behavior is evidenced; cross-origin API clients are not.
+- Unsupported method/path combinations fall through to the route-specific 404 envelope; no explicit 405 contract was found.
+
+### Confirmed main defects and isolated candidate fixes
+
+1. `POST /api/owner/bootstrap`: main chooses `biner_owner_session` for every `/api/owner/*` path before reaching the bootstrap handler (lines 1092 and 1492–1504). A Member session therefore cannot reach the one-time bootstrap route. PR #40 special-cases this route to `biner_session`, then creates a separate Owner session; candidate remains draft/unmerged.
+2. `POST /api/admin/wallet/adjust`: main validates a target ID and asset but does not verify that the target role is `user` before the wallet/ledger batch (lines 1922–1954). PR #40 adds a target role lookup and repeats `role='user'` inside the atomic wallet UPDATE; synthetic Admin/Owner target and role-race tests pass in the candidate. Main remains unchanged.
+3. Complete external API consumer ownership remains BELUM DIKETAHUI. Same-origin UI, MOU signing client, Google OAuth and Dipay callback/provider are known; aggregate telemetry cannot identify private/unindexed callers.
+
+**Decision impact:** API mapping materially improved, but complete request/response/error/retry schemas, external consumer ownership, edge CORS rule and Koin endpoint/owner contract remain incomplete. Gate 0 stays NO-GO.
