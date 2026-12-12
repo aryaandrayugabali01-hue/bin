@@ -786,3 +786,30 @@ test('Settlement invariant failures are quarantined for reconciliation without a
   assert.doesNotMatch(settlement, /refundKoinRound/);
   assert.match(settlement, /markRoundReconciliation/);
 });
+
+test('Admin Koin write readiness requires the exact enabled sentinel', async () => {
+  const noDb = { prepare() { throw new Error('D1 must not be reached for a non-enabled readiness value'); } };
+  const admin = { id: 'admin-1', role: 'admin', status: 'ACTIVE' };
+  const invalidValues = ['true', '1', 'Enabled', 'enabled '];
+  for (const readiness of invalidValues) {
+    const env = { DB: noDb, KOIN_ADMIN_WRITE_READY: readiness };
+    const requests = [
+      creditRequest({ key: 'strict-credit-' + readiness.trim().toLowerCase() }),
+      new Request('https://biner.test/api/admin/koin/winrate', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ scope: 'GLOBAL', targetWinrate: 50, distributionMode: 'PROBABILITY', reason: 'Strict readiness gate' })
+      }),
+      new Request('https://biner.test/api/admin/koin/winrate/pause', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ paused: true, reason: 'Strict readiness gate' })
+      })
+    ];
+    for (const request of requests) {
+      const response = await handleKoinApi(request, env, admin);
+      assert.equal(response.status, 503, 'readiness value must remain closed: ' + readiness);
+      assert.equal((await response.json()).error.code, 'KOIN_ADMIN_WRITE_NOT_READY');
+    }
+  }
+});
