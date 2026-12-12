@@ -1672,3 +1672,27 @@ Continue Gate 0 without retrying Browser Rendering before its 5,551-second rate-
 
 ### Next exact task
 - Complete endpoint-by-endpoint response/error/retry and role/owner enforcement review against current main, then close the A/B resource-ID tampering matrix using isolated QA-only tests. Continue public historical visual comparison and non-destructive recovery evidence. Keep Gate 0 NO-GO while any critical matrix item remains unverified.
+
+## Run 20 — API/security and candidate conformance audit — 2026-12-12T09:30:22+07:00
+
+### Task ledger
+
+- **G0-PACKAGE-VERIFY-020:** reopened the exact authoritative ZIP; recomputed SHA-256 matched `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP integrity passed; all 64/64 manifest entries matched byte length and SHA-256; root README SHA recorded.
+- **G0-IDENTITY-CLOUDFLARE-020:** rechecked current main `1f05f2d08072441ac14f5890cfcab4c39efcd66b`, Worker `biner` v65/100%, deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`, D1 binding `DB` → `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, and secret names only. Owner secret bindings absent.
+- **G0-D1-READONLY-020:** read-only schema and aggregate queries: 18 application tables + migration table, 22 applied migrations, 1 Admin/3 Members, owner_guard 0, wallets 18, ledger 0, sessions 3, idempotency 0. Query metadata `rowsWritten=0`; `changed_db=false`.
+- **G0-API-ROUTE-CONTRACT-020:** inspected current-main `src/index.js` blob `3404333204784e93bfa5aaba4bcc00dd12041dae`, lines 63–75, 239–258, 289–349, 587–605, 907–2009. Mapped public/Member/Admin/Owner route families, session-derived owner identity, role namespace guard, rate limits, idempotency semantics, missing OPTIONS/allow-origin behavior and stale PROCESSING recovery gap. API inventory now records remaining per-route schema/external-consumer unknowns.
+- **G0-AUTH-OWNER-ADMIN-020:** rechecked PR #40 head `daddc68a97825d872f3eed6a74a0cb451fd888f6`, draft/unmerged; CI #534 passed 396/396, local export/restore 19 tables/22 migrations/0 FK violations; production deploy skipped. Production Owner secrets and owner_guard remain absent.
+- **G0-PR38-SPEC-CONFORMANCE-020:** inspected PR #38 head `4d60d47d54d06a8f202a4bce45d70c82533bcdd0`, draft/unmerged; source blobs for `src/koin-round-rules.js`, `src/koin-engine.js`, migration `0023_koin_engine.sql` and tests. Confirmed HYBRID_5M market-driven outcome, expiry-time policy resolution, unsupported stake/duration constants, money conversion/provisioning assumptions in PR description, and technical refund path requiring reconciliation review. CI #544 passed 405/405, production deploy skipped; green CI does not resolve specification conflict.
+- **G0-CORS-EDGE-020:** PR #40 read-only production probe log confirms `OPTIONS /api/health` 403 with no Access-Control-Allow-Origin/Methods/Headers. Cause at Cloudflare edge remains BELUM DIKETAHUI.
+- **G0-DOCS-020:** updated Gate 0 API, Auth, DB, Outcome, Market, QA, Baseline and Decision reports on existing audit branch only.
+
+### Files updated
+`docs/gate0/API_INVENTORY.md`, `AUTH_ISOLATION_AUDIT.md`, `DATABASE_LEDGER_MAP.md`, `OUTCOME_ADMIN_AUDIT.md`, `MARKET_REFERENCE_AUDIT.md`, `QA_RELEASE_BASELINE.md`, `GATE0_BASELINE.md`, `GATE0_DECISION.md`, `RUN_PROGRESS.md`, `EXECUTION_PROGRESS.md`.
+
+### Acceptance / blockers
+- Verified: archive integrity; current Worker/D1 identity; D1 read-only metadata; current-main session/role path; candidate CI/isolated restore evidence; candidate nonconformance.
+- Still NO-GO: Owner authority, current-main bootstrap/Admin-target fixes unmerged, external API consumer attribution, full endpoint schema/error/retry contract, Koin production model absent, candidate PR38 incompatible, historical public visual diff, remote D1 restore/Worker rollback.
+- Production impact: no public/auth source, Worker, D1, balances, ledger, rounds, settlements, users, sessions or secrets changed. SELECT-only D1; `rows_written=0`, `changed_db=false`.
+
+### Next exact task
+Reproduce the legacy `idempotency_requests` PROCESSING interruption behavior in isolated SQLite and document operation-specific recovery requirements; then complete the remaining public route/screenshot and remote rollback/restore evidence. Keep Gate 0 NO-GO.
