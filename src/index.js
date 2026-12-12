@@ -925,9 +925,8 @@ function isLegacyFinancialApiRoute(path, method, url) {
   if (path === '/api/mous' && method === 'GET') return true;
   if (path.startsWith('/api/mous/') && path.endsWith('/sign') && method === 'POST') return true;
   if (path === '/api/admin/mous' && ['GET','POST'].includes(method)) return true;
-  if (method === 'GET' && /^\\/api\\/admin\\/mous\\/[0-9a-f-]{36}$/i.test(path)) return true;
-  if (method === 'POST' && /^\\/api\\/admin\\/mous\\/[0-9a-f-]{36}\\/acknowledge$/i.test(path)) return true;
-  if (method === 'POST' && /^\\/api\\/public\\/mous\\/[0-9a-f-]{36}\\/sign$/i.test(path)) return true;
+  if (path.startsWith('/api/admin/mous/') && (method === 'GET' || (method === 'POST' && path.endsWith('/acknowledge')))) return true;
+  if (path.startsWith('/api/public/mous/') && method === 'POST' && path.endsWith('/sign')) return true;
   if (path === '/api/market' && (url.searchParams.has('rates') || url.searchParams.has('symbol'))) return true;
   return false;
 }
