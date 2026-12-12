@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import app from '../src/index.js';
+
+const workerSource=readFileSync(new URL('../src/index.js',import.meta.url),'utf8');
 
 const id='00000000-0000-4000-8000-000000000001';
 const routes=[
@@ -96,4 +99,35 @@ test('public MOU document routes stay retired before D1 access',async()=>{
   const response=await app.fetch(new Request('https://biner.my.id/mou/'+id),{DB,BINER_LEGACY_FEATURES:'enabled'},{});
   assert.equal(response.status,410);
   assert.equal(await response.text(),'Halaman MOU telah dihentikan.');
+});
+
+test('retired backend implementations are physically removed while active routes remain',()=>{
+  for(const symbol of [
+    'function dipayCallback(',
+    'function dipayCreateInvoice(',
+    'function dipayInvoiceStatus(',
+    'function dipaySettleInvoice(',
+    'function walletRows(',
+    'function consumeTradeOpenRateLimit(',
+    'function getLiveAssetRateIdr(',
+    'function mouPrepareSigningBody(',
+    'function mouFinalizeBody(',
+    'function isValidDepositProof(',
+    'if (path === \'/api/wallet\' && method === \'GET\')',
+    'if (path === \'/api/deposits\' && method === \'POST\')',
+    'if (path === \'/api/trading/open\' && method === \'POST\')',
+    'if (path === \'/api/admin/overview\' && method === \'GET\')'
+  ]) assert.equal(workerSource.includes(symbol),false,'retired implementation remains: '+symbol);
+  assert.match(workerSource,/if \(isLegacyFinancialApiRoute\(path, method, url\)\)/);
+  for(const route of [
+    "path === '/api/auth/register'",
+    "path === '/api/auth/login'",
+    "path === '/api/auth/me'",
+    "path === '/api/admin/users'",
+    "path==='/api/owner/system'",
+    "path === '/api/owner/audit'",
+    "path === '/api/market' && method === 'GET'"
+  ]) assert.ok(workerSource.includes(route),'active route missing: '+route);
+  assert.doesNotMatch(workerSource,/from '\.\/mou-template\.js'/);
+  assert.doesNotMatch(workerSource,/from '\.\/trade-quote\.js'/);
 });
