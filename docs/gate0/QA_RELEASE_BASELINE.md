@@ -900,3 +900,10 @@ This is candidate-branch CI evidence only. It does not close the production API 
 - PR #40 CI #567 / run ID `48964615720`: local migrations and D1 export/restore passed (22 migrations, 19 tables, 0 FK violations); source check passed; `npm test` reported 414/415 pass because the new synthetic role-bypass test correctly reproduced Admin token → Member wallet HTTP 200 instead of expected 403.
 - Candidate fix commit `da17d319dc19b5aac3b2475535e663769ab9f2f1` adds the shared Member-role guard. Its CI result was not yet available at capture; no pass is claimed.
 - Evidence: `evidence/member-api-session-role-bypass-20261212.md`.
+
+
+### Run 56 candidate auth correction validation (2026-12-12T17:29:36+07:00)
+
+- CI #567 reproduced the generic Member API role bypass (414/415 pass, 1 expected-403/actual-200 failure).
+- PR #40 correction commit `da17d319dc19b5aac3b2475535e663769ab9f2f1` passed CI #568: `npm run check` PASS, `npm test` 415/415 PASS, local D1 22 migrations and export/restore 19 tables with 0 FK violations. Production deploy job skipped.
+- PR #40 remains OPEN/draft/unmerged. No production change. Evidence: `evidence/member-api-session-role-bypass-20261212.md`.
