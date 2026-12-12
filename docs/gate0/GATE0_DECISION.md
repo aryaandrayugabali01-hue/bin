@@ -1671,3 +1671,14 @@ The payment callback remains present in current main. It has no evidence of succ
 **Overall Gate 0 remains NO-GO.** Existing market data is a legacy economic-asset feed and must not become a Koin outcome source. Koin's required reference feed is not integrated or fully mapped.
 
 **Next exact task:** `G0-AUTH-ISOLATION-055` — complete current-main route-by-route session/role/owner enforcement and A/B resource-ID tampering coverage for balance, round, log, ledger, stats, notifications and profile; keep absent Koin resources marked BELUM DIKETAHUI.
+
+
+## Run 56 — auth route-role blocker (2026-12-12T17:29:36+07:00)
+
+| Gate 0 area | Fresh evidence | Decision |
+|---|---|---|
+| Generic Member API role enforcement | Synthetic Admin token placed in `biner_session` reached `GET /api/wallet` and returned 200; CI #567 reproduced expected 403 / actual 200 | CRITICAL DEFECT CONFIRMED |
+| Candidate correction | PR #40 commit `da17d319dc19b5aac3b2475535e663769ab9f2f1` adds shared User-role gate; CI not yet returned | PENDING |
+| Production impact | No main/Worker/D1/session/user/secret mutation | NONE |
+
+**Overall Gate 0 remains NO-GO.** This is a proven auth defect, not a speculative risk. The non-production candidate correction must pass CI before the auth sub-gate can be reconsidered. Production remains unchanged.
