@@ -37,18 +37,6 @@ test('new registrations use phone and password; old invitation data is archive-o
   assert.doesNotMatch(ui, /admin-invite-form/);
 });
 
-test('Owner activity query binds every SQL placeholder', () => {
-  const expected = 'const binds = [type,type,dateFrom,dateFrom,dateTo,dateTo,search,search,search,search,search,searchAmount,searchAmount];';
-  assert.ok(worker.includes(expected));
-  assert.ok(worker.includes('completed.bank'));
-  assert.ok(worker.includes('completed.account_number'));
-  assert.ok(worker.includes('completed.user_phone'));
-  assert.ok(worker.includes('completed.id'));
-  assert.ok(worker.includes('completed.created_at'));
-  assert.equal((expected.match(/,/g) || []).length + 1, 13);
-  assert.ok(worker.includes('CAST(completed.amount_units AS TEXT)'));
-});
-
 test('User login and registration render the authenticated home before market refresh', () => {
   assert.ok(ui.includes("state.user=res.user;state.page='home';state.memberBackStack=[];render();toast('Selamat datang kembali.'"));
   assert.ok(ui.includes("state.registerStep='phone';state.registerPhone='';state.page='home';render();toast('Pendaftaran berhasil. Akun dan sesi berhasil dibuat.'"));

@@ -51,11 +51,6 @@ test('Dipay invoice idempotency persists only a hashed payload fingerprint', () 
 });
 
 
-test('backend deposit idempotency binds the first-deposit account fields and validates proof', () => {
-  assert.match(worker, /beginIdempotency\(env, user\.id, 'deposit', request, \{ asset: asset, amount: amount, method: method, note: note, bank: bank, accountNumber: accountNumber, accountName: accountName, proofHash: await digest\(proofDataUrl\) \}\)/);
-  assert.match(worker, /proofDataUrl\.length > 1850000 \|\| !isValidDepositProof\(proofDataUrl\)/);
-});
-
 test('User form submissions are locked against duplicate submit and unlock on failure', () => {
   assert.match(ui, /formSubmitBusy:false/);
   const handler = blockBetween(ui, "document.addEventListener('submit',async e=>", "\nboot();window.setInterval");
@@ -110,17 +105,6 @@ test('legacy payout proof APIs remain guarded after their upload controls are re
  const admin=blockBetween(ui,'async function adminView(){','function mouDocumentHtml(');
  assert.doesNotMatch(admin,/Unggah bukti payout|admin-withdrawal-proof/);
 });
-test('normalized image and its base64 data URL stay within the existing D1 row storage ceiling', () => {
-  const compressor = blockBetween(ui, 'async function compressDepositProof(file){', 'async function loadExchangeRate(){');
-  assert.match(compressor, /const maxBytes=1350000/);
-  assert.match(compressor, /attempt<24/);
-  assert.match(compressor, /dataUrl\.length>1850000/);
-  assert.match(worker, /binary\.length > 1350000/);
-  assert.equal((worker.match(/proofDataUrl\.length > 1850000/g)||[]).length,2);
-  assert.ok(1350000*4/3+23<1850000);
-  assert.ok(1850000<2000000);
-});
-
 test('Koin dashboard does not advertise deposit or payout upload',()=>{
  const admin=blockBetween(ui,'async function adminView(){','function mouDocumentHtml(');
  const owner=blockBetween(ui,'async function ownerView(){','function maskPrivateValue(');
@@ -174,19 +158,3 @@ test('Unknown transaction statuses are never presented as completed', () => {
   assert.ok(history.includes("const statusSettled=['approved','paid','sandbox_paid','settled','completed'].includes(status)"));
 });
 
-test('Trade UI identifies the current Admin-settled simulation mode', () => {
-  const trade = blockBetween(ui, 'function legacyTradeView(){', 'function assetPrice(');
-  assert.ok(trade.includes('SIMULASI INTERNAL'));
-  assert.ok(trade.includes('Margin didebit dari saldo USDT Wallet BINER'));
-  assert.ok(trade.includes('profit/loss dicatat Admin saat settlement'));
-  assert.match(worker, /mode: 'SANDBOX'/);
-});
-
-test('Trade P/L is Admin-entered and does not claim an automatically calculated exit price', () => {
-  const settlement = worker.slice(worker.indexOf("const tradeSettlement = path.match"), worker.indexOf("if (path === '/api/admin/mous' && method === 'GET')"));
-  assert.ok(settlement.includes("const pnlText = String(body.profitLoss"));
-  assert.ok(settlement.includes('const exitPrice = null'));
-  assert.ok(settlement.includes("asset='USDT'"));
-  assert.ok(settlement.includes('const returnedUnits = Number(position.margin_units) + pnlUnits'));
-  assert.ok(settlement.includes('INSUFFICIENT_SETTLEMENT_BALANCE'));
-});

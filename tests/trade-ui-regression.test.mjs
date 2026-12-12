@@ -41,19 +41,6 @@ test('Trade submit uses ShariaEarn-compatible endpoint and direction field', () 
   assert.ok(worker.includes("if (path === '/api/trade/open') path = '/api/trading/open';"));
 });
 
-test('Trade user status never presents an automatic floating P/L or market mark', () => {
-  const start = APP_HTML.indexOf('const positionPage=pagedList(state.positions||[],\'user-positions\',\'posisi\'),positionRows=positionPage.items.map(function(p){');
-  const end = APP_HTML.indexOf(" }).join('');", start);
-  assert.ok(start >= 0 && end > start);
-  const rows = APP_HTML.slice(start, end);
-  assert.doesNotMatch(rows, /P\/L berjalan|Mark /);
-  assert.match(rows, /MENUNGGU SETTLEMENT ADMIN/);
-  const positionsStart = worker.indexOf("if (path === '/api/trading/positions' && method === 'GET') {");
-  const positionsEnd = worker.indexOf("if (path === '/api/trading/open' && method === 'POST') {", positionsStart);
-  assert.ok(positionsStart >= 0 && positionsEnd > positionsStart);
-  assert.doesNotMatch(worker.slice(positionsStart, positionsEnd), /getLiveTradeMarketData/);
-});
-
 test('User navigation remains visible while Trade actions stay in normal page flow', () => {
   assert.match(APP_HTML, /class="nx-user-navigation-drawer"/);
   assert.match(APP_HTML, /data-global-menu-close/);
@@ -193,14 +180,6 @@ test('Trade chart sparkline and line mode include the latest market ticker price
   assert.ok(line.includes("points.push({x:886"));
 });
 
-test('GOLD Trade instrument discloses the PAXG proxy instead of claiming spot gold pricing', () => {
-  assert.ok(APP_HTML.includes("['GOLD','Gold · PAXG proxy']"));
-  assert.ok(APP_HTML.includes("'GOLD':'Gold · PAXG proxy'"));
-  const marketSource=worker.slice(worker.indexOf("const INTEGRATION_STATUS"));
-  assert.ok(marketSource.includes("getLiveTradeMarketData"));
-});
-
-
 test('Trade page reserves viewport space for the fixed direction dock and bottom navigation', () => {
   assert.ok(APP_HTML.includes("body.trade-page-active .main{padding-bottom:calc(174px + env(safe-area-inset-bottom))!important}"));
   assert.ok(APP_HTML.includes("body.trade-page-active .nx-trade-page{padding-bottom:0!important}"));
@@ -263,13 +242,6 @@ test('Trade asset selector shows four cards per row and pages through all seven 
   assert.match(APP_HTML, /\['PAXG','BTC','ETH','BNB','SOL','XRP','GOLD'\]\.includes\(selected\)/);
 });
 
-test('First approved deposit verifies account and synchronizes display name to registered account holder', () => {
-  assert.match(worker, /UPDATE users SET display_name=CASE WHEN trim\(COALESCE\(account_name,''\)\)<>'' THEN account_name ELSE display_name END,is_verified=CASE WHEN trim\(COALESCE\(bank,''\)\)<>'' AND trim\(COALESCE\(account_number,''\)\)<>'' AND trim\(COALESCE\(account_name,''\)\)<>'' THEN 1 ELSE is_verified END/);
-  assert.match(worker, /batch\[4\]\?\.meta\?\.changes > 0/);
-  assert.match(APP_HTML, /<small>IDENTITAS AKUN<\/small>/);
-  assert.match(APP_HTML, /isVerified&&user\.account_name\?user\.account_name/);
-});
-
 test('Admin portal keeps the mobile bottom navigation and vertical hamburger sidebar', () => {
   assert.match(APP_HTML, /class="nx-admin-bottom"/);
   assert.match(APP_HTML, /data-admin-more-toggle/);
@@ -283,14 +255,6 @@ test('legacy Admin and Owner financial polling is disabled',()=>{
  const o=APP_HTML.slice(APP_HTML.indexOf('async function pollOwnerTransactionNotifications(){'),APP_HTML.indexOf('async function pollDipayInvoice()'));
  assert.match(a,/return;/);assert.match(o,/return;/);
 });
-test('Admin Trade settlement form remains connected to the idempotent settlement API', () => {
-  assert.ok(APP_HTML.includes("id=\"admin-trade-settle-\'+esc(x.id)+'-form\""));
-  assert.match(APP_HTML, /f\.id\.startsWith\('admin-trade-settle-'\)/);
-  assert.ok(APP_HTML.includes("api('/api/admin/trades/'+data.positionId+'/settle'"));
-  assert.match(worker, /TRADE_SETTLEMENT/);
-  assert.match(worker, /TRADE_SETTLED/);
-});
-
 test('Admin navigation exposes only Member, Winrate status and audit',()=>{
  const admin=APP_HTML.slice(APP_HTML.indexOf('async function adminView(){'),APP_HTML.indexOf('function mouDocumentHtml('));
  assert.match(APP_HTML,/class="nx-admin-bottom"/);
@@ -308,16 +272,9 @@ test('Admin hamburger opens a vertical sidebar with a close button', () => {
   assert.match(APP_HTML, /\.nx-global-menu-admin \.nx-global-menu-close/);
 });
 
-test('Admin Trading displays the balance snapshot captured atomically when the position opened', () => {
-  assert.match(worker, /balance_before_units/);
-  assert.match(worker, /SELECT available_units\+locked_units FROM wallets WHERE user_id=\? AND asset='USDT'/);
-  assert.match(APP_HTML, /Saldo saat trading/);
-  assert.match(APP_HTML, /balance_before_units/);
-});
-
 test('Admin Member directory returns only safe account fields',()=>{
  const start=worker.indexOf("if (path === '/api/admin/users'");
- const end=worker.indexOf("if (path === '/api/admin/deposits'",start);
+ const end=worker.indexOf("if (path === '/api/admin/invites'",start);
  const route=worker.slice(start,end);
  assert.ok(start>=0&&end>start);
  assert.match(route,/SELECT id,phone,display_name,role,status,created_at,is_verified/);

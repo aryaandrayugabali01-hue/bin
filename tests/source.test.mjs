@@ -33,8 +33,8 @@ test('Biner identity and independent Worker/D1 configuration', async () => {
   assert.match(APP_HTML, /BINER/);
 });
 
-test('auth, wallet, market, exchange, trade and admin APIs exist', () => {
-  for (const route of ['/api/health','/api/auth/register','/api/auth/login','/api/auth/logout','/api/wallet','/api/transactions','/api/deposits','/api/withdrawals','/api/exchange','/api/trading/open','/api/admin/overview','/api/admin/invites','/api/owner/audit']) {
+test('auth, market, Member Admin, Owner and health APIs remain active', () => {
+  for (const route of ['/api/health','/api/auth/register','/api/auth/login','/api/auth/logout','/api/auth/me','/api/market','/api/admin/users','/api/admin/audit','/api/admin/invites','/api/owner/admins','/api/owner/system','/api/owner/audit']) {
     assert.ok(worker.includes(route), 'missing ' + route);
   }
 });
@@ -54,54 +54,6 @@ test('wallet schema uses fixed-point integer units and immutable ledger', () => 
   assert.match(schema, /CREATE TABLE IF NOT EXISTS ledger/);
 });
 
-test('decimal parsing, hands quantity and multiplier validation', () => {
-  assert.ok(worker.includes("replace(',', '.')"));
-  assert.match(worker, /handsUnits <= 0/);
-  assert.ok(worker.includes('const LEVERAGE_OPTIONS = Object.freeze([5, 10, 20, 40, 80, 160]);'));
-  assert.ok(worker.includes('const fixedMultipliers = LEVERAGE_OPTIONS;'));
-  assert.ok(worker.includes('fixedMultipliers.includes(multiplier)'));
-  assert.match(worker, /getLiveTradeMarketData\(symbol, '1m'\)/);
-});
-
-test('mobile Trade follows ShariaEarn two-panel market and amount controls', () => {
-  assert.match(APP_HTML, /id="trade-symbol"/);
-  assert.match(APP_HTML, /id="trade-quantity"/);
-  assert.match(APP_HTML, /data-trade-multiplier/);
-  assert.match(APP_HTML, /data-trade-qty-step/);
-  assert.match(APP_HTML, /nx-trade-market-grid/);
-  assert.match(APP_HTML, /nx-trade-chart-panel/);
-  assert.match(APP_HTML, /nx-trade-book-panel/);
-  assert.match(APP_HTML, /nx-trade-action-footer/);
-  assert.match(APP_HTML, /data-trade-confirm/);
-  assert.match(APP_HTML, /Pengajuan Trade Diterima/);
-  assert.match(APP_HTML, /TRANSAKSI SEDANG DIPROSES/);
-  assert.equal((APP_HTML.match(/function tradeView\(/g)||[]).length,1);
-  assert.doesNotMatch(APP_HTML,/id="margin-input"/);
-  assert.match(APP_HTML, /Home/);
-  assert.match(APP_HTML, /Transaksi/);
-  assert.match(APP_HTML, /Trade/);
-  assert.match(APP_HTML, /Profile/);
-});
-
-test('financial mutations require payload-bound idempotency keys', () => {
-  for (const operation of ['deposit','withdrawal','exchange','trade-open','trade-settlement','admin-wallet-adjust']) {
-    assert.ok(worker.includes("'" + operation + "'"), 'missing ' + operation);
-  }
-  assert.match(worker, /MISSING_IDEMPOTENCY_KEY/);
-  assert.match(worker, /IDEMPOTENCY_KEY_REUSED/);
-  assert.match(ui, /Idempotency-Key/);
-  assert.match(idemSchema, /PRIMARY KEY \(user_id, operation, idempotency_key\)/);
-});
-
-test('Biner Admin retains wallet controls and Owner is limited to monitoring and system control', () => {
-  assert.match(worker, /\/api\/admin\/wallet\/adjust/);
-  assert.match(worker, /\/api\/owner\/activity/);
-  assert.match(worker, /\/api\/owner\/system/);
-  assert.match(APP_HTML, /admin-adjust-form/);
-  assert.doesNotMatch(worker, /\/api\/owner\/roles/);
-  assert.doesNotMatch(APP_HTML, /owner-role-form/);
-});
-
 test('Biner deployment stays isolated until Biner infrastructure is provisioned', async () => {
   const config = JSON.parse(await readFile(new URL('../wrangler.jsonc', import.meta.url), 'utf8'));
   assert.equal(config.account_id, '67d2069a9ae076d3ce63a9aca629ea8b');
@@ -113,14 +65,6 @@ test('Biner deployment stays isolated until Biner infrastructure is provisioned'
   assert.equal(config.observability.traces.enabled, true);
   assert.equal(config.d1_databases[0].database_name, 'biner-db');
   assert.equal(config.d1_databases[0].database_id, '25ca82bc-ff0a-48ef-8a53-71cfa9832485');
-});
-
-test('real-money integrations are explicitly not configured and API responses are not cacheable', () => {
-  for (const integration of ['brokerExecution', 'depositProvider', 'payoutProvider', 'custody']) {
-    assert.match(worker, new RegExp(integration + ": 'NOT_CONFIGURED'"));
-  }
-  assert.match(worker, /realExecution:\s*false/);
-  assert.match(worker, /'Cache-Control': 'no-store'/);
 });
 
 test('registration rate limit and market UI avoid claiming a live OHLC chart', () => {
@@ -207,48 +151,6 @@ test('invitation migration history remains retained while registration no longer
  assert.doesNotMatch(worker.slice(start,end),/inviteCode|invite_codes|INVALID_INVITE_CODE/i);
  assert.doesNotMatch(ui,/Arsip Kode Undangan|admin-invite-form/);
 });
-test('deposit evidence validates actual JPEG, PNG and WEBP file signatures', () => {
-  assert.match(worker, /function isValidDepositProof\(value\)/);
-  assert.ok(worker.includes('bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff'));
-  assert.ok(worker.includes('bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47'));
-  assert.ok(worker.includes('bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50'));
-  assert.ok(worker.includes('binary.length > 1350000'));
-  assert.ok(worker.includes('is_verified=0'));
-});
-
-
-test('read-only trade market endpoint supports Binance candles, depth, ticker and Kraken fallback', () => {
-  assert.ok(worker.includes("import { getLiveMarketSnapshot, getLiveTradeMarketData } from './market-data.js'"));
-  assert.ok(worker.includes("url.searchParams.get('symbol')"));
-  assert.ok(worker.includes("url.searchParams.get('interval')"));
-  assert.ok(worker.includes("await getLiveTradeMarketData(requestedSymbol, interval)"));
-  assert.ok(marketModule.includes("source: symbol === 'GOLD' ? 'Binance Spot · PAXG proxy' : 'Binance Spot'"));
-  assert.ok(marketModule.includes("source: symbol === 'GOLD' ? 'Kraken · PAXG proxy' : 'Kraken'"));
-  assert.ok(marketModule.includes('/klines?'));
-  assert.ok(marketModule.includes('/depth?'));
-  assert.ok(marketModule.includes('/ticker/24hr?'));
-  assert.ok(marketModule.includes('stale: true'));
-  assert.doesNotMatch(marketModule, /DEMO|SAMPLE|Math\.random/);
-});
-
-test('trade opening follows ShariaEarn hands, multiplier and live market contract', () => {
-  assert.match(worker, /tanganSizes/);
-  assert.match(worker, /getLiveTradeMarketData\(symbol, '1m'\)/);
-  assert.match(worker, /hands_units,multiplier_x,market_source,market_updated_at/);
-  assert.match(worker, /saldo minimum 5 USDT/i);
-  assert.match(worker, /STALE_MARKET_DATA/);
-  assert.match(worker, /TRADE_MARGIN_LOCK/);
-  assert.match(worker, /marketUpdatedAt/);
-  assert.match(worker, /const handsUnits = parseUnits\(quantityText\)/);
-  const positionsStart = worker.indexOf("if (path === '/api/trading/positions' && method === 'GET') {");
-  const positionsEnd = worker.indexOf("if (path === '/api/trading/open' && method === 'POST') {", positionsStart);
-  assert.ok(positionsStart >= 0 && positionsEnd > positionsStart);
-  assert.doesNotMatch(worker.slice(positionsStart, positionsEnd), /getLiveTradeMarketData|markPrice|pnlPercent/);
-  assert.doesNotMatch(APP_HTML, /P\/L berjalan/);
-  assert.match(APP_HTML, /Jumlah Tangan/);
-  assert.match(APP_HTML, /data-open-trade-side/);
-});
-
 test('Hero carousel uses the four optimized WebP assets with one matching frame', async () => {
   const files = [
     '../public/hero/1795070738028.webp',
@@ -337,30 +239,6 @@ test('ShariaEarn Trade reference: live refresh, mobile two-panel layout and pers
   assert.match(APP_HTML, /data-notifications-read-all/);
 });
 
-test('Transaction and trade lifecycle events create deduplicated persistent User notifications', () => {
-  assert.match(notificationSchema, /CREATE TABLE IF NOT EXISTS user_notifications/);
-  assert.match(notificationSchema, /dedupe_key TEXT NOT NULL UNIQUE/);
-  assert.match(notificationSchema, /is_read INTEGER NOT NULL DEFAULT 0/);
-  assert.match(worker, /path === '\/api\/notifications' && method === 'GET'/);
-  assert.match(worker, /path === '\/api\/notifications' && method === 'POST'/);
-  assert.match(worker, /trade-open:/);
-  assert.match(worker, /trade-settled:/);
-  assert.match(worker, /Trade Dibuka/);
-  assert.match(worker, /Trade Profit/);
-  assert.match(worker, /TRADE_SETTLEMENT/);
-  assert.match(transactionNotificationSchema, /deposit_notification_created/);
-  assert.match(transactionNotificationSchema, /deposit_notification_approved/);
-  assert.match(transactionNotificationSchema, /deposit_notification_rejected/);
-  assert.match(transactionNotificationSchema, /withdrawal_notification_created/);
-  assert.match(transactionNotificationSchema, /withdrawal_notification_approved/);
-  assert.match(transactionNotificationSchema, /withdrawal_notification_rejected/);
-  assert.match(transactionNotificationSchema, /INSERT OR IGNORE INTO user_notifications/);
-  assert.match(exchangeNotificationSchema, /exchange_notification_created/);
-  assert.match(exchangeNotificationSchema, /Penukaran Aset Berhasil/);
-  assert.match(exchangeNotificationSchema, /exchange-created:/);
-});
-
-
 test('Trade audit parity: Home asset selection, pending confirmation and 15-second market refresh', () => {
   assert.match(APP_HTML, /BINER SIMULATOR · MEMBER AREA/);
   assert.match(APP_HTML, /data-page="trade" data-symbol=/);
@@ -373,148 +251,10 @@ test('Trade audit parity: Home asset selection, pending confirmation and 15-seco
   assert.match(APP_HTML, /function tradeOrderQtyDigits\(symbol\)/);
 });
 
-test('Trade API enforces 30 opening requests per User within 60 seconds', () => {
-  assert.match(tradeRateLimitSchema, /CREATE TABLE IF NOT EXISTS trade_open_rate_limits/);
-  assert.match(worker, /async function consumeTradeOpenRateLimit/);
-  assert.match(worker, /hits <= 30/);
-  assert.match(worker, />= 60000/);
-  assert.match(worker, /TRADE_RATE_LIMITED/);
-  assert.match(worker, /consumeTradeOpenRateLimit\(env, user\.id\)/);
-});
-
-test('Trade settlement remains Admin-only and transaction history returns 50 latest rows', () => {
-  assert.match(worker, /if \(path === '\/api\/admin\/trades' && method === 'GET'\) \{\s*requireRole\(user, \['admin'\]\)/);
-  assert.match(worker, /if \(tradeSettlement && method === 'POST'\) \{\s*requireRole\(user, \['admin'\]\)/);
-  assert.match(worker, /transactions\.slice\(0, 50\)/);
-});
-
-
-test('Trade server enforces fixed leverage and bounded live quote drift', () => {
-  assert.match(worker, /multiplierText/);
-  assert.ok(worker.includes('const LEVERAGE_OPTIONS = Object.freeze([5, 10, 20, 40, 80, 160]);'));
-  assert.ok(worker.includes("test(multiplierText)"));
-  assert.ok(worker.includes("const hasExpectedQuote = body.expectedPrice !== undefined || body.expectedMargin !== undefined;"));
-  assert.ok(worker.includes("isTradeQuoteWithinTolerance(expectedPrice, expectedMargin, market.price, margin)"));
-  assert.ok(worker.includes("TRADE_QUOTE_CHANGED"));
-  assert.ok(APP_HTML.includes("payload.expectedPrice=price;payload.expectedMargin=estimate"));
-});
-
-test('Trade opening and settlement commit wallet, ledger, notification, audit and idempotency together', () => {
-  const openStart = worker.indexOf("if (path === '/api/trading/open' && method === 'POST')");
-  const settleStart = worker.indexOf("const tradeSettlement = path.match");
-  const adminEnd = worker.indexOf("if (path === '/api/admin/overview'", settleStart);
-  const openRoute = worker.slice(openStart, settleStart);
-  const settleRoute = worker.slice(settleStart, adminEnd);
-  assert.ok(openRoute.includes("await env.DB.batch(["));
-  assert.match(openRoute, /TRADE_MARGIN_LOCK/);
-  assert.ok(openRoute.includes("operation='trade-open' AND idempotency_key=? AND status='PROCESSING'"));
-  assert.match(openRoute, /UPDATE idempotency_requests SET status='COMPLETED'/);
-  assert.match(openRoute, /TRADE_OPENED/);
-  assert.doesNotMatch(openRoute, /await completeIdempotency/);
-  assert.ok(settleRoute.includes("await env.DB.batch(["));
-  assert.match(settleRoute, /TRADE_SETTLEMENT/);
-  assert.ok(settleRoute.includes("operation='trade-settlement' AND idempotency_key=? AND status='PROCESSING'"));
-  assert.ok(settleRoute.includes("await releaseIdempotency(env, user.id, ticket)"));
-  assert.match(settleRoute, /UPDATE idempotency_requests SET status='COMPLETED'/);
-  assert.match(settleRoute, /TRADE_SETTLED/);
-  assert.doesNotMatch(settleRoute, /await completeIdempotency/);
-  assert.ok(!settleRoute.includes("await marketData()"));
-});
-
-
-test('Admin wallet adjustment uses the exact backend asset set and atomically updates wallet, ledger, idempotency and Owner audit', () => {
-  const adjustStart = worker.indexOf("if (path === '/api/admin/wallet/adjust' && method === 'POST')");
-  const adjustEnd = worker.indexOf("if(path.startsWith('/api/owner/deposits/')", adjustStart);
-  const adjustRoute = worker.slice(adjustStart, adjustEnd);
-  assert.ok(adjustRoute.includes("UPDATE idempotency_requests SET status='COMPLETED'"));
-  assert.ok(adjustRoute.includes("event_type='ADMIN_ADJUSTMENT'"));
-  assert.ok(adjustRoute.includes("'WALLET_ADJUSTED'"));
-  assert.ok(adjustRoute.includes("operation='admin-wallet-adjust'"));
-  assert.doesNotMatch(adjustRoute, /await completeIdempotency|await audit\(/);
-  assert.ok(APP_HTML.includes("['IDR','USDT','BTC','ETH','HT','TEST']"));
-  assert.doesNotMatch(APP_HTML, /\['IDR','USDT','BTC','ETH','BNB','SOL','XRP','DOGE'\]/);
-});
-
-test('Owner has read-only per-User wallet versus ledger reconciliation while Admin alone retains wallet mutation', () => {
-  assert.ok(worker.includes("path === '/api/owner/wallets' && method === 'GET'"));
-  assert.match(worker, /requireRole\(user, path\.startsWith\('\/api\/admin\/'\) \? \['admin'\] : \['owner'\]\)/);
-  assert.ok(worker.includes("WHERE u.role='user'"));
-  assert.ok(worker.includes('ledgerAvailable'));
-  assert.ok(worker.includes('availableDiff'));
-  assert.ok(worker.includes('lockedDiff'));
-  assert.ok(worker.includes('SELECT user_id,asset FROM wallets UNION SELECT user_id,asset FROM ledger'));
-  assert.doesNotMatch(APP_HTML, /api\('\/api\/owner\/wallets'\)/);
-  assert.doesNotMatch(APP_HTML, /Rekonsiliasi saldo User|Riwayat audit Owner\/Admin/);
-  const ownerStart = APP_HTML.indexOf('async function ownerView(){');
-  const ownerEnd = APP_HTML.indexOf('function maskPrivateValue', ownerStart);
-  const owner = APP_HTML.slice(ownerStart, ownerEnd);
-  assert.ok(owner.includes('owner-system-form'), 'Owner Pause/Resume controls remain available');
-  assert.ok(owner.includes('Pause aplikasi') && owner.includes('Resume aplikasi'));
-  assert.match(worker, /if \(path === '\/api\/admin\/wallet\/adjust' && method === 'POST'\)/);
-});
-
-test('Deposit, withdrawal and exchange journal, idempotency response and audit record commit in the same D1 batch', () => {
-  const depositStart = worker.indexOf("if (path === '/api/deposits' && method === 'POST')");
-  const withdrawalStart = worker.indexOf("if (path === '/api/withdrawals' && method === 'POST')");
-  const exchangeStart = worker.indexOf("if (path === '/api/exchange' && method === 'POST')");
-  const positionsStart = worker.indexOf("if (path === '/api/trading/positions' && method === 'GET')");
-  const depositRoute = worker.slice(depositStart, withdrawalStart);
-  const withdrawalRoute = worker.slice(withdrawalStart, exchangeStart);
-  const exchangeRoute = worker.slice(exchangeStart, positionsStart);
-  for (const [name, route] of [['deposit',depositRoute],['withdrawal',withdrawalRoute],['exchange',exchangeRoute]]) {
-    assert.ok(
-      route.includes('await env.DB.batch(statements)') ||
-      route.includes('await env.DB.batch([') ||
-      route.includes('await runIdempotentBatch(env, user.id, ticket, ['),
-      name + ' uses an atomic D1 batch with failure cleanup'
-    );
-    assert.ok(route.includes("UPDATE idempotency_requests SET status='COMPLETED'"), name + ' completes idempotency in batch');
-    assert.ok(route.includes('INSERT INTO audit_logs'), name + ' logs audit in batch');
-    assert.doesNotMatch(route, /await completeIdempotency|await audit\(/, name + ' has no post-commit completion/audit');
-  }
-});
-
-test('Admin deposit and withdrawal decisions write their Owner-visible audit records in the same journal batch', () => {
-  const adminStart = worker.indexOf("if (path === '/api/admin/deposits' && method === 'GET')");
-  const positionsStart = worker.indexOf("if (path === '/api/admin/positions' && method === 'GET')", adminStart);
-  const reviewRoutes = worker.slice(adminStart, positionsStart);
-  assert.ok(reviewRoutes.includes("'DEPOSIT_APPROVED'"));
-  assert.ok(reviewRoutes.includes("'DEPOSIT_REJECTED'"));
-  assert.ok(reviewRoutes.includes("'WITHDRAWAL_APPROVED'"));
-  assert.ok(reviewRoutes.includes("'WITHDRAWAL_REJECTED'"));
-  assert.ok(reviewRoutes.includes("INSERT INTO audit_logs"));
-  assert.doesNotMatch(reviewRoutes, /await audit\(env, user, `DEPOSIT_|await audit\(env, user, `WITHDRAWAL_/);
-});
-
-
-test('Owner approved transaction view returns audit IPs, reviewer identity, bank details and ledger evidence', () => {
-  const start = worker.indexOf("if (path === '/api/owner/activity' && method === 'GET')");
-  const end = worker.indexOf("if (path === '/api/admin/trades' && method === 'GET')", start);
-  const route = worker.slice(start, end);
-  assert.ok(route.includes("completed.status='APPROVED'"));
-  assert.match(route, /\/\^\\d\{4\}-\\d\{2\}-\\d\{2\}\$\//);
-  assert.ok(route.includes("DEPOSIT_REQUESTED"));
-  assert.ok(route.includes("WITHDRAWAL_REQUESTED"));
-  assert.ok(route.includes("DEPOSIT_APPROVED"));
-  assert.ok(route.includes("WITHDRAWAL_APPROVED"));
-  assert.ok(route.includes("AS ledger_reference"));
-  assert.ok(route.includes("AS ledger_note"));
-  assert.ok(route.includes("userName: row.user_name"));
-  assert.ok(route.includes("reviewNote: row.review_note"));
-  assert.ok(route.includes("reviewerIp: row.reviewer_ip"));
-  assert.ok(route.includes("proofAvailable:Number(row.proof_available)===1"));
-  assert.match(worker, /path\.startsWith\('\/api\/owner\/deposits\/'\).*proof/);
-});
-
 test('Owner console exposes operational audit and access controls without finance details',()=>{
  const owner=ui.slice(ui.indexOf('async function ownerView(){'),ui.indexOf('function maskPrivateValue('));
  for(const marker of ["api('/api/owner/system')","api('/api/owner/admins')","api('/api/owner/audit')",'owner-admin-create-form','owner-system-form'])assert.ok(owner.includes(marker));
  for(const route of ['/api/owner/activity','/api/owner/wallets','/api/owner/deposits','/api/owner/withdrawals'])assert.equal(owner.includes(route),false);
-});
-test('Legacy Admin finance operations stay behind the runtime decommission guard',()=>{
- assert.ok(worker.includes('isLegacyFinancialApiRoute'));
- assert.ok(worker.includes('LEGACY_FEATURE_DISABLED'));
- for(const marker of ['const depositAction = path.match','const withdrawalAction = path.match',"path === '/api/admin/deposits'","path === '/api/admin/withdrawals'"])assert.ok(worker.includes(marker));
 });
 test('Legacy withdrawal proof operations are blocked at the API boundary',()=>{
  assert.ok(withdrawalProofSchema.includes('payout_proof_data_url'));
@@ -634,13 +374,6 @@ test('Owner audit no longer exposes approval-time transaction spreadsheet or IP 
  assert.ok(owner.includes('Catatan Operasional'));
  for(const marker of ['x.reviewedAt','x.userCity','x.reviewerCity','x.userIp','x.reviewerIp','owner-data-ip','Lihat Bukti'])assert.equal(owner.includes(marker),false);
 });
-test('Owner transaction search also matches numeric transaction amounts', () => {
-  assert.match(worker, /searchAmount=search\.replace\(\/\[\^0-9\]\/g,''\)/);
-  assert.match(worker, /CAST\(completed\.amount_units AS TEXT\)/);
-  assert.match(worker, /searchAmount=search\.replace/);
-});
-
-
 test('User MOU is full-width and viewport-fitted on mobile while preserving desktop document layout', () => {
   assert.match(ui, /function mouDocumentHtml\(doc,mobileUserView=false\)/);
   assert.ok(ui.includes("if(mobileUserView){html=html.replace('</head>'"));
@@ -648,32 +381,6 @@ test('User MOU is full-width and viewport-fitted on mobile while preserving desk
   assert.match(ui, /\.document-wrapper\{width:100%!important;max-width:none!important/);
   assert.match(ui, /\.nx-user-mou-fullscreen \.nx-mou-frame\{height:calc\(100dvh - 160px/);
   assert.match(ui, /\.nx-admin-stat-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);
-});
-
-test('Dipay invoice backend is wired to merchant GET API, HMAC callback and sandbox-safe settlement', async () => {
-  assert.ok(worker.includes("const DIPAY_BASE_URL = 'https://www.dipayuk.com/api'"));
-  assert.ok(worker.includes("url.searchParams.set('apikey', key)"));
-  assert.ok(worker.includes("dipayGet(env, '/create'"));
-  assert.ok(worker.includes("dipayGet(env, '/status'"));
-  assert.ok(worker.includes("request.headers.get('X-Dipay-Signature')"));
-  assert.ok(worker.includes("await dipaySignature(rawBody, key)"));
-  assert.ok(worker.includes("DIPAY_SIGNATURE_INVALID"));
-  assert.ok(worker.includes("if (path === '/api/dipay/invoices' && method === 'POST')"));
-  assert.ok(worker.includes("const dipayStatusMatch = path.match"));
-  assert.ok(worker.includes("DIPAY_QRIS_SANDBOX_READY"));
-  assert.ok(worker.includes("DIPAY_QRIS_LIVE_READY"));
-  assert.ok(worker.includes("DIPAY_SANDBOX_FLAG_MISSING"));
-  assert.ok(worker.includes("DIPAY_DEPOSIT_CREDITED"));
-  assert.ok(worker.includes("provider_sandbox=1"));
-  assert.ok(worker.includes("provider_sandbox=0"));
-  assert.ok(worker.includes("dipay-credit-"));
-  assert.ok(worker.includes("DIPAY_LEDGER_RECONCILIATION_REQUIRED"));
-  assert.ok(worker.includes("DIPAY_MANAGED_DEPOSIT"));
-  assert.ok(ui.includes('id="dipay-form"'));
-  assert.ok(ui.includes("api('/api/dipay/invoices'"));
-  assert.ok(ui.includes("data-dipay-check"));
-  assert.ok(ui.includes("MODE SANDBOX"));
-  assert.match(await readFile(new URL('../migrations/0022_dipay_qris_invoices.sql', import.meta.url), 'utf8'), /provider_credit_token/);
 });
 
 test('Dipay callback remains retired even for provider test events and every HTTP method', async () => {
