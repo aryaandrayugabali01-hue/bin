@@ -8,7 +8,7 @@ const config=readFileSync(new URL('../wrangler.jsonc',import.meta.url),'utf8');
 
 test('Worker explicitly decommissions legacy financial and trading APIs in production',()=>{
   assert.match(config,/"BINER_LEGACY_FEATURES"\s*:\s*"disabled"/);
-  assert.match(worker,/env\.BINER_LEGACY_FEATURES === 'disabled' && isLegacyFinancialApiRoute/);
+  assert.match(worker,/env\.BINER_LEGACY_FEATURES !== 'enabled' && isLegacyFinancialApiRoute/);
   for(const route of ["'GET /api/wallet'","'GET /api/transactions'","'POST /api/deposits'","'POST /api/withdrawals'","'POST /api/exchange'","'POST /api/trading/open'","'POST /api/admin/wallet/adjust'","'GET /api/owner/activity'"])assert.ok(worker.includes(route),'legacy route missing guard: '+route);
   assert.match(worker,/LEGACY_FEATURE_DISABLED/);
   assert.match(worker,/\/api\/dipay\/callback/);
