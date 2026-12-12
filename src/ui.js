@@ -3627,8 +3627,7 @@ async function refresh(options={}){
   state.market=[];state.marketLive=false;state.marketStale=false;state.marketSource='';state.marketUpdatedAt='';
   const marketTask=isKoinMember?Promise.resolve():api('/api/market').then(function(data){state.market=Array.isArray(data.markets)?data.markets:[];state.marketLive=data.isLive===true;state.marketStale=Boolean(data.stale);state.marketSource=String(data.source||'');state.marketUpdatedAt=String(data.updatedAt||'');}).catch(function(){state.market=[];state.marketLive=false;state.marketStale=false;state.marketSource='';state.marketUpdatedAt='';});
   if(isKoinMember){
-    // Koin Member bootstrap is limited to identity and notifications. Legacy
-    // wallet, IDR transaction, asset-position and market feeds are not loaded.
+    // Koin Member bootstrap is limited to authenticated identity and notifications.
     state.wallet=[];state.walletTotalIdr=null;state.walletError='';
     state.transactions=[];state.transactionsError='';
     state.positions=[];state.positionsError='';
@@ -3644,6 +3643,44 @@ async function refresh(options={}){
   await marketTask;
   if(!isKoinMember)applyWalletMarketPrices();
   if(!deferBackgroundRender())render();
+}
+function nav(){return \`<div class="kicker">BINER MARKETS</div><div class="title">Pasar bergerak. <span style="color:var(--gold)">Tetap terukur.</span></div><p class="muted">Terminal aset digital dengan dompet multi-aset dan alat trading dalam satu ruang kerja.</p>\`}
+function authView(){
+  const isControl=state.portal!=='user',isLogin=state.tab==='login';
+  const title=isControl?(state.portal==='owner'?'Owner Login':'Admin Login'):isLogin?'Masuk':'Daftar';
+  let form='';
+  if(isControl){
+    form='<form id="control-form"><label>Username '+(state.portal==='owner'?'Owner':'Admin')+'</label><input name="username" type="text" autocomplete="username" required placeholder="Username"><label>Password</label><input name="password" type="password" autocomplete="current-password" required placeholder="Password"><button style="width:100%;margin-top:16px" type="submit">Masuk '+(state.portal==='owner'?'Owner':'Admin')+'</button></form>';
+  }else if(isLogin){
+    form='<form id="auth-form" class="auth-form"><label for="auth-identifier">Email atau Nomor WhatsApp</label><input id="auth-identifier" name="identifier" type="text" autocomplete="username" required placeholder="Masukan email atau nomor WhatsApp"><label for="auth-login-password">Kata sandi</label><div class="auth-password-field"><input id="auth-login-password" name="password" type="password" autocomplete="current-password" minlength="6" required placeholder="Masukan kata sandi"><button class="auth-eye" type="button" data-auth-password-toggle aria-label="Tampilkan kata sandi">◉</button></div><button class="auth-submit" type="submit">Masuk</button></form>';
+  }else{
+    form='<form id="auth-form" class="auth-form"><label for="auth-register-email">Email</label><input id="auth-register-email" name="email" type="email" autocomplete="email" maxlength="254" required placeholder="Masukan email"><label for="auth-register-password">Kata sandi</label><div class="auth-password-field"><input id="auth-register-password" name="password" type="password" autocomplete="new-password" minlength="6" maxlength="128" required placeholder="Buat kata sandi"><button class="auth-eye" type="button" data-auth-password-toggle aria-label="Tampilkan kata sandi">◉</button></div><p class="auth-hint">Gunakan minimal 6 karakter. Simpan kata sandi untuk login berikutnya.</p><label for="auth-register-name">Nama lengkap</label><input id="auth-register-name" name="displayName" type="text" autocomplete="name" minlength="2" maxlength="120" required placeholder="Masukan nama lengkap"><label for="auth-register-phone">Nomor telepon / WhatsApp</label><input id="auth-register-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="08xxxxxxxxxx"><p class="auth-hint">Gunakan nomor aktif dengan kode negara Indonesia (+62).</p><button class="auth-submit" type="submit">Daftar</button></form>';
+  }
+  const portalKicker=state.portal==='owner'?'BINER OWNER PORTAL':isControl?'BINER ADMIN PORTAL':'BINER ACCOUNT';
+  const notice=isControl?'<div class="notice" role="status" aria-live="polite" aria-atomic="true">Akses terbatas. Gunakan kredensial yang disimpan pada Cloudflare Secrets.</div>':'';
+  const googleError=new URLSearchParams(location.search).get('google_error')||'';
+  const googleErrors={not_configured:'Login Google belum diaktifkan. Konfigurasikan GOOGLE_CLIENT_ID dan GOOGLE_CLIENT_SECRET pada Cloudflare.',cancelled:'Proses masuk dengan Google dibatalkan.',state:'Sesi keamanan Google kedaluwarsa atau tidak valid. Ulangi proses masuk.',account_unavailable:'Akun Google ini belum dapat digunakan. Hubungi pengelola Biner.',failed:'Verifikasi Google gagal. Silakan coba lagi.',unavailable:'Layanan autentikasi Google sedang tidak tersedia.'};
+  const googleFeedback=!isControl&&googleError?'<div class="notice auth-google-error" role="alert">'+esc(googleErrors[googleError]||'Autentikasi Google tidak berhasil.')+'</div>':'';
+  const googleIcon='<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 3.14 13.22l7.98 6.19C13.01 13.62 18.01 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.74 7.18l7.73 6C44.43 37.98 46.98 31.92 46.98 24.55z"/><path fill="#FBBC05" d="M11.12 28.59A14.4 14.4 0 0 1 10.35 24c0-1.59.27-3.13.77-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.86.92 7.52 3.14 10.78l7.98-6.19z"/><path fill="#34A853" d="M24 48c6.47 0 11.9-2.13 15.87-5.8l-7.73-6c-2.14 1.44-4.88 2.3-8.14 2.3-5.99 0-11-4.12-12.88-9.68l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+  const googleButton=!isControl?'<div class="auth-google-separator"><span></span>ATAU<span></span></div><a class="auth-google" href="/api/auth/google/start">'+googleIcon+'<span>'+(isLogin?'Masuk':'Daftar')+' dengan Google</span></a>':'';
+  const footer=!isControl?'<p class="auth-footer">'+(isLogin?'Belum terdaftar?':'Sudah punya akun?')+' <button type="button" data-tab="'+(isLogin?'register':'login')+'">'+(isLogin?'Buat akun':'Masuk')+'</button></p>':'';
+  const legal=!isControl?'<p class="auth-legal">'+(isLogin?'Masuk dengan Google akan menggunakan nama dan email terverifikasi dari Google. ':'Dengan mendaftar, Anda menyetujui ')+(isLogin?'Baca ':'')+'<a href="/privacy">Kebijakan Privasi</a> dan <a href="/terms">Syarat dan Ketentuan</a>.</p>':'';
+  const subtitle=isControl?(state.portal==='owner'?'Masuk ke ruang kendali Owner Biner.':'Masuk ke ruang operasional Admin Biner.'):isLogin?'Masuk ke akun BINER Anda.':'Buat akun BINER untuk memulai.';
+  const publicStart=!isControl?'<div class="nx-public-auth-page">'+PUBLIC_HEADER_HTML+'<main class="nx-public-auth-main">':'';
+  const publicEnd=!isControl?'</main>'+PUBLIC_FOOTER_HTML+'</div>':'';
+  const authBrandHtml = isControl ? ${JSON.stringify(BINER_BRAND_DARK_HTML)} : ${JSON.stringify(BINER_BRAND_LIGHT_HTML)};
+  const controlBack=isControl?'<a class="auth-control-back" href="/">Kembali ke beranda BINER</a>':'';
+  return publicStart+'<div class="auth card '+(isControl?'auth-control':'auth-user')+'"><div class="nx-auth-brand"><a class="nx-auth-brand-link" href="/" aria-label="Kembali ke beranda BINER">'+authBrandHtml+'</a></div><div class="kicker">'+portalKicker+'</div><h1 class="title">'+title+'</h1><p class="muted auth-subtitle">'+subtitle+'</p>'+form+googleButton+googleFeedback+footer+legal+notice+controlBack+'</div>'+publicEnd;
+}
+
+function coinLogo(symbol,className=''){
+ const code=String(symbol||'').toUpperCase();
+ const file=code==='GOLD'?'paxg':code.toLowerCase();
+ const names={BNB:'BNB',BTC:'Bitcoin',ETH:'Ethereum',PAXG:'PAX Gold',GOLD:'PAX Gold',SOL:'Solana',XRP:'XRP',USDT:'Tether'};
+ const name=names[code];
+ if(!name)return '';
+ const extra=String(className||'').split(/\s+/).filter(function(x){return /^[a-z0-9_-]+$/i.test(x)}).join(' ');
+ return '<span class="nx-coin-badge '+extra+' nx-coin-'+file+'"><img src="/coins/'+file+'.svg" alt="'+esc(name)+'" loading="lazy" decoding="async"></span>';
 }
 function walletValue(){return state.wallet.reduce((sum,w)=>sum+(Number(w.available||0)+Number(w.locked||0))*(w.asset==='USDT'?1:Number(w.price_usdt||0)),0)}
 function maskPhone(value){ const digits=String(value||'').replace(/\D/g,''); return digits.length>6?digits.slice(0,3)+'***'+digits.slice(-3):digits||'-'; }
@@ -4600,10 +4637,8 @@ function memberNavigate(page){
  const requested=String(page||'home');
  const route=state.user&&state.portal==='user'&&state.user.role==='user'&&requested==='trade'?'arena':requested;
  if(isKoinMember&&!KOIN_MEMBER_ALLOWED_ROUTES.includes(route))return;
- const requested=String(page||'home');
- const route=state.user&&state.portal==='user'&&state.user.role==='user'&&requested==='trade'?'arena':requested;
  const primary=['home','results','arena','profile'];
- if(state.user&&state.portal==='user'&&state.user.role==='user'){
+ if(isKoinMember){
   const stack=Array.isArray(state.memberBackStack)?state.memberBackStack:[];
   if(primary.includes(route))state.memberBackStack=[];
   else if(route!==state.page){if(stack[stack.length-1]!==state.page)stack.push(state.page);state.memberBackStack=stack.slice(-12);}
