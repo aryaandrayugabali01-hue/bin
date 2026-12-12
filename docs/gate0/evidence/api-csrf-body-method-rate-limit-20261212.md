@@ -134,3 +134,12 @@ This matrix is based on current-main route conditions in `src/index.js`; selecte
 - Final candidate head: `c41341bcbc690658600300ec164e3048c76d086d`.
 - CI run #573 / `48986423144`: SUCCESS; `npm run check` PASS; `npm test` 380/380 PASS; production deploy job SKIPPED.
 - PR #42 remains draft/open/unmerged. Candidate changes remain outside main and production.
+
+
+## 10. Fresh Cloudflare edge rate-limit ruleset read
+
+- Zone: `biner.my.id`, zone ID `14bdf0d7d8a1d0a4cc70618c347eb0d6`, status active.
+- Read-only GET of phase `http_ratelimit` returned ruleset `58adace678ac44b5a4eec8137d0220f9`, last updated `2026-12-08T20:36:07.848007Z`.
+- Exactly one enabled rule is present: `Leaked credential check`; expression `(cf.waf.credential_check.password_leaked)`; action `block`; 5 requests per 10 seconds; characteristics `ip.src` and `cf.colo.id`; mitigation timeout 10 seconds.
+- No generic `/api/*` path/method rate-limit rule is present in this active phase.
+- No ruleset, rule, zone setting or Worker was modified. Because private/no-Origin callers remain BELUM DIKETAHUI, no candidate edge rule was applied.
