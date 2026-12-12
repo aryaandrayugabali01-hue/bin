@@ -841,3 +841,12 @@ NaN
 - Observed: HTTP 403, no Access-Control-Allow-Origin/Methods/Headers, Cloudflare Ray `a68b1239ffaf97a5-PDX`. This is an edge response; no Worker-level status is inferred.
 - Source review confirms no OPTIONS route or CORS allowlist; same-origin UI fetch and CSP connect-src self are in place.
 - No production API mutation or configuration change occurred.
+
+
+## Run 34 D1 recovery and Worker rollback evidence — 2026-12-12T14:43:00+07:00
+
+- Production D1 `biner-db` is on storage version `production`; read-only Time Travel bookmark returned `00000209-00000000-0000513f-12f56fb86db97e7a7e934187f73f1355`.
+- Time Travel retention plan remains BELUM DIKETAHUI because account subscriptions/billing API returned 403 Authentication error. No restore invoked.
+- Candidate CI #553 local D1 export/restore passed (22 migrations, 19 tables, 0 FK violations). Not a production restore drill.
+- Worker current version `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5` is active at 100%; previous version `921bb7a3-0e26-43e5-8f6b-85911d1364c7` is still available. No rollback command was executed.
+- `package.json` contains no rollback script; deploy workflow only deploys on main push/workflow_dispatch. Worker rollback does not restore D1; schema compatibility remains BELUM DIKETAHUI.
