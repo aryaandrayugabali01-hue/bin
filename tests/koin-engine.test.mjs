@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { webcrypto } from 'node:crypto';
 import {
@@ -756,3 +757,12 @@ test('Technical refund is blocked and moved to reconciliation when the reservati
   assert.ok(statements.some(item => (item.sql || '').includes("technical_status='RECONCILIATION_REQUIRED'")));
 });
 
+test('Settlement invariant failures are quarantined for reconciliation without automatic refund', () => {
+  const source = readFileSync(new URL('../src/koin-engine.js', import.meta.url), 'utf8');
+  const start = source.indexOf('async function settleRound(env, roundId');
+  const end = source.indexOf('export async function runKoinRoundSettlement', start);
+  assert.ok(start >= 0 && end > start);
+  const settlement = source.slice(start, end);
+  assert.doesNotMatch(settlement, /refundKoinRound/);
+  assert.match(settlement, /markRoundReconciliation/);
+});
