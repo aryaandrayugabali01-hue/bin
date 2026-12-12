@@ -924,3 +924,16 @@ This is candidate-branch CI evidence only. It does not close the production API 
 - Worker settings binding names/types only: ADMIN_PASSWORD, ADMIN_USERNAME, DB (D1), GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. No Owner credential/bootstrap binding; no secret values read.
 - Fresh D1 Time Travel bookmark GET returned 0000021f-00000000-0000513f-b8eab5c68be1aead6fda1b98213b04ab. This proves a bookmark exists, not that production restore is tested or retention duration is known.
 - No deployment rollback, traffic shift, D1 restore or production write was executed. Rollback remains PARTIAL until a documented, tested non-production dry-run and an operational runbook are available.
+
+
+## Run 60 — Worker/D1 rollback baseline — 2026-12-12T19:31:12+07:00 (Asia/Jakarta)
+
+- Deliverable: `evidence/worker-d1-rollback-readonly-20261212.md` and `evidence/worker-d1-rollback-dry-run.test.mjs`.
+- Worker GET inventory confirms active v65 deployment `96b26110-9432-4d9d-915b-2e7193fd9c54` at 100% and previous v64 deployment `37de8b00-b381-4313-b99f-d1671c47bffd` at 100%. Both version records are available.
+- Cloudflare API schema confirms a new deployment can route 100% to an existing version. Offline dry-run validates the v64 request shape; no deployment POST was sent. Compatibility of v64 with current D1/runtime bindings remains BELUM DIKETAHUI.
+- `.github/workflows/deploy.yml` is the only workflow. It validates PRs and deploys only on main push/workflow_dispatch after validation. No rollback job exists. `scripts/` contains only `pack-source.mjs`; no project-specific backup/rollback helper exists.
+- D1 `biner-db` metadata reports 19 tables. Current bookmark GET returned `00000225-00000000-0000513f-b6506cfc90d8c257e76829d450930747`. Timestamp bookmark GETs succeeded from 2026-12-08T17:00Z through 2026-12-12T00:00Z. The 2026-12-08T16:40Z request returned HTTP 500/internal error and is not interpreted as absence. Retention horizon remains BELUM DIKETAHUI.
+- Candidate PR #40 CI run #568 / `48964679103`: local D1 export/restore into isolated SQLite PASS (19 tables, 22 migrations, 0 FK violations); `npm run check` PASS; `npm test` 415/415 PASS; production deploy job SKIPPED. PR #40 remains open/draft/unmerged.
+- Offline test `node --test docs/gate0/evidence/worker-d1-rollback-dry-run.test.mjs`: 5/5 PASS. No network calls, POSTs, or production writes.
+- Result: Worker rollback candidate and D1 bookmark retrieval are evidenced; actual Worker rollback, v64 compatibility, production D1 restore/undo, and Time Travel retention remain unverified. QA/release PARTIAL; Gate 0 NO-GO.
+- Production impact: public/auth pages NO; Worker NO; D1 schema/data NO; balances/ledger/rounds/settlements/users/sessions NO; secrets values NO; deployment/restore NO. `rows_written=0`; `changed_db=false`.
