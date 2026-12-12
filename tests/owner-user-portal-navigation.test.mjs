@@ -3,16 +3,17 @@ import test from 'node:test';
 import { APP_HTML } from '../src/ui.js';
 
 test('Owner console is split into summary, Admin access and system controls', () => {
+  const owner=APP_HTML.slice(APP_HTML.indexOf('async function ownerView(){'),APP_HTML.indexOf('function maskPrivateValue('));
   const tabs=['home','admins','system'];
-  assert.ok(APP_HTML.includes("nav=[['home','⌂','Ringkasan'],['admins','♙','Kelola Admin'],['system','⚙','Kontrol Sistem']]"));
+  assert.ok(owner.includes("nav=[['home','⌂','Ringkasan'],['admins','♙','Kelola Admin'],['system','⚙','Kontrol Sistem']]"));
   const quote=String.fromCharCode(39);
-  assert.ok(APP_HTML.includes('data-owner-tab="'+quote+'+item[0]+'+quote+'"'));
-  assert.ok(APP_HTML.includes('data-owner-panel="'+quote+'+name+'+quote+'"'));
-  for(const tab of tabs)assert.ok(APP_HTML.includes("'"+tab+"'"),'missing Owner tab: '+tab);
-  assert.match(APP_HTML,/owner-admin-create-form/);
-  assert.match(APP_HTML,/owner-system-form/);
-  assert.match(APP_HTML,/api\('\/api\/owner\/audit'\)/);
-  assert.doesNotMatch(APP_HTML,/TOTAL DEPOSIT|TOTAL WITHDRAWAL|owner-data-proof|data-owner-withdrawal-proof/);
+  assert.ok(owner.includes('data-owner-tab="'+quote+'+item[0]+'+quote+'"'));
+  assert.ok(owner.includes('data-owner-panel="'+quote+'+name+'+quote+'"'));
+  for(const tab of tabs)assert.ok(owner.includes("'"+tab+"'"),'missing Owner tab: '+tab);
+  assert.match(owner,/owner-admin-create-form/);
+  assert.match(owner,/owner-system-form/);
+  assert.match(owner,/api\\('\/api\/owner\/audit'\)/);
+  assert.doesNotMatch(owner,/deposit|withdrawal|wallet|proof/i);
   assert.ok(APP_HTML.includes("if(['home','admins','system'].includes(selected))"));
 });
 
