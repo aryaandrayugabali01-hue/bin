@@ -133,3 +133,10 @@
 - Fresh read-only production snapshot: Worker biner v65 / version `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5` at 100%; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 19 application tables + _cf_KV, 22 migrations; owner_guard 0, active Owner 0, Admin 1, Members 3; rowsWritten=0.
 - Created the source-backed 13-route Admin/Owner target-resource matrix and reproduced two races using isolated synthetic SQLite. Candidate fixes and regression tests are committed on PR #40; current candidate CI #548 is queued.
 - Production/public/auth/application data unchanged. Gate 0 remains NO-GO pending CI, untested privileged proof/action/MOU target routes, Owner credential authority, public paired visual baseline and rollback evidence.
+
+
+### Run 21 post-fix CI result — 2026-12-12T14:33:00+07:00
+
+- PR #40 candidate head `a74028abc0ac5c664aad0a709fb52a2dc8f286a1`; CI #549 passed `npm run check && npm test` with 402/402 tests.
+- Local D1 migration and isolated export/restore passed: 22 migrations, 19 tables, 0 FK violations; production deploy skipped.
+- The Owner last-Admin concurrency and Admin stale-role races now pass their synthetic regression tests. Production main remains unchanged; Gate 0 remains NO-GO.
