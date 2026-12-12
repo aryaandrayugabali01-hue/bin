@@ -300,3 +300,16 @@
 - **Production impact:** no main/public/auth/Worker/D1/balance/ledger/round/settlement/user/session/secret change; no migration/deploy.
 - **Result:** Outcome/Admin Winrate checklist item verified ABSENT in production; Gate 0 remains NO-GO.
 - **Next exact task:** `G0-MARKET-REFERENCE-AUDIT-055` — verify current market feed/provider/symbol/timeframe/freshness/error/fallback and separation from Koin outcome.
+
+
+## Run 55 — G0-MARKET-REFERENCE-AUDIT-055 — 2026-12-12T17:29:36+07:00 (Asia/Jakarta)
+
+- **Package:** exact final ZIP reopened; SHA-256 verified; manifest 64/64 payload hashes PASS.
+- **Repository:** main `1f05f2d08072441ac14f5890cfcab4c39efcd66b`; source blobs: market-data.js `d6913319fcdf4268022f8ef6cee02b157f24fc43`, index.js `3404333204784e93bfa5aaba4bcc00dd12041dae`, ui.js `69928dc7dc539207d15e042b90d11c15574256d0`.
+- **Deliverable:** added `evidence/market-reference-current-main-audit-20261212.md`; mapped legacy provider/API, Koin static references, symbol/timeframe gaps, stale/error behavior and test coverage.
+- **Provider facts:** ticker Kraken→Binance→CoinGecko, 5s cache/60s max stale, 5s timeout; chart Binance→Kraken, 5s cache/60s stale, 7s timeout; GOLD is PAXG proxy; EUR/USD and 30m unsupported.
+- **Koin facts:** Home/Arena show static symbol/timeframe labels and chart placeholder; no Koin market fetch or freshness/error state. Koin Member tests enforce no production API calls. Legacy trade UI refreshes every 15s and uses market price for separate USDT asset trades.
+- **Tests:** legacy market fallback/trade/resilience tests exist; no Koin reference-feed tests. Candidate PR #41 CI #566 remains 348/348 PASS; no local test run.
+- **Production impact:** no source/main/public/auth/Worker/D1/balance/ledger/round/settlement/user/session/secret changes; no provider call or deploy.
+- **Result:** legacy market feed verified; Koin feed absent/placeholder; outcome separation currently by lack of Koin backend integration. Gate 0 remains NO-GO.
+- **Next exact task:** `G0-AUTH-ISOLATION-055` — complete current-main auth/role/owner route audit and A/B resource-ID tampering evidence across existing and absent Koin resources.
