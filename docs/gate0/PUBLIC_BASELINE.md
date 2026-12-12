@@ -864,3 +864,14 @@ NaNNaN
 - Last valid route evidence remains the stored active-v65 source-derived probe: 38 URLs, 37 HTTP 200 and one deliberate invalid-MOU UUID 404; 22/22 static assets HTTP 200.
 - Historical visual comparison acceptance remains BELUM DIKETAHUI because no approved historical reference exists in tags/releases or stored provenance. Current-v65 same-viewport manual comparison is recorded separately.
 - No public/auth source, route, asset, Worker or D1 resource was changed.
+
+
+## Run 40 — fresh active-v65 public route smoke — 2026-12-12T15:03:48.825+07:00
+
+- Browser Run / Playwright navigated the 38 source-derived public routes using four isolated pages and recorded each final navigation response.
+- Result: **37 HTTP 200, 1 HTTP 404, 0 navigation errors**. The only 404 is the deliberate nonexistent MOU UUID route, returning the expected not-found behavior. All other public, legal, auth-shell, API, manifest, favicon and embedded asset paths returned 200.
+- Evidence JSON: docs/gate0/evidence/public/public-route-smoke-20261212-1503wib.json.
+- Worker association: biner, deployment 96b26110-9432-4d9d-915b-2e7193fd9c54, version 50c0d0f0-2d1e-4e5f-8802-cfa307043fd5 at 100%.
+- This pass records status/final URL/content type; it does not include response-body hashes. Prior active-v65 probe retains per-route byte length/SHA-256 and 22/22 asset hashes.
+- No public/auth route, asset, shared component, Worker or D1 was changed.
+- Result: current public route status is freshly reverified; historical approved pixel reference remains BELUM DIKETAHUI, so the public baseline is still PARTIAL/NO-GO.
