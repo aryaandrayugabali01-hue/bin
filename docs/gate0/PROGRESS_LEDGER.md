@@ -77,3 +77,13 @@ Rule: Gate 0 only; no production writes, migration, provisioning, balance/ledger
 - Change boundary: audit evidence only; no public/auth code, Worker, D1, balances, ledger, rounds, settlements, users or sessions changed.
 - Blocker: approved historical release reference and numeric pixel diff/SSIM remain BELUM DIKETAHUI.
 - Next task: G0-PUBLIC-BASELINE-041 — run same-route response-body hash comparison for the 38 URLs against the stored v65 smoke manifest, and record exact changed/dynamic routes. If browser quota blocks, use the stored previous hashes and record the limitation.
+
+
+## Run 41 — G0-PUBLIC-BASELINE-041
+
+- Timestamp: 2026-12-12T15:04:24.353+07:00.
+- Work: same 38-route Playwright response-body SHA-256 comparison against the stored v65 manifest.
+- Result: 37 HTTP 200, 1 expected 404, 0 errors; 27/38 body hashes match; all 22 static assets unchanged. 11 differences are SPA/legal HTML and live market API.
+- Evidence: docs/gate0/evidence/public/public-route-hash-compare-20261212-1504wib.json.
+- Blocker: HTML body drift not yet classified; response headers/DOM-level comparison required. Historical approved release reference remains absent.
+- Next task: G0-PUBLIC-BASELINE-042 — inspect headers and DOM-derived dynamic fields on the changed HTML routes, repeat a root/legal capture to distinguish dynamic nonce/timestamp from source drift, and preserve static-asset hash baseline.
