@@ -858,3 +858,10 @@ NaN
 - Active Worker v65 `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5` correlates to successful GitHub deploy run #432 / commit `e11a6a5e5370b452828a695d638af722f05c9adf`.
 - The commit diff between these versions contains documentation only; no source, migrations, wrangler config or package changes. Both commits contain the same 22 migration files. This verifies repository-level compatibility for the v65→v64 rollback pair.
 - Rollback command documented but not executed. D1 is not restored by Worker rollback; Time Travel retention plan remains unknown. No production change occurred.
+
+
+## Run 36 API reliability source/test review — 2026-12-12T14:45:00+07:00
+
+- Source maps auth 8 failures/900s + 900s block and trade-open 30/user/60s limits. Trade returns 429 but does not expose computed retryAfter in a header.
+- Existing tests cover 31st trade-open request, auth flows, caught idempotency batch failure and Dipay HMAC. No dedicated auth threshold/expiry, Retry-After, abrupt Worker interruption or provider create reconciliation test found.
+- No new test or code change was made in this source review.
