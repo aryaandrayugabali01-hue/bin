@@ -710,3 +710,12 @@ Evidence: [Admin/Owner Target-Resource Matrix](evidence/admin-owner-target-resou
 ### Run 26 Worker binding refresh — 2026-12-12T14:34:00+07:00
 
 Cloudflare Worker settings returned binding names/types only: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `DB` (D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`), `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`. No Owner-specific `BINER_BOOTSTRAP_KEY`, `OWNER_USERNAME`, or `OWNER_PASSWORD` binding was present. Secret values were not read. Production D1 confirms zero Owner guard rows and zero active Owner users. This keeps production Owner bootstrap/readiness **NO-GO**.
+
+
+## Run 27 — remaining Admin/Owner target runtime fixtures — 2026-12-12T14:39:00+07:00
+
+- Added `tests/gate0-admin-owner-target-runtime.test.mjs` on the PR #40 candidate branch. Ten in-memory SQLite tests cover exact target selection for Admin/Owner deposit and withdrawal proof reads, deposit approve/reject, withdrawal proof upload, withdrawal approve/reject, Owner approved-only proof access, and Admin MOU detail/acknowledgement.
+- Together with the previous race tests, wallet target-role tests, Admin settlement runtime tests, Owner Admin lifecycle tests and wrong-role namespace tests, the candidate now exercises every currently identified Admin/Owner ID-bearing route family.
+- CI #553 / `48947979800` passed `npm run check && npm test`: 412/412 tests. All ten new target tests passed. Local D1 migration/export/restore passed: 22 migrations, 19 tables, 0 FK violations. Production deploy skipped.
+- Candidate test fixes: run #550/#551 exposed fixture SQL quoting issues; commits `5902997a32e1f192bc24a59877372861c4cc97d1` and `af8967f0d159ad9d7e58ead231104fc10751fb8c` corrected them.
+- Coverage boundary: these are synthetic legacy-route tests, not production Admin/Owner sessions or Koin resources. Production Owner remains uninitialized (owner_guard=0, active Owner=0, no Owner credential/bootstrap binding names). Koin account isolation is not yet implemented.
