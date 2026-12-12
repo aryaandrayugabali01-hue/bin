@@ -808,3 +808,12 @@ The CI script restored the exported SQL into an isolated in-memory SQLite databa
 - CI #548 / run `48947377388` is queued against candidate head `348ffb1ecce32e5f2bf36526edb2c6ea53e7dea6`. No post-fix test pass is claimed yet.
 - In CI #545, isolated local D1 migration and export/restore steps completed successfully before the validation step failed. Production deploy job was skipped. This is local QA restore evidence only, not a production D1 restore drill.
 - No local checkout is available in this execution container; no local `npm run check` or `npm test` was executed. No production Worker deploy, D1 mutation, migration, account/session change or secret access occurred.
+
+
+## Run 26 final candidate CI — 2026-12-12T14:33:00+07:00
+
+- Candidate PR #40 head `a74028abc0ac5c664aad0a709fb52a2dc8f286a1`; GitHub Actions #549 / run `48947476303`: **success**.
+- `npm run check && npm test`: **402/402 passed** (0 failed).
+- Local D1: `npm run db:local` applied 22 migrations; Wrangler export restored into isolated SQLite: 19 tables, 22 migration records, 0 foreign-key violations.
+- Production deploy job: **skipped**. No production Worker, D1, data, balances, ledger, sessions, users, public/auth source or secrets changed.
+- This is candidate CI evidence, not a local run in this execution container and not a production D1 restore or Worker rollback drill.
