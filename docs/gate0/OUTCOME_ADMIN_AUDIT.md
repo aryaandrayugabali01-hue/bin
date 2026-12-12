@@ -307,3 +307,15 @@ Production main still has no Koin engine import, no handleKoinApi, no /api/koin/
 - Existing D1.batch/idempotency/ledger tests are for the legacy wallet/trade system only. No Koin technical-state recovery, immutable policy snapshot or MENANG/KALAH-only engine exists.
 - The old trading and exchange routes are economic-asset flows and must remain separate from the non-cash Koin engine.
 - Evidence: docs/gate0/evidence/legacy-trade-ledger-lifecycle-20261212.md.
+
+
+## Run 54 — G0-OUTCOME-ADMIN-AUDIT-054 (2026-12-12T17:29:36+07:00)
+
+- Full current-main `src/index.js` scan: zero exact occurrences of `winrate`, `BATCH_QUOTA`, `policy_snapshot`, `effective_winrate`, `MENANG`, `KALAH`, `round_outcome`, or `koin`; no Winrate policy/round/outcome API route exists.
+- Current `src/ui.js` Admin Winrate panel is a local prototype: disabled save, no GLOBAL/PER_USER or user_id override, local-only DOM preview with 0 API calls, and sample audit row marked DATA CONTOH. It does not persist policy or round snapshots.
+- Matching tests are only `member-koin-ui.test.mjs` (UI-only, no production API, disabled round start) and `admin-settlement-runtime.test.mjs` (legacy USDT trade settlement). No dedicated Koin/Winrate/outcome/recovery tests exist in current main.
+- Production D1 SELECT scan: no Koin/Coin/Winrate/round/policy/outcome tables and no matching applied migrations; 22 migrations total; `rowsWritten=0`.
+- PR #38 remains draft/unmerged/undeployed and is nonconformant; PR #41 is a Member route-boundary candidate only, CI #566 348/348 PASS.
+- Evidence: `evidence/outcome-admin-winrate-current-main-audit-20261212.md`.
+
+**Result:** all final Admin Winrate and server-side outcome requirements are ABSENT from current production implementation. Gate 0 remains NO-GO.
