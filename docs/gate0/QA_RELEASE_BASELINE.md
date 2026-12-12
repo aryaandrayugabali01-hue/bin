@@ -886,3 +886,10 @@ This is candidate-branch CI evidence only. It does not close the production API 
 - Current-main tests matching Winrate/round/Koin/settlement are `tests/member-koin-ui.test.mjs` (UI-only; confirms no production API calls and disabled round-start) and `tests/admin-settlement-runtime.test.mjs` (legacy USDT trade settlement only). No dedicated Koin Winrate/outcome/recovery integration test is present in the inspected test directory.
 - PR #41 CI #566 succeeded: `npm run check` PASS and `npm test` 348/348 PASS. This validates that candidate branch, not the absent production outcome engine. No push workflow run was returned for current main SHA during this audit; local checkout/test was not available in the environment.
 - Evidence: `evidence/outcome-admin-winrate-current-main-audit-20261212.md`.
+
+
+## Run 55 — market feed regression coverage (2026-12-12T17:29:36+07:00)
+
+- Current-main market tests: `market-fallback.test.mjs`, `trade-market-data-regression.test.mjs`, `user-market-resilience.test.mjs`, `sharia-screenshot-market.test.mjs`. They cover legacy provider fallback, stale cache, unsupported/error behavior and PAXG proxy/asset trading; no Koin-specific XAU/USD/EUR/USD/30m reference-state test exists.
+- PR #41 CI #566 remains the latest cited candidate run: `npm run check` PASS and `npm test` 348/348 PASS. No local run in this environment; no current-main push run returned during Run 54.
+- Evidence: `evidence/market-reference-current-main-audit-20261212.md`.
