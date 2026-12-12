@@ -281,8 +281,9 @@ CREATE TABLE IF NOT EXISTS coin_rounds (
     'ACTIVE','PENDING_SETTLEMENT','PROCESSING','SETTLED','DLQ',
     'RECONCILIATION_REQUIRED','VOID_REFUNDED'
   )),
-  -- Outcome and settlement-specific policy fields are intentionally NULL until the expiry resolver runs.
+  -- Outcome stays hidden until settlement; accepted_outcome is the immutable server result from the opening policy snapshot.
   outcome TEXT CHECK (outcome IS NULL OR outcome IN ('MENANG','KALAH')),
+  accepted_outcome TEXT NOT NULL CHECK (accepted_outcome IN ('MENANG','KALAH')),
   win_factor_hundredths INTEGER CHECK (win_factor_hundredths IS NULL OR win_factor_hundredths BETWEEN 89 AND 95),
   profit_minor INTEGER NOT NULL DEFAULT 0 CHECK (profit_minor >= 0 AND profit_minor <= 9007199254740991),
   total_return_minor INTEGER NOT NULL DEFAULT 0 CHECK (total_return_minor >= 0 AND total_return_minor <= 9007199254740991),
@@ -299,10 +300,10 @@ CREATE TABLE IF NOT EXISTS coin_rounds (
   reserve_ledger_id TEXT,
   settlement_ledger_id TEXT,
   settled_at TEXT,
-  -- Immutable accepted/opening context, retained separately from the expiry policy actually applied.
+  -- Immutable effective Winrate, distribution and outcome context captured at acceptance.
   policy_context_at_open TEXT NOT NULL DEFAULT '{}',
-  decision_mode TEXT NOT NULL CHECK (decision_mode IN ('ADMIN_WINRATE','HYBRID_5M')),
-  -- Instrument fields are integer ticks; instrument mappings remain unavailable until feed contract approval.
+  decision_mode TEXT NOT NULL CHECK (decision_mode = 'ADMIN_WINRATE'),
+  -- Market-reference quotes are intentionally not a game outcome input.
   entry_price_ticks INTEGER CHECK (entry_price_ticks IS NULL OR entry_price_ticks > 0),
   tick_size_ticks INTEGER CHECK (tick_size_ticks IS NULL OR tick_size_ticks > 0),
   pip_size_ticks INTEGER CHECK (pip_size_ticks IS NULL OR pip_size_ticks > 0),
@@ -358,14 +359,13 @@ CREATE TABLE IF NOT EXISTS coin_rounds (
 CREATE INDEX IF NOT EXISTS idx_coin_rounds_user_created ON coin_rounds(user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_coin_rounds_due ON coin_rounds(technical_status, settle_at);
 CREATE INDEX IF NOT EXISTS idx_coin_rounds_batch ON coin_rounds(batch_id, created_at);
-CREATE INDEX IF NOT EXISTS idx_coin_rounds_policy_expiry ON coin_rounds(technical_status, settle_at, policy_version_applied);
+CREATE INDEX IF NOT EXISTS idx_coin_rounds_policy_settlement ON coin_rounds(technical_status, settle_at, policy_version);
 
 -- The opening snapshot can never be rewritten. Expiry policy/outcome fields are populated only by the resolver.
 CREATE TRIGGER IF NOT EXISTS coin_rounds_snapshot_no_change
 BEFORE UPDATE OF user_id, symbol, direction, stake_minor, duration_seconds,
-  accepted_at, settle_at, idempotency_key, reserve_ledger_id, policy_context_at_open,
-  decision_mode, entry_price_ticks, tick_size_ticks, pip_size_ticks,
-  entry_quote_timestamp, entry_quote_source
+  accepted_at, settle_at, idempotency_key, reserve_ledger_id, accepted_outcome,
+  policy_context_at_open, decision_mode
 ON coin_rounds
 BEGIN
   SELECT RAISE(ABORT, 'Accepted Koin round snapshot is immutable');

@@ -4739,7 +4739,7 @@ function memberKoinArenaView(){
  const presets=['250','500','1000','2500'];
  const presetHtml=presets.map(function(amount){return '<button type="button" data-koin-amount="'+amount+'" class="'+(selectedAmount===amount?'is-selected':'')+'" aria-pressed="'+(selectedAmount===amount?'true':'false')+'">'+Number(amount).toLocaleString('id-ID')+' Koin</button>';}).join('');
  const durationOptions=[15,30,45,60,300];
- const durationHtml=durationOptions.map(function(seconds){const selected=selectedDurationSeconds===seconds;const hybridPending=seconds===300;return '<button type="button" data-koin-duration="'+seconds+'" class="'+(selected?'is-selected':'')+'" aria-pressed="'+(selected?'true':'false')+'" '+(hybridPending?'disabled aria-disabled="true" title="Menunggu feed historical tick dan resolver HYBRID_5M"':'')+'>'+({15:'15s',30:'30s',45:'45s',60:'60s',300:'5m'}[seconds])+(hybridPending?' · belum aktif':'')+'</button>';}).join('');
+ const durationHtml=durationOptions.map(function(seconds){const selected=selectedDurationSeconds===seconds;return '<button type="button" data-koin-duration="'+seconds+'" class="'+(selected?'is-selected':'')+'" aria-pressed="'+(selected?'true':'false')+'">'+({15:'15s',30:'30s',45:'45s',60:'60s',300:'5m'}[seconds])+'</button>';}).join('');
  const winrate=policy.enabled?esc(policy.effectiveWinrate)+'%':'Belum aktif';
  const available=coin.available||'—';
  return '<div class="biner-koin-page">'+memberKoinHeader('GAME AREA / TANTANGAN','Arena Tantangan','Pilih grafik referensi, Koin ronde, dan arah tantangan.')+memberKoinNotice()+memberKoinDataNotice()+
@@ -4751,7 +4751,7 @@ function memberKoinArenaView(){
    '<section class="biner-koin-panel"><div class="biner-koin-panel-head"><div><h2>Pengaturan Ronde</h2><p>Ronde aktif menggunakan snapshot policy dari server.</p></div></div>'+
     '<div class="biner-koin-setting-row"><span>Koin Tersedia</span><strong>'+esc(available)+' Koin</strong></div>'+
     '<label>Koin Ronde</label><div class="biner-koin-presets">'+presetHtml+'</div><p class="tiny">Modal ronde: 100.00 sampai 50,000.00 Koin.</p>'+
-    '<label>Durasi Ronde</label><div class="biner-koin-presets biner-koin-duration-options" role="group" aria-label="Durasi ronde">'+durationHtml+'</div><p class="tiny">15–60 detik: ADMIN_WINRATE. Durasi 5 menit memakai HYBRID_5M dan menunggu validasi feed.</p>'+
+    '<label>Durasi Ronde</label><div class="biner-koin-presets biner-koin-duration-options" role="group" aria-label="Durasi ronde">'+durationHtml+'</div><p class="tiny">Semua durasi memakai ADMIN_WINRATE. Grafik hanya referensi visual, bukan penentu hasil.</p>'+
     '<div class="biner-koin-setting-row"><span>Winrate Efektif</span><strong>'+winrate+'</strong></div>'+
     '<p class="tiny">'+(policy.enabled?'Sumber policy: '+esc(policy.source||'GLOBAL')+'.':'Winrate Global belum aktif. Ronde baru belum dapat dibuat.')+'</p>'+
     '<button type="button" class="biner-koin-preview-button" data-koin-preview>PERIKSA RONDE</button>'+
@@ -4769,7 +4769,7 @@ function memberKoinModalHtml(kind){
  const available=Number(String(state.koinSummary?.available||'0').replace(',','.'));
  const stake=Number(state.koinSelectedAmount||0);
  const canStart=false;
- const reason=!policy.enabled?'Winrate Global belum aktif.':'Ronde baru ditahan sampai resolver policy saat expiry, recovery, dan house ledger lulus Gate 0.';
+ const reason=!policy.enabled?'Winrate Global belum aktif.':'Ronde baru ditahan sampai snapshot policy saat ronde diterima, settlement house ledger, dan recovery lulus Gate 0.';
  const content=preview?
   '<div class="biner-koin-modal-grid"><div><small>Grafik Referensi</small><strong>'+esc(selectedAsset)+'</strong></div><div><small>Arah</small><strong>'+direction+'</strong></div><div><small>Modal Ronde</small><strong>'+esc(selectedAmount)+'</strong></div><div><small>Durasi</small><strong>'+esc(koinDurationLabel(state.koinSelectedDurationSeconds||60))+'</strong></div><div><small>Winrate Efektif</small><strong>'+(policy.enabled?esc(policy.effectiveWinrate)+'% · '+esc(policy.source||'GLOBAL'):'Belum aktif')+'</strong></div><div><small>Koin Tersedia</small><strong>'+esc(state.koinSummary?.available||'—')+'</strong></div></div><p>Server menentukan hasil ronde berdasarkan snapshot Winrate yang aktif. Grafik hanya label referensi.</p><p>Ketika tombol mulai digunakan, server akan mengunci modal Koin sebagai reservasi. Hasil tidak ditampilkan sampai waktu settlement selesai.</p>'+(reason?'<p class="tiny" role="status">'+esc(reason)+'</p>':'')
   :'<label class="biner-koin-asset-search">Cari grafik<input type="search" data-koin-asset-search placeholder="Cari BTC/USDT, ETH/USDT..." autocomplete="off"></label><p class="biner-koin-asset-empty" data-koin-asset-empty hidden>Grafik tidak ditemukan.</p><div class="biner-koin-asset-list">'+['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'].map(function(symbol){const active=String(state.koinSelectedAsset||'')===symbol;return '<button type="button" class="biner-koin-asset-option'+(active?' is-selected':'')+'" data-koin-asset-select="'+symbol+'" aria-pressed="'+(active?'true':'false')+'"><span><b>'+symbol+'</b><small>Grafik referensi</small></span><em>'+(active?'Dipilih':'Pilih')+'</em></button>';}).join('')+'</div><p>Grafik tidak menentukan outcome atau settlement ronde.</p>';

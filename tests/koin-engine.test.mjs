@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFile } from 'node:fs/promises';
 import { webcrypto } from 'node:crypto';
 import {
   calculateWinProfitMinor,
@@ -215,14 +216,11 @@ test('Round creation fails closed after validating the authorized durations and 
     headers: { 'Content-Type': 'application/json', 'Idempotency-Key': 'round-terms-0001' },
     body: JSON.stringify({ symbol: 'BTC/USDT', direction: 'NAIK', durationSeconds, stakeKoin })
   });
-  for (const durationSeconds of [15, 30, 45, 60]) {
+  for (const durationSeconds of [15, 30, 45, 60, 300]) {
     const response = await handleKoinApi(makeRequest(durationSeconds), { DB: noDb }, actor);
     assert.equal(response.status, 503);
     assert.equal((await response.json()).error.code, 'ROUND_ENGINE_NOT_READY');
   }
-  const hybrid = await handleKoinApi(makeRequest(300), { DB: noDb }, actor);
-  assert.equal(hybrid.status, 503);
-  assert.equal((await hybrid.json()).error.code, 'HYBRID_5M_FEED_NOT_READY');
   const tooSmall = await handleKoinApi(makeRequest(60, '99.99'), { DB: noDb }, actor);
   assert.equal(tooSmall.status, 400);
   assert.equal((await tooSmall.json()).error.code, 'STAKE_OUT_OF_RANGE');
@@ -538,35 +536,43 @@ test('Member and Admin Koin APIs enforce their own portal roles', async () => {
   assert.equal(adminDenied.status, 403);
 });
 
-test('Member round API hides policy and outcome until terminal expiry resolution', async () => {
+test('Member round API discloses accepted policy snapshot but hides outcome until settlement', async () => {
   const rows = [
     {
       id: 'round-active-0001', user_id: 'member-a', symbol: 'BTC/USDT', direction: 'NAIK',
       stake_minor: 10000, duration_seconds: 15, accepted_at: '2026-12-12T00:00:00.000Z',
       settle_at: '2026-12-12T00:00:15.000Z', technical_status: 'ACTIVE', outcome: null,
-      effective_winrate_bps: null, policy_scope_applied: null, policy_target_bps_applied: null,
-      policy_mode_applied: null, batch_id: null, profit_minor: 0, total_return_minor: 0
+      accepted_outcome: 'MENANG', policy_scope: 'GLOBAL', effective_winrate_bps: 6400,
+      policy_version: 4, global_policy_version: 4, user_policy_version: null,
+      distribution_mode: 'PROBABILITY', batch_id: null, profit_minor: 0, total_return_minor: 0
     },
     {
       id: 'round-pending-0001', user_id: 'member-a', symbol: 'ETH/USDT', direction: 'TURUN',
       stake_minor: 10000, duration_seconds: 30, accepted_at: '2026-12-12T00:01:00.000Z',
       settle_at: '2026-12-12T00:01:30.000Z', technical_status: 'PENDING_SETTLEMENT', outcome: null,
-      effective_winrate_bps: null, policy_scope_applied: null, policy_target_bps_applied: null,
-      policy_mode_applied: null, batch_id: null, profit_minor: 0, total_return_minor: 0
+      accepted_outcome: 'KALAH', policy_scope: 'PER_USER', effective_winrate_bps: 7200,
+      policy_version: 2, global_policy_version: 4, user_policy_version: 2,
+      distribution_mode: 'BATCH_QUOTA', batch_id: 'batch-member-a-01',
+      profit_minor: 0, total_return_minor: 0
     },
     {
       id: 'round-settled-0001', user_id: 'member-a', symbol: 'BTC/USDT', direction: 'NAIK',
       stake_minor: 10000, duration_seconds: 60, accepted_at: '2026-12-12T00:02:00.000Z',
       settle_at: '2026-12-12T00:03:00.000Z', technical_status: 'SETTLED', outcome: 'MENANG',
-      policy_scope_applied: 'PER_USER', policy_target_bps_applied: 7000,
-      policy_mode_applied: 'PROBABILITY', batch_id: null, win_factor_hundredths: 90,
+      accepted_outcome: 'MENANG', policy_scope: 'PER_USER', effective_winrate_bps: 7000,
+      policy_version: 2, global_policy_version: 4, user_policy_version: 2,
+      distribution_mode: 'PROBABILITY', batch_id: null, win_factor_hundredths: 90,
       profit_minor: 9000, total_return_minor: 19000, settled_at: '2026-12-12T00:03:00.100Z'
     },
     {
       id: 'round-void-0001', user_id: 'member-a', symbol: 'BTC/USDT', direction: 'TURUN',
       stake_minor: 10000, duration_seconds: 300, accepted_at: '2026-12-12T00:04:00.000Z',
       settle_at: '2026-12-12T00:09:00.000Z', technical_status: 'VOID_REFUNDED', outcome: null,
-      profit_minor: 0, total_return_minor: 0, resolver_reason: 'EXPIRY_QUOTE_STALE_OR_INVALID',
+      accepted_outcome: 'MENANG', policy_scope: 'GLOBAL', effective_winrate_bps: 6400,
+      policy_version: 4, global_policy_version: 4, user_policy_version: null,
+      distribution_mode: 'PROBABILITY', batch_id: null,
+      profit_minor: 0, total_return_minor: 0,
+      resolver_reason: 'TECHNICAL_RECONCILIATION_REFUND',
       settled_at: '2026-12-12T00:09:00.100Z'
     }
   ];
@@ -595,23 +601,26 @@ test('Member round API hides policy and outcome until terminal expiry resolution
   const settled = body.rounds.find(round => round.id === 'round-settled-0001');
   const voided = body.rounds.find(round => round.id === 'round-void-0001');
 
-  for (const round of [active, pending]) {
-    assert.equal(round.outcome, undefined);
-    assert.equal(round.effectiveWinrate, undefined);
-    assert.equal(round.policyScope, undefined);
-    assert.equal(round.distributionMode, undefined);
-  }
-  assert.equal(settled.outcome, 'MENANG');
+  assert.equal(active.policyScope, 'GLOBAL');
+  assert.equal(active.effectiveWinrate, '64');
+  assert.equal(active.distributionMode, 'PROBABILITY');
+  assert.equal(active.globalPolicyVersion, 4);
+  assert.equal(active.outcome, undefined);
+  assert.equal(pending.policyScope, 'PER_USER');
+  assert.equal(pending.effectiveWinrate, '72');
+  assert.equal(pending.userPolicyVersion, 2);
+  assert.equal(pending.distributionMode, 'BATCH_QUOTA');
+  assert.equal(pending.outcome, undefined);
   assert.equal(settled.policyScope, 'PER_USER');
   assert.equal(settled.effectiveWinrate, '70');
+  assert.equal(settled.outcome, 'MENANG');
   assert.equal(settled.winFactor, '0.90');
   assert.equal(settled.totalReturnKoin, '190.00');
   assert.equal(voided.technicalStatus, 'VOID_REFUNDED');
   assert.equal(voided.outcome, undefined);
   assert.equal(voided.refundedKoin, '100.00');
-  assert.equal(voided.resolverReason, 'EXPIRY_QUOTE_STALE_OR_INVALID');
+  assert.equal(voided.resolverReason, 'TECHNICAL_RECONCILIATION_REFUND');
 });
-
 test('Member summary uses only the authenticated account and integer minor units', async () => {
   const db = {
     prepare(sql) {
@@ -639,3 +648,19 @@ test('Member summary uses only the authenticated account and integer minor units
     updatedAt: '2026-12-11T12:00:00.000Z'
   });
 });
+
+test('D1 schema and runtime share the acceptance snapshot contract', async () => {
+  const [migration, source] = await Promise.all([
+    readFile(new URL('../migrations/0023_koin_engine.sql', import.meta.url), 'utf8'),
+    readFile(new URL('../src/koin-engine.js', import.meta.url), 'utf8')
+  ]);
+  assert.match(migration, /accepted_outcome TEXT NOT NULL CHECK \(accepted_outcome IN \('MENANG','KALAH'\)\)/);
+  assert.match(migration, /decision_mode TEXT NOT NULL CHECK \(decision_mode = 'ADMIN_WINRATE'\)/);
+  assert.match(migration, /BEFORE UPDATE OF user_id, symbol, direction, stake_minor, duration_seconds,[\s\S]*accepted_outcome/);
+  assert.match(source, /INSERT INTO coin_rounds\([\s\S]*accepted_outcome[\s\S]*decision_mode,policy_context_at_open/);
+  assert.match(source, /'ACTIVE',NULL,[\s\S]*'ADMIN_WINRATE',\?/);
+  assert.match(source, /UPDATE coin_rounds SET technical_status='PENDING_SETTLEMENT'/);
+  assert.match(source, /INSERT INTO coin_house_ledger/);
+  assert.match(source, /UPDATE coin_rounds SET technical_status='SETTLED',outcome=accepted_outcome/);
+});
+

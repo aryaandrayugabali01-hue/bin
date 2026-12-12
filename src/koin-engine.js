@@ -1,10 +1,12 @@
 import {
   normalizeKoinRoundDurationSeconds,
+  planHouseCounterPosting,
+  resolveAdminWinrateRound,
   validateKoinStakeMinor
 } from './koin-round-rules.js';
 
 const MAX_MINOR = Number.MAX_SAFE_INTEGER;
-// Keep round creation fail-closed until expiry-time policy, Hybrid 5m feed and balanced settlement are integrated.
+// Keep round creation fail-closed until acceptance snapshot, reservation, balanced settlement and recovery are verified.
 const KOIN_ROUND_ENGINE_READY = false;
 const IDEMPOTENCY_TTL_MS = 5 * 60 * 1000;
 
@@ -387,11 +389,8 @@ async function createRound(env, user, request) {
   } catch (error) {
     return apiFail(error.message, error.status || 400, error.code || 'INVALID_ROUND_TERMS');
   }
-  if (durationSeconds === 300) {
-    return apiFail('Mode HYBRID_5M belum aktif sebelum feed historical tick dan bukti expiry tervalidasi.', 503, 'HYBRID_5M_FEED_NOT_READY');
-  }
   if (!KOIN_ROUND_ENGINE_READY) {
-    return apiFail('Ronde baru belum aktif sampai resolver policy saat expiry, recovery, dan settlement house ledger lulus Gate 0.', 503, 'ROUND_ENGINE_NOT_READY');
+    return apiFail('Ronde baru belum aktif sampai snapshot Admin Winrate saat ronde diterima, reservation, settlement house ledger, dan recovery lulus Gate 0.', 503, 'ROUND_ENGINE_NOT_READY');
   }
   const operation = 'koin-round-create';
   const payload = { symbol, direction, stakeMinor, durationSeconds };
@@ -443,8 +442,13 @@ async function createRound(env, user, request) {
   let isWin;
 
   if (policy.mode === 'PROBABILITY') {
-    outcomeTicket = randomBelow(10000);
-    isWin = outcomeTicket < policy.targetBps;
+    const resolved = resolveAdminWinrateRound({
+      targetBps: policy.targetBps,
+      ticket: randomBelow(10000),
+      policySnapshotAtAcceptance: true
+    });
+    outcomeTicket = resolved.outcomeTicket;
+    isWin = resolved.outcome === 'MENANG';
   } else {
     const batchSize = Number(policy.batchSize);
     if (!Number.isInteger(batchSize) || batchSize < 1 || batchSize > 10000) {
@@ -570,13 +574,30 @@ async function createRound(env, user, request) {
       addGuard();
     }
 
+    const acceptedOutcome = isWin ? 'MENANG' : 'KALAH';
+    const decisionMode = 'ADMIN_WINRATE';
+    const policyContextAtOpen = JSON.stringify({
+      scope: stream.scope,
+      targetUserId: stream.targetUserId,
+      effectiveWinrateBps: policy.targetBps,
+      policyVersion,
+      globalPolicyVersion: stream.globalVersion,
+      userPolicyVersion: stream.userVersion,
+      distributionMode: policy.mode,
+      batchId,
+      effectiveAt,
+      acceptedAt,
+      outcomeTicket,
+      acceptedOutcome
+    });
     statements.push(env.DB.prepare(
-      "INSERT INTO coin_rounds(id,user_id,symbol,direction,stake_minor,duration_seconds,accepted_at,settle_at,technical_status,outcome,win_factor_hundredths,profit_minor,total_return_minor,policy_scope,effective_winrate_bps,policy_version,global_policy_version,user_policy_version,distribution_mode,batch_id,policy_effective_at,outcome_ticket,idempotency_key,reserve_ledger_id) VALUES(?,?,?,?,?,?,?,?,'ACTIVE',?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
+      "INSERT INTO coin_rounds(id,user_id,symbol,direction,stake_minor,duration_seconds,accepted_at,settle_at,technical_status,outcome,accepted_outcome,win_factor_hundredths,profit_minor,total_return_minor,policy_scope,effective_winrate_bps,policy_version,global_policy_version,user_policy_version,distribution_mode,batch_id,policy_effective_at,outcome_ticket,idempotency_key,reserve_ledger_id,decision_mode,policy_context_at_open) VALUES(?,?,?,?,?,?,?,?,'ACTIVE',NULL,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'ADMIN_WINRATE',?)"
     ).bind(
       roundId, user.id, symbol, direction, stakeMinor, durationSeconds, acceptedAt, settleAt,
-      isWin ? 'MENANG' : 'KALAH', factorHundredths, profitMinor, totalReturnMinor,
+      acceptedOutcome, factorHundredths, profitMinor, totalReturnMinor,
       stream.scope, policy.targetBps, policyVersion, stream.globalVersion, stream.userVersion,
-      policy.mode, batchId, effectiveAt, outcomeTicket, ticket.key, reserveLedgerId
+      policy.mode, batchId, effectiveAt, outcomeTicket, ticket.key, reserveLedgerId,
+      policyContextAtOpen
     ));
     addGuard();
     statements.push(env.DB.prepare(
@@ -613,15 +634,19 @@ function roundToApi(row) {
     settledAt: row.settled_at || null
   };
 
-  // Do not expose an opening-time policy as though it were the policy actually applied.
-  // Applied policy and game outcome become visible only after expiry resolution is terminal.
+  // Disclose the immutable acceptance snapshot during the round.
+  // Only the terminal game result and payout remain hidden until settlement.
+  if (row.policy_scope) result.policyScope = row.policy_scope;
+  if (row.effective_winrate_bps != null) {
+    result.effectiveWinrate = formatPercent(Number(row.effective_winrate_bps));
+  }
+  if (row.distribution_mode) result.distributionMode = row.distribution_mode;
+  if (row.policy_version != null) result.policyVersion = Number(row.policy_version);
+  if (row.global_policy_version != null) result.globalPolicyVersion = Number(row.global_policy_version);
+  if (row.user_policy_version != null) result.userPolicyVersion = Number(row.user_policy_version);
+  if (row.batch_id) result.batchId = row.batch_id;
+
   if (row.technical_status === 'SETTLED') {
-    if (row.policy_scope_applied) result.policyScope = row.policy_scope_applied;
-    if (row.policy_target_bps_applied != null) {
-      result.effectiveWinrate = formatPercent(Number(row.policy_target_bps_applied));
-    }
-    if (row.policy_mode_applied) result.distributionMode = row.policy_mode_applied;
-    result.batchId = row.batch_id || null;
     result.outcome = row.outcome;
     result.winFactor = row.win_factor_hundredths == null
       ? null
@@ -633,7 +658,6 @@ function roundToApi(row) {
     result.refundedKoin = formatKoin(stakeMinor);
     if (row.resolver_reason) result.resolverReason = row.resolver_reason;
   }
-
   return result;
 }
 
@@ -662,6 +686,7 @@ async function markRoundReconciliation(env, round, detail) {
 async function settleRound(env, roundId, now = new Date().toISOString()) {
   const round = await env.DB.prepare('SELECT * FROM coin_rounds WHERE id=? LIMIT 1').bind(roundId).first();
   if (!round || round.technical_status !== 'ACTIVE' || round.settle_at > now) return;
+
   const account = await env.DB.prepare(
     'SELECT available_minor,reserved_minor FROM coin_accounts WHERE user_id=? LIMIT 1'
   ).bind(round.user_id).first();
@@ -673,50 +698,111 @@ async function settleRound(env, roundId, now = new Date().toISOString()) {
     await markRoundReconciliation(env, round, 'RESERVATION_MISMATCH');
     return;
   }
-  const won = round.outcome === 'MENANG';
+  if (!['MENANG','KALAH'].includes(round.accepted_outcome)) {
+    await markRoundReconciliation(env, round, 'ACCEPTED_OUTCOME_MISSING_OR_INVALID');
+    return;
+  }
+
+  const outcome = round.accepted_outcome;
+  const won = outcome === 'MENANG';
+  const profitMinor = Number(round.profit_minor);
   const creditMinor = won ? Number(round.total_return_minor) : 0;
-  if (!Number.isSafeInteger(creditMinor) || creditMinor < 0 || availableBefore + creditMinor + reservedBefore - stake > MAX_MINOR) {
+  let housePosting;
+  try {
+    housePosting = planHouseCounterPosting({
+      outcome,
+      stakeMinor: stake,
+      profitMinor,
+      totalReturnMinor: Number(round.total_return_minor)
+    });
+  } catch {
+    await markRoundReconciliation(env, round, 'HOUSE_COUNTER_POSTING_INVALID');
+    return;
+  }
+  if (housePosting.houseDeltaMinor + housePosting.memberNetDeltaMinor !== 0) {
+    await markRoundReconciliation(env, round, 'HOUSE_COUNTER_POSTING_UNBALANCED');
+    return;
+  }
+  if (!Number.isSafeInteger(creditMinor) || creditMinor < 0 ||
+      availableBefore + creditMinor + reservedBefore - stake > MAX_MINOR) {
     await markRoundReconciliation(env, round, 'SETTLEMENT_BALANCE_LIMIT');
     return;
   }
+
   const availableDelta = creditMinor;
   const reservedDelta = -stake;
   const ledgerId = makeId();
+  const houseLedgerId = makeId();
   const ledgerKey = 'round-settle:' + round.id;
+  const houseLedgerKey = 'house-round-settle:' + round.id;
   const settledAt = now;
   const eventType = won ? 'ROUND_WIN_SETTLEMENT' : 'ROUND_LOSS_SETTLEMENT';
+  const houseReason = won
+    ? 'Counter-entry profit kemenangan ronde ' + round.id
+    : 'Counter-entry modal kalah ronde ' + round.id;
+  const signedHouseDelta = (housePosting.houseDeltaMinor < 0 ? '-' : '') +
+    formatKoin(Math.abs(housePosting.houseDeltaMinor));
   const audit = auditMetadata({
-    roundId: round.id, userId: round.user_id, outcome: round.outcome,
+    roundId: round.id, userId: round.user_id, outcome,
     stakeKoin: formatKoin(stake),
     winFactor: round.win_factor_hundredths == null ? null : '0.' + String(round.win_factor_hundredths).padStart(2, '0'),
-    profitKoin: formatKoin(Number(round.profit_minor)),
+    profitKoin: formatKoin(profitMinor),
     totalReturnKoin: formatKoin(Number(round.total_return_minor)),
-    policyScope: round.policy_scope, globalPolicyVersion: Number(round.global_policy_version),
-    userPolicyVersion: round.user_policy_version == null ? null : Number(round.user_policy_version)
+    policyScope: round.policy_scope,
+    effectiveWinrateBps: Number(round.effective_winrate_bps),
+    policyVersion: Number(round.policy_version),
+    globalPolicyVersion: Number(round.global_policy_version),
+    userPolicyVersion: round.user_policy_version == null ? null : Number(round.user_policy_version),
+    distributionMode: round.distribution_mode,
+    batchId: round.batch_id || null,
+    memberLedgerId: ledgerId,
+    houseLedgerId,
+    houseDeltaKoin: signedHouseDelta
   });
-  const guardIds = [makeId(), makeId(), makeId(), makeId()];
+  const guardIds = Array.from({ length: 6 }, () => makeId());
+
   try {
     const batch = await env.DB.batch([
       env.DB.prepare(
-        "UPDATE coin_accounts SET available_minor=available_minor+?,reserved_minor=reserved_minor-?,updated_at=? WHERE user_id=? AND reserved_minor>=? AND available_minor=? AND reserved_minor=? AND EXISTS(SELECT 1 FROM coin_rounds WHERE id=? AND technical_status='ACTIVE' AND settle_at<=?)"
-      ).bind(creditMinor, stake, settledAt, round.user_id, stake, availableBefore, reservedBefore, round.id, settledAt),
+        "UPDATE coin_rounds SET technical_status='PENDING_SETTLEMENT' WHERE id=? AND technical_status='ACTIVE' AND settle_at<=?"
+      ).bind(round.id, settledAt),
       assertLastChange(env, guardIds[0]),
       env.DB.prepare(
-        "INSERT INTO coin_ledger(id,user_id,event_type,available_delta_minor,reserved_delta_minor,available_after_minor,reserved_after_minor,reference_type,reference_id,actor_user_id,actor_role,reason,idempotency_key) SELECT ?,?,?,?, ?,available_minor,reserved_minor,'ROUND',?,NULL,'system',?,? FROM coin_accounts WHERE user_id=? AND changes()=1"
-      ).bind(ledgerId, round.user_id, eventType, availableDelta, reservedDelta, round.id, 'Ronde ' + round.outcome + ' diselesaikan.', ledgerKey, round.user_id),
+        "UPDATE coin_accounts SET available_minor=available_minor+?,reserved_minor=reserved_minor-?,updated_at=? WHERE user_id=? AND reserved_minor>=? AND available_minor=? AND reserved_minor=? AND EXISTS(SELECT 1 FROM coin_rounds WHERE id=? AND technical_status='PENDING_SETTLEMENT' AND settle_at<=?)"
+      ).bind(creditMinor, stake, settledAt, round.user_id, stake, availableBefore, reservedBefore, round.id, settledAt),
       assertLastChange(env, guardIds[1]),
       env.DB.prepare(
-        "UPDATE coin_rounds SET technical_status='SETTLED',settlement_ledger_id=?,settled_at=? WHERE id=? AND user_id=? AND technical_status='ACTIVE' AND settle_at<=? AND EXISTS(SELECT 1 FROM coin_ledger WHERE id=? AND event_type=?)"
-      ).bind(ledgerId, settledAt, round.id, round.user_id, settledAt, ledgerId, eventType),
+        "INSERT INTO coin_ledger(id,user_id,event_type,available_delta_minor,reserved_delta_minor,available_after_minor,reserved_after_minor,reference_type,reference_id,actor_user_id,actor_role,reason,idempotency_key) SELECT ?,?,?,?, ?,available_minor,reserved_minor,'ROUND',?,NULL,'system',?,? FROM coin_accounts WHERE user_id=? AND changes()=1"
+      ).bind(ledgerId, round.user_id, eventType, availableDelta, reservedDelta, round.id, 'Ronde ' + outcome + ' diselesaikan.', ledgerKey, round.user_id),
       assertLastChange(env, guardIds[2]),
+      env.DB.prepare(
+        "INSERT INTO coin_house_ledger(id,event_type,member_user_id,member_ledger_id,reference_type,reference_id,house_delta_minor,actor_user_id,actor_role,reason,idempotency_key) SELECT ?,?,?,?,'ROUND',?,?,NULL,'system',?,? FROM coin_ledger WHERE id=? AND user_id=? AND reference_type='ROUND' AND reference_id=? AND event_type=?"
+      ).bind(
+        houseLedgerId, housePosting.eventType, round.user_id, ledgerId,
+        round.id, housePosting.houseDeltaMinor, houseReason, houseLedgerKey,
+        ledgerId, round.user_id, round.id, eventType
+      ),
+      assertLastChange(env, guardIds[3]),
+      env.DB.prepare(
+        "UPDATE coin_rounds SET technical_status='SETTLED',outcome=accepted_outcome,policy_scope_applied=?,policy_target_bps_applied=?,policy_version_applied=?,global_policy_version_applied=?,user_policy_version_applied=?,policy_mode_applied=?,resolver_version='ADMIN_WINRATE_ACCEPTANCE_V1',resolver_reason='ACCEPTANCE_POLICY_SNAPSHOT',resolved_at=?,settlement_ledger_id=?,settled_at=? WHERE id=? AND user_id=? AND technical_status='PENDING_SETTLEMENT' AND settle_at<=? AND EXISTS(SELECT 1 FROM coin_ledger WHERE id=? AND event_type=? AND user_id=? AND reference_id=?) AND EXISTS(SELECT 1 FROM coin_house_ledger WHERE id=? AND member_ledger_id=? AND event_type=? AND reference_type='ROUND' AND reference_id=?)"
+      ).bind(
+        round.policy_scope, round.effective_winrate_bps, round.policy_version,
+        round.global_policy_version, round.user_policy_version, round.distribution_mode,
+        settledAt, ledgerId, settledAt, round.id, round.user_id, settledAt,
+        ledgerId, eventType, round.user_id, round.id,
+        houseLedgerId, ledgerId, housePosting.eventType, round.id
+      ),
+      assertLastChange(env, guardIds[4]),
       env.DB.prepare(
         "INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) VALUES(?,NULL,?,'COIN_ROUND',?,?)"
       ).bind(makeId(), 'KOIN_ROUND_SETTLED', round.id, audit),
-      assertLastChange(env, guardIds[3]),
-      env.DB.prepare('DELETE FROM coin_txn_assertions WHERE id IN (?,?,?,?)').bind(...guardIds)
+      assertLastChange(env, guardIds[5]),
+      env.DB.prepare('DELETE FROM coin_txn_assertions WHERE id IN (?,?,?,?,?,?)').bind(...guardIds)
     ]);
     if (batch.some(item => !(item?.meta?.changes > 0))) {
-      throw Object.assign(new Error('Settlement tidak tersimpan atomik.'), { status: 409, code: 'ROUND_SETTLEMENT_CONFLICT' });
+      throw Object.assign(new Error('Settlement dan house counter-entry tidak tersimpan atomik.'), {
+        status: 409, code: 'ROUND_SETTLEMENT_CONFLICT'
+      });
     }
     return;
   } catch (error) {
@@ -727,7 +813,7 @@ async function settleRound(env, roundId, now = new Date().toISOString()) {
 }
 
 async function settleDueRounds(env, { userId = null, limit = 100, now = new Date().toISOString() } = {}) {
-  // Do not run the opening-time outcome engine. Round processing stays disabled until the expiry resolver and balanced journal are wired.
+  // Keep processing disabled until the accepted snapshot, reservation, paired house ledger and recovery flow are verified.
   if (!KOIN_ROUND_ENGINE_READY) return 0;
   const safeLimit = Math.min(100, Math.max(1, Math.trunc(Number(limit) || 100)));
   const query = userId

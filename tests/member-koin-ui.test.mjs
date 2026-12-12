@@ -57,14 +57,15 @@ test('Arena shows approved duration choices and keeps round start fail-closed un
   assert.match(arena,/const durationOptions=\[15,30,45,60,300\]/);
   assert.match(arena,/data-koin-duration=/);
   assert.match(arena,/selectedDurationSeconds===seconds/);
-  assert.match(arena,/HYBRID_5M/);
+  assert.doesNotMatch(arena,/HYBRID_5M|hybridPending/);
+  assert.match(arena,/Semua durasi memakai ADMIN_WINRATE/);
   assert.match(arena,/100\.00 sampai 50,000\.00 Koin/);
   assert.match(modal,/role="dialog" aria-modal="true"/);
   assert.match(modal,/data-koin-asset-search/);
   assert.match(modal,/BTC\/USDT/);
   assert.match(modal,/Konfirmasi &amp; Mulai Ronde/);
   assert.match(modal,/const canStart=false/);
-  assert.match(modal,/resolver policy saat expiry/);
+  assert.match(modal,/snapshot policy saat ronde diterima/);
   assert.match(modal,/disabled/);
   assert.match(ui,/data-koin-modal-close/);
   assert.match(ui,/if\(b\.hasAttribute\('data-koin-round-confirm'\)\)\{toast\('Ronde baru masih ditahan/);
