@@ -1886,3 +1886,14 @@ All commits above are documentation-only on `audit/gate0-v11`; no source, tests,
 - **Remaining blocker:** PR #40 is not merged; production main/Worker retain both defects. Owner secret bindings and authorized Owner credential/bootstrap issuer remain BELUM DIKETAHUI. Koin tables/APIs/A/B isolation absent. Local restore is not remote D1 restore.
 - **Change statement:** no public/auth source, main source, production Worker, D1, balance, ledger, round, settlement, user, session or secret changed; no deploy or migration.
 - **Next exact task:** `G0-API-ROUTE-CONTRACT-027` — finish the current-main Admin/Owner endpoint response/error/validation inventory (Owner wallets/activity/admins/system/audit; Admin trades/settlement/users/deposits/withdrawals/positions/invites/audit) and mark unsupported rate/retry/consumer behavior BELUM DIKETAHUI. Keep PR #40 unmerged until release authority and Owner readiness are evidenced.
+
+
+## Run 24 supplemental — fresh production D1 catalog — 2026-12-12T12:31:08+07:00
+
+- **Task ID:** `G0-DB-BASELINE-024`.
+- **Resource:** existing production `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; Worker binding `DB` confirmed by the fresh architecture diagram.
+- **Read-only SQL:** `sqlite_master` returned 20 table objects (19 application + internal `_cf_KV`); `d1_migrations` count remains 22.
+- **Result:** no Koin balance/ledger/round/policy/batch/Admin Winrate schema exists in the current production database. No schema change is present since the prior snapshot.
+- **Safety:** both queries were SELECT-only; schema rowsRead=102, rowsWritten=0; migration rowsRead=22, rowsWritten=0; `changed_db=false`. No DDL/DML, migration, restore or write.
+- **Files updated:** `docs/gate0/DATABASE_LEDGER_MAP.md` and this progress ledger.
+- **Next exact task:** `G0-API-ROUTE-CONTRACT-027` — complete the current-main Admin/Owner endpoint response/error/validation inventory; then continue remaining public baseline, full A/B isolation, market, outcome, rollback and decision-matrix blockers.
