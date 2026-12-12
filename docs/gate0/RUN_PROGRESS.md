@@ -2025,3 +2025,15 @@ NaN
 - Full-frame comparison was blocked by incomplete binary retrieval: repository reader returned 17,859 decoded bytes for current JPEG versus 132,098 in the manifest. This truncated artifact is not interpreted as a production visual defect.
 - No pixel-diff/SSIM claim. Public baseline remains PARTIAL; no page/auth/Worker/D1 change.
 - **Next exact task:** `G0-API-EXTERNAL-CONSUMERS-033` — inventory API URL references and external consumer origins from the existing repository/workflows, then reconcile with CORS allowlist and preflight behavior.
+
+
+## Run 30 — G0-API-EXTERNAL-CONSUMERS-033 CORS/external consumer inventory — 2026-12-12T14:42:00+07:00
+
+- **Task ID:** `G0-API-EXTERNAL-CONSUMERS-033`.
+- Inspected `src/index.js`, `src/ui.js`, `src/market-data.js`, `wrangler.jsonc`, root README, Google OAuth/Dipay integration docs, and deploy workflow. Browser client uses relative API paths with cookies; CSP `connect-src 'self'`; MOU iframe message bridge enforces same origin.
+- No CORS allowlist or OPTIONS handler exists. CORS_HEADERS only includes security headers. Documented inbound server-side callbacks are Google OAuth and Dipay; external market providers are outbound Worker fetches. Workers.dev is a documented alternate host; no other external browser consumer is declared in repo. Outside-repo consumers remain BELUM DIKETAHUI.
+- Candidate CI #553 read-only OPTIONS probe: HTTP 403, no ACAO/Allow-Methods/Allow-Headers, Cloudflare Ray `a68b1239ffaf97a5-PDX`. Edge response; not attributed to Worker route.
+- **Deliverable:** `evidence/external-consumer-cors-audit-20261212.md`.
+- **Production impact:** none; no CORS change or API mutation.
+- **Gate 0:** NO-GO.
+- **Next exact task:** `G0-DB-RECOVERY-034` — verify existing D1 export/restore evidence, Worker version rollback procedure, and retention/backup availability without executing any production restore or mutation.
