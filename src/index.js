@@ -7,6 +7,7 @@ import { STATIC_ASSETS_CORE } from './static-assets-core.js';
 import { STATIC_ASSETS_EXTRA } from './static-assets-extra.js';
 import { STATIC_ASSETS_BRAND } from './static-assets-brand.js';
 import { handleKoinApi, runKoinSettlementSweep } from './koin-engine.js';
+export { KoinRoundAlarm } from './koin-round-alarm.js';
 
 const ASSETS = ['USDT', 'IDR', 'BTC', 'ETH', 'HT', 'TEST'];
 const LEVERAGE_OPTIONS = Object.freeze([5, 10, 20, 40, 80, 160]);
