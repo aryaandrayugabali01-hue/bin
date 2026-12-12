@@ -233,3 +233,14 @@ The 38-URL Browser Rendering evidence file `evidence/public/public-v65-smoke.jso
 - PR #38 is currently fail-closed and draft; no Koin round is enabled or deployed. The presence of this code in a candidate branch is a conformance blocker, not production behavior.
 - Existing legacy provider map and PAXG-as-Gold proxy remain unsuitable evidence for direct `XAU/USD` and `EUR/USD` reference contracts. Provider mapping, timestamps, stale threshold, refresh and fallback for all final symbols/timeframes remain incomplete for the Koin visual-only surface.
 - No new market request, production mutation or screenshot capture was performed in this run.
+
+
+## Run 47 — G0-MARKET-REFERENCE-047 current-main symbol/timeframe conformance
+
+- Exact authoritative ZIP reopened and verified: SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; ZIP integrity PASS; manifest 64/64 files and root README hash verified.
+- Current main source blobs inspected: market-data.js `d6913319fcdf4268022f8ef6cee02b157f24fc43`, index.js `3404333204784e93bfa5aaba4bcc00dd12041dae`, ui.js `69928dc7dc539207d15e0422b90d11c15574256d0`.
+- Verified the Koin Arena still displays static symbol/timeframe labels and does not fetch Koin market data. Legacy Worker supports BTC/ETH via exchange-specific pairs, GOLD via PAXG proxy, but not direct XAU/USD or EUR/USD; 30m is absent.
+- Existing tests cover provider fallback, 60s stale cache, PAXG proxy and provider-offline response. No tests cover the final Koin symbols, 30m, or Koin reference freshness states.
+- Evidence: `evidence/market-reference-symbol-timeframe-audit-20261212.md`. Market mapping is source-inventoried; Koin reference contract remains NO-GO.
+- No npm test rerun; no code or production change. Worker/D1/public/auth/data remain unchanged.
+- **Next exact task:** G0-UI-LEGACY-ROUTE-048 — trace all Member navigation entry points and direct API reachability for legacy deposit/withdrawal/exchange/Dipay/trading routes; classify whether any are reachable from the current Koin Member experience and preserve all unverified external-consumer dependencies.
