@@ -278,14 +278,13 @@ test('Admin portal keeps the mobile bottom navigation and vertical hamburger sid
   assert.match(APP_HTML, /\.nx-admin-console \.grid\{display:grid!important;grid-template-columns:minmax\(0,1fr\)!important/);
 });
 
-test('Admin pending summary and live notification polling include open Trade settlements', () => {
-  assert.match(APP_HTML, /pendingDepositCount\+pendingWithdrawalCount\+pendingTradeCount/);
-  assert.match(APP_HTML, /api\('\/api\/admin\/trades'\)/);
-  assert.match(APP_HTML, /tradeResponse\.trades\|\|\[\]/);
-  assert.match(APP_HTML, /Trade · perlu settlement Admin/);
-  assert.match(APP_HTML, /data-admin-panel="trading"[^]*adminTradeSettlementMarkup\(t\.trades\|\|\[\]\)/);
+test('legacy Admin and Owner financial polling is disabled',()=>{
+ const a=APP_HTML.slice(APP_HTML.indexOf('async function pollAdminTransactionNotifications(){'),APP_HTML.indexOf('async function pollOwnerTransactionNotifications(){'));
+ const o=APP_HTML.slice(APP_HTML.indexOf('async function pollOwnerTransactionNotifications(){'),APP_HTML.indexOf('async function pollDipayInvoice()'));
+ assert.match(a,/return;/);assert.match(o,/return;/);
+ assert.doesNotMatch(a,/api\('\/api\/admin\/(overview|deposits|withdrawals|trades)/);
+ assert.doesNotMatch(o,/api\('\/api\/owner\/(activity|wallets|deposits|withdrawals)/);
 });
-
 test('Admin Trade settlement form remains connected to the idempotent settlement API', () => {
   assert.ok(APP_HTML.includes("id=\"admin-trade-settle-\'+esc(x.id)+'-form\""));
   assert.match(APP_HTML, /f\.id\.startsWith\('admin-trade-settle-'\)/);
@@ -294,32 +293,15 @@ test('Admin Trade settlement form remains connected to the idempotent settlement
   assert.match(worker, /TRADE_SETTLED/);
 });
 
-test('Admin restores the mobile bottom navigation and exposes focused primary and secondary portal menus', () => {
-  assert.match(APP_HTML, /class="nx-admin-bottom"/);
-  for (const tab of ['dashboard','users','settlement-monitor','winrate']) {
-    assert.ok(APP_HTML.includes('data-admin-tab="'+tab+'"'));
-  }
-  for (const tab of ['deposits','withdrawals','trading','contract-settings','winrate-analytics','risk','payout-config','market-monitor','audit-log','system-settings','wallet','accounts','invites','mou']) {
-    assert.ok(APP_HTML.includes("['"+tab+"'"));
-  }
-  assert.ok(APP_HTML.includes(String.raw`data-admin-tab="'+item[0]+'`));
-  assert.match(APP_HTML, /data-admin-more-toggle/);
-  assert.match(APP_HTML, /id="nx-admin-more-menu"/);
-});test('Admin settlement form explains the existing profit and loss limits and stays compact on mobile', () => {
-  assert.match(APP_HTML, /Profit maksimum/);
-  assert.match(APP_HTML, /Tidak dibatasi sistem/);
-  assert.match(APP_HTML, /Kerugian maksimum/);
-  assert.match(APP_HTML, /Kerugian maksimum.*Tidak dibatasi sistem/);
-  assert.ok(!APP_HTML.includes("min=\"-'+maxLoss+'\""));
-  assert.match(APP_HTML, /Tidak ada batas nominal tetap/);
-  assert.doesNotMatch(worker, /LOSS_EXCEEDS_MARGIN/);
-  assert.match(APP_HTML, /nx-admin-trade-coin/);
-  assert.match(APP_HTML, /nx-admin-settlement-limits/);
-  assert.match(APP_HTML, /nx-admin-settlement-form/);
-  assert.match(APP_HTML, /Keep Admin trade asset artwork inside its compact logo slot/);
-  assert.match(APP_HTML, /max-width:22px!important;max-height:22px!important/);
+test('Admin navigation exposes only Member, Winrate status and audit',()=>{
+ const admin=APP_HTML.slice(APP_HTML.indexOf('async function adminView(){'),APP_HTML.indexOf('function mouDocumentHtml('));
+ assert.match(APP_HTML,/class="nx-admin-bottom"/);
+ for(const marker of ["['dashboard','⌂','Ringkasan']","['users','♙','Anggota']","['winrate','％','Winrate']","['audit-log','▤','Audit']"])assert.ok(admin.includes(marker));
+ assert.ok(admin.includes("panel('dashboard',"));assert.ok(admin.includes("panel('users',"));
+ assert.ok(admin.includes("panel('winrate',"));assert.ok(admin.includes("panel('audit-log',"));
+ assert.ok(APP_HTML.includes("const allowed=['dashboard','users','winrate','audit-log']"));
+ assert.doesNotMatch(admin,/Deposit Wallet Lama|Trading Wallet Lama/);
 });
-
 test('Admin hamburger opens a vertical sidebar with a close button', () => {
   assert.match(APP_HTML, /class="nx-global-menu-close" data-global-menu-close/);
   assert.match(APP_HTML, /data-global-menu-close/);
@@ -335,17 +317,17 @@ test('Admin Trading displays the balance snapshot captured atomically when the p
   assert.match(APP_HTML, /balance_before_units/);
 });
 
-test('Admin Users replaces internal user ID with last recorded IP and approximate address', () => {
-  assert.match(worker, /AS last_ip/);
-  assert.match(worker, /AS last_city/);
-  assert.match(worker, /AS last_region/);
-  assert.match(worker, /AS last_country/);
-  assert.match(APP_HTML, /<th>IP \/ Alamat<\/th>/);
-  assert.match(APP_HTML, /x\.last_ip\|\|'Belum tercatat'/);
-  assert.match(APP_HTML, /x\.last_city,x\.last_region,x\.last_country/);
-  assert.doesNotMatch(APP_HTML, /<th>ID Pengguna<\/th>/);
+test('Admin Member directory returns only safe account fields',()=>{
+ const start=worker.indexOf("if (path === '/api/admin/users'");
+ const end=worker.indexOf("if (path === '/api/admin/deposits'",start);
+ const route=worker.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ assert.match(route,/SELECT id,phone,display_name,role,status,created_at,is_verified/);
+ assert.doesNotMatch(route,/wallets|account_number|account_name|last_ip|last_city|last_region|last_country/);
+ const admin=APP_HTML.slice(APP_HTML.indexOf('async function adminView(){'),APP_HTML.indexOf('function mouDocumentHtml('));
+ assert.ok(admin.includes("api('/api/admin/users')"));
+ assert.doesNotMatch(admin,/last_ip|last_city|Nomor Rekening|Alamat Admin/);
 });
-
 test('User transaction history renders each transaction as a collapsed accessible accordion', () => {
   const start = APP_HTML.indexOf('function transactionHistoryRows()');
   const end = APP_HTML.indexOf('function depositView()', start);
