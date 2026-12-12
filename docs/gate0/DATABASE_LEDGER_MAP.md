@@ -669,3 +669,13 @@ Evidence: [D1 Backup/Restore and Worker Rollback Audit](evidence/backup-rollback
 - Existing /api/trading/open uses session user.id, live market price, USDT margin, 5x–160x leverage, D1.batch, position insert, wallet lock, ledger and idempotency. /api/admin/trades/:id/settle is Admin-only and accepts Admin-entered PnL, then atomically closes the position and updates USDT wallet/ledger/notification/audit.
 - No Koin balance/ledger/round/reservation/policy/batch/outcome schema. No scheduled settlement/reconciliation handler. Legacy OPEN/CLOSED and Trade Impas states do not satisfy Koin technical-state and MENANG/KALAH contract.
 - Evidence: docs/gate0/evidence/legacy-trade-ledger-lifecycle-20261212.md. D1 SELECT-only; rows_written=0; changed_db=false.
+
+
+## Run 47 — balance source, scaling and reconciliation — 2026-12-12T15:15:32.175+07:00
+
+- GET /api/wallet reads materialized wallets.available_units/locked_units via walletRows() (src/index.js:352, 1132); it does not aggregate ledger. Ledger is a mutation/audit record.
+- Legacy UNIT=100,000,000. Non-IDR assets use 1e8 storage units with input precision caps USDT 2, BTC 8, ETH 6, HT 4, TEST 4; IDR is stored as whole rupiah integers. This is not Koin two-decimal integer cents.
+- Read-only aggregate: 18 wallet rows (3 per asset across BTC/ETH/HT/IDR/TEST/USDT), all available/locked balances zero; ledger 0 rows; wallet/ledger mismatches 0; positions 0, exchange trades 0, deposits 0, withdrawals 0, idempotency 0, processing tickets 0.
+- Reservation semantics are legacy available->locked wallet units; D1.batch and idempotency protect trade/withdrawal settlement. No Koin reservation or recovery exists.
+- Potential legacy IDR conversion defect: GET /api/wallet balance helper divides IDR integer units by UNIT; current IDR balances are zero, so not observed. No change made.
+- Evidence: docs/gate0/evidence/wallet-ledger-unit-reconciliation-20261212.md. D1 SELECT-only, rows_written=0, changed_db=false.
