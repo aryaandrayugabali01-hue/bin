@@ -1184,3 +1184,11 @@ Evidence: [API Rate Limit, Retry, Idempotency and Error Contract Audit](evidence
 - Current Admin UI calls only legacy /api/admin/overview, deposits, withdrawals, users, positions, trades, accounts, invites and MOU endpoints. No Admin Winrate policy API.
 - Production D1 policy table filter returned only legacy ledger; no Koin, Winrate, round, policy, batch or outcome table.
 - Detailed evidence: docs/gate0/evidence/admin-winrate-ui-parity-20261212.md.
+
+
+## Run 46 — legacy trade API boundary — 2026-12-12T15:14:21.800+07:00
+
+- /api/trade/open aliases /api/trading/open. Open and Member position reads use session user.id; Admin settlement requires role admin.
+- Open flow uses live 1m market data, USDT wallet margin/lock, leverage, idempotency and rate limit. Admin settlement accepts Admin-entered PnL and writes USDT wallet/ledger/position/audit.
+- These endpoints are legacy economic-asset trading APIs, not Koin round/outcome APIs. No Koin round lifecycle, policy snapshot or recovery route exists.
+- Evidence: docs/gate0/evidence/legacy-trade-ledger-lifecycle-20261212.md.
