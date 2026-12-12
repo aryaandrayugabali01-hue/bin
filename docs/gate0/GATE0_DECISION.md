@@ -1713,11 +1713,11 @@ The payment callback remains present in current main. It has no evidence of succ
 | 1 | Baseline identity | Exact ZIP SHA/64-of-64 manifest verified; main `1f05f2d08072441ac14f5890cfcab4c39efcd66b`; Worker `biner` v65 / deployment `96b26110-9432-4d9d-915b-2e7193fd9c54` at 100%; domain `biner.my.id`; D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`; read-only/QA mode | PASS | None for identity; no secret values read |
 | 2 | Public baseline | Fresh 38-route Browser Run 2026-12-12 18:26 WIB: 37 HTTP 200, one expected invalid-MOU 404, zero navigation errors; 38 response SHA-256 values recorded; fresh 390×844 screenshot SHA-256 635e9c2f5a24c61259b4fe71441ce8e2584fa81343d5fc88b6c8492f57686a3c | PARTIAL | No approved historical release screenshot reference; numeric pixel diff/SSIM for this capture not run; historical comparison remains BELUM DIKETAHUI |
 | 3 | Frontend map | All 9 artboards mapped to current `memberKoin*View` functions; 4-tab nav mapped; UI-only tests and legacy route entry points documented | PARTIAL | 14 derived states and 3 Admin Winrate screens not fully functional; data hooks/loading/error/reconnect and responsive 360/390/430/desktop acceptance incomplete; legacy deep-link reachability remains BELUM DIKETAHUI |
-| 4 | Worker/API inventory | Current legacy routes/consumers and seven-day telemetry mapped; 14/14 main-source and 8/8 candidate assertions PASS; PR #42 candidate bounds all JSON routes and CI #573 380/380 PASS; current edge rate-limit phase contains only leaked-credential rule; no Koin round/Winrate APIs in main | PARTIAL | No explicit CSRF/Origin checks; no general per-route/edge API rate limits; method handling inconsistent; private/no-Origin consumers BELUM DIKETAHUI; PR #42 remains draft/unmerged |
+| 4 | Worker/API inventory | 32 mutation route families mapped; Google OAuth and Dipay callback provider paths mapped; Worker diagram confirms only DB resource binding; PR #42 candidate body limits CI #573 380/380 PASS | PARTIAL | Dipay credentials absent; private/no-Origin HTTP callers beyond Dipay BELUM DIKETAHUI; no explicit CSRF/origin middleware, general API rate limits or common 405/OPTIONS handling; PR #42 draft/unmerged |
 | 5 | DB/ledger | 19 application tables, 22 applied migrations; wallets 18, ledger 0, deposits/withdrawals/positions 0; no Koin/Coin/round/policy/outcome tables; Time Travel bookmark exists; SELECT-only reads | PARTIAL | Koin balance/ledger/round semantics absent; production restore/retention not verified; `rowsWritten=0`, `changed_db=false` |
 | 6 | Outcome/Admin Winrate | Current main backend scan has no Winrate/BATCH_QUOTA/policy snapshot/MENANG/KALAH/Koin outcome code; Admin Winrate UI is disabled local prototype; no dedicated Koin outcome tests | ABSENT | Global/Per User, probability/batch, immutable snapshot, pause precedence, server outcome, idempotent Koin settlement and recovery are not implemented |
 | 7 | Market reference | Legacy Kraken/Binance/CoinGecko feed mapped; GOLD is PAXG proxy; EUR/USD and 30m absent; Koin UI uses static placeholders and no market API | PARTIAL | Exact Koin reference feed and UI freshness/error states not integrated; legacy market must remain separate from Koin outcome |
-| 8 | Auth/account isolation | PR #40 candidate CI #568 PASS 415/415; fresh Worker settings show no Owner credential/bootstrap bindings; D1 aggregate SELECT: owner_guard=0, active Owner=0, Admin=1, Members=3, sessions=3 | PARTIAL / NO-GO | PR #40 remains candidate-only; production Owner is not provisioned; Koin A/B resources do not exist and cannot be tested |
+| 8 | Auth/account isolation | Current-main auth routes mapped; PR #40 candidate CI #568 PASS 415/415; fresh Worker settings show no Owner credentials/bootstrap key; D1 aggregate SELECT: 0 active Owner, 1 Admin, 3 Users, owner_guard=0 | NO-GO | Owner login returns 503 without credentials; bootstrap key absent; no Owner exists in production; Koin A/B resources absent; production provisioning prohibited during Gate 0 |
 | 9 | QA/release | PR #40 CI #568 PASS 415/415; local D1 migration/export/restore 22 migrations, 19 tables, 0 FK violations; Worker v65 active 100%, v64 prior deployment; fresh D1 Time Travel bookmark exists | PARTIAL | No production restore/rollback exercise; Time Travel retention horizon and tested project rollback runbook remain BELUM DIKETAHUI |
 | 10 | Gate 0 decision | Critical items 2–9 remain partial/absent or production candidate-only | **NO-GO** | Do not start functional round/ledger/schema/data implementation or production release |
 
@@ -1810,7 +1810,7 @@ Candidate PR #42 head `c41341bcbc690658600300ec164e3048c76d086d`; CI run #573 `4
 
 **Overall Gate 0 remains NO-GO.** Candidate body limits close the request-buffering gap only if reviewed and later released; they do not close rate limiting, CSRF/origin, method contract or external consumer inventory.
 
-**Next exact task:** `G0-API-EXTERNAL-CONSUMERS-065` — identify and evidence all server-to-server/private/no-Origin API consumers (especially Dipay callback and OAuth redirects) from source, provider configuration and telemetry; preserve production read-only.
+**Next exact task:** `G0-AUTH-OWNER-BOOTSTRAP-QA-066` — validate the existing Owner bootstrap path with synthetic QA user/key and isolated D1/mock transaction; verify one-winner guard and fail-closed missing-key behavior; do not provision production.
 
 
 ## Run 62 follow-on — G0-API-RATE-LIMIT-MATRIX-064 — 2026-12-12T21:38:10+07:00
@@ -1822,3 +1822,16 @@ Candidate PR #42 head `c41341bcbc690658600300ec164e3048c76d086d`; CI run #573 `4
 - Gate 0 remains NO-GO. No production Worker, zone, D1, user or financial data changed.
 
 **Next exact task:** `G0-API-EXTERNAL-CONSUMERS-065` — identify and evidence all server-to-server/private/no-Origin API consumers (especially Dipay callback and OAuth redirects) from source, provider configuration and telemetry; preserve production read-only.
+
+
+## Run 65 — external consumers and Owner readiness — 2026-12-12T21:40:20+07:00
+
+- Google OAuth is configured by secret name and uses the browser redirect + state/nonce/PKCE flow.
+- Dipay is the only explicit server-to-server callback in current-main source, but its API keys and mode are absent from Worker settings. Legacy invoice/callback routes remain unconfigured and outside the locked non-cash product scope.
+- No additional private/no-Origin caller was established from Worker bindings, source or the captured seven-day telemetry. Absence is not proven; unknown callers remain BELUM DIKETAHUI.
+- Production Owner readiness is confirmed NO-GO: OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY secret names absent; 0 active Owner; owner_guard empty. No secret or account changed.
+- Evidence: `evidence/external-consumer-owner-config-20261212.md`.
+- Main `1f05f2d08072441ac14f5890cfcab4c39efcd66b` unchanged; Worker v65 remains 100%; D1 SELECT-only; `rows_written=0`; `changed_db=false`.
+- Overall Gate 0 remains NO-GO.
+
+**Next exact task:** `G0-AUTH-OWNER-BOOTSTRAP-QA-066` — validate the existing Owner bootstrap path with synthetic QA user/key and isolated D1/mock transaction; verify one-winner guard and fail-closed missing-key behavior; do not provision production.
