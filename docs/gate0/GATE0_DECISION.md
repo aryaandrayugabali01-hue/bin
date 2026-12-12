@@ -1326,3 +1326,18 @@ Audit documentation only on `audit/gate0-v11`. No public/auth source, main sourc
 - The read/write response contract, validation and missing route-specific rate/retry controls are captured in `docs/gate0/evidence/member-api-contracts-20261212.md`.
 - This improves the API source map but does not close all route-level A/B resource tampering tests or runtime behavior. No Koin endpoints exist in production main.
 - **Decision unchanged: NO-GO.** Owner bootstrap/target-role fixes remain unmerged; external client attribution, complete API runtime tests, Koin schema/API/outcome, public visual comparison and remote recovery remain open.
+
+## Run 24 supplemental — Admin/Owner authorization and QA candidate decision — 2026-12-12T12:30:00+07:00
+
+| Area | Fresh evidence | Decision |
+|---|---|---|
+| Current-main Owner bootstrap | Member session is rejected by current session selector before bootstrap handler; candidate PR #40 fixes exact route and tests it | Main NO-GO; candidate only |
+| Current-main Admin wallet target | Body target ID lacks target-role check; candidate adds precheck and atomic role predicate | Main NO-GO; candidate only |
+| Candidate account isolation | Synthetic A/B tests cover legacy wallet, history, position, MOU, notification, profile and role namespaces | PASS for tested candidate fixtures only; Koin isolation absent |
+| Candidate MOU public signing | Synthetic success, single-use and invalid-input tests | PASS in candidate CI only |
+| Candidate local restore | Local D1 export to isolated SQLite; 22 migrations and foreign keys verified | PASS local candidate; remote D1 restore unverified |
+| Candidate release | PR #40 is still draft/open/unmerged; CI #534 396/396; deploy job skipped | Not a production fix/release |
+
+**Overall Gate 0 remains NO-GO.** Production Owner identity/credential authority and secret bindings are absent/unverified; current main retains both route defects; Koin schema/API/outcome and Koin A/B tests are absent; external API consumer ownership, historical public visual comparison and remote recovery drills remain open. PR #40 is retained as the existing candidate and is not merged or deployed.
+
+No source, public/auth page, main, Worker, D1, balance, ledger, round, settlement, user, session or secret changed.
