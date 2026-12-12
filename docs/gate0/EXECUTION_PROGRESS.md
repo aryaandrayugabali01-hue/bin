@@ -348,3 +348,13 @@
 - **Production impact:** no public/auth/Worker/D1/balance/ledger/round/settlement/user/session/secret change; no deployment or restore.
 - **Result:** QA/release PARTIAL; Gate 0 remains NO-GO.
 - **Next exact task:** `G0-GATE0-DECISION-058` — reconcile every checklist row against current evidence, mark all critical unknowns, and retain NO-GO until production Owner readiness and Koin-specific account isolation/release evidence are complete.
+
+
+## Run 58 — G0-GATE0-DECISION-058 — 2026-12-12T17:29:36+07:00 (Asia/Jakarta)
+
+- **Deliverable:** consolidated 10-row Gate 0 decision matrix appended to `GATE0_DECISION.md`, cross-referencing current public/frontend/API/DB/outcome/market/auth/QA evidence.
+- **Decision:** Gate 0 NO-GO. Identity PASS; public/frontend/API/DB/market/auth/QA PARTIAL; outcome/Admin Winrate ABSENT. Critical blockers are recorded explicitly.
+- **Auth candidate:** PR #40 generic Member API role guard was reproduced then fixed in candidate; CI #568 PASS 415/415, but PR remains open/draft/unmerged and production main is unchanged.
+- **Worker/D1:** active Worker v65 at 100%; D1 bookmark exists; no production restore. Production D1 remains read-only with `rowsWritten=0`, `changed_db=false`.
+- **Production impact:** no production Worker, D1, balance, ledger, round, settlement, user, session, public/auth page or secret mutation; no deployment.
+- **Next exact task:** `G0-PUBLIC-BASELINE-059` — locate the approved historical release reference and close the public baseline comparison gap without modifying public pages.
