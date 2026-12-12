@@ -659,3 +659,16 @@ This closes the source-root-cause and isolated regression-test portion of the Ow
 - Candidate synthetic tests cover bootstrap success/rollback/role/cookie/key, Admin/Owner target rejection, Member success, role-change race, A/B legacy resources and public MOU single-use signing. CI #534 passes 396/396; production deploy job skipped.
 - Production Owner identity/secret authority remains BELUM DIKETAHUI: last inspected v65 binding names omit Owner credentials/bootstrap key; D1 owner_guard=0. Koin A/B isolation remains untestable because Koin routes/tables do not exist.
 - Evidence: `docs/gate0/evidence/pr40-authorization-candidate-review-20261212.md`. No PR approval/merge, secret access or production mutation.
+
+
+## Run 25 — Admin/Owner role boundary and target ownership matrix (2026-12-12T13:32:00+07:00)
+
+- Current-main central namespace gate: /api/admin/* requires role=admin; /api/owner/* requires role=owner. Session resolution is server-side from hashed role-specific cookies; caller cannot select actor user_id in these control routes.
+- Owner bootstrap is the exception path but is currently unreachable for a Member: path selection chooses biner_owner_session before the bootstrap handler. Production readiness is further blocked by absent Owner secret binding names and the read-only aggregate showing zero active Owner and zero owner_guard rows.
+- Current-main POST /api/admin/wallet/adjust accepts targetId from request body and does not verify target.role=user before wallet/ledger mutation. PR #40 candidate adds a precheck and repeats role='user' inside the atomic UPDATE; candidate test coverage is synthetic and not deployed.
+- Admin /api/admin/users and /api/admin/accounts queries do not filter user roles; they can include control-account rows with profile/bank data. Expected visibility of Owner control-account data to Admin is BELUM DIKETAHUI.
+- Owner wallet listing filters target users to role=user. Owner proof routes validate UUID and require APPROVED status. Owner admin create/delete and pause/system routes are separately role-guarded.
+- Some control writes commit audit in the same D1 batch; Owner system, Admin create/delete, user status and MOU acknowledge write audit separately. Route-specific rate limits and idempotency are absent on these paths.
+- A/B tests on PR #40 cover synthetic legacy resources, but do not prove live sessions, every privileged resource, or Koin ownership. Koin tables/endpoints do not exist.
+- Fresh production read-only aggregate: owner_guard=0, active Owner=0, active Admin=1, active Member=3; rowsWritten=0. No PII rows or credential/session values were retrieved.
+- Gate 0 auth/ownership remains NO-GO. No user, role, session, secret or production data changed.
