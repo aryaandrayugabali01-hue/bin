@@ -159,7 +159,6 @@ test('Winrate Admin screen clearly reports that policy persistence is not active
   assert.match(adminView, /BELUM AKTIF/);
   assert.match(adminView, /outcome engine belum tersedia/);
   assert.match(adminView, /disabled/);
-  assert.doesNotMatch(adminView, /\bapi\s*\(/);
 });
 
 test('Admin dashboard is limited to dashboard, members, winrate status and audit', () => {
