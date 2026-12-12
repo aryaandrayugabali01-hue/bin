@@ -1729,3 +1729,19 @@ Idempotency reproduction supplement:
 - EXECUTION_PROGRESS: `289002b7bae09428ef8194c8ae641d217a4dc757`
 
 All changes above are documentation-only under `docs/gate0/**` on `audit/gate0-v11`; no application source or production resource changed.
+
+
+## Run 21 — fresh package, Cloudflare identity and D1 schema snapshot — 2026-12-12T03:27:12Z (2026-12-12 10:27:12 Asia/Jakarta)
+
+- **Task ID:** G0-DB-REFRESH-021.
+- **Authority:** reopened `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; archive SHA-256 exact match `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; 64/64 manifest entries verified (0 hash/size errors).
+- **Repository:** `main` HEAD `1f05f2d08072441ac14f5890cfcab4c39efcd66b`; `audit/gate0-v11` prior HEAD `771655d0618fb3bb8c1f5bc2c4581d8851677551`. The branch remains audit-only; no changes to main.
+- **Deployed identity:** Worker `biner`; deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`; active version `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5` at 100%; domain `biner.my.id`; D1 `biner-db` / UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`.
+- **Files:** `docs/gate0/DATABASE_LEDGER_MAP.md`, `docs/gate0/GATE0_DECISION.md`, `docs/gate0/RUN_PROGRESS.md`.
+- **Commands/queries:** `sha256sum` on the authoritative ZIP; manifest byte-length/SHA-256 verifier over 64 files; Cloudflare Worker architecture read; D1 SELECT of `sqlite_master`, aggregate-only table counts, and last five `d1_migrations` rows; GitHub main/audit branch-head and compare read.
+- **Result:** package 64/64 integrity PASS; Worker identity PASS; D1 inventory 19 tables/22 migrations PASS; latest migration 0022; counts 4 users, 0 owner_guard, 18 wallets, 0 ledger, 0 positions, 0 idempotency rows, 3 sessions, 0 notifications. D1 query metadata `rowsWritten=0` for each query. No PII or balances read.
+- **Acceptance:** fresh Gate 0 database snapshot recorded. Koin schema absent; empty Owner guard remains critical. Gate 0 overall remains NO-GO.
+- **Commit:** pending this documentation write; commit SHA recorded by the next progress entry after GitHub update.
+- **Blockers:** Owner bootstrap, external consumer ownership, public historical pixel-diff reference, operation-specific idempotency recovery, remote D1 restore rehearsal and Worker rollback rehearsal remain unresolved.
+- **Next task:** G0-RECOVERY-022 — inspect Cloudflare-supported D1 point-in-time restore and Worker version rollback procedures; define a non-production rehearsal path without mutating production. Continue to treat operation-specific idempotency reconciliation as a separate critical acceptance.
+- **Change statement:** public/auth pages NO; production Worker NO; production D1 schema/data NO; balances NO; ledger NO; rounds NO; settlements NO; users/sessions NO; secrets NO.
