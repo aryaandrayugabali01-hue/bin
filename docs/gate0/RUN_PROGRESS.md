@@ -1987,3 +1987,18 @@ All commits above are documentation-only on `audit/gate0-v11`; no source, tests,
 - Fresh D1 SELECT-only snapshot: 58 schema objects, 19 application tables + internal `_cf_KV`, 22 migrations, owner_guard 0, active Owner 0, active Admin 1, active Member 3; all query metadata `rowsWritten=0`, `changed_db=false`.
 - GitHub compare main...audit/gate0-v11: diverged, 622 commits ahead / 2 behind; all 49 changed paths are under `docs/gate0/**`. No source/auth/public asset path is changed on the audit branch.
 - Candidate PR #40 remains open/draft/unmerged at `a74028abc0ac5c664aad0a709fb52a2dc8f286a1`; CI #549 passed 402/402 and local D1 export/restore. Candidate production deploy job skipped.
+
+
+### Run 26 completion ledger — 2026-12-12T14:34:30+07:00
+
+- **Task ID:** `G0-AUTH-ISOLATION-029`.
+- **Audit branch final HEAD:** `9c79c2161349f031758fac4500c4a10e2b1ce35d`.
+- **Candidate code/test branch final HEAD:** `a74028abc0ac5c664aad0a709fb52a2dc8f286a1`; PR #40 remains open, draft, unmerged.
+- **CI command/result:** Actions #549 / `48947476303`; `npm run check && npm test`; 402/402 passed. Local D1 migration/export/restore: 22 migrations, 19 tables, 0 FK violations. Production deploy skipped.
+- **Audit docs changed:** `GATE0_BASELINE.md`, `API_INVENTORY.md`, `AUTH_ISOLATION_AUDIT.md`, `QA_RELEASE_BASELINE.md`, `GATE0_DECISION.md`, `RUN_PROGRESS.md`, `EXECUTION_PROGRESS.md`, `evidence/README.md`, and `evidence/admin-owner-target-resource-matrix-20261212.md`. All remain under `docs/gate0/**`.
+- **Compare:** main...audit branch = diverged, 625 ahead / 2 behind; all 49 changed paths are `docs/gate0/**`; no application source or public/auth asset changed on audit branch.
+- **Production:** Worker v65/version `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5` remains 100% on deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`. D1 binding DB and UUID unchanged; SELECT-only, rowsWritten=0, changed_db=false. No production source, Worker, D1, balance, ledger, round, settlement, user, session, public/auth page or secret value changed.
+- **Acceptance closed this run:** source mapping for all identified Admin/Owner ID-bearing route families; two reproducible target-race defects fixed on candidate; synthetic regression and CI pass.
+- **Still open:** live Owner identity/bootstrap authority; runtime target-ID fixtures for Admin/Owner deposit/withdrawal proof/action and MOU detail/ack routes; complete CORS/external consumer evidence; historical public visual comparison; remote D1 restore and Worker rollback drill; all Koin schema/API/outcome/isolation requirements.
+- **Gate 0:** NO-GO.
+- **Next exact task:** `G0-AUTH-ISOLATION-030` — add the next isolated runtime target-ID fixtures for the remaining Admin/Owner proof/action/MOU routes where source behavior permits, then continue independent Owner/public/recovery blockers.
