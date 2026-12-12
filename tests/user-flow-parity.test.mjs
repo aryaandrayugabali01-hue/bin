@@ -42,10 +42,19 @@ test('Member refresh uses only authenticated notifications and session state',()
  assert.match(refresh,/state\.wallet=\[\]/);
  assert.match(refresh,/state\.transactions=\[\]/);
 });
-test('Dipay, money movement and MOU APIs are explicitly retired from the active runtime',()=>{
- assert.ok(worker.includes('isLegacyFinancialApiRoute'));
- assert.ok(worker.includes('LEGACY_FEATURE_DISABLED'));
- for(const marker of ["path === '/api/deposits'","path === '/api/withdrawals'","path === '/api/dipay/callback'","path === '/api/mous'","path.startsWith('/api/public/mous/')"])assert.ok(worker.includes(marker));
+test('Dipay, money movement and MOU routes are rejected by the central retirement guard',()=>{
+ const start=worker.indexOf('const LEGACY_DISABLED_API_ROUTES');
+ const end=worker.indexOf('async function routeApi',start);
+ const guard=worker.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ for(const marker of [
+  'POST /api/deposits','POST /api/withdrawals','POST /api/exchange',
+  'GET /api/wallet','GET /api/transactions',
+  "path === '/api/dipay/callback'",
+  "path === '/api/mous' && method === 'GET'",
+  "path.startsWith('/api/public/mous/')"
+ ])assert.ok(guard.includes(marker),'retirement guard missing '+marker);
+ assert.match(worker,/if \(isLegacyFinancialApiRoute\(path, method, url\)\)\s*\{\s*return fail\([^;]+410, 'LEGACY_FEATURE_DISABLED'\)/);
 });
 test('User profile follows ShariaEarn account identity, linked bank and menu structure', () => {
   const profileStart=ui.indexOf('function profileView(){');
