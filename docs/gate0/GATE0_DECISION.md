@@ -1424,3 +1424,11 @@ NaNNaN
 - GitHub source comparison shows only documentation changes between the two deployed source commits; both contain the same 22 migration files, matching current D1 applied migration count. Repository-level rollback compatibility for this pair is **VERIFIED**.
 - Actual rollback and production D1 restore remain **NOT RUN**; Time Travel retention plan remains **BELUM DIKETAHUI**. Historical manual schema drift cannot be excluded.
 - Overall Gate 0 remains **NO-GO**.
+
+
+## Run 36 API reliability decision update — 2026-12-12T14:45:00+07:00
+
+- Rate-limit/error/idempotency source contract: **MAPPED**.
+- Auth lockout and legacy trade-open limits are present; trade retryAfter is computed but no Retry-After header is returned. No generic retry/backoff or route-wide limiter exists.
+- Abrupt PROCESSING idempotency recovery and Dipay provider-create crash reconciliation remain known gaps; no generic auto-retry is safe.
+- Existing test coverage is partial; no code changes were made. Gate 0 remains **NO-GO**.
