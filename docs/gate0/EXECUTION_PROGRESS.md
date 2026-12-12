@@ -149,3 +149,11 @@
 - Candidate CI #549: 402/402 tests passed; local D1 export/restore: 19 tables, 22 migrations, 0 FK violations; deploy skipped.
 - All audit-branch diffs remain confined to `docs/gate0/**`; production main/Worker/D1/public/auth/data unchanged.
 - Gate 0 remains NO-GO; next task `G0-AUTH-ISOLATION-030` covers remaining privileged target runtime fixtures and independent Gate 0 blockers.
+
+
+## Run 22 — G0-AUTH-ISOLATION-030 privileged target runtime tests — 2026-12-12T14:39:00+07:00
+
+- Added ten Admin/Owner exact-target synthetic tests covering deposit/withdrawal proof and review actions, Owner approved-only proof reads, and Admin MOU detail/acknowledgement.
+- Candidate PR #40 head `af8967f0d159ad9d7e58ead231104fc10751fb8c`; CI #553 passed 412/412; local D1 export/restore 19 tables, 22 migrations, 0 FK violations; deploy skipped.
+- Combined with the race, wallet, trade-settlement, Owner lifecycle and role-namespace tests, all currently identified Admin/Owner ID-bearing route families have candidate source/runtime coverage.
+- Live production Owner and Koin isolation remain unverified; Gate 0 remains NO-GO. Next task: `G0-PUBLIC-BASELINE-031`.
