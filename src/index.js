@@ -17,7 +17,6 @@ const SESSION_SECONDS = 60 * 60 * 24 * 7;
 const PASSWORD_HASH_ITERATIONS = 100000;
 const MAX_JSON_BODY_BYTES = 2.5 * 1024 * 1024;
 const MAX_AUTH_BODY_BYTES = 8 * 1024;
-const MAX_CONTROL_LOGIN_BODY_BYTES = 8 * 1024;
 const MAX_PUBLIC_MOU_BODY_BYTES = 700 * 1024;
 let usdtIdrCache = null;
 let googleOidcConfigCache = null;
@@ -585,7 +584,7 @@ async function controlLogin(request, env, role) {
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
   const limiterKey = ('control-login:' + role + ':' + ip).slice(0, 220);
   if (await authBlocked(env, limiterKey)) return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
-  const body = await readJson(request, MAX_CONTROL_LOGIN_BODY_BYTES);
+  const body = await readJson(request, 8 * 1024);
   const username = String(body.username || '').trim();
   const password = String(body.password || '');
   let matched = credentials.some(item => constantTimeEqual(username, item.username) && constantTimeEqual(password, item.password));
