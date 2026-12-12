@@ -42,3 +42,8 @@ A fresh `/terms` desktop screenshot was not produced: Browser Rendering screensh
 ## 2026-12-12 additional evidence
 
 - [Admin/Owner target-resource matrix](admin-owner-target-resource-matrix-20261212.md) — source-backed ID-bearing route matrix, authorized-role semantics, test coverage, and two reproduced race defects with candidate fixes.
+
+
+## Market Reference symbol/timeframe audit
+
+- [Current-main Koin symbol/timeframe conformance](market-reference-symbol-timeframe-audit-20261212.md) — legacy provider mapping, direct XAU/EUR support, 30m availability, cache/freshness behavior, current Koin UI wiring, and existing test coverage.
