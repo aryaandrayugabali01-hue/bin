@@ -697,3 +697,11 @@ Evidence: [Admin/Owner Target-Resource Matrix](evidence/admin-owner-target-resou
 - Test coverage still partial: Owner/Admin deposit and withdrawal proof/action targets and Admin MOU detail/acknowledge have source mapping but no dedicated authenticated target-ID runtime fixture. Production Owner route tests cannot run because no active Owner and no Owner credential/bootstrap bindings are configured.
 - No production sessions or PII were read; no production API mutation was attempted. Koin resources remain absent and therefore not testable at this stage.
 - **Result:** Admin/Owner source route matrix COMPLETED; two defects reproduced and candidate fixes committed; post-fix CI pending. Overall account-isolation criterion remains NO-GO.
+
+
+### Run 26 post-fix verification — 2026-12-12T14:33:00+07:00
+
+- Candidate PR #40 head `a74028abc0ac5c664aad0a709fb52a2dc8f286a1`; CI #549 / `48947476303` completed successfully: `npm run check && npm test`, 402/402 passed.
+- Synthetic target-race tests now pass for (a) concurrent Owner deletion preserving at least one active Admin, (b) Admin status update refusing a target whose role changes after lookup, and (c) normal Member-only status change with one matching audit row.
+- Local D1 migrations/export/restore in the same CI run: 22 migrations, 19 tables, 0 FK violations. Deployment job skipped.
+- This closes the candidate regression test for the two reproduced races only. Production main remains unchanged; Admin/Owner proof/action/MOU target runtime coverage, live Owner authority, Member A/B Koin isolation and remaining Gate 0 evidence remain open.
