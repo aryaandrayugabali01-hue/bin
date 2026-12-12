@@ -1711,14 +1711,14 @@ The payment callback remains present in current main. It has no evidence of succ
 | # | Gate 0 checklist | Current evidence | Status | Critical blocker |
 |---|---|---|---|---|
 | 1 | Baseline identity | Exact ZIP SHA/64-of-64 manifest verified; main `1f05f2d08072441ac14f5890cfcab4c39efcd66b`; Worker `biner` v65 / deployment `96b26110-9432-4d9d-915b-2e7193fd9c54` at 100%; domain `biner.my.id`; D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`; read-only/QA mode | PASS | None for identity; no secret values read |
-| 2 | Public baseline | 38-route prior smoke: 37 HTTP 200 and one expected invalid-MOU 404; 22/22 embedded assets 200; fresh 390×844 screenshot/hash exists | PARTIAL | Approved historical same-route/same-viewport pixel-diff reference and full repeat smoke remain BELUM DIKETAHUI |
+| 2 | Public baseline | Fresh 38-route Browser Run 2026-12-12 18:26 WIB: 37 HTTP 200, one expected invalid-MOU 404, zero navigation errors; 38 response SHA-256 values recorded; fresh 390×844 screenshot SHA-256 635e9c2f5a24c61259b4fe71441ce8e2584fa81343d5fc88b6c8492f57686a3c | PARTIAL | No approved historical release screenshot reference; numeric pixel diff/SSIM for this capture not run; historical comparison remains BELUM DIKETAHUI |
 | 3 | Frontend map | All 9 artboards mapped to current `memberKoin*View` functions; 4-tab nav mapped; UI-only tests and legacy route entry points documented | PARTIAL | 14 derived states and 3 Admin Winrate screens not fully functional; data hooks/loading/error/reconnect and responsive 360/390/430/desktop acceptance incomplete; legacy deep-link reachability remains BELUM DIKETAHUI |
 | 4 | Worker/API inventory | Current legacy routes, Admin/Owner consumers, same-origin UI calls, callback and telemetry mapped; Member candidate PR #41 CI #566 PASS; no Koin round/Winrate APIs in main | PARTIAL | External private/no-Origin consumers beyond the seven-day sample BELUM DIKETAHUI; legacy Admin/Owner economic-asset controls remain in source; candidate PRs unmerged |
 | 5 | DB/ledger | 19 application tables, 22 applied migrations; wallets 18, ledger 0, deposits/withdrawals/positions 0; no Koin/Coin/round/policy/outcome tables; Time Travel bookmark exists; SELECT-only reads | PARTIAL | Koin balance/ledger/round semantics absent; production restore/retention not verified; `rowsWritten=0`, `changed_db=false` |
 | 6 | Outcome/Admin Winrate | Current main backend scan has no Winrate/BATCH_QUOTA/policy snapshot/MENANG/KALAH/Koin outcome code; Admin Winrate UI is disabled local prototype; no dedicated Koin outcome tests | ABSENT | Global/Per User, probability/batch, immutable snapshot, pause precedence, server outcome, idempotent Koin settlement and recovery are not implemented |
 | 7 | Market reference | Legacy Kraken/Binance/CoinGecko feed mapped; GOLD is PAXG proxy; EUR/USD and 30m absent; Koin UI uses static placeholders and no market API | PARTIAL | Exact Koin reference feed and UI freshness/error states not integrated; legacy market must remain separate from Koin outcome |
-| 8 | Auth/account isolation | Existing legacy A/B tests on candidate; new generic Member API role bypass reproduced and corrected on PR #40 candidate; CI #568 PASS 415/415 | PARTIAL / NO-GO | Production main still has the role bypass until PR #40 is merged/deployed; Owner secrets absent and `owner_guard=0` / Owner=0; Koin A/B resources do not exist and cannot be tested |
-| 9 | QA/release | PR #40 CI #568 PASS 415/415; local D1 migration/export/restore 22 migrations, 19 tables, 0 FK violations; PR deploy skipped; previous Worker versions listed | PARTIAL | Production D1 restore, Time Travel retention and tested rollback runbook remain BELUM DIKETAHUI; public historical visual comparison partial |
+| 8 | Auth/account isolation | PR #40 candidate CI #568 PASS 415/415; fresh Worker settings show no Owner credential/bootstrap bindings; D1 aggregate SELECT: owner_guard=0, active Owner=0, Admin=1, Members=3, sessions=3 | PARTIAL / NO-GO | PR #40 remains candidate-only; production Owner is not provisioned; Koin A/B resources do not exist and cannot be tested |
+| 9 | QA/release | PR #40 CI #568 PASS 415/415; local D1 migration/export/restore 22 migrations, 19 tables, 0 FK violations; Worker v65 active 100%, v64 prior deployment; fresh D1 Time Travel bookmark exists | PARTIAL | No production restore/rollback exercise; Time Travel retention horizon and tested project rollback runbook remain BELUM DIKETAHUI |
 | 10 | Gate 0 decision | Critical items 2–9 remain partial/absent or production candidate-only | **NO-GO** | Do not start functional round/ledger/schema/data implementation or production release |
 
 ### Consolidated release boundary
@@ -1729,3 +1729,22 @@ The payment callback remains present in current main. It has no evidence of succ
 - Gate 0 is **NO-GO**. No phase transition to functional Koin rounds, ledger, provisioning or schema migration is authorized.
 
 **Next exact task:** `G0-PUBLIC-BASELINE-059` — resolve the approved historical screenshot/reference and repeatable full public-route status baseline; keep the frozen public surface unchanged and record any unprovable historical comparison as BELUM DIKETAHUI.
+
+
+## Run 59 — public baseline and production identity refresh — 2026-12-12T18:31:11.200+07:00 (Asia/Jakarta)
+
+| Area | Fresh evidence | Result |
+|---|---|---|
+| Authoritative package | Exact Library ZIP SHA-256 matched; ZIP integrity PASS; manifest 64/64 file hashes and sizes PASS | PASS |
+| Repository | main = 1f05f2d08072441ac14f5890cfcab4c39efcd66b; existing audit branch before this report update = 92786a96613c9965ac686a0a8b1402d01ec1462d | PASS |
+| Public route smoke | 38 URLs, 37 HTTP 200, one expected invalid-MOU 404, zero navigation errors; all 38 response hashes recorded | PASS for current deployed route reachability |
+| Public screenshot | 390×844 CSS px, DPR 1, 42,289 bytes, SHA-256 635e9c2f5a24c61259b4fe71441ce8e2584fa81343d5fc88b6c8492f57686a3c | PASS for fresh capture |
+| Historical visual approval | 0 GitHub releases; PR #31 open/unmerged, only COMMENTED review; no approved historical screenshot provenance | BELUM DIKETAHUI |
+| Worker identity | biner, deployment 96b26110-9432-4d9d-915b-2e7193fd9c54, version 50c0d0f0-2d1e-4e5f-8802-cfa307043fd5 (v65), 100% traffic | PASS |
+| D1 identity/schema | DB → biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; 19 application/migration tables, 22 migrations through 0022_dipay_qris_invoices.sql | PASS for identity; Koin schema absent |
+| Owner readiness | Worker settings names/types only: ADMIN_PASSWORD, ADMIN_USERNAME, DB, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET; no OWNER_USERNAME, OWNER_PASSWORD or BINER_BOOTSTRAP_KEY. D1 SELECT counts: owner_guard=0, active Owner=0, Admin=1, Members=3, sessions=3 | NO-GO |
+| D1 safety | Read-only sqlite_master/aggregate SELECT; rows_written=0; changed_db=false | PASS |
+
+**Overall Gate 0 remains NO-GO.** Public route reachability and current screenshot evidence advanced, but historical approved visual comparison, production Owner readiness, Koin backend/schema/outcome, account isolation, production restore and tested rollback remain open.
+
+**Next exact task:** G0-ROLLBACK-BASELINE-060 — inspect the existing deploy workflow and Cloudflare Worker version/deployment API to write a project-specific rollback runbook and verify a non-production dry-run path. Do not deploy, restore, or mutate production.
