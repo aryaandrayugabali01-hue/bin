@@ -530,3 +530,11 @@ After all Run 10 report commits, GitHub compare reports audit/gate0-v11 at 411 c
 - Fresh Worker secret-name-only read: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. No Owner-specific `OWNER_USERNAME`, `OWNER_PASSWORD` or `BINER_BOOTSTRAP_KEY` binding. Secret values were not read.
 - D1 fresh read-only snapshot: 18 application tables + `d1_migrations`, 22 applied migrations through `0022_dipay_qris_invoices.sql`; 1 ACTIVE Admin, 3 ACTIVE Members, owner_guard 0, wallets 18, ledger 0, sessions 3, idempotency rows 0. Every D1 statement was read-only; `rows_written=0`, `changed_db=false`.
 - Mode: production identity/metadata and aggregate-only read; QA evidence limited to existing draft PR CI/local isolated D1. No production code, public/auth page, Worker, D1 schema/data, account, balance, ledger, round, settlement or secret value changed.
+
+
+## Identity refresh — 2026-12-12T13:32:00+07:00 (Asia/Jakarta)
+
+- Authoritative ZIP reopened from Library and materialized for inspection; SHA-256 exactly 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; ZIP integrity test PASS.
+- Current GitHub main HEAD: 1f05f2d08072441ac14f5890cfcab4c39efcd66b. Existing audit branch: audit/gate0-v11; prior branch checkpoint commit ca527d6ee9982acd6b958c5c3ee722497f74dc15. Audit branch remains documentation/evidence only.
+- Worker biner: deployment 96b26110-9432-4d9d-915b-2e7193fd9c54, version 50c0d0f0-2d1e-4e5f-8802-cfa307043fd5, 100% traffic; domain biner.my.id; D1 binding DB -> biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
+- Mode: source review and read-only Cloudflare/D1. No production writes, migrations, deployments, or authenticated state-changing requests.
