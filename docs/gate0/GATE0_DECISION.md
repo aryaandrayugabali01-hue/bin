@@ -1580,3 +1580,11 @@ NaNNaN
 - Candidate PR #41 head `f82516c6fade3c0f99d3bb12514dc0b16cdfc537` passed CI #566 (348/348); it remains unmerged/un-deployed.
 - Overall Gate 0 remains **NO-GO** because external non-browser callers, Owner bootstrap/role coverage, full public baseline and other critical items remain unresolved.
 - Next task: `G0-OWNER-BOOTSTRAP-050` — inspect and validate the existing PR #40 Owner bootstrap/role guard candidate against current main and synthetic isolation tests.
+
+
+## Run 50 — production identity and Owner bootstrap state — 2026-12-12T15:44:29+07:00
+
+- Fresh Worker diagram: `biner` active version `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5`, deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`, 100% traffic; D1 binding `DB` -> `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- D1 read-only snapshot: 19 application tables, 22 applied migrations; roles admin=1, user=3, owner=0; `owner_guard` count=0. Production Owner bootstrap is still uninitialized.
+- D1 metadata `rows_written=0`, `changed_db=false`. No migration or production mutation.
+- Overall Gate 0 remains **NO-GO**. Next: audit PR #40 Owner bootstrap/role guard against this current D1 schema using synthetic tests.
