@@ -1271,3 +1271,10 @@ This run changed documentation only on `audit/gate0-v11`. Public/auth source, ma
 - Existing tests omit process-interruption and Dipay create/persist failure cases. Production currently has zero idempotency rows. No code, schema or production change was made in this audit.
 - Gate 0 remains **NO-GO** until operation-specific recovery is proven and Koin's own atomic idempotency contract is designed/tested. The legacy Dipay path is excluded from the final closed-loop Koin feature scope.
 - Next exact task: inspect provider contract evidence (if present in existing repo docs/config only; do not reveal secret values) and create a synthetic regression design for the local-only lease/fencing path. Keep external Dipay recovery unresolved if no provider-side idempotency/query-by-ref evidence exists.
+
+
+## Run 22 supplemental — provider contract and current credential binding decision — 2026-12-12T03:31:46.097Z (2026-12-12T10:31:46.097+07:00 Asia/Jakarta)
+
+- Existing technical integration document confirms Dipay legacy endpoints `GET /create`, `GET /status?id`, and `GET /invoices?limit,status`; it does not prove query-by-ref or provider-side idempotency. The current source calls status by invoice ID only.
+- Current Worker v65 version binding metadata contains no Dipay API-key secret names; source fails closed with `DIPAY_CREDENTIALS_MISSING` when the key is absent. This confirms the integration is not currently configured at the version inspected, but the route remains in source.
+- External Dipay recovery remains BELUM DIKETAHUI; no provider request or secret access occurred. This legacy payment integration is excluded from the final Koin scope.
