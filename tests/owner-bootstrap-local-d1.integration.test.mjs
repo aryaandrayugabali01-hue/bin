@@ -120,7 +120,6 @@ test('Owner bootstrap batch is atomic and issues a distinct Owner session agains
       line && !line.startsWith('BINER_BOOTSTRAP_KEY=') &&
       !line.startsWith('OWNER_USERNAME=') && !line.startsWith('OWNER_PASSWORD=')
     );
-    safeVars.push(`BINER_BOOTSTRAP_KEY=${bootstrapKey}`);
     await writeFile(devVarsPath, `${safeVars.join('\n')}\n`, { mode: 0o600 });
 
     const guardBefore = queryRows('SELECT COUNT(*) AS count FROM owner_guard');
@@ -138,17 +137,47 @@ test('Owner bootstrap batch is atomic and issues a distinct Owner session agains
     `, tempDir);
     triggerCreated = true;
 
-    worker = spawn(wrangler, ['dev', '--local', '--ip', '127.0.0.1', '--port', String(port), '--log-level', 'error'], {
-      cwd: root,
-      env: { ...process.env, NO_COLOR: '1', WRANGLER_SEND_METRICS: 'false' },
-      stdio: ['ignore', 'pipe', 'pipe']
-    });
-    worker.stdout.on('data', chunk => { workerOutput += chunk.toString(); });
-    worker.stderr.on('data', chunk => { workerOutput += chunk.toString(); });
-    await waitForWorker(baseUrl, worker, () => workerOutput);
-
     const memberCookie = `biner_session=${memberToken}`;
     const requestHeaders = { 'Content-Type': 'application/json', Cookie: memberCookie, Origin: baseUrl, Referer: `${baseUrl}/` };
+    const startWorker = async () => {
+      workerOutput = '';
+      const child = spawn(wrangler, ['dev', '--local', '--ip', '127.0.0.1', '--port', String(port), '--log-level', 'error'], {
+        cwd: root,
+        env: { ...process.env, NO_COLOR: '1', WRANGLER_SEND_METRICS: 'false' },
+        stdio: ['ignore', 'pipe', 'pipe']
+      });
+      child.stdout.on('data', chunk => { workerOutput += chunk.toString(); });
+      child.stderr.on('data', chunk => { workerOutput += chunk.toString(); });
+      await waitForWorker(baseUrl, child, () => workerOutput);
+      return child;
+    };
+
+    worker = await startWorker();
+    const missingKey = await fetch(`${baseUrl}/api/owner/bootstrap`, {
+      method: 'POST',
+      headers: requestHeaders,
+      body: JSON.stringify({ bootstrapKey })
+    });
+    assert.equal(missingKey.status, 403, 'missing deployment key must fail closed');
+    assert.equal((await missingKey.json()).error.code, 'INVALID_BOOTSTRAP_KEY');
+    assert.doesNotMatch(missingKey.headers.get('set-cookie') || '', /biner_owner_session=/);
+    const afterMissingKey = queryRows(`
+      SELECT (SELECT COUNT(*) FROM owner_guard) AS guard_count,
+             (SELECT role FROM users WHERE id=${sqlLiteral(userId)}) AS user_role,
+             (SELECT COUNT(*) FROM audit_logs WHERE actor_user_id=${sqlLiteral(userId)} AND action='OWNER_BOOTSTRAPPED') AS audit_count,
+             (SELECT COUNT(*) FROM sessions WHERE user_id=${sqlLiteral(userId)}) AS session_count
+    `);
+    assert.equal(Number(afterMissingKey[0].guard_count), 0, 'missing key must not claim owner_guard');
+    assert.equal(afterMissingKey[0].user_role, 'user', 'missing key must not promote the Member');
+    assert.equal(Number(afterMissingKey[0].audit_count), 0, 'missing key must not write an audit event');
+    assert.equal(Number(afterMissingKey[0].session_count), 1, 'missing key must not create an Owner session');
+
+    await stopWorker(worker);
+    worker = null;
+    safeVars.push(`BINER_BOOTSTRAP_KEY=${bootstrapKey}`);
+    await writeFile(devVarsPath, `${safeVars.join('\n')}\n`, { mode: 0o600 });
+    worker = await startWorker();
+
     const failed = await fetch(`${baseUrl}/api/owner/bootstrap`, {
       method: 'POST',
       headers: requestHeaders,
