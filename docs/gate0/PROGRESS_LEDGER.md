@@ -228,3 +228,20 @@ Rule: Gate 0 only; no production writes, migration, provisioning, balance/ledger
 - Production impact: Worker NO; zone/rulesets NO; D1 NO; balances/ledger/rounds/settlements/users/sessions NO; public/auth pages NO; `rows_written=0`; `changed_db=false`.
 - Result: rate-limit matrix is evidenced; coverage remains incomplete/high risk because most mutation routes have no explicit rate limit. Gate 0 remains NO-GO.
 - Next exact task: `G0-API-EXTERNAL-CONSUMERS-065` — identify all private/no-Origin/server-to-server consumers from source, provider configuration and telemetry, especially Dipay callback and Google OAuth redirect; do not change production.
+
+
+## Run 65 — G0-API-EXTERNAL-CONSUMERS-065 — 2026-12-12T21:40:20+07:00 (Asia/Jakarta)
+
+- Reopened the exact authoritative ZIP and verified SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; integrity PASS.
+- Current main remains `1f05f2d08072441ac14f5890cfcab4c39efcd66b`; audit branch `audit/gate0-v11`.
+- Cloudflare Worker diagram read-only snapshot: Worker `biner`, deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`, version `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5` at 100%; custom domain `biner.my.id`; D1 binding `DB`; workers.dev enabled; no named incoming service binding or queue caller discovered. Discovery configuration coverage complete; this does not prove absence of external HTTP callers.
+- Worker settings GET, secret names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET present. OWNER_USERNAME, OWNER_PASSWORD, BINER_BOOTSTRAP_KEY, DIPAY_API_KEY, DIPAY_SANDBOX_API_KEY, DIPAY_MODE, DIPAY_FEE_BY, DIPAY_QRIS_TYPE absent. No secret values were read.
+- Source mapping: Google OAuth browser redirect uses `/api/auth/google/start` and `/api/auth/google/callback`, state/nonce/PKCE and ID-token checks; redirect URI has a code fallback. Dipay outbound invoice API and inbound HMAC callback are the only explicit server-to-server provider integration in current-main source.
+- Dipay keys/mode absent: mode defaults sandbox; `DIPAY_SANDBOX_API_KEY` is required for invoice creation and callback HMAC. Prior seven-day telemetry recorded two invoice attempts returning 503. Callback event count remains BELUM DIKETAHUI.
+- Owner readiness: current-main Owner login returns 503 when OWNER_USERNAME/PASSWORD are absent; bootstrap requires BINER_BOOTSTRAP_KEY. Aggregate-only D1 SELECT: 4 total users, 0 active Owner, 1 active Admin, 3 active User; `owner_guard` rows=0. No PII was selected.
+- D1 metadata: both queries `rowsWritten=0`; no DML/DDL; `changed_db=false`.
+- Audit files: `docs/gate0/evidence/external-consumer-owner-config-20261212.md`, `API_INVENTORY.md`, `AUTH_ISOLATION_AUDIT.md`, `GATE0_DECISION.md`, this ledger.
+- Audit commits: evidence `7f1f0c29c0727d64bee7dccf4451be51ede55fb8`; API inventory `425dc568b432f46045298643753ddaa45e1b46ef`; auth audit `f58f6fe02d84e040f9cecf77e2f1b741e60b39ba`; decision `068a1fc5b36b1be9251c539e8eab9b895d164794`; progress ledger committed after this update.
+- Gate 0 result: API consumer map is improved; private/no-Origin callers beyond Dipay remain BELUM DIKETAHUI. Owner readiness is a critical NO-GO because no production Owner or bootstrap credential exists. Dipay legacy payment routes are unconfigured and outside the locked non-cash scope.
+- Production impact: no pages, Worker, route, binding, secret, zone setting, D1 schema/data, balances, ledger, rounds, settlements, user, role or session changed; no deployment.
+- Next exact task: `G0-AUTH-OWNER-BOOTSTRAP-QA-066` — validate existing bootstrap logic with synthetic QA user/key and isolated D1/mock transaction; verify one-winner guard semantics and fail-closed behavior with missing key. No production provisioning.
