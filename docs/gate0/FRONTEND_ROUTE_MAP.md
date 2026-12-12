@@ -217,3 +217,11 @@ The full current-source route/state matrix is recorded in docs/gate0/evidence/fr
 - 14 derived states: drawer/logout present; asset picker, preview, profile subpage and empty states partial; round confirmation, processing, active/completed round, log detail, Koin-history detail and notification detail absent; Top Up placeholder absent.
 - Admin Winrate prototype is not equivalent to the final three screens: Global is UI-local; Per User is absent; Audit Log is generic/sample; no policy API or persistence.
 - Existing member-koin-ui.test.mjs: 10 tests. Candidate PR #40 CI #555: 412/412 overall PASS. No code changes made.
+
+
+## Run 48 — legacy route reachability and Member bootstrap boundary
+
+- Main Member drawer lists only the nine Koin destinations, but `memberNavigate()` accepts arbitrary page names and the shared base view map retains legacy transactions/deposit/withdraw/exchange/trade pages. Koin view functions do not expose those pages through their normal menu; browser/deep-link reachability is not yet proven.
+- `refresh()` on main still fetches legacy wallet, transaction, position and market APIs for a Member session even though the Koin screens do not render those datasets.
+- Candidate PR #41 adds a Member route allowlist, safe back-stack/render fallback, and identity+notification-only Koin refresh. The candidate is draft/unmerged; CI #556 was in progress at evidence time.
+- See `evidence/member-legacy-route-reachability-20261212.md`. External consumers remain BELUM DIKETAHUI.
