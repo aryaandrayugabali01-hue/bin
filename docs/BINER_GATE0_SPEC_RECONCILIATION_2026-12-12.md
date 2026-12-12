@@ -382,3 +382,21 @@ The remaining engine refactor must:
 No provider or instrument pip/tick assumption has been added. Existing feed data still fails the 5m exact-expiry evidence gate.
 
 **Status remains GATE 0 NO-GO / PR #38 KEEP DRAFT / NO MERGE / NO PRODUCTION DEPLOY.**
+
+
+## 12. Active product contract correction — 13 December 2026
+
+The authoritative package was re-read directly from `BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip` (SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`). The final decision and Admin Winrate specification establish the governing behavior:
+
+- Admin Winrate Global / Per User determines every round outcome.
+- The effective policy is selected and snapshotted when a round is accepted; later policy edits affect new rounds only.
+- All approved durations (15s, 30s, 45s, 60s and 5 minutes) use the same Admin Winrate contract.
+- Probability and Batch Quota are the only distribution modes. Per User overrides only its target user's Winrate; distribution mode and batch settings remain Global as specified.
+- Market Reference is visual only. Market price, historical ticks, pip size and feed health are not outcome inputs.
+- Only MENANG and KALAH are game outcomes. Technical processing/reconciliation statuses are not game outcomes.
+
+Earlier candidate notes in sections 1–11 that describe expiry-time policy selection or `HYBRID_5M` market-direction outcomes are superseded by this correction and must not be used for implementation.
+
+The PR #38 candidate now aligns the runtime and migration with this contract: all five durations map to `ADMIN_WINRATE`; `accepted_outcome` and immutable policy context are recorded at acceptance while the public `outcome` remains NULL until settlement; the Member round API discloses the accepted Winrate/scope/version during ACTIVE/PENDING; and settlement pairs the Member ledger movement with a signed internal house counter-entry in one D1 batch.
+
+The engine remains fail-closed. Durable recovery/retry, technical-refund atomicity, exact-once behavior under concurrency and response loss, Member A/B isolation, role regression, backup/restore and rollback still require proof before Gate 0 can move to GO. No production migration or deployment is authorized by this correction.
