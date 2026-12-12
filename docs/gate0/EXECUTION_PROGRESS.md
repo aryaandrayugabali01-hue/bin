@@ -177,3 +177,11 @@
 - Mapped same-origin client calls, OAuth/Dipay server callbacks, outbound market/rate providers, and Workers.dev alias. Current main has no CORS allowlist or OPTIONS handler.
 - Candidate CI #553 read-only preflight: 403 at Cloudflare edge, no CORS headers. External consumers outside repo remain BELUM DIKETAHUI.
 - Evidence: `evidence/external-consumer-cors-audit-20261212.md`. No code/config/production change. Gate 0 remains NO-GO.
+
+
+## Run 26 — G0-DB-RECOVERY-034 — 2026-12-12T14:43:00+07:00
+
+- Verified production D1 Time Travel current bookmark; retention plan remains unknown because billing/subscription API denied access.
+- Candidate CI local D1 export/restore passed 22 migrations / 19 tables / 0 FK violations.
+- Previous Worker version remains available; no rollback was executed. Worker rollback does not restore D1. Evidence: `evidence/backup-rollback-audit-20261212.md`.
+- Gate 0 remains NO-GO.
