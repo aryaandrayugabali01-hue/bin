@@ -1756,3 +1756,12 @@ All changes above are documentation-only under `docs/gate0/**` on `audit/gate0-v
 - **Acceptance:** D1 bookmark capability PASS; local SQLite restore previously PASS; remote D1 restore rehearsal remains BELUM DIKETAHUI/blocked by no safe existing remote QA target; Worker rollback target metadata PASS; rollback drill BELUM DIKETAHUI.
 - **Production change statement:** no D1 restore, no Worker rollback, no deploy, no production schema/data changes, no secret reads/changes, no balance/ledger/round/user mutation.
 - **Next task:** G0-RECOVERY-022 — enumerate each idempotent operation and its side-effect boundary (local atomic D1 versus external provider callback), then define safe reconciliation behavior and tests on isolated synthetic data. Verify whether an existing QA D1 already exists before concluding remote restore rehearsal is unavailable.
+
+
+## Run 21 tertiary supplement — remote QA D1 inventory — 2026-12-12T03:29:02.947Z (2026-12-12T10:29:02.947+07:00 Asia/Jakarta)
+
+- **Task ID:** G0-RECOVERY-021B.
+- **Read-only operation:** Cloudflare GET D1 database metadata and GET account D1 database inventory.
+- **Evidence:** `biner-db` is `version=production`, 19 tables, APAC; seven D1 databases exist in the account, but no separate BINER QA/staging D1 is present. Other project databases were not queried or used.
+- **Result:** no existing remote BINER QA target is available for a safe D1 Time Travel restore rehearsal. The only project database is production and restore is destructive/in-place.
+- **Next:** G0-RECOVERY-022 operation-specific idempotency side-effect mapping and synthetic recovery tests. Remote D1 restore remains blocked; no new database or production restore is permitted during Gate 0.
