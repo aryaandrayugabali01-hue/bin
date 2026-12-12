@@ -105,7 +105,7 @@ test('Koin Member route navigation has an explicit allowlist and cannot restore 
 
 test('Koin Member refresh loads identity and notifications only, not legacy financial feeds', async () => {
   const ui = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
-  const refresh = ui.slice(ui.indexOf('async function refresh(options={}){'), ui.indexOf('\nfunction walletValue(){'));
+  const refresh = ui.slice(ui.indexOf('async function refresh(options={}){'), ui.indexOf('\nfunction nav(){'));
   assert.match(refresh, /api\('\/api\/notifications'\)/);
   assert.match(refresh, /api\('\/api\/auth\/me'\)/);
   assert.match(refresh, /const marketTask=isKoinMember\?Promise\.resolve\(\):api\('\/api\/market'\)/);
