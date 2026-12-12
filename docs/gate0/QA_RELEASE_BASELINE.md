@@ -765,3 +765,11 @@ The CI script restored the exported SQL into an isolated in-memory SQLite databa
 - Read-only Cloudflare D1 database metadata confirms `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485` is on the `production` storage backend, with 19 tables, 319,488-byte file size, APAC region, and read replication disabled.
 - Read-only account D1 inventory returned seven databases. `biner-db` is the only database identified for BINER; no separate BINER QA/staging D1 exists in the account inventory. Other databases belong to separate existing projects and were not accessed for this audit.
 - This closes the environment-discovery question: there is no existing remote BINER QA D1 to use for a Cloudflare Time Travel restore rehearsal. Production restore remains unperformed because the documented restore is in-place destructive. No new D1 was created.
+
+
+## Run 22 supplemental — legacy Dipay secret-name and route readiness check — 2026-12-12T03:31:46.097Z (2026-12-12T10:31:46.097+07:00 Asia/Jakarta)
+
+- Current Worker v65 version metadata was read without retrieving secret values. Binding names include the existing Admin and Google secrets, but do not include `DIPAY_API_KEY` or `DIPAY_SANDBOX_API_KEY`.
+- Source `src/index.js:614–620` requires the mode-specific Dipay API key and returns `DIPAY_CREDENTIALS_MISSING` if absent. The route remains present, so this is a fail-closed unconfigured integration rather than a removed endpoint.
+- Historical integration document `docs/DIPAY_INTEGRATION_STATUS.md` also records both Dipay keys as not installed at its last update. Its endpoint table lists `GET /invoices` with `limit,status`, but no ref-query semantics or response schema. Current provider-create path still lacks proven idempotency/query-by-ref support.
+- No secret value was read, changed or displayed; no provider API call was made. Payment route is outside the active BINER Member scope and must not be used as a Koin funding path.
