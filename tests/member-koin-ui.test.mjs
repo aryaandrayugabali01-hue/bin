@@ -49,6 +49,10 @@ test('Koin Member screens preserve the non-cash boundary and do not show legacy 
 
 test('Arena shows approved duration choices and keeps round start fail-closed until settlement is ready', () => {
   const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinModalHtml(kind){');
+  const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinModalHtml(kind){');
+  assert.match(arena,/durationOptions=\[15,30,45,60,300\]/);
+  assert.doesNotMatch(arena,/HYBRID_5M|hybridPending/);
+  assert.match(arena,/Semua durasi memakai ADMIN_WINRATE/);
   const modal=blockBetween(ui,'function memberKoinModalHtml(kind){','function memberKoinRoundsView(){');
   assert.match(arena,/data-koin-stage-open/);
   assert.match(arena,/data-koin-preview/);
@@ -129,7 +133,7 @@ test('Member Koin data is server-backed while local filters remain local and rou
   const modal=blockBetween(ui,'function memberKoinModalHtml(kind){','function memberKoinRoundsView(){');
   assert.match(modal,/Konfirmasi &amp; Mulai Ronde/);
   assert.match(modal,/const canStart=false/);
-  assert.match(modal,/resolver policy saat expiry/);
+  assert.match(modal,/snapshot policy saat ronde diterima/);
   assert.doesNotMatch(modal,/api\s*\(/);
   const loader=blockBetween(ui,'async function loadMemberKoinData','function nav(){');
   assert.match(loader,/api\('\/api\/koin\/summary'\)/);
