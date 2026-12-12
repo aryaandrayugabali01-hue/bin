@@ -705,3 +705,8 @@ Evidence: [Admin/Owner Target-Resource Matrix](evidence/admin-owner-target-resou
 - Synthetic target-race tests now pass for (a) concurrent Owner deletion preserving at least one active Admin, (b) Admin status update refusing a target whose role changes after lookup, and (c) normal Member-only status change with one matching audit row.
 - Local D1 migrations/export/restore in the same CI run: 22 migrations, 19 tables, 0 FK violations. Deployment job skipped.
 - This closes the candidate regression test for the two reproduced races only. Production main remains unchanged; Admin/Owner proof/action/MOU target runtime coverage, live Owner authority, Member A/B Koin isolation and remaining Gate 0 evidence remain open.
+
+
+### Run 26 Worker binding refresh — 2026-12-12T14:34:00+07:00
+
+Cloudflare Worker settings returned binding names/types only: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `DB` (D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`), `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`. No Owner-specific `BINER_BOOTSTRAP_KEY`, `OWNER_USERNAME`, or `OWNER_PASSWORD` binding was present. Secret values were not read. Production D1 confirms zero Owner guard rows and zero active Owner users. This keeps production Owner bootstrap/readiness **NO-GO**.
