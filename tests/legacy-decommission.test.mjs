@@ -51,6 +51,13 @@ test('production legacy feature flag blocks legacy APIs before database access',
   }
 });
 
+test('legacy APIs stay disabled when the Worker flag is absent',async()=>{
+ const DB={prepare(){throw new Error('Fail-closed legacy API guard must run before D1');}};
+ const response=await app.fetch(new Request('https://biner.my.id/api/wallet'),{DB},{});
+ assert.equal(response.status,410);
+ const body=await response.json();
+ assert.equal(body.error.code,'LEGACY_FEATURE_DISABLED');
+});
 test('non-financial config is explicitly Koin preview with zero initial allocation',async()=>{
   const DB={prepare(sql){return {first:async()=>sql.includes('system_control')?{is_paused:0}:null};}};
   const response=await app.fetch(new Request('https://biner.my.id/api/config'),{DB,BINER_LEGACY_FEATURES:'disabled'},{});
