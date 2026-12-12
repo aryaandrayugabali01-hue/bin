@@ -114,6 +114,8 @@ test('Owner bootstrap and Admin wallet target-role guard work against local D1',
   let worker;
   let workerOutput = '';
   let triggerCreated = false;
+  let adminId = null;
+  let targetAdminId = null;
 
   try {
     const safeVars = (originalDevVars || '').split('\n').filter(line =>
@@ -234,8 +236,8 @@ test('Owner bootstrap and Admin wallet target-role guard work against local D1',
     assert.equal(memberRead.status, 401, 'Member session must not authorize Owner API');
 
     // Exercise the Admin wallet target-role guard against the same real local D1.
-    const adminId = randomUUID();
-    const targetAdminId = randomUUID();
+    adminId = randomUUID();
+    targetAdminId = randomUUID();
     const adminEmail = `qa-admin-wallet-${adminId}@example.test`;
     const targetAdminEmail = `qa-target-admin-${targetAdminId}@example.test`;
     const adminToken = randomBytes(32).toString('hex');
@@ -300,10 +302,18 @@ test('Owner bootstrap and Admin wallet target-role guard work against local D1',
       try { runSql(`DROP TRIGGER IF EXISTS ${triggerName};`, tempDir); } catch {}
     }
     try {
+      const cleanupIds = [userId, adminId, targetAdminId].filter(Boolean);
+      const cleanupList = cleanupIds.map(sqlLiteral).join(',');
       runSql(`
         DELETE FROM owner_guard WHERE singleton_id=1 AND owner_user_id=${sqlLiteral(userId)};
-        UPDATE users SET role='user' WHERE id=${sqlLiteral(userId)};
-        DELETE FROM sessions WHERE user_id=${sqlLiteral(userId)};
+        DELETE FROM user_notifications WHERE user_id IN (${cleanupList});
+        DELETE FROM auth_identities WHERE user_id IN (${cleanupList});
+        DELETE FROM audit_logs WHERE actor_user_id IN (${cleanupList});
+        DELETE FROM ledger WHERE user_id IN (${cleanupList});
+        DELETE FROM idempotency_requests WHERE user_id IN (${cleanupList});
+        DELETE FROM wallets WHERE user_id IN (${cleanupList});
+        DELETE FROM sessions WHERE user_id IN (${cleanupList});
+        DELETE FROM users WHERE id IN (${cleanupList});
       `, tempDir);
     } catch {}
     if (originalDevVars === null) {
