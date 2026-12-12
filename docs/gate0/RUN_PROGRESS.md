@@ -1610,3 +1610,19 @@ Continue Gate 0 without retrying Browser Rendering before its 5,551-second rate-
 - GitHub compare `main...audit/gate0-v11`: 497 commits ahead, 2 behind, 43 changed paths; **all 43 paths are under `docs/gate0/`** and there are zero non-Gate-0 paths. No app source, public/auth page, test, migration, workflow, Wrangler configuration or production resource was changed by this run.
 - Cloudflare architecture recheck confirms Worker v65/version `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5` remains at 100% traffic on deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`.
 - PR #40 remains open, draft and unmerged. GitHub Actions run #534 for candidate head `daddc68a97825d872f3eed6a74a0cb451fd888f6` remains completed/success; production deploy was skipped.
+
+## Run 18 — 2026-12-12T07:25:01+07:00
+
+### Task ledger
+- **G0-PACKAGE-VERIFY-018** — reopened the exact Library ZIP; recomputed SHA-256; ran `unzip -t`; verified all 64 manifest payload paths/byte lengths/SHA-256 values. Result: PASS.
+- **G0-CF-IDENTITY-018** — refreshed live Worker architecture, version/traffic, settings binding names/types and D1 binding. Result: Worker v65 at 100%; existing deployment/domain/D1 identity confirmed.
+- **G0-D1-READONLY-018** — read full `sqlite_master` schema inventory and migration ledger; ran seven aggregate SELECT queries for app table count, role distribution, owner_guard, wallets, ledger, positions and notifications. Result: 22 migrations, no Koin schema; each query reported `rows_written=0`, `changed_db=false`.
+- **G0-OWNER-PR40-018** — inspected current-main auth/session selector, Admin wallet-adjust target handling, PR #40 diff/test files and GitHub Actions run #534. Result: candidate suite passed 396/396; local D1 restore passed; production deploy skipped; production Owner identity/secret authority still BELUM DIKETAHUI.
+- **G0-PUBLIC-CAPTURE-018** — captured fresh live public root at 390×844/DPR1/Chrome152; visually reviewed legacy asset/trading copy; stored screenshot and metadata in the existing audit branch with decoded-byte SHA-256. Result: fresh mobile screenshot PASS; historical approved pixel diff remains NOT RUN.
+- **Files updated/created:** `GATE0_BASELINE.md`, `PUBLIC_BASELINE.md`, `AUTH_ISOLATION_AUDIT.md`, `QA_RELEASE_BASELINE.md`, `GATE0_DECISION.md`, `RUN_PROGRESS.md`; new screenshot evidence and metadata under `docs/gate0/evidence/public/`.
+- **Candidate CI evidence:** PR #40 run #534 / `48879634418`, validation success, 396/396 tests; local D1 migration/export/isolated SQLite restore passed (19 tables, 22 migrations, 0 FK violations); deploy job skipped.
+- **Blockers:** production Owner credentials/bootstrap authority and Owner identity absent/unverified; PR #40 not merged; Koin API/schema/round/outcome/ledger/policy absent; full API response/error/retry and external-consumer inventory incomplete; market contract incomplete; remote D1 restore/Worker rollback untested; public historical same-route pixel baseline unavailable.
+- **Change boundary:** no public/auth source, production Worker, production D1 schema/data, balances, ledger, rounds, settlements, users, sessions or secrets changed. Production SQL was SELECT-only (`rows_written=0`, `changed_db=false`).
+- **Next exact task:** complete the remaining route-by-route API request/response/error/retry and external-consumer evidence; continue non-production Owner fix review; obtain non-destructive evidence for remote D1 restore/Worker rollback and the approved historical public comparison. Keep Gate 0 NO-GO until every critical item is evidenced.
+
+
