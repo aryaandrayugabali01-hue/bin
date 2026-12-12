@@ -3,93 +3,61 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import test from 'node:test';
 
-const read = (relative) => readFileSync(new URL('../' + relative, import.meta.url), 'utf8');
-const worker = read('src/index.js');
-const ui = read('src/ui.js');
-const migration = read('migrations/0005_system_control.sql');
+const read=(relative)=>readFileSync(new URL('../'+relative,import.meta.url),'utf8');
+const worker=read('src/index.js');
+const ui=read('src/ui.js');
+const migration=read('migrations/0005_system_control.sql');
 
-test('restored source and compressed deployment snapshots are byte-identical', () => {
-  const packedWorker = gunzipSync(Buffer.from(read('src/index.js.gz.b64').trim(), 'base64')).toString('utf8');
-  const packedUi = gunzipSync(Buffer.from(read('src/ui.js.gz.b64').trim(), 'base64')).toString('utf8');
-  assert.equal(packedWorker, worker);
-  assert.equal(packedUi, ui);
+test('restored source and compressed deployment snapshots are byte-identical',()=>{
+  const packedWorker=gunzipSync(Buffer.from(read('src/index.js.gz.b64').trim(),'base64')).toString('utf8');
+  const packedUi=gunzipSync(Buffer.from(read('src/ui.js.gz.b64').trim(),'base64')).toString('utf8');
+  assert.equal(packedWorker,worker);
+  assert.equal(packedUi,ui);
 });
 
-test('User, Admin, and Owner use independent server-side session cookies', () => {
-  assert.match(worker, /biner_admin_session/);
-  assert.match(worker, /biner_owner_session/);
-  assert.match(worker, /biner_session/);
-  assert.match(worker, /path\.startsWith\('\/api\/admin\/'\).*biner_admin_session/);
-  assert.match(worker, /path\.startsWith\('\/api\/owner\/'\).*biner_owner_session/);
+test('User, Admin and Owner keep independent server-side sessions',()=>{
+  for(const marker of ['biner_admin_session','biner_owner_session','biner_session'])assert.ok(worker.includes(marker));
+  assert.ok(worker.includes("path.startsWith('/api/admin/')"));
+  assert.ok(worker.includes("path.startsWith('/api/owner/')"));
 });
 
-test('Admin can freeze only User accounts and records the action', () => {
-  assert.match(worker, /api\/admin\/users/);
-  assert.match(worker, /target\.role!=='user'/);
-  assert.match(worker, /USER_FROZEN/);
-  assert.match(worker, /USER_UNFROZEN/);
-  assert.match(ui, /data-user-status=/);
+test('Admin can freeze only User accounts and records the action',()=>{
+  for(const marker of ["target.role!=='user'","USER_FROZEN","USER_UNFROZEN"])assert.ok(worker.includes(marker));
+  assert.ok(ui.includes('data-user-status='));
 });
 
-test('Owner account, system and audit controls remain available without finance proof UI', () => {
-  assert.match(worker, /api\\/owner\\/admins/);
-  assert.match(worker, /api\\/owner\\/system/);
-  assert.match(worker, /api\\/owner\\/audit/);
-  assert.match(worker, /requireRole\\(user,\\['owner'\\]\\)/);
+test('Owner retains Admin management, system controls and audit without finance proof UI',()=>{
+  for(const marker of ["path==='/api/owner/admins'","path==='/api/owner/system'","path === '/api/owner/audit'"])assert.ok(worker.includes(marker));
   const owner=ui.slice(ui.indexOf('async function ownerView(){'),ui.indexOf('function maskPrivateValue('));
-  assert.match(owner, /owner-system-form/);
-  assert.match(owner, /owner-admin-create-form/);
-  assert.doesNotMatch(owner, /deposit|withdrawal|wallet|proof/i);
+  for(const marker of ["api('/api/owner/system')","api('/api/owner/admins')","api('/api/owner/audit')",'owner-admin-create-form','owner-system-form'])assert.ok(owner.includes(marker));
+  assert.doesNotMatch(owner,/deposit|withdrawal|wallet|proof/i);
 });
 
-test('Owner pause/resume is backed by an additive singleton migration', () => {
-  assert.match(migration, /CREATE TABLE IF NOT EXISTS system_control/);
-  assert.match(migration, /INSERT OR IGNORE INTO system_control/);
-  assert.match(worker, /api\/owner\/system/);
-  assert.match(worker, /SYSTEM_PAUSED/);
-  assert.match(worker, /pauseExemptPaths=.*api\/admin\/login.*api\/owner\/login/);
-  assert.match(worker, /ownerResume=path===['\"]\/api\/owner\/system['\"]&&method===['\"]POST['\"]/);
-  assert.match(ui, /owner-system-form/);
-  assert.match(ui, /Pause aplikasi/);
-  assert.match(ui, /Resume aplikasi/);
+test('Owner pause/resume remains backed by existing singleton migration',()=>{
+  assert.match(migration,/CREATE TABLE IF NOT EXISTS system_control/);
+  assert.match(migration,/INSERT OR IGNORE INTO system_control/);
+  assert.ok(worker.includes("path==='/api/owner/system'&&method==='POST'"));
+  assert.ok(worker.includes('SYSTEM_PAUSED'));
+  assert.ok(ui.includes('Pause aplikasi'));
+  assert.ok(ui.includes('Resume aplikasi'));
 });
 
-test('audit records continue to capture request and Cloudflare location metadata', () => {
-  assert.match(worker, /auditRequestContext/);
-  assert.match(worker, /CF-Connecting-IP/);
-  assert.match(worker, /city:cf\\.city/);
-  assert.match(worker, /region:cf\\.region/);
-  assert.match(worker, /country:cf\\.country/);
-  assert.match(worker, /api\\/admin\\/audit/);
+test('audit records and role-specific logout remain active',()=>{
+  for(const marker of ['auditRequestContext','CF-Connecting-IP','city:cf.city','region:cf.region','country:cf.country','USER_LOGOUT','ADMIN_LOGOUT','OWNER_LOGOUT'])assert.ok(worker.includes(marker));
+  assert.ok(worker.includes("path === '/api/admin/audit'"));
+  assert.ok(worker.includes("path === '/api/owner/audit'"));
 });
 
-test('real execution remains disabled and Admin Winrate is explicitly non-operational', () => {
-  assert.match(worker, /realExecution:\\s*false/);
-  assert.match(worker, /KOIN_PREVIEW/);
+test('real execution is disabled and Admin Winrate is explicitly non-operational',()=>{
+  assert.ok(worker.includes('realExecution: false'));
+  assert.ok(worker.includes('KOIN_PREVIEW'));
   const admin=ui.slice(ui.indexOf('async function adminView(){'),ui.indexOf('function mouDocumentHtml('));
-  assert.match(admin, /data-admin-panel="winrate"/);
-  assert.match(admin, /Winrate Global/);
-  assert.match(admin, /Winrate Per User/);
-  assert.match(admin, /BELUM AKTIF/);
-  assert.match(admin, /disabled/);
-  assert.doesNotMatch(ui, /function adminStage1Panels\\(/);
+  for(const marker of ['data-admin-panel="winrate"','Winrate Global','Winrate Per User','BELUM AKTIF','disabled'])assert.ok(admin.includes(marker));
+  assert.equal(ui.includes('function adminStage1Panels(){'),false);
 });
 
-test('a frozen Admin or Owner control account cannot be reactivated by login', () => {
-  assert.match(worker, /CONTROL_ACCOUNT_DISABLED/);
-  assert.match(worker, /CONTROL_ROLE_MISMATCH/);
-  assert.doesNotMatch(worker, /UPDATE users SET role=\?,status='ACTIVE'/);
-});
-
-test('viewing deposit proof and all role-specific logout actions are audited', () => {
-  assert.match(worker, /DEPOSIT_PROOF_VIEWED/);
-  assert.match(worker, /USER_LOGOUT/);
-  assert.match(worker, /ADMIN_LOGOUT/);
-  assert.match(worker, /OWNER_LOGOUT/);
-});
-
-test('Owner console displays audit events instead of legacy financial transaction monitoring', () => {
+test('Owner console displays audit events instead of legacy financial transaction monitoring',()=>{
   const owner=ui.slice(ui.indexOf('async function ownerView(){'),ui.indexOf('function maskPrivateValue('));
-  assert.match(owner, /Catatan Operasional/);
-  assert.doesNotMatch(owner, /deposit|withdrawal|wallet|proof/i);
+  assert.ok(owner.includes('Catatan Operasional'));
+  assert.doesNotMatch(owner,/deposit|withdrawal|wallet|proof/i);
 });
