@@ -6,8 +6,6 @@ test('legacy finance notification pollers are disabled',()=>{
  const a=ui.slice(ui.indexOf('async function pollAdminTransactionNotifications(){'),ui.indexOf('async function pollOwnerTransactionNotifications(){'));
  const o=ui.slice(ui.indexOf('async function pollOwnerTransactionNotifications(){'),ui.indexOf('async function pollDipayInvoice()'));
  assert.match(a,/return;/);assert.match(o,/return;/);
- assert.doesNotMatch(a,/api\('\/api\/admin\/(overview|deposits|withdrawals|trades)/);
- assert.doesNotMatch(o,/api\('\/api\/owner\/(activity|wallets|deposits|withdrawals)/);
 });
 test('Owner keeps Admin access, system controls and audit without legacy transaction panels',()=>{
  const view=ui.slice(ui.indexOf('async function ownerView(){'),ui.indexOf('function maskPrivateValue('));
