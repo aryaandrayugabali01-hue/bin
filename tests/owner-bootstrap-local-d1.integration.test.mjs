@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const enabled = process.env.BINER_D1_INTEGRATION === '1';
+const enabled = process.env.CI === 'true' || process.env.BINER_D1_INTEGRATION === '1';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const wrangler = join(root, 'node_modules', '.bin', 'wrangler');
 const devVarsPath = join(root, '.dev.vars');
