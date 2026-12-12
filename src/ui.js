@@ -4668,7 +4668,7 @@ function memberKoinHeader(eyebrow,title,description){
  return (secondary?memberBackControl():'')+'<header class="biner-koin-heading"><div><small>'+esc(eyebrow)+'</small><h1>'+esc(title)+'</h1><p>'+esc(description)+'</p></div>'+badge+'</header>';
 }
 function memberKoinNotice(){
- return '<aside class="biner-koin-disclosure" role="note"><strong>KOIN INTERNAL · CLOSED-LOOP NON-TUNAI</strong><p>Koin adalah poin internal gim (non-tunai). Koin tidak dapat dibeli dengan uang, dijual, ditarik, ditransfer, diperjualbelikan, atau ditukar menjadi uang maupun manfaat bernilai ekonomi.</p></aside>';
+ return '<aside class="biner-koin-disclosure" role="note"><strong>KOIN INTERNAL · CLOSED-LOOP NON-TUNAI</strong><p>Koin adalah poin internal gim (non-tunai). Koin tidak dapat dibeli dengan uang, tidak dapat dijual, tidak dapat ditarik, tidak dapat ditransfer, tidak dapat diperjualbelikan, dan tidak dapat ditukar menjadi uang maupun manfaat bernilai ekonomi.</p></aside>';
 }
 function memberKoinMetric(label,value,detail){
  return '<article class="biner-koin-metric"><small>'+esc(label)+'</small><strong>'+esc(value)+'</strong><em>'+esc(detail||'Data akun belum tersedia')+'</em></article>';
