@@ -258,3 +258,18 @@
 - PR #41 reviewed at head `f82516c6fade3c0f99d3bb12514dc0b16cdfc537`; CI #566 PASS 348/348; not merged/deployed.
 - Member API/UI boundary is covered by candidate tests. Admin/Owner legacy deposit, withdrawal, wallet adjustment and trade settlement paths remain in the candidate and need a separate consumer/ownership inventory.
 - **Next exact action:** map every Admin/Owner money/asset endpoint to its UI caller, external telemetry and role checks; keep no-Origin/private consumers as BELUM DIKETAHUI. Do not alter production.
+
+
+## Run 52 — G0-NONCASH-BOUNDARY-052 — 2026-12-12T17:29:36+07:00 (Asia/Jakarta)
+
+- **Package:** reopened exact Library ZIP; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP integrity PASS; manifest 64/64 payload hashes PASS; root README SHA-256 `31e1f3f51f09d143a7ad9a8f4668484e778f9408a225a2384441a05bc2e0716e`.
+- **Repository:** main `1f05f2d08072441ac14f5890cfcab4c39efcd66b`; audit branch before this run `d751dc5c44afa6141e6eee56e8bd9eff6ba43d58`; compare main...audit was 764 ahead / 2 behind, with compared paths confined to `docs/gate0/**`.
+- **Worker/D1:** Worker `biner` active version `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5`, deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`, 100% traffic; custom domain `biner.my.id`; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`.
+- **Deliverable:** added `evidence/admin-owner-legacy-financial-consumer-map-20261212.md`; mapped all Admin/Owner legacy financial route handlers to current `adminView()` / `ownerView()` callers and delegated UI actions; recorded routes with no literal UI consumer.
+- **Telemetry:** dry aggregate-only Workers Observability queries for 2026-12-05 17:29:36 to 2026-12-12 17:29:36 WIB found 112 Admin/Owner path-method events; 88 Referer-present events used host `biner.my.id`; 24 no-Referer events all returned HTTP 401. Successful Admin dashboard reads were same-site Referer traffic. No external Origin value was observed. This is a bounded sample, not proof that no private/server-to-server consumer exists.
+- **D1:** 19 application tables, 22 migrations; Admin=1, Member=3, Owner=0; owner_guard=0; wallets=18; ledger=0; grouped deposits/withdrawals/positions had no rows. Every D1 query was SELECT-only with `rowsWritten=0`; `changed_db=false`.
+- **Candidate QA:** PR #41 remains open/unmerged/undeployed; CI #566 SUCCESS, `npm run check` PASS, `npm test` 348/348 PASS. Patch inspection found no Admin/Owner route changes. PR #40 remains open/draft/unmerged/undeployed.
+- **Files:** this evidence file plus API_INVENTORY, AUTH_ISOLATION_AUDIT, DATABASE_LEDGER_MAP, GATE0_DECISION and this progress ledger, all on `audit/gate0-v11`.
+- **Production impact:** public/auth pages NO CHANGE; Worker NO CHANGE; D1 schema/data NO CHANGE; balances/ledger/rounds/settlements/users/sessions/secrets NO CHANGE; no merge/deploy/migration.
+- **Result:** Admin/Owner route-to-UI mapping completed; external caller attribution PARTIAL; Gate 0 remains NO-GO.
+- **Next exact task:** `G0-NONCASH-BOUNDARY-053` — investigate the remaining un-attributed privileged routes and no-Referer/empty-header observations; keep external/private consumers BELUM DIKETAHUI unless directly evidenced.
