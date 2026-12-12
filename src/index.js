@@ -496,7 +496,6 @@ async function completeGoogleLogin(request, env) {
         env.DB.prepare("INSERT OR IGNORE INTO users(id,email,phone,display_name,password_hash,role,status) VALUES(?,?,NULL,?,'oauth$google','user','ACTIVE')").bind(newUserId, internalEmail, displayName),
         env.DB.prepare("INSERT OR IGNORE INTO auth_identities(id,provider,provider_subject,user_id,email,created_at,last_login_at) SELECT ?, 'google', ?, id, ?, ?, ? FROM users WHERE email=?").bind(uuid(), subject, email, now, now, internalEmail)
       ];
-      for (const asset of ASSETS) statements.push(env.DB.prepare("INSERT OR IGNORE INTO wallets(user_id,asset,available_units,locked_units) SELECT user_id,?,0,0 FROM auth_identities WHERE provider='google' AND provider_subject=?").bind(asset, subject));
       statements.push(env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) SELECT ?,user_id,'USER_REGISTERED','USER',?,? FROM auth_identities WHERE provider='google' AND provider_subject=?").bind(uuid(), newUserId, JSON.stringify({ registrationMethod: 'google', providerEmail: email, request: auditRequestContext(request) }), subject));
       await env.DB.batch(statements);
       identity = await selectIdentity();
