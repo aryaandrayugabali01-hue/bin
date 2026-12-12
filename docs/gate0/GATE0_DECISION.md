@@ -1318,3 +1318,11 @@ This run changed documentation only on `audit/gate0-v11`. Public/auth source, ma
 
 ### Change boundary
 Audit documentation only on `audit/gate0-v11`. No public/auth source, main source, Worker deployment/version/traffic, production D1 schema/data, balances, ledger, rounds, settlements, users, sessions or secrets changed. No callbacks, provider requests, migrations, DDL or DML were executed.
+
+
+## Run 24 supplemental — Member API ownership and response contract
+
+- Source review confirms Member profile, password, wallet, transaction history and notification paths use the server-resolved session user ID. Admin/Owner paths select separate cookies and are centrally role-gated; authenticated MOU handlers additionally require role User.
+- The read/write response contract, validation and missing route-specific rate/retry controls are captured in `docs/gate0/evidence/member-api-contracts-20261212.md`.
+- This improves the API source map but does not close all route-level A/B resource tampering tests or runtime behavior. No Koin endpoints exist in production main.
+- **Decision unchanged: NO-GO.** Owner bootstrap/target-role fixes remain unmerged; external client attribution, complete API runtime tests, Koin schema/API/outcome, public visual comparison and remote recovery remain open.
