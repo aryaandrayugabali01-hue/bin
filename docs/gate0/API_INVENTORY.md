@@ -1147,3 +1147,8 @@ See the evidence file for route/method, auth proof, validation, response/error c
 ## Run 26 — Admin/Owner target-resource source cross-reference
 
 The source-level ID-bearing route matrix is maintained in [admin-owner-target-resource-matrix-20261212.md](evidence/admin-owner-target-resource-matrix-20261212.md). It enumerates Owner deposit/withdrawal proof and Admin lifecycle targets, Admin user status, trade settlement, wallet adjustment, deposit/withdrawal proof and review, MOU detail/acknowledgement, and the public MOU bearer route. The matrix records target ID source, role/state predicate, response behavior and existing test coverage. It does not establish live authenticated production behavior. Runtime coverage gaps remain explicitly BELUM DIKETAHUI.
+
+
+## Run 27 — privileged target runtime test closure
+
+The Admin/Owner target-resource matrix in `evidence/admin-owner-target-resource-matrix-20261212.md` now has candidate runtime tests for all identified ID-bearing legacy route families. Ten additional synthetic tests cover deposit/withdrawal proof reads and mutations, exact deposit/withdrawal review targets, Owner approved-only proof reads, and MOU detail/acknowledgement. CI #553 passed 412/412. Live production Owner and external consumer behavior remain BELUM DIKETAHUI.
