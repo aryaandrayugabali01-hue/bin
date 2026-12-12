@@ -32,7 +32,7 @@ test('new registrations use phone and password; old invitation data is archive-o
   assert.ok(worker.includes("path === '/api/admin/invites' && method === 'GET'"));
   assert.ok(worker.includes("path === '/api/admin/invites' && method === 'POST'"));
   assert.ok(worker.includes('INVITATION_WHITELIST_LOCKED'));
-  assert.ok(ui.includes('Arsip Kode Undangan'));
+  assert.doesNotMatch(ui, /data-admin-panel="invites"|Arsip Kode Undangan|admin-invite-form/);
   assert.doesNotMatch(ui, /name="inviteCode"/);
   assert.doesNotMatch(ui, /admin-invite-form/);
 });
