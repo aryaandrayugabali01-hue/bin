@@ -715,3 +715,11 @@ The CI script restored the exported SQL into an isolated in-memory SQLite databa
 - Current `package.json` declares `source:pack`, `check`, `test`, `db:local`, `db:remote`, `dev`, and `deploy`. `check` is Node syntax checking for `src/index.js` and `src/ui.js`; `test` runs `node --test tests/*.test.mjs`. No separate build, lint, or typecheck script is declared.
 - Cloudflare confirms the current Worker version/traffic and prior version metadata, but no Worker rollback drill was executed. D1 Time Travel/export API capability and the successful local SQLite restore do not prove a remote D1 restore drill. Remote D1 restore and production rollback remain BELUM DIKETAHUI.
 - Production public/auth/member runtime smoke and authenticated responsive screenshot matrix remain incomplete. No production deployment, D1 write/migration/restore, secret mutation, provisioning, balance/ledger/round/settlement mutation occurred.
+
+
+## Run 19 — latest candidate CI refresh (2026-12-12T08:36:00+07:00)
+
+- PR #38 head `4d60d47d54d06a8f202a4bce45d70c82533bcdd0`: Actions run #544 (`48880864972`) validation completed successfully; `npm run check && npm test` passed 405/405. Local D1 migration and Koin verification steps passed. The existing Worker deployment job was skipped. PR remains draft/unmerged.
+- PR #40 head `daddc68a97825d872f3eed6a74a0cb451fd888f6`: Actions run #534 (`48879634418`) passed 396/396; existing migrations applied to isolated local D1; local D1 export restored into isolated SQLite; deployment job skipped. PR remains draft/unmerged.
+- These are candidate CI results, not main-branch or production acceptance. No local checkout/test command was run in this automation workspace. No production deployment, migration, D1 restore, rollback, provisioning or secret mutation was executed.
+- Cloudflare confirms current Worker v65 at 100% traffic and the existing `DB` binding to `biner-db`. Remote D1 restore and production Worker rollback remain **BELUM DIKETAHUI**; local SQLite restore is not a substitute.
