@@ -128,3 +128,15 @@ Rule: Gate 0 only; no production writes, migration, provisioning, balance/ledger
 - Result: legacy Winrate controls are local preview; no GLOBAL/PER_USER policy API, batch engine, immutable snapshot, server audit or Koin outcome exists. Gate 0 remains NO-GO.
 - Change boundary: audit docs only; no production Worker, D1, balances, ledger, rounds, settlements, users, sessions, public/auth pages or secrets changed.
 - Next task: G0-OUTCOME-ADMIN-AUDIT-046 — inspect legacy trade/open, position settlement and ledger lifecycle to prove they are economic/legacy flows and cannot be reused as the Koin non-cash round/outcome engine; map their retry/idempotency and recovery boundaries.
+
+
+## Run 46 — G0-OUTCOME-ADMIN-AUDIT-046
+
+- Timestamp: 2026-12-12T15:14:21.800+07:00.
+- Deliverable: docs/gate0/evidence/legacy-trade-ledger-lifecycle-20261212.md; DATABASE_LEDGER_MAP.md, API_INVENTORY.md, OUTCOME_ADMIN_AUDIT.md and GATE0_DECISION.md updated.
+- Source: main src/index.js blob 3404333204784e93bfa5aaba4bcc00dd12041dae; legacy open route 1398–1476, Admin settlement 1615–1694, idempotency helper 294–332.
+- D1: wallets/ledger/positions/exchange_trades/idempotency_requests/trade_open_rate_limits schema inspected read-only; rows_written=0, changed_db=false.
+- Result: legacy USDT trading uses session-owned wallet, live market, margin/leverage, Admin-entered PnL and atomic ledger settlement. It is not the Koin engine; no Koin recovery/policy/outcome resources exist.
+- Tests: existing legacy trade/settlement/idempotency suites identified; candidate CI #555 412/412 PASS, not a Koin runtime acceptance suite.
+- Change boundary: audit docs only; production Worker, D1, balances, ledger, positions, settlements, users, sessions and public/auth pages unchanged.
+- Next task: G0-DATABASE-LEDGER-MAP-047 — verify current production wallet/ledger balance source (materialized vs aggregate), unit scaling and reservation/debit semantics using schema and read-only aggregates only; keep PII out of output.
