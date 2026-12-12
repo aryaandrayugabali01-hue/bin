@@ -193,3 +193,25 @@ Rule: Gate 0 only; no production writes, migration, provisioning, balance/ledger
 - Production impact: public/auth pages NO; production Worker NO; D1 schema/data NO; balances/ledger/rounds/settlements/users/sessions NO; zone settings NO; secrets NO; deploy NO; `rows_written=0`; `changed_db=false`.
 - Blockers: auth/control-login body limits, general per-route abuse controls, explicit CSRF/origin policy, consistent 405/OPTIONS behavior, and private/no-Origin consumer ownership remain open.
 - Next exact task: `G0-API-AUTH-BODY-LIMIT-063` — inspect auth/control-login payload contracts, apply route-specific safe body ceilings on a candidate branch, add runtime regression tests, and validate through PR CI. Keep main and production unchanged.
+
+
+## Run 62 follow-on — G0-API-AUTH-BODY-LIMIT-063 — 2026-12-12T21:37:20+07:00 (Asia/Jakarta)
+
+- Continued from the first incomplete API security item; authoritative ZIP and SHA remained unchanged and verified.
+- Current-main route review identified all state-changing route families and confirmed the only explicit route rate limits are auth failure 8/900s and trade-open 30/User/60s. Full matrix is in `evidence/api-csrf-body-method-rate-limit-20261212.md`.
+- Candidate PR #42 expanded from the public MOU-only fix to a shared streaming body limit:
+  - 2.5 MiB default for all `readJson(request)` routes.
+  - 8 KiB for User registration/login.
+  - 8 KiB for Admin/Owner control login.
+  - 700 KiB for public MOU signing.
+- Candidate tests: six new auth/default-route cases added in `tests/api-request-body-limits.test.mjs`; four MOU cases remain in `tests/public-mou-body-limit.test.mjs`.
+- Candidate source commit: `821bab45917575a9d9f9a58a76dd72d4009deb66`; final test commit `1fef1d38917c3df911b82f595df7c0c1a9915962`; isolated test-harness compatibility correction `c41341bcbc690658600300ec164e3048c76d086d`.
+- Candidate source blob `e178e3cef06ffd663be8c81b4b781b8cb96d82a9`; 8/8 source assertions PASS. Only one direct `request.json()` remains inside the bounded helper.
+- CI run #572 failed 3 isolated control-login tests because the test VM extracted the helper without the new constant. The call site was changed to literal `8 * 1024`; tests were not removed or weakened.
+- CI run #573 / `48986423144` SUCCESS: `npm run check` PASS; `npm test` 380/380 PASS; production deploy job SKIPPED.
+- PR #42: `https://github.com/aryaandrayugabali01-hue/bin/pull/42`, draft/open/unmerged; candidate head `c41341bcbc690658600300ec164e3048c76d086d`.
+- Audit evidence updated: `docs/gate0/evidence/api-csrf-body-method-rate-limit-20261212.md`, `API_INVENTORY.md`, `GATE0_DECISION.md`, `QA_RELEASE_BASELINE.md`, this ledger.
+- Production snapshot unchanged: main `1f05f2d08072441ac14f5890cfcab4c39efcd66b`; Worker v65 at 100%; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; no production writes, `rows_written=0`, `changed_db=false`.
+- Production impact: public/auth pages NO; Worker NO; D1 schema/data NO; balances/ledger/rounds/settlements/users/sessions NO; zone settings NO; deploy NO.
+- Remaining blockers: no explicit CSRF/origin middleware; no general per-route rate limits; inconsistent 405/OPTIONS behavior; private/no-Origin caller ownership BELUM DIKETAHUI. Gate 0 remains NO-GO.
+- Next exact task: `G0-API-RATE-LIMIT-MATRIX-064` — trace every mutation route to abuse/idempotency controls, assess edge per-path limiter compatibility with unknown private/no-Origin consumers, and keep production read-only.
