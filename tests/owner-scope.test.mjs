@@ -37,9 +37,9 @@ test('Admin and Owner dashboards no longer surface legacy finance operations',()
   assert.ok(adminStart>=0&&ownerStart>adminStart&&ownerEnd>ownerStart);
   for(const route of ['/api/admin/overview','/api/admin/deposits','/api/admin/withdrawals','/api/admin/trades','/api/admin/wallet/adjust'])assert.equal(admin.includes(route),false);
   for(const route of ['/api/owner/activity','/api/owner/wallets','/api/owner/deposits','/api/owner/withdrawals'])assert.equal(owner.includes(route),false);
-  assert.match(admin,/data-admin-panel="winrate"/);
-  assert.match(admin,/data-admin-panel="audit-log"/);
-  assert.match(owner,/api\('\/api\/owner\/audit'\)/);
+  assert.ok(admin.includes("panel('winrate',"));
+  assert.ok(admin.includes("panel('audit-log',"));
+  assert.ok(owner.includes("api('/api/owner/audit')"));
   assert.match(owner,/owner-system-form/);
 });
 
