@@ -740,3 +740,12 @@ Cloudflare Worker settings returned binding names/types only: `ADMIN_PASSWORD`, 
 - Koin navigation currently has no explicit route allowlist; legacy views remain in the shared base view map. Normal Koin menu does not link them, but deep-link/stale route reachability remains unverified.
 - Candidate PR #41 adds route/API boundaries and synthetic tests; CI #556 was in progress at capture. No production auth/session/Worker/D1 change.
 - External consumers remain BELUM DIKETAHUI; Gate 0 remains NO-GO.
+
+
+### Run 48 validation addendum — 2026-12-12T15:37:05+07:00
+
+- Candidate PR #41 head: `f82516c6fade3c0f99d3bb12514dc0b16cdfc537`.
+- GitHub Actions Biner CI run **#566** (`48953126348`) completed **SUCCESS** on this head: `npm run check` passed and `npm test` passed **348/348**, zero failures, zero skipped.
+- Earlier candidate CI failures were corrected: shared auth/public renderers were restored after the initial UI block replacement, and the non-cash disclosure assertion was aligned with the explicit wording. Final CI #566 is the passing evidence; cancelled/intermediate runs are not counted.
+- PR #41 is open and unmerged. The change is candidate-only. The external-consumer inventory remains BELUM DIKETAHUI, so no merge or production deployment is authorized by this evidence.
+- No public/auth renderer, main branch, Worker, D1, balances, ledger, rounds, settlements, users, sessions or secrets changed in production.
