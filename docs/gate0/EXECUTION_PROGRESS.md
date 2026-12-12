@@ -313,3 +313,16 @@
 - **Production impact:** no source/main/public/auth/Worker/D1/balance/ledger/round/settlement/user/session/secret changes; no provider call or deploy.
 - **Result:** legacy market feed verified; Koin feed absent/placeholder; outcome separation currently by lack of Koin backend integration. Gate 0 remains NO-GO.
 - **Next exact task:** `G0-AUTH-ISOLATION-055` — complete current-main auth/role/owner route audit and A/B resource-ID tampering evidence across existing and absent Koin resources.
+
+
+## Run 56 — G0-AUTH-ISOLATION-055 — 2026-12-12T17:29:36+07:00 (Asia/Jakarta)
+
+- **Package:** exact final ZIP reopened; SHA-256 verified; manifest 64/64 payload hashes PASS.
+- **Repository:** current main `1f05f2d08072441ac14f5890cfcab4c39efcd66b`; candidate PR #40 branch `fix/gate0-owner-bootstrap-session-main-current`.
+- **Finding:** generic Member API dispatch used `requireUser()` without User-role enforcement. A synthetic Admin token copied into `biner_session` reached `GET /api/wallet` and returned 200.
+- **Reproduction:** added `tests/gate0-user-session-role-guard.test.mjs`; CI #567 reproduced expected 403 / actual 200, 414/415 tests passed. Local D1 migrations/export/restore passed (22 migrations, 19 tables, 0 FK violations); `npm run check` passed.
+- **Fix candidate:** commit `da17d319dc19b5aac3b2475535e663769ab9f2f1` adds shared User-role enforcement to all `biner_session` API routes, excluding only exact POST `/api/owner/bootstrap`, which validates User role in its own handler. CI pending.
+- **Files:** PR #40 `src/index.js` and `tests/gate0-user-session-role-guard.test.mjs`; evidence `evidence/member-api-session-role-bypass-20261212.md`; this audit branch reports updated.
+- **Production impact:** main/public/auth rendering/Worker/D1/balance/ledger/round/settlement/user/session/secret unchanged; no deploy or migration.
+- **Result:** critical auth blocker reproduced; candidate fix awaiting CI; Gate 0 remains NO-GO.
+- **Next exact task:** `G0-AUTH-ISOLATION-056` — verify CI for candidate commit `da17d319dc19b5aac3b2475535e663769ab9f2f1`, then inspect remaining route-specific A/B ownership gaps and preserve Koin resources as BELUM DIKETAHUI until implemented.
