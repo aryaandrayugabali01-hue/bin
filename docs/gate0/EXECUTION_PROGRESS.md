@@ -125,3 +125,11 @@
 
 - Run 20 report commits are recorded in `docs/gate0/RUN_PROGRESS.md`; latest preceding progress-ledger commit: `62972458bd60f63ebd16318ddade478690b0d737`.
 - Final execution-progress commit: this entry; all changes remain documentation-only on `audit/gate0-v11`.
+
+
+## Run 21 — G0-AUTH-ISOLATION-029 target-resource race regression — 2026-12-12T14:31:00+07:00
+
+- Reopened and hash-verified the authoritative ZIP (SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`).
+- Fresh read-only production snapshot: Worker biner v65 / version `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5` at 100%; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 19 application tables + _cf_KV, 22 migrations; owner_guard 0, active Owner 0, Admin 1, Members 3; rowsWritten=0.
+- Created the source-backed 13-route Admin/Owner target-resource matrix and reproduced two races using isolated synthetic SQLite. Candidate fixes and regression tests are committed on PR #40; current candidate CI #548 is queued.
+- Production/public/auth/application data unchanged. Gate 0 remains NO-GO pending CI, untested privileged proof/action/MOU target routes, Owner credential authority, public paired visual baseline and rollback evidence.
