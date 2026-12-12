@@ -15,6 +15,9 @@ const UNIT = 100000000;
 const MAX_UNITS = 1000000000000000;
 const SESSION_SECONDS = 60 * 60 * 24 * 7;
 const PASSWORD_HASH_ITERATIONS = 100000;
+const MAX_JSON_BODY_BYTES = 2.5 * 1024 * 1024;
+const MAX_AUTH_BODY_BYTES = 8 * 1024;
+const MAX_PUBLIC_MOU_BODY_BYTES = 700 * 1024;
 let usdtIdrCache = null;
 let googleOidcConfigCache = null;
 let googleJwksCache = null;
@@ -76,9 +79,39 @@ function json(data, status = 200, headers = {}) {
 function fail(message, status = 400, code = 'BAD_REQUEST') {
   return json({ ok: false, error: { code, message } }, status);
 }
-async function readJson(request) {
-  try { return await request.json(); }
-  catch { throw Object.assign(new Error('Format data tidak valid.'), { status: 400 }); }
+async function readJson(request, maxBytes = MAX_JSON_BODY_BYTES) {
+  try {
+    if (!Number.isSafeInteger(maxBytes) || maxBytes <= 0) return await request.json();
+    const declaredLength = request.headers.get('Content-Length') || '';
+    if (/^\d+$/.test(declaredLength) && Number(declaredLength) > maxBytes) {
+      try { await request.body?.cancel(); } catch {}
+      throw Object.assign(new Error('Ukuran payload terlalu besar.'), { status: 413, code: 'PAYLOAD_TOO_LARGE' });
+    }
+    if (!request.body) throw new Error('Body kosong.');
+    const reader = request.body.getReader();
+    const chunks = [];
+    let total = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        try { await reader.cancel(); } catch {}
+        throw Object.assign(new Error('Ukuran payload terlalu besar.'), { status: 413, code: 'PAYLOAD_TOO_LARGE' });
+      }
+      chunks.push(value);
+    }
+    const bytes = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+  } catch (error) {
+    if (Number(error?.status) === 413) throw error;
+    throw Object.assign(new Error('Format data tidak valid.'), { status: 400 });
+  }
 }
 function uuid() { return crypto.randomUUID(); }
 function base64(bytes) {
@@ -551,7 +584,7 @@ async function controlLogin(request, env, role) {
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
   const limiterKey = ('control-login:' + role + ':' + ip).slice(0, 220);
   if (await authBlocked(env, limiterKey)) return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
-  const body = await readJson(request);
+  const body = await readJson(request, 8 * 1024);
   const username = String(body.username || '').trim();
   const password = String(body.password || '');
   let matched = credentials.some(item => constantTimeEqual(username, item.username) && constantTimeEqual(password, item.password));
@@ -921,7 +954,7 @@ async function routeApi(request, env, ctx) {
   const publicMouSign = path.match(/^\/api\/public\/mous\/([0-9a-f-]{36})\/sign$/i);
   if (publicMouSign && method === 'POST') {
     const id = publicMouSign[1];
-    const body = await readJson(request);
+    const body = await readJson(request, MAX_PUBLIC_MOU_BODY_BYTES);
     const signatureDataUrl = String(body.signatureDataUrl || '');
     if (signatureDataUrl.length < 100 || signatureDataUrl.length > 600000 || !/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(signatureDataUrl)) {
       return fail('Tanda tangan harus berupa gambar PNG yang valid dan berukuran maksimal 450 KB.', 400, 'INVALID_MOU_SIGNATURE');
@@ -993,7 +1026,7 @@ async function routeApi(request, env, ctx) {
     const registrationKey = ('register:' + registrationIp).slice(0, 220);
     if (await authBlocked(env, registrationKey)) return fail('Terlalu banyak percobaan registrasi. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
     await rateLimitAuth(env, registrationKey, false);
-    const body = await readJson(request);
+    const body = await readJson(request, MAX_AUTH_BODY_BYTES);
     const phone = normalizePhone(body.phone);
     const email = String(body.email || '').trim().toLowerCase();
     const password = String(body.password || '');
@@ -1031,7 +1064,7 @@ async function routeApi(request, env, ctx) {
   }
 
   if (path === '/api/auth/login' && method === 'POST') {
-    const body = await readJson(request);
+    const body = await readJson(request, MAX_AUTH_BODY_BYTES);
     const identifier = String(body.identifier || body.email || body.phone || '').trim();
     const email = identifier.includes('@') ? identifier.toLowerCase() : '';
     const phone = normalizePhone(body.phone || (email ? '' : identifier));
