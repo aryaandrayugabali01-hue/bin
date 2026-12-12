@@ -81,7 +81,7 @@ async function readJson(request, maxBytes = null) {
   try {
     if (!Number.isSafeInteger(maxBytes) || maxBytes <= 0) return await request.json();
     const declaredLength = request.headers.get('Content-Length') || '';
-    if (/^\\d+$/.test(declaredLength) && Number(declaredLength) > maxBytes) {
+    if (/^\d+$/.test(declaredLength) && Number(declaredLength) > maxBytes) {
       try { await request.body?.cancel(); } catch {}
       throw Object.assign(new Error('Ukuran payload terlalu besar.'), { status: 413, code: 'PAYLOAD_TOO_LARGE' });
     }
