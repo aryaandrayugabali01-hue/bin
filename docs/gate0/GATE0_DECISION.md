@@ -1255,3 +1255,10 @@ This run changed documentation only on `audit/gate0-v11`. Public/auth source, ma
 - Matrix update: D1 bookmark availability PASS; remote restore drill NO-GO/unverified; Worker rollback target availability PASS; Worker rollback rehearsal BELUM DIKETAHUI. No production mutation was performed.
 - Gate 0 remains **NO-GO**. Other blockers remain unchanged: Owner bootstrap/authorization, external caller ownership and full route contracts, approved historical visual reference, operation-specific idempotency crash recovery, and absent conforming Koin schema/policy/round/ledger implementation.
 - Next exact task: document operation-specific idempotency recovery boundaries and determine whether an existing non-production/isolated restore environment is already provisioned; if none exists, keep the production restore drill explicitly blocked rather than creating infrastructure or mutating production. Then refresh the public baseline only if an approved historical reference can be located.
+
+
+## Run 21 tertiary supplement — no existing remote BINER QA D1 — 2026-12-12T03:29:02.947Z (2026-12-12T10:29:02.947+07:00 Asia/Jakarta)
+
+- Cloudflare D1 metadata confirms `biner-db` is the `production` backend (19 tables; APAC). Account D1 inventory contains no separate BINER QA/staging database; unrelated project databases were not used.
+- Consequently, a remote restore drill cannot be safely redirected to an existing BINER QA database. Since D1 Time Travel restore overwrites the selected database in place and no clone/fork is documented, remote restore acceptance remains BELUM DIKETAHUI pending an explicitly authorized safe environment. No new infrastructure or production mutation is performed.
+- Gate 0 remains NO-GO. This closes only the search for an existing BINER remote QA D1; it does not close restore acceptance.
