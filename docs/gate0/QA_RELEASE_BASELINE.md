@@ -879,3 +879,10 @@ NaN
 | External consumers | Outside-repository caller inventory | BELUM DIKETAHUI |
 
 This is candidate-branch CI evidence only. It does not close the production API boundary or authorize merge/deployment. Gate 0 remains NO-GO.
+
+
+## Run 54 — current-main outcome test coverage (2026-12-12T17:29:36+07:00)
+
+- Current-main tests matching Winrate/round/Koin/settlement are `tests/member-koin-ui.test.mjs` (UI-only; confirms no production API calls and disabled round-start) and `tests/admin-settlement-runtime.test.mjs` (legacy USDT trade settlement only). No dedicated Koin Winrate/outcome/recovery integration test is present in the inspected test directory.
+- PR #41 CI #566 succeeded: `npm run check` PASS and `npm test` 348/348 PASS. This validates that candidate branch, not the absent production outcome engine. No push workflow run was returned for current main SHA during this audit; local checkout/test was not available in the environment.
+- Evidence: `evidence/outcome-admin-winrate-current-main-audit-20261212.md`.
