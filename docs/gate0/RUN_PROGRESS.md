@@ -2060,3 +2060,13 @@ NaN
 - Rollback was not executed. Historical manual schema drift cannot be excluded; D1 retention plan remains unknown; no production restore.
 - **Deliverable:** appended compatibility proof to `evidence/backup-rollback-audit-20261212.md`.
 - **Next exact task:** `G0-API-CONTRACT-036` — finish the remaining API inventory for rate-limit/retry/error/CORS and external consumers using source + existing tests, then reconcile every listed route family against deployed behavior.
+
+
+## Run 36 — G0-API-CONTRACT-036 rate-limit/retry/error inventory — 2026-12-12T14:45:00+07:00
+
+- **Task ID:** `G0-API-CONTRACT-036`.
+- Mapped current-main error envelope, auth/control login rate limiter, trade-open limiter, idempotency semantics, upstream timeouts/fallback, client retry behavior, and existing test coverage.
+- Confirmed 8 failed auth attempts per IP/identifier in 900s with 900s block; trade-open 30/user/60s; no Retry-After header despite computed retryAfter; no generic route limiter/retry/backoff.
+- Existing PROCESSING crash-window and Dipay provider-create recovery risks remain. No code or production change.
+- **Deliverable:** `evidence/api-rate-limit-retry-error-audit-20261212.md`.
+- **Next exact task:** `G0-FRONTEND-MAP-037` — reconcile all nine Member artboards and 14 derived states against current-main route/source ownership, data hooks and existing tests; explicitly preserve all unknowns.
