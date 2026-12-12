@@ -170,3 +170,10 @@
 
 - Matching Home desktop screenshot metadata exists (Chrome152, 1440×1000, DPR1), but current binary retrieval returned 17,859 bytes versus 132,098 in manifest. No valid desktop diff or pixel metric was claimed.
 - Public baseline remains partial; public pages unchanged. Next: `G0-API-EXTERNAL-CONSUMERS-033`.
+
+
+## Run 25 — G0-API-EXTERNAL-CONSUMERS-033 — 2026-12-12T14:42:00+07:00
+
+- Mapped same-origin client calls, OAuth/Dipay server callbacks, outbound market/rate providers, and Workers.dev alias. Current main has no CORS allowlist or OPTIONS handler.
+- Candidate CI #553 read-only preflight: 403 at Cloudflare edge, no CORS headers. External consumers outside repo remain BELUM DIKETAHUI.
+- Evidence: `evidence/external-consumer-cors-audit-20261212.md`. No code/config/production change. Gate 0 remains NO-GO.
