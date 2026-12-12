@@ -2064,6 +2064,7 @@ export default {
       });
 
       const mouPage = pagePath.match(/^\/mou\/([0-9a-f-]{36})$/i);
+      if (mouPage) return response('Halaman MOU telah dihentikan.', 410, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' });
       if (mouPage) {
         const document = await env.DB.prepare('SELECT id,title,body,status,signature_data_url,signature_name,signed_at,document_number,investor_full_name,investor_phone,investor_address,investment_amount,tenor FROM mou_documents WHERE id=? LIMIT 1').bind(mouPage[1]).first();
         if (!document) return fail('Tautan MOU tidak ditemukan atau sudah tidak berlaku.', 404, 'MOU_NOT_FOUND');
