@@ -64,3 +64,12 @@ test('new Member registrations no longer create a legacy multi-asset wallet or i
   assert.match(worker, /initialProvisioning: 0/);
   assert.match(worker, /provisioning: 'ADMIN_MANUAL'/);
 });
+
+test('Google OAuth registration does not create legacy multi-asset wallets or initial Koin credit', () => {
+  const start = worker.indexOf('async function completeGoogleLogin(request, env) {');
+  const end = worker.indexOf('function constantTimeEqual', start);
+  assert.ok(start >= 0 && end > start);
+  const googleRegistration = worker.slice(start, end);
+  assert.doesNotMatch(googleRegistration, /INSERT(?: OR IGNORE)? INTO wallets/i);
+  assert.doesNotMatch(googleRegistration, /INSERT INTO ledger/i);
+});
