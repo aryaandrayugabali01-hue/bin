@@ -245,3 +245,23 @@ Rule: Gate 0 only; no production writes, migration, provisioning, balance/ledger
 - Gate 0 result: API consumer map is improved; private/no-Origin callers beyond Dipay remain BELUM DIKETAHUI. Owner readiness is a critical NO-GO because no production Owner or bootstrap credential exists. Dipay legacy payment routes are unconfigured and outside the locked non-cash scope.
 - Production impact: no pages, Worker, route, binding, secret, zone setting, D1 schema/data, balances, ledger, rounds, settlements, user, role or session changed; no deployment.
 - Next exact task: `G0-AUTH-OWNER-BOOTSTRAP-QA-066` — validate existing bootstrap logic with synthetic QA user/key and isolated D1/mock transaction; verify one-winner guard semantics and fail-closed behavior with missing key. No production provisioning.
+
+
+## Run 66 — G0-AUTH-OWNER-BOOTSTRAP-QA-066 — 2026-12-12T21:45:20+07:00 (Asia/Jakarta)
+
+- Reopened authoritative ZIP; SHA-256 verified `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+- Main remains `1f05f2d08072441ac14f5890cfcab4c39efcd66b`; production Worker v65 remains 100%; D1 `biner-db` unchanged.
+- Confirmed source defect at current-main `src/index.js:1092–1093`: all `/api/owner/*` routes select `biner_owner_session`, including bootstrap. A normal registered User's `biner_session` therefore receives 401 before the bootstrap handler/key check.
+- Reproduced on current main via diagnostic PR #43: synthetic missing-key and valid-key bootstrap tests both returned 401 instead of reaching 403/200. CI #574 failed for the expected reason; PR #43 closed as superseded.
+- Candidate PR #40 branch `fix/gate0-owner-bootstrap-session-main-current`, head `dc72300ad274eb5380e17bd519423a365cfdc423`, fixes exact route cookie selection; adds User-only guard, atomic singleton owner_guard + role promotion + audit + Owner session creation, and guard cleanup.
+- Added three synthetic runtime tests in `tests/auth-runtime.test.mjs`: missing key fail-closed; first User bootstrap succeeds and receives strict Owner session while second claimant receives 409; missing Owner credentials return 503.
+- CI run #576 / `48987155970` SUCCESS: `npm run check` PASS; `npm test` 418/418 PASS.
+- CI local QA D1: `npm run db:local` applied existing migrations; export restored into isolated SQLite; 19 tables, 22 migrations, 0 foreign-key violations. Production deploy job SKIPPED.
+- Initial candidate run #575 failed only because the FakeD1 mock did not record the literal `OWNER_BOOTSTRAPPED` SQL action; mock was corrected and run #576 passed. No test was removed or weakened.
+- Production configuration recheck: OWNER_USERNAME, OWNER_PASSWORD, BINER_BOOTSTRAP_KEY absent; D1 aggregate SELECT: 0 active Owner, 1 active Admin, 3 active Users; owner_guard rows=0. This remains a separate production readiness blocker.
+- Audit evidence: `docs/gate0/evidence/owner-bootstrap-session-repro-20261212.md`.
+- Audit files updated: `AUTH_ISOLATION_AUDIT.md`, `API_INVENTORY.md`, `QA_RELEASE_BASELINE.md`, `GATE0_DECISION.md`, this ledger.
+- Audit commits: evidence `67dcc4f0b02a435eb9462e122a48c7652240f414`; auth audit `15dd8f99c5cba53c9dae9d51737f5cd571306b87`; QA baseline `2d13bf15ae7bca6281b4d277e6da5f2096f33e0a`; API inventory `0943349bc812cf77f3903733dce87cf500097d3b`; Gate 0 decision `6ed2d423ebf70451207e8c412c32f6b2c6c3346f`; progress ledger committed after this update.
+- Production impact: public/auth pages NO; Worker NO; D1 schema/data NO; user/role/session NO; balances/ledger/rounds/settlements NO; secrets/zone settings NO; deploy NO; `rows_written=0`; `changed_db=false`.
+- Gate 0 remains NO-GO because current main still contains the defect and production Owner secrets/bootstrap key are absent. PR #40 is draft/unmerged and not released.
+- Next exact task: `G0-AUTH-ROLE-ISOLATION-067` — synthetic A/B tests across User/Admin/Owner sessions and resource IDs for balance, rounds, logs, ledger, stats, notifications and profile; verify server-side owner enforcement; mark absent Koin resources BELUM DIKETAHUI.
