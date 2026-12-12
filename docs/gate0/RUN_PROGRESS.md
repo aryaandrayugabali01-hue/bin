@@ -1696,3 +1696,12 @@ Continue Gate 0 without retrying Browser Rendering before its 5,551-second rate-
 
 ### Next exact task
 Reproduce the legacy `idempotency_requests` PROCESSING interruption behavior in isolated SQLite and document operation-specific recovery requirements; then complete the remaining public route/screenshot and remote rollback/restore evidence. Keep Gate 0 NO-GO.
+
+
+## Run 20 supplemental — idempotency interruption QA — 2026-12-12T09:34:10+07:00
+
+- **Task ID:** `G0-API-IDEMPOTENCY-CRASH-WINDOW-020`.
+- **Artifact:** `/mnt/data/biner_run11/reproduce_idempotency.py` (isolated in-memory SQLite, synthetic QA user only).
+- **Command:** `python /mnt/data/biner_run11/reproduce_idempotency.py`.
+- **Result:** PASS. PROCESSING interruption reproduced as 409; caught batch failure releases ticket; successful atomic completion replays; no lease/expiry/recovery columns.
+- **Interpretation:** no production stuck ticket observed (production count 0); operation-specific reconciliation remains a critical recovery requirement. No D1 or Worker change.
