@@ -1,4 +1,4 @@
-import { refundKoinRound, runKoinRoundSettlement } from './koin-engine.js';
+import { markKoinRoundReconciliation, runKoinRoundSettlement } from './koin-engine.js';
 
 const TERMINAL_STATES = new Set(['SETTLED', 'VOID_REFUNDED', 'RECONCILIATION_REQUIRED']);
 const MAX_MISSING_ROUND_CHECKS = 5;
@@ -104,7 +104,7 @@ export class KoinRoundAlarm {
     }
 
     if (row.technical_status !== 'ACTIVE') {
-      await this.retryOrRefund(task, 'ROUND_NOT_SETTLEABLE');
+      await this.retryOrReconcile(task, 'ROUND_NOT_SETTLEABLE');
       return;
     }
 
@@ -122,18 +122,18 @@ export class KoinRoundAlarm {
         await this.storage.setAlarm(Date.now() + 30000);
         return;
       }
-      await this.retryOrRefund(task, 'SETTLEMENT_NOT_TERMINAL');
+      await this.retryOrReconcile(task, 'SETTLEMENT_NOT_TERMINAL');
     } catch (error) {
       console.error(JSON.stringify({
         event: 'koin_round_alarm_settlement_error',
         roundId: task.roundId,
         message: String(error?.message || error)
       }));
-      await this.retryOrRefund(task, 'SETTLEMENT_EXCEPTION');
+      await this.retryOrReconcile(task, 'SETTLEMENT_EXCEPTION');
     }
   }
 
-  async retryOrRefund(task, reason) {
+  async retryOrReconcile(task, reason) {
     const attempts = Number(task.attempts || 0) + 1;
     if (attempts < MAX_SETTLEMENT_ATTEMPTS) {
       await this.storage.put('task', { ...task, attempts });
@@ -142,12 +142,12 @@ export class KoinRoundAlarm {
     }
 
     try {
-      const refund = await refundKoinRound(
+      const reconciliation = await markKoinRoundReconciliation(
         this.env,
         task.roundId,
         'SCHEDULER_' + reason
       );
-      if (TERMINAL_STATES.has(refund.status)) {
+      if (TERMINAL_STATES.has(reconciliation.status)) {
         await this.clearTask();
         return;
       }
@@ -160,7 +160,7 @@ export class KoinRoundAlarm {
       }
     } catch (error) {
       console.error(JSON.stringify({
-        event: 'koin_round_alarm_refund_error',
+        event: 'koin_round_alarm_reconciliation_error',
         roundId: task.roundId,
         message: String(error?.message || error)
       }));
