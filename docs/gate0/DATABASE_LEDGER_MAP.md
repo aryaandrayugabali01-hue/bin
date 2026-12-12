@@ -634,3 +634,12 @@ Read-only PRAGMA evidence from the existing production D1:
 - Current catalog contains legacy auth, wallet, ledger, deposit/withdrawal, exchange, positions, MOU, notification, audit, invite, session, system-control and rate-limit tables. No Koin account/balance, Koin ledger, round/event, policy, batch or Admin Winrate table exists.
 - Query metadata: schema catalog rowsRead=102, rowsWritten=0; migration count rowsRead=22, rowsWritten=0. Both statements were SELECT-only; `changed_db=false`. No DDL, DML, migration or restore was executed.
 - Database identity/schema snapshot is refreshed; Gate 0 remains NO-GO for Koin schema, provisioning, balance/ledger/round or settlement work.
+
+
+## Run 25 — fresh D1 schema and privileged-account aggregate (2026-12-12T13:32:00+07:00)
+
+- Existing production biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485 was read through D1 Studio SELECT-only queries.
+- sqlite_master returned 19 application tables (plus Cloudflare/internal _cf_KV); d1_migrations contains 22 applied migrations through 0022_dipay_qris_invoices.sql.
+- Privileged-account aggregate: owner_guard rows=0; active Owner=0; active Admin=1; active Member=3.
+- No Koin balance/ledger, round, policy, batch or Admin Winrate schema exists. Legacy wallet/ledger/positions/deposit/withdrawal tables remain the existing economic-asset model and are not a Koin contract.
+- D1 metadata for both catalog and aggregate reads reports rowsWritten=0. No DDL/DML, migration, restore, account, role or balance mutation occurred.
