@@ -827,3 +827,9 @@ The CI script restored the exported SQL into an isolated in-memory SQLite databa
 - Local D1 migration/export/restore: 22 migrations, 19 tables, 0 foreign-key violations.
 - Production deploy job: skipped. No production Worker, D1, balance, ledger, round, settlement, user, session, public/auth page or secret value changed.
 NaN
+
+## Run 29 desktop screenshot evidence retrieval — 2026-12-12T14:41:00+07:00
+
+- Same-route Home desktop metadata pair exists: 1440×1000 CSS px, DPR1, Chrome152. Prior capture 57,144 bytes/q25/SHA-256 `ac49dcaeddf81c61129da03acb9ed92dc4f06c77e8c904660c041dfcc3a4e950`; active-v65 manifest 132,098 bytes/q82/SHA-256 `f8761649a0695bc65f96ba7b46676b6f89c2705c7e36ea688f8071e9d788c975`.
+- The file connector returned only 17,859 decoded bytes for the current JPEG; full binary retrieval was incomplete. No desktop visual diff metric is claimed.
+- No production route or page was changed.
