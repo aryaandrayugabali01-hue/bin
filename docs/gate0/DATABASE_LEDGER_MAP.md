@@ -679,3 +679,13 @@ Evidence: [D1 Backup/Restore and Worker Rollback Audit](evidence/backup-rollback
 - Reservation semantics are legacy available->locked wallet units; D1.batch and idempotency protect trade/withdrawal settlement. No Koin reservation or recovery exists.
 - Potential legacy IDR conversion defect: GET /api/wallet balance helper divides IDR integer units by UNIT; current IDR balances are zero, so not observed. No change made.
 - Evidence: docs/gate0/evidence/wallet-ledger-unit-reconciliation-20261212.md. D1 SELECT-only, rows_written=0, changed_db=false.
+
+
+## Run 50 — fresh production D1 schema and applied migration snapshot
+
+- D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`. D1 Studio returned 19 application tables plus internal `_cf_KV` in sqlite_master.
+- 22 applied migrations, latest `0022_dipay_qris_invoices.sql` recorded 2026-12-09T03:28:10Z.
+- Schema confirms materialized `wallets.available_units/locked_units` and append-style `ledger.available_delta/locked_delta`; also legacy positions, deposits, withdrawals, exchanges and Dipay invoice tables. The DDL alone does not prove balance authority or atomic settlement; these remain BELUM DIKETAHUI.
+- Owner state: `users` aggregate admin=1, user=3, owner=0; `owner_guard` count=0.
+- D1 Studio metadata: `rows_written=0`, `changed_db=false`; all queries SELECT/metadata only.
+- Evidence: `evidence/d1-schema-owner-guard-20261212.md`.
