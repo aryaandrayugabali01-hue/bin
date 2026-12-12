@@ -1210,3 +1210,13 @@ Evidence: [API Rate Limit, Retry, Idempotency and Error Contract Audit](evidence
 - Earlier candidate CI failures were corrected: shared auth/public renderers were restored after the initial UI block replacement, and the non-cash disclosure assertion was aligned with the explicit wording. Final CI #566 is the passing evidence; cancelled/intermediate runs are not counted.
 - PR #41 is open and unmerged. The change is candidate-only. The external-consumer inventory remains BELUM DIKETAHUI, so no merge or production deployment is authorized by this evidence.
 - No public/auth renderer, main branch, Worker, D1, balances, ledger, rounds, settlements, users, sessions or secrets changed in production.
+
+
+## Run 49 — external consumer telemetry (7 days)
+
+- Cloudflare Workers Observability, dataset `cloudflare-workers`, Worker filter `$workers.scriptName=biner`, exact legacy endpoint set: **101 events** from 2026-12-05T15:42:38+07:00 to 2026-12-12T15:42:38+07:00.
+- 31 GET each to `/api/wallet`, `/api/transactions`, and `/api/trading/positions`; all had Referer host `biner.my.id` and no Origin header. This matches the current-main Member `refresh()` source calls.
+- Two POST `/api/dipay/invoices` had Origin/Referer host `biner.my.id`; response status values were HTTP 503. No invoice success is inferred.
+- Exact endpoint filter plus Worker filter produced only Origin `https://biner.my.id`; no external Origin was observed for these endpoints in the seven-day window. No POST `/api/withdrawals` or POST `/api/exchange` event was returned.
+- Server-to-server callers without Origin, private/non-GitHub apps, and dashboard-level CORS remain BELUM DIKETAHUI. `wrangler.jsonc` shows no Worker service binding/queue; `src/index.js` has no explicit ACAO/OPTIONS handler.
+- Evidence: `evidence/biner-worker-external-consumer-telemetry-7d-20261212.md`. Candidate PR #41 passes CI #566 (348/348) but remains unmerged/un-deployed.
