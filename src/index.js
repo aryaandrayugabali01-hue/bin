@@ -1091,6 +1091,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
 
   const sessionName = path === '/api/owner/bootstrap' ? 'biner_session' : path.startsWith('/api/admin/') ? 'biner_admin_session' : path.startsWith('/api/owner/') ? 'biner_owner_session' : 'biner_session';
   const user = await requireUser(request, env, sessionName);
+  if (sessionName === 'biner_session' && !(path === '/api/owner/bootstrap' && method === 'POST')) requireRole(user, ['user']);
 
   if (path === '/api/dipay/invoices' && method === 'POST') {
     try { return await dipayCreateInvoice(env, await readJson(request), user, request); }
