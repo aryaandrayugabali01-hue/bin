@@ -1092,6 +1092,21 @@ if (path === '/api/auth/logout' && method === 'POST') {
   const sessionName = path.startsWith('/api/admin/') ? 'biner_admin_session' : path.startsWith('/api/owner/') ? 'biner_owner_session' : 'biner_session';
   const user = await requireUser(request, env, sessionName);
 
+  // BINER Member is a closed-loop, non-cash Koin area. Keep legacy money/asset
+  // endpoints unavailable to Member sessions; Admin/Owner control routes and
+  // external provider callbacks are handled before this Member-session guard.
+  const koinMemberLegacyRead = method === 'GET' &&
+    ['/api/wallet', '/api/transactions', '/api/trading/positions'].includes(path);
+  const koinMemberLegacyWrite = method === 'POST' &&
+    ['/api/dipay/invoices', '/api/deposits', '/api/withdrawals', '/api/exchange', '/api/trading/open'].includes(path);
+  const koinMemberDipayStatus = method === 'GET' &&
+    /^\/api\/dipay\/invoices\/[0-9a-f-]{36}\/status$/i.test(path);
+  const koinMemberTradeClose = method === 'POST' &&
+    /^\/api\/trading\/positions\/[^/]+\/close$/.test(path);
+  if (user.role === 'user' && (koinMemberLegacyRead || koinMemberLegacyWrite || koinMemberDipayStatus || koinMemberTradeClose)) {
+    return fail('Fitur transaksi uang dan aset tidak tersedia pada BINER Member Koin non-tunai.', 410, 'KOIN_NON_CASH_SCOPE');
+  }
+
   if (path === '/api/dipay/invoices' && method === 'POST') {
     try { return await dipayCreateInvoice(env, await readJson(request), user, request); }
     catch (error) { return fail(error.message || 'Gagal membuat tagihan QRIS Dipay.', Number(error.status) || 502, error.code || 'DIPAY_CREATE_FAILED'); }

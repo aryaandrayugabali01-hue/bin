@@ -41,7 +41,7 @@ test('Koin Member screens do not render legacy IDR, trading or sample-balance co
   }
   const screens=blockBetween(ui,'function memberKoinHeader(','function render(){');
   assert.match(screens,/KOIN INTERNAL · CLOSED-LOOP NON-TUNAI/);
-  assert.match(screens,/Koin tidak dapat dibeli dengan uang, dijual, ditarik, ditransfer, diperjualbelikan, atau ditukar menjadi uang maupun manfaat bernilai ekonomi/);
+  assert.match(screens,/Koin tidak dapat dibeli dengan uang, tidak dapat dijual, tidak dapat ditarik, tidak dapat ditransfer, tidak dapat diperjualbelikan, dan tidak dapat ditukar menjadi uang maupun manfaat bernilai ekonomi/);
   assert.match(screens,/Data Koin untuk akun ini belum tersedia/);
 });
 

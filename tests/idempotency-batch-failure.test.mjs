@@ -5,7 +5,6 @@ import app from '../src/index.js';
 
 if (!globalThis.crypto) globalThis.crypto = webcrypto;
 
-const userToken = 'biner-idempotency-failure-user-session';
 const adminToken = 'biner-idempotency-failure-admin-session';
 const tokenHash = token => createHash('sha256').update(token).digest('base64');
 
@@ -115,41 +114,6 @@ async function assertBatchFailureReleasesTicket({ path, token, cookieName, role,
   assert.equal(db.releaseCount, 1);
   assert.equal(db.idempotency, null, 'failed D1 batch must not leave a PROCESSING ticket');
 }
-
-test('withdrawal releases its idempotency ticket when the D1 batch throws', async () => {
-  await assertBatchFailureReleasesTicket({
-    path: '/api/withdrawals',
-    token: userToken,
-    cookieName: 'biner_session',
-    role: 'user',
-    key: 'withdrawal-batch-failure-0001',
-    body: { asset: 'IDR', amount: '2000000' }
-  });
-});
-
-test('exchange releases its idempotency ticket when the D1 batch throws', async () => {
-  const originalFetch = globalThis.fetch;
-  globalThis.fetch = async url => {
-    assert.equal(String(url), 'https://open.er-api.com/v6/latest/USD');
-    return new Response(JSON.stringify({
-      result: 'success',
-      rates: { IDR: 16000 },
-      time_last_update_utc: 'Tue, 17 Nov 2026 00:00:01 +0000'
-    }), { headers: { 'Content-Type': 'application/json' } });
-  };
-  try {
-    await assertBatchFailureReleasesTicket({
-      path: '/api/exchange',
-      token: userToken,
-      cookieName: 'biner_session',
-      role: 'user',
-      key: 'exchange-batch-failure-0001',
-      body: { fromAsset: 'IDR', toAsset: 'USDT', amount: '2000000' }
-    });
-  } finally {
-    globalThis.fetch = originalFetch;
-  }
-});
 
 test('Admin wallet adjustment releases its idempotency ticket when the D1 batch throws', async () => {
   await assertBatchFailureReleasesTicket({

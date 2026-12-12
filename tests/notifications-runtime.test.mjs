@@ -168,3 +168,93 @@ test('all-notifications view includes read and unread records belonging only to 
   assert.deepEqual(body.items.map(row => row.id).sort(), ['notif-read-1', 'notif-unread-1']);
   assert.equal(body.unreadCount, 1);
 });
+
+test('Member profile identity ignores a client-supplied user_id and returns the session owner', async () => {
+  const response = await app.fetch(
+    new Request('https://biner.web.id/api/auth/me?user_id=another-user', {
+      headers: { Cookie: 'biner_session=' + token }
+    }),
+    { DB: new NotificationD1() },
+    {}
+  );
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.user.id, user.id);
+  assert.notEqual(body.user.id, 'another-user');
+});
+
+test('notification list ignores a client-supplied user_id and returns only session-owner records', async () => {
+  const response = await app.fetch(
+    new Request('https://biner.web.id/api/notifications?user_id=another-user', {
+      headers: { Cookie: 'biner_session=' + token }
+    }),
+    { DB: new NotificationD1() },
+    {}
+  );
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.deepEqual(body.items.map(item => item.id), ['notif-unread-1', 'notif-read-1']);
+  assert.equal(body.unreadCount, 1);
+});
+
+
+test('Member profile PATCH binds the update and audit actor to session owner, ignoring foreign user_id fields', async () => {
+  class ProfileD1 extends NotificationD1 {
+    constructor() {
+      super();
+      this.users = [
+        { ...user },
+        { id: 'another-user', display_name: 'Other Account', updated_at: '2026-11-17T00:00:00.000Z' }
+      ];
+      this.profileAudits = [];
+    }
+
+    async first(sql, args) {
+      if (sql.includes('FROM sessions s JOIN users u')) {
+        assert.equal(args[0], tokenHash);
+        return this.users.find(row => row.id === user.id) || null;
+      }
+      return super.first(sql, args);
+    }
+
+    async run(sql, args) {
+      if (sql.includes('UPDATE users SET display_name=?')) {
+        const target = this.users.find(row => row.id === args[2]);
+        if (!target) return { meta: { changes: 0 } };
+        target.display_name = args[0];
+        target.updated_at = args[1];
+        return { meta: { changes: 1 } };
+      }
+      if (sql.includes('INSERT INTO audit_logs')) {
+        this.profileAudits.push({
+          actorUserId: args[1],
+          action: args[2],
+          entityId: args[4]
+        });
+        return { meta: { changes: 1 } };
+      }
+      return super.run(sql, args);
+    }
+  }
+
+  const db = new ProfileD1();
+  const response = await app.fetch(
+    request('/api/profile?user_id=another-user', 'PATCH', {
+      name: 'Updated Member A',
+      user_id: 'another-user',
+      userId: 'another-user'
+    }),
+    { DB: db },
+    {}
+  );
+
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).display_name, 'Updated Member A');
+  assert.equal(db.users.find(row => row.id === user.id).display_name, 'Updated Member A');
+  assert.equal(db.users.find(row => row.id === 'another-user').display_name, 'Other Account');
+  assert.deepEqual(db.profileAudits, [{
+    actorUserId: user.id,
+    action: 'PROFILE_UPDATED',
+    entityId: user.id
+  }]);
+});

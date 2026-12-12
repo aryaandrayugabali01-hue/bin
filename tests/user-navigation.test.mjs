@@ -79,3 +79,47 @@ test('Member inbox is independent from MOU links and never renders MOU notificat
   assert.doesNotMatch(APP_HTML, /nx-mou-notification-action/);
   assert.ok(APP_HTML.includes('function messagesView()'));
 });
+
+function extractFunction(source, name) {
+  const start = source.indexOf('function ' + name + '(');
+  const next = source.indexOf('\nfunction ', start + 1);
+  assert.ok(start >= 0, 'missing function ' + name);
+  return source.slice(start, next > start ? next : source.length);
+}
+
+test('Koin Member route guard blocks legacy cash/trading pages and keeps safe aliases', () => {
+  const allowlistMatch = APP_HTML.match(/const KOIN_MEMBER_ALLOWED_ROUTES = Object.freeze\((\[[\s\S]*?\])\);/);
+  assert.ok(allowlistMatch, 'Koin Member route allowlist must exist');
+  const allowedRoutes = new Function('return ' + allowlistMatch[1])();
+  assert.deepEqual(allowedRoutes, [
+    'home','results','arena','contracts','profit','sim-wallet','profile','messages','help'
+  ]);
+
+  const state = { user: { role: 'user' }, portal: 'user', page: 'home', memberBackStack: [] };
+  const navigation = new Function(
+    'state',
+    'KOIN_MEMBER_ALLOWED_ROUTES',
+    extractFunction(APP_HTML, 'memberNavigate') + '\n' +
+      extractFunction(APP_HTML, 'memberBack') + '\n' +
+      'return { memberNavigate, memberBack };'
+  )(state, allowedRoutes);
+
+  for (const blocked of ['deposit','withdraw','exchange','transactions','legacy-trade','mou','admin','owner']) {
+    const before = state.page;
+    navigation.memberNavigate(blocked);
+    assert.equal(state.page, before, blocked + ' must not be reachable from Koin Member navigation');
+  }
+  navigation.memberNavigate('trade');
+  assert.equal(state.page, 'arena', 'legacy trade alias must resolve only to the Koin Arena');
+  navigation.memberNavigate('account-settings');
+  assert.equal(state.page, 'profile', 'legacy account settings must not open the cash/wallet page');
+  navigation.memberNavigate('contracts');
+  assert.equal(state.page, 'contracts');
+
+  state.memberBackStack = ['deposit'];
+  navigation.memberBack();
+  assert.equal(state.page, 'profile', 'legacy route in a stale back stack must resolve to a safe Koin page');
+
+  const render = blockBetween(APP_HTML, 'function render(){', 'async function pollDipayInvoice()');
+  assert.ok(render.includes("if(userArea&&!KOIN_MEMBER_ALLOWED_ROUTES.includes(state.page))state.page='profile';"));
+});
