@@ -1154,3 +1154,22 @@ Change boundary: public/auth pages unchanged; production Worker/version/traffic 
 Read-only PRAGMA checks now establish the existing legacy key/ownership structure: wallets use (user_id, asset) as their composite primary key; ledger has unique (user_id, idempotency_key); sessions and idempotency_requests are user-linked; owner_guard has a singleton primary key and a foreign key to users; positions and ledger also reference users; system_control has a singleton pause row shape. This improves the legacy DB map but does not establish the required Koin balance/ledger/reservation/outcome schema.
 
 D1 query metadata remains rowsWritten=0 and changed_db=false. Gate 0 database decision remains NO-GO because the Koin schema and all Koin lifecycle semantics are absent from production.
+
+## Run 18 — refreshed decision matrix — 2026-12-12T07:25:01+07:00
+
+| Gate 0 area | Fresh evidence | Decision |
+|---|---|---|
+| 1. Baseline identity | Exact ZIP SHA; 64/64 manifest payloads verified; current main/audit refs; Worker v65/version/deployment/100%; D1 binding/UUID and 22 migrations refreshed | PASS for identity snapshot |
+| 2. Public baseline | Fresh root screenshot at 390×844, DPR 1, Chrome 152, decoded-byte SHA-256 recorded; existing 38-URL/22-asset smoke evidence retained | PARTIAL — historical approved visual pair, full current route sweep and authenticated/positive-MOU evidence incomplete |
+| 3. Frontend 9 screens / 14 states | Existing source route map retained; all state transitions, runtime integration and 360/390/430/desktop acceptance still not fully evidenced | PARTIAL |
+| 4. Worker/API | Current-main Owner bootstrap session-selection defect and Admin wallet target-role gap remain in source; PR #40 candidate fixes pass synthetic CI; full external-consumer/request-response/error/retry contract and Koin API absent | NO-GO |
+| 5. DB/ledger | 18 app tables plus migration metadata; 22 applied legacy migrations; no Koin balance/round/ledger/policy/batch schema; read-only metadata clean | NO-GO |
+| 6. Auth/ownership | Deployed settings expose Admin/Google secret names only; no Owner binding name; production owner_guard=0; PR #40 remains draft/unmerged; Koin A/B isolation absent | NO-GO |
+| 7. Outcome/Admin Winrate | No active production Koin outcome engine, Global/Per User resolver, batch policy, immutable snapshot, or Koin settlement/recovery | NO-GO |
+| 8. Market Reference | Existing legacy feed does not establish the required direct XAU/USD, EUR/USD, 30m or Koin freshness/recovery contract | NO-GO |
+| 9. Migration/backup/rollback | PR #40 local D1 migration/export/isolated restore passes; remote D1 restore and Worker rollback drills remain unverified | NO-GO |
+| 10. Tests/release | PR #40 CI #534 passes 396/396; deploy job skipped; public/auth/member runtime and release acceptance incomplete | PARTIAL / NO-GO |
+
+**Overall decision: GATE 0 NO-GO.** The new public screenshot and candidate CI improve evidence, but critical production Owner readiness, current-main auth/target-role defects, Koin schema/API/outcome, market reference, external API consumer ownership, historical public comparison and remote recovery remain unresolved. No functional Koin round, balance/ledger, provisioning, schema migration or production release work is authorized by the current evidence.
+
+Change boundary: audit branch evidence/docs only. Public/auth pages unchanged; production Worker/version/traffic unchanged; production D1 schema/data unchanged; balances, ledger, rounds, settlements, users, sessions and secrets unchanged. All production SQL was SELECT-only with `rows_written=0` and `changed_db=false`.
