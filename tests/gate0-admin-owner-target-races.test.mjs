@@ -216,7 +216,7 @@ test('Admin can change only a Member target status and records the matching audi
   const { sqlite, DB } = createFixture();
   const response = await app.fetch(adminStatusRequest(IDS.member), { DB }, {});
   assert.equal(response.status, 200);
-  assert.deepEqual(sqlite.prepare('SELECT role,status FROM users WHERE id=?').get(IDS.member), { role: 'user', status: 'FROZEN' });
+  const memberAfter = sqlite.prepare('SELECT role,status FROM users WHERE id=?').get(IDS.member);\n  assert.equal(memberAfter.role, 'user');\n  assert.equal(memberAfter.status, 'FROZEN');
   assert.equal(sqlite.prepare('SELECT status FROM users WHERE id=?').get(IDS.adminB).status, 'ACTIVE');
   assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM audit_logs WHERE action=\'USER_FROZEN\' AND entity_id=?').get(IDS.member).n, 1);
   sqlite.close();
