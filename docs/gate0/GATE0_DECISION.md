@@ -1627,3 +1627,17 @@ NaNNaN
 **Overall Gate 0 remains NO-GO.** The current application still contains separately role-gated legacy economic-asset controls. They are not Koin APIs and cannot be reused for Koin. The evidence does not establish all external consumers, so no route retirement, merge, deployment, or production mutation is authorized by this audit.
 
 **Next exact task:** `G0-NONCASH-BOUNDARY-053` — resolve remaining un-attributed privileged endpoints (`/api/owner/wallets`, Admin/Owner audit routes) and no-Referer/empty-header traffic using source/config/aggregate evidence; preserve BELUM DIKETAHUI where caller ownership cannot be proven.
+
+
+## Run 52 supplemental — payment callback boundary (2026-12-12T17:29:36+07:00)
+
+| Gate 0 area | Fresh evidence | Decision |
+|---|---|---|
+| Dipay callback source | POST-only HMAC-SHA256, mode-specific key, invoice/reference/amount/total/mode checks, idempotent ledger batch; test event is no-write | SOURCE CONTRACT VERIFIED |
+| Dipay production activity | Seven-day telemetry: one POST 503 and two GET 405 on biner.my.id; no successful callback | NO SUCCESS OBSERVED; CALLER UNKNOWN |
+| Dipay invoice state | deposit_requests=0; provider invoice/ref=0; paid/credited=0; no standalone invoice table | READ-ONLY SNAPSHOT PASS |
+| Koin boundary | Callback is legacy payment integration and is not used by Member Koin; PR #41 does not change provider callback | OUT OF KOIN SCOPE; RETIREMENT UNKNOWN |
+
+The payment callback remains present in current main. It has no evidence of successful settlement in this seven-day sample and no invoice records in production D1, but the provider caller and full retirement boundary remain BELUM DIKETAHUI. Do not treat the callback or legacy deposit table as Koin infrastructure. **Overall Gate 0 remains NO-GO.**
+
+**Next exact task:** `G0-OUTCOME-ADMIN-AUDIT-054` — continue the next independent critical Gate 0 audit by verifying the current-main absence/presence of executable Global/Per-User Winrate, PROBABILITY/BATCH_QUOTA, immutable round policy snapshot and server-side outcome lifecycle against source and tests. Keep all Koin round/ledger/schema changes blocked until Gate 0 GO.
