@@ -25,6 +25,13 @@ const routes=[
   ['POST','/api/admin/trades/'+id+'/settle'],
   ['GET','/api/owner/wallets'],
   ['GET','/api/owner/activity'],
+  ['GET','/api/mous'],
+  ['POST','/api/mous/'+id+'/sign'],
+  ['GET','/api/admin/mous'],
+  ['POST','/api/admin/mous'],
+  ['GET','/api/admin/mous/'+id],
+  ['POST','/api/admin/mous/'+id+'/acknowledge'],
+  ['POST','/api/public/mous/'+id+'/sign'],
   ['GET','/api/market?rates=exchange'],
   ['GET','/api/market?symbol=XAUUSD']
 ];
