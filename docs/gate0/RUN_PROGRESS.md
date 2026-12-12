@@ -2037,3 +2037,16 @@ NaN
 - **Production impact:** none; no CORS change or API mutation.
 - **Gate 0:** NO-GO.
 - **Next exact task:** `G0-DB-RECOVERY-034` — verify existing D1 export/restore evidence, Worker version rollback procedure, and retention/backup availability without executing any production restore or mutation.
+
+
+## Run 34 — G0-DB-RECOVERY-034 D1 recovery and Worker rollback — 2026-12-12T14:43:00+07:00
+
+- **Task ID:** `G0-DB-RECOVERY-034`.
+- Read-only Cloudflare D1 metadata: `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, storage version `production`; current Time Travel bookmark `00000209-00000000-0000513f-12f56fb86db97e7a7e934187f73f1355`.
+- Account subscription/billing API returned 403 Authentication error; Time Travel retention days remain BELUM DIKETAHUI.
+- Candidate CI #553 local migration/export/restore passed: 22 migrations, 19 tables, 0 FK violations; 412/412 tests passed.
+- Worker active version `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5` at 100%; previous version `921bb7a3-0e26-43e5-8f6b-85911d1364c7` remains available. No rollback executed. Repo has no rollback script/job; Worker rollback does not restore D1.
+- **Deliverable:** `evidence/backup-rollback-audit-20261212.md`.
+- **Production impact:** no restore, export, DDL/DML, deployment, rollback or user/data mutation.
+- **Gate 0:** NO-GO.
+- **Next exact task:** `G0-DB-RECOVERY-035` — verify Wrangler version retention and inspect migration dependency compatibility for the previous Worker version without executing rollback or touching production data.
