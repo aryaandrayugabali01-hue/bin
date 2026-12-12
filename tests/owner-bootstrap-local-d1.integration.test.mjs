@@ -299,7 +299,8 @@ test('Owner bootstrap and Admin wallet target-role guard work against local D1',
       SELECT
         (SELECT available_units FROM wallets WHERE user_id=${sqlLiteral(userId)} AND asset='USDT') AS owner_balance,
         (SELECT available_units FROM wallets WHERE user_id=${sqlLiteral(targetAdminId)} AND asset='USDT') AS admin_balance,
-        (SELECT COUNT(*) FROM ledger WHERE user_id IN (${sqlLiteral(userId)},${sqlLiteral(targetAdminId)})) AS ledger_count,
+        (SELECT available_units FROM wallets WHERE user_id=${sqlLiteral(targetMemberId)} AND asset='USDT') AS member_balance,
+        (SELECT COUNT(*) FROM ledger WHERE user_id IN (${sqlLiteral(userId)},${sqlLiteral(targetAdminId)},${sqlLiteral(targetMemberId)})) AS ledger_count,
         (SELECT COUNT(*) FROM idempotency_requests WHERE user_id=${sqlLiteral(adminId)} AND operation='admin-wallet-adjust') AS idempotency_count,
         (SELECT COUNT(*) FROM audit_logs WHERE actor_user_id=${sqlLiteral(adminId)} AND action='WALLET_ADJUSTED') AS audit_count
     `);
