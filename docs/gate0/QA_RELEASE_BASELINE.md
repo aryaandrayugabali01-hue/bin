@@ -781,3 +781,13 @@ The CI script restored the exported SQL into an isolated in-memory SQLite databa
 - Candidate suite reports 396/396 passing. This is branch/CI evidence, not a new local test run against current main.
 - PR remains draft/unmerged; current production Worker and main are unchanged. Local SQLite restore does not substitute for remote Cloudflare D1 restore; production Time Travel restore remains an in-place destructive action with no existing BINER QA D1 target. Worker rollback has not been rehearsed.
 - Evidence: `docs/gate0/evidence/pr40-authorization-candidate-review-20261212.md`. No production deployment, migration, D1 write, restore, secret change or user provisioning.
+
+
+## Run 25 — fresh deployed identity and candidate CI status (2026-12-12T13:32:00+07:00)
+
+- Cloudflare architecture read: Worker biner deployment 96b26110-9432-4d9d-915b-2e7193fd9c54; version 50c0d0f0-2d1e-4e5f-8802-cfa307043fd5 at 100%; custom domain biner.my.id; DB binding points to existing production biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
+- Current Worker settings binding names only: ADMIN_PASSWORD, ADMIN_USERNAME, DB, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. No Owner credential/bootstrap names. Secret values were not read.
+- PR #40 head daddc68a97825d872f3eed6a74a0cb451fd888f6 remains OPEN/DRAFT; workflow run #534 / 48879634418 completed SUCCESS with 396/396 tests; production deploy job was skipped. No workflow run was returned for current main HEAD 1f05f2d08072441ac14f5890cfcab4c39efcd66b in the queried event window; no fresh main test is claimed.
+- D1 schema/migration SELECTs confirm 19 application tables plus internal _cf_KV and 22 applied migrations. A separate aggregate SELECT confirms owner_guard=0, active Owner=0, active Admin=1, active Member=3. All D1 Studio reads show rowsWritten=0.
+- This run performed source review and read-only metadata/SQL only. No production endpoint mutation, deployment, migration, backup/restore, rollback, provisioning or local npm test run occurred.
+- Remote D1 restore and Worker rollback rehearsal remain BELUM DIKETAHUI; no existing BINER remote QA D1 is available.
