@@ -583,3 +583,24 @@ Read-only PRAGMA evidence from the existing production D1:
 - Existing legacy `wallets` stores integer `available_units` and `locked_units`, composite PK `(user_id, asset)`, FK to users; `ledger` has integer deltas and UNIQUE `(user_id,idempotency_key)`; `sessions.token_hash` is PK with FK to users; `idempotency_requests` is keyed by `(user_id,operation,idempotency_key)` with only PROCESSING/COMPLETED states. These constraints describe the legacy multi-asset wallet, not the Koin integer-cent model.
 - No Koin account/ledger, round, round-event, reservation, winrate policy, batch, outcome, house-counter or settlement schema exists in production. Koin unit/scaling, allocation/provisioning, reservation/debit and recovery semantics remain unimplemented/unknown.
 - All production statements were SELECT-only. D1 Studio metadata reported `rowsWritten=0` on schema and aggregate queries; `changed_db=false`. No DDL/DML, migration, seed, provisioning, restore, balance or ledger mutation occurred.
+
+
+## Run 21 — authoritative package and fresh production D1 schema/aggregate verification — 2026-12-12T03:27:12Z (2026-12-12 10:27:12 Asia/Jakarta)
+
+### Authority integrity
+- Reopened Library artifact `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; archive SHA-256: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad` (exact match).
+- Extracted root README and all active work-breakdown, decision, Admin Winrate, data-contract, flow, QA and release documents. The package manifest declares 64 non-manifest files; all 64 entries were checked for exact byte length and SHA-256, with 0 integrity errors. The 99_ARSIP_NON_AKTIF directory remains historical only.
+
+### Current infrastructure identity
+- Repository `aryaandrayugabali01-hue/bin`: current `main` HEAD `1f05f2d08072441ac14f5890cfcab4c39efcd66b`; audit branch `audit/gate0-v11` HEAD at inspection `771655d0618fb3bb8c1f5bc2c4581d8851677551`.
+- Cloudflare architecture read at `2026-12-12T03:26:24Z`: Worker `biner`, deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`; version `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5` receives 100% traffic. Custom domain `biner.my.id`; D1 binding `DB` points to `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+
+### Fresh SELECT-only production D1 evidence
+- `sqlite_master` query returned 19 table definitions: 18 application tables plus `d1_migrations`. Core DDL confirms legacy `wallets.available_units/locked_units` are INTEGER, keyed by `(user_id, asset)`; `ledger` uses integer available/locked deltas and UNIQUE `(user_id,idempotency_key)`; `positions` are LONG/SHORT OPEN/CLOSED records; `idempotency_requests` is keyed by `(user_id,operation,idempotency_key)` with only PROCESSING/COMPLETED and timestamps, no lease/expiry/recovery columns.
+- Aggregate-only query returned: users 4; owner_guard 0; wallets 18; ledger 0; positions 0; idempotency_requests 0; sessions 3; user_notifications 0; applied migrations 22. No identifiers, balances, token hashes, credential hashes or PII were selected.
+- Latest five applied migrations confirm latest `0022_dipay_qris_invoices.sql` at `2026-12-09 03:28:10`; preceding latest entries are 0021 through 0018. The database contains no Koin-specific account/ledger, round, round-event, reservation, winrate policy, batch, outcome or settlement table.
+- D1 Studio metadata for all three statements: `rowsWritten=0`; no write, DDL, DML, migration, restore or mutation was issued. `changed_db=false`.
+
+### Gate 0 effect
+- Fresh production schema evidence reconfirms the active database is the legacy multi-asset wallet/trading schema, not the final Koin simulator contract. Owner bootstrap remains blocked by the empty `owner_guard`; production idempotency table has no stranded rows but the crash-window recovery design remains incomplete.
+- This evidence does not authorize any schema migration, provisioning, round, balance, ledger or outcome mutation. Gate 0 remains NO-GO.
