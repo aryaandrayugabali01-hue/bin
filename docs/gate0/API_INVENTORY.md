@@ -1066,3 +1066,33 @@ Legacy alias: `/api/trade/open` is normalized to `/api/trading/open`. `POST /api
 - The same repository document records the historical dashboard contract: `/create` returns invoice `id` and `ref`, but there is no documented provider idempotency key or duplicate-create behavior. This document is used only as historical integration evidence, not as active BINER product instruction; payment rails remain excluded by the final package.
 - Current Worker v65 metadata exposes secret binding names only: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Neither `DIPAY_API_KEY` nor `DIPAY_SANDBOX_API_KEY` appears in the current version binding list. Source `dipayApiKey` returns `DIPAY_CREDENTIALS_MISSING` when the mode-specific key is absent. No secret values were read.
 - Result: legacy Dipay route remains present in source but current version metadata indicates the provider credentials are not bound; live provider-create behavior is not operationally demonstrated. Provider lookup-by-ref/idempotency remains BELUM DIKETAHUI. No provider request or payment was made.
+
+
+## Run 23 — Cloudflare edge telemetry and external-consumer attribution — 2026-12-12T04:26:00Z / 2026-12-12T11:26:00+07:00 Asia/Jakarta
+
+**Task ID:** G0-API-RECOVERY-024.  
+**Source baseline:** main `1f05f2d08072441ac14f5890cfcab4c39efcd66b`; `src/index.js` blob `3404333204784e93bfa5aaba4bcc00dd12041dae`; `src/ui.js` blob `69928dc7dc539207d15e042b90d11c15574256d0`; `src/mou-template.js` blob `d2d9c9a76749d58d5f04aab6c5924144733cbbe1`.
+
+### Source-defined consumers and entry points
+
+- Confirmed first-party SPA consumer: `src/ui.js:3378` uses same-origin `fetch(path, { credentials: 'include' })`; route calls include Member wallet/history/profile/notifications, Admin/Owner, market, MOU, legacy deposit/withdrawal, Dipay, exchange and trading.
+- Confirmed public MOU signing client: `src/mou-template.js` posts to `/api/public/mous/:uuid/sign` with same-origin credentials. This is a bearer-link workflow for a document recipient, not proof of an external software client.
+- Source-defined inbound integrations: Google OAuth redirect/callback and Dipay callback. Dipay callback is dispatched before session routing and validates an HMAC signature. The current Worker secret-name inventory contains only `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`; no Dipay key binding is present. No secret values were read.
+- Market providers are outbound Worker fetches, not inbound API consumers. Google Fonts is an outbound document resource.
+- No source evidence identifies any other supported third-party API client. Arbitrary HTTP clients can still reach public routes; lack of CORS does not prevent server-to-server requests.
+
+### Cloudflare telemetry evidence
+
+- Read-only Cloudflare GraphQL zone analytics for host `biner.my.id`, API path filter `/api/%`, window `2026-12-05T04:26:00Z` through `2026-12-12T04:26:00Z`: **1,296 aggregate API requests across 150 grouped dimensions**. This is edge analytics, not a per-principal request log.
+- Observed route examples in the same seven-day host window: `GET /api/market` 416 (200); `GET /api/notifications` 95 (200); `GET /api/transactions` 31 (200); `GET /api/trading/positions` 28 (200); `GET /api/wallet` 27 (200). API-filter groups include ChromeMobile/Android, Chrome desktop/Windows, Chrome/MacOSX/Linux, MobileSafari/iOS, ChromeHeadless/Linux, GoogleBot, AppleBot, and Unknown user-agent categories. Returned groups were classified as `eyeball`; that classification does not identify an account or application.
+- `OPTIONS /api/health` was observed 7 times with 403, consistent with the source inventory showing no explicit OPTIONS handler or Access-Control-Allow-Origin response header. Cross-origin browser API clients are therefore not demonstrated.
+- `POST /api/dipay/callback` appeared once with 503 and `GET /api/dipay/callback` twice with 405. These counts do not establish that the caller was Dipay; the source callback requires a valid HMAC and the current Worker has no Dipay key binding.
+- Worker v65 settings: observability enabled; logs and invocation logs enabled/persisted; traces enabled/persisted; head sampling 1.0; Logpush disabled; no tail consumer. Worker invocation analytics exposes grouped time/script/event/status/count dimensions but not caller identity, path, referrer or authenticated session.
+- The zone Log Explorer dataset listing returned HTTP 403 `missing entitlement`. A query requesting the `clientRequestReferer` dimension was rejected for this zone. No IP addresses, request payloads, cookies, or secret values were retrieved or written to the report.
+
+### Conclusion
+
+- Confirmed consumers: same-origin SPA and public MOU signing client. Confirmed inbound integration mechanisms: Google OAuth redirect and intended Dipay HMAC callback.
+- Exact external API client identities and ownership remain **BELUM DIKETAHUI**. The available telemetry proves aggregate domain/API traffic and broad client families only; it cannot attribute a request to a named third-party application, authenticated user, or provider principal.
+- External-consumer mapping remains **PARTIAL / Gate 0 NO-GO**. Do not infer that no external callers exist from the absence of named service bindings, CORS headers, or repository search hits.
+- No code, deployment, public/auth page, Worker, D1, balance, ledger, round, settlement, user, or secret was changed.
