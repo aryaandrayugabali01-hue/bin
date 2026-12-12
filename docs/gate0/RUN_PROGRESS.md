@@ -1819,3 +1819,18 @@ All writes were documentation-only and sequential on this audit branch. The fina
 - Provider progress ledger: `5bb1c4ce794c6d35afefe2b9fdcdc564950bf0e9`.
 
 All commits above are documentation-only on `audit/gate0-v11`; no source, tests, main, deployment or production resource changed.
+
+
+## Run 23 — Cloudflare edge telemetry and external-consumer attribution — 2026-12-12T04:26:00Z / 2026-12-12T11:26:00+07:00 Asia/Jakarta
+
+- **Task ID:** G0-API-RECOVERY-024.
+- **Authoritative package:** `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`. ZIP integrity test passed; manifest verified 64/64 files with no byte/SHA mismatches. Root README and required final decision documents were re-opened.
+- **Repository:** `aryaandrayugabali01-hue/bin`; main `1f05f2d08072441ac14f5890cfcab4c39efcd66b`. Audit branch `audit/gate0-v11`. Branch compare shows audit branch is 2 commits behind main; the two main-only commits change `AGENTS.md`, `README.md`, and three documentation files only. Main `src/index.js` blob remains `3404333204784e93bfa5aaba4bcc00dd12041dae`.
+- **Worker:** `biner`, active version 65, ID `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5`, traffic 100%; custom domain `biner.my.id`. Observability, invocation logs and traces are enabled/persisted; Logpush is disabled. Secret names only were read; no Dipay key binding exists.
+- **Telemetry evidence:** read-only GraphQL zone analytics, 7-day window 2026-12-05 04:26Z to 2026-12-12 04:26Z, API path filter `/api/%`: 1,296 requests / 150 groups. Top observed routes: market 416, notifications 95, transactions 31, trading positions 28, wallet 27. Browser/device families include Android ChromeMobile, desktop Chrome, iOS MobileSafari, ChromeHeadless, GoogleBot, AppleBot and Unknown. Seven OPTIONS preflights to `/api/health` returned 403. One POST Dipay callback returned 503; two GET callback requests returned 405. No client IP or payload data was collected.
+- **Attribution limitation:** Worker invocation analytics has no caller/path/referrer/session dimension. Zone Log Explorer dataset listing returned 403 `missing entitlement`; `clientRequestReferer` query was denied for the zone. Edge analytics cannot name a third-party application or account principal.
+- **Files updated:** `docs/gate0/API_INVENTORY.md`, `docs/gate0/GATE0_DECISION.md`, `docs/gate0/RUN_PROGRESS.md` (documentation-only, audit branch).
+- **Acceptance:** same-origin SPA and public MOU client confirmed from source; OAuth/Dipay integration entry points identified; aggregate request telemetry captured; caller ownership remains BELUM DIKETAHUI; API inventory remains PARTIAL; Gate 0 remains NO-GO.
+- **Tests:** no code tests run; this pass used read-only GraphQL/API and GitHub source inspection. ZIP integrity and all 64 manifest file hashes passed.
+- **Change statement:** public/auth pages NO; source code NO; main NO; production Worker NO; production D1 NO; balances/ledger/rounds/settlements/users NO; secrets NO.
+- **Next exact task:** G0-API-RECOVERY-025 — complete the public callback contract matrix for Google OAuth, public MOU signing, and Dipay callback (method, authentication proof, validation, success/error responses, and consumer evidence); keep any unidentifiable caller marked BELUM DIKETAHUI. Then resume the first incomplete Gate 0 route/API item.
