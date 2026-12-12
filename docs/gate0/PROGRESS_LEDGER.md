@@ -106,3 +106,14 @@ Rule: Gate 0 only; no production writes, migration, provisioning, balance/ledger
 - Evidence: src/index.js routes at lines 2033–2086; main module src/index.js in wrangler.jsonc; ui.js, legal-pages.js and public-shell.js source hashes and commit dates; Cloudflare Insights beacon observed in current HTML but absent from app source.
 - Result: source ownership PASS; hash-drift likely includes edge analytics instrumentation, exact 367-byte delta still BELUM DIKETAHUI. No public changes.
 - Next task: G0-FRONTEND-ROUTE-MAP-044 — map all nine Member artboards and their actual current routes/components/data hooks/loading/error/empty states/CSS/tests on main and candidate branch, clearly separate implemented from mockup/absent.
+
+
+## Run 44 — G0-FRONTEND-ROUTE-MAP-044
+
+- Timestamp: 2026-12-12T15:12:13.357+07:00.
+- Deliverable: docs/gate0/evidence/frontend-koin-artboard-map-20261212.md; FRONTEND_ROUTE_MAP.md and GATE0_DECISION.md updated.
+- Source: main src/ui.js blob 69928dc7dc539207d15e042b90d11c15574256d0; route/view lines 4672–4805; Koin CSS 3229–3317; bottom navigation 3360; refresh 3623; navigation helpers 4631–4650; Admin Winrate prototype 4174–4326.
+- Result: all 9 artboards mapped; all 14 derived states classified; 3 Admin Winrate screens compared with current prototype. Koin APIs/data hooks are absent; current screens remain UI-only. Existing Koin UI tests: 10; candidate PR #40 CI #555 412/412 PASS.
+- Change boundary: audit documentation only; no public/auth source, Worker, D1, balances, ledger, rounds, settlements, users or sessions changed.
+- Blockers: Koin backend/schema absent; Admin Per User and policy audit persistence absent; Top Up placeholder absent; legacy wallet/trading APIs still fetched by shared refresh().
+- Next task: G0-OUTCOME-ADMIN-AUDIT-045 — reconcile legacy Admin Winrate UI controls against final GLOBAL/PER_USER, PROBABILITY/BATCH_QUOTA, schedule/pause, policy snapshot, audit and server-side outcome requirements; prove which controls are local fixtures versus API-backed.
