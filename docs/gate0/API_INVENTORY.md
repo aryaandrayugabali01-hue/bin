@@ -1268,3 +1268,9 @@ Evidence: [API Rate Limit, Retry, Idempotency and Error Contract Audit](evidence
 - Current main generic API dispatch selects `biner_session` and calls `requireUser()` without a User-role assertion. Synthetic Admin-token-in-Member-cookie reproduction returned 200 from `GET /api/wallet`; CI #567 reproduced expected-403/actual-200.
 - PR #40 candidate commit `da17d319dc19b5aac3b2475535e663769ab9f2f1` adds a shared `requireRole(user,['user'])` for `biner_session` routes, excluding only exact POST `/api/owner/bootstrap` (which checks User role in its handler). CI for the correction is pending.
 - Evidence: `evidence/member-api-session-role-bypass-20261212.md`. Production main remains unchanged.
+
+
+### Candidate validation — Member session role gate (2026-12-12T17:29:36+07:00)
+
+- PR #40 commit `da17d319dc19b5aac3b2475535e663769ab9f2f1` implements the shared User-role guard. CI #568 SUCCESS: `npm run check` PASS; `npm test` 415/415 PASS; local D1 migration/export/restore 22 migrations, 19 tables, 0 FK violations. Production deployment skipped.
+- This closes the candidate-code regression only. Current main/production still lacks the guard until PR #40 is reviewed/merged/deployed under change control.
