@@ -3,6 +3,7 @@ import test from 'node:test';
 import app from '../src/index.js';
 
 const env = {
+  BINER_LEGACY_FEATURES: 'enabled',
   DB: {
     prepare(sql) {
       if (sql.includes('SELECT is_paused FROM system_control')) {
