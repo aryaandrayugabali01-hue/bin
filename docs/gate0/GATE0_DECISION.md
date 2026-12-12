@@ -1287,3 +1287,11 @@ This run changed documentation only on `audit/gate0-v11`. Public/auth source, ma
 - Worker observability/log persistence is enabled, but account Log Explorer access for the zone returns 403 `missing entitlement`; the available Worker invocation aggregates have no caller/path/referrer/session identity. Exact third-party caller ownership therefore remains BELUM DIKETAHUI.
 - API external-consumer matrix remains PARTIAL. Source proves the same-origin SPA and public MOU client; Google OAuth and intended Dipay callback are integration entry points. No arbitrary third-party client can be named from current telemetry.
 - **Decision unchanged: Gate 0 NO-GO.** API consumer identity, live endpoint contracts, and route-level A/B isolation still require evidence. No production changes were made.
+
+
+## Run 23 supplemental — actual D1 schema evidence — 2026-12-12T04:31:16Z / 2026-12-12T11:31:16+07:00 Asia/Jakarta
+
+- Current Worker v65 binding `DB` resolves to production database `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`. Read-only `sqlite_master` SELECT confirms 19 application tables plus internal `_cf_KV`; `d1_migrations` contains 22 applied migrations through `0022_dipay_qris_invoices.sql`.
+- The D1 metadata endpoint's `num_tables=0` is inconsistent with the actual SQLite schema query; the SQL result is used as the schema evidence.
+- No Koin balance/ledger, round, policy, batch, or Admin Winrate tables exist in the current production schema. Existing wallet, ledger, position, deposit, withdrawal and exchange tables are legacy economic-asset structures.
+- Both SELECT statements report `rowsWritten=0`; no schema or production data changed. Database/ledger matrix remains PARTIAL and Gate 0 remains NO-GO.
