@@ -335,3 +335,16 @@
 - Local D1 workflow: 22 migrations applied; export restored into isolated SQLite with 19 tables and 0 foreign-key violations.
 - Production deploy job SKIPPED; PR #40 remains OPEN/draft/unmerged. No main/production Worker/D1/user/session/secret change.
 - Candidate fix is regression-verified; production Owner readiness and Koin A/B resource isolation remain unresolved. Gate 0 remains NO-GO.
+
+
+## Run 57 — G0-QA-RELEASE-057 — 2026-12-12T17:29:36+07:00 (Asia/Jakarta)
+
+- **Package:** exact final ZIP reopened; SHA-256 verified; manifest 64/64 payload hashes PASS.
+- **Worker:** `biner` active version `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5`, deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`, 100%; prior version `921bb7a3-0e26-43e5-8f6b-85911d1364c7` remains listed.
+- **D1:** current Time Travel bookmark read-only `0000021d-00000000-0000513f-2563f377d6ae4fbdbb283abd6a6b090b`; restore not invoked. Retention horizon unknown.
+- **Workflow:** only `.github/workflows/deploy.yml`; PR validates, production deploy only on main push/workflow_dispatch after tests. No backup/rollback script or scheduled backup workflow in repository; prior Worker versions are available but rollback was not exercised.
+- **CI:** PR #40 CI #568 SUCCESS, `npm run check` PASS, `npm test` 415/415 PASS, local D1 migration/export/restore 22 migrations/19 tables/0 FK violations. Production deploy skipped.
+- **Deliverable:** added `evidence/qa-release-deploy-rollback-baseline-20261212.md`; updated QA_RELEASE_BASELINE and GATE0_DECISION.
+- **Production impact:** no public/auth/Worker/D1/balance/ledger/round/settlement/user/session/secret change; no deployment or restore.
+- **Result:** QA/release PARTIAL; Gate 0 remains NO-GO.
+- **Next exact task:** `G0-GATE0-DECISION-058` — reconcile every checklist row against current evidence, mark all critical unknowns, and retain NO-GO until production Owner readiness and Koin-specific account isolation/release evidence are complete.
