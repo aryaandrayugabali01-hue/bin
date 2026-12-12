@@ -2002,3 +2002,17 @@ All commits above are documentation-only on `audit/gate0-v11`; no source, tests,
 - **Still open:** live Owner identity/bootstrap authority; runtime target-ID fixtures for Admin/Owner deposit/withdrawal proof/action and MOU detail/ack routes; complete CORS/external consumer evidence; historical public visual comparison; remote D1 restore and Worker rollback drill; all Koin schema/API/outcome/isolation requirements.
 - **Gate 0:** NO-GO.
 - **Next exact task:** `G0-AUTH-ISOLATION-030` — add the next isolated runtime target-ID fixtures for the remaining Admin/Owner proof/action/MOU routes where source behavior permits, then continue independent Owner/public/recovery blockers.
+
+
+## Run 27 — G0-AUTH-ISOLATION-030 privileged target runtime matrix — 2026-12-12T14:39:00+07:00 (Asia/Jakarta)
+
+- **Task ID:** `G0-AUTH-ISOLATION-030`.
+- **Candidate branch:** `fix/gate0-owner-bootstrap-session-main-current`; final head `af8967f0d159ad9d7e58ead231104fc10751fb8c`; PR #40 remains draft/open/unmerged.
+- **Deliverable:** `tests/gate0-admin-owner-target-runtime.test.mjs` adds ten synthetic SQLite tests for exact target IDs across Admin/Owner deposit proof, withdrawal proof, deposit approval/rejection, payout proof upload, withdrawal approval/rejection, and MOU detail/acknowledgement.
+- **Combined coverage:** previous race regression tests, wallet target-role tests, Admin settlement runtime tests, Owner Admin lifecycle tests, and wrong-role namespace tests now cover all identified Admin/Owner ID-bearing route families on the candidate branch.
+- **CI:** Actions #553 / `48947979800` PASS; `npm run check && npm test`; 412/412 passed. Local D1 migration/export/restore: 22 migrations, 19 tables, 0 FK violations. Production deployment skipped.
+- **Run history:** #550 failed on a synthetic SQL quote error; #551 failed on the same fixture syntax. Commits `5902997a32e1f192bc24a59877372861c4cc97d1` and `af8967f0d159ad9d7e58ead231104fc10751fb8c` fixed the fixtures; #553 is the passing validation.
+- **Production impact:** none. Public/auth pages, main, Worker v65, D1, balances, ledger, rounds, settlements, users, sessions and secrets unchanged. All production D1 queries in this run remain SELECT-only.
+- **Remaining blockers:** production Owner identity/credentials/bootstrap, Koin data/API/outcome/isolation, public paired visual baseline, complete external consumers/CORS evidence, remote D1 restore and Worker rollback.
+- **Gate 0:** NO-GO.
+- **Next exact task:** `G0-PUBLIC-BASELINE-031` — verify current-v65 public route smoke records and paired historical screenshot hashes/viewport metadata; compute visual diffs only where same-route, same-viewport source images are available.
