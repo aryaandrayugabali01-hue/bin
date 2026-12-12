@@ -689,3 +689,11 @@ Evidence: [D1 Backup/Restore and Worker Rollback Audit](evidence/backup-rollback
 - Owner state: `users` aggregate admin=1, user=3, owner=0; `owner_guard` count=0.
 - D1 Studio metadata: `rows_written=0`, `changed_db=false`; all queries SELECT/metadata only.
 - Evidence: `evidence/d1-schema-owner-guard-20261212.md`.
+
+
+## Run 52 — fresh read-only production aggregate snapshot (2026-12-12T17:29:36+07:00)
+
+- D1 catalog still has 19 application tables and `d1_migrations` records 22 applied migrations.
+- Aggregate roles: admin=1, user/member=3; `owner_guard`=0; `wallets`=18; `ledger`=0. Grouped `deposit_requests`, `withdrawal_requests`, and `positions` status queries returned no rows.
+- The snapshot confirms that Admin/Owner legacy financial endpoints exist in source but current production tables contain no deposit/withdrawal/position records in the queried groups. It does not prove those routes can never receive future requests.
+- D1 Studio reported `rowsWritten=0` on all reads; `changed_db=false`. No PII or secret values read. Evidence: `evidence/admin-owner-legacy-financial-consumer-map-20261212.md`.
