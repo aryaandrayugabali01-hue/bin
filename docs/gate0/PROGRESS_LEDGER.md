@@ -117,3 +117,14 @@ Rule: Gate 0 only; no production writes, migration, provisioning, balance/ledger
 - Change boundary: audit documentation only; no public/auth source, Worker, D1, balances, ledger, rounds, settlements, users or sessions changed.
 - Blockers: Koin backend/schema absent; Admin Per User and policy audit persistence absent; Top Up placeholder absent; legacy wallet/trading APIs still fetched by shared refresh().
 - Next task: G0-OUTCOME-ADMIN-AUDIT-045 — reconcile legacy Admin Winrate UI controls against final GLOBAL/PER_USER, PROBABILITY/BATCH_QUOTA, schedule/pause, policy snapshot, audit and server-side outcome requirements; prove which controls are local fixtures versus API-backed.
+
+
+## Run 45 — G0-OUTCOME-ADMIN-AUDIT-045
+
+- Timestamp: 2026-12-12T15:13:09.306+07:00.
+- Deliverable: docs/gate0/evidence/admin-winrate-ui-parity-20261212.md; OUTCOME_ADMIN_AUDIT.md, API_INVENTORY.md and GATE0_DECISION.md updated.
+- Source: src/ui.js Admin prototype lines 4174–4240; Admin data loader line 4241; applyAdminTab line 4609; current main src/index.js full scan.
+- D1: read-only policy-table SELECT returned only legacy ledger; 19 application tables, no Koin/Winrate/round/policy/batch/outcome tables; rows_written=0, changed_db=false.
+- Result: legacy Winrate controls are local preview; no GLOBAL/PER_USER policy API, batch engine, immutable snapshot, server audit or Koin outcome exists. Gate 0 remains NO-GO.
+- Change boundary: audit docs only; no production Worker, D1, balances, ledger, rounds, settlements, users, sessions, public/auth pages or secrets changed.
+- Next task: G0-OUTCOME-ADMIN-AUDIT-046 — inspect legacy trade/open, position settlement and ledger lifecycle to prove they are economic/legacy flows and cannot be reused as the Koin non-cash round/outcome engine; map their retry/idempotency and recovery boundaries.
