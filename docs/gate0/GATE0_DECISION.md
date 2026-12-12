@@ -1371,3 +1371,13 @@ No source, public/auth page, main, Worker, D1, balance, ledger, round, settlemen
 | Koin account isolation | No Koin routes or tables to exercise | BELUM DAPAT DIUJI |
 
 Overall Gate 0 remains NO-GO.
+
+
+## Run 26 decision update — 2026-12-12T14:31:00+07:00
+
+- Admin/Owner ID-bearing route source map: **COMPLETED / evidence attached** (`evidence/admin-owner-target-resource-matrix-20261212.md`).
+- Owner last-Admin concurrent deletion invariant: **REPRODUCED FAIL on pre-fix candidate; candidate fix committed; CI #548 QUEUED**.
+- Admin target status stale-role race: **REPRODUCED FAIL on pre-fix candidate; candidate fix committed; CI #548 QUEUED**.
+- Candidate PR #40 remains draft/open/unmerged; no production deployment. Main retains the prior defects until an authorized release.
+- Deposit/withdrawal proof/action target runtime coverage, Admin MOU target runtime coverage, production Owner authentication, Koin A/B ownership, public visual comparison, remote D1 restore and Worker rollback remain **BELUM DIKETAHUI / NO-GO**.
+- Decision remains **NO-GO** for Koin functional implementation, schema/data changes, migration and production release.
