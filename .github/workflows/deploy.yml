@@ -56,7 +56,7 @@ jobs:
       - name: Verify Koin expiry state machine and technical refund constraints
         shell: bash
         run: |
-          npx wrangler d1 execute biner-db --local --persist-to .wrangler/gate0-d1 --command "INSERT INTO coin_rounds(id,user_id,symbol,direction,stake_minor,duration_seconds,accepted_at,settle_at,technical_status,decision_mode,idempotency_key) VALUES('ci-koin-pending','ci-koin-user','BTC/USDT','NAIK',10000,15,'2026-12-12T00:00:00.000Z','2026-12-12T00:00:15.000Z','ACTIVE','ADMIN_WINRATE','ci-koin-pending-key')"
+          npx wrangler d1 execute biner-db --local --persist-to .wrangler/gate0-d1 --command "INSERT INTO coin_rounds(id,user_id,symbol,direction,stake_minor,duration_seconds,accepted_at,settle_at,technical_status,accepted_outcome,decision_mode,idempotency_key) VALUES('ci-koin-pending','ci-koin-user','BTC/USDT','NAIK',10000,15,'2026-12-12T00:00:00.000Z','2026-12-12T00:00:15.000Z','ACTIVE','MENANG','ADMIN_WINRATE','ci-koin-pending-key')"
           RESULT=$(npx wrangler d1 execute biner-db --local --persist-to .wrangler/gate0-d1 --command "SELECT CASE WHEN technical_status='ACTIVE' AND outcome IS NULL AND policy_context_at_open='{}' THEN 'PASS' ELSE 'FAIL' END AS result FROM coin_rounds WHERE id='ci-koin-pending'")
           echo "$RESULT"
           echo "$RESULT" | grep -q PASS
