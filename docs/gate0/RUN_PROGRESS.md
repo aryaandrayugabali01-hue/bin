@@ -1781,3 +1781,17 @@ Documentation commits created during this execution on `audit/gate0-v11`:
 - QA D1 progress entry: `cd0a5a58d2ae59ca71018b697b945c89665b84a3`.
 
 All writes were documentation-only and sequential on this audit branch. The final branch head is recorded by GitHub after this closure commit; no source code or production resource was changed.
+
+
+## Run 22 — operation-specific idempotency side-effect map — 2026-12-12T03:31:14.191Z (2026-12-12T10:31:14.191+07:00 Asia/Jakarta)
+
+- **Task ID:** G0-API-RECOVERY-022.
+- **Source:** current `main` `src/index.js` HEAD `1f05f2d08072441ac14f5890cfcab4c39efcd66b`, blob `3404333204784e93bfa5aaba4bcc00dd12041dae`; tests `idempotency-batch-failure.test.mjs`, `deposit-runtime.test.mjs`, `dipay-callback.test.mjs`.
+- **Files updated:** `docs/gate0/API_INVENTORY.md`, `docs/gate0/DATABASE_LEDGER_MAP.md`, `docs/gate0/GATE0_DECISION.md`, `docs/gate0/RUN_PROGRESS.md`.
+- **Result:** seven helper call sites classified; six local-only atomic D1 batch operations, one external Dipay create side effect. Existing tests cover caught failures and completed replay but not abrupt interruption or Dipay provider-create/local-persist crash.
+- **Evidence:** source lines 289–336, 809–870, 1305–1394, 1429–1487, 1648–1698, 1930–1954; Cloudflare D1 batch atomicity docs: https://developers.cloudflare.com/d1/worker-api/d1-database/.
+- **Acceptance:** side-effect boundary map completed; no production idempotency row exists from the Run 21 aggregate snapshot. Safe local recovery requires lease/fencing; Dipay provider idempotency/query-by-ref remains BELUM DIKETAHUI.
+- **Tests:** source/test inventory only; no test execution or code mutation in this pass.
+- **Blocker:** no documented provider idempotency or lookup-by-ref contract; current catch releases a Dipay create ticket after provider side effect, creating duplicate-invoice risk on retry. No safe automatic recovery can be asserted.
+- **Next task:** G0-API-RECOVERY-023 — search existing repository docs/tests for Dipay provider idempotency or lookup-by-ref contract, then define local-only lease/fencing regression acceptance. Do not infer provider behavior.
+- **Change statement:** public/auth NO; main source NO; production Worker NO; production D1 NO; balances/ledger/rounds/settlements/users NO; secrets NO.
