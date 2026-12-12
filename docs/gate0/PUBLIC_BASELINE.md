@@ -833,3 +833,14 @@ NaNNaN
 - This is a fresh same-viewport current-state capture, not an approved historical-release reference. No pixel-diff/SSIM result is claimed. The prior 390×844 active-v65 capture can be inspected side-by-side, but the approved historical source and dynamic-region mask are still BELUM DIKETAHUI.
 - Public and auth pages, routes, assets, shared components, Worker and D1 were not changed. Capture was read-only.
 - Result: fresh capture and SHA-256 evidence added; public baseline remains PARTIAL/NO-GO pending approved historical comparison and complete current route/status evidence.
+
+
+### Run 38 integrity and filename correction — 2026-12-12T15:00:08+07:00
+
+- The complete 56,412-character base64 payload was persisted and verified in GitHub; the earlier short/truncated payload was deleted.
+- Canonical screenshot files:
+  - docs/gate0/evidence/public/home-v65-390x844-20261212-1500wib.jpeg.base64
+  - docs/gate0/evidence/public/home-v65-390x844-20261212-1500wib.json
+- Capture time: 2026-12-12T15:00:08.470+07:00; 42,307 decoded bytes; SHA-256 e765169529269c3201b686a75a5581cf1f351e7c8b9320a79c76337676f798ee.
+- Superseded 1454wib filenames were deleted. Metadata and the stored base64 length were re-read from the audit branch; stored base64 size is 56,412 characters.
+- No production page, route, asset, Worker or D1 resource was changed.
