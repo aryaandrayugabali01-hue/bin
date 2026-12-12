@@ -547,3 +547,11 @@ After all Run 10 report commits, GitHub compare reports audit/gate0-v11 at 411 c
 - Worker settings bindings (names/types only; secret values not read): `ADMIN_PASSWORD` secret_text, `ADMIN_USERNAME` secret_text, `DB` D1 database UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, `GOOGLE_CLIENT_ID` secret_text, `GOOGLE_CLIENT_SECRET` secret_text. No `BINER_BOOTSTRAP_KEY`, `OWNER_USERNAME`, or `OWNER_PASSWORD` binding was present in this settings response.
 - D1 SELECT-only snapshot: 58 sqlite_master objects; 19 application tables plus internal `_cf_KV`; 22 migrations through `0022_dipay_qris_invoices.sql`; `owner_guard=0`, active Owner=0, active Admin=1, active Member=3. Every query reported `rowsWritten=0`; `changed_db=false`.
 - Domain: `https://biner.my.id`. Mode: production identity read-only; no authenticated mutation or deployment performed.
+
+
+## Run 50 — production identity refresh — 2026-12-12T15:44:29+07:00
+
+- Worker `biner`: active version `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5`, active deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`, 100% traffic. Deployment created `2026-12-11T08:55:44Z`.
+- Domain routes: `biner.my.id/*`, `www.biner.my.id/*`; D1 binding `DB` -> `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Logs/traces enabled; previews disabled. No service binding/queue shown in Worker diagram.
+- See `evidence/d1-schema-owner-guard-20261212.md` for the fresh deployment and D1 snapshot. Production unchanged.
