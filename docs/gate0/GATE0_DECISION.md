@@ -1539,3 +1539,11 @@ NaNNaN
 - GLOBAL/PER_USER precedence, override expiry, isolated BATCH_QUOTA, policy version/effective_at/actor/reason/status, immutable snapshot, global pause, server-side outcome, idempotent Koin settlement, technical recovery and Member disclosure are absent.
 - Production D1 contains no Koin/Winrate/round/policy/batch/outcome table; only the legacy ledger matches the read-only policy filter.
 - Final Winrate implementation is **ABSENT**, not merely unverified. Gate 0 remains NO-GO.
+
+
+## Run 46 legacy trade separation decision — 2026-12-12T15:14:21.800+07:00
+
+- Legacy trade/open and Admin settlement are confirmed economic-asset flows: USDT wallet margin/lock, leverage, live market price, Admin-entered PnL and asset ledger entries.
+- Session owner enforcement and idempotent atomic batch behavior exist for this legacy flow, but its OPEN/CLOSED/Trade Impas model and manual Admin PnL do not satisfy Koin technical-state recovery or server-side MENANG/KALAH policy.
+- No Koin schema/API/round/policy/outcome engine exists. Legacy trading cannot be reused for Koin.
+- Database/API legacy mapping advanced; functional Koin readiness remains NO-GO.
