@@ -1239,3 +1239,11 @@ Evidence: [API Rate Limit, Retry, Idempotency and Error Contract Audit](evidence
 - Seven-day aggregate telemetry: 112 Admin/Owner path-method events; 88 had Referer host `biner.my.id`; 24 had no Referer and all 24 returned 401. Successful Admin dashboard reads were same-site Referer traffic. The explicit Origin value query returned only `https://biner.my.id`; no external Origin was observed. This does not prove the absence of private or server-to-server callers.
 - PR #41 changed no Admin/Owner route declarations; it remains open/unmerged/undeployed, CI #566 PASS 348/348. PR #40 remains open/draft/unmerged/undeployed.
 - Evidence: `evidence/admin-owner-legacy-financial-consumer-map-20261212.md`. External private/no-Origin caller ownership remains BELUM DIKETAHUI; API Gate 0 row remains PARTIAL/NO-GO.
+
+
+## Run 52 supplemental — Dipay legacy callback (2026-12-12T17:29:36+07:00)
+
+- Current-main `POST /api/dipay/callback` remains a separate provider webhook, not part of PR #41's Member-only legacy-route guard. It requires raw-body HMAC-SHA256 and a mode-specific Dipay API key for non-test events; only signed `invoice.paid` proceeds to conditional wallet/ledger/audit batch settlement. Test-event acknowledgement bypasses HMAC but performs no D1 write.
+- Seven-day aggregate telemetry query `cm0wae6tog8dfq84xdso7gvy`: one POST callback returned 503; two GET callback requests returned 405; host was `biner.my.id`; no successful callback observed. Caller identity remains BELUM DIKETAHUI.
+- D1 `deposit_requests` contains Dipay provider fields but currently has 0 rows, 0 provider invoice/reference rows, and 0 paid/credited rows. Last verified v65 secret-name inventory had no Dipay API-key binding names; current exact secret metadata not re-read and no values were read.
+- Evidence: `evidence/public-callback-contracts-20261212.md`. Positive signed callback/duplicate/recovery integration remains BELUM DIKETAHUI. This endpoint must not be reused by Koin.
