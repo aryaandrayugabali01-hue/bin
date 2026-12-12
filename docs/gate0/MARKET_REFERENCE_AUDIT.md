@@ -244,3 +244,15 @@ The 38-URL Browser Rendering evidence file `evidence/public/public-v65-smoke.jso
 - Evidence: `evidence/market-reference-symbol-timeframe-audit-20261212.md`. Market mapping is source-inventoried; Koin reference contract remains NO-GO.
 - No npm test rerun; no code or production change. Worker/D1/public/auth/data remain unchanged.
 - **Next exact task:** G0-UI-LEGACY-ROUTE-048 — trace all Member navigation entry points and direct API reachability for legacy deposit/withdrawal/exchange/Dipay/trading routes; classify whether any are reachable from the current Koin Member experience and preserve all unverified external-consumer dependencies.
+
+
+## Run 55 — G0-MARKET-REFERENCE-AUDIT-055 (2026-12-12T17:29:36+07:00)
+
+- Current legacy ticker providers: Kraken → Binance → CoinGecko; ticker TTL 5s, max stale 60s, provider timeout 5s. Chart provider order Binance → Kraken; chart cache 5s, stale fallback 60s, request timeout 7s.
+- Legacy bases are PAXG/BTC/ETH/BNB/SOL/XRP plus USDT/USD reference. GOLD is a PAXG proxy, not direct XAU/USD. EUR/USD and 30m are unsupported. Legacy chart intervals are 1m/5m/15m/1H/4H/1D/1W/1M.
+- Koin Home/Arena use static labels/placeholders for BTC/USDT, ETH/USDT, XAU/USD, EUR/USD and 1m/5m/15m/30m/1H. No Koin market API/fetch, timestamp, freshness, stale, loading, disconnect or rate-limit state is integrated. Member UI test asserts no production API calls.
+- Legacy chart UI polls every 15s; legacy trade open consumes market price for separate USDT positions and rejects stale quotes. No current Koin code consumes market prices for outcomes; Koin preview copy says market is visual only.
+- Existing tests cover legacy provider fallback/stale/error and PAXG proxy; no Koin-specific feed/error/freshness test.
+- Evidence: `evidence/market-reference-current-main-audit-20261212.md`.
+
+**Result:** legacy feed behavior verified; required Koin market reference is still a static placeholder and does not match the legacy provider mapping. Outcome isolation is currently by absence of Koin integration, not by a completed server-side engine. Gate 0 remains NO-GO.
