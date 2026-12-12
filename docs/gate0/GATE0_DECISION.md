@@ -1173,3 +1173,20 @@ D1 query metadata remains rowsWritten=0 and changed_db=false. Gate 0 database de
 **Overall decision: GATE 0 NO-GO.** The new public screenshot and candidate CI improve evidence, but critical production Owner readiness, current-main auth/target-role defects, Koin schema/API/outcome, market reference, external API consumer ownership, historical public comparison and remote recovery remain unresolved. No functional Koin round, balance/ledger, provisioning, schema migration or production release work is authorized by the current evidence.
 
 Change boundary: audit branch evidence/docs only. Public/auth pages unchanged; production Worker/version/traffic unchanged; production D1 schema/data unchanged; balances, ledger, rounds, settlements, users, sessions and secrets unchanged. All production SQL was SELECT-only with `rows_written=0` and `changed_db=false`.
+
+
+## Run 19 — decision matrix update (2026-12-12T08:36:00+07:00)
+
+### Newly verified evidence
+- Exact authority ZIP hash and all 64 manifest payload hashes pass. Main remains `1f05f2d08072441ac14f5890cfcab4c39efcd66b`; existing audit branch pre-write commit is `ceea27c9222731850e3a7467e94bb5b4c61367dc`; compare shows 522 ahead / 2 behind and current audit changes are docs-only.
+- Worker `biner` v65/version `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5` remains 100% on deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`; domain and D1 binding unchanged.
+- Production D1 remains 22 migrations, 18 application tables plus `d1_migrations`, 1 Admin / 3 Members, `owner_guard=0`, 18 legacy wallet rows and 0 ledger rows; no Koin schema exists. SELECT-only metadata: `rows_written=0`.
+- 24-hour Worker telemetry was aggregate-only/dry: 0 Origin-header requests and 803 Referer-header requests; caller ownership remains BELUM DIKETAHUI because no safe client attribution is established.
+- PR #40 candidate CI #534 passed 396/396 and local restore; PR #38 candidate CI #544 passed 405/405. Both draft/unmerged; production deploy jobs skipped.
+- PR #38 source review found a market-driven `HYBRID_5M` outcome path that conflicts with the visual-only market rule, unsupported hardcoded duration/stake assumptions that the active contract labels BELUM DIKETAHUI, and missing exact Member disclosure assertion. Round creation/sweep remain fail-closed in that candidate.
+
+### Decision
+**GATE 0 remains NO-GO.** Critical unresolved items include production Owner identity/bootstrap authority, current-main Owner/Admin authorization fixes not merged, external API consumer ownership and complete request/response/error contracts, Koin schema/API/ledger/outcome absent from production, account A/B tampering coverage for all resources, historical approved public visual comparison, and remote D1 restore/Worker rollback drills. The PR #38 candidate is not ready for enablement until the unsupported hybrid outcome path and unapproved configuration assumptions are reconciled to the active ZIP.
+
+### Change boundary
+This run changed only documentation under `docs/gate0/` on the existing audit branch. Public/auth pages, production Worker/version/traffic, production D1 schema/data, balances, ledger, rounds, settlements, users, sessions and secret values were unchanged. All production database statements were read-only.
