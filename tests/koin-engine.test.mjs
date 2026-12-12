@@ -452,9 +452,29 @@ function creditRequest({ amountKoin = '10.123', targetUserId = 'member-1', reaso
   });
 }
 
+function koinAdminWriteEnv(env) {
+  return { ...env, KOIN_ADMIN_WRITE_READY: 'enabled' };
+}
+
+
+test('Admin Koin credit, policy and pause mutations fail closed before Gate 0 readiness', async () => {
+  const noDb = { prepare() { throw new Error('D1 must not be reached before KOIN_ADMIN_WRITE_READY'); } };
+  const admin = { id: 'admin-1', role: 'admin', status: 'ACTIVE' };
+  const requests = [
+    creditRequest(),
+    new Request('https://biner.test/api/admin/koin/winrate', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ scope: 'GLOBAL', targetWinrate: 50, distributionMode: 'PROBABILITY', reason: 'QA readiness gate' }) }),
+    new Request('https://biner.test/api/admin/koin/winrate/pause', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ paused: true, reason: 'QA readiness gate' }) })
+  ];
+  for (const request of requests) {
+    const response = await handleKoinApi(request, { DB: noDb }, admin);
+    assert.equal(response.status, 503);
+    assert.equal((await response.json()).error.code, 'KOIN_ADMIN_WRITE_NOT_READY');
+  }
+});
+
 test('Admin manual credit atomically updates Koin balance, immutable ledger and audit reference', async () => {
   const db = new CreditDb();
-  const response = await handleKoinApi(creditRequest(), { DB: db }, { id: 'admin-1', role: 'admin', status: 'ACTIVE' });
+  const response = await handleKoinApi(creditRequest(), koinAdminWriteEnv({ DB: db }), { id: 'admin-1', role: 'admin', status: 'ACTIVE' });
   assert.equal(response.status, 201);
   const payload = await response.json();
   assert.equal(payload.credit.amountKoin, '10.13');
@@ -480,9 +500,9 @@ test('Admin manual credit atomically updates Koin balance, immutable ledger and 
 test('Admin manual credit replays an identical idempotency key without a second ledger event', async () => {
   const db = new CreditDb();
   const actor = { id: 'admin-1', role: 'admin', status: 'ACTIVE' };
-  const first = await handleKoinApi(creditRequest(), { DB: db }, actor);
+  const first = await handleKoinApi(creditRequest(), koinAdminWriteEnv({ DB: db }), actor);
   const firstBody = await first.json();
-  const second = await handleKoinApi(creditRequest(), { DB: db }, actor);
+  const second = await handleKoinApi(creditRequest(), koinAdminWriteEnv({ DB: db }), actor);
   const secondBody = await second.json();
   assert.equal(second.status, 201);
   assert.deepEqual(secondBody, firstBody);
@@ -494,8 +514,8 @@ test('Admin manual credit replays an identical idempotency key without a second 
 test('Admin manual credit rejects idempotency-key reuse with a different payload', async () => {
   const db = new CreditDb();
   const actor = { id: 'admin-1', role: 'admin', status: 'ACTIVE' };
-  await handleKoinApi(creditRequest(), { DB: db }, actor);
-  const response = await handleKoinApi(creditRequest({ amountKoin: '10.14' }), { DB: db }, actor);
+  await handleKoinApi(creditRequest(), koinAdminWriteEnv({ DB: db }), actor);
+  const response = await handleKoinApi(creditRequest({ amountKoin: '10.14' }), koinAdminWriteEnv({ DB: db }), actor);
   assert.equal(response.status, 409);
   assert.equal((await response.json()).error.code, 'IDEMPOTENCY_KEY_REUSED');
   assert.equal(db.ledger.length, 1);
@@ -507,7 +527,7 @@ test('Admin manual credit rolls back Member and house postings, balance and audi
   db.failAudit = true;
   const response = await handleKoinApi(
     creditRequest({ key: 'credit-rollback-0001' }),
-    { DB: db },
+    koinAdminWriteEnv({ DB: db }),
     { id: 'admin-1', role: 'admin', status: 'ACTIVE' }
   );
   assert.equal(response.status, 500);
@@ -522,7 +542,7 @@ test('Admin manual credit rolls back Member and house postings, balance and audi
 
 test('Admin manual credit rejects an Admin or Owner as the target account', async () => {
   const db = new CreditDb({ targetRole: 'admin' });
-  const response = await handleKoinApi(creditRequest(), { DB: db }, { id: 'admin-1', role: 'admin', status: 'ACTIVE' });
+  const response = await handleKoinApi(creditRequest(), koinAdminWriteEnv({ DB: db }), { id: 'admin-1', role: 'admin', status: 'ACTIVE' });
   assert.equal(response.status, 404);
   assert.equal((await response.json()).error.code, 'MEMBER_NOT_FOUND');
   assert.equal(db.ledger.length, 0);
