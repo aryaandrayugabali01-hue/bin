@@ -63,3 +63,11 @@ test('non-financial config is explicitly Koin preview with zero initial allocati
   assert.deepEqual(body.rounds.durationsSeconds,[15,30,45,60,300]);
   assert.equal(body.adminWinrate.global,'NOT_CONFIGURED');
 });
+
+
+test('public MOU document routes return 410 before reading D1',async()=>{
+ const DB={prepare(){throw new Error('Retired public MOU route must not access D1');}};
+ const response=await app.fetch(new Request('https://biner.my.id/mou/00000000-0000-4000-8000-000000000001'),{DB,BINER_LEGACY_FEATURES:'disabled'},{});
+ assert.equal(response.status,410);
+ assert.equal(await response.text(),'Halaman MOU telah dihentikan.');
+});
