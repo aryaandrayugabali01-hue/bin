@@ -1805,3 +1805,17 @@ All writes were documentation-only and sequential on this audit branch. The fina
 - **Result:** legacy Dipay route is present but currently fail-closed/unconfigured according to the inspected binding metadata. No secret values or provider calls were made. The crash-window duplicate-invoice risk remains relevant if credentials are later configured.
 - **Next task:** G0-API-RECOVERY-024 — inspect whether the current main route is externally callable by third parties and confirm exact external consumer evidence already in Worker telemetry; retain unknown caller ownership where telemetry cannot attribute a principal.
 - **Change statement:** no source code, secret, production Worker, D1, balance, ledger, round, settlement, user or public/auth page changed.
+
+
+## Run 22 commit closure — 2026-12-12T03:31:57.900Z (2026-12-12T10:31:57.900+07:00 Asia/Jakarta)
+
+- API idempotency boundary map: `71b77100d97877f4b14bf7ea171b8d284cc467e7`.
+- D1 atomic recovery map: `e72a1660fd48ea41e6c2d5bd1821c91b55cdc89b`.
+- Gate 0 idempotency decision: `499aa8b46e00d8d869646e92c43f5f4c5225a122`.
+- Run 22 progress ledger: `46108c6f6713804a78db24da636dad58652e7d76`.
+- Provider contract supplement: `a903aae367902a82957e002858b7aefd81e8d2d1`.
+- Worker secret-name readiness: `d9b9175efa6b076a59a184b16017085b80a27c26`.
+- Provider decision update: `b8001806452704fab00e41b196e5afc3b616afe0`.
+- Provider progress ledger: `5bb1c4ce794c6d35afefe2b9fdcdc564950bf0e9`.
+
+All commits above are documentation-only on `audit/gate0-v11`; no source, tests, main, deployment or production resource changed.
