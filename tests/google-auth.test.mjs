@@ -25,8 +25,13 @@ test('Google sign-in entry point reports missing OAuth configuration',async()=>{
 test('Google signup and login expose separate labels through the existing OAuth endpoint',()=>{
  for(const t of ['href="/api/auth/google/start"',"isLogin?'Masuk':'Daftar'","dengan Google</span>",'name="identifier"','name="email"'])assert.ok(ui.includes(t));
 });
-test('Google callback creates a normal user session and wallet rows',()=>{
- for(const t of ['INSERT INTO sessions (token_hash,user_id,expires_at)','INSERT OR IGNORE INTO wallets(user_id,asset,available_units,locked_units)','sessionCookie(session)','GOOGLE_LOGIN'])assert.ok(backend.includes(t));
+test('Google callback creates a normal zero-Koin user session without legacy wallets',()=>{
+ const start=backend.indexOf('async function completeGoogleLogin(request, env) {');
+ const end=backend.indexOf('\nasync function ',start+20);
+ const handler=backend.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ for(const t of ['INSERT INTO sessions (token_hash,user_id,expires_at)','sessionCookie(session)','GOOGLE_LOGIN',"registrationMethod: 'google'"])assert.ok(backend.includes(t));
+ assert.doesNotMatch(handler,/INSERT OR IGNORE INTO wallets|INSERT INTO wallets|INSERT INTO ledger/);
 });
 test('Signed-in dashboard prioritizes account actions without public promo carousel',()=>{
  const home=ui.split('function homeView(){')[1]?.split('function transactionsView()')[0]||'';
