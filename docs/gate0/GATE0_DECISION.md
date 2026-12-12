@@ -1547,3 +1547,11 @@ NaNNaN
 - Session owner enforcement and idempotent atomic batch behavior exist for this legacy flow, but its OPEN/CLOSED/Trade Impas model and manual Admin PnL do not satisfy Koin technical-state recovery or server-side MENANG/KALAH policy.
 - No Koin schema/API/round/policy/outcome engine exists. Legacy trading cannot be reused for Koin.
 - Database/API legacy mapping advanced; functional Koin readiness remains NO-GO.
+
+
+## Run 47 — market reference source conformance — 2026-12-12T15:23:34+07:00
+
+- Added current-main source evidence for `src/market-data.js`, `src/index.js` and `src/ui.js` in `evidence/market-reference-symbol-timeframe-audit-20261212.md`.
+- BTC/ETH have legacy mappings but are not wired to the Koin Arena. XAU/USD has only a GOLD/PAXG proxy, EUR/USD is absent, and 30m is unsupported. Koin Arena's symbols/timeframes remain static labels without freshness/error/reconnect state.
+- Existing provider fallback tests do not establish the final Koin market contract. Market Reference remains **NO-GO** for Koin acceptance.
+- No code, public/auth page, Worker, D1, balance, ledger, round, settlement, user, session or secret changed. Overall Gate 0 remains **NO-GO**.
