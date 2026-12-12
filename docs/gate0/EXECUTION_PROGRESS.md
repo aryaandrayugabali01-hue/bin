@@ -273,3 +273,16 @@
 - **Production impact:** public/auth pages NO CHANGE; Worker NO CHANGE; D1 schema/data NO CHANGE; balances/ledger/rounds/settlements/users/sessions/secrets NO CHANGE; no merge/deploy/migration.
 - **Result:** Admin/Owner route-to-UI mapping completed; external caller attribution PARTIAL; Gate 0 remains NO-GO.
 - **Next exact task:** `G0-NONCASH-BOUNDARY-053` — investigate the remaining un-attributed privileged routes and no-Referer/empty-header observations; keep external/private consumers BELUM DIKETAHUI unless directly evidenced.
+
+
+### Run 52 supplemental — G0-DIPAY-LEGACY-BOUNDARY-053 — 2026-12-12T17:29:36+07:00 (Asia/Jakarta)
+
+- **Task status:** DONE for source, telemetry and read-only D1 boundary evidence; callback retirement/consumer ownership remains unresolved.
+- **Source:** current main `src/index.js` blob `3404333204784e93bfa5aaba4bcc00dd12041dae`, Dipay callback handler lines 767–790; migration `0022_dipay_qris_invoices.sql` blob `0f90d76d16dc6a8f451952b9e1a71692bcd22908`.
+- **Telemetry:** seven-day dry aggregate query `cm0wae6tog8dfq84xdso7gvy` found one POST callback HTTP 503 and two GET callback HTTP 405 on `biner.my.id`; no successful callback observed; caller identity remains BELUM DIKETAHUI.
+- **D1:** `deposit_requests` has provider fields but 0 rows; provider invoice/reference=0; paid/credited=0; no standalone invoice table. D1 SELECT/PRAGMA only; `rowsWritten=0`; `changed_db=false`.
+- **Security/behavior:** callback requires HMAC and mode-specific key for paid events; test-event acknowledgement performs no D1 write; live settlement uses invoice matching and idempotent wallet/ledger/audit batch. Last verified v65 secret-name inventory lacked Dipay keys; current exact secret metadata not re-read; no secret values read.
+- **Files:** updated `API_INVENTORY.md`, `DATABASE_LEDGER_MAP.md`, `GATE0_DECISION.md`, `evidence/public-callback-contracts-20261212.md`, and this progress ledger on `audit/gate0-v11`.
+- **Production impact:** no source/main/public/auth/Worker/D1 schema/data/balance/ledger/round/settlement/user/session/secret mutation; no callback replay or deploy.
+- **Gate 0:** NO-GO.
+- **Next exact task:** `G0-OUTCOME-ADMIN-AUDIT-054` — verify executable Winrate and outcome engine behavior in current source/tests; no implementation or migration before Gate 0 GO.
