@@ -749,3 +749,10 @@ Cloudflare Worker settings returned binding names/types only: `ADMIN_PASSWORD`, 
 - Earlier candidate CI failures were corrected: shared auth/public renderers were restored after the initial UI block replacement, and the non-cash disclosure assertion was aligned with the explicit wording. Final CI #566 is the passing evidence; cancelled/intermediate runs are not counted.
 - PR #41 is open and unmerged. The change is candidate-only. The external-consumer inventory remains BELUM DIKETAHUI, so no merge or production deployment is authorized by this evidence.
 - No public/auth renderer, main branch, Worker, D1, balances, ledger, rounds, settlements, users, sessions or secrets changed in production.
+
+
+## Run 49 — observed Member API caller identity
+
+- Seven-day Worker telemetry attributes 31 calls each to wallet, transaction and asset-position GET endpoints to Referer host `biner.my.id`; this matches the Member `refresh()` implementation. Two Dipay invoice POST attempts also came from Origin/Referer host `biner.my.id` and returned HTTP 503.
+- No external Origin was observed for the listed legacy endpoints after applying an explicit AND filter. This does not exclude server-to-server clients without Origin or private/non-GitHub consumers; those remain BELUM DIKETAHUI.
+- No account IDs, cookies, request bodies or personal records were collected. The candidate PR #41 blocks these endpoints for Member role and passed CI #566, but production remains unchanged.
