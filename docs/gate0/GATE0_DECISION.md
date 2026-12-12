@@ -1246,3 +1246,12 @@ This run changed documentation only on `audit/gate0-v11`. Public/auth source, ma
 
 ### Next exact task
 - Continue the remaining Gate 0 recovery evidence: document the operation-specific recovery boundary for each idempotent external/local operation; inspect the documented Cloudflare D1 restore and Worker-version rollback mechanisms and establish a safe non-production rehearsal path using existing resources. Keep remote production restore/deploy untouched. Revisit public historical pixel comparison only when an approved historical reference image can be identified.
+
+
+## Run 21 supplemental — recovery API/rollback target evidence — 2026-12-12T03:28:34.015Z (2026-12-12T10:28:34.018+07:00 Asia/Jakarta)
+
+- D1 current Time Travel bookmark retrieval succeeded via Cloudflare read-only GET. Official Cloudflare docs state restore is an in-place destructive overwrite, cancels in-flight queries, requires D1 Write permission, and D1 Time Travel does not yet provide a clone/fork path. Consequently, remote restore rehearsal on the only existing production database is not safe under Gate 0; existing local SQLite export/restore evidence is not a remote D1 restore pass. Remote restore remains BELUM DIKETAHUI.
+- Worker deployment/version GET returned 66 deployments; active v65 and immediately prior v64 are both retained. v65/v64 metadata share the same script ETag, runtime compatibility date/flag and existing D1 binding UUID. This confirms a candidate rollback version and binding metadata, not a rollback rehearsal. Official Cloudflare rollback semantics create a new 100%-traffic deployment; actual rollback remains unperformed.
+- Matrix update: D1 bookmark availability PASS; remote restore drill NO-GO/unverified; Worker rollback target availability PASS; Worker rollback rehearsal BELUM DIKETAHUI. No production mutation was performed.
+- Gate 0 remains **NO-GO**. Other blockers remain unchanged: Owner bootstrap/authorization, external caller ownership and full route contracts, approved historical visual reference, operation-specific idempotency crash recovery, and absent conforming Koin schema/policy/round/ledger implementation.
+- Next exact task: document operation-specific idempotency recovery boundaries and determine whether an existing non-production/isolated restore environment is already provisioned; if none exists, keep the production restore drill explicitly blocked rather than creating infrastructure or mutating production. Then refresh the public baseline only if an approved historical reference can be located.
