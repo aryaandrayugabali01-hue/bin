@@ -1152,3 +1152,15 @@ The source-level ID-bearing route matrix is maintained in [admin-owner-target-re
 ## Run 27 — privileged target runtime test closure
 
 The Admin/Owner target-resource matrix in `evidence/admin-owner-target-resource-matrix-20261212.md` now has candidate runtime tests for all identified ID-bearing legacy route families. Ten additional synthetic tests cover deposit/withdrawal proof reads and mutations, exact deposit/withdrawal review targets, Owner approved-only proof reads, and MOU detail/acknowledgement. CI #553 passed 412/412. Live production Owner and external consumer behavior remain BELUM DIKETAHUI.
+
+
+## Run 30 — external consumer and CORS inventory
+
+Evidence: [External API Consumers and CORS Audit](evidence/external-consumer-cors-audit-20261212.md).
+
+- Bundled client uses relative same-origin `fetch(path)` with cookies; MOU iframe messaging requires `event.origin === location.origin`; CSP `connect-src 'self'`.
+- Worker CORS headers contain security headers only. No `Access-Control-Allow-*` headers and no OPTIONS preflight handler are present.
+- Documented inbound server-side callbacks: Google OAuth redirect and Dipay HMAC callback. Public MOU uses a UUID bearer capability. Documented alternate host: Workers.dev alias. No external browser API consumer origin is declared in the repository.
+- CI #553 read-only preflight probe: HTTP 403 at Cloudflare edge (CF Ray present), no ACAO/Allow-Methods/Allow-Headers. The status is not attributed to the Worker route.
+- Outbound Worker providers (Google, Dipay, Binance, Kraken, CoinGecko, ER-API) are upstream dependencies, not API consumers.
+- External consumers outside the repository remain BELUM DIKETAHUI. No CORS change was made.
