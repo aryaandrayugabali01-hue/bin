@@ -1690,3 +1690,17 @@ The payment callback remains present in current main. It has no evidence of succ
 - **Correction:** PR #40 commit `da17d319dc19b5aac3b2475535e663769ab9f2f1` applies a shared User-role gate, preserving the one explicit Member bootstrap exception.
 - **Validation:** CI #568 SUCCESS; `npm run check` PASS; `npm test` 415/415 PASS; local D1 22 migrations/export/restore 19 tables/0 FK violations; production deploy skipped.
 - **Decision:** candidate auth defect fixed and regression-verified; production remains unchanged, PR remains draft/open. Production Owner readiness and Koin A/B ownership remain unresolved. Gate 0 remains NO-GO.
+
+
+## Run 57 — QA/release decision (2026-12-12T17:29:36+07:00)
+
+| Gate 0 area | Fresh evidence | Decision |
+|---|---|---|
+| CI validation | PR #40 CI #568: source check PASS, 415/415 tests PASS | PASS ON CANDIDATE |
+| Production deploy control | deploy.yml validates PRs; deploy-production only push/workflow_dispatch on main | CONTROL VERIFIED |
+| Worker rollback candidates | Active v65 100%; previous v64 and earlier versions listed | CANDIDATES AVAILABLE; RUNBOOK UNVERIFIED |
+| D1 backup/restore | Current Time Travel bookmark exists; isolated local export/restore passes | PARTIAL; NO PRODUCTION RESTORE |
+| Retention/scheduled backup | No repository schedule/script found; retention horizon not returned | BELUM DIKETAHUI |
+| Rollback procedure | No repo rollback script/job; manual prior-version redeploy not exercised | PARTIAL |
+
+**Overall Gate 0 remains NO-GO.** Candidate CI passes, but production D1 restore/retention and a tested project-specific rollback procedure are not proven. No production operation was performed.
