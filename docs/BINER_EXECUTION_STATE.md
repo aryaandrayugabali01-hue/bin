@@ -39,7 +39,7 @@ Repository configuration names:
 - Worker entry point: src/index.js
 - UI entry point: src/ui.js
 
-The repository README dated 2026-12-09 claims that migrations through 0022_dipay_qris_invoices.sql are recorded as applied and that Worker biner is deployed. Those are documentation claims, not a fresh live D1 or Cloudflare verification in this checkpoint. At the latest release check on 2026-12-13, Cloudflare confirms Worker `biner` deployment `eea4d1c8-1c75-4a4a-8c11-343c7d1c3b15`, version `abfbee1a-6ea4-4821-a360-e203a0733a12`, at 100% traffic. GitHub Actions push run #649 completed successfully. D1 migration history was previously read-only verified at 22 applied legacy migrations; this release made no remote D1 writes.
+The repository README dated 2026-12-09 claims that migrations through 0022_dipay_qris_invoices.sql are recorded as applied and that Worker biner is deployed. Those are documentation claims, not a fresh live D1 or Cloudflare verification in this checkpoint. At the latest release check on 2026-12-13, Cloudflare confirms Worker `biner` deployment `96443d16-9e2f-4594-a7cd-ea3ccfa27849`, version `d2e174cf-23b4-49d8-8257-05aa479f3b4e`, at 100% traffic. GitHub Actions push run #649 completed successfully. D1 migration history was previously read-only verified at 22 applied legacy migrations; this release made no remote D1 writes.
 
 No remote D1 migration, production data mutation, authentication change, or payment operation was executed. Earlier docs-only main push run #432 deployed version `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5`. The latest verified production release is recorded below under the 2026-12-13 legacy decommission work unit.
 
@@ -65,8 +65,8 @@ A companion specification was generated in the prior session as BINER_PELENGKAP_
 | Outcome engine and regression invariants | NOT STARTED / NOT VERIFIED | Verify server authority, immutable round snapshot, outcome distribution, idempotency, isolation, failure recovery, and settlement. |
 | Public pages and authentication regression | NOT STARTED / NOT VERIFIED | Map exact routes and dependencies, then test before and after relevant changes. |
 | Production D1 data | RETAINED / NO WRITE | Legacy rows and existing migration history preserved; no production D1 mutation in this work unit. |
-| Legacy runtime retirement | LIVE / CLOUDFLARE CONTROL-PLANE VERIFIED | PR #44 merged; main commit `2adf2fef8287caae0c723c0ec88fded018e8b30f`; Actions #649 success; Worker version `abfbee1a-6ea4-4821-a360-e203a0733a12` at 100%. |
-| Production Worker state after retirement | LIVE / 100% ALLOCATION | Cloudflare deployment ID `eea4d1c8-1c75-4a4a-8c11-343c7d1c3b15`; version `abfbee1a-6ea4-4821-a360-e203a0733a12`. External HTTP probe could not be performed from this tool environment; API behavior is covered by CI route tests. |
+| Legacy runtime retirement | LIVE / CLOUDFLARE CONTROL-PLANE VERIFIED | PR #44 merged; main commit `2adf2fef8287caae0c723c0ec88fded018e8b30f`; Actions #649 success; Worker version `d2e174cf-23b4-49d8-8257-05aa479f3b4e` at 100%. |
+| Production Worker state after retirement | LIVE / 100% ALLOCATION | Cloudflare deployment ID `96443d16-9e2f-4594-a7cd-ea3ccfa27849`; version `d2e174cf-23b4-49d8-8257-05aa479f3b4e`. External HTTP probe could not be performed from this tool environment; API behavior is covered by CI route tests. |
 
 ## 6. Validation baseline
 
@@ -94,12 +94,12 @@ For schema work, verify the local D1 schema and migration history first. Remote 
 **PR:** #44, merged into `main`  
 **Main commit:** `2adf2fef8287caae0c723c0ec88fded018e8b30f`  
 **Validated review head:** `4fd7d30d682a82e0c5e4e4f55635f35627b8d7e3`  
-**GitHub Actions:** PR validation run #648 success; main push run #649 success; `npm run source:pack`, `npm run check`, and `npm test` passed. Test total: **359 passed, 0 failed**.  
+**GitHub Actions:** PR validation run #648 success; main push/deploy run #651 success; `npm run source:pack`, `npm run check`, and `npm test` passed. Test total: **359 passed, 0 failed**.  
 **Production Worker:** `biner`  
-**Cloudflare deployment ID:** `eea4d1c8-1c75-4a4a-8c11-343c7d1c3b15`  
-**Worker version:** `abfbee1a-6ea4-4821-a360-e203a0733a12`  
+**Cloudflare deployment ID:** `96443d16-9e2f-4594-a7cd-ea3ccfa27849`  
+**Worker version:** `d2e174cf-23b4-49d8-8257-05aa479f3b4e`  
 **Traffic allocation:** 100%  
-**Deployment timestamp:** `2026-12-12T22:35:31.436428Z`  
+**Deployment timestamp:** `2026-12-12T22:37:49.376539Z`  
 **Worker bindings shown by deploy log:** D1 `biner-db` via `DB`; `BINER_LEGACY_FEATURES="disabled"`.
 
 ### Delivered runtime changes
@@ -138,4 +138,4 @@ For schema work, verify the local D1 schema and migration history first. Remote 
 |---|---|---|
 | 2026-12-11 | Initialized persistent workflow and pinned reference ZIP baseline | 64/64 package manifest hashes verified; repository main snapshot recorded |
 | 2026-12-11 | Committed and verified persistent execution rules | Commit e11a6a5e5370b452828a695d638af722f05c9adf; all 5 files verified; Actions #432 validate/deploy passed. |
-| 2026-12-13 | Retired active legacy wallet/payment/trading/Admin/Owner finance runtime and deployed to production | PR #44; main commit `2adf2fef8287caae0c723c0ec88fded018e8b30f`; Actions #648/#649; 359/359 tests pass; Worker version `abfbee1a-6ea4-4821-a360-e203a0733a12`, 100% traffic; existing D1 data/migrations preserved. |
+| 2026-12-13 | Retired active legacy wallet/payment/trading/Admin/Owner finance runtime and deployed to production | PR #44; main commit `2adf2fef8287caae0c723c0ec88fded018e8b30f`; Actions #648/#649; 359/359 tests pass; Worker version `d2e174cf-23b4-49d8-8257-05aa479f3b4e`, 100% traffic; existing D1 data/migrations preserved. |
