@@ -33,7 +33,7 @@ test('Owner retains Admin management, system controls and audit without finance 
   assert.doesNotMatch(owner,/deposit|withdrawal|wallet|proof/i);
 });
 
-test('Owner pause/resume remains backed by existing singleton migration',()=>{
+test('Owner pause and resume remain backed by the existing singleton migration',()=>{
   assert.match(migration,/CREATE TABLE IF NOT EXISTS system_control/);
   assert.match(migration,/INSERT OR IGNORE INTO system_control/);
   assert.ok(worker.includes("path==='/api/owner/system'&&method==='POST'"));
@@ -42,13 +42,13 @@ test('Owner pause/resume remains backed by existing singleton migration',()=>{
   assert.ok(ui.includes('Resume aplikasi'));
 });
 
-test('audit records and role-specific logout remain active',()=>{
+test('audit and role-specific logout remain active',()=>{
   for(const marker of ['auditRequestContext','CF-Connecting-IP','city:cf.city','region:cf.region','country:cf.country','USER_LOGOUT','ADMIN_LOGOUT','OWNER_LOGOUT'])assert.ok(worker.includes(marker));
   assert.ok(worker.includes("path === '/api/admin/audit'"));
   assert.ok(worker.includes("path === '/api/owner/audit'"));
 });
 
-test('real execution is disabled and Admin Winrate is explicitly non-operational',()=>{
+test('real execution is disabled and Admin Winrate is clearly non-operational',()=>{
   assert.ok(worker.includes('realExecution: false'));
   assert.ok(worker.includes('KOIN_PREVIEW'));
   const admin=ui.slice(ui.indexOf('async function adminView(){'),ui.indexOf('function mouDocumentHtml('));
@@ -56,7 +56,7 @@ test('real execution is disabled and Admin Winrate is explicitly non-operational
   assert.equal(ui.includes('function adminStage1Panels(){'),false);
 });
 
-test('Owner console displays audit events instead of legacy financial transaction monitoring',()=>{
+test('Owner console shows audit events rather than legacy financial transaction monitoring',()=>{
   const owner=ui.slice(ui.indexOf('async function ownerView(){'),ui.indexOf('function maskPrivateValue('));
   assert.ok(owner.includes('Catatan Operasional'));
   assert.doesNotMatch(owner,/deposit|withdrawal|wallet|proof/i);
