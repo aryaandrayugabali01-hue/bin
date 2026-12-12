@@ -78,3 +78,24 @@ No rollback command or deployment change was executed in this run.
 - Worker-to-schema rollback compatibility: **BELUM DIKETAHUI**.
 
 No production public page, auth page, Worker, D1, balance, ledger, round, settlement, user, session or secret was changed. **Gate 0 remains NO-GO.**
+
+
+## Run 35 rollback-target compatibility verification — 2026-12-12T14:44:00+07:00
+
+GitHub deployment history was correlated with the Cloudflare versions:
+
+| Worker version | Cloudflare created | Matching GitHub push run | Source commit | Deploy job |
+|---|---|---|---|---|
+| Previous v64 candidate `921bb7a3-0e26-43e5-8f6b-85911d1364c7` | 2026-12-10T18:39:16.310051Z | #319 / `48618574693` | `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1` | SUCCESS |
+| Active v65 `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5` | 2026-12-11T08:55:43.793302Z | #432 / `48749169535` | `e11a6a5e5370b452828a695d638af722f05c9adf` | SUCCESS |
+
+GitHub compare evidence:
+- `db34a260...` → `e11a6a5...`: one commit; changed only `AGENTS.md`, `README.md`, `docs/BASELINE_MANIFEST.md`, `docs/BINER_EXECUTION_STATE.md`, `docs/EXECUTION_WORKFLOW.md`. No `src/**`, `migrations/**`, `wrangler.jsonc`, or `package.json` changes.
+- `e11a6a5...` → current main `1f05f2d...`: one commit; only `docs/BINER_EXECUTION_STATE.md` changed.
+- Migration tree at previous commit, active-v65 commit and current main contains the same 22 SQL migration files (`0001_initial.sql` through `0022_dipay_qris_invoices.sql`). Current production D1 reports 22 applied migrations.
+
+**Result:** repository-level evidence indicates v64 and v65 use the same Worker application source/configuration and the same 22-migration set. The previous v64 version remains available as a rollback candidate. This substantially reduces the code/schema compatibility uncertainty for a v65→v64 rollback, but does not prove the historical production database state at each deployment or exclude manual schema drift.
+
+Documented manual rollback command (NOT executed): `npx wrangler rollback 921bb7a3-0e26-43e5-8f6b-85911d1364c7 --name biner`. This would create a new deployment and set the selected version to 100% traffic. It does not restore D1.
+
+**Final status for this pair:** Worker rollback target availability VERIFIED; source/migration compatibility VERIFIED at repository level; rollback execution NOT RUN; D1 Time Travel retention plan BELUM DIKETAHUI; production restore NOT RUN.
