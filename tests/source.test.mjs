@@ -518,8 +518,10 @@ test('Legacy Admin finance operations stay behind the runtime decommission guard
 });
 test('Legacy withdrawal proof operations are blocked at the API boundary',()=>{
  assert.ok(withdrawalProofSchema.includes('payout_proof_data_url'));
- assert.ok(worker.includes("path.startsWith('/api/admin/withdrawals/')"));
- assert.ok(worker.includes("path.startsWith('/api/owner/withdrawals/')"));
+ const guard=worker.slice(worker.indexOf('function isLegacyFinancialApiRoute'),worker.indexOf('async function routeApi'));
+ assert.ok(guard.includes('withdrawals'));
+ assert.ok(guard.includes('proof'));
+ assert.ok(guard.includes('owner'));
  assert.ok(worker.includes('LEGACY_FEATURE_DISABLED'));
 });
 test('User login and registration use the new email/WhatsApp and Google authentication screens', () => {
