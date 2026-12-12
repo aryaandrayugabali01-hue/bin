@@ -2,10 +2,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 const ui=readFileSync(new URL('../src/ui.js',import.meta.url),'utf8');
-test('legacy finance notification pollers are disabled',()=>{
- const a=ui.slice(ui.indexOf('async function pollAdminTransactionNotifications(){'),ui.indexOf('async function pollOwnerTransactionNotifications(){'));
- const o=ui.slice(ui.indexOf('async function pollOwnerTransactionNotifications(){'),ui.indexOf('async function pollDipayInvoice()'));
- assert.match(a,/return;/);assert.match(o,/return;/);
+test('legacy finance notification pollers are physically removed',()=>{
+ for(const name of ['pollAdminTransactionNotifications','pollOwnerTransactionNotifications','pollDipayInvoice'])assert.equal(ui.includes(name),false);
+ assert.match(ui,/pollUserNotifications\(\)/);
 });
 test('Owner keeps Admin access, system controls and audit without legacy transaction panels',()=>{
  const view=ui.slice(ui.indexOf('async function ownerView(){'),ui.indexOf('function maskPrivateValue('));

@@ -33,7 +33,7 @@ test('Member refresh and route whitelist no longer invoke legacy wallet or tradi
 
 test('Admin and Owner dashboards no longer surface legacy finance operations',()=>{
   const adminStart=ui.indexOf('async function adminView(){'),ownerStart=ui.indexOf('async function ownerView(){'),ownerEnd=ui.indexOf('function maskPrivateValue(',ownerStart);
-  const admin=ui.slice(adminStart,ui.indexOf('function mouDocumentHtml(',adminStart));
+  const admin=ui.slice(adminStart,ui.indexOf('async function ownerView(){',adminStart));
   const owner=ui.slice(ownerStart,ownerEnd);
   assert.ok(adminStart>=0&&ownerStart>adminStart&&ownerEnd>ownerStart);
   for(const route of ['/api/admin/overview','/api/admin/deposits','/api/admin/withdrawals','/api/admin/trades','/api/admin/wallet/adjust'])assert.equal(admin.includes(route),false);

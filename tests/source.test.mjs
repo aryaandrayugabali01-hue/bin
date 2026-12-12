@@ -374,13 +374,10 @@ test('Owner audit no longer exposes approval-time transaction spreadsheet or IP 
  assert.ok(owner.includes('Catatan Operasional'));
  for(const marker of ['x.reviewedAt','x.userCity','x.reviewerCity','x.userIp','x.reviewerIp','owner-data-ip','Lihat Bukti'])assert.equal(owner.includes(marker),false);
 });
-test('User MOU is full-width and viewport-fitted on mobile while preserving desktop document layout', () => {
-  assert.match(ui, /function mouDocumentHtml\(doc,mobileUserView=false\)/);
-  assert.ok(ui.includes("if(mobileUserView){html=html.replace('</head>'"));
-  assert.match(ui, /mouDocumentHtml\(x,true\)/);
-  assert.match(ui, /\.document-wrapper\{width:100%!important;max-width:none!important/);
-  assert.match(ui, /\.nx-user-mou-fullscreen \.nx-mou-frame\{height:calc\(100dvh - 160px/);
-  assert.match(ui, /\.nx-admin-stat-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);
+test('Retired MOU document rendering and template payload are absent from the UI bundle', () => {
+  assert.doesNotMatch(ui, /function mouDocumentHtml|function mouView|MOU_TEMPLATE_HTML_B64|MOU_TEMPLATE_CLIENT_SCRIPT_B64/);
+  assert.doesNotMatch(ui, /\/api\/admin\/mous|\/api\/public\/mous|data-mouAck/);
+  assert.doesNotMatch(ui, /mou-template\.js/);
 });
 
 test('Dipay callback remains retired even for provider test events and every HTTP method', async () => {

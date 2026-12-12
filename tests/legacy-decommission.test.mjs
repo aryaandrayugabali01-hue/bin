@@ -146,7 +146,7 @@ test('retired MOU and payment integrations are absent from the Member UI bundle'
     '/api/admin/mous/',
     'data-mouAck'
   ]) assert.equal(uiSource.includes(symbol),false,'retired UI integration remains: '+symbol);
-  assert.match(uiSource,/window\.setInterval\(\(\)=>\{if\(state\.user&&state\.user\.role==='user'&&state\.portal==='user'\)pollUserNotifications\(\)\.catch\(\{\}\)\},30000\)/);
+  assert.ok(uiSource.includes("boot();window.setInterval(()=>{if(state.user&&state.user.role==='user'&&state.portal==='user')pollUserNotifications().catch(()=>{})},30000);"));
   assert.match(uiSource,/function adminView\(\)/);
   assert.match(uiSource,/function ownerView\(\)/);
   assert.match(uiSource,/function memberKoinArenaView\(\)/);

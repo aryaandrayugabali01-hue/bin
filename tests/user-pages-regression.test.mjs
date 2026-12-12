@@ -28,8 +28,9 @@ test('Member refresh avoids legacy finance forms and keeps session polling separ
  assert.doesNotMatch(refresh,/dipay-form|withdraw-form|api\('\/api\/wallet|api\('\/api\/transactions/);
  const backgroundPoll=ui.slice(ui.indexOf('boot();window.setInterval'));
  assert.ok(backgroundPoll.includes('pollUserNotifications'));
- assert.ok(backgroundPoll.includes('pollAdminTransactionNotifications'));
- assert.ok(backgroundPoll.includes('pollOwnerTransactionNotifications'));
+ assert.equal(backgroundPoll.includes('pollAdminTransactionNotifications'),false);
+ assert.equal(backgroundPoll.includes('pollOwnerTransactionNotifications'),false);
+ assert.equal(backgroundPoll.includes('pollDipayInvoice'),false);
  assert.equal(backgroundPoll.includes('refresh('),false);
 });
 test('User refresh synchronizes latest account verification without requiring re-login', () => {
@@ -38,16 +39,11 @@ test('User refresh synchronizes latest account verification without requiring re
   assert.ok(refresh.includes("results[1].status==='fulfilled'&&results[1].value.user"));
 });
 
-test('Dipay invoice idempotency persists only a hashed payload fingerprint', () => {
-  assert.ok(ui.includes('async function secureIdemFor(id,payload)'));
-  assert.ok(ui.includes('return idemFor(id,{payloadFingerprint:fingerprint})'));
-  const deposit = blockBetween(ui, "if(f.id==='dipay-form'){", "if(f.id==='withdraw-form'){");
-  assert.ok(deposit.includes('await secureIdemFor(f.id,'));
-  assert.ok(deposit.includes("await api('/api/dipay/invoices'"));
-  assert.ok(deposit.includes('idem:true,idemKey:depositIdemKey'));
-  assert.ok(deposit.includes("state.page='transactions';state.txTab='deposit';state.txFilter='deposit'"));
-  assert.equal(deposit.includes('f.reset()'), false);
-  assert.equal(deposit.includes('proofDataUrl'), false);
+test('Dipay invoice submission and its payload-fingerprint helper are retired from the UI', () => {
+  assert.equal(ui.includes('async function secureIdemFor('),false);
+  assert.equal(ui.includes("if(f.id==='dipay-form')"),false);
+  assert.equal(ui.includes("api('/api/dipay/invoices'"),false);
+  assert.equal(ui.includes('pollDipayInvoice'),false);
 });
 
 
@@ -77,18 +73,15 @@ test('active Member destinations use Koin pages and do not invoke retired money 
  assert.ok(refresh.includes("api('/api/auth/me')"));
 });
 test('Member UI exposes no legacy deposit, withdrawal or payment proof form',()=>{
- const admin=blockBetween(ui,'async function adminView(){','function mouDocumentHtml(');
+ const admin=blockBetween(ui,'async function adminView(){','async function ownerView(){');
  const owner=blockBetween(ui,'async function ownerView(){','function maskPrivateValue(');
  assert.doesNotMatch(admin,/deposit-proof|withdrawal-proof|type="file"|dipay-form/);
  assert.doesNotMatch(owner,/deposit-proof|withdrawal-proof|type="file"|dipay-form/);
  assert.ok(worker.includes('LEGACY_FEATURE_DISABLED'));
 });
-test('Dipay invoice failure keeps the entered form; navigation occurs only after API success', () => {
-  const handler = blockBetween(ui, "if(f.id==='dipay-form'){", "if(f.id==='withdraw-form'){");
-  const apiPosition = handler.indexOf("await api('/api/dipay/invoices'");
-  const navigationPosition = handler.indexOf("state.page='transactions'");
-  assert.ok(apiPosition >= 0 && navigationPosition > apiPosition);
-  assert.equal(handler.includes('f.reset()'), false);
+test('Dipay submission path is absent while active form submissions remain locked', () => {
+  assert.equal(ui.includes("if(f.id==='dipay-form')"),false);
+  assert.equal(ui.includes("api('/api/dipay/invoices'"),false);
   const submit = blockBetween(ui, "document.addEventListener('submit',async e=>", '\nboot();window.setInterval');
   assert.ok(submit.includes('catch(err){toast(err.message)}finally{'));
   assert.ok(submit.includes('if(state.formSubmitBusy)return'));
@@ -102,11 +95,11 @@ test('legacy payout proof APIs remain guarded after their upload controls are re
  assert.ok(guard.includes('proof'));
  assert.ok(guard.includes('owner'));
  assert.ok(worker.includes('LEGACY_FEATURE_DISABLED'));
- const admin=blockBetween(ui,'async function adminView(){','function mouDocumentHtml(');
+ const admin=blockBetween(ui,'async function adminView(){','async function ownerView(){');
  assert.doesNotMatch(admin,/Unggah bukti payout|admin-withdrawal-proof/);
 });
 test('Koin dashboard does not advertise deposit or payout upload',()=>{
- const admin=blockBetween(ui,'async function adminView(){','function mouDocumentHtml(');
+ const admin=blockBetween(ui,'async function adminView(){','async function ownerView(){');
  const owner=blockBetween(ui,'async function ownerView(){','function maskPrivateValue(');
  assert.doesNotMatch(admin,/Deposit|Penarikan|Bukti Transfer|Bukti payout/);
  assert.doesNotMatch(owner,/Deposit|Penarikan|Bukti Transfer|Bukti payout/);

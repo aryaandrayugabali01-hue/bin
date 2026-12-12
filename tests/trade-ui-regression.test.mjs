@@ -250,13 +250,12 @@ test('Admin portal keeps the mobile bottom navigation and vertical hamburger sid
   assert.match(APP_HTML, /\.nx-admin-console \.grid\{display:grid!important;grid-template-columns:minmax\(0,1fr\)!important/);
 });
 
-test('legacy Admin and Owner financial polling is disabled',()=>{
- const a=APP_HTML.slice(APP_HTML.indexOf('async function pollAdminTransactionNotifications(){'),APP_HTML.indexOf('async function pollOwnerTransactionNotifications(){'));
- const o=APP_HTML.slice(APP_HTML.indexOf('async function pollOwnerTransactionNotifications(){'),APP_HTML.indexOf('async function pollDipayInvoice()'));
- assert.match(a,/return;/);assert.match(o,/return;/);
+test('legacy Admin, Owner and Dipay financial polling is physically removed',()=>{
+ for(const name of ['pollAdminTransactionNotifications','pollOwnerTransactionNotifications','pollDipayInvoice'])assert.equal(APP_HTML.includes(name),false);
+ assert.match(APP_HTML,/pollUserNotifications\(\)/);
 });
 test('Admin navigation exposes only Member, Winrate status and audit',()=>{
- const admin=APP_HTML.slice(APP_HTML.indexOf('async function adminView(){'),APP_HTML.indexOf('function mouDocumentHtml('));
+ const admin=APP_HTML.slice(APP_HTML.indexOf('async function adminView(){'),APP_HTML.indexOf('async function ownerView(){'));
  assert.match(APP_HTML,/class="nx-admin-bottom"/);
  for(const marker of ["['dashboard','⌂','Ringkasan']","['users','♙','Anggota']","['winrate','％','Winrate']","['audit-log','▤','Audit']"])assert.ok(admin.includes(marker));
  assert.ok(admin.includes("panel('dashboard',"));assert.ok(admin.includes("panel('users',"));
@@ -279,7 +278,7 @@ test('Admin Member directory returns only safe account fields',()=>{
  assert.ok(start>=0&&end>start);
  assert.match(route,/SELECT id,phone,display_name,role,status,created_at,is_verified/);
  assert.doesNotMatch(route,/wallets|account_number|account_name|last_ip|last_city|last_region|last_country/);
- const admin=APP_HTML.slice(APP_HTML.indexOf('async function adminView(){'),APP_HTML.indexOf('function mouDocumentHtml('));
+ const admin=APP_HTML.slice(APP_HTML.indexOf('async function adminView(){'),APP_HTML.indexOf('async function ownerView(){'));
  assert.ok(admin.includes("api('/api/admin/users')"));
  assert.doesNotMatch(admin,/last_ip|last_city|Nomor Rekening|Alamat Admin/);
 });

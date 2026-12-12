@@ -152,7 +152,7 @@ test('Legacy trading module is no longer reachable from the Member portal', () =
 });
 
 test('Winrate Admin screen clearly reports that policy persistence is not active', () => {
-  const adminView = blockBetween(ui, 'async function adminView(){', 'function mouDocumentHtml(');
+  const adminView = blockBetween(ui, 'async function adminView(){', 'async function ownerView(){');
   assert.ok(adminView.includes("panel('winrate',"));
   assert.match(adminView, /Winrate Global/);
   assert.match(adminView, /Winrate Per User/);
@@ -162,7 +162,7 @@ test('Winrate Admin screen clearly reports that policy persistence is not active
 });
 
 test('Admin dashboard is limited to dashboard, members, winrate status and audit', () => {
-  const adminView = blockBetween(ui, 'async function adminView(){', 'function mouDocumentHtml(');
+  const adminView = blockBetween(ui, 'async function adminView(){', 'async function ownerView(){');
   for (const tab of ['dashboard','users','winrate','audit-log']) assert.ok(adminView.includes("panel('"+tab+"',"));
   for (const route of ['/api/admin/overview','/api/admin/deposits','/api/admin/withdrawals','/api/admin/trades','/api/admin/wallet/adjust']) assert.equal(adminView.includes(route),false);
   assert.match(adminView,/api\('\/api\/admin\/users'\)/);
@@ -440,13 +440,13 @@ test('Admin and Owner login portals use the v1.1 dark control shell and the matc
     assert.ok(patch.includes(token), 'missing Admin portal visual token: ' + token);
   }
   assert.match(ui, /async function adminView\(\)/);
-  const adminView=blockBetween(ui,'async function adminView(){','function mouDocumentHtml(');
+  const adminView=blockBetween(ui,'async function adminView(){','async function ownerView(){');
   assert.ok(adminView.includes("panel('winrate',"));
 });
 
 
 test('Admin console exposes four current v1.1 sections and labels unfinished backend truthfully',()=>{
- const admin=blockBetween(ui,'async function adminView(){','function mouDocumentHtml(');
+ const admin=blockBetween(ui,'async function adminView(){','async function ownerView(){');
  for(const section of ['dashboard','users','winrate','audit-log'])assert.ok(admin.includes("panel('"+section+"',"),'missing Admin panel '+section);
  assert.match(admin,/BINER Koin Engine/);assert.match(admin,/BELUM GO/);assert.match(admin,/BELUM AKTIF/);
  assert.match(admin,/outcome engine belum tersedia/);
