@@ -139,6 +139,12 @@ function assertAdmin(user) {
   }
 }
 
+function assertKoinAdminWriteReady(env) {
+  if (env.KOIN_ADMIN_WRITE_READY !== 'enabled') {
+    throw Object.assign(new Error('Mutasi Koin Admin belum diaktifkan sampai Gate 0 GO.'), { status: 503, code: 'KOIN_ADMIN_WRITE_NOT_READY' });
+  }
+}
+
 function assertMember(user) {
   if (!user || user.role !== 'user' || user.status !== 'ACTIVE') {
     throw Object.assign(new Error('Akses khusus Member aktif.'), { status: 403, code: 'FORBIDDEN' });
@@ -266,6 +272,7 @@ async function memberHistory(env, user, url) {
 
 async function adminCredit(env, user, request) {
   assertAdmin(user);
+  assertKoinAdminWriteReady(env);
   const body = await readBody(request);
   const targetUserId = String(body.targetUserId || '').trim();
   const reason = String(body.reason || '').trim().slice(0, 180);
@@ -1033,6 +1040,7 @@ async function adminGetPolicy(env, url) {
 
 async function savePolicy(env, user, request) {
   assertAdmin(user);
+  assertKoinAdminWriteReady(env);
   const body = await readBody(request);
   const scope = String(body.scope || '').toUpperCase();
   if (!['GLOBAL','PER_USER'].includes(scope)) return apiFail('Scope harus GLOBAL atau PER_USER.', 400, 'INVALID_SCOPE');
@@ -1132,6 +1140,7 @@ async function savePolicy(env, user, request) {
 
 async function pauseGlobal(env, user, request) {
   assertAdmin(user);
+  assertKoinAdminWriteReady(env);
   const body = await readBody(request);
   if (typeof body.paused !== 'boolean') return apiFail('Nilai paused harus boolean.', 400, 'PAUSE_FLAG_REQUIRED');
   const previous = await env.DB.prepare("SELECT * FROM winrate_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL ORDER BY version DESC LIMIT 1").first();
