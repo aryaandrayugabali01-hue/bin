@@ -47,3 +47,8 @@ A fresh `/terms` desktop screenshot was not produced: Browser Rendering screensh
 ## Market Reference symbol/timeframe audit
 
 - [Current-main Koin symbol/timeframe conformance](market-reference-symbol-timeframe-audit-20261212.md) — legacy provider mapping, direct XAU/EUR support, 30m availability, cache/freshness behavior, current Koin UI wiring, and existing test coverage.
+
+
+## Member legacy route/API boundary
+
+- [Member legacy route and non-cash API boundary](member-legacy-route-reachability-20261212.md) — source proof of Member-session access to legacy wallet, deposit, withdrawal, QRIS, exchange and asset-trading APIs, plus the non-production candidate fix in PR #41.
