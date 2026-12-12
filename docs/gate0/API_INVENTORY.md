@@ -1335,3 +1335,12 @@ Evidence: `evidence/external-consumer-owner-config-20261212.md`.
 - Owner control login requires OWNER_USERNAME/OWNER_PASSWORD; bootstrap requires BINER_BOOTSTRAP_KEY. All three secret names are absent. Production aggregate-only SELECT shows 0 active Owners and owner_guard row count 0 (Admin 1, User 3). This is a critical auth/Owner-readiness blocker.
 - All Cloudflare calls were GET-only; D1 was SELECT-only; `rows_written=0`; `changed_db=false`. No secret values, user PII or production data were changed.
 - Gate 0 remains NO-GO. Next: synthetic QA verification of the existing Owner bootstrap guard and fail-closed behavior.
+
+
+### Owner bootstrap route — confirmed session-selection defect (2026-12-12T21:45:20+07:00)
+
+- Current main selects `biner_owner_session` for every `/api/owner/*` path before dispatching `POST /api/owner/bootstrap`; this prevents a normal User `biner_session` from reaching the handler. Synthetic current-main test reproduced HTTP 401 before bootstrap-key validation.
+- Candidate PR #40 selects `biner_session` only for the exact bootstrap POST, enforces active User role, atomically claims the owner guard/promotes the first User/writes audit/creates a separate strict Owner session, and rejects a second claimant.
+- Candidate CI #576 PASS: `npm run check`, `npm test` 418/418; local D1 migration/export/restore PASS (19 tables, 22 migrations, 0 FK violations); deploy skipped.
+- PR #40 remains draft/unmerged. Production Owner secrets/bootstrap key are absent and active Owner count is zero; no production provisioning was performed.
+- Evidence: `evidence/owner-bootstrap-session-repro-20261212.md`. Gate 0 remains NO-GO.
