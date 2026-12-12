@@ -101,3 +101,25 @@ Candidate source commit `ddf1095cf224f52034703b535a3b2d2afe49bd24` now:
 - Existing Owner audit source-contract test updated for the atomic D1 audit insert: `a74028abc0ac5c664aad0a709fb52a2dc8f286a1`.
 - **CI #549 / run `48947476303`: PASS.** Candidate validation completed `npm run check && npm test`; 402/402 tests passed. Local D1 migration applied 22 migrations, export/restore into isolated SQLite produced 19 tables and 0 foreign-key violations. Production deployment job was skipped.
 - Candidate PR #40 remains draft/open/unmerged. The fixes are not on main or production.
+
+
+## Remaining privileged target runtime fixtures — 2026-12-12T14:39:00+07:00
+
+Candidate PR #40 adds `tests/gate0-admin-owner-target-runtime.test.mjs` with ten synthetic A/B target tests:
+
+1. Admin deposit proof reads only the selected deposit ID and audits that ID.
+2. Owner deposit proof reads an approved target and rejects a pending target.
+3. Admin deposit approval changes only the selected Member deposit/wallet and writes the matching ledger/audit rows.
+4. Admin deposit rejection changes only the selected pending deposit and writes no credit.
+5. Admin withdrawal proof read is approved-only and target-ID exact.
+6. Admin payout proof upload changes only the selected approved withdrawal and writes the matching audit.
+7. Owner withdrawal proof reads an approved target and rejects a pending target.
+8. Admin withdrawal approval changes only the selected Member lock and writes one settlement journal.
+9. Admin withdrawal rejection releases only the selected Member lock.
+10. Admin MOU detail and acknowledgement operate only on the requested document ID.
+
+Together with `tests/gate0-admin-owner-target-races.test.mjs`, existing `admin-settlement-runtime.test.mjs`, `gate0-admin-wallet-target-role.test.mjs`, `owner-admin-management.test.mjs`, and the wrong-role namespace matrix, all currently identified Admin/Owner ID-bearing route families now have source or synthetic target-runtime coverage on the candidate branch.
+
+**CI #553 / run `48947979800`: PASS.** `npm run check && npm test`, 412/412 tests passed. The ten new target tests all passed. Local D1 migration/export/restore: 22 migrations, 19 tables, 0 foreign-key violations. Production deploy job skipped.
+
+This is isolated candidate evidence only. It does not establish live production Owner authentication, third-party caller behavior, or future Koin ownership semantics.
