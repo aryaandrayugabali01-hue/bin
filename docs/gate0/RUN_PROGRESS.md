@@ -1913,3 +1913,18 @@ All commits above are documentation-only on `audit/gate0-v11`; no source, tests,
 - **Change boundary:** only Gate 0 documentation/evidence on audit/gate0-v11 changed. Public/auth pages NO; main source NO; production Worker/version/traffic NO; D1 schema/data NO; balances/ledger/rounds/settlements/users/sessions/secrets NO; no migration, restore, deployment, callback or provisioning.
 - **Gate 0:** API source inventory PARTIAL; auth/ownership NO-GO; overall Gate 0 NO-GO.
 - **Next exact task:** G0-AUTH-ISOLATION-028 — execute the remaining route-level role and resource-ID tampering matrix against isolated synthetic QA fixtures, verify that the PR #40 tests cover each current legacy Admin/Owner target family, and keep Koin ownership explicitly untestable until its API/schema is authorized after Gate 0. Continue public visual pair and recovery evidence independently.
+
+
+## Run 25 supplemental — commit manifest and audit-branch diff verification (2026-12-12T13:34:00+07:00)
+
+- New evidence file commit: 1a924e4c0ec4e16b111ea99a61b48297f0aa2c66.
+- API_INVENTORY commit: 9c104916f7628adf030ab9280977404be38c669f.
+- AUTH_ISOLATION_AUDIT commit: db5f5aa49978f9a4702794a880903df80351e26f.
+- GATE0_DECISION commit: b3134ab61f4e1a8d2b27178efd266bad955c39f2.
+- QA_RELEASE_BASELINE commit: 13ed2c1f1ce5eb72eba0cef44a1a388755696fe4.
+- DATABASE_LEDGER_MAP commit: 796d133c73e48048cc1faad50e958d2a934aaf39.
+- GATE0_BASELINE commit: 3db8ed812dc52f426b06ef87a3707389e1f1bfe8.
+- RUN_PROGRESS task entry commit: 71ade7c5b70486db208f96c602c385bd9df2cc45.
+- evidence index commit: 9c69b1b4d0a93d0466f75cfed28ecf48b4d0e01c.
+- GitHub compare main...audit/gate0-v11 confirms the changed paths are Gate 0 documentation/evidence only; no src/, public/, migrations/, tests/ or workflow file changed. The audit branch is two commits behind main; its purpose remains audit-only and it is not merged/deployed.
+- Content verification: evidence document contains all 16 Admin/Owner route families, task ID, D1 rowsWritten=0 and NO-GO marker; RUN_PROGRESS contains G0-API-ROUTE-CONTRACT-027. No production mutation.
