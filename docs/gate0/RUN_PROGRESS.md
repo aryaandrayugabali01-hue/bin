@@ -1970,3 +1970,11 @@ All commits above are documentation-only on `audit/gate0-v11`; no source, tests,
 - **Change boundary:** public pages NO; auth pages NO; main source NO; production Worker/version/traffic NO; production D1 schema/data NO; balances/ledger/rounds/settlements/users/sessions/secrets NO; no migration, restore, provisioning or deployment.
 - **Gate 0:** NO-GO.
 - **Next exact task:** verify CI #548 / `48947377388` on candidate head `348ffb1`; then add only the remaining reproducible Admin/Owner proof/action/MOU target tests using synthetic fixtures, and continue the independent Owner readiness, public baseline and rollback blockers.
+
+
+### Run 26 post-write verification — 2026-12-12T14:33:00+07:00
+
+- Candidate branch head confirmed: `a74028abc0ac5c664aad0a709fb52a2dc8f286a1`; PR #40 open/draft/unmerged.
+- CI #549 / run `48947476303` completed SUCCESS: `npm run check && npm test`, 402/402 passed. The local D1 migration/export/restore steps passed: 22 migrations, 19 tables, 0 FK violations. Production deploy job skipped.
+- CI #548 failure was traced to test formatting and an outdated source assertion; commits `61b8b5cd2977863f3db093755dd8367b5fbc554f` and `a74028abc0ac5c664aad0a709fb52a2dc8f286a1` corrected them.
+- Source fixes remain candidate-only; main, Worker and production D1 are unchanged. Gate 0 remains NO-GO because live Owner readiness, remaining privileged target runtime coverage, public paired visual baseline, full external consumer/CORS contract and remote rollback/restore remain unresolved.
