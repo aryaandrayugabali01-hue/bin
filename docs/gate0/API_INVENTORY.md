@@ -1313,3 +1313,11 @@ Evidence: `evidence/api-csrf-body-method-rate-limit-20261212.md`.
 - Candidate PR remains draft/unmerged; current main and production are unchanged.
 - Current-main state-changing route/rate-limit matrix is recorded in `evidence/api-csrf-body-method-rate-limit-20261212.md`. Rate limits remain limited to auth failures and trade-open; other mutation routes have no explicit route-level limiter.
 - API security remains PARTIAL / NO-GO: CSRF/origin policy, generic rate-limit coverage, method handling and private/no-Origin caller ownership remain unresolved.
+
+
+### Fresh edge rate-limit verification — 2026-12-12T21:38:10+07:00
+
+- Zone `biner.my.id` active; current `http_ratelimit` entrypoint contains exactly one enabled leaked-credential block rule (5 requests/10s; `ip.src` + `cf.colo.id`; 10s mitigation).
+- No generic API path/method rate-limit rule is present.
+- This was a GET-only verification. No zone rule/settings or Worker changed.
+- A broad edge rule is not safe to add while private/no-Origin server-to-server caller ownership remains BELUM DIKETAHUI. The current source/telemetry matrix is recorded in `evidence/api-csrf-body-method-rate-limit-20261212.md`.
