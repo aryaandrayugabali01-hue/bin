@@ -119,3 +119,9 @@
 - Isolated SQLite QA reproduced a PROCESSING ticket stranded by interruption before the operation batch; same key returns 409. Caught batch failure releases it; atomic successful batch replays COMPLETED safely.
 - No lease/expiry/recovery columns exist; production idempotency row count is 0. Operation-specific reconciliation is required; no automatic stale-key deletion was introduced.
 - Artifact: `/mnt/data/biner_run11/reproduce_idempotency.py`. Result PASS; production untouched.
+
+
+## Run 20 commit references
+
+- Run 20 report commits are recorded in `docs/gate0/RUN_PROGRESS.md`; latest preceding progress-ledger commit: `62972458bd60f63ebd16318ddade478690b0d737`.
+- Final execution-progress commit: this entry; all changes remain documentation-only on `audit/gate0-v11`.
