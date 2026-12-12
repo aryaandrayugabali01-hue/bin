@@ -10,12 +10,6 @@ const SESSION_SECONDS = 60 * 60 * 24 * 7;
 const PASSWORD_HASH_ITERATIONS = 100000;
 let googleOidcConfigCache = null;
 let googleJwksCache = null;
-  marketData: 'LIVE_TICKER_WITH_STALE_CACHE_NO_SAMPLE_QUOTES',
-  brokerExecution: 'NOT_CONFIGURED',
-  depositProvider: 'NOT_CONFIGURED',
-  payoutProvider: 'NOT_CONFIGURED',
-  custody: 'NOT_CONFIGURED'
-});
 
 const CORS_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
