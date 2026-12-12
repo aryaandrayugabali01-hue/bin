@@ -809,3 +809,13 @@ This closes the active-v65 public page/alias/manifest/favicon/static-asset HTTP 
 - The previous Cloudflare Browser Rendering request returned HTTP 429 with a 5,551-second wait at 2026-12-12T05:27:01+07:00. That wait window had not elapsed at this run; no screenshot retry was issued. No new screenshot bytes, viewport capture or SHA-256 are claimed.
 - Existing active-v65 route evidence remains 38 URLs (37 HTTP 200 plus the expected synthetic invalid-MOU 404) and 22/22 assets HTTP 200. The 22-asset CI probe independently rechecks the static asset subset. Positive MOU behavior is covered only by the synthetic candidate test.
 - Approved historical same-route, same-viewport pixel comparison/SSIM is still BELUM DIKETAHUI. Current screenshot side-by-side review is not a historical approved-release diff. Public baseline remains PARTIAL; no public/auth page, route, asset or shared component was changed.
+
+## Run 18 — fresh active-v65 public mobile capture — 2026-12-12T07:25:01+07:00
+
+- Fresh read-only Browser Rendering capture of `GET https://biner.my.id/` on the active Worker v65 deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`.
+- Screenshot evidence: `docs/gate0/evidence/public/home-v65-390x844-20261212-0724wib.jpeg.base64`; metadata: `docs/gate0/evidence/public/home-v65-390x844-20261212-0724wib.json`.
+- Capture metadata: Chrome 152; viewport 390×844 CSS px; DPR 1; mobile/touch emulation; JPEG quality 60; viewport capture (not full page); decoded image 42,595 bytes; SHA-256 of decoded bytes `2c9982b7ad0d7d9e6a385f6b4baa920b3195c63387726511c550ee7ab788b004`; captured at `2026-12-12T00:25:01.374Z` / `2026-12-12T07:25:01.374+07:00`.
+- Visual inspection confirms the approved public landing page still displays the legacy digital-asset wallet/trading proposition and imagery. This is recorded as an existing scope/copy mismatch only; no public page or shared/auth source was edited.
+- Existing 38-URL public smoke evidence remains: 37 HTTP 200 and one expected synthetic invalid-MOU 404; the 22 embedded static assets returned HTTP 200. This run added a fresh root screenshot, not a new exhaustive 38-route smoke pass.
+- Historical same-route pixel diff/SSIM remains NOT RUN because the approved release reference set and a reproducible historical browser/device capture pair have not been established. Authenticated Admin/Owner screenshots and positive production MOU flow remain BELUM DIKETAHUI.
+- Public route status: current root screenshot confirms rendered page; remaining route status assertions rely on the prior recorded smoke evidence. Public pages remain frozen and unchanged.
