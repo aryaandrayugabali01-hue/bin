@@ -732,3 +732,11 @@ The CI script restored the exported SQL into an isolated in-memory SQLite databa
 - Current-main `package.json` blob `1ea736de9b20ea4923714895b04354ccdd27557a`: scripts include `npm run check` (node syntax check for `src/index.js` and `src/ui.js`) and `npm test` (`node --test tests/*.test.mjs`); no dedicated build/lint/typecheck script. Current-main workflow `.github/workflows/deploy.yml` blob `396d8d33421a8c761d3e393ef58e08acd7ce5dc1` runs validation on PR, but deploys only for push/workflow_dispatch on `refs/heads/main`.
 - No local full repository checkout exists in this run workspace, so current-main npm commands were not executed locally. Candidate CI results are the available code/test evidence; do not represent them as a fresh main-branch run.
 - Remote D1 restore and Worker rollback drills remain unperformed. Candidate local SQLite export/restore does not prove remote production recovery. No deployment, migration, secret change, D1 write, provisioning or production restore occurred.
+
+
+## Run 20 supplemental — idempotency crash-window QA — 2026-12-12T09:34:10+07:00
+
+- Executed `/mnt/data/biner_run11/reproduce_idempotency.py` against isolated in-memory SQLite using the production table definition retrieved read-only from D1.
+- Assertions passed: abrupt interruption after ticket insert produces `409 IDEMPOTENCY_IN_PROGRESS`; schema has no lease/expiry/recovery columns; caught batch failure deletes the PROCESSING ticket and permits retry; successful atomic wallet/ledger/COMPLETED batch replays as `200 REPLAYED`.
+- This is a focused SQL/control-flow reproduction, not a live Worker crash injection. It proves the stranded-key state is reachable under process interruption, not that any current production row is stranded. Production idempotency row count is 0.
+- Recovery acceptance remains open: reconcile each operation against its durable DB/provider side effect before clearing or replaying a PROCESSING ticket. No automatic retry or deletion is approved.
