@@ -254,3 +254,20 @@ Additional verified controls:
 - Batch Quota is still assigned by the legacy create-round path at opening and is **not** yet compliant. The old flow remains unreachable because `KOIN_ROUND_ENGINE_READY=false`.
 
 Remaining core blocker is the real settlement refactor: claim/lease and state transition, expiry-time policy selection, Batch Quota slot assignment inside the final atomic settlement transaction, Member+house win/loss/refund postings, and recovery. Existing quote provider/precision inputs remain unverified.
+
+
+## 14. Candidate correction checkpoint — 13 December 2026
+
+| Area | Result | Status |
+|---|---|---|
+| Active authority | Final ZIP SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; final product decision and Admin Winrate specification re-read. | VERIFIED |
+| Product outcome contract | All five durations use Admin Winrate; policy is snapshotted at acceptance; Market Reference is visual only. | VERIFIED |
+| Previous migration/runtime mismatch | Previous round INSERT omitted `decision_mode` and `policy_context_at_open`, and attempted to persist public `outcome` before terminal settlement despite the D1 CHECK. | CORRECTED IN PR CANDIDATE |
+| Round state machine | Settlement transitions ACTIVE → PENDING_SETTLEMENT → SETTLED inside one D1 batch. | CANDIDATE; CI REQUIRED |
+| Settlement accounting | Member ledger and signed house counter-entry are written atomically. Win counter-entry is negative profit only; loss counter-entry is positive consumed stake. | CANDIDATE; CI REQUIRED |
+| Member disclosure | Accepted Winrate, scope, distribution mode and versions stay visible during ACTIVE/PENDING; result/payout remain hidden until SETTLED. | CANDIDATE; CI REQUIRED |
+| Five-minute duration | Unsupported HYBRID_5M market-direction path removed; 5m uses the same Admin Winrate contract. | CANDIDATE; CI REQUIRED |
+| Production | Existing Worker `biner` and D1 `biner-db` remain on pre-Koin production deployment. Read-only inspection found no Koin Engine tables. | VERIFIED; NO REMOTE WRITE |
+| Readiness | `KOIN_ROUND_ENGINE_READY=false`. Recovery, retry/DLQ, timeout/refund, concurrency/response-loss, A/B isolation, roles, backup/restore and rollback remain open. | GATE 0 NO-GO |
+
+The seven-file source/test/migration correction is commit `1109dcac8fc26da0fc43c620fd107d32ca830f8e` on the existing draft PR #38 branch. Its CI is pending verification. It is not merged to `main` and is not deployed. The previous CI result of 405/405 applies only to the prior head, not this new commit.
