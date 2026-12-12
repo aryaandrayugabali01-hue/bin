@@ -1274,3 +1274,16 @@ Evidence: [API Rate Limit, Retry, Idempotency and Error Contract Audit](evidence
 
 - PR #40 commit `da17d319dc19b5aac3b2475535e663769ab9f2f1` implements the shared User-role guard. CI #568 SUCCESS: `npm run check` PASS; `npm test` 415/415 PASS; local D1 migration/export/restore 22 migrations, 19 tables, 0 FK violations. Production deployment skipped.
 - This closes the candidate-code regression only. Current main/production still lacks the guard until PR #40 is reviewed/merged/deployed under change control.
+
+
+## Run 61 — API consumers, CORS and edge security refresh — 2026-12-12T20:34:40+07:00
+
+Evidence: evidence/api-consumer-cors-security-20261212.md.
+
+- Current-main CORS_HEADERS (src/index.js:63–72) contains security headers only. routeApi (905–911) has no OPTIONS handler; the browser helper (src/ui.js:3378) uses relative same-origin fetch with credentials include, and CSP connect-src is self (src/index.js:2074, 2083).
+- Seven-day Cloudflare Workers Observability dry query returned 1,126 same-origin API events. It still observes 32 GET calls each to /api/wallet, /api/transactions and /api/trading/positions, matching current-main Member refresh. Two POST /api/dipay/invoices attempts returned 503.
+- Eight cross-site API events were returned: four GET /api/health (200, no Origin/Referer) and four GET /api/auth/google/callback (302, Referer accounts.google.com). No other cross-site API route was returned. Worker telemetry had zero OPTIONS API events; prior CI preflight returned 403 at Cloudflare edge, not a proven Worker response.
+- Zone ruleset inventory contains no http_response_headers_transform phase and only one custom edge rate-limit rule for leaked credentials. No generic API edge rate limit was found.
+- Zone settings show always_use_https=off, HSTS disabled/max_age=0, minimum TLS 1.0, SSL full and TLS 1.3 on. Worker response headers add nosniff but no HSTS. This is a HIGH security-hardening risk; no setting was changed.
+- Session cookies use Secure/HttpOnly/SameSite=Lax, but source has no explicit Origin/Referer or CSRF-token middleware. Public MOU UUID signing has no caller-origin check; it uses a conditional one-time state transition.
+- External private/no-Origin/server-to-server caller ownership remains BELUM DIKETAHUI. API/CORS inventory remains PARTIAL; Gate 0 remains NO-GO. No source, deployment, zone, D1 or user data changed.

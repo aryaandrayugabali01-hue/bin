@@ -1763,3 +1763,18 @@ The payment callback remains present in current main. It has no evidence of succ
 **Decision:** QA/release remains PARTIAL. Gate 0 remains **NO-GO**. The previous Worker version is a verified rollback candidate, not a proven safe rollback. Production D1 Time Travel restore and retention are not verified.
 
 **Next exact task:** `G0-API-EXTERNAL-CONSUMERS-061` — inventory cross-origin/API consumers and CORS/security behavior from current main source, Worker routes and observed configuration; preserve all production resources and do not change CORS or deploy.
+
+
+## Run 61 — API consumer/CORS and edge security decision — 2026-12-12T20:34:40+07:00
+
+| Gate 0 area | Fresh evidence | Status | Remaining blocker |
+|---|---|---|---|
+| API consumers and CORS | Source confirms same-origin-only fetch/CSP, no ACAO/OPTIONS; 1,126 same-origin API events and 8 cross-site events in a seven-day read-only telemetry sample; zero Worker OPTIONS events | PARTIAL | Private/no-Origin/server-to-server caller ownership outside the sample remains BELUM DIKETAHUI; CORS is not implemented |
+| API/CSRF security | Secure/HttpOnly/SameSite=Lax cookie helper; no explicit Origin/Referer or CSRF-token middleware; public MOU UUID signing has no caller-origin check | PARTIAL / HIGH RISK | Public capability caller controls and route-level CSRF/body/rate-limit coverage remain incomplete |
+| Cloudflare edge security | No response-header transform ruleset; HTTPS redirect off; HSTS off; minimum TLS 1.0; one leaked-credential edge rate-limit rule only | HIGH RISK | Edge HTTPS/HSTS/TLS/rate-limit hardening needs separate change control and verification |
+
+**Decision:** API consumer/CORS evidence advanced but remains PARTIAL. The new edge security posture is a high-priority release risk, not an authorized production change. No external caller may be declared absent from a seven-day telemetry sample.
+
+**Overall Gate 0 remains NO-GO.** No functional Koin round, outcome, balance, ledger, provisioning, schema migration, public/auth change or production release may begin until all critical checklist rows are evidenced and the decision matrix is GO.
+
+**Next exact task:** G0-API-CSRF-BODY-SECURITY-062 — map every state-changing route's CSRF/origin protections, request body size limits, method handling and per-route rate limits; add synthetic tests only on a non-production candidate if a concrete vulnerability is reproduced.

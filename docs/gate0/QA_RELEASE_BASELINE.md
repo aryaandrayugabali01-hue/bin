@@ -937,3 +937,12 @@ This is candidate-branch CI evidence only. It does not close the production API 
 - Offline test `node --test docs/gate0/evidence/worker-d1-rollback-dry-run.test.mjs`: 5/5 PASS. No network calls, POSTs, or production writes.
 - Result: Worker rollback candidate and D1 bookmark retrieval are evidenced; actual Worker rollback, v64 compatibility, production D1 restore/undo, and Time Travel retention remain unverified. QA/release PARTIAL; Gate 0 NO-GO.
 - Production impact: public/auth pages NO; Worker NO; D1 schema/data NO; balances/ledger/rounds/settlements/users/sessions NO; secrets values NO; deployment/restore NO. `rows_written=0`; `changed_db=false`.
+
+
+## Run 61 — Cloudflare edge security posture — 2026-12-12T20:34:40+07:00
+
+- Read-only zone settings show always_use_https=off, automatic_https_rewrites=on, HSTS disabled with max_age=0, min_tls_version=1.0, SSL full and TLS 1.3 on.
+- Worker response helper adds X-Content-Type-Options: nosniff, Referrer-Policy, X-Frame-Options and Permissions-Policy, but does not add Strict-Transport-Security. The zone-level nosniff setting is off; the Worker-level header is present in source.
+- Zone ruleset inventory has no http_response_headers_transform ruleset. Its only custom http_ratelimit rule blocks leaked-credential matches at five requests per ten seconds; no general API edge rate limit was found.
+- **Risk:** HTTPS redirect/HSTS/minimum-TLS posture is HIGH priority for release hardening. This is an audit finding only. No zone setting, ruleset, Worker, route or public/auth page was changed.
+- Evidence: evidence/api-consumer-cors-security-20261212.md. Gate 0 remains NO-GO.
