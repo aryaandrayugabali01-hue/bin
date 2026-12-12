@@ -624,3 +624,13 @@ Read-only PRAGMA evidence from the existing production D1:
 - **Koin schema finding:** no Koin balance, Koin ledger, round, policy, batch-quota, or Admin Winrate tables appear in the current production schema. Existing wallet/ledger/position and payment tables belong to the legacy economic-asset system and cannot be treated as the final Koin model.
 - **Read-only safety:** schema SELECT returned `rowsRead=102`, migration SELECT returned `rowsRead=22`; both returned `rowsWritten=0`. No DDL/DML/migration was executed; `changed_db=false`.
 - **Decision:** actual production schema baseline is now re-confirmed, but Koin schema/ledger and safe remote QA restore remain unproven. Database/ledger item remains PARTIAL / Gate 0 NO-GO.
+
+
+## Run 24 — fresh production D1 catalog refresh — 2026-12-12T12:31:08+07:00 (Asia/Jakarta)
+
+- Cloudflare D1 Studio read-only target: `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- `SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name` returned 20 table objects: 19 application tables plus internal `_cf_KV`.
+- `SELECT COUNT(*) FROM d1_migrations` returned 22 applied migrations.
+- Current catalog contains legacy auth, wallet, ledger, deposit/withdrawal, exchange, positions, MOU, notification, audit, invite, session, system-control and rate-limit tables. No Koin account/balance, Koin ledger, round/event, policy, batch or Admin Winrate table exists.
+- Query metadata: schema catalog rowsRead=102, rowsWritten=0; migration count rowsRead=22, rowsWritten=0. Both statements were SELECT-only; `changed_db=false`. No DDL, DML, migration or restore was executed.
+- Database identity/schema snapshot is refreshed; Gate 0 remains NO-GO for Koin schema, provisioning, balance/ledger/round or settlement work.
