@@ -1795,3 +1795,13 @@ All writes were documentation-only and sequential on this audit branch. The fina
 - **Blocker:** no documented provider idempotency or lookup-by-ref contract; current catch releases a Dipay create ticket after provider side effect, creating duplicate-invoice risk on retry. No safe automatic recovery can be asserted.
 - **Next task:** G0-API-RECOVERY-023 — search existing repository docs/tests for Dipay provider idempotency or lookup-by-ref contract, then define local-only lease/fencing regression acceptance. Do not infer provider behavior.
 - **Change statement:** public/auth NO; main source NO; production Worker NO; production D1 NO; balances/ledger/rounds/settlements/users NO; secrets NO.
+
+
+## Run 22 supplemental — Dipay contract and active secret-binding check — 2026-12-12T03:31:46.097Z (2026-12-12T10:31:46.097+07:00 Asia/Jakarta)
+
+- **Task ID:** G0-API-RECOVERY-023.
+- **Evidence:** `docs/DIPAY_INTEGRATION_STATUS.md` (existing technical integration record); `src/index.js:614–620, 622–647, 873–897`; Cloudflare v65 version metadata binding names only.
+- **Finding:** provider contract lists `GET /invoices` with limit/status but does not document lookup-by-ref or idempotency; current status code uses invoice ID only. Current v65 binding names do not include `DIPAY_API_KEY` or `DIPAY_SANDBOX_API_KEY`, and source returns `DIPAY_CREDENTIALS_MISSING` when absent.
+- **Result:** legacy Dipay route is present but currently fail-closed/unconfigured according to the inspected binding metadata. No secret values or provider calls were made. The crash-window duplicate-invoice risk remains relevant if credentials are later configured.
+- **Next task:** G0-API-RECOVERY-024 — inspect whether the current main route is externally callable by third parties and confirm exact external consumer evidence already in Worker telemetry; retain unknown caller ownership where telemetry cannot attribute a principal.
+- **Change statement:** no source code, secret, production Worker, D1, balance, ledger, round, settlement, user or public/auth page changed.
