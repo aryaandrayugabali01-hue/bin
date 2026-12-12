@@ -2125,3 +2125,13 @@ No missing Run 37 details are inferred. The next active task is Run 47 below.
 - Candidate PR #41 passes CI #566, `npm run check` PASS and `npm test` 348/348 PASS; still open/unmerged/un-deployed.
 - Production impact: telemetry reads only; no production code/config/D1/Worker/user/data mutation.
 - **Next exact task:** `G0-OWNER-BOOTSTRAP-050` — inspect PR #40 Owner bootstrap and role enforcement against current main; reproduce with synthetic accounts and tests.
+
+
+## Run 50 — G0-OWNER-BOOTSTRAP-050 — 2026-12-12T15:44:29+07:00 (Asia/Jakarta)
+
+- Reopened and SHA-256 verified the authoritative package; root README and priority product/plan/admin-winrate documents re-read.
+- Refreshed Worker/D1 identity: active Worker version `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5`, deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`, 100% traffic; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`.
+- D1 schema/migration/role snapshot: 19 application tables; 22 migrations through `0022_dipay_qris_invoices.sql`; admin=1, user=3, owner=0; `owner_guard` count=0. D1 metadata `rows_written=0`, `changed_db=false`.
+- Evidence: `evidence/d1-schema-owner-guard-20261212.md`.
+- PR #41 candidate non-cash boundary passes CI #566 (348/348), remains unmerged/un-deployed.
+- **Next exact task:** inspect existing PR #40 Owner bootstrap/role guard against this production schema and current main; reproduce with synthetic QA identities, then document remaining blocker.
