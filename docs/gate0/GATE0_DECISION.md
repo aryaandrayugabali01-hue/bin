@@ -1432,3 +1432,25 @@ NaNNaN
 - Auth lockout and legacy trade-open limits are present; trade retryAfter is computed but no Retry-After header is returned. No generic retry/backoff or route-wide limiter exists.
 - Abrupt PROCESSING idempotency recovery and Dipay provider-create crash reconciliation remain known gaps; no generic auto-retry is safe.
 - Existing test coverage is partial; no code changes were made. Gate 0 remains **NO-GO**.
+
+
+## Run 37 — Admin/Owner target-ID verification — 2026-12-12T14:53:06+07:00
+
+| Gate 0 area | Fresh evidence | Decision |
+|---|---|---|
+| Package / repository identity | Exact authoritative ZIP reopened; SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; main 1f05f2d08072441ac14f5890cfcab4c39efcd66b | PASS |
+| Worker / D1 identity | Worker biner v65 at 100%, deployment 96b26110-9432-4d9d-915b-2e7193fd9c54; domain biner.my.id; DB binding to biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485 | PASS |
+| Actual D1 inventory | 19 application tables + internal _cf_KV; 22 applied migrations through 0022_dipay_qris_invoices.sql; Owner guard 0, active Owner 0, Admin 1, Members 3; SELECT only, rows_written=0 | PASS for legacy inventory; NO-GO for Owner readiness/Koin schema |
+| Admin/Owner resource-ID tampering | Candidate PR #40 CI #555: 412/412 tests; 6 target-race tests + 10 exact-target runtime tests, plus wallet-role and Member A/B suites; deployment skipped | PASS for synthetic legacy coverage |
+| Production privileged identity | No Owner credential/bootstrap binding names; no active Owner/owner_guard; no authenticated production Admin/Owner route test | NO-GO |
+| Koin account ownership | Koin routes/tables are absent from current production main/D1; no Koin A/B tests can run against a live Koin resource | VERIFIED ABSENT / NO-GO for functional integration |
+| Admin list data minimization | /api/admin/users and /api/admin/accounts source does not role-filter role='user'; policy for Owner control-account visibility is not stated in active ZIP | BELUM DIKETAHUI |
+| QA / local recovery | npm run check PASS; npm test 412/412; local D1 migration/export/isolated restore PASS (19 tables, 22 migrations, 0 FK violations) | PASS for candidate QA only |
+
+**Task G0-AUTH-ISOLATION-029:** closed for synthetic legacy privileged resource-ID coverage. Detailed evidence: docs/gate0/evidence/admin-owner-resource-id-tampering-20261212.md.
+
+**Remaining critical blockers:** production Owner authority/credentials; Koin schema/API/account isolation; Admin control-account data-minimization policy; full public baseline; external consumer/CORS certainty; and operational production restore/rollback drills.
+
+**Change boundary:** PR #40 remains OPEN/DRAFT/unmerged. No public/auth source on main, production Worker, D1 schema/data, balances, ledger, rounds, settlements, users, sessions or secret values changed. No production deployment or migration occurred.
+
+**Overall decision: GATE 0 NO-GO.** Do not begin Koin functional round, outcome, balance, ledger, provisioning, schema migration, or production release work.
