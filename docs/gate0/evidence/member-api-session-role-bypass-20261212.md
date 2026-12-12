@@ -39,3 +39,11 @@ The new regression test remains on the PR #40 candidate branch. CI for the corre
 - No production Worker, D1 schema/data, wallet, ledger, round, settlement, user, session, secret, or deployment was changed.
 - No production identity or personal record was read. All reproduction identities are synthetic.
 - This is a proven Gate 0 auth blocker. Gate 0 remains **NO-GO** until the correction passes CI and remaining production Owner/Koin isolation requirements are evidenced.
+
+
+## 5. Candidate validation result
+
+- Corrected candidate commit: `da17d319dc19b5aac3b2475535e663769ab9f2f1`.
+- GitHub Actions Biner CI **#568 / run ID `48964679103` SUCCESS**. `npm run check` PASS; `npm test` **415/415 PASS**, including the new Admin/Owner token-in-`biner_session` rejection test and valid Member wallet-scope test.
+- Existing 22 migrations applied to isolated local D1; export restored into isolated SQLite with 19 tables and 0 foreign-key violations.
+- Production deploy job was **SKIPPED**. PR #40 remains OPEN/draft/unmerged; no production source, Worker, D1, user, session or secret changed.
