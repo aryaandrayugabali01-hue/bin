@@ -758,3 +758,10 @@ The CI script restored the exported SQL into an isolated in-memory SQLite databa
 ### Safety/result
 - All Cloudflare calls in this supplement were GET-only. No D1 restore POST, Worker deployment/rollback POST, secret operation, resource mutation or production write was issued.
 - Gate 0 recovery acceptance remains partial: local restore PASS; current Time Travel bookmark availability PASS; remote restore rehearsal NO-GO under the current production-safety boundary; rollback target metadata PASS; rollback execution/verification BELUM DIKETAHUI.
+
+
+## Run 21 tertiary supplement — D1 production backend and existing QA inventory — 2026-12-12T03:29:02.947Z (2026-12-12T10:29:02.947+07:00 Asia/Jakarta)
+
+- Read-only Cloudflare D1 database metadata confirms `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485` is on the `production` storage backend, with 19 tables, 319,488-byte file size, APAC region, and read replication disabled.
+- Read-only account D1 inventory returned seven databases. `biner-db` is the only database identified for BINER; no separate BINER QA/staging D1 exists in the account inventory. Other databases belong to separate existing projects and were not accessed for this audit.
+- This closes the environment-discovery question: there is no existing remote BINER QA D1 to use for a Cloudflare Time Travel restore rehearsal. Production restore remains unperformed because the documented restore is in-place destructive. No new D1 was created.
