@@ -1261,3 +1261,10 @@ Evidence: [API Rate Limit, Retry, Idempotency and Error Contract Audit](evidence
 - `GET /api/market` and `GET /api/market?symbol&interval` are legacy ticker/chart endpoints. They expose Kraken/Binance/CoinGecko data for PAXG/BTC/ETH/BNB/SOL/XRP/GOLD; GOLD maps to PAXG proxy. They do not provide the complete Koin BTC/USDT, ETH/USDT, XAU/USD, EUR/USD + 1m/5m/15m/30m/1H contract.
 - Koin Home/Arena make no market API call; only static symbol/timeframe placeholders exist. Legacy `POST /api/trades/open` uses market price for economic-asset position entry/margin and must remain separate from Koin outcome.
 - Evidence: `evidence/market-reference-current-main-audit-20261212.md`. Market reference integration row remains PARTIAL/NO-GO.
+
+
+## Run 56 — generic Member API role gate (2026-12-12T17:29:36+07:00)
+
+- Current main generic API dispatch selects `biner_session` and calls `requireUser()` without a User-role assertion. Synthetic Admin-token-in-Member-cookie reproduction returned 200 from `GET /api/wallet`; CI #567 reproduced expected-403/actual-200.
+- PR #40 candidate commit `da17d319dc19b5aac3b2475535e663769ab9f2f1` adds a shared `requireRole(user,['user'])` for `biner_session` routes, excluding only exact POST `/api/owner/bootstrap` (which checks User role in its handler). CI for the correction is pending.
+- Evidence: `evidence/member-api-session-role-bypass-20261212.md`. Production main remains unchanged.
