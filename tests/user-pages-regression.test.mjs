@@ -17,11 +17,12 @@ function memberRoutes() {
 
 test('Koin Member route allowlist excludes legacy cash and asset pages', () => {
   const routes = memberRoutes();
-  for (const route of ['home','results','arena','contracts','profit','sim-wallet','profile','messages','help','account-settings']) assert.ok(routes.includes(route));
+  for (const route of ['home','results','arena','contracts','profit','sim-wallet','profile','messages','help']) assert.ok(routes.includes(route));
+  assert.ok(!routes.includes('account-settings'), 'legacy wallet account settings must not be a Member route');
   for (const route of ['transactions','deposit','withdraw','exchange','trade','legacy-trade','mou']) assert.ok(!routes.includes(route));
   const nav = blockBetween(ui, 'function memberNavigate(page){', 'function memberBack(){');
   assert.match(nav, /KOIN_MEMBER_ALLOWED_ROUTES\.includes\(route\)/);
-  assert.match(ui, /if\(userArea&&!KOIN_MEMBER_ALLOWED_ROUTES\.includes\(state\.page\)\)state\.page='home'/);
+  assert.match(ui, /if\(userArea&&!KOIN_MEMBER_ALLOWED_ROUTES\.includes\(state\.page\)\)state\.page='profile'/);
 });
 
 test('Koin Member refresh loads identity and notifications only', () => {
