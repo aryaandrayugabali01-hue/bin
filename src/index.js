@@ -73,8 +73,8 @@ function response(body, status = 200, headers = {}) {
 function json(data, status = 200, headers = {}) {
   return response(JSON.stringify(data), status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers });
 }
-function fail(message, status = 400, code = 'BAD_REQUEST') {
-  return json({ ok: false, error: { code, message } }, status);
+function fail(message, status = 400, code = 'BAD_REQUEST', headers = {}) {
+  return json({ ok: false, error: { code, message } }, status, headers);
 }
 async function readJson(request) {
   try { return await request.json(); }
@@ -550,7 +550,8 @@ async function controlLogin(request, env, role) {
   if (role === 'owner' && !credentials.length) return fail('Akun Owner belum dikonfigurasi di Cloudflare Secrets.', 503, 'CONTROL_LOGIN_NOT_CONFIGURED');
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
   const limiterKey = ('control-login:' + role + ':' + ip).slice(0, 220);
-  if (await authBlocked(env, limiterKey)) return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
+  const retryAfter = await authBlocked(env, limiterKey);
+  if (retryAfter > 0) return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED', { 'Retry-After': String(retryAfter) });
   const body = await readJson(request);
   const username = String(body.username || '').trim();
   const password = String(body.password || '');
@@ -593,14 +594,19 @@ async function rateLimitAuth(env, key, success) {
   await env.DB.prepare(`INSERT INTO auth_attempts(key,attempts,window_started_at,blocked_until)
     VALUES(?,1,?,0)
     ON CONFLICT(key) DO UPDATE SET
-      attempts=CASE WHEN excluded.window_started_at-auth_attempts.window_started_at > 900 THEN 1 ELSE auth_attempts.attempts+1 END,
-      window_started_at=CASE WHEN excluded.window_started_at-auth_attempts.window_started_at > 900 THEN excluded.window_started_at ELSE auth_attempts.window_started_at END,
-      blocked_until=CASE WHEN (CASE WHEN excluded.window_started_at-auth_attempts.window_started_at > 900 THEN 1 ELSE auth_attempts.attempts+1 END) >= 8 THEN excluded.window_started_at+900 ELSE auth_attempts.blocked_until END`)
+      attempts=CASE WHEN excluded.window_started_at-auth_attempts.window_started_at >= 900 THEN 1 ELSE auth_attempts.attempts+1 END,
+      window_started_at=CASE WHEN excluded.window_started_at-auth_attempts.window_started_at >= 900 THEN excluded.window_started_at ELSE auth_attempts.window_started_at END,
+      blocked_until=CASE
+        WHEN excluded.window_started_at-auth_attempts.window_started_at >= 900 THEN 0
+        WHEN auth_attempts.attempts+1 >= 8 THEN excluded.window_started_at+900
+        ELSE auth_attempts.blocked_until
+      END`)
     .bind(key, now).run();
 }
 async function authBlocked(env, key) {
   const row = await env.DB.prepare('SELECT blocked_until FROM auth_attempts WHERE key=?').bind(key).first();
-  return Number(row?.blocked_until || 0) > Math.floor(Date.now() / 1000);
+  const retryAfter = Number(row?.blocked_until || 0) - Math.floor(Date.now() / 1000);
+  return retryAfter > 0 ? retryAfter : 0;
 }
 
 const DIPAY_BASE_URL = 'https://www.dipayuk.com/api';
@@ -991,7 +997,8 @@ async function routeApi(request, env, ctx) {
   if (path === '/api/auth/register' && method === 'POST') {
     const registrationIp = request.headers.get('CF-Connecting-IP') || 'unknown';
     const registrationKey = ('register:' + registrationIp).slice(0, 220);
-    if (await authBlocked(env, registrationKey)) return fail('Terlalu banyak percobaan registrasi. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
+    const retryAfter = await authBlocked(env, registrationKey);
+    if (retryAfter > 0) return fail('Terlalu banyak percobaan registrasi. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED', { 'Retry-After': String(retryAfter) });
     await rateLimitAuth(env, registrationKey, false);
     const body = await readJson(request);
     const phone = normalizePhone(body.phone);
@@ -1038,7 +1045,8 @@ async function routeApi(request, env, ctx) {
     const password = String(body.password || '');
     const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
     const limiterKey = (ip + ':' + (email || phone)).slice(0, 220);
-    if (await authBlocked(env, limiterKey)) return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
+    const retryAfter = await authBlocked(env, limiterKey);
+  if (retryAfter > 0) return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED', { 'Retry-After': String(retryAfter) });
     const user = email
       ? await env.DB.prepare('SELECT id,email,phone,display_name,password_hash,role,status FROM users WHERE lower(email)=? LIMIT 1').bind(email).first()
       : phone
@@ -1413,7 +1421,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
   }
   if (path === '/api/trading/open' && method === 'POST') {
     const rate = await consumeTradeOpenRateLimit(env, user.id);
-    if (!rate.allowed) return fail('Maksimal 30 pengajuan Trade dalam 60 detik. Coba lagi setelah jendela pembatasan berakhir.', 429, 'TRADE_RATE_LIMITED');
+    if (!rate.allowed) return fail('Maksimal 30 pengajuan Trade dalam 60 detik. Coba lagi setelah jendela pembatasan berakhir.', 429, 'TRADE_RATE_LIMITED', { 'Retry-After': String(rate.retryAfter) });
     const body = await readJson(request);
     const symbol = String(body.symbol || '').trim().toUpperCase();
     const side = String(body.side || body.direction || '').trim().toUpperCase();
