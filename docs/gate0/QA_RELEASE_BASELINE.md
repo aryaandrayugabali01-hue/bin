@@ -907,3 +907,12 @@ This is candidate-branch CI evidence only. It does not close the production API 
 - CI #567 reproduced the generic Member API role bypass (414/415 pass, 1 expected-403/actual-200 failure).
 - PR #40 correction commit `da17d319dc19b5aac3b2475535e663769ab9f2f1` passed CI #568: `npm run check` PASS, `npm test` 415/415 PASS, local D1 22 migrations and export/restore 19 tables with 0 FK violations. Production deploy job skipped.
 - PR #40 remains OPEN/draft/unmerged. No production change. Evidence: `evidence/member-api-session-role-bypass-20261212.md`.
+
+
+## Run 57 — deployment, backup and rollback refresh (2026-12-12T17:29:36+07:00)
+
+- Active Worker `biner`: version `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5`, deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`, 100% traffic. Previous deployable version `921bb7a3-0e26-43e5-8f6b-85911d1364c7` remains listed.
+- Only workflow is `.github/workflows/deploy.yml`: PR runs validate; production deploy job is limited to push/workflow_dispatch on main after validation. Secret names only: `CLOUDFLARE_API_TOKEN`, `CF_API_TOKEN`, `CLOUDFLARE_TOKEN`; values not read.
+- D1 current Time Travel bookmark: `0000021d-00000000-0000513f-2563f377d6ae4fbdbb283abd6a6b090b`. No production restore invoked. No repository backup/restore script or scheduled backup workflow found; Time Travel retention horizon remains BELUM DIKETAHUI.
+- CI #568 passed 415/415 and local D1 export/restore (22 migrations, 19 tables, 0 FK violations). No production rollback test or project-specific rollback runbook exists in the inspected repository.
+- Evidence: `evidence/qa-release-deploy-rollback-baseline-20261212.md`. QA/release remains PARTIAL; Gate 0 NO-GO.
