@@ -900,3 +900,19 @@ NaNNaN
 - A separate Browser Rendering content extraction attempt was rate-limited (HTTP 429, Retry-After 10 seconds); no content result is inferred. This does not invalidate the Playwright navigation evidence.
 - Interpretation: responses are stable within the short repeat window, but 11 route hashes differ from the prior-day manifest. The precise cause (server-generated timestamp/data or source-content change) remains BELUM DIKETAHUI until deployed HTML/source ownership is mapped.
 - Browser Run API method references: https://developers.cloudflare.com/browser-run/script/ and https://developers.cloudflare.com/api/browser-run/script/.
+
+
+## Run 43 — deployed public HTML source ownership — 2026-12-12T15:08:10.879+07:00
+
+- Wrangler source configuration confirms Worker main module src/index.js and no Workers Assets binding; the only declared binding is D1 DB -> biner-db.
+- src/index.js main source lines 2033–2086 route /, /index.html, /admin, /owner, /admin/login and /owner/login to the static APP_HTML export; /privacy and /terms aliases call renderLegalPage(). Both return Cache-Control: no-store.
+- Source ownership/history:
+  - src/index.js latest path commit: 952bf969f5a64d3dd46454c3e3e5fa50da732419 (2026-12-10T11:36:36Z).
+  - src/ui.js latest path commit: db34a2608b48de7ac52a9d8d8c442a1dfd12feb1 (2026-12-10T18:38:23Z).
+  - src/legal-pages.js latest path commit: e8527280db5b8949a972068f1b217177df28776e (2026-12-09T18:08:19Z).
+  - src/public-shell.js latest path commit: ce53fd337484211b758b06add94097d6bb07eefd (2026-12-09T11:01:13Z).
+  - All listed source changes predate Worker version 65 creation at 2026-12-11T08:55:43.793302Z.
+- Current rendered HTML includes a Cloudflare Insights beacon script hosted at static.cloudflareinsights.com; that URL is absent from src/ui.js, src/public-shell.js and src/legal-pages.js. It appears to be edge/analytics instrumentation rather than application source. The exact 367-byte previous-day body delta is not reconciled against the current 426-byte beacon tag, so no exact diff attribution is claimed.
+- The current v65 source ownership is therefore mapped; response hash drift is likely influenced by edge instrumentation, but the historical response bytes are not stored for an exact binary diff.
+- Evidence references: GitHub main files src/index.js, src/ui.js, src/legal-pages.js, src/public-shell.js and wrangler.jsonc; current dynamic HTML inspection evidence in docs/gate0/evidence/public/.
+- No public/auth source, route, asset, Worker or D1 resource was changed.
