@@ -22,6 +22,7 @@ class FakeD1 {
     this.sessions = [];
     this.audit = [];
     this.authAttempts = new Map();
+    this.ownerGuard = null;
   }
 
   prepare(sql) {
@@ -44,6 +45,7 @@ class FakeD1 {
 
   async first(sql, args) {
     if (sql.includes('SELECT is_paused FROM system_control')) return { is_paused: 0 };
+    if (sql.includes('SELECT owner_user_id FROM owner_guard')) return this.ownerGuard ? { owner_user_id: this.ownerGuard } : null;
     if (sql.includes('SELECT blocked_until FROM auth_attempts')) {
       return { blocked_until: this.authAttempts.get(args[0])?.blocked_until || 0 };
     }
@@ -79,6 +81,17 @@ class FakeD1 {
   }
 
   async run(sql, args) {
+    if (sql.includes('INSERT INTO owner_guard')) {
+      const [ownerUserId] = args;
+      if (this.ownerGuard) return { meta: { changes: 0 } };
+      this.ownerGuard = ownerUserId;
+      return { meta: { changes: 1 } };
+    }
+    if (sql.includes("UPDATE users SET role='owner'")) {
+      const user = this.users.find(row => row.id === args[1]);
+      if (user) user.role = 'owner';
+      return { meta: { changes: user ? 1 : 0 } };
+    }
     if (sql.includes('INSERT INTO auth_attempts')) {
       const [key] = args;
       const current = this.authAttempts.get(key) || { attempts: 0, blocked_until: 0 };
@@ -311,4 +324,67 @@ test('Admin invitation API is locked to the two-code whitelist and cannot issue 
   const ownerCookieAsAdmin = 'biner_admin_session=' + ownerToken;
   const forbidden = await app.fetch(request('/api/admin/invites', {}, { Cookie:ownerCookieAsAdmin }), env, {});
   assert.equal(forbidden.status, 403);
+});
+
+
+test('Owner bootstrap fails closed when BINER_BOOTSTRAP_KEY is not configured', async () => {
+  const DB = new FakeD1();
+  const env = { DB };
+  const registration = await app.fetch(request('/api/auth/register', {
+    phone:'081234567890', password:'BinerTest!2026'
+  }), env, {});
+  assert.equal(registration.status, 201);
+  const cookie = registration.headers.get('Set-Cookie').split(';')[0];
+
+  const response = await app.fetch(request('/api/owner/bootstrap', {
+    bootstrapKey:'qa-only-bootstrap-key-2026-12-12'
+  }, { Cookie:cookie }), env, {});
+  assert.equal(response.status, 403);
+  assert.equal((await response.json()).error.code, 'INVALID_BOOTSTRAP_KEY');
+  assert.equal(DB.ownerGuard, null);
+  assert.equal(DB.users[0].role, 'user');
+});
+
+test('Owner bootstrap promotes only the first synthetic QA user and rejects a second claimant', async () => {
+  const DB = new FakeD1();
+  const env = { DB, BINER_BOOTSTRAP_KEY:'qa-only-bootstrap-key-2026-12-12' };
+  const firstRegistration = await app.fetch(request('/api/auth/register', {
+    phone:'081234567890', password:'BinerTest!2026'
+  }), env, {});
+  assert.equal(firstRegistration.status, 201);
+  const firstCookie = firstRegistration.headers.get('Set-Cookie').split(';')[0];
+  const firstUserId = DB.users[0].id;
+
+  const firstBootstrap = await app.fetch(request('/api/owner/bootstrap', {
+    bootstrapKey:env.BINER_BOOTSTRAP_KEY
+  }, { Cookie:firstCookie }), env, {});
+  assert.equal(firstBootstrap.status, 200);
+  assert.equal((await firstBootstrap.json()).role, 'owner');
+  assert.equal(DB.ownerGuard, firstUserId);
+  assert.equal(DB.users[0].role, 'owner');
+  assert.ok(DB.audit.some(args => args[1] === firstUserId && args[2] === 'OWNER_BOOTSTRAPPED'));
+
+  const secondRegistration = await app.fetch(request('/api/auth/register', {
+    phone:'081234567891', password:'BinerTest!2026'
+  }), env, {});
+  assert.equal(secondRegistration.status, 201);
+  const secondCookie = secondRegistration.headers.get('Set-Cookie').split(';')[0];
+  const secondBootstrap = await app.fetch(request('/api/owner/bootstrap', {
+    bootstrapKey:env.BINER_BOOTSTRAP_KEY
+  }, { Cookie:secondCookie }), env, {});
+  assert.equal(secondBootstrap.status, 409);
+  assert.equal((await secondBootstrap.json()).error.code, 'OWNER_ALREADY_INITIALIZED');
+  assert.equal(DB.ownerGuard, firstUserId);
+  assert.equal(DB.users[1].role, 'user');
+});
+
+test('Owner login fails closed when OWNER_USERNAME and OWNER_PASSWORD are absent', async () => {
+  const DB = new FakeD1();
+  const response = await app.fetch(request('/api/owner/login', {
+    username:'qa-owner', password:'qa-only-password'
+  }), { DB }, {});
+  assert.equal(response.status, 503);
+  assert.equal((await response.json()).error.code, 'CONTROL_LOGIN_NOT_CONFIGURED');
+  assert.equal(DB.sessions.length, 0);
+  assert.equal(DB.ownerGuard, null);
 });
