@@ -157,3 +157,10 @@
 - Candidate PR #40 head `af8967f0d159ad9d7e58ead231104fc10751fb8c`; CI #553 passed 412/412; local D1 export/restore 19 tables, 22 migrations, 0 FK violations; deploy skipped.
 - Combined with the race, wallet, trade-settlement, Owner lifecycle and role-namespace tests, all currently identified Admin/Owner ID-bearing route families have candidate source/runtime coverage.
 - Live production Owner and Koin isolation remain unverified; Gate 0 remains NO-GO. Next task: `G0-PUBLIC-BASELINE-031`.
+
+
+## Run 23 — G0-PUBLIC-BASELINE-031 — 2026-12-12T14:40:00+07:00
+
+- Compared prior and current active-v65 Home screenshots at 390×844, DPR1, Chrome152. Major layout geometry is consistent; dynamic ticker/carousel differs.
+- Decoded image hashes: prior q25 `88f93018da25be4b9a1e8a32cd646d0c3ed1f9eb1b61011b455c5ef6729ee28a`; current q60 `2c9982b7ad0d7d9e6a385f6b4baa920b3195c63387726511c550ee7ab788b004`.
+- Manual visual review only; no pixel-diff/SSIM claim. Public route smoke evidence remains 38 URLs/22 assets; no new network pass. Public pages remain unchanged. Gate 0 remains NO-GO.
