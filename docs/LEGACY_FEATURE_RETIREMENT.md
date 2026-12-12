@@ -2,7 +2,7 @@
 
 **Decision date:** 2026-12-13  
 **Product target:** BINER Member v1.1  
-**Status:** Runtime decommission implemented on review branch; production status is pending CI, merge, and Worker deployment verification.
+**Status:** LIVE on the existing Cloudflare Worker `biner`; Cloudflare control-plane confirms 100% traffic on version `abfbee1a-6ea4-4821-a360-e203a0733a12`.
 
 ## Purpose
 
@@ -12,7 +12,7 @@ The retirement guard is controlled by the existing Worker variable:
 
 `BINER_LEGACY_FEATURES=disabled`
 
-When the variable is set to `disabled`, retired endpoints return HTTP `410` with error code `LEGACY_FEATURE_DISABLED` before accessing D1.
+Unless the variable is explicitly set to `enabled`, retired endpoints return HTTP `410` with error code `LEGACY_FEATURE_DISABLED` before accessing D1. Production is explicitly configured as `disabled`; unset is also fail-closed.
 
 ## Retired API groups
 
@@ -51,10 +51,12 @@ Legacy handlers, helpers, migration files, and old historical data are not all p
 
 ## Release verification
 
-1. Run `npm run source:pack`, `npm run check`, and `npm test`.
-2. Merge only after the pull-request validation workflow passes.
-3. Verify the deployment workflow and the active version/traffic allocation for the existing Worker `biner`.
-4. Smoke-test health/config, retired routes returning 410, and preserved authentication/Owner/Admin endpoints.
-5. Record the verified main commit, Worker version, deployment ID, traffic allocation, and test run in `docs/BINER_EXECUTION_STATE.md`.
+- Pull request #44 merged to `main` at commit `2adf2fef8287caae0c723c0ec88fded018e8b30f`.
+- GitHub Actions PR run #648 and main push/deploy run #649 completed successfully.
+- `npm run source:pack`, `npm run check`, and `npm test` passed. Final test suite: 359 passed, 0 failed.
+- Existing Worker `biner` deployed version `abfbee1a-6ea4-4821-a360-e203a0733a12`, deployment `eea4d1c8-1c75-4a4a-8c11-343c7d1c3b15`, at 100% traffic.
+- Deployment log confirms D1 `biner-db` is still bound as `DB` and `BINER_LEGACY_FEATURES="disabled"`.
+- CI tests verify retired APIs and public MOU return 410 before D1 access. Direct external HTTP probe from this tool environment could not be completed, so do not claim a separate browser-level live smoke test.
+- Historical D1 data and 22 applied legacy migrations were retained; no remote D1 migration or production data mutation occurred.
 
-Until those checks are recorded, status must remain **not verified live**.
+See `docs/BINER_EXECUTION_STATE.md` for the detailed release record and remaining Gate 0 work. The runtime retirement is live, while physical deletion of every historical handler/helper is not complete and the Koin engine/Winrate backend remain NOT GO.
