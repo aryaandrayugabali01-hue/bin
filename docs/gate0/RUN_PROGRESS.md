@@ -2093,3 +2093,16 @@ No missing Run 37 details are inferred. The next active task is Run 47 below.
 - **Decision:** market mapping source inventory completed; Koin market-reference acceptance NO-GO. Overall Gate 0 NO-GO.
 - **Production boundary:** no public/auth pages, main source, Worker, D1, balances, ledger, rounds, settlements, users, sessions or secrets changed. No migration, deployment or restore.
 - **Next exact task:** `G0-UI-LEGACY-ROUTE-048` — trace Member UI route reachability and direct API exposure for legacy cash/asset routes against the locked non-cash Koin scope.
+
+
+## Run 48 — G0-UI-LEGACY-ROUTE-048 — 2026-12-12T15:28:47+07:00 (Asia/Jakarta)
+
+- **Main:** `1f05f2d08072441ac14f5890cfcab4c39efcd66b`; **audit branch pre-write:** `ec2082f4b78ed2e1e9be1496b75d07c79c4fc6be`.
+- **Finding:** Koin menu has nine safe destinations, but main still exposes legacy Member API routes after `requireUser()`. Existing synthetic tests demonstrate Member deposit HTTP 201 and trade-open route access. Main Member refresh still fetches wallet/transaction/position/market data; shared router has no allowlist.
+- **Candidate implementation:** branch `fix/gate0-member-noncash-boundary`; PR #41 draft, head `3bcad8380930909b4deb902368aea4a74994505c`. Changed only `src/index.js`, `src/ui.js`, and new `tests/gate0-member-noncash-boundary.test.mjs`. Candidate blocks 11 legacy endpoint variants for Member sessions with HTTP 410 `KOIN_NON_CASH_SCOPE`, limits Member refresh to identity/notifications, and adds route allowlisting.
+- **CI:** GitHub Actions Biner CI #556 / run `48952411471` was IN_PROGRESS at capture. No pass/fail result claimed.
+- **Deliverable:** `evidence/member-legacy-route-reachability-20261212.md`; updated API, auth, frontend, decision and progress inventories.
+- **Unknown:** external consumers outside repo and complete browser/deep-link route reachability.
+- **Production boundary:** no main merge, Worker deployment, D1 write/migration, balance/ledger/round/settlement/user/session/secret change, or public/auth page change.
+- **Gate 0:** NO-GO.
+- **Next exact task:** G0-CI-VERIFY-049 — inspect PR #41 CI #556, fix any regression, and re-run CI; then reconcile external-consumer dependency evidence before any merge decision.
