@@ -1748,3 +1748,18 @@ The payment callback remains present in current main. It has no evidence of succ
 **Overall Gate 0 remains NO-GO.** Public route reachability and current screenshot evidence advanced, but historical approved visual comparison, production Owner readiness, Koin backend/schema/outcome, account isolation, production restore and tested rollback remain open.
 
 **Next exact task:** G0-ROLLBACK-BASELINE-060 — inspect the existing deploy workflow and Cloudflare Worker version/deployment API to write a project-specific rollback runbook and verify a non-production dry-run path. Do not deploy, restore, or mutate production.
+
+
+## Run 60 — G0-ROLLBACK-BASELINE-060 — 2026-12-12T19:31:12+07:00 (Asia/Jakarta)
+
+| Area | Fresh evidence | Result |
+|---|---|---|
+| Worker rollback | Active v65 deployment/version and previous v64 deployment/version both fetched; Cloudflare deployment API request schema validated; offline dry-run 5/5 | PARTIAL — prior version is available, but compatibility with current D1/runtime bindings and actual rollback are untested |
+| Deployment workflow | Only `.github/workflows/deploy.yml`; PR validates; production deploy only on main push/workflow_dispatch; no rollback workflow; no repository rollback helper | PARTIAL |
+| D1 Time Travel | Current bookmark plus timestamp bookmarks for 2026-12-08 17:00 UTC through 2026-12-12 00:00 UTC fetched read-only; 16:40 request returned HTTP 500/internal error | PARTIAL — retention horizon and production restore/undo remain BELUM DIKETAHUI |
+| Isolated D1 restore | PR #40 run #568 passed local migrations/export/restore: 19 tables, 22 migrations, 0 FK violations; 415/415 tests; production deploy skipped | PASS — candidate/local evidence only |
+| Production impact | No Worker deployment, D1 restore/write, source/public/auth change, balance/ledger/round/settlement/user/session mutation | PASS |
+
+**Decision:** QA/release remains PARTIAL. Gate 0 remains **NO-GO**. The previous Worker version is a verified rollback candidate, not a proven safe rollback. Production D1 Time Travel restore and retention are not verified.
+
+**Next exact task:** `G0-API-EXTERNAL-CONSUMERS-061` — inventory cross-origin/API consumers and CORS/security behavior from current main source, Worker routes and observed configuration; preserve all production resources and do not change CORS or deploy.
