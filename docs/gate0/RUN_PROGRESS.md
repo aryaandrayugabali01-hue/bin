@@ -1705,3 +1705,27 @@ Reproduce the legacy `idempotency_requests` PROCESSING interruption behavior in 
 - **Command:** `python /mnt/data/biner_run11/reproduce_idempotency.py`.
 - **Result:** PASS. PROCESSING interruption reproduced as 409; caught batch failure releases ticket; successful atomic completion replays; no lease/expiry/recovery columns.
 - **Interpretation:** no production stuck ticket observed (production count 0); operation-specific reconciliation remains a critical recovery requirement. No D1 or Worker change.
+
+
+## Run 20 commit ledger
+
+Initial report updates:
+- API_INVENTORY: `0b00ac5c559ae45d86a06e92b6e8e8b3718e65e1`
+- AUTH_ISOLATION_AUDIT: `9db08346aa718343bdf90e754f676f4ed9e0e233`
+- DATABASE_LEDGER_MAP: `96603eab7e02a8ec2ec7c52b6310fd8bfce20ef6`
+- OUTCOME_ADMIN_AUDIT: `1830b31a114d97a6b5491c52e5d35d3d2f41e1bf`
+- MARKET_REFERENCE_AUDIT: `be7d9a9d2d540a02cb8115ce010277841a203892`
+- QA_RELEASE_BASELINE: `97f3e31f65b07a015af01b8ef3a573f9ddbd4424`
+- GATE0_BASELINE: `3582db1ec148251c4b64a8a8c7070f0a3c185c6a`
+- GATE0_DECISION: `ae9c9f336d06259d1a141eab934ee00bc5dc0d28`
+- RUN_PROGRESS: `f328ff6424c9c86de4c9296cf61c5b1ea32b3fa7`
+- EXECUTION_PROGRESS: `99d403dc145a907ba77c5f207b9ed18cf89ce72c`
+
+Idempotency reproduction supplement:
+- API_INVENTORY: `f3e9bbd25c259960d2eab26638c3f9b8d2d5b2e6`
+- QA_RELEASE_BASELINE: `4d4e70d315be7339d47db59d37423143e82a0a07`
+- GATE0_DECISION: `47a3097468ac0539f9bcb50e7c5cedf63db55d0b`
+- RUN_PROGRESS: `105fe42053d0d9f07f6b2fa625dcd80c641fcddd`
+- EXECUTION_PROGRESS: `289002b7bae09428ef8194c8ae641d217a4dc757`
+
+All changes above are documentation-only under `docs/gate0/**` on `audit/gate0-v11`; no application source or production resource changed.
