@@ -844,3 +844,13 @@ NaNNaN
 - Capture time: 2026-12-12T15:00:08.470+07:00; 42,307 decoded bytes; SHA-256 e765169529269c3201b686a75a5581cf1f351e7c8b9320a79c76337676f798ee.
 - Superseded 1454wib filenames were deleted. Metadata and the stored base64 length were re-read from the audit branch; stored base64 size is 56,412 characters.
 - No production page, route, asset, Worker or D1 resource was changed.
+
+
+### Run 38 same-viewport visual comparison — 2026-12-12
+
+- Compared the active-v65 390×844 CSS px / DPR 1 mobile captures from 07:24 WIB and 15:00 WIB side-by-side. Both are associated with the same Worker deployment/version and use the same viewport/device emulation.
+- Static regions visually match: BINER header/logo, hero text and artwork, feature strip, popular-asset cards, and the lower carousel card/navigation structure.
+- The awards ticker band is at a different horizontal offset, consistent with its moving marquee. Mask this dynamic ticker band for any future pixel comparison. Live quote values and animated carousel/ticker content should be treated as dynamic regions.
+- No numeric pixel-diff or SSIM result is claimed; this is a documented manual side-by-side comparison of two current-v65 captures.
+- Both captures show the existing public digital-asset wallet/trading proposition. This is a recorded public-scope mismatch with the final internal non-cash Koin Member product, not an authorization to edit the frozen public page.
+- The captures are not an approved historical release reference. The historical approved-release comparison remains BELUM DIKETAHUI.
