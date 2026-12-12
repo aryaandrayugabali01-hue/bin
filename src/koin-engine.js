@@ -706,6 +706,20 @@ async function markRoundReconciliation(env, round, detail) {
   }
 }
 
+export async function markKoinRoundReconciliation(env, roundId, detail = 'TECHNICAL_RECONCILIATION') {
+  const key = String(roundId || '').trim();
+  if (!key) throw new TypeError('Round ID wajib diisi.');
+  const round = await env.DB.prepare('SELECT * FROM coin_rounds WHERE id=? LIMIT 1').bind(key).first();
+  if (!round) return { status: 'NOT_FOUND' };
+  if (['SETTLED','VOID_REFUNDED','RECONCILIATION_REQUIRED'].includes(round.technical_status)) {
+    return { status: round.technical_status };
+  }
+  await markRoundReconciliation(env, round, detail);
+  const current = await env.DB.prepare('SELECT technical_status FROM coin_rounds WHERE id=? LIMIT 1').bind(key).first();
+  return { status: current?.technical_status || 'NOT_FOUND' };
+}
+
+
 /**
  * Return a round's complete reservation after a confirmed technical failure.
  * The refund restores Member available balance, releases reserved balance, and
@@ -827,7 +841,7 @@ async function settleRound(env, roundId, now = new Date().toISOString()) {
     return;
   }
   if (!['MENANG','KALAH'].includes(round.accepted_outcome)) {
-    await refundKoinRound(env, round.id, 'ACCEPTED_OUTCOME_MISSING_OR_INVALID', now);
+    await markRoundReconciliation(env, round, 'ACCEPTED_OUTCOME_MISSING_OR_INVALID');
     return;
   }
 
@@ -844,16 +858,16 @@ async function settleRound(env, roundId, now = new Date().toISOString()) {
       totalReturnMinor: Number(round.total_return_minor)
     });
   } catch {
-    await refundKoinRound(env, round.id, 'HOUSE_COUNTER_POSTING_INVALID', now);
+    await markRoundReconciliation(env, round, 'HOUSE_COUNTER_POSTING_INVALID');
     return;
   }
   if (housePosting.houseDeltaMinor + housePosting.memberNetDeltaMinor !== 0) {
-    await refundKoinRound(env, round.id, 'HOUSE_COUNTER_POSTING_UNBALANCED', now);
+    await markRoundReconciliation(env, round, 'HOUSE_COUNTER_POSTING_UNBALANCED');
     return;
   }
   if (!Number.isSafeInteger(creditMinor) || creditMinor < 0 ||
       availableBefore + creditMinor + reservedBefore - stake > MAX_MINOR) {
-    await refundKoinRound(env, round.id, 'SETTLEMENT_BALANCE_LIMIT', now);
+    await markRoundReconciliation(env, round, 'SETTLEMENT_BALANCE_LIMIT');
     return;
   }
 
