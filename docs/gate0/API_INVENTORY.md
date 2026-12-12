@@ -1302,3 +1302,14 @@ Evidence: `evidence/api-csrf-body-method-rate-limit-20261212.md`.
 - Main source blob: `3404333204784e93bfa5aaba4bcc00dd12041dae`; main SHA remains `1f05f2d08072441ac14f5890cfcab4c39efcd66b`.
 - Production Worker v65 remains 100%; D1 read-only inventory returned 19 application tables + internal `_cf_KV`, `rowsWritten=0`; `changed_db=false`.
 - API status remains PARTIAL / NO-GO. Private/no-Origin consumers and route-level abuse controls remain open.
+
+
+### Candidate update — global/auth body ceilings (2026-12-12T21:37:20+07:00)
+
+- PR #42 now proposes a 2.5 MiB streaming default for every `readJson(request)` call; User registration/login are limited to 8 KiB, Admin/Owner control login to 8 KiB, and public MOU signing to 700 KiB.
+- Eight candidate-source assertions PASS. Only one direct `request.json()` call remains, inside the bounded helper.
+- Candidate PR head `c41341bcbc690658600300ec164e3048c76d086d`; GitHub Actions run #573 PASS: `npm run check` PASS and `npm test` 380/380 PASS; production deployment SKIPPED.
+- Run #572 initially failed three isolated control-login tests because the extracted VM helper lacked a new constant; candidate changed that call site to the literal 8 KiB and rerun #573 passed. Existing tests were preserved.
+- Candidate PR remains draft/unmerged; current main and production are unchanged.
+- Current-main state-changing route/rate-limit matrix is recorded in `evidence/api-csrf-body-method-rate-limit-20261212.md`. Rate limits remain limited to auth failures and trade-open; other mutation routes have no explicit route-level limiter.
+- API security remains PARTIAL / NO-GO: CSRF/origin policy, generic rate-limit coverage, method handling and private/no-Origin caller ownership remain unresolved.
