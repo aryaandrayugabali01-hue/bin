@@ -565,3 +565,11 @@ Read-only PRAGMA evidence from the existing production D1:
 - system_control uses singleton_id INTEGER PRIMARY KEY, is_paused INTEGER default 0, reason, updated_by and updated_at.
 - All PRAGMA calls were read-only. D1 metadata reported rowsWritten=0; changed_db=false. No row values, session tokens, credential hashes or personal account records were retrieved.
 - These are legacy asset-wallet constraints, not a Koin ledger contract. They do not establish Koin integer-cent scale, reservation, settlement, policy snapshot or technical recovery semantics.
+
+
+## Run 19 — fresh D1 inventory (2026-12-12T08:36:00+07:00)
+
+- `d1_studio` listed 19 table objects including `d1_migrations`; the 18 application tables remain the existing legacy schema. `PRAGMA table_info('d1_migrations')` confirms `id INTEGER PRIMARY KEY`, `name TEXT`, `applied_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP`.
+- Latest applied migration is ID 22, `0022_dipay_qris_invoices.sql`, timestamp `2026-12-09 03:28:10`. No Koin, coin account, coin ledger, round, winrate policy, batch, reservation or settlement table/view/trigger name was found in the read-only schema search.
+- Aggregate-only rows: users by role/status = 1 ACTIVE Admin and 3 ACTIVE Members; `owner_guard=0`; legacy `wallets=18`; `ledger=0`. No wallet balance values or user identifiers were read. Existing wallet rows do not establish Koin balance semantics.
+- All production D1 statements were read-only; every query returned `rows_written=0`. The result does not prove a production Koin ledger, reservation, debit, settlement or recovery contract; those remain absent from the inspected production schema.
