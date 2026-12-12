@@ -1704,3 +1704,28 @@ The payment callback remains present in current main. It has no evidence of succ
 | Rollback procedure | No repo rollback script/job; manual prior-version redeploy not exercised | PARTIAL |
 
 **Overall Gate 0 remains NO-GO.** Candidate CI passes, but production D1 restore/retention and a tested project-specific rollback procedure are not proven. No production operation was performed.
+
+
+## Run 58 — consolidated Gate 0 decision matrix (2026-12-12T17:29:36+07:00, Asia/Jakarta)
+
+| # | Gate 0 checklist | Current evidence | Status | Critical blocker |
+|---|---|---|---|---|
+| 1 | Baseline identity | Exact ZIP SHA/64-of-64 manifest verified; main `1f05f2d08072441ac14f5890cfcab4c39efcd66b`; Worker `biner` v65 / deployment `96b26110-9432-4d9d-915b-2e7193fd9c54` at 100%; domain `biner.my.id`; D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`; read-only/QA mode | PASS | None for identity; no secret values read |
+| 2 | Public baseline | 38-route prior smoke: 37 HTTP 200 and one expected invalid-MOU 404; 22/22 embedded assets 200; fresh 390×844 screenshot/hash exists | PARTIAL | Approved historical same-route/same-viewport pixel-diff reference and full repeat smoke remain BELUM DIKETAHUI |
+| 3 | Frontend map | All 9 artboards mapped to current `memberKoin*View` functions; 4-tab nav mapped; UI-only tests and legacy route entry points documented | PARTIAL | 14 derived states and 3 Admin Winrate screens not fully functional; data hooks/loading/error/reconnect and responsive 360/390/430/desktop acceptance incomplete; legacy deep-link reachability remains BELUM DIKETAHUI |
+| 4 | Worker/API inventory | Current legacy routes, Admin/Owner consumers, same-origin UI calls, callback and telemetry mapped; Member candidate PR #41 CI #566 PASS; no Koin round/Winrate APIs in main | PARTIAL | External private/no-Origin consumers beyond the seven-day sample BELUM DIKETAHUI; legacy Admin/Owner economic-asset controls remain in source; candidate PRs unmerged |
+| 5 | DB/ledger | 19 application tables, 22 applied migrations; wallets 18, ledger 0, deposits/withdrawals/positions 0; no Koin/Coin/round/policy/outcome tables; Time Travel bookmark exists; SELECT-only reads | PARTIAL | Koin balance/ledger/round semantics absent; production restore/retention not verified; `rowsWritten=0`, `changed_db=false` |
+| 6 | Outcome/Admin Winrate | Current main backend scan has no Winrate/BATCH_QUOTA/policy snapshot/MENANG/KALAH/Koin outcome code; Admin Winrate UI is disabled local prototype; no dedicated Koin outcome tests | ABSENT | Global/Per User, probability/batch, immutable snapshot, pause precedence, server outcome, idempotent Koin settlement and recovery are not implemented |
+| 7 | Market reference | Legacy Kraken/Binance/CoinGecko feed mapped; GOLD is PAXG proxy; EUR/USD and 30m absent; Koin UI uses static placeholders and no market API | PARTIAL | Exact Koin reference feed and UI freshness/error states not integrated; legacy market must remain separate from Koin outcome |
+| 8 | Auth/account isolation | Existing legacy A/B tests on candidate; new generic Member API role bypass reproduced and corrected on PR #40 candidate; CI #568 PASS 415/415 | PARTIAL / NO-GO | Production main still has the role bypass until PR #40 is merged/deployed; Owner secrets absent and `owner_guard=0` / Owner=0; Koin A/B resources do not exist and cannot be tested |
+| 9 | QA/release | PR #40 CI #568 PASS 415/415; local D1 migration/export/restore 22 migrations, 19 tables, 0 FK violations; PR deploy skipped; previous Worker versions listed | PARTIAL | Production D1 restore, Time Travel retention and tested rollback runbook remain BELUM DIKETAHUI; public historical visual comparison partial |
+| 10 | Gate 0 decision | Critical items 2–9 remain partial/absent or production candidate-only | **NO-GO** | Do not start functional round/ledger/schema/data implementation or production release |
+
+### Consolidated release boundary
+
+- Production main and Worker remain unchanged. PR #40 and PR #41 remain open/unmerged; PR #40 candidate CI #568 passes but is not production evidence.
+- Production D1 was read with SELECT/PRAGMA only; `rowsWritten=0`; `changed_db=false`.
+- No public/auth pages, balances, ledger, rounds, settlements, users, sessions or secret values were changed.
+- Gate 0 is **NO-GO**. No phase transition to functional Koin rounds, ledger, provisioning or schema migration is authorized.
+
+**Next exact task:** `G0-PUBLIC-BASELINE-059` — resolve the approved historical screenshot/reference and repeatable full public-route status baseline; keep the frozen public surface unchanged and record any unprovable historical comparison as BELUM DIKETAHUI.
