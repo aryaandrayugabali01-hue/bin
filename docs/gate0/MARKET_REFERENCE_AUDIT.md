@@ -223,3 +223,13 @@ The 38-URL Browser Rendering evidence file `evidence/public/public-v65-smoke.jso
 - PR #38 candidate adds `resolveHybrid5mRound` in `src/koin-round-rules.js:95–147`. When the price delta reaches two pips, the function decides MENANG/KALAH from `closingTicks > entryTicks` and the selected direction. That makes the reference market movement an outcome input and conflicts with the authoritative package.
 - Candidate `createRound` currently rejects 300-second rounds with `HYBRID_5M_FEED_NOT_READY` and all round creation remains disabled by `KOIN_ROUND_ENGINE_READY=false`; the conflicting path is not live. Do not enable it as currently written.
 - The active package leaves supported duration list and stake min/max as BELUM DIKETAHUI in `04_DATA_DAN_API/04_KONTRAK_DATA_DAN_INVARIANT.md:95–101`. Candidate constants must not be promoted to accepted configuration without authoritative evidence.
+
+
+## Run 20 — market reference versus candidate outcome boundary — 2026-12-12T09:30:22+07:00
+
+- Current-main market endpoint `GET /api/market` supports public snapshot, legacy symbol/interval data, and an exchange-rate query. The legacy trade-open handler consumes `getLiveTradeMarketData` for its own asset-position engine; this is a legacy trading contract, not an approved Koin outcome source.
+- The active ZIP's product decision and README require Market Reference to be visual only and never determine Koin MENANG/KALAH.
+- PR #38 candidate violates this boundary for 5m: `src/koin-round-rules.js` blob `604f40fcb76aab500a3d0bfbc045f5bf04f8ce43`, lines 136–146 compare closing ticks with entry ticks and direction to compute `won`; the test suite explicitly asserts this market-driven result. A missing/stale exact-expiry tick also selects a technical refund path rather than leaving outcome to the Admin Winrate policy.
+- PR #38 is currently fail-closed and draft; no Koin round is enabled or deployed. The presence of this code in a candidate branch is a conformance blocker, not production behavior.
+- Existing legacy provider map and PAXG-as-Gold proxy remain unsuitable evidence for direct `XAU/USD` and `EUR/USD` reference contracts. Provider mapping, timestamps, stale threshold, refresh and fallback for all final symbols/timeframes remain incomplete for the Koin visual-only surface.
+- No new market request, production mutation or screenshot capture was performed in this run.
