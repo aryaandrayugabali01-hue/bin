@@ -782,3 +782,13 @@ Cloudflare Worker settings returned binding names/types only: `ADMIN_PASSWORD`, 
 - Owner global wallet/activity/proof routes are Owner-only. Owner system pause/resume is a legacy application-wide control, not Koin Winrate GLOBAL pause.
 - Seven-day aggregate telemetry: 24 Admin/Owner requests without Referer returned 401; no successful no-Referer privileged API call was observed in this window. 88 Referer-present Admin/Owner events used host `biner.my.id`; successful Admin dashboard reads are consistent with the same-origin Admin UI. External private clients and traffic outside the observation window remain BELUM DIKETAHUI.
 - Evidence: `evidence/admin-owner-legacy-financial-consumer-map-20261212.md`. No account/session/auth/secret or production change.
+
+
+## Run 56 — Member API generic-session role bypass (2026-12-12T17:29:36+07:00)
+
+- Fresh source inspection found that `requireUser()` validates an active session but does not enforce `role='user'`. Generic API paths use `biner_session`; only Admin/Owner namespaces had explicit role gates.
+- Synthetic reproduction on PR #40: Admin token copied into `biner_session` reached `GET /api/wallet` and returned HTTP 200 instead of 403. CI #567 reproduced it: 414/415 pass, 1 new regression failure (`200 !== 403`).
+- Candidate commit `da17d319dc19b5aac3b2475535e663769ab9f2f1` adds a shared User-role guard for all `biner_session` routes, except exact POST `/api/owner/bootstrap`, whose handler independently requires an active User. Admin/Owner namespaces keep separate cookies and role gates.
+- The correction is pending CI; PR #40 remains draft/unmerged/undeployed. Evidence: `evidence/member-api-session-role-bypass-20261212.md`.
+
+**Decision:** confirmed current-main role-boundary defect; candidate correction pending CI. Auth/ownership remains NO-GO.
