@@ -2017,3 +2017,11 @@ All commits above are documentation-only on `audit/gate0-v11`; no source, tests,
 - **Gate 0:** NO-GO.
 - **Next exact task:** `G0-PUBLIC-BASELINE-031` — verify current-v65 public route smoke records and paired historical screenshot hashes/viewport metadata; compute visual diffs only where same-route, same-viewport source images are available.
 NaN
+
+## Run 29 — G0-PUBLIC-BASELINE-032 desktop screenshot retrieval check — 2026-12-12T14:41:00+07:00
+
+- **Task ID:** `G0-PUBLIC-BASELINE-032`.
+- Found same-route Home desktop metadata pair: Chrome 152, 1440×1000, DPR1; prior q25/57,144 bytes/SHA `ac49dcaeddf81c61129da03acb9ed92dc4f06c77e8c904660c041dfcc3a4e950`; active-v65 q82/132,098 bytes/SHA `f8761649a0695bc65f96ba7b46676b6f89c2705c7e36ea688f8071e9d788c975`.
+- Full-frame comparison was blocked by incomplete binary retrieval: repository reader returned 17,859 decoded bytes for current JPEG versus 132,098 in the manifest. This truncated artifact is not interpreted as a production visual defect.
+- No pixel-diff/SSIM claim. Public baseline remains PARTIAL; no page/auth/Worker/D1 change.
+- **Next exact task:** `G0-API-EXTERNAL-CONSUMERS-033` — inventory API URL references and external consumer origins from the existing repository/workflows, then reconcile with CORS allowlist and preflight behavior.
