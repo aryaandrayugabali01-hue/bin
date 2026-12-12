@@ -103,6 +103,8 @@ test('Owner bootstrap, Admin wallet target-role guard and trade alias method fal
   const tempDir = await mkdtemp(join(tmpdir(), 'biner-owner-bootstrap-d1-'));
   const originalDevVars = await readFile(devVarsPath, 'utf8').catch(() => null);
   const bootstrapKey = randomBytes(32).toString('hex');
+  const qaAdminUsername = 'qa-admin-' + randomBytes(8).toString('hex');
+  const qaAdminPassword = randomBytes(24).toString('hex');
   const userId = randomUUID();
   const email = `qa-owner-bootstrap-${userId}@example.test`;
   const memberToken = randomBytes(32).toString('hex');
@@ -123,8 +125,11 @@ test('Owner bootstrap, Admin wallet target-role guard and trade alias method fal
   try {
     const safeVars = (originalDevVars || '').split('\n').filter(line =>
       line && !line.startsWith('BINER_BOOTSTRAP_KEY=') &&
-      !line.startsWith('OWNER_USERNAME=') && !line.startsWith('OWNER_PASSWORD=')
+      !line.startsWith('OWNER_USERNAME=') && !line.startsWith('OWNER_PASSWORD=') &&
+      !line.startsWith('ADMIN_USERNAME=') && !line.startsWith('ADMIN_PASSWORD=') &&
+      !line.startsWith('ADMIN_USERNAME2=') && !line.startsWith('ADMIN_PASSWORD2=')
     );
+    safeVars.push(`ADMIN_USERNAME=${qaAdminUsername}`, `ADMIN_PASSWORD=${qaAdminPassword}`);
     await writeFile(devVarsPath, `${safeVars.join('\n')}\n`, { mode: 0o600 });
 
     const guardBefore = queryRows('SELECT COUNT(*) AS count FROM owner_guard');
@@ -158,6 +163,78 @@ test('Owner bootstrap, Admin wallet target-role guard and trade alias method fal
     };
 
     worker = await startWorker();
+
+    // Verify the exact eight-failure threshold and 15-minute lockout on isolated local D1.
+    const adminRateIp = '198.51.100.77';
+    const adminRateHeaders = {
+      'Content-Type': 'application/json',
+      'CF-Connecting-IP': adminRateIp,
+      Origin: baseUrl,
+      Referer: `${baseUrl}/`
+    };
+    const adminRateRequest = password => fetch(`${baseUrl}/api/admin/login`, {
+      method: 'POST',
+      headers: adminRateHeaders,
+      body: JSON.stringify({ username: qaAdminUsername, password })
+    });
+    for (let attempt = 1; attempt <= 8; attempt++) {
+      const response = await adminRateRequest('wrong-password-' + attempt);
+      assert.equal(response.status, 401, `Admin failed login ${attempt} should be counted but not yet blocked`);
+    }
+    const adminBlocked = await adminRateRequest('wrong-password-after-lockout');
+    assert.equal(adminBlocked.status, 429);
+    assert.equal((await adminBlocked.json()).error.code, 'RATE_LIMITED');
+    const adminRetryAfter = Number(adminBlocked.headers.get('Retry-After'));
+    assert.ok(Number.isInteger(adminRetryAfter) && adminRetryAfter > 0 && adminRetryAfter <= 900);
+    const adminRateKey = `control-login:admin:${adminRateIp}`;
+    const adminLockout = queryRows(`SELECT attempts,blocked_until FROM auth_attempts WHERE key=${sqlLiteral(adminRateKey)}`)[0];
+    assert.equal(Number(adminLockout.attempts), 8);
+    assert.ok(Number(adminLockout.blocked_until) > Math.floor(Date.now() / 1000));
+
+    // At the exact 900-second window boundary, the next failure starts a fresh window.
+    const boundaryNow = Math.floor(Date.now() / 1000);
+    runSql(`UPDATE auth_attempts SET window_started_at=${boundaryNow - 900}, blocked_until=${boundaryNow - 1} WHERE key=${sqlLiteral(adminRateKey)};`, tempDir);
+    const afterExpiry = await adminRateRequest('still-wrong');
+    assert.equal(afterExpiry.status, 401);
+    const resetWindow = queryRows(`SELECT attempts,blocked_until FROM auth_attempts WHERE key=${sqlLiteral(adminRateKey)}`)[0];
+    assert.equal(Number(resetWindow.attempts), 1, 'expired 900-second window must reset rather than immediately re-lock');
+    assert.equal(Number(resetWindow.blocked_until), 0);
+
+    const adminSuccess = await adminRateRequest(qaAdminPassword);
+    assert.equal(adminSuccess.status, 200);
+    assert.equal(Number(queryRows(`SELECT COUNT(*) AS count FROM auth_attempts WHERE key=${sqlLiteral(adminRateKey)}`)[0].count), 0, 'successful Admin login clears its limiter row');
+
+    // Registration and Member login use the same threshold and Retry-After contract.
+    const registrationIp = '198.51.100.78';
+    const registrationRequest = () => fetch(`${baseUrl}/api/auth/register`, {
+      method: 'POST',
+      headers: { ...adminRateHeaders, 'CF-Connecting-IP': registrationIp },
+      body: JSON.stringify({ phone: 'invalid-phone', password: 'SyntheticQA!2026' })
+    });
+    for (let attempt = 1; attempt <= 8; attempt++) {
+      const response = await registrationRequest();
+      assert.equal(response.status, 400);
+    }
+    const registrationBlocked = await registrationRequest();
+    assert.equal(registrationBlocked.status, 429);
+    assert.equal((await registrationBlocked.json()).error.code, 'RATE_LIMITED');
+    assert.match(registrationBlocked.headers.get('Retry-After') || '', /^\\d+$/);
+
+    const memberLoginIp = '198.51.100.79';
+    const memberLoginRequest = () => fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { ...adminRateHeaders, 'CF-Connecting-IP': memberLoginIp },
+      body: JSON.stringify({ phone: '089999900099', password: 'wrong-password' })
+    });
+    for (let attempt = 1; attempt <= 8; attempt++) {
+      const response = await memberLoginRequest();
+      assert.equal(response.status, 401);
+    }
+    const memberLoginBlocked = await memberLoginRequest();
+    assert.equal(memberLoginBlocked.status, 429);
+    assert.equal((await memberLoginBlocked.json()).error.code, 'RATE_LIMITED');
+    assert.match(memberLoginBlocked.headers.get('Retry-After') || '', /^\\d+$/);
+
     const missingKey = await fetch(`${baseUrl}/api/owner/bootstrap`, {
       method: 'POST',
       headers: requestHeaders,
