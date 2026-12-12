@@ -1531,3 +1531,11 @@ NaNNaN
 - Existing 10 Member Koin UI tests are present; candidate PR #40 CI #555 passes 412/412. This proves candidate QA only, not production Koin integration.
 - Frontend mapping checklist item: PASS for source inventory. Functional Koin screens/data: NO-GO.
 - No public/auth source, Worker, D1, balance, ledger, round, settlement, user or session was changed.
+
+
+## Run 45 Admin Winrate decision — 2026-12-12T15:13:09.306+07:00
+
+- Current Winrate UI is explicitly local preview/read-only with disabled save; no server persistence or endpoint.
+- GLOBAL/PER_USER precedence, override expiry, isolated BATCH_QUOTA, policy version/effective_at/actor/reason/status, immutable snapshot, global pause, server-side outcome, idempotent Koin settlement, technical recovery and Member disclosure are absent.
+- Production D1 contains no Koin/Winrate/round/policy/batch/outcome table; only the legacy ledger matches the read-only policy filter.
+- Final Winrate implementation is **ABSENT**, not merely unverified. Gate 0 remains NO-GO.
