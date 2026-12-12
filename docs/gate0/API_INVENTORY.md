@@ -1110,3 +1110,12 @@ Legacy alias: `/api/trade/open` is normalized to `/api/trading/open`. `POST /api
 - **Scope:** Dipay and MOU are legacy contracts, not Koin APIs. No legacy payment callback may be repurposed for closed-loop Koin.
 
 See the evidence file for route/method, auth proof, validation, response/error contract, source line ranges, existing test coverage and unresolved items. API inventory remains PARTIAL / Gate 0 NO-GO.
+
+
+## Run 24 supplemental — Member read/write route contract refresh — 2026-12-12T12:29:06+07:00 (Asia/Jakarta)
+
+- Current main source confirms authenticated routing selects the Member/Admin/Owner cookie namespace before calling `requireUser`; `currentUser` resolves the hashed session and active user, and Member profile/wallet/transactions/notifications/MOU queries bind the server-derived `user.id`.
+- Exact response fields, input constraints, status/error behavior and limits for profile, password, wallet, transactions, notifications and public market are recorded in `docs/gate0/evidence/member-api-contracts-20261212.md`.
+- Profile/password/notifications handlers have no route-specific rate limiter or Idempotency-Key in the inspected source. Wallet/transactions are bounded but have no cursor pagination. Market is public and its snapshot fallback may return HTTP 200 with `marketAvailable:false`.
+- No Koin round/history/result/balance/policy API exists. Legacy wallet/history and trading routes are not Koin contracts. No explicit OPTIONS/CORS allow handler or common readJson body-size cap is visible.
+- API inventory remains PARTIAL: this closes a source-level Member contract refresh, not exhaustive dynamic A/B testing or external consumer ownership.
