@@ -299,3 +299,11 @@ Production main still has no Koin engine import, no handleKoinApi, no /api/koin/
 - Production D1 has 19 application tables; a SELECT policy filter returned only legacy ledger. No Koin, Winrate, round, policy, batch or outcome table. Existing ledger is legacy asset/event_type/available_delta/locked_delta, not Koin.
 - Evidence: docs/gate0/evidence/admin-winrate-ui-parity-20261212.md. D1 rows_written=0; changed_db=false.
 - Result: all final Winrate policy/outcome requirements are ABSENT from production implementation. Gate 0 remains NO-GO.
+
+
+## Run 46 — legacy outcome separation — 2026-12-12T15:14:21.800+07:00
+
+- Legacy trading settlement is Admin-entered PnL against USDT margin, not a server-side Koin Winrate outcome. It can emit Trade Impas and uses OPEN/CLOSED position states.
+- Existing D1.batch/idempotency/ledger tests are for the legacy wallet/trade system only. No Koin technical-state recovery, immutable policy snapshot or MENANG/KALAH-only engine exists.
+- The old trading and exchange routes are economic-asset flows and must remain separate from the non-cash Koin engine.
+- Evidence: docs/gate0/evidence/legacy-trade-ledger-lifecycle-20261212.md.
