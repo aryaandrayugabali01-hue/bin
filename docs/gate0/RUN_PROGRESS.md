@@ -1626,3 +1626,19 @@ Continue Gate 0 without retrying Browser Rendering before its 5,551-second rate-
 - **Next exact task:** complete the remaining route-by-route API request/response/error/retry and external-consumer evidence; continue non-production Owner fix review; obtain non-destructive evidence for remote D1 restore/Worker rollback and the approved historical public comparison. Keep Gate 0 NO-GO until every critical item is evidenced.
 
 
+### Run 18 post-write verification — 2026-12-12T07:29:00+07:00
+
+- Report/evidence commits on the existing audit branch:
+  - screenshot base64: `7c19a00c5111733fba316d7be529330651d9a611`
+  - screenshot metadata: `90471628502b36985635abc23d1ef24685161945`
+  - `GATE0_BASELINE.md`: `8fa7ac322d3882b2b98b54f67f6e66d68be41203`
+  - `PUBLIC_BASELINE.md`: `471b3d9065423c933e7bce830ca5d11555d54346`
+  - `AUTH_ISOLATION_AUDIT.md`: `1a0cbbc98556bf0651fa059dac08e2168513faaa`
+  - `QA_RELEASE_BASELINE.md`: `d705cffa502db36d119843a87b743d996febbe6e`
+  - `GATE0_DECISION.md`: `fd3ea6b6d7c94b01dfb2d52f36a921bdde37a5a0`
+  - `API_INVENTORY.md`: `833325780b2a5391245af65ba4a7a5268a28b3dd`
+  - this progress-ledger closeout follows.
+- GitHub compare `main...audit/gate0-v11`: 521 commits ahead, 2 behind; all 43 changed paths are under `docs/gate0/`; zero application source, public/auth source, test, migration, workflow or Wrangler paths changed.
+- Post-write Cloudflare architecture recheck still reports Worker v65/version `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5`, deployment `96b26110-9432-4d9d-915b-2e7193fd9c54), 100% traffic. Post-write D1 SELECT confirms `owner_guard=0`, `rows_written=0`, `changed_db=false`.
+- Screenshot metadata and base64 evidence files were fetched back from GitHub; the base64 text length is 56,796 characters, matching the recorded 42,595-byte JPEG encoding. No production mutation occurred.
+
