@@ -208,3 +208,13 @@
 - Added detailed evidence and updated the market decision, Gate 0 decision and progress ledger. No tests rerun; existing provider fallback tests were inspected only.
 - No production, public/auth, Worker, D1, balance, ledger, round, settlement, user, session or secret changes.
 - Next: G0-UI-LEGACY-ROUTE-048.
+
+
+## Run 48 — G0-UI-LEGACY-ROUTE-048 (2026-12-12T15:28:47+07:00)
+
+- Reopened the authoritative ZIP (package SHA verified in Run 47) and inspected current main route/API source plus existing synthetic deposit/trade tests.
+- Confirmed Member session access to legacy money/asset endpoints and found the Koin route allowlist gap. Existing tests show the deposit API returns 201 for a synthetic Member session and trade-open reaches payload/rate-limit handling.
+- Implemented a non-production candidate on `fix/gate0-member-noncash-boundary`: Member-only 410 guard for legacy financial/asset endpoints, Koin route allowlist, and Member bootstrap limited to identity/notifications. Added four regression tests for 11 route variants and UI boundary behavior.
+- Opened draft PR #41. CI #556 was in progress; no pass/fail claim. External consumers remain unknown, so PR remains draft.
+- Updated audit evidence and Gate 0 inventories. Production/main unchanged; no D1/Worker/public/auth/user/data mutation.
+- Next: G0-CI-VERIFY-049.
