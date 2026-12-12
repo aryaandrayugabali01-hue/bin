@@ -672,3 +672,15 @@ This closes the source-root-cause and isolated regression-test portion of the Ow
 - A/B tests on PR #40 cover synthetic legacy resources, but do not prove live sessions, every privileged resource, or Koin ownership. Koin tables/endpoints do not exist.
 - Fresh production read-only aggregate: owner_guard=0, active Owner=0, active Admin=1, active Member=3; rowsWritten=0. No PII rows or credential/session values were retrieved.
 - Gate 0 auth/ownership remains NO-GO. No user, role, session, secret or production data changed.
+
+
+## Run 25 supplemental — synthetic Admin/Owner isolation coverage audit (2026-12-12T13:36:00+07:00)
+
+- Evidence: docs/gate0/evidence/admin-owner-isolation-coverage-20261212.md; PR #40 candidate tests inspected at commit daddc68a97825d872f3eed6a74a0cb451fd888f6.
+- Candidate tests cover Member A/B wallet, transaction/ledger, position, profile, MOU and notification ownership; foreign notification/MOU IDs and client-supplied foreign user_id are rejected in synthetic fixtures.
+- Candidate extended test checks wrong-role Admin/Owner namespace access across overview, wallets, activity, admin management, system, proof, deposits, withdrawals, positions, trades, MOU, invites and audit route families.
+- Dedicated candidate tests prove Admin wallet adjustment rejects Admin/Owner targets, allows a Member target with one ledger/idempotency/audit event, and rejects a role-change race; Owner bootstrap tests prove Member cookie, separate Owner cookie, one-time guard, wrong role/key and atomic rollback.
+- **Coverage limit:** wrong-role namespace 403 tests are not full authorized-role resource-ID tampering tests. Target isolation for every Admin/Owner deposit, withdrawal, trade, MOU, proof, account, system and audit resource remains PARTIAL. Admin list endpoints still lack role filters; intended Owner data visibility to Admin is BELUM DIKETAHUI.
+- Koin A/B cannot be tested because Koin tables/endpoints do not exist. Production Owner identity remains unproven: no Owner secret names, owner_guard=0, active Owner=0 in read-only D1 aggregate.
+- Candidate CI #534 passed 396/396; no local rerun or authenticated production request occurred. PR #40 remains OPEN/DRAFT/unmerged.
+- Auth/ownership remains NO-GO. No account, role, session, secret, source or production data changed.
