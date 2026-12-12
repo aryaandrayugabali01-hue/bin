@@ -875,3 +875,13 @@ NaNNaN
 - This pass records status/final URL/content type; it does not include response-body hashes. Prior active-v65 probe retains per-route byte length/SHA-256 and 22/22 asset hashes.
 - No public/auth route, asset, shared component, Worker or D1 was changed.
 - Result: current public route status is freshly reverified; historical approved pixel reference remains BELUM DIKETAHUI, so the public baseline is still PARTIAL/NO-GO.
+
+
+## Run 41 — current public response hash comparison — 2026-12-12T15:04:24.353+07:00
+
+- Browser Run / Playwright fetched all 38 source-derived URLs and calculated SHA-256 for each response body.
+- Statuses: 37 HTTP 200, one expected invalid-MOU UUID 404, zero navigation errors; status distribution matches the prior v65 manifest.
+- Evidence: docs/gate0/evidence/public/public-route-hash-compare-20261212-1504wib.json.
+- 27/38 response hashes match the previous v65 manifest. The 11 changed hashes are confined to the SPA HTML shell routes (/, /index.html, /admin/login, /owner/login, /admin, /owner), privacy/legal HTML routes, and /api/market. All 22 static asset hashes match the prior manifest; the manifest/favicon responses also match.
+- The /api/market body changed as expected for live quote data. The repeated SPA shell routes share one current hash, and the two legal pages each share one current hash. The reason for HTML body hash drift is not yet proven; likely dynamic response content, but headers/DOM-level diff are still required before classifying it.
+- No public/auth source, route, asset, Worker or D1 resource was changed.
