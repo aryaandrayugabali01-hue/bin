@@ -643,3 +643,13 @@ Read-only PRAGMA evidence from the existing production D1:
 - Privileged-account aggregate: owner_guard rows=0; active Owner=0; active Admin=1; active Member=3.
 - No Koin balance/ledger, round, policy, batch or Admin Winrate schema exists. Legacy wallet/ledger/positions/deposit/withdrawal tables remain the existing economic-asset model and are not a Koin contract.
 - D1 metadata for both catalog and aggregate reads reports rowsWritten=0. No DDL/DML, migration, restore, account, role or balance mutation occurred.
+
+
+## Run 34 recovery capability supplement
+
+Evidence: [D1 Backup/Restore and Worker Rollback Audit](evidence/backup-rollback-audit-20261212.md).
+
+- Production D1 metadata reports storage version `production`; read-only Time Travel bookmark endpoint returns current bookmark `00000209-00000000-0000513f-12f56fb86db97e7a7e934187f73f1355`.
+- Account subscription/billing profile requests returned 403 Authentication error; Time Travel retention plan (7-day Free vs 30-day Paid) remains BELUM DIKETAHUI.
+- Candidate CI #553 local export/restore passed: 22 migrations, 19 tables, 0 FK violations. This is not a production restore test.
+- No production D1 restore/export was run. No database writes or schema changes occurred.
