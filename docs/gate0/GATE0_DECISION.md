@@ -1521,3 +1521,13 @@ NaNNaN
 - Last source commits for these files predate active Worker v65 creation. Current HTML includes a Cloudflare Insights beacon not present in application source; this likely affects response hashes, but exact historical 367-byte delta is not proven.
 - Current route reachability, static asset hashes, same-viewport current-state visual stability, and source ownership are evidenced. Approved historical release reference and exact old/new binary diff remain BELUM DIKETAHUI.
 - Public baseline remains PARTIAL/NO-GO; no frozen public page was changed.
+
+
+## Run 44 frontend mapping decision — 2026-12-12T15:12:13.357+07:00
+
+- Frontend source mapping for all nine main Member artboards is complete against main src/ui.js. Route/view ownership, shared navigation/drawer, data refresh dependencies, loading/error/empty behavior, CSS scope, controls and existing UI tests are recorded in docs/gate0/evidence/frontend-koin-artboard-map-20261212.md.
+- 14 derived states were individually classified as PRESENT/PARTIAL/ABSENT. Current UI is a visual shell, not a functional Koin implementation.
+- The three required Admin Winrate screens are not implemented to contract: Global is local-only prototype, Per User is absent, Audit Log is generic/sample; no server policy API/persistence exists.
+- Existing 10 Member Koin UI tests are present; candidate PR #40 CI #555 passes 412/412. This proves candidate QA only, not production Koin integration.
+- Frontend mapping checklist item: PASS for source inventory. Functional Koin screens/data: NO-GO.
+- No public/auth source, Worker, D1, balance, ledger, round, settlement, user or session was changed.
