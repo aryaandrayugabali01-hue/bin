@@ -833,3 +833,11 @@ NaN
 - Same-route Home desktop metadata pair exists: 1440×1000 CSS px, DPR1, Chrome152. Prior capture 57,144 bytes/q25/SHA-256 `ac49dcaeddf81c61129da03acb9ed92dc4f06c77e8c904660c041dfcc3a4e950`; active-v65 manifest 132,098 bytes/q82/SHA-256 `f8761649a0695bc65f96ba7b46676b6f89c2705c7e36ea688f8071e9d788c975`.
 - The file connector returned only 17,859 decoded bytes for the current JPEG; full binary retrieval was incomplete. No desktop visual diff metric is claimed.
 - No production route or page was changed.
+
+
+## Run 30 CORS preflight smoke — 2026-12-12T14:42:00+07:00
+
+- Candidate CI #553 includes a read-only OPTIONS request to `/api/health` with synthetic Origin `https://gate0.invalid`.
+- Observed: HTTP 403, no Access-Control-Allow-Origin/Methods/Headers, Cloudflare Ray `a68b1239ffaf97a5-PDX`. This is an edge response; no Worker-level status is inferred.
+- Source review confirms no OPTIONS route or CORS allowlist; same-origin UI fetch and CSP connect-src self are in place.
+- No production API mutation or configuration change occurred.
