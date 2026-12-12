@@ -1247,3 +1247,10 @@ Evidence: [API Rate Limit, Retry, Idempotency and Error Contract Audit](evidence
 - Seven-day aggregate telemetry query `cm0wae6tog8dfq84xdso7gvy`: one POST callback returned 503; two GET callback requests returned 405; host was `biner.my.id`; no successful callback observed. Caller identity remains BELUM DIKETAHUI.
 - D1 `deposit_requests` contains Dipay provider fields but currently has 0 rows, 0 provider invoice/reference rows, and 0 paid/credited rows. Last verified v65 secret-name inventory had no Dipay API-key binding names; current exact secret metadata not re-read and no values were read.
 - Evidence: `evidence/public-callback-contracts-20261212.md`. Positive signed callback/duplicate/recovery integration remains BELUM DIKETAHUI. This endpoint must not be reused by Koin.
+
+
+## Run 54 — Winrate and Koin round API absence (2026-12-12T17:29:36+07:00)
+
+- Full current-main `src/index.js` scan has no Winrate, BATCH_QUOTA, policy snapshot, effective winrate, MENANG/KALAH, round outcome or Koin implementation tokens and no related route. Current Admin Winrate UI does not call an API; its local preview has 0 API calls and its save control is disabled.
+- Existing `/api/admin/trades/:id/settle` remains a legacy USDT P/L settlement endpoint, not a Koin round result. No Koin create/active/history/result/settlement/balance/policy endpoint exists in current main.
+- Evidence: `evidence/outcome-admin-winrate-current-main-audit-20261212.md`. API outcome row remains ABSENT/NO-GO.
