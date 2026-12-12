@@ -1,0 +1,24 @@
+{
+  "url": "https://biner.my.id/",
+  "worker": "biner",
+  "deployment_id": "96b26110-9432-4d9d-915b-2e7193fd9c54",
+  "active_version_id": "50c0d0f0-2d1e-4e5f-8802-cfa307043fd5",
+  "traffic_percent": 100,
+  "captured_at_utc": "2026-12-12T11:26:12.921Z",
+  "captured_at_asia_jakarta": "2026-12-12T18:26:12.921+07:00",
+  "browser": "Cloudflare Browser Run / Playwright",
+  "viewport_css_px": {
+    "width": 390,
+    "height": 844
+  },
+  "device_scale_factor": 1,
+  "is_mobile": true,
+  "has_touch": true,
+  "full_page": false,
+  "quality": 60,
+  "decoded_bytes": 42289,
+  "sha256_decoded_bytes": "635e9c2f5a24c61259b4fe71441ce8e2584fa81343d5fc88b6c8492f57686a3c",
+  "navigation_http_status": 200,
+  "title": "Biner | BINER",
+  "base64_characters": 56388
+}
