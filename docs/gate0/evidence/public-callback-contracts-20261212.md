@@ -70,3 +70,16 @@
 - No explicit API CORS allow-header or OPTIONS handler is present in the inspected route source; seven observed OPTIONS 403 responses are consistent with that source finding. Exact edge rule remains **BELUM DIKETAHUI**.
 - Dipay and MOU are legacy non-Koin contracts. Their existing behavior is recorded for blast-radius awareness only; neither is an acceptable Koin balance, provisioning, round or settlement interface.
 - No source, public/auth page, production Worker, D1 schema/data, balance, ledger, round, settlement, user, session or secret was changed. No callback or provider request was sent.
+
+
+## Run 52 supplemental — Dipay callback and invoice state (2026-12-12T17:29:36+07:00)
+
+- Rechecked current-main callback handler at `src/index.js:767–790` (source blob `3404333204784e93bfa5aaba4bcc00dd12041dae`). It accepts POST only, caps raw payload at 65,536 characters, requires boolean sandbox for non-test events, validates HMAC-SHA256 using the mode-specific Dipay key, and processes only signed `invoice.paid`. A test event is acknowledged before key/HMAC checks and does not perform D1 writes.
+- Live settlement is guarded by invoice ID+reference+amount+total+mode matching and pending-state checks; wallet credit, idempotent ledger insertion and audit are batched. This is a legacy cash-payment path, not a Koin API.
+- Fresh seven-day aggregate query `cm0wae6tog8dfq84xdso7gvy` found: `POST /api/dipay/callback` = 1 event / HTTP 503; `GET /api/dipay/callback` = 2 events / HTTP 405; all three were on host `biner.my.id`. No successful callback was observed. The exact caller remains BELUM DIKETAHUI.
+- Fresh production D1 read: `deposit_requests` schema includes Dipay provider invoice/ref/status/credit columns, but the table has 0 rows; provider invoice/reference rows=0; paid-or-credited rows=0. `rowsWritten=0`; `changed_db=false`.
+- The last verified active-v65 secret-name inventory had no `DIPAY_API_KEY` or `DIPAY_SANDBOX_API_KEY` binding names. Active Worker version remains v65; secret values were not read. Exact current secret metadata was not re-read in this supplemental check.
+- PR #41 does not change the external callback route. The Member-only guard blocks Member invoice creation/status; it does not retire the provider callback. The callback currently has no evidence of a successful live payment settlement, but the route remains in source and must stay classified as legacy/out-of-scope.
+- Positive signed callback settlement, duplicate callback and crash/reconciliation recovery remain unverified by the current callback test suite. No callback was replayed against production.
+
+**Decision:** Dipay is not a Koin dependency and production currently shows no invoice/deposit records or successful callback. The legacy callback remains a privileged external integration boundary; keep its caller and retirement status BELUM DIKETAHUI. Gate 0 remains NO-GO.
