@@ -1682,3 +1682,11 @@ The payment callback remains present in current main. It has no evidence of succ
 | Production impact | No main/Worker/D1/session/user/secret mutation | NONE |
 
 **Overall Gate 0 remains NO-GO.** This is a proven auth defect, not a speculative risk. The non-production candidate correction must pass CI before the auth sub-gate can be reconsidered. Production remains unchanged.
+
+
+### Run 56 validation — candidate auth correction (2026-12-12T17:29:36+07:00)
+
+- **Reproduction:** CI #567 confirmed Admin token in `biner_session` returned 200 from Member wallet API; expected 403.
+- **Correction:** PR #40 commit `da17d319dc19b5aac3b2475535e663769ab9f2f1` applies a shared User-role gate, preserving the one explicit Member bootstrap exception.
+- **Validation:** CI #568 SUCCESS; `npm run check` PASS; `npm test` 415/415 PASS; local D1 22 migrations/export/restore 19 tables/0 FK violations; production deploy skipped.
+- **Decision:** candidate auth defect fixed and regression-verified; production remains unchanged, PR remains draft/open. Production Owner readiness and Koin A/B ownership remain unresolved. Gate 0 remains NO-GO.
