@@ -1287,3 +1287,18 @@ Evidence: evidence/api-consumer-cors-security-20261212.md.
 - Zone settings show always_use_https=off, HSTS disabled/max_age=0, minimum TLS 1.0, SSL full and TLS 1.3 on. Worker response headers add nosniff but no HSTS. This is a HIGH security-hardening risk; no setting was changed.
 - Session cookies use Secure/HttpOnly/SameSite=Lax, but source has no explicit Origin/Referer or CSRF-token middleware. Public MOU UUID signing has no caller-origin check; it uses a conditional one-time state transition.
 - External private/no-Origin/server-to-server caller ownership remains BELUM DIKETAHUI. API/CORS inventory remains PARTIAL; Gate 0 remains NO-GO. No source, deployment, zone, D1 or user data changed.
+
+
+## Run 62 — CSRF, request-body, method and rate-limit coverage (2026-12-12T21:33:30+07:00)
+
+Evidence: `evidence/api-csrf-body-method-rate-limit-20261212.md`.
+
+- Current-main `readJson(request)` at `src/index.js:79–82` directly calls `request.json()`; no global Content-Length or streamed-byte cap. Public MOU signing parses the complete body before applying its 600,000-character signature field limit. Deposit proof validation is also post-parse; Dipay callback reads the body before its 65,536-character check.
+- Source scan: 14/14 assertions PASS. No explicit Origin/Referer/CSRF token/Sec-Fetch-Site checks, no Worker OPTIONS handler, no common method allowlist/405 response. Dipay callback is the only explicit 405 route.
+- Cookies are Secure/HttpOnly; default User/Admin SameSite=Lax, Owner SameSite=Strict. A direct exploitable browser CSRF path was not demonstrated; explicit defense-in-depth remains absent and same-site subdomain/private caller behavior is BELUM DIKETAHUI.
+- Current rate limits: auth failures 8/900 seconds (IP or IP+identifier/role keys); trade-open 30/User/60 seconds. No general per-route limiter found for public MOU, Dipay invoice, profile/password, notifications, deposits, withdrawals, exchange, or Admin/Owner mutation routes. Idempotency is not rate limiting.
+- Synthetic pre-fix helper reproduction: 2 MiB JSON parsed; text/plain carrying valid JSON accepted; malformed JSON returned 400. This is helper-level evidence, not a production Worker load test.
+- Candidate remediation PR #42 adds a streaming 700 KiB cap only to public MOU signing and four runtime regression tests. CI run #570 passed `npm run check && npm test`; deploy job SKIPPED. PR is draft/unmerged. Other `readJson(request)` routes remain unbounded.
+- Main source blob: `3404333204784e93bfa5aaba4bcc00dd12041dae`; main SHA remains `1f05f2d08072441ac14f5890cfcab4c39efcd66b`.
+- Production Worker v65 remains 100%; D1 read-only inventory returned 19 application tables + internal `_cf_KV`, `rowsWritten=0`; `changed_db=false`.
+- API status remains PARTIAL / NO-GO. Private/no-Origin consumers and route-level abuse controls remain open.
