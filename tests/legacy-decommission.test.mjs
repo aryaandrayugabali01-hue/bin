@@ -11,20 +11,29 @@ const routes=[
   ['POST','/api/exchange'],
   ['GET','/api/trading/positions'],
   ['POST','/api/trading/open'],
+  ['POST','/api/trade/open'],
   ['POST','/api/dipay/callback'],
+  ['GET','/api/dipay/callback'],
   ['POST','/api/dipay/invoices'],
   ['GET','/api/dipay/invoices/'+id+'/status'],
   ['GET','/api/admin/overview'],
   ['GET','/api/admin/deposits'],
+  ['GET','/api/admin/deposits/'+id+'/proof'],
+  ['POST','/api/admin/deposits/'+id+'/approve'],
   ['GET','/api/admin/withdrawals'],
+  ['GET','/api/admin/withdrawals/'+id+'/proof'],
+  ['POST','/api/admin/withdrawals/'+id+'/proof'],
+  ['POST','/api/admin/withdrawals/'+id+'/reject'],
   ['GET','/api/admin/positions'],
   ['GET','/api/admin/trades'],
+  ['POST','/api/admin/trades/'+id+'/settle'],
   ['GET','/api/admin/accounts'],
   ['POST','/api/admin/wallet/adjust'],
   ['POST','/api/trading/positions/'+id+'/close'],
-  ['POST','/api/admin/trades/'+id+'/settle'],
   ['GET','/api/owner/wallets'],
   ['GET','/api/owner/activity'],
+  ['GET','/api/owner/deposits/'+id+'/proof'],
+  ['GET','/api/owner/withdrawals/'+id+'/proof'],
   ['GET','/api/mous'],
   ['POST','/api/mous/'+id+'/sign'],
   ['GET','/api/admin/mous'],
@@ -36,45 +45,55 @@ const routes=[
   ['GET','/api/market?symbol=XAUUSD']
 ];
 
-test('production legacy feature flag blocks legacy APIs before database access',async()=>{
-  const DB={prepare(){throw new Error('Legacy route guard must run before D1 access');}};
-  for(const [method,path] of routes){
-    const request=new Request('https://biner.my.id'+path,{
-      method,
-      headers:{'Content-Type':'application/json'},
-      body:method==='GET'?undefined:'{}'
-    });
-    const response=await app.fetch(request,{DB,BINER_LEGACY_FEATURES:'disabled'},{});
-    assert.equal(response.status,410,method+' '+path+' should be retired');
-    const body=await response.json();
-    assert.equal(body.error.code,'LEGACY_FEATURE_DISABLED',method+' '+path);
+test('legacy APIs cannot be reactivated by any runtime flag and reject before D1 access',async()=>{
+  const DB={prepare(){throw new Error('Retired route must be rejected before D1 access');}};
+  for(const flag of [undefined,'disabled','enabled','true','unexpected']){
+    const env={DB};
+    if(flag!==undefined)env.BINER_LEGACY_FEATURES=flag;
+    for(const [method,path] of routes){
+      const request=new Request('https://biner.my.id'+path,{
+        method,
+        headers:{'Content-Type':'application/json'},
+        body:method==='GET'?undefined:'{}'
+      });
+      const response=await app.fetch(request,env,{});
+      assert.equal(response.status,410,method+' '+path+' with flag '+String(flag));
+      const body=await response.json();
+      assert.equal(body.error.code,'LEGACY_FEATURE_DISABLED',method+' '+path);
+    }
   }
 });
 
-test('legacy APIs stay disabled when the Worker flag is absent',async()=>{
- const DB={prepare(){throw new Error('Fail-closed legacy API guard must run before D1');}};
- const response=await app.fetch(new Request('https://biner.my.id/api/wallet'),{DB},{});
- assert.equal(response.status,410);
- const body=await response.json();
- assert.equal(body.error.code,'LEGACY_FEATURE_DISABLED');
+test('health and public config always report legacy features as disabled',async()=>{
+  const DB={prepare(sql){return{first:async()=>sql.includes('system_control')?{is_paused:0}:{ok:1}};}};
+  for(const path of ['/api/health','/api/config']){
+    const response=await app.fetch(new Request('https://biner.my.id'+path),{DB,BINER_LEGACY_FEATURES:'enabled'},{});
+    assert.equal(response.status,200);
+    const body=await response.json();
+    assert.equal(body.legacyFeatures,'DISABLED');
+  }
 });
-test('non-financial config is explicitly Koin preview with zero initial allocation',async()=>{
-  const DB={prepare(sql){return {first:async()=>sql.includes('system_control')?{is_paused:0}:null};}};
-  const response=await app.fetch(new Request('https://biner.my.id/api/config'),{DB,BINER_LEGACY_FEATURES:'disabled'},{});
+
+test('Koin configuration stays preview-only with zero initial allocation',async()=>{
+  const DB={prepare(sql){return{first:async()=>sql.includes('system_control')?{is_paused:0}:{ok:1}};}};
+  const response=await app.fetch(new Request('https://biner.my.id/api/config'),{DB},{});
   assert.equal(response.status,200);
   const body=await response.json();
   assert.equal(body.mode,'KOIN_PREVIEW');
   assert.equal(body.koin.engine,'NOT_CONFIGURED');
   assert.equal(body.koin.initialProvisioning,0);
   assert.equal(body.koin.provisioning,'ADMIN_MANUAL');
+  assert.equal(body.koin.minimumPerRound,100);
+  assert.equal(body.koin.maximumPerRound,50000);
   assert.deepEqual(body.rounds.durationsSeconds,[15,30,45,60,300]);
+  assert.equal(body.rounds.enabled,false);
   assert.equal(body.adminWinrate.global,'NOT_CONFIGURED');
+  assert.equal(body.adminWinrate.perUser,'NOT_CONFIGURED');
 });
 
-
-test('public MOU document routes return 410 before reading D1',async()=>{
- const DB={prepare(){throw new Error('Retired public MOU route must not access D1');}};
- const response=await app.fetch(new Request('https://biner.my.id/mou/00000000-0000-4000-8000-000000000001'),{DB,BINER_LEGACY_FEATURES:'disabled'},{});
- assert.equal(response.status,410);
- assert.equal(await response.text(),'Halaman MOU telah dihentikan.');
+test('public MOU document routes stay retired before D1 access',async()=>{
+  const DB={prepare(){throw new Error('Retired public MOU route must not access D1');}};
+  const response=await app.fetch(new Request('https://biner.my.id/mou/'+id),{DB,BINER_LEGACY_FEATURES:'enabled'},{});
+  assert.equal(response.status,410);
+  assert.equal(await response.text(),'Halaman MOU telah dihentikan.');
 });

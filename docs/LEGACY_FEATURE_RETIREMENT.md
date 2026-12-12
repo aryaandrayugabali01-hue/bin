@@ -8,11 +8,7 @@
 
 BINER's active product direction is a closed-loop Koin game. The old wallet, IDR deposit/withdrawal, exchange, Dipay QRIS, Long/Short trading, settlement, and investment-MOU features are not part of the active Member v1.1 runtime.
 
-The retirement guard is controlled by the existing Worker variable:
-
-`BINER_LEGACY_FEATURES=disabled`
-
-Unless the variable is explicitly set to `enabled`, retired endpoints return HTTP `410` with error code `LEGACY_FEATURE_DISABLED` before accessing D1. Production is explicitly configured as `disabled`; unset is also fail-closed.
+The retirement guard is unconditional in `src/index.js`. Retired endpoints always return HTTP `410` with error code `LEGACY_FEATURE_DISABLED` before accessing D1, even when a request environment contains `BINER_LEGACY_FEATURES=enabled`. The application-level variable has been removed from Wrangler configuration. No environment value can reactivate the legacy routes.
 
 ## Retired API groups
 
@@ -47,7 +43,7 @@ A config response is not evidence that a feature is implemented. Keep Gate 0 at 
 
 No production D1 migration, deletion, wallet-ledger rewrite, or user-data mutation is part of this retirement. Existing historical rows and the 22 already-applied legacy migrations remain in place. New registrations no longer create the legacy six-asset wallet rows.
 
-Legacy handlers, helpers, migration files, and old historical data are not all physically deleted in this change. Their API paths are blocked at the runtime boundary while dependent callers and retention requirements are reconciled. Do not restore these routes by changing the flag alone; reactivation requires a documented product decision and regression review.
+Legacy handlers and some helpers still remain physically in `src/index.js` and `src/ui.js` behind the unconditional route gate; this is runtime retirement, not a claim that every historical line has been deleted. Their dependency-aware physical removal remains a separate cleanup unit. Historical migration files and production data are retained. Reintroducing a legacy route would require a code change and regression review; an environment variable cannot do it.
 
 ## Release verification
 
@@ -55,7 +51,7 @@ Legacy handlers, helpers, migration files, and old historical data are not all p
 - GitHub Actions PR run #648 and latest main push/deploy run #651 completed successfully.
 - `npm run source:pack`, `npm run check`, and `npm test` passed. Final test suite: 359 passed, 0 failed.
 - Existing Worker `biner` deployed version `d2e174cf-23b4-49d8-8257-05aa479f3b4e`, deployment `96443d16-9e2f-4594-a7cd-ea3ccfa27849`, at 100% traffic.
-- Deployment log confirms D1 `biner-db` is still bound as `DB` and `BINER_LEGACY_FEATURES="disabled"`.
+- Deployment log confirms D1 `biner-db` remains bound as `DB`; the legacy gate is enforced in source and no application toggle is required.
 - CI tests verify retired APIs and public MOU return 410 before D1 access. Direct external HTTP probe from this tool environment could not be completed, so do not claim a separate browser-level live smoke test.
 - Historical D1 data and 22 applied legacy migrations were retained; no remote D1 migration or production data mutation occurred.
 
