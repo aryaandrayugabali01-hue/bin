@@ -1745,3 +1745,14 @@ All changes above are documentation-only under `docs/gate0/**` on `audit/gate0-v
 - **Blockers:** Owner bootstrap, external consumer ownership, public historical pixel-diff reference, operation-specific idempotency recovery, remote D1 restore rehearsal and Worker rollback rehearsal remain unresolved.
 - **Next task:** G0-RECOVERY-022 — inspect Cloudflare-supported D1 point-in-time restore and Worker version rollback procedures; define a non-production rehearsal path without mutating production. Continue to treat operation-specific idempotency reconciliation as a separate critical acceptance.
 - **Change statement:** public/auth pages NO; production Worker NO; production D1 schema/data NO; balances NO; ledger NO; rounds NO; settlements NO; users/sessions NO; secrets NO.
+
+
+## Run 21 supplemental — D1 Time Travel and Worker rollback metadata — 2026-12-12T03:28:34.015Z (2026-12-12T10:28:34.018+07:00 Asia/Jakarta)
+
+- **Task ID:** G0-RECOVERY-021.
+- **Files:** `docs/gate0/QA_RELEASE_BASELINE.md`, `docs/gate0/GATE0_DECISION.md`, `docs/gate0/RUN_PROGRESS.md`.
+- **Read-only checks:** Cloudflare D1 Time Travel current-bookmark GET; Worker deployments GET (66 records); Worker versions GET for v65 and v64; official Cloudflare D1 Time Travel restore and Worker rollback documentation.
+- **Result:** current D1 bookmark available; remote restore API is destructive/in-place and no D1 clone/fork is documented; v64 rollback candidate retained and metadata matches v65 script ETag/runtime/D1 binding; rollback itself not executed.
+- **Acceptance:** D1 bookmark capability PASS; local SQLite restore previously PASS; remote D1 restore rehearsal remains BELUM DIKETAHUI/blocked by no safe existing remote QA target; Worker rollback target metadata PASS; rollback drill BELUM DIKETAHUI.
+- **Production change statement:** no D1 restore, no Worker rollback, no deploy, no production schema/data changes, no secret reads/changes, no balance/ledger/round/user mutation.
+- **Next task:** G0-RECOVERY-022 — enumerate each idempotent operation and its side-effect boundary (local atomic D1 versus external provider callback), then define safe reconciliation behavior and tests on isolated synthetic data. Verify whether an existing QA D1 already exists before concluding remote restore rehearsal is unavailable.
