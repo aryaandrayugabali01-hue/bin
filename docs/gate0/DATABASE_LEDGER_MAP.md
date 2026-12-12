@@ -653,3 +653,11 @@ Evidence: [D1 Backup/Restore and Worker Rollback Audit](evidence/backup-rollback
 - Account subscription/billing profile requests returned 403 Authentication error; Time Travel retention plan (7-day Free vs 30-day Paid) remains BELUM DIKETAHUI.
 - Candidate CI #553 local export/restore passed: 22 migrations, 19 tables, 0 FK violations. This is not a production restore test.
 - No production D1 restore/export was run. No database writes or schema changes occurred.
+
+
+## Run 35 previous Worker/schema compatibility
+
+- Cloudflare previous v64 version `921bb7a3-0e26-43e5-8f6b-85911d1364c7` maps to successful GitHub deploy run #319 / source commit `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`.
+- Active v65 version `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5` maps to successful deploy run #432 / source commit `e11a6a5e5370b452828a695d638af722f05c9adf`.
+- Source compare between v64 and v65 changed documentation only; no application source, migration, Wrangler config or package changes. Both commits contain the same 22 migrations, and current production D1 has 22 applied migrations.
+- Repository-level v64 rollback compatibility is therefore VERIFIED for the current 22-migration set. Historical production schema at each deployment and manual schema drift remain BELUM DIKETAHUI.
