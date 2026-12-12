@@ -205,3 +205,15 @@ Candidate source: branch work/gate0-koin-engine-2026-12-11, src/ui.js blob 7ede3
 - Source-level route risk remains: `memberNavigate` accepts arbitrary page names and `memberBack` still contains legacy fallbacks for `transactions`, `deposit`, `withdraw`, `exchange` and `legacy-trade` (`src/ui.js:4656–4673`). The current Koin drawer does not link to these pages, but route reachability through every retained control/deep-link path is **BELUM DIKETAHUI** and needs a route allowlist/regression test before the old views can be considered unreachable.
 - The preview confirmation is currently disabled via `canStart=false` and no round POST is sent, which is consistent with the current Gate 0 fail-closed state. The modal contains generic policy/market copy, not the exact mandatory disclosure from README line 179; the candidate UI test suite does not assert the exact string. Add exact disclosure and route-isolation assertions before UI acceptance.
 - The separate `stage` modal is an asset picker; the `preview` modal contains the confirm action. This source shape alone does not prove the final one-sheet interaction visually, so the required same-sheet behavior remains subject to interaction/browser QA.
+
+
+## Run 44 — current main source and 23-artboard parity — 2026-12-12T15:12:13.357+07:00
+
+The full current-source route/state matrix is recorded in docs/gate0/evidence/frontend-koin-artboard-map-20261212.md.
+
+- Nine main artboards have route/view entries: home, arena, contracts, results, profit, sim-wallet, profile, messages, help.
+- Shared bottom navigation is four tabs (home/results/arena/profile); drawer exposes all nine; secondary pages use back/title context.
+- Current Koin screens are visual scaffolding. refresh() still calls legacy wallet/transaction/trading/notification/auth/market APIs, while the Koin view functions have no Koin API hooks. src/index.js contains no Koin or Winrate endpoint.
+- 14 derived states: drawer/logout present; asset picker, preview, profile subpage and empty states partial; round confirmation, processing, active/completed round, log detail, Koin-history detail and notification detail absent; Top Up placeholder absent.
+- Admin Winrate prototype is not equivalent to the final three screens: Global is UI-local; Per User is absent; Audit Log is generic/sample; no policy API or persistence.
+- Existing member-koin-ui.test.mjs: 10 tests. Candidate PR #40 CI #555: 412/412 overall PASS. No code changes made.
