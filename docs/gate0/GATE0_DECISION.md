@@ -1713,7 +1713,7 @@ The payment callback remains present in current main. It has no evidence of succ
 | 1 | Baseline identity | Exact ZIP SHA/64-of-64 manifest verified; main `1f05f2d08072441ac14f5890cfcab4c39efcd66b`; Worker `biner` v65 / deployment `96b26110-9432-4d9d-915b-2e7193fd9c54` at 100%; domain `biner.my.id`; D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`; read-only/QA mode | PASS | None for identity; no secret values read |
 | 2 | Public baseline | Fresh 38-route Browser Run 2026-12-12 18:26 WIB: 37 HTTP 200, one expected invalid-MOU 404, zero navigation errors; 38 response SHA-256 values recorded; fresh 390×844 screenshot SHA-256 635e9c2f5a24c61259b4fe71441ce8e2584fa81343d5fc88b6c8492f57686a3c | PARTIAL | No approved historical release screenshot reference; numeric pixel diff/SSIM for this capture not run; historical comparison remains BELUM DIKETAHUI |
 | 3 | Frontend map | All 9 artboards mapped to current `memberKoin*View` functions; 4-tab nav mapped; UI-only tests and legacy route entry points documented | PARTIAL | 14 derived states and 3 Admin Winrate screens not fully functional; data hooks/loading/error/reconnect and responsive 360/390/430/desktop acceptance incomplete; legacy deep-link reachability remains BELUM DIKETAHUI |
-| 4 | Worker/API inventory | Current legacy routes, Admin/Owner consumers, same-origin UI calls, callback and telemetry mapped; Member candidate PR #41 CI #566 PASS; no Koin round/Winrate APIs in main | PARTIAL | External private/no-Origin consumers beyond the seven-day sample BELUM DIKETAHUI; legacy Admin/Owner economic-asset controls remain in source; candidate PRs unmerged |
+| 4 | Worker/API inventory | Current legacy routes/consumers and seven-day telemetry mapped; 14/14 source security assertions PASS; candidate PR #42 adds a 700 KiB streaming cap to public MOU signing and CI #570 passes; no Koin round/Winrate APIs in main | PARTIAL | Auth/control-login bodies remain unbounded; no explicit CSRF/Origin checks; no general per-route rate limits; method handling is inconsistent; private/no-Origin consumers BELUM DIKETAHUI; PR #42 is draft/unmerged |
 | 5 | DB/ledger | 19 application tables, 22 applied migrations; wallets 18, ledger 0, deposits/withdrawals/positions 0; no Koin/Coin/round/policy/outcome tables; Time Travel bookmark exists; SELECT-only reads | PARTIAL | Koin balance/ledger/round semantics absent; production restore/retention not verified; `rowsWritten=0`, `changed_db=false` |
 | 6 | Outcome/Admin Winrate | Current main backend scan has no Winrate/BATCH_QUOTA/policy snapshot/MENANG/KALAH/Koin outcome code; Admin Winrate UI is disabled local prototype; no dedicated Koin outcome tests | ABSENT | Global/Per User, probability/batch, immutable snapshot, pause precedence, server outcome, idempotent Koin settlement and recovery are not implemented |
 | 7 | Market reference | Legacy Kraken/Binance/CoinGecko feed mapped; GOLD is PAXG proxy; EUR/USD and 30m absent; Koin UI uses static placeholders and no market API | PARTIAL | Exact Koin reference feed and UI freshness/error states not integrated; legacy market must remain separate from Koin outcome |
@@ -1777,4 +1777,19 @@ The payment callback remains present in current main. It has no evidence of succ
 
 **Overall Gate 0 remains NO-GO.** No functional Koin round, outcome, balance, ledger, provisioning, schema migration, public/auth change or production release may begin until all critical checklist rows are evidenced and the decision matrix is GO.
 
-**Next exact task:** G0-API-CSRF-BODY-SECURITY-062 — map every state-changing route's CSRF/origin protections, request body size limits, method handling and per-route rate limits; add synthetic tests only on a non-production candidate if a concrete vulnerability is reproduced.
+**Next exact task:** G0-API-AUTH-BODY-LIMIT-063 — inspect auth/control-login request payload contracts, apply route-specific body ceilings on a candidate branch, add runtime regression tests, and validate through PR CI.
+
+
+## Run 62 — API request security controls and candidate body-limit remediation — 2026-12-12T21:33:30+07:00
+
+| API security area | Current-main evidence | Candidate/result | Status |
+|---|---|---|---|
+| CSRF/origin | No explicit Origin, Referer, CSRF token or Sec-Fetch-Site checks; User/Admin cookies SameSite=Lax, Owner Strict | No CSRF exploit reproduced; consumer/same-site subdomain behavior remains unknown | PARTIAL |
+| Request body | Generic `readJson` buffers without a byte ceiling; MOU field cap occurs after parse | PR #42 adds a 700 KiB streaming limit only to public MOU sign; four runtime tests; CI #570 PASS | PARTIAL |
+| Method handling | No OPTIONS handler/common 405 dispatcher; only Dipay callback explicitly returns 405 | No production change | PARTIAL |
+| Rate limits | Auth 8 failures/900s; trade-open 30/User/60s; no general API route limits | No production/edge rule change | PARTIAL / HIGH RISK |
+| Consumer ownership | Seven-day telemetry and same-origin UI mapped | Private/no-Origin/server-to-server callers still BELUM DIKETAHUI | PARTIAL |
+
+**Gate 0 decision remains NO-GO.** PR #42 is a non-production draft candidate and has not been merged or deployed. Main remains `1f05f2d08072441ac14f5890cfcab4c39efcd66b`; Worker v65 remains at 100%; D1 read-only inventory returned 19 application tables plus internal `_cf_KV`, `rowsWritten=0`, `changed_db=false`. No production resources or data changed.
+
+**Next exact task:** `G0-API-AUTH-BODY-LIMIT-063` — inspect auth/control-login request payload contracts, apply route-specific body ceilings on a candidate branch, add runtime regression tests, and validate through PR CI.
