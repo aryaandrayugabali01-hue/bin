@@ -1978,3 +1978,12 @@ All commits above are documentation-only on `audit/gate0-v11`; no source, tests,
 - CI #549 / run `48947476303` completed SUCCESS: `npm run check && npm test`, 402/402 passed. The local D1 migration/export/restore steps passed: 22 migrations, 19 tables, 0 FK violations. Production deploy job skipped.
 - CI #548 failure was traced to test formatting and an outdated source assertion; commits `61b8b5cd2977863f3db093755dd8367b5fbc554f` and `a74028abc0ac5c664aad0a709fb52a2dc8f286a1` corrected them.
 - Source fixes remain candidate-only; main, Worker and production D1 are unchanged. Gate 0 remains NO-GO because live Owner readiness, remaining privileged target runtime coverage, public paired visual baseline, full external consumer/CORS contract and remote rollback/restore remain unresolved.
+
+
+### Run 26 final infrastructure and branch verification — 2026-12-12T14:34:00+07:00
+
+- Worker settings read returned binding names/types only: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `DB` -> D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. No Owner bootstrap/credential binding names were present; secret values were not read.
+- Deployment detail confirms Worker `biner` deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`, version `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5`, percentage strategy 100%.
+- Fresh D1 SELECT-only snapshot: 58 schema objects, 19 application tables + internal `_cf_KV`, 22 migrations, owner_guard 0, active Owner 0, active Admin 1, active Member 3; all query metadata `rowsWritten=0`, `changed_db=false`.
+- GitHub compare main...audit/gate0-v11: diverged, 622 commits ahead / 2 behind; all 49 changed paths are under `docs/gate0/**`. No source/auth/public asset path is changed on the audit branch.
+- Candidate PR #40 remains open/draft/unmerged at `a74028abc0ac5c664aad0a709fb52a2dc8f286a1`; CI #549 passed 402/402 and local D1 export/restore. Candidate production deploy job skipped.
