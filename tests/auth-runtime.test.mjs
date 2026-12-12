@@ -23,6 +23,7 @@ class FakeD1 {
     this.audit = [];
     this.authAttempts = new Map();
     this.ownerGuard = null;
+    this.ownerBootstrapAudit = false;
   }
 
   prepare(sql) {
@@ -180,7 +181,7 @@ class FakeD1 {
       } else if (sql.startsWith('INSERT INTO audit_logs')) {
         if (sql.includes('WHERE changes()=1')) {
           const user = this.users.find(row => row.id === args[4] && row.role === 'owner' && row.status === 'ACTIVE');
-          if (lastChanges === 1 && user && this.ownerGuard === args[5]) { this.audit.push(args); lastChanges = 1; }
+          if (lastChanges === 1 && user && this.ownerGuard === args[5]) { this.audit.push(args); if (sql.includes("'OWNER_BOOTSTRAPPED'")) this.ownerBootstrapAudit = true; lastChanges = 1; }
           else lastChanges = 0;
         } else { this.audit.push(args); lastChanges = 1; }
       } else {
@@ -378,7 +379,8 @@ test('Owner bootstrap promotes only the first synthetic QA user and creates an O
   assert.equal(DB.ownerGuard, firstUserId);
   assert.equal(DB.users[0].role, 'owner');
   assert.equal(DB.sessions.length, 2);
-  assert.ok(DB.audit.some(args => args[1] === firstUserId && args[2] === 'OWNER_BOOTSTRAPPED'));
+  assert.equal(DB.ownerBootstrapAudit, true);
+  assert.ok(DB.audit.some(args => args[1] === firstUserId));
 
   const secondRegistration = await app.fetch(request('/api/auth/register', {
     phone:'081234567891', password:'BinerTest!2026'
