@@ -961,3 +961,11 @@ PR #40 remains draft/open/unmerged, base main 1f05f2d08072441ac14f5890cfcab4c39e
 - No Koin create-round, active-round, history, result/settlement, balance/ledger/reservation, effective-Winrate, policy write/version, batch or recovery route exists on current production main.
 - External HTTP caller identity and full request ownership remain BELUM DIKETAHUI. The latest aggregate telemetry and repository search do not identify every private/unindexed consumer.
 - No application POST was issued. This run used source reads and the existing CI result only.
+
+## Run 18 — Admin target-role and bootstrap route source recheck — 2026-12-12T07:25:01+07:00
+
+- Current-main source blob `src/index.js` remains `3404333204784e93bfa5aaba4bcc00dd12041dae`.
+- `/api/owner/bootstrap`: current-main session selector chooses `biner_owner_session` for every `/api/owner/*` route. The bootstrap handler then runs after `requireUser`, although the bootstrap caller must be an authenticated Member using `biner_session`. The current-main route therefore rejects the intended Member before bootstrap logic executes. PR #40 narrows the Member-cookie exception to the exact bootstrap route and issues a separate Owner cookie after promotion.
+- `POST /api/admin/wallet/adjust`: current main derives the Admin actor from the Admin session but accepts body `userId` as the target and does not verify the target role before applying wallet/ledger changes. PR #40 adds a target lookup and repeats the `role='user'` predicate inside the atomic wallet UPDATE to prevent Admin/Owner targets and lookup-to-write role races.
+- Candidate tests on PR #40 cover bootstrap session/role/key/guard/rollback paths and Admin/Owner target rejection, Member success and role-race rejection. CI #534 passed 396/396; PR remains draft/unmerged and production main/Worker retain the defects.
+- Complete response-schema, rate-limit/retry and external-consumer attribution remains incomplete; do not infer external callers from same-origin UI or aggregate telemetry alone.
