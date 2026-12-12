@@ -958,3 +958,14 @@ This is candidate-branch CI evidence only. It does not close the production API 
 - Run #569 was cancelled after the candidate's first commit was corrected; final candidate head is the commit tested by run #570.
 - PR #42 remains draft/open/unmerged. No production Worker, D1, zone setting, public HTML, auth page, balance, ledger, round, settlement, user or session was changed.
 - Gate 0 API security remains PARTIAL: auth/control-login body limits, general per-route rate limits, consistent method handling and explicit CSRF/origin policy remain open. See `evidence/api-csrf-body-method-rate-limit-20261212.md`.
+
+
+### PR #42 expanded request-body limits — final candidate validation (2026-12-12T21:37:20+07:00)
+
+- Candidate head: `c41341bcbc690658600300ec164e3048c76d086d`.
+- Body ceilings: 2.5 MiB default for all JSON route parsing, 8 KiB for User register/login, 8 KiB for Admin/Owner control login, and 700 KiB for public MOU signing.
+- Regression tests: 10 new runtime cases across the two candidate test files.
+- CI run #573 / `48986423144`: SUCCESS. `npm run check` PASS; `npm test` 380/380 PASS; production deploy job SKIPPED.
+- CI run #572 / `48986311915`: initial expanded run failed 3 isolated control-login VM tests because the extracted helper did not include the new constant. The call site was changed to literal `8 * 1024`; no test was removed or weakened. Run #573 then passed.
+- PR #42 remains draft/open/unmerged. No production Worker deployment or D1 change.
+- Remaining API release risks: no explicit CSRF/origin middleware, no general per-route rate limits, inconsistent 405/OPTIONS handling, and private/no-Origin consumers still BELUM DIKETAHUI.
