@@ -1942,3 +1942,15 @@ All commits above are documentation-only on `audit/gate0-v11`; no source, tests,
 - **Change boundary:** audit docs/evidence only. No src/tests/main/public/auth, Worker, D1, balances, ledger, rounds, settlements, users, sessions or secrets changed.
 - **Gate 0:** auth/ownership remains NO-GO.
 - **Next exact task:** G0-AUTH-ISOLATION-029 — close the authorized-role target-resource matrix using isolated synthetic fixtures for every Admin/Owner ID-bearing route; add candidate regression tests only if a reproducible defect is found. Then verify production Owner provisioning authority and continue public visual/rollback blockers.
+
+
+## Run 25 supplemental — isolation coverage commit manifest (2026-12-12T13:37:00+07:00)
+
+- New evidence file commit: f347178c781b63b36d5ae37e58fcc995dbe85d51.
+- AUTH_ISOLATION_AUDIT coverage commit: 5ab1979968f3c9721799bc0424800a1b305b5d6c.
+- QA_RELEASE_BASELINE coverage commit: 51d5589277eb530614a2926885fda674dc30fa07.
+- GATE0_DECISION coverage commit: d1345595bbd1528659aba0baa5de92829f9501e7.
+- RUN_PROGRESS task entry commit: f3603f51179a2dedc4fb11e4494862642a73861c.
+- Evidence index commit: 74166593833394682f44ce0c8717490dc4459936.
+- Candidate CI #534 remains SUCCESS 396/396; this run performed test-source inspection only, not a local test rerun.
+- No source, test, public/auth page, main, Worker, D1, account, role, session, balance, ledger, round, settlement or secret changed.
