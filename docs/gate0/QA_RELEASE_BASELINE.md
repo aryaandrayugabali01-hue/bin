@@ -705,3 +705,13 @@ The CI script restored the exported SQL into an isolated in-memory SQLite databa
 - Local restore evidence is 19 application/migration tables, 22 migration rows and 0 foreign-key violations. It does not prove remote Cloudflare D1 restore or a production recovery drill.
 - Worker version 65 is still at 100% traffic. The prior D1 Time Travel bookmark is evidence of bookmark availability only; no restore was invoked. Worker rollback and remote D1 restore drills remain BELUM DIKETAHUI.
 - No production deployment, D1 migration, restore, secret mutation, user provisioning or application data change occurred in this run.
+
+## Run 18 — candidate CI and local D1 recovery verification — 2026-12-12T07:25:01+07:00
+
+- PR #40 candidate head `daddc68a97825d872f3eed6a74a0cb451fd888f6`, base `main` at `1f05f2d08072441ac14f5890cfcab4c39efcd66b), remains draft/open/unmerged.
+- GitHub Actions run #534 (ID `48879634418`), validation job `150317484853`, completed successfully. Steps passed: source pack, dependency install, apply existing migrations to isolated local D1, export local D1, restore export into isolated SQLite, `npm run check`, and `npm test`. Test summary: 396 tests, 396 passed, 0 failed, 0 skipped.
+- Local restore assertion: 19 tables including migration metadata, 22 migration records, and 0 foreign-key violations. This verifies the local migration/export/restore path only; it does not verify Cloudflare remote D1 restore or production restore permissions.
+- Existing Worker production deploy job `150317812113` completed as SKIPPED for the PR event. No Worker deployment was performed.
+- Current `package.json` declares `source:pack`, `check`, `test`, `db:local`, `db:remote`, `dev`, and `deploy`. `check` is Node syntax checking for `src/index.js` and `src/ui.js`; `test` runs `node --test tests/*.test.mjs`. No separate build, lint, or typecheck script is declared.
+- Cloudflare confirms the current Worker version/traffic and prior version metadata, but no Worker rollback drill was executed. D1 Time Travel/export API capability and the successful local SQLite restore do not prove a remote D1 restore drill. Remote D1 restore and production rollback remain BELUM DIKETAHUI.
+- Production public/auth/member runtime smoke and authenticated responsive screenshot matrix remain incomplete. No production deployment, D1 write/migration/restore, secret mutation, provisioning, balance/ledger/round/settlement mutation occurred.
