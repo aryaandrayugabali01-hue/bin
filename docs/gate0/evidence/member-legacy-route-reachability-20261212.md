@@ -66,3 +66,11 @@ PR #41 is draft and unmerged. GitHub Actions Biner CI run #556 was **in progress
 **Decision:** direct Member API exposure is a confirmed critical mismatch with the non-cash Koin scope. The candidate fix is ready for CI validation, not production. Overall Gate 0 remains **NO-GO**.
 
 **Production impact:** none. No public/auth page, main source, Worker, D1, balance, ledger, round, settlement, user, session, secret or deployment changed.
+
+
+## Validation addendum — 2026-12-12T15:37:05+07:00
+
+- The first candidate implementation run exposed a duplicate declaration and an overly broad source replacement; the auth/public renderers were restored and the UI diff narrowed to Member-only functions.
+- The next run exposed one disclosure-string assertion mismatch; the notice now explicitly repeats each non-cash prohibition.
+- Final candidate head `f82516c6fade3c0f99d3bb12514dc0b16cdfc537` passed Biner CI #566: `npm run check` PASS; `npm test` PASS 348/348, 0 failed, 0 skipped.
+- PR #41 remains open/unmerged. External consumers remain BELUM DIKETAHUI. No production changes.
