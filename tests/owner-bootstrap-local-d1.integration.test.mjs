@@ -116,13 +116,12 @@ test('Owner bootstrap batch is atomic and issues a distinct Owner session agains
   let triggerCreated = false;
 
   try {
-    const existingVars = originalDevVars ? originalDevVars.replace(/\\s*$/, '') : '';
-    const safeVars = existingVars.split(/\\r?\\n/).filter(line =>
+    const safeVars = (originalDevVars || '').split('\n').filter(line =>
       line && !line.startsWith('BINER_BOOTSTRAP_KEY=') &&
       !line.startsWith('OWNER_USERNAME=') && !line.startsWith('OWNER_PASSWORD=')
     );
     safeVars.push(`BINER_BOOTSTRAP_KEY=${bootstrapKey}`);
-    await writeFile(devVarsPath, `${safeVars.join('\\n')}\\n`, { mode: 0o600 });
+    await writeFile(devVarsPath, `${safeVars.join('\n')}\n`, { mode: 0o600 });
 
     const guardBefore = queryRows('SELECT COUNT(*) AS count FROM owner_guard');
     assert.equal(Number(guardBefore[0]?.count), 0, 'local D1 must start without an Owner guard');
