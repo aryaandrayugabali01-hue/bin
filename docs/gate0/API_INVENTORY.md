@@ -1176,3 +1176,11 @@ Evidence: [API Rate Limit, Retry, Idempotency and Error Contract Audit](evidence
 - Idempotency helper scope and replay/error behavior is mapped in Run 20/22 and the new evidence. Abrupt interruption can strand PROCESSING; Dipay create has an external-side-effect crash window.
 - Error envelope is `{ok:false,error:{code,message}}`; many validation errors use default BAD_REQUEST; unsupported methods have no consistent 405 contract.
 - Tests: trade 31st-request limit, auth flow, caught D1 batch failure, Dipay HMAC, and CORS preflight exist; threshold expiry, Retry-After, abrupt interruption and provider reconciliation remain untested.
+
+
+## Run 45 — Winrate/Koin API inventory confirmation — 2026-12-12T15:13:09.306+07:00
+
+- Full current main src/index.js scan: no active Koin, Winrate, BATCH_QUOTA, policy_snapshot or round_outcome route/symbol.
+- Current Admin UI calls only legacy /api/admin/overview, deposits, withdrawals, users, positions, trades, accounts, invites and MOU endpoints. No Admin Winrate policy API.
+- Production D1 policy table filter returned only legacy ledger; no Koin, Winrate, round, policy, batch or outcome table.
+- Detailed evidence: docs/gate0/evidence/admin-winrate-ui-parity-20261212.md.
