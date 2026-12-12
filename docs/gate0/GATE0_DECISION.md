@@ -1513,3 +1513,11 @@ NaNNaN
 - This rules out a per-request nonce for the sampled routes but does not explain the previous-day HTML hash differences. /api/market has a fresh updatedAt value and is clearly time-dependent.
 - Content extraction quick-action attempt was rate-limited (HTTP 429, Retry-After 10 seconds). No content result inferred.
 - Precise HTML drift cause and deployed source ownership remain BELUM DIKETAHUI. Public baseline remains PARTIAL/NO-GO.
+
+
+## Run 43 public source ownership decision
+
+- Worker source ownership is verified: wrangler.jsonc main is src/index.js; public routes return APP_HTML from src/ui.js; legal aliases render src/legal-pages.js using src/public-shell.js.
+- Last source commits for these files predate active Worker v65 creation. Current HTML includes a Cloudflare Insights beacon not present in application source; this likely affects response hashes, but exact historical 367-byte delta is not proven.
+- Current route reachability, static asset hashes, same-viewport current-state visual stability, and source ownership are evidenced. Approved historical release reference and exact old/new binary diff remain BELUM DIKETAHUI.
+- Public baseline remains PARTIAL/NO-GO; no frozen public page was changed.
