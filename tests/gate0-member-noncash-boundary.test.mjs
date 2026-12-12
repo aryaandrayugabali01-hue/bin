@@ -98,9 +98,9 @@ test('Koin Member route navigation has an explicit allowlist and cannot restore 
   const navigate = ui.slice(ui.indexOf('function memberNavigate('), ui.indexOf('function memberBack('));
   assert.match(navigate, /KOIN_MEMBER_ALLOWED_ROUTES\.includes\(route\)/);
   const back = ui.slice(ui.indexOf('function memberBack('), ui.indexOf('function memberNavTarget('));
-  assert.match(back, /safeTarget=isKoinMember&&!KOIN_MEMBER_ALLOWED_ROUTES\.includes\(target\)\?'home':target/);
+  assert.match(back, /safeTarget=isKoinMember\?\(target==='account-settings'\?'profile':KOIN_MEMBER_ALLOWED_ROUTES\.includes\(target\)\?target:'profile'\):target/);
   assert.doesNotMatch(back, /transactions:'profile',deposit:'profile',withdraw:'profile',exchange:'profile'/);
-  assert.match(ui, /if\(userArea&&!KOIN_MEMBER_ALLOWED_ROUTES\.includes\(state\.page\)\)state\.page='home'/);
+  assert.match(ui, /if\(userArea&&!KOIN_MEMBER_ALLOWED_ROUTES\.includes\(state\.page\)\)state\.page='profile'/);
 });
 
 test('Koin Member refresh loads identity and notifications only, not legacy financial feeds', async () => {
