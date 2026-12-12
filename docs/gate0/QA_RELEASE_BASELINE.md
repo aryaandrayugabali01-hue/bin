@@ -740,3 +740,21 @@ The CI script restored the exported SQL into an isolated in-memory SQLite databa
 - Assertions passed: abrupt interruption after ticket insert produces `409 IDEMPOTENCY_IN_PROGRESS`; schema has no lease/expiry/recovery columns; caught batch failure deletes the PROCESSING ticket and permits retry; successful atomic wallet/ledger/COMPLETED batch replays as `200 REPLAYED`.
 - This is a focused SQL/control-flow reproduction, not a live Worker crash injection. It proves the stranded-key state is reachable under process interruption, not that any current production row is stranded. Production idempotency row count is 0.
 - Recovery acceptance remains open: reconcile each operation against its durable DB/provider side effect before clearing or replaying a PROCESSING ticket. No automatic retry or deletion is approved.
+
+
+## Run 21 supplemental — Cloudflare recovery API and rollback-target inspection — 2026-12-12T03:28:34.015Z (2026-12-12T10:28:34.018+07:00 Asia/Jakarta)
+
+### D1 Time Travel capability
+- Read-only Cloudflare API `GET /accounts/{account_id}/d1/database/{database_id}/time_travel/bookmark` succeeded for existing `biner-db`; a current bookmark is available. The bookmark token is intentionally not copied into this public repository audit document.
+- Official Cloudflare documentation identifies D1 Time Travel restore as an in-place destructive operation: it overwrites the selected database state and cancels in-flight queries/transactions. The documented restore endpoint is `POST .../time_travel/restore` and requires D1 Write permission. Cloudflare documentation states that D1 Time Travel does not yet clone/fork a database to a new copy. References: https://developers.cloudflare.com/d1/reference/time-travel/ and https://developers.cloudflare.com/api/d1/time-travel/methods/restore/.
+- Therefore a remote restore rehearsal against the only existing production `biner-db` cannot be performed within Gate 0's no-production-mutation boundary. The previously verified local D1 export-to-isolated-SQLite restore remains the only completed restore exercise; it is not equivalent to a remote D1 restore drill. Remote D1 restore acceptance remains BELUM DIKETAHUI.
+
+### Worker rollback target metadata
+- Read-only Cloudflare API listed 66 existing Worker deployments and returned versions 65 and 64. Current deployment `96b26110-9432-4d9d-915b-2e7193fd9c54` uses v65 `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5`; immediately prior deployment `37de8b00-b381-4313-b99f-d1671c47bffd` uses v64 `921bb7a3-0e26-43e5-8f6b-85911d1364c7`.
+- Version metadata for v65 and v64 is readable. Both expose the same script ETag `a7414c3cfc8f686765dab1b13c3720d3058d49d7ebd73688f9e5ef102274dca7`, compatibility date `2026-11-16`, `nodejs_compat`, and the same D1 binding `DB` to UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`. Secret values were not requested or read.
+- Cloudflare's official rollback documentation says a rollback creates a new deployment routing 100% of traffic to the selected version; connected resources are not changed, and compatibility/data-shape differences can still cause errors. It also documents the 100 most recently published version limit and possible rollback restrictions when bound resources changed. Reference: https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/.
+- A previous version is therefore present as a rollback candidate and its D1 binding matches current metadata. This is metadata-level readiness only; no rollback/deployment was executed, so rollback rehearsal and live post-rollback smoke remain BELUM DIKETAHUI.
+
+### Safety/result
+- All Cloudflare calls in this supplement were GET-only. No D1 restore POST, Worker deployment/rollback POST, secret operation, resource mutation or production write was issued.
+- Gate 0 recovery acceptance remains partial: local restore PASS; current Time Travel bookmark availability PASS; remote restore rehearsal NO-GO under the current production-safety boundary; rollback target metadata PASS; rollback execution/verification BELUM DIKETAHUI.
