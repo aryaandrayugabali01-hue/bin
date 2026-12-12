@@ -1096,3 +1096,17 @@ Legacy alias: `/api/trade/open` is normalized to `/api/trading/open`. `POST /api
 - Exact external API client identities and ownership remain **BELUM DIKETAHUI**. The available telemetry proves aggregate domain/API traffic and broad client families only; it cannot attribute a request to a named third-party application, authenticated user, or provider principal.
 - External-consumer mapping remains **PARTIAL / Gate 0 NO-GO**. Do not infer that no external callers exist from the absence of named service bindings, CORS headers, or repository search hits.
 - No code, deployment, public/auth page, Worker, D1, balance, ledger, round, settlement, user, or secret was changed.
+
+
+## Run 24 — public callback contract matrix — 2026-12-12T12:27:15+07:00 (Asia/Jakarta)
+
+**Evidence file:** `docs/gate0/evidence/public-callback-contracts-20261212.md`.  
+**Source baseline:** main `1f05f2d08072441ac14f5890cfcab4c39efcd66b`; Worker source blob `3404333204784e93bfa5aaba4bcc00dd12041dae`.
+
+- **Google OAuth:** GET start and callback routes are mapped. State, nonce, PKCE S256, HttpOnly/Secure/SameSite=Lax cookies, RS256 signature and OIDC claim validation are source-verified. First-time callback provisions a normal legacy User + auth identity + zero-value legacy wallet rows and hashed session in D1. Existing tests are mainly static assertions; a complete successful callback is not exercised. Exact live redirect/client configuration remains BELUM DIKETAHUI.
+- **Public MOU:** GET `/mou/{uuid}` and POST `/api/public/mous/{uuid}/sign` are no-session bearer-link routes; UUID is the only visible signing capability. Field/PNG validation, conditional pending-state UPDATE and audit event are source-verified. No separate token, Origin/CSRF validation or endpoint rate limiter was found. Existing MOU tests are static; dynamic success/concurrency coverage remains BELUM DIKETAHUI.
+- **Dipay:** POST callback authenticates the raw body using mode-specific HMAC-SHA256; paid-event identity and amount/mode fields are matched to the stored invoice, and settlement uses conditional state plus idempotent ledger batch. `event=test` acknowledges before signature verification but does not access D1. Active v65 key-name inventory last checked in Run 23 had no Dipay key bindings; no values were read. Positive signed settlement, replay and crash-recovery tests are absent. Provider identity for observed requests remains BELUM DIKETAHUI.
+- **Cross-cutting:** no explicit OPTIONS handler or CORS allow headers were found in the route source; aggregate edge telemetry showed 7 OPTIONS 403. No callback-specific rate limit was found for these three paths. External HTTP client ownership remains BELUM DIKETAHUI.
+- **Scope:** Dipay and MOU are legacy contracts, not Koin APIs. No legacy payment callback may be repurposed for closed-loop Koin.
+
+See the evidence file for route/method, auth proof, validation, response/error contract, source line ranges, existing test coverage and unresolved items. API inventory remains PARTIAL / Gate 0 NO-GO.
