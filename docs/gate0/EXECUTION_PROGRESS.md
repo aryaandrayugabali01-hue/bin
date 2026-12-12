@@ -164,3 +164,9 @@
 - Compared prior and current active-v65 Home screenshots at 390×844, DPR1, Chrome152. Major layout geometry is consistent; dynamic ticker/carousel differs.
 - Decoded image hashes: prior q25 `88f93018da25be4b9a1e8a32cd646d0c3ed1f9eb1b61011b455c5ef6729ee28a`; current q60 `2c9982b7ad0d7d9e6a385f6b4baa920b3195c63387726511c550ee7ab788b004`.
 - Manual visual review only; no pixel-diff/SSIM claim. Public route smoke evidence remains 38 URLs/22 assets; no new network pass. Public pages remain unchanged. Gate 0 remains NO-GO.
+
+
+## Run 24 — G0-PUBLIC-BASELINE-032 — 2026-12-12T14:41:00+07:00
+
+- Matching Home desktop screenshot metadata exists (Chrome152, 1440×1000, DPR1), but current binary retrieval returned 17,859 bytes versus 132,098 in manifest. No valid desktop diff or pixel metric was claimed.
+- Public baseline remains partial; public pages unchanged. Next: `G0-API-EXTERNAL-CONSUMERS-033`.
