@@ -1190,3 +1190,32 @@ Change boundary: audit branch evidence/docs only. Public/auth pages unchanged; p
 
 ### Change boundary
 This run changed only documentation under `docs/gate0/` on the existing audit branch. Public/auth pages, production Worker/version/traffic, production D1 schema/data, balances, ledger, rounds, settlements, users, sessions and secret values were unchanged. All production database statements were read-only.
+
+
+## Run 20 — consolidated Gate 0 decision — 2026-12-12T09:30:22+07:00
+
+| Critical area | Fresh evidence | Decision |
+|---|---|---|
+| Package / repo / Worker / D1 identity | Exact ZIP SHA + 64/64 manifest; main SHA; Worker v65/100%; D1 binding/UUID; current secret names only | PASS for identity |
+| Public baseline | Existing route/asset/screenshot evidence retained; no new paired historical screenshot comparison in this run; prior Browser Rendering rate-limit limitation remains | PARTIAL |
+| Frontend 9 screens / 14 states | Existing route/source map; runtime state, responsive 360/390/430/desktop and all-state acceptance still incomplete | PARTIAL |
+| API / roles / owner | Current-main route/method and guard pass completed; session owner binding confirmed; external callers and full response/error/retry schemas remain unknown; main Owner bootstrap and Admin target-role defects remain | NO-GO |
+| DB / ledger / provisioning | Fresh 18-app-table/22-migration snapshot; no Koin schema; allocation/provisioning, reservation and settlement semantics not implemented | NO-GO |
+| Auth / account isolation | PR #40 synthetic A/B and role tests pass 396/396; no production Owner identity/secret; Koin A/B resources absent | NO-GO |
+| Outcome / Admin Winrate | No Koin engine on main. PR #38 draft contains HYBRID_5M market-driven outcome, expiry-time policy selection, unsupported limits and money conversion assumptions | NO-GO |
+| Market reference | PR #38 candidate uses market tick/direction to decide 5m outcome; violates visual-only rule; exact visual feed mapping still incomplete | NO-GO |
+| QA / release / recovery | PR #40 and #38 CI pass on draft branches; local D1 restore only; remote D1 restore/Worker rollback not drilled; no fresh main local npm run | NO-GO |
+| Final decision | Multiple critical production and candidate-conformance facts remain unresolved | **NO-GO** |
+
+### Critical blockers reaffirmed
+1. Production Owner readiness is absent: no Owner secret names and no `owner_guard` row; current-main bootstrap path is unreachable by Member session. PR #40 fixes the code in a draft branch only.
+2. Current-main Admin wallet adjustment does not reject Admin/Owner target roles; PR #40 fixes this in a draft branch only.
+3. Production Koin schema/API/ledger/round/outcome are absent; no functional Koin work may start before this gate passes.
+4. PR #38 is not an acceptable implementation candidate as currently written: HYBRID_5M uses market direction for outcome, policy is selected at expiry instead of relying only on the accepted immutable snapshot, stake/duration constants are not authorized by the active ZIP, and PR description introduces a cash/asset conversion and manual provisioning assumptions absent from the ZIP.
+5. External HTTP consumer ownership, exact Cloudflare edge preflight rule, full per-route contract and operation-specific stale idempotency recovery remain BELUM DIKETAHUI.
+6. Public historical same-viewport visual comparison, remote D1 restore and Worker rollback drills remain incomplete.
+
+**Gate 0 remains NO-GO.** Continue only evidence closure and isolated QA. No production migration, provisioning, balance/ledger/round/outcome mutation or deployment is permitted by the current evidence.
+
+### Change boundary
+This run changed documentation only on `audit/gate0-v11`. Public/auth source, main, production Worker/version/traffic, production D1 schema/data, balances, ledger, rounds, settlements, users, sessions and secret values were unchanged. D1 reads were SELECT-only with `rows_written=0`; `changed_db=false`.
