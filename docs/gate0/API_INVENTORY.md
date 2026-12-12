@@ -1192,3 +1192,12 @@ Evidence: [API Rate Limit, Retry, Idempotency and Error Contract Audit](evidence
 - Open flow uses live 1m market data, USDT wallet margin/lock, leverage, idempotency and rate limit. Admin settlement accepts Admin-entered PnL and writes USDT wallet/ledger/position/audit.
 - These endpoints are legacy economic-asset trading APIs, not Koin round/outcome APIs. No Koin round lifecycle, policy snapshot or recovery route exists.
 - Evidence: docs/gate0/evidence/legacy-trade-ledger-lifecycle-20261212.md.
+
+
+## Run 48 — Member non-cash API boundary
+
+- Current main's generic API path resolves a Member `biner_session` and calls `requireUser()`, then permits legacy Member wallet/transaction/position reads and IDR deposit/withdrawal, Dipay invoice, exchange and asset-trade routes without a Koin scope guard.
+- Existing synthetic `deposit-runtime.test.mjs` proves a Member session can submit a deposit and receive HTTP 201; `trade-rate-limit-runtime.test.mjs` proves a Member session reaches the trade-open handler; exchange UI tests confirm the legacy form posts to `/api/exchange`.
+- User ownership is scoped to the authenticated `user.id`; this is a feature-boundary gap, not evidence of cross-user IDOR.
+- Candidate PR #41 adds a Member-only 410 guard and removes legacy financial feed loading from Koin Member refresh. It remains draft pending CI and external-consumer impact review.
+- Evidence: `evidence/member-legacy-route-reachability-20261212.md`. External consumers outside repo remain BELUM DIKETAHUI. Gate 0 remains NO-GO.
