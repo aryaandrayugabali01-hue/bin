@@ -186,7 +186,7 @@ test('Admin deposit approval mutates only the selected Member deposit and wallet
   assert.equal(sqlite.prepare('SELECT status FROM deposit_requests WHERE id=?').get(IDS.depositB).status,'APPROVED');
   assert.equal(sqlite.prepare('SELECT status FROM deposit_requests WHERE id=?').get(IDS.depositA).status,'PENDING');
   assert.equal(sqlite.prepare(`SELECT available_units FROM wallets WHERE user_id=? AND asset='USDT'`).get(IDS.memberB).available_units,450);
-  assert.equal(sqlite.prepare('SELECT available_units FROM wallets WHERE user_id=? AND asset='USDT'').get(IDS.memberA).available_units,100);
+  assert.equal(sqlite.prepare(`SELECT available_units FROM wallets WHERE user_id=? AND asset='USDT'`).get(IDS.memberA).available_units,100);
   assert.equal(sqlite.prepare('SELECT user_id,reference_id FROM ledger').get().user_id,IDS.memberB);
   assert.equal(sqlite.prepare('SELECT entity_id FROM audit_logs WHERE action=\'DEPOSIT_APPROVED\'').get().entity_id,IDS.depositB);
   sqlite.close();
@@ -198,7 +198,7 @@ test('Admin deposit rejection changes only the selected pending deposit and writ
   assert.equal(response.status,200);
   assert.equal(sqlite.prepare('SELECT status FROM deposit_requests WHERE id=?').get(IDS.depositB).status,'REJECTED');
   assert.equal(sqlite.prepare('SELECT status FROM deposit_requests WHERE id=?').get(IDS.depositA).status,'PENDING');
-  assert.equal(sqlite.prepare('SELECT available_units FROM wallets WHERE user_id=? AND asset='USDT'').get(IDS.memberB).available_units,200);
+  assert.equal(sqlite.prepare(`SELECT available_units FROM wallets WHERE user_id=? AND asset='USDT'`).get(IDS.memberB).available_units,200);
   assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM ledger').get().n,0);
   assert.equal(sqlite.prepare('SELECT entity_id FROM audit_logs WHERE action=\'DEPOSIT_REJECTED\'').get().entity_id,IDS.depositB);
   sqlite.close();
@@ -243,7 +243,7 @@ test('Admin withdrawal approval changes only the selected Member lock and writes
   assert.equal(sqlite.prepare('SELECT status FROM withdrawal_requests WHERE id=?').get(IDS.withdrawalB).status,'APPROVED');
   assert.equal(sqlite.prepare('SELECT status FROM withdrawal_requests WHERE id=?').get(IDS.withdrawalA).status,'PENDING');
   assert.equal(sqlite.prepare(`SELECT locked_units FROM wallets WHERE user_id=? AND asset='USDT'`).get(IDS.memberB).locked_units,0);
-  assert.equal(sqlite.prepare('SELECT locked_units FROM wallets WHERE user_id=? AND asset='USDT'').get(IDS.memberA).locked_units,100);
+  assert.equal(sqlite.prepare(`SELECT locked_units FROM wallets WHERE user_id=? AND asset='USDT'`).get(IDS.memberA).locked_units,100);
   assert.equal(sqlite.prepare('SELECT user_id,reference_id FROM ledger').get().user_id,IDS.memberB);
   assert.equal(sqlite.prepare('SELECT entity_id FROM audit_logs WHERE action=\'WITHDRAWAL_APPROVED\'').get().entity_id,IDS.withdrawalB);
   sqlite.close();
@@ -258,7 +258,7 @@ test('Admin withdrawal rejection releases only the selected Member lock', async(
   const memberB=sqlite.prepare(`SELECT available_units,locked_units FROM wallets WHERE user_id=? AND asset='USDT'`).get(IDS.memberB);
   assert.equal(memberB.available_units,350);
   assert.equal(memberB.locked_units,0);
-  assert.equal(sqlite.prepare('SELECT locked_units FROM wallets WHERE user_id=? AND asset='USDT'').get(IDS.memberA).locked_units,100);
+  assert.equal(sqlite.prepare(`SELECT locked_units FROM wallets WHERE user_id=? AND asset='USDT'`).get(IDS.memberA).locked_units,100);
   assert.equal(sqlite.prepare('SELECT entity_id FROM audit_logs WHERE action=\'WITHDRAWAL_REJECTED\'').get().entity_id,IDS.withdrawalB);
   sqlite.close();
 });
