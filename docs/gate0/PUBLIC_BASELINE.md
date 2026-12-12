@@ -916,3 +916,13 @@ NaNNaN
 - The current v65 source ownership is therefore mapped; response hash drift is likely influenced by edge instrumentation, but the historical response bytes are not stored for an exact binary diff.
 - Evidence references: GitHub main files src/index.js, src/ui.js, src/legal-pages.js, src/public-shell.js and wrangler.jsonc; current dynamic HTML inspection evidence in docs/gate0/evidence/public/.
 - No public/auth source, route, asset, Worker or D1 resource was changed.
+
+
+## Run 59 — fresh production public baseline — 2026-12-12T18:26:12.921+07:00
+
+- Reopened the authoritative ZIP from /biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip; archive SHA-256 remains 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad. ZIP integrity check PASS; all 64 manifest payload files matched their declared byte lengths and SHA-256 values.
+- Fresh Cloudflare Browser Run / Playwright navigation smoke covered the complete 38-URL source-derived public route list against Worker biner, deployment 96b26110-9432-4d9d-915b-2e7193fd9c54, active version 50c0d0f0-2d1e-4e5f-8802-cfa307043fd5 at 100% traffic.
+- Result: **37 HTTP 200, 1 expected HTTP 404, 0 navigation errors**. The sole 404 is the deliberately invalid MOU UUID /mou/00000000-0000-0000-0000-000000000000. All 22 source-defined static assets were included and returned HTTP 200. Response content types, final URLs, byte lengths and SHA-256 body hashes for all 38 routes are stored in evidence/public/public-route-smoke-20261212-1827wib.json.
+- Fresh root screenshot: evidence/public/home-v65-390x844-20261212-1827wib.jpeg.base64 and metadata evidence/public/home-v65-390x844-20261212-1827wib.json. Captured 2026-12-12T11:26:12.921Z / 18:26:12.921+07:00, 390×844 CSS px, DPR 1, mobile/touch, viewport screenshot, JPEG quality 60, 42,289 decoded bytes, SHA-256 635e9c2f5a24c61259b4fe71441ce8e2584fa81343d5fc88b6c8492f57686a3c. Navigation status 200; title Biner | BINER.
+- Release provenance check: GitHub release inventory returned 0 releases. Existing PR #31 remains open/unmerged and its only review is COMMENTED, not an approval. No approved historical release screenshot set was identified. The earlier same-v65 manual side-by-side comparison (07:24 vs 15:00 WIB) remains documented in Run 38; a new numeric pixel-diff/SSIM for this 18:26 capture was not completed. Therefore historical approved-reference comparison remains BELUM DIKETAHUI and public baseline remains PARTIAL, despite the fresh route smoke and screenshot capture passing.
+- No public/auth page, source file, route, asset, Worker version, D1 schema/data, balance, ledger, round, settlement, user or session was changed. All requests were GET-only.
