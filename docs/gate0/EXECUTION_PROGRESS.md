@@ -192,3 +192,9 @@
 - Mapped v64/v65 to successful GitHub deploy runs #319/#432. Their source diff contains docs only and both share the same 22 migrations, matching current D1 applied count.
 - Repository-level rollback compatibility verified for the current v65→v64 pair. No rollback or restore executed; Time Travel retention plan unknown.
 - Evidence: `evidence/backup-rollback-audit-20261212.md`. Gate 0 remains NO-GO.
+
+
+## Run 28 — G0-API-CONTRACT-036 — 2026-12-12T14:45:00+07:00
+
+- Mapped auth/trade rate limits, idempotency, error envelopes, upstream timeouts/fallback and test gaps. No Retry-After header, generic retry or route-wide rate limit.
+- Evidence: `evidence/api-rate-limit-retry-error-audit-20261212.md`. No production change; Gate 0 remains NO-GO.
