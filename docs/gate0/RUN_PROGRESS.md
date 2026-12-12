@@ -2070,3 +2070,26 @@ NaN
 - Existing PROCESSING crash-window and Dipay provider-create recovery risks remain. No code or production change.
 - **Deliverable:** `evidence/api-rate-limit-retry-error-audit-20261212.md`.
 - **Next exact task:** `G0-FRONTEND-MAP-037` — reconcile all nine Member artboards and 14 derived states against current-main route/source ownership, data hooks and existing tests; explicitly preserve all unknowns.
+
+
+## Progress reconciliation — Gate 0 decisions recorded after Run 36
+
+The following completed evidence was present in `GATE0_DECISION.md` and its linked evidence files when this run reopened the branch; it is reconciled here so the execution ledger does not restart from the stale Run 36 pointer:
+
+- Public baseline Runs 38–43: active-v65 capture, route smoke and static asset hashes, same-viewport current-state review, historical approved screenshot reference still unknown, and public source ownership documented. Public baseline remains PARTIAL.
+- Frontend Run 44: nine Member artboards and 14 derived states mapped in `evidence/frontend-koin-artboard-map-20261212.md`; Koin screens remain visual scaffolding, and the final Global/Per User/Audit Winrate screens are not implemented.
+- Admin Winrate Run 45: local-only prototype, no server policy API/persistence or production Koin policy schema.
+- Legacy outcome Run 46: current legacy trading settlement is a separate USDT asset flow and does not implement Koin MENANG/KALAH or technical recovery.
+
+No missing Run 37 details are inferred. The next active task is Run 47 below.
+
+## Run 47 — G0-MARKET-REFERENCE-047 — 2026-12-12T15:23:34+07:00 (Asia/Jakarta)
+
+- **Package:** `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP integrity PASS; manifest 64/64 SHA/byte checks PASS; root README SHA `31e1f3f51f09d143a7ad9a8f4668484e778f9408a225a2384441a05bc2e0716e`.
+- **Repo:** main `1f05f2d08072441ac14f5890cfcab4c39efcd66b`; audit branch `audit/gate0-v11`, pre-write head `614bdce0898ba60571a27c0ff1c10bd4815e5342`.
+- **Source facts:** `src/market-data.js` blob `d6913319fcdf4268022f8ef6cee02b157f24fc43`; `src/index.js` blob `3404333204784e93bfa5aaba4bcc00dd12041dae`; `src/ui.js` blob `69928dc7dc539207d15e0422b90d11c15574256d0`. Legacy chart allowlist excludes XAU/USD and EUR/USD; GOLD is a PAXG proxy; 30m is absent. Koin Arena remains static/local and does not call a Koin market API.
+- **Tests inspected:** `market-fallback.test.mjs`, `trade-market-data-regression.test.mjs`, `user-market-resilience.test.mjs`. No final Koin symbol/30m/freshness assertions. No npm command rerun because this task changed documentation only and no local repo checkout exists in this runtime.
+- **Deliverable:** `evidence/market-reference-symbol-timeframe-audit-20261212.md`; updated `MARKET_REFERENCE_AUDIT.md`, `GATE0_DECISION.md`, `RUN_PROGRESS.md`, `EXECUTION_PROGRESS.md`, and evidence index.
+- **Decision:** market mapping source inventory completed; Koin market-reference acceptance NO-GO. Overall Gate 0 NO-GO.
+- **Production boundary:** no public/auth pages, main source, Worker, D1, balances, ledger, rounds, settlements, users, sessions or secrets changed. No migration, deployment or restore.
+- **Next exact task:** `G0-UI-LEGACY-ROUTE-048` — trace Member UI route reachability and direct API exposure for legacy cash/asset routes against the locked non-cash Koin scope.
