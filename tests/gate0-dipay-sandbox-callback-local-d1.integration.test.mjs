@@ -28,19 +28,19 @@ function parseWranglerJson(output) {
   }
   throw new Error('Wrangler did not return parseable JSON.');
 }
-function runSql(sql, tempDir) {
+function runSql(sql, tempDir, persistDir) {
   const file = join(tempDir, `sql-${randomUUID()}.sql`);
   writeFileSync(file, sql);
   try {
-    return execFileSync(wrangler, ['d1', 'execute', 'biner-db', '--local', '--file', file, '--json'], {
+    return execFileSync(wrangler, ['d1', 'execute', 'biner-db', '--local', '--persist-to', persistDir, '--file', file, '--json'], {
       cwd: root, encoding: 'utf8',
       env: { ...process.env, NO_COLOR: '1', WRANGLER_SEND_METRICS: 'false' },
       stdio: ['ignore', 'pipe', 'pipe']
     });
   } finally { try { unlinkSync(file); } catch {} }
 }
-function queryRows(sql) {
-  const output = execFileSync(wrangler, ['d1', 'execute', 'biner-db', '--local', '--command', sql, '--json'], {
+function queryRows(sql, persistDir) {
+  const output = execFileSync(wrangler, ['d1', 'execute', 'biner-db', '--local', '--persist-to', persistDir, '--command', sql, '--json'], {
     cwd: root, encoding: 'utf8',
     env: { ...process.env, NO_COLOR: '1', WRANGLER_SEND_METRICS: 'false' },
     stdio: ['ignore', 'pipe', 'pipe']
@@ -83,13 +83,8 @@ test('valid signed Dipay sandbox callback marks invoice paid without wallet or l
   skip: !enabled,
   timeout: 120000
 }, async () => {
-  await execFileSync(wrangler, ['d1', 'migrations', 'apply', 'biner-db', '--local'], {
-    cwd: root, encoding: 'utf8',
-    env: { ...process.env, NO_COLOR: '1', WRANGLER_SEND_METRICS: 'false' },
-    stdio: ['ignore', 'pipe', 'pipe']
-  });
-
   const tempDir = await mkdtemp(join(tmpdir(), 'biner-dipay-sandbox-d1-'));
+  const persistDir = join(tempDir, 'wrangler-state');
   const userId = randomUUID();
   const email = `qa-dipay-${userId}@example.test`;
   const depositId = randomUUID();
@@ -116,6 +111,11 @@ test('valid signed Dipay sandbox callback marks invoice paid without wallet or l
   `;
 
   try {
+    await execFileSync(wrangler, ['d1', 'migrations', 'apply', 'biner-db', '--local', '--persist-to', persistDir], {
+      cwd: root, encoding: 'utf8',
+      env: { ...process.env, NO_COLOR: '1', WRANGLER_SEND_METRICS: 'false' },
+      stdio: ['ignore', 'pipe', 'pipe']
+    });
     runSql(`
       INSERT INTO users (id,email,display_name,password_hash,role,status)
       VALUES (${sqlLiteral(userId)},${sqlLiteral(email)},'QA Dipay Sandbox','integration-test-only','user','ACTIVE');
@@ -133,9 +133,9 @@ test('valid signed Dipay sandbox callback marks invoice paid without wallet or l
         123,0,${amount},'customer','qris','','','',
         ${sqlLiteral(expiresAt)},${sqlLiteral(now)},1
       );
-    `, tempDir);
+    `, tempDir, persistDir);
 
-    const before = queryRows(snapshotSql)[0];
+    const before = queryRows(snapshotSql, persistDir)[0];
     assert.equal(before.deposit_status, 'PENDING');
     assert.equal(before.provider_status, 'pending');
     assert.equal(Number(before.wallet_available), 5000);
@@ -143,7 +143,7 @@ test('valid signed Dipay sandbox callback marks invoice paid without wallet or l
     assert.equal(Number(before.sandbox_audit_count), 0);
 
     worker = spawn(wrangler, [
-      'dev','--local','--ip','127.0.0.1','--port',String(port),'--log-level','error',
+      'dev','--local','--persist-to',persistDir,'--ip','127.0.0.1','--port',String(port),'--log-level','error',
       '--var', `DIPAY_SANDBOX_API_KEY:${sandboxKey}`, 'DIPAY_MODE:sandbox'
     ], {
       cwd: root,
@@ -178,7 +178,7 @@ test('valid signed Dipay sandbox callback marks invoice paid without wallet or l
     assert.equal(first.walletCredited, false);
     assert.equal(first.duplicate, false);
 
-    const afterFirst = queryRows(snapshotSql)[0];
+    const afterFirst = queryRows(snapshotSql, persistDir)[0];
     assert.equal(afterFirst.deposit_status, 'PENDING');
     assert.equal(afterFirst.provider_status, 'paid');
     assert.equal(Number(afterFirst.no_credit_timestamp), 1);
@@ -193,7 +193,7 @@ test('valid signed Dipay sandbox callback marks invoice paid without wallet or l
     assert.equal(duplicate.ok, true);
     assert.equal(duplicate.duplicate, true);
     assert.equal(duplicate.walletCredited, false);
-    assert.deepEqual(queryRows(snapshotSql)[0], afterFirst, 'duplicate callback must not create a second sandbox audit or any wallet/ledger change');
+    assert.deepEqual(queryRows(snapshotSql, persistDir)[0], afterFirst, 'duplicate callback must not create a second sandbox audit or any wallet/ledger change');
   } finally {
     await stopWorker(worker);
     try {
@@ -202,7 +202,7 @@ test('valid signed Dipay sandbox callback marks invoice paid without wallet or l
         DELETE FROM deposit_requests WHERE id=${sqlLiteral(depositId)};
         DELETE FROM wallets WHERE user_id=${sqlLiteral(userId)};
         DELETE FROM users WHERE id=${sqlLiteral(userId)};
-      `, tempDir);
+      `, tempDir, persistDir);
     } catch {}
     await rm(tempDir, { recursive: true, force: true });
   }
