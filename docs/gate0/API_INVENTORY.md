@@ -1321,3 +1321,17 @@ Evidence: `evidence/api-csrf-body-method-rate-limit-20261212.md`.
 - No generic API path/method rate-limit rule is present.
 - This was a GET-only verification. No zone rule/settings or Worker changed.
 - A broad edge rule is not safe to add while private/no-Origin server-to-server caller ownership remains BELUM DIKETAHUI. The current source/telemetry matrix is recorded in `evidence/api-csrf-body-method-rate-limit-20261212.md`.
+
+
+## Run 65 — external consumer and provider configuration verification (2026-12-12T21:40:20+07:00)
+
+Evidence: `evidence/external-consumer-owner-config-20261212.md`.
+
+- Deployed Worker diagram confirms the existing custom domain, workers.dev hostname and D1 binding; no named incoming service binding or queue caller was discovered. Configuration scan does not prove absence of external HTTP callers.
+- Worker secret names present: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. No values were read.
+- Google OAuth is the browser redirect consumer: `/api/auth/google/start` → Google authorization/token/JWKS endpoints → `/api/auth/google/callback`; redirect URI defaults to the existing domain and flow validates state, nonce, PKCE and ID-token claims.
+- Dipay is the only explicit server-to-server callback integration in current-main source: `POST /api/dipay/callback`, HMAC-SHA256 using `DIPAY_API_KEY` or `DIPAY_SANDBOX_API_KEY`. Neither key nor `DIPAY_MODE` is configured. Invoice creation defaults to sandbox and returns `503 DIPAY_CREDENTIALS_MISSING` before outbound request. Prior seven-day telemetry saw two invoice POSTs return 503; callback event count remains BELUM DIKETAHUI.
+- No additional private/no-Origin caller was established. Unknown external callers remain BELUM DIKETAHUI.
+- Owner control login requires OWNER_USERNAME/OWNER_PASSWORD; bootstrap requires BINER_BOOTSTRAP_KEY. All three secret names are absent. Production aggregate-only SELECT shows 0 active Owners and owner_guard row count 0 (Admin 1, User 3). This is a critical auth/Owner-readiness blocker.
+- All Cloudflare calls were GET-only; D1 was SELECT-only; `rows_written=0`; `changed_db=false`. No secret values, user PII or production data were changed.
+- Gate 0 remains NO-GO. Next: synthetic QA verification of the existing Owner bootstrap guard and fail-closed behavior.
