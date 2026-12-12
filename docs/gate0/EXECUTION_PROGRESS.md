@@ -100,3 +100,15 @@
 - **Candidate conformance:** PR #38 is fail-closed, but its HYBRID_5M market-driven outcome conflicts with Market Reference visual-only; duration/stake constants are unsupported by the active ZIP; exact disclosure and legacy-route reachability need regression coverage.
 - **Docs committed:** GATE0_BASELINE, DATABASE_LEDGER_MAP, API_INVENTORY, OUTCOME_ADMIN_AUDIT, MARKET_REFERENCE_AUDIT, FRONTEND_ROUTE_MAP, AUTH_ISOLATION_AUDIT, QA_RELEASE_BASELINE, GATE0_DECISION, RUN_PROGRESS.
 - **Gate 0:** NO-GO. Production/public/auth/data unchanged. Next: finish current-main endpoint/error/retry/ownership matrix and isolated A/B resource-ID tampering tests.
+
+## Run 20 — 2026-12-12T09:30:22+07:00
+
+- **Authoritative package:** exact ZIP SHA-256 matched; CRC/integrity passed; all 64/64 manifest entries verified.
+- **Baseline:** main `1f05f2d08072441ac14f5890cfcab4c39efcd66b`; Worker `biner` v65, 100% traffic; deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`; D1 `biner-db` binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- **API/security:** current-main route/method/role map refreshed; Member ownership is session-derived; current-main Owner bootstrap session-selection and Admin wallet target-role defects remain. PR #40 fixes and synthetic tests pass 396/396, but PR remains draft/unmerged.
+- **Database:** 18 application tables, 22 migrations, no Koin schema; 1 Admin/3 Members, owner_guard 0, wallets 18, ledger 0, sessions 3, idempotency 0; SELECT-only, rows_written=0.
+- **Candidate conformance:** PR #38 CI passes 405/405 but source violates active ZIP through HYBRID_5M market-driven outcome, expiry-time policy selection, unsupported stake/duration constants and non-cash boundary assumptions. Engine remains fail-closed; no merge/deploy.
+- **CORS:** read-only production preflight log reports OPTIONS 403 and no allow headers; edge cause unknown.
+- **Files:** Gate 0 reports and progress ledger updated on `audit/gate0-v11`; commit SHAs are recorded by the update results for this run.
+- **Gate 0:** NO-GO. No public/auth source, main, production Worker, D1, balances, ledger, rounds, settlements, users, sessions or secret values changed.
+- **Next:** isolated reproduction of stale PROCESSING idempotency behavior, then finish remaining public baseline and remote restore/rollback evidence.
