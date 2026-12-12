@@ -1555,3 +1555,12 @@ NaNNaN
 - BTC/ETH have legacy mappings but are not wired to the Koin Arena. XAU/USD has only a GOLD/PAXG proxy, EUR/USD is absent, and 30m is unsupported. Koin Arena's symbols/timeframes remain static labels without freshness/error/reconnect state.
 - Existing provider fallback tests do not establish the final Koin market contract. Market Reference remains **NO-GO** for Koin acceptance.
 - No code, public/auth page, Worker, D1, balance, ledger, round, settlement, user, session or secret changed. Overall Gate 0 remains **NO-GO**.
+
+
+## Run 48 — non-cash Member route/API boundary — 2026-12-12T15:28:47+07:00
+
+- Source review confirms current main still allows Member sessions to call legacy wallet/transaction/position reads and IDR deposit/withdrawal, QRIS invoice, exchange and asset-trade APIs. Existing synthetic tests demonstrate Member-session deposit HTTP 201 and trade-open route access.
+- Koin menu itself contains only the nine Koin destinations, but the shared router has no Member allowlist and retains legacy views. Full browser/deep-link reachability remains BELUM DIKETAHUI.
+- Candidate fix is in draft PR #41, head `3bcad8380930909b4deb902368aea4a74994505c`, with a Member-only 410 API guard, Koin route allowlist, and identity/notification-only Member refresh. CI #556 was in progress; no passing result is claimed.
+- External consumers outside the repository remain BELUM DIKETAHUI. Keep the candidate unmerged/un-deployed until CI and dependency review pass.
+- No production public/auth source, Worker, D1, balances, ledger, rounds, settlements, users, sessions or secrets changed. Overall Gate 0 remains **NO-GO**.
