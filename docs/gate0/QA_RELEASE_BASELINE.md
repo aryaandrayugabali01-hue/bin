@@ -826,3 +826,4 @@ The CI script restored the exported SQL into an isolated in-memory SQLite databa
 - `npm run check && npm test`: **412/412 passed** (0 failed). Ten new Admin/Owner target-resource tests passed.
 - Local D1 migration/export/restore: 22 migrations, 19 tables, 0 foreign-key violations.
 - Production deploy job: skipped. No production Worker, D1, balance, ledger, round, settlement, user, session, public/auth page or secret value changed.
+NaN
