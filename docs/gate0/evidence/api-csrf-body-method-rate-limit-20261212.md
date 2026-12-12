@@ -84,3 +84,53 @@ Candidate remediation:
 - Confirmed gap: global JSON body parsing has no application-level cap; the public MOU path has a candidate-only fix in PR #42.
 - Remaining: auth/control-login body limits; general per-route abuse/rate-limit matrix; consistent method contract; explicit CSRF/origin policy after consumer inventory; same-site subdomain and private/no-Origin consumers.
 - Next exact task: `G0-API-AUTH-BODY-LIMIT-063` — inspect auth/control-login request payload contracts, set route-specific safe ceilings on a candidate branch, add runtime tests, and validate by PR CI. Keep current production and approved pages unchanged.
+
+
+## 8. Full state-changing route/rate-limit matrix (current main)
+
+| Route | Method | Caller/guard | Current explicit rate limit |
+|---|---|---|---|
+| `/api/auth/register` | POST | public registration | 8 failures / 900s keyed by IP |
+| `/api/auth/login` | POST | public User login | 8 failures / 900s keyed by IP + identifier |
+| `/api/auth/logout` | POST | session cookie invalidation | none |
+| `/api/admin/login` | POST | public Admin control login | 8 failures / 900s keyed by IP + role |
+| `/api/admin/logout` | POST | Admin session invalidation | none |
+| `/api/owner/login` | POST | public Owner control login | 8 failures / 900s keyed by IP + role |
+| `/api/owner/logout` | POST | Owner session invalidation | none |
+| `/api/public/mous/:id/sign` | POST | public UUID bearer capability; one-time pending-state update | none |
+| `/api/dipay/callback` | POST | provider HMAC verification | none; raw-body 65,536-character check occurs after read |
+| `/api/dipay/invoices` | POST | User session | none |
+| `/api/profile` | PATCH | User session | none |
+| `/api/profile/password` | POST | User session | none |
+| `/api/mous/:id/sign` | POST | User session + user_id ownership | none |
+| `/api/notifications` | POST | User session + user_id ownership | none |
+| `/api/deposits` | POST | User session + idempotency | none |
+| `/api/withdrawals` | POST | User session + idempotency | none |
+| `/api/exchange` | POST | User session + idempotency | none |
+| `/api/trading/open` | POST | User session | 30 requests / User / 60s |
+| `/api/trading/positions/:id/close` | POST | rejected with `ADMIN_SETTLEMENT_REQUIRED` | none; no state mutation |
+| `/api/owner/bootstrap` | POST | User session + bootstrap guard | none |
+| `/api/admin/trades/:id/settle` | POST | Admin role + idempotency | none |
+| `/api/admin/mous` | POST | Admin role | none |
+| `/api/admin/mous/:id/acknowledge` | POST | Admin role + conditional state update | none |
+| `/api/admin/withdrawals/:id/proof` | POST | Admin role; proof field cap after JSON parse | none |
+| `/api/admin/deposits/:id/(approve|reject)` | POST | Admin role + pending-state condition | none |
+| `/api/admin/withdrawals/:id/(approve|reject)` | POST | Admin role + pending-state condition | none |
+| `/api/admin/wallet/adjust` | POST | Admin role + idempotency | none |
+| `/api/admin/users/:id/status` | POST | Admin role + User-target role check | none |
+| `/api/admin/invites` | POST | Admin role; always returns 403 locked | none; no mutation |
+| `/api/owner/admins` | POST | Owner role | none |
+| `/api/owner/admins/:id` | DELETE | Owner role + last-active-Admin guard | none |
+| `/api/owner/system` | POST | Owner role | none |
+
+This matrix is based on current-main route conditions in `src/index.js`; selected financial idempotency keys are deduplication, not rate limiting.
+
+## 9. Candidate body-limit expansion and CI correction
+
+- Candidate PR #42 now applies a 2.5 MiB streaming default to every `readJson(request)` call; User registration/login use 8 KiB; Admin/Owner control login use 8 KiB; public MOU signing uses 700 KiB.
+- The existing 1,350,000-byte decoded deposit/withdrawal proof limit encodes to approximately 1.8 MB base64, within the 2.5 MiB default with ordinary JSON fields.
+- Candidate source blob: `e178e3cef06ffd663be8c81b4b781b8cb96d82a9`. Eight source assertions PASS, including the fact that the only direct `request.json()` call remains inside the bounded helper.
+- First expanded CI run #572 failed 3 existing isolated control-login tests because their VM harness did not define the newly referenced constant. The candidate was corrected to use the literal 8 KiB at the isolated helper call site; no existing test was disabled or weakened.
+- Final candidate head: `c41341bcbc690658600300ec164e3048c76d086d`.
+- CI run #573 / `48986423144`: SUCCESS; `npm run check` PASS; `npm test` 380/380 PASS; production deploy job SKIPPED.
+- PR #42 remains draft/open/unmerged. Candidate changes remain outside main and production.
