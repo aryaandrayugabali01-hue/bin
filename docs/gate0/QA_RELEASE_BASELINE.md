@@ -893,3 +893,10 @@ This is candidate-branch CI evidence only. It does not close the production API 
 - Current-main market tests: `market-fallback.test.mjs`, `trade-market-data-regression.test.mjs`, `user-market-resilience.test.mjs`, `sharia-screenshot-market.test.mjs`. They cover legacy provider fallback, stale cache, unsupported/error behavior and PAXG proxy/asset trading; no Koin-specific XAU/USD/EUR/USD/30m reference-state test exists.
 - PR #41 CI #566 remains the latest cited candidate run: `npm run check` PASS and `npm test` 348/348 PASS. No local run in this environment; no current-main push run returned during Run 54.
 - Evidence: `evidence/market-reference-current-main-audit-20261212.md`.
+
+
+## Run 56 — auth role bypass regression (2026-12-12T17:29:36+07:00)
+
+- PR #40 CI #567 / run ID `48964615720`: local migrations and D1 export/restore passed (22 migrations, 19 tables, 0 FK violations); source check passed; `npm test` reported 414/415 pass because the new synthetic role-bypass test correctly reproduced Admin token → Member wallet HTTP 200 instead of expected 403.
+- Candidate fix commit `da17d319dc19b5aac3b2475535e663769ab9f2f1` adds the shared Member-role guard. Its CI result was not yet available at capture; no pass is claimed.
+- Evidence: `evidence/member-api-session-role-bypass-20261212.md`.
