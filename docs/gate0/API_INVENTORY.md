@@ -969,3 +969,12 @@ PR #40 remains draft/open/unmerged, base main 1f05f2d08072441ac14f5890cfcab4c39e
 - `POST /api/admin/wallet/adjust`: current main derives the Admin actor from the Admin session but accepts body `userId` as the target and does not verify the target role before applying wallet/ledger changes. PR #40 adds a target lookup and repeats the `role='user'` predicate inside the atomic wallet UPDATE to prevent Admin/Owner targets and lookup-to-write role races.
 - Candidate tests on PR #40 cover bootstrap session/role/key/guard/rollback paths and Admin/Owner target rejection, Member success and role-race rejection. CI #534 passed 396/396; PR remains draft/unmerged and production main/Worker retain the defects.
 - Complete response-schema, rate-limit/retry and external-consumer attribution remains incomplete; do not infer external callers from same-origin UI or aggregate telemetry alone.
+
+
+## Run 19 — external-consumer telemetry refresh (2026-12-12T08:36:00+07:00)
+
+- Queried Cloudflare Workers Observability for Worker `biner` over the 24-hour window `2026-12-11T01:32:00Z` to `2026-12-12T01:32:00Z`. All queries used `dry=true`, aggregate-only calculations, and no raw event rows, request bodies, cookies, IP values, or user identity fields.
+- Aggregate path/method/status grouping confirms current traffic on routes including `/api/market`, `/api/auth/me`, `/api/notifications`, `/api/health`, `/api/config`, `/api/wallet`, `/api/transactions`, and `/api/trading/positions`; this is observed traffic, not proof of caller ownership.
+- Presence aggregate: `$workers.event.request.headers.origin` existed on 0 requests; `$workers.event.request.headers.referer` existed on 803 requests in the window. Raw Referer values were not retrieved because they can contain identifying URL data. No client identity can be safely inferred from this aggregate.
+- External API consumers remain **BELUM DIKETAHUI**. Zero Origin headers does not prove absence of server-to-server or same-origin external clients; 803 Referer-bearing requests are not attributable without a safe, authorized client registry or redacted host-only evidence. Do not use path/status telemetry as a substitute for a consumer inventory.
+- The 24-hour query is a bounded observation only. It does not establish complete response schemas, error/retry contracts, authentication ownership, or all-time external consumers.
