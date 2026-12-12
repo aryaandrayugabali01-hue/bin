@@ -817,3 +817,12 @@ The CI script restored the exported SQL into an isolated in-memory SQLite databa
 - Local D1: `npm run db:local` applied 22 migrations; Wrangler export restored into isolated SQLite: 19 tables, 22 migration records, 0 foreign-key violations.
 - Production deploy job: **skipped**. No production Worker, D1, data, balances, ledger, sessions, users, public/auth source or secrets changed.
 - This is candidate CI evidence, not a local run in this execution container and not a production D1 restore or Worker rollback drill.
+
+
+## Run 27 candidate target-route QA — 2026-12-12T14:39:00+07:00
+
+- Candidate PR #40 head after privileged target fixtures: `af8967f0d159ad9d7e58ead231104fc10751fb8c`.
+- GitHub Actions #553 / run `48947979800`: **success**.
+- `npm run check && npm test`: **412/412 passed** (0 failed). Ten new Admin/Owner target-resource tests passed.
+- Local D1 migration/export/restore: 22 migrations, 19 tables, 0 foreign-key violations.
+- Production deploy job: skipped. No production Worker, D1, balance, ledger, round, settlement, user, session, public/auth page or secret value changed.
