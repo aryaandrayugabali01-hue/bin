@@ -1873,3 +1873,16 @@ All commits above are documentation-only on `audit/gate0-v11`; no source, tests,
 - **Tests:** source inspection only; no test execution or production API request. Existing main CI #432 remains the last successful validation observed, not a new run.
 - **Change statement:** public/auth pages NO; source NO; main NO; Worker NO; D1 schema/data NO; balances/ledger/rounds/settlements/users/sessions/secrets NO.
 - **Next exact task:** `G0-API-ROUTE-CONTRACT-026B` — complete current-main Admin/Owner response/error/validation and role-boundary matrix (including bootstrap reachability, target-user role enforcement, wallet adjustment, Admin/Owner user/audit/system endpoints); reconcile every gap with the existing draft PR #40 without merging or deploying it.
+
+## Run 24 supplemental — existing PR #40 Admin/Owner candidate review — 2026-12-12T12:30:00+07:00
+
+- **Task ID:** `G0-API-ROUTE-CONTRACT-026B`.
+- **PR:** #40, OPEN/DRAFT, base main `1f05f2d08072441ac14f5890cfcab4c39efcd66b`, head `daddc68a97825d872f3eed6a74a0cb451fd888f6`. Read-only PR/commit/files/CI inspection; no approval, merge or deploy.
+- **Current-main defects:** `/api/owner/bootstrap` selects the Owner cookie before the Member bootstrap handler; `/api/admin/wallet/adjust` accepts request-supplied target ID without a target-role check.
+- **Candidate fixes:** Member cookie only for exact bootstrap route; Member role validation; atomic D1 batch for owner_guard, promotion, audit and separate Owner session; Admin target lookup plus `role='user'` predicate in the atomic wallet update.
+- **Candidate tests:** bootstrap success/rollback/role/cookie/key; Admin/Owner target rejection and Member success/role race; synthetic A/B legacy wallet/history/position/MOU/notification/profile; public MOU success/single-use; CORS probe. Local D1 export/restore checks 22 migrations and FK integrity.
+- **CI:** run #534 / ID `48879634418`, 396/396 success; validate job success; production deployment job skipped. Candidate only.
+- **Deliverable:** added `docs/gate0/evidence/pr40-authorization-candidate-review-20261212.md`; refreshed `API_INVENTORY.md`, `AUTH_ISOLATION_AUDIT.md`, `QA_RELEASE_BASELINE.md`, `GATE0_DECISION.md` and this progress ledger.
+- **Remaining blocker:** PR #40 is not merged; production main/Worker retain both defects. Owner secret bindings and authorized Owner credential/bootstrap issuer remain BELUM DIKETAHUI. Koin tables/APIs/A/B isolation absent. Local restore is not remote D1 restore.
+- **Change statement:** no public/auth source, main source, production Worker, D1, balance, ledger, round, settlement, user, session or secret changed; no deploy or migration.
+- **Next exact task:** `G0-API-ROUTE-CONTRACT-027` — finish the current-main Admin/Owner endpoint response/error/validation inventory (Owner wallets/activity/admins/system/audit; Admin trades/settlement/users/deposits/withdrawals/positions/invites/audit) and mark unsupported rate/retry/consumer behavior BELUM DIKETAHUI. Keep PR #40 unmerged until release authority and Owner readiness are evidenced.
