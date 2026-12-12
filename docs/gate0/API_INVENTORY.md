@@ -1142,3 +1142,8 @@ See the evidence file for route/method, auth proof, validation, response/error c
 - External caller identity, edge CORS policy, route-specific retry-after behavior, common body-size limit and live authenticated response tests remain BELUM DIKETAHUI.
 - No Koin/Winrate/round/balance/ledger API exists in current main. Legacy deposit, withdrawal, asset trade and MOU APIs are not Koin interfaces.
 - API contract status remains PARTIAL; Gate 0 remains NO-GO.
+
+
+## Run 26 — Admin/Owner target-resource source cross-reference
+
+The source-level ID-bearing route matrix is maintained in [admin-owner-target-resource-matrix-20261212.md](evidence/admin-owner-target-resource-matrix-20261212.md). It enumerates Owner deposit/withdrawal proof and Admin lifecycle targets, Admin user status, trade settlement, wallet adjustment, deposit/withdrawal proof and review, MOU detail/acknowledgement, and the public MOU bearer route. The matrix records target ID source, role/state predicate, response behavior and existing test coverage. It does not establish live authenticated production behavior. Runtime coverage gaps remain explicitly BELUM DIKETAHUI.
