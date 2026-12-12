@@ -791,3 +791,11 @@ The CI script restored the exported SQL into an isolated in-memory SQLite databa
 - D1 schema/migration SELECTs confirm 19 application tables plus internal _cf_KV and 22 applied migrations. A separate aggregate SELECT confirms owner_guard=0, active Owner=0, active Admin=1, active Member=3. All D1 Studio reads show rowsWritten=0.
 - This run performed source review and read-only metadata/SQL only. No production endpoint mutation, deployment, migration, backup/restore, rollback, provisioning or local npm test run occurred.
 - Remote D1 restore and Worker rollback rehearsal remain BELUM DIKETAHUI; no existing BINER remote QA D1 is available.
+
+
+## Run 25 supplemental — candidate isolation-test coverage classification (2026-12-12T13:36:00+07:00)
+
+- PR #40 test-source review identified 22 named test cases across six candidate files: five legacy A/B account ownership tests, four Member owner-isolation tests, two extended A/B/wrong-role tests, three Admin wallet target-role tests, seven Owner bootstrap tests, and one CI-only CORS preflight test.
+- Candidate CI run #534 / 48879634418 is completed SUCCESS, 396/396. The CORS test is read-only OPTIONS; bootstrap and wallet tests use synthetic D1/isolated SQLite. Production deploy was skipped.
+- Candidate coverage does not include a complete correct-role Admin/Owner resource-ID tampering matrix or Koin-specific isolation. No current-main tests were added or executed in this run.
+- Local npm run check/npm test remain unexecuted in this runtime; candidate CI result is not represented as a local rerun.
