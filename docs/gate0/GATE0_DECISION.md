@@ -1656,3 +1656,18 @@ The payment callback remains present in current main. It has no evidence of succ
 **Overall Gate 0 remains NO-GO.** The candidate PR #38 is draft/unmerged/undeployed and nonconformant; PR #41 only protects the Member route boundary and does not implement outcomes. No round/ledger/schema implementation may begin.
 
 **Next exact task:** `G0-MARKET-REFERENCE-AUDIT-055` — reverify market data provider, symbols, timeframes, freshness/staleness/error handling and its isolation from Koin outcomes.
+
+
+## Run 55 — market reference decision (2026-12-12T17:29:36+07:00)
+
+| Gate 0 area | Fresh evidence | Decision |
+|---|---|---|
+| Legacy market provider | Kraken/Binance/CoinGecko fallback, 5s ticker/chart cache, 60s stale limit, 5s/7s provider timeouts | LEGACY CONTRACT VERIFIED |
+| Required Koin symbols | BTC/USDT and ETH/USDT exist; GOLD is PAXG proxy; direct XAU/USD and EUR/USD absent | PARTIAL |
+| Required Koin timeframes | 1m/5m/15m/1H supported; 30m absent | PARTIAL |
+| Koin UI data states | Static placeholders only; no fetch/loading/timestamp/stale/disconnect/rate-limit/error/fallback states | ABSENT |
+| Outcome isolation | Koin UI has no market API call; legacy trade-open separately consumes market price | SOURCE SEPARATION PASS; ENGINE NOT BUILT |
+
+**Overall Gate 0 remains NO-GO.** Existing market data is a legacy economic-asset feed and must not become a Koin outcome source. Koin's required reference feed is not integrated or fully mapped.
+
+**Next exact task:** `G0-AUTH-ISOLATION-055` — complete current-main route-by-route session/role/owner enforcement and A/B resource-ID tampering coverage for balance, round, log, ledger, stats, notifications and profile; keep absent Koin resources marked BELUM DIKETAHUI.
