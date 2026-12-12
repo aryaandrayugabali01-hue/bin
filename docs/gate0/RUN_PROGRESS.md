@@ -1642,3 +1642,33 @@ Continue Gate 0 without retrying Browser Rendering before its 5,551-second rate-
 - Post-write Cloudflare architecture recheck still reports Worker v65/version `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5`, deployment `96b26110-9432-4d9d-915b-2e7193fd9c54), 100% traffic. Post-write D1 SELECT confirms `owner_guard=0`, `rows_written=0`, `changed_db=false`.
 - Screenshot metadata and base64 evidence files were fetched back from GitHub; the base64 text length is 56,796 characters, matching the recorded 42,595-byte JPEG encoding. No production mutation occurred.
 
+
+## Run 19 — 2026-12-12T08:36:00+07:00
+
+### Task ledger
+- **G0-PACKAGE-VERIFY-019:** reopened the exact Library ZIP; SHA-256 matched; unzip -t passed; all 64/64 manifest entries passed byte-length and SHA-256 verification.
+- **G0-CF-IDENTITY-019:** refreshed Worker architecture. biner v65 (50c0d0f0-2d1e-4e5f-8802-cfa307043fd5) remains at 100% on deployment 96b26110-9432-4d9d-915b-2e7193fd9c54; biner.my.id; binding DB -> existing biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
+- **G0-D1-READONLY-019:** fresh read-only D1 inventory: 18 application tables plus d1_migrations; 22 migrations through 0022_dipay_qris_invoices.sql; 1 ACTIVE Admin, 3 ACTIVE Members, owner_guard=0, wallets=18, ledger=0; no Koin/round/policy/batch/reservation/settlement schema. All D1 queries were read-only and reported rows_written=0.
+- **G0-API-OBSERVABILITY-019:** 24-hour Cloudflare Observability aggregate-only/dry queries for biner. Origin header present on 0 requests; Referer header present on 803. No raw Referer values, IPs, cookies, request bodies or user identity were retrieved. External consumer ownership remains BELUM DIKETAHUI.
+- **G0-PR40-CI-RECHECK-019:** PR #40 CI #534 (48879634418) passed 396/396; local D1 migration/export/isolated SQLite restore passed; production deployment skipped. PR remains draft/unmerged.
+- **G0-PR38-CI-RECHECK-019:** PR #38 CI #544 (48880864972) passed 405/405; local D1 migration and Koin verification passed; production deployment skipped. PR remains draft/unmerged.
+- **G0-PR38-CONFORMANCE-019:** source review confirmed round creation/sweep are fail-closed (KOIN_ROUND_ENGINE_READY=false); opening-time policy snapshot is consistent with the active README. Candidate HYBRID_5M market-driven outcome conflicts with the visual-only rule; candidate duration/stake constants are unsupported because the active data/API contract marks them BELUM DIKETAHUI; exact disclosure string is absent from candidate UI and untested.
+- **G0-ROUTE-REACHABILITY-019:** candidate UI maps nine screens/four primary tabs/nine drawer destinations, but memberNavigate accepts arbitrary routes and legacy back fallbacks remain. Actual reachability of legacy cash routes remains BELUM DIKETAHUI.
+
+### Files committed on existing audit branch
+- GATE0_BASELINE.md: 2bf2639f85e87389b1084f8a813f9b9749cd4d4c
+- DATABASE_LEDGER_MAP.md: c5c8c726652993bb4bf6fe6bd173002b15875e7e
+- API_INVENTORY.md: 01cbdee747d5e2d57e79cc0652bf0e6b9e1ec133
+- OUTCOME_ADMIN_AUDIT.md: 62bc0da5736bd279703aa2437e22df7ae768756b
+- MARKET_REFERENCE_AUDIT.md: 9207b48a1bc8f884d9879d703f34579a4aaedd11
+- FRONTEND_ROUTE_MAP.md: 33f7a5447a28b7049385a44c8f396b7ce5f424d2
+- AUTH_ISOLATION_AUDIT.md: 359d6d6bb48bc6c9d1339f38664b3853b43aad41
+- QA_RELEASE_BASELINE.md: 973fb9aeba391900d9ccf567b2b93c2d4fdfd5b8
+- GATE0_DECISION.md: 4c0e9856c9c63238043f7e4f5c0ec4e72aea8118
+
+### Decision and boundary
+- **Gate 0 remains NO-GO.** Production Owner identity/bootstrap authority, full external API consumer ownership and endpoint contracts, production Koin schema/API/ledger/outcome, full A/B tampering coverage, historical approved public visual comparison, and remote D1 restore/Worker rollback remain unresolved.
+- No public/auth source, production Worker/version/traffic, production D1 schema/data, balances, ledger, rounds, settlements, users, sessions or secret values changed. No migration, provisioning, production restore, rollback or deployment was performed.
+
+### Next exact task
+- Complete endpoint-by-endpoint response/error/retry and role/owner enforcement review against current main, then close the A/B resource-ID tampering matrix using isolated QA-only tests. Continue public historical visual comparison and non-destructive recovery evidence. Keep Gate 0 NO-GO while any critical matrix item remains unverified.
