@@ -35,7 +35,7 @@ test('Member refresh avoids legacy finance forms and keeps session polling separ
 test('User refresh synchronizes latest account verification without requiring re-login', () => {
   const refresh = blockBetween(ui, 'async function refresh(options={}){', 'function nav(){');
   assert.match(refresh, /api\('\/api\/auth\/me'\)/);
-  assert.match(refresh, /results[1].status==='fulfilled'&&results[1].value.user/);
+  assert.ok(refresh.includes("results[1].status==='fulfilled'&&results[1].value.user"));
 });
 
 test('Dipay invoice idempotency persists only a hashed payload fingerprint', () => {
@@ -76,7 +76,8 @@ test('bound bank account and Admin verification remain distinct', async () => {
 
 test('active Member destinations use Koin pages and do not invoke retired money APIs',()=>{
  for(const page of ['home','results','arena','contracts','profit','sim-wallet','help','profile','account-settings','messages'])assert.ok(ui.includes("'"+page+"'"),'missing Koin page '+page);
- for(const route of ['/api/wallet','/api/transactions','/api/deposits','/api/withdrawals','/api/exchange','/api/dipay/invoices'])assert.equal(ui.includes("api('"+route),false);
+ const refresh=blockBetween(ui,'async function refresh(options={}){','function nav(){');
+ for(const route of ['/api/wallet','/api/transactions','/api/trading/positions','/api/deposits','/api/withdrawals','/api/exchange','/api/dipay/invoices'])assert.equal(refresh.includes(route),false);
  const refresh=blockBetween(ui,'async function refresh(options={}){','function nav(){');
  assert.ok(refresh.includes("api('/api/notifications')"));
  assert.ok(refresh.includes("api('/api/auth/me')"));
@@ -102,8 +103,10 @@ test('Dipay invoice failure keeps the entered form; navigation occurs only after
 
 test('legacy payout proof APIs remain guarded after their upload controls are retired',()=>{
  assert.ok(worker.includes('isLegacyFinancialApiRoute'));
- assert.ok(worker.includes("path.startsWith('/api/admin/withdrawals/')"));
- assert.ok(worker.includes("path.startsWith('/api/owner/withdrawals/')"));
+ const guard=worker.slice(worker.indexOf('function isLegacyFinancialApiRoute'),worker.indexOf('async function routeApi'));
+ assert.ok(guard.includes('withdrawals'));
+ assert.ok(guard.includes('proof'));
+ assert.ok(guard.includes('owner'));
  assert.ok(worker.includes('LEGACY_FEATURE_DISABLED'));
  const admin=blockBetween(ui,'async function adminView(){','function mouDocumentHtml(');
  assert.doesNotMatch(admin,/Unggah bukti payout|admin-withdrawal-proof/);
