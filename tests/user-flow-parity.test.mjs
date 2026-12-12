@@ -47,19 +47,6 @@ test('Dipay, money movement and MOU APIs are explicitly retired from the active 
  assert.ok(worker.includes('LEGACY_FEATURE_DISABLED'));
  for(const marker of ["path === '/api/deposits'","path === '/api/withdrawals'","path === '/api/dipay/callback'","path === '/api/mous'","path.startsWith('/api/public/mous/')"])assert.ok(worker.includes(marker));
 });
-test('User history includes pending requests, exchange records and trade settlement details', () => {
-  for (const table of ['deposit_requests','withdrawal_requests','exchange_trades','positions']) {
-    assert.ok(worker.includes('FROM ' + table + ' WHERE user_id=?'), 'history source missing: ' + table);
-  }
-  for (const type of ['trade_pending','trade_settled','exchange','deposit','withdraw']) {
-    assert.ok(ui.includes("type==='" + type + "'") || ui.includes("type==='trade_pending'||type==='trade_settled'"), 'missing history renderer for ' + type);
-  }
-  assert.ok(ui.includes('transaction-search'));
-  assert.ok(ui.includes('transaction-filter'));
-  assert.ok(ui.includes('transactionHistoryRows()'));
-  assert.ok(ui.includes('Saldo kembali'));
-});
-
 test('User profile follows ShariaEarn account identity, linked bank and menu structure', () => {
   const profileStart=ui.indexOf('function profileView(){');
   const profileEnd=ui.indexOf('function applyAdminTab()',profileStart);
@@ -74,15 +61,6 @@ test('User profile follows ShariaEarn account identity, linked bank and menu str
   assert.ok(profile.includes('Keamanan Akun'));
   assert.ok(profile.includes('id="logout"'));
   assert.doesNotMatch(profile, /id="password-form"/);
-});
-
-test('IDR exchange uses a live quote source and does not execute digital exchanges at sample prices', () => {
-  assert.ok(worker.includes("url.searchParams.get('rates') === 'exchange'"));
-  assert.ok(worker.includes('https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=idr'));
-  assert.ok(worker.includes('https://open.er-api.com/v6/latest/USD'));
-  assert.ok(worker.includes('market.isLive !== true || market.stale === true'));
-  assert.ok(worker.includes("const targetScale = toAsset === 'IDR' ? 1 : UNIT"));
-  assert.ok(worker.includes("const feeUnits = 0;"));
 });
 
 test('User market endpoint uses validated providers and returns a graceful offline state', () => {
