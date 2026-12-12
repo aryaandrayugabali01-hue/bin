@@ -2050,3 +2050,13 @@ NaN
 - **Production impact:** no restore, export, DDL/DML, deployment, rollback or user/data mutation.
 - **Gate 0:** NO-GO.
 - **Next exact task:** `G0-DB-RECOVERY-035` — verify Wrangler version retention and inspect migration dependency compatibility for the previous Worker version without executing rollback or touching production data.
+
+
+## Run 35 — G0-DB-RECOVERY-035 previous Worker compatibility — 2026-12-12T14:44:00+07:00
+
+- **Task ID:** `G0-DB-RECOVERY-035`.
+- Correlated Cloudflare Worker versions with successful GitHub deploy runs: v64 `921bb7a3-0e26-43e5-8f6b-85911d1364c7` ↔ run #319 commit `db34a260...`; v65 `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5` ↔ run #432 commit `e11a6a5e...`.
+- GitHub compare: only documentation changed between deployed commits; no source, migration, Wrangler config or package changes. Both commits contain the same 22 migrations; current D1 reports 22 applied. Repository-level v65→v64 rollback compatibility VERIFIED.
+- Rollback was not executed. Historical manual schema drift cannot be excluded; D1 retention plan remains unknown; no production restore.
+- **Deliverable:** appended compatibility proof to `evidence/backup-rollback-audit-20261212.md`.
+- **Next exact task:** `G0-API-CONTRACT-036` — finish the remaining API inventory for rate-limit/retry/error/CORS and external consumers using source + existing tests, then reconcile every listed route family against deployed behavior.
