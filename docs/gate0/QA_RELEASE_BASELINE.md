@@ -850,3 +850,11 @@ NaN
 - Candidate CI #553 local D1 export/restore passed (22 migrations, 19 tables, 0 FK violations). Not a production restore drill.
 - Worker current version `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5` is active at 100%; previous version `921bb7a3-0e26-43e5-8f6b-85911d1364c7` is still available. No rollback command was executed.
 - `package.json` contains no rollback script; deploy workflow only deploys on main push/workflow_dispatch. Worker rollback does not restore D1; schema compatibility remains BELUM DIKETAHUI.
+
+
+## Run 35 Worker rollback target correlation — 2026-12-12T14:44:00+07:00
+
+- Previous Worker v64 `921bb7a3-0e26-43e5-8f6b-85911d1364c7` correlates to successful GitHub deploy run #319 / commit `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`.
+- Active Worker v65 `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5` correlates to successful GitHub deploy run #432 / commit `e11a6a5e5370b452828a695d638af722f05c9adf`.
+- The commit diff between these versions contains documentation only; no source, migrations, wrangler config or package changes. Both commits contain the same 22 migration files. This verifies repository-level compatibility for the v65→v64 rollback pair.
+- Rollback command documented but not executed. D1 is not restored by Worker rollback; Time Travel retention plan remains unknown. No production change occurred.
