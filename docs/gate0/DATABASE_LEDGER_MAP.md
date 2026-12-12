@@ -573,3 +573,13 @@ Read-only PRAGMA evidence from the existing production D1:
 - Latest applied migration is ID 22, `0022_dipay_qris_invoices.sql`, timestamp `2026-12-09 03:28:10`. No Koin, coin account, coin ledger, round, winrate policy, batch, reservation or settlement table/view/trigger name was found in the read-only schema search.
 - Aggregate-only rows: users by role/status = 1 ACTIVE Admin and 3 ACTIVE Members; `owner_guard=0`; legacy `wallets=18`; `ledger=0`. No wallet balance values or user identifiers were read. Existing wallet rows do not establish Koin balance semantics.
 - All production D1 statements were read-only; every query returned `rows_written=0`. The result does not prove a production Koin ledger, reservation, debit, settlement or recovery contract; those remain absent from the inspected production schema.
+
+
+## Run 20 — fresh schema and aggregate-only production snapshot — 2026-12-12T09:30:22+07:00
+
+- D1 Studio database `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`; fresh schema query returned 19 table objects: 18 application tables plus `d1_migrations`.
+- Application tables: `audit_logs`, `auth_attempts`, `auth_identities`, `deposit_requests`, `exchange_trades`, `idempotency_requests`, `invite_codes`, `ledger`, `mou_documents`, `owner_guard`, `positions`, `sessions`, `system_control`, `trade_open_rate_limits`, `user_notifications`, `users`, `wallets`, `withdrawal_requests`.
+- Applied migration ledger: 22 rows, latest `0022_dipay_qris_invoices.sql`. Aggregate-only SELECT results: 1 ACTIVE Admin, 3 ACTIVE Member users; `owner_guard=0`; `wallets=18`; `ledger=0`; `sessions=3`; `idempotency_requests=0`. No identifiers, balances, token hashes, credential hashes or PII were retrieved.
+- Existing legacy `wallets` stores integer `available_units` and `locked_units`, composite PK `(user_id, asset)`, FK to users; `ledger` has integer deltas and UNIQUE `(user_id,idempotency_key)`; `sessions.token_hash` is PK with FK to users; `idempotency_requests` is keyed by `(user_id,operation,idempotency_key)` with only PROCESSING/COMPLETED states. These constraints describe the legacy multi-asset wallet, not the Koin integer-cent model.
+- No Koin account/ledger, round, round-event, reservation, winrate policy, batch, outcome, house-counter or settlement schema exists in production. Koin unit/scaling, allocation/provisioning, reservation/debit and recovery semantics remain unimplemented/unknown.
+- All production statements were SELECT-only. D1 Studio metadata reported `rowsWritten=0` on schema and aggregate queries; `changed_db=false`. No DDL/DML, migration, seed, provisioning, restore, balance or ledger mutation occurred.
