@@ -1564,3 +1564,10 @@ NaNNaN
 - Candidate fix is in draft PR #41, head `3bcad8380930909b4deb902368aea4a74994505c`, with a Member-only 410 API guard, Koin route allowlist, and identity/notification-only Member refresh. CI #556 was in progress; no passing result is claimed.
 - External consumers outside the repository remain BELUM DIKETAHUI. Keep the candidate unmerged/un-deployed until CI and dependency review pass.
 - No production public/auth source, Worker, D1, balances, ledger, rounds, settlements, users, sessions or secrets changed. Overall Gate 0 remains **NO-GO**.
+
+
+## Run 48 CI closure — 2026-12-12T15:37:05+07:00
+
+- Candidate PR #41 head `f82516c6fade3c0f99d3bb12514dc0b16cdfc537` passed Biner CI #566: `npm run check` PASS; `npm test` PASS **348/348**; zero failures/skips.
+- Candidate scope boundary is regression-tested, but current main remains unchanged. External consumers outside the repository remain BELUM DIKETAHUI. The API scope row therefore remains **NO-GO for release**, and overall Gate 0 remains **NO-GO**.
+- Next task: `G0-EXTERNAL-CONSUMER-INVENTORY-049` — inspect all known origins, CORS allowlist, worker bindings/routes and repository consumers; record unobservable external callers as BELUM DIKETAHUI.
