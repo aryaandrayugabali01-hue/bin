@@ -705,9 +705,17 @@ export async function refundKoinRound(env, roundId, reason = 'TECHNICAL_FAILURE'
   const account = await env.DB.prepare(
     'SELECT available_minor,reserved_minor FROM coin_accounts WHERE user_id=? LIMIT 1'
   ).bind(round.user_id).first();
+  const reservation = round.reserve_ledger_id
+    ? await env.DB.prepare(
+        "SELECT id,available_delta_minor,reserved_delta_minor FROM coin_ledger WHERE id=? AND user_id=? AND reference_type='ROUND' AND reference_id=? AND event_type='ROUND_RESERVE' LIMIT 1"
+      ).bind(round.reserve_ledger_id, round.user_id, round.id).first()
+    : null;
   const availableBefore = Number(account?.available_minor);
   const reservedBefore = Number(account?.reserved_minor);
-  if (!account || !Number.isSafeInteger(stakeMinor) || stakeMinor <= 0 ||
+  if (!account || !reservation ||
+      Number(reservation.available_delta_minor) !== -stakeMinor ||
+      Number(reservation.reserved_delta_minor) !== stakeMinor ||
+      !Number.isSafeInteger(stakeMinor) || stakeMinor <= 0 ||
       !Number.isSafeInteger(availableBefore) || !Number.isSafeInteger(reservedBefore) ||
       reservedBefore < stakeMinor || availableBefore + stakeMinor > MAX_MINOR) {
     await markRoundReconciliation(env, round, 'TECHNICAL_REFUND_RESERVATION_MISMATCH');
@@ -735,8 +743,8 @@ export async function refundKoinRound(env, roundId, reason = 'TECHNICAL_FAILURE'
       ).bind(round.id),
       assertLastChange(env, guardIds[0]),
       env.DB.prepare(
-        "UPDATE coin_accounts SET available_minor=available_minor+?,reserved_minor=reserved_minor-?,updated_at=? WHERE user_id=? AND available_minor=? AND reserved_minor=? AND reserved_minor>=? AND available_minor+?<=? AND EXISTS(SELECT 1 FROM coin_rounds WHERE id=? AND technical_status IN ('PENDING_SETTLEMENT','PROCESSING','DLQ','RECONCILIATION_REQUIRED'))"
-      ).bind(stakeMinor, stakeMinor, now, round.user_id, availableBefore, reservedBefore, stakeMinor, stakeMinor, MAX_MINOR, round.id),
+        "UPDATE coin_accounts SET available_minor=available_minor+?,reserved_minor=reserved_minor-?,updated_at=? WHERE user_id=? AND available_minor=? AND reserved_minor=? AND reserved_minor>=? AND available_minor+?<=? AND EXISTS(SELECT 1 FROM coin_rounds WHERE id=? AND technical_status IN ('PENDING_SETTLEMENT','PROCESSING','DLQ','RECONCILIATION_REQUIRED')) AND EXISTS(SELECT 1 FROM coin_ledger WHERE id=? AND user_id=? AND reference_type='ROUND' AND reference_id=? AND event_type='ROUND_RESERVE' AND available_delta_minor=? AND reserved_delta_minor=?)"
+      ).bind(stakeMinor, stakeMinor, now, round.user_id, availableBefore, reservedBefore, stakeMinor, stakeMinor, MAX_MINOR, round.id, round.reserve_ledger_id, round.user_id, round.id, -stakeMinor, stakeMinor),
       assertLastChange(env, guardIds[1]),
       env.DB.prepare(
         "INSERT INTO coin_ledger(id,user_id,event_type,available_delta_minor,reserved_delta_minor,available_after_minor,reserved_after_minor,reference_type,reference_id,actor_user_id,actor_role,reason,idempotency_key) SELECT ?,?,'ROUND_TECHNICAL_REFUND',?, ?,available_minor,reserved_minor,'ROUND',?,NULL,'system',?,? FROM coin_accounts WHERE user_id=? AND changes()=1"
@@ -779,9 +787,17 @@ async function settleRound(env, roundId, now = new Date().toISOString()) {
     'SELECT available_minor,reserved_minor FROM coin_accounts WHERE user_id=? LIMIT 1'
   ).bind(round.user_id).first();
   const stake = Number(round.stake_minor);
+  const reservation = round.reserve_ledger_id
+    ? await env.DB.prepare(
+        "SELECT id,available_delta_minor,reserved_delta_minor FROM coin_ledger WHERE id=? AND user_id=? AND reference_type='ROUND' AND reference_id=? AND event_type='ROUND_RESERVE' LIMIT 1"
+      ).bind(round.reserve_ledger_id, round.user_id, round.id).first()
+    : null;
   const availableBefore = Number(account?.available_minor);
   const reservedBefore = Number(account?.reserved_minor);
-  if (!account || !Number.isSafeInteger(stake) || !Number.isSafeInteger(availableBefore) ||
+  if (!account || !reservation ||
+      Number(reservation.available_delta_minor) !== -stake ||
+      Number(reservation.reserved_delta_minor) !== stake ||
+      !Number.isSafeInteger(stake) || !Number.isSafeInteger(availableBefore) ||
       !Number.isSafeInteger(reservedBefore) || reservedBefore < stake) {
     await markRoundReconciliation(env, round, 'RESERVATION_MISMATCH');
     return;
@@ -856,8 +872,8 @@ async function settleRound(env, roundId, now = new Date().toISOString()) {
       ).bind(round.id, settledAt),
       assertLastChange(env, guardIds[0]),
       env.DB.prepare(
-        "UPDATE coin_accounts SET available_minor=available_minor+?,reserved_minor=reserved_minor-?,updated_at=? WHERE user_id=? AND reserved_minor>=? AND available_minor=? AND reserved_minor=? AND EXISTS(SELECT 1 FROM coin_rounds WHERE id=? AND technical_status='PENDING_SETTLEMENT' AND settle_at<=?)"
-      ).bind(creditMinor, stake, settledAt, round.user_id, stake, availableBefore, reservedBefore, round.id, settledAt),
+        "UPDATE coin_accounts SET available_minor=available_minor+?,reserved_minor=reserved_minor-?,updated_at=? WHERE user_id=? AND reserved_minor>=? AND available_minor=? AND reserved_minor=? AND EXISTS(SELECT 1 FROM coin_rounds WHERE id=? AND technical_status='PENDING_SETTLEMENT' AND settle_at<=?) AND EXISTS(SELECT 1 FROM coin_ledger WHERE id=? AND user_id=? AND reference_type='ROUND' AND reference_id=? AND event_type='ROUND_RESERVE' AND available_delta_minor=? AND reserved_delta_minor=?)"
+      ).bind(creditMinor, stake, settledAt, round.user_id, stake, availableBefore, reservedBefore, round.id, settledAt, round.reserve_ledger_id, round.user_id, round.id, -stake, stake),
       assertLastChange(env, guardIds[1]),
       env.DB.prepare(
         "INSERT INTO coin_ledger(id,user_id,event_type,available_delta_minor,reserved_delta_minor,available_after_minor,reserved_after_minor,reference_type,reference_id,actor_user_id,actor_role,reason,idempotency_key) SELECT ?,?,?,?, ?,available_minor,reserved_minor,'ROUND',?,NULL,'system',?,? FROM coin_accounts WHERE user_id=? AND changes()=1"
