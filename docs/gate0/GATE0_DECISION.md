@@ -1219,3 +1219,9 @@ This run changed only documentation under `docs/gate0/` on the existing audit br
 
 ### Change boundary
 This run changed documentation only on `audit/gate0-v11`. Public/auth source, main, production Worker/version/traffic, production D1 schema/data, balances, ledger, rounds, settlements, users, sessions and secret values were unchanged. D1 reads were SELECT-only with `rows_written=0`; `changed_db=false`.
+
+
+## Run 20 supplemental — idempotency recovery decision — 2026-12-12T09:34:10+07:00
+
+- Isolated SQLite reproduction confirms the current idempotency design safely replays COMPLETED work and releases a ticket on a caught batch exception, but a process interruption after ticket creation and before the operation batch leaves a PROCESSING key that returns 409 indefinitely. Schema has no lease/expiry/recovery field; production currently has 0 idempotency rows.
+- This is a Gate 0 recovery-contract gap. It does not justify a generic stale-ticket deletion because Dipay/provider side effects need external reconciliation. Operation-specific recovery evidence remains required before any Koin/round idempotency design can be accepted.
