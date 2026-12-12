@@ -820,3 +820,16 @@ This closes the active-v65 public page/alias/manifest/favicon/static-asset HTTP 
 - Historical same-route pixel diff/SSIM remains NOT RUN because the approved release reference set and a reproducible historical browser/device capture pair have not been established. Authenticated Admin/Owner screenshots and positive production MOU flow remain BELUM DIKETAHUI.
 - Public route status: current root screenshot confirms rendered page; remaining route status assertions rely on the prior recorded smoke evidence. Public pages remain frozen and unchanged.
 NaNNaN
+
+## Run 38 — fresh active-v65 public mobile capture — 2026-12-12T14:59:10+07:00
+
+- A new read-only Cloudflare Browser Rendering screenshot of GET https://biner.my.id/ succeeded after the earlier rate-limit window.
+- Evidence files:
+  - docs/gate0/evidence/public/home-v65-390x844-20261212-1454wib.jpeg.base64
+  - docs/gate0/evidence/public/home-v65-390x844-20261212-1454wib.json
+- Capture metadata: 390×844 CSS px; DPR 1; mobile and touch emulation; Chrome 152 User-Agent override (actual executable build BELUM DIKETAHUI); JPEG quality 60; viewport-only; networkidle2 plus 800 ms; 42,307 decoded bytes; SHA-256 of decoded JPEG bytes e765169529269c3201b686a75a5581cf1f351e7c8b9320a79c76337676f798ee.
+- Active deployment association: Worker biner, deployment 96b26110-9432-4d9d-915b-2e7193fd9c54, version 50c0d0f0-2d1e-4e5f-8802-cfa307043fd5, 100% traffic.
+- The screenshot API did not expose the browser navigation HTTP response status; this capture does not claim HTTP 200. Existing route evidence remains the earlier source-derived 38-URL probe (37 HTTP 200 and one expected invalid-MOU UUID 404) and 22/22 static assets HTTP 200.
+- This is a fresh same-viewport current-state capture, not an approved historical-release reference. No pixel-diff/SSIM result is claimed. The prior 390×844 active-v65 capture can be inspected side-by-side, but the approved historical source and dynamic-region mask are still BELUM DIKETAHUI.
+- Public and auth pages, routes, assets, shared components, Worker and D1 were not changed. Capture was read-only.
+- Result: fresh capture and SHA-256 evidence added; public baseline remains PARTIAL/NO-GO pending approved historical comparison and complete current route/status evidence.
