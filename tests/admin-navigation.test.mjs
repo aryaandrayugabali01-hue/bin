@@ -16,3 +16,16 @@ test('Admin tab whitelist rejects legacy menu values',()=>{
  assert.ok(APP_HTML.includes("const active=allowed.includes(state.adminTab)?state.adminTab:'dashboard'"));
  assert.ok(APP_HTML.includes("if(['dashboard','users','winrate','audit-log'].includes(requested))"));
 });
+
+test('Admin global drawer contains only active Member, Winrate status and audit destinations',()=>{
+ const start=APP_HTML.indexOf('function globalMenu(){');
+ const end=APP_HTML.indexOf('function tradeConfirmationModal(){',start);
+ assert.ok(start>=0&&end>start);
+ const menu=APP_HTML.slice(start,end);
+ const adminStart=menu.indexOf("if(state.portal==='admin'){");
+ const ownerStart=menu.indexOf("const label='Owner Console';",adminStart);
+ assert.ok(adminStart>=0&&ownerStart>adminStart);
+ const adminMenu=menu.slice(adminStart,ownerStart);
+ assert.ok(adminMenu.includes("const links=[['dashboard','⌂','Ringkasan'],['users','♙','Anggota'],['winrate','％','Winrate'],['audit-log','▤','Audit']];"));
+ assert.doesNotMatch(adminMenu,/deposits|withdrawals|trading|contract-settings|winrate-analytics|risk|payout-config|market-monitor|settlement-monitor|wallet|accounts|invites|mou/);
+});
