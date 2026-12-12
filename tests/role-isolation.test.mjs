@@ -15,8 +15,8 @@ const env = {
 };
 
 const cases = [
-  { path: '/api/admin/overview', cookie: 'biner_session=user-token', role: 'User' },
-  { path: '/api/admin/overview', cookie: 'biner_owner_session=owner-token', role: 'Owner' },
+  { path: '/api/admin/users', cookie: 'biner_session=user-token', role: 'User' },
+  { path: '/api/admin/users', cookie: 'biner_owner_session=owner-token', role: 'Owner' },
   { path: '/api/owner/system', cookie: 'biner_session=user-token', role: 'User' },
   { path: '/api/owner/system', cookie: 'biner_admin_session=admin-token', role: 'Admin' },
   { path: '/api/admin/login', cookie: 'biner_owner_session=owner-token', role: 'Owner' },
@@ -40,7 +40,7 @@ test('role-specific API routes reject User, Admin and Owner cookies from other p
 });
 
 test('role-specific API routes reject direct access without any session cookie', async () => {
-  for (const path of ['/api/admin/overview', '/api/admin/audit', '/api/owner/system', '/api/owner/audit']) {
+  for (const path of ['/api/admin/users', '/api/admin/audit', '/api/owner/system', '/api/owner/audit']) {
     const response = await app.fetch(new Request('https://biner.web.id' + path), env, {});
     assert.equal(response.status, 401, 'missing session must reject ' + path);
   }
