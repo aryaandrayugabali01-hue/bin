@@ -1505,3 +1505,11 @@ NaNNaN
 - 27/38 response-body SHA-256 values match the prior v65 manifest. All 22 static asset hashes match; manifest and favicon responses also match. The 11 differences are the shared SPA shell, privacy/legal HTML, and live /api/market response.
 - The /api/market change is live-data drift. HTML drift is not yet proven dynamic; response headers/DOM comparison is the next check.
 - Public route reachability and static asset integrity are VERIFIED for this probe. Historical approved release reference and numeric visual comparison remain BELUM DIKETAHUI; public baseline remains PARTIAL/NO-GO.
+
+
+## Run 42 HTML response drift decision
+
+- Repeated root/privacy/terms requests produced identical body and DOM hashes within the same minute; Cache-Control is no-store; no ETag/Last-Modified and no script nonce were observed.
+- This rules out a per-request nonce for the sampled routes but does not explain the previous-day HTML hash differences. /api/market has a fresh updatedAt value and is clearly time-dependent.
+- Content extraction quick-action attempt was rate-limited (HTTP 429, Retry-After 10 seconds). No content result inferred.
+- Precise HTML drift cause and deployed source ownership remain BELUM DIKETAHUI. Public baseline remains PARTIAL/NO-GO.
