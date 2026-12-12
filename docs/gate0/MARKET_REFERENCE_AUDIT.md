@@ -215,3 +215,11 @@ The 38-URL Browser Rendering evidence file `evidence/public/public-v65-smoke.jso
 - Current-main Member Koin UI `src/ui.js:4672-4718` renders static SVG/placeholder chart data and labels 1m/5m/15m/30m/1H. Its selection list contains BTC/USDT, ETH/USDT, XAU/USD and EUR/USD labels but says price is unavailable; it does not call the live market API. The current UI uses separate stage-picker and preview modal render paths, not the final single-sheet behavior. These are nonfunctional UI shells, not market-data acceptance.
 - No market data is used by a production Koin outcome engine because no such engine exists. Required symbols/timeframes, timestamps, freshness/error/reconnect states remain NO-GO; any future reference data must remain display-only.
 - No provider configuration, UI, Worker or production data was changed.
+
+
+## Run 19 — market-driven outcome candidate conflict (2026-12-12T08:36:00+07:00)
+
+- Active README states that Market Reference is visual only and is not the outcome source (README lines 117–118 and required disclosure line 179). Production main still has no Koin outcome engine or Koin market-feed contract.
+- PR #38 candidate adds `resolveHybrid5mRound` in `src/koin-round-rules.js:95–147`. When the price delta reaches two pips, the function decides MENANG/KALAH from `closingTicks > entryTicks` and the selected direction. That makes the reference market movement an outcome input and conflicts with the authoritative package.
+- Candidate `createRound` currently rejects 300-second rounds with `HYBRID_5M_FEED_NOT_READY` and all round creation remains disabled by `KOIN_ROUND_ENGINE_READY=false`; the conflicting path is not live. Do not enable it as currently written.
+- The active package leaves supported duration list and stake min/max as BELUM DIKETAHUI in `04_DATA_DAN_API/04_KONTRAK_DATA_DAN_INVARIANT.md:95–101`. Candidate constants must not be promoted to accepted configuration without authoritative evidence.
