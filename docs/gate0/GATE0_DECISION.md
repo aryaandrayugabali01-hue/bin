@@ -1713,7 +1713,7 @@ The payment callback remains present in current main. It has no evidence of succ
 | 1 | Baseline identity | Exact ZIP SHA/64-of-64 manifest verified; main `1f05f2d08072441ac14f5890cfcab4c39efcd66b`; Worker `biner` v65 / deployment `96b26110-9432-4d9d-915b-2e7193fd9c54` at 100%; domain `biner.my.id`; D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`; read-only/QA mode | PASS | None for identity; no secret values read |
 | 2 | Public baseline | Fresh 38-route Browser Run 2026-12-12 18:26 WIB: 37 HTTP 200, one expected invalid-MOU 404, zero navigation errors; 38 response SHA-256 values recorded; fresh 390×844 screenshot SHA-256 635e9c2f5a24c61259b4fe71441ce8e2584fa81343d5fc88b6c8492f57686a3c | PARTIAL | No approved historical release screenshot reference; numeric pixel diff/SSIM for this capture not run; historical comparison remains BELUM DIKETAHUI |
 | 3 | Frontend map | All 9 artboards mapped to current `memberKoin*View` functions; 4-tab nav mapped; UI-only tests and legacy route entry points documented | PARTIAL | 14 derived states and 3 Admin Winrate screens not fully functional; data hooks/loading/error/reconnect and responsive 360/390/430/desktop acceptance incomplete; legacy deep-link reachability remains BELUM DIKETAHUI |
-| 4 | Worker/API inventory | Current legacy routes/consumers and seven-day telemetry mapped; 14/14 source security assertions PASS; candidate PR #42 adds a 700 KiB streaming cap to public MOU signing and CI #570 passes; no Koin round/Winrate APIs in main | PARTIAL | Auth/control-login bodies remain unbounded; no explicit CSRF/Origin checks; no general per-route rate limits; method handling is inconsistent; private/no-Origin consumers BELUM DIKETAHUI; PR #42 is draft/unmerged |
+| 4 | Worker/API inventory | Current legacy routes/consumers and seven-day telemetry mapped; 14/14 main-source security assertions and 8/8 candidate assertions PASS; PR #42 candidate bounds all JSON routes (2.5 MiB), auth/control login (8 KiB), and public MOU (700 KiB); CI #573 380/380 PASS; no Koin round/Winrate APIs in main | PARTIAL | No explicit CSRF/Origin checks; general per-route rate limits absent; method handling inconsistent; private/no-Origin consumers BELUM DIKETAHUI; PR #42 remains draft/unmerged |
 | 5 | DB/ledger | 19 application tables, 22 applied migrations; wallets 18, ledger 0, deposits/withdrawals/positions 0; no Koin/Coin/round/policy/outcome tables; Time Travel bookmark exists; SELECT-only reads | PARTIAL | Koin balance/ledger/round semantics absent; production restore/retention not verified; `rowsWritten=0`, `changed_db=false` |
 | 6 | Outcome/Admin Winrate | Current main backend scan has no Winrate/BATCH_QUOTA/policy snapshot/MENANG/KALAH/Koin outcome code; Admin Winrate UI is disabled local prototype; no dedicated Koin outcome tests | ABSENT | Global/Per User, probability/batch, immutable snapshot, pause precedence, server outcome, idempotent Koin settlement and recovery are not implemented |
 | 7 | Market reference | Legacy Kraken/Binance/CoinGecko feed mapped; GOLD is PAXG proxy; EUR/USD and 30m absent; Koin UI uses static placeholders and no market API | PARTIAL | Exact Koin reference feed and UI freshness/error states not integrated; legacy market must remain separate from Koin outcome |
@@ -1793,3 +1793,21 @@ The payment callback remains present in current main. It has no evidence of succ
 **Gate 0 decision remains NO-GO.** PR #42 is a non-production draft candidate and has not been merged or deployed. Main remains `1f05f2d08072441ac14f5890cfcab4c39efcd66b`; Worker v65 remains at 100%; D1 read-only inventory returned 19 application tables plus internal `_cf_KV`, `rowsWritten=0`, `changed_db=false`. No production resources or data changed.
 
 **Next exact task:** `G0-API-AUTH-BODY-LIMIT-063` — inspect auth/control-login request payload contracts, apply route-specific body ceilings on a candidate branch, add runtime regression tests, and validate through PR CI.
+
+
+## Run 62 follow-on — G0-API-AUTH-BODY-LIMIT-063 — 2026-12-12T21:37:20+07:00
+
+| Area | Evidence | Status |
+|---|---|---|
+| Global JSON body | Candidate default 2.5 MiB streaming cap for all `readJson` routes | Candidate CI PASS |
+| User auth | Register/login 8 KiB route-specific cap; oversize requests rejected before credential verification | Candidate CI PASS |
+| Control auth | Admin/Owner login 8 KiB cap; isolated control-login regression tests preserved | Candidate CI PASS |
+| Public MOU | 700 KiB cap remains above the existing signature field ceiling | Candidate CI PASS |
+| Full API method/rate-limit matrix | 32 state-changing route families reviewed; auth 8/900s and trade-open 30/User/60s are the only explicit route limits | PARTIAL |
+| CSRF/CORS | SameSite cookie policy verified; no explicit Origin/Referer/CSRF middleware; no OPTIONS handler | PARTIAL |
+
+Candidate PR #42 head `c41341bcbc690658600300ec164e3048c76d086d`; CI run #573 `48986423144` SUCCESS; `npm run check` PASS; `npm test` 380/380 PASS; deploy job SKIPPED. PR remains draft/unmerged. Current main `1f05f2d08072441ac14f5890cfcab4c39efcd66b` and production remain unchanged.
+
+**Overall Gate 0 remains NO-GO.** Candidate body limits close the request-buffering gap only if reviewed and later released; they do not close rate limiting, CSRF/origin, method contract or external consumer inventory.
+
+**Next exact task:** `G0-API-RATE-LIMIT-MATRIX-064` — trace every mutation route to its abuse/idempotency guard, verify whether any edge-level per-path limiter can be applied without affecting private/no-Origin consumers, and keep production configuration read-only.
