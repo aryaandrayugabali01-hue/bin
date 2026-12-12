@@ -215,3 +215,16 @@ Rule: Gate 0 only; no production writes, migration, provisioning, balance/ledger
 - Production impact: public/auth pages NO; Worker NO; D1 schema/data NO; balances/ledger/rounds/settlements/users/sessions NO; zone settings NO; deploy NO.
 - Remaining blockers: no explicit CSRF/origin middleware; no general per-route rate limits; inconsistent 405/OPTIONS behavior; private/no-Origin caller ownership BELUM DIKETAHUI. Gate 0 remains NO-GO.
 - Next exact task: `G0-API-RATE-LIMIT-MATRIX-064` — trace every mutation route to abuse/idempotency controls, assess edge per-path limiter compatibility with unknown private/no-Origin consumers, and keep production read-only.
+
+
+## Run 62 follow-on — G0-API-RATE-LIMIT-MATRIX-064 — 2026-12-12T21:38:10+07:00 (Asia/Jakarta)
+
+- Reviewed current-main route method/write conditions for 32 state-changing route families; evidence matrix is in `evidence/api-csrf-body-method-rate-limit-20261212.md`.
+- Confirmed Worker limits only: auth failures 8/900 seconds (IP/IP+identifier/role) and trade-open 30/User/60 seconds. Selected idempotency keys prevent duplicate operations but do not impose request rates.
+- Fresh Cloudflare read-only GET: zone `biner.my.id` / `14bdf0d7d8a1d0a4cc70618c347eb0d6`; `http_ratelimit` entrypoint `58adace678ac44b5a4eec8137d0220f9` has exactly one enabled leaked-credential rule (5/10s, `ip.src` + `cf.colo.id`, 10s mitigation). No general API path/method edge rule.
+- No zone ruleset or settings were changed. Private/no-Origin caller ownership remains BELUM DIKETAHUI, so a broad edge rule cannot be proven compatible.
+- Audit evidence: `evidence/api-csrf-body-method-rate-limit-20261212.md`; updated `API_INVENTORY.md`, `GATE0_DECISION.md`, this ledger.
+- Candidate PR #42 remains draft/unmerged; final candidate head `c41341bcbc690658600300ec164e3048c76d086d`; CI #573 PASS (`npm run check`, `npm test` 380/380); deploy skipped.
+- Production impact: Worker NO; zone/rulesets NO; D1 NO; balances/ledger/rounds/settlements/users/sessions NO; public/auth pages NO; `rows_written=0`; `changed_db=false`.
+- Result: rate-limit matrix is evidenced; coverage remains incomplete/high risk because most mutation routes have no explicit rate limit. Gate 0 remains NO-GO.
+- Next exact task: `G0-API-EXTERNAL-CONSUMERS-065` — identify all private/no-Origin/server-to-server consumers from source, provider configuration and telemetry, especially Dipay callback and Google OAuth redirect; do not change production.
