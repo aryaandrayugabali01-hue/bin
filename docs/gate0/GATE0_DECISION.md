@@ -1454,3 +1454,12 @@ NaNNaN
 **Change boundary:** PR #40 remains OPEN/DRAFT/unmerged. No public/auth source on main, production Worker, D1 schema/data, balances, ledger, rounds, settlements, users, sessions or secret values changed. No production deployment or migration occurred.
 
 **Overall decision: GATE 0 NO-GO.** Do not begin Koin functional round, outcome, balance, ledger, provisioning, schema migration, or production release work.
+
+
+## Run 38 — public baseline capture refresh — 2026-12-12T14:59:10+07:00
+
+- Fresh active-v65 root capture stored on audit branch at 390×844 CSS px / DPR 1 / mobile-touch emulation; decoded JPEG 42,307 bytes; SHA-256 e765169529269c3201b686a75a5581cf1f351e7c8b9320a79c76337676f798ee.
+- Capture metadata identifies Worker deployment 96b26110-9432-4d9d-915b-2e7193fd9c54, active version 50c0d0f0-2d1e-4e5f-8802-cfa307043fd5 at 100%.
+- Existing route evidence remains 38 URLs (37 HTTP 200 and one expected invalid-MOU UUID 404) and 22 static assets HTTP 200. New screenshot endpoint response did not expose navigation status; no HTTP 200 is inferred for this capture.
+- Historical approved same-route pixel comparison/SSIM remains BELUM DIKETAHUI. The new image is a current-state capture, not a historical release reference. Public baseline remains PARTIAL/NO-GO.
+- No public/auth source, Worker, D1 schema/data, balance, ledger, round, settlement, user, or session was changed.
