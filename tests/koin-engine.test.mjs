@@ -672,6 +672,7 @@ test('Technical round refund restores the full reservation and writes no house m
     id: 'refund-round-01',
     user_id: 'member-refund',
     stake_minor: 10000,
+    reserve_ledger_id: 'reserve-ledger-01',
     technical_status: 'ACTIVE',
     accepted_outcome: 'MENANG'
   };
@@ -685,6 +686,9 @@ test('Technical round refund restores the full reservation and writes no house m
         async first() {
           if (this.sql.includes('SELECT * FROM coin_rounds')) return round;
           if (this.sql.includes('SELECT available_minor,reserved_minor')) return account;
+          if (this.sql.includes('SELECT id,available_delta_minor,reserved_delta_minor')) {
+            return { id: 'reserve-ledger-01', available_delta_minor: -10000, reserved_delta_minor: 10000 };
+          }
           return { technical_status: 'VOID_REFUNDED' };
         }
       };
@@ -712,7 +716,7 @@ test('Technical round refund restores the full reservation and writes no house m
   assert.match(sql[8], /KOIN_ROUND_TECHNICAL_REFUND/);
   assert.doesNotMatch(sql.join('\n'), /coin_house_ledger/);
   assert.deepEqual(statements[4].values.slice(2, 4), [10000, -10000]);
-  assert.equal(statements[4].values[5], 'round-refund:refund-round-01');
+  assert.equal(statements[4].values[6], 'round-refund:refund-round-01');
 });
 
 test('Technical refund is blocked and moved to reconciliation when the reservation is missing', async () => {
