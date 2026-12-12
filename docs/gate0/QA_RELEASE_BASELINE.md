@@ -773,3 +773,11 @@ The CI script restored the exported SQL into an isolated in-memory SQLite databa
 - Source `src/index.js:614–620` requires the mode-specific Dipay API key and returns `DIPAY_CREDENTIALS_MISSING` if absent. The route remains present, so this is a fail-closed unconfigured integration rather than a removed endpoint.
 - Historical integration document `docs/DIPAY_INTEGRATION_STATUS.md` also records both Dipay keys as not installed at its last update. Its endpoint table lists `GET /invoices` with `limit,status`, but no ref-query semantics or response schema. Current provider-create path still lacks proven idempotency/query-by-ref support.
 - No secret value was read, changed or displayed; no provider API call was made. Payment route is outside the active BINER Member scope and must not be used as a Koin funding path.
+
+## Run 24 supplemental — PR #40 candidate CI and local D1 restore — 2026-12-12T12:30:00+07:00
+
+- PR #40 current head `daddc68a97825d872f3eed6a74a0cb451fd888f6`; GitHub Actions run #534 / ID `48879634418` completed SUCCESS. Validate job succeeded; production deploy job was SKIPPED.
+- Candidate workflow applies the existing 22 migrations to local D1, exports local D1, restores the SQL into isolated in-memory SQLite, verifies required legacy tables, exactly 22 migration rows and zero foreign-key violations, then runs `npm run check && npm test`.
+- Candidate suite reports 396/396 passing. This is branch/CI evidence, not a new local test run against current main.
+- PR remains draft/unmerged; current production Worker and main are unchanged. Local SQLite restore does not substitute for remote Cloudflare D1 restore; production Time Travel restore remains an in-place destructive action with no existing BINER QA D1 target. Worker rollback has not been rehearsed.
+- Evidence: `docs/gate0/evidence/pr40-authorization-candidate-review-20261212.md`. No production deployment, migration, D1 write, restore, secret change or user provisioning.
