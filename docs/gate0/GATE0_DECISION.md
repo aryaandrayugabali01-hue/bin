@@ -1474,3 +1474,10 @@ NaNNaN
 - Capture time: 2026-12-12T15:00:08.470+07:00; 42,307 decoded bytes; SHA-256 e765169529269c3201b686a75a5581cf1f351e7c8b9320a79c76337676f798ee.
 - Superseded 1454wib filenames were deleted. Metadata and the stored base64 length were re-read from the audit branch; stored base64 size is 56,412 characters.
 - No production page, route, asset, Worker or D1 resource was changed.
+
+
+## Run 38 same-viewport comparison decision
+
+- Two active-v65 root captures at 390×844 / DPR 1 (07:24 and 15:00 WIB) were manually compared. Static layout regions visually match; the awards ticker moves horizontally and is marked as a dynamic mask region.
+- Numeric pixel-diff/SSIM was not run. The approved historical release reference is still BELUM DIKETAHUI, so the public baseline remains PARTIAL/NO-GO.
+- Public page remains frozen and unchanged despite the documented legacy digital-asset proposition mismatch.
