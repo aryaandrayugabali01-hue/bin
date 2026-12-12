@@ -1230,3 +1230,12 @@ Evidence: [API Rate Limit, Retry, Idempotency and Error Contract Audit](evidence
 - **Open gap:** the guard is limited to `user.role === 'user'`. Admin/Owner deposit/withdrawal, wallet adjustment and legacy trade settlement routes remain in the candidate. Current-main Admin deposit approval writes wallet credit and ledger; withdrawal approval/rejection also mutates wallet/ledger. These paths and their external consumers need mapping before safe retirement.
 - Evidence: `evidence/member-noncash-pr41-scope-review-20261212.md`.
 - Main/Worker/D1/public/auth/user data unchanged. External no-Origin/private callers remain BELUM DIKETAHUI; Gate 0 remains NO-GO.
+
+
+## Run 52 — G0-NONCASH-BOUNDARY-052 Admin/Owner consumer mapping (2026-12-12T17:29:36+07:00)
+
+- Completed current-main route-to-UI mapping for Admin deposit/withdrawal review and proof, legacy wallet adjustment, trade settlement, Owner global wallet/activity/proof/system/admin controls, and audit routes. Source: `src/index.js` blob `3404333204784e93bfa5aaba4bcc00dd12041dae`; UI: `src/ui.js` blob `69928dc7dc539207d15e042b90d11c15574256d0`.
+- Admin UI calls overview, deposits, withdrawals, users, positions, trades, accounts, invites and MOU; delegated actions call proof, review, wallet-adjust and trade-settlement endpoints. Owner UI calls activity/system/admins and invokes proof, pause/resume and Admin create/delete. No literal UI caller was found for `/api/owner/wallets`, `/api/admin/audit`, or `/api/owner/audit`.
+- Seven-day aggregate telemetry: 112 Admin/Owner path-method events; 88 had Referer host `biner.my.id`; 24 had no Referer and all 24 returned 401. Successful Admin dashboard reads were same-site Referer traffic. The explicit Origin value query returned only `https://biner.my.id`; no external Origin was observed. This does not prove the absence of private or server-to-server callers.
+- PR #41 changed no Admin/Owner route declarations; it remains open/unmerged/undeployed, CI #566 PASS 348/348. PR #40 remains open/draft/unmerged/undeployed.
+- Evidence: `evidence/admin-owner-legacy-financial-consumer-map-20261212.md`. External private/no-Origin caller ownership remains BELUM DIKETAHUI; API Gate 0 row remains PARTIAL/NO-GO.
