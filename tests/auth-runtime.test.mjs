@@ -182,7 +182,7 @@ test('password hashing uses the Cloudflare Workers WebCrypto iteration ceiling',
 });
 
 
-test('registration creates an account, wallet, ledger, session, and a reusable login path', async () => {
+test('registration creates a Member account, session and reusable login path without legacy wallets', async () => {
   const DB = new FakeD1();
   const env = { DB };
   const response = await app.fetch(request('/api/auth/register', {
@@ -191,8 +191,8 @@ test('registration creates an account, wallet, ledger, session, and a reusable l
   assert.equal(response.status, 201);
   assert.match(response.headers.get('Set-Cookie') || '', /biner_session=.*HttpOnly; Secure/);
   assert.equal(DB.users.length, 1);
-  assert.equal(DB.wallets.length, 6);
-  assert.deepEqual(DB.wallets.map(row => row.asset), ['USDT','IDR','BTC','ETH','HT','TEST']);
+  assert.equal(DB.wallets.length, 0);
+  assert.equal(DB.ledger.length, 0);
   assert.equal(DB.ledger.length, 0);
   assert.equal(DB.sessions.length, 1);
   assert.equal(DB.inviteUses, 0);
@@ -222,7 +222,7 @@ test('registration no longer requires invitation codes and ignores legacy invite
   assert.equal(second.status, 201);
   assert.equal(DB.inviteUses, 0);
   assert.equal(DB.users.length, 2);
-  assert.equal(DB.wallets.length, 12);
+  assert.equal(DB.wallets.length, 0);
 
   const duplicate = await app.fetch(request('/api/auth/register', {
     phone:'081234567890', password:'AnotherPass!2026'
