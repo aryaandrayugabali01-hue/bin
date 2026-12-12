@@ -225,3 +225,12 @@ The full current-source route/state matrix is recorded in docs/gate0/evidence/fr
 - `refresh()` on main still fetches legacy wallet, transaction, position and market APIs for a Member session even though the Koin screens do not render those datasets.
 - Candidate PR #41 adds a Member route allowlist, safe back-stack/render fallback, and identity+notification-only Koin refresh. The candidate is draft/unmerged; CI #556 was in progress at evidence time.
 - See `evidence/member-legacy-route-reachability-20261212.md`. External consumers remain BELUM DIKETAHUI.
+
+
+### Run 48 validation addendum — 2026-12-12T15:37:05+07:00
+
+- Candidate PR #41 head: `f82516c6fade3c0f99d3bb12514dc0b16cdfc537`.
+- GitHub Actions Biner CI run **#566** (`48953126348`) completed **SUCCESS** on this head: `npm run check` passed and `npm test` passed **348/348**, zero failures, zero skipped.
+- Earlier candidate CI failures were corrected: shared auth/public renderers were restored after the initial UI block replacement, and the non-cash disclosure assertion was aligned with the explicit wording. Final CI #566 is the passing evidence; cancelled/intermediate runs are not counted.
+- PR #41 is open and unmerged. The change is candidate-only. The external-consumer inventory remains BELUM DIKETAHUI, so no merge or production deployment is authorized by this evidence.
+- No public/auth renderer, main branch, Worker, D1, balances, ledger, rounds, settlements, users, sessions or secrets changed in production.
