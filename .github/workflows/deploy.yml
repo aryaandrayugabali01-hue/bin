@@ -45,7 +45,7 @@ jobs:
           print(f"Local D1 export restored in isolated SQLite: {len(tables)} tables, {migration_count} migrations, 0 foreign-key violations")
           PY
       - name: Validate source and regression tests
-        run: npm run check && npm test
+        run: npm run check && BINER_D1_INTEGRATION=1 npm test
   deploy-production:
     name: Deploy existing BINER Worker
     runs-on: ubuntu-latest
