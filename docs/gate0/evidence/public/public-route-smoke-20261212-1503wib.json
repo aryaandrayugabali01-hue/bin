@@ -1,0 +1,245 @@
+{
+  "capturedAtUtc": "2026-12-12T08:03:34.663Z",
+  "capturedAtJakarta": "2026-12-12T15:03:34.663+07:00",
+  "worker": "biner",
+  "deploymentId": "96b26110-9432-4d9d-915b-2e7193fd9c54",
+  "activeVersionId": "50c0d0f0-2d1e-4e5f-8802-cfa307043fd5",
+  "trafficPercent": 100,
+  "browserRunLibrary": "playwright",
+  "sourceRouteList": "docs/gate0/evidence/public/public-v65-smoke.json",
+  "routeCount": 38,
+  "statusCounts": {
+    "200": 37,
+    "404": 1
+  },
+  "results": [
+    {
+      "path": "/",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "/index.html",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/index.html",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "/privacy",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/privacy",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "/privacy-policy",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/privacy-policy",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "/terms",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/terms",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "/terms-of-service",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/terms-of-service",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "/manifest.webmanifest",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/manifest.webmanifest",
+      "contentType": "application/manifest+json"
+    },
+    {
+      "path": "/favicon.svg",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/brand/biner-favicon.webp",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/admin/login",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/admin/login",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "/owner/login",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/owner/login",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "/admin",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/admin",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "/owner",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/owner",
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "/mou/00000000-0000-0000-0000-000000000000",
+      "status": 404,
+      "finalUrl": "https://biner.my.id/mou/00000000-0000-0000-0000-000000000000",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "/api/health",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/api/health",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "/api/config",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/api/config",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "/api/market",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/api/market",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "/brand/biner-favicon.webp",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/brand/biner-favicon.webp",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/brand/biner-logo-dark.webp",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/brand/biner-logo-dark.webp",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/brand/biner-logo-dark-wide.webp",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/brand/biner-logo-dark-wide.webp",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/brand/biner-logo-light.webp",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/brand/biner-logo-light.webp",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/brand/biner-logo-light-wide.webp",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/brand/biner-logo-light-wide.webp",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/coins/bnb.svg",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/coins/bnb.svg",
+      "contentType": "image/svg+xml"
+    },
+    {
+      "path": "/coins/btc.svg",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/coins/btc.svg",
+      "contentType": "image/svg+xml"
+    },
+    {
+      "path": "/coins/eth.svg",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/coins/eth.svg",
+      "contentType": "image/svg+xml"
+    },
+    {
+      "path": "/coins/paxg.svg",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/coins/paxg.svg",
+      "contentType": "image/svg+xml"
+    },
+    {
+      "path": "/coins/sol.svg",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/coins/sol.svg",
+      "contentType": "image/svg+xml"
+    },
+    {
+      "path": "/coins/usdt.svg",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/coins/usdt.svg",
+      "contentType": "image/svg+xml"
+    },
+    {
+      "path": "/coins/xrp.svg",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/coins/xrp.svg",
+      "contentType": "image/svg+xml"
+    },
+    {
+      "path": "/hero/02-alternative-transactions.webp",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/hero/02-alternative-transactions.webp",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/hero/03-expert-support.webp",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/hero/03-expert-support.webp",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/hero/1795070629700.webp",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/hero/1795070629700.webp",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/hero/1795070738028.webp",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/hero/1795070738028.webp",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/hero/biner-landing-cta.svg",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/hero/biner-landing-cta.svg",
+      "contentType": "image/svg+xml"
+    },
+    {
+      "path": "/hero/biner-landing-hero.svg",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/hero/biner-landing-hero.svg",
+      "contentType": "image/svg+xml"
+    },
+    {
+      "path": "/hero/biner-landing-promo.svg",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/hero/biner-landing-promo.svg",
+      "contentType": "image/svg+xml"
+    },
+    {
+      "path": "/hero/biner-market-workspace.webp",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/hero/biner-market-workspace.webp",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/run-block/assets/list-hover.svg",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/run-block/assets/list-hover.svg",
+      "contentType": "image/svg+xml"
+    },
+    {
+      "path": "/run-block/assets/list.svg",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/run-block/assets/list.svg",
+      "contentType": "image/svg+xml"
+    }
+  ]
+}
