@@ -677,7 +677,7 @@ test('Dipay invoice backend is wired to merchant GET API, HMAC callback and sand
 });
 
 test('Dipay callback acknowledges the dashboard test event without database access and rejects missing live credentials', async () => {
-  const guardedEnv = { DB: { prepare() { throw new Error('Database should not be accessed without a valid Dipay signature.'); } } };
+  const guardedEnv = { BINER_LEGACY_FEATURES: 'enabled', DB: { prepare() { throw new Error('Database should not be accessed without a valid Dipay signature.'); } } };
   const testResponse = await BinerWorker.fetch(new Request('https://biner.my.id/api/dipay/callback', {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: 'test' })
   }), guardedEnv, {});
