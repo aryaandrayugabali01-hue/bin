@@ -1416,3 +1416,11 @@ NaNNaN
 - Production restore: **NOT RUN**; retention plan **BELUM DIKETAHUI** due billing/subscription API 403.
 - Previous Worker version available: **VERIFIED**; rollback documented but not executed. Worker-to-D1 schema compatibility remains **BELUM DIKETAHUI**.
 - Overall Gate 0 remains **NO-GO**.
+
+
+## Run 35 rollback compatibility update — 2026-12-12T14:44:00+07:00
+
+- Previous Worker v64 and active v65 are both available; matching GitHub deploy runs #319 and #432 succeeded.
+- GitHub source comparison shows only documentation changes between the two deployed source commits; both contain the same 22 migration files, matching current D1 applied migration count. Repository-level rollback compatibility for this pair is **VERIFIED**.
+- Actual rollback and production D1 restore remain **NOT RUN**; Time Travel retention plan remains **BELUM DIKETAHUI**. Historical manual schema drift cannot be excluded.
+- Overall Gate 0 remains **NO-GO**.
