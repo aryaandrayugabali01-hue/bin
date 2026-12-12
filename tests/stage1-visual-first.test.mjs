@@ -144,64 +144,30 @@ test('Rise/Fall workspace is a disabled prototype with no order API or wallet mu
   assert.doesNotMatch(panel, /data-open-trade-side/);
 });
 
-test('Existing LONG/SHORT trading module remains available and keeps its USDT margin disclosure', () => {
-  const trade = blockBetween(ui, 'function legacyTradeView(){', 'function assetPrice(');
-  assert.match(trade, /SIMULASI INTERNAL/);
-  assert.match(trade, /Margin didebit dari saldo USDT Wallet BINER/);
-  assert.match(trade, /MODUL TRADING LAMA · LONG \/ SHORT · USDT/);
-  assert.match(trade, /data-open-trade-side/);
-  assert.match(ui, /async function loadTradeMarket\(/);
+test('Legacy trading module is no longer reachable from the Member portal', () => {
+  const render = blockBetween(ui, 'function render(){', 'async function boot(){');
+  assert.match(render, /if\(userArea&&!\['home','results','arena','contracts','profit','sim-wallet','help','profile','account-settings','messages'\]\.includes\(state\.page\)\)state\.page='home'/);
+  const refresh = blockBetween(ui, 'async function refresh(options={}){', 'function nav(){');
+  assert.doesNotMatch(refresh, /api\('\/api\/(wallet|transactions|trading\/positions)'\)/);
 });
 
-test('Winrate Control exposes the full Stage 1 configuration surface without persistence calls', () => {
-  const adminPanels = blockBetween(ui, 'function adminStage1Panels(){', 'async function adminView(){');
-  assert.match(adminPanels, /data-admin-panel="winrate"/);
-  for (const field of [
-    'biner-winrate-target', 'biner-winrate-mode', 'Cakupan Grafik', 'Cakupan Durasi Ronde',
-    'biner-winrate-duration', 'biner-winrate-pause', 'Jeda ronde baru',
-    'Kelompok Pemain', 'Periode Mulai', 'Periode Selesai',
-    'Jadwal', 'biner-winrate-batch', 'Versi Kebijakan',
-    'Pratinjau Pengaturan', 'Riwayat Perubahan', 'Admin Contoh'
-  ]) assert.ok(adminPanels.includes(field), 'missing Winrate Control field: ' + field);
-  const winrateHistory = adminPanels.slice(adminPanels.indexOf('Riwayat Perubahan'));
-  assert.match(winrateHistory, /<th>Scope<\/th>/);
-  assert.match(winrateHistory, /Game Koin · semua grafik · semua durasi ronde/);
-  assert.match(adminPanels, /min="0" max="100"/);
-  assert.match(adminPanels, /Simpan konfigurasi · belum aktif/);
-  assert.match(adminPanels, /Koin internal non-tunai/);
-  for (const id of [
-    'biner-winrate-target', 'biner-winrate-mode', 'biner-winrate-scope',
-    'biner-winrate-group', 'biner-winrate-duration', 'biner-winrate-pause',
-    'biner-winrate-start', 'biner-winrate-end',
-    'biner-winrate-schedule', 'biner-winrate-batch', 'biner-winrate-status'
-  ]) assert.ok(adminPanels.includes('id="' + id + '"'), 'missing local preview control: ' + id);
-  assert.match(adminPanels, /AKTIF · pratinjau saja/);
-  assert.match(adminPanels, /NONAKTIF · pratinjau saja/);
-  assert.match(adminPanels, /id="biner-winrate-reason"/);
-  assert.match(adminPanels, /Simpan konfigurasi · belum aktif/);
-  assert.match(adminPanels, /jumlah ronde tercapai dibulatkan ke bilangan bulat terdekat/);
-  assert.match(adminPanels, /Jeda hanya menghentikan ronde baru/);
-  assert.doesNotMatch(adminPanels, /\bapi\s*\(/);
-  const preview = blockBetween(ui, 'function updateWinratePreview(){', '\nasync function adminView(){');
-  assert.doesNotMatch(preview, /\bapi\s*\(/);
-});
-
-test('Admin prototype panels cover settings, analytics, risk, payout, market, settlement, audit and system', () => {
-  for (const panel of [
-    'contract-settings', 'winrate-analytics', 'risk', 'payout-config',
-    'market-monitor', 'settlement-monitor', 'audit-log', 'system-settings'
-  ]) assert.ok(ui.includes('data-admin-panel="' + panel + '"'), 'missing Admin panel ' + panel);
+test('Winrate Admin screen clearly reports that policy persistence is not active', () => {
   const adminView = blockBetween(ui, 'async function adminView(){', 'function mouDocumentHtml(');
-  for (const tab of ['dashboard', 'users', 'settlement-monitor', 'winrate']) {
-    assert.ok(adminView.includes('data-admin-tab="' + tab + '"'), 'missing primary Admin navigation ' + tab);
-  }
-  for (const entry of [
-    "['deposits','Deposit Wallet Lama']", "['withdrawals','Penarikan Wallet Lama']",
-    "['trading','Trading Wallet Lama']", "['contract-settings','Pengaturan Kontrak']",
-    "['winrate-analytics','Winrate Analytics']", "['risk','Risk Management']",
-    "['payout-config','Payout Configuration']", "['market-monitor','Market Data']",
-    "['audit-log','Audit Log']", "['system-settings','System Settings']"
-  ]) assert.ok(adminView.includes(entry), 'missing secondary Admin menu item ' + entry);
+  assert.match(adminView, /data-admin-panel="winrate"/);
+  assert.match(adminView, /Winrate Global/);
+  assert.match(adminView, /Winrate Per User/);
+  assert.match(adminView, /BELUM AKTIF/);
+  assert.match(adminView, /outcome engine belum tersedia/);
+  assert.match(adminView, /disabled/);
+  assert.doesNotMatch(adminView, /\bapi\s*\(/);
+});
+
+test('Admin dashboard is limited to dashboard, members, winrate status and audit', () => {
+  const adminView = blockBetween(ui, 'async function adminView(){', 'function mouDocumentHtml(');
+  for (const tab of ['dashboard','users','winrate','audit-log']) assert.match(adminView,new RegExp('data-admin-panel="'+tab+'"'));
+  for (const route of ['/api/admin/overview','/api/admin/deposits','/api/admin/withdrawals','/api/admin/trades','/api/admin/wallet/adjust']) assert.equal(adminView.includes(route),false);
+  assert.match(adminView,/api\('\/api\/admin\/users'\)/);
+  assert.match(adminView,/api\('\/api\/admin\/audit'\)/);
 });
 
 test('The four-item Member bottom navigation follows the latest game-mode plan', () => {
