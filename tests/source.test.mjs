@@ -676,25 +676,20 @@ test('Dipay invoice backend is wired to merchant GET API, HMAC callback and sand
   assert.match(await readFile(new URL('../migrations/0022_dipay_qris_invoices.sql', import.meta.url), 'utf8'), /provider_credit_token/);
 });
 
-test('Dipay callback acknowledges the dashboard test event without database access and rejects missing live credentials', async () => {
-  const guardedEnv = { BINER_LEGACY_FEATURES: 'enabled', DB: { prepare() { throw new Error('Database should not be accessed without a valid Dipay signature.'); } } };
-  const testResponse = await BinerWorker.fetch(new Request('https://biner.my.id/api/dipay/callback', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: 'test' })
-  }), guardedEnv, {});
-  assert.equal(testResponse.status, 200);
-  assert.deepEqual(await testResponse.json(), { ok: true, received: true, event: 'test' });
-
-  const paidResponse = await BinerWorker.fetch(new Request('https://biner.my.id/api/dipay/callback', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ event: 'invoice.paid', id: 'INV-TEST', ref: 'BNR-TEST', amount: 2000000, total: 2000123, status: 'paid', sandbox: false })
-  }), guardedEnv, {});
-  assert.equal(paidResponse.status, 503);
-  const payload = await paidResponse.json();
-  assert.equal(payload.ok, false);
-  assert.equal(payload.error.code, 'DIPAY_CREDENTIALS_MISSING');
-
-  const get = await BinerWorker.fetch(new Request('https://biner.premiumdigital-id.workers.dev/api/dipay/callback', { method: 'GET' }), guardedEnv, {});
-  assert.equal(get.status, 405);
+test('Dipay callback remains retired even for provider test events and every HTTP method', async () => {
+  const guardedEnv = { BINER_LEGACY_FEATURES: 'enabled', DB: { prepare() { throw new Error('Retired callback must not access D1.'); } } };
+  for (const method of ['GET','POST','PUT']) {
+    const request = new Request('https://biner.my.id/api/dipay/callback', {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: method === 'GET' ? undefined : JSON.stringify({ event: 'test' })
+    });
+    const response = await BinerWorker.fetch(request, guardedEnv, {});
+    assert.equal(response.status, 410, 'Dipay callback must stay retired for ' + method);
+    const payload = await response.json();
+    assert.equal(payload.ok, false);
+    assert.equal(payload.error.code, 'LEGACY_FEATURE_DISABLED');
+  }
 });
 
 

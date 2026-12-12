@@ -100,11 +100,11 @@ For schema work, verify the local D1 schema and migration history first. Remote 
 **Worker version:** `d2e174cf-23b4-49d8-8257-05aa479f3b4e`  
 **Traffic allocation:** 100%  
 **Deployment timestamp:** `2026-12-12T22:37:49.376539Z`  
-**Worker bindings shown by deploy log:** D1 `biner-db` via `DB`; `BINER_LEGACY_FEATURES="disabled"`.
+**Worker bindings shown by deploy log:** D1 `biner-db` via `DB`; legacy API retirement is enforced unconditionally in Worker source.
 
 ### Delivered runtime changes
 
-- `src/index.js`: fail-closed central guard retires legacy wallet, IDR deposit/withdrawal, exchange, Dipay invoice/callback, Long/Short trading, Admin finance/settlement, Owner finance/proof, MOU, and legacy market query endpoints with HTTP 410 and `LEGACY_FEATURE_DISABLED`, before D1 access. Only an explicit `BINER_LEGACY_FEATURES="enabled"` opts into historical handlers; the deployed Worker is configured as `disabled`.
+- `src/index.js`: central guard retires legacy wallet, IDR deposit/withdrawal, exchange, Dipay invoice/callback, Long/Short trading, Admin finance/settlement, Owner finance/proof, MOU, and legacy market query endpoints with HTTP 410 and `LEGACY_FEATURE_DISABLED`, before D1 access. A release hardening patch removes the environment-variable bypass; no `enabled` value may opt into historical handlers.
 - The public `/mou/:id` document route is also HTTP 410 before D1 access.
 - Password and Google OAuth registrations no longer create the old six-asset wallet rows. Initial Koin remains zero.
 - Admin Member list no longer aggregates USDT wallet values or exposes bank/account/IP fields.

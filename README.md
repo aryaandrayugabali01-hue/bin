@@ -23,7 +23,7 @@ See the reference package manifest and execution checkpoint for the exact active
 
 ## Current runtime boundaries
 
-The source and Wrangler configuration centralize legacy API retirement through fail-closed `BINER_LEGACY_FEATURES=disabled`. Retired wallet, money-movement, trading, MOU, and Owner finance routes return HTTP 410 before D1 access. Production deployment is verified at Cloudflare control-plane with version `d2e174cf-23b4-49d8-8257-05aa479f3b4e` and 100% traffic. Existing historical D1 data and applied migrations are retained; this is not a data-deletion or schema-migration task.
+The source applies an unconditional legacy API retirement gate. Retired wallet, money-movement, trading, MOU, and Owner finance routes return HTTP 410 before D1 access, regardless of any environment variable value. There is no runtime switch that can reactivate these routes. Production deployment is verified at Cloudflare control-plane with version `d2e174cf-23b4-49d8-8257-05aa479f3b4e` and 100% traffic. Existing historical D1 data and applied migrations are retained; this is not a data-deletion or schema-migration task.
 
 Preserved areas include authentication and sessions, profile, notifications, public landing/privacy/terms pages, Admin Member management and audit, and Owner Admin/system/audit controls.
 
