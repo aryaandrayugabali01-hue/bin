@@ -236,3 +236,18 @@
 - PR #41 candidate passes CI #566, `npm run check` PASS, `npm test` 348/348 PASS; remains unmerged and not deployed.
 - No production Worker/D1/code/config/user/data mutation.
 - Next: `G0-OWNER-BOOTSTRAP-050`.
+
+
+## Run 51 — G0-OWNER-BOOTSTRAP-050 — 2026-12-12T16:29:51.823+07:00 (Asia/Jakarta)
+
+- **Task status:** DONE for source review, candidate CI verification and production-readiness evidence; production readiness itself remains BLOCKED.
+- **Package:** `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; manifest 64/64 verified, 0 failures.
+- **Repo:** main `1f05f2d08072441ac14f5890cfcab4c39efcd66b`; audit branch before write `ff16099adca29268810b11a651d6f84add8748da`.
+- **Worker/D1:** `biner` version `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5` at 100%, deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`; domain `biner.my.id`; D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- **Source finding:** main `src/index.js` routes all `/api/owner/*` through `biner_owner_session`, so Member bootstrap cannot reach its handler. Candidate PR #40 fixes bootstrap-only session selection and batches role/guard/audit/session writes.
+- **QA:** PR #40 candidate head `86bac9e33f17d399f910e14cca0d68c5d604b45f`; GitHub Actions #555 SUCCESS. Local D1 migration/export/isolated restore, `npm run check`, and `npm test` steps all succeeded; production deploy skipped.
+- **Production blocker:** Worker settings have no Owner-related secret names; D1 shows `owner_guard=0`, active Owner=0, Admin=1, Member=3. D1 was SELECT-only; `rows_written=0`, `changed_db=false`.
+- **Files:** added `docs/gate0/evidence/owner-bootstrap-pr40-review-20261212.md`; updated `AUTH_ISOLATION_AUDIT.md`, `GATE0_DECISION.md`, and this checkpoint.
+- **Change boundary:** documentation only on `audit/gate0-v11`; no public/auth source, main, Worker, D1, balances, ledger, rounds, settlements, users, sessions or secret values changed.
+- **Gate 0:** NO-GO.
+- **Next exact task:** `G0-NONCASH-BOUNDARY-052` — review PR #41's Member-only legacy endpoint guard against current-main routes and telemetry; keep external no-Origin/private consumers explicitly unknown.

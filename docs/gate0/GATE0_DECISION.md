@@ -1588,3 +1588,18 @@ NaNNaN
 - D1 read-only snapshot: 19 application tables, 22 applied migrations; roles admin=1, user=3, owner=0; `owner_guard` count=0. Production Owner bootstrap is still uninitialized.
 - D1 metadata `rows_written=0`, `changed_db=false`. No migration or production mutation.
 - Overall Gate 0 remains **NO-GO**. Next: audit PR #40 Owner bootstrap/role guard against this current D1 schema using synthetic tests.
+
+
+## Run 51 — Owner bootstrap candidate and production readiness — 2026-12-12T16:29:51.823+07:00
+
+| Gate 0 area | Fresh evidence | Decision |
+|---|---|---|
+| Repository/Worker/D1 identity | main `1f05f2d08072441ac14f5890cfcab4c39efcd66b`; Worker `biner` version `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5` at 100%; deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`; D1 binding `DB` -> `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485` | PASS |
+| Owner bootstrap source | main selects Owner cookie for bootstrap and blocks the intended Member session; candidate PR #40 fixes the session selection and makes bootstrap atomic | SOURCE DEFECT VERIFIED; candidate CI PASS |
+| Owner candidate QA | PR #40 head `86bac9e33f17d399f910e14cca0d68c5d604b45f`; CI #555 validation success; deploy skipped | PASS in isolated QA only |
+| Production Owner readiness | Owner secret names absent; active Owner=0; owner_guard=0 | NO-GO |
+| Product authority | Active ZIP requires non-cash Koin and forbids Rp/IDR valuation, purchase/payment, withdrawal and active top-up | PASS as specification; legacy checkpoint notes are superseded |
+
+**Overall Gate 0: NO-GO.** Do not merge/deploy the Owner candidate or provision a production Owner as part of this Gate 0 run. The candidate is technically validated in isolated CI, but production Owner readiness is absent. All production resources and public/auth pages remain unchanged.
+
+**Next exact task:** `G0-NONCASH-BOUNDARY-052` — reconcile current-main Member legacy financial/asset endpoint reachability with PR #41's non-cash guard, existing seven-day caller telemetry and remaining no-Origin/private-consumer unknowns.

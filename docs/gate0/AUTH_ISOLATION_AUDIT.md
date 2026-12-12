@@ -762,3 +762,14 @@ Cloudflare Worker settings returned binding names/types only: `ADMIN_PASSWORD`, 
 
 - Current D1 role aggregates: admin=1, user=3, owner=0. `owner_guard` row count=0. This confirms no Owner bootstrap has completed in production.
 - Owner bootstrap/role enforcement remains a critical NO-GO. The existing PR #40 candidate is the next source/test audit target; no production account provisioning or auth mutation was performed.
+
+
+## Run 51 — G0-OWNER-BOOTSTRAP-050 — 2026-12-12T16:29:51.823+07:00
+
+- Current-main source confirms a bootstrap routing defect: `/api/owner/bootstrap` is assigned the Owner cookie before the handler runs, so an authenticated Member's `biner_session` cannot reach the bootstrap handler (`src/index.js` around lines 1092–1093 and 1492–1503).
+- Existing PR #40 candidate `86bac9e33f17d399f910e14cca0d68c5d604b45f` corrects the bootstrap-only session selection, adds Member-role validation and batches owner_guard, role promotion, audit and Owner-session creation atomically.
+- Candidate runtime tests use synthetic identities for success, same-owner guard recovery, batch rollback, invalid key, wrong cookie, Admin-role rejection, existing guard and dedicated Owner credentials.
+- GitHub Actions Biner CI #555 succeeded on the exact candidate head; local D1 migration/export/isolated restore and `npm run check && npm test` passed; production deploy was skipped.
+- Fresh Cloudflare settings contain no `BINER_BOOTSTRAP_KEY`, `OWNER_USERNAME`, or `OWNER_PASSWORD` binding names. Fresh production D1 aggregate remains `owner_guard=0`, active Owner=0, Admin=1, Member=3. Secret values and personal records were not read.
+- **Assessment:** candidate code/test fix verified; production Owner readiness remains NO-GO. PR #40 remains draft/unmerged/un-deployed; no Owner provisioning or secret mutation was performed.
+- Evidence: `evidence/owner-bootstrap-pr40-review-20261212.md`.
