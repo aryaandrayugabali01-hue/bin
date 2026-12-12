@@ -773,3 +773,12 @@ Cloudflare Worker settings returned binding names/types only: `ADMIN_PASSWORD`, 
 - Fresh Cloudflare settings contain no `BINER_BOOTSTRAP_KEY`, `OWNER_USERNAME`, or `OWNER_PASSWORD` binding names. Fresh production D1 aggregate remains `owner_guard=0`, active Owner=0, Admin=1, Member=3. Secret values and personal records were not read.
 - **Assessment:** candidate code/test fix verified; production Owner readiness remains NO-GO. PR #40 remains draft/unmerged/un-deployed; no Owner provisioning or secret mutation was performed.
 - Evidence: `evidence/owner-bootstrap-pr40-review-20261212.md`.
+
+
+## Run 52 — privileged namespace and caller attribution (2026-12-12T17:29:36+07:00)
+
+- Current main routes Admin and Owner namespaces through distinct session cookies and role gates at `src/index.js:1506–1507`. Admin financial routes remain privileged legacy controls; they are not Member self-service Koin APIs.
+- Admin wallet adjustment takes an Admin-selected target `userId` from the body. Current main handler does not show target-role validation; PR #40 candidate adds target role='user' validation and repeats it inside the atomic UPDATE. Trade settlement target account is resolved from the position row selected by path ID, not a client-supplied target user ID.
+- Owner global wallet/activity/proof routes are Owner-only. Owner system pause/resume is a legacy application-wide control, not Koin Winrate GLOBAL pause.
+- Seven-day aggregate telemetry: 24 Admin/Owner requests without Referer returned 401; no successful no-Referer privileged API call was observed in this window. 88 Referer-present Admin/Owner events used host `biner.my.id`; successful Admin dashboard reads are consistent with the same-origin Admin UI. External private clients and traffic outside the observation window remain BELUM DIKETAHUI.
+- Evidence: `evidence/admin-owner-legacy-financial-consumer-map-20261212.md`. No account/session/auth/secret or production change.
