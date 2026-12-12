@@ -854,3 +854,13 @@ NaNNaN
 - No numeric pixel-diff or SSIM result is claimed; this is a documented manual side-by-side comparison of two current-v65 captures.
 - Both captures show the existing public digital-asset wallet/trading proposition. This is a recorded public-scope mismatch with the final internal non-cash Koin Member product, not an authorization to edit the frozen public page.
 - The captures are not an approved historical release reference. The historical approved-release comparison remains BELUM DIKETAHUI.
+
+
+## Run 39 — historical public baseline provenance search — 2026-12-12T15:03:16.507+07:00
+
+- GitHub repository release inventory: 0 releases; Git tag matching refs: 0; release-branch refs: 0.
+- No approved historical same-route screenshot set or tagged release reference was found in the existing repository. Existing 360/390/430/desktop images and the 07:24/15:00 captures are current/unversioned or active-v65 evidence, not an approved historical release baseline.
+- A fresh 38-route Browser Run/Playwright status probe was attempted after the screenshot capture. Browser Run returned HTTP 429, code 2001, Retry-After 20 seconds. No route status is inferred from this failed probe; the failed empty-result artifact was removed.
+- Last valid route evidence remains the stored active-v65 source-derived probe: 38 URLs, 37 HTTP 200 and one deliberate invalid-MOU UUID 404; 22/22 static assets HTTP 200.
+- Historical visual comparison acceptance remains BELUM DIKETAHUI because no approved historical reference exists in tags/releases or stored provenance. Current-v65 same-viewport manual comparison is recorded separately.
+- No public/auth source, route, asset, Worker or D1 resource was changed.
