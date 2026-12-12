@@ -969,3 +969,14 @@ This is candidate-branch CI evidence only. It does not close the production API 
 - CI run #572 / `48986311915`: initial expanded run failed 3 isolated control-login VM tests because the extracted helper did not include the new constant. The call site was changed to literal `8 * 1024`; no test was removed or weakened. Run #573 then passed.
 - PR #42 remains draft/open/unmerged. No production Worker deployment or D1 change.
 - Remaining API release risks: no explicit CSRF/origin middleware, no general per-route rate limits, inconsistent 405/OPTIONS handling, and private/no-Origin consumers still BELUM DIKETAHUI.
+
+
+## Run 66 — Owner bootstrap synthetic QA and isolated D1 restore (2026-12-12T21:45:20+07:00)
+
+- Candidate PR #40: [fix(auth): restore Owner bootstrap through Member session](https://github.com/aryaandrayugabali01-hue/bin/pull/40), head `dc72300ad274eb5380e17bd519423a365cfdc423`, draft/open/unmerged.
+- Current-main reproduction PR #43 was closed as superseded; CI #574 showed the expected 401 before the bootstrap handler could validate the key.
+- Candidate regression tests: missing bootstrap key fails closed; first synthetic User bootstrap creates Owner role/audit/strict Owner session; second claimant rejected; missing Owner credentials returns 503.
+- CI run #576 / `48987155970`: SUCCESS. `npm run check` PASS; `npm test` 418/418 PASS.
+- Isolated local D1 verification in the same CI run: existing migrations applied locally; export restored into isolated SQLite; 19 tables, 22 migration records, 0 foreign-key violations.
+- Production deployment job SKIPPED. No production D1, Worker, secret, user, role, session, balance, ledger, round, settlement, public/auth UI or zone setting changed.
+- PR #40 remains a multi-file draft candidate; its full diff has not been merged or deployed. Production Owner secrets remain absent and active Owner count remains zero.
