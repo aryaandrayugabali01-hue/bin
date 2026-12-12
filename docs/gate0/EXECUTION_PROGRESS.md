@@ -185,3 +185,10 @@
 - Candidate CI local D1 export/restore passed 22 migrations / 19 tables / 0 FK violations.
 - Previous Worker version remains available; no rollback was executed. Worker rollback does not restore D1. Evidence: `evidence/backup-rollback-audit-20261212.md`.
 - Gate 0 remains NO-GO.
+
+
+## Run 27 — G0-DB-RECOVERY-035 — 2026-12-12T14:44:00+07:00
+
+- Mapped v64/v65 to successful GitHub deploy runs #319/#432. Their source diff contains docs only and both share the same 22 migrations, matching current D1 applied count.
+- Repository-level rollback compatibility verified for the current v65→v64 pair. No rollback or restore executed; Time Travel retention plan unknown.
+- Evidence: `evidence/backup-rollback-audit-20261212.md`. Gate 0 remains NO-GO.
