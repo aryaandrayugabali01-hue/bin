@@ -792,3 +792,10 @@ Cloudflare Worker settings returned binding names/types only: `ADMIN_PASSWORD`, 
 - The correction is pending CI; PR #40 remains draft/unmerged/undeployed. Evidence: `evidence/member-api-session-role-bypass-20261212.md`.
 
 **Decision:** confirmed current-main role-boundary defect; candidate correction pending CI. Auth/ownership remains NO-GO.
+
+
+### Candidate validation — generic Member API role guard (2026-12-12T17:29:36+07:00)
+
+- PR #40 commit `da17d319dc19b5aac3b2475535e663769ab9f2f1` adds a shared User-role check for all `biner_session` routes, except exact POST `/api/owner/bootstrap`, which retains its own active-User check.
+- CI #567 first reproduced the Admin token bypass (414/415, 1 failure: expected 403, got 200). After the correction, CI #568 SUCCESS: `npm run check` PASS; `npm test` 415/415 PASS. The local migration/export/restore stage also passed (22 migrations, 19 tables, 0 FK violations); production deploy skipped.
+- The correction is still only on an OPEN/draft PR and is not in main or production. Production Owner readiness and Koin A/B isolation remain NO-GO.
