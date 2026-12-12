@@ -22,6 +22,28 @@ jobs:
         run: npm run source:pack
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Apply existing migrations to isolated local D1
+        run: npm run db:local
+      - name: Export local D1 and restore into isolated SQLite
+        run: |
+          npx wrangler d1 export biner-db --local --output /tmp/biner-local-d1.sql
+          python3 - <<'PY'
+          import sqlite3
+          from pathlib import Path
+
+          dump = Path('/tmp/biner-local-d1.sql').read_text()
+          restored = sqlite3.connect(':memory:')
+          restored.executescript(dump)
+          tables = {row[0] for row in restored.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")}
+          required = {'users', 'wallets', 'ledger', 'positions', 'sessions', 'system_control', 'owner_guard', 'd1_migrations'}
+          missing = sorted(required - tables)
+          assert not missing, f"Restored snapshot is missing tables: {missing}"
+          migration_count = restored.execute('SELECT COUNT(*) FROM d1_migrations').fetchone()[0]
+          assert migration_count == 22, f"Expected 22 restored migrations, found {migration_count}"
+          violations = restored.execute('PRAGMA foreign_key_check').fetchall()
+          assert not violations, f"Foreign key violations after restore: {violations[:5]}"
+          print(f"Local D1 export restored in isolated SQLite: {len(tables)} tables, {migration_count} migrations, 0 foreign-key violations")
+          PY
       - name: Validate source and regression tests
         run: npm run check && npm test
   deploy-production:

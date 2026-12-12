@@ -39,3 +39,17 @@ test('User account controls have safe space above the fixed mobile navigation',(
  assert.ok(ui.includes('body.user-portal-active .main{padding-bottom:calc(124px + env(safe-area-inset-bottom))!important}'));
  assert.ok(ui.includes('body.user-portal-active .nx-logout{min-height:50px}'));
 });
+
+test('Google OAuth callback rejects a mismatched state before provider exchange or D1 access', async () => {
+  let dbCalls = 0;
+  const response = await app.fetch(
+    new Request('https://biner.my.id/api/auth/google/callback?code=synthetic-code&state=attacker-state', {
+      headers: { Cookie: 'biner_google_state=expected-state; biner_google_nonce=synthetic-nonce; biner_google_verifier=synthetic-verifier' }
+    }),
+    { DB: { prepare() { dbCalls++; throw new Error('D1 must not be reached for a state mismatch'); } } },
+    {}
+  );
+  assert.equal(response.status, 302);
+  assert.match(response.headers.get('Location') || '', /google_error=state/);
+  assert.equal(dbCalls, 0);
+});

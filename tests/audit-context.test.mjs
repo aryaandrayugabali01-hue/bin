@@ -12,8 +12,10 @@ test('password change audit stores request context', () => {
   assert.ok(source.includes("audit(env, user, 'PASSWORD_CHANGED', 'USER', user.id, {}, request)"));
 });
 
-test('owner bootstrap audit stores request context', () => {
-  assert.ok(source.includes("audit(env, { ...user, role: 'owner' }, 'OWNER_BOOTSTRAPPED', 'USER', user.id, {}, request)"));
+test('owner bootstrap audit stores request context in the atomic bootstrap batch', () => {
+  assert.ok(source.includes("const auditDetails = JSON.stringify({ request: auditRequestContext(request) });"));
+  assert.ok(source.includes("INSERT INTO audit_logs (id,actor_user_id,action,entity_type,entity_id,metadata_json)"));
+  assert.ok(source.includes("SELECT ?,?,'OWNER_BOOTSTRAPPED','USER',?,? WHERE changes()=1"));
 });
 
 const ui = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
