@@ -49,10 +49,10 @@ test('Koin Member screens preserve the non-cash boundary and do not show legacy 
 
 test('Arena shows approved duration choices and keeps round start fail-closed until settlement is ready', () => {
   const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinModalHtml(kind){');
-  const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinModalHtml(kind){');
-  assert.match(arena,/durationOptions=\[15,30,45,60,300\]/);
-  assert.doesNotMatch(arena,/HYBRID_5M|hybridPending/);
-  assert.match(arena,/Semua durasi memakai ADMIN_WINRATE/);
+  const arenaSection=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinModalHtml(kind){');
+  assert.match(arenaSection,/durationOptions=\[15,30,45,60,300\]/);
+  assert.doesNotMatch(arenaSection,/HYBRID_5M|hybridPending/);
+  assert.match(arenaSection,/Semua durasi memakai ADMIN_WINRATE/);
   const modal=blockBetween(ui,'function memberKoinModalHtml(kind){','function memberKoinRoundsView(){');
   assert.match(arena,/data-koin-stage-open/);
   assert.match(arena,/data-koin-preview/);
