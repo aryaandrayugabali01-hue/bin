@@ -1295,3 +1295,26 @@ This run changed documentation only on `audit/gate0-v11`. Public/auth source, ma
 - The D1 metadata endpoint's `num_tables=0` is inconsistent with the actual SQLite schema query; the SQL result is used as the schema evidence.
 - No Koin balance/ledger, round, policy, batch, or Admin Winrate tables exist in the current production schema. Existing wallet, ledger, position, deposit, withdrawal and exchange tables are legacy economic-asset structures.
 - Both SELECT statements report `rowsWritten=0`; no schema or production data changed. Database/ledger matrix remains PARTIAL and Gate 0 remains NO-GO.
+
+
+## Run 24 — callback/API contract decision update — 2026-12-12T12:27:15+07:00 (Asia/Jakarta)
+
+### Newly verified source evidence
+- Google OAuth start/callback: PKCE S256, state/nonce, short-lived HttpOnly/Secure/SameSite=Lax cookies, RS256 OIDC verification and verified-email claims. First-time Google identity creates a legacy User, auth identity, zero-value legacy wallet rows, audit event and hashed session. The current test suite does not execute a complete successful callback.
+- Public MOU: the recipient opens `/mou/{uuid}` without a session and submits `POST /api/public/mous/{uuid}/sign`. The UUID is the only visible bearer capability. Input validation and conditional single-use status update are present; explicit Origin/CSRF validation and route-level rate limiting are not present in the inspected handler. Dynamic success/concurrency tests are absent.
+- Dipay: POST callback verifies HMAC-SHA256 of the raw body and validates invoice ID/ref/amount/total/sandbox against the stored row. Conditional state and ledger idempotency protect duplicate credit. The `event=test` acknowledgement bypasses HMAC but performs no D1 work. Active v65 Dipay key names were absent in the last binding-name inventory; no secret values were read.
+- Source/test references and full response/error matrix are recorded in `docs/gate0/evidence/public-callback-contracts-20261212.md`.
+
+### Matrix effect
+| Area | Updated evidence | Status |
+|---|---|---|
+| OAuth route contract | Source-level state/nonce/PKCE/RS256 and account/session side effects; no positive callback integration test | PARTIAL |
+| Public MOU contract | UUID bearer link, input validation and conditional single-use update; CSRF/rate-limit proof and dynamic tests absent | PARTIAL / security review open |
+| Dipay callback contract | HMAC and conditional idempotent settlement; positive/replay/crash tests absent; current credentials unbound | PARTIAL / legacy scope only |
+| External API consumers | Same-origin SPA, Google OIDC, MOU bearer-link recipient and intended Dipay webhook identified; arbitrary caller attribution unavailable | BELUM DIKETAHUI |
+| CORS/preflight | No explicit OPTIONS or Access-Control-Allow handler in source; 7 observed OPTIONS 403 | PARTIAL; exact edge rule BELUM DIKETAHUI |
+
+**Overall Gate 0 remains NO-GO.** This task closes the source-level callback contract map only. It does not close positive-path integration tests, external caller attribution, MOU abuse-control review, full route request/response coverage, production Owner readiness, Koin API/schema/outcome absence, public historical visual comparison or remote recovery drills.
+
+### Change boundary
+Audit documentation only on `audit/gate0-v11`. No public/auth source, main source, Worker deployment/version/traffic, production D1 schema/data, balances, ledger, rounds, settlements, users, sessions or secrets changed. No callbacks, provider requests, migrations, DDL or DML were executed.
