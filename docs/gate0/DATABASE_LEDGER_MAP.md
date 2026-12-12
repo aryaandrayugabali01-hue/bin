@@ -604,3 +604,12 @@ Read-only PRAGMA evidence from the existing production D1:
 ### Gate 0 effect
 - Fresh production schema evidence reconfirms the active database is the legacy multi-asset wallet/trading schema, not the final Koin simulator contract. Owner bootstrap remains blocked by the empty `owner_guard`; production idempotency table has no stranded rows but the crash-window recovery design remains incomplete.
 - This evidence does not authorize any schema migration, provisioning, round, balance, ledger or outcome mutation. Gate 0 remains NO-GO.
+
+
+## Run 22 — idempotency operation boundary and recovery semantics — 2026-12-12T03:31:14.191Z (2026-12-12T10:31:14.191+07:00 Asia/Jakarta)
+
+- Current-main `src/index.js` helper call-site inventory contains seven operations: `dipay-invoice`, `deposit`, `withdrawal`, `exchange`, `trade-open`, `trade-settlement`, `admin-wallet-adjust` (lines 809, 1305, 1329, 1370, 1429, 1648, 1930). Shared PROCESSING/COMPLETED behavior is at lines 289–336.
+- Six operations have no external write side effect between ticket creation and their D1 batch; their local resource mutations and idempotency COMPLETED transition are inside the same batch. Cloudflare D1 docs confirm batch is a single SQLite transaction with all-or-nothing commit. This gives a provable local-only recovery boundary, but stale-ticket reclamation still needs a lease/fencing token to prevent a delayed original request from committing after recovery.
+- `dipay-invoice` is the exception: it calls external Dipay `/create` after ticket creation and persists the invoice ID/ref only after the provider response. A crash after provider creation but before the local batch can orphan the provider invoice. The callback requires a local row by invoice ID/ref; the status path polls by invoice ID. Provider lookup-by-ref/idempotency capability is BELUM DIKETAHUI. The catch currently releases the ticket after post-provider D1 failure, allowing a later retry to call provider create again.
+- Tests cover only caught batch failure for withdrawal/exchange/Admin wallet adjustment; deposit success/replay; Dipay callback signature/method checks. Abrupt interruption and provider-create/local-persist failure are untested.
+- Production D1 currently has 0 idempotency rows; no live stuck key was observed. This source finding does not change production data.
