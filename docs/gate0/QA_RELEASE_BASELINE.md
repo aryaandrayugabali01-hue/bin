@@ -946,3 +946,15 @@ This is candidate-branch CI evidence only. It does not close the production API 
 - Zone ruleset inventory has no http_response_headers_transform ruleset. Its only custom http_ratelimit rule blocks leaked-credential matches at five requests per ten seconds; no general API edge rate limit was found.
 - **Risk:** HTTPS redirect/HSTS/minimum-TLS posture is HIGH priority for release hardening. This is an audit finding only. No zone setting, ruleset, Worker, route or public/auth page was changed.
 - Evidence: evidence/api-consumer-cors-security-20261212.md. Gate 0 remains NO-GO.
+
+
+## Run 62 — candidate API body-limit validation (2026-12-12T21:33:30+07:00)
+
+- Candidate PR: [#42 — bound public MOU signing request body](https://github.com/aryaandrayugabali01-hue/bin/pull/42).
+- Candidate branch: `fix/gate0-public-mou-body-limit`; head `9c82e78026a9c23e6963f3b88e0338010d7f0281`.
+- Change: route-scoped streaming 700 KiB limit for unauthenticated `POST /api/public/mous/:id/sign`; HTTP 413 / `PAYLOAD_TOO_LARGE` is returned before D1 access. Other API routes retain existing behavior.
+- New runtime tests: 4 cases — streamed overflow, declared Content-Length overflow, in-limit payload validation, malformed JSON.
+- GitHub Actions Biner CI run #570 (`48986022340`) completed SUCCESS. Workflow validation step `npm run check && npm test` passed. The production deployment job was SKIPPED because this is a pull_request event.
+- Run #569 was cancelled after the candidate's first commit was corrected; final candidate head is the commit tested by run #570.
+- PR #42 remains draft/open/unmerged. No production Worker, D1, zone setting, public HTML, auth page, balance, ledger, round, settlement, user or session was changed.
+- Gate 0 API security remains PARTIAL: auth/control-login body limits, general per-route rate limits, consistent method handling and explicit CSRF/origin policy remain open. See `evidence/api-csrf-body-method-rate-limit-20261212.md`.
