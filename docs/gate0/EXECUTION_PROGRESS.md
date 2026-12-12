@@ -112,3 +112,10 @@
 - **Files:** Gate 0 reports and progress ledger updated on `audit/gate0-v11`; commit SHAs are recorded by the update results for this run.
 - **Gate 0:** NO-GO. No public/auth source, main, production Worker, D1, balances, ledger, rounds, settlements, users, sessions or secret values changed.
 - **Next:** isolated reproduction of stale PROCESSING idempotency behavior, then finish remaining public baseline and remote restore/rollback evidence.
+
+
+## Run 20 supplemental — idempotency recovery reproduction — 2026-12-12T09:34:10+07:00
+
+- Isolated SQLite QA reproduced a PROCESSING ticket stranded by interruption before the operation batch; same key returns 409. Caught batch failure releases it; atomic successful batch replays COMPLETED safely.
+- No lease/expiry/recovery columns exist; production idempotency row count is 0. Operation-specific reconciliation is required; no automatic stale-key deletion was introduced.
+- Artifact: `/mnt/data/biner_run11/reproduce_idempotency.py`. Result PASS; production untouched.
