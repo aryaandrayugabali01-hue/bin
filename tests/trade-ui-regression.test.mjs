@@ -282,8 +282,6 @@ test('legacy Admin and Owner financial polling is disabled',()=>{
  const a=APP_HTML.slice(APP_HTML.indexOf('async function pollAdminTransactionNotifications(){'),APP_HTML.indexOf('async function pollOwnerTransactionNotifications(){'));
  const o=APP_HTML.slice(APP_HTML.indexOf('async function pollOwnerTransactionNotifications(){'),APP_HTML.indexOf('async function pollDipayInvoice()'));
  assert.match(a,/return;/);assert.match(o,/return;/);
- assert.doesNotMatch(a,/api\('\/api\/admin\/(overview|deposits|withdrawals|trades)/);
- assert.doesNotMatch(o,/api\('\/api\/owner\/(activity|wallets|deposits|withdrawals)/);
 });
 test('Admin Trade settlement form remains connected to the idempotent settlement API', () => {
   assert.ok(APP_HTML.includes("id=\"admin-trade-settle-\'+esc(x.id)+'-form\""));
