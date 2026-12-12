@@ -808,3 +808,15 @@ Cloudflare Worker settings returned binding names/types only: `ADMIN_PASSWORD`, 
 - The generic Member API role bypass correction remains candidate-only on PR #40; the fresh production snapshot does not promote that candidate to production evidence. Production role bypass remains a release blocker until the approved correction is in main and deployed.
 - Koin-specific balance/round/log/ledger/statistics/notification/profile resources remain absent, so Koin A/B resource-ID tampering cannot yet be tested against actual Koin endpoints.
 - All D1 statements were SELECT-only; rows_written=0; changed_db=false. No production account, role, session, credential or secret was changed.
+
+
+## Run 65 — production Owner configuration recheck (2026-12-12T21:40:20+07:00)
+
+- Fresh Cloudflare Worker secret/settings GET (names only): ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are present; OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent. No secret values were read.
+- Current-main code requires OWNER_USERNAME + OWNER_PASSWORD for Owner control login, otherwise returns 503 `CONTROL_LOGIN_NOT_CONFIGURED`. The alternative `POST /api/owner/bootstrap` requires BINER_BOOTSTRAP_KEY and a signed-in non-Owner account.
+- Production D1 aggregate-only SELECT: 0 active Owner, 1 active Admin, 3 active User, 4 total users; `owner_guard` contains 0 rows. D1 Studio `rowsWritten=0`.
+- Owner readiness is NOT READY. No production user was promoted, no secret was added, and no session/role/data was changed.
+- Existing candidate PR #40 remains draft/unmerged; its CI evidence does not change production Owner readiness.
+- Koin-specific A/B resource isolation remains untestable until the Koin resources exist after Gate 0.
+- Evidence: `evidence/external-consumer-owner-config-20261212.md`.
+- Next: `G0-AUTH-OWNER-BOOTSTRAP-QA-066` — synthetic QA test of bootstrap key validation, one-winner owner_guard semantics, and fail-closed behavior when the key is absent.
