@@ -196,6 +196,60 @@ test('Owner bootstrap, Admin wallet target-role guard and trade alias method fal
     `);
     assert.deepEqual(afterAliasMethod, beforeAliasMethod, 'non-POST alias request must not mutate trading or ledger state');
 
+    // Verify the actual Worker method fallback and preflight behavior on isolated local D1.
+    // The current same-origin API intentionally exposes no cross-origin CORS contract.
+    const beforeMethodMatrix = queryRows(`
+      SELECT
+        (SELECT COUNT(*) FROM wallets WHERE user_id=${sqlLiteral(userId)}) AS wallet_count,
+        (SELECT COALESCE(SUM(available_units + locked_units),0) FROM wallets WHERE user_id=${sqlLiteral(userId)}) AS wallet_units,
+        (SELECT COUNT(*) FROM ledger WHERE user_id=${sqlLiteral(userId)}) AS ledger_count,
+        (SELECT COUNT(*) FROM positions WHERE user_id=${sqlLiteral(userId)}) AS positions_count,
+        (SELECT COUNT(*) FROM idempotency_requests WHERE user_id=${sqlLiteral(userId)}) AS idempotency_count,
+        (SELECT COUNT(*) FROM audit_logs WHERE actor_user_id=${sqlLiteral(userId)}) AS audit_count,
+        (SELECT display_name FROM users WHERE id=${sqlLiteral(userId)}) AS display_name
+    `);
+
+    const preflight = await fetch(`${baseUrl}/api/health`, {
+      method: 'OPTIONS',
+      headers: {
+        Origin: 'https://gate0-preflight.invalid',
+        'Access-Control-Request-Method': 'GET',
+        'Access-Control-Request-Headers': 'content-type'
+      }
+    });
+    assert.equal(preflight.status, 401, 'OPTIONS preflight is not an implemented public API method');
+    assert.equal(preflight.headers.get('access-control-allow-origin'), null);
+    assert.equal(preflight.headers.get('access-control-allow-methods'), null);
+    assert.equal(preflight.headers.get('access-control-allow-headers'), null);
+
+    for (const item of [
+      { method: 'OPTIONS', path: '/api/wallet' },
+      { method: 'POST', path: '/api/health', body: '{}' },
+      { method: 'DELETE', path: '/api/wallet' },
+      { method: 'PUT', path: '/api/profile', body: JSON.stringify({ name: 'Unsupported method probe' }) }
+    ]) {
+      const response = await fetch(`${baseUrl}${item.path}`, {
+        method: item.method,
+        headers: requestHeaders,
+        ...(item.body ? { body: item.body } : {})
+      });
+      assert.equal(response.status, 404, `${item.method} ${item.path} must not dispatch to another handler`);
+      assert.equal((await response.json()).error.code, 'NOT_FOUND');
+      assert.equal(response.headers.get('access-control-allow-origin'), null);
+    }
+
+    const afterMethodMatrix = queryRows(`
+      SELECT
+        (SELECT COUNT(*) FROM wallets WHERE user_id=${sqlLiteral(userId)}) AS wallet_count,
+        (SELECT COALESCE(SUM(available_units + locked_units),0) FROM wallets WHERE user_id=${sqlLiteral(userId)}) AS wallet_units,
+        (SELECT COUNT(*) FROM ledger WHERE user_id=${sqlLiteral(userId)}) AS ledger_count,
+        (SELECT COUNT(*) FROM positions WHERE user_id=${sqlLiteral(userId)}) AS positions_count,
+        (SELECT COUNT(*) FROM idempotency_requests WHERE user_id=${sqlLiteral(userId)}) AS idempotency_count,
+        (SELECT COUNT(*) FROM audit_logs WHERE actor_user_id=${sqlLiteral(userId)}) AS audit_count,
+        (SELECT display_name FROM users WHERE id=${sqlLiteral(userId)}) AS display_name
+    `);
+    assert.deepEqual(afterMethodMatrix, beforeMethodMatrix, 'OPTIONS and unsupported methods must not mutate local D1 business state');
+
     await stopWorker(worker);
     worker = null;
     safeVars.push(`BINER_BOOTSTRAP_KEY=${bootstrapKey}`);
