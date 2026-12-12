@@ -12,7 +12,7 @@ test('Owner console is split into summary, Admin access and system controls', ()
   for(const tab of tabs)assert.ok(owner.includes("'"+tab+"'"),'missing Owner tab: '+tab);
   assert.match(owner,/owner-admin-create-form/);
   assert.match(owner,/owner-system-form/);
-  assert.match(owner,/api\\('\/api\/owner\/audit'\)/);
+  assert.ok(owner.includes("api('/api/owner/audit')"));
   assert.doesNotMatch(owner,/deposit|withdrawal|wallet|proof/i);
   assert.ok(APP_HTML.includes("if(['home','admins','system'].includes(selected))"));
 });
