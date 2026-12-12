@@ -1407,3 +1407,12 @@ NaNNaN
 - Read-only production preflight probe from candidate CI #553 returned 403 with no CORS headers at Cloudflare edge; Worker route response cannot be inferred from that edge status.
 - External consumers outside the repository remain BELUM DIKETAHUI. This is an unresolved contract item; no CORS change was made.
 - Gate 0 remains **NO-GO**.
+
+
+## Run 34 recovery decision update — 2026-12-12T14:43:00+07:00
+
+- D1 Time Travel production capability and current bookmark: **VERIFIED**.
+- Local migration/export/restore: **PASS in CI** (22 migrations, 19 tables, 0 FK violations).
+- Production restore: **NOT RUN**; retention plan **BELUM DIKETAHUI** due billing/subscription API 403.
+- Previous Worker version available: **VERIFIED**; rollback documented but not executed. Worker-to-D1 schema compatibility remains **BELUM DIKETAHUI**.
+- Overall Gate 0 remains **NO-GO**.
