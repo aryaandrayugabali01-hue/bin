@@ -819,4 +819,4 @@ This closes the active-v65 public page/alias/manifest/favicon/static-asset HTTP 
 - Existing 38-URL public smoke evidence remains: 37 HTTP 200 and one expected synthetic invalid-MOU 404; the 22 embedded static assets returned HTTP 200. This run added a fresh root screenshot, not a new exhaustive 38-route smoke pass.
 - Historical same-route pixel diff/SSIM remains NOT RUN because the approved release reference set and a reproducible historical browser/device capture pair have not been established. Authenticated Admin/Owner screenshots and positive production MOU flow remain BELUM DIKETAHUI.
 - Public route status: current root screenshot confirms rendered page; remaining route status assertions rely on the prior recorded smoke evidence. Public pages remain frozen and unchanged.
-NaN
+NaNNaN
