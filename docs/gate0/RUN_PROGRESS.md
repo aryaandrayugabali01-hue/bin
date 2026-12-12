@@ -2016,3 +2016,4 @@ All commits above are documentation-only on `audit/gate0-v11`; no source, tests,
 - **Remaining blockers:** production Owner identity/credentials/bootstrap, Koin data/API/outcome/isolation, public paired visual baseline, complete external consumers/CORS evidence, remote D1 restore and Worker rollback.
 - **Gate 0:** NO-GO.
 - **Next exact task:** `G0-PUBLIC-BASELINE-031` — verify current-v65 public route smoke records and paired historical screenshot hashes/viewport metadata; compute visual diffs only where same-route, same-viewport source images are available.
+NaN
