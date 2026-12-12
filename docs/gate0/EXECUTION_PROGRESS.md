@@ -226,3 +226,13 @@
 - The earlier #556/#562 failures were investigated and corrected. Shared public/auth renderers are present and unchanged; the only UI diff is Member bootstrap/navigation/disclosure. The API guard applies to Member role only.
 - PR #41 remains open/unmerged. External callers outside repo remain BELUM DIKETAHUI; no deployment or merge.
 - **Next exact task:** `G0-EXTERNAL-CONSUMER-INVENTORY-049`.
+
+
+## Run 49 — G0-EXTERNAL-CONSUMER-INVENTORY-049 (2026-12-12T15:42:38+07:00)
+
+- Inspected existing Cloudflare Workers Observability for the Biner Worker over seven days. Confirmed 31 same-site Member refresh calls each to wallet, transactions and asset positions; two same-site Dipay invoice POST attempts returned HTTP 503. No external Origin was observed for the listed endpoints with an explicit AND filter.
+- Verified `wrangler.jsonc` has Biner host routes and D1 DB binding only, no service binding/queue. `src/index.js` has no explicit ACAO/OPTIONS CORS handler. Private/non-GitHub and server-to-server/no-Origin consumers remain unknown.
+- Persisted telemetry evidence and updated API/auth/frontend/decision/progress inventories.
+- PR #41 candidate passes CI #566, `npm run check` PASS, `npm test` 348/348 PASS; remains unmerged and not deployed.
+- No production Worker/D1/code/config/user/data mutation.
+- Next: `G0-OWNER-BOOTSTRAP-050`.
