@@ -7,7 +7,7 @@ BINER is a mobile-first, closed-loop Koin game platform built on the existing Cl
 **Product target:** BINER Member v1.1  
 **Execution status:** Gate 0 is NOT GO until the Koin ledger, reservation/recovery, round outcome engine, and Admin Winrate persistence pass their invariants and regression tests.
 
-The legacy wallet, deposit/withdrawal, exchange, Dipay, Long/Short trading, Admin settlement, and MOU features are being retired from the active runtime. The implementation and regression tests are recorded in [Legacy Feature Retirement](docs/LEGACY_FEATURE_RETIREMENT.md). A review-branch change is not production; verify the pull-request workflow, merge, Worker deployment, and active traffic allocation before describing the retirement as live.
+The legacy wallet, deposit/withdrawal, exchange, Dipay, Long/Short trading, Admin settlement, and MOU features have been retired from the active runtime and deployed to the existing Worker. Release evidence, route coverage, preserved data, and remaining physical-cleanup limits are recorded in [Legacy Feature Retirement](docs/LEGACY_FEATURE_RETIREMENT.md).
 
 ## Active product rules
 
@@ -23,7 +23,7 @@ See the reference package manifest and execution checkpoint for the exact active
 
 ## Current runtime boundaries
 
-The source and Wrangler configuration centralize legacy API retirement through `BINER_LEGACY_FEATURES=disabled`. Retired wallet, money-movement, trading, MOU, and Owner finance routes return HTTP 410 at the API boundary. Existing historical D1 data and applied migrations are retained; this is not a data-deletion or schema-migration task.
+The source and Wrangler configuration centralize legacy API retirement through fail-closed `BINER_LEGACY_FEATURES=disabled`. Retired wallet, money-movement, trading, MOU, and Owner finance routes return HTTP 410 before D1 access. Production deployment is verified at Cloudflare control-plane with version `abfbee1a-6ea4-4821-a360-e203a0733a12` and 100% traffic. Existing historical D1 data and applied migrations are retained; this is not a data-deletion or schema-migration task.
 
 Preserved areas include authentication and sessions, profile, notifications, public landing/privacy/terms pages, Admin Member management and audit, and Owner Admin/system/audit controls.
 
