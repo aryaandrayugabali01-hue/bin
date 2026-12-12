@@ -48,7 +48,7 @@ CREATE TABLE IF NOT EXISTS coin_ledger (
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
   event_type TEXT NOT NULL CHECK (event_type IN (
     'ACCOUNT_PROVISIONED', 'ADMIN_CREDIT', 'ROUND_RESERVE',
-    'ROUND_WIN_SETTLEMENT', 'ROUND_LOSS_SETTLEMENT'
+    'ROUND_WIN_SETTLEMENT', 'ROUND_LOSS_SETTLEMENT', 'ROUND_TECHNICAL_REFUND'
   )),
   available_delta_minor INTEGER NOT NULL DEFAULT 0,
   reserved_delta_minor INTEGER NOT NULL DEFAULT 0,
@@ -303,28 +303,13 @@ CREATE TABLE IF NOT EXISTS coin_rounds (
   -- Immutable effective Winrate, distribution and outcome context captured at acceptance.
   policy_context_at_open TEXT NOT NULL DEFAULT '{}',
   decision_mode TEXT NOT NULL CHECK (decision_mode = 'ADMIN_WINRATE'),
-  -- Market-reference quotes are intentionally not a game outcome input.
-  entry_price_ticks INTEGER CHECK (entry_price_ticks IS NULL OR entry_price_ticks > 0),
-  tick_size_ticks INTEGER CHECK (tick_size_ticks IS NULL OR tick_size_ticks > 0),
-  pip_size_ticks INTEGER CHECK (pip_size_ticks IS NULL OR pip_size_ticks > 0),
-  entry_quote_timestamp TEXT,
-  entry_quote_source TEXT,
-  expiry_price_ticks INTEGER CHECK (expiry_price_ticks IS NULL OR expiry_price_ticks > 0),
-  expiry_quote_timestamp TEXT,
-  expiry_quote_source TEXT,
-  expiry_quote_age_ms INTEGER CHECK (expiry_quote_age_ms IS NULL OR expiry_quote_age_ms >= 0),
-  closing_price_ticks INTEGER CHECK (closing_price_ticks IS NULL OR closing_price_ticks > 0),
-  closing_price_provenance TEXT CHECK (closing_price_provenance IS NULL OR closing_price_provenance IN (
-    'MARKET_EXPIRY_TICK','SYNTHETIC_FOR_DISPLAY'
-  )),
-  -- Resolver metadata captures exactly which expiry-time policy and logic produced the final result.
+  -- Terminal policy fields are copied from the immutable acceptance snapshot for audit.
   policy_scope_applied TEXT CHECK (policy_scope_applied IS NULL OR policy_scope_applied IN ('GLOBAL','PER_USER')),
   policy_target_bps_applied INTEGER CHECK (policy_target_bps_applied IS NULL OR policy_target_bps_applied BETWEEN 0 AND 10000),
   policy_version_applied INTEGER,
   global_policy_version_applied INTEGER,
   user_policy_version_applied INTEGER,
   policy_mode_applied TEXT CHECK (policy_mode_applied IS NULL OR policy_mode_applied IN ('PROBABILITY','BATCH_QUOTA')),
-  policy_effective_at_expiry TEXT,
   resolver_version TEXT,
   resolver_reason TEXT,
   resolved_at TEXT,
@@ -361,7 +346,7 @@ CREATE INDEX IF NOT EXISTS idx_coin_rounds_due ON coin_rounds(technical_status, 
 CREATE INDEX IF NOT EXISTS idx_coin_rounds_batch ON coin_rounds(batch_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_coin_rounds_policy_settlement ON coin_rounds(technical_status, settle_at, policy_version);
 
--- The opening snapshot can never be rewritten. Expiry policy/outcome fields are populated only by the resolver.
+-- The accepted policy/outcome snapshot can never be rewritten.
 CREATE TRIGGER IF NOT EXISTS coin_rounds_snapshot_no_change
 BEFORE UPDATE OF user_id, symbol, direction, stake_minor, duration_seconds,
   accepted_at, settle_at, idempotency_key, reserve_ledger_id, accepted_outcome,
@@ -377,9 +362,7 @@ BEFORE UPDATE OF outcome, win_factor_hundredths, profit_minor, total_return_mino
   user_policy_version, distribution_mode, batch_id, policy_effective_at,
   outcome_ticket, policy_scope_applied, policy_target_bps_applied,
   policy_version_applied, global_policy_version_applied, user_policy_version_applied,
-  policy_mode_applied, policy_effective_at_expiry,
-  expiry_price_ticks, expiry_quote_timestamp, expiry_quote_source, expiry_quote_age_ms,
-  closing_price_ticks, closing_price_provenance, settlement_ledger_id,
+  policy_mode_applied, settlement_ledger_id,
   resolver_version, resolver_reason, resolved_at
 ON coin_rounds
 WHEN OLD.outcome IS NOT NULL OR OLD.technical_status IN ('SETTLED','VOID_REFUNDED')
