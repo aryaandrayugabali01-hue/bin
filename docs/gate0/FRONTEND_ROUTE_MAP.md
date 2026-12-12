@@ -234,3 +234,10 @@ The full current-source route/state matrix is recorded in docs/gate0/evidence/fr
 - Earlier candidate CI failures were corrected: shared auth/public renderers were restored after the initial UI block replacement, and the non-cash disclosure assertion was aligned with the explicit wording. Final CI #566 is the passing evidence; cancelled/intermediate runs are not counted.
 - PR #41 is open and unmerged. The change is candidate-only. The external-consumer inventory remains BELUM DIKETAHUI, so no merge or production deployment is authorized by this evidence.
 - No public/auth renderer, main branch, Worker, D1, balances, ledger, rounds, settlements, users, sessions or secrets changed in production.
+
+
+## Run 49 — telemetry-confirmed data dependencies
+
+- In the seven-day Cloudflare Worker telemetry window, current-main Member refresh dependencies were observed 31 times each: `GET /api/wallet`, `GET /api/transactions`, and `GET /api/trading/positions`. Referer host was `biner.my.id`; this matches the three calls in main `refresh()`.
+- Two `POST /api/dipay/invoices` calls came from the same Biner origin/referer and returned HTTP 503. This is a legacy UI attempt, not a successful invoice/payment.
+- Candidate PR #41 removes these feeds from Koin Member bootstrap and adds the Member route allowlist/API guard. It passed CI #566, 348/348; remains unmerged.
