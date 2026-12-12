@@ -56,3 +56,13 @@ Rule: Gate 0 only; no production writes, migration, provisioning, balance/ledger
 - Manual same-viewport comparison: active-v65 07:24 vs 15:00, both 390×844/DPR1; static regions match, awards ticker offset changes and is designated dynamic mask.
 - No numeric SSIM/pixel diff; no approved historical reference identified yet.
 - Next task remains G0-PUBLIC-BASELINE-039: inspect GitHub tags/releases/history and stored screenshot provenance for an approved historical public baseline. If none exists, record the absence and continue the next independent Gate 0 item.
+
+
+## Run 39 — G0-PUBLIC-BASELINE-039
+
+- Timestamp: 2026-12-12T15:03:16.507+07:00.
+- Work: inspected GitHub tags, releases and release branch refs; all empty. Confirmed no approved historical release screenshot provenance is available in the existing repo.
+- Browser Run route probe attempt: HTTP 429 code 2001, Retry-After 20s. No route status inferred; failed empty artifact removed.
+- Evidence: PUBLIC_BASELINE.md and GATE0_DECISION.md updated; no code/public/production changes.
+- Result: historical approved baseline is BELUM DIKETAHUI and remains a critical NO-GO item.
+- Next task: G0-PUBLIC-BASELINE-040 — retry the 38-route status probe after the returned rate-limit window, then compare fresh status/content hashes with the prior active-v65 evidence.
