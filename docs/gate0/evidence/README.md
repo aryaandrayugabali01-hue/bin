@@ -52,3 +52,8 @@ A fresh `/terms` desktop screenshot was not produced: Browser Rendering screensh
 ## Member legacy route/API boundary
 
 - [Member legacy route and non-cash API boundary](member-legacy-route-reachability-20261212.md) — source proof of Member-session access to legacy wallet, deposit, withdrawal, QRIS, exchange and asset-trading APIs, plus the non-production candidate fix in PR #41.
+
+
+## External-consumer telemetry
+
+- [Biner Worker external-consumer telemetry (7-day window)](biner-worker-external-consumer-telemetry-7d-20261212.md) — observed same-site legacy API calls, Dipay 503 attempts, origin filtering and remaining external-consumer unknowns.
