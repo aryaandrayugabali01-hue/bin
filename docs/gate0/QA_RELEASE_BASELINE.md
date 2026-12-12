@@ -865,3 +865,17 @@ NaN
 - Source maps auth 8 failures/900s + 900s block and trade-open 30/user/60s limits. Trade returns 429 but does not expose computed retryAfter in a header.
 - Existing tests cover 31st trade-open request, auth flows, caught idempotency batch failure and Dipay HMAC. No dedicated auth threshold/expiry, Retry-After, abrupt Worker interruption or provider create reconciliation test found.
 - No new test or code change was made in this source review.
+
+
+## Run 48 — candidate non-cash Member boundary CI
+
+| Item | Evidence | Result |
+|---|---|---|
+| Candidate PR | #41, head `f82516c6fade3c0f99d3bb12514dc0b16cdfc537` | Open, unmerged |
+| `npm run check` | Biner CI #566 / run `48953126348` | PASS |
+| `npm test` | Biner CI #566 | PASS, 348/348; 0 failed; 0 skipped |
+| Public/auth regression | UI diff review: auth/public renderers preserved; no public/auth source route changed | PASS at source/diff level; production screenshot baseline remains PARTIAL |
+| Deploy | PR event; production deploy job not invoked | NO DEPLOY |
+| External consumers | Outside-repository caller inventory | BELUM DIKETAHUI |
+
+This is candidate-branch CI evidence only. It does not close the production API boundary or authorize merge/deployment. Gate 0 remains NO-GO.
