@@ -1390,3 +1390,12 @@ Overall Gate 0 remains NO-GO.
 - Candidate PR #40 remains draft/open/unmerged; production main remains unchanged. The CI deploy job was skipped.
 - Admin/Owner target-resource source matrix is complete for the currently identified routes, but proof/action/MOU target runtime fixtures and production Owner authentication are still unverified. Koin schema/API/outcome/isolation are absent from production main.
 - Overall decision remains **NO-GO** for functional Koin work, schema/data changes, migration or production release.
+
+
+## Run 27 decision update — 2026-12-12T14:39:00+07:00
+
+- Admin/Owner ID-bearing legacy route target matrix: **SOURCE MAPPED + SYNTHETIC RUNTIME TESTS PASS** across the identified route families on candidate PR #40.
+- Candidate CI #553: **PASS, 412/412**; local D1 export/restore: 22 migrations, 19 tables, 0 FK violations; deploy skipped.
+- Production Owner authentication/credential authority remains **NO-GO**: no active Owner, no owner_guard row, and no Owner credential/bootstrap binding names in Worker settings.
+- Koin schema/API/outcome/ledger/account isolation remain absent on production main. Public historical visual comparison, full external consumer/CORS contract, remote D1 restore and Worker rollback evidence remain open.
+- Overall Gate 0 remains **NO-GO**.
