@@ -1164,3 +1164,15 @@ Evidence: [External API Consumers and CORS Audit](evidence/external-consumer-cor
 - CI #553 read-only preflight probe: HTTP 403 at Cloudflare edge (CF Ray present), no ACAO/Allow-Methods/Allow-Headers. The status is not attributed to the Worker route.
 - Outbound Worker providers (Google, Dipay, Binance, Kraken, CoinGecko, ER-API) are upstream dependencies, not API consumers.
 - External consumers outside the repository remain BELUM DIKETAHUI. No CORS change was made.
+
+
+## Run 36 — rate-limit, retry, idempotency and error contract
+
+Evidence: [API Rate Limit, Retry, Idempotency and Error Contract Audit](evidence/api-rate-limit-retry-error-audit-20261212.md).
+
+- Auth register/login/control login: 8 failed attempts per IP/identifier key in 900 seconds; lock 900 seconds; 429 `RATE_LIMITED`.
+- Legacy trade-open: 30 requests per user per 60 seconds; 429 `TRADE_RATE_LIMITED`; code computes `retryAfter` but caller does not return a `Retry-After` header.
+- No generic rate limit for other route families found. No generic HTTP/client retry or backoff found.
+- Idempotency helper scope and replay/error behavior is mapped in Run 20/22 and the new evidence. Abrupt interruption can strand PROCESSING; Dipay create has an external-side-effect crash window.
+- Error envelope is `{ok:false,error:{code,message}}`; many validation errors use default BAD_REQUEST; unsupported methods have no consistent 405 contract.
+- Tests: trade 31st-request limit, auth flow, caught D1 batch failure, Dipay HMAC, and CORS preflight exist; threshold expiry, Retry-After, abrupt interruption and provider reconciliation remain untested.
