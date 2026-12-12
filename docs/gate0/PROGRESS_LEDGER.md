@@ -157,3 +157,19 @@ Rule: Gate 0 only; no production writes, migration, provisioning, balance/ledger
 - Production impact: public/auth pages NO; Worker NO; D1 schema/data NO; balances/ledger/rounds/settlements/users/sessions NO; secrets values NO; deployment/restore/traffic shift NO. No Cloudflare mutation endpoint called; `rows_written=0`; `changed_db=false`.
 - Blockers: no rollback workflow/runbook in source before this evidence; production D1 restore and Time Travel retention unverified; current-main push CI not present for the inspected main SHA; PR #40 remains open/draft/unmerged.
 - Next task: `G0-API-EXTERNAL-CONSUMERS-061` — map API consumers, CORS and security from current source/configuration and observed traffic without changing production.
+
+
+## Run 61 — G0-API-EXTERNAL-CONSUMERS-061 — 2026-12-12T20:34:40+07:00 (Asia/Jakarta)
+
+- Authoritative ZIP: BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip; SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; unzip integrity PASS; authority docs present and read.
+- Repository: aryaandrayugabali01-hue/bin; main 1f05f2d08072441ac14f5890cfcab4c39efcd66b; audit branch parent 7b7634d047958777c0eab28bbd942260f4ee476a.
+- Worker snapshot: biner v65, deployment 96b26110-9432-4d9d-915b-2e7193fd9c54, version 50c0d0f0-2d1e-4e5f-8802-cfa307043fd5. D1 binding/schema was not queried in this API-focused run; no D1 statement or mutation was issued.
+- Source evidence: main src/index.js blob 3404333204784e93bfa5aaba4bcc00dd12041dae lines 63–72, 236–237, 905–911, 921 onward, 2074 and 2083; src/ui.js blob 69928dc7dc539207d15e042b90d11c15574256d0 lines 3378 and 4817; wrangler.jsonc blob e413ba3f6f7005e860617ee98336f97a177cdfd5.
+- Telemetry: seven-day dry=true query returned 1,126 same-origin API events; 8 cross-site API events (4 GET /api/health 200, 4 GET /api/auth/google/callback 302); zero OPTIONS API events in Worker telemetry. Same-origin legacy GETs remain 32 each to /api/wallet, /api/transactions and /api/trading/positions; 2 Dipay invoice POSTs returned 503. Query run IDs: pforaremr71ibyop5q9320p1, sekl3zo343nvz7r9knhpthen, 0sm67o13ter0qszrdtzs6wwj.
+- Edge config: no http_response_headers_transform ruleset; only one custom leaked-credential rate-limit rule (5/10s); always_use_https off; HSTS disabled; min TLS 1.0; TLS 1.3 on. No CORS/zone config was changed.
+- Deliverables: evidence/api-consumer-cors-security-20261212.md; API_INVENTORY.md; GATE0_DECISION.md; QA_RELEASE_BASELINE.md.
+- Evidence commit: 852572d708c31393610d6b43c1153943ed9a6172. Progress ledger update is committed immediately after that evidence commit; final branch head is reported in the execution result.
+- Tests: no application tests run because this run changed audit documentation only; no application source changed. Cloudflare telemetry queries were dry=true. Production deploy skipped.
+- Result: source CORS contract is verified as same-origin-only; external private/no-Origin/server-to-server callers remain BELUM DIKETAHUI. HTTPS redirect/HSTS/minimum-TLS posture is a HIGH security-hardening risk. API/CORS remains PARTIAL; Gate 0 remains NO-GO.
+- Production impact: public/auth pages NO; Worker NO; D1 schema/data NO; balances, ledger, rounds, settlements, users and sessions NO; secrets NO; rows_written=0; changed_db=false.
+- Next exact task: G0-API-CSRF-BODY-SECURITY-062 — map state-changing route CSRF/origin checks, request-body size limits, method handling and per-route rate limits; use synthetic tests on a non-production candidate only if a concrete vulnerability is reproduced.
