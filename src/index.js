@@ -996,7 +996,7 @@ async function routeApi(request, env, ctx) {
     return json({ ok: true, service: 'BINER', database: row?.ok === 1, mode: 'KOIN_PREVIEW', realExecution: false, legacyFeatures: env.BINER_LEGACY_FEATURES === 'enabled' ? 'ENABLED' : 'DISABLED', koinEngine: 'NOT_CONFIGURED', adminWinrate: 'NOT_CONFIGURED' });
   }
   if (path === '/api/config' && method === 'GET') {
-    return json({ ok: true, brand: 'BINER', app: 'BINER Member v1.1', mode: 'KOIN_PREVIEW', legacyFeatures: env.BINER_LEGACY_FEATURES === 'disabled' ? 'DISABLED' : 'ENABLED', realExecution: false, koin: { engine: 'NOT_CONFIGURED', initialProvisioning: 0, provisioning: 'ADMIN_MANUAL', minimumPerRound: 100, maximumPerRound: 50000, precision: 2 }, rounds: { enabled: false, durationsSeconds: [15, 30, 45, 60, 300] }, adminWinrate: { global: 'NOT_CONFIGURED', perUser: 'NOT_CONFIGURED' } });
+    return json({ ok: true, brand: 'BINER', app: 'BINER Member v1.1', mode: 'KOIN_PREVIEW', legacyFeatures: env.BINER_LEGACY_FEATURES === 'enabled' ? 'ENABLED' : 'DISABLED', realExecution: false, koin: { engine: 'NOT_CONFIGURED', initialProvisioning: 0, provisioning: 'ADMIN_MANUAL', minimumPerRound: 100, maximumPerRound: 50000, precision: 2 }, rounds: { enabled: false, durationsSeconds: [15, 30, 45, 60, 300] }, adminWinrate: { global: 'NOT_CONFIGURED', perUser: 'NOT_CONFIGURED' } });
   }
   if (path === '/api/market' && method === 'GET') {
     if (url.searchParams.get('rates') === 'exchange') {
