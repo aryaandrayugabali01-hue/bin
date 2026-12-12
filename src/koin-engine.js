@@ -374,6 +374,26 @@ async function getPreviousBatchRemainder(env, stream) {
   return Number(row?.remainder_out || 0);
 }
 
+async function scheduleKoinRoundAlarm(env, roundId, settleAt) {
+  const namespace = env.KOIN_ROUND_ALARM;
+  if (!namespace || typeof namespace.idFromName !== 'function' || typeof namespace.get !== 'function') {
+    throw Object.assign(new Error('Durable alarm namespace Koin belum tersedia.'), {
+      status: 503, code: 'ROUND_SCHEDULER_UNAVAILABLE'
+    });
+  }
+  const stub = namespace.get(namespace.idFromName(roundId));
+  const response = await stub.fetch('https://koin-round-alarm/schedule', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ roundId, settleAt })
+  });
+  if (!response.ok) {
+    throw Object.assign(new Error('Jadwal settlement ronde tidak dapat disimpan.'), {
+      status: 503, code: 'ROUND_SCHEDULER_UNAVAILABLE'
+    });
+  }
+}
+
 async function createRound(env, user, request) {
   assertMember(user);
   const body = await readBody(request);
@@ -605,6 +625,7 @@ async function createRound(env, user, request) {
     addGuard();
     statements.push(env.DB.prepare('DELETE FROM coin_txn_assertions WHERE id IN (' + guards.map(() => '?').join(',') + ')').bind(...guards));
 
+    await scheduleKoinRoundAlarm(env, roundId, settleAt);
     const batchResults = await env.DB.batch(statements);
     if (batchResults.some(item => !(item?.meta?.changes > 0))) {
       throw Object.assign(new Error('Ronde tidak tersimpan atomik.'), { status: 409, code: 'ROUND_ATOMIC_WRITE_FAILED' });
@@ -612,6 +633,9 @@ async function createRound(env, user, request) {
     return apiJson(responsePayload, 201);
   } catch (error) {
     await releaseIdempotency(env, user.id, operation, ticket.key).catch(() => {});
+    if (error?.code === 'ROUND_SCHEDULER_UNAVAILABLE') {
+      return apiFail('Scheduler settlement belum siap. Saldo belum berubah dan ronde tidak dibuat.', 503, 'ROUND_SCHEDULER_UNAVAILABLE');
+    }
     if (/idx_winrate_batches_open_scope|UNIQUE constraint failed: winrate_batches/i.test(error?.message || '')) {
       return apiFail('Batch Winrate sedang diambil request lain. Ulangi request dengan Idempotency-Key baru.', 409, 'BATCH_POLICY_CONTENTION');
     }
@@ -914,6 +938,15 @@ async function settleRound(env, roundId, now = new Date().toISOString()) {
     if (current?.technical_status === 'SETTLED' || current?.technical_status === 'RECONCILIATION_REQUIRED') return;
     throw error;
   }
+}
+
+export async function runKoinRoundSettlement(env, roundId, now = new Date().toISOString()) {
+  if (!KOIN_ROUND_ENGINE_READY) return { status: 'BLOCKED' };
+  await settleRound(env, roundId, now);
+  const row = await env.DB.prepare(
+    'SELECT technical_status FROM coin_rounds WHERE id=? LIMIT 1'
+  ).bind(roundId).first();
+  return { status: row?.technical_status || 'NOT_FOUND' };
 }
 
 async function settleDueRounds(env, { userId = null, limit = 100, now = new Date().toISOString() } = {}) {
