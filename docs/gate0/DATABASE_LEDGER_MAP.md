@@ -661,3 +661,11 @@ Evidence: [D1 Backup/Restore and Worker Rollback Audit](evidence/backup-rollback
 - Active v65 version `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5` maps to successful deploy run #432 / source commit `e11a6a5e5370b452828a695d638af722f05c9adf`.
 - Source compare between v64 and v65 changed documentation only; no application source, migration, Wrangler config or package changes. Both commits contain the same 22 migrations, and current production D1 has 22 applied migrations.
 - Repository-level v64 rollback compatibility is therefore VERIFIED for the current 22-migration set. Historical production schema at each deployment and manual schema drift remain BELUM DIKETAHUI.
+
+
+## Run 46 — legacy wallet/trade ledger lifecycle — 2026-12-12T15:14:21.800+07:00
+
+- Production schema confirms materialized wallet available_units/locked_units keyed by user_id+asset; ledger stores asset/event_type/available_delta/locked_delta and unique user/idempotency key; positions are LONG/SHORT USDT margin trades with OPEN/CLOSED, entry/exit price, PnL and Admin settlement fields.
+- Existing /api/trading/open uses session user.id, live market price, USDT margin, 5x–160x leverage, D1.batch, position insert, wallet lock, ledger and idempotency. /api/admin/trades/:id/settle is Admin-only and accepts Admin-entered PnL, then atomically closes the position and updates USDT wallet/ledger/notification/audit.
+- No Koin balance/ledger/round/reservation/policy/batch/outcome schema. No scheduled settlement/reconciliation handler. Legacy OPEN/CLOSED and Trade Impas states do not satisfy Koin technical-state and MENANG/KALAH contract.
+- Evidence: docs/gate0/evidence/legacy-trade-ledger-lifecycle-20261212.md. D1 SELECT-only; rows_written=0; changed_db=false.
