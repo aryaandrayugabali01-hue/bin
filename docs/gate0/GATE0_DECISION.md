@@ -1225,3 +1225,24 @@ This run changed documentation only on `audit/gate0-v11`. Public/auth source, ma
 
 - Isolated SQLite reproduction confirms the current idempotency design safely replays COMPLETED work and releases a ticket on a caught batch exception, but a process interruption after ticket creation and before the operation batch leaves a PROCESSING key that returns 409 indefinitely. Schema has no lease/expiry/recovery field; production currently has 0 idempotency rows.
 - This is a Gate 0 recovery-contract gap. It does not justify a generic stale-ticket deletion because Dipay/provider side effects need external reconciliation. Operation-specific recovery evidence remains required before any Koin/round idempotency design can be accepted.
+
+
+## Run 21 — package integrity and fresh deployed/D1 identity decision update — 2026-12-12T03:27:12Z (2026-12-12 10:27:12 Asia/Jakarta)
+
+### Newly verified
+- Authoritative ZIP hash matches exactly and all 64 manifest-listed files pass byte-length and SHA-256 verification (0 errors).
+- Current `main` HEAD is `1f05f2d08072441ac14f5890cfcab4c39efcd66b`; audit branch head before this update is `771655d0618fb3bb8c1f5bc2c4581d8851677551`.
+- Cloudflare API confirms Worker `biner` deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`, active version `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5` at 100%, custom domain `biner.my.id`, and `DB` binding to D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Fresh production D1 read-only catalog: 19 tables, 22 applied migrations; latest is `0022_dipay_qris_invoices.sql`. Aggregate counts: 4 users, 0 Owner guard rows, 18 wallets, 0 ledger rows, 0 positions, 0 idempotency rows, 3 sessions, 0 notifications. All D1 statements report `rowsWritten=0`.
+
+### Matrix update
+- Database identity/schema inventory: PASS for this read-only snapshot; Koin schema and Koin accounting/outcome semantics: NO-GO (not present in production schema).
+- Worker/domain/binding identity: PASS for configuration identity; rollback rehearsal: BELUM DIKETAHUI.
+- Package integrity: PASS.
+- Gate 0 overall: **NO-GO**. Critical blockers remain Owner bootstrap/authorization, public approved historical visual reference, external API consumer attribution/complete route contracts, operation-specific idempotency recovery, remote D1 restore and Worker rollback rehearsal, and absent conforming Koin policy/round/ledger implementation.
+
+### Change boundary
+- Only audit documentation is updated on `audit/gate0-v11`. Public/auth pages, `main`, production Worker, production D1 schema/data, balances, ledger, rounds, settlements, users, sessions and secrets were not changed. No production deployment or migration occurred.
+
+### Next exact task
+- Continue the remaining Gate 0 recovery evidence: document the operation-specific recovery boundary for each idempotent external/local operation; inspect the documented Cloudflare D1 restore and Worker-version rollback mechanisms and establish a safe non-production rehearsal path using existing resources. Keep remote production restore/deploy untouched. Revisit public historical pixel comparison only when an approved historical reference image can be identified.
