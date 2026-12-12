@@ -719,3 +719,15 @@ Cloudflare Worker settings returned binding names/types only: `ADMIN_PASSWORD`, 
 - CI #553 / `48947979800` passed `npm run check && npm test`: 412/412 tests. All ten new target tests passed. Local D1 migration/export/restore passed: 22 migrations, 19 tables, 0 FK violations. Production deploy skipped.
 - Candidate test fixes: run #550/#551 exposed fixture SQL quoting issues; commits `5902997a32e1f192bc24a59877372861c4cc97d1` and `af8967f0d159ad9d7e58ead231104fc10751fb8c` corrected them.
 - Coverage boundary: these are synthetic legacy-route tests, not production Admin/Owner sessions or Koin resources. Production Owner remains uninitialized (owner_guard=0, active Owner=0, no Owner credential/bootstrap binding names). Koin account isolation is not yet implemented.
+
+
+### Run 28 — privileged resource-ID verification — 2026-12-12T14:53:06+07:00
+
+- Task G0-AUTH-ISOLATION-029: **PASS for synthetic legacy privileged target-ID regression coverage**. Dedicated tests cover Owner deletion targets, last-active-Admin invariant and concurrent deletion; Admin status target role/self checks and role-change race; exact Admin/Owner deposit/withdrawal proof/action targets; MOU detail/acknowledgement target; wallet adjustment target role; and Member A/B ownership.
+- Candidate PR #40 head 86bac9e33f17d399f910e14cca0d68c5d604b45f; CI #555 48949576673 SUCCESS. npm run check PASS; npm test 412/412 PASS. Local D1 migration/export/isolated restore PASS: 19 application tables, 22 migrations, 0 FK violations. Production deployment skipped.
+- Temporary duplicate assertions introduced in the preceding experiment were removed after run #554 exposed two Node SQLite null-prototype deep-equality failures; the existing dedicated target-race/runtime tests remain the accepted coverage. Final run #555 is clean.
+- Production Owner remains uninitialized: owner_guard=0, active Owner=0, active Admin=1, active Members=3. Worker secret-name inventory has no OWNER_USERNAME, OWNER_PASSWORD or BINER_BOOTSTRAP_KEY; secret values were not read.
+- Koin A/B resource isolation remains BELUM DAPAT DIUJI because production main/D1 has no Koin resources. Admin users/accounts list role filtering is absent; whether Admin may see Owner control-account details is BELUM DIKETAHUI from the authoritative package.
+- Evidence: docs/gate0/evidence/admin-owner-resource-id-tampering-20261212.md.
+- No production source, Worker, D1 schema/data, balance, ledger, round, settlement, user, session or secret value changed. D1 SELECT reads reported rows_written=0.
+- **Result:** synthetic privileged resource-ID test coverage closes this task only; production Owner readiness and overall Gate 0 remain **NO-GO**.
