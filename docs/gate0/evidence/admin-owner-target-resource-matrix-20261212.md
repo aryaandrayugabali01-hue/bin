@@ -92,3 +92,12 @@ Candidate source commit `ddf1095cf224f52034703b535a3b2d2afe49bd24` now:
 
 **Task result:** source target-route matrix = COMPLETED; synthetic Admin/Owner race regression = ADDED; post-fix CI = PENDING at report creation.  
 **Overall Gate 0:** NO-GO.
+
+
+## Post-fix CI verification — 2026-12-12T14:33:00+07:00
+
+- CI #548 / run `48947377388` exposed two follow-up issues in the candidate: a literal backslash-n sequence in the new test file caused a JavaScript parse error, and an existing source-contract test still expected the former `audit()` helper call instead of the new atomic audit INSERT.
+- Test formatting fix: `61b8b5cd2977863f3db093755dd8367b5fbc554f`.
+- Existing Owner audit source-contract test updated for the atomic D1 audit insert: `a74028abc0ac5c664aad0a709fb52a2dc8f286a1`.
+- **CI #549 / run `48947476303`: PASS.** Candidate validation completed `npm run check && npm test`; 402/402 tests passed. Local D1 migration applied 22 migrations, export/restore into isolated SQLite produced 19 tables and 0 foreign-key violations. Production deployment job was skipped.
+- Candidate PR #40 remains draft/open/unmerged. The fixes are not on main or production.
