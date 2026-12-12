@@ -31,13 +31,15 @@ test('Admin can freeze only User accounts and records the action', () => {
   assert.match(ui, /data-user-status=/);
 });
 
-test('Owner-only proof access and audit routes are present', () => {
-  assert.match(worker, /api\/owner\/deposits/);
-  assert.match(worker, /api\/owner\/withdrawals/);
-  assert.match(worker, /requireRole\(user,\['owner'\]\)/);
-  assert.match(worker, /api\/admin\/audit/);
-  assert.match(ui, /data-owner-proof=/);
-  assert.match(ui, /data-owner-withdrawal-proof=/);
+test('Owner account, system and audit controls remain available without finance proof UI', () => {
+  assert.match(worker, /api\\/owner\\/admins/);
+  assert.match(worker, /api\\/owner\\/system/);
+  assert.match(worker, /api\\/owner\\/audit/);
+  assert.match(worker, /requireRole\\(user,\\['owner'\\]\\)/);
+  const owner=ui.slice(ui.indexOf('async function ownerView(){'),ui.indexOf('function maskPrivateValue('));
+  assert.match(owner, /owner-system-form/);
+  assert.match(owner, /owner-admin-create-form/);
+  assert.doesNotMatch(owner, /deposit|withdrawal|wallet|proof/i);
 });
 
 test('Owner pause/resume is backed by an additive singleton migration', () => {
@@ -52,25 +54,25 @@ test('Owner pause/resume is backed by an additive singleton migration', () => {
   assert.match(ui, /Resume aplikasi/);
 });
 
-test('new audit records include request IP and Cloudflare location metadata', () => {
+test('audit records continue to capture request and Cloudflare location metadata', () => {
   assert.match(worker, /auditRequestContext/);
   assert.match(worker, /CF-Connecting-IP/);
-  assert.match(worker, /city:cf\.city/);
-  assert.match(worker, /region:cf\.region/);
-  assert.match(worker, /country:cf\.country/);
-  assert.match(ui, /owner-data-ip/);
-  assert.match(ui, /x\.userIp/);
-  assert.match(ui, /x\.reviewerIp/);
+  assert.match(worker, /city:cf\\.city/);
+  assert.match(worker, /region:cf\\.region/);
+  assert.match(worker, /country:cf\\.country/);
+  assert.match(worker, /api\\/admin\\/audit/);
 });
 
-test('real execution and real payouts remain disabled while Admin simulation controls stay preview-only', () => {
-  assert.match(worker, /realExecution:\s*false/);
-  assert.match(ui, /tidak ada pencairan bank otomatis/i);
-  const panels = ui.slice(ui.indexOf('function adminStage1Panels(){'), ui.indexOf('async function adminView(){'));
-  assert.match(panels, /Kontrol winrate hanya untuk permainan Koin internal non-tunai/);
-  assert.match(panels, /Grafik referensi bukan penentu hasil ronde/);
-  assert.match(panels, /Simpan konfigurasi · belum aktif/);
-  assert.doesNotMatch(panels, /\bapi\s*\(/);
+test('real execution remains disabled and Admin Winrate is explicitly non-operational', () => {
+  assert.match(worker, /realExecution:\\s*false/);
+  assert.match(worker, /KOIN_PREVIEW/);
+  const admin=ui.slice(ui.indexOf('async function adminView(){'),ui.indexOf('function mouDocumentHtml('));
+  assert.match(admin, /data-admin-panel="winrate"/);
+  assert.match(admin, /Winrate Global/);
+  assert.match(admin, /Winrate Per User/);
+  assert.match(admin, /BELUM AKTIF/);
+  assert.match(admin, /disabled/);
+  assert.doesNotMatch(ui, /function adminStage1Panels\\(/);
 });
 
 test('a frozen Admin or Owner control account cannot be reactivated by login', () => {
@@ -86,16 +88,8 @@ test('viewing deposit proof and all role-specific logout actions are audited', (
   assert.match(worker, /OWNER_LOGOUT/);
 });
 
-test('Owner transaction activity shows separate user and reviewer IP/location from audit events', () => {
-  for (const marker of [
-    "$.request.ip", "$.request.city", "$.request.region", "$.request.country",
-    "DEPOSIT_REQUESTED", "WITHDRAWAL_REQUESTED", "DEPOSIT_APPROVED", "WITHDRAWAL_APPROVED"
-  ]) assert.ok(worker.includes(marker), 'missing audit field ' + marker);
-  assert.match(worker, /userIp: row\.user_ip/);
-  assert.match(worker, /reviewerIp: row\.reviewer_ip/);
-  assert.match(ui, /owner-data-ip/);
-  assert.match(ui, /x\.userIp/);
-  assert.match(ui, /x\.reviewerIp/);
-  assert.match(worker, /WITHDRAWAL_PAYOUT_PROOF_ATTACHED/);
-  assert.match(worker, /payout_proof_data_url/);
+test('Owner console displays audit events instead of legacy financial transaction monitoring', () => {
+  const owner=ui.slice(ui.indexOf('async function ownerView(){'),ui.indexOf('function maskPrivateValue('));
+  assert.match(owner, /Catatan Operasional/);
+  assert.doesNotMatch(owner, /deposit|withdrawal|wallet|proof/i);
 });
