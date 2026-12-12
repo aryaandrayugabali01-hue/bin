@@ -1262,3 +1262,12 @@ This run changed documentation only on `audit/gate0-v11`. Public/auth source, ma
 - Cloudflare D1 metadata confirms `biner-db` is the `production` backend (19 tables; APAC). Account D1 inventory contains no separate BINER QA/staging database; unrelated project databases were not used.
 - Consequently, a remote restore drill cannot be safely redirected to an existing BINER QA database. Since D1 Time Travel restore overwrites the selected database in place and no clone/fork is documented, remote restore acceptance remains BELUM DIKETAHUI pending an explicitly authorized safe environment. No new infrastructure or production mutation is performed.
 - Gate 0 remains NO-GO. This closes only the search for an existing BINER remote QA D1; it does not close restore acceptance.
+
+
+## Run 22 — operation-specific idempotency recovery matrix — 2026-12-12T03:31:14.191Z (2026-12-12T10:31:14.191+07:00 Asia/Jakarta)
+
+- Current main source maps seven idempotency operations. Six are local-only D1 workflows whose business writes and COMPLETED marker share one atomic `DB.batch`; Cloudflare documentation confirms all-or-nothing transaction semantics. Safe future recovery needs lease/fencing so a stale original request cannot commit after another request reclaims its ticket.
+- Dipay invoice creation is materially different: the provider create call occurs before local invoice persistence; callback requires the local invoice row and the status API uses invoice ID. Current catch releases the ticket after a post-provider persistence failure. Provider-side idempotency/query-by-ref is not proven. This is a critical external reconciliation gap; no retry/release change is made without the provider contract.
+- Existing tests omit process-interruption and Dipay create/persist failure cases. Production currently has zero idempotency rows. No code, schema or production change was made in this audit.
+- Gate 0 remains **NO-GO** until operation-specific recovery is proven and Koin's own atomic idempotency contract is designed/tested. The legacy Dipay path is excluded from the final closed-loop Koin feature scope.
+- Next exact task: inspect provider contract evidence (if present in existing repo docs/config only; do not reveal secret values) and create a synthetic regression design for the local-only lease/fencing path. Keep external Dipay recovery unresolved if no provider-side idempotency/query-by-ref evidence exists.
