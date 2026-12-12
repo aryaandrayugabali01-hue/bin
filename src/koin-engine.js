@@ -575,7 +575,6 @@ async function createRound(env, user, request) {
     }
 
     const acceptedOutcome = isWin ? 'MENANG' : 'KALAH';
-    const decisionMode = 'ADMIN_WINRATE';
     const policyContextAtOpen = JSON.stringify({
       scope: stream.scope,
       targetUserId: stream.targetUserId,
