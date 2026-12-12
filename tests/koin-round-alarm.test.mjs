@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import { KoinRoundAlarm } from '../src/koin-round-alarm.js';
 
 function makeStorage() {
@@ -96,4 +97,43 @@ test('Alarm removes its durable task after D1 already records a terminal result'
   await object.alarm();
   assert.equal(await storage.get('task'), undefined);
   assert.equal(storage.alarmAt, null);
+});
+
+test('Scheduler records reconciliation after retry exhaustion and never refunds automatically', async () => {
+  const storage = makeStorage();
+  let status = 'ACTIVE';
+  const batchSql = [];
+  const DB = {
+    prepare(sql) {
+      return {
+        sql,
+        values: [],
+        bind(...values) { this.values = values; return this; },
+        async first() {
+          if (this.sql.startsWith('SELECT * FROM coin_rounds')) {
+            return { id: 'round-test-0001', user_id: 'member-qa', technical_status: status };
+          }
+          if (this.sql.startsWith('SELECT technical_status FROM coin_rounds')) return { technical_status: status };
+          throw new Error('Unexpected SELECT in reconciliation test: ' + this.sql);
+        }
+      };
+    },
+    async batch(items) {
+      batchSql.push(...items.map(item => item.sql));
+      status = 'RECONCILIATION_REQUIRED';
+      return items.map(() => ({ meta: { changes: 1 } }));
+    }
+  };
+  const object = new KoinRoundAlarm({ storage }, { DB });
+  const task = { roundId: 'round-test-0001', settleAtMs: Date.now() - 1000, attempts: 4, missingChecks: 0 };
+  await storage.put('task', task);
+  await storage.setAlarm(Date.now() - 1000);
+  await object.retryOrReconcile(task, 'SETTLEMENT_EXCEPTION');
+  assert.equal(status, 'RECONCILIATION_REQUIRED');
+  assert.equal(await storage.get('task'), undefined);
+  assert.equal(storage.alarmAt, null);
+  assert.ok(batchSql.some(sql => sql.includes("UPDATE coin_rounds SET technical_status='RECONCILIATION_REQUIRED'")));
+  assert.equal(batchSql.some(sql => /ROUND_TECHNICAL_REFUND|UPDATE coin_accounts/.test(sql)), false);
+  const source = readFileSync(new URL('../src/koin-round-alarm.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(source, /refundKoinRound/);
 });
