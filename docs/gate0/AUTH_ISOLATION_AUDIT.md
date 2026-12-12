@@ -820,3 +820,25 @@ Cloudflare Worker settings returned binding names/types only: `ADMIN_PASSWORD`, 
 - Koin-specific A/B resource isolation remains untestable until the Koin resources exist after Gate 0.
 - Evidence: `evidence/external-consumer-owner-config-20261212.md`.
 - Next: `G0-AUTH-OWNER-BOOTSTRAP-QA-066` — synthetic QA test of bootstrap key validation, one-winner owner_guard semantics, and fail-closed behavior when the key is absent.
+
+
+## Run 66 — Owner bootstrap route reproduction and candidate fix (2026-12-12T21:45:20+07:00)
+
+Confirmed current-main defect:
+- `src/index.js:1092–1093` selects `biner_owner_session` for every `/api/owner/*` route, including `POST /api/owner/bootstrap`.
+- The bootstrap handler expects an authenticated non-Owner User, so a normal Member's `biner_session` is rejected with HTTP 401 before bootstrap-key validation.
+- Diagnostic PR #43 on current main reproduced 401 where the missing-key path should return 403 and configured-key path should proceed. PR #43 was closed as superseded; CI failure remains evidence.
+
+Candidate remediation:
+- PR #40 changes only the exact bootstrap path to use `biner_session`; all other Owner routes remain on `biner_owner_session`.
+- It restricts bootstrap to an active User, atomically claims `owner_guard`, promotes the first User, records audit, creates a separate strict Owner session and cleans up failed guard claims.
+- Candidate tests cover missing key fail-closed, first claimant success + Owner session, second claimant rejection, and missing Owner login credentials.
+- Candidate CI run #576 PASS: `npm run check`, `npm test` 418/418; local D1 migration/export/restore PASS (19 tables, 22 migrations, 0 foreign-key violations); production deploy SKIPPED.
+- PR #40 remains draft/unmerged and has not changed production.
+
+Production readiness:
+- Worker settings still have no OWNER_USERNAME, OWNER_PASSWORD or BINER_BOOTSTRAP_KEY.
+- Production D1 aggregate-only SELECT: active Owner 0, active Admin 1, active User 3, total 4; owner_guard rows 0.
+- The code defect has a tested candidate fix, but production Owner setup remains NOT READY. No production secret or user/role/session was changed.
+- Evidence: `evidence/owner-bootstrap-session-repro-20261212.md`.
+- Gate 0 remains NO-GO. Next: `G0-AUTH-ROLE-ISOLATION-067` synthetic A/B session and resource-ownership tests across existing User/Admin/Owner routes; Koin resources remain BELUM DIKETAHUI.
