@@ -916,3 +916,11 @@ This is candidate-branch CI evidence only. It does not close the production API 
 - D1 current Time Travel bookmark: `0000021d-00000000-0000513f-2563f377d6ae4fbdbb283abd6a6b090b`. No production restore invoked. No repository backup/restore script or scheduled backup workflow found; Time Travel retention horizon remains BELUM DIKETAHUI.
 - CI #568 passed 415/415 and local D1 export/restore (22 migrations, 19 tables, 0 FK violations). No production rollback test or project-specific rollback runbook exists in the inspected repository.
 - Evidence: `evidence/qa-release-deploy-rollback-baseline-20261212.md`. QA/release remains PARTIAL; Gate 0 NO-GO.
+
+
+## Run 59 — Worker version inventory and current D1 bookmark — 2026-12-12T18:31:11.200+07:00 (Asia/Jakarta)
+
+- Worker biner active deployment: 96b26110-9432-4d9d-915b-2e7193fd9c54; version 65 50c0d0f0-2d1e-4e5f-8802-cfa307043fd5 carries 100% traffic. Previous deployment is version 64 921bb7a3-0e26-43e5-8f6b-85911d1364c7, deployment 37de8b00-b381-4313-b99f-d1671c47bffd; versions 63 and earlier remain listed as candidates.
+- Worker settings binding names/types only: ADMIN_PASSWORD, ADMIN_USERNAME, DB (D1), GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. No Owner credential/bootstrap binding; no secret values read.
+- Fresh D1 Time Travel bookmark GET returned 0000021f-00000000-0000513f-b8eab5c68be1aead6fda1b98213b04ab. This proves a bookmark exists, not that production restore is tested or retention duration is known.
+- No deployment rollback, traffic shift, D1 restore or production write was executed. Rollback remains PARTIAL until a documented, tested non-production dry-run and an operational runbook are available.
