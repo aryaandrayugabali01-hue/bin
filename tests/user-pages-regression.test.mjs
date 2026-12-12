@@ -79,7 +79,7 @@ test('active Member destinations use Koin pages and do not invoke retired money 
  const refresh=blockBetween(ui,'async function refresh(options={}){','function nav(){');
  for(const route of ['/api/wallet','/api/transactions','/api/trading/positions','/api/deposits','/api/withdrawals','/api/exchange','/api/dipay/invoices'])assert.equal(refresh.includes(route),false);
  assert.ok(refresh.includes("api('/api/notifications')"));
- assert.ok(sameRefresh.includes("api('/api/auth/me')"));
+ assert.ok(refresh.includes("api('/api/auth/me')"));
 });
 test('Member UI exposes no legacy deposit, withdrawal or payment proof form',()=>{
  const admin=blockBetween(ui,'async function adminView(){','function mouDocumentHtml(');
