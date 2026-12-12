@@ -651,3 +651,11 @@ This closes the source-root-cause and isolated regression-test portion of the Ow
 - No Koin balance, round, log, statistics, policy, ledger or notification endpoint exists on main; Koin A/B ownership and resource-ID tampering therefore cannot yet be exercised against the production contract.
 
 **Decision:** legacy Member owner-binding tests are promising candidate evidence, but production Owner readiness, current-main role fixes, Koin ownership coverage and live account isolation remain NO-GO. No user, role, session, Owner guard or secret value was changed.
+
+## Run 24 supplemental — existing PR #40 authorization candidate review — 2026-12-12T12:30:00+07:00
+
+- PR #40 remains open/draft/unmerged. Current main's `/api/owner/bootstrap` cannot be reached with the Member cookie because the session selector chooses the Owner cookie before dispatch. Current main Admin wallet adjustment lacks a target-role restriction.
+- Candidate fixes are source-reviewed: exact bootstrap route uses Member session, Member role is enforced, guard/role/audit/Owner session are written in one D1 batch, and a separate Owner cookie is returned; Admin wallet target must be a Member and the role predicate is repeated inside the wallet UPDATE.
+- Candidate synthetic tests cover bootstrap success/rollback/role/cookie/key, Admin/Owner target rejection, Member success, role-change race, A/B legacy resources and public MOU single-use signing. CI #534 passes 396/396; production deploy job skipped.
+- Production Owner identity/secret authority remains BELUM DIKETAHUI: last inspected v65 binding names omit Owner credentials/bootstrap key; D1 owner_guard=0. Koin A/B isolation remains untestable because Koin routes/tables do not exist.
+- Evidence: `docs/gate0/evidence/pr40-authorization-candidate-review-20261212.md`. No PR approval/merge, secret access or production mutation.
