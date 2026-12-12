@@ -756,3 +756,9 @@ Cloudflare Worker settings returned binding names/types only: `ADMIN_PASSWORD`, 
 - Seven-day Worker telemetry attributes 31 calls each to wallet, transaction and asset-position GET endpoints to Referer host `biner.my.id`; this matches the Member `refresh()` implementation. Two Dipay invoice POST attempts also came from Origin/Referer host `biner.my.id` and returned HTTP 503.
 - No external Origin was observed for the listed legacy endpoints after applying an explicit AND filter. This does not exclude server-to-server clients without Origin or private/non-GitHub consumers; those remain BELUM DIKETAHUI.
 - No account IDs, cookies, request bodies or personal records were collected. The candidate PR #41 blocks these endpoints for Member role and passed CI #566, but production remains unchanged.
+
+
+## Run 50 — production Owner state refresh
+
+- Current D1 role aggregates: admin=1, user=3, owner=0. `owner_guard` row count=0. This confirms no Owner bootstrap has completed in production.
+- Owner bootstrap/role enforcement remains a critical NO-GO. The existing PR #40 candidate is the next source/test audit target; no production account provisioning or auth mutation was performed.
