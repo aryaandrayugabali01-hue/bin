@@ -2114,3 +2114,14 @@ No missing Run 37 details are inferred. The next active task is Run 47 below.
 - The earlier #556/#562 failures were investigated and corrected. Shared public/auth renderers are present and unchanged; the only UI diff is Member bootstrap/navigation/disclosure. The API guard applies to Member role only.
 - PR #41 remains open/unmerged. External callers outside repo remain BELUM DIKETAHUI; no deployment or merge.
 - **Next exact task:** `G0-EXTERNAL-CONSUMER-INVENTORY-049`.
+
+
+## Run 49 — G0-EXTERNAL-CONSUMER-INVENTORY-049 — 2026-12-12T15:42:38+07:00 (Asia/Jakarta)
+
+- Read-only Cloudflare Workers Observability query against existing Worker `biner`, dataset `cloudflare-workers`, seven-day window. Exact legacy endpoint set returned 101 events: 31 GET each to wallet/transactions/trading positions from Referer host `biner.my.id`; two Dipay invoice POST attempts from same-site Origin/Referer returned HTTP 503; remaining unattributed GETs were invoice status path, trade-open path and deposit path without Origin/Referer.
+- Explicit AND filter showed only `https://biner.my.id` as Origin for the listed legacy endpoints. No external Origin was observed. Private/non-GitHub and server-to-server/no-Origin consumers remain BELUM DIKETAHUI.
+- `wrangler.jsonc`: Worker routes are Biner domains; D1 binding `DB`; no service binding or queue. `src/index.js`: no explicit ACAO/OPTIONS CORS handler. Dashboard-level CORS remains BELUM DIKETAHUI.
+- Evidence: `evidence/biner-worker-external-consumer-telemetry-7d-20261212.md`.
+- Candidate PR #41 passes CI #566, `npm run check` PASS and `npm test` 348/348 PASS; still open/unmerged/un-deployed.
+- Production impact: telemetry reads only; no production code/config/D1/Worker/user/data mutation.
+- **Next exact task:** `G0-OWNER-BOOTSTRAP-050` — inspect PR #40 Owner bootstrap and role enforcement against current main; reproduce with synthetic accounts and tests.
