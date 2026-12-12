@@ -1278,3 +1278,12 @@ This run changed documentation only on `audit/gate0-v11`. Public/auth source, ma
 - Existing technical integration document confirms Dipay legacy endpoints `GET /create`, `GET /status?id`, and `GET /invoices?limit,status`; it does not prove query-by-ref or provider-side idempotency. The current source calls status by invoice ID only.
 - Current Worker v65 version binding metadata contains no Dipay API-key secret names; source fails closed with `DIPAY_CREDENTIALS_MISSING` when the key is absent. This confirms the integration is not currently configured at the version inspected, but the route remains in source.
 - External Dipay recovery remains BELUM DIKETAHUI; no provider request or secret access occurred. This legacy payment integration is excluded from the final Koin scope.
+
+
+## Run 23 supplemental — edge telemetry and caller attribution — 2026-12-12T04:26:00Z / 2026-12-12T11:26:00+07:00 Asia/Jakarta
+
+- Cloudflare GraphQL zone analytics for `biner.my.id` returned 1,296 aggregated API requests across 150 groups during the seven-day window 5–12 December 2026. Browser/device families include Android ChromeMobile, desktop Chrome, iOS MobileSafari, ChromeHeadless, GoogleBot, AppleBot and Unknown. Examples of legitimate route traffic include `/api/market`, `/api/notifications`, `/api/transactions`, `/api/trading/positions`, and `/api/wallet`.
+- The same telemetry includes 7 `OPTIONS /api/health` responses with 403 and one `POST /api/dipay/callback` response with 503. The latter cannot be attributed to Dipay; current v65 secret names do not include Dipay keys, and source requires an HMAC signature.
+- Worker observability/log persistence is enabled, but account Log Explorer access for the zone returns 403 `missing entitlement`; the available Worker invocation aggregates have no caller/path/referrer/session identity. Exact third-party caller ownership therefore remains BELUM DIKETAHUI.
+- API external-consumer matrix remains PARTIAL. Source proves the same-origin SPA and public MOU client; Google OAuth and intended Dipay callback are integration entry points. No arbitrary third-party client can be named from current telemetry.
+- **Decision unchanged: Gate 0 NO-GO.** API consumer identity, live endpoint contracts, and route-level A/B isolation still require evidence. No production changes were made.
