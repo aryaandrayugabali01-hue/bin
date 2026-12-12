@@ -1571,3 +1571,12 @@ NaNNaN
 - Candidate PR #41 head `f82516c6fade3c0f99d3bb12514dc0b16cdfc537` passed Biner CI #566: `npm run check` PASS; `npm test` PASS **348/348**; zero failures/skips.
 - Candidate scope boundary is regression-tested, but current main remains unchanged. External consumers outside the repository remain BELUM DIKETAHUI. The API scope row therefore remains **NO-GO for release**, and overall Gate 0 remains **NO-GO**.
 - Next task: `G0-EXTERNAL-CONSUMER-INVENTORY-049` — inspect all known origins, CORS allowlist, worker bindings/routes and repository consumers; record unobservable external callers as BELUM DIKETAHUI.
+
+
+## Run 49 — external-consumer evidence — 2026-12-12T15:42:38+07:00
+
+- Seven-day Cloudflare telemetry found 31 same-site GET calls each to `/api/wallet`, `/api/transactions`, and `/api/trading/positions`, matching current-main Member refresh. Two same-site POST `/api/dipay/invoices` attempts returned HTTP 503. No POST withdrawal or exchange event was observed in the exact endpoint query.
+- Explicit AND filtering for Worker `biner` and the legacy endpoint set yielded only Origin `https://biner.my.id`; no external Origin was observed in the seven-day window. Server-to-server/no-Origin callers and private/non-GitHub consumers remain BELUM DIKETAHUI. The telemetry therefore partially closes, but does not fully close, external-consumer inventory.
+- Candidate PR #41 head `f82516c6fade3c0f99d3bb12514dc0b16cdfc537` passed CI #566 (348/348); it remains unmerged/un-deployed.
+- Overall Gate 0 remains **NO-GO** because external non-browser callers, Owner bootstrap/role coverage, full public baseline and other critical items remain unresolved.
+- Next task: `G0-OWNER-BOOTSTRAP-050` — inspect and validate the existing PR #40 Owner bootstrap/role guard candidate against current main and synthetic isolation tests.
