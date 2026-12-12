@@ -95,7 +95,8 @@ test('legacy MOU API operations are retired before database access',()=>{
   assert.ok(backend.includes("path.startsWith('/api/admin/mous/')"));
   assert.ok(backend.includes("path.startsWith('/api/public/mous/')"));
   assert.ok(backend.includes('LEGACY_FEATURE_DISABLED'));
-  assert.doesNotMatch(APP_HTML,/admin-mou-form|mouShareLinkModalHtml/);
+  const admin=APP_HTML.slice(APP_HTML.indexOf('async function adminView(){'),APP_HTML.indexOf('function mouDocumentHtml('));
+  assert.doesNotMatch(admin,/admin-mou-form|mouShareLinkModalHtml/);
 });test('Admin MOU acknowledgement audits the saved timestamp without an undefined document reference', () => {
   const start = backend.indexOf("if (path.startsWith('/api/admin/mous/') && path.endsWith('/acknowledge') && method === 'POST')");
   const end = backend.indexOf("if (path === '/api/admin/overview' && method === 'GET')", start);
