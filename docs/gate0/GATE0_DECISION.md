@@ -1357,3 +1357,17 @@ No source, public/auth page, main, Worker, D1, balance, ledger, round, settlemen
 | Koin API/schema | No Koin balance/round/history/result/Winrate/policy endpoints or tables on current main/production D1 | NO-GO |
 
 **Decision remains NO-GO.** Source-level Admin/Owner route inventory is complete for current main, but production Owner readiness, two current-main authorization defects, live authenticated contract tests, external consumer attribution, Koin schema/API/outcome and other Gate 0 critical items remain unresolved.
+
+
+## Run 25 supplemental — auth/ownership test coverage classification (2026-12-12T13:36:00+07:00)
+
+| Area | Candidate test evidence | Gate status |
+|---|---|---|
+| Member A/B legacy ownership | Wallet, history, positions, profile, MOU, notifications, foreign user_id and resource ID | PASS for listed synthetic cases |
+| Admin/Owner wrong-role namespace | Broad route list returns 403 for wrong-role sessions | PASS for listed synthetic cases |
+| Owner bootstrap | Member cookie, separate Owner session, one-time guard, key/role rejection and atomic rollback | PASS candidate only; production Owner readiness NO-GO |
+| Admin wallet target role | Admin/Owner target rejection, Member success, role-change race with zero residue | PASS candidate only; current main still defective |
+| Privileged target-ID tampering | No complete authorized-role A/B matrix across all Admin/Owner resource families | PARTIAL / NO-GO |
+| Koin account isolation | No Koin routes or tables to exercise | BELUM DAPAT DIUJI |
+
+Overall Gate 0 remains NO-GO.
