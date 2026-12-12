@@ -27,3 +27,8 @@ GitHub Actions Node fetch of the same URL received a Cloudflare `Just a moment..
 ## Remaining desktop screenshot gap
 
 A fresh `/terms` desktop screenshot was not produced: Browser Rendering screenshot API returned 404 for the endpoint, then 422 `Page.captureScreenshot: Cannot take screenshot with 0 width`; a later content request returned 429 rate limit. Existing `public/terms-390.jpeg` remains the only terms screenshot. A matching home desktop capture and paired visual diff are still pending.
+
+## Admin/Owner API contract matrix
+
+- Source-level current-main Admin/Owner route matrix, request validation, response/error fields, session/role gates, idempotency, rate-limit gaps, CORS and PR #40 reconciliation: admin-owner-api-contracts-20261212.md.
+- This is source/deployment evidence only; no authenticated production route mutation was performed.
