@@ -22,6 +22,14 @@
       "persist": true
     }
   },
+  "durable_objects": {
+    "bindings": [
+      { "name": "KOIN_ROUND_ALARM", "class_name": "KoinRoundAlarm" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1-koin-round-alarm", "new_sqlite_classes": ["KoinRoundAlarm"] }
+  ],
   "d1_databases": [
     {
       "binding": "DB",
