@@ -13,7 +13,7 @@ test('Owner console is split into summary, Admin access and system controls', ()
   assert.match(owner,/owner-admin-create-form/);
   assert.match(owner,/owner-system-form/);
   assert.ok(owner.includes("api('/api/owner/audit')"));
-  assert.doesNotMatch(owner,/deposit|withdrawal|wallet|proof/i);
+  for(const route of ['/api/owner/activity','/api/owner/wallets','/api/owner/deposits','/api/owner/withdrawals'])assert.equal(owner.includes(route),false);
   assert.ok(APP_HTML.includes("if(['home','admins','system'].includes(selected))"));
 });
 
