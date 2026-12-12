@@ -1481,3 +1481,11 @@ NaNNaN
 - Two active-v65 root captures at 390×844 / DPR 1 (07:24 and 15:00 WIB) were manually compared. Static layout regions visually match; the awards ticker moves horizontally and is marked as a dynamic mask region.
 - Numeric pixel-diff/SSIM was not run. The approved historical release reference is still BELUM DIKETAHUI, so the public baseline remains PARTIAL/NO-GO.
 - Public page remains frozen and unchanged despite the documented legacy digital-asset proposition mismatch.
+
+
+## Run 39 historical baseline decision
+
+- Repository tags: 0; releases: 0; release-branch refs: 0. No approved historical same-route capture set was identified in the existing repository.
+- Existing current-v65 captures support a repeatable current-state manual comparison only; they cannot substitute for an approved historical reference. Historical pixel-diff/SSIM remains BELUM DIKETAHUI.
+- A new 38-route Browser Run/Playwright probe was rate-limited (HTTP 429, Retry-After 20 seconds); no status is inferred. Prior valid 38-route and 22-asset smoke evidence remains the latest completed route probe.
+- Public baseline remains PARTIAL/NO-GO.
