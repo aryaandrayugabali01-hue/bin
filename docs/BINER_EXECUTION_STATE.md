@@ -3,7 +3,7 @@
 **Checkpoint initialized:** 2026-12-11  
 **Repository:** aryaandrayugabali01-hue/bin  
 **Default branch:** main  
-**Overall Gate 0 status:** NOT GO — backend invariants and live D1/deployment evidence are not yet verified.
+**Overall Gate 0 status:** NOT GO — legacy runtime retirement is live and verified by CI/Cloudflare; Koin ledger, reservation/recovery, round outcome engine, and persisted Admin Winrate are still not implemented/verified.
 
 This file is the single operational checkpoint. Update it after each meaningful work unit. Do not start a new baseline audit while the recorded evidence remains valid.
 
@@ -39,9 +39,9 @@ Repository configuration names:
 - Worker entry point: src/index.js
 - UI entry point: src/ui.js
 
-The repository README dated 2026-12-09 claims that migrations through 0022_dipay_qris_invoices.sql are recorded as applied and that Worker biner is deployed. Those are documentation claims, not a fresh live D1 or Cloudflare verification in this checkpoint. Current production Worker version, traffic allocation, remote migration history, and latest CI run are **belum diketahui** and must be checked when a task depends on them.
+The repository README dated 2026-12-09 claims that migrations through 0022_dipay_qris_invoices.sql are recorded as applied and that Worker biner is deployed. Those are documentation claims, not a fresh live D1 or Cloudflare verification in this checkpoint. At the latest release check on 2026-12-13, Cloudflare confirms Worker `biner` deployment `eea4d1c8-1c75-4a4a-8c11-343c7d1c3b15`, version `abfbee1a-6ea4-4821-a360-e203a0733a12`, at 100% traffic. GitHub Actions push run #649 completed successfully. D1 migration history was previously read-only verified at 22 applied legacy migrations; this release made no remote D1 writes.
 
-No remote D1 migration, production data mutation, authentication change, or payment operation was executed. The docs-only main push automatically triggered the repository's existing deployment workflow; GitHub Actions run #432 reported deployment success. Cloudflare's read-only deployment API confirms latest deployment 96b26110-9432-4d9d-915b-2e7193fd9c54, Worker version 50c0d0f0-2d1e-4e5f-8802-cfa307043fd5, 100% allocation, created 2026-12-11T08:55:44.383269Z.
+No remote D1 migration, production data mutation, authentication change, or payment operation was executed. Earlier docs-only main push run #432 deployed version `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5`. The latest verified production release is recorded below under the 2026-12-13 legacy decommission work unit.
 
 ## 4. Relevant product decisions carried forward
 
@@ -65,8 +65,8 @@ A companion specification was generated in the prior session as BINER_PELENGKAP_
 | Outcome engine and regression invariants | NOT STARTED / NOT VERIFIED | Verify server authority, immutable round snapshot, outcome distribution, idempotency, isolation, failure recovery, and settlement. |
 | Public pages and authentication regression | NOT STARTED / NOT VERIFIED | Map exact routes and dependencies, then test before and after relevant changes. |
 | Production D1 data | RETAINED / NO WRITE | Legacy rows and existing migration history preserved; no production D1 mutation in this work unit. |
-| Legacy runtime retirement | REVIEW BRANCH IMPLEMENTED / NOT LIVE VERIFIED | See docs/LEGACY_FEATURE_RETIREMENT.md; CI, merge and Worker version/traffic smoke verification still pending. |
-| Production Worker state after retirement | NOT VERIFIED | Do not report live until the main push workflow and Cloudflare deployment API confirm it. |
+| Legacy runtime retirement | LIVE / CLOUDFLARE CONTROL-PLANE VERIFIED | PR #44 merged; main commit `2adf2fef8287caae0c723c0ec88fded018e8b30f`; Actions #649 success; Worker version `abfbee1a-6ea4-4821-a360-e203a0733a12` at 100%. |
+| Production Worker state after retirement | LIVE / 100% ALLOCATION | Cloudflare deployment ID `eea4d1c8-1c75-4a4a-8c11-343c7d1c3b15`; version `abfbee1a-6ea4-4821-a360-e203a0733a12`. External HTTP probe could not be performed from this tool environment; API behavior is covered by CI route tests. |
 
 ## 6. Validation baseline
 
@@ -91,33 +91,51 @@ For schema work, verify the local D1 schema and migration history first. Remote 
 
 ## 9. Legacy decommission work unit — 2026-12-13
 
-**Review branch:** `cleanup/legacy-decommission-koin-v1-1`  
-**Branch head at documentation update:** retrieve current branch ref before release; do not infer deployment from this branch.
+**PR:** #44, merged into `main`  
+**Main commit:** `2adf2fef8287caae0c723c0ec88fded018e8b30f`  
+**Validated review head:** `4fd7d30d682a82e0c5e4e4f55635f35627b8d7e3`  
+**GitHub Actions:** PR validation run #648 success; main push run #649 success; `npm run source:pack`, `npm run check`, and `npm test` passed. Test total: **359 passed, 0 failed**.  
+**Production Worker:** `biner`  
+**Cloudflare deployment ID:** `eea4d1c8-1c75-4a4a-8c11-343c7d1c3b15`  
+**Worker version:** `abfbee1a-6ea4-4821-a360-e203a0733a12`  
+**Traffic allocation:** 100%  
+**Deployment timestamp:** `2026-12-12T22:35:31.436428Z`  
+**Worker bindings shown by deploy log:** D1 `biner-db` via `DB`; `BINER_LEGACY_FEATURES="disabled"`.
 
-The following changes have been staged on the review branch:
+### Delivered runtime changes
 
-- `src/index.js`: centralized `BINER_LEGACY_FEATURES=disabled` guard retires legacy wallet, IDR deposit/withdrawal, exchange, Dipay, Long/Short trading, old Admin finance/settlement, Owner finance/proof, MOU, and legacy market query APIs with HTTP 410 before D1 access.
-- `src/index.js`: new registrations no longer create the old six-asset wallet rows. Initial Koin remains zero.
-- `src/index.js`: Admin Member list no longer aggregates a legacy USDT wallet or exposes bank/account/IP fields.
-- `src/ui.js`: old Admin finance and sample Winrate prototype panel replaced with Member list, audit, and a non-operational Winrate status panel. Old Owner finance dashboard replaced with Admin access, system pause/resume, and audit.
-- `src/ui.js`: Member refresh no longer calls wallet, transaction, or Long/Short endpoints. Old Admin/Owner finance notification polling is disabled. Member navigation is restricted to current Koin-era pages.
-- `wrangler.jsonc`: sets `BINER_LEGACY_FEATURES=disabled`.
-- Tests: auth registration, Admin/Owner navigation/control, stage visual, legacy route guard and Koin preview config regression coverage updated.
+- `src/index.js`: fail-closed central guard retires legacy wallet, IDR deposit/withdrawal, exchange, Dipay invoice/callback, Long/Short trading, Admin finance/settlement, Owner finance/proof, MOU, and legacy market query endpoints with HTTP 410 and `LEGACY_FEATURE_DISABLED`, before D1 access. Only an explicit `BINER_LEGACY_FEATURES="enabled"` opts into historical handlers; the deployed Worker is configured as `disabled`.
+- The public `/mou/:id` document route is also HTTP 410 before D1 access.
+- Password and Google OAuth registrations no longer create the old six-asset wallet rows. Initial Koin remains zero.
+- Admin Member list no longer aggregates USDT wallet values or exposes bank/account/IP fields.
+- Admin UI is reduced to Member management, audit, and an explicitly non-operational Winrate status view. Old finance dashboard and sample Winrate prototype were removed from the active UI.
+- Owner UI is reduced to Admin access, system pause/resume, and audit. Old finance/proof/activity dashboard was removed from active UI.
+- Member refresh no longer calls legacy wallet, transaction, or Long/Short endpoints; invalid Member page routes fall back to the Koin-era page allowlist.
+- Admin/Owner finance notification pollers are disabled.
+- README, retirement note, and persistent checkpoint document the new runtime boundary.
 
-Data/infrastructure boundary:
-- Existing production legacy data and the 22 already applied migrations were retained.
-- No remote D1 migration, row deletion, production data mutation, Worker/secret/domain/database creation, or manual production deployment was performed during this work unit.
-- Legacy backend helpers, historic migrations and data are still physically present behind the API guard. Physical deletion requires a separate caller/data-retention audit; this change retires their runtime exposure.
-- Public landing, privacy and terms source was not modified.
-- Koin engine, reservation, ledger-backed manual credit, recovery, round outcome and persisted Admin Winrate remain NOT IMPLEMENTED / NOT VERIFIED. Overall Gate 0 remains NOT GO.
+### Data and infrastructure boundary
 
-**Validation status:** branch tests and syntax have not yet been confirmed by the pull-request workflow at the time this checkpoint was written. The compressed `src/*.gz.b64` distribution files are regenerated by `npm run source:pack` in CI and the deployment pre-hook; their parity test runs after packing.
+- The existing Worker, D1 database, binding, repository, and domain were reused.
+- Existing historical D1 records and the 22 applied legacy migrations were retained.
+- No remote D1 migration, SQL row deletion, ledger rewrite, production data mutation, credential update, or new infrastructure resource was made.
+- Legacy handlers/helpers, historical schema/migrations, and some non-active UI utilities remain physically in source behind the central guard or outside the active views. Runtime exposure is retired, but physical removal of every archived implementation is **not claimed complete**; it requires a dependency and retention audit before deletion.
+- Public landing, Privacy Policy, Terms, and Google OAuth configuration were preserved.
+- Koin engine, ledger-backed Admin credit, reservation, recovery, round outcome, and persisted Admin Winrate remain NOT IMPLEMENTED / NOT VERIFIED. Therefore overall Gate 0 remains NOT GO.
 
-**Exact next action:** open/update a pull request from the review branch to `main`, inspect and fix all CI failures, merge only after validation passes, then verify production Worker deployment ID/version/100% traffic and run health/config/410/auth smoke tests. Update this checkpoint with the resulting main commit and production version. Do not report the change as live before that evidence exists.
+### Verification boundary
+
+- PR validation and main push validation both passed. The final suite recorded 359/359 passing tests, including tests that old APIs return 410 before D1, public MOU returns 410, and absence of the Worker flag remains fail-closed.
+- Cloudflare control-plane confirms the deployed version and 100% traffic.
+- A live HTTP probe of `biner.my.id/api/health` and `/api/config` could not be completed from the current tool environment because direct external HTTP access was restricted. Do not describe those external probes as completed. API route behavior is covered by CI tests and the deployed Worker configuration is verified from Wrangler output.
+- No production D1 state was changed.
+
+**Next work unit:** continue the active BINER v1.1 backend implementation from the existing checkpoint: complete authentication/public dependency mapping where still missing, reconcile the Koin valuation/Admin-credit addendum, then implement and test provisioning, Koin balance, reservation, ledger, recovery, round outcome, and Admin Winrate persistence on local D1 before any remote migration.
 
 ## 10. Session update log
 
 | Date | Change | Evidence |
 |---|---|---|
 | 2026-12-11 | Initialized persistent workflow and pinned reference ZIP baseline | 64/64 package manifest hashes verified; repository main snapshot recorded |
-| 2026-12-11 | Committed and verified persistent execution rules | Commit e11a6a5e5370b452828a695d638af722f05c9adf; all 5 files verified; Actions #432 validate/deploy passed; Cloudflare Worker version 50c0d0f0-2d1e-4e5f-8802-cfa307043fd5 at 100% |
+| 2026-12-11 | Committed and verified persistent execution rules | Commit e11a6a5e5370b452828a695d638af722f05c9adf; all 5 files verified; Actions #432 validate/deploy passed. |
+| 2026-12-13 | Retired active legacy wallet/payment/trading/Admin/Owner finance runtime and deployed to production | PR #44; main commit `2adf2fef8287caae0c723c0ec88fded018e8b30f`; Actions #648/#649; 359/359 tests pass; Worker version `abfbee1a-6ea4-4821-a360-e203a0733a12`, 100% traffic; existing D1 data/migrations preserved. |
