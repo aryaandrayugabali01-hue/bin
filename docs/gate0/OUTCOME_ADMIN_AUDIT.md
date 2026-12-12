@@ -288,3 +288,14 @@ Production main still has no Koin engine import, no handleKoinApi, no /api/koin/
 - Candidate engine remains fail-closed (`KOIN_ROUND_ENGINE_READY=false`); create-round returns 503 `ROUND_ENGINE_NOT_READY`, the 5m path returns 503 `HYBRID_5M_FEED_NOT_READY`, and scheduled settlement returns 0. The disabled guard prevents production execution today but does not make the candidate schema/rules conformant.
 
 **Decision:** PR #38 remains draft/NO MERGE/NO DEPLOY. Do not apply its migration or enable its round engine. It must be reconciled to: Admin Winrate-only outcomes for every supported round, immutable policy snapshot at acceptance, visual-only market data, no unapproved stake/duration limits, no Koin-to-money/asset conversion, and technical recovery from server records without automatic refund.
+
+
+## Run 45 — Admin Winrate UI/API parity — 2026-12-12T15:13:09.306+07:00
+
+- Current Admin Winrate Control is a local prototype only: src/ui.js:4181–4240, updateWinratePreview() at 4194. Its copy says preview is not saved/applied; save is disabled.
+- Fields include target, probability/quota, market-symbol scope, duration, player group all/virtual/test, start/end, schedule, batch size, status, pause and reason. There is no user_id override or final GLOBAL/PER_USER precedence.
+- Generic Audit Log is fixture/sample with DATA CONTOH; it is not an immutable policy audit. winrate-analytics and payout-config are legacy extra panels, not the final 3-screen contract.
+- adminView() at ui.js:4241 fetches legacy Admin overview/deposit/withdrawal/users/positions/trades/accounts/invites/MOU endpoints only. src/index.js has no Koin/Winrate/BATCH_QUOTA/policy_snapshot/round_outcome endpoint.
+- Production D1 has 19 application tables; a SELECT policy filter returned only legacy ledger. No Koin, Winrate, round, policy, batch or outcome table. Existing ledger is legacy asset/event_type/available_delta/locked_delta, not Koin.
+- Evidence: docs/gate0/evidence/admin-winrate-ui-parity-20261212.md. D1 rows_written=0; changed_db=false.
+- Result: all final Winrate policy/outcome requirements are ABSENT from production implementation. Gate 0 remains NO-GO.
