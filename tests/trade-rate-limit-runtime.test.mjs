@@ -78,4 +78,12 @@ test('Trade opening rejects the 31st request from the same User within 60 second
   const body = await limited.json();
   assert.equal(body.error.code, 'TRADE_RATE_LIMITED');
   assert.match(body.error.message, /30 pengajuan Trade dalam 60 detik/);
+  const retryAfter = Number(limited.headers.get('Retry-After'));
+  assert.ok(Number.isInteger(retryAfter) && retryAfter > 0 && retryAfter <= 60);
+
+  // A fresh 60-second window restores the full allowance.
+  db.windows.set(user.id, { windowStartedAt: Date.now() - 60000, hits: 30 });
+  const afterWindow = await app.fetch(openRequest(), { DB: db }, {});
+  assert.equal(afterWindow.status, 400, 'the first request in a fresh window should reach payload validation');
+  assert.equal(db.windows.get(user.id).hits, 1);
 });
