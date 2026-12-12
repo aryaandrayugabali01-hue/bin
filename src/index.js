@@ -113,6 +113,35 @@ async function readJson(request, maxBytes = MAX_JSON_BODY_BYTES) {
     throw Object.assign(new Error('Format data tidak valid.'), { status: 400 });
   }
 }
+
+async function readBoundedText(request, maxBytes) {
+  const declaredLength = request.headers.get('Content-Length') || '';
+  if (/^\d+$/.test(declaredLength) && Number(declaredLength) > maxBytes) {
+    try { await request.body?.cancel(); } catch {}
+    throw new Error('Payload callback Dipay terlalu besar.');
+  }
+  if (!request.body) return '';
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      try { await reader.cancel(); } catch {}
+      throw new Error('Payload callback Dipay terlalu besar.');
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+}
 function uuid() { return crypto.randomUUID(); }
 function base64(bytes) {
   let binary = '';
@@ -798,7 +827,9 @@ async function dipaySettleInvoice(env, row, payment, source) {
 }
 async function dipayCallback(request, env) {
   if (request.method !== 'POST') return fail('Callback Dipay hanya menerima POST.', 405, 'METHOD_NOT_ALLOWED');
-  const rawBody = await request.text();
+  let rawBody = '';
+  try { rawBody = await readBoundedText(request, 65536); }
+  catch { return fail('Payload callback Dipay kosong atau terlalu besar.', 400, 'DIPAY_INVALID_CALLBACK'); }
   if (!rawBody || rawBody.length > 65536) return fail('Payload callback Dipay kosong atau terlalu besar.', 400, 'DIPAY_INVALID_CALLBACK');
   let payment;
   try { payment = JSON.parse(rawBody); }
