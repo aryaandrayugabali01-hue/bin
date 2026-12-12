@@ -1220,3 +1220,13 @@ Evidence: [API Rate Limit, Retry, Idempotency and Error Contract Audit](evidence
 - Exact endpoint filter plus Worker filter produced only Origin `https://biner.my.id`; no external Origin was observed for these endpoints in the seven-day window. No POST `/api/withdrawals` or POST `/api/exchange` event was returned.
 - Server-to-server callers without Origin, private/non-GitHub apps, and dashboard-level CORS remain BELUM DIKETAHUI. `wrangler.jsonc` shows no Worker service binding/queue; `src/index.js` has no explicit ACAO/OPTIONS handler.
 - Evidence: `evidence/biner-worker-external-consumer-telemetry-7d-20261212.md`. Candidate PR #41 passes CI #566 (348/348) but remains unmerged/un-deployed.
+
+
+## Run 51 supplemental — PR #41 non-cash boundary scope review — 2026-12-12T16:31:21.111+07:00
+
+- PR #41 head `f82516c6fade3c0f99d3bb12514dc0b16cdfc537` is OPEN, not draft, unmerged. CI #566 succeeded: `npm run check` PASS and `npm test` 348/348 PASS; deployment was not performed.
+- Candidate blocks Member-role access to wallet, transaction, asset-position, QRIS invoice, deposit, withdrawal, exchange and asset-trade routes with HTTP 410 `KOIN_NON_CASH_SCOPE`; Member refresh now reads identity/notifications only and the Member route allowlist blocks legacy pages.
+- Candidate Member render maps `sim-wallet` to `memberKoinBagView()`; the legacy IDR/fixture view remains in source but is shadowed for Member in this candidate.
+- **Open gap:** the guard is limited to `user.role === 'user'`. Admin/Owner deposit/withdrawal, wallet adjustment and legacy trade settlement routes remain in the candidate. Current-main Admin deposit approval writes wallet credit and ledger; withdrawal approval/rejection also mutates wallet/ledger. These paths and their external consumers need mapping before safe retirement.
+- Evidence: `evidence/member-noncash-pr41-scope-review-20261212.md`.
+- Main/Worker/D1/public/auth/user data unchanged. External no-Origin/private callers remain BELUM DIKETAHUI; Gate 0 remains NO-GO.

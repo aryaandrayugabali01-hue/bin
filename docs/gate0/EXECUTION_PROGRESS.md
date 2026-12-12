@@ -251,3 +251,10 @@
 - **Change boundary:** documentation only on `audit/gate0-v11`; no public/auth source, main, Worker, D1, balances, ledger, rounds, settlements, users, sessions or secret values changed.
 - **Gate 0:** NO-GO.
 - **Next exact task:** `G0-NONCASH-BOUNDARY-052` — review PR #41's Member-only legacy endpoint guard against current-main routes and telemetry; keep external no-Origin/private consumers explicitly unknown.
+
+
+### Run 51 supplemental — G0-NONCASH-BOUNDARY-052 (in progress) — 2026-12-12T16:31:21.111+07:00
+
+- PR #41 reviewed at head `f82516c6fade3c0f99d3bb12514dc0b16cdfc537`; CI #566 PASS 348/348; not merged/deployed.
+- Member API/UI boundary is covered by candidate tests. Admin/Owner legacy deposit, withdrawal, wallet adjustment and trade settlement paths remain in the candidate and need a separate consumer/ownership inventory.
+- **Next exact action:** map every Admin/Owner money/asset endpoint to its UI caller, external telemetry and role checks; keep no-Origin/private consumers as BELUM DIKETAHUI. Do not alter production.

@@ -1603,3 +1603,12 @@ NaNNaN
 **Overall Gate 0: NO-GO.** Do not merge/deploy the Owner candidate or provision a production Owner as part of this Gate 0 run. The candidate is technically validated in isolated CI, but production Owner readiness is absent. All production resources and public/auth pages remain unchanged.
 
 **Next exact task:** `G0-NONCASH-BOUNDARY-052` — reconcile current-main Member legacy financial/asset endpoint reachability with PR #41's non-cash guard, existing seven-day caller telemetry and remaining no-Origin/private-consumer unknowns.
+
+
+## Run 51 supplemental — non-cash boundary candidate scope — 2026-12-12T16:31:21.111+07:00
+
+- PR #41 passes CI #566 and enforces the locked non-cash boundary for Member sessions only. It is not merged/deployed.
+- The current-main and candidate Admin/Owner control namespace still contains legacy deposit/withdrawal review, wallet adjustment and USDT trade settlement operations. These are not Koin services and must not be treated as Koin provisioning or round/ledger infrastructure.
+- External consumers of those legacy privileged endpoints, especially no-Origin/server-to-server callers, remain BELUM DIKETAHUI. The safe retirement boundary is not yet established.
+- **Status:** Member boundary candidate QA PASS; full non-cash application boundary NO-GO; overall Gate 0 NO-GO.
+- **Next exact task:** continue `G0-NONCASH-BOUNDARY-052` by inventorying all Admin/Owner legacy financial routes and their source/UI consumers, then reconcile the seven-day Worker telemetry and unknown no-Origin callers without changing production.
