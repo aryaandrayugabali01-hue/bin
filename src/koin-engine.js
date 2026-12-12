@@ -666,7 +666,7 @@ async function markRoundReconciliation(env, round, detail) {
   try {
     await env.DB.batch([
       env.DB.prepare(
-        "UPDATE coin_rounds SET technical_status='RECONCILIATION_REQUIRED' WHERE id=? AND technical_status='ACTIVE'"
+        "UPDATE coin_rounds SET technical_status='RECONCILIATION_REQUIRED' WHERE id=? AND technical_status IN ('ACTIVE','PENDING_SETTLEMENT','PROCESSING','DLQ')"
       ).bind(round.id),
       assertLastChange(env, guardIds[0]),
       env.DB.prepare(
@@ -677,7 +677,96 @@ async function markRoundReconciliation(env, round, detail) {
     ]);
   } catch (error) {
     const current = await env.DB.prepare('SELECT technical_status FROM coin_rounds WHERE id=?').bind(round.id).first();
-    if (current?.technical_status === 'SETTLED' || current?.technical_status === 'RECONCILIATION_REQUIRED') return;
+    if (['SETTLED','VOID_REFUNDED','RECONCILIATION_REQUIRED'].includes(current?.technical_status)) return;
+    throw error;
+  }
+}
+
+/**
+ * Return a round's complete reservation after a confirmed technical failure.
+ * The refund restores Member available balance, releases reserved balance, and
+ * appends one Member ledger row. It deliberately creates no house-ledger row.
+ */
+export async function refundKoinRound(env, roundId, reason = 'TECHNICAL_FAILURE', now = new Date().toISOString()) {
+  const roundKey = String(roundId || '').trim();
+  if (!roundKey) throw new TypeError('Round ID wajib diisi.');
+  const round = await env.DB.prepare(
+    'SELECT * FROM coin_rounds WHERE id=? LIMIT 1'
+  ).bind(roundKey).first();
+  if (!round) return { refunded: false, status: 'NOT_FOUND' };
+  if (round.technical_status === 'VOID_REFUNDED' || round.technical_status === 'SETTLED') {
+    return { refunded: false, status: round.technical_status };
+  }
+  if (!['ACTIVE','PENDING_SETTLEMENT','PROCESSING','DLQ','RECONCILIATION_REQUIRED'].includes(round.technical_status)) {
+    return { refunded: false, status: round.technical_status };
+  }
+
+  const stakeMinor = Number(round.stake_minor);
+  const account = await env.DB.prepare(
+    'SELECT available_minor,reserved_minor FROM coin_accounts WHERE user_id=? LIMIT 1'
+  ).bind(round.user_id).first();
+  const availableBefore = Number(account?.available_minor);
+  const reservedBefore = Number(account?.reserved_minor);
+  if (!account || !Number.isSafeInteger(stakeMinor) || stakeMinor <= 0 ||
+      !Number.isSafeInteger(availableBefore) || !Number.isSafeInteger(reservedBefore) ||
+      reservedBefore < stakeMinor || availableBefore + stakeMinor > MAX_MINOR) {
+    await markRoundReconciliation(env, round, 'TECHNICAL_REFUND_RESERVATION_MISMATCH');
+    return { refunded: false, status: 'RECONCILIATION_REQUIRED' };
+  }
+
+  const safeReason = String(reason || 'TECHNICAL_FAILURE').trim().slice(0, 180) || 'TECHNICAL_FAILURE';
+  const ledgerId = makeId();
+  const ledgerKey = 'round-refund:' + round.id;
+  const guardIds = Array.from({ length: 5 }, () => makeId());
+  const audit = auditMetadata({
+    roundId: round.id,
+    userId: round.user_id,
+    reason: safeReason,
+    refundedKoin: formatKoin(stakeMinor),
+    memberLedgerId: ledgerId,
+    houseLedgerMovement: false,
+    at: now
+  });
+
+  try {
+    const batch = await env.DB.batch([
+      env.DB.prepare(
+        "UPDATE coin_rounds SET technical_status=CASE WHEN technical_status='ACTIVE' THEN 'PENDING_SETTLEMENT' ELSE technical_status END WHERE id=? AND technical_status IN ('ACTIVE','PENDING_SETTLEMENT','PROCESSING','DLQ','RECONCILIATION_REQUIRED')"
+      ).bind(round.id),
+      assertLastChange(env, guardIds[0]),
+      env.DB.prepare(
+        "UPDATE coin_accounts SET available_minor=available_minor+?,reserved_minor=reserved_minor-?,updated_at=? WHERE user_id=? AND available_minor=? AND reserved_minor=? AND reserved_minor>=? AND available_minor+?<=? AND EXISTS(SELECT 1 FROM coin_rounds WHERE id=? AND technical_status IN ('PENDING_SETTLEMENT','PROCESSING','DLQ','RECONCILIATION_REQUIRED'))"
+      ).bind(stakeMinor, stakeMinor, now, round.user_id, availableBefore, reservedBefore, stakeMinor, stakeMinor, MAX_MINOR, round.id),
+      assertLastChange(env, guardIds[1]),
+      env.DB.prepare(
+        "INSERT INTO coin_ledger(id,user_id,event_type,available_delta_minor,reserved_delta_minor,available_after_minor,reserved_after_minor,reference_type,reference_id,actor_user_id,actor_role,reason,idempotency_key) SELECT ?,?,'ROUND_TECHNICAL_REFUND',?, ?,available_minor,reserved_minor,'ROUND',?,NULL,'system',?,? FROM coin_accounts WHERE user_id=? AND changes()=1"
+      ).bind(ledgerId, round.user_id, stakeMinor, -stakeMinor, round.id, 'Refund teknis ronde: ' + safeReason, ledgerKey, round.user_id),
+      assertLastChange(env, guardIds[2]),
+      env.DB.prepare(
+        "UPDATE coin_rounds SET technical_status='VOID_REFUNDED',outcome=NULL,win_factor_hundredths=NULL,profit_minor=0,total_return_minor=0,settlement_ledger_id=?,settled_at=?,resolver_version='TECHNICAL_REFUND_V1',resolver_reason=?,resolved_at=? WHERE id=? AND technical_status IN ('PENDING_SETTLEMENT','PROCESSING','DLQ','RECONCILIATION_REQUIRED') AND EXISTS(SELECT 1 FROM coin_ledger WHERE id=? AND user_id=? AND event_type='ROUND_TECHNICAL_REFUND' AND reference_type='ROUND' AND reference_id=?)"
+      ).bind(ledgerId, now, safeReason, now, round.id, ledgerId, round.user_id, round.id),
+      assertLastChange(env, guardIds[3]),
+      env.DB.prepare(
+        "INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) VALUES(?,NULL,'KOIN_ROUND_TECHNICAL_REFUND','COIN_ROUND',?,?)"
+      ).bind(makeId(), round.id, audit),
+      assertLastChange(env, guardIds[4]),
+      env.DB.prepare('DELETE FROM coin_txn_assertions WHERE id IN (?,?,?,?,?)').bind(...guardIds)
+    ]);
+    if (batch.some(item => !(item?.meta?.changes > 0))) {
+      throw Object.assign(new Error('Refund teknis tidak tersimpan secara atomik.'), {
+        status: 409, code: 'ROUND_REFUND_CONFLICT'
+      });
+    }
+    return { refunded: true, status: 'VOID_REFUNDED', refundedKoin: formatKoin(stakeMinor), ledgerId };
+  } catch (error) {
+    const current = await env.DB.prepare('SELECT technical_status FROM coin_rounds WHERE id=?').bind(round.id).first();
+    if (current?.technical_status === 'VOID_REFUNDED') {
+      return { refunded: false, status: 'VOID_REFUNDED' };
+    }
+    if (current?.technical_status === 'SETTLED') return { refunded: false, status: 'SETTLED' };
+    if (current?.technical_status === 'RECONCILIATION_REQUIRED') {
+      return { refunded: false, status: 'RECONCILIATION_REQUIRED' };
+    }
     throw error;
   }
 }
@@ -698,7 +787,7 @@ async function settleRound(env, roundId, now = new Date().toISOString()) {
     return;
   }
   if (!['MENANG','KALAH'].includes(round.accepted_outcome)) {
-    await markRoundReconciliation(env, round, 'ACCEPTED_OUTCOME_MISSING_OR_INVALID');
+    await refundKoinRound(env, round.id, 'ACCEPTED_OUTCOME_MISSING_OR_INVALID', now);
     return;
   }
 
@@ -715,16 +804,16 @@ async function settleRound(env, roundId, now = new Date().toISOString()) {
       totalReturnMinor: Number(round.total_return_minor)
     });
   } catch {
-    await markRoundReconciliation(env, round, 'HOUSE_COUNTER_POSTING_INVALID');
+    await refundKoinRound(env, round.id, 'HOUSE_COUNTER_POSTING_INVALID', now);
     return;
   }
   if (housePosting.houseDeltaMinor + housePosting.memberNetDeltaMinor !== 0) {
-    await markRoundReconciliation(env, round, 'HOUSE_COUNTER_POSTING_UNBALANCED');
+    await refundKoinRound(env, round.id, 'HOUSE_COUNTER_POSTING_UNBALANCED', now);
     return;
   }
   if (!Number.isSafeInteger(creditMinor) || creditMinor < 0 ||
       availableBefore + creditMinor + reservedBefore - stake > MAX_MINOR) {
-    await markRoundReconciliation(env, round, 'SETTLEMENT_BALANCE_LIMIT');
+    await refundKoinRound(env, round.id, 'SETTLEMENT_BALANCE_LIMIT', now);
     return;
   }
 
