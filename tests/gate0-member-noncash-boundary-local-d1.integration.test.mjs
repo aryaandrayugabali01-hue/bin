@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { spawn, execFileSync } from 'node:child_process';
 import { createServer } from 'node:net';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -99,6 +99,14 @@ test('Member non-cash guard blocks every legacy money and asset route on local D
   const token = randomBytes(32).toString('hex');
   const tokenHash = createHash('sha256').update(token).digest('base64');
   const expiresAt = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+  const dipaySandboxKey = 'dps_localOnlyKey123';
+  const dipayDepositId = randomUUID();
+  const dipayInvoiceId = 'INVQA' + randomUUID().replaceAll('-', '').slice(0, 12).toUpperCase();
+  const dipayReference = 'BNR-' + randomUUID().replaceAll('-', '').slice(0, 16).toUpperCase();
+  const dipayAmount = 2000000;
+  const dipayTotal = 2000123;
+  const dipayNow = new Date().toISOString();
+  const dipayExpiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
   const port = await availablePort();
   const baseUrl = `http://127.0.0.1:${port}`;
   let worker;
@@ -111,6 +119,20 @@ test('Member non-cash guard blocks every legacy money and asset route on local D
       VALUES (${sqlLiteral(tokenHash)},${sqlLiteral(userId)},${sqlLiteral(expiresAt)});
       INSERT INTO wallets (user_id,asset,available_units,locked_units)
       VALUES (${sqlLiteral(userId)},'USDT',100000000,0);
+      INSERT INTO wallets (user_id,asset,available_units,locked_units)
+      VALUES (${sqlLiteral(userId)},'IDR',5000,0);
+      INSERT INTO deposit_requests (
+        id,user_id,asset,amount_units,reference_note,status,method,proof_data_url,
+        provider_name,provider_invoice_id,provider_ref,provider_status,provider_total_units,
+        provider_unique_code,provider_fee_units,provider_net_units,provider_fee_by,
+        provider_qris_type,provider_qris_payload,provider_qris_image,provider_pay_url,
+        provider_expires_at,provider_checked_at,provider_sandbox
+      ) VALUES (
+        ${sqlLiteral(dipayDepositId)},${sqlLiteral(userId)},'IDR',${dipayAmount},'Local sandbox QA only','PENDING','DIPAY_QRIS',NULL,
+        'DIPAY',${sqlLiteral(dipayInvoiceId)},${sqlLiteral(dipayReference)},'pending',${dipayTotal},
+        123,0,${dipayAmount},'customer','qris','','','',
+        ${sqlLiteral(dipayExpiresAt)},${sqlLiteral(dipayNow)},1
+      );
       INSERT INTO ledger (id,user_id,asset,event_type,available_delta,locked_delta,reference_type,reference_id,idempotency_key,note)
       VALUES (${sqlLiteral(randomUUID())},${sqlLiteral(userId)},'USDT','QA_FIXTURE',100000000,0,'QA','noncash-boundary','qa-noncash-fixture','Isolated local QA fixture only');
     `, tempDir);
@@ -126,8 +148,7 @@ test('Member non-cash guard blocks every legacy money and asset route on local D
         (SELECT COUNT(*) FROM audit_logs WHERE actor_user_id=${sqlLiteral(userId)}) AS audit_count,
         (SELECT role FROM users WHERE id=${sqlLiteral(userId)}) AS member_role
     `;
-    const before = queryRows(snapshotSql);
-    worker = spawn(wrangler, ['dev', '--local', '--ip', '127.0.0.1', '--port', String(port), '--log-level', 'error'], {
+    worker = spawn(wrangler, ['dev', '--local', '--ip', '127.0.0.1', '--port', String(port), '--log-level', 'error', '--var', `DIPAY_SANDBOX_API_KEY:${dipaySandboxKey}`, 'DIPAY_MODE:sandbox'], {
       cwd: root, env: { ...process.env, NO_COLOR: '1', WRANGLER_SEND_METRICS: 'false' },
       stdio: ['ignore', 'pipe', 'pipe']
     });
@@ -135,6 +156,57 @@ test('Member non-cash guard blocks every legacy money and asset route on local D
     worker.stderr.on('data', chunk => { workerOutput += chunk.toString(); });
     await waitForWorker(baseUrl, worker, () => workerOutput);
 
+    const dipaySnapshotSql = `
+      SELECT
+        (SELECT provider_status FROM deposit_requests WHERE id=${sqlLiteral(dipayDepositId)}) AS provider_status,
+        (SELECT provider_credited_at IS NULL FROM deposit_requests WHERE id=${sqlLiteral(dipayDepositId)}) AS no_credit_timestamp,
+        (SELECT provider_credit_token IS NULL FROM deposit_requests WHERE id=${sqlLiteral(dipayDepositId)}) AS no_credit_token,
+        (SELECT available_units FROM wallets WHERE user_id=${sqlLiteral(userId)} AND asset='IDR') AS idr_available,
+        (SELECT COUNT(*) FROM ledger WHERE user_id=${sqlLiteral(userId)}) AS ledger_count,
+        (SELECT COUNT(*) FROM audit_logs WHERE entity_id=${sqlLiteral(dipayDepositId)} AND action='DIPAY_SANDBOX_PAID') AS sandbox_audit_count
+    `;
+    const dipayBefore = queryRows(dipaySnapshotSql);
+    const dipayPayload = {
+      event: 'invoice.paid', id: dipayInvoiceId, ref: dipayReference,
+      amount: dipayAmount, total: dipayTotal, fee: 0, net: dipayAmount,
+      status: 'paid', sandbox: true, paid_at: dipayNow
+    };
+    const dipayBody = JSON.stringify(dipayPayload);
+    const dipaySignature = createHmac('sha256', dipaySandboxKey).update(dipayBody).digest('hex');
+    async function sendDipayCallback() {
+      return fetch(`${baseUrl}/api/dipay/callback`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Dipay-Signature': dipaySignature },
+        body: dipayBody
+      });
+    }
+    const dipayFirstResponse = await sendDipayCallback();
+    const dipayFirstText = await dipayFirstResponse.text();
+    assert.equal(dipayFirstResponse.status, 200, dipayFirstText);
+    const dipayFirst = JSON.parse(dipayFirstText);
+    assert.equal(dipayFirst.ok, true);
+    assert.equal(dipayFirst.status, 'paid');
+    assert.equal(dipayFirst.sandbox, true);
+    assert.equal(dipayFirst.walletCredited, false);
+    assert.equal(dipayFirst.duplicate, false);
+    const dipayAfterFirst = queryRows(dipaySnapshotSql);
+    assert.equal(dipayAfterFirst[0].provider_status, 'paid');
+    assert.equal(Number(dipayAfterFirst[0].no_credit_timestamp), 1);
+    assert.equal(Number(dipayAfterFirst[0].no_credit_token), 1);
+    assert.equal(Number(dipayAfterFirst[0].idr_available), 5000);
+    assert.equal(Number(dipayAfterFirst[0].ledger_count), Number(dipayBefore[0].ledger_count));
+    assert.equal(Number(dipayAfterFirst[0].sandbox_audit_count), Number(dipayBefore[0].sandbox_audit_count) + 1);
+
+    const dipayDuplicateResponse = await sendDipayCallback();
+    const dipayDuplicateText = await dipayDuplicateResponse.text();
+    assert.equal(dipayDuplicateResponse.status, 200, dipayDuplicateText);
+    const dipayDuplicate = JSON.parse(dipayDuplicateText);
+    assert.equal(dipayDuplicate.ok, true);
+    assert.equal(dipayDuplicate.duplicate, true);
+    assert.equal(dipayDuplicate.walletCredited, false);
+    assert.deepEqual(queryRows(dipaySnapshotSql), dipayAfterFirst, 'duplicate sandbox callback must not credit wallet/ledger or create a second audit row');
+
+    const before = queryRows(snapshotSql);
     const routes = [
       ['GET', '/api/wallet'],
       ['GET', '/api/transactions'],
@@ -172,7 +244,9 @@ test('Member non-cash guard blocks every legacy money and asset route on local D
     try {
       runSql(`
         DELETE FROM user_notifications WHERE user_id=${sqlLiteral(userId)};
+        DELETE FROM audit_logs WHERE entity_id=${sqlLiteral(dipayDepositId)};
         DELETE FROM deposit_requests WHERE user_id=${sqlLiteral(userId)};
+        DELETE FROM wallets WHERE user_id=${sqlLiteral(userId)} AND asset='IDR';
         DELETE FROM withdrawal_requests WHERE user_id=${sqlLiteral(userId)};
         DELETE FROM positions WHERE user_id=${sqlLiteral(userId)};
         DELETE FROM audit_logs WHERE actor_user_id=${sqlLiteral(userId)};
