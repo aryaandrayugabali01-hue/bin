@@ -38,6 +38,7 @@
       "migrations_dir": "migrations"
     }
   ],
+  "vars": { "KOIN_ADMIN_WRITE_READY": "disabled" },
   "account_id": "67d2069a9ae076d3ce63a9aca629ea8b",
   "triggers": {
     "crons": ["* * * * *"]
