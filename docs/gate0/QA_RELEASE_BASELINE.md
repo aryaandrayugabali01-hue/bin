@@ -799,3 +799,12 @@ The CI script restored the exported SQL into an isolated in-memory SQLite databa
 - Candidate CI run #534 / 48879634418 is completed SUCCESS, 396/396. The CORS test is read-only OPTIONS; bootstrap and wallet tests use synthetic D1/isolated SQLite. Production deploy was skipped.
 - Candidate coverage does not include a complete correct-role Admin/Owner resource-ID tampering matrix or Koin-specific isolation. No current-main tests were added or executed in this run.
 - Local npm run check/npm test remain unexecuted in this runtime; candidate CI result is not represented as a local rerun.
+
+
+## Run 26 candidate regression validation — 2026-12-12T14:31:00+07:00
+
+- Test-only candidate commit `d5442a6b78282e1f1aa465dcbc0471dea7c8be04` triggered CI #545 / run `48947122528`: 402 tests, 399 passed, 3 failed. Two failures reproduced the concurrent Owner last-Admin deletion and Admin stale-role false-success defects. The third failure was a Node SQLite null-prototype assertion in the new test and was corrected.
+- Candidate source fix commit `ddf1095cf224f52034703b535a3b2d2afe49bd24` fixed the two application defects; assertion correction commit `9554c8f634a4ffdb4d6d59d594e40aa979afec3b` corrected the test comparison. CI #547 failed before tests because the Owner route regex was double-escaped; source fix commit `348ffb1ecce32e5f2bf36526edb2c6ea53e7dea6` corrected the matcher.
+- CI #548 / run `48947377388` is queued against candidate head `348ffb1ecce32e5f2bf36526edb2c6ea53e7dea6`. No post-fix test pass is claimed yet.
+- In CI #545, isolated local D1 migration and export/restore steps completed successfully before the validation step failed. Production deploy job was skipped. This is local QA restore evidence only, not a production D1 restore drill.
+- No local checkout is available in this execution container; no local `npm run check` or `npm test` was executed. No production Worker deploy, D1 mutation, migration, account/session change or secret access occurred.
