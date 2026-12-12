@@ -1489,3 +1489,11 @@ NaNNaN
 - Existing current-v65 captures support a repeatable current-state manual comparison only; they cannot substitute for an approved historical reference. Historical pixel-diff/SSIM remains BELUM DIKETAHUI.
 - A new 38-route Browser Run/Playwright probe was rate-limited (HTTP 429, Retry-After 20 seconds); no status is inferred. Prior valid 38-route and 22-asset smoke evidence remains the latest completed route probe.
 - Public baseline remains PARTIAL/NO-GO.
+
+
+## Run 40 current public route decision
+
+- Fresh Playwright route probe on active Worker v65: 38 source-derived routes, 37 HTTP 200, 1 expected invalid-MOU UUID 404, zero navigation errors.
+- Current route status is VERIFIED. The new probe records status/final URL/content type; existing probe retains per-route response SHA-256 and 22/22 asset hashes.
+- Historical approved release reference and numeric same-viewport pixel comparison remain BELUM DIKETAHUI. Public baseline remains PARTIAL/NO-GO.
+- No public/auth source or production resource was changed.
