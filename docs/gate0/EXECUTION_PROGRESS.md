@@ -140,3 +140,12 @@
 - PR #40 candidate head `a74028abc0ac5c664aad0a709fb52a2dc8f286a1`; CI #549 passed `npm run check && npm test` with 402/402 tests.
 - Local D1 migration and isolated export/restore passed: 22 migrations, 19 tables, 0 FK violations; production deploy skipped.
 - The Owner last-Admin concurrency and Admin stale-role races now pass their synthetic regression tests. Production main remains unchanged; Gate 0 remains NO-GO.
+
+
+### Run 21 completion ledger — 2026-12-12T14:34:30+07:00
+
+- Task `G0-AUTH-ISOLATION-029` completed source mapping and candidate regression work.
+- Audit branch HEAD `9c79c2161349f031758fac4500c4a10e2b1ce35d`; candidate PR #40 HEAD `a74028abc0ac5c664aad0a709fb52a2dc8f286a1`.
+- Candidate CI #549: 402/402 tests passed; local D1 export/restore: 19 tables, 22 migrations, 0 FK violations; deploy skipped.
+- All audit-branch diffs remain confined to `docs/gate0/**`; production main/Worker/D1/public/auth/data unchanged.
+- Gate 0 remains NO-GO; next task `G0-AUTH-ISOLATION-030` covers remaining privileged target runtime fixtures and independent Gate 0 blockers.
