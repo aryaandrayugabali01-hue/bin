@@ -11,6 +11,7 @@ import {
   planBatchQuota,
   randomBelow,
   roundKoinMinor,
+  refundKoinRound,
   runKoinSettlementSweep
 } from '../src/koin-engine.js';
 
@@ -662,5 +663,92 @@ test('D1 schema and runtime share the acceptance snapshot contract', async () =>
   assert.match(source, /UPDATE coin_rounds SET technical_status='PENDING_SETTLEMENT'/);
   assert.match(source, /INSERT INTO coin_house_ledger/);
   assert.match(source, /UPDATE coin_rounds SET technical_status='SETTLED',outcome=accepted_outcome/);
+});
+
+
+test('Technical round refund restores the full reservation and writes no house movement', async () => {
+  const statements = [];
+  const round = {
+    id: 'refund-round-01',
+    user_id: 'member-refund',
+    stake_minor: 10000,
+    technical_status: 'ACTIVE',
+    accepted_outcome: 'MENANG'
+  };
+  const account = { available_minor: 25000, reserved_minor: 10000 };
+  const DB = {
+    prepare(sql) {
+      const statement = {
+        sql,
+        values: [],
+        bind(...values) { this.values = values; return this; },
+        async first() {
+          if (this.sql.includes('SELECT * FROM coin_rounds')) return round;
+          if (this.sql.includes('SELECT available_minor,reserved_minor')) return account;
+          return { technical_status: 'VOID_REFUNDED' };
+        }
+      };
+      return statement;
+    },
+    async batch(items) {
+      statements.push(...items);
+      return items.map(() => ({ meta: { changes: 1 } }));
+    }
+  };
+
+  const result = await refundKoinRound(
+    { DB }, 'refund-round-01', 'ACCEPTED_OUTCOME_SNAPSHOT_INVALID', '2026-12-13T00:00:00.000Z'
+  );
+  assert.equal(result.refunded, true);
+  assert.equal(result.status, 'VOID_REFUNDED');
+  assert.equal(result.refundedKoin, '100.00');
+
+  const sql = statements.map(item => item.sql || '');
+  assert.match(sql[0], /CASE WHEN technical_status='ACTIVE' THEN 'PENDING_SETTLEMENT'/);
+  assert.match(sql[2], /available_minor=available_minor\+\?,reserved_minor=reserved_minor-\?/);
+  assert.match(sql[4], /ROUND_TECHNICAL_REFUND/);
+  assert.match(sql[6], /technical_status='VOID_REFUNDED'/);
+  assert.match(sql[6], /outcome=NULL/);
+  assert.match(sql[8], /KOIN_ROUND_TECHNICAL_REFUND/);
+  assert.doesNotMatch(sql.join('\n'), /coin_house_ledger/);
+  assert.deepEqual(statements[4].values.slice(2, 4), [10000, -10000]);
+  assert.equal(statements[4].values[5], 'round-refund:refund-round-01');
+});
+
+test('Technical refund is blocked and moved to reconciliation when the reservation is missing', async () => {
+  const statements = [];
+  const round = {
+    id: 'refund-round-02',
+    user_id: 'member-refund',
+    stake_minor: 10000,
+    technical_status: 'PENDING_SETTLEMENT'
+  };
+  const DB = {
+    prepare(sql) {
+      return {
+        sql,
+        values: [],
+        bind(...values) { this.values = values; return this; },
+        async first() {
+          if (this.sql.includes('SELECT * FROM coin_rounds')) return round;
+          if (this.sql.includes('SELECT available_minor,reserved_minor')) {
+            return { available_minor: 25000, reserved_minor: 9999 };
+          }
+          return { technical_status: 'RECONCILIATION_REQUIRED' };
+        }
+      };
+    },
+    async batch(items) {
+      statements.push(...items);
+      return items.map(() => ({ meta: { changes: 1 } }));
+    }
+  };
+  const result = await refundKoinRound(
+    { DB }, 'refund-round-02', 'RESERVATION_MISMATCH', '2026-12-13T00:00:01.000Z'
+  );
+  assert.equal(result.refunded, false);
+  assert.equal(result.status, 'RECONCILIATION_REQUIRED');
+  assert.equal(statements.some(item => (item.sql || '').includes('ROUND_TECHNICAL_REFUND')), false);
+  assert.ok(statements.some(item => (item.sql || '').includes("technical_status='RECONCILIATION_REQUIRED'")));
 });
 
