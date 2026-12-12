@@ -885,3 +885,18 @@ NaNNaN
 - 27/38 response hashes match the previous v65 manifest. The 11 changed hashes are confined to the SPA HTML shell routes (/, /index.html, /admin/login, /owner/login, /admin, /owner), privacy/legal HTML routes, and /api/market. All 22 static asset hashes match the prior manifest; the manifest/favicon responses also match.
 - The /api/market body changed as expected for live quote data. The repeated SPA shell routes share one current hash, and the two legal pages each share one current hash. The reason for HTML body hash drift is not yet proven; likely dynamic response content, but headers/DOM-level diff are still required before classifying it.
 - No public/auth source, route, asset, Worker or D1 resource was changed.
+
+
+## Run 42 — HTML response drift classification — 2026-12-12T15:05:28.871+07:00
+
+- Repeated Playwright navigation of /, /privacy and /terms returned identical body SHA-256 values for two requests within the same minute; the corresponding DOM SHA-256 values also matched. The HTML drift against the previous-day manifest is therefore not a per-request nonce/randomization effect in these samples.
+- Current response headers for these routes: Cache-Control no-store; no ETag or Last-Modified header. Script counts: root 2, privacy 1, terms 1; no script element carried a nonce attribute.
+- Current body/DOM hashes:
+  - /: body fec8e40602652f4861b4f64b0569ddd006e6838b20cedfa7fe459f055b307a00; DOM fbd3d3dd2883c7a44ca1536659773cf66e8b2f84e5e0be2b745a24b742b6b45b.
+  - /privacy: body 5490e1a94b1c08771db9143bb66591e49b5ef5d1dcfe24644d8d07b63ca715ca; DOM 3698d926030fc39c5709abd00e64615f28490b1be76b1e42ff93966bf06272d4.
+  - /terms: body 7f9f65e743bec185919b81bab76006d58f6a9cc1cc019a4260d97af5d2de760a; DOM 65f3ec78cbf3e960b1b5b732c09645f902d5f50b104615753ba2d894ed00655b.
+  - /api/market: updatedAt 2026-12-12T08:04:54.369Z; repeated body hash 696bed1cc00fa842dc1fd68362f5cc9834db8d94625aa1cd94033dffd16bb519.
+- Evidence: docs/gate0/evidence/public/public-dynamic-html-inspection-202612121504wib.json.
+- A separate Browser Rendering content extraction attempt was rate-limited (HTTP 429, Retry-After 10 seconds); no content result is inferred. This does not invalidate the Playwright navigation evidence.
+- Interpretation: responses are stable within the short repeat window, but 11 route hashes differ from the prior-day manifest. The precise cause (server-generated timestamp/data or source-content change) remains BELUM DIKETAHUI until deployed HTML/source ownership is mapped.
+- Browser Run API method references: https://developers.cloudflare.com/browser-run/script/ and https://developers.cloudflare.com/api/browser-run/script/.
