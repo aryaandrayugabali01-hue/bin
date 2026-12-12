@@ -1127,3 +1127,18 @@ See the evidence file for route/method, auth proof, validation, response/error c
 - PR #40 candidate changes only the bootstrap cookie selector for the exact path, enforces Member role, atomically reserves/promotes/audits/inserts a separate Owner session, and adds Admin wallet target role lookup plus role predicate in the atomic update.
 - Candidate CI #534 passes 396/396; validation succeeded and production deploy job was skipped. Added synthetic tests include bootstrap, Admin/Owner target rejection, A/B legacy ownership, public MOU success/single-use and local D1 export/restore. Details: `docs/gate0/evidence/pr40-authorization-candidate-review-20261212.md`.
 - **Current-main API status remains NO-GO:** candidate fixes are not merged/deployed; production Owner credentials/bootstrap binding and authorized issuer remain BELUM DIKETAHUI. Koin endpoints remain absent.
+
+
+## Run 25 — current-main Admin/Owner route contract completion (2026-12-12T13:32:00+07:00)
+
+**Task ID:** G0-API-ROUTE-CONTRACT-027.  
+**Full route matrix:** docs/gate0/evidence/admin-owner-api-contracts-20261212.md.  
+**Current source:** main 1f05f2d08072441ac14f5890cfcab4c39efcd66b; src/index.js blob 3404333204784e93bfa5aaba4bcc00dd12041dae; src/ui.js blob 69928dc7dc539207d15e042b90d11c15574256d0.
+
+- Enumerated every current-main Admin/Owner literal and regex route handler: login/logout/bootstrap; Owner wallets/activity/proofs/admin management/system/audit; Admin overview/accounts/users/status/deposit/withdrawal/proof/review/positions/trades/settlement/wallet adjustment/MOU/invites/audit.
+- Recorded request fields and inline validation, success payloads, status/error behavior, fixed limits/pagination, role gates, PII-bearing response fields, idempotency coverage, route-level rate-limit gaps and method/CORS behavior.
+- Current-main defects reconfirmed: Member cannot reach /api/owner/bootstrap because the selector chooses biner_owner_session first; /api/admin/wallet/adjust accepts body.userId without a target role check. /api/admin/users and /api/admin/accounts are not role-filtered; intended Admin visibility of Owner profile/bank fields remains BELUM DIKETAHUI.
+- The candidate PR #40 fixes the exact bootstrap selector/role boundary and Admin wallet target role in a draft branch. Its CI run #534 passed 396/396 and deploy was skipped. Candidate only; main and Worker are unchanged.
+- External caller identity, edge CORS policy, route-specific retry-after behavior, common body-size limit and live authenticated response tests remain BELUM DIKETAHUI.
+- No Koin/Winrate/round/balance/ledger API exists in current main. Legacy deposit, withdrawal, asset trade and MOU APIs are not Koin interfaces.
+- API contract status remains PARTIAL; Gate 0 remains NO-GO.
