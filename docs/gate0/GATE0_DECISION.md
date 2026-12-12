@@ -1713,12 +1713,12 @@ The payment callback remains present in current main. It has no evidence of succ
 | 1 | Baseline identity | Exact ZIP SHA/64-of-64 manifest verified; main `1f05f2d08072441ac14f5890cfcab4c39efcd66b`; Worker `biner` v65 / deployment `96b26110-9432-4d9d-915b-2e7193fd9c54` at 100%; domain `biner.my.id`; D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`; read-only/QA mode | PASS | None for identity; no secret values read |
 | 2 | Public baseline | Fresh 38-route Browser Run 2026-12-12 18:26 WIB: 37 HTTP 200, one expected invalid-MOU 404, zero navigation errors; 38 response SHA-256 values recorded; fresh 390×844 screenshot SHA-256 635e9c2f5a24c61259b4fe71441ce8e2584fa81343d5fc88b6c8492f57686a3c | PARTIAL | No approved historical release screenshot reference; numeric pixel diff/SSIM for this capture not run; historical comparison remains BELUM DIKETAHUI |
 | 3 | Frontend map | All 9 artboards mapped to current `memberKoin*View` functions; 4-tab nav mapped; UI-only tests and legacy route entry points documented | PARTIAL | 14 derived states and 3 Admin Winrate screens not fully functional; data hooks/loading/error/reconnect and responsive 360/390/430/desktop acceptance incomplete; legacy deep-link reachability remains BELUM DIKETAHUI |
-| 4 | Worker/API inventory | 32 mutation route families mapped; Google OAuth and Dipay callback provider paths mapped; Worker diagram confirms only DB resource binding; PR #42 candidate body limits CI #573 380/380 PASS | PARTIAL | Dipay credentials absent; private/no-Origin HTTP callers beyond Dipay BELUM DIKETAHUI; no explicit CSRF/origin middleware, general API rate limits or common 405/OPTIONS handling; PR #42 draft/unmerged |
+| 4 | Worker/API inventory | 32 mutation route families mapped; Google OAuth/Dipay provider paths mapped; PR #42 candidate body limits CI #573 380/380 PASS; Owner bootstrap route defect reproduced and candidate PR #40 CI #576 PASS 418/418 | PARTIAL | Dipay credentials absent; private/no-Origin HTTP callers beyond Dipay BELUM DIKETAHUI; no explicit CSRF/origin middleware, general API rate limits or common 405/OPTIONS handling; PRs #40/#42 draft/unmerged |
 | 5 | DB/ledger | 19 application tables, 22 applied migrations; wallets 18, ledger 0, deposits/withdrawals/positions 0; no Koin/Coin/round/policy/outcome tables; Time Travel bookmark exists; SELECT-only reads | PARTIAL | Koin balance/ledger/round semantics absent; production restore/retention not verified; `rowsWritten=0`, `changed_db=false` |
 | 6 | Outcome/Admin Winrate | Current main backend scan has no Winrate/BATCH_QUOTA/policy snapshot/MENANG/KALAH/Koin outcome code; Admin Winrate UI is disabled local prototype; no dedicated Koin outcome tests | ABSENT | Global/Per User, probability/batch, immutable snapshot, pause precedence, server outcome, idempotent Koin settlement and recovery are not implemented |
 | 7 | Market reference | Legacy Kraken/Binance/CoinGecko feed mapped; GOLD is PAXG proxy; EUR/USD and 30m absent; Koin UI uses static placeholders and no market API | PARTIAL | Exact Koin reference feed and UI freshness/error states not integrated; legacy market must remain separate from Koin outcome |
-| 8 | Auth/account isolation | Current-main auth routes mapped; PR #40 candidate CI #568 PASS 415/415; fresh Worker settings show no Owner credentials/bootstrap key; D1 aggregate SELECT: 0 active Owner, 1 Admin, 3 Users, owner_guard=0 | NO-GO | Owner login returns 503 without credentials; bootstrap key absent; no Owner exists in production; Koin A/B resources absent; production provisioning prohibited during Gate 0 |
-| 9 | QA/release | PR #40 CI #568 PASS 415/415; local D1 migration/export/restore 22 migrations, 19 tables, 0 FK violations; Worker v65 active 100%, v64 prior deployment; fresh D1 Time Travel bookmark exists | PARTIAL | No production restore/rollback exercise; Time Travel retention horizon and tested project rollback runbook remain BELUM DIKETAHUI |
+| 8 | Auth/account isolation | Current-main Owner bootstrap defect reproduced (User session receives 401); PR #40 candidate uses Member session, User-only guard, atomic owner_guard and separate Owner session; CI #576 418/418 PASS | NO-GO | Production OWNER_USERNAME/PASSWORD and BINER_BOOTSTRAP_KEY absent; 0 active Owner; owner_guard=0; current main still defective; Koin A/B resources absent; no production provisioning during Gate 0 |
+| 9 | QA/release | PR #40 CI #576 PASS: npm run check + npm test 418/418; isolated local D1 migration/export/restore PASS (19 tables, 22 migrations, 0 FK violations); PR #42 CI #573 380/380 PASS | PARTIAL | Candidate PRs remain draft/unmerged; no production restore/rollback exercise; Time Travel retention horizon and tested project rollback runbook remain BELUM DIKETAHUI |
 | 10 | Gate 0 decision | Critical items 2–9 remain partial/absent or production candidate-only | **NO-GO** | Do not start functional round/ledger/schema/data implementation or production release |
 
 ### Consolidated release boundary
@@ -1810,7 +1810,7 @@ Candidate PR #42 head `c41341bcbc690658600300ec164e3048c76d086d`; CI run #573 `4
 
 **Overall Gate 0 remains NO-GO.** Candidate body limits close the request-buffering gap only if reviewed and later released; they do not close rate limiting, CSRF/origin, method contract or external consumer inventory.
 
-**Next exact task:** `G0-AUTH-OWNER-BOOTSTRAP-QA-066` — validate the existing Owner bootstrap path with synthetic QA user/key and isolated D1/mock transaction; verify one-winner guard and fail-closed missing-key behavior; do not provision production.
+**Next exact task:** `G0-AUTH-ROLE-ISOLATION-067` — run synthetic A/B tests across User/Admin/Owner sessions and resource IDs for balance, rounds, logs, ledger, stats, notifications and profile; verify server-side owner enforcement and record all unimplemented Koin resources as BELUM DIKETAHUI.
 
 
 ## Run 62 follow-on — G0-API-RATE-LIMIT-MATRIX-064 — 2026-12-12T21:38:10+07:00
@@ -1835,3 +1835,16 @@ Candidate PR #42 head `c41341bcbc690658600300ec164e3048c76d086d`; CI run #573 `4
 - Overall Gate 0 remains NO-GO.
 
 **Next exact task:** `G0-AUTH-OWNER-BOOTSTRAP-QA-066` — validate the existing Owner bootstrap path with synthetic QA user/key and isolated D1/mock transaction; verify one-winner guard and fail-closed missing-key behavior; do not provision production.
+
+
+## Run 66 — Owner bootstrap defect reproduced and candidate remediation validated — 2026-12-12T21:45:20+07:00
+
+- Current main has a confirmed bootstrap session-routing bug: `/api/owner/bootstrap` is assigned the Owner cookie before the handler, so a normal Member session gets 401.
+- Diagnostic PR #43 reproduced the defect against main and was closed as superseded.
+- Candidate PR #40 corrects the exact bootstrap route to use the Member cookie, restricts to an active User, atomically claims the guard/promotes the first User/audits/creates a strict Owner session, and rejects later claimants.
+- Candidate CI #576 PASS: `npm run check`; `npm test` 418/418; local D1 migration/export/restore 19 tables, 22 migrations, 0 foreign-key violations; production deploy SKIPPED.
+- Production Owner readiness remains NO-GO: required Owner/bootstrap secret names absent; active Owner count 0; owner_guard rows 0. Candidate PR remains draft/unmerged.
+- Evidence: `evidence/owner-bootstrap-session-repro-20261212.md`.
+- Main `1f05f2d08072441ac14f5890cfcab4c39efcd66b`, Worker v65 and production D1 remain unchanged. `rows_written=0`; `changed_db=false`.
+
+**Next exact task:** `G0-AUTH-ROLE-ISOLATION-067` — run synthetic A/B tests across User/Admin/Owner sessions and resource IDs for balance, rounds, logs, ledger, stats, notifications and profile; verify server-side owner enforcement and record all unimplemented Koin resources as BELUM DIKETAHUI.
