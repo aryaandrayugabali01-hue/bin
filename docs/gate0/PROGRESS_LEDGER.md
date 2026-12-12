@@ -97,3 +97,12 @@ Rule: Gate 0 only; no production writes, migration, provisioning, balance/ledger
 - Evidence: docs/gate0/evidence/public/public-dynamic-html-inspection-202612121504wib.json.
 - Limitation: Browser Rendering content extraction endpoint returned HTTP 429 / Retry-After 10 seconds; no additional HTML extraction result.
 - Next task: G0-PUBLIC-BASELINE-043 — map deployed HTML source ownership and determine whether dynamic market/time fields are injected by Worker or static page source. Preserve all public files.
+
+
+## Run 43 — G0-PUBLIC-BASELINE-043
+
+- Timestamp: 2026-12-12T15:08:10.879+07:00.
+- Work: mapped source ownership for public shell/legal pages and verified latest source commits predate Worker v65 creation.
+- Evidence: src/index.js routes at lines 2033–2086; main module src/index.js in wrangler.jsonc; ui.js, legal-pages.js and public-shell.js source hashes and commit dates; Cloudflare Insights beacon observed in current HTML but absent from app source.
+- Result: source ownership PASS; hash-drift likely includes edge analytics instrumentation, exact 367-byte delta still BELUM DIKETAHUI. No public changes.
+- Next task: G0-FRONTEND-ROUTE-MAP-044 — map all nine Member artboards and their actual current routes/components/data hooks/loading/error/empty states/CSS/tests on main and candidate branch, clearly separate implemented from mockup/absent.
