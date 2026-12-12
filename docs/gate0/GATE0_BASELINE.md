@@ -566,3 +566,23 @@ After all Run 10 report commits, GitHub compare reports audit/gate0-v11 at 411 c
 - Fresh D1 schema SELECT returned 19 application/migration tables plus internal _cf_KV; d1_migrations has 22 rows and latest 0022_dipay_qris_invoices.sql. Aggregate-only SELECT returned owner_guard=0, active Owner=0, active Admin=1, active Member=3, sessions=3.
 - D1 metadata: rowsRead=102 for schema inventory and rowsWritten=0; aggregate query rowsRead=38 and rowsWritten=0. Both were SELECT-only. changed_db=false.
 - Production mode remained read-only. No DDL/DML, migration, provisioning, secret read, deployment, restore, balance/ledger/round/settlement/user/session change occurred.
+
+
+## Progress ledger — G0-PUBLIC-BASELINE-059 — 2026-12-12T18:31:41.992+07:00
+
+| Field | Result |
+|---|---|
+| Task ID | G0-PUBLIC-BASELINE-059 |
+| Work branch | audit/gate0-v11 |
+| Main baseline | 1f05f2d08072441ac14f5890cfcab4c39efcd66b |
+| Audit branch before report updates | 92786a96613c9965ac686a0a8b1402d01ec1462d |
+| Evidence commits | 99e6c5bf9af7abf3e3e8ac10097f7fcdcb5d6e4f; ede681b3f0edfe8ad9443b16ea51352782898eb5; 92786a96613c9965ac686a0a8b1402d01ec1462d |
+| Report commits | PUBLIC_BASELINE 2c36e4898b469b4c97ef4bf795a8bdb9d3330cf9; GATE0_DECISION ee7d909a8fad889f79abcf4c6bb07d621127d1c4; GATE0_BASELINE 1be58a13a8d4a552c09bf3a7506a2399cf8e1f2f; AUTH_ISOLATION_AUDIT 5ee76f227215809e3a32914dcc6cad8694f59cef; QA_RELEASE_BASELINE c1ae4a2c6a038a5073767e44b7faa55698cf10f1 |
+| Commands/tests | sha256sum exact ZIP; unzip -t; manifest SHA-256/size verifier 64/64; Cloudflare Browser Run Playwright 38-route GET smoke; D1 SELECT-only schema and aggregate queries; Cloudflare GET Worker settings/deployments/versions/Time Travel bookmark; GitHub release and PR review inventory |
+| Test results | ZIP integrity PASS; manifest 64/64 PASS; public smoke 38 routes: 37 HTTP 200, 1 expected MOU 404, 0 navigation errors; screenshot 390×844 SHA-256 635e9c2f5a24c61259b4fe71441ce8e2584fa81343d5fc88b6c8492f57686a3c; D1 rows_written=0 |
+| Files updated | Three evidence files under docs/gate0/evidence/public/; docs/gate0/PUBLIC_BASELINE.md; GATE0_DECISION.md; GATE0_BASELINE.md; AUTH_ISOLATION_AUDIT.md; QA_RELEASE_BASELINE.md |
+| Outcome | Current public route status and fresh screenshot recorded; historical approved screenshot comparison remains BELUM DIKETAHUI; Owner production readiness and rollback remain NO-GO/PARTIAL |
+| Production impact | Public/auth pages NO; Worker NO; D1 schema/data NO; balances/ledger/rounds/settlements/users/sessions NO; secrets values NO; deployment/restore NO |
+| Blockers | No approved historical screenshot reference or numeric diff; Owner bindings absent and owner_guard=0; rollback runbook and restore/retention evidence incomplete |
+| Next task | G0-ROLLBACK-BASELINE-060 |
+
