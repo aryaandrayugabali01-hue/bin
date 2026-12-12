@@ -1341,3 +1341,19 @@ Audit documentation only on `audit/gate0-v11`. No public/auth source, main sourc
 **Overall Gate 0 remains NO-GO.** Production Owner identity/credential authority and secret bindings are absent/unverified; current main retains both route defects; Koin schema/API/outcome and Koin A/B tests are absent; external API consumer ownership, historical public visual comparison and remote recovery drills remain open. PR #40 is retained as the existing candidate and is not merged or deployed.
 
 No source, public/auth page, main, Worker, D1, balance, ledger, round, settlement, user, session or secret changed.
+
+
+## Run 25 — Admin/Owner API contract matrix update (2026-12-12T13:32:00+07:00)
+
+| Gate item | Fresh evidence | Status |
+|---|---|---|
+| Admin/Owner route enumeration | All current-main literal/regex handlers mapped in evidence/admin-owner-api-contracts-20261212.md with source lines | PASS for source inventory |
+| Request/response/error contracts | Inline validation, response envelopes, fixed limits, conditional state transitions and error codes mapped | PARTIAL; dynamic runtime tests absent |
+| Role boundary | Central Admin/Owner session/role gate verified; bootstrap route unreachable on main; Admin wallet target role unchecked | NO-GO |
+| Admin data visibility | /api/admin/users and /api/admin/accounts are not role-filtered; Owner control-account data visibility intent unknown | NO-GO pending policy |
+| Rate limit/idempotency/retry | Login throttle and two idempotent Admin mutations identified; most other privileged routes lack route limiter/request key; retry-after semantics unknown | PARTIAL |
+| CORS/external consumers | No explicit OPTIONS/CORS allow in Worker source; edge rule and arbitrary external caller identity unknown | PARTIAL |
+| Candidate repair | PR #40 draft candidate fixes bootstrap session/role and wallet target role; 396/396 CI pass, deploy skipped | Candidate QA only |
+| Koin API/schema | No Koin balance/round/history/result/Winrate/policy endpoints or tables on current main/production D1 | NO-GO |
+
+**Decision remains NO-GO.** Source-level Admin/Owner route inventory is complete for current main, but production Owner readiness, two current-main authorization defects, live authenticated contract tests, external consumer attribution, Koin schema/API/outcome and other Gate 0 critical items remain unresolved.
