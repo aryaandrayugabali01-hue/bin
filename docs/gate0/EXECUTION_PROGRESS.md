@@ -90,3 +90,13 @@
 - Progress ledger and D1 map commit before this final ledger entry: b0f7607d9501a948839ea63c6f11932aec60610a.
 - Earlier Run 17 evidence commits: ee70f23156544c6f987b19bb4a49374aa9017ab0; 793d12d38b4e94404b88096aa6858fcf9bc59b17; b008d05c505dc57cdea9cf10fd7b4df3650d08a7; 7d11e1b82643398219f384567b6c87b3827863ec; 957ac4cbf007ee522c3c8be714ca09d175322e52; 2815693ab6ce5c0869f6fe1f475a6e523051feb0; 3e8b4d48805fa9925fb41970cdd0718d4a8122f9; 2e0c987abcc07f9651cce6ad16b8746bc5a19ca8.
 - Final post-write branch HEAD is recorded in the run completion response; all commits are documentation-only on audit/gate0-v11.
+
+### Run 19 — 2026-12-12T08:36:00+07:00
+
+- **Package:** exact ZIP SHA-256 verified; archive integrity passed; 64/64 manifest entries verified.
+- **Infrastructure:** Worker biner v65 at 100%, existing domain and D1 binding unchanged. Production D1: 22 migrations, 18 application tables plus metadata, no Koin schema, owner_guard=0; SELECT-only, rows_written=0.
+- **API consumers:** 24-hour aggregate-only telemetry shows 0 Origin-header requests and 803 Referer-header requests; no raw headers or identity data retrieved. External caller ownership remains BELUM DIKETAHUI.
+- **CI:** PR #40 run #534 passed 396/396 and local D1 export/restore; PR #38 run #544 passed 405/405 and local Koin checks. Both draft/unmerged; deployment jobs skipped.
+- **Candidate conformance:** PR #38 is fail-closed, but its HYBRID_5M market-driven outcome conflicts with Market Reference visual-only; duration/stake constants are unsupported by the active ZIP; exact disclosure and legacy-route reachability need regression coverage.
+- **Docs committed:** GATE0_BASELINE, DATABASE_LEDGER_MAP, API_INVENTORY, OUTCOME_ADMIN_AUDIT, MARKET_REFERENCE_AUDIT, FRONTEND_ROUTE_MAP, AUTH_ISOLATION_AUDIT, QA_RELEASE_BASELINE, GATE0_DECISION, RUN_PROGRESS.
+- **Gate 0:** NO-GO. Production/public/auth/data unchanged. Next: finish current-main endpoint/error/retry/ownership matrix and isolated A/B resource-ID tampering tests.
