@@ -95,7 +95,7 @@ async function stopWorker(worker) {
   if (worker.exitCode === null) worker.kill('SIGKILL');
 }
 
-test('Owner bootstrap and Admin wallet target-role guard work against local D1', {
+test('Owner bootstrap, Admin wallet target-role guard and trade alias method fallback work against local D1', {
   skip: !enabled,
   timeout: 120000
 }, async () => {
@@ -176,6 +176,25 @@ test('Owner bootstrap and Admin wallet target-role guard work against local D1',
     assert.equal(afterMissingKey[0].user_role, 'user', 'missing key must not promote the Member');
     assert.equal(Number(afterMissingKey[0].audit_count), 0, 'missing key must not write an audit event');
     assert.equal(Number(afterMissingKey[0].session_count), 1, 'missing key must not create an Owner session');
+
+    const beforeAliasMethod = queryRows(`
+      SELECT
+        (SELECT COUNT(*) FROM positions) AS positions_count,
+        (SELECT COUNT(*) FROM wallets WHERE user_id=${sqlLiteral(userId)}) AS wallet_count,
+        (SELECT COUNT(*) FROM ledger WHERE user_id=${sqlLiteral(userId)}) AS ledger_count,
+        (SELECT COUNT(*) FROM idempotency_requests WHERE user_id=${sqlLiteral(userId)}) AS idempotency_count
+    `);
+    const aliasGet = await fetch(`${baseUrl}/api/trade/open`, { method: 'GET', headers: requestHeaders });
+    assert.equal(aliasGet.status, 404, 'GET trade alias must not reach the POST-only open handler');
+    assert.equal((await aliasGet.json()).error.code, 'NOT_FOUND');
+    const afterAliasMethod = queryRows(`
+      SELECT
+        (SELECT COUNT(*) FROM positions) AS positions_count,
+        (SELECT COUNT(*) FROM wallets WHERE user_id=${sqlLiteral(userId)}) AS wallet_count,
+        (SELECT COUNT(*) FROM ledger WHERE user_id=${sqlLiteral(userId)}) AS ledger_count,
+        (SELECT COUNT(*) FROM idempotency_requests WHERE user_id=${sqlLiteral(userId)}) AS idempotency_count
+    `);
+    assert.deepEqual(afterAliasMethod, beforeAliasMethod, 'non-POST alias request must not mutate trading or ledger state');
 
     await stopWorker(worker);
     worker = null;
