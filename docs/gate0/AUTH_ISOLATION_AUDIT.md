@@ -631,3 +631,10 @@ This closes the source-root-cause and isolated regression-test portion of the Ow
 - PR #40 (`fix/gate0-owner-bootstrap-session-main-current`) remains open, draft and unmerged; head `daddc68a97825d872f3eed6a74a0cb451fd888f6`, base current main `1f05f2d08072441ac14f5890cfcab4c39efcd66b`. Candidate changes the bootstrap selector to the Member cookie for the single bootstrap route, returns a separate Owner session, and adds an Admin target-role check both before idempotency and inside the atomic wallet update.
 - Synthetic regression coverage on PR #40 includes bootstrap success, separate Owner cookie, wrong cookie/role/key, existing singleton guard, rollback on audit/session failure, Admin/Owner wallet target rejection, Member target success and a role-change race with no ledger/audit residue. CI run #534 passed 396/396; this is candidate-only evidence and does not prove production provisioning.
 - Production Owner identity, authorized credential issuer, and authority to provision `BINER_BOOTSTRAP_KEY` remain BELUM DIKETAHUI. Koin-specific A/B ownership cannot be tested against production because Koin routes and schema do not exist. No account, role, session, secret, owner guard, or production data was changed.
+
+
+## Run 19 — fresh production account-state evidence (2026-12-12T08:36:00+07:00)
+
+- Read-only production aggregate confirms 1 ACTIVE Admin and 3 ACTIVE Members; the singleton `owner_guard` contains 0 rows. No personal account identifiers or credential/session values were queried.
+- The existing PR #40 Owner bootstrap and Admin target-role fix remains a separate draft candidate. CI run #534 (`48879634418`) passed 396/396 tests, including synthetic bootstrap, role/cookie, target-role and race regressions; local D1 export/restore to isolated SQLite passed; production deployment was skipped.
+- This candidate evidence does not create an authorized production Owner identity, prove the source/authority for `BINER_BOOTSTRAP_KEY`, or repair current main until merged and deployed under approved release control. Production Owner readiness remains **BELUM DIKETAHUI**. No production user, role, session, owner_guard row or secret was changed.
