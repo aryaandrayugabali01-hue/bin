@@ -613,3 +613,14 @@ Read-only PRAGMA evidence from the existing production D1:
 - `dipay-invoice` is the exception: it calls external Dipay `/create` after ticket creation and persists the invoice ID/ref only after the provider response. A crash after provider creation but before the local batch can orphan the provider invoice. The callback requires a local row by invoice ID/ref; the status path polls by invoice ID. Provider lookup-by-ref/idempotency capability is BELUM DIKETAHUI. The catch currently releases the ticket after post-provider D1 failure, allowing a later retry to call provider create again.
 - Tests cover only caught batch failure for withdrawal/exchange/Admin wallet adjustment; deposit success/replay; Dipay callback signature/method checks. Abrupt interruption and provider-create/local-persist failure are untested.
 - Production D1 currently has 0 idempotency rows; no live stuck key was observed. This source finding does not change production data.
+
+
+## Run 23 supplemental — production D1 schema and applied-migration SELECT verification — 2026-12-12T04:31:16Z / 2026-12-12T11:31:16+07:00 Asia/Jakarta
+
+- **Resource identity:** Worker diagram read at 2026-12-12T04:31:10.640Z confirms Worker `biner`, deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`, version `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5` at 100%, and binding `DB` to production D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- **Metadata discrepancy:** D1 database metadata reports `version=production`, file size 319,488 bytes, but `num_tables=0`. This count conflicts with the actual SQLite schema query below and must not be used as the schema count.
+- **Actual schema SELECT:** `sqlite_master` returned 20 table rows: 19 application tables plus internal `_cf_KV`. Application tables are `audit_logs`, `auth_attempts`, `auth_identities`, `d1_migrations`, `deposit_requests`, `exchange_trades`, `idempotency_requests`, `invite_codes`, `ledger`, `mou_documents`, `owner_guard`, `positions`, `sessions`, `system_control`, `trade_open_rate_limits`, `user_notifications`, `users`, `wallets`, and `withdrawal_requests`.
+- **Applied migrations SELECT:** 22 rows in `d1_migrations`; latest is `0022_dipay_qris_invoices.sql`, applied at `2026-12-09 03:28:10`.
+- **Koin schema finding:** no Koin balance, Koin ledger, round, policy, batch-quota, or Admin Winrate tables appear in the current production schema. Existing wallet/ledger/position and payment tables belong to the legacy economic-asset system and cannot be treated as the final Koin model.
+- **Read-only safety:** schema SELECT returned `rowsRead=102`, migration SELECT returned `rowsRead=22`; both returned `rowsWritten=0`. No DDL/DML/migration was executed; `changed_db=false`.
+- **Decision:** actual production schema baseline is now re-confirmed, but Koin schema/ledger and safe remote QA restore remain unproven. Database/ledger item remains PARTIAL / Gate 0 NO-GO.
