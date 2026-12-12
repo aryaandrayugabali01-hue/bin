@@ -1612,3 +1612,18 @@ NaNNaN
 - External consumers of those legacy privileged endpoints, especially no-Origin/server-to-server callers, remain BELUM DIKETAHUI. The safe retirement boundary is not yet established.
 - **Status:** Member boundary candidate QA PASS; full non-cash application boundary NO-GO; overall Gate 0 NO-GO.
 - **Next exact task:** continue `G0-NONCASH-BOUNDARY-052` by inventorying all Admin/Owner legacy financial routes and their source/UI consumers, then reconcile the seven-day Worker telemetry and unknown no-Origin callers without changing production.
+
+
+## Run 52 — Admin/Owner non-cash boundary decision (2026-12-12T17:29:36+07:00)
+
+| Gate 0 area | Fresh evidence | Decision |
+|---|---|---|
+| Admin/Owner route inventory | Current-main route declarations mapped to AdminView/OwnerView and delegated UI actions; privileged role/session gates verified | SOURCE MAP PASS |
+| Legacy financial scope | Deposit/withdrawal approval, wallet adjustment, and manual USDT settlement still exist as Admin-only economic-asset operations; Owner wallet/activity/proof/system controls remain | NOT KOIN; RETIREMENT BOUNDARY UNRESOLVED |
+| External callers | Seven-day aggregate shows 88 Referer-present same-site events and 24 no-Referer events, all no-Referer requests 401; private/server-to-server clients outside the sample remain unknown | PARTIAL |
+| Member candidate | PR #41 leaves Admin/Owner routes unchanged; candidate CI #566 348/348 PASS, not merged/deployed | QA PASS ONLY |
+| Production D1 | 19 application tables, 22 migrations, Admin=1, Member=3, Owner=0, owner_guard=0, wallets=18, ledger=0, deposits/withdrawals/positions=0 in grouped queries | READ-ONLY EVIDENCE PASS |
+
+**Overall Gate 0 remains NO-GO.** The current application still contains separately role-gated legacy economic-asset controls. They are not Koin APIs and cannot be reused for Koin. The evidence does not establish all external consumers, so no route retirement, merge, deployment, or production mutation is authorized by this audit.
+
+**Next exact task:** `G0-NONCASH-BOUNDARY-053` — resolve remaining un-attributed privileged endpoints (`/api/owner/wallets`, Admin/Owner audit routes) and no-Referer/empty-header traffic using source/config/aggregate evidence; preserve BELUM DIKETAHUI where caller ownership cannot be proven.
