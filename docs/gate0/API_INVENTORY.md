@@ -1119,3 +1119,11 @@ See the evidence file for route/method, auth proof, validation, response/error c
 - Profile/password/notifications handlers have no route-specific rate limiter or Idempotency-Key in the inspected source. Wallet/transactions are bounded but have no cursor pagination. Market is public and its snapshot fallback may return HTTP 200 with `marketAvailable:false`.
 - No Koin round/history/result/balance/policy API exists. Legacy wallet/history and trading routes are not Koin contracts. No explicit OPTIONS/CORS allow handler or common readJson body-size cap is visible.
 - API inventory remains PARTIAL: this closes a source-level Member contract refresh, not exhaustive dynamic A/B testing or external consumer ownership.
+
+## Run 24 supplemental — PR #40 Admin/Owner API candidate reconciliation — 2026-12-12T12:30:00+07:00
+
+- Fresh GitHub PR read confirms #40 remains OPEN/DRAFT/mergeable, base main `1f05f2d08072441ac14f5890cfcab4c39efcd66b`, head `daddc68a97825d872f3eed6a74a0cb451fd888f6`; no merge or deployment.
+- Current main bootstrap route is unreachable to a Member because the shared selector chooses `biner_owner_session` for `/api/owner/bootstrap` before dispatch. Current main Admin wallet adjustment accepts a body target ID without checking target role.
+- PR #40 candidate changes only the bootstrap cookie selector for the exact path, enforces Member role, atomically reserves/promotes/audits/inserts a separate Owner session, and adds Admin wallet target role lookup plus role predicate in the atomic update.
+- Candidate CI #534 passes 396/396; validation succeeded and production deploy job was skipped. Added synthetic tests include bootstrap, Admin/Owner target rejection, A/B legacy ownership, public MOU success/single-use and local D1 export/restore. Details: `docs/gate0/evidence/pr40-authorization-candidate-review-20261212.md`.
+- **Current-main API status remains NO-GO:** candidate fixes are not merged/deployed; production Owner credentials/bootstrap binding and authorized issuer remain BELUM DIKETAHUI. Koin endpoints remain absent.
