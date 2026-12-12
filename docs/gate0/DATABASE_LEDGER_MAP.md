@@ -704,3 +704,10 @@ Evidence: [D1 Backup/Restore and Worker Rollback Audit](evidence/backup-rollback
 - `migrations/0022_dipay_qris_invoices.sql` adds provider invoice/reference/status/QRIS/credit fields and unique indexes to legacy `deposit_requests`; it does not create a separate invoice table.
 - Current production `deposit_requests` schema contains those provider fields, but the table has 0 rows; provider invoice/ref rows=0; paid/credited rows=0. The D1 catalog has no standalone table named for Dipay or invoice.
 - SELECT/PRAGMA only; every D1 query reports `rowsWritten=0`; `changed_db=false`. Evidence: `evidence/public-callback-contracts-20261212.md`.
+
+
+## Run 54 — Koin/Winrate schema absence (2026-12-12T17:29:36+07:00)
+
+- Fresh read-only production D1 scan of `sqlite_master` returned no table names containing Koin/Coin/Winrate/round/policy/outcome; applied `d1_migrations` name scan returned no matching migrations. Total applied migration rows remain 22.
+- No production Koin balance, round, policy, batch, outcome or Koin ledger table is evidenced. Existing `wallets`, `ledger` and `positions` remain legacy economic-asset structures.
+- All reads were SELECT-only; `rowsWritten=0`; `changed_db=false`. Evidence: `evidence/outcome-admin-winrate-current-main-audit-20261212.md`.
