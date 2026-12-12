@@ -1988,7 +1988,29 @@ if (path === '/api/auth/logout' && method === 'POST') {
     }
     if(path.startsWith('/api/owner/deposits/')&&path.endsWith('/proof')&&method==='GET'){requireRole(user,['owner']);const id=path.split('/')[4];if(!/^[0-9a-f-]{36}$/i.test(id))return fail('ID deposit tidak valid.',400);const p=await env.DB.prepare("SELECT proof_data_url,status FROM deposit_requests WHERE id=? AND status='APPROVED' LIMIT 1").bind(id).first();if(!p?.proof_data_url)return fail('Bukti transfer tidak ditemukan atau deposit belum disetujui.',404,'PROOF_NOT_FOUND');await audit(env,user,'DEPOSIT_PROOF_VIEWED','DEPOSIT',id,{scope:'owner',status:p.status},request);return json({ok:true,status:p.status,proofDataUrl:p.proof_data_url});}
     if(path.startsWith('/api/owner/withdrawals/')&&path.endsWith('/proof')&&method==='GET'){requireRole(user,['owner']);const id=path.split('/')[4];if(!/^[0-9a-f-]{36}$/i.test(id))return fail('ID withdrawal tidak valid.',400);const p=await env.DB.prepare("SELECT payout_proof_data_url,status,payout_proof_uploaded_at FROM withdrawal_requests WHERE id=? AND status='APPROVED' LIMIT 1").bind(id).first();if(!p?.payout_proof_data_url)return fail('Bukti pengiriman withdrawal belum diunggah.',404,'PROOF_NOT_FOUND');await audit(env,user,'WITHDRAWAL_PAYOUT_PROOF_VIEWED','WITHDRAWAL',id,{scope:'owner',status:p.status},request);return json({ok:true,status:p.status,uploadedAt:p.payout_proof_uploaded_at,proofDataUrl:p.payout_proof_data_url});}
-    if(path.startsWith('/api/admin/users/')&&path.endsWith('/status')&&method==='POST'){requireRole(user,['admin']);const id=path.split('/')[4];const body=await readJson(request);const status=String(body.status||'').toUpperCase();if(!/^[0-9a-f-]{36}$/i.test(id)||!['ACTIVE','FROZEN'].includes(status))return fail('Status pengguna tidak valid.',400,'INVALID_USER_STATUS');const target=await env.DB.prepare('SELECT id,role,status FROM users WHERE id=? LIMIT 1').bind(id).first();if(!target)return fail('Pengguna tidak ditemukan.',404,'USER_NOT_FOUND');if(target.id===user.id||target.role!=='user')return fail('Admin hanya dapat mengubah status akun User.',403,'ROLE_CHANGE_FORBIDDEN');if(target.status!==status){await env.DB.prepare("UPDATE users SET status=?,updated_at=? WHERE id=? AND role='user'").bind(status,new Date().toISOString(),id).run();await audit(env,user,status==='FROZEN'?'USER_FROZEN':'USER_UNFROZEN','USER',id,{previousStatus:target.status,status},request);}return json({ok:true,status,changed:target.status!==status});}
+    if(path.startsWith('/api/admin/users/')&&path.endsWith('/status')&&method==='POST'){
+      requireRole(user,['admin']);
+      const id=path.split('/')[4];
+      const body=await readJson(request);
+      const status=String(body.status||'').toUpperCase();
+      if(!/^[0-9a-f-]{36}$/i.test(id)||!['ACTIVE','FROZEN'].includes(status))return fail('Status pengguna tidak valid.',400,'INVALID_USER_STATUS');
+      const target=await env.DB.prepare('SELECT id,role,status FROM users WHERE id=? LIMIT 1').bind(id).first();
+      if(!target)return fail('Pengguna tidak ditemukan.',404,'USER_NOT_FOUND');
+      if(target.id===user.id||target.role!=='user')return fail('Admin hanya dapat mengubah status akun User.',403,'ROLE_CHANGE_FORBIDDEN');
+      if(target.status!==status){
+        const now=new Date().toISOString();
+        const action=status==='FROZEN'?'USER_FROZEN':'USER_UNFROZEN';
+        const auditDetails=JSON.stringify({previousStatus:target.status,status,request:auditRequestContext(request)});
+        const batch=await env.DB.batch([
+          env.DB.prepare("UPDATE users SET status=?,updated_at=? WHERE id=? AND role='user' AND status=?").bind(status,now,id,target.status),
+          env.DB.prepare("INSERT INTO audit_logs (id,actor_user_id,action,entity_type,entity_id,metadata_json) SELECT ?,?,?, 'USER',?,? WHERE changes()=1")
+            .bind(uuid(),user.id,action,id,auditDetails)
+        ]);
+        if(!(batch[0]?.meta?.changes>0))return fail('Status akun berubah sebelum pembaruan dapat diselesaikan. Muat ulang data pengguna.',409,'USER_STATUS_CONFLICT');
+        if(!(batch[1]?.meta?.changes>0))return fail('Perubahan status tidak memiliki audit yang lengkap.',409,'USER_STATUS_AUDIT_CONFLICT');
+      }
+      return json({ok:true,status,changed:target.status!==status});
+    }
     if (path === '/api/admin/invites' && method === 'GET') {
       requireRole(user, ['admin']);
       const rows = await env.DB.prepare('SELECT id,is_active,use_count,created_at,last_used_at FROM invite_codes ORDER BY created_at DESC LIMIT 100').all();
@@ -2019,7 +2041,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
       await audit(env,user,'ADMIN_CREATED','CONTROL_ACCOUNT',id,{username},request);
       return json({ok:true,admin:{id,username,status:'ACTIVE',createdAt:now}},201);
     }
-    const ownerAdminDelete=path.match(/^\/api\/owner\/admins\/([0-9a-f-]+)$/i);
+    const ownerAdminDelete=path.match(/^\\/api\\/owner\\/admins\\/([0-9a-f-]+)$/i);
     if(ownerAdminDelete&&method==='DELETE'){
       requireRole(user,['owner']);
       const target=await env.DB.prepare("SELECT id,display_name,status,role FROM users WHERE id=? LIMIT 1").bind(ownerAdminDelete[1]).first();
@@ -2028,11 +2050,24 @@ if (path === '/api/auth/logout' && method === 'POST') {
       const active=await env.DB.prepare("SELECT COUNT(*) AS count FROM users WHERE role='admin' AND status='ACTIVE'").first();
       if(Number(active?.count||0)<=1)return fail('Minimal satu akun Admin aktif harus dipertahankan.',409,'LAST_ACTIVE_ADMIN');
       const now=new Date().toISOString();
-      await env.DB.batch([
-        env.DB.prepare("UPDATE users SET status='CLOSED',updated_at=? WHERE id=? AND role='admin'").bind(now,target.id),
-        env.DB.prepare('DELETE FROM sessions WHERE user_id=?').bind(target.id)
+      const auditId=uuid();
+      const auditDetails=JSON.stringify({username:target.display_name,request:auditRequestContext(request)});
+      const batch=await env.DB.batch([
+        env.DB.prepare("UPDATE users SET status='CLOSED',updated_at=? WHERE id=? AND role='admin' AND status='ACTIVE' AND (SELECT COUNT(*) FROM users WHERE role='admin' AND status='ACTIVE')>1").bind(now,target.id),
+        env.DB.prepare("INSERT INTO audit_logs (id,actor_user_id,action,entity_type,entity_id,metadata_json) SELECT ?,?,'ADMIN_DISABLED','CONTROL_ACCOUNT',?,? WHERE changes()=1")
+          .bind(auditId,user.id,target.id,auditDetails),
+        env.DB.prepare("DELETE FROM sessions WHERE user_id=? AND EXISTS(SELECT 1 FROM audit_logs WHERE id=? AND action='ADMIN_DISABLED' AND entity_id=?)")
+          .bind(target.id,auditId,target.id)
       ]);
-      await audit(env,user,'ADMIN_DISABLED','CONTROL_ACCOUNT',target.id,{username:target.display_name},request);
+      if(!(batch[0]?.meta?.changes>0)){
+        const current=await env.DB.prepare('SELECT role,status FROM users WHERE id=? LIMIT 1').bind(target.id).first();
+        if(!current||current.role!=='admin')return fail('Akun Admin tidak ditemukan.',404,'ADMIN_NOT_FOUND');
+        if(current.status==='CLOSED')return fail('Akun Admin sudah dinonaktifkan.',409,'ADMIN_ALREADY_DISABLED');
+        const remaining=await env.DB.prepare("SELECT COUNT(*) AS count FROM users WHERE role='admin' AND status='ACTIVE'").first();
+        if(Number(remaining?.count||0)<=1)return fail('Minimal satu akun Admin aktif harus dipertahankan.',409,'LAST_ACTIVE_ADMIN');
+        return fail('Akun Admin berubah sebelum penghapusan dapat diselesaikan. Muat ulang data Admin.',409,'ADMIN_DELETE_CONFLICT');
+      }
+      if(!(batch[1]?.meta?.changes>0))return fail('Penghapusan Admin tidak memiliki audit yang lengkap.',409,'ADMIN_DELETE_AUDIT_CONFLICT');
       return json({ok:true,admin:{id:target.id,status:'CLOSED'}});
     }
     if(path==='/api/owner/system'&&method==='GET'){requireRole(user,['owner']);const x=await env.DB.prepare('SELECT is_paused,reason,updated_by,updated_at FROM system_control WHERE singleton_id=1').first();return json({ok:true,system:{paused:Number(x?.is_paused||0)===1,reason:x?.reason||'',updatedBy:x?.updated_by||null,updatedAt:x?.updated_at||null}});}
