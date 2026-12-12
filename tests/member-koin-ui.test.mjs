@@ -16,7 +16,7 @@ test('Authenticated Member is routed to the nine Koin-mode screens', () => {
   assert.match(ui, /\['arena','▥','Arena Tantangan'\]/);
   assert.match(ui, /const primary=\['home','results','arena','profile'\]/);
   assert.match(ui, /if\(route==='trade'\)return 'arena'/);
-  assert.match(ui, /if\(userArea&&state\.page==='trade'\)state\.page='arena'/);
+  assert.match(ui, /if\(userArea&&!\['home','results','arena','contracts','profit','sim-wallet','help','profile','account-settings','messages'\]\.includes\(state\.page\)\)state\.page='home'/);
   assert.match(ui, /Object\.assign\(views,\{home:memberKoinHomeView,arena:memberKoinArenaView,contracts:memberKoinRoundsView,results:memberKoinLogView,profit:memberKoinStatsView,'sim-wallet':memberKoinBagView,help:memberKoinHelpView,profile:memberKoinProfileView,messages:memberKoinNotificationsView\}\)/);
   for (const fn of ['memberKoinHomeView','memberKoinArenaView','memberKoinRoundsView','memberKoinLogView','memberKoinStatsView','memberKoinBagView','memberKoinProfileView','memberKoinNotificationsView','memberKoinHelpView']) {
     assert.ok(ui.includes('function '+fn+'()'), 'missing Member screen '+fn);

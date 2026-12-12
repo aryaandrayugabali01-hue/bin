@@ -26,40 +26,27 @@ test('User registration uses a single email, WhatsApp and password form without 
   assert.ok(registration.includes('EMAIL_EXISTS'));
 });
 
-test('Member simulator dashboard is primary while legacy wallet routes stay reachable', () => {
-  for (const page of ['deposit','exchange','withdraw','transactions']) assert.ok(ui.includes('data-page="' + page + '"'), 'missing preserved legacy route: ' + page);
-  for (const view of ['depositView','exchangeView','withdrawView']) assert.ok(ui.includes('function ' + view + '('));
-  const homeStart=ui.indexOf('function homeView()'),homeEnd=ui.indexOf('function transactionsView()',homeStart);
-  const home=ui.slice(homeStart,homeEnd);
-  assert.ok(home.includes('BINER SIMULATOR · MEMBER AREA'));
-  assert.ok(home.includes('Saldo Simulasi Virtual'));
-  assert.ok(home.includes('Ringkasan Simulasi'));
-  assert.doesNotMatch(home,/Mulai Trading Emas|Pasar Populer|nx-home-accountbar/);
-  assert.ok(ui.includes("nx-global-header"));
+test('Member navigation exposes Koin game screens instead of wallet or Long/Short actions',()=>{
+ for(const page of ['home','results','arena','contracts','profit','sim-wallet','help','profile','account-settings','messages'])assert.ok(ui.includes(":'"+page+"'")||ui.includes("'"+page+"'"),'missing Member page '+page);
+ assert.match(ui,/if\(userArea&&!\['home','results','arena','contracts','profit','sim-wallet','help','profile','account-settings','messages'\]\.includes\(state\.page\)\)state\.page='home'/);
+ const renderStart=ui.indexOf('async function refresh(options={}){'),renderEnd=ui.indexOf('function nav(){',renderStart);
+ const refresh=ui.slice(renderStart,renderEnd);
+ for(const route of ['/api/wallet','/api/transactions','/api/trading/positions'])assert.equal(refresh.includes(route),false);
 });
-
-test('wallet and other User data do not wait for the market feed', () => {
-  assert.ok(ui.includes("api('/api/market').then"));
-  assert.ok(ui.includes('Promise.allSettled([api(\'/api/wallet\'),api(\'/api/transactions\'),api(\'/api/trading/positions\'),api(\'/api/notifications\'),api(\'/api/auth/me\')])'));
-  const walletStart=worker.indexOf("if (path === '/api/wallet' && method === 'GET') {");
-  const walletEnd=worker.indexOf("if (path === '/api/transactions' && method === 'GET') {",walletStart);
-  const walletRoute=worker.slice(walletStart,walletEnd);
-  assert.ok(walletStart>=0&&walletEnd>walletStart);
-  assert.ok(walletRoute.includes('walletRows(env, user.id)'));
-  assert.ok(!walletRoute.includes('marketData()'));
-  assert.ok(walletRoute.includes('valuationSource:'));
+test('Member refresh uses only authenticated notifications and session state',()=>{
+ const start=ui.indexOf('async function refresh(options={}){'),end=ui.indexOf('function nav(){',start);
+ const refresh=ui.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ assert.ok(refresh.includes("Promise.allSettled([api('/api/notifications'),api('/api/auth/me')])"));
+ for(const route of ['/api/wallet','/api/transactions','/api/trading/positions'])assert.equal(refresh.includes(route),false);
+ assert.match(refresh,/state\.wallet=\[\]/);
+ assert.match(refresh,/state\.transactions=\[\]/);
 });
-
-test('first-deposit bank details are serialized inside the Dipay QRIS form', () => {
-  assert.ok(ui.includes("</b></div><form id=\"dipay-form\">'+bankBinding"));
-  assert.ok(ui.includes('name="bank"'));
-  assert.ok(ui.includes('name="accountNumber"'));
-  assert.ok(ui.includes('name="accountName"'));
-  assert.ok(ui.includes("const payload={amount:data.amount,referenceNote:data.referenceNote||'',bank:data.bank||'',accountNumber:data.accountNumber||'',accountName:data.accountName||''}"));
-  assert.ok(worker.includes('Bank, nomor rekening, dan nama pemilik wajib diisi pada deposit pertama.'));
-  assert.ok(worker.includes("if (path === '/api/deposits' && method === 'POST')"));
+test('Dipay, money movement and MOU APIs are explicitly retired from the active runtime',()=>{
+ assert.ok(worker.includes('isLegacyFinancialApiRoute'));
+ assert.ok(worker.includes('LEGACY_FEATURE_DISABLED'));
+ for(const marker of ["path === '/api/deposits'","path === '/api/withdrawals'","path === '/api/dipay/callback'","path === '/api/mous'","path.startsWith('/api/public/mous/')"])assert.ok(worker.includes(marker));
 });
-
 test('User history includes pending requests, exchange records and trade settlement details', () => {
   for (const table of ['deposit_requests','withdrawal_requests','exchange_trades','positions']) {
     assert.ok(worker.includes('FROM ' + table + ' WHERE user_id=?'), 'history source missing: ' + table);

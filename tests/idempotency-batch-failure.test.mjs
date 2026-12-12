@@ -105,7 +105,7 @@ async function assertBatchFailureReleasesTicket({ path, token, cookieName, role,
   const db = new FailingBatchD1(account(role, role + '-failure-test', token));
   const response = await app.fetch(
     mutationRequest(path, token, cookieName, key, body),
-    { DB: db },
+    { DB: db, BINER_LEGACY_FEATURES: 'enabled' },
     {}
   );
 

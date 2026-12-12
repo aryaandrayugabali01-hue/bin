@@ -2,100 +2,50 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-const worker = readFileSync(new URL('../src/index.js', import.meta.url), 'utf8');
-const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+const worker=readFileSync(new URL('../src/index.js',import.meta.url),'utf8');
+const ui=readFileSync(new URL('../src/ui.js',import.meta.url),'utf8');
+const config=readFileSync(new URL('../wrangler.jsonc',import.meta.url),'utf8');
 
-test('Owner has read-only transaction monitoring, wallet reconciliation, proof viewing and system pause/resume', () => {
-  for (const marker of [
-    "path === '/api/owner/activity'",
-    "path === '/api/owner/audit'",
-    "path === '/api/owner/wallets'",
-    "path==='/api/owner/system'",
-    "/api/owner/deposits/",
-    "/api/owner/withdrawals/",
-    'owner-system-form',
-    'owner-data-table',
-    'owner-data-ip',
-    'x.userIp',
-    'x.reviewerIp',
-    'data-owner-proof=',
-    'data-owner-withdrawal-proof='
-  ]) assert.ok(worker.includes(marker) || ui.includes(marker), 'missing Owner capability marker: ' + marker);
-  assert.doesNotMatch(worker, /api\/owner\/users/);
-  assert.doesNotMatch(worker, /api\/owner\/roles/);
-  assert.doesNotMatch(ui, /owner-role-form|data-owner-user-status/);
-  assert.doesNotMatch(ui, /Pengelolaan Role|Daftar Pengguna/);
+test('Worker explicitly decommissions legacy financial and trading APIs in production',()=>{
+  assert.match(config,/"BINER_LEGACY_FEATURES"\s*:\s*"disabled"/);
+  assert.match(worker,/env\.BINER_LEGACY_FEATURES !== 'enabled' && isLegacyFinancialApiRoute/);
+  for(const route of ["'GET /api/wallet'","'GET /api/transactions'","'POST /api/deposits'","'POST /api/withdrawals'","'POST /api/exchange'","'POST /api/trading/open'","'POST /api/admin/wallet/adjust'","'GET /api/owner/activity'"])assert.ok(worker.includes(route),'legacy route missing guard: '+route);
+  assert.match(worker,/LEGACY_FEATURE_DISABLED/);
+  assert.match(worker,/\/api\/dipay\/callback/);
 });
 
-test('Owner monitoring includes User and Admin IP/location and transaction proof visibility', () => {
-  for (const marker of [
-    'userIp: row.user_ip',
-    'reviewerIp: row.reviewer_ip',
-    'userCity: row.user_city',
-    'reviewerCity: row.reviewer_city',
-    'DEPOSIT_REQUESTED',
-    'DEPOSIT_APPROVED',
-    'WITHDRAWAL_REQUESTED',
-    'WITHDRAWAL_APPROVED'
-  ]) assert.ok(worker.includes(marker), 'missing audit mapping: ' + marker);
-  assert.ok(ui.includes('owner-data-ip'));
-  assert.ok(ui.includes('x.userIp'));
-  assert.ok(ui.includes('x.reviewerIp'));
-  assert.ok(ui.includes('data-owner-proof='));
-  assert.ok(ui.includes('data-owner-withdrawal-proof='));
-  assert.ok(ui.includes('Belum diunggah'));
-  assert.ok(worker.includes("completed.status='APPROVED'"));
-  assert.ok(worker.includes('payout_proof_data_url'));
-  assert.ok(worker.includes('WITHDRAWAL_PAYOUT_PROOF_ATTACHED'));
+test('Auth and account controls remain separate from disabled financial APIs',()=>{
+  for(const route of ["path === '/api/auth/register'","path === '/api/auth/login'","path === '/api/auth/me'","path === '/api/profile'","path === '/api/admin/users'","path==='/api/owner/admins'","path==='/api/owner/system'","path === '/api/owner/audit'"])assert.ok(worker.includes(route),'required account route missing: '+route);
+  assert.match(ui,/owner-system-form/);
+  assert.match(ui,/owner-admin-create-form/);
+  assert.match(ui,/data-user-status=/);
 });
 
-test('Admin retains all eight operations sections and its existing server routes', () => {
-  const tabs = ['dashboard','deposits','withdrawals','trading','wallet','users','accounts','invites','mou'];
-  for (const tab of tabs) {
-    assert.ok(ui.includes("['" + tab + "'"), 'Admin tab removed: ' + tab);
-    assert.ok(ui.includes('data-admin-panel="' + tab + '"'), 'Admin panel removed: ' + tab);
-  }
-  assert.ok(!ui.includes('data-admin-panel="audit"'));
-  assert.ok(!ui.includes('data-admin-tab="audit"'));
-  for (const route of [
-    "path === '/api/admin/overview'",
-    "path === '/api/admin/accounts'",
-    "path === '/api/admin/users'",
-    "path === '/api/admin/deposits'",
-    "path === '/api/admin/withdrawals'",
-    "path === '/api/admin/positions'",
-    "path === '/api/admin/wallet/adjust'",
-    "path==='/api/admin/audit'"
-  ]) assert.ok(worker.includes(route), 'Admin route removed: ' + route);
+test('Member refresh and route whitelist no longer invoke legacy wallet or trading APIs',()=>{
+  const start=ui.indexOf('async function refresh(options={}){'),end=ui.indexOf('function nav(){',start);
+  const refresh=ui.slice(start,end);
+  assert.ok(start>=0&&end>start);
+  for(const route of ['/api/wallet','/api/transactions','/api/trading/positions'])assert.equal(refresh.includes(route),false);
+  assert.match(refresh,/api\('\/api\/notifications'\)/);
+  assert.match(ui,/if\(userArea&&!\['home','results','arena','contracts','profit','sim-wallet','help','profile','account-settings','messages'\]\.includes\(state\.page\)\)state\.page='home'/);
 });
 
-test('Global pause blocks User and Admin mutations, while Owner can resume', () => {
-  assert.ok(worker.includes("if(paused&&method!=='GET'&&!pauseExemptPaths.includes(path)&&!ownerResume)"));
-  assert.ok(worker.includes("const ownerResume=path==='/api/owner/system'&&method==='POST'"));
-  for (const authPath of ['/api/auth/login','/api/auth/logout','/api/admin/login','/api/admin/logout','/api/owner/login','/api/owner/logout']) {
-    assert.ok(worker.includes("'" + authPath + "'"));
-  }
+test('Admin and Owner dashboards no longer surface legacy finance operations',()=>{
+  const adminStart=ui.indexOf('async function adminView(){'),ownerStart=ui.indexOf('async function ownerView(){'),ownerEnd=ui.indexOf('function maskPrivateValue(',ownerStart);
+  const admin=ui.slice(adminStart,ui.indexOf('function mouDocumentHtml(',adminStart));
+  const owner=ui.slice(ownerStart,ownerEnd);
+  assert.ok(adminStart>=0&&ownerStart>adminStart&&ownerEnd>ownerStart);
+  for(const route of ['/api/admin/overview','/api/admin/deposits','/api/admin/withdrawals','/api/admin/trades','/api/admin/wallet/adjust'])assert.equal(admin.includes(route),false);
+  for(const route of ['/api/owner/activity','/api/owner/wallets','/api/owner/deposits','/api/owner/withdrawals'])assert.equal(owner.includes(route),false);
+  assert.ok(admin.includes("panel('winrate',"));
+  assert.ok(admin.includes("panel('audit-log',"));
+  assert.ok(owner.includes("api('/api/owner/audit')"));
+  assert.match(owner,/owner-system-form/);
 });
 
-test('Owner transaction table shows approval time, city, small IP text and modal proof', () => {
-  assert.match(ui, /owner-data-table/);
-  assert.match(ui, /owner-data-time/);
-  assert.match(ui, /owner-data-city/);
-  assert.match(ui, /owner-data-ip/);
-  assert.match(ui, /x\.reviewedAt/);
-  assert.match(ui, /x\.userIp/);
-  assert.match(ui, /x\.reviewerIp/);
-  assert.match(ui, /showOwnerProofModal\(proofData\.proofDataUrl/);
-  assert.match(ui, /owner-proof-modal-backdrop/);
-  assert.match(ui, /data-owner-proof-close/);
-  assert.match(ui, /data-owner-page-index/);
-});
-
-test('Owner and Admin transaction notifications poll counts without rerendering the full page', () => {
-  assert.match(ui, /admin-transaction-alert/);
-  assert.match(ui, /owner-transaction-alert/);
-  assert.match(ui, /pollAdminTransactionNotifications/);
-  assert.match(ui, /pollOwnerTransactionNotifications/);
-  assert.doesNotMatch(ui, /setInterval\(\(\)=>\{if\(state\.user\)refresh\(\{background:true\}\)/);
-  assert.match(ui, /updateTradeMarketElements/);
+test('Registration does not provision legacy wallets or grant nonzero Koin',()=>{
+  const start=worker.indexOf("if (path === '/api/auth/register' && method === 'POST')"),end=worker.indexOf("if (path === '/api/auth/login' && method === 'POST')",start);
+  const reg=worker.slice(start,end);
+  assert.doesNotMatch(reg,/INSERT INTO wallets/);
+  assert.doesNotMatch(reg,/INSERT INTO ledger/);
 });

@@ -97,7 +97,7 @@ test('wallet balances remain available when the public market source is offline'
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async () => { throw new Error('offline test fixture'); };
   try {
-    const response = await app.fetch(userRequest('/api/wallet'), { DB: new UserD1() }, {});
+    const response = await app.fetch(userRequest('/api/wallet'), { DB: new UserD1(), BINER_LEGACY_FEATURES: 'enabled' }, {});
     assert.equal(response.status, 200);
     const body = await response.json();
     assert.equal(body.ok, true);
@@ -111,7 +111,7 @@ test('wallet balances remain available when the public market source is offline'
 });
 
 test('User transaction history includes pending requests and settled trading details', async () => {
-  const response = await app.fetch(userRequest('/api/transactions'), { DB: new UserD1() }, {});
+  const response = await app.fetch(userRequest('/api/transactions'), { DB: new UserD1(), BINER_LEGACY_FEATURES: 'enabled' }, {});
   assert.equal(response.status, 200);
   const body = await response.json();
   assert.equal(body.ok, true);
@@ -135,7 +135,7 @@ test('User auth snapshot returns the current server-side bank verification state
       return result;
     }
   }
-  const response = await app.fetch(userRequest('/api/auth/me'), { DB: new VerifiedUserD1() }, {});
+  const response = await app.fetch(userRequest('/api/auth/me'), { DB: new VerifiedUserD1(), BINER_LEGACY_FEATURES: 'enabled' }, {});
   assert.equal(response.status, 200);
   const body = await response.json();
   assert.equal(body.user.is_verified, 1);
@@ -144,7 +144,7 @@ test('User auth snapshot returns the current server-side bank verification state
 });
 
 test('protected User wallet endpoint rejects a missing session before returning account data', async () => {
-  const response = await app.fetch(new Request('https://biner.web.id/api/wallet'), { DB: new UserD1() }, {});
+  const response = await app.fetch(new Request('https://biner.web.id/api/wallet'), { DB: new UserD1(), BINER_LEGACY_FEATURES: 'enabled' }, {});
   assert.equal(response.status, 401);
   const body = await response.json();
   assert.equal(body.ok, false);
@@ -152,7 +152,7 @@ test('protected User wallet endpoint rejects a missing session before returning 
 });
 
 test('User positions endpoint returns settled database values without inventing market mark or floating P/L', async () => {
-  const response = await app.fetch(userRequest('/api/trading/positions'), { DB: new UserD1() }, {});
+  const response = await app.fetch(userRequest('/api/trading/positions'), { DB: new UserD1(), BINER_LEGACY_FEATURES: 'enabled' }, {});
   assert.equal(response.status, 200);
   const body = await response.json();
   assert.equal(body.ok, true);

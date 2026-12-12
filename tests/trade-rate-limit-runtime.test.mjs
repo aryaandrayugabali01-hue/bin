@@ -70,10 +70,10 @@ function openRequest() {
 test('Trade opening rejects the 31st request from the same User within 60 seconds', async () => {
   const db = new RateLimitD1();
   for (let n = 1; n <= 30; n++) {
-    const response = await app.fetch(openRequest(), { DB: db }, {});
+    const response = await app.fetch(openRequest(), { DB: db, BINER_LEGACY_FEATURES: 'enabled' }, {});
     assert.equal(response.status, 400, 'request ' + n + ' should reach trade payload validation');
   }
-  const limited = await app.fetch(openRequest(), { DB: db }, {});
+  const limited = await app.fetch(openRequest(), { DB: db, BINER_LEGACY_FEATURES: 'enabled' }, {});
   assert.equal(limited.status, 429);
   const body = await limited.json();
   assert.equal(body.error.code, 'TRADE_RATE_LIMITED');

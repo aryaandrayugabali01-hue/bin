@@ -3,99 +3,45 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import test from 'node:test';
 
-const read = (relative) => readFileSync(new URL('../' + relative, import.meta.url), 'utf8');
-const worker = read('src/index.js');
-const ui = read('src/ui.js');
-const migration = read('migrations/0005_system_control.sql');
+const read=(relative)=>readFileSync(new URL('../'+relative,import.meta.url),'utf8');
+const worker=read('src/index.js'), ui=read('src/ui.js'), migration=read('migrations/0005_system_control.sql');
 
-test('restored source and compressed deployment snapshots are byte-identical', () => {
-  const packedWorker = gunzipSync(Buffer.from(read('src/index.js.gz.b64').trim(), 'base64')).toString('utf8');
-  const packedUi = gunzipSync(Buffer.from(read('src/ui.js.gz.b64').trim(), 'base64')).toString('utf8');
-  assert.equal(packedWorker, worker);
-  assert.equal(packedUi, ui);
+test('source and compressed deployment snapshots are byte-identical',()=>{
+ const workerZip=gunzipSync(Buffer.from(read('src/index.js.gz.b64').trim(),'base64')).toString('utf8');
+ const uiZip=gunzipSync(Buffer.from(read('src/ui.js.gz.b64').trim(),'base64')).toString('utf8');
+ assert.equal(workerZip,worker); assert.equal(uiZip,ui);
 });
-
-test('User, Admin, and Owner use independent server-side session cookies', () => {
-  assert.match(worker, /biner_admin_session/);
-  assert.match(worker, /biner_owner_session/);
-  assert.match(worker, /biner_session/);
-  assert.match(worker, /path\.startsWith\('\/api\/admin\/'\).*biner_admin_session/);
-  assert.match(worker, /path\.startsWith\('\/api\/owner\/'\).*biner_owner_session/);
+test('User, Admin and Owner keep independent server-side sessions',()=>{
+ for(const marker of ['biner_admin_session','biner_owner_session','biner_session'])assert.ok(worker.includes(marker));
+ assert.ok(worker.includes("path.startsWith('/api/admin/')")); assert.ok(worker.includes("path.startsWith('/api/owner/')"));
 });
-
-test('Admin can freeze only User accounts and records the action', () => {
-  assert.match(worker, /api\/admin\/users/);
-  assert.match(worker, /target\.role!=='user'/);
-  assert.match(worker, /USER_FROZEN/);
-  assert.match(worker, /USER_UNFROZEN/);
-  assert.match(ui, /data-user-status=/);
+test('Admin can freeze only User accounts and records the action',()=>{
+ for(const marker of ["target.role!=='user'","USER_FROZEN","USER_UNFROZEN"])assert.ok(worker.includes(marker));
+ assert.ok(ui.includes('data-user-status='));
 });
-
-test('Owner-only proof access and audit routes are present', () => {
-  assert.match(worker, /api\/owner\/deposits/);
-  assert.match(worker, /api\/owner\/withdrawals/);
-  assert.match(worker, /requireRole\(user,\['owner'\]\)/);
-  assert.match(worker, /api\/admin\/audit/);
-  assert.match(ui, /data-owner-proof=/);
-  assert.match(ui, /data-owner-withdrawal-proof=/);
+test('Owner retains Admin management, system controls and audit without legacy finance routes',()=>{
+ for(const marker of ["path==='/api/owner/admins'","path==='/api/owner/system'","/api/owner/audit"])assert.ok(worker.includes(marker));
+ const owner=ui.slice(ui.indexOf('async function ownerView(){'),ui.indexOf('function maskPrivateValue('));
+ for(const marker of ["api('/api/owner/system')","api('/api/owner/admins')","api('/api/owner/audit')",'owner-admin-create-form','owner-system-form'])assert.ok(owner.includes(marker));
+ for(const route of ['/api/owner/activity','/api/owner/wallets','/api/owner/deposits','/api/owner/withdrawals'])assert.equal(owner.includes(route),false);
 });
-
-test('Owner pause/resume is backed by an additive singleton migration', () => {
-  assert.match(migration, /CREATE TABLE IF NOT EXISTS system_control/);
-  assert.match(migration, /INSERT OR IGNORE INTO system_control/);
-  assert.match(worker, /api\/owner\/system/);
-  assert.match(worker, /SYSTEM_PAUSED/);
-  assert.match(worker, /pauseExemptPaths=.*api\/admin\/login.*api\/owner\/login/);
-  assert.match(worker, /ownerResume=path===['\"]\/api\/owner\/system['\"]&&method===['\"]POST['\"]/);
-  assert.match(ui, /owner-system-form/);
-  assert.match(ui, /Pause aplikasi/);
-  assert.match(ui, /Resume aplikasi/);
+test('Owner pause/resume remains backed by the existing singleton migration',()=>{
+ assert.match(migration,/CREATE TABLE IF NOT EXISTS system_control/); assert.match(migration,/INSERT OR IGNORE INTO system_control/);
+ assert.ok(worker.includes("path==='/api/owner/system'&&method==='POST'")); assert.ok(worker.includes('SYSTEM_PAUSED'));
+ assert.ok(ui.includes('Pause aplikasi')); assert.ok(ui.includes('Resume aplikasi'));
 });
-
-test('new audit records include request IP and Cloudflare location metadata', () => {
-  assert.match(worker, /auditRequestContext/);
-  assert.match(worker, /CF-Connecting-IP/);
-  assert.match(worker, /city:cf\.city/);
-  assert.match(worker, /region:cf\.region/);
-  assert.match(worker, /country:cf\.country/);
-  assert.match(ui, /owner-data-ip/);
-  assert.match(ui, /x\.userIp/);
-  assert.match(ui, /x\.reviewerIp/);
+test('audit and role-specific logout remain active',()=>{
+ for(const marker of ['auditRequestContext','CF-Connecting-IP','city:cf.city','region:cf.region','country:cf.country','USER_LOGOUT','ADMIN_LOGOUT','OWNER_LOGOUT'])assert.ok(worker.includes(marker));
+ assert.ok(worker.includes("path==='/api/admin/audit'")); assert.ok(worker.includes("path === '/api/owner/audit'"));
 });
-
-test('real execution and real payouts remain disabled while Admin simulation controls stay preview-only', () => {
-  assert.match(worker, /realExecution:\s*false/);
-  assert.match(ui, /tidak ada pencairan bank otomatis/i);
-  const panels = ui.slice(ui.indexOf('function adminStage1Panels(){'), ui.indexOf('async function adminView(){'));
-  assert.match(panels, /Kontrol winrate hanya untuk permainan Koin internal non-tunai/);
-  assert.match(panels, /Grafik referensi bukan penentu hasil ronde/);
-  assert.match(panels, /Simpan konfigurasi · belum aktif/);
-  assert.doesNotMatch(panels, /\bapi\s*\(/);
+test('real execution is disabled and Admin Winrate is explicitly non-operational',()=>{
+ assert.ok(worker.includes('realExecution: false')); assert.ok(worker.includes('KOIN_PREVIEW'));
+ const admin=ui.slice(ui.indexOf('async function adminView(){'),ui.indexOf('function mouDocumentHtml('));
+ for(const marker of ["panel('winrate',",'Winrate Global','Winrate Per User','BELUM AKTIF','disabled'])assert.ok(admin.includes(marker));
+ assert.equal(ui.includes('function adminStage1Panels(){'),false);
 });
-
-test('a frozen Admin or Owner control account cannot be reactivated by login', () => {
-  assert.match(worker, /CONTROL_ACCOUNT_DISABLED/);
-  assert.match(worker, /CONTROL_ROLE_MISMATCH/);
-  assert.doesNotMatch(worker, /UPDATE users SET role=\?,status='ACTIVE'/);
-});
-
-test('viewing deposit proof and all role-specific logout actions are audited', () => {
-  assert.match(worker, /DEPOSIT_PROOF_VIEWED/);
-  assert.match(worker, /USER_LOGOUT/);
-  assert.match(worker, /ADMIN_LOGOUT/);
-  assert.match(worker, /OWNER_LOGOUT/);
-});
-
-test('Owner transaction activity shows separate user and reviewer IP/location from audit events', () => {
-  for (const marker of [
-    "$.request.ip", "$.request.city", "$.request.region", "$.request.country",
-    "DEPOSIT_REQUESTED", "WITHDRAWAL_REQUESTED", "DEPOSIT_APPROVED", "WITHDRAWAL_APPROVED"
-  ]) assert.ok(worker.includes(marker), 'missing audit field ' + marker);
-  assert.match(worker, /userIp: row\.user_ip/);
-  assert.match(worker, /reviewerIp: row\.reviewer_ip/);
-  assert.match(ui, /owner-data-ip/);
-  assert.match(ui, /x\.userIp/);
-  assert.match(ui, /x\.reviewerIp/);
-  assert.match(worker, /WITHDRAWAL_PAYOUT_PROOF_ATTACHED/);
-  assert.match(worker, /payout_proof_data_url/);
+test('Owner console shows operational audit history and no deprecated finance API calls',()=>{
+ const owner=ui.slice(ui.indexOf('async function ownerView(){'),ui.indexOf('function maskPrivateValue('));
+ assert.ok(owner.includes('Catatan Operasional'));
+ for(const route of ['/api/owner/activity','/api/owner/wallets','/api/owner/deposits','/api/owner/withdrawals'])assert.equal(owner.includes(route),false);
 });

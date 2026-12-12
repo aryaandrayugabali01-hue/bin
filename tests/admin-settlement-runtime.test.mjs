@@ -174,7 +174,7 @@ function adminRequest(path, body, idempotencyKey = 'settlement-key-00000001') {
 
 test('Admin settlement queue returns every OPEN position with margin and quantity', async () => {
   const db = new SettlementD1();
-  const response = await app.fetch(adminRequest('/api/admin/trades'), { DB: db }, {});
+  const response = await app.fetch(adminRequest('/api/admin/trades'), { DB: db, BINER_LEGACY_FEATURES: 'enabled' }, {});
   assert.equal(response.status, 200);
   const body = await response.json();
   assert.equal(body.ok, true);
@@ -188,7 +188,7 @@ test('Admin settlement closes position and synchronizes wallet, ledger, notifica
   const db = new SettlementD1();
   const response = await app.fetch(adminRequest('/api/admin/trades/a1b2c3d4-1111-4222-8333-abcdef123456/settle', {
     profitLoss: '0.05', note: 'Hasil pemeriksaan Admin'
-  }), { DB: db }, {});
+  }), { DB: db, BINER_LEGACY_FEATURES: 'enabled' }, {});
   assert.equal(response.status, 200);
   const body = await response.json();
   assert.equal(body.status, 'CLOSED');
@@ -211,9 +211,9 @@ test('Retry after a committed settlement replays the stored result without settl
   const request = () => adminRequest('/api/admin/trades/a1b2c3d4-1111-4222-8333-abcdef123456/settle', {
     profitLoss: '0.05', note: 'Retry safe'
   }, 'settlement-retry-key-000001');
-  const first = await app.fetch(request(), { DB: db }, {});
+  const first = await app.fetch(request(), { DB: db, BINER_LEGACY_FEATURES: 'enabled' }, {});
   assert.equal(first.status, 200);
-  const second = await app.fetch(request(), { DB: db }, {});
+  const second = await app.fetch(request(), { DB: db, BINER_LEGACY_FEATURES: 'enabled' }, {});
   assert.equal(second.status, 200);
   const body = await second.json();
   assert.equal(body.replayed, true);
@@ -227,7 +227,7 @@ test('Admin settlement accepts losses above locked margin without a system maxim
   const db = new SettlementD1();
   const response = await app.fetch(adminRequest('/api/admin/trades/a1b2c3d4-1111-4222-8333-abcdef123456/settle', {
     profitLoss: '-1.01', note: 'Loss without system cap'
-  }, 'settlement-loss-key-000001'), { DB: db }, {});
+  }, 'settlement-loss-key-000001'), { DB: db, BINER_LEGACY_FEATURES: 'enabled' }, {});
   assert.equal(response.status, 200);
   const body = await response.json();
   assert.equal(body.status, 'CLOSED');
@@ -245,7 +245,7 @@ test('Settlement is blocked when the User locked margin is inconsistent', async 
   const db = new SettlementD1({ lockedUnits: 99999999 });
   const response = await app.fetch(adminRequest('/api/admin/trades/a1b2c3d4-1111-4222-8333-abcdef123456/settle', {
     profitLoss: '0', note: 'Check wallet'
-  }, 'settlement-wallet-key-000001'), { DB: db }, {});
+  }, 'settlement-wallet-key-000001'), { DB: db, BINER_LEGACY_FEATURES: 'enabled' }, {});
   assert.equal(response.status, 409);
   assert.equal(db.position.status, 'OPEN');
   assert.equal(db.wallet.locked_units, 99999999);
@@ -255,7 +255,7 @@ test('Settlement is blocked when the User locked margin is inconsistent', async 
 
 test('non-Admin control account cannot read or settle the Admin queue', async () => {
   const db = new SettlementD1({ role: 'user' });
-  const response = await app.fetch(adminRequest('/api/admin/trades'), { DB: db }, {});
+  const response = await app.fetch(adminRequest('/api/admin/trades'), { DB: db, BINER_LEGACY_FEATURES: 'enabled' }, {});
   assert.equal(response.status, 403);
   assert.equal(db.position.status, 'OPEN');
   assert.equal(db.ledger.length, 0);

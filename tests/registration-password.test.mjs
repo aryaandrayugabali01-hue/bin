@@ -14,11 +14,12 @@ test('registration accepts email, WhatsApp and password without an invitation co
  for(const t of ['normalizePhone(body.phone)',"String(body.email || '').trim().toLowerCase()","String(body.displayName || '').trim()","String(body.password || '')",'password.length < 6','hashPassword(password)','EMAIL_EXISTS'])assert.ok(h.includes(t));
  assert.doesNotMatch(h,/inviteCode|invite_codes|INVALID_INVITE_CODE/i);
 });
-test('registration creates a user, wallet rows and audit record while retaining legacy phone signup',()=>{
+test('registration creates a Member and audit record with zero initial Koin',()=>{
  const h=registrationHandler();
- for(const t of ['INSERT INTO users(id,email,phone,invite_code_used,display_name,password_hash) VALUES(?,?,?,?,?,?)','INSERT INTO wallets(user_id,asset,available_units,locked_units)','USER_REGISTERED',".bind(userId, accountEmail, phone, '', displayName, passwordHash)","registrationMethod: 'password'"])assert.ok(h.includes(t));
-});
-test('login accepts email and retains WhatsApp compatibility',()=>{
+ for(const marker of ['INSERT INTO users(id,email,phone,invite_code_used,display_name,password_hash) VALUES(?,?,?,?,?,?)','USER_REGISTERED',"registrationMethod: 'password'"])assert.ok(h.includes(marker));
+ assert.doesNotMatch(h,/INSERT INTO wallets|INSERT INTO ledger/);
+ assert.ok(backend.includes('initialProvisioning: 0'));
+});test('login accepts email and retains WhatsApp compatibility',()=>{
  const start=backend.indexOf("if (path === '/api/auth/login' && method === 'POST')"),end=backend.indexOf("if (path === '/api/auth/logout'",start);
  const h=backend.slice(start,end);
  for(const t of ['body.identifier || body.email || body.phone','lower(email)=?','normalizePhone(body.phone','verifyPassword(password, user.password_hash)'])assert.ok(h.includes(t));

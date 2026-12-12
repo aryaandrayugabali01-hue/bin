@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import app from '../src/index.js';
 
 const guardedEnv = {
+  BINER_LEGACY_FEATURES: 'enabled',
   DB: {
     prepare() {
       throw new Error('Dipay callback must verify the HMAC before any database access.');

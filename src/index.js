@@ -496,7 +496,6 @@ async function completeGoogleLogin(request, env) {
         env.DB.prepare("INSERT OR IGNORE INTO users(id,email,phone,display_name,password_hash,role,status) VALUES(?,?,NULL,?,'oauth$google','user','ACTIVE')").bind(newUserId, internalEmail, displayName),
         env.DB.prepare("INSERT OR IGNORE INTO auth_identities(id,provider,provider_subject,user_id,email,created_at,last_login_at) SELECT ?, 'google', ?, id, ?, ?, ? FROM users WHERE email=?").bind(uuid(), subject, email, now, now, internalEmail)
       ];
-      for (const asset of ASSETS) statements.push(env.DB.prepare("INSERT OR IGNORE INTO wallets(user_id,asset,available_units,locked_units) SELECT user_id,?,0,0 FROM auth_identities WHERE provider='google' AND provider_subject=?").bind(asset, subject));
       statements.push(env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) SELECT ?,user_id,'USER_REGISTERED','USER',?,? FROM auth_identities WHERE provider='google' AND provider_subject=?").bind(uuid(), newUserId, JSON.stringify({ registrationMethod: 'google', providerEmail: email, request: auditRequestContext(request) }), subject));
       await env.DB.batch(statements);
       identity = await selectIdentity();
@@ -902,11 +901,43 @@ function dipayIntegrationStatus(env) {
   return { ...INTEGRATION_STATUS, depositProvider: ready ? (mode === 'live' ? 'DIPAY_QRIS_LIVE_READY' : 'DIPAY_QRIS_SANDBOX_READY') : 'NOT_CONFIGURED' };
 }
 
+
+const LEGACY_DISABLED_API_ROUTES = new Set([
+  'GET /api/wallet','GET /api/transactions','POST /api/deposits','POST /api/withdrawals','POST /api/exchange',
+  'GET /api/trading/positions','POST /api/trading/open',
+  'GET /api/admin/overview','GET /api/admin/deposits','GET /api/admin/withdrawals','GET /api/admin/positions',
+  'GET /api/admin/trades','GET /api/admin/accounts','POST /api/admin/wallet/adjust',
+  'GET /api/owner/wallets','GET /api/owner/activity'
+]);
+function isLegacyFinancialApiRoute(path, method, url) {
+  if (path === '/api/dipay/callback') return true;
+  if (path === '/api/dipay/invoices' && method === 'POST') return true;
+  if (method === 'GET' && /^\/api\/dipay\/invoices\/[0-9a-f-]{36}\/status$/i.test(path)) return true;
+  if (LEGACY_DISABLED_API_ROUTES.has(method + ' ' + path)) return true;
+  if (/^\/api\/trading\/positions\/[0-9a-f-]{36}\/close$/i.test(path) && method === 'POST') return true;
+  if (/^\/api\/admin\/trades\/[0-9a-f-]{36}\/settle$/i.test(path) && method === 'POST') return true;
+  if (/^\/api\/admin\/deposits\/[0-9a-f-]{36}\/proof$/i.test(path) && method === 'GET') return true;
+  if (/^\/api\/admin\/deposits\/[0-9a-f-]{36}\/(approve|reject)$/i.test(path) && method === 'POST') return true;
+  if (/^\/api\/admin\/withdrawals\/[0-9a-f-]{36}\/proof$/i.test(path) && ['GET','POST'].includes(method)) return true;
+  if (/^\/api\/admin\/withdrawals\/[0-9a-f-]{36}\/(approve|reject)$/i.test(path) && method === 'POST') return true;
+  if (/^\/api\/owner\/(deposits|withdrawals)\/[0-9a-f-]{36}\/proof$/i.test(path) && method === 'GET') return true;
+  if (path === '/api/mous' && method === 'GET') return true;
+  if (path.startsWith('/api/mous/') && path.endsWith('/sign') && method === 'POST') return true;
+  if (path === '/api/admin/mous' && ['GET','POST'].includes(method)) return true;
+  if (path.startsWith('/api/admin/mous/') && (method === 'GET' || (method === 'POST' && path.endsWith('/acknowledge')))) return true;
+  if (path.startsWith('/api/public/mous/') && method === 'POST' && path.endsWith('/sign')) return true;
+  if (path === '/api/market' && (url.searchParams.has('rates') || url.searchParams.has('symbol'))) return true;
+  return false;
+}
+
 async function routeApi(request, env, ctx) {
   const url = new URL(request.url);
   let path = url.pathname;
   if (path === '/api/trade/open') path = '/api/trading/open';
   const method = request.method.toUpperCase();
+  if (env.BINER_LEGACY_FEATURES !== 'enabled' && isLegacyFinancialApiRoute(path, method, url)) {
+    return fail('Fitur wallet, deposit, penarikan, pertukaran, Dipay, dan trading lama telah dinonaktifkan.', 410, 'LEGACY_FEATURE_DISABLED');
+  }
 
   if (path === '/api/dipay/callback') return await dipayCallback(request, env);
 
@@ -962,10 +993,10 @@ async function routeApi(request, env, ctx) {
 
   if (path === '/api/health' && method === 'GET') {
     const row = await env.DB.prepare('SELECT 1 AS ok').first();
-    return json({ ok: true, service: 'Biner', database: row?.ok === 1, mode: 'SANDBOX_TRADING', realExecution: false, integrations: dipayIntegrationStatus(env) });
+    return json({ ok: true, service: 'BINER', database: row?.ok === 1, mode: 'KOIN_PREVIEW', realExecution: false, legacyFeatures: env.BINER_LEGACY_FEATURES === 'enabled' ? 'ENABLED' : 'DISABLED', koinEngine: 'NOT_CONFIGURED', adminWinrate: 'NOT_CONFIGURED' });
   }
   if (path === '/api/config' && method === 'GET') {
-    return json({ ok: true, brand: 'BINER', app: 'Biner', assets: ASSETS, maxLeverage: 160, leverageOptions: LEVERAGE_OPTIONS, sandbox: true, realExecution: false, integrations: dipayIntegrationStatus(env) });
+    return json({ ok: true, brand: 'BINER', app: 'BINER Member v1.1', mode: 'KOIN_PREVIEW', legacyFeatures: env.BINER_LEGACY_FEATURES === 'enabled' ? 'ENABLED' : 'DISABLED', realExecution: false, koin: { engine: 'NOT_CONFIGURED', initialProvisioning: 0, provisioning: 'ADMIN_MANUAL', minimumPerRound: 100, maximumPerRound: 50000, precision: 2 }, rounds: { enabled: false, durationsSeconds: [15, 30, 45, 60, 300] }, adminWinrate: { global: 'NOT_CONFIGURED', perUser: 'NOT_CONFIGURED' } });
   }
   if (path === '/api/market' && method === 'GET') {
     if (url.searchParams.get('rates') === 'exchange') {
@@ -1017,7 +1048,6 @@ async function routeApi(request, env, ctx) {
         env.DB.prepare('INSERT INTO users(id,email,phone,invite_code_used,display_name,password_hash) VALUES(?,?,?,?,?,?)')
           .bind(userId, accountEmail, phone, '', displayName, passwordHash)
       ];
-      for (const asset of ASSETS) statements.push(env.DB.prepare('INSERT INTO wallets(user_id,asset,available_units,locked_units) SELECT ?,?,0,0 WHERE EXISTS(SELECT 1 FROM users WHERE id=?)').bind(userId, asset, userId));
       statements.push(env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) SELECT ?,?,'USER_REGISTERED','USER',?,? WHERE EXISTS(SELECT 1 FROM users WHERE id=?)").bind(uuid(), userId, userId, JSON.stringify({ email: email || null, phone, registrationMethod: 'password', request: auditRequestContext(request) }), userId));
       const registrationBatch = await env.DB.batch(statements);
       if (!(registrationBatch[0]?.meta?.changes > 0)) throw new Error('User registration insert did not complete.');
@@ -1778,15 +1808,8 @@ if (path === '/api/auth/logout' && method === 'POST') {
     return json({ ok: true, accounts: rows.results || [] });
   }
   if (path === '/api/admin/users' && method === 'GET') {
-      const rows = await env.DB.prepare(`SELECT u.id,u.phone AS email,u.phone,u.display_name,u.role,u.status,u.created_at,u.is_verified,u.bank,u.account_number,u.account_name,
-         COALESCE(SUM(w.available_units+w.locked_units),0) AS total_units_usdt,
-         (SELECT json_extract(a.metadata_json,'$.request.ip') FROM audit_logs a WHERE a.actor_user_id=u.id AND json_valid(a.metadata_json) AND json_extract(a.metadata_json,'$.request.ip') IS NOT NULL ORDER BY a.created_at DESC LIMIT 1) AS last_ip,
-         (SELECT json_extract(a.metadata_json,'$.request.city') FROM audit_logs a WHERE a.actor_user_id=u.id AND json_valid(a.metadata_json) AND json_extract(a.metadata_json,'$.request.ip') IS NOT NULL ORDER BY a.created_at DESC LIMIT 1) AS last_city,
-         (SELECT json_extract(a.metadata_json,'$.request.region') FROM audit_logs a WHERE a.actor_user_id=u.id AND json_valid(a.metadata_json) AND json_extract(a.metadata_json,'$.request.ip') IS NOT NULL ORDER BY a.created_at DESC LIMIT 1) AS last_region,
-         (SELECT json_extract(a.metadata_json,'$.request.country') FROM audit_logs a WHERE a.actor_user_id=u.id AND json_valid(a.metadata_json) AND json_extract(a.metadata_json,'$.request.ip') IS NOT NULL ORDER BY a.created_at DESC LIMIT 1) AS last_country,
-         (SELECT a.created_at FROM audit_logs a WHERE a.actor_user_id=u.id AND json_valid(a.metadata_json) AND json_extract(a.metadata_json,'$.request.ip') IS NOT NULL ORDER BY a.created_at DESC LIMIT 1) AS last_seen_at
-        FROM users u LEFT JOIN wallets w ON w.user_id=u.id AND w.asset='USDT'
-        GROUP BY u.id ORDER BY u.created_at DESC LIMIT 200`).all();
+      const rows = await env.DB.prepare(`SELECT id,phone,display_name,role,status,created_at,is_verified
+        FROM users ORDER BY created_at DESC LIMIT 200`).all();
       return json({ ok: true, users: rows.results || [] });
     }
     if (path === '/api/admin/deposits' && method === 'GET') {
@@ -2041,6 +2064,7 @@ export default {
       });
 
       const mouPage = pagePath.match(/^\/mou\/([0-9a-f-]{36})$/i);
+      if (mouPage) return response('Halaman MOU telah dihentikan.', 410, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' });
       if (mouPage) {
         const document = await env.DB.prepare('SELECT id,title,body,status,signature_data_url,signature_name,signed_at,document_number,investor_full_name,investor_phone,investor_address,investment_amount,tenor FROM mou_documents WHERE id=? LIMIT 1').bind(mouPage[1]).first();
         if (!document) return fail('Tautan MOU tidak ditemukan atau sudah tidak berlaku.', 404, 'MOU_NOT_FOUND');

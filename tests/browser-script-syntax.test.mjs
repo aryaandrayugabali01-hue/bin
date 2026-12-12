@@ -3,25 +3,16 @@ import vm from 'node:vm';
 import test from 'node:test';
 import { APP_HTML } from '../src/ui.js';
 
-test('generated browser application script parses before deployment', () => {
-  const scriptStart = APP_HTML.indexOf('<script');
-  assert.notEqual(scriptStart, -1, 'application script tag must exist');
-  const contentStart = APP_HTML.indexOf('>', scriptStart) + 1;
-  const contentEnd = APP_HTML.indexOf('</script>', contentStart);
-  assert.ok(contentStart > scriptStart && contentEnd > contentStart, 'application script must be closed');
-  assert.equal(APP_HTML.indexOf('<script', scriptStart + 1), -1, 'expected a single application script');
-  try {
-    new vm.Script(APP_HTML.slice(contentStart, contentEnd), { filename: 'biner-browser.js' });
-  } catch (error) {
-    console.error(error.stack);
-    throw error;
-  }
+test('generated browser application script parses before deployment',()=>{
+ const start=APP_HTML.indexOf('<script'); assert.notEqual(start,-1);
+ const contentStart=APP_HTML.indexOf('>',start)+1, contentEnd=APP_HTML.indexOf('</script>',contentStart);
+ assert.ok(contentStart>start&&contentEnd>contentStart);
+ assert.equal(APP_HTML.indexOf('<script',start+1),-1);
+ new vm.Script(APP_HTML.slice(contentStart,contentEnd),{filename:'biner-browser.js'});
 });
-
-test('Owner console retains finance summary and transaction activity panels', () => {
-  assert.match(APP_HTML, /TOTAL TRANSAKSI/);
-  assert.match(APP_HTML, /DEPOSIT/);
-  assert.match(APP_HTML, /WITHDRAWAL/);
-  assert.match(APP_HTML, /owner-data-table/);
-  assert.match(APP_HTML, /owner-system-form/);
+test('Owner console keeps Admin access and system controls without transaction monitoring',()=>{
+ const owner=APP_HTML.slice(APP_HTML.indexOf('async function ownerView(){'),APP_HTML.indexOf('function maskPrivateValue('));
+ assert.ok(owner.includes('owner-admin-create-form')); assert.ok(owner.includes('owner-system-form'));
+ assert.ok(owner.includes('Catatan Operasional'));
+ for(const route of ['/api/owner/activity','/api/owner/wallets','/api/owner/deposits','/api/owner/withdrawals'])assert.equal(owner.includes(route),false);
 });

@@ -1,87 +1,81 @@
-# Biner
+# BINER Member v1.1
 
-BINER is a mobile-first digital-asset wallet and sandbox trading application built with Cloudflare Workers and D1. This repository is the Biner-branded continuation of source code copied from the private Nexus repository.
+BINER is a mobile-first, closed-loop Koin game platform built on the existing Cloudflare Worker and D1 database. This repository remains the single source of truth for Member, Admin, Owner, and public pages.
 
-## Current status — 9 December 2026
+## Product and release status
 
-- Source migration: Biner-branded source, tests, UI, assets, and independent Cloudflare configuration are in this repository.
-- Database: the existing Cloudflare D1 database `biner-db` is initialized. Migrations through `0022_dipay_qris_invoices.sql` are recorded as applied.
-- Worker: Cloudflare Worker `biner` is deployed and bound to `biner-db`. Workers.dev URL: `https://biner.premiumdigital-id.workers.dev`. Confirm its active version and traffic percentage in Cloudflare after each deployment.
-- Domain: Cloudflare zone `biner.my.id` (ID `14bdf0d7d8a1d0a4cc70618c347eb0d6`) is `active`. Custom Domain `biner.my.id` is enabled and attached to Worker `biner`; the zone has a proxied AAAA record `100::`. Assigned nameservers are `marty.ns.cloudflare.com` and `sharon.ns.cloudflare.com`.
-- Dipay QRIS: backend invoice creation, status lookup, HMAC-SHA256 callback verification, sandbox isolation, and idempotent live wallet credit are implemented. Worker version 14 includes these changes.
-- Credentials: `DIPAY_API_KEY` and `DIPAY_SANDBOX_API_KEY` are not yet configured as Worker Secrets. The keys previously shown in the conversation/screenshot must be rotated before use.
-- Payment readiness: automatic QRIS payments are not yet ready for acceptance testing until the rotated sandbox key is saved as a Worker Secret and the dashboard `Simulasi Bayar` flow passes end-to-end.
-- Trading: internal Admin-settled simulation only. Orders are not sent to a broker or exchange. Margin is still debited from the user's USDT wallet (not a separate demo balance); P/L is entered during Admin settlement and is not auto-calculated from an exit quote.
-- Withdrawals: external bank payouts remain manual.
+**Product target:** BINER Member v1.1  
+**Execution status:** Gate 0 is NOT GO until the Koin ledger, reservation/recovery, round outcome engine, and Admin Winrate persistence pass their invariants and regression tests.
 
-## Features
+The legacy wallet, deposit/withdrawal, exchange, Dipay, Long/Short trading, Admin settlement, and MOU features are being retired from the active runtime. The implementation and regression tests are recorded in [Legacy Feature Retirement](docs/LEGACY_FEATURE_RETIREMENT.md). A review-branch change is not production; verify the pull-request workflow, merge, Worker deployment, and active traffic allocation before describing the retirement as live.
 
-- WhatsApp number and password registration/login without invitation codes.
-- Google OAuth registration/login using the verified Google account identity. Production Worker secrets are configured; see [Google Auth Setup](docs/GOOGLE_AUTH_SETUP.md) for the redirect URI and consent-screen testing state.
-- Invitation-code records are retained for audit history only; all eight existing records are inactive and registration ignores legacy invite fields.
-- Separate User, Admin, and Owner sessions and portals.
-- Multi-asset wallet, append-only ledger, exchange, and simulated Long/Short trades.
-- IDR deposits via legacy Admin-reviewed transfer proof or Dipay QRIS invoice.
-- Dipay invoice status polling and callback verification; sandbox callbacks never credit the production wallet.
-- IDR withdrawal requests with internal balance locking; bank payout remains manual.
-- Trade settlement queue, audit logs, notifications, and owner controls.
-- D1 migrations and automated regression tests.
+## Active product rules
 
-## Stack and structure
+- Koin is the internal game balance. Initial Member Koin provisioning is **0**.
+- Koin credit is intended to come from manual Admin provisioning only. Member self-service top-up and payment checkout are disabled.
+- Koin balance/game precision is **0.00**.
+- Each round uses one of the approved durations: 15, 30, 45, 60, or 300 seconds.
+- Each round has a minimum of 100 and maximum of 50,000 Koin.
+- Admin Winrate has a Global default and a Per User override. Neither is operational until persisted policy, round snapshots, and the outcome engine are implemented and tested.
+- Asset reference price conversion is backend-only: 1 Koin = Rp100, using `ceil(asset_price_idr / 100)`. It is separate from Member balance precision and must not become a frontend setting.
 
-- Worker source: `src/index.js` and `src/ui.js`
-- Supporting modules: `src/market-data.js`, `src/mou-template.js`, `src/trade-quote.js`
-- Public source assets: `public/`; Worker-delivery bundles: `src/static-assets-core.js` and `src/static-assets-extra.js`
-- Database migrations: `migrations/`
-- Tests: `tests/`
+See the reference package manifest and execution checkpoint for the exact active authority and implementation state.
 
-## Local setup
+## Current runtime boundaries
 
-Requirements: Node.js 20+ and npm. Run `npm install`, copy `.dev.vars.example` to `.dev.vars`, then run `npm run db:local` and `npm run dev`.
+The source and Wrangler configuration centralize legacy API retirement through `BINER_LEGACY_FEATURES=disabled`. Retired wallet, money-movement, trading, MOU, and Owner finance routes return HTTP 410 at the API boundary. Existing historical D1 data and applied migrations are retained; this is not a data-deletion or schema-migration task.
 
-Set unique local credentials in `.dev.vars`. Production Admin and Owner credentials belong in Worker Secrets: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` (legacy bootstrap fallback only).
+Preserved areas include authentication and sessions, profile, notifications, public landing/privacy/terms pages, Admin Member management and audit, and Owner Admin/system/audit controls.
 
-Open `/admin/login` with the local Admin credentials or `/owner/login` with the local Owner credentials. The first successful login provisions that role's internal control account in the local D1 database. Admin and Owner remain separate portals and sessions.
+**Important:** Koin, round, reservation, recovery, ledger-backed manual credit, and persisted Admin Winrate backends must not be represented as active merely because a UI or config field exists.
 
-Run `npm run check` and `npm test` to validate the source.
+## Stack and repository layout
 
-## Cloudflare configuration
+- Runtime: Cloudflare Workers with D1.
+- Worker: `biner`.
+- Database: existing D1 `biner-db`, binding `DB`.
+- Domain: `biner.my.id`.
+- Worker entry: `src/index.js`; application UI: `src/ui.js`.
+- Supporting modules and public assets: `src/`, `public/`.
+- Database migration history: `migrations/`.
+- Regression suite: `tests/`.
+- Persistent execution rules and status: `AGENTS.md`, `docs/EXECUTION_WORKFLOW.md`, and `docs/BINER_EXECUTION_STATE.md`.
 
-`wrangler.jsonc` targets Worker `biner`, the connected Cloudflare account, and the existing `biner-db` D1 UUID. The Worker is deployed with the `DB` binding. Workers.dev is enabled and preview URLs are disabled. The active Cloudflare zone has the apex custom domain `biner.my.id` attached to Worker `biner`.
+## Local development and validation
 
-The GitHub Actions workflow `.github/workflows/deploy.yml` packs the source, runs `npm run check` and the full regression suite, then deploys the existing Worker `biner` on pushes to `main` when one of `CLOUDFLARE_API_TOKEN`, `CF_API_TOKEN`, or `CLOUDFLARE_TOKEN` is configured. If no supported secret is present, the deploy step is skipped with a notice. This was verified on 9 December 2026 for run #187: both `validate` and `Deploy existing BINER Worker` completed successfully. Verify each subsequent run and Cloudflare deployment before treating a push as production.
+Requirements: Node.js 20+ and npm.
 
-Dipay credentials belong in Cloudflare Worker Secrets only. Because the previous production and sandbox keys were exposed in a conversation screenshot, rotate both in the Dipay dashboard before adding the new values. Add the rotated values through Cloudflare Dashboard → Workers & Pages → `biner` → Settings → Variables and Secrets → Add → Secret:
+```sh
+npm install
+cp .dev.vars.example .dev.vars
+npm run db:local
+npm run dev
+```
 
-- `DIPAY_API_KEY` — rotated production key.
-- `DIPAY_SANDBOX_API_KEY` — rotated sandbox key.
+Set unique local-only credentials in `.dev.vars`. Production Admin and Owner credentials belong in Worker Secrets: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `OWNER_USERNAME`, and `OWNER_PASSWORD`. The separate control portals are `/admin/login` and `/owner/login`. `BINER_BOOTSTRAP_KEY` is a legacy bootstrap secret, not a Member login credential; keep it server-side.
 
-Set non-secret Worker variables as needed:
-- `DIPAY_MODE=sandbox` for the first payment acceptance test; change to `live` only after sandbox passes.
-- `DIPAY_FEE_BY=customer` (default) or `merchant`.
-- `DIPAY_QRIS_TYPE=qris` (default) or `qris_custom` only after merchant QRIS Custom activation is confirmed.
+Validate code and tests:
 
-## Dipay integration
+```sh
+npm run source:pack
+npm run check
+npm test
+```
 
-The merchant API contract uses `GET https://www.dipayuk.com/api/create`, `GET /status`, and API key query parameter `apikey`. Backend Biner endpoints are:
+Do not run `npm run db:remote` as part of routine application validation. Production migration or data changes require a separate, verified plan.
 
-- `POST /api/dipay/invoices` — create QRIS invoice and store it in D1.
-- `GET /api/dipay/invoices/:id/status` — refresh status for the authenticated invoice owner.
-- `POST /api/dipay/callback` — verify `X-Dipay-Signature` as HMAC-SHA256 of the raw JSON body.
+## Existing production infrastructure
 
-The callback URL is `https://biner.my.id/api/dipay/callback`. Live payment credits the saved IDR amount once only after signature, invoice ID, reference, amount, total, status, and sandbox mode match. Sandbox payments update the invoice status but never change production wallet balance or ledger. Legacy manual deposit requests remain supported through `POST /api/deposits`.
+`wrangler.jsonc` targets the existing Worker `biner`, D1 database `biner-db`, binding `DB`, and domain `biner.my.id`. Continue using these resources. Do not create parallel Workers, databases, domains, repositories, or identity sources.
 
-See [Dipay integration status and sandbox checklist](docs/DIPAY_INTEGRATION_STATUS.md) before enabling live mode.
+The GitHub Actions workflow `.github/workflows/deploy.yml` validates pull requests and pushes to `main`. A push to `main` may deploy the existing Worker when one of `CLOUDFLARE_API_TOKEN`, `CF_API_TOKEN`, or `CLOUDFLARE_TOKEN` is configured. A passing test job and a successful deployment are separate evidence; confirm both the workflow and Cloudflare's active Worker version and traffic allocation.
 
+## Session continuity
 
-## Persistent execution and session continuity
+Resume each task from the current checkpoint rather than repeating unchanged baseline work:
 
-BINER work uses a persistent, evidence-based workflow. Every new session resumes from the latest checkpoint instead of repeating the same full ZIP inspection and repository audit.
-
-Start here:
-- [AI agent and contributor rules](AGENTS.md)
+- [Agent and contributor rules](AGENTS.md)
 - [Persistent execution workflow](docs/EXECUTION_WORKFLOW.md)
 - [Reference ZIP baseline manifest](docs/BASELINE_MANIFEST.md)
+- [Legacy feature retirement](docs/LEGACY_FEATURE_RETIREMENT.md)
 - [Current execution checkpoint](docs/BINER_EXECUTION_STATE.md)
-
-The reference ZIP is pinned by SHA-256. If the supplied archive hash is unchanged, its integrity audit is reused; only changed source, dependencies, configuration, migrations, and relevant evidence are rechecked. Gate status must be based on actual code, D1, tests, and deployment evidence, not on a plan or visual preview.

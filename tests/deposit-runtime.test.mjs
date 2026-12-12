@@ -64,7 +64,7 @@ function depositPayload(overrides = {}) {
 }
 
 test('first User deposit binds bank, stores proof, writes audit and completes idempotency in one batch', async () => {
-  const db = new DepositD1(), response = await app.fetch(depositRequest(depositPayload()), { DB: db }, {});
+  const db = new DepositD1(), response = await app.fetch(depositRequest(depositPayload()), { DB: db, BINER_LEGACY_FEATURES: 'enabled' }, {});
   assert.equal(response.status, 201);
   const result = await response.json();
   assert.equal(result.ok, true); assert.equal(result.status, 'PENDING'); assert.equal(result.accountBound, true);
@@ -78,9 +78,9 @@ test('first User deposit binds bank, stores proof, writes audit and completes id
 });
 
 test('same first-deposit request and idempotency key replay without a second D1 write', async () => {
-  const db = new DepositD1(), first = await app.fetch(depositRequest(depositPayload()), { DB: db }, {});
+  const db = new DepositD1(), first = await app.fetch(depositRequest(depositPayload()), { DB: db, BINER_LEGACY_FEATURES: 'enabled' }, {});
   assert.equal(first.status, 201);
-  const second = await app.fetch(depositRequest(depositPayload()), { DB: db }, {});
+  const second = await app.fetch(depositRequest(depositPayload()), { DB: db, BINER_LEGACY_FEATURES: 'enabled' }, {});
   assert.equal(second.status, 200);
   const replay = await second.json();
   assert.equal(replay.replayed, true); assert.equal(replay.id, (await first.json()).id);
@@ -88,9 +88,9 @@ test('same first-deposit request and idempotency key replay without a second D1 
 });
 
 test('reusing a deposit idempotency key with changed bank details is rejected', async () => {
-  const db = new DepositD1(), first = await app.fetch(depositRequest(depositPayload()), { DB: db }, {});
+  const db = new DepositD1(), first = await app.fetch(depositRequest(depositPayload()), { DB: db, BINER_LEGACY_FEATURES: 'enabled' }, {});
   assert.equal(first.status, 201);
-  const changed = await app.fetch(depositRequest(depositPayload({ accountNumber: '1234567891' })), { DB: db }, {});
+  const changed = await app.fetch(depositRequest(depositPayload({ accountNumber: '1234567891' })), { DB: db, BINER_LEGACY_FEATURES: 'enabled' }, {});
   assert.equal(changed.status, 409);
   assert.equal((await changed.json()).error.code, 'IDEMPOTENCY_KEY_REUSED');
   assert.equal(db.batches.length, 1);
@@ -98,16 +98,16 @@ test('reusing a deposit idempotency key with changed bank details is rejected', 
 
 test('deposit rejects a below-minimum amount and an invalid PNG signature before D1 writes', async () => {
   const db = new DepositD1();
-  const low = await app.fetch(depositRequest(depositPayload({ amount: '1999999' })), { DB: db }, {});
+  const low = await app.fetch(depositRequest(depositPayload({ amount: '1999999' })), { DB: db, BINER_LEGACY_FEATURES: 'enabled' }, {});
   assert.equal(low.status, 400);
-  const invalidProof = await app.fetch(depositRequest(depositPayload({ proofDataUrl: 'data:image/png;base64,AA==' }), 'deposit-idem-key-0002'), { DB: db }, {});
+  const invalidProof = await app.fetch(depositRequest(depositPayload({ proofDataUrl: 'data:image/png;base64,AA==' }), 'deposit-idem-key-0002'), { DB: db, BINER_LEGACY_FEATURES: 'enabled' }, {});
   assert.equal(invalidProof.status, 400); assert.equal(db.batches.length, 0); assert.equal(db.idempotency, null);
 });
 
 
 test('first deposit rejects missing bank identity before opening an idempotency ticket', async () => {
   const db = new DepositD1();
-  const response = await app.fetch(depositRequest(depositPayload({ bank: '', accountNumber: '1234567890', accountName: 'Tester' })), { DB: db }, {});
+  const response = await app.fetch(depositRequest(depositPayload({ bank: '', accountNumber: '1234567890', accountName: 'Tester' })), { DB: db, BINER_LEGACY_FEATURES: 'enabled' }, {});
   assert.equal(response.status, 400);
   assert.match((await response.json()).error.message, /Bank, nomor rekening/);
   assert.equal(db.idempotency, null);
@@ -116,7 +116,7 @@ test('first deposit rejects missing bank identity before opening an idempotency 
 
 test('deposit rejects an image whose data URL MIME type disagrees with its file signature', async () => {
   const db = new DepositD1();
-  const response = await app.fetch(depositRequest(depositPayload({ proofDataUrl: 'data:image/png;base64,/9j/AA==' }), 'deposit-mime-mismatch-01'), { DB: db }, {});
+  const response = await app.fetch(depositRequest(depositPayload({ proofDataUrl: 'data:image/png;base64,/9j/AA==' }), 'deposit-mime-mismatch-01'), { DB: db, BINER_LEGACY_FEATURES: 'enabled' }, {});
   assert.equal(response.status, 400);
   assert.match((await response.json()).error.message, /Bukti transfer harus berupa file gambar/);
   assert.equal(db.idempotency, null);
@@ -126,7 +126,7 @@ test('deposit rejects an image whose data URL MIME type disagrees with its file 
 test('valid JPEG proof is accepted by the actual deposit API and stored as a pending request', async () => {
   const db = new DepositD1();
   const jpeg = 'data:image/jpeg;base64,' + Buffer.from([0xff, 0xd8, 0xff, 0x00]).toString('base64');
-  const response = await app.fetch(depositRequest(depositPayload({ proofDataUrl: jpeg }), 'deposit-valid-jpeg-0001'), { DB: db }, {});
+  const response = await app.fetch(depositRequest(depositPayload({ proofDataUrl: jpeg }), 'deposit-valid-jpeg-0001'), { DB: db, BINER_LEGACY_FEATURES: 'enabled' }, {});
   assert.equal(response.status, 201);
   assert.equal((await response.json()).status, 'PENDING');
   assert.ok(db.batches[0][1].args.includes(jpeg));
@@ -135,7 +135,7 @@ test('valid JPEG proof is accepted by the actual deposit API and stored as a pen
 test('valid WEBP proof is accepted by the actual deposit API and stored as a pending request', async () => {
   const db = new DepositD1();
   const webp = 'data:image/webp;base64,' + Buffer.from([0x52,0x49,0x46,0x46,0x00,0x00,0x00,0x00,0x57,0x45,0x42,0x50]).toString('base64');
-  const response = await app.fetch(depositRequest(depositPayload({ proofDataUrl: webp }), 'deposit-valid-webp-0001'), { DB: db }, {});
+  const response = await app.fetch(depositRequest(depositPayload({ proofDataUrl: webp }), 'deposit-valid-webp-0001'), { DB: db, BINER_LEGACY_FEATURES: 'enabled' }, {});
   assert.equal(response.status, 201);
   assert.equal((await response.json()).status, 'PENDING');
   assert.ok(db.batches[0][1].args.includes(webp));
@@ -146,7 +146,7 @@ test('deposit rejects a correctly signed PNG larger than the 1.35 MB decoded lim
   const signature = Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]);
   const image = Buffer.concat([signature, Buffer.alloc(1350001 - signature.length)]);
   const proofDataUrl = 'data:image/png;base64,' + image.toString('base64');
-  const response = await app.fetch(depositRequest(depositPayload({ proofDataUrl }), 'deposit-proof-too-large-01'), { DB: db }, {});
+  const response = await app.fetch(depositRequest(depositPayload({ proofDataUrl }), 'deposit-proof-too-large-01'), { DB: db, BINER_LEGACY_FEATURES: 'enabled' }, {});
   assert.equal(response.status, 400);
   assert.equal(db.idempotency, null);
   assert.equal(db.batches.length, 0);
@@ -155,7 +155,7 @@ test('deposit rejects a correctly signed PNG larger than the 1.35 MB decoded lim
 test('subsequent deposits preserve the already-bound withdrawal account', async () => {
   const accountRow = { bank: 'BCA', account_number: '1234567890', account_name: 'Tester' };
   const db = new DepositD1(accountRow);
-  const response = await app.fetch(depositRequest(depositPayload({ bank: 'BNI', accountNumber: '9999999999', accountName: 'Changed Name' }), 'deposit-second-account-01'), { DB: db }, {});
+  const response = await app.fetch(depositRequest(depositPayload({ bank: 'BNI', accountNumber: '9999999999', accountName: 'Changed Name' }), 'deposit-second-account-01'), { DB: db, BINER_LEGACY_FEATURES: 'enabled' }, {});
   assert.equal(response.status, 201);
   const result = await response.json();
   assert.equal(result.accountBound, false);
@@ -172,7 +172,7 @@ test('deposit accepts a correctly signed PNG at the exact 1.35 MB normalized lim
   const signature = Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]);
   const image = Buffer.concat([signature, Buffer.alloc(1350000 - signature.length)]);
   const proofDataUrl = 'data:image/png;base64,' + image.toString('base64');
-  const response = await app.fetch(depositRequest(depositPayload({ proofDataUrl }), 'deposit-proof-exact-1350kb-01'), { DB: db }, {});
+  const response = await app.fetch(depositRequest(depositPayload({ proofDataUrl }), 'deposit-proof-exact-1350kb-01'), { DB: db, BINER_LEGACY_FEATURES: 'enabled' }, {});
   assert.equal(response.status, 201);
   assert.equal((await response.json()).status, 'PENDING');
   assert.ok(db.batches[0][1].args.includes(proofDataUrl));
@@ -182,12 +182,12 @@ test('deposit accepts a JPEG proof at the 1.35 MB limit and rejects a proof abov
   const db = new DepositD1();
   const image = Buffer.concat([Buffer.from([0xff,0xd8,0xff]), Buffer.alloc(1350000 - 3)]);
   const proofDataUrl = 'data:image/jpeg;base64,' + image.toString('base64');
-  const accepted = await app.fetch(depositRequest(depositPayload({ proofDataUrl }), 'deposit-jpeg-1350kb-limit-01'), { DB: db }, {});
+  const accepted = await app.fetch(depositRequest(depositPayload({ proofDataUrl }), 'deposit-jpeg-1350kb-limit-01'), { DB: db, BINER_LEGACY_FEATURES: 'enabled' }, {});
   assert.equal(accepted.status, 201);
   const oversizedDb = new DepositD1();
   const oversizedImage = Buffer.concat([Buffer.from([0xff,0xd8,0xff]),Buffer.alloc(1350001 - 3)]);
   const oversized = 'data:image/jpeg;base64,' + oversizedImage.toString('base64');
-  const rejected = await app.fetch(depositRequest(depositPayload({ proofDataUrl: oversized }), 'deposit-jpeg-over-1350kb-01'), { DB: oversizedDb }, {});
+  const rejected = await app.fetch(depositRequest(depositPayload({ proofDataUrl: oversized }), 'deposit-jpeg-over-1350kb-01'), { DB: oversizedDb, BINER_LEGACY_FEATURES: 'enabled' }, {});
   assert.equal(rejected.status, 400);
   assert.equal(oversizedDb.batches.length, 0);
 });

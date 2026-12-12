@@ -32,7 +32,7 @@ test('new registrations use phone and password; old invitation data is archive-o
   assert.ok(worker.includes("path === '/api/admin/invites' && method === 'GET'"));
   assert.ok(worker.includes("path === '/api/admin/invites' && method === 'POST'"));
   assert.ok(worker.includes('INVITATION_WHITELIST_LOCKED'));
-  assert.ok(ui.includes('Arsip Kode Undangan'));
+  assert.doesNotMatch(ui, /data-admin-panel="invites"|Arsip Kode Undangan|admin-invite-form/);
   assert.doesNotMatch(ui, /name="inviteCode"/);
   assert.doesNotMatch(ui, /admin-invite-form/);
 });
@@ -54,8 +54,22 @@ test('User login and registration render the authenticated home before market re
   assert.ok(ui.includes("state.registerStep='phone';state.registerPhone='';state.page='home';render();toast('Pendaftaran berhasil. Akun dan sesi berhasil dibuat.'"));
 });
 
-test('User registration creates only a zero-balance ShariaEarn wallet asset set', () => {
-  assert.ok(worker.includes("const ASSETS = ['USDT', 'IDR', 'BTC', 'ETH', 'HT', 'TEST']"));
-  assert.doesNotMatch(worker, /const demoSeed = 10000 \* UNIT/);
-  assert.doesNotMatch(worker, /sandboxCredit:\s*10000/);
+test('new Member registrations no longer create a legacy multi-asset wallet or initial Koin credit', () => {
+  const start = worker.indexOf("if (path === '/api/auth/register' && method === 'POST')");
+  const end = worker.indexOf("if (path === '/api/auth/login' && method === 'POST')", start);
+  const registration = worker.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.doesNotMatch(registration, /INSERT INTO wallets/);
+  assert.doesNotMatch(registration, /INSERT INTO ledger/);
+  assert.match(worker, /initialProvisioning: 0/);
+  assert.match(worker, /provisioning: 'ADMIN_MANUAL'/);
+});
+
+test('Google OAuth registration does not create legacy multi-asset wallets or initial Koin credit', () => {
+  const start = worker.indexOf('async function completeGoogleLogin(request, env) {');
+  const end = worker.indexOf('function constantTimeEqual', start);
+  assert.ok(start >= 0 && end > start);
+  const googleRegistration = worker.slice(start, end);
+  assert.doesNotMatch(googleRegistration, /INSERT(?: OR IGNORE)? INTO wallets/i);
+  assert.doesNotMatch(googleRegistration, /INSERT INTO ledger/i);
 });

@@ -29,7 +29,7 @@ test('Biner identity and independent Worker/D1 configuration', async () => {
   assert.match(config, /"database_name":\s*"biner-db"/);
   assert.doesNotMatch(config, /nexustrade\.web\.id|biner\.web\.id/);
   assert.doesNotMatch(config, /premiumdigital|shariaearn/i);
-  assert.match(worker, /service:\s*'Biner'/);
+  assert.match(worker, /service:\s*'BINER'/);
   assert.match(APP_HTML, /BINER/);
 });
 
@@ -156,25 +156,14 @@ test('Email and WhatsApp login plus separate Google signup and login actions', (
   assert.match(whatsappAuthSchema, /users_phone_unique/);
 });
 
-test('IDR deposit proof, bank binding, withdrawal hold and admin trade settlement', () => {
-  assert.ok(worker.includes('function parseAssetUnits(value, asset)'));
-  assert.ok(worker.includes('Nominal minimum deposit Rp2.000.000.'));
-  assert.ok(worker.includes('proof_data_url'));
-  assert.ok(worker.includes('BANK_ACCOUNT_NOT_BOUND'));
-  assert.ok(worker.includes("path === '/api/admin/trades'"));
-  assert.ok(worker.includes('ADMIN_SETTLEMENT_REQUIRED'));
-  assert.ok(worker.includes('TRADE_SETTLEMENT'));
-  assert.ok(worker.includes('formatAssetUnits(row.asset, row.available_units)'));
-  assert.ok(APP_HTML.includes('compressDepositProof'));
-  assert.ok(APP_HTML.includes('minimum Rp 2.000.000'));
-  assert.ok(APP_HTML.includes('Trade Menunggu Settlement'));
-  assert.ok(APP_HTML.includes('Bukti Transfer'));
-  assert.ok(idrSchema.includes('ALTER TABLE users ADD COLUMN bank TEXT'));
-  assert.ok(idrSchema.includes('ALTER TABLE deposit_requests ADD COLUMN proof_data_url TEXT'));
-  assert.ok(idrSchema.includes('ALTER TABLE positions ADD COLUMN settled_by TEXT'));
+test('Legacy finance schemas are retained while active APIs are gated by the central decommission policy',()=>{
+ for(const schema of [idrSchema,withdrawalProofSchema])assert.ok(schema.length>0);
+ assert.ok(worker.includes('isLegacyFinancialApiRoute'));
+ assert.ok(worker.includes('LEGACY_FEATURE_DISABLED'));
+ for(const marker of ["'GET /api/wallet'","'POST /api/deposits'","'POST /api/withdrawals'","'POST /api/exchange'","'POST /api/trading/open'","path === '/api/dipay/callback'"])assert.ok(worker.includes(marker));
+ const admin=ui.slice(ui.indexOf('async function adminView(){'),ui.indexOf('function mouDocumentHtml('));
+ assert.doesNotMatch(admin,/Deposit Wallet Lama|Trading Wallet Lama|Penyesuaian Saldo Lama/);
 });
-
-
 test('Separate Admin and Owner login portals use Cloudflare credentials and role sessions', () => {
   assert.ok(worker.includes("path === '/api/admin/login' && method === 'POST'"));
   assert.ok(worker.includes("path === '/api/owner/login' && method === 'POST'"));
@@ -207,39 +196,17 @@ test('first bank binding verifies only after deposit approval and audit logs are
 });
 
 
-test('retired invitation data remains auditable but is no longer part of registration', () => {
-  for (const hash of [
-    'MC9y6tbPkNH2u9DljbNaKrcB92a/lHQvmwLTei2p6DA=',
-    'WFwGEX3CBQ21jJZEhVAhCaw310IZs19D4ajYSRkNrMs=',
-    'VSj0a+to3cupkctBzcU55IpxpruJLf0wvdyZk0YuWU8=',
-    'Q0RKRjqVl2Q6DaUTUu45gtXBXbZt60HUanVAqByD1oQ=',
-    '+TxZSL6pzwcH2EVyueyaDlzw12C0sQ5wwYZC3K8hFFU='
-  ]) assert.ok(inviteSchema.includes(hash));
-  assert.match(inviteSchema, /code_hash TEXT NOT NULL UNIQUE/);
-  assert.ok(invitationWhitelistSchema.includes('DMC+hpKCHALAQ33QYMji7CNldpwHnRpx4GOzMz8U5rA='));
-  assert.ok(invitationWhitelistSchema.includes('bWkQlh9Orf4UB1nrDylu5iYvhK/2lrtvrNEbq4BiGhM='));
-  assert.match(invitationWhitelistSchema, /invite_codes_whitelist_insert/);
-  assert.match(invitationWhitelistSchema, /invite_codes_whitelist_activate/);
-  assert.ok(worker.includes("const INVITE_CODE_WHITELIST = Object.freeze(['ibiner', 'binerlive'])"));
-  assert.ok(worker.includes("path === '/api/admin/invites' && method === 'GET'"));
-  assert.ok(worker.includes("path === '/api/admin/invites' && method === 'POST'"));
-  const start = worker.indexOf("if (path === '/api/auth/register' && method === 'POST')");
-  const end = worker.indexOf("if (path === '/api/auth/login' && method === 'POST')", start);
-  const registration = worker.slice(start, end);
-  assert.ok(start >= 0 && end > start);
-  assert.doesNotMatch(registration, /inviteCode|invite_codes|INVALID_INVITE_CODE/i);
-  assert.doesNotMatch(invitationWhitelistSchema, /binerline|ibiner/i);
-  assert.doesNotMatch(currentInvitationSchema, /DMC\\+hpKCHALAQ33QYMji7CNldpwHnRpx4GOzMz8U5rA=/);
-  assert.ok(currentInvitationSchema.includes('bWkQlh9Orf4UB1nrDylu5iYvhK/2lrtvrNEbq4BiGhM='));
-  assert.ok(currentInvitationSchema.includes('+pZuOf5C/WqJygYBpYDO4joUy4PcnSJ5hIPv5RWStDI='));
-  assert.match(currentInvitationSchema, /invite_codes_whitelist_insert/);
-  assert.match(currentInvitationSchema, /invite_codes_whitelist_activate/);
-  assert.ok(ui.includes('Arsip Kode Undangan'));
-  assert.ok(ui.includes('ARSIP · TIDAK DIPAKAI'));
-  assert.doesNotMatch(ui, /name="inviteCode"/);
-  assert.doesNotMatch(ui, /admin-invite-form/);
+test('invitation migration history remains retained while registration no longer depends on invitation codes',()=>{
+ for(const hash of ['MC9y6tbPkNH2u9DljbNaKrcB92a/lHQvmwLTei2p6DA=','WFwGEX3CBQ21jJZEhVAhCaw310IZs19D4ajYSRkNrMs=','VSj0a+to3cupkctBzcU55IpxpruJLf0wvdyZk0YuWU8=','Q0RKRjqVl2Q6DaUTUu45gtXBXbZt60HUanVAqByD1oQ=','+TxZSL6pzwcH2EVyueyaDlzw12C0sQ5wwYZC3K8hFFU='])assert.ok(inviteSchema.includes(hash));
+ assert.match(inviteSchema,/code_hash TEXT NOT NULL UNIQUE/);
+ assert.ok(invitationWhitelistSchema.includes('DMC+hpKCHALAQ33QYMji7CNldpwHnRpx4GOzMz8U5rA='));
+ assert.ok(invitationWhitelistSchema.includes('bWkQlh9Orf4UB1nrDylu5iYvhK/2lrtvrNEbq4BiGhM='));
+ assert.match(invitationWhitelistSchema,/invite_codes_whitelist_insert/);
+ assert.match(invitationWhitelistSchema,/invite_codes_whitelist_activate/);
+ const start=worker.indexOf("if (path === '/api/auth/register' && method === 'POST')"),end=worker.indexOf("if (path === '/api/auth/login' && method === 'POST')",start);
+ assert.doesNotMatch(worker.slice(start,end),/inviteCode|invite_codes|INVALID_INVITE_CODE/i);
+ assert.doesNotMatch(ui,/Arsip Kode Undangan|admin-invite-form/);
 });
-
 test('deposit evidence validates actual JPEG, PNG and WEBP file signatures', () => {
   assert.match(worker, /function isValidDepositProof\(value\)/);
   assert.ok(worker.includes('bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff'));
@@ -330,18 +297,15 @@ test('Owner transaction IP lookups have a supporting audit entity index', () => 
 });
 
 
-test('Admin invitation archive preserves history and disables code creation', () => {
-  assert.ok(worker.includes("path === '/api/admin/invites' && method === 'GET'"));
-  assert.ok(worker.includes("path === '/api/admin/invites' && method === 'POST'"));
-  assert.ok(worker.includes("requireRole(user, ['admin'])"));
-  assert.ok(worker.includes('INVITATION_WHITELIST_LOCKED'));
-  assert.ok(worker.includes('invitationManagementLocked: true'));
-  assert.ok(ui.includes('data-admin-panel="invites"'));
-  assert.ok(ui.includes('Arsip Kode Undangan'));
-  assert.ok(ui.includes('ibiner') && ui.includes('binerlive'));
-  assert.doesNotMatch(ui, /admin-invite-form/);
+test('Admin invitation routes remain locked while legacy archive UI is retired',()=>{
+ assert.ok(worker.includes("path === '/api/admin/invites' && method === 'GET'"));
+ assert.ok(worker.includes("path === '/api/admin/invites' && method === 'POST'"));
+ assert.ok(worker.includes("requireRole(user, ['admin'])"));
+ assert.ok(worker.includes('INVITATION_WHITELIST_LOCKED'));
+ assert.ok(worker.includes('invitationManagementLocked: true'));
+ const admin=ui.slice(ui.indexOf('async function adminView(){'),ui.indexOf('function mouDocumentHtml('));
+ assert.doesNotMatch(admin,/invites|Arsip Kode Undangan|admin-invite-form/);
 });
-
 test('Header uses the full Biner wordmark and a working notification bell without a live ticker label', () => {
   assert.ok(APP_HTML.includes('class="nx-brand-lockup nx-brand-lockup-dark" src="/brand/biner-logo-dark-wide.webp?v=20261209-06" alt="BINER, One Decision, Maximum Potential"'));
   assert.ok(PUBLIC_SHELL_CSS.includes('.nx-global-brand .nx-brand-lockup{width:clamp(132px,34vw,184px);height:62px}'));
@@ -542,47 +506,24 @@ test('Owner approved transaction view returns audit IPs, reviewer identity, bank
   assert.match(worker, /path\.startsWith\('\/api\/owner\/deposits\/'\).*proof/);
 });
 
-test('Owner transaction activity uses a responsive table with five columns and proof actions', () => {
-  const start = ui.indexOf('async function ownerView(){');
-  const end = ui.indexOf('function maskPrivateValue', start);
-  const owner = ui.slice(start, end);
-  assert.ok(owner.includes('owner-data-table'));
-  assert.ok(owner.includes('Waktu Transaksi'));
-  assert.ok(owner.includes('Alamat User'));
-  assert.ok(owner.includes('Alamat Admin'));
-  assert.ok(owner.includes('Lihat Bukti'));
-  assert.ok(owner.includes('data-owner-proof'));
-  assert.ok(owner.includes('data-owner-withdrawal-proof'));
-  assert.ok(ui.includes('owner-data-ip'));
+test('Owner console exposes operational audit and access controls without finance details',()=>{
+ const owner=ui.slice(ui.indexOf('async function ownerView(){'),ui.indexOf('function maskPrivateValue('));
+ for(const marker of ["api('/api/owner/system')","api('/api/owner/admins')","api('/api/owner/audit')",'owner-admin-create-form','owner-system-form'])assert.ok(owner.includes(marker));
+ for(const route of ['/api/owner/activity','/api/owner/wallets','/api/owner/deposits','/api/owner/withdrawals'])assert.equal(owner.includes(route),false);
 });
-
-test('Owner activity screen shows approved requests only while Admin review UI and approval endpoints remain present', () => {
-  assert.ok(worker.includes("completed.status='APPROVED'"));
-  assert.ok(worker.includes("path === '/api/admin/deposits' && method === 'GET'"));
-  assert.ok(worker.includes("path === '/api/admin/withdrawals' && method === 'GET'"));
-  assert.ok(worker.includes("const depositAction = path.match"));
-  assert.ok(worker.includes("const withdrawalAction = path.match"));
-  assert.ok(APP_HTML.includes("function adminView()"));
-  assert.ok(APP_HTML.includes("data-review"));
+test('Legacy Admin finance operations stay behind the runtime decommission guard',()=>{
+ assert.ok(worker.includes('isLegacyFinancialApiRoute'));
+ assert.ok(worker.includes('LEGACY_FEATURE_DISABLED'));
+ for(const marker of ['const depositAction = path.match','const withdrawalAction = path.match',"path === '/api/admin/deposits'","path === '/api/admin/withdrawals'"])assert.ok(worker.includes(marker));
 });
-
-
-test('Approved withdrawal payout proof is attachable by Admin and viewable by Owner without changing approval operations', () => {
-  assert.match(withdrawalProofSchema, /ALTER TABLE withdrawal_requests ADD COLUMN payout_proof_data_url TEXT/);
-  assert.match(withdrawalProofSchema, /payout_proof_uploaded_by TEXT/);
-  assert.match(worker, /const adminWithdrawalProof = path\.match/);
-  assert.ok(worker.includes("WITHDRAWAL_PAYOUT_PROOF_ATTACHED"));
-  assert.ok(worker.includes("WITHDRAWAL_PAYOUT_PROOF_VIEWED"));
-  assert.ok(worker.includes("payout_proof_data_url"));
-  assert.match(worker, /if \(path === '\/api\/admin\/withdrawals' && method === 'GET'\)/);
-  assert.match(worker, /const withdrawalAction = path\.match/);
-  assert.ok(APP_HTML.includes('admin-withdrawal-proof-'));
-  assert.ok(APP_HTML.includes('Unggah bukti payout'));
-  assert.ok(APP_HTML.includes('data-withdrawal-proof'));
-  assert.ok(APP_HTML.includes("data-owner-withdrawal-proof"));
-  assert.ok(worker.includes("path.startsWith('/api/owner/withdrawals/')"));
+test('Legacy withdrawal proof operations are blocked at the API boundary',()=>{
+ assert.ok(withdrawalProofSchema.includes('payout_proof_data_url'));
+ const guard=worker.slice(worker.indexOf('function isLegacyFinancialApiRoute'),worker.indexOf('async function routeApi'));
+ assert.ok(guard.includes('withdrawals'));
+ assert.ok(guard.includes('proof'));
+ assert.ok(guard.includes('owner'));
+ assert.ok(worker.includes('LEGACY_FEATURE_DISABLED'));
 });
-
 test('User login and registration use the new email/WhatsApp and Google authentication screens', () => {
   const authStart = APP_HTML.indexOf('function authView(){');
   const authEnd = APP_HTML.indexOf('function coinLogo(', authStart);
@@ -688,22 +629,11 @@ test('Cloudflare Worker serves coin and BINER WebP assets from isolated source m
   assert.match(worker, /STATIC_ASSETS_BRAND\[url\.pathname\] \|\| STATIC_ASSETS_CORE\[url\.pathname\] \|\| STATIC_ASSETS_EXTRA\[url\.pathname\]/);
 });
 
-test('Owner transaction activity renders an approved-time spreadsheet with city and IP columns', () => {
-  const start = ui.indexOf('async function ownerView(){');
-  const end = ui.indexOf('function maskPrivateValue', start);
-  const owner = ui.slice(start, end);
-  assert.ok(owner.includes('owner-data-table'));
-  assert.ok(owner.includes('x.reviewedAt'), 'transaction time must use Admin approval time');
-  assert.ok(owner.includes('x.userCity') && owner.includes('x.reviewerCity'));
-  assert.ok(owner.includes('x.userIp') && owner.includes('x.reviewerIp'));
-  assert.ok(owner.includes('owner-data-ip'));
-  assert.doesNotMatch(owner, /owner-transaction-details|Detail transaksi/);
-  assert.match(ui, /\.owner-data-city\{[^}]*font-size:14px/);
-  assert.match(ui, /\.owner-data-ip\{[^}]*font-size:7px/);
-  assert.match(owner, /limit:'10'/);
-  assert.ok(owner.includes('Lihat Bukti'));
+test('Owner audit no longer exposes approval-time transaction spreadsheet or IP details',()=>{
+ const owner=ui.slice(ui.indexOf('async function ownerView(){'),ui.indexOf('function maskPrivateValue('));
+ assert.ok(owner.includes('Catatan Operasional'));
+ for(const marker of ['x.reviewedAt','x.userCity','x.reviewerCity','x.userIp','x.reviewerIp','owner-data-ip','Lihat Bukti'])assert.equal(owner.includes(marker),false);
 });
-
 test('Owner transaction search also matches numeric transaction amounts', () => {
   assert.match(worker, /searchAmount=search\.replace\(\/\[\^0-9\]\/g,''\)/);
   assert.match(worker, /CAST\(completed\.amount_units AS TEXT\)/);
@@ -747,7 +677,7 @@ test('Dipay invoice backend is wired to merchant GET API, HMAC callback and sand
 });
 
 test('Dipay callback acknowledges the dashboard test event without database access and rejects missing live credentials', async () => {
-  const guardedEnv = { DB: { prepare() { throw new Error('Database should not be accessed without a valid Dipay signature.'); } } };
+  const guardedEnv = { BINER_LEGACY_FEATURES: 'enabled', DB: { prepare() { throw new Error('Database should not be accessed without a valid Dipay signature.'); } } };
   const testResponse = await BinerWorker.fetch(new Request('https://biner.my.id/api/dipay/callback', {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: 'test' })
   }), guardedEnv, {});

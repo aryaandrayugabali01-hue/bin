@@ -89,22 +89,15 @@ test('User inbox and legacy notification records never expose MOU messages', () 
   assert.ok(!APP_HTML.includes('nx-mou-notification-action'));
 });
 
-test('Admin MOU interface creates a blank link while the recipient form collects the five details', () => {
-  const formStart=APP_HTML.indexOf('<form id="admin-mou-form"');
-  const formEnd=APP_HTML.indexOf('</form>',formStart);
-  assert.ok(formStart>=0&&formEnd>formStart);
-  const mouForm=APP_HTML.slice(formStart,formEnd);
-  assert.ok(!mouForm.includes('name="investorName"'));
-  assert.ok(!mouForm.includes('name="investorPhone"'));
-  assert.ok(!mouForm.includes('name="investorAddress"'));
-  assert.ok(!mouForm.includes('name="investmentAmount"'));
-  assert.ok(!mouForm.includes('name="tenor"'));
-  assert.ok(mouForm.includes('Review MOU Kosong'));
-  assert.ok(APP_HTML.includes('mouShareLinkModalHtml'));
-  assert.ok(APP_HTML.includes('Salin Link'));
-  assert.ok(APP_HTML.includes("location.origin+'/mou/'+x.id"));
-});
-test('Admin MOU acknowledgement audits the saved timestamp without an undefined document reference', () => {
+test('legacy MOU API operations are retired before database access',()=>{
+  assert.ok(backend.includes("path === '/api/mous' && method === 'GET'"));
+  assert.ok(backend.includes("path === '/api/admin/mous'"));
+  assert.ok(backend.includes("path.startsWith('/api/admin/mous/')"));
+  assert.ok(backend.includes("path.startsWith('/api/public/mous/')"));
+  assert.ok(backend.includes('LEGACY_FEATURE_DISABLED'));
+  const admin=APP_HTML.slice(APP_HTML.indexOf('async function adminView(){'),APP_HTML.indexOf('function mouDocumentHtml('));
+  assert.doesNotMatch(admin,/admin-mou-form|mouShareLinkModalHtml/);
+});test('Admin MOU acknowledgement audits the saved timestamp without an undefined document reference', () => {
   const start = backend.indexOf("if (path.startsWith('/api/admin/mous/') && path.endsWith('/acknowledge') && method === 'POST')");
   const end = backend.indexOf("if (path === '/api/admin/overview' && method === 'GET')", start);
   assert.ok(start >= 0 && end > start, 'Admin MOU acknowledgement route must exist');

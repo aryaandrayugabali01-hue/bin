@@ -2,22 +2,19 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { APP_HTML } from '../src/ui.js';
 
-test('Owner console is split into Home, Transaksi, Kelola Admin and Kontrol Sistem', () => {
-  const tabs = ['home','transactions','admins','system'];
-  assert.ok(APP_HTML.includes("ownerNav=[['home','⌂','Home'],['transactions','⇄','Transaksi'],['admins','♙','Kelola Admin'],['system','⚙','Kontrol Sistem']]"));
-  const quote = String.fromCharCode(39);
-  assert.ok(APP_HTML.includes('data-owner-tab="' + quote + '+item[0]+' + quote + '"'), 'Owner nav data binding is missing');
-  assert.ok(APP_HTML.includes('data-owner-panel="' + quote + '+name+' + quote + '"'), 'Owner panel data binding is missing');
-  for (const tab of tabs) assert.ok(APP_HTML.includes("'"+tab+"'"), 'missing Owner tab state: '+tab);
-  assert.match(APP_HTML, /class="owner-bottom-nav"/);
-  assert.match(APP_HTML, /owner-home-cards/);
-  assert.match(APP_HTML, /TOTAL TRANSAKSI/);
-  assert.match(APP_HTML, /TOTAL DEPOSIT/);
-  assert.match(APP_HTML, /TOTAL WITHDRAWAL/);
-  assert.match(APP_HTML, /owner-data-table/);
-  assert.match(APP_HTML, /owner-admin-create-form/);
-  assert.match(APP_HTML, /owner-system-form/);
-  assert.match(APP_HTML, /if\(b\.dataset\.ownerTab\)/);
+test('Owner console is split into summary, Admin access and system controls', () => {
+  const owner=APP_HTML.slice(APP_HTML.indexOf('async function ownerView(){'),APP_HTML.indexOf('function maskPrivateValue('));
+  const tabs=['home','admins','system'];
+  assert.ok(owner.includes("nav=[['home','⌂','Ringkasan'],['admins','♙','Kelola Admin'],['system','⚙','Kontrol Sistem']]"));
+  const quote=String.fromCharCode(39);
+  assert.ok(owner.includes('data-owner-tab="'+quote+'+item[0]+'+quote+'"'));
+  assert.ok(owner.includes('data-owner-panel="'+quote+'+name+'+quote+'"'));
+  for(const tab of tabs)assert.ok(owner.includes("'"+tab+"'"),'missing Owner tab: '+tab);
+  assert.match(owner,/owner-admin-create-form/);
+  assert.match(owner,/owner-system-form/);
+  assert.ok(owner.includes("api('/api/owner/audit')"));
+  for(const route of ['/api/owner/activity','/api/owner/wallets','/api/owner/deposits','/api/owner/withdrawals'])assert.equal(owner.includes(route),false);
+  assert.ok(APP_HTML.includes("if(['home','admins','system'].includes(selected))"));
 });
 
 test('User menu is a fixed vertical navigation drawer with close and backdrop behavior', () => {
