@@ -162,6 +162,7 @@ test('Owner bootstrap, Admin wallet target-role guard and trade alias method fal
       return child;
     };
 
+    runSql(`DELETE FROM auth_attempts WHERE key IN ('control-login:admin:198.51.100.77','register:198.51.100.78','198.51.100.79:089999900099');`, tempDir);
     worker = await startWorker();
 
     // Verify the exact eight-failure threshold and 15-minute lockout on isolated local D1.
@@ -218,7 +219,7 @@ test('Owner bootstrap, Admin wallet target-role guard and trade alias method fal
     const registrationBlocked = await registrationRequest();
     assert.equal(registrationBlocked.status, 429);
     assert.equal((await registrationBlocked.json()).error.code, 'RATE_LIMITED');
-    assert.match(registrationBlocked.headers.get('Retry-After') || '', /^\\d+$/);
+    assert.match(registrationBlocked.headers.get('Retry-After') || '', /^\d+$/);
 
     const memberLoginIp = '198.51.100.79';
     const memberLoginRequest = () => fetch(`${baseUrl}/api/auth/login`, {
@@ -233,7 +234,7 @@ test('Owner bootstrap, Admin wallet target-role guard and trade alias method fal
     const memberLoginBlocked = await memberLoginRequest();
     assert.equal(memberLoginBlocked.status, 429);
     assert.equal((await memberLoginBlocked.json()).error.code, 'RATE_LIMITED');
-    assert.match(memberLoginBlocked.headers.get('Retry-After') || '', /^\\d+$/);
+    assert.match(memberLoginBlocked.headers.get('Retry-After') || '', /^\d+$/);
 
     const missingKey = await fetch(`${baseUrl}/api/owner/bootstrap`, {
       method: 'POST',
@@ -501,6 +502,7 @@ test('Owner bootstrap, Admin wallet target-role guard and trade alias method fal
       const cleanupIds = [userId, adminId, targetAdminId, targetMemberId].filter(Boolean);
       const cleanupList = cleanupIds.map(sqlLiteral).join(',');
       runSql(`
+        DELETE FROM auth_attempts WHERE key IN ('control-login:admin:198.51.100.77','register:198.51.100.78','198.51.100.79:089999900099');
         DELETE FROM owner_guard WHERE singleton_id=1 AND owner_user_id=${sqlLiteral(userId)};
         DELETE FROM user_notifications WHERE user_id IN (${cleanupList});
         DELETE FROM auth_identities WHERE user_id IN (${cleanupList});
