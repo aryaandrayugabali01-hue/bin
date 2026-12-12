@@ -1014,3 +1014,12 @@ Legacy alias: `/api/trade/open` is normalized to `/api/trading/open`. `POST /api
 3. Complete external API consumer ownership remains BELUM DIKETAHUI. Same-origin UI, MOU signing client, Google OAuth and Dipay callback/provider are known; aggregate telemetry cannot identify private/unindexed callers.
 
 **Decision impact:** API mapping materially improved, but complete request/response/error/retry schemas, external consumer ownership, edge CORS rule and Koin endpoint/owner contract remain incomplete. Gate 0 stays NO-GO.
+
+
+## Run 20 supplemental — isolated idempotency interruption reproduction — 2026-12-12T09:34:10+07:00
+
+- Reproduced the exact production `idempotency_requests` schema in an isolated in-memory SQLite database using only synthetic QA identities/data. The schema has `PROCESSING|COMPLETED`, `created_at` and `completed_at`, but no lease, expiry, attempt or recovery marker.
+- Simulated Worker interruption immediately after inserting the PROCESSING ticket and before the operation batch. Repeating the same user/operation/key and same request hash returned the code path's `409 IDEMPOTENCY_IN_PROGRESS`; the record remains PROCESSING because no stale-ticket sweeper or lease recovery exists.
+- Simulated a caught D1 batch failure: the existing `releaseIdempotency` behavior deletes the PROCESSING ticket, allowing retry. Simulated a successful atomic batch: wallet mutation, ledger event and COMPLETED response commit together; replay returns `200 REPLAYED`.
+- Result: normal caught failure and successful atomic replay are covered by the current pattern, but abrupt interruption between ticket creation and batch execution can strand a key. Do not generically delete stale tickets: Dipay/external-provider operations require provider reconciliation, while purely local operations need an operation-specific proof that no side effect committed. Production currently has 0 idempotency rows, so no stuck production record was found.
+- QA artifact used only in this run workspace: `/mnt/data/biner_run11/reproduce_idempotency.py`; all data was synthetic and in-memory. No production write or migration.
