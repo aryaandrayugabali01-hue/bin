@@ -1201,3 +1201,12 @@ Evidence: [API Rate Limit, Retry, Idempotency and Error Contract Audit](evidence
 - User ownership is scoped to the authenticated `user.id`; this is a feature-boundary gap, not evidence of cross-user IDOR.
 - Candidate PR #41 adds a Member-only 410 guard and removes legacy financial feed loading from Koin Member refresh. It remains draft pending CI and external-consumer impact review.
 - Evidence: `evidence/member-legacy-route-reachability-20261212.md`. External consumers outside repo remain BELUM DIKETAHUI. Gate 0 remains NO-GO.
+
+
+### Run 48 validation addendum — 2026-12-12T15:37:05+07:00
+
+- Candidate PR #41 head: `f82516c6fade3c0f99d3bb12514dc0b16cdfc537`.
+- GitHub Actions Biner CI run **#566** (`48953126348`) completed **SUCCESS** on this head: `npm run check` passed and `npm test` passed **348/348**, zero failures, zero skipped.
+- Earlier candidate CI failures were corrected: shared auth/public renderers were restored after the initial UI block replacement, and the non-cash disclosure assertion was aligned with the explicit wording. Final CI #566 is the passing evidence; cancelled/intermediate runs are not counted.
+- PR #41 is open and unmerged. The change is candidate-only. The external-consumer inventory remains BELUM DIKETAHUI, so no merge or production deployment is authorized by this evidence.
+- No public/auth renderer, main branch, Worker, D1, balances, ledger, rounds, settlements, users, sessions or secrets changed in production.
