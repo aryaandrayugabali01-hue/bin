@@ -168,3 +168,31 @@ test('all-notifications view includes read and unread records belonging only to 
   assert.deepEqual(body.items.map(row => row.id).sort(), ['notif-read-1', 'notif-unread-1']);
   assert.equal(body.unreadCount, 1);
 });
+
+test('Member profile identity ignores a client-supplied user_id and returns the session owner', async () => {
+  const response = await app.fetch(
+    new Request('https://biner.web.id/api/auth/me?user_id=another-user', {
+      headers: { Cookie: 'biner_session=' + token }
+    }),
+    { DB: new NotificationD1() },
+    {}
+  );
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.user.id, user.id);
+  assert.notEqual(body.user.id, 'another-user');
+});
+
+test('notification list ignores a client-supplied user_id and returns only session-owner records', async () => {
+  const response = await app.fetch(
+    new Request('https://biner.web.id/api/notifications?user_id=another-user', {
+      headers: { Cookie: 'biner_session=' + token }
+    }),
+    { DB: new NotificationD1() },
+    {}
+  );
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.deepEqual(body.items.map(item => item.id), ['notif-unread-1', 'notif-read-1']);
+  assert.equal(body.unreadCount, 1);
+});
