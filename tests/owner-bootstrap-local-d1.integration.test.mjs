@@ -116,6 +116,9 @@ test('Owner bootstrap and Admin wallet target-role guard work against local D1',
   let triggerCreated = false;
   let adminId = null;
   let targetAdminId = null;
+  let targetMemberId = null;
+  let roleRaceTriggerName = null;
+  let roleRaceTriggerCreated = false;
 
   try {
     const safeVars = (originalDevVars || '').split('\n').filter(line =>
@@ -238,8 +241,10 @@ test('Owner bootstrap and Admin wallet target-role guard work against local D1',
     // Exercise the Admin wallet target-role guard against the same real local D1.
     adminId = randomUUID();
     targetAdminId = randomUUID();
+    targetMemberId = randomUUID();
     const adminEmail = `qa-admin-wallet-${adminId}@example.test`;
     const targetAdminEmail = `qa-target-admin-${targetAdminId}@example.test`;
+    const targetMemberEmail = `qa-target-member-${targetMemberId}@example.test`;
     const adminToken = randomBytes(32).toString('hex');
     const adminTokenHash = createHash('sha256').update(adminToken).digest('base64');
     const adminExpiresAt = new Date(Date.now() + 60 * 60 * 1000).toISOString();
@@ -250,15 +255,18 @@ test('Owner bootstrap and Admin wallet target-role guard work against local D1',
       VALUES (${sqlLiteral(adminTokenHash)},${sqlLiteral(adminId)},${sqlLiteral(adminExpiresAt)});
       INSERT INTO users (id,email,display_name,password_hash,role,status)
       VALUES (${sqlLiteral(targetAdminId)},${sqlLiteral(targetAdminEmail)},'QA Target Admin','integration-test-only','admin','ACTIVE');
+      INSERT INTO users (id,email,display_name,password_hash,role,status)
+      VALUES (${sqlLiteral(targetMemberId)},${sqlLiteral(targetMemberEmail)},'QA Target Member','integration-test-only','user','ACTIVE');
       INSERT INTO wallets (user_id,asset,available_units,locked_units)
-      VALUES (${sqlLiteral(userId)},'USDT',100000000,0),(${sqlLiteral(targetAdminId)},'USDT',100000000,0);
+      VALUES (${sqlLiteral(userId)},'USDT',100000000,0),(${sqlLiteral(targetAdminId)},'USDT',100000000,0),(${sqlLiteral(targetMemberId)},'USDT',100000000,0);
     `, tempDir);
 
     const beforeRoleGuard = queryRows(`
       SELECT
         (SELECT available_units FROM wallets WHERE user_id=${sqlLiteral(userId)} AND asset='USDT') AS owner_balance,
         (SELECT available_units FROM wallets WHERE user_id=${sqlLiteral(targetAdminId)} AND asset='USDT') AS admin_balance,
-        (SELECT COUNT(*) FROM ledger WHERE user_id IN (${sqlLiteral(userId)},${sqlLiteral(targetAdminId)})) AS ledger_count,
+        (SELECT available_units FROM wallets WHERE user_id=${sqlLiteral(targetMemberId)} AND asset='USDT') AS member_balance,
+        (SELECT COUNT(*) FROM ledger WHERE user_id IN (${sqlLiteral(userId)},${sqlLiteral(targetAdminId)},${sqlLiteral(targetMemberId)})) AS ledger_count,
         (SELECT COUNT(*) FROM idempotency_requests WHERE user_id=${sqlLiteral(adminId)} AND operation='admin-wallet-adjust') AS idempotency_count,
         (SELECT COUNT(*) FROM audit_logs WHERE actor_user_id=${sqlLiteral(adminId)} AND action='WALLET_ADJUSTED') AS audit_count
     `);
@@ -296,13 +304,50 @@ test('Owner bootstrap and Admin wallet target-role guard work against local D1',
         (SELECT COUNT(*) FROM audit_logs WHERE actor_user_id=${sqlLiteral(adminId)} AND action='WALLET_ADJUSTED') AS audit_count
     `);
     assert.deepEqual(afterRoleGuard, beforeRoleGuard, 'rejected Admin/Owner targets must not mutate wallets, ledger, idempotency or audit');
+
+    // Simulate a role change after eligibility lookup but before the batch update.
+    roleRaceTriggerName = `promote_target_before_admin_wallet_update_${targetMemberId.replaceAll('-', '')}`;
+    runSql(`
+      CREATE TRIGGER ${roleRaceTriggerName}
+      AFTER INSERT ON idempotency_requests
+      WHEN NEW.user_id=${sqlLiteral(adminId)} AND NEW.operation='admin-wallet-adjust'
+      BEGIN UPDATE users SET role='owner' WHERE id=${sqlLiteral(targetMemberId)}; END;
+    `, tempDir);
+    roleRaceTriggerCreated = true;
+    const raced = await fetch(`${baseUrl}/api/admin/wallet/adjust`, {
+      method: 'POST',
+      headers: { ...adminHeaders, 'Idempotency-Key': randomUUID() },
+      body: JSON.stringify({
+        userId: targetMemberId,
+        asset: 'USDT',
+        amount: 1,
+        direction: 'ADD',
+        note: 'Gate0 local D1 role-race regression'
+      })
+    });
+    assert.equal(raced.status, 409, 'a role change after lookup must fail the guarded wallet batch');
+    assert.equal((await raced.json()).ok, false);
+    assert.equal(queryRows(`SELECT role FROM users WHERE id=${sqlLiteral(targetMemberId)}`)[0].role, 'owner');
+    const afterRoleRace = queryRows(`
+      SELECT
+        (SELECT available_units FROM wallets WHERE user_id=${sqlLiteral(userId)} AND asset='USDT') AS owner_balance,
+        (SELECT available_units FROM wallets WHERE user_id=${sqlLiteral(targetAdminId)} AND asset='USDT') AS admin_balance,
+        (SELECT available_units FROM wallets WHERE user_id=${sqlLiteral(targetMemberId)} AND asset='USDT') AS member_balance,
+        (SELECT COUNT(*) FROM ledger WHERE user_id IN (${sqlLiteral(userId)},${sqlLiteral(targetAdminId)},${sqlLiteral(targetMemberId)})) AS ledger_count,
+        (SELECT COUNT(*) FROM idempotency_requests WHERE user_id=${sqlLiteral(adminId)} AND operation='admin-wallet-adjust') AS idempotency_count,
+        (SELECT COUNT(*) FROM audit_logs WHERE actor_user_id=${sqlLiteral(adminId)} AND action='WALLET_ADJUSTED') AS audit_count
+    `);
+    assert.deepEqual(afterRoleRace, beforeRoleGuard, 'role race must not mutate wallet, ledger, idempotency or audit');
   } finally {
     await stopWorker(worker);
     if (triggerCreated) {
       try { runSql(`DROP TRIGGER IF EXISTS ${triggerName};`, tempDir); } catch {}
     }
+    if (roleRaceTriggerCreated && roleRaceTriggerName) {
+      try { runSql(`DROP TRIGGER IF EXISTS ${roleRaceTriggerName};`, tempDir); } catch {}
+    }
     try {
-      const cleanupIds = [userId, adminId, targetAdminId].filter(Boolean);
+      const cleanupIds = [userId, adminId, targetAdminId, targetMemberId].filter(Boolean);
       const cleanupList = cleanupIds.map(sqlLiteral).join(',');
       runSql(`
         DELETE FROM owner_guard WHERE singleton_id=1 AND owner_user_id=${sqlLiteral(userId)};
