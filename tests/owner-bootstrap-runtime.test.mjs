@@ -5,7 +5,7 @@ import app from '../src/index.js';
 
 if (!globalThis.crypto) globalThis.crypto = webcrypto;
 
-const BOOTSTRAP_KEY = 'biner-owner-bootstrap-key-for-isolated-runtime-test';
+const BOOTSTRAP_KEY = 'dbe1f3cb4fc8d23495ab7f73bf306087f69e141c4005142da576aaddbcacdeb2';
 const MEMBER_TOKEN = 'isolated-member-session-token';
 const hash = (value) => createHash('sha256').update(value).digest('base64');
 
@@ -204,6 +204,22 @@ function request(path, body, cookie, ip = '203.0.113.10') {
   });
 }
 
+test('bootstrap rejects a weakly configured shared key before consuming attempt budgets', async () => {
+  for (const weakKey of ['a'.repeat(64), '0123456789abcdef'.repeat(4), 'short-key']) {
+    const DB = new BootstrapD1();
+    const response = await app.fetch(
+      request('/api/owner/bootstrap', { bootstrapKey: weakKey }, 'biner_session=' + MEMBER_TOKEN),
+      { DB, BINER_BOOTSTRAP_KEY: weakKey },
+      {}
+    );
+    assert.equal(response.status, 503);
+    assert.equal((await response.json()).error.code, 'BOOTSTRAP_KEY_CONFIGURATION_INVALID');
+    assert.equal(DB.user.role, 'user');
+    assert.equal(DB.ownerId, null);
+    assert.equal(DB.authAttempts.size, 0);
+  }
+});
+
 test('bootstrap accepts an authenticated Member session, promotes once, and returns a separate Owner session', async () => {
   const DB = new BootstrapD1();
   const env = { DB, BINER_BOOTSTRAP_KEY: BOOTSTRAP_KEY };
@@ -359,11 +375,11 @@ test('Owner bootstrap records failed key attempts and blocks subsequent guesses 
   assert.equal(DB.ownerId, null);
   assert.equal(DB.sessions.length, 1);
   assert.equal(DB.audit.length, 0);
-  assert.equal(DB.authAttempts.size, 3);
-  assert.equal(DB.authAttempts.get('owner-bootstrap:shared:v1').attempts, 8);
+  assert.equal(DB.authAttempts.size, 2);
+  assert.equal(DB.authAttempts.has('owner-bootstrap:shared:v1'), false);
 });
 
-test('shared bootstrap key budget caps guesses across distinct Member identities and IPs', async () => {
+test('distributed Member identities cannot impose a deployment-wide bootstrap lockout', async () => {
   const DB = new BootstrapD1();
   const env = { DB, BINER_BOOTSTRAP_KEY: BOOTSTRAP_KEY };
   const responses = [];
@@ -386,17 +402,25 @@ test('shared bootstrap key budget caps guesses across distinct Member identities
       {}
     ));
   }
-  assert.deepEqual(responses.map(response => response.status), [403,403,403,403,403,403,403,403,429]);
-  const shared = DB.authAttempts.get('owner-bootstrap:shared:v1');
-  assert.equal(shared.attempts, 8);
-  assert.ok(shared.blocked_until > Math.floor(Date.now() / 1000));
-  assert.equal(DB.authAttempts.has('owner-bootstrap:ip:203.0.113.38'), false);
-  assert.equal(DB.authAttempts.has('owner-bootstrap:user:distributed-member-8'), false);
+  assert.ok(responses.every(response => response.status === 403));
+  assert.equal(DB.authAttempts.has('owner-bootstrap:shared:v1'), false);
+  assert.equal(DB.authAttempts.get('owner-bootstrap:ip:203.0.113.38').attempts, 1);
+  assert.equal(DB.authAttempts.get('owner-bootstrap:user:distributed-member-8').attempts, 1);
   assert.equal(DB.user.role, 'user');
   assert.equal(DB.ownerId, null);
   assert.equal(DB.audit.length, 0);
-});
 
+  const completed = await app.fetch(
+    request('/api/owner/bootstrap', { bootstrapKey: BOOTSTRAP_KEY },
+      'biner_session=distributed-member-token-8', '203.0.113.38'),
+    env,
+    {}
+  );
+  assert.equal(completed.status, 200, await completed.clone().text());
+  assert.equal(DB.user.role, 'owner');
+  assert.equal(DB.ownerId, 'distributed-member-8');
+  assert.equal(DB.audit.length, 1);
+});
 test('concurrent bootstrap guesses are admitted atomically and never exceed eight key comparisons', async () => {
   const DB = new BootstrapD1();
   const env = { DB, BINER_BOOTSTRAP_KEY: BOOTSTRAP_KEY };
@@ -415,9 +439,8 @@ test('concurrent bootstrap guesses are admitted atomically and never exceed eigh
   assert.equal(userAttempts.attempts, 8);
   assert.ok(ipAttempts.blocked_until > Math.floor(Date.now() / 1000));
   assert.ok(userAttempts.blocked_until > Math.floor(Date.now() / 1000));
-  const sharedAttempts = DB.authAttempts.get('owner-bootstrap:shared:v1');
-  assert.equal(sharedAttempts.attempts, 8);
-  assert.ok(sharedAttempts.blocked_until > Math.floor(Date.now() / 1000));
+  assert.equal(DB.authAttempts.has('owner-bootstrap:shared:v1'), false);
+  assert.equal(DB.authAttempts.size, 2);
   assert.equal(DB.user.role, 'user');
   assert.equal(DB.ownerId, null);
   assert.equal(DB.sessions.length, 1);
