@@ -68,9 +68,13 @@ The Member UI uses the shared `api(path, options)` wrapper in `src/ui.js`. It se
 | `control-form` submit handler | `POST /api/admin/login` or `POST /api/owner/login` | Admin and Owner credential login. |
 | `adminView()` | `GET /api/admin/users`, `GET /api/admin/audit` | Admin Member list and audit view. |
 | `ownerView()` | `GET /api/owner/system`, `GET /api/owner/admins`, `GET /api/owner/audit` | Owner system control, Admin access and audit. |
+| Admin user-status click handler (`b.dataset.userStatus`) | `POST /api/admin/users/:id/status` | Updates the selected Member status from the button payload. |
+| Owner system form submit handler (`owner-system-form`) | `POST /api/owner/system` | Applies system pause/resume and the supplied reason. |
+| Owner Admin create form submit handler (`owner-admin-create-form`) | `POST /api/owner/admins` | Creates an Admin account. |
+| Owner Admin delete click handler (`b.dataset.ownerAdminDelete`) | `DELETE /api/owner/admins/:id` | Deactivates the selected Admin after explicit browser confirmation. |
 | Member profile handlers | `PATCH /api/profile`, `POST /api/profile/password` | Profile and password management. |
 
-Source checked against `src/ui.js` blob `bd414ee9187e4690a13b92da92634bc5d75a82a8` on main `109877939349191b5951fd765bf57c581642762e`. The poller does not submit login, registration, notification mutations, or logout.
+Source checked against `src/ui.js` blob `bd414ee9187e4690a13b92da92634bc5d75a82a8` on main `109877939349191b5951fd765bf57c581642762e`. The notification poller calls only `GET /api/notifications`; login/register are submitted by `auth-form`, notification mutations by the notification click handler, logout by the logout-confirm handler, Admin status changes by the user-status click handler, and Owner mutations by the system/create forms and Admin-delete click handler (source lines 4513 and 4584).
 
 ### Current backend route surface
 
