@@ -15,6 +15,16 @@ const wrangler = join(root, 'node_modules', '.bin', 'wrangler');
 const BOOTSTRAP_KEY = randomBytes(32).toString('hex');
 const hash = (value) => createHash('sha256').update(value).digest('base64');
 
+
+function solveLoginProof(challenge) {
+  const prefix = 'BINER_LOGIN_POW_V1:' + challenge.id + ':' + challenge.nonce + ':';
+  for (let solution = 0; solution < 50000000; solution += 1) {
+    const bytes = createHash('sha256').update(prefix + solution).digest();
+    if (bytes[0] === 0 && bytes[1] === 0 && (bytes[2] & 0xc0) === 0) return String(solution);
+  }
+  throw new Error('Unable to solve local-D1 login proof in the test budget.');
+}
+
 function sqlLiteral(value) {
   return `'${String(value).replaceAll("'", "''")}'`;
 }
@@ -465,10 +475,23 @@ test('dedicated Owner login creates and reuses one guarded account on isolated l
     assert.equal(limiterRows.length, 2);
     assert.ok(limiterRows.every(row => Number(row.attempts) === 8));
     assert.ok(limiterRows.every(row => Number(row.blocked_until) > Math.floor(Date.now() / 1000)));
-    const alternateIpAttempt = await fetch(baseUrl + '/api/owner/login', {
+    const alternateIpChallenge = await fetch(baseUrl + '/api/owner/login', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.200' },
       body: JSON.stringify({ username: ownerUsername, password: ownerPassword })
+    });
+    assert.equal(alternateIpChallenge.status, 429, await alternateIpChallenge.clone().text());
+    const ownerChallengeBody = await alternateIpChallenge.json();
+    assert.equal(ownerChallengeBody.error.code, 'LOGIN_CHALLENGE_REQUIRED');
+    const ownerChallengeSolution = solveLoginProof(ownerChallengeBody.challenge);
+    const alternateIpAttempt = await fetch(baseUrl + '/api/owner/login', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.200' },
+      body: JSON.stringify({
+        username: ownerUsername,
+        password: ownerPassword,
+        loginChallenge: { id: ownerChallengeBody.challenge.id, nonce: ownerChallengeBody.challenge.nonce, solution: ownerChallengeSolution }
+      })
     });
     assert.equal(alternateIpAttempt.status, 200, await alternateIpAttempt.clone().text());
     assert.equal((await alternateIpAttempt.json()).user.id, ownerId);
@@ -572,10 +595,23 @@ test('dedicated Owner login creates and reuses one guarded account on isolated l
     assert.equal(memberLoginLimiterRows.length, 2);
     assert.ok(memberLoginLimiterRows.every(row => Number(row.attempts) === 8));
     assert.ok(memberLoginLimiterRows.every(row => Number(row.blocked_until) > Math.floor(Date.now() / 1000)));
-    const alternateMemberLoginIp = await fetch(baseUrl + '/api/auth/login', {
+    const alternateMemberChallenge = await fetch(baseUrl + '/api/auth/login', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.214' },
       body: JSON.stringify({ identifier: memberEmail, password: memberPassword })
+    });
+    assert.equal(alternateMemberChallenge.status, 429, await alternateMemberChallenge.clone().text());
+    const memberChallengeBody = await alternateMemberChallenge.json();
+    assert.equal(memberChallengeBody.error.code, 'LOGIN_CHALLENGE_REQUIRED');
+    const memberChallengeSolution = solveLoginProof(memberChallengeBody.challenge);
+    const alternateMemberLoginIp = await fetch(baseUrl + '/api/auth/login', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.214' },
+      body: JSON.stringify({
+        identifier: memberEmail,
+        password: memberPassword,
+        loginChallenge: { id: memberChallengeBody.challenge.id, nonce: memberChallengeBody.challenge.nonce, solution: memberChallengeSolution }
+      })
     });
     assert.equal(alternateMemberLoginIp.status, 200, await alternateMemberLoginIp.clone().text());
     assert.equal((await alternateMemberLoginIp.json()).user.id, memberId);
