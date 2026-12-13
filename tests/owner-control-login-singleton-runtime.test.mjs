@@ -60,20 +60,30 @@ class OwnerLoginD1 {
       this.authTail = new Promise(resolve => { release = resolve; });
       await previous;
       try {
-        const [key, now] = args;
-        const current = this.authAttempts.get(key);
-        const expired = !current || now - current.window_started_at > 900;
-        if (current && (current.blocked_until > now || (!expired && current.attempts >= 8))) {
-          return { results: [] };
-        }
-        const attempts = expired ? 1 : current.attempts + 1;
-        const blocked_until = expired ? 0 : (attempts >= 8 ? now + 900 : current.blocked_until);
-        this.authAttempts.set(key, {
-          attempts,
-          window_started_at: expired ? now : current.window_started_at,
-          blocked_until
+        const [now, ...keys] = args;
+        const currentRows = keys.map(key => this.authAttempts.get(key));
+        const denied = currentRows.some(row => {
+          if (!row) return false;
+          const expired = now - row.window_started_at > 900;
+          return row.blocked_until > now || (!expired && row.attempts >= 8);
         });
-        return { results: [{ key, attempts, blocked_until }] };
+        if (denied) return { results: [] };
+        const results = [];
+        for (let index = 0; index < keys.length; index += 1) {
+          const key = keys[index];
+          const current = currentRows[index];
+          const expired = !current || now - current.window_started_at > 900;
+          const attempts = expired ? 1 : current.attempts + 1;
+          const blocked_until = expired ? 0 : (attempts >= 8 ? now + 900 : current.blocked_until);
+          const row = {
+            attempts,
+            window_started_at: expired ? now : current.window_started_at,
+            blocked_until
+          };
+          this.authAttempts.set(key, row);
+          results.push({ key, ...row });
+        }
+        return { results };
       } finally {
         release();
       }
@@ -255,7 +265,7 @@ test('dedicated Owner login fails closed when owner_guard does not identify the 
 
 test('concurrent dedicated Owner logins converge on one guarded account', async () => {
   const DB = new OwnerLoginD1();
-  const responses = await Promise.all(Array.from({ length: 12 }, (_, index) =>
+  const responses = await Promise.all(Array.from({ length: 8 }, (_, index) =>
     login(DB, OWNER_PASSWORD, `203.0.113.${150 + index}`)
   ));
   assert.ok(responses.every(response => response.status === 200));
@@ -264,8 +274,8 @@ test('concurrent dedicated Owner logins converge on one guarded account', async 
   assert.equal(ownerIds.size, 1);
   assert.equal(DB.users.filter(user => user.role === 'owner').length, 1);
   assert.equal(DB.ownerGuardId, bodies[0].user.id);
-  assert.equal(DB.sessions.length, 12);
-  assert.equal(DB.auditLogs.length, 12);
+  assert.equal(DB.sessions.length, 8);
+  assert.equal(DB.auditLogs.length, 8);
 });
 
 test('concurrent failed Owner login attempts are atomically limited after eight attempts per IP', async () => {
@@ -277,9 +287,12 @@ test('concurrent failed Owner login attempts are atomically limited after eight 
   }, {});
   assert.equal(counts[401], 8);
   assert.equal(counts[429], 8);
-  const limiter = DB.authAttempts.get('control-login:owner:203.0.113.149');
-  assert.equal(limiter.attempts, 8);
-  assert.ok(limiter.blocked_until > Math.floor(Date.now() / 1000));
+  const ipLimiter = DB.authAttempts.get('control-login:ip:owner:203.0.113.149');
+  const userLimiter = DB.authAttempts.get('control-login:user:owner:dedicated-owner');
+  for (const limiter of [ipLimiter, userLimiter]) {
+    assert.equal(limiter.attempts, 8);
+    assert.ok(limiter.blocked_until > Math.floor(Date.now() / 1000));
+  }
   assert.equal(DB.users.filter(user => user.role === 'owner').length, 0);
   assert.equal(DB.sessions.length, 0);
 });
