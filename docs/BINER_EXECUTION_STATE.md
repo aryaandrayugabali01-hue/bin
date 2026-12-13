@@ -169,3 +169,53 @@ For schema work, verify the local D1 schema and migration history first. Remote 
 - Overall Gate 0 remains **NOT GO**: Koin ledger, Admin manual credit persistence, reservation/recovery, outcome engine, and persisted Admin Winrate Global/Per User are not implemented/verified.
 
 **Next exact action:** map and remove unreachable legacy backend handlers/helpers and non-active UI/template fragments in a separate review branch; preserve active market snapshot, public pages, Google OAuth, Member/Admin/Owner controls, D1 history, and all production data; rerun the complete suite before deploying the source-pruned build.
+
+
+## 12. Gate 0 evidence closure attempt — 2026-12-13
+
+**Evidence report:** `docs/GATE0_BASELINE_API_BACKUP_ROLLBACK_EVIDENCE_2026-12-13.md`  
+**Audited main commit:** `109877939349191b5951fd765bf57c581642762e`  
+**Documentation branch:** `docs/gate0-public-api-recovery-evidence-20261213`
+
+### Public baseline — PASS, screenshot archival pending
+
+- Cloudflare Worker Domain confirms `biner.my.id` is enabled and bound to the existing production Worker `biner`.
+- Live Browser Rendering observed `/`, `/privacy`, and `/terms` at HTTP 200. The pages use no-store caching and expected security headers; legal pages use CSP with `script-src 'none'`.
+- Live `/api/health` returned HTTP 200 and reported D1 connected.
+- Homepage screenshot was captured at mobile viewport 320×693 and displayed during the audit session. The screenshot image and SHA-256 are not archived in this repository branch; do not claim persistent screenshot evidence until a file is committed.
+
+### API consumer inventory — PASS WITH FOLLOW-UP
+
+- Active Member, Admin, Owner, auth, profile, notification, market and runtime consumers and backend route groups are mapped in the evidence report.
+- Legacy finance, Dipay, MOU, exchange, wallet, settlement and Long/Short API paths are rejected by the central guard as HTTP 410 before D1 access. Current regression coverage checks the fail-closed behavior.
+- Stale UI source callsites remain for some retired market/exchange/finance paths; they require caller reachability review before physical deletion. They do not restore endpoint availability.
+
+### D1 export and restore — EXPORT PASS; RESTORE BLOCKED
+
+- Live D1 inventory: 19 tables, 22 applied migrations.
+- Time Travel bookmark used for export: `00000271-00000000-00005140-2421dbec8ea295c2d84f6b8117669691`.
+- D1 SQL export in `d1` compatibility completed successfully. Artifact filename is recorded in the evidence report. D1 read-only queries succeeded again after the export.
+- Snapshot row counts: users 4, sessions 3, auth_identities 3, wallets 18, ledger 0, idempotency_requests 0, audit_logs 10, user_notifications 0, deposit_requests 0, withdrawal_requests 0, positions 0, exchange_trades 0.
+- The completed SQL artifact could not be retrieved into the isolated local environment: Cloudflare account R2 object read returned HTTP 403 because R2 is not enabled. No staging D1 was available. An in-place production Time Travel restore was not run because it can discard post-bookmark writes.
+- No production D1 rows were inserted, updated or deleted by this task. **Backup export is verified; restore drill is not.**
+
+### Worker rollback — PRECHECK PASS; OPERATIONAL DRILL NOT RUN
+
+- Production Worker version 71: `86341029-5724-49d2-8f1d-5a91d4e4109b`, deployment `d8e65006-b952-4e01-b5fa-4ec8c6176d65`, 100% traffic.
+- Previous Worker version 70: `e351eadc-1f96-475b-b238-1576beef7673`, previous deployment `28c72031-a199-4df6-a508-f96a502fe7d3`.
+- Both versions report the same D1 binding `DB` to database `25ca82bc-ff0a-48ef-8a53-71cfa9832485` and the same existing Admin / Google OAuth secret binding names.
+- No traffic shift or rollback was executed. Old-version compatibility with the present D1 schema remains unverified.
+
+### Current CI and production baseline
+
+- Main commit `109877939349191b5951fd765bf57c581642762e`; GitHub Actions run #667 (`49041397913`) passed validation and deployment.
+- Test output: 284 passed, 0 failed.
+- Current Worker version 71 receives 100% traffic.
+- Live health response: `KOIN_PREVIEW`, `realExecution=false`, `legacyFeatures=DISABLED`, `koinEngine=NOT_CONFIGURED`, `adminWinrate=NOT_CONFIGURED`.
+- PR #51 is still open and unmerged; it is not in this production baseline.
+
+### Closure decision
+
+Public route baseline is verified, with screenshot archival pending. API consumer inventory is recorded, with stale dead-code reachability follow-up. D1 export is complete, but import/restore is not verified. Worker rollback candidate exists, but operational rollback is not tested. **Overall Gate 0 remains NOT GO.**
+
+**Next exact action:** use an existing isolated test target to import the SQL export and validate row/schema/migration invariants, then rehearse Worker v70 rollback on a controlled pre-production route without changing production D1 or the current 100% production allocation. Archive the mobile screenshot file and its SHA-256 as part of the same evidence pack when available.
