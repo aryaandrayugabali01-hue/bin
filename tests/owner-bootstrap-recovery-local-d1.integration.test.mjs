@@ -361,6 +361,7 @@ test('dedicated Owner login creates and reuses one guarded account on isolated l
   const tempDir = await mkdtemp(join(tmpdir(), 'biner-owner-control-d1-'));
   const persistTo = join(tempDir, 'isolated-wrangler-state');
   const queryLocalRows = sql => queryRows(sql, persistTo);
+  const runLocalSql = sql => runSql(sql, tempDir, persistTo);
   await execFileSync(wrangler, ['d1', 'migrations', 'apply', 'biner-db', '--local', '--persist-to', persistTo], {
     cwd: root, encoding: 'utf8',
     env: { ...process.env, NO_COLOR: '1', WRANGLER_SEND_METRICS: 'false' },
@@ -508,7 +509,7 @@ test('dedicated Owner login creates and reuses one guarded account on isolated l
       sqlLiteral('register:account:08123456789' + (rejectedAliasIndex + 1)) + ')'
     );
     assert.equal(rejectedAliasCounters.length, 0, 'blocked email budget rejects without incrementing the new IP/phone keys');
-    runIsolatedSql("DELETE FROM auth_attempts WHERE key LIKE 'register:%';");
+    runLocalSql("DELETE FROM auth_attempts WHERE key LIKE 'register:%';");
 
     const duplicateRegistrations = await Promise.all(Array.from({ length: 24 }, () => fetch(baseUrl + '/api/auth/register', {
       method: 'POST',
