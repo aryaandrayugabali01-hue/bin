@@ -1,0 +1,229 @@
+import assert from 'node:assert/strict';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { spawn, execFileSync } from 'node:child_process';
+import { createServer } from 'node:net';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { writeFileSync, unlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import test from 'node:test';
+
+const enabled = process.env.CI === 'true' || process.env.BINER_D1_INTEGRATION === '1';
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const wrangler = join(root, 'node_modules', '.bin', 'wrangler');
+const BOOTSTRAP_KEY = 'biner-owner-bootstrap-local-integration-key-only';
+const hash = (value) => createHash('sha256').update(value).digest('base64');
+
+function sqlLiteral(value) {
+  return `'${String(value).replaceAll("'", "''")}'`;
+}
+
+function parseWranglerJson(output) {
+  const candidates = [output.trim()];
+  const arrayStart = output.indexOf('[');
+  const objectStart = output.indexOf('{');
+  if (arrayStart >= 0) candidates.push(output.slice(arrayStart).trim());
+  if (objectStart >= 0) candidates.push(output.slice(objectStart).trim());
+  for (const candidate of candidates) {
+    try { return JSON.parse(candidate); } catch {}
+  }
+  throw new Error('Wrangler did not return parseable JSON.');
+}
+
+function runSql(sql, tempDir) {
+  const file = join(tempDir, `owner-bootstrap-${randomUUID()}.sql`);
+  writeFileSync(file, sql);
+  try {
+    return execFileSync(wrangler, ['d1', 'execute', 'biner-db', '--local', '--file', file, '--json'], {
+      cwd: root, encoding: 'utf8',
+      env: { ...process.env, NO_COLOR: '1', WRANGLER_SEND_METRICS: 'false' },
+      stdio: ['ignore', 'pipe', 'pipe']
+    });
+  } finally { try { unlinkSync(file); } catch {} }
+}
+
+function queryRows(sql) {
+  const output = execFileSync(wrangler, ['d1', 'execute', 'biner-db', '--local', '--command', sql, '--json'], {
+    cwd: root, encoding: 'utf8',
+    env: { ...process.env, NO_COLOR: '1', WRANGLER_SEND_METRICS: 'false' },
+    stdio: ['ignore', 'pipe', 'pipe']
+  });
+  const parsed = parseWranglerJson(output);
+  return (Array.isArray(parsed) ? parsed : [parsed]).flatMap(item => item.results || item.result?.results || []);
+}
+
+async function availablePort() {
+  const server = createServer();
+  await new Promise((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); });
+  const port = server.address().port;
+  await new Promise(resolve => server.close(resolve));
+  return port;
+}
+
+async function waitForWorker(baseUrl, worker, getOutput) {
+  const deadline = Date.now() + 45000;
+  let lastError = 'not ready';
+  while (Date.now() < deadline) {
+    if (worker.exitCode !== null) throw new Error(`wrangler dev exited (${worker.exitCode}): ${getOutput().slice(-1800)}`);
+    try {
+      const response = await fetch(`${baseUrl}/`, { redirect: 'manual' });
+      if (response.status < 500) return;
+      lastError = `HTTP ${response.status}`;
+    } catch (error) { lastError = String(error); }
+    await new Promise(resolve => setTimeout(resolve, 250));
+  }
+  throw new Error(`wrangler dev did not become ready (${lastError}): ${getOutput().slice(-1800)}`);
+}
+
+async function stopWorker(worker) {
+  if (!worker || worker.exitCode !== null) return;
+  worker.kill('SIGTERM');
+  await Promise.race([
+    new Promise(resolve => worker.once('exit', resolve)),
+    new Promise(resolve => setTimeout(resolve, 5000))
+  ]);
+  if (worker.exitCode === null) worker.kill('SIGKILL');
+}
+
+function ownerCookie(response) {
+  const setCookie = response.headers.get('set-cookie') || '';
+  const match = setCookie.match(/biner_owner_session=([^;]+)/);
+  assert.ok(match, 'response must issue a separate biner_owner_session cookie');
+  return { cookie: `biner_owner_session=${match[1]}`, token: match[1] };
+}
+
+test('Owner bootstrap recovers a lost Set-Cookie response on local D1 without changing guard ownership', {
+  skip: !enabled,
+  timeout: 120000
+}, async () => {
+  await execFileSync(wrangler, ['d1', 'migrations', 'apply', 'biner-db', '--local'], {
+    cwd: root, encoding: 'utf8',
+    env: { ...process.env, NO_COLOR: '1', WRANGLER_SEND_METRICS: 'false' },
+    stdio: ['ignore', 'pipe', 'pipe']
+  });
+
+  const tempDir = await mkdtemp(join(tmpdir(), 'biner-owner-bootstrap-d1-'));
+  const memberId = randomUUID();
+  const secondMemberId = randomUUID();
+  const memberEmail = `qa-owner-bootstrap-${memberId}@example.test`;
+  const secondEmail = `qa-owner-bootstrap-${secondMemberId}@example.test`;
+  const memberToken = randomBytes(32).toString('hex');
+  const secondToken = randomBytes(32).toString('hex');
+  const expiresAt = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+  const port = await availablePort();
+  const baseUrl = `http://127.0.0.1:${port}`;
+  let worker;
+  let workerOutput = '';
+
+  try {
+    runSql(`
+      INSERT INTO users (id,email,display_name,password_hash,role,status)
+      VALUES
+        (${sqlLiteral(memberId)},${sqlLiteral(memberEmail)},'QA Owner Bootstrap A','local-integration-only','user','ACTIVE'),
+        (${sqlLiteral(secondMemberId)},${sqlLiteral(secondEmail)},'QA Owner Bootstrap B','local-integration-only','user','ACTIVE');
+      INSERT INTO sessions (token_hash,user_id,expires_at)
+      VALUES
+        (${sqlLiteral(hash(memberToken))},${sqlLiteral(memberId)},${sqlLiteral(expiresAt)}),
+        (${sqlLiteral(hash(secondToken))},${sqlLiteral(secondMemberId)},${sqlLiteral(expiresAt)});
+    `, tempDir);
+
+    worker = spawn(wrangler, [
+      'dev','--local','--ip','127.0.0.1','--port',String(port),'--log-level','error',
+      '--var',`BINER_BOOTSTRAP_KEY:${BOOTSTRAP_KEY}`
+    ], {
+      cwd: root,
+      env: { ...process.env, NO_COLOR: '1', WRANGLER_SEND_METRICS: 'false' },
+      stdio: ['ignore','pipe','pipe']
+    });
+    worker.stdout.on('data', chunk => { workerOutput += chunk.toString(); });
+    worker.stderr.on('data', chunk => { workerOutput += chunk.toString(); });
+    await waitForWorker(baseUrl, worker, () => workerOutput);
+
+    const memberCookie = `biner_session=${memberToken}`;
+    const bootstrap = (cookie, key = BOOTSTRAP_KEY) => fetch(`${baseUrl}/api/owner/bootstrap`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', cookie },
+      body: JSON.stringify({ bootstrapKey: key })
+    });
+
+    // First request promotes the Member. Intentionally discard its Owner cookie,
+    // simulating a committed batch with a lost HTTP response.
+    const first = await bootstrap(memberCookie);
+    assert.equal(first.status, 200, await first.text());
+    const firstOwner = ownerCookie(first);
+
+    const firstState = queryRows(`
+      SELECT
+        (SELECT role FROM users WHERE id=${sqlLiteral(memberId)}) AS role,
+        (SELECT owner_user_id FROM owner_guard WHERE singleton_id=1) AS owner_id,
+        (SELECT COUNT(*) FROM sessions WHERE user_id=${sqlLiteral(memberId)}) AS session_count,
+        (SELECT COUNT(*) FROM audit_logs WHERE actor_user_id=${sqlLiteral(memberId)} AND action='OWNER_BOOTSTRAPPED') AS bootstrap_audits
+    `)[0];
+    assert.equal(firstState.role, 'owner');
+    assert.equal(firstState.owner_id, memberId);
+    assert.equal(Number(firstState.session_count), 2);
+    assert.equal(Number(firstState.bootstrap_audits), 1);
+
+    // Retry with the original Member cookie, not the discarded first Owner cookie.
+    const recovered = await bootstrap(memberCookie);
+    assert.equal(recovered.status, 200, await recovered.text());
+    const secondOwner = ownerCookie(recovered);
+    assert.notEqual(secondOwner.token, firstOwner.token);
+
+    const ownerLogin = await fetch(`${baseUrl}/api/owner/login`, { headers: { cookie: secondOwner.cookie } });
+    assert.equal(ownerLogin.status, 200);
+    assert.equal((await ownerLogin.json()).authenticated, true);
+
+    const recoveredState = queryRows(`
+      SELECT
+        (SELECT role FROM users WHERE id=${sqlLiteral(memberId)}) AS role,
+        (SELECT owner_user_id FROM owner_guard WHERE singleton_id=1) AS owner_id,
+        (SELECT COUNT(*) FROM owner_guard) AS guard_count,
+        (SELECT COUNT(*) FROM sessions WHERE user_id=${sqlLiteral(memberId)}) AS session_count,
+        (SELECT COUNT(*) FROM audit_logs WHERE actor_user_id=${sqlLiteral(memberId)} AND action='OWNER_BOOTSTRAPPED') AS bootstrap_audits,
+        (SELECT COUNT(*) FROM audit_logs WHERE actor_user_id=${sqlLiteral(memberId)} AND action='OWNER_BOOTSTRAP_SESSION_RECOVERED') AS recovery_audits
+    `)[0];
+    assert.equal(recoveredState.role, 'owner');
+    assert.equal(recoveredState.owner_id, memberId);
+    assert.equal(Number(recoveredState.guard_count), 1);
+    assert.equal(Number(recoveredState.session_count), 3);
+    assert.equal(Number(recoveredState.bootstrap_audits), 1);
+    assert.equal(Number(recoveredState.recovery_audits), 1);
+
+    // A different Member cannot take over the singleton guard.
+    const mismatched = await bootstrap(`biner_session=${secondToken}`);
+    assert.equal(mismatched.status, 409);
+    assert.equal((await mismatched.json()).error.code, 'OWNER_ALREADY_INITIALIZED');
+
+    // Invalid bootstrap key must not create another session or audit row.
+    const invalidKey = await bootstrap(memberCookie, 'incorrect-bootstrap-key-that-is-long-enough');
+    assert.equal(invalidKey.status, 403);
+    assert.equal((await invalidKey.json()).error.code, 'INVALID_BOOTSTRAP_KEY');
+
+    const finalState = queryRows(`
+      SELECT
+        (SELECT role FROM users WHERE id=${sqlLiteral(secondMemberId)}) AS second_role,
+        (SELECT COUNT(*) FROM owner_guard) AS guard_count,
+        (SELECT COUNT(*) FROM sessions WHERE user_id=${sqlLiteral(memberId)}) AS owner_sessions,
+        (SELECT COUNT(*) FROM audit_logs WHERE actor_user_id=${sqlLiteral(memberId)} AND action IN ('OWNER_BOOTSTRAPPED','OWNER_BOOTSTRAP_SESSION_RECOVERED')) AS owner_audits,
+        (SELECT COUNT(*) FROM audit_logs WHERE actor_user_id=${sqlLiteral(secondMemberId)}) AS second_audits
+    `)[0];
+    assert.equal(finalState.second_role, 'user');
+    assert.equal(Number(finalState.guard_count), 1);
+    assert.equal(Number(finalState.owner_sessions), 3);
+    assert.equal(Number(finalState.owner_audits), 2);
+    assert.equal(Number(finalState.second_audits), 0);
+  } finally {
+    await stopWorker(worker);
+    try {
+      runSql(`
+        DELETE FROM sessions WHERE user_id IN (${sqlLiteral(memberId)},${sqlLiteral(secondMemberId)});
+        DELETE FROM audit_logs WHERE actor_user_id IN (${sqlLiteral(memberId)},${sqlLiteral(secondMemberId)});
+        DELETE FROM owner_guard WHERE owner_user_id IN (${sqlLiteral(memberId)},${sqlLiteral(secondMemberId)});
+        DELETE FROM users WHERE id IN (${sqlLiteral(memberId)},${sqlLiteral(secondMemberId)});
+      `, tempDir);
+    } catch {}
+    await rm(tempDir, { recursive: true, force: true });
+  }
+});
