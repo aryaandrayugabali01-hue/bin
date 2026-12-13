@@ -418,3 +418,14 @@ test('authentication layout uses the shared full-width page shell and mobile gut
   assert.ok(PUBLIC_SHELL_CSS.includes('padding:24px 14px calc(28px + env(safe-area-inset-bottom))'));
   assert.ok(APP_HTML.includes('.auth-user .auth-form label:not(:first-child){margin-top:15px!important}'));
 });
+
+
+test('Member, Admin and Owner login clients automatically solve the account step-up challenge', () => {
+  assert.ok(ui.includes('async function solveLoginChallenge(challenge)'));
+  assert.ok(ui.includes('async function loginWithStepUp(path,body)'));
+  assert.ok(ui.includes("error.challenge=data.challenge||null"));
+  assert.ok(ui.includes("loginWithStepUp(endpoint,data)"));
+  assert.ok(ui.includes("loginWithStepUp('/api/auth/login'"));
+  assert.ok(worker.includes('LOGIN_CHALLENGE_REQUIRED'));
+  assert.ok(worker.includes('LOGIN_CHALLENGE_DIFFICULTY = 18'));
+});
