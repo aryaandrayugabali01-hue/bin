@@ -31,11 +31,14 @@ function parseWranglerJson(output) {
   throw new Error('Wrangler did not return parseable JSON.');
 }
 
-function runSql(sql, tempDir) {
+function runSql(sql, tempDir, persistTo = null) {
   const file = join(tempDir, `owner-bootstrap-${randomUUID()}.sql`);
   writeFileSync(file, sql);
   try {
-    return execFileSync(wrangler, ['d1', 'execute', 'biner-db', '--local', '--file', file, '--json'], {
+    const args = ['d1', 'execute', 'biner-db', '--local'];
+    if (persistTo) args.push('--persist-to', persistTo);
+    args.push('--file', file, '--json');
+    return execFileSync(wrangler, args, {
       cwd: root, encoding: 'utf8',
       env: { ...process.env, NO_COLOR: '1', WRANGLER_SEND_METRICS: 'false' },
       stdio: ['ignore', 'pipe', 'pipe']
@@ -43,8 +46,11 @@ function runSql(sql, tempDir) {
   } finally { try { unlinkSync(file); } catch {} }
 }
 
-function queryRows(sql) {
-  const output = execFileSync(wrangler, ['d1', 'execute', 'biner-db', '--local', '--command', sql, '--json'], {
+function queryRows(sql, persistTo = null) {
+  const args = ['d1', 'execute', 'biner-db', '--local'];
+  if (persistTo) args.push('--persist-to', persistTo);
+  args.push('--command', sql, '--json');
+  const output = execFileSync(wrangler, args, {
     cwd: root, encoding: 'utf8',
     env: { ...process.env, NO_COLOR: '1', WRANGLER_SEND_METRICS: 'false' },
     stdio: ['ignore', 'pipe', 'pipe']
@@ -324,13 +330,15 @@ test('dedicated Owner login preserves the singleton guard across fresh, bootstra
   skip: !enabled,
   timeout: 120000
 }, async () => {
-  await execFileSync(wrangler, ['d1', 'migrations', 'apply', 'biner-db', '--local'], {
+  const tempDir = await mkdtemp(join(tmpdir(), 'biner-owner-control-d1-'));
+  const persistTo = join(tempDir, 'isolated-wrangler-state');
+  const runLocalSql = sql => runSql(sql, tempDir, persistTo);
+  const queryLocalRows = sql => queryLocalRows(sql, persistTo);
+  await execFileSync(wrangler, ['d1', 'migrations', 'apply', 'biner-db', '--local', '--persist-to', persistTo], {
     cwd: root, encoding: 'utf8',
     env: { ...process.env, NO_COLOR: '1', WRANGLER_SEND_METRICS: 'false' },
     stdio: ['ignore', 'pipe', 'pipe']
   });
-
-  const tempDir = await mkdtemp(join(tmpdir(), 'biner-owner-control-d1-'));
   const legacyId = randomUUID();
   const guardedId = randomUUID();
   const extraId = randomUUID();
@@ -354,7 +362,7 @@ test('dedicated Owner login preserves the singleton guard across fresh, bootstra
     headers: { 'content-type': 'application/json', 'cf-connecting-ip': loginIp },
     body: JSON.stringify({ username: ownerUsername, password: ownerPassword })
   });
-  const cleanup = () => runSql(`
+  const cleanup = () => runLocalSql(`
     DELETE FROM sessions WHERE user_id IN (${[...ids, createdOwnerId].filter(Boolean).map(sqlLiteral).join(',')});
     DELETE FROM audit_logs WHERE actor_user_id IN (${[...ids, createdOwnerId].filter(Boolean).map(sqlLiteral).join(',')});
     DELETE FROM owner_guard WHERE owner_user_id IN (${[...ids, createdOwnerId].filter(Boolean).map(sqlLiteral).join(',')});
@@ -362,12 +370,12 @@ test('dedicated Owner login preserves the singleton guard across fresh, bootstra
   `, tempDir);
 
   try {
-    const initial = queryRows("SELECT (SELECT COUNT(*) FROM users WHERE role='owner') AS owner_count, (SELECT COUNT(*) FROM owner_guard) AS guard_count")[0];
+    const initial = queryLocalRows("SELECT (SELECT COUNT(*) FROM users WHERE role='owner') AS owner_count, (SELECT COUNT(*) FROM owner_guard) AS guard_count")[0];
     assert.equal(Number(initial.owner_count), 0, 'local D1 must start this isolated test without an Owner');
     assert.equal(Number(initial.guard_count), 0, 'local D1 must start this isolated test without owner_guard');
 
     worker = spawn(wrangler, [
-      'dev','--local','--ip','127.0.0.1','--port',String(port),'--log-level','error',
+      'dev','--local','--persist-to',persistTo,'--ip','127.0.0.1','--port',String(port),'--log-level','error',
       '--var',`OWNER_USERNAME:${ownerUsername}`,
       '--var',`OWNER_PASSWORD:${ownerPassword}`
     ], {
@@ -385,7 +393,7 @@ test('dedicated Owner login preserves the singleton guard across fresh, bootstra
     const freshBody = await fresh.json();
     createdOwnerId = freshBody.user.id;
     assert.equal(freshBody.user.role, 'owner');
-    let state = queryRows(`
+    let state = queryLocalRows(`
       SELECT
         (SELECT COUNT(*) FROM users WHERE role='owner') AS owner_count,
         (SELECT owner_user_id FROM owner_guard WHERE singleton_id=1) AS guard_owner,
@@ -401,7 +409,7 @@ test('dedicated Owner login preserves the singleton guard across fresh, bootstra
     const repeated = await login();
     assert.equal(repeated.status, 200, await repeated.clone().text());
     assert.equal((await repeated.json()).user.id, createdOwnerId);
-    state = queryRows(`
+    state = queryLocalRows(`
       SELECT
         (SELECT COUNT(*) FROM users WHERE role='owner') AS owner_count,
         (SELECT owner_user_id FROM owner_guard WHERE singleton_id=1) AS guard_owner,
@@ -415,7 +423,7 @@ test('dedicated Owner login preserves the singleton guard across fresh, bootstra
     createdOwnerId = null;
 
     // A Member-bootstrapped Owner is reused; dedicated login cannot create a peer.
-    runSql(`
+    runLocalSql(`
       INSERT INTO users(id,email,display_name,password_hash,role,status)
       VALUES(${sqlLiteral(guardedId)},${sqlLiteral(emails.get(guardedId))},'QA Bootstrapped Owner','local-only','owner','ACTIVE');
       INSERT INTO owner_guard(singleton_id,owner_user_id) VALUES(1,${sqlLiteral(guardedId)});
@@ -423,26 +431,26 @@ test('dedicated Owner login preserves the singleton guard across fresh, bootstra
     const guarded = await login();
     assert.equal(guarded.status, 200, await guarded.clone().text());
     assert.equal((await guarded.json()).user.id, guardedId);
-    state = queryRows("SELECT (SELECT COUNT(*) FROM users WHERE role='owner') AS owner_count, (SELECT owner_user_id FROM owner_guard WHERE singleton_id=1) AS guard_owner")[0];
+    state = queryLocalRows("SELECT (SELECT COUNT(*) FROM users WHERE role='owner') AS owner_count, (SELECT owner_user_id FROM owner_guard WHERE singleton_id=1) AS guard_owner")[0];
     assert.equal(Number(state.owner_count), 1);
     assert.equal(state.guard_owner, guardedId);
     cleanup();
 
     // A single legacy Owner without owner_guard is adopted, not duplicated.
-    runSql(`
+    runLocalSql(`
       INSERT INTO users(id,email,display_name,password_hash,role,status)
       VALUES(${sqlLiteral(legacyId)},${sqlLiteral(emails.get(legacyId))},'QA Legacy Owner','local-only','owner','ACTIVE');
     `, tempDir);
     const legacy = await login();
     assert.equal(legacy.status, 200, await legacy.clone().text());
     assert.equal((await legacy.json()).user.id, legacyId);
-    state = queryRows("SELECT (SELECT COUNT(*) FROM users WHERE role='owner') AS owner_count, (SELECT owner_user_id FROM owner_guard WHERE singleton_id=1) AS guard_owner")[0];
+    state = queryLocalRows("SELECT (SELECT COUNT(*) FROM users WHERE role='owner') AS owner_count, (SELECT owner_user_id FROM owner_guard WHERE singleton_id=1) AS guard_owner")[0];
     assert.equal(Number(state.owner_count), 1);
     assert.equal(state.guard_owner, legacyId);
     cleanup();
 
     // Multiple legacy Owners or a guard that coexists with an extra Owner fail closed.
-    runSql(`
+    runLocalSql(`
       INSERT INTO users(id,email,display_name,password_hash,role,status) VALUES
       (${sqlLiteral(conflictAId)},${sqlLiteral(emails.get(conflictAId))},'QA Conflict A','local-only','owner','ACTIVE'),
       (${sqlLiteral(conflictBId)},${sqlLiteral(emails.get(conflictBId))},'QA Conflict B','local-only','owner','ACTIVE');
@@ -450,13 +458,13 @@ test('dedicated Owner login preserves the singleton guard across fresh, bootstra
     const conflict = await login();
     assert.equal(conflict.status, 409, await conflict.clone().text());
     assert.equal((await conflict.json()).error.code, 'OWNER_SINGLETON_CONFLICT');
-    state = queryRows("SELECT (SELECT COUNT(*) FROM users WHERE role='owner') AS owner_count, (SELECT COUNT(*) FROM owner_guard) AS guard_count, (SELECT COUNT(*) FROM sessions WHERE user_id IN (" + sqlLiteral(conflictAId) + "," + sqlLiteral(conflictBId) + ")) AS session_count")[0];
+    state = queryLocalRows("SELECT (SELECT COUNT(*) FROM users WHERE role='owner') AS owner_count, (SELECT COUNT(*) FROM owner_guard) AS guard_count, (SELECT COUNT(*) FROM sessions WHERE user_id IN (" + sqlLiteral(conflictAId) + "," + sqlLiteral(conflictBId) + ")) AS session_count")[0];
     assert.equal(Number(state.owner_count), 2);
     assert.equal(Number(state.guard_count), 0);
     assert.equal(Number(state.session_count), 0);
     cleanup();
 
-    runSql(`
+    runLocalSql(`
       INSERT INTO users(id,email,display_name,password_hash,role,status) VALUES
       (${sqlLiteral(mismatchAId)},${sqlLiteral(emails.get(mismatchAId))},'QA Guarded Owner','local-only','owner','ACTIVE'),
       (${sqlLiteral(mismatchBId)},${sqlLiteral(emails.get(mismatchBId))},'QA Extra Owner','local-only','owner','ACTIVE');
@@ -465,7 +473,7 @@ test('dedicated Owner login preserves the singleton guard across fresh, bootstra
     const mismatch = await login();
     assert.equal(mismatch.status, 409, await mismatch.clone().text());
     assert.equal((await mismatch.json()).error.code, 'OWNER_SINGLETON_CONFLICT');
-    state = queryRows("SELECT (SELECT COUNT(*) FROM users WHERE role='owner') AS owner_count, (SELECT owner_user_id FROM owner_guard WHERE singleton_id=1) AS guard_owner, (SELECT COUNT(*) FROM sessions WHERE user_id IN (" + sqlLiteral(mismatchAId) + "," + sqlLiteral(mismatchBId) + ")) AS session_count")[0];
+    state = queryLocalRows("SELECT (SELECT COUNT(*) FROM users WHERE role='owner') AS owner_count, (SELECT owner_user_id FROM owner_guard WHERE singleton_id=1) AS guard_owner, (SELECT COUNT(*) FROM sessions WHERE user_id IN (" + sqlLiteral(mismatchAId) + "," + sqlLiteral(mismatchBId) + ")) AS session_count")[0];
     assert.equal(Number(state.owner_count), 2);
     assert.equal(state.guard_owner, mismatchAId);
     assert.equal(Number(state.session_count), 0);
