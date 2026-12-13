@@ -456,7 +456,7 @@ async function routeApi(request, env, ctx) {
   }
 
 
-  const control=await env.DB.prepare('SELECT is_paused FROM system_control WHERE singleton_id=1').first();const paused=Number(control?.is_paused||0)===1;const pauseExemptPaths=['/api/auth/login','/api/auth/logout','/api/admin/login','/api/admin/logout','/api/owner/login','/api/owner/logout'];const ownerResume=path==='/api/owner/system'&&method==='POST';if(paused&&method!=='GET'&&!pauseExemptPaths.includes(path)&&!ownerResume)return fail('Seluruh aktivitas aplikasi sedang dijeda oleh Owner.',503,'SYSTEM_PAUSED');
+  const control=await env.DB.prepare('SELECT is_paused FROM system_control WHERE singleton_id=1').first();const paused=Number(control?.is_paused||0)===1;const pauseExemptPaths=['/api/auth/login','/api/auth/logout','/api/admin/login','/api/admin/logout','/api/owner/login','/api/owner/logout','/api/owner/bootstrap'];const ownerResume=path==='/api/owner/system'&&method==='POST';if(paused&&method!=='GET'&&!pauseExemptPaths.includes(path)&&!ownerResume)return fail('Seluruh aktivitas aplikasi sedang dijeda oleh Owner.',503,'SYSTEM_PAUSED');
   if(paused&&!path.startsWith('/api/owner/'))return fail('Seluruh aplikasi sedang dijeda oleh Owner.',503,'SYSTEM_PAUSED');
 
   if (path === '/api/health' && method === 'GET') {
@@ -634,9 +634,23 @@ if (path === '/api/auth/logout' && method === 'POST') {
   if (path === '/api/owner/bootstrap' && method === 'POST') {
     if (env.OWNER_USERNAME && env.OWNER_PASSWORD) return fail('Gunakan halaman login Owner terpisah.', 403, 'OWNER_LOGIN_SEPARATE');
     if (!['user', 'owner'].includes(user.role)) return fail('Hanya akun Member yang dapat diinisialisasi sebagai Owner utama.', 403, 'OWNER_BOOTSTRAP_ROLE_FORBIDDEN');
+    if (paused && user.role !== 'owner') return fail('Inisialisasi Owner baru tidak tersedia ketika sistem dijeda.', 503, 'SYSTEM_PAUSED');
+    const bootstrapIp = request.headers.get('CF-Connecting-IP') || 'unknown';
+    const bootstrapLimiterKeys = [
+      ('owner-bootstrap:ip:' + bootstrapIp).slice(0, 220),
+      ('owner-bootstrap:user:' + user.id).slice(0, 220)
+    ];
+    for (const limiterKey of bootstrapLimiterKeys) {
+      if (await authBlocked(env, limiterKey)) return fail('Terlalu banyak percobaan bootstrap Owner. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
+    }
+    // Count the attempt before comparing the secret so malformed and guessed keys are throttled too.
+    for (const limiterKey of bootstrapLimiterKeys) await rateLimitAuth(env, limiterKey, false);
     const body = await readJson(request);
     const supplied = String(body.bootstrapKey || '');
-    if (!env.BINER_BOOTSTRAP_KEY || supplied.length < 32 || supplied !== env.BINER_BOOTSTRAP_KEY) return fail('Kode bootstrap tidak valid.', 403, 'INVALID_BOOTSTRAP_KEY');
+    const bootstrapKeyValid = Boolean(env.BINER_BOOTSTRAP_KEY && supplied.length >= 32 &&
+      constantTimeEqual(supplied, env.BINER_BOOTSTRAP_KEY));
+    if (!bootstrapKeyValid) return fail('Kode bootstrap tidak valid.', 403, 'INVALID_BOOTSTRAP_KEY');
+    for (const limiterKey of bootstrapLimiterKeys) await rateLimitAuth(env, limiterKey, true);
     const ownerTokenBytes = crypto.getRandomValues(new Uint8Array(32));
     const ownerToken = Array.from(ownerTokenBytes, byte => byte.toString(16).padStart(2, '0')).join('');
     const ownerTokenHash = await digest(ownerToken);
