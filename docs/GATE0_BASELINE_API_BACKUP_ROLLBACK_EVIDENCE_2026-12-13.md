@@ -32,7 +32,7 @@ Cloudflare Worker Domain confirms `biner.my.id` is enabled in production and bou
 
 The three HTML responses use `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and a Content-Security-Policy. The legal pages use a restrictive CSP with `script-src 'none'`. The homepage CSP permits the current same-origin scripts and approved Google Fonts resources.
 
-A mobile screenshot of the homepage was captured through Cloudflare Browser Rendering at **320 × 693**. The archived evidence file is [`docs/evidence/public-home-mobile-320x693-2026-12-13.svg`](evidence/public-home-mobile-320x693-2026-12-13.svg). **SHA-256:** `1efc6938b980a470111f5177eeb9f3c905211385b8ad5a108b27350160fe356d`. The SVG contains the JPEG screenshot bytes and renders as the captured viewport.
+A mobile screenshot of the homepage was captured through Cloudflare Browser Rendering at **320 × 693**. The archived evidence file is [`docs/evidence/public-home-mobile-320x693-2026-12-13.svg`](evidence/public-home-mobile-320x693-2026-12-13.svg). **SHA-256:** `b3edeed5ec6128b01e57862bcfc2c95d4954d628ee187de30abd77b5dacad240`. The SVG contains the JPEG screenshot bytes and renders as the captured viewport.
 
 Source regression coverage is in `tests/public-landing-regression.test.mjs`. It checks landing section structure, supplied artwork references, live market data binding instead of fixed sample quotes, Login/Register routes, mobile CSS, common header/footer, legal-page shell and cache behavior.
 
