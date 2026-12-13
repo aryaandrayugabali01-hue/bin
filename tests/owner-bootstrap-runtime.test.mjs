@@ -40,6 +40,7 @@ class BootstrapD1 {
       args: [],
       bind(...args) { this.args = args; return this; },
       first() { return db.first(this.sql, this.args); },
+      all() { return db.all(this.sql, this.args); },
       run() { return db.run(this.sql, this.args); }
     };
   }
@@ -72,6 +73,32 @@ class BootstrapD1 {
       return this.ownerId ? { owner_user_id: this.ownerId } : null;
     }
     throw new Error('Unexpected FakeD1 first() query: ' + sql);
+  }
+
+  async all(sql, args) {
+    if (!sql.includes('RETURNING key,attempts,blocked_until')) {
+      throw new Error('Unexpected FakeD1 all() query: ' + sql);
+    }
+    const now = Number(args[0]);
+    const keys = [args[1], args[2]];
+    const blocked = keys.some(key => {
+      const row = this.authAttempts.get(key);
+      return row && (
+        Number(row.blocked_until || 0) > now ||
+        (row.window_started_at >= now - 900 && row.attempts >= 8)
+      );
+    });
+    if (blocked) return { results: [] };
+    const results = keys.map(key => {
+      const previous = this.authAttempts.get(key);
+      const reset = !previous || now - previous.window_started_at > 900;
+      const attempts = reset ? 1 : previous.attempts + 1;
+      const blocked_until = reset ? 0 : attempts >= 8 ? now + 900 : Number(previous.blocked_until || 0);
+      const row = { attempts, window_started_at: reset ? now : previous.window_started_at, blocked_until };
+      this.authAttempts.set(key, row);
+      return { key, attempts, blocked_until };
+    });
+    return { results };
   }
 
   async batch(statements) {
@@ -302,6 +329,30 @@ test('Owner bootstrap records failed key attempts and blocks subsequent guesses 
   assert.equal(DB.sessions.length, 1);
   assert.equal(DB.audit.length, 0);
   assert.equal(DB.authAttempts.size, 2);
+});
+
+test('concurrent bootstrap guesses are admitted atomically and never exceed eight key comparisons', async () => {
+  const DB = new BootstrapD1();
+  const env = { DB, BINER_BOOTSTRAP_KEY: BOOTSTRAP_KEY };
+  const burst = await Promise.all(Array.from({ length: 24 }, () => app.fetch(
+    request('/api/owner/bootstrap', { bootstrapKey: 'incorrect-bootstrap-key-with-sufficient-length' }, 'biner_session=' + MEMBER_TOKEN),
+    env,
+    {}
+  )));
+  const statuses = burst.map(response => response.status);
+  assert.equal(statuses.filter(status => status === 403).length, 8);
+  assert.equal(statuses.filter(status => status === 429).length, 16);
+  assert.ok(statuses.every(status => status === 403 || status === 429));
+  const ipAttempts = DB.authAttempts.get('owner-bootstrap:ip:203.0.113.10');
+  const userAttempts = DB.authAttempts.get('owner-bootstrap:user:member-a');
+  assert.equal(ipAttempts.attempts, 8);
+  assert.equal(userAttempts.attempts, 8);
+  assert.ok(ipAttempts.blocked_until > Math.floor(Date.now() / 1000));
+  assert.ok(userAttempts.blocked_until > Math.floor(Date.now() / 1000));
+  assert.equal(DB.user.role, 'user');
+  assert.equal(DB.ownerId, null);
+  assert.equal(DB.sessions.length, 1);
+  assert.equal(DB.audit.length, 0);
 });
 
 test('bootstrap recovers a guard already reserved for the same Member after an interrupted legacy attempt', async () => {
