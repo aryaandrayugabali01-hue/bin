@@ -264,6 +264,44 @@ test('Owner bootstrap recovers a lost Set-Cookie response on local D1 without ch
     assert.equal((await pausedNewMember.json()).error.code, 'SYSTEM_PAUSED');
     runIsolatedSql(`UPDATE system_control SET is_paused=${originalPaused} WHERE singleton_id=1;`);
 
+    // The deployment-wide shared-key budget must survive fresh accounts and IPs.
+    const distributedMembers = Array.from({ length: 9 }, () => ({
+      id: randomUUID(),
+      email: `qa-owner-distributed-${randomUUID()}@example.test`,
+      token: randomBytes(32).toString('hex')
+    }));
+    runIsolatedSql(`
+      INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES
+      ${distributedMembers.map((member,index) =>
+        `(${sqlLiteral(member.id)},${sqlLiteral(member.email)},'QA Distributed Member ${index}','local-integration-only','user','ACTIVE')`
+      ).join(',')};
+      INSERT INTO sessions (token_hash,user_id,expires_at) VALUES
+      ${distributedMembers.map(member =>
+        `(${sqlLiteral(hash(member.token))},${sqlLiteral(member.id)},${sqlLiteral(expiresAt)})`
+      ).join(',')};
+    `);
+    const distributedAttempts = await Promise.all(distributedMembers.map(async (member,index) => ({
+      member,
+      index,
+      response: await bootstrap(`biner_session=${member.token}`,
+        'incorrect-bootstrap-key-that-is-long-enough', `203.0.113.${120 + index}`)
+    })));
+    assert.equal(distributedAttempts.filter(item => item.response.status === 403).length, 8);
+    assert.equal(distributedAttempts.filter(item => item.response.status === 429).length, 1);
+    const sharedAttempt = queryIsolatedRows(
+      `SELECT attempts,blocked_until FROM auth_attempts WHERE key='owner-bootstrap:shared:v1'`
+    )[0];
+    assert.equal(Number(sharedAttempt.attempts), 8);
+    assert.ok(Number(sharedAttempt.blocked_until) > Math.floor(Date.now() / 1000));
+    const rejectedDistributed = distributedAttempts.find(item => item.response.status === 429);
+    const rejectedKeys = queryIsolatedRows(
+      'SELECT key FROM auth_attempts WHERE key IN (' +
+      sqlLiteral(`owner-bootstrap:ip:203.0.113.${120 + rejectedDistributed.index}`) + ',' +
+      sqlLiteral('owner-bootstrap:user:' + rejectedDistributed.member.id) + ')'
+    );
+    assert.equal(rejectedKeys.length, 0, 'blocked shared budget rejects without incrementing the new IP/account keys');
+    runIsolatedSql("DELETE FROM auth_attempts WHERE key LIKE 'owner-bootstrap:%';");
+
     // A concurrent burst must admit exactly eight guesses and reject the rest atomically.
     const burst = await Promise.all(Array.from({ length: 24 }, () =>
       bootstrap(memberCookie, 'incorrect-bootstrap-key-that-is-long-enough')
