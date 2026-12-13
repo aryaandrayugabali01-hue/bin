@@ -4,8 +4,8 @@
 PRAGMA foreign_keys = ON;
 CREATE TABLE IF NOT EXISTS coin_accounts (
   user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE RESTRICT,
-  available_subunits INTEGER NOT NULL DEFAULT 0 CHECK (available_subunits >= 0),
-  reserved_subunits INTEGER NOT NULL DEFAULT 0 CHECK (reserved_subunits >= 0),
+  available_subunits INTEGER NOT NULL DEFAULT 0 CHECK (available_subunits BETWEEN 0 AND 9007199254740991),
+  reserved_subunits INTEGER NOT NULL DEFAULT 0 CHECK (reserved_subunits BETWEEN 0 AND 9007199254740991),
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
@@ -16,8 +16,8 @@ CREATE TABLE IF NOT EXISTS coin_ledger (
     'ADMIN_CREDIT','ROUND_RESERVE','ROUND_RELEASE','ROUND_LOSS',
     'ROUND_WIN_PRINCIPAL','ROUND_WIN_PROFIT','CORRECTION'
   )),
-  available_delta_subunits INTEGER NOT NULL DEFAULT 0,
-  reserved_delta_subunits INTEGER NOT NULL DEFAULT 0,
+  available_delta_subunits INTEGER NOT NULL DEFAULT 0 CHECK (available_delta_subunits BETWEEN -9007199254740991 AND 9007199254740991),
+  reserved_delta_subunits INTEGER NOT NULL DEFAULT 0 CHECK (reserved_delta_subunits BETWEEN -9007199254740991 AND 9007199254740991),
   reference_type TEXT,
   reference_id TEXT,
   idempotency_key TEXT NOT NULL,
@@ -50,8 +50,8 @@ BEGIN
          reserved_subunits = reserved_subunits + NEW.reserved_delta_subunits,
          updated_at = NEW.created_at
    WHERE user_id = NEW.user_id
-     AND available_subunits + NEW.available_delta_subunits >= 0
-     AND reserved_subunits + NEW.reserved_delta_subunits >= 0;
+     AND available_subunits + NEW.available_delta_subunits BETWEEN 0 AND 9007199254740991
+     AND reserved_subunits + NEW.reserved_delta_subunits BETWEEN 0 AND 9007199254740991;
   SELECT CASE WHEN changes() <> 1
     THEN RAISE(ABORT, 'coin account missing or balance invariant failed')
   END;
