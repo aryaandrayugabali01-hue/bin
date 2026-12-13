@@ -442,20 +442,23 @@ async function controlLogin(request, env, role) {
   if (role === 'admin' && credentials.length === 0 && !managedAccountFound) {
     return fail('Akun Admin belum dikonfigurasi. Tambahkan pasangan ADMIN_USERNAME dan ADMIN_PASSWORD (atau ADMIN_USERNAME2 dan ADMIN_PASSWORD2) pada Cloudflare Worker Secrets.', 503, 'CONTROL_LOGIN_NOT_CONFIGURED');
   }
-  // IP throttling limits requests before credential verification. Account failure
-  // throttling is applied only after a failed credential check, so an attacker
-  // cannot lock a valid Owner/Admin out by exhausting the account key.
+  // Source-IP throttling is the pre-verification admission control. The account
+  // budget records failed credentials only; it must never reject a valid password
+  // because another source IP exhausted the account's failure counter.
   if (!await admitDualRateLimitAttempt(env, [ipLimiterKey])) {
     return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
-  }
-  if (!await admitAccountPasswordAttempt(env, accountLimiterKey)) {
-    return fail('Percobaan login akun ini terlalu rapat. Tunggu sebentar lalu coba kembali.', 429, 'RATE_LIMITED');
   }
   if (!matched && managed && managed.status === 'ACTIVE' && await verifyPassword(password, managed.password_hash)) {
     account = managed;
     matched = true;
   }
-  if (!matched) return fail('Username atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
+  if (!matched) {
+    const recorded = await recordAccountPasswordFailure(env, accountLimiterKey);
+    if (!recorded) {
+      return fail('Terlalu banyak percobaan login untuk akun ini. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
+    }
+    return fail('Username atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
+  }
   await clearAuthRateLimit(env, ipLimiterKey);
   await clearAuthRateLimit(env, accountLimiterKey);
   if (!account) {
@@ -526,29 +529,9 @@ async function admitDualRateLimitAttempt(env, keys) {
   return keys.every(key => admitted.has(key));
 }
 
-async function admitAccountPasswordAttempt(env, key) {
-  if (typeof key !== 'string' || !key) throw new Error('Account password attempt requires a stable key.');
-  const now = Math.floor(Date.now() / 1000);
-  const admitted = await env.DB.prepare(`
-    INSERT INTO auth_attempts(key,attempts,window_started_at,blocked_until)
-    VALUES(?,1,?,?)
-    ON CONFLICT(key) DO UPDATE SET
-      attempts=CASE WHEN excluded.window_started_at-auth_attempts.window_started_at > 900 THEN 1 ELSE auth_attempts.attempts+1 END,
-      window_started_at=CASE WHEN excluded.window_started_at-auth_attempts.window_started_at > 900 THEN excluded.window_started_at ELSE auth_attempts.window_started_at END,
-      blocked_until=excluded.window_started_at + CASE
-        WHEN excluded.window_started_at-auth_attempts.window_started_at > 900 THEN 1
-        WHEN auth_attempts.attempts+1 >= 7 THEN 60
-        WHEN auth_attempts.attempts+1 = 6 THEN 32
-        WHEN auth_attempts.attempts+1 = 5 THEN 16
-        WHEN auth_attempts.attempts+1 = 4 THEN 8
-        WHEN auth_attempts.attempts+1 = 3 THEN 4
-        WHEN auth_attempts.attempts+1 = 2 THEN 2
-        ELSE 1
-      END
-    WHERE auth_attempts.blocked_until <= excluded.window_started_at
-    RETURNING key
-  `).bind(key, now, now + 1).first();
-  return Boolean(admitted?.key);
+async function recordAccountPasswordFailure(env, key) {
+  if (typeof key !== 'string' || !key) throw new Error('Account password failure requires a stable key.');
+  return admitDualRateLimitAttempt(env, [key]);
 }
 
 const DIPAY_BASE_URL = 'https://www.dipayuk.com/api';
@@ -688,11 +671,15 @@ async function routeApi(request, env, ctx) {
     if (!await admitDualRateLimitAttempt(env, [loginIpLimiterKey])) {
       return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
     }
-    if (!await admitAccountPasswordAttempt(env, loginAccountLimiterKey)) {
-      return fail('Percobaan login akun ini terlalu rapat. Tunggu sebentar lalu coba kembali.', 429, 'RATE_LIMITED');
-    }
     const verified = Boolean(user && await verifyPassword(password, user.password_hash));
-    if (!verified || !user || user.status !== 'ACTIVE') {
+    if (!verified) {
+      const recorded = await recordAccountPasswordFailure(env, loginAccountLimiterKey);
+      if (!recorded) {
+        return fail('Terlalu banyak percobaan login untuk akun ini. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
+      }
+      return fail('Email/nomor WhatsApp atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
+    }
+    if (!user || user.status !== 'ACTIVE') {
       return fail('Email/nomor WhatsApp atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
     }
     await clearAuthRateLimit(env, loginIpLimiterKey);
