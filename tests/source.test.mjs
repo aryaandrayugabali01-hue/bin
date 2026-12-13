@@ -67,10 +67,9 @@ test('Biner deployment stays isolated until Biner infrastructure is provisioned'
   assert.equal(config.d1_databases[0].database_id, '25ca82bc-ff0a-48ef-8a53-71cfa9832485');
 });
 
-test('registration rate limit and market UI avoid claiming a live OHLC chart', () => {
+test('registration rate limit avoids cross-IP lockout of unverified identifiers and market UI avoids claiming a live OHLC chart', () => {
   assert.match(worker, /'register:ip:'/);
-  assert.match(worker, /'register:account:'/);
-  assert.match(worker, /'register:email:'/);
+  assert.doesNotMatch(worker, /register:account:|register:email:/);
   assert.match(worker, /admitDualRateLimitAttempt/);
   assert.match(worker, /function isValidBootstrapKeyFormat/);
   assert.match(worker, /async function consumeLoginChallenge/);
