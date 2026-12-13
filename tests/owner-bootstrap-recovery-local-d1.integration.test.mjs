@@ -429,6 +429,80 @@ test('dedicated Owner login creates and reuses one guarded account on isolated l
     assert.equal(afterFailedBurst.guard_owner, ownerId);
     assert.equal(Number(afterFailedBurst.session_count), 2);
     assert.equal(Number(afterFailedBurst.login_audits), 2);
+
+    // Register one synthetic Member in local D1, then verify duplicate registration throttling.
+    const memberPhone = '081234567890';
+    const memberEmail = 'gate0-qa-member@biner.invalid';
+    const memberPassword = 'local-only-member-password';
+    const memberRegistration = await fetch(baseUrl + '/api/auth/register', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.210' },
+      body: JSON.stringify({ phone: memberPhone, email: memberEmail, password: memberPassword, displayName: 'QA Member' })
+    });
+    assert.equal(memberRegistration.status, 201, await memberRegistration.clone().text());
+    const memberBody = await memberRegistration.json();
+    const memberId = memberBody.user.id;
+    const duplicateRegistrations = await Promise.all(Array.from({ length: 24 }, () => fetch(baseUrl + '/api/auth/register', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.211' },
+      body: JSON.stringify({ phone: memberPhone, email: memberEmail, password: memberPassword, displayName: 'QA Member' })
+    })));
+    const duplicateStatuses = duplicateRegistrations.map(response => response.status);
+    assert.equal(duplicateStatuses.filter(status => status === 409).length, 8);
+    assert.equal(duplicateStatuses.filter(status => status === 429).length, 16);
+    const registrationLimiterRows = queryLocalRows(
+      'SELECT key,attempts,blocked_until FROM auth_attempts WHERE key IN (' +
+      sqlLiteral('register:ip:203.0.113.211') + ',' +
+      sqlLiteral('register:account:' + memberEmail) + ') ORDER BY key'
+    );
+    assert.equal(registrationLimiterRows.length, 2);
+    assert.ok(registrationLimiterRows.every(row => Number(row.attempts) === 8));
+    assert.ok(registrationLimiterRows.every(row => Number(row.blocked_until) > Math.floor(Date.now() / 1000)));
+    const alternateRegistrationIp = await fetch(baseUrl + '/api/auth/register', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.212' },
+      body: JSON.stringify({ phone: memberPhone, email: memberEmail, password: memberPassword, displayName: 'QA Member' })
+    });
+    assert.equal(alternateRegistrationIp.status, 429);
+    const registrationAlternateIpCounter = queryLocalRows(
+      'SELECT COUNT(*) AS count FROM auth_attempts WHERE key=' + sqlLiteral('register:ip:203.0.113.212')
+    )[0];
+    assert.equal(Number(registrationAlternateIpCounter.count), 0);
+    const memberLoginAttempts = await Promise.all(Array.from({ length: 24 }, () => fetch(baseUrl + '/api/auth/login', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.213' },
+      body: JSON.stringify({ identifier: memberEmail, password: 'incorrect-local-member-password' })
+    })));
+    const memberLoginStatuses = memberLoginAttempts.map(response => response.status);
+    assert.equal(memberLoginStatuses.filter(status => status === 401).length, 8);
+    assert.equal(memberLoginStatuses.filter(status => status === 429).length, 16);
+    const memberLoginLimiterRows = queryLocalRows(
+      'SELECT key,attempts,blocked_until FROM auth_attempts WHERE key IN (' +
+      sqlLiteral('login:ip:203.0.113.213') + ',' +
+      sqlLiteral('login:account:' + memberEmail) + ') ORDER BY key'
+    );
+    assert.equal(memberLoginLimiterRows.length, 2);
+    assert.ok(memberLoginLimiterRows.every(row => Number(row.attempts) === 8));
+    assert.ok(memberLoginLimiterRows.every(row => Number(row.blocked_until) > Math.floor(Date.now() / 1000)));
+    const alternateMemberLoginIp = await fetch(baseUrl + '/api/auth/login', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.214' },
+      body: JSON.stringify({ identifier: memberEmail, password: 'incorrect-local-member-password' })
+    });
+    assert.equal(alternateMemberLoginIp.status, 429);
+    const memberLoginAlternateIpCounter = queryLocalRows(
+      'SELECT COUNT(*) AS count FROM auth_attempts WHERE key=' + sqlLiteral('login:ip:203.0.113.214')
+    )[0];
+    assert.equal(Number(memberLoginAlternateIpCounter.count), 0);
+    const memberState = queryLocalRows(
+      'SELECT ' +
+      '(SELECT COUNT(*) FROM users WHERE id=' + sqlLiteral(memberId) + ' AND role=\'user\') AS member_count, ' +
+      '(SELECT COUNT(*) FROM sessions WHERE user_id=' + sqlLiteral(memberId) + ') AS session_count, ' +
+      '(SELECT COUNT(*) FROM audit_logs WHERE actor_user_id=' + sqlLiteral(memberId) + " AND action='USER_LOGIN') AS login_audits"
+    )[0];
+    assert.equal(Number(memberState.member_count), 1);
+    assert.equal(Number(memberState.session_count), 1);
+    assert.equal(Number(memberState.login_audits), 0);
   } finally {
     await stopWorker(worker);
     // The isolated persistence directory is discarded as a whole. Audit logs
