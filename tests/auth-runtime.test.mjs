@@ -40,7 +40,7 @@ class FakeD1 {
 
   async all(sql) {
     if (sql.includes('FROM invite_codes')) return { results: this.invites.map(({ id, is_active, use_count, created_at, last_used_at }) => ({ id, is_active, use_count, created_at, last_used_at })) };
-    if (sql.includes(\"FROM users WHERE role='owner'\")) return { results: this.users.filter(row => row.role === 'owner').slice(0, 2).map(({ id, email, display_name, role, status }) => ({ id, email, display_name, role, status })) };
+    if (sql.includes("FROM users WHERE role='owner'")) return { results: this.users.filter(row => row.role === 'owner').slice(0, 2).map(({ id, email, display_name, role, status }) => ({ id, email, display_name, role, status })) };
     return { results: [] };
   }
 
@@ -158,7 +158,7 @@ class FakeD1 {
       } else if (sql.startsWith('INSERT INTO ledger')) {
         this.ledger.push(args);
         lastChanges = 1;
-      } else if (sql.startsWith(\"INSERT INTO users(id,email,display_name,password_hash,role,status) SELECT\")) {
+      } else if (sql.startsWith("INSERT INTO users(id,email,display_name,password_hash,role,status) SELECT")) {
         const [id,email,displayName] = args;
         const hasOwner = this.users.some(row => row.role === 'owner');
         const emailExists = this.users.some(row => row.email === email);
