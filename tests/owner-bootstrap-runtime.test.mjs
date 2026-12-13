@@ -85,7 +85,9 @@ class BootstrapD1 {
       throw new Error('Unexpected FakeD1 all() query: ' + sql);
     }
     const now = Number(args[0]);
-    const keys = [args[1], args[2]];
+    const keyCount = (args.length - 3) / 2;
+    assert.ok(Number.isInteger(keyCount) && keyCount >= 2, 'rate limiter must bind at least two keys');
+    const keys = args.slice(1, 1 + keyCount);
     const blocked = keys.some(key => {
       const row = this.authAttempts.get(key);
       return row && (
@@ -190,13 +192,13 @@ class BootstrapD1 {
   }
 }
 
-function request(path, body, cookie) {
+function request(path, body, cookie, ip = '203.0.113.10') {
   return new Request('https://biner.my.id' + path, {
     method: body === undefined ? 'GET' : 'POST',
     headers: {
       ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
       ...(cookie ? { Cookie: cookie } : {}),
-      'CF-Connecting-IP': '203.0.113.10'
+      'CF-Connecting-IP': ip
     },
     body: body === undefined ? undefined : JSON.stringify(body)
   });
@@ -357,7 +359,42 @@ test('Owner bootstrap records failed key attempts and blocks subsequent guesses 
   assert.equal(DB.ownerId, null);
   assert.equal(DB.sessions.length, 1);
   assert.equal(DB.audit.length, 0);
-  assert.equal(DB.authAttempts.size, 2);
+  assert.equal(DB.authAttempts.size, 3);
+  assert.equal(DB.authAttempts.get('owner-bootstrap:shared:v1').attempts, 8);
+});
+
+test('shared bootstrap key budget caps guesses across distinct Member identities and IPs', async () => {
+  const DB = new BootstrapD1();
+  const env = { DB, BINER_BOOTSTRAP_KEY: BOOTSTRAP_KEY };
+  const responses = [];
+  for (let index = 0; index < 9; index++) {
+    const userId = 'distributed-member-' + index;
+    const token = 'distributed-member-token-' + index;
+    DB.sessions.push({
+      token_hash: hash(token),
+      user_id: userId,
+      expires_at: new Date(Date.now() + 60 * 60 * 1000).toISOString()
+    });
+    DB.user.id = userId;
+    DB.user.email = userId + '@example.test';
+    DB.user.phone = '081234567890';
+    DB.user.display_name = 'Synthetic Member ' + index;
+    responses.push(await app.fetch(
+      request('/api/owner/bootstrap', { bootstrapKey: 'incorrect-bootstrap-key-with-sufficient-length' },
+        'biner_session=' + token, '203.0.113.' + (30 + index)),
+      env,
+      {}
+    ));
+  }
+  assert.deepEqual(responses.map(response => response.status), [403,403,403,403,403,403,403,403,429]);
+  const shared = DB.authAttempts.get('owner-bootstrap:shared:v1');
+  assert.equal(shared.attempts, 8);
+  assert.ok(shared.blocked_until > Math.floor(Date.now() / 1000));
+  assert.equal(DB.authAttempts.has('owner-bootstrap:ip:203.0.113.38'), false);
+  assert.equal(DB.authAttempts.has('owner-bootstrap:user:distributed-member-8'), false);
+  assert.equal(DB.user.role, 'user');
+  assert.equal(DB.ownerId, null);
+  assert.equal(DB.audit.length, 0);
 });
 
 test('concurrent bootstrap guesses are admitted atomically and never exceed eight key comparisons', async () => {
@@ -378,6 +415,9 @@ test('concurrent bootstrap guesses are admitted atomically and never exceed eigh
   assert.equal(userAttempts.attempts, 8);
   assert.ok(ipAttempts.blocked_until > Math.floor(Date.now() / 1000));
   assert.ok(userAttempts.blocked_until > Math.floor(Date.now() / 1000));
+  const sharedAttempts = DB.authAttempts.get('owner-bootstrap:shared:v1');
+  assert.equal(sharedAttempts.attempts, 8);
+  assert.ok(sharedAttempts.blocked_until > Math.floor(Date.now() / 1000));
   assert.equal(DB.user.role, 'user');
   assert.equal(DB.ownerId, null);
   assert.equal(DB.sessions.length, 1);
