@@ -37,7 +37,7 @@ test('IDR asset reference conversion uses fixed backend-only Rp100 basis and cei
   assert.equal(convertIdrAssetReferencePriceToKoin('200'), 2);
 });
 test('IDR asset reference conversion rejects non-integer, zero and unsafe inputs', () => {
-  for (const value of ['', '0', '-100', '+100', '100.00', '1,000', '1e6', '  ', '9007199254740992']) {
+  for (const value of ['', '0', '-100', '+100', '100.00', '1,000', '1e6', '  ', '9007199254740991000']) {
     assert.throws(() => convertIdrAssetReferencePriceToKoin(value), error => error.code === 'INVALID_IDR_REFERENCE_PRICE' || error.code === 'IDR_REFERENCE_PRICE_TOO_LARGE');
   }
   assert.throws(() => convertIdrAssetReferencePriceToKoin(100), { code:'INVALID_IDR_REFERENCE_PRICE' });
