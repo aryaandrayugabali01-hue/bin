@@ -181,8 +181,8 @@ class OwnerLoginD1 {
       const [key,now] = args;
       const row = this.authAttempts.get(key);
       if (row && Number(row.attempts) === 1 && Number(row.blocked_until) > Number(now)) { row.attempts = 2; changes = 1; }
-    } else if (sql.startsWith('UPDATE auth_attempts SET attempts=7,window_started_at=?,blocked_until=0')) {
-      const [windowStartedAt,key,blockedNow,windowNow,challengeKey,challengeNow] = args;
+    } else if (sql.startsWith('UPDATE auth_attempts SET attempts=8,window_started_at=?,blocked_until=?')) {
+      const [windowStartedAt,blockedUntil,key,blockedNow,windowNow,challengeKey,challengeNow] = args;
       const row = this.authAttempts.get(key);
       const challenge = this.authAttempts.get(challengeKey);
       const blocked = row && (
@@ -190,7 +190,7 @@ class OwnerLoginD1 {
         (Number(row.window_started_at || 0) >= Number(windowNow) - 900 && Number(row.attempts || 0) >= 8)
       );
       if (row && blocked && challenge && Number(challenge.attempts) === 2 && Number(challenge.blocked_until) > Number(challengeNow)) {
-        row.attempts = 7; row.window_started_at = Number(windowStartedAt); row.blocked_until = 0; changes = 1;
+        row.attempts = 8; row.window_started_at = Number(windowStartedAt); row.blocked_until = Number(blockedUntil); changes = 1;
       }
     } else if (sql.startsWith('DELETE FROM auth_attempts WHERE key=? AND attempts=2')) {
       const [key] = args;
