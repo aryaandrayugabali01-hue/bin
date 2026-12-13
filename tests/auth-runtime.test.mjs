@@ -201,8 +201,8 @@ class FakeD1 {
           row.attempts = 2;
           lastChanges = 1;
         } else lastChanges = 0;
-      } else if (sql.startsWith('UPDATE auth_attempts SET attempts=7,window_started_at=?,blocked_until=0')) {
-        const [windowStartedAt,key,blockedNow,windowNow,challengeKey,challengeNow] = args;
+      } else if (sql.startsWith('UPDATE auth_attempts SET attempts=8,window_started_at=?,blocked_until=?')) {
+        const [windowStartedAt,blockedUntil,key,blockedNow,windowNow,challengeKey,challengeNow] = args;
         const row = this.authAttempts.get(key);
         const challenge = this.authAttempts.get(challengeKey);
         const blocked = row && (
@@ -210,9 +210,9 @@ class FakeD1 {
           (Number(row.window_started_at || 0) >= Number(windowNow) - 900 && Number(row.attempts || 0) >= 8)
         );
         if (row && blocked && challenge && Number(challenge.attempts) === 2 && Number(challenge.blocked_until) > Number(challengeNow)) {
-          row.attempts = 7;
+          row.attempts = 8;
           row.window_started_at = Number(windowStartedAt);
-          row.blocked_until = 0;
+          row.blocked_until = Number(blockedUntil);
           lastChanges = 1;
         } else lastChanges = 0;
       } else if (sql.startsWith('DELETE FROM auth_attempts WHERE key=? AND attempts=2')) {
@@ -465,7 +465,7 @@ test('Admin invitation API is locked to the two-code whitelist and cannot issue 
 });
 
 
-test('Member invalid credentials are recorded against the stable account key after verification', async () => {
+test('Member invalid credentials reserve stable account and source-IP budgets before verification', async () => {
   const DB = new FakeD1();
   const env = { DB };
   const password = 'BinerRecovery!2026';
@@ -475,12 +475,291 @@ test('Member invalid credentials are recorded against the stable account key aft
   assert.equal(registration.status, 201);
   const user = DB.users[0];
   const accountKey = 'login:account:' + user.id;
+  const ipKey = 'login:ip:203.0.113.77';
   const response = await app.fetch(request('/api/auth/login', {
     identifier: user.phone, password: 'WrongPassword!2026'
   }, { 'CF-Connecting-IP': '203.0.113.77' }), env, {});
   assert.equal(response.status, 401);
   assert.equal(DB.authAttempts.get(accountKey).attempts, 1);
+  assert.equal(DB.authAttempts.get(ipKey).attempts, 1);
   assert.equal(DB.sessions.length, 1);
+});
+
+test('Member login atomically reserves the account budget before PBKDF2 across concurrent source IPs', async () => {
+  const DB = new FakeD1();
+  const env = { DB };
+  const password = 'BinerRecovery!2026';
+  const registration = await app.fetch(request('/api/auth/register', {
+    phone: '081234567892', email: 'threshold-member@example.test', password, displayName: 'Threshold Member'
+  }), env, {});
+  assert.equal(registration.status, 201);
+  const user = DB.users[0];
+  const accountKey = 'login:account:' + user.id;
+  const now = Math.floor(Date.now() / 1000);
+  DB.authAttempts.set(accountKey, { attempts: 7, window_started_at: now - 5, blocked_until: 0 });
+
+  const responses = await Promise.all(Array.from({ length: 24 }, (_, index) => app.fetch(request('/api/auth/login', {
+    identifier: user.phone, password: 'WrongPassword!2026'
+  }, { 'CF-Connecting-IP': '203.0.113.' + (100 + index) }), env, {})));
+  const counts = responses.reduce((result, response) => {
+    result[response.status] = (result[response.status] || 0) + 1;
+    return result;
+  }, {});
+  assert.equal(counts[401], 1);
+  assert.equal(counts[429], 23);
+  const accountLimiter = DB.authAttempts.get(accountKey);
+  assert.equal(accountLimiter.attempts, 8);
+  assert.ok(accountLimiter.blocked_until > now);
+  const sourceIpRows = [...DB.authAttempts.entries()].filter(([key]) => key.startsWith('login:ip:'));
+  assert.equal(sourceIpRows.length, 1, 'only the single admitted request reserves a source-IP slot');
+  assert.equal(sourceIpRows[0][1].attempts, 1);
+  assert.equal(DB.sessions.length, 1);
+});
+
+test('Managed Admin login atomically reserves the account budget before PBKDF2 across concurrent source IPs', async () => {
+  const DB = new FakeD1();
+  const username = 'qa-managed-admin-threshold';
+  const password = 'ManagedAdmin!2026';
+  const fingerprint = createHash('sha256').update('managed-admin:' + username).digest('base64');
+  const email = 'managed-admin-' + fingerprint.replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24) + '@internal.biner.invalid';
+  const salt = randomBytes(16);
+  const passwordHash = 'pbkdf2$100000 before retrying a blocked account from another IP', async () => {
+  const DB = new FakeD1();
+  const env = { DB };
+  const password = 'BinerRecovery!2026';
+  const registration = await app.fetch(request('/api/auth/register', {
+    phone: '081234567891', email: 'recovery@example.test', password, displayName: 'Synthetic Recovery'
+  }), env, {});
+  assert.equal(registration.status, 201);
+  const user = DB.users[0];
+  const accountKey = 'login:account:' + user.id;
+  const ipKey = 'login:ip:203.0.113.78';
+  const now = Math.floor(Date.now() / 1000);
+  DB.authAttempts.set(accountKey, { attempts: 8, window_started_at: now - 5, blocked_until: now + 900 });
+  DB.authAttempts.set(ipKey, { attempts: 8, window_started_at: now - 5, blocked_until: now + 900 });
+
+  const challengeResponse = await app.fetch(request('/api/auth/login', {
+    identifier: user.phone, password
+  }, { 'CF-Connecting-IP': '203.0.113.78' }), env, {});
+  assert.equal(challengeResponse.status, 429);
+  const challengeBody = await challengeResponse.json();
+  assert.equal(challengeBody.error.code, 'LOGIN_CHALLENGE_REQUIRED');
+  assert.equal(challengeBody.challenge.difficulty, 20);
+  assert.equal(DB.sessions.length, 1, 'no session is created before the challenge is solved');
+
+  const parallelChallengeResponse = await app.fetch(request('/api/auth/login', {
+    identifier: user.phone, password
+  }, { 'CF-Connecting-IP': '203.0.113.79' }), env, {});
+  assert.equal(parallelChallengeResponse.status, 429);
+  const parallelChallengeBody = await parallelChallengeResponse.json();
+  assert.equal(parallelChallengeBody.error.code, 'LOGIN_CHALLENGE_REQUIRED');
+  assert.notEqual(parallelChallengeBody.challenge.id, challengeBody.challenge.id);
+  assert.ok([...DB.authAttempts.keys()].some(key => key.includes(':' + challengeBody.challenge.id + ':')));
+  assert.ok([...DB.authAttempts.keys()].some(key => key.includes(':' + parallelChallengeBody.challenge.id + ':')),
+    'a challenge issued from another IP must not invalidate the first active proof');
+
+  const solution = solveLoginProof(challengeBody.challenge);
+  const login = await app.fetch(request('/api/auth/login', {
+    identifier: user.phone,
+    password,
+    loginChallenge: { id: challengeBody.challenge.id, nonce: challengeBody.challenge.nonce, solution }
+  }, { 'CF-Connecting-IP': '203.0.113.78' }), env, {});
+  assert.equal(login.status, 200, await login.clone().text());
+  assert.equal((await login.json()).user.id, user.id);
+  assert.equal(DB.authAttempts.has(accountKey), false);
+  assert.equal(DB.authAttempts.has(ipKey), false, 'a valid challenge prevents an attacker-controlled IP counter from locking out the correct account holder');
+  assert.equal(DB.authAttempts.has('login-challenge:ip:203.0.113.78'), false);
+  assert.equal(DB.sessions.length, 2);
+
+  DB.authAttempts.set(accountKey, { attempts: 8, window_started_at: now - 1, blocked_until: now + 900 });
+  const replay = await app.fetch(request('/api/auth/login', {
+    identifier: user.phone,
+    password,
+    loginChallenge: { id: challengeBody.challenge.id, nonce: challengeBody.challenge.nonce, solution }
+  }, { 'CF-Connecting-IP': '203.0.113.78' }), env, {});
+  assert.equal(replay.status, 429);
+  const replayBody = await replay.json();
+  assert.equal(replayBody.error.code, 'LOGIN_CHALLENGE_REQUIRED');
+  assert.notEqual(replayBody.challenge.id, challengeBody.challenge.id, 'replayed challenge is rejected and replaced');
+});
+
+
+test('Managed Admin PBKDF2 verification is gated by the same one-time step-up challenge', async () => {
+  const DB = new FakeD1();
+  const username = 'qa-managed-admin';
+  const password = 'ManagedAdmin!2026';
+  const fingerprint = createHash('sha256').update('managed-admin:' + username).digest('base64');
+  const email = 'managed-admin-' + fingerprint.replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24) + '@internal.biner.invalid';
+  const salt = randomBytes(16);
+  const passwordHash = 'pbkdf2$100000$' + salt.toString('base64') + '$' + pbkdf2Sync(password, salt, 100000, 32, 'sha256').toString('base64');
+  DB.users.push({
+    id: 'managed-admin-qa',
+    email,
+    display_name: username,
+    role: 'admin',
+    status: 'ACTIVE',
+    password_hash: passwordHash,
+    phone: null,
+    created_at: new Date().toISOString()
+  });
+  const accountKey = 'control-login:user:admin:' + username;
+  const now = Math.floor(Date.now() / 1000);
+  DB.authAttempts.set(accountKey, { attempts: 8, window_started_at: now - 5, blocked_until: now + 900 });
+  const env = { DB };
+
+  const challengeResponse = await app.fetch(request('/api/admin/login', {
+    username, password
+  }, { 'CF-Connecting-IP': '203.0.113.88' }), env, {});
+  assert.equal(challengeResponse.status, 429);
+  const challengeBody = await challengeResponse.json();
+  assert.equal(challengeBody.error.code, 'LOGIN_CHALLENGE_REQUIRED');
+  assert.equal(DB.sessions.length, 0, 'managed Admin PBKDF2 is not reached before proof-of-work');
+
+  const solution = solveLoginProof(challengeBody.challenge);
+  const login = await app.fetch(request('/api/admin/login', {
+    username,
+    password,
+    loginChallenge: { id: challengeBody.challenge.id, nonce: challengeBody.challenge.nonce, solution }
+  }, { 'CF-Connecting-IP': '203.0.113.88' }), env, {});
+  assert.equal(login.status, 200, await login.clone().text());
+  assert.equal((await login.json()).user.role, 'admin');
+  assert.equal(DB.sessions.length, 1);
+  assert.equal(DB.authAttempts.has(accountKey), false);
+});
+ + salt.toString('base64') + ' before retrying a blocked account from another IP', async () => {
+  const DB = new FakeD1();
+  const env = { DB };
+  const password = 'BinerRecovery!2026';
+  const registration = await app.fetch(request('/api/auth/register', {
+    phone: '081234567891', email: 'recovery@example.test', password, displayName: 'Synthetic Recovery'
+  }), env, {});
+  assert.equal(registration.status, 201);
+  const user = DB.users[0];
+  const accountKey = 'login:account:' + user.id;
+  const ipKey = 'login:ip:203.0.113.78';
+  const now = Math.floor(Date.now() / 1000);
+  DB.authAttempts.set(accountKey, { attempts: 8, window_started_at: now - 5, blocked_until: now + 900 });
+  DB.authAttempts.set(ipKey, { attempts: 8, window_started_at: now - 5, blocked_until: now + 900 });
+
+  const challengeResponse = await app.fetch(request('/api/auth/login', {
+    identifier: user.phone, password
+  }, { 'CF-Connecting-IP': '203.0.113.78' }), env, {});
+  assert.equal(challengeResponse.status, 429);
+  const challengeBody = await challengeResponse.json();
+  assert.equal(challengeBody.error.code, 'LOGIN_CHALLENGE_REQUIRED');
+  assert.equal(challengeBody.challenge.difficulty, 20);
+  assert.equal(DB.sessions.length, 1, 'no session is created before the challenge is solved');
+
+  const parallelChallengeResponse = await app.fetch(request('/api/auth/login', {
+    identifier: user.phone, password
+  }, { 'CF-Connecting-IP': '203.0.113.79' }), env, {});
+  assert.equal(parallelChallengeResponse.status, 429);
+  const parallelChallengeBody = await parallelChallengeResponse.json();
+  assert.equal(parallelChallengeBody.error.code, 'LOGIN_CHALLENGE_REQUIRED');
+  assert.notEqual(parallelChallengeBody.challenge.id, challengeBody.challenge.id);
+  assert.ok([...DB.authAttempts.keys()].some(key => key.includes(':' + challengeBody.challenge.id + ':')));
+  assert.ok([...DB.authAttempts.keys()].some(key => key.includes(':' + parallelChallengeBody.challenge.id + ':')),
+    'a challenge issued from another IP must not invalidate the first active proof');
+
+  const solution = solveLoginProof(challengeBody.challenge);
+  const login = await app.fetch(request('/api/auth/login', {
+    identifier: user.phone,
+    password,
+    loginChallenge: { id: challengeBody.challenge.id, nonce: challengeBody.challenge.nonce, solution }
+  }, { 'CF-Connecting-IP': '203.0.113.78' }), env, {});
+  assert.equal(login.status, 200, await login.clone().text());
+  assert.equal((await login.json()).user.id, user.id);
+  assert.equal(DB.authAttempts.has(accountKey), false);
+  assert.equal(DB.authAttempts.has(ipKey), false, 'a valid challenge prevents an attacker-controlled IP counter from locking out the correct account holder');
+  assert.equal(DB.authAttempts.has('login-challenge:ip:203.0.113.78'), false);
+  assert.equal(DB.sessions.length, 2);
+
+  DB.authAttempts.set(accountKey, { attempts: 8, window_started_at: now - 1, blocked_until: now + 900 });
+  const replay = await app.fetch(request('/api/auth/login', {
+    identifier: user.phone,
+    password,
+    loginChallenge: { id: challengeBody.challenge.id, nonce: challengeBody.challenge.nonce, solution }
+  }, { 'CF-Connecting-IP': '203.0.113.78' }), env, {});
+  assert.equal(replay.status, 429);
+  const replayBody = await replay.json();
+  assert.equal(replayBody.error.code, 'LOGIN_CHALLENGE_REQUIRED');
+  assert.notEqual(replayBody.challenge.id, challengeBody.challenge.id, 'replayed challenge is rejected and replaced');
+});
+
+
+test('Managed Admin PBKDF2 verification is gated by the same one-time step-up challenge', async () => {
+  const DB = new FakeD1();
+  const username = 'qa-managed-admin';
+  const password = 'ManagedAdmin!2026';
+  const fingerprint = createHash('sha256').update('managed-admin:' + username).digest('base64');
+  const email = 'managed-admin-' + fingerprint.replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24) + '@internal.biner.invalid';
+  const salt = randomBytes(16);
+  const passwordHash = 'pbkdf2$100000$' + salt.toString('base64') + '$' + pbkdf2Sync(password, salt, 100000, 32, 'sha256').toString('base64');
+  DB.users.push({
+    id: 'managed-admin-qa',
+    email,
+    display_name: username,
+    role: 'admin',
+    status: 'ACTIVE',
+    password_hash: passwordHash,
+    phone: null,
+    created_at: new Date().toISOString()
+  });
+  const accountKey = 'control-login:user:admin:' + username;
+  const now = Math.floor(Date.now() / 1000);
+  DB.authAttempts.set(accountKey, { attempts: 8, window_started_at: now - 5, blocked_until: now + 900 });
+  const env = { DB };
+
+  const challengeResponse = await app.fetch(request('/api/admin/login', {
+    username, password
+  }, { 'CF-Connecting-IP': '203.0.113.88' }), env, {});
+  assert.equal(challengeResponse.status, 429);
+  const challengeBody = await challengeResponse.json();
+  assert.equal(challengeBody.error.code, 'LOGIN_CHALLENGE_REQUIRED');
+  assert.equal(DB.sessions.length, 0, 'managed Admin PBKDF2 is not reached before proof-of-work');
+
+  const solution = solveLoginProof(challengeBody.challenge);
+  const login = await app.fetch(request('/api/admin/login', {
+    username,
+    password,
+    loginChallenge: { id: challengeBody.challenge.id, nonce: challengeBody.challenge.nonce, solution }
+  }, { 'CF-Connecting-IP': '203.0.113.88' }), env, {});
+  assert.equal(login.status, 200, await login.clone().text());
+  assert.equal((await login.json()).user.role, 'admin');
+  assert.equal(DB.sessions.length, 1);
+  assert.equal(DB.authAttempts.has(accountKey), false);
+});
+ + pbkdf2Sync(password, salt, 100000, 32, 'sha256').toString('base64');
+  DB.users.push({
+    id: 'managed-admin-threshold-qa',
+    email,
+    display_name: username,
+    role: 'admin',
+    status: 'ACTIVE',
+    password_hash: passwordHash,
+    phone: null,
+    created_at: new Date().toISOString()
+  });
+  const accountKey = 'control-login:user:admin:' + username;
+  const now = Math.floor(Date.now() / 1000);
+  DB.authAttempts.set(accountKey, { attempts: 7, window_started_at: now - 5, blocked_until: 0 });
+
+  const responses = await Promise.all(Array.from({ length: 24 }, (_, index) => app.fetch(request('/api/admin/login', {
+    username, password: 'WrongManagedAdmin!2026'
+  }, { 'CF-Connecting-IP': '203.0.113.' + (120 + index) }), { DB }, {})));
+  const counts = responses.reduce((result, response) => {
+    result[response.status] = (result[response.status] || 0) + 1;
+    return result;
+  }, {});
+  assert.equal(counts[401], 1);
+  assert.equal(counts[429], 23);
+  const accountLimiter = DB.authAttempts.get(accountKey);
+  assert.equal(accountLimiter.attempts, 8);
+  assert.ok(accountLimiter.blocked_until > now);
+  const sourceIpRows = [...DB.authAttempts.entries()].filter(([key]) => key.startsWith('control-login:ip:admin:'));
+  assert.equal(sourceIpRows.length, 1, 'only the single admitted managed-Admin request reserves a source-IP slot');
+  assert.equal(sourceIpRows[0][1].attempts, 1);
+  assert.equal(DB.sessions.length, 0);
 });
 
 test('Member login uses a one-time proof-of-work step-up before retrying a blocked account from another IP', async () => {
