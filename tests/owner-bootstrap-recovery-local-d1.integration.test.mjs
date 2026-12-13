@@ -20,7 +20,7 @@ function solveLoginProof(challenge) {
   const prefix = 'BINER_LOGIN_POW_V1:' + challenge.id + ':' + challenge.nonce + ':';
   for (let solution = 0; solution < 50000000; solution += 1) {
     const bytes = createHash('sha256').update(prefix + solution).digest();
-    if (bytes[0] === 0 && bytes[1] === 0 && (bytes[2] & 0xc0) === 0) return String(solution);
+    if (bytes[0] === 0 && bytes[1] === 0 && (bytes[2] & 0xf0) === 0) return String(solution);
   }
   throw new Error('Unable to solve local-D1 login proof in the test budget.');
 }
