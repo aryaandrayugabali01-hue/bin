@@ -318,3 +318,160 @@ test('Owner bootstrap recovers a lost Set-Cookie response on local D1 without ch
     await rm(tempDir, { recursive: true, force: true });
   }
 });
+
+
+test('dedicated Owner login preserves the singleton guard across fresh, bootstrapped and legacy states on local D1', {
+  skip: !enabled,
+  timeout: 120000
+}, async () => {
+  await execFileSync(wrangler, ['d1', 'migrations', 'apply', 'biner-db', '--local'], {
+    cwd: root, encoding: 'utf8',
+    env: { ...process.env, NO_COLOR: '1', WRANGLER_SEND_METRICS: 'false' },
+    stdio: ['ignore', 'pipe', 'pipe']
+  });
+
+  const tempDir = await mkdtemp(join(tmpdir(), 'biner-owner-control-d1-'));
+  const legacyId = randomUUID();
+  const guardedId = randomUUID();
+  const extraId = randomUUID();
+  const conflictAId = randomUUID();
+  const conflictBId = randomUUID();
+  const mismatchAId = randomUUID();
+  const mismatchBId = randomUUID();
+  const ids = new Set([legacyId, guardedId, extraId, conflictAId, conflictBId, mismatchAId, mismatchBId]);
+  const emails = new Map([...ids].map(id => [id, `qa-owner-control-${id}@example.test`]));
+  const port = await availablePort();
+  const baseUrl = `http://127.0.0.1:${port}`;
+  const loginIp = '203.0.113.199';
+  const ownerUsername = 'qa-dedicated-owner';
+  const ownerPassword = 'local-only-dedicated-owner-password';
+  let worker;
+  let workerOutput = '';
+  let createdOwnerId = null;
+
+  const login = async () => fetch(`${baseUrl}/api/owner/login`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'cf-connecting-ip': loginIp },
+    body: JSON.stringify({ username: ownerUsername, password: ownerPassword })
+  });
+  const cleanup = () => runSql(`
+    DELETE FROM sessions WHERE user_id IN (${[...ids, createdOwnerId].filter(Boolean).map(sqlLiteral).join(',')});
+    DELETE FROM audit_logs WHERE actor_user_id IN (${[...ids, createdOwnerId].filter(Boolean).map(sqlLiteral).join(',')});
+    DELETE FROM owner_guard WHERE owner_user_id IN (${[...ids, createdOwnerId].filter(Boolean).map(sqlLiteral).join(',')});
+    DELETE FROM users WHERE id IN (${[...ids, createdOwnerId].filter(Boolean).map(sqlLiteral).join(',')});
+  `, tempDir);
+
+  try {
+    const initial = queryRows("SELECT (SELECT COUNT(*) FROM users WHERE role='owner') AS owner_count, (SELECT COUNT(*) FROM owner_guard) AS guard_count")[0];
+    assert.equal(Number(initial.owner_count), 0, 'local D1 must start this isolated test without an Owner');
+    assert.equal(Number(initial.guard_count), 0, 'local D1 must start this isolated test without owner_guard');
+
+    worker = spawn(wrangler, [
+      'dev','--local','--ip','127.0.0.1','--port',String(port),'--log-level','error',
+      '--var',`OWNER_USERNAME:${ownerUsername}`,
+      '--var',`OWNER_PASSWORD:${ownerPassword}`
+    ], {
+      cwd: root,
+      env: { ...process.env, NO_COLOR: '1', WRANGLER_SEND_METRICS: 'false' },
+      stdio: ['ignore','pipe','pipe']
+    });
+    worker.stdout.on('data', chunk => { workerOutput += chunk.toString(); });
+    worker.stderr.on('data', chunk => { workerOutput += chunk.toString(); });
+    await waitForWorker(baseUrl, worker, () => workerOutput);
+
+    // A fresh dedicated login creates one Owner and its singleton guard.
+    const fresh = await login();
+    assert.equal(fresh.status, 200, await fresh.clone().text());
+    const freshBody = await fresh.json();
+    createdOwnerId = freshBody.user.id;
+    assert.equal(freshBody.user.role, 'owner');
+    let state = queryRows(`
+      SELECT
+        (SELECT COUNT(*) FROM users WHERE role='owner') AS owner_count,
+        (SELECT owner_user_id FROM owner_guard WHERE singleton_id=1) AS guard_owner,
+        (SELECT COUNT(*) FROM sessions WHERE user_id=${sqlLiteral(createdOwnerId)}) AS session_count,
+        (SELECT COUNT(*) FROM audit_logs WHERE actor_user_id=${sqlLiteral(createdOwnerId)} AND action='OWNER_LOGIN') AS login_audits
+    `)[0];
+    assert.equal(Number(state.owner_count), 1);
+    assert.equal(state.guard_owner, createdOwnerId);
+    assert.equal(Number(state.session_count), 1);
+    assert.equal(Number(state.login_audits), 1);
+
+    // Repeated dedicated login reuses the same guarded Owner.
+    const repeated = await login();
+    assert.equal(repeated.status, 200, await repeated.clone().text());
+    assert.equal((await repeated.json()).user.id, createdOwnerId);
+    state = queryRows(`
+      SELECT
+        (SELECT COUNT(*) FROM users WHERE role='owner') AS owner_count,
+        (SELECT owner_user_id FROM owner_guard WHERE singleton_id=1) AS guard_owner,
+        (SELECT COUNT(*) FROM sessions WHERE user_id=${sqlLiteral(createdOwnerId)}) AS session_count
+    `)[0];
+    assert.equal(Number(state.owner_count), 1);
+    assert.equal(state.guard_owner, createdOwnerId);
+    assert.equal(Number(state.session_count), 2);
+
+    cleanup();
+    createdOwnerId = null;
+
+    // A Member-bootstrapped Owner is reused; dedicated login cannot create a peer.
+    runSql(`
+      INSERT INTO users(id,email,display_name,password_hash,role,status)
+      VALUES(${sqlLiteral(guardedId)},${sqlLiteral(emails.get(guardedId))},'QA Bootstrapped Owner','local-only','owner','ACTIVE');
+      INSERT INTO owner_guard(singleton_id,owner_user_id) VALUES(1,${sqlLiteral(guardedId)});
+    `, tempDir);
+    const guarded = await login();
+    assert.equal(guarded.status, 200, await guarded.clone().text());
+    assert.equal((await guarded.json()).user.id, guardedId);
+    state = queryRows("SELECT (SELECT COUNT(*) FROM users WHERE role='owner') AS owner_count, (SELECT owner_user_id FROM owner_guard WHERE singleton_id=1) AS guard_owner")[0];
+    assert.equal(Number(state.owner_count), 1);
+    assert.equal(state.guard_owner, guardedId);
+    cleanup();
+
+    // A single legacy Owner without owner_guard is adopted, not duplicated.
+    runSql(`
+      INSERT INTO users(id,email,display_name,password_hash,role,status)
+      VALUES(${sqlLiteral(legacyId)},${sqlLiteral(emails.get(legacyId))},'QA Legacy Owner','local-only','owner','ACTIVE');
+    `, tempDir);
+    const legacy = await login();
+    assert.equal(legacy.status, 200, await legacy.clone().text());
+    assert.equal((await legacy.json()).user.id, legacyId);
+    state = queryRows("SELECT (SELECT COUNT(*) FROM users WHERE role='owner') AS owner_count, (SELECT owner_user_id FROM owner_guard WHERE singleton_id=1) AS guard_owner")[0];
+    assert.equal(Number(state.owner_count), 1);
+    assert.equal(state.guard_owner, legacyId);
+    cleanup();
+
+    // Multiple legacy Owners or a guard that coexists with an extra Owner fail closed.
+    runSql(`
+      INSERT INTO users(id,email,display_name,password_hash,role,status) VALUES
+      (${sqlLiteral(conflictAId)},${sqlLiteral(emails.get(conflictAId))},'QA Conflict A','local-only','owner','ACTIVE'),
+      (${sqlLiteral(conflictBId)},${sqlLiteral(emails.get(conflictBId))},'QA Conflict B','local-only','owner','ACTIVE');
+    `, tempDir);
+    const conflict = await login();
+    assert.equal(conflict.status, 409, await conflict.clone().text());
+    assert.equal((await conflict.json()).error.code, 'OWNER_SINGLETON_CONFLICT');
+    state = queryRows("SELECT (SELECT COUNT(*) FROM users WHERE role='owner') AS owner_count, (SELECT COUNT(*) FROM owner_guard) AS guard_count, (SELECT COUNT(*) FROM sessions WHERE user_id IN (" + sqlLiteral(conflictAId) + "," + sqlLiteral(conflictBId) + ")) AS session_count")[0];
+    assert.equal(Number(state.owner_count), 2);
+    assert.equal(Number(state.guard_count), 0);
+    assert.equal(Number(state.session_count), 0);
+    cleanup();
+
+    runSql(`
+      INSERT INTO users(id,email,display_name,password_hash,role,status) VALUES
+      (${sqlLiteral(mismatchAId)},${sqlLiteral(emails.get(mismatchAId))},'QA Guarded Owner','local-only','owner','ACTIVE'),
+      (${sqlLiteral(mismatchBId)},${sqlLiteral(emails.get(mismatchBId))},'QA Extra Owner','local-only','owner','ACTIVE');
+      INSERT INTO owner_guard(singleton_id,owner_user_id) VALUES(1,${sqlLiteral(mismatchAId)});
+    `, tempDir);
+    const mismatch = await login();
+    assert.equal(mismatch.status, 409, await mismatch.clone().text());
+    assert.equal((await mismatch.json()).error.code, 'OWNER_SINGLETON_CONFLICT');
+    state = queryRows("SELECT (SELECT COUNT(*) FROM users WHERE role='owner') AS owner_count, (SELECT owner_user_id FROM owner_guard WHERE singleton_id=1) AS guard_owner, (SELECT COUNT(*) FROM sessions WHERE user_id IN (" + sqlLiteral(mismatchAId) + "," + sqlLiteral(mismatchBId) + ")) AS session_count")[0];
+    assert.equal(Number(state.owner_count), 2);
+    assert.equal(state.guard_owner, mismatchAId);
+    assert.equal(Number(state.session_count), 0);
+  } finally {
+    await stopWorker(worker);
+    try { cleanup(); } catch {}
+    await rm(tempDir, { recursive: true, force: true });
+  }
+});
