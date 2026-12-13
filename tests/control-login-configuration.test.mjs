@@ -7,13 +7,15 @@ const worker = await readFile(new URL('../src/index.js', import.meta.url), 'utf8
 const ui = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
 
 function controlLoginSource() {
+  const helperStart = worker.indexOf('async function admitControlLoginAttempt(');
+  const helperEnd = worker.indexOf('\nasync function admitOwnerBootstrapAttempt(', helperStart);
   const start = worker.indexOf('async function controlLogin(');
   const end = worker.indexOf('\nasync function rateLimitAuth(', start);
-  assert.ok(start >= 0 && end > start, 'controlLogin source must be present');
-  return worker.slice(start, end);
+  assert.ok(helperStart >= 0 && helperEnd > helperStart && start >= 0 && end > start, 'control login and atomic admission sources must be present');
+  return worker.slice(helperStart, helperEnd) + '\n' + worker.slice(start, end);
 }
 
-async function invokeControlLogin({ role = 'admin', env = {}, body, managed = null, passwordValid = false }) {
+async function invokeControlLogin({ role = 'admin', env = {}, body, managed = null, passwordValid = false, admitted = true }) {
   const rateLimitCalls = [];
   const context = {
     env: {
@@ -21,8 +23,14 @@ async function invokeControlLogin({ role = 'admin', env = {}, body, managed = nu
       DB: {
         prepare() {
           return {
-            bind() {
-              return { first: async () => managed };
+            bind(...args) {
+              return {
+                first: async () => managed,
+                all: async () => {
+                  rateLimitCalls.push({ type: 'admit', key: args[0] });
+                  return { results: admitted ? [{ key: args[0] }] : [] };
+                }
+              };
             }
           };
         }
@@ -35,7 +43,7 @@ async function invokeControlLogin({ role = 'admin', env = {}, body, managed = nu
     constantTimeEqual: (left, right) => left === right,
     digest: async () => 'managed-admin-fingerprint',
     verifyPassword: async () => passwordValid,
-    rateLimitAuth: async (_env, _key, success) => rateLimitCalls.push(success),
+    rateLimitAuth: async (_env, _key, success) => rateLimitCalls.push({ type: 'clear', success }),
     ensureControlUser: async (_env, _role, username) => ({
       id: 'control-1', email: username, display_name: username, role, status: 'ACTIVE'
     }),
@@ -72,7 +80,7 @@ test('configured Admin credentials with a wrong password remain an authenticatio
   assert.equal(result.kind, 'fail');
   assert.equal(result.status, 401);
   assert.equal(result.code, 'INVALID_CREDENTIALS');
-  assert.deepEqual(rateLimitCalls, [false]);
+  assert.deepEqual(rateLimitCalls, [{ type: 'admit', key: 'control-login:admin:198.51.100.10' }]);
 });
 
 test('an active managed Admin can still log in without bootstrap secrets', async () => {
@@ -92,10 +100,24 @@ test('an active managed Admin can still log in without bootstrap secrets', async
   assert.equal(result.status, 200);
   assert.equal(result.payload.authenticated, true);
   assert.equal(result.payload.user.role, 'admin');
-  assert.deepEqual(rateLimitCalls, [true]);
+  assert.deepEqual(rateLimitCalls, [
+    { type: 'admit', key: 'control-login:admin:198.51.100.10' },
+    { type: 'clear', success: true }
+  ]);
 });
 
 test('the control login notice announces configuration errors accessibly', () => {
   assert.match(ui, /const notice=isControl\?'<div class="notice" role="status" aria-live="polite" aria-atomic="true">/);
   assert.match(ui, /notice\.textContent=err\.message/);
+});
+test('blocked control login is rejected before checking the configured password', async () => {
+  const { result, rateLimitCalls } = await invokeControlLogin({
+    env: { ADMIN_USERNAME: 'bineradmin', ADMIN_PASSWORD: 'correct-secret' },
+    body: { username: 'bineradmin', password: 'correct-secret' },
+    admitted: false
+  });
+  assert.equal(result.kind, 'fail');
+  assert.equal(result.status, 429);
+  assert.equal(result.code, 'RATE_LIMITED');
+  assert.deepEqual(rateLimitCalls, [{ type: 'admit', key: 'control-login:admin:198.51.100.10' }]);
 });
