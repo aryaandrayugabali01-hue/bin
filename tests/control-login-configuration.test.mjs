@@ -10,7 +10,7 @@ function controlLoginSource() {
   const helperStart = worker.indexOf('async function admitDualRateLimitAttempt(');
   const helperEnd = worker.indexOf('\nconst DIPAY_BASE_URL', helperStart);
   const start = worker.indexOf('async function controlLogin(');
-  const end = worker.indexOf('\nasync function rateLimitAuth(', start);
+  const end = worker.indexOf('\nasync function clearAuthRateLimit(', start);
   assert.ok(helperStart >= 0 && helperEnd > helperStart && start >= 0 && end > start, 'control login and dual-key admission sources must be present');
   return worker.slice(helperStart, helperEnd) + '\n' + worker.slice(start, end);
 }
@@ -39,12 +39,11 @@ async function invokeControlLogin({ role = 'admin', env = {}, body, managed = nu
     },
     request: { headers: { get: () => '198.51.100.10' } },
     role,
-    authBlocked: async () => false,
     readJson: async () => body,
     constantTimeEqual: (left, right) => left === right,
     digest: async () => 'managed-admin-fingerprint',
     verifyPassword: async () => passwordValid,
-    rateLimitAuth: async (_env, key, success) => rateLimitCalls.push({ type: 'clear', key, success }),
+    clearAuthRateLimit: async (_env, key) => rateLimitCalls.push({ type: 'clear', key, success: true }),
     ensureControlUser: async (_env, _role, username) => ({
       id: 'control-1', email: username, display_name: username, role, status: 'ACTIVE'
     }),
