@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createHash, webcrypto } from 'node:crypto';
+import { createHash, pbkdf2Sync, randomBytes, webcrypto } from 'node:crypto';
 import test from 'node:test';
 import app from '../src/index.js';
 
@@ -81,6 +81,9 @@ class FakeD1 {
       return { key };
     }
     if (sql.includes('SELECT is_paused FROM system_control')) return { is_paused: 0 };
+    if (sql.includes('SELECT attempts,window_started_at,blocked_until FROM auth_attempts')) {
+      return this.authAttempts.get(args[0]) || null;
+    }
     if (sql.includes('SELECT blocked_until FROM auth_attempts')) {
       return { blocked_until: this.authAttempts.get(args[0])?.blocked_until || 0 };
     }
@@ -106,6 +109,9 @@ class FakeD1 {
     if (sql.includes('SELECT id,email,phone,display_name,password_hash,role,status FROM users WHERE phone=?')) {
       return this.users.find(row => row.phone === args[0]) || null;
     }
+    if (sql.includes('SELECT id,email,display_name,role,status,password_hash FROM users WHERE email=? AND role=\'admin\' LIMIT 1')) {
+      return this.users.find(row => row.email === args[0] && row.role === 'admin') || null;
+    }
     if (sql.includes('SELECT id,email,display_name,role,status FROM users WHERE email=?')) {
       return this.users.find(row => row.email === args[0]) || null;
     }
@@ -130,6 +136,16 @@ class FakeD1 {
       const [key] = args;
       const current = this.authAttempts.get(key) || { attempts: 0, blocked_until: 0 };
       this.authAttempts.set(key, { ...current, attempts: current.attempts + 1 });
+      return { meta: { changes: 1 } };
+    }
+    if (sql.startsWith('DELETE FROM auth_attempts WHERE key LIKE ?')) {
+      const prefix = String(args[0]).replace(/%$/, '');
+      for (const key of [...this.authAttempts.keys()]) if (key.startsWith(prefix)) this.authAttempts.delete(key);
+      return { meta: { changes: 1 } };
+    }
+    if (sql.startsWith('INSERT INTO auth_attempts(key,attempts,window_started_at,blocked_until) VALUES')) {
+      const [key,attempts,window_started_at,blocked_until] = args;
+      this.authAttempts.set(key, { attempts, window_started_at, blocked_until });
       return { meta: { changes: 1 } };
     }
     if (sql.includes('DELETE FROM auth_attempts')) {
@@ -171,7 +187,33 @@ class FakeD1 {
     let lastChanges = 0;
     for (const statement of statements) {
       const { sql, args } = statement;
-      if (sql.startsWith('UPDATE invite_codes')) {
+      if (sql.startsWith('UPDATE auth_attempts SET attempts=2')) {
+        const [key, now] = args;
+        const row = this.authAttempts.get(key);
+        if (row && Number(row.attempts) === 1 && Number(row.blocked_until) > Number(now)) {
+          row.attempts = 2;
+          lastChanges = 1;
+        } else lastChanges = 0;
+      } else if (sql.startsWith('UPDATE auth_attempts SET attempts=7,window_started_at=?,blocked_until=0')) {
+        const [windowStartedAt,key,blockedNow,windowNow,challengeKey,challengeNow] = args;
+        const row = this.authAttempts.get(key);
+        const challenge = this.authAttempts.get(challengeKey);
+        const blocked = row && (
+          Number(row.blocked_until || 0) > Number(blockedNow) ||
+          (Number(row.window_started_at || 0) >= Number(windowNow) - 900 && Number(row.attempts || 0) >= 8)
+        );
+        if (row && blocked && challenge && Number(challenge.attempts) === 2 && Number(challenge.blocked_until) > Number(challengeNow)) {
+          row.attempts = 7;
+          row.window_started_at = Number(windowStartedAt);
+          row.blocked_until = 0;
+          lastChanges = 1;
+        } else lastChanges = 0;
+      } else if (sql.startsWith('DELETE FROM auth_attempts WHERE key=? AND attempts=2')) {
+        const [key] = args;
+        const row = this.authAttempts.get(key);
+        if (row && Number(row.attempts) === 2) { this.authAttempts.delete(key); lastChanges = 1; }
+        else lastChanges = 0;
+      } else if (sql.startsWith('UPDATE invite_codes')) {
         const issued = this.invites.find(row => row.code_hash === args[1]);
         if (issued && issued.is_active === 1) { issued.use_count += 1; issued.last_used_at = args[0]; lastChanges = 1; }
         else if (!issued && [INVITE_HASH, SECOND_INVITE_HASH].includes(args[1])) { this.inviteUses += 1; lastChanges = 1; }
@@ -225,6 +267,16 @@ class FakeD1 {
     }
     return results;
   }
+}
+
+
+function solveLoginProof(challenge) {
+  const prefix = 'BINER_LOGIN_POW_V1:' + challenge.id + ':' + challenge.nonce + ':';
+  for (let solution = 0; solution < 50000000; solution += 1) {
+    const bytes = createHash('sha256').update(prefix + solution).digest();
+    if (bytes[0] === 0 && bytes[1] === 0 && (bytes[2] & 0xc0) === 0) return String(solution);
+  }
+  throw new Error('Unable to solve login proof in the test budget.');
 }
 
 function request(path, body, headers = {}) {
@@ -424,7 +476,7 @@ test('Member invalid credentials are recorded against the stable account key aft
   assert.equal(DB.sessions.length, 1);
 });
 
-test('Member correct credentials bypass an active account failure budget from another IP', async () => {
+test('Member login uses a one-time proof-of-work step-up before retrying a blocked account from another IP', async () => {
   const DB = new FakeD1();
   const env = { DB };
   const password = 'BinerRecovery!2026';
@@ -434,11 +486,85 @@ test('Member correct credentials bypass an active account failure budget from an
   assert.equal(registration.status, 201);
   const user = DB.users[0];
   const accountKey = 'login:account:' + user.id;
+  const ipKey = 'login:ip:203.0.113.78';
   const now = Math.floor(Date.now() / 1000);
   DB.authAttempts.set(accountKey, { attempts: 8, window_started_at: now - 5, blocked_until: now + 900 });
-  const login = await app.fetch(request('/api/auth/login', {
+  DB.authAttempts.set(ipKey, { attempts: 8, window_started_at: now - 5, blocked_until: now + 900 });
+
+  const challengeResponse = await app.fetch(request('/api/auth/login', {
     identifier: user.phone, password
   }, { 'CF-Connecting-IP': '203.0.113.78' }), env, {});
+  assert.equal(challengeResponse.status, 429);
+  const challengeBody = await challengeResponse.json();
+  assert.equal(challengeBody.error.code, 'LOGIN_CHALLENGE_REQUIRED');
+  assert.equal(challengeBody.challenge.difficulty, 18);
+  assert.equal(DB.sessions.length, 1, 'no session is created before the challenge is solved');
+
+  const solution = solveLoginProof(challengeBody.challenge);
+  const login = await app.fetch(request('/api/auth/login', {
+    identifier: user.phone,
+    password,
+    loginChallenge: { id: challengeBody.challenge.id, nonce: challengeBody.challenge.nonce, solution }
+  }, { 'CF-Connecting-IP': '203.0.113.78' }), env, {});
   assert.equal(login.status, 200, await login.clone().text());
+  assert.equal((await login.json()).user.id, user.id);
+  assert.equal(DB.authAttempts.has(accountKey), false);
+  assert.equal(DB.authAttempts.has(ipKey), false, 'a valid challenge prevents an attacker-controlled IP counter from locking out the correct account holder');
+  assert.equal(DB.authAttempts.has('login-challenge:ip:203.0.113.78'), false);
+  assert.equal(DB.sessions.length, 2);
+
+  DB.authAttempts.set(accountKey, { attempts: 8, window_started_at: now - 1, blocked_until: now + 900 });
+  const replay = await app.fetch(request('/api/auth/login', {
+    identifier: user.phone,
+    password,
+    loginChallenge: { id: challengeBody.challenge.id, nonce: challengeBody.challenge.nonce, solution }
+  }, { 'CF-Connecting-IP': '203.0.113.78' }), env, {});
+  assert.equal(replay.status, 429);
+  const replayBody = await replay.json();
+  assert.equal(replayBody.error.code, 'LOGIN_CHALLENGE_REQUIRED');
+  assert.notEqual(replayBody.challenge.id, challengeBody.challenge.id, 'replayed challenge is rejected and replaced');
+});
+
+
+test('Managed Admin PBKDF2 verification is gated by the same one-time step-up challenge', async () => {
+  const DB = new FakeD1();
+  const username = 'qa-managed-admin';
+  const password = 'ManagedAdmin!2026';
+  const fingerprint = createHash('sha256').update('managed-admin:' + username).digest('base64');
+  const email = 'managed-admin-' + fingerprint.replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24) + '@internal.biner.invalid';
+  const salt = randomBytes(16);
+  const passwordHash = 'pbkdf2$100000$' + salt.toString('base64') + '$' + pbkdf2Sync(password, salt, 100000, 32, 'sha256').toString('base64');
+  DB.users.push({
+    id: 'managed-admin-qa',
+    email,
+    display_name: username,
+    role: 'admin',
+    status: 'ACTIVE',
+    password_hash: passwordHash,
+    phone: null,
+    created_at: new Date().toISOString()
+  });
+  const accountKey = 'control-login:user:admin:' + username;
+  const now = Math.floor(Date.now() / 1000);
+  DB.authAttempts.set(accountKey, { attempts: 8, window_started_at: now - 5, blocked_until: now + 900 });
+  const env = { DB };
+
+  const challengeResponse = await app.fetch(request('/api/admin/login', {
+    username, password
+  }, { 'CF-Connecting-IP': '203.0.113.88' }), env, {});
+  assert.equal(challengeResponse.status, 429);
+  const challengeBody = await challengeResponse.json();
+  assert.equal(challengeBody.error.code, 'LOGIN_CHALLENGE_REQUIRED');
+  assert.equal(DB.sessions.length, 0, 'managed Admin PBKDF2 is not reached before proof-of-work');
+
+  const solution = solveLoginProof(challengeBody.challenge);
+  const login = await app.fetch(request('/api/admin/login', {
+    username,
+    password,
+    loginChallenge: { id: challengeBody.challenge.id, nonce: challengeBody.challenge.nonce, solution }
+  }, { 'CF-Connecting-IP': '203.0.113.88' }), env, {});
+  assert.equal(login.status, 200, await login.clone().text());
+  assert.equal((await login.json()).user.role, 'admin');
+  assert.equal(DB.sessions.length, 1);
   assert.equal(DB.authAttempts.has(accountKey), false);
 });
