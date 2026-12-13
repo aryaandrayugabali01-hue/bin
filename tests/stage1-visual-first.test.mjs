@@ -471,7 +471,7 @@ test('Only four Member primary pages highlight the bottom navigation; secondary 
   const helper = blockBetween(ui, 'function memberNavTarget(page){', 'function render(){');
   assert.ok(helper.includes("if(['home','results','arena','profile'].includes(route))return route;"));
   assert.ok(helper.includes("if(route==='trade')return 'arena';"));
-  assert.ok(helper.includes("if(route==='account-settings')return 'profile';"));
+  assert.ok(helper.includes("if(route==='account-settings')return '';"));
   assert.ok(helper.includes("return '';"));
   for (const page of ['contracts','profit','help','messages','sim-wallet','transactions','deposit','withdraw','exchange','mou','legacy-trade']) {
     assert.ok(!helper.includes("route==='" + page + "'"), page + ' must remain a secondary route');
