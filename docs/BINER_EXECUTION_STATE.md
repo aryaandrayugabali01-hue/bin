@@ -3,7 +3,7 @@
 **Checkpoint initialized:** 2026-12-11  
 **Repository:** aryaandrayugabali01-hue/bin  
 **Default branch:** main  
-**Overall Gate 0 status:** NOT GO — legacy runtime retirement is live and verified by CI/Cloudflare; Koin ledger, reservation/recovery, round outcome engine, and persisted Admin Winrate are still not implemented/verified.
+**Overall Gate 0 status:** NOT GO — legacy API/UI retirement is deployed, and the Koin ledger foundation plus manual-credit/account APIs are under review in open PR #56 only; production D1 is not migrated, the Worker is not deployed with these APIs, and round recovery/outcome/Winrate persistence remain unimplemented.
 
 This file is the single operational checkpoint. Update it after each meaningful work unit. Do not start a new baseline audit while the recorded evidence remains valid.
 
@@ -83,10 +83,11 @@ For schema work, verify the local D1 schema and migration history first. Remote 
 
 ## 7. Immediate next actions
 
-1. Read current source, migrations, and tests only for the Gate 0 workstream; finish the authentication, public-page, legacy API, and data dependency map.
-2. Commit and reconcile the Koin valuation/Admin manual-credit addendum against the package rules.
-3. Design and implement provisioning, balance, reservation, ledger, recovery, and Admin Winrate persistence on local D1; add invariant and regression coverage before any production migration.
-4. Update this checkpoint with exact changed paths and test evidence after each work unit.
+1. Complete the focused review and CI/local-D1 integration validation for open PR #56; do not apply migration 0023 to production.
+2. Connect Admin manual credit and Member balance/history UI to the branch APIs after route/auth regression passes.
+3. Implement the fixed backend-only asset-reference conversion recorded in `docs/BINER_KOIN_DECISIONS_ADDENDUM.md`.
+4. Implement reservation, round lifecycle, recovery/settlement, then persisted Global/Per User Winrate and outcome engine; retain all approved public pages and auth behavior.
+5. Update this checkpoint with exact changed paths and evidence after each work unit.
 
 
 ## 9. Legacy decommission work unit — 2026-12-13
@@ -168,4 +169,46 @@ For schema work, verify the local D1 schema and migration history first. Remote 
 - **Physical source cleanup is not complete.** Retired handler/helper implementations and some non-active UI/template code still exist in `src/index.js`, `src/ui.js`, and supporting modules, although the API boundary now blocks the routes unconditionally. Historical migrations and production data remain intentionally retained. Physical removal must follow an exact dependency/caller and retention audit, then full public-page, auth, Member, Admin, Owner, and regression validation.
 - Overall Gate 0 remains **NOT GO**: Koin ledger, Admin manual credit persistence, reservation/recovery, outcome engine, and persisted Admin Winrate Global/Per User are not implemented/verified.
 
-**Next exact action:** map and remove unreachable legacy backend handlers/helpers and non-active UI/template fragments in a separate review branch; preserve active market snapshot, public pages, Google OAuth, Member/Admin/Owner controls, D1 history, and all production data; rerun the complete suite before deploying the source-pruned build.
+**Superseded by later main-branch work:** PR #47 (`431a01a8738d7545fa4ba40d4486e43927562db0`) removed retired legacy backend implementations, and PR #49 (`109877939349191b5951fd765bf57c581642762e`) removed retired MOU/finance polling UI code. Historical migrations and production records remain retained; this does not authorize deleting them.
+
+
+## 12. Current continuation checkpoint — 2026-12-14
+
+### Repository and production snapshot
+
+- Current `main` HEAD at inspection: `109877939349191b5951fd765bf57c581642762e` (retired MOU/finance polling code removed).
+- Open implementation PR: [#56 — Add BINER Koin ledger foundation](https://github.com/aryaandrayugabali01-hue/bin/pull/56), branch `work/koin-ledger-foundation-2026-12-14`, based on the inspected `main` HEAD above.
+- PR #56 adds `migrations/0023_coin_ledger_foundation.sql`, `src/koin.js`, Member Koin account/history routes, and an Admin manual-credit route. It does not yet implement the round lifecycle, reservation/recovery service, Admin Winrate persistence, outcome engine, or Member/Admin UI integration.
+- The branch also records the BOS decision addendum at `docs/BINER_KOIN_DECISIONS_ADDENDUM.md`; this narrowly supersedes earlier undecided statements about zero provisioning, Admin manual credit, 1 Koin = Rp100 backend-only asset-reference conversion, round durations, and round stake boundaries.
+- The PR's original `validate` check completed successfully and its production-deploy job was skipped because the head is not `main`. Additional SQLite tests and documentation were added after that run; their new PR-head checks must be verified separately.
+
+### SQLite verification added
+
+- Added `tests/coin-ledger-sqlite.test.mjs` to execute the exact 0023 migration and the four-statement Admin-credit transaction using Node 22's built-in SQLite.
+- Local result: **6/6 tests passed** on Node v22.16.0.
+- Verified: existing/future Member zero balance; Admin/Owner exclusion; one atomic Admin-credit ledger/projection/audit/idempotency batch; duplicate-key rejection; round reserve/win/loss reconciliation; overdraft rejection; immutable ledger rows; and full rollback when the audit insert fails.
+- This is local SQLite evidence, not yet Wrangler local-D1 integration evidence or Worker route integration evidence.
+
+### Live D1 and Worker safety boundary
+
+- Live D1 was inspected read-only: 22 legacy migrations applied through `0022_dipay_qris_invoices.sql`; migration 0023 is not applied. No `coin_accounts` or `coin_ledger` table exists in production yet.
+- Existing Member Koin provisioning and all Koin ledger events remain absent in production; the legacy `wallets` and `ledger` tables were retained and inspected without mutation.
+- Live Worker `biner` still runs the existing 100%-allocated production version `86341029-5724-49d2-8f1d-5a91d4e4109b`. It has not received PR #56's Koin routes.
+- No production D1 migration, data mutation, Worker deployment, new repository, Worker, database, domain, or identity source was created.
+
+### Updated task state
+
+| Workstream | Status | Evidence / next exact action |
+|---|---|---|
+| Reference ZIP | DONE | SHA-256 matches pinned baseline; no re-extraction required. |
+| Legacy runtime removal | DONE for retired API/UI paths | PRs #47 and #49 merged; historical D1 migrations/data retained. |
+| Koin accounting foundation | IN PROGRESS | PR #56; complete CI and Wrangler local-D1 integration checks. |
+| Admin manual-credit API | IN PROGRESS | Route exists on PR branch; add Worker route/auth regression tests before release. |
+| Member balance/history API | IN PROGRESS | Routes exist on PR branch; verify owner scoping and response behavior on local D1. |
+| Admin credit UI / Member Koin UI wiring | NOT STARTED | Connect only after API and auth regression passes. |
+| Backend-only asset-reference conversion | NOT STARTED | Implement fixed `ceil(IDR / 100)` rule without exposing a conversion control or treating Koin balance as cash. |
+| Reservation, round lifecycle, settlement and recovery | NOT STARTED | Design against `coin_ledger` invariants; cover every technical recovery state. |
+| Admin Winrate Global/Per User and outcome engine | NOT STARTED | Persist versioned policy, enforce Global pause precedence, batch/probability modes, and immutable round snapshots. |
+| Public pages/authentication baseline and full GO acceptance | IN PROGRESS | Reconcile the current source/deployment baseline and rerun all required regression tests. |
+
+**Gate 0 remains NOT GO.** The PR #56 foundation is not production-ready until its updated CI, local-D1/Worker route tests, UI/auth regression, and follow-on round/Winrate invariants are complete. Production migration and deployment remain separate release steps with rollback evidence.
