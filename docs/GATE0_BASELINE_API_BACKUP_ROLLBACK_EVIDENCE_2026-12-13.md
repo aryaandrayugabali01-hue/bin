@@ -179,7 +179,7 @@ A GitHub commit comparison between the v70 source commit and the current product
 
 <badge color="success">LOCAL REHEARSAL PASS</badge>
 
-GitHub Actions workflow run #2 (`49078838660`) completed successfully. It:
+GitHub Actions workflow run #2 (`49078838660`) and the latest run #3 (`49079013479`) both completed successfully on the local v70 rehearsal workflow. It:
 - Checked out the exact source commit deployed as Worker v70: `431a01a8738d7545fa4ba40d4486e43927562db0`.
 - Ran `npm run source:pack`, `npm run check`, and `npm test`.
 - Rebuilt a local D1 database from the v70 migration set using `npm run db:local`.
@@ -202,7 +202,7 @@ This is a real local runtime rehearsal of the exact previously deployed v70 code
 | Check | Result |
 |---|---|
 | Main commit | `109877939349191b5951fd765bf57c581642762e` |
-| GitHub Actions | Main run #667 / `49041397913` passed validation and deploy; evidence PR #52 run #691 passed validation; local v70 rehearsal run #2 / `49078838660` passed |
+| GitHub Actions | Main run #667 / `49041397913` passed validation and deploy; latest evidence PR #52 CI run #692 / `49079013439` passed with deploy skipped; latest local v70 rehearsal run #3 / `49079013479` passed |
 | Test output | 284 tests, 284 passed, 0 failed |
 | Worker version | 71 / `86341029-5724-49d2-8f1d-5a91d4e4109b` |
 | Traffic | 100% to version 71 |
