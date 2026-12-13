@@ -1,7 +1,7 @@
 # Koin Ledger Foundation — Technical Decision Record
 
 **Branch:** `work/koin-ledger-foundation-2026-12-14`
-**Status:** Open PR #56; migration, Member balance/history routes, and Admin manual-credit endpoint are present on this branch only. No production D1 migration or Worker deployment has occurred.
+**Status:** Open PR #56; migration, Member balance/history routes, Admin manual-credit endpoint, Member Home/Tas Koin balance and ledger views, and the Admin manual-credit form are implemented on this branch only. No production D1 migration or Worker deployment has occurred.
 
 ## Accounting boundary
 Live D1 has generic legacy `wallets`/`ledger` tables with integer-unit semantics, but no KOIN asset rows and no Koin idempotency records. Their historical unit scale is not a safe basis for v1.1. Migration `0023_coin_ledger_foundation.sql` creates dedicated `coin_accounts` and `coin_ledger` without changing legacy tables.
@@ -26,11 +26,11 @@ Live D1 has generic legacy `wallets`/`ledger` tables with integer-unit semantics
 The route in `src/index.js` uses one D1 batch: claim idempotency for the authenticated active Admin and active Member target; insert one immutable `ADMIN_CREDIT` ledger event; let the ledger trigger update the account projection; insert one audit event; and complete the stored idempotency response. The route rejects non-Admin callers, invalid/inactive/non-Member targets, invalid amount/reason, changed-payload replay, missing Member account, and any batch whose four statements do not each affect exactly one row. A retry of the same completed request returns its stored response and cannot credit twice. Member account and ledger read endpoints are also present in this branch.
 
 ## Verification
-The exact migration SQL and the same four-statement Admin-credit SQL batch are now covered by `tests/coin-ledger-sqlite.test.mjs`, executed locally on Node 22.16.0: **6/6 tests passed**. Coverage includes zero provisioning for existing/future Members; Admin/Owner exclusion; atomic ledger/projection/audit/idempotency credit; duplicate key rejection; win/loss ledger transitions and reconciliation; overdraft rejection; immutable ledger history; and rollback when the audit insert fails. Existing parser/schema tests remain in the suite. The earlier PR-head GitHub `validate` check passed before this additional test was committed; CI for the updated PR head must be checked separately. Wrangler local-D1 and Worker route integration remain the next verification layer; production D1 has not been migrated.
+The exact migration SQL and four-statement Admin-credit SQL batch pass **6/6 Node 22.16.0 SQLite tests**. Coverage includes existing/future Member zero provisioning; Admin/Owner exclusion; atomic ledger/projection/audit/idempotency credit; duplicate-key rejection; win/loss accounting and reconciliation; overdraft rejection; immutable ledger rows; and rollback when audit insertion fails. Member Home/Tas Koin UI reads the authenticated account and history endpoints; Admin UI exposes manual credit with member selection, reason, idempotency key, and backend audit. Latest PR-head GitHub Actions run **#782 passed 304/304 tests with zero failures** (`46e291f87a5cfea7732618ae3d188a6aae54b97a`); production deployment was skipped because this is a pull request. Wrangler local-D1 and authenticated Worker-route integration remain the next verification layer; production D1 has not been migrated.
 
 ## Next sequence
-1. Finish CI and Wrangler local-D1/Worker route integration tests for the migration, Member read endpoints, and Admin credit endpoint.
-2. Connect the Admin manual-credit panel and Member balance/history UI to these APIs, with auth/owner-scope regression coverage.
+1. Add Wrangler local-D1 and authenticated Worker-route integration tests for migration 0023, Member account/history ownership, and Admin manual credit.
+2. Reconcile the Admin manual-credit form and Member balance/history views against those local-D1 route tests before any release.
 3. Implement the fixed backend-only asset-reference conversion from `docs/BINER_KOIN_DECISIONS_ADDENDUM.md`; keep it separate from balance units.
 4. Implement reservation lifecycle, settlement, timeout/recovery, and idempotent round processing.
 5. Implement persisted Global/Per User Winrate policies, batch quota, immutable round snapshots, outcome engine, disclosure, and full invariant tests.
