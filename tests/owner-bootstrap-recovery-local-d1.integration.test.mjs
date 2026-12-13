@@ -645,6 +645,31 @@ test('dedicated Owner login creates and reuses one guarded account on isolated l
     assert.equal(Number(memberState.member_count), 1);
     assert.equal(Number(memberState.session_count), 2);
     assert.equal(Number(memberState.login_audits), 1);
+
+    // Reproduce the threshold-boundary race across 24 distinct source IPs.
+    runIsolatedSql("DELETE FROM auth_attempts WHERE key LIKE 'login:%' OR key LIKE 'login-challenge:%';");
+    const thresholdNow = Math.floor(Date.now() / 1000);
+    runIsolatedSql(
+      'INSERT INTO auth_attempts(key,attempts,window_started_at,blocked_until) VALUES(' +
+      sqlLiteral('login:account:' + memberId) + ',7,' + thresholdNow + ',0)'
+    );
+    const distributedMemberLogins = await Promise.all(Array.from({ length: 24 }, (_, index) => fetch(baseUrl + '/api/auth/login', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.' + (220 + index) },
+      body: JSON.stringify({ identifier: memberPhone, password: 'incorrect-distributed-member-password' })
+    })));
+    const distributedStatuses = distributedMemberLogins.map(response => response.status);
+    assert.equal(distributedStatuses.filter(status => status === 401).length, 1);
+    assert.equal(distributedStatuses.filter(status => status === 429).length, 23);
+    const distributedAccountLimiter = queryLocalRows(
+      'SELECT attempts,blocked_until FROM auth_attempts WHERE key=' + sqlLiteral('login:account:' + memberId)
+    )[0];
+    assert.equal(Number(distributedAccountLimiter.attempts), 8);
+    assert.ok(Number(distributedAccountLimiter.blocked_until) > thresholdNow);
+    const distributedIpCount = queryLocalRows(
+      'SELECT COUNT(*) AS count FROM auth_attempts WHERE key LIKE ' + sqlLiteral('login:ip:203.0.113.2%')
+    )[0];
+    assert.equal(Number(distributedIpCount.count), 1, 'only one distributed source IP is admitted at the threshold boundary');
   } finally {
     await stopWorker(worker);
     // The isolated persistence directory is discarded as a whole. Audit logs
