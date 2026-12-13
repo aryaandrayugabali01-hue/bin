@@ -15,7 +15,7 @@ function controlLoginSource() {
   return worker.slice(helperStart, helperEnd) + '\n' + worker.slice(start, end);
 }
 
-async function invokeControlLogin({ role = 'admin', env = {}, body, managed = null, passwordValid = false, admitted = true }) {
+async function invokeControlLogin({ role = 'admin', env = {}, body, managed = null, passwordValid = false, admitted = true, blockedKeys = [] }) {
   const rateLimitCalls = [];
   const context = {
     env: {
@@ -27,9 +27,11 @@ async function invokeControlLogin({ role = 'admin', env = {}, body, managed = nu
               return {
                 first: async () => managed,
                 all: async () => {
-                  const keys = [args[1], args[2]];
+                  const keyCount = (args.length - 3) / 2;
+                  const keys = args.slice(1, 1 + keyCount);
                   rateLimitCalls.push({ type: 'admit', keys });
-                  return { results: admitted ? keys.map(key => ({ key })) : [] };
+                  const blocked = !admitted || keys.some(key => blockedKeys.includes(key));
+                  return { results: blocked ? [] : keys.map(key => ({ key })) };
                 }
               };
             }
@@ -80,7 +82,10 @@ test('configured Admin credentials with a wrong password remain an authenticatio
   assert.equal(result.kind, 'fail');
   assert.equal(result.status, 401);
   assert.equal(result.code, 'INVALID_CREDENTIALS');
-  assert.deepEqual(rateLimitCalls, [{ type: 'admit', keys: ['control-login:ip:admin:198.51.100.10', 'control-login:user:admin:bineradmin'] }]);
+  assert.deepEqual(rateLimitCalls, [
+    { type: 'admit', keys: ['control-login:ip:admin:198.51.100.10'] },
+    { type: 'admit', keys: ['control-login:user:admin:bineradmin'] }
+  ]);
 });
 
 test('an active managed Admin can still log in without bootstrap secrets', async () => {
@@ -101,9 +106,39 @@ test('an active managed Admin can still log in without bootstrap secrets', async
   assert.equal(result.payload.authenticated, true);
   assert.equal(result.payload.user.role, 'admin');
   assert.deepEqual(rateLimitCalls, [
-    { type: 'admit', keys: ['control-login:ip:admin:198.51.100.10', 'control-login:user:admin:opsadmin'] },
+    { type: 'admit', keys: ['control-login:ip:admin:198.51.100.10'] },
     { type: 'clear', key: 'control-login:ip:admin:198.51.100.10', success: true },
     { type: 'clear', key: 'control-login:user:admin:opsadmin', success: true }
+  ]);
+});
+
+test('valid control credentials bypass a failure-only account throttle', async () => {
+  const { result, rateLimitCalls } = await invokeControlLogin({
+    env: { ADMIN_USERNAME: 'bineradmin', ADMIN_PASSWORD: 'correct-secret' },
+    body: { username: 'bineradmin', password: 'correct-secret' },
+    blockedKeys: ['control-login:user:admin:bineradmin']
+  });
+  assert.equal(result.kind, 'json');
+  assert.equal(result.status, 200);
+  assert.deepEqual(rateLimitCalls, [
+    { type: 'admit', keys: ['control-login:ip:admin:198.51.100.10'] },
+    { type: 'clear', key: 'control-login:ip:admin:198.51.100.10', success: true },
+    { type: 'clear', key: 'control-login:user:admin:bineradmin', success: true }
+  ]);
+});
+
+test('a blocked account failure budget throttles only invalid control credentials', async () => {
+  const { result, rateLimitCalls } = await invokeControlLogin({
+    env: { ADMIN_USERNAME: 'bineradmin', ADMIN_PASSWORD: 'correct-secret' },
+    body: { username: 'bineradmin', password: 'wrong-secret' },
+    blockedKeys: ['control-login:user:admin:bineradmin']
+  });
+  assert.equal(result.kind, 'fail');
+  assert.equal(result.status, 429);
+  assert.equal(result.code, 'RATE_LIMITED');
+  assert.deepEqual(rateLimitCalls, [
+    { type: 'admit', keys: ['control-login:ip:admin:198.51.100.10'] },
+    { type: 'admit', keys: ['control-login:user:admin:bineradmin'] }
   ]);
 });
 
@@ -120,5 +155,5 @@ test('blocked control login is rejected before checking the configured password'
   assert.equal(result.kind, 'fail');
   assert.equal(result.status, 429);
   assert.equal(result.code, 'RATE_LIMITED');
-  assert.deepEqual(rateLimitCalls, [{ type: 'admit', keys: ['control-login:ip:admin:198.51.100.10', 'control-login:user:admin:bineradmin'] }]);
+  assert.deepEqual(rateLimitCalls, [{ type: 'admit', keys: ['control-login:ip:admin:198.51.100.10'] }]);
 });
