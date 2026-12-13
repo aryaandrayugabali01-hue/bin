@@ -60,7 +60,8 @@ class OwnerLoginD1 {
       this.authTail = new Promise(resolve => { release = resolve; });
       await previous;
       try {
-        const [now, ...keys] = args;
+        const [now, key1, key2] = args;
+        const keys = [key1, key2];
         const currentRows = keys.map(key => this.authAttempts.get(key));
         const denied = currentRows.some(row => {
           if (!row) return false;
