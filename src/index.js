@@ -446,9 +446,9 @@ async function controlLogin(request, env, role) {
   }
   const challengeState = await prepareLoginChallenge(env, accountLimiterKey, request, body);
   if (challengeState.response) return challengeState.response;
-  // An exhausted account budget requires a one-time account-bound proof before
-  // the expensive password verifier runs. A valid proof grants exactly one attempt.
-  if (!challengeState.challenged && !await admitDualRateLimitAttempt(env, [ipLimiterKey])) {
+  // A consumed proof reserves the account's one retry atomically in consumeLoginChallenge.
+  // Every ordinary attempt reserves both account and source-IP budgets before password verification.
+  if (!challengeState.challenged && !await admitDualRateLimitAttempt(env, [ipLimiterKey, accountLimiterKey])) {
     return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
   }
   if (!matched && managed && managed.status === 'ACTIVE' && await verifyPassword(password, managed.password_hash)) {
@@ -456,10 +456,6 @@ async function controlLogin(request, env, role) {
     matched = true;
   }
   if (!matched) {
-    const recorded = await recordAccountPasswordFailure(env, accountLimiterKey);
-    if (!recorded) {
-      return fail('Terlalu banyak percobaan login untuk akun ini. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
-    }
     return fail('Username atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
   }
   await clearAuthRateLimit(env, ipLimiterKey);
@@ -533,11 +529,6 @@ async function admitDualRateLimitAttempt(env, keys) {
   return keys.every(key => admitted.has(key));
 }
 
-async function recordAccountPasswordFailure(env, key) {
-  if (typeof key !== 'string' || !key) throw new Error('Account password failure requires a stable key.');
-  return admitDualRateLimitAttempt(env, [key]);
-}
-
 function randomHex(byteLength) {
   const bytes = crypto.getRandomValues(new Uint8Array(byteLength));
   return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
@@ -604,8 +595,8 @@ async function consumeLoginChallenge(env, accountKey, challenge) {
   const results = await env.DB.batch([
     env.DB.prepare('UPDATE auth_attempts SET attempts=2 WHERE key=? AND attempts=1 AND blocked_until>?')
       .bind(challengeKey, now),
-    env.DB.prepare('UPDATE auth_attempts SET attempts=7,window_started_at=?,blocked_until=0 WHERE key=? AND (blocked_until>? OR (window_started_at>=?-900 AND attempts>=8)) AND EXISTS (SELECT 1 FROM auth_attempts WHERE key=? AND attempts=2 AND blocked_until>?)')
-      .bind(now, accountKey, now, now, challengeKey, now),
+    env.DB.prepare('UPDATE auth_attempts SET attempts=8,window_started_at=?,blocked_until=? WHERE key=? AND (blocked_until>? OR (window_started_at>=?-900 AND attempts>=8)) AND EXISTS (SELECT 1 FROM auth_attempts WHERE key=? AND attempts=2 AND blocked_until>?)')
+      .bind(now, now + 900, accountKey, now, now, challengeKey, now),
     env.DB.prepare('DELETE FROM auth_attempts WHERE key=? AND attempts=2')
       .bind(challengeKey)
   ]);
@@ -761,15 +752,12 @@ async function routeApi(request, env, ctx) {
     const loginAccountLimiterKey = ('login:account:' + loginIdentity.toLowerCase()).slice(0, 220);
     const challengeState = await prepareLoginChallenge(env, loginAccountLimiterKey, request, body);
     if (challengeState.response) return challengeState.response;
-    if (!challengeState.challenged && !await admitDualRateLimitAttempt(env, [loginIpLimiterKey])) {
+    // A consumed proof already reserves the account slot; otherwise reserve account + IP atomically.
+    if (!challengeState.challenged && !await admitDualRateLimitAttempt(env, [loginIpLimiterKey, loginAccountLimiterKey])) {
       return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
     }
     const verified = Boolean(user && await verifyPassword(password, user.password_hash));
     if (!verified) {
-      const recorded = await recordAccountPasswordFailure(env, loginAccountLimiterKey);
-      if (!recorded) {
-        return fail('Terlalu banyak percobaan login untuk akun ini. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
-      }
       return fail('Email/nomor WhatsApp atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
     }
     if (!user || user.status !== 'ACTIVE') {
