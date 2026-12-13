@@ -66,7 +66,7 @@ class RoleMatrixD1 {
 }
 
 function request(path, method, role, body) {
-  const cookieName = role === 'admin' ? 'biner_admin_session' : role === 'owner' ? 'biner_owner_session' : 'biner_session';
+  const cookieName = path.startsWith('/api/admin/') ? 'biner_admin_session' : path.startsWith('/api/owner/') ? 'biner_owner_session' : 'biner_session';
   return new Request('https://biner.my.id'+path, {
     method,
     headers:{
