@@ -38,6 +38,7 @@ The permitted stake for one round is inclusive from **100 Koin** through **50,00
 - The fixed internal conversion basis is **1 Koin = Rp100**, used only by the backend to convert an asset's IDR reference price into a whole-Koin asset-price denomination.
 - Formula: `asset_price_koin = ceil(asset_price_idr / 100)`.
 - Example: an XAU reference price of Rp67,587,669 per troy ounce converts to **675,877 Koin per troy ounce**.
+- The backend helper `convertIdrAssetReferencePriceToKoin()` applies this exact integer ceiling rule and rejects invalid/non-integer IDR inputs. The currently active public market feeds return USD/USDT quotes, not IDR reference prices, so the helper is not wired to those live feeds until an authoritative IDR-priced reference source is established.
 - This rule is not a cash redemption value, a buy/sell price for Koin, a Member balance valuation, a payout formula, or permission to exchange Koin for Rupiah.
 - The conversion basis is a fixed backend rule, not an editable Admin or Member configuration. Do not display the conversion basis, an IDR equivalent of a Koin balance, or a Koin-to-IDR exchange control in the Member interface.
 - Asset reference conversion is separate from the two-decimal Member balance/ledger precision. Market Reference remains informational and does not determine a round outcome.
