@@ -8,7 +8,7 @@ const ui = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
 
 function controlLoginSource() {
   const helperStart = worker.indexOf('async function admitDualRateLimitAttempt(');
-  const helperEnd = worker.indexOf('\nconst DIPAY_BASE_URL', helperStart);
+  const helperEnd = worker.indexOf('\nfunction randomHex', helperStart);
   const start = worker.indexOf('async function controlLogin(');
   const end = worker.indexOf('\nasync function clearAuthRateLimit(', start);
   assert.ok(helperStart >= 0 && helperEnd > helperStart && start >= 0 && end > start, 'control login and dual-key admission sources must be present');
@@ -50,6 +50,8 @@ async function invokeControlLogin({ role = 'admin', env = {}, body, managed = nu
     request: { headers: { get: () => '198.51.100.10' } },
     role,
     readJson: async () => body,
+    prepareLoginChallenge: async (_env, key) => ({ challenged: blockedKeys.includes(key) }),
+    loginChallengeIssueLimiterKey: request => 'login-challenge:ip:' + request.headers.get('CF-Connecting-IP'),
     constantTimeEqual: (left, right) => left === right,
     digest: async () => 'managed-admin-fingerprint',
     verifyPassword: async () => { verifyCalls += 1; return passwordValid; },
@@ -89,7 +91,7 @@ test('configured Admin credentials with a wrong password record account failure 
   assert.equal(verifyCalls,0);
 });
 
-test('an active managed Admin can verify correct credentials while its account failure budget is blocked', async () => {
+test('an active managed Admin can verify correct credentials after its account step-up is satisfied', async () => {
   const { result, rateLimitCalls, verifyCalls } = await invokeControlLogin({
     body:{username:'opsadmin',password:'managed-password'},
     managed:{id:'admin-1',email:'managed-admin@example.internal',display_name:'opsadmin',role:'admin',status:'ACTIVE',password_hash:'stored-hash'},
@@ -97,18 +99,18 @@ test('an active managed Admin can verify correct credentials while its account f
     blockedKeys:['control-login:user:admin:opsadmin']
   });
   assert.equal(result.kind,'json'); assert.equal(result.status,200); assert.equal(result.payload.authenticated,true); assert.equal(result.payload.user.role,'admin');
-  assert.deepEqual(rateLimitCalls,[{type:'admit',keys:['control-login:ip:admin:198.51.100.10']},{type:'clear',key:'control-login:ip:admin:198.51.100.10',success:true},{type:'clear',key:'control-login:user:admin:opsadmin',success:true}]);
+  assert.deepEqual(rateLimitCalls,[{type:'clear',key:'control-login:ip:admin:198.51.100.10',success:true},{type:'clear',key:'control-login:user:admin:opsadmin',success:true},{type:'clear',key:'login-challenge:ip:198.51.100.10',success:true}]);
   assert.equal(verifyCalls,1);
 });
 
-test('valid control credentials bypass an active account failure budget from another source IP', async () => {
+test('valid control credentials pass the account step-up before bypassing an active failure budget', async () => {
   const { result, rateLimitCalls, verifyCalls } = await invokeControlLogin({
     env:{ADMIN_USERNAME:'bineradmin',ADMIN_PASSWORD:'correct-secret'},
     body:{username:'bineradmin',password:'correct-secret'},
     blockedKeys:['control-login:user:admin:bineradmin']
   });
   assert.equal(result.kind,'json'); assert.equal(result.status,200);
-  assert.deepEqual(rateLimitCalls,[{type:'admit',keys:['control-login:ip:admin:198.51.100.10']},{type:'clear',key:'control-login:ip:admin:198.51.100.10',success:true},{type:'clear',key:'control-login:user:admin:bineradmin',success:true}]);
+  assert.deepEqual(rateLimitCalls,[{type:'clear',key:'control-login:ip:admin:198.51.100.10',success:true},{type:'clear',key:'control-login:user:admin:bineradmin',success:true},{type:'clear',key:'login-challenge:ip:198.51.100.10',success:true}]);
   assert.equal(verifyCalls,0);
 });
 
