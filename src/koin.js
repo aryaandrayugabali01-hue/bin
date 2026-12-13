@@ -43,3 +43,33 @@ export function formatKoinSubunits(value) {
   const fraction = String(absolute % 100n).padStart(2, '0');
   return (negative ? '-' : '') + whole.toString() + '.' + fraction;
 }
+
+/**
+ * Convert an integer IDR asset reference price into whole Koin using the
+ * fixed backend-only reference basis Rp100 per Koin. This is not a cash
+ * conversion or a Member-balance valuation.
+ */
+export function convertIdrAssetReferencePriceToKoin(value) {
+  const raw = typeof value === 'string' ? value.trim() : '';
+  if (!raw || raw.length > 64 || !/^\\d+$/.test(raw)) {
+    throw Object.assign(new Error('Harga referensi IDR harus berupa string integer positif.'), {
+      status: 400,
+      code: 'INVALID_IDR_REFERENCE_PRICE'
+    });
+  }
+  const idr = BigInt(raw);
+  if (idr <= 0n) {
+    throw Object.assign(new Error('Harga referensi IDR harus lebih besar dari nol.'), {
+      status: 400,
+      code: 'INVALID_IDR_REFERENCE_PRICE'
+    });
+  }
+  const koin = (idr + 99n) / 100n;
+  if (koin > BigInt(Number.MAX_SAFE_INTEGER)) {
+    throw Object.assign(new Error('Harga referensi Koin melampaui batas integer aman.'), {
+      status: 400,
+      code: 'IDR_REFERENCE_PRICE_TOO_LARGE'
+    });
+  }
+  return Number(koin);
+}
