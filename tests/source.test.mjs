@@ -427,5 +427,5 @@ test('Member, Admin and Owner login clients automatically solve the account step
   assert.ok(ui.includes("loginWithStepUp(endpoint,data)"));
   assert.ok(ui.includes("loginWithStepUp('/api/auth/login'"));
   assert.ok(worker.includes('LOGIN_CHALLENGE_REQUIRED'));
-  assert.ok(worker.includes('LOGIN_CHALLENGE_DIFFICULTY = 18'));
+  assert.ok(worker.includes('LOGIN_CHALLENGE_DIFFICULTY = 20'));
 });
