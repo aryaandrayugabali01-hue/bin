@@ -8,7 +8,7 @@ import { STATIC_ASSETS_BRAND } from './static-assets-brand.js';
 const INVITE_CODE_WHITELIST = Object.freeze(['ibiner', 'binerlive']);
 const SESSION_SECONDS = 60 * 60 * 24 * 7;
 const PASSWORD_HASH_ITERATIONS = 100000;
-const LOGIN_CHALLENGE_DIFFICULTY = 18;
+const LOGIN_CHALLENGE_DIFFICULTY = 20;
 const LOGIN_CHALLENGE_TTL_SECONDS = 180;
 let googleOidcConfigCache = null;
 let googleJwksCache = null;
@@ -571,11 +571,11 @@ async function issueLoginChallenge(env, accountKey, request) {
   const accountHash = (await digest('login-challenge-account:' + accountKey)).replace(/[^a-z0-9]/gi, '');
   const id = randomHex(16);
   const nonce = randomHex(32);
-  const challengeKey = 'login-challenge:' + accountHash + ':' + id + ':' + nonce;
+  const challengeKey = 'login-challenge:account:' + accountHash + ':' + id + ':' + nonce;
   const now = Math.floor(Date.now() / 1000);
-  await env.DB.prepare("DELETE FROM auth_attempts WHERE key LIKE 'login-challenge:%:%:%' AND blocked_until<=?").bind(now).run();
+  await env.DB.prepare("DELETE FROM auth_attempts WHERE key LIKE 'login-challenge:account:%' AND blocked_until<=?").bind(now).run();
   await env.DB.prepare('DELETE FROM auth_attempts WHERE key LIKE ?')
-    .bind('login-challenge:' + accountHash + ':%').run();
+    .bind('login-challenge:account:' + accountHash + ':%').run();
   await env.DB.prepare('INSERT INTO auth_attempts(key,attempts,window_started_at,blocked_until) VALUES(?,1,?,?)')
     .bind(challengeKey, now, now + LOGIN_CHALLENGE_TTL_SECONDS).run();
   return json({
@@ -601,7 +601,7 @@ async function consumeLoginChallenge(env, accountKey, challenge) {
   const proofBytes = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(proofText)));
   if (!hasLeadingZeroBits(proofBytes, LOGIN_CHALLENGE_DIFFICULTY)) return false;
   const accountHash = (await digest('login-challenge-account:' + accountKey)).replace(/[^a-z0-9]/gi, '');
-  const challengeKey = 'login-challenge:' + accountHash + ':' + id + ':' + nonce;
+  const challengeKey = 'login-challenge:account:' + accountHash + ':' + id + ':' + nonce;
   const now = Math.floor(Date.now() / 1000);
   const results = await env.DB.batch([
     env.DB.prepare('UPDATE auth_attempts SET attempts=2 WHERE key=? AND attempts=1 AND blocked_until>?')
