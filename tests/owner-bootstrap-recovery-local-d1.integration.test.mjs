@@ -115,6 +115,9 @@ test('Owner bootstrap recovers a lost Set-Cookie response on local D1 without ch
   const baseUrl = `http://127.0.0.1:${port}`;
   let worker;
   let workerOutput = '';
+  let originalPaused = 0;
+  const bootstrapIp = '203.0.113.77';
+  const secondMemberIp = '203.0.113.88';
 
   try {
     runSql(`
@@ -141,11 +144,29 @@ test('Owner bootstrap recovers a lost Set-Cookie response on local D1 without ch
     await waitForWorker(baseUrl, worker, () => workerOutput);
 
     const memberCookie = `biner_session=${memberToken}`;
-    const bootstrap = (cookie, key = BOOTSTRAP_KEY) => fetch(`${baseUrl}/api/owner/bootstrap`, {
+    const secondMemberCookie = `biner_session=${secondToken}`;
+    originalPaused = Number(queryRows('SELECT is_paused FROM system_control WHERE singleton_id=1')[0]?.is_paused || 0);
+    const bootstrap = (cookie, key = BOOTSTRAP_KEY, ip = bootstrapIp) => fetch(`${baseUrl}/api/owner/bootstrap`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', cookie },
+      headers: { 'content-type': 'application/json', cookie, 'cf-connecting-ip': ip },
       body: JSON.stringify({ bootstrapKey: key })
     });
+
+    // Pause must block first-time promotion.
+    runSql('UPDATE system_control SET is_paused=1 WHERE singleton_id=1;', tempDir);
+    const pausedInitial = await bootstrap(memberCookie);
+    assert.equal(pausedInitial.status, 503);
+    assert.equal((await pausedInitial.json()).error.code, 'SYSTEM_PAUSED');
+    const beforePromotion = queryRows(`
+      SELECT
+        (SELECT role FROM users WHERE id=${sqlLiteral(memberId)}) AS role,
+        (SELECT COUNT(*) FROM owner_guard) AS guard_count,
+        (SELECT COUNT(*) FROM sessions WHERE user_id=${sqlLiteral(memberId)}) AS session_count
+    `)[0];
+    assert.equal(beforePromotion.role, 'user');
+    assert.equal(Number(beforePromotion.guard_count), 0);
+    assert.equal(Number(beforePromotion.session_count), 1);
+    runSql(`UPDATE system_control SET is_paused=${originalPaused} WHERE singleton_id=1;`, tempDir);
 
     // First request promotes the Member. Intentionally discard its Owner cookie,
     // simulating a committed batch with a lost HTTP response.
@@ -191,15 +212,35 @@ test('Owner bootstrap recovers a lost Set-Cookie response on local D1 without ch
     assert.equal(Number(recoveredState.bootstrap_audits), 1);
     assert.equal(Number(recoveredState.recovery_audits), 1);
 
-    // A different Member cannot take over the singleton guard.
-    const mismatched = await bootstrap(`biner_session=${secondToken}`);
+    // Same-Owner recovery remains available while the system is paused.
+    runSql('UPDATE system_control SET is_paused=1 WHERE singleton_id=1;', tempDir);
+    const pausedRecovery = await bootstrap(memberCookie);
+    assert.equal(pausedRecovery.status, 200, await pausedRecovery.text());
+    const pausedOwner = ownerCookie(pausedRecovery);
+    const pausedOwnerLogin = await fetch(`${baseUrl}/api/owner/login`, { headers: { cookie: pausedOwner.cookie } });
+    assert.equal(pausedOwnerLogin.status, 200);
+    assert.equal((await pausedOwnerLogin.json()).authenticated, true);
+
+    // The same pause must still block a different Member from first-time promotion.
+    const pausedNewMember = await bootstrap(secondMemberCookie, BOOTSTRAP_KEY, secondMemberIp);
+    assert.equal(pausedNewMember.status, 503);
+    assert.equal((await pausedNewMember.json()).error.code, 'SYSTEM_PAUSED');
+    runSql(`UPDATE system_control SET is_paused=${originalPaused} WHERE singleton_id=1;`, tempDir);
+
+    // Eight failed key guesses are recorded; the next attempt is blocked before key comparison.
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const invalid = await bootstrap(memberCookie, 'incorrect-bootstrap-key-that-is-long-enough');
+      assert.equal(invalid.status, 403);
+      assert.equal((await invalid.json()).error.code, 'INVALID_BOOTSTRAP_KEY');
+    }
+    const throttled = await bootstrap(memberCookie, BOOTSTRAP_KEY);
+    assert.equal(throttled.status, 429);
+    assert.equal((await throttled.json()).error.code, 'RATE_LIMITED');
+
+    // A different Member cannot take over the singleton guard, even from another IP.
+    const mismatched = await bootstrap(secondMemberCookie, BOOTSTRAP_KEY, secondMemberIp);
     assert.equal(mismatched.status, 409);
     assert.equal((await mismatched.json()).error.code, 'OWNER_ALREADY_INITIALIZED');
-
-    // Invalid bootstrap key must not create another session or audit row.
-    const invalidKey = await bootstrap(memberCookie, 'incorrect-bootstrap-key-that-is-long-enough');
-    assert.equal(invalidKey.status, 403);
-    assert.equal((await invalidKey.json()).error.code, 'INVALID_BOOTSTRAP_KEY');
 
     const finalState = queryRows(`
       SELECT
@@ -211,13 +252,20 @@ test('Owner bootstrap recovers a lost Set-Cookie response on local D1 without ch
     `)[0];
     assert.equal(finalState.second_role, 'user');
     assert.equal(Number(finalState.guard_count), 1);
-    assert.equal(Number(finalState.owner_sessions), 3);
-    assert.equal(Number(finalState.owner_audits), 2);
+    assert.equal(Number(finalState.owner_sessions), 4);
+    assert.equal(Number(finalState.owner_audits), 3);
     assert.equal(Number(finalState.second_audits), 0);
   } finally {
     await stopWorker(worker);
     try {
       runSql(`
+        UPDATE system_control SET is_paused=${originalPaused} WHERE singleton_id=1;
+        DELETE FROM auth_attempts WHERE key IN (
+          ${sqlLiteral('owner-bootstrap:ip:' + bootstrapIp)},
+          ${sqlLiteral('owner-bootstrap:user:' + memberId)},
+          ${sqlLiteral('owner-bootstrap:ip:' + secondMemberIp)},
+          ${sqlLiteral('owner-bootstrap:user:' + secondMemberId)}
+        );
         DELETE FROM sessions WHERE user_id IN (${sqlLiteral(memberId)},${sqlLiteral(secondMemberId)});
         DELETE FROM audit_logs WHERE actor_user_id IN (${sqlLiteral(memberId)},${sqlLiteral(secondMemberId)});
         DELETE FROM owner_guard WHERE owner_user_id IN (${sqlLiteral(memberId)},${sqlLiteral(secondMemberId)});
