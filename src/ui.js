@@ -4327,12 +4327,12 @@ function syncTradeOverlays(){
  });
 }
 const KOIN_MEMBER_ALLOWED_ROUTES = Object.freeze([
- 'home','results','arena','contracts','profit','sim-wallet','profile','messages','help'
+ 'home','results','arena','contracts','profit','sim-wallet','profile','account-settings','messages','help'
 ]);
 function memberNavigate(page){
  const isKoinMember=Boolean(state.user&&state.portal==='user'&&state.user.role==='user');
  const requested=String(page||'home');
- const route=isKoinMember&&requested==='trade'?'arena':isKoinMember&&requested==='account-settings'?'profile':requested;
+ const route=isKoinMember&&requested==='trade'?'arena':requested;
  if(isKoinMember&&!KOIN_MEMBER_ALLOWED_ROUTES.includes(route))return;
  const primary=['home','results','arena','profile'];
  if(isKoinMember){
@@ -4347,7 +4347,7 @@ function memberBack(){
  const fallback={contracts:'arena',profit:'results','sim-wallet':'home',messages:'home',help:'profile','account-settings':'profile'};
  const target=stack.pop()||fallback[state.page]||'home';
  const isKoinMember=Boolean(state.user&&state.portal==='user'&&state.user.role==='user');
- const safeTarget=isKoinMember?(target==='account-settings'?'profile':KOIN_MEMBER_ALLOWED_ROUTES.includes(target)?target:'profile'):target;
+ const safeTarget=isKoinMember?(KOIN_MEMBER_ALLOWED_ROUTES.includes(target)?target:'profile'):target;
  state.memberBackStack=stack;
  if(['home','results','arena','profile'].includes(safeTarget))state.memberBackStack=[];
  state.page=safeTarget;
@@ -4356,7 +4356,7 @@ function memberNavTarget(page){
  const route=String(page||'home');
  if(['home','results','arena','profile'].includes(route))return route;
  if(route==='trade')return 'arena';
- if(route==='account-settings')return 'profile';
+ if(route==='account-settings')return '';
  return '';
 }
 function memberKoinHeader(eyebrow,title,description){
