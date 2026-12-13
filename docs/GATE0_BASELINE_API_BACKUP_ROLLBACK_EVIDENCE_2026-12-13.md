@@ -11,7 +11,7 @@
 
 | Evidence group | Result | Boundary |
 |---|---|---|
-| Live public route baseline | **PASS** | `/`, `/privacy`, `/terms` returned HTTP 200. Mobile screenshot was captured and shown in the audit session, but is not archived as a repository file. |
+| Live public route baseline | **PASS** | `/`, `/privacy`, `/terms` returned HTTP 200. Mobile screenshot is archived in `docs/evidence/public-home-mobile-320x693-2026-12-13.svg`. |
 | API consumer inventory | **PASS WITH FOLLOW-UP** | Active UI consumers and server routes are mapped below. Source still contains stale callsites for retired endpoints; the Worker rejects those endpoints before D1 access. |
 | D1 backup export | **PASS** | Cloudflare D1 SQL export completed at the recorded bookmark and returned a SQL artifact filename. |
 | Restore test | **NOT RUN / BLOCKED** | The exported SQL could not be retrieved into the isolated local test environment. The account's R2 object read returned 403 because R2 is not enabled. A live D1 Time Travel restore would overwrite production state. |
@@ -25,14 +25,14 @@ Cloudflare Worker Domain confirms `biner.my.id` is enabled in production and bou
 
 | URL | HTTP | Title / result | Observation |
 |---|---:|---|---|
-| `https://biner.my.id/` | 200 | Biner | BINER | Landing content, hero, market section, feature sections, CTA and footer rendered. Login and register links are present. |
+| `https://biner.my.id/` | 200 | Biner \\| BINER | Landing content, hero, market section, feature sections, CTA and footer rendered. Login and register links are present. |
 | `https://biner.my.id/privacy` | 200 | Kebijakan Privasi | BINER | Legal page rendered with the shared public shell. |
 | `https://biner.my.id/terms` | 200 | Syarat dan Ketentuan | BINER | Legal page rendered with the shared public shell. |
 | `https://biner.my.id/api/health` | 200 | JSON health response | D1 connectivity reports true; service mode is KOIN_PREVIEW. |
 
 The three HTML responses use `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and a Content-Security-Policy. The legal pages use a restrictive CSP with `script-src 'none'`. The homepage CSP permits the current same-origin scripts and approved Google Fonts resources.
 
-A mobile screenshot of the homepage was captured through Cloudflare Browser Rendering at **320 × 693** and displayed in the audit conversation. **A screenshot file and SHA-256 are not included in this repository branch**, so this report does not claim archival screenshot evidence. This is the remaining artifact-level gap against the template requiring a screenshot path and image hash.
+A mobile screenshot of the homepage was captured through Cloudflare Browser Rendering at **320 × 693**. The archived evidence file is [`docs/evidence/public-home-mobile-320x693-2026-12-13.svg`](evidence/public-home-mobile-320x693-2026-12-13.svg). **SHA-256:** `1efc6938b980a470111f5177eeb9f3c905211385b8ad5a108b27350160fe356d`. The SVG contains the JPEG screenshot bytes and renders as the captured viewport.
 
 Source regression coverage is in `tests/public-landing-regression.test.mjs`. It checks landing section structure, supplied artwork references, live market data binding instead of fixed sample quotes, Login/Register routes, mobile CSS, common header/footer, legal-page shell and cache behavior.
 
