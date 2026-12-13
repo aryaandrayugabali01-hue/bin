@@ -31,6 +31,6 @@ The exact migration SQL and four-statement Admin-credit SQL batch pass **6/6 Nod
 ## Next sequence
 1. Add Wrangler local-D1 and authenticated Worker-route integration tests for migration 0023, Member account/history ownership, and Admin manual credit.
 2. Reconcile the Admin manual-credit form and Member balance/history views against those local-D1 route tests before any release.
-3. Implement the fixed backend-only asset-reference conversion from `docs/BINER_KOIN_DECISIONS_ADDENDUM.md`; keep it separate from balance units.
+3. Fixed backend-only IDR asset-reference conversion is now implemented by `convertIdrAssetReferencePriceToKoin()` using integer `ceil(IDR / 100)` and guarded input validation. It is unit-tested; connection to a market source remains pending because active providers return USD/USDT rather than IDR reference prices.
 4. Implement reservation lifecycle, settlement, timeout/recovery, and idempotent round processing.
 5. Implement persisted Global/Per User Winrate policies, batch quota, immutable round snapshots, outcome engine, disclosure, and full invariant tests.
