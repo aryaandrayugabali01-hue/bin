@@ -377,7 +377,7 @@ test('concurrent failed Owner login attempts are atomically limited by IP and ac
   assert.equal(DB.sessions.length, 0);
 });
 
-test('valid Owner credentials pass the one-time step-up after an active account failure budget', async () => {
+test('valid Owner credentials pass the one-time proof-of-work challenge after an active account failure budget', async () => {
   const DB = new OwnerLoginD1();
   const now = Math.floor(Date.now() / 1000);
   const accountKey = 'control-login:user:owner:' + OWNER_USERNAME;
