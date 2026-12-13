@@ -279,7 +279,7 @@ test('concurrent dedicated Owner logins converge on one guarded account', async 
   assert.equal(DB.auditLogs.length, 8);
 });
 
-test('concurrent failed Owner login attempts are atomically limited after eight attempts per IP', async () => {
+test('concurrent failed Owner login attempts are atomically limited by IP and account', async () => {
   const DB = new OwnerLoginD1();
   const responses = await Promise.all(Array.from({ length: 16 }, () => login(DB, 'incorrect-owner-password')));
   const counts = responses.reduce((result, response) => {
