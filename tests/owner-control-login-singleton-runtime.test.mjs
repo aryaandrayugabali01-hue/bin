@@ -42,6 +42,29 @@ class OwnerLoginD1 {
   }
 
   async first(sql, args) {
+    if (sql.includes('INSERT INTO auth_attempts') && sql.includes('RETURNING key')) {
+      const previous = this.authTail;
+      let release;
+      this.authTail = new Promise(resolve => { release = resolve; });
+      await previous;
+      try {
+        const [key, rawNow] = args;
+        const now = Number(rawNow);
+        const current = this.authAttempts.get(key);
+        if (current && Number(current.blocked_until || 0) > now) return null;
+        const reset = !current || now - Number(current.window_started_at || 0) > 900;
+        const attempts = reset ? 1 : current.attempts + 1;
+        const delay = reset ? 1 : attempts >= 7 ? 60 : Math.pow(2, attempts - 1);
+        this.authAttempts.set(key, {
+          attempts,
+          window_started_at: reset ? now : current.window_started_at,
+          blocked_until: now + delay
+        });
+        return { key };
+      } finally {
+        release();
+      }
+    }
     if (sql.includes('SELECT is_paused FROM system_control')) return { is_paused: 0 };
     if (sql.includes('SELECT blocked_until FROM auth_attempts WHERE key=?')) {
       const row = this.authAttempts.get(args[0]);
@@ -60,8 +83,9 @@ class OwnerLoginD1 {
       this.authTail = new Promise(resolve => { release = resolve; });
       await previous;
       try {
-        const [now, key1, key2] = args;
-        const keys = [key1, key2];
+        const [now] = args;
+        const keyCount = (args.length - 3) / 2;
+        const keys = args.slice(1, 1 + keyCount);
         const currentRows = keys.map(key => this.authAttempts.get(key));
         const denied = currentRows.some(row => {
           if (!row) return false;
@@ -286,14 +310,14 @@ test('concurrent failed Owner login attempts are atomically limited by IP and ac
     result[response.status] = (result[response.status] || 0) + 1;
     return result;
   }, {});
-  assert.equal(counts[401], 8);
-  assert.equal(counts[429], 8);
+  assert.equal(counts[401], 1);
+  assert.equal(counts[429], 15);
   const ipLimiter = DB.authAttempts.get('control-login:ip:owner:203.0.113.149');
   const userLimiter = DB.authAttempts.get('control-login:user:owner:dedicated-owner');
-  for (const limiter of [ipLimiter, userLimiter]) {
-    assert.equal(limiter.attempts, 8);
-    assert.ok(limiter.blocked_until > Math.floor(Date.now() / 1000));
-  }
+  assert.equal(ipLimiter.attempts, 8);
+  assert.ok(ipLimiter.blocked_until > Math.floor(Date.now() / 1000));
+  assert.equal(userLimiter.attempts, 1);
+  assert.ok(userLimiter.blocked_until > Math.floor(Date.now() / 1000));
   assert.equal(DB.users.filter(user => user.role === 'owner').length, 0);
   assert.equal(DB.sessions.length, 0);
 });
