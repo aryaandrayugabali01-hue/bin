@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { formatKoinSubunits, parseKoinSubunits } from '../src/koin.js';
+import { convertIdrAssetReferencePriceToKoin, formatKoinSubunits, parseKoinSubunits } from '../src/koin.js';
 
 test('Koin input rounds absolute values upward to 0.01 precision', () => {
   assert.equal(formatKoinSubunits(parseKoinSubunits('0.001')), '0.01');
@@ -27,4 +27,18 @@ test('Koin amount parser rejects zero, negatives, exponent notation, numeric JSO
 
 test('Koin input parsing accepts a maximum safe number of subunits exactly', () => {
   assert.equal(parseKoinSubunits('90071992547409.91'), Number.MAX_SAFE_INTEGER);
+});
+
+test('IDR asset reference conversion uses fixed backend-only Rp100 basis and ceiling', () => {
+  assert.equal(convertIdrAssetReferencePriceToKoin('67587669'), 675877);
+  assert.equal(convertIdrAssetReferencePriceToKoin('100'), 1);
+  assert.equal(convertIdrAssetReferencePriceToKoin('101'), 2);
+  assert.equal(convertIdrAssetReferencePriceToKoin('1'), 1);
+  assert.equal(convertIdrAssetReferencePriceToKoin('200'), 2);
+});
+test('IDR asset reference conversion rejects non-integer, zero and unsafe inputs', () => {
+  for (const value of ['', '0', '-100', '+100', '100.00', '1,000', '1e6', '  ', '9007199254740992']) {
+    assert.throws(() => convertIdrAssetReferencePriceToKoin(value), error => error.code === 'INVALID_IDR_REFERENCE_PRICE' || error.code === 'IDR_REFERENCE_PRICE_TOO_LARGE');
+  }
+  assert.throws(() => convertIdrAssetReferencePriceToKoin(100), { code:'INVALID_IDR_REFERENCE_PRICE' });
 });
