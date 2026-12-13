@@ -51,7 +51,7 @@ export function formatKoinSubunits(value) {
  */
 export function convertIdrAssetReferencePriceToKoin(value) {
   const raw = typeof value === 'string' ? value.trim() : '';
-  if (!raw || raw.length > 64 || !/^\\d+$/.test(raw)) {
+  if (!raw || raw.length > 64 || !/^\d+$/.test(raw)) {
     throw Object.assign(new Error('Harga referensi IDR harus berupa string integer positif.'), {
       status: 400,
       code: 'INVALID_IDR_REFERENCE_PRICE'
