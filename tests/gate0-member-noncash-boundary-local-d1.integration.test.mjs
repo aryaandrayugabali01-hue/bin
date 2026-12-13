@@ -137,9 +137,6 @@ test('Member non-cash guard blocks every legacy money and asset route on local D
     await waitForWorker(baseUrl, worker, () => workerOutput);
 
     const before = queryRows(snapshotSql);
-
-
-    const before = queryRows(snapshotSql);
     const routes = [
       ['POST', '/api/dipay/callback'],
       ['GET', '/api/wallet'],
