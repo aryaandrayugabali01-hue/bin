@@ -4405,7 +4405,7 @@ function memberKoinLedgerHtml(limit=30){
   return '<li><span><b>'+esc(labels[item.eventType]||item.eventType||'Aktivitas Koin')+'</b><small>'+esc(item.reason||'')+(date?' · '+esc(date):'')+'</small></span><strong>'+esc(memberKoinFormatSubunits(delta))+' Koin</strong></li>';
  }).join('')+'</ul>';
 }
-function memberKoinEmptyState(function memberKoinEmptyState(title,description,page,label){
+function memberKoinEmptyState(title,description,page,label){
  const action=page?'<button type="button" data-page="'+esc(page)+'">'+esc(label||'Buka Arena Tantangan')+'</button>':'';
  return '<section class="biner-koin-empty" aria-live="polite"><span class="biner-koin-empty-icon" aria-hidden="true">◈</span><h3>'+esc(title)+'</h3><p>'+esc(description)+'</p>'+action+'</section>';
 }
@@ -4494,6 +4494,12 @@ function memberKoinBagView(){
  return '<div class="biner-koin-page">'+memberKoinHeader('GAME AREA / TAS KOIN','Tas Koin','Ringkasan poin internal untuk aktivitas permainan.')+memberKoinNotice()+
   '<section class="biner-koin-balance-card"><div class="biner-koin-balance-top"><div><small>TOTAL KOIN</small><strong>'+esc(total)+' <span>Koin</span></strong><p>'+esc(note)+'</p></div><span class="biner-koin-balance-symbol" aria-hidden="true">◈</span></div><div class="biner-koin-balance-split"><div><small>Koin Tersedia</small><b>'+esc(available)+' Koin</b></div><div><small>Koin di Ronde Aktif</small><b>'+esc(reserved)+' Koin</b></div></div></section>'+
   '<section class="biner-koin-panel"><div class="biner-koin-panel-head"><div><h2>Riwayat Koin</h2><p>Catatan alokasi dan penggunaan Koin internal.</p></div></div>'+memberKoinLedgerHtml(30)+'</section></div>';
+}
+function memberKoinMaskEmail(email){
+ const value=String(email||'');
+ const at=value.indexOf('@');
+ if(at<2)return value||'Kontak belum tersedia';
+ return value.slice(0,1)+'***'+value.slice(at);
 }
 function memberKoinProfileView(){
  const user=state.user||{};
