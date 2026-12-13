@@ -9,6 +9,16 @@ const OWNER_USERNAME = 'dedicated-owner';
 const OWNER_PASSWORD = 'dedicated-owner-password-for-runtime-test';
 const hash = value => createHash('sha256').update(value).digest('base64');
 
+function solveLoginProof(challenge) {
+  const prefix = 'BINER_LOGIN_POW_V1:' + challenge.id + ':' + challenge.nonce + ':';
+  for (let solution = 0; solution < 50000000; solution += 1) {
+    const bytes = createHash('sha256').update(prefix + solution).digest();
+    if (bytes[0] === 0 && bytes[1] === 0 && (bytes[2] & 0xf0) === 0) return String(solution);
+  }
+  throw new Error('Unable to solve Owner login proof in the test budget.');
+}
+
+
 class OwnerLoginD1 {
   constructor({ owners = [], guardOwnerId = null, users = [] } = {}) {
     this.users = [
@@ -66,6 +76,10 @@ class OwnerLoginD1 {
       }
     }
     if (sql.includes('SELECT is_paused FROM system_control')) return { is_paused: 0 };
+    if (sql.includes('SELECT attempts,window_started_at,blocked_until FROM auth_attempts WHERE key=? LIMIT 1')) {
+      const row = this.authAttempts.get(args[0]);
+      return row ? { attempts: row.attempts, window_started_at: row.window_started_at, blocked_until: row.blocked_until } : null;
+    }
     if (sql.includes('SELECT blocked_until FROM auth_attempts WHERE key=?')) {
       const row = this.authAttempts.get(args[0]);
       return row ? { blocked_until: row.blocked_until } : null;
@@ -153,7 +167,36 @@ class OwnerLoginD1 {
 
   async run(sql, args) {
     let changes = 0;
-    if (sql.includes('DELETE FROM auth_attempts WHERE key=?')) {
+    if (sql.startsWith("DELETE FROM auth_attempts WHERE key LIKE 'login-challenge:account:%' AND blocked_until<=?")) {
+      const now = Number(args[0]);
+      for (const [key,row] of [...this.authAttempts.entries()]) {
+        if (key.startsWith('login-challenge:account:') && Number(row.blocked_until || 0) <= now) this.authAttempts.delete(key);
+      }
+      changes = 1;
+    } else if (sql.startsWith('INSERT INTO auth_attempts(key,attempts,window_started_at,blocked_until) VALUES')) {
+      const [key,window_started_at,blocked_until] = args;
+      this.authAttempts.set(key, { attempts: 1, window_started_at, blocked_until });
+      changes = 1;
+    } else if (sql.startsWith('UPDATE auth_attempts SET attempts=2')) {
+      const [key,now] = args;
+      const row = this.authAttempts.get(key);
+      if (row && Number(row.attempts) === 1 && Number(row.blocked_until) > Number(now)) { row.attempts = 2; changes = 1; }
+    } else if (sql.startsWith('UPDATE auth_attempts SET attempts=7,window_started_at=?,blocked_until=0')) {
+      const [windowStartedAt,key,blockedNow,windowNow,challengeKey,challengeNow] = args;
+      const row = this.authAttempts.get(key);
+      const challenge = this.authAttempts.get(challengeKey);
+      const blocked = row && (
+        Number(row.blocked_until || 0) > Number(blockedNow) ||
+        (Number(row.window_started_at || 0) >= Number(windowNow) - 900 && Number(row.attempts || 0) >= 8)
+      );
+      if (row && blocked && challenge && Number(challenge.attempts) === 2 && Number(challenge.blocked_until) > Number(challengeNow)) {
+        row.attempts = 7; row.window_started_at = Number(windowStartedAt); row.blocked_until = 0; changes = 1;
+      }
+    } else if (sql.startsWith('DELETE FROM auth_attempts WHERE key=? AND attempts=2')) {
+      const [key] = args;
+      const row = this.authAttempts.get(key);
+      if (row && Number(row.attempts) === 2) { this.authAttempts.delete(key); changes = 1; }
+    } else if (sql.includes('DELETE FROM auth_attempts WHERE key=?')) {
       changes = this.authAttempts.delete(args[0]) ? 1 : 0;
     } else if (sql.includes('INSERT INTO users(id,email,display_name,password_hash,role,status) SELECT')) {
       const [id, email, displayName] = args;
@@ -188,19 +231,19 @@ class OwnerLoginD1 {
   }
 }
 
-function loginRequest(password = OWNER_PASSWORD, ip = '203.0.113.149') {
+function loginRequest(password = OWNER_PASSWORD, ip = '203.0.113.149', loginChallenge = null) {
   return new Request('https://biner.my.id/api/owner/login', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       'CF-Connecting-IP': ip
     },
-    body: JSON.stringify({ username: OWNER_USERNAME, password })
+    body: JSON.stringify({ username: OWNER_USERNAME, password, ...(loginChallenge ? { loginChallenge } : {}) })
   });
 }
 
-async function login(DB, password = OWNER_PASSWORD, ip = '203.0.113.149') {
-  return app.fetch(loginRequest(password, ip), {
+async function login(DB, password = OWNER_PASSWORD, ip = '203.0.113.149', loginChallenge = null) {
+  return app.fetch(loginRequest(password, ip, loginChallenge), {
     DB,
     OWNER_USERNAME,
     OWNER_PASSWORD
@@ -334,13 +377,20 @@ test('concurrent failed Owner login attempts are atomically limited by IP and ac
   assert.equal(DB.sessions.length, 0);
 });
 
-test('valid Owner credentials bypass an active account failure budget', async () => {
+test('valid Owner credentials pass the one-time step-up after an active account failure budget', async () => {
   const DB = new OwnerLoginD1();
   const now = Math.floor(Date.now() / 1000);
   const accountKey = 'control-login:user:owner:' + OWNER_USERNAME;
   DB.authAttempts.set(accountKey, { attempts: 8, window_started_at: now - 5, blocked_until: now + 900 });
-  const response = await login(DB, OWNER_PASSWORD, '203.0.113.151');
-  assert.equal(response.status, 200);
+  const challengeResponse = await login(DB, OWNER_PASSWORD, '203.0.113.151');
+  assert.equal(challengeResponse.status, 429);
+  const challengeBody = await challengeResponse.json();
+  assert.equal(challengeBody.error.code, 'LOGIN_CHALLENGE_REQUIRED');
+  const solution = solveLoginProof(challengeBody.challenge);
+  const response = await login(DB, OWNER_PASSWORD, '203.0.113.151', {
+    id: challengeBody.challenge.id, nonce: challengeBody.challenge.nonce, solution
+  });
+  assert.equal(response.status, 200, await response.clone().text());
   const body = await response.json();
   assert.equal(body.user.role, 'owner');
   assert.equal(DB.users.filter(user => user.role === 'owner').length, 1);
