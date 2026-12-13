@@ -56,7 +56,7 @@ class OwnerLoginD1 {
     if (sql.includes("FROM users WHERE role='owner'")) {
       return {
         results: this.users.filter(user => user.role === 'owner')
-          .sort((a, b) => String(a.created_at || '').localeCompare(String(b.created_at || ''))
+          .sort((a, b) => String(a.created_at || '').localeCompare(String(b.created_at || '')))
           .slice(0, 2)
       };
     }
