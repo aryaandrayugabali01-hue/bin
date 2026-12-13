@@ -537,7 +537,6 @@ async function recordAccountPasswordFailure(env, key) {
   if (typeof key !== 'string' || !key) throw new Error('Account password failure requires a stable key.');
   return admitDualRateLimitAttempt(env, [key]);
 }
-}
 
 function randomHex(byteLength) {
   const bytes = crypto.getRandomValues(new Uint8Array(byteLength));
@@ -574,6 +573,7 @@ async function issueLoginChallenge(env, accountKey, request) {
   const nonce = randomHex(32);
   const challengeKey = 'login-challenge:' + accountHash + ':' + id + ':' + nonce;
   const now = Math.floor(Date.now() / 1000);
+  await env.DB.prepare("DELETE FROM auth_attempts WHERE key LIKE 'login-challenge:%:%:%' AND blocked_until<=?").bind(now).run();
   await env.DB.prepare('DELETE FROM auth_attempts WHERE key LIKE ?')
     .bind('login-challenge:' + accountHash + ':%').run();
   await env.DB.prepare('INSERT INTO auth_attempts(key,attempts,window_started_at,blocked_until) VALUES(?,1,?,?)')
