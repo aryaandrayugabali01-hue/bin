@@ -133,8 +133,8 @@ class FakeD1 {
 
   async run(sql, args) {
     if (sql.startsWith('INSERT INTO auth_attempts(key,attempts,window_started_at,blocked_until) VALUES')) {
-      const [key,attempts,window_started_at,blocked_until] = args;
-      this.authAttempts.set(key, { attempts, window_started_at, blocked_until });
+      const [key,window_started_at,blocked_until] = args;
+      this.authAttempts.set(key, { attempts: 1, window_started_at, blocked_until });
       return { meta: { changes: 1 } };
     }
     if (sql.includes('INSERT INTO auth_attempts')) {
