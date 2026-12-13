@@ -1,0 +1,144 @@
+name: BINER Gate 0 Recovery Rehearsal
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/gate0-recovery-rehearsal.yml"
+      - "docs/GATE0_BASELINE_API_BACKUP_ROLLBACK_EVIDENCE_2026-12-13.md"
+      - "docs/BINER_EXECUTION_STATE.md"
+
+permissions:
+  contents: read
+
+jobs:
+  restore-and-v70-rehearsal:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}
+      ACCOUNT_ID: "67d2069a9ae076d3ce63a9aca629ea8b"
+      DATABASE_ID: "25ca82bc-ff0a-48ef-8a53-71cfa9832485"
+      V70_COMMIT: "431a01a8738d7545fa4ba40d4486e43927562db0"
+    steps:
+      - name: Checkout v70 deployed source
+        uses: actions/checkout@v4
+        with:
+          ref: 431a01a8738d7545fa4ba40d4486e43927562db0
+          path: v70
+
+      - name: Export production D1 snapshot without mutation
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$CLOUDFLARE_API_TOKEN" ]]; then
+            echo "::error::Cloudflare API token is unavailable to this same-repository PR workflow."
+            exit 1
+          fi
+          api="https://api.cloudflare.com/client/v4/accounts/$ACCOUNT_ID/d1/database/$DATABASE_ID/export"
+          headers=(-H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json")
+          start="$(curl --fail --silent --show-error -X POST "$api" "${headers[@]}" --data '{"output_format":"polling","dump_options":{"compatibility":"d1"}}')"
+          echo "$start" | jq -e '.success == true' >/dev/null
+          bookmark="$(echo "$start" | jq -r '.result.at_bookmark')"
+          status="$(echo "$start" | jq -r '.result.status')"
+          latest="$start"
+          for attempt in $(seq 1 45); do
+            [[ "$status" == "complete" || "$status" == "error" ]] && break
+            payload="$(jq -cn --arg bookmark "$bookmark" '{output_format:"polling",current_bookmark:$bookmark}')"
+            latest="$(curl --fail --silent --show-error -X POST "$api" "${headers[@]}" --data "$payload")"
+            echo "$latest" | jq -e '.success == true' >/dev/null
+            status="$(echo "$latest" | jq -r '.result.status')"
+            sleep 2
+          done
+          [[ "$status" == "complete" ]] || { echo "::error::D1 export did not complete: $status"; exit 1; }
+          signed_url="$(echo "$latest" | jq -r '.result.result.signed_url')"
+          [[ -n "$signed_url" && "$signed_url" != "null" ]]
+          echo "::add-mask::$signed_url"
+          curl --fail --silent --show-error --location "$signed_url" -o "$RUNNER_TEMP/biner-d1-export.sql"
+          test -s "$RUNNER_TEMP/biner-d1-export.sql"
+          echo "D1 export downloaded to runner temporary storage."
+
+      - name: Validate restored SQL in isolated SQLite memory
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - "$RUNNER_TEMP/biner-d1-export.sql" <<'PY'
+          import sqlite3, sys
+          sql = open(sys.argv[1], encoding="utf-8").read()
+          db = sqlite3.connect(":memory:")
+          db.executescript(sql)
+          tables = [r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")]
+          migrations = db.execute("SELECT COUNT(*) FROM d1_migrations").fetchone()[0]
+          last = db.execute("SELECT name FROM d1_migrations ORDER BY id DESC LIMIT 1").fetchone()[0]
+          expected = {
+              "users": 4, "sessions": 3, "auth_identities": 3, "wallets": 18,
+              "ledger": 0, "idempotency_requests": 0, "audit_logs": 10,
+              "user_notifications": 0, "deposit_requests": 0,
+              "withdrawal_requests": 0, "positions": 0, "exchange_trades": 0,
+          }
+          actual = {name: db.execute(f'SELECT COUNT(*) FROM "{name}"').fetchone()[0] for name in expected}
+          assert len(tables) == 19, f"table count mismatch: {len(tables)}"
+          assert migrations == 22 and last == "0022_dipay_qris_invoices.sql", (migrations, last)
+          assert actual == expected, (actual, expected)
+          assert db.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+          assert list(db.execute("PRAGMA foreign_key_check")) == []
+          print("RESTORE_IMPORT_PASS: 19 tables, 22 migrations, expected row counts, integrity ok, 0 foreign-key violations")
+          PY
+
+      - name: Install and pack exact v70 source
+        working-directory: v70
+        run: |
+          npm install --no-audit --no-fund
+          npm run source:pack
+          npm run check
+          npm test
+
+      - name: Import current D1 snapshot into local v70 D1 only
+        working-directory: v70
+        run: |
+          npx wrangler d1 execute biner-db --local --yes --file "$RUNNER_TEMP/biner-d1-export.sql"
+
+      - name: Start v70 Worker against imported local D1
+        working-directory: v70
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx wrangler dev --local --ip 127.0.0.1 --port 8787 --log-level error > "$RUNNER_TEMP/biner-v70-wrangler.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/biner-v70.pid"
+          ready=0
+          for attempt in $(seq 1 40); do
+            if curl --silent --fail http://127.0.0.1:8787/api/health > "$RUNNER_TEMP/biner-v70-health.json"; then ready=1; break; fi
+            sleep 2
+          done
+          if [[ "$ready" != "1" ]]; then
+            cat "$RUNNER_TEMP/biner-v70-wrangler.log"
+            exit 1
+          fi
+
+      - name: Verify rollback candidate v70 against the current D1 snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          health="$(cat "$RUNNER_TEMP/biner-v70-health.json")"
+          echo "$health" | jq -e '.ok == true and .database == true and .mode == "KOIN_PREVIEW" and .realExecution == false and .legacyFeatures == "DISABLED"' >/dev/null
+          config="$(curl --silent --show-error --fail http://127.0.0.1:8787/api/config)"
+          echo "$config" | jq -e '.mode == "KOIN_PREVIEW" and .koin.initialProvisioning == 0 and .rounds.enabled == false and .adminWinrate.global == "NOT_CONFIGURED" and .adminWinrate.perUser == "NOT_CONFIGURED"' >/dev/null
+          for path in "/" "/privacy" "/terms"; do
+            code="$(curl --silent --output /dev/null --write-out '%{http_code}' "http://127.0.0.1:8787$path")"
+            [[ "$code" == "200" ]] || { echo "::error::v70 public route $path returned $code"; exit 1; }
+          done
+          for path in "/api/wallet" "/api/transactions" "/api/trading/positions" "/api/admin/overview"; do
+            code="$(curl --silent --output "$RUNNER_TEMP/legacy-response.json" --write-out '%{http_code}' "http://127.0.0.1:8787$path")"
+            [[ "$code" == "410" ]] || { echo "::error::v70 retired route $path returned $code"; exit 1; }
+            jq -e '.error.code == "LEGACY_FEATURE_DISABLED"' "$RUNNER_TEMP/legacy-response.json" >/dev/null
+          done
+          echo "V70_LOCAL_ROLLBACK_REHEARSAL_PASS: current D1 snapshot imported; health/config/public routes pass; legacy API boundary remains fail-closed."
+
+      - name: Stop local v70 Worker
+        if: always()
+        shell: bash
+        run: |
+          if [[ -f "$RUNNER_TEMP/biner-v70.pid" ]]; then
+            kill "$(cat "$RUNNER_TEMP/biner-v70.pid")" 2>/dev/null || true
+          fi
