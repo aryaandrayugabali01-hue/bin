@@ -574,8 +574,6 @@ async function issueLoginChallenge(env, accountKey, request) {
   const challengeKey = 'login-challenge:account:' + accountHash + ':' + id + ':' + nonce;
   const now = Math.floor(Date.now() / 1000);
   await env.DB.prepare("DELETE FROM auth_attempts WHERE key LIKE 'login-challenge:account:%' AND blocked_until<=?").bind(now).run();
-  await env.DB.prepare('DELETE FROM auth_attempts WHERE key LIKE ?')
-    .bind('login-challenge:account:' + accountHash + ':%').run();
   await env.DB.prepare('INSERT INTO auth_attempts(key,attempts,window_started_at,blocked_until) VALUES(?,1,?,?)')
     .bind(challengeKey, now, now + LOGIN_CHALLENGE_TTL_SECONDS).run();
   return json({
