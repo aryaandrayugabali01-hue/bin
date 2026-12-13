@@ -40,7 +40,8 @@ class FakeD1 {
 
   async all(sql, args = []) {
     if (sql.includes('INSERT INTO auth_attempts') && sql.includes('RETURNING key')) {
-      const [now, ...keys] = args;
+      const [now, key1, key2] = args;
+      const keys = [key1, key2];
       const currentRows = keys.map(key => this.authAttempts.get(key));
       const denied = currentRows.some(row => {
         if (!row) return false;
