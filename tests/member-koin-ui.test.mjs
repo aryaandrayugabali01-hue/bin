@@ -148,3 +148,16 @@ test('Member notifications exclude legacy financial notifications and retain Ron
   assert.match(fn,/const isSystem=\/sistem\|system\|keamanan\|security\|password\|verifikasi\//);
   assert.match(fn,/return filter==='round'\?isRound:filter==='system'\?isSystem:\(isRound\|\|isSystem\)/);
 });
+
+test('Koin Member account settings remains reachable without highlighting a primary tab', () => {
+  const routes=blockBetween(ui,'const KOIN_MEMBER_ALLOWED_ROUTES','function memberNavigate(');
+  assert.match(routes, /'account-settings'/);
+  const navigate=blockBetween(ui,'function memberNavigate(','function memberBack(');
+  assert.match(navigate, /const route=isKoinMember&&requested==='trade'\?'arena':requested/);
+  const navTarget=blockBetween(ui,'function memberNavTarget(','function memberKoinHeader(');
+  assert.match(navTarget, /if\(route==='account-settings'\)return ''/);
+  const settings=blockBetween(ui,'function accountSettingsView(){','function profileView(){');
+  assert.match(settings, /id="profile-form"/);
+  assert.match(settings, /id="password-form"/);
+  assert.match(ui, /'account-settings':accountSettingsView/);
+});
