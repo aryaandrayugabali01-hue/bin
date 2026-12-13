@@ -117,7 +117,7 @@ test('Owner bootstrap recovers a lost Set-Cookie response on local D1 without ch
   const secondToken = randomBytes(32).toString('hex');
   const memberLoginPassword = 'LocalD1-Recovery!2026';
   const memberSalt = randomBytes(16);
-  const memberPasswordHash = ['pbkdf2', '100000', memberSalt.toString('base64'), pbkdf2Sync(memberLoginPassword, memberSalt, 100000, 32, 'sha256').toString('base64')].join('
+  const memberPasswordHash = ['pbkdf2', '100000', memberSalt.toString('base64'), pbkdf2Sync(memberLoginPassword, memberSalt, 100000, 32, 'sha256').toString('base64')].join(String.fromCharCode(36));
   const expiresAt = new Date(Date.now() + 60 * 60 * 1000).toISOString();
   const port = await availablePort();
   const baseUrl = `http://127.0.0.1:${port}`;
