@@ -22,6 +22,7 @@ class FakeD1 {
     this.sessions = [];
     this.audit = [];
     this.authAttempts = new Map();
+    this.ownerGuardId = null;
   }
 
   prepare(sql) {
@@ -39,6 +40,7 @@ class FakeD1 {
 
   async all(sql) {
     if (sql.includes('FROM invite_codes')) return { results: this.invites.map(({ id, is_active, use_count, created_at, last_used_at }) => ({ id, is_active, use_count, created_at, last_used_at })) };
+    if (sql.includes(\"FROM users WHERE role='owner'\")) return { results: this.users.filter(row => row.role === 'owner').slice(0, 2).map(({ id, email, display_name, role, status }) => ({ id, email, display_name, role, status })) };
     return { results: [] };
   }
 
@@ -46,6 +48,9 @@ class FakeD1 {
     if (sql.includes('SELECT is_paused FROM system_control')) return { is_paused: 0 };
     if (sql.includes('SELECT blocked_until FROM auth_attempts')) {
       return { blocked_until: this.authAttempts.get(args[0])?.blocked_until || 0 };
+    }
+    if (sql.includes('SELECT owner_user_id FROM owner_guard WHERE singleton_id=1')) {
+      return this.ownerGuardId ? { owner_user_id: this.ownerGuardId } : null;
     }
     if (sql.includes('SELECT code_hash FROM invite_codes')) {
       const issued = this.invites.find(row => row.code_hash === args[0]);
@@ -153,6 +158,21 @@ class FakeD1 {
       } else if (sql.startsWith('INSERT INTO ledger')) {
         this.ledger.push(args);
         lastChanges = 1;
+      } else if (sql.startsWith(\"INSERT INTO users(id,email,display_name,password_hash,role,status) SELECT\")) {
+        const [id,email,displayName] = args;
+        const hasOwner = this.users.some(row => row.role === 'owner');
+        const emailExists = this.users.some(row => row.email === email);
+        if (!hasOwner && !emailExists) {
+          this.users.push({ id,email,display_name:displayName,password_hash:'control-secret-only',role:'owner',status:'ACTIVE',phone:null,created_at:new Date().toISOString() });
+          lastChanges = 1;
+        } else lastChanges = 0;
+      } else if (sql.startsWith('INSERT INTO owner_guard(singleton_id,owner_user_id)')) {
+        const [ownerId, expectedId] = args;
+        const owners = this.users.filter(row => row.role === 'owner');
+        if (!this.ownerGuardId && owners.length === 1 && owners[0].id === ownerId && ownerId === expectedId && owners[0].status === 'ACTIVE') {
+          this.ownerGuardId = ownerId;
+          lastChanges = 1;
+        } else lastChanges = 0;
       } else if (sql.startsWith('INSERT INTO audit_logs')) {
         this.audit.push(args);
         lastChanges = 1;
