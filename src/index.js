@@ -597,7 +597,7 @@ async function routeApi(request, env, ctx) {
     const email = String(body.email || '').trim().toLowerCase();
     const password = String(body.password || '');
     const displayName = String(body.displayName || '').trim().slice(0, 120) || phone;
-    const registrationIdentity = email || phone || registrationIp;
+    const registrationIdentity = phone || email || registrationIp;
     const registrationLimiterKeys = [
       ('register:ip:' + registrationIp).slice(0, 220),
       ('register:account:' + registrationIdentity.toLowerCase()).slice(0, 220)
@@ -643,7 +643,12 @@ async function routeApi(request, env, ctx) {
     const phone = normalizePhone(body.phone || (email ? '' : identifier));
     const password = String(body.password || '');
     const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
-    const loginIdentity = email || phone || ip;
+    const user = email
+      ? await env.DB.prepare('SELECT id,email,phone,display_name,password_hash,role,status FROM users WHERE lower(email)=? LIMIT 1').bind(email).first()
+      : phone
+        ? await env.DB.prepare('SELECT id,email,phone,display_name,password_hash,role,status FROM users WHERE phone=? LIMIT 1').bind(phone).first()
+        : null;
+    const loginIdentity = user?.id || email || phone || ip;
     const loginLimiterKeys = [
       ('login:ip:' + ip).slice(0, 220),
       ('login:account:' + loginIdentity.toLowerCase()).slice(0, 220)
@@ -651,11 +656,6 @@ async function routeApi(request, env, ctx) {
     if (!await admitDualRateLimitAttempt(env, loginLimiterKeys)) {
       return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
     }
-    const user = email
-      ? await env.DB.prepare('SELECT id,email,phone,display_name,password_hash,role,status FROM users WHERE lower(email)=? LIMIT 1').bind(email).first()
-      : phone
-        ? await env.DB.prepare('SELECT id,email,phone,display_name,password_hash,role,status FROM users WHERE phone=? LIMIT 1').bind(phone).first()
-        : null;
     const verified = Boolean(user && await verifyPassword(password, user.password_hash));
     if (verified) {
       for (const limiterKey of loginLimiterKeys) await rateLimitAuth(env, limiterKey, true);
