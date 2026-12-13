@@ -169,3 +169,27 @@ For schema work, verify the local D1 schema and migration history first. Remote 
 - Overall Gate 0 remains **NOT GO**: Koin ledger, Admin manual credit persistence, reservation/recovery, outcome engine, and persisted Admin Winrate Global/Per User are not implemented/verified.
 
 **Next exact action:** map and remove unreachable legacy backend handlers/helpers and non-active UI/template fragments in a separate review branch; preserve active market snapshot, public pages, Google OAuth, Member/Admin/Owner controls, D1 history, and all production data; rerun the complete suite before deploying the source-pruned build.
+
+
+## 12. Gate 0 continuation — 2026-12-14
+
+**Audit branch base:** `109877939349191b5951fd765bf57c581642762e` on `main`  
+**Current production Worker:** `biner`, version `86341029-5724-49d2-8f1d-5a91d4e4109b`, deployment `d8e65006-b952-4e01-b5fa-4ec8c6176d65`, 100% traffic.  
+**Latest main CI:** run `49041397913`, validation and deployment jobs succeeded; `npm run source:pack`, `npm run check`, and `npm test` succeeded; test summary 284 passed, 0 failed.
+
+### Verified progress since the earlier checkpoint
+
+- Commit `431a01a8738d7545fa4ba40d4486e43927562db0` physically removed retired backend handlers/helpers and adjusted route regression tests.
+- Commit `109877939349191b5951fd765bf57c581642762e` removed retired MOU/finance UI polling and aligned UI regression.
+- The active runtime still preserves auth, Google OAuth, Member profile, notification, Admin Member management/audit, Owner Admin/system/audit, and public landing/privacy/terms.
+- D1 live read-only inspection found 19 tables and 22 applied migrations. Existing generic `wallets` and `ledger` tables are retained but their historical integer-unit semantics are not accepted as the new Koin contract without further verification.
+- `/api/config` remains `KOIN_PREVIEW`; engine and Admin Winrate remain `NOT_CONFIGURED`; round start remains disabled. This is an explicit blocker, not a UI defect to hide.
+- Product amendments are captured in `docs/BINER_PELENGKAP_KONVERSI_KOIN_DAN_TOPUP_ADMIN_MANUAL.md`; technical baseline and route/data dependency evidence are captured in `docs/GATE0_AUDIT_2026-12-14.md`.
+
+### Production safety boundary
+
+All Cloudflare and D1 checks in this work unit were read-only. No remote migration, SQL row write/deletion, balance adjustment, secret change, Worker source change, or production data mutation was made. The latest deployed Worker was verified through Cloudflare control-plane; a direct external browser/HTTP probe was not performed.
+
+### Gate verdict and next exact action
+
+Gate 0 remains **NOT GO** for Koin backend and production schema rollout. The next work unit is to implement and test the first authoritative Koin ledger/manual Admin credit migration and service on local D1, including replay, failure, audit, and account-isolation invariants. Then proceed to reservation/recovery, round outcome, and persisted Admin Winrate. No remote D1 migration is part of that local implementation step.
