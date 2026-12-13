@@ -41,9 +41,9 @@ test('auth, market, Member Admin, Owner and health APIs remain active', () => {
 });
 
 test('Owner bootstrap provisioning generator uses a cryptographic 256-bit source', () => {
-  assert.match(bootstrapGenerator, /randomBytes\\(32\\)\\.toString\\('hex'\\)/);
-  assert.doesNotMatch(bootstrapGenerator, /Math\\.random/);
-  assert.match(worker, /Math\\.max\\(\\.\\.\\.deltaCounts\\.values\\(\\)\\) >= 24/);
+  assert.ok(bootstrapGenerator.includes("randomBytes(32).toString('hex')"));
+  assert.equal(bootstrapGenerator.includes('Math.random'), false);
+  assert.ok(worker.includes('Math.max(...deltaCounts.values()) >= 24'));
 });
 
 test('User registration does not create an unrequested initial balance', () => {
