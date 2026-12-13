@@ -69,6 +69,17 @@ class FakeD1 {
     return { results: [] };
   }
   async first(sql, args) {
+    if (sql.includes('INSERT INTO auth_attempts') && sql.includes('RETURNING key')) {
+      const [key, rawNow] = args;
+      const now = Number(rawNow);
+      const previous = this.authAttempts.get(key);
+      if (previous && Number(previous.blocked_until || 0) > now) return null;
+      const reset = !previous || now - Number(previous.window_started_at || 0) > 900;
+      const attempts = reset ? 1 : previous.attempts + 1;
+      const delay = reset ? 1 : attempts >= 7 ? 60 : Math.pow(2, attempts - 1);
+      this.authAttempts.set(key, { attempts, window_started_at: reset ? now : previous.window_started_at, blocked_until: now + delay });
+      return { key };
+    }
     if (sql.includes('SELECT is_paused FROM system_control')) return { is_paused: 0 };
     if (sql.includes('SELECT blocked_until FROM auth_attempts')) {
       return { blocked_until: this.authAttempts.get(args[0])?.blocked_until || 0 };
@@ -392,4 +403,33 @@ test('Admin invitation API is locked to the two-code whitelist and cannot issue 
   const ownerCookieAsAdmin = 'biner_admin_session=' + ownerToken;
   const forbidden = await app.fetch(request('/api/admin/invites', {}, { Cookie:ownerCookieAsAdmin }), env, {});
   assert.equal(forbidden.status, 403);
+});
+
+
+test('Member account backoff blocks distributed password verification before reading the stored hash', async () => {
+  const DB = new FakeD1();
+  const now = Math.floor(Date.now() / 1000);
+  const user = { id:'member-backoff-target', email:'backoff-target@example.test', phone:'081234567890', display_name:'Synthetic Target', role:'user', status:'ACTIVE', created_at:new Date().toISOString() };
+  Object.defineProperty(user, 'password_hash', { get() { throw new Error('password hash must not be read while account backoff is active'); } });
+  DB.users.push(user);
+  DB.authAttempts.set('login:account:' + user.id, { attempts:7, window_started_at:now-5, blocked_until:now+30 });
+  const response = await app.fetch(request('/api/auth/login', { identifier:user.phone, password:'CorrectPassword!2026' }, { 'CF-Connecting-IP':'203.0.113.77' }), { DB }, {});
+  assert.equal(response.status, 429);
+  assert.equal((await response.json()).error.code, 'RATE_LIMITED');
+  assert.equal(DB.authAttempts.get('login:account:' + user.id).attempts, 7);
+});
+
+test('Member with correct credentials can log in from another IP after the short account backoff expires', async () => {
+  const DB = new FakeD1();
+  const env = { DB };
+  const password = 'BinerRecovery!2026';
+  const registration = await app.fetch(request('/api/auth/register', { phone:'081234567891', email:'recovery@example.test', password, displayName:'Synthetic Recovery' }), env, {});
+  assert.equal(registration.status, 201);
+  const user = DB.users[0];
+  const accountKey = 'login:account:' + user.id;
+  const now = Math.floor(Date.now() / 1000);
+  DB.authAttempts.set(accountKey, { attempts:6, window_started_at:now-120, blocked_until:now-1 });
+  const login = await app.fetch(request('/api/auth/login', { identifier:user.phone, password }, { 'CF-Connecting-IP':'203.0.113.78' }), env, {});
+  assert.equal(login.status, 200, await login.clone().text());
+  assert.equal(DB.authAttempts.has(accountKey), false);
 });

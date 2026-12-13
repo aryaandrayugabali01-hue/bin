@@ -323,18 +323,22 @@ function constantTimeEqual(left, right) {
   for (let i = 0; i < size; i++) mismatch |= (a[i] || 0) ^ (b[i] || 0);
   return mismatch === 0;
 }
-function isStrongBootstrapKey(value) {
+function isValidBootstrapKeyFormat(value) {
+  // This rejects malformed and obviously structured values; it cannot prove entropy.
+  // Production provisioning must use a cryptographically secure random generator.
   if (typeof value !== 'string' || !/^[a-f0-9]{64}$/i.test(value)) return false;
-  const normalized = value.toLowerCase();
-  const bytePairs = normalized.match(/../g) || [];
-  if (new Set(bytePairs).size < 24) return false;
-  const counts = new Map();
-  for (const character of normalized) counts.set(character, (counts.get(character) || 0) + 1);
-  const entropy = [...counts.values()].reduce((total, count) => {
-    const probability = count / normalized.length;
-    return total - probability * Math.log2(probability);
-  }, 0);
-  return entropy >= 3.5;
+  const bytes = (value.match(/../g) || []).map(pair => Number.parseInt(pair, 16));
+  if (bytes.length !== 32 || new Set(bytes).size < 24) return false;
+  const deltaCounts = new Map();
+  for (let index = 1; index < bytes.length; index += 1) {
+    const delta = (bytes[index] - bytes[index - 1] + 256) % 256;
+    deltaCounts.set(delta, (deltaCounts.get(delta) || 0) + 1);
+  }
+  if (Math.max(...deltaCounts.values()) >= 24) return false;
+  for (let blockSize = 1; blockSize <= 16; blockSize += 1) {
+    if (bytes.every((byte, index) => byte === bytes[index % blockSize])) return false;
+  }
+  return true;
 }
 function ownerSingletonConflict() {
   return Object.assign(new Error('Konfigurasi Owner tidak konsisten. Pastikan hanya satu akun Owner aktif dan owner_guard menunjuk akun yang sama.'), {
@@ -444,16 +448,14 @@ async function controlLogin(request, env, role) {
   if (!await admitDualRateLimitAttempt(env, [ipLimiterKey])) {
     return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
   }
+  if (!await admitAccountPasswordAttempt(env, accountLimiterKey)) {
+    return fail('Percobaan login akun ini terlalu rapat. Tunggu sebentar lalu coba kembali.', 429, 'RATE_LIMITED');
+  }
   if (!matched && managed && managed.status === 'ACTIVE' && await verifyPassword(password, managed.password_hash)) {
     account = managed;
     matched = true;
   }
-  if (!matched) {
-    if (!await admitDualRateLimitAttempt(env, [accountLimiterKey])) {
-      return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
-    }
-    return fail('Username atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
-  }
+  if (!matched) return fail('Username atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
   await clearAuthRateLimit(env, ipLimiterKey);
   await clearAuthRateLimit(env, accountLimiterKey);
   if (!account) {
@@ -522,6 +524,31 @@ async function admitDualRateLimitAttempt(env, keys) {
   `).bind(now, ...keys, ...keys, now, now).all();
   const admitted = new Set((result.results || []).map(row => row.key));
   return keys.every(key => admitted.has(key));
+}
+
+async function admitAccountPasswordAttempt(env, key) {
+  if (typeof key !== 'string' || !key) throw new Error('Account password attempt requires a stable key.');
+  const now = Math.floor(Date.now() / 1000);
+  const admitted = await env.DB.prepare(`
+    INSERT INTO auth_attempts(key,attempts,window_started_at,blocked_until)
+    VALUES(?,1,?,?)
+    ON CONFLICT(key) DO UPDATE SET
+      attempts=CASE WHEN excluded.window_started_at-auth_attempts.window_started_at > 900 THEN 1 ELSE auth_attempts.attempts+1 END,
+      window_started_at=CASE WHEN excluded.window_started_at-auth_attempts.window_started_at > 900 THEN excluded.window_started_at ELSE auth_attempts.window_started_at END,
+      blocked_until=excluded.window_started_at + CASE
+        WHEN excluded.window_started_at-auth_attempts.window_started_at > 900 THEN 1
+        WHEN auth_attempts.attempts+1 >= 7 THEN 60
+        WHEN auth_attempts.attempts+1 = 6 THEN 32
+        WHEN auth_attempts.attempts+1 = 5 THEN 16
+        WHEN auth_attempts.attempts+1 = 4 THEN 8
+        WHEN auth_attempts.attempts+1 = 3 THEN 4
+        WHEN auth_attempts.attempts+1 = 2 THEN 2
+        ELSE 1
+      END
+    WHERE auth_attempts.blocked_until <= excluded.window_started_at
+    RETURNING key
+  `).bind(key, now, now + 1).first();
+  return Boolean(admitted?.key);
 }
 
 const DIPAY_BASE_URL = 'https://www.dipayuk.com/api';
@@ -661,11 +688,11 @@ async function routeApi(request, env, ctx) {
     if (!await admitDualRateLimitAttempt(env, [loginIpLimiterKey])) {
       return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
     }
+    if (!await admitAccountPasswordAttempt(env, loginAccountLimiterKey)) {
+      return fail('Percobaan login akun ini terlalu rapat. Tunggu sebentar lalu coba kembali.', 429, 'RATE_LIMITED');
+    }
     const verified = Boolean(user && await verifyPassword(password, user.password_hash));
     if (!verified || !user || user.status !== 'ACTIVE') {
-      if (!await admitDualRateLimitAttempt(env, [loginAccountLimiterKey])) {
-        return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
-      }
       return fail('Email/nomor WhatsApp atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
     }
     await clearAuthRateLimit(env, loginIpLimiterKey);
@@ -774,7 +801,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
     if (env.OWNER_USERNAME && env.OWNER_PASSWORD) return fail('Gunakan halaman login Owner terpisah.', 403, 'OWNER_LOGIN_SEPARATE');
     if (!['user', 'owner'].includes(user.role)) return fail('Hanya akun Member yang dapat diinisialisasi sebagai Owner utama.', 403, 'OWNER_BOOTSTRAP_ROLE_FORBIDDEN');
     if (paused && user.role !== 'owner') return fail('Inisialisasi Owner baru tidak tersedia ketika sistem dijeda.', 503, 'SYSTEM_PAUSED');
-    if (!isStrongBootstrapKey(env.BINER_BOOTSTRAP_KEY)) {
+    if (!isValidBootstrapKeyFormat(env.BINER_BOOTSTRAP_KEY)) {
       return fail('Kunci bootstrap Owner belum memenuhi format keamanan 256-bit. Konfigurasikan 32 byte acak dalam 64 karakter hexadecimal.', 503, 'BOOTSTRAP_KEY_CONFIGURATION_INVALID');
     }
     const bootstrapIp = request.headers.get('CF-Connecting-IP') || 'unknown';

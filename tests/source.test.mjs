@@ -72,7 +72,8 @@ test('registration rate limit and market UI avoid claiming a live OHLC chart', (
   assert.match(worker, /'register:account:'/);
   assert.match(worker, /'register:email:'/);
   assert.match(worker, /admitDualRateLimitAttempt/);
-  assert.match(worker, /function isStrongBootstrapKey/);
+  assert.match(worker, /function isValidBootstrapKeyFormat/);
+  assert.match(worker, /async function admitAccountPasswordAttempt/);
   assert.doesNotMatch(worker, /owner-bootstrap:shared:v1/);
   assert.doesNotMatch(worker, /authBlocked\(/);
   assert.doesNotMatch(worker, /rateLimitAuth\(/);
