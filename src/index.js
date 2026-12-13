@@ -586,8 +586,11 @@ async function routeApi(request, env, ctx) {
     const registrationIdentity = phone || email || registrationIp;
     const registrationLimiterKeys = [
       ('register:ip:' + registrationIp).slice(0, 220),
-      ('register:account:' + registrationIdentity.toLowerCase()).slice(0, 220)
+      ('register:account:' + registrationIdentity.toLowerCase()).slice(0, 220),
+      ...(phone && email ? [('register:email:' + email).slice(0, 220)] : [])
     ];
+    // Keep both supplied account identifiers in the same atomic budget. A caller
+    // must not reset the email budget by changing phone numbers across IPs.
     if (!await admitDualRateLimitAttempt(env, registrationLimiterKeys)) {
       return fail('Terlalu banyak percobaan registrasi. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
     }
