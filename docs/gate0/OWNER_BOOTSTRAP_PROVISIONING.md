@@ -24,13 +24,16 @@ The command uses Node.js `crypto.randomBytes(32)` and emits exactly 32 random by
 
 The Worker validates 64-hex format and rejects obvious low-diversity, repeated-block, and near-constant-delta sequences. These checks are only a guard against malformed or conspicuously structured values; they cannot mathematically prove that a supplied secret was generated randomly. Cryptographic strength comes from the documented CSPRNG provisioning procedure.
 
-## Recovery and throttling
+## Login abuse controls and remaining risk
 
-Member and control login gate password verification on an account-scoped short exponential backoff before reading the stored password hash. The delay rises from 1 second to a maximum of 60 seconds and resets after a 15-minute idle window. This is a verification backoff, not a 15-minute account lockout. IP throttling remains separate. A correct credential can authenticate after the account cooldown expires, including from another source IP.
+- Source-IP throttling is checked before password verification.
+- The account failure budget is incremented only after a credential check fails. A correct password is verified even when another source IP has exhausted that account's failure budget, then clears the account counter. This prevents attacker-controlled account lockout.
+- The account counter returns 429 for further invalid credentials after eight failures in the active 15-minute window. It is a failure-recording control, not a pre-hash gate.
+- **Remaining security gap:** distributed source IPs can still cause repeated PBKDF2 verification because the account counter is deliberately not allowed to reject a potentially valid password before verification. A step-up challenge or MFA path would be required to gate expensive verification without creating a cross-IP account lockout. No such challenge is currently evidenced in the active auth UI; this P2 remains open for independent security review.
 
 ## Acceptance evidence
 
-- Runtime tests reject the known sequential 64-hex sample.
-- Runtime tests verify a blocked account cooldown prevents password-hash access.
-- Local-D1 integration verifies a correct synthetic Member can log in from another IP after cooldown expiry.
+- Runtime tests verify invalid credentials increment the stable account counter after verification.
+- Runtime and local-D1 tests verify valid Member and Owner credentials bypass an active account failure budget from another source IP.
+- Local-D1 bootstrap recovery uses an isolated persistence directory; immutable audit rows are not deleted during cleanup.
 - Exact-head CI and explicit security re-review must pass before this candidate can be considered for merge.
