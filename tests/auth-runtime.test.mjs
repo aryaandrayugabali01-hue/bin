@@ -507,6 +507,17 @@ test('Member login uses a one-time proof-of-work step-up before retrying a block
   assert.equal(challengeBody.challenge.difficulty, 20);
   assert.equal(DB.sessions.length, 1, 'no session is created before the challenge is solved');
 
+  const parallelChallengeResponse = await app.fetch(request('/api/auth/login', {
+    identifier: user.phone, password
+  }, { 'CF-Connecting-IP': '203.0.113.79' }), env, {});
+  assert.equal(parallelChallengeResponse.status, 429);
+  const parallelChallengeBody = await parallelChallengeResponse.json();
+  assert.equal(parallelChallengeBody.error.code, 'LOGIN_CHALLENGE_REQUIRED');
+  assert.notEqual(parallelChallengeBody.challenge.id, challengeBody.challenge.id);
+  assert.ok([...DB.authAttempts.keys()].some(key => key.includes(':' + challengeBody.challenge.id + ':')));
+  assert.ok([...DB.authAttempts.keys()].some(key => key.includes(':' + parallelChallengeBody.challenge.id + ':')),
+    'a challenge issued from another IP must not invalidate the first active proof');
+
   const solution = solveLoginProof(challengeBody.challenge);
   const login = await app.fetch(request('/api/auth/login', {
     identifier: user.phone,
