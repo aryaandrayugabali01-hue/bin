@@ -10,7 +10,7 @@ const MEMBER_TOKEN = 'isolated-member-session-token';
 const hash = (value) => createHash('sha256').update(value).digest('base64');
 
 class BootstrapD1 {
-  constructor({ role = 'user', ownerId = null, failOn = null } = {}) {
+  constructor({ role = 'user', ownerId = null, failOn = null, isPaused = 0 } = {}) {
     this.user = {
       id: 'member-a',
       email: 'member-a@example.test',
@@ -22,6 +22,8 @@ class BootstrapD1 {
     };
     this.ownerId = ownerId;
     this.failOn = failOn;
+    this.isPaused = Number(isPaused);
+    this.authAttempts = new Map();
     this.lastChanges = 0;
     this.sessions = [{
       token_hash: hash(MEMBER_TOKEN),
@@ -43,7 +45,11 @@ class BootstrapD1 {
   }
 
   async first(sql, args) {
-    if (sql.includes('SELECT is_paused FROM system_control')) return { is_paused: 0 };
+    if (sql.includes('SELECT is_paused FROM system_control')) return { is_paused: this.isPaused };
+    if (sql.includes('SELECT blocked_until FROM auth_attempts WHERE key=?')) {
+      const row = this.authAttempts.get(args[0]);
+      return row ? { blocked_until: row.blocked_until } : null;
+    }
     if (sql.includes('FROM sessions s JOIN users u')) {
       const [tokenHash, now] = args;
       const session = this.sessions.find(row => row.token_hash === tokenHash && row.expires_at > now);
@@ -74,7 +80,8 @@ class BootstrapD1 {
       ownerId: this.ownerId,
       sessions: this.sessions.map(row => ({ ...row })),
       audit: this.audit.map(row => [...row]),
-      lastChanges: this.lastChanges
+      lastChanges: this.lastChanges,
+      authAttempts: new Map([...this.authAttempts].map(([key, row]) => [key, { ...row }]))
     };
     try {
       const results = [];
@@ -86,6 +93,7 @@ class BootstrapD1 {
       this.sessions = snapshot.sessions;
       this.audit = snapshot.audit;
       this.lastChanges = snapshot.lastChanges;
+      this.authAttempts = snapshot.authAttempts;
       throw error;
     }
   }
@@ -95,7 +103,21 @@ class BootstrapD1 {
     if (this.failOn === 'session' && sql.includes('INSERT INTO sessions')) throw new Error('Simulated Owner session insert failure');
 
     let changes = 0;
-    if (sql.includes('INSERT INTO owner_guard')) {
+    if (sql.includes('DELETE FROM auth_attempts WHERE key=?')) {
+      changes = this.authAttempts.delete(args[0]) ? 1 : 0;
+    } else if (sql.includes('INSERT INTO auth_attempts(key,attempts,window_started_at,blocked_until)')) {
+      const [key, rawNow] = args;
+      const now = Number(rawNow);
+      const previous = this.authAttempts.get(key);
+      const reset = !previous || now - previous.window_started_at > 900;
+      const attempts = reset ? 1 : previous.attempts + 1;
+      this.authAttempts.set(key, {
+        attempts,
+        window_started_at: reset ? now : previous.window_started_at,
+        blocked_until: attempts >= 8 ? now + 900 : Number(previous?.blocked_until || 0)
+      });
+      changes = 1;
+    } else if (sql.includes('INSERT INTO owner_guard')) {
       if (!this.ownerId) {
         this.ownerId = args[0];
         changes = 1;
@@ -161,6 +183,7 @@ test('bootstrap accepts an authenticated Member session, promotes once, and retu
   assert.equal(DB.user.role, 'owner');
   assert.equal(DB.ownerId, DB.user.id);
   assert.equal(DB.audit.length, 1);
+  assert.equal(DB.authAttempts.size, 0);
   assert.match(response.headers.get('Set-Cookie') || '', /^biner_owner_session=.*HttpOnly; Secure; SameSite=Strict/);
 
   const ownerCookie = response.headers.get('Set-Cookie').split(';')[0];
@@ -225,6 +248,60 @@ test('Owner bootstrap recovery still requires the bootstrap key', async () => {
   assert.equal((await response.json()).error.code, 'INVALID_BOOTSTRAP_KEY');
   assert.equal(DB.sessions.length, 1);
   assert.equal(DB.audit.length, 0);
+});
+
+test('Owner bootstrap recovery remains available while paused but new promotion is blocked', async () => {
+  const ownerDb = new BootstrapD1({ role: 'owner', ownerId: 'member-a', isPaused: 1 });
+  const ownerResponse = await app.fetch(
+    request('/api/owner/bootstrap', { bootstrapKey: BOOTSTRAP_KEY }, 'biner_session=' + MEMBER_TOKEN),
+    { DB: ownerDb, BINER_BOOTSTRAP_KEY: BOOTSTRAP_KEY },
+    {}
+  );
+  assert.equal(ownerResponse.status, 200);
+  assert.equal(ownerDb.user.role, 'owner');
+  assert.equal(ownerDb.ownerId, 'member-a');
+  assert.equal(ownerDb.sessions.length, 2);
+  assert.equal(ownerDb.audit.length, 1);
+
+  const memberDb = new BootstrapD1({ isPaused: 1 });
+  const memberResponse = await app.fetch(
+    request('/api/owner/bootstrap', { bootstrapKey: BOOTSTRAP_KEY }, 'biner_session=' + MEMBER_TOKEN),
+    { DB: memberDb, BINER_BOOTSTRAP_KEY: BOOTSTRAP_KEY },
+    {}
+  );
+  assert.equal(memberResponse.status, 503);
+  assert.equal((await memberResponse.json()).error.code, 'SYSTEM_PAUSED');
+  assert.equal(memberDb.user.role, 'user');
+  assert.equal(memberDb.ownerId, null);
+  assert.equal(memberDb.sessions.length, 1);
+  assert.equal(memberDb.authAttempts.size, 0);
+});
+
+test('Owner bootstrap records failed key attempts and blocks subsequent guesses by IP and account', async () => {
+  const DB = new BootstrapD1();
+  const env = { DB, BINER_BOOTSTRAP_KEY: BOOTSTRAP_KEY };
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const response = await app.fetch(
+      request('/api/owner/bootstrap', { bootstrapKey: 'incorrect-bootstrap-key-with-sufficient-length' }, 'biner_session=' + MEMBER_TOKEN),
+      env,
+      {}
+    );
+    assert.equal(response.status, 403);
+    assert.equal((await response.json()).error.code, 'INVALID_BOOTSTRAP_KEY');
+  }
+
+  const blocked = await app.fetch(
+    request('/api/owner/bootstrap', { bootstrapKey: BOOTSTRAP_KEY }, 'biner_session=' + MEMBER_TOKEN),
+    env,
+    {}
+  );
+  assert.equal(blocked.status, 429);
+  assert.equal((await blocked.json()).error.code, 'RATE_LIMITED');
+  assert.equal(DB.user.role, 'user');
+  assert.equal(DB.ownerId, null);
+  assert.equal(DB.sessions.length, 1);
+  assert.equal(DB.audit.length, 0);
+  assert.equal(DB.authAttempts.size, 2);
 });
 
 test('bootstrap recovers a guard already reserved for the same Member after an interrupted legacy attempt', async () => {
