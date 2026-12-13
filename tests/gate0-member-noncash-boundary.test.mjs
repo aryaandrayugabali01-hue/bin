@@ -61,13 +61,14 @@ const blockedRoutes = [
   ['GET', '/api/transactions'],
   ['GET', '/api/trading/positions'],
   ['GET', '/api/dipay/invoices/00000000-0000-4000-8000-000000000001/status'],
+  ['POST', '/api/dipay/callback'],
   ['POST', '/api/dipay/invoices'],
   ['POST', '/api/deposits'],
   ['POST', '/api/withdrawals'],
   ['POST', '/api/exchange'],
   ['POST', '/api/trading/open'],
   ['POST', '/api/trade/open'],
-  ['POST', '/api/trading/positions/synthetic-position/close']
+  ['POST', '/api/trading/positions/00000000-0000-4000-8000-000000000002/close']
 ];
 
 test('Member sessions cannot read legacy wallet, transaction, position or QRIS invoice data', async () => {
