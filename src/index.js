@@ -693,15 +693,11 @@ async function routeApi(request, env, ctx) {
     const email = String(body.email || '').trim().toLowerCase();
     const password = String(body.password || '');
     const displayName = String(body.displayName || '').trim().slice(0, 120) || phone;
-    const registrationIdentity = phone || email || registrationIp;
-    const registrationLimiterKeys = [
-      ('register:ip:' + registrationIp).slice(0, 220),
-      ('register:account:' + registrationIdentity.toLowerCase()).slice(0, 220),
-      ...(phone && email ? [('register:email:' + email).slice(0, 220)] : [])
-    ];
-    // Keep both supplied account identifiers in the same atomic budget. A caller
-    // must not reset the email budget by changing phone numbers across IPs.
-    if (!await admitDualRateLimitAttempt(env, registrationLimiterKeys)) {
+    // Registration identifiers are not verified yet. Rate-limit this route by
+    // source IP only so a third party cannot lock an unverified phone/email
+    // across IPs before the legitimate owner can complete registration.
+    const registrationLimiterKey = ('register:ip:' + registrationIp).slice(0, 220);
+    if (!await admitDualRateLimitAttempt(env, [registrationLimiterKey])) {
       return fail('Terlalu banyak percobaan registrasi. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
     }
     if (!/^0[0-9]{9,15}$/.test(phone)) return fail('Format nomor WhatsApp tidak valid. Gunakan nomor aktif dengan kode negara Indonesia atau awalan 08.');
@@ -730,7 +726,7 @@ async function routeApi(request, env, ctx) {
       if (String(error).toLowerCase().includes('unique')) return fail('Email atau nomor WhatsApp sudah terdaftar.', 409, 'ACCOUNT_EXISTS');
       throw error;
     }
-    for (const limiterKey of registrationLimiterKeys) await clearAuthRateLimit(env, limiterKey);
+    await clearAuthRateLimit(env, registrationLimiterKey);
     const token = await sessionForUser(env, userId);
     return json({ ok: true, user: { id: userId, phone, email: email || phone, display_name: displayName, role: 'user', status: 'ACTIVE' } }, 201, { 'Set-Cookie': sessionCookie(token) });
   }
