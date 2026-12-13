@@ -592,16 +592,21 @@ async function routeApi(request, env, ctx) {
   }
   if (path === '/api/auth/register' && method === 'POST') {
     const registrationIp = request.headers.get('CF-Connecting-IP') || 'unknown';
-    const registrationKey = ('register:' + registrationIp).slice(0, 220);
-    if (await authBlocked(env, registrationKey)) return fail('Terlalu banyak percobaan registrasi. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
-    await rateLimitAuth(env, registrationKey, false);
     const body = await readJson(request);
     const phone = normalizePhone(body.phone);
     const email = String(body.email || '').trim().toLowerCase();
     const password = String(body.password || '');
     const displayName = String(body.displayName || '').trim().slice(0, 120) || phone;
+    const registrationIdentity = email || phone || registrationIp;
+    const registrationLimiterKeys = [
+      ('register:ip:' + registrationIp).slice(0, 220),
+      ('register:account:' + registrationIdentity.toLowerCase()).slice(0, 220)
+    ];
+    if (!await admitDualRateLimitAttempt(env, registrationLimiterKeys)) {
+      return fail('Terlalu banyak percobaan registrasi. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
+    }
     if (!/^0[0-9]{9,15}$/.test(phone)) return fail('Format nomor WhatsApp tidak valid. Gunakan nomor aktif dengan kode negara Indonesia atau awalan 08.');
-    if (email && (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))) return fail('Format email tidak valid.');
+    if (email && (email.length > 254 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(email))) return fail('Format email tidak valid.');
     if (displayName.length < 2) return fail('Nama lengkap minimal 2 karakter.');
     if (password.length < 6 || password.length > 128) return fail('Password harus terdiri dari 6 sampai 128 karakter.');
     const existingPhone = await env.DB.prepare('SELECT id FROM users WHERE phone=? LIMIT 1').bind(phone).first();
@@ -626,7 +631,7 @@ async function routeApi(request, env, ctx) {
       if (String(error).toLowerCase().includes('unique')) return fail('Email atau nomor WhatsApp sudah terdaftar.', 409, 'ACCOUNT_EXISTS');
       throw error;
     }
-    await rateLimitAuth(env, registrationKey, true);
+    for (const limiterKey of registrationLimiterKeys) await rateLimitAuth(env, limiterKey, true);
     const token = await sessionForUser(env, userId);
     return json({ ok: true, user: { id: userId, phone, email: email || phone, display_name: displayName, role: 'user', status: 'ACTIVE' } }, 201, { 'Set-Cookie': sessionCookie(token) });
   }
@@ -638,21 +643,30 @@ async function routeApi(request, env, ctx) {
     const phone = normalizePhone(body.phone || (email ? '' : identifier));
     const password = String(body.password || '');
     const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
-    const limiterKey = (ip + ':' + (email || phone)).slice(0, 220);
-    if (await authBlocked(env, limiterKey)) return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
+    const loginIdentity = email || phone || ip;
+    const loginLimiterKeys = [
+      ('login:ip:' + ip).slice(0, 220),
+      ('login:account:' + loginIdentity.toLowerCase()).slice(0, 220)
+    ];
+    if (!await admitDualRateLimitAttempt(env, loginLimiterKeys)) {
+      return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
+    }
     const user = email
       ? await env.DB.prepare('SELECT id,email,phone,display_name,password_hash,role,status FROM users WHERE lower(email)=? LIMIT 1').bind(email).first()
       : phone
         ? await env.DB.prepare('SELECT id,email,phone,display_name,password_hash,role,status FROM users WHERE phone=? LIMIT 1').bind(phone).first()
         : null;
     const verified = Boolean(user && await verifyPassword(password, user.password_hash));
-    await rateLimitAuth(env, limiterKey, verified);
+    if (verified) {
+      for (const limiterKey of loginLimiterKeys) await rateLimitAuth(env, limiterKey, true);
+    }
     if (!verified || !user || user.status !== 'ACTIVE') return fail('Email/nomor WhatsApp atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
     const token = await sessionForUser(env, user.id);
     await audit(env, user, 'USER_LOGIN', 'USER', user.id, {}, request);
     const publicEmail = user.email && !String(user.email).endsWith('@internal.biner.invalid') ? user.email : (user.phone || phone);
     return json({ ok: true, user: { id: user.id, phone: user.phone, email: publicEmail, display_name: user.display_name, role: user.role, status: user.status } }, 200, { 'Set-Cookie': sessionCookie(token) });
   }
+
 
 if (path === '/api/auth/logout' && method === 'POST') {
     const token = parseCookie(request, 'biner_session');
