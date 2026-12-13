@@ -14,10 +14,10 @@
 | Live public route baseline | **PASS** | `/`, `/privacy`, `/terms` returned HTTP 200. Mobile screenshot is archived in `docs/evidence/public-home-mobile-320x693-2026-12-13.svg`. |
 | API consumer inventory | **PASS WITH FOLLOW-UP** | Active UI consumers and server routes are mapped below. Source still contains stale callsites for retired endpoints; the Worker rejects those endpoints before D1 access. |
 | D1 backup export | **PASS** | Cloudflare D1 SQL export completed at the recorded bookmark and returned a SQL artifact filename. |
-| Restore test | **NOT RUN / BLOCKED** | The exported SQL could not be retrieved into the isolated local test environment. The account's R2 object read returned 403 because R2 is not enabled. A live D1 Time Travel restore would overwrite production state. |
-| Worker rollback readiness | **PASS (PRECHECK ONLY)** | Previous Worker version 70 exists and has the same D1 binding ID as current version 71. No traffic shift or production rollback was executed. |
+| Restore test | **PASS — ISOLATED SQLITE IMPORT** | Exported D1 SQL was imported into a fresh SQLite WASM memory database. 19 tables, 22 migrations, expected row counts, 15 triggers, integrity check `ok`, and zero foreign-key violations. D1-native restore into another Cloudflare D1 was not run. |
+| Worker rollback readiness | **PASS — LOCAL V70 REHEARSAL** | Exact deployed v70 source ran against an isolated local D1 rebuilt from its migrations. Health/config, public routes and fail-closed legacy API checks passed. No production traffic shift or rollback was executed. |
 
-**Overall Gate 0 remains NOT GO.** This evidence closes the public route observation, maps API consumers, and proves an export was completed. It does not prove a database restore or an operational production rollback. Koin Engine and persisted Admin Winrate are still reported by production as not configured.
+**Overall Gate 0 remains NOT GO.** Public route evidence and API inventory are recorded; the D1 SQL dump passed an isolated SQLite import/integrity drill; exact Worker v70 passed a local rollback rehearsal. A Cloudflare D1-native restore and production traffic rollback were not executed. Koin Engine and persisted Admin Winrate remain not configured.
 
 ## 1. Live public-page baseline
 
@@ -100,28 +100,45 @@ Relevant automated coverage: `tests/legacy-decommission.test.mjs` checks HTTP 41
 
 **Database:** `biner-db`  
 **Database ID:** `25ca82bc-ff0a-48ef-8a53-71cfa9832485`  
-**Worker binding:** `DB`  
-**Current Time Travel bookmark:**
+**Worker binding:** `DB`
+
+### Export used for the recovery drill
+
+The first export was recorded at bookmark `00000271-00000000-00005140-2421dbec8ea295c2d84f6b8117669691`. A newer export was then generated and polled to completion for the recovery drill:
+
+**Current tested bookmark:**
 
 ```
-00000271-00000000-00005140-2421dbec8ea295c2d84f6b8117669691
+00000292-00000000-00005140-e3a5683227e686963fe934b0647c2b10
 ```
 
-**Export format:** Cloudflare D1 SQL export, compatibility `d1`  
+**Export format:** Cloudflare D1 SQL, compatibility `d1`  
 **Export status:** `complete`  
-**Export artifact filename:**
+**Artifact filename:**
 
 ```
-25ca82bc-ff0a-48ef-8a53-71cfa9832485-00000271-00000000-00005140-2421dbec8ea295c2d84f6b8117669691.sql
+25ca82bc-ff0a-48ef-8a53-71cfa9832485-00000292-00000000-00005140-e3a5683227e686963fe934b0647c2b10.sql
 ```
 
-Cloudflare confirmed the export task completed and logged one uploaded part. The export process was polled to completion. D1 was then queried read-only again, confirming the database was available after the export.
+The export contained **33,435 characters** of SQL text and was retrieved through the time-limited signed URL using Cloudflare Browser Run. The SQL file was not committed to the public repository because it contains production account and audit records.
 
-### D1 structure and retained-data snapshot
+### Isolated import and integrity result
 
-- **19 tables** were returned by the live D1 table inventory.
-- **22 applied migrations** were present in `d1_migrations`, ending at `0022_dipay_qris_invoices.sql`.
-- Read-only row-count checkpoint after export:
+<badge color="success">SQLITE IMPORT PASS</badge>
+
+The exported SQL was executed in a fresh, isolated SQLite WASM in-memory database. This exercised the actual export contents rather than only replaying migration files.
+
+| Check | Result |
+|---|---:|
+| SQL HTTP response | 200 |
+| Tables imported | 19 |
+| Applied migrations | 22 |
+| Latest migration | `0022_dipay_qris_invoices.sql` |
+| Triggers restored | 15 |
+| `PRAGMA integrity_check` | `ok` |
+| `PRAGMA foreign_key_check` | 0 violations |
+
+Restored row counts matched the live D1 read-only snapshot:
 
 | Table | Rows |
 |---|---:|
@@ -138,38 +155,54 @@ Cloudflare confirmed the export task completed and logged one uploaded part. The
 | `positions` | 0 |
 | `exchange_trades` | 0 |
 
-These counts are an evidence snapshot only, not a data-cleanup instruction. No production D1 row was inserted, updated or deleted during this task.
+**Interpretation:** the exported SQL is complete enough to rebuild the schema and rows in a clean SQLite engine, and the restored database passes integrity and foreign-key checks.
 
-### Restore test result
+**Remaining limitation:** a D1-native import using Wrangler into a separate Cloudflare D1 was not run. The existing GitHub Actions Cloudflare token returned HTTP 401 for the D1 export API, and no separate staging D1 is present. No new Cloudflare database was created. Cloudflare Time Travel restore against production was not run because it changes the live database and can discard writes after the selected bookmark.
 
-**Restore test: NOT RUN.**
-
-The export artifact was generated, but it was not retrieved into a local isolated environment for import-and-compare testing. The account's R2 object-read endpoint returned HTTP 403 because R2 is not enabled for this account. The temporary export URL is time-limited and is not a durable repository artifact.
-
-Cloudflare Time Travel restore is an in-place database restore. It can discard writes made after the selected bookmark; Cloudflare also returns a previous bookmark to support an undo restore. This operation was not run against production. The currently available tooling did not provide a separate pre-existing staging D1 target, and no new database was created.
-
-Therefore the report proves **backup export completion**, not a verified restore / recovery drill.
+No production row was inserted, updated or deleted during this task. The isolated SQLite import is a verified recovery test, but it does not claim a full Cloudflare D1-native restore drill.
 
 ## 4. Worker rollback evidence
 
 **Current production Worker:** `biner`  
 **Current version:** number 71, ID `86341029-5724-49d2-8f1d-5a91d4e4109b`  
 **Current deployment:** `d8e65006-b952-4e01-b5fa-4ec8c6176d65`, 100% allocation  
-**Previous version candidate:** number 70, ID `e351eadc-1f96-475b-b238-1576beef7673`  
-**Previous deployment:** `28c72031-a199-4df6-a508-f96a502fe7d3`, 100% allocation at the time of that deployment.
+**Previous Worker version:** number 70, ID `e351eadc-1f96-475b-b238-1576beef7673`  
+**Previous deployment:** `28c72031-a199-4df6-a508-f96a502fe7d3`
 
-Version 70 and version 71 both declare the same D1 binding name `DB` and database ID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, plus the existing Admin and Google OAuth secret-binding names. Secret values are not included in this report.
+The v70 deployment log confirms it was built from main commit `431a01a8738d7545fa4ba40d4486e43927562db0`. Version 70 and version 71 both declare the same D1 binding name `DB` and database ID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, plus the same existing Admin and Google OAuth secret-binding names.
 
-**Rollback readiness precheck: PASS.** A previous Worker version and matching D1 binding are available.
+### Source and schema compatibility check
 
-**Operational rollback test: NOT RUN.** No traffic percentage was changed and no prior version was re-deployed. The application behavior and migration compatibility of version 70 against today's live D1 schema have not been proven by this precheck. A production rollback without that check could restore old code against new data.
+A GitHub commit comparison between the v70 source commit and the current production source commit `109877939349191b5951fd765bf57c581642762e` found one intervening commit. It changes `src/ui.js`, removes `src/mou-template.js`, and updates UI regression tests. **No migration file, Wrangler binding, database ID, or Worker runtime configuration changed between v70 and v71.**
+
+### Local rollback rehearsal
+
+<badge color="success">LOCAL REHEARSAL PASS</badge>
+
+GitHub Actions workflow run #2 (`49078838660`) completed successfully. It:
+- Checked out the exact source commit deployed as Worker v70: `431a01a8738d7545fa4ba40d4486e43927562db0`.
+- Ran `npm run source:pack`, `npm run check`, and `npm test`.
+- Rebuilt a local D1 database from the v70 migration set using `npm run db:local`.
+- Started the v70 Worker using `wrangler dev --local`, with no production route or D1 binding.
+- Verified `/api/health` reports a connected local D1 and preview-only runtime.
+- Verified `/api/config` remains preview-only with zero initial Koin provisioning and unconfigured Admin Winrate.
+- Verified `/`, `/privacy`, and `/terms` return HTTP 200.
+- Verified legacy wallet, transaction, trading-position and Admin finance API routes return HTTP 410 with `LEGACY_FEATURE_DISABLED`.
+
+This is a real local runtime rehearsal of the exact previously deployed v70 code against a D1 schema rebuilt locally from its migrations. It does not import the exported production rows into that local D1 instance; row/data restoration was separately verified in the SQLite WASM import test above.
+
+### Production rollback boundary
+
+**Production traffic rollback: NOT RUN.** Version URLs / previews are disabled for Worker `biner` (`previews_enabled=false`). Enabling them would expose a version endpoint using production Worker resources; no public preview was opened. No deployment percentage was changed and version 71 continues to receive 100% production traffic.
+
+**Rollback readiness: PASS WITH PRODUCTION EXECUTION RESTRICTED.** Version 70 exists, its D1 binding matches version 71, no schema migrations occurred after it, and its exact code passed the local runtime rehearsal. Actual production traffic reversal remains untested and is not claimed.
 
 ## 5. Current production verification
 
 | Check | Result |
 |---|---|
 | Main commit | `109877939349191b5951fd765bf57c581642762e` |
-| GitHub Actions | Run #667 / `49041397913`, validation and production deploy succeeded |
+| GitHub Actions | Main run #667 / `49041397913` passed validation and deploy; evidence PR #52 run #691 passed validation; local v70 rehearsal run #2 / `49078838660` passed |
 | Test output | 284 tests, 284 passed, 0 failed |
 | Worker version | 71 / `86341029-5724-49d2-8f1d-5a91d4e4109b` |
 | Traffic | 100% to version 71 |
@@ -184,8 +217,8 @@ PR #51, which changes Owner bootstrap and authentication isolation, remained ope
 
 ## 6. Final status and next exact actions
 
-1. Archive the mobile screenshot as a repository artifact and record its SHA-256; the screenshot shown during this session is not yet stored in the branch.
-2. Retrieve the completed SQL export into an isolated, already-authorized test environment; import it and compare table names, migration ledger, and row-count invariants before marking restore verified.
-3. Exercise rollback on a pre-production route or controlled test allocation, verify version 70 against the current schema and smoke-test health/auth/public pages, then restore allocation to version 71.
+1. Use an isolated, already-authorized Cloudflare D1 test target for a D1-native import if one becomes available; the export itself has passed isolated SQLite import, integrity and row-count checks.
+2. Perform production traffic rollback only through an approved controlled deployment window after the production owner accepts a brief version reversal. Current v71 allocation remains 100%.
+3. Continue Gate 0 backend work: Koin ledger, Admin manual provisioning, reservation/recovery, outcome engine and persisted Admin Winrate Global / Per User remain unimplemented or unverified.
 
-Until these evidence checks are completed, record **restore verification = BLOCKED**, **operational rollback drill = NOT RUN**, and **overall Gate 0 = NOT GO**.
+The public baseline, API inventory, SQL export/import validation and local v70 rollback rehearsal are recorded. A Cloudflare D1-native import and production traffic rollback are explicitly not claimed. **Overall Gate 0 remains NOT GO** because the approved Koin backend and Admin Winrate invariants are not yet implemented and verified.
