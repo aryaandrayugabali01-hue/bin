@@ -50,11 +50,11 @@ test('Admin manual-credit form lists active Members and requires amount and audi
 });
 
 test('Admin manual credit uses persistent idempotency key and the Koin ledger API', () => {
-  const submit = blockBetween(ui, "document.addEventListener('submit'", '\n');
+  const submit = blockBetween(ui, "document.addEventListener('submit',async e=>", 'boot();window.setInterval');
   assert.match(submit, /f\.id==='admin-koin-credit-form'/);
   assert.match(submit, /admin-koin-credit-form/);
   assert.match(submit, /idemOpt/);
-  assert.match(submit, /api\('\/api\/admin\/koin\/credits'/);
+  assert.ok(submit.includes("api('/api/admin/koin/credits'"));
   assert.match(submit, /clearIdem\(f\.id\)/);
 });
 
