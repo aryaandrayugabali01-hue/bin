@@ -453,7 +453,7 @@ test('dedicated Owner login creates and reuses one guarded account on isolated l
     const registrationLimiterRows = queryLocalRows(
       'SELECT key,attempts,blocked_until FROM auth_attempts WHERE key IN (' +
       sqlLiteral('register:ip:203.0.113.211') + ',' +
-      sqlLiteral('register:account:' + memberEmail) + ') ORDER BY key'
+      sqlLiteral('register:account:' + memberPhone) + ') ORDER BY key'
     );
     assert.equal(registrationLimiterRows.length, 2);
     assert.ok(registrationLimiterRows.every(row => Number(row.attempts) === 8));
@@ -471,7 +471,7 @@ test('dedicated Owner login creates and reuses one guarded account on isolated l
     const memberLoginAttempts = await Promise.all(Array.from({ length: 24 }, () => fetch(baseUrl + '/api/auth/login', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.213' },
-      body: JSON.stringify({ identifier: memberEmail, password: 'incorrect-local-member-password' })
+      body: JSON.stringify({ identifier: memberPhone, password: 'incorrect-local-member-password' })
     })));
     const memberLoginStatuses = memberLoginAttempts.map(response => response.status);
     assert.equal(memberLoginStatuses.filter(status => status === 401).length, 8);
@@ -479,7 +479,7 @@ test('dedicated Owner login creates and reuses one guarded account on isolated l
     const memberLoginLimiterRows = queryLocalRows(
       'SELECT key,attempts,blocked_until FROM auth_attempts WHERE key IN (' +
       sqlLiteral('login:ip:203.0.113.213') + ',' +
-      sqlLiteral('login:account:' + memberEmail) + ') ORDER BY key'
+      sqlLiteral('login:account:' + memberId) + ') ORDER BY key'
     );
     assert.equal(memberLoginLimiterRows.length, 2);
     assert.ok(memberLoginLimiterRows.every(row => Number(row.attempts) === 8));
