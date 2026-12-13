@@ -68,7 +68,8 @@ test('Biner deployment stays isolated until Biner infrastructure is provisioned'
 });
 
 test('registration rate limit and market UI avoid claiming a live OHLC chart', () => {
-  assert.match(worker, /'register:'/);
+  assert.match(worker, /'register:ip:'/);
+  assert.match(worker, /'register:account:'/);
   assert.match(worker, /registrationIp/);
   assert.match(worker, /Terlalu banyak percobaan registrasi/);
   assert.doesNotMatch(APP_HTML, /LIVE TICKER|nx-live-chip|id="live-status"/);
