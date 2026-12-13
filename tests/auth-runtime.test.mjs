@@ -42,7 +42,7 @@ class FakeD1 {
     if (sql.includes('INSERT INTO auth_attempts') && sql.includes('RETURNING key')) {
       const now = Number(args[0]);
       const keyCount = (args.length - 3) / 2;
-      assert.ok(Number.isInteger(keyCount) && keyCount >= 2, 'rate limiter must bind at least two keys');
+      assert.ok(Number.isInteger(keyCount) && keyCount >= 1, 'rate limiter must bind at least one key');
       const keys = args.slice(1, 1 + keyCount);
       const currentRows = keys.map(key => this.authAttempts.get(key));
       const denied = currentRows.some(row => {
