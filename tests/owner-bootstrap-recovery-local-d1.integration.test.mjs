@@ -647,9 +647,9 @@ test('dedicated Owner login creates and reuses one guarded account on isolated l
     assert.equal(Number(memberState.login_audits), 1);
 
     // Reproduce the threshold-boundary race across 24 distinct source IPs.
-    runIsolatedSql("DELETE FROM auth_attempts WHERE key LIKE 'login:%' OR key LIKE 'login-challenge:%';");
+    runLocalSql("DELETE FROM auth_attempts WHERE key LIKE 'login:%' OR key LIKE 'login-challenge:%';");
     const thresholdNow = Math.floor(Date.now() / 1000);
-    runIsolatedSql(
+    runLocalSql(
       'INSERT INTO auth_attempts(key,attempts,window_started_at,blocked_until) VALUES(' +
       sqlLiteral('login:account:' + memberId) + ',7,' + thresholdNow + ',0)'
     );
