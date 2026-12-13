@@ -46,7 +46,7 @@ function runSql(sql, tempDir, persistTo = null) {
   } finally { try { unlinkSync(file); } catch {} }
 }
 
-function queryRows(sql, persistTo = null) {
+function queryIsolatedRows(sql, persistTo = null) {
   const args = ['d1', 'execute', 'biner-db', '--local'];
   if (persistTo) args.push('--persist-to', persistTo);
   args.push('--command', sql, '--json');
@@ -103,13 +103,10 @@ test('Owner bootstrap recovers a lost Set-Cookie response on local D1 without ch
   skip: !enabled,
   timeout: 120000
 }, async () => {
-  await execFileSync(wrangler, ['d1', 'migrations', 'apply', 'biner-db', '--local'], {
-    cwd: root, encoding: 'utf8',
-    env: { ...process.env, NO_COLOR: '1', WRANGLER_SEND_METRICS: 'false' },
-    stdio: ['ignore', 'pipe', 'pipe']
-  });
-
   const tempDir = await mkdtemp(join(tmpdir(), 'biner-owner-bootstrap-d1-'));
+  const persistTo = join(tempDir, 'isolated-wrangler-state');
+  const runIsolatedSql = sql => runIsolatedSql(sql, tempDir, persistTo);
+  const queryIsolatedRows = sql => queryIsolatedRows(sql, persistTo);
   const memberId = randomUUID();
   const secondMemberId = randomUUID();
   const legacyOwnerId = randomUUID();
@@ -128,7 +125,13 @@ test('Owner bootstrap recovers a lost Set-Cookie response on local D1 without ch
   const secondMemberIp = '203.0.113.88';
 
   try {
-    runSql(`
+    await execFileSync(wrangler, ['d1', 'migrations', 'apply', 'biner-db', '--local', '--persist-to', persistTo], {
+      cwd: root, encoding: 'utf8',
+      env: { ...process.env, NO_COLOR: '1', WRANGLER_SEND_METRICS: 'false' },
+      stdio: ['ignore', 'pipe', 'pipe']
+    });
+
+    runIsolatedSql(`
       INSERT INTO users (id,email,display_name,password_hash,role,status)
       VALUES
         (${sqlLiteral(memberId)},${sqlLiteral(memberEmail)},'QA Owner Bootstrap A','local-integration-only','user','ACTIVE'),
@@ -141,7 +144,7 @@ test('Owner bootstrap recovers a lost Set-Cookie response on local D1 without ch
     `, tempDir);
 
     worker = spawn(wrangler, [
-      'dev','--local','--ip','127.0.0.1','--port',String(port),'--log-level','error',
+      'dev','--local','--persist-to',persistTo,'--ip','127.0.0.1','--port',String(port),'--log-level','error',
       '--var',`BINER_BOOTSTRAP_KEY:${BOOTSTRAP_KEY}`
     ], {
       cwd: root,
@@ -154,7 +157,7 @@ test('Owner bootstrap recovers a lost Set-Cookie response on local D1 without ch
 
     const memberCookie = `biner_session=${memberToken}`;
     const secondMemberCookie = `biner_session=${secondToken}`;
-    originalPaused = Number(queryRows('SELECT is_paused FROM system_control WHERE singleton_id=1')[0]?.is_paused || 0);
+    originalPaused = Number(queryIsolatedRows('SELECT is_paused FROM system_control WHERE singleton_id=1')[0]?.is_paused || 0);
     const bootstrap = (cookie, key = BOOTSTRAP_KEY, ip = bootstrapIp) => fetch(`${baseUrl}/api/owner/bootstrap`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', cookie, 'cf-connecting-ip': ip },
@@ -162,11 +165,11 @@ test('Owner bootstrap recovers a lost Set-Cookie response on local D1 without ch
     });
 
     // Pause must block first-time promotion.
-    runSql('UPDATE system_control SET is_paused=1 WHERE singleton_id=1;', tempDir);
+    runIsolatedSql('UPDATE system_control SET is_paused=1 WHERE singleton_id=1;', tempDir);
     const pausedInitial = await bootstrap(memberCookie);
     assert.equal(pausedInitial.status, 503);
     assert.equal((await pausedInitial.json()).error.code, 'SYSTEM_PAUSED');
-    const beforePromotion = queryRows(`
+    const beforePromotion = queryIsolatedRows(`
       SELECT
         (SELECT role FROM users WHERE id=${sqlLiteral(memberId)}) AS role,
         (SELECT COUNT(*) FROM owner_guard) AS guard_count,
@@ -175,14 +178,14 @@ test('Owner bootstrap recovers a lost Set-Cookie response on local D1 without ch
     assert.equal(beforePromotion.role, 'user');
     assert.equal(Number(beforePromotion.guard_count), 0);
     assert.equal(Number(beforePromotion.session_count), 1);
-    runSql(`UPDATE system_control SET is_paused=${originalPaused} WHERE singleton_id=1;`, tempDir);
+    runIsolatedSql(`UPDATE system_control SET is_paused=${originalPaused} WHERE singleton_id=1;`, tempDir);
 
     // A legacy Owner created through controlLogin may exist without owner_guard.
     // A Member with the bootstrap key must not create a second Owner in that state.
     const legacyOwnerAttempt = await bootstrap(memberCookie);
     assert.equal(legacyOwnerAttempt.status, 409);
     assert.equal((await legacyOwnerAttempt.json()).error.code, 'OWNER_ALREADY_INITIALIZED');
-    const legacyOwnerState = queryRows(`
+    const legacyOwnerState = queryIsolatedRows(`
       SELECT
         (SELECT role FROM users WHERE id=${sqlLiteral(memberId)}) AS member_role,
         (SELECT COUNT(*) FROM users WHERE role='owner') AS owner_count,
@@ -195,7 +198,7 @@ test('Owner bootstrap recovers a lost Set-Cookie response on local D1 without ch
     assert.equal(Number(legacyOwnerState.guard_count), 0);
     assert.equal(Number(legacyOwnerState.member_sessions), 1);
     assert.equal(Number(legacyOwnerState.member_audits), 0);
-    runSql(`DELETE FROM users WHERE id=${sqlLiteral(legacyOwnerId)};`, tempDir);
+    runIsolatedSql(`DELETE FROM users WHERE id=${sqlLiteral(legacyOwnerId)};`, tempDir);
 
     // First request promotes the Member. Intentionally discard its Owner cookie,
     // simulating a committed batch with a lost HTTP response.
@@ -203,7 +206,7 @@ test('Owner bootstrap recovers a lost Set-Cookie response on local D1 without ch
     assert.equal(first.status, 200, await first.text());
     const firstOwner = ownerCookie(first);
 
-    const firstState = queryRows(`
+    const firstState = queryIsolatedRows(`
       SELECT
         (SELECT role FROM users WHERE id=${sqlLiteral(memberId)}) AS role,
         (SELECT owner_user_id FROM owner_guard WHERE singleton_id=1) AS owner_id,
@@ -230,7 +233,7 @@ test('Owner bootstrap recovers a lost Set-Cookie response on local D1 without ch
     assert.equal(ownerLogin.status, 200);
     assert.equal((await ownerLogin.json()).authenticated, true);
 
-    const recoveredState = queryRows(`
+    const recoveredState = queryIsolatedRows(`
       SELECT
         (SELECT role FROM users WHERE id=${sqlLiteral(memberId)}) AS role,
         (SELECT owner_user_id FROM owner_guard WHERE singleton_id=1) AS owner_id,
@@ -247,7 +250,7 @@ test('Owner bootstrap recovers a lost Set-Cookie response on local D1 without ch
     assert.equal(Number(recoveredState.recovery_audits), 1);
 
     // Same-Owner recovery remains available while the system is paused.
-    runSql('UPDATE system_control SET is_paused=1 WHERE singleton_id=1;', tempDir);
+    runIsolatedSql('UPDATE system_control SET is_paused=1 WHERE singleton_id=1;', tempDir);
     const pausedRecovery = await bootstrap(memberCookie);
     assert.equal(pausedRecovery.status, 200, await pausedRecovery.text());
     const pausedOwner = ownerCookie(pausedRecovery);
@@ -259,7 +262,7 @@ test('Owner bootstrap recovers a lost Set-Cookie response on local D1 without ch
     const pausedNewMember = await bootstrap(secondMemberCookie, BOOTSTRAP_KEY, secondMemberIp);
     assert.equal(pausedNewMember.status, 503);
     assert.equal((await pausedNewMember.json()).error.code, 'SYSTEM_PAUSED');
-    runSql(`UPDATE system_control SET is_paused=${originalPaused} WHERE singleton_id=1;`, tempDir);
+    runIsolatedSql(`UPDATE system_control SET is_paused=${originalPaused} WHERE singleton_id=1;`, tempDir);
 
     // A concurrent burst must admit exactly eight guesses and reject the rest atomically.
     const burst = await Promise.all(Array.from({ length: 24 }, () =>
@@ -271,7 +274,7 @@ test('Owner bootstrap recovers a lost Set-Cookie response on local D1 without ch
     const burstBodies = await Promise.all(burst.map(response => response.json()));
     assert.equal(burstBodies.filter(body => body.error?.code === 'INVALID_BOOTSTRAP_KEY').length, 8);
     assert.equal(burstBodies.filter(body => body.error?.code === 'RATE_LIMITED').length, 16);
-    const attemptRows = queryRows(`
+    const attemptRows = queryIsolatedRows(`
       SELECT key,attempts,blocked_until FROM auth_attempts
       WHERE key IN (
         ${sqlLiteral('owner-bootstrap:ip:' + bootstrapIp)},
@@ -291,7 +294,7 @@ test('Owner bootstrap recovers a lost Set-Cookie response on local D1 without ch
     assert.equal(mismatched.status, 409);
     assert.equal((await mismatched.json()).error.code, 'OWNER_ALREADY_INITIALIZED');
 
-    const finalState = queryRows(`
+    const finalState = queryIsolatedRows(`
       SELECT
         (SELECT role FROM users WHERE id=${sqlLiteral(secondMemberId)}) AS second_role,
         (SELECT COUNT(*) FROM owner_guard) AS guard_count,
@@ -306,21 +309,8 @@ test('Owner bootstrap recovers a lost Set-Cookie response on local D1 without ch
     assert.equal(Number(finalState.second_audits), 0);
   } finally {
     await stopWorker(worker);
-    try {
-      runSql(`
-        UPDATE system_control SET is_paused=${originalPaused} WHERE singleton_id=1;
-        DELETE FROM auth_attempts WHERE key IN (
-          ${sqlLiteral('owner-bootstrap:ip:' + bootstrapIp)},
-          ${sqlLiteral('owner-bootstrap:user:' + memberId)},
-          ${sqlLiteral('owner-bootstrap:ip:' + secondMemberIp)},
-          ${sqlLiteral('owner-bootstrap:user:' + secondMemberId)}
-        );
-        DELETE FROM sessions WHERE user_id IN (${sqlLiteral(memberId)},${sqlLiteral(secondMemberId)});
-        DELETE FROM audit_logs WHERE actor_user_id IN (${sqlLiteral(memberId)},${sqlLiteral(secondMemberId)});
-        DELETE FROM owner_guard WHERE owner_user_id IN (${sqlLiteral(memberId)},${sqlLiteral(secondMemberId)});
-        DELETE FROM users WHERE id IN (${sqlLiteral(memberId)},${sqlLiteral(secondMemberId)},${sqlLiteral(legacyOwnerId)});
-      `, tempDir);
-    } catch {}
+    // Discard the disposable D1 state as a unit. Immutable audit/ledger rows
+    // are preserved; cleanup DML is intentionally unnecessary.
     await rm(tempDir, { recursive: true, force: true });
   }
 });
