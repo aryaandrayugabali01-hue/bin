@@ -27,7 +27,7 @@ test('Tas Koin and other secondary pages do not occupy a primary bottom tab', ()
   const helper = blockBetween(APP_HTML, 'function memberNavTarget(page){', 'function render(){');
   assert.ok(helper.includes("if(['home','results','arena','profile'].includes(route))return route;"));
   assert.ok(helper.includes("if(route==='trade')return 'arena';"));
-  assert.ok(helper.includes("if(route==='account-settings')return 'profile';"));
+  assert.ok(helper.includes("if(route==='account-settings')return '';"));
   assert.ok(helper.includes("return '';"));
   const nav = APP_HTML.match(/<nav id="bottom" class="bottom" aria-label="Navigasi utama">[\s\S]*?<\/nav>/)?.[0] || '';
   assert.doesNotMatch(nav, /data-nav="sim-wallet"/);

@@ -16,7 +16,7 @@ test('Authenticated Member is routed to the nine Koin-mode screens', () => {
   assert.match(ui, /\['arena','▥','Arena Tantangan'\]/);
   assert.match(ui, /const primary=\['home','results','arena','profile'\]/);
   assert.match(ui, /if\(route==='trade'\)return 'arena'/);
-  assert.match(ui, /if\(userArea&&!\['home','results','arena','contracts','profit','sim-wallet','help','profile','account-settings','messages'\]\.includes\(state\.page\)\)state\.page='home'/);
+  assert.match(ui, /if\(userArea&&!KOIN_MEMBER_ALLOWED_ROUTES\.includes\(state\.page\)\)state\.page='profile'/);
   assert.match(ui, /Object\.assign\(views,\{home:memberKoinHomeView,arena:memberKoinArenaView,contracts:memberKoinRoundsView,results:memberKoinLogView,profit:memberKoinStatsView,'sim-wallet':memberKoinBagView,help:memberKoinHelpView,profile:memberKoinProfileView,messages:memberKoinNotificationsView\}\)/);
   for (const fn of ['memberKoinHomeView','memberKoinArenaView','memberKoinRoundsView','memberKoinLogView','memberKoinStatsView','memberKoinBagView','memberKoinProfileView','memberKoinNotificationsView','memberKoinHelpView']) {
     assert.ok(ui.includes('function '+fn+'()'), 'missing Member screen '+fn);
@@ -147,4 +147,17 @@ test('Member notifications exclude legacy financial notifications and retain Ron
   assert.match(fn,/const isRound=\/ronde\|round\//);
   assert.match(fn,/const isSystem=\/sistem\|system\|keamanan\|security\|password\|verifikasi\//);
   assert.match(fn,/return filter==='round'\?isRound:filter==='system'\?isSystem:\(isRound\|\|isSystem\)/);
+});
+
+test('Koin Member account settings remains reachable without highlighting a primary tab', () => {
+  const routes=blockBetween(ui,'const KOIN_MEMBER_ALLOWED_ROUTES','function memberNavigate(');
+  assert.match(routes, /'account-settings'/);
+  const navigate=blockBetween(ui,'function memberNavigate(','function memberBack(');
+  assert.match(navigate, /const route=isKoinMember&&requested==='trade'\?'arena':requested/);
+  const navTarget=blockBetween(ui,'function memberNavTarget(','function memberKoinHeader(');
+  assert.match(navTarget, /if\(route==='account-settings'\)return ''/);
+  const settings=blockBetween(ui,'function accountSettingsView(){','function profileView(){');
+  assert.match(settings, /id="profile-form"/);
+  assert.match(settings, /id="password-form"/);
+  assert.match(ui, /'account-settings':accountSettingsView/);
 });

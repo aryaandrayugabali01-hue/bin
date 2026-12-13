@@ -146,7 +146,7 @@ test('Rise/Fall workspace is a disabled prototype with no order API or wallet mu
 
 test('Legacy trading module is no longer reachable from the Member portal', () => {
   const render = blockBetween(ui, 'function render(){', 'async function boot(){');
-  assert.match(render, /if\(userArea&&!\['home','results','arena','contracts','profit','sim-wallet','help','profile','account-settings','messages'\]\.includes\(state\.page\)\)state\.page='home'/);
+  assert.match(render, /if\(userArea&&!KOIN_MEMBER_ALLOWED_ROUTES\.includes\(state\.page\)\)state\.page='profile'/);
   const refresh = blockBetween(ui, 'async function refresh(options={}){', 'function nav(){');
   assert.doesNotMatch(refresh, /api\('\/api\/(wallet|transactions|trading\/positions)'\)/);
 });
@@ -471,7 +471,7 @@ test('Only four Member primary pages highlight the bottom navigation; secondary 
   const helper = blockBetween(ui, 'function memberNavTarget(page){', 'function render(){');
   assert.ok(helper.includes("if(['home','results','arena','profile'].includes(route))return route;"));
   assert.ok(helper.includes("if(route==='trade')return 'arena';"));
-  assert.ok(helper.includes("if(route==='account-settings')return 'profile';"));
+  assert.ok(helper.includes("if(route==='account-settings')return '';"));
   assert.ok(helper.includes("return '';"));
   for (const page of ['contracts','profit','help','messages','sim-wallet','transactions','deposit','withdraw','exchange','mou','legacy-trade']) {
     assert.ok(!helper.includes("route==='" + page + "'"), page + ' must remain a secondary route');

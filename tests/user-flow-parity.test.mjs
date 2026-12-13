@@ -27,8 +27,8 @@ test('User registration uses a single email, WhatsApp and password form without 
 });
 
 test('Member navigation exposes Koin game screens instead of wallet or Long/Short actions',()=>{
- for(const page of ['home','results','arena','contracts','profit','sim-wallet','help','profile','account-settings','messages'])assert.ok(ui.includes(":'"+page+"'")||ui.includes("'"+page+"'"),'missing Member page '+page);
- assert.match(ui,/if\(userArea&&!\['home','results','arena','contracts','profit','sim-wallet','help','profile','account-settings','messages'\]\.includes\(state\.page\)\)state\.page='home'/);
+ for(const page of ['home','results','arena','contracts','profit','sim-wallet','profile','messages','help'])assert.ok(ui.includes(":'"+page+"'")||ui.includes("'"+page+"'"),'missing Member page '+page);
+  assert.match(ui, /if\(userArea&&!KOIN_MEMBER_ALLOWED_ROUTES\.includes\(state\.page\)\)state\.page='profile'/);
  const renderStart=ui.indexOf('async function refresh(options={}){'),renderEnd=ui.indexOf('function nav(){',renderStart);
  const refresh=ui.slice(renderStart,renderEnd);
  for(const route of ['/api/wallet','/api/transactions','/api/trading/positions'])assert.equal(refresh.includes(route),false);
