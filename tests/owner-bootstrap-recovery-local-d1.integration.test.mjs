@@ -401,9 +401,24 @@ test('dedicated Owner login creates and reuses one guarded account on isolated l
     const failedStatuses = failedLogins.map(response => response.status);
     assert.equal(failedStatuses.filter(status => status === 401).length, 8);
     assert.equal(failedStatuses.filter(status => status === 429).length, 16);
-    const limiter = queryLocalRows('SELECT attempts,blocked_until FROM auth_attempts WHERE key=' + sqlLiteral('control-login:owner:203.0.113.199'))[0];
-    assert.equal(Number(limiter.attempts), 8);
-    assert.ok(Number(limiter.blocked_until) > Math.floor(Date.now() / 1000));
+    const limiterRows = queryLocalRows(
+      'SELECT key,attempts,blocked_until FROM auth_attempts WHERE key IN (' +
+      sqlLiteral('control-login:ip:owner:203.0.113.199') + ',' +
+      sqlLiteral('control-login:user:owner:' + ownerUsername.toLowerCase()) + ') ORDER BY key'
+    );
+    assert.equal(limiterRows.length, 2);
+    assert.ok(limiterRows.every(row => Number(row.attempts) === 8));
+    assert.ok(limiterRows.every(row => Number(row.blocked_until) > Math.floor(Date.now() / 1000)));
+    const alternateIpAttempt = await fetch(baseUrl + '/api/owner/login', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.200' },
+      body: JSON.stringify({ username: ownerUsername, password: 'incorrect-local-owner-password' })
+    });
+    assert.equal(alternateIpAttempt.status, 429);
+    const alternateIpCounter = queryLocalRows(
+      'SELECT COUNT(*) AS count FROM auth_attempts WHERE key=' + sqlLiteral('control-login:ip:owner:203.0.113.200')
+    )[0];
+    assert.equal(Number(alternateIpCounter.count), 0, 'blocked account key rejects without incrementing the alternate IP key');
     const afterFailedBurst = queryLocalRows(
       "SELECT (SELECT COUNT(*) FROM users WHERE role='owner') AS owner_count, " +
       "(SELECT owner_user_id FROM owner_guard WHERE singleton_id=1) AS guard_owner, " +
