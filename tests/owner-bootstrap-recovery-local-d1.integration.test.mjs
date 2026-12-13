@@ -333,7 +333,7 @@ test('dedicated Owner login preserves the singleton guard across fresh, bootstra
   const tempDir = await mkdtemp(join(tmpdir(), 'biner-owner-control-d1-'));
   const persistTo = join(tempDir, 'isolated-wrangler-state');
   const runLocalSql = sql => runSql(sql, tempDir, persistTo);
-  const queryLocalRows = sql => queryLocalRows(sql, persistTo);
+  const queryLocalRows = sql => queryRows(sql, persistTo);
   await execFileSync(wrangler, ['d1', 'migrations', 'apply', 'biner-db', '--local', '--persist-to', persistTo], {
     cwd: root, encoding: 'utf8',
     env: { ...process.env, NO_COLOR: '1', WRANGLER_SEND_METRICS: 'false' },
@@ -367,7 +367,7 @@ test('dedicated Owner login preserves the singleton guard across fresh, bootstra
     DELETE FROM audit_logs WHERE actor_user_id IN (${[...ids, createdOwnerId].filter(Boolean).map(sqlLiteral).join(',')});
     DELETE FROM owner_guard WHERE owner_user_id IN (${[...ids, createdOwnerId].filter(Boolean).map(sqlLiteral).join(',')});
     DELETE FROM users WHERE id IN (${[...ids, createdOwnerId].filter(Boolean).map(sqlLiteral).join(',')});
-  `, tempDir);
+  `);
 
   try {
     const initial = queryLocalRows("SELECT (SELECT COUNT(*) FROM users WHERE role='owner') AS owner_count, (SELECT COUNT(*) FROM owner_guard) AS guard_count")[0];
@@ -427,7 +427,7 @@ test('dedicated Owner login preserves the singleton guard across fresh, bootstra
       INSERT INTO users(id,email,display_name,password_hash,role,status)
       VALUES(${sqlLiteral(guardedId)},${sqlLiteral(emails.get(guardedId))},'QA Bootstrapped Owner','local-only','owner','ACTIVE');
       INSERT INTO owner_guard(singleton_id,owner_user_id) VALUES(1,${sqlLiteral(guardedId)});
-    `, tempDir);
+    `);
     const guarded = await login();
     assert.equal(guarded.status, 200, await guarded.clone().text());
     assert.equal((await guarded.json()).user.id, guardedId);
@@ -440,7 +440,7 @@ test('dedicated Owner login preserves the singleton guard across fresh, bootstra
     runLocalSql(`
       INSERT INTO users(id,email,display_name,password_hash,role,status)
       VALUES(${sqlLiteral(legacyId)},${sqlLiteral(emails.get(legacyId))},'QA Legacy Owner','local-only','owner','ACTIVE');
-    `, tempDir);
+    `);
     const legacy = await login();
     assert.equal(legacy.status, 200, await legacy.clone().text());
     assert.equal((await legacy.json()).user.id, legacyId);
@@ -454,7 +454,7 @@ test('dedicated Owner login preserves the singleton guard across fresh, bootstra
       INSERT INTO users(id,email,display_name,password_hash,role,status) VALUES
       (${sqlLiteral(conflictAId)},${sqlLiteral(emails.get(conflictAId))},'QA Conflict A','local-only','owner','ACTIVE'),
       (${sqlLiteral(conflictBId)},${sqlLiteral(emails.get(conflictBId))},'QA Conflict B','local-only','owner','ACTIVE');
-    `, tempDir);
+    `);
     const conflict = await login();
     assert.equal(conflict.status, 409, await conflict.clone().text());
     assert.equal((await conflict.json()).error.code, 'OWNER_SINGLETON_CONFLICT');
@@ -469,7 +469,7 @@ test('dedicated Owner login preserves the singleton guard across fresh, bootstra
       (${sqlLiteral(mismatchAId)},${sqlLiteral(emails.get(mismatchAId))},'QA Guarded Owner','local-only','owner','ACTIVE'),
       (${sqlLiteral(mismatchBId)},${sqlLiteral(emails.get(mismatchBId))},'QA Extra Owner','local-only','owner','ACTIVE');
       INSERT INTO owner_guard(singleton_id,owner_user_id) VALUES(1,${sqlLiteral(mismatchAId)});
-    `, tempDir);
+    `);
     const mismatch = await login();
     assert.equal(mismatch.status, 409, await mismatch.clone().text());
     assert.equal((await mismatch.json()).error.code, 'OWNER_SINGLETON_CONFLICT');
