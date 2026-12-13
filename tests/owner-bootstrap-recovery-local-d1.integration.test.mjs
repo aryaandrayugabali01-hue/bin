@@ -171,13 +171,30 @@ test('Owner bootstrap recovers a lost Set-Cookie response on local D1 without ch
     const memberCookie = `biner_session=${memberToken}`;
     const secondMemberCookie = `biner_session=${secondToken}`;
     originalPaused = Number(queryIsolatedRows('SELECT is_paused FROM system_control WHERE singleton_id=1')[0]?.is_paused || 0);
-    // A blocked account failure budget must not reject the correct password from another IP.
+    // A blocked account failure budget requires a one-time proof before the correct password is verified.
     const memberAccountKey = 'login:account:' + memberId;
     runIsolatedSql("INSERT INTO auth_attempts(key,attempts,window_started_at,blocked_until) VALUES('" + memberAccountKey + "',8,unixepoch()-5,unixepoch()+900)");
-    const recoveredMemberLogin = await fetch(baseUrl + '/api/auth/login', {
+    const recoveredMemberChallenge = await fetch(baseUrl + '/api/auth/login', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.112' },
       body: JSON.stringify({ identifier: memberEmail, password: memberLoginPassword })
+    });
+    assert.equal(recoveredMemberChallenge.status, 429, await recoveredMemberChallenge.clone().text());
+    const recoveredMemberChallengeBody = await recoveredMemberChallenge.json();
+    assert.equal(recoveredMemberChallengeBody.error.code, 'LOGIN_CHALLENGE_REQUIRED');
+    const recoveredMemberSolution = solveLoginProof(recoveredMemberChallengeBody.challenge);
+    const recoveredMemberLogin = await fetch(baseUrl + '/api/auth/login', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.112' },
+      body: JSON.stringify({
+        identifier: memberEmail,
+        password: memberLoginPassword,
+        loginChallenge: {
+          id: recoveredMemberChallengeBody.challenge.id,
+          nonce: recoveredMemberChallengeBody.challenge.nonce,
+          solution: recoveredMemberSolution
+        }
+      })
     });
     assert.equal(recoveredMemberLogin.status, 200, await recoveredMemberLogin.clone().text());
     const recoveredCookie = (recoveredMemberLogin.headers.get('set-cookie') || '').match(/biner_session=([^;]+)/)?.[1];
