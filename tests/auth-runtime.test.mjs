@@ -38,7 +38,17 @@ class FakeD1 {
     return statement;
   }
 
-  async all(sql) {
+  async all(sql, args = []) {
+    if (sql.includes('INSERT INTO auth_attempts') && sql.includes('RETURNING key')) {
+      const [key, now] = args;
+      const current = this.authAttempts.get(key);
+      const expired = !current || now - Number(current.window_started_at || 0) > 900;
+      if (current && (Number(current.blocked_until || 0) > now || (!expired && current.attempts >= 8))) return { results: [] };
+      const attempts = expired ? 1 : current.attempts + 1;
+      const blocked_until = expired ? 0 : (attempts >= 8 ? now + 900 : Number(current.blocked_until || 0));
+      this.authAttempts.set(key, { attempts, window_started_at: expired ? now : current.window_started_at, blocked_until });
+      return { results: [{ key, attempts, blocked_until }] };
+    }
     if (sql.includes('FROM invite_codes')) return { results: this.invites.map(({ id, is_active, use_count, created_at, last_used_at }) => ({ id, is_active, use_count, created_at, last_used_at })) };
     if (sql.includes("FROM users WHERE role='owner'")) return { results: this.users.filter(row => row.role === 'owner').slice(0, 2).map(({ id, email, display_name, role, status }) => ({ id, email, display_name, role, status })) };
     return { results: [] };
