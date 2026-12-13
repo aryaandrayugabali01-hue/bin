@@ -26,6 +26,7 @@ class OwnerLoginD1 {
     this.auditLogs = [];
     this.authAttempts = new Map();
     this.batchTail = Promise.resolve();
+    this.authTail = Promise.resolve();
   }
 
   prepare(sql) {
@@ -52,7 +53,31 @@ class OwnerLoginD1 {
     throw new Error('Unexpected OwnerLoginD1 first() query: ' + sql);
   }
 
-  async all(sql) {
+  async all(sql, args = []) {
+    if (sql.includes('INSERT INTO auth_attempts') && sql.includes('RETURNING key')) {
+      const previous = this.authTail;
+      let release;
+      this.authTail = new Promise(resolve => { release = resolve; });
+      await previous;
+      try {
+        const [key, now] = args;
+        const current = this.authAttempts.get(key);
+        const expired = !current || now - current.window_started_at > 900;
+        if (current && (current.blocked_until > now || (!expired && current.attempts >= 8))) {
+          return { results: [] };
+        }
+        const attempts = expired ? 1 : current.attempts + 1;
+        const blocked_until = expired ? 0 : (attempts >= 8 ? now + 900 : current.blocked_until);
+        this.authAttempts.set(key, {
+          attempts,
+          window_started_at: expired ? now : current.window_started_at,
+          blocked_until
+        });
+        return { results: [{ key, attempts, blocked_until }] };
+      } finally {
+        release();
+      }
+    }
     if (sql.includes("FROM users WHERE role='owner'")) {
       return {
         results: this.users.filter(user => user.role === 'owner')
@@ -128,19 +153,19 @@ class OwnerLoginD1 {
   }
 }
 
-function loginRequest() {
+function loginRequest(password = OWNER_PASSWORD, ip = '203.0.113.149') {
   return new Request('https://biner.my.id/api/owner/login', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'CF-Connecting-IP': '203.0.113.149'
+      'CF-Connecting-IP': ip
     },
-    body: JSON.stringify({ username: OWNER_USERNAME, password: OWNER_PASSWORD })
+    body: JSON.stringify({ username: OWNER_USERNAME, password })
   });
 }
 
-async function login(DB) {
-  return app.fetch(loginRequest(), {
+async function login(DB, password = OWNER_PASSWORD, ip = '203.0.113.149') {
+  return app.fetch(loginRequest(password, ip), {
     DB,
     OWNER_USERNAME,
     OWNER_PASSWORD
@@ -230,7 +255,9 @@ test('dedicated Owner login fails closed when owner_guard does not identify the 
 
 test('concurrent dedicated Owner logins converge on one guarded account', async () => {
   const DB = new OwnerLoginD1();
-  const responses = await Promise.all(Array.from({ length: 12 }, () => login(DB)));
+  const responses = await Promise.all(Array.from({ length: 12 }, (_, index) =>
+    login(DB, OWNER_PASSWORD, `203.0.113.${150 + index}`)
+  ));
   assert.ok(responses.every(response => response.status === 200));
   const bodies = await Promise.all(responses.map(response => response.json()));
   const ownerIds = new Set(bodies.map(body => body.user.id));
@@ -239,4 +266,20 @@ test('concurrent dedicated Owner logins converge on one guarded account', async 
   assert.equal(DB.ownerGuardId, bodies[0].user.id);
   assert.equal(DB.sessions.length, 12);
   assert.equal(DB.auditLogs.length, 12);
+});
+
+test('concurrent failed Owner login attempts are atomically limited after eight attempts per IP', async () => {
+  const DB = new OwnerLoginD1();
+  const responses = await Promise.all(Array.from({ length: 16 }, () => login(DB, 'incorrect-owner-password')));
+  const counts = responses.reduce((result, response) => {
+    result[response.status] = (result[response.status] || 0) + 1;
+    return result;
+  }, {});
+  assert.equal(counts[401], 8);
+  assert.equal(counts[429], 8);
+  const limiter = DB.authAttempts.get('control-login:owner:203.0.113.149');
+  assert.equal(limiter.attempts, 8);
+  assert.ok(limiter.blocked_until > Math.floor(Date.now() / 1000));
+  assert.equal(DB.users.filter(user => user.role === 'owner').length, 0);
+  assert.equal(DB.sessions.length, 0);
 });
