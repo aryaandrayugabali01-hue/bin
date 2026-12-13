@@ -633,8 +633,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
   }
   if (path === '/api/owner/bootstrap' && method === 'POST') {
     if (env.OWNER_USERNAME && env.OWNER_PASSWORD) return fail('Gunakan halaman login Owner terpisah.', 403, 'OWNER_LOGIN_SEPARATE');
-    if (user.role === 'owner') return fail('Akun ini sudah menjadi owner.', 409, 'OWNER_ALREADY_INITIALIZED');
-    if (user.role !== 'user') return fail('Hanya akun Member yang dapat diinisialisasi sebagai Owner utama.', 403, 'OWNER_BOOTSTRAP_ROLE_FORBIDDEN');
+    if (!['user', 'owner'].includes(user.role)) return fail('Hanya akun Member yang dapat diinisialisasi sebagai Owner utama.', 403, 'OWNER_BOOTSTRAP_ROLE_FORBIDDEN');
     const body = await readJson(request);
     const supplied = String(body.bootstrapKey || '');
     if (!env.BINER_BOOTSTRAP_KEY || supplied.length < 32 || supplied !== env.BINER_BOOTSTRAP_KEY) return fail('Kode bootstrap tidak valid.', 403, 'INVALID_BOOTSTRAP_KEY');
@@ -644,6 +643,27 @@ if (path === '/api/auth/logout' && method === 'POST') {
     const ownerExpiresAt = new Date(Date.now() + 4 * 60 * 60 * 1000).toISOString();
     const updatedAt = new Date().toISOString();
     const auditDetails = JSON.stringify({ request: auditRequestContext(request) });
+    if (user.role === 'owner') {
+      const ownerGuard = await env.DB.prepare('SELECT owner_user_id FROM owner_guard WHERE singleton_id=1').first();
+      if (ownerGuard?.owner_user_id !== user.id) return fail('Owner utama sudah ditetapkan.', 409, 'OWNER_ALREADY_INITIALIZED');
+      const recoveryResults = await env.DB.batch([
+        env.DB.prepare(`INSERT INTO sessions (token_hash,user_id,expires_at)
+          SELECT ?,?,? WHERE EXISTS (SELECT 1 FROM owner_guard WHERE singleton_id=1 AND owner_user_id=?)
+          AND EXISTS (SELECT 1 FROM users WHERE id=? AND role='owner' AND status='ACTIVE')`)
+          .bind(ownerTokenHash, user.id, ownerExpiresAt, user.id, user.id),
+        env.DB.prepare(`INSERT INTO audit_logs (id,actor_user_id,action,entity_type,entity_id,metadata_json)
+          SELECT ?,?,'OWNER_BOOTSTRAP_SESSION_RECOVERED','USER',?,? WHERE changes()=1
+          AND EXISTS (SELECT 1 FROM users WHERE id=? AND role='owner' AND status='ACTIVE')
+          AND EXISTS (SELECT 1 FROM owner_guard WHERE singleton_id=1 AND owner_user_id=?)`)
+          .bind(uuid(), user.id, user.id, auditDetails, user.id, user.id)
+      ]);
+      if (!(recoveryResults[0]?.meta?.changes > 0) || !(recoveryResults[1]?.meta?.changes > 0)) {
+        return fail('Pemulihan sesi Owner tidak dapat diselesaikan. Periksa status akun dan coba kembali.', 409, 'OWNER_BOOTSTRAP_RECOVERY_CONFLICT');
+      }
+      return json({ ok: true, role: 'owner', message: 'Sesi Owner berhasil dipulihkan.' }, 200, {
+        'Set-Cookie': sessionCookie(ownerToken, 4 * 60 * 60, 'biner_owner_session', 'Strict')
+      });
+    }
     const bootstrapResults = await env.DB.batch([
       env.DB.prepare(`INSERT INTO owner_guard(singleton_id,owner_user_id) VALUES(1,?) ON CONFLICT(singleton_id) DO NOTHING`).bind(user.id),
       env.DB.prepare(`UPDATE users SET role='owner',updated_at=? WHERE id=? AND role='user' AND status='ACTIVE'
