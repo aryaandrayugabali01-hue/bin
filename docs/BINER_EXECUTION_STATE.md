@@ -222,7 +222,7 @@ For schema work, verify the local D1 schema and migration history first. Remote 
 - Branch: `work/koin-ledger-foundation-2026-12-14`
 - Base: `main` at `109877939349191b5951fd765bf57c581642762e`.
 - Head at this checkpoint: `46e291f87a5cfea7732618ae3d188a6aae54b97a`.
-- GitHub Actions run **#782** passed **304/304 tests, 0 failures**. The Worker deployment job was skipped for the pull-request event. This is branch validation, not production validation.
+- GitHub Actions run **#788** passed **306/306 tests, 0 failures**. The run also applied migration 0023 to Wrangler local D1 and verified all seven expected Koin tables/views/triggers. The Worker deployment job was skipped for the pull-request event. This is branch validation, not production validation.
 
 ### UI work completed on the branch
 
@@ -234,8 +234,8 @@ For schema work, verify the local D1 schema and migration history first. Remote 
 
 ### Verified boundaries
 
-- 304 CI tests pass on PR head; local SQLite foundation tests separately pass 6/6.
-- UI/API source contract and Admin-only credit checks are in automated CI. Wrangler local-D1 route behavior and authenticated HTTP integration have not yet been executed.
+- 306 CI tests pass on PR head; local SQLite foundation tests separately pass 6/6; Wrangler local D1 migration 0023 and seven-object schema verification passed.
+- UI/API source contract and Admin-only credit checks are in automated CI. Wrangler local D1 has applied migration 0023 and verified the seven Koin schema objects. Authenticated Worker-route HTTP integration has not yet been executed.
 - No migration 0023 was applied to live D1. No live data was modified. No Worker was deployed.
 - Gate 0 remains **NOT GO** pending local-D1/route integration, reservation and round lifecycle/recovery, persisted Global/Per User Winrate and outcome engine, backend-only asset reference conversion, and final authentication/public-page regression.
 
@@ -246,3 +246,13 @@ For schema work, verify the local D1 schema and migration history first. Remote 
 - Tests include Rp67,587,669 → 675,877 Koin, exact boundaries, invalid input, and unsafe output.
 - The active live market providers in `src/market-data.js` produce USD/USDT reference quotes. They do not provide an IDR-denominated asset reference, so the converter is intentionally not applied to those quotes. An authoritative IDR source / conversion-feed contract is still unknown.
 - This helper is server-side only and does not create a Koin cash-equivalent, Member conversion control, or redemption path.
+
+
+## 15. Local D1 validation — CI run #788
+
+- Added CI steps to run `npm run db:local` and query the local D1 schema catalog for seven Koin objects.
+- GitHub Actions run #788 completed successfully on `a883e3415ff61813107a00967ee3ab20d3abd031`.
+- `0023_coin_ledger_foundation.sql` was applied successfully in Wrangler local D1.
+- Verified: `coin_accounts`, `coin_ledger`, `coin_account_reconciliation`, `coin_ledger_apply_to_account`, `coin_ledger_no_update`, `coin_ledger_no_delete`, and `users_create_zero_coin_account`.
+- Regression suite: **306 passed, 0 failed**. Worker production deployment job skipped.
+- Next exact implementation task: test authenticated Worker routes against local D1, including Admin/User/Owner role separation, Member account/history scoping, idempotent credit replay and audit rollback.
