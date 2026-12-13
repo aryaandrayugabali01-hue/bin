@@ -4,7 +4,7 @@
 **Repository:** `aryaandrayugabali01-hue/bin`  
 **Branch base:** `main`  
 **Base commit:** `109877939349191b5951fd765bf57c581642762e`  
-**Reference package:** `BINER_Member_v1.1_ACUAN_FINAL_Gate0(1).zip`  
+**Reference package:** Library `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` (original source name `BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip`)  
 **Reference SHA-256:** `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`
 
 ## Executive result
@@ -54,18 +54,23 @@ The public homepage still contains marketing copy referring to multi-asset walle
 
 ### Shared request client
 
-The Member UI uses the shared `api(path, options)` wrapper in `src/ui.js`. It sends JSON requests with credentials included and supports the idempotency key option for transaction-shaped requests. The active source consumers are grouped below.
+The Member UI uses the shared `api(path, options)` wrapper in `src/ui.js`. It sends JSON requests with credentials included and supports the idempotency key option for transaction-shaped requests. The following rows separate the actual callsites; a function is not credited with requests made by unrelated form or click handlers.
 
-| UI consumer | API calls observed in source | Role / purpose |
+| UI consumer / callsite | API calls observed in source | Role / purpose |
 |---|---|---|
-| `refresh` | `GET /api/market`, `GET /api/notifications`, `GET /api/auth/me` | Member session refresh, public market and notification refresh |
-| `authView` | `GET /api/auth/google/start` (navigation) | Google OAuth start |
-| `pollUserNotifications` | `POST /api/auth/login`, `POST /api/auth/register`, `POST /api/notifications`, `POST /api/auth/logout` | Member auth, notification actions and logout |
-| `adminView` | `GET /api/admin/users`, `GET /api/admin/audit` | Admin Member list and audit view |
-| `boot` | `POST /api/admin/login`, `POST /api/owner/login`, `GET /api/auth/me`, role-specific actions | Portal session selection, login and delegated actions |
-| `ownerView` | `GET /api/owner/system`, `GET /api/owner/admins`, `GET /api/owner/audit` | Owner system control, Admin access and audit |
-| Member profile handlers | `PATCH /api/profile`, `POST /api/profile/password` | Profile and password management |
-| Member notification handlers | `GET /api/notifications`, `POST /api/notifications` | Notification list/read actions |
+| `refresh()` — authenticated Member | `GET /api/notifications`, `GET /api/auth/me` | Refresh the signed-in Member identity and notification state. |
+| `refresh()` — unauthenticated shell | `GET /api/market` | Public market snapshot only; this request is skipped when `state.user` is present. |
+| `authView()` | `GET /api/auth/google/start` (navigation) | Starts Google OAuth. |
+| `auth-form` submit handler | `POST /api/auth/login` or `POST /api/auth/register` | Member login and registration, selected by the current auth tab. |
+| `pollUserNotifications()` | `GET /api/notifications` only | Polls the authenticated Member notification list and unread count. |
+| Notification click handler | `POST /api/notifications` | Marks all notifications read or marks one notification by ID. |
+| Logout confirmation click handler | `POST /api/auth/logout` for Member; `POST /api/admin/logout` or `POST /api/owner/logout` for the corresponding control portal | Ends the selected portal session after explicit confirmation. |
+| `control-form` submit handler | `POST /api/admin/login` or `POST /api/owner/login` | Admin and Owner credential login. |
+| `adminView()` | `GET /api/admin/users`, `GET /api/admin/audit` | Admin Member list and audit view. |
+| `ownerView()` | `GET /api/owner/system`, `GET /api/owner/admins`, `GET /api/owner/audit` | Owner system control, Admin access and audit. |
+| Member profile handlers | `PATCH /api/profile`, `POST /api/profile/password` | Profile and password management. |
+
+Source checked against `src/ui.js` blob `bd414ee9187e4690a13b92da92634bc5d75a82a8` on main `109877939349191b5951fd765bf57c581642762e`. The poller does not submit login, registration, notification mutations, or logout.
 
 ### Current backend route surface
 
