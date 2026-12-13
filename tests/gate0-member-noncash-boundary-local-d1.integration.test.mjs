@@ -234,7 +234,7 @@ test('Member non-cash guard blocks every legacy money and asset route on local D
       });
       const payload = await response.json();
       assert.equal(response.status, 410, `${method} ${path} must be outside the Member non-cash scope`);
-      assert.equal(payload.error.code, 'KOIN_NON_CASH_SCOPE', `${method} ${path}`);
+      assert.equal(payload.error.code, 'LEGACY_FEATURE_DISABLED', `${method} ${path}`);
     }
 
     const after = queryRows(snapshotSql);
