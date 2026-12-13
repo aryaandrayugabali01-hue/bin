@@ -408,28 +408,33 @@ async function controlLogin(request, env, role) {
   if (role === 'owner' && !credentials.length) return fail('Akun Owner belum dikonfigurasi di Cloudflare Secrets.', 503, 'CONTROL_LOGIN_NOT_CONFIGURED');
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
   const limiterKey = ('control-login:' + role + ':' + ip).slice(0, 220);
-  if (await authBlocked(env, limiterKey)) return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
   const body = await readJson(request);
   const username = String(body.username || '').trim();
   const password = String(body.password || '');
   let matched = credentials.some(item => constantTimeEqual(username, item.username) && constantTimeEqual(password, item.password));
   let account = null;
+  let managed = null;
   let managedAccountFound = false;
   if (!matched && role === 'admin' && /^[a-zA-Z0-9_.-]{3,40}$/.test(username)) {
     const fingerprint = await digest('managed-admin:' + username.toLowerCase());
     const email = 'managed-admin-' + fingerprint.replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24) + '@internal.biner.invalid';
-    const managed = await env.DB.prepare("SELECT id,email,display_name,role,status,password_hash FROM users WHERE email=? AND role='admin' LIMIT 1").bind(email).first();
+    managed = await env.DB.prepare("SELECT id,email,display_name,role,status,password_hash FROM users WHERE email=? AND role='admin' LIMIT 1").bind(email).first();
     managedAccountFound = Boolean(managed);
-    if (managed && managed.status === 'ACTIVE' && await verifyPassword(password, managed.password_hash)) {
-      account = managed;
-      matched = true;
-    }
   }
   if (role === 'admin' && credentials.length === 0 && !managedAccountFound) {
     return fail('Akun Admin belum dikonfigurasi. Tambahkan pasangan ADMIN_USERNAME dan ADMIN_PASSWORD (atau ADMIN_USERNAME2 dan ADMIN_PASSWORD2) pada Cloudflare Worker Secrets.', 503, 'CONTROL_LOGIN_NOT_CONFIGURED');
   }
-  await rateLimitAuth(env, limiterKey, matched);
+  // Admit and count this attempt atomically. A read-before-write check lets
+  // concurrent password guesses all pass the threshold before any write lands.
+  if (!await admitControlLoginAttempt(env, limiterKey)) {
+    return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
+  }
+  if (!matched && managed && managed.status === 'ACTIVE' && await verifyPassword(password, managed.password_hash)) {
+    account = managed;
+    matched = true;
+  }
   if (!matched) return fail('Username atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
+  await rateLimitAuth(env, limiterKey, true);
   if (!account) {
     try {
       account = await ensureControlUser(env, role, username);
@@ -450,7 +455,6 @@ async function controlLogin(request, env, role) {
   };
   return json({ ok: true, authenticated: true, user: user }, 200, { 'Set-Cookie': sessionCookie(token, maxAge, cookieName, role === 'owner' ? 'Strict' : 'Lax') });
 }
-
 async function rateLimitAuth(env, key, success) {
   const now = Math.floor(Date.now() / 1000);
   if (success) {
@@ -469,6 +473,29 @@ async function authBlocked(env, key) {
   const row = await env.DB.prepare('SELECT blocked_until FROM auth_attempts WHERE key=?').bind(key).first();
   return Number(row?.blocked_until || 0) > Math.floor(Date.now() / 1000);
 }
+async function admitControlLoginAttempt(env, key) {
+  const now = Math.floor(Date.now() / 1000);
+  const result = await env.DB.prepare(`
+    INSERT INTO auth_attempts(key,attempts,window_started_at,blocked_until)
+    VALUES(?,1,?,0)
+    ON CONFLICT(key) DO UPDATE SET
+      attempts=CASE WHEN excluded.window_started_at-auth_attempts.window_started_at > 900 THEN 1 ELSE auth_attempts.attempts+1 END,
+      window_started_at=CASE WHEN excluded.window_started_at-auth_attempts.window_started_at > 900 THEN excluded.window_started_at ELSE auth_attempts.window_started_at END,
+      blocked_until=CASE
+        WHEN excluded.window_started_at-auth_attempts.window_started_at > 900 THEN 0
+        WHEN auth_attempts.attempts+1 >= 8 THEN excluded.window_started_at+900
+        ELSE auth_attempts.blocked_until
+      END
+    WHERE auth_attempts.blocked_until <= excluded.window_started_at
+      AND (
+        excluded.window_started_at-auth_attempts.window_started_at > 900
+        OR auth_attempts.attempts < 8
+      )
+    RETURNING key
+  `).bind(key, now).all();
+  return (result.results || []).some(row => row.key === key);
+}
+
 
 // Admit and count the IP + authenticated-user dimensions in one SQLite write.
 // D1 serializes this statement, so concurrent guesses cannot all pass a separate
