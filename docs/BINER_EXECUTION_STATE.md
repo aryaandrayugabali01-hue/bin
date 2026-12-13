@@ -182,7 +182,7 @@ For schema work, verify the local D1 schema and migration history first. Remote 
 - Cloudflare Worker Domain confirms `biner.my.id` is enabled and bound to the existing production Worker `biner`.
 - Live Browser Rendering observed `/`, `/privacy`, and `/terms` at HTTP 200. The pages use no-store caching and expected security headers; legal pages use CSP with `script-src 'none'`.
 - Live `/api/health` returned HTTP 200 and reported D1 connected.
-- Homepage screenshot was captured at mobile viewport 320×693 and archived at `docs/evidence/public-home-mobile-320x693-2026-12-13.svg`; SHA-256: `1efc6938b980a470111f5177eeb9f3c905211385b8ad5a108b27350160fe356d`.
+- Homepage screenshot was captured at mobile viewport 320×693 and archived at `docs/evidence/public-home-mobile-320x693-2026-12-13.svg`; SHA-256: `b3edeed5ec6128b01e57862bcfc2c95d4954d628ee187de30abd77b5dacad240`.
 
 ### API consumer inventory — PASS WITH FOLLOW-UP
 
