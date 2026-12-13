@@ -6,6 +6,7 @@ import { PUBLIC_SHELL_CSS } from '../src/public-shell.js';
 import BinerWorker from '../src/index.js';
 
 const worker = await readFile(new URL('../src/index.js', import.meta.url), 'utf8');
+const bootstrapGenerator = await readFile(new URL('../scripts/generate-owner-bootstrap-secret.mjs', import.meta.url), 'utf8');
 const ui = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
 const schema = await readFile(new URL('../migrations/0001_initial.sql', import.meta.url), 'utf8');
 const idemSchema = await readFile(new URL('../migrations/0002_idempotency.sql', import.meta.url), 'utf8');
@@ -37,6 +38,12 @@ test('auth, market, Member Admin, Owner and health APIs remain active', () => {
   for (const route of ['/api/health','/api/auth/register','/api/auth/login','/api/auth/logout','/api/auth/me','/api/market','/api/admin/users','/api/admin/audit','/api/admin/invites','/api/owner/admins','/api/owner/system','/api/owner/audit']) {
     assert.ok(worker.includes(route), 'missing ' + route);
   }
+});
+
+test('Owner bootstrap provisioning generator uses a cryptographic 256-bit source', () => {
+  assert.match(bootstrapGenerator, /randomBytes\\(32\\)\\.toString\\('hex'\\)/);
+  assert.doesNotMatch(bootstrapGenerator, /Math\\.random/);
+  assert.match(worker, /Math\\.max\\(\\.\\.\\.deltaCounts\\.values\\(\\)\\) >= 24/);
 });
 
 test('User registration does not create an unrequested initial balance', () => {
