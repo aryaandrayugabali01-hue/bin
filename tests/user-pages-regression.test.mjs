@@ -24,7 +24,8 @@ test('Deposit preset resolves its amount input from the owning QRIS form', () =>
 
 test('Member refresh avoids legacy finance forms and keeps session polling separate from page renders',()=>{
  const refresh=blockBetween(ui,'async function refresh(options={}){','function nav(){');
- assert.ok(refresh.includes("Promise.allSettled([api('/api/notifications'),api('/api/auth/me')])"));
+ assert.match(refresh,/Promise\.allSettled\(\[/);
+ for(const route of ["/api/notifications","/api/auth/me","/api/koin/account","/api/koin/ledger?limit=30"])assert.ok(refresh.includes("api('"+route+"')"),'missing authenticated refresh source '+route);
  assert.doesNotMatch(refresh,/dipay-form|withdraw-form|api\('\/api\/wallet|api\('\/api\/transactions/);
  const backgroundPoll=ui.slice(ui.indexOf('boot();window.setInterval'));
  assert.ok(backgroundPoll.includes('pollUserNotifications'));
