@@ -404,6 +404,50 @@ async function authBlocked(env, key) {
   return Number(row?.blocked_until || 0) > Math.floor(Date.now() / 1000);
 }
 
+// Admit and count the IP + authenticated-user dimensions in one SQLite write.
+// D1 serializes this statement, so concurrent guesses cannot all pass a separate
+// read-before-write check after the eighth attempt has already been admitted.
+async function admitOwnerBootstrapAttempt(env, keys) {
+  if (!Array.isArray(keys) || keys.length !== 2 || keys[0] === keys[1]) {
+    throw new Error('Owner bootstrap requires distinct IP and user rate-limit keys.');
+  }
+  const now = Math.floor(Date.now() / 1000);
+  const result = await env.DB.prepare(`
+    INSERT INTO auth_attempts(key,attempts,window_started_at,blocked_until)
+    SELECT key,1,?,0 FROM (SELECT ? AS key UNION ALL SELECT ?)
+    WHERE NOT EXISTS (
+      SELECT 1 FROM auth_attempts
+      WHERE key IN (?,?)
+        AND (
+          blocked_until > ?
+          OR (window_started_at >= ? - 900 AND attempts >= 8)
+        )
+    )
+    ON CONFLICT(key) DO UPDATE SET
+      attempts=CASE
+        WHEN excluded.window_started_at-auth_attempts.window_started_at > 900 THEN 1
+        ELSE auth_attempts.attempts+1
+      END,
+      window_started_at=CASE
+        WHEN excluded.window_started_at-auth_attempts.window_started_at > 900 THEN excluded.window_started_at
+        ELSE auth_attempts.window_started_at
+      END,
+      blocked_until=CASE
+        WHEN excluded.window_started_at-auth_attempts.window_started_at > 900 THEN 0
+        WHEN auth_attempts.attempts+1 >= 8 THEN excluded.window_started_at+900
+        ELSE auth_attempts.blocked_until
+      END
+    WHERE auth_attempts.blocked_until <= excluded.window_started_at
+      AND (
+        excluded.window_started_at-auth_attempts.window_started_at > 900
+        OR auth_attempts.attempts < 8
+      )
+    RETURNING key,attempts,blocked_until
+  `).bind(now, keys[0], keys[1], keys[0], keys[1], now, now).all();
+  const admitted = new Set((result.results || []).map(row => row.key));
+  return keys.every(key => admitted.has(key));
+}
+
 const DIPAY_BASE_URL = 'https://www.dipayuk.com/api';
 const DIPAY_CALLBACK_URL = 'https://biner.my.id/api/dipay/callback';
 
@@ -640,11 +684,11 @@ if (path === '/api/auth/logout' && method === 'POST') {
       ('owner-bootstrap:ip:' + bootstrapIp).slice(0, 220),
       ('owner-bootstrap:user:' + user.id).slice(0, 220)
     ];
-    for (const limiterKey of bootstrapLimiterKeys) {
-      if (await authBlocked(env, limiterKey)) return fail('Terlalu banyak percobaan bootstrap Owner. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
+    // Admission and counting for both dimensions are one atomic D1 statement.
+    // A blocked IP or user key rejects the request before any key comparison.
+    if (!(await admitOwnerBootstrapAttempt(env, bootstrapLimiterKeys))) {
+      return fail('Terlalu banyak percobaan bootstrap Owner. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
     }
-    // Count the attempt before comparing the secret so malformed and guessed keys are throttled too.
-    for (const limiterKey of bootstrapLimiterKeys) await rateLimitAuth(env, limiterKey, false);
     const body = await readJson(request);
     const supplied = String(body.bootstrapKey || '');
     const bootstrapKeyValid = Boolean(env.BINER_BOOTSTRAP_KEY && supplied.length >= 32 &&
