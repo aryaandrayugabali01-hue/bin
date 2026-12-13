@@ -186,6 +186,11 @@ test('Owner bootstrap recovers a lost Set-Cookie response on local D1 without ch
     assert.equal(Number(firstState.session_count), 2);
     assert.equal(Number(firstState.bootstrap_audits), 1);
 
+    // The retained Member session is reserved for Owner recovery, not Member APIs.
+    const memberApiDenied = await fetch(`${baseUrl}/api/notifications`, { headers: { cookie: memberCookie } });
+    assert.equal(memberApiDenied.status, 403);
+    assert.equal((await memberApiDenied.json()).error.code, 'FORBIDDEN');
+
     // Retry with the original Member cookie, not the discarded first Owner cookie.
     const recovered = await bootstrap(memberCookie);
     assert.equal(recovered.status, 200, await recovered.text());
