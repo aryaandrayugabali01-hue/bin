@@ -116,7 +116,8 @@ class BootstrapD1 {
       }
     } else if (sql.includes('INSERT INTO sessions')) {
       const [tokenHash, userId, expiresAt] = args;
-      if (this.lastChanges === 1 && this.user.role === 'owner' && this.ownerId === userId) {
+      if (this.user.id === userId && this.user.role === 'owner' &&
+          this.user.status === 'ACTIVE' && this.ownerId === userId) {
         this.sessions.push({ token_hash: tokenHash, user_id: userId, expires_at: expiresAt });
         changes = 1;
       }
@@ -173,6 +174,57 @@ test('bootstrap accepts an authenticated Member session, promotes once, and retu
     {}
   );
   assert.equal(memberCookieCannotReplaceTheOwnerSession.status, 401);
+});
+
+test('the same Owner can recover a replacement Owner session after the bootstrap response is lost', async () => {
+  const DB = new BootstrapD1({ role: 'owner', ownerId: 'member-a' });
+  const env = { DB, BINER_BOOTSTRAP_KEY: BOOTSTRAP_KEY };
+  const response = await app.fetch(
+    request('/api/owner/bootstrap', { bootstrapKey: BOOTSTRAP_KEY }, 'biner_session=' + MEMBER_TOKEN),
+    env,
+    {}
+  );
+
+  assert.equal(response.status, 200);
+  assert.equal(DB.user.role, 'owner');
+  assert.equal(DB.ownerId, DB.user.id);
+  assert.equal(DB.sessions.length, 2);
+  assert.equal(DB.audit.length, 1);
+  assert.equal(DB.audit[0][2], 'member-a');
+  assert.match(response.headers.get('Set-Cookie') || '', /^biner_owner_session=.*HttpOnly; Secure; SameSite=Strict/);
+
+  const ownerCookie = response.headers.get('Set-Cookie').split(';')[0];
+  const ownerSession = await app.fetch(request('/api/owner/login', undefined, ownerCookie), env, {});
+  assert.equal(ownerSession.status, 200);
+  assert.equal((await ownerSession.json()).user.role, 'owner');
+});
+
+test('Owner bootstrap recovery rejects a session whose user does not own the singleton guard', async () => {
+  const DB = new BootstrapD1({ role: 'owner', ownerId: 'another-owner' });
+  const response = await app.fetch(
+    request('/api/owner/bootstrap', { bootstrapKey: BOOTSTRAP_KEY }, 'biner_session=' + MEMBER_TOKEN),
+    { DB, BINER_BOOTSTRAP_KEY: BOOTSTRAP_KEY },
+    {}
+  );
+
+  assert.equal(response.status, 409);
+  assert.equal((await response.json()).error.code, 'OWNER_ALREADY_INITIALIZED');
+  assert.equal(DB.sessions.length, 1);
+  assert.equal(DB.audit.length, 0);
+});
+
+test('Owner bootstrap recovery still requires the bootstrap key', async () => {
+  const DB = new BootstrapD1({ role: 'owner', ownerId: 'member-a' });
+  const response = await app.fetch(
+    request('/api/owner/bootstrap', { bootstrapKey: 'incorrect-key' }, 'biner_session=' + MEMBER_TOKEN),
+    { DB, BINER_BOOTSTRAP_KEY: BOOTSTRAP_KEY },
+    {}
+  );
+
+  assert.equal(response.status, 403);
+  assert.equal((await response.json()).error.code, 'INVALID_BOOTSTRAP_KEY');
+  assert.equal(DB.sessions.length, 1);
+  assert.equal(DB.audit.length, 0);
 });
 
 test('bootstrap recovers a guard already reserved for the same Member after an interrupted legacy attempt', async () => {
