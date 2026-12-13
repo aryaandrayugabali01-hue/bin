@@ -132,6 +132,11 @@ class FakeD1 {
   }
 
   async run(sql, args) {
+    if (sql.startsWith('INSERT INTO auth_attempts(key,attempts,window_started_at,blocked_until) VALUES')) {
+      const [key,attempts,window_started_at,blocked_until] = args;
+      this.authAttempts.set(key, { attempts, window_started_at, blocked_until });
+      return { meta: { changes: 1 } };
+    }
     if (sql.includes('INSERT INTO auth_attempts')) {
       const [key] = args;
       const current = this.authAttempts.get(key) || { attempts: 0, blocked_until: 0 };
@@ -141,11 +146,6 @@ class FakeD1 {
     if (sql.startsWith('DELETE FROM auth_attempts WHERE key LIKE ?')) {
       const prefix = String(args[0]).replace(/%$/, '');
       for (const key of [...this.authAttempts.keys()]) if (key.startsWith(prefix)) this.authAttempts.delete(key);
-      return { meta: { changes: 1 } };
-    }
-    if (sql.startsWith('INSERT INTO auth_attempts(key,attempts,window_started_at,blocked_until) VALUES')) {
-      const [key,attempts,window_started_at,blocked_until] = args;
-      this.authAttempts.set(key, { attempts, window_started_at, blocked_until });
       return { meta: { changes: 1 } };
     }
     if (sql.includes('DELETE FROM auth_attempts')) {
