@@ -353,34 +353,50 @@ test('registration no longer requires invitation codes and ignores legacy invite
   assert.equal(DB.users.length, 2);
 });
  
-test('registration email budget cannot be reset with fresh phone numbers and distributed IPs', async () => {
+test('unverified registration identifiers cannot be cross-IP locked out and per-IP throttling remains', async () => {
   const DB = new FakeD1();
   const env = { DB };
-  const original = await app.fetch(request('/api/auth/register', {
+  const invalidAttempts = [];
+  for (let index = 1; index <= 8; index += 1) {
+    invalidAttempts.push(await app.fetch(request('/api/auth/register', {
+      phone: '081234567890',
+      email: 'not-an-email',
+      password: 'BinerTest!2026',
+      displayName: 'Target Member'
+    }, { 'CF-Connecting-IP': '203.0.113.' + (40 + index) }), env, {}));
+  }
+  assert.deepEqual(invalidAttempts.map(response => response.status), Array(8).fill(400));
+  assert.equal([...DB.authAttempts.keys()].some(key => key.startsWith('register:account:') || key.startsWith('register:email:')), false);
+  assert.equal(DB.users.length, 0);
+
+  const legitimate = await app.fetch(request('/api/auth/register', {
     phone: '081234567890',
     email: 'target@example.test',
     password: 'BinerTest!2026',
     displayName: 'Target Member'
-  }, { 'CF-Connecting-IP': '203.0.113.30' }), env, {});
-  assert.equal(original.status, 201);
-
-  const attempts = [];
-  for (let index = 1; index <= 9; index += 1) {
-    attempts.push(await app.fetch(request('/api/auth/register', {
-      phone: '08123456789' + index,
-      email: 'target@example.test',
-      password: 'BinerTest!2026',
-      displayName: 'Duplicate Email Attempt'
-    }, { 'CF-Connecting-IP': '203.0.113.' + (40 + index) }), env, {}));
-  }
-  assert.deepEqual(attempts.map(response => response.status), [409,409,409,409,409,409,409,409,429]);
-  const emailBudget = DB.authAttempts.get('register:email:target@example.test');
-  assert.equal(emailBudget.attempts, 8);
-  assert.ok(emailBudget.blocked_until > Math.floor(Date.now() / 1000));
-  assert.equal(DB.authAttempts.has('register:ip:203.0.113.49'), false);
-  assert.equal(DB.authAttempts.has('register:account:081234567899'), false);
+  }, { 'CF-Connecting-IP': '203.0.113.99' }), env, {});
+  assert.equal(legitimate.status, 201);
   assert.equal(DB.users.length, 1);
   assert.equal(DB.sessions.length, 1);
+
+  const sameIp = '203.0.113.120';
+  for (let index = 1; index <= 8; index += 1) {
+    const response = await app.fetch(request('/api/auth/register', {
+      phone: '08123456789' + index,
+      email: 'invalid-' + index,
+      password: 'BinerTest!2026',
+      displayName: 'Rate Limit Test'
+    }, { 'CF-Connecting-IP': sameIp }), env, {});
+    assert.equal(response.status, 400);
+  }
+  const blocked = await app.fetch(request('/api/auth/register', {
+    phone: '081234567899',
+    email: 'valid@example.test',
+    password: 'BinerTest!2026',
+    displayName: 'Rate Limit Test'
+  }, { 'CF-Connecting-IP': sameIp }), env, {});
+  assert.equal(blocked.status, 429);
+  assert.equal(DB.authAttempts.get('register:ip:' + sameIp).attempts, 8);
 });
 
 test('Admin and Owner credentials establish separate role-validated sessions', async () => {
