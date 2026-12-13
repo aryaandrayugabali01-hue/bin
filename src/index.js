@@ -462,16 +462,20 @@ async function clearAuthRateLimit(env, key) {
   await env.DB.prepare('DELETE FROM auth_attempts WHERE key=?').bind(key).run();
 }
 async function admitDualRateLimitAttempt(env, keys) {
-  if (!Array.isArray(keys) || keys.length !== 2 || keys[0] === keys[1]) {
-    throw new Error('Dual rate limit requires distinct IP and account keys.');
+  if (!Array.isArray(keys) || keys.length < 2 ||
+      keys.some(key => typeof key !== 'string' || !key) ||
+      new Set(keys).size !== keys.length) {
+    throw new Error('Rate limit requires at least two distinct keys.');
   }
   const now = Math.floor(Date.now() / 1000);
+  const insertSources = keys.map(() => 'SELECT ? AS key').join(' UNION ALL ');
+  const keyPlaceholders = keys.map(() => '?').join(',');
   const result = await env.DB.prepare(`
     INSERT INTO auth_attempts(key,attempts,window_started_at,blocked_until)
-    SELECT key,1,?,0 FROM (SELECT ? AS key UNION ALL SELECT ?)
+    SELECT key,1,?,0 FROM (${insertSources})
     WHERE NOT EXISTS (
       SELECT 1 FROM auth_attempts
-      WHERE key IN (?,?)
+      WHERE key IN (${keyPlaceholders})
         AND (
           blocked_until > ?
           OR (window_started_at >= ? - 900 AND attempts >= 8)
@@ -497,7 +501,7 @@ async function admitDualRateLimitAttempt(env, keys) {
         OR auth_attempts.attempts < 8
       )
     RETURNING key,attempts,blocked_until
-  `).bind(now, keys[0], keys[1], keys[0], keys[1], now, now).all();
+  `).bind(now, ...keys, ...keys, now, now).all();
   const admitted = new Set((result.results || []).map(row => row.key));
   return keys.every(key => admitted.has(key));
 }
@@ -750,10 +754,13 @@ if (path === '/api/auth/logout' && method === 'POST') {
     const bootstrapIp = request.headers.get('CF-Connecting-IP') || 'unknown';
     const bootstrapLimiterKeys = [
       ('owner-bootstrap:ip:' + bootstrapIp).slice(0, 220),
-      ('owner-bootstrap:user:' + user.id).slice(0, 220)
+      ('owner-bootstrap:user:' + user.id).slice(0, 220),
+      ...(user.role === 'user' ? ['owner-bootstrap:shared:v1'] : [])
     ];
-    // Admission and counting for both dimensions are one atomic D1 statement.
-    // A blocked IP or user key rejects the request before any key comparison.
+    // First-time Member promotion also consumes one deployment-wide shared-key
+    // budget, so fresh accounts and distributed IPs cannot reset the secret's
+    // guess budget. Same-Owner recovery keeps its IP/account-only budget.
+    // All applicable dimensions are admitted and counted in one atomic D1 statement.
     if (!(await admitDualRateLimitAttempt(env, bootstrapLimiterKeys))) {
       return fail('Terlalu banyak percobaan bootstrap Owner. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
     }
