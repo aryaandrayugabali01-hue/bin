@@ -238,3 +238,11 @@ For schema work, verify the local D1 schema and migration history first. Remote 
 - UI/API source contract and Admin-only credit checks are in automated CI. Wrangler local-D1 route behavior and authenticated HTTP integration have not yet been executed.
 - No migration 0023 was applied to live D1. No live data was modified. No Worker was deployed.
 - Gate 0 remains **NOT GO** pending local-D1/route integration, reservation and round lifecycle/recovery, persisted Global/Per User Winrate and outcome engine, backend-only asset reference conversion, and final authentication/public-page regression.
+
+## 14. Backend-only asset-reference conversion — 2026-12-14
+
+- Added `convertIdrAssetReferencePriceToKoin()` to `src/koin.js`.
+- It accepts only a positive integer IDR price string, uses BigInt arithmetic for `ceil(IDR / 100)`, and rejects malformed or unsafe results.
+- Tests include Rp67,587,669 → 675,877 Koin, exact boundaries, invalid input, and unsafe output.
+- The active live market providers in `src/market-data.js` produce USD/USDT reference quotes. They do not provide an IDR-denominated asset reference, so the converter is intentionally not applied to those quotes. An authoritative IDR source / conversion-feed contract is still unknown.
+- This helper is server-side only and does not create a Koin cash-equivalent, Member conversion control, or redemption path.
