@@ -38,3 +38,12 @@ The Worker validates 64-hex format and rejects obvious low-diversity, repeated-b
 - Local-D1 integration verifies Owner and Member login from a new IP requires and consumes the challenge after a distributed failure budget, while successful credentials clear the new IP counter.
 - Local-D1 bootstrap recovery uses an isolated persistence directory; immutable audit rows are not deleted during cleanup.
 - Exact-head CI and explicit security re-review must pass before this candidate can be considered for merge.
+
+
+## Run 165 review clarification — predictable pattern and CSPRNG provenance
+
+- The exact review sample `00112233445566778899aabbccddeeff0112233445566778899aabbccddeeff0` is rejected by the current `isValidBootstrapKeyFormat` delta-sequence guard: its adjacent-byte delta `0x11` repeats 29 times, exceeding the configured maximum of 23.
+- Added a runtime regression using that exact sample, in addition to repeated-byte, repeated-block, sequential and malformed keys. It asserts rejection occurs before attempt-budget consumption or Owner promotion.
+- Added a source-contract regression that the supported generator is `scripts/generate-owner-bootstrap-secret.mjs`, invoked by `npm run owner:bootstrap-secret`, and uses `crypto.randomBytes(32)` to emit 64 hexadecimal characters.
+- This format validator is only a structural filter. It cannot prove that an operator supplied a random secret. The only supported provisioning procedure is the CSPRNG generator above and the existing Worker secret store; manual/pattern-based keys are not acceptable.
+- Production Worker settings currently do not show a `BINER_BOOTSTRAP_KEY` secret binding; production Owner count and `owner_guard` remain zero. No secret was created or changed in this run. The P2 remains a release blocker until the key is provisioned through the documented CSPRNG procedure and independently verified under change control.
