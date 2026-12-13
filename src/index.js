@@ -437,7 +437,7 @@ async function controlLogin(request, env, role) {
     matched = true;
   }
   if (!matched) return fail('Username atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
-  for (const limiterKey of limiterKeys) await rateLimitAuth(env, limiterKey, true);
+  for (const limiterKey of limiterKeys) await clearAuthRateLimit(env, limiterKey);
   if (!account) {
     try {
       account = await ensureControlUser(env, role, username);
@@ -458,27 +458,9 @@ async function controlLogin(request, env, role) {
   };
   return json({ ok: true, authenticated: true, user: user }, 200, { 'Set-Cookie': sessionCookie(token, maxAge, cookieName, role === 'owner' ? 'Strict' : 'Lax') });
 }
-async function rateLimitAuth(env, key, success) {
-  const now = Math.floor(Date.now() / 1000);
-  if (success) {
-    await env.DB.prepare('DELETE FROM auth_attempts WHERE key=?').bind(key).run();
-    return;
-  }
-  await env.DB.prepare(`INSERT INTO auth_attempts(key,attempts,window_started_at,blocked_until)
-    VALUES(?,1,?,0)
-    ON CONFLICT(key) DO UPDATE SET
-      attempts=CASE WHEN excluded.window_started_at-auth_attempts.window_started_at > 900 THEN 1 ELSE auth_attempts.attempts+1 END,
-      window_started_at=CASE WHEN excluded.window_started_at-auth_attempts.window_started_at > 900 THEN excluded.window_started_at ELSE auth_attempts.window_started_at END,
-      blocked_until=CASE WHEN (CASE WHEN excluded.window_started_at-auth_attempts.window_started_at > 900 THEN 1 ELSE auth_attempts.attempts+1 END) >= 8 THEN excluded.window_started_at+900 ELSE auth_attempts.blocked_until END`)
-    .bind(key, now).run();
+async function clearAuthRateLimit(env, key) {
+  await env.DB.prepare('DELETE FROM auth_attempts WHERE key=?').bind(key).run();
 }
-async function authBlocked(env, key) {
-  const row = await env.DB.prepare('SELECT blocked_until FROM auth_attempts WHERE key=?').bind(key).first();
-  return Number(row?.blocked_until || 0) > Math.floor(Date.now() / 1000);
-}
-// Admit and count the IP + account dimensions in one SQLite write.
-// D1 serializes this statement, so concurrent guesses cannot all pass a separate
-// read-before-write check after the eighth attempt has already been admitted.
 async function admitDualRateLimitAttempt(env, keys) {
   if (!Array.isArray(keys) || keys.length !== 2 || keys[0] === keys[1]) {
     throw new Error('Dual rate limit requires distinct IP and account keys.');
@@ -631,7 +613,7 @@ async function routeApi(request, env, ctx) {
       if (String(error).toLowerCase().includes('unique')) return fail('Email atau nomor WhatsApp sudah terdaftar.', 409, 'ACCOUNT_EXISTS');
       throw error;
     }
-    for (const limiterKey of registrationLimiterKeys) await rateLimitAuth(env, limiterKey, true);
+    for (const limiterKey of registrationLimiterKeys) await clearAuthRateLimit(env, limiterKey);
     const token = await sessionForUser(env, userId);
     return json({ ok: true, user: { id: userId, phone, email: email || phone, display_name: displayName, role: 'user', status: 'ACTIVE' } }, 201, { 'Set-Cookie': sessionCookie(token) });
   }
@@ -658,7 +640,7 @@ async function routeApi(request, env, ctx) {
     }
     const verified = Boolean(user && await verifyPassword(password, user.password_hash));
     if (verified) {
-      for (const limiterKey of loginLimiterKeys) await rateLimitAuth(env, limiterKey, true);
+      for (const limiterKey of loginLimiterKeys) await clearAuthRateLimit(env, limiterKey);
     }
     if (!verified || !user || user.status !== 'ACTIVE') return fail('Email/nomor WhatsApp atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
     const token = await sessionForUser(env, user.id);
@@ -780,7 +762,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
     const bootstrapKeyValid = Boolean(env.BINER_BOOTSTRAP_KEY && supplied.length >= 32 &&
       constantTimeEqual(supplied, env.BINER_BOOTSTRAP_KEY));
     if (!bootstrapKeyValid) return fail('Kode bootstrap tidak valid.', 403, 'INVALID_BOOTSTRAP_KEY');
-    for (const limiterKey of bootstrapLimiterKeys) await rateLimitAuth(env, limiterKey, true);
+    for (const limiterKey of bootstrapLimiterKeys) await clearAuthRateLimit(env, limiterKey);
     const ownerTokenBytes = crypto.getRandomValues(new Uint8Array(32));
     const ownerToken = Array.from(ownerTokenBytes, byte => byte.toString(16).padStart(2, '0')).join('');
     const ownerTokenHash = await digest(ownerToken);
