@@ -8,6 +8,8 @@ import { STATIC_ASSETS_BRAND } from './static-assets-brand.js';
 const INVITE_CODE_WHITELIST = Object.freeze(['ibiner', 'binerlive']);
 const SESSION_SECONDS = 60 * 60 * 24 * 7;
 const PASSWORD_HASH_ITERATIONS = 100000;
+const LOGIN_CHALLENGE_DIFFICULTY = 18;
+const LOGIN_CHALLENGE_TTL_SECONDS = 180;
 let googleOidcConfigCache = null;
 let googleJwksCache = null;
 
@@ -442,10 +444,11 @@ async function controlLogin(request, env, role) {
   if (role === 'admin' && credentials.length === 0 && !managedAccountFound) {
     return fail('Akun Admin belum dikonfigurasi. Tambahkan pasangan ADMIN_USERNAME dan ADMIN_PASSWORD (atau ADMIN_USERNAME2 dan ADMIN_PASSWORD2) pada Cloudflare Worker Secrets.', 503, 'CONTROL_LOGIN_NOT_CONFIGURED');
   }
-  // Source-IP throttling is the pre-verification admission control. The account
-  // budget records failed credentials only; it must never reject a valid password
-  // because another source IP exhausted the account's failure counter.
-  if (!await admitDualRateLimitAttempt(env, [ipLimiterKey])) {
+  const challengeState = await prepareLoginChallenge(env, accountLimiterKey, request, body);
+  if (challengeState.response) return challengeState.response;
+  // An exhausted account budget requires a one-time account-bound proof before
+  // the expensive password verifier runs. A valid proof grants exactly one attempt.
+  if (!challengeState.challenged && !await admitDualRateLimitAttempt(env, [ipLimiterKey])) {
     return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
   }
   if (!matched && managed && managed.status === 'ACTIVE' && await verifyPassword(password, managed.password_hash)) {
@@ -461,6 +464,7 @@ async function controlLogin(request, env, role) {
   }
   await clearAuthRateLimit(env, ipLimiterKey);
   await clearAuthRateLimit(env, accountLimiterKey);
+  await clearAuthRateLimit(env, loginChallengeIssueLimiterKey(request));
   if (!account) {
     try {
       account = await ensureControlUser(env, role, username);
@@ -532,6 +536,95 @@ async function admitDualRateLimitAttempt(env, keys) {
 async function recordAccountPasswordFailure(env, key) {
   if (typeof key !== 'string' || !key) throw new Error('Account password failure requires a stable key.');
   return admitDualRateLimitAttempt(env, [key]);
+}
+}
+
+function randomHex(byteLength) {
+  const bytes = crypto.getRandomValues(new Uint8Array(byteLength));
+  return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+}
+function hasLeadingZeroBits(bytes, bits) {
+  const wholeBytes = Math.floor(bits / 8);
+  for (let index = 0; index < wholeBytes; index += 1) {
+    if (bytes[index] !== 0) return false;
+  }
+  const remaining = bits % 8;
+  return remaining === 0 || (bytes[wholeBytes] >> (8 - remaining)) === 0;
+}
+function loginChallengeIssueLimiterKey(request) {
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  return ('login-challenge:ip:' + ip).slice(0, 220);
+}
+async function readAuthAttempt(env, key) {
+  return env.DB.prepare('SELECT attempts,window_started_at,blocked_until FROM auth_attempts WHERE key=? LIMIT 1')
+    .bind(key).first();
+}
+function isAuthAttemptBlocked(row, now) {
+  if (!row) return false;
+  return Number(row.blocked_until || 0) > now ||
+    (Number(row.window_started_at || 0) >= now - 900 && Number(row.attempts || 0) >= 8);
+}
+async function issueLoginChallenge(env, accountKey, request) {
+  const issueLimiterKey = loginChallengeIssueLimiterKey(request);
+  if (!await admitDualRateLimitAttempt(env, [issueLimiterKey])) {
+    return fail('Terlalu banyak permintaan verifikasi keamanan. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
+  }
+  const accountHash = (await digest('login-challenge-account:' + accountKey)).replace(/[^a-z0-9]/gi, '');
+  const id = randomHex(16);
+  const nonce = randomHex(32);
+  const challengeKey = 'login-challenge:' + accountHash + ':' + id + ':' + nonce;
+  const now = Math.floor(Date.now() / 1000);
+  await env.DB.prepare('DELETE FROM auth_attempts WHERE key LIKE ?')
+    .bind('login-challenge:' + accountHash + ':%').run();
+  await env.DB.prepare('INSERT INTO auth_attempts(key,attempts,window_started_at,blocked_until) VALUES(?,1,?,?)')
+    .bind(challengeKey, now, now + LOGIN_CHALLENGE_TTL_SECONDS).run();
+  return json({
+    ok: false,
+    error: {
+      code: 'LOGIN_CHALLENGE_REQUIRED',
+      message: 'Verifikasi keamanan tambahan diperlukan sebelum mencoba masuk kembali.'
+    },
+    challenge: {
+      id,
+      nonce,
+      difficulty: LOGIN_CHALLENGE_DIFFICULTY,
+      expiresAt: now + LOGIN_CHALLENGE_TTL_SECONDS
+    }
+  }, 429);
+}
+async function consumeLoginChallenge(env, accountKey, challenge) {
+  const id = String(challenge?.id || '');
+  const nonce = String(challenge?.nonce || '');
+  const solution = String(challenge?.solution || '');
+  if (!/^[a-f0-9]{32}$/i.test(id) || !/^[a-f0-9]{64}$/i.test(nonce) || !/^\d{1,12}$/.test(solution)) return false;
+  const proofText = 'BINER_LOGIN_POW_V1:' + id + ':' + nonce + ':' + solution;
+  const proofBytes = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(proofText)));
+  if (!hasLeadingZeroBits(proofBytes, LOGIN_CHALLENGE_DIFFICULTY)) return false;
+  const accountHash = (await digest('login-challenge-account:' + accountKey)).replace(/[^a-z0-9]/gi, '');
+  const challengeKey = 'login-challenge:' + accountHash + ':' + id + ':' + nonce;
+  const now = Math.floor(Date.now() / 1000);
+  const results = await env.DB.batch([
+    env.DB.prepare('UPDATE auth_attempts SET attempts=2 WHERE key=? AND attempts=1 AND blocked_until>?')
+      .bind(challengeKey, now),
+    env.DB.prepare('UPDATE auth_attempts SET attempts=7,window_started_at=?,blocked_until=0 WHERE key=? AND (blocked_until>? OR (window_started_at>=?-900 AND attempts>=8)) AND EXISTS (SELECT 1 FROM auth_attempts WHERE key=? AND attempts=2 AND blocked_until>?)')
+      .bind(now, accountKey, now, now, challengeKey, now),
+    env.DB.prepare('DELETE FROM auth_attempts WHERE key=? AND attempts=2')
+      .bind(challengeKey)
+  ]);
+  return Number(results[0]?.meta?.changes || 0) === 1 &&
+    Number(results[1]?.meta?.changes || 0) === 1;
+}
+async function prepareLoginChallenge(env, accountKey, request, body) {
+  const now = Math.floor(Date.now() / 1000);
+  const row = await readAuthAttempt(env, accountKey);
+  if (!isAuthAttemptBlocked(row, now)) return { challenged: false };
+  if (body?.loginChallenge && await consumeLoginChallenge(env, accountKey, body.loginChallenge)) {
+    return { challenged: true };
+  }
+  return {
+    challenged: false,
+    response: await issueLoginChallenge(env, accountKey, request)
+  };
 }
 
 const DIPAY_BASE_URL = 'https://www.dipayuk.com/api';
@@ -668,7 +761,9 @@ async function routeApi(request, env, ctx) {
     const loginIdentity = user?.id || email || phone || ip;
     const loginIpLimiterKey = ('login:ip:' + ip).slice(0, 220);
     const loginAccountLimiterKey = ('login:account:' + loginIdentity.toLowerCase()).slice(0, 220);
-    if (!await admitDualRateLimitAttempt(env, [loginIpLimiterKey])) {
+    const challengeState = await prepareLoginChallenge(env, loginAccountLimiterKey, request, body);
+    if (challengeState.response) return challengeState.response;
+    if (!challengeState.challenged && !await admitDualRateLimitAttempt(env, [loginIpLimiterKey])) {
       return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
     }
     const verified = Boolean(user && await verifyPassword(password, user.password_hash));
@@ -684,6 +779,7 @@ async function routeApi(request, env, ctx) {
     }
     await clearAuthRateLimit(env, loginIpLimiterKey);
     await clearAuthRateLimit(env, loginAccountLimiterKey);
+    await clearAuthRateLimit(env, loginChallengeIssueLimiterKey(request));
     const token = await sessionForUser(env, user.id);
     await audit(env, user, 'USER_LOGIN', 'USER', user.id, {}, request);
     const publicEmail = user.email && !String(user.email).endsWith('@internal.biner.invalid') ? user.email : (user.phone || phone);
