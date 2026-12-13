@@ -1,0 +1,242 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createHash, webcrypto } from 'node:crypto';
+import app from '../src/index.js';
+
+if (!globalThis.crypto) globalThis.crypto = webcrypto;
+
+const OWNER_USERNAME = 'dedicated-owner';
+const OWNER_PASSWORD = 'dedicated-owner-password-for-runtime-test';
+const hash = value => createHash('sha256').update(value).digest('base64');
+
+class OwnerLoginD1 {
+  constructor({ owners = [], guardOwnerId = null, users = [] } = {}) {
+    this.users = [
+      ...users.map(user => structuredClone(user)),
+      ...owners.map(owner => ({
+        email: owner.id + '@example.test',
+        display_name: owner.id,
+        role: 'owner',
+        status: 'ACTIVE',
+        ...structuredClone(owner)
+      }))
+    ];
+    this.ownerGuardId = guardOwnerId;
+    this.sessions = [];
+    this.auditLogs = [];
+    this.authAttempts = new Map();
+    this.batchTail = Promise.resolve();
+  }
+
+  prepare(sql) {
+    const db = this;
+    return {
+      sql,
+      args: [],
+      bind(...args) { this.args = args; return this; },
+      first() { return db.first(this.sql, this.args); },
+      all() { return db.all(this.sql, this.args); },
+      run() { return db.run(this.sql, this.args); }
+    };
+  }
+
+  async first(sql, args) {
+    if (sql.includes('SELECT is_paused FROM system_control')) return { is_paused: 0 };
+    if (sql.includes('SELECT blocked_until FROM auth_attempts WHERE key=?')) {
+      const row = this.authAttempts.get(args[0]);
+      return row ? { blocked_until: row.blocked_until } : null;
+    }
+    if (sql.includes('SELECT owner_user_id FROM owner_guard WHERE singleton_id=1')) {
+      return this.ownerGuardId ? { owner_user_id: this.ownerGuardId } : null;
+    }
+    throw new Error('Unexpected OwnerLoginD1 first() query: ' + sql);
+  }
+
+  async all(sql) {
+    if (sql.includes("FROM users WHERE role='owner'")) {
+      return {
+        results: this.users.filter(user => user.role === 'owner')
+          .sort((a, b) => String(a.created_at || '').localeCompare(String(b.created_at || ''))
+          .slice(0, 2)
+      };
+    }
+    throw new Error('Unexpected OwnerLoginD1 all() query: ' + sql);
+  }
+
+  async batch(statements) {
+    const previous = this.batchTail;
+    let release;
+    this.batchTail = new Promise(resolve => { release = resolve; });
+    await previous;
+    const snapshot = {
+      users: this.users.map(user => ({ ...user })),
+      ownerGuardId: this.ownerGuardId,
+      sessions: this.sessions.map(row => ({ ...row })),
+      auditLogs: this.auditLogs.map(row => ({ ...row })),
+      authAttempts: new Map(this.authAttempts)
+    };
+    try {
+      const results = [];
+      for (const statement of statements) results.push(await this.run(statement.sql, statement.args));
+      return results;
+    } catch (error) {
+      this.users = snapshot.users;
+      this.ownerGuardId = snapshot.ownerGuardId;
+      this.sessions = snapshot.sessions;
+      this.auditLogs = snapshot.auditLogs;
+      this.authAttempts = snapshot.authAttempts;
+      throw error;
+    } finally {
+      release();
+    }
+  }
+
+  async run(sql, args) {
+    let changes = 0;
+    if (sql.includes('DELETE FROM auth_attempts WHERE key=?')) {
+      changes = this.authAttempts.delete(args[0]) ? 1 : 0;
+    } else if (sql.includes('INSERT INTO users(id,email,display_name,password_hash,role,status) SELECT')) {
+      const [id, email, displayName] = args;
+      const hasOwner = this.users.some(user => user.role === 'owner');
+      const emailExists = this.users.some(user => user.email === email);
+      if (!hasOwner && !emailExists) {
+        this.users.push({
+          id, email, display_name: displayName,
+          role: 'owner', status: 'ACTIVE'
+        });
+        changes = 1;
+      }
+    } else if (sql.includes('INSERT INTO owner_guard(singleton_id,owner_user_id)')) {
+      const [ownerId, expectedId] = args;
+      const owners = this.users.filter(user => user.role === 'owner');
+      if (!this.ownerGuardId && owners.length === 1 && owners[0].id === ownerId && ownerId === expectedId && owners[0].status === 'ACTIVE') {
+        this.ownerGuardId = ownerId;
+        changes = 1;
+      }
+    } else if (sql.includes('INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (?,?,?)')) {
+      const [tokenHash, userId, expiresAt] = args;
+      this.sessions.push({ token_hash: tokenHash, user_id: userId, expires_at: expiresAt });
+      changes = 1;
+    } else if (sql.includes('INSERT INTO audit_logs (id,actor_user_id,action,entity_type,entity_id,metadata_json) VALUES (?,?,?,?,?,?)')) {
+      const [id, actorId, action, entityType, entityId, metadata] = args;
+      this.auditLogs.push({ id, actor_user_id: actorId, action, entity_type: entityType, entity_id: entityId, metadata_json: metadata });
+      changes = 1;
+    } else {
+      throw new Error('Unexpected OwnerLoginD1 run() query: ' + sql);
+    }
+    return { meta: { changes } };
+  }
+}
+
+function loginRequest() {
+  return new Request('https://biner.my.id/api/owner/login', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'CF-Connecting-IP': '203.0.113.149'
+    },
+    body: JSON.stringify({ username: OWNER_USERNAME, password: OWNER_PASSWORD })
+  });
+}
+
+async function login(DB) {
+  return app.fetch(loginRequest(), {
+    DB,
+    OWNER_USERNAME,
+    OWNER_PASSWORD
+  }, {});
+}
+
+test('dedicated Owner login creates exactly one Owner and binds owner_guard atomically', async () => {
+  const DB = new OwnerLoginD1();
+  const first = await login(DB);
+  assert.equal(first.status, 200);
+  const firstBody = await first.json();
+  assert.equal(firstBody.user.role, 'owner');
+  assert.equal(DB.users.filter(user => user.role === 'owner').length, 1);
+  assert.equal(DB.ownerGuardId, firstBody.user.id);
+  assert.equal(DB.sessions.length, 1);
+  assert.equal(DB.auditLogs.length, 1);
+  assert.equal(DB.auditLogs[0].action, 'OWNER_LOGIN');
+
+  const second = await login(DB);
+  assert.equal(second.status, 200);
+  const secondBody = await second.json();
+  assert.equal(secondBody.user.id, firstBody.user.id);
+  assert.equal(DB.users.filter(user => user.role === 'owner').length, 1);
+  assert.equal(DB.ownerGuardId, firstBody.user.id);
+  assert.equal(DB.sessions.length, 2);
+  assert.equal(DB.auditLogs.length, 2);
+});
+
+test('dedicated Owner login reuses the Owner created by Member bootstrap', async () => {
+  const DB = new OwnerLoginD1({
+    owners: [{ id: 'bootstrapped-owner', email: 'member-owner@example.test', display_name: 'Original Member Name', role: 'owner', status: 'ACTIVE' }],
+    guardOwnerId: 'bootstrapped-owner'
+  });
+  const response = await login(DB);
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.user.id, 'bootstrapped-owner');
+  assert.equal(DB.users.filter(user => user.role === 'owner').length, 1);
+  assert.equal(DB.ownerGuardId, 'bootstrapped-owner');
+  assert.equal(DB.sessions.length, 1);
+  assert.equal(DB.auditLogs.length, 1);
+});
+
+test('dedicated Owner login adopts one legacy Owner without creating a second account', async () => {
+  const DB = new OwnerLoginD1({
+    owners: [{ id: 'legacy-owner', email: 'legacy-owner@example.test', display_name: 'Legacy Owner', role: 'owner', status: 'ACTIVE' }]
+  });
+  const response = await login(DB);
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.user.id, 'legacy-owner');
+  assert.equal(DB.users.filter(user => user.role === 'owner').length, 1);
+  assert.equal(DB.ownerGuardId, 'legacy-owner');
+  assert.equal(DB.sessions.length, 1);
+  assert.equal(DB.auditLogs.length, 1);
+});
+
+test('dedicated Owner login fails closed when multiple legacy Owners exist without a guard', async () => {
+  const DB = new OwnerLoginD1({
+    owners: [
+      { id: 'legacy-owner-a', email: 'legacy-owner-a@example.test', display_name: 'Legacy A', role: 'owner', status: 'ACTIVE' },
+      { id: 'legacy-owner-b', email: 'legacy-owner-b@example.test', display_name: 'Legacy B', role: 'owner', status: 'ACTIVE' }
+    ]
+  });
+  const response = await login(DB);
+  assert.equal(response.status, 409);
+  assert.equal((await response.json()).error.code, 'OWNER_SINGLETON_CONFLICT');
+  assert.equal(DB.ownerGuardId, null);
+  assert.equal(DB.sessions.length, 0);
+  assert.equal(DB.auditLogs.length, 0);
+});
+
+test('dedicated Owner login fails closed when owner_guard does not identify the only Owner', async () => {
+  const DB = new OwnerLoginD1({
+    owners: [
+      { id: 'guarded-owner', email: 'guarded@example.test', display_name: 'Guarded', role: 'owner', status: 'ACTIVE' },
+      { id: 'extra-owner', email: 'extra@example.test', display_name: 'Extra', role: 'owner', status: 'ACTIVE' }
+    ],
+    guardOwnerId: 'guarded-owner'
+  });
+  const response = await login(DB);
+  assert.equal(response.status, 409);
+  assert.equal((await response.json()).error.code, 'OWNER_SINGLETON_CONFLICT');
+  assert.equal(DB.sessions.length, 0);
+  assert.equal(DB.auditLogs.length, 0);
+});
+
+test('concurrent dedicated Owner logins converge on one guarded account', async () => {
+  const DB = new OwnerLoginD1();
+  const responses = await Promise.all(Array.from({ length: 12 }, () => login(DB)));
+  assert.ok(responses.every(response => response.status === 200));
+  const bodies = await Promise.all(responses.map(response => response.json()));
+  const ownerIds = new Set(bodies.map(body => body.user.id));
+  assert.equal(ownerIds.size, 1);
+  assert.equal(DB.users.filter(user => user.role === 'owner').length, 1);
+  assert.equal(DB.ownerGuardId, bodies[0].user.id);
+  assert.equal(DB.sessions.length, 12);
+  assert.equal(DB.auditLogs.length, 12);
+});
