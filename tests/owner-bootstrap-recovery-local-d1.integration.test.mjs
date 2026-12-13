@@ -161,17 +161,9 @@ test('Owner bootstrap recovers a lost Set-Cookie response on local D1 without ch
     const memberCookie = `biner_session=${memberToken}`;
     const secondMemberCookie = `biner_session=${secondToken}`;
     originalPaused = Number(queryIsolatedRows('SELECT is_paused FROM system_control WHERE singleton_id=1')[0]?.is_paused || 0);
-    // The account backoff must gate PBKDF2 even when a fresh IP is used.
+    // A blocked account failure budget must not reject the correct password from another IP.
     const memberAccountKey = 'login:account:' + memberId;
-    runIsolatedSql("INSERT INTO auth_attempts(key,attempts,window_started_at,blocked_until) VALUES('" + memberAccountKey + "',6,unixepoch()-5,unixepoch()+60)");
-    const blockedMemberLogin = await fetch(baseUrl + '/api/auth/login', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.111' },
-      body: JSON.stringify({ identifier: memberEmail, password: memberLoginPassword })
-    });
-    assert.equal(blockedMemberLogin.status, 429);
-    assert.equal((await blockedMemberLogin.json()).error.code, 'RATE_LIMITED');
-    runIsolatedSql("UPDATE auth_attempts SET blocked_until=unixepoch()-1 WHERE key='" + memberAccountKey + "'");
+    runIsolatedSql("INSERT INTO auth_attempts(key,attempts,window_started_at,blocked_until) VALUES('" + memberAccountKey + "',8,unixepoch()-5,unixepoch()+900)");
     const recoveredMemberLogin = await fetch(baseUrl + '/api/auth/login', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.112' },
@@ -180,8 +172,9 @@ test('Owner bootstrap recovers a lost Set-Cookie response on local D1 without ch
     assert.equal(recoveredMemberLogin.status, 200, await recoveredMemberLogin.clone().text());
     const recoveredCookie = (recoveredMemberLogin.headers.get('set-cookie') || '').match(/biner_session=([^;]+)/)?.[1];
     assert.ok(recoveredCookie, 'successful recovery login must issue a session cookie');
+    const remainingAccountAttempts = queryIsolatedRows("SELECT COUNT(*) AS n FROM auth_attempts WHERE key='" + memberAccountKey + "'");
+    assert.equal(Number(remainingAccountAttempts[0]?.n || 0), 0);
     runIsolatedSql('DELETE FROM sessions WHERE token_hash=' + sqlLiteral(hash(recoveredCookie)));
-    runIsolatedSql('DELETE FROM audit_logs WHERE actor_user_id=' + sqlLiteral(memberId));
     runIsolatedSql("DELETE FROM auth_attempts WHERE key LIKE 'login:%'");
     const bootstrap = (cookie, key = BOOTSTRAP_KEY, ip = bootstrapIp) => fetch(`${baseUrl}/api/owner/bootstrap`, {
       method: 'POST',
