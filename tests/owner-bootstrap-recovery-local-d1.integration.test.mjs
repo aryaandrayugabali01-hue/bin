@@ -567,7 +567,7 @@ test('dedicated Owner login creates and reuses one guarded account on isolated l
     assert.equal(Number(memberLoginAlternateIpCounter.count), 0, 'successful credentials clear their IP attempt counter');
     const memberState = queryLocalRows(
       'SELECT ' +
-      '(SELECT COUNT(*) FROM users WHERE id=' + sqlLiteral(memberId) + ' AND role=\\'user\\') AS member_count, ' +
+      "(SELECT COUNT(*) FROM users WHERE id=" + sqlLiteral(memberId) + " AND role='user') AS member_count, " +
       '(SELECT COUNT(*) FROM sessions WHERE user_id=' + sqlLiteral(memberId) + ') AS session_count, ' +
       '(SELECT COUNT(*) FROM audit_logs WHERE actor_user_id=' + sqlLiteral(memberId) + " AND action='USER_LOGIN') AS login_audits"
     )[0];
