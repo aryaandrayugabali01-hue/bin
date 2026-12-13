@@ -1,0 +1,82 @@
+name: BINER Gate 0 Recovery Rehearsal
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/gate0-recovery-rehearsal.yml"
+      - "docs/GATE0_BASELINE_API_BACKUP_ROLLBACK_EVIDENCE_2026-12-13.md"
+      - "docs/BINER_EXECUTION_STATE.md"
+
+permissions:
+  contents: read
+
+jobs:
+  v70-local-rollback-rehearsal:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout exact v70 deployed source
+        uses: actions/checkout@v4
+        with:
+          ref: 431a01a8738d7545fa4ba40d4486e43927562db0
+          path: v70
+
+      - name: Install and validate exact v70 source
+        working-directory: v70
+        run: |
+          npm install --no-audit --no-fund
+          npm run source:pack
+          npm run check
+          npm test
+
+      - name: Rebuild v70 D1 schema in isolated local SQLite
+        working-directory: v70
+        run: |
+          npm run db:local
+          npx wrangler d1 execute biner-db --local --command "SELECT COUNT(*) AS applied_migrations FROM d1_migrations; SELECT name FROM d1_migrations ORDER BY id DESC LIMIT 1;"
+
+      - name: Start v70 Worker with local D1 only
+        working-directory: v70
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx wrangler dev --local --ip 127.0.0.1 --port 8787 --log-level error > "$RUNNER_TEMP/biner-v70-wrangler.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/biner-v70.pid"
+          ready=0
+          for attempt in $(seq 1 40); do
+            if curl --silent --fail http://127.0.0.1:8787/api/health > "$RUNNER_TEMP/biner-v70-health.json"; then ready=1; break; fi
+            sleep 2
+          done
+          if [[ "$ready" != "1" ]]; then
+            cat "$RUNNER_TEMP/biner-v70-wrangler.log"
+            exit 1
+          fi
+
+      - name: Verify v70 runtime, public routes and fail-closed legacy APIs
+        shell: bash
+        run: |
+          set -euo pipefail
+          health="$(cat "$RUNNER_TEMP/biner-v70-health.json")"
+          echo "$health" | jq -e '.ok == true and .database == true and .mode == "KOIN_PREVIEW" and .realExecution == false and .legacyFeatures == "DISABLED"' >/dev/null
+          config="$(curl --silent --show-error --fail http://127.0.0.1:8787/api/config)"
+          echo "$config" | jq -e '.mode == "KOIN_PREVIEW" and .koin.initialProvisioning == 0 and .rounds.enabled == false and .adminWinrate.global == "NOT_CONFIGURED" and .adminWinrate.perUser == "NOT_CONFIGURED"' >/dev/null
+          for path in "/" "/privacy" "/terms"; do
+            code="$(curl --silent --output /dev/null --write-out '%{http_code}' "http://127.0.0.1:8787$path")"
+            [[ "$code" == "200" ]] || { echo "::error::v70 public route $path returned $code"; exit 1; }
+          done
+          for path in "/api/wallet" "/api/transactions" "/api/trading/positions" "/api/admin/overview"; do
+            code="$(curl --silent --output "$RUNNER_TEMP/legacy-response.json" --write-out '%{http_code}' "http://127.0.0.1:8787$path")"
+            [[ "$code" == "410" ]] || { echo "::error::v70 retired route $path returned $code"; exit 1; }
+            jq -e '.error.code == "LEGACY_FEATURE_DISABLED"' "$RUNNER_TEMP/legacy-response.json" >/dev/null
+          done
+          echo "V70_LOCAL_REHEARSAL_PASS: exact deployed v70 source runs against an isolated D1 rebuilt from its migrations; health/config/public routes pass; legacy APIs remain disabled."
+
+      - name: Stop local v70 Worker
+        if: always()
+        shell: bash
+        run: |
+          if [[ -f "$RUNNER_TEMP/biner-v70.pid" ]]; then
+            kill "$(cat "$RUNNER_TEMP/biner-v70.pid")" 2>/dev/null || true
+          fi
