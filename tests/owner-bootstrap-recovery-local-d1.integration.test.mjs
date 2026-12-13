@@ -480,6 +480,36 @@ test('dedicated Owner login creates and reuses one guarded account on isolated l
     assert.equal(memberRegistration.status, 201, await memberRegistration.clone().text());
     const memberBody = await memberRegistration.json();
     const memberId = memberBody.user.id;
+
+    // Reusing one registered email with fresh phone numbers and IPs must still
+    // consume the same email-specific registration budget.
+    const emailAliasAttempts = await Promise.all(Array.from({ length: 9 }, (_,index) => fetch(baseUrl + '/api/auth/register', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.' + (220 + index) },
+      body: JSON.stringify({
+        phone: '08123456789' + (index + 1),
+        email: memberEmail,
+        password: memberPassword,
+        displayName: 'QA Email Alias Attempt'
+      })
+    })));
+    assert.equal(emailAliasAttempts.filter(response => response.status === 409).length, 8);
+    assert.equal(emailAliasAttempts.filter(response => response.status === 429).length, 1);
+    const emailBudget = queryLocalRows(
+      'SELECT attempts,blocked_until FROM auth_attempts WHERE key=' + sqlLiteral('register:email:' + memberEmail)
+    )[0];
+    assert.equal(Number(emailBudget.attempts), 8);
+    assert.ok(Number(emailBudget.blocked_until) > Math.floor(Date.now() / 1000));
+    const rejectedEmailAlias = emailAliasAttempts.find(response => response.status === 429);
+    const rejectedAliasIndex = emailAliasAttempts.indexOf(rejectedEmailAlias);
+    const rejectedAliasCounters = queryLocalRows(
+      'SELECT key FROM auth_attempts WHERE key IN (' +
+      sqlLiteral('register:ip:203.0.113.' + (220 + rejectedAliasIndex)) + ',' +
+      sqlLiteral('register:account:08123456789' + (rejectedAliasIndex + 1)) + ')'
+    );
+    assert.equal(rejectedAliasCounters.length, 0, 'blocked email budget rejects without incrementing the new IP/phone keys');
+    runIsolatedSql("DELETE FROM auth_attempts WHERE key LIKE 'register:%';");
+
     const duplicateRegistrations = await Promise.all(Array.from({ length: 24 }, () => fetch(baseUrl + '/api/auth/register', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.211' },
@@ -491,9 +521,10 @@ test('dedicated Owner login creates and reuses one guarded account on isolated l
     const registrationLimiterRows = queryLocalRows(
       'SELECT key,attempts,blocked_until FROM auth_attempts WHERE key IN (' +
       sqlLiteral('register:ip:203.0.113.211') + ',' +
-      sqlLiteral('register:account:' + memberPhone) + ') ORDER BY key'
+      sqlLiteral('register:account:' + memberPhone) + ',' +
+      sqlLiteral('register:email:' + memberEmail) + ') ORDER BY key'
     );
-    assert.equal(registrationLimiterRows.length, 2);
+    assert.equal(registrationLimiterRows.length, 3);
     assert.ok(registrationLimiterRows.every(row => Number(row.attempts) === 8));
     assert.ok(registrationLimiterRows.every(row => Number(row.blocked_until) > Math.floor(Date.now() / 1000)));
     const alternateRegistrationIp = await fetch(baseUrl + '/api/auth/register', {
