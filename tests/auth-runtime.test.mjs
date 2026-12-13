@@ -40,8 +40,10 @@ class FakeD1 {
 
   async all(sql, args = []) {
     if (sql.includes('INSERT INTO auth_attempts') && sql.includes('RETURNING key')) {
-      const [now, key1, key2] = args;
-      const keys = [key1, key2];
+      const now = Number(args[0]);
+      const keyCount = (args.length - 3) / 2;
+      assert.ok(Number.isInteger(keyCount) && keyCount >= 2, 'rate limiter must bind at least two keys');
+      const keys = args.slice(1, 1 + keyCount);
       const currentRows = keys.map(key => this.authAttempts.get(key));
       const denied = currentRows.some(row => {
         if (!row) return false;
@@ -82,6 +84,13 @@ class FakeD1 {
     if (sql.includes('SELECT id FROM users WHERE phone=? LIMIT 1')) {
       const user = this.users.find(row => row.phone === args[0]);
       return user ? { id: user.id } : null;
+    }
+    if (sql.includes('SELECT id FROM users WHERE email=? COLLATE NOCASE LIMIT 1')) {
+      const user = this.users.find(row => String(row.email || '').toLowerCase() === String(args[0]).toLowerCase());
+      return user ? { id: user.id } : null;
+    }
+    if (sql.includes("SELECT user_id AS id FROM auth_identities WHERE provider='google' AND lower(email)=? LIMIT 1")) {
+      return null;
     }
     if (sql.includes('SELECT id,email,phone,display_name,password_hash,role,status FROM users WHERE phone=?')) {
       return this.users.find(row => row.phone === args[0]) || null;
@@ -274,6 +283,36 @@ test('registration no longer requires invitation codes and ignores legacy invite
   assert.equal(DB.users.length, 2);
 });
  
+test('registration email budget cannot be reset with fresh phone numbers and distributed IPs', async () => {
+  const DB = new FakeD1();
+  const env = { DB };
+  const original = await app.fetch(request('/api/auth/register', {
+    phone: '081234567890',
+    email: 'target@example.test',
+    password: 'BinerTest!2026',
+    displayName: 'Target Member'
+  }, { 'CF-Connecting-IP': '203.0.113.30' }), env, {});
+  assert.equal(original.status, 201);
+
+  const attempts = [];
+  for (let index = 1; index <= 9; index += 1) {
+    attempts.push(await app.fetch(request('/api/auth/register', {
+      phone: '08123456789' + index,
+      email: 'target@example.test',
+      password: 'BinerTest!2026',
+      displayName: 'Duplicate Email Attempt'
+    }, { 'CF-Connecting-IP': '203.0.113.' + (40 + index) }), env, {}));
+  }
+  assert.deepEqual(attempts.map(response => response.status), [409,409,409,409,409,409,409,409,429]);
+  const emailBudget = DB.authAttempts.get('register:email:target@example.test');
+  assert.equal(emailBudget.attempts, 8);
+  assert.ok(emailBudget.blocked_until > Math.floor(Date.now() / 1000));
+  assert.equal(DB.authAttempts.has('register:ip:203.0.113.49'), false);
+  assert.equal(DB.authAttempts.has('register:account:081234567899'), false);
+  assert.equal(DB.users.length, 1);
+  assert.equal(DB.sessions.length, 1);
+});
+
 test('Admin and Owner credentials establish separate role-validated sessions', async () => {
   const DB = new FakeD1();
   const env = {
