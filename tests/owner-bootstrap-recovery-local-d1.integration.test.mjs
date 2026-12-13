@@ -391,6 +391,29 @@ test('dedicated Owner login creates and reuses one guarded account on isolated l
     assert.equal(state.guard_owner, ownerId);
     assert.equal(Number(state.session_count), 2);
     assert.equal(Number(state.login_audits), 2);
+
+    // Atomic admission must cap a concurrent control-login burst at eight guesses.
+    const failedLogins = await Promise.all(Array.from({ length: 24 }, () => fetch(baseUrl + '/api/owner/login', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.199' },
+      body: JSON.stringify({ username: ownerUsername, password: 'incorrect-local-owner-password' })
+    })));
+    const failedStatuses = failedLogins.map(response => response.status);
+    assert.equal(failedStatuses.filter(status => status === 401).length, 8);
+    assert.equal(failedStatuses.filter(status => status === 429).length, 16);
+    const limiter = queryLocalRows('SELECT attempts,blocked_until FROM auth_attempts WHERE key=' + sqlLiteral('control-login:owner:203.0.113.199'))[0];
+    assert.equal(Number(limiter.attempts), 8);
+    assert.ok(Number(limiter.blocked_until) > Math.floor(Date.now() / 1000));
+    const afterFailedBurst = queryLocalRows(
+      "SELECT (SELECT COUNT(*) FROM users WHERE role='owner') AS owner_count, " +
+      "(SELECT owner_user_id FROM owner_guard WHERE singleton_id=1) AS guard_owner, " +
+      "(SELECT COUNT(*) FROM sessions WHERE user_id=" + sqlLiteral(ownerId) + ") AS session_count, " +
+      "(SELECT COUNT(*) FROM audit_logs WHERE actor_user_id=" + sqlLiteral(ownerId) + " AND action='OWNER_LOGIN') AS login_audits"
+    )[0];
+    assert.equal(Number(afterFailedBurst.owner_count), 1);
+    assert.equal(afterFailedBurst.guard_owner, ownerId);
+    assert.equal(Number(afterFailedBurst.session_count), 2);
+    assert.equal(Number(afterFailedBurst.login_audits), 2);
   } finally {
     await stopWorker(worker);
     // The isolated persistence directory is discarded as a whole. Audit logs
