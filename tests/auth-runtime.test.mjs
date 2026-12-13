@@ -143,6 +143,13 @@ class FakeD1 {
       this.authAttempts.set(key, { ...current, attempts: current.attempts + 1 });
       return { meta: { changes: 1 } };
     }
+    if (sql.startsWith("DELETE FROM auth_attempts WHERE key LIKE 'login-challenge:account:%' AND blocked_until<=?")) {
+      const now = Number(args[0]);
+      for (const [key,row] of [...this.authAttempts.entries()]) {
+        if (key.startsWith('login-challenge:account:') && Number(row.blocked_until || 0) <= now) this.authAttempts.delete(key);
+      }
+      return { meta: { changes: 1 } };
+    }
     if (sql.startsWith('DELETE FROM auth_attempts WHERE key LIKE ?')) {
       const prefix = String(args[0]).replace(/%$/, '');
       for (const key of [...this.authAttempts.keys()]) if (key.startsWith(prefix)) this.authAttempts.delete(key);
@@ -274,7 +281,7 @@ function solveLoginProof(challenge) {
   const prefix = 'BINER_LOGIN_POW_V1:' + challenge.id + ':' + challenge.nonce + ':';
   for (let solution = 0; solution < 50000000; solution += 1) {
     const bytes = createHash('sha256').update(prefix + solution).digest();
-    if (bytes[0] === 0 && bytes[1] === 0 && (bytes[2] & 0xc0) === 0) return String(solution);
+    if (bytes[0] === 0 && bytes[1] === 0 && (bytes[2] & 0xf0) === 0) return String(solution);
   }
   throw new Error('Unable to solve login proof in the test budget.');
 }
@@ -497,7 +504,7 @@ test('Member login uses a one-time proof-of-work step-up before retrying a block
   assert.equal(challengeResponse.status, 429);
   const challengeBody = await challengeResponse.json();
   assert.equal(challengeBody.error.code, 'LOGIN_CHALLENGE_REQUIRED');
-  assert.equal(challengeBody.challenge.difficulty, 18);
+  assert.equal(challengeBody.challenge.difficulty, 20);
   assert.equal(DB.sessions.length, 1, 'no session is created before the challenge is solved');
 
   const solution = solveLoginProof(challengeBody.challenge);
