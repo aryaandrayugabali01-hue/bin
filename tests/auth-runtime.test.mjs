@@ -406,30 +406,39 @@ test('Admin invitation API is locked to the two-code whitelist and cannot issue 
 });
 
 
-test('Member account backoff blocks distributed password verification before reading the stored hash', async () => {
-  const DB = new FakeD1();
-  const now = Math.floor(Date.now() / 1000);
-  const user = { id:'member-backoff-target', email:'backoff-target@example.test', phone:'081234567890', display_name:'Synthetic Target', role:'user', status:'ACTIVE', created_at:new Date().toISOString() };
-  Object.defineProperty(user, 'password_hash', { get() { throw new Error('password hash must not be read while account backoff is active'); } });
-  DB.users.push(user);
-  DB.authAttempts.set('login:account:' + user.id, { attempts:7, window_started_at:now-5, blocked_until:now+30 });
-  const response = await app.fetch(request('/api/auth/login', { identifier:user.phone, password:'CorrectPassword!2026' }, { 'CF-Connecting-IP':'203.0.113.77' }), { DB }, {});
-  assert.equal(response.status, 429);
-  assert.equal((await response.json()).error.code, 'RATE_LIMITED');
-  assert.equal(DB.authAttempts.get('login:account:' + user.id).attempts, 7);
-});
-
-test('Member with correct credentials can log in from another IP after the short account backoff expires', async () => {
+test('Member invalid credentials are recorded against the stable account key after verification', async () => {
   const DB = new FakeD1();
   const env = { DB };
   const password = 'BinerRecovery!2026';
-  const registration = await app.fetch(request('/api/auth/register', { phone:'081234567891', email:'recovery@example.test', password, displayName:'Synthetic Recovery' }), env, {});
+  const registration = await app.fetch(request('/api/auth/register', {
+    phone: '081234567890', email: 'backoff-target@example.test', password, displayName: 'Synthetic Target'
+  }), env, {});
+  assert.equal(registration.status, 201);
+  const user = DB.users[0];
+  const accountKey = 'login:account:' + user.id;
+  const response = await app.fetch(request('/api/auth/login', {
+    identifier: user.phone, password: 'WrongPassword!2026'
+  }, { 'CF-Connecting-IP': '203.0.113.77' }), env, {});
+  assert.equal(response.status, 401);
+  assert.equal(DB.authAttempts.get(accountKey).attempts, 1);
+  assert.equal(DB.sessions.length, 1);
+});
+
+test('Member correct credentials bypass an active account failure budget from another IP', async () => {
+  const DB = new FakeD1();
+  const env = { DB };
+  const password = 'BinerRecovery!2026';
+  const registration = await app.fetch(request('/api/auth/register', {
+    phone: '081234567891', email: 'recovery@example.test', password, displayName: 'Synthetic Recovery'
+  }), env, {});
   assert.equal(registration.status, 201);
   const user = DB.users[0];
   const accountKey = 'login:account:' + user.id;
   const now = Math.floor(Date.now() / 1000);
-  DB.authAttempts.set(accountKey, { attempts:6, window_started_at:now-120, blocked_until:now-1 });
-  const login = await app.fetch(request('/api/auth/login', { identifier:user.phone, password }, { 'CF-Connecting-IP':'203.0.113.78' }), env, {});
+  DB.authAttempts.set(accountKey, { attempts: 8, window_started_at: now - 5, blocked_until: now + 900 });
+  const login = await app.fetch(request('/api/auth/login', {
+    identifier: user.phone, password
+  }, { 'CF-Connecting-IP': '203.0.113.78' }), env, {});
   assert.equal(login.status, 200, await login.clone().text());
   assert.equal(DB.authAttempts.has(accountKey), false);
 });
