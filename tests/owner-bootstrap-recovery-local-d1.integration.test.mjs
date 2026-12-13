@@ -227,12 +227,27 @@ test('Owner bootstrap recovers a lost Set-Cookie response on local D1 without ch
     assert.equal((await pausedNewMember.json()).error.code, 'SYSTEM_PAUSED');
     runSql(`UPDATE system_control SET is_paused=${originalPaused} WHERE singleton_id=1;`, tempDir);
 
-    // Eight failed key guesses are recorded; the next attempt is blocked before key comparison.
-    for (let attempt = 0; attempt < 8; attempt++) {
-      const invalid = await bootstrap(memberCookie, 'incorrect-bootstrap-key-that-is-long-enough');
-      assert.equal(invalid.status, 403);
-      assert.equal((await invalid.json()).error.code, 'INVALID_BOOTSTRAP_KEY');
-    }
+    // A concurrent burst must admit exactly eight guesses and reject the rest atomically.
+    const burst = await Promise.all(Array.from({ length: 24 }, () =>
+      bootstrap(memberCookie, 'incorrect-bootstrap-key-that-is-long-enough')
+    ));
+    const burstStatuses = burst.map(response => response.status);
+    assert.equal(burstStatuses.filter(status => status === 403).length, 8);
+    assert.equal(burstStatuses.filter(status => status === 429).length, 16);
+    const burstBodies = await Promise.all(burst.map(response => response.json()));
+    assert.equal(burstBodies.filter(body => body.error?.code === 'INVALID_BOOTSTRAP_KEY').length, 8);
+    assert.equal(burstBodies.filter(body => body.error?.code === 'RATE_LIMITED').length, 16);
+    const attemptRows = queryRows(`
+      SELECT key,attempts,blocked_until FROM auth_attempts
+      WHERE key IN (
+        ${sqlLiteral('owner-bootstrap:ip:' + bootstrapIp)},
+        ${sqlLiteral('owner-bootstrap:user:' + memberId)}
+      )
+      ORDER BY key
+    `);
+    assert.equal(attemptRows.length, 2);
+    assert.ok(attemptRows.every(row => Number(row.attempts) === 8));
+    assert.ok(attemptRows.every(row => Number(row.blocked_until) > Math.floor(Date.now() / 1000)));
     const throttled = await bootstrap(memberCookie, BOOTSTRAP_KEY);
     assert.equal(throttled.status, 429);
     assert.equal((await throttled.json()).error.code, 'RATE_LIMITED');
