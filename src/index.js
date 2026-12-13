@@ -4,6 +4,7 @@ import { getLiveMarketSnapshot } from './market-data.js';
 import { STATIC_ASSETS_CORE } from './static-assets-core.js';
 import { STATIC_ASSETS_EXTRA } from './static-assets-extra.js';
 import { STATIC_ASSETS_BRAND } from './static-assets-brand.js';
+import { formatKoinSubunits, parseKoinSubunits } from './koin.js';
 
 const INVITE_CODE_WHITELIST = Object.freeze(['ibiner', 'binerlive']);
 const SESSION_SECONDS = 60 * 60 * 24 * 7;
@@ -578,6 +579,51 @@ if (path === '/api/auth/logout' && method === 'POST') {
   const user = await requireUser(request, env, sessionName);
 
 
+
+  if (path === '/api/koin/account' && method === 'GET') {
+    requireRole(user, ['user']);
+    const account = await env.DB.prepare(
+      'SELECT available_subunits,reserved_subunits FROM coin_accounts WHERE user_id=? LIMIT 1'
+    ).bind(user.id).first();
+    if (!account) return fail('Akun Koin belum tersedia pada versi backend ini.', 503, 'KOIN_ACCOUNT_NOT_READY');
+    return json({
+      ok: true,
+      account: {
+        availableKoin: formatKoinSubunits(account.available_subunits),
+        reservedKoin: formatKoinSubunits(account.reserved_subunits),
+        precision: 2
+      }
+    });
+  }
+  if (path === '/api/koin/ledger' && method === 'GET') {
+    requireRole(user, ['user']);
+    const rawLimit = Number(url.searchParams.get('limit') || 30);
+    if (!Number.isSafeInteger(rawLimit) || rawLimit < 1 || rawLimit > 100) {
+      return fail('limit harus 1 sampai 100.', 400, 'INVALID_KOIN_LEDGER_LIMIT');
+    }
+    const account = await env.DB.prepare(
+      'SELECT user_id FROM coin_accounts WHERE user_id=? LIMIT 1'
+    ).bind(user.id).first();
+    if (!account) return fail('Akun Koin belum tersedia pada versi backend ini.', 503, 'KOIN_ACCOUNT_NOT_READY');
+    const rows = await env.DB.prepare(
+      'SELECT id,event_type,available_delta_subunits,reserved_delta_subunits,reference_type,reference_id,reason,created_at FROM coin_ledger WHERE user_id=? ORDER BY created_at DESC,id DESC LIMIT ?'
+    ).bind(user.id, rawLimit).all();
+    return json({
+      ok: true,
+      entries: (rows.results || []).map(row => ({
+        id: row.id,
+        eventType: row.event_type,
+        availableDeltaKoin: formatKoinSubunits(row.available_delta_subunits),
+        reservedDeltaKoin: formatKoinSubunits(row.reserved_delta_subunits),
+        referenceType: row.reference_type,
+        referenceId: row.reference_id,
+        reason: row.reason,
+        createdAt: row.created_at
+      })),
+      limit: rawLimit
+    });
+  }
+
   if (path === '/api/profile' && method === 'PATCH') {
     const body = await readJson(request);
     const name = String(body.name || '').trim().slice(0, 70);
@@ -647,6 +693,149 @@ if (path === '/api/auth/logout' && method === 'POST') {
   if (path.startsWith('/api/admin/') || path.startsWith('/api/owner/')) {
     requireRole(user, path.startsWith('/api/admin/') ? ['admin'] : ['owner']);
     
+
+    if (path === '/api/admin/koin/credits' && method === 'POST') {
+      requireRole(user, ['admin']);
+      const body = await readJson(request);
+      const memberId = String(body.memberId || '').trim();
+      if (!/^[0-9a-f-]{36}$/i.test(memberId)) {
+        return fail('ID Member tidak valid.', 400, 'INVALID_MEMBER_ID');
+      }
+      const reason = typeof body.reason === 'string' ? body.reason.trim() : '';
+      if (!reason || reason.length > 240) {
+        return fail('Alasan kredit wajib diisi dan maksimal 240 karakter.', 400, 'INVALID_KOIN_REASON');
+      }
+
+      let amountSubunits;
+      try {
+        amountSubunits = parseKoinSubunits(body.amountKoin);
+      } catch (error) {
+        return fail(error.message, error.status || 400, error.code || 'INVALID_KOIN_AMOUNT');
+      }
+      const amountKoin = formatKoinSubunits(amountSubunits);
+      const idempotencyKey = String(request.headers.get('Idempotency-Key') || '').trim();
+      if (!idempotencyKey) {
+        return fail('Idempotency-Key wajib disertakan untuk kredit Koin.', 400, 'MISSING_IDEMPOTENCY_KEY');
+      }
+      if (!/^[A-Za-z0-9._:-]{16,128}$/.test(idempotencyKey)) {
+        return fail('Idempotency-Key harus 16 sampai 128 karakter yang valid.', 400, 'INVALID_IDEMPOTENCY_KEY');
+      }
+
+      const operation = 'ADMIN_KOIN_CREDIT';
+      const requestHash = await digest(JSON.stringify({ memberId, amountSubunits, reason }));
+      const findIdempotency = () => env.DB.prepare(
+        'SELECT request_hash,status,response_json FROM idempotency_requests WHERE user_id=? AND operation=? AND idempotency_key=? LIMIT 1'
+      ).bind(user.id, operation, idempotencyKey).first();
+      const respondExisting = existing => {
+        if (!existing) return null;
+        if (existing.request_hash !== requestHash) {
+          return fail('Idempotency-Key sudah digunakan untuk data kredit yang berbeda.', 409, 'IDEMPOTENCY_KEY_REUSED');
+        }
+        if (existing.status === 'COMPLETED' && existing.response_json) {
+          try {
+            return json({ ...JSON.parse(existing.response_json), replayed: true });
+          } catch {
+            return fail('Respons kredit tersimpan tidak dapat dibaca. Perlu pemeriksaan audit.', 500, 'KOIN_CREDIT_RESPONSE_INVALID');
+          }
+        }
+        return fail('Permintaan dengan kunci yang sama sedang diproses atau perlu pemeriksaan.', 409, 'IDEMPOTENCY_IN_PROGRESS');
+      };
+
+      const existing = await findIdempotency();
+      if (existing) return respondExisting(existing);
+
+      const target = await env.DB.prepare('SELECT id,role,status FROM users WHERE id=? LIMIT 1').bind(memberId).first();
+      if (!target) return fail('Akun Member tidak ditemukan.', 404, 'MEMBER_NOT_FOUND');
+      if (target.role !== 'user') return fail('Kredit hanya dapat diberikan kepada akun Member.', 403, 'TARGET_NOT_MEMBER');
+      if (target.status !== 'ACTIVE') return fail('Akun Member tidak aktif.', 409, 'MEMBER_NOT_ACTIVE');
+      const targetAccount = await env.DB.prepare('SELECT user_id FROM coin_accounts WHERE user_id=? LIMIT 1').bind(memberId).first();
+      if (!targetAccount) return fail('Akun Koin Member belum diprovisi. Kredit tidak dijalankan.', 503, 'KOIN_ACCOUNT_NOT_READY');
+
+      const now = new Date().toISOString();
+      const creditId = uuid();
+      const auditId = uuid();
+      const ledgerIdempotencyKey = 'ADMIN:' + user.id + ':' + idempotencyKey;
+      const auditMetadata = JSON.stringify({
+        memberId,
+        amountKoin,
+        amountSubunits,
+        reason,
+        ledgerId: creditId,
+        idempotencyKey,
+        request: auditRequestContext(request)
+      });
+      const statements = [
+        env.DB.prepare(
+          "INSERT INTO idempotency_requests(user_id,operation,idempotency_key,request_hash,status) " +
+          "SELECT ?,?,?,?,'PROCESSING' " +
+          "WHERE EXISTS(SELECT 1 FROM users WHERE id=? AND role='admin' AND status='ACTIVE') " +
+          "AND EXISTS(SELECT 1 FROM users WHERE id=? AND role='user' AND status='ACTIVE') " +
+          "AND EXISTS(SELECT 1 FROM coin_accounts WHERE user_id=?)"
+        ).bind(user.id, operation, idempotencyKey, requestHash, user.id, memberId, memberId),
+        env.DB.prepare(
+          "INSERT INTO coin_ledger(id,user_id,event_type,available_delta_subunits,reserved_delta_subunits,reference_type,reference_id,idempotency_key,actor_user_id,reason,created_at) " +
+          "SELECT ?,?,'ADMIN_CREDIT',?,0,'ADMIN_KOIN_CREDIT',?,?,?,?,? WHERE changes()=1"
+        ).bind(creditId, memberId, amountSubunits, creditId, ledgerIdempotencyKey, user.id, reason, now),
+        env.DB.prepare(
+          "INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) " +
+          "SELECT ?,?,'KOIN_ADMIN_CREDIT','COIN_ACCOUNT',?,? WHERE changes()=1"
+        ).bind(auditId, user.id, memberId, auditMetadata),
+        env.DB.prepare(
+          "UPDATE idempotency_requests SET status='COMPLETED', " +
+          "response_json=(SELECT json_object(" +
+            "'ok',json('true')," +
+            "'credit',json_object('id',?,'memberId',?,'amountKoin',?,'reason',?,'createdAt',?)," +
+            "'account',json_object(" +
+              "'availableKoin',CAST(a.available_subunits/100 AS TEXT)||'.'||printf('%02d',a.available_subunits%100)," +
+              "'reservedKoin',CAST(a.reserved_subunits/100 AS TEXT)||'.'||printf('%02d',a.reserved_subunits%100)" +
+            ")" +
+          ") FROM coin_accounts a WHERE a.user_id=?), " +
+          "completed_at=? " +
+          "WHERE user_id=? AND operation=? AND idempotency_key=? AND status='PROCESSING' " +
+          "AND changes()=1 AND EXISTS(SELECT 1 FROM coin_ledger WHERE id=?) " +
+          "AND EXISTS(SELECT 1 FROM audit_logs WHERE id=?)"
+        ).bind(creditId, memberId, amountKoin, reason, now, memberId, now, user.id, operation, idempotencyKey, creditId, auditId)
+      ];
+
+      let results;
+      try {
+        results = await env.DB.batch(statements);
+      } catch (error) {
+        const raced = await findIdempotency();
+        if (raced) return respondExisting(raced);
+        throw error;
+      }
+
+      const changeCounts = (results || []).map(result => Number(result?.meta?.changes || 0));
+      if (changeCounts.length !== 4 || changeCounts.some(count => count !== 1)) {
+        const raced = await findIdempotency();
+        if (raced) return respondExisting(raced);
+        const freshTarget = await env.DB.prepare('SELECT id,role,status FROM users WHERE id=? LIMIT 1').bind(memberId).first();
+        if (!freshTarget) return fail('Akun Member tidak ditemukan.', 404, 'MEMBER_NOT_FOUND');
+        if (freshTarget.role !== 'user') return fail('Kredit hanya dapat diberikan kepada akun Member.', 403, 'TARGET_NOT_MEMBER');
+        if (freshTarget.status !== 'ACTIVE') return fail('Akun Member tidak aktif.', 409, 'MEMBER_NOT_ACTIVE');
+        return fail('Kredit belum diterapkan. Tidak ada perubahan saldo yang dikonfirmasi.', 409, 'KOIN_CREDIT_NOT_APPLIED');
+      }
+
+      const completed = await findIdempotency();
+      if (!completed || completed.status !== 'COMPLETED' || !completed.response_json) {
+        throw Object.assign(new Error('Kredit Koin tersimpan tanpa respons idempotensi yang dapat diverifikasi.'), {
+          status: 500,
+          code: 'KOIN_CREDIT_RESPONSE_MISSING'
+        });
+      }
+      let savedResponse;
+      try {
+        savedResponse = JSON.parse(completed.response_json);
+      } catch {
+        throw Object.assign(new Error('Respons kredit Koin tidak valid setelah transaksi.'), {
+          status: 500,
+          code: 'KOIN_CREDIT_RESPONSE_INVALID'
+        });
+      }
+      return json({ ...savedResponse, replayed: false }, 201);
+    }
+
   if (path === '/api/admin/users' && method === 'GET') {
       const rows = await env.DB.prepare(`SELECT id,phone,display_name,role,status,created_at,is_verified
         FROM users ORDER BY created_at DESC LIMIT 200`).all();
