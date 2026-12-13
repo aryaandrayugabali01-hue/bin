@@ -407,10 +407,13 @@ async function controlLogin(request, env, role) {
   const credentials = configured.filter(item => item.username && item.password);
   if (role === 'owner' && !credentials.length) return fail('Akun Owner belum dikonfigurasi di Cloudflare Secrets.', 503, 'CONTROL_LOGIN_NOT_CONFIGURED');
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
-  const limiterKey = ('control-login:' + role + ':' + ip).slice(0, 220);
   const body = await readJson(request);
   const username = String(body.username || '').trim();
   const password = String(body.password || '');
+  const limiterKeys = [
+    ('control-login:ip:' + role + ':' + ip).slice(0, 220),
+    ('control-login:user:' + role + ':' + username.toLowerCase()).slice(0, 220)
+  ];
   let matched = credentials.some(item => constantTimeEqual(username, item.username) && constantTimeEqual(password, item.password));
   let account = null;
   let managed = null;
@@ -424,9 +427,9 @@ async function controlLogin(request, env, role) {
   if (role === 'admin' && credentials.length === 0 && !managedAccountFound) {
     return fail('Akun Admin belum dikonfigurasi. Tambahkan pasangan ADMIN_USERNAME dan ADMIN_PASSWORD (atau ADMIN_USERNAME2 dan ADMIN_PASSWORD2) pada Cloudflare Worker Secrets.', 503, 'CONTROL_LOGIN_NOT_CONFIGURED');
   }
-  // Admit and count this attempt atomically. A read-before-write check lets
-  // concurrent password guesses all pass the threshold before any write lands.
-  if (!await admitControlLoginAttempt(env, limiterKey)) {
+  // Count both the source IP and account identity in one atomic D1 statement.
+  // A blocked dimension rejects the attempt without incrementing either key.
+  if (!await admitDualRateLimitAttempt(env, limiterKeys)) {
     return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
   }
   if (!matched && managed && managed.status === 'ACTIVE' && await verifyPassword(password, managed.password_hash)) {
@@ -434,7 +437,7 @@ async function controlLogin(request, env, role) {
     matched = true;
   }
   if (!matched) return fail('Username atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
-  await rateLimitAuth(env, limiterKey, true);
+  for (const limiterKey of limiterKeys) await rateLimitAuth(env, limiterKey, true);
   if (!account) {
     try {
       account = await ensureControlUser(env, role, username);
@@ -473,36 +476,12 @@ async function authBlocked(env, key) {
   const row = await env.DB.prepare('SELECT blocked_until FROM auth_attempts WHERE key=?').bind(key).first();
   return Number(row?.blocked_until || 0) > Math.floor(Date.now() / 1000);
 }
-async function admitControlLoginAttempt(env, key) {
-  const now = Math.floor(Date.now() / 1000);
-  const result = await env.DB.prepare(`
-    INSERT INTO auth_attempts(key,attempts,window_started_at,blocked_until)
-    VALUES(?,1,?,0)
-    ON CONFLICT(key) DO UPDATE SET
-      attempts=CASE WHEN excluded.window_started_at-auth_attempts.window_started_at > 900 THEN 1 ELSE auth_attempts.attempts+1 END,
-      window_started_at=CASE WHEN excluded.window_started_at-auth_attempts.window_started_at > 900 THEN excluded.window_started_at ELSE auth_attempts.window_started_at END,
-      blocked_until=CASE
-        WHEN excluded.window_started_at-auth_attempts.window_started_at > 900 THEN 0
-        WHEN auth_attempts.attempts+1 >= 8 THEN excluded.window_started_at+900
-        ELSE auth_attempts.blocked_until
-      END
-    WHERE auth_attempts.blocked_until <= excluded.window_started_at
-      AND (
-        excluded.window_started_at-auth_attempts.window_started_at > 900
-        OR auth_attempts.attempts < 8
-      )
-    RETURNING key
-  `).bind(key, now).all();
-  return (result.results || []).some(row => row.key === key);
-}
-
-
-// Admit and count the IP + authenticated-user dimensions in one SQLite write.
+// Admit and count the IP + account dimensions in one SQLite write.
 // D1 serializes this statement, so concurrent guesses cannot all pass a separate
 // read-before-write check after the eighth attempt has already been admitted.
-async function admitOwnerBootstrapAttempt(env, keys) {
+async function admitDualRateLimitAttempt(env, keys) {
   if (!Array.isArray(keys) || keys.length !== 2 || keys[0] === keys[1]) {
-    throw new Error('Owner bootstrap requires distinct IP and user rate-limit keys.');
+    throw new Error('Dual rate limit requires distinct IP and account keys.');
   }
   const now = Math.floor(Date.now() / 1000);
   const result = await env.DB.prepare(`
@@ -779,7 +758,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
     ];
     // Admission and counting for both dimensions are one atomic D1 statement.
     // A blocked IP or user key rejects the request before any key comparison.
-    if (!(await admitOwnerBootstrapAttempt(env, bootstrapLimiterKeys))) {
+    if (!(await admitDualRateLimitAttempt(env, bootstrapLimiterKeys))) {
       return fail('Terlalu banyak percobaan bootstrap Owner. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
     }
     const body = await readJson(request);
