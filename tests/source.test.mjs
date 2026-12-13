@@ -74,8 +74,8 @@ test('registration rate limit and market UI avoid claiming a live OHLC chart', (
   assert.match(worker, /admitDualRateLimitAttempt/);
   assert.match(worker, /function isValidBootstrapKeyFormat/);
   assert.match(worker, /async function consumeLoginChallenge/);
-  assert.match(worker, /admitDualRateLimitAttempt\\(env, \\[ipLimiterKey, accountLimiterKey\\]\\)/);
-  assert.match(worker, /admitDualRateLimitAttempt\\(env, \\[loginIpLimiterKey, loginAccountLimiterKey\\]\\)/);
+  assert.match(worker, /admitDualRateLimitAttempt\(env, \[ipLimiterKey, accountLimiterKey\]\)/);
+  assert.match(worker, /admitDualRateLimitAttempt\(env, \[loginIpLimiterKey, loginAccountLimiterKey\]\)/);
   assert.doesNotMatch(worker, /recordAccountPasswordFailure/);
   assert.doesNotMatch(worker, /owner-bootstrap:shared:v1/);
   assert.doesNotMatch(worker, /authBlocked\(/);
