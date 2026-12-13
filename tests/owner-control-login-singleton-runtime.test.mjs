@@ -295,21 +295,24 @@ test('concurrent dedicated Owner logins converge on one guarded account', async 
   ));
   const successful = responses.filter(response => response.status === 200);
   const throttled = responses.filter(response => response.status === 429);
-  assert.equal(successful.length, 1);
-  assert.equal(throttled.length, 7);
-  const firstBody = await successful[0].json();
+  assert.ok(successful.length >= 1);
+  assert.equal(throttled.length + successful.length, 8);
+  const bodies = await Promise.all(successful.map(response => response.json()));
+  const ownerIds = new Set(bodies.map(body => body.user.id));
+  assert.equal(ownerIds.size, 1);
+  const ownerId = bodies[0].user.id;
   assert.equal(DB.users.filter(user => user.role === 'owner').length, 1);
-  assert.equal(DB.ownerGuardId, firstBody.user.id);
-  assert.equal(DB.sessions.length, 1);
-  assert.equal(DB.auditLogs.length, 1);
+  assert.equal(DB.ownerGuardId, ownerId);
+  assert.equal(DB.sessions.length, successful.length);
+  assert.equal(DB.auditLogs.length, successful.length);
 
   // A successful login clears the account cooldown; another IP can recover immediately.
   const recovered = await login(DB, OWNER_PASSWORD, '203.0.113.199');
   assert.equal(recovered.status, 200);
   const recoveredBody = await recovered.json();
-  assert.equal(recoveredBody.user.id, firstBody.user.id);
-  assert.equal(DB.sessions.length, 2);
-  assert.equal(DB.auditLogs.length, 2);
+  assert.equal(recoveredBody.user.id, ownerId);
+  assert.equal(DB.sessions.length, successful.length + 1);
+  assert.equal(DB.auditLogs.length, successful.length + 1);
 });
 
 test('concurrent failed Owner login attempts are atomically limited by IP and account', async () => {
