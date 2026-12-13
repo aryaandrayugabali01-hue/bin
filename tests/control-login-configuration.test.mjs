@@ -82,32 +82,45 @@ test('missing Admin credentials return a configuration error without consuming l
   assert.deepEqual(rateLimitCalls, []);
 });
 
-test('configured Admin credentials with a wrong password remain an authentication failure', async () => {
+test('configured Admin credentials with a wrong password record account failure after credential comparison', async () => {
   const { result, rateLimitCalls, verifyCalls } = await invokeControlLogin({ env:{ADMIN_USERNAME:'bineradmin',ADMIN_PASSWORD:'correct-secret'}, body:{username:'bineradmin',password:'wrong-secret'} });
   assert.equal(result.kind,'fail'); assert.equal(result.status,401); assert.equal(result.code,'INVALID_CREDENTIALS');
-  assert.deepEqual(rateLimitCalls,[{type:'admit',keys:['control-login:ip:admin:198.51.100.10']},{type:'account-admit',key:'control-login:user:admin:bineradmin'}]);
+  assert.deepEqual(rateLimitCalls,[{type:'admit',keys:['control-login:ip:admin:198.51.100.10']},{type:'admit',keys:['control-login:user:admin:bineradmin']}]);
   assert.equal(verifyCalls,0);
 });
 
-test('an active managed Admin verifies its password only after the account backoff admits it', async () => {
-  const { result, rateLimitCalls, verifyCalls } = await invokeControlLogin({ body:{username:'opsadmin',password:'managed-password'}, managed:{id:'admin-1',email:'managed-admin@example.internal',display_name:'opsadmin',role:'admin',status:'ACTIVE',password_hash:'stored-hash'}, passwordValid:true });
+test('an active managed Admin can verify correct credentials while its account failure budget is blocked', async () => {
+  const { result, rateLimitCalls, verifyCalls } = await invokeControlLogin({
+    body:{username:'opsadmin',password:'managed-password'},
+    managed:{id:'admin-1',email:'managed-admin@example.internal',display_name:'opsadmin',role:'admin',status:'ACTIVE',password_hash:'stored-hash'},
+    passwordValid:true,
+    blockedKeys:['control-login:user:admin:opsadmin']
+  });
   assert.equal(result.kind,'json'); assert.equal(result.status,200); assert.equal(result.payload.authenticated,true); assert.equal(result.payload.user.role,'admin');
-  assert.deepEqual(rateLimitCalls,[{type:'admit',keys:['control-login:ip:admin:198.51.100.10']},{type:'account-admit',key:'control-login:user:admin:opsadmin'},{type:'clear',key:'control-login:ip:admin:198.51.100.10',success:true},{type:'clear',key:'control-login:user:admin:opsadmin',success:true}]);
+  assert.deepEqual(rateLimitCalls,[{type:'admit',keys:['control-login:ip:admin:198.51.100.10']},{type:'clear',key:'control-login:ip:admin:198.51.100.10',success:true},{type:'clear',key:'control-login:user:admin:opsadmin',success:true}]);
   assert.equal(verifyCalls,1);
 });
 
-test('valid control credentials recover from any source IP after the short account backoff expires', async () => {
-  const { result, rateLimitCalls, verifyCalls } = await invokeControlLogin({ env:{ADMIN_USERNAME:'bineradmin',ADMIN_PASSWORD:'correct-secret'}, body:{username:'bineradmin',password:'correct-secret'} });
+test('valid control credentials bypass an active account failure budget from another source IP', async () => {
+  const { result, rateLimitCalls, verifyCalls } = await invokeControlLogin({
+    env:{ADMIN_USERNAME:'bineradmin',ADMIN_PASSWORD:'correct-secret'},
+    body:{username:'bineradmin',password:'correct-secret'},
+    blockedKeys:['control-login:user:admin:bineradmin']
+  });
   assert.equal(result.kind,'json'); assert.equal(result.status,200);
-  assert.deepEqual(rateLimitCalls,[{type:'admit',keys:['control-login:ip:admin:198.51.100.10']},{type:'account-admit',key:'control-login:user:admin:bineradmin'},{type:'clear',key:'control-login:ip:admin:198.51.100.10',success:true},{type:'clear',key:'control-login:user:admin:bineradmin',success:true}]);
+  assert.deepEqual(rateLimitCalls,[{type:'admit',keys:['control-login:ip:admin:198.51.100.10']},{type:'clear',key:'control-login:ip:admin:198.51.100.10',success:true},{type:'clear',key:'control-login:user:admin:bineradmin',success:true}]);
   assert.equal(verifyCalls,0);
 });
 
-test('blocked control account backoff rejects before managed PBKDF2 verification', async () => {
-  const { result, rateLimitCalls, verifyCalls } = await invokeControlLogin({ body:{username:'opsadmin',password:'managed-password'}, managed:{id:'admin-1',email:'managed-admin@example.internal',display_name:'opsadmin',role:'admin',status:'ACTIVE',password_hash:'stored-hash'}, passwordValid:true, blockedKeys:['control-login:user:admin:opsadmin'] });
-  assert.equal(result.kind,'fail'); assert.equal(result.status,429); assert.equal(result.code,'RATE_LIMITED');
-  assert.deepEqual(rateLimitCalls,[{type:'admit',keys:['control-login:ip:admin:198.51.100.10']},{type:'account-admit',key:'control-login:user:admin:opsadmin'}]);
-  assert.equal(verifyCalls,0);
+test('invalid managed Admin credentials record account failure after PBKDF2 verification', async () => {
+  const { result, rateLimitCalls, verifyCalls } = await invokeControlLogin({
+    body:{username:'opsadmin',password:'wrong-managed-password'},
+    managed:{id:'admin-1',email:'managed-admin@example.internal',display_name:'opsadmin',role:'admin',status:'ACTIVE',password_hash:'stored-hash'},
+    passwordValid:false
+  });
+  assert.equal(result.kind,'fail'); assert.equal(result.status,401); assert.equal(result.code,'INVALID_CREDENTIALS');
+  assert.deepEqual(rateLimitCalls,[{type:'admit',keys:['control-login:ip:admin:198.51.100.10']},{type:'admit',keys:['control-login:user:admin:opsadmin']}]);
+  assert.equal(verifyCalls,1);
 });
 
 test('the control login notice announces configuration errors accessibly', () => {
