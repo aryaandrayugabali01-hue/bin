@@ -46,4 +46,4 @@ The permitted stake for one round is inclusive from **100 Koin** through **50,00
 
 This addendum supersedes only earlier statements that the real Koin provisioning source, initial account allocation, round limits/durations, or asset-reference conversion basis were undecided. It does not amend the closed-loop non-cash boundary, the Admin Winrate Global/Per User precedence, the outcome rules, the payout factor, the public-page baseline, or the prohibition on Member payment/Top Up.
 
-The current ledger-f foundation branch implements zero-balance provisioning and the manual Admin-credit endpoint. The asset-reference conversion rule, Admin UI integration, round lifecycle/recovery, and persisted Winrate/outcome engine remain separate implementation work and must be tested before any production activation.
+The current Koin ledger foundation branch implements zero-balance provisioning and the manual Admin-credit endpoint. The asset-reference conversion rule, Admin UI integration, round lifecycle/recovery, and persisted Winrate/outcome engine remain separate implementation work and must be tested before any production activation.
