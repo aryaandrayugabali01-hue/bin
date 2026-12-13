@@ -323,6 +323,19 @@ function constantTimeEqual(left, right) {
   for (let i = 0; i < size; i++) mismatch |= (a[i] || 0) ^ (b[i] || 0);
   return mismatch === 0;
 }
+function isStrongBootstrapKey(value) {
+  if (typeof value !== 'string' || !/^[a-f0-9]{64}$/i.test(value)) return false;
+  const normalized = value.toLowerCase();
+  const bytePairs = normalized.match(/../g) || [];
+  if (new Set(bytePairs).size < 24) return false;
+  const counts = new Map();
+  for (const character of normalized) counts.set(character, (counts.get(character) || 0) + 1);
+  const entropy = [...counts.values()].reduce((total, count) => {
+    const probability = count / normalized.length;
+    return total - probability * Math.log2(probability);
+  }, 0);
+  return entropy >= 3.5;
+}
 function ownerSingletonConflict() {
   return Object.assign(new Error('Konfigurasi Owner tidak konsisten. Pastikan hanya satu akun Owner aktif dan owner_guard menunjuk akun yang sama.'), {
     status: 409,
@@ -410,10 +423,8 @@ async function controlLogin(request, env, role) {
   const body = await readJson(request);
   const username = String(body.username || '').trim();
   const password = String(body.password || '');
-  const limiterKeys = [
-    ('control-login:ip:' + role + ':' + ip).slice(0, 220),
-    ('control-login:user:' + role + ':' + username.toLowerCase()).slice(0, 220)
-  ];
+  const ipLimiterKey = ('control-login:ip:' + role + ':' + ip).slice(0, 220);
+  const accountLimiterKey = ('control-login:user:' + role + ':' + username.toLowerCase()).slice(0, 220);
   let matched = credentials.some(item => constantTimeEqual(username, item.username) && constantTimeEqual(password, item.password));
   let account = null;
   let managed = null;
@@ -427,17 +438,24 @@ async function controlLogin(request, env, role) {
   if (role === 'admin' && credentials.length === 0 && !managedAccountFound) {
     return fail('Akun Admin belum dikonfigurasi. Tambahkan pasangan ADMIN_USERNAME dan ADMIN_PASSWORD (atau ADMIN_USERNAME2 dan ADMIN_PASSWORD2) pada Cloudflare Worker Secrets.', 503, 'CONTROL_LOGIN_NOT_CONFIGURED');
   }
-  // Count both the source IP and account identity in one atomic D1 statement.
-  // A blocked dimension rejects the attempt without incrementing either key.
-  if (!await admitDualRateLimitAttempt(env, limiterKeys)) {
+  // IP throttling limits requests before credential verification. Account failure
+  // throttling is applied only after a failed credential check, so an attacker
+  // cannot lock a valid Owner/Admin out by exhausting the account key.
+  if (!await admitDualRateLimitAttempt(env, [ipLimiterKey])) {
     return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
   }
   if (!matched && managed && managed.status === 'ACTIVE' && await verifyPassword(password, managed.password_hash)) {
     account = managed;
     matched = true;
   }
-  if (!matched) return fail('Username atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
-  for (const limiterKey of limiterKeys) await clearAuthRateLimit(env, limiterKey);
+  if (!matched) {
+    if (!await admitDualRateLimitAttempt(env, [accountLimiterKey])) {
+      return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
+    }
+    return fail('Username atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
+  }
+  await clearAuthRateLimit(env, ipLimiterKey);
+  await clearAuthRateLimit(env, accountLimiterKey);
   if (!account) {
     try {
       account = await ensureControlUser(env, role, username);
@@ -462,10 +480,10 @@ async function clearAuthRateLimit(env, key) {
   await env.DB.prepare('DELETE FROM auth_attempts WHERE key=?').bind(key).run();
 }
 async function admitDualRateLimitAttempt(env, keys) {
-  if (!Array.isArray(keys) || keys.length < 2 ||
+  if (!Array.isArray(keys) || keys.length < 1 ||
       keys.some(key => typeof key !== 'string' || !key) ||
       new Set(keys).size !== keys.length) {
-    throw new Error('Rate limit requires at least two distinct keys.');
+    throw new Error('Rate limit requires at least one distinct key.');
   }
   const now = Math.floor(Date.now() / 1000);
   const insertSources = keys.map(() => 'SELECT ? AS key').join(' UNION ALL ');
@@ -638,18 +656,20 @@ async function routeApi(request, env, ctx) {
         ? await env.DB.prepare('SELECT id,email,phone,display_name,password_hash,role,status FROM users WHERE phone=? LIMIT 1').bind(phone).first()
         : null;
     const loginIdentity = user?.id || email || phone || ip;
-    const loginLimiterKeys = [
-      ('login:ip:' + ip).slice(0, 220),
-      ('login:account:' + loginIdentity.toLowerCase()).slice(0, 220)
-    ];
-    if (!await admitDualRateLimitAttempt(env, loginLimiterKeys)) {
+    const loginIpLimiterKey = ('login:ip:' + ip).slice(0, 220);
+    const loginAccountLimiterKey = ('login:account:' + loginIdentity.toLowerCase()).slice(0, 220);
+    if (!await admitDualRateLimitAttempt(env, [loginIpLimiterKey])) {
       return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
     }
     const verified = Boolean(user && await verifyPassword(password, user.password_hash));
-    if (verified) {
-      for (const limiterKey of loginLimiterKeys) await clearAuthRateLimit(env, limiterKey);
+    if (!verified || !user || user.status !== 'ACTIVE') {
+      if (!await admitDualRateLimitAttempt(env, [loginAccountLimiterKey])) {
+        return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
+      }
+      return fail('Email/nomor WhatsApp atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
     }
-    if (!verified || !user || user.status !== 'ACTIVE') return fail('Email/nomor WhatsApp atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
+    await clearAuthRateLimit(env, loginIpLimiterKey);
+    await clearAuthRateLimit(env, loginAccountLimiterKey);
     const token = await sessionForUser(env, user.id);
     await audit(env, user, 'USER_LOGIN', 'USER', user.id, {}, request);
     const publicEmail = user.email && !String(user.email).endsWith('@internal.biner.invalid') ? user.email : (user.phone || phone);
@@ -754,24 +774,25 @@ if (path === '/api/auth/logout' && method === 'POST') {
     if (env.OWNER_USERNAME && env.OWNER_PASSWORD) return fail('Gunakan halaman login Owner terpisah.', 403, 'OWNER_LOGIN_SEPARATE');
     if (!['user', 'owner'].includes(user.role)) return fail('Hanya akun Member yang dapat diinisialisasi sebagai Owner utama.', 403, 'OWNER_BOOTSTRAP_ROLE_FORBIDDEN');
     if (paused && user.role !== 'owner') return fail('Inisialisasi Owner baru tidak tersedia ketika sistem dijeda.', 503, 'SYSTEM_PAUSED');
+    if (!isStrongBootstrapKey(env.BINER_BOOTSTRAP_KEY)) {
+      return fail('Kunci bootstrap Owner belum memenuhi format keamanan 256-bit. Konfigurasikan 32 byte acak dalam 64 karakter hexadecimal.', 503, 'BOOTSTRAP_KEY_CONFIGURATION_INVALID');
+    }
     const bootstrapIp = request.headers.get('CF-Connecting-IP') || 'unknown';
     const bootstrapLimiterKeys = [
       ('owner-bootstrap:ip:' + bootstrapIp).slice(0, 220),
-      ('owner-bootstrap:user:' + user.id).slice(0, 220),
-      ...(user.role === 'user' ? ['owner-bootstrap:shared:v1'] : [])
+      ('owner-bootstrap:user:' + user.id).slice(0, 220)
     ];
-    // First-time Member promotion also consumes one deployment-wide shared-key
-    // budget, so fresh accounts and distributed IPs cannot reset the secret's
-    // guess budget. Same-Owner recovery keeps its IP/account-only budget.
-    // All applicable dimensions are admitted and counted in one atomic D1 statement.
+    // A deployment-wide key must be a 256-bit random hex secret. Per-IP and
+    // authenticated-user limits protect online guessing without a shared lockout
+    // that any Member could exhaust to deny first-time setup.
     if (!(await admitDualRateLimitAttempt(env, bootstrapLimiterKeys))) {
       return fail('Terlalu banyak percobaan bootstrap Owner. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
     }
     const body = await readJson(request);
     const supplied = String(body.bootstrapKey || '');
-    const bootstrapKeyValid = Boolean(env.BINER_BOOTSTRAP_KEY && supplied.length >= 32 &&
-      constantTimeEqual(supplied, env.BINER_BOOTSTRAP_KEY));
-    if (!bootstrapKeyValid) return fail('Kode bootstrap tidak valid.', 403, 'INVALID_BOOTSTRAP_KEY');
+    if (!constantTimeEqual(supplied, env.BINER_BOOTSTRAP_KEY)) {
+      return fail('Kode bootstrap tidak valid.', 403, 'INVALID_BOOTSTRAP_KEY');
+    }
     for (const limiterKey of bootstrapLimiterKeys) await clearAuthRateLimit(env, limiterKey);
     const ownerTokenBytes = crypto.getRandomValues(new Uint8Array(32));
     const ownerToken = Array.from(ownerTokenBytes, byte => byte.toString(16).padStart(2, '0')).join('');
