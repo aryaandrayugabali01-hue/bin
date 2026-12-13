@@ -106,8 +106,10 @@ test('Owner bootstrap recovers a lost Set-Cookie response on local D1 without ch
   const tempDir = await mkdtemp(join(tmpdir(), 'biner-owner-bootstrap-d1-'));
   const memberId = randomUUID();
   const secondMemberId = randomUUID();
+  const legacyOwnerId = randomUUID();
   const memberEmail = `qa-owner-bootstrap-${memberId}@example.test`;
   const secondEmail = `qa-owner-bootstrap-${secondMemberId}@example.test`;
+  const legacyOwnerEmail = `qa-legacy-owner-${legacyOwnerId}@example.test`;
   const memberToken = randomBytes(32).toString('hex');
   const secondToken = randomBytes(32).toString('hex');
   const expiresAt = new Date(Date.now() + 60 * 60 * 1000).toISOString();
@@ -124,7 +126,8 @@ test('Owner bootstrap recovers a lost Set-Cookie response on local D1 without ch
       INSERT INTO users (id,email,display_name,password_hash,role,status)
       VALUES
         (${sqlLiteral(memberId)},${sqlLiteral(memberEmail)},'QA Owner Bootstrap A','local-integration-only','user','ACTIVE'),
-        (${sqlLiteral(secondMemberId)},${sqlLiteral(secondEmail)},'QA Owner Bootstrap B','local-integration-only','user','ACTIVE');
+        (${sqlLiteral(secondMemberId)},${sqlLiteral(secondEmail)},'QA Owner Bootstrap B','local-integration-only','user','ACTIVE'),
+        (${sqlLiteral(legacyOwnerId)},${sqlLiteral(legacyOwnerEmail)},'QA Legacy Owner','local-integration-only','owner','ACTIVE');
       INSERT INTO sessions (token_hash,user_id,expires_at)
       VALUES
         (${sqlLiteral(hash(memberToken))},${sqlLiteral(memberId)},${sqlLiteral(expiresAt)}),
@@ -167,6 +170,26 @@ test('Owner bootstrap recovers a lost Set-Cookie response on local D1 without ch
     assert.equal(Number(beforePromotion.guard_count), 0);
     assert.equal(Number(beforePromotion.session_count), 1);
     runSql(`UPDATE system_control SET is_paused=${originalPaused} WHERE singleton_id=1;`, tempDir);
+
+    // A legacy Owner created through controlLogin may exist without owner_guard.
+    // A Member with the bootstrap key must not create a second Owner in that state.
+    const legacyOwnerAttempt = await bootstrap(memberCookie);
+    assert.equal(legacyOwnerAttempt.status, 409);
+    assert.equal((await legacyOwnerAttempt.json()).error.code, 'OWNER_ALREADY_INITIALIZED');
+    const legacyOwnerState = queryRows(`
+      SELECT
+        (SELECT role FROM users WHERE id=${sqlLiteral(memberId)}) AS member_role,
+        (SELECT COUNT(*) FROM users WHERE role='owner') AS owner_count,
+        (SELECT COUNT(*) FROM owner_guard) AS guard_count,
+        (SELECT COUNT(*) FROM sessions WHERE user_id=${sqlLiteral(memberId)}) AS member_sessions,
+        (SELECT COUNT(*) FROM audit_logs WHERE actor_user_id=${sqlLiteral(memberId)}) AS member_audits
+    `)[0];
+    assert.equal(legacyOwnerState.member_role, 'user');
+    assert.equal(Number(legacyOwnerState.owner_count), 1);
+    assert.equal(Number(legacyOwnerState.guard_count), 0);
+    assert.equal(Number(legacyOwnerState.member_sessions), 1);
+    assert.equal(Number(legacyOwnerState.member_audits), 0);
+    runSql(`DELETE FROM users WHERE id=${sqlLiteral(legacyOwnerId)};`, tempDir);
 
     // First request promotes the Member. Intentionally discard its Owner cookie,
     // simulating a committed batch with a lost HTTP response.
@@ -289,7 +312,7 @@ test('Owner bootstrap recovers a lost Set-Cookie response on local D1 without ch
         DELETE FROM sessions WHERE user_id IN (${sqlLiteral(memberId)},${sqlLiteral(secondMemberId)});
         DELETE FROM audit_logs WHERE actor_user_id IN (${sqlLiteral(memberId)},${sqlLiteral(secondMemberId)});
         DELETE FROM owner_guard WHERE owner_user_id IN (${sqlLiteral(memberId)},${sqlLiteral(secondMemberId)});
-        DELETE FROM users WHERE id IN (${sqlLiteral(memberId)},${sqlLiteral(secondMemberId)});
+        DELETE FROM users WHERE id IN (${sqlLiteral(memberId)},${sqlLiteral(secondMemberId)},${sqlLiteral(legacyOwnerId)});
       `, tempDir);
     } catch {}
     await rm(tempDir, { recursive: true, force: true });

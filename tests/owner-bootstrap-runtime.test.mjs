@@ -10,7 +10,7 @@ const MEMBER_TOKEN = 'isolated-member-session-token';
 const hash = (value) => createHash('sha256').update(value).digest('base64');
 
 class BootstrapD1 {
-  constructor({ role = 'user', ownerId = null, failOn = null, isPaused = 0 } = {}) {
+  constructor({ role = 'user', ownerId = null, existingOwnerId = null, failOn = null, isPaused = 0 } = {}) {
     this.user = {
       id: 'member-a',
       email: 'member-a@example.test',
@@ -21,6 +21,7 @@ class BootstrapD1 {
       created_at: new Date().toISOString()
     };
     this.ownerId = ownerId;
+    this.existingOwnerId = existingOwnerId;
     this.failOn = failOn;
     this.isPaused = Number(isPaused);
     this.authAttempts = new Map();
@@ -68,6 +69,10 @@ class BootstrapD1 {
         account_name: null,
         is_verified: 0
       };
+    }
+    if (sql.includes("SELECT id FROM users WHERE role='owner' LIMIT 1")) {
+      const ownerId = this.user.role === 'owner' ? this.user.id : this.existingOwnerId;
+      return ownerId ? { id: ownerId } : null;
     }
     if (sql.includes('SELECT owner_user_id FROM owner_guard')) {
       return this.ownerId ? { owner_user_id: this.ownerId } : null;
@@ -145,14 +150,14 @@ class BootstrapD1 {
       });
       changes = 1;
     } else if (sql.includes('INSERT INTO owner_guard')) {
-      if (!this.ownerId) {
+      if (!this.ownerId && !this.existingOwnerId && this.user.role === 'user') {
         this.ownerId = args[0];
         changes = 1;
       }
     } else if (sql.includes("UPDATE users SET role='owner'")) {
       const [updatedAt, userId, guardUserId] = args;
       if (this.user.id === userId && this.user.role === 'user' &&
-          this.user.status === 'ACTIVE' && this.ownerId === guardUserId) {
+          this.user.status === 'ACTIVE' && !this.existingOwnerId && this.ownerId === guardUserId) {
         this.user.role = 'owner';
         this.user.updated_at = updatedAt;
         changes = 1;
@@ -456,6 +461,23 @@ test('bootstrap refuses Admin-role accounts and preserves the single-owner guard
   assert.equal((await initializedResponse.json()).error.code, 'OWNER_ALREADY_INITIALIZED');
   assert.equal(initializedDb.user.role, 'user');
   assert.equal(initializedDb.ownerId, 'another-owner');
+});
+
+test('bootstrap rejects a Member when a legacy Owner exists without a singleton guard', async () => {
+  const DB = new BootstrapD1({ existingOwnerId: 'legacy-owner-created-by-control-login' });
+  const response = await app.fetch(
+    request('/api/owner/bootstrap', { bootstrapKey: BOOTSTRAP_KEY }, 'biner_session=' + MEMBER_TOKEN),
+    { DB, BINER_BOOTSTRAP_KEY: BOOTSTRAP_KEY },
+    {}
+  );
+
+  assert.equal(response.status, 409);
+  assert.equal((await response.json()).error.code, 'OWNER_ALREADY_INITIALIZED');
+  assert.equal(DB.user.role, 'user');
+  assert.equal(DB.ownerId, null);
+  assert.equal(DB.existingOwnerId, 'legacy-owner-created-by-control-login');
+  assert.equal(DB.sessions.length, 1);
+  assert.equal(DB.audit.length, 0);
 });
 
 test('bootstrap remains disabled when the dedicated Owner credential pair is configured', async () => {

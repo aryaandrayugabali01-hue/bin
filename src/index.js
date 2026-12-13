@@ -723,8 +723,11 @@ if (path === '/api/auth/logout' && method === 'POST') {
       });
     }
     const bootstrapResults = await env.DB.batch([
-      env.DB.prepare(`INSERT INTO owner_guard(singleton_id,owner_user_id) VALUES(1,?) ON CONFLICT(singleton_id) DO NOTHING`).bind(user.id),
+      env.DB.prepare(`INSERT INTO owner_guard(singleton_id,owner_user_id)
+        SELECT 1,? WHERE NOT EXISTS (SELECT 1 FROM users WHERE role='owner')
+        ON CONFLICT(singleton_id) DO NOTHING`).bind(user.id),
       env.DB.prepare(`UPDATE users SET role='owner',updated_at=? WHERE id=? AND role='user' AND status='ACTIVE'
+        AND NOT EXISTS (SELECT 1 FROM users WHERE role='owner')
         AND EXISTS (SELECT 1 FROM owner_guard WHERE singleton_id=1 AND owner_user_id=?)`).bind(updatedAt, user.id, user.id),
       env.DB.prepare(`INSERT INTO audit_logs (id,actor_user_id,action,entity_type,entity_id,metadata_json)
         SELECT ?,?,'OWNER_BOOTSTRAPPED','USER',?,? WHERE changes()=1
@@ -744,6 +747,10 @@ if (path === '/api/auth/logout' && method === 'POST') {
         !(bootstrapResults[3]?.meta?.changes > 0)) {
       const ownerGuard = await env.DB.prepare('SELECT owner_user_id FROM owner_guard WHERE singleton_id=1').first();
       if (ownerGuard?.owner_user_id && ownerGuard.owner_user_id !== user.id) {
+        return fail('Owner utama sudah ditetapkan.', 409, 'OWNER_ALREADY_INITIALIZED');
+      }
+      const existingOwner = await env.DB.prepare("SELECT id FROM users WHERE role='owner' LIMIT 1").first();
+      if (existingOwner && existingOwner.id !== user.id) {
         return fail('Owner utama sudah ditetapkan.', 409, 'OWNER_ALREADY_INITIALIZED');
       }
       return fail('Inisialisasi Owner tidak dapat diselesaikan. Periksa status akun dan coba kembali.', 409, 'OWNER_BOOTSTRAP_CONFLICT');
