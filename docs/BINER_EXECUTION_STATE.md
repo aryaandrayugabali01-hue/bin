@@ -205,13 +205,13 @@ For schema work, verify the local D1 schema and migration history first. Remote 
 - Production Worker v71: `86341029-5724-49d2-8f1d-5a91d4e4109b`, deployment `d8e65006-b952-4e01-b5fa-4ec8c6176d65`, 100% traffic.
 - Previous Worker v70: `e351eadc-1f96-475b-b238-1576beef7673`, deployed from exact main commit `431a01a8738d7545fa4ba40d4486e43927562db0`.
 - Compare v70 commit to v71 commit `109877939349191b5951fd765bf57c581642762e`: one intervening commit changed UI/template and tests only; no migration or Wrangler D1 binding/config changes.
-- Workflow `.github/workflows/gate0-recovery-rehearsal.yml`, run #2 (`49078838660`), passed. It checked out exact v70 source, ran source pack/check/tests, rebuilt D1 locally from migrations, started `wrangler dev --local`, and passed health/config/public-route/legacy-API smoke checks.
+- Workflow `.github/workflows/gate0-recovery-rehearsal.yml`, run #2 (`49078838660`) and latest run #3 (`49079013479`), passed. It checked out exact v70 source, ran source pack/check/tests, rebuilt D1 locally from migrations, started `wrangler dev --local`, and passed health/config/public-route/legacy-API smoke checks.
 - The local Worker rehearsal used the migration-built local D1 schema, not the exported production row data. Exported rows were restored and integrity-tested separately in SQLite WASM.
 - Worker preview URLs are disabled (`previews_enabled=false`). No public preview was enabled. No production traffic percentage was changed. Actual production rollback remains NOT RUN.
 
 ### Current production and CI
 
-- Main commit `109877939349191b5951fd765bf57c581642762e`; GitHub Actions main run #667 (`49041397913`) passed validation and production deploy.
+- Main commit `109877939349191b5951fd765bf57c581642762e`; GitHub Actions main run #667 (`49041397913`) passed validation and production deploy. Evidence branch head `060ccb5e79c85970f2c9f2600716cc4bfd155fd1` passed CI run #692 (`49079013439`) with deploy skipped and local v70 rehearsal run #3 (`49079013479`).
 - Production Worker v71 continues at 100% allocation.
 - Latest live health remains `KOIN_PREVIEW`, `realExecution=false`, `legacyFeatures=DISABLED`, `koinEngine=NOT_CONFIGURED`, `adminWinrate=NOT_CONFIGURED`.
 - Evidence PR #52 runs CI without deploying the Worker. Local v70 rehearsal is repeatable through its dedicated workflow.
