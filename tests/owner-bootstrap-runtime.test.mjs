@@ -226,6 +226,30 @@ test('bootstrap accepts an authenticated Member session, promotes once, and retu
   assert.equal(memberCookieCannotReplaceTheOwnerSession.status, 401);
 });
 
+test('a promoted Owner cannot use the retained Member session on Member-scoped API routes', async () => {
+  const DB = new BootstrapD1();
+  const env = { DB, BINER_BOOTSTRAP_KEY: BOOTSTRAP_KEY };
+  const bootstrap = await app.fetch(
+    request('/api/owner/bootstrap', { bootstrapKey: BOOTSTRAP_KEY }, 'biner_session=' + MEMBER_TOKEN),
+    env,
+    {}
+  );
+  assert.equal(bootstrap.status, 200);
+  assert.equal(DB.user.role, 'owner');
+  assert.equal(DB.ownerId, DB.user.id);
+
+  const memberNotifications = await app.fetch(
+    request('/api/notifications', undefined, 'biner_session=' + MEMBER_TOKEN),
+    env,
+    {}
+  );
+  assert.equal(memberNotifications.status, 403);
+  assert.equal((await memberNotifications.json()).error.code, 'FORBIDDEN');
+  assert.equal(DB.user.role, 'owner');
+  assert.equal(DB.ownerId, DB.user.id);
+  assert.equal(DB.sessions.length, 2);
+});
+
 test('the same Owner can recover a replacement Owner session after the bootstrap response is lost', async () => {
   const DB = new BootstrapD1({ role: 'owner', ownerId: 'member-a' });
   const env = { DB, BINER_BOOTSTRAP_KEY: BOOTSTRAP_KEY };
