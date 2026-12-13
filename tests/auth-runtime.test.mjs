@@ -40,20 +40,31 @@ class FakeD1 {
 
   async all(sql, args = []) {
     if (sql.includes('INSERT INTO auth_attempts') && sql.includes('RETURNING key')) {
-      const [key, now] = args;
-      const current = this.authAttempts.get(key);
-      const expired = !current || now - Number(current.window_started_at || 0) > 900;
-      if (current && (Number(current.blocked_until || 0) > now || (!expired && current.attempts >= 8))) return { results: [] };
-      const attempts = expired ? 1 : current.attempts + 1;
-      const blocked_until = expired ? 0 : (attempts >= 8 ? now + 900 : Number(current.blocked_until || 0));
-      this.authAttempts.set(key, { attempts, window_started_at: expired ? now : current.window_started_at, blocked_until });
-      return { results: [{ key, attempts, blocked_until }] };
+      const [now, ...keys] = args;
+      const currentRows = keys.map(key => this.authAttempts.get(key));
+      const denied = currentRows.some(row => {
+        if (!row) return false;
+        const expired = now - Number(row.window_started_at || 0) > 900;
+        return Number(row.blocked_until || 0) > now || (!expired && row.attempts >= 8);
+      });
+      if (denied) return { results: [] };
+      const results = [];
+      for (let index = 0; index < keys.length; index += 1) {
+        const key = keys[index];
+        const current = currentRows[index];
+        const expired = !current || now - Number(current.window_started_at || 0) > 900;
+        const attempts = expired ? 1 : current.attempts + 1;
+        const blocked_until = expired ? 0 : (attempts >= 8 ? now + 900 : Number(current.blocked_until || 0));
+        const row = { attempts, window_started_at: expired ? now : current.window_started_at, blocked_until };
+        this.authAttempts.set(key, row);
+        results.push({ key, ...row });
+      }
+      return { results };
     }
     if (sql.includes('FROM invite_codes')) return { results: this.invites.map(({ id, is_active, use_count, created_at, last_used_at }) => ({ id, is_active, use_count, created_at, last_used_at })) };
     if (sql.includes("FROM users WHERE role='owner'")) return { results: this.users.filter(row => row.role === 'owner').slice(0, 2).map(({ id, email, display_name, role, status }) => ({ id, email, display_name, role, status })) };
     return { results: [] };
   }
-
   async first(sql, args) {
     if (sql.includes('SELECT is_paused FROM system_control')) return { is_paused: 0 };
     if (sql.includes('SELECT blocked_until FROM auth_attempts')) {
