@@ -7,11 +7,11 @@ const worker = await readFile(new URL('../src/index.js', import.meta.url), 'utf8
 const ui = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
 
 function controlLoginSource() {
-  const helperStart = worker.indexOf('async function admitControlLoginAttempt(');
-  const helperEnd = worker.indexOf('\nasync function admitOwnerBootstrapAttempt(', helperStart);
+  const helperStart = worker.indexOf('async function admitDualRateLimitAttempt(');
+  const helperEnd = worker.indexOf('\nconst DIPAY_BASE_URL', helperStart);
   const start = worker.indexOf('async function controlLogin(');
   const end = worker.indexOf('\nasync function rateLimitAuth(', start);
-  assert.ok(helperStart >= 0 && helperEnd > helperStart && start >= 0 && end > start, 'control login and atomic admission sources must be present');
+  assert.ok(helperStart >= 0 && helperEnd > helperStart && start >= 0 && end > start, 'control login and dual-key admission sources must be present');
   return worker.slice(helperStart, helperEnd) + '\n' + worker.slice(start, end);
 }
 
@@ -27,8 +27,9 @@ async function invokeControlLogin({ role = 'admin', env = {}, body, managed = nu
               return {
                 first: async () => managed,
                 all: async () => {
-                  rateLimitCalls.push({ type: 'admit', key: args[0] });
-                  return { results: admitted ? [{ key: args[0] }] : [] };
+                  const keys = [args[1], args[2]];
+                  rateLimitCalls.push({ type: 'admit', keys });
+                  return { results: admitted ? keys.map(key => ({ key })) : [] };
                 }
               };
             }
@@ -43,7 +44,7 @@ async function invokeControlLogin({ role = 'admin', env = {}, body, managed = nu
     constantTimeEqual: (left, right) => left === right,
     digest: async () => 'managed-admin-fingerprint',
     verifyPassword: async () => passwordValid,
-    rateLimitAuth: async (_env, _key, success) => rateLimitCalls.push({ type: 'clear', success }),
+    rateLimitAuth: async (_env, key, success) => rateLimitCalls.push({ type: 'clear', key, success }),
     ensureControlUser: async (_env, _role, username) => ({
       id: 'control-1', email: username, display_name: username, role, status: 'ACTIVE'
     }),
@@ -80,7 +81,7 @@ test('configured Admin credentials with a wrong password remain an authenticatio
   assert.equal(result.kind, 'fail');
   assert.equal(result.status, 401);
   assert.equal(result.code, 'INVALID_CREDENTIALS');
-  assert.deepEqual(rateLimitCalls, [{ type: 'admit', key: 'control-login:admin:198.51.100.10' }]);
+  assert.deepEqual(rateLimitCalls, [{ type: 'admit', keys: ['control-login:ip:admin:198.51.100.10', 'control-login:user:admin:bineradmin'] }]);
 });
 
 test('an active managed Admin can still log in without bootstrap secrets', async () => {
@@ -101,8 +102,9 @@ test('an active managed Admin can still log in without bootstrap secrets', async
   assert.equal(result.payload.authenticated, true);
   assert.equal(result.payload.user.role, 'admin');
   assert.deepEqual(rateLimitCalls, [
-    { type: 'admit', key: 'control-login:admin:198.51.100.10' },
-    { type: 'clear', success: true }
+    { type: 'admit', keys: ['control-login:ip:admin:198.51.100.10', 'control-login:user:admin:opsadmin'] },
+    { type: 'clear', key: 'control-login:ip:admin:198.51.100.10', success: true },
+    { type: 'clear', key: 'control-login:user:admin:opsadmin', success: true }
   ]);
 });
 
@@ -119,5 +121,5 @@ test('blocked control login is rejected before checking the configured password'
   assert.equal(result.kind, 'fail');
   assert.equal(result.status, 429);
   assert.equal(result.code, 'RATE_LIMITED');
-  assert.deepEqual(rateLimitCalls, [{ type: 'admit', key: 'control-login:admin:198.51.100.10' }]);
+  assert.deepEqual(rateLimitCalls, [{ type: 'admit', keys: ['control-login:ip:admin:198.51.100.10', 'control-login:user:admin:bineradmin'] }]);
 });
