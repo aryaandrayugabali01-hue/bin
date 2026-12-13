@@ -76,7 +76,7 @@ test('Member sessions cannot read legacy wallet, transaction, position or QRIS i
     const response = await app.fetch(memberRequest(path, method), { DB }, {});
     const payload = await response.json();
     assert.equal(response.status, 410, method + ' ' + path);
-    assert.equal(payload.error.code, 'KOIN_NON_CASH_SCOPE');
+    assert.equal(payload.error.code, 'LEGACY_FEATURE_DISABLED');
     assert.equal(DB.writes, 0);
   }
 });
@@ -87,7 +87,7 @@ test('Member sessions cannot create deposits, withdrawals, QRIS invoices, exchan
     const response = await app.fetch(memberRequest(path, method), { DB }, {});
     const payload = await response.json();
     assert.equal(response.status, 410, method + ' ' + path);
-    assert.equal(payload.error.code, 'KOIN_NON_CASH_SCOPE');
+    assert.equal(payload.error.code, 'LEGACY_FEATURE_DISABLED');
     assert.equal(DB.writes, 0);
   }
 });
