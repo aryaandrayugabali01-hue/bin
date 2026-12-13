@@ -322,14 +322,27 @@ test('concurrent failed Owner login attempts are atomically limited by IP and ac
     result[response.status] = (result[response.status] || 0) + 1;
     return result;
   }, {});
-  assert.equal(counts[401], 1);
-  assert.equal(counts[429], 15);
+  assert.equal(counts[401], 8);
+  assert.equal(counts[429], 8);
   const ipLimiter = DB.authAttempts.get('control-login:ip:owner:203.0.113.149');
   const userLimiter = DB.authAttempts.get('control-login:user:owner:dedicated-owner');
-  assert.equal(ipLimiter.attempts, 8);
-  assert.ok(ipLimiter.blocked_until > Math.floor(Date.now() / 1000));
-  assert.equal(userLimiter.attempts, 1);
-  assert.ok(userLimiter.blocked_until > Math.floor(Date.now() / 1000));
+  for (const limiter of [ipLimiter, userLimiter]) {
+    assert.equal(limiter.attempts, 8);
+    assert.ok(limiter.blocked_until > Math.floor(Date.now() / 1000));
+  }
   assert.equal(DB.users.filter(user => user.role === 'owner').length, 0);
   assert.equal(DB.sessions.length, 0);
+});
+
+test('valid Owner credentials bypass an active account failure budget', async () => {
+  const DB = new OwnerLoginD1();
+  const now = Math.floor(Date.now() / 1000);
+  const accountKey = 'control-login:user:owner:' + OWNER_USERNAME;
+  DB.authAttempts.set(accountKey, { attempts: 8, window_started_at: now - 5, blocked_until: now + 900 });
+  const response = await login(DB, OWNER_PASSWORD, '203.0.113.151');
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.user.role, 'owner');
+  assert.equal(DB.users.filter(user => user.role === 'owner').length, 1);
+  assert.equal(DB.authAttempts.has(accountKey), false);
 });
