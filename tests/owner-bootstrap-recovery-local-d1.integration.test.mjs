@@ -215,7 +215,7 @@ test('Owner bootstrap recovers a lost Set-Cookie response on local D1 without ch
     assert.equal(Number(legacyOwnerState.owner_count), 1);
     assert.equal(Number(legacyOwnerState.guard_count), 0);
     assert.equal(Number(legacyOwnerState.member_sessions), 1);
-    assert.equal(Number(legacyOwnerState.member_audits), 0);
+    assert.equal(Number(legacyOwnerState.member_audits), 1, 'the prior successful Member login audit is immutable and remains in the isolated test database');
     runIsolatedSql(`DELETE FROM users WHERE id=${sqlLiteral(legacyOwnerId)};`);
 
     // First request promotes the Member. Intentionally discard its Owner cookie,
