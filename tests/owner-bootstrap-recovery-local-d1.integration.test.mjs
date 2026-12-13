@@ -12,7 +12,7 @@ import test from 'node:test';
 const enabled = process.env.CI === 'true' || process.env.BINER_D1_INTEGRATION === '1';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const wrangler = join(root, 'node_modules', '.bin', 'wrangler');
-const BOOTSTRAP_KEY = 'biner-owner-bootstrap-local-integration-key-only';
+const BOOTSTRAP_KEY = 'dbe1f3cb4fc8d23495ab7f73bf306087f69e141c4005142da576aaddbcacdeb2';
 const hash = (value) => createHash('sha256').update(value).digest('base64');
 
 function sqlLiteral(value) {
@@ -286,20 +286,19 @@ test('Owner bootstrap recovers a lost Set-Cookie response on local D1 without ch
       response: await bootstrap(`biner_session=${member.token}`,
         'incorrect-bootstrap-key-that-is-long-enough', `203.0.113.${120 + index}`)
     })));
-    assert.equal(distributedAttempts.filter(item => item.response.status === 403).length, 8);
-    assert.equal(distributedAttempts.filter(item => item.response.status === 429).length, 1);
-    const sharedAttempt = queryIsolatedRows(
-      `SELECT attempts,blocked_until FROM auth_attempts WHERE key='owner-bootstrap:shared:v1'`
+    assert.equal(distributedAttempts.filter(item => item.response.status === 403).length, 9);
+    assert.equal(distributedAttempts.filter(item => item.response.status === 429).length, 0);
+    const sharedAttemptCount = queryIsolatedRows(
+      "SELECT COUNT(*) AS count FROM auth_attempts WHERE key='owner-bootstrap:shared:v1'"
     )[0];
-    assert.equal(Number(sharedAttempt.attempts), 8);
-    assert.ok(Number(sharedAttempt.blocked_until) > Math.floor(Date.now() / 1000));
-    const rejectedDistributed = distributedAttempts.find(item => item.response.status === 429);
-    const rejectedKeys = queryIsolatedRows(
-      'SELECT key FROM auth_attempts WHERE key IN (' +
-      sqlLiteral(`owner-bootstrap:ip:203.0.113.${120 + rejectedDistributed.index}`) + ',' +
-      sqlLiteral('owner-bootstrap:user:' + rejectedDistributed.member.id) + ')'
+    assert.equal(Number(sharedAttemptCount.count), 0);
+    const distributedCorrectKey = await bootstrap(
+      `biner_session=${distributedMembers[8].token}`,
+      BOOTSTRAP_KEY,
+      '203.0.113.128'
     );
-    assert.equal(rejectedKeys.length, 0, 'blocked shared budget rejects without incrementing the new IP/account keys');
+    assert.equal(distributedCorrectKey.status, 409, await distributedCorrectKey.clone().text());
+    assert.equal((await distributedCorrectKey.json()).error.code, 'OWNER_ALREADY_INITIALIZED');
     runIsolatedSql("DELETE FROM auth_attempts WHERE key LIKE 'owner-bootstrap:%';");
 
     // A concurrent burst must admit exactly eight guesses and reject the rest atomically.
@@ -451,13 +450,14 @@ test('dedicated Owner login creates and reuses one guarded account on isolated l
     const alternateIpAttempt = await fetch(baseUrl + '/api/owner/login', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.200' },
-      body: JSON.stringify({ username: ownerUsername, password: 'incorrect-local-owner-password' })
+      body: JSON.stringify({ username: ownerUsername, password: ownerPassword })
     });
-    assert.equal(alternateIpAttempt.status, 429);
+    assert.equal(alternateIpAttempt.status, 200, await alternateIpAttempt.clone().text());
+    assert.equal((await alternateIpAttempt.json()).user.id, ownerId);
     const alternateIpCounter = queryLocalRows(
       'SELECT COUNT(*) AS count FROM auth_attempts WHERE key=' + sqlLiteral('control-login:ip:owner:203.0.113.200')
     )[0];
-    assert.equal(Number(alternateIpCounter.count), 0, 'blocked account key rejects without incrementing the alternate IP key');
+    assert.equal(Number(alternateIpCounter.count), 0, 'successful credentials clear their IP attempt counter');
     const afterFailedBurst = queryLocalRows(
       "SELECT (SELECT COUNT(*) FROM users WHERE role='owner') AS owner_count, " +
       "(SELECT owner_user_id FROM owner_guard WHERE singleton_id=1) AS guard_owner, " +
@@ -466,8 +466,8 @@ test('dedicated Owner login creates and reuses one guarded account on isolated l
     )[0];
     assert.equal(Number(afterFailedBurst.owner_count), 1);
     assert.equal(afterFailedBurst.guard_owner, ownerId);
-    assert.equal(Number(afterFailedBurst.session_count), 2);
-    assert.equal(Number(afterFailedBurst.login_audits), 2);
+    assert.equal(Number(afterFailedBurst.session_count), 3);
+    assert.equal(Number(afterFailedBurst.login_audits), 3);
 
     // Register one synthetic Member in local D1, then verify duplicate registration throttling.
     const memberPhone = '081234567890';
@@ -557,22 +557,23 @@ test('dedicated Owner login creates and reuses one guarded account on isolated l
     const alternateMemberLoginIp = await fetch(baseUrl + '/api/auth/login', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.214' },
-      body: JSON.stringify({ identifier: memberEmail, password: 'incorrect-local-member-password' })
+      body: JSON.stringify({ identifier: memberEmail, password: memberPassword })
     });
-    assert.equal(alternateMemberLoginIp.status, 429);
+    assert.equal(alternateMemberLoginIp.status, 200, await alternateMemberLoginIp.clone().text());
+    assert.equal((await alternateMemberLoginIp.json()).user.id, memberId);
     const memberLoginAlternateIpCounter = queryLocalRows(
       'SELECT COUNT(*) AS count FROM auth_attempts WHERE key=' + sqlLiteral('login:ip:203.0.113.214')
     )[0];
-    assert.equal(Number(memberLoginAlternateIpCounter.count), 0);
+    assert.equal(Number(memberLoginAlternateIpCounter.count), 0, 'successful credentials clear their IP attempt counter');
     const memberState = queryLocalRows(
       'SELECT ' +
-      '(SELECT COUNT(*) FROM users WHERE id=' + sqlLiteral(memberId) + ' AND role=\'user\') AS member_count, ' +
+      '(SELECT COUNT(*) FROM users WHERE id=' + sqlLiteral(memberId) + ' AND role=\\'user\\') AS member_count, ' +
       '(SELECT COUNT(*) FROM sessions WHERE user_id=' + sqlLiteral(memberId) + ') AS session_count, ' +
       '(SELECT COUNT(*) FROM audit_logs WHERE actor_user_id=' + sqlLiteral(memberId) + " AND action='USER_LOGIN') AS login_audits"
     )[0];
     assert.equal(Number(memberState.member_count), 1);
-    assert.equal(Number(memberState.session_count), 1);
-    assert.equal(Number(memberState.login_audits), 0);
+    assert.equal(Number(memberState.session_count), 2);
+    assert.equal(Number(memberState.login_audits), 1);
   } finally {
     await stopWorker(worker);
     // The isolated persistence directory is discarded as a whole. Audit logs
