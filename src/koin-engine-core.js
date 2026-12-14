@@ -203,6 +203,10 @@ export function publicRound(row) {
       scope: row.policy_scope, effectiveWinrate: formatPercent(row.effective_winrate_bp),
       version: Number(row.policy_version), globalVersion: Number(row.global_policy_version),
       userVersion: row.user_policy_version == null ? null : Number(row.user_policy_version),
+      effectiveAt: row.policy_effective_at || null,
+      globalEffectiveAt: row.global_policy_effective_at || null,
+      globalPolicyId: row.global_policy_id || null,
+      userPolicyId: row.user_policy_id || null,
       distributionMode: row.distribution_mode
     }
   };
