@@ -1,9 +1,7 @@
 name: BINER Gate 0 Production Backup Restore
+# Requires a repository Actions secret CLOUDFLARE_D1_BACKUP_TOKEN scoped to D1 Write.
+# Keep this separate from the production Worker deployment token.
 on:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/biner-gate0-production-restore.yml'
   workflow_dispatch:
 
 permissions:
@@ -19,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_D1_BACKUP_TOKEN }}
     steps:
       - name: Checkout the reviewed Koin candidate
         uses: actions/checkout@v4
