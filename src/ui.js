@@ -4056,14 +4056,14 @@ async function refresh(options={}){
     state.wallet=[];state.walletTotalIdr=null;state.walletError='';
     state.transactions=[];state.transactionsError='';
     state.positions=[];state.positionsError='';
-    const results=await Promise.allSettled([api('/api/notifications'),api('/api/auth/me'),api('/api/koin/policy')]);
+    const results=await Promise.allSettled([api('/api/notifications'),api('/api/auth/me')]);
     if(results[0].status==='fulfilled'){
       state.notifications=Array.isArray(results[0].value.items)?results[0].value.items:[];
       state.notificationsUnread=Number(results[0].value.unreadCount||0);
       state.notificationsError='';
     }else state.notificationsError=results[0].reason?.message||'Notifikasi belum dapat dimuat.';
     if(results[1].status==='fulfilled'&&results[1].value.user)state.user=results[1].value.user;
-    state.koinPolicy=results[2].status==='fulfilled'?results[2].value.policy:null;
+    try{const policyResult=await api('/api/koin/policy');state.koinPolicy=policyResult.policy;}catch{state.koinPolicy=null;}
   }else{
     state.wallet=[];state.transactions=[];state.positions=[];state.notifications=[];state.notificationsUnread=0;state.koinPolicy=null;
   }
@@ -4853,6 +4853,14 @@ function memberKoinEmptyState(title,description,page,label){
  const action=page?'<button type="button" data-page="'+esc(page)+'">'+esc(label||'Buka Arena Tantangan')+'</button>':'';
  return '<section class="biner-koin-empty" aria-live="polite"><span class="biner-koin-empty-icon" aria-hidden="true">◈</span><h3>'+esc(title)+'</h3><p>'+esc(description)+'</p>'+action+'</section>';
 }
+function memberKoinPolicyDisclosure(){
+ const policy=state.koinPolicy||{};
+ if(!policy.allowed)return '<div class="biner-arena-v11-disclosure">SIMULASI KOIN NON-TUNAI. Policy winrate efektif belum tersedia: '+esc(policy.message||'menunggu konfigurasi Global yang aktif')+'. Ronde baru belum dapat dimulai.</div>';
+ const source=policy.policy_scope==='PER_USER'?'PENGATURAN KHUSUS AKUN · PER USER':'GLOBAL';
+ const rate=Number(policy.effective_winrate||0).toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const mode=policy.distribution_mode==='BATCH_QUOTA'?'BATCH_QUOTA · '+esc(policy.batch_size)+' ronde/batch':'PROBABILITY';
+ return '<div class="biner-arena-v11-disclosure">SIMULASI KOIN NON-TUNAI. Target winrate efektif akun ini: <b>'+rate+'%</b> ('+source+'). Policy v'+esc(policy.policy_version)+' · Global v'+esc(policy.global_policy_version)+' · '+mode+'. Target distribusi bukan winrate aktual atau jaminan hasil. Market Reference hanya referensi visual.</div>';
+}
 function memberKoinHomeView(){
  const user=state.user||{};
  const name=String(user.display_name||'Pemain');
@@ -4866,14 +4874,6 @@ function memberKoinHomeView(){
   '<section class="biner-home-card biner-home-today"><div class="biner-home-section-title"><h2>Hari Ini</h2><strong class="biner-home-negative">—</strong></div><div class="biner-home-chart" role="img" aria-label="Grafik aktivitas belum tersedia"><svg viewBox="0 0 420 78" preserveAspectRatio="none" aria-hidden="true"><path d="M0 13H420M0 39H420M0 65H420" stroke="rgba(126,166,181,.15)" stroke-width="1"/><path d="M0 46L35 43L70 48L105 35L140 41L175 29L210 39L245 33L280 49L315 42L350 53L385 44L420 50" fill="none" stroke="#00c9da" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/></svg><small>Grafik aktivitas akan muncul setelah data ronde tersedia.</small></div><div class="biner-home-today-stats"><div><small>Ronde selesai</small><b>—</b></div><div><small>Menang</small><b>—</b></div><div><small>Kalah</small><b>—</b></div></div></section>'+
   '<section class="biner-home-card biner-home-quotes"><div class="biner-home-section-title"><h2>Quote Arena</h2><button type="button" data-page="arena">Lihat Arena ›</button></div><div class="biner-home-quote-list">'+quotes+'</div><p class="biner-home-data-note">Harga dan status aset ditampilkan setelah market reference tersedia.</p></section>'+
   '<div class="biner-home-disclosure">'+memberKoinNotice()+'</div></div>';
-}
-function memberKoinPolicyDisclosure(){
- const policy=state.koinPolicy||{};
- if(!policy.allowed)return '<div class="biner-arena-v11-disclosure">SIMULASI KOIN NON-TUNAI. Policy winrate efektif belum tersedia: '+esc(policy.message||'menunggu konfigurasi Global yang aktif')+'. Ronde baru belum dapat dimulai.</div>';
- const source=policy.policy_scope==='PER_USER'?'PENGATURAN KHUSUS AKUN · PER USER':'GLOBAL';
- const rate=Number(policy.effective_winrate||0).toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2});
- const mode=policy.distribution_mode==='BATCH_QUOTA'?'BATCH_QUOTA · '+esc(policy.batch_size)+' ronde/batch':'PROBABILITY';
- return '<div class="biner-arena-v11-disclosure">SIMULASI KOIN NON-TUNAI. Target winrate efektif akun ini: <b>'+rate+'%</b> ('+source+'). Policy v'+esc(policy.policy_version)+' · Global v'+esc(policy.global_policy_version)+' · '+mode+'. Target distribusi bukan winrate aktual atau jaminan hasil. Market Reference hanya referensi visual.</div>';
 }
 function memberKoinArenaView(){
  const symbols=[
