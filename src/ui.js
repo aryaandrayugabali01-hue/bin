@@ -5154,7 +5154,28 @@ document.addEventListener('input',e=>{
  if(empty)empty.hidden=visible>0;
 });
 document.addEventListener('input',e=>{if(e.target.id==='exchange-amount'){state.exchangeAmount=e.target.value;const available=Number((state.wallet.find(w=>w.asset===(state.exchangeFrom||'IDR'))||{}).available||0);if(state.exchangeUseAll&&Number(e.target.value)!==available)state.exchangeUseAll=false;updateExchangePreview()}if(e.target.id==='transaction-search'){state.txSearch=e.target.value;const host=$('#tx-results');if(host)host.innerHTML=transactionHistoryRows()}if(e.target.id==='margin-input'){state.margin=e.target.value;const value=$('#trade-estimate');if(value)value.textContent=state.margin}if(e.target.id==='trade-quantity'){state.tradeQuantity=normalizeTradeDecimalInput(e.target.value);e.target.value=state.tradeQuantity;updateTradeOpenButton()}});
-async function pollUserNotifications(){if(!state.user||state.user.role!=='user'||state.portal!=='user')return;const previous=Number(state.notificationsUnread||0);try{const result=await api('/api/notifications');const previousIds=new Set((state.notifications||[]).map(item=>String(item.id)));const nextItems=Array.isArray(result.items)?result.items:[];const newItems=nextItems.filter(item=>!previousIds.has(String(item.id)));state.notifications=nextItems;state.notificationsUnread=Number(result.unreadCount||0);state.notificationsError='';const bell=$('#global-notification-slot'),panel=$('#global-notifications-root');if(bell)bell.innerHTML=notificationBell();if(panel)panel.innerHTML=notificationsPanel();if(state.page==='messages'&&newItems.length){const messageApp=$('#app');if(messageApp)messageApp.innerHTML=messagesView();}if(newItems.length){const message=newItems.length===1?String(newItems[0].title||'Notifikasi baru')+': '+String(newItems[0].body||'Ada aktivitas baru pada akun Anda.'):newItems.length+' notifikasi transaksi/trading baru.';toast(message);}else if(state.notificationsUnread>previous){toast('Ada notifikasi transaksi yang belum dibaca.');}}catch(error){state.notificationsError=error.message||'Notifikasi belum dapat dimuat.';}}document.addEventListener('submit',async e=>{const f=e.target;if(!f.id.endsWith('-form'))return;e.preventDefault();if(f.id==='admin-mou-form')return;if(state.formSubmitBusy)return;state.formSubmitBusy=true;const submitButton=e.submitter||f.querySelector('button[type="submit"],button:not([type])');if(submitButton)submitButton.disabled=true;const data=Object.fromEntries(new FormData(f).entries());const needsIdem=f.id==='withdraw-form'||f.id==='exchange-form'||f.id==='admin-adjust-form'||f.id.startsWith('admin-trade-settle-');const idemKey=needsIdem?idemFor(f.id,data):null;const idemOpt=needsIdem?{idem:true,idemKey:idemKey}:{};try{if(f.id==='control-form'){
+async function pollUserNotifications(){if(!state.user||state.user.role!=='user'||state.portal!=='user')return;const previous=Number(state.notificationsUnread||0);try{const result=await api('/api/notifications');const previousIds=new Set((state.notifications||[]).map(item=>String(item.id)));const nextItems=Array.isArray(result.items)?result.items:[];const newItems=nextItems.filter(item=>!previousIds.has(String(item.id)));state.notifications=nextItems;state.notificationsUnread=Number(result.unreadCount||0);state.notificationsError='';const bell=$('#global-notification-slot'),panel=$('#global-notifications-root');if(bell)bell.innerHTML=notificationBell();if(panel)panel.innerHTML=notificationsPanel();if(state.page==='messages'&&newItems.length){const messageApp=$('#app');if(messageApp)messageApp.innerHTML=messagesView();}if(newItems.length){const message=newItems.length===1?String(newItems[0].title||'Notifikasi baru')+': '+String(newItems[0].body||'Ada aktivitas baru pada akun Anda.'):newItems.length+' notifikasi transaksi/trading baru.';toast(message);}else if(state.notificationsUnread>previous){toast('Ada notifikasi transaksi yang belum dibaca.');}}catch(error){state.notificationsError=error.message||'Notifikasi belum dapat dimuat.';}}document.addEventListener('submit',async e=>{const f=e.target;if(!f.id.endsWith('-form'))return;e.preventDefault();if(f.id==='admin-mou-form')return;if(state.formSubmitBusy)return;state.formSubmitBusy=true;const submitButton=e.submitter||f.querySelector('button[type="submit"],button:not([type])');if(submitButton)submitButton.disabled=true;const data=Object.fromEntries(new FormData(f).entries());const needsIdem=f.id==='withdraw-form'||f.id==='exchange-form'||f.id==='admin-adjust-form'||f.id.startsWith('admin-trade-settle-');const idemKey=needsIdem?idemFor(f.id,data):null;const idemOpt=needsIdem?{idem:true,idemKey:idemKey}:{};try{if(f.id==='admin-winrate-form'){
+  const scope=String(data.scope||'GLOBAL').toUpperCase();
+  const mode=String(data.distributionMode||'PROBABILITY').toUpperCase();
+  const payload={
+    scope,
+    targetUserId:scope==='PER_USER'?String(data.targetUserId||''):null,
+    targetWinrate:Number(data.targetWinrate),
+    status:String(data.status||'ACTIVE'),
+    distributionMode:scope==='GLOBAL'?mode:undefined,
+    batchSize:scope==='GLOBAL'&&mode==='BATCH_QUOTA'?Number(data.batchSize):null,
+    effectiveAt:scope==='GLOBAL'&&data.effectiveAt?new Date(data.effectiveAt).toISOString():null,
+    effectiveUntil:scope==='GLOBAL'&&data.effectiveUntil?new Date(data.effectiveUntil).toISOString():null,
+    reason:String(data.reason||'').trim()
+  };
+  const policyKey=idemFor('admin-winrate-policy',payload);
+  const saved=await api('/api/admin/winrate',{method:'POST',body:payload,idem:true,idemKey:policyKey});
+  clearIdem('admin-winrate-policy');
+  toast('Versi policy '+(saved.policy?.version?'v'+saved.policy.version:'baru')+' berhasil disimpan.');
+  state.adminTab='winrate';
+  render();
+  return;
+}if(f.id==='control-form'){
   const endpoint=state.portal==='admin'?'/api/admin/login':'/api/owner/login';
   const res=await api(endpoint,{method:'POST',body:data});
   state.user=res.user;state.page=state.portal==='owner'?'owner':'admin';
@@ -5198,6 +5219,32 @@ async function pollUserNotifications(){if(!state.user||state.user.role!=='user'|
   await api('/api/withdrawals',{method:'POST',body:{asset:'IDR',amount:data.amount},...idemOpt});
   clearIdem(f.id);toast('Permintaan withdrawal IDR tercatat.');f.reset();await refresh();
 }if(f.id==='exchange-form'){const amount=Number(String(data.amount||'').replace(',','.')),available=Number((state.wallet.find(w=>w.asset===data.fromAsset)||{}).available||0);if(!data.amount||!Number.isFinite(amount)||amount<=0)throw new Error('Masukkan nominal penukaran yang valid.');if(amount>available)throw new Error('Nominal melebihi saldo tersedia.');const exchanged=await api('/api/exchange',{method:'POST',body:data,...idemOpt});clearIdem(f.id);state.exchangeAmount='';state.exchangeUseAll=false;toast('Berhasil menukar '+exchanged.from+' '+exchanged.fromAsset+' → '+exchanged.to+' '+exchanged.toAsset+'.');await refresh();render()}if(f.id.startsWith('admin-trade-settle-')){const payload={profitLoss:data.profitLoss,note:data.note||''};await api('/api/admin/trades/'+data.positionId+'/settle',{method:'POST',body:payload,...idemOpt});clearIdem(f.id);toast('Trade berhasil diselesaikan dan margin dikembalikan.');await refresh();state.page='admin';render()}if(f.id==='owner-activity-filter-form'){state.ownerActivitySearch=String(data.search||'').trim();state.ownerActivityFrom=String(data.from||'');state.ownerActivityTo=String(data.to||'');state.ownerActivityOffset=0;state.page='owner';render()}if(f.id==='profile-form'){await api('/api/profile',{method:'PATCH',body:data});const me=await api('/api/auth/me');state.user=me.user;toast('Profil diperbarui.');render()}if(f.id==='password-form'){await api('/api/profile/password',{method:'POST',body:{currentPassword:data.currentPassword,newPassword:data.newPassword}});f.reset();toast('Password berhasil diperbarui.');await refresh()}if(f.id==='admin-adjust-form'){await api('/api/admin/wallet/adjust',{method:'POST',body:data,...idemOpt});clearIdem(f.id);toast('Penyesuaian saldo tercatat di ledger.');await refresh();state.page='admin';render()}if(f.id.startsWith('admin-withdrawal-proof-')){const proofFile=f.querySelector('[name="proof"]')?.files?.[0];const proofDataUrl=await compressDepositProof(proofFile);await api('/api/admin/withdrawals/'+encodeURIComponent(data.withdrawalId)+'/proof',{method:'POST',body:{proofDataUrl}});toast('Bukti pengiriman withdrawal berhasil disimpan.');state.page='admin';render()}if(f.id==='owner-system-form'){const paused=String(data.paused)==='true';const res=await api('/api/owner/system',{method:'POST',body:{paused,reason:data.reason||''}});state.systemPaused=Boolean(res.system&&res.system.paused);state.systemPauseReason=res.system&&res.system.reason||'';toast(state.systemPaused?'Aktivitas transaksi User dijeda.':'Aplikasi dilanjutkan.');state.page='owner';render()}if(f.id==='owner-admin-create-form'){await api('/api/owner/admins',{method:'POST',body:{username:data.username,password:data.password}});toast('Akun Admin berhasil dibuat.');state.page='owner';render()}}catch(err){toast(err.message)}finally{state.formSubmitBusy=false;if(submitButton&&submitButton.isConnected)submitButton.disabled=false;}});
+document.addEventListener('change',e=>{
+ if(e.target.matches('[data-admin-winrate-scope]')){
+  const perUser=e.target.value==='PER_USER';
+  const userFields=document.querySelector('[data-policy-user-fields]');
+  const userSelect=document.querySelector('[data-policy-user-select]');
+  const globalFields=document.querySelectorAll('[data-policy-global-fields]');
+  const status=document.querySelector('[data-policy-status]');
+  const pausedOption=document.querySelector('[data-policy-paused-option]');
+  if(userFields)userFields.hidden=!perUser;
+  if(userSelect){userSelect.required=perUser;userSelect.disabled=!perUser;}
+  globalFields.forEach(function(field){field.hidden=perUser;});
+  if(pausedOption)pausedOption.disabled=perUser;
+  if(perUser&&status&&status.value==='PAUSED')status.value='ACTIVE';
+  const batchField=document.querySelector('[data-policy-batch-fields]');
+  if(batchField)batchField.hidden=perUser||document.querySelector('[data-policy-distribution]')?.value!=='BATCH_QUOTA';
+  const batchInput=batchField?.querySelector('input');
+  if(batchInput)batchInput.required=!perUser&&document.querySelector('[data-policy-distribution]')?.value==='BATCH_QUOTA';
+ }
+ if(e.target.matches('[data-policy-distribution]')){
+  const batchField=document.querySelector('[data-policy-batch-fields]');
+  const batchInput=batchField?.querySelector('input');
+  const show=e.target.value==='BATCH_QUOTA'&&document.querySelector('[data-admin-winrate-scope]')?.value==='GLOBAL';
+  if(batchField)batchField.hidden=!show;
+  if(batchInput)batchInput.required=show;
+ }
+});
 document.addEventListener('click',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('biner-koin-modal-backdrop'))e.target.remove()});document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelector('.biner-koin-modal-backdrop')?.remove()});document.addEventListener('change',e=>{const field=e.target.closest('[data-koin-log-date]');if(!field)return;if(field.dataset.koinLogDate==='from')state.koinLogFrom=field.value;else if(field.dataset.koinLogDate==='to')state.koinLogTo=field.value;});
 document.addEventListener('input',e=>{const assetInput=e.target.closest('[data-koin-asset-search]');if(assetInput){const query=String(assetInput.value||'').trim().toLowerCase();let visible=0;document.querySelectorAll('.biner-koin-asset-option').forEach(item=>{const match=!query||item.textContent.toLowerCase().includes(query);item.hidden=!match;if(match)visible++});const empty=document.querySelector('[data-koin-asset-empty]');if(empty)empty.hidden=visible>0;return}const input=e.target.closest('[data-koin-help-search]');if(!input)return;const query=String(input.value||'').trim().toLowerCase();let visible=0;document.querySelectorAll('.biner-koin-faq details').forEach(item=>{const match=!query||item.textContent.toLowerCase().includes(query);item.hidden=!match;if(match)visible++});const empty=document.querySelector('[data-koin-help-empty]');if(empty)empty.hidden=visible>0});
 boot();window.setInterval(()=>{if(state.user&&state.user.role==='user'&&state.portal==='user')pollUserNotifications().catch(()=>{})},30000);
