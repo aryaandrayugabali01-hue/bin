@@ -23,6 +23,7 @@ class FakeD1 {
     this.ownerGuard = null;
     this.audit = [];
     this.authAttempts = new Map();
+    this.failAudit = false;
   }
 
   prepare(sql) {
@@ -105,6 +106,7 @@ class FakeD1 {
   }
 
   async run(sql, args) {
+    if (sql.includes('INSERT INTO audit_logs') && this.failAudit) throw new Error('Synthetic audit write failure');
     if (sql.includes('INSERT INTO auth_attempts')) {
       const [key, now] = args;
       const current = this.authAttempts.get(key) || { attempts: 0, window_started_at: now, blocked_until: 0 };
@@ -150,6 +152,9 @@ class FakeD1 {
   }
 
   async batch(statements) {
+    if (this.failAudit && statements.some(statement => statement.sql.includes('INSERT INTO audit_logs'))) {
+      throw new Error('Synthetic audit batch failure');
+    }
     const results = [];
     let lastChanges = 0;
     for (const statement of statements) {
@@ -459,6 +464,34 @@ test('Owner bootstrap promotes a Member through the Member session, issues an Ow
   const recoveredOwnerCookie = recovered.headers.get('Set-Cookie').split(';')[0];
   const recoveredOwnerSession = await app.fetch(request('/api/owner/login', undefined, { Cookie:recoveredOwnerCookie }), env, {});
   assert.equal(recoveredOwnerSession.status, 200);
+});
+
+test('Owner bootstrap audit failure must not strand a promoted account without its Owner cookie', async () => {
+  const DB = new FakeD1();
+  const bootstrapKey = '0fdc4095f8f82fe54dee635baff00f3a72dff40b734e3895b3cddcb359656511';
+  const env = { DB, BINER_BOOTSTRAP_KEY:bootstrapKey };
+  const registration = await app.fetch(request('/api/auth/register', {
+    phone:'081234567899', password:'BinerBootstrap!2026'
+  }), env, {});
+  assert.equal(registration.status, 201);
+  const memberCookie = registration.headers.get('Set-Cookie').split(';')[0];
+  const registeredUser = (await registration.clone().json()).user;
+
+  DB.failAudit = true;
+  const bootstrap = await app.fetch(request('/api/owner/bootstrap', { bootstrapKey }, {
+    Cookie:memberCookie
+  }), env, {});
+
+  assert.equal(bootstrap.status, 500);
+  assert.equal(bootstrap.headers.get('Set-Cookie'), null);
+  assert.equal(DB.users.find(row => row.id === registeredUser.id)?.role, 'owner');
+  assert.equal(DB.ownerGuard?.owner_user_id, registeredUser.id);
+  assert.equal(DB.sessions.length, 1, 'the batch has already consumed the Member session and stored an undisclosed Owner session');
+
+  const retry = await app.fetch(request('/api/owner/bootstrap', { bootstrapKey }, {
+    Cookie:memberCookie
+  }), env, {});
+  assert.equal(retry.status, 401, 'the lost response leaves no usable session for the promoted Owner');
 });
 
 test('Owner bootstrap rejects invalid keys, existing Owner conflicts, and Admin cookies', async () => {
