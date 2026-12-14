@@ -45,14 +45,20 @@ No remote D1 migration, production data mutation, authentication change, or paym
 
 ## 4. Relevant product decisions carried forward
 
-The following BOS decisions were made on 2026-12-11 and must be included in the active technical specification before implementation:
+Keputusan produk yang dipakai untuk implementasi harus berasal dari README dan dokumen aktif ZIP v1.1, ditambah keputusan BOS yang telah dikonfirmasi secara eksplisit. Catatan tambahan yang dinyatakan tidak aktif tidak boleh mengubah acuan.
 
-1. Fixed server-side valuation constant: 1 Koin = Rp100. Use it only in the backend to convert the Rupiah reference price of a tradable asset into an integer Koin price. Formula: ceil(asset_price_idr / 100). Example: XAU at Rp67,587,669 per troy ounce becomes 675,877 Koin per troy ounce. The constant and conversion calculation are not exposed as editable frontend settings.
-2. Temporary Koin credit: an Admin may manually enter and credit a Koin amount to a selected Member through the Admin panel. The operation must use the authoritative ledger, enforce Admin authorization, be atomic and idempotent, and write an immutable audit record with actor, target Member, amount, reason, timestamp, and resulting reference. Member self-service top-up/payment checkout remains disabled.
-3. Asset-price conversion to whole Koin is separate from the Member balance/game precision of 0.00 Koin defined in the v1.1 package.
+1. Saldo awal Member adalah **0.00 Koin**. Tidak ada saldo awal, fixture demo, atau provisioning otomatis.
+2. Kredit Koin hanya melalui provisioning manual oleh Admin yang sah; operasi harus ledger-backed, atomik, idempotent, tercatat di audit immutable, dan ditujukan ke Member aktif. Member tidak memiliki checkout, pembayaran, top-up, transfer, penarikan, penjualan, atau penebusan Koin.
+3. Semua saldo, modal, nilai menang, hadiah, dan mutasi memakai presisi **0.00 Koin**; pecahan positif dibulatkan ke atas ke 0.01 Koin.
+4. Durasi ronde: **15, 30, 45, 60, dan 300 detik**. Modal per ronde: **100.00 sampai 50,000.00 Koin**.
+5. Hasil final hanya **MENANG** atau **KALAH**. Faktor kemenangan server berada pada 0.89–0.95; nilai kemenangan = modal × faktor, hadiah total = modal + nilai kemenangan. KALAH mengonsumsi modal.
+6. Admin Winrate mempunyai cakupan Global dan Per User; Per User mengoverride Global. Pause Global menghentikan pembukaan ronde baru. Hasil, policy snapshot, dan settlement ditentukan server-side.
+7. Mode BATCH_QUOTA memerlukan aturan pembagian sisa ketika target × ukuran batch menghasilkan pecahan. Aturan ini **belum diketahui** dan mode tersebut tetap dinonaktifkan sampai diputuskan secara tertulis.
+8. Batas maksimum provisioning Admin per satu request **belum diketahui**. Implementasi tidak boleh mengarang batas ini atau menyamakan dengan batas modal ronde.
+9. Konversi harga aset IDR ke Koin dengan konstanta 1 Koin = Rp100 **tidak diadopsi sebagai aturan implementasi aktif**. Catatan addendum 14 Desember 2026 yang memuatnya telah ditandai nonaktif dan fungsi konversinya dikeluarkan dari branch review. Koin tidak diperlakukan sebagai kurs, alat tukar, atau nilai penebusan.
 
-A companion specification was generated in the prior session as BINER_PELENGKAP_KONVERSI_KOIN_DAN_TOPUP_ADMIN_MANUAL.md. It is not yet recorded as a committed repository path in this checkpoint. Its content must be reviewed and placed in the repository as a dated addendum before implementing these features. Where it amends the original package, document the exact scope so unrelated closed-loop, wallet, and game rules remain intact.
-
+Catatan addendum nonaktif: `docs/BINER_KOIN_DECISION_ADDENDUM_20261214.md`. ZIP v1.1 dan keputusan BOS yang dikonfirmasi secara terpisah tetap menjadi sumber otoritatif.
+ 
 ## 5. Current workstreams
 
 | Workstream | Status | Evidence / next action |
@@ -212,3 +218,53 @@ Remaining work:
 4. Complete auth/public-page baseline and regression evidence, then perform local invariant and rollback/recovery tests. Production migration and deployment remain a separate release step.
 
 **Next exact action:** open a review PR for `work/koin-ledger-core-20261214`, run the full GitHub validation pipeline, and fix all failures before extending the Koin backend.
+
+
+## 13. Execution update — 2026-12-14 (continuation)
+
+### Branch and CI
+
+- Review PR: #58, branch `work/koin-ledger-core-20261214`, remains **DRAFT / OPEN / NOT MERGED**.
+- Latest inspected branch head: `4c3e04c7e615b6a27183c8467765d2c46806b65c`.
+- GitHub Actions run #853 completed successfully. The validation job passed source packing, dependency installation, `npm run db:local`, `npm run check`, and `npm test`.
+- The CI local D1 environment applied migrations 0001–0023 successfully. Test total: **323 passed, 0 failed**.
+- The production deploy job was **skipped** because the run came from a pull request. No Worker source deployment was triggered by this branch.
+- The first run against the revised round API test failed because the test expected a literal SQL assignment that the parameterized implementation does not use. The assertion was replaced with checks of the server-side outcome calculation and independence from market snapshot data. The subsequent validation passed.
+- The workflow now applies the complete migration chain to isolated local D1 before source checks/tests. This strengthens CI; it does not apply migrations to production.
+
+### Product-rule correction
+
+- The 14-Dec Koin addendum is marked **DRAFT HISTORIS — TIDAK AKTIF**.
+- The proposed IDR asset-price to Koin conversion at Rp100 per Koin is not an active implementation rule. Its function and tests were removed from `src/koin-math.js` and `tests/koin-math.test.mjs`.
+- The remaining Koin math covers exact hundredths and approved MENANG/KALAH settlement calculations.
+- The provisioning request maximum and BATCH_QUOTA fractional remainder rule remain **belum diketahui**.
+
+### Current implementation inventory
+
+- Branch `src/index.js` exposes authenticated Member Koin account/ledger/round APIs, Admin Koin account/provisioning APIs, Admin Winrate Global/Per User APIs, and existing authentication/profile/notification/Admin/Owner controls.
+- Koin round create/list/detail routes exist server-side in the review branch. The current Member Arena and round screens in `src/ui.js` remain preview-only and their start/confirmation action is disabled; source and regression tests show no Member UI call to `/api/koin/rounds`.
+- Older withdrawal/exchange/trading/proof API call fragments remain in the monolithic `src/ui.js`. The Worker has an unconditional legacy-route guard returning HTTP 410 before D1 access for retired endpoints. Reachability of each stale fragment has not been proven; physical removal is not claimed complete.
+- Authentication and public route source exists in `src/index.js`; tests cover auth/session, Google OAuth, role isolation, public landing regression, Admin/Owner controls, Koin schema/service/round engine, and legacy route retirement. Authenticated browser/device acceptance for Member and Admin is **not yet evidenced**.
+- See `docs/API_CONSUMER_INVENTORY.md` for the route/caller matrix and evidence boundaries.
+
+### Production D1 and recovery evidence
+
+- Production D1 remains at **22 applied migrations** through `0022_dipay_qris_invoices.sql`. No Koin account/ledger/reservation/round/persisted Winrate tables exist in production.
+- Production SQL checks were read-only and reported `changed_db=false` and `rows_written=0`. No production saldo, ledger, user row, or schema was changed.
+- A full D1 SQL export completed on 14-Dec-2026 at bookmark `0000030c-00000000-00005141-522ea2d99e2632d289ec01df74c6f32b`. Export filename: `25ca82bc-ff0a-48ef-8a53-71cfa9832485-0000030c-00000000-00005141-522ea2d99e2632d289ec01df74c6f32b.sql`.
+- The temporary signed download URL could not be retrieved from this tool environment. Therefore export completion is verified, but backup file download, import into a separate test database, restore validation, and rollback rehearsal are **not verified**.
+- No production Time Travel restore was performed. Restoring the live database merely as a test would be destructive to current state.
+- Current external HTTP probes of `biner.my.id`, `/privacy`, `/terms`, `/api/health`, and `/api/config` could not be completed from this environment. Current public/live smoke status is **belum diketahui**. Older 9-Dec browser evidence in historical audit documents is not a current probe.
+
+### Gate 0 status
+
+**Overall Gate 0: NOT GO.**
+
+Remaining acceptance work:
+1. Integrate Member Arena/round screens with the server-side Koin round APIs, add browser-level tests for create/list/status/recovery, and verify the UI on an authenticated Member session.
+2. Complete dependency-aware cleanup and reachability review of stale legacy UI consumers; preserve public pages, Google OAuth, current sessions, Admin/Owner controls, and historical D1 data.
+3. Prove backup download and restore/rollback using a separate safe test target, then complete current public/authenticated smoke evidence. Resolve the two explicitly unknown product parameters before enabling dependent features.
+
+**State that must remain unchanged:** production Worker `biner`, production D1 `biner-db`, custom domain, authentication and secret bindings, existing Member/Admin/Owner accounts, historical tables/rows, and all production balances. No remote migration, production data write, merge, or deploy is authorized by this review work unit.
+
+**Next exact action:** continue with the Member round UI/API integration and targeted regressions on the same review branch; keep PR #58 draft and keep production untouched.
