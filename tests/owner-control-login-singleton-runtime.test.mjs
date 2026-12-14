@@ -386,6 +386,8 @@ test('valid Owner credentials pass the one-time proof-of-work challenge after an
   assert.equal(challengeResponse.status, 429);
   const challengeBody = await challengeResponse.json();
   assert.equal(challengeBody.error.code, 'LOGIN_CHALLENGE_REQUIRED');
+  assert.equal(challengeBody.challenge.purpose, 'anti_automation_compute_friction');
+  assert.equal(challengeBody.challenge.identityVerified, false);
   const solution = solveLoginProof(challengeBody.challenge);
   const response = await login(DB, OWNER_PASSWORD, '203.0.113.151', {
     id: challengeBody.challenge.id, nonce: challengeBody.challenge.nonce, solution

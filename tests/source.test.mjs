@@ -429,12 +429,15 @@ test('authentication layout uses the shared full-width page shell and mobile gut
 });
 
 
-test('Member, Admin and Owner login clients automatically solve the account step-up challenge', () => {
-  assert.ok(ui.includes('async function solveLoginChallenge(challenge)'));
-  assert.ok(ui.includes('async function loginWithStepUp(path,body)'));
+test('Member, Admin and Owner login clients classify proof-of-work as compute-only anti-automation friction', () => {
+  assert.ok(ui.includes('async function solveAntiAutomationChallenge(challenge)'));
+  assert.ok(ui.includes('async function loginWithComputeChallenge(path,body)'));
   assert.ok(ui.includes("error.challenge=data.challenge||null"));
-  assert.ok(ui.includes("loginWithStepUp(endpoint,data)"));
-  assert.ok(ui.includes("loginWithStepUp('/api/auth/login'"));
+  assert.ok(ui.includes("loginWithComputeChallenge(endpoint,data)"));
+  assert.ok(ui.includes("loginWithComputeChallenge('/api/auth/login'"));
+  assert.ok(ui.includes('bukan verifikasi identitas'));
   assert.ok(worker.includes('LOGIN_CHALLENGE_REQUIRED'));
   assert.ok(worker.includes('LOGIN_CHALLENGE_DIFFICULTY = 20'));
+  assert.ok(worker.includes("purpose: 'anti_automation_compute_friction'"));
+  assert.ok(worker.includes('identityVerified: false'));
 });

@@ -47,3 +47,20 @@ The Worker validates 64-hex format and rejects obvious low-diversity, repeated-b
 - Added a source-contract regression that the supported generator is `scripts/generate-owner-bootstrap-secret.mjs`, invoked by `npm run owner:bootstrap-secret`, and uses `crypto.randomBytes(32)` to emit 64 hexadecimal characters.
 - This format validator is only a structural filter. It cannot prove that an operator supplied a random secret. The only supported provisioning procedure is the CSPRNG generator above and the existing Worker secret store; manual/pattern-based keys are not acceptable.
 - Production Worker settings currently do not show a `BINER_BOOTSTRAP_KEY` secret binding; production Owner count and `owner_guard` remain zero. No secret was created or changed in this run. The P2 remains a release blocker until the key is provisioned through the documented CSPRNG procedure and independently verified under change control.
+
+
+## Run 178 — privileged retry challenge classification
+
+The browser proof-of-work challenge is explicitly classified as **compute-only anti-automation friction**. It does not establish human identity, account ownership, MFA, or a second authentication factor. The API now labels the challenge with `purpose=anti_automation_compute_friction` and `identityVerified=false`; the Member/Admin/Owner login client checks those fields before solving it. UI copy and function names no longer call it a step-up or identity verification.
+
+Existing identity capability assessment:
+- Google OIDC can authenticate an already-linked Member identity.
+- The candidate Owner callback accepts a Google identity only when the singleton `owner_guard` points to the same active Owner.
+- Google OIDC does not currently establish a linked managed-Admin identity in this candidate. A separate Admin identity-linking flow is **BELUM DIKETAHUI / NOT IMPLEMENTED**.
+- No MFA/OTP delivery or WebAuthn enrollment path is evidenced.
+
+This patch resolves the semantic misclassification only. It does not claim that compute friction is an independent identity factor. Independent review must confirm that this explicit boundary is acceptable for the closed portal; otherwise a separately provisioned identity factor is required before privileged post-threshold retries.
+
+## Run 178 — production bootstrap secret provenance
+
+Production CSPRNG provenance remains a release blocker. The source generator proves how to produce 32 bytes with `crypto.randomBytes(32)`; it does not prove that a production Worker secret was set from that output. Required release evidence is a redacted change record containing the existing Worker name, secret binding name, generation timestamp, operator/change identifier, Cloudflare change reference, and a read-only confirmation that the binding name exists. Never include the secret or its value-derived fingerprint in a public report. No secret is provisioned or changed by this PR.

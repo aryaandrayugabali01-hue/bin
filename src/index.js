@@ -596,12 +596,14 @@ async function issueLoginChallenge(env, accountKey, request) {
     ok: false,
     error: {
       code: 'LOGIN_CHALLENGE_REQUIRED',
-      message: 'Verifikasi keamanan tambahan diperlukan sebelum mencoba masuk kembali.'
+      message: 'Tantangan komputasi anti-otomatisasi diperlukan sebelum percobaan login berikutnya. Ini bukan MFA atau verifikasi identitas.'
     },
     challenge: {
       id,
       nonce,
       difficulty: LOGIN_CHALLENGE_DIFFICULTY,
+      purpose: 'anti_automation_compute_friction',
+      identityVerified: false,
       expiresAt: now + LOGIN_CHALLENGE_TTL_SECONDS
     }
   }, 429);

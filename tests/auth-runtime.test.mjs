@@ -595,6 +595,8 @@ test('Member login uses a one-time proof-of-work challenge before retrying a blo
   const challengeBody = await challengeResponse.json();
   assert.equal(challengeBody.error.code, 'LOGIN_CHALLENGE_REQUIRED');
   assert.equal(challengeBody.challenge.difficulty, 20);
+  assert.equal(challengeBody.challenge.purpose, 'anti_automation_compute_friction');
+  assert.equal(challengeBody.challenge.identityVerified, false);
   assert.equal(DB.sessions.length, 1, 'no session is created before the challenge is solved');
 
   const parallelChallengeResponse = await app.fetch(request('/api/auth/login', {
