@@ -688,7 +688,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
       throw error;
     }
   }
-  const roundPath = path.match(/^\\/api\\/koin\\/rounds\\/([0-9a-f-]{36})$/i);
+  const roundPath = path.match(/^\/api\/koin\/rounds\/([0-9a-f-]{36})$/i);
   if (roundPath && method === 'GET') {
     requireRole(user, ['user']);
     try {
