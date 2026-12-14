@@ -132,6 +132,9 @@ test('authoritative Koin API covers provisioning, immutable ledger, rounds, MENA
   const roundId=accepted.data.round.id;
   assert.equal(accepted.data.round.status,'ACTIVE');
   assert.equal(accepted.data.round.outcome,null);
+  const ownDetail=await call(env,memberA,'/api/koin/rounds/'+roundId);
+  assert.equal(ownDetail.status,200);
+  assert.equal(ownDetail.data.round.id,roundId);
   assert.throws(()=>sqlite.prepare("UPDATE koin_rounds SET planned_outcome='KALAH' WHERE id=?").run(roundId),/round terms and outcome plan are immutable/i);
   assert.throws(()=>sqlite.prepare('DELETE FROM koin_rounds WHERE id=?').run(roundId),/round history is immutable/i);
   assert.deepEqual(await getBalance(sqlite,userA),{available_minor:75001,reserved_minor:25000});
