@@ -104,7 +104,8 @@ test('Member notifications reuse the authenticated inbox and Help explains the n
   assert.match(inbox,/data-koin-notification-filter="round"/);
   assert.match(inbox,/data-koin-notification-filter="system"/);
   assert.match(help,/Koin adalah poin permainan internal dan bersifat non-tunai/);
-  assert.match(help,/Akun Koin, daftar arena, target ronde, dan penyimpanan hasil belum tersedia/);
+  assert.match(help,/Saldo Koin dan riwayat ledger sudah tersedia/);
+  assert.match(help,/Arena, pembuatan ronde, penentuan hasil, dan settlement masih dalam tahap implementasi/);
   assert.match(help,/data-koin-help-search/);
 });
 
