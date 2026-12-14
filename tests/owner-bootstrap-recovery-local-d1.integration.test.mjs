@@ -125,6 +125,7 @@ test('Owner bootstrap recovers a lost Set-Cookie response on local D1 without ch
   const legacyOwnerEmail = `qa-legacy-owner-${legacyOwnerId}@example.test`;
   const memberToken = randomBytes(32).toString('hex');
   const secondToken = randomBytes(32).toString('hex');
+  const legacyOwnerToken = randomBytes(32).toString('hex');
   const memberLoginPassword = 'LocalD1-Recovery!2026';
   const memberSalt = randomBytes(16);
   const memberPasswordHash = ['pbkdf2', '100000', memberSalt.toString('base64'), pbkdf2Sync(memberLoginPassword, memberSalt, 100000, 32, 'sha256').toString('base64')].join(String.fromCharCode(36));
@@ -153,7 +154,8 @@ test('Owner bootstrap recovers a lost Set-Cookie response on local D1 without ch
       INSERT INTO sessions (token_hash,user_id,expires_at)
       VALUES
         (${sqlLiteral(hash(memberToken))},${sqlLiteral(memberId)},${sqlLiteral(expiresAt)}),
-        (${sqlLiteral(hash(secondToken))},${sqlLiteral(secondMemberId)},${sqlLiteral(expiresAt)});
+        (${sqlLiteral(hash(secondToken))},${sqlLiteral(secondMemberId)},${sqlLiteral(expiresAt)}),
+        (${sqlLiteral(hash(legacyOwnerToken))},${sqlLiteral(legacyOwnerId)},${sqlLiteral(expiresAt)});
     `);
 
     worker = spawn(wrangler, [
@@ -167,6 +169,18 @@ test('Owner bootstrap recovers a lost Set-Cookie response on local D1 without ch
     worker.stdout.on('data', chunk => { workerOutput += chunk.toString(); });
     worker.stderr.on('data', chunk => { workerOutput += chunk.toString(); });
     await waitForWorker(baseUrl, worker, () => workerOutput);
+
+    // A legacy Owner row without the singleton guard must not authenticate on
+    // any Owner route, even if an old Owner session still exists.
+    const legacyOwnerCookie = 'biner_owner_session=' + legacyOwnerToken;
+    const unguardedOwnerLogin = await fetch(baseUrl + '/api/owner/login', {
+      headers: { cookie: legacyOwnerCookie }
+    });
+    assert.equal(unguardedOwnerLogin.status, 401, await unguardedOwnerLogin.clone().text());
+    const unguardedOwnerApi = await fetch(baseUrl + '/api/owner/admins', {
+      headers: { cookie: legacyOwnerCookie }
+    });
+    assert.equal(unguardedOwnerApi.status, 401, await unguardedOwnerApi.clone().text());
 
     const memberCookie = `biner_session=${memberToken}`;
     const secondMemberCookie = `biner_session=${secondToken}`;
