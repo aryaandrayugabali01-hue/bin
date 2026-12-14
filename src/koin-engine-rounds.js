@@ -7,7 +7,8 @@ import {
 
 export async function createRound({ request, env, user, body, json, fail }) {
   const symbol = String(body.symbol || '').trim();
-  const direction = String(body.direction || '').trim().toUpperCase();
+  const requestedDirection = String(body.direction || '').trim().toUpperCase();
+  const direction = requestedDirection === 'UP' ? 'NAIK' : requestedDirection === 'DOWN' ? 'TURUN' : requestedDirection;
   const duration = safeInt(body.durationSeconds ?? body.duration, 15, 300);
   const stake = parseKoinMinor(body.stake ?? body.amount);
   if (!SYMBOLS.has(symbol)) return fail('Simbol ronde tidak valid.', 400, 'INVALID_SYMBOL');
