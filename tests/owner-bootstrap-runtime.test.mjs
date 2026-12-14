@@ -8,6 +8,7 @@ if (!globalThis.crypto) globalThis.crypto = webcrypto;
 const BOOTSTRAP_KEY = randomBytes(32).toString('hex');
 const SEQUENTIAL_BOOTSTRAP_KEY = Array.from({ length: 32 }, (_, index) => ((index * 17) % 256).toString(16).padStart(2, '0')).join('');
 const REVIEWER_PREDICTABLE_BOOTSTRAP_KEY = '00112233445566778899aabbccddeeff0112233445566778899aabbccddeeff0';
+const REVIEWER_SECOND_PREDICTABLE_BOOTSTRAP_KEY = '000102030405060708090a0b0c0d0e0f10111213141516171928466496c8f0fa';
 const MEMBER_TOKEN = 'isolated-member-session-token';
 const hash = (value) => createHash('sha256').update(value).digest('base64');
 
@@ -207,7 +208,7 @@ function request(path, body, cookie, ip = '203.0.113.10') {
 }
 
 test('bootstrap rejects a weakly configured shared key before consuming attempt budgets', async () => {
-  for (const weakKey of ['a'.repeat(64), '0123456789abcdef'.repeat(4), SEQUENTIAL_BOOTSTRAP_KEY, REVIEWER_PREDICTABLE_BOOTSTRAP_KEY, 'short-key']) {
+  for (const weakKey of ['a'.repeat(64), '0123456789abcdef'.repeat(4), SEQUENTIAL_BOOTSTRAP_KEY, REVIEWER_PREDICTABLE_BOOTSTRAP_KEY, REVIEWER_SECOND_PREDICTABLE_BOOTSTRAP_KEY, 'short-key']) {
     const DB = new BootstrapD1();
     const response = await app.fetch(
       request('/api/owner/bootstrap', { bootstrapKey: weakKey }, 'biner_session=' + MEMBER_TOKEN),
