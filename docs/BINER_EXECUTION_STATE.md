@@ -169,3 +169,28 @@ For schema work, verify the local D1 schema and migration history first. Remote 
 - Overall Gate 0 remains **NOT GO**: Koin ledger, Admin manual credit persistence, reservation/recovery, outcome engine, and persisted Admin Winrate Global/Per User are not implemented/verified.
 
 **Next exact action:** map and remove unreachable legacy backend handlers/helpers and non-active UI/template fragments in a separate review branch; preserve active market snapshot, public pages, Google OAuth, Member/Admin/Owner controls, D1 history, and all production data; rerun the complete suite before deploying the source-pruned build.
+
+
+## 10. Member terminal visual implementation — 2026-12-14
+
+**Task:** Apply the BOS terminal visual decision to the authenticated Member portal and register the visual authority in repository documentation.  
+**Status:** IN PROGRESS — source and tests committed to an isolated branch; CI and visual browser QA pending.
+
+**Reference archive:** `BINER_Member_v1.1_ACUAN_FINAL_Gaya_Terminal_2026-12-14.zip`  
+**Reference SHA-256:** `28dad91e0e3d0edc12c4b4bc5be4855b648385560a46db4809706ffde2e6bd45`  
+**Branch:** `ui/member-terminal-reference-2026-12-14`
+
+**Changed paths:**
+- `README.md` — identifies the dated Member visual authority and its exact scope.
+- `docs/MEMBER_TERMINAL_VISUAL_SPEC_2026-12-14.md` — active Member terminal visual specification and archive hash.
+- `docs/BASELINE_MANIFEST.md` — records the supplementary visual amendment without changing the original Gate 0 archive identity.
+- `src/ui.js` — adds a Member-only scoped terminal skin and context title in the existing toolbar.
+- `tests/member-terminal-ui.test.mjs` — guards style scope, Member route/view presence, and separate public/control render paths.
+
+**Implementation boundary:** CSS selectors are scoped to `body.user-portal-active`; the Member toolbar uses the existing shared header and existing navigation drawer. The existing bottom navigation is hidden only while the authenticated Member portal is active. No route handler, API contract, authentication endpoint, Worker entry, migration, D1 schema, ledger, Koin rule, round rule, Admin view or Owner view is intentionally changed.
+
+**Source data limitation:** the current source contains placeholder/unavailable Market Reference content, not a verified live quote/chart feed for the Member Arena. The terminal chart skin therefore displays a dark grid and retains the unavailable message; it does not fabricate candles, prices, percentage changes, OHLC or timestamps. The exact source font used in the screenshots is **belum diketahui**; the UI uses a local condensed-font fallback stack and does not load a remote font dependency.
+
+**Validation:** targeted static regression tests added. `npm run source:pack`, `npm run check`, `npm test`, GitHub Actions result, and visual browser screenshots are pending PR validation. No production deployment, remote D1 operation, or production data mutation has been executed in this work unit.
+
+**Next exact action:** open a pull request to `main`, inspect CI results, fix any failing validation, then perform authenticated Member and protected-screen visual regression before merge.
