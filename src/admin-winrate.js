@@ -125,7 +125,7 @@ export async function resolveEffectiveWinratePolicy(db, userId, atValue) {
   if (!userId || !UUID_RE.test(String(userId))) throw policyError('Akun anggota tidak valid.', 400, 'INVALID_POLICY_TARGET');
   const at = new Date(atValue || Date.now()).toISOString();
   const [globalPolicy, userPolicy] = await Promise.all([
-    db.prepare("SELECT * FROM admin_winrate_policies WHERE scope='GLOBAL' AND effective_at<=? ORDER BY effective_at DESC,version DESC LIMIT 1").bind(at).first(),
+    db.prepare("SELECT * FROM admin_winrate_policies WHERE scope='GLOBAL' AND effective_at<=? ORDER BY version DESC LIMIT 1").bind(at).first(),
     db.prepare("SELECT * FROM admin_winrate_policies WHERE scope='PER_USER' AND target_user_id=? AND effective_at<=? ORDER BY effective_at DESC,version DESC LIMIT 1").bind(userId, at).first()
   ]);
   return resolvePolicyRows(globalPolicy, userPolicy, userId, at);
