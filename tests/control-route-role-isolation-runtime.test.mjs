@@ -16,10 +16,11 @@ const tokens = {
 const hash = token => createHash('sha256').update(token).digest('base64');
 
 class RoleMatrixD1 {
-  constructor() {
+  constructor({ ownerGuardId = owner.id } = {}) {
     this.users = [member, admin, owner].map(row => structuredClone(row));
     this.sessions = new Map(Object.entries(tokens).map(([role, token]) => [hash(token), role === 'user' ? member.id : role === 'admin' ? admin.id : owner.id]));
     this.writes = [];
+    this.ownerGuardId = ownerGuardId;
   }
 
   prepare(sql) {
@@ -38,7 +39,9 @@ class RoleMatrixD1 {
     if (sql.includes('SELECT is_paused FROM system_control')) return { is_paused:0 };
     if (sql.includes('FROM sessions s JOIN users u')) {
       const userId=this.sessions.get(args[0]);
-      return this.users.find(row => row.id===userId && row.status==='ACTIVE') || null;
+      const user=this.users.find(row => row.id===userId && row.status==='ACTIVE') || null;
+      if (sql.includes('owner_guard') && user?.role==='owner' && this.ownerGuardId!==user.id) return null;
+      return user;
     }
     if (sql.includes('SELECT is_paused,reason,updated_by,updated_at FROM system_control')) {
       return { is_paused:0, reason:'', updated_by:null, updated_at:null };
@@ -130,6 +133,21 @@ test('Admin and Owner session cookies remain distinct and do not substitute for 
     assert.equal(response.status,401);
     assert.equal((await response.json()).error.code,'UNAUTHENTICATED');
     assert.equal(DB.writes.length,0);
+  }
+});
+
+test('Owner sessions fail closed when owner_guard is missing or belongs to another account', async () => {
+  for (const ownerGuardId of [null, 'different-owner']) {
+    for (const [method,path,body] of [
+      ['GET','/api/owner/login'],
+      ...ownerRoutes
+    ]) {
+      const DB = new RoleMatrixD1({ ownerGuardId });
+      const response = await app.fetch(request(path,method,'owner',body),{DB},{});
+      assert.equal(response.status,401,'unguarded Owner must be denied '+method+' '+path);
+      assert.equal((await response.json()).error.code,'UNAUTHENTICATED');
+      assert.equal(DB.writes.length,0,'guard rejection must happen before any write');
+    }
   }
 });
 
