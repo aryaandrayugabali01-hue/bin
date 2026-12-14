@@ -3337,9 +3337,6 @@ body:has(.nx-admin-console){
 .biner-koin-directions button:last-child{border-color:rgba(239,91,99,.35);background:linear-gradient(135deg,#9d3342,#632838);color:#fff0f1}
 .biner-koin-confirm-disabled{min-height:40px;border-radius:11px;background:#20374c;color:#9eb2c4;font-size:11px;opacity:.6;cursor:not-allowed}
 .biner-koin-logout-confirm{min-height:40px;border-radius:11px;background:linear-gradient(135deg,#ff8a3d,#ff6b2c);color:#071629;font-size:11px;font-weight:900}
-
-/* Keep existing four-column layout contract while enforcing the approved order. */
-body.user-portal-active #bottom .bottomin{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 /* BINER v1.1 official Member mockup — phase 1: shell, navigation and Home */
 body.user-portal-active{
  color-scheme:dark;
@@ -4570,7 +4567,7 @@ function memberBack(){
 }
 function memberNavTarget(page){
  const route=String(page||'home');
- if(['home','results','arena','profile'].includes(route))return route;
+ if(['home','arena','results','profile'].includes(route))return route;
  if(route==='trade')return 'arena';
  if(route==='account-settings')return 'profile';
  return '';
