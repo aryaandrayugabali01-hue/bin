@@ -697,14 +697,18 @@ if (path === '/api/auth/logout' && method === 'POST') {
   }
   if (path === '/api/owner/bootstrap' && method === 'POST') {
     if (env.OWNER_USERNAME || env.OWNER_PASSWORD) return fail('Gunakan halaman login Owner terpisah.', 403, 'OWNER_LOGIN_SEPARATE');
-    const body = await readJson(request);
-    const supplied = String(body.bootstrapKey || '');
-    if (!env.BINER_BOOTSTRAP_KEY || supplied.length < 32 || !constantTimeEqual(supplied, env.BINER_BOOTSTRAP_KEY)) {
-      return fail('Kode bootstrap tidak valid.', 403, 'INVALID_BOOTSTRAP_KEY');
-    }
     if (!['user', 'owner'].includes(user.role)) {
       return fail('Hanya akun Member yang dapat menginisialisasi Owner.', 403, 'OWNER_BOOTSTRAP_ROLE_FORBIDDEN');
     }
+    const body = await readJson(request);
+    const supplied = String(body.bootstrapKey || '');
+    const bootstrapLimiterKey = ('owner-bootstrap:' + user.id + ':' + (request.headers.get('CF-Connecting-IP') || 'unknown')).slice(0, 220);
+    if (await authBlocked(env, bootstrapLimiterKey)) {
+      return fail('Terlalu banyak percobaan bootstrap. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
+    }
+    const bootstrapKeyValid = Boolean(env.BINER_BOOTSTRAP_KEY && supplied.length >= 32 && constantTimeEqual(supplied, env.BINER_BOOTSTRAP_KEY));
+    await rateLimitAuth(env, bootstrapLimiterKey, bootstrapKeyValid);
+    if (!bootstrapKeyValid) return fail('Kode bootstrap tidak valid.', 403, 'INVALID_BOOTSTRAP_KEY');
 
     const ownersResult = await env.DB.prepare("SELECT id FROM users WHERE role='owner' ORDER BY created_at ASC LIMIT 2").all();
     const owners = ownersResult.results || [];

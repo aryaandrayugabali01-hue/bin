@@ -84,9 +84,13 @@ class FakeD1 {
 
   async run(sql, args) {
     if (sql.includes('INSERT INTO auth_attempts')) {
-      const [key] = args;
-      const current = this.authAttempts.get(key) || { attempts: 0, blocked_until: 0 };
-      this.authAttempts.set(key, { ...current, attempts: current.attempts + 1 });
+      const [key, now] = args;
+      const current = this.authAttempts.get(key) || { attempts: 0, window_started_at: now, blocked_until: 0 };
+      const expired = now - current.window_started_at > 900;
+      const attempts = expired ? 1 : current.attempts + 1;
+      const windowStartedAt = expired ? now : current.window_started_at;
+      const blockedUntil = attempts >= 8 ? now + 900 : current.blocked_until;
+      this.authAttempts.set(key, { attempts, window_started_at:windowStartedAt, blocked_until:blockedUntil });
       return { meta: { changes: 1 } };
     }
     if (sql.includes('DELETE FROM auth_attempts')) {
@@ -508,4 +512,30 @@ test('Owner bootstrap binds the Member session and gates issuance on a successfu
   assert.ok(sourceText.includes("const isOwnerBootstrap = path === '/api/owner/bootstrap' && method === 'POST';"));
   assert.ok(sourceText.includes('SELECT ?,?,? WHERE changes()=1 AND EXISTS'));
   assert.ok(sourceText.includes('DELETE FROM sessions WHERE token_hash=? AND user_id=? AND changes()=1'));
+});
+
+
+test('Owner bootstrap rate-limits invalid keys per Member and source IP', async () => {
+  const DB = new FakeD1();
+  const env = { DB, BINER_BOOTSTRAP_KEY:'BinerBootstrapKeyForRuntimeTests2026-Only' };
+  const registration = await app.fetch(request('/api/auth/register', {
+    phone:'081234567896', password:'BinerBootstrap!2026'
+  }), env, {});
+  const memberCookie = registration.headers.get('Set-Cookie').split(';')[0];
+
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const response = await app.fetch(request('/api/owner/bootstrap', {
+      bootstrapKey:'X'.repeat(40)
+    }, { Cookie:memberCookie }), env, {});
+    assert.equal(response.status, 403);
+    assert.equal((await response.json()).error.code, 'INVALID_BOOTSTRAP_KEY');
+  }
+
+  const blocked = await app.fetch(request('/api/owner/bootstrap', {
+    bootstrapKey:env.BINER_BOOTSTRAP_KEY
+  }, { Cookie:memberCookie }), env, {});
+  assert.equal(blocked.status, 429);
+  assert.equal((await blocked.json()).error.code, 'RATE_LIMITED');
+  assert.equal(DB.users[0].role, 'user');
+  assert.equal(DB.ownerGuard, null);
 });
