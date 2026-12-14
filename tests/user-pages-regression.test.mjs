@@ -118,21 +118,28 @@ test('Transaction history filters use a collection query and search input stays 
 
 
 
-test('Account settings are available from User Profile without changing the profile identity panel contract', () => {
-  const profile = blockBetween(ui, 'function profileView(){', 'function showOwnerProofModal(');
+test('Member profile and account sub-pages follow the final separate-screen design', () => {
+  const profile = blockBetween(ui, 'function memberKoinProfileView(){', 'function memberKoinNotificationsView(){');
   const settings = blockBetween(ui, 'function accountSettingsView(){', 'function profileView(){');
+  const password = blockBetween(ui, 'function accountPasswordView(){', 'function memberKoinVerificationView(){');
   assert.ok(profile.includes('data-page="account-settings"'));
+  assert.ok(profile.includes('data-page="verification"'));
+  assert.ok(profile.includes('data-page="settings"'));
   assert.doesNotMatch(profile, /id="password-form"/);
   assert.ok(settings.includes('<form id="profile-form"'));
   assert.ok(settings.includes('name="name"'));
-  assert.ok(settings.includes('<form id="password-form"'));
-  assert.ok(settings.includes('name="currentPassword"'));
-  assert.ok(settings.includes('name="newPassword"'));
+  assert.ok(settings.includes('readonly'));
+  assert.ok(password.includes('<form id="password-form"'));
+  assert.ok(password.includes('name="currentPassword"'));
+  assert.ok(password.includes('name="newPassword"'));
+  assert.ok(password.includes('name="confirmPassword"'));
   assert.match(ui, /if\(f\.id==='profile-form'\)/);
   assert.match(ui, /if\(f\.id==='password-form'\)/);
+  assert.match(ui, /Konfirmasi kata sandi tidak sama/);
   assert.match(worker, /path === '\/api\/profile' && method === 'PATCH'/);
   assert.match(worker, /path === '\/api\/profile\/password' && method === 'POST'/);
 });
+
 
 test('Member Home prioritizes simulator data and keeps market reference on the Trading workspace', () => {
   const home = blockBetween(ui, 'function homeView(){', 'function transactionsView(){');
