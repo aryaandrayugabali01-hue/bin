@@ -105,6 +105,8 @@ test('Koin ledger enforces Admin provisioning rules, idempotency and append-only
       referenceType:'ADMIN_PROVISION',referenceId:'grant-ref-2',
       idempotencyKey:'grant-request-1',reason:'Duplicate request'
     }), /UNIQUE constraint failed/);
+    assert.deepEqual({ ...db.prepare('SELECT available_cents,reserved_cents FROM koin_accounts WHERE user_id=?').get('member-1') }, { available_cents:10000,reserved_cents:0 });
+    assert.throws(() => db.prepare('UPDATE koin_accounts SET available_cents=999999 WHERE user_id=?').run('member-1'), /only change through the ledger/);
     assert.throws(() => insertLedger(db, {
       id:'grant-invalid',userId:'member-1',actorId:'admin-1',actorRole:'member',
       eventType:'ADMIN_PROVISION_CREDIT',availableDelta:-100,reservedDelta:0,
@@ -188,7 +190,13 @@ test('Koin reservation and round can reach only one terminal settlement', () => 
   const db = createDatabase();
   try {
     insertGlobalPolicy(db);
-    db.prepare('UPDATE koin_accounts SET available_cents=10000 WHERE user_id=?').run('member-1');
+    insertLedger(db, {
+      id:'provision-before-round',userId:'member-1',actorId:'admin-1',actorRole:'admin',
+      eventType:'ADMIN_PROVISION_CREDIT',availableDelta:10000,reservedDelta:0,
+      availableBefore:0,availableAfter:10000,reservedBefore:0,reservedAfter:0,
+      referenceType:'ADMIN_PROVISION',referenceId:'provision-round-1',
+      idempotencyKey:'provision-before-round-1',reason:'Round test balance'
+    });
 
     db.prepare(`
       INSERT INTO koin_rounds (
@@ -216,7 +224,6 @@ test('Koin reservation and round can reach only one terminal settlement', () => 
       referenceType:'ROUND',referenceId:'round-settle',
       idempotencyKey:'round-settle-reserve',reason:''
     });
-    db.prepare('UPDATE koin_accounts SET available_cents=0,reserved_cents=10000 WHERE user_id=?').run('member-1');
 
     insertLedger(db, {
       id:'settlement-ledger-1',userId:'member-1',actorId:'system',actorRole:'system',
@@ -237,7 +244,7 @@ test('Koin reservation and round can reach only one terminal settlement', () => 
       WHERE id=?
     `).run('2026-12-14T00:00:15.000Z','settlement-ledger-1','round-settle');
     assert.equal(db.prepare('SELECT COUNT(*) AS count FROM koin_reservations').get().count, 1);
-    db.prepare('UPDATE koin_accounts SET available_cents=19000,reserved_cents=0 WHERE user_id=?').run('member-1');
+    assert.deepEqual({ ...db.prepare('SELECT available_cents,reserved_cents FROM koin_accounts WHERE user_id=?').get('member-1') }, { available_cents:19000,reserved_cents:0 });
 
     const settled = db.prepare('SELECT round_state,outcome,payout_cents FROM koin_rounds WHERE id=?').get('round-settle');
     assert.deepEqual({ ...settled }, { round_state:'SETTLED',outcome:'MENANG',payout_cents:19000 });
