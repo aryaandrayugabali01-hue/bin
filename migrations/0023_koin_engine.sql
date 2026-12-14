@@ -198,8 +198,13 @@ CREATE TABLE IF NOT EXISTS koin_rounds (
   duration_seconds INTEGER NOT NULL CHECK (duration_seconds IN (15,30,45,60,300)),
   round_state TEXT NOT NULL CHECK (round_state IN ('ACTIVE','SETTLED','RECONCILIATION_REQUIRED')),
   outcome TEXT CHECK (outcome IN ('MENANG','KALAH')),
+  planned_outcome TEXT NOT NULL CHECK (planned_outcome IN ('MENANG','KALAH')),
+  outcome_draw_basis_points INTEGER NOT NULL CHECK (outcome_draw_basis_points BETWEEN 0 AND 9999),
+  rng_algorithm TEXT NOT NULL CHECK (rng_algorithm = 'WEB_CRYPTO_UNIFORM_10000_V1'),
+  planned_payout_factor_basis_points INTEGER CHECK (planned_payout_factor_basis_points IN (8900,9000,9100,9200,9300,9400,9500)),
   policy_scope TEXT NOT NULL CHECK (policy_scope IN ('GLOBAL','PER_USER')),
   effective_winrate_percent INTEGER NOT NULL CHECK (effective_winrate_percent BETWEEN 0 AND 100),
+  policy_effective_at TEXT NOT NULL,
   policy_version INTEGER NOT NULL CHECK (policy_version >= 1),
   global_policy_version INTEGER NOT NULL CHECK (global_policy_version >= 1),
   user_policy_version INTEGER,
@@ -229,6 +234,11 @@ CREATE TABLE IF NOT EXISTS koin_rounds (
     OR outcome IS NULL
   ),
   CHECK (
+    (planned_outcome = 'MENANG' AND planned_payout_factor_basis_points IS NOT NULL)
+    OR (planned_outcome = 'KALAH' AND planned_payout_factor_basis_points IS NULL)
+  ),
+  CHECK (outcome IS NULL OR outcome = planned_outcome),
+  CHECK (
     (distribution_mode = 'BATCH_QUOTA' AND batch_id IS NOT NULL AND batch_slot_number IS NOT NULL)
     OR (distribution_mode = 'PROBABILITY' AND batch_id IS NULL AND batch_slot_number IS NULL)
   ),
@@ -248,7 +258,9 @@ BEFORE UPDATE OF
   user_id, request_id, asset_symbol, direction, stake_cents, duration_seconds,
   policy_scope, effective_winrate_percent, policy_version, global_policy_version,
   user_policy_version, distribution_mode, batch_id, batch_slot_number,
-  outcome_ticket_hash, market_reference_json, created_at, ends_at
+  outcome_ticket_hash, planned_outcome, outcome_draw_basis_points, rng_algorithm,
+  planned_payout_factor_basis_points, policy_effective_at,
+  market_reference_json, created_at, ends_at
 ON koin_rounds
 BEGIN
   SELECT RAISE(ABORT, 'Accepted Koin round snapshot is immutable');
