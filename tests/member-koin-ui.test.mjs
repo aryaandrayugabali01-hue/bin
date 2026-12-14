@@ -148,3 +148,20 @@ test('Member notifications exclude legacy financial notifications and retain Ron
   assert.match(fn,/const isSystem=\/sistem\|system\|keamanan\|security\|password\|verifikasi\//);
   assert.match(fn,/return filter==='round'\?isRound:filter==='system'\?isSystem:\(isRound\|\|isSystem\)/);
 });
+
+test('Official BINER v1.1 Member bottom navigation uses Home, Arena, Log, Profil order', () => {
+  const nav = ui.match(/<nav id="bottom" class="bottom"[\s\S]*?<\/nav>/)?.[0] || '';
+  const order = [...nav.matchAll(/data-nav="([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(order, ['home', 'arena', 'results', 'profile']);
+  assert.match(nav, /data-nav="home"[\s\S]*?<span>Home<\/span>/);
+  assert.match(nav, /data-nav="arena"[\s\S]*?<span>Arena<\/span>/);
+  assert.match(nav, /data-nav="results"[\s\S]*?<span>Log<\/span>/);
+  assert.match(nav, /data-nav="profile"[\s\S]*?<span>Profil<\/span>/);
+});
+
+test('Phase 1 Member visual styles are scoped to authenticated Member pages', () => {
+  assert.match(ui, /body\.user-portal-active \.nx-global-header/);
+  assert.match(ui, /body\.user-portal-active #bottom\.bottom/);
+  assert.match(ui, /BINER v1\.1 official Member mockup — phase 1/);
+  assert.match(ui, /Data Koin untuk akun ini belum tersedia/);
+});

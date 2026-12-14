@@ -3336,7 +3336,222 @@ body:has(.nx-admin-console){
 .biner-koin-directions button:first-child{border-color:rgba(32,185,129,.35);background:linear-gradient(135deg,#0d775b,#0b493e);color:#e4fff4}
 .biner-koin-directions button:last-child{border-color:rgba(239,91,99,.35);background:linear-gradient(135deg,#9d3342,#632838);color:#fff0f1}
 .biner-koin-confirm-disabled{min-height:40px;border-radius:11px;background:#20374c;color:#9eb2c4;font-size:11px;opacity:.6;cursor:not-allowed}
-.biner-koin-logout-confirm{min-height:40px;border-radius:11px;background:linear-gradient(135deg,#ff8a3d,#ff6b2c);color:#071629;font-size:11px;font-weight:900}</style></head>
+.biner-koin-logout-confirm{min-height:40px;border-radius:11px;background:linear-gradient(135deg,#ff8a3d,#ff6b2c);color:#071629;font-size:11px;font-weight:900}
+/* BINER v1.1 official Member mockup — phase 1: shell, navigation and Home */
+body.user-portal-active{
+ color-scheme:dark;
+ --bg:#031724;
+ --panel:#062333;
+ --panel2:#0b3040;
+ --line:rgba(65,151,171,.24);
+ --text:#e8f4f7;
+ --muted:#8da7b3;
+ --gold:#00c7d8;
+ --green:#00d6a0;
+ --red:#fa3f59;
+ --blue:#00d2e2;
+ --primary:#00c7d8;
+ --accent:#00c7d8;
+ --neon:#00c7d8;
+ --card:linear-gradient(145deg,#062737,#041d2a);
+ background:#031724!important;
+ color:#e8f4f7!important;
+ font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+ padding-bottom:calc(76px + env(safe-area-inset-bottom))!important;
+}
+body.user-portal-active .nx-global-header.top{
+ position:sticky;top:0;z-index:100;background:#031724!important;
+ border-bottom:1px solid rgba(0,205,222,.26)!important;
+ box-shadow:0 5px 18px rgba(0,0,0,.18)!important;
+ backdrop-filter:blur(16px);
+}
+body.user-portal-active .nx-global-header .topin{
+ position:relative;display:flex;align-items:center;justify-content:space-between;
+ width:100%;max-width:560px;min-height:54px;margin:0 auto;padding:0 13px!important;
+}
+body.user-portal-active .nx-global-menu-toggle{
+ width:31px!important;height:31px!important;min-width:31px!important;padding:6px!important;
+ display:grid!important;place-items:center;border:1px solid rgba(0,203,221,.55)!important;
+ border-radius:50%!important;background:#062a38!important;color:#00d2e2!important;
+ box-shadow:none!important;
+}
+body.user-portal-active .nx-global-menu-toggle svg{width:17px;height:17px}
+body.user-portal-active .nx-global-brand{
+ position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+ display:flex;align-items:center;justify-content:center;width:112px;height:40px;
+ margin:0;overflow:visible;
+}
+body.user-portal-active .nx-global-brand .nx-brand-lockup{
+ display:block;width:112px!important;height:36px!important;object-fit:contain;
+}
+body.user-portal-active .nx-global-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+body.user-portal-active .nx-global-notification-slot{display:flex;align-items:center}
+body.user-portal-active .nx-global-profile,
+body.user-portal-active #global-notification-slot button{
+ display:grid;place-items:center;width:31px!important;height:31px!important;min-width:31px;
+ padding:0!important;border:1px solid rgba(0,203,221,.35)!important;border-radius:50%!important;
+ background:#062a38!important;color:#00d2e2!important;box-shadow:none!important;
+}
+body.user-portal-active .nx-global-profile svg{width:16px;height:16px}
+body.user-portal-active #app.wrap.main{
+ width:100%!important;max-width:560px!important;min-height:calc(100dvh - 122px);
+ margin:0 auto!important;padding:0 12px 18px!important;
+ background:transparent!important;
+}
+body.user-portal-active .biner-koin-page{
+ width:100%;max-width:536px;padding:7px 0 calc(88px + env(safe-area-inset-bottom));
+ gap:12px;color:#e8f4f7;
+}
+body.user-portal-active .biner-koin-heading h1,
+body.user-portal-active .biner-koin-welcome h1{color:#e8f4f7}
+body.user-portal-active .biner-koin-section,
+body.user-portal-active .biner-koin-panel{
+ padding:14px;border:1px solid rgba(61,143,163,.25);border-radius:13px;
+ background:linear-gradient(145deg,#062737,#041d2a);box-shadow:0 8px 22px rgba(0,0,0,.16);
+}
+body.user-portal-active .biner-koin-disclosure{
+ padding:9px 11px;border:1px solid rgba(0,198,216,.22);border-radius:10px;
+ background:rgba(0,198,216,.045);color:#a9c4cc;
+}
+body.user-portal-active .biner-koin-disclosure strong{color:#00d2e2;font-size:9px}
+body.user-portal-active .biner-koin-disclosure p{font-size:10px}
+body.user-portal-active .biner-koin-primary-action,
+body.user-portal-active .biner-koin-preview-button,
+body.user-portal-active .biner-koin-modal-footer button{
+ background:#00c7d8;color:#00212a;border-color:#00c7d8;
+}
+body.user-portal-active .biner-koin-empty{
+ border-color:rgba(70,149,167,.3);background:#041e2b;
+}
+body.user-portal-active .biner-koin-empty-icon{
+ border-color:rgba(0,198,216,.3);background:rgba(0,198,216,.08);color:#00d2e2;
+}
+body.user-portal-active #bottom.bottom{
+ display:flex;position:fixed;right:0;bottom:0;left:0;z-index:1000;
+ align-items:stretch;justify-content:center;width:100%;
+ padding:5px 8px calc(5px + env(safe-area-inset-bottom));
+ border-top:1px solid rgba(0,202,221,.25);background:rgba(3,23,36,.97);
+ box-shadow:0 -8px 24px rgba(0,0,0,.22);backdrop-filter:blur(18px);
+}
+body.user-portal-active #bottom .bottomin{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;
+ width:100%;max-width:540px;margin:0 auto;
+}
+body.user-portal-active #bottom .navbtn{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:3px;min-width:0;min-height:47px;width:100%;padding:5px 2px!important;
+ border:1px solid transparent;border-radius:9px;background:transparent!important;
+ color:#7795a3!important;font-size:9px;font-weight:700;line-height:1.1;
+ box-shadow:none!important;
+}
+body.user-portal-active #bottom .navbtn svg{width:17px;height:17px;flex:0 0 auto}
+body.user-portal-active #bottom .navbtn span{font-size:9px}
+body.user-portal-active #bottom .navbtn.active{
+ border-color:rgba(0,201,219,.16);background:#064452!important;color:#05d3e1!important;
+}
+body.user-portal-active .biner-home-header{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+ min-height:49px;padding:1px 2px 7px;
+}
+body.user-portal-active .biner-home-header small{
+ display:block;color:#00cbdc;font-size:9px;font-weight:850;letter-spacing:.13em;
+}
+body.user-portal-active .biner-home-header h1{
+ margin:4px 0 0;color:#f0f7fa;font-size:18px;font-weight:850;line-height:1.2;
+}
+body.user-portal-active .biner-home-active{
+ flex:0 0 auto;padding:5px 9px;border:1px solid rgba(0,214,160,.32);
+ border-radius:999px;background:rgba(0,214,160,.08);color:#00d6a0;
+ font-size:8px;font-weight:900;letter-spacing:.09em;
+}
+body.user-portal-active .biner-home-card{
+ min-width:0;padding:13px;border:1px solid rgba(54,144,164,.28);
+ border-radius:13px;background:linear-gradient(145deg,#062838,#041e2b);
+ box-shadow:0 9px 22px rgba(0,0,0,.17);
+}
+body.user-portal-active .biner-home-card-title{
+ display:flex;align-items:center;justify-content:space-between;color:#00d2e2;
+ font-size:9px;font-weight:850;letter-spacing:.1em;
+}
+body.user-portal-active .biner-home-card-title small{
+ display:grid;place-items:center;width:18px;height:18px;border:1px solid rgba(0,202,220,.3);
+ border-radius:50%;color:#91b8c2;font-size:10px;
+}
+body.user-portal-active .biner-home-total{
+ display:block;margin:7px 0 12px;color:#f0f7fa;font-size:31px;line-height:1.08;
+ letter-spacing:-.035em;font-variant-numeric:tabular-nums;
+}
+body.user-portal-active .biner-home-total span{font-size:12px;color:#a6c1cb;letter-spacing:0}
+body.user-portal-active .biner-home-balance{
+ border-color:rgba(0,199,216,.38);
+ background:radial-gradient(ellipse at 95% 5%,rgba(0,194,215,.12),transparent 44%),linear-gradient(135deg,#063346,#041f2d 75%);
+}
+body.user-portal-active .biner-home-balance-split,
+body.user-portal-active .biner-home-today-stats{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+ padding-top:10px;border-top:1px solid rgba(110,160,173,.18);
+}
+body.user-portal-active .biner-home-balance-split small,
+body.user-portal-active .biner-home-today-stats small{
+ display:block;color:#8baab5;font-size:9px;
+}
+body.user-portal-active .biner-home-balance-split b,
+body.user-portal-active .biner-home-today-stats b{
+ display:block;margin-top:3px;color:#f0f7fa;font-size:13px;font-variant-numeric:tabular-nums;
+}
+body.user-portal-active .biner-home-balance>p{
+ margin:8px 0 0;color:#7797a3;font-size:9px;
+}
+body.user-portal-active .biner-home-section-title{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;
+}
+body.user-portal-active .biner-home-section-title h2{
+ margin:0;color:#e8f4f7;font-size:13px;font-weight:850;
+}
+body.user-portal-active .biner-home-section-title>strong{
+ color:#ff4961;font-size:15px;font-variant-numeric:tabular-nums;
+}
+body.user-portal-active .biner-home-section-title button{
+ padding:0;border:0;background:transparent;color:#00cfdf;font-size:9px;font-weight:800;
+}
+body.user-portal-active .biner-home-chart{
+ min-height:84px;display:flex;flex-direction:column;justify-content:center;gap:4px;
+}
+body.user-portal-active .biner-home-chart svg{display:block;width:100%;height:58px}
+body.user-portal-active .biner-home-chart small{
+ color:#7797a3;font-size:8px;text-align:right;
+}
+body.user-portal-active .biner-home-today-stats{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:7px}
+body.user-portal-active .biner-home-today-stats b{font-size:12px}
+body.user-portal-active .biner-home-quote-list{display:grid;gap:0}
+body.user-portal-active .biner-home-quote-row{
+ display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;
+ min-height:42px;padding:7px 1px;border:0;border-bottom:1px solid rgba(99,150,164,.15);
+ border-radius:0;background:transparent;color:#e5f1f4;text-align:left;
+}
+body.user-portal-active .biner-home-quote-row:last-child{border-bottom:0}
+body.user-portal-active .biner-home-quote-row span{display:flex;flex-direction:column;gap:3px;min-width:0}
+body.user-portal-active .biner-home-quote-row b{color:#e5f1f4;font-size:10px}
+body.user-portal-active .biner-home-quote-row small{color:#7997a3;font-size:8px}
+body.user-portal-active .biner-home-quote-row strong{color:#dce9ed;font-size:10px;font-variant-numeric:tabular-nums}
+body.user-portal-active .biner-home-quote-row em{color:#7997a3;font-size:8px;font-style:normal}
+body.user-portal-active .biner-home-data-note{margin:7px 0 0;color:#7997a3;font-size:8px}
+body.user-portal-active .biner-home-disclosure{margin-top:-2px}
+body.user-portal-active .biner-home-disclosure .biner-koin-disclosure{padding:8px 10px}
+body.user-portal-active .nx-global-menu-panel{
+ background:#041d2b!important;border:1px solid rgba(0,202,220,.24)!important;
+ color:#e7f2f5!important;
+}
+@media(max-width:380px){
+ body.user-portal-active #app.wrap.main{padding-left:10px!important;padding-right:10px!important}
+ body.user-portal-active .biner-home-total{font-size:28px}
+ body.user-portal-active .biner-home-card{padding:11px}
+}
+@media(min-width:761px){
+ body.user-portal-active #app.wrap.main{padding-top:10px!important}
+ body.user-portal-active .biner-koin-page{padding-top:10px}
+}
+</style></head>
 <body>
 <div id="nx-boot-splash" class="nx-boot-splash" role="status" aria-label="Memuat Biner">
  <img class="nx-boot-logo" src="/brand/biner-favicon.webp" alt="BINER" width="96" height="96">
@@ -3353,7 +3568,12 @@ body:has(.nx-admin-console){
   </g>
  </svg>
 </div>
-<header class="top nx-global-header"><div class="wrap topin"><button type="button" class="nx-global-menu-toggle" data-global-menu-toggle aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="global-menu-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><a class="nx-global-brand" href="/" aria-label="BINER Home">${BINER_BRAND_DARK_HTML}</a><div class="nx-global-actions"><span id="whoami" class="nx-global-user sr-only">Guest</span><span id="global-notification-slot" class="nx-global-notification-slot"></span><button type="button" class="nx-global-profile" data-global-profile aria-label="Buka profil atau akun"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3 21c.5-4.4 3.6-7 9-7s8.5 2.6 9 7z"/></svg></button></div></div><div id="global-menu-panel" class="nx-global-menu-panel" hidden></div><div id="global-notifications-root" class="nx-global-notifications-root"></div></header><main id="app" class="wrap main"><div class="empty">Memuat Biner…</div></main><nav id="bottom" class="bottom" aria-label="Navigasi utama"><div class="bottomin"><button type="button" class="navbtn active" data-nav="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Beranda</span></button><button type="button" class="navbtn" data-nav="results"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h15m-4-3 4 3-4 3"/><path d="M20 17H5m4-3-4 3 4 3"/></svg><span>Log</span></button><button type="button" class="navbtn" data-nav="arena"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20v-5M10 20V9M16 20V4M22 20V2"/></svg><span>Arena</span></button><button type="button" class="navbtn" data-nav="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 3.5-6 8-6s7.2 2 8 6"/></svg><span>Profil</span></button></div></nav><div id="toast" class="toast hidden"></div>
+<header class="top nx-global-header"><div class="wrap topin"><button type="button" class="nx-global-menu-toggle" data-global-menu-toggle aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="global-menu-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><a class="nx-global-brand" href="/" aria-label="BINER Home">${BINER_BRAND_DARK_HTML}</a><div class="nx-global-actions"><span id="whoami" class="nx-global-user sr-only">Guest</span><span id="global-notification-slot" class="nx-global-notification-slot"></span><button type="button" class="nx-global-profile" data-global-profile aria-label="Buka profil atau akun"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3 21c.5-4.4 3.6-7 9-7s8.5 2.6 9 7z"/></svg></button></div></div><div id="global-menu-panel" class="nx-global-menu-panel" hidden></div><div id="global-notifications-root" class="nx-global-notifications-root"></div></header><main id="app" class="wrap main"><div class="empty">Memuat Biner…</div></main><nav id="bottom" class="bottom" aria-label="Navigasi utama"><div class="bottomin">
+<button type="button" class="navbtn active" data-nav="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
+<button type="button" class="navbtn" data-nav="arena"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20v-5M10 20V9M16 20V4M22 20V2"/></svg><span>Arena</span></button>
+<button type="button" class="navbtn" data-nav="results"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h15m-4-3 4 3-4 3"/><path d="M20 17H5m4-3-4 3 4 3"/></svg><span>Log</span></button>
+<button type="button" class="navbtn" data-nav="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 3.5-6 8-6s7.2 2 8 6"/></svg><span>Profil</span></button>
+</div></nav><div id="toast" class="toast hidden"></div>
 <script>
 const PUBLIC_HEADER_HTML = ${JSON.stringify(PUBLIC_HEADER_HTML)};
 const PUBLIC_FOOTER_HTML = ${JSON.stringify(PUBLIC_FOOTER_HTML)};
@@ -4347,7 +4567,7 @@ function memberBack(){
 }
 function memberNavTarget(page){
  const route=String(page||'home');
- if(['home','results','arena','profile'].includes(route))return route;
+ if(['home','arena','results','profile'].includes(route))return route;
  if(route==='trade')return 'arena';
  if(route==='account-settings')return 'profile';
  return '';
@@ -4370,19 +4590,16 @@ function memberKoinEmptyState(title,description,page,label){
 function memberKoinHomeView(){
  const user=state.user||{};
  const name=String(user.display_name||'Pemain');
- const popular=['BTC/USDT','ETH/USDT','XAU/USD'];
- const popularCards=popular.map(function(symbol){return '<button type="button" class="biner-koin-asset-card" data-koin-stage-open><b>'+esc(symbol)+'</b><span>Grafik referensi</span><em>Belum tersedia</em></button>';}).join('');
+ const quoteAssets=['XAUUSD.vxc','BTCUSD.vxc','EURUSD.vxc','XAGUSD.vxc','ETHUSD.vxc'];
+ const quotes=quoteAssets.map(function(symbol){
+  return '<button type="button" class="biner-home-quote-row" data-page="arena"><span><b>'+esc(symbol)+'</b><small>Market reference</small></span><strong>—</strong><em>Belum tersedia</em></button>';
+ }).join('');
  return '<div class="biner-koin-page biner-koin-home">'+
-  '<header class="biner-koin-welcome"><div><small>BINER · MEMBER AREA</small><h1>Halo, '+esc(name)+'</h1><p>Siap bermain hari ini?</p></div><span class="biner-koin-account-state">AKUN PEMAIN</span></header>'+
-  '<section class="biner-koin-balance-card"><div class="biner-koin-balance-top"><div><small>TOTAL KOIN GAME</small><strong>— <span>Koin</span></strong><p>Data Koin untuk akun ini belum tersedia.</p></div><span class="biner-koin-balance-symbol" aria-hidden="true">◈</span></div><div class="biner-koin-balance-split"><div><small>Koin Tersedia</small><b>—</b></div><div><small>Dipakai di Ronde</small><b>—</b></div></div></section>'+
-  memberKoinNotice()+
-  '<section class="biner-koin-section"><div class="biner-koin-section-head"><div><small>RINGKASAN HARI INI</small><h2>Aktivitas Pemain</h2></div><span>DATA AKUN</span></div><div class="biner-koin-metrics">'+
-   memberKoinMetric('Skor / Koin Hari Ini','— Koin','Belum ada data ronde')+
-   memberKoinMetric('Ronde Aktif','—','Belum tersedia')+
-   memberKoinMetric('Ronde Selesai','—','Belum tersedia')+
-  '</div></section>'+
-  '<section class="biner-koin-panel"><div class="biner-koin-panel-head"><div><h2>Arena Populer</h2><p>Grafik referensi untuk tantangan pola.</p></div></div><div class="biner-koin-asset-grid">'+popularCards+'</div><button type="button" class="biner-koin-primary-action" data-page="arena">Buka Arena Tantangan</button></section>'+
-  '<section class="biner-koin-panel"><div class="biner-koin-panel-head"><div><h2>Ronde Terakhir</h2><p>Ringkasan aktivitas ronde akun ini.</p></div><span>LOG RONDE</span></div>'+memberKoinEmptyState('Belum ada data ronde','Log ronde akan tampil setelah akun Koin dan sistem ronde tersedia.','results','Lihat Log Ronde')+'</section></div>';
+  '<header class="biner-home-header"><div><small>BINER MEMBER AREA</small><h1>Halo, '+esc(name)+'</h1></div><span class="biner-home-active">AKTIF</span></header>'+
+  '<section class="biner-home-card biner-home-balance"><div class="biner-home-card-title"><span>◈ &nbsp; TOTAL KOIN</span><small>ⓘ</small></div><strong class="biner-home-total">— <span>Koin</span></strong><div class="biner-home-balance-split"><div><small>Tersedia</small><b>—</b></div><div><small>Dicadangkan</small><b>—</b></div></div><p>Data Koin untuk akun ini belum tersedia. Saldo Koin belum tersedia.</p></section>'+
+  '<section class="biner-home-card biner-home-today"><div class="biner-home-section-title"><h2>Hari Ini</h2><strong class="biner-home-negative">—</strong></div><div class="biner-home-chart" role="img" aria-label="Grafik aktivitas belum tersedia"><svg viewBox="0 0 420 78" preserveAspectRatio="none" aria-hidden="true"><path d="M0 13H420M0 39H420M0 65H420" stroke="rgba(126,166,181,.15)" stroke-width="1"/><path d="M0 46L35 43L70 48L105 35L140 41L175 29L210 39L245 33L280 49L315 42L350 53L385 44L420 50" fill="none" stroke="#00c9da" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/></svg><small>Grafik aktivitas akan muncul setelah data ronde tersedia.</small></div><div class="biner-home-today-stats"><div><small>Ronde selesai</small><b>—</b></div><div><small>Menang</small><b>—</b></div><div><small>Kalah</small><b>—</b></div></div></section>'+
+  '<section class="biner-home-card biner-home-quotes"><div class="biner-home-section-title"><h2>Quote Arena</h2><button type="button" data-page="arena">Lihat Arena ›</button></div><div class="biner-home-quote-list">'+quotes+'</div><p class="biner-home-data-note">Harga dan status aset ditampilkan setelah market reference tersedia.</p></section>'+
+  '<div class="biner-home-disclosure">'+memberKoinNotice()+'</div></div>';
 }
 function memberKoinArenaView(){
  const selectedAsset=String(state.koinSelectedAsset||'');

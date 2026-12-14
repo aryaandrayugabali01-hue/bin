@@ -174,9 +174,9 @@ test('The four-item Member bottom navigation follows the latest game-mode plan',
   assert.ok(match);
   const entries = Array.from(match[0].matchAll(/data-nav="([^"]+)"[\s\S]*?<span>([^<]+)<\/span>/g), item => [item[1], item[2]]);
   assert.deepEqual(entries, [
-    ['home', 'Beranda'],
-    ['results', 'Log'],
+    ['home', 'Home'],
     ['arena', 'Arena'],
+    ['results', 'Log'],
     ['profile', 'Profil']
   ]);
   assert.equal((match[0].match(/class="navbtn/g) || []).length, 4);
@@ -469,7 +469,7 @@ test('Admin simulator layout is responsive and its new visual rules stay scoped 
 
 test('Only four Member primary pages highlight the bottom navigation; secondary pages stay neutral', () => {
   const helper = blockBetween(ui, 'function memberNavTarget(page){', 'function render(){');
-  assert.ok(helper.includes("if(['home','results','arena','profile'].includes(route))return route;"));
+  assert.ok(helper.includes("if(['home','arena','results','profile'].includes(route))return route;"));
   assert.ok(helper.includes("if(route==='trade')return 'arena';"));
   assert.ok(helper.includes("if(route==='account-settings')return 'profile';"));
   assert.ok(helper.includes("return '';"));

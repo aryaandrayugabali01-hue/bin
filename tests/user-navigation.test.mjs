@@ -14,9 +14,9 @@ test('Member bottom navigation has four primary destinations in game mode order'
   assert.ok(match, 'Member bottom navigation must exist');
   const entries = Array.from(match[0].matchAll(/data-nav="([^"]+)"[\s\S]*?<span>([^<]+)<\/span>/g), item => [item[1], item[2]]);
   assert.deepEqual(entries, [
-    ['home', 'Beranda'],
-    ['results', 'Log'],
+    ['home', 'Home'],
     ['arena', 'Arena'],
+    ['results', 'Log'],
     ['profile', 'Profil']
   ]);
   assert.equal((match[0].match(/class="navbtn/g) || []).length, 4);
@@ -25,7 +25,7 @@ test('Member bottom navigation has four primary destinations in game mode order'
 
 test('Tas Koin and other secondary pages do not occupy a primary bottom tab', () => {
   const helper = blockBetween(APP_HTML, 'function memberNavTarget(page){', 'function render(){');
-  assert.ok(helper.includes("if(['home','results','arena','profile'].includes(route))return route;"));
+  assert.ok(helper.includes("if(['home','arena','results','profile'].includes(route))return route;"));
   assert.ok(helper.includes("if(route==='trade')return 'arena';"));
   assert.ok(helper.includes("if(route==='account-settings')return 'profile';"));
   assert.ok(helper.includes("return '';"));
