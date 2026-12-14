@@ -4,6 +4,7 @@ import { getLiveMarketSnapshot } from './market-data.js';
 import { STATIC_ASSETS_CORE } from './static-assets-core.js';
 import { STATIC_ASSETS_EXTRA } from './static-assets-extra.js';
 import { STATIC_ASSETS_BRAND } from './static-assets-brand.js';
+import { handleKoinApi, getKoinPublicConfig, reconcileDueKoinRounds } from './koin-engine.js';
 
 const INVITE_CODE_WHITELIST = Object.freeze(['ibiner', 'binerlive']);
 const SESSION_SECONDS = 60 * 60 * 24 * 7;
@@ -104,6 +105,20 @@ function auditRequestContext(request){if(!request)return {};const cf=request.cf|
 async function audit(env,actor,action,entityType,entityId,metadata={},request=null){const details={...metadata,request:auditRequestContext(request)};await env.DB.prepare('INSERT INTO audit_logs (id,actor_user_id,action,entity_type,entity_id,metadata_json) VALUES (?,?,?,?,?,?)').bind(uuid(),actor?.id||null,action,entityType,entityId||null,JSON.stringify(details)).run();}
 async function marketData() {
   return getLiveMarketSnapshot();
+}
+async function readKoinConfig(env) {
+  try {
+    const global = await env.DB.prepare("SELECT * FROM koin_policies WHERE scope='GLOBAL' ORDER BY version DESC LIMIT 1").first();
+    return getKoinPublicConfig(global);
+  } catch (error) {
+    return {
+      engine: 'MIGRATION_PENDING', initialProvisioning: 0, provisioning: 'ADMIN_MANUAL',
+      minimumPerRound: 100, maximumPerRound: 50000, precision: 2,
+      rounds: { enabled: false, durationsSeconds: [15,30,45,60,300] },
+      adminWinrate: { global: 'NOT_CONFIGURED', perUser: 'VERSIONED_OVERRIDE' },
+      payoutFactor: { minimum: '0.85', maximum: '0.95', step: '0.01' }
+    };
+  }
 }
 async function beginIdempotency(env, userId, operation, request, payload) {
   const key = String(request.headers.get('Idempotency-Key') || '').trim();
@@ -461,10 +476,18 @@ async function routeApi(request, env, ctx) {
 
   if (path === '/api/health' && method === 'GET') {
     const row = await env.DB.prepare('SELECT 1 AS ok').first();
-    return json({ ok: true, service: 'BINER', database: row?.ok === 1, mode: 'KOIN_PREVIEW', realExecution: false, legacyFeatures: 'DISABLED', koinEngine: 'NOT_CONFIGURED', adminWinrate: 'NOT_CONFIGURED' });
+    const koin = await readKoinConfig(env);
+    return json({ ok: true, service: 'BINER', database: row?.ok === 1,
+      mode: koin.engine === 'READY' ? 'KOIN_ENGINE' : 'KOIN_MIGRATION_PENDING',
+      realExecution: false, legacyFeatures: 'DISABLED', koinEngine: koin.engine,
+      adminWinrate: koin.adminWinrate.global });
   }
   if (path === '/api/config' && method === 'GET') {
-    return json({ ok: true, brand: 'BINER', app: 'BINER Member v1.1', mode: 'KOIN_PREVIEW', legacyFeatures: 'DISABLED', realExecution: false, koin: { engine: 'NOT_CONFIGURED', initialProvisioning: 0, provisioning: 'ADMIN_MANUAL', minimumPerRound: 100, maximumPerRound: 50000, precision: 2 }, rounds: { enabled: false, durationsSeconds: [15, 30, 45, 60, 300] }, adminWinrate: { global: 'NOT_CONFIGURED', perUser: 'NOT_CONFIGURED' } });
+    const koin = await readKoinConfig(env);
+    return json({ ok: true, brand: 'BINER', app: 'BINER Member v1.1',
+      mode: koin.engine === 'READY' ? 'KOIN_ENGINE' : 'KOIN_MIGRATION_PENDING',
+      legacyFeatures: 'DISABLED', realExecution: false, koin, rounds: koin.rounds,
+      adminWinrate: koin.adminWinrate });
   }
   if (path === '/api/market' && method === 'GET') {
     try {
@@ -577,6 +600,10 @@ if (path === '/api/auth/logout' && method === 'POST') {
   const sessionName = path.startsWith('/api/admin/') ? 'biner_admin_session' : path.startsWith('/api/owner/') ? 'biner_owner_session' : 'biner_session';
   const user = await requireUser(request, env, sessionName);
 
+  if (path.startsWith('/api/koin/') || path.startsWith('/api/admin/koin/')) {
+    const handled = await handleKoinApi({ request, env, user, path, method, json, fail });
+    if (handled) return handled;
+  }
 
   if (path === '/api/profile' && method === 'PATCH') {
     const body = await readJson(request);
@@ -714,6 +741,10 @@ if (path === '/api/auth/logout' && method === 'POST') {
 }
 
 export default {
+  async scheduled(controller, env, ctx) {
+    ctx.waitUntil(reconcileDueKoinRounds(env, 100, null, 'CRON')
+      .catch(error => console.error('BINER Koin recovery task failed', error?.stack || error)));
+  },
   async fetch(request, env, ctx) {
     try {
       const url = new URL(request.url);
