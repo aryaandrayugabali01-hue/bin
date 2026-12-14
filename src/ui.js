@@ -4588,9 +4588,13 @@ function txPanel(){
 
 
 async function adminView(){
-  const [userResponse,auditResponse]=await Promise.all([api('/api/admin/users'),api('/api/admin/audit')]);
+  const [userResponse,auditResponse,policyResponse]=await Promise.all([
+    api('/api/admin/users'),api('/api/admin/audit'),api('/api/admin/koin/policies')
+  ]);
   const users=(userResponse.users||[]).filter(function(user){return user.role==='user';});
   const logs=(auditResponse.logs||[]).slice(0,30);
+  const policies=policyResponse.policies||[];
+  const globalPolicy=policyResponse.global||null;
   const activeUsers=users.filter(function(user){return user.status==='ACTIVE';}).length;
   const userRows=users.map(function(user){
     const frozen=user.status==='FROZEN';
@@ -4601,16 +4605,50 @@ async function adminView(){
     const time=item.created_at?new Date(item.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}):'-';
     return '<tr><td>'+esc(time)+'</td><td>'+esc(item.actor_email||'-')+'</td><td><b>'+esc(item.action||'-')+'</b><small>'+esc(item.entity_type||'')+' '+esc(item.entity_id||'')+'</small></td></tr>';
   }).join('')||'<tr><td colspan="3" class="empty">Belum ada catatan audit.</td></tr>';
+  const timeLabel=function(value){return value?new Date(value).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}):'—';};
+  const globalRate=globalPolicy?String(globalPolicy.winrate||'').replace('%',''):'';
+  const globalStatus=!globalPolicy?'BELUM DIATUR':!globalPolicy.active?'NONAKTIF':globalPolicy.paused?'PAUSED':'AKTIF';
+  const globalRows=policies.map(function(item){
+    const status=!item.active?'NONAKTIF':item.paused?'PAUSED':'AKTIF';
+    const target=item.scope==='PER_USER'?(item.targetName||item.userId||'-'):'Semua anggota';
+    return '<tr><td>'+esc(item.scope)+'</td><td>'+esc(target)+'</td><td>'+esc(item.winrate)+'</td><td>v'+esc(item.version)+'</td><td>'+esc(item.mode||'-')+(item.mode==='BATCH_QUOTA'?' · '+esc(item.batchSize):'')+'</td><td><span class="tag '+(status==='AKTIF'?'success':status==='PAUSED'?'warning':'')+'">'+status+'</span></td><td>'+esc(timeLabel(item.effectiveAt))+'</td><td>'+esc(item.actorName||item.actorId||'-')+'</td><td>'+esc(item.reason||'-')+'</td></tr>';
+  }).join('')||'<tr><td colspan="9" class="empty">Belum ada versi policy.</td></tr>';
+  const policyAuditRows=policies.map(function(item){
+    const target=item.scope==='PER_USER'?(item.targetName||item.userId||'-'):'Semua anggota';
+    return '<tr><td>'+esc(timeLabel(item.createdAt))+'</td><td>'+esc(item.actorName||item.actorId||'-')+'</td><td><b>'+esc(item.scope==='GLOBAL'?(item.paused?'Kebijakan Pause Global':!item.active?'Nonaktif Global':'Global policy'):!item.active?'Nonaktif Per User':'Per User override')+'</b><small>'+esc(target)+'</small></td><td>v'+esc(item.version)+' · '+esc(item.winrate)+'</td><td>'+esc(item.reason||'-')+'</td></tr>';
+  }).join('')||'<tr><td colspan="5" class="empty">Belum ada audit policy.</td></tr>';
+  const activeUserOptions=users.filter(function(item){return item.status==='ACTIVE';}).map(function(item){
+    return '<option value="'+esc(item.id)+'">'+esc(item.display_name||'Anggota')+' · '+esc(item.phone||item.id)+'</option>';
+  }).join('');
   const active=['dashboard','users','winrate','audit-log'].includes(state.adminTab)?state.adminTab:'dashboard';
   state.adminTab=active;
   const nav=[['dashboard','⌂','Ringkasan'],['users','♙','Anggota'],['winrate','％','Winrate'],['audit-log','▤','Audit']];
   const navigation='<nav class="nx-admin-bottom" aria-label="Navigasi Admin">'+nav.map(function(item){return '<button type="button" data-admin-tab="'+item[0]+'" class="'+(active===item[0]?'active':'')+'"><b>'+item[1]+'</b>'+item[2]+'</button>';}).join('')+'</nav>';
   const panel=function(name,content){return '<section class="card span12" data-admin-panel="'+name+'"'+(active===name?'':' style="display:none"')+'>'+content+'</section>';};
+  const winratePanel=
+    '<h2>Admin Winrate Control</h2><p class="muted">Global adalah policy bawaan seluruh Member. Per User mengganti target hanya untuk satu akun dan tetap mewarisi mode distribusi serta ukuran batch Global.</p>'+
+    '<div class="biner-admin-sim-metrics"><article><small>Winrate Global efektif</small><strong>'+(globalPolicy?esc(globalPolicy.winrate):'—')+'</strong><em>'+(globalPolicy?'v'+esc(globalPolicy.version):'Belum dikonfigurasi')+'</em></article><article><small>Status Global</small><strong>'+esc(globalStatus)+'</strong><em>Pause memblokir semua akun</em></article><article><small>Mode Distribusi</small><strong>'+esc(globalPolicy?.mode||'—')+'</strong><em>'+(globalPolicy?.mode==='BATCH_QUOTA'?'Batch '+esc(globalPolicy.batchSize):'Distribusi probabilitas')+'</em></article></div>'+
+    '<div class="notice">Prioritas: Global PAUSED atau NONAKTIF menolak seluruh ronde baru, termasuk akun yang memiliki override Per User. Ronde yang sudah diterima menyimpan snapshot dan tidak berubah saat policy berikutnya dibuat.</div>'+
+    '<form id="admin-winrate-form" class="formgrid">'+
+      '<div><label>Scope Policy</label><select name="scope" data-admin-policy-scope><option value="GLOBAL">GLOBAL · Semua anggota</option><option value="PER_USER">PER_USER · Satu anggota</option></select></div>'+
+      '<div data-admin-policy-user-fields hidden><label>Anggota target</label><select name="userId" data-admin-policy-user><option value="">Pilih Member aktif</option>'+activeUserOptions+'</select></div>'+
+      '<div><label>Target Winrate (%)</label><input name="winrate" type="number" min="0" max="100" step="0.01" required value="'+esc(globalRate)+'" placeholder="0–100"></div>'+
+      '<div data-admin-policy-global-fields><label>Mode Distribusi Global</label><select name="distributionMode"><option value="PROBABILITY" '+(globalPolicy?.mode!=='BATCH_QUOTA'?'selected':'')+'>PROBABILITY</option><option value="BATCH_QUOTA" '+(globalPolicy?.mode==='BATCH_QUOTA'?'selected':'')+'>BATCH_QUOTA</option></select></div>'+
+      '<div data-admin-policy-batch-fields '+(globalPolicy?.mode==='BATCH_QUOTA'?'':'hidden')+'><label>Ukuran Batch</label><input name="batchSize" type="number" min="2" max="1000" step="1" value="'+esc(globalPolicy?.batchSize||100)+'"></div>'+
+      '<div><label>Waktu Efektif (WIB)</label><input name="effectiveAt" type="datetime-local"><small>Kosongkan untuk berlaku saat disimpan. Jadwal Per User juga mengikuti waktu efektif yang dipilih.</small></div>'+
+      '<div><label>Status Policy</label><label class="row"><input name="active" type="checkbox" value="true" checked> Aktif</label><small>Nonaktif Per User akan kembali menggunakan Global.</small></div>'+
+      '<div data-admin-policy-pause-fields><label>Kontrol Pause Global</label><label class="row"><input name="paused" type="checkbox" value="true" '+(globalPolicy?.paused?'checked':'')+'> Pause seluruh ronde baru</label><small>Berpengaruh ke seluruh Member, sekalipun ada override.</small></div>'+
+      '<div class="span12"><label>Alasan Perubahan</label><textarea name="reason" minlength="5" maxlength="250" required placeholder="Alasan operasional wajib dicatat pada audit trail."></textarea></div>'+
+      '<div class="span12"><button type="submit">Simpan Versi Policy</button></div>'+
+    '</form>'+
+    '<p class="tiny">Setiap perubahan membuat versi baru. Versi lama dan snapshot ronde tersimpan immutable. Target winrate adalah parameter distribusi, bukan winrate aktual atau jaminan hasil.</p>'+
+    '<h3>Riwayat Versi Policy</h3><div class="nx-admin-table-wrap"><table><thead><tr><th>Scope</th><th>Target</th><th>Winrate</th><th>Versi</th><th>Mode / Batch</th><th>Status</th><th>Effective time</th><th>Admin</th><th>Alasan</th></tr></thead><tbody>'+globalRows+'</tbody></table></div>'+
+    '<h3>Audit Trail Policy</h3><div class="nx-admin-table-wrap"><table><thead><tr><th>Waktu</th><th>Admin</th><th>Aksi / Target</th><th>Versi / Winrate</th><th>Alasan</th></tr></thead><tbody>'+policyAuditRows+'</tbody></table></div>';
   return '<div class="nx-admin-console"><header class="nx-admin-toolbar"><div><small>BINER MEMBER v1.1</small><b>ADMIN CONTROL</b></div><button type="button" class="nx-admin-refresh" data-refresh aria-label="Muat ulang">↻</button></header>'+
-    '<h1 class="title">Panel Admin</h1><p class="nx-admin-subtitle">Pengelolaan anggota, audit, dan status kesiapan mesin Koin.</p>'+
-    panel('dashboard','<div class="biner-admin-sim-overview"><header class="biner-admin-sim-head"><div><small>STATUS SISTEM</small><h2>BINER Koin Engine</h2><p>Dashboard hanya menampilkan status yang telah diverifikasi dari backend.</p></div><span class="biner-status-chip">BELUM GO</span></header><div class="biner-admin-sim-metrics"><article><small>Total anggota</small><strong>'+users.length+'</strong><em>Data akun</em></article><article><small>Anggota aktif</small><strong>'+activeUsers+'</strong><em>Status autentikasi</em></article><article><small>Koin Engine</small><strong>BELUM</strong><em>Backend belum tersedia</em></article><article><small>Winrate</small><strong>BELUM</strong><em>Belum tersimpan</em></article></div><div class="notice">Koin, ronde, reservation, ledger, recovery, dan Winrate Global/Per User belum aktif. Panel ini tidak menerima atau mengubah saldo.</div><button type="button" data-admin-tab="users">Kelola Anggota</button> <button type="button" data-admin-tab="winrate" class="secondary">Status Winrate</button></div>')+
+    '<h1 class="title">Panel Admin</h1><p class="nx-admin-subtitle">Pengelolaan anggota, policy winrate Global/Per User, pause, versi, dan audit.</p>'+
+    panel('dashboard','<div class="biner-admin-sim-overview"><header class="biner-admin-sim-head"><div><small>STATUS SISTEM</small><h2>BINER Koin Engine</h2><p>Dashboard menampilkan status dari layanan backend.</p></div><span class="biner-status-chip">GATE 0</span></header><div class="biner-admin-sim-metrics"><article><small>Total anggota</small><strong>'+users.length+'</strong><em>Data akun</em></article><article><small>Anggota aktif</small><strong>'+activeUsers+'</strong><em>Status autentikasi</em></article><article><small>Policy Global</small><strong>'+esc(globalStatus)+'</strong><em>'+(globalPolicy?'v'+esc(globalPolicy.version)+' · '+esc(globalPolicy.winrate):'Belum diatur')+'</em></article><article><small>Mode Distribusi</small><strong>'+esc(globalPolicy?.mode||'—')+'</strong><em>Policy efektif</em></article></div><div class="notice">Policy tersimpan per versi, pause Global berlaku universal, dan parameter policy ronde disimpan saat penerimaan ronde.</div><button type="button" data-admin-tab="users">Kelola Anggota</button> <button type="button" data-admin-tab="winrate" class="secondary">Kelola Winrate</button></div>')+
     panel('users','<div class="row between"><h2>Anggota BINER</h2><span class="pill">'+users.length+' akun</span></div><div class="nx-admin-table-wrap"><table><thead><tr><th>Anggota</th><th>Terdaftar</th><th>Status</th><th>Verifikasi</th><th>Aksi</th></tr></thead><tbody>'+userRows+'</tbody></table></div>')+
-    panel('winrate','<h2>Admin Winrate</h2><p class="muted">Winrate Global menjadi nilai bawaan; Winrate Per User menjadi override untuk anggota tertentu.</p><div class="notice">BELUM AKTIF. Penyimpanan policy, snapshot ronde, dan outcome engine belum tersedia. Tidak ada konfigurasi yang dapat diterapkan dari panel ini.</div><div class="formgrid"><div><label>Winrate Global</label><input type="number" min="0" max="100" placeholder="Belum tersedia" disabled></div><div><label>Winrate Per User</label><input type="text" placeholder="Belum tersedia" disabled></div></div><p class="tiny">Ronde tetap nonaktif hingga backend, ledger, dan invariant lolos pengujian.</p>')+
+    panel('winrate',winratePanel)+
     panel('audit-log','<h2>Audit Log</h2><div class="nx-admin-table-wrap"><table><thead><tr><th>Waktu</th><th>Pelaku</th><th>Aksi / Entitas</th></tr></thead><tbody>'+auditRows+'</tbody></table></div>')+
     navigation+'</div>';
 }
