@@ -44,8 +44,8 @@ export async function handleKoinApi({request,env,user,path,method,json,fail}) {
       const policies=await env.DB.prepare(`SELECT p.*,u.display_name AS target_name,a.display_name AS actor_name
         FROM koin_policies p LEFT JOIN users u ON u.id=p.target_user_id
         LEFT JOIN users a ON a.id=p.actor_user_id ORDER BY p.created_at DESC LIMIT 200`).all();
-      const global=await env.DB.prepare(`SELECT * FROM koin_policies WHERE scope='GLOBAL' AND effective_at<=? ORDER BY effective_at DESC,version DESC LIMIT 1`).bind(nowIso()).first();
-      return json({ok:true,global:global?{version:Number(global.version),winrate:formatPercent(global.target_winrate_bp),
+      const global=await env.DB.prepare(`SELECT * FROM koin_policies WHERE scope='GLOBAL' AND effective_at<=? ORDER BY version DESC LIMIT 1`).bind(nowIso()).first();
+      return json({ok:true,global:global?{id:global.id,version:Number(global.version),winrate:formatPercent(global.target_winrate_bp),
         mode:global.distribution_mode,batchSize:Number(global.batch_size),active:Number(global.is_active)===1,
         paused:Number(global.is_paused)===1,effectiveAt:global.effective_at}:null,
         policies:(policies.results||[]).map(p=>({id:p.id,scope:p.scope,userId:p.target_user_id,
@@ -89,7 +89,9 @@ export async function handleKoinApi({request,env,user,path,method,json,fail}) {
       return json({ok:true,configured:true,disclosure:'SIMULASI KOIN NON-TUNAI. Hasil ronde mengikuti winrate simulasi yang dikonfigurasi Admin. Market Reference hanya referensi visual dan bukan penentu hasil.',
         effectiveWinrate:formatPercent(policy.effective),scope:policy.scope,
         source:policy.scope==='PER_USER'?'PENGATURAN KHUSUS AKUN':'GLOBAL',
-        distributionMode:policy.mode,policyVersion:Number(policy.policyVersion)});
+        distributionMode:policy.mode,policyVersion:Number(policy.policyVersion),
+        globalPolicyVersion:Number(policy.globalPolicyVersion),userPolicyVersion:policy.userPolicyVersion,
+        policyEffectiveAt:policy.policyEffectiveAt,globalPolicyEffectiveAt:policy.globalPolicyEffectiveAt});
     }
     if (path==='/api/koin/ledger' && method==='GET') {
       return memberLedger(env,user.id,url,json,fail);
