@@ -110,7 +110,7 @@ export async function updatePolicy({ request, env, admin, body, json, fail }) {
     paused:Number(previous.is_paused)===1, mode:previous.distribution_mode, batchSize:Number(previous.batch_size), version:Number(previous.version) } : null;
   const latestGlobal = scope==='PER_USER'
     ? await env.DB.prepare(`SELECT distribution_mode,batch_size FROM koin_policies
-        WHERE scope='GLOBAL' AND effective_at<=? ORDER BY effective_at DESC,version DESC LIMIT 1`).bind(nowIso()).first()
+        WHERE scope='GLOBAL' AND effective_at<=? ORDER BY version DESC LIMIT 1`).bind(nowIso()).first()
     : null;
   const distributionMode = scope==='GLOBAL' ? mode : (latestGlobal?.distribution_mode || 'PROBABILITY');
   const finalBatchSize = scope==='GLOBAL' ? batchSize : (Number(latestGlobal?.batch_size)||100);
