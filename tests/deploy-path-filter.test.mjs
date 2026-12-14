@@ -37,5 +37,6 @@ test('empty change list does not trigger deployment', () => {
 });
 
 test('normalizes leading relative prefixes and Windows path separators', () => {
-  assert.equal(hasRuntimeChanges(['.\\\\docs\\\\gate0\\\\decision.md', '.\\\\tests\\\\qa.test.mjs']), false);
+  const slash = String.fromCharCode(92);
+  assert.equal(hasRuntimeChanges([`.${slash}docs${slash}gate0${slash}decision.md`, `.${slash}tests${slash}qa.test.mjs`]), false);
 });
