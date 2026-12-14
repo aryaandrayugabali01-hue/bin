@@ -1,7 +1,7 @@
 name: Biner CI
 on:
   push:
-    branches: [main]
+    branches: [main, fix/gate0-release-path-gate-20261214]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -28,7 +28,7 @@ jobs:
         run: |
           if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
             runtime_changed=true
-          elif [[ "${{ github.event_name }}" == "push" && "${{ github.ref }}" == "refs/heads/main" ]]; then
+          elif [[ "${{ github.event_name }}" == "push" ]]; then
             base="${{ github.event.before }}"
             if [[ -z "$base" || "$base" =~ ^0+$ ]]; then
               runtime_changed=true
