@@ -4594,6 +4594,7 @@ async function adminView(){
   const users=(userResponse.users||[]).filter(function(user){return user.role==='user';});
   const logs=(auditResponse.logs||[]).slice(0,30);
   const policies=policyResponse.policies||[];
+  const policyAudit=policyResponse.audit||[];
   const globalPolicy=policyResponse.global||null;
   const activeUsers=users.filter(function(user){return user.status==='ACTIVE';}).length;
   const userRows=users.map(function(user){
@@ -4613,9 +4614,16 @@ async function adminView(){
     const target=item.scope==='PER_USER'?(item.targetName||item.userId||'-'):'Semua anggota';
     return '<tr><td>'+esc(item.scope)+'</td><td>'+esc(target)+'</td><td>'+esc(item.winrate)+'</td><td>v'+esc(item.version)+'</td><td>'+esc(item.mode||'-')+(item.mode==='BATCH_QUOTA'?' · '+esc(item.batchSize):'')+'</td><td><span class="tag '+(status==='AKTIF'?'success':status==='PAUSED'?'warning':'')+'">'+status+'</span></td><td>'+esc(timeLabel(item.effectiveAt))+'</td><td>'+esc(item.actorName||item.actorId||'-')+'</td><td>'+esc(item.reason||'-')+'</td></tr>';
   }).join('')||'<tr><td colspan="9" class="empty">Belum ada versi policy.</td></tr>';
-  const policyAuditRows=policies.map(function(item){
-    const target=item.scope==='PER_USER'?(item.targetName||item.userId||'-'):'Semua anggota';
-    return '<tr><td>'+esc(timeLabel(item.createdAt))+'</td><td>'+esc(item.actorName||item.actorId||'-')+'</td><td><b>'+esc(item.scope==='GLOBAL'?(item.paused?'Kebijakan Pause Global':!item.active?'Nonaktif Global':'Global policy'):!item.active?'Nonaktif Per User':'Per User override')+'</b><small>'+esc(target)+'</small></td><td>v'+esc(item.version)+' · '+esc(item.winrate)+'</td><td>'+esc(item.reason||'-')+'</td></tr>';
+  const policyAuditRows=policyAudit.map(function(item){
+    let meta={};
+    try{meta=JSON.parse(item.metadata||'{}')}catch{}
+    const before=meta.previous||{};
+    const after=meta.next||{};
+    const target=meta.scope==='PER_USER'?(meta.targetUserId||'-'):'Semua anggota';
+    const rate=Number(after.winrateBp||0)/100;
+    const rateLabel=after.winrateBp===undefined?'-':rate.toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';
+    const transition=(before.version?'v'+before.version+' → ':'')+'v'+String(after.version||'-');
+    return '<tr><td>'+esc(timeLabel(item.createdAt))+'</td><td>'+esc(item.actorName||item.actorEmail||item.actorId||'-')+'</td><td><b>'+esc(item.action||'-')+'</b><small>'+esc(meta.scope||'-')+' · '+esc(target)+'</small></td><td>'+esc(transition)+' · '+esc(rateLabel)+'</td><td>'+esc(meta.reason||'-')+'</td></tr>';
   }).join('')||'<tr><td colspan="5" class="empty">Belum ada audit policy.</td></tr>';
   const activeUserOptions=users.filter(function(item){return item.status==='ACTIVE';}).map(function(item){
     return '<option value="'+esc(item.id)+'">'+esc(item.display_name||'Anggota')+' · '+esc(item.phone||item.id)+'</option>';
