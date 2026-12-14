@@ -3,7 +3,7 @@
 **Snapshot date:** 14 December 2026  
 **Scope:** Review branch `work/koin-ledger-core-20261214` / PR #58  
 **Purpose:** Distinguish API routes present in the Worker from frontend consumers that actually call them.  
-**Evidence:** `src/index.js` SHA `6dcfb8d5712c19883db989dee958d866d2926ecd`; `src/ui.js` SHA `dc69e29f8083c7c2d5adf52772b6a95345bf16dc`. The hashes identify the source snapshot inspected for this inventory.
+**Evidence:** `src/index.js` SHA `6dcfb8d5712c19883db989dee958d866d2926ecd`; `src/ui.js` SHA `73d7b54057787a828b171f0c7e12116ddbd47122`. The hashes identify the source snapshot inspected for this inventory.
 
 > This is a source-level inventory of the review branch. It is not a live HTTP probe and does not prove that every page or control is reachable in an authenticated browser session. Current public HTTP probes from the execution environment were unavailable.
 
@@ -44,11 +44,11 @@ The public shell and legal page components are split between `src/public-shell.j
 | `POST /api/notifications` | Marks notification(s) read | `src/index.js:623+`; notification click/read-all handlers |
 | `GET /api/koin/account` | Loads Member available/reserved Koin balance | `src/index.js:639-647`; `src/ui.js:3632` |
 | `GET /api/koin/ledger?limit=30` | Loads Member Koin ledger history | `src/index.js:648-657`; `src/ui.js:3632` |
-| `POST /api/koin/rounds` | Accepts a server-side Koin round, reservation, policy snapshot and idempotency key | `src/index.js:659-680`; **no current Member UI call located** |
-| `GET /api/koin/rounds` | Lists Member rounds and invokes due-round recovery | `src/index.js:681-689`; **no current Member UI call located** |
-| `GET /api/koin/rounds/:uuid` | Reads Member-owned round and invokes recovery | `src/index.js:691-700`; **no current Member UI call located** |
+| `POST /api/koin/rounds` | Accepts a server-side Koin round, reservation, policy snapshot and idempotency key | `src/index.js:659-680`; Member confirmation handler in `src/ui.js` sends the selected asset, direction, amount and duration with a persisted idempotency key |
+| `GET /api/koin/rounds` | Lists Member rounds and invokes due-round recovery | `src/index.js:681-689`; `refresh()` calls `/api/koin/rounds?limit=50`; Ronde and Log views render the resulting server snapshot |
+| `GET /api/koin/rounds/:uuid` | Reads Member-owned round and invokes recovery | `src/index.js:691-700`; no per-round detail UI consumer located yet |
 
-**Critical integration gap:** Member Arena and round views are still preview-only. The start/confirmation control remains disabled, and `src/ui.js` contains no caller for `/api/koin/rounds`. Backend existence and server tests do not mean the Member can start, view, or recover a round through the actual UI. The review branch must remain NOT GO until this integration and authenticated Member acceptance are complete.
+**Member UI integration is now present in the review branch:** Arena confirmation posts to `/api/koin/rounds` with an idempotency key; Member refresh reads `/api/koin/rounds?limit=50`; Ronde and Log views consume the returned round snapshots. The request includes the selected supported asset, NAIK/TURUN direction, 100–50,000 Koin amount, and an approved duration. The single-round detail endpoint has no UI consumer yet. Authenticated end-to-end browser/device acceptance is still **belum diketahui**, so source integration is not release acceptance.
 
 ### Admin Koin and Winrate
 
@@ -98,7 +98,7 @@ The latest verified branch CI run #853 completed successfully at head `4c3e04c7e
 - `npm run source:pack`: passed.
 - `npm run db:local`: all repository migrations 0001–0023 applied to isolated local D1.
 - `npm run check`: passed.
-- `npm test`: 323 passed, 0 failed.
+- `npm test`: the latest verified pre-input-boundary run #862 passed 322 tests, 0 failed. A follow-up run is required after the additional nominal-boundary assertion.
 - Production deploy job: skipped; PR is draft and branch is not main.
 
 Relevant regression files include `tests/auth-runtime.test.mjs`, `tests/auth-registration-regression.test.mjs`, `tests/google-auth.test.mjs`, `tests/role-isolation.test.mjs`, `tests/public-landing-regression.test.mjs`, `tests/member-koin-ui.test.mjs`, `tests/koin-round-api.test.mjs`, `tests/koin-round-engine.test.mjs`, `tests/koin-schema.test.mjs`, `tests/koin-service.test.mjs`, `tests/admin-winrate-api.test.mjs`, `tests/winrate-service.test.mjs`, and `tests/legacy-decommission.test.mjs`.
@@ -107,4 +107,4 @@ Source tests and CI do not replace an authenticated Android/browser acceptance s
 
 ## 5. Gate 0 conclusion
 
-**NOT GO.** The route map is now documented, but Member round API integration, authenticated Member/Admin browser validation, source-level reachability cleanup, public live smoke evidence, and backup download/import/restore rehearsal remain outstanding. Production D1 remains at 22 migrations through 0022; no Koin schema has been applied remotely.
+**NOT GO.** Member round API integration is present in the branch, but authenticated Member/Admin browser validation, source-level reachability cleanup, current public live smoke evidence, backup download/import/restore rehearsal, and explicit approval of unresolved BATCH_QUOTA/provisioning boundaries remain outstanding. Production D1 remains at 22 migrations through 0022; no Koin schema has been applied remotely.
