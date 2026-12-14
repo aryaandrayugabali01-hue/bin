@@ -5,6 +5,8 @@ Repository: `aryaandrayugabali01-hue/bin`
 Branch: `chore/v11-css-system-cleanup`  
 Acuan: `BINER_ACUAN_IMPLEMENTASI_v1.1`
 
+> **Historical audit snapshot, 10 December 2026.** The findings below describe the `chore/v11-css-system-cleanup` branch and the pre-13-Dec Member UI/runtime. It is retained as historical CSS cleanup evidence, not the current product specification or production status. For current runtime and product rules use `README.md`, `docs/BINER_EXECUTION_STATE.md`, and `docs/API_CONSUMER_INVENTORY.md`.
+
 ## Hasil audit
 
 | Pemeriksaan | Sebelum | Sesudah |
