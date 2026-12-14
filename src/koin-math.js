@@ -51,19 +51,6 @@ export function formatKoinCents(value) {
 }
 
 /**
- * Convert an IDR-denominated asset reference price to whole Koin.
- * This is a backend reference-price transform, not a redemption/exchange rate.
- */
-export function assetIdrPriceToWholeKoin(value) {
-  const { whole, fraction } = parseUnsignedDecimal(value, 'Harga referensi aset');
-  const scale = 10n ** BigInt(fraction.length);
-  const numerator = whole * scale + BigInt(fraction || '0');
-  const denominator = 100n * scale;
-  const koin = (numerator + denominator - 1n) / denominator;
-  return toSafeNumber(koin, 'Harga referensi aset dalam Koin');
-}
-
-/**
  * Compute the approved game settlement using integer hundredths only.
  * payoutFactor is one of the exact two-decimal strings from 0.89 to 0.95.
  */
