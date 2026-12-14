@@ -169,19 +169,18 @@ export async function adminProvisionKoin({
       ledgerId,targetId,actor.id,
       amountCents,availableBefore,availableAfter,
       reservedBefore,reservedBefore,
-      key,key,auditReason,JSON.stringify({ requestId: requestId || key, targetUserId: targetId })
+      key,key,auditReason,JSON.stringify({ requestId: requestId || key, targetUserId: targetId }),now
     ),
     db.prepare(`
       INSERT INTO koin_audit_events(
         id,actor_id,actor_role,action,entity_type,entity_id,target_user_id,
-        reason,before_json,after_json,request_id
-      ) VALUES (?,?,'admin','KOIN_ADMIN_PROVISION','KOIN_ACCOUNT',?,?,?,
-        ?,?,?)
+        reason,before_json,after_json,request_id,created_at
+      ) VALUES (?,?,'admin','KOIN_ADMIN_PROVISION','KOIN_ACCOUNT',?,?,?,?,?,?,?)
     `).bind(
       auditId,actor.id,targetId,targetId,auditReason,
       JSON.stringify({ availableCents: availableBefore, reservedCents: reservedBefore }),
       JSON.stringify({ availableCents: availableAfter, reservedCents: reservedBefore, amountCents }),
-      key
+      key,now
     ),
     db.prepare(`
       UPDATE koin_idempotency_requests
