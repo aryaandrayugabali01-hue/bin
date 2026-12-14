@@ -162,9 +162,9 @@ export async function adminProvisionKoin({
         available_delta_cents,reserved_delta_cents,
         available_before_cents,available_after_cents,
         reserved_before_cents,reserved_after_cents,
-        reference_type,reference_id,idempotency_key,reason,metadata_json
+        reference_type,reference_id,idempotency_key,reason,metadata_json,created_at
       ) VALUES (?,?,?,'admin','ADMIN_PROVISION_CREDIT',?,0,?,?,?,?,
-        'ADMIN_PROVISION',?,?,?,?)
+        'ADMIN_PROVISION',?,?,?,?,?)
     `).bind(
       ledgerId,targetId,actor.id,
       amountCents,availableBefore,availableAfter,
@@ -218,10 +218,12 @@ export async function getKoinAccount(db, userId) {
 
   const available = safeStoredCents(row.available_cents, 'Saldo tersedia');
   const reserved = safeStoredCents(row.reserved_cents, 'Saldo terkunci');
+  const total = available + reserved;
+  if (!Number.isSafeInteger(total)) throw new KoinServiceError('Total saldo berada di luar rentang integer aman.', 503, 'KOIN_BALANCE_INVALID');
   return {
     available: formatKoinCents(available),
     reserved: formatKoinCents(reserved),
-    total: formatKoinCents(available + reserved),
+    total: formatKoinCents(total),
     updatedAt: row.updated_at || null
   };
 }
