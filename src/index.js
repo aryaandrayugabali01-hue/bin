@@ -327,6 +327,22 @@ function constantTimeEqual(left, right) {
   for (let i = 0; i < size; i++) mismatch |= (a[i] || 0) ^ (b[i] || 0);
   return mismatch === 0;
 }
+function isValidBootstrapKeyFormat(value) {
+  // Require a 256-bit hexadecimal secret; this format check cannot prove entropy.
+  if (typeof value !== 'string' || !/^[a-f0-9]{64}$/i.test(value)) return false;
+  const bytes = (value.match(/../g) || []).map(pair => Number.parseInt(pair, 16));
+  if (bytes.length !== 32 || new Set(bytes).size < 24) return false;
+  const deltaCounts = new Map();
+  for (let index = 1; index < bytes.length; index += 1) {
+    const delta = (bytes[index] - bytes[index - 1] + 256) % 256;
+    deltaCounts.set(delta, (deltaCounts.get(delta) || 0) + 1);
+  }
+  if (Math.max(...deltaCounts.values()) >= 23) return false;
+  for (let blockSize = 1; blockSize <= 16; blockSize += 1) {
+    if (bytes.every((byte, index) => byte === bytes[index % blockSize])) return false;
+  }
+  return true;
+}
 function ownerSingletonConflict() {
   return Object.assign(new Error('Konfigurasi Owner tidak konsisten. Pastikan hanya satu akun Owner aktif dan owner_guard menunjuk akun yang sama.'), {
     status: 409,
@@ -464,6 +480,50 @@ async function rateLimitAuth(env, key, success) {
 async function authBlocked(env, key) {
   const row = await env.DB.prepare('SELECT blocked_until FROM auth_attempts WHERE key=?').bind(key).first();
   return Number(row?.blocked_until || 0) > Math.floor(Date.now() / 1000);
+}
+async function admitDualRateLimitAttempt(env, keys) {
+  if (!Array.isArray(keys) || keys.length < 1 ||
+      keys.some(key => typeof key !== 'string' || !key) ||
+      new Set(keys).size !== keys.length) {
+    throw new Error('Rate limit requires at least one distinct key.');
+  }
+  const now = Math.floor(Date.now() / 1000);
+  const insertSources = keys.map(() => 'SELECT ? AS key').join(' UNION ALL ');
+  const keyPlaceholders = keys.map(() => '?').join(',');
+  const result = await env.DB.prepare(`
+    INSERT INTO auth_attempts(key,attempts,window_started_at,blocked_until)
+    SELECT key,1,?,0 FROM (${insertSources})
+    WHERE NOT EXISTS (
+      SELECT 1 FROM auth_attempts
+      WHERE key IN (${keyPlaceholders})
+        AND (
+          blocked_until > ?
+          OR (window_started_at >= ? - 900 AND attempts >= 8)
+        )
+    )
+    ON CONFLICT(key) DO UPDATE SET
+      attempts=CASE
+        WHEN excluded.window_started_at-auth_attempts.window_started_at > 900 THEN 1
+        ELSE auth_attempts.attempts+1
+      END,
+      window_started_at=CASE
+        WHEN excluded.window_started_at-auth_attempts.window_started_at > 900 THEN excluded.window_started_at
+        ELSE auth_attempts.window_started_at
+      END,
+      blocked_until=CASE
+        WHEN excluded.window_started_at-auth_attempts.window_started_at > 900 THEN 0
+        WHEN auth_attempts.attempts+1 >= 8 THEN excluded.window_started_at+900
+        ELSE auth_attempts.blocked_until
+      END
+    WHERE auth_attempts.blocked_until <= excluded.window_started_at
+      AND (
+        excluded.window_started_at-auth_attempts.window_started_at > 900
+        OR auth_attempts.attempts < 8
+      )
+    RETURNING key,attempts,blocked_until
+  `).bind(now, ...keys, ...keys, now, now).all();
+  const admitted = new Set((result.results || []).map(row => row.key));
+  return keys.every(key => admitted.has(key));
 }
 
 const DIPAY_BASE_URL = 'https://www.dipayuk.com/api';
@@ -700,15 +760,25 @@ if (path === '/api/auth/logout' && method === 'POST') {
     if (!['user', 'owner'].includes(user.role)) {
       return fail('Hanya akun Member yang dapat menginisialisasi Owner.', 403, 'OWNER_BOOTSTRAP_ROLE_FORBIDDEN');
     }
+    if (!isValidBootstrapKeyFormat(env.BINER_BOOTSTRAP_KEY)) {
+      return fail('Kunci bootstrap Owner belum memenuhi format keamanan 256-bit. Konfigurasikan 32 byte acak dalam 64 karakter hexadecimal.', 503, 'BOOTSTRAP_KEY_CONFIGURATION_INVALID');
+    }
+    const bootstrapIp = request.headers.get('CF-Connecting-IP') || 'unknown';
+    const bootstrapLimiterKeys = [
+      ('owner-bootstrap:ip:' + bootstrapIp).slice(0, 220),
+      ('owner-bootstrap:user:' + user.id).slice(0, 220)
+    ];
+    if (!(await admitDualRateLimitAttempt(env, bootstrapLimiterKeys))) {
+      return fail('Terlalu banyak percobaan bootstrap Owner. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
+    }
     const body = await readJson(request);
     const supplied = String(body.bootstrapKey || '');
-    const bootstrapLimiterKey = ('owner-bootstrap:' + user.id + ':' + (request.headers.get('CF-Connecting-IP') || 'unknown')).slice(0, 220);
-    if (await authBlocked(env, bootstrapLimiterKey)) {
-      return fail('Terlalu banyak percobaan bootstrap. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
+    if (!constantTimeEqual(supplied, env.BINER_BOOTSTRAP_KEY)) {
+      return fail('Kode bootstrap tidak valid.', 403, 'INVALID_BOOTSTRAP_KEY');
     }
-    const bootstrapKeyValid = Boolean(env.BINER_BOOTSTRAP_KEY && supplied.length >= 32 && constantTimeEqual(supplied, env.BINER_BOOTSTRAP_KEY));
-    await rateLimitAuth(env, bootstrapLimiterKey, bootstrapKeyValid);
-    if (!bootstrapKeyValid) return fail('Kode bootstrap tidak valid.', 403, 'INVALID_BOOTSTRAP_KEY');
+    for (const limiterKey of bootstrapLimiterKeys) {
+      await env.DB.prepare('DELETE FROM auth_attempts WHERE key=?').bind(limiterKey).run();
+    }
 
     const ownersResult = await env.DB.prepare("SELECT id FROM users WHERE role='owner' ORDER BY created_at ASC LIMIT 2").all();
     const owners = ownersResult.results || [];
