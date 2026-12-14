@@ -4,6 +4,7 @@ import { getLiveMarketSnapshot } from './market-data.js';
 import { STATIC_ASSETS_CORE } from './static-assets-core.js';
 import { STATIC_ASSETS_EXTRA } from './static-assets-extra.js';
 import { STATIC_ASSETS_BRAND } from './static-assets-brand.js';
+import { normalizePolicyInput, resolveEffectiveWinratePolicy, stableJson } from './admin-winrate.js';
 
 const INVITE_CODE_WHITELIST = Object.freeze(['ibiner', 'binerlive']);
 const SESSION_SECONDS = 60 * 60 * 24 * 7;
@@ -578,6 +579,12 @@ if (path === '/api/auth/logout' && method === 'POST') {
   const user = await requireUser(request, env, sessionName);
 
 
+  if (path === '/api/koin/policy' && method === 'GET') {
+    requireRole(user, ['user']);
+    const policy = await resolveEffectiveWinratePolicy(env.DB, user.id);
+    return json({ ok: true, policy });
+  }
+
   if (path === '/api/profile' && method === 'PATCH') {
     const body = await readJson(request);
     const name = String(body.name || '').trim().slice(0, 70);
@@ -647,6 +654,79 @@ if (path === '/api/auth/logout' && method === 'POST') {
   if (path.startsWith('/api/admin/') || path.startsWith('/api/owner/')) {
     requireRole(user, path.startsWith('/api/admin/') ? ['admin'] : ['owner']);
     
+  if (path === '/api/admin/winrate' && method === 'GET') {
+    requireRole(user, ['admin']);
+    const [globalHistory, perUserLatest, auditRows] = await Promise.all([
+      env.DB.prepare("SELECT p.*,u.display_name AS actor_name FROM admin_winrate_policies p LEFT JOIN users u ON u.id=p.created_by WHERE p.scope='GLOBAL' ORDER BY p.version DESC LIMIT 100").all(),
+      env.DB.prepare("SELECT p.*,u.display_name AS target_name,u.phone AS target_phone,a.display_name AS actor_name FROM admin_winrate_policies p JOIN users u ON u.id=p.target_user_id LEFT JOIN users a ON a.id=p.created_by WHERE p.scope='PER_USER' AND p.version=(SELECT MAX(px.version) FROM admin_winrate_policies px WHERE px.scope='PER_USER' AND px.target_user_id=p.target_user_id) ORDER BY p.created_at DESC LIMIT 200").all(),
+      env.DB.prepare("SELECT a.*,actor.display_name AS actor_name,target.display_name AS target_name FROM admin_winrate_policy_audit a LEFT JOIN users actor ON actor.id=a.actor_user_id LEFT JOIN users target ON target.id=a.target_user_id ORDER BY a.created_at DESC LIMIT 100").all()
+    ]);
+    return json({ ok: true, globalHistory: globalHistory.results || [], perUser: perUserLatest.results || [], audit: auditRows.results || [] });
+  }
+  if (path === '/api/admin/winrate' && method === 'POST') {
+    requireRole(user, ['admin']);
+    const requestId = String(request.headers.get('Idempotency-Key') || '').trim();
+    if (!/^[A-Za-z0-9._:-]{16,128}$/.test(requestId)) return fail('Idempotency-Key wajib 16–128 karakter.', 400, 'INVALID_IDEMPOTENCY_KEY');
+    const body = await readJson(request);
+    const requestHash = await digest(stableJson(body));
+    const replay = await env.DB.prepare('SELECT id,request_hash,scope,target_user_id,version,target_winrate_bps,distribution_mode,batch_size,is_active,is_paused,effective_at,effective_until,reason,created_at FROM admin_winrate_policies WHERE request_id=? LIMIT 1').bind(requestId).first();
+    if (replay) {
+      if (replay.request_hash !== requestHash) return fail('Idempotency-Key sudah digunakan untuk policy yang berbeda.', 409, 'IDEMPOTENCY_KEY_REUSED');
+      return json({ ok: true, replayed: true, policy: replay, requestId });
+    }
+    const input = normalizePolicyInput(body, new Date().toISOString());
+    if (input.scope === 'PER_USER') {
+      const target = await env.DB.prepare("SELECT id FROM users WHERE id=? AND role='user' AND status='ACTIVE' LIMIT 1").bind(input.targetUserId).first();
+      if (!target) return fail('Anggota target tidak ditemukan atau tidak aktif.', 404, 'POLICY_TARGET_NOT_FOUND');
+    }
+    const previous = await env.DB.prepare("SELECT * FROM admin_winrate_policies WHERE scope=? AND ((target_user_id IS NULL AND ? IS NULL) OR target_user_id=?) ORDER BY version DESC LIMIT 1").bind(input.scope, input.targetUserId, input.targetUserId).first();
+    const versionRow = await env.DB.prepare("SELECT COALESCE(MAX(version),0)+1 AS next_version FROM admin_winrate_policies WHERE scope=? AND ((target_user_id IS NULL AND ? IS NULL) OR target_user_id=?)").bind(input.scope, input.targetUserId, input.targetUserId).first();
+    const version = Number(versionRow?.next_version || 1);
+    const now = new Date().toISOString();
+    const policyId = uuid();
+    const after = {
+      id: policyId, scope: input.scope, targetUserId: input.targetUserId, version,
+      targetWinrate: input.targetWinrateBps / 100, targetWinrateBps: input.targetWinrateBps,
+      distributionMode: input.distributionMode, batchSize: input.batchSize,
+      status: input.status, isActive: input.isActive, isPaused: input.isPaused,
+      effectiveAt: input.effectiveAt, effectiveUntil: input.effectiveUntil,
+      reason: input.reason, createdBy: user.id, createdRole: user.role, requestId, createdAt: now
+    };
+    const before = previous ? {
+      id: previous.id, scope: previous.scope, targetUserId: previous.target_user_id,
+      version: Number(previous.version), targetWinrate: Number(previous.target_winrate_bps) / 100,
+      targetWinrateBps: Number(previous.target_winrate_bps), distributionMode: previous.distribution_mode,
+      batchSize: previous.batch_size, isActive: Number(previous.is_active) === 1,
+      isPaused: Number(previous.is_paused) === 1, effectiveAt: previous.effective_at,
+      effectiveUntil: previous.effective_until, reason: previous.reason
+    } : null;
+    let action = 'POLICY_UPDATED';
+    if (input.scope === 'GLOBAL' && input.isPaused) action = 'POLICY_PAUSED';
+    else if (input.scope === 'GLOBAL' && previous && Number(previous.is_paused) === 1 && input.isActive) action = 'POLICY_RESUMED';
+    else if (!input.isActive) action = 'POLICY_DEACTIVATED';
+    else if (previous && Number(previous.is_active) !== 1) action = 'POLICY_ACTIVATED';
+    else if (input.effectiveAt > now) action = 'POLICY_SCHEDULED';
+    else if (!previous) action = 'POLICY_CREATED';
+    const statements = [
+      env.DB.prepare("INSERT INTO admin_winrate_policies(id,scope,target_user_id,version,target_winrate_bps,distribution_mode,batch_size,is_active,is_paused,effective_at,effective_until,reason,created_by,created_role,request_id,request_hash,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+        .bind(policyId,input.scope,input.targetUserId,version,input.targetWinrateBps,input.distributionMode,input.batchSize,input.isActive?1:0,input.isPaused?1:0,input.effectiveAt,input.effectiveUntil,input.reason,user.id,user.role,requestId,requestHash,now),
+      env.DB.prepare("INSERT INTO admin_winrate_policy_audit(id,policy_id,actor_user_id,actor_role,action,scope,target_user_id,previous_version,new_version,before_json,after_json,reason,effective_at,request_id,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+        .bind(uuid(),policyId,user.id,user.role,action,input.scope,input.targetUserId,previous?Number(previous.version):null,version,before?JSON.stringify(before):null,JSON.stringify(after),input.reason,input.effectiveAt,requestId,now),
+      env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json,created_at) VALUES(?,?,?,?,?,?,?)")
+        .bind(uuid(),user.id,action,'ADMIN_WINRATE_POLICY',policyId,JSON.stringify({actorRole:user.role,scope:input.scope,targetUserId:input.targetUserId,before,after,previousVersion:previous?Number(previous.version):null,newVersion:version,effectiveAt:input.effectiveAt,reason:input.reason,requestId}),now)
+    ];
+    try {
+      const result = await env.DB.batch(statements);
+      if (!(result[0]?.meta?.changes > 0)) throw new Error('Policy version insert did not complete.');
+    } catch (error) {
+      const raced = await env.DB.prepare('SELECT id,request_hash,scope,target_user_id,version,target_winrate_bps,distribution_mode,batch_size,is_active,is_paused,effective_at,effective_until,reason,created_at FROM admin_winrate_policies WHERE request_id=? LIMIT 1').bind(requestId).first();
+      if (raced && raced.request_hash === requestHash) return json({ ok: true, replayed: true, policy: raced, requestId });
+      if (raced && raced.request_hash !== requestHash) return fail('Idempotency-Key sudah digunakan untuk policy yang berbeda.', 409, 'IDEMPOTENCY_KEY_REUSED');
+      throw error;
+    }
+    return json({ ok: true, replayed: false, policy: after, previousVersion: previous ? Number(previous.version) : null }, 201);
+  }
+
   if (path === '/api/admin/users' && method === 'GET') {
       const rows = await env.DB.prepare(`SELECT id,phone,display_name,role,status,created_at,is_verified
         FROM users ORDER BY created_at DESC LIMIT 200`).all();
