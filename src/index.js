@@ -336,7 +336,7 @@ function isValidBootstrapKeyFormat(value) {
     const delta = (bytes[index] - bytes[index - 1] + 256) % 256;
     deltaCounts.set(delta, (deltaCounts.get(delta) || 0) + 1);
   }
-  if (Math.max(...deltaCounts.values()) >= 24) return false;
+  if (Math.max(...deltaCounts.values()) >= 23) return false;
   for (let blockSize = 1; blockSize <= 16; blockSize += 1) {
     if (bytes.every((byte, index) => byte === bytes[index % blockSize])) return false;
   }
