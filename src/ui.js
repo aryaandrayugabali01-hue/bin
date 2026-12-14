@@ -5126,6 +5126,30 @@ if(b.hasAttribute('data-trade-confirm')){
   await refresh();state.page='trade';render();
  }catch(tradeError){state.tradeBusy=false;if(tradeError.code==='TRADE_QUOTE_CHANGED'){state.tradeConfirm=null;state.tradeMarketKey='';await loadTradeMarket(true);toast('Harga berubah. Periksa harga dan margin terbaru, lalu ajukan konfirmasi kembali.');return}render();throw tradeError;}
 }}catch(err){toast(err.message);const app=$('#app');if(!state.user&&app){const notice=app.querySelector('.notice');if(notice){notice.textContent=err.message;notice.style.borderColor='var(--danger)'}}}});
+document.addEventListener('change',e=>{
+ if(e.target.matches('[data-admin-policy-scope]')){
+  const perUser=e.target.value==='PER_USER';
+  const userFields=document.querySelector('[data-admin-policy-user-fields]');
+  const userSelect=document.querySelector('[data-admin-policy-user]');
+  document.querySelectorAll('[data-admin-policy-global-fields]').forEach(function(field){field.hidden=perUser;});
+  const pauseFields=document.querySelector('[data-admin-policy-pause-fields]');
+  if(pauseFields)pauseFields.hidden=perUser;
+  if(userFields)userFields.hidden=!perUser;
+  if(userSelect){userSelect.required=perUser;userSelect.disabled=!perUser;}
+  const batchFields=document.querySelector('[data-admin-policy-batch-fields]');
+  if(batchFields)batchFields.hidden=perUser||document.querySelector('[name="distributionMode"]')?.value!=='BATCH_QUOTA';
+  const batchInput=batchFields?.querySelector('input');
+  if(batchInput)batchInput.required=!perUser&&document.querySelector('[name="distributionMode"]')?.value==='BATCH_QUOTA';
+ }
+ if(e.target.name==='distributionMode'){
+  const global=document.querySelector('[data-admin-policy-scope]')?.value==='GLOBAL';
+  const show=global&&e.target.value==='BATCH_QUOTA';
+  const batchFields=document.querySelector('[data-admin-policy-batch-fields]');
+  if(batchFields)batchFields.hidden=!show;
+  const batchInput=batchFields?.querySelector('input');
+  if(batchInput)batchInput.required=show;
+ }
+});
 document.addEventListener('change',e=>{if(e.target.id==='transaction-filter'){state.txFilter=e.target.value;const host=$('#tx-results');if(host)host.innerHTML=transactionHistoryRows()}if(e.target.id==='symbol'){state.symbol=e.target.value;render()}if(e.target.id==='trade-symbol'){state.symbol=e.target.value;state.tradeMarketKey='';loadTradeMarket(true)}if(e.target.id==='trade-quantity'){state.tradeQuantity=normalizeTradeDecimalInput(e.target.value);e.target.value=state.tradeQuantity;updateTradeOpenButton()}});
 document.addEventListener('change',e=>{if(e.target.matches('[data-profit-filter]'))updateProfitPreview();});
 document.addEventListener('input',e=>{
@@ -5143,7 +5167,28 @@ document.addEventListener('input',e=>{
  if(empty)empty.hidden=visible>0;
 });
 document.addEventListener('input',e=>{if(e.target.id==='exchange-amount'){state.exchangeAmount=e.target.value;const available=Number((state.wallet.find(w=>w.asset===(state.exchangeFrom||'IDR'))||{}).available||0);if(state.exchangeUseAll&&Number(e.target.value)!==available)state.exchangeUseAll=false;updateExchangePreview()}if(e.target.id==='transaction-search'){state.txSearch=e.target.value;const host=$('#tx-results');if(host)host.innerHTML=transactionHistoryRows()}if(e.target.id==='margin-input'){state.margin=e.target.value;const value=$('#trade-estimate');if(value)value.textContent=state.margin}if(e.target.id==='trade-quantity'){state.tradeQuantity=normalizeTradeDecimalInput(e.target.value);e.target.value=state.tradeQuantity;updateTradeOpenButton()}});
-async function pollUserNotifications(){if(!state.user||state.user.role!=='user'||state.portal!=='user')return;const previous=Number(state.notificationsUnread||0);try{const result=await api('/api/notifications');const previousIds=new Set((state.notifications||[]).map(item=>String(item.id)));const nextItems=Array.isArray(result.items)?result.items:[];const newItems=nextItems.filter(item=>!previousIds.has(String(item.id)));state.notifications=nextItems;state.notificationsUnread=Number(result.unreadCount||0);state.notificationsError='';const bell=$('#global-notification-slot'),panel=$('#global-notifications-root');if(bell)bell.innerHTML=notificationBell();if(panel)panel.innerHTML=notificationsPanel();if(state.page==='messages'&&newItems.length){const messageApp=$('#app');if(messageApp)messageApp.innerHTML=messagesView();}if(newItems.length){const message=newItems.length===1?String(newItems[0].title||'Notifikasi baru')+': '+String(newItems[0].body||'Ada aktivitas baru pada akun Anda.'):newItems.length+' notifikasi transaksi/trading baru.';toast(message);}else if(state.notificationsUnread>previous){toast('Ada notifikasi transaksi yang belum dibaca.');}}catch(error){state.notificationsError=error.message||'Notifikasi belum dapat dimuat.';}}document.addEventListener('submit',async e=>{const f=e.target;if(!f.id.endsWith('-form'))return;e.preventDefault();if(f.id==='admin-mou-form')return;if(state.formSubmitBusy)return;state.formSubmitBusy=true;const submitButton=e.submitter||f.querySelector('button[type="submit"],button:not([type])');if(submitButton)submitButton.disabled=true;const data=Object.fromEntries(new FormData(f).entries());const needsIdem=f.id==='withdraw-form'||f.id==='exchange-form'||f.id==='admin-adjust-form'||f.id.startsWith('admin-trade-settle-');const idemKey=needsIdem?idemFor(f.id,data):null;const idemOpt=needsIdem?{idem:true,idemKey:idemKey}:{};try{if(f.id==='control-form'){
+async function pollUserNotifications(){if(!state.user||state.user.role!=='user'||state.portal!=='user')return;const previous=Number(state.notificationsUnread||0);try{const result=await api('/api/notifications');const previousIds=new Set((state.notifications||[]).map(item=>String(item.id)));const nextItems=Array.isArray(result.items)?result.items:[];const newItems=nextItems.filter(item=>!previousIds.has(String(item.id)));state.notifications=nextItems;state.notificationsUnread=Number(result.unreadCount||0);state.notificationsError='';const bell=$('#global-notification-slot'),panel=$('#global-notifications-root');if(bell)bell.innerHTML=notificationBell();if(panel)panel.innerHTML=notificationsPanel();if(state.page==='messages'&&newItems.length){const messageApp=$('#app');if(messageApp)messageApp.innerHTML=messagesView();}if(newItems.length){const message=newItems.length===1?String(newItems[0].title||'Notifikasi baru')+': '+String(newItems[0].body||'Ada aktivitas baru pada akun Anda.'):newItems.length+' notifikasi transaksi/trading baru.';toast(message);}else if(state.notificationsUnread>previous){toast('Ada notifikasi transaksi yang belum dibaca.');}}catch(error){state.notificationsError=error.message||'Notifikasi belum dapat dimuat.';}}document.addEventListener('submit',async e=>{const f=e.target;if(!f.id.endsWith('-form'))return;e.preventDefault();if(f.id==='admin-mou-form')return;if(state.formSubmitBusy)return;state.formSubmitBusy=true;const submitButton=e.submitter||f.querySelector('button[type="submit"],button:not([type])');if(submitButton)submitButton.disabled=true;const data=Object.fromEntries(new FormData(f).entries());const needsIdem=f.id==='withdraw-form'||f.id==='exchange-form'||f.id==='admin-adjust-form'||f.id.startsWith('admin-trade-settle-');const idemKey=needsIdem?idemFor(f.id,data):null;const idemOpt=needsIdem?{idem:true,idemKey:idemKey}:{};try{if(f.id==='admin-winrate-form'){
+  const scope=String(data.scope||'GLOBAL').toUpperCase();
+  const payload={
+    scope,
+    userId:scope==='PER_USER'?String(data.userId||''):null,
+    winrate:Number(data.winrate),
+    active:Boolean(f.querySelector('[name="active"]')?.checked),
+    paused:scope==='GLOBAL'&&Boolean(f.querySelector('[name="paused"]')?.checked),
+    distributionMode:scope==='GLOBAL'?String(data.distributionMode||'PROBABILITY'):undefined,
+    batchSize:scope==='GLOBAL'&&String(data.distributionMode||'PROBABILITY')==='BATCH_QUOTA'?Number(data.batchSize):undefined,
+    effectiveAt:data.effectiveAt?new Date(String(data.effectiveAt)+':00+07:00').toISOString():null,
+    reason:String(data.reason||'').trim()
+  };
+  const key=idemFor('admin-winrate-policy',payload);
+  const saved=await api('/api/admin/koin/policies',{method:'POST',body:payload,idem:true,idemKey:key});
+  clearIdem('admin-winrate-policy');
+  toast('Policy '+scope+' tersimpan sebagai versi v'+String(saved.policy?.version||'baru')+'.');
+  state.page='admin';
+  state.adminTab='winrate';
+  render();
+  return;
+}if(f.id==='control-form'){
   const endpoint=state.portal==='admin'?'/api/admin/login':'/api/owner/login';
   const res=await api(endpoint,{method:'POST',body:data});
   state.user=res.user;state.page=state.portal==='owner'?'owner':'admin';
