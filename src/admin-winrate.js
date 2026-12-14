@@ -96,6 +96,9 @@ export function resolvePolicyRows(globalPolicy, userPolicy, userId, atValue) {
       || !Number.isInteger(effectiveRate) || effectiveRate < 0 || effectiveRate > 10000) return {
     allowed: false, reasonCode: 'POLICY_DATA_INVALID', message: 'Data winrate policy tidak valid.'
   };
+  if (globalPolicy.distribution_mode === 'BATCH_QUOTA' && (!Number.isSafeInteger(Number(globalPolicy.batch_size)) || Number(globalPolicy.batch_size) < 2 || Number(globalPolicy.batch_size) > 100000)) return {
+    allowed: false, reasonCode: 'GLOBAL_BATCH_INVALID', message: 'Ukuran batch Global belum valid.'
+  };
   if (!GLOBAL_MODES.includes(String(globalPolicy.distribution_mode))) return {
     allowed: false, reasonCode: 'GLOBAL_MODE_INVALID', message: 'Mode distribusi Global belum valid.'
   };
@@ -137,15 +140,19 @@ export async function buildRoundPolicySnapshot(db, options) {
     if (String(existing.user_id) !== userId) throw policyError('Snapshot ronde sudah dimiliki akun lain.', 409, 'ROUND_SNAPSHOT_CONFLICT');
     return { snapshot: existing, statement: null, replayed: true };
   }
-  const acceptedAt = new Date(options.acceptedAt || Date.now()).toISOString();
+  const acceptedAt = new Date((options && options.acceptedAt) || Date.now()).toISOString();
   const policy = await resolveEffectiveWinratePolicy(db, userId, acceptedAt);
   if (!policy.allowed) throw policyError(policy.message, 503, policy.reasonCode);
+  const batchId = policy.distribution_mode === 'BATCH_QUOTA' ? String((options && options.batchId) || '').trim() : null;
+  if (policy.distribution_mode === 'BATCH_QUOTA' && (!batchId || batchId.length > 80)) {
+    throw policyError('Batch ID wajib disediakan oleh batch allocator sebelum ronde diterima.', 409, 'BATCH_CONTEXT_REQUIRED');
+  }
   const snapshot = {
     id: crypto.randomUUID(), round_id: roundId, user_id: userId,
     policy_scope: policy.policy_scope, effective_winrate_bps: policy.effective_winrate_bps,
     policy_version: policy.policy_version, global_policy_version: policy.global_policy_version,
     user_policy_version: policy.user_policy_version, distribution_mode: policy.distribution_mode,
-    batch_size: policy.batch_size, batch_id: null, policy_effective_at: policy.policy_effective_at,
+    batch_size: policy.batch_size, batch_id: batchId, policy_effective_at: policy.policy_effective_at,
     effective_at: policy.effective_at, target_user_id: policy.target_user_id,
     global_policy_id: policy.global_policy_id, user_policy_id: policy.user_policy_id,
     policy_snapshot_json: stableJson(policy), created_at: acceptedAt
