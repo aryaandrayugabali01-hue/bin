@@ -3550,7 +3550,7 @@ body.user-portal-active .biner-koin-asset-list{
  margin:0!important;padding:0!important;border-top:1px solid #2a2a2a!important
 }
 body.user-portal-active .biner-koin-asset-card,
-body.user-portal-active .biner-koin-asset-option{
+body.user-portal-active .biner-koin-asset-option:not([hidden]){
  display:flex!important;flex-direction:row!important;align-items:center!important;
  justify-content:space-between!important;gap:12px!important;width:100%!important;
  min-height:62px!important;margin:0!important;padding:10px 0!important;
@@ -3570,6 +3570,7 @@ body.user-portal-active .biner-koin-asset-option em{
  font-size:9px!important;font-style:normal!important;font-weight:400!important
 }
 body.user-portal-active .biner-koin-asset-card em{margin-left:auto!important;text-align:right!important}
+body.user-portal-active .biner-koin-asset-option[hidden]{display:none!important}
 body.user-portal-active .biner-koin-asset-option.is-selected{
  border-left:2px solid #438bf0!important;padding-left:8px!important;background:#080808!important
 }
@@ -3734,7 +3735,7 @@ body.user-portal-active #app button{
  font-family:"Roboto Condensed","Arial Narrow",Roboto,Arial,sans-serif!important
 }
 body.user-portal-active #toast{bottom:18px!important;border:1px solid #383838!important;border-radius:2px!important;background:#080808!important;color:#f2f2f2!important;box-shadow:none!important}
-@media(max-width:360px){
+@media(max-width:359px){
  body.user-portal-active #app,body.user-portal-active .main{padding-left:9px!important;padding-right:9px!important}
  body.user-portal-active .biner-koin-welcome h1{font-size:21px!important}
  body.user-portal-active .biner-koin-balance-top strong{font-size:28px!important}
@@ -4896,6 +4897,8 @@ function memberKoinHelpView(){
   '<section class="biner-koin-panel biner-koin-faq"><div class="biner-koin-panel-head"><div><h2>Pertanyaan Umum</h2><p>Panduan penggunaan Mode Game Koin Internal.</p></div></div><label class="biner-koin-help-search">Cari topik bantuan<input type="search" data-koin-help-search placeholder="Cari topik bantuan..." autocomplete="off"></label><p class="biner-koin-help-empty" data-koin-help-empty hidden>Topik bantuan tidak ditemukan.</p>'+faqs.map(function(item,index){return '<details '+(index===0?'open':'')+'><summary>'+esc(item[0])+'</summary><p>'+esc(item[1])+'</p></details>';}).join('')+'</section></div>';
 }
 function syncMemberTerminalToolbar(active){
+ const themeColor=$('meta[name="theme-color"]');
+ if(themeColor)themeColor.content=active?'#000000':'#071629';
  const brand=$('.nx-global-brand');
  if(!brand)return;
  let title=brand.querySelector('.nx-terminal-context-title');
