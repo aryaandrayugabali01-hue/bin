@@ -30,16 +30,20 @@ test('Round creation uses the server market snapshot only as a reference and kee
   assert.ok(route.includes('marketSnapshot'));
 
   assert.match(engine, /outcome_draw_basis_points/);
-  assert.match(engine, /market_reference_json/);
-  assert.match(engine, /const reference = marketReference\\(marketSnapshot, symbol, nowMs\\);/);
-  assert.match(engine, /const plannedOutcome = draw\\.value < policy\\.targetWinratePercent \\* 100 \\? 'MENANG' : 'KALAH';/);
+  assert.ok(engine.includes('market_reference_json'));
+  assert.ok(engine.includes('const reference = marketReference(marketSnapshot, symbol, nowMs);'));
+  assert.ok(engine.includes("const plannedOutcome = draw.value < policy.targetWinratePercent * 100 ? 'MENANG' : 'KALAH';"));
 
   const drawStart = engine.indexOf('const draw = randomInteger(10000, cryptoApi);');
   const snapshotStart = engine.indexOf('const ticketContext =', drawStart);
   assert.ok(drawStart >= 0 && snapshotStart > drawStart);
   const outcomeSelection = engine.slice(drawStart, snapshotStart);
   assert.doesNotMatch(outcomeSelection, /marketSnapshot|marketReference/);
-  assert.match(engine, /const roundParams = \\[[\\s\\S]*?plannedOutcome/);
+
+  const paramsStart = engine.indexOf('const roundParams = [');
+  const paramsEnd = engine.indexOf('];', paramsStart);
+  assert.ok(paramsStart >= 0 && paramsEnd > paramsStart);
+  assert.ok(engine.slice(paramsStart, paramsEnd).includes('plannedOutcome'));
 });
 
 test('Round status routes are scoped to the authenticated Member and invoke due-round recovery', () => {
