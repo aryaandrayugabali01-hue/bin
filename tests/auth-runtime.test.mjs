@@ -20,6 +20,7 @@ class FakeD1 {
     this.wallets = [];
     this.ledger = [];
     this.sessions = [];
+    this.ownerGuard = null;
     this.audit = [];
     this.authAttempts = new Map();
   }
@@ -68,6 +69,7 @@ class FakeD1 {
       if (!session) return null;
       const user = this.users.find(row => row.id === session.user_id);
       if (!user || user.status !== 'ACTIVE') return null;
+      if (user.role === 'owner' && (!sql.includes('owner_guard') || this.ownerGuard?.owner_user_id !== user.id)) return null;
       return {
         id: user.id, email: user.phone || user.display_name, phone: user.phone,
         display_name: user.display_name, role: user.role, status: user.status,
@@ -232,6 +234,40 @@ test('registration no longer requires invitation codes and ignores legacy invite
   assert.equal(DB.users.length, 2);
 });
  
+test('Owner sessions are accepted only for the singleton owner_guard account', async () => {
+  const DB = new FakeD1();
+  const token = 'owner-guard-token';
+  const now = new Date().toISOString();
+  DB.users.push({
+    id:'owner-guard-user', email:'owner@example.invalid', phone:null,
+    display_name:'QA Owner', role:'owner', status:'ACTIVE',
+    created_at:now, password_hash:'control-secret-only'
+  });
+  DB.sessions.push({
+    token_hash:createHash('sha256').update(token).digest('base64'),
+    user_id:'owner-guard-user',
+    expires_at:new Date(Date.now() + 60_000).toISOString()
+  });
+  const env = { DB };
+  const ownerSessionRequest = () => app.fetch(
+    request('/api/owner/login', undefined, { Cookie:'biner_owner_session=' + token }),
+    env,
+    {}
+  );
+
+  const missingGuard = await ownerSessionRequest();
+  assert.equal(missingGuard.status, 401, 'an Owner row without singleton guard must not authenticate');
+
+  DB.ownerGuard = { owner_user_id:'different-owner' };
+  const mismatchedGuard = await ownerSessionRequest();
+  assert.equal(mismatchedGuard.status, 401, 'an Owner session must not authenticate when the guard points elsewhere');
+
+  DB.ownerGuard = { owner_user_id:'owner-guard-user' };
+  const guardedOwner = await ownerSessionRequest();
+  assert.equal(guardedOwner.status, 200);
+  assert.equal((await guardedOwner.json()).user.role, 'owner');
+});
+
 test('Admin and Owner credentials establish separate role-validated sessions', async () => {
   const DB = new FakeD1();
   const env = {
