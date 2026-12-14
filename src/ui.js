@@ -3654,12 +3654,6 @@ body.user-portal-active .biner-log-v11-detail-row:last-of-type{border-bottom:0}
 body.user-portal-active .biner-log-v11-detail-row span{color:#8ca8b4;font-size:9px}
 body.user-portal-active .biner-log-v11-detail-row b{color:#eaf4f7;font-size:10px;font-variant-numeric:tabular-nums;text-align:right}
 body.user-portal-active .biner-log-v11-topup-status{margin-top:8px;padding:8px;border:1px solid rgba(246,168,82,.22);border-radius:8px;background:rgba(246,168,82,.05);color:#e6b979;font-size:9px}
-@media(max-width:360px){
- body.user-portal-active .biner-log-v11-summary article{padding:9px}
- body.user-portal-active .biner-log-v11-summary strong{font-size:17px}
- body.user-portal-active .biner-log-v11-date{gap:5px}
- body.user-portal-active .biner-log-v11-date input{font-size:9px}
-}
 </style></head>
 <body>
 <div id="nx-boot-splash" class="nx-boot-splash" role="status" aria-label="Memuat Biner">
@@ -4804,7 +4798,7 @@ function memberKoinRoundDetailView(){
  const fields=[['Tanggal','—'],['Waktu','—'],['Simbol','—'],['Arah','—'],['Durasi','—'],['Nominal','—'],['Pengali','—'],['Hasil','—'],['Saldo sebelum','—'],['Saldo setelah','—'],['Status','Belum tersedia']];
  return '<div class="biner-koin-page biner-log-v11-detail">'+memberKoinHeader('LOG / DETAIL PERMAINAN','Detail Permainan','Rincian satu ronde dari riwayat akun.')+
   '<section class="biner-log-v11-detail-card"><div class="biner-log-v11-detail-title"><b>Detail Permainan</b><span>BELUM TERSEDIA</span></div>'+fields.map(function(item){return '<div class="biner-log-v11-detail-row"><span>'+item[0]+'</span><b>'+item[1]+'</b></div>';}).join('')+'</section>'+
-  '<p class="biner-log-v11-note">Detail akan terisi dari catatan ronde yang tersimpan secara otoritatif. Tidak ada data contoh yang digunakan.</p></div>';
+  '<p class="biner-log-v11-note">Detail akan terisi dari catatan ronde yang tersimpan secara otoritatif. Semua kolom menunggu data otoritatif.</p></div>';
 }
 function memberKoinTopUpDetailView(){
  const fields=[['Tanggal','—'],['Waktu','—'],['Jumlah Koin','—'],['Status','Belum tersedia'],['Referensi transaksi','—']];
