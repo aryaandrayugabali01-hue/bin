@@ -4,6 +4,7 @@ import { getLiveMarketSnapshot } from './market-data.js';
 import { adminProvisionKoin, getKoinAccount, KoinServiceError, listKoinLedger } from './koin-service.js';
 import { formatKoinCents } from './koin-math.js';
 import { getEffectiveWinratePolicy, getWinratePolicies, setGlobalWinratePolicy, setPerUserWinratePolicy, WinratePolicyError } from './winrate-service.js';
+import { createKoinRound, getKoinRound, KoinRoundError, listKoinRounds } from './round-engine.js';
 import { STATIC_ASSETS_CORE } from './static-assets-core.js';
 import { STATIC_ASSETS_EXTRA } from './static-assets-extra.js';
 import { STATIC_ASSETS_BRAND } from './static-assets-brand.js';
@@ -651,6 +652,49 @@ if (path === '/api/auth/logout' && method === 'POST') {
       return json({ ok: true, items: await listKoinLedger(env.DB, user.id, rawLimit) });
     } catch (error) {
       if (error instanceof KoinServiceError) return fail(error.message, error.status, error.code);
+      throw error;
+    }
+  }
+
+  if (path === '/api/koin/rounds' && method === 'POST') {
+    requireRole(user, ['user']);
+    try {
+      const body = await readJson(request);
+      let marketSnapshot = null;
+      try { marketSnapshot = await marketData(); } catch {}
+      const result = await createKoinRound({
+        db: env.DB,
+        actor: user,
+        assetSymbol: body.assetSymbol,
+        direction: body.direction,
+        amount: body.amount,
+        durationSeconds: body.durationSeconds,
+        idempotencyKey: request.headers.get('Idempotency-Key'),
+        marketSnapshot
+      });
+      return json(result.body, result.status);
+    } catch (error) {
+      if (error instanceof KoinRoundError) return fail(error.message, error.status, error.code);
+      throw error;
+    }
+  }
+  if (path === '/api/koin/rounds' && method === 'GET') {
+    requireRole(user, ['user']);
+    try {
+      const limit = Number(new URL(request.url).searchParams.get('limit') || 30);
+      return json({ ok:true, ...(await listKoinRounds({ db:env.DB,userId:user.id,limit })) });
+    } catch (error) {
+      if (error instanceof KoinRoundError) return fail(error.message, error.status, error.code);
+      throw error;
+    }
+  }
+  const roundPath = path.match(/^\\/api\\/koin\\/rounds\\/([0-9a-f-]{36})$/i);
+  if (roundPath && method === 'GET') {
+    requireRole(user, ['user']);
+    try {
+      return json({ ok:true, round:await getKoinRound({ db:env.DB,userId:user.id,roundId:roundPath[1] }) });
+    } catch (error) {
+      if (error instanceof KoinRoundError) return fail(error.message, error.status, error.code);
       throw error;
     }
   }
