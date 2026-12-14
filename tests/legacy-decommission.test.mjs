@@ -83,8 +83,8 @@ test('Koin configuration stays preview-only with zero initial allocation',async(
   const response=await app.fetch(new Request('https://biner.my.id/api/config'),{DB},{});
   assert.equal(response.status,200);
   const body=await response.json();
-  assert.equal(body.mode,'KOIN_PREVIEW');
-  assert.equal(body.koin.engine,'NOT_CONFIGURED');
+  assert.equal(body.mode,'KOIN_MIGRATION_PENDING');
+  assert.equal(body.koin.engine,'MIGRATION_PENDING');
   assert.equal(body.koin.initialProvisioning,0);
   assert.equal(body.koin.provisioning,'ADMIN_MANUAL');
   assert.equal(body.koin.minimumPerRound,100);
@@ -92,7 +92,7 @@ test('Koin configuration stays preview-only with zero initial allocation',async(
   assert.deepEqual(body.rounds.durationsSeconds,[15,30,45,60,300]);
   assert.equal(body.rounds.enabled,false);
   assert.equal(body.adminWinrate.global,'NOT_CONFIGURED');
-  assert.equal(body.adminWinrate.perUser,'NOT_CONFIGURED');
+  assert.equal(body.adminWinrate.perUser,'VERSIONED_OVERRIDE');
 });
 
 test('public MOU document routes stay retired before D1 access',async()=>{
