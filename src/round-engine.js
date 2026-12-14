@@ -354,8 +354,8 @@ export async function createKoinRound({
         reserved_before_cents,reserved_after_cents,
         reference_type,reference_id,idempotency_key,reason,metadata_json,created_at
       )
-      SELECT ?,?,?,'member','ROUND_RESERVATION',?,?,?,?,?,
-        'ROUND',?,?,?,'',?,?
+      SELECT ?,?,?,'member','ROUND_RESERVATION',?,?,?,?,?,?
+        'ROUND',?,?,'',?,?
       WHERE EXISTS (SELECT 1 FROM koin_reservations WHERE id=? AND round_id=? AND reservation_state='RESERVED')
     `).bind(
       ledgerId,actor.id,actor.id,-stakeCents,stakeCents,availableBefore,availableAfter,
@@ -404,6 +404,7 @@ async function markReconciliationRequired(db, row, now, reason) {
       INSERT INTO koin_round_events(id,round_id,event_type,from_state,to_state,actor_id,metadata_json,created_at)
       SELECT ?,?,'RECONCILIATION_REQUIRED','ACTIVE','RECONCILIATION_REQUIRED','system',?,?
       WHERE EXISTS (SELECT 1 FROM koin_rounds WHERE id=? AND round_state='RECONCILIATION_REQUIRED')
+        AND NOT EXISTS (SELECT 1 FROM koin_round_events WHERE round_id=? AND event_type='RECONCILIATION_REQUIRED')
     `).bind(eventId,row.id,JSON.stringify({ reason:String(reason||'Settlement needs review').slice(0,240) }),now,row.id,row.id)
   ]);
 }
