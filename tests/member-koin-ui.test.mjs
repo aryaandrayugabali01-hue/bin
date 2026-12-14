@@ -290,7 +290,7 @@ test('Arena opens the dedicated All Symbols screen and keeps market values unava
 test('Selecting an All Symbols row returns to Arena with the selected asset only', () => {
   assert.ok(ui.includes("if(b.dataset.koinAllSymbolSelect){state.koinSelectedAsset=b.dataset.koinAllSymbolSelect;state.koinArenaMode='trading';memberNavigate('arena');render();return}"));
   assert.match(ui,/data-koin-all-symbol-search/);
-  assert.match(ui,/document\\.querySelectorAll\\('\\[data-koin-all-symbol-select\\]'\\)/);
+  assert.ok(ui.includes("document.querySelectorAll('[data-koin-all-symbol-select]')"));
 });
 
 test('Win and Loss result overlays are rendered only for a matching authoritative result state', () => {
