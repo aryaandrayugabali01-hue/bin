@@ -105,7 +105,14 @@ function requireRole(user, roles = ['admin', 'owner']) {
   if (!roles.includes(user.role)) throw Object.assign(new Error('Akses tidak diizinkan.'), { status: 403, code: 'FORBIDDEN' });
 }
 function auditRequestContext(request){if(!request)return {};const cf=request.cf||{};return {ip:request.headers.get('CF-Connecting-IP')||null,city:cf.city||null,region:cf.region||null,country:cf.country||null,timezone:cf.timezone||null,userAgent:String(request.headers.get('User-Agent')||'').slice(0,240)};}
-async function audit(env,actor,action,entityType,entityId,metadata={},request=null){const details={...metadata,request:auditRequestContext(request)};await env.DB.prepare('INSERT INTO audit_logs (id,actor_user_id,action,entity_type,entity_id,metadata_json) VALUES (?,?,?,?,?,?)').bind(uuid(),actor?.id||null,action,entityType,entityId||null,JSON.stringify(details)).run();}
+function auditStatement(env,actor,action,entityType,entityId,metadata={},request=null){
+  const details={...metadata,request:auditRequestContext(request)};
+  return env.DB.prepare('INSERT INTO audit_logs (id,actor_user_id,action,entity_type,entity_id,metadata_json) VALUES (?,?,?,?,?,?)')
+    .bind(uuid(),actor?.id||null,action,entityType,entityId||null,JSON.stringify(details));
+}
+async function audit(env,actor,action,entityType,entityId,metadata={},request=null){
+  await auditStatement(env,actor,action,entityType,entityId,metadata,request).run();
+}
 async function marketData() {
   return getLiveMarketSnapshot();
 }
@@ -815,6 +822,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
     const statements = [];
     let results;
     let sessionInsertIndex;
+    let auditInsertIndex;
     if (user.role === 'user') {
       statements.push(env.DB.prepare(`INSERT INTO owner_guard(singleton_id,owner_user_id)
         SELECT 1,? WHERE EXISTS (SELECT 1 FROM users WHERE id=? AND role='user' AND status='ACTIVE')
@@ -829,6 +837,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
           SELECT 1 FROM users WHERE id=? AND role='owner' AND status='ACTIVE'
           AND EXISTS (SELECT 1 FROM owner_guard WHERE singleton_id=1 AND owner_user_id=?)
         )`).bind(tokenHash, user.id, expiresAt, user.id, user.id));
+      statements.push(auditStatement(env, { ...user, role:'owner' }, 'OWNER_BOOTSTRAPPED', 'USER', user.id, {}, request));
       statements.push(env.DB.prepare('DELETE FROM sessions WHERE token_hash=? AND user_id=? AND changes()=1')
         .bind(memberTokenHash, user.id));
       results = await env.DB.batch(statements);
@@ -836,26 +845,25 @@ if (path === '/api/auth/logout' && method === 'POST') {
         return fail('Owner utama sudah ditetapkan atau akun tidak lagi memenuhi syarat.', 409, 'OWNER_ALREADY_INITIALIZED');
       }
       sessionInsertIndex = 2;
+      auditInsertIndex = 3;
     } else {
       statements.push(env.DB.prepare(`INSERT INTO sessions (token_hash,user_id,expires_at)
         SELECT ?,?,? WHERE EXISTS (
           SELECT 1 FROM users WHERE id=? AND role='owner' AND status='ACTIVE'
           AND EXISTS (SELECT 1 FROM owner_guard WHERE singleton_id=1 AND owner_user_id=?)
         )`).bind(tokenHash, user.id, expiresAt, user.id, user.id));
+      statements.push(auditStatement(env, user, 'OWNER_SESSION_RECOVERED', 'USER', user.id, {}, request));
       statements.push(env.DB.prepare('DELETE FROM sessions WHERE token_hash=? AND user_id=? AND changes()=1')
         .bind(memberTokenHash, user.id));
       results = await env.DB.batch(statements);
       sessionInsertIndex = 0;
+      auditInsertIndex = 1;
     }
-    if (!(results[sessionInsertIndex]?.meta?.changes > 0)) {
+    if (!(results[sessionInsertIndex]?.meta?.changes > 0) ||
+        !(results[auditInsertIndex]?.meta?.changes > 0)) {
       return fail('Sesi Owner tidak dapat diterbitkan. Periksa konfigurasi Owner.', 409, 'OWNER_SESSION_NOT_ISSUED');
     }
 
-    if (user.role === 'user') {
-      await audit(env, { ...user, role: 'owner' }, 'OWNER_BOOTSTRAPPED', 'USER', user.id, {}, request);
-    } else {
-      await audit(env, user, 'OWNER_SESSION_RECOVERED', 'USER', user.id, {}, request);
-    }
     return json({
       ok: true,
       role: 'owner',
