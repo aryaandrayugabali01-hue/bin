@@ -48,7 +48,7 @@ function request(path, method = 'GET', body = null, key = '') {
   };
 }
 async function applyMigrations(db) {
-  const names=['0001_initial.sql','0002_idempotency.sql','0003_whatsapp_auth.sql','0023_koin_game_engine.sql'];
+  const names=['0001_initial.sql','0002_idempotency.sql','0003_whatsapp_auth.sql','0023_koin_game_engine.sql','0024_winrate_round_policy_snapshot.sql'];
   for (const name of names) db.exec(await readFile(new URL('../migrations/'+name,import.meta.url),'utf8'));
 }
 function randomUuid() {
