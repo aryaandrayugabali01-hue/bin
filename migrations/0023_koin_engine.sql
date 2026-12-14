@@ -52,6 +52,47 @@ CREATE INDEX IF NOT EXISTS idx_koin_ledger_user_created
 CREATE INDEX IF NOT EXISTS idx_koin_ledger_reference
   ON koin_ledger(reference_type, reference_id);
 
+-- A ledger insert is the only authorized path that changes an account balance.
+CREATE TRIGGER IF NOT EXISTS koin_ledger_validate_balance_snapshot
+BEFORE INSERT ON koin_ledger
+WHEN NOT EXISTS (
+  SELECT 1 FROM koin_accounts
+  WHERE user_id = NEW.user_id
+    AND available_cents = NEW.available_before_cents
+    AND reserved_cents = NEW.reserved_before_cents
+)
+BEGIN
+  SELECT RAISE(ABORT, 'Koin ledger balance snapshot does not match the current account');
+END;
+
+CREATE TRIGGER IF NOT EXISTS koin_ledger_apply_balance
+AFTER INSERT ON koin_ledger
+BEGIN
+  UPDATE koin_accounts
+  SET available_cents = NEW.available_after_cents,
+      reserved_cents = NEW.reserved_after_cents,
+      updated_at = NEW.created_at
+  WHERE user_id = NEW.user_id;
+END;
+
+CREATE TRIGGER IF NOT EXISTS koin_accounts_balance_ledger_only
+BEFORE UPDATE ON koin_accounts
+WHEN NEW.user_id <> OLD.user_id
+  OR NEW.created_at <> OLD.created_at
+  OR NOT EXISTS (
+    SELECT 1 FROM koin_ledger l
+    WHERE l.user_id = OLD.user_id
+      AND l.available_before_cents = OLD.available_cents
+      AND l.available_after_cents = NEW.available_cents
+      AND l.reserved_before_cents = OLD.reserved_cents
+      AND l.reserved_after_cents = NEW.reserved_cents
+      AND l.created_at = NEW.updated_at
+  )
+BEGIN
+  SELECT RAISE(ABORT, 'Koin account balances can only change through the ledger');
+END;
+
+
 CREATE TRIGGER IF NOT EXISTS koin_ledger_no_update
 BEFORE UPDATE ON koin_ledger
 BEGIN
