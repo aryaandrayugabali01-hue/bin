@@ -291,6 +291,7 @@ async function completeGoogleLogin(request, env) {
     const now = new Date().toISOString();
     const selectIdentity = () => env.DB.prepare('SELECT ai.id AS identity_id, ai.user_id, ai.email AS provider_email, u.display_name, u.role, u.status FROM auth_identities ai JOIN users u ON u.id=ai.user_id WHERE ai.provider=? AND ai.provider_subject=? LIMIT 1').bind('google', subject).first();
     let identity = await selectIdentity();
+    const existingIdentity = Boolean(identity);
     if (!identity) {
       const fingerprint = (await digest('google:' + subject)).replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 32);
       const internalEmail = 'google-' + fingerprint + '@internal.biner.invalid';
@@ -303,8 +304,6 @@ async function completeGoogleLogin(request, env) {
       statements.push(env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) SELECT ?,user_id,'USER_REGISTERED','USER',?,? FROM auth_identities WHERE provider='google' AND provider_subject=?").bind(uuid(), newUserId, JSON.stringify({ registrationMethod: 'google', providerEmail: email, request: auditRequestContext(request) }), subject));
       await env.DB.batch(statements);
       identity = await selectIdentity();
-    } else {
-      await env.DB.prepare('UPDATE auth_identities SET email=?,last_login_at=? WHERE id=?').bind(email, now, identity.identity_id).run();
     }
     if (!identity || identity.status !== 'ACTIVE') return googleLoginErrorRedirect(request, 'account_unavailable');
     let loginRole = 'user';
@@ -320,6 +319,9 @@ async function completeGoogleLogin(request, env) {
       loginRole = 'owner';
     } else if (identity.role !== 'user') {
       return googleLoginErrorRedirect(request, 'account_unavailable');
+    }
+    if (existingIdentity) {
+      await env.DB.prepare('UPDATE auth_identities SET email=?,last_login_at=? WHERE id=?').bind(email, now, identity.identity_id).run();
     }
     await audit(env, { id: identity.user_id, role: loginRole }, 'GOOGLE_LOGIN', 'AUTH_IDENTITY', identity.identity_id, { providerEmail: email }, request);
     const session = await sessionForUser(env, identity.user_id);
