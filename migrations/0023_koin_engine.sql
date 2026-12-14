@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS koin_accounts (
 
 -- Existing Member accounts receive a zero-only Koin account. No legacy wallet data is converted.
 INSERT OR IGNORE INTO koin_accounts (user_id)
-SELECT id FROM users WHERE role = 'user' AND status <> 'CLOSED';
+SELECT id FROM users WHERE role = 'user';
 
 CREATE TABLE IF NOT EXISTS koin_ledger (
   id TEXT PRIMARY KEY,
@@ -40,6 +40,10 @@ CREATE TABLE IF NOT EXISTS koin_ledger (
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   CHECK (available_after_cents = available_before_cents + available_delta_cents),
   CHECK (reserved_after_cents = reserved_before_cents + reserved_delta_cents),
+  CHECK (event_type <> 'ADMIN_PROVISION_CREDIT' OR (actor_role = 'admin' AND available_delta_cents > 0 AND reserved_delta_cents = 0 AND length(trim(reason)) >= 5)),
+  CHECK (event_type <> 'ROUND_RESERVATION' OR (available_delta_cents < 0 AND reserved_delta_cents > 0)),
+  CHECK (event_type <> 'ROUND_SETTLEMENT_WIN' OR (available_delta_cents > 0 AND reserved_delta_cents < 0)),
+  CHECK (event_type <> 'ROUND_SETTLEMENT_LOSS' OR (available_delta_cents = 0 AND reserved_delta_cents < 0)),
   UNIQUE (actor_id, event_type, idempotency_key)
 );
 
@@ -79,7 +83,7 @@ CREATE TABLE IF NOT EXISTS admin_winrate_policy_versions (
     (scope = 'GLOBAL' AND target_user_id IS NULL
       AND distribution_mode IS NOT NULL
       AND ((distribution_mode = 'PROBABILITY' AND batch_size IS NULL)
-        OR (distribution_mode = 'BATCH_QUOTA' AND batch_size BETWEEN 1 AND 10000)))
+        OR (distribution_mode = 'BATCH_QUOTA' AND batch_size > 0)))
     OR
     (scope = 'PER_USER' AND target_user_id IS NOT NULL
       AND distribution_mode IS NULL AND batch_size IS NULL)
@@ -115,7 +119,7 @@ CREATE TABLE IF NOT EXISTS admin_winrate_batches (
   policy_version INTEGER NOT NULL,
   batch_number INTEGER NOT NULL CHECK (batch_number >= 1),
   target_winrate_percent INTEGER NOT NULL CHECK (target_winrate_percent BETWEEN 0 AND 100),
-  batch_size INTEGER NOT NULL CHECK (batch_size BETWEEN 1 AND 10000),
+  batch_size INTEGER NOT NULL CHECK (batch_size > 0),
   planned_wins INTEGER CHECK (planned_wins BETWEEN 0 AND batch_size),
   allocated_count INTEGER NOT NULL DEFAULT 0 CHECK (allocated_count BETWEEN 0 AND batch_size),
   remainder_in INTEGER,
@@ -138,7 +142,7 @@ CREATE TABLE IF NOT EXISTS admin_winrate_batch_slots (
   batch_id TEXT NOT NULL REFERENCES admin_winrate_batches(id) ON DELETE RESTRICT,
   slot_number INTEGER NOT NULL CHECK (slot_number >= 1),
   planned_outcome TEXT NOT NULL CHECK (planned_outcome IN ('MENANG','KALAH')),
-  round_id TEXT UNIQUE,
+  round_id TEXT UNIQUE REFERENCES koin_rounds(id) ON DELETE RESTRICT,
   allocated_at TEXT,
   PRIMARY KEY (batch_id, slot_number)
 );
@@ -209,6 +213,17 @@ BEGIN
   SELECT RAISE(ABORT, 'Accepted Koin round snapshot is immutable');
 END;
 
+CREATE TRIGGER IF NOT EXISTS koin_rounds_terminal_transition
+BEFORE UPDATE ON koin_rounds
+WHEN OLD.round_state = 'SETTLED'
+  OR NOT (
+    (OLD.round_state = 'ACTIVE' AND NEW.round_state IN ('SETTLED','RECONCILIATION_REQUIRED'))
+    OR (OLD.round_state = 'RECONCILIATION_REQUIRED' AND NEW.round_state = 'SETTLED')
+  )
+BEGIN
+  SELECT RAISE(ABORT, 'Invalid or repeated Koin round state transition');
+END;
+
 CREATE TRIGGER IF NOT EXISTS koin_rounds_no_delete
 BEFORE DELETE ON koin_rounds
 BEGIN
@@ -233,6 +248,21 @@ CREATE TABLE IF NOT EXISTS koin_reservations (
 
 CREATE INDEX IF NOT EXISTS idx_koin_reservations_user_state
   ON koin_reservations(user_id, reservation_state, created_at DESC);
+
+CREATE TRIGGER IF NOT EXISTS koin_reservations_single_terminal_transition
+BEFORE UPDATE ON koin_reservations
+WHEN OLD.reservation_state <> 'RESERVED'
+  OR NEW.id <> OLD.id
+  OR NEW.round_id <> OLD.round_id
+  OR NEW.user_id <> OLD.user_id
+  OR NEW.amount_cents <> OLD.amount_cents
+  OR NEW.created_at <> OLD.created_at
+  OR NEW.reservation_state NOT IN ('RELEASED','CONSUMED')
+  OR NEW.terminal_ledger_id IS NULL
+  OR NEW.settled_at IS NULL
+BEGIN
+  SELECT RAISE(ABORT, 'Koin reservation can only reach one terminal state');
+END;
 
 CREATE TRIGGER IF NOT EXISTS koin_reservations_no_delete
 BEFORE DELETE ON koin_reservations
