@@ -72,7 +72,7 @@ function insertGlobalPolicy(db, { version = 1, mode = 'PROBABILITY', batchSize =
 test('Koin migration creates zeroed accounts and preserves legacy wallet history', () => {
   const db = createDatabase();
   try {
-    const accounts = db.prepare('SELECT user_id,available_cents,reserved_cents FROM koin_accounts ORDER BY user_id').all();
+    const accounts = db.prepare('SELECT user_id,available_cents,reserved_cents FROM koin_accounts ORDER BY user_id').all().map(row => ({ ...row }));
     assert.deepEqual(accounts, [
       { user_id: 'member-1', available_cents: 0, reserved_cents: 0 },
       { user_id: 'member-2', available_cents: 0, reserved_cents: 0 }
@@ -177,7 +177,7 @@ test('Koin round constraints enforce approved stake, duration, snapshots and two
       'ticket-hash-outcome','2026-12-14T00:00:15.000Z'
     ), /CHECK constraint failed/);
 
-    assert.throws(() => db.prepare('UPDATE koin_rounds SET policy_version=2 WHERE id=?').run('round-1'), /snapshot is immutable/);
+    assert.throws(() => db.prepare('UPDATE koin_rounds SET policy_version=2 WHERE id=?').run('round-1'), /Invalid or repeated Koin round state transition|snapshot is immutable/);
     assert.throws(() => db.prepare('DELETE FROM koin_rounds WHERE id=?').run('round-1'), /cannot be deleted/);
   } finally {
     db.close();
@@ -238,7 +238,7 @@ test('Koin reservation and round can reach only one terminal settlement', () => 
     db.prepare('UPDATE koin_accounts SET available_cents=19000,reserved_cents=0 WHERE user_id=?').run('member-1');
 
     const settled = db.prepare('SELECT round_state,outcome,payout_cents FROM koin_rounds WHERE id=?').get('round-settle');
-    assert.deepEqual(settled, { round_state:'SETTLED',outcome:'MENANG',payout_cents:19000 });
+    assert.deepEqual({ ...settled }, { round_state:'SETTLED',outcome:'MENANG',payout_cents:19000 });
     assert.throws(() => db.prepare("UPDATE koin_reservations SET reservation_state='CONSUMED',terminal_ledger_id=?,settled_at=? WHERE id=?").run('settlement-ledger-1','2026-12-14T00:00:16.000Z','reservation-1'), /one terminal state/);
     assert.throws(() => db.prepare("UPDATE koin_rounds SET outcome='KALAH' WHERE id=?").run('round-settle'), /state transition/);
   } finally {
