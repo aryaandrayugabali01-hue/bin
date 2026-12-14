@@ -331,7 +331,7 @@ export async function createKoinRound({
   ];
   const roundInsert = `
     INSERT INTO koin_rounds (${roundColumns})
-    SELECT ${roundValues.replace(/^\s*VALUES\s*/,'')}
+    SELECT ${roundValues.trim().replace(/^VALUES\s*\(/,'').replace(/\)\s*$/,'')}
     WHERE 1=1 ${policyCondition}
   `;
 
@@ -354,8 +354,7 @@ export async function createKoinRound({
         reserved_before_cents,reserved_after_cents,
         reference_type,reference_id,idempotency_key,reason,metadata_json,created_at
       )
-      SELECT ?,?,?,'member','ROUND_RESERVATION',?,?,?,?,?,?
-        'ROUND',?,?,'',?,?
+      SELECT ?,?,?,'member','ROUND_RESERVATION',?,?,?,?,?,?,'ROUND',?,?,'',?,?
       WHERE EXISTS (SELECT 1 FROM koin_reservations WHERE id=? AND round_id=? AND reservation_state='RESERVED')
     `).bind(
       ledgerId,actor.id,actor.id,-stakeCents,stakeCents,availableBefore,availableAfter,
