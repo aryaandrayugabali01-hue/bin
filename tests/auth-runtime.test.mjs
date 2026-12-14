@@ -24,6 +24,7 @@ class FakeD1 {
     this.audit = [];
     this.authAttempts = new Map();
     this.failAudit = false;
+    this.injectOwnerClaimOnGuardRead = false;
   }
 
   prepare(sql) {
@@ -68,7 +69,19 @@ class FakeD1 {
   }
 
   async first(sql, args) {
-    if (sql.includes('SELECT owner_user_id FROM owner_guard')) return this.ownerGuard;
+    if (sql.includes('SELECT owner_user_id FROM owner_guard')) {
+      if (this.injectOwnerClaimOnGuardRead) {
+        this.injectOwnerClaimOnGuardRead = false;
+        this.users.push({
+          id:'concurrent-owner', email:'concurrent-owner@example.invalid', phone:null,
+          display_name:'Concurrent Owner', role:'owner', status:'ACTIVE',
+          created_at:new Date().toISOString(), password_hash:'control-secret-only'
+        });
+        this.ownerGuard = { owner_user_id:'concurrent-owner' };
+        return null;
+      }
+      return this.ownerGuard;
+    }
     if (sql.includes('SELECT is_paused FROM system_control')) return { is_paused: 0 };
     if (sql.includes('SELECT blocked_until FROM auth_attempts')) {
       return { blocked_until: this.authAttempts.get(args[0])?.blocked_until || 0 };
@@ -233,8 +246,10 @@ class FakeD1 {
           lastChanges = 1;
         } else lastChanges = 0;
       } else if (sql.startsWith('INSERT INTO audit_logs')) {
-        this.audit.push(args);
-        lastChanges = 1;
+        if (!sql.includes('WHERE changes()=1') || lastChanges === 1) {
+          this.audit.push(args);
+          lastChanges = 1;
+        } else lastChanges = 0;
       } else {
         throw new Error('Unexpected fake D1 batch() query: ' + sql);
       }
@@ -492,6 +507,33 @@ test('Owner bootstrap audit failure must not strand a promoted account without i
     Cookie:memberCookie
   }), env, {});
   assert.equal(retry.status, 200, 'the Member session remains usable after the failed bootstrap');
+  assert.equal((await retry.json()).user.role, 'user');
+});
+
+test('concurrent Owner bootstrap conflict preserves the losing Member session', async () => {
+  const DB = new FakeD1();
+  const bootstrapKey = '0fdc4095f8f82fe54dee635baff00f3a72dff40b734e3895b3cddcb359656511';
+  const env = { DB, BINER_BOOTSTRAP_KEY:bootstrapKey };
+  const registration = await app.fetch(request('/api/auth/register', {
+    phone:'081234567890', password:'BinerBootstrap!2026'
+  }), env, {});
+  assert.equal(registration.status, 201);
+  const memberCookie = registration.headers.get('Set-Cookie').split(';')[0];
+  const member = (await registration.clone().json()).user;
+
+  // Simulate another bootstrap transaction claiming owner_guard after this
+  // request's read but before its atomic write batch.
+  DB.injectOwnerClaimOnGuardRead = true;
+  const bootstrap = await app.fetch(request('/api/owner/bootstrap', { bootstrapKey }, {
+    Cookie:memberCookie
+  }), env, {});
+
+  assert.equal(bootstrap.status, 409);
+  assert.equal(DB.ownerGuard?.owner_user_id, 'concurrent-owner');
+  assert.equal(DB.users.find(row => row.id === member.id)?.role, 'user');
+  assert.equal(DB.sessions.length, 1, 'a losing concurrent claimant must retain its Member session');
+  const retry = await app.fetch(request('/api/auth/me', undefined, { Cookie:memberCookie }), env, {});
+  assert.equal(retry.status, 200, 'the Member session remains usable after a concurrent Owner claim');
   assert.equal((await retry.json()).user.role, 'user');
 });
 
