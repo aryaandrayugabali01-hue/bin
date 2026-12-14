@@ -244,7 +244,7 @@ test('A failed settlement is marked for reconciliation and is recovered on the n
     assert.equal(recovered.state,'SETTLED');
     assert.equal(recovered.outcome,'MENANG');
     assert.equal(db.prepare('SELECT available_cents,reserved_cents FROM koin_accounts WHERE user_id=?').get(memberId).available_cents,108900);
-    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM koin_round_events WHERE round_id=? AND event_type='ROUND_RECONCILIATION_REQUIRED'").get(roundId).n,1);
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM koin_round_events WHERE round_id=? AND event_type='RECONCILIATION_REQUIRED'").get(roundId).n,1);
   }finally{db.sqlite.close();}
 });
 
