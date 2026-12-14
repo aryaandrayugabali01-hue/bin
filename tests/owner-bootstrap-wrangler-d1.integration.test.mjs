@@ -465,7 +465,7 @@ test('Owner control login provisions or adopts exactly one guard-bound Owner on 
       seedSql: [
         'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
           [randomUUID(),'legacy-owner@example.test','Legacy Owner','legacy-local-hash','owner','ACTIVE'].map(sqlLiteral).join(',') + ');'
-      ].join('\\n'),
+      ].join('\n'),
       status:200, ownerCount:1, guardCount:1, legacy:true
     },
     {
@@ -475,7 +475,7 @@ test('Owner control login provisions or adopts exactly one guard-bound Owner on 
           [randomUUID(),'owner-one@example.test','Owner One','local-hash','owner','ACTIVE'].map(sqlLiteral).join(',') + ');',
         'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
           [randomUUID(),'owner-two@example.test','Owner Two','local-hash','owner','ACTIVE'].map(sqlLiteral).join(',') + ');'
-      ].join('\\n'),
+      ].join('\n'),
       status:409, code:'OWNER_SINGLETON_CONFLICT', ownerCount:2, guardCount:0
     },
     {
@@ -483,7 +483,7 @@ test('Owner control login provisions or adopts exactly one guard-bound Owner on 
       seedSql: [
         'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
           [randomUUID(),'inactive-owner@example.test','Inactive Owner','local-hash','owner','FROZEN'].map(sqlLiteral).join(',') + ');'
-      ].join('\\n'),
+      ].join('\n'),
       status:403, code:'CONTROL_ACCOUNT_DISABLED', ownerCount:1, guardCount:0
     }
   ];
@@ -499,7 +499,7 @@ test('Owner control login provisions or adopts exactly one guard-bound Owner on 
       await mkdir(persistDir, { recursive: true });
       await writeFile(
         join(workspace, '.dev.vars'),
-        'OWNER_USERNAME=' + ownerUsername + '\\nOWNER_PASSWORD=' + ownerPassword + '\\n'
+        'OWNER_USERNAME=' + ownerUsername + '\nOWNER_PASSWORD=' + ownerPassword + '\n'
       );
 
       runWrangler([
@@ -547,7 +547,7 @@ test('Owner control login provisions or adopts exactly one guard-bound Owner on 
       }
 
       const state = queryRows(workspace, persistDir,
-        'SELECT (SELECT COUNT(*) FROM users WHERE role=\\'owner\\') AS owner_count,' +
+        'SELECT (SELECT COUNT(*) FROM users WHERE role=\'owner\') AS owner_count,' +
         ' (SELECT COUNT(*) FROM owner_guard) AS guard_count,' +
         ' (SELECT owner_user_id FROM owner_guard WHERE singleton_id=1) AS guard_owner_id,' +
         ' (SELECT COUNT(*) FROM sessions) AS session_count'
