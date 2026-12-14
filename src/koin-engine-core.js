@@ -115,23 +115,30 @@ export function completeIdempotencyStatement(env, actorId, ticket, responseValue
     .bind(JSON.stringify(responseValue), nowIso(), actorId, ticket.operation, ticket.key, ...conditionValues);
 }
 export async function getEffectivePolicy(env, userId, now) {
+  // Pick the newest saved version among rows already effective at the requested server time.
+  // A superseded scheduled version must never reactivate after a newer immediate version.
   const global = await env.DB.prepare(`SELECT * FROM koin_policies
-    WHERE scope='GLOBAL' AND effective_at<=? ORDER BY effective_at DESC,version DESC LIMIT 1`).bind(now).first();
+    WHERE scope='GLOBAL' AND effective_at<=? ORDER BY version DESC LIMIT 1`).bind(now).first();
   if (!global || Number(global.is_active) !== 1) return { error: 'POLICY_NOT_CONFIGURED' };
   if (Number(global.is_paused) === 1) return { error: 'GLOBAL_PAUSED' };
   const perUser = await env.DB.prepare(`SELECT * FROM koin_policies
     WHERE scope='PER_USER' AND target_user_id=? AND effective_at<=?
-    ORDER BY effective_at DESC,version DESC LIMIT 1`).bind(userId, now).first();
+    ORDER BY version DESC LIMIT 1`).bind(userId, now).first();
   const override = perUser && Number(perUser.is_active) === 1 ? perUser : null;
+  const chosen = override || global;
   return {
     global,
     override,
-    effective: override ? override.target_winrate_bp : global.target_winrate_bp,
+    policyId: chosen.id,
+    policyEffectiveAt: chosen.effective_at,
+    globalPolicyEffectiveAt: global.effective_at,
+    effective: chosen.target_winrate_bp,
     scope: override ? 'PER_USER' : 'GLOBAL',
-    policyVersion: override ? override.version : global.version,
-    userPolicyVersion: override ? override.version : null,
+    policyVersion: Number(chosen.version),
+    globalPolicyVersion: Number(global.version),
+    userPolicyVersion: override ? Number(override.version) : null,
     mode: global.distribution_mode,
-    batchSize: global.batch_size,
+    batchSize: Number(global.batch_size),
     policyKey: override
       ? `PER_USER:${userId}:${global.version}:${override.version}`
       : `GLOBAL:${global.version}`,
