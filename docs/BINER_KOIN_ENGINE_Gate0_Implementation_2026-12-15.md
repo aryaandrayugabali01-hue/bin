@@ -1,0 +1,57 @@
+# BINER Koin Engine — Implementasi Gate 0
+
+Tanggal: 2026-12-15  
+Status: perubahan berada pada branch fitur; belum diterapkan ke D1/Worker produksi.
+
+## Ketentuan final
+
+- Koin adalah poin internal non-tunai dan closed-loop. Tidak ada pembayaran, Top Up Member, penarikan, transfer, konversi uang, atau jalur finansial legacy.
+- Akun Koin baru maupun akun Member yang sudah ada dimulai pada `0.00`. Migration tidak membuat saldo contoh.
+- Presisi saldo adalah dua angka desimal. Input positif dengan pecahan di atas dua digit dibulatkan ke atas ke 0.01 Koin terdekat.
+- Hasil akhir hanya `MENANG` atau `KALAH`. Harga Market Reference tidak menjadi penentu hasil.
+- Modal ronde dipindahkan dari `available` ke `reserved` saat reservasi. `MENANG` mengembalikan modal dan menambah kemenangan `N = M × r`; `KALAH` menghabiskan modal.
+- Faktor kemenangan final adalah `0.85` sampai `0.95`, dengan langkah `0.01`. Faktor ini terpisah dari Winrate.
+- Policy Global menjadi default. Policy Per User hanya mengganti target anggota tersebut. Pause Global mengalahkan semua override.
+- Snapshot policy, target winrate, versi Global/Per User, mode distribusi, dan slot batch disimpan pada ronde dan tidak dapat diubah.
+- Gangguan teknis tidak menjadi `KALAH`. Ronde masuk `RECONCILIATION_REQUIRED` dan direkonsiliasi dari catatan server/ledger.
+
+## Penyimpanan tambahan
+
+Migration `0023_koin_game_engine.sql` bersifat additive dan tidak menggunakan ulang tabel finansial legacy.
+
+| Tabel | Fungsi |
+|---|---|
+| `koin_accounts` | Saldo tersedia, saldo reservasi, dan versi akun. |
+| `koin_policies` | Versi policy Global dan Per User yang immutable. |
+| `koin_policy_batches` | Slot hasil batch terisolasi dan immutable. |
+| `koin_rounds` | Lifecycle ronde, snapshot policy, rencana hasil server, dan settlement. |
+| `koin_ledger` | Ledger Koin append-only dan immutable. |
+| `koin_recovery_events` | Jejak upaya pemulihan / rekonsiliasi. |
+
+## API
+
+Member (session Member):
+- `GET /api/koin/account`
+- `GET /api/koin/policy`
+- `GET /api/koin/ledger?limit=30`
+- `GET /api/koin/rounds?limit=30`
+- `POST /api/koin/rounds` dengan `Idempotency-Key`, `symbol`, `direction` (`NAIK`/`TURUN`), `stake`, dan `durationSeconds`.
+- `GET /api/koin/rounds/:id` hanya untuk pemilik ronde.
+
+Admin (session Admin):
+- `GET /api/admin/koin/accounts`
+- `POST /api/admin/koin/provision` dengan `Idempotency-Key`, `userId`, `amount`, dan `reason`.
+- `GET /api/admin/koin/policies`
+- `POST /api/admin/koin/policies` untuk versi policy Global / Per User, mode `PROBABILITY` atau `BATCH_QUOTA`, pause, dan waktu efektif.
+- `GET /api/admin/koin/rounds`
+- `POST /api/admin/koin/reconcile` untuk menjalankan rekonsiliasi terkontrol.
+
+## Lifecycle dan recovery
+
+`ACTIVE → SETTLING → SETTLED` adalah jalur normal. Kegagalan teknis mengarah ke `RECONCILIATION_REQUIRED`; status ini dapat dicoba ulang dari snapshot dan ledger. Cron Worker berjalan setiap menit untuk memproses ronde jatuh tempo. Refresh akun dan daftar ronde Member juga memicu pemeriksaan ronde milik anggota tersebut. Ledger, policy, batch, dan parameter ronde dilindungi trigger immutable.
+
+Settlement MENANG / KALAH menggunakan operasi batch D1, saldo reserved, ledger, status ronde, dan audit dalam satu transaksi atomik. Kunci idempotensi melindungi retry; ticket `PROCESSING` yang tertinggal lebih dari dua menit dapat diambil alih dengan payload yang sama. Payload berbeda pada kunci yang sama ditolak.
+
+## Gerbang rilis
+
+Perubahan ini belum diaktifkan di produksi. Sebelum merge/deploy, jalankan CI penuh, migration terhadap D1 lokal dari baseline migration sebenarnya, backup D1 produksi, restore ke database terisolasi, pemeriksaan foreign key dan checksum, verifikasi rollback, lalu smoke test autentikasi/public/member/Admin. Setelah itu migration remote dan Worker deployment dijalankan sebagai langkah terpisah dengan persetujuan rilis.
