@@ -108,7 +108,7 @@ async function marketData() {
 }
 async function readKoinConfig(env) {
   try {
-    const global = await env.DB.prepare("SELECT * FROM koin_policies WHERE scope='GLOBAL' AND effective_at<=? ORDER BY effective_at DESC,version DESC LIMIT 1").bind(new Date().toISOString()).first();
+    const global = await env.DB.prepare("SELECT * FROM koin_policies WHERE scope='GLOBAL' AND effective_at<=? ORDER BY version DESC LIMIT 1").bind(new Date().toISOString()).first();
     return getKoinPublicConfig(global);
   } catch (error) {
     return {
