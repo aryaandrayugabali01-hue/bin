@@ -58,6 +58,15 @@ export async function provisionKoin({ request, env, admin, body, json, fail }) {
     throw error;
   }
 }
+function policyAuditAction(scope, previous, active, paused, effectiveAt, now) {
+  if (!previous) return effectiveAt > now ? 'KOIN_POLICY_SCHEDULED' : 'KOIN_POLICY_CREATED';
+  if (scope === 'GLOBAL' && paused && Number(previous.is_paused) !== 1) return 'KOIN_POLICY_PAUSED';
+  if (scope === 'GLOBAL' && !paused && Number(previous.is_paused) === 1 && active) return 'KOIN_POLICY_RESUMED';
+  if (!active && Number(previous.is_active) === 1) return 'KOIN_POLICY_DEACTIVATED';
+  if (active && Number(previous.is_active) !== 1) return 'KOIN_POLICY_ACTIVATED';
+  if (effectiveAt > now) return 'KOIN_POLICY_SCHEDULED';
+  return 'KOIN_POLICY_UPDATED';
+}
 export async function updatePolicy({ request, env, admin, body, json, fail }) {
   if (admin.role !== 'admin') return fail('Akses konfigurasi Winrate hanya untuk Admin.',403,'FORBIDDEN');
   const scope = String(body.scope || '').trim().toUpperCase();
@@ -78,6 +87,7 @@ export async function updatePolicy({ request, env, admin, body, json, fail }) {
   if (scope==='GLOBAL' && batchSize===null) return fail('Ukuran batch harus 2 sampai 1000.',400,'INVALID_BATCH_SIZE');
   const active = body.active === undefined ? true : body.active === true;
   const paused = scope==='GLOBAL' && body.paused === true;
+  if (paused && !active) return fail('Policy Global tidak dapat sekaligus PAUSED dan INACTIVE.',400,'INVALID_POLICY_STATUS');
   let effectiveAt = nowIso();
   if (body.effectiveAt !== undefined && body.effectiveAt !== null && body.effectiveAt !== '') {
     const parsedEffectiveAt = Date.parse(body.effectiveAt);
@@ -90,7 +100,7 @@ export async function updatePolicy({ request, env, admin, body, json, fail }) {
   if (ticket.replay) return json({ ...ticket.replay, replayed:true });
   const previous = scope==='GLOBAL'
     ? await env.DB.prepare(`SELECT * FROM koin_policies WHERE scope='GLOBAL' ORDER BY version DESC LIMIT 1`).first()
-    : await env.DB.prepare(`SELECT * FROM koin_policies WHERE scope='PER_USER' AND target_user_id=? ORDER BY effective_at DESC,version DESC LIMIT 1`).bind(targetUserId).first();
+    : await env.DB.prepare(`SELECT * FROM koin_policies WHERE scope='PER_USER' AND target_user_id=? ORDER BY version DESC LIMIT 1`).bind(targetUserId).first();
   const versionRow = scope==='GLOBAL'
     ? await env.DB.prepare(`SELECT COALESCE(MAX(version),0) AS v FROM koin_policies WHERE scope='GLOBAL'`).first()
     : await env.DB.prepare(`SELECT COALESCE(MAX(version),0) AS v FROM koin_policies WHERE scope='PER_USER' AND target_user_id=?`).bind(targetUserId).first();
@@ -117,11 +127,12 @@ export async function updatePolicy({ request, env, admin, body, json, fail }) {
         .bind(policyId,scope,targetUserId,version,dbWinrate,distributionMode,finalBatchSize,active?1:0,
           paused?1:0,effectiveAt,admin.id,reason),
       env.DB.prepare(`INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json)
-        SELECT ?,?,'KOIN_POLICY_UPDATED','KOIN_POLICY',?,?
+        SELECT ?,?,?, 'KOIN_POLICY',?,?
         WHERE EXISTS(SELECT 1 FROM koin_policies WHERE id=?)`)
-        .bind(randomId(),admin.id,policyId,JSON.stringify({scope,targetUserId,previous:previousValue,
-          next:{winrateBp:dbWinrate,active,paused,distributionMode,batchSize:finalBatchSize,effectiveAt,version},
-          reason,actorRole:admin.role}),policyId),
+        .bind(randomId(),admin.id,policyAuditAction(scope,previous,active,paused,effectiveAt,now),policyId,
+          JSON.stringify({scope,targetUserId,previous:previousValue,
+            next:{id:policyId,winrateBp:dbWinrate,active,paused,distributionMode,batchSize:finalBatchSize,effectiveAt,version},
+            reason,actorRole:admin.role,actorId:admin.id,policyId,requestId:ticket.key}),policyId),
       completeIdempotencyStatement(env,admin.id,ticket,responseBody,
         `EXISTS(SELECT 1 FROM koin_policies WHERE id=?)`,[policyId])
     ]);
