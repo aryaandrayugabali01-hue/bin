@@ -591,3 +591,35 @@ test('Owner bootstrap atomically limits concurrent attempts by Member and source
   assert.equal(sameIpSecondMember.status, 429, 'the per-IP key limits attempts across Members sharing an IP');
   assert.equal(DB.authAttempts.has('owner-bootstrap:user:' + DB.users[1].id), false, 'a blocked dual-key attempt must not increment either key');
 });
+
+
+test('Owner bootstrap and control login fail closed with partial Owner credential configuration', async () => {
+  const bootstrapKey = '0fdc4095f8f82fe54dee635baff00f3a72dff40b734e3895b3cddcb359656511';
+  const partialConfigurations = [
+    { OWNER_USERNAME:'runtime-owner' },
+    { OWNER_PASSWORD:'OwnerRuntime!2026' }
+  ];
+
+  for (let index = 0; index < partialConfigurations.length; index += 1) {
+    const DB = new FakeD1();
+    const env = { DB, BINER_BOOTSTRAP_KEY:bootstrapKey, ...partialConfigurations[index] };
+    const registration = await app.fetch(request('/api/auth/register', {
+      phone:'08123456789' + (index + 6), password:'BinerBootstrap!2026'
+    }), env, {});
+    assert.equal(registration.status, 201);
+    const memberCookie = registration.headers.get('Set-Cookie').split(';')[0];
+
+    const bootstrap = await app.fetch(request('/api/owner/bootstrap', { bootstrapKey }, { Cookie:memberCookie }), env, {});
+    assert.equal(bootstrap.status, 503);
+    assert.equal((await bootstrap.json()).error.code, 'OWNER_CREDENTIAL_CONFIGURATION_INVALID');
+
+    const login = await app.fetch(request('/api/owner/login', {
+      username:env.OWNER_USERNAME || 'runtime-owner',
+      password:env.OWNER_PASSWORD || 'OwnerRuntime!2026'
+    }), env, {});
+    assert.equal(login.status, 503);
+    assert.equal((await login.json()).error.code, 'OWNER_CREDENTIAL_CONFIGURATION_INVALID');
+    assert.equal(DB.users[0].role, 'user');
+    assert.equal(DB.ownerGuard, null);
+  }
+});
