@@ -59,12 +59,12 @@ export async function provisionKoin({ request, env, admin, body, json, fail }) {
   }
 }
 function policyAuditAction(scope, previous, active, paused, effectiveAt, now) {
-  if (!previous) return effectiveAt > now ? 'KOIN_POLICY_SCHEDULED' : 'KOIN_POLICY_CREATED';
+  if (effectiveAt > now) return 'KOIN_POLICY_SCHEDULED';
+  if (!previous) return 'KOIN_POLICY_CREATED';
   if (scope === 'GLOBAL' && paused && Number(previous.is_paused) !== 1) return 'KOIN_POLICY_PAUSED';
   if (scope === 'GLOBAL' && !paused && Number(previous.is_paused) === 1 && active) return 'KOIN_POLICY_RESUMED';
   if (!active && Number(previous.is_active) === 1) return 'KOIN_POLICY_DEACTIVATED';
   if (active && Number(previous.is_active) !== 1) return 'KOIN_POLICY_ACTIVATED';
-  if (effectiveAt > now) return 'KOIN_POLICY_SCHEDULED';
   return 'KOIN_POLICY_UPDATED';
 }
 export async function updatePolicy({ request, env, admin, body, json, fail }) {
