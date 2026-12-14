@@ -99,17 +99,16 @@ test('Arena stage selector and preview remain local-only with no server mutation
 });
 
 
-test('Member Profile follows the v1.1 account, security and preferences hierarchy', () => {
+test('Member Profile follows the final profile mockup and keeps unavailable actions explicit', () => {
   const profile=blockBetween(ui,'function memberKoinProfileView(){','function memberKoinAccountView(){');
   assert.match(profile,/IDENTITAS MEMBER/);
-  assert.match(profile,/Data Akun/);
-  assert.match(profile,/Ubah Kata Sandi/);
+  assert.match(profile,/Data Akun &amp; Kata Sandi/);
   assert.match(profile,/Verifikasi Akun/);
   assert.match(profile,/Notifikasi/);
-  assert.match(profile,/Pengaturan/);
-  assert.match(profile,/Pusat Bantuan/);
+  assert.match(profile,/Perangkat &amp; Sesi/);
+  assert.match(profile,/disabled aria-disabled="true"/);
   assert.match(profile,/id="logout"/);
-  assert.doesNotMatch(profile,/Rekening Wallet Akun Lama|Saldo IDR|Deposit|Withdraw|Exchange|USDT|Rp\\s*\\d/i);
+  assert.doesNotMatch(profile,/Pengaturan|Pusat Bantuan|Rekening Wallet Akun Lama|Saldo IDR|Deposit|Withdraw|Exchange|USDT/);
 });
 
 test('Member account and password screens keep the existing authenticated form endpoints', () => {
@@ -122,6 +121,8 @@ test('Member account and password screens keep the existing authenticated form e
   assert.match(password,/profile-current-password/);
   assert.match(password,/profile-new-password/);
   assert.match(password,/minlength="10"/);
+  assert.match(password,/name="confirmPassword"/);
+  assert.ok(ui.includes('Konfirmasi kata sandi tidak sama.'));
   assert.ok(ui.includes("f.id==='profile-form'"));
   assert.ok(ui.includes("f.id==='password-form'"));
 });
@@ -140,16 +141,25 @@ test('Member verification and settings reflect only supported account state', ()
   assert.match(settings,/preferensi yang membutuhkan penyimpanan server/);
 });
 
-test('Member Drawer follows v1.1 destinations and preserves local drawer state', () => {
+test('Member Drawer follows final 20-screen destinations and preserves local drawer state', () => {
   const menu=blockBetween(ui,'function globalMenu(){','function tradeConfirmationModal(){');
-  for(const route of ['home','arena','results','profile','account-settings','koin-password','koin-verification','messages','koin-settings','help']){
-    assert.ok(menu.includes("['"+route+"'"),'drawer route missing: '+route);
-  }
+  for(const entry of [
+    "['home','⌂','Home']",
+    "['arena','▥','Arena']",
+    "['results','⇄','Log Permainan','games']",
+    "['results','◈','Log Top Up','topup']",
+    "['all-symbols','◎','Semua Simbol']",
+    "['profile','♙','Profil & Akun']",
+    "['koin-settings','⚙','Pengaturan']",
+    "['help','?','Pusat Bantuan']"
+  ]) assert.ok(menu.includes(entry),'drawer entry missing: '+entry);
+  assert.match(menu,/Syarat &amp; Ketentuan/);
+  assert.match(menu,/Kebijakan Privasi/);
+  assert.match(menu,/id="logout"/);
   assert.ok(ui.includes('state.globalMenuOpen=!state.globalMenuOpen'));
   assert.match(ui,/data-global-nav/);
-  assert.ok(ui.includes('body.user-portal-active .nx-user-navigation-drawer'));
+  assert.ok(ui.includes("if(b.dataset.logTab&&['games','topup'].includes(b.dataset.logTab))state.koinLogTab=b.dataset.logTab;"));
 });
-
 
 test('Member Log mirrors v1.1 Games and Top Up tabs with a shared date filter', () => {
   const log=blockBetween(ui,'function memberKoinLogView(){','function memberKoinRoundDetailView(){');

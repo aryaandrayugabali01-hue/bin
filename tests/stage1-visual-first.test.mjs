@@ -195,23 +195,24 @@ test('Destructive buttons stay red and inactive member navigation stays neutral'
 });
 
 
-test('Member drawer exposes the v1.1 destinations without legacy money routes', () => {
+test('Member drawer exposes the final 20-screen destinations without legacy money routes', () => {
   const menu = blockBetween(ui, 'function globalMenu(){', "if(state.portal==='admin'){");
   for (const entry of [
     "['home','⌂','Home']",
     "['arena','▥','Arena']",
-    "['results','⌁','Log']",
-    "['profile','◉','Profil']",
-    "['account-settings','♙','Data Akun']",
-    "['koin-password','♢','Ubah Kata Sandi']",
-    "['koin-verification','✓','Verifikasi Akun']",
-    "['messages','✉','Notifikasi']",
+    "['results','⇄','Log Permainan','games']",
+    "['results','◈','Log Top Up','topup']",
+    "['all-symbols','◎','Semua Simbol']",
+    "['profile','♙','Profil & Akun']",
     "['koin-settings','⚙','Pengaturan']",
     "['help','?','Pusat Bantuan']"
   ]) assert.ok(menu.includes(entry), 'missing Member menu entry ' + entry);
   assert.doesNotMatch(menu, /legacy-trade|transactions|deposit|withdraw|exchange/);
-  for (const route of ['contracts:contractsView','results:resultsView',"'sim-wallet':simWalletView",'help:helpView']) {
-    assert.ok(ui.includes(route), 'missing Member route ' + route);
+  assert.ok(menu.includes('Syarat &amp; Ketentuan'));
+  assert.ok(menu.includes('Kebijakan Privasi'));
+  assert.ok(menu.includes('id="logout"'));
+  for (const route of ["'all-symbols':memberKoinAllSymbolsView", "'account-settings':memberKoinAccountView", "'koin-password':memberKoinPasswordView"]) {
+    assert.ok(ui.includes(route), 'missing Member screen route ' + route);
   }
 });
 
