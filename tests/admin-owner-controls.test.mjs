@@ -35,7 +35,7 @@ test('audit and role-specific logout remain active',()=>{
  assert.ok(worker.includes("path==='/api/admin/audit'")); assert.ok(worker.includes("path === '/api/owner/audit'"));
 });
 test('real execution is disabled and Admin Winrate is explicitly non-operational',()=>{
- assert.ok(worker.includes('realExecution: false')); assert.ok(worker.includes('KOIN_PREVIEW'));
+ assert.ok(worker.includes('realExecution: false')); assert.ok(worker.includes('KOIN_MIGRATION_PENDING')); assert.ok(worker.includes('MIGRATION_PENDING'));
  const admin=ui.slice(ui.indexOf('async function adminView(){'),ui.indexOf('function mouDocumentHtml('));
  for(const marker of ["panel('winrate',",'Winrate Global','Winrate Per User','BELUM AKTIF','disabled'])assert.ok(admin.includes(marker));
  assert.equal(ui.includes('function adminStage1Panels(){'),false);
