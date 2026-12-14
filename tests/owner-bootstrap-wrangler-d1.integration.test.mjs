@@ -262,7 +262,7 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     worker = await startWorker(workspace, persistDir);
     const base = worker.base;
     const memberAAuth = { cookieName:'biner_session', token:memberTokenA, origin:base, ip:'203.0.113.10' };
-    const memberBAuth = { cookieName:'biner_session', token:memberTokenB, origin:base, ip:'203.0.113.12' };
+    const memberBIsolationAuth = { cookieName:'biner_session', token:memberTokenB, origin:base, ip:'203.0.113.12' };
 
     // Every Member-scoped read/write must derive ownership from the authenticated session,
     // not a client-supplied user_id or another Member's resource identifier.
@@ -274,7 +274,7 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     assert.equal(memberANotifications.status, 200);
     assert.deepEqual((await memberANotifications.json()).items.map(item => item.id), ['qa-notification-a']);
 
-    const memberBNotifications = await api(base, '/api/notifications?user_id=' + encodeURIComponent(memberA), memberBAuth);
+    const memberBNotifications = await api(base, '/api/notifications?user_id=' + encodeURIComponent(memberA), memberBIsolationAuth);
     assert.equal(memberBNotifications.status, 200);
     assert.deepEqual((await memberBNotifications.json()).items.map(item => item.id), ['qa-notification-b']);
 
@@ -282,14 +282,14 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
       ...memberAAuth, method:'POST', body:{ notificationId:'qa-notification-b', user_id:memberB }
     });
     assert.equal(tamperedNotificationRead.status, 404, 'Member A must not mark Member B notification as read');
-    assert.equal((await (await api(base, '/api/notifications', memberBAuth)).json()).items[0].is_read, false);
+    assert.equal((await (await api(base, '/api/notifications', memberBIsolationAuth)).json()).items[0].is_read, false);
 
     const tamperedProfileUpdate = await api(base, '/api/profile', {
       ...memberAAuth, method:'PATCH', body:{ user_id:memberB, name:'QA Member A Updated' }
     });
     assert.equal(tamperedProfileUpdate.status, 200);
     const memberAProfile = await api(base, '/api/auth/me?user_id=' + encodeURIComponent(memberB), memberAAuth);
-    const memberBProfile = await api(base, '/api/auth/me?user_id=' + encodeURIComponent(memberA), memberBAuth);
+    const memberBProfile = await api(base, '/api/auth/me?user_id=' + encodeURIComponent(memberA), memberBIsolationAuth);
     assert.equal((await memberAProfile.json()).user.display_name, 'QA Member A Updated');
     assert.equal((await memberBProfile.json()).user.display_name, 'QA Member B');
 
