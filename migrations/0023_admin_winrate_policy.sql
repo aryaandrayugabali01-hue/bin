@@ -89,8 +89,8 @@ CREATE TABLE IF NOT EXISTS koin_round_policy_snapshots (
   user_policy_id TEXT REFERENCES admin_winrate_policies(id) ON DELETE RESTRICT,
   policy_snapshot_json TEXT NOT NULL,
   created_at TEXT NOT NULL,
-  CHECK ((distribution_mode = 'PROBABILITY' AND batch_size IS NULL)
-      OR (distribution_mode = 'BATCH_QUOTA' AND batch_size BETWEEN 2 AND 100000)),
+  CHECK ((distribution_mode = 'PROBABILITY' AND batch_size IS NULL AND batch_id IS NULL)
+      OR (distribution_mode = 'BATCH_QUOTA' AND batch_size BETWEEN 2 AND 100000 AND batch_id IS NOT NULL)),
   CHECK ((policy_scope = 'GLOBAL' AND target_user_id IS NULL AND user_policy_id IS NULL AND user_policy_version IS NULL)
       OR (policy_scope = 'PER_USER' AND target_user_id = user_id AND user_policy_id IS NOT NULL AND user_policy_version IS NOT NULL))
 );
