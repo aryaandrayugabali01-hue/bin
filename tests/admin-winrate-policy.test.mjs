@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   normalizePolicyInput,
   resolvePolicyRows,
+  buildRoundPolicySnapshot,
   stableJson
 } from '../src/admin-winrate.js';
 
@@ -79,4 +80,68 @@ test('Validation enforces scope-specific settings, 0-100 target and reason', () 
 });
 test('Canonical request JSON is independent of property insertion order', () => {
   assert.equal(stableJson({ b: 2, a: 1 }), stableJson({ a: 1, b: 2 }));
+});
+
+
+function fakePolicyDb(globalPolicy, userPolicy, existingSnapshot) {
+  return {
+    prepare(sql) {
+      if (sql.includes('FROM koin_round_policy_snapshots WHERE round_id')) {
+        return { bind() { return { first: async () => existingSnapshot || null }; } };
+      }
+      if (sql.includes("scope='GLOBAL'")) {
+        return { bind() { return { first: async () => globalPolicy || null }; } };
+      }
+      if (sql.includes("scope='PER_USER'")) {
+        return { bind() { return { first: async () => userPolicy || null }; } };
+      }
+      if (sql.startsWith('INSERT INTO koin_round_policy_snapshots')) {
+        return { bind(...values) { return { sql, values }; } };
+      }
+      throw new Error('Unexpected fake SQL: ' + sql);
+    }
+  };
+}
+
+test('Round snapshot builder captures the effective Per User version and returns one insert statement', async () => {
+  const override = {
+    id: 'userA-v4', scope: 'PER_USER', target_user_id: userA, version: 4,
+    target_winrate_bps: 7450, distribution_mode: null, batch_size: null,
+    is_active: 1, is_paused: 0, effective_at: '2026-12-14T00:00:00.000Z', effective_until: null
+  };
+  const db = fakePolicyDb(global, override, null);
+  const result = await buildRoundPolicySnapshot(db, { roundId: 'round-0001', userId: userA, acceptedAt: now });
+  assert.equal(result.replayed, false);
+  assert.ok(result.statement);
+  assert.equal(result.snapshot.policy_scope, 'PER_USER');
+  assert.equal(result.snapshot.effective_winrate_bps, 7450);
+  assert.equal(result.snapshot.policy_version, 4);
+  assert.equal(result.snapshot.global_policy_version, 1);
+  assert.equal(result.snapshot.user_policy_version, 4);
+  assert.equal(result.snapshot.target_user_id, userA);
+  assert.equal(result.snapshot.distribution_mode, 'PROBABILITY');
+});
+
+test('BATCH_QUOTA snapshot requires an account-scoped batch ID', async () => {
+  const quotaGlobal = { ...global, distribution_mode: 'BATCH_QUOTA', batch_size: 12 };
+  const db = fakePolicyDb(quotaGlobal, null, null);
+  await assert.rejects(
+    () => buildRoundPolicySnapshot(db, { roundId: 'round-batch-1', userId: userA, acceptedAt: now }),
+    { code: 'BATCH_CONTEXT_REQUIRED' }
+  );
+  const ready = await buildRoundPolicySnapshot(db, { roundId: 'round-batch-2', userId: userA, acceptedAt: now, batchId: 'GLOBAL-USER-A-BATCH-01' });
+  assert.equal(ready.snapshot.batch_id, 'GLOBAL-USER-A-BATCH-01');
+  assert.equal(ready.snapshot.batch_size, 12);
+});
+
+test('Snapshot retry returns the immutable existing row and rejects another owner', async () => {
+  const existing = { round_id: 'round-0003', user_id: userA, policy_scope: 'GLOBAL', policy_version: 1 };
+  const replay = await buildRoundPolicySnapshot(fakePolicyDb(global, null, existing), { roundId: 'round-0003', userId: userA, acceptedAt: now });
+  assert.equal(replay.replayed, true);
+  assert.equal(replay.statement, null);
+  assert.equal(replay.snapshot, existing);
+  await assert.rejects(
+    () => buildRoundPolicySnapshot(fakePolicyDb(global, null, existing), { roundId: 'round-0003', userId: userB, acceptedAt: now }),
+    { code: 'ROUND_SNAPSHOT_CONFLICT' }
+  );
 });
