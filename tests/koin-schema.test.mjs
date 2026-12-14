@@ -235,6 +235,7 @@ test('Koin reservation and round can reach only one terminal settlement', () => 
           win_value_cents=9000,payout_cents=19000,settled_at=?,settlement_ledger_id=?
       WHERE id=?
     `).run('2026-12-14T00:00:15.000Z','settlement-ledger-1','round-settle');
+    assert.equal(db.prepare('SELECT COUNT(*) AS count FROM koin_reservations').get().count, 1);
     db.prepare('UPDATE koin_accounts SET available_cents=19000,reserved_cents=0 WHERE user_id=?').run('member-1');
 
     const settled = db.prepare('SELECT round_state,outcome,payout_cents FROM koin_rounds WHERE id=?').get('round-settle');
