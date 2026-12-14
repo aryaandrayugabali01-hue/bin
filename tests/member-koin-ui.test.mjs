@@ -163,5 +163,5 @@ test('Phase 1 Member visual styles are scoped to authenticated Member pages', ()
   assert.match(ui, /body\.user-portal-active \.nx-global-header/);
   assert.match(ui, /body\.user-portal-active #bottom\.bottom/);
   assert.match(ui, /BINER v1\.1 official Member mockup — phase 1/);
-  assert.match(ui, /Data saldo Koin akun belum tersedia/);
+  assert.match(ui, /Data Koin untuk akun ini belum tersedia/);
 });
