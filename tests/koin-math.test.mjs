@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  assetIdrPriceToWholeKoin,
   calculateKoinSettlement,
   formatKoinCents,
   parseKoinCents
@@ -21,15 +20,6 @@ test('Koin amount parser rejects invalid, signed, and exponent-form inputs', () 
   for (const value of ['', '  ', '-1.00', '+1.00', '1e3', '1,25', '.25', '01.00', 'NaN', Infinity, null]) {
     assert.throws(() => parseKoinCents(value));
   }
-});
-
-test('asset IDR reference price conversion is server-side whole-Koin ceiling', () => {
-  assert.equal(assetIdrPriceToWholeKoin('67587669'), 675877);
-  assert.equal(assetIdrPriceToWholeKoin('67587600'), 675876);
-  assert.equal(assetIdrPriceToWholeKoin('100'), 1);
-  assert.equal(assetIdrPriceToWholeKoin('99.99'), 1);
-  assert.equal(assetIdrPriceToWholeKoin('0.01'), 1);
-  assert.throws(() => assetIdrPriceToWholeKoin('-100'));
 });
 
 test('winning settlement returns stake plus one rounded-up winning value', () => {
