@@ -3336,7 +3336,415 @@ body:has(.nx-admin-console){
 .biner-koin-directions button:first-child{border-color:rgba(32,185,129,.35);background:linear-gradient(135deg,#0d775b,#0b493e);color:#e4fff4}
 .biner-koin-directions button:last-child{border-color:rgba(239,91,99,.35);background:linear-gradient(135deg,#9d3342,#632838);color:#fff0f1}
 .biner-koin-confirm-disabled{min-height:40px;border-radius:11px;background:#20374c;color:#9eb2c4;font-size:11px;opacity:.6;cursor:not-allowed}
-.biner-koin-logout-confirm{min-height:40px;border-radius:11px;background:linear-gradient(135deg,#ff8a3d,#ff6b2c);color:#071629;font-size:11px;font-weight:900}</style></head>
+.biner-koin-logout-confirm{min-height:40px;border-radius:11px;background:linear-gradient(135deg,#ff8a3d,#ff6b2c);color:#071629;font-size:11px;font-weight:900}
+/* BEGIN BINER MEMBER TERMINAL SKIN — 2026-12-14 */
+/* Scoped exclusively to authenticated Member pages. */
+body.user-portal-active{
+ --bg:#000000;--panel:#080808;--panel2:#101010;--line:#2a2a2a;
+ --text:#f2f2f2;--muted:#a0a0a0;--gold:#438bf0;--green:#2ca79a;
+ --red:#ea4d4b;--blue:#438bf0;--primary:#438bf0;--accent:#438bf0;
+ --neon:#438bf0;--card:#080808;--soft:#101010;
+ color-scheme:dark;background:#000!important;background-image:none!important;
+ color:#f2f2f2!important;
+ font-family:"Roboto Condensed","Arial Narrow",Roboto,Arial,sans-serif!important;
+ font-variant-numeric:tabular-nums;
+ padding-bottom:0!important;
+}
+body.user-portal-active .nx-global-header{
+ position:sticky!important;top:0!important;z-index:131!important;
+ background:#000!important;border:0!important;border-bottom:1px solid #2a2a2a!important;
+ box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+body.user-portal-active .nx-global-header .topin{
+ width:100%!important;max-width:430px!important;height:62px!important;
+ display:grid!important;grid-template-columns:42px minmax(0,1fr) auto!important;
+ gap:10px!important;padding:0 12px!important;margin:0 auto!important;
+}
+body.user-portal-active .nx-global-menu-toggle,
+body.user-portal-active .nx-global-profile,
+body.user-portal-active .nx-global-notification-slot .nx-trade-bell{
+ width:40px!important;height:40px!important;min-height:40px!important;
+ padding:7px!important;border:0!important;border-radius:0!important;
+ background:transparent!important;color:#f2f2f2!important;
+ box-shadow:none!important;filter:none!important;
+}
+body.user-portal-active .nx-global-menu-toggle svg,
+body.user-portal-active .nx-global-profile svg{width:26px!important;height:26px!important}
+body.user-portal-active .nx-global-brand{
+ min-width:0!important;display:flex!important;align-items:center!important;
+ justify-content:flex-start!important;gap:0!important;
+ color:#f2f2f2!important;text-decoration:none!important;
+ font-family:"Roboto Condensed","Arial Narrow",Roboto,Arial,sans-serif!important;
+}
+body.user-portal-active .nx-global-brand>*:not(.nx-terminal-context-title){display:none!important}
+body.user-portal-active .nx-terminal-context-title{
+ display:block!important;overflow:hidden!important;text-overflow:ellipsis!important;
+ color:#f2f2f2!important;font-size:22px!important;font-weight:600!important;
+ line-height:1!important;letter-spacing:-.02em!important;white-space:nowrap!important;
+}
+body.user-portal-active .nx-global-actions{display:flex!important;align-items:center!important;gap:4px!important}
+body.user-portal-active .nx-global-notification-slot{display:flex!important;align-items:center!important}
+body.user-portal-active #app,
+body.user-portal-active .main{
+ width:min(100%,430px)!important;max-width:430px!important;min-width:0!important;
+ min-height:calc(100dvh - 62px)!important;margin:0 auto!important;
+ padding:0 12px 28px!important;overflow-x:clip!important;
+ background:#000!important;color:#f2f2f2!important;
+ box-shadow:none!important;border:0!important;
+}
+body.user-portal-active #bottom{display:none!important}
+body.user-portal-active .biner-koin-page,
+body.user-portal-active .biner-member-page,
+body.user-portal-active .nx-page,
+body.user-portal-active .nx-profile,
+body.user-portal-active .nx-messages-page{
+ display:flex!important;flex-direction:column!important;gap:0!important;
+ width:100%!important;max-width:100%!important;min-width:0!important;
+ padding:8px 0 24px!important;margin:0!important;
+ background:#000!important;color:#f2f2f2!important;
+ font-family:"Roboto Condensed","Arial Narrow",Roboto,Arial,sans-serif!important;
+}
+body.user-portal-active .biner-koin-page *,
+body.user-portal-active .biner-member-page *,
+body.user-portal-active .nx-page *,
+body.user-portal-active .nx-profile *,
+body.user-portal-active .nx-messages-page *{font-variant-numeric:tabular-nums}
+body.user-portal-active .biner-koin-heading,
+body.user-portal-active .biner-page-heading,
+body.user-portal-active .nx-messages-heading{
+ display:flex!important;align-items:flex-end!important;justify-content:space-between!important;
+ gap:10px!important;padding:12px 0 15px!important;margin:0!important;
+ border-bottom:1px solid #2a2a2a!important;background:transparent!important;
+}
+body.user-portal-active .biner-koin-heading small,
+body.user-portal-active .biner-page-heading small,
+body.user-portal-active .nx-messages-heading small{
+ color:#a0a0a0!important;font-size:10px!important;font-weight:600!important;letter-spacing:.05em!important
+}
+body.user-portal-active .biner-koin-heading h1,
+body.user-portal-active .biner-page-heading h1,
+body.user-portal-active .nx-messages-heading h1{
+ margin:4px 0 0!important;color:#f2f2f2!important;
+ font-size:26px!important;font-weight:700!important;line-height:1.05!important;
+ letter-spacing:-.02em!important;
+}
+body.user-portal-active .biner-koin-heading p,
+body.user-portal-active .biner-page-heading p,
+body.user-portal-active .nx-messages-heading p{
+ margin:5px 0 0!important;color:#a0a0a0!important;font-size:11px!important;line-height:1.35!important
+}
+body.user-portal-active .biner-page-back,
+body.user-portal-active .biner-koin-heading button{
+ padding:8px 0!important;border:0!important;border-radius:0!important;
+ background:transparent!important;color:#438bf0!important;box-shadow:none!important
+}
+body.user-portal-active .biner-koin-welcome{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:10px!important;padding:14px 0 13px!important;margin:0!important;
+ border-bottom:1px solid #2a2a2a!important;border-radius:0!important;
+ background:#000!important;box-shadow:none!important;
+}
+body.user-portal-active .biner-koin-welcome small,
+body.user-portal-active .biner-koin-account-state{
+ color:#a0a0a0!important;font-size:10px!important;font-weight:600!important;
+ letter-spacing:.04em!important;background:transparent!important;border:0!important;border-radius:0!important;padding:0!important
+}
+body.user-portal-active .biner-koin-welcome h1{
+ margin:4px 0!important;color:#f2f2f2!important;font-size:24px!important;font-weight:700!important
+}
+body.user-portal-active .biner-koin-welcome p{
+ margin:2px 0 0!important;color:#a0a0a0!important;font-size:11px!important
+}
+body.user-portal-active .biner-koin-balance-card,
+body.user-portal-active .biner-koin-profile-card,
+body.user-portal-active .biner-koin-section,
+body.user-portal-active .biner-koin-panel,
+body.user-portal-active .biner-koin-profile-card,
+body.user-portal-active .biner-member-page>.card,
+body.user-portal-active .nx-page>.card,
+body.user-portal-active .nx-profile-panel{
+ width:100%!important;min-width:0!important;margin:0!important;
+ padding:14px 0!important;border:0!important;border-bottom:1px solid #2a2a2a!important;
+ border-radius:0!important;background:#000!important;color:#f2f2f2!important;
+ box-shadow:none!important;
+}
+body.user-portal-active .biner-koin-balance-top{
+ display:flex!important;align-items:flex-start!important;justify-content:space-between!important;
+ gap:12px!important;padding:0!important;background:transparent!important
+}
+body.user-portal-active .biner-koin-balance-top small,
+body.user-portal-active .biner-koin-balance-split small,
+body.user-portal-active .biner-koin-metric small{
+ color:#a0a0a0!important;font-size:10px!important;font-weight:500!important
+}
+body.user-portal-active .biner-koin-balance-top strong{
+ display:block!important;margin:5px 0!important;color:#f2f2f2!important;
+ font-size:31px!important;font-weight:700!important;letter-spacing:-.02em!important
+}
+body.user-portal-active .biner-koin-balance-top strong span{font-size:13px!important;color:#a0a0a0!important;font-weight:500!important}
+body.user-portal-active .biner-koin-balance-top p{
+ margin:3px 0!important;color:#777!important;font-size:10px!important
+}
+body.user-portal-active .biner-koin-balance-symbol,
+body.user-portal-active .biner-koin-avatar{
+ width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;
+ border:0!important;border-radius:0!important;background:transparent!important;
+ color:#a0a0a0!important;font-size:21px!important;box-shadow:none!important
+}
+body.user-portal-active .biner-koin-balance-split{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:12px!important;margin-top:12px!important;padding-top:11px!important;
+ border-top:1px solid #2a2a2a!important;background:transparent!important
+}
+body.user-portal-active .biner-koin-balance-split b{
+ display:block!important;margin-top:4px!important;color:#f2f2f2!important;
+ font-size:17px!important;font-weight:700!important
+}
+body.user-portal-active .biner-koin-section-head,
+body.user-portal-active .biner-koin-panel-head{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:10px!important;margin:0 0 10px!important;padding:0!important;
+ border:0!important;background:transparent!important
+}
+body.user-portal-active .biner-koin-section-head h2,
+body.user-portal-active .biner-koin-panel h2,
+body.user-portal-active .biner-koin-panel-head h2{
+ margin:0!important;color:#f2f2f2!important;font-size:16px!important;font-weight:700!important
+}
+body.user-portal-active .biner-koin-section-head small,
+body.user-portal-active .biner-koin-section-head>span,
+body.user-portal-active .biner-koin-panel-head>span{
+ color:#a0a0a0!important;font-size:9px!important;font-weight:500!important;letter-spacing:.04em!important
+}
+body.user-portal-active .biner-koin-panel-head p,
+body.user-portal-active .biner-koin-panel>p{
+ margin:4px 0 0!important;color:#a0a0a0!important;font-size:10px!important
+}
+body.user-portal-active .biner-koin-notice,
+body.user-portal-active .biner-koin-disclosure,
+body.user-portal-active .biner-prototype-banner{
+ margin:0!important;padding:10px 0!important;border:0!important;border-bottom:1px solid #2a2a2a!important;
+ border-radius:0!important;background:#000!important;color:#a0a0a0!important;box-shadow:none!important
+}
+body.user-portal-active .biner-koin-disclosure strong,
+body.user-portal-active .biner-koin-disclosure p{color:#a0a0a0!important;font-size:9px!important;line-height:1.45!important}
+body.user-portal-active .biner-koin-metrics{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:0 12px!important;margin:0!important;background:#000!important
+}
+body.user-portal-active .biner-koin-metric{
+ min-width:0!important;padding:10px 0!important;border:0!important;
+ border-bottom:1px solid #222!important;border-radius:0!important;
+ background:#000!important;box-shadow:none!important
+}
+body.user-portal-active .biner-koin-metric strong{
+ display:block!important;margin:4px 0!important;color:#f2f2f2!important;
+ font-size:20px!important;font-weight:700!important
+}
+body.user-portal-active .biner-koin-metric em{
+ color:#777!important;font-size:9px!important;font-style:normal!important
+}
+body.user-portal-active .biner-koin-asset-grid,
+body.user-portal-active .biner-koin-asset-list{
+ display:flex!important;flex-direction:column!important;gap:0!important;
+ margin:0!important;padding:0!important;border-top:1px solid #2a2a2a!important
+}
+body.user-portal-active .biner-koin-asset-card,
+body.user-portal-active .biner-koin-asset-option{
+ display:flex!important;flex-direction:row!important;align-items:center!important;
+ justify-content:space-between!important;gap:12px!important;width:100%!important;
+ min-height:62px!important;margin:0!important;padding:10px 0!important;
+ border:0!important;border-bottom:1px solid #2a2a2a!important;border-radius:0!important;
+ background:#000!important;color:#f2f2f2!important;text-align:left!important;
+ box-shadow:none!important
+}
+body.user-portal-active .biner-koin-asset-card b,
+body.user-portal-active .biner-koin-asset-option b{
+ display:block!important;color:#f2f2f2!important;font-size:15px!important;font-weight:700!important
+}
+body.user-portal-active .biner-koin-asset-card span,
+body.user-portal-active .biner-koin-asset-card em,
+body.user-portal-active .biner-koin-asset-option small,
+body.user-portal-active .biner-koin-asset-option em{
+ display:block!important;margin-top:3px!important;color:#888!important;
+ font-size:9px!important;font-style:normal!important;font-weight:400!important
+}
+body.user-portal-active .biner-koin-asset-card em{margin-left:auto!important;text-align:right!important}
+body.user-portal-active .biner-koin-asset-option.is-selected{
+ border-left:2px solid #438bf0!important;padding-left:8px!important;background:#080808!important
+}
+body.user-portal-active .biner-koin-chart-placeholder{
+ position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ min-height:300px!important;margin:0!important;padding:0!important;overflow:hidden!important;
+ border:1px solid #303030!important;border-radius:0!important;background-color:#000!important;
+ background-image:
+  repeating-linear-gradient(0deg,transparent 0 48px,rgba(56,56,56,.7) 49px,transparent 50px),
+  repeating-linear-gradient(90deg,transparent 0 48px,rgba(56,56,56,.7) 49px,transparent 50px)!important;
+ color:#777!important;box-shadow:none!important
+}
+body.user-portal-active .biner-koin-chart-placeholder svg{display:none!important}
+body.user-portal-active .biner-koin-chart-placeholder p{
+ position:relative!important;z-index:1!important;margin:0!important;padding:7px 10px!important;
+ background:rgba(0,0,0,.86)!important;color:#a0a0a0!important;font-size:10px!important
+}
+body.user-portal-active .biner-koin-timeframes,
+body.user-portal-active .biner-koin-filter-row{
+ display:flex!important;gap:0!important;overflow-x:auto!important;
+ margin:0!important;padding:10px 0 0!important;border-bottom:1px solid #2a2a2a!important;
+ background:#000!important;scrollbar-width:none
+}
+body.user-portal-active .biner-koin-timeframes span,
+body.user-portal-active .biner-koin-filter-row button{
+ flex:0 0 auto!important;min-height:34px!important;margin:0 18px 0 0!important;
+ padding:7px 2px 9px!important;border:0!important;border-bottom:2px solid transparent!important;
+ border-radius:0!important;background:transparent!important;color:#a0a0a0!important;
+ font-size:11px!important;font-weight:500!important;box-shadow:none!important
+}
+body.user-portal-active .biner-koin-timeframes span:first-child,
+body.user-portal-active .biner-koin-filter-row button.is-active{
+ border-bottom-color:#438bf0!important;background:transparent!important;color:#438bf0!important
+}
+body.user-portal-active .biner-koin-presets{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:0 12px!important;margin:8px 0 12px!important;border-top:1px solid #2a2a2a!important
+}
+body.user-portal-active .biner-koin-presets button{
+ min-height:42px!important;padding:8px 0!important;border:0!important;
+ border-bottom:1px solid #2a2a2a!important;border-radius:0!important;
+ background:#000!important;color:#f2f2f2!important;font-size:12px!important;
+ text-align:left!important;box-shadow:none!important
+}
+body.user-portal-active .biner-koin-presets button.is-selected{
+ color:#438bf0!important;border-bottom-color:#438bf0!important;background:#000!important
+}
+body.user-portal-active .biner-koin-setting-row{
+ padding:12px 0!important;border-top:1px solid #2a2a2a!important;border-bottom:1px solid #2a2a2a!important
+}
+body.user-portal-active .biner-koin-setting-row span{color:#a0a0a0!important;font-size:11px!important}
+body.user-portal-active .biner-koin-setting-row strong{color:#f2f2f2!important;font-size:12px!important}
+body.user-portal-active .biner-koin-primary-action,
+body.user-portal-active .biner-koin-preview-button{
+ min-height:44px!important;margin-top:10px!important;padding:10px 14px!important;
+ border:1px solid #438bf0!important;border-radius:2px!important;
+ background:#438bf0!important;color:#fff!important;font-size:12px!important;
+ font-weight:700!important;box-shadow:none!important
+}
+body.user-portal-active .biner-koin-directions{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important
+}
+body.user-portal-active .biner-koin-directions button{
+ min-height:48px!important;border:1px solid #438bf0!important;border-radius:2px!important;
+ background:#000!important;color:#438bf0!important;font-size:13px!important;box-shadow:none!important
+}
+body.user-portal-active .biner-koin-directions button:last-child{
+ border-color:#ea4d4b!important;color:#ea4d4b!important;background:#000!important
+}
+body.user-portal-active .biner-koin-mode-note{
+ margin-top:10px!important;padding:10px 0!important;border:0!important;border-top:1px solid #2a2a2a!important;
+ border-bottom:1px solid #2a2a2a!important;border-radius:0!important;background:#000!important
+}
+body.user-portal-active .biner-koin-mode-note strong{color:#e7df59!important;font-size:9px!important}
+body.user-portal-active .biner-koin-mode-note p{color:#a0a0a0!important;font-size:10px!important}
+body.user-portal-active .biner-koin-profile-menu{display:flex!important;flex-direction:column!important;gap:0!important}
+body.user-portal-active .biner-koin-profile-menu button{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ min-height:48px!important;padding:11px 0!important;border:0!important;
+ border-bottom:1px solid #2a2a2a!important;border-radius:0!important;
+ background:#000!important;color:#f2f2f2!important;text-align:left!important
+}
+body.user-portal-active .biner-koin-empty{
+ min-height:100px!important;padding:22px 5px!important;border:0!important;border-radius:0!important;
+ border-bottom:1px solid #2a2a2a!important;background:#000!important;color:#a0a0a0!important;
+ box-shadow:none!important
+}
+body.user-portal-active .biner-koin-empty-icon{display:none!important}
+body.user-portal-active .biner-koin-empty h3{color:#f2f2f2!important;font-size:13px!important}
+body.user-portal-active .biner-koin-empty p{color:#777!important;font-size:10px!important}
+body.user-portal-active .biner-koin-modal-backdrop{background:rgba(0,0,0,.86)!important;backdrop-filter:none!important}
+body.user-portal-active .biner-koin-modal{
+ width:min(100%,430px)!important;max-height:88dvh!important;padding:16px!important;
+ border:1px solid #383838!important;border-radius:2px!important;
+ background:#080808!important;color:#f2f2f2!important;box-shadow:none!important
+}
+body.user-portal-active .biner-koin-modal h2{color:#f2f2f2!important;font-size:20px!important}
+body.user-portal-active .biner-koin-modal p,
+body.user-portal-active .biner-koin-modal-grid small{color:#a0a0a0!important}
+body.user-portal-active .biner-koin-modal-grid>div{
+ padding:10px!important;border:0!important;border-bottom:1px solid #2a2a2a!important;
+ border-radius:0!important;background:#000!important
+}
+body.user-portal-active .biner-koin-modal-grid strong{color:#f2f2f2!important}
+body.user-portal-active .nx-user-navigation-drawer{
+ display:flex!important;flex-direction:column!important;gap:7px!important;
+ min-height:100%!important;padding:56px 0 10px!important;background:#000!important
+}
+body.user-portal-active #global-menu-panel{
+ border:0!important;border-right:1px solid #2a2a2a!important;border-radius:0!important;
+ background:#000!important;box-shadow:none!important;backdrop-filter:none!important
+}
+body.user-portal-active .nx-user-navigation-drawer .nx-global-menu-close{
+ top:7px!important;right:0!important;width:38px!important;height:38px!important;
+ border:0!important;border-radius:0!important;background:#000!important;color:#f2f2f2!important
+}
+body.user-portal-active .nx-user-navigation-drawer .nx-global-menu-title{
+ padding:8px 0 14px!important;border-bottom:1px solid #2a2a2a!important
+}
+body.user-portal-active .nx-user-navigation-drawer .nx-global-menu-title b{
+ color:#f2f2f2!important;font-size:16px!important;letter-spacing:0!important
+}
+body.user-portal-active .nx-user-navigation-drawer .nx-global-menu-title small{
+ color:#a0a0a0!important;font-size:10px!important
+}
+body.user-portal-active .nx-user-navigation-links{gap:0!important}
+body.user-portal-active .nx-user-navigation-links button{
+ min-height:48px!important;margin:0!important;padding:10px 8px!important;
+ border:0!important;border-bottom:1px solid #202020!important;border-radius:0!important;
+ background:#000!important;color:#f2f2f2!important;box-shadow:none!important
+}
+body.user-portal-active .nx-user-navigation-links button>span{
+ color:#a0a0a0!important;font-size:18px!important
+}
+body.user-portal-active .nx-user-navigation-links button>b{
+ color:#f2f2f2!important;font-size:13px!important;font-weight:500!important
+}
+body.user-portal-active .nx-user-navigation-links button>i{
+ color:#438bf0!important;font-size:9px!important
+}
+body.user-portal-active .nx-user-navigation-links button[aria-current="page"]{
+ border-left:2px solid #438bf0!important;background:#080808!important
+}
+body.user-portal-active .nx-user-drawer-footer{
+ padding:14px 0 4px!important;border-top:1px solid #2a2a2a!important;
+ color:#777!important;font-size:9px!important
+}
+body.user-portal-active #app .card,
+body.user-portal-active #app .nx-profile-panel,
+body.user-portal-active #app .nx-menu-panel{
+ border:0!important;border-bottom:1px solid #2a2a2a!important;border-radius:0!important;
+ background:#000!important;color:#f2f2f2!important;box-shadow:none!important
+}
+body.user-portal-active #app input,
+body.user-portal-active #app select,
+body.user-portal-active #app textarea{
+ min-height:42px!important;border:1px solid #383838!important;border-radius:0!important;
+ background:#080808!important;color:#f2f2f2!important;box-shadow:none!important
+}
+body.user-portal-active #app button{
+ box-shadow:none!important;text-shadow:none!important;transition:none!important;
+ font-family:"Roboto Condensed","Arial Narrow",Roboto,Arial,sans-serif!important
+}
+body.user-portal-active #toast{bottom:18px!important;border:1px solid #383838!important;border-radius:2px!important;background:#080808!important;color:#f2f2f2!important;box-shadow:none!important}
+@media(max-width:360px){
+ body.user-portal-active #app,body.user-portal-active .main{padding-left:9px!important;padding-right:9px!important}
+ body.user-portal-active .biner-koin-welcome h1{font-size:21px!important}
+ body.user-portal-active .biner-koin-balance-top strong{font-size:28px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ body.user-portal-active #app *,body.user-portal-active .nx-global-header *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+/* END BINER MEMBER TERMINAL SKIN — 2026-12-14 */
+
+</style></head>
 <body>
 <div id="nx-boot-splash" class="nx-boot-splash" role="status" aria-label="Memuat Biner">
  <img class="nx-boot-logo" src="/brand/biner-favicon.webp" alt="BINER" width="96" height="96">
@@ -4487,7 +4895,26 @@ function memberKoinHelpView(){
  return '<div class="biner-koin-page">'+memberKoinHeader('BINER / PANDUAN','Pusat Bantuan','Informasi permainan Koin internal dan keamanan akun.')+memberKoinNotice()+
   '<section class="biner-koin-panel biner-koin-faq"><div class="biner-koin-panel-head"><div><h2>Pertanyaan Umum</h2><p>Panduan penggunaan Mode Game Koin Internal.</p></div></div><label class="biner-koin-help-search">Cari topik bantuan<input type="search" data-koin-help-search placeholder="Cari topik bantuan..." autocomplete="off"></label><p class="biner-koin-help-empty" data-koin-help-empty hidden>Topik bantuan tidak ditemukan.</p>'+faqs.map(function(item,index){return '<details '+(index===0?'open':'')+'><summary>'+esc(item[0])+'</summary><p>'+esc(item[1])+'</p></details>';}).join('')+'</section></div>';
 }
-function render(){const splash=$('#nx-boot-splash');if(splash){splash.classList.add('is-hidden');splash.hidden=true;splash.setAttribute('aria-hidden','true');const themeColor=$('meta[name="theme-color"]');const initialPublicLanding=isPublicLandingRoute();if(themeColor)themeColor.content='#071629';}const app=$('#app');const userArea=Boolean(state.user&&state.user.role==='user'&&state.portal==='user');if(userArea&&!['home','results','arena','contracts','profit','sim-wallet','help','profile','account-settings','messages'].includes(state.page))state.page='home';const bellSlot=$('#global-notification-slot'),notificationRoot=$('#global-notifications-root'),menuRoot=$('#global-menu-panel');if(bellSlot)bellSlot.innerHTML=userArea?notificationBell():'';if(!userArea&&state.user)bellSlot.innerHTML=globalNotificationControl();if(notificationRoot)notificationRoot.innerHTML=userArea?notificationsPanel():'';if(menuRoot){menuRoot.innerHTML=globalMenu();menuRoot.hidden=!state.globalMenuOpen;}document.body.classList.toggle('nx-user-drawer-open',Boolean(userArea&&state.globalMenuOpen));document.body.classList.toggle('owner-portal-active',Boolean(state.user&&state.user.role==='owner'&&state.portal==='owner'));const menuToggle=$('[data-global-menu-toggle]');if(menuToggle)menuToggle.setAttribute('aria-expanded',state.globalMenuOpen?'true':'false');document.body.classList.toggle('auth-screen',!state.user);document.body.classList.toggle('auth-user-screen',!state.user&&state.portal==='user');document.body.classList.toggle('trade-page-active',Boolean(state.user&&state.portal==='user'&&(state.page==='trade'||state.page==='legacy-trade')));document.body.classList.toggle('user-portal-active',userArea);document.body.classList.toggle('trade-sheet-open',Boolean(state.user&&state.portal==='user'&&state.page==='legacy-trade'&&(state.tradeConfirm||state.tradeResult)));$('#whoami').textContent=state.user?state.user.display_name+' · '+state.user.role:state.portal==='admin'?'Admin Login':state.portal==='owner'?'Owner Login':'Guest';document.title=state.user?'Biner | '+String(state.user.role||'Account').toUpperCase():state.portal==='admin'?'Admin Login | Biner':state.portal==='owner'?'Owner Login | Biner':'Biner | BINER';if(!state.user){const landing=isPublicLandingRoute();document.body.classList.toggle('landing-screen',landing);const globalHeader=$('.nx-global-header');if(landing){if(globalHeader)globalHeader.hidden=true;stopHeroCarousel();$('#bottom').style.display='none';app.innerHTML=publicLandingView();syncTradeOverlays();return}if(globalHeader)globalHeader.hidden=false;stopHeroCarousel();$('#bottom').style.display='none';app.innerHTML=authView();syncTradeOverlays();return}document.body.classList.remove('landing-screen');const globalHeader=$('.nx-global-header');if(globalHeader)globalHeader.hidden=false;$('#bottom').style.display=userArea?'flex':'none';const activeMemberNav=userArea?memberNavTarget(state.page):(state.page==='account-settings'?'profile':state.page);$$('[data-nav]').forEach(b=>{const active=b.dataset.nav===activeMemberNav;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});const views={home:homeView,transactions:transactionsView,deposit:depositView,exchange:exchangeView,withdraw:withdrawView,trade:tradeView,'legacy-trade':legacyTradeView,contracts:contractsView,results:resultsView,profit:profitView,'sim-wallet':simWalletView,help:helpView,profile:profileView,'account-settings':accountSettingsView,messages:messagesView,arena:memberKoinArenaView,admin:()=>'<div class="empty">Memuat admin…</div>',owner:()=>'<div class="empty">Memuat owner console…</div>'};if(userArea)Object.assign(views,{home:memberKoinHomeView,arena:memberKoinArenaView,contracts:memberKoinRoundsView,results:memberKoinLogView,profit:memberKoinStatsView,'sim-wallet':memberKoinBagView,help:memberKoinHelpView,profile:memberKoinProfileView,messages:memberKoinNotificationsView});app.innerHTML=(views[state.page]||homeView)();syncTradeOverlays();if(state.page==='home'&&userArea)initHeroCarousel();else stopHeroCarousel();if(state.page==='exchange'||(state.page==='transactions'&&state.txTab==='exchange'))loadExchangeRate();if(state.page==='trade'||state.page==='legacy-trade')loadTradeMarket(!state.tradeMarketTimer||state.tradeMarketKey!==state.symbol+':'+state.tradePeriod);else if(state.tradeMarketTimer){clearInterval(state.tradeMarketTimer);state.tradeMarketTimer=null;}if(state.page==='admin')adminView().then(html=>{if(state.page==='admin'){app.innerHTML=html;applyAdminTab()}}).catch(e=>{if(state.page==='admin')app.innerHTML='<section class="card"><h3>Dashboard Admin belum dapat dimuat</h3><p class="muted">'+esc(e.message)+'</p><button type="button" data-refresh>Ulangi memuat dashboard</button></section>';toast(e.message)});if(state.page==='owner'&&state.user.role==='owner')ownerView().then(html=>{if(state.page==='owner')app.innerHTML=html}).catch(e=>{if(state.page==='owner')app.innerHTML='<section class="card"><h3>Dashboard Owner belum dapat dimuat</h3><p class="muted">'+esc(e.message)+'</p><button type="button" data-refresh>Ulangi memuat dashboard</button></section>';toast(e.message)});if(state.page==='owner'&&state.user.role!=='owner'){state.page='home';render()}}
+function syncMemberTerminalToolbar(active){
+ const brand=$('.nx-global-brand');
+ if(!brand)return;
+ let title=brand.querySelector('.nx-terminal-context-title');
+ if(!active){
+  if(title)title.remove();
+  brand.setAttribute('aria-label','BINER Home');
+  return;
+ }
+ if(!title){
+  title=document.createElement('span');
+  title.className='nx-terminal-context-title';
+  brand.appendChild(title);
+ }
+ const labels={home:'Quote',arena:String(state.koinSelectedAsset||'Chart'),results:'Riwayat',contracts:'Ronde',profit:'Statistik','sim-wallet':'Koin',profile:'Akun','account-settings':'Akun',messages:'Notifikasi',help:'Bantuan'};
+ const label=labels[state.page]||'BINER';
+ title.textContent=label;
+ brand.setAttribute('aria-label','BINER '+label);
+}
+function render(){const splash=$('#nx-boot-splash');if(splash){splash.classList.add('is-hidden');splash.hidden=true;splash.setAttribute('aria-hidden','true');const themeColor=$('meta[name="theme-color"]');const initialPublicLanding=isPublicLandingRoute();if(themeColor)themeColor.content='#071629';}const app=$('#app');const userArea=Boolean(state.user&&state.user.role==='user'&&state.portal==='user');syncMemberTerminalToolbar(userArea);if(userArea&&!['home','results','arena','contracts','profit','sim-wallet','help','profile','account-settings','messages'].includes(state.page))state.page='home';const bellSlot=$('#global-notification-slot'),notificationRoot=$('#global-notifications-root'),menuRoot=$('#global-menu-panel');if(bellSlot)bellSlot.innerHTML=userArea?notificationBell():'';if(!userArea&&state.user)bellSlot.innerHTML=globalNotificationControl();if(notificationRoot)notificationRoot.innerHTML=userArea?notificationsPanel():'';if(menuRoot){menuRoot.innerHTML=globalMenu();menuRoot.hidden=!state.globalMenuOpen;}document.body.classList.toggle('nx-user-drawer-open',Boolean(userArea&&state.globalMenuOpen));document.body.classList.toggle('owner-portal-active',Boolean(state.user&&state.user.role==='owner'&&state.portal==='owner'));const menuToggle=$('[data-global-menu-toggle]');if(menuToggle)menuToggle.setAttribute('aria-expanded',state.globalMenuOpen?'true':'false');document.body.classList.toggle('auth-screen',!state.user);document.body.classList.toggle('auth-user-screen',!state.user&&state.portal==='user');document.body.classList.toggle('trade-page-active',Boolean(state.user&&state.portal==='user'&&(state.page==='trade'||state.page==='legacy-trade')));document.body.classList.toggle('user-portal-active',userArea);document.body.classList.toggle('trade-sheet-open',Boolean(state.user&&state.portal==='user'&&state.page==='legacy-trade'&&(state.tradeConfirm||state.tradeResult)));$('#whoami').textContent=state.user?state.user.display_name+' · '+state.user.role:state.portal==='admin'?'Admin Login':state.portal==='owner'?'Owner Login':'Guest';document.title=state.user?'Biner | '+String(state.user.role||'Account').toUpperCase():state.portal==='admin'?'Admin Login | Biner':state.portal==='owner'?'Owner Login | Biner':'Biner | BINER';if(!state.user){const landing=isPublicLandingRoute();document.body.classList.toggle('landing-screen',landing);const globalHeader=$('.nx-global-header');if(landing){if(globalHeader)globalHeader.hidden=true;stopHeroCarousel();$('#bottom').style.display='none';app.innerHTML=publicLandingView();syncTradeOverlays();return}if(globalHeader)globalHeader.hidden=false;stopHeroCarousel();$('#bottom').style.display='none';app.innerHTML=authView();syncTradeOverlays();return}document.body.classList.remove('landing-screen');const globalHeader=$('.nx-global-header');if(globalHeader)globalHeader.hidden=false;$('#bottom').style.display=userArea?'flex':'none';const activeMemberNav=userArea?memberNavTarget(state.page):(state.page==='account-settings'?'profile':state.page);$$('[data-nav]').forEach(b=>{const active=b.dataset.nav===activeMemberNav;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});const views={home:homeView,transactions:transactionsView,deposit:depositView,exchange:exchangeView,withdraw:withdrawView,trade:tradeView,'legacy-trade':legacyTradeView,contracts:contractsView,results:resultsView,profit:profitView,'sim-wallet':simWalletView,help:helpView,profile:profileView,'account-settings':accountSettingsView,messages:messagesView,arena:memberKoinArenaView,admin:()=>'<div class="empty">Memuat admin…</div>',owner:()=>'<div class="empty">Memuat owner console…</div>'};if(userArea)Object.assign(views,{home:memberKoinHomeView,arena:memberKoinArenaView,contracts:memberKoinRoundsView,results:memberKoinLogView,profit:memberKoinStatsView,'sim-wallet':memberKoinBagView,help:memberKoinHelpView,profile:memberKoinProfileView,messages:memberKoinNotificationsView});app.innerHTML=(views[state.page]||homeView)();syncTradeOverlays();if(state.page==='home'&&userArea)initHeroCarousel();else stopHeroCarousel();if(state.page==='exchange'||(state.page==='transactions'&&state.txTab==='exchange'))loadExchangeRate();if(state.page==='trade'||state.page==='legacy-trade')loadTradeMarket(!state.tradeMarketTimer||state.tradeMarketKey!==state.symbol+':'+state.tradePeriod);else if(state.tradeMarketTimer){clearInterval(state.tradeMarketTimer);state.tradeMarketTimer=null;}if(state.page==='admin')adminView().then(html=>{if(state.page==='admin'){app.innerHTML=html;applyAdminTab()}}).catch(e=>{if(state.page==='admin')app.innerHTML='<section class="card"><h3>Dashboard Admin belum dapat dimuat</h3><p class="muted">'+esc(e.message)+'</p><button type="button" data-refresh>Ulangi memuat dashboard</button></section>';toast(e.message)});if(state.page==='owner'&&state.user.role==='owner')ownerView().then(html=>{if(state.page==='owner')app.innerHTML=html}).catch(e=>{if(state.page==='owner')app.innerHTML='<section class="card"><h3>Dashboard Owner belum dapat dimuat</h3><p class="muted">'+esc(e.message)+'</p><button type="button" data-refresh>Ulangi memuat dashboard</button></section>';toast(e.message)});if(state.page==='owner'&&state.user.role!=='owner'){state.page='home';render()}}
 async function boot(){
   try{
     const endpoint=state.portal==='admin'?'/api/admin/login':state.portal==='owner'?'/api/owner/login':'/api/auth/me';
