@@ -115,13 +115,11 @@ test('Member Log mirrors v1.1 Games and Top Up tabs with a shared date filter', 
   assert.match(log,/data-koin-log-date="to"/);
   assert.match(log,/data-koin-log-tab="topup"/);
   assert.match(log,/data-koin-log-tab="games"/);
-  assert.match(log,/data-koin-log-filter="all"/);
-  assert.match(log,/data-koin-log-filter="profit"/);
-  assert.match(log,/data-koin-log-filter="loss"/);
+  assert.ok(log.includes("[['all','Semua'],['profit','Profit'],['loss','Loss']]"));
   assert.match(log,/Belum ada riwayat permainan/);
   assert.match(log,/Belum ada riwayat Top Up/);
-  assert.match(ui,/state\\.koinLogFrom=field\\.value/);
-  assert.match(ui,/state\\.koinLogTo=field\\.value/);
+  assert.ok(ui.includes('state.koinLogFrom=field.value'));
+  assert.ok(ui.includes('state.koinLogTo=field.value'));
 });
 
 test('Member game and Top Up detail pages contain placeholders, not fixture transactions', () => {
@@ -135,7 +133,7 @@ test('Member game and Top Up detail pages contain placeholders, not fixture tran
   assert.match(topup,/Transaksi Top Up belum diaktifkan/);
   assert.match(ui,/data-koin-log-detail="game"/);
   assert.match(ui,/data-koin-log-detail="topup"/);
-  assert.match(ui,/memberNavigate\\(b\\.dataset\\.koinLogDetail==='topup'\\?'koin-topup-detail':'koin-round-detail'\\)/);
+  assert.ok(ui.includes("memberNavigate(b.dataset.koinLogDetail==='topup'?'koin-topup-detail':'koin-round-detail')"));
 });
 
 test('Koin Member layout is scoped and includes the requested phone and desktop breakpoints', () => {
