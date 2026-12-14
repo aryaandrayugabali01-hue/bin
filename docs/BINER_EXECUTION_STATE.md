@@ -201,7 +201,7 @@ For schema work, verify the local D1 schema and migration history first. Remote 
 Review branch: `work/koin-ledger-core-20261214`, created from `main`. No production deployment was triggered by this branch.
 
 Files added:
-- `docs/BINER_KOIN_DECISION_ADDENDUM_20261214.md`: records initial Member balance 0.00, Admin-only manual Koin provisioning (not Member Top Up/payment), backend-only asset reference conversion `ceil(asset_price_idr / 100)`, approved round durations/stake limits, settlement and Winrate boundaries, and current unresolved parameters.
+- `docs/BINER_KOIN_DECISION_ADDENDUM_20261214.md`: historical, non-active draft. It records some previously proposed decisions, including an IDR-to-Koin conversion that was not adopted. Do not use it as an implementation authority.
 - `src/koin-math.js`: fixed-point primitives for Koin hundredths, ROUND_UP behavior, whole-Koin asset reference conversion, and MENANG/KALAH payout calculation.
 - `tests/koin-math.test.mjs`: regression tests for precision, ceiling conversion, payout, loss consumption, and invalid outcomes/factors.
 
