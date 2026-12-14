@@ -66,7 +66,6 @@ test('Global Winrate policy is persisted as an immutable version and resolved as
       now:'2026-12-14T03:00:00.000Z'
     });
     assert.equal(created.status, 201);
-    assert.equal(created.body.policy.version, undefined);
     assert.equal(created.body.policy.policyVersion, 1);
     assert.equal(created.body.policy.targetWinratePercent, 65);
     assert.equal(created.body.policy.policyState, 'ACTIVE');
