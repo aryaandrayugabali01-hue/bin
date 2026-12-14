@@ -107,8 +107,9 @@ export async function createRound({ request, env, user, body, json, fail }) {
       : env.DB.prepare(`INSERT INTO koin_rounds
         (id,user_id,symbol,direction,stake_minor,duration_seconds,status,starts_at,ends_at,
          policy_scope,effective_winrate_bp,policy_version,global_policy_version,user_policy_version,
+         policy_effective_at,global_policy_effective_at,global_policy_id,user_policy_id,
          distribution_mode,batch_id,batch_slot,planned_outcome,planned_factor_bp,planned_win_minor,idempotency_key)
-        SELECT ?,?,?,?,?,?,'ACTIVE',?,?,?,?,?,?,?,'BATCH_QUOTA',?,
+        SELECT ?,?,?,?,?,?,'ACTIVE',?,?,?,?,?,?,?,?,?,?,?,'BATCH_QUOTA',?,
           (SELECT COUNT(*) FROM koin_rounds WHERE batch_id=?),
           json_extract(?, '$[' || (SELECT COUNT(*) FROM koin_rounds WHERE batch_id=?) || ']'),
           CASE WHEN json_extract(?, '$[' || (SELECT COUNT(*) FROM koin_rounds WHERE batch_id=?) || ']')='MENANG' THEN ? ELSE NULL END,
