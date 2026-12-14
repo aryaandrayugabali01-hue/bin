@@ -7,7 +7,11 @@ test('Admin console exposes Member, Koin provisioning, Winrate status and audit 
  for(const marker of ["nav=[['dashboard','⌂','Ringkasan'],['users','♙','Anggota'],['koin','◈','Koin'],['winrate','％','Winrate'],['audit-log','▤','Audit']]","panel('dashboard',","panel('users',","panel('koin',","panel('winrate',","panel('audit-log',"])assert.ok(admin.includes(marker),'missing Admin section '+marker);
  assert.ok(admin.includes("api('/api/admin/users')"));
  assert.ok(admin.includes("api('/api/admin/audit')"));
- assert.ok(admin.includes('BELUM AKTIF'));
+ assert.ok(admin.includes('Outcome engine, snapshot ronde, dan settlement belum aktif'));
+ assert.ok(admin.includes("api('/api/admin/winrate/policies')"));
+ assert.ok(admin.includes('id="admin-winrate-global-form"'));
+ assert.ok(admin.includes('id="admin-winrate-user-form"'));
+ assert.ok(admin.includes('BATCH_QUOTA belum tersedia'));
  assert.doesNotMatch(admin,/api\('\/api\/admin\/(overview|deposits|withdrawals|positions|trades|accounts)/);
 });
 
