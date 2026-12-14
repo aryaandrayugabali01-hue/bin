@@ -169,7 +169,7 @@ export async function adminProvisionKoin({
       ledgerId,targetId,actor.id,
       amountCents,availableBefore,availableAfter,
       reservedBefore,reservedBefore,
-      key,auditReason,JSON.stringify({ requestId: requestId || key, targetUserId: targetId })
+      key,key,auditReason,JSON.stringify({ requestId: requestId || key, targetUserId: targetId })
     ),
     db.prepare(`
       INSERT INTO koin_audit_events(
