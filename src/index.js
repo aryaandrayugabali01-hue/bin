@@ -721,7 +721,11 @@ if (path === '/api/auth/logout' && method === 'POST') {
     const ownerToken = Array.from(tokenBytes, byte => byte.toString(16).padStart(2, '0')).join('');
     const tokenHash = await digest(ownerToken);
     const expiresAt = new Date(Date.now() + 4 * 60 * 60 * 1000).toISOString();
+    const memberToken = parseCookie(request, 'biner_session');
+    const memberTokenHash = memberToken ? await digest(memberToken) : '';
     const statements = [];
+    let results;
+    let sessionInsertIndex;
     if (user.role === 'user') {
       statements.push(env.DB.prepare(`INSERT INTO owner_guard(singleton_id,owner_user_id)
         SELECT 1,? WHERE EXISTS (SELECT 1 FROM users WHERE id=? AND role='user' AND status='ACTIVE')
@@ -731,23 +735,30 @@ if (path === '/api/auth/logout' && method === 'POST') {
         WHERE id=? AND role='user' AND status='ACTIVE'
         AND EXISTS (SELECT 1 FROM owner_guard WHERE singleton_id=1 AND owner_user_id=?)
         AND NOT EXISTS (SELECT 1 FROM users WHERE role='owner')`).bind(new Date().toISOString(), user.id, user.id));
+      statements.push(env.DB.prepare(`INSERT INTO sessions (token_hash,user_id,expires_at)
+        SELECT ?,?,? WHERE changes()=1 AND EXISTS (
+          SELECT 1 FROM users WHERE id=? AND role='owner' AND status='ACTIVE'
+          AND EXISTS (SELECT 1 FROM owner_guard WHERE singleton_id=1 AND owner_user_id=?)
+        )`).bind(tokenHash, user.id, expiresAt, user.id, user.id));
+      statements.push(env.DB.prepare('DELETE FROM sessions WHERE token_hash=? AND user_id=? AND changes()=1')
+        .bind(memberTokenHash, user.id));
+      results = await env.DB.batch(statements);
+      if (!(results[1]?.meta?.changes > 0)) {
+        return fail('Owner utama sudah ditetapkan atau akun tidak lagi memenuhi syarat.', 409, 'OWNER_ALREADY_INITIALIZED');
+      }
+      sessionInsertIndex = 2;
+    } else {
+      statements.push(env.DB.prepare(`INSERT INTO sessions (token_hash,user_id,expires_at)
+        SELECT ?,?,? WHERE EXISTS (
+          SELECT 1 FROM users WHERE id=? AND role='owner' AND status='ACTIVE'
+          AND EXISTS (SELECT 1 FROM owner_guard WHERE singleton_id=1 AND owner_user_id=?)
+        )`).bind(tokenHash, user.id, expiresAt, user.id, user.id));
+      statements.push(env.DB.prepare('DELETE FROM sessions WHERE token_hash=? AND user_id=? AND changes()=1')
+        .bind(memberTokenHash, user.id));
+      results = await env.DB.batch(statements);
+      sessionInsertIndex = 0;
     }
-    statements.push(env.DB.prepare(`DELETE FROM sessions WHERE user_id=? AND EXISTS (
-      SELECT 1 FROM users WHERE id=? AND role='owner' AND status='ACTIVE'
-      AND EXISTS (SELECT 1 FROM owner_guard WHERE singleton_id=1 AND owner_user_id=?)
-    )`).bind(user.id, user.id, user.id));
-    statements.push(env.DB.prepare(`INSERT INTO sessions (token_hash,user_id,expires_at)
-      SELECT ?,?,? WHERE EXISTS (
-        SELECT 1 FROM users WHERE id=? AND role='owner' AND status='ACTIVE'
-        AND EXISTS (SELECT 1 FROM owner_guard WHERE singleton_id=1 AND owner_user_id=?)
-      )`).bind(tokenHash, user.id, expiresAt, user.id, user.id));
-
-    const results = await env.DB.batch(statements);
-    const ownerUpdateIndex = user.role === 'user' ? 1 : -1;
-    if (ownerUpdateIndex >= 0 && !(results[ownerUpdateIndex]?.meta?.changes > 0)) {
-      return fail('Owner utama sudah ditetapkan atau akun tidak lagi memenuhi syarat.', 409, 'OWNER_ALREADY_INITIALIZED');
-    }
-    if (!(results[statements.length - 1]?.meta?.changes > 0)) {
+    if (!(results[sessionInsertIndex]?.meta?.changes > 0)) {
       return fail('Sesi Owner tidak dapat diterbitkan. Periksa konfigurasi Owner.', 409, 'OWNER_SESSION_NOT_ISSUED');
     }
 

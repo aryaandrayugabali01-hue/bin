@@ -186,18 +186,18 @@ class FakeD1 {
           candidate.updated_at = updatedAt;
           lastChanges = 1;
         } else lastChanges = 0;
-      } else if (sql.startsWith('DELETE FROM sessions WHERE user_id=? AND EXISTS')) {
-        const [userId, ownerId, guardUserId] = args;
-        const owner = this.users.find(row => row.id === ownerId && row.role === 'owner' && row.status === 'ACTIVE');
-        if (owner && this.ownerGuard?.owner_user_id === guardUserId) {
+      } else if (sql.startsWith('DELETE FROM sessions WHERE token_hash=? AND user_id=? AND changes()=1')) {
+        const [tokenHash, userId] = args;
+        if (lastChanges === 1) {
           const before = this.sessions.length;
-          this.sessions = this.sessions.filter(row => row.user_id !== userId);
+          this.sessions = this.sessions.filter(row => !(row.user_id === userId && row.token_hash === tokenHash));
           lastChanges = before - this.sessions.length;
         } else lastChanges = 0;
       } else if (sql.startsWith('INSERT INTO sessions (token_hash,user_id,expires_at)')) {
         const [tokenHash, userId, expiresAt, ownerId, guardUserId] = args;
         const owner = this.users.find(row => row.id === ownerId && row.role === 'owner' && row.status === 'ACTIVE');
-        if (owner && this.ownerGuard?.owner_user_id === guardUserId) {
+        const previousStatementChanged = !sql.includes('changes()=1') || lastChanges === 1;
+        if (previousStatementChanged && owner && this.ownerGuard?.owner_user_id === guardUserId) {
           this.sessions.push({ token_hash:tokenHash, user_id:userId, expires_at:expiresAt });
           lastChanges = 1;
         } else lastChanges = 0;
@@ -429,7 +429,7 @@ test('Owner bootstrap promotes a Member through the Member session, issues an Ow
   const recovered = await app.fetch(request('/api/owner/bootstrap', { bootstrapKey }, { Cookie:reauthenticatedMemberCookie }), env, {});
   assert.equal(recovered.status, 200);
   assert.match(recovered.headers.get('Set-Cookie') || '', /^biner_owner_session=/);
-  assert.equal(DB.sessions.length, 1);
+  assert.equal(DB.sessions.length, 2, 'the recovered Owner session is added without revoking existing valid Owner sessions');
   const recoveredOwnerCookie = recovered.headers.get('Set-Cookie').split(';')[0];
   const recoveredOwnerSession = await app.fetch(request('/api/owner/login', undefined, { Cookie:recoveredOwnerCookie }), env, {});
   assert.equal(recoveredOwnerSession.status, 200);
