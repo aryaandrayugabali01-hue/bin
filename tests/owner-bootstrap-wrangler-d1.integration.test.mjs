@@ -1,0 +1,387 @@
+import assert from 'node:assert/strict';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { execFileSync, spawn } from 'node:child_process';
+import { cp, copyFile, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import net from 'node:net';
+import test from 'node:test';
+
+const enabled = process.env.CI === 'true' || process.env.BINER_OWNER_D1_INTEGRATION === '1';
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const wrangler = join(root, 'node_modules', '.bin', 'wrangler');
+
+function sqlLiteral(value) {
+  return "'" + String(value).replaceAll("'", "''") + "'";
+}
+
+function runWrangler(args, cwd) {
+  if (args[0] !== 'dev') {
+    assert.ok(args.includes('--local'), 'every D1 command must explicitly target local D1');
+    assert.ok(!args.includes('--remote'), 'production D1 must never be targeted by this test');
+  }
+  try {
+    return execFileSync(wrangler, args, {
+      cwd,
+      encoding: 'utf8',
+      maxBuffer: 32 * 1024 * 1024,
+      env: {
+        ...process.env,
+        CI: 'true',
+        NO_COLOR: '1',
+        WRANGLER_SEND_METRICS: 'false',
+        CLOUDFLARE_API_TOKEN: '',
+        CF_API_TOKEN: '',
+        CLOUDFLARE_TOKEN: ''
+      },
+      stdio: ['ignore', 'pipe', 'pipe']
+    });
+  } catch (error) {
+    const details = [
+      error.stdout?.toString(),
+      error.stderr?.toString(),
+      error.message
+    ].filter(Boolean).join('\n');
+    throw new Error('wrangler ' + args.join(' ') + ' failed:\n' + details);
+  }
+}
+
+async function prepareWorkspace(directory) {
+  await mkdir(directory, { recursive: true });
+  await copyFile(join(root, 'wrangler.jsonc'), join(directory, 'wrangler.jsonc'));
+  await cp(join(root, 'migrations'), join(directory, 'migrations'), { recursive: true });
+  await cp(join(root, 'src'), join(directory, 'src'), { recursive: true });
+}
+
+function parseWranglerJson(output) {
+  const candidates = [output.trim()];
+  const arrayStart = output.indexOf('[');
+  const objectStart = output.indexOf('{');
+  if (arrayStart >= 0) candidates.push(output.slice(arrayStart).trim());
+  if (objectStart >= 0) candidates.push(output.slice(objectStart).trim());
+  for (const candidate of candidates) {
+    try { return JSON.parse(candidate); } catch {}
+  }
+  throw new Error('Wrangler did not return parseable JSON.');
+}
+
+function queryRows(cwd, persistDir, sql) {
+  const output = runWrangler([
+    'd1', 'execute', 'biner-db', '--local', '--persist-to', persistDir,
+    '--command', sql, '--json'
+  ], cwd);
+  const parsed = parseWranglerJson(output);
+  return (Array.isArray(parsed) ? parsed : [parsed])
+    .flatMap(item => item.results || item.result?.results || []);
+}
+
+async function executeSqlFile(cwd, persistDir, filename, sql) {
+  const file = join(cwd, filename);
+  await writeFile(file, sql);
+  runWrangler([
+    'd1', 'execute', 'biner-db', '--local', '--persist-to', persistDir,
+    '--file', file
+  ], cwd);
+}
+
+function makeBootstrapKey() {
+  for (let attempt = 0; attempt < 100; attempt += 1) {
+    const bytes = randomBytes(32);
+    const values = Array.from(bytes);
+    const deltas = new Map();
+    for (let index = 1; index < values.length; index += 1) {
+      const delta = (values[index] - values[index - 1] + 256) % 256;
+      deltas.set(delta, (deltas.get(delta) || 0) + 1);
+    }
+    const repeatingBlock = Array.from({ length: 16 }, (_, index) => index + 1)
+      .some(size => values.every((value, index) => value === values[index % size]));
+    if (new Set(values).size >= 24 && Math.max(...deltas.values()) < 23 && !repeatingBlock) {
+      return bytes.toString('hex');
+    }
+  }
+  throw new Error('Unable to create a valid synthetic bootstrap key.');
+}
+
+async function freePort() {
+  const server = net.createServer();
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', resolve);
+  });
+  const port = server.address().port;
+  await new Promise(resolve => server.close(resolve));
+  return port;
+}
+
+async function startWorker(cwd, persistDir) {
+  const port = await freePort();
+  const base = 'http://127.0.0.1:' + port;
+  const child = spawn(wrangler, [
+    'dev', '--local', '--ip', '127.0.0.1', '--port', String(port),
+    '--persist-to', persistDir, '--log-level', 'error'
+  ], {
+    cwd,
+    env: {
+      ...process.env,
+      CI: 'true',
+      NO_COLOR: '1',
+      WRANGLER_SEND_METRICS: 'false',
+      CLOUDFLARE_API_TOKEN: '',
+      CF_API_TOKEN: '',
+      CLOUDFLARE_TOKEN: ''
+    },
+    stdio: ['ignore', 'pipe', 'pipe']
+  });
+  let logs = '';
+  child.stdout.on('data', chunk => { logs += chunk.toString(); });
+  child.stderr.on('data', chunk => { logs += chunk.toString(); });
+
+  for (let attempt = 0; attempt < 100; attempt += 1) {
+    if (child.exitCode !== null) {
+      throw new Error('Wrangler local Worker exited before readiness:\n' + logs);
+    }
+    try {
+      const response = await fetch(base + '/api/health', { signal: AbortSignal.timeout(1500) });
+      if (response.status < 600) return { child, base, logs: () => logs };
+    } catch {}
+    await new Promise(resolve => setTimeout(resolve, 250));
+  }
+  child.kill('SIGTERM');
+  throw new Error('Wrangler local Worker did not become ready:\n' + logs);
+}
+
+async function stopWorker(child) {
+  if (!child || child.exitCode !== null) return;
+  await new Promise(resolve => {
+    const timer = setTimeout(() => {
+      child.kill('SIGKILL');
+      resolve();
+    }, 5000);
+    timer.unref();
+    child.once('exit', () => {
+      clearTimeout(timer);
+      resolve();
+    });
+    child.kill('SIGTERM');
+  });
+}
+
+function cookieHeader(name, token) {
+  return name + '=' + encodeURIComponent(token);
+}
+
+async function api(base, path, options = {}) {
+  const headers = {
+    'CF-Connecting-IP': options.ip || '203.0.113.10',
+    'Sec-Fetch-Site': options.fetchSite || 'same-origin'
+  };
+  if (options.cookieName && options.token) {
+    headers.Cookie = cookieHeader(options.cookieName, options.token);
+  }
+  if (options.origin !== undefined) headers.Origin = options.origin;
+  if (options.body !== undefined) headers['Content-Type'] = 'application/json';
+  return fetch(base + path, {
+    method: options.method || 'GET',
+    headers,
+    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    signal: AbortSignal.timeout(10000)
+  });
+}
+
+function ownerCookie(response) {
+  const value = response.headers.get('set-cookie') || '';
+  const match = value.match(/(?:^|,\s*)biner_owner_session=([^;]+)/);
+  assert.ok(match, 'successful Owner bootstrap/recovery must issue biner_owner_session');
+  return decodeURIComponent(match[1]);
+}
+
+test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 batch semantics', {
+  skip: !enabled,
+  timeout: 240000
+}, async () => {
+  const tempDir = await mkdtemp(join(tmpdir(), 'biner-owner-wrangler-d1-'));
+  const workspace = join(tempDir, 'workspace');
+  const persistDir = join(tempDir, 'd1-state');
+  const memberA = randomUUID();
+  const memberB = randomUUID();
+  const rogueOwner = randomUUID();
+  const memberTokenA = 'qa-member-a-' + randomUUID();
+  const memberTokenB = 'qa-member-b-' + randomUUID();
+  const rogueToken = 'qa-rogue-owner-' + randomUUID();
+  const hash = token => createHash('sha256').update(token).digest('base64');
+  const memberHashA = hash(memberTokenA);
+  const memberHashB = hash(memberTokenB);
+  const rogueHash = hash(rogueToken);
+  const emailA = 'qa-owner-a-' + memberA + '@example.test';
+  const emailB = 'qa-owner-b-' + memberB + '@example.test';
+  const rogueEmail = 'qa-rogue-owner-' + rogueOwner + '@example.test';
+  const expires = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+  const bootstrapKey = makeBootstrapKey();
+  let worker;
+
+  try {
+    await prepareWorkspace(workspace);
+    await mkdir(persistDir, { recursive: true });
+    await writeFile(join(workspace, '.dev.vars'), 'BINER_BOOTSTRAP_KEY=' + bootstrapKey + '\n');
+
+    runWrangler([
+      'd1', 'migrations', 'apply', 'biner-db', '--local', '--persist-to', persistDir
+    ], workspace);
+
+    const seedSql = [
+      'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
+        [memberA,emailA,'QA Member A','local-only-hash','user','ACTIVE'].map(sqlLiteral).join(',') + ');',
+      'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
+        [memberB,emailB,'QA Member B','local-only-hash','user','ACTIVE'].map(sqlLiteral).join(',') + ');',
+      'INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (' +
+        [memberHashA,memberA,expires].map(sqlLiteral).join(',') + ');',
+      'INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (' +
+        [memberHashB,memberB,expires].map(sqlLiteral).join(',') + ');'
+    ].join('\n');
+    await executeSqlFile(workspace, persistDir, 'seed-members.sql', seedSql);
+
+    const migrations = queryRows(
+      workspace, persistDir,
+      'SELECT COUNT(*) AS count FROM d1_migrations'
+    );
+    assert.equal(Number(migrations[0]?.count), 22, 'all 22 current migrations must be applied to isolated local D1');
+
+    await executeSqlFile(
+      workspace,
+      persistDir,
+      'fail-owner-audit.sql',
+      "CREATE TRIGGER qa_fail_owner_bootstrap_audit BEFORE INSERT ON audit_logs " +
+      "WHEN NEW.action='OWNER_BOOTSTRAPPED' BEGIN SELECT RAISE(ABORT,'synthetic audit failure'); END;"
+    );
+
+    worker = await startWorker(workspace, persistDir);
+    const base = worker.base;
+    const memberAAuth = { cookieName:'biner_session', token:memberTokenA, origin:base, ip:'203.0.113.10' };
+
+    const failedBootstrap = await api(base, '/api/owner/bootstrap', {
+      ...memberAAuth, method:'POST', body:{ bootstrapKey }
+    });
+    assert.equal(failedBootstrap.status, 500, 'audit failure must abort the complete Owner bootstrap D1 batch');
+
+    const memberAfterFailure = await api(base, '/api/auth/me', {
+      cookieName:'biner_session', token:memberTokenA
+    });
+    assert.equal(memberAfterFailure.status, 200, 'failed bootstrap must preserve the original Member session');
+    assert.equal((await memberAfterFailure.json()).user.role, 'user');
+    let state = queryRows(workspace, persistDir,
+      'SELECT (SELECT COUNT(*) FROM owner_guard) AS guard_count,' +
+      " (SELECT COUNT(*) FROM users WHERE role='owner') AS owner_count," +
+      ' (SELECT COUNT(*) FROM sessions WHERE token_hash=' + sqlLiteral(memberHashA) + ') AS member_session_count,' +
+      " (SELECT COUNT(*) FROM audit_logs WHERE action='OWNER_BOOTSTRAPPED') AS bootstrap_audit_count"
+    )[0];
+    assert.equal(Number(state.guard_count), 0);
+    assert.equal(Number(state.owner_count), 0);
+    assert.equal(Number(state.member_session_count), 1);
+    assert.equal(Number(state.bootstrap_audit_count), 0);
+
+    await executeSqlFile(
+      workspace,
+      persistDir,
+      'drop-fail-owner-audit.sql',
+      'DROP TRIGGER qa_fail_owner_bootstrap_audit;'
+    );
+
+    const bootstrapped = await api(base, '/api/owner/bootstrap', {
+      ...memberAAuth, method:'POST', body:{ bootstrapKey }
+    });
+    assert.equal(bootstrapped.status, 200, 'Member must be able to claim the singleton Owner account');
+    const firstOwnerToken = ownerCookie(bootstrapped);
+    const ownerRoute = await api(base, '/api/owner/admins', {
+      cookieName:'biner_owner_session', token:firstOwnerToken
+    });
+    assert.equal(ownerRoute.status, 200, 'new Owner cookie must pass guard-bound Owner authorization');
+
+    const revokedMemberSession = await api(base, '/api/auth/me', {
+      cookieName:'biner_session', token:memberTokenA
+    });
+    assert.equal(revokedMemberSession.status, 401, 'successful bootstrap must consume the former Member session');
+
+    const recovered = await api(base, '/api/owner/bootstrap', {
+      cookieName:'biner_owner_session',
+      token:firstOwnerToken,
+      origin:base,
+      method:'POST',
+      body:{ bootstrapKey },
+      ip:'203.0.113.11'
+    });
+    assert.equal(recovered.status, 200, 'authenticated Owner cookie must reach the recovery branch');
+    const recoveredOwnerToken = ownerCookie(recovered);
+    assert.notEqual(recoveredOwnerToken, firstOwnerToken, 'recovery must issue a fresh Owner session token');
+
+    for (const token of [firstOwnerToken,recoveredOwnerToken]) {
+      const check = await api(base, '/api/owner/admins', {
+        cookieName:'biner_owner_session', token
+      });
+      assert.equal(check.status, 200, 'recovery must not revoke an already valid Owner session');
+    }
+
+    const secondMemberAttempt = await api(base, '/api/owner/bootstrap', {
+      cookieName:'biner_session',
+      token:memberTokenB,
+      origin:base,
+      method:'POST',
+      body:{ bootstrapKey },
+      ip:'203.0.113.12'
+    });
+    assert.equal(secondMemberAttempt.status, 409, 'a second Member must not claim the singleton Owner');
+    assert.equal((await secondMemberAttempt.json()).error.code, 'OWNER_ALREADY_INITIALIZED');
+    const memberBAuth = await api(base, '/api/auth/me', {
+      cookieName:'biner_session', token:memberTokenB
+    });
+    assert.equal(memberBAuth.status, 200, 'rejected second bootstrap must preserve Member B');
+
+    const crossOrigin = await api(base, '/api/profile', {
+      cookieName:'biner_session',
+      token:memberTokenB,
+      method:'PATCH',
+      origin:'https://attacker.example',
+      fetchSite:'cross-site',
+      body:{ displayName:'Unauthorized Change' }
+    });
+    assert.equal(crossOrigin.status, 403);
+    assert.equal((await crossOrigin.json()).error.code, 'CROSS_ORIGIN_FORBIDDEN');
+
+    const rogueSeed = [
+      'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
+        [rogueOwner,rogueEmail,'QA Rogue Owner','local-only-hash','owner','ACTIVE'].map(sqlLiteral).join(',') + ');',
+      'INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (' +
+        [rogueHash,rogueOwner,expires].map(sqlLiteral).join(',') + ');'
+    ].join('\n');
+    await executeSqlFile(workspace, persistDir, 'seed-rogue-owner.sql', rogueSeed);
+    const rogueSession = await api(base, '/api/owner/admins', {
+      cookieName:'biner_owner_session', token:rogueToken
+    });
+    assert.equal(rogueSession.status, 401, 'an Owner session without matching singleton owner_guard must be rejected');
+
+    state = queryRows(workspace, persistDir,
+      'SELECT (SELECT COUNT(*) FROM owner_guard) AS guard_count,' +
+      ' (SELECT owner_user_id FROM owner_guard WHERE singleton_id=1) AS guard_owner_id,' +
+      " (SELECT COUNT(*) FROM users WHERE role='owner') AS owner_count," +
+      ' (SELECT COUNT(*) FROM sessions WHERE user_id=' + sqlLiteral(memberA) + ') AS owner_session_count,' +
+      ' (SELECT COUNT(*) FROM sessions WHERE user_id=' + sqlLiteral(memberB) + ') AS member_b_session_count,' +
+      ' (SELECT COUNT(*) FROM sessions WHERE token_hash=' + sqlLiteral(memberHashA) + ') AS old_member_session_count,' +
+      " (SELECT COUNT(*) FROM audit_logs WHERE actor_user_id=" + sqlLiteral(memberA) + " AND action='OWNER_BOOTSTRAPPED') AS bootstrap_audit_count," +
+      " (SELECT COUNT(*) FROM audit_logs WHERE actor_user_id=" + sqlLiteral(memberA) + " AND action='OWNER_SESSION_RECOVERED') AS recovery_audit_count"
+    )[0];
+    assert.equal(Number(state.guard_count), 1);
+    assert.equal(state.guard_owner_id, memberA);
+    assert.equal(Number(state.owner_count), 2, 'one real test Owner plus one deliberately unguarded rogue fixture');
+    assert.equal(Number(state.owner_session_count), 2);
+    assert.equal(Number(state.member_b_session_count), 1);
+    assert.equal(Number(state.old_member_session_count), 0);
+    assert.equal(Number(state.bootstrap_audit_count), 1);
+    assert.equal(Number(state.recovery_audit_count), 1);
+
+    assert.ok(workspace.startsWith(tempDir));
+    assert.ok(persistDir.startsWith(tempDir));
+  } finally {
+    await stopWorker(worker?.child);
+    await rm(tempDir, { recursive: true, force: true });
+  }
+});
