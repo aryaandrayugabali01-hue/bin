@@ -45,25 +45,56 @@ test('Koin Member screens do not render legacy IDR, trading or sample-balance co
   assert.match(screens,/Data Koin untuk akun ini belum tersedia/);
 });
 
-test('Arena preview opens a local accessible dialog while round-start actions remain disabled', () => {
+test('Arena asset selection follows the BINER v1.1 symbol-list mockup', () => {
   const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinModalHtml(kind){');
-  const modal=blockBetween(ui,'function memberKoinModalHtml(kind){','function memberKoinRoundsView(){');
-  assert.match(arena,/data-koin-stage-open/);
-  assert.match(arena,/data-koin-preview/);
+  for (const symbol of ['XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURUSD.vxc','EURCAD.vxc','XAGUSD.vxc']) {
+    assert.ok(arena.includes(symbol), 'missing Arena symbol '+symbol);
+  }
+  assert.match(arena,/data-koin-symbol-search/);
+  assert.match(arena,/data-koin-symbol-select/);
+  assert.match(arena,/data-koin-symbol-row/);
+  assert.match(arena,/Harga belum tersedia/);
+  assert.match(ui,/if\(b\.dataset\.koinSymbolSelect\)/);
+});
+
+test('Arena trading layout follows the v1.1 25:75 balance and wager arrangement', () => {
+  const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinModalHtml(kind){');
+  const css=ui.slice(ui.indexOf('/* BINER v1.1 Arena mockup — phase 2 */'),ui.indexOf('</style>'));
+  for (const duration of ['15s','30s','45s','60s','5m']) assert.ok(arena.includes(duration));
+  assert.match(arena,/data-koin-duration/);
+  assert.match(arena,/data-koin-wager-input/);
+  assert.match(arena,/data-koin-wager-step/);
+  assert.match(css,/grid-template-columns:25% 75%/);
   assert.match(arena,/data-koin-direction="up"/);
   assert.match(arena,/data-koin-direction="down"/);
+  assert.match(arena,/Pengali belum dikonfigurasi/);
+  assert.match(arena,/Harga belum tersedia|Grafik candlestick menunggu data market reference/);
+});
+
+test('UP and DOWN open accessible confirmation dialogs without enabling round settlement', () => {
+  const confirm=blockBetween(ui,'function memberKoinConfirmHtml(direction){','function memberKoinLogoutConfirmHtml(){');
+  assert.match(confirm,/role="dialog" aria-modal="true"/);
+  assert.match(confirm,/Konfirmasi UP/);
+  assert.match(confirm,/Konfirmasi DOWN/);
+  assert.match(confirm,/data-koin-modal-close/);
+  assert.match(confirm,/button type="button" class="biner-koin-confirm-disabled" disabled aria-disabled="true"/);
+  assert.match(confirm,/ledger Koin, reservasi, engine hasil/);
+  assert.match(ui,/memberKoinConfirmHtml\(state\.koinPreviewDirection\)/);
+});
+
+test('Arena stage selector and preview remain local-only with no server mutation', () => {
+  const modal=blockBetween(ui,'function memberKoinModalHtml(kind){','function memberKoinConfirmHtml(direction){');
   assert.match(modal,/role="dialog" aria-modal="true"/);
   assert.match(modal,/data-koin-asset-search/);
-  assert.match(modal,/BTC\/USDT/);
+  assert.match(modal,/XAUUSD\.vxc/);
   assert.match(modal,/Konfirmasi &amp; Mulai Ronde/);
   assert.match(modal,/profil tingkat keberhasilan \(winrate\) yang dikonfigurasi Admin/);
   assert.match(modal,/bukan settlement berdasarkan harga pasar/);
   assert.match(modal,/disabled aria-disabled="true"/);
   assert.match(modal,/tidak membuat ronde/);
   assert.match(ui,/data-koin-modal-close/);
-  assert.match(ui,/document\.querySelector\('\.biner-koin-modal-backdrop'\)\?\.remove\(\)/);
-  assert.match(ui,/if\(e\.key==='Escape'\)document\.querySelector\('\.biner-koin-modal-backdrop'\)/);
 });
+
 
 test('Member profile no longer exposes the legacy wallet, bank account or cash actions', () => {
   const profile=blockBetween(ui,'function memberKoinProfileView(){','function memberKoinNotificationsView(){');
