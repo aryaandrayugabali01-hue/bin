@@ -82,7 +82,16 @@ function snapshot(cwd, userId, ledgerId) {
     (SELECT available_delta FROM ledger WHERE id=${sqlLiteral(ledgerId)}) AS available_delta,
     (SELECT locked_delta FROM ledger WHERE id=${sqlLiteral(ledgerId)}) AS locked_delta,
     (SELECT COUNT(*) FROM d1_migrations) AS migration_count,
-    (SELECT COUNT(*) FROM sqlite_master WHERE type='trigger' AND name NOT LIKE 'sqlite_%') AS trigger_count`;
+    (SELECT group_concat(id || ':' || name || ':' || applied_at, char(10))
+       FROM (SELECT id, name, applied_at FROM d1_migrations ORDER BY id)) AS migration_signature,
+    (SELECT group_concat(type || ':' || name || ':' || COALESCE(sql, ''), char(10))
+       FROM (
+         SELECT type, name, sql FROM sqlite_master
+         WHERE name NOT GLOB 'sqlite_*' AND name NOT GLOB '_cf_*'
+         ORDER BY type, name
+       )) AS schema_signature,
+    (SELECT COUNT(*) FROM sqlite_master WHERE type='trigger' AND name NOT GLOB 'sqlite_*') AS trigger_count,
+    (SELECT COUNT(*) FROM pragma_foreign_key_check) AS foreign_key_violations`;
   const rows = queryRows(cwd, sql);
   assert.equal(rows.length, 1, 'snapshot query must return exactly one row');
   return rows[0];
@@ -135,6 +144,9 @@ test('D1 local SQL export restores schema, migration ledger, synthetic rows and 
     assert.equal(Number(before.locked_delta), 678);
     assert.ok(Number(before.migration_count) > 0, 'source must include the applied migration ledger');
     assert.ok(Number(before.trigger_count) > 0, 'source must include database immutability triggers');
+    assert.ok(before.migration_signature, 'source must preserve the exact applied migration ledger');
+    assert.ok(before.schema_signature, 'source must preserve the complete schema object definition');
+    assert.equal(Number(before.foreign_key_violations), 0, 'source database must have no foreign-key violations');
 
     // Export from the isolated source workspace, then import into a separate empty local D1.
     runWrangler([
