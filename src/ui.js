@@ -4513,7 +4513,7 @@ function memberKoinHelpView(){
   ['Apa fungsi grafik pola?','Grafik merupakan bahan edukasi untuk membaca pola. Grafik tidak menjadi sumber nilai uang dan tidak menentukan hasil ronde.'],
   ['Bagaimana membaca Log dan Akurasi?','Log memuat ronde yang selesai. Rumus skor, target, dan akurasi final belum ditetapkan dalam panduan yang tersedia.'],
   ['Bagaimana menjaga keamanan akun?','Gunakan kata sandi yang kuat, jangan membagikan kode verifikasi, dan keluar dari akun setelah memakai perangkat bersama.'],
-  ['Apakah fitur Koin sudah aktif?','Belum. Akun Koin, daftar arena, target ronde, dan penyimpanan hasil belum tersedia pada build ini.']
+  ['Apakah fitur Koin sudah aktif?','Saldo Koin dan riwayat ledger sudah tersedia. Arena, pembuatan ronde, penentuan hasil, dan settlement masih dalam tahap implementasi.']
  ];
  return '<div class="biner-koin-page">'+memberKoinHeader('BINER / PANDUAN','Pusat Bantuan','Informasi permainan Koin internal dan keamanan akun.')+memberKoinNotice()+
   '<section class="biner-koin-panel biner-koin-faq"><div class="biner-koin-panel-head"><div><h2>Pertanyaan Umum</h2><p>Panduan penggunaan Mode Game Koin Internal.</p></div></div><label class="biner-koin-help-search">Cari topik bantuan<input type="search" data-koin-help-search placeholder="Cari topik bantuan..." autocomplete="off"></label><p class="biner-koin-help-empty" data-koin-help-empty hidden>Topik bantuan tidak ditemukan.</p>'+faqs.map(function(item,index){return '<details '+(index===0?'open':'')+'><summary>'+esc(item[0])+'</summary><p>'+esc(item[1])+'</p></details>';}).join('')+'</section></div>';
