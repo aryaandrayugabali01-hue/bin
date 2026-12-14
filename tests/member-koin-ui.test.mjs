@@ -13,7 +13,7 @@ function blockBetween(source, start, end) {
 
 test('Authenticated Member is routed to the v1.1 Koin-mode screens and detail routes', () => {
   assert.match(ui,/data-nav="arena"/);
-  assert.match(ui,/\['arena','▥','Arena Tantangan'\]/);
+  assert.match(ui,/\['arena','▥','Arena'\]/);
   assert.match(ui,/const primary=\['home','results','arena','profile'\]/);
   assert.match(ui,/if\(route==='trade'\)return 'arena'/);
   assert.match(ui,/koin-round-detail/);
