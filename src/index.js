@@ -105,9 +105,12 @@ function requireRole(user, roles = ['admin', 'owner']) {
   if (!roles.includes(user.role)) throw Object.assign(new Error('Akses tidak diizinkan.'), { status: 403, code: 'FORBIDDEN' });
 }
 function auditRequestContext(request){if(!request)return {};const cf=request.cf||{};return {ip:request.headers.get('CF-Connecting-IP')||null,city:cf.city||null,region:cf.region||null,country:cf.country||null,timezone:cf.timezone||null,userAgent:String(request.headers.get('User-Agent')||'').slice(0,240)};}
-function auditStatement(env,actor,action,entityType,entityId,metadata={},request=null){
+function auditStatement(env,actor,action,entityType,entityId,metadata={},request=null,requirePreviousChange=false){
   const details={...metadata,request:auditRequestContext(request)};
-  return env.DB.prepare('INSERT INTO audit_logs (id,actor_user_id,action,entity_type,entity_id,metadata_json) VALUES (?,?,?,?,?,?)')
+  const sql = requirePreviousChange
+    ? 'INSERT INTO audit_logs (id,actor_user_id,action,entity_type,entity_id,metadata_json) SELECT ?,?,?,?,?,? WHERE changes()=1'
+    : 'INSERT INTO audit_logs (id,actor_user_id,action,entity_type,entity_id,metadata_json) VALUES (?,?,?,?,?,?)';
+  return env.DB.prepare(sql)
     .bind(uuid(),actor?.id||null,action,entityType,entityId||null,JSON.stringify(details));
 }
 async function audit(env,actor,action,entityType,entityId,metadata={},request=null){
@@ -837,7 +840,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
           SELECT 1 FROM users WHERE id=? AND role='owner' AND status='ACTIVE'
           AND EXISTS (SELECT 1 FROM owner_guard WHERE singleton_id=1 AND owner_user_id=?)
         )`).bind(tokenHash, user.id, expiresAt, user.id, user.id));
-      statements.push(auditStatement(env, { ...user, role:'owner' }, 'OWNER_BOOTSTRAPPED', 'USER', user.id, {}, request));
+      statements.push(auditStatement(env, { ...user, role:'owner' }, 'OWNER_BOOTSTRAPPED', 'USER', user.id, {}, request, true));
       statements.push(env.DB.prepare('DELETE FROM sessions WHERE token_hash=? AND user_id=? AND changes()=1')
         .bind(memberTokenHash, user.id));
       results = await env.DB.batch(statements);
@@ -852,7 +855,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
           SELECT 1 FROM users WHERE id=? AND role='owner' AND status='ACTIVE'
           AND EXISTS (SELECT 1 FROM owner_guard WHERE singleton_id=1 AND owner_user_id=?)
         )`).bind(tokenHash, user.id, expiresAt, user.id, user.id));
-      statements.push(auditStatement(env, user, 'OWNER_SESSION_RECOVERED', 'USER', user.id, {}, request));
+      statements.push(auditStatement(env, user, 'OWNER_SESSION_RECOVERED', 'USER', user.id, {}, request, true));
       statements.push(env.DB.prepare('DELETE FROM sessions WHERE token_hash=? AND user_id=? AND changes()=1')
         .bind(memberTokenHash, user.id));
       results = await env.DB.batch(statements);
