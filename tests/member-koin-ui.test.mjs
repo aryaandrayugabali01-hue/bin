@@ -44,8 +44,8 @@ test('Koin Member screens do not render legacy IDR, trading or sample-balance co
   assert.match(screens,/Koin tidak dapat dibeli dengan uang, dijual, ditarik, ditransfer, diperjualbelikan, atau ditukar menjadi uang maupun manfaat bernilai ekonomi/);
   assert.match(screens,/Saldo Koin belum dapat dimuat/);
   const refresh=blockBetween(ui,'async function refresh(options={}){','function nav(){');
-  assert.match(refresh,/api\\('\/api\/koin\/account'\\)/);
-  assert.match(refresh,/api\\('\/api\/koin\/ledger\\?limit=30'\\)/);
+  assert.ok(refresh.includes("api('/api/koin/account')"));
+  assert.ok(refresh.includes("api('/api/koin/ledger?limit=30')"));
 });
 
 test('Arena preview opens a local accessible dialog while round-start actions remain disabled', () => {
