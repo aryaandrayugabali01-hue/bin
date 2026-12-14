@@ -331,7 +331,8 @@ async function completeGoogleLogin(request, env) {
     const cookieName = ownerSession ? 'biner_owner_session' : 'biner_session';
     const headers = new Headers({ Location: new URL(destination, request.url).href, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
     for (const cookie of clearGoogleCookies()) headers.append('Set-Cookie', cookie);
-    headers.append('Set-Cookie', sessionCookie(session, sessionMaxAge, cookieName, ownerSession ? 'Strict' : 'Lax'));
+    // Google returns through a cross-site top-level navigation; Lax carries the new session on the safe redirect to /owner.
+    headers.append('Set-Cookie', sessionCookie(session, sessionMaxAge, cookieName, 'Lax'));
     return new Response(null, { status: 302, headers });
   } catch (error) {
     return googleLoginErrorRedirect(request, 'failed');
