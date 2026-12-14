@@ -11,14 +11,17 @@ function blockBetween(source, start, end) {
   return source.slice(first, last);
 }
 
-test('Authenticated Member is routed to the nine Koin-mode screens', () => {
-  assert.match(ui, /data-nav="arena"/);
-  assert.match(ui, /\['arena','▥','Arena Tantangan'\]/);
-  assert.match(ui, /const primary=\['home','results','arena','profile'\]/);
-  assert.match(ui, /if\(route==='trade'\)return 'arena'/);
-  assert.match(ui, /if\(userArea&&!\['home','results','arena','contracts','profit','sim-wallet','help','profile','account-settings','messages'\]\.includes\(state\.page\)\)state\.page='home'/);
-  assert.match(ui, /Object\.assign\(views,\{home:memberKoinHomeView,arena:memberKoinArenaView,contracts:memberKoinRoundsView,results:memberKoinLogView,profit:memberKoinStatsView,'sim-wallet':memberKoinBagView,help:memberKoinHelpView,profile:memberKoinProfileView,messages:memberKoinNotificationsView\}\)/);
-  for (const fn of ['memberKoinHomeView','memberKoinArenaView','memberKoinRoundsView','memberKoinLogView','memberKoinStatsView','memberKoinBagView','memberKoinProfileView','memberKoinNotificationsView','memberKoinHelpView']) {
+test('Authenticated Member is routed to the v1.1 Koin-mode screens and detail routes', () => {
+  assert.match(ui,/data-nav="arena"/);
+  assert.match(ui,/\['arena','▥','Arena Tantangan'\]/);
+  assert.match(ui,/const primary=\['home','results','arena','profile'\]/);
+  assert.match(ui,/if\(route==='trade'\)return 'arena'/);
+  assert.match(ui,/koin-round-detail/);
+  assert.match(ui,/koin-topup-detail/);
+  assert.match(ui,/memberKoinRoundDetailView/);
+  assert.match(ui,/memberKoinTopUpDetailView/);
+  assert.match(ui,/if\(route==='account-settings'\)return 'profile'/);
+  for (const fn of ['memberKoinHomeView','memberKoinArenaView','memberKoinRoundsView','memberKoinLogView','memberKoinRoundDetailView','memberKoinTopUpDetailView','memberKoinStatsView','memberKoinBagView','memberKoinProfileView','memberKoinNotificationsView','memberKoinHelpView']) {
     assert.ok(ui.includes('function '+fn+'()'), 'missing Member screen '+fn);
   }
 });
@@ -36,7 +39,7 @@ test('Koin Member screens do not render legacy IDR, trading or sample-balance co
   ];
   for (const [name,start,end] of names) {
     const page=blockBetween(ui,start,end);
-    assert.doesNotMatch(page,/DATA CONTOH|IDR|Rp\s*\d|Rise\s*\/\s*Fall|Winrate|Payout|Top\s*Up|Deposit|Penarikan/i,name+' must not show legacy financial simulator labels');
+    assert.doesNotMatch(page,/DATA CONTOH|IDR|Rp\s*\d|Rise\s*\/\s*Fall|Winrate|Payout|Deposit|Penarikan/i,name+' must not show legacy financial simulator labels');
     assert.doesNotMatch(page,/\bapi\s*\(/,name+' must not call production APIs');
   }
   const screens=blockBetween(ui,'function memberKoinHeader(','function render(){');
@@ -103,6 +106,36 @@ test('Member profile no longer exposes the legacy wallet, bank account or cash a
   assert.match(profile,/Perangkat &amp; Sesi · belum tersedia/);
   assert.match(profile,/Verifikasi Akun · /);
   assert.match(profile,/id="logout"/);
+});
+
+
+test('Member Log mirrors v1.1 Games and Top Up tabs with a shared date filter', () => {
+  const log=blockBetween(ui,'function memberKoinLogView(){','function memberKoinRoundDetailView(){');
+  assert.match(log,/data-koin-log-date="from"/);
+  assert.match(log,/data-koin-log-date="to"/);
+  assert.match(log,/data-koin-log-tab="topup"/);
+  assert.match(log,/data-koin-log-tab="games"/);
+  assert.match(log,/data-koin-log-filter="all"/);
+  assert.match(log,/data-koin-log-filter="profit"/);
+  assert.match(log,/data-koin-log-filter="loss"/);
+  assert.match(log,/Belum ada riwayat permainan/);
+  assert.match(log,/Belum ada riwayat Top Up/);
+  assert.match(ui,/state\\.koinLogFrom=field\\.value/);
+  assert.match(ui,/state\\.koinLogTo=field\\.value/);
+});
+
+test('Member game and Top Up detail pages contain placeholders, not fixture transactions', () => {
+  const game=blockBetween(ui,'function memberKoinRoundDetailView(){','function memberKoinTopUpDetailView(){');
+  const topup=blockBetween(ui,'function memberKoinTopUpDetailView(){','function memberKoinStatsView(){');
+  assert.match(game,/Detail Permainan/);
+  assert.match(game,/Saldo sebelum/);
+  assert.match(game,/Saldo setelah/);
+  assert.match(topup,/Jumlah Koin/);
+  assert.match(topup,/Referensi transaksi/);
+  assert.match(topup,/Transaksi Top Up belum diaktifkan/);
+  assert.match(ui,/data-koin-log-detail="game"/);
+  assert.match(ui,/data-koin-log-detail="topup"/);
+  assert.match(ui,/memberNavigate\\(b\\.dataset\\.koinLogDetail==='topup'\\?'koin-topup-detail':'koin-round-detail'\\)/);
 });
 
 test('Koin Member layout is scoped and includes the requested phone and desktop breakpoints', () => {
