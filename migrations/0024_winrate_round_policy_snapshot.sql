@@ -12,8 +12,27 @@ BEFORE INSERT ON koin_rounds
 WHEN NEW.policy_effective_at IS NULL
   OR NEW.global_policy_effective_at IS NULL
   OR NEW.global_policy_id IS NULL
-  OR (NEW.policy_scope='GLOBAL' AND (NEW.user_policy_id IS NOT NULL OR NEW.user_policy_version IS NOT NULL))
-  OR (NEW.policy_scope='PER_USER' AND (NEW.user_policy_id IS NULL OR NEW.user_policy_version IS NULL))
+  OR NOT EXISTS (
+    SELECT 1 FROM koin_policies g
+    WHERE g.id=NEW.global_policy_id AND g.scope='GLOBAL'
+      AND g.version=NEW.global_policy_version
+      AND g.effective_at=NEW.global_policy_effective_at
+  )
+  OR (NEW.policy_scope='GLOBAL' AND (
+    NEW.user_policy_id IS NOT NULL OR NEW.user_policy_version IS NOT NULL
+    OR NEW.policy_effective_at<>NEW.global_policy_effective_at
+    OR NEW.policy_version<>NEW.global_policy_version
+  ))
+  OR (NEW.policy_scope='PER_USER' AND (
+    NEW.user_policy_id IS NULL OR NEW.user_policy_version IS NULL
+    OR NOT EXISTS (
+      SELECT 1 FROM koin_policies p
+      WHERE p.id=NEW.user_policy_id AND p.scope='PER_USER'
+        AND p.target_user_id=NEW.user_id
+        AND p.version=NEW.user_policy_version
+        AND p.effective_at=NEW.policy_effective_at
+    )
+  ))
 BEGIN
   SELECT RAISE(ABORT, 'Koin round requires a complete immutable policy snapshot');
 END;
