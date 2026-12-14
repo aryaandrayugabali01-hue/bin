@@ -75,7 +75,7 @@ test('Stage 1 uses one canonical BINER v1.1 design-token root and mobile breakpo
 test('Profit dashboard is registered and its fixture is clearly labelled as sample IDR data', () => {
   const profit = blockBetween(ui, 'const PROFIT_FIXTURE_ROWS=[', 'function memberPrototypeHeader(');
   assert.match(ui, /profit:profitView/);
-  assert.match(ui, /\['profit','▤','Statistik & Performa'\]/);
+  assert.match(ui, /profit:memberKoinStatsView/);
   assert.match(profit, /DATA CONTOH/);
   assert.match(profit, /IDR virtual/);
   assert.match(profit, /Kurva Performa/);
@@ -146,7 +146,7 @@ test('Rise/Fall workspace is a disabled prototype with no order API or wallet mu
 
 test('Legacy trading module is no longer reachable from the Member portal', () => {
   const render = blockBetween(ui, 'function render(){', 'async function boot(){');
-  assert.match(render, /if\(userArea&&!\['home','results','arena','contracts','profit','sim-wallet','help','profile','account-settings','messages','koin-round-detail','koin-topup-detail'\]\.includes\(state\.page\)\)state\.page='home'/);
+  assert.match(render, /if\(userArea&&!\['home','results','arena','contracts','profit','sim-wallet','help','profile','account-settings','messages','koin-round-detail','koin-topup-detail','koin-password','koin-verification','koin-settings'\]\.includes\(state\.page\)\)state\.page='home'/);
   const refresh = blockBetween(ui, 'async function refresh(options={}){', 'function nav(){');
   assert.doesNotMatch(refresh, /api\('\/api\/(wallet|transactions|trading\/positions)'\)/);
 });
@@ -195,17 +195,18 @@ test('Destructive buttons stay red and inactive member navigation stays neutral'
 });
 
 
-test('Member drawer exposes the nine game-mode pages without legacy money destinations', () => {
+test('Member drawer exposes the v1.1 destinations without legacy money routes', () => {
   const menu = blockBetween(ui, 'function globalMenu(){', "if(state.portal==='admin'){");
   for (const entry of [
-    "['home','⌂','Beranda Gim']",
-    "['results','⌁','Log Ronde']",
-    "['arena','▥','Arena Tantangan']",
-    "['contracts','◷','Ronde Berjalan']",
-    "['profit','▤','Statistik & Performa']",
-    "['sim-wallet','◈','Tas Koin']",
-    "['profile','◉','Profil & Keamanan']",
+    "['home','⌂','Home']",
+    "['arena','▥','Arena']",
+    "['results','⌁','Log']",
+    "['profile','◉','Profil']",
+    "['account-settings','♙','Data Akun']",
+    "['koin-password','♢','Ubah Kata Sandi']",
+    "['koin-verification','✓','Verifikasi Akun']",
     "['messages','✉','Notifikasi']",
+    "['koin-settings','⚙','Pengaturan']",
     "['help','?','Pusat Bantuan']"
   ]) assert.ok(menu.includes(entry), 'missing Member menu entry ' + entry);
   assert.doesNotMatch(menu, /legacy-trade|transactions|deposit|withdraw|exchange/);
