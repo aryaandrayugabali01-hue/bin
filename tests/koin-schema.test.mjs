@@ -152,21 +152,22 @@ test('Koin round constraints enforce approved stake, duration, snapshots and two
     const insertRound = db.prepare(`
       INSERT INTO koin_rounds (
         id,user_id,request_id,asset_symbol,direction,stake_cents,duration_seconds,
-        round_state,outcome,policy_scope,effective_winrate_percent,policy_version,
+        round_state,outcome,planned_outcome,outcome_draw_basis_points,rng_algorithm,
+        planned_payout_factor_basis_points,policy_scope,effective_winrate_percent,policy_version,
         global_policy_version,user_policy_version,distribution_mode,batch_id,
-        batch_slot_number,outcome_ticket_hash,ends_at
-      ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+        batch_slot_number,outcome_ticket_hash,policy_effective_at,ends_at
+      ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
     `);
     insertRound.run(
       'round-1','member-1','request-round-1','XAUUSD','NAIK',10000,15,
-      'ACTIVE',null,'GLOBAL',65,1,1,null,'PROBABILITY',null,null,
-      'ticket-hash-1','2026-12-14T00:00:15.000Z'
+      'ACTIVE',null,'KALAH',5000,'WEB_CRYPTO_UNIFORM_10000_V1',null,'GLOBAL',65,1,1,null,'PROBABILITY',null,null,
+      'ticket-hash-1','2026-12-14T00:00:00.000Z','2026-12-14T00:00:15.000Z'
     );
 
     assert.throws(() => insertRound.run(
       'round-invalid-stake','member-1','request-round-invalid','XAUUSD','NAIK',9999,15,
-      'ACTIVE',null,'GLOBAL',65,1,1,null,'PROBABILITY',null,null,
-      'ticket-hash-invalid','2026-12-14T00:00:15.000Z'
+      'ACTIVE',null,'KALAH',5000,'WEB_CRYPTO_UNIFORM_10000_V1',null,'GLOBAL',65,1,1,null,'PROBABILITY',null,null,
+      'ticket-hash-invalid','2026-12-14T00:00:00.000Z','2026-12-14T00:00:15.000Z'
     ), /CHECK constraint failed/);
     assert.throws(() => insertRound.run(
       'round-invalid-duration','member-1','request-round-duration','XAUUSD','NAIK',10000,120,
@@ -175,8 +176,8 @@ test('Koin round constraints enforce approved stake, duration, snapshots and two
     ), /CHECK constraint failed/);
     assert.throws(() => insertRound.run(
       'round-invalid-outcome','member-1','request-round-outcome','XAUUSD','NAIK',10000,15,
-      'SETTLED','DRAW','GLOBAL',65,1,1,null,'PROBABILITY',null,null,
-      'ticket-hash-outcome','2026-12-14T00:00:15.000Z'
+      'SETTLED','DRAW','KALAH',5000,'WEB_CRYPTO_UNIFORM_10000_V1',null,'GLOBAL',65,1,1,null,'PROBABILITY',null,null,
+      'ticket-hash-outcome','2026-12-14T00:00:00.000Z','2026-12-14T00:00:15.000Z'
     ), /CHECK constraint failed/);
 
     assert.throws(() => db.prepare('UPDATE koin_rounds SET policy_version=2 WHERE id=?').run('round-1'), /Invalid or repeated Koin round state transition|snapshot is immutable/);
@@ -201,14 +202,15 @@ test('Koin reservation and round can reach only one terminal settlement', () => 
     db.prepare(`
       INSERT INTO koin_rounds (
         id,user_id,request_id,asset_symbol,direction,stake_cents,duration_seconds,
-        round_state,outcome,policy_scope,effective_winrate_percent,policy_version,
+        round_state,outcome,planned_outcome,outcome_draw_basis_points,rng_algorithm,
+        planned_payout_factor_basis_points,policy_scope,effective_winrate_percent,policy_version,
         global_policy_version,user_policy_version,distribution_mode,batch_id,
-        batch_slot_number,outcome_ticket_hash,ends_at
-      ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+        batch_slot_number,outcome_ticket_hash,policy_effective_at,ends_at
+      ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
     `).run(
       'round-settle','member-1','request-settle-1','XAUUSD','TURUN',10000,15,
-      'ACTIVE',null,'GLOBAL',65,1,1,null,'PROBABILITY',null,null,
-      'ticket-hash-settle','2026-12-14T00:00:15.000Z'
+      'ACTIVE',null,'MENANG',6500,'WEB_CRYPTO_UNIFORM_10000_V1',9000,'GLOBAL',65,1,1,null,'PROBABILITY',null,null,
+      'ticket-hash-settle','2026-12-14T00:00:00.000Z','2026-12-14T00:00:15.000Z'
     );
 
     db.prepare(`
