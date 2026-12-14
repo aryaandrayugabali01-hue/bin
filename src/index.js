@@ -656,12 +656,14 @@ if (path === '/api/auth/logout' && method === 'POST') {
     
   if (path === '/api/admin/winrate' && method === 'GET') {
     requireRole(user, ['admin']);
-    const [globalHistory, perUserLatest, auditRows] = await Promise.all([
+    const now = new Date().toISOString();
+    const [globalHistory, globalEffective, perUserLatest, auditRows] = await Promise.all([
       env.DB.prepare("SELECT p.*,u.display_name AS actor_name FROM admin_winrate_policies p LEFT JOIN users u ON u.id=p.created_by WHERE p.scope='GLOBAL' ORDER BY p.version DESC LIMIT 100").all(),
+      env.DB.prepare("SELECT * FROM admin_winrate_policies WHERE scope='GLOBAL' AND effective_at<=? ORDER BY effective_at DESC,version DESC LIMIT 1").bind(now).first(),
       env.DB.prepare("SELECT p.*,u.display_name AS target_name,u.phone AS target_phone,a.display_name AS actor_name FROM admin_winrate_policies p JOIN users u ON u.id=p.target_user_id LEFT JOIN users a ON a.id=p.created_by WHERE p.scope='PER_USER' AND p.version=(SELECT MAX(px.version) FROM admin_winrate_policies px WHERE px.scope='PER_USER' AND px.target_user_id=p.target_user_id) ORDER BY p.created_at DESC LIMIT 200").all(),
       env.DB.prepare("SELECT a.*,actor.display_name AS actor_name,target.display_name AS target_name FROM admin_winrate_policy_audit a LEFT JOIN users actor ON actor.id=a.actor_user_id LEFT JOIN users target ON target.id=a.target_user_id ORDER BY a.created_at DESC LIMIT 100").all()
     ]);
-    return json({ ok: true, globalHistory: globalHistory.results || [], perUser: perUserLatest.results || [], audit: auditRows.results || [] });
+    return json({ ok: true, globalHistory: globalHistory.results || [], globalEffective, perUser: perUserLatest.results || [], audit: auditRows.results || [] });
   }
   if (path === '/api/admin/winrate' && method === 'POST') {
     requireRole(user, ['admin']);
