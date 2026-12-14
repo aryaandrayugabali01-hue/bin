@@ -201,7 +201,7 @@ For schema work, verify the local D1 schema and migration history first. Remote 
 |---|---|---|
 | 1 | Member shell, Home, and bottom-navigation order | LIVE — Worker version 75 |
 | 2 | Arena assets, Arena trading, symbols, UP/DOWN confirmation, modal behavior | LIVE — Worker version 76 |
-| 3 | Log tabs, filters, round detail, win/loss result, top-up detail visual-only | NOT STARTED |
+| 3 | Log tabs, filters, round detail, win/loss result, top-up detail visual-only | LIVE — Worker version 77 |
 | 4 | Profile, account data, password, verification, notifications, settings, Drawer, Help Center | NOT STARTED |
 
 Overall Gate 0 remains **NOT GO**. This visual release does not change the outstanding Koin ledger, reservation/recovery, game outcome engine, or persisted Admin Winrate gates.
@@ -241,4 +241,41 @@ Overall Gate 0 remains **NOT GO**. This visual release does not change the outst
 | 4 | Profile, account data, password, verification, notifications, settings, Drawer, Help Center | NOT STARTED |
 
 Overall Gate 0 remains **NOT GO**. The visual work does not implement the outstanding ledger, reservation/recovery, outcome engine, or persisted Admin Winrate.
+
+## 12. Member visual rollout work unit — Phase 3 Log — 2026-12-15
+
+**PR:** #65 — https://github.com/aryaandrayugabali01-hue/bin/pull/65  
+**Merged main commit:** `bba23696b62a5861adc0f662f01bf1f7741da7c4`  
+**Review head:** `95983463f94661f9ca3e3a52ff005749b93d701f`  
+**GitHub Actions main run:** `49352038448` (run #1008) — completed successfully. Source packing, `npm run check`, and `npm test` passed. Regression summary: **299 passed, 0 failed**.  
+**Production Worker:** `biner`  
+**Cloudflare deployment ID:** `1a5cb6e4-4056-46a7-81a1-75ff5eb7fcd9`  
+**Worker version:** `1afc34fe-a103-4d7a-8efb-6c7a3058faaf` (**version number 77**)  
+**Traffic allocation:** 100%  
+**Deployment timestamp:** `2026-12-14T17:48:17.935256Z`
+
+### Phase 3 delivered
+- Member Log now follows the v1.1 hierarchy with **Permainan** and **Top Up** tabs.
+- Shared date-from/date-to controls are available on both tabs.
+- Games tab includes **Semua**, **Profit**, and **Loss** filters.
+- Added separate detail screens for game rounds and Top Up transactions, with navigation back to Log.
+- Balances, P&L, nominal, multiplier, result, timestamps and transaction references remain unavailable placeholders until authoritative data exists.
+- No sample transaction rows or mock financial values are shown.
+
+### Safety and evidence boundary
+- No D1 migration or production data write was performed.
+- No Top Up invoice, payment, Koin credit, ledger mutation, round settlement or withdrawal path was activated.
+- Log and detail screens are UI-only and do not call payment or ledger APIs.
+- Cloudflare control-plane confirms Worker version 77 is deployed at 100%.
+- End-user browser/DNS smoke check against `https://biner.my.id` remains unavailable from the execution environment.
+
+### Updated visual rollout status
+| Phase | Scope | Status |
+|---|---|---|
+| 1 | Member shell, Home, and bottom-navigation order | LIVE — superseded by Worker version 77 |
+| 2 | Arena assets, Arena trading, symbols, UP/DOWN confirmation | LIVE — superseded by Worker version 77 |
+| 3 | Log tabs, date and result filters, game and Top Up details | LIVE — Worker version 77 |
+| 4 | Profile, account data, password, verification, notifications, settings, Drawer, Help Center | NOT STARTED |
+
+Overall Gate 0 remains **NOT GO**. The visual release does not implement the Koin ledger, reservation/recovery, game outcome engine, or persisted Admin Winrate.
 
