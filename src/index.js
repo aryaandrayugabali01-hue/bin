@@ -1,6 +1,8 @@
 import { APP_HTML } from './ui.js';
 import { renderLegalPage } from './legal-pages.js';
 import { getLiveMarketSnapshot } from './market-data.js';
+import { adminProvisionKoin, getKoinAccount, KoinServiceError, listKoinLedger } from './koin-service.js';
+import { formatKoinCents } from './koin-math.js';
 import { STATIC_ASSETS_CORE } from './static-assets-core.js';
 import { STATIC_ASSETS_EXTRA } from './static-assets-extra.js';
 import { STATIC_ASSETS_BRAND } from './static-assets-brand.js';
@@ -296,7 +298,8 @@ async function completeGoogleLogin(request, env) {
       const newUserId = uuid();
       const statements = [
         env.DB.prepare("INSERT OR IGNORE INTO users(id,email,phone,display_name,password_hash,role,status) VALUES(?,?,NULL,?,'oauth$google','user','ACTIVE')").bind(newUserId, internalEmail, displayName),
-        env.DB.prepare("INSERT OR IGNORE INTO auth_identities(id,provider,provider_subject,user_id,email,created_at,last_login_at) SELECT ?, 'google', ?, id, ?, ?, ? FROM users WHERE email=?").bind(uuid(), subject, email, now, now, internalEmail)
+        env.DB.prepare("INSERT OR IGNORE INTO auth_identities(id,provider,provider_subject,user_id,email,created_at,last_login_at) SELECT ?, 'google', ?, id, ?, ?, ? FROM users WHERE email=?").bind(uuid(), subject, email, now, now, internalEmail),
+        env.DB.prepare("INSERT OR IGNORE INTO koin_accounts(user_id) SELECT id FROM users WHERE email=? AND role='user'").bind(internalEmail)
       ];
       statements.push(env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) SELECT ?,user_id,'USER_REGISTERED','USER',?,? FROM auth_identities WHERE provider='google' AND provider_subject=?").bind(uuid(), newUserId, JSON.stringify({ registrationMethod: 'google', providerEmail: email, request: auditRequestContext(request) }), subject));
       await env.DB.batch(statements);
@@ -503,6 +506,7 @@ async function routeApi(request, env, ctx) {
         env.DB.prepare('INSERT INTO users(id,email,phone,invite_code_used,display_name,password_hash) VALUES(?,?,?,?,?,?)')
           .bind(userId, accountEmail, phone, '', displayName, passwordHash)
       ];
+      statements.push(env.DB.prepare('INSERT INTO koin_accounts(user_id) VALUES(?)').bind(userId));
       statements.push(env.DB.prepare("INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json) SELECT ?,?,'USER_REGISTERED','USER',?,? WHERE EXISTS(SELECT 1 FROM users WHERE id=?)").bind(uuid(), userId, userId, JSON.stringify({ email: email || null, phone, registrationMethod: 'password', request: auditRequestContext(request) }), userId));
       const registrationBatch = await env.DB.batch(statements);
       if (!(registrationBatch[0]?.meta?.changes > 0)) throw new Error('User registration insert did not complete.');
@@ -630,6 +634,26 @@ if (path === '/api/auth/logout' && method === 'POST') {
     }
     return json({ ok: true, notificationId, marked: true });
   }
+  if (path === '/api/koin/account' && method === 'GET') {
+    requireRole(user, ['user']);
+    try {
+      return json({ ok: true, account: await getKoinAccount(env.DB, user.id) });
+    } catch (error) {
+      if (error instanceof KoinServiceError) return fail(error.message, error.status, error.code);
+      throw error;
+    }
+  }
+  if (path === '/api/koin/ledger' && method === 'GET') {
+    requireRole(user, ['user']);
+    const rawLimit = Number(new URL(request.url).searchParams.get('limit') || 30);
+    try {
+      return json({ ok: true, items: await listKoinLedger(env.DB, user.id, rawLimit) });
+    } catch (error) {
+      if (error instanceof KoinServiceError) return fail(error.message, error.status, error.code);
+      throw error;
+    }
+  }
+
   if (path === '/api/owner/bootstrap' && method === 'POST') {
     if (env.OWNER_USERNAME && env.OWNER_PASSWORD) return fail('Gunakan halaman login Owner terpisah.', 403, 'OWNER_LOGIN_SEPARATE');
     if (user.role === 'owner') return fail('Akun ini sudah menjadi owner.', 409);
@@ -647,6 +671,48 @@ if (path === '/api/auth/logout' && method === 'POST') {
   if (path.startsWith('/api/admin/') || path.startsWith('/api/owner/')) {
     requireRole(user, path.startsWith('/api/admin/') ? ['admin'] : ['owner']);
     
+    if (path === '/api/admin/koin/accounts' && method === 'GET') {
+      const rows = await env.DB.prepare(`
+        SELECT u.id,u.display_name,u.status,k.available_cents,k.reserved_cents,k.updated_at
+        FROM users u JOIN koin_accounts k ON k.user_id=u.id
+        WHERE u.role='user'
+        ORDER BY u.created_at DESC LIMIT 200
+      `).all();
+      return json({
+        ok: true,
+        accounts: (rows.results || []).map(row => {
+          const available = Number(row.available_cents);
+          const reserved = Number(row.reserved_cents);
+          return {
+            userId: row.id,
+            displayName: row.display_name || 'Member',
+            status: row.status,
+            available: formatKoinCents(available),
+            reserved: formatKoinCents(reserved),
+            total: formatKoinCents(available + reserved),
+            updatedAt: row.updated_at || null
+          };
+        })
+      });
+    }
+    if (path === '/api/admin/koin/provision' && method === 'POST') {
+      try {
+        const body = await readJson(request);
+        const result = await adminProvisionKoin({
+          db: env.DB,
+          actor: user,
+          targetUserId: body.targetUserId,
+          amount: body.amount,
+          reason: body.reason,
+          idempotencyKey: request.headers.get('Idempotency-Key'),
+          requestId: request.headers.get('X-Request-ID') || undefined
+        });
+        return json(result.body, result.status);
+      } catch (error) {
+        if (error instanceof KoinServiceError) return fail(error.message, error.status, error.code);
+        throw error;
+      }
+    }
   if (path === '/api/admin/users' && method === 'GET') {
       const rows = await env.DB.prepare(`SELECT id,phone,display_name,role,status,created_at,is_verified
         FROM users ORDER BY created_at DESC LIMIT 200`).all();
