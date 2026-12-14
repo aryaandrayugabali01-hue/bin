@@ -44,3 +44,165 @@ test('User account controls have safe space above the fixed mobile navigation',(
  assert.ok(ui.includes('body.user-portal-active .main{padding-bottom:calc(124px + env(safe-area-inset-bottom))!important}'));
  assert.ok(ui.includes('body.user-portal-active .nx-logout{min-height:50px}'));
 });
+
+
+import { generateKeyPairSync, sign } from 'node:crypto';
+
+const ownerOAuthKeyPair = generateKeyPairSync('rsa', { modulusLength: 2048 });
+const ownerOAuthJwk = {
+  ...ownerOAuthKeyPair.publicKey.export({ format: 'jwk' }),
+  kid: 'biner-owner-reentry-test',
+  alg: 'RS256',
+  use: 'sig'
+};
+
+function makeOwnerOAuthIdToken(nonce) {
+  const now = Math.floor(Date.now() / 1000);
+  const encode = value => Buffer.from(JSON.stringify(value)).toString('base64url');
+  const unsigned = [
+    encode({ alg: 'RS256', typ: 'JWT', kid: 'biner-owner-reentry-test' }),
+    encode({
+      iss: 'https://accounts.google.com',
+      aud: 'biner-google-client',
+      exp: now + 300,
+      iat: now,
+      nonce,
+      sub: 'owner-google-subject',
+      email: 'owner@example.com',
+      email_verified: true,
+      name: 'BINER Owner'
+    })
+  ].join('.');
+  const signature = sign('RSA-SHA256', Buffer.from(unsigned), ownerOAuthKeyPair.privateKey).toString('base64url');
+  return unsigned + '.' + signature;
+}
+
+function createGoogleIdentityDb({ role = 'owner', guardId = 'owner-1', owners = [{ id: 'owner-1', status: 'ACTIVE' }] } = {}) {
+  const state = {
+    identity: {
+      identity_id: 'google-identity-1',
+      user_id: 'owner-1',
+      provider_email: 'owner@example.com',
+      display_name: 'BINER Owner',
+      role,
+      status: 'ACTIVE'
+    },
+    identityUpdated: false,
+    sessions: [],
+    audits: []
+  };
+  const DB = {
+    prepare(sql) {
+      let params = [];
+      return {
+        bind(...values) { params = values; return this; },
+        async first() {
+          if (sql.includes('SELECT ai.id AS identity_id')) {
+            return params[0] === 'google' && params[1] === 'owner-google-subject' ? state.identity : null;
+          }
+          if (sql.includes('SELECT owner_user_id FROM owner_guard WHERE singleton_id=1')) {
+            return guardId ? { owner_user_id: guardId } : null;
+          }
+          return null;
+        },
+        async all() {
+          if (sql.includes("SELECT id,status FROM users WHERE role='owner'")) return { results: owners };
+          return { results: [] };
+        },
+        async run() {
+          if (sql.startsWith('UPDATE auth_identities SET email=?,last_login_at=? WHERE id=?')) {
+            state.identityUpdated = true;
+            return { meta: { changes: 1 } };
+          }
+          if (sql.startsWith('INSERT INTO audit_logs')) {
+            state.audits.push({ actor_user_id: params[1], action: params[2] });
+            return { meta: { changes: 1 } };
+          }
+          if (sql.startsWith('INSERT INTO sessions (token_hash,user_id,expires_at)')) {
+            state.sessions.push({ token_hash: params[0], user_id: params[1] });
+            return { meta: { changes: 1 } };
+          }
+          throw new Error('Unexpected Google OAuth test SQL: ' + sql);
+        }
+      };
+    }
+  };
+  return { DB, state };
+}
+
+async function runGoogleCallback({ role, guardId, owners }) {
+  const nonce = 'owner-reentry-nonce';
+  const stateValue = 'owner-reentry-state';
+  const token = makeOwnerOAuthIdToken(nonce);
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async input => {
+    const url = String(input);
+    if (url === 'https://accounts.google.com/.well-known/openid-configuration') {
+      return new Response(JSON.stringify({
+        issuer: 'https://accounts.google.com',
+        authorization_endpoint: 'https://accounts.google.com/o/oauth2/v2/auth',
+        token_endpoint: 'https://oauth2.googleapis.com/token',
+        jwks_uri: 'https://www.googleapis.com/oauth2/v3/certs'
+      }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    if (url === 'https://oauth2.googleapis.com/token') {
+      return new Response(JSON.stringify({ id_token: token }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    if (url === 'https://www.googleapis.com/oauth2/v3/certs') {
+      return new Response(JSON.stringify({ keys: [ownerOAuthJwk] }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    throw new Error('Unexpected Google OAuth test fetch: ' + url);
+  };
+  try {
+    const { DB, state: dbState } = createGoogleIdentityDb({ role, guardId, owners });
+    const request = new Request(
+      'https://biner.my.id/api/auth/google/callback?code=synthetic-code&state=' + stateValue,
+      { headers: { cookie: 'biner_google_state=' + stateValue + '; biner_google_nonce=' + nonce + '; biner_google_verifier=synthetic-verifier' } }
+    );
+    const response = await app.fetch(request, { DB, GOOGLE_CLIENT_ID: 'biner-google-client', GOOGLE_CLIENT_SECRET: 'synthetic-client-secret' }, {});
+    return { response, dbState };
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+}
+
+test('Google OAuth restores a bootstrapped Owner only when owner_guard points to the sole active Owner', async () => {
+  const { response, dbState } = await runGoogleCallback({
+    role: 'owner',
+    guardId: 'owner-1',
+    owners: [{ id: 'owner-1', status: 'ACTIVE' }]
+  });
+  assert.equal(response.status, 302);
+  assert.equal(response.headers.get('Location'), 'https://biner.my.id/');
+  assert.match(response.headers.get('Set-Cookie') || '', /biner_session=/);
+  assert.equal(dbState.sessions.length, 1);
+  assert.equal(dbState.sessions[0].user_id, 'owner-1');
+  assert.deepEqual(dbState.audits.map(item => item.action), ['GOOGLE_LOGIN']);
+  assert.equal(dbState.identityUpdated, true);
+});
+
+test('Google OAuth rejects Owner re-entry when the singleton guard is missing or inconsistent', async () => {
+  const { response, dbState } = await runGoogleCallback({
+    role: 'owner',
+    guardId: 'different-owner',
+    owners: [{ id: 'owner-1', status: 'ACTIVE' }]
+  });
+  assert.equal(response.status, 302);
+  assert.match(response.headers.get('Location') || '', /google_error=account_unavailable/);
+  assert.equal(dbState.sessions.length, 0);
+  assert.equal(dbState.audits.length, 0);
+  assert.equal(dbState.identityUpdated, false);
+});
+
+test('Google OAuth Member login remains available without an Owner guard', async () => {
+  const { response, dbState } = await runGoogleCallback({
+    role: 'user',
+    guardId: null,
+    owners: []
+  });
+  assert.equal(response.status, 302);
+  assert.equal(response.headers.get('Location'), 'https://biner.my.id/');
+  assert.match(response.headers.get('Set-Cookie') || '', /biner_session=/);
+  assert.equal(dbState.sessions.length, 1);
+  assert.equal(dbState.sessions[0].user_id, 'owner-1');
+});
