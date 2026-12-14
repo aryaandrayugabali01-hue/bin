@@ -200,9 +200,45 @@ For schema work, verify the local D1 schema and migration history first. Remote 
 | Phase | Scope | Status |
 |---|---|---|
 | 1 | Member shell, Home, and bottom-navigation order | LIVE — Worker version 75 |
-| 2 | Arena assets, Arena trading, symbols, UP/DOWN confirmation, modal behavior | NOT STARTED |
+| 2 | Arena assets, Arena trading, symbols, UP/DOWN confirmation, modal behavior | LIVE — Worker version 76 |
 | 3 | Log tabs, filters, round detail, win/loss result, top-up detail visual-only | NOT STARTED |
 | 4 | Profile, account data, password, verification, notifications, settings, Drawer, Help Center | NOT STARTED |
 
 Overall Gate 0 remains **NOT GO**. This visual release does not change the outstanding Koin ledger, reservation/recovery, game outcome engine, or persisted Admin Winrate gates.
+
+## 11. Member visual rollout work unit — Phase 2 Arena — 2026-12-15
+
+**PR:** #64 — https://github.com/aryaandrayugabali01-hue/bin/pull/64  
+**Merged main commit:** `cf400c0b91ec39be1d60ddd9e5cbf27140c2fc48`  
+**Review head:** `803cd12a67030056e7171475f53b6f72b7d5337b`  
+**GitHub Actions main run:** `49350245726` (run #988) — completed successfully. Source packing, `npm run check`, and `npm test` passed. Regression summary: **297 passed, 0 failed**.  
+**Production Worker:** `biner`  
+**Cloudflare deployment ID:** `00d00819-2af4-4ec5-bac9-bf2db508f1e7`  
+**Worker version:** `81175b0c-ed7b-4e32-9afe-a3be61f8e59c` (**version number 76**)  
+**Traffic allocation:** 100%  
+**Deployment timestamp:** `2026-12-14T17:39:46.293139Z`
+
+### Phase 2 delivered
+- `src/ui.js`: Arena asset selector lists XAUUSD.vxc, BTCUSD.vxc, CADJPY.vxc, EURUSD.vxc, EURCAD.vxc, and XAGUSD.vxc with local symbol search.
+- Selecting a symbol opens the Arena trading presentation. The duration controls are 15s, 30s, 45s, 60s, and 5m.
+- The wager control follows the mockup's 25:75 split between available Koin and the wager input, with local minus/plus controls.
+- UP and DOWN each open an accessible confirmation dialog. The Confirm action remains disabled pending the authoritative Koin ledger, reservation, round outcome engine, and Gate 0.
+- Prices, available balance, multipliers, potential win, and result remain unavailable placeholders; the sample values from mockup PNGs are not used as production data.
+- State for symbol, duration, wager, and confirmation is local UI state only. No Arena API mutation is performed.
+
+### Safety and evidence boundary
+- No D1 migration or production data write was performed.
+- No round creation, Koin reservation, result settlement, payment, or top-up path was activated.
+- Cloudflare control-plane confirms Worker version 76 is deployed at 100%.
+- External browser/DNS smoke check against `https://biner.my.id` remains unavailable from the execution environment; CI and Cloudflare deployment evidence are verified.
+
+### Updated visual rollout status
+| Phase | Scope | Status |
+|---|---|---|
+| 1 | Member shell, Home, and bottom-navigation order | LIVE — Worker version 75; superseded by 76 |
+| 2 | Arena assets, Arena trading, symbols, UP/DOWN confirmation | LIVE — Worker version 76 |
+| 3 | Log tabs, filters, round detail, win/loss result, top-up detail visual-only | NOT STARTED |
+| 4 | Profile, account data, password, verification, notifications, settings, Drawer, Help Center | NOT STARTED |
+
+Overall Gate 0 remains **NOT GO**. The visual work does not implement the outstanding ledger, reservation/recovery, outcome engine, or persisted Admin Winrate.
 
