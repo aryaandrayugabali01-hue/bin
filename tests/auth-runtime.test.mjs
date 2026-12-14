@@ -508,6 +508,23 @@ test('Owner bootstrap rejects invalid keys, existing Owner conflicts, and Admin 
   assert.equal(adminBootstrap.status, 401);
 });
 
+test('Owner bootstrap rejects malformed configured keys before counting attempts', async () => {
+  const DB = new FakeD1();
+  const env = { DB, BINER_BOOTSTRAP_KEY:'not-a-256-bit-hex-secret' };
+  const registration = await app.fetch(request('/api/auth/register', {
+    phone:'081234567898', password:'BinerBootstrap!2026'
+  }), env, {});
+  const memberCookie = registration.headers.get('Set-Cookie').split(';')[0];
+  const response = await app.fetch(request('/api/owner/bootstrap', {
+    bootstrapKey:env.BINER_BOOTSTRAP_KEY
+  }, { Cookie:memberCookie }), env, {});
+  assert.equal(response.status, 503);
+  assert.equal((await response.json()).error.code, 'BOOTSTRAP_KEY_CONFIGURATION_INVALID');
+  assert.equal(DB.authAttempts.size, 0);
+  assert.equal(DB.users[0].role, 'user');
+  assert.equal(DB.ownerGuard, null);
+});
+
 test('Owner bootstrap remains disabled when separate Owner credentials are configured', async () => {
   const DB = new FakeD1();
   const env = {
