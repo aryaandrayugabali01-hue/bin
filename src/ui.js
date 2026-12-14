@@ -3754,7 +3754,7 @@ body.user-portal-active .navbtn.active{background:rgba(0,202,219,.13)!important;
 body.user-portal-active .biner-final-page{gap:11px!important}
 body.user-portal-active .biner-koin-heading h1,body.user-portal-active .biner-koin-heading h2{font-weight:850!important}
 body.user-portal-active .biner-koin-heading small{color:#42cbd5!important}
-body.user-portal-active .biner-profile-v11-identity{display:flex;align-items:center;gap:13px}
+body.user-portal-active .biner-profile-v11-identity{align-items:center;gap:13px}
 body.user-portal-active .biner-profile-v11-person h2{margin:3px 0;font-size:18px}
 body.user-portal-active .biner-profile-v11-person p{margin:3px 0 8px;color:#a7bdc7;font-size:10px}
 body.user-portal-active .biner-profile-v11-menu{display:flex;flex-direction:column}
