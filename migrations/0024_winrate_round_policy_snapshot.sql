@@ -53,3 +53,17 @@ CREATE INDEX IF NOT EXISTS idx_koin_rounds_global_policy_snapshot
   ON koin_rounds(global_policy_id,global_policy_version,created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_koin_rounds_user_policy_snapshot
   ON koin_rounds(user_policy_id,user_policy_version,created_at DESC);
+
+-- Policy audit entries in the shared audit log are append-only as well.
+CREATE TRIGGER IF NOT EXISTS koin_policy_audit_logs_no_update
+BEFORE UPDATE ON audit_logs
+WHEN OLD.entity_type='KOIN_POLICY'
+BEGIN
+  SELECT RAISE(ABORT, 'Koin policy audit records are immutable');
+END;
+CREATE TRIGGER IF NOT EXISTS koin_policy_audit_logs_no_delete
+BEFORE DELETE ON audit_logs
+WHEN OLD.entity_type='KOIN_POLICY'
+BEGIN
+  SELECT RAISE(ABORT, 'Koin policy audit records are immutable');
+END;
