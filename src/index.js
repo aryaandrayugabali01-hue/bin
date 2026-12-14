@@ -751,8 +751,11 @@ if (path === '/api/auth/logout' && method === 'POST') {
       return fail('Sesi Owner tidak dapat diterbitkan. Periksa konfigurasi Owner.', 409, 'OWNER_SESSION_NOT_ISSUED');
     }
 
-    const actor = { ...user, role: 'owner' };
-    await audit(env, actor, user.role === 'user' ? 'OWNER_BOOTSTRAPPED' : 'OWNER_SESSION_RECOVERED', 'USER', user.id, {}, request);
+    if (user.role === 'user') {
+      await audit(env, { ...user, role: 'owner' }, 'OWNER_BOOTSTRAPPED', 'USER', user.id, {}, request);
+    } else {
+      await audit(env, user, 'OWNER_SESSION_RECOVERED', 'USER', user.id, {}, request);
+    }
     return json({
       ok: true,
       role: 'owner',
