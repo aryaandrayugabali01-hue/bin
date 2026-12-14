@@ -327,10 +327,62 @@ function constantTimeEqual(left, right) {
   for (let i = 0; i < size; i++) mismatch |= (a[i] || 0) ^ (b[i] || 0);
   return mismatch === 0;
 }
+function ownerSingletonConflict() {
+  return Object.assign(new Error('Konfigurasi Owner tidak konsisten. Pastikan hanya satu akun Owner aktif dan owner_guard menunjuk akun yang sama.'), {
+    status: 409,
+    code: 'OWNER_SINGLETON_CONFLICT'
+  });
+}
+async function ensureOwnerControlUser(env, username, email) {
+  const readOwners = async () => {
+    const result = await env.DB.prepare("SELECT id,email,display_name,role,status FROM users WHERE role='owner' ORDER BY created_at ASC LIMIT 2").all();
+    return result.results || [];
+  };
+  const readGuard = async () => env.DB.prepare('SELECT owner_user_id FROM owner_guard WHERE singleton_id=1').first();
+
+  let owners = await readOwners();
+  let guard = await readGuard();
+  if (guard) {
+    if (owners.length !== 1 || owners[0].id !== guard.owner_user_id) throw ownerSingletonConflict();
+    if (owners[0].status !== 'ACTIVE') {
+      throw Object.assign(new Error('Akun Owner utama dinonaktifkan.'), { status: 403, code: 'CONTROL_ACCOUNT_DISABLED' });
+    }
+    return owners[0];
+  }
+  if (owners.length > 1) throw ownerSingletonConflict();
+
+  if (owners.length === 1) {
+    const existingOwner = owners[0];
+    if (existingOwner.status !== 'ACTIVE') {
+      throw Object.assign(new Error('Akun Owner utama dinonaktifkan.'), { status: 403, code: 'CONTROL_ACCOUNT_DISABLED' });
+    }
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO owner_guard(singleton_id,owner_user_id) SELECT 1,? WHERE EXISTS (SELECT 1 FROM users WHERE id=? AND role='owner' AND status='ACTIVE') AND (SELECT COUNT(*) FROM users WHERE role='owner')=1 ON CONFLICT(singleton_id) DO NOTHING")
+        .bind(existingOwner.id, existingOwner.id)
+    ]);
+  } else {
+    const id = uuid();
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO users(id,email,display_name,password_hash,role,status) SELECT ?,?,?,'control-secret-only','owner','ACTIVE' WHERE NOT EXISTS (SELECT 1 FROM users WHERE role='owner') ON CONFLICT(email) DO NOTHING")
+        .bind(id, email, username),
+      env.DB.prepare("INSERT INTO owner_guard(singleton_id,owner_user_id) SELECT 1,? WHERE EXISTS (SELECT 1 FROM users WHERE id=? AND role='owner' AND status='ACTIVE') AND (SELECT COUNT(*) FROM users WHERE role='owner')=1 ON CONFLICT(singleton_id) DO NOTHING")
+        .bind(id, id)
+    ]);
+  }
+
+  owners = await readOwners();
+  guard = await readGuard();
+  if (owners.length !== 1 || !guard || owners[0].id !== guard.owner_user_id) throw ownerSingletonConflict();
+  if (owners[0].status !== 'ACTIVE') {
+    throw Object.assign(new Error('Akun Owner utama dinonaktifkan.'), { status: 403, code: 'CONTROL_ACCOUNT_DISABLED' });
+  }
+  return owners[0];
+}
 async function ensureControlUser(env, role, username) {
   const fingerprint = await digest(role + ':' + username.toLowerCase());
   const suffix = fingerprint.replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24);
   const email = role + '-' + suffix + '@internal.biner.invalid';
+  if (role === 'owner') return ensureOwnerControlUser(env, username, email);
   let account = await env.DB.prepare('SELECT id,email,display_name,role,status FROM users WHERE email=? LIMIT 1').bind(email).first();
   if (!account) {
     const id = uuid();
@@ -377,7 +429,13 @@ async function controlLogin(request, env, role) {
   }
   await rateLimitAuth(env, limiterKey, matched);
   if (!matched) return fail('Username atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
-  if (!account) account = await ensureControlUser(env, role, username);
+  if (!account) {
+    try { account = await ensureControlUser(env, role, username); }
+    catch (error) {
+      if (role === 'owner' && error?.status && error?.code) return fail(error.message, error.status, error.code);
+      throw error;
+    }
+  }
   const maxAge = role === 'owner' ? 4 * 60 * 60 : 2 * 60 * 60;
   const cookieName = role === 'owner' ? 'biner_owner_session' : 'biner_admin_session';
   const token = await sessionForUser(env, account.id, maxAge);
