@@ -450,3 +450,121 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     await rm(tempDir, { recursive: true, force: true });
   }
 });
+
+
+test('Owner control login provisions or adopts exactly one guard-bound Owner on isolated local D1', {
+  skip: !enabled,
+  timeout: 300000
+}, async () => {
+  const ownerUsername = 'qa-owner-control';
+  const ownerPassword = 'local-only-owner-secret-2026';
+  const scenarios = [
+    { name:'new Owner creation', seedSql:'', status:200, ownerCount:1, guardCount:1 },
+    {
+      name:'legacy single active Owner adoption',
+      seedSql: [
+        'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
+          [randomUUID(),'legacy-owner@example.test','Legacy Owner','legacy-local-hash','owner','ACTIVE'].map(sqlLiteral).join(',') + ');'
+      ].join('\\n'),
+      status:200, ownerCount:1, guardCount:1, legacy:true
+    },
+    {
+      name:'multiple Owner rows rejected',
+      seedSql: [
+        'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
+          [randomUUID(),'owner-one@example.test','Owner One','local-hash','owner','ACTIVE'].map(sqlLiteral).join(',') + ');',
+        'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
+          [randomUUID(),'owner-two@example.test','Owner Two','local-hash','owner','ACTIVE'].map(sqlLiteral).join(',') + ');'
+      ].join('\\n'),
+      status:409, code:'OWNER_SINGLETON_CONFLICT', ownerCount:2, guardCount:0
+    },
+    {
+      name:'inactive legacy Owner rejected',
+      seedSql: [
+        'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
+          [randomUUID(),'inactive-owner@example.test','Inactive Owner','local-hash','owner','FROZEN'].map(sqlLiteral).join(',') + ');'
+      ].join('\\n'),
+      status:403, code:'CONTROL_ACCOUNT_DISABLED', ownerCount:1, guardCount:0
+    }
+  ];
+
+  for (const [index, scenario] of scenarios.entries()) {
+    const tempDir = await mkdtemp(join(tmpdir(), 'biner-owner-control-d1-'));
+    const workspace = join(tempDir, 'workspace');
+    const persistDir = join(tempDir, 'd1-state');
+    let worker;
+
+    try {
+      await prepareWorkspace(workspace);
+      await mkdir(persistDir, { recursive: true });
+      await writeFile(
+        join(workspace, '.dev.vars'),
+        'OWNER_USERNAME=' + ownerUsername + '\\nOWNER_PASSWORD=' + ownerPassword + '\\n'
+      );
+
+      runWrangler([
+        'd1', 'migrations', 'apply', 'biner-db', '--local', '--persist-to', persistDir
+      ], workspace);
+
+      if (scenario.seedSql) {
+        await executeSqlFile(workspace, persistDir, 'seed-owner-scenario.sql', scenario.seedSql);
+      }
+
+      const migrations = queryRows(workspace, persistDir, 'SELECT COUNT(*) AS count FROM d1_migrations');
+      assert.equal(Number(migrations[0]?.count), 22, scenario.name + ': all current migrations must be applied locally');
+
+      worker = await startWorker(workspace, persistDir);
+      const base = worker.base;
+      const login = await api(base, '/api/owner/login', {
+        method:'POST',
+        origin:base,
+        ip:'203.0.113.' + String(40 + index),
+        body:{ username:ownerUsername, password:ownerPassword }
+      });
+      assert.equal(login.status, scenario.status, scenario.name + ': unexpected Owner login status');
+
+      if (scenario.status === 200) {
+        const payload = await login.json();
+        assert.equal(payload.user.role, 'owner');
+        const token = ownerCookie(login);
+        const ownerSession = await api(base, '/api/owner/login', {
+          cookieName:'biner_owner_session', token, origin:base
+        });
+        assert.equal(ownerSession.status, 200, scenario.name + ': issued Owner cookie must pass guard-bound session lookup');
+        const ownerRoute = await api(base, '/api/owner/admins', {
+          cookieName:'biner_owner_session', token, origin:base
+        });
+        assert.equal(ownerRoute.status, 200, scenario.name + ': Owner-only route must accept the new session');
+        if (scenario.legacy) {
+          const legacyId = queryRows(workspace, persistDir,
+            "SELECT id FROM users WHERE email='legacy-owner@example.test' LIMIT 1"
+          )[0]?.id;
+          assert.equal(payload.user.id, legacyId, 'legacy adoption must preserve the existing Owner account ID');
+        }
+      } else {
+        const payload = await login.json();
+        assert.equal(payload.error.code, scenario.code, scenario.name + ': error code must be stable');
+      }
+
+      const state = queryRows(workspace, persistDir,
+        'SELECT (SELECT COUNT(*) FROM users WHERE role=\\'owner\\') AS owner_count,' +
+        ' (SELECT COUNT(*) FROM owner_guard) AS guard_count,' +
+        ' (SELECT owner_user_id FROM owner_guard WHERE singleton_id=1) AS guard_owner_id,' +
+        ' (SELECT COUNT(*) FROM sessions) AS session_count'
+      )[0];
+      assert.equal(Number(state.owner_count), scenario.ownerCount, scenario.name + ': Owner row count');
+      assert.equal(Number(state.guard_count), scenario.guardCount, scenario.name + ': guard row count');
+
+      if (scenario.status === 200) {
+        assert.ok(state.guard_owner_id, scenario.name + ': singleton guard must identify the Owner');
+        assert.equal(Number(state.session_count), 1, scenario.name + ': one Owner session must be issued');
+      } else {
+        assert.equal(state.guard_owner_id, null, scenario.name + ': rejected login must not create a guard');
+        assert.equal(Number(state.session_count), 0, scenario.name + ': rejected login must not issue a session');
+      }
+    } finally {
+      await stopWorker(worker?.child);
+      await rm(tempDir, { recursive: true, force: true });
+    }
+  }
+});
