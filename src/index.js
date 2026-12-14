@@ -419,6 +419,9 @@ async function controlLogin(request, env, role) {
         { username: env.ADMIN_USERNAME, password: env.ADMIN_PASSWORD },
         { username: env.ADMIN_USERNAME2, password: env.ADMIN_PASSWORD2 }
       ];
+  if (role === 'owner' && Boolean(env.OWNER_USERNAME) !== Boolean(env.OWNER_PASSWORD)) {
+    return fail('Konfigurasi kredensial Owner tidak lengkap. OWNER_USERNAME dan OWNER_PASSWORD harus diisi bersama.', 503, 'OWNER_CREDENTIAL_CONFIGURATION_INVALID');
+  }
   const credentials = configured.filter(item => item.username && item.password);
   if (role === 'owner' && !credentials.length) return fail('Akun Owner belum dikonfigurasi di Cloudflare Secrets.', 503, 'CONTROL_LOGIN_NOT_CONFIGURED');
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
@@ -756,7 +759,12 @@ if (path === '/api/auth/logout' && method === 'POST') {
     return json({ ok: true, notificationId, marked: true });
   }
   if (path === '/api/owner/bootstrap' && method === 'POST') {
-    if (env.OWNER_USERNAME || env.OWNER_PASSWORD) return fail('Gunakan halaman login Owner terpisah.', 403, 'OWNER_LOGIN_SEPARATE');
+    const ownerUsernameConfigured = Boolean(env.OWNER_USERNAME);
+    const ownerPasswordConfigured = Boolean(env.OWNER_PASSWORD);
+    if (ownerUsernameConfigured !== ownerPasswordConfigured) {
+      return fail('Konfigurasi kredensial Owner tidak lengkap. OWNER_USERNAME dan OWNER_PASSWORD harus diisi bersama.', 503, 'OWNER_CREDENTIAL_CONFIGURATION_INVALID');
+    }
+    if (ownerUsernameConfigured && ownerPasswordConfigured) return fail('Gunakan halaman login Owner terpisah.', 403, 'OWNER_LOGIN_SEPARATE');
     if (!['user', 'owner'].includes(user.role)) {
       return fail('Hanya akun Member yang dapat menginisialisasi Owner.', 403, 'OWNER_BOOTSTRAP_ROLE_FORBIDDEN');
     }
