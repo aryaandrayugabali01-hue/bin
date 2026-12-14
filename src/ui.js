@@ -4595,6 +4595,7 @@ async function adminView(){
   const perUserPolicies=policyResponse.perUser||[];
   const policyAudit=policyResponse.audit||[];
   const latestGlobal=globalHistory[0]||null;
+  const effectiveGlobal=policyResponse.globalEffective||null;
   const activeUsers=users.filter(function(user){return user.status==='ACTIVE';}).length;
   const userRows=users.map(function(user){
     const frozen=user.status==='FROZEN';
@@ -4619,11 +4620,14 @@ async function adminView(){
     return '<tr><td>'+esc(date)+'</td><td>'+esc(item.actor_name||'-')+'</td><td><b>'+esc(item.action||'-')+'</b><small>'+esc(item.scope||'-')+' · '+esc(target)+'</small></td><td>v'+esc(item.new_version)+' · '+rate.toLocaleString('id-ID',{maximumFractionDigits:2})+'%</td><td>'+esc(item.reason||'-')+'</td></tr>';
   }).join('')||'<tr><td colspan="5" class="empty">Belum ada perubahan policy.</td></tr>';
   const latestRate=latestGlobal?(Number(latestGlobal.target_winrate_bps||0)/100).toFixed(2):'';
-  const globalStatus=!latestGlobal?'BELUM DIATUR':Number(latestGlobal.is_paused)===1?'PAUSED':Number(latestGlobal.is_active)!==1?'NONAKTIF':'AKTIF';
-  const globalVersion=latestGlobal?'v'+latestGlobal.version:'—';
+  const latestStatus=!latestGlobal?'ACTIVE':Number(latestGlobal.is_paused)===1?'PAUSED':Number(latestGlobal.is_active)!==1?'INACTIVE':'ACTIVE';
+  const globalExpired=Boolean(effectiveGlobal?.effective_until&&Date.parse(effectiveGlobal.effective_until)<=Date.now());
+  const globalStatus=!effectiveGlobal?'BELUM DIATUR':globalExpired?'KEDALUWARSA':Number(effectiveGlobal.is_paused)===1?'PAUSED':Number(effectiveGlobal.is_active)!==1?'NONAKTIF':'AKTIF';
+  const effectiveRate=effectiveGlobal?(Number(effectiveGlobal.target_winrate_bps||0)/100).toFixed(2):'—';
+  const globalVersion=effectiveGlobal?'v'+effectiveGlobal.version:(latestGlobal?'TERJADWAL v'+latestGlobal.version:'—');
   const selectedMode=latestGlobal?.distribution_mode||'PROBABILITY';
   const batchValue=latestGlobal?.batch_size||100;
-  const statusOptions='<option value="ACTIVE" '+(globalStatus==='AKTIF'?'selected':'')+'>Aktif</option><option value="PAUSED" '+(globalStatus==='PAUSED'?'selected':'')+' data-policy-paused-option>Pause Global</option><option value="INACTIVE" '+(globalStatus==='NONAKTIF'?'selected':'')+'>Nonaktif</option>';
+  const statusOptions='<option value="ACTIVE" '+(latestStatus==='ACTIVE'?'selected':'')+'>Aktif</option><option value="PAUSED" '+(latestStatus==='PAUSED'?'selected':'')+' data-policy-paused-option>Pause Global</option><option value="INACTIVE" '+(latestStatus==='INACTIVE'?'selected':'')+'>Nonaktif</option>';
   const userOptions=users.filter(function(item){return item.status==='ACTIVE';}).map(function(item){return '<option value="'+esc(item.id)+'">'+esc(item.display_name||'Anggota')+' · '+esc(item.phone||item.id)+'</option>'}).join('');
   const timeLabel=function(value){return value?new Date(value).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}):'—'};
   const globalRows=globalHistory.slice(0,20).map(function(item){
@@ -4637,7 +4641,7 @@ async function adminView(){
   const panel=function(name,content){return '<section class="card span12" data-admin-panel="'+name+'"'+(active===name?'':' style="display:none"')+'>'+content+'</section>';};
   const winratePanel=
     '<h2>Admin Winrate Control</h2><p class="muted">Global adalah policy bawaan. Per User mengubah target hanya untuk satu anggota dan mewarisi mode serta batch Global.</p>'+
-    '<div class="biner-admin-sim-metrics"><article><small>Target Global terakhir</small><strong>'+(latestRate?latestRate+'%':'—')+'</strong><em>'+esc(globalVersion)+'</em></article><article><small>Status Global</small><strong>'+esc(globalStatus)+'</strong><em>Pause berlaku universal</em></article><article><small>Override Per User</small><strong>'+perUserPolicies.length+'</strong><em>Versi terakhir per anggota</em></article></div>'+
+    '<div class="biner-admin-sim-metrics"><article><small>Target Global efektif</small><strong>'+(effectiveRate!=='—'?effectiveRate+'%':'—')+'</strong><em>'+esc(globalVersion)+'</em></article><article><small>Status Global</small><strong>'+esc(globalStatus)+'</strong><em>Pause berlaku universal</em></article><article><small>Override Per User</small><strong>'+perUserPolicies.length+'</strong><em>Versi terakhir per anggota</em></article></div>'+
     '<div class="notice">PRIORITAS WAJIB: Global PAUSED atau NONAKTIF menutup ronde baru untuk semua anggota, termasuk anggota dengan override Per User. Snapshot ronde yang sudah dibuat tetap memakai versi policy saat ronde diterima.</div>'+
     '<form id="admin-winrate-form" class="formgrid">'+
       '<div><label>Scope Policy</label><select name="scope" data-admin-winrate-scope><option value="GLOBAL">GLOBAL · Semua anggota</option><option value="PER_USER">PER_USER · Satu anggota</option></select></div>'+
