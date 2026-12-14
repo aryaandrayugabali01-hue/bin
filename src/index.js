@@ -306,8 +306,22 @@ async function completeGoogleLogin(request, env) {
     } else {
       await env.DB.prepare('UPDATE auth_identities SET email=?,last_login_at=? WHERE id=?').bind(email, now, identity.identity_id).run();
     }
-    if (!identity || identity.status !== 'ACTIVE' || identity.role !== 'user') return googleLoginErrorRedirect(request, 'account_unavailable');
-    await audit(env, { id: identity.user_id, role: 'user' }, 'GOOGLE_LOGIN', 'AUTH_IDENTITY', identity.identity_id, { providerEmail: email }, request);
+    if (!identity || identity.status !== 'ACTIVE') return googleLoginErrorRedirect(request, 'account_unavailable');
+    let loginRole = 'user';
+    if (identity.role === 'owner') {
+      const [guard, ownersResult] = await Promise.all([
+        env.DB.prepare('SELECT owner_user_id FROM owner_guard WHERE singleton_id=1').first(),
+        env.DB.prepare("SELECT id,status FROM users WHERE role='owner' ORDER BY created_at ASC LIMIT 2").all()
+      ]);
+      const owners = ownersResult.results || [];
+      if (owners.length !== 1 || owners[0].id !== identity.user_id || owners[0].status !== 'ACTIVE' || guard?.owner_user_id !== identity.user_id) {
+        return googleLoginErrorRedirect(request, 'account_unavailable');
+      }
+      loginRole = 'owner';
+    } else if (identity.role !== 'user') {
+      return googleLoginErrorRedirect(request, 'account_unavailable');
+    }
+    await audit(env, { id: identity.user_id, role: loginRole }, 'GOOGLE_LOGIN', 'AUTH_IDENTITY', identity.identity_id, { providerEmail: email }, request);
     const session = await sessionForUser(env, identity.user_id);
     const headers = new Headers({ Location: new URL('/', request.url).href, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
     for (const cookie of clearGoogleCookies()) headers.append('Set-Cookie', cookie);
