@@ -34,22 +34,21 @@ test('Tas Koin and other secondary pages do not occupy a primary bottom tab', ()
   assert.ok(APP_HTML.includes("'sim-wallet':simWalletView"));
 });
 
-test('Member drawer follows the nine game-mode destinations and hides legacy money routes', () => {
+test('Member drawer follows the final 20-screen destinations and hides legacy money routes', () => {
   const userMenu = blockBetween(APP_HTML, 'function globalMenu(){', "if(state.portal==='admin'){");
   for (const entry of [
-    "['home','⌂','Beranda Gim']",
-    "['results','⌁','Log Ronde']",
-    "['arena','▥','Arena Tantangan']",
-    "['contracts','◷','Ronde Berjalan']",
-    "['profit','▤','Statistik & Performa']",
-    "['sim-wallet','◈','Tas Koin']",
-    "['profile','◉','Profil & Keamanan']",
-    "['messages','✉','Notifikasi']",
+    "['home','⌂','Home']",
+    "['arena','▥','Arena']",
+    "['results','⇄','Log Permainan','games']",
+    "['results','◈','Log Top Up','topup']",
+    "['all-symbols','◎','Semua Simbol']",
+    "['profile','♙','Profil & Akun']",
+    "['settings','⚙','Pengaturan']",
     "['help','?','Pusat Bantuan']"
   ]) assert.ok(userMenu.includes(entry), 'missing Member destination ' + entry);
   assert.doesNotMatch(userMenu, /legacy-trade|transactions|deposit|withdraw|exchange/);
-  assert.ok(APP_HTML.includes("'sim-wallet':simWalletView"));
-  assert.ok(APP_HTML.includes("help:helpView"));
+  assert.ok(APP_HTML.includes("'all-symbols':memberKoinAllSymbolsView"));
+  assert.ok(APP_HTML.includes('function accountPasswordView()'));
 });
 
 test('Notifikasi opens the existing paginated inbox and preserves read actions', () => {
