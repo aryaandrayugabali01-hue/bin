@@ -295,7 +295,7 @@ test('Selecting an All Symbols row returns to Arena with the selected asset only
 
 test('Win and Loss result overlays are rendered only for a matching authoritative result state', () => {
   const modal=blockBetween(ui,'function memberKoinOutcomeModalHtml(outcome,result){','function memberKoinLogoutConfirmHtml(){');
-  for (const field of ['result.outcome',"status==='WIN'","status==='LOSS'",'display.symbol','display.direction','display.amount','display.multiplier','display.result','display.balance_after','MENANG','KALAH','data-koin-result-close']) {
+  for (const field of ['result.outcome',"status==='WIN'","status==='LOSS'","value('symbol')","value('direction')","value('amount')","value('multiplier')","value('result')","value('balance_after')",'MENANG','KALAH','data-koin-result-close']) {
     assert.ok(modal.includes(field), 'missing result modal contract: '+field);
   }
   assert.ok(ui.includes('state.koinLastResult=null'));
