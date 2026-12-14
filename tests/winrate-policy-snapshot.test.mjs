@@ -152,6 +152,8 @@ test('Snapshot metadata is mandatory on new rounds and immutable after insertion
   assert.match(migration,/koin_round_policy_snapshot_required/);
   assert.match(migration,/DROP TRIGGER IF EXISTS koin_round_terms_immutable/);
   assert.match(migration,/policy_effective_at,global_policy_effective_at,global_policy_id,user_policy_id/);
+  assert.match(migration,/koin_policy_audit_logs_no_update/);
+  assert.match(migration,/koin_policy_audit_logs_no_delete/);
 });
 
 test('Admin policy endpoint exposes version history and explicit immutable audit actions', async () => {
