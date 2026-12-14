@@ -31,13 +31,14 @@ test('Member navigation exposes Koin game screens instead of wallet or Long/Shor
  assert.match(ui,/if\(userArea&&!\['home','results','arena','contracts','profit','sim-wallet','help','profile','account-settings','messages'\]\.includes\(state\.page\)\)state\.page='home'/);
  const renderStart=ui.indexOf('async function refresh(options={}){'),renderEnd=ui.indexOf('function nav(){',renderStart);
  const refresh=ui.slice(renderStart,renderEnd);
- for(const route of ['/api/wallet','/api/transactions','/api/trading/positions'])assert.equal(refresh.includes(route),false);
+ for(const route of ['/api/wallet','/api/transactions','/api/trading/positions','/api/deposits','/api/withdrawals','/api/exchange'])assert.equal(refresh.includes(route),false);
 });
 test('Member refresh uses only authenticated notifications and session state',()=>{
  const start=ui.indexOf('async function refresh(options={}){'),end=ui.indexOf('function nav(){',start);
  const refresh=ui.slice(start,end);
  assert.ok(start>=0&&end>start);
- assert.ok(refresh.includes("Promise.allSettled([api('/api/notifications'),api('/api/auth/me')])"));
+ assert.match(refresh,/Promise\.allSettled\(\[/);
+ for(const route of ["/api/notifications","/api/auth/me","/api/koin/account","/api/koin/ledger?limit=30"])assert.ok(refresh.includes("api('"+route+"')"),'missing authenticated refresh source '+route);
  for(const route of ['/api/wallet','/api/transactions','/api/trading/positions'])assert.equal(refresh.includes(route),false);
  assert.match(refresh,/state\.wallet=\[\]/);
  assert.match(refresh,/state\.transactions=\[\]/);

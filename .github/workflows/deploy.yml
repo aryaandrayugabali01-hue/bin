@@ -22,6 +22,15 @@ jobs:
         run: npm run source:pack
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Apply all migrations to isolated local D1
+        run: npm run db:local
+      - name: Verify Koin tables, reconciliation view and triggers in local D1
+        run: |
+          schema="$(npx wrangler d1 execute biner-db --local --command "SELECT name FROM sqlite_master WHERE name IN ('coin_accounts','coin_ledger','coin_account_reconciliation','coin_ledger_apply_to_account','coin_ledger_no_update','coin_ledger_no_delete','users_create_zero_coin_account') ORDER BY name;")"
+          printf '%s\n' "$schema"
+          for object in coin_accounts coin_ledger coin_account_reconciliation coin_ledger_apply_to_account coin_ledger_no_update coin_ledger_no_delete users_create_zero_coin_account; do
+            printf '%s\n' "$schema" | grep -q "$object"
+          done
       - name: Validate source and regression tests
         run: npm run check && npm test
   deploy-production:
