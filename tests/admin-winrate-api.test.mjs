@@ -21,8 +21,8 @@ test('Admin Winrate routes are nested behind the authenticated Admin role guard'
 test('Global Winrate API accepts only the documented probability mode until quota rounding is finalized', () => {
   assert.match(policy, /mode === 'BATCH_QUOTA'[\s\S]*?BATCH_QUOTA_NOT_READY/);
   assert.match(policy, /mode !== 'PROBABILITY'/);
-  assert.match(policy, /targetWinratePercent: percent/);
-  assert.match(policy, /policyState: state/);
+  assert.match(policy, /targetWinratePercent:percent/);
+  assert.match(policy, /policyState:state/);
   assert.match(policy, /GLOBAL_PAUSED/);
 });
 
