@@ -110,7 +110,7 @@ test('Member notifications reuse the authenticated inbox and Help explains the n
   assert.match(inbox,/data-koin-notification-filter="round"/);
   assert.match(inbox,/data-koin-notification-filter="system"/);
   assert.match(help,/Koin adalah poin permainan internal dan bersifat non-tunai/);
-  assert.match(help,/Saldo Koin dan riwayat ledger sudah tersedia/);
+  assert.match(help,/pembacaan daftar ronde memicu recovery dan settlement/);
   assert.match(help,/server memvalidasi policy Winrate dan saldo serta mencatat reservation/);
   assert.match(help,/Server menentukan outcome sesuai policy Admin/);
   assert.match(help,/data-koin-help-search/);
