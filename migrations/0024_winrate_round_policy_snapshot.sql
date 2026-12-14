@@ -1,0 +1,36 @@
+-- BINER v1.1: persist the exact effective policy identity and timestamps on every round.
+PRAGMA foreign_keys = ON;
+
+ALTER TABLE koin_rounds ADD COLUMN policy_effective_at TEXT;
+ALTER TABLE koin_rounds ADD COLUMN global_policy_effective_at TEXT;
+ALTER TABLE koin_rounds ADD COLUMN global_policy_id TEXT REFERENCES koin_policies(id) ON DELETE RESTRICT;
+ALTER TABLE koin_rounds ADD COLUMN user_policy_id TEXT REFERENCES koin_policies(id) ON DELETE RESTRICT;
+
+-- Every newly accepted round must have complete Global and selected-policy provenance.
+CREATE TRIGGER IF NOT EXISTS koin_round_policy_snapshot_required
+BEFORE INSERT ON koin_rounds
+WHEN NEW.policy_effective_at IS NULL
+  OR NEW.global_policy_effective_at IS NULL
+  OR NEW.global_policy_id IS NULL
+  OR (NEW.policy_scope='GLOBAL' AND (NEW.user_policy_id IS NOT NULL OR NEW.user_policy_version IS NOT NULL))
+  OR (NEW.policy_scope='PER_USER' AND (NEW.user_policy_id IS NULL OR NEW.user_policy_version IS NULL))
+BEGIN
+  SELECT RAISE(ABORT, 'Koin round requires a complete immutable policy snapshot');
+END;
+
+-- Extend the existing immutable-terms guard to include the policy identity and effective timestamps.
+DROP TRIGGER IF EXISTS koin_round_terms_immutable;
+CREATE TRIGGER IF NOT EXISTS koin_round_terms_immutable
+BEFORE UPDATE OF user_id,symbol,direction,stake_minor,duration_seconds,starts_at,ends_at,
+  policy_scope,effective_winrate_bp,policy_version,global_policy_version,user_policy_version,
+  policy_effective_at,global_policy_effective_at,global_policy_id,user_policy_id,
+  distribution_mode,batch_id,batch_slot,planned_outcome,planned_factor_bp,planned_win_minor,idempotency_key
+ON koin_rounds
+BEGIN
+  SELECT RAISE(ABORT, 'Koin round terms and policy snapshot are immutable');
+END;
+
+CREATE INDEX IF NOT EXISTS idx_koin_rounds_global_policy_snapshot
+  ON koin_rounds(global_policy_id,global_policy_version,created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_koin_rounds_user_policy_snapshot
+  ON koin_rounds(user_policy_id,user_policy_version,created_at DESC);
