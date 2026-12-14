@@ -153,6 +153,14 @@ export async function createRound({ request, env, user, body, json, fail }) {
     const results = await env.DB.batch(statements);
     if (!(Number(results?.[0]?.meta?.changes) > 0)) {
       await releaseIdempotency(env,user.id,ticket);
+      const currentPolicy = await getEffectivePolicy(env,user.id,nowIso());
+      if (currentPolicy.error === 'GLOBAL_PAUSED') {
+        return fail('Pembukaan ronde dijeda oleh Admin secara Global.',423,'GLOBAL_POLICY_PAUSED');
+      }
+      if (currentPolicy.error || currentPolicy.policyId !== policy.policyId
+          || currentPolicy.global.id !== policy.global.id) {
+        return fail('Policy berubah saat ronde dikonfirmasi. Periksa policy terbaru lalu ulangi.',409,'POLICY_CHANGED_RETRY');
+      }
       const currentBatch = batch ? await env.DB.prepare(`SELECT COUNT(*) AS n FROM koin_rounds WHERE batch_id=?`).bind(batch.id).first() : null;
       if (batch && Number(currentBatch?.n || 0) >= Number(batch.batch_size)) {
         return fail('Slot batch baru saja penuh. Ulangi konfirmasi dengan kunci idempotensi baru.', 409, 'BATCH_FULL_RETRY');
