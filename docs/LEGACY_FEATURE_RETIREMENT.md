@@ -4,6 +4,8 @@
 **Product target:** BINER Member v1.1  
 **Status:** LIVE on the existing Cloudflare Worker `biner`; Cloudflare control-plane confirms 100% traffic on version `d2e174cf-23b4-49d8-8257-05aa479f3b4e`.
 
+> **Production snapshot, 13 December 2026.** This document describes the retired-feature state of the deployed Worker at the time recorded. It does not describe the unmerged review branch `work/koin-ledger-core-20261214`, where Koin backend services and Member round API integration have since been implemented and passed CI. Production D1 remains at migration 0022; the Koin schema is not deployed.
+
 ## Purpose
 
 BINER's active product direction is a closed-loop Koin game. The old wallet, IDR deposit/withdrawal, exchange, Dipay QRIS, Long/Short trading, settlement, and investment-MOU features are not part of the active Member v1.1 runtime.
