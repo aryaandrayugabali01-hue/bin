@@ -172,3 +172,37 @@ test('a failed audit insert rolls back the entire manual credit batch', () => {
   assert.equal(db.prepare("SELECT available_subunits FROM coin_accounts WHERE user_id='member-1'").get().available_subunits, 0);
   db.close();
 });
+
+
+test('subunit storage rejects fractional REAL values in accounts and ledger deltas', () => {
+  const db = createDatabase();
+  assert.throws(() => db.prepare("UPDATE coin_accounts SET available_subunits=0.5 WHERE user_id='member-1'").run(), /CHECK constraint failed/);
+  assert.throws(() => db.prepare("INSERT INTO coin_ledger(id,user_id,event_type,available_delta_subunits,reserved_delta_subunits,idempotency_key,actor_user_id,reason) VALUES('fractional','member-1','ADMIN_CREDIT',0.5,0,'fractional','admin-1','invalid')").run(), /CHECK constraint failed/);
+  db.close();
+});
+
+test('INSERT OR REPLACE cannot rewrite an existing immutable ledger event', () => {
+  const db = createDatabase();
+  runAtomicBatch(db, creditStatements(db));
+  assert.throws(() => db.prepare("INSERT OR REPLACE INTO coin_ledger(id,user_id,event_type,available_delta_subunits,reserved_delta_subunits,idempotency_key,actor_user_id,reason) VALUES('credit-manual-credit-key-0001','member-1','ADMIN_CREDIT',999999,0,'manual-credit-key-0001','admin-1','replacement')").run(), /duplicate identity or idempotency key/);
+  assert.equal(db.prepare("SELECT available_delta_subunits,reason FROM coin_ledger WHERE id='credit-manual-credit-key-0001'").get().available_delta_subunits, 1000);
+  assert.equal(db.prepare("SELECT available_subunits FROM coin_accounts WHERE user_id='member-1'").get().available_subunits, 1000);
+  db.close();
+});
+
+test('Member role promotion removes only an empty Koin account and blocks funded/history accounts', () => {
+  const db = createDatabase();
+  db.prepare("UPDATE users SET role='owner' WHERE id='member-2'").run();
+  assert.equal(db.prepare("SELECT COUNT(*) AS count FROM coin_accounts WHERE user_id='member-2'").get().count, 0);
+  runAtomicBatch(db, creditStatements(db));
+  assert.throws(() => db.prepare("UPDATE users SET role='owner' WHERE id='member-1'").run(), /cannot change Member role while Koin account has balance or ledger history/);
+  assert.equal(db.prepare("SELECT role FROM users WHERE id='member-1'").get().role, 'user');
+  assert.equal(db.prepare("SELECT available_subunits FROM coin_accounts WHERE user_id='member-1'").get().available_subunits, 1000);
+  db.close();
+});
+
+test('ledger cannot create an event for an Admin or Owner without a Koin account', () => {
+  const db = createDatabase();
+  assert.throws(() => db.prepare("INSERT INTO coin_ledger(id,user_id,event_type,available_delta_subunits,reserved_delta_subunits,idempotency_key,actor_user_id,reason) VALUES('admin-ledger','admin-1','ADMIN_CREDIT',100,0,'admin-ledger','admin-1','invalid target')").run(), /FOREIGN KEY constraint failed/);
+  db.close();
+});
