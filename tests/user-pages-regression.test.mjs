@@ -118,18 +118,27 @@ test('Transaction history filters use a collection query and search input stays 
 
 
 
-test('Account settings are available from User Profile without changing the profile identity panel contract', () => {
-  const profile = blockBetween(ui, 'function profileView(){', 'function showOwnerProofModal(');
-  const settings = blockBetween(ui, 'function accountSettingsView(){', 'function profileView(){');
+test('Member profile, data account and password follow the final separate-screen design', () => {
+  const profile = blockBetween(ui, 'function memberKoinProfileView(){', 'function memberKoinAccountView(){');
+  const account = blockBetween(ui, 'function memberKoinAccountView(){', 'function memberKoinPasswordView(){');
+  const password = blockBetween(ui, 'function memberKoinPasswordView(){', 'function memberKoinVerificationView(){');
   assert.ok(profile.includes('data-page="account-settings"'));
+  assert.ok(profile.includes('data-page="koin-verification"'));
+  assert.ok(profile.includes('Data Akun &amp; Kata Sandi'));
+  assert.ok(profile.includes('Perangkat &amp; Sesi'));
+  assert.ok(profile.includes('disabled aria-disabled="true"'));
   assert.doesNotMatch(profile, /id="password-form"/);
-  assert.ok(settings.includes('<form id="profile-form"'));
-  assert.ok(settings.includes('name="name"'));
-  assert.ok(settings.includes('<form id="password-form"'));
-  assert.ok(settings.includes('name="currentPassword"'));
-  assert.ok(settings.includes('name="newPassword"'));
+  assert.ok(account.includes('<form id="profile-form"'));
+  assert.ok(account.includes('name="name"'));
+  assert.ok(account.includes('readonly'));
+  assert.ok(account.includes('data-page="koin-password"'));
+  assert.ok(password.includes('<form id="password-form"'));
+  assert.ok(password.includes('name="currentPassword"'));
+  assert.ok(password.includes('name="newPassword"'));
+  assert.ok(password.includes('name="confirmPassword"'));
   assert.match(ui, /if\(f\.id==='profile-form'\)/);
   assert.match(ui, /if\(f\.id==='password-form'\)/);
+  assert.match(ui, /Konfirmasi kata sandi tidak sama/);
   assert.match(worker, /path === '\/api\/profile' && method === 'PATCH'/);
   assert.match(worker, /path === '\/api\/profile\/password' && method === 'POST'/);
 });
