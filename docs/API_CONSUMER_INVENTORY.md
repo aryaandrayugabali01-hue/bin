@@ -98,7 +98,7 @@ The latest verified branch CI run #853 completed successfully at head `4c3e04c7e
 - `npm run source:pack`: passed.
 - `npm run db:local`: all repository migrations 0001–0023 applied to isolated local D1.
 - `npm run check`: passed.
-- `npm test`: the latest verified pre-input-boundary run #862 passed 322 tests, 0 failed. A follow-up run is required after the additional nominal-boundary assertion.
+- `npm test`: latest run #864 passed **322 tests, 0 failed** after the nominal range control and round-history UI assertions were included.
 - Production deploy job: skipped; PR is draft and branch is not main.
 
 Relevant regression files include `tests/auth-runtime.test.mjs`, `tests/auth-registration-regression.test.mjs`, `tests/google-auth.test.mjs`, `tests/role-isolation.test.mjs`, `tests/public-landing-regression.test.mjs`, `tests/member-koin-ui.test.mjs`, `tests/koin-round-api.test.mjs`, `tests/koin-round-engine.test.mjs`, `tests/koin-schema.test.mjs`, `tests/koin-service.test.mjs`, `tests/admin-winrate-api.test.mjs`, `tests/winrate-service.test.mjs`, and `tests/legacy-decommission.test.mjs`.
