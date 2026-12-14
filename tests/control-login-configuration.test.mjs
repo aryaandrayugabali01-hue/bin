@@ -91,7 +91,7 @@ test('configured Admin credentials reserve account and source-IP budgets before 
   assert.equal(verifyCalls,0);
 });
 
-test('an active managed Admin can verify correct credentials after its account step-up is satisfied', async () => {
+test('an active managed Admin can verify correct credentials after its compute-only challenge is satisfied', async () => {
   const { result, rateLimitCalls, verifyCalls } = await invokeControlLogin({
     body:{username:'opsadmin',password:'managed-password'},
     managed:{id:'admin-1',email:'managed-admin@example.internal',display_name:'opsadmin',role:'admin',status:'ACTIVE',password_hash:'stored-hash'},
@@ -103,7 +103,7 @@ test('an active managed Admin can verify correct credentials after its account s
   assert.equal(verifyCalls,1);
 });
 
-test('valid control credentials pass the account step-up before bypassing an active failure budget', async () => {
+test('valid control credentials pass the compute-only anti-automation challenge before bypassing an active failure budget', async () => {
   const { result, rateLimitCalls, verifyCalls } = await invokeControlLogin({
     env:{ADMIN_USERNAME:'bineradmin',ADMIN_PASSWORD:'correct-secret'},
     body:{username:'bineradmin',password:'correct-secret'},
