@@ -5,19 +5,21 @@ BINER is a mobile-first, closed-loop Koin game platform built on the existing Cl
 ## Product and release status
 
 **Product target:** BINER Member v1.1  
-**Execution status:** Gate 0 is NOT GO until the Koin ledger, reservation/recovery, round outcome engine, and Admin Winrate persistence pass their invariants and regression tests.
+**Execution status:** **Gate 0 remains NOT GO.** Review branch `work/koin-ledger-core-20261214` / PR #58 now contains the Koin ledger, reservation/recovery, server-side round engine, persisted Admin Winrate policies, and Member round API integration. CI run #864 passed 322/322 tests and applied migrations 0001–0023 to an isolated local D1 database. PR #58 remains DRAFT and has not been merged or deployed. Production Worker `biner` and D1 `biner-db` remain on the pre-Koin release; production D1 has 22 applied migrations through 0022.
 
 The legacy wallet, deposit/withdrawal, exchange, Dipay, Long/Short trading, Admin settlement, and MOU features have been retired from the active runtime and deployed to the existing Worker. Release evidence, route coverage, preserved data, and remaining physical-cleanup limits are recorded in [Legacy Feature Retirement](docs/LEGACY_FEATURE_RETIREMENT.md).
 
 ## Active product rules
 
-- Koin is the internal game balance. Initial Member Koin provisioning is **0**.
-- Koin credit is intended to come from manual Admin provisioning only. Member self-service top-up and payment checkout are disabled.
-- Koin balance/game precision is **0.00**.
-- Each round uses one of the approved durations: 15, 30, 45, 60, or 300 seconds.
-- Each round has a minimum of 100 and maximum of 50,000 Koin.
-- Admin Winrate has a Global default and a Per User override. Neither is operational until persisted policy, round snapshots, and the outcome engine are implemented and tested.
-- Asset reference price conversion is backend-only: 1 Koin = Rp100, using `ceil(asset_price_idr / 100)`. It is separate from Member balance precision and must not become a frontend setting.
+- Koin is the internal closed-loop game balance. Initial Member balance/provisioning is **0.00 Koin**.
+- Koin credit is by **manual Admin provisioning only**, backed by immutable ledger and audit records. Member self-service Top Up, deposit, payment checkout, transfer, withdrawal, sale, or redemption are not part of the product.
+- Balance and game values use **0.00 Koin** precision. Positive fractional Koin amounts are rounded up to the next 0.01 Koin.
+- Approved round durations: **15, 30, 45, 60, and 300 seconds**.
+- Approved round stake range: **100.00–50,000.00 Koin**.
+- Outcomes are **MENANG** or **KALAH** only. A loss consumes the reserved stake. A win adds a server-selected winning value using a factor from **0.89 to 0.95**; total prize is stake plus winning value.
+- Admin Winrate has a **Global default** and a **Per User override**. Per User takes precedence for that Member. Round outcomes and policy snapshots are server-side.
+- **No IDR-to-Koin asset price conversion is an active rule.** The proposal `1 Koin = Rp100` from the 14-Dec addendum was not adopted; the addendum is marked historical/non-active and its conversion helper/tests were removed.
+- The maximum amount per Admin provisioning request and fractional remainder handling for `BATCH_QUOTA` are **belum diketahui**; dependent paths remain disabled until formally decided.
 
 See the reference package manifest and execution checkpoint for the exact active authority and implementation state.
 
@@ -27,7 +29,7 @@ The source applies an unconditional legacy API retirement gate. Retired wallet, 
 
 Preserved areas include authentication and sessions, profile, notifications, public landing/privacy/terms pages, Admin Member management and audit, and Owner Admin/system/audit controls.
 
-**Important:** Koin, round, reservation, recovery, ledger-backed manual credit, and persisted Admin Winrate backends must not be represented as active merely because a UI or config field exists.
+**Production boundary:** Koin ledger, round, reservation/recovery, and persisted Winrate are implemented and CI-tested on PR #58 only. They are **not deployed to production**. Do not represent the production Worker as running these features until a separately approved release, production migration, deployment, and live acceptance have all been verified.
 
 ## Stack and repository layout
 
