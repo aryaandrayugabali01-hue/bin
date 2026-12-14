@@ -240,7 +240,7 @@ test('Koin reservation and round can reach only one terminal settlement', () => 
     const settled = db.prepare('SELECT round_state,outcome,payout_cents FROM koin_rounds WHERE id=?').get('round-settle');
     assert.deepEqual({ ...settled }, { round_state:'SETTLED',outcome:'MENANG',payout_cents:19000 });
     assert.throws(() => db.prepare("UPDATE koin_reservations SET reservation_state='CONSUMED',terminal_ledger_id=?,settled_at=? WHERE id=?").run('settlement-ledger-1','2026-12-14T00:00:16.000Z','reservation-1'), /one terminal state/);
-    assert.throws(() => db.prepare("UPDATE koin_rounds SET outcome='KALAH' WHERE id=?").run('round-settle'), /state transition/);
+    assert.throws(() => db.prepare("UPDATE koin_rounds SET outcome='KALAH' WHERE id=?").run('round-settle'), /Koin round settlement is immutable/);
   } finally {
     db.close();
   }
