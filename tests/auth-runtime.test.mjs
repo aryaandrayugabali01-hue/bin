@@ -665,6 +665,8 @@ test('Managed Admin PBKDF2 verification requires the same one-time proof-of-work
   assert.equal(challengeResponse.status, 429);
   const challengeBody = await challengeResponse.json();
   assert.equal(challengeBody.error.code, 'LOGIN_CHALLENGE_REQUIRED');
+  assert.equal(challengeBody.challenge.purpose, 'anti_automation_compute_friction');
+  assert.equal(challengeBody.challenge.identityVerified, false);
   assert.equal(DB.sessions.length, 0, 'managed Admin PBKDF2 is not reached before proof-of-work');
 
   const solution = solveLoginProof(challengeBody.challenge);

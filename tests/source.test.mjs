@@ -436,6 +436,10 @@ test('Member, Admin and Owner login clients classify proof-of-work as compute-on
   assert.ok(ui.includes("loginWithComputeChallenge(endpoint,data)"));
   assert.ok(ui.includes("loginWithComputeChallenge('/api/auth/login'"));
   assert.ok(ui.includes('bukan verifikasi identitas'));
+  assert.equal(ui.includes('loginWithStepUp'), false);
+  assert.equal(ui.includes('solveLoginChallenge'), false);
+  assert.equal(ui.includes('Memverifikasi keamanan login'), false);
+  assert.equal(worker.includes('Verifikasi keamanan tambahan diperlukan'), false);
   assert.ok(worker.includes('LOGIN_CHALLENGE_REQUIRED'));
   assert.ok(worker.includes('LOGIN_CHALLENGE_DIFFICULTY = 20'));
   assert.ok(worker.includes("purpose: 'anti_automation_compute_friction'"));
