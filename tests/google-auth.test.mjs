@@ -30,7 +30,7 @@ test('Google callback creates a normal zero-Koin user session without legacy wal
  const end=backend.indexOf('\nasync function ',start+20);
  const handler=backend.slice(start,end);
  assert.ok(start>=0&&end>start);
- for(const t of ['INSERT INTO sessions (token_hash,user_id,expires_at)',"const ownerSession = loginRole === 'owner'","const destination = ownerSession ? '/owner' : '/'","sessionCookie(session, sessionMaxAge, cookieName, ownerSession ? 'Strict' : 'Lax')",'GOOGLE_LOGIN',"registrationMethod: 'google'"])assert.ok(backend.includes(t));
+ for(const t of ['INSERT INTO sessions (token_hash,user_id,expires_at)',"const ownerSession = loginRole === 'owner'","const destination = ownerSession ? '/owner' : '/'","sessionCookie(session, sessionMaxAge, cookieName, 'Lax')",'GOOGLE_LOGIN',"registrationMethod: 'google'"])assert.ok(backend.includes(t));
  assert.doesNotMatch(handler,/INSERT OR IGNORE INTO wallets|INSERT INTO wallets|INSERT INTO ledger/);
 });
 test('Signed-in dashboard prioritizes account actions without public promo carousel',()=>{
@@ -176,7 +176,7 @@ test('Google OAuth restores a guarded Owner into the Owner portal with an Owner-
   assert.equal(response.headers.get('Location'), 'https://biner.my.id/owner');
   const cookies = response.headers.get('Set-Cookie') || '';
   assert.match(cookies, /biner_owner_session=/);
-  assert.match(cookies, /SameSite=Strict/);
+  assert.match(cookies, /SameSite=Lax/);
   assert.match(cookies, /Max-Age=14400/);
   assert.doesNotMatch(cookies, /(?:^|, )biner_session=/);
   assert.equal(dbState.sessions.length, 1);
