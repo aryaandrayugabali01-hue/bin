@@ -195,17 +195,18 @@ test('Destructive buttons stay red and inactive member navigation stays neutral'
 });
 
 
-test('Member drawer exposes the nine game-mode pages without legacy money destinations', () => {
+test('Member drawer exposes the v1.1 destinations without legacy money routes', () => {
   const menu = blockBetween(ui, 'function globalMenu(){', "if(state.portal==='admin'){");
   for (const entry of [
-    "['home','⌂','Beranda Gim']",
-    "['results','⌁','Log Ronde']",
-    "['arena','▥','Arena Tantangan']",
-    "['contracts','◷','Ronde Berjalan']",
-    "['profit','▤','Statistik & Performa']",
-    "['sim-wallet','◈','Tas Koin']",
-    "['profile','◉','Profil & Keamanan']",
+    "['home','⌂','Home']",
+    "['arena','▥','Arena']",
+    "['results','⌁','Log']",
+    "['profile','◉','Profil']",
+    "['account-settings','♙','Data Akun']",
+    "['koin-password','♢','Ubah Kata Sandi']",
+    "['koin-verification','✓','Verifikasi Akun']",
     "['messages','✉','Notifikasi']",
+    "['koin-settings','⚙','Pengaturan']",
     "['help','?','Pusat Bantuan']"
   ]) assert.ok(menu.includes(entry), 'missing Member menu entry ' + entry);
   assert.doesNotMatch(menu, /legacy-trade|transactions|deposit|withdraw|exchange/);
