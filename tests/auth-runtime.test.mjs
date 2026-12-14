@@ -163,7 +163,7 @@ class FakeD1 {
           this.users.push({ id,email,display_name:displayName,password_hash:'control-secret-only',role:'owner',status:'ACTIVE',created_at:new Date().toISOString() });
           lastChanges = 1;
         } else lastChanges = 0;
-      } else if (sql.startsWith("INSERT INTO owner_guard(singleton_id,owner_user_id) SELECT 1,?")) {
+      } else if (sql.startsWith("INSERT INTO owner_guard(singleton_id,owner_user_id)")) {
         const [ownerId, candidateId] = args;
         if (sql.includes("role='user'")) {
           const candidate = this.users.find(row => row.id === candidateId && row.role === 'user' && row.status === 'ACTIVE');
@@ -194,7 +194,7 @@ class FakeD1 {
           this.sessions = this.sessions.filter(row => row.user_id !== userId);
           lastChanges = before - this.sessions.length;
         } else lastChanges = 0;
-      } else if (sql.startsWith('INSERT INTO sessions (token_hash,user_id,expires_at) SELECT')) {
+      } else if (sql.startsWith('INSERT INTO sessions (token_hash,user_id,expires_at)')) {
         const [tokenHash, userId, expiresAt, ownerId, guardUserId] = args;
         const owner = this.users.find(row => row.id === ownerId && row.role === 'owner' && row.status === 'ACTIVE');
         if (owner && this.ownerGuard?.owner_user_id === guardUserId) {
