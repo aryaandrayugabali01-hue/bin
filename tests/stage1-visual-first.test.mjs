@@ -75,7 +75,7 @@ test('Stage 1 uses one canonical BINER v1.1 design-token root and mobile breakpo
 test('Profit dashboard is registered and its fixture is clearly labelled as sample IDR data', () => {
   const profit = blockBetween(ui, 'const PROFIT_FIXTURE_ROWS=[', 'function memberPrototypeHeader(');
   assert.match(ui, /profit:profitView/);
-  assert.match(ui, /\['profit','▤','Statistik & Performa'\]/);
+  assert.match(ui, /\['results','⇄','Log Permainan','games'\]/);
   assert.match(profit, /DATA CONTOH/);
   assert.match(profit, /IDR virtual/);
   assert.match(profit, /Kurva Performa/);
@@ -195,23 +195,20 @@ test('Destructive buttons stay red and inactive member navigation stays neutral'
 });
 
 
-test('Member drawer exposes the nine game-mode pages without legacy money destinations', () => {
+test('Member drawer exposes the final 20-screen destinations without legacy money routes', () => {
   const menu = blockBetween(ui, 'function globalMenu(){', "if(state.portal==='admin'){");
   for (const entry of [
-    "['home','⌂','Beranda Gim']",
-    "['results','⌁','Log Ronde']",
-    "['arena','▥','Arena Tantangan']",
-    "['contracts','◷','Ronde Berjalan']",
-    "['profit','▤','Statistik & Performa']",
-    "['sim-wallet','◈','Tas Koin']",
-    "['profile','◉','Profil & Keamanan']",
-    "['messages','✉','Notifikasi']",
+    "['home','⌂','Home']",
+    "['arena','▥','Arena']",
+    "['results','⇄','Log Permainan','games']",
+    "['results','◈','Log Top Up','topup']",
+    "['all-symbols','◎','Semua Simbol']",
+    "['profile','♙','Profil & Akun']",
+    "['settings','⚙','Pengaturan']",
     "['help','?','Pusat Bantuan']"
   ]) assert.ok(menu.includes(entry), 'missing Member menu entry ' + entry);
   assert.doesNotMatch(menu, /legacy-trade|transactions|deposit|withdraw|exchange/);
-  for (const route of ['contracts:contractsView','results:resultsView',"'sim-wallet':simWalletView",'help:helpView']) {
-    assert.ok(ui.includes(route), 'missing Member route ' + route);
-  }
+  for (const route of ["'all-symbols':memberKoinAllSymbolsView", "'account-password':accountPasswordView", 'verification:memberKoinVerificationView', 'settings:memberKoinSettingsView']) assert.ok(ui.includes(route), 'missing final Member route ' + route);
 });
 
 test('Open Contracts, Results, Simulated Wallet and Help are sample-only pages without production API calls', () => {
