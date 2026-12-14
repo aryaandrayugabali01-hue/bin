@@ -214,7 +214,7 @@ BEGIN
 END;
 
 CREATE TRIGGER IF NOT EXISTS koin_rounds_terminal_transition
-BEFORE UPDATE ON koin_rounds
+BEFORE UPDATE OF round_state ON koin_rounds
 WHEN OLD.round_state = 'SETTLED'
   OR NOT (
     (OLD.round_state = 'ACTIVE' AND NEW.round_state IN ('SETTLED','RECONCILIATION_REQUIRED'))
