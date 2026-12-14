@@ -39,11 +39,13 @@ class FakeD1 {
   }
 
   async all(sql) {
+    if (sql.includes("FROM users WHERE role='owner'")) return { results: this.users.filter(row => row.role === 'owner').slice(0, 2).map(({ id, email, display_name, role, status }) => ({ id, email, display_name, role, status })) };
     if (sql.includes('FROM invite_codes')) return { results: this.invites.map(({ id, is_active, use_count, created_at, last_used_at }) => ({ id, is_active, use_count, created_at, last_used_at })) };
     return { results: [] };
   }
 
   async first(sql, args) {
+    if (sql.includes('SELECT owner_user_id FROM owner_guard')) return this.ownerGuard;
     if (sql.includes('SELECT is_paused FROM system_control')) return { is_paused: 0 };
     if (sql.includes('SELECT blocked_until FROM auth_attempts')) {
       return { blocked_until: this.authAttempts.get(args[0])?.blocked_until || 0 };
@@ -155,6 +157,19 @@ class FakeD1 {
       } else if (sql.startsWith('INSERT INTO ledger')) {
         this.ledger.push(args);
         lastChanges = 1;
+      } else if (sql.startsWith("INSERT INTO users(id,email,display_name,password_hash,role,status) SELECT")) {
+        const [id,email,displayName] = args;
+        if (!this.users.some(row => row.role === 'owner')) {
+          this.users.push({ id,email,display_name:displayName,password_hash:'control-secret-only',role:'owner',status:'ACTIVE',created_at:new Date().toISOString() });
+          lastChanges = 1;
+        } else lastChanges = 0;
+      } else if (sql.startsWith("INSERT INTO owner_guard(singleton_id,owner_user_id) SELECT 1,?")) {
+        const [ownerId] = args;
+        const owner = this.users.find(row => row.id === ownerId && row.role === 'owner' && row.status === 'ACTIVE');
+        if (!this.ownerGuard && owner && this.users.filter(row => row.role === 'owner').length === 1) {
+          this.ownerGuard = { owner_user_id:ownerId };
+          lastChanges = 1;
+        } else lastChanges = 0;
       } else if (sql.startsWith('INSERT INTO audit_logs')) {
         this.audit.push(args);
         lastChanges = 1;
