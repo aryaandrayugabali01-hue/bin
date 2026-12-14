@@ -567,6 +567,13 @@ async function routeApi(request, env, ctx) {
   let path = url.pathname;
   if (path === '/api/trade/open') path = '/api/trading/open';
   const method = request.method.toUpperCase();
+  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
+    const origin = request.headers.get('Origin');
+    const fetchSite = request.headers.get('Sec-Fetch-Site');
+    if ((origin && origin !== url.origin) || fetchSite === 'cross-site') {
+      return fail('Permintaan lintas origin tidak diizinkan.', 403, 'CROSS_ORIGIN_FORBIDDEN');
+    }
+  }
   if (isLegacyFinancialApiRoute(path, method, url)) {
     return fail('Fitur wallet, deposit, penarikan, pertukaran, Dipay, dan trading lama telah dinonaktifkan.', 410, 'LEGACY_FEATURE_DISABLED');
   }
