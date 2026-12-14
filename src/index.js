@@ -636,7 +636,10 @@ if (path === '/api/auth/logout' && method === 'POST') {
     return json({ ok: true }, 200, { 'Set-Cookie': sessionCookie('', 0, 'biner_owner_session', 'Strict') });
   }
 
-  const sessionName = path.startsWith('/api/admin/') ? 'biner_admin_session' : path.startsWith('/api/owner/') ? 'biner_owner_session' : 'biner_session';
+  const isOwnerBootstrap = path === '/api/owner/bootstrap' && method === 'POST';
+  const sessionName = path.startsWith('/api/admin/') ? 'biner_admin_session'
+    : path.startsWith('/api/owner/') && !isOwnerBootstrap ? 'biner_owner_session'
+    : 'biner_session';
   const user = await requireUser(request, env, sessionName);
 
 
@@ -693,17 +696,68 @@ if (path === '/api/auth/logout' && method === 'POST') {
     return json({ ok: true, notificationId, marked: true });
   }
   if (path === '/api/owner/bootstrap' && method === 'POST') {
-    if (env.OWNER_USERNAME && env.OWNER_PASSWORD) return fail('Gunakan halaman login Owner terpisah.', 403, 'OWNER_LOGIN_SEPARATE');
-    if (user.role === 'owner') return fail('Akun ini sudah menjadi owner.', 409);
+    if (env.OWNER_USERNAME || env.OWNER_PASSWORD) return fail('Gunakan halaman login Owner terpisah.', 403, 'OWNER_LOGIN_SEPARATE');
     const body = await readJson(request);
     const supplied = String(body.bootstrapKey || '');
-    if (!env.BINER_BOOTSTRAP_KEY || supplied.length < 32 || supplied !== env.BINER_BOOTSTRAP_KEY) return fail('Kode bootstrap tidak valid.', 403, 'INVALID_BOOTSTRAP_KEY');
-    const result = await env.DB.prepare(`INSERT INTO owner_guard(singleton_id,owner_user_id) VALUES(1,?) ON CONFLICT(singleton_id) DO NOTHING`).bind(user.id).run();
+    if (!env.BINER_BOOTSTRAP_KEY || supplied.length < 32 || !constantTimeEqual(supplied, env.BINER_BOOTSTRAP_KEY)) {
+      return fail('Kode bootstrap tidak valid.', 403, 'INVALID_BOOTSTRAP_KEY');
+    }
+    if (!['user', 'owner'].includes(user.role)) {
+      return fail('Hanya akun Member yang dapat menginisialisasi Owner.', 403, 'OWNER_BOOTSTRAP_ROLE_FORBIDDEN');
+    }
+
+    const ownersResult = await env.DB.prepare("SELECT id FROM users WHERE role='owner' ORDER BY created_at ASC LIMIT 2").all();
+    const owners = ownersResult.results || [];
     const guard = await env.DB.prepare('SELECT owner_user_id FROM owner_guard WHERE singleton_id=1').first();
-    if (guard?.owner_user_id !== user.id || !(result.meta?.changes > 0)) return fail('Owner utama sudah ditetapkan.', 409, 'OWNER_ALREADY_INITIALIZED');
-    await env.DB.prepare(`UPDATE users SET role='owner',updated_at=? WHERE id=?`).bind(new Date().toISOString(), user.id).run();
-    await audit(env, { ...user, role: 'owner' }, 'OWNER_BOOTSTRAPPED', 'USER', user.id, {}, request);
-    return json({ ok: true, role: 'owner', message: 'Owner Biner berhasil diinisialisasi.' });
+    if (user.role === 'owner') {
+      if (owners.length !== 1 || owners[0].id !== user.id || guard?.owner_user_id !== user.id) {
+        return fail('Konfigurasi Owner tidak konsisten.', 409, 'OWNER_SINGLETON_CONFLICT');
+      }
+    } else if (owners.length > 0 || (guard && guard.owner_user_id !== user.id)) {
+      return fail('Owner utama sudah ditetapkan.', 409, 'OWNER_ALREADY_INITIALIZED');
+    }
+
+    const tokenBytes = crypto.getRandomValues(new Uint8Array(32));
+    const ownerToken = Array.from(tokenBytes, byte => byte.toString(16).padStart(2, '0')).join('');
+    const tokenHash = await digest(ownerToken);
+    const expiresAt = new Date(Date.now() + 4 * 60 * 60 * 1000).toISOString();
+    const statements = [];
+    if (user.role === 'user') {
+      statements.push(env.DB.prepare(`INSERT INTO owner_guard(singleton_id,owner_user_id)
+        SELECT 1,? WHERE EXISTS (SELECT 1 FROM users WHERE id=? AND role='user' AND status='ACTIVE')
+        AND NOT EXISTS (SELECT 1 FROM users WHERE role='owner')
+        ON CONFLICT(singleton_id) DO NOTHING`).bind(user.id, user.id));
+      statements.push(env.DB.prepare(`UPDATE users SET role='owner',updated_at=?
+        WHERE id=? AND role='user' AND status='ACTIVE'
+        AND EXISTS (SELECT 1 FROM owner_guard WHERE singleton_id=1 AND owner_user_id=?)
+        AND NOT EXISTS (SELECT 1 FROM users WHERE role='owner')`).bind(new Date().toISOString(), user.id, user.id));
+    }
+    statements.push(env.DB.prepare(`DELETE FROM sessions WHERE user_id=? AND EXISTS (
+      SELECT 1 FROM users WHERE id=? AND role='owner' AND status='ACTIVE'
+      AND EXISTS (SELECT 1 FROM owner_guard WHERE singleton_id=1 AND owner_user_id=?)
+    )`).bind(user.id, user.id, user.id));
+    statements.push(env.DB.prepare(`INSERT INTO sessions (token_hash,user_id,expires_at)
+      SELECT ?,?,? WHERE EXISTS (
+        SELECT 1 FROM users WHERE id=? AND role='owner' AND status='ACTIVE'
+        AND EXISTS (SELECT 1 FROM owner_guard WHERE singleton_id=1 AND owner_user_id=?)
+      )`).bind(tokenHash, user.id, expiresAt, user.id, user.id));
+
+    const results = await env.DB.batch(statements);
+    const ownerUpdateIndex = user.role === 'user' ? 1 : -1;
+    if (ownerUpdateIndex >= 0 && !(results[ownerUpdateIndex]?.meta?.changes > 0)) {
+      return fail('Owner utama sudah ditetapkan atau akun tidak lagi memenuhi syarat.', 409, 'OWNER_ALREADY_INITIALIZED');
+    }
+    if (!(results[statements.length - 1]?.meta?.changes > 0)) {
+      return fail('Sesi Owner tidak dapat diterbitkan. Periksa konfigurasi Owner.', 409, 'OWNER_SESSION_NOT_ISSUED');
+    }
+
+    const actor = { ...user, role: 'owner' };
+    await audit(env, actor, user.role === 'user' ? 'OWNER_BOOTSTRAPPED' : 'OWNER_SESSION_RECOVERED', 'USER', user.id, {}, request);
+    return json({
+      ok: true,
+      role: 'owner',
+      message: user.role === 'user' ? 'Owner Biner berhasil diinisialisasi.' : 'Sesi Owner berhasil dipulihkan.'
+    }, 200, { 'Set-Cookie': sessionCookie(ownerToken, 4 * 60 * 60, 'biner_owner_session', 'Strict') });
   }
 
   if (path.startsWith('/api/admin/') || path.startsWith('/api/owner/')) {

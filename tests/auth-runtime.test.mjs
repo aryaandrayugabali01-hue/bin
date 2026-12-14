@@ -164,10 +164,41 @@ class FakeD1 {
           lastChanges = 1;
         } else lastChanges = 0;
       } else if (sql.startsWith("INSERT INTO owner_guard(singleton_id,owner_user_id) SELECT 1,?")) {
-        const [ownerId] = args;
+        const [ownerId, candidateId] = args;
+        if (sql.includes("role='user'")) {
+          const candidate = this.users.find(row => row.id === candidateId && row.role === 'user' && row.status === 'ACTIVE');
+          if (!this.ownerGuard && candidate && !this.users.some(row => row.role === 'owner')) {
+            this.ownerGuard = { owner_user_id:ownerId };
+            lastChanges = 1;
+          } else lastChanges = 0;
+        } else {
+          const owner = this.users.find(row => row.id === ownerId && row.role === 'owner' && row.status === 'ACTIVE');
+          if (!this.ownerGuard && owner && this.users.filter(row => row.role === 'owner').length === 1) {
+            this.ownerGuard = { owner_user_id:ownerId };
+            lastChanges = 1;
+          } else lastChanges = 0;
+        }
+      } else if (sql.startsWith("UPDATE users SET role='owner'")) {
+        const [updatedAt, userId, guardUserId] = args;
+        const candidate = this.users.find(row => row.id === userId && row.role === 'user' && row.status === 'ACTIVE');
+        if (candidate && this.ownerGuard?.owner_user_id === guardUserId && !this.users.some(row => row.role === 'owner')) {
+          candidate.role = 'owner';
+          candidate.updated_at = updatedAt;
+          lastChanges = 1;
+        } else lastChanges = 0;
+      } else if (sql.startsWith('DELETE FROM sessions WHERE user_id=? AND EXISTS')) {
+        const [userId, ownerId, guardUserId] = args;
         const owner = this.users.find(row => row.id === ownerId && row.role === 'owner' && row.status === 'ACTIVE');
-        if (!this.ownerGuard && owner && this.users.filter(row => row.role === 'owner').length === 1) {
-          this.ownerGuard = { owner_user_id:ownerId };
+        if (owner && this.ownerGuard?.owner_user_id === guardUserId) {
+          const before = this.sessions.length;
+          this.sessions = this.sessions.filter(row => row.user_id !== userId);
+          lastChanges = before - this.sessions.length;
+        } else lastChanges = 0;
+      } else if (sql.startsWith('INSERT INTO sessions (token_hash,user_id,expires_at) SELECT')) {
+        const [tokenHash, userId, expiresAt, ownerId, guardUserId] = args;
+        const owner = this.users.find(row => row.id === ownerId && row.role === 'owner' && row.status === 'ACTIVE');
+        if (owner && this.ownerGuard?.owner_user_id === guardUserId) {
+          this.sessions.push({ token_hash:tokenHash, user_id:userId, expires_at:expiresAt });
           lastChanges = 1;
         } else lastChanges = 0;
       } else if (sql.startsWith('INSERT INTO audit_logs')) {
@@ -362,4 +393,112 @@ test('Admin invitation API is locked to the two-code whitelist and cannot issue 
   const ownerCookieAsAdmin = 'biner_admin_session=' + ownerToken;
   const forbidden = await app.fetch(request('/api/admin/invites', {}, { Cookie:ownerCookieAsAdmin }), env, {});
   assert.equal(forbidden.status, 403);
+});
+
+
+test('Owner bootstrap promotes a Member through the Member session, issues an Owner session, and supports recovery', async () => {
+  const DB = new FakeD1();
+  const bootstrapKey = 'BinerBootstrapKeyForRuntimeTests2026-Only';
+  const env = { DB, BINER_BOOTSTRAP_KEY:bootstrapKey };
+  const registration = await app.fetch(request('/api/auth/register', {
+    phone:'081234567892', password:'BinerBootstrap!2026'
+  }), env, {});
+  assert.equal(registration.status, 201);
+  const memberCookie = registration.headers.get('Set-Cookie').split(';')[0];
+  const registeredUser = (await registration.clone().json()).user;
+
+  const bootstrap = await app.fetch(request('/api/owner/bootstrap', { bootstrapKey }, { Cookie:memberCookie }), env, {});
+  assert.equal(bootstrap.status, 200);
+  assert.match(bootstrap.headers.get('Set-Cookie') || '', /^biner_owner_session=.*HttpOnly; Secure; SameSite=Strict/);
+  assert.equal(DB.users.find(row => row.id === registeredUser.id)?.role, 'owner');
+  assert.equal(DB.ownerGuard?.owner_user_id, registeredUser.id);
+  assert.equal(DB.sessions.length, 1);
+
+  const ownerCookie = bootstrap.headers.get('Set-Cookie').split(';')[0];
+  const ownerSession = await app.fetch(request('/api/owner/login', undefined, { Cookie:ownerCookie }), env, {});
+  assert.equal(ownerSession.status, 200);
+  assert.equal((await ownerSession.json()).user.role, 'owner');
+  const revokedMemberSession = await app.fetch(request('/api/auth/me', undefined, { Cookie:memberCookie }), env, {});
+  assert.equal(revokedMemberSession.status, 401);
+
+  const memberLogin = await app.fetch(request('/api/auth/login', {
+    phone:'081234567892', password:'BinerBootstrap!2026'
+  }), env, {});
+  assert.equal(memberLogin.status, 200);
+  const reauthenticatedMemberCookie = memberLogin.headers.get('Set-Cookie').split(';')[0];
+  const recovered = await app.fetch(request('/api/owner/bootstrap', { bootstrapKey }, { Cookie:reauthenticatedMemberCookie }), env, {});
+  assert.equal(recovered.status, 200);
+  assert.match(recovered.headers.get('Set-Cookie') || '', /^biner_owner_session=/);
+  assert.equal(DB.sessions.length, 1);
+  const recoveredOwnerCookie = recovered.headers.get('Set-Cookie').split(';')[0];
+  const recoveredOwnerSession = await app.fetch(request('/api/owner/login', undefined, { Cookie:recoveredOwnerCookie }), env, {});
+  assert.equal(recoveredOwnerSession.status, 200);
+});
+
+test('Owner bootstrap rejects invalid keys, existing Owner conflicts, and Admin cookies', async () => {
+  const invalidDB = new FakeD1();
+  const bootstrapKey = 'BinerBootstrapKeyForRuntimeTests2026-Only';
+  const invalidEnv = { DB:invalidDB, BINER_BOOTSTRAP_KEY:bootstrapKey };
+  const registration = await app.fetch(request('/api/auth/register', {
+    phone:'081234567893', password:'BinerBootstrap!2026'
+  }), invalidEnv, {});
+  const memberCookie = registration.headers.get('Set-Cookie').split(';')[0];
+  const invalid = await app.fetch(request('/api/owner/bootstrap', { bootstrapKey:'invalid' }, { Cookie:memberCookie }), invalidEnv, {});
+  assert.equal(invalid.status, 403);
+  assert.equal((await invalid.json()).error.code, 'INVALID_BOOTSTRAP_KEY');
+  assert.equal(invalidDB.users[0].role, 'user');
+  assert.equal(invalidDB.ownerGuard, null);
+  assert.equal(invalidDB.sessions.length, 1);
+
+  const conflictDB = new FakeD1();
+  conflictDB.users.push({
+    id:'existing-owner', email:'owner@example.invalid', phone:null,
+    display_name:'Existing Owner', role:'owner', status:'ACTIVE',
+    created_at:new Date().toISOString(), password_hash:'control-secret-only'
+  });
+  conflictDB.ownerGuard = { owner_user_id:'existing-owner' };
+  const conflictEnv = { DB:conflictDB, BINER_BOOTSTRAP_KEY:bootstrapKey };
+  const conflictRegistration = await app.fetch(request('/api/auth/register', {
+    phone:'081234567894', password:'BinerBootstrap!2026'
+  }), conflictEnv, {});
+  const conflictCookie = conflictRegistration.headers.get('Set-Cookie').split(';')[0];
+  const conflict = await app.fetch(request('/api/owner/bootstrap', { bootstrapKey }, { Cookie:conflictCookie }), conflictEnv, {});
+  assert.equal(conflict.status, 409);
+  assert.equal((await conflict.json()).error.code, 'OWNER_ALREADY_INITIALIZED');
+  assert.equal(conflictDB.users.find(row => row.phone === '081234567894')?.role, 'user');
+  assert.equal(conflictDB.ownerGuard?.owner_user_id, 'existing-owner');
+
+  const adminDB = new FakeD1();
+  const adminEnv = {
+    DB:adminDB, BINER_BOOTSTRAP_KEY:bootstrapKey,
+    ADMIN_USERNAME:'runtime-admin', ADMIN_PASSWORD:'AdminRuntime!2026'
+  };
+  const adminLogin = await app.fetch(request('/api/admin/login', {
+    username:adminEnv.ADMIN_USERNAME, password:adminEnv.ADMIN_PASSWORD
+  }), adminEnv, {});
+  assert.equal(adminLogin.status, 200);
+  const adminCookie = adminLogin.headers.get('Set-Cookie').split(';')[0];
+  const adminBootstrap = await app.fetch(request('/api/owner/bootstrap', { bootstrapKey }, { Cookie:adminCookie }), adminEnv, {});
+  assert.equal(adminBootstrap.status, 401);
+});
+
+test('Owner bootstrap remains disabled when separate Owner credentials are configured', async () => {
+  const DB = new FakeD1();
+  const env = {
+    DB,
+    BINER_BOOTSTRAP_KEY:'BinerBootstrapKeyForRuntimeTests2026-Only',
+    OWNER_USERNAME:'runtime-owner',
+    OWNER_PASSWORD:'OwnerRuntime!2026'
+  };
+  const registration = await app.fetch(request('/api/auth/register', {
+    phone:'081234567895', password:'BinerBootstrap!2026'
+  }), env, {});
+  const memberCookie = registration.headers.get('Set-Cookie').split(';')[0];
+  const blocked = await app.fetch(request('/api/owner/bootstrap', {
+    bootstrapKey:env.BINER_BOOTSTRAP_KEY
+  }, { Cookie:memberCookie }), env, {});
+  assert.equal(blocked.status, 403);
+  assert.equal((await blocked.json()).error.code, 'OWNER_LOGIN_SEPARATE');
+  assert.equal(DB.users[0].role, 'user');
+  assert.equal(DB.ownerGuard, null);
 });
