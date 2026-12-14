@@ -6,6 +6,7 @@ import { PUBLIC_SHELL_CSS } from '../src/public-shell.js';
 import BinerWorker from '../src/index.js';
 
 const worker = await readFile(new URL('../src/index.js', import.meta.url), 'utf8');
+const bootstrapGenerator = await readFile(new URL('../scripts/generate-owner-bootstrap-secret.mjs', import.meta.url), 'utf8');
 const ui = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
 const schema = await readFile(new URL('../migrations/0001_initial.sql', import.meta.url), 'utf8');
 const idemSchema = await readFile(new URL('../migrations/0002_idempotency.sql', import.meta.url), 'utf8');
@@ -39,6 +40,12 @@ test('auth, market, Member Admin, Owner and health APIs remain active', () => {
   }
 });
 
+test('Owner bootstrap provisioning generator uses a cryptographic 256-bit source', () => {
+  assert.ok(bootstrapGenerator.includes("randomBytes(32).toString('hex')"));
+  assert.equal(bootstrapGenerator.includes('Math.random'), false);
+  assert.ok(worker.includes('Math.max(...deltaCounts.values()) >= 23'));
+});
+
 test('User registration does not create an unrequested initial balance', () => {
   assert.doesNotMatch(APP_HTML, /10\.000 USDT/);
   assert.doesNotMatch(worker, /sandboxCredit:\s*10000/);
@@ -67,8 +74,18 @@ test('Biner deployment stays isolated until Biner infrastructure is provisioned'
   assert.equal(config.d1_databases[0].database_id, '25ca82bc-ff0a-48ef-8a53-71cfa9832485');
 });
 
-test('registration rate limit and market UI avoid claiming a live OHLC chart', () => {
-  assert.match(worker, /'register:'/);
+test('registration rate limit avoids cross-IP lockout of unverified identifiers and market UI avoids claiming a live OHLC chart', () => {
+  assert.match(worker, /'register:ip:'/);
+  assert.doesNotMatch(worker, /register:account:|register:email:/);
+  assert.match(worker, /admitDualRateLimitAttempt/);
+  assert.match(worker, /function isValidBootstrapKeyFormat/);
+  assert.match(worker, /async function consumeLoginChallenge/);
+  assert.match(worker, /admitDualRateLimitAttempt\(env, \[ipLimiterKey, accountLimiterKey\]\)/);
+  assert.match(worker, /admitDualRateLimitAttempt\(env, \[loginIpLimiterKey, loginAccountLimiterKey\]\)/);
+  assert.doesNotMatch(worker, /recordAccountPasswordFailure/);
+  assert.doesNotMatch(worker, /owner-bootstrap:shared:v1/);
+  assert.doesNotMatch(worker, /authBlocked\(/);
+  assert.doesNotMatch(worker, /rateLimitAuth\(/);
   assert.match(worker, /registrationIp/);
   assert.match(worker, /Terlalu banyak percobaan registrasi/);
   assert.doesNotMatch(APP_HTML, /LIVE TICKER|nx-live-chip|id="live-status"/);
@@ -409,4 +426,22 @@ test('authentication layout uses the shared full-width page shell and mobile gut
   assert.ok(PUBLIC_SHELL_CSS.includes('display:flex;flex-direction:column;width:100%;min-height:100svh'));
   assert.ok(PUBLIC_SHELL_CSS.includes('padding:24px 14px calc(28px + env(safe-area-inset-bottom))'));
   assert.ok(APP_HTML.includes('.auth-user .auth-form label:not(:first-child){margin-top:15px!important}'));
+});
+
+
+test('Member, Admin and Owner login clients classify proof-of-work as compute-only anti-automation friction', () => {
+  assert.ok(ui.includes('async function solveAntiAutomationChallenge(challenge)'));
+  assert.ok(ui.includes('async function loginWithComputeChallenge(path,body)'));
+  assert.ok(ui.includes("error.challenge=data.challenge||null"));
+  assert.ok(ui.includes("loginWithComputeChallenge(endpoint,data)"));
+  assert.ok(ui.includes("loginWithComputeChallenge('/api/auth/login'"));
+  assert.ok(ui.includes('bukan verifikasi identitas'));
+  assert.equal(ui.includes('loginWithStepUp'), false);
+  assert.equal(ui.includes('solveLoginChallenge'), false);
+  assert.equal(ui.includes('Memverifikasi keamanan login'), false);
+  assert.equal(worker.includes('Verifikasi keamanan tambahan diperlukan'), false);
+  assert.ok(worker.includes('LOGIN_CHALLENGE_REQUIRED'));
+  assert.ok(worker.includes('LOGIN_CHALLENGE_DIFFICULTY = 20'));
+  assert.ok(worker.includes("purpose: 'anti_automation_compute_friction'"));
+  assert.ok(worker.includes('identityVerified: false'));
 });
