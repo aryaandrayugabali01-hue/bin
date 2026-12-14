@@ -91,7 +91,11 @@ async function currentUser(request, env, cookieName = 'biner_session') {
     u.phone, u.display_name, u.role, u.status, u.created_at, u.bank, u.account_number, u.account_name, u.is_verified
     FROM sessions s JOIN users u ON u.id=s.user_id
     LEFT JOIN auth_identities ai ON ai.user_id=u.id AND ai.provider='google'
-    WHERE s.token_hash=? AND s.expires_at > ? AND u.status='ACTIVE' LIMIT 1`)
+    WHERE s.token_hash=? AND s.expires_at > ? AND u.status='ACTIVE'
+      AND (u.role<>'owner' OR EXISTS (
+        SELECT 1 FROM owner_guard g WHERE g.singleton_id=1 AND g.owner_user_id=u.id
+      ))
+    LIMIT 1`)
     .bind(tokenHash, new Date().toISOString()).first();
 }
 async function requireUser(request, env, cookieName = 'biner_session') {
