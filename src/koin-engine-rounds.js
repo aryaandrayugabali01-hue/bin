@@ -5,7 +5,7 @@ import {
   completeIdempotencyStatement,FACTOR_MIN_BP,FACTOR_MAX_BP
 } from './koin-engine-core.js';
 
-function policyAcceptanceGuard(policy, userId, acceptedAt) {
+export function buildPolicyAcceptanceGuard(policy, userId, acceptedAt) {
   const sql = `
     AND EXISTS (
       SELECT 1 FROM koin_policies g
@@ -82,7 +82,7 @@ export async function createRound({ request, env, user, body, json, fail }) {
       ? (probabilityWin ? 'MENANG' : 'KALAH') : null;
     const winMinor = plannedOutcome === 'MENANG' ? calculateKoinWinMinor(stake, factorBp) : 0;
     const batch = policy.mode === 'BATCH_QUOTA' ? await ensureQuotaBatch(env, policy) : null;
-    const policyGuard = policyAcceptanceGuard(policy, user.id, now);
+    const policyGuard = buildPolicyAcceptanceGuard(policy, user.id, now);
     const successBody = {
       ok: true, round: { id, status: 'ACTIVE', stake: formatKoinMinor(stake), symbol, direction,
         durationSeconds: duration, startsAt: now, endsAt,
