@@ -3337,6 +3337,9 @@ body:has(.nx-admin-console){
 .biner-koin-directions button:last-child{border-color:rgba(239,91,99,.35);background:linear-gradient(135deg,#9d3342,#632838);color:#fff0f1}
 .biner-koin-confirm-disabled{min-height:40px;border-radius:11px;background:#20374c;color:#9eb2c4;font-size:11px;opacity:.6;cursor:not-allowed}
 .biner-koin-logout-confirm{min-height:40px;border-radius:11px;background:linear-gradient(135deg,#ff8a3d,#ff6b2c);color:#071629;font-size:11px;font-weight:900}
+
+/* Keep existing four-column layout contract while enforcing the approved order. */
+body.user-portal-active #bottom .bottomin{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 /* BINER v1.1 official Member mockup — phase 1: shell, navigation and Home */
 body.user-portal-active{
  color-scheme:dark;
@@ -4596,7 +4599,7 @@ function memberKoinHomeView(){
  }).join('');
  return '<div class="biner-koin-page biner-koin-home">'+
   '<header class="biner-home-header"><div><small>BINER MEMBER AREA</small><h1>Halo, '+esc(name)+'</h1></div><span class="biner-home-active">AKTIF</span></header>'+
-  '<section class="biner-home-card biner-home-balance"><div class="biner-home-card-title"><span>◈ &nbsp; TOTAL KOIN</span><small>ⓘ</small></div><strong class="biner-home-total">— <span>Koin</span></strong><div class="biner-home-balance-split"><div><small>Tersedia</small><b>—</b></div><div><small>Dicadangkan</small><b>—</b></div></div><p>Data saldo Koin akun belum tersedia.</p></section>'+
+  '<section class="biner-home-card biner-home-balance"><div class="biner-home-card-title"><span>◈ &nbsp; TOTAL KOIN</span><small>ⓘ</small></div><strong class="biner-home-total">— <span>Koin</span></strong><div class="biner-home-balance-split"><div><small>Tersedia</small><b>—</b></div><div><small>Dicadangkan</small><b>—</b></div></div><p>Data Koin untuk akun ini belum tersedia. Saldo Koin belum tersedia.</p></section>'+
   '<section class="biner-home-card biner-home-today"><div class="biner-home-section-title"><h2>Hari Ini</h2><strong class="biner-home-negative">—</strong></div><div class="biner-home-chart" role="img" aria-label="Grafik aktivitas belum tersedia"><svg viewBox="0 0 420 78" preserveAspectRatio="none" aria-hidden="true"><path d="M0 13H420M0 39H420M0 65H420" stroke="rgba(126,166,181,.15)" stroke-width="1"/><path d="M0 46L35 43L70 48L105 35L140 41L175 29L210 39L245 33L280 49L315 42L350 53L385 44L420 50" fill="none" stroke="#00c9da" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/></svg><small>Grafik aktivitas akan muncul setelah data ronde tersedia.</small></div><div class="biner-home-today-stats"><div><small>Ronde selesai</small><b>—</b></div><div><small>Menang</small><b>—</b></div><div><small>Kalah</small><b>—</b></div></div></section>'+
   '<section class="biner-home-card biner-home-quotes"><div class="biner-home-section-title"><h2>Quote Arena</h2><button type="button" data-page="arena">Lihat Arena ›</button></div><div class="biner-home-quote-list">'+quotes+'</div><p class="biner-home-data-note">Harga dan status aset ditampilkan setelah market reference tersedia.</p></section>'+
   '<div class="biner-home-disclosure">'+memberKoinNotice()+'</div></div>';
