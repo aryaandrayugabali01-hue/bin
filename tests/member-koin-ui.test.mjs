@@ -311,8 +311,8 @@ test('All Symbols and result presentation remain scoped to authenticated Member 
 });
 
 test('All Symbols and result presentation remain scoped to authenticated Member UI', () => {
-  assert.match(ui,/body\\.user-portal-active \\.biner-all-symbols-page/);
-  assert.match(ui,/body\\.user-portal-active \\.biner-koin-result-backdrop/);
+  assert.ok(ui.includes('body.user-portal-active .biner-all-symbols-page'));
+  assert.ok(ui.includes('body.user-portal-active .biner-koin-result-backdrop'));
   assert.match(ui,/koinLastResult:null/);
   assert.match(ui,/data-koin-result-modal/);
 });
