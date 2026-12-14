@@ -3,6 +3,7 @@ import { renderLegalPage } from './legal-pages.js';
 import { getLiveMarketSnapshot } from './market-data.js';
 import { adminProvisionKoin, getKoinAccount, KoinServiceError, listKoinLedger } from './koin-service.js';
 import { formatKoinCents } from './koin-math.js';
+import { getEffectiveWinratePolicy, getWinratePolicies, setGlobalWinratePolicy, setPerUserWinratePolicy, WinratePolicyError } from './winrate-service.js';
 import { STATIC_ASSETS_CORE } from './static-assets-core.js';
 import { STATIC_ASSETS_EXTRA } from './static-assets-extra.js';
 import { STATIC_ASSETS_BRAND } from './static-assets-brand.js';
@@ -713,6 +714,51 @@ if (path === '/api/auth/logout' && method === 'POST') {
         throw error;
       }
     }
+  if (path === '/api/admin/winrate/policies' && method === 'GET') {
+      try {
+        return json({ ok: true, ...(await getWinratePolicies(env.DB)) });
+      } catch (error) {
+        if (error instanceof WinratePolicyError) return fail(error.message, error.status, error.code);
+        throw error;
+      }
+    }
+    if (path === '/api/admin/winrate/global' && method === 'POST') {
+      try {
+        const body = await readJson(request);
+        const result = await setGlobalWinratePolicy({
+          db: env.DB,
+          actor: user,
+          targetWinratePercent: body.targetWinratePercent,
+          policyState: body.policyState || 'ACTIVE',
+          distributionMode: body.distributionMode || 'PROBABILITY',
+          reason: body.reason,
+          idempotencyKey: request.headers.get('Idempotency-Key')
+        });
+        return json(result.body, result.status);
+      } catch (error) {
+        if (error instanceof WinratePolicyError) return fail(error.message, error.status, error.code);
+        throw error;
+      }
+    }
+    if (path === '/api/admin/winrate/user' && method === 'POST') {
+      try {
+        const body = await readJson(request);
+        const result = await setPerUserWinratePolicy({
+          db: env.DB,
+          actor: user,
+          targetUserId: body.targetUserId,
+          targetWinratePercent: body.targetWinratePercent,
+          enabled: body.enabled,
+          reason: body.reason,
+          idempotencyKey: request.headers.get('Idempotency-Key')
+        });
+        return json(result.body, result.status);
+      } catch (error) {
+        if (error instanceof WinratePolicyError) return fail(error.message, error.status, error.code);
+        throw error;
+      }
+    }
+
   if (path === '/api/admin/users' && method === 'GET') {
       const rows = await env.DB.prepare(`SELECT id,phone,display_name,role,status,created_at,is_verified
         FROM users ORDER BY created_at DESC LIMIT 200`).all();
