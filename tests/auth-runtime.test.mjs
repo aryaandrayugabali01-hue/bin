@@ -18,6 +18,7 @@ class FakeD1 {
     this.invites = [];
     this.users = [];
     this.wallets = [];
+    this.koinAccounts = [];
     this.ledger = [];
     this.sessions = [];
     this.audit = [];
@@ -139,6 +140,12 @@ class FakeD1 {
           });
           lastChanges = 1;
         } else lastChanges = 0;
+      } else if (sql.startsWith('INSERT INTO koin_accounts(user_id) VALUES(?)')) {
+        const [userId] = args;
+        if (this.users.some(row => row.id === userId) && !this.koinAccounts.some(row => row.user_id === userId)) {
+          this.koinAccounts.push({ user_id:userId,available_cents:0,reserved_cents:0 });
+          lastChanges = 1;
+        } else lastChanges = 0;
       } else if (sql.startsWith('INSERT INTO wallets')) {
         const [userId,asset] = args;
         if (this.users.some(row => row.id === userId)) {
@@ -192,6 +199,9 @@ test('registration creates a Member account, session and reusable login path wit
   assert.match(response.headers.get('Set-Cookie') || '', /biner_session=.*HttpOnly; Secure/);
   assert.equal(DB.users.length, 1);
   assert.equal(DB.wallets.length, 0);
+  assert.equal(DB.koinAccounts.length, 1);
+  assert.equal(DB.koinAccounts[0].available_cents, 0);
+  assert.equal(DB.koinAccounts[0].reserved_cents, 0);
   assert.equal(DB.ledger.length, 0);
   assert.equal(DB.ledger.length, 0);
   assert.equal(DB.sessions.length, 1);
@@ -223,6 +233,8 @@ test('registration no longer requires invitation codes and ignores legacy invite
   assert.equal(DB.inviteUses, 0);
   assert.equal(DB.users.length, 2);
   assert.equal(DB.wallets.length, 0);
+  assert.equal(DB.koinAccounts.length, 2);
+  assert.ok(DB.koinAccounts.every(account => account.available_cents === 0 && account.reserved_cents === 0));
 
   const duplicate = await app.fetch(request('/api/auth/register', {
     phone:'081234567890', password:'AnotherPass!2026'
@@ -230,6 +242,7 @@ test('registration no longer requires invitation codes and ignores legacy invite
   assert.equal(duplicate.status, 409);
   assert.equal((await duplicate.json()).error.code, 'PHONE_EXISTS');
   assert.equal(DB.users.length, 2);
+  assert.equal(DB.koinAccounts.length, 2);
 });
  
 test('Admin and Owner credentials establish separate role-validated sessions', async () => {
