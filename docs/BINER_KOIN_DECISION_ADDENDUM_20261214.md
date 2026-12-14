@@ -1,9 +1,11 @@
 # BINER v1.1 — Addendum Keputusan Koin dan Provisioning Admin
 
 **Tanggal pencatatan:** 14 Desember 2026  
-**Status:** Catatan keputusan BOS untuk menyelaraskan implementasi.  
+**Status:** DRAFT HISTORIS — TIDAK AKTIF sebagai instruksi produk atau otorisasi implementasi.  
 **Cakupan:** Provisioning Koin oleh Admin, konversi referensi harga aset, parameter ronde, dan settlement.  
 **Otoritas:** Addendum ini hanya memperjelas keputusan pada cakupan yang tertulis. README paket final tetap menjadi acuan produk tertinggi untuk hal lain.
+
+> **Catatan peninjauan 14 Desember 2026:** Addendum ini berada di luar ZIP otoritatif dan dinyatakan tidak aktif. Jangan gunakan isinya sebagai dasar implementasi, migration, atau aktivasi fitur. Secara khusus, rumus **1 Koin = Rp100** tidak diadopsi. Gunakan ZIP v1.1 dan keputusan BOS terdahulu yang telah dikonfirmasi secara terpisah.
 
 ## 1. Provisioning Koin
 
