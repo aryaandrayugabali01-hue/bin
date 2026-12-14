@@ -206,7 +206,7 @@ test('Koin reservation and round can reach only one terminal settlement', () => 
     db.prepare(`
       INSERT INTO koin_reservations(id,round_id,user_id,amount_cents,reservation_state)
       VALUES ('reservation-1','round-settle','member-1',10000,'RESERVED')
-    `);
+    `).run();
     assert.equal(db.prepare('SELECT COUNT(*) AS count FROM koin_reservations').get().count, 1, 'reservation insert persists');
 
     insertLedger(db, {
