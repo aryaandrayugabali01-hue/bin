@@ -23,15 +23,23 @@ test('Member round routes require the Member role and never accept a client outc
   assert.equal(create.includes('winrate: body.winrate'), false);
 });
 
-test('Round creation uses server market snapshot only as a reference and falls back if unavailable', () => {
+test('Round creation uses the server market snapshot only as a reference and keeps outcome independent from market data', () => {
   const route = worker.slice(worker.indexOf("path === '/api/koin/rounds' && method === 'POST'"));
   assert.ok(route.includes('let marketSnapshot = null'));
   assert.ok(route.includes('try { marketSnapshot = await marketData(); } catch {}'));
   assert.ok(route.includes('marketSnapshot'));
+
   assert.match(engine, /outcome_draw_basis_points/);
-  assert.match(engine, /planned_outcome/);
   assert.match(engine, /market_reference_json/);
-  assert.match(engine, /planned_outcome = 'MENANG'/);
+  assert.match(engine, /const reference = marketReference\\(marketSnapshot, symbol, nowMs\\);/);
+  assert.match(engine, /const plannedOutcome = draw\\.value < policy\\.targetWinratePercent \\* 100 \\? 'MENANG' : 'KALAH';/);
+
+  const drawStart = engine.indexOf('const draw = randomInteger(10000, cryptoApi);');
+  const snapshotStart = engine.indexOf('const ticketContext =', drawStart);
+  assert.ok(drawStart >= 0 && snapshotStart > drawStart);
+  const outcomeSelection = engine.slice(drawStart, snapshotStart);
+  assert.doesNotMatch(outcomeSelection, /marketSnapshot|marketReference/);
+  assert.match(engine, /const roundParams = \\[[\\s\\S]*?plannedOutcome/);
 });
 
 test('Round status routes are scoped to the authenticated Member and invoke due-round recovery', () => {
