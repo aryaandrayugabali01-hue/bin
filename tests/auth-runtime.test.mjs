@@ -677,4 +677,18 @@ test('reproduces same-site cross-origin profile mutation without an Origin guard
   const serverResponse = await app.fetch(serverRequest, { DB }, {});
   assert.equal(serverResponse.status, 200);
   assert.equal(DB.users[0].display_name, 'Changed by no-Origin server request');
+
+  const crossSiteRequest = new Request('https://biner.my.id/api/profile', {
+    method:'PATCH',
+    headers:{
+      Cookie:'biner_session=' + token,
+      'Sec-Fetch-Site':'cross-site',
+      'Content-Type':'text/plain'
+    },
+    body:JSON.stringify({ name:'Blocked cross-site mutation' })
+  });
+  const crossSiteResponse = await app.fetch(crossSiteRequest, { DB }, {});
+  assert.equal(crossSiteResponse.status, 403);
+  assert.equal((await crossSiteResponse.json()).error.code, 'CROSS_ORIGIN_FORBIDDEN');
+  assert.equal(DB.users[0].display_name, 'Changed by no-Origin server request');
 });
