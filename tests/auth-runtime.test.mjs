@@ -41,7 +41,7 @@ class FakeD1 {
   async all(sql, args = []) {
     if (sql.includes('INSERT INTO auth_attempts') && sql.includes('RETURNING key,attempts,blocked_until')) {
       const now = args[0];
-      const keyCount = (sql.match(/SELECT \\? AS key/g) || []).length;
+      const keyCount = (sql.match(/SELECT \? AS key/g) || []).length;
       const keys = args.slice(1, 1 + keyCount);
       const blocked = keys.some(key => {
         const row = this.authAttempts.get(key);
