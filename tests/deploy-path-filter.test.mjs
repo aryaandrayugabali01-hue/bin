@@ -35,3 +35,7 @@ test('mixed docs and runtime changes still trigger deployment', () => {
 test('empty change list does not trigger deployment', () => {
   assert.equal(hasRuntimeChanges([]), false);
 });
+
+test('normalizes leading relative prefixes and Windows path separators', () => {
+  assert.equal(hasRuntimeChanges(['.\\\\docs\\\\gate0\\\\decision.md', '.\\\\tests\\\\qa.test.mjs']), false);
+});
