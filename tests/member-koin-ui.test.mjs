@@ -99,13 +99,55 @@ test('Arena stage selector and preview remain local-only with no server mutation
 });
 
 
-test('Member profile no longer exposes the legacy wallet, bank account or cash actions', () => {
-  const profile=blockBetween(ui,'function memberKoinProfileView(){','function memberKoinNotificationsView(){');
-  assert.doesNotMatch(profile,/Rekening Wallet Akun Lama|Saldo IDR|Deposit|Withdraw|Exchange|USDT|Rp\s*\d/i);
-  assert.match(profile,/Data Akun &amp; Kata Sandi/);
-  assert.match(profile,/Perangkat &amp; Sesi · belum tersedia/);
-  assert.match(profile,/Verifikasi Akun · /);
+test('Member Profile follows the v1.1 account, security and preferences hierarchy', () => {
+  const profile=blockBetween(ui,'function memberKoinProfileView(){','function memberKoinAccountView(){');
+  assert.match(profile,/IDENTITAS MEMBER/);
+  assert.match(profile,/Data Akun/);
+  assert.match(profile,/Ubah Kata Sandi/);
+  assert.match(profile,/Verifikasi Akun/);
+  assert.match(profile,/Notifikasi/);
+  assert.match(profile,/Pengaturan/);
+  assert.match(profile,/Pusat Bantuan/);
   assert.match(profile,/id="logout"/);
+  assert.doesNotMatch(profile,/Rekening Wallet Akun Lama|Saldo IDR|Deposit|Withdraw|Exchange|USDT|Rp\\s*\\d/i);
+});
+
+test('Member account and password screens keep the existing authenticated form endpoints', () => {
+  const account=blockBetween(ui,'function memberKoinAccountView(){','function memberKoinPasswordView(){');
+  const password=blockBetween(ui,'function memberKoinPasswordView(){','function memberKoinVerificationView(){');
+  assert.match(account,/id="profile-form"/);
+  assert.match(account,/profile-display-name/);
+  assert.match(account,/memberKoinMaskEmail/);
+  assert.match(password,/id="password-form"/);
+  assert.match(password,/profile-current-password/);
+  assert.match(password,/profile-new-password/);
+  assert.match(password,/minlength="10"/);
+  assert.match(ui,/f\\.id==='profile-form'/);
+  assert.match(ui,/f\\.id==='password-form'/);
+});
+
+test('Member verification and settings reflect only supported account state', () => {
+  const verification=blockBetween(ui,'function memberKoinVerificationView(){','function memberKoinSettingsView(){');
+  const settings=blockBetween(ui,'function memberKoinSettingsView(){','function memberKoinNotificationsView(){');
+  assert.match(verification,/user\\.is_verified/);
+  assert.match(verification,/BELUM TERSEDIA/);
+  assert.match(verification,/disabled aria-disabled="true"/);
+  assert.doesNotMatch(verification,/<input[^>]+type="file"/i);
+  assert.match(settings,/Tampilan gelap BINER v1\\.1/);
+  assert.match(settings,/INDONESIA/);
+  assert.match(settings,/data-page="messages"/);
+  assert.match(settings,/data-page="koin-verification"/);
+  assert.match(settings,/preferensi yang membutuhkan penyimpanan server/);
+});
+
+test('Member Drawer follows v1.1 destinations and preserves local drawer state', () => {
+  const menu=blockBetween(ui,'function globalMenu(){','function tradeConfirmationModal(){');
+  for(const route of ['home','arena','results','profile','account-settings','koin-password','koin-verification','messages','koin-settings','help']){
+    assert.ok(menu.includes("['"+route+"'"),'drawer route missing: '+route);
+  }
+  assert.match(ui,/state\\.globalMenuOpen=!state\\.globalMenuOpen/);
+  assert.match(ui,/data-global-nav/);
+  assert.match(ui,/body\\.user-portal-active \\.nx-user-navigation-drawer/);
 });
 
 
