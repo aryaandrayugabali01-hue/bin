@@ -256,3 +256,26 @@ For schema work, verify the local D1 schema and migration history first. Remote 
 - Verified: `coin_accounts`, `coin_ledger`, `coin_account_reconciliation`, `coin_ledger_apply_to_account`, `coin_ledger_no_update`, `coin_ledger_no_delete`, and `users_create_zero_coin_account`.
 - Regression suite: **306 passed, 0 failed**. Worker production deployment job skipped.
 - Next exact implementation task: test authenticated Worker routes against local D1, including Admin/User/Owner role separation, Member account/history scoping, idempotent credit replay and audit rollback.
+
+
+## 16. Koin ledger integrity hardening — 2026-12-14
+
+**Candidate branch:** `fix/koin-ledger-integrity-2026-12-14`  
+**Base:** PR #56 branch `work/koin-ledger-foundation-2026-12-14`, head `ae58030411eabfe6837738d4510ec28cfeda91d4`.  
+**Commits:** migration hardening `51b102f947cb6ab9019fa1e4167ddf31bbdf5d80`; regression cases `7740ca4c717da88b3270182f901c4d3fce710d60`.
+
+### Changes made on the candidate branch
+
+- Koin account and ledger subunit columns now require SQLite INTEGER storage via `typeof(...)= 'integer'` checks, in addition to numeric bounds.
+- Ledger `user_id` now references `coin_accounts(user_id)`, preventing Admin/Owner or any non-account identity from receiving Member ledger events.
+- A BEFORE INSERT guard rejects duplicate ledger IDs and per-user idempotency keys, including `INSERT OR REPLACE` attempts, preserving append-only event history.
+- Member-to-Admin/Owner role transition removes an unused zero-balance account. A funded account or any account with ledger history blocks role promotion atomically, preserving the account and its history rather than orphaning Koin records.
+- Four SQLite regression cases cover fractional REAL rejection, REPLACE tampering, role promotion, and non-Member ledger writes.
+
+### Verification boundary
+
+- Changes are committed on the hardening branch only. No merge, production migration, Worker deployment, D1 write, account change, or public-page change has occurred.
+- The four new regression cases and full CI are **pending execution**. The prior 306/306 result applies to PR #56's earlier head, not these new commits.
+- PR #56's authenticated Worker-route integration, round reservation/recovery/settlement, persisted Admin Winrate Global/Per User, and final Gate 0 acceptance remain outstanding.
+
+**Next exact action:** run the new branch's full GitHub Actions checks and local D1 migration/regression tests; address any failures before opening a hardening PR against PR #56's branch. Keep Gate 0 **NOT GO** and production read-only.
