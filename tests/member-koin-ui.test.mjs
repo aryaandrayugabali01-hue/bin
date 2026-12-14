@@ -103,7 +103,7 @@ test('Member Profile follows the v1.1 account, security and preferences hierarch
   const profile=blockBetween(ui,'function memberKoinProfileView(){','function memberKoinAccountView(){');
   assert.match(profile,/IDENTITAS MEMBER/);
   assert.match(profile,/Data Akun/);
-  assert.match(profile,/Ubah Kata Sandi/);
+  assert.match(profile,/Data Akun &amp; Kata Sandi/);
   assert.match(profile,/Verifikasi Akun/);
   assert.match(profile,/Notifikasi/);
   assert.match(profile,/Pengaturan/);
@@ -140,11 +140,18 @@ test('Member verification and settings reflect only supported account state', ()
   assert.match(settings,/preferensi yang membutuhkan penyimpanan server/);
 });
 
-test('Member Drawer follows v1.1 destinations and preserves local drawer state', () => {
+test('Member Drawer follows the final 20-screen destinations and preserves local drawer state', () => {
   const menu=blockBetween(ui,'function globalMenu(){','function tradeConfirmationModal(){');
-  for(const route of ['home','arena','results','profile','account-settings','koin-password','koin-verification','messages','koin-settings','help']){
-    assert.ok(menu.includes("['"+route+"'"),'drawer route missing: '+route);
-  }
+  for(const entry of [
+    "['home','⌂','Home']",
+    "['arena','▥','Arena']",
+    "['results','⇄','Log Permainan','games']",
+    "['results','◈','Log Top Up','topup']",
+    "['all-symbols','◎','Semua Simbol']",
+    "['profile','♙','Profil & Akun']",
+    "['koin-settings','⚙','Pengaturan']",
+    "['help','?','Pusat Bantuan']"
+  ]) assert.ok(menu.includes(entry),'drawer entry missing: '+entry);
   assert.ok(ui.includes('state.globalMenuOpen=!state.globalMenuOpen'));
   assert.match(ui,/data-global-nav/);
   assert.ok(ui.includes('body.user-portal-active .nx-user-navigation-drawer'));
