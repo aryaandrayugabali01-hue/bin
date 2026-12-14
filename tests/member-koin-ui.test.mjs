@@ -269,3 +269,53 @@ test('Phase 1 Member visual styles are scoped to authenticated Member pages', ()
   assert.match(ui, /BINER v1\.1 official Member mockup — phase 1/);
   assert.match(ui, /Data Koin untuk akun ini belum tersedia/);
 });
+
+
+test('Arena opens the dedicated All Symbols screen and keeps market values unavailable', () => {
+  const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinAllSymbolsView(){');
+  const allSymbols=blockBetween(ui,'function memberKoinAllSymbolsView(){','function memberKoinModalHtml(kind){');
+  assert.match(arena,/data-koin-all-symbols-open/);
+  assert.match(allSymbols,/data-koin-all-symbol-search/);
+  assert.match(allSymbols,/data-koin-all-symbol-select/);
+  for(const symbol of ['XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURUSD.vxc','EURCAD.vxc','XAGUSD.vxc'])assert.ok(allSymbols.includes(symbol));
+  assert.match(allSymbols,/Perubahan/);
+  assert.match(allSymbols,/Bid/);
+  assert.match(allSymbols,/Ask/);
+  assert.match(allSymbols,/—/);
+  assert.match(ui,/data-koin-all-symbol-empty/);
+  assert.match(ui,/memberKoinAllSymbolsView/);
+  assert.match(ui,/route==='all-symbols'/);
+});
+
+test('Selecting an All Symbols row returns to Arena with the selected asset only', () => {
+  assert.ok(ui.includes("if(b.dataset.koinAllSymbolSelect){state.koinSelectedAsset=b.dataset.koinAllSymbolSelect;state.koinArenaMode='trading';memberNavigate('arena');render();return}"));
+  assert.match(ui,/data-koin-all-symbol-search/);
+  assert.match(ui,/document\\.querySelectorAll\\('\\[data-koin-all-symbol-select\\]'\\)/);
+});
+
+test('Win and Loss result overlays are rendered only for a matching authoritative result state', () => {
+  const modal=blockBetween(ui,'function memberKoinOutcomeModalHtml(outcome,result){','function memberKoinLogoutConfirmHtml(){');
+  assert.match(modal,/result\\.outcome/);
+  assert.match(modal,/status==='WIN'/);
+  assert.match(modal,/status==='LOSS'/);
+  assert.match(modal,/display\\.symbol/);
+  assert.match(modal,/display\\.direction/);
+  assert.match(modal,/display\\.amount/);
+  assert.match(modal,/display\\.multiplier/);
+  assert.match(modal,/display\\.result/);
+  assert.match(modal,/display\\.balance_after/);
+  assert.match(modal,/MENANG/);
+  assert.match(modal,/KALAH/);
+  assert.match(modal,/data-koin-result-close/);
+  assert.match(ui,/state\\.koinLastResult=null/);
+  assert.match(ui,/\\['WIN','LOSS'\\]\\.includes\\(outcome\\)/);
+  assert.doesNotMatch(modal,/10\\.000|8\\.600|133\\.600|115\\.000|0,86|0,92/);
+});
+
+test('All Symbols and result presentation remain scoped to authenticated Member UI', () => {
+  assert.match(ui,/body\\.user-portal-active \\.biner-all-symbols-page/);
+  assert.match(ui,/body\\.user-portal-active \\.biner-koin-result-backdrop/);
+  assert.match(ui,/koinLastResult:null/);
+  assert.match(ui,/data-koin-result-modal/);
+});
+
