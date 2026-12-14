@@ -202,7 +202,7 @@ For schema work, verify the local D1 schema and migration history first. Remote 
 | 1 | Member shell, Home, and bottom-navigation order | LIVE — Worker version 75 |
 | 2 | Arena assets, Arena trading, symbols, UP/DOWN confirmation, modal behavior | LIVE — Worker version 76 |
 | 3 | Log tabs, filters, round detail, win/loss result, top-up detail visual-only | LIVE — Worker version 77 |
-| 4 | Profile, account data, password, verification, notifications, settings, Drawer, Help Center | NOT STARTED |
+| 4 | Profile, account data, password, verification, notifications, settings, Drawer, Help Center | LIVE — Worker version 78 |
 
 Overall Gate 0 remains **NOT GO**. This visual release does not change the outstanding Koin ledger, reservation/recovery, game outcome engine, or persisted Admin Winrate gates.
 
@@ -278,4 +278,45 @@ Overall Gate 0 remains **NOT GO**. The visual work does not implement the outsta
 | 4 | Profile, account data, password, verification, notifications, settings, Drawer, Help Center | NOT STARTED |
 
 Overall Gate 0 remains **NOT GO**. The visual release does not implement the Koin ledger, reservation/recovery, game outcome engine, or persisted Admin Winrate.
+
+## 13. Member visual rollout work unit — Phase 4 Profile and Drawer — 2026-12-15
+
+**PR:** #66 — https://github.com/aryaandrayugabali01-hue/bin/pull/66  
+**Merged main commit:** `cf1d55440356a43f84a80813817e36593dce071a`  
+**Review head:** `2a1bd5871d997f3c32ea2b2af515538bf22bee2b`  
+**GitHub Actions main run:** `49353711980` (run #1014) — completed successfully. Source packing, `npm run check`, and `npm test` passed. Regression summary: **302 passed, 0 failed**.  
+**Production Worker:** `biner`  
+**Cloudflare deployment ID:** `95ad55a9-1b2e-457f-9d81-8324a861a312`  
+**Worker version:** `58a582fe-4618-42bc-af7e-71df975fc125` (**version number 78**)  
+**Traffic allocation:** 100%  
+**Deployment timestamp:** `2026-12-14T17:56:32.404644Z`
+
+### Phase 4 delivered
+- Member Profile now presents identity and account status with menu groups for account/security and preferences/information.
+- Data Akun uses the existing authenticated profile update flow; email and phone are masked read-only.
+- Ubah Kata Sandi uses the existing authenticated password update endpoint.
+- Verifikasi reflects only the existing account verification flag. Document upload and approval remain unavailable.
+- Pengaturan reflects the currently implemented dark theme and Indonesian language; unsupported persistent preferences are not shown as fake controls.
+- Member Drawer destinations: Home, Arena, Log, Profil, Data Akun, Ubah Kata Sandi, Verifikasi Akun, Notifikasi, Pengaturan, Pusat Bantuan.
+- Drawer state and modal state remain separate.
+- Notification and Help styles follow the Member dark navy/cyan theme.
+
+### Safety and evidence boundary
+- No new KYC upload or approval endpoint was introduced.
+- No fake persisted settings or preference toggles were introduced.
+- No Koin, ledger, payment, reservation, or settlement behavior changed.
+- Cloudflare control-plane confirms Worker version 78 is deployed at 100%.
+- External browser/DNS smoke check against `https://biner.my.id` remains unavailable from the execution environment.
+
+### Visual coverage after Phase 4
+| Mockup screen group | Status |
+|---|---|
+| Member shell, Home and bottom navigation | LIVE — Worker version 78 |
+| Arena asset picker and trading preview | LIVE — Worker version 78 |
+| Log Games, Top Up, filters and detail screens | LIVE — Worker version 78 |
+| Profile, account data, password, verification, notifications, settings, Drawer and Help | LIVE — Worker version 78 |
+| All Symbols dedicated screen | NOT STARTED |
+| Dedicated Win Result and Loss Result screens | NOT STARTED |
+
+Overall Gate 0 remains **NOT GO**. Win/Loss visual screens must remain non-settling presentation until the authoritative game result and Koin ledger backend are ready.
 
