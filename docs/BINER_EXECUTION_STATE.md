@@ -169,3 +169,40 @@ For schema work, verify the local D1 schema and migration history first. Remote 
 - Overall Gate 0 remains **NOT GO**: Koin ledger, Admin manual credit persistence, reservation/recovery, outcome engine, and persisted Admin Winrate Global/Per User are not implemented/verified.
 
 **Next exact action:** map and remove unreachable legacy backend handlers/helpers and non-active UI/template fragments in a separate review branch; preserve active market snapshot, public pages, Google OAuth, Member/Admin/Owner controls, D1 history, and all production data; rerun the complete suite before deploying the source-pruned build.
+
+## 10. Member visual rollout work unit — 2026-12-15
+
+**Official visual authority:** `BINER_Member_Area_Mockup_Individual_Screens(2).zip` supplied in the BINER project conversation. It contains 20 individual screen images plus README.md and INDEX.txt. The README and individual screens govern the after-login Member visual direction.  
+**Phase 1 PR:** #63 — https://github.com/aryaandrayugabali01-hue/bin/pull/63  
+**Merged main commit:** `5f842acb635bfcfadb3ad4579ecd6707cc470eda`  
+**Review head:** `f0bb5ecff12340009e357d030b5acd01785c5ade`  
+**GitHub Actions main run:** `49348718960` — completed successfully. Source packing, `npm run check`, and `npm test` passed. Regression summary: **294 passed, 0 failed**.  
+**Production Worker:** `biner`  
+**Cloudflare deployment ID:** `8de6d76d-06dc-463e-8b1c-faf5c343a43b`  
+**Worker version:** `6861f2a1-6607-40e0-b315-1f06d3030faa` (**version number 75**)  
+**Traffic allocation:** 100%  
+**Deployment timestamp:** `2026-12-14T17:32:11.800539Z`
+
+### Phase 1 delivered
+- `src/ui.js`: Member-only visual styling is scoped to `body.user-portal-active`; Public, authentication, Admin, and Owner surfaces remain outside this theme change.
+- Member header, card shell, palette, and fixed bottom navigation are aligned to the v1.1 dark navy/cyan direction.
+- Bottom navigation is now **Home → Arena → Log → Profil**.
+- Member Home hierarchy now includes greeting/status, Koin balance card, daily activity summary, and Arena quote preview slots.
+- Koin balance and transaction-derived numbers remain unavailable placeholders until the authoritative ledger/backend is implemented. The mockup's sample figures are not exposed as real production account balances.
+
+### Safety and evidence boundary
+- No D1 migration or production data write was performed.
+- No ledger, Koin credit, reservation, round start, outcome settlement, top-up, payment, or withdrawal path was activated by this visual rollout.
+- Cloudflare control-plane confirms Worker version 75 is deployed at 100%.
+- External browser/DNS smoke check against `https://biner.my.id` was unavailable from the execution environment. CI and Cloudflare deployment evidence are verified; end-user visual rendering on a live browser remains not independently verified.
+
+### Remaining visual rollout
+| Phase | Scope | Status |
+|---|---|---|
+| 1 | Member shell, Home, and bottom-navigation order | LIVE — Worker version 75 |
+| 2 | Arena assets, Arena trading, symbols, UP/DOWN confirmation, modal behavior | NOT STARTED |
+| 3 | Log tabs, filters, round detail, win/loss result, top-up detail visual-only | NOT STARTED |
+| 4 | Profile, account data, password, verification, notifications, settings, Drawer, Help Center | NOT STARTED |
+
+Overall Gate 0 remains **NOT GO**. This visual release does not change the outstanding Koin ledger, reservation/recovery, game outcome engine, or persisted Admin Winrate gates.
+
