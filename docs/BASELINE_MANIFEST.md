@@ -63,3 +63,19 @@ The GitHub repository snapshot used to initialize the execution workflow was:
 - Base commit tree: 28da23633f02dfec85e13280da9b3ef1253d1c1c
 
 The source snapshot and live Cloudflare/D1 state are separate from the ZIP baseline. See BINER_EXECUTION_STATE.md for what was and was not verified.
+
+
+## Later BOS visual authority — 2026-12-14
+
+This is a dated, scope-limited visual amendment to the Member presentation. It does not replace or alter the BINER v1.1 Gate 0 product baseline above.
+
+| Field | Recorded value |
+|---|---|
+| Supplementary archive | `BINER_Member_v1.1_ACUAN_FINAL_Gaya_Terminal_2026-12-14.zip` |
+| SHA-256 | `28dad91e0e3d0edc12c4b4bc5be4855b648385560a46db4809706ffde2e6bd45` |
+| Active visual spec in repository | `docs/MEMBER_TERMINAL_VISUAL_SPEC_2026-12-14.md` |
+| Screenshots | Three MT-style terminal references included in the supplementary archive |
+
+**Effective scope:** every authenticated Member page and Member navigation state. Public pages, login/register/password flows, Admin Console and Owner Console retain their prior appearance. Product rules, routes, API contracts, data, Koin/ledger behavior, round logic and security invariants are unchanged.
+
+For Member visual decisions, the dated spec and three screenshots supersede older Member-only navy/cyan/orange, gradient-card and bottom-navigation mockups. The original Gate 0 ZIP identity and integrity record remain unchanged.
