@@ -54,6 +54,8 @@ test('Member Arena collects approved round parameters and exposes an accessible 
   const modal=blockBetween(ui,'function memberKoinModalHtml(kind){','function memberKoinLogoutConfirmHtml(){');
   assert.match(arena,/data-koin-stage-open/);
   assert.match(arena,/data-koin-preview/);
+  assert.match(arena,/data-koin-amount-input min="100" max="50000" step="0.01"/);
+  assert.match(ui,/amount>=100&&amount<=50000/);
   assert.match(arena,/const durations=\[15,30,45,60,300\]/);
   assert.match(arena,/data-koin-duration="/);
   assert.match(arena,/data-koin-direction="up"/);
@@ -88,7 +90,7 @@ test('Koin Member layout is scoped and includes the requested phone and desktop 
   const end=ui.indexOf('</style>',start);
   assert.ok(start>=0&&end>start);
   const css=ui.slice(start,end);
-  for (const selector of ['.biner-koin-page','.biner-koin-balance-card','.biner-koin-arena-grid','.biner-koin-empty','.biner-koin-modal','.biner-koin-asset-search','.biner-koin-filter-row','.biner-koin-help-search']) {
+  for (const selector of ['.biner-koin-page','.biner-koin-balance-card','.biner-koin-arena-grid','.biner-koin-empty','.biner-koin-modal','.biner-koin-asset-search','.biner-koin-filter-row','.biner-koin-help-search','.biner-koin-round-card','.biner-koin-duration-options']) {
     assert.ok(css.includes(selector),'missing Koin visual component '+selector);
   }
   assert.match(css,/@media\(max-width:360px\)/);
