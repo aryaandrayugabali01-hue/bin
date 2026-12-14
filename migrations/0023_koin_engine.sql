@@ -272,6 +272,13 @@ BEGIN
   SELECT RAISE(ABORT, 'Koin reservation can only reach one terminal state');
 END;
 
+CREATE TRIGGER IF NOT EXISTS koin_reservations_terminal_locked
+BEFORE UPDATE OF reservation_state ON koin_reservations
+WHEN OLD.reservation_state IN ('RELEASED','CONSUMED')
+BEGIN
+  SELECT RAISE(ABORT, 'Koin reservation terminal state is immutable');
+END;
+
 CREATE TRIGGER IF NOT EXISTS koin_reservations_no_delete
 BEFORE DELETE ON koin_reservations
 BEGIN
