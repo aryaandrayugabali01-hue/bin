@@ -260,7 +260,7 @@ test('Admin navigation exposes only Member, Winrate status and audit',()=>{
  for(const marker of ["['dashboard','⌂','Ringkasan']","['users','♙','Anggota']","['winrate','％','Winrate']","['audit-log','▤','Audit']"])assert.ok(admin.includes(marker));
  assert.ok(admin.includes("panel('dashboard',"));assert.ok(admin.includes("panel('users',"));
  assert.ok(admin.includes("panel('winrate',"));assert.ok(admin.includes("panel('audit-log',"));
- assert.ok(APP_HTML.includes("const allowed=['dashboard','users','winrate','audit-log']"));
+ assert.ok(APP_HTML.includes("const allowed=['dashboard','users','koin','winrate','audit-log']"));
  assert.doesNotMatch(admin,/Deposit Wallet Lama|Trading Wallet Lama/);
 });
 test('Admin hamburger opens a vertical sidebar with a close button', () => {
