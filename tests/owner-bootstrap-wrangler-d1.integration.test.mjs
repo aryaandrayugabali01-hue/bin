@@ -381,6 +381,37 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     assert.equal(crossOrigin.status, 403);
     assert.equal((await crossOrigin.json()).error.code, 'CROSS_ORIGIN_FORBIDDEN');
 
+    // Reproduce the original same-site sibling-origin CSRF case with a simple text/plain body.
+    const sameSiteSiblingOrigin = await fetch(base + '/api/profile', {
+      method:'PATCH',
+      headers:{
+        Cookie:cookieHeader('biner_session', memberTokenB),
+        Origin:'https://sibling.biner.my.id',
+        'Sec-Fetch-Site':'same-site',
+        'Content-Type':'text/plain'
+      },
+      body:JSON.stringify({ name:'Blocked same-site mutation' }),
+      signal:AbortSignal.timeout(10000)
+    });
+    assert.equal(sameSiteSiblingOrigin.status, 403);
+    assert.equal((await sameSiteSiblingOrigin.json()).error.code, 'CROSS_ORIGIN_FORBIDDEN');
+    const memberBAfterSibling = await api(base, '/api/auth/me', memberBIsolationAuth);
+    assert.equal((await memberBAfterSibling.json()).user.display_name, 'QA Member B');
+
+    // No-Origin server-to-server requests remain supported; this path is isolated local QA.
+    const noOriginMutation = await fetch(base + '/api/profile', {
+      method:'PATCH',
+      headers:{
+        Cookie:cookieHeader('biner_session', memberTokenB),
+        'Content-Type':'application/json'
+      },
+      body:JSON.stringify({ name:'QA Member B Server Updated' }),
+      signal:AbortSignal.timeout(10000)
+    });
+    assert.equal(noOriginMutation.status, 200);
+    const memberBAfterNoOrigin = await api(base, '/api/auth/me', memberBIsolationAuth);
+    assert.equal((await memberBAfterNoOrigin.json()).user.display_name, 'QA Member B Server Updated');
+
     const rogueSeed = [
       'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
         [rogueOwner,rogueEmail,'QA Rogue Owner','local-only-hash','owner','ACTIVE'].map(sqlLiteral).join(',') + ');',
