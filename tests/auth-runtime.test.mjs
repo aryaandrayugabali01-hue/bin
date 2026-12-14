@@ -623,3 +623,34 @@ test('Owner bootstrap and control login fail closed with partial Owner credentia
     assert.equal(DB.ownerGuard, null);
   }
 });
+
+
+test('reproduces same-site cross-origin profile mutation without an Origin guard', async () => {
+  const DB = new FakeD1();
+  const token = 'same-site-csrf-session';
+  const user = {
+    id:'qa-member-csrf', email:'qa-member-csrf@example.invalid', phone:'081234567899',
+    display_name:'Original Member', role:'user', status:'ACTIVE',
+    created_at:new Date().toISOString()
+  };
+  DB.users.push(user);
+  DB.sessions.push({
+    token_hash:createHash('sha256').update(token).digest('base64'),
+    user_id:user.id,
+    expires_at:new Date(Date.now() + 60_000).toISOString()
+  });
+
+  const csrfRequest = new Request('https://biner.my.id/api/profile', {
+    method:'PATCH',
+    headers:{
+      Cookie:'biner_session=' + token,
+      Origin:'https://evil.my.id',
+      'Sec-Fetch-Site':'same-site',
+      'Content-Type':'text/plain'
+    },
+    body:JSON.stringify({ name:'Changed by cross-origin request' })
+  });
+  const response = await app.fetch(csrfRequest, { DB }, {});
+  assert.equal(response.status, 200);
+  assert.equal(DB.users[0].display_name, 'Changed by cross-origin request');
+});
