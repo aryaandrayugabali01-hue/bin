@@ -484,14 +484,15 @@ test('Owner bootstrap audit failure must not strand a promoted account without i
 
   assert.equal(bootstrap.status, 500);
   assert.equal(bootstrap.headers.get('Set-Cookie'), null);
-  assert.equal(DB.users.find(row => row.id === registeredUser.id)?.role, 'owner');
-  assert.equal(DB.ownerGuard?.owner_user_id, registeredUser.id);
-  assert.equal(DB.sessions.length, 1, 'the batch has already consumed the Member session and stored an undisclosed Owner session');
+  assert.equal(DB.users.find(row => row.id === registeredUser.id)?.role, 'user');
+  assert.equal(DB.ownerGuard, null);
+  assert.equal(DB.sessions.length, 1, 'the failed atomic batch must retain the original Member session');
 
-  const retry = await app.fetch(request('/api/owner/bootstrap', { bootstrapKey }, {
+  const retry = await app.fetch(request('/api/auth/me', undefined, {
     Cookie:memberCookie
   }), env, {});
-  assert.equal(retry.status, 401, 'the lost response leaves no usable session for the promoted Owner');
+  assert.equal(retry.status, 200, 'the Member session remains usable after the failed bootstrap');
+  assert.equal((await retry.json()).user.role, 'user');
 });
 
 test('Owner bootstrap rejects invalid keys, existing Owner conflicts, and Admin cookies', async () => {
