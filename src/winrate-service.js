@@ -177,7 +177,7 @@ export async function getWinratePolicies(db) {
 
 export async function getEffectiveWinratePolicy(db, userId) {
   const global = await db.prepare(`
-    SELECT id,policy_version,target_winrate_percent,policy_state,distribution_mode
+    SELECT id,policy_version,target_winrate_percent,policy_state,distribution_mode,effective_at
     FROM admin_winrate_policy_versions
     WHERE scope='GLOBAL'
     ORDER BY policy_version DESC
@@ -188,7 +188,7 @@ export async function getEffectiveWinratePolicy(db, userId) {
   if (global.policy_state !== 'ACTIVE') return { allowed:false, reason:'GLOBAL_PAUSED', globalVersion:Number(global.policy_version) };
 
   const override = await db.prepare(`
-    SELECT id,policy_version,target_winrate_percent,policy_state
+    SELECT id,policy_version,target_winrate_percent,policy_state,effective_at
     FROM admin_winrate_policy_versions
     WHERE scope='PER_USER' AND target_user_id=?
     ORDER BY policy_version DESC
@@ -202,6 +202,9 @@ export async function getEffectiveWinratePolicy(db, userId) {
       targetWinratePercent:Number(override.target_winrate_percent),
       policyVersion:Number(override.policy_version),
       userPolicyId:override.id,
+      userPolicyVersion:Number(override.policy_version),
+      policyEffectiveAt:override.effective_at,
+      globalPolicyEffectiveAt:global.effective_at,
       globalPolicyVersion:Number(global.policy_version),
       distributionMode:global.distribution_mode
     };
@@ -214,6 +217,9 @@ export async function getEffectiveWinratePolicy(db, userId) {
     policyVersion:Number(global.policy_version),
     globalPolicyVersion:Number(global.policy_version),
     userPolicyId:null,
+    userPolicyVersion:null,
+    policyEffectiveAt:global.effective_at,
+    globalPolicyEffectiveAt:global.effective_at,
     distributionMode:global.distribution_mode
   };
 }
