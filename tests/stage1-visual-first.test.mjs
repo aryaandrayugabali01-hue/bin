@@ -146,7 +146,7 @@ test('Rise/Fall workspace is a disabled prototype with no order API or wallet mu
 
 test('Legacy trading module is no longer reachable from the Member portal', () => {
   const render = blockBetween(ui, 'function render(){', 'async function boot(){');
-  assert.match(render, /if\(userArea&&!\['home','results','arena','contracts','profit','sim-wallet','help','profile','account-settings','messages','koin-round-detail','koin-topup-detail','koin-password','koin-verification','koin-settings'\]\.includes\(state\.page\)\)state\.page='home'/);
+  assert.match(render, /if\(userArea&&!\['home','results','arena','contracts','profit','sim-wallet','help','profile','account-settings','messages','koin-round-detail','koin-topup-detail','koin-password','koin-verification','koin-settings','all-symbols'\]\.includes\(state\.page\)\)state\.page='home'/);
   const refresh = blockBetween(ui, 'async function refresh(options={}){', 'function nav(){');
   assert.doesNotMatch(refresh, /api\('\/api\/(wallet|transactions|trading\/positions)'\)/);
 });
@@ -195,24 +195,20 @@ test('Destructive buttons stay red and inactive member navigation stays neutral'
 });
 
 
-test('Member drawer exposes the v1.1 destinations without legacy money routes', () => {
+test('Member drawer follows the final 20-screen destinations without legacy financial routes', () => {
   const menu = blockBetween(ui, 'function globalMenu(){', "if(state.portal==='admin'){");
   for (const entry of [
     "['home','⌂','Home']",
     "['arena','▥','Arena']",
-    "['results','⌁','Log']",
-    "['profile','◉','Profil']",
-    "['account-settings','♙','Data Akun']",
-    "['koin-password','♢','Ubah Kata Sandi']",
-    "['koin-verification','✓','Verifikasi Akun']",
-    "['messages','✉','Notifikasi']",
+    "['results','⇄','Log Permainan','games']",
+    "['results','◈','Log Top Up','topup']",
+    "['all-symbols','◎','Semua Simbol']",
+    "['profile','♙','Profil & Akun']",
     "['koin-settings','⚙','Pengaturan']",
     "['help','?','Pusat Bantuan']"
   ]) assert.ok(menu.includes(entry), 'missing Member menu entry ' + entry);
   assert.doesNotMatch(menu, /legacy-trade|transactions|deposit|withdraw|exchange/);
-  for (const route of ['contracts:contractsView','results:resultsView',"'sim-wallet':simWalletView",'help:helpView']) {
-    assert.ok(ui.includes(route), 'missing Member route ' + route);
-  }
+  for (const route of ["'all-symbols':memberKoinAllSymbolsView", "'account-settings':accountSettingsView", "'koin-password':memberKoinPasswordView", "'koin-verification':memberKoinVerificationView"]) assert.ok(ui.includes(route), 'missing final Member route ' + route);
 });
 
 test('Open Contracts, Results, Simulated Wallet and Help are sample-only pages without production API calls', () => {
