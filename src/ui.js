@@ -3738,7 +3738,7 @@ body.user-portal-active{background:#031522!important;color:#f2f8fc!important}
 body.user-portal-active .nx-global-header{background:linear-gradient(180deg,#031d2e,#041725)!important;border-bottom:1px solid rgba(0,207,221,.34)!important;box-shadow:0 5px 20px rgba(0,0,0,.25)!important}
 body.user-portal-active .nx-global-header .wrap,body.user-portal-active .bottomin{max-width:560px!important}
 body.user-portal-active .nx-global-menu-toggle,body.user-portal-active .nx-global-profile,body.user-portal-active .nx-global-notification-slot button{border:1px solid rgba(0,205,222,.44)!important;background:#082a3b!important;color:#e9f8fb!important}
-body.user-portal-active #app.wrap.main{background:transparent!important}
+
 body.user-portal-active .biner-koin-page{color:#f2f8fc!important}
 body.user-portal-active .biner-koin-page h1,body.user-portal-active .biner-koin-page h2,body.user-portal-active .biner-koin-page h3{color:#f2f8fc!important}
 body.user-portal-active .biner-koin-panel,body.user-portal-active .biner-koin-section,body.user-portal-active .biner-home-card,body.user-portal-active .biner-profile-v11-section,body.user-portal-active .biner-profile-v11-identity,body.user-portal-active .biner-profile-v11-form-card{border:1px solid rgba(18,158,179,.32)!important;background:linear-gradient(150deg,#06283a,#041e2e)!important;box-shadow:0 8px 22px rgba(0,0,0,.2)!important}
