@@ -1,7 +1,7 @@
 name: Biner CI
 on:
   push:
-    branches: [main, fix/gate0-release-path-gate-20261214]
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
