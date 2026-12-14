@@ -38,7 +38,29 @@ class FakeD1 {
     return statement;
   }
 
-  async all(sql) {
+  async all(sql, args = []) {
+    if (sql.includes('INSERT INTO auth_attempts') && sql.includes('RETURNING key,attempts,blocked_until')) {
+      const now = args[0];
+      const keyCount = (sql.match(/SELECT \\? AS key/g) || []).length;
+      const keys = args.slice(1, 1 + keyCount);
+      const blocked = keys.some(key => {
+        const row = this.authAttempts.get(key);
+        return row && (row.blocked_until > now || (row.window_started_at >= now - 900 && row.attempts >= 8));
+      });
+      if (blocked) return { results: [] };
+      const results = [];
+      for (const key of keys) {
+        const current = this.authAttempts.get(key);
+        const expired = !current || now - current.window_started_at > 900;
+        const attempts = expired ? 1 : current.attempts + 1;
+        const windowStartedAt = expired ? now : current.window_started_at;
+        const blockedUntil = attempts >= 8 ? now + 900 : (current?.blocked_until || 0);
+        const row = { attempts, window_started_at:windowStartedAt, blocked_until:blockedUntil };
+        this.authAttempts.set(key, row);
+        results.push({ key, ...row });
+      }
+      return { results };
+    }
     if (sql.includes("FROM users WHERE role='owner'")) return { results: this.users.filter(row => row.role === 'owner').slice(0, 2).map(({ id, email, display_name, role, status }) => ({ id, email, display_name, role, status })) };
     if (sql.includes('FROM invite_codes')) return { results: this.invites.map(({ id, is_active, use_count, created_at, last_used_at }) => ({ id, is_active, use_count, created_at, last_used_at })) };
     return { results: [] };
@@ -402,7 +424,7 @@ test('Admin invitation API is locked to the two-code whitelist and cannot issue 
 
 test('Owner bootstrap promotes a Member through the Member session, issues an Owner session, and supports recovery', async () => {
   const DB = new FakeD1();
-  const bootstrapKey = 'BinerBootstrapKeyForRuntimeTests2026-Only';
+  const bootstrapKey = '0fdc4095f8f82fe54dee635baff00f3a72dff40b734e3895b3cddcb359656511';
   const env = { DB, BINER_BOOTSTRAP_KEY:bootstrapKey };
   const registration = await app.fetch(request('/api/auth/register', {
     phone:'081234567892', password:'BinerBootstrap!2026'
@@ -441,7 +463,7 @@ test('Owner bootstrap promotes a Member through the Member session, issues an Ow
 
 test('Owner bootstrap rejects invalid keys, existing Owner conflicts, and Admin cookies', async () => {
   const invalidDB = new FakeD1();
-  const bootstrapKey = 'BinerBootstrapKeyForRuntimeTests2026-Only';
+  const bootstrapKey = '0fdc4095f8f82fe54dee635baff00f3a72dff40b734e3895b3cddcb359656511';
   const invalidEnv = { DB:invalidDB, BINER_BOOTSTRAP_KEY:bootstrapKey };
   const registration = await app.fetch(request('/api/auth/register', {
     phone:'081234567893', password:'BinerBootstrap!2026'
@@ -490,7 +512,7 @@ test('Owner bootstrap remains disabled when separate Owner credentials are confi
   const DB = new FakeD1();
   const env = {
     DB,
-    BINER_BOOTSTRAP_KEY:'BinerBootstrapKeyForRuntimeTests2026-Only',
+    BINER_BOOTSTRAP_KEY:'0fdc4095f8f82fe54dee635baff00f3a72dff40b734e3895b3cddcb359656511',
     OWNER_USERNAME:'runtime-owner',
     OWNER_PASSWORD:'OwnerRuntime!2026'
   };
@@ -515,27 +537,40 @@ test('Owner bootstrap binds the Member session and gates issuance on a successfu
 });
 
 
-test('Owner bootstrap rate-limits invalid keys per Member and source IP', async () => {
+test('Owner bootstrap atomically limits concurrent attempts by Member and source IP', async () => {
   const DB = new FakeD1();
-  const env = { DB, BINER_BOOTSTRAP_KEY:'BinerBootstrapKeyForRuntimeTests2026-Only' };
+  const env = { DB, BINER_BOOTSTRAP_KEY:'0fdc4095f8f82fe54dee635baff00f3a72dff40b734e3895b3cddcb359656511' };
   const registration = await app.fetch(request('/api/auth/register', {
     phone:'081234567896', password:'BinerBootstrap!2026'
   }), env, {});
   const memberCookie = registration.headers.get('Set-Cookie').split(';')[0];
 
-  for (let attempt = 0; attempt < 8; attempt++) {
-    const response = await app.fetch(request('/api/owner/bootstrap', {
-      bootstrapKey:'X'.repeat(40)
-    }, { Cookie:memberCookie }), env, {});
-    assert.equal(response.status, 403);
-    assert.equal((await response.json()).error.code, 'INVALID_BOOTSTRAP_KEY');
-  }
-
-  const blocked = await app.fetch(request('/api/owner/bootstrap', {
-    bootstrapKey:env.BINER_BOOTSTRAP_KEY
-  }, { Cookie:memberCookie }), env, {});
-  assert.equal(blocked.status, 429);
-  assert.equal((await blocked.json()).error.code, 'RATE_LIMITED');
+  const burst = await Promise.all(Array.from({ length:24 }, () => app.fetch(request('/api/owner/bootstrap', {
+    bootstrapKey:'X'.repeat(64)
+  }, { Cookie:memberCookie }), env, {})));
+  const counts = burst.reduce((acc, response) => {
+    acc[response.status] = (acc[response.status] || 0) + 1;
+    return acc;
+  }, {});
+  assert.equal(counts[403], 8, 'only eight invalid keys may reach constant-time comparison');
+  assert.equal(counts[429], 16, 'all concurrent excess attempts must be denied');
+  assert.equal(DB.authAttempts.get('owner-bootstrap:ip:203.0.113.10')?.attempts, 8);
+  assert.equal(DB.authAttempts.get('owner-bootstrap:user:' + DB.users[0].id)?.attempts, 8);
   assert.equal(DB.users[0].role, 'user');
   assert.equal(DB.ownerGuard, null);
+
+  const sameMemberNewIp = await app.fetch(request('/api/owner/bootstrap', {
+    bootstrapKey:env.BINER_BOOTSTRAP_KEY
+  }, { Cookie:memberCookie, 'CF-Connecting-IP':'203.0.113.11' }), env, {});
+  assert.equal(sameMemberNewIp.status, 429, 'the per-Member key prevents IP rotation from resetting attempts');
+
+  const secondRegistration = await app.fetch(request('/api/auth/register', {
+    phone:'081234567897', password:'BinerBootstrap!2026'
+  }), env, {});
+  const secondCookie = secondRegistration.headers.get('Set-Cookie').split(';')[0];
+  const sameIpSecondMember = await app.fetch(request('/api/owner/bootstrap', {
+    bootstrapKey:env.BINER_BOOTSTRAP_KEY
+  }, { Cookie:secondCookie }), env, {});
+  assert.equal(sameIpSecondMember.status, 429, 'the per-IP key limits attempts across Members sharing an IP');
+  assert.equal(DB.authAttempts.has('owner-bootstrap:user:' + DB.users[1].id), false, 'a blocked dual-key attempt must not increment either key');
 });
