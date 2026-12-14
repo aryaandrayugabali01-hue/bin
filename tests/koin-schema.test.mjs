@@ -171,8 +171,8 @@ test('Koin round constraints enforce approved stake, duration, snapshots and two
     ), /CHECK constraint failed/);
     assert.throws(() => insertRound.run(
       'round-invalid-duration','member-1','request-round-duration','XAUUSD','NAIK',10000,120,
-      'ACTIVE',null,'GLOBAL',65,1,1,null,'PROBABILITY',null,null,
-      'ticket-hash-duration','2026-12-14T00:00:15.000Z'
+      'ACTIVE',null,'KALAH',5000,'WEB_CRYPTO_UNIFORM_10000_V1',null,'GLOBAL',65,1,1,null,'PROBABILITY',null,null,
+      'ticket-hash-duration','2026-12-14T00:00:00.000Z','2026-12-14T00:00:15.000Z'
     ), /CHECK constraint failed/);
     assert.throws(() => insertRound.run(
       'round-invalid-outcome','member-1','request-round-outcome','XAUUSD','NAIK',10000,15,
