@@ -717,9 +717,13 @@ if (path === '/api/auth/logout' && method === 'POST') {
   }
 
   const isOwnerBootstrap = path === '/api/owner/bootstrap' && method === 'POST';
+  // First-time bootstrap uses the Member cookie; an already-authenticated Owner
+  // may use the same endpoint to recover/rotate an Owner session after re-auth.
+  const ownerBootstrapUsesOwnerSession = isOwnerBootstrap && Boolean(parseCookie(request, 'biner_owner_session'));
   const sessionName = path.startsWith('/api/admin/') ? 'biner_admin_session'
-    : path.startsWith('/api/owner/') && !isOwnerBootstrap ? 'biner_owner_session'
-    : 'biner_session';
+    : path.startsWith('/api/owner/') && (!isOwnerBootstrap || ownerBootstrapUsesOwnerSession)
+      ? 'biner_owner_session'
+      : 'biner_session';
   const user = await requireUser(request, env, sessionName);
 
 
