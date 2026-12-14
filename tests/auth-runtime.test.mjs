@@ -651,6 +651,30 @@ test('reproduces same-site cross-origin profile mutation without an Origin guard
     body:JSON.stringify({ name:'Changed by cross-origin request' })
   });
   const response = await app.fetch(csrfRequest, { DB }, {});
-  assert.equal(response.status, 200);
-  assert.equal(DB.users[0].display_name, 'Changed by cross-origin request');
+  assert.equal(response.status, 403);
+  assert.equal((await response.json()).error.code, 'CROSS_ORIGIN_FORBIDDEN');
+  assert.equal(DB.users[0].display_name, 'Original Member');
+
+  const sameOriginRequest = new Request('https://biner.my.id/api/profile', {
+    method:'PATCH',
+    headers:{
+      Cookie:'biner_session=' + token,
+      Origin:'https://biner.my.id',
+      'Sec-Fetch-Site':'same-origin',
+      'Content-Type':'text/plain'
+    },
+    body:JSON.stringify({ name:'Changed by same-origin request' })
+  });
+  const sameOriginResponse = await app.fetch(sameOriginRequest, { DB }, {});
+  assert.equal(sameOriginResponse.status, 200);
+  assert.equal(DB.users[0].display_name, 'Changed by same-origin request');
+
+  const serverRequest = new Request('https://biner.my.id/api/profile', {
+    method:'PATCH',
+    headers:{ Cookie:'biner_session=' + token, 'Content-Type':'text/plain' },
+    body:JSON.stringify({ name:'Changed by no-Origin server request' })
+  });
+  const serverResponse = await app.fetch(serverRequest, { DB }, {});
+  assert.equal(serverResponse.status, 200);
+  assert.equal(DB.users[0].display_name, 'Changed by no-Origin server request');
 });
