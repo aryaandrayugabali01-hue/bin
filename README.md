@@ -21,6 +21,16 @@ The legacy wallet, deposit/withdrawal, exchange, Dipay, Long/Short trading, Admi
 
 See the reference package manifest and execution checkpoint for the exact active authority and implementation state.
 
+## Member terminal UI authority — 2026-12-14
+
+The authenticated Member portal now follows the MT-style black terminal visual authority in [docs/MEMBER_TERMINAL_VISUAL_SPEC_2026-12-14.md](docs/MEMBER_TERMINAL_VISUAL_SPEC_2026-12-14.md).
+
+**Scope:** Member pages after login only. Public landing/content, login, registration, password reset, Admin Console and Owner Console retain their current design. This is a presentation change; product rules, routes, API contracts, Koin/ledger behavior, round logic and security behavior remain unchanged.
+
+**Visual direction:** black `#000000` background, white/gray text, terminal blue/red/teal accents, condensed sans-serif typography, tabular numbers, compact quote rows, chart grid, underlined tabs, thin separators, and hamburger drawer navigation. Member's old navy/gradient/card/bottom-navigation styling is superseded only within the authenticated Member portal.
+
+The exact font used in the screenshots and the availability of a verified live price/chart provider are **belum diketahui**. The UI must show an unavailable state instead of fabricating prices, OHLC, percentages or timestamps. The reference archive is `BINER_Member_v1.1_ACUAN_FINAL_Gaya_Terminal_2026-12-14.zip` (SHA-256: `28dad91e0e3d0edc12c4b4bc5be4855b648385560a46db4809706ffde2e6bd45`).
+
 ## Current runtime boundaries
 
 The source applies an unconditional legacy API retirement gate. Retired wallet, money-movement, trading, MOU, and Owner finance routes return HTTP 410 before D1 access, regardless of any environment variable value. There is no runtime switch that can reactivate these routes. Production deployment is verified at Cloudflare control-plane with version `d2e174cf-23b4-49d8-8257-05aa479f3b4e` and 100% traffic. Existing historical D1 data and applied migrations are retained; this is not a data-deletion or schema-migration task.
