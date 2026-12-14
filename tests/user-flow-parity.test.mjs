@@ -26,9 +26,9 @@ test('User registration uses a single email, WhatsApp and password form without 
   assert.ok(registration.includes('EMAIL_EXISTS'));
 });
 
-test('Member navigation exposes Koin game screens instead of wallet or Long/Short actions',()=>{
- for(const page of ['home','results','arena','contracts','profit','sim-wallet','help','profile','account-settings','messages'])assert.ok(ui.includes(":'"+page+"'")||ui.includes("'"+page+"'"),'missing Member page '+page);
- assert.match(ui,/if\(userArea&&!\['home','results','arena','contracts','profit','sim-wallet','help','profile','account-settings','messages','koin-round-detail','koin-topup-detail'\]\.includes\(state\.page\)\)state\.page='home'/);
+test('Member navigation exposes the final visual sub-pages without enabling legacy money actions',()=>{
+ for(const page of ['home','results','arena','contracts','profit','sim-wallet','help','profile','account-settings','account-password','verification','settings','messages','all-symbols'])assert.ok(ui.includes("'"+page+"'"),'missing Member page '+page);
+ assert.match(ui,/if\(userArea&&!\['account-password','verification','settings','all-symbols'\]\.includes\(state\.page\)\)\{/);
  const renderStart=ui.indexOf('async function refresh(options={}){'),renderEnd=ui.indexOf('function nav(){',renderStart);
  const refresh=ui.slice(renderStart,renderEnd);
  for(const route of ['/api/wallet','/api/transactions','/api/trading/positions'])assert.equal(refresh.includes(route),false);
