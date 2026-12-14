@@ -268,3 +268,44 @@ Remaining acceptance work:
 **State that must remain unchanged:** production Worker `biner`, production D1 `biner-db`, custom domain, authentication and secret bindings, existing Member/Admin/Owner accounts, historical tables/rows, and all production balances. No remote migration, production data write, merge, or deploy is authorized by this review work unit.
 
 **Next exact action:** continue with the Member round UI/API integration and targeted regressions on the same review branch; keep PR #58 draft and keep production untouched.
+
+
+## 14. Execution update — 2026-12-14 (Member round UI integration)
+
+This section supersedes the earlier Section 13 statements that the Member round UI was still preview-only.
+
+### Member UI and API integration
+
+- The review branch now connects Member Arena confirmation to `POST /api/koin/rounds`.
+- The request is bound to the authenticated Member session and includes a supported asset symbol (`PAXG`, `BTC`, `ETH`, `BNB`, `SOL`, or `XRP`), direction (`NAIK` or `TURUN`), Koin amount, and approved duration.
+- Member stake input exposes the approved per-round range **100.00–50,000.00 Koin** with a 0.01 step. Server validation remains authoritative.
+- Round submission uses the existing persisted `idemFor()` mechanism and `Idempotency-Key` header. Duplicate submissions for the same payload reuse the same key.
+- Member refresh now reads `GET /api/koin/rounds?limit=50`. The Ronde page renders ACTIVE and RECONCILIATION_REQUIRED snapshots; Log renders SETTLED MENANG/KALAH receipts. Refreshing the list invokes the server's due-round recovery path.
+- The per-round detail endpoint `GET /api/koin/rounds/:uuid` has no dedicated Member UI consumer yet.
+- The integrated UI was source-checked and regression-tested. This is not the same as an authenticated, real-device acceptance test; that evidence is still **belum diketahui**.
+
+### CI evidence after UI integration
+
+- Validated code commit: `4d0b43e267b22b6943c4f11c2bbbf456b00446ef`.
+- GitHub Actions run **#864** completed successfully: source packing passed; `npm run db:local` applied migrations 0001–0023 to isolated local D1; `npm run check` passed; `npm test` passed **322/322, 0 failures**.
+- Existing Worker deploy job was **skipped**. This run did not deploy or modify production.
+- `docs/API_CONSUMER_INVENTORY.md` now records the active Member round callers and the detail endpoint gap.
+- `docs/AUDIT_REPORT.md` is explicitly marked as a historical 9-Dec snapshot and points to the current route inventory and execution state.
+
+### Production safety and remaining Gate 0 evidence
+
+- Production D1 remains at migration 0022, without the Koin schema. No remote migration, balance/ledger mutation, user-row mutation, Worker deployment, or merge was performed.
+- The production SQL export completed at the recorded bookmark in Section 13, but its signed download could not be retrieved in this tool environment. Backup file import, restore validation and rollback rehearsal remain **not verified**.
+- Current external public HTTP checks and authenticated Android/browser checks for Member, Admin and Owner remain **belum diketahui**.
+- Legacy finance/trading/proof call fragments remain in `src/ui.js` behind the server's HTTP 410 retirement guard. Their exact runtime reachability and dependency-safe physical removal are not yet proven.
+
+### Gate 0 decision
+
+**NO-GO remains.** The following are still release blockers:
+
+1. Authenticated Member acceptance covering create, reservation, active round, expiry, recovery, settlement, ledger and balance; plus Admin Winrate Global/Per User and Owner access checks on a browser/device.
+2. Download the completed export, import it into an isolated D1 test target, exercise backup restore and rollback there, and retain reproducible evidence.
+3. Re-probe current public routes and complete the dependency-aware stale legacy UI cleanup.
+4. Obtain explicit decisions for the Admin provisioning request maximum and BATCH_QUOTA fractional remainder rule before enabling those dependent paths.
+
+**Current safety boundary:** keep PR #58 in DRAFT; preserve the existing `biner` Worker, `biner-db`, domain, bindings, secrets, authentication, users and legacy history. Production remains untouched until Gate 0 evidence is complete and a separate release authorization exists.
