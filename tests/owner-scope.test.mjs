@@ -28,7 +28,7 @@ test('Member refresh and route whitelist no longer invoke legacy wallet or tradi
   assert.ok(start>=0&&end>start);
   for(const route of ['/api/wallet','/api/transactions','/api/trading/positions'])assert.equal(refresh.includes(route),false);
   assert.match(refresh,/api\('\/api\/notifications'\)/);
-  assert.match(ui,/if\(userArea&&!\['home','results','arena','contracts','profit','sim-wallet','help','profile','account-settings','messages','koin-round-detail','koin-topup-detail','koin-password','koin-verification','koin-settings'\]\.includes\(state\.page\)\)state\.page='home'/);
+  assert.match(ui,/if\(userArea&&!\['home','results','arena','contracts','profit','sim-wallet','help','profile','account-settings','messages','koin-round-detail','koin-topup-detail','koin-password','koin-verification','koin-settings','all-symbols'\]\.includes\(state\.page\)\)state\.page='home'/);
 });
 
 test('Admin and Owner dashboards no longer surface legacy finance operations',()=>{
