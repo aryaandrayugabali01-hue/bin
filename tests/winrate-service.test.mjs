@@ -79,6 +79,9 @@ test('Global Winrate policy is persisted as an immutable version and resolved as
       policyVersion:1,
       globalPolicyVersion:1,
       userPolicyId:null,
+      userPolicyVersion:null,
+      policyEffectiveAt:'2026-12-14T03:00:00.000Z',
+      globalPolicyEffectiveAt:'2026-12-14T03:00:00.000Z',
       distributionMode:'PROBABILITY'
     });
 
@@ -134,6 +137,8 @@ test('Per User policy overrides Global and DISABLED returns the Member to Global
     assert.equal(override.scope, 'PER_USER');
     assert.equal(override.targetWinratePercent, 25);
     assert.equal(override.globalPolicyVersion, 1);
+    assert.equal(override.userPolicyVersion, 1);
+    assert.equal(override.policyEffectiveAt, active.body.policy.effectiveAt);
 
     await setPerUserWinratePolicy({
       db, actor:admin, targetUserId:memberId, targetWinratePercent:25,
