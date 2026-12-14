@@ -119,7 +119,7 @@ export async function createRound({ request, env, user, body, json, fail }) {
     throw error;
   }
 }
-async function settleRound(env, roundId, actorId = null, source = 'SCHEDULED', currentTime = nowIso()) {
+export async function settleRound(env, roundId, actorId = null, source = 'SCHEDULED', currentTime = nowIso()) {
   const round = await env.DB.prepare('SELECT * FROM koin_rounds WHERE id=?').bind(roundId).first();
   if (!round) return { settled:false, missing:true };
   if (round.status === 'SETTLED') return { settled:true, alreadySettled:true, outcome:round.final_outcome };
