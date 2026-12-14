@@ -27,8 +27,9 @@ class LocalD1 {
     let params = [];
     return {
       bind(...values) { params = values; return this; },
-      first() { return db.sqlite.prepare(sql).get(...params) || null; },
-      all() { return { results:db.sqlite.prepare(sql).all(...params) }; },
+      first(...values) { return db.sqlite.prepare(sql).get(...(values.length ? values : params)) || null; },
+      get(...values) { return db.sqlite.prepare(sql).get(...(values.length ? values : params)) || null; },
+      all(...values) { return { results:db.sqlite.prepare(sql).all(...(values.length ? values : params)) }; },
       run() {
         const result = db.sqlite.prepare(sql).run(...params);
         return { meta:{ changes:Number(result.changes||0) } };
