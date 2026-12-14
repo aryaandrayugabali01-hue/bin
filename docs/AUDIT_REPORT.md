@@ -1,5 +1,7 @@
 # BINER — Audit Source, Infrastruktur, Transaksi, dan Trading
 
+> **STATUS DOKUMEN: SNAPSHOT HISTORIS 9 DESEMBER 2026.** Pemetaan wallet, deposit, exchange, withdrawal, trading, Admin finance, dan MOU pada dokumen ini telah disupersesi oleh `docs/LEGACY_FEATURE_RETIREMENT.md`, `docs/API_CONSUMER_INVENTORY.md`, serta `docs/BINER_EXECUTION_STATE.md`. Gunakan inventory API terbaru untuk route dan caller aktif. Isi audit ini dipertahankan sebagai bukti sejarah, bukan spesifikasi runtime saat ini. Pemeriksaan publik terbaru dan authenticated Android/browser acceptance pada 14 Desember 2026 **belum diketahui**.
+
 Tanggal pemeriksaan: 9 Desember 2026  
 Repository: `aryaandrayugabali01-hue/bin`  
 Branch: `main`  
