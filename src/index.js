@@ -324,10 +324,14 @@ async function completeGoogleLogin(request, env) {
       await env.DB.prepare('UPDATE auth_identities SET email=?,last_login_at=? WHERE id=?').bind(email, now, identity.identity_id).run();
     }
     await audit(env, { id: identity.user_id, role: loginRole }, 'GOOGLE_LOGIN', 'AUTH_IDENTITY', identity.identity_id, { providerEmail: email }, request);
-    const session = await sessionForUser(env, identity.user_id);
-    const headers = new Headers({ Location: new URL('/', request.url).href, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
+    const ownerSession = loginRole === 'owner';
+    const sessionMaxAge = ownerSession ? 4 * 60 * 60 : SESSION_SECONDS;
+    const session = await sessionForUser(env, identity.user_id, sessionMaxAge);
+    const destination = ownerSession ? '/owner' : '/';
+    const cookieName = ownerSession ? 'biner_owner_session' : 'biner_session';
+    const headers = new Headers({ Location: new URL(destination, request.url).href, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
     for (const cookie of clearGoogleCookies()) headers.append('Set-Cookie', cookie);
-    headers.append('Set-Cookie', sessionCookie(session));
+    headers.append('Set-Cookie', sessionCookie(session, sessionMaxAge, cookieName, ownerSession ? 'Strict' : 'Lax'));
     return new Response(null, { status: 302, headers });
   } catch (error) {
     return googleLoginErrorRedirect(request, 'failed');
