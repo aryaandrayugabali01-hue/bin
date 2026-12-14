@@ -13,7 +13,7 @@ function blockBetween(source, start, end) {
 
 test('Authenticated Member is routed to the v1.1 Koin-mode screens and detail routes', () => {
   assert.match(ui,/data-nav="arena"/);
-  assert.match(ui,/\['arena','▥','Arena Tantangan'\]/);
+  assert.match(ui,/\['arena','▥','Arena'\]/);
   assert.match(ui,/const primary=\['home','results','arena','profile'\]/);
   assert.match(ui,/if\(route==='trade'\)return 'arena'/);
   assert.match(ui,/koin-round-detail/);
@@ -122,18 +122,18 @@ test('Member account and password screens keep the existing authenticated form e
   assert.match(password,/profile-current-password/);
   assert.match(password,/profile-new-password/);
   assert.match(password,/minlength="10"/);
-  assert.match(ui,/f\\.id==='profile-form'/);
-  assert.match(ui,/f\\.id==='password-form'/);
+  assert.ok(ui.includes("f.id==='profile-form'"));
+  assert.ok(ui.includes("f.id==='password-form'"));
 });
 
 test('Member verification and settings reflect only supported account state', () => {
   const verification=blockBetween(ui,'function memberKoinVerificationView(){','function memberKoinSettingsView(){');
   const settings=blockBetween(ui,'function memberKoinSettingsView(){','function memberKoinNotificationsView(){');
-  assert.match(verification,/user\\.is_verified/);
+  assert.ok(verification.includes('user.is_verified'));
   assert.match(verification,/BELUM TERSEDIA/);
   assert.match(verification,/disabled aria-disabled="true"/);
   assert.doesNotMatch(verification,/<input[^>]+type="file"/i);
-  assert.match(settings,/Tampilan gelap BINER v1\\.1/);
+  assert.ok(settings.includes('Tampilan gelap BINER v1.1'));
   assert.match(settings,/INDONESIA/);
   assert.match(settings,/data-page="messages"/);
   assert.match(settings,/data-page="koin-verification"/);
@@ -145,9 +145,9 @@ test('Member Drawer follows v1.1 destinations and preserves local drawer state',
   for(const route of ['home','arena','results','profile','account-settings','koin-password','koin-verification','messages','koin-settings','help']){
     assert.ok(menu.includes("['"+route+"'"),'drawer route missing: '+route);
   }
-  assert.match(ui,/state\\.globalMenuOpen=!state\\.globalMenuOpen/);
+  assert.ok(ui.includes('state.globalMenuOpen=!state.globalMenuOpen'));
   assert.match(ui,/data-global-nav/);
-  assert.match(ui,/body\\.user-portal-active \\.nx-user-navigation-drawer/);
+  assert.ok(ui.includes('body.user-portal-active .nx-user-navigation-drawer'));
 });
 
 
