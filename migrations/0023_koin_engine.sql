@@ -213,6 +213,14 @@ BEGIN
   SELECT RAISE(ABORT, 'Accepted Koin round snapshot is immutable');
 END;
 
+CREATE TRIGGER IF NOT EXISTS koin_rounds_settlement_immutable
+BEFORE UPDATE OF outcome, payout_factor_basis_points, win_value_cents, payout_cents, settled_at, settlement_ledger_id
+ON koin_rounds
+WHEN OLD.round_state = 'SETTLED'
+BEGIN
+  SELECT RAISE(ABORT, 'Koin round settlement is immutable');
+END;
+
 CREATE TRIGGER IF NOT EXISTS koin_rounds_terminal_transition
 BEFORE UPDATE OF round_state ON koin_rounds
 WHEN OLD.round_state = 'SETTLED'
