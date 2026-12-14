@@ -256,3 +256,26 @@ For schema work, verify the local D1 schema and migration history first. Remote 
 - Verified: `coin_accounts`, `coin_ledger`, `coin_account_reconciliation`, `coin_ledger_apply_to_account`, `coin_ledger_no_update`, `coin_ledger_no_delete`, and `users_create_zero_coin_account`.
 - Regression suite: **306 passed, 0 failed**. Worker production deployment job skipped.
 - Next exact implementation task: test authenticated Worker routes against local D1, including Admin/User/Owner role separation, Member account/history scoping, idempotent credit replay and audit rollback.
+
+
+## 16. Koin ledger integrity hardening — 2026-12-14
+
+**PR:** #56, branch `work/koin-ledger-foundation-2026-12-14`.  
+**Hardening commits:** migration `97e32b27e411e213aa64e775959be418ef4631b6`; regression tests `977cd4a816ab9dd02895cf3e4f5a463722ce5162`.
+
+### Changes
+
+- Koin account and ledger subunit columns require SQLite INTEGER storage through `typeof(...)= 'integer'` checks, in addition to numeric bounds.
+- Ledger `user_id` references `coin_accounts(user_id)`, preventing non-Member identities without Koin accounts from receiving ledger events.
+- A BEFORE INSERT guard rejects duplicate ledger IDs and per-user idempotency conflicts, including `INSERT OR REPLACE` attempts, preserving append-only history.
+- Member-to-Admin/Owner role transition removes an unused zero-balance account. A funded account or any account with ledger history blocks role promotion atomically, preserving balances and history.
+- Four SQLite regression cases cover fractional REAL rejection, REPLACE tampering, role promotion, and non-Member ledger writes.
+
+### Verification boundary
+
+- The changes are now committed directly to PR #56's branch so its normal pull-request CI can validate the actual candidate.
+- New tests and CI are **pending execution**. Earlier 306/306 evidence applies to the previous PR head, not these hardening commits.
+- Authenticated Worker-route integration, round reservation/recovery/settlement, persisted Admin Winrate Global/Per User, and final Gate 0 acceptance remain outstanding.
+- No production D1 migration/write, Worker deployment, account mutation, or public-page change has occurred.
+
+**Next exact action:** verify GitHub Actions for the updated PR #56 head and correct any failing test before continuing with authenticated Worker-route integration. Gate 0 remains **NOT GO**; production remains unchanged.
