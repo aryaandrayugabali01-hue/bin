@@ -159,7 +159,7 @@ test('Winrate Admin screen exposes persisted Global/Per User controls and truthf
   assert.match(adminView, /BELUM GO/);
   assert.match(adminView, /BELUM AKTIF/);
   assert.match(adminView, /Koin Engine belum diaktifkan di produksi/);
-  assert.match(adminView, /api\\('\/api\/admin\/koin\/policies'\)/);
+  assert.ok(adminView.includes("api('/api/admin/koin/policies')"));
 });
 
 test('Admin dashboard is limited to dashboard, members, winrate status and audit', () => {
