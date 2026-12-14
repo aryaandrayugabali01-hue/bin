@@ -4890,6 +4890,8 @@ function memberKoinOutcomeModalHtml(outcome,result){
  const status=String(outcome||'').toUpperCase();
  if(!result||String(result.outcome||'').toUpperCase()!==status||!['WIN','LOSS'].includes(status))return '';
  const win=status==='WIN';
+ const loss=status==='LOSS';
+ if(!win&&!loss)return '';
  const display=result.display&&typeof result.display==='object'?result.display:{};
  const value=function(key){
   const item=display[key];
