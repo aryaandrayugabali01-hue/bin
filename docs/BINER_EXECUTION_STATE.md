@@ -169,3 +169,46 @@ For schema work, verify the local D1 schema and migration history first. Remote 
 - Overall Gate 0 remains **NOT GO**: Koin ledger, Admin manual credit persistence, reservation/recovery, outcome engine, and persisted Admin Winrate Global/Per User are not implemented/verified.
 
 **Next exact action:** map and remove unreachable legacy backend handlers/helpers and non-active UI/template fragments in a separate review branch; preserve active market snapshot, public pages, Google OAuth, Member/Admin/Owner controls, D1 history, and all production data; rerun the complete suite before deploying the source-pruned build.
+
+## 12. Current status update — 2026-12-14
+
+### Latest verified main and production evidence
+
+- Latest main commit inspected: `109877939349191b5951fd765bf57c581642762e`, PR #49, removal of retired MOU and finance notification polling from the Member UI.
+- PR #47 physically removed retired backend handler implementations: commit `431a01a8738d7545fa4ba40d4486e43927562db0`.
+- GitHub Actions run #667 for commit #49 completed successfully. Both `validate` and `Deploy existing BINER Worker` jobs passed. `npm run source:pack`, `npm run check`, and `npm test` were completed in the validation job.
+- Cloudflare Worker `biner`: deployment `d8e65006-b952-4e01-b5fa-4ec8c6176d65`, version **71** (`86341029-5724-49d2-8f1d-5a91d4e4109b`), created `2026-12-12T23:40:41.144535Z`, with **100%** traffic allocation.
+- Existing D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, remains bound to Worker binding `DB`. Existing Admin and Google OAuth secret binding names remain present; secret values were not read.
+- Read-only production SQL confirms **22 applied migrations** through `0022_dipay_qris_invoices.sql`. Tables `wallets` and `ledger` are legacy integer-unit structures. No Koin-specific ledger, account, reservation, round, or persisted Winrate policy tables exist.
+- Production checks used SELECT/PRAGMA only; query metadata reported `changed_db=false` and `rows_written=0`. No production data, balance, ledger, or migration was changed.
+
+### Current source findings
+
+- `src/index.js` keeps registration/login/session restoration, Google OAuth, Member profile/notifications, Admin Member management, Owner Admin/system controls, audit, public market reference, health, and config routes.
+- Health/config report `KOIN_PREVIEW`, `realExecution:false`, initial provisioning `0`, manual Admin provisioning, durations `[15,30,45,60,300]`, stake minimum `100`, maximum `50000`, and engine/Winrate `NOT_CONFIGURED`.
+- Admin Winrate UI is status-only. Inputs remain disabled; the UI states policy persistence, round snapshot, and outcome engine are not available.
+- Member Arena remains preview-only. It does not create a round, reserve Koin, or call a live round API.
+- The central legacy-route guard remains active. PR #47/#49 supersede the older physical-cleanup next-action statements in Sections 9 and 11; those sections remain historical records.
+
+### Addendum and foundational arithmetic work in review branch
+
+Review branch: `work/koin-ledger-core-20261214`, created from `main`. No production deployment was triggered by this branch.
+
+Files added:
+- `docs/BINER_KOIN_DECISION_ADDENDUM_20261214.md`: records initial Member balance 0.00, Admin-only manual Koin provisioning (not Member Top Up/payment), backend-only asset reference conversion `ceil(asset_price_idr / 100)`, approved round durations/stake limits, settlement and Winrate boundaries, and current unresolved parameters.
+- `src/koin-math.js`: fixed-point primitives for Koin hundredths, ROUND_UP behavior, whole-Koin asset reference conversion, and MENANG/KALAH payout calculation.
+- `tests/koin-math.test.mjs`: regression tests for precision, ceiling conversion, payout, loss consumption, and invalid outcomes/factors.
+
+These arithmetic primitives are foundational and are not yet imported into `src/index.js` or connected to D1 routes. Branch CI has not yet been run at this checkpoint; do not describe these tests as passed until GitHub Actions reports the review run.
+
+### Current Gate 0 status and remaining blockers
+
+**Overall Gate 0: NOT GO.** The legacy cleanup and production release are verified, but the core Koin engine remains preview-only. No production schema or saldo changes have been made.
+
+Remaining work:
+1. Run CI for the current review branch and resolve any arithmetic/test issues.
+2. Complete the technical contract for the two unresolved parameters in the addendum: maximum Admin provisioning amount per request and the BATCH_QUOTA fractional remainder rule.
+3. Implement a new Koin-specific schema and ledger on local D1, then provisioning, balance, reservation, recovery, policy resolver, outcome selection, immutable round snapshot, settlement, and Admin Winrate APIs/UI. Keep legacy `wallets`/`ledger` history untouched.
+4. Complete auth/public-page baseline and regression evidence, then perform local invariant and rollback/recovery tests. Production migration and deployment remain a separate release step.
+
+**Next exact action:** open a review PR for `work/koin-ledger-core-20261214`, run the full GitHub validation pipeline, and fix all failures before extending the Koin backend.
