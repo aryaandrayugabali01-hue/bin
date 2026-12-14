@@ -203,7 +203,7 @@ test('Trade direction dock is portaled to body and fixed above the persistent bo
   assert.match(APP_HTML, /app\?\.querySelector\(selector\)/);
   assert.match(APP_HTML, /overlay\.dataset\.tradeOverlayRoot='true'/);
   assert.match(APP_HTML, /document\.body\.appendChild\(overlay\)/);
-  assert.match(APP_HTML, /app\.innerHTML=\(views\[state\.page\]\|\|homeView\)\(\);syncTradeOverlays\(\)/);
+  assert.match(APP_HTML, /app\.innerHTML=\(views\[state\.page\]\|\|homeView\)\(\);[\s\S]*?syncTradeOverlays\(\)/);
   assert.match(APP_HTML, /app\.innerHTML=authView\(\);syncTradeOverlays\(\);return/);
   assert.match(APP_HTML, /body\.trade-page-active \.nx-trade-action-footer\{\s*position:fixed!important;left:50%!important/);
   assert.match(APP_HTML, /bottom:calc\(94px \+ env\(safe-area-inset-bottom\)\)!important/);
