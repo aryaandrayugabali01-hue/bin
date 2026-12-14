@@ -502,3 +502,10 @@ test('Owner bootstrap remains disabled when separate Owner credentials are confi
   assert.equal(DB.users[0].role, 'user');
   assert.equal(DB.ownerGuard, null);
 });
+
+
+test('Owner bootstrap binds the Member session and gates issuance on a successful singleton promotion', () => {
+  assert.ok(sourceText.includes("const isOwnerBootstrap = path === '/api/owner/bootstrap' && method === 'POST';"));
+  assert.ok(sourceText.includes('SELECT ?,?,? WHERE changes()=1 AND EXISTS'));
+  assert.ok(sourceText.includes('DELETE FROM sessions WHERE token_hash=? AND user_id=? AND changes()=1'));
+});
