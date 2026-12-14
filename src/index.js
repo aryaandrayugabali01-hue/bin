@@ -89,7 +89,11 @@ async function currentUser(request, env, cookieName = 'biner_session') {
     u.phone, u.display_name, u.role, u.status, u.created_at, u.bank, u.account_number, u.account_name, u.is_verified
     FROM sessions s JOIN users u ON u.id=s.user_id
     LEFT JOIN auth_identities ai ON ai.user_id=u.id AND ai.provider='google'
-    WHERE s.token_hash=? AND s.expires_at > ? AND u.status='ACTIVE' LIMIT 1`)
+    WHERE s.token_hash=? AND s.expires_at > ? AND u.status='ACTIVE'
+      AND (u.role<>'owner' OR EXISTS (
+        SELECT 1 FROM owner_guard g WHERE g.singleton_id=1 AND g.owner_user_id=u.id
+      ))
+    LIMIT 1`)
     .bind(tokenHash, new Date().toISOString()).first();
 }
 async function requireUser(request, env, cookieName = 'biner_session') {
@@ -101,7 +105,17 @@ function requireRole(user, roles = ['admin', 'owner']) {
   if (!roles.includes(user.role)) throw Object.assign(new Error('Akses tidak diizinkan.'), { status: 403, code: 'FORBIDDEN' });
 }
 function auditRequestContext(request){if(!request)return {};const cf=request.cf||{};return {ip:request.headers.get('CF-Connecting-IP')||null,city:cf.city||null,region:cf.region||null,country:cf.country||null,timezone:cf.timezone||null,userAgent:String(request.headers.get('User-Agent')||'').slice(0,240)};}
-async function audit(env,actor,action,entityType,entityId,metadata={},request=null){const details={...metadata,request:auditRequestContext(request)};await env.DB.prepare('INSERT INTO audit_logs (id,actor_user_id,action,entity_type,entity_id,metadata_json) VALUES (?,?,?,?,?,?)').bind(uuid(),actor?.id||null,action,entityType,entityId||null,JSON.stringify(details)).run();}
+function auditStatement(env,actor,action,entityType,entityId,metadata={},request=null,requirePreviousChange=false){
+  const details={...metadata,request:auditRequestContext(request)};
+  const sql = requirePreviousChange
+    ? 'INSERT INTO audit_logs (id,actor_user_id,action,entity_type,entity_id,metadata_json) SELECT ?,?,?,?,?,? WHERE changes()=1'
+    : 'INSERT INTO audit_logs (id,actor_user_id,action,entity_type,entity_id,metadata_json) VALUES (?,?,?,?,?,?)';
+  return env.DB.prepare(sql)
+    .bind(uuid(),actor?.id||null,action,entityType,entityId||null,JSON.stringify(details));
+}
+async function audit(env,actor,action,entityType,entityId,metadata={},request=null){
+  await auditStatement(env,actor,action,entityType,entityId,metadata,request).run();
+}
 async function marketData() {
   return getLiveMarketSnapshot();
 }
@@ -323,10 +337,78 @@ function constantTimeEqual(left, right) {
   for (let i = 0; i < size; i++) mismatch |= (a[i] || 0) ^ (b[i] || 0);
   return mismatch === 0;
 }
+function isValidBootstrapKeyFormat(value) {
+  // Require a 256-bit hexadecimal secret; this format check cannot prove entropy.
+  if (typeof value !== 'string' || !/^[a-f0-9]{64}$/i.test(value)) return false;
+  const bytes = (value.match(/../g) || []).map(pair => Number.parseInt(pair, 16));
+  if (bytes.length !== 32 || new Set(bytes).size < 24) return false;
+  const deltaCounts = new Map();
+  for (let index = 1; index < bytes.length; index += 1) {
+    const delta = (bytes[index] - bytes[index - 1] + 256) % 256;
+    deltaCounts.set(delta, (deltaCounts.get(delta) || 0) + 1);
+  }
+  if (Math.max(...deltaCounts.values()) >= 23) return false;
+  for (let blockSize = 1; blockSize <= 16; blockSize += 1) {
+    if (bytes.every((byte, index) => byte === bytes[index % blockSize])) return false;
+  }
+  return true;
+}
+function ownerSingletonConflict() {
+  return Object.assign(new Error('Konfigurasi Owner tidak konsisten. Pastikan hanya satu akun Owner aktif dan owner_guard menunjuk akun yang sama.'), {
+    status: 409,
+    code: 'OWNER_SINGLETON_CONFLICT'
+  });
+}
+async function ensureOwnerControlUser(env, username, email) {
+  const readOwners = async () => {
+    const result = await env.DB.prepare("SELECT id,email,display_name,role,status FROM users WHERE role='owner' ORDER BY created_at ASC LIMIT 2").all();
+    return result.results || [];
+  };
+  const readGuard = async () => env.DB.prepare('SELECT owner_user_id FROM owner_guard WHERE singleton_id=1').first();
+
+  let owners = await readOwners();
+  let guard = await readGuard();
+  if (guard) {
+    if (owners.length !== 1 || owners[0].id !== guard.owner_user_id) throw ownerSingletonConflict();
+    if (owners[0].status !== 'ACTIVE') {
+      throw Object.assign(new Error('Akun Owner utama dinonaktifkan.'), { status: 403, code: 'CONTROL_ACCOUNT_DISABLED' });
+    }
+    return owners[0];
+  }
+  if (owners.length > 1) throw ownerSingletonConflict();
+
+  if (owners.length === 1) {
+    const existingOwner = owners[0];
+    if (existingOwner.status !== 'ACTIVE') {
+      throw Object.assign(new Error('Akun Owner utama dinonaktifkan.'), { status: 403, code: 'CONTROL_ACCOUNT_DISABLED' });
+    }
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO owner_guard(singleton_id,owner_user_id) SELECT 1,? WHERE EXISTS (SELECT 1 FROM users WHERE id=? AND role='owner' AND status='ACTIVE') AND (SELECT COUNT(*) FROM users WHERE role='owner')=1 ON CONFLICT(singleton_id) DO NOTHING")
+        .bind(existingOwner.id, existingOwner.id)
+    ]);
+  } else {
+    const id = uuid();
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO users(id,email,display_name,password_hash,role,status) SELECT ?,?,?,'control-secret-only','owner','ACTIVE' WHERE NOT EXISTS (SELECT 1 FROM users WHERE role='owner') ON CONFLICT(email) DO NOTHING")
+        .bind(id, email, username),
+      env.DB.prepare("INSERT INTO owner_guard(singleton_id,owner_user_id) SELECT 1,? WHERE EXISTS (SELECT 1 FROM users WHERE id=? AND role='owner' AND status='ACTIVE') AND (SELECT COUNT(*) FROM users WHERE role='owner')=1 ON CONFLICT(singleton_id) DO NOTHING")
+        .bind(id, id)
+    ]);
+  }
+
+  owners = await readOwners();
+  guard = await readGuard();
+  if (owners.length !== 1 || !guard || owners[0].id !== guard.owner_user_id) throw ownerSingletonConflict();
+  if (owners[0].status !== 'ACTIVE') {
+    throw Object.assign(new Error('Akun Owner utama dinonaktifkan.'), { status: 403, code: 'CONTROL_ACCOUNT_DISABLED' });
+  }
+  return owners[0];
+}
 async function ensureControlUser(env, role, username) {
   const fingerprint = await digest(role + ':' + username.toLowerCase());
   const suffix = fingerprint.replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24);
   const email = role + '-' + suffix + '@internal.biner.invalid';
+  if (role === 'owner') return ensureOwnerControlUser(env, username, email);
   let account = await env.DB.prepare('SELECT id,email,display_name,role,status FROM users WHERE email=? LIMIT 1').bind(email).first();
   if (!account) {
     const id = uuid();
@@ -347,6 +429,9 @@ async function controlLogin(request, env, role) {
         { username: env.ADMIN_USERNAME, password: env.ADMIN_PASSWORD },
         { username: env.ADMIN_USERNAME2, password: env.ADMIN_PASSWORD2 }
       ];
+  if (role === 'owner' && Boolean(env.OWNER_USERNAME) !== Boolean(env.OWNER_PASSWORD)) {
+    return fail('Konfigurasi kredensial Owner tidak lengkap. OWNER_USERNAME dan OWNER_PASSWORD harus diisi bersama.', 503, 'OWNER_CREDENTIAL_CONFIGURATION_INVALID');
+  }
   const credentials = configured.filter(item => item.username && item.password);
   if (role === 'owner' && !credentials.length) return fail('Akun Owner belum dikonfigurasi di Cloudflare Secrets.', 503, 'CONTROL_LOGIN_NOT_CONFIGURED');
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
@@ -373,7 +458,13 @@ async function controlLogin(request, env, role) {
   }
   await rateLimitAuth(env, limiterKey, matched);
   if (!matched) return fail('Username atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
-  if (!account) account = await ensureControlUser(env, role, username);
+  if (!account) {
+    try { account = await ensureControlUser(env, role, username); }
+    catch (error) {
+      if (role === 'owner' && error?.status && error?.code) return fail(error.message, error.status, error.code);
+      throw error;
+    }
+  }
   const maxAge = role === 'owner' ? 4 * 60 * 60 : 2 * 60 * 60;
   const cookieName = role === 'owner' ? 'biner_owner_session' : 'biner_admin_session';
   const token = await sessionForUser(env, account.id, maxAge);
@@ -402,6 +493,50 @@ async function rateLimitAuth(env, key, success) {
 async function authBlocked(env, key) {
   const row = await env.DB.prepare('SELECT blocked_until FROM auth_attempts WHERE key=?').bind(key).first();
   return Number(row?.blocked_until || 0) > Math.floor(Date.now() / 1000);
+}
+async function admitDualRateLimitAttempt(env, keys) {
+  if (!Array.isArray(keys) || keys.length < 1 ||
+      keys.some(key => typeof key !== 'string' || !key) ||
+      new Set(keys).size !== keys.length) {
+    throw new Error('Rate limit requires at least one distinct key.');
+  }
+  const now = Math.floor(Date.now() / 1000);
+  const insertSources = keys.map(() => 'SELECT ? AS key').join(' UNION ALL ');
+  const keyPlaceholders = keys.map(() => '?').join(',');
+  const result = await env.DB.prepare(`
+    INSERT INTO auth_attempts(key,attempts,window_started_at,blocked_until)
+    SELECT key,1,?,0 FROM (${insertSources})
+    WHERE NOT EXISTS (
+      SELECT 1 FROM auth_attempts
+      WHERE key IN (${keyPlaceholders})
+        AND (
+          blocked_until > ?
+          OR (window_started_at >= ? - 900 AND attempts >= 8)
+        )
+    )
+    ON CONFLICT(key) DO UPDATE SET
+      attempts=CASE
+        WHEN excluded.window_started_at-auth_attempts.window_started_at > 900 THEN 1
+        ELSE auth_attempts.attempts+1
+      END,
+      window_started_at=CASE
+        WHEN excluded.window_started_at-auth_attempts.window_started_at > 900 THEN excluded.window_started_at
+        ELSE auth_attempts.window_started_at
+      END,
+      blocked_until=CASE
+        WHEN excluded.window_started_at-auth_attempts.window_started_at > 900 THEN 0
+        WHEN auth_attempts.attempts+1 >= 8 THEN excluded.window_started_at+900
+        ELSE auth_attempts.blocked_until
+      END
+    WHERE auth_attempts.blocked_until <= excluded.window_started_at
+      AND (
+        excluded.window_started_at-auth_attempts.window_started_at > 900
+        OR auth_attempts.attempts < 8
+      )
+    RETURNING key,attempts,blocked_until
+  `).bind(now, ...keys, ...keys, now, now).all();
+  const admitted = new Set((result.results || []).map(row => row.key));
+  return keys.every(key => admitted.has(key));
 }
 
 const DIPAY_BASE_URL = 'https://www.dipayuk.com/api';
@@ -442,6 +577,13 @@ async function routeApi(request, env, ctx) {
   let path = url.pathname;
   if (path === '/api/trade/open') path = '/api/trading/open';
   const method = request.method.toUpperCase();
+  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
+    const origin = request.headers.get('Origin');
+    const fetchSite = request.headers.get('Sec-Fetch-Site');
+    if ((origin && origin !== url.origin) || fetchSite === 'cross-site') {
+      return fail('Permintaan lintas origin tidak diizinkan.', 403, 'CROSS_ORIGIN_FORBIDDEN');
+    }
+  }
   if (isLegacyFinancialApiRoute(path, method, url)) {
     return fail('Fitur wallet, deposit, penarikan, pertukaran, Dipay, dan trading lama telah dinonaktifkan.', 410, 'LEGACY_FEATURE_DISABLED');
   }
@@ -574,7 +716,14 @@ if (path === '/api/auth/logout' && method === 'POST') {
     return json({ ok: true }, 200, { 'Set-Cookie': sessionCookie('', 0, 'biner_owner_session', 'Strict') });
   }
 
-  const sessionName = path.startsWith('/api/admin/') ? 'biner_admin_session' : path.startsWith('/api/owner/') ? 'biner_owner_session' : 'biner_session';
+  const isOwnerBootstrap = path === '/api/owner/bootstrap' && method === 'POST';
+  // First-time bootstrap uses the Member cookie; an already-authenticated Owner
+  // may use the same endpoint to recover/rotate an Owner session after re-auth.
+  const ownerBootstrapUsesOwnerSession = isOwnerBootstrap && Boolean(parseCookie(request, 'biner_owner_session'));
+  const sessionName = path.startsWith('/api/admin/') ? 'biner_admin_session'
+    : path.startsWith('/api/owner/') && (!isOwnerBootstrap || ownerBootstrapUsesOwnerSession)
+      ? 'biner_owner_session'
+      : 'biner_session';
   const user = await requireUser(request, env, sessionName);
 
 
@@ -631,17 +780,102 @@ if (path === '/api/auth/logout' && method === 'POST') {
     return json({ ok: true, notificationId, marked: true });
   }
   if (path === '/api/owner/bootstrap' && method === 'POST') {
-    if (env.OWNER_USERNAME && env.OWNER_PASSWORD) return fail('Gunakan halaman login Owner terpisah.', 403, 'OWNER_LOGIN_SEPARATE');
-    if (user.role === 'owner') return fail('Akun ini sudah menjadi owner.', 409);
+    const ownerUsernameConfigured = Boolean(env.OWNER_USERNAME);
+    const ownerPasswordConfigured = Boolean(env.OWNER_PASSWORD);
+    if (ownerUsernameConfigured !== ownerPasswordConfigured) {
+      return fail('Konfigurasi kredensial Owner tidak lengkap. OWNER_USERNAME dan OWNER_PASSWORD harus diisi bersama.', 503, 'OWNER_CREDENTIAL_CONFIGURATION_INVALID');
+    }
+    if (ownerUsernameConfigured && ownerPasswordConfigured) return fail('Gunakan halaman login Owner terpisah.', 403, 'OWNER_LOGIN_SEPARATE');
+    if (!['user', 'owner'].includes(user.role)) {
+      return fail('Hanya akun Member yang dapat menginisialisasi Owner.', 403, 'OWNER_BOOTSTRAP_ROLE_FORBIDDEN');
+    }
+    if (!isValidBootstrapKeyFormat(env.BINER_BOOTSTRAP_KEY)) {
+      return fail('Kunci bootstrap Owner belum memenuhi format keamanan 256-bit. Konfigurasikan 32 byte acak dalam 64 karakter hexadecimal.', 503, 'BOOTSTRAP_KEY_CONFIGURATION_INVALID');
+    }
+    const bootstrapIp = request.headers.get('CF-Connecting-IP') || 'unknown';
+    const bootstrapLimiterKeys = [
+      ('owner-bootstrap:ip:' + bootstrapIp).slice(0, 220),
+      ('owner-bootstrap:user:' + user.id).slice(0, 220)
+    ];
+    if (!(await admitDualRateLimitAttempt(env, bootstrapLimiterKeys))) {
+      return fail('Terlalu banyak percobaan bootstrap Owner. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
+    }
     const body = await readJson(request);
     const supplied = String(body.bootstrapKey || '');
-    if (!env.BINER_BOOTSTRAP_KEY || supplied.length < 32 || supplied !== env.BINER_BOOTSTRAP_KEY) return fail('Kode bootstrap tidak valid.', 403, 'INVALID_BOOTSTRAP_KEY');
-    const result = await env.DB.prepare(`INSERT INTO owner_guard(singleton_id,owner_user_id) VALUES(1,?) ON CONFLICT(singleton_id) DO NOTHING`).bind(user.id).run();
+    if (!constantTimeEqual(supplied, env.BINER_BOOTSTRAP_KEY)) {
+      return fail('Kode bootstrap tidak valid.', 403, 'INVALID_BOOTSTRAP_KEY');
+    }
+    for (const limiterKey of bootstrapLimiterKeys) {
+      await env.DB.prepare('DELETE FROM auth_attempts WHERE key=?').bind(limiterKey).run();
+    }
+
+    const ownersResult = await env.DB.prepare("SELECT id FROM users WHERE role='owner' ORDER BY created_at ASC LIMIT 2").all();
+    const owners = ownersResult.results || [];
     const guard = await env.DB.prepare('SELECT owner_user_id FROM owner_guard WHERE singleton_id=1').first();
-    if (guard?.owner_user_id !== user.id || !(result.meta?.changes > 0)) return fail('Owner utama sudah ditetapkan.', 409, 'OWNER_ALREADY_INITIALIZED');
-    await env.DB.prepare(`UPDATE users SET role='owner',updated_at=? WHERE id=?`).bind(new Date().toISOString(), user.id).run();
-    await audit(env, { ...user, role: 'owner' }, 'OWNER_BOOTSTRAPPED', 'USER', user.id, {}, request);
-    return json({ ok: true, role: 'owner', message: 'Owner Biner berhasil diinisialisasi.' });
+    if (user.role === 'owner') {
+      if (owners.length !== 1 || owners[0].id !== user.id || guard?.owner_user_id !== user.id) {
+        return fail('Konfigurasi Owner tidak konsisten.', 409, 'OWNER_SINGLETON_CONFLICT');
+      }
+    } else if (owners.length > 0 || (guard && guard.owner_user_id !== user.id)) {
+      return fail('Owner utama sudah ditetapkan.', 409, 'OWNER_ALREADY_INITIALIZED');
+    }
+
+    const tokenBytes = crypto.getRandomValues(new Uint8Array(32));
+    const ownerToken = Array.from(tokenBytes, byte => byte.toString(16).padStart(2, '0')).join('');
+    const tokenHash = await digest(ownerToken);
+    const expiresAt = new Date(Date.now() + 4 * 60 * 60 * 1000).toISOString();
+    const memberToken = parseCookie(request, 'biner_session');
+    const memberTokenHash = memberToken ? await digest(memberToken) : '';
+    const statements = [];
+    let results;
+    let sessionInsertIndex;
+    let auditInsertIndex;
+    if (user.role === 'user') {
+      statements.push(env.DB.prepare(`INSERT INTO owner_guard(singleton_id,owner_user_id)
+        SELECT 1,? WHERE EXISTS (SELECT 1 FROM users WHERE id=? AND role='user' AND status='ACTIVE')
+        AND NOT EXISTS (SELECT 1 FROM users WHERE role='owner')
+        ON CONFLICT(singleton_id) DO NOTHING`).bind(user.id, user.id));
+      statements.push(env.DB.prepare(`UPDATE users SET role='owner',updated_at=?
+        WHERE id=? AND role='user' AND status='ACTIVE'
+        AND EXISTS (SELECT 1 FROM owner_guard WHERE singleton_id=1 AND owner_user_id=?)
+        AND NOT EXISTS (SELECT 1 FROM users WHERE role='owner')`).bind(new Date().toISOString(), user.id, user.id));
+      statements.push(env.DB.prepare(`INSERT INTO sessions (token_hash,user_id,expires_at)
+        SELECT ?,?,? WHERE changes()=1 AND EXISTS (
+          SELECT 1 FROM users WHERE id=? AND role='owner' AND status='ACTIVE'
+          AND EXISTS (SELECT 1 FROM owner_guard WHERE singleton_id=1 AND owner_user_id=?)
+        )`).bind(tokenHash, user.id, expiresAt, user.id, user.id));
+      statements.push(auditStatement(env, { ...user, role:'owner' }, 'OWNER_BOOTSTRAPPED', 'USER', user.id, {}, request, true));
+      statements.push(env.DB.prepare('DELETE FROM sessions WHERE token_hash=? AND user_id=? AND changes()=1')
+        .bind(memberTokenHash, user.id));
+      results = await env.DB.batch(statements);
+      if (!(results[1]?.meta?.changes > 0)) {
+        return fail('Owner utama sudah ditetapkan atau akun tidak lagi memenuhi syarat.', 409, 'OWNER_ALREADY_INITIALIZED');
+      }
+      sessionInsertIndex = 2;
+      auditInsertIndex = 3;
+    } else {
+      statements.push(env.DB.prepare(`INSERT INTO sessions (token_hash,user_id,expires_at)
+        SELECT ?,?,? WHERE EXISTS (
+          SELECT 1 FROM users WHERE id=? AND role='owner' AND status='ACTIVE'
+          AND EXISTS (SELECT 1 FROM owner_guard WHERE singleton_id=1 AND owner_user_id=?)
+        )`).bind(tokenHash, user.id, expiresAt, user.id, user.id));
+      statements.push(auditStatement(env, user, 'OWNER_SESSION_RECOVERED', 'USER', user.id, {}, request, true));
+      statements.push(env.DB.prepare('DELETE FROM sessions WHERE token_hash=? AND user_id=? AND changes()=1')
+        .bind(memberTokenHash, user.id));
+      results = await env.DB.batch(statements);
+      sessionInsertIndex = 0;
+      auditInsertIndex = 1;
+    }
+    if (!(results[sessionInsertIndex]?.meta?.changes > 0) ||
+        !(results[auditInsertIndex]?.meta?.changes > 0)) {
+      return fail('Sesi Owner tidak dapat diterbitkan. Periksa konfigurasi Owner.', 409, 'OWNER_SESSION_NOT_ISSUED');
+    }
+
+    return json({
+      ok: true,
+      role: 'owner',
+      message: user.role === 'user' ? 'Owner Biner berhasil diinisialisasi.' : 'Sesi Owner berhasil dipulihkan.'
+    }, 200, { 'Set-Cookie': sessionCookie(ownerToken, 4 * 60 * 60, 'biner_owner_session', 'Strict') });
   }
 
   if (path.startsWith('/api/admin/') || path.startsWith('/api/owner/')) {
