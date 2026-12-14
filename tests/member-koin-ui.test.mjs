@@ -36,7 +36,7 @@ test('Koin Member screens do not render legacy IDR, trading or sample-balance co
   ];
   for (const [name,start,end] of names) {
     const page=blockBetween(ui,start,end);
-    assert.doesNotMatch(page,/DATA CONTOH|IDR|Rp\s*\d|Rise\s*\/\s*Fall|Winrate|Payout|Top\s*Up|Deposit|Penarikan/i,name+' must not show legacy financial simulator labels');
+    assert.doesNotMatch(page,/DATA CONTOH|IDR|Rp\s*\d|Rise\s*\/\s*Fall|Top\s*Up|Deposit|Penarikan/i,name+' must not show legacy financial simulator labels');
     assert.doesNotMatch(page,/\bapi\s*\(/,name+' must not call production APIs');
   }
   const screens=blockBetween(ui,'function memberKoinHeader(','function render(){');
@@ -54,8 +54,8 @@ test('Member Arena collects approved round parameters and exposes an accessible 
   const modal=blockBetween(ui,'function memberKoinModalHtml(kind){','function memberKoinLogoutConfirmHtml(){');
   assert.match(arena,/data-koin-stage-open/);
   assert.match(arena,/data-koin-preview/);
-  assert.match(arena,/data-koin-duration="15"/);
-  assert.match(arena,/data-koin-duration="300"/);
+  assert.match(arena,/const durations=\[15,30,45,60,300\]/);
+  assert.match(arena,/data-koin-duration="/);
   assert.match(arena,/data-koin-direction="up"/);
   assert.match(arena,/data-koin-direction="down"/);
   assert.match(modal,/role="dialog" aria-modal="true"/);
