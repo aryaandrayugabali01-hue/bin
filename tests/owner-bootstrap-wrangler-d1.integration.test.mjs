@@ -237,7 +237,11 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
       'INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (' +
         [memberHashA,memberA,expires].map(sqlLiteral).join(',') + ');',
       'INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (' +
-        [memberHashB,memberB,expires].map(sqlLiteral).join(',') + ');'
+        [memberHashB,memberB,expires].map(sqlLiteral).join(',') + ');',
+      'INSERT INTO user_notifications (id,user_id,title,body,type,dedupe_key) VALUES (' +
+        ['qa-notification-a',memberA,'QA A notification','Member A only','info','qa-notification-a'].map(sqlLiteral).join(',') + ');',
+      'INSERT INTO user_notifications (id,user_id,title,body,type,dedupe_key) VALUES (' +
+        ['qa-notification-b',memberB,'QA B notification','Member B only','info','qa-notification-b'].map(sqlLiteral).join(',') + ');'
     ].join('\n');
     await executeSqlFile(workspace, persistDir, 'seed-members.sql', seedSql);
 
@@ -258,6 +262,36 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     worker = await startWorker(workspace, persistDir);
     const base = worker.base;
     const memberAAuth = { cookieName:'biner_session', token:memberTokenA, origin:base, ip:'203.0.113.10' };
+    const memberBAuth = { cookieName:'biner_session', token:memberTokenB, origin:base, ip:'203.0.113.12' };
+
+    // Every Member-scoped read/write must derive ownership from the authenticated session,
+    // not a client-supplied user_id or another Member's resource identifier.
+    const memberAIdentity = await api(base, '/api/auth/me?user_id=' + encodeURIComponent(memberB), memberAAuth);
+    assert.equal(memberAIdentity.status, 200);
+    assert.equal((await memberAIdentity.json()).user.id, memberA);
+
+    const memberANotifications = await api(base, '/api/notifications?user_id=' + encodeURIComponent(memberB), memberAAuth);
+    assert.equal(memberANotifications.status, 200);
+    assert.deepEqual((await memberANotifications.json()).items.map(item => item.id), ['qa-notification-a']);
+
+    const memberBNotifications = await api(base, '/api/notifications?user_id=' + encodeURIComponent(memberA), memberBAuth);
+    assert.equal(memberBNotifications.status, 200);
+    assert.deepEqual((await memberBNotifications.json()).items.map(item => item.id), ['qa-notification-b']);
+
+    const tamperedNotificationRead = await api(base, '/api/notifications', {
+      ...memberAAuth, method:'POST', body:{ notificationId:'qa-notification-b', user_id:memberB }
+    });
+    assert.equal(tamperedNotificationRead.status, 404, 'Member A must not mark Member B notification as read');
+    assert.equal((await (await api(base, '/api/notifications', memberBAuth)).json()).items[0].is_read, false);
+
+    const tamperedProfileUpdate = await api(base, '/api/profile', {
+      ...memberAAuth, method:'PATCH', body:{ user_id:memberB, name:'QA Member A Updated' }
+    });
+    assert.equal(tamperedProfileUpdate.status, 200);
+    const memberAProfile = await api(base, '/api/auth/me?user_id=' + encodeURIComponent(memberB), memberAAuth);
+    const memberBProfile = await api(base, '/api/auth/me?user_id=' + encodeURIComponent(memberA), memberBAuth);
+    assert.equal((await memberAProfile.json()).user.display_name, 'QA Member A Updated');
+    assert.equal((await memberBProfile.json()).user.display_name, 'QA Member B');
 
     const failedBootstrap = await api(base, '/api/owner/bootstrap', {
       ...memberAAuth, method:'POST', body:{ bootstrapKey }
