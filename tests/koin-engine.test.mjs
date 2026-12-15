@@ -220,6 +220,30 @@ test('Member round detail lookup is isolated by authenticated user ownership', a
   assert.deepEqual(valuesSeen,['11111111-1111-4111-8111-111111111111','member-B']);
 });
 
+test('Member account, round list and ledger queries ignore client user_id and bind the authenticated session owner', async () => {
+  for (const [userId,foreignId] of [['member-A','member-B'],['member-B','member-A']]) {
+    const seen=[];
+    const DB={prepare(sql){const statement={sql,values:[],bind(...values){this.values=values;seen.push({sql,values});return this;},
+      async all(){return {results:[]};},
+      async first(){
+        if(/FROM koin_accounts/.test(sql))return {available_cents:12345,reserved_cents:0};
+        if(/FROM koin_rounds/.test(sql))return {total:0,active:0,finished:0,wins:0,losses:0};
+        return null;
+      },
+      async run(){return {meta:{changes:0}};}
+    };return statement;}};
+    for (const path of ['/api/koin/account','/api/koin/rounds','/api/koin/ledger']) {
+      const request=new Request('https://example.test'+path+'?user_id='+encodeURIComponent(foreignId));
+      const response=await handleKoinRequest(request,{DB},{id:userId,role:'user'});
+      assert.equal(response.status,200,userId+' '+path);
+    }
+    const scoped=seen.filter(x=>/FROM (?:koin_accounts|koin_rounds|koin_ledger) WHERE user_id\s*=\s*\?/.test(x.sql));
+    assert.ok(scoped.length>=4,'account, statistics, round-list and ledger queries must all be owner-scoped');
+    assert.ok(scoped.every(x=>x.values.includes(userId)),'every Member query must bind the authenticated user ID');
+    assert.ok(scoped.every(x=>!x.values.includes(foreignId)),'client-supplied foreign user_id must never become the query owner');
+  }
+});
+
 test('Admin and database contracts expose only Global/Per User Winrate controls', () => {
   assert.match(engine,/target_winrate_bp/);
   assert.match(engine,/effectiveWinrateBp/);
