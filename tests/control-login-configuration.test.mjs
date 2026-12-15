@@ -12,9 +12,9 @@ function controlLoginSource() {
   assert.ok(start >= 0 && end > start, 'controlLogin source must be present');
   const login = worker.slice(start, end);
   const helperStart = worker.indexOf('async function admitDualRateLimitAttempt(');
-  const helperEnd = worker.indexOf('\\nasync function authBlocked(', helperStart);
+  const helperEnd = worker.indexOf('\nasync function authBlocked(', helperStart);
   assert.ok(helperStart >= 0 && helperEnd > helperStart, 'atomic dual rate limiter source must be present');
-  return login + '\\n' + worker.slice(helperStart, helperEnd);
+  return login + '\n' + worker.slice(helperStart, helperEnd);
 }
 
 async function invokeControlLogin({ role = 'admin', env = {}, body, managed = null, passwordValid = false }) {
