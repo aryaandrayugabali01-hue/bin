@@ -1,4 +1,4 @@
-export const SYMBOLS = new Set(['XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURUSD.vxc','EURCAD.vxc','XAGUSD.vxc']);
+export const SYMBOLS = new Set(['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD']);
 export const DURATIONS = new Set([60]);
 export const MIN_STAKE_MINOR = 1; // 0.01 Koin, minimum unit from the final precision contract
 export const MAX_STAKE_MINOR = Number.MAX_SAFE_INTEGER; // technical integer limit; business maximum is unspecified
