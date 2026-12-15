@@ -225,6 +225,7 @@ async function allocateBatchOutcome(env, policy, scopeKey, now) {
   }
   throw Object.assign(new Error('Batch sedang digunakan oleh permintaan lain. Ulangi permintaan dengan Idempotency-Key yang sama.'), { status: 409, code: 'BATCH_CONFLICT' });
 }
+// Approved per-round stake bounds: 100.00–100,000.00 Koin (integer hundredths).
 const MIN_ROUND_STAKE_CENTS = 100 * 100;
 const MAX_ROUND_STAKE_CENTS = 100000 * 100;
 
