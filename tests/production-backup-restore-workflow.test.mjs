@@ -31,3 +31,12 @@ test('restore verifier compares integrity, foreign keys, schema and table conten
   assert.match(verifier, /SCHEMA_AND_TABLE_CONTENT_HASHES: PASS/);
   assert.doesNotMatch(verifier, /global-winrate-default-50|0030_koin_canonical_market_reference_symbols|target_winrate_bp/);
 });
+
+test('manual production export requires explicit confirmation before the D1 lock', () => {
+  assert.match(workflow, /confirm_production_export/);
+  assert.match(workflow, /type: boolean/);
+  assert.match(workflow, /default: false/);
+  assert.match(workflow, /needs: preflight/);
+  assert.match(workflow, /CONFIRM_PRODUCTION_EXPORT/);
+  assert.match(workflow, /--skip-confirmation/);
+});
