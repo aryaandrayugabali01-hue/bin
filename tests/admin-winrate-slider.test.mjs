@@ -18,7 +18,7 @@ test('Admin Global Winrate uses a 0–100 percent slider with automatic save on 
   assert.match(globalForm, /data-admin-winrate-value="global"/);
   assert.match(globalForm, /name="reason" value="Perubahan Winrate Global melalui slider Admin"/);
   assert.doesNotMatch(globalForm, /type="number"|<button/);
-  assert.match(admin, /form\.requestSubmit\(\)/);
+  assert.match(APP_HTML, /form\.requestSubmit\(\)/);
   assert.match(admin, /: '50\.00'/);
 });
 
