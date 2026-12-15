@@ -154,7 +154,7 @@ test('D1 local SQL export restores schema, migration ledger, synthetic rows and 
       "SELECT sql FROM sqlite_master WHERE type='table' AND name='koin_rounds'"
     );
     assert.equal(roundSchemaRows.length, 1, 'Koin rounds table must survive the payout-range migration');
-    assert.match(roundSchemaRows[0].sql, /payout_factor_bp[\\s\\S]*?BETWEEN 85 AND 95/);
+    assert.match(roundSchemaRows[0].sql, /payout_factor_bp[\s\S]*?BETWEEN 85 AND 95/);
     const roundObjects = queryRows(
       sourceDir,
       "SELECT type,name FROM sqlite_master WHERE tbl_name='koin_rounds' AND type IN ('index','trigger')"
