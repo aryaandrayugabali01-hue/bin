@@ -31,7 +31,8 @@ test('Admin provisioning UI calls the ledger-backed Admin Koin endpoint',()=>{
   assert.match(admin,/admin-koin-provision-/);
   assert.match(ui,/\/api\/admin\/koin\/accounts\/.*\/provision/);
   assert.match(engine,/INSERT INTO koin_admin_operations/);
-  assert.match(engine,/koin_admin_operation_apply/);
+  assert.match(engine,/INSERT INTO koin_admin_operations/);
+  assert.match(engine,/replayProvision/);
 });
 
 test('App config documents multiplier as fixed, inclusive and not Admin-configurable',()=>{
