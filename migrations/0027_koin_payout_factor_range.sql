@@ -1,6 +1,6 @@
--- Expand the approved winning payout factor from the initial 0.89–0.95 schema
--- to the final 0.85–0.95 rule. Preserve every round row, field, FK, index and
--- reservation/settlement/stake-limit trigger while rebuilding the constrained table.
+-- Historical storage column payout_factor_bp stores the profit component (85–95% of stake),
+-- not the total multiplier. The total winning return is 1.85x–1.95x including the stake.
+-- Preserve every round row, field, FK, index and reservation/settlement/stake-limit trigger.
 CREATE TABLE koin_rounds_rebuilt (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
