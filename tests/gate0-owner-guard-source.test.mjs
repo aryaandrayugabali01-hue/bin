@@ -29,3 +29,13 @@ test('Owner control login creates or adopts only a singleton guard-bound Owner',
 test('Owner session rejects singleton drift even when owner_guard points to one Owner', () => {
   assert.match(source, /owner_identity\.role='owner'\)\s*=\s*1/);
 });
+
+test('control login admits dual-key rate limit before managed-admin PBKDF2 verification', () => {
+  const start = source.indexOf('async function controlLogin(');
+  const end = source.indexOf('\\nasync function rateLimitAuth', start);
+  const controlLogin = source.slice(start, end);
+  const admission = controlLogin.indexOf('admitDualRateLimitAttempt(env, limiterKeys)');
+  const passwordVerify = controlLogin.indexOf('await verifyPassword(password, managed.password_hash)');
+  assert.ok(admission >= 0, 'control login must apply its atomic dual-key limiter');
+  assert.ok(passwordVerify > admission, 'managed-admin PBKDF2 must not run before rate-limit admission');
+});
