@@ -136,11 +136,9 @@ export function getKoinPublicConfig(globalPolicy) {
     engine:'READY',
     initialProvisioning:0,
     provisioning:'ADMIN_MANUAL',
-    minimumPerRound:100,
-    maximumPerRound:50000,
     precision:2,
-    rounds:{enabled:configured&&!paused,durationsSeconds:[15,30,45,60,300]},
+    rounds:{enabled:configured&&!paused,durationsSeconds:[60]},
     adminWinrate:{global:configured?'CONFIGURED':'NOT_CONFIGURED',perUser:'VERSIONED_OVERRIDE'},
-    payoutFactor:{minimum:'0.85',maximum:'0.95',step:'0.01'}
+    payoutFactor:{minimum:'0.89',maximum:'0.95',step:'0.01'}
   };
 }
