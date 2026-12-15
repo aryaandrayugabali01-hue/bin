@@ -2,13 +2,30 @@ name: BINER Gate 0 Production Snapshot Restore
 # Export production read-only; restore and verify only in isolated local D1.
 on:
   workflow_dispatch:
+    inputs:
+      confirm_production_export:
+        description: "Confirm the production export may temporarily block D1 queries and requires D1 Write permission."
+        required: true
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
   group: biner-gate0-production-restore
   cancel-in-progress: false
 jobs:
+  preflight:
+    name: Require explicit production export confirmation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require explicit confirmation
+        env:
+          CONFIRM_PRODUCTION_EXPORT: ${{ inputs.confirm_production_export }}
+        run: |
+          test "$CONFIRM_PRODUCTION_EXPORT" = "true" || { echo "::error::Set confirm_production_export=true to start the production snapshot export."; exit 1; }
+
   restore-and-acceptance:
+    needs: preflight
     name: Restore production snapshot into isolated local D1
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -30,7 +47,7 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::No supported Cloudflare API token secret is configured."; exit 1; }
-          npx wrangler d1 export biner-db --remote --output="$RUNNER_TEMP/biner-production.sql"
+          npx wrangler d1 export biner-db --remote --skip-confirmation --output="$RUNNER_TEMP/biner-production.sql"
           test -s "$RUNNER_TEMP/biner-production.sql"
           echo "Production snapshot exported to ephemeral runner storage."
           echo "Snapshot bytes: $(wc -c < "$RUNNER_TEMP/biner-production.sql")"
