@@ -118,6 +118,14 @@ test('authoritative Koin API covers provisioning, immutable ledger, rounds, MENA
   const repeatedCredit=await provision(env,admin,userA,'1000.001','provision-a-000001');
   assert.equal(repeatedCredit.data.replayed,true);
   assert.equal(sqlite.prepare(`SELECT COUNT(*) AS n FROM koin_ledger WHERE user_id=? AND event_type='ADMIN_PROVISION'`).get(userA).n,1);
+
+  sqlite.prepare(`UPDATE idempotency_requests SET status='PROCESSING',created_at=?
+    WHERE user_id=? AND operation='KOIN_ADMIN_PROVISION' AND idempotency_key=?`)
+    .run(new Date(Date.now()-180000).toISOString(),adminId,'provision-a-000001');
+  const recoveredCredit=await provision(env,admin,userA,'1000.001','provision-a-000001');
+  assert.equal(recoveredCredit.data.replayed,true);
+  assert.equal((await getBalance(sqlite,userA)).available_minor,100001);
+  assert.equal(sqlite.prepare(`SELECT COUNT(*) AS n FROM koin_ledger WHERE user_id=? AND event_type='ADMIN_PROVISION'`).get(userA).n,1);
   const provisionLedgerId=sqlite.prepare("SELECT id FROM koin_ledger WHERE user_id=? AND event_type='ADMIN_PROVISION'").get(userA).id;
   assert.throws(()=>sqlite.prepare("UPDATE koin_ledger SET reason='tampered' WHERE id=?").run(provisionLedgerId),/Koin ledger rows are immutable/i);
   assert.throws(()=>sqlite.prepare('DELETE FROM koin_ledger WHERE id=?').run(provisionLedgerId),/Koin ledger rows are immutable/i);
