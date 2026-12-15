@@ -35,7 +35,7 @@ async function invokeControlLogin({ role = 'admin', env = {}, body, managed = nu
     constantTimeEqual: (left, right) => left === right,
     digest: async () => 'managed-admin-fingerprint',
     verifyPassword: async () => passwordValid,
-    admitDualRateLimitAttempt: async (_env, keys) => { rateLimitCalls.push(keys); return true; },
+    admitDualRateLimitAttempt: async (_env, keys) => { rateLimitCalls.push(Array.from(keys)); return true; },
     ensureControlUser: async (_env, _role, username) => ({
       id: 'control-1', email: username, display_name: username, role, status: 'ACTIVE'
     }),
