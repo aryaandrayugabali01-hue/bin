@@ -7,7 +7,10 @@ test('Admin console exposes only Member, Winrate status and audit sections',()=>
  for(const marker of ["nav=[['dashboard','⌂','Ringkasan'],['users','♙','Anggota'],['winrate','％','Winrate'],['audit-log','▤','Audit']]","panel('dashboard',","panel('users',","panel('winrate',","panel('audit-log',"])assert.ok(admin.includes(marker),'missing Admin section '+marker);
  assert.ok(admin.includes("api('/api/admin/users')"));
  assert.ok(admin.includes("api('/api/admin/audit')"));
- assert.ok(admin.includes('BELUM AKTIF'));
+ assert.ok(admin.includes('id="admin-koin-global-form"'));
+ assert.ok(admin.includes('id="admin-koin-user-form"'));
+ assert.ok(admin.includes('PENGALI OTOMATIS SISTEM'));
+ assert.ok(admin.includes('1,85x–1,95x'));
  assert.doesNotMatch(admin,/api\('\/api\/admin\/(overview|deposits|withdrawals|positions|trades|accounts)/);
 });
 
