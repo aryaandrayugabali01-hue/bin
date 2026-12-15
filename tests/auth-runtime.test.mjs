@@ -93,10 +93,25 @@ class FakeD1 {
 
   async run(sql, args) {
     if (sql.includes('INSERT INTO auth_attempts')) {
-      const [key] = args;
-      const current = this.authAttempts.get(key) || { attempts: 0, blocked_until: 0 };
-      this.authAttempts.set(key, { ...current, attempts: current.attempts + 1 });
-      return { meta: { changes: 1 } };
+      const keyCount = (sql.match(/SELECT \\? AS key/g) || []).length;
+      const now = Number(args[0]);
+      const keys = args.slice(1, 1 + keyCount);
+      const denied = keys.some(key => {
+        const row = this.authAttempts.get(key);
+        return row && (row.blocked_until > now || (row.window_started_at >= now - 900 && row.attempts >= 8));
+      });
+      if (denied) return { meta: { changes: 0 } };
+      for (const key of keys) {
+        const current = this.authAttempts.get(key) || { attempts: 0, window_started_at: now, blocked_until: 0 };
+        const expired = now - current.window_started_at > 900;
+        const attempts = expired ? 1 : current.attempts + 1;
+        this.authAttempts.set(key, {
+          attempts,
+          window_started_at: expired ? now : current.window_started_at,
+          blocked_until: attempts >= 8 ? now + 900 : 0
+        });
+      }
+      return { meta: { changes: keys.length } };
     }
     if (sql.includes('DELETE FROM auth_attempts')) {
       this.authAttempts.delete(args[0]);
@@ -154,6 +169,22 @@ class FakeD1 {
         if (issued && issued.is_active === 1) { issued.use_count += 1; issued.last_used_at = args[0]; lastChanges = 1; }
         else if (!issued && [INVITE_HASH, SECOND_INVITE_HASH].includes(args[1])) { this.inviteUses += 1; lastChanges = 1; }
         else lastChanges = 0;
+      } else if (sql.includes("INSERT INTO users(id,email,display_name,password_hash,role,status) SELECT ?,?,?,'control-secret-only','owner','ACTIVE'")) {
+        const [id,email,displayName] = args;
+        if (!this.users.some(row => row.role === 'owner') && !this.users.some(row => row.email === email)) {
+          this.users.push({ id,email,display_name:displayName,role:'owner',status:'ACTIVE',phone:null,password_hash:'control-secret-only',created_at:new Date().toISOString() });
+          lastChanges = 1;
+        } else lastChanges = 0;
+      } else if (sql.startsWith('INSERT INTO owner_guard')) {
+        const [singletonId,ownerId] = args;
+        const owner=this.users.find(row=>row.id===ownerId&&row.role==='owner'&&row.status==='ACTIVE');
+        if(owner&&!this.ownerGuard.some(row=>row.singleton_id===singletonId)&&this.users.filter(row=>row.role==='owner').length===1){
+          this.ownerGuard.push({singleton_id:singletonId,owner_user_id:ownerId});lastChanges=1;
+        }else lastChanges=0;
+      } else if (sql.startsWith('UPDATE users SET role=\'owner\'')) {
+        const [userId] = args;
+        const owner=this.users.find(row=>row.id===userId&&row.role==='user'&&row.status==='ACTIVE');
+        if(owner&&this.users.filter(row=>row.role==='owner').length===0){owner.role='owner';lastChanges=1;}else lastChanges=0;
       } else if (sql.startsWith('INSERT INTO users(id,email,phone,invite_code_used,display_name,password_hash) VALUES')) {
         const [id,email,phone,invite_code_used,display_name,password_hash] = args;
         const exists = this.users.some(row => row.phone === phone || row.email === email);
