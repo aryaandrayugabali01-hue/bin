@@ -70,3 +70,7 @@ API `GET /api/admin/koin/policies` mengembalikan versi policy, policy Global yan
 ## Gerbang rilis
 
 Perubahan ini belum diaktifkan di produksi. Sebelum merge/deploy, jalankan CI penuh, migration 0023–0025 terhadap D1 lokal dari baseline migration sebenarnya, backup D1 produksi, restore ke database terisolasi, pemeriksaan foreign key dan checksum, verifikasi rollback, lalu smoke test autentikasi/public/member/Admin. Setelah itu migration remote dan Worker deployment dijalankan sebagai langkah terpisah dengan persetujuan rilis.
+
+## Market Reference final
+
+Daftar simbol internal mengikuti artboard final: `BTC/USDT`, `ETH/USDT`, `XAU/USD`, dan `EUR/USD`. Daftar ini hanya referensi visual; tidak memengaruhi outcome Koin. Sampai provider, timestamp quote, dan deteksi stale tervalidasi end-to-end, harga tetap ditampilkan sebagai belum tersedia.
