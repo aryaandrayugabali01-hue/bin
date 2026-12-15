@@ -1,0 +1,25 @@
+# BINER Koin Engine: aturan Winrate dan multiplier
+
+## Batas konfigurasi Admin
+Admin hanya dapat membuat policy persentase Winrate:
+- `GLOBAL`: nilai dasar untuk semua anggota.
+- `PER_USER`: override untuk satu anggota terverifikasi; jika aktif dan efektif, mengalahkan Global.
+- Tidak ada field konfigurasi payout, multiplier, distribusi hasil, atau ukuran batch pada API policy Admin.
+
+Permintaan policy yang menyertakan `payout`, `payoutMultiplier`, `payoutFactor`, `distributionMode`, `mode`, atau `batchSize` ditolak dengan `UNSUPPORTED_POLICY_FIELD`. Mesin memilih mekanisme distribusi internalnya sendiri.
+
+## Multiplier hasil MENANG
+Multiplier total termasuk modal berada pada rentang inklusif **1.85x–1.95x**.
+- Sistem mengambil komponen keuntungan secara uniform menggunakan CSPRNG: integer 85 sampai 95 persen.
+- Total pengembalian = modal + keuntungan.
+- Contoh: modal 100 Koin; faktor keuntungan 85% menghasilkan total 185 Koin (1.85x), sedangkan 95% menghasilkan total 195 Koin (1.95x).
+- KALAH: total pengembalian 0; modal yang telah di-reserve tidak dikembalikan.
+- UP/NAIK dan DOWN/TURUN memakai aturan multiplier yang sama.
+
+Kolom historis `payout_factor_bp` menyimpan **persentase keuntungan**, bukan multiplier total. API publik menggunakan nama `payoutMultiplier` dan mengembalikan nilai total 1.85–1.95. Jangan memakai kolom historis tersebut sebagai nilai multiplier langsung.
+
+## Perhitungan Winrate dan multiplier terpisah
+Winrate menentukan probabilitas outcome MENANG/KALAH saat ronde dibuat. Multiplier hanya menentukan besaran pengembalian setelah outcome MENANG saat settlement. Perubahan salah satu tidak mengubah parameter yang lain. Snapshot ronde menyimpan policy Winrate; nilai multiplier dicatat pada settlement.
+
+## Migrasi historis
+`0023_koin_engine.sql` adalah migrasi awal dan memiliki batas lama 89–95. `0027_koin_payout_factor_range.sql` adalah migrasi koreksi produksi yang memperluas batas menjadi 85–95. Jangan mengedit migrasi yang sudah diterapkan; perubahan skema baru harus memakai nomor migrasi baru.
