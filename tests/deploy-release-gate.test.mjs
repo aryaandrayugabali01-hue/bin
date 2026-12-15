@@ -15,7 +15,11 @@ test('production deployment is never triggered by a main push or pull request', 
 
 test('production release approvals default to NO and require explicit migration and deploy approval', () => {
   for (const name of ['release_authorized', 'approve_d1_migrations', 'approve_worker_deploy']) {
-    const block = workflow.slice(workflow.indexOf('      ' + name + ':'), workflow.indexOf('\n      ', workflow.indexOf('      ' + name + ':') + 8));
+    const start = workflow.indexOf('      ' + name + ':');
+    assert.notEqual(start, -1);
+    const nextInput = workflow.slice(start + 8).match(/\\n      [a-z_]+:/);
+    const end = nextInput ? start + 8 + nextInput.index : workflow.length;
+    const block = workflow.slice(start, end);
     assert.match(block, /default: "NO"/);
     assert.match(block, /required: true/);
   }
