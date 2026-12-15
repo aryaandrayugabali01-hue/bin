@@ -320,3 +320,42 @@ Overall Gate 0 remains **NOT GO**. The visual release does not implement the Koi
 
 Overall Gate 0 remains **NOT GO**. Win/Loss visual screens must remain non-settling presentation until the authoritative game result and Koin ledger backend are ready.
 
+## 12. Admin Winrate and automatic multiplier contract — 2026-12-15
+
+**Status:** IMPLEMENTED IN REVIEW BRANCH; CI RUN #1224 IN PROGRESS; NOT YET DEPLOYED.
+
+**Branch:** `fix/koin-contract-mainline-20261215`  
+**Pull request:** #93 — https://github.com/aryaandrayugabali01-hue/bin/pull/93  
+**Base:** `main` at `511db821cf453b88346f553f4efd38e978799477`. The review branch is ahead of this base and has no behind commits at the last compare check.
+
+### Product rule reconciled
+
+- Admin controls only **Winrate Global** and **Winrate Per User** percentages.
+- Active, effective Per User policy overrides Global; absent an active override, Global is the fallback. Without an effective Global policy, new rounds are blocked.
+- Initial Global percentage remains blank and has not been seeded. Admin must explicitly choose the value.
+- A MENANG settlement uses a system-random total multiplier from **1.85x–1.95x inclusive**, in 0.01x increments, including the original stake. Profit component is 85%–95% of stake. The same mechanism applies to UP and DOWN.
+- KALAH returns 0 Koin. Market prices remain reference visuals; the server-side outcome is determined by the effective Winrate policy.
+- Legacy `payout_factor_bp` remains only for historical compatibility. New settlements store `win_profit_percent` and `total_multiplier_bp`; public round output exposes `payoutMultiplier` as the total return.
+- Legacy `tradeMultiplier` / `.nx-trade-multipliers` refers to old Long/Short leverage, not the Koin multiplier; those routes are retired.
+
+### Changed files
+
+- `src/koin-engine.js`: per-round probability outcome; Global/Per User Winrate resolution; strict rejection of legacy payout/distribution Admin fields; UP/DOWN aliases; explicit settlement fields; duplicate-round replay; persistent policy idempotency; idempotent Admin provisioning replay.
+- `src/ui.js`: Admin Winrate Global and Per User forms wired to backend endpoints; manual ledger-backed Koin provisioning; persistent session idempotency keys for all three Admin operations; Member UI labels consistently describe the automatic multiplier while round confirmation stays preview-only.
+- `src/index.js`: public config exposes the fixed system multiplier rule and `adminConfigurable: false`.
+- `migrations/0028_winrate_multiplier_contract.sql`: additive profit/multiplier columns; historical backfill; Winrate-only policy triggers; PROBABILITY-only round inserts; snapshot range validation; settlement arithmetic and state-transition checks.
+- `README.md`, `docs/KOIN_WINRATE_MULTIPLIER_RULES.md`, and `docs/KOIN_WINRATE_MULTIPLIER_CONTRACT.md`: reconciled product and technical rules.
+- Koin engine, Admin UI, Member UI, Admin navigation, and Gate 0 visual regression tests updated/added.
+
+### Acceptance and production evidence
+
+- New automated coverage includes duplicate round request identity, duplicate provisioning replay, concurrent settlement transition, retry/recovery after a transient settlement failure, Global fallback/Per User precedence, cross-member round ownership, profit/multiplier arithmetic, and snapshot field/range guards.
+- GitHub Actions run #1224: source packing and dependency installation completed successfully; syntax/regression validation was still running at the last check. Do not mark CI passed until its final conclusion is read.
+- Production D1 `biner-db` was queried read-only. Migration ledger ends at `0027_koin_payout_factor_range.sql`; migration 0028 is not applied. Production has 4 user records and zero Koin accounts, rounds, policy versions, ledger rows, and policy audit records.
+- Production reconciliation: 0 accounts checked, 0 mismatches; this is an empty-data check, not an observed transaction reconciliation. Orphan ledger rows, orphan round owners, and overdue RUNNING rounds are all zero.
+- No production policy, Koin credit, account, round, ledger, or audit mutation was performed. No initial Winrate was guessed or seeded.
+- With no Koin account, no Global policy and no controlled test Member, live production provisioning/order/settlement acceptance remains **BLOCKED / NOT EXECUTED**. Do not report Gate 0 GO based only on mock tests, empty production queries, or a successful deployment.
+
+### Next exact action
+
+Read the final result of GitHub Actions run #1224 for PR #93. If it passes, merge PR #93 and verify the main-branch deploy, migration 0028, and Worker version/traffic. Then have Admin enter the approved Global Winrate percentage; only after a controlled, authorized Member test account and policy exist can production provisioning, duplicate order, concurrency, recovery, and non-empty balance-ledger acceptance be completed.
