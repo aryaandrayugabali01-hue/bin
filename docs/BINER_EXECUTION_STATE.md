@@ -382,4 +382,8 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 
 **Production boundary:** Production D1 remains at migration 0028. Read-only verification after CI showed no migration 0029, no Global policy row, and no policy audit row. No production policy seed, Koin account, balance, round, ledger write, or Worker deployment was performed. The current production Worker continues unchanged. Per User controls remain unavailable until at least one active Member is verified.
 
-**Next exact action:** merge the validated PR #95 into main. A production release remains separately blocked by the established Gate 0 GO decision and required backup/restore and Worker rollback evidence.
+**Merge result:** PR #95 was merged into `main` on 2026-12-15. Merge commit: `3f30cd459e585ad9b5e0c99b1bbe8dd283814483`. The PR head was `6f350c8b02629f04bb6b597ab95b694da38df636`. Final PR validation run #1238 / ID `49465939682` passed; `npm run source:pack`, full local D1 migration history through 0029, `npm run check`, and `npm test` passed with **338 passed, 0 failed**.
+
+**Post-merge production verification:** main push run #1239 is validating only. `.github/workflows/deploy.yml` allows production migration/deploy only through manual `workflow_dispatch` with Gate 0 GO, D1 migration, and Worker deployment approvals and required evidence. Cloudflare still shows the previous Worker version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` at 100%. Production D1 remains at migration 0028; migration 0029 is not applied, `koin_policy_versions` and `koin_policy_audit` remain empty. No production write or deploy was made.
+
+**Next exact action:** keep production unchanged until `audit/gate0-v11` contains an approved `GATE0_DECISION: GO`, plus verified backup/restore and Worker rollback evidence. Only then use the protected manual release workflow to apply migration 0029 and deploy the existing Worker. Per User overrides still require an active verified Member.
