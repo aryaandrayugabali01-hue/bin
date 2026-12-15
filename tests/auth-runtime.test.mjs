@@ -21,6 +21,7 @@ class FakeD1 {
     this.ledger = [];
     this.sessions = [];
     this.audit = [];
+    this.ownerGuard = [];
     this.authAttempts = new Map();
   }
 
@@ -39,13 +40,24 @@ class FakeD1 {
 
   async all(sql) {
     if (sql.includes('FROM invite_codes')) return { results: this.invites.map(({ id, is_active, use_count, created_at, last_used_at }) => ({ id, is_active, use_count, created_at, last_used_at })) };
+    if (sql.includes("FROM users WHERE role='owner'")) return { results: this.users.filter(row => row.role === 'owner').slice(0, 2) };
     return { results: [] };
+  }
+
+  async batch(statements) {
+    const results = [];
+    for (const statement of statements) results.push(await statement.run());
+    return results;
   }
 
   async first(sql, args) {
     if (sql.includes('SELECT is_paused FROM system_control')) return { is_paused: 0 };
     if (sql.includes('SELECT blocked_until FROM auth_attempts')) {
       return { blocked_until: this.authAttempts.get(args[0])?.blocked_until || 0 };
+    }
+    if (sql.includes('SELECT owner_user_id FROM owner_guard')) {
+      const guard = this.ownerGuard.find(row => row.singleton_id === 1);
+      return guard ? { owner_user_id: guard.owner_user_id } : null;
     }
     if (sql.includes('SELECT code_hash FROM invite_codes')) {
       const issued = this.invites.find(row => row.code_hash === args[0]);
@@ -68,6 +80,7 @@ class FakeD1 {
       if (!session) return null;
       const user = this.users.find(row => row.id === session.user_id);
       if (!user || user.status !== 'ACTIVE') return null;
+      if (user.role === 'owner' && !this.ownerGuard.some(row => row.singleton_id === 1 && row.owner_user_id === user.id)) return null;
       return {
         id: user.id, email: user.phone || user.display_name, phone: user.phone,
         display_name: user.display_name, role: user.role, status: user.status,
@@ -88,6 +101,18 @@ class FakeD1 {
     if (sql.includes('DELETE FROM auth_attempts')) {
       this.authAttempts.delete(args[0]);
       return { meta: { changes: 1 } };
+    }
+    if (sql.includes("INSERT INTO users(id,email,display_name,password_hash,role,status) SELECT ?,?,?,'control-secret-only','owner','ACTIVE'")) {
+      const [id,email,displayName] = args;
+      if (!this.users.some(row => row.role === 'owner')) this.users.push({id,email,display_name:displayName,role:'owner',status:'ACTIVE',phone:null,password_hash:'control-secret-only',created_at:new Date().toISOString()});
+      return {meta:{changes:this.users.some(row=>row.id===id)?1:0}};
+    }
+    if (sql.includes('INSERT INTO owner_guard')) {
+      const [singletonId,ownerId] = args;
+      const owner = this.users.find(row=>row.id===ownerId&&row.role==='owner'&&row.status==='ACTIVE');
+      const changes = !this.ownerGuard.length && owner && this.users.filter(row=>row.role==='owner').length===1;
+      if(changes)this.ownerGuard.push({singleton_id:singletonId,owner_user_id:ownerId});
+      return {meta:{changes:changes?1:0}};
     }
     if (sql.includes('INSERT INTO sessions')) {
       const [token_hash, user_id, expires_at] = args;
