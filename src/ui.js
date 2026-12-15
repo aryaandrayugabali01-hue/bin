@@ -5084,7 +5084,7 @@ function memberKoinAllSymbolsView(){
 
 function memberKoinModalHtml(kind){
  if(kind==='preview')return memberKoinConfirmHtml(state.koinPreviewDirection||'');
- const symbols=['XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURUSD.vxc','EURCAD.vxc','XAGUSD.vxc'];
+ const symbols=['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'];
  const content='<label class="biner-koin-asset-search">Cari simbol<input type="search" data-koin-asset-search placeholder="Cari simbol..." autocomplete="off"></label><p class="biner-koin-asset-empty" data-koin-asset-empty hidden>Simbol tidak ditemukan.</p><div class="biner-koin-asset-list">'+symbols.map(symbol=>'<button type="button" class="biner-koin-asset-option'+(String(state.koinSelectedAsset||'')===symbol?' is-selected':'')+'" data-koin-asset-select="'+symbol+'"><span><b>'+symbol+'</b><small>Market Reference</small></span><em>Pilih</em></button>').join('')+'</div><p>Grafik hanya referensi visual; hasil ronde ditentukan server melalui Winrate.</p>';
  return '<div class="biner-koin-modal-backdrop"><section class="biner-koin-modal" role="dialog" aria-modal="true" aria-labelledby="biner-koin-modal-title"><div class="biner-koin-modal-head"><small>BINER · PILIH GRAFIK</small><button type="button" class="biner-koin-modal-close" data-koin-modal-close aria-label="Tutup dialog">×</button></div><h2 id="biner-koin-modal-title">Pilih Simbol</h2>'+content+'<div class="biner-koin-modal-footer"><button type="button" data-koin-modal-close>Tutup</button></div></section></div>';
 }
