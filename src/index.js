@@ -361,7 +361,7 @@ function ownerSingletonConflict() {
     code: 'OWNER_SINGLETON_CONFLICT'
   });
 }
-async function ensureOwnerControlUser(env, username, email) {
+async function ensureOwnerControlUser(env, username) {
   const readOwners = async () => {
     const result = await env.DB.prepare("SELECT id,email,display_name,role,status FROM users WHERE role='owner' ORDER BY created_at ASC LIMIT 2").all();
     return result.results || [];
@@ -406,7 +406,7 @@ async function ensureControlUser(env, role, username) {
   const fingerprint = await digest(role + ':' + username.toLowerCase());
   const suffix = fingerprint.replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24);
   const email = role + '-' + suffix + '@internal.biner.invalid';
-  if (role === 'owner') return ensureOwnerControlUser(env, username, email);
+  if (role === 'owner') return ensureOwnerControlUser(env, username);
   let account = await env.DB.prepare('SELECT id,email,display_name,role,status FROM users WHERE email=? LIMIT 1').bind(email).first();
   if (!account) {
     const id = uuid();
