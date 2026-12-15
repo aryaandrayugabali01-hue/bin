@@ -63,7 +63,8 @@ test('Arena asset selection follows the BINER v1.1 symbol-list mockup', () => {
 test('Arena trading layout follows the v1.1 25:75 balance and wager arrangement', () => {
   const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinModalHtml(kind){');
   const css=ui.slice(ui.indexOf('/* BINER v1.1 Arena mockup — phase 2 */'),ui.indexOf('</style>'));
-  for (const duration of ['15s','30s','45s','60s','5m']) assert.ok(arena.includes(duration));
+  assert.ok(arena.includes('60s'));
+  assert.doesNotMatch(arena,/data-koin-duration="(?:15s|30s|45s|5m)"/);
   assert.match(arena,/data-koin-duration/);
   assert.match(arena,/data-koin-wager-input/);
   assert.match(arena,/data-koin-wager-step/);
