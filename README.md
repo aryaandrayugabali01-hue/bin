@@ -15,8 +15,12 @@ The legacy wallet, deposit/withdrawal, exchange, Dipay, Long/Short trading, Admi
 - Koin credit is intended to come from manual Admin provisioning only. Member self-service top-up and payment checkout are disabled.
 - Koin balance/game precision is **0.00**.
 - Each round uses one of the approved durations: 15, 30, 45, 60, or 300 seconds.
-- Each round has a minimum of 100 and maximum of 50,000 Koin.
-- Admin Winrate has a Global default and a Per User override. Neither is operational until persisted policy, round snapshots, and the outcome engine are implemented and tested.
+- Each round has a minimum of 100 and maximum of 100,000 Koin.
+- Admin controls only two Winrate percentages: Global (default) and Per User (override). A Per User policy applies only to an active, verified Member; otherwise the Global value is used.
+- The outcome is generated server-side using the effective Winrate policy. The selected UP/DOWN direction does not configure or alter the multiplier; asset prices are reference visuals, not the settlement source.
+- On MENANG, the system randomly selects a total multiplier from **1.85x through 1.95x inclusive**, in 0.01x increments. The multiplier **includes the original stake**. The profit component is therefore 85%–95% of the stake. On KALAH, the round returns 0 Koin.
+- The multiplier is system-only. There is no Admin payout/multiplier setting, no Global or Per User multiplier override, and no API input for changing it.
+- Each round stores an immutable snapshot of the effective Winrate and the fixed multiplier rule. Admin Winrate versions and changes are audited.
 - Asset reference price conversion is backend-only: 1 Koin = Rp100, using `ceil(asset_price_idr / 100)`. It is separate from Member balance precision and must not become a frontend setting.
 
 See the reference package manifest and execution checkpoint for the exact active authority and implementation state.
