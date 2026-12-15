@@ -240,7 +240,7 @@ test('Explicit multiplier migration preserves legacy rounds and enforces 1.85xâ€
   assert.match(contractMigration,/UPDATE koin_rounds\s+SET win_profit_percent = payout_factor_bp,[\s\S]*?WHERE status='SETTLED'/);
   assert.match(contractMigration,/DROP TRIGGER IF EXISTS koin_round_validate_settlement/);
   assert.match(contractMigration,/koin_round_probability_only/);
-  assert.match(contractMigration,/json_extract\\(NEW\\.policy_snapshot_json, '\$\\.payout_rule\\.mode'\\)/);
+  assert.ok(contractMigration.includes("json_extract(NEW.policy_snapshot_json, '$.payout_rule.mode')"));
   assert.match(contractMigration,/KOIN_ROUND_PAYOUT_SNAPSHOT_INVALID/);
   assert.match(engine,/payoutMultiplier:/);
   assert.doesNotMatch(engine,/totalMultiplier:/);
