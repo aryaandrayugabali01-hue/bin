@@ -451,14 +451,28 @@ async function adminHandler(request, env, user, path, method, url) {
     catch (error) { if (String(error).toUpperCase().includes('UNIQUE')) return errorReply('Idempotency-Key sudah pernah digunakan.',409,'POLICY_REQUEST_REPLAY'); throw error; }
     return reply({ok:true,control:after});
   }
-  const provision = path.match(/^\/api\/admin\/koin\/accounts\/([0-9a-f-]{36})\/provision$/i);
+  const provision = path.match(/^\\/api\\/admin\\/koin\\/accounts\\/([0-9a-f-]{36})\\/provision$/i);
   if (provision && method === 'POST') {
     const requestId = validIdempotencyKey(request);
     const body = await request.json();
     const amountCents = parseKoinCents(body.amountKoin ?? body.amount);
     const reason = String(body.reason||'').trim().slice(0,1000);
     if (reason.length < 5) return errorReply('Alasan provisioning wajib minimal 5 karakter.',400,'PROVISION_REASON_REQUIRED');
-    const target = await env.DB.prepare("SELECT id,display_name FROM users WHERE id=? AND role='user' AND status='ACTIVE' LIMIT 1").bind(provision[1]).first();
+    const targetId = provision[1];
+    const existing = await env.DB.prepare('SELECT * FROM koin_admin_operations WHERE actor_user_id=? AND idempotency_key=? LIMIT 1').bind(user.id,requestId).first();
+    const replayProvision = async operation => {
+      const samePayload = operation.operation_type === 'PROVISION'
+        && operation.target_user_id === targetId
+        && Number(operation.amount_cents) === amountCents
+        && operation.reason === reason;
+      if (!samePayload) return errorReply('Idempotency-Key sudah digunakan untuk provisioning dengan parameter berbeda.',409,'IDEMPOTENCY_KEY_REUSED');
+      const target = await env.DB.prepare("SELECT id,display_name FROM users WHERE id=? AND role='user' LIMIT 1").bind(targetId).first();
+      if (!target) return errorReply('Akun Member tidak ditemukan.',404,'TARGET_USER_NOT_FOUND');
+      return reply({ok:true,replayed:true,operationId:operation.id,targetUserId:target.id,targetUserName:target.display_name,
+        amountKoin:formatKoin(amountCents),account:await accountSummary(env,target.id)});
+    };
+    if (existing) return replayProvision(existing);
+    const target = await env.DB.prepare("SELECT id,display_name FROM users WHERE id=? AND role='user' AND status='ACTIVE' LIMIT 1").bind(targetId).first();
     if (!target) return errorReply('Akun Member aktif tidak ditemukan.',404,'TARGET_USER_NOT_FOUND');
     const opId = uuid(), now = isoNow();
     try {
@@ -466,7 +480,11 @@ async function adminHandler(request, env, user, path, method, url) {
         id,operation_type,target_user_id,amount_cents,reason,actor_user_id,actor_role,idempotency_key,created_at
       ) VALUES(?,'PROVISION',?,?,?,?,?,?,?)`).bind(opId,target.id,amountCents,reason,user.id,user.role,requestId,now).run();
     } catch (error) {
-      if (String(error).toUpperCase().includes('UNIQUE')) return errorReply('Provisioning dengan Idempotency-Key yang sama sudah pernah diproses.',409,'PROVISION_REPLAY');
+      if (String(error).toUpperCase().includes('UNIQUE')) {
+        const raced = await env.DB.prepare('SELECT * FROM koin_admin_operations WHERE actor_user_id=? AND idempotency_key=? LIMIT 1').bind(user.id,requestId).first();
+        if (raced) return replayProvision(raced);
+        return errorReply('Provisioning dengan Idempotency-Key yang sama sudah pernah diproses.',409,'PROVISION_REPLAY');
+      }
       if (String(error).includes('KOIN_TARGET_USER_INVALID')) return errorReply('Target provisioning bukan Member aktif.',404,'TARGET_USER_NOT_FOUND');
       throw error;
     }
