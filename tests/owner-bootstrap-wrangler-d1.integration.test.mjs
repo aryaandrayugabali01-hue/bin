@@ -556,8 +556,8 @@ test('Owner control login provisions or adopts exactly one guard-bound Owner on 
       const userKey = 'control-login:owner:user:' + ownerUsername.toLowerCase();
       if (scenario.status === 200) {
         const now = Math.floor(Date.now() / 1000);
-        const seedLimiterSql = 'INSERT INTO auth_attempts(key,attempts,window_started_at,blocked_until) VALUES (' +
-          [ipKey, userKey].map(key => '(' + [sqlLiteral(key), '3', String(now - 30), '0'].join(',') + ')').join(',') + ');';
+        const seedLimiterSql = 'INSERT INTO auth_attempts(key,attempts,window_started_at,blocked_until) VALUES ' +
+          [ipKey, userKey].map(key => '(' + [sqlLiteral(key), '3', String(now - 30), '0'].join(',') + ')').join(',') + ';';
         await executeSqlFile(workspace, persistDir, 'seed-owner-success-limiter.sql', seedLimiterSql);
       }
 
