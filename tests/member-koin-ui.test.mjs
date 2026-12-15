@@ -79,6 +79,8 @@ test('UP and DOWN open accessible confirmation dialogs without enabling round se
   assert.match(confirm,/role="dialog" aria-modal="true"/);
   assert.match(confirm,/Konfirmasi UP/);
   assert.match(confirm,/Konfirmasi DOWN/);
+  assert.match(confirm,/1,85x–1,95x saat MENANG/);
+  assert.doesNotMatch(confirm,/Pengali belum dikonfigurasi/);
   assert.match(confirm,/data-koin-modal-close/);
   assert.match(confirm,/button type="button" class="biner-koin-confirm-disabled" disabled aria-disabled="true"/);
   assert.match(confirm,/ledger Koin, reservasi, engine hasil/);
@@ -92,6 +94,8 @@ test('Arena stage selector and preview remain local-only with no server mutation
   assert.match(modal,/XAUUSD\.vxc/);
   assert.match(modal,/Konfirmasi &amp; Mulai Ronde/);
   assert.match(modal,/profil tingkat keberhasilan \(winrate\) yang dikonfigurasi Admin/);
+  assert.match(modal,/1,85x–1,95x saat MENANG/);
+  assert.doesNotMatch(modal,/Pengali belum dikonfigurasi/);
   assert.match(modal,/bukan settlement berdasarkan harga pasar/);
   assert.match(modal,/disabled aria-disabled="true"/);
   assert.match(modal,/tidak membuat ronde/);
