@@ -37,7 +37,7 @@ test('Member refresh uses only authenticated notifications and session state',()
  const start=ui.indexOf('async function refresh(options={}){'),end=ui.indexOf('function nav(){',start);
  const refresh=ui.slice(start,end);
  assert.ok(start>=0&&end>start);
- assert.ok(refresh.includes("Promise.allSettled([api('/api/notifications'),api('/api/auth/me')])"));
+ assert.ok(refresh.includes("Promise.allSettled([api('/api/notifications'),api('/api/auth/me'),loadMemberKoinData({includeLedger:true})])"));
  for(const route of ['/api/wallet','/api/transactions','/api/trading/positions'])assert.equal(refresh.includes(route),false);
  assert.match(refresh,/state\.wallet=\[\]/);
  assert.match(refresh,/state\.transactions=\[\]/);
