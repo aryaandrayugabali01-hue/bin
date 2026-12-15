@@ -22,7 +22,7 @@ async function invokeControlLogin({ role = 'admin', env = {}, body, managed = nu
         prepare() {
           return {
             bind() {
-              return { first: async () => managed };
+              return { first: async () => managed, run: async () => ({ meta: { changes: 1 } }) };
             }
           };
         }
@@ -35,7 +35,7 @@ async function invokeControlLogin({ role = 'admin', env = {}, body, managed = nu
     constantTimeEqual: (left, right) => left === right,
     digest: async () => 'managed-admin-fingerprint',
     verifyPassword: async () => passwordValid,
-    rateLimitAuth: async (_env, _key, success) => rateLimitCalls.push(success),
+    admitDualRateLimitAttempt: async (_env, keys) => { rateLimitCalls.push(keys); return true; },
     ensureControlUser: async (_env, _role, username) => ({
       id: 'control-1', email: username, display_name: username, role, status: 'ACTIVE'
     }),
@@ -72,7 +72,7 @@ test('configured Admin credentials with a wrong password remain an authenticatio
   assert.equal(result.kind, 'fail');
   assert.equal(result.status, 401);
   assert.equal(result.code, 'INVALID_CREDENTIALS');
-  assert.deepEqual(rateLimitCalls, [false]);
+  assert.deepEqual(rateLimitCalls, [['control-login:admin:ip:198.51.100.10', 'control-login:admin:user:bineradmin']]);
 });
 
 test('an active managed Admin can still log in without bootstrap secrets', async () => {
@@ -92,7 +92,7 @@ test('an active managed Admin can still log in without bootstrap secrets', async
   assert.equal(result.status, 200);
   assert.equal(result.payload.authenticated, true);
   assert.equal(result.payload.user.role, 'admin');
-  assert.deepEqual(rateLimitCalls, [true]);
+  assert.deepEqual(rateLimitCalls, [['control-login:admin:ip:198.51.100.10', 'control-login:admin:user:opsadmin']]);
 });
 
 test('the control login notice announces configuration errors accessibly', () => {
