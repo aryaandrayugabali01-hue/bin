@@ -18,7 +18,7 @@ function controlLoginSource() {
 }
 
 async function invokeControlLogin({ role = 'admin', env = {}, body, managed = null, passwordValid = false }) {
-  const rateLimitCalls = [];
+  const rateLimitWrites = [];
   const context = {
     env: {
       ...env,
@@ -28,11 +28,15 @@ async function invokeControlLogin({ role = 'admin', env = {}, body, managed = nu
             bind(...args) {
               return {
                 first: async () => managed,
-                run: async () => ({ meta: { changes: (sql.match(/SELECT \? AS key/g) || []).length } })
+                run: async () => {
+                  if (sql.includes('INSERT INTO auth_attempts')) rateLimitWrites.push({sql,args});
+                  return { meta: { changes: sql.includes('INSERT INTO auth_attempts') ? (sql.match(/SELECT \? AS key/g) || []).length : 1 } };
+                }
               };
             }
           };
-        }
+        },
+        batch: async statements => Promise.all(statements.map(statement => statement.run()))
       }
     },
     request: { headers: { get: () => '198.51.100.10' } },
@@ -56,11 +60,11 @@ async function invokeControlLogin({ role = 'admin', env = {}, body, managed = nu
     controlLoginSource() + '\ncontrolLogin(request, env, role);',
     context
   );
-  return { result, rateLimitCalls };
+  return { result, rateLimitWrites };
 }
 
 test('missing Admin credentials return a configuration error without consuming login attempts', async () => {
-  const { result, rateLimitCalls } = await invokeControlLogin({
+  const { result, rateLimitWrites } = await invokeControlLogin({
     env: { ADMIN_USERNAME: 'bineradmin' },
     body: { username: 'bineradmin', password: 'anything' }
   });
@@ -68,7 +72,7 @@ test('missing Admin credentials return a configuration error without consuming l
   assert.equal(result.status, 503);
   assert.equal(result.code, 'CONTROL_LOGIN_NOT_CONFIGURED');
   assert.match(result.message, /ADMIN_PASSWORD/);
-  assert.deepEqual(rateLimitCalls, []);
+  assert.equal(rateLimitWrites.length, 0);
 });
 
 test('configured Admin credentials with a wrong password remain an authentication failure', async () => {
@@ -79,7 +83,7 @@ test('configured Admin credentials with a wrong password remain an authenticatio
   assert.equal(result.kind, 'fail');
   assert.equal(result.status, 401);
   assert.equal(result.code, 'INVALID_CREDENTIALS');
-  assert.deepEqual(rateLimitCalls, [false]);
+  assert.equal(rateLimitWrites.length, 1);
 });
 
 test('an active managed Admin can still log in without bootstrap secrets', async () => {
@@ -99,7 +103,7 @@ test('an active managed Admin can still log in without bootstrap secrets', async
   assert.equal(result.status, 200);
   assert.equal(result.payload.authenticated, true);
   assert.equal(result.payload.user.role, 'admin');
-  assert.deepEqual(rateLimitCalls, [true]);
+  assert.equal(rateLimitWrites.length, 1);
 });
 
 test('the control login notice announces configuration errors accessibly', () => {
