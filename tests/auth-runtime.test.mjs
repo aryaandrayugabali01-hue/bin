@@ -326,6 +326,27 @@ test('registration no longer requires invitation codes and ignores legacy invite
   assert.equal(DB.users.length, 2);
 });
  
+
+test('successful registrations consume the per-IP rate-limit budget', async () => {
+  const DB = new FakeD1();
+  const env = { DB };
+  for (let index = 0; index < 8; index += 1) {
+    const phone = '081234567' + String(index).padStart(3, '0');
+    const response = await app.fetch(request('/api/auth/register', {
+      phone, password:'BinerTest!2026'
+    }), env, {});
+    assert.equal(response.status, 201, 'registration ' + index + ' should be admitted');
+  }
+
+  assert.equal(DB.authAttempts.get('register:203.0.113.10')?.attempts, 8);
+  const blocked = await app.fetch(request('/api/auth/register', {
+    phone:'081234567999', password:'BinerTest!2026'
+  }), env, {});
+  assert.equal(blocked.status, 429);
+  assert.equal((await blocked.json()).error.code, 'RATE_LIMITED');
+  assert.equal(DB.users.length, 8, 'the blocked ninth registration must not create an account');
+});
+
 test('Owner sessions are accepted only for the singleton owner_guard account', async () => {
   const DB = new FakeD1();
   const token = 'owner-guard-token';
