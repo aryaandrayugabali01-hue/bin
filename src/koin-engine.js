@@ -407,7 +407,8 @@ async function adminHandler(request, env, user, path, method, url) {
     ]);
     return reply({ok:true,control:{paused:Number(control?.is_paused||0)===1,reason:control?.reason||'',updatedBy:control?.updated_by||null,updatedAt:control?.updated_at||null},
       globalPolicy:global?{version:Number(global.version),targetWinrate:Number(global.target_winrate_bp)/100,
-        enabled:Boolean(global.is_enabled),effectiveAt:global.effective_at,expiresAt:global.expires_at}:null,
+        enabled:Boolean(global.is_enabled),active:Boolean(Number(global.is_enabled)===1&&(!global.expires_at||global.expires_at>isoNow())),
+        effectiveAt:global.effective_at,expiresAt:global.expires_at}:null,
       accounts:{count:Number(accounts?.accounts||0),available:formatKoin(accounts?.available||0),reserved:formatKoin(accounts?.reserved||0)},
       rounds:{total:Number(rounds?.total||0),active:Number(rounds?.active||0),finished:Number(rounds?.finished||0),wins:Number(rounds?.wins||0),losses:Number(rounds?.losses||0),actualWinrate:Number(rounds?.finished||0)?Number((Number(rounds.wins||0)/Number(rounds.finished||0)*100).toFixed(2)):null},
       policyAuditCount:Number(audit?.count||0)});
