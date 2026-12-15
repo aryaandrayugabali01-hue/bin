@@ -260,7 +260,7 @@ test('UP/DOWN outcomes remain tied to the server-side Winrate policy, never clie
 test('BINER v1.1 formally retires BATCH_QUOTA and supports PROBABILITY only', () => {
   assert.match(productContract, /BINER v1\\.1 uses \\*\\*PROBABILITY only\\*\\*/);
   assert.match(productContract, /`BATCH_QUOTA` is officially retired/);
-  assert.match(productContract, /active policy\\/round rows must use `PROBABILITY`/);
+  assert.ok(productContract.includes('active policy/round rows must use `PROBABILITY`'));
   assert.match(productAmendment, /BOS officially removes `BATCH_QUOTA`/);
   assert.match(productAmendment, /only supported outcome distribution is \\*\\*PROBABILITY\\*\\*/);
   assert.doesNotMatch(engine, /BATCH_QUOTA|computeBatchQuota|allocateBatchOutcome/);
