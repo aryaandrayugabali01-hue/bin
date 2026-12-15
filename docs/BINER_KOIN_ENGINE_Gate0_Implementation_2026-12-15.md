@@ -7,10 +7,10 @@ Status: perubahan berada pada branch fitur; belum diterapkan ke D1/Worker produk
 
 - Koin adalah poin internal non-tunai dan closed-loop. Tidak ada pembayaran, Top Up Member, penarikan, transfer, konversi uang, atau jalur finansial legacy.
 - Akun Koin baru maupun akun Member yang sudah ada dimulai pada `0.00`. Migration tidak membuat saldo contoh.
-- Presisi saldo adalah dua angka desimal. Input positif dengan pecahan di atas dua digit dibulatkan ke atas ke 0.01 Koin terdekat.
+- Presisi saldo adalah dua angka desimal. Input positif dengan pecahan di atas dua digit dibulatkan ke atas ke 0.01 Koin terdekat. Modal terkecil adalah 0.01 Koin; batas maksimum bisnis belum ditentukan, sehingga hanya batas integer aman yang diterapkan.
 - Hasil akhir hanya `MENANG` atau `KALAH`. Harga Market Reference tidak menjadi penentu hasil.
 - Modal ronde dipindahkan dari `available` ke `reserved` saat reservasi. `MENANG` mengembalikan modal dan menambah kemenangan `N = M × r`; `KALAH` menghabiskan modal.
-- Faktor kemenangan final adalah `0.85` sampai `0.95`, dengan langkah `0.01`. Faktor ini terpisah dari Winrate.
+- Faktor kemenangan final adalah `0.89` sampai `0.95`, dengan langkah `0.01`. Faktor ini terpisah dari Winrate.
 - Policy Global menjadi default. Policy Per User hanya mengganti target anggota tersebut. Pause Global mengalahkan semua override.
 - Snapshot policy, target winrate, versi Global/Per User, mode distribusi, dan slot batch disimpan pada ronde dan tidak dapat diubah.
 - Gangguan teknis tidak menjadi `KALAH`. Ronde masuk `RECONCILIATION_REQUIRED` dan direkonsiliasi dari catatan server/ledger.
@@ -23,7 +23,7 @@ Migration `0023_koin_game_engine.sql` bersifat additive dan tidak menggunakan ul
 |---|---|
 | `koin_accounts` | Saldo tersedia, saldo reservasi, dan versi akun. |
 | `koin_policies` | Versi policy Global dan Per User yang immutable. |
-| `koin_policy_batches` | Slot hasil batch terisolasi dan immutable. |
+| `koin_policy_batches` | Slot hasil batch terisolasi dan immutable; sisa pembulatan dicatat pada `rounding_remainder`, sedangkan jumlah slot terpakai dihitung dari ronde terkait untuk mengaudit batch parsial. |
 | `koin_rounds` | Lifecycle ronde, snapshot policy, rencana hasil server, dan settlement. |
 | `koin_ledger` | Ledger Koin append-only dan immutable. |
 | `koin_recovery_events` | Jejak upaya pemulihan / rekonsiliasi. |
@@ -48,7 +48,7 @@ Admin (session Admin):
 
 ## Lifecycle dan recovery
 
-`ACTIVE → SETTLING → SETTLED` adalah jalur normal. Kegagalan teknis mengarah ke `RECONCILIATION_REQUIRED`; status ini dapat dicoba ulang dari snapshot dan ledger. Cron Worker berjalan setiap menit untuk memproses ronde jatuh tempo. Refresh akun dan daftar ronde Member juga memicu pemeriksaan ronde milik anggota tersebut. Ledger, policy, batch, dan parameter ronde dilindungi trigger immutable.
+`ACTIVE → SETTLING → SETTLED` adalah jalur normal. Kegagalan teknis mengarah ke `RECONCILIATION_REQUIRED`; status ini dapat dicoba ulang dari snapshot dan ledger. Rilis ini membatasi ronde ke durasi 60 detik sesuai artboard final yang menyebut 1 Menit; durasi lain belum ditetapkan acuan. Cron Worker berjalan setiap menit untuk memproses ronde jatuh tempo. Refresh akun dan daftar ronde Member juga memicu pemeriksaan ronde milik anggota tersebut. Ledger, policy, batch, dan parameter ronde dilindungi trigger immutable.
 
 Settlement MENANG / KALAH menggunakan operasi batch D1, saldo reserved, ledger, status ronde, dan audit dalam satu transaksi atomik. Kunci idempotensi melindungi retry; ticket `PROCESSING` yang tertinggal lebih dari dua menit dapat diambil alih dengan payload yang sama. Payload berbeda pada kunci yang sama ditolak.
 
