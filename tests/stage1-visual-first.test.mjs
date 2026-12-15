@@ -151,14 +151,15 @@ test('Legacy trading module is no longer reachable from the Member portal', () =
   assert.doesNotMatch(refresh, /api\('\/api\/(wallet|transactions|trading\/positions)'\)/);
 });
 
-test('Winrate Admin screen clearly reports that policy persistence is not active', () => {
+test('Winrate Admin screen exposes Global and Per User percentage forms', () => {
   const adminView = blockBetween(ui, 'async function adminView(){', 'async function ownerView(){');
   assert.ok(adminView.includes("panel('winrate',"));
   assert.match(adminView, /Winrate Global/);
   assert.match(adminView, /Winrate Per User/);
-  assert.match(adminView, /BELUM AKTIF/);
-  assert.match(adminView, /outcome engine belum tersedia/);
-  assert.match(adminView, /disabled/);
+  assert.match(adminView, /id="admin-koin-global-form"/);
+  assert.match(adminView, /id="admin-koin-user-form"/);
+  assert.match(adminView, /Pengali/);
+  assert.match(adminView, /1,85x–1,95x/);
 });
 
 test('Admin dashboard is limited to dashboard, members, winrate status and audit', () => {
@@ -446,11 +447,11 @@ test('Admin and Owner login portals use the v1.1 dark control shell and the matc
 });
 
 
-test('Admin console exposes four current v1.1 sections and labels unfinished backend truthfully',()=>{
+test('Admin console exposes four v1.1 sections and accurate Winrate/multiplier configuration',()=>{
  const admin=blockBetween(ui,'async function adminView(){','async function ownerView(){');
  for(const section of ['dashboard','users','winrate','audit-log'])assert.ok(admin.includes("panel('"+section+"',"),'missing Admin panel '+section);
- assert.match(admin,/BINER Koin Engine/);assert.match(admin,/BELUM GO/);assert.match(admin,/BELUM AKTIF/);
- assert.match(admin,/outcome engine belum tersedia/);
+ assert.match(admin,/BINER Koin Engine/);assert.match(admin,/WINRATE GLOBAL BELUM DISETEL/);assert.match(admin,/PENGALI OTOMATIS SISTEM/);
+ assert.match(admin,/1,85x–1,95x/);
  assert.doesNotMatch(admin,/Deposit Wallet Lama|Trading Wallet Lama|Penyesuaian Saldo Lama/);
  assert.equal(ui.includes('function adminStage1Panels(){'),false);
 });
