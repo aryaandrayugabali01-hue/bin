@@ -80,7 +80,7 @@ BEFORE DELETE ON koin_policy_batches BEGIN SELECT RAISE(ABORT, 'Koin quota batch
 CREATE TABLE IF NOT EXISTS koin_rounds (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
-  symbol TEXT NOT NULL CHECK (symbol IN ('XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURUSD.vxc','EURCAD.vxc','XAGUSD.vxc')),
+  symbol TEXT NOT NULL CHECK (symbol IN ('BTC/USDT','ETH/USDT','XAU/USD','EUR/USD')),
   direction TEXT NOT NULL CHECK (direction IN ('NAIK','TURUN')),
   stake_minor INTEGER NOT NULL CHECK (stake_minor > 0),
   duration_seconds INTEGER NOT NULL CHECK (duration_seconds = 60),
