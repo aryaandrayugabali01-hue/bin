@@ -8,8 +8,11 @@ test('Owner sessions require an exact owner_guard binding', () => {
   assert.match(source, /u\.role<>'owner' OR \(\s*EXISTS\s*\(\s*SELECT 1 FROM owner_guard g WHERE g\.singleton_id=1 AND g\.owner_user_id=u\.id\)\s*AND \(SELECT COUNT\(\*\) FROM users owner_identity WHERE owner_identity\.role='owner'\)=1\s*\)/s);
 });
 
-test('unsafe API requests reject mismatched Origin and cross-site Fetch Metadata', () => {
-  assert.match(source, /\['POST', 'PUT', 'PATCH', 'DELETE'\]\.includes\(method\)[\s\S]{0,260}origin !== url\.origin[\s\S]{0,140}fetchSite === 'cross-site'[\s\S]{0,140}CROSS_ORIGIN_FORBIDDEN/);
+test('unsafe API requests reject mismatched Origin, non-same-origin Fetch Metadata, and missing cookie context', () => {
+  assert.match(source, /const invalidOrigin = origin !== null && !originMatches;/);
+  assert.match(source, /const invalidFetchSite = fetchSite !== null && !fetchMetadataMatches;/);
+  assert.match(source, /const missingCookieContext = sessionCookiePresent && !originMatches && !fetchMetadataMatches;/);
+  assert.match(source, /if \(invalidOrigin \|\| invalidFetchSite \|\| missingCookieContext\)[\s\S]{0,180}CROSS_ORIGIN_FORBIDDEN/);
 });
 
 test('first-time Owner bootstrap selects Member session unless an Owner session is explicitly present', () => {
