@@ -46,13 +46,13 @@ export async function createRound({ request, env, user, body, json, fail }) {
   const symbol = String(body.symbol || '').trim();
   const requestedDirection = String(body.direction || '').trim().toUpperCase();
   const direction = requestedDirection === 'UP' ? 'NAIK' : requestedDirection === 'DOWN' ? 'TURUN' : requestedDirection;
-  const duration = safeInt(body.durationSeconds ?? body.duration, 15, 300);
+  const duration = safeInt(body.durationSeconds ?? body.duration, 1, 60);
   const stake = parseKoinMinor(body.stake ?? body.amount);
   if (!SYMBOLS.has(symbol)) return fail('Simbol ronde tidak valid.', 400, 'INVALID_SYMBOL');
   if (!['NAIK','TURUN'].includes(direction)) return fail('Arah ronde harus NAIK atau TURUN.', 400, 'INVALID_DIRECTION');
   if (!DURATIONS.has(duration)) return fail('Durasi ronde tidak tersedia.', 400, 'INVALID_DURATION');
   if (!Number.isSafeInteger(stake) || stake < MIN_STAKE_MINOR || stake > MAX_STAKE_MINOR) {
-    return fail('Modal ronde harus 100.00 sampai 50,000.00 Koin.', 400, 'INVALID_STAKE');
+    return fail('Modal ronde harus positif dan menggunakan presisi 0.01 Koin.', 400, 'INVALID_STAKE');
   }
   const payload = { symbol, direction, durationSeconds: duration, stakeMinor: stake };
   const ticket = await beginIdempotency(env, user.id, 'KOIN_ROUND_CREATE', request, payload, json, fail);
