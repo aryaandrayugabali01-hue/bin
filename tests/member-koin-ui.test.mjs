@@ -70,7 +70,7 @@ test('Arena trading layout follows the v1.1 25:75 balance and wager arrangement'
   assert.match(css,/grid-template-columns:25% 75%/);
   assert.match(arena,/data-koin-direction="up"/);
   assert.match(arena,/data-koin-direction="down"/);
-  assert.match(arena,/Pengali belum dikonfigurasi/);
+  assert.match(arena,/Pengali otomatis 1,85x–1,95x saat MENANG/);
   assert.match(arena,/Harga belum tersedia|Grafik candlestick menunggu data market reference/);
 });
 
