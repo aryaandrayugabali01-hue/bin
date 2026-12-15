@@ -14,7 +14,7 @@ The value is a percentage from 0.00% through 100.00%, stored internally as integ
 
 Every policy version records its actor, reason, version, effective time, optional expiry, and immutable audit entry. Every round records the effective percentage and policy versions in its immutable policy snapshot.
 
-Admin must explicitly enter the initial Global percentage. There is no default, demo, mockup, or seeded Winrate percentage.
+Initial Global Winrate is **50.00%**. Migration 0029 records it as the first Global policy only when no Global policy version exists, and writes a POLICY_ENABLED audit event. Admin changes Global and Per User percentages using 0.00%–100.00% sliders with 0.01% steps; each slider saves automatically when released. Per User selection is limited to active, verified Members.
 
 ## 2. System-generated winning multiplier
 
@@ -56,4 +56,4 @@ The legacy `tradeMultiplier` and `.nx-trade-multipliers` labels refer to Long/Sh
 
 Required acceptance evidence covers duplicate order idempotency, concurrent settlement, retry/recovery after a transient failure, cross-member round ownership, provisioning and immutable ledger credit, and account-balance reconciliation against ledger events.
 
-Production acceptance must remain read-only unless a separately approved Admin Winrate value and a controlled test account are available. Do not create demo Koin, seed a Winrate, or generate artificial production rounds to make the dashboard look active.
+Production acceptance remains read-only except for the approved initial 50.00% Global Winrate seed defined in migration 0029. Any additional policy changes, Koin credits, or production rounds require a separately approved controlled test account. Do not create demo Koin or artificial production rounds to make the dashboard look active.

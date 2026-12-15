@@ -3765,6 +3765,11 @@ body.user-portal-active .biner-koin-result-card button{min-height:43px;margin:16
 .biner-admin-koin-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end}
 .biner-admin-koin-form label{min-width:0}
 .biner-admin-koin-form button{min-height:43px;border-radius:10px}
+.biner-admin-koin-slider-field{grid-column:1/-1;display:grid!important;grid-template-columns:1fr auto;align-items:center;gap:5px 12px;font-size:13px!important}
+.biner-admin-koin-slider-output{color:var(--blue);font-size:22px;font-weight:950;font-variant-numeric:tabular-nums}
+.biner-admin-koin-slider{grid-column:1/-1;width:100%;height:28px;margin:7px 0;padding:0;border:0;background:transparent;accent-color:var(--blue);cursor:pointer}
+.biner-admin-koin-slider:disabled{cursor:not-allowed;opacity:.4}
+.biner-admin-koin-slider-field:has(input:disabled){opacity:.6}
 .biner-admin-koin-rule{display:flex;flex-direction:column;gap:5px;margin:12px 0;padding:13px;border:1px solid rgba(32,185,129,.22);border-radius:12px;background:rgba(32,185,129,.06);font-size:12px;color:var(--muted)}
 .biner-admin-koin-rule b{color:#7ee5c1;font-size:10px;letter-spacing:.12em}
 .biner-admin-koin-provision-form{display:grid;grid-template-columns:minmax(100px,1fr);gap:5px;min-width:155px}
@@ -4616,7 +4621,8 @@ async function adminView(){
   const userPolicies=koinPolicies.perUser||[];
   const currentGlobal=koinOverview.globalPolicy||null;
   const latestGlobal=globalRows[0]||null;
-  const globalValue=latestGlobal&&latestGlobal.target_winrate_bp!=null?(Number(latestGlobal.target_winrate_bp)/100).toFixed(2):'';
+  const globalPolicyForControl=currentGlobal||latestGlobal;
+  const globalValue=currentGlobal&&currentGlobal.targetWinrate!=null?Number(currentGlobal.targetWinrate).toFixed(2):(latestGlobal&&latestGlobal.target_winrate_bp!=null?(Number(latestGlobal.target_winrate_bp)/100).toFixed(2):'50.00');
   const globalStatus=currentGlobal&&currentGlobal.active?'AKTIF':'BELUM DISETEL';
   const globalHistory=globalRows.map(function(row){
     const time=row.created_at?new Date(row.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}):'-';
@@ -4645,23 +4651,41 @@ async function adminView(){
   const navigation='<nav class="nx-admin-bottom" aria-label="Navigasi Admin">'+nav.map(function(item){return '<button type="button" data-admin-tab="'+item[0]+'" class="'+(active===item[0]?'active':'')+'"><b>'+item[1]+'</b>'+item[2]+'</button>';}).join('')+'</nav>';
   const panel=function(name,content){return '<section class="card span12" data-admin-panel="'+name+'"'+(active===name?'':' style="display:none"')+'>'+content+'</section>';};
   const dashboardStatus=currentGlobal&&currentGlobal.active?'WINRATE GLOBAL AKTIF':'WINRATE GLOBAL BELUM DISETEL';
-  const perUserOptions=verifiedMembers.map(function(user){return '<option value="'+esc(user.id)+'">'+esc(user.display_name||user.email||user.id)+'</option>';}).join('');
+  const currentIso=new Date().toISOString();
+  const userPolicyById=new Map();
+  userPolicies.filter(function(row){return !row.effective_at||row.effective_at<=currentIso;})
+    .sort(function(a,b){
+      const timeCompare=String(b.effective_at||'').localeCompare(String(a.effective_at||''));
+      return timeCompare||Number(b.version||0)-Number(a.version||0);
+    }).forEach(function(row){
+      const key=String(row.target_user_id||'');
+      if(key&&!userPolicyById.has(key))userPolicyById.set(key,row);
+    });
+  const perUserOptions=verifiedMembers.map(function(user){
+    const policy=userPolicyById.get(String(user.id));
+    const policyEffective=Boolean(policy&&Number(policy.is_enabled)===1&&(!policy.effective_at||policy.effective_at<=currentIso)&&(!policy.expires_at||policy.expires_at>currentIso));
+    const value=policyEffective&&policy.target_winrate_bp!=null?(Number(policy.target_winrate_bp)/100).toFixed(2):globalValue;
+    const source=policyEffective?'PER_USER':'GLOBAL';
+    const label=(user.display_name||user.email||user.id)+(policyEffective?' · Override aktif':' · Mengikuti Global');
+    return '<option value="'+esc(user.id)+'" data-winrate="'+esc(value)+'" data-scope="'+source+'">'+esc(label)+'</option>';
+  }).join('');
   const perUserSelect=verifiedMembers.length
-    ? '<select name="userId" required><option value="">Pilih Member terverifikasi</option>'+perUserOptions+'</select>'
-    : '<select name="userId" disabled><option>Belum ada Member aktif terverifikasi</option></select>';
+    ? '<select name="userId" data-admin-winrate-user-select required><option value="">Pilih Member terverifikasi</option>'+perUserOptions+'</select>'
+    : '<select name="userId" data-admin-winrate-user-select disabled><option value="">Belum ada Member aktif terverifikasi</option></select>';
+  const userSliderDisabled=verifiedMembers.length?'':' disabled';
   const winratePanel=
-    '<h2>Pengaturan Winrate</h2><p class="muted">Admin hanya menetapkan persentase Winrate. Global menjadi nilai dasar, sedangkan Per User menggantikan Global untuk Member terpilih.</p>'+
+    '<h2>Pengaturan Winrate</h2><p class="muted">Atur persentase dengan menggeser slider. Perubahan tersimpan otomatis saat slider dilepas. Global berlaku sebagai nilai dasar; Per User hanya menggantikan Global untuk Member terpilih.</p>'+
     '<div class="biner-admin-koin-rule"><b>PENGALI OTOMATIS SISTEM</b><span>Ketika MENANG, sistem mengacak multiplier total 1,85x–1,95x termasuk modal. Berlaku sama untuk UP dan DOWN. Pengali tidak memiliki input atau pengaturan Admin.</span></div>'+
     '<section class="biner-admin-koin-policy-card"><div class="row between"><h3>Winrate Global</h3><span class="pill">'+esc(globalStatus)+'</span></div>'+
-    '<p class="tiny">Versi saat ini: '+(currentGlobal?'v'+esc(currentGlobal.version)+' · '+esc(currentGlobal.targetWinrate)+'%':'belum tersedia')+'</p>'+
-    '<form id="admin-koin-global-form" class="biner-admin-koin-form"><label>Persentase Winrate Global (%)<input name="targetWinrate" type="number" min="0" max="100" step="0.01" required value="'+esc(globalValue)+'" placeholder="Masukkan keputusan Admin"></label><label>Alasan perubahan<input name="reason" type="text" minlength="5" maxlength="1000" required placeholder="Catatan perubahan policy"></label><button type="submit">Simpan Winrate Global</button></form></section>'+
-    '<section class="biner-admin-koin-policy-card"><h3>Winrate Per User</h3><p class="tiny">Override hanya tersedia untuk Member aktif dan terverifikasi. Jika tidak ada override aktif, Winrate Global digunakan.</p>'+
-    '<form id="admin-koin-user-form" class="biner-admin-koin-form"><label>Member'+perUserSelect+'</label><label>Persentase Winrate User (%)<input name="targetWinrate" type="number" min="0" max="100" step="0.01" required placeholder="Masukkan persentase"></label><label>Alasan perubahan<input name="reason" type="text" minlength="5" maxlength="1000" required placeholder="Catatan override"></label><button type="submit" '+(verifiedMembers.length?'':'disabled')+'>Simpan Override Per User</button></form></section>'+
+    '<p class="tiny">Versi saat ini: '+(globalPolicyForControl?'v'+esc(globalPolicyForControl.version)+' · '+esc(globalValue)+'%':'default awal 50.00%')+'</p>'+
+    '<form id="admin-koin-global-form" class="biner-admin-koin-form"><label class="biner-admin-koin-slider-field">Persentase Winrate Global <output class="biner-admin-koin-slider-output" data-admin-winrate-value="global">'+esc(globalValue)+'%</output><input class="biner-admin-koin-slider" name="targetWinrate" type="range" min="0" max="100" step="0.01" required value="'+esc(globalValue)+'" data-admin-winrate-slider="global" aria-label="Winrate Global"></label><input type="hidden" name="reason" value="Perubahan Winrate Global melalui slider Admin"><p class="tiny" data-admin-winrate-status="global">Geser ke kiri atau kanan. Nilai disimpan otomatis saat dilepas.</p></form></section>'+
+    '<section class="biner-admin-koin-policy-card"><h3>Winrate Per User</h3><p class="tiny">Pilih Member aktif dan terverifikasi, lalu geser slider. Tanpa override aktif, Member mengikuti Winrate Global.</p>'+
+    '<form id="admin-koin-user-form" class="biner-admin-koin-form"><label>Member'+perUserSelect+'</label><label class="biner-admin-koin-slider-field">Persentase Winrate User <output class="biner-admin-koin-slider-output" data-admin-winrate-value="user">'+esc(globalValue)+'%</output><input class="biner-admin-koin-slider" name="targetWinrate" type="range" min="0" max="100" step="0.01" required value="'+esc(globalValue)+'" data-admin-winrate-slider="user" aria-label="Winrate Per User"'+userSliderDisabled+'></label><input type="hidden" name="reason" value="Perubahan Winrate Per User melalui slider Admin"><p class="tiny" data-admin-winrate-status="user">'+(verifiedMembers.length?'Pilih Member untuk memuat nilai Winrate efektifnya.':'Belum ada Member aktif terverifikasi. Override Per User belum dapat diatur.')+'</p></form></section>'+
     '<h3>Riwayat Winrate Global</h3><div class="nx-admin-table-wrap"><table><thead><tr><th>Waktu</th><th>Winrate</th><th>Versi</th><th>Status</th><th>Alasan</th></tr></thead><tbody>'+globalHistory+'</tbody></table></div>'+
     '<h3>Riwayat Winrate Per User</h3><div class="nx-admin-table-wrap"><table><thead><tr><th>Member</th><th>Winrate</th><th>Versi</th><th>Status</th><th>Waktu</th></tr></thead><tbody>'+userPolicyRows+'</tbody></table></div>';
   return '<div class="nx-admin-console"><header class="nx-admin-toolbar"><div><small>BINER MEMBER v1.1</small><b>ADMIN CONTROL</b></div><button type="button" class="nx-admin-refresh" data-refresh aria-label="Muat ulang">↻</button></header>'+
     '<h1 class="title">Panel Admin</h1><p class="nx-admin-subtitle">Pengelolaan anggota, provisioning Koin, Winrate, dan audit.</p>'+
-    panel('dashboard','<div class="biner-admin-sim-overview"><header class="biner-admin-sim-head"><div><small>STATUS SISTEM</small><h2>BINER Koin Engine</h2><p>'+esc(dashboardStatus)+'</p></div><span class="biner-status-chip">'+(currentGlobal&&currentGlobal.active?'WINRATE AKTIF':'MENUNGGU ADMIN')+'</span></header><div class="biner-admin-sim-metrics"><article><small>Total anggota</small><strong>'+users.length+'</strong><em>Data akun</em></article><article><small>Anggota aktif</small><strong>'+activeUsers+'</strong><em>Status autentikasi</em></article><article><small>Akun Koin</small><strong>'+Number(koinOverview.accounts?.count||0)+'</strong><em>Provisioning tersimpan</em></article><article><small>Ronde selesai</small><strong>'+Number(koinOverview.rounds?.finished||0)+'</strong><em>Hasil settlement</em></article></div><div class="notice">Winrate awal belum ditetapkan karena menunggu keputusan Admin. Belum ada nilai Winrate dummy yang diterapkan. Audit policy: '+Number(koinOverview.policyAuditCount||0)+' catatan.</div><button type="button" data-admin-tab="users">Kelola Anggota</button> <button type="button" data-admin-tab="winrate" class="secondary">Atur Winrate</button></div>')+
+    panel('dashboard','<div class="biner-admin-sim-overview"><header class="biner-admin-sim-head"><div><small>STATUS SISTEM</small><h2>BINER Koin Engine</h2><p>'+esc(dashboardStatus)+'</p></div><span class="biner-status-chip">'+(currentGlobal&&currentGlobal.active?'WINRATE AKTIF':'MENUNGGU ADMIN')+'</span></header><div class="biner-admin-sim-metrics"><article><small>Total anggota</small><strong>'+users.length+'</strong><em>Data akun</em></article><article><small>Anggota aktif</small><strong>'+activeUsers+'</strong><em>Status autentikasi</em></article><article><small>Akun Koin</small><strong>'+Number(koinOverview.accounts?.count||0)+'</strong><em>Provisioning tersimpan</em></article><article><small>Ronde selesai</small><strong>'+Number(koinOverview.rounds?.finished||0)+'</strong><em>Hasil settlement</em></article></div><div class="notice">Default Winrate Global adalah 50.00%. Admin dapat mengubah persentasenya melalui slider; setiap perubahan policy tercatat di audit. Audit policy: '+Number(koinOverview.policyAuditCount||0)+' catatan.</div><button type="button" data-admin-tab="users">Kelola Anggota</button> <button type="button" data-admin-tab="winrate" class="secondary">Atur Winrate</button></div>')+
     panel('users','<div class="row between"><h2>Anggota BINER</h2><span class="pill">'+users.length+' akun</span></div><div class="nx-admin-table-wrap"><table><thead><tr><th>Anggota</th><th>Terdaftar</th><th>Status</th><th>Verifikasi</th><th>Aksi / Provisioning Koin</th></tr></thead><tbody>'+userRows+'</tbody></table></div>')+
     panel('winrate',winratePanel)+
     panel('audit-log','<h2>Audit Log</h2><div class="nx-admin-table-wrap"><table><thead><tr><th>Waktu</th><th>Pelaku</th><th>Aksi / Entitas</th></tr></thead><tbody>'+auditRows+'</tbody></table></div>')+
@@ -5158,6 +5182,35 @@ document.addEventListener('input',e=>{
  if(empty)empty.hidden=visible>0;
 });
 document.addEventListener('input',e=>{if(e.target.id==='exchange-amount'){state.exchangeAmount=e.target.value;const available=Number((state.wallet.find(w=>w.asset===(state.exchangeFrom||'IDR'))||{}).available||0);if(state.exchangeUseAll&&Number(e.target.value)!==available)state.exchangeUseAll=false;updateExchangePreview()}if(e.target.id==='transaction-search'){state.txSearch=e.target.value;const host=$('#tx-results');if(host)host.innerHTML=transactionHistoryRows()}if(e.target.id==='margin-input'){state.margin=e.target.value;const value=$('#trade-estimate');if(value)value.textContent=state.margin}if(e.target.id==='trade-quantity'){state.tradeQuantity=normalizeTradeDecimalInput(e.target.value);e.target.value=state.tradeQuantity;updateTradeOpenButton()}});
+document.addEventListener('input',e=>{
+ const slider=e.target.closest('[data-admin-winrate-slider]');
+ if(!slider)return;
+ const output=slider.closest('label')?.querySelector('[data-admin-winrate-value]');
+ if(output)output.textContent=Number(slider.value).toFixed(2)+'%';
+ const status=slider.form?.querySelector('[data-admin-winrate-status]');
+ if(status)status.textContent='Perubahan belum disimpan. Lepas slider untuk menerapkan.';
+});
+document.addEventListener('change',e=>{
+ const memberSelect=e.target.closest('[data-admin-winrate-user-select]');
+ if(memberSelect){
+  const option=memberSelect.selectedOptions&&memberSelect.selectedOptions[0];
+  const form=memberSelect.form;
+  const slider=form?.querySelector('[data-admin-winrate-slider="user"]');
+  const output=form?.querySelector('[data-admin-winrate-value="user"]');
+  const status=form?.querySelector('[data-admin-winrate-status="user"]');
+  if(option&&slider){
+   slider.value=option.dataset.winrate||'50.00';
+   if(output)output.textContent=Number(slider.value).toFixed(2)+'%';
+   if(status)status.textContent=option.dataset.scope==='PER_USER'?'Override aktif untuk Member ini. Geser slider untuk memperbarui.':'Member ini mengikuti Winrate Global.';
+  }
+  return;
+ }
+ const slider=e.target.closest('[data-admin-winrate-slider]');
+ if(slider){
+  const form=slider.form;
+  if(form&&!state.formSubmitBusy)form.requestSubmit();
+ }
+});
 async function pollUserNotifications(){if(!state.user||state.user.role!=='user'||state.portal!=='user')return;const previous=Number(state.notificationsUnread||0);try{const result=await api('/api/notifications');const previousIds=new Set((state.notifications||[]).map(item=>String(item.id)));const nextItems=Array.isArray(result.items)?result.items:[];const newItems=nextItems.filter(item=>!previousIds.has(String(item.id)));state.notifications=nextItems;state.notificationsUnread=Number(result.unreadCount||0);state.notificationsError='';const bell=$('#global-notification-slot'),panel=$('#global-notifications-root');if(bell)bell.innerHTML=notificationBell();if(panel)panel.innerHTML=notificationsPanel();if(state.page==='messages'&&newItems.length){const messageApp=$('#app');if(messageApp)messageApp.innerHTML=messagesView();}if(newItems.length){const message=newItems.length===1?String(newItems[0].title||'Notifikasi baru')+': '+String(newItems[0].body||'Ada aktivitas baru pada akun Anda.'):newItems.length+' notifikasi transaksi/trading baru.';toast(message);}else if(state.notificationsUnread>previous){toast('Ada notifikasi transaksi yang belum dibaca.');}}catch(error){state.notificationsError=error.message||'Notifikasi belum dapat dimuat.';}}document.addEventListener('submit',async e=>{const f=e.target;if(!f.id.endsWith('-form'))return;e.preventDefault();if(f.id==='admin-mou-form')return;if(state.formSubmitBusy)return;state.formSubmitBusy=true;const submitButton=e.submitter||f.querySelector('button[type="submit"],button:not([type])');if(submitButton)submitButton.disabled=true;const data=Object.fromEntries(new FormData(f).entries());const needsIdem=f.id==='withdraw-form'||f.id==='exchange-form'||f.id==='admin-adjust-form'||f.id.startsWith('admin-trade-settle-')||f.id==='admin-koin-global-form'||f.id==='admin-koin-user-form'||f.id.startsWith('admin-koin-provision-');const idemKey=needsIdem?idemFor(f.id,data):null;const idemOpt=needsIdem?{idem:true,idemKey:idemKey}:{};try{if(f.id==='control-form'){
   const endpoint=state.portal==='admin'?'/api/admin/login':'/api/owner/login';
   const res=await api(endpoint,{method:'POST',body:data});
