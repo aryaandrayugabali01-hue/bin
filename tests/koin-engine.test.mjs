@@ -213,7 +213,8 @@ test('Admin and database contracts expose only Global/Per User Winrate controls'
   assert.match(contractMigration,/KOIN_GLOBAL_POLICY_WINRATE_ONLY/);
   assert.match(contractMigration,/KOIN_PER_USER_POLICY_WINRATE_ONLY/);
   assert.doesNotMatch(engine,/BATCH_QUOTA|computeBatchQuota|allocateBatchOutcome/);
-  assert.doesNotMatch(engine,/payoutFactor|MIN_PAYOUT_FACTOR|MAX_PAYOUT_FACTOR/);
+  assert.match(engine,/unsupportedFields = \['payout','payoutMultiplier','payoutFactor'/);
+  assert.doesNotMatch(engine,/MIN_PAYOUT_FACTOR|MAX_PAYOUT_FACTOR|randomPayoutFactor/);
 });
 
 test('Koin migration enforces payout math, snapshots, manual provisioning and immutable ledger', () => {
