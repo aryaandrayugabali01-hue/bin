@@ -105,7 +105,7 @@ test('Winning payout multiplier uses the approved inclusive 0.85–0.95 range', 
     assert.ok(factor >= 85 && factor <= 95);
   }
   assert.match(payoutRangeMigration, /payout_factor_bp[\s\S]*?BETWEEN 85 AND 95/);
-  assert.match(payoutRangeMigration, /INSERT INTO koin_rounds_rebuilt[\\s\\S]*?FROM koin_rounds/);
+  assert.match(payoutRangeMigration, /INSERT INTO koin_rounds_rebuilt[\s\S]*?FROM koin_rounds/);
   assert.match(payoutRangeMigration, /DROP TABLE koin_rounds/);
   for (const object of ['idx_koin_rounds_batch_position','idx_koin_rounds_due','idx_koin_rounds_user_outcome_created','idx_koin_rounds_user_status_created',
     'koin_round_validate_stake_bounds','koin_round_validate_reservation','koin_round_reserve_stake','koin_round_validate_settlement','koin_round_apply_settlement']) {
