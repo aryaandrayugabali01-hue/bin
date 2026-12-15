@@ -123,10 +123,11 @@ class FakeD1 {
       return {meta:{changes:this.users.some(row=>row.id===id)?1:0}};
     }
     if (sql.includes('INSERT INTO owner_guard')) {
-      const [singletonId,ownerId] = args;
-      const owner = this.users.find(row=>row.id===ownerId&&row.role==='owner'&&row.status==='ACTIVE');
-      const changes = !this.ownerGuard.length && owner && this.users.filter(row=>row.role==='owner').length===1;
-      if (changes) this.ownerGuard.push({ singleton_id: singletonId, owner_user_id: ownerId });
+      const [ownerId, guardedUserId] = args;
+      const guardedOwner = this.users.find(row => row.id === guardedUserId && row.role === 'owner' && row.status === 'ACTIVE');
+      const changes = !this.ownerGuard.some(row => row.singleton_id === 1) &&
+        guardedOwner && this.users.filter(row => row.role === 'owner').length === 1;
+      if (changes) this.ownerGuard.push({ singleton_id: 1, owner_user_id: ownerId });
       return { meta: { changes: changes ? 1 : 0 } };
     }
     if (sql.includes('INSERT INTO sessions')) {
@@ -179,11 +180,13 @@ class FakeD1 {
           lastChanges = 1;
         } else lastChanges = 0;
       } else if (sql.startsWith('INSERT INTO owner_guard')) {
-        const [singletonId,ownerId] = args;
-        const owner=this.users.find(row=>row.id===ownerId&&row.role==='owner'&&row.status==='ACTIVE');
-        if(owner&&!this.ownerGuard.some(row=>row.singleton_id===singletonId)&&this.users.filter(row=>row.role==='owner').length===1){
-          this.ownerGuard.push({singleton_id:singletonId,owner_user_id:ownerId});lastChanges=1;
-        }else lastChanges=0;
+        const [ownerId, guardedUserId] = args;
+        const guardedOwner = this.users.find(row => row.id === guardedUserId && row.role === 'owner' && row.status === 'ACTIVE');
+        if (guardedOwner && !this.ownerGuard.some(row => row.singleton_id === 1) &&
+            this.users.filter(row => row.role === 'owner').length === 1) {
+          this.ownerGuard.push({ singleton_id: 1, owner_user_id: ownerId });
+          lastChanges = 1;
+        } else lastChanges = 0;
       } else if (sql.startsWith('UPDATE users SET role=\'owner\'')) {
         const [userId] = args;
         const owner=this.users.find(row=>row.id===userId&&row.role==='user'&&row.status==='ACTIVE');
