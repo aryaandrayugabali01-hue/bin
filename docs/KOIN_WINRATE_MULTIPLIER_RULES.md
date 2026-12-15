@@ -2,8 +2,9 @@
 
 ## Batas konfigurasi Admin
 Admin hanya dapat membuat policy persentase Winrate:
-- `GLOBAL`: nilai dasar untuk semua anggota.
-- `PER_USER`: override untuk satu anggota terverifikasi; jika aktif dan efektif, mengalahkan Global.
+- `GLOBAL`: nilai awal **50.00%**, menjadi nilai dasar untuk semua anggota.
+- `PER_USER`: override untuk satu anggota aktif dan terverifikasi; jika aktif dan efektif, mengalahkan Global.
+- Panel Admin mengatur kedua persentase melalui slider 0.00%–100.00%, langkah 0.01%; perubahan disimpan otomatis saat slider dilepas.
 - Tidak ada field konfigurasi payout, multiplier, distribusi hasil, atau ukuran batch pada API policy Admin.
 
 Permintaan policy yang menyertakan `payout`, `payoutMultiplier`, `payoutFactor`, `distributionMode`, `mode`, atau `batchSize` ditolak dengan `UNSUPPORTED_POLICY_FIELD`. Mesin memilih mekanisme distribusi internalnya sendiri.
@@ -33,3 +34,6 @@ Spesifikasi teknis terperinci, struktur snapshot, kolom profit/multiplier, trigg
 ## Pemisahan dari modul leverage lama
 
 Nama `tradeMultiplier`, `.nx-trade-multipliers`, dan label leverage 5X–160X berasal dari modul Long/Short lama. Itu adalah pengali margin posisi lama, bukan pengali hasil MENANG Koin. Route legacy dinonaktifkan dan istilah tersebut tidak dipakai oleh engine ronde UP/DOWN. Perubahan Koin harus menggunakan `payoutMultiplier` hasil settlement dan batas 1.85x–1.95x termasuk modal.
+
+
+Keputusan default Global 50.00% dan perilaku slider dicatat pada [addendum 15 Desember 2026](KOIN_GLOBAL_WINRATE_DEFAULT_2026-12-15.md).
