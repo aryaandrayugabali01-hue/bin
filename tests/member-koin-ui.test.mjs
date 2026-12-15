@@ -92,7 +92,8 @@ test('UP and DOWN open an accessible server-backed confirmation sheet', () => {
 test('Arena stage selector is local-only and preview does not submit a round', () => {
   const modal=blockBetween(ui,'function memberKoinModalHtml(kind){','function memberKoinConfirmHtml(direction){');
   assert.match(modal,/data-koin-asset-search/);
-  assert.match(modal,/XAUUSD\.vxc/);
+  for (const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD']) assert.ok(modal.includes(symbol));
+  for (const legacy of ['XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURCAD.vxc','XAGUSD.vxc']) assert.equal(modal.includes(legacy),false);
   assert.match(modal,/Market Reference/);
   assert.doesNotMatch(modal,/api\s*\(/);
   assert.match(ui,/if\(kind==='preview'\)return memberKoinConfirmHtml/);
