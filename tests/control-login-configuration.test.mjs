@@ -46,7 +46,6 @@ async function invokeControlLogin({ role = 'admin', env = {}, body, managed = nu
     constantTimeEqual: (left, right) => left === right,
     digest: async () => 'managed-admin-fingerprint',
     verifyPassword: async () => passwordValid,
-    rateLimitAuth: async (_env, _key, success) => rateLimitCalls.push(success),
     ensureControlUser: async (_env, _role, username) => ({
       id: 'control-1', email: username, display_name: username, role, status: 'ACTIVE'
     }),
@@ -76,7 +75,7 @@ test('missing Admin credentials return a configuration error without consuming l
 });
 
 test('configured Admin credentials with a wrong password remain an authentication failure', async () => {
-  const { result, rateLimitCalls } = await invokeControlLogin({
+  const { result, rateLimitWrites } = await invokeControlLogin({
     env: { ADMIN_USERNAME: 'bineradmin', ADMIN_PASSWORD: 'correct-secret' },
     body: { username: 'bineradmin', password: 'wrong-secret' }
   });
@@ -87,7 +86,7 @@ test('configured Admin credentials with a wrong password remain an authenticatio
 });
 
 test('an active managed Admin can still log in without bootstrap secrets', async () => {
-  const { result, rateLimitCalls } = await invokeControlLogin({
+  const { result, rateLimitWrites } = await invokeControlLogin({
     body: { username: 'opsadmin', password: 'managed-password' },
     managed: {
       id: 'admin-1',

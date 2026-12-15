@@ -126,11 +126,8 @@ class FakeD1 {
       const [singletonId,ownerId] = args;
       const owner = this.users.find(row=>row.id===ownerId&&row.role==='owner'&&row.status==='ACTIVE');
       const changes = !this.ownerGuard.length && owner && this.users.filter(row=>row.role==='owner').length===1;
-      if(changes)this.ownerGuard.push({singleton_id:singletonId,owner_user_id:ownerId});
-      } else if (sql.startsWith('DELETE FROM auth_attempts WHERE key=?')) {
-        this.authAttempts.delete(args[0]);
-        lastChanges = 1;
-      return {meta:{changes:changes?1:0}};
+      if (changes) this.ownerGuard.push({ singleton_id: singletonId, owner_user_id: ownerId });
+      return { meta: { changes: changes ? 1 : 0 } };
     }
     if (sql.includes('INSERT INTO sessions')) {
       const [token_hash, user_id, expires_at] = args;
@@ -167,7 +164,10 @@ class FakeD1 {
     let lastChanges = 0;
     for (const statement of statements) {
       const { sql, args } = statement;
-      if (sql.startsWith('UPDATE invite_codes')) {
+      if (sql.startsWith('DELETE FROM auth_attempts WHERE key=?')) {
+        this.authAttempts.delete(args[0]);
+        lastChanges = 1;
+      } else if (sql.startsWith('UPDATE invite_codes')) {
         const issued = this.invites.find(row => row.code_hash === args[1]);
         if (issued && issued.is_active === 1) { issued.use_count += 1; issued.last_used_at = args[0]; lastChanges = 1; }
         else if (!issued && [INVITE_HASH, SECOND_INVITE_HASH].includes(args[1])) { this.inviteUses += 1; lastChanges = 1; }
