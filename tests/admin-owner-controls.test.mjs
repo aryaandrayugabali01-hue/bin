@@ -34,10 +34,11 @@ test('audit and role-specific logout remain active',()=>{
  for(const marker of ['auditRequestContext','CF-Connecting-IP','city:cf.city','region:cf.region','country:cf.country','USER_LOGOUT','ADMIN_LOGOUT','OWNER_LOGOUT'])assert.ok(worker.includes(marker));
  assert.ok(worker.includes("path==='/api/admin/audit'")); assert.ok(worker.includes("path === '/api/owner/audit'"));
 });
-test('real execution is disabled and Admin Winrate is explicitly non-operational',()=>{
+test('real market execution remains disabled and Admin can configure only Global/Per User Winrate',()=>{
  assert.ok(worker.includes('realExecution: false')); assert.ok(worker.includes('KOIN_PREVIEW'));
- const admin=ui.slice(ui.indexOf('async function adminView(){'),ui.indexOf('function mouDocumentHtml('));
- for(const marker of ["panel('winrate',",'Winrate Global','Winrate Per User','BELUM AKTIF','disabled'])assert.ok(admin.includes(marker));
+ const admin=ui.slice(ui.indexOf('async function adminView(){'),ui.indexOf('async function ownerView(){'));
+ for(const marker of ["panel('winrate',",'Winrate Global','Winrate Per User','admin-koin-global-form','admin-koin-user-form','admin-koin-provision-form','admin-koin-pause-form','Pengali hasil MENANG: 1,85x–1,95x'])assert.ok(admin.includes(marker));
+ assert.doesNotMatch(admin,/Payout Global|admin-koin-payout-form|name="payoutMultiplier"/i);
  assert.equal(ui.includes('function adminStage1Panels(){'),false);
 });
 test('Owner console shows operational audit history and no deprecated finance API calls',()=>{

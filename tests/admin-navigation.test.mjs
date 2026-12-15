@@ -2,12 +2,13 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { APP_HTML } from '../src/ui.js';
 
-test('Admin console exposes only Member, Winrate status and audit sections',()=>{
+test('Admin console exposes Member/Koin, Global and Per User Winrate, pause controls and audit',()=>{
  const admin=APP_HTML.slice(APP_HTML.indexOf('async function adminView(){'),APP_HTML.indexOf('async function ownerView(){'));
  for(const marker of ["nav=[['dashboard','⌂','Ringkasan'],['users','♙','Anggota'],['winrate','％','Winrate'],['audit-log','▤','Audit']]","panel('dashboard',","panel('users',","panel('winrate',","panel('audit-log',"])assert.ok(admin.includes(marker),'missing Admin section '+marker);
- assert.ok(admin.includes("api('/api/admin/users')"));
- assert.ok(admin.includes("api('/api/admin/audit')"));
- assert.ok(admin.includes('BELUM AKTIF'));
+ for(const marker of ["api('/api/admin/users')","api('/api/admin/audit')","api('/api/admin/koin/overview')","api('/api/admin/koin/policies')","api('/api/admin/koin/accounts')","api('/api/admin/koin/audit?limit=30')","admin-koin-global-form","admin-koin-user-form","admin-koin-provision-form","admin-koin-pause-form"])assert.ok(admin.includes(marker),'missing Admin Koin control '+marker);
+ assert.match(admin,/Pengali hasil MENANG: 1,85x–1,95x/);
+ assert.match(admin,/bukan pengaturan Admin/);
+ assert.doesNotMatch(admin,/Payout Global|admin-koin-payout-form|name="payoutMultiplier"/i);
  assert.doesNotMatch(admin,/api\('\/api\/admin\/(overview|deposits|withdrawals|positions|trades|accounts)/);
 });
 

@@ -5,7 +5,7 @@ BINER is a mobile-first, closed-loop Koin game platform built on the existing Cl
 ## Product and release status
 
 **Product target:** BINER Member v1.1  
-**Execution status:** Gate 0 is NOT GO until the Koin ledger, reservation/recovery, round outcome engine, and Admin Winrate persistence pass their invariants and regression tests.
+**Execution status:** Koin backend and Admin Winrate controls are implemented in the active development branch; Gate 0 remains NOT GO until the new multiplier migration, regression suite, production read-only audit, and acceptance checks are verified. Production has no active Global Winrate policy and no provisioned Koin accounts yet.
 
 The legacy wallet, deposit/withdrawal, exchange, Dipay, Long/Short trading, Admin settlement, and MOU features have been retired from the active runtime and deployed to the existing Worker. Release evidence, route coverage, preserved data, and remaining physical-cleanup limits are recorded in [Legacy Feature Retirement](docs/LEGACY_FEATURE_RETIREMENT.md).
 
@@ -15,8 +15,11 @@ The legacy wallet, deposit/withdrawal, exchange, Dipay, Long/Short trading, Admi
 - Koin credit is intended to come from manual Admin provisioning only. Member self-service top-up and payment checkout are disabled.
 - Koin balance/game precision is **0.00**.
 - Each round uses one of the approved durations: 15, 30, 45, 60, or 300 seconds.
-- Each round has a minimum of 100 and maximum of 50,000 Koin.
-- Admin Winrate has a Global default and a Per User override. Neither is operational until persisted policy, round snapshots, and the outcome engine are implemented and tested.
+- Each round has a minimum of 100 and maximum of 100,000 Koin.
+- Admin configures only **Winrate Global** and **Winrate Per User**. Per User is an override; otherwise the user follows Global. The initial Global percentage must be explicitly selected by Admin and must never be populated from mockup/dummy values.
+- Round outcomes are selected server-side from the effective Winrate and do not depend on UP or DOWN direction. Market movement is not used as the settlement authority.
+- After a MENANG result, the system randomly selects one integer total-return multiplier from **1.85x through 1.95x inclusive**. This includes the original stake; the net profit portion is 0.85x–0.95x of stake. The same rule applies to UP and DOWN.
+- Multiplier/payout, distribution mode, and batch size are **not Admin settings**. The system controls the multiplier automatically. See [Winrate and Multiplier Contract](docs/BINER_WINRATE_MULTIPLIER_CONTRACT.md).
 - Asset reference price conversion is backend-only: 1 Koin = Rp100, using `ceil(asset_price_idr / 100)`. It is separate from Member balance precision and must not become a frontend setting.
 
 See the reference package manifest and execution checkpoint for the exact active authority and implementation state.
@@ -27,7 +30,7 @@ The source applies an unconditional legacy API retirement gate. Retired wallet, 
 
 Preserved areas include authentication and sessions, profile, notifications, public landing/privacy/terms pages, Admin Member management and audit, and Owner Admin/system/audit controls.
 
-**Important:** Koin, round, reservation, recovery, ledger-backed manual credit, and persisted Admin Winrate backends must not be represented as active merely because a UI or config field exists.
+**Important:** production activation remains blocked until an authorized Admin records the actual Global Winrate and the remaining acceptance checks pass. UI presence and a configuration label are not acceptance evidence.
 
 ## Stack and repository layout
 
