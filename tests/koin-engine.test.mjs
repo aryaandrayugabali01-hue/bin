@@ -177,20 +177,20 @@ test('Global Winrate is the fallback and a verified Per User policy overrides it
 });
 
 test('Duplicate round requests are idempotent per Member and reject changed payloads',()=>{
-  assert.match(engine,/SELECT \\* FROM koin_rounds WHERE user_id=\\? AND idempotency_key=\\?/);
-  assert.match(engine,/const findExisting = \\(\\) =>/);
-  assert.match(engine,/const existingReply = async \\(row\\) =>/);
-  assert.match(engine,/IDEMPOTENCY_KEY_REUSED/);
-  assert.match(engine,/String\\(error\\)\\.toUpperCase\\(\\)\\.includes\\('UNIQUE'\\)/);
-  assert.match(migration,/UNIQUE\\(user_id, idempotency_key\\)/);
+  assert.ok(engine.includes('SELECT * FROM koin_rounds WHERE user_id=? AND idempotency_key=?'));
+  assert.ok(engine.includes('const findExisting = () =>'));
+  assert.ok(engine.includes('const existingReply = async (row) =>'));
+  assert.ok(engine.includes('IDEMPOTENCY_KEY_REUSED'));
+  assert.ok(engine.includes("String(error).toUpperCase().includes('UNIQUE')"));
+  assert.ok(migration.includes('UNIQUE(user_id, idempotency_key)'));
 });
 
 test('Admin provisioning replay returns the original operation and never credits twice',()=>{
-  assert.match(engine,/SELECT \\* FROM koin_admin_operations WHERE actor_user_id=\\? AND idempotency_key=\\?/);
-  assert.match(engine,/const replayProvision = async operation =>/);
-  assert.match(engine,/IDEMPOTENCY_KEY_REUSED/);
-  assert.match(engine,/koin_admin_operation_apply/);
-  assert.match(migration,/UNIQUE\\(actor_user_id, idempotency_key\\)/);
+  assert.ok(engine.includes('SELECT * FROM koin_admin_operations WHERE actor_user_id=? AND idempotency_key=?'));
+  assert.ok(engine.includes('const replayProvision = async operation =>'));
+  assert.ok(engine.includes('IDEMPOTENCY_KEY_REUSED'));
+  assert.ok(migration.includes('koin_admin_operation_apply'));
+  assert.ok(migration.includes('UNIQUE(actor_user_id, idempotency_key)'));
 });
 
 test('Member round detail lookup is isolated by authenticated user ownership', async () => {
