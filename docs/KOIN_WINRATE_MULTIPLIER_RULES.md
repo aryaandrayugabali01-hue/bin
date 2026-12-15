@@ -28,3 +28,8 @@ Winrate menentukan probabilitas outcome MENANG/KALAH saat ronde dibuat. Multipli
 ## Kontrak implementasi dan acceptance
 
 Spesifikasi teknis terperinci, struktur snapshot, kolom profit/multiplier, trigger database, perlindungan retry/idempotency, dan persyaratan acceptance produksi mengikuti [KOIN_WINRATE_MULTIPLIER_CONTRACT.md](KOIN_WINRATE_MULTIPLIER_CONTRACT.md). Dokumen teknis ini melengkapi aturan produk di halaman ini, bukan membuat kontrol payout baru untuk Admin.
+
+
+## Pemisahan dari modul leverage lama
+
+Nama `tradeMultiplier`, `.nx-trade-multipliers`, dan label leverage 5X–160X berasal dari modul Long/Short lama. Itu adalah pengali margin posisi lama, bukan pengali hasil MENANG Koin. Route legacy dinonaktifkan dan istilah tersebut tidak dipakai oleh engine ronde UP/DOWN. Perubahan Koin harus menggunakan `payoutMultiplier` hasil settlement dan batas 1.85x–1.95x termasuk modal.
