@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
-import { computeBatchQuota, formatKoin, parseKoinCents, secureRandomInt, toBasisPoints } from '../src/koin-engine.js';
+import { computeBatchQuota, formatKoin, parseKoinCents, secureRandomInt, toBasisPoints, validateRoundInput, MIN_ROUND_STAKE_CENTS, MAX_ROUND_STAKE_CENTS } from '../src/koin-engine.js';
 
 const migration = await readFile(new URL('../migrations/0023_koin_engine.sql', import.meta.url), 'utf8');
 const engine = await readFile(new URL('../src/koin-engine.js', import.meta.url), 'utf8');
 const legacyRetirement = await readFile(new URL('../migrations/0024_remove_legacy_trading_contracts.sql', import.meta.url), 'utf8');
+const stakeLimitsMigration = await readFile(new URL('../migrations/0026_koin_round_stake_limits.sql', import.meta.url), 'utf8');
 
 test('Koin decimal parsing uses cents and ROUND_UP on positive values', () => {
   const cases = [['0.001',1],['1.231',124],['1.230',123],['9.999',1000],['250.00',25000],['0.01',1]];
@@ -14,6 +15,20 @@ test('Koin decimal parsing uses cents and ROUND_UP on positive values', () => {
   assert.equal(formatKoin(-1),'-0.01');
   assert.equal(formatKoin(-10),'-0.10');
   assert.equal(formatKoin(1001),'10.01');
+});
+
+test('Round stake limits are enforced after two-decimal ROUND_UP normalization', () => {
+  assert.equal(MIN_ROUND_STAKE_CENTS, 10000);
+  assert.equal(MAX_ROUND_STAKE_CENTS, 10000000);
+  const base = { symbol: 'XAUUSD.vxc', direction: 'NAIK', durationSeconds: 15 };
+  assert.equal(validateRoundInput({ ...base, stake: '100' }).stakeCents, 10000);
+  assert.equal(validateRoundInput({ ...base, stake: '100000' }).stakeCents, 10000000);
+  assert.equal(validateRoundInput({ ...base, stake: '99.999' }).stakeCents, 10000);
+  assert.throws(() => validateRoundInput({ ...base, stake: '99.99' }), error => error.code === 'KOIN_STAKE_OUT_OF_RANGE');
+  assert.throws(() => validateRoundInput({ ...base, stake: '100000.01' }), error => error.code === 'KOIN_STAKE_OUT_OF_RANGE');
+  assert.match(stakeLimitsMigration, /koin_round_validate_stake_bounds/);
+  assert.match(stakeLimitsMigration, /NEW\.stake_cents < 10000/);
+  assert.match(stakeLimitsMigration, /NEW\.stake_cents > 10000000/);
 });
 
 test('Winrate accepts 0–100% in basis points and rejects out-of-range values', () => {

@@ -4,7 +4,7 @@ import { getLiveMarketSnapshot } from './market-data.js';
 import { STATIC_ASSETS_CORE } from './static-assets-core.js';
 import { STATIC_ASSETS_EXTRA } from './static-assets-extra.js';
 import { STATIC_ASSETS_BRAND } from './static-assets-brand.js';
-import { handleKoinRequest } from './koin-engine.js';
+import { handleKoinRequest, settleDueRounds } from './koin-engine.js';
 
 const INVITE_CODE_WHITELIST = Object.freeze(['ibiner', 'binerlive']);
 const SESSION_SECONDS = 60 * 60 * 24 * 7;
@@ -732,6 +732,11 @@ if (path === '/api/auth/logout' && method === 'POST') {
 }
 
 export default {
+  async scheduled(_controller, env, ctx) {
+    ctx.waitUntil(settleDueRounds(env).catch(error => {
+      console.error('BINER Koin scheduled recovery failure', error?.stack || error);
+    }));
+  },
   async fetch(request, env, ctx) {
     try {
       const url = new URL(request.url);
