@@ -1,72 +1,73 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 
-const snapshotPath = process.env.BINER_RESTORED_D1_SQL;
-assert.ok(snapshotPath, 'BINER_RESTORED_D1_SQL must point to the restored local D1 export');
+const sourcePath = process.env.BINER_PRODUCTION_D1_SQL;
+const restoredPath = process.env.BINER_RESTORED_D1_SQL;
+assert.ok(sourcePath, 'BINER_PRODUCTION_D1_SQL must point to the production export');
+assert.ok(restoredPath, 'BINER_RESTORED_D1_SQL must point to the isolated local export');
 
-const db = new DatabaseSync(':memory:');
+const quote = value => '"' + String(value).replaceAll('"', '""') + '"';
+const normalize = value => value instanceof Uint8Array
+  ? 'blob:' + Buffer.from(value).toString('base64')
+  : typeof value === 'bigint' ? 'bigint:' + value.toString() : value;
+
+function inspect(path) {
+  const db = new DatabaseSync(':memory:');
+  db.exec(readFileSync(path, 'utf8'));
+  db.exec('PRAGMA foreign_keys=ON');
+  assert.equal(db.prepare('PRAGMA integrity_check').get()?.integrity_check, 'ok');
+  assert.equal(db.prepare('PRAGMA foreign_key_check').all().length, 0);
+
+  const tables = db.prepare(`
+    SELECT name FROM sqlite_master
+    WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%'
+    ORDER BY name
+  `).all().map(row => row.name);
+  const schema = db.prepare(`
+    SELECT type,name,tbl_name,COALESCE(sql,'') AS sql
+    FROM sqlite_master
+    WHERE name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%'
+    ORDER BY type,name
+  `).all();
+  const contents = [];
+  let rowsTotal = 0;
+  for (const table of tables) {
+    const columns = db.prepare('PRAGMA table_info(' + quote(table) + ')').all().map(row => row.name);
+    const rows = db.prepare('SELECT * FROM ' + quote(table)).all();
+    const normalized = rows.map(row => columns.map(column => normalize(row[column])));
+    normalized.sort((a,b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
+    contents.push({
+      table,
+      count: rows.length,
+      sha256: createHash('sha256').update(JSON.stringify(normalized)).digest('hex')
+    });
+    rowsTotal += rows.length;
+  }
+  for (const required of [
+    'users','d1_migrations','owner_guard','wallets','koin_accounts',
+    'koin_admin_operations','koin_ledger','koin_policy_versions',
+    'koin_policy_control','koin_policy_audit','koin_policy_batches','koin_rounds'
+  ]) assert.ok(tables.includes(required), 'Missing required table: ' + required);
+  return { db, tables, schema, contents, rowsTotal };
+}
+
+const source = inspect(sourcePath);
+const restored = inspect(restoredPath);
 try {
-  db.exec(readFileSync(snapshotPath, 'utf8'));
-  db.exec('PRAGMA foreign_keys = ON');
-
-  const integrity = db.prepare('PRAGMA integrity_check').get()?.integrity_check;
-  assert.equal(integrity, 'ok', 'restored snapshot must pass SQLite integrity_check');
-  const foreignKeyViolations = db.prepare('PRAGMA foreign_key_check').all();
-  assert.equal(foreignKeyViolations.length, 0, 'restored snapshot must pass foreign_key_check');
-
-  const tables = new Set(db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map(row => row.name));
-  for (const table of [
-    'users','d1_migrations','koin_accounts','koin_admin_operations','koin_ledger',
-    'koin_policy_versions','koin_policy_control','koin_policy_audit','koin_policy_batches','koin_rounds'
-  ]) assert.ok(tables.has(table), 'restored D1 is missing required table: ' + table);
-
-  const migrations = db.prepare('SELECT id,name FROM d1_migrations ORDER BY id').all();
-  assert.ok(migrations.length >= 30, 'restored local database must include migrations through 0030');
-  assert.equal(migrations.at(-1)?.name, '0030_koin_canonical_market_reference_symbols.sql',
-    'current main migration 0030 must be applied to restored local clone');
-
-  const userCount = Number(db.prepare('SELECT COUNT(*) AS count FROM users').get().count);
-  assert.ok(userCount > 0, 'production snapshot must preserve user records');
-
-  const globalPolicies = db.prepare("SELECT id,target_winrate_bp,is_enabled FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL ORDER BY version DESC").all();
-  assert.ok(globalPolicies.length > 0, 'Global Winrate must exist after current migrations are applied');
-  const activeGlobal = db.prepare(`SELECT COUNT(*) AS count FROM koin_policy_versions
-    WHERE scope='GLOBAL' AND target_user_id IS NULL AND is_enabled=1
-      AND effective_at<=strftime('%Y-%m-%dT%H:%M:%fZ','now')
-      AND (expires_at IS NULL OR expires_at>strftime('%Y-%m-%dT%H:%M:%fZ','now'))`).get();
-  assert.ok(Number(activeGlobal.count) > 0, 'restored local D1 must have an effective enabled Global Winrate policy');
-
-  const seededDefault = globalPolicies.find(row => row.id === 'global-winrate-default-50-20261215');
-  if (seededDefault) {
-    assert.equal(Number(seededDefault.target_winrate_bp), 5000, 'initial Global Winrate seed must be 50.00%');
-    assert.equal(Number(seededDefault.is_enabled), 1, 'initial Global Winrate seed must be enabled');
-    const audit = db.prepare("SELECT COUNT(*) AS count FROM koin_policy_audit WHERE request_id='system-default-global-winrate-50-20261215' AND event_type='POLICY_ENABLED'").get();
-    assert.equal(Number(audit.count), 1, 'default Global Winrate seed must have one immutable audit event');
-  }
-
-  const roundSchema = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='koin_rounds'").get()?.sql || '';
-  for (const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD']) {
-    assert.ok(roundSchema.includes(symbol), 'canonical Koin symbol missing from restored schema: ' + symbol);
-  }
-
-  const activeAdminCount = Number(db.prepare("SELECT COUNT(*) AS count FROM users WHERE role='admin' AND status='ACTIVE'").get().count);
-  const koinAccountCount = Number(db.prepare('SELECT COUNT(*) AS count FROM koin_accounts').get().count);
-  const ledgerCount = Number(db.prepare('SELECT COUNT(*) AS count FROM koin_ledger').get().count);
-  const roundCount = Number(db.prepare('SELECT COUNT(*) AS count FROM koin_rounds').get().count);
-
-  console.log('BACKUP_RESTORE_VERIFIED: PASS');
-  console.log('RESTORED_LOCAL_MIGRATION_HISTORY: PASS');
-  console.log('RESTORED_LOCAL_INTEGRITY_CHECK: PASS');
-  console.log('RESTORED_LOCAL_FOREIGN_KEYS: PASS');
-  console.log('CANONICAL_KOIN_SYMBOL_SCHEMA: PASS');
-  console.log('GLOBAL_POLICY_AFTER_MIGRATION: ' + (seededDefault ? 'SEEDED_50_PERCENT' : 'EXISTING_POLICY_PRESERVED'));
-  console.log('USER_COUNT_PRESENT: ' + userCount);
-  console.log('ACTIVE_ADMIN_COUNT: ' + activeAdminCount);
-  console.log('KOIN_ACCOUNT_ROWS: ' + koinAccountCount);
-  console.log('KOIN_LEDGER_ROWS: ' + ledgerCount);
-  console.log('KOIN_ROUND_ROWS: ' + roundCount);
-  console.log('NOTE: production D1 was exported read-only; restore and migrations ran only on isolated local D1.');
+  assert.deepEqual(restored.tables, source.tables, 'restored table inventory differs');
+  assert.deepEqual(restored.schema, source.schema, 'restored schema differs');
+  assert.deepEqual(restored.contents, source.contents, 'restored table content hashes differ');
+  assert.equal(restored.rowsTotal, source.rowsTotal, 'restored row total differs');
+  console.log('PRODUCTION_EXPORT_READ_ONLY: PASS');
+  console.log('RESTORE_TARGET_ISOLATED_LOCAL_D1: PASS');
+  console.log('INTEGRITY_AND_FOREIGN_KEYS: PASS');
+  console.log('SCHEMA_AND_TABLE_CONTENT_HASHES: PASS');
+  console.log('TABLES_VERIFIED: ' + source.tables.length);
+  console.log('ROWS_VERIFIED: ' + source.rowsTotal);
+  console.log('No production DML, DDL, migration, provisioning or deployment was performed.');
 } finally {
-  db.close();
+  source.db.close();
+  restored.db.close();
 }
