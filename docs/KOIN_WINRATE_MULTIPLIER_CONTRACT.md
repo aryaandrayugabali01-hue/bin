@@ -14,7 +14,7 @@ The value is a percentage from 0.00% through 100.00%, stored internally as integ
 
 Every policy version records its actor, reason, version, effective time, optional expiry, and immutable audit entry. Every round records the effective percentage and policy versions in its immutable policy snapshot.
 
-Admin must explicitly enter the initial Global percentage. There is no default, demo, mockup, or seeded Winrate percentage.
+Initial Global Winrate is **50.00%**. Migration 0029 records it as the first Global policy only when no Global policy version exists, and writes a POLICY_ENABLED audit event. Admin changes Global and Per User percentages using 0.00%–100.00% sliders with 0.01% steps; each slider saves automatically when released. Per User selection is limited to active, verified Members.
 
 ## 2. System-generated winning multiplier
 
