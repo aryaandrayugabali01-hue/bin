@@ -151,14 +151,17 @@ test('Legacy trading module is no longer reachable from the Member portal', () =
   assert.doesNotMatch(refresh, /api\('\/api\/(wallet|transactions|trading\/positions)'\)/);
 });
 
-test('Winrate Admin screen clearly reports that policy persistence is not active', () => {
+test('Admin Winrate screen uses persisted Global and Per User forms with a fixed system multiplier', () => {
   const adminView = blockBetween(ui, 'async function adminView(){', 'async function ownerView(){');
   assert.ok(adminView.includes("panel('winrate',"));
   assert.match(adminView, /Winrate Global/);
   assert.match(adminView, /Winrate Per User/);
-  assert.match(adminView, /BELUM AKTIF/);
-  assert.match(adminView, /outcome engine belum tersedia/);
-  assert.match(adminView, /disabled/);
+  assert.match(adminView, /admin-koin-global-form/);
+  assert.match(adminView, /admin-koin-user-form/);
+  assert.match(adminView, /Masukkan keputusan Admin/);
+  assert.match(adminView, /Pengali hasil MENANG: 1,85x–1,95x/);
+  assert.match(adminView, /diacak oleh sistem/);
+  assert.doesNotMatch(adminView, /Payout Global|outcome engine belum tersedia|admin-koin-payout-form/i);
 });
 
 test('Admin dashboard is limited to dashboard, members, winrate status and audit', () => {

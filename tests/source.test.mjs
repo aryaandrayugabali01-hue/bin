@@ -44,6 +44,7 @@ test('User registration does not create an unrequested initial balance', () => {
   assert.doesNotMatch(worker, /sandboxCredit:\s*10000/);
   assert.doesNotMatch(worker, /const demoSeed = 10000 \* UNIT/);
   assert.match(worker, /realExecution:\s*false/);
+  assert.match(worker, /payoutMultiplier: \{ type: 'RANDOM_TOTAL_RETURN_MULTIPLIER', minimum: 1\.85, maximum: 1\.95, includesStake: true, perWinningRound: true, sameForUpAndDown: true, adminConfigurable: false \}/);
 });
 
 test('wallet schema uses fixed-point integer units and immutable ledger', () => {

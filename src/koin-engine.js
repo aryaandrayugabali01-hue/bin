@@ -66,24 +66,12 @@ function secureRandomInt(maxExclusive) {
   } while (value >= limit);
   return value % maxExclusive;
 }
-function computeBatchQuota(winrateBp, batchSize) {
-  const numerator = winrateBp * batchSize;
-  const quotaWins = Math.floor((numerator + 5000) / 10000);
-  const remainder = numerator % 10000;
-  return {
-    quotaWins,
-    remainderNumerator: remainder,
-    roundingAdjustment: quotaWins * 10000 - numerator
-  };
-}
 function publicRound(row) {
   if (!row) return null;
-  let snapshot = {};
-  try { snapshot = JSON.parse(row.policy_snapshot_json || '{}'); } catch { snapshot = {}; }
   return {
     id: row.id,
     symbol: row.symbol,
-    direction: row.direction,
+    direction: row.direction === 'NAIK' ? 'UP' : 'DOWN',
     stake: formatKoin(row.stake_cents),
     durationSeconds: row.duration_seconds,
     status: row.status,
@@ -94,15 +82,11 @@ function publicRound(row) {
       version: row.policy_version,
       globalVersion: row.global_policy_version,
       userVersion: row.user_policy_version,
-      distributionMode: row.distribution_mode,
-      batchId: row.batch_id,
-      batchPosition: row.batch_position,
       effectiveAt: row.policy_effective_at,
-      resolvedAt: row.policy_resolved_at,
-      snapshot
+      resolvedAt: row.policy_resolved_at
     },
-    payoutMultiplier: row.payout_factor_bp == null ? null : 1 + Number(row.payout_factor_bp) / 100,
-    winAmount: formatKoin(row.win_amount_cents),
+    payoutMultiplier: row.payout_multiplier_pct == null ? null : Number(row.payout_multiplier_pct) / 100,
+    profitAmount: formatKoin(row.win_amount_cents),
     totalPayout: formatKoin(row.total_payout_cents),
     startsAt: row.starts_at,
     endsAt: row.ends_at,
@@ -142,8 +126,6 @@ async function resolvePolicy(env, userId, now = isoNow()) {
       policyVersion: Number(selected.version),
       globalPolicyVersion: Number(global.version),
       userPolicyVersion: useUser ? Number(userPolicy.version) : null,
-      distributionMode: global.distribution_mode,
-      batchSize: global.distribution_mode === 'BATCH_QUOTA' ? Number(global.batch_size) : null,
       effectiveAt: selected.effective_at,
       globalEffectiveAt: global.effective_at,
       globalExpiresAt: global.expires_at || null,
@@ -178,60 +160,32 @@ export async function settleDueRounds(env, userId = null) {
   const due = await query.all();
   let settled = 0;
   for (const row of (due.results || [])) {
-    // CSPRNG selects uniformly from the eleven approved payout factors.
-    const profitPercent = row.planned_outcome === 'MENANG' ? randomWinProfitPercent() : null;
+    // Random total-return multiplier: 185–195% inclusive, including the stake.
+    const multiplierPercent = row.planned_outcome === 'MENANG' ? randomPayoutMultiplierPercent() : null;
+    const profitPercent = multiplierPercent == null ? null : multiplierPercent - 100;
     const winAmount = profitPercent == null ? 0 : Number((BigInt(row.stake_cents) * BigInt(profitPercent) + 99n) / 100n);
-    const total = factor == null ? 0 : Number(row.stake_cents) + winAmount;
+    const total = profitPercent == null ? 0 : Number(row.stake_cents) + winAmount;
     const result = await env.DB.prepare(`UPDATE koin_rounds SET status='SETTLED',outcome=?,
-      payout_factor_bp=?,win_amount_cents=?,total_payout_cents=?,settled_at=?
+      payout_multiplier_pct=?,win_amount_cents=?,total_payout_cents=?,settled_at=?
       WHERE id=? AND status='RUNNING' AND ends_at<=?`)
-      .bind(row.planned_outcome, profitPercent, winAmount, total, now, row.id, now).run();
+      .bind(row.planned_outcome, multiplierPercent, winAmount, total, now, row.id, now).run();
     settled += Number(result.meta?.changes || 0);
   }
   return settled;
 }
-async function createBatchIfMissing(env, policy, scopeKey, now) {
-  const batchId = uuid();
-  const quota = computeBatchQuota(policy.effectiveWinrateBp, policy.batchSize);
-  const target = policy.scope === 'PER_USER' ? policy.targetUserId : null;
-  await env.DB.prepare(`UPDATE koin_policy_batches SET status='PARTIAL',closed_at=?
-    WHERE status='OPEN' AND scope_key<>? AND policy_scope=?
-    AND ((? IS NULL AND target_user_id IS NULL) OR target_user_id=?)`)
-    .bind(now, scopeKey, policy.scope, target, target).run();
-  await env.DB.prepare(`INSERT OR IGNORE INTO koin_policy_batches(
-      id,scope_key,policy_scope,target_user_id,global_policy_version,user_policy_version,
-      target_winrate_bp,batch_size,quota_wins,quota_remainder_numerator,quota_rounding_adjustment,status,created_at
-    ) VALUES(?,?,?,?,?,?,?,?,?,?,?,'OPEN',?)`)
-    .bind(batchId, scopeKey, policy.scope, target, policy.globalPolicyVersion, policy.userPolicyVersion,
-      policy.effectiveWinrateBp, policy.batchSize, quota.quotaWins, quota.remainderNumerator,
-      quota.roundingAdjustment, now).run();
-  return env.DB.prepare(`SELECT * FROM koin_policy_batches WHERE scope_key=? AND status='OPEN' LIMIT 1`).bind(scopeKey).first();
-}
-async function allocateBatchOutcome(env, policy, scopeKey, now) {
-  for (let attempt = 0; attempt < 6; attempt++) {
-    let batch = await env.DB.prepare(`SELECT * FROM koin_policy_batches WHERE scope_key=? AND status='OPEN' LIMIT 1`).bind(scopeKey).first();
-    if (!batch || Number(batch.rounds_allocated) >= Number(batch.batch_size)) {
-      batch = await createBatchIfMissing(env, policy, scopeKey, now);
-    }
-    if (!batch) throw Object.assign(new Error('Batch policy tidak dapat dibentuk.'), { status: 503, code: 'BATCH_UNAVAILABLE' });
-    const allocated = Number(batch.rounds_allocated);
-    const wins = Number(batch.wins_allocated);
-    const batchSize = Number(batch.batch_size);
-    const remainingSlots = batchSize - allocated;
-    const remainingWins = Number(batch.quota_wins) - wins;
-    if (remainingSlots <= 0) continue;
-    const win = remainingWins > 0 && secureRandomInt(remainingSlots) < remainingWins;
-    return { batch, outcome: win ? 'MENANG' : 'KALAH', expectedRounds: allocated,
-      expectedWins: wins, nextRounds: allocated + 1, nextWins: wins + (win ? 1 : 0) };
-  }
-  throw Object.assign(new Error('Batch sedang digunakan oleh permintaan lain. Ulangi permintaan dengan Idempotency-Key yang sama.'), { status: 409, code: 'BATCH_CONFLICT' });
-}
-// Internal profit component only: 85–95% of stake. Total winning return is 1.85x–1.95x (stake included).
-const MIN_WIN_PROFIT_PERCENT = 85;
-const MAX_WIN_PROFIT_PERCENT = 95;
+const MIN_PAYOUT_MULTIPLIER_PERCENT = 185;
+const MAX_PAYOUT_MULTIPLIER_PERCENT = 195;
 
-function randomWinProfitPercent() {
-  return MIN_WIN_PROFIT_PERCENT + secureRandomInt(MAX_WIN_PROFIT_PERCENT - MIN_WIN_PROFIT_PERCENT + 1);
+function randomPayoutMultiplierPercent() {
+  return MIN_PAYOUT_MULTIPLIER_PERCENT
+    + secureRandomInt(MAX_PAYOUT_MULTIPLIER_PERCENT - MIN_PAYOUT_MULTIPLIER_PERCENT + 1);
+}
+
+function randomOutcomeForWinrate(winrateBp) {
+  if (!Number.isInteger(winrateBp) || winrateBp < 0 || winrateBp > 10000) {
+    throw new RangeError('Winrate harus berada pada rentang 0–10000 basis point.');
+  }
+  return secureRandomInt(10000) < winrateBp ? 'MENANG' : 'KALAH';
 }
 
 // Approved per-round stake bounds: 100.00–100,000.00 Koin (integer hundredths).
@@ -240,7 +194,8 @@ const MAX_ROUND_STAKE_CENTS = 100000 * 100;
 
 export function validateRoundInput(body) {
   const symbol = String(body.symbol || '').trim();
-  const direction = String(body.direction || '').trim().toUpperCase();
+  const suppliedDirection = String(body.direction || '').trim().toUpperCase();
+  const direction = suppliedDirection === 'UP' ? 'NAIK' : suppliedDirection === 'DOWN' ? 'TURUN' : suppliedDirection;
   const duration = Number(body.durationSeconds ?? body.duration);
   const supported = ['XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURUSD.vxc','EURCAD.vxc','XAGUSD.vxc'];
   if (!supported.includes(symbol)) throw Object.assign(new Error('Grafik referensi tidak dikenal.'), { status: 400, code: 'INVALID_SYMBOL' });
@@ -274,9 +229,6 @@ async function startRound(env, user, request, body) {
   const now = isoNow();
   const end = new Date(Date.now() + input.duration * 1000).toISOString();
   const id = uuid();
-  const scopeKey = policy.scope === 'GLOBAL'
-    ? `GLOBAL:${policy.globalPolicyVersion}`
-    : `PER_USER:${user.id}:${policy.globalPolicyVersion}:${policy.userPolicyVersion}`;
   const policySnapshot = {
     policy_scope: policy.scope,
     effective_winrate: policy.effectiveWinrateBp / 100,
@@ -284,60 +236,23 @@ async function startRound(env, user, request, body) {
     policy_version: policy.policyVersion,
     global_policy_version: policy.globalPolicyVersion,
     user_policy_version: policy.userPolicyVersion,
-    distribution_mode: policy.distributionMode,
-    batch_id: null,
-    batch_size: policy.batchSize,
-    batch_target_wins: null,
-    batch_rounding_remainder_numerator: null,
-    batch_rounding_adjustment: null,
     effective_at: policy.effectiveAt,
     global_effective_at: policy.globalEffectiveAt,
     resolved_at: now,
     target_user_id: policy.targetUserId
   };
-  if (policy.distributionMode === 'PROBABILITY') {
-    const outcome = secureRandomInt(10000) < policy.effectiveWinrateBp ? 'MENANG' : 'KALAH';
-    const result = await env.DB.prepare(`INSERT INTO koin_rounds(
-      id,user_id,symbol,direction,stake_cents,duration_seconds,status,planned_outcome,
-      policy_scope,effective_winrate_bp,policy_version,global_policy_version,user_policy_version,
-      distribution_mode,policy_effective_at,policy_resolved_at,target_user_id,policy_snapshot_json,
-      idempotency_key,starts_at,ends_at,created_at
-    ) VALUES(?,?,?,?,?,?,'RUNNING',?,?,?,?,?,?,? ,?,?,?,?,?,?,?,?)`)
-      .bind(id,user.id,input.symbol,input.direction,input.stakeCents,input.duration,outcome,
-        policy.scope,policy.effectiveWinrateBp,policy.policyVersion,policy.globalPolicyVersion,
-        policy.userPolicyVersion,policy.distributionMode,policy.effectiveAt,now,policy.targetUserId,
-        JSON.stringify(policySnapshot),idem,now,end,now).run();
-    if (!(result.meta?.changes > 0)) throw Object.assign(new Error('Ronde tidak berhasil dibuat.'), { status: 503, code: 'ROUND_CREATE_FAILED' });
-  } else {
-    policySnapshot.batch_size = policy.batchSize;
-    let inserted = false;
-    for (let attempt = 0; attempt < 6 && !inserted; attempt++) {
-      const allocation = await allocateBatchOutcome(env, policy, scopeKey, now);
-      policySnapshot.batch_id = allocation.batch.id;
-      policySnapshot.batch_target_wins = Number(allocation.batch.quota_wins);
-      policySnapshot.batch_rounding_remainder_numerator = Number(allocation.batch.quota_remainder_numerator);
-      policySnapshot.batch_rounding_adjustment = Number(allocation.batch.quota_rounding_adjustment);
-      const update = env.DB.prepare(`UPDATE koin_policy_batches SET rounds_allocated=?,wins_allocated=?,
-        status=CASE WHEN ? >= batch_size THEN 'CLOSED' ELSE 'OPEN' END,
-        closed_at=CASE WHEN ? >= batch_size THEN ? ELSE NULL END
-        WHERE id=? AND status='OPEN' AND rounds_allocated=? AND wins_allocated=?`)
-        .bind(allocation.nextRounds,allocation.nextWins,allocation.nextRounds,allocation.nextRounds,now,
-          allocation.batch.id,allocation.expectedRounds,allocation.expectedWins);
-      const insert = env.DB.prepare(`INSERT INTO koin_rounds(
-        id,user_id,symbol,direction,stake_cents,duration_seconds,status,planned_outcome,
-        policy_scope,effective_winrate_bp,policy_version,global_policy_version,user_policy_version,
-        distribution_mode,batch_id,batch_position,policy_effective_at,policy_resolved_at,target_user_id,
-        policy_snapshot_json,idempotency_key,starts_at,ends_at,created_at
-      ) SELECT ?,?,?,?,?,?,'RUNNING',?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,? WHERE changes()=1`)
-        .bind(id,user.id,input.symbol,input.direction,input.stakeCents,input.duration,allocation.outcome,
-          policy.scope,policy.effectiveWinrateBp,policy.policyVersion,policy.globalPolicyVersion,
-          policy.userPolicyVersion,policy.distributionMode,allocation.batch.id,allocation.nextRounds,
-          policy.effectiveAt,now,policy.targetUserId,JSON.stringify(policySnapshot),idem,now,end,now);
-      const result = await env.DB.batch([update, insert]);
-      inserted = Number(result?.[0]?.meta?.changes || 0) === 1 && Number(result?.[1]?.meta?.changes || 0) === 1;
-    }
-    if (!inserted) throw Object.assign(new Error('Batch berubah bersamaan. Ulangi permintaan dengan Idempotency-Key yang sama.'), { status: 409, code: 'BATCH_CONFLICT' });
-  }
+  const outcome = randomOutcomeForWinrate(policy.effectiveWinrateBp);
+  const result = await env.DB.prepare(`INSERT INTO koin_rounds(
+    id,user_id,symbol,direction,stake_cents,duration_seconds,status,planned_outcome,
+    policy_scope,effective_winrate_bp,policy_version,global_policy_version,user_policy_version,
+    distribution_mode,policy_effective_at,policy_resolved_at,target_user_id,policy_snapshot_json,
+    idempotency_key,starts_at,ends_at,created_at
+  ) VALUES(?,?,?,?,?,?,'RUNNING',?,?,?,?,?,?,? ,?,?,?,?,?,?,?,?)`)
+    .bind(id,user.id,input.symbol,input.direction,input.stakeCents,input.duration,outcome,
+      policy.scope,policy.effectiveWinrateBp,policy.policyVersion,policy.globalPolicyVersion,
+      policy.userPolicyVersion,'PROBABILITY',policy.effectiveAt,now,policy.targetUserId,
+      JSON.stringify(policySnapshot),idem,now,end,now).run();
+  if (!(result.meta?.changes > 0)) throw Object.assign(new Error('Ronde tidak berhasil dibuat.'), { status: 503, code: 'ROUND_CREATE_FAILED' });
   const created = await env.DB.prepare('SELECT * FROM koin_rounds WHERE id=? AND user_id=? LIMIT 1').bind(id,user.id).first();
   return reply({ ok: true, round: publicRound(created), account: await accountSummary(env,user.id) }, 201);
 }
@@ -349,8 +264,7 @@ async function memberHandler(request, env, user, path, method, url) {
     return reply({ ok:true, configured:true, paused:false, policy:{ scope:p.scope, source:p.scope,
       effectiveWinrate:p.effectiveWinrateBp/100, effectiveWinrateBp:p.effectiveWinrateBp,
       policyVersion:p.policyVersion, globalPolicyVersion:p.globalPolicyVersion,
-      userPolicyVersion:p.userPolicyVersion, distributionMode:p.distributionMode,
-      batchSize:p.batchSize, effectiveAt:p.effectiveAt } });
+      userPolicyVersion:p.userPolicyVersion, effectiveAt:p.effectiveAt } });
   }
   if (path === '/api/koin/account' && method === 'GET') {
     await settleDueRounds(env,user.id);
@@ -402,18 +316,17 @@ async function insertPolicy(env, user, request, body, scope) {
     const targetUser = await env.DB.prepare("SELECT id FROM users WHERE id=? AND role='user' AND status='ACTIVE' AND is_verified=1 LIMIT 1").bind(target).first();
     if (!targetUser) return errorReply('Target harus merupakan akun Member aktif yang sudah terverifikasi.',404,'TARGET_USER_NOT_VERIFIED');
   }
+  const forbiddenFields = ['distributionMode','distribution_mode','mode','batchSize','batch_size',
+    'payoutMultiplier','payoutMultiplierPercent','payout_multiplier','payout_multiplier_pct',
+    'payoutFactor','payoutFactorPercent','payout_factor','payout_factor_bp','multiplier','payout'];
+  if (forbiddenFields.some(field => Object.prototype.hasOwnProperty.call(body,field))) {
+    return errorReply('Admin hanya dapat mengatur persentase Winrate. Distribusi hasil dan pengali ditetapkan sistem.',400,'ADMIN_WINRATE_ONLY');
+  }
   const targetBp = toBasisPoints(body.targetWinrate ?? body.winrate);
   const enabled = body.enabled === false || String(body.enabled).toLowerCase()==='false' ? 0 : 1;
   const effectiveAt = parseEffectiveAt(body.effectiveAt);
   const expiresAt = body.expiresAt == null || body.expiresAt === '' ? null : parseEffectiveAt(body.expiresAt);
   if (expiresAt && expiresAt <= effectiveAt) return errorReply('Waktu akhir harus setelah waktu efektif.',400,'INVALID_POLICY_SCHEDULE');
-  // Distribution mechanics are an engine implementation detail, not an Admin policy control.
-  // Admin may configure only the Global or Per User winrate percentage.
-  if (Object.hasOwn(body, 'payout') || Object.hasOwn(body, 'payoutMultiplier') ||
-      Object.hasOwn(body, 'payoutFactor') || Object.hasOwn(body, 'distributionMode') ||
-      Object.hasOwn(body, 'mode') || Object.hasOwn(body, 'batchSize')) {
-    return errorReply('Admin hanya dapat mengatur persentase Winrate. Multiplier kemenangan ditentukan otomatis oleh sistem.',400,'UNSUPPORTED_POLICY_FIELD');
-  }
   const mode = scope === 'GLOBAL' ? 'PROBABILITY' : null;
   const batchSize = null;
   const existingRequest = await env.DB.prepare('SELECT * FROM koin_policy_versions WHERE actor_user_id=? AND request_id=? LIMIT 1').bind(user.id,requestId).first();
@@ -426,7 +339,7 @@ async function insertPolicy(env, user, request, body, scope) {
       && existingRequest.effective_at === effectiveAt && existingRequest.expires_at === expiresAt
       && existingRequest.reason === reason;
     if (!samePayload) return errorReply('Idempotency-Key sudah digunakan untuk perubahan policy yang berbeda.',409,'IDEMPOTENCY_KEY_REUSED');
-    return reply({ok:true,replayed:true,policy:{id:existingRequest.id,scope:existingRequest.scope,targetUserId:existingRequest.target_user_id,version:Number(existingRequest.version),targetWinrate:Number(existingRequest.target_winrate_bp)/100,distributionMode:existingRequest.distribution_mode,batchSize:existingRequest.batch_size,enabled:Boolean(existingRequest.is_enabled),effectiveAt:existingRequest.effective_at,expiresAt:existingRequest.expires_at,reason:existingRequest.reason}});
+    return reply({ok:true,replayed:true,policy:{id:existingRequest.id,scope:existingRequest.scope,targetUserId:existingRequest.target_user_id,version:Number(existingRequest.version),targetWinrate:Number(existingRequest.target_winrate_bp)/100,enabled:Boolean(existingRequest.is_enabled),effectiveAt:existingRequest.effective_at,expiresAt:existingRequest.expires_at,reason:existingRequest.reason}});
   }
   const latest = scope === 'GLOBAL'
     ? await env.DB.prepare("SELECT * FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL ORDER BY version DESC LIMIT 1").first()
@@ -434,12 +347,11 @@ async function insertPolicy(env, user, request, body, scope) {
   const version = Number(latest?.version||0)+1;
   const previousEffective = await currentPolicyRow(env,scope,target,isoNow());
   const id = uuid(), now = isoNow();
-  const after = {id,scope,targetUserId:target,version,targetWinrate:targetBp/100,distributionMode:mode,batchSize,
+  const after = {id,scope,targetUserId:target,version,targetWinrate:targetBp/100,
     enabled:Boolean(enabled),effectiveAt,expiresAt,reason,actorUserId:user.id,actorRole:user.role,createdAt:now};
   const before = previousEffective ? {
     id:previousEffective.id,scope:previousEffective.scope,targetUserId:previousEffective.target_user_id,
     version:Number(previousEffective.version),targetWinrate:Number(previousEffective.target_winrate_bp)/100,
-    distributionMode:previousEffective.distribution_mode,batchSize:previousEffective.batch_size,
     enabled:Boolean(previousEffective.is_enabled),effectiveAt:previousEffective.effective_at,expiresAt:previousEffective.expires_at
   } : null;
   const eventType = enabled ? (latest ? 'POLICY_CREATED' : 'POLICY_ENABLED') : 'POLICY_DISABLED';
@@ -461,6 +373,20 @@ async function insertPolicy(env, user, request, body, scope) {
   return reply({ok:true,policy:after,previous:before},201);
 }
 async function adminHandler(request, env, user, path, method, url) {
+  if (path === '/api/admin/koin/accounts' && method === 'GET') {
+    const rows = await env.DB.prepare(`SELECT u.id,u.display_name,u.status,u.is_verified,
+      CASE WHEN a.user_id IS NULL THEN 0 ELSE 1 END AS provisioned,
+      COALESCE(a.available_cents,0) AS available_cents,
+      COALESCE(a.reserved_cents,0) AS reserved_cents,
+      COALESCE(a.available_cents,0)+COALESCE(a.reserved_cents,0) AS total_cents
+      FROM users u LEFT JOIN koin_accounts a ON a.user_id=u.id
+      WHERE u.role='user' ORDER BY u.created_at DESC`).all();
+    return reply({ok:true,accounts:(rows.results||[]).map(row=>({
+      userId:row.id,displayName:row.display_name,status:row.status,verified:Number(row.is_verified)===1,
+      provisioned:Boolean(row.provisioned),available:formatKoin(row.available_cents),
+      reserved:formatKoin(row.reserved_cents),total:formatKoin(row.total_cents)
+    }))});
+  }
   if (path === '/api/admin/koin/overview' && method === 'GET') {
     await settleDueRounds(env);
     const [control, global, accounts, rounds, audit] = await Promise.all([
@@ -474,7 +400,7 @@ async function adminHandler(request, env, user, path, method, url) {
       env.DB.prepare('SELECT COUNT(*) AS count FROM koin_policy_audit').first()
     ]);
     return reply({ok:true,control:{paused:Number(control?.is_paused||0)===1,reason:control?.reason||'',updatedBy:control?.updated_by||null,updatedAt:control?.updated_at||null},
-      globalPolicy:global?{version:Number(global.version),targetWinrate:Number(global.target_winrate_bp)/100,distributionMode:global.distribution_mode,batchSize:global.batch_size,
+      globalPolicy:global?{version:Number(global.version),targetWinrate:Number(global.target_winrate_bp)/100,
         enabled:Boolean(global.is_enabled),effectiveAt:global.effective_at,expiresAt:global.expires_at}:null,
       accounts:{count:Number(accounts?.accounts||0),available:formatKoin(accounts?.available||0),reserved:formatKoin(accounts?.reserved||0)},
       rounds:{total:Number(rounds?.total||0),active:Number(rounds?.active||0),finished:Number(rounds?.finished||0),wins:Number(rounds?.wins||0),losses:Number(rounds?.losses||0),actualWinrate:Number(rounds?.finished||0)?Number((Number(rounds.wins||0)/Number(rounds.finished||0)*100).toFixed(2)):null},
@@ -482,8 +408,8 @@ async function adminHandler(request, env, user, path, method, url) {
   }
   if (path === '/api/admin/koin/policies' && method === 'GET') {
     const [globalRows,userRows] = await Promise.all([
-      env.DB.prepare("SELECT * FROM koin_policy_versions WHERE scope='GLOBAL' ORDER BY version DESC LIMIT 100").all(),
-      env.DB.prepare("SELECT p.*,u.display_name AS target_user_name FROM koin_policy_versions p LEFT JOIN users u ON u.id=p.target_user_id WHERE p.scope='PER_USER' ORDER BY p.created_at DESC LIMIT 100").all()
+      env.DB.prepare("SELECT id,scope,target_user_id,version,target_winrate_bp,is_enabled,effective_at,expires_at,reason,actor_user_id,actor_role,created_at FROM koin_policy_versions WHERE scope='GLOBAL' ORDER BY version DESC LIMIT 100").all(),
+      env.DB.prepare("SELECT p.id,p.scope,p.target_user_id,p.version,p.target_winrate_bp,p.is_enabled,p.effective_at,p.expires_at,p.reason,p.actor_user_id,p.actor_role,p.created_at,u.display_name AS target_user_name FROM koin_policy_versions p LEFT JOIN users u ON u.id=p.target_user_id WHERE p.scope='PER_USER' ORDER BY p.created_at DESC LIMIT 100").all()
     ]);
     return reply({ok:true,global:(globalRows.results||[]),perUser:(userRows.results||[])});
   }
@@ -548,10 +474,6 @@ async function adminHandler(request, env, user, path, method, url) {
     const rows = await env.DB.prepare('SELECT * FROM koin_policy_audit ORDER BY created_at DESC LIMIT ?').bind(limit).all();
     return reply({ok:true,events:rows.results||[]});
   }
-  if (path === '/api/admin/koin/batches' && method === 'GET') {
-    const rows = await env.DB.prepare('SELECT * FROM koin_policy_batches ORDER BY created_at DESC LIMIT 200').all();
-    return reply({ok:true,batches:rows.results||[]});
-  }
   return null;
 }
 
@@ -586,4 +508,9 @@ export async function handleKoinRequest(request, env, user) {
   }
 }
 
-export { parseKoinCents, toBasisPoints, computeBatchQuota, secureRandomInt, formatKoin, resolvePolicy, MIN_ROUND_STAKE_CENTS, MAX_ROUND_STAKE_CENTS, MIN_WIN_PROFIT_PERCENT, MAX_WIN_PROFIT_PERCENT, randomWinProfitPercent };
+export {
+  parseKoinCents, toBasisPoints, secureRandomInt, formatKoin, resolvePolicy,
+  randomOutcomeForWinrate, randomPayoutMultiplierPercent,
+  MIN_ROUND_STAKE_CENTS, MAX_ROUND_STAKE_CENTS,
+  MIN_PAYOUT_MULTIPLIER_PERCENT, MAX_PAYOUT_MULTIPLIER_PERCENT
+};
