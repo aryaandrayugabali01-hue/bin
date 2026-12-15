@@ -498,7 +498,7 @@ test('Owner control login provisions or adopts exactly one guard-bound Owner on 
   const ownerUsername = 'qa-owner-control';
   const ownerPassword = 'local-only-owner-secret-2026';
   const scenarios = [
-    { name:'new Owner creation', seedSql:'', status:200, ownerCount:1, guardCount:1 },
+    { name:'first-time Owner login requires Member bootstrap', seedSql:'', status:409, code:'OWNER_BOOTSTRAP_REQUIRED', ownerCount:0, guardCount:0 },
     {
       name:'legacy single active Owner adoption',
       seedSql: [
