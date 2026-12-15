@@ -31,7 +31,7 @@ Example with 100 Koin stake:
 - 1.85x total return = 185 Koin returned, including 100 Koin stake and 85 Koin profit.
 - 1.95x total return = 195 Koin returned, including 100 Koin stake and 95 Koin profit.
 
-In storage, win_profit_percent records the profit component (85–95), while total_multiplier_bp records the total multiplier (18500–19500 basis points). The previous payout_factor_bp field is legacy-only and is retained to preserve historical rounds; new settlements do not write to it.
+In storage, win_profit_percent records the profit component (85–95), while total_multiplier_bp records the total multiplier (18500–19500 basis points). The previous payout_factor_bp field is legacy-only and is retained to preserve historical rounds; new settlements do not write to it. The public round response exposes payoutMultiplier as the total return, including the stake.
 
 ## 3. Outcome and direction
 
@@ -48,7 +48,11 @@ The backend chooses MENANG/KALAH from a cryptographically secure random value an
 - Settlement stores both win_profit_percent and total_multiplier_bp. A database trigger checks the relationship, payout arithmetic, round ownership, due time, and one-way RUNNING → SETTLED transition.
 - Concurrent settlement is guarded by the conditional status update. The settlement trigger updates the account and appends the ledger entry in the same database operation.
 
-## 5. Release and test conditions
+## 5. Legacy terminology separation
+
+The legacy `tradeMultiplier` and `.nx-trade-multipliers` labels refer to Long/Short position leverage (5X–160X), not the Koin round multiplier. Legacy trading routes are retired; this UI terminology does not configure or influence UP/DOWN Koin rounds.
+
+## 6. Release and test conditions
 
 Required acceptance evidence covers duplicate order idempotency, concurrent settlement, retry/recovery after a transient failure, cross-member round ownership, provisioning and immutable ledger credit, and account-balance reconciliation against ledger events.
 
