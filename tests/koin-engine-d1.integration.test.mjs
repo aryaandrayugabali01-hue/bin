@@ -90,7 +90,9 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     assert.equal(Number(seeded.target_winrate_bp),5000);
     assert.equal(seeded.distribution_mode,'PROBABILITY');
     assert.equal(Number(seeded.is_enabled),1);
+    fakeNow=RealDate.now()+60000;
     globalThis.Date=TestDate;
+    const effectiveAt=new Date(fakeNow-1000).toISOString();
 
     const unsupportedBatch=await api(env,admin,'/api/admin/koin/policies/global','POST',{
       targetWinrate:75,reason:'BATCH mode must be retired',distributionMode:'BATCH_QUOTA',batchSize:10
@@ -99,7 +101,7 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     assert.equal(unsupportedBatch.body.error.code,'UNSUPPORTED_POLICY_FIELD');
 
     const global100=await api(env,admin,'/api/admin/koin/policies/global','POST',{
-      targetWinrate:100,reason:'QA deterministic win settlement'
+      targetWinrate:100,effectiveAt,reason:'QA deterministic win settlement'
     },'policy-global-win-100-0001');
     assert.equal(global100.status,201);
     assert.equal(global100.body.policy.targetWinrate,100);
@@ -180,7 +182,7 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     assert.throws(()=>database.prepare('UPDATE koin_ledger SET note=? WHERE user_id=?').run('tampered',memberAId),/IMMUTABLE/);
 
     const policyA=await api(env,admin,'/api/admin/koin/policies/per-user','POST',{
-      userId:memberAId,targetWinrate:100,reason:'QA Member override precedence'
+      userId:memberAId,targetWinrate:100,effectiveAt,reason:'QA Member override precedence'
     },'policy-member-a-override-0001');
     assert.equal(policyA.status,201);
     const policyViewA=await api(env,memberA,'/api/koin/policy');
@@ -191,7 +193,7 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     assert.equal(policyViewB.body.policy.effectiveWinrate,100);
 
     const global0=await api(env,admin,'/api/admin/koin/policies/global','POST',{
-      targetWinrate:0,reason:'QA deterministic loss settlement'
+      targetWinrate:0,effectiveAt,reason:'QA deterministic loss settlement'
     },'policy-global-loss-0001');
     assert.equal(global0.status,201);
 
