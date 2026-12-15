@@ -35,7 +35,9 @@ function inspect(path) {
   let rowsTotal = 0;
   for (const table of tables) {
     const columns = db.prepare('PRAGMA table_info(' + quote(table) + ')').all().map(row => row.name);
-    const rows = db.prepare('SELECT * FROM ' + quote(table)).all();
+    const rowsStatement = db.prepare('SELECT * FROM ' + quote(table));
+    rowsStatement.setReadBigInts(true);
+    const rows = rowsStatement.all();
     const normalized = rows.map(row => columns.map(column => normalize(row[column])));
     normalized.sort((a,b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
     contents.push({
