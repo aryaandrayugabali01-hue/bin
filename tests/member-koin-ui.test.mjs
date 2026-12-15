@@ -39,7 +39,7 @@ test('Koin Member screens do not render legacy IDR, trading or sample-balance co
   ];
   for (const [name,start,end] of names) {
     const page=blockBetween(ui,start,end);
-    assert.doesNotMatch(page,/DATA CONTOH|IDR|Rp\s*\d|Rise\s*\/\s*Fall|Winrate|Payout|Deposit|Penarikan/i,name+' must not show legacy financial simulator labels');
+    assert.doesNotMatch(page,/DATA CONTOH|IDR|Rp\s*\d|Rise\s*\/\s*Fall|Payout|Deposit|Penarikan/i,name+' must not show legacy financial simulator labels');
     assert.doesNotMatch(page,/\bapi\s*\(/,name+' must not call production APIs');
   }
   const screens=blockBetween(ui,'function memberKoinHeader(','function render(){');
@@ -71,18 +71,18 @@ test('Arena trading layout follows the v1.1 25:75 balance and wager arrangement'
   assert.match(css,/grid-template-columns:25% 75%/);
   assert.match(arena,/data-koin-direction="up"/);
   assert.match(arena,/data-koin-direction="down"/);
-  assert.match(arena,/Pengali belum dikonfigurasi/);
+  assert.match(arena,/0\.89–0\.95/);
   assert.match(arena,/Harga belum tersedia|Grafik candlestick menunggu data market reference/);
 });
 
-test('UP and DOWN open accessible confirmation dialogs without enabling round settlement', () => {
+test('UP and DOWN disclose the effective policy and gate server-side round confirmation', () => {
   const confirm=blockBetween(ui,'function memberKoinConfirmHtml(direction){','function memberKoinLogoutConfirmHtml(){');
   assert.match(confirm,/role="dialog" aria-modal="true"/);
   assert.match(confirm,/Konfirmasi UP/);
   assert.match(confirm,/Konfirmasi DOWN/);
   assert.match(confirm,/data-koin-modal-close/);
-  assert.match(confirm,/button type="button" class="biner-koin-confirm-disabled" disabled aria-disabled="true"/);
-  assert.match(confirm,/ledger Koin, reservasi, engine hasil/);
+  assert.match(confirm,/data-koin-round-confirm/);\n  assert.match(confirm,/disabled aria-disabled="true"/);\n  assert.match(confirm,/Winrate efektif/);\n  assert.match(confirm,/0\.89–0\.95/);\n  assert.match(ui,/api\\('\\/api\\/koin\\/rounds'/);\n  assert.match(ui,/idem:true,idemKey/);
+  assert.match(confirm,/modal dicadangkan sampai ronde selesai/);
   assert.match(ui,/memberKoinConfirmHtml\(state\.koinPreviewDirection\)/);
 });
 
@@ -158,9 +158,9 @@ test('Member Log mirrors v1.1 Games and Top Up tabs with a shared date filter', 
   assert.match(log,/data-koin-log-date="to"/);
   assert.match(log,/data-koin-log-tab="topup"/);
   assert.match(log,/data-koin-log-tab="games"/);
-  assert.ok(log.includes("[['all','Semua'],['profit','Profit'],['loss','Loss']]"));
+  assert.ok(log.includes("[['all','Semua'],['profit','Menang'],['loss','Kalah']]"));
   assert.match(log,/Belum ada riwayat permainan/);
-  assert.match(log,/Belum ada riwayat Top Up/);
+  assert.match(log,/Belum ada penambahan Koin/);
   assert.ok(ui.includes('state.koinLogFrom=field.value'));
   assert.ok(ui.includes('state.koinLogTo=field.value'));
 });
@@ -169,13 +169,13 @@ test('Member game and Top Up detail pages contain placeholders, not fixture tran
   const game=blockBetween(ui,'function memberKoinRoundDetailView(){','function memberKoinTopUpDetailView(){');
   const topup=blockBetween(ui,'function memberKoinTopUpDetailView(){','function memberKoinStatsView(){');
   assert.match(game,/Detail Permainan/);
-  assert.match(game,/Saldo sebelum/);
-  assert.match(game,/Saldo setelah/);
+  assert.match(game,/Winrate efektif/);
+  assert.match(game,/Total award/);
   assert.match(topup,/Jumlah Koin/);
   assert.match(topup,/Referensi transaksi/);
   assert.match(topup,/Transaksi Top Up belum diaktifkan/);
-  assert.match(ui,/data-koin-log-detail="game"/);
-  assert.match(ui,/data-koin-log-detail="topup"/);
+  assert.match(ui,/data-koin-round-open/);
+  assert.match(ui,/data-koin-log-tab="topup"/);
   assert.ok(ui.includes("memberNavigate(b.dataset.koinLogDetail==='topup'?'koin-topup-detail':'koin-round-detail')"));
 });
 
