@@ -178,7 +178,7 @@ async function settleDueRounds(env, userId = null) {
   const due = await query.all();
   let settled = 0;
   for (const row of (due.results || [])) {
-    const factor = row.planned_outcome === 'MENANG' ? 89 + secureRandomInt(7) : null;
+    // Implementation default: CSPRNG selects uniformly from the seven allowed payout factors.\n    const factor = row.planned_outcome === 'MENANG' ? 89 + secureRandomInt(7) : null;
     const winAmount = factor == null ? 0 : Number((BigInt(row.stake_cents) * BigInt(factor) + 99n) / 100n);
     const total = factor == null ? 0 : Number(row.stake_cents) + winAmount;
     const result = await env.DB.prepare(`UPDATE koin_rounds SET status='SETTLED',outcome=?,
@@ -238,9 +238,14 @@ function validateRoundInput(body) {
 }
 async function startRound(env, user, request, body) {
   const idem = validIdempotencyKey(request);
-  const old = await env.DB.prepare('SELECT * FROM koin_rounds WHERE user_id=? AND idempotency_key=? LIMIT 1').bind(user.id, idem).first();
-  if (old) return reply({ ok: true, round: publicRound(old), account: await accountSummary(env, user.id), replayed: true });
   const input = validateRoundInput(body);
+  const old = await env.DB.prepare('SELECT * FROM koin_rounds WHERE user_id=? AND idempotency_key=? LIMIT 1').bind(user.id, idem).first();
+  if (old) {
+    const samePayload = old.symbol === input.symbol && old.direction === input.direction
+      && Number(old.stake_cents) === input.stakeCents && Number(old.duration_seconds) === input.duration;
+    if (!samePayload) return errorReply('Idempotency-Key sudah digunakan untuk parameter ronde yang berbeda.',409,'IDEMPOTENCY_KEY_REUSED');
+    return reply({ ok: true, round: publicRound(old), account: await accountSummary(env, user.id), replayed: true });
+  }
   const resolved = await resolvePolicy(env, user.id);
   if (resolved.paused) return errorReply('Pembukaan ronde sedang dijeda oleh Admin.', 503, 'KOIN_POLICY_PAUSED');
   if (!resolved.configured || !resolved.policy) return errorReply('Winrate Global belum dikonfigurasi atau tidak sedang efektif.', 503, 'KOIN_POLICY_NOT_CONFIGURED');
@@ -394,7 +399,17 @@ async function insertPolicy(env, user, request, body, scope) {
     }
   }
   const existingRequest = await env.DB.prepare('SELECT * FROM koin_policy_versions WHERE actor_user_id=? AND request_id=? LIMIT 1').bind(user.id,requestId).first();
-  if (existingRequest) return reply({ok:true,replayed:true,policy:{id:existingRequest.id,scope:existingRequest.scope,targetUserId:existingRequest.target_user_id,version:Number(existingRequest.version),targetWinrate:Number(existingRequest.target_winrate_bp)/100,distributionMode:existingRequest.distribution_mode,batchSize:existingRequest.batch_size,enabled:Boolean(existingRequest.is_enabled),effectiveAt:existingRequest.effective_at,expiresAt:existingRequest.expires_at,reason:existingRequest.reason}});
+  if (existingRequest) {
+    const samePayload = existingRequest.scope === scope && existingRequest.target_user_id === target
+      && Number(existingRequest.target_winrate_bp) === targetBp
+      && existingRequest.distribution_mode === mode
+      && (existingRequest.batch_size == null ? null : Number(existingRequest.batch_size)) === batchSize
+      && Number(existingRequest.is_enabled) === enabled
+      && existingRequest.effective_at === effectiveAt && existingRequest.expires_at === expiresAt
+      && existingRequest.reason === reason;
+    if (!samePayload) return errorReply('Idempotency-Key sudah digunakan untuk perubahan policy yang berbeda.',409,'IDEMPOTENCY_KEY_REUSED');
+    return reply({ok:true,replayed:true,policy:{id:existingRequest.id,scope:existingRequest.scope,targetUserId:existingRequest.target_user_id,version:Number(existingRequest.version),targetWinrate:Number(existingRequest.target_winrate_bp)/100,distributionMode:existingRequest.distribution_mode,batchSize:existingRequest.batch_size,enabled:Boolean(existingRequest.is_enabled),effectiveAt:existingRequest.effective_at,expiresAt:existingRequest.expires_at,reason:existingRequest.reason}});
+  }
   const latest = scope === 'GLOBAL'
     ? await env.DB.prepare("SELECT * FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL ORDER BY version DESC LIMIT 1").first()
     : await env.DB.prepare("SELECT * FROM koin_policy_versions WHERE scope='PER_USER' AND target_user_id=? ORDER BY version DESC LIMIT 1").bind(target).first();
@@ -461,7 +476,7 @@ async function adminHandler(request, env, user, path, method, url) {
     const body = await request.json();
     const paused = body.paused === true || String(body.paused).toLowerCase()==='true';
     const reason = String(body.reason||'').trim().slice(0,1000);
-    if (paused && reason.length < 5) return errorReply('Alasan pause wajib minimal 5 karakter.',400,'POLICY_REASON_REQUIRED');
+    if (reason.length < 5) return errorReply('Alasan perubahan status pause wajib minimal 5 karakter.',400,'POLICY_REASON_REQUIRED');
     const previous = await env.DB.prepare('SELECT is_paused,reason,updated_at FROM koin_policy_control WHERE singleton_id=1').first();
     const now = isoNow();
     const after = {paused,reason:paused?reason:'',updatedBy:user.id,updatedAt:now};
