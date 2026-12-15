@@ -1,7 +1,7 @@
 # BINER Winrate and automatic multiplier contract
 
 **Decision date:** 2026-12-15  
-**Product amendment authority:** BOS approved retirement of BATCH_QUOTA from BINER v1.1 on 2026-12-15; the active outcome mode is PROBABILITY only. See [Product Amendment](BINER_V1_1_PRODUCT_AMENDMENT_2026-12-15.md).  
+**Product amendment authority:** BOS approved retirement of `BATCH_QUOTA` from BINER v1.1 on 2026-12-15. The active outcome mode is PROBABILITY only. See [BINER v1.1 Product Amendment](BINER_V1_1_PRODUCT_AMENDMENT_2026-12-15.md).  
 **Scope:** BINER Member v1.1 Koin game, Admin policy API, round snapshots, settlement, and Member/Admin UI.
 
 ## 1. Admin controls
@@ -32,36 +32,34 @@ Example with 100 Koin stake:
 - 1.85x total return = 185 Koin returned, including 100 Koin stake and 85 Koin profit.
 - 1.95x total return = 195 Koin returned, including 100 Koin stake and 95 Koin profit.
 
-In storage, win_profit_percent records the profit component (85–95), while total_multiplier_bp records the total multiplier (18500–19500 basis points). The previous payout_factor_bp field is legacy-only and is retained to preserve historical rounds; new settlements do not write to it. The public round response exposes payoutMultiplier as the total return, including the stake.
+In storage, `win_profit_percent` records the profit component (85–95), while `total_multiplier_bp` records the total multiplier (18500–19500 basis points). The previous `payout_factor_bp` field is legacy-only and is retained to preserve historical rounds; new settlements do not write to it. The public round response exposes `payoutMultiplier` as the total return, including the stake.
 
 ## 3. Outcome distribution and direction
 
-BINER v1.1 uses **PROBABILITY only**. The backend determines each round independently using the effective Winrate snapshot and a cryptographically secure random value. `BATCH_QUOTA` is officially retired and is not a supported product mode, configuration value, API input, or runtime allocator. The `koin_policy_batches` table remains solely for historical/migration compatibility; new rounds do not reference it and active policy/round rows must use `PROBABILITY`.
+BINER v1.1 uses **PROBABILITY only**. The backend determines each round independently using the effective Winrate snapshot and a cryptographically secure random value.
+
+`BATCH_QUOTA` is officially retired and is not a supported product mode, configuration value, API input, or runtime allocator. The `koin_policy_batches` table remains solely for historical/migration compatibility; new rounds do not reference it and active policy/round rows must use `PROBABILITY`.
 
 The direction selected by a Member is recorded as NAIK/TURUN (UP/DOWN aliases are accepted), but it does not change Winrate or multiplier rules. Market prices are reference visuals and are not the settlement source. Member-facing copy must not imply otherwise.
-
-## 5. API and database guardrails
-
-The backend chooses MENANG/KALAH from a cryptographically secure random value and the effective Winrate snapshot. The direction selected by a Member is recorded as NAIK/TURUN (UP/DOWN aliases are accepted), but it does not configure the multiplier. Market prices are reference visuals and are not the settlement source. Member-facing copy must not imply otherwise.
 
 ## 4. API and database guardrails
 
 - Global policy writes accept a Winrate percentage, reason, effective time, and optional expiry.
-- Only `PROBABILITY` is supported. Global/Per User policy requests that attempt to enable or select `BATCH_QUOTA` are rejected; no batch allocation is performed.
 - Per User policy writes accept a Member ID, Winrate percentage, reason, effective time, and optional expiry.
-- Global policy requests that include distributionMode, mode, or batchSize are rejected.
+- Only `PROBABILITY` is supported. Global/Per User policy requests that attempt to enable or select `BATCH_QUOTA` are rejected; no batch allocation is performed.
+- Global policy requests that include `distributionMode`, `mode`, or `batchSize` are rejected.
 - Policy API responses expose Winrate policy fields only. They do not expose an Admin-configurable payout or multiplier.
 - Database triggers restrict Global policies to PROBABILITY, Per User rows to Winrate-only fields, and rounds to per-round PROBABILITY.
-- The koin_policy_batches table and old batch-policy schema are retained for migration/history compatibility, but the active engine no longer uses batch/quota distribution.
-- Settlement stores both win_profit_percent and total_multiplier_bp. A database trigger checks the relationship, payout arithmetic, round ownership, due time, and one-way RUNNING → SETTLED transition.
+- The `koin_policy_batches` table and old batch-policy schema are retained for migration/history compatibility, but the active engine no longer uses batch/quota distribution.
+- Settlement stores both `win_profit_percent` and `total_multiplier_bp`. A database trigger checks the relationship, payout arithmetic, round ownership, due time, and one-way RUNNING → SETTLED transition.
 - Concurrent settlement is guarded by the conditional status update. The settlement trigger updates the account and appends the ledger entry in the same database operation.
 
-## 6. Legacy terminology separation
+## 5. Legacy terminology separation
 
 The legacy `tradeMultiplier` and `.nx-trade-multipliers` labels refer to Long/Short position leverage (5X–160X), not the Koin round multiplier. Legacy trading routes are retired; this UI terminology does not configure or influence UP/DOWN Koin rounds.
 
-## 7. Release and test conditions
+## 6. Release and test conditions
 
-Required acceptance evidence covers duplicate order idempotency, concurrent settlement, retry/recovery after a transient failure, cross-member round ownership, provisioning and immutable ledger credit, and account-balance reconciliation against ledger events.
+Required automated and isolated-D1 acceptance evidence covers duplicate order idempotency, concurrent settlement, retry/recovery after a transient failure, cross-member round ownership, provisioning and immutable ledger credit, and account-balance reconciliation against ledger events. CI passing against an isolated D1 proves source and local transactional behavior, not that the same operations have been performed against production data.
 
-Production acceptance remains read-only except for the approved initial 50.00% Global Winrate seed defined in migration 0029. Any additional policy changes, Koin credits, or production rounds require a separately approved controlled test account. Do not create demo Koin or artificial production rounds to make the dashboard look active.
+Production acceptance may remain read-only until a separately approved controlled test account exists. Migration 0029 provides the approved initial 50.00% Global Winrate seed. Any additional policy changes, Koin credits, or production rounds require a separately approved controlled test account. Do not create demo Koin or artificial production rounds to make the dashboard look active.
