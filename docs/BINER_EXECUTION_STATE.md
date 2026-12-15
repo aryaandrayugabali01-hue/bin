@@ -322,40 +322,46 @@ Overall Gate 0 remains **NOT GO**. Win/Loss visual screens must remain non-settl
 
 ## 12. Admin Winrate and automatic multiplier contract — 2026-12-15
 
-**Status:** IMPLEMENTED IN REVIEW BRANCH; CI RUN #1224 IN PROGRESS; NOT YET DEPLOYED.
+**Status:** MERGED, MIGRATED, AND DEPLOYED TO PRODUCTION. Production transaction acceptance remains blocked by the absence of configured policy and controlled Member data.
 
-**Branch:** `fix/koin-contract-mainline-20261215`  
-**Pull request:** #93 — https://github.com/aryaandrayugabali01-hue/bin/pull/93  
-**Base:** `main` at `511db821cf453b88346f553f4efd38e978799477`. The review branch is ahead of this base and has no behind commits at the last compare check.
+**PR:** #93 — https://github.com/aryaandrayugabali01-hue/bin/pull/93 (merged)  
+**Main commit:** `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`  
+**GitHub Actions main push:** run #1232, conclusion SUCCESS. Validation includes local D1 migration history, source packing, `npm run check`, and `npm test`: **330 passed, 0 failed**.  
+**Production D1 migration:** `0028_winrate_multiplier_contract.sql` applied at `2026-12-15 04:30:11`.  
+**Worker:** `biner`  
+**Cloudflare deployment ID:** `f5623454-2c7c-451e-a0c2-fb59e28edff1`  
+**Worker Version ID:** `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`  
+**Traffic allocation:** **100%**  
+**Deployment timestamp:** `2026-12-15T04:30:16.168586Z`.
 
-### Product rule reconciled
+### Product contract
 
 - Admin controls only **Winrate Global** and **Winrate Per User** percentages.
-- Active, effective Per User policy overrides Global; absent an active override, Global is the fallback. Without an effective Global policy, new rounds are blocked.
-- Initial Global percentage remains blank and has not been seeded. Admin must explicitly choose the value.
-- A MENANG settlement uses a system-random total multiplier from **1.85x–1.95x inclusive**, in 0.01x increments, including the original stake. Profit component is 85%–95% of stake. The same mechanism applies to UP and DOWN.
-- KALAH returns 0 Koin. Market prices remain reference visuals; the server-side outcome is determined by the effective Winrate policy.
-- Legacy `payout_factor_bp` remains only for historical compatibility. New settlements store `win_profit_percent` and `total_multiplier_bp`; public round output exposes `payoutMultiplier` as the total return.
-- Legacy `tradeMultiplier` / `.nx-trade-multipliers` refers to old Long/Short leverage, not the Koin multiplier; those routes are retired.
+- Active, effective Per User policy overrides Global; without an active override, Global is used. Without an effective Global policy, new rounds are blocked.
+- Initial Global percentage remains blank and is not seeded. Admin must explicitly choose the value.
+- On MENANG, the system generates a random total multiplier from **1.85x–1.95x inclusive**, in 0.01x increments, including the original stake. Profit component is 85%–95% of the stake. The same rule applies to UP and DOWN.
+- On KALAH, the round returns 0 Koin. Market prices are reference visuals; server-side outcome is generated from the effective Winrate policy.
+- Legacy `payout_factor_bp` remains for historical compatibility. New rounds store `win_profit_percent` and `total_multiplier_bp`; public round output exposes `payoutMultiplier` as total return.
+- Legacy `tradeMultiplier` / `.nx-trade-multipliers` refers to old Long/Short leverage, not Koin payout; those routes remain retired.
 
-### Changed files
+### Implemented files and safeguards
 
-- `src/koin-engine.js`: per-round probability outcome; Global/Per User Winrate resolution; strict rejection of legacy payout/distribution Admin fields; UP/DOWN aliases; explicit settlement fields; duplicate-round replay; persistent policy idempotency; idempotent Admin provisioning replay.
-- `src/ui.js`: Admin Winrate Global and Per User forms wired to backend endpoints; manual ledger-backed Koin provisioning; persistent session idempotency keys for all three Admin operations; Member UI labels consistently describe the automatic multiplier while round confirmation stays preview-only.
-- `src/index.js`: public config exposes the fixed system multiplier rule and `adminConfigurable: false`.
-- `migrations/0028_winrate_multiplier_contract.sql`: additive profit/multiplier columns; historical backfill; Winrate-only policy triggers; PROBABILITY-only round inserts; snapshot range validation; settlement arithmetic and state-transition checks.
-- `README.md`, `docs/KOIN_WINRATE_MULTIPLIER_RULES.md`, and `docs/KOIN_WINRATE_MULTIPLIER_CONTRACT.md`: reconciled product and technical rules.
-- Koin engine, Admin UI, Member UI, Admin navigation, and Gate 0 visual regression tests updated/added.
+- `src/koin-engine.js`: Global fallback and Per User override; per-round probability outcome; rejection of legacy payout/distribution Admin input; UP/DOWN aliases; separate profit and total multiplier fields; snapshotting; duplicate-order replay; policy and provisioning idempotency.
+- `src/ui.js`: Admin Global and Per User Winrate forms; manual ledger-backed Koin provisioning; persistent idempotency keys on Admin submissions; consistent Member Arena multiplier copy. Member round confirmation remains preview-only.
+- `src/index.js`: public config exposes system multiplier range and `adminConfigurable: false`.
+- `migrations/0028_winrate_multiplier_contract.sql`: explicit profit/multiplier columns; historical data backfill; Winrate-only policy triggers; probability-only round trigger; payout-rule snapshot validation; settlement arithmetic and state-transition guards.
+- `README.md`, `docs/KOIN_WINRATE_MULTIPLIER_RULES.md`, `docs/KOIN_WINRATE_MULTIPLIER_CONTRACT.md`: terminology and technical contract aligned.
+- Regression tests cover multiplier bounds/math, Global/Per User precedence, duplicate round identity, idempotent provisioning replay, concurrent settlement, retry/recovery, cross-Member ownership, payout snapshot and migration guards.
 
-### Acceptance and production evidence
+### Production verification
 
-- New automated coverage includes duplicate round request identity, duplicate provisioning replay, concurrent settlement transition, retry/recovery after a transient settlement failure, Global fallback/Per User precedence, cross-member round ownership, profit/multiplier arithmetic, and snapshot field/range guards.
-- GitHub Actions run #1224: source packing and dependency installation completed successfully; syntax/regression validation was still running at the last check. Do not mark CI passed until its final conclusion is read.
-- Production D1 `biner-db` was queried read-only. Migration ledger ends at `0027_koin_payout_factor_range.sql`; migration 0028 is not applied. Production has 4 user records and zero Koin accounts, rounds, policy versions, ledger rows, and policy audit records.
-- Production reconciliation: 0 accounts checked, 0 mismatches; this is an empty-data check, not an observed transaction reconciliation. Orphan ledger rows, orphan round owners, and overdue RUNNING rounds are all zero.
-- No production policy, Koin credit, account, round, ledger, or audit mutation was performed. No initial Winrate was guessed or seeded.
-- With no Koin account, no Global policy and no controlled test Member, live production provisioning/order/settlement acceptance remains **BLOCKED / NOT EXECUTED**. Do not report Gate 0 GO based only on mock tests, empty production queries, or a successful deployment.
+- Cloudflare D1 migration history confirms `0028_winrate_multiplier_contract.sql` is applied; `koin_rounds` has `win_profit_percent` and `total_multiplier_bp`.
+- Production still has 4 users and 0 Koin accounts, 0 rounds, 0 Winrate policy versions, 0 Koin ledger rows, and 0 policy audit rows. No sample or dummy Global Winrate and no test Koin balance were inserted.
+- Current balance-ledger reconciliation checked **0 accounts** with **0 mismatches**. This is an empty-data check, not a transaction reconciliation with real records. Orphan ledger rows, orphan round owners, and overdue RUNNING rounds are 0.
+- Current user eligibility: 3 active Members, none verified; therefore Per User override selection is unavailable until at least one Member is verified.
+- Cloudflare control-plane confirms Worker version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` at 100% traffic. Direct HTTP reads of `/api/health` and `/api/config` could not be completed from this tool environment; do not claim a separate browser-level smoke test.
+- Production transaction acceptance (real provisioning, duplicate orders, simultaneous live settlement, recovery with real rounds, and non-empty ledger reconciliation) remains **NOT EXECUTED** because there is no initial Global policy, Koin account, or controlled verified test Member. The automated regression tests use isolated/mock database fixtures and are not live production transaction evidence.
 
 ### Next exact action
 
-Read the final result of GitHub Actions run #1224 for PR #93. If it passes, merge PR #93 and verify the main-branch deploy, migration 0028, and Worker version/traffic. Then have Admin enter the approved Global Winrate percentage; only after a controlled, authorized Member test account and policy exist can production provisioning, duplicate order, concurrency, recovery, and non-empty balance-ledger acceptance be completed.
+Admin must set the approved Global Winrate percentage, then provision Koin to an authorized active Member. Verify that Member's identity and eligibility first. After there is a valid test account and configured policy, complete production acceptance with duplicate order, concurrent settlement, recovery, ownership isolation, and non-empty balance-ledger reconciliation. Do not seed a demo percentage or use dummy balances to make the system appear active.
