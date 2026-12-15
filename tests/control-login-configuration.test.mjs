@@ -16,6 +16,8 @@ function controlLoginSource() {
 async function invokeControlLogin({ role = 'admin', env = {}, body, managed = null, passwordValid = false }) {
   const admissionCalls = [];
   const cleanupCalls = [];
+  const dummyHashCalls = [];
+  const callOrder = [];
   const context = {
     env: {
       ...env,
@@ -34,8 +36,9 @@ async function invokeControlLogin({ role = 'admin', env = {}, body, managed = nu
     readJson: async () => body,
     constantTimeEqual: (left, right) => left === right,
     digest: async () => 'managed-admin-fingerprint',
-    verifyPassword: async () => passwordValid,
-    admitDualRateLimitAttempt: async (_env, keys) => { admissionCalls.push(keys); return true; },
+    hashPassword: async () => { dummyHashCalls.push(true); callOrder.push('dummy-pbkdf2'); return 'dummy-hash'; },
+    verifyPassword: async () => { callOrder.push('password-verify'); return passwordValid; },
+    admitDualRateLimitAttempt: async (_env, keys) => { admissionCalls.push(keys); callOrder.push('rate-limit-admission'); return true; },
     ensureControlUser: async (_env, _role, username) => ({
       id: 'control-1', email: username, display_name: username, role, status: 'ACTIVE'
     }),
@@ -49,20 +52,42 @@ async function invokeControlLogin({ role = 'admin', env = {}, body, managed = nu
     controlLoginSource() + '\ncontrolLogin(request, env, role);',
     context
   );
-  return { result, admissionCalls, cleanupCalls };
+  return { result, admissionCalls, cleanupCalls, dummyHashCalls, callOrder };
 }
 
-test('missing Admin credentials return a configuration error without consuming login attempts', async () => {
-  const { result, admissionCalls, cleanupCalls } = await invokeControlLogin({
+test('unknown managed Admin usernames receive a throttled generic failure when secret credentials are absent', async () => {
+  const { result, admissionCalls, cleanupCalls, dummyHashCalls, callOrder } = await invokeControlLogin({
     env: { ADMIN_USERNAME: 'bineradmin' },
-    body: { username: 'bineradmin', password: 'anything' }
+    body: { username: 'unknown-admin', password: 'anything' }
   });
   assert.equal(result.kind, 'fail');
-  assert.equal(result.status, 503);
-  assert.equal(result.code, 'CONTROL_LOGIN_NOT_CONFIGURED');
-  assert.match(result.message, /ADMIN_PASSWORD/);
-  assert.deepEqual(admissionCalls, []);
+  assert.equal(result.status, 401);
+  assert.equal(result.code, 'INVALID_CREDENTIALS');
+  assert.equal(result.message, 'Username atau password tidak sesuai.');
+  assert.deepEqual(admissionCalls.map(keys => Array.from(keys)), [['control-login:admin:ip:198.51.100.10', 'control-login:admin:user:unknown-admin']]);
   assert.deepEqual(cleanupCalls, []);
+  assert.equal(dummyHashCalls.length, 1);
+  assert.deepEqual(callOrder, ['rate-limit-admission', 'dummy-pbkdf2']);
+});
+
+test('known managed Admin with a wrong password receives the same generic failure', async () => {
+  const { result, callOrder } = await invokeControlLogin({
+    body: { username: 'opsadmin', password: 'wrong-managed-password' },
+    managed: {
+      id: 'admin-1',
+      email: 'managed-admin@example.internal',
+      display_name: 'opsadmin',
+      role: 'admin',
+      status: 'ACTIVE',
+      password_hash: 'stored-hash'
+    },
+    passwordValid: false
+  });
+  assert.equal(result.kind, 'fail');
+  assert.equal(result.status, 401);
+  assert.equal(result.code, 'INVALID_CREDENTIALS');
+  assert.equal(result.message, 'Username atau password tidak sesuai.');
+  assert.deepEqual(callOrder, ['rate-limit-admission', 'password-verify']);
 });
 
 test('configured Admin credentials with a wrong password are rejected after dual-scope rate-limit admission', async () => {
