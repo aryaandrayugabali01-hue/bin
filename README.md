@@ -72,7 +72,7 @@ Do not run `npm run db:remote` as part of routine application validation. Produc
 
 `wrangler.jsonc` targets the existing Worker `biner`, D1 database `biner-db`, binding `DB`, and domain `biner.my.id`. Continue using these resources. Do not create parallel Workers, databases, domains, repositories, or identity sources.
 
-The GitHub Actions workflow `.github/workflows/deploy.yml` validates pull requests and pushes to `main`. A push to `main` may deploy the existing Worker when one of `CLOUDFLARE_API_TOKEN`, `CF_API_TOKEN`, or `CLOUDFLARE_TOKEN` is configured. A passing test job and a successful deployment are separate evidence; confirm both the workflow and Cloudflare's active Worker version and traffic allocation.
+The GitHub Actions workflow `.github/workflows/deploy.yml` runs validation on pull requests and pushes to `main`, but **does not deploy production on push**. Production D1 migration and Worker deployment are available only through an explicit `workflow_dispatch` release with `release_authorized=YES`, `approve_d1_migrations=YES`, `approve_worker_deploy=YES`, an exact current audit-branch commit containing `GATE0_DECISION: GO`, verified D1 backup/restore and Worker rollback evidence, and a change reference. A passing CI job is not production acceptance; verify the active Worker version and traffic allocation separately.
 
 ## Session continuity
 
