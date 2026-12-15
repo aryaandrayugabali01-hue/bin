@@ -219,7 +219,7 @@ test('Explicit multiplier migration preserves legacy rounds and enforces 1.85xâ€
   assert.match(contractMigration,/ADD COLUMN win_profit_percent/);
   assert.match(contractMigration,/ADD COLUMN total_multiplier_bp/);
   assert.match(contractMigration,/total_multiplier_bp NOT BETWEEN 18500 AND 19500/);
-  assert.match(contractMigration,/UPDATE koin_rounds\\s+SET win_profit_percent = payout_factor_bp,[\\s\\S]*?WHERE status='SETTLED'/);
+  assert.match(contractMigration,/UPDATE koin_rounds\s+SET win_profit_percent = payout_factor_bp,[\s\S]*?WHERE status='SETTLED'/);
   assert.match(contractMigration,/DROP TRIGGER IF EXISTS koin_round_validate_settlement/);
   assert.match(contractMigration,/koin_round_probability_only/);
 });
