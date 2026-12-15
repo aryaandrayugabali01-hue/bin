@@ -451,7 +451,7 @@ async function adminHandler(request, env, user, path, method, url) {
     catch (error) { if (String(error).toUpperCase().includes('UNIQUE')) return errorReply('Idempotency-Key sudah pernah digunakan.',409,'POLICY_REQUEST_REPLAY'); throw error; }
     return reply({ok:true,control:after});
   }
-  const provision = path.match(/^\\/api\\/admin\\/koin\\/accounts\\/([0-9a-f-]{36})\\/provision$/i);
+  const provision = path.match(new RegExp('^/api/admin/koin/accounts/([0-9a-f-]{36})/provision$', 'i'));
   if (provision && method === 'POST') {
     const requestId = validIdempotencyKey(request);
     const body = await request.json();
