@@ -4848,7 +4848,7 @@ function memberKoinEmptyState(title,description,page,label){
 function memberKoinHomeView(){
  const user=state.user||{};
  const name=String(user.display_name||'Pemain');
- const quoteAssets=['XAUUSD.vxc','BTCUSD.vxc','EURUSD.vxc','XAGUSD.vxc','ETHUSD.vxc'];
+ const quoteAssets=['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'];
  const quotes=quoteAssets.map(function(symbol){
   return '<button type="button" class="biner-home-quote-row" data-page="arena"><span><b>'+esc(symbol)+'</b><small>Market reference</small></span><strong>—</strong><em>Belum tersedia</em></button>';
  }).join('');
@@ -4861,12 +4861,10 @@ function memberKoinHomeView(){
 }
 function memberKoinArenaView(){
  const symbols=[
-  ['XAUUSD.vxc','Emas vs US Dollar'],
-  ['BTCUSD.vxc','Bitcoin vs US Dollar'],
-  ['CADJPY.vxc','Canadian Dollar vs Yen'],
-  ['EURUSD.vxc','Euro vs US Dollar'],
-  ['EURCAD.vxc','Euro vs Canadian Dollar'],
-  ['XAGUSD.vxc','Silver vs US Dollar']
+  ['BTC/USDT','Bitcoin / Tether'],
+  ['ETH/USDT','Ethereum / Tether'],
+  ['XAU/USD','Gold / US Dollar'],
+  ['EUR/USD','Euro / US Dollar']
  ];
  const selectedAsset=String(state.koinSelectedAsset||'');
  const selectedAmount=String(state.koinSelectedAmount||'');
@@ -4900,7 +4898,7 @@ function memberKoinArenaView(){
   '</div>';
 }
 function memberKoinAllSymbolsView(){
- const symbols=['XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURUSD.vxc','EURCAD.vxc','XAGUSD.vxc'];
+ const symbols=['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'];
  const rows=symbols.map(function(symbol){
   return '<button type="button" class="biner-all-symbols-row" data-koin-all-symbol-select="'+symbol+'" aria-label="Pilih '+symbol+'"><b>'+symbol+'</b><span class="biner-all-symbols-change">—</span><span>—</span><span>—</span></button>';
  }).join('');
@@ -4917,10 +4915,10 @@ function memberKoinModalHtml(kind){
  const selectedAmount=state.koinSelectedAmount?Number(state.koinSelectedAmount).toLocaleString('id-ID')+' Koin':'Belum diisi';
  const duration=String(state.koinSelectedDuration||'60s');
  const direction=state.koinPreviewDirection==='up'?'UP':state.koinPreviewDirection==='down'?'DOWN':'Belum dipilih';
- const symbols=['XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURUSD.vxc','EURCAD.vxc','XAGUSD.vxc'];
+ const symbols=['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'];
  const content=preview?
   '<div class="biner-koin-modal-grid"><div><small>Simbol</small><strong>'+esc(selectedAsset)+'</strong></div><div><small>Arah</small><strong>'+direction+'</strong></div><div><small>Nominal</small><strong>'+esc(selectedAmount)+'</strong></div><div><small>Durasi</small><strong>'+esc(duration)+'</strong></div><div><small>Pengali</small><strong>Belum dikonfigurasi</strong></div><div><small>Status</small><strong>MODE PRATINJAU</strong></div></div><p>Hasil ronde menggunakan profil tingkat keberhasilan (winrate) yang dikonfigurasi Admin untuk permainan Koin internal. Hasil bukan settlement berdasarkan harga pasar; grafik hanya referensi edukasi.</p><p>Pratinjau ini tidak membuat ronde, tidak mengunci atau mengubah Koin, dan tidak mengirim permintaan ke server.</p>'
-  :'<label class="biner-koin-asset-search">Cari simbol<input type="search" data-koin-asset-search placeholder="Cari XAUUSD.vxc, BTCUSD.vxc..." autocomplete="off"></label><p class="biner-koin-asset-empty" data-koin-asset-empty hidden>Simbol tidak ditemukan.</p><div class="biner-koin-asset-list">'+symbols.map(function(symbol){const active=String(state.koinSelectedAsset||'')===symbol;return '<button type="button" class="biner-koin-asset-option'+(active?' is-selected':'')+'" data-koin-asset-select="'+symbol+'" aria-pressed="'+(active?'true':'false')+'"><span><b>'+symbol+'</b><small>Harga market reference belum tersedia</small></span><em>'+(active?'Dipilih':'Pilih simbol')+'</em></button>';}).join('')+'</div><p>Daftar simbol mengikuti pilihan aset pada mockup BINER v1.1. Data harga tetap menunggu sumber market yang sah.</p>';
+  :'<label class="biner-koin-asset-search">Cari simbol<input type="search" data-koin-asset-search placeholder="Cari BTC/USDT, ETH/USDT..." autocomplete="off"></label><p class="biner-koin-asset-empty" data-koin-asset-empty hidden>Simbol tidak ditemukan.</p><div class="biner-koin-asset-list">'+symbols.map(function(symbol){const active=String(state.koinSelectedAsset||'')===symbol;return '<button type="button" class="biner-koin-asset-option'+(active?' is-selected':'')+'" data-koin-asset-select="'+symbol+'" aria-pressed="'+(active?'true':'false')+'"><span><b>'+symbol+'</b><small>Harga market reference belum tersedia</small></span><em>'+(active?'Dipilih':'Pilih simbol')+'</em></button>';}).join('')+'</div><p>Daftar simbol mengikuti pilihan aset pada mockup BINER v1.1. Data harga tetap menunggu sumber market yang sah.</p>';
  const footer=preview?'<button type="button" class="biner-koin-confirm-disabled" disabled aria-disabled="true" title="Menunggu kelulusan Gate Tahap 0 dan spesifikasi ronde">Konfirmasi &amp; Mulai Ronde</button><button type="button" data-koin-modal-close>Batal</button>':'<button type="button" data-koin-modal-close>Tutup</button>';
  return '<div class="biner-koin-modal-backdrop"><section class="biner-koin-modal" role="dialog" aria-modal="true" aria-labelledby="biner-koin-modal-title"><div class="biner-koin-modal-head"><small>BINER · MODE PRATINJAU</small><button type="button" class="biner-koin-modal-close" data-koin-modal-close aria-label="Tutup dialog">×</button></div><h2 id="biner-koin-modal-title">'+title+'</h2>'+content+'<div class="biner-koin-modal-footer">'+footer+'</div></section></div>';
 }
