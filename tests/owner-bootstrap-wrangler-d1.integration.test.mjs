@@ -386,6 +386,12 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     });
     assert.equal(adminForDeleteResponse.status, 201);
     const adminForDelete = (await adminForDeleteResponse.json()).admin;
+    const adminKeepAliveResponse = await api(base, '/api/owner/admins', {
+      cookieName:'biner_owner_session', token:configuredOwnerToken,
+      method:'POST', origin:base, ip:'203.0.113.18',
+      body:{ username:'qa-admin-keep-alive', password:'local-only-admin-secret-2026' }
+    });
+    assert.equal(adminKeepAliveResponse.status, 201, 'a second Admin keeps the minimum active Admin invariant satisfied');
     await executeSqlFile(
       workspace, persistDir, 'fail-owner-admin-delete-audit.sql',
       "CREATE TRIGGER qa_fail_owner_admin_delete_audit BEFORE INSERT ON audit_logs " +
