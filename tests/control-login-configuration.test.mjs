@@ -10,7 +10,11 @@ function controlLoginSource() {
   const start = worker.indexOf('async function controlLogin(');
   const end = worker.indexOf('\nasync function rateLimitAuth(', start);
   assert.ok(start >= 0 && end > start, 'controlLogin source must be present');
-  return worker.slice(start, end);
+  const login = worker.slice(start, end);
+  const helperStart = worker.indexOf('async function admitDualRateLimitAttempt(');
+  const helperEnd = worker.indexOf('\\nasync function authBlocked(', helperStart);
+  assert.ok(helperStart >= 0 && helperEnd > helperStart, 'atomic dual rate limiter source must be present');
+  return login + '\\n' + worker.slice(helperStart, helperEnd);
 }
 
 async function invokeControlLogin({ role = 'admin', env = {}, body, managed = null, passwordValid = false }) {
@@ -19,10 +23,13 @@ async function invokeControlLogin({ role = 'admin', env = {}, body, managed = nu
     env: {
       ...env,
       DB: {
-        prepare() {
+        prepare(sql) {
           return {
-            bind() {
-              return { first: async () => managed };
+            bind(...args) {
+              return {
+                first: async () => managed,
+                run: async () => ({ meta: { changes: (sql.match(/SELECT \\? AS key/g) || []).length } })
+              };
             }
           };
         }
