@@ -387,3 +387,20 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 **Post-merge production verification:** main push run #1239 is validating only. `.github/workflows/deploy.yml` allows production migration/deploy only through manual `workflow_dispatch` with Gate 0 GO, D1 migration, and Worker deployment approvals and required evidence. Cloudflare still shows the previous Worker version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` at 100%. Production D1 remains at migration 0028; migration 0029 is not applied, `koin_policy_versions` and `koin_policy_audit` remain empty. No production write or deploy was made.
 
 **Next exact action:** keep production unchanged until `audit/gate0-v11` contains an approved `GATE0_DECISION: GO`, plus verified backup/restore and Worker rollback evidence. Only then use the protected manual release workflow to apply migration 0029 and deploy the existing Worker. Per User overrides still require an active verified Member.
+
+
+## 15. Live production and Winrate mainline refresh — 2026-12-15
+
+**Evidence report:** `docs/gate0/evidence/run203-live-production-winrate-mainline-20261215.md` on `audit/gate0-v11`.  
+**Main HEAD:** `0f531fa2e4e44ded7f15af839a466540c62b5693`.  
+**Current Gate 0:** **NO-GO**.
+
+- PR #95 merged Global/Per User sliders and initial Global Winrate 50.00%. Exact PR CI #1238 passed 338/338. Main push run #1240 passed validation; production deploy was skipped.
+- Production Worker remains `biner`, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic. The slider source change is not deployed.
+- Production D1 `biner-db` has migration 0028 latest; 0029 not applied. Eight Koin tables exist, but Koin accounts, rounds, ledger rows, policy versions and policy audit rows are all zero.
+- Production users: 1 active Admin, 3 active Members, 0 verified active Members, 0 Owner. Therefore Global 50.00% is not yet persisted/active; Per User is unavailable.
+- Winrate controls are the only Admin policy settings: 0.00%–100.00%, step 0.01%, save on release. Total system return is random 1.85x–1.95x including stake, equivalent to 85%–95% profit; UP and DOWN share the range. Stake is 100.00–100,000.00 Koin.
+- Production remains gated by Gate 0 GO and release evidence. Production D1 restore/undo and Worker traffic rollback remain untested; owner security, public/auth, external-consumer and market-reference acceptance remain open.
+- Run 203 used only D1 SELECT statements: `rows_written=0`, `changed_db=false`. No production migration, policy seed, Koin provisioning, settlement, secret change or Worker deploy was made.
+
+**Next exact action:** close the remaining Gate 0 blockers and verify production backup/restore and Worker rollback before a controlled release of migration 0029 and the current main Worker.
