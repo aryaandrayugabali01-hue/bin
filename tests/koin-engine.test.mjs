@@ -5,6 +5,7 @@ import { computeBatchQuota, formatKoin, parseKoinCents, secureRandomInt, toBasis
 
 const migration = await readFile(new URL('../migrations/0023_koin_engine.sql', import.meta.url), 'utf8');
 const engine = await readFile(new URL('../src/koin-engine.js', import.meta.url), 'utf8');
+const legacyRetirement = await readFile(new URL('../migrations/0024_remove_legacy_trading_contracts.sql', import.meta.url), 'utf8');
 
 test('Koin decimal parsing uses cents and ROUND_UP on positive values', () => {
   const cases = [['0.001',1],['1.231',124],['1.230',123],['9.999',1000],['250.00',25000],['0.01',1]];
@@ -60,4 +61,11 @@ test('Koin backend exposes authenticated Member and Admin route handlers', () =>
   assert.match(engine,/api\/koin\//);
   assert.match(engine,/KOIN_POLICY_PAUSED/);
   assert.match(engine,/KOIN_POLICY_NOT_CONFIGURED/);
+});
+
+test('Obsolete legacy trading position contracts are removed and Koin rounds remain separate', () => {
+  assert.match(legacyRetirement,/DROP TABLE IF EXISTS positions/);
+  assert.match(legacyRetirement,/DROP TABLE IF EXISTS trade_open_rate_limits/);
+  assert.match(migration,/CREATE TABLE IF NOT EXISTS koin_rounds/);
+  assert.doesNotMatch(legacyRetirement,/DROP TABLE IF EXISTS koin_rounds/);
 });
