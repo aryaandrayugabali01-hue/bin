@@ -56,4 +56,4 @@ The legacy `tradeMultiplier` and `.nx-trade-multipliers` labels refer to Long/Sh
 
 Required acceptance evidence covers duplicate order idempotency, concurrent settlement, retry/recovery after a transient failure, cross-member round ownership, provisioning and immutable ledger credit, and account-balance reconciliation against ledger events.
 
-Production acceptance must remain read-only unless a separately approved Admin Winrate value and a controlled test account are available. Do not create demo Koin, seed a Winrate, or generate artificial production rounds to make the dashboard look active.
+Production acceptance remains read-only except for the approved initial 50.00% Global Winrate seed defined in migration 0029. Any additional policy changes, Koin credits, or production rounds require a separately approved controlled test account. Do not create demo Koin or artificial production rounds to make the dashboard look active.
