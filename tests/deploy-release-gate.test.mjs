@@ -5,7 +5,9 @@ import test from 'node:test';
 const workflow = await readFile(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8');
 
 test('production deployment is never triggered by a main push or pull request', () => {
-  const deployJob = workflow.slice(workflow.indexOf('  deploy-production:'), workflow.indexOf('\n  ', workflow.indexOf('  deploy-production:') + 3));
+  const deployStart = workflow.indexOf('  deploy-production:');
+  assert.notEqual(deployStart, -1);
+  const deployJob = workflow.slice(deployStart);
   assert.match(deployJob, /github\.event_name == 'workflow_dispatch'/);
   assert.doesNotMatch(deployJob, /github\.event_name == 'push'/);
   assert.doesNotMatch(deployJob, /github\.event_name == 'pull_request'/);
