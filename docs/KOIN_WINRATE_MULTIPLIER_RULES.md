@@ -5,9 +5,10 @@ Admin hanya dapat membuat policy persentase Winrate:
 - `GLOBAL`: nilai awal **50.00%**, menjadi nilai dasar untuk semua anggota.
 - `PER_USER`: override untuk satu anggota aktif dan terverifikasi; jika aktif dan efektif, mengalahkan Global.
 - Panel Admin mengatur kedua persentase melalui slider 0.00%–100.00%, langkah 0.01%; perubahan disimpan otomatis saat slider dilepas.
+- Outcome distribution BINER v1.1 hanya `PROBABILITY`; `BATCH_QUOTA` resmi dihapus pada amendment BOS 15 Desember 2026. Tidak ada allocator batch aktif.
 - Tidak ada field konfigurasi payout, multiplier, distribusi hasil, atau ukuran batch pada API policy Admin.
 
-Permintaan policy yang menyertakan `payout`, `payoutMultiplier`, `payoutFactor`, `distributionMode`, `mode`, atau `batchSize` ditolak dengan `UNSUPPORTED_POLICY_FIELD`. Mesin memilih mekanisme distribusi internalnya sendiri.
+Permintaan policy yang menyertakan `payout`, `payoutMultiplier`, `payoutFactor`, `distributionMode`, `mode`, atau `batchSize` ditolak dengan `UNSUPPORTED_POLICY_FIELD`. Outcome dibuat per ronde melalui PROBABILITY berdasarkan Winrate efektif. Tabel batch lama hanya artefak kompatibilitas migrasi/riwayat dan tidak dipakai untuk eksekusi.
 
 ## Multiplier hasil MENANG
 Multiplier total termasuk modal berada pada rentang inklusif **1.85x–1.95x**.
