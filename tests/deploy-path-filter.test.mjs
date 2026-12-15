@@ -2,14 +2,18 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { hasRuntimeChanges } from './helpers/deploy-path-filter.mjs';
 
-test('docs, tests, Markdown and workflow-only changes do not deploy production', () => {
+test('docs, tests, Markdown and non-deployment workflow-only changes do not deploy production', () => {
   assert.equal(hasRuntimeChanges([
     'tests/d1-export-restore-local.integration.test.mjs',
     'tests/helpers/deploy-path-filter.mjs',
     'docs/gate0/GATE0_DECISION.md',
     'README.md',
-    '.github/workflows/deploy.yml'
+    '.github/workflows/other.yml'
   ]), false);
+});
+
+test('deployment workflow changes trigger the migration-and-deploy pipeline', () => {
+  assert.equal(hasRuntimeChanges(['.github/workflows/deploy.yml']), true);
 });
 
 test('Worker source, migrations and runtime configuration trigger deployment', () => {
