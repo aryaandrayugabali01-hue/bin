@@ -66,7 +66,7 @@ test('missing Admin credentials return a configuration error without consuming l
 });
 
 test('configured Admin credentials with a wrong password are rejected after dual-scope rate-limit admission', async () => {
-  const { result, rateLimitCalls } = await invokeControlLogin({
+  const { result, admissionCalls, cleanupCalls } = await invokeControlLogin({
     env: { ADMIN_USERNAME: 'bineradmin', ADMIN_PASSWORD: 'correct-secret' },
     body: { username: 'bineradmin', password: 'wrong-secret' }
   });
@@ -78,7 +78,7 @@ test('configured Admin credentials with a wrong password are rejected after dual
 });
 
 test('an active managed Admin login clears both admitted rate-limit keys', async () => {
-  const { result, rateLimitCalls } = await invokeControlLogin({
+  const { result, admissionCalls, cleanupCalls } = await invokeControlLogin({
     body: { username: 'opsadmin', password: 'managed-password' },
     managed: {
       id: 'admin-1',
