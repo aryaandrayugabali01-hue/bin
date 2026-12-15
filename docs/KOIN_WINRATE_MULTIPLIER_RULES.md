@@ -23,3 +23,8 @@ Winrate menentukan probabilitas outcome MENANG/KALAH saat ronde dibuat. Multipli
 
 ## Migrasi historis
 `0023_koin_engine.sql` adalah migrasi awal dan memiliki batas lama 89–95. `0027_koin_payout_factor_range.sql` adalah migrasi koreksi produksi yang memperluas batas menjadi 85–95. Jangan mengedit migrasi yang sudah diterapkan; perubahan skema baru harus memakai nomor migrasi baru.
+
+
+## Kontrak implementasi dan acceptance
+
+Spesifikasi teknis terperinci, struktur snapshot, kolom profit/multiplier, trigger database, perlindungan retry/idempotency, dan persyaratan acceptance produksi mengikuti [KOIN_WINRATE_MULTIPLIER_CONTRACT.md](KOIN_WINRATE_MULTIPLIER_CONTRACT.md). Dokumen teknis ini melengkapi aturan produk di halaman ini, bukan membuat kontrol payout baru untuk Admin.
