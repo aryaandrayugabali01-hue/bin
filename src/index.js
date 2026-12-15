@@ -434,16 +434,9 @@ async function controlLogin(request, env, role) {
   const password = String(body.password || '');
 
   const configuredMatch = credentials.some(item => constantTimeEqual(username, item.username) && constantTimeEqual(password, item.password));
-  // Resolve a managed account only when configured credentials did not match.
-  // Never run PBKDF2 until the atomic IP + username limiter admits the attempt.
-  let managed = null;
-  if (!configuredMatch && role === 'admin' && /^[a-zA-Z0-9_.-]{3,40}$/.test(username)) {
-    const fingerprint = await digest('managed-admin:' + username.toLowerCase());
-    const email = 'managed-admin-' + fingerprint.replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24) + '@internal.biner.invalid';
-    managed = await env.DB.prepare("SELECT id,email,display_name,role,status,password_hash FROM users WHERE email=? AND role='admin' LIMIT 1").bind(email).first();
-  }
   // Do not disclose whether a managed Admin username exists when secret credentials are absent.
-  // Unknown/inactive identifiers receive the same generic failure and PBKDF2 work after rate-limit admission.
+  // Defer both its indexed lookup and PBKDF2 work until the atomic IP + username limiter admits the attempt.
+  const shouldLookupManaged = !configuredMatch && role === 'admin' && /^[a-zA-Z0-9_.-]{3,40}$/.test(username);
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
   const limiterKeys = [
     ('control-login:' + role + ':ip:' + ip).slice(0, 220),
@@ -453,6 +446,13 @@ async function controlLogin(request, env, role) {
     return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
   }
 
+  const managed = shouldLookupManaged
+    ? await (async () => {
+        const fingerprint = await digest('managed-admin:' + username.toLowerCase());
+        const email = 'managed-admin-' + fingerprint.replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24) + '@internal.biner.invalid';
+        return env.DB.prepare("SELECT id,email,display_name,role,status,password_hash FROM users WHERE email=? AND role='admin' LIMIT 1").bind(email).first();
+      })()
+    : null;
   let matched = configuredMatch;
   let account = null;
   if (!matched && role === 'admin') {
