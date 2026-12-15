@@ -634,8 +634,9 @@ async function routeApi(request, env, ctx) {
   if (path === '/api/auth/register' && method === 'POST') {
     const registrationIp = request.headers.get('CF-Connecting-IP') || 'unknown';
     const registrationKey = ('register:' + registrationIp).slice(0, 220);
-    if (await authBlocked(env, registrationKey)) return fail('Terlalu banyak percobaan registrasi. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
-    await rateLimitAuth(env, registrationKey, false);
+    if (!(await admitDualRateLimitAttempt(env, [registrationKey]))) {
+      return fail('Terlalu banyak percobaan registrasi. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
+    }
     const body = await readJson(request);
     const phone = normalizePhone(body.phone);
     const email = String(body.email || '').trim().toLowerCase();
@@ -667,7 +668,6 @@ async function routeApi(request, env, ctx) {
       if (String(error).toLowerCase().includes('unique')) return fail('Email atau nomor WhatsApp sudah terdaftar.', 409, 'ACCOUNT_EXISTS');
       throw error;
     }
-    await rateLimitAuth(env, registrationKey, true);
     const token = await sessionForUser(env, userId);
     return json({ ok: true, user: { id: userId, phone, email: email || phone, display_name: displayName, role: 'user', status: 'ACTIVE' } }, 201, { 'Set-Cookie': sessionCookie(token) });
   }
@@ -679,16 +679,24 @@ async function routeApi(request, env, ctx) {
     const phone = normalizePhone(body.phone || (email ? '' : identifier));
     const password = String(body.password || '');
     const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
-    const limiterKey = (ip + ':' + (email || phone)).slice(0, 220);
-    if (await authBlocked(env, limiterKey)) return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
+    const identifierForLimit = email || phone || identifier.toLowerCase() || 'unknown';
+    const limiterKeys = [
+      ('member-login:ip:' + ip).slice(0, 220),
+      ('member-login:identifier:' + identifierForLimit).slice(0, 220)
+    ];
+    if (!(await admitDualRateLimitAttempt(env, limiterKeys))) {
+      return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
+    }
     const user = email
       ? await env.DB.prepare('SELECT id,email,phone,display_name,password_hash,role,status FROM users WHERE lower(email)=? LIMIT 1').bind(email).first()
       : phone
         ? await env.DB.prepare('SELECT id,email,phone,display_name,password_hash,role,status FROM users WHERE phone=? LIMIT 1').bind(phone).first()
         : null;
     const verified = Boolean(user && await verifyPassword(password, user.password_hash));
-    await rateLimitAuth(env, limiterKey, verified);
     if (!verified || !user || user.status !== 'ACTIVE') return fail('Email/nomor WhatsApp atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
+    await env.DB.batch(limiterKeys.map(key =>
+      env.DB.prepare('DELETE FROM auth_attempts WHERE key=?').bind(key)
+    ));
     const token = await sessionForUser(env, user.id);
     await audit(env, user, 'USER_LOGIN', 'USER', user.id, {}, request);
     const publicEmail = user.email && !String(user.email).endsWith('@internal.biner.invalid') ? user.email : (user.phone || phone);
