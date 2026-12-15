@@ -226,10 +226,10 @@ async function allocateBatchOutcome(env, policy, scopeKey, now) {
   }
   throw Object.assign(new Error('Batch sedang digunakan oleh permintaan lain. Ulangi permintaan dengan Idempotency-Key yang sama.'), { status: 409, code: 'BATCH_CONFLICT' });
 }
-export const MIN_PAYOUT_FACTOR_PERCENT = 85;
-export const MAX_PAYOUT_FACTOR_PERCENT = 95;
+const MIN_PAYOUT_FACTOR_PERCENT = 85;
+const MAX_PAYOUT_FACTOR_PERCENT = 95;
 
-export function randomPayoutFactorPercent() {
+function randomPayoutFactorPercent() {
   return MIN_PAYOUT_FACTOR_PERCENT + secureRandomInt(MAX_PAYOUT_FACTOR_PERCENT - MIN_PAYOUT_FACTOR_PERCENT + 1);
 }
 
