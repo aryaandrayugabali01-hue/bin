@@ -9,6 +9,9 @@ ALTER TABLE koin_rounds
   ADD COLUMN total_multiplier_bp INTEGER
   CHECK (total_multiplier_bp IS NULL OR total_multiplier_bp BETWEEN 18500 AND 19500);
 
+-- Remove the old one-way settlement trigger before backfilling immutable historical rounds.
+DROP TRIGGER IF EXISTS koin_round_validate_settlement;
+
 -- Preserve historical settlement semantics without rewriting balances or ledger entries.
 UPDATE koin_rounds
 SET win_profit_percent = payout_factor_bp,
@@ -60,7 +63,6 @@ BEGIN
   END;
 END;
 
-DROP TRIGGER IF EXISTS koin_round_validate_settlement;
 CREATE TRIGGER koin_round_validate_settlement
 BEFORE UPDATE ON koin_rounds
 BEGIN
