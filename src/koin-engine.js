@@ -181,7 +181,7 @@ export async function settleDueRounds(env, userId = null) {
     // CSPRNG selects uniformly from the eleven approved payout factors.
     const profitPercent = row.planned_outcome === 'MENANG' ? randomWinProfitPercent() : null;
     const winAmount = profitPercent == null ? 0 : Number((BigInt(row.stake_cents) * BigInt(profitPercent) + 99n) / 100n);
-    const total = factor == null ? 0 : Number(row.stake_cents) + winAmount;
+    const total = profitPercent == null ? 0 : Number(row.stake_cents) + winAmount;
     const result = await env.DB.prepare(`UPDATE koin_rounds SET status='SETTLED',outcome=?,
       payout_factor_bp=?,win_amount_cents=?,total_payout_cents=?,settled_at=?
       WHERE id=? AND status='RUNNING' AND ends_at<=?`)
