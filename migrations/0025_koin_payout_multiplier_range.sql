@@ -59,32 +59,6 @@ CREATE INDEX IF NOT EXISTS idx_koin_rounds_user_outcome_created
 CREATE INDEX IF NOT EXISTS idx_koin_rounds_batch_position
   ON koin_rounds(batch_id, batch_position);
 
--- Provisioning is an audited append-only operation; its trigger creates the balance and ledger entry atomically.
-CREATE TRIGGER IF NOT EXISTS koin_admin_operation_validate_user
-BEFORE INSERT ON koin_admin_operations
-BEGIN
-  SELECT CASE WHEN NOT EXISTS (
-    SELECT 1 FROM users WHERE id=NEW.target_user_id AND role='user' AND status='ACTIVE'
-  ) THEN RAISE(ABORT, 'KOIN_TARGET_USER_INVALID') END;
-END;
-CREATE TRIGGER IF NOT EXISTS koin_admin_operation_apply
-AFTER INSERT ON koin_admin_operations
-BEGIN
-  INSERT INTO koin_accounts(user_id, available_cents, reserved_cents, created_at, updated_at)
-  VALUES (NEW.target_user_id, NEW.amount_cents, 0, NEW.created_at, NEW.created_at)
-  ON CONFLICT(user_id) DO UPDATE SET
-    available_cents=koin_accounts.available_cents + NEW.amount_cents,
-    updated_at=NEW.created_at;
-  INSERT INTO koin_ledger(
-    id,user_id,event_type,delta_available_cents,delta_reserved_cents,
-    balance_available_after_cents,balance_reserved_after_cents,
-    reference_type,reference_id,actor_user_id,idempotency_key,note,created_at
-  ) SELECT
-    lower(hex(randomblob(16))), NEW.target_user_id, 'PROVISION', NEW.amount_cents, 0,
-    a.available_cents, a.reserved_cents, 'ADMIN_OPERATION', NEW.id,
-    NEW.actor_user_id, 'provision:' || NEW.id, NEW.reason, NEW.created_at
-  FROM koin_accounts a WHERE a.user_id=NEW.target_user_id;
-END;
 CREATE TRIGGER IF NOT EXISTS koin_round_validate_reservation
 BEFORE INSERT ON koin_rounds
 BEGIN
