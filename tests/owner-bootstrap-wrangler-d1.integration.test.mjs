@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { execFileSync, spawn } from 'node:child_process';
-import { cp, copyFile, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { cp, copyFile, mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -196,6 +196,21 @@ function ownerCookie(response) {
   return decodeURIComponent(match[1]);
 }
 
+async function assertAllMigrationsApplied(workspace, persistDir) {
+  const migrationFiles = (await readdir(join(workspace, 'migrations')))
+    .filter(name => /^\\d+_.+\\.sql$/.test(name));
+  const migrations = queryRows(
+    workspace,
+    persistDir,
+    'SELECT COUNT(*) AS count FROM d1_migrations'
+  );
+  assert.equal(
+    Number(migrations[0]?.count),
+    migrationFiles.length,
+    `all ${migrationFiles.length} current migrations must be applied to isolated local D1`
+  );
+}
+
 test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 batch semantics', {
   skip: !enabled,
   timeout: 240000
@@ -245,11 +260,7 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     ].join('\n');
     await executeSqlFile(workspace, persistDir, 'seed-members.sql', seedSql);
 
-    const migrations = queryRows(
-      workspace, persistDir,
-      'SELECT COUNT(*) AS count FROM d1_migrations'
-    );
-    assert.equal(Number(migrations[0]?.count), 22, 'all 22 current migrations must be applied to isolated local D1');
+    await assertAllMigrationsApplied(workspace, persistDir);
 
     await executeSqlFile(
       workspace,
@@ -510,8 +521,7 @@ test('Owner control login provisions or adopts exactly one guard-bound Owner on 
         await executeSqlFile(workspace, persistDir, 'seed-owner-scenario.sql', scenario.seedSql);
       }
 
-      const migrations = queryRows(workspace, persistDir, 'SELECT COUNT(*) AS count FROM d1_migrations');
-      assert.equal(Number(migrations[0]?.count), 22, scenario.name + ': all current migrations must be applied locally');
+      await assertAllMigrationsApplied(workspace, persistDir);
 
       worker = await startWorker(workspace, persistDir);
       const base = worker.base;
