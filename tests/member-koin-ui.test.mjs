@@ -50,7 +50,7 @@ test('Koin Member screens do not render legacy IDR, trading or sample-balance co
 
 test('Arena asset selection follows the BINER v1.1 symbol-list mockup', () => {
   const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinModalHtml(kind){');
-  for (const symbol of ['XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURUSD.vxc','EURCAD.vxc','XAGUSD.vxc']) {
+  for (const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD']) {
     assert.ok(arena.includes(symbol), 'missing Arena symbol '+symbol);
   }
   assert.match(arena,/data-koin-symbol-search/);
@@ -276,7 +276,7 @@ test('Arena opens the dedicated All Symbols screen and keeps market values unava
   assert.match(arena,/data-koin-all-symbols-open/);
   assert.match(allSymbols,/data-koin-all-symbol-search/);
   assert.match(allSymbols,/data-koin-all-symbol-select/);
-  for(const symbol of ['XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURUSD.vxc','EURCAD.vxc','XAGUSD.vxc'])assert.ok(allSymbols.includes(symbol));
+  for(const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'])assert.ok(allSymbols.includes(symbol));
   assert.match(allSymbols,/Perubahan/);
   assert.match(allSymbols,/Bid/);
   assert.match(allSymbols,/Ask/);
@@ -335,4 +335,12 @@ test('An uncertain Member round request reuses its original payload and idempote
   assert.match(submit,/error\.status===409&&\['INSUFFICIENT_KOIN','KOIN_ACCOUNT_NOT_PROVISIONED'\]/);
   assert.match(ui,/error\.status=r\.status/);
   assert.match(submit,/Keep the original pending key\/payload after uncertain network or server failures/);
+});
+
+test('Member Market Reference uses the canonical four symbols and does not enable price-based outcome',()=>{
+  const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinAllSymbolsView(){');
+  const all=blockBetween(ui,'function memberKoinAllSymbolsView(){','function memberKoinModalHtml(kind){');
+  for(const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD']){assert.ok(arena.includes(symbol));assert.ok(all.includes(symbol));}
+  assert.match(arena,/harga tidak menentukan hasil ronde/);
+  assert.match(ui,/Market hanya referensi visual/);
 });
