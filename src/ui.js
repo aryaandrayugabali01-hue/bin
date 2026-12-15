@@ -3814,7 +3814,7 @@ const key=()=>crypto.randomUUID();
 const idemCache=new Map();
 function idemFor(id,payload){const sig=JSON.stringify(payload);const old=idemCache.get(id);if(old&&old.sig===sig)return old.key;let saved=null;try{saved=JSON.parse(sessionStorage.getItem('biner-idem:'+id)||'null')}catch{}if(saved&&saved.sig===sig&&typeof saved.key==='string'){idemCache.set(id,saved);return saved.key}const next={sig,key:key()};idemCache.set(id,next);try{sessionStorage.setItem('biner-idem:'+id,JSON.stringify(next))}catch{}return next.key}
 function clearIdem(id){idemCache.delete(id);try{sessionStorage.removeItem('biner-idem:'+id)}catch{}}
-async function api(path,options={}){const headers={'Content-Type':'application/json',...(options.headers||{})};if(options.idem){if(!options.idemKey)throw new Error('Kunci idempotensi transaksi belum dibuat.');headers['Idempotency-Key']=options.idemKey}const r=await fetch(path,{...options,headers,credentials:'include',body:options.body?JSON.stringify(options.body):undefined});const data=await r.json().catch(()=>({ok:false,error:{message:'Respons server tidak valid'}}));if(!r.ok||data.ok===false){const error=new Error(data.error?.message||data.message||'Permintaan gagal');error.code=data.error?.code||data.code||null;throw error}return data}
+async function api(path,options={}){const headers={'Content-Type':'application/json',...(options.headers||{})};if(options.idem){if(!options.idemKey)throw new Error('Kunci idempotensi transaksi belum dibuat.');headers['Idempotency-Key']=options.idemKey}const r=await fetch(path,{...options,headers,credentials:'include',body:options.body?JSON.stringify(options.body):undefined});const data=await r.json().catch(()=>({ok:false,error:{message:'Respons server tidak valid'}}));if(!r.ok||data.ok===false){const error=new Error(data.error?.message||data.message||'Permintaan gagal');error.code=data.error?.code||data.code||null;error.status=r.status;throw error}return data}
 function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.remove('hidden');clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>el.classList.add('hidden'),3200)}
 function amount(){return Number(String(state.margin).replace(',','.'))||0}
 function tradeNumber(value){const n=Number(String(value??'').replace(',','.'));return Number.isFinite(n)?n:0}
@@ -4950,29 +4950,72 @@ function memberKoinRoundCard(round){
  return '<button type="button" class="biner-koin-round-card" data-koin-round-open="'+esc(round.id)+'"><span><b>'+esc(round.symbol||'—')+' · '+esc(round.direction||'—')+'</b><small>'+esc(time)+'</small></span><strong>'+result+'</strong><span><small>Koin</small><b>'+esc(round.stake||'—')+'</b></span><span><small>Winrate Snapshot</small><b>'+esc(policy.effectiveWinrate==null?'—':memberKoinFormat(policy.effectiveWinrate)+'%')+' · '+esc(policy.scope||'—')+'</b></span><span><small>Durasi</small><b>'+String(round.durationSeconds||0)+' detik</b></span></button>';
 }
 async function submitMemberKoinRound(){
- const ready=memberKoinCanStart(true);if(!ready.ok)throw new Error(ready.reason);
- const payload={symbol:String(state.koinSelectedAsset),direction:state.koinPreviewDirection==='up'?'UP':'DOWN',stake:String(state.koinSelectedAmount),duration:memberKoinDurationSeconds(state.koinSelectedDuration)};
+ const readiness=memberKoinCanStart(true);
+ if(!readiness.ok)throw new Error(readiness.reason);
+ let payload={
+  symbol:String(state.koinSelectedAsset),
+  direction:state.koinPreviewDirection==='up'?'UP':'DOWN',
+  stake:String(state.koinSelectedAmount),
+  duration:memberKoinDurationSeconds(state.koinSelectedDuration)
+ };
  const idemId='koin-round:'+String(state.user&&state.user.id||'member');
- const idemKey=idemFor(idemId,payload);state.koinBusy=true;
+ const storageKey='biner-idem:'+idemId;
+ let stored=null;
+ try{stored=JSON.parse(sessionStorage.getItem(storageKey)||'null')}catch{}
+ let idemKey='';
+ if(stored&&typeof stored.key==='string'&&stored.pending===true){
+  if(stored.payload&&typeof stored.payload==='object'){
+   const changed=JSON.stringify(payload)!==JSON.stringify(stored.payload);
+   payload=stored.payload;
+   if(changed){
+    state.koinSelectedAsset=payload.symbol;
+    state.koinPreviewDirection=payload.direction==='UP'?'up':'down';
+    state.koinSelectedAmount=payload.stake;
+    state.koinSelectedDuration=({15:'15s',30:'30s',45:'45s',60:'60s',300:'5m'})[Number(payload.duration)]||'60s';
+    document.querySelector('.biner-koin-modal-backdrop')?.remove();
+    document.body.insertAdjacentHTML('beforeend',memberKoinConfirmHtml(state.koinPreviewDirection));
+    toast('Menyelaraskan permintaan sebelumnya agar tidak membuat ronde ganda.');
+   }
+   idemKey=stored.key;
+  }else{
+   if(stored.sig!==JSON.stringify(payload))throw new Error('Permintaan ronde sebelumnya belum terkonfirmasi. Gunakan parameter sebelumnya atau minta Admin memeriksa status ronde.');
+   idemKey=stored.key;
+  }
+ }else{
+  idemKey=idemFor(idemId,payload);
+  const record={sig:JSON.stringify(payload),key:idemKey,payload,pending:true};
+  try{sessionStorage.setItem(storageKey,JSON.stringify(record))}catch{}
+ }
+ state.koinBusy=true;
  const button=document.querySelector('[data-koin-round-confirm]');
  if(button){button.disabled=true;button.textContent='Memproses ronde…';}
  try{
   const response=await api('/api/koin/rounds',{method:'POST',body:payload,idem:true,idemKey});
-  clearIdem(idemId);state.koinBusy=false;state.koinLastResult=null;
+  clearIdem(idemId);
+  state.koinBusy=false;
+  state.koinLastResult=null;
   if(response.account)state.koinAccount=response.account;
   if(response.round)state.koinRounds=[response.round,...(state.koinRounds||[]).filter(item=>String(item.id)!==String(response.round.id))];
-  document.querySelector('.biner-koin-modal-backdrop')?.remove();state.koinArenaMode='assets';memberNavigate('contracts');
+  document.querySelector('.biner-koin-modal-backdrop')?.remove();
+  state.koinArenaMode='assets';
+  memberNavigate('contracts');
   await loadMemberKoinData({includeLedger:true});
   toast(response.replayed?'Ronde sebelumnya ditemukan dan disinkronkan.':'Ronde dibuat. Koin dicadangkan oleh server.');
-  render();return response.round;
+  render();
+  return response.round;
  }catch(error){
   state.koinBusy=false;
-  const node=document.querySelector('[data-koin-round-confirm]'),readiness=memberKoinCanStart(true);
-  if(node){node.disabled=!readiness.ok;node.textContent='Konfirmasi & Mulai Ronde';}
-  // Keep the idempotency key when the result is uncertain. A retry must replay, not reserve twice.
+  if(error.status===400||error.status===401||error.status===403||error.status===404||error.status===422||error.status===429||
+     (error.status===409&&['INSUFFICIENT_KOIN','KOIN_ACCOUNT_NOT_PROVISIONED'].includes(error.code))){
+   clearIdem(idemId);
+  }
+  const node=document.querySelector('[data-koin-round-confirm]'),check=memberKoinCanStart(true);
+  if(node){node.disabled=!check.ok;node.textContent='Konfirmasi & Mulai Ronde';}
+  // Keep the original pending key/payload after uncertain network or server failures.
   throw error;
  }
 }
+
 async function openMemberKoinRound(roundId){
  const id=String(roundId||'');if(!/^[0-9a-f-]{36}$/i.test(id))throw new Error('ID ronde tidak valid.');
  const result=await api('/api/koin/rounds/'+encodeURIComponent(id));state.koinSelectedRound=result.round||null;
