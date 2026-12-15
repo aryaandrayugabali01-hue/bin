@@ -436,22 +436,20 @@ async function controlLogin(request, env, role) {
   const body = await readJson(request);
   const username = String(body.username || '').trim();
   const password = String(body.password || '');
-  let matched = credentials.some(item => constantTimeEqual(username, item.username) && constantTimeEqual(password, item.password));
-  let account = null;
-  let managedAccountFound = false;
-  if (!matched && role === 'admin' && /^[a-zA-Z0-9_.-]{3,40}$/.test(username)) {
+
+  // Resolve a managed account cheaply before admission, but never run PBKDF2
+  // until the atomic IP + username limiter has admitted this attempt.
+  let managed = null;
+  if (role === 'admin' && /^[a-zA-Z0-9_.-]{3,40}$/.test(username)) {
     const fingerprint = await digest('managed-admin:' + username.toLowerCase());
     const email = 'managed-admin-' + fingerprint.replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24) + '@internal.biner.invalid';
-    const managed = await env.DB.prepare("SELECT id,email,display_name,role,status,password_hash FROM users WHERE email=? AND role='admin' LIMIT 1").bind(email).first();
-    managedAccountFound = Boolean(managed);
-    if (managed && managed.status === 'ACTIVE' && await verifyPassword(password, managed.password_hash)) {
-      account = managed;
-      matched = true;
-    }
+    managed = await env.DB.prepare("SELECT id,email,display_name,role,status,password_hash FROM users WHERE email=? AND role='admin' LIMIT 1").bind(email).first();
   }
+  const managedAccountFound = Boolean(managed);
   if (role === 'admin' && credentials.length === 0 && !managedAccountFound) {
     return fail('Akun Admin belum dikonfigurasi. Tambahkan pasangan ADMIN_USERNAME dan ADMIN_PASSWORD (atau ADMIN_USERNAME2 dan ADMIN_PASSWORD2) pada Cloudflare Worker Secrets.', 503, 'CONTROL_LOGIN_NOT_CONFIGURED');
   }
+
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
   const limiterKeys = [
     ('control-login:' + role + ':ip:' + ip).slice(0, 220),
@@ -459,6 +457,13 @@ async function controlLogin(request, env, role) {
   ];
   if (!(await admitDualRateLimitAttempt(env, limiterKeys))) {
     return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
+  }
+
+  let matched = credentials.some(item => constantTimeEqual(username, item.username) && constantTimeEqual(password, item.password));
+  let account = null;
+  if (!matched && managed && managed.status === 'ACTIVE' && await verifyPassword(password, managed.password_hash)) {
+    account = managed;
+    matched = true;
   }
   if (!matched) return fail('Username atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
   await env.DB.batch(limiterKeys.map(key =>
@@ -475,7 +480,6 @@ async function controlLogin(request, env, role) {
   };
   return json({ ok: true, authenticated: true, user: user }, 200, { 'Set-Cookie': sessionCookie(token, maxAge, cookieName, role === 'owner' ? 'Strict' : 'Lax') });
 }
-
 async function rateLimitAuth(env, key, success) {
   const now = Math.floor(Date.now() / 1000);
   if (success) {
