@@ -293,8 +293,10 @@ test('registration no longer requires invitation codes and ignores legacy invite
   assert.equal(DB.users.length, 2);
 });
  
-test('Admin and Owner credentials establish separate role-validated sessions', async () => {
+test('Admin and Owner credentials establish separate role-validated sessions for a guard-bound Owner', async () => {
   const DB = new FakeD1();
+  DB.users.push({id:'runtime-owner-id',email:'runtime-owner@internal.biner.invalid',display_name:'runtime-owner',role:'owner',status:'ACTIVE',phone:null,password_hash:'control-secret-only',created_at:new Date().toISOString()});
+  DB.ownerGuard.push({singleton_id:1,owner_user_id:'runtime-owner-id'});
   const env = {
     DB,
     ADMIN_USERNAME:'runtime-admin',
@@ -331,6 +333,8 @@ test('Admin and Owner credentials establish separate role-validated sessions', a
 
 test('Admin invitation API is locked to the two-code whitelist and cannot issue extra codes', async () => {
   const DB = new FakeD1();
+  DB.users.push({id:'runtime-owner-id',email:'runtime-owner@internal.biner.invalid',display_name:'runtime-owner',role:'owner',status:'ACTIVE',phone:null,password_hash:'control-secret-only',created_at:new Date().toISOString()});
+  DB.ownerGuard.push({singleton_id:1,owner_user_id:'runtime-owner-id'});
   const env = {
     DB,
     ADMIN_USERNAME:'runtime-admin',
