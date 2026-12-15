@@ -101,7 +101,7 @@ function publicRound(row) {
       resolvedAt: row.policy_resolved_at,
       snapshot
     },
-    payoutFactor: row.payout_factor_bp == null ? null : Number(row.payout_factor_bp) / 100,
+    payoutMultiplier: row.payout_factor_bp == null ? null : 1 + Number(row.payout_factor_bp) / 100,
     winAmount: formatKoin(row.win_amount_cents),
     totalPayout: formatKoin(row.total_payout_cents),
     startsAt: row.starts_at,
@@ -179,13 +179,13 @@ export async function settleDueRounds(env, userId = null) {
   let settled = 0;
   for (const row of (due.results || [])) {
     // CSPRNG selects uniformly from the eleven approved payout factors.
-    const factor = row.planned_outcome === 'MENANG' ? randomPayoutFactorPercent() : null;
-    const winAmount = factor == null ? 0 : Number((BigInt(row.stake_cents) * BigInt(factor) + 99n) / 100n);
+    const profitPercent = row.planned_outcome === 'MENANG' ? randomWinProfitPercent() : null;
+    const winAmount = profitPercent == null ? 0 : Number((BigInt(row.stake_cents) * BigInt(profitPercent) + 99n) / 100n);
     const total = factor == null ? 0 : Number(row.stake_cents) + winAmount;
     const result = await env.DB.prepare(`UPDATE koin_rounds SET status='SETTLED',outcome=?,
       payout_factor_bp=?,win_amount_cents=?,total_payout_cents=?,settled_at=?
       WHERE id=? AND status='RUNNING' AND ends_at<=?`)
-      .bind(row.planned_outcome, factor, winAmount, total, now, row.id, now).run();
+      .bind(row.planned_outcome, profitPercent, winAmount, total, now, row.id, now).run();
     settled += Number(result.meta?.changes || 0);
   }
   return settled;
@@ -226,11 +226,12 @@ async function allocateBatchOutcome(env, policy, scopeKey, now) {
   }
   throw Object.assign(new Error('Batch sedang digunakan oleh permintaan lain. Ulangi permintaan dengan Idempotency-Key yang sama.'), { status: 409, code: 'BATCH_CONFLICT' });
 }
-const MIN_PAYOUT_FACTOR_PERCENT = 85;
-const MAX_PAYOUT_FACTOR_PERCENT = 95;
+// Internal profit component only: 85–95% of stake. Total winning return is 1.85x–1.95x (stake included).
+const MIN_WIN_PROFIT_PERCENT = 85;
+const MAX_WIN_PROFIT_PERCENT = 95;
 
-function randomPayoutFactorPercent() {
-  return MIN_PAYOUT_FACTOR_PERCENT + secureRandomInt(MAX_PAYOUT_FACTOR_PERCENT - MIN_PAYOUT_FACTOR_PERCENT + 1);
+function randomWinProfitPercent() {
+  return MIN_WIN_PROFIT_PERCENT + secureRandomInt(MAX_WIN_PROFIT_PERCENT - MIN_WIN_PROFIT_PERCENT + 1);
 }
 
 // Approved per-round stake bounds: 100.00–100,000.00 Koin (integer hundredths).
@@ -406,15 +407,15 @@ async function insertPolicy(env, user, request, body, scope) {
   const effectiveAt = parseEffectiveAt(body.effectiveAt);
   const expiresAt = body.expiresAt == null || body.expiresAt === '' ? null : parseEffectiveAt(body.expiresAt);
   if (expiresAt && expiresAt <= effectiveAt) return errorReply('Waktu akhir harus setelah waktu efektif.',400,'INVALID_POLICY_SCHEDULE');
-  let mode = null, batchSize = null;
-  if (scope === 'GLOBAL') {
-    mode = String(body.distributionMode||body.mode||'PROBABILITY').toUpperCase();
-    if (!['PROBABILITY','BATCH_QUOTA'].includes(mode)) return errorReply('Mode harus PROBABILITY atau BATCH_QUOTA.',400,'INVALID_DISTRIBUTION_MODE');
-    if (mode === 'BATCH_QUOTA') {
-      batchSize = Number(body.batchSize);
-      if (!Number.isInteger(batchSize) || batchSize < 2 || batchSize > 10000) return errorReply('Ukuran batch harus 2–10000 ronde.',400,'INVALID_BATCH_SIZE');
-    }
+  // Distribution mechanics are an engine implementation detail, not an Admin policy control.
+  // Admin may configure only the Global or Per User winrate percentage.
+  if (Object.hasOwn(body, 'payout') || Object.hasOwn(body, 'payoutMultiplier') ||
+      Object.hasOwn(body, 'payoutFactor') || Object.hasOwn(body, 'distributionMode') ||
+      Object.hasOwn(body, 'mode') || Object.hasOwn(body, 'batchSize')) {
+    return errorReply('Admin hanya dapat mengatur persentase Winrate. Multiplier kemenangan ditentukan otomatis oleh sistem.',400,'UNSUPPORTED_POLICY_FIELD');
   }
+  const mode = scope === 'GLOBAL' ? 'PROBABILITY' : null;
+  const batchSize = null;
   const existingRequest = await env.DB.prepare('SELECT * FROM koin_policy_versions WHERE actor_user_id=? AND request_id=? LIMIT 1').bind(user.id,requestId).first();
   if (existingRequest) {
     const samePayload = existingRequest.scope === scope && existingRequest.target_user_id === target
@@ -585,4 +586,4 @@ export async function handleKoinRequest(request, env, user) {
   }
 }
 
-export { parseKoinCents, toBasisPoints, computeBatchQuota, secureRandomInt, formatKoin, resolvePolicy, MIN_ROUND_STAKE_CENTS, MAX_ROUND_STAKE_CENTS, MIN_PAYOUT_FACTOR_PERCENT, MAX_PAYOUT_FACTOR_PERCENT, randomPayoutFactorPercent };
+export { parseKoinCents, toBasisPoints, computeBatchQuota, secureRandomInt, formatKoin, resolvePolicy, MIN_ROUND_STAKE_CENTS, MAX_ROUND_STAKE_CENTS, MIN_WIN_PROFIT_PERCENT, MAX_WIN_PROFIT_PERCENT, randomWinProfitPercent };
