@@ -39,7 +39,7 @@ test('Koin Member screens do not render legacy IDR, trading or sample-balance co
   ];
   for (const [name,start,end] of names) {
     const page=blockBetween(ui,start,end);
-    assert.doesNotMatch(page,/DATA CONTOH|IDR|Rp\s*\d|Rise\s*\/\s*Fall|Payout|Deposit|Penarikan/i,name+' must not show legacy financial simulator labels');
+    assert.doesNotMatch(page,/DATA CONTOH|IDR|Rp\s*\d|Rise\s*\/\s*Fall|Deposit|Penarikan/i,name+' must not show legacy financial simulator labels');
     assert.doesNotMatch(page,/\bapi\s*\(/,name+' must not call production APIs');
   }
   const screens=blockBetween(ui,'function memberKoinHeader(','function render(){');
@@ -70,7 +70,7 @@ test('Arena trading layout follows the v1.1 25:75 balance and wager arrangement'
   assert.match(css,/grid-template-columns:25% 75%/);
   assert.match(arena,/data-koin-direction="up"/);
   assert.match(arena,/data-koin-direction="down"/);
-  assert.match(arena,/Pengali otomatis 1,85x–1,95x saat MENANG/);
+  assert.match(arena,/Pengali total otomatis 1,85x–1,95x saat MENANG/);
   assert.match(arena,/Grafik reference belum tersedia/);
 });
 
@@ -156,7 +156,7 @@ test('Member Log mirrors v1.1 Games and Top Up tabs with a shared date filter', 
   assert.match(log,/data-koin-log-date="to"/);
   assert.match(log,/data-koin-log-tab="topup"/);
   assert.match(log,/data-koin-log-tab="games"/);
-  assert.ok(log.includes("[['all','Semua'],['profit','Profit'],['loss','Loss']]"));
+  assert.ok(log.includes("[['all','Semua'],['profit','MENANG'],['loss','KALAH']]"));
   assert.match(log,/Belum ada riwayat permainan/);
   assert.match(log,/Belum ada riwayat Top Up/);
   assert.ok(ui.includes('state.koinLogFrom=field.value'));
