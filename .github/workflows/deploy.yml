@@ -5,6 +5,41 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      release_authorized:
+        description: "YES only after Gate 0 GO and approved change control"
+        required: true
+        type: choice
+        options: ["NO", "YES"]
+        default: "NO"
+      approve_d1_migrations:
+        description: "YES only after backup and migration acceptance are verified"
+        required: true
+        type: choice
+        options: ["NO", "YES"]
+        default: "NO"
+      approve_worker_deploy:
+        description: "YES only after Worker acceptance and rollback are verified"
+        required: true
+        type: choice
+        options: ["NO", "YES"]
+        default: "NO"
+      gate0_audit_commit:
+        description: "Exact current HEAD SHA of audit/gate0-v11 containing GATE0_DECISION: GO"
+        required: true
+        type: string
+      backup_restore_evidence:
+        description: "Evidence path under docs/gate0/evidence with BACKUP_RESTORE_VERIFIED: PASS"
+        required: true
+        type: string
+      worker_rollback_evidence:
+        description: "Evidence path under docs/gate0/evidence with WORKER_ROLLBACK_VERIFIED: PASS"
+        required: true
+        type: string
+      change_reference:
+        description: "Approved change reference"
+        required: true
+        type: string
 permissions:
   contents: read
 concurrency:
@@ -51,8 +86,11 @@ jobs:
     runs-on: ubuntu-latest
     needs: validate
     if: |
-      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
-      (github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.validate.outputs.runtime_changed == 'true')
+      github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/main' &&
+      inputs.release_authorized == 'YES' &&
+      inputs.approve_d1_migrations == 'YES' &&
+      inputs.approve_worker_deploy == 'YES'
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}
     steps:
@@ -60,6 +98,29 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Validate Gate 0 GO, backup/restore and rollback evidence
+        env:
+          GATE0_AUDIT_COMMIT: ${{ inputs.gate0_audit_commit }}
+          BACKUP_RESTORE_EVIDENCE: ${{ inputs.backup_restore_evidence }}
+          WORKER_ROLLBACK_EVIDENCE: ${{ inputs.worker_rollback_evidence }}
+          CHANGE_REFERENCE: ${{ inputs.change_reference }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GATE0_AUDIT_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$BACKUP_RESTORE_EVIDENCE" =~ ^docs/gate0/evidence/[A-Za-z0-9._-]+\.md$ ]]
+          [[ "$WORKER_ROLLBACK_EVIDENCE" =~ ^docs/gate0/evidence/[A-Za-z0-9._-]+\.md$ ]]
+          test -n "$CHANGE_REFERENCE"
+          git fetch --no-tags origin refs/heads/audit/gate0-v11:refs/remotes/origin/audit/gate0-v11
+          audit_head="$(git rev-parse refs/remotes/origin/audit/gate0-v11)"
+          test "$GATE0_AUDIT_COMMIT" = "$audit_head"
+          decision="$(git show "$GATE0_AUDIT_COMMIT:docs/gate0/GATE0_DECISION.md")"
+          grep -qx 'GATE0_DECISION: GO' <(printf '%s\\n' "$decision")
+          backup="$(git show "$GATE0_AUDIT_COMMIT:$BACKUP_RESTORE_EVIDENCE")"
+          rollback="$(git show "$GATE0_AUDIT_COMMIT:$WORKER_ROLLBACK_EVIDENCE")"
+          grep -qx 'BACKUP_RESTORE_VERIFIED: PASS' <(printf '%s\\n' "$backup")
+          grep -qx 'WORKER_ROLLBACK_VERIFIED: PASS' <(printf '%s\\n' "$rollback")
+          echo "Gate 0 and release evidence verified for $CHANGE_REFERENCE"
       - name: Install dependencies
         run: npm install --no-audit --no-fund
       - name: Apply pending D1 production migrations
