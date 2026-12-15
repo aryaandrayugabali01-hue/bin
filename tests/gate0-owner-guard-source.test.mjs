@@ -23,9 +23,15 @@ test('first-time Owner bootstrap selects Member session unless an Owner session 
   assert.match(source, /INSERT INTO owner_guard\(singleton_id,owner_user_id\)[\s\S]{0,500}UPDATE users SET role='owner'[\s\S]{0,600}INSERT INTO sessions[\s\S]{0,500}auditStatement\([\s\S]{0,300}await env\.DB\.batch\(statements\)/);
 });
 
-test('Owner control login creates or adopts only a singleton guard-bound Owner', () => {
-  assert.match(source, /async function ensureOwnerControlUser[\s\S]{0,2600}owners\.length !== 1 \|\| !guard \|\| owners\[0\]\.id !== guard\.owner_user_id/);
-});
+test('Owner control login cannot create the first Owner outside Member bootstrap', () => {
+  const start = source.indexOf('async function ensureOwnerControlUser(');
+  const end = source.indexOf('async function ensureControlUser(', start);
+  assert.ok(start >= 0 && end > start, 'Owner control helper must remain bounded');
+  const helper = source.slice(start, end);
+  assert.match(helper, /OWNER_BOOTSTRAP_REQUIRED/);
+  assert.doesNotMatch(helper, /INSERT INTO users/);
+  assert.match(helper, /owners\\.length !== 1 \\|\\| !guard \\|\\| owners\\[0\\]\\.id !== guard\\.owner_user_id/);
+});;
 test('Owner session rejects singleton drift even when owner_guard points to one Owner', () => {
   assert.match(source, /owner_identity\.role='owner'\)\s*=\s*1/);
 });
