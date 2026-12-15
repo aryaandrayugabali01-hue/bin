@@ -17,7 +17,6 @@ export async function provisionKoin({ request, env, admin, body, json, fail }) {
   }
   const before = await env.DB.prepare(`SELECT available_minor,reserved_minor FROM koin_accounts WHERE user_id=?`).bind(userId).first();
   if (!before) return fail('Akun Koin belum tersedia untuk Member ini.',409,'KOIN_ACCOUNT_MISSING');
-  if (Number(before.available_minor) + amount > MAX_SAFE_MINOR) return fail('Saldo melewati batas presisi aman sistem.',400,'BALANCE_LIMIT');
   const payload = { userId, amountMinor: amount, reason };
   const ticket = await beginIdempotency(env,admin.id,'KOIN_ADMIN_PROVISION',request,payload,json,fail);
   if (ticket.error) return ticket.error;
