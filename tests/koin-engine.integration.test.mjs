@@ -48,7 +48,7 @@ function request(path, method = 'GET', body = null, key = '') {
   };
 }
 async function applyMigrations(db) {
-  const names=['0001_initial.sql','0002_idempotency.sql','0003_whatsapp_auth.sql','0023_koin_game_engine.sql'];
+  const names=['0001_initial.sql','0002_idempotency.sql','0003_whatsapp_auth.sql','0023_koin_game_engine.sql','0024_winrate_round_policy_snapshot.sql','0025_winrate_snapshot_consistency.sql'];
   for (const name of names) db.exec(await readFile(new URL('../migrations/'+name,import.meta.url),'utf8'));
 }
 function randomUuid() {
@@ -135,7 +135,7 @@ test('authoritative Koin API covers provisioning, immutable ledger, rounds, MENA
   const ownDetail=await call(env,memberA,'/api/koin/rounds/'+roundId);
   assert.equal(ownDetail.status,200);
   assert.equal(ownDetail.data.round.id,roundId);
-  assert.throws(()=>sqlite.prepare("UPDATE koin_rounds SET planned_outcome='KALAH' WHERE id=?").run(roundId),/round terms and outcome plan are immutable/i);
+  assert.throws(()=>sqlite.prepare("UPDATE koin_rounds SET planned_outcome='KALAH' WHERE id=?").run(roundId),/round terms and policy snapshot are immutable/i);
   assert.throws(()=>sqlite.prepare('DELETE FROM koin_rounds WHERE id=?').run(roundId),/round history is immutable/i);
   assert.deepEqual(await getBalance(sqlite,userA),{available_minor:75001,reserved_minor:25000});
   assert.deepEqual(await getBalance(sqlite,userB),{available_minor:0,reserved_minor:0});
@@ -275,5 +275,73 @@ test('stale PROCESSING idempotency tickets recover safely after an interrupted r
   assert.equal((await getBalance(sqlite,userId)).available_minor,100);
   assert.equal(sqlite.prepare('SELECT status FROM idempotency_requests WHERE user_id=? AND operation=? AND idempotency_key=?')
     .get(adminId,'KOIN_ADMIN_PROVISION',key).status,'COMPLETED');
+  sqlite.close();
+});
+
+
+test('D1 rejects stale, paused, and mismatched policy snapshots even when round insertion bypasses the API', async () => {
+  const sqlite=new DatabaseSync(':memory:');
+  const env={DB:new SqliteD1(sqlite)};
+  await applyMigrations(sqlite);
+  const adminId=randomUuid(),userId=randomUuid();
+  sqlite.prepare(`INSERT INTO users(id,email,display_name,password_hash,role,status)
+    VALUES(?,?,?,?,?,?)`).run(adminId,'policy-admin@example.test','QA Admin','test','admin','ACTIVE');
+  sqlite.prepare(`INSERT INTO users(id,email,display_name,password_hash,role,status)
+    VALUES(?,?,?,?,?,?)`).run(userId,'policy-member@example.test','Member','test','user','ACTIVE');
+  const admin={id:adminId,role:'admin'};
+
+  const globalV1=await createPolicy(env,admin,'GLOBAL',70,'policy-snapshot-global-0001',{
+    distributionMode:'PROBABILITY',batchSize:10
+  });
+  assert.equal(globalV1.status,201);
+  const userV1=await createPolicy(env,admin,'PER_USER',80,'policy-snapshot-user-00001',{
+    userId
+  });
+  assert.equal(userV1.status,201);
+  const globalV2=await createPolicy(env,admin,'GLOBAL',60,'policy-snapshot-global-0002',{
+    distributionMode:'PROBABILITY',batchSize:10
+  });
+  assert.equal(globalV2.status,201);
+
+  const startsAt=new Date(Date.now()+10000).toISOString();
+  const endsAt=new Date(Date.parse(startsAt)+15000).toISOString();
+  const insert=sqlite.prepare(`INSERT INTO koin_rounds (
+    id,user_id,symbol,direction,stake_minor,duration_seconds,status,starts_at,ends_at,
+    policy_scope,effective_winrate_bp,policy_version,global_policy_version,user_policy_version,
+    policy_effective_at,global_policy_effective_at,global_policy_id,user_policy_id,
+    distribution_mode,batch_id,batch_slot,planned_outcome,planned_factor_bp,planned_win_minor,idempotency_key
+  ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`);
+
+  function insertSnapshot(label,globalPolicy,userPolicy,winrateBp) {
+    return insert.run(
+      randomUuid(),userId,'XAUUSD.vxc','NAIK',10000,15,'ACTIVE',startsAt,endsAt,
+      'PER_USER',winrateBp,userPolicy.data.policy.version,globalPolicy.data.policy.version,
+      userPolicy.data.policy.version,userPolicy.data.policy.effectiveAt,globalPolicy.data.policy.effectiveAt,
+      globalPolicy.data.policy.id,userPolicy.data.policy.id,'PROBABILITY',null,null,'MENANG',9000,9000,
+      'direct-policy-snapshot-'+label
+    );
+  }
+
+  assert.throws(
+    ()=>insertSnapshot('stale-global',globalV1,userV1,8000),
+    /current, active and consistent immutable policy snapshot/i
+  );
+  assert.throws(
+    ()=>insertSnapshot('wrong-winrate',globalV2,userV1,9900),
+    /current, active and consistent immutable policy snapshot/i
+  );
+
+  const valid=insertSnapshot('valid',globalV2,userV1,8000);
+  assert.equal(Number(valid.changes),1);
+
+  const pausedGlobal=await createPolicy(env,admin,'GLOBAL',60,'policy-snapshot-global-0003',{
+    distributionMode:'PROBABILITY',batchSize:10,paused:true
+  });
+  assert.equal(pausedGlobal.status,201);
+  assert.throws(
+    ()=>insertSnapshot('paused-global',pausedGlobal,userV1,8000),
+    /current, active and consistent immutable policy snapshot/i
+  );
+
   sqlite.close();
 });

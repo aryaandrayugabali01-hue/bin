@@ -4,7 +4,7 @@ import { gunzipSync } from 'node:zlib';
 import test from 'node:test';
 
 const read=(relative)=>readFileSync(new URL('../'+relative,import.meta.url),'utf8');
-const worker=read('src/index.js'), ui=read('src/ui.js'), migration=read('migrations/0005_system_control.sql');
+const worker=read('src/index.js'), ui=read('src/ui.js'), koin=read('src/koin-engine.js'), migration=read('migrations/0005_system_control.sql');
 
 test('source and compressed deployment snapshots are byte-identical',()=>{
  const workerZip=gunzipSync(Buffer.from(read('src/index.js.gz.b64').trim(),'base64')).toString('utf8');
@@ -34,10 +34,11 @@ test('audit and role-specific logout remain active',()=>{
  for(const marker of ['auditRequestContext','CF-Connecting-IP','city:cf.city','region:cf.region','country:cf.country','USER_LOGOUT','ADMIN_LOGOUT','OWNER_LOGOUT'])assert.ok(worker.includes(marker));
  assert.ok(worker.includes("path==='/api/admin/audit'")); assert.ok(worker.includes("path === '/api/owner/audit'"));
 });
-test('real execution is disabled and Admin Winrate is explicitly non-operational',()=>{
+test('Admin Winrate policy persistence is active while production round activation remains gated',()=>{
  assert.ok(worker.includes('realExecution: false')); assert.ok(worker.includes('KOIN_MIGRATION_PENDING')); assert.ok(worker.includes('MIGRATION_PENDING'));
  const admin=ui.slice(ui.indexOf('async function adminView(){'),ui.indexOf('function mouDocumentHtml('));
- for(const marker of ["panel('winrate',",'Winrate Global','Winrate Per User','BELUM AKTIF','disabled'])assert.ok(admin.includes(marker));
+ for(const marker of ["panel('winrate',",'Winrate Global','Winrate Per User','BELUM AKTIF',"api('/api/admin/koin/policies')"])assert.ok(admin.includes(marker));
+ assert.ok(koin.includes("path==='/api/admin/koin/policies'"));
  assert.equal(ui.includes('function adminStage1Panels(){'),false);
 });
 test('Owner console shows operational audit history and no deprecated finance API calls',()=>{

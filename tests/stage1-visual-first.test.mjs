@@ -151,14 +151,15 @@ test('Legacy trading module is no longer reachable from the Member portal', () =
   assert.doesNotMatch(refresh, /api\('\/api\/(wallet|transactions|trading\/positions)'\)/);
 });
 
-test('Winrate Admin screen clearly reports that policy persistence is not active', () => {
+test('Winrate Admin screen exposes persisted Global/Per User controls and truthful production status', () => {
   const adminView = blockBetween(ui, 'async function adminView(){', 'async function ownerView(){');
   assert.ok(adminView.includes("panel('winrate',"));
   assert.match(adminView, /Winrate Global/);
   assert.match(adminView, /Winrate Per User/);
+  assert.match(adminView, /BELUM GO/);
   assert.match(adminView, /BELUM AKTIF/);
-  assert.match(adminView, /outcome engine belum tersedia/);
-  assert.match(adminView, /disabled/);
+  assert.match(adminView, /Koin Engine belum diaktifkan di produksi/);
+  assert.ok(adminView.includes("api('/api/admin/koin/policies')"));
 });
 
 test('Admin dashboard is limited to dashboard, members, winrate status and audit', () => {
@@ -450,7 +451,7 @@ test('Admin console exposes four current v1.1 sections and labels unfinished bac
  const admin=blockBetween(ui,'async function adminView(){','async function ownerView(){');
  for(const section of ['dashboard','users','winrate','audit-log'])assert.ok(admin.includes("panel('"+section+"',"),'missing Admin panel '+section);
  assert.match(admin,/BINER Koin Engine/);assert.match(admin,/BELUM GO/);assert.match(admin,/BELUM AKTIF/);
- assert.match(admin,/outcome engine belum tersedia/);
+ assert.match(admin,/Koin Engine belum diaktifkan di produksi/);
  assert.doesNotMatch(admin,/Deposit Wallet Lama|Trading Wallet Lama|Penyesuaian Saldo Lama/);
  assert.equal(ui.includes('function adminStage1Panels(){'),false);
 });

@@ -17,5 +17,5 @@ test('Admin Member directory uses the protected minimal account API',()=>{
 });
 test('Admin dashboard totals describe Member accounts and inactive Koin systems',()=>{
  const admin=ui.slice(ui.indexOf('async function adminView(){'),ui.indexOf('function mouDocumentHtml('));
- for(const marker of ['Total anggota','Anggota aktif','Koin Engine','BELUM AKTIF','outcome engine belum tersedia'])assert.ok(admin.includes(marker));
+ for(const marker of ['Total anggota','Anggota aktif','Koin Engine','BELUM AKTIF','Koin Engine belum diaktifkan di produksi'])assert.ok(admin.includes(marker));
 });

@@ -5,6 +5,43 @@ import {
   completeIdempotencyStatement,FACTOR_MIN_BP,FACTOR_MAX_BP
 } from './koin-engine-core.js';
 
+export function buildPolicyAcceptanceGuard(policy, userId, acceptedAt) {
+  const sql = `
+    AND EXISTS (
+      SELECT 1 FROM koin_policies g
+      WHERE g.id=? AND g.scope='GLOBAL' AND g.version=?
+        AND g.is_active=1 AND g.is_paused=0 AND g.effective_at<=?
+        AND g.version=(SELECT MAX(g2.version) FROM koin_policies g2
+          WHERE g2.scope='GLOBAL' AND g2.effective_at<=?)
+    )
+    AND (
+      (?='GLOBAL' AND NOT EXISTS (
+        SELECT 1 FROM koin_policies p
+        WHERE p.scope='PER_USER' AND p.target_user_id=?
+          AND p.version=(SELECT MAX(p2.version) FROM koin_policies p2
+            WHERE p2.scope='PER_USER' AND p2.target_user_id=? AND p2.effective_at<=?)
+          AND p.is_active=1 AND p.effective_at<=?
+      ))
+      OR
+      (?='PER_USER' AND EXISTS (
+        SELECT 1 FROM koin_policies p
+        WHERE p.id=? AND p.scope='PER_USER' AND p.target_user_id=?
+          AND p.version=? AND p.is_active=1 AND p.effective_at<=?
+          AND p.version=(SELECT MAX(p2.version) FROM koin_policies p2
+            WHERE p2.scope='PER_USER' AND p2.target_user_id=? AND p2.effective_at<=?)
+      ))
+    )`;
+  return {
+    sql,
+    bindings: [
+      policy.global.id, Number(policy.global.version), acceptedAt, acceptedAt,
+      policy.scope, userId, userId, acceptedAt, acceptedAt,
+      policy.scope, policy.override?.id || '', userId, Number(policy.userPolicyVersion || 0),
+      acceptedAt, userId, acceptedAt
+    ]
+  };
+}
+
 export async function createRound({ request, env, user, body, json, fail }) {
   const symbol = String(body.symbol || '').trim();
   const requestedDirection = String(body.direction || '').trim().toUpperCase();
@@ -45,6 +82,7 @@ export async function createRound({ request, env, user, body, json, fail }) {
       ? (probabilityWin ? 'MENANG' : 'KALAH') : null;
     const winMinor = plannedOutcome === 'MENANG' ? calculateKoinWinMinor(stake, factorBp) : 0;
     const batch = policy.mode === 'BATCH_QUOTA' ? await ensureQuotaBatch(env, policy) : null;
+    const policyGuard = buildPolicyAcceptanceGuard(policy, user.id, now);
     const successBody = {
       ok: true, round: { id, status: 'ACTIVE', stake: formatKoinMinor(stake), symbol, direction,
         durationSeconds: duration, startsAt: now, endsAt,
@@ -57,28 +95,34 @@ export async function createRound({ request, env, user, body, json, fail }) {
       ? env.DB.prepare(`INSERT INTO koin_rounds
         (id,user_id,symbol,direction,stake_minor,duration_seconds,status,starts_at,ends_at,
          policy_scope,effective_winrate_bp,policy_version,global_policy_version,user_policy_version,
+         policy_effective_at,global_policy_effective_at,global_policy_id,user_policy_id,
          distribution_mode,batch_id,batch_slot,planned_outcome,planned_factor_bp,planned_win_minor,idempotency_key)
-        SELECT ?,?,?,?,?,?,'ACTIVE',?,?,?,?,?,?,?,'PROBABILITY',NULL,NULL,?,?,?,?
-        FROM koin_accounts a WHERE a.user_id=? AND a.available_minor>=?`)
+        SELECT ?,?,?,?,?,?,'ACTIVE',?,?,?,?,?,?,?,?,?,?,?,'PROBABILITY',NULL,NULL,?,?,?,?
+        FROM koin_accounts a WHERE a.user_id=? AND a.available_minor>=?${policyGuard.sql}`)
         .bind(id,user.id,symbol,direction,stake,duration,now,endsAt,policy.scope,policy.effective,
           policy.policyVersion,policy.global.version,policy.userPolicyVersion,
-          plannedOutcome,plannedOutcome==='MENANG'?factorBp:null,winMinor,ticket.key,user.id,stake)
+          policy.policyEffectiveAt,policy.globalPolicyEffectiveAt,policy.global.id,policy.override?.id||null,
+          plannedOutcome,plannedOutcome==='MENANG'?factorBp:null,winMinor,ticket.key,user.id,stake,
+          ...policyGuard.bindings)
       : env.DB.prepare(`INSERT INTO koin_rounds
         (id,user_id,symbol,direction,stake_minor,duration_seconds,status,starts_at,ends_at,
          policy_scope,effective_winrate_bp,policy_version,global_policy_version,user_policy_version,
+         policy_effective_at,global_policy_effective_at,global_policy_id,user_policy_id,
          distribution_mode,batch_id,batch_slot,planned_outcome,planned_factor_bp,planned_win_minor,idempotency_key)
-        SELECT ?,?,?,?,?,?,'ACTIVE',?,?,?,?,?,?,?,'BATCH_QUOTA',?,
+        SELECT ?,?,?,?,?,?,'ACTIVE',?,?,?,?,?,?,?,?,?,?,?,'BATCH_QUOTA',?,
           (SELECT COUNT(*) FROM koin_rounds WHERE batch_id=?),
           json_extract(?, '$[' || (SELECT COUNT(*) FROM koin_rounds WHERE batch_id=?) || ']'),
           CASE WHEN json_extract(?, '$[' || (SELECT COUNT(*) FROM koin_rounds WHERE batch_id=?) || ']')='MENANG' THEN ? ELSE NULL END,
           CASE WHEN json_extract(?, '$[' || (SELECT COUNT(*) FROM koin_rounds WHERE batch_id=?) || ']')='MENANG' THEN ? ELSE 0 END,
           ?
         FROM koin_accounts a WHERE a.user_id=? AND a.available_minor>=?
-          AND (SELECT COUNT(*) FROM koin_rounds WHERE batch_id=?) < ?`)
+          AND (SELECT COUNT(*) FROM koin_rounds WHERE batch_id=?) < ?${policyGuard.sql}`)
         .bind(id,user.id,symbol,direction,stake,duration,now,endsAt,policy.scope,policy.effective,
-          policy.policyVersion,policy.global.version,policy.userPolicyVersion,batch.id,
-          batch.id,batch.outcome_slots_json,batch.id,batch.outcome_slots_json,batch.id,factorBp,
-          batch.outcome_slots_json,batch.id,winMinor,ticket.key,user.id,stake,batch.id,batch.batch_size);
+          policy.policyVersion,policy.global.version,policy.userPolicyVersion,
+          policy.policyEffectiveAt,policy.globalPolicyEffectiveAt,policy.global.id,policy.override?.id||null,
+          batch.id,batch.id,batch.outcome_slots_json,batch.id,batch.outcome_slots_json,batch.id,factorBp,
+          batch.outcome_slots_json,batch.id,winMinor,ticket.key,user.id,stake,batch.id,batch.batch_size,
+          ...policyGuard.bindings);
     const statements = [
       insertRound,
       env.DB.prepare(`UPDATE koin_accounts SET available_minor=available_minor-?,reserved_minor=reserved_minor+?,
@@ -99,13 +143,24 @@ export async function createRound({ request, env, user, body, json, fail }) {
         WHERE EXISTS(SELECT 1 FROM koin_ledger WHERE reference_type='KOIN_ROUND' AND reference_id=? AND event_type='ROUND_RESERVATION')`)
         .bind(randomId(),user.id,id,JSON.stringify({stake:formatKoinMinor(stake),symbol,direction,durationSeconds:duration,
           policyScope:policy.scope,winrateBp:policy.effective,policyVersion:policy.policyVersion,
-          globalPolicyVersion:policy.global.version,distributionMode:policy.mode}),id),
+          globalPolicyVersion:policy.global.version,distributionMode:policy.mode,
+          policyId:policy.policyId,policyEffectiveAt:policy.policyEffectiveAt,
+          globalPolicyId:policy.global.id,globalPolicyEffectiveAt:policy.globalPolicyEffectiveAt,
+          userPolicyId:policy.override?.id||null}),id),
       completeIdempotencyStatement(env,user.id,ticket,successBody,
         `EXISTS(SELECT 1 FROM koin_rounds WHERE id=? AND user_id=?)`,[id,user.id])
     ];
     const results = await env.DB.batch(statements);
     if (!(Number(results?.[0]?.meta?.changes) > 0)) {
       await releaseIdempotency(env,user.id,ticket);
+      const currentPolicy = await getEffectivePolicy(env,user.id,nowIso());
+      if (currentPolicy.error === 'GLOBAL_PAUSED') {
+        return fail('Pembukaan ronde dijeda oleh Admin secara Global.',423,'GLOBAL_POLICY_PAUSED');
+      }
+      if (currentPolicy.error || currentPolicy.policyId !== policy.policyId
+          || currentPolicy.global.id !== policy.global.id) {
+        return fail('Policy berubah saat ronde dikonfirmasi. Periksa policy terbaru lalu ulangi.',409,'POLICY_CHANGED_RETRY');
+      }
       const currentBatch = batch ? await env.DB.prepare(`SELECT COUNT(*) AS n FROM koin_rounds WHERE batch_id=?`).bind(batch.id).first() : null;
       if (batch && Number(currentBatch?.n || 0) >= Number(batch.batch_size)) {
         return fail('Slot batch baru saja penuh. Ulangi konfirmasi dengan kunci idempotensi baru.', 409, 'BATCH_FULL_RETRY');

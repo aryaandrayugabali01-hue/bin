@@ -41,18 +41,26 @@ export async function handleKoinApi({request,env,user,path,method,json,fail}) {
       return provisionKoin({request,env,admin:user,body:await request.json().catch(()=>({})),json,fail});
     }
     if (path==='/api/admin/koin/policies' && method==='GET') {
-      const policies=await env.DB.prepare(`SELECT p.*,u.display_name AS target_name,a.display_name AS actor_name
-        FROM koin_policies p LEFT JOIN users u ON u.id=p.target_user_id
-        LEFT JOIN users a ON a.id=p.actor_user_id ORDER BY p.created_at DESC LIMIT 200`).all();
-      const global=await env.DB.prepare(`SELECT * FROM koin_policies WHERE scope='GLOBAL' AND effective_at<=? ORDER BY effective_at DESC,version DESC LIMIT 1`).bind(nowIso()).first();
-      return json({ok:true,global:global?{version:Number(global.version),winrate:formatPercent(global.target_winrate_bp),
+      const [policies,audit]=await Promise.all([
+        env.DB.prepare(`SELECT p.*,u.display_name AS target_name,a.display_name AS actor_name
+          FROM koin_policies p LEFT JOIN users u ON u.id=p.target_user_id
+          LEFT JOIN users a ON a.id=p.actor_user_id ORDER BY p.version DESC,p.created_at DESC LIMIT 200`).all(),
+        env.DB.prepare(`SELECT l.id,l.actor_user_id,l.action,l.entity_type,l.entity_id,l.metadata_json,l.created_at,
+            u.display_name AS actor_name,u.email AS actor_email
+          FROM audit_logs l LEFT JOIN users u ON u.id=l.actor_user_id
+          WHERE l.entity_type='KOIN_POLICY' ORDER BY l.created_at DESC LIMIT 200`).all()
+      ]);
+      const global=await env.DB.prepare(`SELECT * FROM koin_policies WHERE scope='GLOBAL' AND effective_at<=? ORDER BY version DESC LIMIT 1`).bind(nowIso()).first();
+      return json({ok:true,global:global?{id:global.id,version:Number(global.version),winrate:formatPercent(global.target_winrate_bp),
         mode:global.distribution_mode,batchSize:Number(global.batch_size),active:Number(global.is_active)===1,
         paused:Number(global.is_paused)===1,effectiveAt:global.effective_at}:null,
         policies:(policies.results||[]).map(p=>({id:p.id,scope:p.scope,userId:p.target_user_id,
           targetName:p.target_name,version:Number(p.version),winrate:formatPercent(p.target_winrate_bp),
           mode:p.distribution_mode,batchSize:Number(p.batch_size),active:Number(p.is_active)===1,
           paused:Number(p.is_paused)===1,effectiveAt:p.effective_at,reason:p.reason,
-          actorId:p.actor_user_id,actorName:p.actor_name,createdAt:p.created_at}))});
+          actorId:p.actor_user_id,actorName:p.actor_name,createdAt:p.created_at})),
+        audit:(audit.results||[]).map(a=>({id:a.id,actorId:a.actor_user_id,actorName:a.actor_name,
+          actorEmail:a.actor_email,action:a.action,entityId:a.entity_id,metadata:a.metadata_json,createdAt:a.created_at}))});
     }
     if (path==='/api/admin/koin/policies' && method==='POST') {
       return updatePolicy({request,env,admin:user,body:await request.json().catch(()=>({})),json,fail});
@@ -89,7 +97,9 @@ export async function handleKoinApi({request,env,user,path,method,json,fail}) {
       return json({ok:true,configured:true,disclosure:'SIMULASI KOIN NON-TUNAI. Hasil ronde mengikuti winrate simulasi yang dikonfigurasi Admin. Market Reference hanya referensi visual dan bukan penentu hasil.',
         effectiveWinrate:formatPercent(policy.effective),scope:policy.scope,
         source:policy.scope==='PER_USER'?'PENGATURAN KHUSUS AKUN':'GLOBAL',
-        distributionMode:policy.mode,policyVersion:Number(policy.policyVersion)});
+        distributionMode:policy.mode,policyVersion:Number(policy.policyVersion),
+        globalPolicyVersion:Number(policy.globalPolicyVersion),userPolicyVersion:policy.userPolicyVersion,
+        policyEffectiveAt:policy.policyEffectiveAt,globalPolicyEffectiveAt:policy.globalPolicyEffectiveAt});
     }
     if (path==='/api/koin/ledger' && method==='GET') {
       return memberLedger(env,user.id,url,json,fail);

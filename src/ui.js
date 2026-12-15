@@ -4588,9 +4588,14 @@ function txPanel(){
 
 
 async function adminView(){
-  const [userResponse,auditResponse]=await Promise.all([api('/api/admin/users'),api('/api/admin/audit')]);
+  const [userResponse,auditResponse,policyResponse]=await Promise.all([
+    api('/api/admin/users'),api('/api/admin/audit'),api('/api/admin/koin/policies')
+  ]);
   const users=(userResponse.users||[]).filter(function(user){return user.role==='user';});
   const logs=(auditResponse.logs||[]).slice(0,30);
+  const policies=policyResponse.policies||[];
+  const policyAudit=policyResponse.audit||[];
+  const globalPolicy=policyResponse.global||null;
   const activeUsers=users.filter(function(user){return user.status==='ACTIVE';}).length;
   const userRows=users.map(function(user){
     const frozen=user.status==='FROZEN';
@@ -4601,16 +4606,57 @@ async function adminView(){
     const time=item.created_at?new Date(item.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}):'-';
     return '<tr><td>'+esc(time)+'</td><td>'+esc(item.actor_email||'-')+'</td><td><b>'+esc(item.action||'-')+'</b><small>'+esc(item.entity_type||'')+' '+esc(item.entity_id||'')+'</small></td></tr>';
   }).join('')||'<tr><td colspan="3" class="empty">Belum ada catatan audit.</td></tr>';
+  const timeLabel=function(value){return value?new Date(value).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}):'—';};
+  const globalRate=globalPolicy?String(globalPolicy.winrate||'').replace('%',''):'';
+  const globalStatus=!globalPolicy?'BELUM DIATUR':!globalPolicy.active?'NONAKTIF':globalPolicy.paused?'PAUSED':'AKTIF';
+  const globalRows=policies.map(function(item){
+    const status=!item.active?'NONAKTIF':item.paused?'PAUSED':'AKTIF';
+    const target=item.scope==='PER_USER'?(item.targetName||item.userId||'-'):'Semua anggota';
+    return '<tr><td>'+esc(item.scope)+'</td><td>'+esc(target)+'</td><td>'+esc(item.winrate)+'</td><td>v'+esc(item.version)+'</td><td>'+esc(item.mode||'-')+(item.mode==='BATCH_QUOTA'?' · '+esc(item.batchSize):'')+'</td><td><span class="tag '+(status==='AKTIF'?'success':status==='PAUSED'?'warning':'')+'">'+status+'</span></td><td>'+esc(timeLabel(item.effectiveAt))+'</td><td>'+esc(item.actorName||item.actorId||'-')+'</td><td>'+esc(item.reason||'-')+'</td></tr>';
+  }).join('')||'<tr><td colspan="9" class="empty">Belum ada versi policy.</td></tr>';
+  const policyAuditRows=policyAudit.map(function(item){
+    let meta={};
+    try{meta=JSON.parse(item.metadata||'{}')}catch{}
+    const before=meta.previous||{};
+    const after=meta.next||{};
+    const target=meta.scope==='PER_USER'?(meta.targetUserId||'-'):'Semua anggota';
+    const rate=Number(after.winrateBp||0)/100;
+    const rateLabel=after.winrateBp===undefined?'-':rate.toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';
+    const transition=(before.version?'v'+before.version+' → ':'')+'v'+String(after.version||'-');
+    return '<tr><td>'+esc(timeLabel(item.createdAt))+'</td><td>'+esc(item.actorName||item.actorEmail||item.actorId||'-')+'</td><td><b>'+esc(item.action||'-')+'</b><small>'+esc(meta.scope||'-')+' · '+esc(target)+'</small></td><td>'+esc(transition)+' · '+esc(rateLabel)+'</td><td>'+esc(meta.reason||'-')+'</td></tr>';
+  }).join('')||'<tr><td colspan="5" class="empty">Belum ada audit policy.</td></tr>';
+  const activeUserOptions=users.filter(function(item){return item.status==='ACTIVE';}).map(function(item){
+    return '<option value="'+esc(item.id)+'">'+esc(item.display_name||'Anggota')+' · '+esc(item.phone||item.id)+'</option>';
+  }).join('');
   const active=['dashboard','users','winrate','audit-log'].includes(state.adminTab)?state.adminTab:'dashboard';
   state.adminTab=active;
   const nav=[['dashboard','⌂','Ringkasan'],['users','♙','Anggota'],['winrate','％','Winrate'],['audit-log','▤','Audit']];
   const navigation='<nav class="nx-admin-bottom" aria-label="Navigasi Admin">'+nav.map(function(item){return '<button type="button" data-admin-tab="'+item[0]+'" class="'+(active===item[0]?'active':'')+'"><b>'+item[1]+'</b>'+item[2]+'</button>';}).join('')+'</nav>';
   const panel=function(name,content){return '<section class="card span12" data-admin-panel="'+name+'"'+(active===name?'':' style="display:none"')+'>'+content+'</section>';};
+  const winratePanel=
+    '<h2>Admin Winrate Control</h2><p class="muted">Global adalah policy bawaan seluruh Member. Per User mengganti target hanya untuk satu akun dan tetap mewarisi mode distribusi serta ukuran batch Global.</p>'+
+    '<div class="biner-admin-sim-metrics"><article><small>Winrate Global efektif</small><strong>'+(globalPolicy?esc(globalPolicy.winrate):'—')+'</strong><em>'+(globalPolicy?'v'+esc(globalPolicy.version):'Belum dikonfigurasi')+'</em></article><article><small>Status Global</small><strong>'+esc(globalStatus)+'</strong><em>Pause memblokir semua akun</em></article><article><small>Mode Distribusi</small><strong>'+esc(globalPolicy?.mode||'—')+'</strong><em>'+(globalPolicy?.mode==='BATCH_QUOTA'?'Batch '+esc(globalPolicy.batchSize):'Distribusi probabilitas')+'</em></article></div>'+
+    '<div class="notice">Prioritas: Global PAUSED atau NONAKTIF menolak seluruh ronde baru, termasuk akun yang memiliki override Per User. Ronde yang sudah diterima menyimpan snapshot dan tidak berubah saat policy berikutnya dibuat.</div>'+
+    '<form id="admin-winrate-form" class="formgrid">'+
+      '<div><label>Scope Policy</label><select name="scope" data-admin-policy-scope><option value="GLOBAL">GLOBAL · Semua anggota</option><option value="PER_USER">PER_USER · Satu anggota</option></select></div>'+
+      '<div data-admin-policy-user-fields hidden><label>Anggota target</label><select name="userId" data-admin-policy-user><option value="">Pilih Member aktif</option>'+activeUserOptions+'</select></div>'+
+      '<div><label>Winrate Global / Winrate Per User (%)</label><input name="winrate" type="number" min="0" max="100" step="0.01" required value="'+esc(globalRate)+'" placeholder="0–100"></div>'+
+      '<div data-admin-policy-global-fields><label>Mode Distribusi Global</label><select name="distributionMode"><option value="PROBABILITY" '+(globalPolicy?.mode!=='BATCH_QUOTA'?'selected':'')+'>PROBABILITY</option><option value="BATCH_QUOTA" '+(globalPolicy?.mode==='BATCH_QUOTA'?'selected':'')+'>BATCH_QUOTA</option></select></div>'+
+      '<div data-admin-policy-batch-fields '+(globalPolicy?.mode==='BATCH_QUOTA'?'':'hidden')+'><label>Ukuran Batch</label><input name="batchSize" type="number" min="2" max="1000" step="1" value="'+esc(globalPolicy?.batchSize||100)+'"></div>'+
+      '<div><label>Waktu Efektif (WIB)</label><input name="effectiveAt" type="datetime-local"><small>Kosongkan untuk berlaku saat disimpan. Jadwal Per User juga mengikuti waktu efektif yang dipilih.</small></div>'+
+      '<div><label>Status Policy</label><label class="row"><input name="active" type="checkbox" value="true" checked> Aktif</label><small>Nonaktif Per User akan kembali menggunakan Global.</small></div>'+
+      '<div data-admin-policy-pause-fields><label>Kontrol Pause Global</label><label class="row"><input name="paused" type="checkbox" value="true" '+(globalPolicy?.paused?'checked':'')+'> Pause seluruh ronde baru</label><small>Berpengaruh ke seluruh Member, sekalipun ada override.</small></div>'+
+      '<div class="span12"><label>Alasan Perubahan</label><textarea name="reason" minlength="5" maxlength="250" required placeholder="Alasan operasional wajib dicatat pada audit trail."></textarea></div>'+
+      '<div class="span12"><button type="submit">Simpan Versi Policy</button></div>'+
+    '</form>'+
+    '<p class="tiny">Setiap perubahan membuat versi baru. Versi lama dan snapshot ronde tersimpan immutable. Target winrate adalah parameter distribusi, bukan winrate aktual atau jaminan hasil.</p>'+
+    '<h3>Riwayat Versi Policy</h3><div class="nx-admin-table-wrap"><table><thead><tr><th>Scope</th><th>Target</th><th>Winrate</th><th>Versi</th><th>Mode / Batch</th><th>Status</th><th>Effective time</th><th>Admin</th><th>Alasan</th></tr></thead><tbody>'+globalRows+'</tbody></table></div>'+
+    '<h3>Audit Trail Policy</h3><div class="nx-admin-table-wrap"><table><thead><tr><th>Waktu</th><th>Admin</th><th>Aksi / Target</th><th>Versi / Winrate</th><th>Alasan</th></tr></thead><tbody>'+policyAuditRows+'</tbody></table></div>';
   return '<div class="nx-admin-console"><header class="nx-admin-toolbar"><div><small>BINER MEMBER v1.1</small><b>ADMIN CONTROL</b></div><button type="button" class="nx-admin-refresh" data-refresh aria-label="Muat ulang">↻</button></header>'+
-    '<h1 class="title">Panel Admin</h1><p class="nx-admin-subtitle">Pengelolaan anggota, audit, dan status kesiapan mesin Koin.</p>'+
-    panel('dashboard','<div class="biner-admin-sim-overview"><header class="biner-admin-sim-head"><div><small>STATUS SISTEM</small><h2>BINER Koin Engine</h2><p>Dashboard hanya menampilkan status yang telah diverifikasi dari backend.</p></div><span class="biner-status-chip">BELUM GO</span></header><div class="biner-admin-sim-metrics"><article><small>Total anggota</small><strong>'+users.length+'</strong><em>Data akun</em></article><article><small>Anggota aktif</small><strong>'+activeUsers+'</strong><em>Status autentikasi</em></article><article><small>Koin Engine</small><strong>BELUM</strong><em>Backend belum tersedia</em></article><article><small>Winrate</small><strong>BELUM</strong><em>Belum tersimpan</em></article></div><div class="notice">Koin, ronde, reservation, ledger, recovery, dan Winrate Global/Per User belum aktif. Panel ini tidak menerima atau mengubah saldo.</div><button type="button" data-admin-tab="users">Kelola Anggota</button> <button type="button" data-admin-tab="winrate" class="secondary">Status Winrate</button></div>')+
+    '<h1 class="title">Panel Admin</h1><p class="nx-admin-subtitle">Pengelolaan anggota, policy winrate Global/Per User, pause, versi, dan audit.</p>'+
+    panel('dashboard','<div class="biner-admin-sim-overview"><header class="biner-admin-sim-head"><div><small>STATUS SISTEM</small><h2>BINER Koin Engine</h2><p>Dashboard menampilkan status dari layanan backend.</p></div><span class="biner-status-chip">BELUM GO · BELUM AKTIF</span></header><div class="biner-admin-sim-metrics"><article><small>Total anggota</small><strong>'+users.length+'</strong><em>Data akun</em></article><article><small>Anggota aktif</small><strong>'+activeUsers+'</strong><em>Status autentikasi</em></article><article><small>Policy Global</small><strong>'+esc(globalStatus)+'</strong><em>'+(globalPolicy?'v'+esc(globalPolicy.version)+' · '+esc(globalPolicy.winrate):'Belum diatur')+'</em></article><article><small>Mode Distribusi</small><strong>'+esc(globalPolicy?.mode||'—')+'</strong><em>Policy efektif</em></article></div><div class="notice">Policy tersimpan per versi, pause Global berlaku universal, dan parameter policy ronde disimpan saat penerimaan ronde. Koin Engine belum diaktifkan di produksi.</div><button type="button" data-admin-tab="users">Kelola Anggota</button> <button type="button" data-admin-tab="winrate" class="secondary">Kelola Winrate</button></div>')+
     panel('users','<div class="row between"><h2>Anggota BINER</h2><span class="pill">'+users.length+' akun</span></div><div class="nx-admin-table-wrap"><table><thead><tr><th>Anggota</th><th>Terdaftar</th><th>Status</th><th>Verifikasi</th><th>Aksi</th></tr></thead><tbody>'+userRows+'</tbody></table></div>')+
-    panel('winrate','<h2>Admin Winrate</h2><p class="muted">Winrate Global menjadi nilai bawaan; Winrate Per User menjadi override untuk anggota tertentu.</p><div class="notice">BELUM AKTIF. Penyimpanan policy, snapshot ronde, dan outcome engine belum tersedia. Tidak ada konfigurasi yang dapat diterapkan dari panel ini.</div><div class="formgrid"><div><label>Winrate Global</label><input type="number" min="0" max="100" placeholder="Belum tersedia" disabled></div><div><label>Winrate Per User</label><input type="text" placeholder="Belum tersedia" disabled></div></div><p class="tiny">Ronde tetap nonaktif hingga backend, ledger, dan invariant lolos pengujian.</p>')+
+    panel('winrate',winratePanel)+
     panel('audit-log','<h2>Audit Log</h2><div class="nx-admin-table-wrap"><table><thead><tr><th>Waktu</th><th>Pelaku</th><th>Aksi / Entitas</th></tr></thead><tbody>'+auditRows+'</tbody></table></div>')+
     navigation+'</div>';
 }
@@ -5088,6 +5134,30 @@ if(b.hasAttribute('data-trade-confirm')){
   await refresh();state.page='trade';render();
  }catch(tradeError){state.tradeBusy=false;if(tradeError.code==='TRADE_QUOTE_CHANGED'){state.tradeConfirm=null;state.tradeMarketKey='';await loadTradeMarket(true);toast('Harga berubah. Periksa harga dan margin terbaru, lalu ajukan konfirmasi kembali.');return}render();throw tradeError;}
 }}catch(err){toast(err.message);const app=$('#app');if(!state.user&&app){const notice=app.querySelector('.notice');if(notice){notice.textContent=err.message;notice.style.borderColor='var(--danger)'}}}});
+document.addEventListener('change',e=>{
+ if(e.target.matches('[data-admin-policy-scope]')){
+  const perUser=e.target.value==='PER_USER';
+  const userFields=document.querySelector('[data-admin-policy-user-fields]');
+  const userSelect=document.querySelector('[data-admin-policy-user]');
+  document.querySelectorAll('[data-admin-policy-global-fields]').forEach(function(field){field.hidden=perUser;});
+  const pauseFields=document.querySelector('[data-admin-policy-pause-fields]');
+  if(pauseFields)pauseFields.hidden=perUser;
+  if(userFields)userFields.hidden=!perUser;
+  if(userSelect){userSelect.required=perUser;userSelect.disabled=!perUser;}
+  const batchFields=document.querySelector('[data-admin-policy-batch-fields]');
+  if(batchFields)batchFields.hidden=perUser||document.querySelector('[name="distributionMode"]')?.value!=='BATCH_QUOTA';
+  const batchInput=batchFields?.querySelector('input');
+  if(batchInput)batchInput.required=!perUser&&document.querySelector('[name="distributionMode"]')?.value==='BATCH_QUOTA';
+ }
+ if(e.target.name==='distributionMode'){
+  const global=document.querySelector('[data-admin-policy-scope]')?.value==='GLOBAL';
+  const show=global&&e.target.value==='BATCH_QUOTA';
+  const batchFields=document.querySelector('[data-admin-policy-batch-fields]');
+  if(batchFields)batchFields.hidden=!show;
+  const batchInput=batchFields?.querySelector('input');
+  if(batchInput)batchInput.required=show;
+ }
+});
 document.addEventListener('change',e=>{if(e.target.id==='transaction-filter'){state.txFilter=e.target.value;const host=$('#tx-results');if(host)host.innerHTML=transactionHistoryRows()}if(e.target.id==='symbol'){state.symbol=e.target.value;render()}if(e.target.id==='trade-symbol'){state.symbol=e.target.value;state.tradeMarketKey='';loadTradeMarket(true)}if(e.target.id==='trade-quantity'){state.tradeQuantity=normalizeTradeDecimalInput(e.target.value);e.target.value=state.tradeQuantity;updateTradeOpenButton()}});
 document.addEventListener('change',e=>{if(e.target.matches('[data-profit-filter]'))updateProfitPreview();});
 document.addEventListener('input',e=>{
@@ -5105,7 +5175,28 @@ document.addEventListener('input',e=>{
  if(empty)empty.hidden=visible>0;
 });
 document.addEventListener('input',e=>{if(e.target.id==='exchange-amount'){state.exchangeAmount=e.target.value;const available=Number((state.wallet.find(w=>w.asset===(state.exchangeFrom||'IDR'))||{}).available||0);if(state.exchangeUseAll&&Number(e.target.value)!==available)state.exchangeUseAll=false;updateExchangePreview()}if(e.target.id==='transaction-search'){state.txSearch=e.target.value;const host=$('#tx-results');if(host)host.innerHTML=transactionHistoryRows()}if(e.target.id==='margin-input'){state.margin=e.target.value;const value=$('#trade-estimate');if(value)value.textContent=state.margin}if(e.target.id==='trade-quantity'){state.tradeQuantity=normalizeTradeDecimalInput(e.target.value);e.target.value=state.tradeQuantity;updateTradeOpenButton()}});
-async function pollUserNotifications(){if(!state.user||state.user.role!=='user'||state.portal!=='user')return;const previous=Number(state.notificationsUnread||0);try{const result=await api('/api/notifications');const previousIds=new Set((state.notifications||[]).map(item=>String(item.id)));const nextItems=Array.isArray(result.items)?result.items:[];const newItems=nextItems.filter(item=>!previousIds.has(String(item.id)));state.notifications=nextItems;state.notificationsUnread=Number(result.unreadCount||0);state.notificationsError='';const bell=$('#global-notification-slot'),panel=$('#global-notifications-root');if(bell)bell.innerHTML=notificationBell();if(panel)panel.innerHTML=notificationsPanel();if(state.page==='messages'&&newItems.length){const messageApp=$('#app');if(messageApp)messageApp.innerHTML=messagesView();}if(newItems.length){const message=newItems.length===1?String(newItems[0].title||'Notifikasi baru')+': '+String(newItems[0].body||'Ada aktivitas baru pada akun Anda.'):newItems.length+' notifikasi transaksi/trading baru.';toast(message);}else if(state.notificationsUnread>previous){toast('Ada notifikasi transaksi yang belum dibaca.');}}catch(error){state.notificationsError=error.message||'Notifikasi belum dapat dimuat.';}}document.addEventListener('submit',async e=>{const f=e.target;if(!f.id.endsWith('-form'))return;e.preventDefault();if(f.id==='admin-mou-form')return;if(state.formSubmitBusy)return;state.formSubmitBusy=true;const submitButton=e.submitter||f.querySelector('button[type="submit"],button:not([type])');if(submitButton)submitButton.disabled=true;const data=Object.fromEntries(new FormData(f).entries());const needsIdem=f.id==='withdraw-form'||f.id==='exchange-form'||f.id==='admin-adjust-form'||f.id.startsWith('admin-trade-settle-');const idemKey=needsIdem?idemFor(f.id,data):null;const idemOpt=needsIdem?{idem:true,idemKey:idemKey}:{};try{if(f.id==='control-form'){
+async function pollUserNotifications(){if(!state.user||state.user.role!=='user'||state.portal!=='user')return;const previous=Number(state.notificationsUnread||0);try{const result=await api('/api/notifications');const previousIds=new Set((state.notifications||[]).map(item=>String(item.id)));const nextItems=Array.isArray(result.items)?result.items:[];const newItems=nextItems.filter(item=>!previousIds.has(String(item.id)));state.notifications=nextItems;state.notificationsUnread=Number(result.unreadCount||0);state.notificationsError='';const bell=$('#global-notification-slot'),panel=$('#global-notifications-root');if(bell)bell.innerHTML=notificationBell();if(panel)panel.innerHTML=notificationsPanel();if(state.page==='messages'&&newItems.length){const messageApp=$('#app');if(messageApp)messageApp.innerHTML=messagesView();}if(newItems.length){const message=newItems.length===1?String(newItems[0].title||'Notifikasi baru')+': '+String(newItems[0].body||'Ada aktivitas baru pada akun Anda.'):newItems.length+' notifikasi transaksi/trading baru.';toast(message);}else if(state.notificationsUnread>previous){toast('Ada notifikasi transaksi yang belum dibaca.');}}catch(error){state.notificationsError=error.message||'Notifikasi belum dapat dimuat.';}}document.addEventListener('submit',async e=>{const f=e.target;if(!f.id.endsWith('-form'))return;e.preventDefault();if(f.id==='admin-mou-form')return;if(state.formSubmitBusy)return;state.formSubmitBusy=true;const submitButton=e.submitter||f.querySelector('button[type="submit"],button:not([type])');if(submitButton)submitButton.disabled=true;const data=Object.fromEntries(new FormData(f).entries());const needsIdem=f.id==='withdraw-form'||f.id==='exchange-form'||f.id==='admin-adjust-form'||f.id.startsWith('admin-trade-settle-');const idemKey=needsIdem?idemFor(f.id,data):null;const idemOpt=needsIdem?{idem:true,idemKey:idemKey}:{};try{if(f.id==='admin-winrate-form'){
+  const scope=String(data.scope||'GLOBAL').toUpperCase();
+  const payload={
+    scope,
+    userId:scope==='PER_USER'?String(data.userId||''):null,
+    winrate:Number(data.winrate),
+    active:Boolean(f.querySelector('[name="active"]')?.checked),
+    paused:scope==='GLOBAL'&&Boolean(f.querySelector('[name="paused"]')?.checked),
+    distributionMode:scope==='GLOBAL'?String(data.distributionMode||'PROBABILITY'):undefined,
+    batchSize:scope==='GLOBAL'&&String(data.distributionMode||'PROBABILITY')==='BATCH_QUOTA'?Number(data.batchSize):undefined,
+    effectiveAt:data.effectiveAt?new Date(String(data.effectiveAt)+':00+07:00').toISOString():null,
+    reason:String(data.reason||'').trim()
+  };
+  const key=idemFor('admin-winrate-policy',payload);
+  const saved=await api('/api/admin/koin/policies',{method:'POST',body:payload,idem:true,idemKey:key});
+  clearIdem('admin-winrate-policy');
+  toast('Policy '+scope+' tersimpan sebagai versi v'+String(saved.policy?.version||'baru')+'.');
+  state.page='admin';
+  state.adminTab='winrate';
+  render();
+  return;
+}if(f.id==='control-form'){
   const endpoint=state.portal==='admin'?'/api/admin/login':'/api/owner/login';
   const res=await api(endpoint,{method:'POST',body:data});
   state.user=res.user;state.page=state.portal==='owner'?'owner':'admin';
