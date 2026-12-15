@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
-import { computeBatchQuota, formatKoin, parseKoinCents, secureRandomInt, toBasisPoints, validateRoundInput, MIN_ROUND_STAKE_CENTS, MAX_ROUND_STAKE_CENTS } from '../src/koin-engine.js';
+import { computeBatchQuota, formatKoin, parseKoinCents, secureRandomInt, toBasisPoints, validateRoundInput, MIN_ROUND_STAKE_CENTS, MAX_ROUND_STAKE_CENTS, MIN_PAYOUT_FACTOR_PERCENT, MAX_PAYOUT_FACTOR_PERCENT, randomPayoutFactorPercent, settleDueRounds } from '../src/koin-engine.js';
 
 const migration = await readFile(new URL('../migrations/0023_koin_engine.sql', import.meta.url), 'utf8');
 const engine = await readFile(new URL('../src/koin-engine.js', import.meta.url), 'utf8');
 const legacyRetirement = await readFile(new URL('../migrations/0024_remove_legacy_trading_contracts.sql', import.meta.url), 'utf8');
 const stakeLimitsMigration = await readFile(new URL('../migrations/0026_koin_round_stake_limits.sql', import.meta.url), 'utf8');
+const payoutRangeMigration = await readFile(new URL('../migrations/0027_koin_payout_factor_range.sql', import.meta.url), 'utf8');
 
 test('Koin decimal parsing uses cents and ROUND_UP on positive values', () => {
   const cases = [['0.001',1],['1.231',124],['1.230',123],['9.999',1000],['250.00',25000],['0.01',1]];
@@ -54,6 +55,61 @@ test('Outcome random source returns values only within the requested range', () 
       assert.ok(Number.isInteger(value));
       assert.ok(value>=0 && value<max);
     }
+  }
+});
+
+test('Due-round settlement executes and persists the approved WIN factor and zero LOSS payout', async () => {
+  async function runFor(outcome) {
+    const updates = [];
+    const DB = {
+      prepare(sql) {
+        const statement = {
+          values: [],
+          bind(...values) { this.values = values; return this; },
+          async all() {
+            return { results: [{ id: 'round-' + outcome, user_id: 'user-1', stake_cents: 10000, planned_outcome: outcome }] };
+          },
+          async run() {
+            updates.push(this.values);
+            return { meta: { changes: 1 } };
+          }
+        };
+        if (sql.startsWith('SELECT id,user_id,stake_cents,planned_outcome')) return statement;
+        if (sql.startsWith("UPDATE koin_rounds SET status='SETTLED'")) return statement;
+        throw new Error('Unexpected settlement SQL: ' + sql);
+      }
+    };
+    assert.equal(await settleDueRounds({ DB }), 1);
+    assert.equal(updates.length, 1);
+    return updates[0];
+  }
+
+  const win = await runFor('MENANG');
+  assert.equal(win[0], 'MENANG');
+  assert.ok(Number.isInteger(win[1]) && win[1] >= 85 && win[1] <= 95);
+  assert.equal(win[2], Math.ceil(10000 * win[1] / 100));
+  assert.equal(win[3], 10000 + win[2]);
+  assert.equal(win[5], 'round-MENANG');
+
+  const loss = await runFor('KALAH');
+  assert.deepEqual(loss.slice(0, 4), ['KALAH', null, 0, 0]);
+  assert.equal(loss[5], 'round-KALAH');
+});
+
+test('Winning payout multiplier uses the approved inclusive 0.85–0.95 range', () => {
+  assert.equal(MIN_PAYOUT_FACTOR_PERCENT, 85);
+  assert.equal(MAX_PAYOUT_FACTOR_PERCENT, 95);
+  for (let i = 0; i < 5000; i++) {
+    const factor = randomPayoutFactorPercent();
+    assert.ok(Number.isInteger(factor));
+    assert.ok(factor >= 85 && factor <= 95);
+  }
+  assert.match(payoutRangeMigration, /payout_factor_bp[\s\S]*?BETWEEN 85 AND 95/);
+  assert.match(payoutRangeMigration, /INSERT INTO koin_rounds_rebuilt[\s\S]*?FROM koin_rounds/);
+  assert.match(payoutRangeMigration, /DROP TABLE koin_rounds/);
+  for (const object of ['idx_koin_rounds_batch_position','idx_koin_rounds_due','idx_koin_rounds_user_outcome_created','idx_koin_rounds_user_status_created',
+    'koin_round_validate_stake_bounds','koin_round_validate_reservation','koin_round_reserve_stake','koin_round_validate_settlement','koin_round_apply_settlement']) {
+    assert.match(payoutRangeMigration, new RegExp(object));
   }
 });
 
