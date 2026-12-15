@@ -28,7 +28,7 @@ async function invokeControlLogin({ role = 'admin', env = {}, body, managed = nu
             bind(...args) {
               return {
                 first: async () => managed,
-                run: async () => ({ meta: { changes: (sql.match(/SELECT \\? AS key/g) || []).length } })
+                run: async () => ({ meta: { changes: (sql.match(/SELECT \? AS key/g) || []).length } })
               };
             }
           };
