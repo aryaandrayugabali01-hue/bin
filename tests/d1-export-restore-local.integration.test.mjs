@@ -148,6 +148,32 @@ test('D1 local SQL export restores schema, migration ledger, synthetic rows and 
     assert.ok(before.schema_signature, 'source must preserve the complete schema object definition');
     assert.equal(Number(before.foreign_key_violations), 0, 'source database must have no foreign-key violations');
 
+    // Verify the full migration chain rebuilt the Koin table in local D1.
+    const roundSchemaRows = queryRows(
+      sourceDir,
+      "SELECT sql FROM sqlite_master WHERE type='table' AND name='koin_rounds'"
+    );
+    assert.equal(roundSchemaRows.length, 1, 'Koin rounds table must survive the payout-range migration');
+    assert.match(roundSchemaRows[0].sql, /payout_factor_bp[\\s\\S]*?BETWEEN 85 AND 95/);
+    const roundObjects = queryRows(
+      sourceDir,
+      "SELECT type,name FROM sqlite_master WHERE tbl_name='koin_rounds' AND type IN ('index','trigger')"
+    );
+    const requiredRoundObjects = [
+      'idx_koin_rounds_user_status_created',
+      'idx_koin_rounds_due',
+      'idx_koin_rounds_user_outcome_created',
+      'idx_koin_rounds_batch_position',
+      'koin_round_validate_stake_bounds',
+      'koin_round_validate_reservation',
+      'koin_round_reserve_stake',
+      'koin_round_validate_settlement',
+      'koin_round_apply_settlement'
+    ];
+    for (const name of requiredRoundObjects) {
+      assert.ok(roundObjects.some(row => row.name === name), 'round migration object missing: ' + name);
+    }
+
     // Export from the isolated source workspace, then import into a separate empty local D1.
     runWrangler([
       'd1', 'export', 'biner-db', '--local', `--output=${backupFile}`
