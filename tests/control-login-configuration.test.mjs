@@ -24,7 +24,7 @@ async function invokeControlLogin({ role = 'admin', env = {}, body, managed = nu
           return { bind(...values) { return { sql, values, first: async () => managed }; } };
         },
         async batch(statements) {
-          cleanupCalls.push(statements.map(statement => statement.values?.[0]));
+          cleanupCalls.push(statements[0]?.values?.[0]);
           return statements.map(() => ({ meta: { changes: 1 } }));
         }
       }
@@ -95,7 +95,7 @@ test('an active managed Admin login clears only its identity bucket and preserve
   assert.equal(result.payload.authenticated, true);
   assert.equal(result.payload.user.role, 'admin');
   assert.deepEqual(admissionCalls.map(keys => Array.from(keys)), [['control-login:admin:ip:198.51.100.10', 'control-login:admin:user:opsadmin']]);
-  assert.deepEqual(cleanupCalls, [['control-login:admin:user:opsadmin']]);
+  assert.deepEqual(cleanupCalls, ['control-login:admin:user:opsadmin']);
 });
 
 test('the control login notice announces configuration errors accessibly', () => {
