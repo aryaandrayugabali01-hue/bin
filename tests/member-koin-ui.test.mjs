@@ -158,7 +158,7 @@ test('Member Log mirrors v1.1 Games and Top Up tabs with a shared date filter', 
   assert.match(log,/data-koin-log-tab="games"/);
   assert.ok(log.includes("[['all','Semua'],['profit','MENANG'],['loss','KALAH']]"));
   assert.match(log,/Belum ada riwayat permainan/);
-  assert.match(log,/Belum ada riwayat Top Up/);
+  assert.match(log,/Top Up Segera Hadir/);
   assert.ok(ui.includes('state.koinLogFrom=field.value'));
   assert.ok(ui.includes('state.koinLogTo=field.value'));
 });
@@ -172,9 +172,9 @@ test('Member game and Top Up detail pages contain placeholders, not fixture tran
   assert.match(topup,/Jumlah Koin/);
   assert.match(topup,/Referensi transaksi/);
   assert.match(topup,/Transaksi Top Up belum diaktifkan/);
-  assert.match(ui,/data-koin-log-detail="game"/);
-  assert.match(ui,/data-koin-log-detail="topup"/);
-  assert.ok(ui.includes("memberNavigate(b.dataset.koinLogDetail==='topup'?'koin-topup-detail':'koin-round-detail')"));
+  assert.match(ui,/data-koin-round-open=/);
+  assert.match(ui,/Top Up belum aktif/);
+  assert.ok(ui.includes("memberNavigate('koin-round-detail')"));
 });
 
 test('Koin Member layout is scoped and includes the requested phone and desktop breakpoints', () => {
