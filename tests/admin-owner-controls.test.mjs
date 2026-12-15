@@ -34,10 +34,10 @@ test('audit and role-specific logout remain active',()=>{
  for(const marker of ['auditRequestContext','CF-Connecting-IP','city:cf.city','region:cf.region','country:cf.country','USER_LOGOUT','ADMIN_LOGOUT','OWNER_LOGOUT'])assert.ok(worker.includes(marker));
  assert.ok(worker.includes("path==='/api/admin/audit'")); assert.ok(worker.includes("path === '/api/owner/audit'"));
 });
-test('real execution is disabled and Admin Winrate is explicitly non-operational',()=>{
+test('real execution remains disabled while Admin Winrate controls use backend policies',()=>{
  assert.ok(worker.includes('realExecution: false')); assert.ok(worker.includes('KOIN_PREVIEW'));
  const admin=ui.slice(ui.indexOf('async function adminView(){'),ui.indexOf('function mouDocumentHtml('));
- for(const marker of ["panel('winrate',",'Winrate Global','Winrate Per User','BELUM AKTIF','disabled'])assert.ok(admin.includes(marker));
+ for(const marker of ["panel('winrate',",'Winrate Global','Winrate Per User','id="admin-koin-global-form"','id="admin-koin-user-form"','PENGALI OTOMATIS SISTEM'])assert.ok(admin.includes(marker));
  assert.equal(ui.includes('function adminStage1Panels(){'),false);
 });
 test('Owner console shows operational audit history and no deprecated finance API calls',()=>{
