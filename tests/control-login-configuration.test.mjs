@@ -20,11 +20,11 @@ async function invokeControlLogin({ role = 'admin', env = {}, body, managed = nu
     env: {
       ...env,
       DB: {
-        prepare() {
-          return { bind() { return { first: async () => managed }; } };
+        prepare(sql) {
+          return { bind(...values) { return { sql, values, first: async () => managed }; } };
         },
         async batch(statements) {
-          cleanupCalls.push(statements.length);
+          cleanupCalls.push(statements.map(statement => statement.values?.[0]));
           return statements.map(() => ({ meta: { changes: 1 } }));
         }
       }
@@ -77,7 +77,7 @@ test('configured Admin credentials with a wrong password are rejected after dual
   assert.deepEqual(cleanupCalls, []);
 });
 
-test('an active managed Admin login clears both admitted rate-limit keys', async () => {
+test('an active managed Admin login clears only its identity bucket and preserves the shared IP bucket', async () => {
   const { result, admissionCalls, cleanupCalls } = await invokeControlLogin({
     body: { username: 'opsadmin', password: 'managed-password' },
     managed: {
@@ -95,7 +95,7 @@ test('an active managed Admin login clears both admitted rate-limit keys', async
   assert.equal(result.payload.authenticated, true);
   assert.equal(result.payload.user.role, 'admin');
   assert.deepEqual(admissionCalls.map(keys => Array.from(keys)), [['control-login:admin:ip:198.51.100.10', 'control-login:admin:user:opsadmin']]);
-  assert.deepEqual(cleanupCalls, [2]);
+  assert.deepEqual(cleanupCalls, [['control-login:admin:user:opsadmin']]);
 });
 
 test('the control login notice announces configuration errors accessibly', () => {
