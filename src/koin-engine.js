@@ -178,7 +178,7 @@ async function settleDueRounds(env, userId = null) {
   const due = await query.all();
   let settled = 0;
   for (const row of (due.results || [])) {
-    // Implementation default: CSPRNG selects uniformly from the seven allowed payout factors.\n    const factor = row.planned_outcome === 'MENANG' ? 89 + secureRandomInt(7) : null;
+    // Implementation default: CSPRNG selects uniformly from the seven allowed payout factors.\n    const factor = row.planned_outcome === 'MENANG' ? 85 + secureRandomInt(11) : null;
     const winAmount = factor == null ? 0 : Number((BigInt(row.stake_cents) * BigInt(factor) + 99n) / 100n);
     const total = factor == null ? 0 : Number(row.stake_cents) + winAmount;
     const result = await env.DB.prepare(`UPDATE koin_rounds SET status='SETTLED',outcome=?,
@@ -275,7 +275,9 @@ async function startRound(env, user, request, body) {
     effective_at: policy.effectiveAt,
     global_effective_at: policy.globalEffectiveAt,
     resolved_at: now,
-    target_user_id: policy.targetUserId
+    target_user_id: policy.targetUserId,
+    payout_multiplier_min: 0.85,
+    payout_multiplier_max: 0.95
   };
   if (policy.distributionMode === 'PROBABILITY') {
     const outcome = secureRandomInt(10000) < policy.effectiveWinrateBp ? 'MENANG' : 'KALAH';
