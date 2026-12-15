@@ -176,6 +176,23 @@ test('Global Winrate is the fallback and a verified Per User policy overrides it
   assert.equal(overridden.policy.distributionMode,'PROBABILITY');
 });
 
+test('Duplicate round requests are idempotent per Member and reject changed payloads',()=>{
+  assert.match(engine,/SELECT \\* FROM koin_rounds WHERE user_id=\\? AND idempotency_key=\\?/);
+  assert.match(engine,/const findExisting = \\(\\) =>/);
+  assert.match(engine,/const existingReply = async \\(row\\) =>/);
+  assert.match(engine,/IDEMPOTENCY_KEY_REUSED/);
+  assert.match(engine,/String\\(error\\)\\.toUpperCase\\(\\)\\.includes\\('UNIQUE'\\)/);
+  assert.match(migration,/UNIQUE\\(user_id, idempotency_key\\)/);
+});
+
+test('Admin provisioning replay returns the original operation and never credits twice',()=>{
+  assert.match(engine,/SELECT \\* FROM koin_admin_operations WHERE actor_user_id=\\? AND idempotency_key=\\?/);
+  assert.match(engine,/const replayProvision = async operation =>/);
+  assert.match(engine,/IDEMPOTENCY_KEY_REUSED/);
+  assert.match(engine,/koin_admin_operation_apply/);
+  assert.match(migration,/UNIQUE\\(actor_user_id, idempotency_key\\)/);
+});
+
 test('Member round detail lookup is isolated by authenticated user ownership', async () => {
   let sqlSeen='', valuesSeen=[];
   const DB={prepare(sql){const statement={bind(...values){valuesSeen=values;return this;},
