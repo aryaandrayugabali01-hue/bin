@@ -526,10 +526,8 @@ async function admitDualRateLimitAttempt(env, keys) {
         excluded.window_started_at-auth_attempts.window_started_at > 900
         OR auth_attempts.attempts < 8
       )
-    RETURNING key,attempts,blocked_until
-  `).bind(now, ...keys, ...keys, now, now).all();
-  const admitted = new Set((result.results || []).map(row => row.key));
-  return keys.every(key => admitted.has(key));
+  `).bind(now, ...keys, ...keys, now, now).run();
+  return Number(result.meta?.changes || 0) === keys.length;
 }
 
 
