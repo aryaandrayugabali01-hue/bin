@@ -467,9 +467,10 @@ async function controlLogin(request, env, role) {
     matched = true;
   }
   if (!matched) return fail('Username atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
-  await env.DB.batch(limiterKeys.map(key =>
-    env.DB.prepare('DELETE FROM auth_attempts WHERE key=?').bind(key)
-  ));
+  // Reset only the identity bucket. Clearing the shared IP bucket lets a valid account bypass IP-wide throttling.
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM auth_attempts WHERE key=?').bind(limiterKeys[1])
+  ]);
   if (!account) account = await ensureControlUser(env, role, username);
   const maxAge = role === 'owner' ? 4 * 60 * 60 : 2 * 60 * 60;
   const cookieName = role === 'owner' ? 'biner_owner_session' : 'biner_admin_session';
@@ -707,9 +708,10 @@ async function routeApi(request, env, ctx) {
         : null;
     const verified = Boolean(user && await verifyPassword(password, user.password_hash));
     if (!verified || !user || user.status !== 'ACTIVE') return fail('Email/nomor WhatsApp atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
-    await env.DB.batch(limiterKeys.map(key =>
-      env.DB.prepare('DELETE FROM auth_attempts WHERE key=?').bind(key)
-    ));
+    // Reset only the identity bucket. Clearing the shared IP bucket lets a valid account bypass IP-wide throttling.
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM auth_attempts WHERE key=?').bind(limiterKeys[1])
+  ]);
     const token = await sessionForUser(env, user.id);
     await audit(env, user, 'USER_LOGIN', 'USER', user.id, {}, request);
     const publicEmail = user.email && !String(user.email).endsWith('@internal.biner.invalid') ? user.email : (user.phone || phone);
