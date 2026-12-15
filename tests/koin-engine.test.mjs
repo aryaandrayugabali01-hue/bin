@@ -35,8 +35,8 @@ test('Round stake bounds remain 100–100,000 Koin and accept UP/DOWN aliases', 
   assert.throws(() => validateRoundInput({ ...base, direction:'UP', stake: '99.99' }), error => error.code === 'KOIN_STAKE_OUT_OF_RANGE');
   assert.throws(() => validateRoundInput({ ...base, direction:'DOWN', stake: '100000.01' }), error => error.code === 'KOIN_STAKE_OUT_OF_RANGE');
   assert.match(stakeLimitsMigration, /koin_round_validate_stake_bounds/);
-  assert.match(stakeLimitsMigration, /NEW\\.stake_cents < 10000/);
-  assert.match(stakeLimitsMigration, /NEW\\.stake_cents > 10000000/);
+  assert.match(stakeLimitsMigration, /NEW[.]stake_cents < 10000/);
+  assert.match(stakeLimitsMigration, /NEW[.]stake_cents > 10000000/);
 });
 
 test('Winrate accepts only a percentage from 0–100 with two decimals', () => {
@@ -219,7 +219,7 @@ test('Explicit multiplier migration preserves legacy rounds and enforces 1.85x�
   assert.match(contractMigration,/ADD COLUMN win_profit_percent/);
   assert.match(contractMigration,/ADD COLUMN total_multiplier_bp/);
   assert.match(contractMigration,/total_multiplier_bp NOT BETWEEN 18500 AND 19500/);
-  assert.match(contractMigration,/UPDATE koin_rounds[\s\S]*?FROM koin_rounds/);
+  assert.match(contractMigration,/UPDATE koin_rounds\\s+SET win_profit_percent = payout_factor_bp,[\\s\\S]*?WHERE status='SETTLED'/);
   assert.match(contractMigration,/DROP TRIGGER IF EXISTS koin_round_validate_settlement/);
   assert.match(contractMigration,/koin_round_probability_only/);
 });
