@@ -1,5 +1,5 @@
 -- BINER v1.1 Koin closed-loop backend.
--- Additive migration: preserves legacy users, sessions, wallets, trading and audit data.
+-- Additive migration: preserves legacy identities, sessions, wallets and audit data.\n-- Obsolete trading positions are retired separately by migration 0024.
 PRAGMA foreign_keys = ON;
 
 CREATE TABLE IF NOT EXISTS koin_accounts (
