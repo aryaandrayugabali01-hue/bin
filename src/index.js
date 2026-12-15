@@ -437,10 +437,11 @@ async function controlLogin(request, env, role) {
   const username = String(body.username || '').trim();
   const password = String(body.password || '');
 
-  // Resolve a managed account cheaply before admission, but never run PBKDF2
-  // until the atomic IP + username limiter has admitted this attempt.
+  const configuredMatch = credentials.some(item => constantTimeEqual(username, item.username) && constantTimeEqual(password, item.password));
+  // Resolve a managed account only when configured credentials did not match.
+  // Never run PBKDF2 until the atomic IP + username limiter admits the attempt.
   let managed = null;
-  if (role === 'admin' && /^[a-zA-Z0-9_.-]{3,40}$/.test(username)) {
+  if (!configuredMatch && role === 'admin' && /^[a-zA-Z0-9_.-]{3,40}$/.test(username)) {
     const fingerprint = await digest('managed-admin:' + username.toLowerCase());
     const email = 'managed-admin-' + fingerprint.replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24) + '@internal.biner.invalid';
     managed = await env.DB.prepare("SELECT id,email,display_name,role,status,password_hash FROM users WHERE email=? AND role='admin' LIMIT 1").bind(email).first();
@@ -459,7 +460,7 @@ async function controlLogin(request, env, role) {
     return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
   }
 
-  let matched = credentials.some(item => constantTimeEqual(username, item.username) && constantTimeEqual(password, item.password));
+  let matched = configuredMatch;
   let account = null;
   if (!matched && managed && managed.status === 'ACTIVE' && await verifyPassword(password, managed.password_hash)) {
     account = managed;
