@@ -91,7 +91,10 @@ async function currentUser(request, env, cookieName = 'biner_session') {
     FROM sessions s JOIN users u ON u.id=s.user_id
     LEFT JOIN auth_identities ai ON ai.user_id=u.id AND ai.provider='google'
     WHERE s.token_hash=? AND s.expires_at > ? AND u.status='ACTIVE'
-      AND (u.role<>'owner' OR EXISTS (SELECT 1 FROM owner_guard g WHERE g.singleton_id=1 AND g.owner_user_id=u.id))
+      AND (u.role<>'owner' OR (
+        EXISTS (SELECT 1 FROM owner_guard g WHERE g.singleton_id=1 AND g.owner_user_id=u.id)
+        AND (SELECT COUNT(*) FROM users owner_identity WHERE owner_identity.role='owner')=1
+      ))
     LIMIT 1`)
     .bind(tokenHash, new Date().toISOString()).first();
 }
