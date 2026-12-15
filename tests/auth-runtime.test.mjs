@@ -229,7 +229,7 @@ class FakeD1 {
 function request(path, body, headers = {}) {
   return new Request('https://biner.web.id' + path, {
     method: body === undefined ? 'GET' : 'POST',
-    headers: { 'Content-Type':'application/json', 'CF-Connecting-IP':'203.0.113.10', ...headers },
+    headers: { 'Content-Type':'application/json', 'CF-Connecting-IP':'203.0.113.10', ...(body === undefined ? {} : { Origin:'https://biner.web.id' }), ...headers },
     body: body === undefined ? undefined : JSON.stringify(body)
   });
 }
