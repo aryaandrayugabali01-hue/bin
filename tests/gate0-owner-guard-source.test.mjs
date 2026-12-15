@@ -30,8 +30,9 @@ test('Owner control login cannot create the first Owner outside Member bootstrap
   const helper = source.slice(start, end);
   assert.match(helper, /OWNER_BOOTSTRAP_REQUIRED/);
   assert.doesNotMatch(helper, /INSERT INTO users/);
-  assert.match(helper, /owners\\.length !== 1 \\|\\| !guard \\|\\| owners\\[0\\]\\.id !== guard\\.owner_user_id/);
-});;
+  assert.ok(helper.includes('if (owners.length !== 1 || !guard || owners[0].id !== guard.owner_user_id)'));
+});
+
 test('Owner session rejects singleton drift even when owner_guard points to one Owner', () => {
   assert.match(source, /owner_identity\.role='owner'\)\s*=\s*1/);
 });
