@@ -15,6 +15,8 @@ const legacyRetirement = await readFile(new URL('../migrations/0024_remove_legac
 const stakeLimitsMigration = await readFile(new URL('../migrations/0026_koin_round_stake_limits.sql', import.meta.url), 'utf8');
 const payoutRangeMigration = await readFile(new URL('../migrations/0027_koin_payout_factor_range.sql', import.meta.url), 'utf8');
 const contractMigration = await readFile(new URL('../migrations/0028_winrate_multiplier_contract.sql', import.meta.url), 'utf8');
+const productContract = await readFile(new URL('../docs/KOIN_WINRATE_MULTIPLIER_CONTRACT.md', import.meta.url), 'utf8');
+const productAmendment = await readFile(new URL('../docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-15.md', import.meta.url), 'utf8');
 
 test('Koin decimal parsing uses cents and ROUND_UP on positive values', () => {
   const cases = [['0.001',1],['1.231',124],['1.230',123],['9.999',1000],['250.00',25000],['0.01',1]];
@@ -253,6 +255,15 @@ test('UP/DOWN outcomes remain tied to the server-side Winrate policy, never clie
   assert.match(engine,/min_total_multiplier_bp: MIN_TOTAL_MULTIPLIER_BP/);
   assert.match(engine,/max_total_multiplier_bp: MAX_TOTAL_MULTIPLIER_BP/);
   assert.match(engine,/UNIQUE/);
+});
+
+test('BINER v1.1 formally retires BATCH_QUOTA and supports PROBABILITY only', () => {
+  assert.match(productContract, /BINER v1\\.1 uses \\*\\*PROBABILITY only\\*\\*/);
+  assert.match(productContract, /`BATCH_QUOTA` is officially retired/);
+  assert.match(productContract, /active policy\\/round rows must use `PROBABILITY`/);
+  assert.match(productAmendment, /BOS officially removes `BATCH_QUOTA`/);
+  assert.match(productAmendment, /only supported outcome distribution is \\*\\*PROBABILITY\\*\\*/);
+  assert.doesNotMatch(engine, /BATCH_QUOTA|computeBatchQuota|allocateBatchOutcome/);
 });
 
 test('Obsolete legacy trading position contracts are removed and Koin rounds remain separate', () => {
