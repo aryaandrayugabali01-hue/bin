@@ -1,0 +1,234 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readFile, readdir } from 'node:fs/promises';
+import { DatabaseSync } from 'node:sqlite';
+import { randomUUID, webcrypto } from 'node:crypto';
+import { handleKoinRequest, settleDueRounds } from '../src/koin-engine.js';
+
+if (!globalThis.crypto) globalThis.crypto = webcrypto;
+
+class SqliteD1Statement {
+  constructor(adapter, sql, values = []) { this.adapter=adapter; this.sql=sql; this.values=values; }
+  bind(...values) { return new SqliteD1Statement(this.adapter,this.sql,values); }
+  async first() { return this.adapter.database.prepare(this.sql).get(...this.values) || null; }
+  async all() { return {results:this.adapter.database.prepare(this.sql).all(...this.values)}; }
+  async run() {
+    if (this.adapter.failNextSettlement && this.sql.startsWith("UPDATE koin_rounds SET status='SETTLED'")) {
+      this.adapter.failNextSettlement=false;
+      throw new Error('Synthetic transient settlement write failure');
+    }
+    const result=this.adapter.database.prepare(this.sql).run(...this.values);
+    return {success:true,meta:{changes:Number(result.changes)}};
+  }
+}
+class SqliteD1 {
+  constructor(database) { this.database=database; this.failNextSettlement=false; }
+  prepare(sql) { return new SqliteD1Statement(this,sql); }
+  async batch(statements) {
+    this.database.exec('BEGIN IMMEDIATE');
+    try {
+      const results=[];
+      for(const statement of statements) results.push(await statement.run());
+      this.database.exec('COMMIT');
+      return results;
+    } catch(error) {
+      this.database.exec('ROLLBACK');
+      throw error;
+    }
+  }
+}
+function makeRequest(path,method='GET',body=null,key='') {
+  const headers=new Headers();
+  if(key) headers.set('Idempotency-Key',key);
+  if(body!==null) headers.set('Content-Type','application/json');
+  return new Request('https://biner.test'+path,{
+    method,headers,body:body===null?undefined:JSON.stringify(body)
+  });
+}
+async function api(env,user,path,method='GET',body=null,key='') {
+  const response=await handleKoinRequest(makeRequest(path,method,body,key),env,user);
+  assert.ok(response,'expected Koin API route to handle '+method+' '+path);
+  return {status:response.status,body:await response.json()};
+}
+
+test('Koin SQLite D1 integration covers policy, provisioning, round reserve, settlement, retry, ownership and ledger reconciliation',async()=>{
+  const database=new DatabaseSync(':memory:');
+  const env={DB:new SqliteD1(database)};
+  const RealDate=globalThis.Date;
+  let fakeNow=RealDate.now();
+  class TestDate extends RealDate {
+    constructor(...args){super(...(args.length?args:[fakeNow]));}
+    static now(){return fakeNow;}
+  }
+  const adminId=randomUUID(),memberAId=randomUUID(),memberBId=randomUUID(),memberCId=randomUUID();
+  const admin={id:adminId,role:'admin'};
+  const memberA={id:memberAId,role:'user'};
+  const memberB={id:memberBId,role:'user'};
+  const memberC={id:memberCId,role:'user'};
+  try {
+    const migrationDirectory=new URL('../migrations/',import.meta.url);
+    const migrationNames=(await readdir(migrationDirectory))
+      .filter(name=>/^\d{4}_.+\.sql$/.test(name)).sort();
+    assert.ok(migrationNames.includes('0029_seed_global_winrate_50.sql'));
+    let usersInserted=false;
+    for(const name of migrationNames) {
+      if(name==='0029_seed_global_winrate_50.sql') {
+        const columns=database.prepare('PRAGMA table_info(users)').all().map(row=>row.name);
+        assert.ok(columns.includes('is_verified'),'migrations must create Member verification state');
+        const insertUser=database.prepare('INSERT INTO users(id,email,display_name,password_hash,role,status,is_verified) VALUES(?,?,?,?,?,?,?)');
+        insertUser.run(adminId,'admin@biner.test','QA Admin','fixture','admin','ACTIVE',1);
+        insertUser.run(memberAId,'member-a@biner.test','Member A','fixture','user','ACTIVE',1);
+        insertUser.run(memberBId,'member-b@biner.test','Member B','fixture','user','ACTIVE',1);
+        insertUser.run(memberCId,'member-c@biner.test','Member C','fixture','user','ACTIVE',0);
+        usersInserted=true;
+      }
+      database.exec(await readFile(new URL('../migrations/'+name,import.meta.url),'utf8'));
+    }
+    assert.equal(usersInserted,true);
+
+    const seeded=database.prepare("SELECT target_winrate_bp,distribution_mode,is_enabled FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL ORDER BY version DESC LIMIT 1").get();
+    assert.equal(Number(seeded.target_winrate_bp),5000);
+    assert.equal(seeded.distribution_mode,'PROBABILITY');
+    assert.equal(Number(seeded.is_enabled),1);
+    globalThis.Date=TestDate;
+
+    const unsupportedBatch=await api(env,admin,'/api/admin/koin/policies/global','POST',{
+      targetWinrate:75,reason:'BATCH mode must be retired',distributionMode:'BATCH_QUOTA',batchSize:10
+    },'policy-batch-retired-0001');
+    assert.equal(unsupportedBatch.status,400);
+    assert.equal(unsupportedBatch.body.error.code,'UNSUPPORTED_POLICY_FIELD');
+
+    const global100=await api(env,admin,'/api/admin/koin/policies/global','POST',{
+      targetWinrate:100,reason:'QA deterministic win settlement'
+    },'policy-global-win-100-0001');
+    assert.equal(global100.status,201);
+    assert.equal(global100.body.policy.targetWinrate,100);
+
+    const perUserUnverified=await api(env,admin,'/api/admin/koin/policies/per-user','POST',{
+      userId:memberCId,targetWinrate:50,reason:'Unverified member rejected'
+    },'policy-unverified-member-0001');
+    assert.equal(perUserUnverified.status,404);
+    assert.equal(perUserUnverified.body.error.code,'TARGET_USER_NOT_VERIFIED');
+
+    const provisionPath='/api/admin/koin/accounts/'+memberAId+'/provision';
+    const provisionA=await api(env,admin,provisionPath,'POST',{
+      amountKoin:'5000',reason:'Controlled isolated D1 acceptance'
+    },'provision-member-a-000001');
+    assert.equal(provisionA.status,201);
+    const replayProvisionA=await api(env,admin,provisionPath,'POST',{
+      amountKoin:'5000',reason:'Controlled isolated D1 acceptance'
+    },'provision-member-a-000001');
+    assert.equal(replayProvisionA.status,200);
+    assert.equal(replayProvisionA.body.replayed,true);
+
+    let accountA=database.prepare('SELECT available_cents,reserved_cents FROM koin_accounts WHERE user_id=?').get(memberAId);
+    assert.equal(Number(accountA.available_cents),500000);
+    assert.equal(Number(accountA.reserved_cents),0);
+    assert.equal(Number(database.prepare("SELECT COUNT(*) AS count FROM koin_ledger WHERE user_id=? AND event_type='PROVISION'").get(memberAId).count),1);
+
+    const roundA=await api(env,memberA,'/api/koin/rounds','POST',{
+      symbol:'XAUUSD.vxc',direction:'UP',stake:'1000',durationSeconds:15
+    },'round-member-a-idempotency-0001');
+    assert.equal(roundA.status,201);
+    const roundId=roundA.body.round.id;
+    assert.equal(roundA.body.round.policy.distributionMode,'PROBABILITY');
+
+    const replayRoundA=await api(env,memberA,'/api/koin/rounds','POST',{
+      symbol:'XAUUSD.vxc',direction:'UP',stake:'1000',durationSeconds:15
+    },'round-member-a-idempotency-0001');
+    assert.equal(replayRoundA.status,200);
+    assert.equal(replayRoundA.body.replayed,true);
+    const changedPayload=await api(env,memberA,'/api/koin/rounds','POST',{
+      symbol:'XAUUSD.vxc',direction:'DOWN',stake:'1000',durationSeconds:15
+    },'round-member-a-idempotency-0001');
+    assert.equal(changedPayload.status,409);
+    assert.equal(changedPayload.body.error.code,'IDEMPOTENCY_KEY_REUSED');
+
+    const crossMember=await api(env,memberB,'/api/koin/rounds/'+roundId);
+    assert.equal(crossMember.status,404);
+    assert.equal(crossMember.body.error.code,'ROUND_NOT_FOUND');
+
+    accountA=database.prepare('SELECT available_cents,reserved_cents FROM koin_accounts WHERE user_id=?').get(memberAId);
+    assert.equal(Number(accountA.available_cents),400000);
+    assert.equal(Number(accountA.reserved_cents),100000);
+    assert.equal(Number(database.prepare("SELECT COUNT(*) AS count FROM koin_ledger WHERE user_id=? AND event_type='ROUND_RESERVED'").get(memberAId).count),1);
+
+    fakeNow+=20000;
+    env.DB.failNextSettlement=true;
+    await assert.rejects(()=>settleDueRounds(env),/Synthetic transient settlement write failure/);
+    assert.equal(database.prepare('SELECT status FROM koin_rounds WHERE id=?').get(roundId).status,'RUNNING');
+
+    const concurrentResults=await Promise.all([settleDueRounds(env),settleDueRounds(env)]);
+    assert.equal(concurrentResults[0]+concurrentResults[1],1);
+    assert.equal(await settleDueRounds(env),0);
+
+    const settledA=database.prepare('SELECT status,outcome,win_profit_percent,total_multiplier_bp,total_payout_cents FROM koin_rounds WHERE id=?').get(roundId);
+    assert.equal(settledA.status,'SETTLED');
+    assert.equal(settledA.outcome,'MENANG');
+    assert.ok(Number(settledA.win_profit_percent)>=85 && Number(settledA.win_profit_percent)<=95);
+    assert.ok(Number(settledA.total_multiplier_bp)>=18500 && Number(settledA.total_multiplier_bp)<=19500);
+    assert.equal(Number(settledA.total_multiplier_bp),10000+Number(settledA.win_profit_percent)*100);
+    assert.equal(Number(settledA.total_payout_cents),100000+(100000*Number(settledA.win_profit_percent)/100));
+    accountA=database.prepare('SELECT available_cents,reserved_cents FROM koin_accounts WHERE user_id=?').get(memberAId);
+    assert.ok(Number(accountA.available_cents)>=585000 && Number(accountA.available_cents)<=595000);
+    assert.equal(Number(accountA.reserved_cents),0);
+
+    const reconcileA=database.prepare('SELECT COALESCE(SUM(delta_available_cents),0) AS available,COALESCE(SUM(delta_reserved_cents),0) AS reserved FROM koin_ledger WHERE user_id=?').get(memberAId);
+    assert.equal(Number(reconcileA.available),Number(accountA.available_cents));
+    assert.equal(Number(reconcileA.reserved),Number(accountA.reserved_cents));
+    assert.equal(Number(database.prepare('SELECT COUNT(*) AS count FROM koin_ledger WHERE user_id=?').get(memberAId).count),3);
+    assert.throws(()=>database.prepare('UPDATE koin_ledger SET note=? WHERE user_id=?').run('tampered',memberAId),/IMMUTABLE/);
+
+    const policyA=await api(env,admin,'/api/admin/koin/policies/per-user','POST',{
+      userId:memberAId,targetWinrate:100,reason:'QA Member override precedence'
+    },'policy-member-a-override-0001');
+    assert.equal(policyA.status,201);
+    const policyViewA=await api(env,memberA,'/api/koin/policy');
+    const policyViewB=await api(env,memberB,'/api/koin/policy');
+    assert.equal(policyViewA.body.policy.scope,'PER_USER');
+    assert.equal(policyViewA.body.policy.effectiveWinrate,100);
+    assert.equal(policyViewB.body.policy.scope,'GLOBAL');
+    assert.equal(policyViewB.body.policy.effectiveWinrate,100);
+
+    const global0=await api(env,admin,'/api/admin/koin/policies/global','POST',{
+      targetWinrate:0,reason:'QA deterministic loss settlement'
+    },'policy-global-loss-0001');
+    assert.equal(global0.status,201);
+
+    const provisionB=await api(env,admin,'/api/admin/koin/accounts/'+memberBId+'/provision','POST',{
+      amountKoin:'2000',reason:'Controlled isolated D1 loss fixture'
+    },'provision-member-b-000001');
+    assert.equal(provisionB.status,201);
+    const roundB=await api(env,memberB,'/api/koin/rounds','POST',{
+      symbol:'XAUUSD.vxc',direction:'DOWN',stake:'1000',durationSeconds:15
+    },'round-member-b-idempotency-0001');
+    assert.equal(roundB.status,201);
+    fakeNow+=20000;
+    assert.equal(await settleDueRounds(env),1);
+    const settledB=database.prepare('SELECT status,outcome,win_profit_percent,total_multiplier_bp,total_payout_cents FROM koin_rounds WHERE id=?').get(roundB.body.round.id);
+    assert.equal(settledB.status,'SETTLED');
+    assert.equal(settledB.outcome,'KALAH');
+    assert.equal(settledB.win_profit_percent,null);
+    assert.equal(settledB.total_multiplier_bp,null);
+    assert.equal(Number(settledB.total_payout_cents),0);
+    const accountB=database.prepare('SELECT available_cents,reserved_cents FROM koin_accounts WHERE user_id=?').get(memberBId);
+    assert.equal(Number(accountB.available_cents),100000);
+    assert.equal(Number(accountB.reserved_cents),0);
+    const reconcileB=database.prepare('SELECT COALESCE(SUM(delta_available_cents),0) AS available,COALESCE(SUM(delta_reserved_cents),0) AS reserved FROM koin_ledger WHERE user_id=?').get(memberBId);
+    assert.equal(Number(reconcileB.available),Number(accountB.available_cents));
+    assert.equal(Number(reconcileB.reserved),Number(accountB.reserved_cents));
+
+    const pause=await api(env,admin,'/api/admin/koin/pause','POST',{
+      paused:true,reason:'QA verifies Global pause blocks new rounds'
+    },'policy-global-pause-0001');
+    assert.equal(pause.status,200);
+    const pausedRound=await api(env,memberA,'/api/koin/rounds','POST',{
+      symbol:'XAUUSD.vxc',direction:'UP',stake:'100',durationSeconds:15
+    },'round-paused-global-block-0001');
+    assert.equal(pausedRound.status,503);
+    assert.equal(pausedRound.body.error.code,'KOIN_POLICY_PAUSED');
+  } finally {
+    globalThis.Date=RealDate;
+    database.close();
+  }
+});
