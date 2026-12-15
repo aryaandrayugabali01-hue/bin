@@ -435,11 +435,18 @@ async function controlLogin(request, env, role) {
   const credentials = configured.filter(item => item.username && item.password);
   if (role === 'owner' && !credentials.length) return fail('Akun Owner belum dikonfigurasi di Cloudflare Secrets.', 503, 'CONTROL_LOGIN_NOT_CONFIGURED');
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
-  const limiterKey = ('control-login:' + role + ':' + ip).slice(0, 220);
-  if (await authBlocked(env, limiterKey)) return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
   const body = await readJson(request);
   const username = String(body.username || '').trim();
   const password = String(body.password || '');
+  // Admit the IP and username scopes atomically before checking credentials.
+  // A read-then-increment limiter allowed concurrent guesses to pass the check.
+  const limiterKeys = [
+    ('control-login:' + role + ':ip:' + ip).slice(0, 220),
+    ('control-login:' + role + ':user:' + username.toLowerCase()).slice(0, 220)
+  ];
+  if (!(await admitDualRateLimitAttempt(env, limiterKeys))) {
+    return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
+  }
   let matched = credentials.some(item => constantTimeEqual(username, item.username) && constantTimeEqual(password, item.password));
   let account = null;
   let managedAccountFound = false;
@@ -456,7 +463,6 @@ async function controlLogin(request, env, role) {
   if (role === 'admin' && credentials.length === 0 && !managedAccountFound) {
     return fail('Akun Admin belum dikonfigurasi. Tambahkan pasangan ADMIN_USERNAME dan ADMIN_PASSWORD (atau ADMIN_USERNAME2 dan ADMIN_PASSWORD2) pada Cloudflare Worker Secrets.', 503, 'CONTROL_LOGIN_NOT_CONFIGURED');
   }
-  await rateLimitAuth(env, limiterKey, matched);
   if (!matched) return fail('Username atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
   if (!account) {
     try { account = await ensureControlUser(env, role, username); }
@@ -469,6 +475,9 @@ async function controlLogin(request, env, role) {
   const cookieName = role === 'owner' ? 'biner_owner_session' : 'biner_admin_session';
   const token = await sessionForUser(env, account.id, maxAge);
   await audit(env, account, role.toUpperCase() + '_LOGIN', 'CONTROL_ACCOUNT', account.id, { username: username }, request);
+  for (const limiterKey of limiterKeys) {
+    await env.DB.prepare('DELETE FROM auth_attempts WHERE key=?').bind(limiterKey).run();
+  }
   const user = {
     id: account.id, phone: null, email: username, display_name: username,
     role: role, status: 'ACTIVE'
