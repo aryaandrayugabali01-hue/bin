@@ -378,6 +378,8 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 
 **Production boundary at this checkpoint:** Production D1 currently has migration 0028 applied and no Global policy rows. The new migration has not been applied to production. The Admin slider change and default seed require PR validation and the existing Gate 0 release approvals before production rollout. Current production has three active Members and zero verified Members, so Per User override remains unavailable until verification.
 
-**Validation pending:** GitHub Actions PR validation for this branch must apply all migrations locally, source-pack, run npm run check, and run the full regression suite before merge consideration. No live Koin balance, round, or ledger data is created by this task.
+**Validation evidence:** GitHub Actions PR run #1237 / run ID 49465728016 completed with SUCCESS on commit `ce03353b84830b441403284eec96bd16a9a997d1`. Source packing passed; all D1 migrations through 0029 applied successfully to the isolated local database; `npm run check` passed; `npm test` recorded **338 passed, 0 failed**. PR #95 contains the implementation and is mergeable.
 
-**Next exact action:** complete slider/default migration regression coverage, review the branch diff, and confirm PR CI success. Production remains gated by the established Gate 0 GO, backup/restore, and rollback approvals.
+**Production boundary:** Production D1 remains at migration 0028. Read-only verification after CI showed no migration 0029, no Global policy row, and no policy audit row. No production policy seed, Koin account, balance, round, ledger write, or Worker deployment was performed. The current production Worker continues unchanged. Per User controls remain unavailable until at least one active Member is verified.
+
+**Next exact action:** merge the validated PR #95 into main. A production release remains separately blocked by the established Gate 0 GO decision and required backup/restore and Worker rollback evidence.
