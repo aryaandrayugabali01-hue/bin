@@ -238,7 +238,11 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
   try {
     await prepareWorkspace(workspace);
     await mkdir(persistDir, { recursive: true });
-    await writeFile(join(workspace, '.dev.vars'), 'BINER_BOOTSTRAP_KEY=' + bootstrapKey + '\n');
+    await writeFile(join(workspace, '.dev.vars'),
+      'BINER_BOOTSTRAP_KEY=' + bootstrapKey + '\n' +
+      'OWNER_USERNAME=qa-owner-control\n' +
+      'OWNER_PASSWORD=local-only-owner-secret-2026\n'
+    );
 
     runWrangler([
       'd1', 'migrations', 'apply', 'biner-db', '--local', '--persist-to', persistDir
@@ -341,6 +345,17 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
       cookieName:'biner_owner_session', token:firstOwnerToken
     });
     assert.equal(ownerRoute.status, 200, 'new Owner cookie must pass guard-bound Owner authorization');
+
+    const configuredOwnerLogin = await api(base, '/api/owner/login', {
+      method:'POST', origin:base, ip:'203.0.113.13',
+      body:{ username:'qa-owner-control', password:'local-only-owner-secret-2026' }
+    });
+    assert.equal(configuredOwnerLogin.status, 200, 'configured Owner credentials must work after Member bootstrap');
+    const configuredOwnerToken = ownerCookie(configuredOwnerLogin);
+    const configuredOwnerRoute = await api(base, '/api/owner/admins', {
+      cookieName:'biner_owner_session', token:configuredOwnerToken
+    });
+    assert.equal(configuredOwnerRoute.status, 200, 'configured Owner login must reuse the guarded Owner identity');
 
     const revokedMemberSession = await api(base, '/api/auth/me', {
       cookieName:'biner_session', token:memberTokenA
@@ -476,7 +491,7 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     assert.equal(Number(state.guard_count), 1);
     assert.equal(state.guard_owner_id, memberA);
     assert.equal(Number(state.owner_count), 2, 'one real test Owner plus one deliberately unguarded rogue fixture');
-    assert.equal(Number(state.owner_session_count), 2);
+    assert.equal(Number(state.owner_session_count), 3, 'bootstrap, configured control login and recovery each issue one Owner session');
     assert.equal(Number(state.member_b_session_count), 1);
     assert.equal(Number(state.old_member_session_count), 0);
     assert.equal(Number(state.bootstrap_audit_count), 1);
