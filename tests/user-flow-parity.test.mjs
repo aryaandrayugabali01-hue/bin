@@ -33,12 +33,12 @@ test('Member navigation exposes Koin game screens instead of wallet or Long/Shor
  const refresh=ui.slice(renderStart,renderEnd);
  for(const route of ['/api/wallet','/api/transactions','/api/trading/positions'])assert.equal(refresh.includes(route),false);
 });
-test('Member refresh uses only authenticated notifications and session state',()=>{
+test('Member refresh uses authenticated session, notifications and Koin account data',()=>{
  const start=ui.indexOf('async function refresh(options={}){'),end=ui.indexOf('function nav(){',start);
  const refresh=ui.slice(start,end);
  assert.ok(start>=0&&end>start);
  assert.ok(refresh.includes("Promise.allSettled([api('/api/notifications'),api('/api/auth/me'),refreshMemberKoinData()])"));
-  for(const route of ['/api/koin/account','/api/koin/policy','/api/koin/rounds','/api/koin/ledger'])assert.ok(refresh.includes(route));
+  for(const route of ["api('/api/koin/account')","api('/api/koin/policy')","api('/api/koin/rounds?limit=100')","api('/api/koin/ledger?limit=100')"])assert.ok(ui.includes(route));
  for(const route of ['/api/wallet','/api/transactions','/api/trading/positions'])assert.equal(refresh.includes(route),false);
  assert.match(refresh,/state\.wallet=\[\]/);
  assert.match(refresh,/state\.transactions=\[\]/);
