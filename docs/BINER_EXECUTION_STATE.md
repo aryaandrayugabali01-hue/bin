@@ -365,3 +365,19 @@ Overall Gate 0 remains **NOT GO**. Win/Loss visual screens must remain non-settl
 ### Next exact action
 
 Admin must set the approved Global Winrate percentage, then provision Koin to an authorized active Member. Verify that Member's identity and eligibility first. After there is a valid test account and configured policy, complete production acceptance with duplicate order, concurrent settlement, recovery, ownership isolation, and non-empty balance-ledger reconciliation. Do not seed a demo percentage or use dummy balances to make the system appear active.
+
+## 14. Default Global Winrate and Admin slider amendment — 2026-12-15
+
+**BOS decision:** Initial Global Winrate is **50.00%**. This supersedes the prior Section 12 statement that the initial value remained blank; that statement was accurate at PR #93 merge time but is no longer the active product decision.
+
+**Admin interaction:** Global and Per User Winrate are adjusted only through 0.00%–100.00% sliders with 0.01% steps. The displayed percentage follows the thumb while moving; the existing authenticated policy endpoints save automatically when the slider is released. A Per User slider is available only for active, verified Members. An active, effective override applies only to its selected Member; all other Members inherit Global.
+
+**Changed paths:** src/ui.js, migrations/0029_seed_global_winrate_50.sql, tests/admin-navigation.test.mjs, tests/koin-engine.test.mjs, README.md, docs/KOIN_WINRATE_MULTIPLIER_RULES.md, docs/KOIN_WINRATE_MULTIPLIER_CONTRACT.md, docs/KOIN_GLOBAL_WINRATE_DEFAULT_2026-12-15.md.
+
+**Migration behavior:** Migration 0029 creates Global version 1 at 5000 basis points only when no Global policy exists. It records a POLICY_ENABLED audit event and does not replace an existing Global policy. If no active Admin/Owner identity exists at migration time, the migration creates no actor or policy; runtime remains fail-closed until the authorized identity and policy are present.
+
+**Production boundary at this checkpoint:** Production D1 currently has migration 0028 applied and no Global policy rows. The new migration has not been applied to production. The Admin slider change and default seed require PR validation and the existing Gate 0 release approvals before production rollout. Current production has three active Members and zero verified Members, so Per User override remains unavailable until verification.
+
+**Validation pending:** GitHub Actions PR validation for this branch must apply all migrations locally, source-pack, run npm run check, and run the full regression suite before merge consideration. No live Koin balance, round, or ledger data is created by this task.
+
+**Next exact action:** complete slider/default migration regression coverage, review the branch diff, and confirm PR CI success. Production remains gated by the established Gate 0 GO, backup/restore, and rollback approvals.
