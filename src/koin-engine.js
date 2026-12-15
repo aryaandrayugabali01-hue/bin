@@ -178,7 +178,7 @@ export async function settleDueRounds(env, userId = null) {
   const due = await query.all();
   let settled = 0;
   for (const row of (due.results || [])) {
-    // Implementation default: CSPRNG selects uniformly from the seven allowed payout factors.\n    const factor = row.planned_outcome === 'MENANG' ? 89 + secureRandomInt(7) : null;
+    // Implementation default: CSPRNG selects uniformly from the seven allowed payout factors.\n    const factor = row.planned_outcome === 'MENANG' ? randomPayoutFactorPercent() : null;
     const winAmount = factor == null ? 0 : Number((BigInt(row.stake_cents) * BigInt(factor) + 99n) / 100n);
     const total = factor == null ? 0 : Number(row.stake_cents) + winAmount;
     const result = await env.DB.prepare(`UPDATE koin_rounds SET status='SETTLED',outcome=?,
@@ -225,6 +225,13 @@ async function allocateBatchOutcome(env, policy, scopeKey, now) {
   }
   throw Object.assign(new Error('Batch sedang digunakan oleh permintaan lain. Ulangi permintaan dengan Idempotency-Key yang sama.'), { status: 409, code: 'BATCH_CONFLICT' });
 }
+export const MIN_PAYOUT_FACTOR_PERCENT = 85;
+export const MAX_PAYOUT_FACTOR_PERCENT = 95;
+
+export function randomPayoutFactorPercent() {
+  return MIN_PAYOUT_FACTOR_PERCENT + secureRandomInt(MAX_PAYOUT_FACTOR_PERCENT - MIN_PAYOUT_FACTOR_PERCENT + 1);
+}
+
 // Approved per-round stake bounds: 100.00–100,000.00 Koin (integer hundredths).
 const MIN_ROUND_STAKE_CENTS = 100 * 100;
 const MAX_ROUND_STAKE_CENTS = 100000 * 100;
@@ -577,4 +584,4 @@ export async function handleKoinRequest(request, env, user) {
   }
 }
 
-export { parseKoinCents, toBasisPoints, computeBatchQuota, secureRandomInt, formatKoin, resolvePolicy, MIN_ROUND_STAKE_CENTS, MAX_ROUND_STAKE_CENTS };
+export { parseKoinCents, toBasisPoints, computeBatchQuota, secureRandomInt, formatKoin, resolvePolicy, MIN_ROUND_STAKE_CENTS, MAX_ROUND_STAKE_CENTS, MIN_PAYOUT_FACTOR_PERCENT, MAX_PAYOUT_FACTOR_PERCENT, randomPayoutFactorPercent };
