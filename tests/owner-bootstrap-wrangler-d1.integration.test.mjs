@@ -357,6 +357,74 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     });
     assert.equal(configuredOwnerRoute.status, 200, 'configured Owner login must reuse the guarded Owner identity');
 
+    // Owner mutations must roll back when their mandatory audit insert fails.
+    await executeSqlFile(
+      workspace,
+      persistDir,
+      'fail-owner-admin-create-audit.sql',
+      "CREATE TRIGGER qa_fail_owner_admin_create_audit BEFORE INSERT ON audit_logs " +
+      "WHEN NEW.action='ADMIN_CREATED' BEGIN SELECT RAISE(ABORT,'synthetic ADMIN_CREATED audit failure'); END;"
+    );
+    const failedAdminCreate = await api(base, '/api/owner/admins', {
+      cookieName:'biner_owner_session', token:configuredOwnerToken,
+      method:'POST', origin:base, ip:'203.0.113.14',
+      body:{ username:'qa-admin-audit-fail', password:'local-only-admin-secret-2026' }
+    });
+    assert.equal(failedAdminCreate.status, 500, 'audit failure must fail Owner Admin creation');
+    const failedAdminCreateCount = queryRows(
+      workspace, persistDir,
+      "SELECT COUNT(*) AS count FROM users WHERE role='admin' AND display_name='qa-admin-audit-fail'"
+    )[0];
+    assert.equal(Number(failedAdminCreateCount.count), 0, 'failed audit must roll back the new Admin row');
+    await executeSqlFile(workspace, persistDir, 'drop-fail-owner-admin-create-audit.sql',
+      'DROP TRIGGER qa_fail_owner_admin_create_audit;');
+
+    const adminForDeleteResponse = await api(base, '/api/owner/admins', {
+      cookieName:'biner_owner_session', token:configuredOwnerToken,
+      method:'POST', origin:base, ip:'203.0.113.15',
+      body:{ username:'qa-admin-delete-audit', password:'local-only-admin-secret-2026' }
+    });
+    assert.equal(adminForDeleteResponse.status, 201);
+    const adminForDelete = (await adminForDeleteResponse.json()).admin;
+    await executeSqlFile(
+      workspace, persistDir, 'fail-owner-admin-delete-audit.sql',
+      "CREATE TRIGGER qa_fail_owner_admin_delete_audit BEFORE INSERT ON audit_logs " +
+      "WHEN NEW.action='ADMIN_DISABLED' BEGIN SELECT RAISE(ABORT,'synthetic ADMIN_DISABLED audit failure'); END;"
+    );
+    const failedAdminDelete = await api(base, '/api/owner/admins/' + adminForDelete.id, {
+      cookieName:'biner_owner_session', token:configuredOwnerToken,
+      method:'DELETE', origin:base, ip:'203.0.113.16'
+    });
+    assert.equal(failedAdminDelete.status, 500, 'audit failure must fail Owner Admin deletion');
+    const adminAfterFailedDelete = queryRows(
+      workspace, persistDir,
+      'SELECT status FROM users WHERE id=' + sqlLiteral(adminForDelete.id)
+    )[0];
+    assert.equal(adminAfterFailedDelete.status, 'ACTIVE', 'failed audit must roll back Admin disable');
+    await executeSqlFile(workspace, persistDir, 'drop-fail-owner-admin-delete-audit.sql',
+      'DROP TRIGGER qa_fail_owner_admin_delete_audit;');
+
+    await executeSqlFile(workspace, persistDir, 'ensure-owner-system-control.sql',
+      "INSERT OR IGNORE INTO system_control(singleton_id,is_paused,reason) VALUES(1,0,'');");
+    await executeSqlFile(
+      workspace, persistDir, 'fail-owner-system-audit.sql',
+      "CREATE TRIGGER qa_fail_owner_system_audit BEFORE INSERT ON audit_logs " +
+      "WHEN NEW.action='SYSTEM_PAUSED' BEGIN SELECT RAISE(ABORT,'synthetic SYSTEM_PAUSED audit failure'); END;"
+    );
+    const failedSystemPause = await api(base, '/api/owner/system', {
+      cookieName:'biner_owner_session', token:configuredOwnerToken,
+      method:'POST', origin:base, ip:'203.0.113.17',
+      body:{ paused:true, reason:'QA audit rollback' }
+    });
+    assert.equal(failedSystemPause.status, 500, 'audit failure must fail Owner system pause');
+    const systemAfterFailedPause = queryRows(
+      workspace, persistDir,
+      'SELECT is_paused FROM system_control WHERE singleton_id=1'
+    )[0];
+    assert.equal(Number(systemAfterFailedPause.is_paused), 0, 'failed audit must roll back system pause');
+    await executeSqlFile(workspace, persistDir, 'drop-fail-owner-system-audit.sql',
+      'DROP TRIGGER qa_fail_owner_system_audit;');
+
     const revokedMemberSession = await api(base, '/api/auth/me', {
       cookieName:'biner_session', token:memberTokenA
     });
