@@ -178,7 +178,8 @@ export async function settleDueRounds(env, userId = null) {
   const due = await query.all();
   let settled = 0;
   for (const row of (due.results || [])) {
-    // Implementation default: CSPRNG selects uniformly from the eleven allowed payout factors.\n    const factor = row.planned_outcome === 'MENANG' ? randomPayoutFactorPercent() : null;
+    // CSPRNG selects uniformly from the eleven approved payout factors.
+    const factor = row.planned_outcome === 'MENANG' ? randomPayoutFactorPercent() : null;
     const winAmount = factor == null ? 0 : Number((BigInt(row.stake_cents) * BigInt(factor) + 99n) / 100n);
     const total = factor == null ? 0 : Number(row.stake_cents) + winAmount;
     const result = await env.DB.prepare(`UPDATE koin_rounds SET status='SETTLED',outcome=?,
