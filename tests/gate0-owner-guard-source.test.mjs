@@ -23,3 +23,6 @@ test('first-time Owner bootstrap selects Member session unless an Owner session 
 test('Owner control login creates or adopts only a singleton guard-bound Owner', () => {
   assert.match(source, /async function ensureOwnerControlUser[\s\S]{0,2600}owners\.length !== 1 \|\| !guard \|\| owners\[0\]\.id !== guard\.owner_user_id/);
 });
+test('Owner session rejects singleton drift even when owner_guard points to one Owner', () => {
+  assert.match(source, /owner_identity\.role='owner'\)\s*\)\s*=1/);
+});
