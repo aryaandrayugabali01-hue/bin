@@ -491,7 +491,7 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
 });
 
 
-test('Owner control login provisions or adopts exactly one guard-bound Owner on isolated local D1', {
+test('Owner control login requires Member bootstrap before legacy Owner adoption on isolated local D1', {
   skip: !enabled,
   timeout: 300000
 }, async () => {
