@@ -21,6 +21,7 @@ class FakeD1 {
     this.ledger = [];
     this.sessions = [];
     this.audit = [];
+    this.ownerGuard = [];
     this.authAttempts = new Map();
   }
 
@@ -39,13 +40,24 @@ class FakeD1 {
 
   async all(sql) {
     if (sql.includes('FROM invite_codes')) return { results: this.invites.map(({ id, is_active, use_count, created_at, last_used_at }) => ({ id, is_active, use_count, created_at, last_used_at })) };
+    if (sql.includes("FROM users WHERE role='owner'")) return { results: this.users.filter(row => row.role === 'owner').slice(0, 2) };
     return { results: [] };
+  }
+
+  async batch(statements) {
+    const results = [];
+    for (const statement of statements) results.push(await statement.run());
+    return results;
   }
 
   async first(sql, args) {
     if (sql.includes('SELECT is_paused FROM system_control')) return { is_paused: 0 };
     if (sql.includes('SELECT blocked_until FROM auth_attempts')) {
       return { blocked_until: this.authAttempts.get(args[0])?.blocked_until || 0 };
+    }
+    if (sql.includes('SELECT owner_user_id FROM owner_guard')) {
+      const guard = this.ownerGuard.find(row => row.singleton_id === 1);
+      return guard ? { owner_user_id: guard.owner_user_id } : null;
     }
     if (sql.includes('SELECT code_hash FROM invite_codes')) {
       const issued = this.invites.find(row => row.code_hash === args[0]);
@@ -68,6 +80,7 @@ class FakeD1 {
       if (!session) return null;
       const user = this.users.find(row => row.id === session.user_id);
       if (!user || user.status !== 'ACTIVE') return null;
+      if (user.role === 'owner' && (!this.ownerGuard.some(row => row.singleton_id === 1 && row.owner_user_id === user.id) || this.users.filter(row => row.role === 'owner').length !== 1)) return null;
       return {
         id: user.id, email: user.phone || user.display_name, phone: user.phone,
         display_name: user.display_name, role: user.role, status: user.status,
@@ -80,14 +93,41 @@ class FakeD1 {
 
   async run(sql, args) {
     if (sql.includes('INSERT INTO auth_attempts')) {
-      const [key] = args;
-      const current = this.authAttempts.get(key) || { attempts: 0, blocked_until: 0 };
-      this.authAttempts.set(key, { ...current, attempts: current.attempts + 1 });
-      return { meta: { changes: 1 } };
+      const keyCount = (sql.match(/SELECT \? AS key/g) || []).length;
+      const now = Number(args[0]);
+      const keys = args.slice(1, 1 + keyCount);
+      const denied = keys.some(key => {
+        const row = this.authAttempts.get(key);
+        return row && (row.blocked_until > now || (row.window_started_at >= now - 900 && row.attempts >= 8));
+      });
+      if (denied) return { meta: { changes: 0 } };
+      for (const key of keys) {
+        const current = this.authAttempts.get(key) || { attempts: 0, window_started_at: now, blocked_until: 0 };
+        const expired = now - current.window_started_at > 900;
+        const attempts = expired ? 1 : current.attempts + 1;
+        this.authAttempts.set(key, {
+          attempts,
+          window_started_at: expired ? now : current.window_started_at,
+          blocked_until: attempts >= 8 ? now + 900 : 0
+        });
+      }
+      return { meta: { changes: keys.length } };
     }
     if (sql.includes('DELETE FROM auth_attempts')) {
       this.authAttempts.delete(args[0]);
       return { meta: { changes: 1 } };
+    }
+    if (sql.includes("INSERT INTO users(id,email,display_name,password_hash,role,status) SELECT ?,?,?,'control-secret-only','owner','ACTIVE'")) {
+      const [id,email,displayName] = args;
+      if (!this.users.some(row => row.role === 'owner')) this.users.push({id,email,display_name:displayName,role:'owner',status:'ACTIVE',phone:null,password_hash:'control-secret-only',created_at:new Date().toISOString()});
+      return {meta:{changes:this.users.some(row=>row.id===id)?1:0}};
+    }
+    if (sql.includes('INSERT INTO owner_guard')) {
+      const [singletonId,ownerId] = args;
+      const owner = this.users.find(row=>row.id===ownerId&&row.role==='owner'&&row.status==='ACTIVE');
+      const changes = !this.ownerGuard.length && owner && this.users.filter(row=>row.role==='owner').length===1;
+      if(changes)this.ownerGuard.push({singleton_id:singletonId,owner_user_id:ownerId});
+      return {meta:{changes:changes?1:0}};
     }
     if (sql.includes('INSERT INTO sessions')) {
       const [token_hash, user_id, expires_at] = args;
@@ -124,11 +164,32 @@ class FakeD1 {
     let lastChanges = 0;
     for (const statement of statements) {
       const { sql, args } = statement;
-      if (sql.startsWith('UPDATE invite_codes')) {
+      if (sql.startsWith('DELETE FROM auth_attempts WHERE key=?')) {
+        this.authAttempts.delete(args[0]);
+        lastChanges = 1;
+      } else if (sql.startsWith('UPDATE invite_codes')) {
         const issued = this.invites.find(row => row.code_hash === args[1]);
         if (issued && issued.is_active === 1) { issued.use_count += 1; issued.last_used_at = args[0]; lastChanges = 1; }
         else if (!issued && [INVITE_HASH, SECOND_INVITE_HASH].includes(args[1])) { this.inviteUses += 1; lastChanges = 1; }
         else lastChanges = 0;
+      } else if (sql.includes("INSERT INTO users(id,email,display_name,password_hash,role,status) SELECT ?,?,?,'control-secret-only','owner','ACTIVE'")) {
+        const [id,email,displayName] = args;
+        if (!this.users.some(row => row.role === 'owner') && !this.users.some(row => row.email === email)) {
+          this.users.push({ id,email,display_name:displayName,role:'owner',status:'ACTIVE',phone:null,password_hash:'control-secret-only',created_at:new Date().toISOString() });
+          lastChanges = 1;
+        } else lastChanges = 0;
+      } else if (sql.startsWith('INSERT INTO owner_guard')) {
+        const singletonId = sql.includes('SELECT 1,?') ? 1 : args[0];
+        const ownerId = sql.includes('SELECT 1,?') ? args[0] : args[1];
+        const expectedOwnerId = sql.includes('SELECT 1,?') ? args[1] : ownerId;
+        const owner=this.users.find(row=>row.id===ownerId&&row.id===expectedOwnerId&&row.role==='owner'&&row.status==='ACTIVE');
+        if(owner&&!this.ownerGuard.some(row=>row.singleton_id===singletonId)&&this.users.filter(row=>row.role==='owner').length===1){
+          this.ownerGuard.push({singleton_id:singletonId,owner_user_id:ownerId});lastChanges=1;
+        }else lastChanges=0;
+      } else if (sql.startsWith('UPDATE users SET role=\'owner\'')) {
+        const [userId] = args;
+        const owner=this.users.find(row=>row.id===userId&&row.role==='user'&&row.status==='ACTIVE');
+        if(owner&&this.users.filter(row=>row.role==='owner').length===0){owner.role='owner';lastChanges=1;}else lastChanges=0;
       } else if (sql.startsWith('INSERT INTO users(id,email,phone,invite_code_used,display_name,password_hash) VALUES')) {
         const [id,email,phone,invite_code_used,display_name,password_hash] = args;
         const exists = this.users.some(row => row.phone === phone || row.email === email);
