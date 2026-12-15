@@ -93,7 +93,7 @@ class FakeD1 {
 
   async run(sql, args) {
     if (sql.includes('INSERT INTO auth_attempts')) {
-      const keyCount = (sql.match(/SELECT \\? AS key/g) || []).length;
+      const keyCount = (sql.match(/SELECT \? AS key/g) || []).length;
       const now = Number(args[0]);
       const keys = args.slice(1, 1 + keyCount);
       const denied = keys.some(key => {
