@@ -198,7 +198,7 @@ function ownerCookie(response) {
 
 async function assertAllMigrationsApplied(workspace, persistDir) {
   const migrationFiles = (await readdir(join(workspace, 'migrations')))
-    .filter(name => /^\\d+_.+\\.sql$/.test(name));
+    .filter(name => /^\d+_.+\.sql$/.test(name));
   const migrations = queryRows(
     workspace,
     persistDir,
