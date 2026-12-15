@@ -4943,10 +4943,14 @@ function memberKoinOutcomeModalHtml(outcome,result){
 function memberKoinLogoutConfirmHtml(){
  return '<div class="biner-koin-modal-backdrop"><section class="biner-koin-modal" role="dialog" aria-modal="true" aria-labelledby="biner-koin-logout-title"><div class="biner-koin-modal-head"><small>BINER · KEAMANAN AKUN</small><button type="button" class="biner-koin-modal-close" data-koin-modal-close aria-label="Tutup dialog">×</button></div><h2 id="biner-koin-logout-title">Keluar dari BINER?</h2><p>Sesi akun ini akan diakhiri pada perangkat yang sedang digunakan.</p><div class="biner-koin-modal-footer"><button type="button" data-koin-modal-close>Batal</button><button type="button" class="biner-koin-logout-confirm" data-koin-logout-confirm>Keluar</button></div></section></div>';
 }
+function memberKoinPolicySnapshotLabel(item){
+ const value=item&&item.policy?item.policy.effectiveWinrate:null;
+ return value===null||value===undefined?'—':money(value,2)+'%';
+}
 function memberKoinRoundsView(){
  const rows=(state.koinRounds||[]).filter(item=>String(item.status||'').toUpperCase()==='RUNNING');
  const content=rows.length?'<div class="biner-koin-round-list">'+rows.map(function(item){
-  return '<article class="biner-koin-panel"><div class="biner-koin-panel-head"><div><h3>'+esc(item.symbol||'—')+' · '+esc(item.direction||'—')+'</h3><p>'+koinDate(item.startsAt)+' · '+Number(item.durationSeconds||0)+' detik</p></div><span>BERJALAN</span></div><div class="biner-koin-round-meta"><b>'+koinMoney(item.stake)+'</b><small>Policy snapshot '+(item.policy?.effectiveWinrate===undefined?'—':money(item.policy.effectiveWinrate,2)+'%')+'</small></div></article>';
+  return '<article class="biner-koin-panel"><div class="biner-koin-panel-head"><div><h3>'+esc(item.symbol||'—')+' · '+esc(item.direction||'—')+'</h3><p>'+koinDate(item.startsAt)+' · '+Number(item.durationSeconds||0)+' detik</p></div><span>BERJALAN</span></div><div class="biner-koin-round-meta"><b>'+koinMoney(item.stake)+'</b><small>Policy snapshot '+memberKoinPolicySnapshotLabel(item)+'</small></div></article>';
  }).join('')+'</div>':memberKoinEmptyState('Belum ada ronde berjalan',state.koinLoadError||'Belum ada ronde aktif pada akun ini.','arena','Buka Arena');
  return '<div class="biner-koin-page">'+memberKoinHeader('GAME AREA / RONDE','Ronde Berjalan','Pantau ronde aktif dan snapshot kebijakan yang mengikat setiap ronde.')+memberKoinNotice()+
   '<section class="biner-koin-panel"><div class="biner-koin-panel-head"><div><h2>Ronde Aktif</h2><p>Data diambil langsung dari layanan Koin.</p></div><span>'+rows.length+' AKTIF</span></div>'+content+'</section></div>';
