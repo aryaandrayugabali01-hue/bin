@@ -52,7 +52,9 @@ test('Admin deletion is restricted to existing Admin records and is idempotently
   assert.match(worker, /ADMIN_ALREADY_DISABLED/);
 });
 
-test('Owner Admin actions are written to the existing audit log', () => {
-  assert.match(worker, /audit\(env,user,'ADMIN_CREATED','CONTROL_ACCOUNT'/);
-  assert.match(worker, /audit\(env,user,'ADMIN_DISABLED','CONTROL_ACCOUNT'/);
+test('Owner Admin and system mutations commit atomically with the existing audit log', () => {
+  assert.match(worker, /auditStatement\(env,user,'ADMIN_CREATED','CONTROL_ACCOUNT',id,\{username\},request,true\)/);
+  assert.match(worker, /auditStatement\(env,user,'ADMIN_DISABLED','CONTROL_ACCOUNT',target\.id,\{username:target\.display_name\},request,true\)/);
+  assert.match(worker, /auditStatement\(env,user,paused\?'SYSTEM_PAUSED':'SYSTEM_RESUMED','SYSTEM','1'/);
+  assert.match(worker, /const results=await env\.DB\.batch\(/);
 });
