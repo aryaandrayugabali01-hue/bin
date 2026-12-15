@@ -379,24 +379,20 @@ async function ensureOwnerControlUser(env, username, email) {
   }
   if (owners.length > 1) throw ownerSingletonConflict();
 
-  if (owners.length === 1) {
-    const existingOwner = owners[0];
-    if (existingOwner.status !== 'ACTIVE') {
-      throw Object.assign(new Error('Akun Owner utama dinonaktifkan.'), { status: 403, code: 'CONTROL_ACCOUNT_DISABLED' });
-    }
-    await env.DB.batch([
-      env.DB.prepare("INSERT INTO owner_guard(singleton_id,owner_user_id) SELECT 1,? WHERE EXISTS (SELECT 1 FROM users WHERE id=? AND role='owner' AND status='ACTIVE') AND (SELECT COUNT(*) FROM users WHERE role='owner')=1 ON CONFLICT(singleton_id) DO NOTHING")
-        .bind(existingOwner.id, existingOwner.id)
-    ]);
-  } else {
-    const id = uuid();
-    await env.DB.batch([
-      env.DB.prepare("INSERT INTO users(id,email,display_name,password_hash,role,status) SELECT ?,?,?,'control-secret-only','owner','ACTIVE' WHERE NOT EXISTS (SELECT 1 FROM users WHERE role='owner') ON CONFLICT(email) DO NOTHING")
-        .bind(id, email, username),
-      env.DB.prepare("INSERT INTO owner_guard(singleton_id,owner_user_id) SELECT 1,? WHERE EXISTS (SELECT 1 FROM users WHERE id=? AND role='owner' AND status='ACTIVE') AND (SELECT COUNT(*) FROM users WHERE role='owner')=1 ON CONFLICT(singleton_id) DO NOTHING")
-        .bind(id, id)
-    ]);
+  if (owners.length !== 1) {
+    throw Object.assign(
+      new Error('Owner utama belum diinisialisasi. Gunakan bootstrap Member dengan kunci yang sah.'),
+      { status: 409, code: 'OWNER_BOOTSTRAP_REQUIRED' }
+    );
   }
+  const existingOwner = owners[0];
+  if (existingOwner.status !== 'ACTIVE') {
+    throw Object.assign(new Error('Akun Owner utama dinonaktifkan.'), { status: 403, code: 'CONTROL_ACCOUNT_DISABLED' });
+  }
+  await env.DB.batch([
+    env.DB.prepare("INSERT INTO owner_guard(singleton_id,owner_user_id) SELECT 1,? WHERE EXISTS (SELECT 1 FROM users WHERE id=? AND role='owner' AND status='ACTIVE') AND (SELECT COUNT(*) FROM users WHERE role='owner')=1 ON CONFLICT(singleton_id) DO NOTHING")
+      .bind(existingOwner.id, existingOwner.id)
+  ]);
 
   owners = await readOwners();
   guard = await readGuard();
