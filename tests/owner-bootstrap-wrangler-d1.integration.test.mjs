@@ -551,12 +551,22 @@ test('Owner control login provisions or adopts exactly one guard-bound Owner on 
 
       await assertAllMigrationsApplied(workspace, persistDir);
 
+      const ip = '203.0.113.' + String(40 + index);
+      const ipKey = 'control-login:owner:ip:' + ip;
+      const userKey = 'control-login:owner:user:' + ownerUsername.toLowerCase();
+      if (scenario.status === 200) {
+        const now = Math.floor(Date.now() / 1000);
+        const seedLimiterSql = 'INSERT INTO auth_attempts(key,attempts,window_started_at,blocked_until) VALUES (' +
+          [ipKey, userKey].map(key => '(' + [sqlLiteral(key), '3', String(now - 30), '0'].join(',') + ')').join(',') + ');';
+        await executeSqlFile(workspace, persistDir, 'seed-owner-success-limiter.sql', seedLimiterSql);
+      }
+
       worker = await startWorker(workspace, persistDir);
       const base = worker.base;
       const login = await api(base, '/api/owner/login', {
         method:'POST',
         origin:base,
-        ip:'203.0.113.' + String(40 + index),
+        ip,
         body:{ username:ownerUsername, password:ownerPassword }
       });
       assert.equal(login.status, scenario.status, scenario.name + ': unexpected Owner login status');
@@ -573,6 +583,15 @@ test('Owner control login provisions or adopts exactly one guard-bound Owner on 
           cookieName:'biner_owner_session', token, origin:base
         });
         assert.equal(ownerRoute.status, 200, scenario.name + ': Owner-only route must accept the new session');
+        const limiterRows = queryRows(
+          workspace,
+          persistDir,
+          'SELECT key,attempts FROM auth_attempts WHERE key IN (' +
+            [ipKey, userKey].map(sqlLiteral).join(',') + ') ORDER BY key'
+        );
+        assert.equal(limiterRows.length, 1, scenario.name + ': successful Owner login must clear only its identity bucket');
+        assert.equal(limiterRows[0].key, ipKey, scenario.name + ': shared IP bucket must remain');
+        assert.equal(Number(limiterRows[0].attempts), 4, scenario.name + ': shared IP counter must retain prior failures and current attempt');
         if (scenario.legacy) {
           const legacyId = queryRows(workspace, persistDir,
             "SELECT id FROM users WHERE email='legacy-owner@example.test' LIMIT 1"
