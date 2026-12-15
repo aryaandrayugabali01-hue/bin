@@ -65,6 +65,7 @@ CREATE TABLE IF NOT EXISTS koin_policy_batches (
   batch_size INTEGER NOT NULL CHECK (batch_size BETWEEN 2 AND 1000),
   target_winrate_bp INTEGER NOT NULL CHECK (target_winrate_bp BETWEEN 0 AND 10000),
   target_wins INTEGER NOT NULL CHECK (target_wins BETWEEN 0 AND batch_size),
+  rounding_remainder INTEGER NOT NULL CHECK (rounding_remainder BETWEEN -5000 AND 5000),
   outcome_slots_json TEXT NOT NULL CHECK (json_valid(outcome_slots_json)),
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   UNIQUE(scope_key, policy_key, sequence_no)
@@ -82,7 +83,7 @@ CREATE TABLE IF NOT EXISTS koin_rounds (
   symbol TEXT NOT NULL CHECK (symbol IN ('XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURUSD.vxc','EURCAD.vxc','XAGUSD.vxc')),
   direction TEXT NOT NULL CHECK (direction IN ('NAIK','TURUN')),
   stake_minor INTEGER NOT NULL CHECK (stake_minor > 0),
-  duration_seconds INTEGER NOT NULL CHECK (duration_seconds IN (15,30,45,60,300)),
+  duration_seconds INTEGER NOT NULL CHECK (duration_seconds = 60),
   status TEXT NOT NULL DEFAULT 'ACTIVE'
     CHECK (status IN ('ACTIVE','SETTLING','SETTLED','RECONCILIATION_REQUIRED')),
   starts_at TEXT NOT NULL,
@@ -96,7 +97,7 @@ CREATE TABLE IF NOT EXISTS koin_rounds (
   batch_id TEXT REFERENCES koin_policy_batches(id),
   batch_slot INTEGER,
   planned_outcome TEXT NOT NULL CHECK (planned_outcome IN ('MENANG','KALAH')),
-  planned_factor_bp INTEGER CHECK (planned_factor_bp BETWEEN 8500 AND 9500 AND planned_factor_bp % 100 = 0),
+  planned_factor_bp INTEGER CHECK (planned_factor_bp BETWEEN 8900 AND 9500 AND planned_factor_bp % 100 = 0),
   planned_win_minor INTEGER NOT NULL DEFAULT 0 CHECK (planned_win_minor >= 0),
   final_outcome TEXT CHECK (final_outcome IN ('MENANG','KALAH')),
   settlement_available_before INTEGER,
