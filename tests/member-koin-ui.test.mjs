@@ -325,3 +325,14 @@ test('Member Koin backend identity is session-derived and round requests do not 
   assert.match(ui,/api\('\/api\/koin\/rounds\/'\+encodeURIComponent\(id\)\)/);
   assert.match(ui,/updateMemberKoinPolling\(userArea\)/);
 });
+
+test('An uncertain Member round request reuses its original payload and idempotency key', () => {
+  const submit=blockBetween(ui,'async function submitMemberKoinRound(){','async function openMemberKoinRound(roundId){');
+  assert.match(submit,/stored\.pending===true/);
+  assert.match(submit,/payload=stored\.payload/);
+  assert.match(submit,/idemKey=stored\.key/);
+  assert.match(submit,/sessionStorage\.setItem\(storageKey,JSON\.stringify\(record\)\)/);
+  assert.match(submit,/error\.status===409&&\['INSUFFICIENT_KOIN','KOIN_ACCOUNT_NOT_PROVISIONED'\]/);
+  assert.match(ui,/error\.status=r\.status/);
+  assert.match(submit,/Keep the original pending key\/payload after uncertain network or server failures/);
+});
