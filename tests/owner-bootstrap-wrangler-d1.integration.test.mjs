@@ -568,3 +568,84 @@ test('Owner control login provisions or adopts exactly one guard-bound Owner on 
     }
   }
 });
+
+
+test('Owner control login atomically rate limits concurrent guesses by IP and username', {
+  skip: !enabled,
+  timeout: 300000
+}, async () => {
+  const tempDir = await mkdtemp(join(tmpdir(), 'biner-owner-login-rate-limit-'));
+  const workspace = join(tempDir, 'workspace');
+  const persistDir = join(tempDir, 'd1-state');
+  const ownerUsername = 'qa-owner-control';
+  const ownerPassword = 'local-only-owner-secret-2026';
+  const ip = '203.0.113.88';
+  let worker;
+
+  try {
+    await prepareWorkspace(workspace);
+    await mkdir(persistDir, { recursive: true });
+    await writeFile(
+      join(workspace, '.dev.vars'),
+      'OWNER_USERNAME=' + ownerUsername + '\\nOWNER_PASSWORD=' + ownerPassword + '\\n'
+    );
+
+    runWrangler([
+      'd1', 'migrations', 'apply', 'biner-db', '--local', '--persist-to', persistDir
+    ], workspace);
+
+    worker = await startWorker(workspace, persistDir);
+    const responses = await Promise.all(Array.from({ length: 24 }, (_, index) =>
+      api(worker.base, '/api/owner/login', {
+        method: 'POST',
+        origin: worker.base,
+        ip,
+        body: { username: ownerUsername, password: 'wrong-owner-password-' + index }
+      })
+    ));
+    const counts = responses.reduce((result, response) => {
+      result[response.status] = (result[response.status] || 0) + 1;
+      return result;
+    }, {});
+    assert.equal(counts[401] || 0, 8, 'exactly eight concurrent guesses may reach credential verification');
+    assert.equal(counts[429] || 0, 16, 'remaining concurrent guesses must be rejected by the limiter');
+
+    const ipKey = 'control-login:owner:ip:' + ip;
+    const userKey = 'control-login:owner:user:' + ownerUsername.toLowerCase();
+    const limits = queryRows(
+      workspace,
+      persistDir,
+      'SELECT key,attempts,blocked_until FROM auth_attempts WHERE key IN (' +
+        [ipKey, userKey].map(sqlLiteral).join(',') + ') ORDER BY key'
+    );
+    assert.equal(limits.length, 2, 'both limiter scopes must be recorded');
+    for (const row of limits) {
+      assert.equal(Number(row.attempts), 8, 'each limiter scope must stop at eight attempts');
+      assert.ok(Number(row.blocked_until) > Math.floor(Date.now() / 1000), 'both scopes must be blocked for the window');
+    }
+
+    const rotatedIp = await api(worker.base, '/api/owner/login', {
+      method: 'POST',
+      origin: worker.base,
+      ip: '203.0.113.89',
+      body: { username: ownerUsername, password: 'wrong-after-ip-rotation' }
+    });
+    assert.equal(rotatedIp.status, 429, 'username scope must stop IP rotation');
+
+    const rotatedUsername = await api(worker.base, '/api/owner/login', {
+      method: 'POST',
+      origin: worker.base,
+      ip,
+      body: { username: 'different-username', password: 'wrong-after-username-rotation' }
+    });
+    assert.equal(rotatedUsername.status, 429, 'IP scope must stop username rotation');
+
+    const owners = queryRows(workspace, persistDir,
+      "SELECT COUNT(*) AS count FROM users WHERE role='owner'"
+    );
+    assert.equal(Number(owners[0]?.count), 0, 'failed login attempts must never provision an Owner');
+  } finally {
+    await stopWorker(worker?.child);
+    await rm(tempDir, { recursive: true, force: true });
+  }
+});
