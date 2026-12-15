@@ -73,7 +73,7 @@ test('configured Admin credentials with a wrong password are rejected after dual
   assert.equal(result.kind, 'fail');
   assert.equal(result.status, 401);
   assert.equal(result.code, 'INVALID_CREDENTIALS');
-  assert.deepEqual(admissionCalls, [['control-login:admin:ip:198.51.100.10', 'control-login:admin:user:bineradmin']]);
+  assert.deepEqual(admissionCalls.map(keys => Array.from(keys)), [['control-login:admin:ip:198.51.100.10', 'control-login:admin:user:bineradmin']]);
   assert.deepEqual(cleanupCalls, []);
 });
 
@@ -94,7 +94,7 @@ test('an active managed Admin login clears both admitted rate-limit keys', async
   assert.equal(result.status, 200);
   assert.equal(result.payload.authenticated, true);
   assert.equal(result.payload.user.role, 'admin');
-  assert.deepEqual(admissionCalls, [['control-login:admin:ip:198.51.100.10', 'control-login:admin:user:opsadmin']]);
+  assert.deepEqual(admissionCalls.map(keys => Array.from(keys)), [['control-login:admin:ip:198.51.100.10', 'control-login:admin:user:opsadmin']]);
   assert.deepEqual(cleanupCalls, [2]);
 });
 
