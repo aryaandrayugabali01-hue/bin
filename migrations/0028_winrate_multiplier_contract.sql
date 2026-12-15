@@ -51,6 +51,13 @@ BEGIN
       OR NEW.total_payout_cents <> 0
     THEN RAISE(ABORT, 'KOIN_ROUND_PAYOUT_MUST_BE_SETTLED_BY_SYSTEM')
   END;
+  SELECT CASE
+    WHEN json_extract(NEW.policy_snapshot_json, '$.payout_rule.mode') IS NOT 'RANDOM_PER_WIN'
+      OR json_extract(NEW.policy_snapshot_json, '$.payout_rule.includes_stake') IS NOT 1
+      OR json_extract(NEW.policy_snapshot_json, '$.payout_rule.min_total_multiplier_bp') IS NOT 18500
+      OR json_extract(NEW.policy_snapshot_json, '$.payout_rule.max_total_multiplier_bp') IS NOT 19500
+    THEN RAISE(ABORT, 'KOIN_ROUND_PAYOUT_SNAPSHOT_INVALID')
+  END;
 END;
 
 DROP TRIGGER IF EXISTS koin_round_validate_settlement;
