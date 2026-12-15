@@ -189,7 +189,8 @@ test('Member round detail lookup is isolated by authenticated user ownership', a
 });
 
 test('Admin and database contracts expose only Global/Per User Winrate controls', () => {
-  assert.match(engine,/targetWinrateBp/);
+  assert.match(engine,/target_winrate_bp/);
+  assert.match(engine,/effectiveWinrateBp/);
   assert.match(engine,/scope === 'PER_USER'/);
   assert.match(engine,/UNSUPPORTED_POLICY_FIELD/);
   assert.match(contractMigration,/KOIN_GLOBAL_POLICY_WINRATE_ONLY/);
