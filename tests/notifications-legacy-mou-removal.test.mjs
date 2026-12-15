@@ -12,6 +12,6 @@ test('Notifications endpoint no longer references the retired MOU table', () => 
   const route = worker.slice(start, end);
   assert.doesNotMatch(route, /mou_documents/);
   assert.match(route, /0 AS requires_action/);
-  assert.match(route, /COALESCE\(reference_type,'\'\)<>?'MOU'/);
+  assert.match(route, /COALESCE\(reference_type,''\)<>'MOU'/);
   assert.match(retirementMigration, /DROP TABLE IF EXISTS mou_documents/);
 });
