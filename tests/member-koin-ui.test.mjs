@@ -50,7 +50,7 @@ test('Koin Member screens do not render legacy IDR, trading or sample-balance co
 
 test('Arena asset selection follows the BINER v1.1 symbol-list mockup', () => {
   const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinModalHtml(kind){');
-  for (const symbol of ['XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURUSD.vxc','EURCAD.vxc','XAGUSD.vxc']) {
+  for (const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD']) {
     assert.ok(arena.includes(symbol), 'missing Arena symbol '+symbol);
   }
   assert.match(arena,/data-koin-symbol-search/);
@@ -90,7 +90,7 @@ test('Arena stage selector and preview remain local-only with no server mutation
   const modal=blockBetween(ui,'function memberKoinModalHtml(kind){','function memberKoinConfirmHtml(direction){');
   assert.match(modal,/role="dialog" aria-modal="true"/);
   assert.match(modal,/data-koin-asset-search/);
-  assert.match(modal,/XAUUSD\.vxc/);
+  assert.match(modal,/BTC\/USDT/);
   assert.match(modal,/Konfirmasi &amp; Mulai Ronde/);
   assert.match(modal,/profil tingkat keberhasilan \(winrate\) yang dikonfigurasi Admin/);
   assert.match(modal,/bukan settlement berdasarkan harga pasar/);
@@ -278,7 +278,7 @@ test('Arena opens the dedicated All Symbols screen and keeps market values unava
   assert.match(arena,/data-koin-all-symbols-open/);
   assert.match(allSymbols,/data-koin-all-symbol-search/);
   assert.match(allSymbols,/data-koin-all-symbol-select/);
-  for(const symbol of ['XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURUSD.vxc','EURCAD.vxc','XAGUSD.vxc'])assert.ok(allSymbols.includes(symbol));
+  for(const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'])assert.ok(allSymbols.includes(symbol));
   assert.match(allSymbols,/Perubahan/);
   assert.match(allSymbols,/Bid/);
   assert.match(allSymbols,/Ask/);
