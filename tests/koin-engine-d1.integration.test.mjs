@@ -82,9 +82,49 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
         insertUser.run(memberCId,'member-c@biner.test','Member C','fixture','user','ACTIVE',0);
         usersInserted=true;
       }
+      if(name==='0030_koin_canonical_market_reference_symbols.sql') {
+        const globalPolicy=database.prepare("SELECT version,effective_at FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL ORDER BY version DESC LIMIT 1").get();
+        const legacyNow=new RealDate().toISOString();
+        const legacyEnds=new RealDate(RealDate.now()+300000).toISOString();
+        const legacyRoundId=randomUUID();
+        database.prepare("INSERT INTO koin_accounts(user_id,available_cents,reserved_cents,created_at,updated_at) VALUES(?,?,0,?,?)")
+          .run(memberCId,20000,legacyNow,legacyNow);
+        const legacySnapshot={
+          policy_scope:'GLOBAL',effective_winrate:50,effective_winrate_bp:5000,
+          policy_version:Number(globalPolicy.version),global_policy_version:Number(globalPolicy.version),user_policy_version:null,
+          distribution_mode:'PROBABILITY',payout_rule:{mode:'RANDOM_PER_WIN',includes_stake:true,min_total_multiplier_bp:18500,max_total_multiplier_bp:19500},
+          effective_at:globalPolicy.effective_at,global_effective_at:globalPolicy.effective_at,resolved_at:legacyNow,target_user_id:null
+        };
+        database.prepare(`INSERT INTO koin_rounds(
+          id,user_id,symbol,direction,stake_cents,duration_seconds,status,planned_outcome,
+          policy_scope,effective_winrate_bp,policy_version,global_policy_version,user_policy_version,
+          distribution_mode,batch_id,batch_position,policy_effective_at,policy_resolved_at,target_user_id,
+          policy_snapshot_json,payout_factor_bp,win_amount_cents,total_payout_cents,idempotency_key,
+          starts_at,ends_at,settled_at,created_at,win_profit_percent,total_multiplier_bp
+        ) VALUES(?,?,?,?,?,15,'RUNNING','MENANG','GLOBAL',5000,?,?,NULL,'PROBABILITY',NULL,NULL,?,?,NULL,?,NULL,0,0,?,?,?,NULL,?,NULL,NULL)`)
+          .run(legacyRoundId,memberCId,'XAUUSD.vxc','NAIK',10000,
+            Number(globalPolicy.version),Number(globalPolicy.version),globalPolicy.effective_at,legacyNow,
+            JSON.stringify(legacySnapshot),'legacy-round-before-symbol-migration-0001',legacyNow,legacyEnds,legacyNow);
+        const reservedBefore=database.prepare('SELECT available_cents,reserved_cents FROM koin_accounts WHERE user_id=?').get(memberCId);
+        assert.equal(Number(reservedBefore.available_cents),10000);
+        assert.equal(Number(reservedBefore.reserved_cents),10000);
+        assert.equal(Number(database.prepare("SELECT COUNT(*) AS count FROM koin_ledger WHERE user_id=? AND event_type='ROUND_RESERVED'").get(memberCId).count),1);
+      }
       database.exec(await readFile(new URL('../migrations/'+name,import.meta.url),'utf8'));
     }
     assert.equal(usersInserted,true);
+
+    const preservedLegacyRound=database.prepare('SELECT id,symbol,status,stake_cents FROM koin_rounds WHERE id=?').get(
+      database.prepare("SELECT id FROM koin_rounds WHERE symbol='XAUUSD.vxc' ORDER BY created_at DESC LIMIT 1").get()?.id || ''
+    );
+    assert.ok(preservedLegacyRound,'migration 0030 must preserve historical .vxc rounds');
+    assert.equal(preservedLegacyRound.symbol,'XAUUSD.vxc');
+    assert.equal(preservedLegacyRound.status,'RUNNING');
+    assert.equal(Number(preservedLegacyRound.stake_cents),10000);
+    const preservedLegacyAccount=database.prepare('SELECT available_cents,reserved_cents FROM koin_accounts WHERE user_id=?').get(memberCId);
+    assert.equal(Number(preservedLegacyAccount.available_cents),10000);
+    assert.equal(Number(preservedLegacyAccount.reserved_cents),10000);
+    assert.equal(Number(database.prepare("SELECT COUNT(*) AS count FROM koin_ledger WHERE user_id=? AND event_type='ROUND_RESERVED'").get(memberCId).count),1);
 
     const seeded=database.prepare("SELECT target_winrate_bp,distribution_mode,is_enabled FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL ORDER BY version DESC LIMIT 1").get();
     assert.equal(Number(seeded.target_winrate_bp),5000);
