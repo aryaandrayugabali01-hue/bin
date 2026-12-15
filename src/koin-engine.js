@@ -126,8 +126,6 @@ async function resolvePolicy(env, userId, now = isoNow()) {
       policyVersion: Number(selected.version),
       globalPolicyVersion: Number(global.version),
       userPolicyVersion: useUser ? Number(userPolicy.version) : null,
-      distributionMode: 'PROBABILITY',
-      batchSize: null,
       effectiveAt: selected.effective_at,
       globalEffectiveAt: global.effective_at,
       globalExpiresAt: global.expires_at || null,
@@ -238,19 +236,12 @@ async function startRound(env, user, request, body) {
     policy_version: policy.policyVersion,
     global_policy_version: policy.globalPolicyVersion,
     user_policy_version: policy.userPolicyVersion,
-    distribution_mode: policy.distributionMode,
-    batch_id: null,
-    batch_size: policy.batchSize,
-    batch_target_wins: null,
-    batch_rounding_remainder_numerator: null,
-    batch_rounding_adjustment: null,
     effective_at: policy.effectiveAt,
     global_effective_at: policy.globalEffectiveAt,
     resolved_at: now,
     target_user_id: policy.targetUserId
   };
   const outcome = randomOutcomeForWinrate(policy.effectiveWinrateBp);
-  policySnapshot.distribution_mode = 'PROBABILITY';
   const result = await env.DB.prepare(`INSERT INTO koin_rounds(
     id,user_id,symbol,direction,stake_cents,duration_seconds,status,planned_outcome,
     policy_scope,effective_winrate_bp,policy_version,global_policy_version,user_policy_version,
@@ -325,7 +316,9 @@ async function insertPolicy(env, user, request, body, scope) {
     const targetUser = await env.DB.prepare("SELECT id FROM users WHERE id=? AND role='user' AND status='ACTIVE' AND is_verified=1 LIMIT 1").bind(target).first();
     if (!targetUser) return errorReply('Target harus merupakan akun Member aktif yang sudah terverifikasi.',404,'TARGET_USER_NOT_VERIFIED');
   }
-  const forbiddenFields = ['distributionMode','mode','batchSize','payoutMultiplier','payoutMultiplierPercent','payoutFactor','payoutFactorPercent','multiplier','payout'];
+  const forbiddenFields = ['distributionMode','distribution_mode','mode','batchSize','batch_size',
+    'payoutMultiplier','payoutMultiplierPercent','payout_multiplier','payout_multiplier_pct',
+    'payoutFactor','payoutFactorPercent','payout_factor','payout_factor_bp','multiplier','payout'];
   if (forbiddenFields.some(field => Object.prototype.hasOwnProperty.call(body,field))) {
     return errorReply('Admin hanya dapat mengatur persentase Winrate. Distribusi hasil dan pengali ditetapkan sistem.',400,'ADMIN_WINRATE_ONLY');
   }
@@ -346,7 +339,7 @@ async function insertPolicy(env, user, request, body, scope) {
       && existingRequest.effective_at === effectiveAt && existingRequest.expires_at === expiresAt
       && existingRequest.reason === reason;
     if (!samePayload) return errorReply('Idempotency-Key sudah digunakan untuk perubahan policy yang berbeda.',409,'IDEMPOTENCY_KEY_REUSED');
-    return reply({ok:true,replayed:true,policy:{id:existingRequest.id,scope:existingRequest.scope,targetUserId:existingRequest.target_user_id,version:Number(existingRequest.version),targetWinrate:Number(existingRequest.target_winrate_bp)/100,distributionMode:existingRequest.distribution_mode,batchSize:existingRequest.batch_size,enabled:Boolean(existingRequest.is_enabled),effectiveAt:existingRequest.effective_at,expiresAt:existingRequest.expires_at,reason:existingRequest.reason}});
+    return reply({ok:true,replayed:true,policy:{id:existingRequest.id,scope:existingRequest.scope,targetUserId:existingRequest.target_user_id,version:Number(existingRequest.version),targetWinrate:Number(existingRequest.target_winrate_bp)/100,enabled:Boolean(existingRequest.is_enabled),effectiveAt:existingRequest.effective_at,expiresAt:existingRequest.expires_at,reason:existingRequest.reason}});
   }
   const latest = scope === 'GLOBAL'
     ? await env.DB.prepare("SELECT * FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL ORDER BY version DESC LIMIT 1").first()
@@ -359,7 +352,6 @@ async function insertPolicy(env, user, request, body, scope) {
   const before = previousEffective ? {
     id:previousEffective.id,scope:previousEffective.scope,targetUserId:previousEffective.target_user_id,
     version:Number(previousEffective.version),targetWinrate:Number(previousEffective.target_winrate_bp)/100,
-    distributionMode:previousEffective.distribution_mode,batchSize:previousEffective.batch_size,
     enabled:Boolean(previousEffective.is_enabled),effectiveAt:previousEffective.effective_at,expiresAt:previousEffective.expires_at
   } : null;
   const eventType = enabled ? (latest ? 'POLICY_CREATED' : 'POLICY_ENABLED') : 'POLICY_DISABLED';
