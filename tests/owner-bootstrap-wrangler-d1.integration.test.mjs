@@ -736,3 +736,86 @@ test('Member password login atomically rate limits concurrent guesses by IP and 
     await rm(tempDir, { recursive: true, force: true });
   }
 });
+
+
+test('Member registration atomically rate limits concurrent attempts by IP', {
+  skip: !enabled,
+  timeout: 300000
+}, async () => {
+  const tempDir = await mkdtemp(join(tmpdir(), 'biner-registration-rate-limit-'));
+  const workspace = join(tempDir, 'workspace');
+  const persistDir = join(tempDir, 'd1-state');
+  const ip = '203.0.113.94';
+  let worker;
+
+  try {
+    await prepareWorkspace(workspace);
+    await mkdir(persistDir, { recursive: true });
+    runWrangler([
+      'd1', 'migrations', 'apply', 'biner-db', '--local', '--persist-to', persistDir
+    ], workspace);
+
+    worker = await startWorker(workspace, persistDir);
+    const responses = await Promise.all(Array.from({ length: 24 }, (_, index) =>
+      api(worker.base, '/api/auth/register', {
+        method: 'POST',
+        origin: worker.base,
+        ip,
+        body: { phone: 'invalid-phone-' + index, password: 'invalid' }
+      })
+    ));
+    const responseCounts = responses.reduce((counts, response) => {
+      counts[response.status] = (counts[response.status] || 0) + 1;
+      return counts;
+    }, {});
+    assert.equal(responseCounts[400] || 0, 8, 'exactly eight concurrent registration attempts may reach validation');
+    assert.equal(responseCounts[429] || 0, 16, 'remaining concurrent registration attempts must be rate limited');
+
+    const limiterKey = 'register:' + ip;
+    const limits = queryRows(
+      workspace,
+      persistDir,
+      'SELECT key,attempts,blocked_until FROM auth_attempts WHERE key=' + sqlLiteral(limiterKey)
+    );
+    assert.equal(limits.length, 1, 'registration IP limiter must be recorded once');
+    assert.equal(Number(limits[0].attempts), 8, 'registration limiter must stop at eight attempts');
+    assert.ok(Number(limits[0].blocked_until) > Math.floor(Date.now() / 1000), 'registration IP must be blocked for the 15-minute window');
+
+    const rejectedState = queryRows(
+      workspace,
+      persistDir,
+      'SELECT (SELECT COUNT(*) FROM users) AS users,' +
+        ' (SELECT COUNT(*) FROM sessions) AS sessions'
+    )[0];
+    assert.equal(Number(rejectedState.users), 0, 'invalid registration attempts must not create users');
+    assert.equal(Number(rejectedState.sessions), 0, 'invalid registration attempts must not issue sessions');
+
+    const successIp = '203.0.113.95';
+    const successfulRegistration = await api(worker.base, '/api/auth/register', {
+      method: 'POST',
+      origin: worker.base,
+      ip: successIp,
+      body: { phone: '081234567890', password: 'MemberPass!2026', displayName: 'QA Member' }
+    });
+    assert.equal(successfulRegistration.status, 201, 'valid synthetic registration must succeed in local D1');
+
+    const successLimiter = queryRows(
+      workspace,
+      persistDir,
+      'SELECT COUNT(*) AS count FROM auth_attempts WHERE key=' + sqlLiteral('register:' + successIp)
+    )[0];
+    assert.equal(Number(successLimiter.count), 0, 'successful registration must preserve the existing limiter-clear behavior');
+
+    const successfulState = queryRows(
+      workspace,
+      persistDir,
+      'SELECT (SELECT COUNT(*) FROM users) AS users,' +
+        ' (SELECT COUNT(*) FROM sessions) AS sessions'
+    )[0];
+    assert.equal(Number(successfulState.users), 1);
+    assert.equal(Number(successfulState.sessions), 1);
+  } finally {
+    await stopWorker(worker?.child);
+    await rm(tempDir, { recursive: true, force: true });
+  }
+});

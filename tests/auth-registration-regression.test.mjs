@@ -61,3 +61,15 @@ test('Google OAuth registration does not create legacy multi-asset wallets or in
   assert.doesNotMatch(googleRegistration, /INSERT(?: OR IGNORE)? INTO wallets/i);
   assert.doesNotMatch(googleRegistration, /INSERT INTO ledger/i);
 });
+
+
+test('registration IP limiter uses atomic admission instead of a read-then-increment race', () => {
+  const start = worker.indexOf("if (path === '/api/auth/register' && method === 'POST')");
+  const end = worker.indexOf("if (path === '/api/auth/login' && method === 'POST')", start);
+  const handler = worker.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.match(handler, /admitDualRateLimitAttempt\(env, \[registrationKey\]\)/);
+  assert.doesNotMatch(handler, /authBlocked\(env, registrationKey\)/);
+  assert.doesNotMatch(handler, /rateLimitAuth\(env, registrationKey, false\)/);
+  assert.match(handler, /rateLimitAuth\(env, registrationKey, true\)/);
+});

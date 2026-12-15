@@ -635,8 +635,7 @@ async function routeApi(request, env, ctx) {
   if (path === '/api/auth/register' && method === 'POST') {
     const registrationIp = request.headers.get('CF-Connecting-IP') || 'unknown';
     const registrationKey = ('register:' + registrationIp).slice(0, 220);
-    if (await authBlocked(env, registrationKey)) return fail('Terlalu banyak percobaan registrasi. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
-    await rateLimitAuth(env, registrationKey, false);
+    if (!(await admitDualRateLimitAttempt(env, [registrationKey]))) return fail('Terlalu banyak percobaan registrasi. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
     const body = await readJson(request);
     const phone = normalizePhone(body.phone);
     const email = String(body.email || '').trim().toLowerCase();
