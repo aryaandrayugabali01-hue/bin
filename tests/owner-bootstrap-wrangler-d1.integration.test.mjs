@@ -264,6 +264,52 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     ].join('\n');
     await executeSqlFile(workspace, persistDir, 'seed-members.sql', seedSql);
 
+    // Seed isolated local-D1 Koin accounts, immutable ledger entries and one future round per Member.
+    // These QA-only fixtures exercise real Worker/D1 owner filters without touching production.
+    const koinNow = new Date().toISOString();
+    const koinEndsAt = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+    const koinRoundA = randomUUID();
+    const koinRoundB = randomUUID();
+    const koinLedgerA = randomUUID();
+    const koinLedgerB = randomUUID();
+    const koinSnapshot = JSON.stringify({
+      payout_rule: {
+        mode: 'RANDOM_PER_WIN',
+        includes_stake: true,
+        min_total_multiplier_bp: 18500,
+        max_total_multiplier_bp: 19500
+      }
+    });
+    const sqlValue = value => value === null ? 'NULL' : sqlLiteral(value);
+    const insertRows = (table, columns, rows) =>
+      'INSERT INTO ' + table + ' (' + columns + ') VALUES ' +
+      rows.map(row => '(' + row.map(sqlValue).join(',') + ')').join(',') + ';';
+    const roundColumns = [
+      'id','user_id','symbol','direction','stake_cents','duration_seconds','status',
+      'planned_outcome','outcome','policy_scope','effective_winrate_bp','policy_version',
+      'global_policy_version','user_policy_version','distribution_mode','batch_id',
+      'batch_position','policy_effective_at','policy_resolved_at','target_user_id',
+      'policy_snapshot_json','payout_factor_bp','win_amount_cents','total_payout_cents',
+      'idempotency_key','starts_at','ends_at','settled_at','created_at',
+      'win_profit_percent','total_multiplier_bp'
+    ].join(',');
+    const roundRows = [
+      [koinRoundA,memberA,'XAUUSD.vxc','NAIK',10000,60,'RUNNING','MENANG',null,'GLOBAL',5000,1,1,null,'PROBABILITY',null,null,koinNow,koinNow,null,koinSnapshot,null,0,0,'qa-koin-round-a',koinNow,koinEndsAt,null,koinNow,null,null],
+      [koinRoundB,memberB,'XAUUSD.vxc','TURUN',20000,60,'RUNNING','KALAH',null,'GLOBAL',5000,1,1,null,'PROBABILITY',null,null,koinNow,koinNow,null,koinSnapshot,null,0,0,'qa-koin-round-b',koinNow,koinEndsAt,null,koinNow,null,null]
+    ];
+    const seedKoinSql = [
+      insertRows('koin_accounts','user_id,available_cents,reserved_cents',[
+        [memberA,50000,0],
+        [memberB,70000,0]
+      ]),
+      insertRows('koin_ledger','id,user_id,event_type,delta_available_cents,delta_reserved_cents,balance_available_after_cents,balance_reserved_after_cents,reference_type,reference_id,actor_user_id,idempotency_key,note,created_at',[
+        [koinLedgerA,memberA,'PROVISION',50000,0,50000,0,'QA','qa-koin-provision-a',null,'qa-koin-provision-a','Synthetic isolated QA seed',koinNow],
+        [koinLedgerB,memberB,'PROVISION',70000,0,70000,0,'QA','qa-koin-provision-b',null,'qa-koin-provision-b','Synthetic isolated QA seed',koinNow]
+      ]),
+      insertRows('koin_rounds',roundColumns,roundRows)
+    ].join('\n');
+    await executeSqlFile(workspace, persistDir, 'seed-koin-ab.sql', seedKoinSql);
+
     await assertAllMigrationsApplied(workspace, persistDir);
 
     await executeSqlFile(
@@ -307,6 +353,63 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     const memberBProfile = await api(base, '/api/auth/me?user_id=' + encodeURIComponent(memberA), memberBIsolationAuth);
     assert.equal((await memberAProfile.json()).user.display_name, 'QA Member A Updated');
     assert.equal((await memberBProfile.json()).user.display_name, 'QA Member B');
+
+    // Full local-D1 A/B isolation: balances, embedded statistics, round lists/details and ledger.
+    const memberAKoinAccountResponse = await api(
+      base, '/api/koin/account?user_id=' + encodeURIComponent(memberB), memberAAuth
+    );
+    const memberBKoinAccountResponse = await api(
+      base, '/api/koin/account?user_id=' + encodeURIComponent(memberA), memberBIsolationAuth
+    );
+    assert.equal(memberAKoinAccountResponse.status, 200);
+    assert.equal(memberBKoinAccountResponse.status, 200);
+    const memberAKoinAccount = await memberAKoinAccountResponse.json();
+    const memberBKoinAccount = await memberBKoinAccountResponse.json();
+    assert.equal(memberAKoinAccount.account.availableCents, 40000);
+    assert.equal(memberAKoinAccount.account.reservedCents, 10000);
+    assert.equal(memberAKoinAccount.rounds.total, 1);
+    assert.equal(memberAKoinAccount.rounds.active, 1);
+    assert.equal(memberBKoinAccount.account.availableCents, 50000);
+    assert.equal(memberBKoinAccount.account.reservedCents, 20000);
+    assert.equal(memberBKoinAccount.rounds.total, 1);
+    assert.equal(memberBKoinAccount.rounds.active, 1);
+
+    const memberAKoinRoundsResponse = await api(
+      base, '/api/koin/rounds?user_id=' + encodeURIComponent(memberB), memberAAuth
+    );
+    const memberBKoinRoundsResponse = await api(
+      base, '/api/koin/rounds?user_id=' + encodeURIComponent(memberA), memberBIsolationAuth
+    );
+    assert.equal(memberAKoinRoundsResponse.status, 200);
+    assert.equal(memberBKoinRoundsResponse.status, 200);
+    assert.deepEqual((await memberAKoinRoundsResponse.json()).rounds.map(round => round.id), [koinRoundA]);
+    assert.deepEqual((await memberBKoinRoundsResponse.json()).rounds.map(round => round.id), [koinRoundB]);
+
+    const memberAKoinLedgerResponse = await api(
+      base, '/api/koin/ledger?user_id=' + encodeURIComponent(memberB), memberAAuth
+    );
+    const memberBKoinLedgerResponse = await api(
+      base, '/api/koin/ledger?user_id=' + encodeURIComponent(memberA), memberBIsolationAuth
+    );
+    assert.equal(memberAKoinLedgerResponse.status, 200);
+    assert.equal(memberBKoinLedgerResponse.status, 200);
+    const memberAKoinLedger = (await memberAKoinLedgerResponse.json()).ledger;
+    const memberBKoinLedger = (await memberBKoinLedgerResponse.json()).ledger;
+    assert.deepEqual(memberAKoinLedger.map(entry => entry.reference_id).sort(), ['qa-koin-provision-a',koinRoundA].sort());
+    assert.deepEqual(memberBKoinLedger.map(entry => entry.reference_id).sort(), ['qa-koin-provision-b',koinRoundB].sort());
+
+    const memberAForeignRound = await api(
+      base, '/api/koin/rounds/' + koinRoundB + '?user_id=' + encodeURIComponent(memberB), memberAAuth
+    );
+    const memberBForeignRound = await api(
+      base, '/api/koin/rounds/' + koinRoundA + '?user_id=' + encodeURIComponent(memberA), memberBIsolationAuth
+    );
+    assert.equal(memberAForeignRound.status, 404, 'Member A must not read Member B round by foreign ID');
+    assert.equal(memberBForeignRound.status, 404, 'Member B must not read Member A round by foreign ID');
+    const memberAOwnRound = await api(base, '/api/koin/rounds/' + koinRoundA, memberAAuth);
+    const memberBOwnRound = await api(base, '/api/koin/rounds/' + koinRoundB, memberBIsolationAuth);
+    assert.equal(memberAOwnRound.status, 200);
+    assert.equal(memberBOwnRound.status, 200);
 
     const failedBootstrap = await api(base, '/api/owner/bootstrap', {
       ...memberAAuth, method:'POST', body:{ bootstrapKey }
