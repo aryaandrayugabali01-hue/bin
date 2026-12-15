@@ -4,11 +4,13 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const NON_RUNTIME_PREFIXES = ['tests/', 'docs/', '.github/'];
+const DEPLOYMENT_WORKFLOW = '.github/workflows/deploy.yml';
 
 export function hasRuntimeChanges(files) {
   return files.some(value => {
     const file = String(value).replaceAll('\\', '/').replace(/^\.\//, '');
     if (!file) return false;
+    if (file === DEPLOYMENT_WORKFLOW) return true;
     if (NON_RUNTIME_PREFIXES.some(prefix => file.startsWith(prefix))) return false;
     if (file.toLowerCase().endsWith('.md')) return false;
     return true;
