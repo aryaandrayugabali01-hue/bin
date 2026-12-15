@@ -709,9 +709,9 @@ async function routeApi(request, env, ctx) {
     const verified = Boolean(user && await verifyPassword(password, user.password_hash));
     if (!verified || !user || user.status !== 'ACTIVE') return fail('Email/nomor WhatsApp atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
     // Reset only the identity bucket. Clearing the shared IP bucket lets a valid account bypass IP-wide throttling.
-  await env.DB.batch([
-    env.DB.prepare('DELETE FROM auth_attempts WHERE key=?').bind(limiterKeys[1])
-  ]);
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM auth_attempts WHERE key=?').bind(limiterKeys[1])
+    ]);
     const token = await sessionForUser(env, user.id);
     await audit(env, user, 'USER_LOGIN', 'USER', user.id, {}, request);
     const publicEmail = user.email && !String(user.email).endsWith('@internal.biner.invalid') ? user.email : (user.phone || phone);
