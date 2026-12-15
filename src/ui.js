@@ -4954,7 +4954,9 @@ function memberKoinRoundsView(){
  }).join('')+'</div>':memberKoinEmptyState('Belum ada ronde berjalan',state.koinLoadError||'Belum ada ronde aktif pada akun ini.','arena','Buka Arena');
  return '<div class="biner-koin-page">'+memberKoinHeader('GAME AREA / RONDE','Ronde Berjalan','Pantau ronde aktif dan snapshot kebijakan yang mengikat setiap ronde.')+memberKoinNotice()+
   '<section class="biner-koin-panel"><div class="biner-koin-panel-head"><div><h2>Ronde Aktif</h2><p>Data diambil langsung dari layanan Koin.</p></div><span>'+rows.length+' AKTIF</span></div>'+content+'</section></div>';
-}function memberKoinLogView(){
+}function memberKoinWinningFactor(row){const value=row?row['payoutFactor']:null;return value===null||value===undefined?'—':money(value,2);}
+function memberKoinTotalReturn(row){return koinMoney(row?row['totalPayout']:null);}
+function memberKoinLogView(){
  const activeTab=String(state.koinLogTab||'games');
  const activeFilter=String(state.koinLogFilter||'all');
  const dateFrom=String(state.koinLogFrom||'');
@@ -4987,8 +4989,8 @@ function memberKoinRoundsView(){
  const fields=row?[
   ['Tanggal',koinDate(row.createdAt)],['Simbol',row.symbol],['Arah',row.direction],['Durasi',Number(row.durationSeconds||0)+' detik'],
   ['Nominal',koinMoney(row.stake)],['Policy snapshot',memberKoinPolicySnapshotLabel(row)],
-  ['Faktor kemenangan',row.payoutFactor==null?'—':money(row.payoutFactor,2)],['Nilai kemenangan',koinMoney(row.winAmount)],
-  ['Total hasil',koinMoney(row.totalPayout)],['Hasil',row.outcome||'—'],['Status',row.status||'—']
+  ['Faktor kemenangan',memberKoinWinningFactor(row)],['Nilai kemenangan',koinMoney(row.winAmount)],
+  ['Total hasil',memberKoinTotalReturn(row)],['Hasil',row.outcome||'—'],['Status',row.status||'—']
  ]:[['Status','Ronde tidak ditemukan pada 100 data terbaru']];
  return '<div class="biner-koin-page biner-log-v11-detail">'+memberKoinHeader('LOG / DETAIL PERMAINAN','Detail Permainan','Rincian ronde dari snapshot dan settlement server.')+
   '<section class="biner-log-v11-detail-card"><div class="biner-log-v11-detail-title"><b>Detail Permainan</b><span>'+(row?'DATA SERVER':'TIDAK DITEMUKAN')+'</span></div>'+fields.map(function(item){return '<div class="biner-log-v11-detail-row"><span>'+esc(item[0])+'</span><b>'+esc(String(item[1]??'—'))+'</b></div>';}).join('')+'</section></div>';
