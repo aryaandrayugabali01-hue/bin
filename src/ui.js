@@ -1714,7 +1714,7 @@ body:has(.nx-admin-console){background:#f3f6fb!important;color:#172033!important
 .nx-admin-console th{background:#f1f5fb;color:#475569;font-weight:800;white-space:nowrap}
 .nx-admin-console td,.nx-admin-console th{padding:11px 9px;border-bottom:1px solid #e9eef5}
 .nx-admin-console .admin-tabs{display:none}
-.nx-admin-bottom{position:fixed;z-index:90;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));border-top:1px solid #dce4ef;background:#ffffffed;backdrop-filter:blur(18px);box-shadow:0 -6px 22px #263b5a0d}
+.nx-admin-bottom{position:fixed;z-index:90;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(1,minmax(0,1fr));gap:4px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));border-top:1px solid #dce4ef;background:#ffffffed;backdrop-filter:blur(18px);box-shadow:0 -6px 22px #263b5a0d}
 .nx-admin-bottom button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:55px;padding:5px 2px;border-radius:11px;color:#64748b;font-size:9px;font-weight:650}
 .nx-admin-bottom button b{font-size:17px;line-height:1}
 .nx-admin-bottom button.active{background:#eaf1ff;color:#1758df}
@@ -4885,7 +4885,7 @@ function memberKoinArenaView(){
    '</div>';
  }
  const description=symbols.find(function(item){return item[0]===selectedAsset;})?.[1]||'';
- const durationButtons=['15s','30s','45s','60s','5m'].map(function(duration){
+ const durationButtons=['60s'].map(function(duration){
   return '<button type="button" data-koin-duration="'+duration+'" class="'+(duration===selectedDuration?'is-active':'')+'" aria-pressed="'+(duration===selectedDuration?'true':'false')+'">'+duration+'</button>';
  }).join('');
  const amountText=selectedAmount?Number(selectedAmount).toLocaleString('id-ID'):'';
@@ -4893,7 +4893,7 @@ function memberKoinArenaView(){
   '<section class="biner-arena-v11-market-head"><div><h1>'+esc(selectedAsset)+'</h1><small>'+esc(description)+'</small><strong>—</strong></div><div class="biner-arena-v11-market-ask"><small>Perubahan</small><b>—</b><strong>—</strong></div></section>'+
   '<section class="biner-arena-v11-chart" role="img" aria-label="Grafik candlestick belum tersedia"><div class="biner-arena-v11-chart-grid"></div><p>Grafik candlestick menunggu data market reference.</p></section>'+
   '<div class="biner-arena-v11-duration" aria-label="Durasi ronde">'+durationButtons+'</div>'+
-  '<section class="biner-arena-v11-wager"><div class="biner-arena-v11-balance"><small>Koin</small><strong>—</strong><em>Saldo tersedia belum tersedia</em></div><div class="biner-arena-v11-amount"><button type="button" data-koin-wager-step="-1" aria-label="Kurangi nominal">−</button><input type="number" min="0" step="1" inputmode="numeric" data-koin-wager-input value="'+esc(amountText)+'" placeholder="Nominal Koin" aria-label="Nominal taruhan"><button type="button" data-koin-wager-step="1" aria-label="Tambah nominal">+</button></div></section>'+
+  '<section class="biner-arena-v11-wager"><div class="biner-arena-v11-balance"><small>Koin</small><strong>—</strong><em>Saldo tersedia belum tersedia</em></div><div class="biner-arena-v11-amount"><button type="button" data-koin-wager-step="-1" aria-label="Kurangi nominal">−</button><input type="number" min="0.01" step="0.01" inputmode="decimal" data-koin-wager-input value="'+esc(amountText)+'" placeholder="Nominal Koin" aria-label="Nominal taruhan"><button type="button" data-koin-wager-step="1" aria-label="Tambah nominal">+</button></div></section>'+
   '<section class="biner-arena-v11-direction-grid"><button type="button" data-koin-direction="up"><b>▲ &nbsp; UP</b><strong>—</strong><small>Pengali belum dikonfigurasi</small></button><button type="button" data-koin-direction="down"><b>▼ &nbsp; DOWN</b><strong>—</strong><small>Pengali belum dikonfigurasi</small></button></section>'+
   '<div class="biner-arena-v11-trading-actions"><button type="button" data-koin-arena-back>‹ Pilih simbol lain</button><button type="button" data-koin-preview>Pratinjau parameter</button><button type="button" data-koin-stage-open>Pilih grafik referensi</button></div>'+
   '<div class="biner-arena-v11-disclosure">Pratinjau UI. Harga, pengali, saldo, dan hasil belum tersedia. Konfirmasi ronde tetap dinonaktifkan hingga engine dan ledger Koin lulus Gate 0.</div>'+
