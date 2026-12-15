@@ -69,3 +69,13 @@ test('Obsolete legacy trading position contracts are removed and Koin rounds rem
   assert.match(migration,/CREATE TABLE IF NOT EXISTS koin_rounds/);
   assert.doesNotMatch(legacyRetirement,/DROP TABLE IF EXISTS koin_rounds/);
 });
+
+
+test('round payout multiplier is fixed to the approved 0.85–0.95 range and captured in each policy snapshot', () => {
+  const payoutMigration = await readFile(new URL('../migrations/0025_koin_payout_multiplier_range.sql', import.meta.url), 'utf8');
+  assert.match(payoutMigration,/payout_factor_bp IS NULL OR payout_factor_bp BETWEEN 85 AND 95/);
+  assert.match(engine,/85 \+ secureRandomInt\(11\)/);
+  assert.match(engine,/payout_multiplier_min: 0\.85/);
+  assert.match(engine,/payout_multiplier_max: 0\.95/);
+  assert.match(legacyRetirement,/DROP TABLE IF EXISTS positions/);
+});
