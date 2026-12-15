@@ -225,7 +225,10 @@ async function allocateBatchOutcome(env, policy, scopeKey, now) {
   }
   throw Object.assign(new Error('Batch sedang digunakan oleh permintaan lain. Ulangi permintaan dengan Idempotency-Key yang sama.'), { status: 409, code: 'BATCH_CONFLICT' });
 }
-function validateRoundInput(body) {
+const MIN_ROUND_STAKE_CENTS = 100 * 100;
+const MAX_ROUND_STAKE_CENTS = 100000 * 100;
+
+export function validateRoundInput(body) {
   const symbol = String(body.symbol || '').trim();
   const direction = String(body.direction || '').trim().toUpperCase();
   const duration = Number(body.durationSeconds ?? body.duration);
@@ -234,6 +237,11 @@ function validateRoundInput(body) {
   if (!['NAIK','TURUN'].includes(direction)) throw Object.assign(new Error('Arah ronde harus NAIK atau TURUN.'), { status: 400, code: 'INVALID_DIRECTION' });
   if (![15,30,45,60,300].includes(duration)) throw Object.assign(new Error('Durasi ronde tidak didukung.'), { status: 400, code: 'INVALID_DURATION' });
   const stakeCents = parseKoinCents(body.stake ?? body.amount ?? body.koin);
+  if (stakeCents < MIN_ROUND_STAKE_CENTS || stakeCents > MAX_ROUND_STAKE_CENTS) {
+    throw Object.assign(new Error('Modal ronde harus antara 100,00 dan 100.000,00 Koin.'), {
+      status: 400, code: 'KOIN_STAKE_OUT_OF_RANGE'
+    });
+  }
   return { symbol, direction, duration, stakeCents };
 }
 async function startRound(env, user, request, body) {
@@ -568,4 +576,4 @@ export async function handleKoinRequest(request, env, user) {
   }
 }
 
-export { parseKoinCents, toBasisPoints, computeBatchQuota, secureRandomInt, formatKoin, resolvePolicy };
+export { parseKoinCents, toBasisPoints, computeBatchQuota, secureRandomInt, formatKoin, resolvePolicy, MIN_ROUND_STAKE_CENTS, MAX_ROUND_STAKE_CENTS };
