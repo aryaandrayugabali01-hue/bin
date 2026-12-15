@@ -5,7 +5,7 @@ import test from 'node:test';
 const source = await readFile(new URL('../src/index.js', import.meta.url), 'utf8');
 
 test('Owner sessions require an exact owner_guard binding', () => {
-  assert.match(source, /u\\.role<>'owner' OR \\(\\s*EXISTS \\(SELECT 1 FROM owner_guard g WHERE g\\.singleton_id=1 AND g\\.owner_user_id=u\\.id\\)/s);
+  assert.match(source, /u\.role<>'owner' OR \(\s*EXISTS \(SELECT 1 FROM owner_guard g WHERE g\.singleton_id=1 AND g\.owner_user_id=u\.id\)/s);
 });
 
 test('unsafe API requests reject mismatched Origin and cross-site Fetch Metadata', () => {
