@@ -950,8 +950,11 @@ if (path === '/api/auth/logout' && method === 'POST') {
       const existing=await env.DB.prepare('SELECT id FROM users WHERE email=? LIMIT 1').bind(email).first();
       if(existing)return fail('ID Admin sudah pernah digunakan.',409,'ADMIN_ID_EXISTS');
       const id=uuid(),passwordHash=await hashPassword(password),now=new Date().toISOString();
-      await env.DB.prepare("INSERT INTO users(id,email,display_name,password_hash,role,status,created_at,updated_at) VALUES(?,?,?,?,'admin','ACTIVE',?,?)").bind(id,email,username,passwordHash,now,now).run();
-      await audit(env,user,'ADMIN_CREATED','CONTROL_ACCOUNT',id,{username},request);
+      const results=await env.DB.batch([
+        env.DB.prepare("INSERT INTO users(id,email,display_name,password_hash,role,status,created_at,updated_at) VALUES(?,?,?,?,'admin','ACTIVE',?,?)").bind(id,email,username,passwordHash,now,now),
+        auditStatement(env,user,'ADMIN_CREATED','CONTROL_ACCOUNT',id,{username},request,true)
+      ]);
+      if(!(results[0]?.meta?.changes>0)||!(results[1]?.meta?.changes>0))return fail('Admin dan audit tidak dapat disimpan secara atomik.',500,'ADMIN_CREATE_AUDIT_FAILED');
       return json({ok:true,admin:{id,username,status:'ACTIVE',createdAt:now}},201);
     }
     const ownerAdminDelete=path.match(/^\/api\/owner\/admins\/([0-9a-f-]+)$/i);
@@ -963,15 +966,16 @@ if (path === '/api/auth/logout' && method === 'POST') {
       const active=await env.DB.prepare("SELECT COUNT(*) AS count FROM users WHERE role='admin' AND status='ACTIVE'").first();
       if(Number(active?.count||0)<=1)return fail('Minimal satu akun Admin aktif harus dipertahankan.',409,'LAST_ACTIVE_ADMIN');
       const now=new Date().toISOString();
-      await env.DB.batch([
+      const results=await env.DB.batch([
         env.DB.prepare("UPDATE users SET status='CLOSED',updated_at=? WHERE id=? AND role='admin'").bind(now,target.id),
+        auditStatement(env,user,'ADMIN_DISABLED','CONTROL_ACCOUNT',target.id,{username:target.display_name},request,true),
         env.DB.prepare('DELETE FROM sessions WHERE user_id=?').bind(target.id)
       ]);
-      await audit(env,user,'ADMIN_DISABLED','CONTROL_ACCOUNT',target.id,{username:target.display_name},request);
+      if(!(results[0]?.meta?.changes>0)||!(results[1]?.meta?.changes>0))return fail('Penonaktifan Admin dan audit tidak dapat disimpan secara atomik.',500,'ADMIN_DISABLE_AUDIT_FAILED');
       return json({ok:true,admin:{id:target.id,status:'CLOSED'}});
     }
     if(path==='/api/owner/system'&&method==='GET'){requireRole(user,['owner']);const x=await env.DB.prepare('SELECT is_paused,reason,updated_by,updated_at FROM system_control WHERE singleton_id=1').first();return json({ok:true,system:{paused:Number(x?.is_paused||0)===1,reason:x?.reason||'',updatedBy:x?.updated_by||null,updatedAt:x?.updated_at||null}});}
-    if(path==='/api/owner/system'&&method==='POST'){requireRole(user,['owner']);const body=await readJson(request);const paused=body.paused===true||String(body.paused||'').toLowerCase()==='true';const reason=String(body.reason||'').trim().slice(0,180);if(paused&&reason.length<5)return fail('Alasan pause minimal 5 karakter.',400,'PAUSE_REASON_REQUIRED');const now=new Date().toISOString();const old=await env.DB.prepare('SELECT is_paused FROM system_control WHERE singleton_id=1').first();await env.DB.prepare('UPDATE system_control SET is_paused=?,reason=?,updated_by=?,updated_at=? WHERE singleton_id=1').bind(paused?1:0,paused?reason:'',user.id,now).run();await audit(env,user,paused?'SYSTEM_PAUSED':'SYSTEM_RESUMED','SYSTEM','1',{previousPaused:Number(old?.is_paused||0)===1,paused,reason:paused?reason:''},request);return json({ok:true,system:{paused,reason:paused?reason:'',updatedBy:user.id,updatedAt:now}});}
+    if(path==='/api/owner/system'&&method==='POST'){requireRole(user,['owner']);const body=await readJson(request);const paused=body.paused===true||String(body.paused||'').toLowerCase()==='true';const reason=String(body.reason||'').trim().slice(0,180);if(paused&&reason.length<5)return fail('Alasan pause minimal 5 karakter.',400,'PAUSE_REASON_REQUIRED');const now=new Date().toISOString();const old=await env.DB.prepare('SELECT is_paused FROM system_control WHERE singleton_id=1').first();const results=await env.DB.batch([env.DB.prepare('UPDATE system_control SET is_paused=?,reason=?,updated_by=?,updated_at=? WHERE singleton_id=1').bind(paused?1:0,paused?reason:'',user.id,now),auditStatement(env,user,paused?'SYSTEM_PAUSED':'SYSTEM_RESUMED','SYSTEM','1',{previousPaused:Number(old?.is_paused||0)===1,paused,reason:paused?reason:''},request,true)]);if(!(results[0]?.meta?.changes>0)||!(results[1]?.meta?.changes>0))return fail('Perubahan sistem dan audit tidak dapat disimpan secara atomik.',500,'OWNER_SYSTEM_AUDIT_FAILED');return json({ok:true,system:{paused,reason:paused?reason:'',updatedBy:user.id,updatedAt:now}});}
     if(path==='/api/admin/audit'&&method==='GET'){requireRole(user,['admin']);const logs=await env.DB.prepare("SELECT a.*,COALESCE(u.phone,u.display_name) AS actor_email FROM audit_logs a LEFT JOIN users u ON u.id=a.actor_user_id WHERE a.actor_user_id=? OR a.actor_user_id IN (SELECT id FROM users WHERE role='admin') ORDER BY a.created_at DESC LIMIT 200").bind(user.id).all();return json({ok:true,logs:logs.results||[]});}
     if (path === '/api/owner/audit' && method === 'GET') {
       requireRole(user, ['owner']);
