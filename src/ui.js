@@ -4986,9 +4986,9 @@ function memberKoinRoundsView(){
  const row=(state.koinRounds||[]).find(item=>item.id===state.koinSelectedRound)||null;
  const fields=row?[
   ['Tanggal',koinDate(row.createdAt)],['Simbol',row.symbol],['Arah',row.direction],['Durasi',Number(row.durationSeconds||0)+' detik'],
-  ['Nominal',koinMoney(row.stake)],['Winrate snapshot',(row.policy?.effectiveWinrate===undefined?'—':money(row.policy.effectiveWinrate,2)+'%')],
-  ['Faktor payout',row.payoutFactor==null?'—':money(row.payoutFactor,2)],['Nilai kemenangan',koinMoney(row.winAmount)],
-  ['Total payout',koinMoney(row.totalPayout)],['Hasil',row.outcome||'—'],['Status',row.status||'—']
+  ['Nominal',koinMoney(row.stake)],['Policy snapshot',memberKoinPolicySnapshotLabel(row)],
+  ['Faktor kemenangan',row.payoutFactor==null?'—':money(row.payoutFactor,2)],['Nilai kemenangan',koinMoney(row.winAmount)],
+  ['Total hasil',koinMoney(row.totalPayout)],['Hasil',row.outcome||'—'],['Status',row.status||'—']
  ]:[['Status','Ronde tidak ditemukan pada 100 data terbaru']];
  return '<div class="biner-koin-page biner-log-v11-detail">'+memberKoinHeader('LOG / DETAIL PERMAINAN','Detail Permainan','Rincian ronde dari snapshot dan settlement server.')+
   '<section class="biner-log-v11-detail-card"><div class="biner-log-v11-detail-title"><b>Detail Permainan</b><span>'+(row?'DATA SERVER':'TIDAK DITEMUKAN')+'</span></div>'+fields.map(function(item){return '<div class="biner-log-v11-detail-row"><span>'+esc(item[0])+'</span><b>'+esc(String(item[1]??'—'))+'</b></div>';}).join('')+'</section></div>';
