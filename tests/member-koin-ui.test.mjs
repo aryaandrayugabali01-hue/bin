@@ -81,7 +81,12 @@ test('UP and DOWN disclose the effective policy and gate server-side round confi
   assert.match(confirm,/Konfirmasi UP/);
   assert.match(confirm,/Konfirmasi DOWN/);
   assert.match(confirm,/data-koin-modal-close/);
-  assert.match(confirm,/data-koin-round-confirm/);\n  assert.match(confirm,/disabled aria-disabled="true"/);\n  assert.match(confirm,/Winrate efektif/);\n  assert.match(confirm,/0\.89–0\.95/);\n  assert.match(ui,/api\\('\\/api\\/koin\\/rounds'/);\n  assert.match(ui,/idem:true,idemKey/);
+  assert.match(confirm,/data-koin-round-confirm/);
+  assert.match(confirm,/disabled aria-disabled="true"/);
+  assert.match(confirm,/Winrate efektif/);
+  assert.match(confirm,/0\.89–0\.95/);
+  assert.ok(ui.includes("api('/api/koin/rounds'"));
+  assert.match(ui,/idem:true,idemKey/);
   assert.match(confirm,/modal dicadangkan sampai ronde selesai/);
   assert.match(ui,/memberKoinConfirmHtml\(state\.koinPreviewDirection\)/);
 });
