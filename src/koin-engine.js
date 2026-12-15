@@ -168,7 +168,7 @@ async function accountSummary(env, userId) {
     updatedAt: account?.updated_at || null
   };
 }
-async function settleDueRounds(env, userId = null) {
+export async function settleDueRounds(env, userId = null) {
   const now = isoNow();
   const query = userId
     ? env.DB.prepare(`SELECT id,user_id,stake_cents,planned_outcome FROM koin_rounds
