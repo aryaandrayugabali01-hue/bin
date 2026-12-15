@@ -335,7 +335,7 @@ async function insertPolicy(env, user, request, body, scope) {
   const requestId = validIdempotencyKey(request);
   const reason = String(body.reason||'').trim().slice(0,1000);
   if (reason.length < 5) return errorReply('Alasan perubahan wajib minimal 5 karakter.',400,'POLICY_REASON_REQUIRED');
-  if (scope === 'GLOBAL' && ['distributionMode','mode','batchSize'].some(key => Object.prototype.hasOwnProperty.call(body,key))) {
+  if (['distributionMode','mode','batchSize'].some(key => Object.prototype.hasOwnProperty.call(body,key))) {
     return errorReply('Admin hanya dapat mengatur persentase Winrate Global. Mode distribusi dan pengali dikelola otomatis oleh sistem.',400,'UNSUPPORTED_POLICY_FIELD');
   }
   const target = scope === 'PER_USER' ? String(body.userId||body.targetUserId||'').trim() : null;
