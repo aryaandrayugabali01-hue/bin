@@ -72,7 +72,7 @@ async function provision(env, admin, userId, amount, key) {
 }
 async function createRound(env,user,stake,key,symbol='XAUUSD.vxc') {
   return call(env,user,'/api/koin/rounds','POST',{
-    symbol,direction:'NAIK',stake,durationSeconds:15
+    symbol,direction:'NAIK',stake,durationSeconds:60
   },key);
 }
 async function setDue(db,roundId) {
@@ -158,7 +158,7 @@ test('authoritative Koin API covers provisioning, immutable ledger, rounds, MENA
   const settled=sqlite.prepare('SELECT * FROM koin_rounds WHERE id=?').get(roundId);
   assert.equal(settled.status,'SETTLED');
   assert.equal(settled.final_outcome,'MENANG');
-  assert.ok(settled.planned_factor_bp>=8500 && settled.planned_factor_bp<=9500);
+  assert.ok(settled.planned_factor_bp>=8900 && settled.planned_factor_bp<=9500);
   assert.equal(settled.planned_factor_bp%100,0);
   assert.equal(settled.planned_win_minor,Math.ceil(25000*settled.planned_factor_bp/10000));
   const afterWin=await getBalance(sqlite,userA);
@@ -304,7 +304,7 @@ test('D1 rejects stale, paused, and mismatched policy snapshots even when round 
   assert.equal(globalV2.status,201);
 
   const startsAt=new Date(Date.now()+10000).toISOString();
-  const endsAt=new Date(Date.parse(startsAt)+15000).toISOString();
+  const endsAt=new Date(Date.parse(startsAt)+60000).toISOString();
   const insert=sqlite.prepare(`INSERT INTO koin_rounds (
     id,user_id,symbol,direction,stake_minor,duration_seconds,status,starts_at,ends_at,
     policy_scope,effective_winrate_bp,policy_version,global_policy_version,user_policy_version,
@@ -314,7 +314,7 @@ test('D1 rejects stale, paused, and mismatched policy snapshots even when round 
 
   function insertSnapshot(label,globalPolicy,userPolicy,winrateBp) {
     return insert.run(
-      randomUuid(),userId,'XAUUSD.vxc','NAIK',10000,15,'ACTIVE',startsAt,endsAt,
+      randomUuid(),userId,'XAUUSD.vxc','NAIK',10000,60,'ACTIVE',startsAt,endsAt,
       'PER_USER',winrateBp,userPolicy.data.policy.version,globalPolicy.data.policy.version,
       userPolicy.data.policy.version,userPolicy.data.policy.effectiveAt,globalPolicy.data.policy.effectiveAt,
       globalPolicy.data.policy.id,userPolicy.data.policy.id,'PROBABILITY',null,null,'MENANG',9000,9000,
