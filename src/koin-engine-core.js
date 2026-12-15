@@ -1,9 +1,9 @@
 export const SYMBOLS = new Set(['XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURUSD.vxc','EURCAD.vxc','XAGUSD.vxc']);
-export const DURATIONS = new Set([15, 30, 45, 60, 300]);
-export const MIN_STAKE_MINOR = 10000; // 100.00 Koin
-export const MAX_STAKE_MINOR = 5000000; // 50,000.00 Koin
+export const DURATIONS = new Set([60]);
+export const MIN_STAKE_MINOR = 1; // 0.01 Koin, minimum unit from the final precision contract
+export const MAX_STAKE_MINOR = Number.MAX_SAFE_INTEGER; // technical integer limit; business maximum is unspecified
 export const MAX_SAFE_MINOR = Number.MAX_SAFE_INTEGER;
-export const FACTOR_MIN_BP = 8500;
+export const FACTOR_MIN_BP = 8900;
 export const FACTOR_MAX_BP = 9500;
 
 export function randomId() { return crypto.randomUUID(); }
@@ -152,7 +152,7 @@ export function buildKoinQuotaSlots(size, winrateBp) {
     const j = secureRandomInt(0, i);
     [slots[i], slots[j]] = [slots[j], slots[i]];
   }
-  return { slots, wins };
+  return { slots, wins, roundingRemainder: size * winrateBp - wins * 10000 };
 }
 export async function ensureQuotaBatch(env, policy) {
   const current = await env.DB.prepare(`SELECT b.*,
@@ -166,12 +166,12 @@ export async function ensureQuotaBatch(env, policy) {
     .bind(policy.scopeKey, policy.policyKey).first();
   const sequence = Number(latest?.n || 0) + 1;
   const batchId = randomId();
-  const { slots, wins } = buildKoinQuotaSlots(Number(policy.batchSize), Number(policy.effective));
+  const { slots, wins, roundingRemainder } = buildKoinQuotaSlots(Number(policy.batchSize), Number(policy.effective));
   try {
     await env.DB.prepare(`INSERT INTO koin_policy_batches
-      (id,scope_key,policy_key,sequence_no,batch_size,target_winrate_bp,target_wins,outcome_slots_json)
-      VALUES(?,?,?,?,?,?,?,?)`).bind(batchId, policy.scopeKey, policy.policyKey, sequence,
-      Number(policy.batchSize), Number(policy.effective), wins, JSON.stringify(slots)).run();
+      (id,scope_key,policy_key,sequence_no,batch_size,target_winrate_bp,target_wins,rounding_remainder,outcome_slots_json)
+      VALUES(?,?,?,?,?,?,?,?,?)`).bind(batchId, policy.scopeKey, policy.policyKey, sequence,
+      Number(policy.batchSize), Number(policy.effective), wins, roundingRemainder, JSON.stringify(slots)).run();
   } catch (error) {
     const raced = await env.DB.prepare(`SELECT b.*,
         (SELECT COUNT(*) FROM koin_rounds r WHERE r.batch_id=b.id) AS allocated
@@ -182,7 +182,7 @@ export async function ensureQuotaBatch(env, policy) {
   }
   return { id: batchId, scope_key: policy.scopeKey, policy_key: policy.policyKey,
     sequence_no: sequence, batch_size: Number(policy.batchSize), target_winrate_bp: Number(policy.effective),
-    target_wins: wins, outcome_slots_json: JSON.stringify(slots), allocated: 0 };
+    target_wins: wins, rounding_remainder: roundingRemainder, outcome_slots_json: JSON.stringify(slots), allocated: 0 };
 }
 export function publicRound(row) {
   if (!row) return null;
