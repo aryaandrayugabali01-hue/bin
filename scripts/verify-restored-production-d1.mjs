@@ -41,6 +41,8 @@ try {
 
   const globalPolicies = db.prepare("SELECT id,target_winrate_bp,is_enabled FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL ORDER BY version DESC").all();
   assert.ok(globalPolicies.length > 0, 'Global Winrate must exist after current migrations are applied');
+  const activeGlobal = db.prepare(`SELECT COUNT(*) AS count FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL AND is_enabled=1 AND effective_at<=strftime('%Y-%m-%dT%H:%M:%fZ','now') AND (expires_at IS NULL OR expires_at>strftime('%Y-%m-%dT%H:%M:%fZ','now'))`).get();
+  assert.ok(Number(activeGlobal.count) > 0, 'restored local D1 must have an effective enabled Global Winrate policy');
 
   const seededDefault = globalPolicies.find(row => row.id === 'global-winrate-default-50-20261215');
   if (seededDefault) {
