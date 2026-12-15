@@ -446,11 +446,8 @@ async function controlLogin(request, env, role) {
     const email = 'managed-admin-' + fingerprint.replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24) + '@internal.biner.invalid';
     managed = await env.DB.prepare("SELECT id,email,display_name,role,status,password_hash FROM users WHERE email=? AND role='admin' LIMIT 1").bind(email).first();
   }
-  const managedAccountFound = Boolean(managed);
-  if (role === 'admin' && credentials.length === 0 && !managedAccountFound) {
-    return fail('Akun Admin belum dikonfigurasi. Tambahkan pasangan ADMIN_USERNAME dan ADMIN_PASSWORD (atau ADMIN_USERNAME2 dan ADMIN_PASSWORD2) pada Cloudflare Worker Secrets.', 503, 'CONTROL_LOGIN_NOT_CONFIGURED');
-  }
-
+  // Do not disclose whether a managed Admin username exists when secret credentials are absent.
+  // Unknown/inactive identifiers receive the same generic failure and PBKDF2 work after rate-limit admission.
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
   const limiterKeys = [
     ('control-login:' + role + ':ip:' + ip).slice(0, 220),
@@ -462,9 +459,16 @@ async function controlLogin(request, env, role) {
 
   let matched = configuredMatch;
   let account = null;
-  if (!matched && managed && managed.status === 'ACTIVE' && await verifyPassword(password, managed.password_hash)) {
-    account = managed;
-    matched = true;
+  if (!matched && role === 'admin') {
+    if (managed && managed.status === 'ACTIVE') {
+      if (await verifyPassword(password, managed.password_hash)) {
+        account = managed;
+        matched = true;
+      }
+    } else {
+      // Keep unknown and inactive managed-account failures close to the PBKDF2 path.
+      await hashPassword(password);
+    }
   }
   if (!matched) return fail('Username atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
   // Reset only the identity bucket. Clearing the shared IP bucket lets a valid account bypass IP-wide throttling.
