@@ -404,3 +404,20 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 - Run 203 used only D1 SELECT statements: `rows_written=0`, `changed_db=false`. No production migration, policy seed, Koin provisioning, settlement, secret change or Worker deploy was made.
 
 **Next exact action:** close the remaining Gate 0 blockers and verify production backup/restore and Worker rollback before a controlled release of migration 0029 and the current main Worker.
+
+
+## 16. Backend acceptance recheck — 2026-12-15
+
+**Evidence:** `docs/gate0/evidence/run204-backend-acceptance-and-open-blockers-20261215.md` on `audit/gate0-v11`.  
+**Decision:** **GATE 0 NO-GO**.
+
+- Current main validation run #1241 passed, deploy skipped.
+- Owner security PR #89 validation #1235 passed 356/356; independent security review and merge remain open.
+- Member integration PR #96 exact-head validation #1245 passed; it remains draft/unmerged and browser acceptance is pending.
+- Koin backend exists in main and automated CI validates local D1, policy resolution, snapshots, idempotency, settlement and scheduled recovery. These do not yet constitute production transaction acceptance.
+- Production D1 is at 0028; 0029 Global 50% seed remains unapplied. There are no production Koin accounts, balances, rounds, ledger or policy rows; zero verified Member and zero Owner/owner_guard.
+- Production D1 backup/restore/undo and Worker traffic rollback remain unverified. GitHub main branch protection is disabled/no rulesets.
+- Product baseline discrepancy remains open: official package includes PROBABILITY + BATCH_QUOTA while main accepts PROBABILITY only. Explicit BOS amendment required. The 15 December multiplier decision 85–95% profit / 1.85x–1.95x total also needs an explicit package amendment record.
+- No production migration, policy seed, account credit, round, settlement, deployment, traffic shift or recovery operation was performed.
+
+**Next exact actions:** obtain an independent Owner security review and integrate PR #89 against exact current main; complete PR #96 browser acceptance; record explicit product amendments for BATCH_QUOTA and payout range; verify production restore/rollback and branch protection before any controlled production release.
