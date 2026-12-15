@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
-import { computeBatchQuota, formatKoin, parseKoinCents, secureRandomInt, toBasisPoints, validateRoundInput, MIN_ROUND_STAKE_CENTS, MAX_ROUND_STAKE_CENTS, MIN_PAYOUT_FACTOR_PERCENT, MAX_PAYOUT_FACTOR_PERCENT, randomPayoutFactorPercent, settleDueRounds } from '../src/koin-engine.js';
+import { computeBatchQuota, formatKoin, parseKoinCents, secureRandomInt, toBasisPoints, validateRoundInput, MIN_ROUND_STAKE_CENTS, MAX_ROUND_STAKE_CENTS, MIN_WIN_PROFIT_PERCENT, MAX_WIN_PROFIT_PERCENT, randomWinProfitPercent, settleDueRounds } from '../src/koin-engine.js';
 
 const migration = await readFile(new URL('../migrations/0023_koin_engine.sql', import.meta.url), 'utf8');
 const engine = await readFile(new URL('../src/koin-engine.js', import.meta.url), 'utf8');
@@ -96,11 +96,13 @@ test('Due-round settlement executes and persists the approved WIN factor and zer
   assert.equal(loss[5], 'round-KALAH');
 });
 
-test('Winning payout multiplier uses the approved inclusive 0.85–0.95 range', () => {
-  assert.equal(MIN_PAYOUT_FACTOR_PERCENT, 85);
-  assert.equal(MAX_PAYOUT_FACTOR_PERCENT, 95);
+test('Winning profit component is randomized so total return is 1.85x–1.95x inclusive', () => {
+  assert.equal(MIN_WIN_PROFIT_PERCENT, 85);
+  assert.equal(MAX_WIN_PROFIT_PERCENT, 95);
+  assert.equal(1 + MIN_WIN_PROFIT_PERCENT / 100, 1.85);
+  assert.equal(1 + MAX_WIN_PROFIT_PERCENT / 100, 1.95);
   for (let i = 0; i < 5000; i++) {
-    const factor = randomPayoutFactorPercent();
+    const factor = randomWinProfitPercent();
     assert.ok(Number.isInteger(factor));
     assert.ok(factor >= 85 && factor <= 95);
   }
