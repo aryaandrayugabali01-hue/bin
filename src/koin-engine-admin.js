@@ -22,6 +22,20 @@ export async function provisionKoin({ request, env, admin, body, json, fail }) {
   const ticket = await beginIdempotency(env,admin.id,'KOIN_ADMIN_PROVISION',request,payload,json,fail);
   if (ticket.error) return ticket.error;
   if (ticket.replay) return json({ ...ticket.replay, replayed:true });
+  const ledgerKey = 'admin-provision:' + ticket.key;
+  const priorLedger = await env.DB.prepare(`SELECT delta_available_minor,available_after_minor,reason,reference_id
+    FROM koin_ledger WHERE user_id=? AND idempotency_key=? AND event_type='ADMIN_PROVISION' LIMIT 1`)
+    .bind(userId,ledgerKey).first();
+  if (priorLedger) {
+    const recoveredResponse = { ok:true, provision:{ userId,
+      amount:formatKoinMinor(priorLedger.delta_available_minor), reason:priorLedger.reason,
+      availableAfter:formatKoinMinor(priorLedger.available_after_minor) } };
+    await env.DB.prepare(`UPDATE idempotency_requests SET status='COMPLETED',response_json=?,completed_at=?
+      WHERE user_id=? AND operation='KOIN_ADMIN_PROVISION' AND idempotency_key=? AND status='PROCESSING'`)
+      .bind(JSON.stringify(recoveredResponse),nowIso(),admin.id,ticket.key).run();
+    return json({ ...recoveredResponse, replayed:true, account:await memberAccount(env,userId) });
+  }
+  if (Number(before.available_minor) + amount > MAX_SAFE_MINOR) return fail('Saldo melewati batas presisi aman sistem.',400,'BALANCE_LIMIT');
   const afterAvailable = Number(before.available_minor) + amount;
   const responseBody = { ok:true, provision:{ userId, amount:formatKoinMinor(amount), reason, availableAfter:formatKoinMinor(afterAvailable) } };
   const eventId = randomId(), referenceId = randomId(), now = nowIso();
@@ -29,17 +43,19 @@ export async function provisionKoin({ request, env, admin, body, json, fail }) {
     const results = await env.DB.batch([
       env.DB.prepare(`UPDATE koin_accounts SET available_minor=available_minor+?,version=version+1,updated_at=?
         WHERE user_id=? AND available_minor=? AND reserved_minor=? AND EXISTS
-          (SELECT 1 FROM users WHERE id=? AND role='user' AND status='ACTIVE')`)
-        .bind(amount,now,userId,Number(before.available_minor),Number(before.reserved_minor),userId),
+          (SELECT 1 FROM users WHERE id=? AND role='user' AND status='ACTIVE')
+          AND NOT EXISTS(SELECT 1 FROM koin_ledger WHERE user_id=? AND idempotency_key=?)`)
+        .bind(amount,now,userId,Number(before.available_minor),Number(before.reserved_minor),userId,userId,ledgerKey),
       env.DB.prepare(`INSERT INTO koin_ledger
         (id,user_id,event_type,delta_available_minor,delta_reserved_minor,available_after_minor,reserved_after_minor,
          reference_type,reference_id,actor_user_id,idempotency_key,reason)
         SELECT ?,a.user_id,'ADMIN_PROVISION',?,0,a.available_minor,a.reserved_minor,
           'ADMIN_PROVISION',?,?,?,?
         FROM koin_accounts a WHERE a.user_id=? AND a.available_minor=? AND a.reserved_minor=?
+          AND changes()>0
           AND NOT EXISTS(SELECT 1 FROM koin_ledger WHERE user_id=a.user_id AND idempotency_key=?)`)
-        .bind(eventId,amount,referenceId,admin.id,'admin-provision:'+ticket.key,reason,userId,afterAvailable,
-          Number(before.reserved_minor),'admin-provision:'+ticket.key),
+        .bind(eventId,amount,referenceId,admin.id,ledgerKey,reason,userId,afterAvailable,
+          Number(before.reserved_minor),ledgerKey),
       env.DB.prepare(`INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json)
         SELECT ?,?,'KOIN_ADMIN_PROVISIONED','KOIN_ACCOUNT',?,?
         WHERE EXISTS(SELECT 1 FROM koin_ledger WHERE id=? AND event_type='ADMIN_PROVISION')`)
