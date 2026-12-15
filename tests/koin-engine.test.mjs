@@ -26,17 +26,17 @@ test('Koin formatting and MENANG calculation use integer minor units', () => {
   assert.equal(formatKoinMinor(1), '0.01');
   assert.equal(calculateKoinWinMinor(1000, 9000), 900);
   assert.equal(calculateKoinWinMinor(1000, 9500), 950);
-  assert.equal(calculateKoinWinMinor(1001, 8500), 851);
+  assert.equal(calculateKoinWinMinor(1001, 8900), 891);
 });
 
-test('payout multiplier range is the final 0.85 to 0.95 interval in 0.01 steps', async () => {
+test('payout multiplier range is the final 0.89 to 0.95 interval in 0.01 steps', async () => {
   const source = await readFile(new URL('../src/koin-engine-core.js', import.meta.url), 'utf8');
   const rounds = await readFile(new URL('../src/koin-engine-rounds.js', import.meta.url), 'utf8');
   const migration = await readFile(new URL('../migrations/0023_koin_game_engine.sql', import.meta.url), 'utf8');
-  assert.match(source, /FACTOR_MIN_BP\s*=\s*8500/);
+  assert.match(source, /FACTOR_MIN_BP\s*=\s*8900/);
   assert.match(source, /FACTOR_MAX_BP\s*=\s*9500/);
   assert.match(rounds, /secureRandomInt\(FACTOR_MIN_BP \/ 100,\s*FACTOR_MAX_BP \/ 100\)\s*\*\s*100/);
-  assert.match(migration, /planned_factor_bp INTEGER CHECK \(planned_factor_bp BETWEEN 8500 AND 9500 AND planned_factor_bp % 100 = 0\)/);
+  assert.match(migration, /planned_factor_bp INTEGER CHECK \(planned_factor_bp BETWEEN 8900 AND 9500 AND planned_factor_bp % 100 = 0\)/);
 });
 
 test('BATCH_QUOTA allocation uses isolated planned outcomes and correct integer target quota', () => {
@@ -46,6 +46,7 @@ test('BATCH_QUOTA allocation uses isolated planned outcomes and correct integer 
     assert.equal(batch.wins, expected);
     assert.equal(batch.slots.filter(value => value === 'MENANG').length, expected);
     assert.equal(batch.slots.filter(value => value === 'KALAH').length, size-expected);
+    assert.equal(batch.roundingRemainder, size * rate - expected * 10000);
   }
 });
 
@@ -58,7 +59,10 @@ test('public Koin config keeps cash execution disabled and Top Up outside the en
   });
   assert.equal(configured.engine, 'READY');
   assert.equal(configured.rounds.enabled, true);
-  assert.deepEqual(configured.payoutFactor, { minimum: '0.85', maximum: '0.95', step: '0.01' });
+  assert.deepEqual(configured.payoutFactor, { minimum: '0.89', maximum: '0.95', step: '0.01' });
+  assert.deepEqual(configured.rounds.durationsSeconds, [60]);
+  assert.equal(Object.hasOwn(configured,'minimumPerRound'), false);
+  assert.equal(Object.hasOwn(configured,'maximumPerRound'), false);
   const paused = getKoinPublicConfig({is_active:1,is_paused:1});
   assert.equal(paused.rounds.enabled, false);
   const absent = getKoinPublicConfig(null);
