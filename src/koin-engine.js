@@ -92,6 +92,7 @@ function publicRound(row) {
       snapshot
     },
     winProfitPercent: row.win_profit_percent == null ? null : Number(row.win_profit_percent),
+    payoutMultiplier: row.total_multiplier_bp == null ? null : Number(row.total_multiplier_bp) / 10000,
     totalMultiplier: row.total_multiplier_bp == null ? null : Number(row.total_multiplier_bp) / 10000,
     winAmount: formatKoin(row.win_amount_cents),
     totalPayout: formatKoin(row.total_payout_cents),
