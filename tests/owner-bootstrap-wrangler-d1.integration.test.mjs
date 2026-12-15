@@ -587,7 +587,7 @@ test('Owner control login atomically rate limits concurrent guesses by IP and us
     await mkdir(persistDir, { recursive: true });
     await writeFile(
       join(workspace, '.dev.vars'),
-      'OWNER_USERNAME=' + ownerUsername + '\\nOWNER_PASSWORD=' + ownerPassword + '\\n'
+      'OWNER_USERNAME=' + ownerUsername + '\nOWNER_PASSWORD=' + ownerPassword + '\n'
     );
 
     runWrangler([
