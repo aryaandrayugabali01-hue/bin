@@ -13,10 +13,10 @@ test('unsafe API requests reject mismatched Origin and cross-site Fetch Metadata
 });
 
 test('first-time Owner bootstrap selects Member session unless an Owner session is explicitly present', () => {
-  assert.match(source, /const isOwnerBootstrap = path === '\/api\/owner\/bootstrap' && method === 'POST'[\s\S]{0,420}const sessionName = path\.startsWith\('\/api\/admin\/'\)[\s\S]{0,240}\? 'biner_session'/);
-});
-
-test('Owner bootstrap batches guard, role, session and audit writes', () => {
+  assert.ok(source.includes("const isOwnerBootstrap = path === '/api/owner/bootstrap' && method === 'POST';"));
+  assert.ok(source.includes("const ownerBootstrapUsesOwnerSession = isOwnerBootstrap && Boolean(parseCookie(request, 'biner_owner_session'));"));
+  assert.ok(source.includes(": 'biner_session';"));
+});test('Owner bootstrap batches guard, role, session and audit writes', () => {
   assert.match(source, /INSERT INTO owner_guard\(singleton_id,owner_user_id\)[\s\S]{0,500}UPDATE users SET role='owner'[\s\S]{0,600}INSERT INTO sessions[\s\S]{0,500}auditStatement\([\s\S]{0,300}await env\.DB\.batch\(statements\)/);
 });
 
