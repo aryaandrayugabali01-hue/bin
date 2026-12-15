@@ -54,14 +54,14 @@ Settlement MENANG / KALAH menggunakan operasi batch D1, saldo reserved, ledger, 
 
 ## Policy Winrate: prioritas, versi, snapshot, dan audit
 
-Migration lanjutan: `0024_winrate_round_policy_snapshot.sql`.
+Migration lanjutan: `0024_winrate_round_policy_snapshot.sql` dan `0025_winrate_snapshot_consistency.sql`.
 
 - Resolver memilih versi Global terbaru berdasarkan nomor versi dari versi yang `effective_at <= waktu server`. Versi jadwal yang lebih lama tidak hidup kembali setelah versi yang lebih baru dibuat.
 - Global `PAUSED` atau `INACTIVE` menolak semua ronde baru. Per User hanya berlaku untuk akun target, dan hanya bila versi Per User terbaru yang efektif berstatus aktif.
 - Per User mengganti target winrate saja. Mode distribusi, ukuran batch, dan identitas batch tetap berasal dari Global. Batch allocator tetap terisolasi per akun.
 - Setiap ronde menyimpan `policy_scope`, `effective_winrate_bp`, versi terpilih, `policy_effective_at`, `global_policy_effective_at`, `global_policy_id`, `user_policy_id`, mode distribusi, dan slot/batch. Data tersebut ditulis bersama INSERT ronde, reservasi saldo, ledger dan audit melalui satu `DB.batch`.
 - SQL INSERT memverifikasi ulang bahwa versi Global masih terbaru dan aktif/tidak pause serta bahwa versi Per User yang dipilih masih terbaru untuk akun pemilik. Jika policy berubah atau Global dijeda sebelum transaksi diterima, pembukaan ronde ditolak dan klien harus mengulang konfirmasi.
-- Trigger database mewajibkan identitas snapshot yang valid dan memperluas trigger immutable terms ronde untuk melindungi field snapshot.
+- Trigger database mewajibkan identitas snapshot yang valid, efektif pada waktu mulai ronde, memakai versi Global terbaru yang aktif/tidak pause, dan cocok dengan winrate efektif serta mode distribusi. Per User harus merupakan override aktif terbaru untuk Member yang sama; snapshot Global ditolak bila override aktif terbaru tersedia. Trigger immutable terms melindungi semua field snapshot.
 - Audit policy di `audit_logs` merekam event create/update/activate/deactivate/pause/resume/scheduled, actor/role, scope dan target, data sebelum/sesudah, alasan, request ID serta waktu. Panel Admin menampilkan event audit yang tersimpan, bukan status yang disimpulkan.
 - Winrate merupakan parameter distribusi hasil simulasi, bukan klaim winrate aktual maupun jaminan.
 
@@ -69,4 +69,4 @@ API `GET /api/admin/koin/policies` mengembalikan versi policy, policy Global yan
 
 ## Gerbang rilis
 
-Perubahan ini belum diaktifkan di produksi. Sebelum merge/deploy, jalankan CI penuh, migration terhadap D1 lokal dari baseline migration sebenarnya, backup D1 produksi, restore ke database terisolasi, pemeriksaan foreign key dan checksum, verifikasi rollback, lalu smoke test autentikasi/public/member/Admin. Setelah itu migration remote dan Worker deployment dijalankan sebagai langkah terpisah dengan persetujuan rilis.
+Perubahan ini belum diaktifkan di produksi. Sebelum merge/deploy, jalankan CI penuh, migration 0023–0025 terhadap D1 lokal dari baseline migration sebenarnya, backup D1 produksi, restore ke database terisolasi, pemeriksaan foreign key dan checksum, verifikasi rollback, lalu smoke test autentikasi/public/member/Admin. Setelah itu migration remote dan Worker deployment dijalankan sebagai langkah terpisah dengan persetujuan rilis.
