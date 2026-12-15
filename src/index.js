@@ -673,18 +673,27 @@ async function routeApi(request, env, ctx) {
     const phone = normalizePhone(body.phone || (email ? '' : identifier));
     const password = String(body.password || '');
     const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
-    const limiterKey = (ip + ':' + (email || phone)).slice(0, 220);
-    if (await authBlocked(env, limiterKey)) return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
+    // Admit IP and account-identifier scopes atomically before password verification.
+    // The former read-then-increment path allowed concurrent guesses to race past the limit.
+    const limiterKeys = [
+      ('member-login:ip:' + ip).slice(0, 220),
+      ('member-login:identifier:' + (email || phone || ('invalid:' + ip))).slice(0, 220)
+    ];
+    if (!(await admitDualRateLimitAttempt(env, limiterKeys))) {
+      return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
+    }
     const user = email
       ? await env.DB.prepare('SELECT id,email,phone,display_name,password_hash,role,status FROM users WHERE lower(email)=? LIMIT 1').bind(email).first()
       : phone
         ? await env.DB.prepare('SELECT id,email,phone,display_name,password_hash,role,status FROM users WHERE phone=? LIMIT 1').bind(phone).first()
         : null;
     const verified = Boolean(user && await verifyPassword(password, user.password_hash));
-    await rateLimitAuth(env, limiterKey, verified);
     if (!verified || !user || user.status !== 'ACTIVE') return fail('Email/nomor WhatsApp atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
     const token = await sessionForUser(env, user.id);
     await audit(env, user, 'USER_LOGIN', 'USER', user.id, {}, request);
+    for (const limiterKey of limiterKeys) {
+      await env.DB.prepare('DELETE FROM auth_attempts WHERE key=?').bind(limiterKey).run();
+    }
     const publicEmail = user.email && !String(user.email).endsWith('@internal.biner.invalid') ? user.email : (user.phone || phone);
     return json({ ok: true, user: { id: user.id, phone: user.phone, email: publicEmail, display_name: user.display_name, role: user.role, status: user.status } }, 200, { 'Set-Cookie': sessionCookie(token) });
   }
