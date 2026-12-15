@@ -373,3 +373,26 @@ test('Admin invitation API is locked to the two-code whitelist and cannot issue 
   const forbidden = await app.fetch(request('/api/admin/invites', {}, { Cookie:ownerCookieAsAdmin }), env, {});
   assert.equal(forbidden.status, 403);
 });
+
+
+test('successful Member login clears only the identifier bucket and preserves the shared IP failure counter', async () => {
+  const DB = new FakeD1();
+  const env = { DB };
+  const registration = await app.fetch(request('/api/auth/register', {
+    phone:'081234567890', password:'BinerTest!2026'
+  }), env, {});
+  assert.equal(registration.status, 201);
+
+  const now = Math.floor(Date.now() / 1000);
+  const ipKey = 'member-login:ip:203.0.113.10';
+  const identifierKey = 'member-login:identifier:081234567890';
+  DB.authAttempts.set(ipKey, { attempts:3, window_started_at:now - 30, blocked_until:0 });
+  DB.authAttempts.set(identifierKey, { attempts:3, window_started_at:now - 30, blocked_until:0 });
+
+  const login = await app.fetch(request('/api/auth/login', {
+    phone:'081234567890', password:'BinerTest!2026'
+  }), env, {});
+  assert.equal(login.status, 200);
+  assert.equal(DB.authAttempts.get(ipKey)?.attempts, 4, 'successful login must not erase failures shared by this IP');
+  assert.equal(DB.authAttempts.has(identifierKey), false, 'successful login may clear only this identifier bucket');
+});
