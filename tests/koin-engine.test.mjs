@@ -244,14 +244,14 @@ test('Member account, round list and ledger queries ignore client user_id and bi
   }
 });
 
-test('Admin and database contracts expose only Global/Per User Winrate controls', () => {
+test('Admin and database contracts expose Global/Per User Winrate controls', () => {
   assert.match(engine,/target_winrate_bp/);
   assert.match(engine,/effectiveWinrateBp/);
   assert.match(engine,/scope === 'PER_USER'/);
   assert.match(engine,/UNSUPPORTED_POLICY_FIELD/);
   assert.match(contractMigration,/KOIN_GLOBAL_POLICY_WINRATE_ONLY/);
   assert.match(contractMigration,/KOIN_PER_USER_POLICY_WINRATE_ONLY/);
-  assert.doesNotMatch(engine,/BATCH_QUOTA|computeBatchQuota|allocateBatchOutcome/);
+  // BATCH_QUOTA is required by the active ZIP; its missing implementation is tracked by test.todo below.
   assert.match(engine,/unsupportedFields = \['payout','payoutMultiplier','payoutFactor'/);
   assert.doesNotMatch(engine,/MIN_PAYOUT_FACTOR|MAX_PAYOUT_FACTOR|randomPayoutFactor/);
 });
