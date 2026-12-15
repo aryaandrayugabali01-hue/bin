@@ -13,7 +13,7 @@ function controlLoginSource() {
   return worker.slice(start, end);
 }
 
-async function invokeControlLogin({ role = 'admin', env = {}, body, managed = null, passwordValid = false }) {
+async function invokeControlLogin({ role = 'admin', env = {}, body, managed = null, passwordValid = false, admissionAllowed = true }) {
   const admissionCalls = [];
   const cleanupCalls = [];
   const dummyHashCalls = [];
@@ -23,7 +23,13 @@ async function invokeControlLogin({ role = 'admin', env = {}, body, managed = nu
       ...env,
       DB: {
         prepare(sql) {
-          return { bind(...values) { return { sql, values, first: async () => managed }; } };
+          return { bind(...values) { return { sql, values, first: async () => {
+            if (sql.includes("FROM users WHERE email=? AND role='admin' LIMIT 1")) {
+              callOrder.push('managed-account-lookup');
+              return managed;
+            }
+            return null;
+          } }; } };
         },
         async batch(statements) {
           cleanupCalls.push(statements[0]?.values?.[0]);
@@ -38,7 +44,7 @@ async function invokeControlLogin({ role = 'admin', env = {}, body, managed = nu
     digest: async () => 'managed-admin-fingerprint',
     hashPassword: async () => { dummyHashCalls.push(true); callOrder.push('dummy-pbkdf2'); return 'dummy-hash'; },
     verifyPassword: async () => { callOrder.push('password-verify'); return passwordValid; },
-    admitDualRateLimitAttempt: async (_env, keys) => { admissionCalls.push(keys); callOrder.push('rate-limit-admission'); return true; },
+    admitDualRateLimitAttempt: async (_env, keys) => { admissionCalls.push(keys); callOrder.push('rate-limit-admission'); return admissionAllowed; },
     ensureControlUser: async (_env, _role, username) => ({
       id: 'control-1', email: username, display_name: username, role, status: 'ACTIVE'
     }),
@@ -67,7 +73,7 @@ test('unknown managed Admin usernames receive a throttled generic failure when s
   assert.deepEqual(admissionCalls.map(keys => Array.from(keys)), [['control-login:admin:ip:198.51.100.10', 'control-login:admin:user:unknown-admin']]);
   assert.deepEqual(cleanupCalls, []);
   assert.equal(dummyHashCalls.length, 1);
-  assert.deepEqual(callOrder, ['rate-limit-admission', 'dummy-pbkdf2']);
+  assert.deepEqual(callOrder, ['rate-limit-admission', 'managed-account-lookup', 'dummy-pbkdf2']);
 });
 
 test('known managed Admin with a wrong password receives the same generic failure', async () => {
@@ -87,7 +93,7 @@ test('known managed Admin with a wrong password receives the same generic failur
   assert.equal(result.status, 401);
   assert.equal(result.code, 'INVALID_CREDENTIALS');
   assert.equal(result.message, 'Username atau password tidak sesuai.');
-  assert.deepEqual(callOrder, ['rate-limit-admission', 'password-verify']);
+  assert.deepEqual(callOrder, ['rate-limit-admission', 'managed-account-lookup', 'password-verify']);
 });
 
 test('configured Admin credentials with a wrong password are rejected after dual-scope rate-limit admission', async () => {
@@ -100,6 +106,19 @@ test('configured Admin credentials with a wrong password are rejected after dual
   assert.equal(result.code, 'INVALID_CREDENTIALS');
   assert.deepEqual(admissionCalls.map(keys => Array.from(keys)), [['control-login:admin:ip:198.51.100.10', 'control-login:admin:user:bineradmin']]);
   assert.deepEqual(cleanupCalls, []);
+});
+
+test('a blocked control login stops before managed-account lookup and PBKDF2', async () => {
+  const { result, admissionCalls, dummyHashCalls, callOrder } = await invokeControlLogin({
+    body: { username: 'unknown-admin', password: 'anything' },
+    admissionAllowed: false
+  });
+  assert.equal(result.kind, 'fail');
+  assert.equal(result.status, 429);
+  assert.equal(result.code, 'RATE_LIMITED');
+  assert.equal(admissionCalls.length, 1);
+  assert.deepEqual(callOrder, ['rate-limit-admission']);
+  assert.equal(dummyHashCalls.length, 0);
 });
 
 test('an active managed Admin login clears only its identity bucket and preserves the shared IP bucket', async () => {
