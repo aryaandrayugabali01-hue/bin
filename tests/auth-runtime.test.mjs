@@ -617,7 +617,8 @@ test('Owner bootstrap rejects malformed configured keys before counting attempts
   }, { Cookie:memberCookie }), env, {});
   assert.equal(response.status, 503);
   assert.equal((await response.json()).error.code, 'BOOTSTRAP_KEY_CONFIGURATION_INVALID');
-  assert.equal(DB.authAttempts.size, 0);
+  assert.equal(DB.authAttempts.get('register:203.0.113.10')?.attempts, 1, 'successful registration keeps its IP budget entry');
+  assert.equal(DB.authAttempts.get('owner-bootstrap:ip:203.0.113.10'), undefined);
   assert.equal(DB.users[0].role, 'user');
   assert.equal(DB.ownerGuard, null);
 });

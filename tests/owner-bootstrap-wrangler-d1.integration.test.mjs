@@ -814,7 +814,7 @@ test('Member registration atomically rate limits concurrent attempts by IP', {
       persistDir,
       'SELECT COUNT(*) AS count FROM auth_attempts WHERE key=' + sqlLiteral('register:' + successIp)
     )[0];
-    assert.equal(Number(successLimiter.count), 0, 'successful registration must preserve the existing limiter-clear behavior');
+    assert.equal(Number(successLimiter.count), 1, 'successful registration must retain the per-IP rate-limit counter');
 
     const successfulState = queryRows(
       workspace,
