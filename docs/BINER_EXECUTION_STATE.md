@@ -372,7 +372,7 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 
 **Admin interaction:** Global and Per User Winrate are adjusted only through 0.00%–100.00% sliders with 0.01% steps. The displayed percentage follows the thumb while moving; the existing authenticated policy endpoints save automatically when the slider is released. A Per User slider is available only for active, verified Members. An active, effective override applies only to its selected Member; all other Members inherit Global.
 
-**Changed paths:** src/ui.js, migrations/0029_seed_global_winrate_50.sql, tests/admin-navigation.test.mjs, tests/koin-engine.test.mjs, README.md, docs/KOIN_WINRATE_MULTIPLIER_RULES.md, docs/KOIN_WINRATE_MULTIPLIER_CONTRACT.md, docs/KOIN_GLOBAL_WINRATE_DEFAULT_2026-12-15.md.
+**Changed paths:** src/ui.js, migrations/0029_seed_global_winrate_50.sql, tests/admin-winrate-slider.test.mjs, README.md, docs/KOIN_WINRATE_MULTIPLIER_RULES.md, docs/KOIN_WINRATE_MULTIPLIER_CONTRACT.md, docs/KOIN_GLOBAL_WINRATE_DEFAULT_2026-12-15.md.
 
 **Migration behavior:** Migration 0029 creates Global version 1 at 5000 basis points only when no Global policy exists. It records a POLICY_ENABLED audit event and does not replace an existing Global policy. If no active Admin/Owner identity exists at migration time, the migration creates no actor or policy; runtime remains fail-closed until the authorized identity and policy are present.
 
