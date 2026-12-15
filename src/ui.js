@@ -3759,6 +3759,20 @@ body.user-portal-active .biner-koin-result-row{display:flex;align-items:center;j
 body.user-portal-active .biner-koin-result-row span{color:#9bb6c2;font-size:11px}
 body.user-portal-active .biner-koin-result-row b{max-width:58%;overflow-wrap:anywhere;color:#f1f7fa;font-size:12px;font-weight:850;text-align:right;font-variant-numeric:tabular-nums}
 body.user-portal-active .biner-koin-result-card button{min-height:43px;margin:16px 0 -1px;padding:10px;border:0;border-radius:999px;background:#00bfd0;color:#00202a;font-size:12px;font-weight:950}
+
+.biner-koin-round-list,.biner-koin-ledger-list,.biner-log-v11-list{display:grid;gap:10px;margin-top:12px}
+.biner-koin-round-list>.biner-koin-panel,.biner-koin-ledger-list>.biner-koin-panel{margin:0;padding:14px}
+.biner-koin-round-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid rgba(130,164,197,.14)}
+.biner-koin-round-meta small{color:var(--muted);font-size:11px}
+.biner-log-v11-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:13px 14px;border:1px solid rgba(130,164,197,.18);border-radius:14px;background:rgba(9,24,42,.72);color:var(--text);text-align:left}
+.biner-log-v11-row>span{display:flex;flex-direction:column;gap:5px;min-width:0}
+.biner-log-v11-row>span:last-child{text-align:right}
+.biner-log-v11-row small{color:var(--muted);font-size:10px}
+.biner-log-v11-row strong{font-size:12px}
+.biner-log-v11-row .is-win{color:#20d69f}
+.biner-log-v11-row .is-loss{color:#ef737b}
+.biner-log-v11-row:active{transform:translateY(1px)}
+@media(max-width:360px){.biner-log-v11-row{padding:11px;gap:7px}.biner-koin-round-meta{align-items:flex-start;flex-direction:column}}
 </style></head>
 <body>
 <div id="nx-boot-splash" class="nx-boot-splash" role="status" aria-label="Memuat Biner">
