@@ -127,6 +127,9 @@ class FakeD1 {
       const owner = this.users.find(row=>row.id===ownerId&&row.role==='owner'&&row.status==='ACTIVE');
       const changes = !this.ownerGuard.length && owner && this.users.filter(row=>row.role==='owner').length===1;
       if(changes)this.ownerGuard.push({singleton_id:singletonId,owner_user_id:ownerId});
+      } else if (sql.startsWith('DELETE FROM auth_attempts WHERE key=?')) {
+        this.authAttempts.delete(args[0]);
+        lastChanges = 1;
       return {meta:{changes:changes?1:0}};
     }
     if (sql.includes('INSERT INTO sessions')) {
