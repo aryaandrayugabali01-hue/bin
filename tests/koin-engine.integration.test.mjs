@@ -70,7 +70,7 @@ async function provision(env, admin, userId, amount, key) {
     userId,amount,reason:'QA provisioning fixture'
   },key);
 }
-async function createRound(env,user,stake,key,symbol='XAUUSD.vxc') {
+async function createRound(env,user,stake,key,symbol='BTC/USDT') {
   return call(env,user,'/api/koin/rounds','POST',{
     symbol,direction:'NAIK',stake,durationSeconds:60
   },key);
@@ -322,7 +322,7 @@ test('D1 rejects stale, paused, and mismatched policy snapshots even when round 
 
   function insertSnapshot(label,globalPolicy,userPolicy,winrateBp) {
     return insert.run(
-      randomUuid(),userId,'XAUUSD.vxc','NAIK',10000,60,'ACTIVE',startsAt,endsAt,
+      randomUuid(),userId,'BTC/USDT','NAIK',10000,60,'ACTIVE',startsAt,endsAt,
       'PER_USER',winrateBp,userPolicy.data.policy.version,globalPolicy.data.policy.version,
       userPolicy.data.policy.version,userPolicy.data.policy.effectiveAt,globalPolicy.data.policy.effectiveAt,
       globalPolicy.data.policy.id,userPolicy.data.policy.id,'PROBABILITY',null,null,'MENANG',9000,9000,
