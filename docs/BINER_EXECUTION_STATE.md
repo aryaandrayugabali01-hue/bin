@@ -421,3 +421,20 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 - No production migration, policy seed, account credit, round, settlement, deployment, traffic shift or recovery operation was performed.
 
 **Next exact actions:** obtain an independent Owner security review and integrate PR #89 against exact current main; complete PR #96 browser acceptance; record explicit product amendments for BATCH_QUOTA and payout range; verify production restore/rollback and branch protection before any controlled production release.
+
+
+## 17. Run 206 — Member Koin integration and backend acceptance — 2026-12-15
+
+**Evidence:** `docs/gate0/evidence/run206-member-koin-probability-backend-acceptance-20261215.md` on `audit/gate0-v11`.  
+**Decision:** **GATE 0 NO-GO**.
+
+- PR #99 merged Member Koin API/UI integration and canonical symbol support; exact CI #1286 passed 344/344; main CI #1287 passed.
+- PR #101 merged refreshed production snapshot restore workflow; main CI #1292 passed 347/347 through migration 0030. Fresh snapshot workflow has not yet been manually dispatched.
+- BOS decision removed BATCH_QUOTA from BINER v1.1; only PROBABILITY is active. Product docs and regressions updated.
+- SQLite D1 integration accepts full migration/trigger behavior including provisioning, reservation, idempotency, retry, concurrency, settlement, ledger reconciliation and historical .vxc round preservation through migration 0030.
+- Owner security PR #102 current-main CI #1291 was in progress and no independent security review was present at this capture.
+- Production D1 remains at migration 0028; 0029/0030 unapplied. Verified Members 0; Owner/guard 0; Koin accounts/rounds/ledger/policy/audit all zero. SELECT-only recheck: rows_written=0, changed_db=false.
+- Worker remains the previous version at 100%. No production deployment, traffic shift, seed, provisioning or settlement.
+- Open: independent Owner security review; Owner and verified Member setup; production policy/migration acceptance; manual snapshot restore run; production D1 restore/undo; Worker rollback; branch protection; public/auth browser and live Market Reference acceptance.
+
+**Next exact action:** finish PR #102 exact-head tests and independent security review; then run the manual snapshot workflow against the current production snapshot into local D1, and gather the remaining production/browser/recovery evidence before any controlled release.
