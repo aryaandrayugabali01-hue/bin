@@ -4649,7 +4649,7 @@ async function adminView(){
   }).join('')||'<tr><td colspan="3" class="empty">Belum ada catatan audit.</td></tr>';
   const active=['dashboard','users','winrate','audit-log'].includes(state.adminTab)?state.adminTab:'dashboard';
   state.adminTab=active;
-  const nav=[['dashboard','⌂','Ringkasan'],['users','♙','Anggota & Koin'],['winrate','％','Winrate'],['audit-log','▤','Audit']];
+  const nav=[['dashboard','⌂','Ringkasan'],['users','♙','Anggota'],['winrate','％','Winrate'],['audit-log','▤','Audit']];
   const navigation='<nav class="nx-admin-bottom" aria-label="Navigasi Admin">'+nav.map(function(item){return '<button type="button" data-admin-tab="'+item[0]+'" class="'+(active===item[0]?'active':'')+'"><b>'+item[1]+'</b>'+item[2]+'</button>';}).join('')+'</nav>';
   const panel=function(name,content){return '<section class="card span12" data-admin-panel="'+name+'"'+(active===name?'':' style="display:none"')+'>'+content+'</section>';};
   const winrateControl='<div class="biner-admin-koin-notice"><b>Pengaturan Admin hanya Winrate.</b><span>Winrate Global menjadi dasar. Winrate Per User menggantikan nilai Global hanya untuk anggota yang memiliki override aktif.</span></div>'+
