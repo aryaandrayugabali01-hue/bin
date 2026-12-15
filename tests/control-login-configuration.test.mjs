@@ -14,28 +14,28 @@ function controlLoginSource() {
 }
 
 async function invokeControlLogin({ role = 'admin', env = {}, body, managed = null, passwordValid = false }) {
-  const rateLimitCalls = [];
+  const admissionCalls = [];
+  const cleanupCalls = [];
   const context = {
     env: {
       ...env,
       DB: {
         prepare() {
-          return {
-            bind() {
-              return { first: async () => managed };
-            }
-          };
+          return { bind() { return { first: async () => managed }; } };
+        },
+        async batch(statements) {
+          cleanupCalls.push(statements.length);
+          return statements.map(() => ({ meta: { changes: 1 } }));
         }
       }
     },
     request: { headers: { get: () => '198.51.100.10' } },
     role,
-    authBlocked: async () => false,
     readJson: async () => body,
     constantTimeEqual: (left, right) => left === right,
     digest: async () => 'managed-admin-fingerprint',
     verifyPassword: async () => passwordValid,
-    rateLimitAuth: async (_env, _key, success) => rateLimitCalls.push(success),
+    admitDualRateLimitAttempt: async (_env, keys) => { admissionCalls.push(keys); return true; },
     ensureControlUser: async (_env, _role, username) => ({
       id: 'control-1', email: username, display_name: username, role, status: 'ACTIVE'
     }),
@@ -49,11 +49,11 @@ async function invokeControlLogin({ role = 'admin', env = {}, body, managed = nu
     controlLoginSource() + '\ncontrolLogin(request, env, role);',
     context
   );
-  return { result, rateLimitCalls };
+  return { result, admissionCalls, cleanupCalls };
 }
 
 test('missing Admin credentials return a configuration error without consuming login attempts', async () => {
-  const { result, rateLimitCalls } = await invokeControlLogin({
+  const { result, admissionCalls, cleanupCalls } = await invokeControlLogin({
     env: { ADMIN_USERNAME: 'bineradmin' },
     body: { username: 'bineradmin', password: 'anything' }
   });
@@ -61,10 +61,11 @@ test('missing Admin credentials return a configuration error without consuming l
   assert.equal(result.status, 503);
   assert.equal(result.code, 'CONTROL_LOGIN_NOT_CONFIGURED');
   assert.match(result.message, /ADMIN_PASSWORD/);
-  assert.deepEqual(rateLimitCalls, []);
+  assert.deepEqual(admissionCalls, []);
+  assert.deepEqual(cleanupCalls, []);
 });
 
-test('configured Admin credentials with a wrong password remain an authentication failure', async () => {
+test('configured Admin credentials with a wrong password are rejected after dual-scope rate-limit admission', async () => {
   const { result, rateLimitCalls } = await invokeControlLogin({
     env: { ADMIN_USERNAME: 'bineradmin', ADMIN_PASSWORD: 'correct-secret' },
     body: { username: 'bineradmin', password: 'wrong-secret' }
@@ -72,10 +73,11 @@ test('configured Admin credentials with a wrong password remain an authenticatio
   assert.equal(result.kind, 'fail');
   assert.equal(result.status, 401);
   assert.equal(result.code, 'INVALID_CREDENTIALS');
-  assert.deepEqual(rateLimitCalls, [false]);
+  assert.deepEqual(admissionCalls, [['control-login:admin:ip:198.51.100.10', 'control-login:admin:user:bineradmin']]);
+  assert.deepEqual(cleanupCalls, []);
 });
 
-test('an active managed Admin can still log in without bootstrap secrets', async () => {
+test('an active managed Admin login clears both admitted rate-limit keys', async () => {
   const { result, rateLimitCalls } = await invokeControlLogin({
     body: { username: 'opsadmin', password: 'managed-password' },
     managed: {
@@ -92,7 +94,8 @@ test('an active managed Admin can still log in without bootstrap secrets', async
   assert.equal(result.status, 200);
   assert.equal(result.payload.authenticated, true);
   assert.equal(result.payload.user.role, 'admin');
-  assert.deepEqual(rateLimitCalls, [true]);
+  assert.deepEqual(admissionCalls, [['control-login:admin:ip:198.51.100.10', 'control-login:admin:user:opsadmin']]);
+  assert.deepEqual(cleanupCalls, [2]);
 });
 
 test('the control login notice announces configuration errors accessibly', () => {
