@@ -4,6 +4,7 @@ import { getLiveMarketSnapshot } from './market-data.js';
 import { STATIC_ASSETS_CORE } from './static-assets-core.js';
 import { STATIC_ASSETS_EXTRA } from './static-assets-extra.js';
 import { STATIC_ASSETS_BRAND } from './static-assets-brand.js';
+import { handleKoinRequest } from './koin-engine.js';
 
 const INVITE_CODE_WHITELIST = Object.freeze(['ibiner', 'binerlive']);
 const SESSION_SECONDS = 60 * 60 * 24 * 7;
@@ -460,11 +461,26 @@ async function routeApi(request, env, ctx) {
   if(paused&&!path.startsWith('/api/owner/'))return fail('Seluruh aplikasi sedang dijeda oleh Owner.',503,'SYSTEM_PAUSED');
 
   if (path === '/api/health' && method === 'GET') {
-    const row = await env.DB.prepare('SELECT 1 AS ok').first();
-    return json({ ok: true, service: 'BINER', database: row?.ok === 1, mode: 'KOIN_PREVIEW', realExecution: false, legacyFeatures: 'DISABLED', koinEngine: 'NOT_CONFIGURED', adminWinrate: 'NOT_CONFIGURED' });
+    const row = await env.DB.prepare(`SELECT 1 AS ok,
+      (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('koin_accounts','koin_admin_operations','koin_ledger','koin_policy_versions','koin_policy_control','koin_policy_audit','koin_policy_batches','koin_rounds')) AS koin_table_count,
+      (SELECT COUNT(*) FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL AND is_enabled=1
+        AND effective_at<=strftime('%Y-%m-%dT%H:%M:%fZ','now')
+        AND (expires_at IS NULL OR expires_at>strftime('%Y-%m-%dT%H:%M:%fZ','now'))) AS active_global_policy
+      FROM system_control WHERE singleton_id=1`).first();
+    const koinReady = Number(row?.koin_table_count || 0) === 8;
+    const policyReady = koinReady && Number(row?.active_global_policy || 0) > 0;
+    return json({ ok: true, service: 'BINER', database: row?.ok === 1 || row?.is_paused !== undefined, mode: policyReady ? 'KOIN_BACKEND' : 'KOIN_PREVIEW', realExecution: false, legacyFeatures: 'DISABLED', koinEngine: koinReady ? 'READY' : 'NOT_CONFIGURED', adminWinrate: policyReady ? 'CONFIGURED' : 'NOT_CONFIGURED' });
   }
   if (path === '/api/config' && method === 'GET') {
-    return json({ ok: true, brand: 'BINER', app: 'BINER Member v1.1', mode: 'KOIN_PREVIEW', legacyFeatures: 'DISABLED', realExecution: false, koin: { engine: 'NOT_CONFIGURED', initialProvisioning: 0, provisioning: 'ADMIN_MANUAL', minimumPerRound: 100, maximumPerRound: 50000, precision: 2 }, rounds: { enabled: false, durationsSeconds: [15, 30, 45, 60, 300] }, adminWinrate: { global: 'NOT_CONFIGURED', perUser: 'NOT_CONFIGURED' } });
+    const row = await env.DB.prepare(`SELECT
+      (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('koin_accounts','koin_admin_operations','koin_ledger','koin_policy_versions','koin_policy_control','koin_policy_audit','koin_policy_batches','koin_rounds')) AS koin_table_count,
+      (SELECT COUNT(*) FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL AND is_enabled=1
+        AND effective_at<=strftime('%Y-%m-%dT%H:%M:%fZ','now')
+        AND (expires_at IS NULL OR expires_at>strftime('%Y-%m-%dT%H:%M:%fZ','now'))) AS active_global_policy
+      FROM system_control WHERE singleton_id=1`).first();
+    const koinReady = Number(row?.koin_table_count || 0) === 8;
+    const policyReady = koinReady && Number(row?.active_global_policy || 0) > 0;
+    return json({ ok: true, brand: 'BINER', app: 'BINER Member v1.1', mode: policyReady ? 'KOIN_BACKEND' : 'KOIN_PREVIEW', legacyFeatures: 'DISABLED', realExecution: false, koin: { engine: koinReady ? 'READY' : 'NOT_CONFIGURED', initialProvisioning: 0, provisioning: 'ADMIN_MANUAL', minimumPerRound: 100, maximumPerRound: 50000, closedLoop: true, topUp: 'DISABLED', precision: 2 }, rounds: { enabled: policyReady, durationsSeconds: [15, 30, 45, 60, 300] }, adminWinrate: { global: policyReady ? 'CONFIGURED' : 'NOT_CONFIGURED', perUser: koinReady ? 'AVAILABLE' : 'NOT_CONFIGURED' } });
   }
   if (path === '/api/market' && method === 'GET') {
     try {
@@ -576,6 +592,8 @@ if (path === '/api/auth/logout' && method === 'POST') {
 
   const sessionName = path.startsWith('/api/admin/') ? 'biner_admin_session' : path.startsWith('/api/owner/') ? 'biner_owner_session' : 'biner_session';
   const user = await requireUser(request, env, sessionName);
+  const koinResponse = await handleKoinRequest(request, env, user);
+  if (koinResponse) return koinResponse;
 
 
   if (path === '/api/profile' && method === 'PATCH') {
