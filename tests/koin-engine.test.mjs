@@ -109,6 +109,7 @@ test('Winning total multiplier is uniformly selected from inclusive 1.85x–1.95
     assert.ok(Number.isInteger(multiplier));
     assert.ok(multiplier >= 185 && multiplier <= 195);
   }
+  assert.match(payoutRangeMigration, /payout_factor_bp INTEGER[\s\S]*?BETWEEN 85 AND 95/);
   assert.match(payoutContractMigration, /payout_multiplier_pct INTEGER[\s\S]*?BETWEEN 185 AND 195/);
   assert.match(payoutContractMigration, /CASE WHEN payout_factor_bp IS NULL THEN NULL ELSE payout_factor_bp \+ 100 END/);
   assert.match(payoutContractMigration, /payout_multiplier_pct - 100/);
@@ -182,6 +183,9 @@ test('Koin backend exposes authenticated Member and Admin route handlers', () =>
   assert.match(engine,/api\/koin\//);
   assert.match(engine,/KOIN_POLICY_PAUSED/);
   assert.match(engine,/KOIN_POLICY_NOT_CONFIGURED/);
+  assert.match(engine,/api\\/admin\\/koin\\/accounts/);
+  assert.match(engine,/ADMIN_WINRATE_ONLY/);
+  assert.doesNotMatch(engine,/BATCH_QUOTA|payout_factor_bp|payoutFactor:/);
 });
 
 test('Obsolete legacy trading position contracts are removed and Koin rounds remain separate', () => {
