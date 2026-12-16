@@ -1020,3 +1020,11 @@ Migration 0030's table CHECK admits PROBABILITY/BATCH_QUOTA, but its `koin_round
 - Source currently enforces 100–100,000 Koin stake limits; active ZIP does not specify hard min/max. Batch size bounds/remainder formula, initial GLOBAL rate and payout RNG distribution/seed remain BELUM DIKETAHUI. Migration 0029's 50% default is not authoritative.
 - All production inspection was SELECT-only; rows_written=0 and changed_db=false. No source, test, migration, Worker or D1 change was made.
 - Evidence: [Run 241](evidence/run241-batch-payout-contract-audit-20261216-1622wib.md). Decision remains NO-GO.
+
+## Run 248 — production outcome trigger contract delta (2026-12-16T22:36:10+07:00)
+
+- Active ZIP remains authoritative and requires both PROBABILITY and BATCH_QUOTA. Production trigger koin_round_probability_only rejects every distribution_mode other than PROBABILITY and rejects batch_id/batch_position. BATCH_QUOTA is therefore not executable in production despite batch tables/columns existing.
+- Active ZIP win factor is 0.89–0.95 in 0.01 increments, with total reward M + N = 1.89x–1.95x. Production settlement trigger currently allows win_profit_percent 85–95 and total multiplier 1.85x–1.95x; values 85–88% and totals 1.85x–1.88x violate the active contract.
+- Production round trigger also rejects payout fields on insert and requires the current 1.85x–1.95x payout snapshot. These are deployed schema facts, not merely source comments.
+- Outcome/admin acceptance remains NO-GO until the production schema/trigger and server implementation are reconciled with the active ZIP in QA and released only after Gate 0 GO.
+- Production Koin rounds, accounts, ledger, policy versions, policy audit and batches remain empty; no test fixtures were inserted into production.
