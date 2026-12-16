@@ -95,3 +95,11 @@ Public/auth pages: unchanged. Main source: unchanged. Production Worker: unchang
 - Actions #1355 / run `49711504049`: SUCCESS; source pack PASS; full local D1 migration history PASS; `npm run check` PASS; `npm test` 347/347 PASS, 0 fail, 0 skipped, 0 TODO; production deploy SKIPPED.
 - Candidate PR #103: 348/348 PASS, no deploy. Candidate PR #102: 366 pass, 0 fail, 3 TODO, no deploy; independent review absent.
 - Audit branch changes are documentation/evidence only. No production or main changes.
+
+
+### Run 235 addendum — public Home screenshot
+
+- Captured and persisted a fresh Browser Rendering screenshot for `https://biner.my.id/` at 390×844 CSS px, DPR 1, mobile/touch, Chrome 159, `networkidle2`, visible `.nx-public-landing`.
+- Artifact: `docs/gate0/evidence/public/run235-home-390x844-20261216-1042wib.jpg.base64`; decoded bytes 41,058; SHA-256 `0336e82fecd60ea7d3bb1c52ee91ee6cf62ec5b03e408c13251b260e78078214`; adjacent JSON metadata.
+- Reference Run 229 viewport SHA: `cfb59316b58f9fa59bb117a1633f83a1cff423747431990b820763c9cb6fa416`. Hash differs; pixel diff not run. Public baseline remains PARTIAL.
+- No public route/page was modified; screenshot is evidence only.
