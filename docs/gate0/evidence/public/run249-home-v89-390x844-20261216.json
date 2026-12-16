@@ -1,0 +1,28 @@
+{
+  "captured_at": "2026-12-16T23:25:40+07:00",
+  "url": "https://biner.my.id/",
+  "worker_version": 89,
+  "worker_version_id": "dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b",
+  "deployment_id": "f5623454-2c7c-451e-a0c2-fb59e28edff1",
+  "traffic_percent": 100,
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "deviceScaleFactor": 1,
+    "isMobile": true,
+    "hasTouch": true
+  },
+  "screenshot": {
+    "format": "jpeg",
+    "quality": 60,
+    "fullPage": false,
+    "byteLength": 18044,
+    "sha256_raw_jpeg": "4480b67e44a59dfa6d233625a5c4c2fc6bc50107432fd6ab22c4a10590006f3d",
+    "sha256_base64_artifact": "ab5fe4d2496f5c75911de86c228b88fcdeaa11ec13deaa8e87f52e67107f8ca7",
+    "encoding": "base64-text"
+  },
+  "browser_engine": "Cloudflare Browser Rendering; exact Chromium build BELUM DIKETAHUI",
+  "http_status": "BELUM DIKETAHUI; screenshot endpoint does not expose origin HTTP status",
+  "screenshot_path": "docs/gate0/evidence/public/run249-home-v89-390x844-20261216.jpeg.base64",
+  "screenshot_commit": "5ce07cccdcbcf197af0b3ac68f31ce465d4d84da"
+}
