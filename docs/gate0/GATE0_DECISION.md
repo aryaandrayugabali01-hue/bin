@@ -6224,3 +6224,17 @@ Evidence: [Run 257](evidence/run257-round-lifecycle-recovery-and-production-sche
 Overall Gate 0 remains NO-GO. Next exact task: `G0-RUN259-MARKET-REFERENCE-PROVIDER-FRESHNESS-AND-FALLBACK-TRACE`.
 
 Evidence: [Run 258](evidence/run258-public-baseline-recheck-20261217-044204wib.md).
+
+
+## Run 259 — Market Reference decision (2026-12-17T04:45:24+07:00)
+
+| Gate area | Run 259 evidence | Decision |
+|---|---|---|
+| Provider/fallback | Legacy Kraken → Binance → CoinGecko ticker and Binance → Kraken chart helper; stale 60s; timeouts 5s/7s | PASS for legacy market only |
+| Required Koin symbols | No true XAU/USD or EUR/USD; GOLD maps to PAXG proxy; no Koin feed for four active pairs | NO-GO |
+| Member UI/data hooks | Home/Arena render placeholders; authenticated Member does not receive public ticker fetch | NO-GO |
+| Visual-only outcome separation | Koin round outcome is server policy-based and does not consume market data | PASS at source level |
+
+Overall Gate 0 remains NO-GO. Next exact task: `G0-RUN260-FRONTEND-ROUTE-MAP-9-ARTBOARDS-STATE-AND-DATA-HOOK-TRACE`.
+
+Evidence: [Run 259](evidence/run259-market-reference-provider-freshness-audit-20261217-044524wib.md).
