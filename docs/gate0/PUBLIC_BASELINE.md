@@ -1911,3 +1911,11 @@ Fast captures of Home/Admin/Owner before client rendering completed are supersed
 - Correction: Run 228 Quick Actions screenshot files and metadata were removed because their decoded-byte hashes could not be independently verified from the truncated text retrieval. Use the Run 229 screenshot metadata/evidence instead.
 - Public route/asset smoke is now refreshed for all 40 paths, but public baseline remains PARTIAL pending same-dimension full-page visual diff, Home 360/430/desktop, legal-page, and Admin/Owner comparisons.
 - Evidence: `evidence/run229-public-40-route-visual-diff-202612160533wib.md`.
+
+
+## Run 235 — fresh public Home viewport capture (2026-12-16)
+
+- Cloudflare Browser Rendering successfully captured `/` at 390×844 CSS px, DPR 1, mobile/touch, Chrome 159 user agent, `networkidle2`, waiting for visible `.nx-public-landing`.
+- JPEG quality 60, viewport-only capture: `evidence/public/run235-home-390x844-20261216-1042wib.jpg.base64`; decoded bytes 41058; SHA-256 `0336e82fecd60ea7d3bb1c52ee91ee6cf62ec5b03e408c13251b260e78078214`.
+- Adjacent JSON metadata records the viewport and hash. Baseline reference is Run 229 SHA-256 `cfb59316b58f9fa59bb117a1633f83a1cff423747431990b820763c9cb6fa416`.
+- Pixel-diff comparison has not yet been run; public baseline remains PARTIAL. No public route or page was modified.
