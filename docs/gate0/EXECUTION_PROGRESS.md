@@ -1202,3 +1202,12 @@ Evidence: [Run 254](evidence/run254-owner-identity-custody-and-restore-dispatch-
 - Public baseline remains PARTIAL; no public/auth route/source changed.
 - Evidence: [Run 258](evidence/run258-public-baseline-recheck-20261217-044204wib.md).
 - Next exact task: `G0-RUN259-MARKET-REFERENCE-PROVIDER-FRESHNESS-AND-FALLBACK-TRACE`.
+
+
+## Run 259 — Market Reference provider and Koin feed trace — 2026-12-17T04:45:24+07:00
+
+- Task ID: `G0-RUN259-MARKET-REFERENCE-PROVIDER-FRESHNESS-AND-FALLBACK-TRACE`.
+- Inspected current-main `src/market-data.js`, `src/index.js`, `src/ui.js`, and three market fallback/resilience test files.
+- Verified legacy provider order, 5s/7s timeouts, 5s cache, 60s stale limit, fetch-time ticker timestamps, and HTTP 200 unavailable fallback. Required Koin symbols are not served; XAU/GOLD maps to PAXG proxy, EUR/USD absent. Symbol-query API returns 410. Koin Home/Arena display feed placeholders; authenticated Member has no market hook. Outcome remains separate from market price.
+- Evidence: [Run 259](evidence/run259-market-reference-provider-freshness-audit-20261217-044524wib.md).
+- Next exact task: `G0-RUN260-FRONTEND-ROUTE-MAP-9-ARTBOARDS-STATE-AND-DATA-HOOK-TRACE`.
