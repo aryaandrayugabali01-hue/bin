@@ -71,3 +71,12 @@ This conflicts with the active ZIP's required `BATCH_QUOTA` mode and 0.89–0.95
 **GATE 0: NO-GO.** Critical blockers remain: Owner identity/guard and independent security review; BATCH_QUOTA and payout mismatch; unapproved 50% seed and stake bounds; incomplete current full-route/asset and screenshot baseline; production snapshot-to-local restore and Worker rollback acceptance.
 
 **Next exact task:** `G0-RUN252-PUBLIC-ROUTE-ASSET-REFRESH-AND-RESTORE-ACCEPTANCE`. Continue with GET-only route/asset probes after Browser Rendering rate limit clears; obtain an authorized workflow-dispatch path for the existing restore workflow; keep independent Owner/security review as an external blocker.
+
+
+## 7. Supplemental read-only D1 control-state recheck
+
+- Legacy `wallets` rows: 18; legacy `ledger` rows: 0.
+- `koin_policy_control` rows: 1; `system_control` rows: 1.
+- The singleton `koin_policy_control.is_paused` value is 0 (not paused). No active GLOBAL policy version exists in production, so this does not establish that new rounds are admissible.
+- Cloudflare D1 database metadata returned `num_tables=0`, while the read-only `sqlite_master` query returned 24 tables. The direct SQL schema snapshot is used as the schema evidence; metadata count is recorded as an API inconsistency.
+- All supplemental queries were SELECT-only and returned `rowsWritten=0`; `changed_db=false`.
