@@ -16,8 +16,8 @@
   "imageType": "jpeg",
   "quality": 60,
   "fullPage": false,
-  "byteLength": 54395,
-  "sha256": "931aa222f49a56c10f31f0f6e42a7d4bf132823cc86128f3a7f5a3b72c17fe33",
+  "byteLength": 41058,
+  "sha256": "0336e82fecd60ea7d3bb1c52ee91ee6cf62ec5b03e408c13251b260e78078214",
   "comparisonBaseline": {
     "file": "run229-home-v89-chrome159-390x844-202612160533wib.jpg.base64",
     "sha256": "cfb59316b58f9fa59bb117a1633f83a1cff423747431990b820763c9cb6fa416"
