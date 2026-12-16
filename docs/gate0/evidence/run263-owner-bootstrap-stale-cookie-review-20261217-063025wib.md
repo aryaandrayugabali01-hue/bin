@@ -1,0 +1,66 @@
+# Run 263 — Owner bootstrap stale-cookie regression review
+
+- Timestamp: 2026-12-17T06:30:25+07:00 (Asia/Jakarta).
+- Active package: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; original package name `BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+- Package verification: ZIP CRC PASS; manifest payload 64/64 files match declared byte lengths and SHA-256.
+- Current main: `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`.
+- Audit branch before this run: `audit/gate0-v11` at `6aa183ac995f1dcfde5939eaffb2ca5bb7439c2c`; 291 commits ahead / 0 behind main; 300 changed paths, all under `docs/`.
+- Worker: `biner`, version 89 `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic.
+- D1: binding `DB` -> `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; production storage, APAC, 438,272 bytes.
+
+## 1. Owner bootstrap/auth review
+
+Eight source/security checks were performed against current main and PR #102 candidate:
+
+1. **Owner session identity:** current main's `currentUser()` validates session and active user but does not bind Owner to `owner_guard`. PR #102 candidate adds exact singleton guard ownership and requires exactly one Owner identity.
+2. **First Owner bootstrap:** current main's dispatcher routes `/api/owner/bootstrap` through `biner_owner_session`, while a first Owner necessarily has only a Member session. This makes the intended first-Owner bootstrap unreachable on current main.
+3. **Stale Owner cookie edge case (new finding):** PR #102 initially selected the Owner cookie merely because the cookie name was present. A stale/invalid `biner_owner_session` could therefore shadow a valid `biner_session` and prevent first bootstrap. The candidate was corrected: it resolves the Owner cookie with `currentUser()` and selects it only when the resolved role is exactly `owner`; otherwise it falls back to the Member session.
+4. **Atomic bootstrap:** candidate batches guard claim, role promotion, Owner session issuance, audit insertion, and Member-session removal. Session/audit inserts are conditional on the preceding statement's `changes()`; losing concurrent claims return conflict.
+5. **CSRF:** candidate rejects mismatched Origin, cross-origin Fetch Metadata, and unsafe cookie-authenticated requests with neither exact Origin nor `Sec-Fetch-Site: same-origin`. Current main does not yet contain this guard.
+6. **Login throttling:** candidate atomically admits IP + identifier keys before managed-Admin PBKDF2; successful login clears only the identity bucket, preserving the shared IP counter.
+7. **Recovery and singleton:** candidate Owner login cannot create the first Owner outside Member bootstrap; Owner sessions require the singleton guard. Owner-wide session revocation is guard-bound and batched with audit.
+8. **Release secret gate:** candidate checks required secret binding names before D1 migrations and Worker deployment. No secret values were read.
+
+## 2. Candidate changes and exact validation status
+
+PR #102: [Owner singleton, atomic bootstrap and CSRF](https://github.com/aryaandrayugabali01-hue/bin/pull/102)
+
+- Source fix commit: `ce4de723c62d45b71b8dcca19021c8fdbca626c3`.
+- Local-D1 integration regression commit: `f311e0d5ee8b0f6cd50ad49e8dcc724081c58267`. The test sends a valid Member cookie together with a stale Owner cookie during first bootstrap.
+- Source-contract assertion update: `93e8ed04ccf2cfcbd720ef374a43a4676cf70e01`.
+- Exact current PR head: `93e8ed04ccf2cfcbd720ef374a43a4676cf70e01`, based on current main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`.
+- Exact-head Actions #1474 / run `49932058969`: **PENDING at report time**. No pass is claimed.
+- PR #102 remains OPEN, unmerged; review submissions: 0; review threads: 0. Independent human security review remains outstanding.
+
+PR #103: [Atomic GLOBAL pause at round acceptance](https://github.com/aryaandrayugabali01-hue/bin/pull/103)
+
+- Exact head `15400886ce14569811c31be8c398e7023e9f21c5`; Actions #1348 SUCCESS (348/348, no failures); PR remains draft/open/unmerged, with no independent review. This is candidate-only and is not deployed.
+
+## 3. Production snapshot (SELECT-only)
+
+Cloudflare API confirmed Worker version 89 at 100% traffic and the existing D1 UUID above. D1 schema inspection found 25 tables including `_cf_KV` and `d1_migrations`; latest applied migration is `0028_winrate_multiplier_contract.sql` (28 migrations total).
+
+Aggregate counts only (no personal records returned):
+
+| Item | Count/state |
+|---|---:|
+| Owner users / owner_guard rows | 0 / 0 |
+| Admin / Member users | 1 / 3 |
+| Legacy wallets | 18 |
+| Koin accounts / ledger / rounds | 0 / 0 / 0 |
+| Koin policy versions / batches / audit | 0 / 0 / 0 |
+| Global policy control | one row; `is_paused=0` |
+
+Production Worker secret binding names: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Required Owner names `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY` are absent. Secret values were not read.
+
+D1 query metadata for every statement: `rows_written=0`, `changed_db=false`. No DML, DDL, migration, export, restore, provisioning, or production deployment occurred.
+
+## 4. Backup/restore evidence
+
+Cloudflare's official D1 Time Travel documentation, updated 8 Dec 2026, states that Time Travel is always enabled and retention is up to 7 days on Workers Free or 30 days on Workers Paid; restore overwrites the database in place. The current account's plan/retention is **BELUM DIKETAHUI**. Existing production-snapshot-to-local-restore workflow remains manual-dispatch only and was not run. Source: https://developers.cloudflare.com/d1/reference/time-travel/
+
+## 5. Decision and boundary
+
+**Gate 0: NO-GO.** The stale-cookie issue has a candidate fix and regression test, but exact-head CI is pending and PR #102 has no independent review. Production Owner secret names are absent; Owner authority/custody is not assigned. Other critical blockers remain: public route/screenshot baseline is partial, production schema is behind the active package, BATCH_QUOTA and payout contract are unsupported in production, full account-isolation matrix and restore verification remain incomplete.
+
+Public pages, auth pages on current main, production Worker, production D1, balances, ledger, rounds, settlements, users, sessions and secret values were not changed. The auth fix exists only on PR #102's non-production branch.
