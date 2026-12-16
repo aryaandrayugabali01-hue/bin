@@ -5676,3 +5676,14 @@ Evidence: [Run 235](evidence/run235-global-pause-d1-race-20261216-1028wib.md).
 ## Run 235 addendum — backup/restore evidence
 
 Cloudflare read-only GET confirms a current non-empty D1 time-travel bookmark for `biner-db`; the restore endpoint is present in the official API schema. No production export or restore was executed. The isolated local snapshot-restore regression passed in Actions #1350. Cloudflare D1 QA restore rehearsal and rollback verification remain PARTIAL, so this item does not change the NO-GO decision.
+
+
+## Run 235 final exact-head verification
+
+- Audit branch `audit/gate0-v11` head: `80803151bf0cc4a513338dc01ee1259e79a44c19`; 45 commits ahead of main, 0 behind.
+- Audit PR #60 Actions #1355 exact-head validation: 347/347 PASS, 0 fail, 0 TODO; full local migration history PASS; production deploy SKIPPED.
+- Candidate PR #103 pause-race regression: 348/348 PASS, deploy skipped.
+- Candidate PR #102 Owner bootstrap concurrency: 366 PASS, 0 fail, 3 TODO, deploy skipped; independent review remains absent.
+- All candidate fixes are unmerged and un-deployed. Production Worker/D1/public/auth pages/data remain unchanged.
+
+**GATE0_DECISION remains NO-GO.**
