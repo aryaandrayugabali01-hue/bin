@@ -965,3 +965,11 @@ Source: current main `src/ui.js`, blob `f11188470a6e39df566a3844792b4538eee3dbe4
 - Active ZIP README lines 208–225 requires bottom order Beranda, Log, Arena, Profil and no active tab on secondary/detail pages. Current bottom markup/test assert Home, Arena, Log, Profil; `memberNavTarget` highlights Log for round/top-up detail. Current confirmation shows 1.85x–1.95x and abbreviated disclosure, conflicting with active ZIP 1.89x–1.95x and exact disclosure.
 - Admin Winrate Global/Per User forms share one tab; audit-log tab is general and the three admin artboards are only partial. UI fallback 50% is not specified by active ZIP.
 - Evidence: [Run 260](evidence/run260-frontend-nine-screens-fourteen-states-admin-map-20261217-044741wib.md).
+
+
+## Run 261 — Admin Winrate artboard and test refresh (2026-12-17T04:49:12+07:00)
+
+- `adminView()` at `src/ui.js:4608` contains one Winrate tab with both Global and Per User sliders and a separate generic Audit tab. It does not implement three dedicated Admin Winrate screens.
+- No UI controls for Global Pause/Resume, BATCH_QUOTA, policy effective-time scheduling, Per User expiry/disable or editable reason. Audit rows do not expose the complete policy actor/effective-time scope/version history.
+- `tests/admin-winrate-slider.test.mjs:37` enforces a 50% default seed; `tests/koin-admin-ui.test.mjs:41–43` enforces minimum 1.85x. Both conflict with active ZIP requirements/unspecified default.
+- Evidence: [Run 261](evidence/run261-admin-winrate-ui-and-test-acceptance-audit-20261217-044912wib.md).
