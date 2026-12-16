@@ -938,3 +938,20 @@ Source of truth inspected: `src/ui.js` blob `f11188470a6e39df566a3844792b4538eee
 - `tests/member-koin-ui.test.mjs` contains 28 test cases. Other relevant suites exist: `koin-engine.test.mjs`, `koin-engine-d1.integration.test.mjs`, `koin-scheduled-recovery.test.mjs`, `koin-admin-ui.test.mjs`, `admin-winrate-slider.test.mjs`.
 - The current UI test explicitly asserts Home → Arena → Log → Profil, and Arena payout copy 1.85x–1.95x. Both conflict with the active ZIP. It also keeps a separate `koin-topup-detail` route/view, although Top Up scope is only the disabled “Segera Hadir” placeholder. No test enumerates all 14 derived states individually.
 - Gate 0 consequence: the route/view map is now evidenced, but nav order, secondary-tab highlighting, payout copy, Top Up detail route and state-level coverage remain UI acceptance blockers for the post-GO visual phase. No UI code was changed in this run.
+
+## Run 249 — current main frontend source recheck (2026-12-16T23:25:40+07:00)
+
+Source: current main `src/ui.js`, blob `f11188470a6e39df566a3844792b4538eee3dbe4`, 5,456 lines.
+
+- Nine Member view functions exist: Home line 5034, Arena 5053, Running Rounds 5132, Log 5139, Statistics 5191, Koin Bag 5208, Profile 5225, Notifications 5271, Help 5280.
+- `loadMemberKoinData()` lines 4898–4924 fetches policy, account, rounds, and optional ledger; it uses `Promise.allSettled`, retains Koin error state, and refreshes account/ledger after a detected settlement. Polling is 2 seconds while a round is RUNNING and 30 seconds otherwise (lines 4925–4942).
+- Arena lists BTC/USDT, ETH/USDT, XAU/USD, EUR/USD; durations 15s/30s/45s/60s/5m. Quotes and chart remain placeholders (“Feed visual belum tersedia” / “Grafik referensi belum tersedia”); no live market feed is bound to the Member views.
+- Source-level API integration exists in current main, but deployed v89 `src/koin-engine.js` differs from current main. Production integration is not proven by source presence alone.
+- Frontend validation still enforces 100–100,000 Koin; active ZIP does not define round min/max, so this value is BELUM DIKETAHUI as approved product policy.
+- Arena and confirmation copy still uses 1.85x–1.95x; active ZIP requires 1.89x–1.95x. Confirmation text does not reproduce the exact required disclosure sentence; it shows a shorter server-snapshot explanation and displays effective winrate separately.
+- Admin dashboard still states “Default Winrate Global adalah 50.00%”; active ZIP does not set an initial value. This is not authorized as a default.
+- Bottom navigation remains Home → Arena → Log → Profil; required order is Beranda → Log → Arena → Profil. Existing test asserts the wrong order.
+- Koin detail routing still maps round detail to Log and account settings to Profil; detail pages must not highlight a primary tab. Top Up detail route/legacy state remains a cleanup risk; only the disabled “Segera Hadir” placeholder is in scope.
+- The 14 derived states and 3 Admin Winrate screens are not yet demonstrated as complete interactive acceptance. Responsive 360/390/430/desktop and per-state screenshot tests remain BELUM DIKETAHUI.
+- Public root screenshot shows legacy asset-wallet/trading marketing. It is frozen; Member routes must not reuse public/auth components. Exact shared-component boundary still needs runtime proof.
+
