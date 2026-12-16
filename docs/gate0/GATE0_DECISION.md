@@ -5948,3 +5948,13 @@ Evidence: [Run 247](evidence/run247-owner-secret-rotation-review-20261216-2136wi
 **GATE0_DECISION: NO-GO.** The candidate CI release-token guard is not a production change and does not close Owner readiness, active-ZIP schema/outcome drift, public-browser evidence, or rollback acceptance. No production migration, Worker deploy, secret change, provisioning, Koin mutation, round, or settlement is authorized by this audit.
 
 Evidence: [Run 248](evidence/run248-owner-release-token-and-production-contract-recheck-20261216-2236wib.md).
+
+### Run 248 migration authority addendum (2026-12-16T22:39:33+07:00)
+
+| Area | Fresh evidence | Decision |
+|---|---|---|
+| Current main migrations | 0029 seeds GLOBAL winrate 50.00%; active ZIP specifies no initial target value | NO-GO / BELUM DIKETAHUI |
+| Canonical symbol migration | 0030 adds four canonical visual symbols but retains historical .vxc values and does not fix batch/payout triggers; not applied in production | PARTIAL |
+| Production migration state | Still 0028; no migration executed during this run | PASS for read-only boundary |
+
+**GATE0_DECISION remains NO-GO.** The 50.00% default in migration 0029 is not grounded in the active ZIP and cannot be treated as an approved product value. Evidence is included in Run 248.
