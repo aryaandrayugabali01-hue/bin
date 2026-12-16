@@ -1818,3 +1818,11 @@ A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no
 - Production D1: 24 tables, 28 applied migrations through 0028. Koin accounts/ledger/rounds/policy versions/batches/admin operations/policy audit = 0; Owner role/owner_guard = 0.
 - Mode: read-only production inspection. All SQL SELECT-only; `rows_written=0`, `changed_db=false`.
 - Full Run 251 evidence: [run251-current-worker-d1-public-probe-20261217-0138wib.md](evidence/run251-current-worker-d1-public-probe-20261217-0138wib.md).
+
+
+### Run 251 supplemental D1 control-state recheck (2026-12-16T18:39:32.096Z)
+
+- Legacy `wallets=18`, legacy `ledger=0`; `koin_policy_control=1`, `system_control=1`.
+- GLOBAL pause singleton currently reports `is_paused=0`; no active GLOBAL policy version is present, so no round-admission readiness is inferred.
+- D1 metadata API reports `num_tables=0`, while SELECT from `sqlite_master` lists 24 tables. Schema baseline uses the direct SQL result; the metadata discrepancy remains noted.
+- SELECT-only, `rows_written=0`, `changed_db=false`.
