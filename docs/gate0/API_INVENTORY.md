@@ -2627,3 +2627,8 @@ Current main `src/koin-engine.js` exposes these source routes:
 - `src/koin-engine.js` line 522: `/api/admin/koin/*` requires role admin or owner; line 526: `/api/koin/*` requires role user.
 - Member round detail query is scoped by both round ID and authenticated user ID; account, round-list and ledger queries bind the authenticated `user.id`, not a client user_id.
 - Round creation uses per-user idempotency, but the pause check is read before a later unconditional insert. PR #103 adds an atomic GLOBAL pause predicate to round admission; CI was pending at capture.
+
+
+### Run 232 CI closeout (2026-12-16T07:39:59+07:00)
+
+PR #103 adds a same-statement GLOBAL pause predicate to round creation and passes 348/348 exact-head tests. The change remains draft/unmerged. Current production/API behavior is unchanged; pause race remains open until the candidate is independently reviewed and safely released after Gate 0 acceptance.

@@ -938,3 +938,8 @@ Production D1 triggers still reject the active product contract: GLOBAL policy t
 - Current `src/koin-engine.js` blob `a7f05d48dc95c113fa9651cf179af580cceb95d2`: `resolvePolicy()` hardcodes PROBABILITY / null batch size; `insertPolicy()` rejects distributionMode/mode/batchSize; `startRound()` reads pause at line 230 then performs an unconditional INSERT at line 262. A GLOBAL pause committed between those operations can be bypassed by a new round, including under PER_USER override.
 - Current `tests/koin-engine.test.mjs` blob `c960690b375eb61b1928d817b29ac9bee36fa165` explicitly retires BATCH_QUOTA (line 275) and asserts 85–95% profit (line 68). Those 15 Dec contracts conflict with the active 11 Dec ZIP's BATCH_QUOTA and 89–95% requirements.
 - Draft PR #103 contains a conditional INSERT pause guard and a synthetic race regression. CI #1330 was still running at capture. No deployment or migration.
+
+
+### Run 232 CI closeout (2026-12-16T07:39:59+07:00)
+
+The pause-race candidate in PR #103 passed exact-head Actions #1330: `npm run check` PASS and `npm test` 348/348 PASS, 0 fail, 0 TODO; production deploy SKIPPED. The production/current-main code remains unchanged until a separately reviewed merge and release. The BATCH_QUOTA and 89–95% contract mismatch remains unresolved.

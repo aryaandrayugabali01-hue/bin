@@ -1564,3 +1564,8 @@ Production D1 `sqlite_master` SELECT confirms 13 Koin triggers. `koin_round_rese
 ## Run 232 — pause enforcement is not atomic in current source (2026-12-16T07:38:42+07:00)
 
 Current `src/koin-engine.js` line 230 resolves GLOBAL pause before the round insert at line 262. The active production `koin_round_validate_reservation` trigger validates initial state and available balance, but does not inspect `koin_policy_control`; no trigger closes the race. Draft PR #103 adds a same-statement conditional insert requiring the singleton control row to exist and be unpaused. Production D1 remains unchanged; no DDL/DML was run.
+
+
+### Run 232 CI closeout (2026-12-16T07:39:59+07:00)
+
+The non-production PR #103 candidate's conditional round INSERT passed 348/348 tests. This does not alter production triggers or schema; production remains at migrations 0001–0028 with no DDL/DML in this run. The deployed trigger contract still lacks atomic GLOBAL pause enforcement and still conflicts with active ZIP distribution/payout rules.
