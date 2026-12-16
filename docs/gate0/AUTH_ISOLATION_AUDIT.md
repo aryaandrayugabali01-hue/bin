@@ -2787,3 +2787,17 @@ The credential prerequisite is an implementation-safety condition derived from t
 - Current PR #102 head remains `fd79c62cc097df8d47b1ba23a918e6bfe2f689cf`; exact-head Actions #1480 / run `49932624587` is IN_PROGRESS.
 - CI job `validate`: checkout, Node setup, runtime-change detection, source packaging, dependency install and full migration history against isolated local D1 all completed SUCCESS. `npm run check && npm test` is currently IN_PROGRESS; no final test result is claimed.
 - Next task: `G0-RUN264-PR102-CI-1480-RESULT-AND-SECURITY-REVIEW` — retrieve the exact run result, fix any regression failures on the PR branch, and keep merge/deployment blocked until independent security review and Owner secret custody are resolved.
+
+
+### Run 263 additional review — PR #103 pause race and PR #102 CSRF runtime coverage (2026-12-17T06:35:27+07:00)
+
+**PR #103 pause race review**
+- Reviewed exact head `15400886ce14569811c31be8c398e7023e9f21c5` and the `src/koin-engine.js` / D1 integration / unit-test patch.
+- The round insert is now `INSERT ... SELECT ... WHERE EXISTS (SELECT 1 FROM koin_policy_control WHERE singleton_id=1 AND is_paused=0)`, so the GLOBAL pause check is evaluated in the same SQL statement as round acceptance. A missing control row fails closed; a paused row returns `KOIN_POLICY_PAUSED`.
+- The local SQLite D1 integration test injects the pause after `resolvePolicy()` and immediately before the round INSERT, then verifies 503, unchanged available/reserved Koin, no persisted round and no ledger event. The unit test covers a PER_USER override while GLOBAL is paused.
+- Exact-head Actions #1348 SUCCESS (348/348). No defect found in this patch review. PR #103 remains draft/open/unmerged and candidate-only; BATCH_QUOTA is not implemented by this change.
+
+**PR #102 CSRF runtime coverage**
+- Added runtime regression coverage for cross-origin Origin + Fetch Metadata, same-origin Origin paired with cross-site Fetch Metadata, and missing Origin + Fetch Metadata on a cookie-authenticated POST. Each case expects `403 CROSS_ORIGIN_FORBIDDEN` and verifies no session deletion or audit write.
+- Test commit: `7390f5c539a491c852227a475b2b623372671511`; current PR #102 exact head is the same commit.
+- Exact-head Actions #1484 / run `49933039320`: PENDING at report time. Previous #1480 is still in progress on superseded head `fd79c62cc097df8d47b1ba23a918e6bfe2f689cf`; no final pass is claimed.
