@@ -3103,3 +3103,11 @@ Latest audit branch head is `14eb6d12f13b9deeee029f4ce5c2a6cf6f8e3dbb`; PR #60 r
 - Public root web open was tool-inaccessible; no new public route status or screenshot is claimed. Existing full-page same-viewport comparison and restore/rollback rehearsal remain incomplete.
 - No production Worker deploy, D1 migration, export, restore, provisioning or user/ledger/round mutation occurred.
 - Evidence: [Run 234](evidence/run234-live-worker-d1-contract-ci-20261216-0928wib.md).
+
+
+### Run 234 final audit-head check distinction
+
+- Latest audit branch head after all Run 234 documentation commits: `7bfec5fbd85b164778b21720d04e4933974833e1`.
+- No workflow run or combined status is recorded yet for this final head. The 347/347 PASS result from Actions #1338 applies to earlier exact head `9366b1e0bc79c59eb1adfc1d14616ad3846c3beb`, not the final documentation-only commits.
+- PR #60's complete paginated file list has 387 changed paths, all under `docs/`; no runtime, auth, public source or `tests/` path is changed.
+- Do not claim final-head CI acceptance until a run/status for `7bfec5fbd85b164778b21720d04e4933974833e1` is available.
