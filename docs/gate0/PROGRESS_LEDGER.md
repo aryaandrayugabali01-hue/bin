@@ -4711,3 +4711,12 @@ A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no
 - Production impact: no public/auth/Worker/D1/schema/data/balance/ledger/round/settlement/user/session changes; no deployment.
 - Decision: **GATE 0 NO-GO**.
 - Next exact task: `G0-OWNER-BOOTSTRAP-AND-PR102-REVIEW-242` — re-fetch current PR #102 head/reviews/CI and production Owner bootstrap/guard readiness; continue with independent Gate 0 evidence, no production writes.
+
+
+## Run 241 correction — audit PR and candidate review status
+
+- Fresh PR metadata confirms PR #60 is the audit branch PR: OPEN/DRAFT, base `main` at `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`, head `audit/gate0-v11` at `2d03224587de50b68d7c675eebfd38657b2c2052` (exact current branch head), 399 changed files.
+- PR #102 is OPEN/non-draft at `850abb250ff2027d7bb5ce96ddd76778e28143a0`; review count 0; exact-head Biner CI run #1365 SUCCESS.
+- PR #103 is OPEN/DRAFT at `15400886ce14569811c31be8c398e7023e9f21c5`; review count 0; exact-head Biner CI run #1348 SUCCESS.
+- Main exact-commit Biner CI run #1293 SUCCESS. These green checks do not satisfy active-ZIP acceptance because current tests assert BATCH_QUOTA retirement and payout 85–95%.
+- This correction supersedes the Run 240 note that did not confirm PR #60 association. No source, test, production, or deployment change.

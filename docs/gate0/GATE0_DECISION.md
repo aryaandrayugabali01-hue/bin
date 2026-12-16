@@ -5825,3 +5825,8 @@ A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no
 | CI | exact main commit run #1293 SUCCESS, but tests assert BATCH_QUOTA retirement and 85–95% payout | PARTIAL; not active-ZIP acceptance |
 
 **GATE0_DECISION: NO-GO.** The current implementation and production triggers cannot satisfy the active BATCH_QUOTA and payout contract. Unspecified product values remain BELUM DIKETAHUI and must not be inferred from later repository changes. No functional round/outcome, policy, provisioning, ledger, migration or deployment phase is authorized. Evidence: [Run 241](evidence/run241-batch-payout-contract-audit-20261216-1622wib.md).
+
+
+## Run 241 correction — PR association and review checkpoint
+
+PR #60 is confirmed as the pull request for `audit/gate0-v11`: OPEN/DRAFT, base main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`, exact head `2d03224587de50b68d7c675eebfd38657b2c2052`, 399 changed files. This supersedes the earlier Run 240 statement that PR association was not established. PR #102 and PR #103 remain OPEN with zero reviews; exact-head CI #1365 and #1348 respectively are SUCCESS. Main CI #1293 is SUCCESS but the test contract still conflicts with the active ZIP. Gate 0 remains NO-GO.
