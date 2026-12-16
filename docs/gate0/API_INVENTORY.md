@@ -2637,3 +2637,13 @@ PR #103 adds a same-statement GLOBAL pause predicate to round creation and passe
 ## Run 232 — API symbol contract versus production schema (2026-12-16T07:41:41+07:00)
 
 `validateRoundInput()` in current main accepts only BTC/USDT, ETH/USDT, XAU/USD and EUR/USD. Production D1 at 0028 still enforces the legacy .vxc-only round-symbol constraint; pending migration 0030 is required for the canonical symbol contract but is not approved/applied and still has BATCH_QUOTA/payout trigger conflicts. Round-create API is therefore not production-accepted.
+
+
+## Run 239 — current main Koin API source versus deployed evidence — 2026-12-16T14:25:01+07:00
+
+- Main `src/index.js` imports `handleKoinRequest` and dispatches it after `requireUser` session resolution. Main `src/koin-engine.js` enforces Admin/Owner roles for `/api/admin/koin/*` and Member role for `/api/koin/*`.
+- Main-source route families include Member policy/account/rounds/round detail/ledger reads and Admin overview/policy list/Global policy write/Per User policy write/pause/provision/account detail. These are source findings, not proof that Worker v89 runs this exact commit.
+- Admin policy writes reject `distributionMode`, `mode` and `batchSize`, force GLOBAL to PROBABILITY and set PER_USER mode fields to NULL. BATCH_QUOTA cannot be configured through this API.
+- Main `/api/config` advertises 100–100,000 Koin stake limits and total payout 1.85–1.95; neither stake bounds nor the 85–95 profit contract match the active ZIP.
+- Cloudflare Worker v89 version metadata only identifies `source=wrangler`; no Git SHA is present. Production source-to-deployment mapping remains **BELUM DIKETAHUI**. The production D1 schema remains at migration 0028 and is not compatible with main's canonical symbol validator until migration 0030.
+- See [Run 239 evidence](evidence/run239-outcome-contract-reconciliation-20261216-1425wib.md).
