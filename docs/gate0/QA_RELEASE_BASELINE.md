@@ -3400,3 +3400,12 @@ Evidence: `evidence/run252-public-route-asset-restore-acceptance-20261217-0227wi
 - Cloudflare telemetry dry-run for the prior 24 hours found public/auth/market requests but no /api/koin/* or /api/admin/koin/* requests. The query was aggregate-only and read-only.
 - No public/auth smoke tests or screenshots were rerun in this API-focused execution. Existing public baseline remains PARTIAL.
 - Evidence: [Run 262](evidence/run262-api-role-external-consumer-inventory-20261217-052823wib.md).
+
+
+## Run 262 — exact-head validation closeout (2026-12-17T05:32:45+07:00 (Asia/Jakarta))
+
+- Audit commit 68abf0f467c08e3eb9fed1622fb8f3fcfe31673c received GitHub Actions run #1471 SUCCESS.
+- Validation job PASS: full migration history applied to isolated local D1; npm run check PASS; npm test PASS with 347 pass, 0 fail, 0 todo.
+- Existing BINER Worker deployment job was SKIPPED. No deployment or production D1 operation occurred.
+- Parent-to-commit diff contained eight documentation-only paths. PR #60 file listing was fully paginated: 424/424 paths are under docs/; non-doc paths=0.
+- Current main remains f7a23ff8dc5549f6980c213ff5fb69225a1ca797. Audit branch remains open/unmerged.
