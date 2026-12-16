@@ -1181,3 +1181,14 @@ Evidence: [Run 254](evidence/run254-owner-identity-custody-and-restore-dispatch-
 
 - PR #102 candidate head `46a0f23c4b704aea22421407b3e421eddfe23aa0`, Actions #1460: SUCCESS; isolated local migrations, `npm run check`, and tests PASS; 383 total / 380 pass / 0 fail / 3 TODO. TODOs directly correspond to active ZIP mismatches: BATCH_QUOTA, payout range, stake bounds. Deploy SKIPPED.
 - Audit branch head `ffe9eaef6fbc3182c622d4fa7b48cda63b4fe02b`, Actions #1463: SUCCESS; 347/347 tests, 0 fail/0 TODO; local migrations/check PASS; deploy SKIPPED. Current audit branch was advanced by Run 256 docs after this tested head; exact current-head CI is pending.
+
+
+## Run 257 — Round lifecycle, recovery, idempotency and schema drift — 2026-12-17T04:42:04+07:00
+
+- Task ID: `G0-RUN257-ROUND-LIFECYCLE-RECOVERY-IDEMPOTENCY-SETTLEMENT-ATOMICITY-TRACE`.
+- Inspected current-main `src/koin-engine.js`, `wrangler.jsonc`, `tests/koin-engine.test.mjs`, migrations 0023/0026/0027/0028/0030, production D1 trigger/table definitions and applied migration history.
+- Verified materialized account balances, atomic reservation/settlement triggers, immutable ledger, unique idempotency constraints, conditional settlement, minute cron, GET retry recovery, and existing concurrency/failure-recovery tests.
+- Reproduced production symbol CHECK mismatch in local in-memory SQLite: all four API-supported symbols are rejected; only legacy .vxc symbols pass. Production has only migrations through 0028; current main includes unapplied 0029/0030. Migration 0029's 50% seed is not authorized by active ZIP and remains BELUM DIKETAHUI.
+- No production DDL/DML, migration, provisioning, balance/ledger/round/user/Worker/secret change. D1 SELECT-only; synthetic repro local.
+- Evidence: [Run 257](evidence/run257-round-lifecycle-recovery-and-production-schema-drift-20261217-044204wib.md).
+- Next exact task: `G0-RUN258-PUBLIC-ROUTE-BASELINE-AND-SMOKE-TEST`.
