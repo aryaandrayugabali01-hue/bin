@@ -1986,3 +1986,16 @@ Fast captures of Home/Admin/Owner before client rendering completed are supersed
 - This legacy public messaging must remain isolated from the non-cash BINER Member UI; the frontend ownership map must verify no public/auth/shared component is reused for the new Member game.
 - Screenshot artifact and hashes are recorded in the Run 249 metadata file above. Public HTTP status and route-by-route smoke tests remain BELUM DIKETAHUI.
 
+### Run 249 current public route smoke — Browser Run Playwright (2026-12-16T23:25:40+07:00)
+
+- A single Browser Run Playwright session performed GET-only navigation across 20 public routes/resources.
+- Result: **18×HTTP 200, 1×HTTP 404, 1×HTTP 410**.
+- HTTP 200: `/`, `/index.html`, `/privacy`, `/privacy-policy`, `/terms`, `/terms-of-service`, `/?auth=login`, `/?auth=register`, `/admin/login`, `/owner/login`, `/admin`, `/owner`, `/manifest.webmanifest`, `/favicon.svg` (final destination), `/robots.txt`, `/api/health`, `/api/config`, `/api/market`.
+- HTTP 404: `/sitemap.xml` (`application/json`).
+- HTTP 410: deliberately invalid `/mou/00000000-0000-4000-8000-000000000000` (retired MOU route).
+- `/favicon.svg` resolved to `/brand/biner-favicon.webp` with final 200; prior Run 219/229 evidence records the source redirect as 301.
+- Evidence JSON: `docs/gate0/evidence/public/run249-public-route-smoke-20261216.json`.
+- This is a 20-route subset. The last full 40-route/22-asset run remains Run 229 (38×200, sitemap 404, invalid MOU 410; all 22 assets 200). Run 238 provides numeric Home/Privacy/Terms pixel-diff evidence. Run 249 adds a verified 390×844 Home screenshot but no new numeric diff against the historical full-page reference.
+- Public baseline remains PARTIAL pending a current full 40-route/22-asset refresh and Admin/Owner visual comparison. Root, legal, auth, and API status are no longer BELUM DIKETAHUI; the remaining gaps are specific above.
+- Public/auth routes and source remain unchanged.
+
