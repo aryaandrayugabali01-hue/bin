@@ -1706,3 +1706,11 @@ Cloudflare API GET of the existing `biner` Worker settings confirms:
 ## Run 235 addendum — D1 time-travel bookmark availability
 
 Cloudflare API read-only GET of the existing D1 resource reports `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, version `production`, 24 tables, size 438,272 bytes, created `2026-12-08T16:39:40.339Z`. GET `/time_travel/bookmark` returned a non-empty current bookmark. The Cloudflare API exposes `POST /time_travel/restore`; no restore request was sent. No bookmark token or user data was recorded in this report.
+
+## Run 237 — current production identity confirmation
+
+- Repository main HEAD: f7a23ff8dc5549f6980c213ff5fb69225a1ca797. Audit branch head at run start: 0d8128fff05ddc92c406a1d320b026f5f9af8e62.
+- Cloudflare Worker biner: v89; active version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b; deployment f5623454-2c7c-451e-a0c2-fb59e28edff1; traffic 100%.
+- Existing custom domain biner.my.id; existing D1 binding DB -> biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485. Source-to-deployment Git commit remains BELUM DIKETAHUI.
+- Production D1 read-only snapshot: 24 application tables; applied migration count 28, latest 0028_winrate_multiplier_contract.sql. Owner/owner_guard 0; Koin accounts/ledger/policies/batches/rounds 0; legacy wallets 18; global policy control singleton 1/unpaused.
+- All database operations in this run were read-only SELECTs; rowsWritten=0; changed_db=false. Evidence: [Run 237](evidence/run237-production-koin-trigger-owner-ci-20261216-1223wib.md).
