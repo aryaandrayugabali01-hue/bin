@@ -3137,3 +3137,11 @@ Latest audit branch head is `14eb6d12f13b9deeee029f4ce5c2a6cf6f8e3dbb`; PR #60 r
 - The previous head `73d550d3db964b8d3eadf37041900a983f8b6946` failed parsing due a syntax error in the new test; corrected in `1f0eef5e2f6b0c7391a47c239080cb31a1c7654d`. The failed run is retained as history; exact corrected head passes.
 - Deploy job SKIPPED. PR #102 remains unmerged and unreviewed. Three TODO are active package acceptance gaps and remain blockers.
 - PR #103 exact-head CI #1348: 348/348 PASS; audit branch exact-head CI #1353: 347/347 PASS; all deployment jobs SKIPPED.
+
+
+## Run 235 addendum — existing D1 backup/restore capability
+
+- Cloudflare GET D1 database confirms `biner-db` is the existing production database, 24 tables, 438,272 bytes.
+- Cloudflare GET `/accounts/{account_id}/d1/database/{database_id}/time_travel/bookmark` returns a non-empty current bookmark; the API exposes a time-travel restore endpoint.
+- This proves a current bookmark is available, not that a production restore was performed. No export or restore request was sent to production.
+- The isolated local CI run #1350 includes the repository snapshot-restore regression and full migration history; it passed. A separate Cloudflare D1 QA restore rehearsal remains outstanding.
