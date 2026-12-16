@@ -6173,3 +6173,21 @@ Evidence: [Run 254](evidence/run254-owner-identity-custody-and-restore-dispatch-
 No production resources were changed. Gate 0 remains NO-GO. Next exact task: `G0-RUN256-ADMIN-WINRATE-TARGET-SCOPE-PAUSE-AND-POLICY-SNAPSHOT-TRACE`.
 
 Evidence: [Run 255](evidence/run255-current-main-api-owner-scoping-resource-id-audit-20261217-0436wib.md).
+
+
+## Run 256 — Admin policy and outcome contract decision (2026-12-17T04:39:25+07:00)
+
+| Gate area | Run 256 evidence | Decision |
+|---|---|---|
+| Global / Per User precedence | Source selects effective Global; enabled/unexpired Per User overrides; disable/expiry falls back to Global | PASS at source level |
+| Global pause | Resolver checks singleton pause before policy selection; Admin pause and audit are batched | PASS at source level |
+| Policy version/audit/snapshot | Versioned effective policy and audit batch; accepted round stores snapshot and production trigger protects it | PARTIAL PASS; no production policy/round data to validate |
+| BATCH_QUOTA | Active ZIP requires it; source hardcodes PROBABILITY; production triggers reject batch; no batch write API | NO-GO |
+| Payout factor | Active ZIP 0.89–0.95 / total 1.89x–1.95x; current source/trigger 0.85–0.95 / total 1.85x–1.95x | NO-GO |
+| Stake bounds | Source/trigger 100–100,000 Koin; active ZIP does not define production bounds | BELUM DIKETAHUI / NO-GO |
+
+Overall Gate 0 remains NO-GO. No policy, round, balance, ledger or production data mutation occurred.
+
+**Next exact task:** `G0-RUN257-ROUND-LIFECYCLE-RECOVERY-IDEMPOTENCY-SETTLEMENT-ATOMICITY-TRACE`.
+
+Evidence: [Run 256](evidence/run256-admin-winrate-scope-pause-snapshot-audit-20261217-0439wib.md).
