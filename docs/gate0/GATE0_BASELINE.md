@@ -1771,3 +1771,15 @@ A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no
 - Worker biner v89, version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, deployment f5623454-2c7c-451e-a0c2-fb59e28edff1, 100% traffic.
 - Domain biner.my.id. D1 binding DB → biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
 - Mode: production read-only observation and isolated local-D1 CI only. No production writes, migrations, secret operations, or deployment.
+
+## Run 249 — identity, deployment and source drift (2026-12-16T23:25:40+07:00)
+
+- Authoritative archive SHA-256 exact; ZIP CRC PASS; manifest 64/64.
+- Main: `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; audit branch `audit/gate0-v11`.
+- Worker `biner` v89 / `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic. Deployment timestamp `2026-12-15T04:30:16.168586Z`.
+- Domain `https://biner.my.id`; D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Fresh SELECT-only D1 snapshot: 28 migrations through 0028; Owner=0, owner_guard=0; Koin accounts/ledger/rounds/policies/batches=0; legacy wallets=18; legacy ledger=0; notifications=0. Query metadata `rows_written=0`, `changed_db=false`.
+- Source map comparison: deployed build commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`; `src/koin-engine.js` blob differs from current main (deployed `4affc928b4700af7db2c58a5f0486c3e5c7fb45f`, main `a7f05d48dc95c113fa9651cf179af580cceb95d2`). `src/index.js` and `src/market-data.js` blobs match.
+- Run mode: production read-only observation and audit-branch documentation. No public/auth page, Worker, D1, balance, ledger, round, settlement, user, session or secret changed.
+- Evidence: [Run 249 production schema/source/market audit](docs/gate0/evidence/run249-production-schema-deployed-source-and-market-audit-20261216-2325wib.md).
+
