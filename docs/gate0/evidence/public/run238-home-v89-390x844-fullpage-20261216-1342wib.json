@@ -1,0 +1,41 @@
+{
+  "captured_at_utc": "2026-12-16T06:41:12.455Z",
+  "captured_at_asia_jakarta": "2026-12-16T13:41:12.455+07:00",
+  "route": "/",
+  "worker": {
+    "name": "biner",
+    "version": 89,
+    "version_id": "dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b",
+    "deployment_id": "f5623454-2c7c-451e-a0c2-fb59e28edff1",
+    "traffic_percent": 100
+  },
+  "browser": {
+    "engine": "HeadlessChrome/159.0.0.0",
+    "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"
+  },
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "deviceScaleFactor": 1,
+    "isMobile": true,
+    "hasTouch": true,
+    "fullPage": true,
+    "actual_image_width": 390,
+    "actual_image_height": 1675
+  },
+  "image": {
+    "type": "jpeg",
+    "quality": 60,
+    "bytes": 88763,
+    "sha256": "18e6620bae0f16fb913447c7cc08baf5d0d0b1821ffe9b3936dfee7577ace650",
+    "base64_length": 118352
+  },
+  "reference": {
+    "branch": "qa/gate0-local-d1-migration-check",
+    "path": "baseline/public/home-390.jpeg",
+    "git_blob_sha": "9fe28addc6b615b345f66fbd78b85b8334cfbb10",
+    "capture_date": "2026-12-11",
+    "bytes": 88612
+  },
+  "note": "Screenshot action returned image data; HTTP status is not exposed by screenshot action. Pixel comparison remains pending."
+}
