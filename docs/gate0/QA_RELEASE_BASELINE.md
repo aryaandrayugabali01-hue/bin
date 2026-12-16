@@ -3376,3 +3376,9 @@ Evidence: `evidence/run252-public-route-asset-restore-acceptance-20261217-0227wi
 - PR #102 adds a Node CSPRNG-based 32-byte bootstrap-key generator, a three-case regression test, and a draft custody procedure that explicitly blocks production provisioning until identity/custodian assignments are approved.
 - Local validation: `node --check scripts/generate-owner-bootstrap-key.mjs` PASS; `node --test tests/owner-bootstrap-key-generator.test.mjs` 3/3 PASS.
 - Exact PR head `46a0f23c4b704aea22421407b3e421eddfe23aa0`; Actions #1460 was queued at capture. No production secret was generated or provisioned.
+
+
+## Run 256 supplemental — exact-head CI results (2026-12-17T04:39:25+07:00)
+
+- PR #102 security candidate exact head `46a0f23c4b704aea22421407b3e421eddfe23aa0`, Actions #1460 / run `49910659830`: SUCCESS; isolated local migrations PASS; `npm run check` PASS; `npm test` 383 total / 380 pass / 0 fail / 3 TODO. TODOs: BATCH_QUOTA scope/order/remainder, active payout factor 0.89–0.95 / total 1.89x–1.95x, and stake-bound reconciliation. Deploy SKIPPED.
+- Audit branch tested head `ffe9eaef6fbc3182c622d4fa7b48cda63b4fe02b`, Actions #1463 / run `49911205384`: SUCCESS; isolated local migrations and `npm run check` PASS; `npm test` 347/347 PASS, 0 fail, 0 TODO; deploy SKIPPED. Run #1463 predates the Run 256 document updates; current audit head requires its own CI closeout.
