@@ -4424,3 +4424,19 @@ This section supersedes earlier in-run pending/429 statuses above.
 - **Production boundary:** public/auth pages NO; Worker NO; D1 NO; balances/ledger/rounds/settlements/users/sessions/secrets NO; no migration, provisioning, export, restore or deployment. All D1 queries SELECT-only; rows_written=0; changed_db=false.
 - **Decision:** Gate 0 remains NO-GO.
 - **Next exact task:** QA-only migration 0029/0030 contract reconciliation, then Owner bootstrap release prerequisites and local-D1 trigger acceptance; continue public same-viewport baseline and rollback evidence.
+
+
+## Run 234 — BINER-AUTO-RUN-234 — 2026-12-16T09:28:09+07:00
+
+- **Authoritative package:** exact ZIP SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; `unzip -t` PASS; manifest 64/64 byte-count and SHA-256 checks PASS.
+- **Repository:** main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; audit branch before evidence append `9366b1e0bc79c59eb1adfc1d14616ad3846c3beb`; compare 15 ahead / 0 behind; 300 docs-only paths.
+- **Worker/D1:** Worker v89, active version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; latest applied migration 0028. Worker version metadata has no Git commit annotation; source mapping remains BELUM DIKETAHUI.
+- **Production SELECT:** users 4 (1 Admin, 3 Member, 0 Owner); owner_guard 0; Koin accounts/ledger/admin operations/policy versions/audit/batches/rounds all 0; policy-control 1/unpaused; legacy wallets 18. Trigger paths exist but end-to-end Koin reconciliation is unproven. All SQL SELECT-only, rows_written=0, changed_db=false.
+- **Active contract drift:** live D1 rejects BATCH_QUOTA and enforces 85-95% / 1.85x-1.95x; active ZIP requires BATCH_QUOTA and 89-95% / 1.89x-1.95x. Live symbols remain .vxc-only; pending 0030 adds canonical symbols but retains the mode/payout mismatch. Pending 0029 seeds GLOBAL 50% without that initial value being specified by the active ZIP. Stake min/max remain BELUM DIKETAHUI.
+- **Owner readiness:** deployed secret names contain no OWNER_USERNAME, OWNER_PASSWORD or BINER_BOOTSTRAP_KEY; values were not read. PR #102 remains open/unmerged with zero reviews and 3 active-contract TODOs. PR #103 remains draft/open/unmerged with zero reviews.
+- **QA:** exact audit head Actions #1338 SUCCESS, 347/347 PASS, 0 fail, 0 TODO; local CI D1 applies 30 migrations only to an ephemeral local database; deployment job SKIPPED. CI still tests 50% Global seed and 1.85x-1.95x payout, so green CI does not establish active ZIP conformance.
+- **Public:** web open of `https://biner.my.id/` was tool-inaccessible; no new status/screenshot claimed. Existing public baseline remains partial.
+- **Files/commit:** created `docs/gate0/evidence/run234-live-worker-d1-contract-ci-20261216-0928wib.md` at commit `6ae5a29469763267383c2bbd6f3cd04ab312f666`; this progress-ledger append is the current commit.
+- **Production boundary:** public/auth pages NO; Worker NO; D1 NO; balances/ledger/rounds/settlements/users/sessions/secrets NO; no production migration, provisioning, export, restore or deployment.
+- **Task result:** Gate 0 remains NO-GO.
+- **Next task:** reconcile migrations 0029/0030 and source/tests against active ZIP in QA planning; continue Owner bootstrap independent review and public/restore/rollback evidence. No production DDL/DML or deployment while NO-GO.
