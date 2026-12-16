@@ -5660,3 +5660,14 @@ Evidence: [Run 234](evidence/run234-live-worker-d1-contract-ci-20261216-0928wib.
 **GATE0_DECISION: NO-GO.** The race-condition candidate is now regression-tested on isolated SQLite/D1-compatible schema, but it is not merged or deployed. No functional phase, production migration, provisioning, balance/ledger mutation, round settlement, user mutation or Worker deployment is authorized.
 
 Evidence: [Run 235](evidence/run235-global-pause-d1-race-20261216-1028wib.md).
+
+
+## Run 235 addendum — Owner candidate exact-head validation
+
+- PR #102 now passes Actions #1352 on exact head `1f0eef5e2f6b0c7391a47c239080cb31a1c7654d`: 366/369 PASS, 0 FAIL, 3 TODO. The new concurrent Member bootstrap regression passed against an isolated Wrangler/local D1. Deploy SKIPPED.
+- This is candidate-only evidence. PR #102 remains unmerged and has no independent reviews. Production Owner and owner_guard counts remain 0.
+- Cloudflare Worker settings still lack `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` secret binding names. Values were not read.
+- Candidate code permits bootstrap if both Owner credential secrets are absent, but its Owner control-login path then returns not-configured. Whether credentials must be configured before bootstrap is BELUM DIKETAHUI in the active package. This must be resolved before Owner activation.
+- All other critical blockers remain: BATCH_QUOTA unsupported in production, payout 85–95% rather than 89–95%, 0029 seed 50% unspecified, 0030 incomplete, market symbol/timeframe gaps, partial public baseline and incomplete restore/rollback proof.
+
+**GATE0_DECISION: NO-GO.** No production changes.
