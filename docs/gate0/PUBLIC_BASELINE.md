@@ -1979,3 +1979,10 @@ Fast captures of Home/Admin/Owner before client rendering completed are supersed
 - Screenshot is persisted on `audit/gate0-v11`; origin HTTP status remains BELUM DIKETAHUI because the screenshot endpoint does not expose the navigation response status. Route-by-route smoke remains PARTIAL.
 - The prior invalid/truncated artifact was replaced; the metadata now records only the verified capture.
 
+### Run 249 visual observation — frozen public homepage
+
+- The verified 390×844 screenshot shows the existing public homepage hero text about a digital-asset ecosystem, multi-asset wallet, market information, and Long/Short trading. The lower section advertises flexible digital-asset trading and shows PAXG/BTC/ETH/USDT market cards.
+- This is the current frozen public homepage baseline, not the BINER Member experience. No public copy, component, route, or auth page was changed.
+- This legacy public messaging must remain isolated from the non-cash BINER Member UI; the frontend ownership map must verify no public/auth/shared component is reused for the new Member game.
+- Screenshot artifact and hashes are recorded in the Run 249 metadata file above. Public HTTP status and route-by-route smoke tests remain BELUM DIKETAHUI.
+
