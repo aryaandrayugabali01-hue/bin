@@ -723,3 +723,13 @@ Production `koin_rounds` table CHECK currently accepts only legacy .vxc symbols;
 - Ticker TTL 5s; max stale cache 60s; ticker timeout 5s; chart timeout 7s. The code stamps updatedAt at fetch time and does not preserve/validate provider quote timestamps against a freshness threshold. Provider fallback and stale-cache behavior exist, but source-timestamp freshness remains BELUM DIKETAHUI.
 - `/api/market` is separate from `handleKoinRequest`; `src/koin-engine.js` does not import market data. This confirms the feed is not the round-outcome source, but the feed contract is not ZIP-complete.
 - Production `/api/health` still advertises min/max stake 100–100,000 and payout 1.85x–1.95x; active ZIP requires 1.89x–1.95x total and does not define min/max stake.
+
+
+## Run 259 — Active Koin Market Reference integration audit (2026-12-17T04:45:24+07:00)
+
+- Current public market provider supports PAXG/BTC/ETH/BNB/SOL/XRP/USDT, not the active Koin set BTC/USDT, ETH/USDT, XAU/USD, EUR/USD. Legacy chart helper supports BTC/ETH/etc and GOLD→PAXG proxy, but no EUR/USD or true XAU/USD.
+- Provider order: Kraken → Binance → CoinGecko for public ticker; Binance → Kraken for legacy chart helper. Public ticker cache 5s, max stale 60s, timeout 5s; chart cache 5s, max stale 60s, timeout 7s. Ticker `updatedAt` is fetch time, not exchange timestamp; candles retain provider timestamps.
+- `GET /api/market` returns old public ticker. Query forms with `symbol` or `rates` are classified legacy-disabled and return 410. The legacy chart UI still calls the retired query route.
+- Koin Home/Arena UI explicitly shows feed/chart placeholders; authenticated Member does not receive the public ticker fetch. No Koin market-data hook was found. Round outcome source is independent of market price.
+- Existing tests cover legacy provider fallback/stale handling only; no tests cover the four Koin pairs or Koin UI stale/disconnect states.
+- Decision: Koin Market Reference integration NO-GO / not implemented; market remains visual-only by source separation. Evidence: [Run 259](evidence/run259-market-reference-provider-freshness-audit-20261217-044524wib.md).
