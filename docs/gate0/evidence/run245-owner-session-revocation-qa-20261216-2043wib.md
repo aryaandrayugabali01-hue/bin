@@ -54,8 +54,8 @@ GitHub Actions [#1397 / run 49809886205](https://github.com/aryaandrayugabali01-
 - Full 30-migration history on isolated Wrangler local D1: PASS; production D1 was not targeted.
 - `npm run check`: PASS (`node --check` for `src/index.js`, `src/ui.js`, `src/koin-engine.js`).
 - `npm test`: 371 tests total; 368 pass, 0 fail, 0 skipped, 3 TODO.
-- New source-level Owner revocation assertion: PASS.
-- New local-D1 integration test is included in the exact-head suite; the workflow completed successfully.
+- New source-level Owner revocation assertion passed as TAP subtest 81.
+- The real Wrangler Worker + isolated local-D1 bootstrap/recovery integration test passed as TAP subtest 173; this test contains the new revocation scenarios.
 - The three remaining TODOs are active-ZIP acceptance gaps: BATCH_QUOTA allocation/isolation/remainder audit; payout profit factor 0.89–0.95 and total 1.89x–1.95x; stake-bound reconciliation.
 - Deployment job: not run on this candidate branch.
 
