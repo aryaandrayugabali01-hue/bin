@@ -5001,3 +5001,10 @@ A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no
 - `GATE0_DECISION.md`: `5c4db793b2f593d763aaa5c6cffcd2db7cf5feee`.
 - Earlier progress-ledger update: `66b0c55d3cf8952a7503aefd9cada2375525aaf9`; this commit adds the complete Run 250 commit index.
 - Final compare main...audit/gate0-v11: ahead 220 / behind 0; 300 changed paths, all under `docs/`; zero source, test, workflow, migration, or public/auth code paths changed.
+
+
+### Run 250 next-task correction (2026-12-17T00:36:29+07:00)
+
+- Market provider/source mapping is now evidenced in `MARKET_REFERENCE_AUDIT.md` and the Run 250 evidence file; its acceptance remains NO-GO because the symbols/timeframes/freshness contract is incompatible.
+- Next exact task: `G0-RUN251-PUBLIC-BASELINE-RESTORE-AND-OWNER-REVIEW` — refresh the complete public route/asset matrix and visual evidence; re-check restore/rollback workflow evidence; retain independent Owner security review as an external blocker. No production export or deploy without the required control.
+- Decision update commit: `ffcf90d1d9e3615b5873acca39769ec7b086ac26`.
