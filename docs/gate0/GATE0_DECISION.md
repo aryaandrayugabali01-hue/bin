@@ -5911,3 +5911,20 @@ The audit branch is now at `33e1b28329b2c1140bcaf497d3dc7a03787347e9` (111 ahead
 | Active-ZIP outcome and DB compatibility | BATCH_QUOTA and 0.89–0.95 payout remain unimplemented in main/production 0028 | NO-GO |
 
 **OVERALL: GATE 0 NO-GO.** The candidate secret guard and session revocation code pass isolated QA, but neither is deployed; production Owner credentials/guard remain absent, the project-approved issuance/reset runbook is unknown, and active-ZIP outcome/schema gaps remain. No production deployment, migration, provisioning, or ledger/round mutation is authorized. Evidence: [Run 246](evidence/run246-owner-secret-workflow-audit-20261216-2049wib.md).
+
+
+## Run 247 — Decision matrix delta
+
+| Area | New evidence | Decision |
+|---|---|---|
+| Authoritative package | SHA exact; ZIP integrity PASS; manifest 64/64 | PASS for package identity |
+| Owner credential readiness | No Owner user/guard/session; required Owner secret names absent from active Worker | NO-GO |
+| Owner session revocation | Candidate endpoint and rotation integration test added; exact-head CI #1409 pending | PARTIAL |
+| Secret rotation procedure | Issuance/reset authority, custody, distribution and recovery runbook not specified or proven | BELUM DIKETAHUI / NO-GO |
+| Release migration ordering | Candidate preflight checks secret binding names before remote D1 migration; exact-head CI #1409 pending | PARTIAL |
+| Deployment token permission | GET Worker secret metadata permission not proven for GitHub deployment token | BELUM DIKETAHUI |
+| Independent security review | PR #102 has zero review submissions and zero review threads | NO-GO |
+| Production D1 safety | SELECT only; rows_written=0; changed_db=false | PASS for read-only constraint |
+
+Overall decision remains **GATE 0 NO-GO**. The new work is candidate-only and does not close other critical frontend/API/ledger/outcome/market-data/public-baseline/rollback items.
+Evidence: [Run 247](evidence/run247-owner-secret-rotation-review-20261216-2136wib.md).
