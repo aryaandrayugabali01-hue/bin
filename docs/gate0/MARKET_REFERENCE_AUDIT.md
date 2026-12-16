@@ -713,3 +713,13 @@ Production `koin_rounds` table CHECK currently accepts only legacy .vxc symbols;
 - Main migration `0030_koin_canonical_market_reference_symbols.sql` is a candidate schema update only; it preserves historical .vxc values and has not been applied to production.
 - This proves the deployed round symbol contract is not yet aligned with the ZIP. Provider mapping, quote timestamp/freshness, stale threshold, refresh, missing/disconnected/error behavior and visual-only binding remain separate acceptance items.
 - See [Run 250 evidence](evidence/run250-production-worker-schema-and-outcome-repro-20261217-0036wib.md).
+
+
+### Run 250 — provider, symbol, timeframe and freshness source audit (2026-12-17T00:36:29+07:00)
+
+- Deployed `src/market-data.js` exactly matches current main. Providers and fallback order: Kraken -> Binance -> CoinGecko.
+- Required bases are PAXG, BTC, ETH, BNB, SOL, XRP. XAU/GOLD is a PAXG proxy, not spot XAU/USD. EUR/USD is absent. The chart allow-list likewise omits EUR/USD.
+- Available chart intervals: 1m, 5m, 15m, 1H, 4H, 1D, 1W, 1M. ZIP requires 1m, 5m, 15m, 30m, 1H; 30m is absent.
+- Ticker TTL 5s; max stale cache 60s; ticker timeout 5s; chart timeout 7s. The code stamps updatedAt at fetch time and does not preserve/validate provider quote timestamps against a freshness threshold. Provider fallback and stale-cache behavior exist, but source-timestamp freshness remains BELUM DIKETAHUI.
+- `/api/market` is separate from `handleKoinRequest`; `src/koin-engine.js` does not import market data. This confirms the feed is not the round-outcome source, but the feed contract is not ZIP-complete.
+- Production `/api/health` still advertises min/max stake 100–100,000 and payout 1.85x–1.95x; active ZIP requires 1.89x–1.95x total and does not define min/max stake.
