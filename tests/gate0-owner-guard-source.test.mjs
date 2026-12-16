@@ -52,6 +52,7 @@ test('Owner-wide session revocation is guard-bound, atomic with audit, and clear
   assert.match(source, /SELECT owner_user_id FROM owner_guard WHERE singleton_id=1/);
   assert.match(source, /DELETE FROM sessions WHERE user_id=\?/);
   assert.match(source, /OWNER_SESSIONS_REVOKED/);
+  assert.match(source, /SELECT \?,\?,\?,\?,\?,\? WHERE changes\(\) > 0/);
   assert.match(source, /env\.DB\.batch\(\[/);
   assert.match(source, /sessionCookie\('', 0, 'biner_owner_session', 'Strict'\)/);
 });
