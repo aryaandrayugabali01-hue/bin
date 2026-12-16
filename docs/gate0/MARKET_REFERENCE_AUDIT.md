@@ -733,3 +733,11 @@ Production `koin_rounds` table CHECK currently accepts only legacy .vxc symbols;
 - Koin Home/Arena UI explicitly shows feed/chart placeholders; authenticated Member does not receive the public ticker fetch. No Koin market-data hook was found. Round outcome source is independent of market price.
 - Existing tests cover legacy provider fallback/stale handling only; no tests cover the four Koin pairs or Koin UI stale/disconnect states.
 - Decision: Koin Market Reference integration NO-GO / not implemented; market remains visual-only by source separation. Evidence: [Run 259](evidence/run259-market-reference-provider-freshness-audit-20261217-044524wib.md).
+
+
+## Run 263 — canonical symbol persistence audit (2026-12-17T06:38:31+07:00)
+
+- Main `validateRoundInput` accepts exactly `BTC/USDT`, `ETH/USDT`, `XAU/USD`, `EUR/USD` (src/koin-engine.js:205) and returns the symbol unchanged (line 215); `startRound` persists that exact value (line 268).
+- Main migration 0030 adds those four canonical symbols to the `koin_rounds` CHECK while preserving historical .vxc values. Production D1 is only at migration 0028, whose symbol CHECK accepts only .vxc values. Local synthetic SQLite test using the exact production CHECK rejects `BTC/USDT` and accepts `XAUUSD.vxc`.
+- Therefore the current main handler and production schema are incompatible for new canonical-symbol rounds. Whether deployed Worker v89 includes a mapping is BELUM DIKETAHUI; Cloudflare version metadata has no Git commit SHA and v89 predates current main commit.
+- Provider/API, source timestamp, freshness/stale threshold, refresh, missing/stale/disconnected/rate-limit behavior and fallback remain BELUM DIKETAHUI. Market Reference remains visual only by product decision; no market price may determine outcome.
