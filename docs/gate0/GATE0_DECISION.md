@@ -6290,3 +6290,19 @@ Evidence: [Run 261](evidence/run261-admin-winrate-ui-and-test-acceptance-audit-2
 No production source, Worker, D1 schema/data, balances, ledger, rounds, settlements, users, sessions, public/auth pages or secrets were changed. Next exact task: G0-RUN263-OWNER-SESSION-CSRF-AND-API-ROUTE-REGRESSION-REVIEW.
 
 Evidence: [Run 262](evidence/run262-api-role-external-consumer-inventory-20261217-052823wib.md).
+
+
+## Run 263 decision update (2026-12-17T06:30:25+07:00)
+
+| Gate area | New evidence | Status |
+|---|---|---|
+| Owner bootstrap/session routing | PR #102 candidate fixes stale Owner-cookie shadowing and adds a Wrangler/local-D1 regression; exact-head Actions #1474 pending | PARTIAL |
+| Owner/CSRF security | Candidate contains singleton guard, atomic bootstrap, Origin/Fetch-Metadata checks and dual-key rate limit; current main/Worker v89 do not contain these changes | NO-GO |
+| Owner credentials/custody | Production secret names OWNER_USERNAME, OWNER_PASSWORD, BINER_BOOTSTRAP_KEY absent; authority and custody assignments unknown | NO-GO |
+| Production D1 | 28 migrations through 0028; 25 tables; Owner/guard 0; Koin operational rows 0; legacy wallets 18 | NO-GO |
+| Public baseline | Existing route/screenshot baseline remains partial; no new public smoke/screenshot run in this execution | PARTIAL |
+| Backup/restore | Official Time Travel behavior documented; account plan/retention and actual isolated restore verification remain unknown | PARTIAL |
+
+**OVERALL: NO-GO.** PR #102 is candidate-only and unmerged. Exact-head CI is pending and independent human security review is outstanding. No functional Koin, round, ledger, schema, provisioning or production-data phase is authorized.
+
+Evidence: [Run 263](evidence/run263-owner-bootstrap-stale-cookie-review-20261217-063025wib.md).
