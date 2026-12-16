@@ -958,3 +958,11 @@ Migration 0030's table CHECK admits PROBABILITY/BATCH_QUOTA, but its `koin_round
 - Migration 0029 seeds 50% GLOBAL without an active-ZIP default; 0029 and 0030 are not applied. Stake bounds 100–100,000 are present in source/schema but the active data/API contract leaves min/max BELUM DIKETAHUI.
 - Production policy versions, batches and rounds remain empty; no live outcome acceptance can be claimed.
 - Evidence: [Run 233](evidence/run233-current-source-worker-d1-ci-20261216-0828wib.md).
+
+
+## Run 235 — active contract values and unresolved bounds
+
+- Active package specifies winning profit factor `r=0.89–0.95` in 0.01 steps, so total return is 1.89x–1.95x. Current main/D1 still enforce 0.85–0.95 / 1.85x–1.95x; direct mismatch.
+- Active package requires `PROBABILITY` and `BATCH_QUOTA`; current main/D1 remain PROBABILITY-only and reject BATCH_QUOTA.
+- Active package UI stake presets: 250, 500, 1,000 and 2,500 Koin; other options follow server configuration. It explicitly marks minimum/maximum stake as **BELUM DIKETAHUI**. Current source's 100–100,000 hard bounds are implementation facts, not an approved product limit.
+- No code, schema or D1 mutation was made for these discrepancies during Gate 0.
