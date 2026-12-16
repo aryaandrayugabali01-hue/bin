@@ -87,3 +87,11 @@ Public/auth pages: unchanged. Main source: unchanged. Production Worker: unchang
 - Cloudflare read-only GET confirms `biner-db` is the existing production database, 24 tables, 438,272 bytes, version `production`.
 - GET `/time_travel/bookmark` returned a non-empty bookmark. Cloudflare API exposes `POST /time_travel/restore`.
 - No production export, backup, restore, bookmark token disclosure or database write was performed. The isolated local snapshot-restore regression passed in Actions #1350; a Cloudflare D1 QA restore rehearsal remains outstanding.
+
+
+## Final exact audit branch CI (2026-12-16T10:40:00+07:00)
+
+- Audit branch final head `80803151bf0cc4a513338dc01ee1259e79a44c19`; main comparison 45 ahead / 0 behind.
+- Actions #1355 / run `49711504049`: SUCCESS; source pack PASS; full local D1 migration history PASS; `npm run check` PASS; `npm test` 347/347 PASS, 0 fail, 0 skipped, 0 TODO; production deploy SKIPPED.
+- Candidate PR #103: 348/348 PASS, no deploy. Candidate PR #102: 366 pass, 0 fail, 3 TODO, no deploy; independent review absent.
+- Audit branch changes are documentation/evidence only. No production or main changes.
