@@ -3158,3 +3158,12 @@ Latest audit branch head is `14eb6d12f13b9deeee029f4ce5c2a6cf6f8e3dbb`; PR #60 r
 - Audit branch `43f30013cb0151d75acf823143e429c90ee7d5d0`, Actions #1360 / run `49712120097`: SUCCESS; source pack PASS; full migrations on isolated local D1 PASS; `npm run check` PASS; `npm test` 347/347 PASS, 0 fail, 0 skipped, 0 TODO; deploy SKIPPED.
 - PR #102 exact head `1f0eef5e2f6b0c7391a47c239080cb31a1c7654d`, Actions #1352: 366 pass, 0 fail, 3 TODO. TODO #1 BATCH_QUOTA and #2 payout range are direct active-package mismatches. TODO #3 min/max stake remains BELUM DIKETAHUI; active ZIP only specifies presets 250/500/1,000/2,500 and server-configured additional options.
 - Existing code bounds 100–100,000 are not promoted to product contract.
+
+## Run 237 — exact-head Owner candidate validation
+
+- PR #102 exact head 850abb250ff2027d7bb5ce96ddd76778e28143a0; GitHub Actions #1365 / run 49719464329: SUCCESS.
+- Job steps confirm source packing, full migration history applied to isolated Wrangler local D1, and validation. Job log confirms npm run check && npm test; result: 367 passed, 0 failed, 3 TODO. Deploy job SKIPPED.
+- TODOs remain active-package gaps: BATCH_QUOTA scope isolation/random order/remainder accounting; payout 0.89–0.95 / total 1.89x–1.95x; hard stake min/max reconciliation remains BELUM DIKETAHUI.
+- PR #102 is OPEN/unmerged; review API and review-thread API are empty. This CI result is not independent security approval and is not production acceptance.
+- PR #60 audit branch head 0d8128fff05ddc92c406a1d320b026f5f9af8e62; 391/391 changed paths are under docs/. No source/test/public/auth path is changed by the audit PR.
+- No production deployment, D1 export/restore, migration, DDL/DML, provisioning, user/session/role change or secret read. Evidence: [Run 237](evidence/run237-production-koin-trigger-owner-ci-20261216-1223wib.md).
