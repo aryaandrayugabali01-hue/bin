@@ -5090,3 +5090,18 @@ A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no
 - PR #102 exact head `7390f5c539a491c852227a475b2b623372671511`; Actions #1484 / run `49933039320` IN_PROGRESS at the full D1 migration-history step. #1480 was cancelled after the branch advanced; no test pass is claimed for #1484 yet.
 - PR #103 exact head `15400886ce14569811c31be8c398e7023e9f21c5`; atomic GLOBAL pause review found no defect; Actions #1348 SUCCESS (348/348), but PR remains draft/open/unmerged.
 - Next exact task: `G0-RUN264-PR102-CI-1484-CLOSEOUT` — retrieve exact-head CI result, fix any failure on the candidate branch, then continue the unresolved Admin-Koin permission contract and public baseline evidence review. Gate 0 remains NO-GO.
+
+
+## Run 263 — G0-RUN263-PRODUCTION-SCHEMA-AND-OUTCOME-CONTRACT-DRIFT (2026-12-17T06:38:31+07:00)
+
+- Reopened and verified the authoritative ZIP SHA/CRC/manifest (64/64); README, Master Plan, product decisions and Admin Winrate spec reviewed.
+- Current main f7a23 contains 30 migration files; production D1 biner-db is at 28 through 0028. 0029 Global 50% seed and 0030 canonical symbol expansion are unapplied.
+- Verified production 0028 trigger SQL by SELECT from sqlite_master. It rejects BATCH_QUOTA policy/round records and allows payout 85–95%; current main source also hardcodes PROBABILITY and selects 85–95%, conflicting with active 89–95% product contract.
+- Verified main validateRoundInput accepts canonical symbols and startRound persists them unchanged; production 0028 schema rejects those symbols. Migration 0030 on main fixes symbol CHECK but is unapplied.
+- Ran local in-memory SQLite reproduction using exact production CHECK/trigger predicates: canonical BTC/USDT rejected, legacy XAUUSD.vxc accepted; GLOBAL and round BATCH_QUOTA rejected; 85/88 accepted. No production writes.
+- D1 production query meta rows_written=0, changed_db=false. Koin accounts/ledger/rounds/policy versions/batches/audit remain zero; legacy wallets 18.
+- Worker v89 deployed 2026-12-15T04:30:15Z; current main commit f7a23 at 05:53:51Z. Version metadata lacks Git SHA, so deployed source mapping remains BELUM DIKETAHUI.
+- PR #102 current head 7390f5c; exact-head Actions #1484 in progress (full migration history and source/regression test steps not yet completed). PR #103 exact head 15400886; Actions #1348 success 348/348; candidate pause fix does not solve BATCH_QUOTA/payout/migration drift.
+- Files updated: evidence Run 263, OUTCOME_ADMIN_AUDIT.md, DATABASE_LEDGER_MAP.md, API_INVENTORY.md, MARKET_REFERENCE_AUDIT.md, GATE0_DECISION.md, GATE0_BASELINE.md, PROGRESS_LEDGER.md, QA_RELEASE_BASELINE.md.
+- Production boundary: public/auth pages unchanged; Worker unchanged; D1 unchanged; balances/ledger/rounds/settlements/users/sessions unchanged; no secrets values read; no export/restore/deploy.
+- Next exact task: G0-RUN264-PR102-CI-1484-CLOSEOUT-AND-MIGRATION-DRIFT-ACCEPTANCE — poll CI #1484, then continue source-to-deployment mapping and public baseline verification. Gate 0 NO-GO.
