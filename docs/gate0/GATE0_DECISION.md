@@ -5868,3 +5868,18 @@ The audit branch is now at `33e1b28329b2c1140bcaf497d3dc7a03787347e9` (111 ahead
 | Release / rollback | Manual workflow requires explicit release, migration, deploy approvals plus Gate0 GO, backup/restore and Worker rollback evidence; full restore/rollback acceptance remains incomplete | PARTIAL |
 
 **GATE0_DECISION: NO-GO.** Worker provenance is resolved, but production Owner authentication/credential readiness, active-ZIP outcome compatibility, market/public evidence, and release acceptance remain incomplete. No functional round/outcome, provisioning, balance/ledger mutation, production migration, or Worker deployment is authorized. See [Run 243 evidence](evidence/run243-worker-provenance-owner-secret-readiness-20261216-1822wib.md).
+
+
+## Run 244 — Owner credential readiness decision (2026-12-16T19:34:11.183+07:00)
+
+| Area | Fresh evidence | Decision |
+|---|---|---|
+| Active Worker secret bindings | Only ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET; Owner/bootstrap bindings absent | NO-GO |
+| Cloudflare secret controls | Names-only list; individual GET omits value; provider supports put/update/delete; normal `wrangler secret put` deploys immediately | Platform capability PASS; project procedure BELUM DIKETAHUI |
+| Repository Owner runbook | No Owner issuance/reset/rotation procedure found in main docs/workflows; deploy workflow only gates the Cloudflare deployment token | NO-GO |
+| Deployed Owner auth | Main source expects OWNER_USERNAME/PASSWORD; control login returns 503 if absent; deployed bootstrap is non-atomic | NO-GO |
+| Candidate Owner remediation | PR #102 open/unmerged, head 850abb250ff2027d7bb5ce96ddd76778e28143a0; 0 reviews; CI #1365 SUCCESS; deploy SKIPPED | PARTIAL, not production acceptance |
+| Owner session reset | Candidate exposes current-session logout only; no Owner-wide revocation/reset path; session max-age 4h | NO-GO / security gap |
+| Production D1 identity | Owner=0, owner_guard=0; admin=1, user=3; latest migration 0028 | NO-GO |
+
+**GATE0_DECISION: NO-GO.** Provider secret-management capability is verified, but the project-approved Owner issuance/reset process and Owner-wide session revocation are not. No Owner secret was written, rotated, deleted, or deployed. No production D1 mutation or Worker deployment occurred. See [Run 244 evidence](evidence/run244-owner-credential-issuance-reset-audit-20261216-1932wib.md).
