@@ -1670,3 +1670,10 @@ A fresh SELECT from production `sqlite_master` confirms `koin_rounds.symbol` is 
 - Trigger inspection: koin_round_probability_only rejects BATCH_QUOTA and any batch ID/position. koin_round_validate_stake_bounds enforces 100.00–100,000.00 Koin. The active ZIP specifies 250/500/1,000/2,500 presets but no explicit minimum/maximum, so product limits remain BELUM DIKETAHUI.
 - Settlement trigger currently accepts win_profit_percent 85–95 and total_multiplier_bp 18500–19500, not the active ZIP's 89–95% and 1.89x–1.95x.
 - All D1 queries were SELECT-only: rows_written=0, changed_db=false. No schema/data changes.
+
+## Run 248 addendum — unapplied migration authority review (2026-12-16T22:39:33+07:00)
+
+- Current main contains migration files 0029 and 0030; production remains applied through 0028.
+- 0029_seed_global_winrate_50.sql seeds a Global target of 50.00%. The active ZIP does not specify an initial Global percentage; it specifies only the 0–100% range and Global default scope. Initial value remains BELUM DIKETAHUI. Do not apply 0029 as a production seed without an active-package decision.
+- 0030_koin_canonical_market_reference_symbols.sql adds the four canonical visual-reference symbols, but keeps historical .vxc values and does not fix the BATCH_QUOTA trigger or payout range. Production has not applied it.
+- No DDL/DML or migration was executed in this audit.
