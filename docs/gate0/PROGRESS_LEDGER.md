@@ -4823,3 +4823,20 @@ A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no
 - Blockers: approved Owner issuance/reset/rotation runbook remains BELUM DIKETAHUI; PR #102 requires independent review; manual revoke-all must be part of any future credential rotation; active ZIP BATCH_QUOTA/payout/stake TODOs remain.
 - Next exact task: `G0-OWNER-SECRET-ROTATION-REVIEW-247` — independent static review of the candidate secret guard and manual revoke sequence; keep production unchanged.
 - Evidence: [Run 246](evidence/run246-owner-secret-workflow-audit-20261216-2049wib.md).
+
+## Run 248 — G0-OWNER-RELEASE-TOKEN-FAIL-CLOSED-248
+
+- Timestamp: 2026-12-16T22:36:10+07:00 (Asia/Jakarta); UTC 2026-12-16T15:36:10Z.
+- Authority: exact active Library ZIP reopened; SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; archive integrity PASS; manifest 64/64 file bytes and SHA-256 PASS.
+- Production identity refreshed: main f7a23ff8dc5549f6980c213ff5fb69225a1ca797; Worker biner v89 dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b at 100%; deployment f5623454-2c7c-451e-a0c2-fb59e28edff1; domain biner.my.id; D1 binding DB → biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
+- Candidate PR #102 exact head ee168075587340bc12177e4d2d1bf82cc1a986b1, OPEN/unmerged. Candidate changes: .github/workflows/deploy.yml now fails the approved release job when the Cloudflare token is absent and requires secret-name preflight → remote D1 migration → Worker deploy in sequence; tests/worker-required-secret-preflight.test.mjs adds missing-token and ordering regressions. Commits: b3aeac4420acf44f2f2277bea2a062a2af13105a, ee168075587340bc12177e4d2d1bf82cc1a986b1.
+- Exact-head Actions #1413 / run 49834605631: source pack PASS; dependency install PASS; full local D1 migration history PASS; npm run check && npm test IN PROGRESS at capture. No full-suite PASS claim.
+- Fresh Cloudflare secret-name inventory: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET only; Owner/bootstrap secret names absent; values not read.
+- Production D1 SELECT-only: 28 migrations through 0028; users 4 (1 active Admin, 3 active Members), Owner 0, owner_guard 0; Koin accounts/ledger/rounds/policy versions/policy audit/batches all 0; legacy wallets 18; legacy ledger/deposit/exchange/withdrawal rows 0. Trigger inspection confirms BATCH_QUOTA rejected; payout trigger permits 85–95% / 1.85x–1.95x, conflicting with active ZIP 89–95% / 1.89x–1.95x. Stake trigger enforces 100–100,000 Koin, while ZIP lists presets 250/500/1,000/2,500 and does not define min/max; bounds remain BELUM DIKETAHUI.
+- D1 query metadata: every query rows_written=0, changed_db=false. Public URL opens through web were inaccessible; no new HTTP/screenshot/hash claimed.
+- Evidence: docs/gate0/evidence/run248-owner-release-token-and-production-contract-recheck-20261216-2236wib.md.
+- Audit evidence commit: 5d8852b90fa9000684a7c4c0dcf9139efe5a734c; Gate0 decision append committed separately below.
+- Production impact: public/auth pages NO; Worker/version/traffic NO; D1 schema/data NO; users/sessions/balances/ledger/rounds/settlements NO; secret values/secret writes NO; migration/deploy NO.
+- Tests: no local full-repository test run; exact-head Actions #1413 still running. Prior exact-head #1409 on parent candidate passed local migration/source/check and 376 passed with 3 TODO; those TODOs remain unresolved active-ZIP acceptance gaps, not waived.
+- Blockers: no Owner identity/guard/secrets or approved issuance/reset runbook; no independent human security review; production BATCH_QUOTA and payout contract mismatch; stake min/max unspecified; public browser baseline and production restore/Worker rollback acceptance incomplete.
+- Next exact task: G0-OWNER-SECRET-ROTATION-CI-AND-INDEPENDENT-REVIEW-249 — close Actions #1413, then continue independent Owner review/runbook and active-ZIP schema/payout/stake gap reconciliation without production writes.
