@@ -986,3 +986,15 @@ Migration 0030's table CHECK admits PROBABILITY/BATCH_QUOTA, but its `koin_round
 - These are Gate 0 blockers, not authorization to implement outcome/ledger/migration. No runtime or production data changes were made.
 - Evidence: [Run 238 public pixel diff and Koin trigger report](evidence/run238-public-pixel-diff-production-koin-trigger-20261216-1341wib.md).
 
+
+
+## Run 239 — authoritative contract reconciliation — 2026-12-16T14:25:01+07:00
+
+- Main source has a GLOBAL/PER_USER resolver and effective-time/expiry handling, but `resolvePolicy()` hardcodes PROBABILITY and the Admin write path rejects `distributionMode`, `mode` and `batchSize`. Source: `src/koin-engine.js:114-140,334-354`.
+- Per-round probability outcome selection is present in main source; BATCH_QUOTA allocation, randomized batch order, per-scope batch isolation, partial/remainder accounting and batch snapshot assignment are absent. Source: `src/koin-engine.js:217-285`.
+- Winning profit is currently 85–95%, total 1.85x–1.95x; active ZIP requires profit 0.89–0.95 and total 1.89x–1.95x. Source: `src/koin-engine.js:163-190`; migrations 0027/0028/0030 retain 85–95%.
+- Main tests explicitly assert that BATCH_QUOTA is retired (`tests/koin-engine.test.mjs:275-281`; integration test lines 138-142). Those tests and the 2026-12-15 product amendment/contract conflict with the active 11 December ZIP and are not valid acceptance evidence.
+- Migration 0029's initial 50.00% GLOBAL seed is a 15 December assumption; the active ZIP does not specify a numeric initial GLOBAL rate. Migration 0026's 100–100,000 stake range is also absent from the active ZIP.
+- Production is still at migration 0028, with zero policy/account/round rows. Migration 0030 does not implement BATCH_QUOTA and retains the payout mismatch.
+- The exact ZIP was not resolvable from Library in this run; the requested SHA is recorded but was not re-hashed. See [Run 239 evidence](evidence/run239-outcome-contract-reconciliation-20261216-1425wib.md).
+- Decision: **NO-GO**. Do not treat current passing CI or the 15 December amendment as a replacement for the active ZIP.
