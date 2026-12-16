@@ -5802,3 +5802,7 @@ No implementation, migration, provisioning, balance/ledger/round mutation or dep
 | QA/release | Main/PR workflows green but test expectations conflict with active ZIP; rollback/review still incomplete | PARTIAL / NO-GO |
 
 GATE0_DECISION: NO-GO. Acceptance matrix created at [ACCEPTANCE_MATRIX_ACTIVE_ZIP.md](ACCEPTANCE_MATRIX_ACTIVE_ZIP.md). Do not begin functional rounds/outcomes, policy writes, provisioning, ledger changes or migrations. Continue independent Gate 0 source/schema/security/public-baseline verification.
+
+## Run 240 correction — audit branch pull-request association
+
+A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no pull request. Issue/PR number 60 has a different title (test(gate0): verify API error and account-ownership contracts) and is not confirmed as the audit branch's PR. Earlier progress notes that associated PR #60 with audit/gate0-v11 are superseded by this check. The audit branch exists and is updated directly; no PR association is claimed. The compare API returned 300 file entries (its response cap); all 300 returned paths were under docs/, but this call does not prove the complete changed-file list. Every commit made in Run 240 is documented as a docs/gate0 file update.
