@@ -2647,3 +2647,14 @@ PR #103 adds a same-statement GLOBAL pause predicate to round creation and passe
 - Main `/api/config` advertises 100–100,000 Koin stake limits and total payout 1.85–1.95; neither stake bounds nor the 85–95 profit contract match the active ZIP.
 - Cloudflare Worker v89 version metadata only identifies `source=wrangler`; no Git SHA is present. Production source-to-deployment mapping remains **BELUM DIKETAHUI**. The production D1 schema remains at migration 0028 and is not compatible with main's canonical symbol validator until migration 0030.
 - See [Run 239 evidence](evidence/run239-outcome-contract-reconciliation-20261216-1425wib.md).
+
+## Run 249 — verified Koin route ownership and Admin policy contract (2026-12-16T23:25:40+07:00)
+
+- `src/index.js` selects the session cookie by route family, calls `requireUser`, then passes the session-derived user to `handleKoinRequest`.
+- Member routes in `src/koin-engine.js`: `GET /api/koin/policy`, `GET /api/koin/account`, `POST /api/koin/rounds`, `GET /api/koin/rounds`, `GET /api/koin/rounds/{id}`, `GET /api/koin/ledger`.
+- Member queries use `user.id` from the session and scope account, round, and ledger reads by user ID; round detail rejects an ID not owned by that user.
+- Admin Koin route family is `/api/admin/koin/*`; handler permits Admin/Owner roles. Current policy write path rejects mode/batch fields and only creates Probability policies.
+- Owner singleton validation is absent from current main `currentUser`; PR #102 contains a candidate fix but is unmerged/unreviewed.
+- No Koin API request was executed against production; no production rows or PII were read.
+- Evidence: [Run 249 production schema/source/market audit](docs/gate0/evidence/run249-production-schema-deployed-source-and-market-audit-20261216-2325wib.md).
+
