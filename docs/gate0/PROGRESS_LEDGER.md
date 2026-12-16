@@ -4788,5 +4788,5 @@ A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no
 - Production impact: public/auth pages NO; Worker/version/traffic NO; D1 schema/data NO; balances/ledger/rounds/settlements/users/sessions NO; secret values NO; deployment NO.
 - Decision: **GATE 0 NO-GO**. Cloudflare secret-management capability is documented, but the project-approved Owner credential issuance/reset runbook is BELUM DIKETAHUI; Owner-wide session revocation is an additional security gap.
 - Next exact task: `G0-OWNER-SESSION-REVOCATION-ROTATION-245` — verify and, if needed, implement/test a safe Owner-wide session revocation mechanism on a non-production candidate branch before any credential rotation can be treated as recoverable.
-- Final audit branch commit for this run will be recorded after this ledger append.
+- Initial Run 244 ledger append commit: `b004d7e78d905c393dd6f87d1ca3266560e076f8` (verified as the audit branch head immediately after the append).
 - Evidence: [Run 244](evidence/run244-owner-credential-issuance-reset-audit-20261216-1932wib.md).
