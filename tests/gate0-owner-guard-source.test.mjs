@@ -21,8 +21,10 @@ test('Owner bootstrap selects a validated singleton Owner session and ignores st
   assert.ok(source.includes("const ownerBootstrapSession = isOwnerBootstrap"));
   assert.ok(source.includes("? await currentUser(request, env, 'biner_owner_session')"));
   assert.ok(source.includes("const ownerBootstrapUsesOwnerSession = ownerBootstrapSession?.role === 'owner';"));
-  assert.match(source, /const user = ownerBootstrapUsesOwnerSession\\s*\\?\\s*ownerBootstrapSession\\s*:\\s*await requireUser\\(request, env, sessionName\\);/);
-});test('Owner bootstrap batches guard, role, session and audit writes', () => {
+  assert.match(source, /const user = ownerBootstrapUsesOwnerSession\s*\?\s*ownerBootstrapSession\s*:\s*await requireUser\(request, env, sessionName\);/);
+});
+
+test('Owner bootstrap batches guard, role, session and audit writes', () => {
   assert.match(source, /INSERT INTO owner_guard\(singleton_id,owner_user_id\)[\s\S]{0,500}UPDATE users SET role='owner'[\s\S]{0,600}INSERT INTO sessions[\s\S]{0,500}auditStatement\([\s\S]{0,300}await env\.DB\.batch\(statements\)/);
 });
 
