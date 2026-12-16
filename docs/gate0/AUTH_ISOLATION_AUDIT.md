@@ -2751,3 +2751,14 @@ The credential prerequisite is an implementation-safety condition derived from t
 - Direct round resource-ID tampering is explicitly tested: koin-engine.test.mjs 213–223 expects 404 and asserts `WHERE id=? AND user_id=?` uses Member B. Equivalent explicit A/B runtime coverage for every other resource family was not all found; overall isolation acceptance PARTIAL.
 - Current main still lacks Owner guard binding in session resolution (index.js 82–95) and uses non-atomic bootstrap writes (651–662). Candidate PR #102 has guard/atomic remediation but remains unmerged and without human review. Owner authorization remains NO-GO.
 - Evidence: [Run 255](evidence/run255-current-main-api-owner-scoping-resource-id-audit-20261217-0436wib.md).
+
+
+## Run 262 — current-main session, role and CSRF route verification (2026-12-17T05:28:23+07:00 (Asia/Jakarta))
+
+- Member Koin read/write identity remains derived from the authenticated server session; the round detail query includes both id and user_id. The cross-account round-ID 404 regression is present; complete A/B coverage for all other resource families remains BELUM DIKETAHUI / PARTIAL.
+- Current Owner bootstrap is not reachable by a first Owner: the /api/owner/* path selects biner_owner_session before POST /api/owner/bootstrap is dispatched. Production has zero active Owner and zero owner_guard rows.
+- currentUser does not enforce the owner_guard singleton. Candidate PR #102 adds exact guard binding, Member-first atomic bootstrap and Owner session issuance, but it is open/unmerged and has no independent human security review.
+- Current main has no exact-Origin or Sec-Fetch-Site validation for unsafe cookie-authenticated API requests. Candidate PR #102 adds those checks; they are not live.
+- /api/admin/koin/* is selected through biner_admin_session although handleKoinRequest allows admin or owner. Whether Owner access is intended is BELUM DIKETAHUI; current source routing and role contract are inconsistent.
+- Auth limiter uses a 15-minute failure window and blocks after eight failures per key; control login's admission key is IP-based. No general or Koin-specific rate limiter was found.
+- See [Run 262 evidence](evidence/run262-api-role-external-consumer-inventory-20261217-052823wib.md). No auth/public source or production account/session/secret changed.

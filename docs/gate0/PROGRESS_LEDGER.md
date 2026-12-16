@@ -5008,3 +5008,19 @@ A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no
 - Market provider/source mapping is now evidenced in `MARKET_REFERENCE_AUDIT.md` and the Run 250 evidence file; its acceptance remains NO-GO because the symbols/timeframes/freshness contract is incompatible.
 - Next exact task: `G0-RUN251-PUBLIC-BASELINE-RESTORE-AND-OWNER-REVIEW` — refresh the complete public route/asset matrix and visual evidence; re-check restore/rollback workflow evidence; retain independent Owner security review as an external blocker. No production export or deploy without the required control.
 - Decision update commit: `ffcf90d1d9e3615b5873acca39769ec7b086ac26`.
+
+
+## Run 262 — G0-RUN262-API-ROLE-AND-EXTERNAL-CONSUMER-INVENTORY-COMPLETION
+
+- Timestamp: 2026-12-17T05:28:23+07:00 (Asia/Jakarta).
+- Authoritative package: /biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip; original name BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip; SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad. ZIP CRC PASS; manifest 64/64 payload files PASS.
+- Repository: main f7a23ff8dc5549f6980c213ff5fb69225a1ca797; audit branch prior head f344c3d71719e136739ae152dd558284a4649344.
+- Worker: biner deployment f5623454-2c7c-451e-a0c2-fb59e28edff1; active version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b at 100%. D1 binding DB -> biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
+- Source facts completed: all active API route families mapped; session/role dispatch, owner-scoped Member Koin reads, idempotency, request fields, error codes, CORS/CSRF, rate limits, GET settlement side effects and external consumers documented. Source references: src/index.js blob 10ba2752bc426e1678fba64361c849df13e9471e; src/koin-engine.js blob a7f05d48dc95c113fa9651cf179af580cceb95d2; src/ui.js blob f11188470a6e39df566a3844792b4538eee3dbe4.
+- Live telemetry: dry-run 24-hour aggregate query for Worker biner and /api/*; no Koin API route traffic observed. No request bodies, cookies, IPs or user IDs retrieved.
+- Fresh D1 read-only: 25 tables total (including _cf_KV and d1_migrations), 28 applied migrations through 0028; Owner/owner_guard 0; Admin 1; Members 3; Koin account/ledger/round/policy/audit/batch/Admin-operation rows 0; policy-control singleton 1. All SELECT-only; rows_written=0; changed_db=false.
+- Files updated in one documentation-only commit: docs/gate0/evidence/run262-api-role-external-consumer-inventory-20261217-052823wib.md; API_INVENTORY.md; DATABASE_LEDGER_MAP.md; AUTH_ISOLATION_AUDIT.md; GATE0_BASELINE.md; GATE0_DECISION.md; QA_RELEASE_BASELINE.md; PROGRESS_LEDGER.md.
+- Test/CI: previous exact audit head Actions #1470 SUCCESS; PR #102 exact head Actions #1460 SUCCESS; PR #103 exact head Actions #1348 SUCCESS. No local npm commands run because no repository checkout was available. New docs commit triggers exact-head PR validation; deployment remains skipped.
+- Findings: Owner bootstrap route is unreachable for first Owner; currentUser lacks owner_guard check; current main lacks CSRF Origin/Fetch-Metadata guard; Admin Koin role/cookie routing is inconsistent; no general/Koin rate limit; GET settlement endpoints can write; BATCH_QUOTA unavailable; no Koin API traffic observed in 24h. These keep Gate 0 NO-GO.
+- Production boundary: public/auth pages NO CHANGE; Worker NO CHANGE; D1 schema/data NO CHANGE; balances, ledger, rounds, settlements, users, sessions and secret values NO CHANGE; no migration, provisioning, export, restore or deployment.
+- Next task: G0-RUN263-OWNER-SESSION-CSRF-AND-API-ROUTE-REGRESSION-REVIEW. Reproduce current-main bootstrap/CSRF and Admin-Koin cookie routing in isolated QA, review exact-head PR #102/#103 tests, and update the auth decision without merging or deploying.

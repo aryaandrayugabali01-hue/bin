@@ -2693,3 +2693,16 @@ PR #103 adds a same-statement GLOBAL pause predicate to round creation and passe
 - Global and Per User slider forms call the respective Koin policy write endpoints; Per User selector is built from active verified Members. The UI sends hardcoded hidden reason strings, not an Admin-entered reason.
 - Backend pause endpoint exists but the Admin UI has no pause control. No UI path selects BATCH_QUOTA, schedules effective_at, expires/disables a Per User override, or displays full Koin policy audit actor/effective-time details.
 - Evidence: [Run 261](evidence/run261-admin-winrate-ui-and-test-acceptance-audit-20261217-044912wib.md).
+
+
+## Run 262 — complete Worker API, role and consumer inventory (2026-12-17T05:28:23+07:00 (Asia/Jakarta))
+
+- Full source dispatch was mapped from current main: public/auth, Member profile/notifications/Koin, Admin, Owner, and all legacy-disabled routes. Source blobs and line ranges are recorded in [Run 262 evidence](evidence/run262-api-role-external-consumer-inventory-20261217-052823wib.md).
+- Member Koin identity is server-session-derived; round detail is constrained by both round ID and session user ID. Cross-account round-ID tampering returns 404. Full A/B coverage for every resource family remains PARTIAL.
+- Critical current-main gaps: first Owner bootstrap is behind an Owner-only cookie route; owner_guard is not checked in currentUser; unsafe cookie-authenticated mutations lack exact-Origin/Fetch-Metadata CSRF checks; Koin Admin role acceptance and outer cookie selection are inconsistent.
+- CORS: no Access-Control-Allow headers or OPTIONS handler. Frontend is same-origin. Rate limiting is auth-only (15-minute window, eight failures per key); no general/Koin limiter, Retry-After or automatic retry was found.
+- Idempotency exists for round create, policy writes, pause and provisioning. GET account/round/detail/ledger and Admin overview call settlement before responding; those GETs can write settlement/ledger state.
+- External consumers identified in source: same-origin UI, Google OIDC, legacy public market providers and one-minute cron settlement. Dipay/payment and old trading/MOU routes are disabled with 410.
+- 24-hour Cloudflare telemetry dry-run (2026-12-15T22:28:17Z to 2026-12-16T22:28:17Z) found no Koin API route traffic. This does not prove absence of an unobserved external client.
+- PR #102 Owner/CSRF candidate and PR #103 atomic pause candidate remain unmerged and undeployed. Exact-head CI #1460 and #1348 respectively report SUCCESS; independent Owner security review remains absent.
+- API inventory remains PARTIAL / NO-GO. See [Run 262](evidence/run262-api-role-external-consumer-inventory-20261217-052823wib.md).

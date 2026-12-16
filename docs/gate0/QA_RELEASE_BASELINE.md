@@ -3389,3 +3389,14 @@ Evidence: `evidence/run252-public-route-asset-restore-acceptance-20261217-0227wi
 - `tests/admin-winrate-slider.test.mjs` covers Global slider, Per User slider, 50% seed and non-configurable payout; `tests/koin-admin-ui.test.mjs` covers Global/Per User percentage writes and asserts 1.85x–1.95x. The 50% and 1.85x assertions conflict with active ZIP (initial value unspecified; total return minimum 1.89x).
 - No test found for Global Pause/Resume UI, BATCH_QUOTA controls/order/remainder, Per User disable/expiry, effective-time scheduling, editable reason, or full Koin policy audit view.
 - Evidence: [Run 261](evidence/run261-admin-winrate-ui-and-test-acceptance-audit-20261217-044912wib.md).
+
+
+## Run 262 — exact-head CI and live API traffic baseline (2026-12-17T05:28:23+07:00 (Asia/Jakarta))
+
+- Audit branch pre-run head f344c3d71719e136739ae152dd558284a4649344: GitHub Actions #1470 SUCCESS.
+- Owner remediation PR #102 head 46a0f23c4b704aea22421407b3e421eddfe23aa0: Actions #1460 SUCCESS; PR remains open/unmerged and independent human security review is absent.
+- GLOBAL pause race PR #103 head 15400886ce14569811c31be8c398e7023e9f21c5: Actions #1348 SUCCESS; PR remains draft/open/unmerged.
+- No local checkout was available for a new npm run check/npm test invocation. Run 262 will commit documentation-only evidence to PR #60 so exact-head validation runs again; no deployment job is authorized.
+- Cloudflare telemetry dry-run for the prior 24 hours found public/auth/market requests but no /api/koin/* or /api/admin/koin/* requests. The query was aggregate-only and read-only.
+- No public/auth smoke tests or screenshots were rerun in this API-focused execution. Existing public baseline remains PARTIAL.
+- Evidence: [Run 262](evidence/run262-api-role-external-consumer-inventory-20261217-052823wib.md).

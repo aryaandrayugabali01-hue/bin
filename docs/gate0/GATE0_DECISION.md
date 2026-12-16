@@ -6267,3 +6267,26 @@ Evidence: [Run 260](evidence/run260-frontend-nine-screens-fourteen-states-admin-
 Overall Gate 0 remains NO-GO. Next exact task: `G0-RUN262-API-ROLE-AND-EXTERNAL-CONSUMER-INVENTORY-COMPLETION`.
 
 Evidence: [Run 261](evidence/run261-admin-winrate-ui-and-test-acceptance-audit-20261217-044912wib.md).
+
+
+## Run 262 — API and ownership decision (2026-12-17T05:28:23+07:00 (Asia/Jakarta))
+
+| Gate area | Run 262 evidence | Decision |
+|---|---|---|
+| Package authority | Exact SHA-256, ZIP CRC and 64/64 manifest payload checks PASS | PASS |
+| Repository/Worker/D1 identity | Main and audit SHA, active Worker version/traffic and D1 binding verified; deployed source commit mapping unknown | PARTIAL |
+| API route inventory | Public/auth, Member, Admin, Owner, Koin and legacy 410 routes mapped from current source | PASS at source-inventory level |
+| Member ownership | Session-derived user ID and round ID + user ID query; one cross-account round test | PARTIAL |
+| Owner bootstrap/guard | First Owner route requires Owner cookie; owner_guard is not enforced by currentUser; production Owner/guard rows are zero | NO-GO |
+| CSRF/CORS | No Origin/Fetch Metadata guard, no OPTIONS or Access-Control-Allow headers on current main | NO-GO for cookie-authenticated unsafe routes |
+| Rate limit/retry | Auth limiter only; no general/Koin limiter or Retry-After; idempotency protects selected mutations | PARTIAL |
+| Koin API semantics | Idempotency present; GET routes may settle/write; BATCH_QUOTA unavailable; production symbol/payout contract drift | NO-GO |
+| External consumers | Same-origin UI, Google OIDC, legacy market providers and cron identified; no Koin API traffic in 24h sample | PARTIAL |
+| D1 state | 28 migrations through 0028; Koin tables exist but operational rows are zero | NO-GO |
+| QA/release | Audit head #1470 SUCCESS; Owner #1460 and pause #1348 candidates SUCCESS but unmerged; no independent Owner review | PARTIAL |
+
+**OVERALL: NO-GO.** The API route map is materially more complete, but the Owner bootstrap/guard and CSRF gaps, production schema drift, empty Koin operational data, unsupported BATCH_QUOTA, payout mismatch, missing source/deployment provenance and unverified full account-isolation matrix remain critical.
+
+No production source, Worker, D1 schema/data, balances, ledger, rounds, settlements, users, sessions, public/auth pages or secrets were changed. Next exact task: G0-RUN263-OWNER-SESSION-CSRF-AND-API-ROUTE-REGRESSION-REVIEW.
+
+Evidence: [Run 262](evidence/run262-api-role-external-consumer-inventory-20261217-052823wib.md).

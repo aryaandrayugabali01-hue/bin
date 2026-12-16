@@ -1719,3 +1719,14 @@ A fresh SELECT from production `sqlite_master` confirms `koin_rounds.symbol` is 
 - Production has 28 applied migrations through 0028, while current main contains 0029 and 0030. Production `koin_rounds.symbol` CHECK allows only legacy .vxc values; current API accepts BTC/USDT, ETH/USDT, XAU/USD, EUR/USD. Exact CHECK reproduced locally: all four API symbols rejected. Migration 0030 is unapplied.
 - Migration 0029 seeds Global 50%, but active ZIP does not define the initial percentage; mark BELUM DIKETAHUI and do not apply.
 - Evidence: [Run 257](evidence/run257-round-lifecycle-recovery-and-production-schema-drift-20261217-044204wib.md).
+
+
+## Run 262 — fresh production D1 schema and account-state verification (2026-12-17T05:28:23+07:00 (Asia/Jakarta))
+
+- Read-only sqlite_master query returned 25 tables total: 23 application tables, d1_migrations and internal _cf_KV. The Koin tables are present; older statements that no Koin tables existed are historical snapshots and are superseded by this current inventory.
+- d1_migrations contains 28 applied rows; latest is 0028_winrate_multiplier_contract.sql. Migrations 0029 and 0030 remain unapplied in production.
+- Current aggregate counts: owner_guard 0; active Owner 0; active Admin 1; active Member 3; Koin accounts 0; Koin ledger 0; Koin rounds 0; policy versions 0; policy audit 0; policy batches 0; Admin operations 0; policy-control singleton 1.
+- All three D1 Studio steps were SELECT-only. Each returned rows_written=0; changed_db=false. No user identifiers or personal records were selected.
+- Koin tables therefore exist but contain no operational account, balance, ledger, policy, batch or round data. Live reconciliation/recovery remains unproven.
+- Production source/schema incompatibilities remain: 0029/0030 not applied; canonical API symbols fail the production .vxc-only CHECK; BATCH_QUOTA is rejected by triggers; payout remains 85–95% / 1.85x–1.95x rather than the active ZIP's 89–95% / 1.89x–1.95x.
+- Evidence: [Run 262 API/D1 evidence](evidence/run262-api-role-external-consumer-inventory-20261217-052823wib.md). Production schema and data were not changed.

@@ -1846,3 +1846,14 @@ Evidence: `evidence/run252-public-route-asset-restore-acceptance-20261217-0227wi
 - D1 Time Travel bookmark: `0000037f-00000000-00005143-64a5a8ee6173256d56c4905bce00c8c5` (read-only GET).
 - Worker deployment history reports 90 deployments. Active v89 deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; previous v88 deployment `5e62d3db-d3eb-477b-9684-8654e03190ad`.
 - Bookmark and previous version exist, but restore/rollback drills have not been run.
+
+
+## Run 262 — refreshed identity baseline (2026-12-17T05:28:23+07:00 (Asia/Jakarta))
+
+- Repository main SHA: f7a23ff8dc5549f6980c213ff5fb69225a1ca797.
+- Audit branch prior to Run 262: f344c3d71719e136739ae152dd558284a4649344.
+- Worker biner active deployment f5623454-2c7c-451e-a0c2-fb59e28edff1; active version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b at 100% traffic; deployment created 2026-12-15T04:30:16.168586Z.
+- Domain biner.my.id; D1 binding DB -> biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
+- Production D1: 25 tables total including _cf_KV and d1_migrations; 28 applied migrations through 0028; zero Koin operational rows; zero active Owner/owner_guard rows.
+- Worker deployed-version-to-Git-commit mapping remains BELUM DIKETAHUI. D1 access was read-only; rows_written=0; changed_db=false.
+- Authoritative ZIP SHA and 64/64 manifest integrity PASS. Full details: [Run 262 evidence](evidence/run262-api-role-external-consumer-inventory-20261217-052823wib.md).
