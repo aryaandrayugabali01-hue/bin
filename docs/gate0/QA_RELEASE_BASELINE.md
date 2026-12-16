@@ -3145,3 +3145,9 @@ Latest audit branch head is `14eb6d12f13b9deeee029f4ce5c2a6cf6f8e3dbb`; PR #60 r
 - Cloudflare GET `/accounts/{account_id}/d1/database/{database_id}/time_travel/bookmark` returns a non-empty current bookmark; the API exposes a time-travel restore endpoint.
 - This proves a current bookmark is available, not that a production restore was performed. No export or restore request was sent to production.
 - The isolated local CI run #1350 includes the repository snapshot-restore regression and full migration history; it passed. A separate Cloudflare D1 QA restore rehearsal remains outstanding.
+
+
+## Run 235 final exact audit branch CI
+
+- Audit branch final head `80803151bf0cc4a513338dc01ee1259e79a44c19`, Actions #1355 / run `49711504049`: SUCCESS; source pack PASS; full migrations on isolated local D1 PASS; `npm run check` PASS; `npm test` **347/347 PASS, 0 fail, 0 skipped, 0 TODO**; production deploy SKIPPED.
+- Audit branch remains 45 ahead / 0 behind main and its diff is documentation/evidence only.
