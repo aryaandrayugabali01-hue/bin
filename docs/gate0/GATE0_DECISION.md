@@ -6136,3 +6136,26 @@ Current main's restore workflow is manual-dispatch-only and applies current-main
 **Next exact task:** `G0-RUN254-OWNER-IDENTITY-AND-SECRET-CUSTODY-TRACE-WITH-RESTORE-DISPATCH-PATH-CHECK`. Gate 0 remains NO-GO.
 
 Evidence: [Run 253](evidence/run253-owner-bootstrap-security-review-restore-access-20261217-0327wib.md).
+
+
+## Run 254 — Superseding Gate 0 decision (2026-12-17T04:30:10+07:00)
+
+**OVERALL: GATE 0 NO-GO.**
+
+| Gate area | Run 254 evidence | Decision |
+|---|---|---|
+| Package authority | Exact SHA-256; ZIP integrity PASS; manifest 64/64 PASS | PASS |
+| Repository / Worker / D1 identity | Main f7a23ff8dc5549f6980c213ff5fb69225a1ca797; audit head 385b602261b5fa292bd6b5eb8afda3d467ec5ed6; Worker v89 / 100%; D1 binding DB and UUID refreshed | PASS |
+| Owner identity / custody | Active ZIP requires credential/reset audit but does not identify Owner/custodian; Owner=0, guard=0; Owner secret names absent; PR #102 has zero human reviews | NO-GO |
+| Restore / rollback | Main restore workflow manual-dispatch-only; candidate snapshot-equivalence workflow not dispatched; connector exposes no dispatch action; no restore/rollback drill | NO-GO |
+| Database / outcome contract | 28 migrations through 0028; active triggers reject BATCH_QUOTA and enforce 85–95% profit / 1.85x–1.95x total, conflicting with active ZIP 0.89–0.95 / 1.89x–1.95x; stake bounds not established by active ZIP | NO-GO |
+| QA | Audit PR #60 exact-head Actions #1456 passed 347/347; PR #102 exact-head Actions #1413 passed 377, 0 failed, 3 TODO; deployment jobs skipped | PASS for CI only; not release acceptance |
+| Production boundary | SELECT-only D1, rows_written=0, changed_db=false; no export/restore/deploy or user/ledger mutation | PASS for safety boundary |
+
+Owner identity/custody cannot be inferred from fixtures or the current bootstrap candidate. No production Owner was provisioned. The current production schema contains Koin tables but zero operational Koin rows; this is not functional acceptance. The metadata field num_tables=0 conflicts with the SELECT-only sqlite_master inventory of 24 application tables plus internal _cf_KV and is recorded as a metadata inconsistency.
+
+**Production boundary:** public/auth pages, Worker version/traffic, D1 schema/data, balances, ledger, rounds, settlements, users, sessions and secret values unchanged. No DDL/DML, migration, provisioning, export, restore, deployment or rollback.
+
+**Next exact task:** `G0-RUN255-CURRENT-MAIN-API-OWNER-SCOPING-AND-RESOURCE-ID-TAMPERING-TRACE`. Gate 0 remains NO-GO.
+
+Evidence: [Run 254](evidence/run254-owner-identity-custody-and-restore-dispatch-20261217-0430wib.md).
