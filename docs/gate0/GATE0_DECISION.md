@@ -6329,3 +6329,16 @@ Evidence: [Run 263](evidence/run263-owner-bootstrap-stale-cookie-review-20261217
 - Added runtime regression coverage for cross-origin Origin + Fetch Metadata, same-origin Origin paired with cross-site Fetch Metadata, and missing Origin + Fetch Metadata on a cookie-authenticated POST. Each case expects `403 CROSS_ORIGIN_FORBIDDEN` and verifies no session deletion or audit write.
 - Test commit: `7390f5c539a491c852227a475b2b623372671511`; current PR #102 exact head is the same commit.
 - Exact-head Actions #1484 / run `49933039320`: PENDING at report time. Previous #1480 is still in progress on superseded head `fd79c62cc097df8d47b1ba23a918e6bfe2f689cf`; no final pass is claimed.
+
+
+## Run 263 critical contract findings (2026-12-17T06:38:31+07:00)
+
+| Area | Verified fact | Gate |
+|---|---|---|
+| Production migration drift | Main has 30 migrations; production D1 only 28 through 0028; 0029 default Global policy and 0030 canonical symbols are unapplied | NO-GO |
+| Round symbol persistence | Main API accepts canonical symbols unchanged; production 0028 schema rejects them; deployed Worker v89 source mapping unknown | NO-GO |
+| Payout factor | Main + D1 permit 85–95%, while active contract requires 89–95%; 85–88% are invalid outcomes under the product contract | NO-GO |
+| BATCH_QUOTA | Production triggers reject GLOBAL BATCH_QUOTA and all BATCH_QUOTA round inserts; engine hardcodes PROBABILITY | NO-GO |
+| Default policy | Migration 0029 seeds GLOBAL 50% only when absent; production currently has zero policy versions/audit rows | NO-GO |
+
+Synthetic SQLite reproduction confirms the production CHECK/trigger predicates; D1 production remained SELECT-only (rows_written=0, changed_db=false). No migration or functional implementation was run. Overall Gate 0 remains NO-GO.
