@@ -1619,3 +1619,16 @@ A fresh SELECT from production `sqlite_master` confirms `koin_rounds.symbol` is 
 - sqlite_master SELECT confirms the current policy and round triggers still reject BATCH_QUOTA and enforce the 85–95% payout range / 1.85x–1.95x total multiplier. The live stake trigger retains 100–100,000 Koin bounds, which the active contract does not establish as hard limits.
 - Koin balance source remains materialized koin_accounts.available_cents/reserved_cents; ledger triggers mirror reserve, settlement and provisioning events. With zero Koin accounts/ledger/rounds, no production reconciliation or recovery behavior has been exercised.
 - Query metadata: rowsWritten=0; run changed_db=false. No DDL/DML, migration, export, restore, provisioning or production write. Evidence: [Run 237](evidence/run237-production-koin-trigger-owner-ci-20261216-1223wib.md).
+
+
+## Run 238 — fresh production D1 inventory and trigger contract (2026-12-16T13:41:12+07:00)
+
+- Cloudflare D1 Studio was used for SELECT-only inventory, migration lookup, per-table counts and trigger definitions. Returned 24 application tables plus SQLite internal `sqlite_sequence`; applied migration count remains 28, latest `0028_winrate_multiplier_contract.sql`.
+- Operational counts: `koin_accounts=0`, `koin_ledger=0`, `koin_policy_versions=0`, `koin_policy_batches=0`, `koin_rounds=0`.
+- Live `koin_policy_config_only_winrate` accepts only `PROBABILITY`; batch configuration is rejected. Live `koin_round_probability_only` rejects non-PROBABILITY rounds/batch fields and requires the current payout snapshot range 18,500–19,500 bp. Live `koin_round_validate_settlement` enforces 85–95% profit and 18,500–19,500 bp total multiplier.
+- Live `koin_round_validate_stake_bounds` enforces 10,000–10,000,000 internal cents. Main source `src/koin-engine.js:197-198` expresses the same 100–100,000 Koin bounds; `migrations/0026_koin_round_stake_limits.sql:7` creates the trigger.
+- The active package does not establish a hard minimum/maximum stake. The 100–100,000 bounds are implementation facts, not an approved product limit; minimum/maximum remain **BELUM DIKETAHUI**.
+- The active package requires BATCH_QUOTA and payout factor 0.89–0.95 (1.89x–1.95x total return). Current source `src/koin-engine.js:137,187-188` and applied migration `0028_winrate_multiplier_contract.sql:6,10,24-29,40-44,58-60,102-105` still hardcode PROBABILITY and 85–95% / 1.85x–1.95x.
+- No migration, DDL/DML, provisioning, export, restore or production write occurred. Query metadata: `rows_written=0`; `changed_db=false`.
+- Evidence: [Run 238 public pixel diff and Koin trigger report](evidence/run238-public-pixel-diff-production-koin-trigger-20261216-1341wib.md).
+
