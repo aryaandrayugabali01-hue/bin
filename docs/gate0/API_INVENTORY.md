@@ -2668,3 +2668,12 @@ PR #103 adds a same-statement GLOBAL pause predicate to round creation and passe
 - Existing `tests/koin-engine.test.mjs:213–223` proves a foreign round ID requested as Member B returns 404 and binds the query to Member B. Equivalent explicit cross-account runtime tests for every resource family were not all found; overall A/B acceptance remains PARTIAL.
 - Current-main Owner authorization remains NO-GO: `currentUser` does not bind Owner sessions to `owner_guard`; bootstrap lines 651–662 perform guard insert, role promotion and audit as separate writes. Candidate PR #102 contains remediation but is unmerged and unreviewed.
 - Evidence: [Run 255](evidence/run255-current-main-api-owner-scoping-resource-id-audit-20261217-0436wib.md).
+
+
+## Run 256 — Admin Winrate API and policy scope (2026-12-17T04:39:25+07:00)
+
+- `GET /api/koin/policy` resolves current session user's effective policy. Global is required; enabled/unexpired Per User overrides it; disabled/expired Per User falls back to Global. A singleton Global pause is checked before either scope.
+- `POST /api/admin/koin/policies/global` and `/per-user` call the same versioned policy writer. It requires a reason, validates effective/expiry, rejects client payout/distribution/batch fields, verifies Per User target is an active verified Member, and batches policy insert plus audit insert.
+- `POST /api/admin/koin/pause` updates Global pause and audit atomically. Current source Admin Koin handler accepts Admin or Owner session roles.
+- `GET /api/admin/koin/batches` is read-only; no active BATCH_QUOTA create/allocate/settle API path exists. Current resolver and policy writer hardcode PROBABILITY.
+- Evidence: [Run 256](evidence/run256-admin-winrate-scope-pause-snapshot-audit-20261217-0439wib.md).
