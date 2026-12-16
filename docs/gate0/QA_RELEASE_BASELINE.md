@@ -3167,3 +3167,12 @@ Latest audit branch head is `14eb6d12f13b9deeee029f4ce5c2a6cf6f8e3dbb`; PR #60 r
 - PR #102 is OPEN/unmerged; review API and review-thread API are empty. This CI result is not independent security approval and is not production acceptance.
 - PR #60 audit branch head 0d8128fff05ddc92c406a1d320b026f5f9af8e62; 391/391 changed paths are under docs/. No source/test/public/auth path is changed by the audit PR.
 - No production deployment, D1 export/restore, migration, DDL/DML, provisioning, user/session/role change or secret read. Evidence: [Run 237](evidence/run237-production-koin-trigger-owner-ci-20261216-1223wib.md).
+
+
+## Run 239 — CI evidence and specification-alignment caveat — 2026-12-16T14:25:01+07:00
+
+- Main push Actions #1293 / 49474712778: validation job SUCCESS; full migration history on isolated local D1 PASS; source/regression validation PASS; 347 tests passed, 0 failed; deploy job SKIPPED.
+- Owner candidate PR #102 exact head `850abb250ff2027d7bb5ce96ddd76778e28143a0`, Actions #1365 / 49719464329: validation SUCCESS; isolated D1 migration history PASS; 367 tests passed, 0 failed; deploy SKIPPED; PR unmerged and unreviewed.
+- Pause-race candidate PR #103 exact head `15400886ce14569811c31be8c398e7023e9f21c5`, Actions #1348 / 49710076567: validation SUCCESS; isolated D1 migration history PASS; 348 tests passed, 0 failed; deploy SKIPPED; PR open/draft and unreviewed.
+- Passing test results are not active-ZIP acceptance: main tests assert BATCH_QUOTA retirement and 85–95% payout, directly conflicting with the active package's required BATCH_QUOTA and 0.89–0.95 profit. The 15 December amendment/contract used by those tests is not accepted as product authority.
+- No local `npm run check` or `npm test` was executed during Run 239; only GitHub Actions logs were rechecked. No production deploy, D1 write, migration or restore was run.
