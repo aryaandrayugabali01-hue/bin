@@ -4927,3 +4927,15 @@ A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no
 - `QA_RELEASE_BASELINE.md` public-smoke commit: `031d02cb371230319f7e2af232e039e0098eb230`.
 - Full 40-route/22-asset status evidence remains Run 229; numeric Home/Privacy/Terms pixel-diff remains Run 238. Run 249 screenshot is hash-verified but not numerically diffed against the full-page reference.
 - Public baseline is PARTIAL, not wholly unknown: current subset and prior full inventory exist; full current refresh and Admin/Owner visual comparison remain open.
+
+### Run 249 frontend and CI evidence reconciliation
+
+- Current main `src/ui.js` blob `f11188470a6e39df566a3844792b4538eee3dbe4`, 5,456 lines. Nine Member view functions and `loadMemberKoinData`/polling are source-present; market quotes/chart are placeholders; nav order, 50% default, disclosure and payout copy conflict with the active ZIP; 14-state parity remains incomplete.
+- `FRONTEND_ROUTE_MAP.md` update commit `259a57efefd1a5b2d732975fc05d53ea8dc7512c`.
+- `OUTCOME_ADMIN_AUDIT.md` frontend policy/default update commit `0e7e505965cc239c546216ad424e8fa8bb60a8ef`.
+- `GATE0_DECISION.md` frontend acceptance update commit `2160469e3e7d8f4439bdd08194be7b2faa8fa8d4`.
+- CI run #1413 job detail recheck: validate job `153551683278` SUCCESS; source pack, dependency install, isolated local D1 migration history, and source/regression tests all completed successfully. Deploy job `153554534850` SKIPPED. No production deployment.
+- Browser Run Playwright public smoke: 20 routes/resources; 18×200, 1×404 sitemap, 1×410 retired invalid MOU. Evidence `docs/gate0/evidence/public/run249-public-route-smoke-20261216.json` commit `fad93ed9b8f5172e8cd1175f339f8e925b821922`.
+- Public baseline update commit `9ac0283fee56c6e9ce5a985c169edd3d2f739f92`; identity update `20981c0d26ae0bad337d76dfed758aceac4162a9`; decision reconciliation `2bfc4ddc02a2a11fe410cc62263807fdb28da96b`; QA baseline update `031d02cb371230319f7e2af232e039e0098eb230`.
+- Overall Gate 0 remains NO-GO due Owner, outcome mode/payout, market feed, frontend acceptance, backup/restore and independent review blockers.
+
