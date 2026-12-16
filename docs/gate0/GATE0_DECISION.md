@@ -6034,3 +6034,9 @@ Synthetic QA reproduced the batch-policy and batch-round trigger rejection, payo
 **Change boundary:** public/auth pages, Worker version/traffic, D1 schema/data, balances, ledger, rounds, settlements, users, sessions, and secret values were not changed. No production export, restore, migration, or deployment occurred.
 
 **Next exact task:** `G0-RUN251-MARKET-PROVIDER-AND-PUBLIC-BASELINE-RECHECK`; keep independent Owner review, production restore/Worker rollback, and all active-ZIP outcome blockers open.
+
+
+### Run 250 market-reference decision refinement (2026-12-17T00:36:29+07:00)
+
+- Deployed market-data source matches main but is crypto/PAXG-only: Kraken/Binance/CoinGecko; XAU is PAXG proxy; EUR/USD absent; 30m interval absent; provider timestamp freshness not validated. TTL 5s / max stale 60s. Feed is separate from Koin outcome engine.
+- This independently confirms Market Reference remains NO-GO for the four-symbol/timeframe contract. No outcome or production change.
