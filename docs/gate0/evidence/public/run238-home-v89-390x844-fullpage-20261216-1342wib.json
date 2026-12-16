@@ -10,8 +10,9 @@
     "traffic_percent": 100
   },
   "browser": {
-    "engine": "HeadlessChrome/159.0.0.0",
-    "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"
+    "actual_browser_build": "BELUM DIKETAHUI",
+    "user_agent_override": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "note": "The screenshot API accepts a user-agent override; this does not identify the underlying Browser Rendering engine build."
   },
   "viewport": {
     "width": 390,
@@ -37,5 +38,30 @@
     "capture_date": "2026-12-11",
     "bytes": 88612
   },
-  "note": "Screenshot action returned image data; HTTP status is not exposed by screenshot action. Pixel comparison remains pending."
+  "note": "Screenshot action does not expose origin HTTP status. Root visual parity passed for the documented static region; actual browser build and full public baseline coverage remain incomplete.",
+  "comparison": {
+    "reference_path": "baseline/public/home-390.jpeg",
+    "reference_sha256": "5517c6757bcfd3b967cf3ac02ef580ff6d0aadb5198252dba5d8420506c704b7",
+    "current_sha256": "18e6620bae0f16fb913447c7cc08baf5d0d0b1821ffe9b3936dfee7577ace650",
+    "dimensions": {
+      "width": 390,
+      "height": 1675
+    },
+    "threshold_per_rgb_channel": 24,
+    "raw_changed_pixel_count": 6001,
+    "raw_changed_pixel_percent": 0.9186,
+    "raw_normalized_rgb_mae": 0.002936,
+    "raw_psnr_db": 30.029,
+    "dynamic_mask": {
+      "x0": 0,
+      "y0": 366,
+      "x1": 390,
+      "y1": 410,
+      "label": "moving awards ticker text only"
+    },
+    "masked_changed_pixel_count": 0,
+    "masked_changed_pixel_percent": 0,
+    "masked_normalized_rgb_mae": 0.000029,
+    "masked_psnr_db": 61.664
+  }
 }
