@@ -764,6 +764,29 @@ if (path === '/api/auth/logout' && method === 'POST') {
   const koinResponse = await handleKoinRequest(request, env, user);
   if (koinResponse) return koinResponse;
 
+  if (path === '/api/owner/sessions/revoke-all' && method === 'POST') {
+    requireRole(user, ['owner']);
+    const body = await readJson(request);
+    const reason = String(body.reason || '').trim().slice(0, 180);
+    if (reason.length < 5) return fail('Alasan pencabutan sesi minimal 5 karakter.', 400, 'OWNER_SESSION_REVOCATION_REASON_REQUIRED');
+    const guard = await env.DB.prepare('SELECT owner_user_id FROM owner_guard WHERE singleton_id=1').first();
+    if (!guard || guard.owner_user_id !== user.id) {
+      return fail('Sesi tidak terikat pada Owner utama.', 403, 'OWNER_SINGLETON_REQUIRED');
+    }
+    const revokedAt = new Date().toISOString();
+    const results = await env.DB.batch([
+      env.DB.prepare('DELETE FROM sessions WHERE user_id=?').bind(user.id),
+      auditStatement(env, user, 'OWNER_SESSIONS_REVOKED', 'CONTROL_ACCOUNT', user.id,
+        { scope: 'ALL_OWNER_SESSIONS', reason, revokedAt }, request)
+    ]);
+    const revokedSessions = Number(results[0]?.meta?.changes || 0);
+    if (revokedSessions < 1 || !(results[1]?.meta?.changes > 0)) {
+      return fail('Pencabutan sesi Owner dan audit tidak dapat disimpan secara atomik.', 500, 'OWNER_SESSION_REVOCATION_FAILED');
+    }
+    return json({ ok: true, revokedSessions, reauthenticationRequired: true }, 200, {
+      'Set-Cookie': sessionCookie('', 0, 'biner_owner_session', 'Strict')
+    });
+  }
 
   if (path === '/api/profile' && method === 'PATCH') {
     const body = await readJson(request);
