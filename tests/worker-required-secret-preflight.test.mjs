@@ -69,10 +69,29 @@ test('missing Worker secret bindings stop preflight before production migration'
 
 test('deployment workflow verifies Worker secret bindings before applying remote D1 migrations', async () => {
   const workflow = await readFile(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8');
+  const tokenGuardIndex = workflow.indexOf('Require Cloudflare API token before production operations');
   const preflightIndex = workflow.indexOf('node scripts/verify-worker-required-secrets.mjs');
   const migrationIndex = workflow.indexOf('run: npm run db:remote');
-  assert.ok(preflightIndex >= 0, 'production workflow must invoke the required-secret preflight');
+  const deployIndex = workflow.indexOf('run: npm run deploy');
+  assert.ok(tokenGuardIndex >= 0, 'approved production release must fail when the Cloudflare token is missing');
+  assert.ok(preflightIndex > tokenGuardIndex, 'token guard must run before secret preflight');
   assert.ok(migrationIndex > preflightIndex, 'secret preflight must execute before remote D1 migration');
+  assert.ok(deployIndex > migrationIndex, 'Worker deployment must follow successful migrations');
   assert.match(workflow, /Verify required Worker secret bindings before production D1 migrations/);
-  assert.match(workflow, /if: env\.CLOUDFLARE_API_TOKEN != ''\s*\n\s*run: node scripts\/verify-worker-required-secrets\.mjs/);
+  assert.doesNotMatch(workflow, /if: env\.CLOUDFLARE_API_TOKEN != ''/);
+  assert.doesNotMatch(workflow, /Report missing Cloudflare token/);
+});
+
+test('missing Cloudflare API token fails the release preflight before any production operation', async () => {
+  await assert.rejects(
+    runRequiredSecretPreflight({ env: {} }),
+    /CLOUDFLARE_API_TOKEN is unavailable/
+  );
+  const workflow = await readFile(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8');
+  const tokenGuardIndex = workflow.indexOf('Require Cloudflare API token before production operations');
+  const preflightIndex = workflow.indexOf('node scripts/verify-worker-required-secrets.mjs');
+  const migrationIndex = workflow.indexOf('run: npm run db:remote');
+  assert.ok(tokenGuardIndex >= 0 && tokenGuardIndex < preflightIndex);
+  assert.ok(preflightIndex < migrationIndex);
+  assert.match(workflow, /exit 1/);
 });
