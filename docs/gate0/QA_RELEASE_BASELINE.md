@@ -3220,3 +3220,12 @@ Latest audit branch head is `14eb6d12f13b9deeee029f4ce5c2a6cf6f8e3dbb`; PR #60 r
 - No local app test was rerun because this run changed audit documentation only. No production secret write, version creation, migration or deploy occurred.
 - Decision: platform capability verified; project-approved Owner credential issuance/reset and session-revocation procedures remain **BELUM DIKETAHUI**. Gate 0 remains **NO-GO**.
 - Evidence: [Run 244](evidence/run244-owner-credential-issuance-reset-audit-20261216-1932wib.md).
+
+## Run 245 — exact-head Owner session revocation validation (2026-12-16T20:43:06+07:00)
+
+- PR #102 candidate branch `security/owner-guard-final-mainline-20261215`; exact head `9972adc2a19ca65df00bba979515e0d1f8a45421`.
+- Actions #1397 / run `49809886205`: SUCCESS. Source packing PASS; all 30 migrations applied to isolated Wrangler local D1 PASS; `npm run check` PASS; `npm test` 371 total / 368 pass / 0 fail / 0 skipped / 3 TODO.
+- The new Owner-wide revocation source assertion passed. The local-D1 integration coverage is included in the successful full test suite.
+- The 3 TODO are active-ZIP gaps: BATCH_QUOTA allocation/isolation/remainder audit; payout profit 0.89–0.95 / total 1.89x–1.95x; and stake-bound reconciliation.
+- The candidate branch is not main and no production deployment job ran. PR #102 remains open/unmerged and has no independent review.
+- Evidence: [Run 245](evidence/run245-owner-session-revocation-qa-20261216-2043wib.md).
