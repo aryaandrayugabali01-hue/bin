@@ -4953,3 +4953,8 @@ A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no
 - Evidence file correction commit: `04482a656598f331b6b81db557bad8cd1d0e4e50`.
 - The screenshot metadata, route smoke JSON, PUBLIC_BASELINE and GATE0_DECISION now agree on the final Run 249 evidence. Public baseline remains PARTIAL for full 40-route/22-asset refresh and Admin/Owner visual comparison.
 
+### Run 249 final evidence wording correction
+
+- Consolidated evidence file now names the remaining public blocker precisely: current full 40-route/22-asset refresh and Admin/Owner visual comparison, not absence of all public status/screenshot evidence.
+- Evidence file commit: `f10546ac34138ed654363153a55c3f856640247f`.
+
