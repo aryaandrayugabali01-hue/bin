@@ -4517,3 +4517,11 @@ This section supersedes earlier in-run pending/429 statuses above.
 - Audit PR #60 exact-head Actions #1355 / run `49711504049`: SUCCESS; `npm run source:pack` PASS; full D1 migration history on isolated local D1 PASS; `npm run check` PASS; `npm test` 347/347 PASS, 0 fail, 0 skipped, 0 TODO; production deploy SKIPPED.
 - PR #103 candidate CI #1348: 348/348 PASS; PR #102 Owner candidate CI #1352: 366 PASS, 0 FAIL, 3 TODO. Both candidate branches remain unmerged.
 - Audit branch diff remains documentation/evidence only; no source, tests, public/auth assets or deployment configuration changed on the audit branch.
+
+
+### Run 235 addendum — public Home screenshot
+
+- Captured and persisted a fresh Browser Rendering screenshot for `https://biner.my.id/` at 390×844 CSS px, DPR 1, mobile/touch, Chrome 159, `networkidle2`, visible `.nx-public-landing`.
+- Artifact: `docs/gate0/evidence/public/run235-home-390x844-20261216-1042wib.jpg.base64`; decoded bytes 41,058; SHA-256 `0336e82fecd60ea7d3bb1c52ee91ee6cf62ec5b03e408c13251b260e78078214`; adjacent JSON metadata.
+- Reference Run 229 viewport SHA: `cfb59316b58f9fa59bb117a1633f83a1cff423747431990b820763c9cb6fa416`. Hash differs; pixel diff not run. Public baseline remains PARTIAL.
+- No public route/page was modified; screenshot is evidence only.
