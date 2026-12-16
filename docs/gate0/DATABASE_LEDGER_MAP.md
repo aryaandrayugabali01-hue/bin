@@ -1677,3 +1677,16 @@ A fresh SELECT from production `sqlite_master` confirms `koin_rounds.symbol` is 
 - 0029_seed_global_winrate_50.sql seeds a Global target of 50.00%. The active ZIP does not specify an initial Global percentage; it specifies only the 0–100% range and Global default scope. Initial value remains BELUM DIKETAHUI. Do not apply 0029 as a production seed without an active-package decision.
 - 0030_koin_canonical_market_reference_symbols.sql adds the four canonical visual-reference symbols, but keeps historical .vxc values and does not fix the BATCH_QUOTA trigger or payout range. Production has not applied it.
 - No DDL/DML or migration was executed in this audit.
+
+## Run 249 — active production D1 constraints and counts (2026-12-16T23:25:40+07:00)
+
+- Production D1 remains at 28 applied migrations; latest is `0028_winrate_multiplier_contract.sql`.
+- Fresh SELECT counts: owner_guard 0; Owner users 0; Koin accounts 0; Koin ledger 0; Koin rounds 0; Global/Per User policies 0; policy batches 0; legacy wallets 18; legacy ledger 0; notifications 0.
+- Active trigger `koin_policy_config_only_winrate` rejects `BATCH_QUOTA`: GLOBAL requires PROBABILITY and null batch_size; PER_USER requires null distribution mode and null batch_size.
+- Active trigger `koin_round_probability_only` requires PROBABILITY and null batch_id/batch_position.
+- Active settlement trigger permits win_profit_percent 85–95 and total multiplier 18,500–19,500 bp. Active ZIP requires 89–95 and 18,900–19,500 bp.
+- Active stake trigger enforces 100–100,000 Koin. The active ZIP does not define explicit round min/max; approval is BELUM DIKETAHUI.
+- D1 query metadata: first SELECT rows_read=51, rows_written=0, changes=0, changed_db=false; trigger SELECT rows_read=128, rows_written=0, changes=0, changed_db=false.
+- No DDL/DML, migration, seed, provisioning, restore or production data mutation.
+- Evidence: [Run 249 production schema/source/market audit](docs/gate0/evidence/run249-production-schema-deployed-source-and-market-audit-20261216-2325wib.md).
+
