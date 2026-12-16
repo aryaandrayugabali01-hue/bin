@@ -1968,3 +1968,14 @@ Fast captures of Home/Admin/Owner before client rendering completed are supersed
 - This run did not obtain a fresh origin HTTP status or complete route-by-route smoke result. Public baseline remains PARTIAL.
 - No public page, route, auth page, shared component, or production Worker was changed.
 
+### Run 249 screenshot correction — verified artifact saved
+
+- A subsequent uncapped Browser Rendering capture succeeded and replaced the truncated first artifact.
+- URL: `https://biner.my.id/`; viewport 390×844 CSS px, DPR 1, mobile/touch, JPEG quality 60, viewport-only capture.
+- Raw JPEG length: 42,283 bytes; JPEG SOI/EOI signatures verified.
+- Raw JPEG SHA-256: `652a45570a5b4c2c1adb026d2bced5777ea55a09cdbe41a7d98a4027882a1c74`.
+- Base64 evidence artifact SHA-256: `fd61b53b1fd76c87ba1e0d5c3fca9ea543a700f2fac4cfbecd7164ff81db2418`.
+- Artifact: `docs/gate0/evidence/public/run249-home-v89-390x844-20261216.jpeg.base64`; metadata: matching `.json`.
+- Screenshot is persisted on `audit/gate0-v11`; origin HTTP status remains BELUM DIKETAHUI because the screenshot endpoint does not expose the navigation response status. Route-by-route smoke remains PARTIAL.
+- The prior invalid/truncated artifact was replaced; the metadata now records only the verified capture.
+
