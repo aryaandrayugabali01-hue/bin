@@ -2570,3 +2570,11 @@ PR #102 head `14c772aa33959a35041bf8ea3dbd751465d10284` passed Actions #1328: 36
 A fresh Cloudflare API GET of Worker `biner` settings returned only these secret binding names: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. The D1 binding is `DB`. No `OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY` binding exists on the deployed Worker. Values were not read.
 
 Production D1 aggregate remains Owner 0 / owner_guard 0. Current main still routes first-time Owner bootstrap through the Owner session and rejects bootstrap when both Owner login secrets are configured; the deployed Worker therefore has no proven safe first-time bootstrap path. PR #102 is a non-production candidate only; its independent review list and review threads are empty. No production secret or account change was made.
+
+
+## Run 235 addendum — concurrent bootstrap and credential readiness
+
+- PR #102 exact head `1f0eef5e2f6b0c7391a47c239080cb31a1c7654d` passes Actions #1352: 366 passed, 0 failed, 3 TODO. Its new Wrangler/local-D1 regression sends four simultaneous Member bootstrap requests and confirms exactly one Owner/guard/audit/session; all three losing Member sessions remain valid. Deploy SKIPPED.
+- Independent review API and review-thread API still return empty arrays. Candidate remains unmerged.
+- Candidate bootstrap currently rejects only a partial `OWNER_USERNAME` / `OWNER_PASSWORD` pair. If both are absent, bootstrap can proceed; the Owner control-login path then returns not-configured. Production settings have neither Owner credential secret name nor `BINER_BOOTSTRAP_KEY`. The active ZIP does not define whether credentials must be provisioned before bootstrap, so that precondition is **BELUM DIKETAHUI** and remains a release blocker.
+- Production has Owner 0 / owner_guard 0. No secrets, users, sessions, Worker or D1 records were changed.
