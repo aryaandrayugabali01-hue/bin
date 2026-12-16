@@ -1959,3 +1959,12 @@ Fast captures of Home/Admin/Owner before client rendering completed are supersed
 - No new HTTP status, browser screenshot, viewport, SHA-256 screenshot evidence, or pixel-diff result is claimed.
 - Existing prior route/screenshot evidence remains the last verified public baseline. Fresh same-viewport browser capture and complete route revalidation remain PARTIAL / BELUM DIKETAHUI.
 - No public page, route, shared component, or production Worker was changed.
+
+## Run 249 — public screenshot probe (2026-12-16T23:25:40+07:00)
+
+- A Cloudflare Browser Rendering screenshot request was attempted for `https://biner.my.id/` at 390×844 CSS px, DPR 1, mobile, JPEG quality 60.
+- The first request returned screenshot data, but the response wrapper was not extracted correctly and no artifact was saved. The immediate follow-up was rate-limited with HTTP 429 and Retry-After 10 seconds.
+- No new screenshot path or SHA-256 is claimed. The complete Run 238 v89 screenshot remains the latest persisted public screenshot artifact.
+- This run did not obtain a fresh origin HTTP status or complete route-by-route smoke result. Public baseline remains PARTIAL.
+- No public page, route, auth page, shared component, or production Worker was changed.
+
