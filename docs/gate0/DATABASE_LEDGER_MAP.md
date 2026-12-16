@@ -1730,3 +1730,14 @@ A fresh SELECT from production `sqlite_master` confirms `koin_rounds.symbol` is 
 - Koin tables therefore exist but contain no operational account, balance, ledger, policy, batch or round data. Live reconciliation/recovery remains unproven.
 - Production source/schema incompatibilities remain: 0029/0030 not applied; canonical API symbols fail the production .vxc-only CHECK; BATCH_QUOTA is rejected by triggers; payout remains 85–95% / 1.85x–1.95x rather than the active ZIP's 89–95% / 1.89x–1.95x.
 - Evidence: [Run 262 API/D1 evidence](evidence/run262-api-role-external-consumer-inventory-20261217-052823wib.md). Production schema and data were not changed.
+
+
+## Run 263 — production/main migration drift (2026-12-17T06:38:31+07:00)
+
+- Current main has 30 migrations; production D1 has 28 applied through 0028. Missing: `0029_seed_global_winrate_50.sql` and `0030_koin_canonical_market_reference_symbols.sql`.
+- 0029 seeds one default GLOBAL 50.00% PROBABILITY policy and its immutable audit event only if none exists. Production has zero `koin_policy_versions` and zero `koin_policy_audit` rows.
+- 0030 expands the `koin_rounds.symbol` CHECK to canonical `BTC/USDT`, `ETH/USDT`, `XAU/USD`, `EUR/USD` while retaining historical .vxc values. Production migration 0028 still has only six .vxc values; current main handler returns canonical symbols unchanged and binds them to INSERT. Deployed Worker v89 source mapping remains BELUM DIKETAHUI.
+- Production migration 0028 triggers block BATCH_QUOTA even though the table/columns permit it: GLOBAL policy trigger requires PROBABILITY/no batch_size; round trigger requires PROBABILITY/no batch_id/no batch_position. Production batch rows: 0.
+- Production settlement trigger allows `win_profit_percent` 85–95 and total multiplier 18,500–19,500 bp; active contract requires 89–95% and 18,900–19,500 bp. No corrective migration exists on current main (latest is 0030).
+- Production counts: Owner/guard 0/0; Admin 1; Members 3; legacy wallets 18; Koin accounts/ledger/rounds/policies/batches/audit all 0. D1 SELECT metadata rows_written=0, changed_db=false.
+- Local synthetic SQLite reproduction confirmed canonical symbol rejection on the production 0028 CHECK, GLOBAL/round BATCH_QUOTA rejection by production trigger predicates, and acceptance of payout values 85/88 by the current lower bound. No production DDL/DML/migration executed.
