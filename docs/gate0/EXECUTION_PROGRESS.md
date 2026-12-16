@@ -1061,3 +1061,7 @@ Fresh production SELECT confirmed .vxc-only symbols, BATCH_QUOTA rejection despi
 - Verified legacy `wallets=18`, `ledger=0`, `koin_policy_control=1`, `system_control=1`; GLOBAL pause flag is 0, but no active Global policy or Koin operational data exists.
 - Found and recorded D1 API metadata inconsistency: metadata `num_tables=0` versus direct `sqlite_master` count 24.
 - All queries SELECT-only; `rows_written=0`, `changed_db=false`. Evidence updated in `run251-current-worker-d1-public-probe-20261217-0138wib.md`.
+
+### Run 251 package manifest verification
+
+- `MANIFEST.json` lists 64 payload files; all 64 byte-length and SHA-256 entries verified against the extracted authoritative ZIP. No mismatch.
