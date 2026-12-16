@@ -1691,3 +1691,13 @@ Current production Worker `biner` is version 89 (`dbe2fa7d-8dcc-4e80-925c-49ca5f
 - Production secret names only: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner/bootstrap secret names remain absent.
 - All production operations in this run were read-only; rows_written=0 and changed_db=false. No production/public/auth change.
 - Evidence: [Run 233](evidence/run233-current-source-worker-d1-ci-20261216-0828wib.md).
+
+
+## Run 235 addendum — direct Cloudflare Worker settings verification (2026-12-16T10:33:00+07:00)
+
+Cloudflare API GET of the existing `biner` Worker settings confirms:
+- Active deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, created `2026-12-15T04:30:16.168586Z`, routes 100% to version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` (v89).
+- Existing bindings: `DB` → D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; secret binding names `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`.
+- `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent from the deployed settings metadata. Secret values were not read.
+- Active Worker version metadata has no `workers/commit_sha` annotation; source-to-deployment commit mapping remains BELUM DIKETAHUI.
+- Read-only control-plane inspection only; no Worker settings, secret, deployment or traffic changes.
