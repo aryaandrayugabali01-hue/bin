@@ -4720,3 +4720,10 @@ A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no
 - PR #103 is OPEN/DRAFT at `15400886ce14569811c31be8c398e7023e9f21c5`; review count 0; exact-head Biner CI run #1348 SUCCESS.
 - Main exact-commit Biner CI run #1293 SUCCESS. These green checks do not satisfy active-ZIP acceptance because current tests assert BATCH_QUOTA retirement and payout 85–95%.
 - This correction supersedes the Run 240 note that did not confirm PR #60 association. No source, test, production, or deployment change.
+
+
+## Run 241 final branch-head checkpoint
+
+- After the PR-association correction commit, current `audit/gate0-v11` head is `33e1b28329b2c1140bcaf497d3dc7a03787347e9`; compare against main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`: 111 ahead / 0 behind.
+- Raw GitHub PR API confirms PR #60 head ref `audit/gate0-v11` and head SHA exactly `33e1b28329b2c1140bcaf497d3dc7a03787347e9`; PR remains OPEN/DRAFT, base main. This supersedes the intermediate 2d032245 checkpoint in the prior correction note.
+- The Run 241 commit changed only the four Gate 0 documentation/evidence files already listed; the two PR-association corrections changed only the evidence, decision and progress documents. No runtime/test/public/auth file changed.

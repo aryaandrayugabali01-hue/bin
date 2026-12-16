@@ -4,7 +4,7 @@
 - Active authority: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; original package filename `BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip`.
 - Package SHA-256: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
 - Integrity: ZIP CRC PASS; MANIFEST declares 64 files excluding itself; 64/64 paths, byte lengths and SHA-256 values verified.
-- Repository: main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; audit branch `audit/gate0-v11` head `2d03224587de50b68d7c675eebfd38657b2c2052` (110 ahead / 0 behind main after this commit). PR #60 is confirmed as the audit branch PR: OPEN/DRAFT, base `main`, head `audit/gate0-v11` at the exact same SHA, 399 changed files.
+- Repository: main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; audit branch `audit/gate0-v11` head `33e1b28329b2c1140bcaf497d3dc7a03787347e9` (111 ahead / 0 behind main after the correction commits). PR #60 is confirmed as the audit branch PR: OPEN/DRAFT, base `main`, head `audit/gate0-v11` at the exact same SHA, 399 changed files.
 - Worker: `biner`; latest deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, active version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic, created `2026-12-15T04:30:16.168586Z`. Deployed Worker-to-source commit mapping remains BELUM DIKETAHUI.
 - Domain: `https://biner.my.id`.
 - Production D1: `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, version `production`, reported size 438,272 bytes.

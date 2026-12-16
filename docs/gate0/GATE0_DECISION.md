@@ -5830,3 +5830,8 @@ A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no
 ## Run 241 correction — PR association and review checkpoint
 
 PR #60 is confirmed as the pull request for `audit/gate0-v11`: OPEN/DRAFT, base main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`, exact head `2d03224587de50b68d7c675eebfd38657b2c2052`, 399 changed files. This supersedes the earlier Run 240 statement that PR association was not established. PR #102 and PR #103 remain OPEN with zero reviews; exact-head CI #1365 and #1348 respectively are SUCCESS. Main CI #1293 is SUCCESS but the test contract still conflicts with the active ZIP. Gate 0 remains NO-GO.
+
+
+### Run 241 final branch-head checkpoint
+
+The audit branch is now at `33e1b28329b2c1140bcaf497d3dc7a03787347e9` (111 ahead / 0 behind main). Raw GitHub PR API confirms PR #60 head ref `audit/gate0-v11` and exact matching SHA; PR #60 remains OPEN/DRAFT. This supersedes the intermediate `2d032245` head recorded in the immediately preceding correction. Gate 0 remains NO-GO.
