@@ -46,3 +46,12 @@ test('control login admits dual-key rate limit before managed-admin PBKDF2 verif
   assert.ok(admission >= 0, 'control login must apply its atomic dual-key limiter');
   assert.ok(passwordVerify > admission, 'managed-admin PBKDF2 must not run before rate-limit admission');
 });
+
+test('Owner-wide session revocation is guard-bound, atomic with audit, and clears the Owner cookie', () => {
+  assert.match(source, /path === '\/api\/owner\/sessions\/revoke-all' && method === 'POST'/);
+  assert.match(source, /SELECT owner_user_id FROM owner_guard WHERE singleton_id=1/);
+  assert.match(source, /DELETE FROM sessions WHERE user_id=\?/);
+  assert.match(source, /OWNER_SESSIONS_REVOKED/);
+  assert.match(source, /env\.DB\.batch\(\[/);
+  assert.match(source, /sessionCookie\('', 0, 'biner_owner_session', 'Strict'\)/);
+});
