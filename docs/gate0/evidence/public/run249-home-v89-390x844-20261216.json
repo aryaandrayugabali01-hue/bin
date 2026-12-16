@@ -16,13 +16,14 @@
     "format": "jpeg",
     "quality": 60,
     "fullPage": false,
-    "byteLength": 18044,
-    "sha256_raw_jpeg": "4480b67e44a59dfa6d233625a5c4c2fc6bc50107432fd6ab22c4a10590006f3d",
-    "sha256_base64_artifact": "ab5fe4d2496f5c75911de86c228b88fcdeaa11ec13deaa8e87f52e67107f8ca7",
-    "encoding": "base64-text"
+    "byteLength": 42283,
+    "sha256_raw_jpeg": "652a45570a5b4c2c1adb026d2bced5777ea55a09cdbe41a7d98a4027882a1c74",
+    "sha256_base64_artifact": "fd61b53b1fd76c87ba1e0d5c3fca9ea543a700f2fac4cfbecd7164ff81db2418",
+    "encoding": "base64-text",
+    "jpeg_signature_valid": true
   },
   "browser_engine": "Cloudflare Browser Rendering; exact Chromium build BELUM DIKETAHUI",
   "http_status": "BELUM DIKETAHUI; screenshot endpoint does not expose origin HTTP status",
   "screenshot_path": "docs/gate0/evidence/public/run249-home-v89-390x844-20261216.jpeg.base64",
-  "screenshot_commit": "5ce07cccdcbcf197af0b3ac68f31ce465d4d84da"
+  "screenshot_commit": "b512fe10e0872dea1b3c217c1836cd14c7787292"
 }
