@@ -1070,6 +1070,7 @@ test('Member registration atomically rate limits concurrent attempts by IP', {
 });
 
 
+
 test('Concurrent Member Owner bootstrap claims exactly one singleton and preserves losing sessions', {
   skip: !enabled,
   timeout: 300000
@@ -1088,19 +1089,19 @@ test('Concurrent Member Owner bootstrap claims exactly one singleton and preserv
     await prepareWorkspace(workspace);
     await mkdir(persistDir, { recursive: true });
     await writeFile(join(workspace, '.dev.vars'),
-      'BINER_BOOTSTRAP_KEY=' + bootstrapKey + '\\n' +
-      'OWNER_USERNAME=qa-owner-control\\n' +
-      'OWNER_PASSWORD=local-only-owner-secret-2026\\n'
+      'BINER_BOOTSTRAP_KEY=' + bootstrapKey + '\n' +
+      'OWNER_USERNAME=qa-owner-control\n' +
+      'OWNER_PASSWORD=local-only-owner-secret-2026\n'
     );
     runWrangler([
       'd1', 'migrations', 'apply', 'biner-db', '--local', '--persist-to', persistDir
     ], workspace);
     const seedSql = memberIds.map((id, index) => [
-      'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
-        [id,'qa-concurrent-' + index + '-' + id + '@example.test','QA Concurrent Member ' + index,'local-only-hash','user','ACTIVE'].map(sqlLiteral).join(',') + ');',
+      "INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (" +
+        [id,'qa-concurrent-' + index + '-' + id + '@example.test','QA Concurrent Member ' + index,'local-only-hash','user','ACTIVE'].map(sqlLiteral).join(',') + ");",
       'INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (' +
         [memberHashes[index],id,expires].map(sqlLiteral).join(',') + ');'
-    ].join('\\n')).join('\\n');
+    ].join('\n')).join('\n');
     await executeSqlFile(workspace, persistDir, 'seed-concurrent-members.sql', seedSql);
     await assertAllMigrationsApplied(workspace, persistDir);
 
@@ -1136,11 +1137,11 @@ test('Concurrent Member Owner bootstrap claims exactly one singleton and preserv
     }
 
     const state = queryRows(workspace, persistDir,
-      'SELECT (SELECT COUNT(*) FROM users WHERE role=\\'owner\\') AS owner_count,' +
+      "SELECT (SELECT COUNT(*) FROM users WHERE role='owner') AS owner_count," +
       ' (SELECT COUNT(*) FROM owner_guard) AS guard_count,' +
       ' (SELECT owner_user_id FROM owner_guard WHERE singleton_id=1) AS guard_owner_id,' +
       ' (SELECT COUNT(*) FROM sessions WHERE user_id=' + sqlLiteral(winnerId) + ') AS owner_session_count,' +
-      ' (SELECT COUNT(*) FROM audit_logs WHERE action=\\'OWNER_BOOTSTRAPPED\\') AS bootstrap_audit_count,' +
+      " (SELECT COUNT(*) FROM audit_logs WHERE action='OWNER_BOOTSTRAPPED') AS bootstrap_audit_count," +
       ' (SELECT COUNT(*) FROM sessions WHERE token_hash IN (' + memberHashes.map(sqlLiteral).join(',') + ')) AS member_session_count'
     )[0];
     assert.equal(Number(state.owner_count), 1);
