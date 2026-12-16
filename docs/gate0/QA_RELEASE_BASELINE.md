@@ -3279,3 +3279,9 @@ Latest audit branch head is `14eb6d12f13b9deeee029f4ce5c2a6cf6f8e3dbb`; PR #60 r
 - Production D1 restore and Worker rollback drills remain unverified. No independent human security review is recorded.
 - Evidence: [Run 249 production schema/source/market audit](docs/gate0/evidence/run249-production-schema-deployed-source-and-market-audit-20261216-2325wib.md).
 
+### Run 249 public smoke recheck
+
+- Browser Run Playwright GET-only smoke: 20 routes/resources, 18×200, 1×404 sitemap, 1×410 retired invalid MOU. No authenticated operation was performed.
+- Full 40-route/22-asset evidence remains Run 229; screenshot/pixel-diff baseline remains Run 238 plus the new Run 249 Home viewport capture.
+- Evidence: `docs/gate0/evidence/public/run249-public-route-smoke-20261216.json`.
+
