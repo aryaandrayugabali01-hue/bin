@@ -6045,3 +6045,16 @@ Synthetic QA reproduced the batch-policy and batch-round trigger rejection, payo
 ### Run 250 next-task correction (2026-12-17T00:36:29+07:00)
 
 Market provider/source mapping has now been inspected and recorded. It remains a failed acceptance item, but the next independent Gate 0 task is the full current public-route/asset baseline refresh and restore/rollback evidence, while the independent Owner review remains an external blocker. Next exact task: `G0-RUN251-PUBLIC-BASELINE-RESTORE-AND-OWNER-REVIEW`.
+
+
+## Run 251 — superseding live Gate 0 decision (2026-12-17T01:38:14+07:00)
+
+**GATE0_DECISION: NO-GO.**
+
+- Worker v89 remains active at 100%; no production release action was performed.
+- Production D1 is at 0028 while main contains 0029/0030. Koin operational tables and Owner/guard rows remain empty.
+- Active triggers and current-main engine enforce PROBABILITY only and payout 85–95% / 1.85x–1.95x, conflicting with the active ZIP's BATCH_QUOTA and 0.89–0.95 / 1.89x–1.95x contract.
+- Main migration 0029 seeds GLOBAL 50% although the active ZIP does not specify that default. Stake min/max in the active ZIP remain BELUM DIKETAHUI; production trigger's 100–100,000 Koin bounds are unapproved.
+- Owner/owner_guard are 0/0; deployed Owner secret bindings are absent; PR #102 has no independent review.
+- Public baseline has a fresh root 200 only; complete route/asset and same-viewport screenshot evidence remain prior-run/partial. Restore workflow is available but not dispatched; production restore and Worker rollback remain unverified.
+- Full evidence: [run251-current-worker-d1-public-probe-20261217-0138wib.md](evidence/run251-current-worker-d1-public-probe-20261217-0138wib.md).
