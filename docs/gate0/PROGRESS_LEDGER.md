@@ -4916,3 +4916,14 @@ A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no
 - Visual check confirms the existing frozen public homepage contains legacy digital-asset wallet and Long/Short trading messaging. It was not changed; Member UI isolation remains to be proven.
 - `PUBLIC_BASELINE.md` visual-observation commit `9c4d5c6758480e037111626b9bfc6109a68c2c94`; `GATE0_DECISION.md` refinement commit `92e4542a306eeefc623d8687d15aaf20d4337ffe`.
 - Public root image evidence is PASS; origin HTTP status and all-route smoke remain BELUM DIKETAHUI. Gate 0 remains NO-GO.
+
+### Run 249 public route smoke completion
+
+- Browser Run Playwright performed GET-only navigation across 20 public routes/resources: 18×HTTP 200, 1×HTTP 404 (`/sitemap.xml`), 1×HTTP 410 (retired invalid MOU).
+- Evidence JSON commit: `fad93ed9b8f5172e8cd1175f339f8e925b821922`.
+- `PUBLIC_BASELINE.md` current route smoke commit: `9ac0283fee56c6e9ce5a985c169edd3d2f739f92`.
+- `GATE0_BASELINE.md` route smoke commit: `20981c0d26ae0bad337d76dfed758aceac4162a9`.
+- `GATE0_DECISION.md` public-status reconciliation commit: `2bfc4ddc02a2a11fe410cc62263807fdb28da96b`.
+- `QA_RELEASE_BASELINE.md` public-smoke commit: `031d02cb371230319f7e2af232e039e0098eb230`.
+- Full 40-route/22-asset status evidence remains Run 229; numeric Home/Privacy/Terms pixel-diff remains Run 238. Run 249 screenshot is hash-verified but not numerically diffed against the full-page reference.
+- Public baseline is PARTIAL, not wholly unknown: current subset and prior full inventory exist; full current refresh and Admin/Owner visual comparison remain open.
