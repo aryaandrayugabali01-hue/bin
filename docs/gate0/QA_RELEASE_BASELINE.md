@@ -3092,3 +3092,14 @@ Latest audit branch head is `14eb6d12f13b9deeee029f4ce5c2a6cf6f8e3dbb`; PR #60 r
 - Local git clone/test was blocked by DNS resolution for github.com in this runtime; no local npm test is claimed. Public root web-open also failed; no fresh route smoke or screenshot is claimed. Existing public baseline remains partial pending same-viewport full-page comparison.
 - No deployment, migration, export, restore or production mutation.
 - Evidence: [Run 233](evidence/run233-current-source-worker-d1-ci-20261216-0828wib.md).
+
+
+## Run 234 — exact-head CI and release boundary (2026-12-16T09:28:09+07:00)
+
+- Audit branch exact head before the evidence append: `9366b1e0bc79c59eb1adfc1d14616ad3846c3beb`; GitHub Actions #1338 / run `49694584162`: validation SUCCESS, 347/347 tests PASS, 0 fail, 0 TODO; deploy job SKIPPED.
+- Job log confirms `npm run check && npm test` and full 30-file migration history applied to an ephemeral local D1. No production migration was run.
+- Current green tests still include assertions for the 0029 50.00% Global seed and 1.85x-1.95x payout, which conflict with the active 11 Dec package. This is a test-contract blocker, not acceptance evidence for active-package conformance.
+- PR #102 Owner candidate and PR #103 GLOBAL-pause candidate remain open/unmerged with no submitted reviews. PR #102 has 3 TODO; PR #103 passed its candidate CI but remains draft and undeployed.
+- Public root web open was tool-inaccessible; no new public route status or screenshot is claimed. Existing full-page same-viewport comparison and restore/rollback rehearsal remain incomplete.
+- No production Worker deploy, D1 migration, export, restore, provisioning or user/ledger/round mutation occurred.
+- Evidence: [Run 234](evidence/run234-live-worker-d1-contract-ci-20261216-0928wib.md).
