@@ -5735,3 +5735,22 @@ Cloudflare read-only GET confirms a current non-empty D1 time-travel bookmark fo
 - PR #60 paginated changed-file enumeration: 392/392 documentation paths, zero runtime/test/public/auth paths.
 - No exact-head workflow run was returned for this final docs-only head. PR #102 exact-head CI #1365 is PASS but candidate-only; PR #102 remains unmerged and has no independent review.
 - **GATE0_DECISION remains NO-GO.**
+
+
+## Run 238 — refreshed Gate 0 decision matrix (2026-12-16T13:41:12+07:00)
+
+| Area | Fresh evidence | Decision |
+|---|---|---|
+| Package identity | Exact ZIP SHA matches; ZIP integrity PASS; MANIFEST 64/64 path/byte/SHA-256 entries PASS | PASS |
+| Repository / audit branch | Main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; PR #60 draft/open; audit branch contains documentation/evidence only | PASS for audit isolation |
+| Worker / D1 identity | Worker v89, version/deployment IDs and 100% traffic; D1 UUID verified; deployed Worker-to-Git commit mapping remains BELUM DIKETAHUI | PARTIAL |
+| Public baseline | Historical same-route 390×844 full-page reference found; Run 238 full-page diff raw 0.9186%, after ticker-only mask 0 changed pixels; other routes/viewports/legal/auth captures incomplete | PARTIAL |
+| Database / ledger | 28 applied migrations through 0028; Koin operational tables empty; production triggers reject BATCH_QUOTA and enforce legacy payout range | NO-GO |
+| Outcome / Admin | Current source hardcodes PROBABILITY and 85–95%; active package requires BATCH_QUOTA and 89–95%; immutable snapshots/settlement remain unaccepted end-to-end | NO-GO |
+| Stake bounds | Current source/trigger 100–100,000 Koin; active package does not define hard minimum/maximum | NO-GO / BELUM DIKETAHUI |
+| Auth / ownership | PR #102 exact-head CI #1365 PASS (367 passed, 0 failed, 3 TODO), but PR remains unmerged and has no independent review | NO-GO |
+| Market reference | Freshness/stale threshold and all canonical provider mappings remain incomplete | NO-GO |
+| QA / release | D1 QA restore rehearsal, rollback acceptance and full authenticated smoke remain incomplete | PARTIAL |
+
+**GATE0_DECISION: NO-GO.** No functional round/outcome phase, production migration, provisioning, balance/ledger mutation, user/session mutation or Worker deployment is authorized. Evidence: [Run 238](evidence/run238-public-pixel-diff-production-koin-trigger-20261216-1341wib.md).
+
