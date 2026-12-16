@@ -1153,3 +1153,14 @@ Evidence: [Run 254](evidence/run254-owner-identity-custody-and-restore-dispatch-
 - Local checks: generator `node --check` PASS; generator tests 3/3 PASS. Latest candidate head `46a0f23c4b704aea22421407b3e421eddfe23aa0`; exact-head Actions #1460 queued at capture.
 - This improves secure key generation but does not assign the Owner/custodians, bind control username to the designated identity, provision secrets, or satisfy independent human review. No key was generated; no production secret or user was changed.
 - Next exact task remains `G0-RUN255-CURRENT-MAIN-API-OWNER-SCOPING-AND-RESOURCE-ID-TAMPERING-TRACE`.
+
+
+## Run 255 — Current-main API owner scoping and resource-ID tampering trace — 2026-12-17T04:36:36+07:00
+
+- Task ID: `G0-RUN255-CURRENT-MAIN-API-OWNER-SCOPING-AND-RESOURCE-ID-TAMPERING-TRACE`.
+- Inspected current-main `src/index.js`, `src/koin-engine.js`, `tests/koin-engine.test.mjs`, and `tests/auth-runtime.test.mjs` at exact blob SHAs recorded in the Run 255 evidence.
+- Verified Member session-derived identity and source-level `user.id` scoping for account/statistics, rounds, ledger, profile/password, and notifications. Existing direct round-ID tampering regression proves Member B receives 404 for a foreign round ID. Full A/B runtime coverage for every resource family remains partial.
+- Found current-main Owner session resolution does not enforce `owner_guard`; current bootstrap performs guard/role/audit as separate writes. Candidate PR #102 contains the remediation but remains unmerged/unreviewed.
+- No source changes on main; no production resources or user data changed.
+- Evidence: [Run 255](evidence/run255-current-main-api-owner-scoping-resource-id-audit-20261217-0436wib.md).
+- Next exact task: `G0-RUN256-ADMIN-WINRATE-TARGET-SCOPE-PAUSE-AND-POLICY-SNAPSHOT-TRACE`.
