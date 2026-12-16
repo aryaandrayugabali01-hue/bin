@@ -1701,3 +1701,11 @@ A fresh SELECT from production `sqlite_master` confirms `koin_rounds.symbol` is 
 - Current D1 symbol CHECK allows only legacy .vxc values. Payout CHECK/settlement trigger allow 85–95%, conflicting with the ZIP's 89–95%.
 - In-memory SQLite replay of the exact production trigger/constraint logic reproduced BATCH_QUOTA rejection, 85/88 payout acceptance, and canonical-symbol rejection. See [Run 250 evidence](evidence/run250-production-worker-schema-and-outcome-repro-20261217-0036wib.md).
 - Production D1 reads only: `rows_written=0`; `changed_db=false`.
+
+
+## Run 256 — Production policy control and trigger comparison (2026-12-17T04:39:25+07:00)
+
+- Read-only production control query: `koin_policy_control` singleton row exists with `is_paused=0`, empty reason and no updater. There are no active policy-version or policy-audit rows; Koin accounts, ledger and rounds remain empty.
+- Production trigger `koin_policy_config_only_winrate` rejects Global BATCH_QUOTA; `koin_round_probability_only` rejects non-PROBABILITY rounds and batch identifiers. The table/schema fields for batches exist but active trigger/API behavior prevents use.
+- Production settlement trigger and source enforce 85–95% win-profit and 1.85x–1.95x total, conflicting with active ZIP's 89–95% / 1.89x–1.95x. Source/trigger stake bounds are 100–100,000 Koin; active package does not define these limits.
+- All reads SELECT-only; rows_written=0; changed_db=false. Evidence: [Run 256](evidence/run256-admin-winrate-scope-pause-snapshot-audit-20261217-0439wib.md).
