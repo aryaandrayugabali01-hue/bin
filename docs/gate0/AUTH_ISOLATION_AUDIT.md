@@ -2647,3 +2647,15 @@ The credential prerequisite is an implementation-safety condition derived from t
 - Candidate source has no Owner password-reset/rotation endpoint. `/api/profile/password` is Member-session scoped and changes the normal `password_hash`; Owner login uses Cloudflare secrets. Owner logout deletes only the current token; Owner sessions last four hours. Secret rotation does not revoke other existing Owner sessions in the inspected code.
 - Fresh D1 SELECT-only snapshot: Owner=0, owner_guard=0, admin=1, user=3; latest migration 0028. `rowsWritten=0`; `changed_db=false`.
 - Decision: **Owner credential issuance/reset = BELUM DIKETAHUI; Owner readiness NO-GO.** Evidence: [Run 244](evidence/run244-owner-credential-issuance-reset-audit-20261216-1932wib.md).
+
+## Run 245 — Owner-wide session revocation candidate (2026-12-16T20:43:06+07:00)
+
+- Added candidate-only `POST /api/owner/sessions/revoke-all` on PR #102 head `9972adc2a19ca65df00bba979515e0d1f8a45421`.
+- The route derives Owner identity from the authenticated server-side Owner session, requires role `owner`, verifies the exact `owner_guard` singleton, and requires an audit reason. It deletes all sessions for that Owner and writes `OWNER_SESSIONS_REVOKED` in one D1 batch; the audit INSERT uses `WHERE changes() > 0` to avoid a false audit on a concurrent no-op. The response clears the Owner cookie and requires reauthentication.
+- Added a Wrangler/local-D1 regression covering invalid reason, injected audit failure rollback, all three previously issued Owner sessions revoked, audit count exactly one, old tokens rejected, Member B unaffected, and successful fresh Owner reauthentication. Added a source contract assertion.
+- Exact-head Actions #1397 / run `49809886205`: PASS; full 30-migration isolated local D1 PASS; `npm run check` PASS; `npm test` 371 total / 368 pass / 0 fail / 0 skipped / 3 TODO. Deployment not run.
+- Production recheck: Owner=0, owner_guard=0, active Owner sessions=0; only four existing secret names remain and Owner/bootstrap secret bindings are absent. Production D1 remains at migration 0028; `rows_written=0`, `changed_db=false`.
+- PR #102 remains OPEN/unmerged, 63 commits ahead/0 behind main, review submissions=0, requested reviewers=0. The candidate route is not live.
+- Credential issuance/reset runbook remains **BELUM DIKETAHUI**. Owner readiness remains **NO-GO** until candidate review/release, production credential readiness and all other Gate 0 evidence are complete.
+- Evidence: [Run 245](evidence/run245-owner-session-revocation-qa-20261216-2043wib.md).
+- Production public/auth pages, Worker, D1, balances, ledger, rounds, settlements, users, sessions, and secrets were not changed.
