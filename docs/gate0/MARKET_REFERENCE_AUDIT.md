@@ -681,3 +681,13 @@ Current main `validateRoundInput()` accepts BTC/USDT, ETH/USDT, XAU/USD and EUR/
 ## Run 232 — live production symbol constraint (2026-12-16T07:41:41+07:00)
 
 Production `koin_rounds` table CHECK currently accepts only legacy .vxc symbols; canonical BTC/USDT, ETH/USDT, XAU/USD and EUR/USD are absent until pending migration 0030. Main API validates only canonical symbols. This is a confirmed source/production-schema mismatch. The market provider, freshness and fallback contract remain BELUM DIKETAHUI.
+
+
+## Run 233 — source-level provider and symbol revalidation (2026-12-16T08:28:58+07:00)
+
+- Current `src/market-data.js` chart interval map contains 1m, 5m, 15m, 1H and longer intervals, but no 30m.
+- Chart symbol support is BTC, ETH, PAXG/GOLD proxy and other crypto symbols; GOLD maps to PAXGUSDT/PAXGUSD, not a direct XAU/USD source. EUR/USD is not supported. Ticker snapshot bases are PAXG, BTC, ETH, BNB, SOL and XRP.
+- Ticker provider fallback order is Kraken → Binance → CoinGecko; chart fallback is Binance → Kraken. Cache TTL is 5 seconds, stale fallback maximum is 60 seconds, and fetch timeouts are 5/7 seconds. `updatedAt` is generated at server fetch time; provider event timestamp/freshness is not preserved.
+- Koin outcome code does not import market data, so current outcome calculation remains independent of the visual market feed.
+- Active ZIP requires BTC/USDT, ETH/USDT, XAU/USD and EUR/USD with 1m/5m/15m/30m/1H. Current source is therefore NOT CONFORMANT; provider/symbol/freshness acceptance remains NO-GO.
+- Evidence: [Run 233](evidence/run233-current-source-worker-d1-ci-20261216-0828wib.md).
