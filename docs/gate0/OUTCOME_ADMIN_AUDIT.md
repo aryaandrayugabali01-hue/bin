@@ -1028,3 +1028,9 @@ Migration 0030's table CHECK admits PROBABILITY/BATCH_QUOTA, but its `koin_round
 - Production round trigger also rejects payout fields on insert and requires the current 1.85x–1.95x payout snapshot. These are deployed schema facts, not merely source comments.
 - Outcome/admin acceptance remains NO-GO until the production schema/trigger and server implementation are reconciled with the active ZIP in QA and released only after Gate 0 GO.
 - Production Koin rounds, accounts, ledger, policy versions, policy audit and batches remain empty; no test fixtures were inserted into production.
+
+## Run 248 addendum — default policy and migration drift (2026-12-16T22:39:33+07:00)
+
+- Current main migration 0029 seeds GLOBAL winrate 50.00% and writes a policy audit event. The active ZIP does not define an initial target value; only the range 0–100% and scope precedence are specified. Initial Global target must remain BELUM DIKETAHUI, and the 50% seed is not established by the active ZIP.
+- Current main migration 0030 does not resolve the production BATCH_QUOTA-rejecting trigger or the 85–95% payout constraint. The production DB has not applied 0029 or 0030.
+- Gate 0 remains NO-GO; no outcome, policy, or round migration may be applied before the unresolved contract is reconciled.
