@@ -2563,3 +2563,10 @@ PR #102 head `14c772aa33959a35041bf8ea3dbd751465d10284` passed Actions #1328: 36
 - PR #102 exact head `14c772aa33959a35041bf8ea3dbd751465d10284` passed CI #1328 (365 pass, 0 fail, 3 TODO), but remains unmerged with no submitted review; production Worker v89 is unchanged. Owner bootstrap cannot be considered production-ready without the required secret bindings and independent security review.
 - No PII selected; no user, role, session, secret or Worker mutation.
 - Evidence: [Run 233](evidence/run233-current-source-worker-d1-ci-20261216-0828wib.md).
+
+
+## Run 235 addendum — Owner bootstrap secret readiness
+
+A fresh Cloudflare API GET of Worker `biner` settings returned only these secret binding names: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. The D1 binding is `DB`. No `OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY` binding exists on the deployed Worker. Values were not read.
+
+Production D1 aggregate remains Owner 0 / owner_guard 0. Current main still routes first-time Owner bootstrap through the Owner session and rejects bootstrap when both Owner login secrets are configured; the deployed Worker therefore has no proven safe first-time bootstrap path. PR #102 is a non-production candidate only; its independent review list and review threads are empty. No production secret or account change was made.
