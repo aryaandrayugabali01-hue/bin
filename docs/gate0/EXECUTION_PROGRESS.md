@@ -1054,3 +1054,10 @@ Fresh production SELECT confirmed .vxc-only symbols, BATCH_QUOTA rejection despi
 - **Change boundary:** public/auth pages NO; production Worker NO; D1 NO; balances/ledger/rounds/settlements/users/sessions NO; secrets NO. SQL `rows_written=0`, `changed_db=false`.
 - **Decision:** Gate 0 remains NO-GO.
 - **Next exact task:** `G0-RUN252-PUBLIC-ROUTE-ASSET-REFRESH-AND-RESTORE-ACCEPTANCE`.
+
+
+### Run 251 supplemental D1 control-state recheck
+
+- Verified legacy `wallets=18`, `ledger=0`, `koin_policy_control=1`, `system_control=1`; GLOBAL pause flag is 0, but no active Global policy or Koin operational data exists.
+- Found and recorded D1 API metadata inconsistency: metadata `num_tables=0` versus direct `sqlite_master` count 24.
+- All queries SELECT-only; `rows_written=0`, `changed_db=false`. Evidence updated in `run251-current-worker-d1-public-probe-20261217-0138wib.md`.
