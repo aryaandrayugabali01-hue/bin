@@ -3121,3 +3121,11 @@ Latest audit branch head is `14eb6d12f13b9deeee029f4ce5c2a6cf6f8e3dbb`; PR #60 r
 - Deploy job: SKIPPED. PR #103 remains draft/open/unmerged and the candidate has not changed Worker or D1.
 - Production D1 read-only check remains at migration 0028 with no Koin accounts, ledger, policies or rounds. Production backup/restore and Worker rollback rehearsal remain incomplete.
 - Evidence: [Run 235](evidence/run235-global-pause-d1-race-20261216-1028wib.md).
+
+
+## Run 235 addendum — current exact-head workflow matrix
+
+- Audit PR #60 exact head `4de7835cd1be81695271b56e8ef566daa571f83c`, Actions #1350 / run `49710356612`: SUCCESS; source pack PASS; full migration history applied to ephemeral Wrangler local D1 PASS; `npm run check` PASS; `npm test` 347/347 PASS, 0 fail, 0 skip, 0 TODO; production deploy SKIPPED.
+- GLOBAL pause candidate PR #103 exact head `15400886ce14569811c31be8c398e7023e9f21c5`, Actions #1348 / run `49710076567`: SUCCESS; 348/348 PASS, 0 TODO; production deploy SKIPPED.
+- Owner candidate PR #102 head `73d550d3db964b8d3eadf37041900a983f8b6946`, Actions #1351 failed at test-file parse with `SyntaxError: missing ) after argument list` introduced by the new concurrency regression. Corrected test-only commit `1f0eef5e2f6b0c7391a47c239080cb31a1c7654d` is now under Actions #1352; validation is IN_PROGRESS at capture. Do not claim pass until #1352 completes.
+- No production deploy or D1 mutation occurred in any of these runs.
