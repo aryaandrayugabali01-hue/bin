@@ -12,7 +12,7 @@
 - Repository: aryaandrayugabali01-hue/bin; default branch main.
 - Current main commit: f7a23ff8dc5549f6980c213ff5fb69225a1ca797.
 - Existing audit branch: audit/gate0-v11; compare main...audit/gate0-v11 reports 94 ahead / 0 behind before this run's append.
-- Existing audit PR #60 remains OPEN/DRAFT; this run writes only under docs/gate0/ on the existing audit branch.
+- GitHub search for a pull request with head branch audit/gate0-v11 returned no result. PR #60 is an unrelated test PR, not the audit branch PR. The existing audit branch is being updated directly; no PR association is confirmed.
 - Worker biner: deployed version 89 (dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b), 100% traffic; deployment f5623454-2c7c-451e-a0c2-fb59e28edff1, created 2026-12-15T04:30:16.168586Z.
 - Domain: biner.my.id; binding DB -> biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
 - Worker version metadata does not expose the source Git commit SHA: BELUM DIKETAHUI.
@@ -98,6 +98,8 @@ Every successful D1 statement was SELECT-only; each returned rows_written=0, cha
 - PR #102 Owner/auth candidate exact head 1f0eef5e...: workflow run 49710822017 SUCCESS; PR remains OPEN/unmerged; review submissions 0. Its latest documented run reports 366 passed and 3 TODO.
 - PR #103 GLOBAL pause race candidate exact head 15400886...: workflow run 49710076567 SUCCESS; PR remains OPEN/DRAFT/unmerged; review submissions 0. Its documented run reports 348 passed.
 - These green workflows validate their current code contract, not the conflicting active-ZIP acceptance matrix. No exact-head code tests were run locally in this docs-only audit.
+
+- Final branch comparison after this run: 103 ahead / 0 behind main. GitHub compare response returned 300 file entries (API cap); all 300 were under docs/, but complete diff enumeration is not proven by that response. Each commit made by this run is explicitly a docs/gate0 path.
 
 ## 8. Changes and safety boundary
 
