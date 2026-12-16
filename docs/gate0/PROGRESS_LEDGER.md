@@ -4451,3 +4451,11 @@ This section supersedes earlier in-run pending/429 statuses above.
 - Run 234 evidence file commit: `6ae5a29469763267383c2bbd6f3cd04ab312f666`.
 - Progress ledger append and final closeout are recorded here. All commits target `audit/gate0-v11`; no commit targets `main`.
 - No source, tests, public/auth pages, Worker configuration, or production D1 content was changed.
+
+
+### Run 234 final PR scope verification
+
+- PR #60 complete paginated file enumeration: 387/387 changed paths under `docs/`; 0 non-doc paths. No public/auth/runtime source or `tests/` path changed. The compare endpoint's 300-file list was capped; the PR file endpoint pagination covered all 387.
+- Raw PR metadata: OPEN/DRAFT, unmerged, `mergeable=true`, `mergeable_state=clean`; head matches audit branch.
+- Exact-head Actions #1338 applies to pre-final docs head `9366b1e0bc79c59eb1adfc1d14616ad3846c3beb`; no workflow run was returned yet for later docs-only head. Do not claim final-head CI PASS.
+- Evidence appendix commit: `2b0646b4b24c273d0b163f507a049198cc0a980c`. The subsequent ledger append is the final commit of this run.
