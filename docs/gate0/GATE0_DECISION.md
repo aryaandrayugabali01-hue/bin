@@ -5999,3 +5999,9 @@ Next exact task: `G0-RUN250-OWNER-REVIEW-AND-OUTCOME-QA` — obtain an authorize
 - Public/auth pages remain unchanged. The Member UI must be shown to be separately routed and isolated from these public components.
 - This closes only the root screenshot evidence; HTTP status for every public route and full smoke coverage remain open. Overall Gate 0 remains NO-GO.
 
+### Run 249 frontend acceptance refinement
+
+- Nine Member view functions and Koin data hooks are present in current main, but the production Worker Koin engine is a different source blob.
+- Frontend remains NO-GO: wrong bottom-nav order, 1.85x–1.95x display instead of 1.89x–1.95x, unapproved 50% default text, incomplete exact disclosure, placeholder market quotes/chart, and incomplete 14-state/responsive evidence.
+- No public/auth component was changed; the public root screenshot remains the frozen legacy marketing baseline.
+
