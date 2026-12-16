@@ -1999,3 +1999,12 @@ Fast captures of Home/Admin/Owner before client rendering completed are supersed
 - Public baseline remains PARTIAL pending a current full 40-route/22-asset refresh and Admin/Owner visual comparison. Root, legal, auth, and API status are no longer BELUM DIKETAHUI; the remaining gaps are specific above.
 - Public/auth routes and source remain unchanged.
 
+
+## Run 251 — fresh Cloudflare Browser Rendering probe (2026-12-17T01:38:14+07:00)
+
+- Root `https://biner.my.id/` returned origin HTTP 200 from Browser Rendering `/links`; same-origin anchors were `/`, `/?auth=register`, `/?auth=login`, `/privacy`, `/terms`.
+- Browser Rendering crawl completed with root HTTP 200; `robots.txt` state available, HTTP 200.
+- Follow-up `/content` and `/screenshot` requests returned HTTP 429 rate limit. No new screenshot, screenshot hash, legal-route status, or full route/asset refresh is claimed.
+- Last persisted complete route evidence remains Run 229 (40 routes: 38×200, sitemap 404, retired invalid MOU 410; 22/22 static assets 200). Run 249 is the latest 20-route subset (18×200, sitemap 404, retired invalid MOU 410). These are prior-run baselines, not Run 251 refreshes.
+- Root link probe is fresh; overall public baseline remains PARTIAL. No public/auth source or route changed.
+- Evidence: [run251-current-worker-d1-public-probe-20261217-0138wib.md](evidence/run251-current-worker-d1-public-probe-20261217-0138wib.md).
