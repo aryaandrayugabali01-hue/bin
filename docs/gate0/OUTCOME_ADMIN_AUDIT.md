@@ -975,3 +975,14 @@ Migration 0030's table CHECK admits PROBABILITY/BATCH_QUOTA, but its `koin_round
 - Production D1 has the Koin schema (24 application tables, 28 migrations through 0028) but zero Koin accounts, ledger rows, policy versions, batches and rounds. Schema existence is not live lifecycle acceptance.
 - Active ZIP requires PROBABILITY and BATCH_QUOTA, isolated Global/Per User batches, randomized order and remainder/partial audit; payout factor 0.89–0.95 and total multiplier 1.89x–1.95x. Current source and production triggers fail these requirements.
 - Do not implement the blocked outcome/policy/schema changes before Gate 0 GO. Decision remains NO-GO. Evidence: [Run 237](evidence/run237-production-koin-trigger-owner-ci-20261216-1223wib.md).
+
+
+## Run 238 — active-ZIP outcome contract versus current source/production
+
+- Active package payout: `r=0.89–0.95` in 0.01 steps; total prize `M + (M×r)`, therefore 1.89x–1.95x total return. Current main source remains 85–95% profit and 1.85x–1.95x total multiplier; applied production triggers independently enforce the same legacy range.
+- Active package requires PROBABILITY and BATCH_QUOTA, isolated GLOBAL/PER_USER batches, randomized server-side order and recorded partial/remainder/rounding. Current `resolvePolicy()` hardcodes PROBABILITY; production policy/round triggers reject BATCH_QUOTA and batch fields.
+- Current source stake bounds remain 100–100,000 Koin, but the active package does not establish hard minimum/maximum; record **BELUM DIKETAHUI**. Do not treat the code constants or trigger as product authority.
+- Production Koin accounts, ledger, policy versions, batches and rounds remain empty; schema existence is not lifecycle acceptance.
+- These are Gate 0 blockers, not authorization to implement outcome/ledger/migration. No runtime or production data changes were made.
+- Evidence: [Run 238 public pixel diff and Koin trigger report](evidence/run238-public-pixel-diff-production-koin-trigger-20261216-1341wib.md).
+
