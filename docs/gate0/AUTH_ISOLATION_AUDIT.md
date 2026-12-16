@@ -2734,3 +2734,11 @@ The credential prerequisite is an implementation-safety condition derived from t
 - PR #102 remains open/unmerged at ee168075587340bc12177e4d2d1bf82cc1a986b1, with zero submitted reviews, inline threads, and requested reviewers. Candidate exact-head CI #1413 is 377 pass / 0 fail / 3 TODO; deploy skipped. Static review confirms the bootstrap-key format heuristic cannot prove entropy, and configured OWNER_USERNAME is not bound to the authenticated Member being promoted. No identity was inferred from QA fixtures.
 - Owner readiness remains NO-GO pending a designated identity/custodian procedure, secure CSPRNG provisioning/reset process, production secret readiness, and independent human review.
 - Evidence: [Run 254](evidence/run254-owner-identity-custody-and-restore-dispatch-20261217-0430wib.md).
+
+
+### Run 254 supplemental — secure bootstrap-key generator candidate
+
+- Existing PR #102 adds `scripts/generate-owner-bootstrap-key.mjs` using Node `crypto.randomBytes(32)`; a companion test verifies CSPRNG source, exact 32-byte/64-hex output, and 128 distinct generated values.
+- Added a draft secret-custody runbook explicitly leaving designated Owner, approver, primary/recovery custodians, and reset authority **BELUM DIKETAHUI**. It does not authorize provisioning or set secrets.
+- Local checks: `node --check` PASS; generator test 3/3 PASS. PR #102 exact head `46a0f23c4b704aea22421407b3e421eddfe23aa0`; Actions #1460 queued at capture.
+- No key was generated; no production secret, Owner, session, user, Worker, or D1 data was changed. Owner identity/custody and independent human review remain NO-GO.
