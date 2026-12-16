@@ -3129,3 +3129,11 @@ Latest audit branch head is `14eb6d12f13b9deeee029f4ce5c2a6cf6f8e3dbb`; PR #60 r
 - GLOBAL pause candidate PR #103 exact head `15400886ce14569811c31be8c398e7023e9f21c5`, Actions #1348 / run `49710076567`: SUCCESS; 348/348 PASS, 0 TODO; production deploy SKIPPED.
 - Owner candidate PR #102 head `73d550d3db964b8d3eadf37041900a983f8b6946`, Actions #1351 failed at test-file parse with `SyntaxError: missing ) after argument list` introduced by the new concurrency regression. Corrected test-only commit `1f0eef5e2f6b0c7391a47c239080cb31a1c7654d` is now under Actions #1352; validation is IN_PROGRESS at capture. Do not claim pass until #1352 completes.
 - No production deploy or D1 mutation occurred in any of these runs.
+
+
+## Run 235 addendum — Owner bootstrap concurrency CI
+
+- PR #102 exact head `1f0eef5e2f6b0c7391a47c239080cb31a1c7654d`, Actions #1352 / run `49710822017`: SUCCESS. Full migrations on isolated Wrangler local D1 PASS; `npm run check` PASS; `npm test` **366 pass, 0 fail, 0 skipped, 3 TODO**. Owner bootstrap/recovery subtest and new concurrent singleton bootstrap test PASS.
+- The previous head `73d550d3db964b8d3eadf37041900a983f8b6946` failed parsing due a syntax error in the new test; corrected in `1f0eef5e2f6b0c7391a47c239080cb31a1c7654d`. The failed run is retained as history; exact corrected head passes.
+- Deploy job SKIPPED. PR #102 remains unmerged and unreviewed. Three TODO are active package acceptance gaps and remain blockers.
+- PR #103 exact-head CI #1348: 348/348 PASS; audit branch exact-head CI #1353: 347/347 PASS; all deployment jobs SKIPPED.
