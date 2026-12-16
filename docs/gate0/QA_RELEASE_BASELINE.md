@@ -3348,3 +3348,15 @@ Evidence: `evidence/run252-public-route-asset-restore-acceptance-20261217-0227wi
 ### Run 252 PR #60 changed-file count correction (2026-12-17T02:33:44.345+07:00)
 
 - A fresh `pulls/60/files` listing after the two Run 252 evidence artifacts were added reports **414 changed files**, with **0 non-docs paths**. The earlier 412 count was captured before those two new evidence files were part of the PR diff. This correction supersedes the earlier Run 252 count; all PR changes remain documentation-only.
+
+
+## Run 253 — Owner candidate CI and restore workflow access (2026-12-17T03:27:19+07:00)
+
+- PR #102 exact head `ee168075587340bc12177e4d2d1bf82cc1a986b1`, Actions #1413 / run `49834605631`: validation SUCCESS; source packing PASS; 30 migrations applied only to isolated local D1 PASS; `npm run check` PASS; `npm test` 380 total / 377 pass / 0 fail / 0 skipped / 3 TODO. Deploy job SKIPPED.
+- The three TODO acceptance gaps remain BATCH_QUOTA isolation/order/remainder audit, payout factor 0.89–0.95 / total 1.89x–1.95x, and stake-bound reconciliation with the active ZIP.
+- PR #102 has 0 human review submissions, 0 inline review threads, and 0 requested reviewers. CI does not satisfy independent security review.
+- Audit PR #60 exact head `39f7fa40189eda61dca6cdcf834ac4985b573e6f`, Actions run `49885929798`: SUCCESS; `npm run check` PASS; `npm test` 347/347, 0 fail, 0 skipped, 0 TODO; deployment SKIPPED. PR #60 contains 414 documentation-only paths.
+- Current-main restore workflow is manual-dispatch-only and applies current-main local migrations after restoring the production snapshot. Candidate PR #102 changes it to require `confirm_production_export=true`, restore the snapshot into isolated local D1 without applying migrations to that snapshot, compare integrity/foreign keys/schema/table-content hashes, run checks, and remove temporary SQL files.
+- GitHub connector supports GET-only workflow reads; no workflow-dispatch/POST action is exposed. Candidate restore workflow was not dispatched. No production export, restore, D1 write, migration, or Worker rollback was performed. The candidate workflow warns that export can temporarily block D1 queries and requires D1 Write permission.
+- D1 Time Travel bookmark and previous Worker v88 remain available references only; restore and rollback acceptance are NOT VERIFIED.
+- Evidence: [Run 253](evidence/run253-owner-bootstrap-security-review-restore-access-20261217-0327wib.md).

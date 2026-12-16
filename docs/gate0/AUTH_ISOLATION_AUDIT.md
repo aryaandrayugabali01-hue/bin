@@ -2711,3 +2711,16 @@ The credential prerequisite is an implementation-safety condition derived from t
 - Production Koin tables are empty; Member A/B Koin isolation cannot yet be proven with production data. Continue synthetic QA after Gate 0 source/schema mapping is complete.
 - Evidence: [Run 249 production schema/source/market audit](docs/gate0/evidence/run249-production-schema-deployed-source-and-market-audit-20261216-2325wib.md).
 
+
+
+## Run 253 — Owner bootstrap candidate security review (2026-12-17T03:27:19+07:00)
+
+- Reopened the exact active ZIP; SHA-256 exact, CRC PASS, manifest 64/64 PASS. The active Gate 0 checklist requires credential issuance/reset and account ownership mapping (checklist lines 136–145; WBS 0.6 lines 74–82) but does not define a designated Owner identity, credential custodian, bootstrap-key custodian, reset authority, or distribution procedure.
+- PR #102 head `ee168075587340bc12177e4d2d1bf82cc1a986b1` remains OPEN/unmerged. GitHub review submissions=0, inline threads=0, requested reviewers=0. Exact-head Actions #1413: source pack and isolated local migrations PASS; `npm run check` PASS; `npm test` 380 total / 377 pass / 0 fail / 0 skipped / 3 TODO; deployment SKIPPED.
+- Candidate source lines 82–99 enforce the Owner singleton in session resolution; lines 342–355 validate bootstrap-key shape; lines 364–403 reject implicit first-Owner creation; lines 853 onward require Owner login secrets and atomically batch guard/role/session/audit changes; lines 767 onward add guarded Owner-wide session revocation. Synthetic local-D1 tests cover Member A/B ownership, audit failure rollback, concurrent singleton claim, missing recovery credentials, secret rotation, and session revocation.
+- Security limitation: a deterministic value generated from a fixed public input passes `isValidBootstrapKeyFormat`. The code explicitly says this format check cannot prove entropy. Secret generation/custody must therefore be a separately approved CSPRNG-based operator procedure; none is documented yet.
+- Identity limitation: the candidate integration fixture uses `OWNER_USERNAME=qa-owner-control` while the promoted Member A email is `qa-owner-a-…@example.test`. The bootstrap key plus authenticated Member session selects the Owner row; the configured Owner login username is not matched to the Member identity. This is an unresolved identity/custody requirement, not a decision to bind the username to email without product authority.
+- Active v89 Worker secret names are only ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner users=0; owner_guard=0. No secret values were read or changed.
+- D1 SELECT-only aggregate: 24 tables, 28 migrations, Owner=0, guard=0, sessions=3, Koin accounts/policy versions/rounds=0. rows_written=0; changed_db=false.
+- Gate 0 remains NO-GO pending Owner identity/custody definition, Owner secret provisioning, independent human review, and all other critical gates.
+- Evidence: [Run 253](evidence/run253-owner-bootstrap-security-review-restore-access-20261217-0327wib.md).

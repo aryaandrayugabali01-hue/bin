@@ -6107,3 +6107,32 @@ Public route/asset refresh is now current and passing for the 42-URL manifest. I
 ### Run 252 PR #60 changed-file count correction (2026-12-17T02:33:44.345+07:00)
 
 - A fresh `pulls/60/files` listing after the two Run 252 evidence artifacts were added reports **414 changed files**, with **0 non-docs paths**. The earlier 412 count was captured before those two new evidence files were part of the PR diff. This correction supersedes the earlier Run 252 count; all PR changes remain documentation-only.
+
+
+## Run 253 — superseding Gate 0 decision (2026-12-17T03:27:19+07:00)
+
+**OVERALL: GATE 0 NO-GO.**
+
+| Gate area | Run 253 evidence | Decision |
+|---|---|---|
+| Package authority | Exact SHA-256; CRC PASS; manifest 64/64 PASS | PASS |
+| Repository / Worker / D1 identity | Main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; audit head `39f7fa40189eda61dca6cdcf834ac4985b573e6f`; Worker v89/100%; D1 binding/UUID refreshed | PASS |
+| Public routes/assets | Run 252 42-URL smoke remains latest: 40×200, sitemap 404, retired invalid MOU 410, 22/22 assets 200 | PASS for route/asset smoke; visual PARTIAL |
+| Owner bootstrap candidate | Guard/session checks and synthetic local-D1 regression present; exact-head CI passes with 3 TODO | PARTIAL, candidate only |
+| Owner identity/credentials | Owner=0, guard=0, required Owner secret names absent; identity/custodian/reset runbook not defined in active ZIP; no human review | NO-GO |
+| Restore/rollback | Candidate workflow has explicit export confirmation and local-only restore verifier; dispatch capability unavailable; no restore/rollback drill | NO-GO |
+| DB/ledger/outcome | Production 28 migrations; Koin operational rows empty; trigger and payout/BATCH_QUOTA contract mismatch persists | NO-GO |
+| QA | PR #102 run #1413 377/380 pass, 0 fail, 3 TODO; audit PR #60 run #1454 347/347; deploy jobs skipped | PASS for CI only; not release acceptance |
+| Production boundary | SELECT-only D1; rows_written=0; changed_db=false; no deployment/export/restore | PASS for safety boundary |
+
+### Owner review result
+The candidate code has useful synthetic protections: exact Owner singleton guard, fail-closed missing credentials, dual-key rate limiting, atomic bootstrap/session/audit batch, Owner-wide session revocation, and Member A/B isolation tests. However, the bootstrap key format validator cannot prove entropy; a deterministic public-input test value passes its shape checks. The candidate integration fixture also shows the configured Owner login username is not bound to the promoted Member identity. The active ZIP requires credential issuance/reset and provisioning audit but does not specify the designated Owner or secret custodian. PR #102 still has zero human reviews/reviewers. Owner readiness remains NO-GO.
+
+### Restore access result
+Current main's restore workflow is manual-dispatch-only and applies current-main local migrations after restore. Candidate PR #102 introduces explicit `confirm_production_export` and exact snapshot/schema/data equivalence checks on isolated local D1. The connected GitHub toolset exposes GET only and no workflow-dispatch operation, so no workflow run/export/restore was started. D1 bookmark and previous Worker v88 are recovery references, not tested recovery.
+
+**Production boundary:** public/auth pages, Worker version/traffic, D1 schema/data, balances, ledger, rounds, settlements, users, sessions, and secret values unchanged. No DDL/DML, migration, provisioning, export, restore, deployment or rollback.
+
+**Next exact task:** `G0-RUN254-OWNER-IDENTITY-AND-SECRET-CUSTODY-TRACE-WITH-RESTORE-DISPATCH-PATH-CHECK`. Gate 0 remains NO-GO.
+
+Evidence: [Run 253](evidence/run253-owner-bootstrap-security-review-restore-access-20261217-0327wib.md).

@@ -1105,3 +1105,19 @@ Evidence: `docs/gate0/evidence/run252-public-route-asset-restore-acceptance-2026
 ### Run 252 PR #60 changed-file count correction (2026-12-17T02:33:44.345+07:00)
 
 - A fresh `pulls/60/files` listing after the two Run 252 evidence artifacts were added reports **414 changed files**, with **0 non-docs paths**. The earlier 412 count was captured before those two new evidence files were part of the PR diff. This correction supersedes the earlier Run 252 count; all PR changes remain documentation-only.
+
+
+## Run 253 — G0-RUN253-OWNER-BOOTSTRAP-CANDIDATE-SECURITY-REVIEW-AND-RESTORE-ACCESS (2026-12-17T03:27:19+07:00)
+
+- Reopened exact authoritative ZIP; SHA-256 exact, archive CRC PASS, manifest 64/64 PASS. Read root README and all priority documents.
+- Refreshed main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`, audit branch pre-run `39f7fa40189eda61dca6cdcf834ac4985b573e6f`, Worker v89/100%, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, D1 binding DB / `biner-db` / `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Reopened PR #102 head `ee168075587340bc12177e4d2d1bf82cc1a986b1`; 0 human reviews, 0 inline threads, 0 requested reviewers. Exact-head Actions #1413 succeeded: 377/380 pass, 0 fail, 0 skipped, 3 TODO; deploy SKIPPED.
+- Static-reviewed Owner session guard, bootstrap, rate limiting, audit/session revocation, secret preflight and restore verifier. Reproduced that a deterministic fixed-input SHA-256 hex value passes the bootstrap key format heuristic; the validator does not prove entropy. Confirmed bootstrap target identity is the authenticated Member session plus key; configured Owner login username is not matched to that Member. Active ZIP leaves designated Owner/custodian/reset authority undefined.
+- Fresh D1 SELECT-only: 24 tables, 28 migrations; Owner=0, owner_guard=0, sessions=3; Koin accounts/policies/rounds=0; rows_written=0; changed_db=false. Worker secret names only: Admin/Google present, Owner/bootstrap names absent.
+- Restore: candidate PR workflow requires explicit `confirm_production_export=true` and restores to isolated local D1 with exact schema/data verification. GitHub connector has GET-only workflow access and no dispatch action; workflow not run. No production export/restore/rollback.
+- Audit PR #60 exact head `39f7fa40189eda61dca6cdcf834ac4985b573e6f`: Actions run `49885929798` SUCCESS, `npm run check` PASS, `npm test` 347/347 PASS, deploy SKIPPED. PR #60 has 414 docs-only files.
+- Files updated in this run: `docs/gate0/evidence/run253-owner-bootstrap-security-review-restore-access-20261217-0327wib.md`, `AUTH_ISOLATION_AUDIT.md`, `QA_RELEASE_BASELINE.md`, `GATE0_DECISION.md`, `EXECUTION_PROGRESS.md`.
+- Decision: Gate 0 NO-GO. No public/auth source, production Worker, D1, balances, ledger, rounds, settlements, users, sessions or secret values changed.
+- Next exact task: `G0-RUN254-OWNER-IDENTITY-AND-SECRET-CUSTODY-TRACE-WITH-RESTORE-DISPATCH-PATH-CHECK`.
+
+Evidence: [Run 253](evidence/run253-owner-bootstrap-security-review-restore-access-20261217-0327wib.md).
