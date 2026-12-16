@@ -77,3 +77,10 @@ From the fresh SELECT-only reads in Run 254 and this run:
 No policy, round, balance, ledger, user, D1, Worker, or secret mutation occurred.
 
 **Next exact task:** `G0-RUN257-ROUND-LIFECYCLE-RECOVERY-IDEMPOTENCY-SETTLEMENT-ATOMICITY-TRACE`. Verify reservation/debit and settlement transaction semantics, scheduled/reconnect recovery, duplicate submission, concurrent settlement, immutable accepted rounds, and failure/restart behavior against current source, production triggers and local regression tests.
+
+
+## 7. Exact-head CI closeout
+
+- Existing security candidate PR #102 exact head `46a0f23c4b704aea22421407b3e421eddfe23aa0`: Actions #1460 / run `49910659830` SUCCESS. Full candidate migration history applied only to isolated local D1; `npm run check` PASS; `npm test` 383 total / 380 pass / 0 fail / 3 TODO. The three TODOs are the active-ZIP BATCH_QUOTA behavior/scope/order/remainder, payout range 0.89–0.95 / 1.89x–1.95x, and stake-bound reconciliation. Deploy job SKIPPED. This includes the new CSPRNG generator regression tests.
+- Audit branch exact head `ffe9eaef6fbc3182c622d4fa7b48cda63b4fe02b`: Actions #1463 / run `49911205384` SUCCESS; isolated local migrations PASS; `npm run check` PASS; `npm test` 347/347 PASS, 0 fail, 0 TODO; deploy SKIPPED. This is the tested documentation-only head before Run 256's additional audit documents.
+- Current audit branch was advanced after that run by the Run 256 evidence commit series; its new exact-head CI is pending. No production deployment occurred.
