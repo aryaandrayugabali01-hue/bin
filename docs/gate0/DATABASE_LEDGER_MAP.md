@@ -1642,3 +1642,13 @@ A fresh SELECT from production `sqlite_master` confirms `koin_rounds.symbol` is 
 - Production triggers enforce PROBABILITY-only and payout 85–95% / total 1.85x–1.95x. Stake trigger is 100.00–100,000.00 Koin. The active ZIP requires BATCH_QUOTA and 0.89–0.95 profit; it does not define stake bounds or a 50% initial GLOBAL default.
 - Migration 0029 would seed 50.00% GLOBAL based on a 15 December rationale not contained in the active ZIP. Migration 0030 changes symbols but retains PROBABILITY-only and 85–95% payout triggers.
 - All statements were SELECT-only; `rowsWritten=0`; `changed_db=false`. See [Run 239 evidence](evidence/run239-outcome-contract-reconciliation-20261216-1425wib.md).
+
+## Run 240 — fresh production D1 schema and count verification — 2026-12-16T15:29:40+07:00
+
+- Latest d1_migrations row is 0028_winrate_multiplier_contract.sql (ID 28). SELECT for 0029_seed_global_winrate_50.sql and 0030_koin_canonical_market_reference_symbols.sql returns no rows.
+- koin_rounds table still has the old .vxc symbol CHECK. Its table CHECK admits PROBABILITY/BATCH_QUOTA structurally, but active trigger koin_round_probability_only rejects BATCH_QUOTA and non-null batch_id/batch_position.
+- koin_policy_config_only_winrate rejects GLOBAL policies other than PROBABILITY and rejects PER_USER distribution/batch fields.
+- koin_round_validate_settlement enforces profit 85–95% and total multiplier 18,500–19,500 bp. koin_round_validate_stake_bounds enforces 100.00–100,000.00 Koin.
+- Current counts: active Owner 0; owner_guard 0; koin_accounts 0; koin_ledger 0; koin_policy_versions 0; koin_policy_batches 0; koin_rounds 0; koin_admin_operations 0; legacy wallets 18. Global pause singleton exists and is_paused=0.
+- Each successful D1 request was a single SELECT; rows_written=0, changes=0, changed_db=false. No schema/data write, migration, export or restore.
+- Active-ZIP acceptance matrix: [ACCEPTANCE_MATRIX_ACTIVE_ZIP.md](ACCEPTANCE_MATRIX_ACTIVE_ZIP.md). Evidence: [Run 240](evidence/run240-spec-drift-trace-20261216-1529wib.md).
