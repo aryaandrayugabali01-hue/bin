@@ -1088,3 +1088,12 @@ The Actions #1413 validate log confirms the test suite's three explicit TODOs co
 - Cron is configured every minute; scheduled handler and Member account/round/ledger GETs retry due RUNNING rows. Temporary update failure leaves RUNNING for retry; existing tests cover concurrent settlement and retry after D1 failure.
 - Terminal state is SETTLED with MENANG/KALAH only; technical failure leaves RUNNING. No refund-on-error path was found.
 - Critical release blocker: production D1 has only migrations through 0028; current main includes unapplied 0029/0030. The production round symbol CHECK rejects all four current API-supported symbols. Local in-memory SQLite reproduction confirmed the constraint failure. Evidence: [Run 257](evidence/run257-round-lifecycle-recovery-and-production-schema-drift-20261217-044204wib.md).
+
+
+## Run 261 — Admin Winrate UI acceptance (2026-12-17T04:49:12+07:00)
+
+- Current `adminView()` loads users, generic audit, Koin overview and policy history. Global and Per User sliders share one Winrate tab; Audit tab is generic `/api/admin/audit`, not a dedicated Koin policy audit screen.
+- Missing UI controls: Global Pause/Resume, PROBABILITY/BATCH_QUOTA mode, effective-time scheduling, Per User expiry/disable, editable policy reason, and full actor/effective-time policy audit details.
+- Global default falls back to 50.00% and dashboard says 50%; active ZIP does not specify this initial value. Migration 0029 is not applied and is not authorized by active ZIP.
+- UI payout copy and tests assert 1.85x–1.95x; active ZIP requires 1.89x–1.95x total.
+- Admin UI coverage is partial across artboards 24–26. Evidence: [Run 261](evidence/run261-admin-winrate-ui-and-test-acceptance-audit-20261217-044912wib.md).
