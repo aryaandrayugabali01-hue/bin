@@ -6058,3 +6058,10 @@ Market provider/source mapping has now been inspected and recorded. It remains a
 - Owner/owner_guard are 0/0; deployed Owner secret bindings are absent; PR #102 has no independent review.
 - Public baseline has a fresh root 200 only; complete route/asset and same-viewport screenshot evidence remain prior-run/partial. Restore workflow is available but not dispatched; production restore and Worker rollback remain unverified.
 - Full evidence: [run251-current-worker-d1-public-probe-20261217-0138wib.md](evidence/run251-current-worker-d1-public-probe-20261217-0138wib.md).
+
+
+### Run 251 supplemental D1 decision update (2026-12-16T18:39:32.096Z)
+
+- Legacy wallet rows remain 18; legacy ledger rows 0. Koin policy control singleton exists with `is_paused=0`, but there is no active GLOBAL policy version and no Koin account/round/policy data. A clear pause flag is not evidence of round readiness.
+- D1 metadata's `num_tables=0` conflicts with the SELECT-only `sqlite_master` result of 24 tables; the SQL schema result remains the authoritative observed table list.
+- `GATE0_DECISION: NO-GO` remains unchanged.
