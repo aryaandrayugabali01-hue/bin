@@ -1,0 +1,223 @@
+{
+  "capturedAtAsiaJakarta": "2026-12-12T15:04:56.875+07:00",
+  "worker": "biner",
+  "deploymentId": "96b26110-9432-4d9d-915b-2e7193fd9c54",
+  "activeVersionId": "50c0d0f0-2d1e-4e5f-8802-cfa307043fd5",
+  "purpose": "repeat-response hash and dynamic DOM/header inspection",
+  "results": [
+    {
+      "path": "/",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/",
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "no-store",
+        "date": "Sat, 12 Dec 2026 08:04:53 GMT",
+        "server": "cloudflare",
+        "cf-ray": "a68b3889cb969360-SEA"
+      },
+      "bodyBytes": 637773,
+      "bodySha256": "fec8e40602652f4861b4f64b0569ddd006e6838b20cedfa7fe459f055b307a00",
+      "domSha256": "fbd3d3dd2883c7a44ca1536659773cf66e8b2f84e5e0be2b745a24b742b6b45b",
+      "title": "Biner | BINER",
+      "h1": [
+        "Ruang kerja aset digital dalam satu ekosistem."
+      ],
+      "bodyTextLength": 1773,
+      "scriptMetadata": [
+        {
+          "src": null,
+          "type": null,
+          "hasNonce": false
+        },
+        {
+          "src": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+          "type": "module",
+          "hasNonce": false
+        }
+      ]
+    },
+    {
+      "path": "/",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/",
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "no-store",
+        "date": "Sat, 12 Dec 2026 08:04:54 GMT",
+        "server": "cloudflare",
+        "cf-ray": "a68b388fac4e9360-SEA"
+      },
+      "bodyBytes": 637773,
+      "bodySha256": "fec8e40602652f4861b4f64b0569ddd006e6838b20cedfa7fe459f055b307a00",
+      "domSha256": "fbd3d3dd2883c7a44ca1536659773cf66e8b2f84e5e0be2b745a24b742b6b45b",
+      "title": "Biner | BINER",
+      "h1": [
+        "Ruang kerja aset digital dalam satu ekosistem."
+      ],
+      "bodyTextLength": 1774,
+      "scriptMetadata": [
+        {
+          "src": null,
+          "type": null,
+          "hasNonce": false
+        },
+        {
+          "src": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+          "type": "module",
+          "hasNonce": false
+        }
+      ]
+    },
+    {
+      "path": "/privacy",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/privacy",
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "no-store",
+        "date": "Sat, 12 Dec 2026 08:04:55 GMT",
+        "server": "cloudflare",
+        "cf-ray": "a68b38946cd09360-SEA"
+      },
+      "bodyBytes": 19310,
+      "bodySha256": "5490e1a94b1c08771db9143bb66591e49b5ef5d1dcfe24644d8d07b63ca715ca",
+      "domSha256": "3698d926030fc39c5709abd00e64615f28490b1be76b1e42ff93966bf06272d4",
+      "title": "Kebijakan Privasi | BINER",
+      "h1": [
+        "Kebijakan Privasi"
+      ],
+      "bodyTextLength": 5084,
+      "scriptMetadata": [
+        {
+          "src": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+          "type": "module",
+          "hasNonce": false
+        }
+      ]
+    },
+    {
+      "path": "/privacy",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/privacy",
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "no-store",
+        "date": "Sat, 12 Dec 2026 08:04:55 GMT",
+        "server": "cloudflare",
+        "cf-ray": "a68b3895ecf39360-SEA"
+      },
+      "bodyBytes": 19310,
+      "bodySha256": "5490e1a94b1c08771db9143bb66591e49b5ef5d1dcfe24644d8d07b63ca715ca",
+      "domSha256": "3698d926030fc39c5709abd00e64615f28490b1be76b1e42ff93966bf06272d4",
+      "title": "Kebijakan Privasi | BINER",
+      "h1": [
+        "Kebijakan Privasi"
+      ],
+      "bodyTextLength": 5084,
+      "scriptMetadata": [
+        {
+          "src": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+          "type": "module",
+          "hasNonce": false
+        }
+      ]
+    },
+    {
+      "path": "/terms",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/terms",
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "no-store",
+        "date": "Sat, 12 Dec 2026 08:04:55 GMT",
+        "server": "cloudflare",
+        "cf-ray": "a68b38977d239360-SEA"
+      },
+      "bodyBytes": 19736,
+      "bodySha256": "7f9f65e743bec185919b81bab76006d58f6a9cc1cc019a4260d97af5d2de760a",
+      "domSha256": "65f3ec78cbf3e960b1b5b732c09645f902d5f50b104615753ba2d894ed00655b",
+      "title": "Syarat dan Ketentuan | BINER",
+      "h1": [
+        "Syarat dan Ketentuan"
+      ],
+      "bodyTextLength": 5434,
+      "scriptMetadata": [
+        {
+          "src": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+          "type": "module",
+          "hasNonce": false
+        }
+      ]
+    },
+    {
+      "path": "/terms",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/terms",
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "no-store",
+        "date": "Sat, 12 Dec 2026 08:04:55 GMT",
+        "server": "cloudflare",
+        "cf-ray": "a68b38990d569360-SEA"
+      },
+      "bodyBytes": 19736,
+      "bodySha256": "7f9f65e743bec185919b81bab76006d58f6a9cc1cc019a4260d97af5d2de760a",
+      "domSha256": "65f3ec78cbf3e960b1b5b732c09645f902d5f50b104615753ba2d894ed00655b",
+      "title": "Syarat dan Ketentuan | BINER",
+      "h1": [
+        "Syarat dan Ketentuan"
+      ],
+      "bodyTextLength": 5434,
+      "scriptMetadata": [
+        {
+          "src": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+          "type": "module",
+          "hasNonce": false
+        }
+      ]
+    },
+    {
+      "path": "/api/market",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/api/market",
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "date": "Sat, 12 Dec 2026 08:04:56 GMT",
+        "server": "cloudflare",
+        "cf-ray": "a68b389a9d909360-SEA"
+      },
+      "bodyBytes": 1844,
+      "bodySha256": "696bed1cc00fa842dc1fd68362f5cc9834db8d94625aa1cd94033dffd16bb519",
+      "publicFields": {
+        "source": "Kraken",
+        "updatedAt": "2026-12-12T08:04:54.369Z",
+        "isLive": true,
+        "stale": false,
+        "marketAvailable": true
+      }
+    },
+    {
+      "path": "/api/market",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/api/market",
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "date": "Sat, 12 Dec 2026 08:04:56 GMT",
+        "server": "cloudflare",
+        "cf-ray": "a68b389c1dc79360-SEA"
+      },
+      "bodyBytes": 1844,
+      "bodySha256": "696bed1cc00fa842dc1fd68362f5cc9834db8d94625aa1cd94033dffd16bb519",
+      "publicFields": {
+        "source": "Kraken",
+        "updatedAt": "2026-12-12T08:04:54.369Z",
+        "isLive": true,
+        "stale": false,
+        "marketAvailable": true
+      }
+    }
+  ]
+}

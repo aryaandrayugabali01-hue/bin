@@ -1,0 +1,15 @@
+{
+  "url": "https://biner.my.id/owner/login",
+  "viewport": {
+    "width": 1440,
+    "height": 1000,
+    "dpr": 1
+  },
+  "userAgent": "Chrome 152 Windows",
+  "contentType": "image/jpeg",
+  "bytes": 27545,
+  "sha256": "cb992ea0b2e1b34fce8b59f14f06d7feae3335aa56f62a76fc027e8a57584927",
+  "captureStart": "2026-12-15T09:53:21.648Z",
+  "captureEnd": "2026-12-15T09:53:26.499Z",
+  "workerVersion": "dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b"
+}

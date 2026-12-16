@@ -1,0 +1,21 @@
+{
+  "url": "https://biner.my.id/",
+  "viewport": {
+    "width": 1440,
+    "height": 1000,
+    "dpr": 1
+  },
+  "userAgent": "Chrome 152",
+  "contentType": "image/jpeg",
+  "bytes": 88544,
+  "sha256": "a4d5c80c59e419d8ca33732a272d9591db194e7d91f2f6310dc2db38c866ae32",
+  "workerVersion": "dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b",
+  "deployment": "f5623454-2c7c-451e-a0c2-fb59e28edff1",
+  "note": "Cloudflare Browser Rendering viewport screenshot; public root only.",
+  "captureWindow": {
+    "start": "2026-12-15T16:38:49+07:00",
+    "end": "2026-12-15T16:41:40+07:00",
+    "timezone": "Asia/Jakarta",
+    "exactSecond": "not recorded"
+  }
+}

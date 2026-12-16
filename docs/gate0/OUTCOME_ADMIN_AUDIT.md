@@ -1,0 +1,933 @@
+## Run 11 — production/candidate outcome status — 2026-12-12T00:35:34.387+07:00
+
+- Production main source and D1 were rechecked: no /api/koin/* endpoints, Koin wallet/ledger, round, policy, batch or outcome tables are present. Admin Winrate Global/Per User is not active in production.
+- PR #37 candidate contains Koin engine and policy code but remains unmerged; CI #493 failed 1/329. The failing assertion at tests/koin-runtime-sqlite.test.mjs:182 expects terminal outcome immediately on create while the candidate serializer returns null until due-time settlement. Resolve the test contract before accepting the candidate.
+- PR #37 has four unresolved P2 review findings: maximum-award headroom, backlog sweep limit, Member reconciliation status, and FAQ consistency. No production effect.
+- PR #38 is still draft and its latest observed CI run #470 failed; no passing current run or merge is evidenced.
+- Therefore no production implementation is proven for Global/Per User precedence, PROBABILITY/BATCH_QUOTA, batch isolation, policy version/effective time, immutable round snapshot, global pause, audit trail, server-side terminal outcome, payout factor, once-only settlement or recovery. Candidate source is not production evidence.
+
+---
+
+## Current execution refresh — 2026-12-11
+
+- Active main/production has no Koin round lifecycle, terminal MENANG/KALAH outcome engine, Global/Per User winrate policy, PROBABILITY/BATCH_QUOTA, precedence/effective time, pause policy, immutable round snapshot, policy audit, payout factor, idempotent Koin settlement, or technical-state recovery. No Admin Winrate backend endpoint or schema is present.
+- The Member Arena preview/confirm sheet is a UI-only prototype; confirmation is disabled and no round request/reservation occurs. Admin panels in `src/ui.js` are local prototypes; save/pause controls are disabled and the legacy duration/group/chart controls are not the final policy model.
+- Five open implementation lines have incompatible migration 0023 definitions. PR #33 `0023_koin_core.sql` SHA `f56bd1d...` creates `koin_wallets/koin_ledger/koin_policy_versions/koin_policy_audit/koin_batches/koin_rounds`; PR #34 `0023_koin_engine.sql` SHA `15fd25e...` creates `koin_accounts/koin_policies/koin_policy_audit/koin_batches/koin_rounds/koin_ledger`; PR #35 `0023_koin_engine_winrate.sql` SHA `3c34ad8...` creates `coin_accounts/coin_ledger/winrate_policy_versions/winrate_policy_audit/koin_batches/koin_rounds/coin_idempotency`; PR #37 `0023_koin_closed_loop_engine.sql` SHA `0ec5a6d...` creates `koin_wallets/koin_ledger/koin_game_settings/koin_settings_audit/koin_winrate_policies/koin_policy_audit/koin_batch_counters/koin_policy_batches/koin_batch_slots/koin_rounds`; PR #38 `0023_koin_engine.sql` SHA `975771d...` creates `coin_txn_assertions/coin_accounts/coin_ledger/winrate_policy_versions/winrate_policy_audit/winrate_batches/winrate_batch_events/coin_rounds`.
+- These are different schemas sharing the same migration number and are not on main or applied to production. Latest CI recheck: PR #33 run #370 failed; PR #34 #386 failed; PR #35 #428 failed; PR #37 #431 failed; PR #38 latest run #457 failed (382/387 tests passed). The five failures are three Admin manual-credit 500s plus two `wrangler.jsonc` parse failures. A passing earlier run does not resolve schema divergence or establish product authority.
+- Repository addendum text in the PR #38 line includes a 1 Koin = Rp100 reference and Admin manual credit. Neither is part of the active authoritative ZIP supplied for this run; treat these as superseded/out-of-scope. Active package says Koin has no cash/economic value and no deposit, payment, manual cash-equivalent, or top-up flow.
+- Existing legacy Admin trade settlement is separate from the required Koin outcome engine and must not be treated as proof of Koin implementation.
+
+
+---
+
+# Outcome and Admin Winrate Audit
+
+**Target specification:** authoritative ZIP `BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip`, revision 11 December 2026.  
+**Source inspected:** `src/index.js`, `src/ui.js`, actual production D1 schema.
+
+## Product rules locked by package
+
+- Admin policy is simulation-only for the closed-loop, non-cash Koin game.
+- Global is default policy; Per User override applies to one `user_id`.
+- Disabled/expired/no override returns to Global.
+- Global pause blocks new rounds for all users, including users with overrides.
+- Modes: PROBABILITY and BATCH_QUOTA; global and each per-user batch are isolated.
+- Policy version/effective time/actor/reason/status/audit trail are required.
+- The accepted round stores immutable policy snapshot. Policy changes do not change active/completed rounds.
+- Client must not determine outcome or effective winrate.
+- Market Reference is visual only and is not an outcome source.
+- Terminal outcome must be MENANG or KALAH. Technical states are recovery statuses, not outcomes.
+- This audit does not implement any policy or engine.
+
+## Source findings
+
+Search/inspection of active Worker `src/index.js` and Koin UI shows:
+- No active Koin Global policy resolver found.
+- No Per User override resolver found.
+- No PROBABILITY/BATCH_QUOTA outcome-selection engine found.
+- No per-scope batch state/isolation logic found.
+- No Koin policy version/effective-time/audit persistence found.
+- No immutable policy snapshot on a Koin round found.
+- No Koin round API, Koin round table or outcome record found.
+- No Koin server-side terminal MENANG/KALAH settlement path found.
+- No Koin payout multiplier or two-decimal integer-cents settlement logic found.
+- No Koin active/completed immutability/replay behavior found.
+- No Koin technical-state recovery/reconciliation path found.
+- No effective winrate API exposed to Member.
+- Existing Admin Winrate UI is a local preview/scaffolding only; latest main commit states preview is local and Save/Apply remain disabled, with no backend/D1 changes.
+
+The Member preview modal contains explanatory text saying Admin-configured winrate is used, but it displays no server-sourced effective rate/scope. This text is not evidence that the policy/engine exists.
+
+## Legacy settlement must remain separate
+
+The legacy Admin endpoint `POST /api/admin/trades/:id/settle` accepts an Admin-supplied `profitLoss` for a legacy LONG/SHORT asset position and updates the legacy wallet/ledger. It is not the Koin outcome engine and must not be reused as one.
+
+## Required acceptance evidence missing
+
+| Requirement | Status |
+|---|---|
+| Global default policy | NOT IMPLEMENTED / not found |
+| Per User precedence | NOT IMPLEMENTED / not found |
+| Policy disable/expire fallback | NOT IMPLEMENTED / not found |
+| Global pause precedence | Legacy system pause exists, Koin round block behavior not implemented |
+| Probability selection | NOT IMPLEMENTED / not found |
+| Batch quota selection/isolation/shuffle/partial accounting | NOT IMPLEMENTED / not found |
+| Policy version/effective_at/actor/reason/status | NOT IMPLEMENTED / not found |
+| Immutable accepted-round snapshot | NOT IMPLEMENTED / not found |
+| Server-side outcome | NOT IMPLEMENTED / not found |
+| MENANG/KALAH-only terminal state | NOT IMPLEMENTED / not found |
+| Two-decimal Koin arithmetic/ROUND_UP | Package rule exists; executable code/storage not found |
+| Active/completed round invariance | NOT IMPLEMENTED / not found |
+| Idempotent Koin settlement | BELUM DIKETAHUI; generic idempotency exists but no Koin operation |
+| Technical state recovery | BELUM DIKETAHUI / not found |
+
+## Gate 0 decision contribution
+
+Outcome/Admin engine is a critical NO-GO item. Do not connect the Winrate UI to production or mutate legacy wallet/ledger/positions. Implementation begins only after Gate 0 GO and according to the ordered phase plan in the ZIP.
+
+## Current source/test confirmation — 2026-12-11T08:31:36+07:00
+
+Current main source still contains no Koin round outcome or Admin Winrate persistence/API. The QA branch test `tests/admin-owner-controls.test.mjs` asserts the Admin Winrate panels are preview-only: the panel states the Koin control is not active, includes the visual-only market disclaimer, shows `Simpan konfigurasi · belum aktif`, and contains no API invocation in the Admin Winrate panel slice. This is a UI/test assertion, not a production outcome engine.
+
+Current D1 schema has no Koin round, policy, batch, snapshot or settlement tables. No server-side GLOBAL/PER_USER resolver, PROBABILITY/BATCH_QUOTA allocator, immutable policy snapshot, or Koin MENANG/KALAH settlement endpoint is evidenced. The existing Admin position settlement endpoint is legacy trading settlement and is not the Koin outcome engine.
+
+Gate 0 remains NO-GO for round/outcome/balance/ledger implementation. No outcome or financial data was mutated.
+
+
+## Current main source verification — 2026-12-11T05:39:47.487Z (2026-12-11 12:39:47 Asia/Jakarta)
+
+Search of current `src/index.js` blob `3404333204784e93bfa5aaba4bcc00dd12041dae` finds no Koin round or Winrate API route: no `/api/rounds`, `/api/koin`, `/api/admin/winrate`, policy resolver, batch allocator, policy snapshot, or Koin settlement handler. The matching source tokens are legacy `positions` and `trade-settlement` only.
+`src/ui.js` contains a Winrate prototype panel (`data-admin-panel="winrate"`, around line 4181) and Winrate Analytics prototype. The control panel states it changes local preview only, labels the policy `WINRATE-PROTOTYPE-0.1`, and has a disabled `Simpan konfigurasi · belum aktif` action. It exposes target, probability/quota preview, chart scope and batch size, but has no Global/Per User selector or user_id override. The audit table contains sample Admin/time/version rows. No API invocation is wired to the panel. This is not an active Admin Winrate implementation.
+The Koin Member screens remain static UI scaffold; the only backend market feed is legacy `/api/market`, and legacy `/api/trading/open` consumes its price for position entry/margin. No Koin outcome consumes Market Reference. No production outcome or policy code exists.
+
+
+## Legacy transaction recovery audit — 2026-12-11T05:45:21.054Z (2026-12-11 12:45:21 Asia/Jakarta)
+
+Current legacy `idempotency_requests` stores only PROCESSING/COMPLETED. Same-key completed requests replay their stored response; same key/different payload returns 409; existing PROCESSING returns 409 `IDEMPOTENCY_IN_PROGRESS`. Caught failures delete the processing row. There is no lease expiry, owner reconciliation endpoint, recovery state, or restart cleanup for a Worker termination after idempotency insert but before cleanup. Current production count is 0, so no stale request is present.
+Legacy `positions` only allow OPEN/CLOSED. `POST /api/admin/trades/:id/settle` accepts Admin-supplied P/L and credits margin+P/L in a D1 batch; it is not a server-side outcome engine. `ledger` has immutable triggers and unique user/idempotency key; `wallets` remains the materialized balance and is reconciled against ledger aggregates. D1 batch is atomic per Cloudflare docs, but that does not solve a stuck PROCESSING ticket. Koin's technical-state recovery requirement remains completely unimplemented.
+
+
+## Legacy financial outcome and payment scope conflict — 2026-12-11T05:48:34.944Z (2026-12-11 12:48:34 Asia/Jakarta)
+
+Current main retains manual IDR deposit/withdrawal and asset exchange mutation endpoints, plus Dipay QRIS invoice/status/callback routes. The deployed Worker has no Dipay API key secret bindings, so Dipay reports NOT_CONFIGURED; manual deposit/withdrawal and exchange handlers remain in source. Legacy trade-open and Admin P/L settlement also remain. These are not part of the locked non-cash Koin product and must not be reused for Koin or left reachable in the final release. Current production counts for deposits, withdrawals, exchanges, ledger and positions are all zero; no mutation was tested or executed.
+
+
+## Current-main source confirmation — 2026-12-11T14:25:56+07:00
+
+Current main `src/index.js` contains no server-side Koin outcome/policy route or Koin round settlement engine. `src/ui.js` contains the Admin Winrate prototype in `adminStage1Panels()` and local-only `updateWinratePreview()`. The Save action is disabled, the preview states it is local and not saved/applied, and the Winrate panel contains no API call. The analytics and audit-history rows are fixed fixture content. There is no Global/Per User policy resolver, precedence, effective-time scheduler, server-side probability or isolated batch quota, policy version/snapshot, immutable round policy, Koin audit persistence, pause enforcement for Koin rounds, or technical-state recovery.
+
+The legacy `system_control` pause is an application-wide legacy control; it is not the required Admin Winrate GLOBAL pause policy. Legacy Admin settlement and wallet operations remain attached to the old asset/position model and are not Koin settlement. This is source absence verified on current main, not a claim that the product engine works.
+
+
+## Non-production Koin candidate branches audit — 2026-12-11T15:37:07+07:00
+
+The active production source and `main` still have no Koin engine, Admin Winrate resolver, or applied Koin migration. However, three unmerged PR branches contain competing implementations. These are **candidate code, not active production evidence**.
+
+| PR | Branch / head | Migration 0023 | CI evidence | Current status |
+|---|---|---|---|---|
+| [#33](https://github.com/aryaandrayugabali01-hue/bin/pull/33) | `codex/biner-koin-backend-winrate` / `1a7fb3f87b0c05ef2f3b22315825dc3087c83c63` | `0023_koin_core.sql` | D1-local migration passed; `npm run check` passed; test suite 381 passed / 1 failed in run `48701289831` | Open, unmerged |
+| [#34](https://github.com/aryaandrayugabali01-hue/bin/pull/34) | `feature/koin-engine-admin-winrate-v1.1` / `dd44adad2dea7ecca7c3e41296d7793de3788062` | `0023_koin_engine.sql` | `npm run check` failed at `src/index.js:917` with `SyntaxError: Invalid regular expression flags`; D1-local migration/integration steps skipped in run `48712910123` | Open, unmerged |
+| [#35](https://github.com/aryaandrayugabali01-hue/bin/pull/35) | `feature/koin-engine-winrate-v1` / `f1c03b5c1b315eda12dc8a502beaaa8d27e98163` | `0023_koin_engine_winrate.sql` | D1-local migration passed and `npm run check` passed; `npm test` 162 passed / 29 failed in run `48740916100` | Open, draft, unmerged |
+
+All three PRs target `main` at `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`. They assign different tables, column contracts and endpoint names to migration number 0023. They are mutually incompatible as-is; only one canonical migration sequence/API contract can be accepted after Gate 0 GO. None has been deployed or applied to production.
+
+### Candidate #33 — strongest current recovery shape, incomplete acceptance
+Verified source:
+- `src/koin-engine.js` blob `95b3a08c5318dd2a3d19d502da2025f43312d9b2` (branch source inspected); migration `migrations/0023_koin_core.sql` blob `f56bd11465e71bd69974c69dad7f8b539237c5d3`.
+- Uses integer cents, ROUND_UP, cryptographic random selection, Global/Per User resolution, Probability and randomized Batch Quota, immutable policy/batch/round/ledger triggers, idempotency, and `RECONCILIATION_REQUIRED` round state.
+- Per User inherits Global mode/batch and cannot bypass Global pause. Outcome is assigned server-side and hidden from the Member response until settlement.
+- Gaps found in source: `koin_batches` has target, batch size, assignments JSON and assigned count but no explicit persisted rounding-remainder field; Per User target lookup checks role/status but does not check `is_verified=1`; round symbol validation accepts a generic symbol pattern instead of the final four-symbol allowlist. Member UI test still asserts round-start actions are disabled/local preview only.
+- CI failure is specifically `tests/admin-navigation.test.mjs:19-21`: `APP_HTML.includes("$$('[data-admin-panel]').forEach(")` is false. The full suite is not green.
+
+### Candidate #34 — stronger product-boundary metadata, syntax blocked
+Verified source:
+- `src/koin-engine.js` blob `2d522e5e98eb0937031459d625c44bc5542c070c`; migration `migrations/0023_koin_engine.sql` blob `15fd14f18059c40dbc26c82b421bc23d6a193d89`.
+- Schema includes explicit batch `win_quota`, `rounding_remainder`, `assigned_count`, `wins_assigned`, and OPEN/COMPLETE status; fixed four-symbol CHECK; verified Per User target checks; Owner-only verified-account allocation; immutable policy/round/batch snapshots and append-only ledger.
+- D1-local integration test source covers A/B round ownership, unverified target rejection, idempotent allocation/round/settlement, policy snapshot immutability, independent Global/Per User batches, 55% × 10 remainder persistence, partial batches, Global pause and legacy-route isolation. The workflow did not reach these tests.
+- Critical blocker: `src/index.js:917` contains an over-escaped regex literal and fails Node syntax validation. The migration and integration tests were skipped in the failing job.
+- Schema round status is only ACTIVE/SETTLED; no explicit persisted `RECONCILIATION_REQUIRED` status or manual ledger repair endpoint was evidenced. Recovery currently retries due ACTIVE rounds; handling of a permanently inconsistent settlement remains to be proven.
+
+### Candidate #35 — latest branch, UI module-load regression
+Verified source:
+- `src/koin-engine.js` blob `d123943825412f3751e46fc0a31d06e3d0fb13be`; migration `migrations/0023_koin_engine_winrate.sql` blob `3c34e02fcd338e2c505d3e34cd9c9cb0ce82135d`.
+- Uses integer minor units, Global/Per User policy versions, immutable policy/round/ledger triggers, randomized batch quotas, idempotency and `RECONCILIATION_REQUIRED` state. Migration applied successfully to isolated local D1 in CI.
+- Gaps found in source/schema: no persisted `rounding_remainder` field; no verified-user condition was found in the Koin policy/provisioning module; provisioning is Admin-controlled and no Owner Koin endpoint exists in this branch; legacy financial routes remain in place; fixed four-symbol server allowlist is present in the inspected Koin module.
+- CI source check passed, but test module import fails at `src/ui.js:4287` with `ReferenceError: globalPolicy is not defined`. This causes 29 test failures (162 passed / 29 failed); the UI is not release-ready.
+
+### Active outcome conclusion
+- In `main` and production Worker v64: no active Koin outcome engine, no Admin Global/Per User policy, no batch resolver, no policy snapshot or Koin settlement.
+- In non-production branches: implementations exist, but none passes full CI and none is an accepted canonical source. Their schema/API differences and the conflicting migration 0023 are a critical release-design risk.
+- No branch was merged, no migration was applied to production, and no production Worker/D1 data was changed.
+
+## Implementation proposal and CI recheck — 2026-12-11T17:29:07+07:00
+
+- Active `main` and production D1 remain without Koin round/outcome/settlement or Admin Winrate policy endpoints/tables. This is verified absence on the deployed baseline, not an unknown implementation.
+- Five open proposals (#33, #34, #35, #37, #38) continue to define incompatible migration `0023` schemas. They are not on main and none is applied to production. No canonical schema is selected by Gate 0 evidence.
+- PR #38 is still draft. Its head is `b9575c768666fb94d149fe067396bb511c6ba9da`; latest observed Actions run #470 (run ID `48757417640`) failed at `npm run check && npm test`. The local migration step applied 23 migrations including its proposal `0023_koin_engine.sql` to isolated local D1; 26 commands completed and the provisioning/immutable-ledger check passed. No remote D1 migration was run.
+- The run's Node test summary is 388 total, 385 passed, 3 failed. Failures are in `tests/member-koin-ui.test.mjs`: (1) Arena still matches legacy financial simulator labels; (2) the preview lacks the required Admin-configured Winrate disclosure copy; (3) the expected disabled/aria-disabled confirmation state is absent. These are proposal-branch acceptance failures, not active-main behavior.
+- PR #38 production deploy job was skipped. This CI evidence does not authorize Koin implementation before Gate 0 GO.
+
+
+## Run 5 candidate outcome and recovery audit — PR #38 (not production)
+
+### Implemented in candidate source, not active
+- `findEffectivePolicy` resolves Global first; an active PER_USER override changes only that target's winrate and inherits Global distribution mode/batch size. Disabled/expired Per User falls back to Global. A disabled/expired Global blocks new rounds.
+- PROBABILITY uses server-side random sampling over basis points. BATCH_QUOTA creates isolated GLOBAL or per-user streams, randomizes slot selection, records planned/remaining wins and losses, remainder, partial-close events and batch IDs.
+- `createRound` calculates the outcome server-side, stores Global/Per User policy versions and effective time, and atomically reserves Koin, appends a ledger event and records the round/idempotency response in a D1 batch.
+- Candidate schema constrains terminal outcomes to MENANG/KALAH and makes policy, audit, batch events and accepted round snapshot fields immutable. `roundToApi` withholds outcome until `technical_status='SETTLED'`.
+- Settlement attempts to update account, append one ledger event, mark the round SETTLED and write audit in one D1 batch. The ACTIVE compare-and-set and unique ledger idempotency key are useful safeguards, but real-D1 concurrency/restart acceptance remains unproven.
+
+### Critical recovery defect
+- `markRoundReconciliation` changes an ACTIVE round to `RECONCILIATION_REQUIRED` and records an audit event.
+- `settleDueRounds` and the scheduled sweep select only `technical_status='ACTIVE'`; they never select `RECONCILIATION_REQUIRED`.
+- The Admin/Member API dispatcher has no Owner reconciliation endpoint or controlled recovery operation. A round marked RECONCILIATION_REQUIRED is therefore stranded by the candidate code and cannot be reconciled through the exposed API. This violates the final requirement to recover technical states from the server record without inventing an outcome or refund.
+- Candidate `coin_rounds` stores the preselected MENANG/KALAH value at acceptance while the Member response hides it until settlement. This is server-side, but the data-at-rest exposure and recovery procedure still require security review.
+- Candidate round duration is fixed at 60 seconds. The active README requires a selectable duration but does not provide the approved duration set; this remains **BELUM DIKETAHUI**.
+- Candidate Member modal shows effective Winrate and source but does not render the exact mandatory disclosure string from the README. Its preview button is labelled `PERIKSA RONDE`, not `PRATINJAU`.
+- Manual Admin credit exists in candidate code but is not defined by the active ZIP. Provisioning and initial allocation remain unresolved; no credit path is approved by this audit.
+
+### Production finding
+Current main/production still has no Koin outcome engine, policy tables, batch tables or round tables. PR #38 is an unmerged candidate and does not change Gate 0 production evidence.
+
+ 
+## Run 6 candidate outcome and UI acceptance recheck — 2026-12-11T19:29:18+07:00
+
+- Production main remains at 22 migrations with no Koin/round/policy/batch/reservation tables and no active Koin outcome engine.
+- PR #37 is open and unmerged. Its latest inspected CI run #431 fails 49/378 tests; its proposed migration 0023 and outcome engine are not production evidence.
+- PR #38 is open/draft/unmerged. Its latest inspected CI run #470 confirms local migration/provisioning/immutable-ledger checks pass but the full suite fails 3/388.
+- PR #38 candidate UI lacks the exact mandatory Member disclosure. Two other failing tests assert obsolete UI-only behavior and must be rewritten to match the final one-sheet confirm contract, not used to disable the required server request.
+- Previously identified candidate recovery defect remains open: `RECONCILIATION_REQUIRED` is not reprocessed by the due-round sweep and no Owner recovery endpoint is present in PR #38. No production recovery path exists.
+- No policy/outcome code from either candidate is merged or deployed. Gate 0 remains **NO-GO**.
+
+
+## Run 7 outcome/Admin candidate recovery comparison — 2026-12-11T20:29:46+07:00
+
+Production main still has no Koin outcome engine, Winrate policy resolver, batch engine, round lifecycle or Koin recovery API. Findings below concern unmerged candidate branches only:
+
+- PR #37 (feat/gate0-koin-engine-winrate-v2, head 14ac714698347ed6cc875a6ad20364c14a03cccf) contains an Owner recovery handler in src/koin-engine.js around lines 438-555 and exposes /api/owner/koin/recovery. It inspects PROCESSING/RECONCILIATION_REQUIRED rounds, verifies reservation and wallet/ledger aggregates, finalizes only from an existing settlement ledger record, or requeues a due round after reservation proof. Its ordinary due sweep selects ACTIVE rounds only; RECONCILIATION_REQUIRED requires the explicit Owner recovery path. This is source-level candidate evidence, not proof of real-D1 concurrency/restart recovery.
+- PR #38 (work/gate0-koin-engine-2026-12-11, head b9575c768666fb94d149fe067396bb511c6ba9da) has no ownerRecovery function or /api/owner/koin/recovery route in its inspected src/koin-engine.js. Its due sweep handles ACTIVE rounds; its schema permits RECONCILIATION_REQUIRED, so the missing controlled Owner recovery path remains a candidate defect.
+- The two candidates use incompatible migration 0023 schemas. PR #37 adds 0023_koin_closed_loop_engine.sql with koin_wallets, koin_ledger, koin_winrate_policies, koin_rounds and batch/settings tables. PR #38 adds 0023_koin_engine.sql with coin_accounts, coin_ledger, winrate_policy_versions, winrate_batches and coin_rounds. Neither migration is on main or applied to production.
+- PR #37 CI #431 failed 49/378 tests; PR #38 CI #470 failed 3/388. Both deployment jobs were skipped. Neither candidate is accepted as canonical.
+- PR #38 failed tests identify legacy financial/sample labels still detected in Member Arena; missing exact mandatory disclosure wording; and an older UI-only assertion expecting disabled confirmation while the candidate attempts API integration. The third assertion needs an acceptance-aligned test, not a regression to disabled behavior.
+- PR #38 manual Admin credit endpoint is not defined by the active ZIP and remains an unapproved candidate scope addition.
+- Candidate recovery source does not change production evidence or authorize functional implementation before Gate 0 GO.
+
+
+
+## Run 8 — separation from legacy economic Admin settlement
+Main `src/index.js` contains an existing Admin-only `POST /api/admin/trades/:id/settle` handler for legacy USDT-margin positions. It accepts an Admin-supplied `pnlUnits`, releases the locked USDT margin, updates the legacy position, credits wallet units, writes a `TRADE_SETTLEMENT` ledger event and audit/notification in a D1 batch. This is a manual economic-trading settlement path, not the final Admin Winrate policy engine.
+
+The final Koin specification explicitly prohibits applying Admin outcome control to funds/assets/products with economic benefit. Therefore this legacy settlement route is outside the Koin outcome boundary and must not be reused by the new Koin round service. The same main source still exposes legacy deposit, withdrawal and exchange handlers. No production mutation was invoked; these endpoints are identified as scope-conflict risks for the post-Gate0 approved release plan.
+
+## Run 9 — deployed outcome engine versus candidate PR (2026-12-11T22:30:32+07:00)
+
+- Current deployed main source commit associated with Worker v65 is `e11a6a5e5370b452828a695d638af722f05c9adf`. Its `src/index.js` blob is identical to current main and contains no `koin-engine` import, no `handleKoinApi` reference, and no `/api/koin/*` route literals.
+- Current main `wrangler.jsonc` has no cron trigger. Cloudflare's live Worker schedules endpoint also returns `[]`.
+- PR #37 candidate (`feat/gate0-koin-engine-winrate-v2`, head `a7a32292f2bcdb012bf745632fc7e2a26e202a83`) contains `src/koin-engine.js`, Koin routes, Owner recovery and a proposed `* * * * *` cron. These are unmerged candidate code, not deployed production behavior.
+- PR #37 CI run #493 completed failure: 329 tests, 328 passed, 1 failed. Failing test: `tests/koin-runtime-sqlite.test.mjs`, assertion expected `round.outcome === 'MENANG'` after Owner recovery but actual value was `null` (line 182 in the run's test output). Local migration and SQLite export/restore steps passed before the test step.
+- PR #37's base SHA is `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`, not current main. Candidate code must not be treated as a Gate 0 pass.
+- Production has no Koin round/outcome/policy implementation. No outcome or settlement code was deployed in this run.
+
+## Run 9 CI failure classification correction (2026-12-11T22:31:20+07:00)
+
+The single PR #37 CI failure is a test expectation defect, not evidence that Owner recovery returned a completed round with a null outcome:
+
+- Workflow #493 identifies the failing assertion at `tests/koin-runtime-sqlite.test.mjs:182`.
+- That exact line asserts `winRoundResult.body.round.outcome === 'MENANG'` immediately after `POST /api/koin/rounds`, before `due_at`.
+- Candidate `src/koin-engine.js` serializes `outcome` as `row.outcome || null`; round creation stores the server-only `planned_outcome` field and leaves terminal `outcome` unset. Therefore `null` is the correct response for an ACTIVE round; revealing the planned outcome before settlement would violate the intended terminal-state boundary.
+- The correct test contract is to expect `outcome: null` while ACTIVE and assert MENANG/KALAH only after the round reaches COMPLETED. No candidate code change was made because Gate 0 has not passed.
+- PR #37 remains CI-failing until that test assertion is corrected and the full suite is rerun. This is classified as a test-contract blocker, not a proven settlement-recovery bug.
+
+## Run 10 — candidate outcome-engine review findings (not production code)
+
+PR #37 remains an unmerged candidate; its review threads identify candidate head a7a32292f2bcdb012bf745632fc7e2a26e202a83 on feat/gate0-koin-engine-winrate-v2. The review receipt references commit dc9d50933466d6df127b51933083cc00a62ca007. Four new P2 threads remain unresolved:
+
+| Candidate location | Finding | Gate/acceptance impact |
+|---|---|---|
+| src/koin-engine.js:370 | settleDueRounds clamps each scan to 100 rows. A once-per-minute cron cannot drain a sustained backlog above 100 due rounds/minute; overdue stakes may remain reserved and results delayed. | Recovery/throughput acceptance is not proven; requires bounded resumable draining and load test. |
+| src/ui.js:4680 | RECONCILIATION_REQUIRED is formatted as BERJALAN, while active/history lists filter ACTIVE and COMPLETED. A round requiring Owner recovery can be hidden from both lists or shown with a false state. | Technical recovery visibility is not accepted. |
+| src/ui.js:4899 | Help FAQ still says Koin accounts, arena, target rounds and saved results are unavailable after the candidate starts server-backed round flow. | Member-facing availability/disclosure copy is inconsistent with candidate behavior. |
+| src/koin-engine.js:170 | Round admission checks stake availability but not sufficient wallet headroom for the maximum possible win profit. Settlement may then fail and leave reserved Koin in reconciliation. | Ledger/settlement invariant is not proven; require preflight headroom or a safe bounded balance model plus regression. |
+
+The candidate test mismatch already recorded in Run 9 remains separate: tests/koin-runtime-sqlite.test.mjs:182 expects terminal MENANG in the immediate create response while the round is ACTIVE. Candidate serialization keeps terminal outcome null until settlement; test must assert ACTIVE/null first and terminal outcome only after due settlement. Candidate CI #493 was 328/329, one failure.
+
+Earlier review threads for migration-before-deploy, summary query count, response wrapping, batch identity, idempotent default effective time, and cumulative provisioning cap are marked resolved by the PR author. Resolution status alone is not test evidence.
+
+Production main still has no Koin engine import, no handleKoinApi, no /api/koin/* route, and no Cron trigger. Cloudflare confirms no production schedule. These candidate findings do not describe deployed behavior; they are blockers to accepting the candidate. No candidate source/test or production code was changed in this run.
+
+
+## Run 12 — current candidate outcome/UI blockers
+
+- PR #37 candidate head a7a32292f2bcdb012bf745632fc7e2a26e202a83; CI #493 remains 328/329. The early-outcome assertion is a test-contract mismatch: an ACTIVE round must return outcome: null until due-time settlement, not reveal planned_outcome at creation.
+- Four unresolved P2 review findings remain on PR #37: (1) cron scan caps at 100 overdue rounds per minute and can accumulate backlog; (2) RECONCILIATION_REQUIRED is presented as BERJALAN and can be hidden from active/history filters; (3) Help FAQ says the feature is unavailable after server-backed round flow is added; (4) admission does not reserve maximum-win payout headroom, risking a reconciliation hold on settlement.
+- PR #38 candidate CI #470 fails three obsolete UI assertions. Source-level final-spec gaps remain: exact non-cash disclosure absent; separate stage-picker modal path remains; Help FAQ availability text is stale. The API-confirm handler uses a single idempotency-keyed POST, but this does not cure the missing disclosure/sheet acceptance.
+- Production main still has no Koin engine, policy, batch, round, outcome or settlement route. Candidate branches are not deployment evidence. Gate 0 remains NO-GO.
+
+
+## Run 19 — authoritative-package review of PR #38 candidate (2026-12-12T08:36:00+07:00)
+
+- Rechecked PR #38 candidate head `4d60d47d54d06a8f202a4bce45d70c82533bcdd0`. GitHub Actions run #544 (`48880864972`) completed successfully: 405/405 tests passed; isolated local D1 migration and Koin verification steps passed; the production Worker deployment job was skipped. PR #38 remains open/draft and is not production evidence.
+- `src/koin-engine.js:8` sets `KOIN_ROUND_ENGINE_READY=false`. `createRound` returns HTTP 503 before idempotency/reservation writes at lines 390–395, and the settlement sweep returns 0 while the flag is false at lines 729–754. The candidate therefore remains fail-closed; no round can currently be created or settled by this candidate.
+- Candidate outcome selection at round acceptance (`src/koin-engine.js:401–496, 573–580`) stores policy version/scope/target, distribution mode, batch assignment and outcome in the round record. This matches the active package: README lines 117–118 and Admin Winrate spec lines 63–70 and 120 require policy effective for new rounds and an immutable snapshot when the round is accepted. The earlier expiry-time-policy interpretation in candidate reconciliation notes is not an active instruction in this ZIP and must not override the package.
+- A separate candidate rule `resolveHybrid5mRound` uses market closing ticks to decide MENANG/KALAH when movement reaches two pips (`src/koin-round-rules.js:95–147`). This conflicts with the active README requirement that Market Reference is visual only and not the outcome source. The 300-second path is currently blocked with HTTP 503 (`src/koin-engine.js:390–392`); it must remain blocked until this unsupported market-driven outcome path is removed and the approved package contract is met.
+- Candidate rules hardcode durations `[15,30,45,60,300]` and stake limits `100.00–50,000.00` (`src/koin-round-rules.js:1–10,35–38`). The active data/API contract explicitly lists supported durations and minimum/maximum stake as **BELUM DIKETAHUI** (`04_DATA_DAN_API/04_KONTRAK_DATA_DAN_INVARIANT.md:95–101`). These candidate constants are unsupported assumptions, not accepted product decisions.
+- Candidate `memberKoinModalHtml` keeps confirmation disabled (`src/ui.js:4771–4777`) and does not issue a round POST; this is fail-closed while Gate 0 is NO-GO. The exact mandatory disclosure string from README line 179 is not present in the candidate UI source, and `tests/member-koin-ui.test.mjs` does not assert that exact copy. Add that assertion before any UI acceptance claim.
+- Candidate tests passing 405/405 therefore prove the current fail-closed candidate test suite, not conformance of the unapproved 5m hybrid path, duration/stake assumptions, or exact disclosure. No candidate source was merged or deployed.
+
+
+## Run 20 — PR #38 final-spec conformance review — 2026-12-12T09:30:22+07:00
+
+**Production main:** `src/index.js` blob `3404333204784e93bfa5aaba4bcc00dd12041dae` contains the legacy asset-trading position engine but no Koin round, Admin Winrate policy, batch, Koin settlement or Koin recovery endpoint. Production D1 has no Koin schema. Koin outcome implementation is therefore ABSENT on main/production.
+
+**Candidate PR #38:** branch `work/gate0-koin-engine-2026-12-11`, head `4d60d47d54d06a8f202a4bce45d70c82533bcdd0`, draft/open/unmerged; CI #544 / `48880864972` passed 405/405 and its production deploy job was skipped. Source review of candidate blobs:
+- `src/koin-round-rules.js` blob `604f40fcb76aab500a3d0bfbc045f5bf04f8ce43`: declares a 300-second `HYBRID_5M` mode; lines 136–146 derive `won` from closing market ticks and direction, explicitly setting `policyUsed:false`. Its test `tests/koin-round-rules.test.mjs` blob `c9d35d82fa5a340e0f1622b954aedeecc94cc62e` asserts that market direction controls outcome at two pips and above.
+- `src/koin-engine.js` blob `c559b64e7d1b9c6fa64e3b32c954b3b83742d6aa`: policy resolver accepts a supplied `now`; tests pass the exact expiry timestamp and assert the policy effective at expiry. The migration stores a separate `policy_context_at_open` plus `policy_*_applied` / `policy_effective_at_expiry` fields. This does not satisfy the active product invariant that the accepted round's immutable policy snapshot determines its outcome and a later policy change cannot affect an active round.
+- Candidate migration `migrations/0023_koin_engine.sql` blob `5b9328538ba7d8889428b76ba7579f4710c39aae` constrains `stake_minor` to 100.00–50,000.00 Koin and allows `decision_mode='HYBRID_5M'`; tests assert durations 15s, 30s, 45s, 60s and 5m. Active README and `04_DATA_DAN_API/04_KONTRAK_DATA_DAN_INVARIANT.md:101` explicitly say supported durations and minimum/maximum stake remain BELUM DIKETAHUI until Gate 0/source verification. These constants are not authorized by the active package.
+- PR #38 description additionally asserts a server-side `Rp100 per Koin` conversion for asset reference-price conversion, zero-balance provisioning and manual Admin credit. The active package defines Koin as closed-loop non-cash with no cash value/exchange; README 3.2 says allocation amount/source/mechanism are BELUM DIKETAHUI and forbids assuming a provisioning method. Those candidate assumptions are not authorized.
+- The candidate technical refund path `PENDING_SETTLEMENT → PROCESSING → VOID_REFUNDED` is tested when expiry market evidence is stale/missing. The active contract requires technical issues to be reconciled from the authoritative server record and forbids automatic settlement/refund; this path is not accepted without a conforming reconciliation design.
+- Candidate engine remains fail-closed (`KOIN_ROUND_ENGINE_READY=false`); create-round returns 503 `ROUND_ENGINE_NOT_READY`, the 5m path returns 503 `HYBRID_5M_FEED_NOT_READY`, and scheduled settlement returns 0. The disabled guard prevents production execution today but does not make the candidate schema/rules conformant.
+
+**Decision:** PR #38 remains draft/NO MERGE/NO DEPLOY. Do not apply its migration or enable its round engine. It must be reconciled to: Admin Winrate-only outcomes for every supported round, immutable policy snapshot at acceptance, visual-only market data, no unapproved stake/duration limits, no Koin-to-money/asset conversion, and technical recovery from server records without automatic refund.
+
+
+## Run 45 — Admin Winrate UI/API parity — 2026-12-12T15:13:09.306+07:00
+
+- Current Admin Winrate Control is a local prototype only: src/ui.js:4181–4240, updateWinratePreview() at 4194. Its copy says preview is not saved/applied; save is disabled.
+- Fields include target, probability/quota, market-symbol scope, duration, player group all/virtual/test, start/end, schedule, batch size, status, pause and reason. There is no user_id override or final GLOBAL/PER_USER precedence.
+- Generic Audit Log is fixture/sample with DATA CONTOH; it is not an immutable policy audit. winrate-analytics and payout-config are legacy extra panels, not the final 3-screen contract.
+- adminView() at ui.js:4241 fetches legacy Admin overview/deposit/withdrawal/users/positions/trades/accounts/invites/MOU endpoints only. src/index.js has no Koin/Winrate/BATCH_QUOTA/policy_snapshot/round_outcome endpoint.
+- Production D1 has 19 application tables; a SELECT policy filter returned only legacy ledger. No Koin, Winrate, round, policy, batch or outcome table. Existing ledger is legacy asset/event_type/available_delta/locked_delta, not Koin.
+- Evidence: docs/gate0/evidence/admin-winrate-ui-parity-20261212.md. D1 rows_written=0; changed_db=false.
+- Result: all final Winrate policy/outcome requirements are ABSENT from production implementation. Gate 0 remains NO-GO.
+
+
+## Run 46 — legacy outcome separation — 2026-12-12T15:14:21.800+07:00
+
+- Legacy trading settlement is Admin-entered PnL against USDT margin, not a server-side Koin Winrate outcome. It can emit Trade Impas and uses OPEN/CLOSED position states.
+- Existing D1.batch/idempotency/ledger tests are for the legacy wallet/trade system only. No Koin technical-state recovery, immutable policy snapshot or MENANG/KALAH-only engine exists.
+- The old trading and exchange routes are economic-asset flows and must remain separate from the non-cash Koin engine.
+- Evidence: docs/gate0/evidence/legacy-trade-ledger-lifecycle-20261212.md.
+
+
+## Run 54 — G0-OUTCOME-ADMIN-AUDIT-054 (2026-12-12T17:29:36+07:00)
+
+- Full current-main `src/index.js` scan: zero exact occurrences of `winrate`, `BATCH_QUOTA`, `policy_snapshot`, `effective_winrate`, `MENANG`, `KALAH`, `round_outcome`, or `koin`; no Winrate policy/round/outcome API route exists.
+- Current `src/ui.js` Admin Winrate panel is a local prototype: disabled save, no GLOBAL/PER_USER or user_id override, local-only DOM preview with 0 API calls, and sample audit row marked DATA CONTOH. It does not persist policy or round snapshots.
+- Matching tests are only `member-koin-ui.test.mjs` (UI-only, no production API, disabled round start) and `admin-settlement-runtime.test.mjs` (legacy USDT trade settlement). No dedicated Koin/Winrate/outcome/recovery tests exist in current main.
+- Production D1 SELECT scan: no Koin/Coin/Winrate/round/policy/outcome tables and no matching applied migrations; 22 migrations total; `rowsWritten=0`.
+- PR #38 remains draft/unmerged/undeployed and is nonconformant; PR #41 is a Member route-boundary candidate only, CI #566 348/348 PASS.
+- Evidence: `evidence/outcome-admin-winrate-current-main-audit-20261212.md`.
+
+**Result:** all final Admin Winrate and server-side outcome requirements are ABSENT from current production implementation. Gate 0 remains NO-GO.
+
+
+## Run 70 — production schema corroboration — 2026-12-12T23:22:11+07:00
+
+- A fresh production `sqlite_master` and applied-migration scan confirms the absence of Koin/Coin balances, Koin ledger, rounds, reservations, policy versions/snapshots, Winrate batches, outcome allocation and Koin settlement tables. Applied migration count remains 22 through `0022_dipay_qris_invoices.sql`.
+- Existing `system_control.is_paused` is only the legacy singleton application pause; no Global/Per User policy, effective time, batch isolation, or immutable round snapshot is represented in D1.
+- Existing `wallets`/ `ledger`/ `positions` remain legacy asset-trading structures. Production ledger has zero rows; all current wallet asset aggregates are zero. These facts do not provide a safe Koin accounting source.
+- Evidence: `evidence/d1-production-readonly-snapshot-20261212-2322wib.md`. Reads only; `rows_written=0`, `changed_db=false`.
+
+## Run 85 — Admin Winrate UI compared with final policy contract — 2026-12-13T00:12:22+07:00
+
+- PR #41 candidate still exposes a local-only Global Winrate prototype with disabled save. It includes symbol, duration and player-group scopes, which the final `04_SPESIFIKASI_ADMIN_WINRATE_FINAL.md` forbids; the only valid policy scopes are GLOBAL and PER_USER.
+- No dedicated Per User `user_id` override, enable/disable/expire or GLOBAL fallback screen is present. `winrate-analytics` is not a Per User editor.
+- Generic `audit-log` is fixture/sample-only, not an immutable policy audit. Legacy `payout-config` remains a per-instrument/duration payout panel, contrary to the final rule that Winrate is not a payout factor.
+- No policy API or persistence exists in current main. Candidate UI save is disabled and no policy/round snapshot is written.
+- Evidence: `evidence/member-ui-scope-review-20261213-0012wib.md`. Admin Winrate UI acceptance remains ABSENT/PARTIAL; Gate 0 NO-GO.
+
+
+## Run 115 — market-driven candidate outcome conflict
+
+- Current main has no Koin round/outcome endpoint; Koin Member Home/Arena contain only static visual reference placeholders and no market-data fetch.
+- Legacy trading open consumes live market price for entry/margin; this is a separate legacy asset-position engine, not Koin outcome. Legacy Admin settlement receives Admin-supplied P/L.
+- Draft PR #38 still contains a 5m resolver that decides MENANG/KALAH from historical market direction when movement reaches two pips, bypassing Admin Winrate (`policyUsed=false`). This conflicts with the authoritative visual-only market rule. It remains disabled/fail-closed in candidate code and is not production behavior.
+- Evidence: `evidence/market-reference-live-data-20261213-0402wib.md`.
+- Outcome engine remains NO-GO until this candidate conflict is removed and server-side Admin policy is the only Koin outcome source.
+
+
+## Run 116 — PR #38 resolver/settlement call-graph audit
+
+- Draft PR #38 head `4d60d47d54d06a8f202a4bce45d70c82533bcdd0`; candidate CI #544 passed 405/405, deployment skipped.
+- `KOIN_ROUND_ENGINE_READY=false` blocks `createRound` before idempotency/reservation and makes scheduled settlement return zero. No Koin round/outcome path is deployed on main.
+- Candidate engine does not import or call `resolveAdminWinrateRound` or `resolveHybrid5mRound`; `settleRound` consumes a stored outcome. The current createRound code instead chooses outcome/payout at acceptance, but writes an ACTIVE row with non-null outcome, conflicting with migration 0023's `outcome IS NULL OR technical_status='SETTLED'` constraint. It also omits required `decision_mode`; settlement omits required `resolved_at`.
+- `resolveAdminWinrateRound` requires policy effective at expiry, whereas the active package fixes the policy snapshot at acceptance. It is not integrated.
+- `resolveHybrid5mRound` uses market direction at a two-pip threshold and returns `VOID_REFUNDED` for stale/missing evidence. Candidate CI tests 121–123 explicitly assert these behaviors. They conflict with visual-only Market Reference and no automatic technical refund.
+- `settleRound` writes Member ledger and audit but no house-side round ledger entry; house/member settlement reconciliation remains unproven. Admin credit/policy write routes are not gated by round readiness in the candidate.
+- Evidence: `evidence/outcome-candidate-admin-winrate-only-20261213-0405wib.md`.
+- **Outcome/Admin candidate: NO-GO; no candidate enable/deploy or production change.**
+
+
+## Run 117 — state transition, technical recovery and ledger invariants
+
+- Migration 0023 declares ACTIVE, PENDING_SETTLEMENT, PROCESSING, DLQ, RECONCILIATION_REQUIRED, SETTLED and VOID_REFUNDED with explicit transition trigger. Accepted snapshot/resolved facts are immutable.
+- Runtime sweep only selects due ACTIVE rows; settleRound returns for every non-ACTIVE status. No retry/recovery path exists for PENDING_SETTLEMENT, PROCESSING, DLQ or RECONCILIATION_REQUIRED. Reservation/balance errors move ACTIVE to RECONCILIATION_REQUIRED and audit only; the sweep never picks them up again.
+- Runtime SETTLED update omits required `resolved_at`; createRound inserts outcome on ACTIVE and omits required `decision_mode`. Invalid/null outcome falls into the loss branch, then migration checks reject SETTLED; catch does not mark reconciliation.
+- `VOID_REFUNDED` is emitted by an unintegrated stale/missing-feed helper and surfaced as refundedKoin, but there is no refund function/event type. Active product rule prohibits automatic technical refunds.
+- Create idempotency is request-hash scoped and batch atomic. Settlement uses unique `round-settle:{id}`, account compare-and-set and ACTIVE/due guard; source-level dedup is present but schema incompatibility prevents successful terminal settlement.
+- Member coin ledger has no refund event; house ledger has round profit/loss event types, but settlement writes no house-side round entry. Batch slot is consumed at acceptance and has no rollback for a later technical state.
+- Evidence: `evidence/round-state-recovery-ledger-invariants-20261213-0405wib.md`.
+- **State recovery/settlement/ledger reconciliation: NO-GO.**
+
+
+## Run 118 — batch quota stream isolation
+
+- Candidate `batchStreamKey` separates one GLOBAL stream (`target_user_id=NULL`) from each PER_USER stream (session-derived target user ID), with Global and override policy versions in the key.
+- `getOpenBatch` and `getPreviousBatchRemainder` use exact scope/target/version filters. Per User inherits Global mode and batch size; only target winrate changes. Global pause blocks all users.
+- Server-side order uses crypto rejection sampling; quota remainder is integer basis-point math and partial closures are recorded as batch events.
+- Integration tests do not exercise multiple Member IDs through actual D1 streams, randomized slot sequence, lazy stale closure or partial-close persistence. Batch slots are consumed at round acceptance and have no recovery/slot-restoration path if the round becomes technical/reconciliation.
+- Evidence: `evidence/batch-quota-isolation-20261213-0407wib.md`.
+- Source stream isolation PASS; end-to-end batch isolation/technical-state integrity PARTIAL/NO-GO.
+
+
+## Run 119 — policy snapshot and effective-time conformance
+
+- Candidate policy version/audit tables are append-only; UPDATE/DELETE triggers protect policy versions and policy audit rows. `savePolicy` records actor, reason, effective_from/until and creates the new version/audit atomically.
+- `findEffectivePolicy` applies Global default, Per User override for session user only, fallback on disabled/expired override, and Global pause precedence; Per User inherits Global mode/batch size.
+- `createRound` looks up policy at acceptance time and stores some version/target fields, but omits required `decision_mode` and does not populate `policy_context_at_open`; migration 0023 requires decision_mode and makes opening context immutable.
+- Migration separates opening snapshot from expiry-applied policy fields. `resolveAdminWinrateRound` requires expiry-time policy, conflicting with the active acceptance-time snapshot rule; it is not imported/called by the engine. Engine instead precomputes outcome at acceptance and settleRound reads that stored value.
+- No integration test changes policy after a round is accepted and proves the active snapshot/outcome remains unchanged.
+- Evidence: `evidence/policy-snapshot-immutability-20261213-0407wib.md`.
+- Policy version/audit immutability PASS; accepted snapshot completeness and active-round invariance NO-GO.
+
+
+## Run 120 — Admin Koin credit and policy write surface
+
+- Candidate Admin Koin routes require `assertAdmin`; Member routes require `assertMember`.
+- Manual Admin credit requires an existing ACTIVE Member and pre-provisioned Koin account; target Admin/Owner rejected. It does not create the account. Amount uses integer minor units/ROUND_UP; reason required. Atomic batch writes Member ledger, house issuance ledger, audit and completed idempotency. Tests cover success, replay, payload mismatch, rollback and target-role rejection.
+- Winrate policy writes validate Global mode/batch, Per User target role/status/verification, inheritance, explicit enabled state, reason and effective window. Versions/audit are append-only; Global pause creates a new disabled version and precedence blocks Per User.
+- Policy-write handler, pause mutation and policy idempotency lack dedicated integration tests.
+- Critical: readiness flag gates only round creation/sweep, not Admin credit or policy writes. Candidate could mutate Koin/policy if deployed with migration before Gate 0 GO.
+- Evidence: `evidence/admin-koin-write-surface-20261213-0407wib.md`.
+
+
+## Run 127 — current PR #38 accepted-outcome and technical-state audit
+
+- Exact PR #38 candidate before the latest Admin-write gate: `42fcff60dd429e48fe5d515a8de20086643b330f`; CI #638 passed 412/412.
+- `createRound` selects the effective policy at server acceptance time and stores scope, target, effective rate, policy version(s), distribution mode, batch ID, effective time, acceptance time, server ticket and accepted outcome in the opening context. Outcome ticket uses server cryptographic randomness; symbol/direction are not passed into the win/loss resolver.
+- Accepted outcome domain is MENANG/KALAH; round API hides accepted outcome until settlement; `outcome` remains null before terminal settlement. No market data provider is used by the Koin resolver.
+- Prior automatic technical refunds after scheduler retry exhaustion and on settlement invariant failures were removed in the candidate. The alarm now marks `RECONCILIATION_REQUIRED` and records audit evidence without issuing a refund. The settlement invariant branches also quarantine rather than refund.
+- Critical unresolved: `RECONCILIATION_REQUIRED` is still a stop state for the Durable Object; no server-record/Admin reconciliation resolver exists. Technical recovery is therefore incomplete.
+- Policy-version actor/reason/status and audit are stored in immutable version/audit rows; round context references version IDs but does not duplicate all actor/reason/status fields. Active-round invariance after policy changes still lacks a dedicated integration test.
+- Latest PR #38 head `aa10e42eb432f8d420c175601a0eba90646d6c7a` adds `KOIN_ADMIN_WRITE_READY` fail-closed checks to Admin credit, policy save and pause, with default-disabled wrangler var. No CI run has yet been recorded for this latest head.
+- **Decision:** outcome source boundary PARTIAL/PASS; technical recovery and full snapshot invariance NO-GO.
+- Evidence: `evidence/koin-technical-state-no-auto-refund-20261213-0533wib.md`.
+
+## Run 128 — Admin write gate and technical recovery verification
+
+- Current PR #38 head after the strict-sentinel regression commit: `daf7863721870d19c1e8f2a383d506002a3b1f90`. `KOIN_ADMIN_WRITE_READY` is default-disabled and exact-string checked by all three current Admin mutation handlers: credit, policy save and Global pause. The added test rejects four truthy/non-exact values before D1 access. Exact-head CI is not yet available; older CI #638 (412/412) does not certify this commit.
+- `RECONCILIATION_REQUIRED` remains an alarm stop state. The Durable Object clears its task, `settleRound` processes ACTIVE only, and the Admin Koin API has no server-record reconciliation endpoint. The automatic refund path is removed from the scheduler/settlement path; `refundKoinRound` remains an uncalled helper.
+- The production Worker has not received the candidate Durable Object binding. Production D1 remains at 22 legacy migrations and contains no Koin account/ledger/round/house-ledger/winrate tables.
+- **Admin write gate:** SOURCE PASS; exact-head CI pending.
+- **Technical recovery:** NO-GO.
+- **Overall Gate 0:** NO-GO. No production mutation or deployment.
+- Evidence: `evidence/koin-admin-write-gate-and-reconciliation-20261213-0623wib.md`.
+
+
+## Run 138 — Admin readiness and technical reconciliation
+
+- Candidate Admin credit, policy save, and Global pause are all guarded by exact `KOIN_ADMIN_WRITE_READY='enabled'`; `wrangler.jsonc` defaults to `disabled`. Strict negative-sentinel tests cover all three handlers.
+- Candidate `KOIN_ROUND_ENGINE_READY=false`; settlement is fail-closed.
+- Durable alarm retries five times, then records `RECONCILIATION_REQUIRED` and clears its task. No automatic refund/account mutation occurs in that path.
+- No authorized Admin/Owner resolver exists. `settleRound` only processes ACTIVE. An exported internal `refundKoinRound` helper can accept RECONCILIATION_REQUIRED but has no actor authorization and is not routed; it is not a valid operational recovery path.
+- Exact-head PR #38 CI for `daf7863721870d19c1e8f2a383d506002a3b1f90` is not evidenced: workflow-run lookup and combined status are empty. Candidate remains stale/diverged from current main (11 commits behind) and mergeable=false.
+- Result: Admin write guard SOURCE PASS / CI UNKNOWN; recovery NO-GO; overall Gate 0 NO-GO.
+
+## Run 143 — Admin Winrate frontend source revalidation
+
+- Current `src/ui.js` blob `bd414ee9187e4690a13b92da92634bc5d75a82a8`; `adminSimView()` starts at line 4176.
+- Admin console has generic tabs `dashboard`, `users`, `winrate`, `audit-log`. Only one Winrate panel exists.
+- Global and Per User fields are disabled HTML placeholders with “BELUM AKTIF”; no save/apply action, policy version, effective time, actor/reason, pause control, batch mode, per-user isolation, immutable snapshot, or policy audit API is wired.
+- The dashboard explicitly displays Koin Engine and Winrate as unavailable. This is presentation only; no source code implementation is evidenced.
+- The three separate Admin Winrate screens required by the final ZIP are **BELUM TERIMPLEMENTASI** in current main. No outcome/round/ledger code may proceed while Gate 0 is NO-GO.
+
+## Run 145 — Admin Winrate source audit
+
+- ZIP final defines three screens: Global, Per User, and Audit Log (mockups 24–26).
+- Current main has only one Winrate tab in adminView(), with disabled Global and Per User inputs and a BELUM AKTIF notice. No save action, mode/batch/schedule/status/version/reason/actor/policy audit controls.
+- adminView() fetches only /api/admin/users and /api/admin/audit. No Winrate endpoint exists or is called.
+- src/index.js has zero references to BATCH_QUOTA, PROBABILITY, policy_version, effective_at, batch_id or /api/admin/winrate. adminWinrate appears only in health/config as NOT_CONFIGURED.
+- No active implementation for GLOBAL/PER_USER precedence, pause, isolated batches, policy snapshot, effective time, audit trail, server-side outcome or Member effective-rate disclosure.
+- Existing Admin users/audit routes require biner_admin_session and Admin role; this does not establish Winrate policy authorization because the policy route is absent.
+- Evidence: evidence/gate0-admin-winrate-source-audit-run145-20261213.md.
+
+## Run 145 — round outcome, settlement and recovery source audit
+
+- No active Koin round-create/active/history/result/settlement/reservation/outcome/policy-snapshot/recovery endpoint or function exists in current src/index.js.
+- No MENANG/KALAH terminal state, BATCH_QUOTA, PROBABILITY, policy_version, effective_at, batch_id, round_id, reservation, recovery, reconcile or settlement contract exists in server source.
+- Health/config report KOIN_PREVIEW, realExecution=false, engine/Winrate NOT_CONFIGURED and rounds.enabled=false.
+- Legacy wallet/deposit/withdrawal/exchange/trade/settlement/Admin wallet routes return 410 before handlers.
+- Generic idempotency helper functions exist but have no active runtime callsites; idempotency_requests has 0 rows. PROCESSING is only the generic idempotency status, not a round state.
+- No recovery/reconciliation/refund implementation or round-specific double-settlement/atomicity proof.
+- Evidence: evidence/gate0-round-outcome-recovery-source-audit-run145-20261213.md.
+
+## Run 145 — legacy transaction schema and idempotency boundary
+
+- Legacy positions are LONG/SHORT with OPEN/CLOSED status and settlement metadata; they are not Koin rounds and have no MENANG/KALAH state.
+- Legacy wallets expose available_units/locked_units; ledger exposes immutable available_delta/locked_delta events. No reservation table exists.
+- idempotency_requests is empty; generic helper functions are not wired to active route handlers. No Koin retry/recovery/round snapshot behavior is implemented.
+- Evidence: evidence/gate0-legacy-wallet-ledger-semantics-run145-20261213.md.
+
+## Run 154 — live runtime configuration cross-check
+
+- Live `GET /api/config` on Worker v71 returned HTTP 200. Payload: `mode=KOIN_PREVIEW`, `legacyFeatures=DISABLED`, `realExecution=false`; `koin.engine=NOT_CONFIGURED`, `initialProvisioning=0`; `rounds.enabled=false`; `adminWinrate.global=NOT_CONFIGURED`, `adminWinrate.perUser=NOT_CONFIGURED`.
+- This confirms the active runtime is preview-only and does not expose a configured round/outcome engine or persisted Global/Per User Winrate. The config payload is not evidence that provisioning or round APIs exist.
+- Production D1 still has no Koin/round/reservation/policy/batch/outcome objects. No MENANG/KALAH engine, immutable policy snapshot, batch allocation, idempotent Koin settlement or technical-state recovery is implemented/verified.
+- Evidence: `evidence/run154-live-public-config-d1-telemetry-20261213.md`.
+
+
+## Run 158 — source-level outcome and Admin Winrate verification (2026-12-13T16:43:13.936Z (2026-12-13T23:43:13.936+07:00, Asia/Jakarta))
+
+- GET /api/config from current production source explicitly reports mode=KOIN_PREVIEW, realExecution=false, koin.engine=NOT_CONFIGURED, rounds.enabled=false, and both adminWinrate.global/perUser=NOT_CONFIGURED.
+- No server-side round lifecycle, terminal outcome, PROBABILITY/BATCH_QUOTA allocator, GLOBAL/PER_USER policy precedence, pause gate for new Koin rounds, effective-time schedule, policy version, immutable round snapshot, audit trail for policy changes, idempotent settlement, payout factor or technical-state recovery implementation is present in active API routes.
+- Member Arena confirm remains disabled in UI and no Koin create-round API exists. Current Admin UI has one disabled Winrate panel with disabled inputs and a BELUM AKTIF notice; three Admin Winrate screens and policy persistence are not implemented.
+- This is source/deployment evidence, not a specification inference. Outcome/Admin remains NO-GO.
+
+
+## Run 163 — active source status for outcome and Admin Winrate
+
+Production main SHA: `109877939349191b5951fd765bf57c581642762e`.
+
+- `GET /api/health` returns `mode: KOIN_PREVIEW`, `realExecution:false`, `legacyFeatures: DISABLED`, `koinEngine: NOT_CONFIGURED`, `adminWinrate: NOT_CONFIGURED`.
+- `GET /api/config` returns `koin.engine: NOT_CONFIGURED`, `initialProvisioning: 0`, `provisioning: ADMIN_MANUAL`, `rounds.enabled:false`, the five specified durations, and `adminWinrate.global/perUser: NOT_CONFIGURED`.
+- The active Admin UI has one Winrate tab with disabled Global and Per User inputs and a `BELUM AKTIF` message. It loads `/api/admin/users` and generic `/api/admin/audit`; no policy write/read endpoint is present.
+- Search of active `src/index.js` for winrate/round/ledger/reservation/settlement found only the health/config declarations and legacy financial guards; no active round creation, active-round, history, result, settlement, ledger, policy, batch quota, or snapshot endpoint/engine was found.
+- Member preview says `Target / Aturan: Belum dikonfigurasi`; confirm button is disabled. Member Ronde, Log, Stats, and Tas Koin remain placeholders/empty states.
+- The three Admin Winrate mockups are not separate functional screens. The audit tab is a generic application audit list, not an append-only policy audit.
+- Production D1 schema has no Koin, round, reservation, or settlement tables. No outcome, policy snapshot, batch isolation, pause precedence, or idempotent settlement implementation is evidenced.
+- Legacy financial APIs are explicitly blocked by `isLegacyFinancialApiRoute()` with HTTP 410; this is consistent with the non-cash scope but does not create the missing Koin engine.
+
+**Conclusion:** outcome/admin implementation is `NOT_CONFIGURED`; Gate 0 remains NO-GO for functional rounds, ledger, provisioning, schema changes, or deployment.
+
+---
+
+## Run 168 — active Admin Winrate and outcome source check (2026-12-14T08:41:47.941+07:00)
+
+- Production API `GET /api/health` and `GET /api/config` explicitly return Koin engine and Admin Winrate `NOT_CONFIGURED`; rounds `enabled=false`.
+- Admin UI `src/ui.js:4185` exposes one `Admin Winrate` panel only. It displays `BELUM AKTIF`, states policy storage, round snapshot and outcome engine are unavailable, and both Global/Per User inputs are disabled. No apply/pause/schedule/mode/batch/audit controls or API calls are present. This is not the three-screen functional Admin Winrate implementation required by the final ZIP.
+- Member Arena confirm is disabled (`src/ui.js:4415`); its copy explicitly says no server request is sent. The preview uses local state and does not reserve Koin.
+- No production backend code for PROBABILITY, BATCH_QUOTA, policy precedence/version/effective_at, immutable round snapshot, server-side outcome, settlement idempotency, terminal MENANG/KALAH, or technical-state recovery was found. The UI/specification does not establish implementation.
+- Outcome/Admin implementation remains **NOT CONFIGURED**; Gate 0 NO-GO.
+
+---
+
+## Run 168 addendum — Member pre-confirmation disclosure (2026-12-14T08:47:09.746+07:00)
+
+- The current Member preview modal (`src/ui.js:4406–4416`) displays selected symbol/direction/Koin amount and generic copy that Admin winrate will govern the game.
+- It does **not** display the required effective winrate value, source label `GLOBAL`/`PER USER`, or the exact non-cash simulation disclosure before confirmation.
+- The confirm button is disabled and no request is sent, so no immutable policy snapshot can be captured.
+- This is an explicit UI/API contract gap; the final disclosure must be populated from a server-resolved effective policy, not client state. No code change in Gate 0.
+
+
+
+---
+
+## Run 169 — production outcome boundary and draft implementation (2026-12-14T09:24:17+07:00)
+
+- Production D1 contains no Koin, round, winrate, policy, or reservation objects. Production Admin Winrate Global/Per User, PROBABILITY/BATCH_QUOTA, immutable policy snapshot, server-side outcome, and idempotent Koin settlement remain NOT IMPLEMENTED / NOT EVIDENCED.
+- PR #58 contains draft-only Koin/round/Winrate services and migration 0023. It is not merged or deployed and does not establish production capability. Its exact-head CI failed 322/323 at tests/koin-round-api.test.mjs:26; deployment was skipped.
+- The 14 December addendum in PR #58 is outside the authoritative ZIP and is not used to redefine product scope or the Gate 0 checklist.
+- Gate 0 remains NO-GO for round/outcome/ledger/schema/provisioning changes.
+
+## Run 186 — current-main outcome/Admin Winrate source recheck (2026-12-14T22:41:04+07:00)
+
+Current main commit `5dfa1a2fd27c30abf8c4be7aa2ecaced1c0c1660`; source blobs `src/index.js` `7223896e43dfb229afc0d0d1e7d84a41874dbd18`, `src/ui.js` `bd414ee9187e4690a13b92da92634bc5d75a82a8`.
+
+- `src/index.js:462–464` health response explicitly reports `koinEngine=NOT_CONFIGURED` and `adminWinrate=NOT_CONFIGURED`.
+- `src/index.js:466–467` config response explicitly reports `rounds.enabled=false`, `initialProvisioning=0`, `provisioning=ADMIN_MANUAL`, durations `[15,30,45,60,300]`, and Global/Per User Winrate `NOT_CONFIGURED`.
+- `src/index.js:647–761` current Admin/Owner route map has users/status/invites, Owner admins/system, and generic audit only; no Koin round, result, settlement, ledger, policy, batch, snapshot or Koin-statistics endpoint.
+- `src/ui.js:4176–4185` has one disabled Admin Winrate panel; it explicitly states policy storage, round snapshots and outcome engine are unavailable. Both Global/Per User inputs are disabled.
+- `src/ui.js:4370–4478` Member Koin views contain no `api()` or `fetch()` calls. `src/ui.js:4406–4416` preview is local-only and confirm is disabled; `src/ui.js:4511` Koin handlers update local state only.
+- No server-side PROBABILITY/BATCH_QUOTA, Global/Per User resolver, pause precedence, effective schedule, policy version/snapshot, policy audit, terminal MENANG/KALAH outcome, payout factor, idempotent settlement or technical-state recovery is evidenced.
+- Evidence: `docs/gate0/evidence/outcome-admin-source-recheck-20261214.md`.
+
+Conclusion: current main remains a preview scaffold, not a functional Koin/Winrate system. This recheck was source-only; no production API request, SQL, migration, deployment, user/session or data mutation. `rows_written=0`; `changed_db=false`. Gate 0 remains NO-GO.
+
+
+## Run 188 — live outcome engine confirmation (2026-12-15T00:36:46.563+07:00)
+
+- Active `GET /api/health` returns `koinEngine=NOT_CONFIGURED` and `adminWinrate=NOT_CONFIGURED`; source `GET /api/config` also reports rounds disabled and GLOBAL/PER_USER policy not configured.
+- No active Worker routes or D1 tables for round creation, active round recovery, result settlement, Admin Winrate GLOBAL/PER_USER, PROBABILITY/BATCH_QUOTA, immutable policy snapshot, effective_at schedule, policy version/audit, or batch-isolated quota were found.
+- Existing `system_control.is_paused` is an application-wide Owner pause, not a Winrate policy pause. Existing `idempotency_requests` is not evidence of round/settlement idempotency. Existing `positions` are legacy trading positions, not game rounds.
+- The Member Arena preview is local UI; confirmation remains disabled and no round request is sent. Admin Winrate screens remain a disabled prototype, not a server-backed control plane.
+- Terminal outcome constraints, payout factor selection, immutable snapshot behavior, active/completed invariance, exactly-once settlement, and technical-state recovery are all **NOT IMPLEMENTED / NOT PROVEN**. Gate 0 remains NO-GO.
+
+
+## Run 190 — v79 result/admin outcome recheck (2026-12-15T01:28:51+07:00)
+
+- Current Worker health/config remain `koinEngine=NOT_CONFIGURED`, `adminWinrate=NOT_CONFIGURED`, and rounds disabled. No production Koin round/outcome/settlement/policy/batch tables or endpoints were found in the current router/schema.
+- The v79 Member UI adds a result overlay, but `state.koinLastResult` is initialized to null and no source assignment or API fetch populates it. The renderer accepts only client-side `WIN`/`LOSS` strings and formats them as MENANG/KALAH; this does not prove a server-authoritative terminal result.
+- The single disabled Admin Winrate prototype remains; GLOBAL/PER_USER, PROBABILITY/BATCH_QUOTA, effective-time scheduling, pause precedence, policy version/audit, immutable round snapshot, isolated batch quota, payout-factor selection, exactly-once settlement and technical-state recovery are NOT IMPLEMENTED / NOT PROVEN.
+- No Koin outcome or ledger operation was called. Gate 0 remains NO-GO.
+
+
+## Run 192 — active Admin Winrate UI and round-flow audit
+
+Source evidence: `src/index.js` blob `7223896e43dfb229afc0d0d1e7d84a41874dbd18`; `src/ui.js` blob `44be5c618e1bd45d0c40200d2b570fd1f4a5e20a`; `tests/member-koin-ui.test.mjs` blob `0194e9b862c32e8af0ddf1705c0cc20e15d99b6f`.
+
+- `GET /api/health` reports `mode=KOIN_PREVIEW`, `realExecution=false`, `legacyFeatures=DISABLED`, `koinEngine=NOT_CONFIGURED`, `adminWinrate=NOT_CONFIGURED` (`src/index.js:464`). `GET /api/config` reports rounds disabled, durations [15,30,45,60,300], min 100, max 50000, precision 2, provisioning ADMIN_MANUAL, and engine/adminWinrate NOT_CONFIGURED (`src/index.js:467`).
+- No active Koin round-create, active-round, Koin history, Koin result/settlement, Koin balance/ledger, policy, batch quota, or Admin Winrate API route exists in current Worker source. No D1 Koin round/policy/snapshot/batch/reservation tables exist in the live schema.
+- Admin UI has one static Winrate panel under the `winrate` tab (`src/ui.js:4605-4640`), not three functional screens. Inputs/buttons are disabled; the panel shows Global/Per User controls but no save/API action, policy version, effective time, actor, reason, status, schedule, pause enforcement, audit history, probability/batch mode, batch isolation, or immutable round snapshot.
+- Current Member disclosure is generic: it says winrate is configured by Admin and market price is not the settlement source. The exact final disclosure including the account's effective percentage and GLOBAL/PER USER source is absent from `src/ui.js`.
+- Arena preview and direction confirmation are separate dialogs: `memberKoinModalHtml('preview')` then `memberKoinConfirmHtml(direction)` after selecting UP/DOWN (`src/ui.js:4867-4912`, event handler around 5064). Final ZIP requires one bottom sheet, direction selection within it, and no second modal. The confirm button is disabled and no round request is sent.
+- Current outcome modal only accepts internal WIN/LOSS and renders the localized terminal label; it is a local state renderer, not a server outcome/settlement. No terminal recovery, idempotent settlement, immutable snapshot, or active/completed policy invariance is implemented.
+- Current UI tests explicitly expect the second UP/DOWN confirmation dialog and a separate Top Up detail placeholder. They must be realigned with the final ZIP after Gate 0 GO.
+
+Admin Winrate/outcome remains NOT IMPLEMENTED; no functional phase is authorized by this audit.
+
+
+## Run 197 — current-main outcome/config source confirmation — 2026-12-15T00:58:31.084Z (Asia/Jakarta 2026-12-15, 07:58:31)
+
+- Current main `src/index.js` blob `7223896e43dfb229afc0d0d1e7d84a41874dbd18` confirms `GET /api/health` reports `koinEngine: NOT_CONFIGURED` and `adminWinrate: NOT_CONFIGURED`.
+- `GET /api/config` reports `koin.engine: NOT_CONFIGURED`, `rounds.enabled: false`, `adminWinrate.global: NOT_CONFIGURED`, `adminWinrate.perUser: NOT_CONFIGURED`, and `realExecution: false`. Market API is a separate sandbox reference; it is not an outcome source.
+- No matching Koin/round/policy/winrate/settlement schema object exists in production D1. Admin Winrate, authoritative outcome, immutable policy snapshot and settlement/recovery remain NOT IMPLEMENTED on production main.
+- Candidate Owner/Member auth changes do not implement or alter outcome behavior. Gate 0 remains NO-GO; no production source or data changed.
+
+
+## Run 198 — current backend candidates vs final product contract (2026-12-15T08:23+07:00)
+
+- Reopened and re-hash-verified the authoritative ZIP. Expected/computed SHA-256: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+- Current production main remains `38c5998dcdb11eb49f3b150d4f19836ef637239c`; main Worker source blob `src/index.js` is `7223896e43dfb229afc0d0d1e7d84a41874dbd18`. Main route config still reports Koin Engine and Admin Winrate NOT_CONFIGURED, and rounds disabled. No current main Koin policy/round/settlement handlers are evidenced.
+- Reviewed existing feature branch `feat/winrate-effective-round-snapshot-20261215` (50 ahead / 0 behind main). It has a full round/policy/batch/snapshot schema and server modules, but sets `FACTOR_MIN_BP=8500` in `src/koin-engine-core.js` and allows 8500 in migration 0023. This violates the authoritative README payout-factor set, whose minimum is 0.89 (8,900 bp). Its documentation also says 0.85–0.95.
+- Reviewed `work/koin-ledger-core-20261214` / draft PR #58 (87 ahead / 14 behind main). Its math uses the correct factor set 0.89–0.95, but `src/winrate-service.js` rejects BATCH_QUOTA and `src/round-engine.js` returns a conflict unless distribution mode is PROBABILITY. It is therefore not a complete implementation of the locked two-mode contract.
+- Older divergent feature branches also exist; none is accepted as a release candidate. PR #58 and PR #62 are open/draft. Candidate branches were not modified or merged.
+- The authoritative data contract still marks supported round durations and min/max stake as BELUM DIKETAHUI; candidate constants cannot be adopted without Gate 0 source evidence.
+- Production D1 remains unchanged: SELECT-only; `rows_written=0`; `changed_db=false`. No production source, Worker, D1, balance, ledger, round, settlement, user, session or secret changed.
+- Evidence: `docs/gate0/evidence/run198-backend-candidate-conformance-20261215.md`.
+- **Decision: NO-GO.** Candidate work is useful source material, not a compliant completed backend. Gate 0 remains mandatory before migration/API/round/ledger implementation.
+
+## Run 200 — server-side Koin engine now present; production data remains empty
+
+Current main and Worker v83 contain Member/Admin Koin API handlers, Global/Per User policy resolution, probability/batch outcome selection, policy version/effective-time handling, round snapshots, server-side planned outcome, idempotency handling, reservation/settlement logic and one-minute scheduled due-round recovery. D1 schema contains Koin reservation/settlement and immutability triggers. The active Worker now exposes scheduled and fetch handlers with * * * * * cron.
+
+This is source/deployment evidence, not end-to-end acceptance. Production has zero Koin accounts, zero policy versions, zero batches, zero Koin ledger events and zero rounds. koin_policy_control has one row with global_paused=0; no active Global policy exists, so rounds remain unavailable. No Admin Winrate UI or Member Koin API integration is evidenced in src/ui.js. Outcome UI currently expects WIN/LOSS while server contract is MENANG/KALAH.
+
+The 100.00–100,000.00 stake range is implemented in main/D1 migration 0026, but the active ZIP does not specify it; src/index.js config also advertises max 50,000. Treat this as an unapproved product-contract divergence. Gate 0 remains NO-GO. See evidence/run200-live-production-rebaseline-20261215.md.
+
+
+## Run 201 — payout-factor implementation conflict
+
+The active README requires payout factor 0.89–0.95 in 0.01 increments. Current `src/koin-engine.js` defines minimum 85 and maximum 95 percent; production `koin_rounds` CHECK after migration 0027 also allows 85–95. This is a critical source/schema mismatch. Production has zero Koin accounts, policy versions, batches, ledger events, and rounds; no end-to-end outcome acceptance exists. The Global control row is unpaused, but no active Global policy exists. Gate 0 remains NO-GO. Evidence: `evidence/run201-owner-guard-csrf-current-main-20261215.md`.
+
+
+## Run 201 — source/trigger outcome and ledger verification
+
+Source and production triggers show server-side outcome selection, immutable policy snapshot columns, materialized account balances and append-only ledger entries. `startRound()` checks existing idempotency key and payload, resolves Global/Per User policy, checks pause/configuration/provisioning/available balance, and inserts the RUNNING round. The insert trigger reserves stake and writes ROUND_RESERVED. `settleDueRounds()` selects only due RUNNING rows and conditionally changes each to SETTLED; the database trigger validates planned outcome/snapshot immutability and atomically applies account/ledger settlement. Schema terminal states are RUNNING/SETTLED and outcomes MENANG/KALAH only. Scheduled recovery plus account GET retry due rounds; no automatic refund path exists. The engine currently selects payout factors 85–95, not the authoritative 89–95. No live end-to-end acceptance exists because no Koin account, policy, ledger, or round rows exist.
+
+## Run 202 delta — active main is not compliant with the authoritative contract
+
+- `src/koin-engine.js` sets `MIN_WIN_PROFIT_PERCENT = 85` and `MAX_WIN_PROFIT_PERCENT = 95`; migration 0028 enforces 85–95 and total multiplier 18,500–19,500 bp. The authoritative package requires profit factor 0.89–0.95, so 85–88 are out of range.
+- Migration 0028 trigger `koin_policy_config_only_winrate` rejects non-PROBABILITY Global policy and all Per User distribution modes; `koin_round_probability_only` rejects any round not PROBABILITY and any batch identifiers. The engine rejects `distributionMode`, `mode`, and `batchSize` client fields. Required BATCH_QUOTA isolation/ordering/partial accounting is therefore not implemented.
+- The current Admin API exposes batch history GET only; no batch quota allocation path is present.
+- Current Member UI expects WIN/LOSS in its result modal, while the engine terminal outcome contract is MENANG/KALAH.
+- Stake bounds are hard-coded as 100.00–100,000.00 Koin. These bounds are not specified by the active README and remain unsupported assumptions.
+
+Migration 0028 and the corresponding Worker code are already deployed, but no Koin accounts, policies, batches, rounds, or ledger rows exist. This does not satisfy Gate 0 or functional acceptance.
+
+
+## Run 207 source/production contract comparison — 2026-12-15T13:30:08+07:00
+
+- Current main source resolves GLOBAL and PER_USER precedence, global pause, version/effective time, and round snapshot. Source assigns outcome server-side and settles only RUNNING rows through a conditional state transition.
+- Current active engine hardcodes `PROBABILITY`; production triggers reject batch mode even though `koin_policy_batches` schema exists. BATCH_QUOTA required by active ZIP is therefore **not implemented/accepted** in current production.
+- Current source and production trigger use winning profit 85–95%; active ZIP requires 89–95% in 0.01 steps. Winrate is not payout factor in the intended contract, but the deployed range still conflicts.
+- Production has no policy versions, policy batches, policy audit rows, or rounds, so runtime acceptance and snapshot invariance remain unproven.
+
+
+### Run 207 market independence and payout/config drift — 2026-12-15 13:35 WIB
+
+- Source-level round creation chooses outcome from server policy probability and does not use Market Reference prices; this satisfies market/outcome separation at source level.
+- Current `/api/config` and `settleDueRounds()` use 85–95% profit (1.85–1.95 total multiplier). Active ZIP requires 89–95% profit (1.89–1.95 total multiplier). Production migration 0028 also enforces 85–95%; this is a critical mismatch.
+
+## Run 209 — current main outcome/policy audit against authoritative ZIP — 2026-12-15T15:25:00+07:00
+
+- Current main `src/koin-engine.js` lines 114–145 implements Global default, Per User override, effective_at/expiry and Global pause; resolver hardcodes `distributionMode: 'PROBABILITY'`.
+- Lines 163–194 settle due rounds server-side and choose random win-profit percentage, but constants are 85–95 (total 1.85x–1.95x), not ZIP's 0.89–0.95 profit factor (total 1.89x–1.95x).
+- Lines 230–271 create server-side policy snapshots and server-side MENANG/KALAH outcome sampling, but every snapshot and round is forced to PROBABILITY.
+- Lines 334–354 reject Admin fields distributionMode/mode/batchSize and force PROBABILITY. No batch allocation, per-scope batch isolation, shuffled batch order or partial/rounding accounting is implemented.
+- Production D1 migration 0028 triggers independently reject BATCH_QUOTA and enforce 85–95% profit. Main migration 0030 preserves these restrictions; it only expands symbols.
+- Current main stake bounds 100.00–100,000.00 are not specified by the ZIP; record as unauthorized/unverified, not as accepted contract.
+- Server-side outcome, policy snapshot, idempotent create and conditional settlement exist in current main source, but the active Worker v89 has older Koin engine/UI blobs. Koin tables are empty in production.
+- Result: OUTCOME/POLICY/BATCH and payout contract are NO-GO against the authoritative package.
+
+### Supplemental Member UI result contract findings — Run 209
+
+- Source-level single bottom sheet and confirm-only POST are present: `memberKoinModalHtml('preview')` delegates to `memberKoinConfirmHtml`; direction selection updates the same sheet; POST occurs only in `submitMemberKoinRound` after the confirm button.
+- The displayed payout is still 1.85x–1.95x total (85–95% profit), not the authoritative 0.89–0.95 profit range (1.89x–1.95x total).
+- The confirmation disclosure is not the exact required sentence.
+- `memberKoinOutcomeRecord` maps terminal MENANG/KALAH to WIN/LOSS, and render checks WIN/LOSS. This must be corrected to preserve MENANG/KALAH end-to-end.
+- UI still enforces 100.00–100,000.00 stake although the ZIP contract leaves stake bounds BELUM DIKETAHUI.
+- Source-level preview/confirm flow passes partially; payout/disclosure/terminal-label contract fails. See `docs/gate0/evidence/run209-main-ui-contract-audit-20261215.md`.
+
+## Run 210 — required outcome contract vs active implementation — 2026-12-15T16:38:49+07:00
+
+- Authoritative ZIP requires both PROBABILITY and BATCH_QUOTA; batch scopes must be isolated per GLOBAL and per user, with server-randomized ordering and remainder accounting.
+- Current main resolver and policy writer force PROBABILITY. Policy writer rejects distributionMode/mode/batchSize. Production `koin_policy_config_only_winrate` and `koin_round_probability_only` triggers reject non-Probability policy/rounds. Batch table and GET list exist, but batch creation/assignment engine is absent.
+- ZIP payout profit factor is 0.89–0.95 inclusive in 0.01 steps. Current main and production schema use 85–95 profit / 1.85x–1.95x total. This is a critical product-contract mismatch.
+- Main supports Global fallback, Per User override, effective time/expiry, global pause, policy version/audit and immutable round snapshot. Server-side outcome sampling and idempotent RUNNING→SETTLED settlement exist. These partial capabilities do not close the required batch and payout mismatches.
+- Evidence: Run 209 source audit plus `docs/gate0/evidence/run210-live-worker-source-map-d1-recheck-20261215.md`. Gate 0 remains NO-GO.
+
+## Run 210 — live production config contract evidence
+
+- `GET /api/config` confirms no active Global policy and `rounds.enabled=false`; Per User capability is reported available, but no policy row exists in production D1.
+- Live payout is advertised as total multiplier 1.85x–1.95x, includes stake, step 0.01. The ZIP requires profit factor 0.89x–0.95x (total 1.89x–1.95x); the lower bound is therefore wrong.
+- Live stake bounds 100–100,000 Koin are not specified by the ZIP and remain unsupported configuration assumptions.
+- Top Up DISABLED, closedLoop true, and realExecution false match the product boundary.
+
+
+## Run 211 — fresh current-main and production contract confirmation — 2026-12-15T16:57:52+07:00
+
+- Current main `src/koin-engine.js` hardcodes `distributionMode: 'PROBABILITY'` in policy resolution and uses 85–95% profit in settlement. This does not implement the ZIP's PROBABILITY plus isolated BATCH_QUOTA options or its 0.89–0.95 profit range.
+- Production D1 trigger `koin_policy_config_only_winrate` rejects BATCH_QUOTA policy rows; `koin_round_probability_only` rejects BATCH_QUOTA rounds and batch IDs. The batch table alone is not an implementation.
+- Main migration `0029_seed_global_winrate_50.sql` seeds 50.00% Global. The authoritative 11 December ZIP specifies Global as the default scope but does not specify an initial percentage. The 50.00% seed is an unsupported later assumption and cannot be treated as package-approved.
+- Main migration `0028_winrate_multiplier_contract.sql` and production constraints enforce 85–95% profit; ZIP requires 89–95%. Migration `0030_koin_canonical_market_reference_symbols.sql` adds canonical symbols but does not remove probability-only restrictions.
+- Decision remains **NO-GO** for round/outcome/ledger/schema/data changes.
+- Evidence: `docs/gate0/evidence/run211-live-d1-worker-ci-recheck-20261215-1657wib.md`.
+
+
+## Run 213 — outcome/policy contract audit — 2026-12-15T18:42:57+07:00
+
+- Positive: Global pause blocks policy resolution; enabled/unexpired Per User overrides Global; otherwise Global applies. Effective policy versions/timestamps are copied into round snapshot. Server samples outcome using secure randomness; market price is not an outcome input. Production D1 triggers enforce immutable policy snapshots and idempotent RUNNING→SETTLED state transition; ledger updates occur atomically through triggers.
+- Critical mismatch: source and production triggers hardcode PROBABILITY; `BATCH_QUOTA` is not implemented and D1 rejects it. Admin API rejects distributionMode/mode/batchSize; batch endpoint is list-only.
+- Critical mismatch: source and D1 enforce profit 85–95% and total multiplier 1.85–1.95; final ZIP requires profit 89–95% and total 1.89–1.95. Migrations 0028/0030 retain the wrong range.
+- Stake bounds 100–100,000 Koin and 50% Global seed are existing source/migration behavior but not specified by final ZIP; mark BELUM DIKETAHUI/unapproved. Migration 0029 is not applied in production (D1 through 0028).
+- Evidence: `docs/gate0/evidence/run213-koin-trigger-outcome-contract-audit-20261215.md`. Gate 0 remains NO-GO.
+
+
+## Run 213 — production schema and policy trigger cross-check — 2026-12-15T18:47:54+07:00
+
+- Production schema declares BATCH_QUOTA fields and a `koin_policy_batches` table with quota/remainder/partial fields, but active `koin_policy_config_only_winrate` and `koin_round_probability_only` triggers reject BATCH_QUOTA. No engine/API implementation was found.
+- Production `koin_rounds.symbol` CHECK accepts only legacy `.vxc` symbols; canonical symbols require migration 0030 (not applied).
+- Production payout fields/checks and settlement trigger enforce 85–95% profit / 1.85–1.95 total multiplier, conflicting with final ZIP's 89–95% / 1.89–1.95.
+- Evidence: `docs/gate0/evidence/run213-koin-trigger-outcome-contract-audit-20261215.md`. Gate 0 NO-GO.
+
+
+## Run 213 — integration test exposes payout mismatch — 2026-12-15T18:54:49+07:00
+
+- The same Koin D1 integration test asserts 85–95% profit and 1.85–1.95 total multiplier (lines 210–213), matching current code/trigger but conflicting with final ZIP 89–95% and 1.89–1.95.
+- Test passes in Actions #1310 (360/360) because it encodes the existing contract; it does not prove ZIP acceptance. Update only after Gate 0 GO.
+- A/B ownership and ledger reconciliation are separately evidenced in the same test. Evidence: `docs/gate0/evidence/run213-member-ab-isolation-integration-audit-20261215.md`.
+
+
+## Run 214 — live policy/outcome trigger mismatch — 2026-12-15T19:03:54+07:00
+
+- Fresh production trigger inspection confirms the active policy and round guards reject `BATCH_QUOTA`, although the authoritative ZIP explicitly requires both `PROBABILITY` and `BATCH_QUOTA` modes with isolated batches.
+- Settlement triggers still accept win-profit 85–95% / total multiplier 1.85–1.95. The final ZIP requires 89–95% / 1.89–1.95. This is a confirmed production schema mismatch, not merely a test discrepancy.
+- No production Global policy, Per User policy, policy audit, Koin account, round or ledger rows exist in the fresh read-only snapshot.
+- Stake bounds and initial Global percentage remain unspecified by the authoritative ZIP; current DB constraints/seed assumptions cannot be treated as approved product decisions.
+- No migration or outcome mutation performed. Gate 0 remains NO-GO.
+- Evidence: `docs/gate0/evidence/run214-managed-admin-enumeration-and-live-schema-20261215.md`.
+
+
+## Run 214 — restore verifier confirms unresolved product-contract assumptions
+
+- Main migration 0029 seeds a 50.00% Global policy and audit event. Active authoritative ZIP files contain no explicit 50%/5000-bp initial default; Global is the default scope, with target range 0–100%. Initial value remains BELUM DIKETAHUI.
+- Main migration 0030 permits BATCH_QUOTA in table columns/checks but an active trigger rejects every non-PROBABILITY round. It also validates payout 85–95% / total multiplier 1.85–1.95, not the ZIP's 89–95% / 1.89–1.95.
+- Restore verifier explicitly expects the 50% seed and migration 0030. Its source test does not run the actual snapshot workflow.
+- No policy seed, D1 restore or production mutation was performed. Evidence: `docs/gate0/evidence/run214-d1-restore-workflow-review-20261215.md`.
+
+## Run 215 — active source and production outcome contract comparison (2026-12-15T19:44:28+07:00)
+
+- Main `src/koin-engine.js` resolves Global with Per User override and Global pause precedence, stores immutable policy snapshot, generates `planned_outcome` server-side with secure randomness, and settles only RUNNING→SETTLED. D1 triggers enforce immutable snapshots and atomic ledger settlement; scheduled recovery runs every minute and retries due RUNNING rounds after a failed update.
+- The implementation hardcodes `PROBABILITY`; there is no BATCH_QUOTA allocator/order randomizer/partial-batch accounting. Production policy/round triggers reject BATCH_QUOTA. This contradicts the active ZIP, which explicitly requires both modes and isolated Global/Per User batches.
+- Payout code and production D1 enforce 0.85–0.95 (total 1.85–1.95), not the ZIP's 0.89–0.95 (total 1.89–1.95).
+- Main engine and migration 0026 impose 100–100,000 Koin stake bounds, not specified by the ZIP. Migration 0029 seeds Global 50%, also not specified by the ZIP. These are unapproved assumptions relative to the active package.
+- Runtime `GET /api/health`: KOIN_PREVIEW, rounds disabled, Global Winrate NOT_CONFIGURED. `GET /api/config` confirms 1.85–1.95 payout and 100–100,000 stake bounds. No Koin account/round/policy rows exist in production.
+- Technical recovery: failed settlement leaves the persisted round RUNNING and cron retries it; separate PENDING/PROCESSING/ERROR/RECONCILIATION records are not present. No automatic refund path was observed.
+- Outcome engine remains NO-GO until source, migrations, triggers, tests and runtime are reconciled to the authoritative ZIP. Detailed evidence: `docs/gate0/evidence/run215-live-audit-20261215.md`.
+
+
+## Run 216 — active outcome engine versus final ZIP (2026-12-15T13:08:20.277Z / 2026-12-15T20:08:20.277+07:00)
+
+- Deployed Worker v89 and current main source both resolve Global with Per User override and Global pause precedence, store policy snapshots, assign planned outcome server-side, and settle RUNNING→SETTLED conditionally.
+- The active engine hardcodes PROBABILITY. Admin policy input rejects distributionMode/mode/batchSize, and no BATCH_QUOTA allocator, isolated batch sequence, randomized batch order, or partial-batch accounting exists.
+- Production policy/round triggers reject BATCH_QUOTA. This is a direct blocker against the ZIP's mandatory PROBABILITY and BATCH_QUOTA modes.
+- Payout engine and production triggers use profit 85–95% and total 1.85–1.95; ZIP requires profit 89–95% and total 1.89–1.95.
+- Engine/schema enforce stake 100–100,000 Koin, but no stake minimum/maximum was found in active ZIP docs. Migration 0029's 50% initial Global seed is also not defined by the ZIP; production is currently at 0028 and has no policy versions.
+- Settlement uses server-side planned_outcome, a conditional RUNNING→SETTLED update and ledger triggers. Due selection is limited to 100 rows per sweep; failed updates remain RUNNING for scheduled retry. Separate PENDING/PROCESSING/ERROR/RECONCILIATION records were not found; no automatic refund path was observed.
+- Evidence: docs/gate0/evidence/run216-live-worker-source-20261215.md.
+
+
+## Run 218 — active outcome contract conflict revalidation (2026-12-15T21:27:39+07:00)
+
+- Current main `src/koin-engine.js` blob `a7f05d48dc95c113fa9651cf179af580cceb95d2`: lines 136–139 force `PROBABILITY` and null batch size; lines 173–190 set profit to 85–95% and total multiplier to 1.85x–1.95x; round creation at lines 248–270 persists PROBABILITY; policy writes at lines 353–354 select PROBABILITY only.
+- Applied migration `0028_winrate_multiplier_contract.sql` blob `424607f5f8ba7c0cb1789a495315a70882dbb9f1`: `koin_policy_config_only_winrate` disallows BATCH_QUOTA; `koin_round_probability_only` rejects any distribution mode other than PROBABILITY and any batch id/position; payout snapshot limits total multiplier to 18,500–19,500 bp.
+- The active ZIP requires BATCH_QUOTA support and profit factor 0.89–0.95 (total multiplier 1.89x–1.95x). Production source/schema remain incompatible. Stake bounds 100.00–100,000.00 Koin are also not defined by the active ZIP.
+- Koin schema tables are present but all queried Koin account, admin-operation, ledger, policy-version, policy-audit, batch and round counts are zero. Policy-control contains one row; its configuration was not inspected.
+- Decision: NO-GO for round/outcome/ledger functional work or migration until the active ZIP contract and existing production constraints are reconciled after Gate 0.
+
+
+### Run 218 follow-up 2 — policy-control pause state and latest workflow CI (2026-12-15T21:36:40+07:00)
+
+- Read-only `koin_policy_control` schema inspection confirms columns `singleton_id`, `is_paused`, `reason`, `updated_by`, `updated_at`. The sole row has `singleton_id=1`, `is_paused=0`, empty reason; `updated_at=2026-12-15T02:12:53.627Z`. The `updated_by` field was not read. Policy versions and rounds remain zero, so this row alone is not evidence of an active winrate policy.
+- Actions #1315 / run `49563720105` on PR head `0f433f7afe82caa492ea66adf7fdaa1b13849307` is confirmed SUCCESS: 30 local migrations, `npm run check`, `npm test` 363/363; production deployment SKIPPED.
+- PR #102 now has a follow-up workflow safety guard: `confirm_production_export` must be true, preflight fails otherwise, and the confirmed export uses Wrangler `--skip-confirmation`. Commits: `90d7f0976e5760847898e1fe12ae3d56ba40e755`, `897782de192faac3877f8615cf80b8e9602e7b3c`.
+- Current exact head `897782de192faac3877f8615cf80b8e9602e7b3c`; Actions #1316 / run `49564903747` was still IN_PROGRESS at capture, with source pack/install/local migrations complete and validation tests running. No pass claimed for this latest head yet.
+- PR #102 still has 0 review submissions and 0 inline review threads; independent human review remains open. No export/restore/rollback was run.
+- D1 reads remained SELECT/metadata only: `rows_written=0`, `changed_db=false`.
+
+
+## Run 219 — active policy/settlement contract cross-check (2026-12-15T21:55:31+07:00)
+
+- Production migration 0028 still forces Global PROBABILITY and null batch size; Per User cannot carry distribution/batch fields; round trigger rejects BATCH_QUOTA.
+- Production settlement trigger remains 85–95% profit / 1.85x–1.95x total, while ZIP requires 89–95% / 1.89x–1.95x. Stake trigger remains 100.00–100,000.00 Koin although ZIP does not specify stake bounds.
+- Migration 0029 seeds an unapproved 50.00% Global default; migration 0030 canonical symbol expansion is not applied.
+- Production Koin policy versions, policy audit, batches and rounds remain zero rows. Koin policy-control singleton exists but is unpaused and does not imply an active policy.
+- PR #102 Actions #1316 passes 364 tests but tests the current 85–95%, PROBABILITY-only and 50% seed implementation contract; it does not resolve the ZIP mismatch.
+- Evidence: `docs/gate0/evidence/run219-live-d1-ci-public-smoke-20261215-2155wib.md`. Gate 0 remains NO-GO.
+
+
+### Run 219 public API configuration contract smoke (2026-12-15T21:55:31+07:00)
+
+- Fresh `GET /api/config` returns HTTP 200, `application/json; charset=utf-8`.
+- Response reports `mode=KOIN_PREVIEW`, `rounds.enabled=false`, `adminWinrate.global=NOT_CONFIGURED`, `adminWinrate.perUser=AVAILABLE`, `koin.initialProvisioning=0`, `provisioning=ADMIN_MANUAL`, `topUp=DISABLED`, `minimumPerRound=100`, `maximumPerRound=100000`, `payout.minimumTotalMultiplier=1.85`, `payout.maximumTotalMultiplier=1.95`, `payout.adminConfigurable=false`.
+- The 100–100,000 stake limits are not specified by the authoritative ZIP; total multiplier 1.85–1.95 implies 85–95% profit and conflicts with ZIP 1.89–1.95 total (89–95% profit). No rounds are enabled because Global policy is not configured.
+- Evidence: `docs/gate0/evidence/run219-live-d1-ci-public-smoke-20261215-2155wib.md`.
+
+
+### Run 219 — market independence proof (2026-12-15T22:07:31+07:00)
+
+- Current main `src/koin-engine.js` line 205–280 validates the selected reference symbol, then generates `planned_outcome` from server-side secure random and effective policy winrate. No ticker, candle, price or order-book input is read by the inspected round creation/settlement path.
+- Market Reference is therefore not the outcome source in this inspected code path. Overall outcome audit remains NO-GO because BATCH_QUOTA is rejected, payout/stake constraints conflict with the ZIP, and no active policy/round data exists in production.
+- Evidence: `docs/gate0/evidence/run219-live-market-reference-20261215.md`.
+
+## Run 220 — outcome and policy trigger recheck (2026-12-15T22:28:56+07:00)
+
+- Production policy versions: 0; policy audit rows: 0; Koin rounds: 0. The singleton policy-control row exists and is unpaused, but no effective Global policy is persisted.
+- `koin_policy_config_only_winrate` and `koin_round_probability_only` enforce PROBABILITY-only active writes and reject batch IDs/positions. The round trigger also validates the 1.85x–1.95x total-multiplier snapshot.
+- Current package ZIP specifies PROBABILITY/BATCH_QUOTA and a 0.89–0.95 profit factor; the current mainline's dated 15 December amendment specifies PROBABILITY only and 1.85x–1.95x total return. The run's instruction designates the ZIP as sole authority. This unresolved authority/implementation mismatch is a critical NO-GO; no schema or outcome code was changed.
+- Reservation/settlement triggers exist but cannot be considered production-accepted with zero accounts, rounds and ledger rows.
+- Evidence: `docs/gate0/evidence/run220-live-identity-d1-owner-review-20261215-2228wib.md`.
+
+
+## Run 221 - current main outcome resolver recheck (2026-12-15T23:31:45+07:00)
+
+- `src/koin-engine.js:137` hardcodes `distributionMode: 'PROBABILITY'` and `batchSize: null`; current file contains no `BATCH_QUOTA` token. DB enum support does not prove engine support.
+- `src/koin-engine.js:174` documents 85..95% profit and 1.85x..1.95x total return, conflicting with the final package's 89..95% profit / 1.89x..1.95x total return. Production D1 constraints independently confirm 85..95 and 18500..19500.
+- No policy/round rows exist in production; no functional acceptance can be claimed. Gate 0 remains NO-GO.
+- Evidence: `docs/gate0/evidence/run221-readonly-source-schema-review-20261215-2331wib.md`.
+
+
+## Run 222 — active ZIP versus current-main outcome contract (2026-12-16T00:34:32.110+07:00)
+
+- Active ZIP requires PROBABILITY and BATCH_QUOTA, with winning profit factor 0.89–0.95.
+- Current main `src/koin-engine.js` hardcodes PROBABILITY and `batchSize: null`; BATCH_QUOTA is absent from the active resolver.
+- Current main and production triggers use 85–95% profit / 1.85x–1.95x total, not the ZIP's 89–95% / 1.89x–1.95x.
+- Production triggers `koin_policy_config_only_winrate` and `koin_round_probability_only` reject BATCH_QUOTA. A table CHECK allowing the enum is not evidence of an active engine.
+- Main migration 0026 imposes 100.00–100,000.00 stake bounds not specified by the ZIP. Migration 0029 seeds Global 50%, also not specified by the ZIP and not applied.
+- Main `docs/BINER_EXECUTION_STATE.md` Run 206 says BATCH_QUOTA was removed. This conflicts with the active ZIP and is superseded by the current instruction designating the ZIP as sole authority.
+- Production policy versions, audit events, batches and rounds remain empty. No functional acceptance can be claimed. Gate 0 remains NO-GO.
+- Evidence: `docs/gate0/evidence/run222-public-baseline-and-contract-reconciliation-20261216-0034wib.md`.
+
+
+## Run 223 — active main outcome engine vs authoritative ZIP (2026-12-16T01:31:53+07:00)
+
+- Current main `src/koin-engine.js` resolves Global as default, active Per User as override for the session user, and Global pause before all policy resolution. These are implemented in source.
+- Distribution is hard-coded to PROBABILITY. Round creation writes PROBABILITY and calculates server-side planned outcome. BATCH_QUOTA is not implemented by the active path.
+- Production triggers `koin_policy_config_only_winrate` and `koin_round_probability_only` reject BATCH_QUOTA despite the table-level enum.
+- Current winning profit is 85–95%; active ZIP requires 89–95%. Current total payout is 1.85x–1.95x; active ZIP requires 1.89x–1.95x. This is a critical contract mismatch.
+- Current code/migration impose 100.00–100,000.00 Koin stake limits; active ZIP does not define them. Keep them unapproved/BELUM DIKETAHUI.
+- Integer-cents ROUND_UP parsing is present. Conditional RUNNING→SETTLED update plus triggers atomically apply reservation/ledger changes at the SQL statement boundary. No production Koin data exists to exercise this behavior.
+- Production has no Koin accounts or policy versions, so round creation currently cannot satisfy the source's provisioning/Global-policy prerequisites.
+- Decision: NO-GO for outcome/ledger/schema/provisioning changes until implementation is reconciled to the active ZIP and tested in isolated QA.
+- Evidence: `docs/gate0/evidence/run223-authority-source-d1-ci-reconciliation-20261216-0131wib.md`.
+
+
+## Run 224 — active resolver and trigger contract recheck (2026-12-16T02:24:53.222+07:00)
+
+- Current main `src/koin-engine.js` blob `a7f05d48dc95c113fa9651cf179af580cceb95d2`, line 137 hardcodes `distributionMode: 'PROBABILITY'`, `batchSize: null`; active resolver has no BATCH_QUOTA branch.
+- Production triggers reject Global BATCH_QUOTA policy inserts and reject BATCH_QUOTA round inserts, even though table CHECK constraints retain enum support.
+- Production settlement trigger constrains winning profit to 85–95% and total return to 1.85x–1.95x; active ZIP requires 89–95% profit and 1.89x–1.95x total return. Migration 0026 also imposes 100–100,000 Koin stake bounds absent from the ZIP.
+- No production Koin accounts, policy versions, audit events, batches or rounds exist. The policy-control singleton is unpaused but does not provide an effective Global policy.
+- Outcome/Admin Gate 0 remains NO-GO; no functional or schema change made.
+- Evidence: `docs/gate0/evidence/run224-live-worker-d1-contract-pr102-restore-20261216-0224wib.md`.
+
+
+### Run 224 follow-up — deployed bundle corroboration
+
+- Active Worker v89 content contains no `BATCH_QUOTA` runtime token or PR #102 Owner guard candidate markers. It matches current main critical auth function signatures; exact full source commit remains BELUM DIKETAHUI.
+- Active production D1 triggers continue to reject BATCH_QUOTA and enforce the 85–95% payout contract; the ZIP's 89–95% contract is not active. No functional change or migration performed.
+- Evidence: `docs/gate0/evidence/run224-live-worker-d1-contract-pr102-restore-20261216-0224wib.md`.
+
+
+
+## Run 225 — live trigger and ZIP contract revalidation (2026-12-16T03:23:54+07:00)
+
+- Production trigger `koin_policy_config_only_winrate` rejects Global BATCH_QUOTA; `koin_round_probability_only` rejects BATCH_QUOTA rounds and batch identifiers.
+- Settlement trigger still validates 85–95% profit / 1.85x–1.95x total return. The authoritative ZIP requires 0.89–0.95 profit / 1.89x–1.95x total return.
+- Stake trigger enforces 100–100,000 Koin; the authoritative ZIP does not specify this range, so it remains unapproved/BELUM DIKETAHUI.
+- Production rows: no Koin accounts, admin operations, ledger events, policy versions/audit, batches, or rounds. No outcome acceptance can be inferred from empty production data.
+- Current main amendment dated 15 December is superseded for this execution by the explicit instruction to use the 11 December ZIP as sole authority. The live code/schema mismatch remains a critical blocker.
+- Evidence: [Run 225](docs/gate0/evidence/run225-live-worker-owner-d1-pr102-20261216-0323wib.md). No DDL/DML or migration performed; Gate 0 remains NO-GO.
+
+
+## Run 226 — production outcome contract mismatch
+
+- Production triggers continue to reject BATCH_QUOTA at both policy and round creation.
+- Production settlement trigger still enforces 85–95% profit (1.85x–1.95x total). The authoritative ZIP requires 0.89–0.95 profit (1.89x–1.95x total).
+- Current Koin engine candidate tests explicitly assert BATCH_QUOTA is absent and payout factor range remains 85–95%; this is a source/spec mismatch, not just empty production data.
+- Production has no Koin accounts, policies, batches or rounds; no production outcome acceptance can be inferred.
+- Evidence: [Run 226](../gate0/evidence/run226-owner-api-d1-public-20261216-0430wib.md). Gate 0 remains NO-GO.
+
+
+### Run 226 authority reconciliation — BATCH_QUOTA is REQUIRED
+
+- Active ZIP README line 172, `00_PANDUAN/02_KEPUTUSAN_PRODUK_FINAL.md` lines 67–69, and `00_PANDUAN/04_SPESIFIKASI_ADMIN_WINRATE_FINAL.md` lines 46–48 explicitly require `PROBABILITY` and `BATCH_QUOTA`, with Global and each Per User batch isolated, randomized outcome order and remainder/rounding audit.
+- A prior repository test says BATCH_QUOTA was retired, but it imports non-authoritative repo docs `docs/KOIN_WINRATE_MULTIPLIER_CONTRACT.md` and `docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-15.md` (outside the active ZIP). That test assertion is stale and must not be treated as product authority.
+- Current source, migrations and production triggers still reject BATCH_QUOTA. This is a critical blocker, not an accepted product retirement.
+- The same stale test suite asserts 85–95% profit / 1.85x–1.95x total; active ZIP requires 89–95% profit / 1.89x–1.95x total. It also asserts hard stake bounds 100–100,000 Koin not established in the active ZIP.
+- CI #1324 green is only test-suite success, not outcome-engine acceptance. Gate 0 remains NO-GO.
+
+
+### Run 226 final — stale test contract removed
+
+- Removed the non-authoritative BATCH_QUOTA-retirement assertion from `tests/koin-engine.test.mjs`; the test had imported two repo documents outside the active ZIP.
+- The new PR test file records three TODO acceptance items: BATCH_QUOTA scope isolation/order/remainder; payout 0.89–0.95 / total 1.89x–1.95x; and stake-bound reconciliation.
+- Current implementation and production D1 still fail those active ZIP requirements. This is not an implementation fix; it prevents a stale test from falsely declaring BATCH_QUOTA retired.
+- PR #102 head `e3157712a4aa3d0b00de11cbfb2e3529e0d2a921`; exact-head CI pending.
+
+
+### Run 226 source-level outcome lifecycle recheck
+
+- `src/koin-engine.js` current main lines 128–159: `resolvePolicy` resolves Global/Per User precedence and pause, but hardcodes `distributionMode: 'PROBABILITY'` and `batchSize: null`.
+- Lines 220–280: `startRound` chooses outcome with `secureRandomInt(10000) < effectiveWinrateBp` and snapshots `distribution_mode: 'PROBABILITY'`; no batch allocator, per-scope batch pool, shuffled order or remainder accounting.
+- Lines 167–184: `settleDueRounds` only transitions due `RUNNING` rounds via conditional `WHERE id=? AND status='RUNNING' AND ends_at<=?`; the DB settlement trigger applies ledger changes. The source comment and helper still use 85–95% profit / 1.85x–1.95x total, not active ZIP 89–95% / 1.89x–1.95x.
+- `src/index.js` lines 735–739 schedules `settleDueRounds(env)` through `ctx.waitUntil`, and Member account/rounds/ledger reads also call the due-round sweep. This supports retry/recovery after transient failures; no technical state is converted into KALAH.
+- `publicRound` omits `planned_outcome` but returns policy snapshot and terminal outcome after settlement.
+- `GET /api/koin/account` embeds round totals/active/finished/wins/losses/winrate; no separate `/api/koin/stats` endpoint exists. Round list/detail and ledger endpoints all bind `user.id`.
+- Outcome engine remains NO-GO until BATCH_QUOTA, 0.89–0.95 payout and policy batch snapshot/immutability are implemented and tested after Gate 0 GO.
+
+
+### Run 227 — active ZIP outcome contract remains incompatible
+
+- Re-read active ZIP README lines 119, 133 and 172 plus Admin Winrate spec lines 46–53: server payout factor is 0.89–0.95; distribution supports PROBABILITY and BATCH_QUOTA with isolated scopes, randomized batch order and remainder audit.
+- Candidate `src/koin-engine.js` still hardcodes PROBABILITY and rejects distribution-mode/batch policy fields. Production triggers independently reject BATCH_QUOTA.
+- Production settlement trigger remains 85–95% profit / 1.85x–1.95x total, not the required 89–95% profit / 1.89x–1.95x total.
+- Removed the stale negative test assertion that treated BATCH_QUOTA absence as expected. Explicit TODO acceptance markers remain for BATCH_QUOTA, payout factor and stake-bound reconciliation. No runtime or migration change.
+- No production policy versions, batches or rounds exist; current implementation cannot be accepted from schema presence alone.
+- Gate 0 remains NO-GO. Evidence: [Run 227](evidence/run227-koin-ab-d1-worker-contract-20261216-0500wib.md).
+
+## Run 228 — current main and production outcome contract recheck
+
+- Current main `src/koin-engine.js` resolver still selects active Per User over Global, but returns `distributionMode: 'PROBABILITY'` and `batchSize: null` unconditionally.
+- `startRound` still determines outcome per round using `secureRandomInt(10000) < effectiveWinrateBp` and snapshots PROBABILITY. No server-side BATCH_QUOTA allocator, isolated Global/Per User batch pools, shuffled batch order or remainder/partial audit is implemented in this source.
+- Current payout constants and settlement helper remain 85–95% profit; active ZIP requires 89–95%. Current source stake constants remain 100–100,000 Koin, not established as hard bounds in the active ZIP.
+- Production triggers independently reject BATCH_QUOTA and enforce 85–95% profit / 1.85x–1.95x total. The table schema has batch columns but active triggers block their use.
+- Terminal outcome values and conditional RUNNING→SETTLED transition remain MENANG/KALAH only; the settlement trigger moves reserved stake and writes immutable ledger entries. These behaviors are source/schema evidence, not a live production acceptance: Koin account, policy, batch, ledger and round tables are empty.
+- Candidate PR #102 exact head validation passes, but its deployment check is skipped and the review endpoint is empty. No independent review or production acceptance is evidenced.
+- **Outcome/Admin remains NO-GO** until BATCH_QUOTA, 0.89–0.95 payout, batch scope isolation/remainder audit, immutable snapshot and recovery acceptance are implemented and verified after Gate 0 GO.
+
+ 
+## Run 231 — current source and production outcome contract (2026-12-16T06:27:18+07:00)
+
+- `resolvePolicy` supports Global fallback and Per User override, but hardcodes `distributionMode: 'PROBABILITY'` and `batchSize: null`. `insertPolicy` rejects `distributionMode`, `mode`, and `batchSize`; no batch allocator, scope-isolated quota, randomized order or remainder/partial audit is implemented.
+- `startRound` chooses outcome server-side with secure random sampling and stores a policy snapshot, but always snapshots PROBABILITY. The production round trigger also rejects BATCH_QUOTA.
+- Current source and production trigger constrain winning profit to 85–95% and total multiplier to 1.85x–1.95x. The authoritative ZIP requires 0.89–0.95 profit and 1.89x–1.95x total.
+- API accepts BTC/USDT, ETH/USDT, XAU/USD and EUR/USD, but the applied D1 round-symbol CHECK is still the legacy `.vxc` set; migration 0030 is pending.
+- Conditional RUNNING→SETTLED update, immutable policy snapshot and ledger triggers exist. Scheduled/read-triggered due-round recovery is present, but production has no accounts, policies, ledger events or rounds to prove lifecycle/reconciliation.
+- Migration 0029's 50% Global seed is not specified by the active ZIP and is not applied.
+- Outcome/Admin remains NO-GO. Evidence: [Run 231](evidence/run231-live-worker-d1-api-owner-contract-20261216-0627wib.md).
+
+
+## Run 232 — live trigger conformance check (2026-12-16T07:33:24+07:00)
+
+Production D1 triggers still reject the active product contract: GLOBAL policy trigger only accepts PROBABILITY; round insert trigger rejects BATCH_QUOTA/batch fields; payout snapshot trigger expects 1.85x–1.95x total multiplier; settlement trigger permits 85–95% profit. The final package requires both distribution modes and 0.89–0.95 profit (1.89x–1.95x total). Schema presence is not implementation acceptance. No Koin accounts, policy versions, batches, ledger rows or rounds exist in production. Gate 0 remains NO-GO.

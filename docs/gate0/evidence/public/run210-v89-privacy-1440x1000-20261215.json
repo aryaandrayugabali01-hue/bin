@@ -1,0 +1,15 @@
+{
+  "url": "https://biner.my.id/privacy",
+  "viewport": {
+    "width": 1440,
+    "height": 1000,
+    "dpr": 1
+  },
+  "userAgent": "Chrome 152 Windows",
+  "contentType": "image/jpeg",
+  "bytes": 114059,
+  "sha256": "e6aaea7adc357d2346ea8b8b2d1606cd4d785b7b5abe16c09fdc0886cf707eee",
+  "captureStart": "2026-12-15T09:52:47.742Z",
+  "captureEnd": "2026-12-15T09:52:52.888Z",
+  "workerVersion": "dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b"
+}

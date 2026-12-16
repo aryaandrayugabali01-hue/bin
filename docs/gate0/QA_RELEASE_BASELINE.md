@@ -1,0 +1,3059 @@
+## Run 11B — legacy ownership test evidence detail — 2026-12-12T00:36:59.010+07:00
+
+Inspection of PR #32 test source confirms its 390/390 CI suite includes:
+- Member A/B wallet, ledger/transaction, position, notification, MOU and profile isolation.
+- Foreign resource-ID rejection and client-supplied user_id query/profile tampering.
+- Wrong-role rejection for Admin and Owner route namespaces.
+- Synthetic Owner bootstrap and cookie separation, including atomic failure recovery.
+
+Key test blobs are recorded in AUTH_ISOLATION_AUDIT.md. These are isolated legacy-source regression tests on an unmerged PR branch; they do not prove production Owner provisioning or Koin-specific A/B isolation. A valid Admin actor targeting another account through /api/admin/wallet/adjust is not covered by the wrong-role tests. PR #32 remains draft/unmerged and its deployment job was skipped.
+
+---
+
+## Run 11 — candidate CI failure diagnosis — 2026-12-12T00:35:34.387+07:00
+
+- Current main remains 1f05f2d08072441ac14f5890cfcab4c39efcd66b; it is a documentation-only checkpoint marked [skip ci], so no new main workflow run is expected. Latest successful main deploy remains Actions #432 (370/370 tests), production Worker v65.
+- PR #32 remains draft/unmerged and based on older main db34a2608b48de7ac52a9d8d8c442a1dfd12feb1. CI #426 passed 390/390 synthetic Owner bootstrap and A/B regression tests; deploy job was skipped. The fix is not live.
+- PR #37 is open, non-draft, 45 commits, head a7a32292f2bcdb012bf745632fc7e2a26e202a83, based on older main db34a2608b48de7ac52a9d8d8c442a1dfd12feb1. Latest observed workflow #493 failed 1 of 329 tests. Failure source: tests/koin-runtime-sqlite.test.mjs:182 expects round.outcome === 'MENANG' immediately after round creation. The candidate serializer src/koin-engine.js maps the persisted terminal row.outcome and returns null while the round is ACTIVE; settlement writes the terminal outcome only after due_at. The same test later asserts that technical settlement failure leaves outcome:null, then Owner recovery settles the original planned outcome. This is a test-contract inconsistency to resolve in QA; no engine or test source was modified in this Gate 0 run.
+- PR #37 still has four unresolved P2 review findings recorded on the PR: reserve maximum win-award headroom before accepting a round; drain more than 100 overdue rounds per sweep; show reconciliation-needed state in Member UI; and update the legacy FAQ copy. The PR is not acceptance-ready.
+- PR #38 remains draft, based on current main, and its latest observed CI run #470 failed; no subsequent passing run was found. No merge/deploy is claimed.
+- Package scripts include npm run check, npm test, and npm run db:local; no separate lint/typecheck script is declared. This run did not execute local npm commands because a local repository checkout is unavailable in the execution container; CI evidence above is used without claiming a local run.
+- D1 Time Travel bookmark availability is documented, but remote restore verification remains untested. Previous Worker v64 is listed as a rollback target, but no rollback drill was run.
+
+---
+
+## Current execution refresh — 2026-12-11
+
+- Main CI run #432 on `e11a6a5e5370b452828a695d638af722f05c9adf` completed successfully: 370/370 tests passed, then deployed existing Worker version 65. Current main head `1f05f2d08072441ac14f5890cfcab4c39efcd66b` is a documentation-only checkpoint.
+- Existing PR #32 run #426 passed 372/372 tests: source pack, dependency install, local D1 migrations, export/restore into isolated SQLite, and `npm run check && npm test` all passed. The restore assertion found 19 tables, 22 migrations, and zero foreign-key violations. Its production Worker deploy job was skipped.
+- PR #32 includes read-only production checks for 22 static assets (HTTP 200 + expected media types) and CORS preflight (no ACAO header), plus synthetic A/B ownership and Owner bootstrap runtime tests. This is evidence for legacy surfaces only, not Koin.
+- Current open Koin proposals remain divergent: PR #33/#34/#35/#37 latest runs failed. PR #38 latest run #457 failed: 382/387 tests passed, with three Admin manual-credit tests returning HTTP 500 and two deployment/static-asset tests failing to parse `wrangler.jsonc` (trailing comma at line 37). PR #32 is draft/mergeable; no PR was merged during this run.
+- Package scripts include `npm run check`, `npm test`, `npm run db:local`, and source packaging. No dedicated lint/typecheck script is defined. Production rollback target is previous Worker version 64; no rollback was executed. D1 Time Travel bookmark is available; production restore was not run.
+- Browser Rendering recheck returned HTTP 200 for `/`; subsequent requests were rate-limited (429). Existing route smoke and screenshot artifacts are retained; the complete v65 route/screenshot refresh remains partial.
+- No production Worker deployment, D1 mutation/migration, user provisioning, balance/ledger/round/settlement change, or secret write occurred.
+
+
+---
+
+# QA and Release Baseline
+
+## Source scripts
+
+From current `package.json`:
+- `npm run source:pack`
+- `npm run check`: Node syntax check of `src/index.js` and `src/ui.js`.
+- `npm test`: `node --test tests/*.test.mjs`.
+- `npm run deploy`: `wrangler deploy`.
+- `npm run db:local` and `npm run db:remote`: migration apply commands.
+
+No separate lint, typecheck or production build command appears in `package.json`. The production artifact is packed from canonical source modules in CI before validation.
+
+## CI workflow
+
+`.github/workflows/deploy.yml`:
+1. Checkout.
+2. Setup Node.js 22.
+3. Pack source modules.
+4. Install dependencies.
+5. Run `npm run check && npm test`.
+6. Deployment job only runs for push/manual dispatch to `main`, after validation, and only deploys if a supported Cloudflare API token secret is present.
+7. PR events execute validation but do not meet the production deploy condition.
+
+Latest main run evidence at baseline:
+- Run #319, id `48618574693`.
+- Branch `main`, SHA `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`.
+- Conclusion `success`.
+- Run URL: https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48618574693
+
+## Existing test areas
+
+Current test directory includes:
+- Public/auth regression: `public-landing-regression.test.mjs`, `auth-runtime.test.mjs`, `auth-registration-regression.test.mjs`, `control-login-flow.test.mjs`.
+- Role/account controls: `role-isolation.test.mjs`, `owner-scope.test.mjs`, `admin-owner-controls.test.mjs`.
+- Member Koin UI: `member-koin-ui.test.mjs`, `user-navigation.test.mjs`, `user-pages-regression.test.mjs`, `stage1-visual-first.test.mjs`.
+- Legacy operations: deposit, Dipay callback, settlement, trade market, idempotency, notification and MOU workflow tests.
+- CSS hygiene: `css-cascade-dedup.test.mjs`, `css-empty-rule-hygiene.test.mjs`.
+
+Test names are coverage indicators only. Full assertion-to-requirement matrix and percentages are BELUM DIKETAHUI in this baseline.
+
+## Live smoke and visual QA
+
+- Production public URL browser smoke: BELUM DIKETAHUI (current browser open attempt returned internal inspection error).
+- Member/Admin/Owner authenticated screenshot matrix at 360, 390, 430 CSS px and desktop: BELUM DIKETAHUI.
+- Viewport/device pixel ratio/browser versions: BELUM DIKETAHUI.
+- Current run did not execute local npm tests; latest main CI run #319 is successful. Do not reinterpret CI success as visual QA.
+- No screenshot evidence or SHA-256 of actual production captures is available.
+
+## Backup/restore and rollback
+
+- 22 D1 migrations are applied.
+- D1 backup/restore capability, last backup timestamp, retention and tested restore drill: BELUM DIKETAHUI.
+- Cloudflare Worker active version and deployment ID are recorded in GATE0_BASELINE.md. Previous-version rollback action is not tested in this audit; operational rollback drill is BELUM DIKETAHUI.
+- Do not run a restore/rollback as part of Gate 0 unless a verified incident procedure requires it and owner approves.
+
+## Secret names
+
+Source references include `BINER_BOOTSTRAP_KEY`, Google OAuth configuration names, Dipay provider configuration names and deployment token alternatives in GitHub Actions. Presence/status of each secret should be inspected as a name-only configuration check. Secret values must never be fetched or written into reports. Owner bootstrap key status remains BELUM DIKETAHUI.
+
+## Current release and execution refresh — 2026-12-11T03:32:41.735+07:00
+
+- GitHub Actions latest main run rechecked: Biner CI run #319, ID 48618574693, commit db34a2608b48de7ac52a9d8d8c442a1dfd12feb1, conclusion success; https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48618574693.
+- Main still points to the same SHA as the successful run. The currently active Cloudflare Worker remains version 921bb7a3-0e26-43e5-8f6b-85911d1364c7 at 100% traffic; this audit did not deploy.
+- No local npm run check or npm test was executed in this run because a checked-out project working tree and installed Node dependencies were not available in the execution workspace. The CI success is evidence for the main commit, not a fresh local test run or live visual QA.
+- Live HTTP smoke remains blocked by runtime DNS resolution; all route status/screenshot evidence remains BELUM DIKETAHUI. D1 restore drill and Worker rollback drill remain BELUM DIKETAHUI.
+- Current Worker secret names were inspected without values and are recorded in AUTH_ISOLATION_AUDIT.md.
+
+## Workflow branch-scope verification — 2026-12-11
+
+The current `.github/workflows/deploy.yml` on main was inspected.
+- Validation job runs for pushes to main and pull requests targeting main. It performs `npm run source:pack`, dependency installation, `npm run check`, and `npm test`.
+- Production deployment job runs only when the event is push or workflow_dispatch AND `github.ref == refs/heads/main`. It deploys the existing Worker `biner` when a supported Cloudflare token variable is present.
+- Therefore, direct commits to `audit/gate0-v11` do not satisfy the production deployment job condition. A future pull request can run validation, but production deploy remains scoped to main push/dispatch.
+- Latest existing main run #319 (commit `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`) completed both validation and existing Worker deployment successfully. Validation steps include source pack, install, `npm run check && npm test`; all succeeded. This is CI evidence for main, not evidence of public page browser smoke or D1 restore/Worker rollback drills.
+- Package scripts do not define a separate `build`, `lint`, or `typecheck` command. `check` is Node syntax validation of `src/index.js` and `src/ui.js`; tests are `node --test tests/*.test.mjs`.
+- No audit branch commit was merged into main or deployed in this run.
+
+
+## Verified CI job and backup API capability — 2026-12-11T04:23:36+07:00
+
+GitHub Actions run #319 (`48618574693`) was re-read for main SHA `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`:
+
+- Validation job: `success`; the workflow step `npm run check && npm test` completed successfully.
+- Test log summary: **370 tests, 370 pass, 0 fail**.
+- Existing Worker deployment job: `success`; Cloudflare architecture still reports active version `921bb7a3-0e26-43e5-8f6b-85911d1364c7` at 100% traffic.
+- This is CI evidence for the main commit, not a fresh test run on the audit branch or visual/member production smoke evidence.
+
+Cloudflare API specification exposes a D1 SQL export endpoint and a D1 time-travel restore endpoint. Their existence establishes API capability only. Scheduled backup configuration, retention, last successful backup, restore-point availability, operational permissions, and a tested restore drill remain **BELUM DIKETAHUI**. No export or restore endpoint was invoked. Worker rollback procedure and rollback drill also remain **BELUM DIKETAHUI**.
+
+
+## Test assertion scope review — 2026-12-11T04:24:20+07:00
+
+The successful 370-test main CI run includes the existing Member and role-related test files, but their inspected assertions are primarily source/UI assertions or single-user mock-D1 runtime tests:
+
+- `member-koin-ui.test.mjs` verifies the nine Member view functions, absence of legacy money/trading/sample-balance UI, local Arena preview with disabled round-start action, and UI-only controls.
+- `user-navigation.test.mjs` verifies exactly four primary tabs, secondary-page back navigation, and removal of legacy money destinations from the Member drawer.
+- `role-isolation.test.mjs` verifies cross-portal cookie rejection and unauthenticated rejection using a mock DB.
+- `user-runtime.test.mjs` exercises one synthetic User with mock D1; it does not perform A/B account substitution.
+- `owner-scope.test.mjs` and `admin-owner-controls.test.mjs` assert source markers/role UI and are not exhaustive live authorization tests.
+
+Therefore 370/370 passing is useful regression evidence for the current main source, but does not close authenticated A/B resource-ID tampering, every protected route's ownership matrix, or production browser QA. Per-artboard test coverage percentages remain BELUM DIKETAHUI.
+
+
+## Cross-account coverage correction and source assertions — 2026-12-11T05:23:22+07:00
+
+The existing 370/370 main CI result includes tests/notifications-runtime.test.mjs. That file does contain one authenticated-session-to-other-account resource-ID isolation test in a mock D1: User A cannot read/mark User B's notification, and mark-all does not change B's record. The earlier test coverage summary that implied no A/B resource test of any kind was too broad.
+
+Coverage status after full review of the relevant runtime suites:
+- Notifications: PARTIAL/PASS in mock runtime for list, single-ID mutation, foreign ID 404 and mark-all isolation.
+- Wallet/balance, transaction ledger, positions/rounds, profile, statistics, Koin history, and other per-resource ID tampering: no equivalent A/B matrix evidenced.
+- Wrong-role portal cookies and unauthenticated access are covered separately by role-isolation tests; these are not cross-account ownership tests.
+- No live production account test was performed.
+
+Nine read-only source assertions against current main passed (9/9), including confirmation of session-derived identity, Owner bootstrap route mismatch, same-origin-only API transport, absence of Koin endpoints and package script inventory. These are static assertions, not a Node test run.
+
+A fresh local clone/test run could not be started because the execution container could not resolve github.com. Latest main CI #319 remains the available suite evidence (370/370 passed); no new audit-branch test execution is claimed. Public browser smoke, screenshots, D1 restore drill and Worker rollback drill remain BELUM DIKETAHUI.
+
+
+## QA refresh — 2026-12-11T06:24:41+07:00
+
+- Latest main workflow remains Biner CI #319, run ID 48618574693, SHA db34a2608b48de7ac52a9d8d8c442a1dfd12feb1, completed success. Its recorded test summary is 370 passed, 0 failed.
+- Fourteen fresh static source assertions passed 14/14; these do not replace npm run check or npm test.
+- No fresh local npm command was executed because no checked-out working tree/dependency installation exists in this runtime. No local test pass is claimed.
+- No separate build/lint/typecheck script exists in package.json.
+- Production public HTTP/screenshots, authenticated A/B coverage beyond notifications, D1 restore drill, and Worker rollback drill remain BELUM DIKETAHUI.
+- No audit-branch commit was merged or deployed; CI #319 is evidence for main only.
+
+
+## Additional Gate 0 QA evidence — 2026-12-11T07:28:58+07:00
+
+Existing [PR #31](https://github.com/aryaandrayugabali01-hue/bin/pull/31) adds a CI-only local D1 migration validation step:
+- Workflow step: `npm run db:local`.
+- Package command: `wrangler d1 migrations apply biner-db --local`.
+- GitHub Actions run #343 (run ID `48679277242`) on commit `5639bd278ec093d806cb0e0142267f6e1bcf39da` completed successfully. Its validation job completed source pack, dependency install, local D1 migration application, `npm run check && npm test`; the production deployment job was skipped because this was a pull request.
+- This demonstrates the existing 22-migration chain can apply to a fresh isolated local D1 in CI. It does not exercise production D1, prove restore capability, or validate any future Koin migration.
+- PR #31 remains open and unmerged. No production deployment resulted from this CI run.
+
+The same PR adds public route baseline tests and capture metadata. The capture README lists six production screenshots (home at 360/390/430 and desktop 1440; privacy and terms at 390) plus three unauthenticated login-entry screenshots at 390. Git blob IDs are recorded; byte-level SHA-256 values remain BELUM DIKETAHUI. The route smoke tests run against in-process Worker fixtures, not the live production hostname.
+
+A synthetic A/B account ownership test was added to the PR branch in commit `f816407d5aa7e409ada6da66404fb8c9f8d0a765`. GitHub Actions check run `149636512875` was in progress at this refresh; no pass/fail claim is made for that commit yet.
+
+The latest main CI remains run #319 on `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`, successful with 370/370 tests. Main CI has not yet incorporated the PR #31 workflow or new A/B test. Public live HTTP, image SHA-256, complete account A/B coverage, D1 restore, and Worker rollback remain open.
+
+
+## A/B test run correction — 2026-12-11T07:28:58+07:00
+
+- PR #31 CI run #344 (run ID `48682445081`) completed with 383 passed / 1 failed out of 384.
+- Local D1 migration step passed before the regression suite.
+- The only failure was in the newly added test expectation for `/api/transactions`: this endpoint merges position-derived rows with ledger rows. The actual same-user output included both `position-a` and `ledger-a`; this was a fixture assertion mismatch, not a demonstrated cross-account leak.
+- The wallet, positions, profile and MOU A/B tests passed in that run.
+- The assertion was fixed in commit `e75a44d44501e1c1415d052e1bdb2ad1562039c3`. A subsequent CI run for that exact commit is not yet visible, so the corrected suite remains pending.
+- The run #344 production deploy job was skipped. No Worker/D1 production change occurred.
+
+
+## Corrected A/B suite — PASS, 2026-12-11T07:35:11+07:00
+
+The corrected PR #31 head `613ca5366a4eaa36de8d3dd0fd38f68816775f80` completed GitHub Actions run #346 successfully:
+- Validation job `149637537567`: SUCCESS.
+- `npm run db:local`: SUCCESS against isolated local D1.
+- `npm run check && npm test`: SUCCESS; 384 tests passed, 0 failed.
+- Production deploy job `149637798286`: SKIPPED (pull request).
+- No production Worker or D1 change.
+
+The previous #344 assertion-only failure was corrected; #346 is the authoritative passing result for the current QA PR head at this time. This does not replace production live HTTP, screenshot SHA-256, D1 restore, or Worker rollback evidence.
+
+
+## Final CI confirmation and branch integrity — 2026-12-11T07:36:50+07:00
+
+- PR #31 current QA head: `87b72218a2654d74e298b1b9e8b5fb5b3573c6c5`.
+- GitHub Actions run #347: SUCCESS; validation job `149638498937`; `npm run db:local` passed on isolated local D1; `npm run check && npm test` passed 384/384; production deployment job `149638798625` was SKIPPED.
+- The technical design document was explicitly downgraded to a draft proposal and now marks unit scale, provisioning grant, outcome timing, stale PROCESSING threshold, Cron cadence, schema names, API names and Owner grants as unapproved/unknown until reconciled with the authoritative ZIP.
+- Audit branch head: `c04e15fe0b176d9494287ad5032c03d9eceb631d`. A tree comparison against current `main` confirms the audit branch changes only the 12 `docs/gate0/*.md` deliverables; no source, tests, workflow, public/auth or application assets are changed on that branch.
+- Current `main` remains `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`. Production Worker deployment/version/traffic and D1 were not changed.
+- Gate 0 remains **NO-GO**. Passing QA fixtures and local migration validation do not create missing production Koin schema/API/outcome, do not prove live public HTTP/SHA-256, and do not replace backup/restore or rollback drills.
+
+
+## Screenshot hash completion — 2026-12-11T07:36:50+07:00
+
+Cryptographic SHA-256 has been calculated for all six public captures and all three unauthenticated login-entry captures stored in PR #31. Exact file sizes match the capture README; the values are recorded in `PUBLIC_BASELINE.md`. This closes the screenshot-file SHA-256 requirement for those nine images. It does not close live external HTTP response capture, desktop legal-page screenshots, or full public route/asset coverage.
+
+
+## D1 Time Travel and Worker rollback inventory — 2026-12-11T07:39:18+07:00
+
+**D1**
+- Production database metadata: `version=production`, created `2026-12-08T16:39:40.339Z`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Read-only Time Travel bookmark lookup succeeded for the current state: `00000170-00000000-0000513e-719c9a54a3fd0f115d5ac66e4a76cfef`.
+- Read-only historical bookmark lookup succeeded for `2026-12-10T23:00:00Z`: `00000130-00000006-0000513d-c03baa30539221e9744a635fab929e61`.
+- Historical lookups before database creation returned Cloudflare API error 7500; this does not establish retention duration. Database creation date is 8 December, so older timestamps precede the database.
+- Cloudflare's official D1 Time Travel documentation states Time Travel is always on, with a retention window of 7 days on Workers Free and 30 days on Workers Paid. The account plan/actual configured retention was not established here. See [Time Travel and backups](https://developers.cloudflare.com/d1/reference/time-travel/) and [Get D1 database bookmark API](https://developers.cloudflare.com/api/d1/time-travel/methods/get-bookmark/).
+- The restore API is documented and available, but restore is destructive. No production restore or export was run. A restore drill remains **NOT TESTED**. See [Restore D1 Database API](https://developers.cloudflare.com/api/d1/time-travel/methods/restore/).
+
+**Worker**
+- Cloudflare reports 64 existing versions for Worker `biner`; current version 64 is 100% deployed.
+- Previous deployment record exists for version 63 (deployment `e40de573-1cc8-4da0-931d-8e71c96ea512`).
+- This establishes version history and a previous deployment candidate, not a proven rollback procedure. No production rollback was executed; rollback drill remains **NOT TESTED**.
+
+## Final Gate 0 CI and additional public transport probe — 2026-12-11T08:31:36+07:00
+
+- PR #31 remains OPEN / UNMERGED; current QA head is `f01c7bf2e6a7cfff0c2a8165ad7e0d99eb25f4e4`.
+- Last completed CI run #347: SUCCESS on prior head `87b72218a2654d74e298b1b9e8b5fb5b3573c6c5`; validation job passed, `npm run db:local` passed on isolated D1, `npm run check && npm test` passed 384/384, production deploy job SKIPPED.
+- The current PR workflow adds a separate read-only `public-http-smoke` job for approved public/auth GET routes. It records status/redirect/content-type/remote-IP data as an artifact. A new run for the current head had not yet appeared at report time; outcome is PENDING / BELUM DIKETAHUI.
+- The job does not call POST/PUT/PATCH/DELETE routes and does not write application data. The existing deploy job condition still requires push or workflow_dispatch on `refs/heads/main`; a pull_request run does not deploy Worker.
+- The local audit runtime still cannot resolve the custom domain or workers.dev hostname. No local HTTP result is claimed.
+- D1 Time Travel bookmark capability and prior Worker version inventory remain documented; restore and rollback drills are still NOT TESTED.
+
+## Public HTTP probe CI result — 2026-12-11T08:34:53+07:00
+
+PR #31 current head `f01c7bf2e6a7cfff0c2a8165ad7e0d99eb25f4e4` completed GitHub Actions run #348 successfully:
+- Run URL: https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48691295616
+- `public-http-smoke` job `149667075680`: SUCCESS.
+- `validate` job `149667075866`: SUCCESS; local D1 migrations passed; `npm run check && npm test` passed 384/384.
+- `deploy-production` job `149667291973`: SKIPPED.
+- Artifact `biner-public-http-smoke-48691295616`, ID `16477380422`, contains all 15 route results. Every route returned curl exit 0 and HTTP 200; favicon had one redirect to the WebP asset.
+- This is a GET-only production transport check. It does not exercise authenticated sessions or mutate application data.
+
+
+## Owner bootstrap fix CI result — 2026-12-11T09:31+07:00
+
+- PR #32 validation run #353 completed SUCCESS: https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48698684406
+- Validation job succeeded, including source packing and the `npm run check && npm test` step. The production Worker deploy job was SKIPPED.
+- This confirms the Owner bootstrap runtime regression suite passes on the PR branch. No test count is claimed here because the run summary exposed the job conclusion but not the test output line count.
+- PR #32 remains draft/open/unmerged. No code has reached `main` or production.
+- Production Owner/bootstrap binding names and secret configuration remain unverified; no secret values were read or changed. Gate 0 remains NO-GO.
+
+
+## PR #32 CI and atomic bootstrap validation — 2026-12-11 10:27 WIB
+
+- PR: [#32](https://github.com/aryaandrayugabali01-hue/bin/pull/32), branch `fix/gate0-owner-bootstrap-session`, latest head `b67e0e40551e8824e398fcb1c48760fd35c3dbc2`; draft/open, not merged.
+- CI run [#48706220882](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48706220882) failed at test #24, `owner bootstrap audit stores request context`, because the source assertion expected the previous helper call. The implementation now writes audit metadata within the D1 atomic batch; `tests/audit-context.test.mjs` was updated to assert the request-context serialization and atomic audit SQL.
+- Latest CI run [#48706344813](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48706344813) is in progress; no green result is claimed yet. Production deployment job is not eligible for this pull-request event and remains skipped.
+- A local in-memory SQLite harness validated the exact batch statement sequence for fresh bootstrap, recovery of a guard reserved for the same Member, conflict with another owner's guard, and atomic rollback when audit/session inserts fail. This is not a D1 local or production test.
+- Existing active Worker version and production D1 remain unchanged. No production secrets, users, sessions, roles, schema, balances or ledger were changed.
+
+## PR #32 successful CI verification — 2026-12-11T10:27+07:00
+
+- Latest PR head: `b67e0e40551e8824e398fcb1c48760fd35c3dbc2`.
+- [GitHub Actions run #48706344813](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48706344813): validate job **SUCCESS**; `npm run check` passed; `npm test` summary **377 passed, 0 failed**; duration approximately 2.05 seconds for the test suite.
+- Existing Worker production deploy job: **SKIPPED** (pull-request event). PR #32 remains draft/open and not merged. This is QA evidence for the candidate branch only; no production Worker/D1/secret/account state changed.
+
+## Latest CI and branch-scope recheck — 2026-12-11T11:29:29+07:00
+
+- PR #32 prior head b67e0e40551e8824e398fcb1c48760fd35c3dbc2: run #48706344813 SUCCESS; npm run check && npm test; 377/377 tests passed; Worker production deployment job SKIPPED.
+- PR #32 new head c81de4bcbf59665c87920cb4b18c1994b7263b39 adds tests/gate0-extended-ownership.test.mjs. No Actions run was visible immediately after commit creation; result remains PENDING, not PASS.
+- PR #31 current head 9f3606a67f6ce8c7af934a3b3450eefb63df47a0; run #48713495833 was IN_PROGRESS at this report. PR #31 remains open/unmerged.
+- PR #31 compare against main is 48 commits ahead / 0 behind. Its file set includes migrations/0023_koin_engine.sql, Koin provisioning source changes, src/ui.js changes, package/source-packing changes and QA artifacts. This is a functional Koin candidate branch, not an isolated Gate 0 audit branch. No migration was applied and no production deployment occurred. Keep PR #31 unmerged and non-production until Gate 0 GO.
+- Main package.json provides check, test, db:local, db:remote, deploy and source-pack scripts; there are no separate lint, build or typecheck scripts. Main CI workflow deploys only for push/workflow_dispatch on main; PR jobs skip production deployment.
+- Prior PR #31 run #348 completed the GET-only public HTTP smoke: all 15 probed routes returned HTTP 200, while the production deploy job was SKIPPED. That transport evidence does not prove API payload/auth semantics or full public route/asset/browser coverage.
+- D1 restore and Worker rollback drills remain NOT TESTED. Production restore/rollback operations were not attempted.
+
+
+## CI completion — 2026-12-11T11:31:07+07:00
+
+- PR #32 head c81de4bcbf59665c87920cb4b18c1994b7263b39: [run #48713513169](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48713513169) SUCCESS. npm run check and npm test passed **379/379**, 0 failures. Production Worker deployment job SKIPPED.
+- PR #32 compare against main is 7 commits ahead / 0 behind. Changed files are src/index.js, tests/audit-context.test.mjs, tests/owner-bootstrap-runtime.test.mjs and tests/gate0-extended-ownership.test.mjs only. This is an isolated Owner-bootstrap/auth regression candidate plus QA tests; it is not merged or deployed.
+- PR #31 current head is 81f0b2817b06e65c951cbd7496e6364c9459ef5f. Latest run #48713586013 failed validation: 378 tests, 369 passed, 9 failed. The local D1 migration step passed; public HTTP GET smoke job passed; production deployment job SKIPPED. Failures include missing compressed source snapshots, registration fake-D1 expectations, local setup documentation assertions, market-feed independence, User refresh assertions and missing legacy User API markers. This branch also contains the unmerged 0023 Koin migration and Koin source/UI/package changes, so it remains outside Gate 0 and must not be merged/deployed.
+
+
+## Recovery capability metadata — 2026-12-11T11:32:03+07:00
+
+Read-only Cloudflare D1 Time Travel bookmark requests succeeded:
+- Current D1 bookmark: 0000018c-00000000-0000513e-206bb04b24bb628efd2ad723d04d305a.
+- Nearest bookmark at/before 2026-12-10T23:00:00Z: 00000130-00000006-0000513d-c03baa30539221e9744a635fab929e61.
+
+Read-only Worker version inspection confirms previous version 63 (b8707b65-e8ee-405e-8ebd-bbd156706029, created 2026-12-10T18:30:08.132392Z) remains listed, with the same DB/Admin/Google binding names as active version 64. This establishes that a previous version and D1 Time Travel bookmarks are discoverable. It does NOT establish a verified restore or rollback procedure. The Time Travel restore endpoint is a POST operation and was not invoked; no production database restore, Worker rollback or traffic change was attempted. Operational restore/rollback drills remain NOT TESTED.
+
+
+## Local D1 migration and restore acceptance — 2026-12-11T11:36:13+07:00
+
+PR #32 current head 415d8ac7c6d5d0add993fdc19d2d942e67b1ec19 passed [run #48714344758](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48714344758):
+- npm run db:local applied all 22 existing migrations to the isolated Wrangler local D1 database; CLI listed migrations 0001 through 0022 and completed successfully.
+- npx wrangler d1 export biner-db --local exported the local database. The workflow restored the SQL dump into a separate in-memory SQLite database, asserted 19 required tables including d1_migrations, confirmed 22 migration rows and 0 foreign-key violations.
+- npm run check && npm test passed 384/384, 0 failed.
+- Production Worker deployment job was SKIPPED. The workflow used --local for migration/export and the restore target was in-memory SQLite; production D1 was not accessed for writes.
+
+This verifies the local export/restore path, not a Cloudflare production Time Travel restore. D1 current/historical bookmarks were separately read by GET only. The production restore POST remains untested.
+
+## Worker rollback procedure (documented, not executed)
+
+The previous Worker version 63 is b8707b65-e8ee-405e-8ebd-bbd156706029. A rollback command candidate is:
+
+    npx wrangler rollback b8707b65-e8ee-405e-8ebd-bbd156706029 --name biner
+
+Cloudflare documents that rollback creates a new deployment with the selected version at 100% traffic and does not roll back D1/storage state. Before any future release rollback, compare old Worker code against the current D1 schema/data and confirm static assets/API compatibility. All 22 production migrations, including 0022, were applied before version 63 was created, but data compatibility has not been tested. No rollback command was run. References: Cloudflare D1 export/import docs https://developers.cloudflare.com/d1/best-practices/import-export-data/ and Worker rollback docs https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/.
+
+
+## Final live-state verification — 2026-12-11T11:37:42+07:00
+
+After PR #32 run #48714344758 completed, a fresh read-only check confirmed:
+- Main SHA remains db34a2608b48de7ac52a9d8d8c442a1dfd12feb1.
+- Active Worker deployment remains 37de8b00-b381-4313-b99f-d1671c47bffd, version 64 921bb7a3-0e26-43e5-8f6b-85911d1364c7 at 100%.
+- Production D1 remains at 22 migrations, 4 users, 18 legacy wallet rows, 0 ledger rows and 0 owner_guard rows; rows_written=0, changes=0, changed_db=false, size_after=319488.
+- PR #32 is still draft/open/unmerged at 415d8ac7c6d5d0add993fdc19d2d942e67b1ec19. Its 10-commit diff against main touches only deploy workflow, Owner bootstrap backend source and tests; no public page, UI, migration or D1 production file.
+- PR #31 remains open/unmerged at 81f0b2817b06e65c951cbd7496e6364c9459ef5f and contains the pre-Gate-0 Koin implementation/migration candidate.
+
+No production Worker, D1 schema/data, users, sessions, wallets, ledger, rounds or settlements changed.
+
+
+## QA follow-up — 2026-12-11T05:36:04.707Z (2026-12-11 12:36:04 Asia/Jakarta)
+
+- Main SHA `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`, main CI run `48618574693`: SUCCESS.
+- PR #32 head `b24873b8e9f7fe01bd38d30684c1d49a8e33df07` includes `tests/gate0-member-owner-isolation.test.mjs`. Local Node syntax check passed. No GitHub Actions run was found for this new head at this timestamp; runtime test result remains BELUM DIKETAHUI. Previous run `48714344758` (384/384) belongs to prior head `415d8ac7c6d5d0add993fdc19d2d942e67b1ec19` only.
+- PR #34 runs `48712910123` / `48712910118` and PR #35 run `48716694429` concluded FAILURE. These branches include functional Koin changes and remain unmerged; no migration or production deploy occurred.
+
+
+## PR #32 Member ownership CI — 2026-12-11T05:37:01.795Z (2026-12-11 12:37:01 Asia/Jakarta)
+
+- Head: `b24873b8e9f7fe01bd38d30684c1d49a8e33df07`.
+- Run [#48721532940](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48721532940): overall SUCCESS; `validate` job SUCCESS; production Worker deployment SKIPPED.
+- Passed steps: canonical source pack, dependency install, isolated local D1 migration apply, local D1 export/isolated SQLite restore, `npm run check && npm test` step.
+- This run includes `tests/gate0-member-owner-isolation.test.mjs`; synthetic A/B ownership and wrong-owner resource-ID tests are CI-verified. Exact test count unavailable because the log download endpoint returned 404; no count is asserted.
+- PR #32 remains draft/open/unmerged. No production source, Worker, D1 or account data changed.
+
+
+## Production recovery capability recheck — 2026-12-11T05:41:32.150Z (2026-12-11 12:41:32 Asia/Jakarta)
+
+- D1 current Time Travel bookmark endpoint returned a bookmark successfully for `biner-db`; the documented restore operation accepts either a bookmark or timestamp. This proves a current bookmark and API capability exist, not that a restore has been exercised. No restore POST was issued.
+- Worker `biner` active deployment `37de8b00-b381-4313-b99f-d1671c47bffd` routes 100% traffic to version 64 `921bb7a3-0e26-43e5-8f6b-85911d1364c7`. Previous version 63 `b8707b65-e8ee-405e-8ebd-bbd156706029` exists and its metadata/bindings were read. Cloudflare deployment API supports a new 100% deployment pointing to an existing version. No rollback deployment was issued.
+- Existing GitHub workflow `.github/workflows/deploy.yml` validates push/PR; production deploy job runs only on push or workflow_dispatch to `main` and deploys existing Worker `biner`. PR validation job skips deployment. Secret names are referenced only; no secret values read.
+- D1 restore and Worker rollback are capability-evidenced but operational restore/rollback drills remain NOT TESTED. A safe QA restore rehearsal and rollback runbook review remain open before release.
+
+
+## Public baseline source/test coverage — 2026-12-11T05:44:04.000Z (2026-12-11 12:44:04 Asia/Jakarta)
+
+`tests/public-landing-regression.test.mjs` contains 13 source-level checks for public landing structure, dedicated artwork, live market ticker binding, login/register CTA routes, responsive scope, shared header/footer, legal no-store and Run Block/footer content. It is not a live HTTP smoke test. PR #32 CI run `48721532940` passed the regression test step. Current live Browser Rendering checks returned `/`, `/privacy`, `/terms`, `/admin`, `/owner` HTTP 200; synthetic `/mou/:uuid` 404 is expected with zero production MOU rows. Static asset and manifest/favicon HTTP status checks remain open.
+Recovery note: current `system_control.is_paused=0` by SELECT-only query. No production write.
+
+
+## Koin UI regression coverage — 2026-12-11T05:46:54.133Z (2026-12-11 12:46:54 Asia/Jakarta)
+
+`tests/member-koin-ui.test.mjs` has 10 source-level tests. They pass in PR #32 CI run `48721532940` and assert the nine Koin view functions, exact four-tab mapping, non-cash copy, absence of Rp/IDR/DATA CONTOH and API calls within Koin views, disabled local preview, profile disabled controls, responsive CSS breakpoints, notification filters and logout confirmation. They do not test the 14 derived states end-to-end, server API, market data, or Admin Winrate backend. States 14/15 active/16 result/17–19 details are not implemented; 20 is legacy account settings; 23 has no rendered Top Up control (inert). Admin Winrate 24–26 remain local prototype only.
+
+
+## Latest PR #32 ownership CI — 2026-12-11T05:48:56.627Z (2026-12-11 12:48:56 Asia/Jakarta)
+
+- Head `c371bce8a1eaa576608c4967524c94bc30dba14f`; run [#48723360803](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48723360803): SUCCESS.
+- `validate` job passed: source pack, dependency install, local D1 migration apply, local D1 export/isolated SQLite restore, `npm run check && npm test` regression step. Production deploy job SKIPPED.
+- The new query-tampering test verifies Member A cannot retrieve Member B wallet/notification/MOU/position records by supplying foreign `user_id`; previous resource-ID and profile-body tampering tests also pass in the same run.
+- Exact total test count was not available from log retrieval; no count claimed. PR #32 remains draft/open/unmerged.
+
+
+## Available npm validation scripts — 2026-12-11T05:51:18.681Z (2026-12-11 12:51:18 Asia/Jakarta)
+
+`package.json` current main exposes only `source:pack`, `source:restore`, `dev`, `deploy`, `db:local`, `db:remote`, `test` and `check`. There is no `build`, `lint` or `typecheck` script. CI #48723360803 passed `npm run check && npm test` after source packing and local D1 migration/export/restore. Production deploy job was SKIPPED. Do not claim build/lint/typecheck was run; those scripts do not exist in current package manifest.
+
+
+## Fresh QA and public smoke evidence — 2026-12-11T12:56:50+07:00 (Asia/Jakarta; run start)
+
+- PR #32 head `c371bce8a1eaa576608c4967524c94bc30dba14f`, CI [#48723360803](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48723360803): **388/388 tests passed**. Source packing, dependency installation, isolated local D1 migration, local D1 export/SQLite restore and `npm run check && npm test` passed. Production deploy job was SKIPPED. PR #32 remains draft/open/unmerged.
+- PR #31 head `81f0b2817b06e65c951cbd7496e6364c9459ef5f`, run #48713586013: separate read-only public HTTP smoke job passed and uploaded `biner-public-http-smoke-48713586013.zip`; 16 GET routes returned final HTTP 200. Its validation job failed with 369/378 tests passing and 9 failing, including compressed-source snapshot missing, registration expectation drift, local setup docs, refresh source-block expectations and User API path assertions. Production deployment was SKIPPED. Use only the GET artifact and screenshot files as baseline evidence; do not treat PR #31 as accepted code.
+- PRs #33, #34 and #35 are open/unmerged Koin implementation branches. Their Koin migration/backend/UI diffs are not active production evidence and are not merged to main.
+- Production Worker remains version 64 at 100%; D1 remains at 22 migrations. No production rollback/restore drill was performed. Local isolated restore passed; production restore/retention and Worker rollback rehearsal remain BELUM DIKETAHUI.
+- `package.json` on main exposes `source:pack`, `source:restore`, `dev`, `deploy`, `db:local`, `db:remote`, `test`, `check`; no separate `build`, `lint` or `typecheck` script exists.
+
+## Production static-asset probe — PR #32 — 2026-12-11T12:56:50+07:00 (Asia/Jakarta; run start)
+
+Added tests-only file `tests/gate0-public-assets-http.test.mjs` to PR #32 head `c2bf618aa51622722ba7128e2c3fd91876774e78`. GitHub Actions run [#48725845900](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48725845900) completed SUCCESS: **389/389 tests passed, 0 failed**. The new read-only test verified all 22 current main embedded asset paths returned HTTP 200, the expected `image/webp` or `image/svg+xml` content type, and a non-empty body. It runs only on GitHub Actions and sends GET requests only. Existing local D1 migration/export/isolated restore steps also passed; production deployment was skipped. PR #32 remains draft/open/unmerged.
+
+## MOU route browser probe and CI recovery — 2026-12-11T06:13:17Z (13:13:17 Asia/Jakarta)
+
+PR #32 head `458c726059095b523745279bcfef07dabcc4cd36` removes the Node-based MOU probe that received a Cloudflare 403 browser-check challenge. The subsequent GitHub Actions run [#48726702692](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48726702692) completed SUCCESS: **389/389 tests passed, 0 failed**; local D1 migration and isolated export/restore passed; production deployment was SKIPPED. The 22-asset production GET test remains in the branch and passed. The MOU negative path was verified separately using Cloudflare Browser Rendering, which reached the Worker and returned 404 `MOU_NOT_FOUND`.
+
+## CORS preflight QA result — 2026-12-11T06:20:35Z (13:20:35 Asia/Jakarta)
+
+PR #32 read-only CORS probe was executed in GitHub Actions run [#48727386207](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48727386207), attempt 2. Suite: **390/390 passed, 0 failed**; local D1 migration and isolated export/restore passed; production deploy skipped. The `OPTIONS /api/health` request returned 403 with no CORS allow headers (`cf-ray=a682625f8b6bf8be-IAD`). The probe logic was subsequently moved to dedicated `tests/gate0-api-cors-preflight.test.mjs` on PR #32 head `ff6ab132f5a6ee1d8a8bb9f326c7a08e0e72d08d`; the equivalent logic was executed in the successful run.
+
+## Latest PR #32 validation rerun — 2026-12-11T13:25:39.485+07:00
+
+PR #32 (`fix/gate0-owner-bootstrap-session`) remains draft/open/unmerged at head `ff6ab132f5a6ee1d8a8bb9f326c7a08e0e72d08d`. Its initially cancelled validation job was explicitly rerun. GitHub Actions run [#48727403292](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48727403292), attempt 2, completed SUCCESS:
+- Source packing and dependency installation passed.
+- Existing migrations applied to an isolated local D1 passed.
+- Local D1 export restored into isolated in-memory SQLite passed: 19 tables, 22 migrations, 0 foreign-key violations.
+- `npm run check && npm test) passed: **390 tests, 390 passed, 0 failed, 0 skipped**.
+- Production deployment job was SKIPPED because this is a pull-request event.
+
+This is CI evidence for the non-production Owner bootstrap/ownership/CORS/public-asset test branch, not a production release or proof of a production Owner account. PR #32 remains unmerged. Current main CI remains run #319 SUCCESS on `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`.
+
+The available scripts remain `source:pack`, `source:restore`, `dev`, `deploy`, `db:local`, `db:remote`, `test` and `check`; no separate `build`, `lint` or `typecheck` script exists. Production D1 restore and Worker rollback drills remain **BELUM DIKETAHUI / NOT TESTED**; the successful local isolated restore does not close those production recovery requirements.
+
+
+## Current PR/production identity and release-boundary refresh — 2026-12-11T13:56:17+07:00
+
+- Main remains `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`; production Worker remains v64 at 100% traffic; current D1 binding/UUID unchanged.
+- PR #32 remains draft/open/unmerged at `ff6ab132f5a6ee1d8a8bb9f326c7a08e0e72d08d`.
+- GitHub Actions [run #48727403292](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48727403292): source pack, dependency install, local migration apply, export/isolated SQLite restore, `npm run check` and `npm test` all succeeded; 390/390 tests passed; production deploy was SKIPPED.
+- Local restore result: 19 app/migration tables, 22 applied migration records, 0 foreign-key violations. This is not a production restore drill.
+- Existing previous Worker version 63 remains identifiable; rollback was not executed. D1 Time Travel API capability exists but restore/rollback operation was not run.
+- No separate `build`, `lint`, or `typecheck` scripts exist in current `package.json`; available project checks are `npm run check` and `npm test`.
+- No production changes or secret-value reads occurred.
+
+
+## Additional recovery capability evidence — 2026-12-11T14:05:34+07:00
+
+- D1 Time Travel bookmark GET on the existing production database returned `000001a4-00000000-0000513e-55a68af5939d463ab988dde8d21846a1`.
+- Cloudflare API exposes the Time Travel restore endpoint. No restore request was sent. No production data or configuration changed.
+- “Time Travel bookmark retrievable” is evidenced; “production restore/rollback successfully rehearsed” remains NOT VERIFIED. Local isolated SQLite restore is not equivalent to this acceptance criterion.
+- Worker v64 and previous v63 metadata are available for version identification; no rollback or traffic shift was performed.
+
+
+## CORS edge diagnostic status — 2026-12-11T14:08:40+07:00
+
+- Source confirms no explicit preflight handler and no Access-Control-Allow response headers; all responses receive security headers only.
+- Cloudflare Zone has Browser Check enabled, security level medium and challenge TTL 1800 seconds. No custom HTTP request firewall or response-header transform entrypoint is configured in the inspected zone ruleset phases. The sole inspected rate-limit rule is leaked-credential blocking.
+- The preflight response 403 is recorded, but Firewall Events data for the zone was unavailable to the connected analytics permission. The exact edge action is therefore NOT VERIFIED; Browser Check is a possible cause only.
+- Same-origin Member UI path is the current observed API consumer. No code fix or edge setting change is justified by present evidence; if a cross-origin client is required, allowed origins, methods, headers, credentials and CSRF protections must first be evidenced and regression-tested in QA.
+
+
+## Latest non-production regression and recovery evidence — 2026-12-11T14:25:56+07:00
+
+GitHub Actions run [#48735024635](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48735024635), PR #32 head `75a876b441066315fc9888851befc3e987bce461`:
+- Validation job: SUCCESS.
+- Source packing and dependency installation: SUCCESS.
+- Existing migrations applied to isolated local D1: SUCCESS.
+- Local D1 SQL export restored into isolated SQLite: SUCCESS; 19 tables, 22 migrations, 0 foreign-key violations.
+- `npm run check && npm test`: SUCCESS; exact test log summary 390 passed, 0 failed.
+- Existing production Worker deploy job: SKIPPED.
+
+The successful isolated export/restore proves the CI's local QA snapshot round-trip for the current legacy schema. It does not prove a production D1 restore drill, restore-point recovery under incident timing, or Worker traffic rollback. Cloudflare Time Travel bookmark/API capability was previously identified; no restore request or traffic shift has been executed.
+
+A fresh attempt to open `https://biner.my.id`, `/terms-of-service`, `/privacy-policy`, `/favicon.svg` and `/manifest.webmanifest` via the available web inspection path returned internal inspection errors. This is an inspection-path failure, not an HTTP status assertion. Persisted browser captures and prior route smoke evidence remain the reference; actual browser executable/build and historical same-route pixel comparison remain BELUM DIKETAHUI.
+
+No local npm test command was run in this execution environment because the repository working tree/dependencies are not mounted here. The PR CI log is the fresh test evidence for this run.
+
+
+## Current recovery identifiers — 2026-12-11T14:25:56+07:00
+
+- Read-only GET of the existing production D1 Time Travel bookmark succeeded. Current bookmark: `000001a8-00000000-0000513e-88b6f2236a21a3ecf33cc83f6f6f649c`. The Cloudflare API also exposes a restore endpoint, but no restore request was sent.
+- Cloudflare identifies active Worker v64 `921bb7a3-0e26-43e5-8f6b-85911d1364c7` and previous v63 `b8707b65-e8ee-405e-8ebd-bbd156706029`. GitHub main run #319 deploy log confirms the v64 ID was produced by deploying main SHA `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`.
+- Previous version and Time Travel bookmark are recovery prerequisites only. Worker rollback, traffic shift, production D1 restore and post-restore verification remain NOT TESTED. No production recovery operation was executed.
+
+
+## Current QA and browser-runtime evidence — 2026-12-11T15:32:13+07:00
+
+- Rechecked PR #32 via GitHub: open, draft, unmerged, mergeable; base `main` at `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`; head `fix/gate0-owner-bootstrap-session` at `75a876b441066315fc9888851befc3e987bce461`.
+- GitHub Actions run [#48735024635](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48735024635) for PR #32 is completed with conclusion SUCCESS. Its job log records local D1 migration success, isolated SQL export/SQLite restore (19 tables, 22 migrations, 0 FK violations), `npm run check`, and `npm test` with 390 passed and 0 failed. Production deployment was skipped.
+- Current main `package.json` exposes `npm run check` and `npm test`; no `build`, `lint`, or `typecheck` script is defined. The current execution environment has no mounted repository working tree, so no local npm command is claimed for this run.
+- A temporary Cloudflare Browser Rendering session returned actual browser build `Chrome/152.0.7977.64`, CDP 1.3 and V8 15.2.124.18; the session was closed. Five fresh screenshot captures were persisted on the audit branch as base64 text with decoded JPEG dimensions, byte lengths and SHA-256 in `PUBLIC_BASELINE.md`. Live Browser Rendering checks returned reachability evidence for twelve page/static routes; `/`, `/index.html`, `/privacy`, `/privacy-policy`, `/terms`, `/terms-of-service`, `/manifest.webmanifest`, `/admin/login`, `/owner/login`, `/admin`, and `/owner` return HTTP 200; `/favicon.svg` resolves to final HTTP 200 after the source-defined 301 redirect. Read-only CI probe #48713586013 returned 200 for `/api/health`, `/api/config`, and `/api/market`.
+- D1 Time Travel bookmark GET capability remains identified. The current bookmark was not used for restore. Worker v63 is still the identified previous version; no traffic shift or rollback was executed.
+- The CI local SQLite restore is a non-production test, not a production D1 restore drill. Production D1 restore and Worker rollback rehearsal remain NOT TESTED.
+
+**Safety:** no production Worker deployment, D1 restore, DDL/DML, migration, provisioning, balance/ledger/round/settlement/user/session mutation, or secret-value read occurred.
+
+
+## Koin candidate PR CI failure audit — 2026-12-11T15:37:07+07:00
+
+Three open PRs now identified; none is merged or deployed:
+
+| PR / run | Branch | Migration result | Source/test result |
+|---|---|---|---|
+| [#33](https://github.com/aryaandrayugabali01-hue/bin/pull/33) / [run 48701289831](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48701289831) | `codex/biner-koin-backend-winrate` | `0023_koin_core.sql` applied to local D1 | `npm run check` passed; 381/382 tests passed. One Admin navigation assertion failed at `tests/admin-navigation.test.mjs:21`. |
+| [#34](https://github.com/aryaandrayugabali01-hue/bin/pull/34) / [run 48712910123](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48712910123) | `feature/koin-engine-admin-winrate-v1.1` | D1-local migration step skipped | Syntax check failed at `src/index.js:917` with invalid regex flags; integration tests skipped. |
+| [#35](https://github.com/aryaandrayugabali01-hue/bin/pull/35) / [run 48740916100](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48740916100) | `feature/koin-engine-winrate-v1` | `0023_koin_engine_winrate.sql` applied to local D1 | `npm run check` passed; `npm test` 162 passed / 29 failed. Test imports fail because `src/ui.js:4287` evaluates `globalPolicy` before it is defined. |
+
+The three PRs all target the same main commit and use incompatible definitions for migration 0023. No PR is currently eligible for merge or deployment. The newest PR #35 is draft and still has 29 failing tests. The earlier PR #32 Owner-bootstrap repair remains open/draft with its separate 390/390 successful CI evidence; it does not resolve the Koin PR failures.
+
+No failing candidate CI run triggered production deployment. No production D1 migration or Worker version change occurred.
+
+## Latest QA evidence refresh — 2026-12-11T17:29:07+07:00
+
+- Main current head `1f05f2d08072441ac14f5890cfcab4c39efcd66b` is documentation-only. Worker v65 deployment was created at `2026-12-11T08:55:44.383269Z`; the deployment commit recorded in the prior verified workflow is `e11a6a5e5370b452828a695d638af722f05c9adf` (documentation-only). No deployment was run by this execution.
+- Existing production route smoke artifact from Actions run `48713586013`: 16 GET routes returned HTTP 200, one favicon redirect, all curl exit codes 0. Artifact SHA-256 `af3f3e01ee47365be41bb2c040942080d6c9a372000f98e6ea202b9b83ae22e`; extracted text SHA-256 `1e6a2d3a9cfffa1e9c004f56b9da7b3c083ad2d0937a430d27695413bb3276d4`. Capture predates v65, so it is not a fresh v65 smoke result.
+- PR #38 Actions run #470 / ID `48757417640`: source packing passed; dependencies installed; isolated local D1 migration including proposed `0023_koin_engine.sql` passed (26 commands); Koin provisioning and immutable-ledger assertion passed; `npm run check` passed because the chained test command executed; `npm test` failed 3 of 388 (385 pass). Failures are the three Koin UI assertions documented in `OUTCOME_ADMIN_AUDIT.md`. Production deploy job was skipped.
+- Current scripts remain `npm run check`, `npm test`, `npm run db:local`, `npm run db:remote`; no separate lint/typecheck script exists in `package.json`.
+- Worker rollback and production D1 restore drills remain unperformed. Existing local SQLite migration/export/restore evidence from earlier CI is not an operational production restore/rollback drill.
+
+
+## Run 5 CI and release evidence — 2026-12-11T18:23:30+07:00
+
+- Current main SHA: `1f05f2d08072441ac14f5890cfcab4c39efcd66b`.
+- Candidate PR #38 head: `b9575c768666fb94d149fe067396bb511c6ba9da`.
+- GitHub Actions run #470: [48757417640](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/48757417640), completed FAILURE. Validation job failed; production deploy job was SKIPPED.
+- In the candidate workflow, local D1 migrations through 0023 completed successfully; the zero-balance Member provisioning and immutable-ledger guard checks passed. `npm run check` completed sufficiently for the test runner to execute.
+- `npm test`: 388 total, 385 passed, 3 failed:
+  1. Test 117 incorrectly forbids Winrate text in Arena, although the final README requires Winrate disclosure there.
+  2. Test 118 expects obsolete disclosure wording; candidate UI shows effective rate/source but lacks the exact mandatory final disclosure string.
+  3. Test 122 expects the confirm action to remain disabled/UI-only, contradicting the final requirement that explicit confirmation sends one create request.
+- These failures are not a production regression because PR #38 is unmerged and its deploy job was skipped. The test suite must be reconciled with the authoritative ZIP before the candidate can be accepted; the missing exact disclosure remains a real UI acceptance defect.
+- Production remains at 22 migrations through 0022. No production migration was run.
+- Fresh public HTTP/screenshot revalidation could not be performed: web reader could not fetch the domain and container DNS could not resolve it. Existing screenshots remain historical evidence only.
+- Production Worker rollback and production D1 restore drills remain unperformed. Candidate local migration success is not a production restore/rollback drill.
+
+ 
+## Run 6 CI and release revalidation — 2026-12-11T19:29:18+07:00
+
+| PR / source | Latest inspected run | Result | Important evidence |
+|---|---:|---|---|
+| PR #32 Owner bootstrap head `75a876b441066315fc9888851befc3e987bce461` | #426 / `48735024635` | PASS | Local migrations and D1 export/restore succeeded; validation passed; 390/390 tests; production deploy skipped |
+| PR #37 Koin candidate head `14ac714698347ed6cc875a6ad20364c14a03cccf` | #431 / `48748978494` | FAIL | Local migration and restore steps passed; test suite 329/378, 49 failed; production deploy skipped |
+| PR #38 Koin candidate head `b9575c768666fb94d149fe067396bb511c6ba9da` | #470 / `48757417640` | FAIL | Local migrations through 0023 and Koin provisioning/immutable-ledger checks passed; 385/388 tests, 3 failed; production deploy skipped |
+
+### Failure classification
+
+- PR #37 run #431 includes legacy endpoint assertions expecting 200/201 while the candidate intentionally returns 410 for retired deposit/withdrawal/exchange/trading paths; additional Admin navigation and source-parity assertions fail. The candidate is not acceptance-ready even if the retirement intent matches the final non-cash product decision; its test contract must be reconciled to the final ZIP and all unrelated regressions resolved.
+- PR #38 run #470 fails tests 117, 118 and 122 in `tests/member-koin-ui.test.mjs`. Tests 117 and 122 encode obsolete expectations (no Winrate disclosure and disabled round confirmation) that conflict with the final README. Test 118 exposes a real acceptance defect: the exact mandatory Member disclosure string is missing from the candidate UI.
+- PR #32 passing CI is limited to its isolated branch and synthetic/local D1 tests. It does not prove live Owner credentials, production Owner provisioning, production restore, or deployment rollback.
+
+Current main SHA `1f05f2d08072441ac14f5890cfcab4c39efcd66b` is a documentation-only `[skip ci]` commit. The last inspected main deployment workflow run #432 (`48749169535`) for the preceding documentation checkpoint completed successfully; active Worker version 65 is independently confirmed through Cloudflare. No candidate PR deploy job ran.
+
+
+## Run 6 Time Travel and Worker rollback metadata — 2026-12-11T19:39:00+07:00
+
+- Read-only D1 Time Travel bookmark request succeeded. Current bookmark: `000001c5-00000000-0000513e-ee05e814e56ba23b0be89d80cfe398fb`. The restore endpoint can use a bookmark, but no restore was executed against production. The isolated CI export/restore result from PR #32 remains the only actual restore drill evidence.
+- Worker v64 (`921bb7a3-0e26-43e5-8f6b-85911d1364c7`) is present in version history; active v65 is `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5`. Both version records have identical script ETag `a7414c3cfc8f686765dab1b13c3720d3058d49d7ebd73688f9e5ef102274dca7` and identical bindings. This identifies a prior version candidate but does not prove a rollback drill or production rollback safety.
+- QA/release decision remains partial: isolated D1 restore passed in PR #32 CI; production restore and Worker rollback were not executed.
+
+
+## Run 7 QA, CI and public network recheck — 2026-12-11T20:29:46+07:00
+
+- Current-main latest push CI is run #432 (48749169535) on commit e11a6a5e5370b452828a695d638af722f05c9adf: success, 370/370. Current main head 1f05f2d08072441ac14f5890cfcab4c39efcd66b is documentation-only after that run; current source blobs match the tested source. No new test run exists for the docs-only head.
+- PR #32 CI #426 (48735024635): 390/390 success; draft/unmerged; deploy skipped.
+- PR #37 CI #431 (48748978494): 49/378 failed. Local 23-migration D1 apply and isolated export/restore steps passed; deploy skipped.
+- PR #38 CI #470 (48757417640): 3/388 failed. Local migration through 0023 and Koin provisioning/immutable-ledger checks passed; deploy skipped. Failures: legacy financial/sample content detected in Arena, missing exact mandatory disclosure wording, and a stale UI-only test expecting disabled confirmation.
+- Direct curl public refresh attempted eight URLs on custom domain and Worker preview hostname; all failed DNS resolution before HTTP (curl exit 6, status 000). No fresh v65 screenshot/HTTP success is claimed.
+- package.json scripts: npm run check checks src/index.js and src/ui.js syntax; npm test runs node --test tests/*.test.mjs. No build/lint/typecheck script is defined in the inspected package manifest.
+- D1 restore and Worker rollback have metadata/isolated-CI evidence only; no operational restore or rollback drill was executed. Production remains unchanged.
+
+
+
+## Run 8 — latest CI, live smoke and release-boundary refresh (2026-12-11)
+
+### GitHub validation
+- Main remains `1f05f2d08072441ac14f5890cfcab4c39efcd66b`; existing main CI #432 previously passed 370/370 and its production deployment is the active Worker v65 deployment. This run did not trigger a deployment.
+- PR #32 Owner bootstrap correction remains draft. Validation run #426 passed **390/390** tests; the existing Worker deploy job was skipped. It remains unmerged and its production Owner/bootstrap secret names are still absent.
+- PR #37 Koin candidate head `550114432a74ca1dc01688a7b6388dc017f1af1a`, CI run #473 failed: **329 passed / 49 failed of 378**. Local D1 migration and isolated export/restore steps passed; failures include Stage 1 Admin panel source assertions, legacy User API/UI parity, trade-rate-limit and navigation regression. Deployment job was skipped.
+- PR #38 Koin candidate head `b9575c768666fb94d149fe067396bb511c6ba9da`, CI run #470 failed **3 of 388**; deployment job was skipped. It remains draft.
+- PR #33–#35 and other open candidate branches still contain competing/unmerged Koin migration proposals. None is a production schema or active implementation.
+
+### Current scripts and tests
+- `npm run check` runs `node --check src/index.js && node --check src/ui.js`.
+- `npm test` runs `node --test tests/*.test.mjs`.
+- `package.json` has no separate lint, build or typecheck script. Local repository tests were not rerun in this connector-only pass; CI evidence above is attributed to the exact commit/run.
+
+### Live public smoke
+- Cloudflare Browser Rendering verified `/`, `/privacy`, `/terms`, `/api/health`, and `/api/market` with origin HTTP 200 on active Worker v65.
+- Three new 1440×1000/DPR1 JPEG captures (home, privacy, terms) with decoded-byte SHA-256 are stored under `docs/gate0/evidence/public/` on the audit branch.
+- The local execution container still cannot resolve the public hostname; Cloudflare Browser Rendering succeeds, so the local DNS limitation is not treated as site downtime.
+
+### Recovery and release
+- D1 Time Travel bookmarks and prior-version metadata remain available from earlier read-only inspection; no production restore was run.
+- Worker v64 is recorded as the prior deployment version; no rollback was executed.
+- Isolated operational D1 restore and Worker rollback drills remain open. Production migration, provisioning, Worker deployment and balance/ledger/round mutation remain prohibited while Gate 0 is NO-GO.
+
+
+
+### Run 8 continuation — current backup bookmark and auth-shell probes
+- Cloudflare D1 Time Travel bookmark GET returned `000001ce-00000000-0000513e-3f7d49425aec7a67bdff42b06f9a8b7c` for existing `biner-db`. No restore POST or production write was issued.
+- Browser Rendering live probes: `/index.html`, `/privacy-policy`, `/terms-of-service`, `/manifest.webmanifest`, `/admin/login`, `/owner/login` all HTTP 200. Admin login screenshot saved at 390×844 with SHA-256 in PUBLIC_BASELINE.md.
+- `/favicon.svg` and a new Owner-login screenshot attempt received Browser Rendering service HTTP 429 rate limit; these are not origin failures. `/admin`, `/owner`, positive MOU and 22 asset statuses remain open.
+- Worker v64 is the prior listed version; current v65 remains 100% traffic. Neither version was changed and no rollback drill was run.
+
+
+
+### Run 8 complete public route/asset smoke
+Cloudflare Browser Rendering / Playwright checked 38 source-derived URLs in one same-origin session: 37 HTTP 200 and one deliberate invalid MOU UUID 404 `MOU_NOT_FOUND`; all 22/22 static assets returned 200. The full route/content-type/bytes/SHA-256 evidence is committed in `docs/gate0/evidence/public/public-v65-smoke.json`. This is production read-only GET traffic only. No user/session data was accessed, and no production resource was changed.
+
+
+
+### Run 8 final browser evidence and visual-diff attempt
+- `evidence/public/public-v65-smoke.json` stores all 38 same-origin v65 GET results: 37 HTTP 200 and one deliberate invalid MOU UUID 404; all 22/22 static assets returned 200 with byte length and SHA-256.
+- Active-v65 Owner login screenshot is saved at `evidence/auth/owner-login-v65-390.jpeg`, 390×844/DPR1, 20,079 bytes, SHA-256 `6c55925e6708ddab11970807b0597017993e3b94eaaab98ca042eaa9d52378df`.
+- A pixel-diff experiment tried fetching the historical and active screenshots from raw GitHub inside Browser Rendering; cross-origin fetch failed (422). No quantitative visual comparison was produced. The visual-diff method is documented but the acceptance result remains open.
+
+
+
+### Run 8 — Gate 0 ownership/CORS test evidence from PR #32
+PR #32 `fix/gate0-owner-bootstrap-session` CI run #426 passed **390/390**. Relevant tests:
+- `gate0-member-owner-isolation.test.mjs`: synthetic A/B isolation for wallet, notification, MOU, positions and profile; direct foreign resource IDs rejected; client `userId` and foreign `user_id` query tampering ignored.
+- `gate0-extended-ownership.test.mjs`: A/B isolation for legacy deposit, withdrawal, exchange, ledger and positions; 28 wrong-role Admin/Owner route cases.
+- `gate0-api-cors-preflight.test.mjs`: production OPTIONS returned 403 with no ACAO/allow-methods/allow-headers.
+- `gate0-public-assets-http.test.mjs`: all 22 static assets and expected media types.
+
+The same CI logs confirm CORS result `status=403`, no allow headers, Ray `a682b5ac6d76ff1a-PDX`. These are test results on an unmerged draft branch; they are not production implementation. PR #32's Owner bootstrap code requires `BINER_BOOTSTRAP_KEY` (min 32 chars), absent from current production Worker settings. No secret was read or changed.
+
+
+
+### Run 8 — exact local D1 export/restore CI evidence
+PR #32 CI #426 job `149813242815` ran:
+
+```sh
+npx wrangler d1 export biner-db --local --output /tmp/biner-local-d1.sql
+```
+
+The CI script restored the exported SQL into an isolated in-memory SQLite database, verified the expected tables, counted 22 migrations, ran `PRAGMA foreign_key_check`, and reported: `Local D1 export restored in isolated SQLite: 19 tables, 22 migrations, 0 foreign-key violations`. It also passed the source/deployment snapshot byte-identity test. This is a local schema/export/restore drill, not a production-data backup restore. The existing production D1 Time Travel bookmark is available, but no remote restore was attempted.
+
+## Run 9 — fresh CI and release-path evidence (2026-12-11T22:30:32+07:00)
+
+- Main run #432 (workflow run ID `48749169535`) validated and deployed successfully for source commit `e11a6a5e5370b452828a695d638af722f05c9adf`. Its validation job and existing Worker deployment job both concluded success.
+- Current main is now `1f05f2d08072441ac14f5890cfcab4c39efcd66b`; a run lookup for that exact SHA returned no workflow run. It is a documentation checkpoint; deployed Worker version 65 still maps to the preceding source commit noted above.
+- PR #37 run #493 (`48809357075`) failed at `npm run check && npm test`: 329 tests, 328 pass, 1 fail. The failed runtime assertion is documented in OUTCOME_ADMIN_AUDIT.md. Local D1 migrations and export/restore into isolated SQLite completed successfully earlier in the same job.
+- PR #32 run #426 (`48735024635`) passed its validation suite (390/390 reported in the PR evidence) but remains draft and is based on an older main SHA.
+- Cloudflare Worker v65 is serving 100% traffic. Live Cron schedule list is empty; no scheduled settlement scan is configured in production.
+- D1 Time Travel/restore API capability is available, but no production restore was attempted. Prior isolated SQLite restore evidence remains the only restore verification. Worker rollback has not been exercised.
+- No production deploy, D1 migration, backup restore, secret mutation or rollback occurred in this run.
+
+## Run 9 supplemental CI interpretation (2026-12-11T22:31:20+07:00)
+
+- PR #37's only failed test is `tests/koin-runtime-sqlite.test.mjs:182`: it expects MENANG immediately from the create-round response. Source serialization deliberately returns `null` for terminal `outcome` while the round is ACTIVE and persists a separate `planned_outcome`. The test must be corrected to assert null before due time, then MENANG after successful settlement. This explains the 1/329 failure; it does not establish a recovery-engine defect.
+- PR #37 remains unaccepted because CI is red and the branch is based on an older main SHA. No changes were made to that functional candidate during Gate 0.
+- A current D1 Time Travel bookmark was observed via GET. Restore remains untested; bookmark availability is not restore verification.
+
+## Run 10 — CI, release and candidate review refresh
+
+- Current main remains 1f05f2d08072441ac14f5890cfcab4c39efcd66b, a documentation-only commit. The deployed source commit remains e11a6a5e5370b452828a695d638af722f05c9adf; main src/index.js and src/ui.js blobs exactly match that deployed commit.
+- Main CI/deployment run #432 previously completed successfully for e11a6a5e5370b452828a695d638af722f05c9adf; active Worker v65 remains 100% traffic.
+- PR #37 candidate CI #493 remains failed: 329 tests, 328 passed, 1 failed at tests/koin-runtime-sqlite.test.mjs:182. The assertion expects a terminal outcome before the round is due. Candidate review also has four unresolved P2 threads for due-round scan capacity, reconciliation visibility, obsolete FAQ copy, and maximum-win headroom; see OUTCOME_ADMIN_AUDIT.md.
+- PR #32 Owner bootstrap correction run #426 passed 390/390 in its recorded CI, but PR #32 remains draft, is based on db34a2608b48de7ac52a9d8d8c442a1dfd12feb1 rather than current main, and its production-required Owner secrets are absent. Passing isolated tests does not establish production Owner readiness.
+- Current D1 Time Travel bookmark is readable, but remote/isolated restore remains untested. The prior local export/restore-to-SQLite CI assertion is not a remote restore drill. Worker v64 is listed as a previous version; no rollback drill was run.
+- Local npm run check / npm test were not run in this execution because the runtime cannot resolve github.com for a read-only clone. GitHub connector source/CI evidence was used instead. No test result is inferred from the failed clone attempt.
+- No production deployment, migration, D1 write, restore, Worker rollback, secret mutation, user provisioning, or balance/ledger/round/settlement change occurred.
+
+## Run 10B — Owner bootstrap regression test evidence
+
+- Confirmed main source defect: all /api/owner/* routes, including /api/owner/bootstrap, are routed through biner_owner_session before the handler checks for an authenticated Member.
+- Existing PR #32 branch fix routes only the bootstrap endpoint through the Member cookie, then returns a separate Owner session cookie after atomic role/guard/audit/session creation.
+- Synthetic regression file tests/owner-bootstrap-runtime.test.mjs contains cases for Member-session promotion, same-member guard recovery, batch rollback on audit/session failure, invalid key, wrong cookie, Admin-role rejection, existing Owner guard, and dedicated Owner credential configuration.
+- GitHub Actions run #426 for PR #32 completed success; recorded suite result 390/390. This is isolated test evidence only.
+- PR #32 remains draft and two commits behind current main; live production Owner secrets are absent. No merge/deployment/provisioning occurred. Local npm commands were not run because github.com DNS resolution is unavailable in this runtime.
+
+
+## Run 12 — current-main Owner candidate and public MOU QA
+
+- Draft PR #40, current-main base, run #494 (48848098102) completed validation success. npm run check && npm test: 390 tests, 390 passed, 0 failed. The local D1 export/restore step restored 19 tables and 22 migrations into isolated SQLite with 0 foreign-key violations. Production deploy job was skipped.
+- PR #40 then added tests/gate0-mou-public-signing.test.mjs with synthetic D1 coverage for successful public capability-link signing, single-use behavior after SIGNED, and invalid-signature no-write behavior. New head c8ef8826cbdbabc9e05bddbb6815596c157b6bf9; CI run #495 (48848508488) was in progress at capture. This test uses synthetic data and does not access or mutate production MOU records.
+- PR #37 run #493 remains failed: 328/329 tests, with the only failing assertion expecting a terminal MENANG outcome before due_at; four P2 review threads remain unresolved (settlement scan cap, reconciliation visibility, obsolete Help FAQ, maximum-win balance headroom).
+- PR #38 run #470 remains failed: three UI regression tests still encode visual-only/disabled behavior that conflicts with the final active-round contract. Source inspection also found the required exact non-cash disclosure missing, a separate stage-picker modal path, and obsolete Help FAQ copy in the unmerged candidate.
+- The PR #40 local SQLite restore proves local schema export/restore only; remote D1 restore and Worker rollback drills remain unverified. No production deploy, D1 write, restore, rollback, secret mutation, user provisioning or balance/ledger/round/settlement change occurred.
+
+
+### Run 12 continuation — PR #40 CI #495 complete
+
+- Updated PR #40 head c8ef8826cbdbabc9e05bddbb6815596c157b6bf9 passed GitHub Actions run #495 (48848508488): npm run check and npm test succeeded, 393 tests, 393 passed, 0 failed.
+- The two new public MOU tests passed: positive capability-link signing with audit persistence and single-use behavior after SIGNED. The invalid-signature no-write test is also in the suite and passed.
+- Local D1 export restored to isolated SQLite: 19 tables, 22 migrations, 0 foreign-key violations. Deploy-existing-Worker job was skipped. PR #40 remains draft/unmerged; this is not production Owner readiness.
+- No production Worker, D1, MOU record, account, secret, public/auth page or user data was changed.
+
+## Run 13 — CI and recovery capability refresh (2026-12-12T02:26:50+07:00)
+
+- PR #40 head `c8ef8826cbdbabc9e05bddbb6815596c157b6bf9`, base current main `1f05f2d08072441ac14f5890cfcab4c39efcd66b`, remains draft/open/unmerged. GitHub Actions run #495 (`48848508488`) completed successfully: validation job passed; local D1 migration, export/restore into isolated SQLite and regression suite passed (393/393); Worker deployment job was **skipped**.
+- Cloudflare lists Worker version 65 at 100% traffic and prior version 64 as an available historical version. This establishes a prior version record, not a rehearsed rollback.
+- D1 Time Travel returned a current bookmark. This establishes bookmark availability only; no restore drill was performed against production or a remote QA database. Local SQLite restore evidence does not substitute for a Cloudflare D1 restore drill.
+- No production Worker deployment, D1 restore, rollback, migration, or data mutation was performed.
+
+## Run 14 — Admin target-role QA and CI (2026-12-12T04:29:12+07:00)
+
+- PR #40 current-main QA branch head: `daddc68a97825d872f3eed6a74a0cb451fd888f6`; GitHub Actions run #534 (`48879634418`) completed successfully.
+- Validation executed `npm run check && npm test`: 396 tests, 396 passed, 0 failed. The new SQLite-backed target-role regression covers Admin/Owner rejection, Member success, and role-change race protection. The legacy idempotency batch-failure test also passes with the updated synthetic target lookup.
+- CI applied all 22 existing migrations to isolated local D1, exported the local D1 database, restored it into isolated SQLite, and verified 19 application/migration tables, 22 migrations and 0 foreign-key violations.
+- Existing Worker production deployment job was skipped because the candidate is not on `main`. PR #40 remains draft/open/unmerged. This CI result is not production acceptance.
+- Initial CI #531 on the first test harness revision failed 4 tests because the synthetic SQLite schema omitted `system_control` and the legacy idempotency fixture did not recognize the new target lookup. Both test harness defects were corrected; final CI #534 is green.
+- Remote/isolated Cloudflare D1 restore and Worker rollback drills remain unverified. No production Worker deployment, D1 restore, migration, secret mutation, account provisioning or balance/ledger/round/settlement change occurred.
+
+## Run 15 — PR #40 current-main CI and local D1 recovery checks (2026-12-12T04:39:32+07:00)
+
+- PR #40 head `daddc68a97825d872f3eed6a74a0cb451fd888f6`, base current main `1f05f2d08072441ac14f5890cfcab4c39efcd66b`, remains draft/open/unmerged.
+- GitHub Actions run #534 (`48879634418`), validation job `150317484853`: source packing, dependency install, existing migrations applied to isolated local D1, local D1 export, restore into isolated SQLite, and `npm run check && npm test) all completed successfully. Test summary: 396 tests, 396 passed, 0 failed, 0 skipped. The new Admin target-role and role-change-race regressions are included.
+- The existing Worker deployment job completed as `skipped`; no production deployment was performed.
+- Local restore evidence: 19 application/migration tables, 22 migrations, 0 foreign-key violations. This is local D1→isolated SQLite verification only; it does not prove Cloudflare remote D1 restore.
+- Cloudflare production metadata: Worker v65 at 100%; D1 current bookmark/rollback capability is not a restore drill. Remote D1 restore and Worker rollback rehearsal remain unverified.
+- Production read-only D1 snapshot reconfirmed 22 migrations, 19 application/migration tables, 1 Admin, 3 Members, 0 Owner guard rows, 18 wallets, 0 ledger rows, 0 positions/deposits/withdrawals/exchanges/notifications. All SQL metadata: `rows_written=0`, `changed_db=false`.
+- No production deploy, migration, D1 restore, rollback, secret mutation, account provisioning, balance/ledger/round/settlement change occurred.
+
+## Run 17 — current-main workflow versus candidate QA pipeline (2026-12-12T06:25:15+07:00)
+
+- Current main package.json exposes source:pack, dev, deploy, db:local, db:remote, test and check. npm run check is Node syntax checking for src/index.js and src/ui.js; npm test runs node --test tests/*.test.mjs. No build, lint or typecheck script is defined.
+- Current main .github/workflows/deploy.yml performs source packing, dependency installation, then npm run check && npm test. It deploys the existing Worker only for a push/workflow_dispatch on main. The current-main workflow does not apply local D1 migrations or perform an export/restore check.
+- PR #40 candidate workflow adds a local-only migration step (npm run db:local), exports the local biner-db to SQL, restores that export into isolated in-memory SQLite, checks the expected legacy tables, confirms 22 migration records and runs PRAGMA foreign_key_check. It does not target production D1.
+- Candidate head daddc68a97825d872f3eed6a74a0cb451fd888f6, PR #40, remains draft/open/unmerged. GitHub Actions run #534 / 48879634418 completed successfully: 396 tests, 396 passed, 0 failed, 0 skipped. The Worker deployment job was skipped by the main-only release condition.
+- Local restore evidence is 19 application/migration tables, 22 migration rows and 0 foreign-key violations. It does not prove remote Cloudflare D1 restore or a production recovery drill.
+- Worker version 65 is still at 100% traffic. The prior D1 Time Travel bookmark is evidence of bookmark availability only; no restore was invoked. Worker rollback and remote D1 restore drills remain BELUM DIKETAHUI.
+- No production deployment, D1 migration, restore, secret mutation, user provisioning or application data change occurred in this run.
+
+## Run 18 — candidate CI and local D1 recovery verification — 2026-12-12T07:25:01+07:00
+
+- PR #40 candidate head `daddc68a97825d872f3eed6a74a0cb451fd888f6`, base `main` at `1f05f2d08072441ac14f5890cfcab4c39efcd66b), remains draft/open/unmerged.
+- GitHub Actions run #534 (ID `48879634418`), validation job `150317484853`, completed successfully. Steps passed: source pack, dependency install, apply existing migrations to isolated local D1, export local D1, restore export into isolated SQLite, `npm run check`, and `npm test`. Test summary: 396 tests, 396 passed, 0 failed, 0 skipped.
+- Local restore assertion: 19 tables including migration metadata, 22 migration records, and 0 foreign-key violations. This verifies the local migration/export/restore path only; it does not verify Cloudflare remote D1 restore or production restore permissions.
+- Existing Worker production deploy job `150317812113` completed as SKIPPED for the PR event. No Worker deployment was performed.
+- Current `package.json` declares `source:pack`, `check`, `test`, `db:local`, `db:remote`, `dev`, and `deploy`. `check` is Node syntax checking for `src/index.js` and `src/ui.js`; `test` runs `node --test tests/*.test.mjs`. No separate build, lint, or typecheck script is declared.
+- Cloudflare confirms the current Worker version/traffic and prior version metadata, but no Worker rollback drill was executed. D1 Time Travel/export API capability and the successful local SQLite restore do not prove a remote D1 restore drill. Remote D1 restore and production rollback remain BELUM DIKETAHUI.
+- Production public/auth/member runtime smoke and authenticated responsive screenshot matrix remain incomplete. No production deployment, D1 write/migration/restore, secret mutation, provisioning, balance/ledger/round/settlement mutation occurred.
+
+
+## Run 19 — latest candidate CI refresh (2026-12-12T08:36:00+07:00)
+
+- PR #38 head `4d60d47d54d06a8f202a4bce45d70c82533bcdd0`: Actions run #544 (`48880864972`) validation completed successfully; `npm run check && npm test` passed 405/405. Local D1 migration and Koin verification steps passed. The existing Worker deployment job was skipped. PR remains draft/unmerged.
+- PR #40 head `daddc68a97825d872f3eed6a74a0cb451fd888f6`: Actions run #534 (`48879634418`) passed 396/396; existing migrations applied to isolated local D1; local D1 export restored into isolated SQLite; deployment job skipped. PR remains draft/unmerged.
+- These are candidate CI results, not main-branch or production acceptance. No local checkout/test command was run in this automation workspace. No production deployment, migration, D1 restore, rollback, provisioning or secret mutation was executed.
+- Cloudflare confirms current Worker v65 at 100% traffic and the existing `DB` binding to `biner-db`. Remote D1 restore and production Worker rollback remain **BELUM DIKETAHUI**; local SQLite restore is not a substitute.
+
+
+## Run 20 — latest candidate CI, local restore and deployment-boundary evidence — 2026-12-12T09:30:22+07:00
+
+- PR #40 head `daddc68a97825d872f3eed6a74a0cb451fd888f6`, Actions run #534 / `48879634418`: validation job SUCCESS, `npm run check && npm test` = 396 passed / 0 failed. Candidate-only local D1 export restored into isolated SQLite: 19 tables, 22 migrations, 0 FK violations. Production deployment job SKIPPED. Log also records the read-only `OPTIONS /api/health` probe: 403; Access-Control-Allow-Origin/Methods/Headers all null.
+- PR #38 head `4d60d47d54d06a8f202a4bce45d70c82533bcdd0`, Actions run #544 / `48880864972`: validation job SUCCESS, `npm run check && npm test` = 405 passed / 0 failed; local migration/Koin state-machine checks passed. Production deployment job SKIPPED. These green tests do not override the source/specification conflicts recorded in OUTCOME_ADMIN_AUDIT.md.
+- Current-main `package.json` blob `1ea736de9b20ea4923714895b04354ccdd27557a`: scripts include `npm run check` (node syntax check for `src/index.js` and `src/ui.js`) and `npm test` (`node --test tests/*.test.mjs`); no dedicated build/lint/typecheck script. Current-main workflow `.github/workflows/deploy.yml` blob `396d8d33421a8c761d3e393ef58e08acd7ce5dc1` runs validation on PR, but deploys only for push/workflow_dispatch on `refs/heads/main`.
+- No local full repository checkout exists in this run workspace, so current-main npm commands were not executed locally. Candidate CI results are the available code/test evidence; do not represent them as a fresh main-branch run.
+- Remote D1 restore and Worker rollback drills remain unperformed. Candidate local SQLite export/restore does not prove remote production recovery. No deployment, migration, secret change, D1 write, provisioning or production restore occurred.
+
+
+## Run 20 supplemental — idempotency crash-window QA — 2026-12-12T09:34:10+07:00
+
+- Executed `/mnt/data/biner_run11/reproduce_idempotency.py` against isolated in-memory SQLite using the production table definition retrieved read-only from D1.
+- Assertions passed: abrupt interruption after ticket insert produces `409 IDEMPOTENCY_IN_PROGRESS`; schema has no lease/expiry/recovery columns; caught batch failure deletes the PROCESSING ticket and permits retry; successful atomic wallet/ledger/COMPLETED batch replays as `200 REPLAYED`.
+- This is a focused SQL/control-flow reproduction, not a live Worker crash injection. It proves the stranded-key state is reachable under process interruption, not that any current production row is stranded. Production idempotency row count is 0.
+- Recovery acceptance remains open: reconcile each operation against its durable DB/provider side effect before clearing or replaying a PROCESSING ticket. No automatic retry or deletion is approved.
+
+
+## Run 21 supplemental — Cloudflare recovery API and rollback-target inspection — 2026-12-12T03:28:34.015Z (2026-12-12T10:28:34.018+07:00 Asia/Jakarta)
+
+### D1 Time Travel capability
+- Read-only Cloudflare API `GET /accounts/{account_id}/d1/database/{database_id}/time_travel/bookmark` succeeded for existing `biner-db`; a current bookmark is available. The bookmark token is intentionally not copied into this public repository audit document.
+- Official Cloudflare documentation identifies D1 Time Travel restore as an in-place destructive operation: it overwrites the selected database state and cancels in-flight queries/transactions. The documented restore endpoint is `POST .../time_travel/restore` and requires D1 Write permission. Cloudflare documentation states that D1 Time Travel does not yet clone/fork a database to a new copy. References: https://developers.cloudflare.com/d1/reference/time-travel/ and https://developers.cloudflare.com/api/d1/time-travel/methods/restore/.
+- Therefore a remote restore rehearsal against the only existing production `biner-db` cannot be performed within Gate 0's no-production-mutation boundary. The previously verified local D1 export-to-isolated-SQLite restore remains the only completed restore exercise; it is not equivalent to a remote D1 restore drill. Remote D1 restore acceptance remains BELUM DIKETAHUI.
+
+### Worker rollback target metadata
+- Read-only Cloudflare API listed 66 existing Worker deployments and returned versions 65 and 64. Current deployment `96b26110-9432-4d9d-915b-2e7193fd9c54` uses v65 `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5`; immediately prior deployment `37de8b00-b381-4313-b99f-d1671c47bffd` uses v64 `921bb7a3-0e26-43e5-8f6b-85911d1364c7`.
+- Version metadata for v65 and v64 is readable. Both expose the same script ETag `a7414c3cfc8f686765dab1b13c3720d3058d49d7ebd73688f9e5ef102274dca7`, compatibility date `2026-11-16`, `nodejs_compat`, and the same D1 binding `DB` to UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`. Secret values were not requested or read.
+- Cloudflare's official rollback documentation says a rollback creates a new deployment routing 100% of traffic to the selected version; connected resources are not changed, and compatibility/data-shape differences can still cause errors. It also documents the 100 most recently published version limit and possible rollback restrictions when bound resources changed. Reference: https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/.
+- A previous version is therefore present as a rollback candidate and its D1 binding matches current metadata. This is metadata-level readiness only; no rollback/deployment was executed, so rollback rehearsal and live post-rollback smoke remain BELUM DIKETAHUI.
+
+### Safety/result
+- All Cloudflare calls in this supplement were GET-only. No D1 restore POST, Worker deployment/rollback POST, secret operation, resource mutation or production write was issued.
+- Gate 0 recovery acceptance remains partial: local restore PASS; current Time Travel bookmark availability PASS; remote restore rehearsal NO-GO under the current production-safety boundary; rollback target metadata PASS; rollback execution/verification BELUM DIKETAHUI.
+
+
+## Run 21 tertiary supplement — D1 production backend and existing QA inventory — 2026-12-12T03:29:02.947Z (2026-12-12T10:29:02.947+07:00 Asia/Jakarta)
+
+- Read-only Cloudflare D1 database metadata confirms `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485` is on the `production` storage backend, with 19 tables, 319,488-byte file size, APAC region, and read replication disabled.
+- Read-only account D1 inventory returned seven databases. `biner-db` is the only database identified for BINER; no separate BINER QA/staging D1 exists in the account inventory. Other databases belong to separate existing projects and were not accessed for this audit.
+- This closes the environment-discovery question: there is no existing remote BINER QA D1 to use for a Cloudflare Time Travel restore rehearsal. Production restore remains unperformed because the documented restore is in-place destructive. No new D1 was created.
+
+
+## Run 22 supplemental — legacy Dipay secret-name and route readiness check — 2026-12-12T03:31:46.097Z (2026-12-12T10:31:46.097+07:00 Asia/Jakarta)
+
+- Current Worker v65 version metadata was read without retrieving secret values. Binding names include the existing Admin and Google secrets, but do not include `DIPAY_API_KEY` or `DIPAY_SANDBOX_API_KEY`.
+- Source `src/index.js:614–620` requires the mode-specific Dipay API key and returns `DIPAY_CREDENTIALS_MISSING` if absent. The route remains present, so this is a fail-closed unconfigured integration rather than a removed endpoint.
+- Historical integration document `docs/DIPAY_INTEGRATION_STATUS.md` also records both Dipay keys as not installed at its last update. Its endpoint table lists `GET /invoices` with `limit,status`, but no ref-query semantics or response schema. Current provider-create path still lacks proven idempotency/query-by-ref support.
+- No secret value was read, changed or displayed; no provider API call was made. Payment route is outside the active BINER Member scope and must not be used as a Koin funding path.
+
+## Run 24 supplemental — PR #40 candidate CI and local D1 restore — 2026-12-12T12:30:00+07:00
+
+- PR #40 current head `daddc68a97825d872f3eed6a74a0cb451fd888f6`; GitHub Actions run #534 / ID `48879634418` completed SUCCESS. Validate job succeeded; production deploy job was SKIPPED.
+- Candidate workflow applies the existing 22 migrations to local D1, exports local D1, restores the SQL into isolated in-memory SQLite, verifies required legacy tables, exactly 22 migration rows and zero foreign-key violations, then runs `npm run check && npm test`.
+- Candidate suite reports 396/396 passing. This is branch/CI evidence, not a new local test run against current main.
+- PR remains draft/unmerged; current production Worker and main are unchanged. Local SQLite restore does not substitute for remote Cloudflare D1 restore; production Time Travel restore remains an in-place destructive action with no existing BINER QA D1 target. Worker rollback has not been rehearsed.
+- Evidence: `docs/gate0/evidence/pr40-authorization-candidate-review-20261212.md`. No production deployment, migration, D1 write, restore, secret change or user provisioning.
+
+
+## Run 25 — fresh deployed identity and candidate CI status (2026-12-12T13:32:00+07:00)
+
+- Cloudflare architecture read: Worker biner deployment 96b26110-9432-4d9d-915b-2e7193fd9c54; version 50c0d0f0-2d1e-4e5f-8802-cfa307043fd5 at 100%; custom domain biner.my.id; DB binding points to existing production biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
+- Current Worker settings binding names only: ADMIN_PASSWORD, ADMIN_USERNAME, DB, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. No Owner credential/bootstrap names. Secret values were not read.
+- PR #40 head daddc68a97825d872f3eed6a74a0cb451fd888f6 remains OPEN/DRAFT; workflow run #534 / 48879634418 completed SUCCESS with 396/396 tests; production deploy job was skipped. No workflow run was returned for current main HEAD 1f05f2d08072441ac14f5890cfcab4c39efcd66b in the queried event window; no fresh main test is claimed.
+- D1 schema/migration SELECTs confirm 19 application tables plus internal _cf_KV and 22 applied migrations. A separate aggregate SELECT confirms owner_guard=0, active Owner=0, active Admin=1, active Member=3. All D1 Studio reads show rowsWritten=0.
+- This run performed source review and read-only metadata/SQL only. No production endpoint mutation, deployment, migration, backup/restore, rollback, provisioning or local npm test run occurred.
+- Remote D1 restore and Worker rollback rehearsal remain BELUM DIKETAHUI; no existing BINER remote QA D1 is available.
+
+
+## Run 25 supplemental — candidate isolation-test coverage classification (2026-12-12T13:36:00+07:00)
+
+- PR #40 test-source review identified 22 named test cases across six candidate files: five legacy A/B account ownership tests, four Member owner-isolation tests, two extended A/B/wrong-role tests, three Admin wallet target-role tests, seven Owner bootstrap tests, and one CI-only CORS preflight test.
+- Candidate CI run #534 / 48879634418 is completed SUCCESS, 396/396. The CORS test is read-only OPTIONS; bootstrap and wallet tests use synthetic D1/isolated SQLite. Production deploy was skipped.
+- Candidate coverage does not include a complete correct-role Admin/Owner resource-ID tampering matrix or Koin-specific isolation. No current-main tests were added or executed in this run.
+- Local npm run check/npm test remain unexecuted in this runtime; candidate CI result is not represented as a local rerun.
+
+
+## Run 26 candidate regression validation — 2026-12-12T14:31:00+07:00
+
+- Test-only candidate commit `d5442a6b78282e1f1aa465dcbc0471dea7c8be04` triggered CI #545 / run `48947122528`: 402 tests, 399 passed, 3 failed. Two failures reproduced the concurrent Owner last-Admin deletion and Admin stale-role false-success defects. The third failure was a Node SQLite null-prototype assertion in the new test and was corrected.
+- Candidate source fix commit `ddf1095cf224f52034703b535a3b2d2afe49bd24` fixed the two application defects; assertion correction commit `9554c8f634a4ffdb4d6d59d594e40aa979afec3b` corrected the test comparison. CI #547 failed before tests because the Owner route regex was double-escaped; source fix commit `348ffb1ecce32e5f2bf36526edb2c6ea53e7dea6` corrected the matcher.
+- CI #548 / run `48947377388` is queued against candidate head `348ffb1ecce32e5f2bf36526edb2c6ea53e7dea6`. No post-fix test pass is claimed yet.
+- In CI #545, isolated local D1 migration and export/restore steps completed successfully before the validation step failed. Production deploy job was skipped. This is local QA restore evidence only, not a production D1 restore drill.
+- No local checkout is available in this execution container; no local `npm run check` or `npm test` was executed. No production Worker deploy, D1 mutation, migration, account/session change or secret access occurred.
+
+
+## Run 26 final candidate CI — 2026-12-12T14:33:00+07:00
+
+- Candidate PR #40 head `a74028abc0ac5c664aad0a709fb52a2dc8f286a1`; GitHub Actions #549 / run `48947476303`: **success**.
+- `npm run check && npm test`: **402/402 passed** (0 failed).
+- Local D1: `npm run db:local` applied 22 migrations; Wrangler export restored into isolated SQLite: 19 tables, 22 migration records, 0 foreign-key violations.
+- Production deploy job: **skipped**. No production Worker, D1, data, balances, ledger, sessions, users, public/auth source or secrets changed.
+- This is candidate CI evidence, not a local run in this execution container and not a production D1 restore or Worker rollback drill.
+
+
+## Run 27 candidate target-route QA — 2026-12-12T14:39:00+07:00
+
+- Candidate PR #40 head after privileged target fixtures: `af8967f0d159ad9d7e58ead231104fc10751fb8c`.
+- GitHub Actions #553 / run `48947979800`: **success**.
+- `npm run check && npm test`: **412/412 passed** (0 failed). Ten new Admin/Owner target-resource tests passed.
+- Local D1 migration/export/restore: 22 migrations, 19 tables, 0 foreign-key violations.
+- Production deploy job: skipped. No production Worker, D1, balance, ledger, round, settlement, user, session, public/auth page or secret value changed.
+NaN
+
+## Run 29 desktop screenshot evidence retrieval — 2026-12-12T14:41:00+07:00
+
+- Same-route Home desktop metadata pair exists: 1440×1000 CSS px, DPR1, Chrome152. Prior capture 57,144 bytes/q25/SHA-256 `ac49dcaeddf81c61129da03acb9ed92dc4f06c77e8c904660c041dfcc3a4e950`; active-v65 manifest 132,098 bytes/q82/SHA-256 `f8761649a0695bc65f96ba7b46676b6f89c2705c7e36ea688f8071e9d788c975`.
+- The file connector returned only 17,859 decoded bytes for the current JPEG; full binary retrieval was incomplete. No desktop visual diff metric is claimed.
+- No production route or page was changed.
+
+
+## Run 30 CORS preflight smoke — 2026-12-12T14:42:00+07:00
+
+- Candidate CI #553 includes a read-only OPTIONS request to `/api/health` with synthetic Origin `https://gate0.invalid`.
+- Observed: HTTP 403, no Access-Control-Allow-Origin/Methods/Headers, Cloudflare Ray `a68b1239ffaf97a5-PDX`. This is an edge response; no Worker-level status is inferred.
+- Source review confirms no OPTIONS route or CORS allowlist; same-origin UI fetch and CSP connect-src self are in place.
+- No production API mutation or configuration change occurred.
+
+
+## Run 34 D1 recovery and Worker rollback evidence — 2026-12-12T14:43:00+07:00
+
+- Production D1 `biner-db` is on storage version `production`; read-only Time Travel bookmark returned `00000209-00000000-0000513f-12f56fb86db97e7a7e934187f73f1355`.
+- Time Travel retention plan remains BELUM DIKETAHUI because account subscriptions/billing API returned 403 Authentication error. No restore invoked.
+- Candidate CI #553 local D1 export/restore passed (22 migrations, 19 tables, 0 FK violations). Not a production restore drill.
+- Worker current version `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5` is active at 100%; previous version `921bb7a3-0e26-43e5-8f6b-85911d1364c7` is still available. No rollback command was executed.
+- `package.json` contains no rollback script; deploy workflow only deploys on main push/workflow_dispatch. Worker rollback does not restore D1; schema compatibility remains BELUM DIKETAHUI.
+
+
+## Run 35 Worker rollback target correlation — 2026-12-12T14:44:00+07:00
+
+- Previous Worker v64 `921bb7a3-0e26-43e5-8f6b-85911d1364c7` correlates to successful GitHub deploy run #319 / commit `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`.
+- Active Worker v65 `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5` correlates to successful GitHub deploy run #432 / commit `e11a6a5e5370b452828a695d638af722f05c9adf`.
+- The commit diff between these versions contains documentation only; no source, migrations, wrangler config or package changes. Both commits contain the same 22 migration files. This verifies repository-level compatibility for the v65→v64 rollback pair.
+- Rollback command documented but not executed. D1 is not restored by Worker rollback; Time Travel retention plan remains unknown. No production change occurred.
+
+
+## Run 36 API reliability source/test review — 2026-12-12T14:45:00+07:00
+
+- Source maps auth 8 failures/900s + 900s block and trade-open 30/user/60s limits. Trade returns 429 but does not expose computed retryAfter in a header.
+- Existing tests cover 31st trade-open request, auth flows, caught idempotency batch failure and Dipay HMAC. No dedicated auth threshold/expiry, Retry-After, abrupt Worker interruption or provider create reconciliation test found.
+- No new test or code change was made in this source review.
+
+
+## Run 48 — candidate non-cash Member boundary CI
+
+| Item | Evidence | Result |
+|---|---|---|
+| Candidate PR | #41, head `f82516c6fade3c0f99d3bb12514dc0b16cdfc537` | Open, unmerged |
+| `npm run check` | Biner CI #566 / run `48953126348` | PASS |
+| `npm test` | Biner CI #566 | PASS, 348/348; 0 failed; 0 skipped |
+| Public/auth regression | UI diff review: auth/public renderers preserved; no public/auth source route changed | PASS at source/diff level; production screenshot baseline remains PARTIAL |
+| Deploy | PR event; production deploy job not invoked | NO DEPLOY |
+| External consumers | Outside-repository caller inventory | BELUM DIKETAHUI |
+
+This is candidate-branch CI evidence only. It does not close the production API boundary or authorize merge/deployment. Gate 0 remains NO-GO.
+
+
+## Run 54 — current-main outcome test coverage (2026-12-12T17:29:36+07:00)
+
+- Current-main tests matching Winrate/round/Koin/settlement are `tests/member-koin-ui.test.mjs` (UI-only; confirms no production API calls and disabled round-start) and `tests/admin-settlement-runtime.test.mjs` (legacy USDT trade settlement only). No dedicated Koin Winrate/outcome/recovery integration test is present in the inspected test directory.
+- PR #41 CI #566 succeeded: `npm run check` PASS and `npm test` 348/348 PASS. This validates that candidate branch, not the absent production outcome engine. No push workflow run was returned for current main SHA during this audit; local checkout/test was not available in the environment.
+- Evidence: `evidence/outcome-admin-winrate-current-main-audit-20261212.md`.
+
+
+## Run 55 — market feed regression coverage (2026-12-12T17:29:36+07:00)
+
+- Current-main market tests: `market-fallback.test.mjs`, `trade-market-data-regression.test.mjs`, `user-market-resilience.test.mjs`, `sharia-screenshot-market.test.mjs`. They cover legacy provider fallback, stale cache, unsupported/error behavior and PAXG proxy/asset trading; no Koin-specific XAU/USD/EUR/USD/30m reference-state test exists.
+- PR #41 CI #566 remains the latest cited candidate run: `npm run check` PASS and `npm test` 348/348 PASS. No local run in this environment; no current-main push run returned during Run 54.
+- Evidence: `evidence/market-reference-current-main-audit-20261212.md`.
+
+
+## Run 56 — auth role bypass regression (2026-12-12T17:29:36+07:00)
+
+- PR #40 CI #567 / run ID `48964615720`: local migrations and D1 export/restore passed (22 migrations, 19 tables, 0 FK violations); source check passed; `npm test` reported 414/415 pass because the new synthetic role-bypass test correctly reproduced Admin token → Member wallet HTTP 200 instead of expected 403.
+- Candidate fix commit `da17d319dc19b5aac3b2475535e663769ab9f2f1` adds the shared Member-role guard. Its CI result was not yet available at capture; no pass is claimed.
+- Evidence: `evidence/member-api-session-role-bypass-20261212.md`.
+
+
+### Run 56 candidate auth correction validation (2026-12-12T17:29:36+07:00)
+
+- CI #567 reproduced the generic Member API role bypass (414/415 pass, 1 expected-403/actual-200 failure).
+- PR #40 correction commit `da17d319dc19b5aac3b2475535e663769ab9f2f1` passed CI #568: `npm run check` PASS, `npm test` 415/415 PASS, local D1 22 migrations and export/restore 19 tables with 0 FK violations. Production deploy job skipped.
+- PR #40 remains OPEN/draft/unmerged. No production change. Evidence: `evidence/member-api-session-role-bypass-20261212.md`.
+
+
+## Run 57 — deployment, backup and rollback refresh (2026-12-12T17:29:36+07:00)
+
+- Active Worker `biner`: version `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5`, deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`, 100% traffic. Previous deployable version `921bb7a3-0e26-43e5-8f6b-85911d1364c7` remains listed.
+- Only workflow is `.github/workflows/deploy.yml`: PR runs validate; production deploy job is limited to push/workflow_dispatch on main after validation. Secret names only: `CLOUDFLARE_API_TOKEN`, `CF_API_TOKEN`, `CLOUDFLARE_TOKEN`; values not read.
+- D1 current Time Travel bookmark: `0000021d-00000000-0000513f-2563f377d6ae4fbdbb283abd6a6b090b`. No production restore invoked. No repository backup/restore script or scheduled backup workflow found; Time Travel retention horizon remains BELUM DIKETAHUI.
+- CI #568 passed 415/415 and local D1 export/restore (22 migrations, 19 tables, 0 FK violations). No production rollback test or project-specific rollback runbook exists in the inspected repository.
+- Evidence: `evidence/qa-release-deploy-rollback-baseline-20261212.md`. QA/release remains PARTIAL; Gate 0 NO-GO.
+
+
+## Run 59 — Worker version inventory and current D1 bookmark — 2026-12-12T18:31:11.200+07:00 (Asia/Jakarta)
+
+- Worker biner active deployment: 96b26110-9432-4d9d-915b-2e7193fd9c54; version 65 50c0d0f0-2d1e-4e5f-8802-cfa307043fd5 carries 100% traffic. Previous deployment is version 64 921bb7a3-0e26-43e5-8f6b-85911d1364c7, deployment 37de8b00-b381-4313-b99f-d1671c47bffd; versions 63 and earlier remain listed as candidates.
+- Worker settings binding names/types only: ADMIN_PASSWORD, ADMIN_USERNAME, DB (D1), GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. No Owner credential/bootstrap binding; no secret values read.
+- Fresh D1 Time Travel bookmark GET returned 0000021f-00000000-0000513f-b8eab5c68be1aead6fda1b98213b04ab. This proves a bookmark exists, not that production restore is tested or retention duration is known.
+- No deployment rollback, traffic shift, D1 restore or production write was executed. Rollback remains PARTIAL until a documented, tested non-production dry-run and an operational runbook are available.
+
+
+## Run 60 — Worker/D1 rollback baseline — 2026-12-12T19:31:12+07:00 (Asia/Jakarta)
+
+- Deliverable: `evidence/worker-d1-rollback-readonly-20261212.md` and `evidence/worker-d1-rollback-dry-run.test.mjs`.
+- Worker GET inventory confirms active v65 deployment `96b26110-9432-4d9d-915b-2e7193fd9c54` at 100% and previous v64 deployment `37de8b00-b381-4313-b99f-d1671c47bffd` at 100%. Both version records are available.
+- Cloudflare API schema confirms a new deployment can route 100% to an existing version. Offline dry-run validates the v64 request shape; no deployment POST was sent. Compatibility of v64 with current D1/runtime bindings remains BELUM DIKETAHUI.
+- `.github/workflows/deploy.yml` is the only workflow. It validates PRs and deploys only on main push/workflow_dispatch after validation. No rollback job exists. `scripts/` contains only `pack-source.mjs`; no project-specific backup/rollback helper exists.
+- D1 `biner-db` metadata reports 19 tables. Current bookmark GET returned `00000225-00000000-0000513f-b6506cfc90d8c257e76829d450930747`. Timestamp bookmark GETs succeeded from 2026-12-08T17:00Z through 2026-12-12T00:00Z. The 2026-12-08T16:40Z request returned HTTP 500/internal error and is not interpreted as absence. Retention horizon remains BELUM DIKETAHUI.
+- Candidate PR #40 CI run #568 / `48964679103`: local D1 export/restore into isolated SQLite PASS (19 tables, 22 migrations, 0 FK violations); `npm run check` PASS; `npm test` 415/415 PASS; production deploy job SKIPPED. PR #40 remains open/draft/unmerged.
+- Offline test `node --test docs/gate0/evidence/worker-d1-rollback-dry-run.test.mjs`: 5/5 PASS. No network calls, POSTs, or production writes.
+- Result: Worker rollback candidate and D1 bookmark retrieval are evidenced; actual Worker rollback, v64 compatibility, production D1 restore/undo, and Time Travel retention remain unverified. QA/release PARTIAL; Gate 0 NO-GO.
+- Production impact: public/auth pages NO; Worker NO; D1 schema/data NO; balances/ledger/rounds/settlements/users/sessions NO; secrets values NO; deployment/restore NO. `rows_written=0`; `changed_db=false`.
+
+
+## Run 61 — Cloudflare edge security posture — 2026-12-12T20:34:40+07:00
+
+- Read-only zone settings show always_use_https=off, automatic_https_rewrites=on, HSTS disabled with max_age=0, min_tls_version=1.0, SSL full and TLS 1.3 on.
+- Worker response helper adds X-Content-Type-Options: nosniff, Referrer-Policy, X-Frame-Options and Permissions-Policy, but does not add Strict-Transport-Security. The zone-level nosniff setting is off; the Worker-level header is present in source.
+- Zone ruleset inventory has no http_response_headers_transform ruleset. Its only custom http_ratelimit rule blocks leaked-credential matches at five requests per ten seconds; no general API edge rate limit was found.
+- **Risk:** HTTPS redirect/HSTS/minimum-TLS posture is HIGH priority for release hardening. This is an audit finding only. No zone setting, ruleset, Worker, route or public/auth page was changed.
+- Evidence: evidence/api-consumer-cors-security-20261212.md. Gate 0 remains NO-GO.
+
+
+## Run 62 — candidate API body-limit validation (2026-12-12T21:33:30+07:00)
+
+- Candidate PR: [#42 — bound public MOU signing request body](https://github.com/aryaandrayugabali01-hue/bin/pull/42).
+- Candidate branch: `fix/gate0-public-mou-body-limit`; head `9c82e78026a9c23e6963f3b88e0338010d7f0281`.
+- Change: route-scoped streaming 700 KiB limit for unauthenticated `POST /api/public/mous/:id/sign`; HTTP 413 / `PAYLOAD_TOO_LARGE` is returned before D1 access. Other API routes retain existing behavior.
+- New runtime tests: 4 cases — streamed overflow, declared Content-Length overflow, in-limit payload validation, malformed JSON.
+- GitHub Actions Biner CI run #570 (`48986022340`) completed SUCCESS. Workflow validation step `npm run check && npm test` passed. The production deployment job was SKIPPED because this is a pull_request event.
+- Run #569 was cancelled after the candidate's first commit was corrected; final candidate head is the commit tested by run #570.
+- PR #42 remains draft/open/unmerged. No production Worker, D1, zone setting, public HTML, auth page, balance, ledger, round, settlement, user or session was changed.
+- Gate 0 API security remains PARTIAL: auth/control-login body limits, general per-route rate limits, consistent method handling and explicit CSRF/origin policy remain open. See `evidence/api-csrf-body-method-rate-limit-20261212.md`.
+
+
+### PR #42 expanded request-body limits — final candidate validation (2026-12-12T21:37:20+07:00)
+
+- Candidate head: `c41341bcbc690658600300ec164e3048c76d086d`.
+- Body ceilings: 2.5 MiB default for all JSON route parsing, 8 KiB for User register/login, 8 KiB for Admin/Owner control login, and 700 KiB for public MOU signing.
+- Regression tests: 10 new runtime cases across the two candidate test files.
+- CI run #573 / `48986423144`: SUCCESS. `npm run check` PASS; `npm test` 380/380 PASS; production deploy job SKIPPED.
+- CI run #572 / `48986311915`: initial expanded run failed 3 isolated control-login VM tests because the extracted helper did not include the new constant. The call site was changed to literal `8 * 1024`; no test was removed or weakened. Run #573 then passed.
+- PR #42 remains draft/open/unmerged. No production Worker deployment or D1 change.
+- Remaining API release risks: no explicit CSRF/origin middleware, no general per-route rate limits, inconsistent 405/OPTIONS handling, and private/no-Origin consumers still BELUM DIKETAHUI.
+
+
+## Run 66 — Owner bootstrap synthetic QA and isolated D1 restore (2026-12-12T21:45:20+07:00)
+
+- Candidate PR #40: [fix(auth): restore Owner bootstrap through Member session](https://github.com/aryaandrayugabali01-hue/bin/pull/40), head `dc72300ad274eb5380e17bd519423a365cfdc423`, draft/open/unmerged.
+- Current-main reproduction PR #43 was closed as superseded; CI #574 showed the expected 401 before the bootstrap handler could validate the key.
+- Candidate regression tests: missing bootstrap key fails closed; first synthetic User bootstrap creates Owner role/audit/strict Owner session; second claimant rejected; missing Owner credentials returns 503.
+- CI run #576 / `48987155970`: SUCCESS. `npm run check` PASS; `npm test` 418/418 PASS.
+- Isolated local D1 verification in the same CI run: existing migrations applied locally; export restored into isolated SQLite; 19 tables, 22 migration records, 0 foreign-key violations.
+- Production deployment job SKIPPED. No production D1, Worker, secret, user, role, session, balance, ledger, round, settlement, public/auth UI or zone setting changed.
+- PR #40 remains a multi-file draft candidate; its full diff has not been merged or deployed. Production Owner secrets remain absent and active Owner count remains zero.
+
+
+## Run 78 — Owner bootstrap QA depth — 2026-12-12T23:22:11+07:00
+
+- PR #40's seven Owner bootstrap tests use a custom in-memory `BootstrapD1` fake. They cover thrown failures in audit/session statements and assert rollback, but do not execute the candidate SQL against local D1.
+- CI #576's local D1 migration/restore checks (22 migrations, 19 tables, 0 FK violations) are separate from the Owner bootstrap route test.
+- An isolated synthetic SQLite reproduction confirms current main's separate D1 writes can leave guard+role committed after an audit insert failure; a transaction control rolls them back. Official D1 `batch()` atomicity is documented by Cloudflare.
+- Local D1 integration of the candidate Owner bootstrap batch remains an acceptance gap. No production D1 write/restore was performed.
+
+
+## Run 79 — local D1 Owner bootstrap integration CI — 2026-12-12T23:53:11+07:00 (Asia/Jakarta)
+
+- PR #40 candidate head `4e220dcfe4f833aff251d85e1e4a97a3fc6521c4`; Biner CI #580 / run `49000164927`: SUCCESS.
+- Validation job: `npm run source:pack` PASS, dependencies installed, 22 migrations applied to isolated local D1, export restored into isolated SQLite with 19 tables and 0 foreign-key violations, `npm run check` PASS, `npm test` 419/419 PASS (0 failed, 0 skipped).
+- New Wrangler local-D1 route integration subtest PASS: missing bootstrap key fails closed without state changes; injected audit insert failure rolls back the batch; successful retry creates the Owner guard/audit and distinct Owner session; Member session remains unauthorized for Owner API.
+- Production deployment job SKIPPED. PR #40 remains draft/open/unmerged. No production Worker, D1, secret, user, role, session, balance, ledger, round, settlement or public/auth page was changed.
+- Production snapshot remains 19 tables/22 migrations, owner_guard=0, active Owner=0, Koin tables=0; rows_written=0; changed_db=false. Owner binding/identity remains unresolved.
+- Evidence: `evidence/owner-bootstrap-local-d1-integration-20261212-2353wib.md`.
+- Result: candidate local-D1 QA PASS; QA/release and overall Gate 0 remain PARTIAL/NO-GO.
+
+## Runs 82–83 — local D1 authorization/API integration — 2026-12-13T00:05:27+07:00
+
+- PR #40 CI #584 (`49001290445`) and #585 (`49001430921`) both SUCCESS; production deployment jobs SKIPPED.
+- Both runs: `npm run check` PASS; `npm test` 419/419 PASS, 0 failed, 0 skipped; local D1 migrations 22, restored tables 19, foreign-key violations 0.
+- Local-D1 integration #172 verifies missing Owner bootstrap key fail-closed, Owner bootstrap batch rollback/success/session separation, Admin wallet target-role rejection for Admin/Owner targets, a role-change race rejected with 409 and no wallet/ledger/idempotency/audit mutation, and GET `/api/trade/open` returns 404 without state change.
+- No production Worker/D1, public/auth page, secret, user, role, session, balance, ledger, round, settlement or deployment change. PR #40 remains draft/open/unmerged.
+
+## Run 84 — PR #41 Member non-cash local-D1 integration — 2026-12-13T00:07:57+07:00
+
+- CI #586 / run `49001725941`, validation job `150719818239`: SUCCESS; production deploy job `150720059630`: SKIPPED.
+- `npm run check` PASS; `npm test` 349/349 PASS, 0 failed, 0 skipped. Local integration subtest #69 PASS.
+- The test applies the existing migrations with Wrangler `--local`, starts `wrangler dev --local`, and proves 11 Member legacy money/asset routes return 410 without any wallet/ledger/deposit/withdrawal/position/idempotency/audit/role mutation.
+- Production Worker/D1 and all public/auth pages remain unchanged. PR #41 remains open/unmerged.
+
+## Run 85 — Member UI source-level acceptance review — 2026-12-13T00:12:22+07:00
+
+- PR #41 CI #586 passed 349/349 tests, including 10 source-level `member-koin-ui.test.mjs` checks. Those tests verify Koin Member source blocks, route allowlist, refresh dependencies, modal controls and CSS breakpoints; they do not render a browser DOM, capture screenshots or verify all 14 states/3 Admin screens.
+- No browser screenshot or pixel-diff artifact was produced. Responsive CSS includes 360, 390, 391–430 and desktop breakpoints, but viewport acceptance remains BELUM DIKETAHUI.
+- Exact Winrate disclosure, MENANG/KALAH log filter, active/processing/terminal states, details, Top Up placeholder and Per User Admin screen remain unimplemented.
+- Evidence: `evidence/member-ui-scope-review-20261213-0012wib.md`. PR #41 remains open/unmerged; production deployment skipped.
+
+
+## Run 88 — Dipay callback local-D1 regression — 2026-12-13T00:29:41.645+07:00 (Asia/Jakarta)
+
+- PR #41 added a valid signed sandbox `invoice.paid` callback test using a synthetic `dps_` key and the existing local D1 Worker test; it asserts no wallet/ledger credit and no duplicate audit on replay.
+- CI #587 failed on parallel migration bookkeeping collision; CI #588 failed on response-body double consumption and an extra Worker socket collision. Both causes were addressed by consolidating into the existing local Worker test and parsing each response body once.
+- Latest PR #41 head `9a4df5006075e826b5d28f2b8dae5fe47fb42dce`; CI #589 IN PROGRESS at capture time. Deployment job is skipped for pull_request events. No acceptance pass is claimed yet.
+- Production D1 was queried SELECT-only for Dipay invoice counts: total=0, pending=0; rows_written=0, changed_db=false. No production changes.
+- Evidence: `docs/gate0/evidence/dipay-callback-sandbox-positive-path-20261213-0029wib.md`.
+
+
+### CI #589 close-out — 2026-12-13T00:30:36.567+07:00 (Asia/Jakarta)
+
+- PR #41 head `9a4df5006075e826b5d28f2b8dae5fe47fb42dce`; run `49004006047` SUCCESS.
+- `npm run check` PASS; `npm test` 349/349 PASS; target local-D1 non-cash integration test PASS. Deploy job SKIPPED.
+- Callback sandbox path verifies no wallet/ledger credit and duplicate idempotency. No live callback, production deployment, or production D1 mutation was performed. Evidence: `docs/gate0/evidence/dipay-callback-sandbox-positive-path-20261213-0029wib.md`.
+
+
+## Run 92 — D1 backup/restore readiness — 2026-12-13T00:34:55.535+07:00 (Asia/Jakarta)
+
+- Cloudflare D1 metadata GET: `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, `version=production`, created `2026-12-08T16:39:40.339Z`, 19 tables, 319488 bytes, APAC.
+- Official D1 Time Travel documentation states production-version D1 has always-on automatic bookmarks and 7-day Free / 30-day Paid retention; account plan tier and exact current bookmark remain BELUM DIKETAHUI. Restore overwrites in place, so no production restore was attempted.
+- PR #40 CI #585 confirms isolated local D1 migrations + export/restore into SQLite succeeded; check PASS; tests 419/419; deploy SKIPPED. This is local restore proof, not production Time Travel restore.
+- No R2 binding or separate scheduled archive workflow found in `wrangler.jsonc`/workflow. Evidence: `docs/gate0/evidence/d1-backup-restore-readiness-20261213-0034wib.md`.
+- Backup/restore remains PARTIAL/NO-GO until bookmark and restore runbook evidence are captured.
+
+
+## Run 93 — Worker deployment provenance and rollback — 2026-12-13T00:37:34.508+07:00 (Asia/Jakarta)
+
+- Active v65 maps to GitHub Actions #432 and commit `e11a6a5e5370b452828a695d638af722f05c9adf`; current main is one docs-only commit ahead. v64 is code-identical; v63 is the first distinct previous version and predates only the Admin Winrate UI refinement. All 22 migrations were applied before v63.
+- Deploy workflow validates before deploy but has no canary/automatic rollback. Manual rollback creates a 100%-traffic deployment and does not revert D1. No rollback rehearsal executed.
+- Evidence: `docs/gate0/evidence/worker-deployment-rollback-baseline-20261213-0037wib.md`. Release/rollback remains PARTIAL/NO-GO.
+
+**Next exact task:** `G0-DEPLOYMENT-ROLLBACK-QA-094` — prepare/verify rollback acceptance in isolated QA only; no production rollback.
+
+
+## Rollback baseline update — 2026-12-13T00:37:34.508+07:00
+
+- Worker v65 source provenance and v63 rollback candidate mapped; workflow has no automatic rollback/canary. Rollback rehearsal remains pending. Evidence: `docs/gate0/evidence/worker-deployment-rollback-baseline-20261213-0037wib.md`.
+
+
+## Rollback evidence update — 2026-12-13T00:38:24.954+07:00
+
+- Historical source-to-version mapping is now exact: v63/commit `23fd0943`/Actions #315, v64/commit `db34a260`/Actions #319, v65/commit `e11a6a5`/Actions #432; all validate/deploy jobs SUCCESS. v63 preserves public-page source and only reverts later Admin Winrate UI refinement. Evidence: `docs/gate0/evidence/worker-deployment-rollback-baseline-20261213-0037wib.md`.
+- Actual rollback rehearsal remains pending; no production rollback.
+
+
+## Run 93 — D1 Time Travel bookmark verification — 2026-12-13T00:40:06.207+07:00 (Asia/Jakarta)
+
+- Read-only API GET retrieved current bookmark `00000241-00000000-0000513f-5f42fd3bba100be2867671ff129f9be1` and historical bookmarks for 2026-12-09T00:00:00Z and 2026-12-12T16:00:00Z. This confirms usable current and historical recovery points; exact plan tier remains BELUM DIKETAHUI.
+- Production restore not executed. Local export/restore CI #585 remains PASS. Backup/restore capability is **VERIFIED for Gate 0**; no destructive production test.
+- Evidence: `docs/gate0/evidence/d1-backup-restore-readiness-20261213-0034wib.md`.
+
+
+## Run 94 — auth/account isolation candidate QA — 2026-12-13T00:42:24.569+07:00
+
+- PR #40 CI #585 / `49001430921`: validate SUCCESS; `npm run check` PASS; `npm test` 419/419 PASS; local D1 export/restore PASS (19 tables, 22 migrations, 0 FK violations); deploy SKIPPED.
+- Added A/B ownership, resource-ID tampering, Member role guard, Admin wallet target-role and Owner bootstrap runtime/local-D1 tests. PR #40 remains draft/open/unmerged.
+- Production Worker v65 bindings have no `BINER_BOOTSTRAP_KEY`, `OWNER_USERNAME`, or `OWNER_PASSWORD`; D1 has 0 Owner and empty owner_guard. No production mutation.
+- Evidence: `docs/gate0/evidence/api-owner-resource-isolation-20261213-0042wib.md`.
+
+
+## Run 95 — Owner bootstrap readiness — 2026-12-13T00:43:08.498+07:00
+
+- PR #40 candidate tests bootstrap success, missing/wrong key, wrong cookie, Admin-role rejection, atomic audit/session failure rollback and single-owner guard. CI #585: 419/419 PASS; local D1 integration PASS; deploy SKIPPED.
+- Production has no `BINER_BOOTSTRAP_KEY` / Owner credential bindings, no Owner and no owner_guard row. The post-Gate0 runbook is documented; no production secret or identity change.
+- Evidence: `docs/gate0/evidence/owner-bootstrap-runbook-20261213-0043wib.md`.
+
+## Run 97 — API contract regression CI evidence — 2026-12-13T02:22:09+07:00
+
+- PR #40 CI #585 / run `49001430921`: validation SUCCESS; `npm run check` PASS; `npm test` 419/419 PASS; local D1 migration + export/restore PASS; production deploy SKIPPED. This run predates the new method-matrix commit `2d6ce1bf1d3eccbbca9db1f66fb5ae56800dbdab`.
+- PR #41 CI #589 / run `49004006047`: validation SUCCESS; `npm run check` PASS; `npm test` 349/349 PASS; local-D1 sandbox callback/non-cash test PASS; production deploy SKIPPED.
+- New PR #40 local-D1 OPTIONS/unsupported-method assertions are **PENDING CI** because no Actions run is associated with commit `2d6ce1bf1d3eccbbca9db1f66fb5ae56800dbdab` at evidence capture.
+- Evidence: `evidence/api-local-d1-contract-regression-20261213-0222wib.md`.
+- Production Worker/D1 and public/auth pages unchanged; D1 production reads only, `rows_written=0`, `changed_db=false`.
+
+### Run 97 CI #590 close-out — 2026-12-12T19:24:13Z
+
+- PR #40 commit `2d6ce1bf1d3eccbbca9db1f66fb5ae56800dbdab`, Actions run `49015887373`, CI #590 SUCCESS.
+- `npm run check` PASS; `npm test` 419/419 PASS, 0 failures/skips; the exact local-D1 method matrix subtest passed.
+- Local D1 migration/export/restore PASS: 19 tables, 22 migrations, 0 FK violations. Production deployment job SKIPPED.
+- Candidate PR #40 remains OPEN/DRAFT/UNMERGED. No production Worker/D1 or public/auth page changes.
+
+## Run 98 — Dipay raw webhook body-limit CI — 2026-12-13T02:29:24+07:00
+
+- PR #42 exact head `f9c065038756ace71c4b71d3b4d5e5c99d49f685`, Actions #592 / run `49016353100`: SUCCESS.
+- `npm run check` PASS; `npm test` 383/383 PASS, 0 failures/skips. New declared-overflow, streamed-overflow/cancel and in-limit callback tests passed.
+- Candidate test DB stub throws if touched; oversized requests are rejected before D1. Deploy job SKIPPED.
+- No production Worker, D1, public/auth page, balance or ledger change. Evidence: `evidence/dipay-callback-raw-body-stream-limit-20261213-0229wib.md`.
+
+## Run 99 — rate-limit candidate validation status — 2026-12-13T03:31:00+07:00
+
+- Candidate PR #40 head `e04c58c2fc9c8532ebb313a3500551f707d2c460` contains auth Retry-After, exact-window rollover and trade Retry-After changes plus local-D1/runtime regression tests.
+- GitHub Actions lookup for this exact head returned no workflow runs and commit status total_count=0 at capture. New candidate validation is PENDING. Earlier CI #590 (419/419) predates these changes and is not used as acceptance evidence for this patch.
+- Production D1 read-only count query returned zero rows in `auth_attempts` and `trade_open_rate_limits`; metadata rows_written=0. No local or production D1 data was changed.
+- Cloudflare zone inspection found only the leaked-credential rate-limit rule; no broad API rate-limit rule. Uncovered public endpoints/external caller behavior remain unresolved.
+- No npm run check/npm test execution is claimed for this run. Deploy workflow condition restricts production deploy to main push/workflow_dispatch; candidate PR deployment is skipped by workflow design.
+- Evidence: `docs/gate0/evidence/api-rate-limit-retry-20261213-0331wib.md`.
+
+### Run 99 CI correction update — 2026-12-13T03:33+07:00
+
+- Exact candidate head `e04c58c2fc9c8532ebb313a3500551f707d2c460`, CI #595 / run `49022630387`: source check, migrations and local-D1 export/restore passed; test suite 418/419. Sole failure: over-escaped `Retry-After` digit regex in the new registration assertion (actual header `900`).
+- Corrected both auth header assertions to numeric delta-seconds and added cleanup for synthetic limiter rows in commit `9c8734c23fcd564cbcadb93e448011a144718b6e`.
+- CI #596 / run `49022898441` for the corrected head is IN_PROGRESS; exact regression acceptance remains PENDING.
+- Production Worker/D1 unchanged; no deploy job ran.
+
+## Run 100 — CI #596 close-out and OAuth-state candidate — 2026-12-13T03:36+07:00
+
+- Task 099 exact candidate head `9c8734c23fcd564cbcadb93e448011a144718b6e`: Actions #596 / run `49022898441` SUCCESS. `npm run check` PASS; `npm test` 419/419 PASS, 0 failures/skips; local D1 migration/export/restore PASS (19 tables, 22 migrations, 0 FK violations); deploy SKIPPED.
+- PR #40 remains OPEN/DRAFT/UNMERGED. A new Google OAuth state-mismatch/no-D1 regression was committed at head `7b549b1e10045999cd7cf42fd98735a8fec07fc2`; CI for this new head is PENDING at capture.
+- No production deployment or D1 mutation. Evidence: `evidence/api-external-consumer-20261213-0336wib.md`.
+
+### Run 100 CI #597 close-out — Google OAuth state mismatch — 2026-12-13T03:38+07:00
+
+- PR #40 exact head `7b549b1e10045999cd7cf42fd98735a8fec07fc2`, Actions #597 / run `49023168432`: SUCCESS.
+- `npm run check`: PASS; `npm test`: 420/420 PASS, 0 failures, 0 skipped. Test 130 confirms mismatched OAuth state is rejected before D1/provider exchange.
+- Local D1 migration/export/restore steps: PASS; production deployment job: SKIPPED.
+- PR #40 remains OPEN/DRAFT/UNMERGED; no production deployment.
+- Evidence: `evidence/api-external-consumer-20261213-0336wib.md`.
+
+## Run 102 — D1/Worker recovery capability — 2026-12-13T03:45+07:00
+
+- D1 Time Travel GET returned current bookmark `00000251-00000000-0000513f-948cb2c8af3e34346f0c9ab78a8f20f0`. Availability only; no production restore.
+- Worker deployment GET confirms current v65 at 100%, previous v64 deployment/version and older v63 are still listed. No rollback action or isolated rollback drill.
+- CI #597 / run `49023168432`: `npm run check` PASS; `npm test` 420/420; isolated local D1 migration/export/restore PASS (19 tables, 22 migrations, 0 FK violations); deploy SKIPPED.
+- Production D1 restore, retention window and operational rollback/restore runbook remain NOT TESTED / BELUM DIKETAHUI.
+- Evidence: `evidence/recovery-capability-20261213-0345wib.md`.
+
+## Run 103 — frontend test coverage boundary — 2026-12-13T03:50+07:00
+
+- Current main contains 10 source-level Koin UI tests and 6 source-level navigation tests. Candidate PR #40 CI #597 passed 420/420, including these suites, but the test run is not browser visual acceptance.
+- No same-viewport screenshot/pixel-diff evidence for each of nine artboards or 14 derived states is present in this run.
+- No Koin API-backed loading/error/reconnect/recovery tests exist because current main has no Koin API caller.
+- Evidence: `evidence/frontend-data-dependencies-20261213-0350wib.md`.
+
+## Run 104 — Member legacy route regression candidate — 2026-12-13T03:55+07:00
+
+- PR #41 candidate head `64038bfcc98ba503192030fd488dae87c73352d6` adds dynamic navigation tests for legacy route rejection and a render-state allowlist guard.
+- CI #599 is IN_PROGRESS; no pass claimed.
+- No public/auth source or production deployment changed.
+- Evidence: `evidence/frontend-legacy-route-guard-20261213-0355wib.md`.
+
+## Run 105 — legacy Member API guard validation — 2026-12-13T04:05+07:00
+
+- Main baseline: existing `deposit-runtime.test.mjs` proves Member role can create a legacy deposit request.
+- Candidate PR #41 adds 11-route 410/zero-D1-write tests and Member refresh isolation.
+- CI #599 failed two stale route expectation assertions; fixed in head `1cb02692dbd1b5ded25c343b725fac75b53e1f26`. CI #600 / `49024349292` IN_PROGRESS; no pass claimed.
+- Evidence: `evidence/api-legacy-member-access-20261213-0405wib.md`.
+
+### Run 105 CI #600 close-out — Member non-cash boundary — 2026-12-13T04:08+07:00
+
+- PR #41 head `1cb02692dbd1b5ded25c343b725fac75b53e1f26`, Actions #600 / run `49024349292`: SUCCESS.
+- `npm run check`: PASS; `npm test`: 350/350 PASS, 0 failures, 0 skipped.
+- Dynamic route guard test 337 passed; 11-route Member-only 410/zero-D1-write tests passed.
+- Production deploy job: SKIPPED; PR #41 remains unmerged.
+- Evidence: `evidence/api-legacy-member-access-20261213-0405wib.md`.
+
+
+
+## Run 107 — candidate A/B profile PATCH regression
+
+- PR #41 parent head `ad652a595a40f22074b4b641244328944afa1184`, Actions #601 / run `49024600145`: validate job SUCCESS; test log reports 352/352 passed, 0 failed, 0 skipped; production deploy job SKIPPED.
+- Added synthetic profile PATCH A/B test commit `8556284e2aee6dab343f7d1ea2d26c6b32490ec2`. The test body passes isolated `node --check`; exact commit has no workflow run or status at capture. Do not report full suite pass for this new commit.
+- Local repository clone/full npm test could not run because this execution container could not resolve `github.com`. This is an environment limitation, not a test pass.
+- Fresh Cloudflare read-only refresh: Worker v65 deployment `96b26110-9432-4d9d-915b-2e7193fd9c54`, version `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5`, 100% traffic; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`.
+- D1 read-only snapshot: 19 application/migration tables plus internal `_cf_KV`; 22 migration rows; no Koin tables; users=4, sessions=3, owner_guard=0, auth_attempts=0, trade_open_rate_limits=0. `rows_written=0`; `changed_db=false`.
+- Evidence: `evidence/auth-profile-patch-ab-20261213-0353wib.md`.
+
+
+## Run 108 — Admin target-role candidate validation
+
+- PR #40 exact head `7b549b1e10045999cd7cf42fd98735a8fec07fc2`; Actions #597 / run `49023168432`: validation SUCCESS; existing D1 migrations applied locally, export/restore to isolated SQLite passed, and `npm run check && npm test` reported 420/420 pass, 0 failed. Production deploy job SKIPPED.
+- Candidate tests cover Admin/Owner target rejection, Member adjustment success and role-change race with no ledger/idempotency/audit writes.
+- Current main remains unchanged and lacks the target-role predicate. This CI result validates the candidate only.
+- Task 107 profile PATCH test commit `8556284e2aee6dab343f7d1ea2d26c6b32490ec2` remains without exact-head Actions status; parent CI #601 does not include it.
+- Evidence: `evidence/auth-admin-wallet-target-role-20261213-0354wib.md`.
+
+
+## Run 109 — Owner bootstrap readiness check
+
+- Refreshed Worker settings through GET: only Admin username/password and Google client ID/secret secret bindings are present; no bootstrap key or Owner credential bindings. Values were not retrieved.
+- Read-only D1 role counts show 1 active Admin, 3 active Members and no Owner; `owner_guard` count is zero.
+- PR #40 candidate bootstrap tests were included in CI #597, whose validation job passed 420/420; local D1 migrations/export/restore passed and deployment was skipped.
+- Production bootstrap was not invoked; no secret, role, session, guard, or D1 state changed.
+- Evidence: `evidence/owner-bootstrap-production-readiness-20261213-0355wib.md`.
+
+
+## Run 110 — public MOU signature QA evidence
+
+- PR #40 exact candidate head `7b549b1e10045999cd7cf42fd98735a8fec07fc2`, CI #597 / `49023168432`: subtest 115 valid signature success passed; subtest 116 single-use replay rejection passed; subtest 117 invalid signature no-mutation passed. Full suite 420/420; local D1 migration/export/restore passed; deploy skipped.
+- Production `mou_documents` read-only status query returned no rows, so a positive live MOU link is unavailable. The existing production route smoke only proves the invalid UUID 404.
+- No live signing POST was sent; no production document, signature, audit or D1 state was changed.
+- Evidence: `evidence/public-mou-signature-flow-20261213-0356wib.md`.
+
+
+### Run 107 CI close-out — exact profile PATCH candidate head
+
+- PR #41 exact head `8556284e2aee6dab343f7d1ea2d26c6b32490ec2`, Actions #602 / `49025176121`: validate job SUCCESS; `npm run check` PASS; `npm test` **353/353 PASS**, zero failures and zero skipped; deploy job SKIPPED.
+- Log explicitly records test 116 `Member profile PATCH binds the update and audit actor to session owner, ignoring foreign user_id fields` as PASS.
+- This supersedes the earlier PENDING status for task 107. No production deployment.
+
+
+## Run 112 — D1 time-travel and Worker rollback inventory — 2026-12-13T04:02:40+07:00
+
+- D1 `biner-db` GET current Time Travel bookmark succeeded. The bookmark token is withheld from the report. Cloudflare API schema confirms a restore endpoint accepts a bookmark or timestamp and returns the previous bookmark for undo.
+- No production restore, export/import or D1 mutation was performed. Retention window and production restore RTO/RPO remain BELUM DIKETAHUI.
+- Worker v65 active deployment `96b26110-9432-4d9d-915b-2e7193fd9c54` / version `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5`; previous deployment `37de8b00-b381-4313-b99f-d1671c47bffd` / v64 `921bb7a3-0e26-43e5-8f6b-85911d1364c7` remains retrievable through GET.
+- No rollback or deployment action was performed. Recovery primitives exist, but production restore/rollback rehearsal is not proven.
+- Evidence: `evidence/backup-rollback-capability-20261213-0402wib.md`.
+
+
+## Run 113 — deployment event gate and rollback workflow
+
+- Current-main `.github/workflows/deploy.yml` blob `396d8d33421a8c761d3e393ef58e08acd7ce5dc1`: push-to-main, PR-to-main, and workflow_dispatch triggers. Validation always runs; production deploy is gated to push/workflow_dispatch on `refs/heads/main`. PR deployment is skipped.
+- Current-main validation runs source packing, install, `npm run check` and `npm test`; it does not apply local D1 migrations or export/restore the database. `package.json` has `db:local` and `db:remote`, but neither is invoked by this workflow.
+- PR #40 candidate workflow blob `61b723f58074d871ff9315348fa06da1a9e59fed` adds isolated local D1 migration, export/restore into SQLite, required-table/22-migration/FK checks; CI #597 passed 420/420 and deploy skipped.
+- No explicit rollback job/script/runbook found. Cloudflare API can create a new deployment with a 100% version target; v64 remains retrievable. D1 Time Travel bookmark exists, but no restore was performed.
+- Branch protection and required-review enforcement remain BELUM DIKETAHUI.
+- Evidence: `evidence/deployment-workflow-rollback-20261213-0402wib.md`.
+
+
+## Run 114 — GitHub change-control and environment gates
+
+- Repository metadata: public, default branch `main`, not archived; connected principal has Admin permission; auto-merge disabled.
+- PR review inventory: #40, #41 and #42 each have zero submitted reviews at capture; all remain open/unmerged.
+- Main deployment workflow has no `environment:` declaration, so no environment-level required-review gate is defined in the workflow. It references only secret names `CLOUDFLARE_API_TOKEN`, `CF_API_TOKEN`, `CLOUDFLARE_TOKEN`; values were not read.
+- Branch protection/rulesets, required checks, required approving review count, CODEOWNERS enforcement and bypass actors are BELUM DIKETAHUI because the available connector does not expose those endpoints.
+- Evidence: `evidence/deployment-change-control-20261213-0402wib.md`.
+
+
+## Run 116 — PR #38 candidate outcome QA
+
+- Exact candidate head `4d60d47d54d06a8f202a4bce45d70c82533bcdd0`, Actions #544 / `48880864972`: local D1 migrations, Koin provisioning/immutable ledger and expiry-state-machine steps passed; `npm run check` PASS; `npm test` **405/405 PASS**; deploy job SKIPPED.
+- CI test 92 proves scheduler stays fail-closed while readiness is false. Tests 121–123 explicitly pass market-direction HYBRID_5M outcome, expiry-policy fallback and stale/missing-feed `VOID_REFUNDED` behavior. These tests conflict with the active visual-only/no-auto-refund requirements; CI green is not spec acceptance.
+- Source/schema mismatches are documented in the evidence file; no production change.
+
+
+## Run 120 — Admin Koin write tests
+
+- PR #38 CI #544 includes Admin credit tests: success/atomic ledger and house counter-entry, idempotent replay, idempotency payload mismatch, rollback after later audit failure, and Admin/Owner target rejection.
+- No dedicated integration test found for `savePolicy`/pause Global writes, policy actor/reason audit, effective-time scheduling or policy idempotency.
+- Candidate Admin credit/policy writes are not blocked by `KOIN_ROUND_ENGINE_READY=false`; this is a deployment risk while Gate 0 is NO-GO. No write endpoint was called.
+- Evidence: `evidence/admin-koin-write-surface-20261213-0407wib.md`.
+
+
+## Run 121 — Member A/B resource coverage
+
+- PR #38 Koin tests verify summary binds Member A and round-list query binds Member A, but no Member B fixture or foreign round-detail tampering assertion exists; history A/B is also missing.
+- PR #41 profile/notification A/B suite passed exact-head CI #602 (353/353), including profile PATCH actor/target ownership. Candidate remains unmerged.
+- Koin stats endpoint/test is absent.
+- Evidence: `evidence/koin-member-resource-ownership-20261213-0407wib.md`.
+
+
+## Run 122 — Koin session role test coverage
+
+- Candidate tests directly verify Member/Admin handler role rejection, but do not exercise the Worker fetch handler's actual cookie namespace selection for `/api/koin/*` and `/api/admin/koin/*`.
+- Current main uses separate Member/Admin/Owner cookies; PR #38 candidate preserves that selector before calling Koin API.
+- Owner access to Admin Winrate is not specified; no assumption is made.
+- Evidence: `evidence/koin-session-route-consistency-20261213-0408wib.md`.
+
+
+## Run 123 — retry/idempotency test evidence
+
+- PR #41 exact head `8556284e2aee6dab343f7d1ea2d26c6b32490ec2`, CI #602 353/353 includes D1 batch-failure cleanup and profile/notification A/B tests; deploy skipped.
+- PR #38 exact head `4d60d47d54d06a8f202a4bce45d70c82533bcdd0`, CI #544 405/405 includes Admin credit idempotent replay/payload mismatch/rollback and settlement state fail-closed tests; deploy skipped.
+- Neither suite tests current-main generic stale PROCESSING recovery after process crash, provider orphan invoice recovery, Koin settlement after restart, or Koin policy-write idempotency.
+- Evidence: `evidence/api-retry-idempotency-20261213-0409wib.md`.
+
+
+## Run 124 — API rate-limit/CORS security baseline
+
+- Cloudflare Rulesets API read-only check: only leaked-credential rule is enabled at 5 requests/10s, 10s block; no general rate-limit rule.
+- Worker auth lockout is 8 failures/15m; trade-open 30/60s per user. Both return 429 without Retry-After; trade helper's retryAfter is not surfaced.
+- Public MOU and Dipay callback have payload/signature controls but no rate limiter. Candidate Koin routes have idempotency but no request-rate limiter.
+- No Access-Control-Allow headers or OPTIONS handler; API preflight returns 404.
+- Evidence: `evidence/api-rate-limit-cors-20261213-0410wib.md`.
+
+
+## Run 126 — exact-head Owner bootstrap CI and isolated D1 proof
+
+- PR #40 exact head: `7b549b1e10045999cd7cf42fd98735a8fec07fc2`; Actions run #597 (`49023168432`) completed SUCCESS.
+- Validation job passed source packing, dependency install, 22 existing migrations against isolated local D1, local D1 export/restore into isolated SQLite, and foreign-key validation: 19 tables, 22 migrations, zero FK violations.
+- Exact run log for `npm run check && npm test`: 420 tests, 420 passed, zero failed. Production deploy job: SKIPPED.
+- Runtime QA covers Member-cookie bootstrap, separate Owner cookie, same-Member guard recovery, Admin/second-owner rejection, missing/wrong key fail-closed, and rollback after audit/session batch failure. Local-D1 integration uses synthetic QA identities and isolated database only.
+- PR #40 remains draft/open/unmerged and has no submitted review. Worker v65 remains deployed at 100%; no deployment or production D1 mutation was performed.
+- Current production Worker settings lack bootstrap-key and Owner credential bindings; Owner row and owner_guard are absent. Candidate CI does not close production Owner readiness.
+- Evidence: `evidence/owner-bootstrap-regression-20261213-0428wib.md`.
+
+**Next exact task:** `G0-KOIN-CANDIDATE-CURRENT-HEAD-127`.
+
+
+## Run 127 — candidate CI refresh and unverified latest Koin gate
+
+- PR #38 no-auto-refund candidate head `42fcff60dd429e48fe5d515a8de20086643b330f`; Actions run #638 (`49034835373`) completed SUCCESS. Exact log: 412 tests, 412 passed, 0 failed. Local D1 migration, Koin account provisioning/immutable ledger and round state-machine/technical-refund checks passed. Production deploy job SKIPPED.
+- PR #38 latest head `aa10e42eb432f8d420c175601a0eba90646d6c7a` adds Admin write readiness gating and tests; no workflow run is currently associated with this exact head. Treat this patch as unverified until a fresh CI run proves it.
+- PR #44 latest head `4fd7d30d682a82e0c5e4e4f55635f35627b8d7e3`; Actions run #648 (`49035043264`) completed SUCCESS. Exact log: 359 tests, 359 passed, 0 failed. Legacy runtime tests explicitly opt in; production/default legacy route mode remains disabled. Production deploy job SKIPPED.
+- Previous PR #44 run #637 had 36/359 failures from legacy runtime tests that did not opt into the retired endpoints. The latest head corrected test mode and config reporting; #648 is green.
+- Both candidate PRs remain unmerged. No production Worker deployment, D1 migration, backup/restore, user provisioning, balance, ledger, round or settlement mutation occurred.
+- Evidence: `evidence/koin-technical-state-no-auto-refund-20261213-0533wib.md`.
+
+## Run 128 candidate CI refresh — 2026-12-13T06:23:24+07:00
+
+- PR #38 remains draft/unmerged. Current head `daf7863721870d19c1e8f2a383d506002a3b1f90` contains a strict Admin write readiness regression test. No Actions run was returned for this exact head at capture time.
+- Actions #638 passed 412/412 on earlier commit `42fcff60dd429e48fe5d515a8de20086643b330f`; this is historical evidence only and does not certify the new test commit.
+- PR #47 is closed/unmerged. Latest inspected run #659 failed the user-flow parity assertion; deploy job was skipped. No PR #47 code was merged or deployed.
+- No production Worker deploy, D1 migration/write, backup restore, user provisioning, or rollback was performed.
+- Gate 0 release status remains NO-GO until exact-head CI, technical recovery, public baseline provenance, external consumer inventory, auth isolation, and rollback evidence are complete.
+
+## Run 129 — PR #47 production deployment and PR #38 candidate status — 2026-12-13T06:29:30+07:00
+
+- PR #47 merged as `431a01a8738d7545fa4ba40d4486e43927562db0`.
+- Actions #661: source validation SUCCESS; production Worker deploy SUCCESS. Active deployment `28c72031-a199-4df6-a508-f96a502fe7d3`, version `e351eadc-1f96-475b-b238-1576beef7673`, 100% traffic.
+- The merge physically removed retired backend handlers/helpers and obsolete tests; no public/auth UI or legal-page source changed. Existing 410 guard remains. D1 migration/schema unchanged.
+- PR #38 remains draft/unmerged/non-mergeable against stale base `1f05f2d`; head `daf7863721870d19c1e8f2a383d506002a3b1f90`. Exact-head CI not found. Prior #638 result is for a different commit.
+- This run did not merge or deploy. The production deployment is recorded as an external merge/CI event. No rollback was attempted; no public regression is proven.
+
+## Run 130 — Owner bootstrap candidate CI
+
+- PR #48: `fix(auth): restore atomic Owner bootstrap from Member session`, head `039bbe00d32d53b0d9d3f55edf6220044b4eaaaa`, base current main `431a01a8738d7545fa4ba40d4486e43927562db0`, mergeable=true.
+- Added seven synthetic runtime regression tests. GitHub Actions #662 validate job is in progress; no exact-head result yet.
+- No deployment job, production secret change, D1 write/migration, user provisioning, or Owner bootstrap was performed.
+- Current production Worker remains at PR #47 deployment/version `28c72031` / `e351eadc`.
+
+## Run 131 — PR #48 exact-head validation
+
+- PR #48 head `61db253f8c0a0daca4710d13e8a6a7d451403ac8`.
+- Actions #662 failed one stale static assertion in `tests/audit-context.test.mjs`; updated it to assert the atomic audit batch.
+- Actions #663 PASS: `npm run source:pack`, dependency install, `npm run check`, `npm test`; 290 passed, 0 failed. Deploy job SKIPPED (pull_request event).
+- PR #48 remains open and unmerged. Production Owner secret remains absent; no secret was set.
+
+## Run 132 — PR #48 profile ownership regression
+
+- PR #48 exact head `e5f8a73a251948c3a92c9ac3fc8678897fbfaec5`.
+- Actions #665 validation PASS: source pack, install, `npm run check`, `npm test`; 293 passed, 0 failed. Deploy job skipped.
+- New profile A/B tests pass alongside the existing notification A/B runtime suite.
+- Koin resource A/B tests remain unavailable in production because Koin endpoints/schema are not deployed.
+
+## Run 133 — API and zone security configuration
+
+- Worker response security headers and CSP mapped from current main.
+- Auth rate limiting: 8 failed attempts / 15 minutes; no global API rate limit; no Retry-After header.
+- Cloudflare zone settings read-only: HSTS disabled, Always Use HTTPS off, SSL Full. No setting was changed.
+- No production deployment, D1 write, secret change, or rollback was performed by this audit.
+
+## Run 134 — D1 Time Travel and rollback readiness
+
+- D1 API Time Travel bookmark GET succeeded for `biner-db`; current bookmark recorded in `evidence/d1-time-travel-and-release-rollback-20261213-0638wib.md`.
+- Cloudflare D1 export/import and Time Travel restore endpoints exist. No export/import/restore was executed. Retention period and restore success remain BELUM DIKETAHUI.
+- Repository has 22 forward migrations only. No backup/restore or reverse-migration script found.
+- `package.json` `source:restore` is source packing, not DB restore. `db:remote` applies migrations; not run.
+- Deployment workflow has validate/deploy only; no rollback job. Previous validated Worker commit/version can be redeployed, but no rollback rehearsal exists.
+
+## Run 136 PR #49/50/51 release refresh
+
+- PR #49 merge `109877939349191b5951fd765bf57c581642762e`; Actions #667 validation PASS and existing Worker deploy PASS; active Worker version `86341029-6c4e-4b1a-9c61-1e2f09ccecb0`.
+- PR #50 Member notification poller fix: Actions #668 PASS, 287/287; deploy SKIPPED.
+- PR #51 Owner bootstrap fix is based on current main; Actions #669 validation in progress; deploy must remain skipped.
+- D1 post-PR #49 remains 22 migrations, no Koin schema; all SELECT-only.
+
+## Run 137 — current-main candidate validation
+
+- PR #51 Owner bootstrap fix: Actions #669 PASS, `npm run check` + `npm test`, 294/294; deploy SKIPPED.
+- PR #50 Member notification poller fix: Actions #668 PASS, 287/287; deploy SKIPPED.
+- PR #48 closed unmerged as superseded; no production merge/deploy from the Owner bootstrap candidate.
+- Both candidate PRs remain open and unmerged.
+
+
+## Run 138 — exact-head CI and release check
+
+PR #38 latest head `daf7863721870d19c1e8f2a383d506002a3b1f90` returned no associated pull_request workflow runs and no combined commit statuses. The candidate workflow declares pull_request validation and limits production deployment to push/workflow_dispatch on main, but no exact-head validation result is available. Current branch comparison is diverged: 125 commits ahead and 11 behind main; PR mergeable=false. A local clone attempt could not resolve github.com in this execution environment, so `npm run check` / `npm test` were not run locally. Treat latest Admin gate as CI UNKNOWN, not PASS.
+
+
+## Run 140 — QA and release revalidation
+
+- Current main Actions #667: `npm run check` PASS; `npm test` 284/284 PASS; existing Worker deploy succeeded.
+- PR #50 Actions #668: 287/287 PASS; deploy skipped. PR #51 Actions #669: 294/294 PASS; deploy skipped. Both candidates remain open/unmerged.
+- HSTS disabled and Always Use HTTPS off. D1 restore and Worker rollback rehearsal remain unproven.
+- Browser Rendering screenshot was rate-limited (HTTP 429); no new screenshot artifact created.
+- No production code/config/schema/data/secret/deployment change.
+- Evidence: `evidence/gate0-run140-current-main-domain-d1-ui-qa-20261213-0732wib.md`.
+
+## Run 141 — live public QA and CI revalidation
+
+- Cloudflare Browser Run / Playwright: 38 source-derived GET routes, 37×200 + one expected MOU 410, zero errors; 22/22 static assets 200. Seven mobile 390×844 screenshots plus one desktop 1440×1000 screenshot captured with SHA-256 in `evidence/public/public-screenshot-set-run141-20261213-0840wib.json`.
+- Main Actions #667: validate PASS and production Worker deploy PASS; 284/284 tests. PR #50 Actions #668: validate PASS, 287/287, deploy skipped. PR #51 Actions #669: validate PASS, 294/294, deploy skipped.
+- Local `npm run check`/`npm test` were not run because this execution container cannot resolve GitHub DNS for a local clone; exact-commit GitHub Actions results are available.
+- D1 backup/restore drill and production Worker rollback rehearsal remain BELUM DIKETAHUI. Zone HSTS disabled and Always Use HTTPS off. No production settings were changed.
+- Evidence: `evidence/gate0-run141-live-public-d1-market-20261213-0837wib.md`.
+
+## Run 141 — D1 Time Travel recovery readiness
+
+- D1 database version is `production`; read-only current bookmark retrieval and historical bookmark retrieval for `2026-12-12T23:00:00Z` both succeeded.
+- Cloudflare documents Time Travel as always-on for production D1; retention is 7 days (Free) or 30 days (Paid), but account plan tier is BELUM DIKETAHUI. Restore overwrites the database in place and cancels in-flight work; no production restore was attempted.
+- Time Travel availability: PASS. Non-production restore rehearsal and rollback proof: PARTIAL / BELUM DIKETAHUI. Next task `G0-LOCAL-D1-RESTORE-REHEARSAL-143`.
+- Evidence: `evidence/gate0-d1-time-travel-readiness-run141.md`. Official reference: https://developers.cloudflare.com/d1/reference/time-travel/.
+
+## Run 141 — local restore tooling blocker
+
+- Runtime has Node.js 22.16.0/npm 10.9.2 but no Wrangler, no sqlite3 CLI, no repository worktree, no `.git`, and no `node_modules`. Container GitHub DNS resolution failed, so a local D1 restore drill cannot run here.
+- No separate QA D1 was specified; production `biner-db` remains read-only. This is an environment blocker, not evidence that Time Travel is unavailable.
+- Evidence: `evidence/gate0-local-d1-restore-tooling-run141.md`.
+
+## Run 142 — isolated local D1 migration/export/restore rehearsal
+
+- Current `main` workflow `.github/workflows/deploy.yml` (blob `396d8d33421a8c761d3e393ef58e08acd7ce5dc1`) does not run D1 migration/export/restore. It runs source packaging, dependency install, `npm run check`, and `npm test`.
+- Candidate PR #40 adds `npm run db:local` and `npx wrangler d1 export biner-db --local`, then restores the SQL dump into an in-memory SQLite database. Candidate workflow blob: `61b723f58074d871ff9315348fa06da1a9e59fed`.
+- PR #40 head `7b549b1e10045999cd7cf42fd98735a8fec07fc2` remains DRAFT/OPEN/UNMERGED and mergeable=false at inspection. Actions #597 / run ID `49023168432` validated merge ref `393c037156a9ed21354271acbc3ec235f41fc4ec`.
+- CI log confirms Wrangler `Resource location: local`; local state path `.wrangler/state/v3/d1`; 22 migrations applied; export restored to isolated SQLite with 19 tables, 22 migration rows, and 0 foreign-key violations.
+- The same validation job passed `npm run check && npm test`: 420/420 tests, 0 failures, 0 skipped. Production deploy job was SKIPPED.
+- **Status:** local synthetic D1 restore rehearsal PASS at candidate-CI level. Main CI coverage is absent until the candidate workflow is accepted. This test is a fresh local migration/export/SQLite restore, not a production D1 backup or Time Travel restore.
+- Production Time Travel restore, retention tier, RTO/RPO, Worker rollback rehearsal, and current-main restore CI remain unverified. No production D1 export/import, restore, write, migration, Worker deployment, or traffic change occurred.
+- Evidence: `evidence/gate0-local-d1-restore-ci-run142.md`.
+
+## Run 143 — Worker rollback candidate precheck
+
+- Cloudflare read-only version/deployment inspection confirms current v71 and previous v70 candidate use the same D1 UUID/binding, runtime compatibility date/flags, usage model, and secret binding names.
+- Current main commit `109877939349191b5951fd765bf57c581642762e` is a direct child of `431a01a8738d7545fa4ba40d4486e43927562db0`; the intervening commit changed source/UI and tests only, with no migration/schema file.
+- Exact source commit association for v70 is BELUM DIKETAHUI because version metadata exposes no Git SHA. Operational rollback was not run; no traffic shift or deployment mutation was made.
+- **Status:** rollback binding/runtime precheck PASS; schema compatibility precheck PASS WITH LIMITATION; operational rollback NOT RUN.
+- Evidence: `evidence/gate0-worker-rollback-compatibility-run143-20261213.md`.
+
+### Owner bootstrap recovery candidate — exact-head CI
+
+- PR #51 head `e869fbe3b8240e1e6fcb12de291bc4f512514f26`, Actions Run #675 / `49061799388`: validation SUCCESS, `npm run check` PASS, `npm test` 297/297 PASS (0 failed), including the three new recovery/guard/key regression tests.
+- Existing Worker deploy job was SKIPPED. This is candidate CI only; no merge, secret change, Owner provisioning, or production deployment.
+- Codex re-review was requested after the fix; review state remains pending.
+
+## Run 143 — production D1 export and retrieval
+
+- Cloudflare D1 `d1`-compatibility export completed and uploaded one SQL part. The returned signed URL could not be retrieved: direct fetch returned HTTP 403; R2 bucket-list API returned 403 code `10042` because R2 is not enabled. Container DNS to the R2 host also failed.
+- Post-export D1 SELECT succeeded with 22 migrations; `rows_written=0`, `changed_db=false`.
+- **Status:** production export completion PASS; artifact retrieval and isolated import/restore BLOCKED. No production Time Travel restore was attempted and no R2/D1 resource was created.
+- Evidence: `evidence/gate0-production-d1-export-restore-blocker-run143-20261213.md`.
+
+### Owner bootstrap SQL semantics — isolated SQLite
+
+- In-memory SQLite rehearsal with synthetic rows verified initial promotion, conditional audit/session insertion, lost-response replacement session, and mismatched-guard rejection.
+- Result PASS for SQLite statement semantics; not a D1-local integration test. PR #51 exact-head CI remains the application-level test evidence.
+- Evidence: `evidence/gate0-owner-bootstrap-sqlite-semantics-run143-20261213.md`.
+
+## Run 143 — Owner bootstrap D1 integration QA
+
+- PR #51 exact-head Actions #682 / run ID `49063521908`: validation SUCCESS.
+- `npm run check` PASS; `npm test` 298/298 PASS; local-D1 lost-response recovery integration PASS.
+- Test uses existing `biner-db` binding with `--local), synthetic Member identities and synthetic bootstrap key; cleanup runs in `finally`.
+- Deploy existing BINER Worker job SKIPPED. No production D1 writes, Owner provisioning, secrets, or traffic changes.
+- Evidence: `evidence/gate0-owner-bootstrap-local-d1-recovery-run143-20261213.md`.
+
+## Run 144 — Worker rollback compatibility and UI regression validation
+
+- Current Worker v71 and previous v70 have matching runtime metadata, D1 binding identity, secret binding names, and migration compatibility. GitHub deployment runs #661 and #667 correlate the versions with main commits `431a01a` and `1098779`; the intervening commit changes no migration file.
+- v70 is not a safe product rollback: it predates PR #49 and would restore removed MOU and legacy finance/Dipay UI polling/submission paths. Those backend endpoints are retired; the UI affordances violate the final non-cash boundary. No operational rollback or traffic shift was performed.
+- Cloudflare rollback would create a new Worker deployment referencing the old version at 100%; the force bypass was not used. Preview URLs are disabled, so version-preview smoke testing is unavailable.
+- PR #53 account-settings regression fix: exact-head Actions #684 passed source packing, `npm run check`, and `npm test` 290/290. Deploy job skipped. Fresh Codex re-review requested; pending.
+- D1 SELECT-only recheck: 22 migrations; latest `0022_dipay_qris_invoices.sql`; rows_written=0; changed_db=false.
+- Production rollback, Time Travel restore, and RTO/RPO remain unverified. No production deployment, D1 write, migration, secret/config change, or traffic shift.
+- Evidence: `evidence/gate0-run144-worker-rollback-and-member-account-settings-20261213.md`.
+
+## Owner bootstrap candidate review — PR #51
+
+- Exact current-main candidate head `c640658e57fecd1a0db74ae7f99360ef7f79c5f3`; Actions #682 passed `npm run check`, `npm test` 298/298, and local-D1 lost-response recovery integration.
+- Fresh Codex re-review completed with no findings. PR remains open/unmerged and deploy skipped.
+- This closes the candidate-code review finding only; production Owner account/guard/bootstrap credential readiness remains unverified and Gate 0 NO-GO.
+
+## Run 145 — PR #53 exact-head review and CI close-out
+
+- PR #53 head 822605cb30b1c234dcf906d1e845f4bb05ccdf84, based on current main 109877939349191b5951fd765bf57c581642762e.
+- Actions #684 / run ID 49064175642: validation SUCCESS; npm run check PASS; npm test 290/290 PASS, 0 failures and 0 skips. Local-D1 non-cash legacy-route integration test PASS.
+- Deploy existing BINER Worker job SKIPPED. PR remains open, mergeable, unmerged and undeployed.
+- Fresh Codex re-review on exact head: no major issues. Prior P2 account-settings thread resolved/outdated.
+- Source preservation checks: publicLandingView() identical, authView() identical, and entire src/index.js identical to current main.
+- This closes candidate review/CI only; it does not establish Gate 0 GO or authorize merge/deployment.
+- Evidence: evidence/gate0-run145-pr53-review-d1-schema-20261213.md.
+
+## Run 145 — D1 export/restore alternative search
+
+- GitHub Actions runs #597 (PR #40), #682 (PR #51), and #684 (PR #53) have no retained workflow artifacts.
+- PR #40 is a stale-base draft and mergeable=false; its local restore CI is not a reusable production-export artifact.
+- Cloudflare OpenAPI exposes D1 export as a POST that returns a one-hour signed download URL; no alternate export-byte stream endpoint is defined.
+- D1 import uses an R2 presigned upload URL followed by ingest/poll. The previously observed R2/signed URL HTTP 403 therefore blocks both artifact retrieval and the normal import path.
+- No new export/import was started. No R2 or D1 resource was created; no production restore attempted.
+- Safe isolated production-export restore rehearsal remains unavailable with existing verified resources.
+- Evidence: evidence/gate0-d1-restore-artifact-search-run145-20261213.md.
+
+## Run 145 — Owner bootstrap candidate QA
+
+- PR #51 exact head c640658e57fecd1a0db74ae7f99360ef7f79c5f3; Actions #682 / run ID 49063521908 validation SUCCESS.
+- npm run check PASS; npm test 298/298 PASS, 0 failures and 0 skips.
+- Local-D1 integration test simulating lost Set-Cookie response, same-owner recovery, different-Member rejection and invalid-key rejection PASS.
+- Deploy existing BINER Worker job SKIPPED; PR remains open/unmerged.
+- Fresh Codex code review reports no major issues; prior P2 thread resolved/outdated. Separate security review requested (comment 7666066909), pending.
+- Evidence: evidence/gate0-owner-bootstrap-role-isolation-run145-20261213.md.
+
+
+## Run 146 — Owner bootstrap security regression
+
+- PR #51 head `8a77e0e793abb974735a36895faab6e60f8a84e2`; exact base main `109877939349191b5951fd765bf57c581642762e`.
+- GitHub Actions run `49072063376`, validation job `150947739387`: `npm run check` PASS; `npm test` 300/300 PASS; failures 0; skipped 0.
+- Local-D1 integration verifies paused first-time promotion rejection, same-Owner recovery while paused, lost-Set-Cookie recovery, second-Member rejection, and eight failed bootstrap-key guesses followed by a 429 response.
+- Deploy existing BINER Worker job: SKIPPED. PR #51 remains open, unmerged and undeployed.
+- Both P2 review threads were resolved after exact-head CI. Fresh Codex review requested against the new head; independent review result pending.
+- Evidence: `evidence/gate0-owner-bootstrap-security-hardening-run146-20261213.md`.
+
+
+## Run 147 — Owner atomic-admission CI
+
+- PR #51 exact head: `162967922317030fb924d32fb0e8af4734d75626`, base main `109877939349191b5951fd765bf57c581642762e`.
+- GitHub Actions run #687 / `49076559159`: validation job success.
+- `npm run check`: PASS.
+- `npm test`: 301/301 PASS, 0 failures, 0 skipped.
+- Runtime test covers 24 concurrent guesses and asserts exactly 8 key comparisons plus 16 429 rejections.
+- Local-D1 integration covers the same burst and persisted IP/user attempt counters.
+- Existing Worker deployment job: SKIPPED. PR remains open/unmerged/undeployed.
+- P2 review thread for non-atomic admission resolved after exact-head CI. Fresh Codex security review requested; result pending.
+- Evidence: `evidence/gate0-run147-owner-atomic-admission-d1-time-travel-20261213.md`.
+
+
+## Run 147 — final API isolation candidate CI
+
+- PR #51 final candidate head at capture: `6368102e352ae2b95e9a205746b0de64e0cc1574`.
+- GitHub Actions #689 / `49077069082`: validation SUCCESS; `npm run check` PASS; `npm test` 305/305 PASS; failures=0; skipped=0.
+- Added A/B notification ownership tests and retained Member-session role isolation after Owner promotion: PASS.
+- Local-D1 Owner bootstrap integration and concurrent 24-request rate-limit burst: PASS.
+- Existing Worker deploy job: SKIPPED; PR remains open/unmerged/undeployed.
+- Fresh Codex security review requested in comment `7667506004`; pending.
+- Evidence: `evidence/gate0-run147-api-session-role-isolation-map-20261213.md`.
+
+
+## Run 148 — exact-head CI pending
+
+- PR #51 head updated to `63dce1a15a47377b7f229ca6c453ea72f9314a38` with duplicate-Owner prevention and runtime/local-D1 regression tests.
+- Actions run `49081794046` started for the exact head; validation was IN_PROGRESS at capture. Previous parent head `6368102...` passed check and 305/305 tests plus local-D1 integration; this is not evidence for the new head.
+- Worker deployment is not requested or authorized; PR workflow deploy job must remain skipped.
+- Fresh security review requested at comment `7668175910`; pending.
+- Evidence: `evidence/gate0-run148-legacy-owner-singleton-guard-fix-20261213.md`.
+
+
+## Run 148 — CI completion for Owner duplicate-prevention candidate
+
+- Exact PR head `63dce1a15a47377b7f229ca6c453ea72f9314a38`.
+- GitHub Actions run `49081794046`: validation SUCCESS; `npm run check` PASS; `npm test` 306/306 PASS (0 failures, 0 skipped); local-D1 integration subtest `Owner bootstrap recovers a lost Set-Cookie response on local D1 without changing guard ownership` PASS, including the new legacy Owner/no-guard scenario; deploy existing Worker job SKIPPED.
+- The new runtime regression is test 116 and passed; full test suite ended at 306/306.
+- Fresh Codex security review requested at PR comment `7668175910`; pending. The review thread for duplicate Owner remains unresolved until independent review confirms the fix.
+- Run URL: https://github.com/aryaandrayugabali01-hue/bin/actions/runs/49081794046
+- Evidence: `evidence/gate0-run148-legacy-owner-singleton-guard-fix-20261213.md`.
+
+
+## Run 148 — D1 recovery capability recheck
+
+- D1 database inventory: no separate BINER QA D1 exists; only existing `biner-db` is associated with BINER.
+- Current and historical D1 Time Travel bookmarks are readable. No restore endpoint was invoked.
+- R2 list API returned HTTP 403, code 10042, requiring R2 enablement. No R2 bucket was created or enabled.
+- Local D1 migration/restore CI evidence remains valid for isolated local SQLite only; it does not establish production export/restore capability.
+- Production D1 restore drill, backup retention, and RTO/RPO remain BELUM DIKETAHUI. No production D1 writes or deployment occurred.
+
+
+## Run 149 — exact-head Owner singleton CI
+
+- PR #51 exact head: `d659920b510542b590155abdc04a420f1619d11e`.
+- GitHub Actions run **703 / 49088044036**: validation SUCCESS; `npm run check` PASS; `npm test` **313/313 PASS**, 0 failures, 0 skipped; dedicated Owner local-D1 integration PASS; production Worker deployment SKIPPED.
+- Runtime regression cases cover guarded Owner reuse, one legacy Owner adoption, duplicate/mismatched guard fail-closed behavior, and concurrent dedicated logins.
+- Previous intermediate run 702 failed only in test cleanup because audit logs are immutable. The integration now uses a disposable isolated D1 persistence directory and removes the directory as a whole; it does not delete audit rows.
+- Fresh Codex review requested on exact head in PR comment `7669091462`; pending. P2 thread not yet resolved.
+- Evidence: `evidence/gate0-run149-dedicated-owner-login-singleton-d1-catalog-20261213.md`.
+
+## Run 150 — Owner bootstrap local-D1 isolation candidate
+
+- PR #51 candidate head `248841a585acf613ea67a2dbb2373bde907dc18a`; changed only `tests/owner-bootstrap-recovery-local-d1.integration.test.mjs`.
+- The bootstrap-recovery integration now uses a unique disposable Wrangler `--persist-to` directory for migrations, SQL commands, query helpers, and `wrangler dev`. The test discards that directory as a unit and does not attempt to delete immutable audit rows.
+- GitHub Actions run #49092701854: `npm run check` PASS; `npm test` 313/313 PASS, 0 failures, 0 skipped; both local-D1 integration tests PASS; production deployment SKIPPED.
+- Fresh Codex review requested on exact head in PR comment `7669777367`; pending.
+- Package manifest integrity: 64/64 payload hashes and byte lengths PASS.
+- Production D1 recheck used SELECT only: 22 migrations; no Koin schema; users=4, Owners=0, owner_guard=0, wallets=18, ledger=0, positions=0, sessions=3; `rows_written=0`, `changed_db=false`.
+- No build/lint/typecheck script exists in current `package.json`; available scripts are `check` and `test`.
+- Production deployment job was skipped. No public/auth pages, Worker, D1, balances, ledger, rounds, settlements, users, sessions, or secrets changed.
+
+
+## Run 151 — exact-head Owner candidate CI and review
+
+- PR #51 head `248841a585acf613ea67a2dbb2373bde907dc18a`, based on production main `109877939349191b5951fd765bf57c581642762e`.
+- Actions run `49092701854`: `npm run check` PASS; `npm test` 313/313 PASS; zero failures, zero skips; two local-D1 integration tests PASS; Worker deployment SKIPPED.
+- Codex general review of this exact head returned “Didn't find any major issues.” This does not replace an explicit security review; that request remains pending.
+- Candidate remains open/unmerged/undeployed. Production Owner secret binding names are absent and live Owner/owner_guard counts remain zero.
+- Production D1 read-only queries report `rows_written=0`, `changed_db=false`; no production changes.
+- Evidence: `evidence/run151-live-worker-d1-and-pr-review-20261213.md`.
+
+
+## Run 151 addendum — evidence PR validation
+
+- PR #52 exact head `f31935f1365743a835cc8799107ffc70abbe487a`: Actions Biner CI `49098302557` SUCCESS; `npm run check` PASS; `npm test` 284/284 PASS; production deploy job SKIPPED.
+- Local v70 runtime rollback rehearsal `49098302554` SUCCESS: isolated local D1 rebuilt from v70 migrations, local Worker health/config and public route checks PASS, retired legacy API routes returned expected HTTP 410. This does not establish production traffic rollback or D1-native import.
+- PR #51 exact head `248841a...` still has 313/313 CI PASS and general Codex review with no major issues; explicit security review requested and pending.
+- PR #52 re-review requested after correcting the two P2 documentation findings; result pending.
+- No production Worker, D1, user, balance, ledger, round, settlement or secret changes.
+
+
+## Run 152 — candidate CI and rollback rehearsal revalidation
+
+- PR #52 docs-only candidate exact head 3977e4da9b74f7df130db63fcef82d0e39fea67b: Actions validation run 49103700947 SUCCESS; npm run check PASS; npm test 284/284 PASS; production deploy job SKIPPED.
+- PR #52 local v70 rollback rehearsal run 49103700952 SUCCESS. It remains an isolated local Worker + local D1 rehearsal, not production traffic rollback or D1-native restore.
+- Codex exact-head general review found no major issues; all four inline review threads were resolved.
+- PR #51 Owner candidate exact head 248841a585acf613ea67a2dbb2373bde907dc18a: Actions 49092701854 SUCCESS; npm run check PASS; npm test 313/313 PASS; isolated local-D1 integrations PASS; deployment SKIPPED. General review clean; explicit security review remains pending.
+- Neither candidate is merged or deployed. Production Worker v71 remains at 100%; production D1 remains unchanged.
+- Overall Gate 0 remains NO-GO because security review/production Owner readiness, Koin implementation, market/public acceptance, D1-native restore and production rollback remain incomplete.
+
+## Run 153 — exact-head CI and rollback evidence
+
+- PR #51 exact head `248841a585acf613ea67a2dbb2373bde907dc18a`: Actions `49092701854` SUCCESS; `npm run check` PASS; `npm test` 313/313 PASS; isolated local-D1 integration PASS; production deployment SKIPPED. General code review clean; explicit security-review status remains null.
+- PR #52 exact head `3977e4da9b74f7df130db63fcef82d0e39fea67b`: validation `49103700947` SUCCESS; `npm run check` PASS; `npm test` 284/284 PASS; production deployment SKIPPED.
+- PR #52 local v70 rollback rehearsal `49103700952` SUCCESS on isolated local Worker + local D1. It does not prove production traffic rollback or D1-native restore.
+- Both PRs remain OPEN/unmerged/undeployed. Production Worker v71 remains unchanged.
+- Evidence: `evidence/run153-live-cloudflare-d1-and-pr-review-20261213.md`.
+- Gate 0 remains NO-GO; production release not authorized.
+
+
+## Run 154 — current main and candidate validation state
+
+- Main commit `109877939349191b5951fd765bf57c581642762e`: Actions run `49041397913` SUCCESS; `validate` job SUCCESS and existing Worker deployment job SUCCESS. Cloudflare confirms Worker v71 at 100% traffic.
+- PR #51 exact head `248841a585acf613ea67a2dbb2373bde907dc18a`: Actions `49092701854` SUCCESS; `npm run check` PASS; `npm test` 313/313 PASS; isolated local-D1 integration jobs PASS; production deploy SKIPPED. General review clean; explicit security-review status remains null.
+- PR #52 exact head `3977e4da9b74f7df130db63fcef82d0e39fea67b`: Actions `49103700947` SUCCESS; `npm test` 284/284 PASS; local v70 rollback rehearsal `49103700952` SUCCESS. The rehearsal is local-only; D1-native import and production traffic rollback remain NOT RUN.
+- Live public/runtime probes in Run 154: root 200, favicon redirect 301->200, API config 200. Terms route probe was blocked by Browser Rendering rate limit, not an origin response.
+- No local repository checkout/test was run in this documentation-only execution. The cited exact-head CI results are existing CI evidence, not tests run by this execution.
+- Both candidate PRs remain open/unmerged/undeployed. No production deployment was initiated by this run. Overall Gate 0 remains NO-GO.
+
+
+## Run 156 — PR #51 exact-head validation
+
+- PR #51 exact head: `0a1b3712ce7e60fb6059c452447a2a17febe4124`; exact-head Actions run #49129034629 / workflow run #710.
+- `npm run check`: PASS. `npm test`: 315/315 PASS, 0 failed, 0 skipped.
+- Isolated local-D1 integration: both Owner bootstrap recovery and dedicated Owner login tests PASS; the latter includes the 24-request concurrent invalid-password throttle assertion.
+- Existing Worker deployment job: SKIPPED. PR remains OPEN/unmerged/undeployed.
+- Explicit security review request comment `7675203367` is pending; do not treat general review as security approval.
+- Evidence: `evidence/run156-control-login-security-hardening-telemetry-20261213.md`.
+
+
+## Run 156 continuation — final dual-key exact-head CI
+
+- Final PR #51 candidate head `403af36f0c7585ae3f658208a212b40f5d7d38a6`; GitHub Actions run #49129635359 / workflow run #714 PASS.
+- `npm run check`: PASS. `npm test`: 315/315 PASS, 0 failed, 0 skipped.
+- Local-D1 integration: Owner bootstrap recovery PASS; dedicated Owner login PASS, including 24-request concurrent invalid-password burst and alternate-IP account-key rejection.
+- Worker deployment job: SKIPPED. PR remains open, unmerged and undeployed. Explicit security-focused review pending in comment `7675299021`.
+- Evidence: `evidence/run156-control-login-security-hardening-telemetry-20261213.md`.
+
+
+## Run 157 — PR #51 shared bootstrap-key limiter regression
+
+- Exact PR head: `622b6f0b55dccc54ef713c4dafd0767da19ac0ed`; Actions run `49131088694` / workflow 719 SUCCESS.
+- Combined validation command: `npm run check && npm test`; check PASS; test summary 316 passed, 0 failed, 0 skipped.
+- Runtime and isolated local-D1 bootstrap recovery tests PASS, including 9 fresh Member identities / 9 distinct IPs sharing one deployment-wide key budget and rejection of the ninth attempt without incrementing its identity-specific counters.
+- Worker deployment job: SKIPPED. PR remains open, unmerged and undeployed.
+- Independent explicit security review requested at PR comment `7675506381`; pending. Do not record security sign-off from the general review receipt.
+- Production Worker/D1 unchanged; no production data writes. Evidence: `evidence/run157-owner-bootstrap-shared-rate-limit-20261213.md`.
+
+
+## Run 157 continuation — registration identity limiter
+
+- Candidate PR #51 exact head: `d7755be34cfba3663eab918ebe693290c394c433`.
+- Exact-head Actions run `49131837556` / workflow 723 SUCCESS. Combined command `npm run check && npm test`: check PASS; 317 tests PASS, 0 failed, 0 skipped.
+- Runtime registration regression and isolated local-D1 integration verify the same existing email cannot be retried with fresh phone numbers/IPs to reset the account budget; first eight duplicate attempts return 409, ninth returns 429, and rejected IP/phone keys are not incremented.
+- Both Owner bootstrap recovery and dedicated Owner login local-D1 integration tests PASS. An earlier run `49131556293` failed because the cleanup helper was out of scope; corrected on the final head and revalidated.
+- Worker deployment job SKIPPED; PR remains open, unmerged and undeployed. Explicit security review request comment `7675628173` pending.
+- Evidence: `evidence/run157-owner-bootstrap-shared-rate-limit-20261213.md`.
+
+
+## Run 158 — exact-head auth remediation CI and production safety (2026-12-13T16:43:13.936Z (2026-12-13T23:43:13.936+07:00, Asia/Jakarta))
+
+- PR #51 exact head 5ba86c0c3fdb0ba5e43ce1085b2d91990833d93b; GitHub Actions run 49134842612 SUCCESS. npm run check PASS; npm test PASS 320/320, 0 failed, 0 skipped. The first candidate CI attempt failed at JavaScript parse time in the new local-D1 test; the SQL string was corrected and the final exact-head run passed.
+- Test additions include strong bootstrap secret validation, distributed-account first-bootstrap availability, and local-D1 proof that valid Member/Owner credentials from an alternate IP succeed after eight failed attempts against the same account from another IP.
+- Worker deployment job SKIPPED. PR #51 is open, unmerged and undeployed; three security review threads await re-review.
+- Production D1 Time Travel bookmark is available, but no backup export or restore verification was performed. Worker rollback candidate/version list is visible, but rollback was not executed. No production writes/deploy/secrets change occurred.
+
+## Run 159 — exact-head PR #51 QA status (2026-12-14T00:59:23+07:00)
+
+- PR #51 candidate latest commit: `9d389f05aa6c6371d5a6eed8c5841995f1d00dbe`; workflow run #742 / ID `49144659110` was `in_progress` when checked. No passing result is claimed.
+- Prior exact candidate run #741 / ID `49143328067` failed two integration tests. The local-D1 recovery test attempted to DELETE an immutable audit row; the concurrent Owner login test expected eight failed password verifications but the pre-hash account cooldown admitted only one. The latest candidate removes the invalid audit-row cleanup and changes the account counter to failure-only, with tests updated for valid Member/Owner bypass.
+- Local-D1 remains isolated under a per-test temporary persistence directory. Production D1 was only queried with SELECT. Worker deployment job is expected to remain skipped on PR; no deploy was invoked.
+- `npm run check` and full `npm test` for latest head: BELUM DIKETAHUI until run #742 completes. No local clone was available in this execution environment, so GitHub Actions is the authoritative QA runner.
+- Backup/restore: production Time Travel bookmark availability was previously evidenced; actual restore verification remains BELUM DIKETAHUI. Worker rollback execution remains unverified.
+
+### Run 159 follow-up — exact-head candidate CI PASS (2026-12-14T01:09:54+07:00)
+
+- PR #51 head `62f1b6a941f764679d6855ad527d9e126e7e9c24`.
+- Actions run #743 / ID `49144908746`: SUCCESS. Executed `npm run check && npm test`; test summary: 323 pass, 0 fail, 0 skipped. Deployment job: SKIPPED.
+- The preceding #742 run failed because control-login tests still asserted the old pre-hash account gate and local-D1 expected no Member audit row after a successful recovery login. Those assertions were updated to the failure-only budget and immutable audit semantics.
+- Candidate remains unmerged and undeployed. Production Worker/D1/secrets unchanged.
+
+## Run 161 — D1 local export/restore and Worker rollback evidence (2026-12-14T02:33:52+07:00)
+
+### D1 local export/restore — PASS (synthetic QA data)
+
+- Added `tests/d1-export-restore-local.integration.test.mjs` on branch `qa/gate0-d1-restore-20261214`, commit `5dac3195da698dd02d563227856c48b5fd88007d`, PR #54 (draft/open, unmerged).
+- The test creates separate disposable source and restore workspaces, applies the existing migrations to local D1, inserts synthetic QA-only user/wallet/ledger rows, exports SQL with Wrangler `d1 export --local`, imports it with `d1 execute --local --file`, then compares restored rows, migration count, and trigger count. It also verifies the restored immutable-ledger trigger rejects an UPDATE and that the row remains unchanged.
+- Exact-head Actions run #744 / `49153823034`: workflow SUCCESS; `npm run source:pack` PASS; `npm run check` PASS; `npm test` 285/285 PASS, 0 failures. New D1 export/restore subtest is test 49 and PASS. The PR workflow ran validation only; no production deployment job was invoked.
+- The test explicitly requires `--local`, rejects `--remote`, clears Cloudflare API token variables, and removes both temporary local persistence roots after execution.
+- This is local synthetic-data round-trip evidence, not a Cloudflare D1 Time Travel restore and not an import of production user rows. Production D1 remains unchanged.
+
+### Worker rollback rehearsal — local PASS; production rollback NOT RUN
+
+- Cloudflare currently reports Worker v71 at 100% traffic; v70 remains the previous deployed version and is still present in the deployment/version inventory.
+- Existing PR #52 local v70 rollback rehearsal run #3 / `49079013479` is independently rechecked: completed SUCCESS. Exact v70 source checkout, package/source checks, 283 tests, local D1 migration rebuild, local Worker startup, health/config checks, public route checks, and retired API 410 checks all passed. Job marker: `V70_LOCAL_REHEARSAL_PASS`.
+- v70 and v71 metadata both point at the same existing D1 binding ID. No Cloudflare deployment weights were changed. Production traffic rollback remains NOT RUN.
+
+### PR #51 security review status
+
+- PR #51 exact head `62f1b6a941f764679d6855ad527d9e126e7e9c24`; Actions #743 passed `npm run check` and 323/323 tests; deployment skipped.
+- Security-review request comment `7677930827` received Codex review receipt `7678022343`: “Didn't find any major issues.” No P1/P2 inline finding was added by that response, but the GitHub review submission state is COMMENTED, not formal APPROVE. Distributed-IP PBKDF2 work remains a documented residual risk; production Owner secrets/account/guard remain unprovisioned.
+
+
+## Run 162 — account-isolation candidate regression and release boundary (2026-12-14T03:26:00+07:00 Asia/Jakarta)
+
+- PR #51 candidate head `7b2e7a1699073193da305349e3ae72d0f237a552`; GitHub Actions run #747 / `49160050419` SUCCESS. `npm run check` PASS; `npm test` 329/329 PASS, 0 failures, 0 skipped.
+- New tests cover Member A/B password-change ownership, Admin/Owner namespace role rejection for 11 protected routes, wrong-cookie namespace rejection, and valid Admin/Owner read access. Existing profile and notification A/B tests remain green.
+- Earlier run #746 failed two role-matrix tests due to the test helper sending the wrong cookie namespace; the API returned 401 as designed. The helper was corrected in commit `7b2e7a1699073193da305349e3ae72d0f237a552`; run #747 verifies the correction.
+- PR #51 remains open/unmerged/undeployed; production deployment job was not invoked. Exact-head explicit security re-review request is pending (PR comment `7679842080`).
+- PR #54 local D1 SQL export/import rehearsal remains CI #744 SUCCESS (285/285); this is local synthetic-data evidence, not production D1 restore acceptance.
+- Production public/auth pages, Worker, D1, balances, ledger, positions, rounds, settlements, users, sessions and secrets remain unchanged.
+
+
+## Run 163 — current exact-head validation
+
+- PR #51 exact head: `63f4e826590f0ec6d7263621af018484d79034e2`.
+- GitHub Actions run [49167183359](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/49167183359) completed `success` on exact PR head `63f4e826590f0ec6d7263621af018484d79034e2`.
+- Command: `npm run check && npm test`; `npm run check` passed and `npm test` passed 331/331 (0 failed, 0 skipped; 70.5 seconds).
+- `Deploy existing BINER Worker` job was `skipped`; no production deployment occurred.
+- Prior run on the intermediate challenge commit reported 13 failures. The failure set identified incomplete fake-D1 challenge row seeding/consumption, missing Owner fake handling for the new read query, a control-login VM harness boundary, and an outdated local-D1 Member recovery expectation. These were corrected in the current head and re-run.
+- No production deployment or database mutation. Restore verification remains `BELUM DIKETAHUI`.
+
+## Run 164 — exact-head auth admission regression validation (2026-12-14T05:01:16+07:00 Asia/Jakarta)
+
+- PR #51 exact head `624b8c35dc19f3d73dcc16d884e289a371b11364`.
+- GitHub Actions [#760 / 49169426259](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/49169426259): SUCCESS. Workflow command `npm run check && npm test`; `npm run check` PASS; `npm test` 333/333 PASS, 0 failed, 0 skipped. Validation job completed successfully.
+- New tests: concurrent Member and managed-Admin 24-IP threshold boundary at account attempt 7; local-D1/SQLite Member 24-IP boundary; updated control-login dual-key admission expectations; source invariant checks. Owner challenge fake D1 matches attempts=8/15-minute reservation.
+- Earlier run #758 / 49169108652 failed 5/333 from three outdated test expectations, one helper scope typo and one stale source assertion. Corrections are included in the final exact head. Run #759 was cancelled when the final commit superseded it.
+- Existing Worker deployment job: **SKIPPED**. PR #51 remains OPEN/unmerged/undeployed. Exact-head independent security re-review requested in comment `7681218233`, pending.
+- Production Worker/D1/secrets/user sessions unchanged; no deployment or production DML/DDL occurred.
+
+
+## Run 165 — registration lockout regression and fresh production snapshot (2026-12-14T05:25:36.255+07:00 Asia/Jakarta)
+
+- PR #51 head `c8ca69c36dd193d18fcc7348dd8c54ce07cfc676`; registration limiter now scopes to source IP only until signup identifiers are verified.
+- Added runtime and source-contract regressions for distributed invalid signup attempts, successful legitimate signup from a new IP, and continued same-IP throttling.
+- GitHub Actions #769 / `49172215843` was IN_PROGRESS at capture. Exact-head test result remains PENDING.
+- Production Worker remains version `86341029-5724-49d2-8f1d-5a91d4e4109b` at 100%; no deployment was triggered.
+- Fresh D1 SELECT-only snapshot: 22 migrations; admin=1, user=3, owner=0; owner_guard=0; wallets=18; ledger=0; positions=0; notifications=0; auth_attempts=0. Nineteen application/migration table names are present; no Koin/coin/round/winrate/policy/reservation table name exists.
+- Query metadata: `rows_written=0`; schema inventory `changed_db=false`. Time Travel bookmark exists, but restore remains untested.
+- PR #51 remains open/unmerged/undeployed; independent exact-head security review pending. Production pages, auth, Worker, D1, balances, ledger, rounds, settlements, users, sessions and secrets unchanged.
+- Evidence: `evidence/run165-auth-registration-ip-scope-20261214-0525wib.md`.
+
+### Run 165 CI correction — registration limiter local-D1 test
+
+- Exact-head Actions #769 / `49172215843`: `npm run check` PASS; `npm test` 332 PASS / 1 FAIL / 0 skipped.
+- Failure was a stale local-D1 assertion at `tests/owner-bootstrap-recovery-local-d1.integration.test.mjs:555` expecting the prior shared email limiter. The implementation change intentionally removes cross-IP shared keys for unverified registration identifiers.
+- Updated the local-D1 regression in commit `fd2bc831540cd7c13d4316ce2a68c025b09511ff`; it now asserts distributed invalid signup attempts do not create a shared phone/email lockout and preserves same-IP 8/16 throttling behavior.
+- Exact-head Actions #770 is IN_PROGRESS at capture. Deployment job is not authorized and no production deployment was invoked.
+
+### Run 165 exact-head CI completion
+
+- PR #51 exact head `fd2bc831540cd7c13d4316ce2a68c025b09511ff`.
+- GitHub Actions [#770 / `49172469613`](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/49172469613): SUCCESS; `npm run check` PASS; `npm test` 333/333 PASS, 0 failed, 0 skipped. Local-D1 integration included and PASS. Existing Worker deployment job SKIPPED.
+- PR #51 remains OPEN/unmerged/undeployed. Exact-head independent security re-review was requested; no formal APPROVE/security sign-off is recorded.
+- Fresh public screenshot artifacts for 390×844 and 1440×1000 are recorded in `PUBLIC_BASELINE.md` with decoded-byte SHA-256 values. Numeric visual diff against an approved historical reference remains BELUM DIKETAHUI.
+- Production Worker, D1, pages, auth, balances, ledger, rounds, settlements, users, sessions and secrets unchanged.
+
+
+### Run 165 public route and static asset smoke
+
+- Cloudflare Browser Rendering verified the current public page/API set: 37 final HTTP 200 responses and one expected HTTP 410 for a retired MOU UUID. `/favicon.svg` is source-defined 301 to the WebP favicon; its target returns 200.
+- Current `src/static-assets-brand.js`, `src/static-assets-core.js`, and `src/static-assets-extra.js` define 22 static asset routes; corrected live sweep returned 22/22 HTTP 200 with expected image media types.
+- Earlier 21 HTTP 404 observations came from stale asset names in the previous inventory, not from current source-defined routes. The route inventory has been corrected in `PUBLIC_BASELINE.md`.
+- Public root screenshots were freshly captured at 390×844 and 1440×1000 with decoded-byte SHA-256 metadata. Pixel diff/SSIM against an approved historical reference remains BELUM DIKETAHUI.
+- No public/auth source, Worker, D1, balances, ledger, rounds, settlements, users, sessions or secrets were changed.
+
+
+## Run 165 recovery evidence revalidation — existing PR #54 and PR #52
+
+- PR #54 (`qa/gate0-d1-restore-20261214`, head `5dac3195da698dd02d563227856c48b5fd88007d`) exact Actions run #744 / `49153823034`: SUCCESS; `npm run check` PASS; `npm test` 285/285 PASS, 0 failures, 0 skipped; deploy job SKIPPED.
+- PR #54 test `tests/d1-export-restore-local.integration.test.mjs` explicitly asserts every Wrangler invocation uses `--local` and rejects `--remote`. It creates separate disposable source/restore workspaces, applies migrations locally, seeds synthetic-only rows, exports SQL, imports into a fresh local D1, compares migration/table/trigger/wallet/ledger snapshots, runs integrity assertions, and confirms immutable-ledger trigger behavior.
+- PR #52 (`docs/gate0-public-api-recovery-evidence-20261213`, head `3977e4da9b74f7df130db63fcef82d0e39fea67b`) validation run #707 / `49103700947`: SUCCESS; `npm run check` PASS; `npm test` 284/284 PASS; deploy job SKIPPED.
+- PR #52 local v70 rollback rehearsal run #6 / `49103700952`: SUCCESS. It checks out exact deployed v70 source commit `431a01a8738d7545fa4ba40d4486e43927562db0`, rebuilds D1 locally from v70 migrations, starts `wrangler dev --local`, verifies health/config, public `/`, `/privacy`, `/terms` 200, and retired legacy API routes 410 with `LEGACY_FEATURE_DISABLED`. No production route/traffic/deployment is touched.
+- PR #52's existing evidence also records a production D1 SQL export imported into isolated SQLite WASM: 19 tables, 22 migrations, 15 triggers, `integrity_check=ok`, zero FK violations; the production dump is not stored in the public repo.
+- Remaining gaps are explicit: no D1-native import into a separate Cloudflare D1, no production Time Travel restore, and no production traffic rollback. Worker v71 remains 100%; previews are disabled. These PRs are OPEN/unmerged and their deploy jobs are SKIPPED.
+- Fresh production wallet asset grouping: BTC/ETH/HT/IDR/TEST/USDT each have 3 rows; no KOIN wallet row; ledger=0. Query rows_written=0.
+
+### Run 165 bootstrap-key test candidate
+
+- PR #51 current head `0a2ae2a486b00d9e668b43028162801556ffbe66` adds the exact predictable 64-hex review sample to the Owner bootstrap runtime rejection test and asserts the supported generator uses `crypto.randomBytes(32)`.
+- Source validator already rejects the exact sample because its adjacent-byte delta repeats 29 times (guard rejects at 24). Local Node reproduction: `accepted=false`.
+- Actions #773 / `49173455090` was IN_PROGRESS at capture; no PASS claim. Production secret provisioning remains absent and was not changed.
+
+### Run 165 PR #51 bootstrap-key exact-head CI
+
+- PR #51 head `0a2ae2a486b00d9e668b43028162801556ffbe66`; Actions #773 / `49173455090` SUCCESS: `npm run check` PASS; `npm test` 334/334 PASS, 0 failed, 0 skipped; deployment job SKIPPED.
+- Runtime regression rejects the exact previously reported predictable key; source test confirms CSPRNG generator uses `crypto.randomBytes(32)`. This validates code/test behavior, not production secret provenance.
+- Exact-head security re-review requested; no approval recorded. PR remains open/unmerged/undeployed.
+
+
+## Run 166 — exact-head CI and recovery boundary (2026-12-14T06:23:41+07:00 Asia/Jakarta)
+
+- PR #51 exact candidate head `0a2ae2a486b00d9e668b43028162801556ffbe66`; GitHub Actions #773 / `49173455090` SUCCESS: `npm run check` PASS; `npm test` 334/334 PASS, 0 failures, 0 skipped. Worker deployment job SKIPPED. PR remains OPEN/unmerged/undeployed.
+- Current `package.json` exposes `npm run check` and `npm test`; no build, lint, or typecheck script is defined. `npm run check` performs Node syntax checks for `src/index.js` and `src/ui.js`.
+- Existing PR #54 local synthetic D1 export/import test remains exact run #744 PASS, 285/285; its test enforces `--local` and rejects `--remote`. This is not a Cloudflare D1-native restore or production Time Travel restore.
+- Existing PR #52 exact deployed v70 local Worker rollback rehearsal remains run #6 PASS; production traffic rollback was not executed.
+- Production Time Travel bookmark availability is prior evidence only. A production restore or traffic rollback remains NOT RUN; no separate Cloudflare QA D1 exists in the approved resource inventory.
+- Public baseline prior evidence remains 37 final HTTP 200, one expected retired-MOU HTTP 410, 22/22 current static assets HTTP 200, and current screenshots at 390×844 / 1440×1000. Approved historical screenshot provenance and numeric pixel-diff/SSIM remain BELUM DIKETAHUI.
+- No production deploy, D1 write, migration, restore, rollback, secret mutation, user provisioning, balance/ledger/round/settlement mutation occurred.
+- Evidence: `evidence/run166-gate0-live-refresh-20261214-0623wib.md`.
+
+
+## Run 167 — recovery and exact-head CI refresh (2026-12-14T07:26:11.082+07:00 Asia/Jakarta)
+
+- PR #51 exact head `0a2ae2a486b00d9e668b43028162801556ffbe66`; Actions #773 / `49173455090` SUCCESS; validate job passed; deployment job SKIPPED. Existing exact-head test evidence: `npm run check` PASS and `npm test` 334/334 PASS, 0 failures, 0 skipped.
+- PR #54 local D1 export/import rehearsal: exact head `5dac3195da698dd02d563227856c48b5fd88007d`; Actions #49153823034 SUCCESS; validate job passed; deployment job SKIPPED. This uses two disposable Wrangler local persistence roots and synthetic QA rows; it does not prove Cloudflare D1-native import/restore.
+- PR #52 local Worker v70 rollback rehearsal remains PASS; production traffic rollback remains NOT RUN. PR #52 workflow #49103700952/#49103700947 SUCCESS.
+- Fresh production D1 Time Travel bookmark GET succeeded. Restore endpoint was not invoked; production restore remains NOT RUN.
+- Direct `curl` to `biner.my.id` from this container failed DNS resolution, so no new HTTP status is claimed. Prior Browser Rendering sweep remains the last live route/asset evidence (37×200, one expected 410, 22/22 assets 200).
+- Production deployment, D1 writes, migrations, restores, traffic rollback, user provisioning, and secret changes: NONE.
+- Evidence: `evidence/run167-gate0-live-auth-d1-refresh-20261214-0726wib.md`.
+
+
+### Run 167 addendum — production rollback target availability (2026-12-14T07:30:13.841+07:00 Asia/Jakarta)
+
+- Cloudflare read-only `GET /workers/scripts/biner/versions?deployable=true` returned version 70 as deployable: `e351eadc-1f96-475b-b238-1576beef7673`, created `2026-12-12T23:27:14.670368Z`.
+- Deployment history confirms the previous version-70 deployment `28c72031-a199-4df6-a508-f96a502fe7d3` served that version at 100% before the current version-71 deployment.
+- This establishes an available rollback target, not a rehearsed production rollback. No deployment endpoint was called and traffic remains on version 71 at 100%.
+
+---
+
+## Run 168 — PR #51 exact-head validation (2026-12-14T08:35:20.747+07:00)
+
+- PR #51 head `4c9ec91faf900a961a5f844483d04fa0cc6d6104`; Actions run #791 / `49192351832` SUCCESS.
+- CI step `npm run check && npm test` completed successfully; test summary: 334 tests, 334 pass, 0 fail, 0 skipped. Source pack and dependency install passed.
+- Production Worker deploy job was SKIPPED because the workflow run was a pull-request validation, not a push/manual dispatch to `main`.
+- Previous exact-head run #790 failed 1/334 due to a stale test contract expecting `>=24`; the assertion now matches the new validator threshold `>=23`.
+- This confirms CI for the non-production PR branch only; it does not approve merge, Owner secret provisioning, MFA/identity step-up, or production deployment.
+
+---
+
+## Run 168 — release and recovery capability recheck (2026-12-14T08:37:56.474+07:00)
+
+- Worker v71 `86341029-5724-49d2-8f1d-5a91d4e4109b` remains active at 100% in deployment `d8e65006-b952-4e01-b5fa-4ec8c6176d65`. Worker v70 `e351eadc-1f96-475b-b238-1576beef7673` remains deployable; previous deployment `28c72031-a199-4df6-a508-f96a502fe7d3` is recorded at 100%.
+- D1 Time Travel bookmark GET succeeded: `000002fc-00000000-00005141-6cf2c81831c6a4a97a18019a728163c7`. This is bookmark availability only. Native restore and production traffic rollback remain NOT RUN.
+- Worker secret names only: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; Owner/bootstrap names absent. No values read or changed.
+- PR #51 exact-head Actions #791: source pack/install PASS; `npm run check` PASS; `npm test` 334/334 PASS; deployment job SKIPPED.
+
+---
+
+### Run 168 — deployment provenance limitation (2026-12-14T08:39:37.954+07:00)
+
+- Cloudflare version detail for active Worker v71 returns id and number but no source commit/build annotation. Exact deployed Git SHA is **BELUM DIKETAHUI**; do not equate current main SHA with the deployed bundle without artifact provenance.
+
+---
+
+## Run 168 — public/auth browser smoke (2026-12-14 08:43:15–08:43:27 Asia/Jakarta)
+
+- Browser Run Puppeteer route smoke: 7/7 navigations HTTP 200, zero page errors: `/` (390×844 and 1440×1000), `/terms-of-service`, `/privacy-policy`, `/?auth=register`, `/admin/login`, `/owner/login`.
+- Screenshots saved with SHA-256 under `docs/gate0/evidence/public/run168-*.jpeg`; metadata and exact status are in `run168-browser-run-route-status-20261214.md`.
+- This is an unauthenticated browser smoke only; authenticated Member/Admin/Owner route behavior and resource-ID tampering still require QA accounts and tests. No public/auth source change or deployment occurred.
+
+---
+
+### Run 168 — browser runtime metadata (2026-12-14T08:48:03.462+07:00)
+
+- Browser Rendering runtime executable: `Chrome/159.0.8154.59` (from `browser.version()`).
+- Screenshot navigation sessions used an explicit User-Agent override `Chrome/152.0.7977.64`; the original screenshot session did not separately record its executable build. Keep the runtime build and UA override as separate fields.
+
+
+---
+
+## Run 169 — exact-head CI and release status (2026-12-14T09:24:17+07:00)
+
+- PR #51 exact head 0518571babd10b85824abb196bf8d2426447b09a, Actions run 49198724766: source pack/install PASS; npm run check PASS; npm test 337/337 PASS, 0 failed, 0 skipped. The production Worker deployment job was SKIPPED.
+- New runtime tests exercise guarded Owner Google OAuth re-entry, rejection for mismatched Owner guard without session/audit/identity update, and unchanged Member Google OAuth login.
+- PR #51 remains open and unmerged. A fresh @codex review was requested for the exact head. Existing P2 findings for privileged identity factor and CSPRNG bootstrap-secret provisioning remain open pending fresh independent review/evidence.
+- PR #58 exact head 3f0351f1cbc2cd0c8cb30dda18d807927c5511c2, draft, Actions run 49198708333: npm test failed 322/323 at tests/koin-round-api.test.mjs:26 because expected /planned_outcome = 'MENANG'/ was not found in the round-engine source. Deployment job SKIPPED. The PR is unmerged; migration 0023 remains unapplied.
+- Worker biner v71 / deployment d8e65006-b952-4e01-b5fa-4ec8c6176d65 remains active at 100%; v71 version metadata does not prove source commit. No Worker deployment occurred in this run.
+- Native D1 restore and production traffic rollback remain NOT RUN. A Time Travel bookmark is not restore verification.
+- No public/auth source was deployed; no public pages, production Worker, D1, balances, ledger, rounds, settlements, users, sessions, or secrets were changed.
+
+---
+
+## Run 170 — CI and release provenance refresh (2026-12-14T10:30:12+07:00)
+
+- Main commit `109877939349191b5951fd765bf57c581642762e` Actions run #49041397913: validation PASS and production deployment job SUCCESS. The decoded deploy log records the exact Worker v71 version ID `86341029-5724-49d2-8f1d-5a91d4e4109b`; this closes the main-to-v71 source provenance gap.
+- PR #51 candidate head `77106a6523c78baaa9a8c035dab0d1dcfad42026`: Actions #49206046214 IN_PROGRESS at capture. Source pack and dependency install passed; validation was running. Deploy job is not eligible on a pull request. Do not claim test success until run completion.
+- Existing PR #54 local synthetic D1 export/import rehearsal: run #49153823034 SUCCESS. This exercises a disposable local SQLite restore path only.
+- Existing PR #52 local Worker v70 rollback rehearsal: run #49103700952 SUCCESS; validation #49103700947 SUCCESS. Version 70 remains deployable. No production traffic rollback was executed.
+- Current D1 Time Travel bookmark GET succeeded, but production native restore remains NOT RUN. No production D1-native restore or Worker traffic rollback was attempted.
+- No separate lint/typecheck script is evidenced; `npm run check` and `npm test` are the active CI validation commands.
+- Production Worker, D1, balances, ledger, rounds, settlements, users, sessions, secrets and public/auth pages unchanged during this Gate 0 run.
+
+---
+
+### Run 170 CI closeout — PR #51 exact head (2026-12-14T10:35+07:00)
+
+- PR #51 head `77106a6523c78baaa9a8c035dab0d1dcfad42026`; Actions run #49206046214 SUCCESS.
+- Validation job #151374636594: `npm run check` PASS; `npm test` 337/337 PASS, 0 failed. Worker deployment job SKIPPED.
+- This closes candidate regression-test validation for the Owner Google OAuth portal/cookie correction. It does not establish independent security approval, production Owner readiness, or production deployment.
+- Exact-head review request #7686672799 pending. PR remains open/unmerged; production Worker v71 and main remain unchanged.
+
+---
+
+### Run 170 follow-up — PR #51 OAuth cookie semantics
+
+- New PR #51 head `5d8ad594784f83d519fa2f7a308cbe7160079c19` changes only the OAuth callback Owner cookie SameSite value to Lax; Owner cookie namespace, route, and four-hour lifetime remain. Dedicated Owner password login stays Strict.
+- The adjustment is based on MDN Set-Cookie guidance and RFC 6265bis §5.6.7.1 for cross-site top-level navigation.
+- Actions run #49206670867 is IN_PROGRESS at capture. Previous head 77106a passed 337/337 but does not validate the newest Lax-cookie change.
+- Production deployment remains SKIPPED for PR workflows; no production change.
+
+---
+
+### Run 170 follow-up — native D1 Time Travel capability and restore risk
+
+- D1 metadata confirms `version=production`; current bookmark and a historical bookmark at `2026-12-08T16:45:00Z` both returned successfully.
+- Cloudflare documentation (2026-12-08) confirms Time Travel is always on; retention is 7 days (Workers Free) or 30 days (Workers Paid). Account plan and earliest retained point remain BELUM DIKETAHUI.
+- Native restore is destructive and overwrites the existing database in place, cancels in-flight queries/transactions, and returns the previous bookmark for undo. D1 Time Travel does not currently clone/fork a database.
+- Only the existing production D1 is available. No native restore was executed. Local PR #54 SQLite export/import PASS is not equivalent to a production D1 restore drill.
+- Gate 0 recovery remains NO-GO pending a safe, isolated restore verification path and a production rollback procedure; no new D1 or production mutation was made.
+
+---
+
+### Run 170 final candidate CI — PR #51 head 5d8ad594
+
+- Actions #49206670867 SUCCESS on exact head `5d8ad594784f83d519fa2f7a308cbe7160079c19`.
+- `npm run check` PASS; `npm test` 337/337 PASS, 0 failures.
+- Deployment job #151377229359 SKIPPED. PR #51 remains unmerged and non-production.
+- The test run includes the Owner Google OAuth cookie semantics update to SameSite=Lax. Exact-head independent security re-review #7686747148 remains pending.
+
+
+## Run 171 — exact-head CI and live D1 refresh (2026-12-14T11:26:15+07:00)
+
+- PR #51 exact head `5d8ad594784f83d519fa2f7a308cbe7160079c19`, Actions #49206670867: SUCCESS; `npm run check` PASS; `npm test` 337/337 PASS; deployment SKIPPED.
+- Codex review receipt #7686929225 is tied to the same exact head and reports no major issues. It is an automated COMMENTED receipt, not a formal APPROVED review.
+- Production D1 catalog and aggregate reads were SELECT-only: 19 application tables, 22 migrations, zero Koin/round/policy/reservation tables, zero legacy ledger events, zero positions; all successful query metadata reports `rows_written=0`.
+- Worker architecture read confirms v71 version `86341029-5724-49d2-8f1d-5a91d4e4109b` at 100%, deployment `d8e65006-b952-4e01-b5fa-4ec8c6176d65`, custom domain and D1 binding.
+- Local SQLite export/import and local Worker rollback rehearsals remain the only completed recovery drills. Native D1 restore and production traffic rollback remain NOT RUN because the only D1 available for this project is the production database and native restore overwrites it in place.
+- No production deployment, D1 mutation, migration, restore, rollback, traffic shift or provisioning occurred.
+
+## Run 172 — local recovery evidence refresh
+
+- PR #54 exact base commit `5dac3195da698dd02d563227856c48b5fd88007d`, Actions run #49153823034 (744) SUCCESS: source pack, `npm run check`, `npm test` 285/285, and the two-root local D1 SQL export/import/restore test PASS; deploy job SKIPPED. The test enforces `--local`, rejects `--remote`, uses synthetic rows, and checks migration ledger plus immutable trigger. Follow-up test hardening commit `b2c6a4100d62009715f748a1b9fd0465e71d6a22` adds exact schema/migration fingerprints and FK assertions; Actions #49220246519 (870) was QUEUED at capture, so the new assertions are pending validation. PR #52 local v70 Worker recovery rehearsal run #49103700952 (6) SUCCESS, 283 tests pass; this is not production traffic rollback. D1 Time Travel GET returned current and two historical bookmarks; native restore was not called. Production D1 restore and production traffic rollback remain NOT RUN.
+
+### Run 172 CI closeout — exact QA restore-test head
+
+- Timestamp: 2026-12-14T12:33:41+07:00 (Asia/Jakarta).
+- QA branch `qa/gate0-d1-restore-20261214` head `b2c6a4100d62009715f748a1b9fd0465e71d6a22`; PR #54 remains OPEN/DRAFT/unmerged.
+- GitHub Actions #49220246519 / run 870: SUCCESS. Validation job `151419978080` completed; `npm run source:pack` PASS; `npm run check && npm test` PASS; 285/285 tests, 0 failures, 0 skipped. The enhanced D1 export/restore test itself reports `ok 49`; deployment job SKIPPED.
+- The passing exact-head test includes the newly added ordered schema DDL fingerprint, exact applied-migration signature, and zero foreign-key-violation assertion, in addition to the two isolated local D1 roots, synthetic-only rows, export/import, and immutable-ledger trigger check.
+- This closes the local D1 SQL export/import rehearsal acceptance. It does not prove Cloudflare D1-native Time Travel restore, production restore, or production Worker traffic rollback. No production resource was changed.
+
+
+## Run 173 — main release CI and active Worker identity cross-check (2026-12-14T13:26:46+07:00)
+
+- Production main commit: `109877939349191b5951fd765bf57c581642762e` (PR #49).
+- GitHub Actions run #49041397913 completed SUCCESS. Validation job #150848419994 completed 2026-12-12T23:40:24Z; source packaging, dependency installation, and source/regression validation steps passed.
+- Existing Worker deployment job #150848513439 completed SUCCESS at 2026-12-12T23:40:44Z. The job targeted the existing Worker `biner`; Cloudflare currently reports deployment `d8e65006-b952-4e01-b5fa-4ec8c6176d65`, active version `86341029-5724-49d2-8f1d-5a91d4e4109b`, 100% traffic. The active version creation timestamp (23:40:41.144Z) aligns with the deployment job; no new deployment occurred in Run 173.
+- Current PR #51 Owner candidate head `5d8ad594784f83d519fa2f7a308cbe7160079c19`: Actions #49206670867 SUCCESS; validation passed with 337/337 tests; deployment job SKIPPED. The candidate remains open/unmerged and explicit security review is pending.
+- Run 173 audit commits are documentation-only. The final evidence correction commit `85360bf3889e6edc0750e3bbc7621ca530ca727d` changes only the Run 173 evidence markdown; prior Run 173 audit commits changed only `docs/gate0/*`. Patch inspection found zero added trailing-whitespace lines. No code test was run on the docs-only audit commit.
+- Production deployment, Worker, D1, public/auth pages, users, sessions, secrets, balances, ledger, rounds and settlements were not changed in Run 173.
+
+---
+
+## Run 174 — main release pipeline and exact Owner candidate CI (2026-12-14T14:37:14+07:00)
+
+- Main commit ee9762091a246d93b74f05bea7edd71e845ecb9d changed only tests/d1-export-restore-local.integration.test.mjs. Current main blobs for src/index.js, src/ui.js, wrangler.jsonc and package.json are identical to prior main 109877939349191b5951fd765bf57c581642762e.
+- Actions run #49235536354 (run 871) SUCCESS: npm run check PASS; npm test 285/285 PASS, 0 failures, 0 skipped. The new two-root local-D1 export/import test, schema/migration fingerprint, foreign-key check and immutable-ledger-trigger assertion passed.
+- The main deploy workflow also ran on this test-only commit: deploy job #151469629900 SUCCESS, npm run deploy, Worker version 72 created at 2026-12-14T07:29:43.649Z and 100% traffic. Cloudflare version 72 script ETag equals version 71 exactly; D1 binding and other bindings are unchanged. This was an automatic main-CI redeployment, not a change to runtime source.
+- .github/workflows/deploy.yml currently runs deploy-production on every push to main or workflow_dispatch, with no path filter. A test-only commit therefore uploads a production Worker version. This is a release change-control risk; next task is to gate deploy on runtime/config/migration paths while keeping validation available for docs/tests.
+- PR #51 candidate head 26f7988d703a1c1d80f547a6013278b84db911d4, Actions run #49236176130 (run 874) SUCCESS: npm run check PASS; npm test 339/339 PASS, 0 failures, 0 skipped; Worker deployment job SKIPPED.
+- The candidate adds a fail-closed singleton owner_guard predicate to currentUser and synthetic/local-D1 regressions for unguarded legacy Owner sessions. PR remains OPEN/unmerged; no candidate code is deployed.
+- Local D1 export/import is verified. Native Cloudflare D1 restore remains NOT RUN; production traffic rollback remains NOT RUN. No production D1 mutation, restore or traffic shift occurred.
+---
+
+## Run 174 late refresh — automatic deploy and path-gate rehearsal (2026-12-14T14:47:20+07:00)
+
+- Main commit 4d7076d60e5ae93725893cc4b0bbd4ae0a5bdd6f changed only .github/workflows/biner-gate0-production-restore.yml. It made the production-backup restore workflow manual-only and separated the D1 backup token from the Worker deployment token.
+- Main Actions run #49237068108 (run 877) passed npm run check and 285/285 tests. The Worker deploy job still ran because deploy.yml has no path filter; Worker v74 was created with the same script ETag as v71/v72.
+- PR #59 adds the runtime path gate. Non-main workflow rehearsal run #49237942737 (run 884): runtime_changed=false, check PASS, tests 292/292 PASS, 0 failures, 0 skipped, production deploy SKIPPED. Local YAML parse PASS; local classifier tests 7/7 PASS; synthetic git diff check PASS.
+- The first rehearsal run 881 had one malformed Windows-path fixture; runtime_changed=false and deployment skipped. The fixture was corrected in commit 818eff574f24ddff5dd3a0634dc6721f934f1f9b; run 884 passes.
+- Final PR CI run #49238113795 (run 885) is pending; PR #59 remains OPEN/DRAFT and is not merged. The temporary non-main branch trigger was removed from the final PR commit.
+- Native D1 restore and production traffic rollback remain NOT RUN. The new manual-only restore workflow has not been dispatched.
+
+
+---
+
+## Run 175 — main release-path gate and exact Owner candidate CI (2026-12-14T14:56:54.100+07:00)
+
+- PR #59 is MERGED into main as `5dfa1a2fd27c30abf8c4be7aa2ecaced1c0c1660`. Its changed paths are limited to the deployment workflow and path-filter tests/helper.
+- The production deploy workflow now checks the full Git diff. Tests/docs/Markdown/`.github`-only changes do not deploy; runtime/config/migration and unknown non-document paths trigger deployment. Manual `workflow_dispatch` on main remains explicit.
+- Main Actions #886 / `49238363888`: SUCCESS. Runtime classifier output `false`; `npm run check` PASS; `npm test` 292/292 PASS, 0 failures, 0 skipped; deploy job SKIPPED.
+- Worker v74 remains active at 100%. Deployment #877/job #151474709379 checked out main commit `4d7076d60e5ae93725893cc4b0bbd4ae0a5bdd6f` and logged version `f6cf84d8-7be2-415f-8a84-3b16fd232206`. Main path-gate commit did not create a Worker deployment.
+- PR #51 exact Owner candidate head `26f7988d703a1c1d80f547a6013278b84db911d4`, Actions #874: check PASS; tests 339/339 PASS; deploy SKIPPED. PR remains OPEN/unmerged.
+- Main branch protection is disabled and required status checks are off; this remains a release-governance risk even though the workflow path gate is active.
+- Production D1 restore workflow is manual-only with a separate backup credential. No restore was dispatched. Local isolated D1 export/import passes; native D1 restore and production traffic rollback remain NOT RUN.
+- No production Worker, D1, balance, ledger, round, settlement, user, session, or secret mutation occurred.
+
+ 
+## Run 176 — release and CI verification refresh (2026-12-14T15:31:33+07:00, Asia/Jakarta)
+
+- Main release path gate is merged as 5dfa1a2fd27c30abf8c4be7aa2ecaced1c0c1660. Main Actions run #886 / 49238363888: SUCCESS; npm run check PASS; npm test 292/292 PASS; runtime_changed=false; Worker deploy job SKIPPED.
+- Worker biner v74 remains active at 100%; its deployment job #877 checked out source commit 4d7076d60e5ae93725893cc4b0bbd4ae0a5bdd6f. Current main runtime blobs for src/index.js, src/ui.js and src/market-data.js are identical to the deployed source.
+- PR #51 remains OPEN/unmerged at 26f7988d703a1c1d80f547a6013278b84db911d4. Exact-head Actions run #874: check PASS; tests 339/339 PASS, 0 failures, 0 skipped; deployment SKIPPED. Independent review returned two P2 findings: no independent identity factor for privileged retries and no production-verifiable CSPRNG provenance for the bootstrap secret.
+- Cloudflare D1 Time Travel bookmark GET succeeded. Native D1 restore was not run; production traffic rollback was not run. Local isolated D1 export/import remains the only restore rehearsal evidence.
+- Main branch protection and required status checks remain disabled according to the existing ruleset audit. The workflow path gate reduces test/docs-only redeploys but does not replace repository merge protection.
+- No production D1, Worker, public/auth source, user, session, balance, ledger, round or settlement was changed in this run.
+
+
+## Run 177 — exact-head CI and release-path evidence — 2026-12-14T16:27:46+07:00 (Asia/Jakarta)
+
+- Validation PR #60 head `209f44ffbf51b1933ff2b23b23d4bec66286b454`; Actions run #49254281019.
+- `npm run source:pack`: PASS.
+- `npm install --no-audit --no-fund`: PASS.
+- `npm run check`: PASS.
+- `npm test`: 300/300 PASS, 0 failures, 0 skipped. Eight new API contract cases passed.
+- Deployment classifier: `runtime_changed=false`; existing Worker deploy job SKIPPED.
+- This was a pull_request validation run only. No production deployment, D1 operation, migration, restore, rollback, or secret read was performed.
+- Cloudflare live Worker/D1 revalidation was unavailable to the non-interactive tool session; retain Run 176 as the last verified live snapshot rather than claiming a fresh v74/schema check.
+
+
+### Run 178 — PR #51 exact-head CI (2026-12-14T17:31:06+07:00, Asia/Jakarta)
+
+| Check | Result |
+|---|---|
+| Source pack | PASS |
+| Dependency install | PASS |
+| `npm run check` | PASS |
+| `npm test` | PASS — 346/346, 0 failed, 0 skipped |
+| Production Worker deploy | SKIPPED |
+
+Evidence: GitHub Actions run `49266634272` on PR #51 candidate head `3f64903993c168d199123b91452986a61c79c6fc`. This is a non-production candidate validation; it does not establish production Owner provisioning, secret provenance, D1 state, or Gate 0 GO. Independent review is pending.
+
+
+### Run 178 follow-up — validation snapshot (2026-12-14T17:41:14+07:00, Asia/Jakarta)
+
+| Change | Evidence | Result |
+|---|---|---|
+| PR #51 compute-only challenge implementation | Actions #49266634272, head `3f64903993c168d199123b91452986a61c79c6fc` | source pack PASS; check PASS; tests 346/346 PASS; deploy SKIPPED |
+| PR #51 latest test-only refinement | Actions #49267510289, head `7e295b7a303249c000d8f09ddce7a1f4c0c7d651` | PENDING at capture |
+| PR #60 Gate 0 audit branch | Actions #49267142852, head `2ba72068ac2e9e78f887cf951425630ac912dbf1` | source pack PASS; check PASS; tests 300/300 PASS; deploy SKIPPED |
+
+Independent security review of PR #51 is unavailable because the review service returned a usage-limit notice. This is not a passing review.
+
+
+### Run 178 final validation snapshot (2026-12-14T17:43:15+07:00, Asia/Jakarta)
+
+| Validation | Exact head | Result |
+|---|---|---|
+| PR #51 Owner security candidate | `7e295b7a303249c000d8f09ddce7a1f4c0c7d651` | source pack PASS; `npm run check` PASS; `npm test` 346/346 PASS; deploy SKIPPED |
+| PR #60 Gate 0 audit branch | `15934b821e2c552cc0e9e35962c27d181cff4a8b` | source pack PASS; `npm run check` PASS; `npm test` 300/300 PASS; deploy SKIPPED |
+
+Independent security review is not available in this run due the code-review service usage limit. CI validates code/tests, not the missing production CSPRNG secret provenance or Owner provisioning. Overall Gate 0 remains NO-GO.
+
+
+### Run 179 — source inventory validation (2026-12-14T17:45:39+07:00, Asia/Jakarta)
+
+Audit PR #60 exact head `833240734dfb2d3af43687c2d08996228ae280db` passed Actions #49268046257: source pack PASS; `npm run check` PASS; `npm test` 300/300 PASS, 0 failed, 0 skipped; production deploy SKIPPED. This validates audit docs/tests only, not live external-consumer attribution or Koin integration.
+
+
+### Run 180 — frontend route/source validation (2026-12-14T17:49:10+07:00, Asia/Jakarta)
+
+Audit PR #60 exact head `5405a2c264850178b9fd5106922266df6ad6ec6d` passed Actions #49268631674: source pack PASS; `npm run check` PASS; `npm test` 300/300 PASS, 0 failed, 0 skipped; production deploy SKIPPED. The source map itself is based on current main SHA `5dfa1a2fd27c30abf8c4be7aa2ecaced1c0c1660`.
+
+
+### Run 181 — migration catalog evidence and audit CI (2026-12-14T17:58:23+07:00, Asia/Jakarta)
+
+- Source audit: all 22 migration SQL files on main were fetched; exact blob SHA catalog and DDL object inventory recorded in `evidence/run181-database-schema-migration-catalog-20261214-175823wib.md`.
+- PR #60 current audit head `504a097b1016d37f7a3b7379b07efec4006b5891`, Actions run #898 / `49269273113`: validation job SUCCESS; source pack PASS; dependency install PASS; `npm run check && npm test` PASS; 300/300 tests, 0 failures; production Worker deployment SKIPPED.
+- This CI validates the audit branch before the Run 181 documentation commit; the new commit will receive its own docs-only validation run. No D1 query, migration, production deployment or restore occurred in Run 181.
+
+
+### Run 181 exact-head CI closeout — migration catalog docs commit (2026-12-14T18:04:13+07:00, Asia/Jakarta)
+
+- Audit branch head `35588782c8cb42ef2116f33520c3bcbba96a96c3`; Actions run #901 / `49271307862`: SUCCESS.
+- Source pack PASS; dependency installation PASS; `npm run check` PASS; `npm test` PASS — 300/300, 0 failures; deployment classifier `runtime_changed=false`; Worker deployment job SKIPPED.
+- Workflow job log: `151589990429`. This is exact-head validation of the Run 181 audit documentation commit; no production Worker or D1 action occurred.
+
+
+## Run 182 — exact-main and Owner guard candidate validation (2026-12-14T18:28:18+07:00)
+
+- Main commit `5dfa1a2fd27c30abf8c4be7aa2ecaced1c0c1660`: Actions #886 / `49238363888` SUCCESS; validation job completed; Worker deploy job SKIPPED. This validates the current main commit, not live production state.
+- Audit branch exact head `85d47e2dc5e7c076d9557e3be93f25bbccbf5ecc`: Actions #902 / `49271638299` SUCCESS; source pack PASS; `npm run check` PASS; `npm test` 300/300 PASS; Worker deploy SKIPPED.
+- Owner guard fix PR #62 candidate head `b4591f6c428c8861e9963f846150d49cb36e5674`: Actions run `49276683502` IN_PROGRESS at capture. No pass is claimed.
+- Cloudflare live Worker/D1 read was blocked by interactive authorization in this non-interactive execution. Native D1 restore and production Worker rollback remain NOT RUN.
+- No production deploy, D1 operation, secret change, or data mutation occurred.
+
+
+### Run 182 Owner guard candidate — final exact-head validation (2026-12-14T18:37:20+07:00)
+
+| Check | Result |
+|---|---|
+| Candidate head | `d59882066a7bd319eee2a0f5ceb5d1a28ba98bf0` |
+| Actions | `49277242070` — SUCCESS |
+| Source pack | PASS |
+| `npm run check` | PASS |
+| `npm test` | PASS — 293/293, 0 failed, 0 skipped |
+| Runtime change classifier | false |
+| Production Worker deployment | SKIPPED |
+
+The earlier candidate head `b4591f6c428c8861e9963f846150d49cb36e5674` failed two existing Owner-login tests because the FakeD1 fixture did not model guard creation. The production login path and fixture were updated; the latest exact-head run passes. PR #62 remains draft/open/unmerged. This CI result is synthetic QA, not live production Owner readiness.
+
+
+## Run 182 exact-head CI closeout (2026-12-14T18:40:10+07:00, Asia/Jakarta)
+
+- Audit branch `audit/gate0-v11` exact head `eea3c6f93a902a4be36dbbda38e5252f14df017a`, PR #60: Actions run `49277546214` SUCCESS; source pack PASS; `npm run check` PASS; `npm test` 300/300 PASS, 0 failures, 0 skipped; production Worker deploy SKIPPED.
+- Owner guard remediation PR #62 exact head `d59882066a7bd319eee2a0f5ceb5d1a28ba98bf0`: Actions run `49277242070` SUCCESS; source pack PASS; `npm run check` PASS; `npm test` 293/293 PASS, 0 failures, 0 skipped; production Worker deploy SKIPPED. PR #62 remains draft/open/unmerged and mergeable; independent security review and production secret provenance are still pending.
+- The initial PR #62 head failed two Owner-login tests because the FakeD1 harness lacked Owner guard creation. The candidate was corrected to atomically create/adopt and verify the singleton Owner guard; the latest exact-head suite passes.
+- No production deployment, D1 query/write, migration, restore, provisioning, balance/ledger/round/settlement mutation, public/auth page change, secret change, or traffic shift occurred.
+- Gate 0 remains NO-GO. Next exact work: obtain live Cloudflare read-only D1/Worker revalidation through authorized control-plane access; continue unresolved public-baseline and independent Owner review evidence.
+
+
+## Run 183 — G0-OWNER-BOOTSTRAP-ROUTE-REACHABILITY-183 (2026-12-14T19:23:11+07:00, Asia/Jakarta)
+
+- Authoritative source reopened and SHA-256 verified: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`, original source name `BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip`, SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+- Current production base rechecked: `main` commit `5dfa1a2fd27c30abf8c4be7aa2ecaced1c0c1660`. Current-main `src/index.js` blob `7223896e43dfb229afc0d0d1e7d84a41874dbd18` still routes every `/api/owner/*` request through `biner_owner_session`; `POST /api/owner/bootstrap` expects an authenticated non-Owner and therefore cannot be reached by a first-time Member using only `biner_session`.
+- Non-production remediation continued on existing PR #62, branch `fix/gate0-owner-guard-main-20261214`, based on the current main SHA. Latest candidate commit at this audit capture: `b96d7c42419a3975569198c456294c876671ea30` (PR remains draft/open/unmerged).
+- Candidate source changes: the bootstrap POST alone uses the Member session; other Owner routes still require `biner_owner_session`. The handler requires the bootstrap secret using constant-time comparison, allows only Member/guarded Owner recovery, blocks when separate Owner credentials are configured, checks singleton Owner state, performs guard creation and role promotion in a D1 batch, issues a 4-hour HttpOnly/Secure/SameSite=Strict Owner cookie, and supports recovery after re-authentication.
+- Concurrency hardening: first-time Owner-session insertion is gated by SQLite `changes()=1` immediately after the conditional role promotion; only the invoking Member session is consumed after successful insertion. A stale concurrent bootstrap request cannot delete or invalidate the first successful Owner session. Existing Owner-session recovery adds a new Owner session and consumes the current Member session.
+- Runtime tests added: first-time Member promotion/session issuance and recovery; invalid bootstrap key; existing singleton Owner conflict; Admin-cookie rejection; separate Owner-credential configuration. A source regression asserts the Member-session route exception and the `changes()=1` gates.
+- GitHub Actions run #913 / `49287065468` on candidate commit `f7b85f75e81a00a5d917214f79571985dc4b7ae4`: source pack PASS, `npm run check` PASS, `npm test` PASS **296/296**, production Worker deployment SKIPPED. Run #914 / `49287353078` on latest test-only commit `b96d7c42419a3975569198c456294c876671ea30` was IN_PROGRESS at capture; no result is claimed.
+- Local SQLite syntax/behavior smoke: PASS for first promotion, stale duplicate request (no second session and no invalidation), and Member-to-Owner session recovery. This is an isolated SQLite test, not a production D1 query or restore test.
+- Cloudflare D1 Studio read-only request was attempted but returned `User input required` in the non-interactive run; no SQL was dispatched. Live Worker version/traffic and production D1 schema remain BELUM DIKETAHUI for this run.
+- Production effects: public pages NO; production auth/Worker NO; D1 NO; balances/ledger/rounds/settlements/users/secrets NO. Production database metadata for this run: `rows_written=0`, `changed_db=false`.
+- Gate 0 remains NO-GO because the candidate is unmerged, latest CI is pending, Cloudflare live state is unavailable, and other critical Gate 0 evidence remains open.
+- Next exact task: close Actions #914 for the exact candidate head, update PR #62 evidence, then resume live Worker/D1 and remaining Gate 0 source/deployment checks.
+
+
+### Run 183 exact-head CI closeout (2026-12-14T19:23:11+07:00)
+
+- PR #62 latest exact head `b96d7c42419a3975569198c456294c876671ea30`; title/body updated to include the bootstrap route/session remediation.
+- GitHub Actions run #914 / `49287353078`: SUCCESS. Source pack PASS; `npm run check` PASS; `npm test` **297/297 PASS**, 0 failures, 0 skipped; runtime path classifier reported `runtime_changed=false` for the pull_request event; production Worker deployment SKIPPED.
+- New regression test verifies that only `POST /api/owner/bootstrap` selects the Member session and that session insertion/consumption remains gated by `changes()=1` after successful singleton promotion.
+- Candidate remains draft/open/unmerged. Current `main` remains `5dfa1a2fd27c30abf8c4be7aa2ecaced1c0c1660`; this closes the source-level candidate implementation/test task, not the production blocker.
+- Cloudflare live Worker/D1 state, Owner secret provenance, independent security review, and other Gate 0 critical evidence remain open. Overall Gate 0 remains NO-GO.
+
+
+## Run 183 public reachability and audit CI follow-up (2026-12-14T19:23:11+07:00)
+
+- Public root probe: web open reported the URL inaccessible to the browser tool; runtime DNS lookup returned no address; `curl -I --max-time 12 https://biner.my.id/` failed with `Could not resolve host`. No HTTP status, route response, screenshot, or screenshot SHA-256 was obtained. This is a resolver/runtime reachability failure, not proof that production is down. Public route HTTP status remains BELUM DIKETAHUI.
+- Audit branch exact head `5ea6db135db77927f2fce87049c88da312ed143f`: Actions #916 / `49287906427` SUCCESS; source pack PASS; `npm run check` PASS; `npm test` **300/300 PASS**, 0 failures, 0 skipped; runtime path classifier false; production deployment SKIPPED.
+- PR #62 candidate exact head `b96d7c42419a3975569198c456294c876671ea30`: Actions #914 / `49287353078` SUCCESS; source pack PASS; check PASS; `npm test` **297/297 PASS**; production deployment SKIPPED. PR remains draft/open/unmerged.
+- Cloudflare D1 Studio still requires interactive authorization; no live SQL was sent. Worker active version/traffic and D1 schema remain BELUM DIKETAHUI.
+- Gate 0 remains NO-GO: public route status/screenshots, live Worker/D1, Owner secret provenance/review, and other critical matrix items are not all evidenced.
+
+
+### Run 183 Owner bootstrap rate-limit hardening and exact-head closeout
+
+- PR #62 latest candidate commit: `3fd8d5275361e299313c15735b8e8a6bfef069f1`; current main remains `5dfa1a2fd27c30abf8c4be7aa2ecaced1c0c1660`.
+- Added per-Member/IP bootstrap attempt limiting using the existing `auth_attempts` contract: 8 failed attempts within a 15-minute window cause HTTP 429 / `RATE_LIMITED`. Successful key validation clears the limiter. The bootstrap regression confirms eight invalid keys leave the Member role/Owner guard unchanged and the next attempt is rate-limited.
+- Actions #918 / `49288500537` on exact head `3fd8d5275361e299313c15735b8e8a6bfef069f1`: SUCCESS; source pack PASS; `npm run check` PASS; `npm test` **298/298 PASS**, 0 failures, 0 skipped; production deployment SKIPPED.
+- PR #62 remains draft/open/unmerged. No production Worker, D1, secret, user, session, balance, ledger, round, settlement, public page or auth page changed. Live Cloudflare Owner/secret state and independent security review remain unresolved. Gate 0 remains NO-GO.
+
+
+### Run 183 audit-branch exact-head CI closeout (2026-12-14T19:23:11+07:00)
+
+- Audit branch `audit/gate0-v11` exact head `dc68f3120b650b1d729c724f7d3edfbc87cf561e`; PR #60 remains draft/open and audit-only.
+- Actions #919 / `49288845341`: SUCCESS; source pack PASS; `npm run check` PASS; `npm test` **300/300 PASS**, 0 failures, 0 skipped; runtime classifier false; production Worker deployment SKIPPED.
+- PR #62 candidate exact head `3fd8d5275361e299313c15735b8e8a6bfef069f1`; Actions #918 / `49288500537`: SUCCESS; source pack PASS; check PASS; `npm test` **298/298 PASS**; production deployment SKIPPED.
+- Both CI results validate non-production branches only. Current main remains unchanged and Gate 0 remains NO-GO.
+
+
+
+## Run 184 — Owner bootstrap candidate exact-head CI (2026-12-14T20:31:52.439+07:00)
+
+- Candidate PR #62 branch `fix/gate0-owner-guard-main-20261214`, exact head `40bc7149fd54b194cb7d73aced6553d337744bf5`, based on current main `5dfa1a2fd27c30abf8c4be7aa2ecaced1c0c1660` (14 commits ahead, 0 behind).
+- Actions run #923 / `49297603440`: SUCCESS. Source pack PASS; `npm run check` PASS; `npm test` 299/299 PASS, 0 failures, 0 skipped. Runtime path classifier false; production Worker deployment SKIPPED.
+- Added atomic dual-key IP/Member throttle and strict 256-bit bootstrap key format validation; added concurrent burst, cross-IP/cross-member, and malformed-secret regressions. Exact SQL also passed an isolated in-memory SQLite smoke; no production D1 statement was run.
+- PR remains draft/open/unmerged with zero independent reviews. This CI validates the candidate branch only, not production Owner readiness or deployed Worker behavior.
+- No production deployment, D1 read/write, migration, restore, provisioning, secret change, or user/session/balance/ledger/round/settlement mutation. Gate 0 remains NO-GO.
+
+
+
+## Run 184 audit-branch CI closeout (2026-12-14T20:35:37.302+07:00)
+
+- Audit branch `audit/gate0-v11` commit `dd7f77d9ed7bd69474d540e492e847fb04f5026d`, PR #60: Actions #924 / `49298048681` SUCCESS. Source pack PASS; `npm run check` PASS; `npm test` **300/300 PASS**, 0 failures, 0 skipped; runtime_changed=false; production Worker deploy SKIPPED.
+- The validated tree includes the Run 184 Owner bootstrap evidence and Gate 0 route/auth/decision documentation. This is audit-only CI and does not establish live Worker/D1 state or public HTTP/screenshot status.
+
+
+
+## Run 184 final audit-head closeout (2026-12-14T20:38:42.345+07:00)
+
+- PR #60 audit branch exact head `f56ee32de4e227fb0b304ffcd0b4f788f0a975a2`; Actions #926 / `49298965841`: SUCCESS. `npm run source:pack` PASS; `npm run check` PASS; `npm test` **300/300 PASS**, 0 failures, 0 skipped; runtime_changed=false; production Worker deploy SKIPPED.
+- PR #62 Owner candidate exact head `40bc7149fd54b194cb7d73aced6553d337744bf5`; Actions #923 / `49297603440`: SUCCESS; `npm test` 299/299 PASS; deploy SKIPPED.
+- Both are non-production validation only. PR #62 has no independent reviews. Production D1/Worker/secret state and public route HTTP/screenshot evidence remain unresolved.
+
+
+## Run 185 — CSRF reproduction and candidate test boundary
+
+- Reproduction commit `819dd3ee0c73d8e44097326aaa1322f4c01335ee`, Actions #936 / `49310917030`: SUCCESS; source pack PASS; `npm run check` PASS; `npm test` 301/301 PASS; deployment SKIPPED because `runtime_changed=false`.
+- Candidate correction head `915a40375536edc4f01b49903d8b3c497cceebfa` adds Origin/Fetch Metadata rejection tests and same-origin/no-Origin allow-path tests. Actions #938 / `49311252550` was in progress at capture; exact-head pass remains pending.
+- No production deployment, Worker change, D1 query/write, secret change, or user/session/balance/ledger/round/settlement mutation occurred.
+- This validates a source/test harness only. Live Worker, D1, DNS/HTTP and visual baseline remain BELUM DIKETAHUI.
+
+
+### Exact-head security-candidate CI
+
+- Owner bootstrap + Origin/Fetch Metadata candidate PR #62 exact head `915a40375536edc4f01b49903d8b3c497cceebfa`, Actions #938 / `49311252550`: SUCCESS; source pack PASS; `npm run check` PASS; `npm test` 301/301 PASS; 0 failures/skips; Worker deploy SKIPPED because `runtime_changed=false`.
+- No production deployment or database operation occurred. Independent review and live Cloudflare verification remain open.
+
+
+### Audit documentation branch exact-head CI
+
+- PR #60 exact head `8f13f9b8da3418cb3bc6da50212f5dcf20b97ecb`, Actions #941 / `49311818172`: SUCCESS; `npm run source:pack` PASS; `npm run check` PASS; `npm test` 300/300 PASS; runtime_changed=false; Worker deployment SKIPPED.
+- The audit PR contains documentation/evidence only and is not merged into main.
+
+
+## Run 185 — deployment, branch protection and restore workflow audit
+
+- GitHub main branch metadata: `protected=false`; protection disabled; required status checks empty. Repository rulesets endpoint returned an empty list. The `work/koin-ledger-core-20261214` candidate branch is also unprotected.
+- `.github/workflows/deploy.yml` blob `24b0bd78c1c200d93ca91db3696bb04e0c0a8048`: push to main deploys when runtime paths change; manual `workflow_dispatch` on main always enters the production deploy job after validation; secret names are `CLOUDFLARE_API_TOKEN`, `CF_API_TOKEN`, `CLOUDFLARE_TOKEN`; no environment approval gate is defined in this file.
+- `.github/workflows/biner-gate0-production-restore.yml` blob `1c22324f0c6e8e9e8da063a5ac03fc239421ad53`: manual-only; remote D1 command is export to ephemeral runner; all import/migration/acceptance steps use `--local` and clear Cloudflare token env; snapshot cleanup is `if: always()`. Workflow not executed.
+- Restore workflow's documented `CLOUDFLARE_D1_BACKUP_TOKEN` asks for D1 Write although shown remote command is export; least-privilege permission and secret provenance remain unverified.
+- Releases list is empty; no formal rollback workflow was found. Tested rollback procedure remains BELUM DIKETAHUI.
+- Evidence: `docs/gate0/evidence/release-control-backup-restore-audit-20261214.md`.
+- This is GitHub source/config metadata only. Live Worker version/traffic, live D1 schema and Cloudflare secret permissions remain BELUM DIKETAHUI. No production operation occurred.
+
+
+### Latest audit branch CI after release-control evidence
+
+- Audit PR #60 head `f813e632fd0b4671860edd3c8924d4c747596883`, Actions #944 / `49312543687`: SUCCESS; source pack PASS; `npm run check` PASS; `npm test` 300/300 PASS; `runtime_changed=false`; Worker deploy SKIPPED.
+
+
+### Final audit-head validation for Run 185
+
+- Audit PR #60 exact head `89dfb766d222c7001afdc945c2f8c088ec997b38`, Actions #945 / `49312898741`: SUCCESS; source pack/check PASS; `npm test` 300/300 PASS; deployment SKIPPED (`runtime_changed=false`).
+
+### Run 186 — Owner bootstrap audit atomicity candidate
+
+- Added a synthetic regression for D1 audit-insert failure during Owner bootstrap/recovery. Candidate code now includes the audit insert in the same D1 batch as promotion, Owner session creation and prior-session rotation.
+- Latest candidate head `1b8a9e70e66bd1ccc924f250d8fdb7c40e8266f2`. Actions #948 / `49323315573` was cancelled on predecessor `d3afa9de35ed48175dfb9653482bda31fb7293cb` after a subsequent commit; exact-head CI has not yet been observed. No test PASS is claimed for the latest head.
+- No local checkout was available because the execution container could not resolve GitHub; Cloudflare control-plane reads also returned non-interactive `User input required`. No production SQL was sent.
+- Production Worker/D1/deployment/data unchanged; `rows_written=0`; `changed_db=false`.
+
+### Run 186 exact-head CI follow-up
+
+- Actions #949 / `49323340409` on candidate head `1b8a9e70e66bd1ccc924f250d8fdb7c40e8266f2`: source pack PASS; dependency install PASS; 301/302 tests passed. The new Owner audit-failure regression passed; one stale source-contract assertion in `tests/audit-context.test.mjs` failed because it expected the old standalone audit call.
+- Updated the source-contract assertion to expect `auditStatement()` in the Owner bootstrap/recovery D1 batch and request-context preservation.
+- Latest candidate head `1c5d309660e1ae971f414d11f3e7d3ca8db9a47a`; Actions #951 / `49323697570` is in progress. No PASS is claimed yet.
+- Worker deployment job remains skipped for the predecessor run because `runtime_changed=false`. No production deployment or D1 operation occurred.
+
+### Run 186 CI closeout
+
+- Exact candidate head `1c5d309660e1ae971f414d11f3e7d3ca8db9a47a`, Actions #951 / `49323697570`: SUCCESS.
+- `npm run source:pack`: PASS.
+- `npm run check`: PASS.
+- `npm test`: 302/302 PASS; 0 failures; 0 skipped.
+- Worker deployment job: SKIPPED. This is candidate CI only; no production deployment or D1 query/write.
+- Independent review, live Worker/D1 state, public baseline and rollback evidence remain open.
+
+### Run 186 main deployment path evidence
+
+- Current main commit `5dfa1a2fd27c30abf8c4be7aa2ecaced1c0c1660`, Actions #886 / `49238363888`: validation SUCCESS; source pack/check PASS; `npm test` 292/292 PASS; runtime classifier `false`; Worker deploy job SKIPPED.
+- Historical pipeline upload visible in the latest main run window: Actions #667 / `49041397913`, commit `109877939349191b5951fd765bf57c581642762e`; Wrangler logged Worker `biner` upload and version ID `86341029-5724-49d2-8f1d-5a91d4e4109b` at `2026-12-12T23:40:42Z`.
+- This does not prove the current Cloudflare active version or traffic. Prior Run 174 v74/100% snapshot is historical and was not refreshed. Current live Worker state remains BELUM DIKETAHUI.
+- Evidence: `docs/gate0/evidence/deployment-pipeline-current-main-20261214.md`. No deployment or production D1 operation occurred.
+
+### D1 batch atomicity source verification
+
+- Cloudflare D1 Worker API documentation confirms `batch()` runs statements in order in one SQLite transaction and commits them together; if any statement fails, none of the batch changes take effect. This supports the synthetic rollback regression's transactional premise.
+- Official source: https://developers.cloudflare.com/d1/worker-api/d1-database/ (section `batch()`, last updated 2026-12-08).
+
+### Run 186 audit branch exact-head closeout — 2026-12-14T22:46:01+07:00
+
+- Audit PR #60 exact head `c3fde7cc4f171c23afd20ff697a1e12086a202bd`, Actions #961 / `49325411551`: SUCCESS.
+- `npm run source:pack` PASS; `npm run check` PASS; `npm test` 300/300 PASS, 0 failures; `runtime_changed=false`; Worker deployment SKIPPED.
+- This validates the audit-doc branch snapshot and its source-evidence additions. No audit documents were deployed.
+
+### Run 187 exact release-control and CI refresh
+
+- Current main SHA `5dfa1a2fd27c30abf8c4be7aa2ecaced1c0c1660`, Actions #886 / `49238363888`: validation SUCCESS, `npm test` 292/292 PASS, Worker deploy SKIPPED.
+- Audit branch pre-run SHA `fe7b0657cb744668a4ceafb5ee91137ec16e4b89`, Actions #962 / `49325999044`: validation SUCCESS, `npm test` 300/300 PASS, Worker deploy SKIPPED.
+- Owner candidate prior head `1c5d309660e1ae971f414d11f3e7d3ca8db9a47a`, Actions #951 / `49323697570`: validation SUCCESS, `npm test` 302/302 PASS, Worker deploy SKIPPED.
+- New Owner candidate head `a70c33b0bf36a2802900e791370ee61c743ceeaa`, Actions #964 / `49335217291`: pending at capture; exact-head test result remains BELUM DIKETAHUI.
+- Main branch API reports unprotected with no required checks; repository rulesets empty. No build/lint scripts exist in `package.json`; available validation scripts are `source:pack`, `check`, and `test`.
+- PR #61 visual Member changes remain unmerged and were converted to draft because Gate 0/public baseline is incomplete.
+- No production deployment, D1 operation, backup/restore, migration, secret change, or public/auth modification occurred.
+
+### Run 187 exact-head closeout
+
+- Audit PR #60 head `3d785846b3feaaf1a6017ee714ad73546a704d8b`, Actions #966 / `49335524482`: SUCCESS; `npm run source:pack` PASS; `npm run check` PASS; `npm test` 300/300 PASS; production deploy SKIPPED.
+- Owner PR #62 head `20ffae0f7cafa7621c29cccd748098f1266bd6c7`, Actions #967 / `49335696229`: SUCCESS; `npm run source:pack` PASS; `npm run check` PASS; `npm test` 303/303 PASS; production deploy SKIPPED.
+- Candidate predecessor Actions #964 failed 1 source-contract assertion; latest exact head corrected the assertion and passed all 303 tests.
+- All results are non-production branch CI. No deployment, D1 operation, migration, restore, provisioning, or secret mutation occurred.
+
+### Run 187 final audit documentation head
+
+- Audit branch exact head `6a76b610374364b56a92a29578f79cfb3d9bd2e6`, Actions #972 / `49336587158`: SUCCESS.
+- `npm run source:pack` PASS; `npm run check` PASS; `npm test` 300/300 PASS, 0 failures, 0 skipped.
+- Production Worker deployment SKIPPED. No production D1 operation or deployment occurred.
+
+### Run 187 latest exact-head audit validation
+
+- Audit PR #60 head `5cadb178184d37425e167a842a761689b004656a`, Actions #974 / `49336920090`: SUCCESS.
+- `npm run source:pack` PASS; `npm run check` PASS; `npm test` 300/300 PASS, 0 failures, 0 skipped.
+- Production Worker deploy job SKIPPED; no D1 operation or deployment.
+
+
+## Run 188 — current CI, deployment and restore evidence (2026-12-15T00:36:46.563+07:00)
+
+- Main Actions run #980 for commit `5f842acb635bfcfadb3ad4579ecd6707cc470eda` completed SUCCESS. Validation passed `npm run check` and `npm test`: **294 tests, 294 pass, 0 fail**. The production deploy job also succeeded and uploaded Worker v75 `6861f2a1-6607-40e0-b315-1f06d3030faa` at 100% traffic.
+- The deployed change is a Member visual phase-1 commit. Public view/auth function bodies and public-shell/legal/static asset source blobs are identical to v74; the Member bottom-nav order differs from the authoritative ZIP mockup and remains an acceptance issue.
+- Deployment workflow `.github/workflows/deploy.yml` deploys automatically on main pushes when runtime paths change; `workflow_dispatch` is also a production release path. No explicit environment approval gate was found in the workflow. Repository rulesets API returned an empty list; direct main branch-protection API read returned 403 through the connector, so current branch-protection state is BELUM DIKETAHUI.
+- Production restore workflow #2 failed before snapshot creation at `wrangler d1 export biner-db --remote`, Cloudflare API authentication error code 10000. The CLI also reported that membership-role lookup was unavailable and suggested `User → Memberships → Read`. Restore, candidate migration and acceptance tests were skipped; ephemeral snapshot cleanup succeeded. Exact token permission requirement is BELUM DIKETAHUI. No production D1 write occurred.
+- Audit branch PR #60 remains draft/open. Owner Guard candidate PR #62 remains draft/open and has no independent review. Rollback/restore acceptance is still incomplete.
+
+
+## Run 188 — D1 Time Travel capability note (2026-12-15T00:40+07:00)
+
+- Official Cloudflare D1 Time Travel documentation: https://developers.cloudflare.com/d1/reference/time-travel/ . It documents restore windows up to 30 days on Workers Paid and 7 days on Workers Free; Time Travel does not currently clone/fork a database, and a restore can be undone by using the previous bookmark.
+- Current account plan, this database's bookmark, and a non-destructive restore rehearsal are BELUM DIKETAHUI. The production export workflow #2 failed before snapshot creation with API auth error 10000, so no restore acceptance was achieved. No Time Travel restore or production D1 write was attempted.
+- The required isolated restore remains blocked until a safe export/restore path is verified without exposing production PII or overwriting production D1.
+
+
+## Run 189 follow-up — v79 production release snapshot (2026-12-15T01:15:48.344+07:00)
+
+- Current main `38c5998dcdb11eb49f3b150d4f19836ef637239c`; main Actions #1028 / run `49355234551` passed validation and deployed Worker v79. Active deployment `d730e6c5-7b64-4a3e-a3d2-2fbe8b4b3bd0`, version `ddf1b80c-46f8-4e7f-9baf-c91c0c11f5df`, 100% traffic, created `2026-12-14T18:08:22Z`.
+- Commit #1028 changed `src/ui.js` and tests only; no Worker API, migration, D1 schema, ledger or balance changes. This UI-only production rollout was performed by existing main automation, not by this audit run; it occurred while Gate 0 remained NO-GO and is recorded as a sequencing risk.
+- Main branch protection remains false and repository rulesets remain empty. Existing deploy workflow has no environment approval gate.
+- Audit PR #60 remains draft/open; latest branch commit `1a0c39db36c9bd33337ade958f7c6054f023b2bd`; CI result for this latest commit is pending at capture. Earlier audit commits #1018 passed; #1025 and #1030 were not final at their respective captures.
+- PR #62 remains draft/open/unmerged with no review records; its earlier CI #967 passed 303/303. PR #67 remains draft after the Gate 0 hold.
+- Scripts remain `source:pack`, `source:restore`, `dev`, `deploy`, `db:local`, `db:remote`, `test`, `check`; no build/lint script. D1 Time Travel bookmark is available, restore verification remains incomplete.
+- No production deployment or D1 write was initiated by this run. The v79 deployment was already performed by main workflow #1028.
+
+
+## Run 189 correction — authoritative v79 deployment identifiers (2026-12-15T01:17:51.656+07:00)
+
+- Fresh Cloudflare deployment listing supersedes earlier mistyped IDs: deployment `d730e6c5-9e88-417b-8e7e-4ebe62c88412`; version ID `ddf1b80c-c201-4ddb-96a9-48b17369c575`; version number 79; traffic 100%; created `2026-12-14T18:08:22.110488Z`.
+- Main commit `38c5998dcdb11eb49f3b150d4f19836ef637239c`, workflow #1028, remains the deployment source correlation. Earlier v79 deployment/version IDs written in this run are superseded by the exact IDs above.
+
+
+## Run 190 — CI, deployment provenance and audit branch state (2026-12-15T01:28:51+07:00)
+
+- Audit branch `audit/gate0-v11` exact pre-run head `9cb101c19a7532f40863c994078e340c2d013f83`; PR #60 remains open/draft. Exact-head Actions run #1042 / `49358453885` completed SUCCESS: source pack, dependency install, `npm run check`, and `npm test` step all succeeded; production deploy job was SKIPPED. Test count is not surfaced by the job summary and is not guessed here.
+- Main Actions run #1028 / `49356210543` on `38c5998dcdb11eb49f3b150d4f19836ef637239c` completed SUCCESS; validation and production Worker deploy jobs both succeeded, correlating the existing main release to Worker v79. This deployment predates Run 190 and was not initiated by this audit.
+- PR #60 is based on old main `5dfa1a2fd27c30abf8c4be7aa2ecaced1c0c1660`, 9 commits behind current main, and remains draft. Its comparison contains 261 changed files: 260 Gate 0 reports/evidence and one synthetic API contract test file. Do not merge the audit PR as-is.
+- PR #62 remains draft/open/unmerged with no review records. It is a candidate only; it does not change production.
+- `package.json` exposes `source:pack`, `check`, `test`, `dev`, `deploy`, `db:local`, and `db:remote`; separate lint/typecheck scripts are absent. `.github/workflows/deploy.yml` deploys the existing Worker on qualifying main pushes or manual dispatch; PR validation skips production deploy.
+- Native production D1 export/restore rehearsal and Worker traffic rollback rehearsal remain NOT VERIFIED. Existing prior export workflow failed authentication before snapshot creation; no restore or rollback was performed in Run 190.
+- No production source, Worker, D1, public/auth page, user/session, balance, ledger, round, settlement or secret was changed by Run 190.
+
+
+## Run 190 addendum — Owner guard regression patch
+
+- Audit branch commit `95825aac43c0382ca20b34e18101db2365fa393e` changes only `src/index.js` and `tests/gate0-api-contract.test.mjs`: enforce the singleton Owner guard during session lookup and add synthetic regression coverage. No production branch or Worker deployment was changed.
+- No workflow run/status has yet been surfaced for commit `95825aac43c0382ca20b34e18101db2365fa393e`. Latest completed audit validation remains Actions #1042 on the previous docs-only head `9cb101c19a7532f40863c994078e340c2d013f83`; do not claim the new regression test passed until a run is observed.
+- PR #62 candidate CI #967 is SUCCESS, but its FakeD1-only tests do not prove D1 batch atomicity or `changes()` semantics. No production secret or database mutation was performed.
+
+
+## Run 190 closeout — exact CI log counts and branch synchronization
+
+- Audit PR #60 Actions #1042 / run `49358453885` on the pre-Owner-fix head `9cb101c19a7532f40863c994078e340c2d013f83`: `npm run check` passed; `npm test` passed **315/315**, zero failures; production deploy job SKIPPED.
+- Separate Owner-guard candidate PR #62 Actions #967 / run `49335696229`: validation passed; `npm test` passed **303/303**, zero failures. This candidate includes equivalent Owner guard predicates/tests plus broader bootstrap changes, but it is not the same commit as the minimal audit patch.
+- Minimal audit patch `95825aac43c0382ca20b34e18101db2365fa393e` has no workflow run/status yet. Do not treat the two previous CI runs as proof for this exact commit.
+- Internal sync PR #73 merged main into `audit/gate0-v11` only, merge commit `7011cd03e8255bbf59d58ba68466623f02f8f357`; branch is now 0 behind main. PR #60 remains draft/open; no production deployment was initiated.
+
+
+## Run 191 — Owner bootstrap candidate and isolated SQL QA
+
+- Audit branch exact head at run start `b8df7ba7982e6552075a9bb1a65173030679ec70`: Actions run #1053 / `49363558037` SUCCESS; source pack, `npm run check`, and `npm test` steps succeeded; production deploy job SKIPPED. Test count not exposed by job metadata.
+- Owner candidate PR #62 exact head `20ffae0f7cafa7621c29cccd748098f1266bd6c7`: Actions #967 / `49335696229` SUCCESS; 303/303 tests passed; production deploy job SKIPPED. PR remains draft, unmerged, and has no review records.
+- Local SQLite QA replica: 7/7 PASS using production `sqlite_master` DDL and candidate SQL. It covers singleton claim, Member promotion, Owner cookie issuance, audit/session atomicity, concurrent claim, recovery, and rate limiting. Harness `evidence/owner-bootstrap-sqlite-qa.py`; run report `evidence/run191-owner-bootstrap-sqlite-qa-20261215.md`.
+- This is not a Wrangler D1 binding or end-to-end Worker runtime test. The next required validation is an isolated local/QA D1 run with the actual applied schema and Worker handler.
+- Current production Worker v79 remains at 100% traffic; D1 UUID and migration catalog revalidated. No production deploy, DDL/DML, migration, backup restore, secret change, user/session change, balance, ledger, or round mutation occurred.
+
+
+
+## Run 191 final exact-head CI
+
+- Final audit branch head `3dd41e9e4ceee09e1f6f68ce6b919a39d4f92bfa`; Actions run #1058 / `49373526260` completed SUCCESS.
+- Exact log confirms `npm run check && npm test`; **318/318 tests passed, 0 failed**, including the new Owner bootstrap SQLite QA wrapper (test 72).
+- Existing Worker deployment job was SKIPPED; no production release occurred.
+
+## Run 192 — exact-head Wrangler local D1 integration CI (2026-12-15T03:32:44+07:00)
+
+- PR #62 candidate source commit `7fc83c9497086d79165df30f1db24513fc2a6309`; integration test commit/head `4d6ac56451f4151ee26ab5ba66265bcb794c12a4`.
+- GitHub Actions #1062 / run ID `49385684522`: SUCCESS. `npm run source:pack` PASS; `npm run check` PASS; `npm test` **319/319 PASS**, 0 failed, 0 skipped. Wrangler local D1 integration subtest 133 PASS.
+- Test runs all 22 migrations in isolated local persistence, starts the actual Worker via `wrangler dev --local`, uses synthetic local-only Member accounts, and deletes the temporary state. The test explicitly asserts `--local` and rejects `--remote` for every D1 CLI command.
+- Production Worker deployment job SKIPPED. No production deployment, D1 write, migration, restore, secret change, or user/session/balance/ledger/round mutation occurred.
+- PR #62 remains draft/unmerged and lacks independent security review. Production Owner secret provenance/readiness and backup/restore/rollback acceptance remain NO-GO.
+
+
+## Run 192 addendum — release workflow and branch controls
+
+- Current main commit `38c5998dcdb11eb49f3b150d4f19836ef637239c`, Actions #1028 / `49356210543`: validation SUCCESS and existing Worker production deploy SUCCESS. This correlates current main to the active Worker v79 deployment; the deployment predates this audit run.
+- GitHub branch metadata for `main` reports `protected=false`; repository rulesets API returns an empty list. Direct branch-protection details endpoint returned HTTP 403 to this connector, so detailed required-review/status settings remain BELUM DIKETAHUI.
+- Audit PR #60 exact head `320fb0e1afab6c4c9d357b19d892a327a60e4214`, Actions #1064 / `49386303127`: validation still IN_PROGRESS at capture; production deploy job is not part of the audit-only pull-request path.
+- Owner candidate PR #62 remains draft and has zero submitted review records. It is not a production release.
+
+
+## Run 192 — public route smoke verification
+
+- Browser Run Playwright session navigated 16 production routes on Worker v79 at viewport 390×844. Results: 16/16 expected final statuses; 200 for public/auth/legal/static routes, 410 for the decommissioned MOU route, 404 for an unknown route. `/favicon.svg` is a source-level 301 redirect and resolves to the 200 WebP asset.
+- Route list and source ownership: `docs/gate0/PUBLIC_BASELINE.md`. Screenshot pair: root 390×844 and 1440×900; privacy 390×844.
+- This is GET-only browser smoke. No authentication, data mutation, public source edit, or production deployment occurred.
+
+
+## Run 192 — complete current public route and screenshot baseline
+
+- One Playwright Browser Run session produced 16/16 expected final HTTP statuses at a 390×844 viewport.
+- Seven canonical mobile screenshots (root, privacy, terms, Admin, Owner, Admin login, Owner login) and one desktop root screenshot (1440×900) are stored in `docs/gate0/evidence/` with exact SHA-256 metadata in `PUBLIC_BASELINE.md`.
+- Visual-diff protocol now fixes viewport, DPR, browser, wait condition, dynamic-region masks, and changed-pixel reporting. No prior historical screenshot set was present; the current set is the initial reference.
+- No public/auth source, route, or asset changed; no deployment occurred.
+
+
+## Run 192 — D1 local backup/restore test and production restore workflow
+
+- Local export/import integration subtest 60 in Actions #1062 passed. It restores a full local D1 SQL export into a second isolated local D1, verifies migration/schema signatures, synthetic wallet/ledger rows, immutable triggers, and foreign-key integrity, then confirms an attempted ledger mutation is rejected.
+- Current main workflow `.github/workflows/biner-gate0-production-restore.yml` is manual-only and designed to export production D1 into ephemeral runner storage, restore into local D1, apply candidate migration 0023, run auth/provisioning/round acceptance, and delete SQL snapshots. No execution record is available for this workflow; GitHub secret name presence for `CLOUDFLARE_D1_BACKUP_TOKEN` is BELUM DIKETAHUI.
+- Local backup/restore = PASS. Production-snapshot restore = NOT VERIFIED. No production D1 write or restore occurred.
+
+
+## Run 192 addendum — synchronized Owner candidate CI
+
+- PR #62 candidate head `b13432cbc1e65850e16def0c168bbaf21e2b4854` includes current main `38c5998dcdb11eb49f3b150d4f19836ef637239c` as merge base; compare reports 30 commits ahead / 0 behind / four changed files.
+- Actions #1079 / run ID `49388090223`: validate SUCCESS, 319/319 PASS, 0 failures, 0 skipped; local D1 restore subtest 60 PASS; Owner bootstrap/recovery subtest 133 PASS; existing Worker deploy job SKIPPED.
+- PR #62 is still draft/open, zero independent reviews, unmerged. Production Worker remains v79; no production change.
+
+## Run 193 — candidate CI, deployment boundary, and local runner limitation (2026-12-15T03:53:44+07:00)
+
+- PR #62 exact candidate head `975780141216958e7716185d0fee2cca2fc87d17`: Actions run `49389740742` validation SUCCESS; `npm run source:pack` PASS; `npm run check && npm test` PASS; 319/319, 0 failures, 0 skipped; Wrangler local D1 integration subtest 133 PASS; Worker deployment job SKIPPED.
+- Audit branch head before this documentation update `c3c4d9dd01ed8a68899d86661f920e2ac8ab1854`: Actions run `49389693788` validation SUCCESS; source pack/check PASS; 318/318 tests, 0 failures, 0 skipped.
+- A test-only candidate commit `2c8a8e94b05ae09ff9dbed7bcbb685fc77d78a8d` adds same-site sibling-origin/text/plain rejection and no-Origin server-request compatibility assertions to the real Wrangler local D1 integration test. Its exact-head workflow run had not appeared at capture; status is PENDING, not PASS.
+- A local shallow clone attempt could not resolve `github.com` in this execution environment. GitHub Actions logs were available and are the current test evidence; no local npm result is claimed.
+- Production Worker remains v79/100%; no deploy job was run by this execution. Production D1 was queried with SELECT only; no backup/export/restore was executed.
+- PR #62 remains OPEN/DRAFT/unmerged and has no independent security review. Production Owner secret provenance/readiness and production-snapshot restore/Worker rollback remain NO-GO.
+
+## Run 193 exact-head CI closeout — 2026-12-15
+
+- Candidate PR #62 head `2c8a8e94b05ae09ff9dbed7bcbb685fc77d78a8d`, Actions run `49391033123`: SUCCESS; source pack PASS; `npm run check` PASS; `npm test` 319/319 PASS, 0 failures, 0 skipped; Wrangler local D1 integration subtest 133 PASS.
+- The new same-site sibling-origin `text/plain` CSRF rejection and no-Origin server-request compatibility assertions are included in the passing local Worker/D1 integration subtest.
+- Deployment job was SKIPPED. PR #62 remains draft/unmerged and has no independent security review. Production Owner secret/account readiness remains absent.
+
+
+## Run 194 — frontend test inventory and acceptance boundary (2026-12-15T04:28:22+07:00)
+
+- Current main test file `tests/member-koin-ui.test.mjs` blob `0194e9b862c32e8af0ddf1705c0cc20e15d99b6f`: 320 lines, 25 test cases.
+- These are source/markup contract tests; no browser E2E or measured coverage report is present in this test file. The package has no dedicated lint, build, typecheck, or coverage script.
+- The suite currently encodes product mismatches (six legacy symbols, separate UP/DOWN confirmation dialogs, clickable Top Up detail, Home/Arena/Log/Profil order). A green suite therefore does not prove final ZIP visual/interaction acceptance.
+- Current script contracts: `npm test` = `node --test tests/*.test.mjs`; `npm run check` = syntax checks for `src/index.js` and `src/ui.js`.
+- No test was executed locally in this source-mapping run. Candidate PR #62's previously recorded exact-head Actions #1086 is separate Owner/auth regression evidence and does not validate current-main final Member acceptance.
+
+
+---
+
+## Run 195 — exact audit-head source/API contract CI evidence
+
+- Audit branch commit `6dff3fdad24b2c7fd09cc1a40e8daf292baa24aa` was the exact code/test head immediately before the Run 195 documentation-only commits. The current branch retains the same `src/index.js` blob `35af4f261ea46f25428cc72537422e946a025c5f` and `tests/gate0-api-contract.test.mjs` blob `e8bf1d6d862fb9afa5e498ad81382282e324f89b`.
+- GitHub Actions Biner CI run #1094 / `49397994507`: SUCCESS. `npm run source:pack` PASS; `npm run check` PASS; `npm test` 318/318 PASS, 0 failed; `runtime_changed=false`; production Worker deploy job SKIPPED.
+- The API contract suite adds source-level checks for Owner guard, bootstrap session selection, namespace role/cookie isolation, member notification ownership, missing Koin endpoints, retired routes, malformed JSON, auth throttle, pause and OPTIONS/CORS behavior.
+- Run 195 documentation commits did not change runtime source. No new CI run was reported for the final docs-only head at capture; the last exact code/test head above remains unchanged.
+- The candidate Owner implementation remains non-production. The broader PR #62 is still draft/unmerged/unreviewed; local Wrangler D1 bootstrap/rollback evidence exists there but is not production proof.
+- No production deployment, public/auth change, D1 mutation, user/session/balance/ledger/round/settlement mutation or secret change occurred.
+
+
+## Run 196 — Exact-head Owner candidate QA
+
+- PR #62 head: `2c8a8e94b05ae09ff9dbed7bcbb685fc77d78a8d` (`refs/pull/62/head`).
+- Actions #1086 / `49391033123`: SUCCESS; `npm run source:pack` PASS; `npm run check` PASS; `npm test` 319/319 PASS, 0 failed, 0 skipped.
+- Wrangler local D1 integration subtest #133 PASS. The test applies 22 migrations to an isolated local D1 database, runs `wrangler dev --local`, injects audit failure to prove batch rollback, then tests successful bootstrap/session issuance, Owner session rotation, A/B ownership, second-Member rejection, CSRF and rogue Owner rejection.
+- Deployment job was SKIPPED; log explicitly records `Production runtime changes: false`.
+- Review submissions on PR #62: 0. Independent review is not complete.
+- Production Owner secret binding names absent: `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY`. UI call-site audit finds no `/api/owner/bootstrap` or `bootstrapKey` use. This is a release blocker even though the API-level local test passes.
+- Evidence: `evidence/run196-owner-bootstrap-candidate-review-20261215.md`.
+
+
+### Run 196 addendum — Owner control-login local D1 regression added
+
+- Added test-only coverage to PR #62 candidate file `tests/owner-bootstrap-wrangler-d1.integration.test.mjs` in commit `1efac9a04864e744c732de7e00a78c0b762bcbc1`.
+- New Wrangler local D1 test uses synthetic `OWNER_USERNAME`/`OWNER_PASSWORD` in a temporary `.dev.vars` file and covers: first Owner creation, adoption of one active legacy Owner, rejection of multiple Owner rows, rejection of an inactive Owner, guard-bound Owner session issuance and Owner-only route access.
+- Every migration command explicitly uses `--local`; the test creates and deletes an isolated temporary D1 store. No production secrets or production data are used.
+- GitHub Actions #1108 / `49421108264` was created for exact candidate head `1efac9a04864e744c732de7e00a78c0b762bcbc1` and is **PENDING** at this observation. No pass is claimed yet.
+- The Owner login UI path is `POST /api/owner/login`; the new test exercises that same server contract with local synthetic credentials. The UI still does not call the bootstrap-key API, which remains an API-only fallback.
+- No runtime source, UI/auth page, public page, production Worker, D1, balances, ledger, rounds, settlements, users or secrets were changed. PR #62 remains draft/unmerged and independent review remains outstanding.
+- Next exact task: `G0-R197-VERIFY-CI-1108-OWNER-CONTROL-LOGIN`; after CI, record the result and continue independent review/production secret readiness evidence.
+
+
+### Run 196 addendum — D1 backup and restore capability evidence
+
+- Cloudflare D1 metadata GET: `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, 19 tables, 319,488-byte database file, region APAC, read replication disabled.
+- Read-only Time Travel bookmark GET succeeded at 2026-12-15T06:37:48+07:00; current bookmark `0000035a-00000000-00005141-19ecfa414351acb84b2991d15d1ac62c`. Cloudflare exposes the Time Travel restore endpoint, but **no production restore was executed**.
+- Exact candidate Actions #1086 local D1 test #60, “D1 local SQL export restores schema, migration ledger, synthetic rows and immutable triggers”, PASS (21.9 seconds). This verifies a local export/restore round trip, not production restore.
+- Backup/restore capability is therefore **PARTIAL/PASS for local mechanism**; production restore drill remains intentionally unexecuted and must use an isolated QA target.
+- D1 counts remain SELECT-only: `rows_written=0`, `changed_db=false`.
+
+
+### Run 197 — exact-head authentication regression CI — 2026-12-15T00:58:31.084Z (Asia/Jakarta 2026-12-15, 07:58:31)
+
+- Candidate PR #62 exact head `eb374f2042ab41d21701d7875ce860654b5d8fe1`; Actions #1125 / `49433460895` completed SUCCESS.
+- Workflow steps: source packing PASS; dependency install PASS; `npm run check && npm test` PASS. Node test summary: 322 tests, 322 pass, 0 fail, 0 skipped.
+- Wrangler local D1 integration: Owner bootstrap/recovery test 133 PASS; Owner control login create/adopt test 134 PASS; concurrent Owner login throttling test 135 PASS; concurrent Member login throttling test 136 PASS.
+- PR event ran validation only; production deploy job was not scheduled. The workflow deploy condition remains runtime-affecting push to `main` or manual dispatch on `main`. A merge/push to main would therefore be a production change and remains blocked by Gate 0 release controls.
+- Run #1123's four test failures were test harness/fixture issues, corrected before the passing #1125 head. No test is skipped to obtain the pass.
+- Backup/restore remains PARTIAL: local D1 export/restore test passed earlier; production restore/rollback drill is still not demonstrated. Evidence: `docs/gate0/evidence/run197-owner-member-auth-rate-limit-review-20261215.md`.
+
+
+## Run 199 — auth candidate CI and release boundary (2026-12-15T08:31:42+07:00)
+
+- Current main CI run #1028 / `49356210543`, exact main SHA `38c5998dcdb11eb49f3b150d4f19836ef637239c`: validation and production deploy jobs succeeded; this is the existing Worker v79 deployment lineage. No new production deploy was triggered by this run.
+- PR #62 prior candidate head `eb374f2042ab41d21701d7875ce860654b5d8fe1`, Actions #1125 / `49433460895`: 322/322 tests passed; validation passed; production deploy job skipped.
+- Updated candidate head `dad5dfbce0207c041501ddeb6fd93601a0f25ed2`, Actions #1136 / `49439563105`: IN_PROGRESS at capture. New registration concurrency integration test and source regression are not yet accepted until this exact-head run completes.
+- Existing local D1 restore test verifies a local export/restore round trip only. No production D1 restore was executed. Worker rollback/traffic rollback drill remains unverified.
+- `npm run check` and `npm test` are the available validation scripts; no separate lint/typecheck/coverage script was found. No production deployment or database write occurred in this run.
+
+
+### Run 199 addendum — exact candidate CI completed (2026-12-15T01:38:55.685Z)
+
+- Candidate branch `fix/gate0-owner-guard-main-20261214`, exact head `dad5dfbce0207c041501ddeb6fd93601a0f25ed2`.
+- GitHub Actions #1136 / run `49439563105`: **SUCCESS**. `npm run source:pack` PASS; `npm run check` PASS; `npm test` **324/324 passed, 0 failed, 0 skipped**.
+- The new Wrangler local-D1 integration subtest `Member registration atomically rate limits concurrent attempts by IP` passed as subtest 138. The source regression `registration IP limiter uses atomic admission instead of a read-then-increment race` passed as subtest 22.
+- Validation job succeeded; production Worker deployment job was **SKIPPED**. This verifies candidate code/tests only, not a production release.
+- PR #62 remains OPEN/DRAFT and has zero review submissions. Production Owner secrets/account/guard remain absent; Gate 0 stays NO-GO.
+
+## Run 200 — current main CI and production deployment
+
+GitHub Actions #1164 / 49446567656 on main head edab35c724d8cf83d094dbb761d2a845aad56bb5 succeeded. The validation job completed source:pack, npm run check and npm test successfully. The Deploy existing BINER Worker job also succeeded, creating Cloudflare deployment 0661a35b-3612-4ab8-9ade-9eef1bb45c92 and active Worker version 83 at 100%; the one-minute cron is active.
+
+main is unprotected and has no required status checks. The deploy workflow automatically deploys runtime-path changes from main; this deployment occurred during the documented Gate 0 NO-GO window. Production D1 migrations 0023–0026 are also present; the migration actor/command is BELUM DIKETAHUI. No fresh public/auth smoke, visual screenshot comparison, production backup/restore drill, or rollback drill was performed in this run. Existing local D1 restore evidence is not production restore evidence. See evidence/run200-live-production-rebaseline-20261215.md.
+
+
+## Run 201 — validation/release state
+
+Main run #1185 / `49449029712`: validation job PASS; production D1 migration job failed with Cloudflare API error 7403 (“The given account is not valid or is not authorized to access this service”); Worker deploy step SKIPPED. PR #89 run `49455104492` remained IN_PROGRESS after source packing and dependency installation passed; `npm run check && npm test` had not completed at snapshot time. D1 Time Travel bookmark exists, but retention plan, restore drill, and Worker rollback drill remain BELUM DIKETAHUI. No production restore was attempted. Evidence: `evidence/run201-owner-guard-csrf-current-main-20261215.md`.
+
+
+## Run 201 — release pipeline change-control
+
+Main workflow run #1183 (`a6f8ca50...`) validated and deployed Worker successfully; it did not run a D1 migration step. Main run #1185 (`ab8c9fb...`) added a production D1 migration step, failed with Cloudflare API error 7403, and skipped Worker deployment. Cloudflare audit logs show the Worker deployment at 02:41:41Z but no D1 migration event; migration 0027 appears in D1 at 02:45:12Z with actor/command BELUM DIKETAHUI. PR #90 now proposes manual-only production migration/deploy with explicit approvals and exact Gate 0/backup/rollback evidence; it remains unmerged and unreviewed. Current main still has automatic push-to-production behavior until that safety PR is reviewed and merged.
+
+
+## Run 201 — public network smoke limitation
+
+Runtime HTTP smoke attempts to `https://biner.my.id/`, `/login`, `/register`, `/terms`, and `/privacy` failed before connection because the local resolver returned `Could not resolve host: biner.my.id` (HTTP 000); web retrieval also could not access the domain. This does not prove a production outage. Public route HTTP status and screenshot baseline remain BELUM DIKETAHUI. D1 Time Travel docs (last updated 8 Dec 2026) state automatic bookmarks and 7-day Free / 30-day Paid retention; the active account plan is unknown. Restore is explicitly destructive and overwrites the database, so no production restore was attempted. https://developers.cloudflare.com/d1/reference/time-travel/ https://developers.cloudflare.com/api/d1/time-travel/methods/restore/.
+
+
+## Run 201 — PR validation outcomes
+
+PR #89 run `49456115848` on head `8e3bf4a3ebfbecb5b5055a004b256823ed8818a6`: source packing PASS, dependency install PASS, `npm run check` PASS, `npm test` 341/341 PASS; production deploy job SKIPPED. PR #90 run `49456299732` initially failed 1 of 323 tests because the static test sliced an input block at its first line; this was corrected on head `80ca76057922e34a1e40443e727bf3945b3553e4`, with rerun `49456560314` IN_PROGRESS. No production deployment/migration was run by either PR workflow.
+
+
+## Run 201 — release-gate CI closure
+
+PR #90 head `80ca76057922e34a1e40443e727bf3945b3553e4` passed run `49456560314`: source:pack PASS, `npm run check` PASS, `npm test` 323/323 PASS; production deploy job SKIPPED. PR #89 head `8e3bf4a3ebfbecb5b5055a004b256823ed8818a6` passed run `49456115848`: `npm run check` PASS, `npm test` 341/341 PASS; production deploy job SKIPPED. Both PRs remain open/unmerged and independent review is pending.
+
+## Run 202 delta — release workflow and production deployment
+
+- PR #93 merge commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` triggered Actions #1232. The run applied production D1 migration 0028 and deployed Worker deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1` at `2026-12-15T04:30:16.168586Z`, 100% allocation, while Gate 0 was NO-GO.
+- Main release-safety hotfix `6106adc725e959fa5e522cae4afece0e0b791d27` made production deploy manual-only, requiring workflow_dispatch and explicit release, migration, and deploy approvals plus current Gate 0/backup/rollback evidence. Action #1233 passed 334/334 and skipped deployment. Docs-only Action #1234 passed and skipped deployment.
+- Main head is `88c2438c05c3e7f2015cac527fe2b92ab137b9ce`; branch API reports `protected=false`. The workflow gate now prevents ordinary pushes from deploying, but branch protection is still absent.
+- PR #89 exact-head Action #1235 passed 356/356; no independent review is recorded. PR #90 was closed as superseded by the main hotfix. PR #94 was closed as superseded by PR #93's updated settlement code.
+- Existing backup/restore workflow run #4 failed before export because Actions secret `CLOUDFLARE_D1_BACKUP_TOKEN` was not available. The workflow also checks out stale candidate ref `work/koin-ledger-core-20261214` and expects migration 0023 while production has 0028. No export, local restore, or restore acceptance completed.
+- Current D1 Time Travel bookmark after migration 0028: `00000372-00000008-00005142-a8759bae458ead35f5bc8b7a48341c28`. No restore was attempted. Cloudflare documents Time Travel retention of 7 days on Workers Free and 30 days on Workers Paid, and warns restore overwrites the database in place; plan tier remains BELUM DIKETAHUI.
+
+
+## Run 207 CI/release recheck — 2026-12-15T13:30:08+07:00
+
+- Main HEAD `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`: CI #1293 passed 347/347; Worker deploy job skipped.
+- PR #102 exact head `54c7340ca7b4af311b188274a6145f8ff84c3833`: CI #1298 in progress; local full migration application passed, source/test validation still running.
+- Main branch API reports `protected=false`; required status checks are disabled. GitHub connector could read this state but cannot administer protection in this execution.
+- `.github/workflows/biner-gate0-production-restore.yml` is workflow_dispatch-only and exports production D1 read-only before local restore/migration. It was not dispatched because no workflow-dispatch action is exposed by the available GitHub connector. No production restore was run.
+
+
+### Run 207 active deployment metadata — 2026-12-15 13:33 WIB
+
+- Active Worker version #89 metadata confirms `fetch` and `scheduled` handlers, compatibility date `2026-11-16`, `nodejs_compat`, and D1 binding `DB` to the production database UUID. Secret names: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; Owner/bootstrap names are absent.
+- Worker version creation time is 2026-12-15T04:30:15Z. Exact source commit for the deployed bundle is **BELUM DIKETAHUI**; current main HEAD was committed later at 05:53:51Z.
+
+
+### Run 207 exact-head CI acceptance — 2026-12-15T13:38:27+07:00
+
+- PR #102 exact head `00c4566201f14bfa13e5b70175fe252969aada11`, Actions #1300 / run `49480500085`: PASS, `npm run check` + `npm test`, 358/358, 0 failures; all migrations applied on isolated local D1; deployment SKIPPED.
+- This is candidate-branch validation only; PR remains open/unmerged and no production deployment was performed.
+
+
+### Run 208 — exact-head CSRF regression CI (2026-12-15T14:27:12+07:00)
+
+- PR #102 head `16eeb47a91508d5c603ccaa7d5e5db44262addf2`; Actions #1301 / run `49487968104`.
+- At observation, source packing, dependency installation and full migration history on isolated local D1 were PASS; source/regression validation remained IN_PROGRESS. No final result claimed.
+- Prior head `00c4566201f14bfa13e5b70175fe252969aada11` passed Actions #1300, 358/358, with deploy skipped. The new CSRF regression is not covered by that prior result.
+- Production Worker v89 remains unchanged; no production deployment, D1 migration, backup restore or traffic shift was run.
+- Main branch protection remains disabled with required checks off. Independent security review is absent.
+
+## Run 209 — exact-head CI and restore rehearsal — 2026-12-15T15:25:00+07:00
+
+- PR #102 current head `bd86316673fb420629022487aae18af4dcb0a8ae`: Actions #1303 success; source pack PASS; full migration history on isolated local D1 PASS; `npm run check` PASS; `npm test` 358/358 PASS; production deploy skipped.
+- PR #101 merged; Actions #1288 success; local production-snapshot export/restore, migrations through 0030, SQLite integrity, foreign-key check, Global 50% policy and canonical-symbol verification passed; 347/347 tests. This is not a production Time Travel restore or Worker rollback test.
+- PR #99 merged; Actions #1286 success, 347/347. Member Koin integration source is on main but not reflected in active Worker v89 UI/engine blobs.
+- Production Worker v89 remains at 100% traffic, deployment #1232. Production D1 remains at migration 0028. No production restore, migration, deployment or data mutation in this run.
+- Main branch is not protected. Production rollback evidence remains incomplete; local D1 restore rehearsal is closed.
+
+## Run 210 — CI, backup and release-control refresh — 2026-12-15T16:38:49+07:00
+
+- Main exact-head CI #1293 on `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`: PASS, 347/347; local migration history, source packing, `npm run check`, and `npm test` completed; production deploy job SKIPPED.
+- PR #102 exact-head CI #1303 on `bd86316673fb420629022487aae18af4dcb0a8ae`: PASS, 358/358; production deploy job SKIPPED. PR has no review; independent security review remains a blocker.
+- Main branch protection is false. Production release and snapshot/restore workflows are manual-only; production export is read-only and restore/migrations occur on isolated local D1. The Time Travel bookmark is readable, but no production restore or Worker rollback drill was executed in this run.
+- Worker active version v89 remains at 100%; no deployment was triggered. Public v89 HTTP/screenshot baseline is unavailable due DNS resolution failure.
+- Evidence: `docs/gate0/evidence/run210-live-worker-source-map-d1-recheck-20261215.md`.
+
+
+## Run 211 — exact-head CI and deployment-gate revalidation — 2026-12-15T16:57:52+07:00
+
+- Current main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`: Actions #1293 / run `49474712778` SUCCESS; validation job completed; test log `347 passed, 0 failed, 0 skipped`. Deployment job SKIPPED.
+- Owner security candidate PR #102 exact head `bd86316673fb420629022487aae18af4dcb0a8ae`: Actions #1303 / run `49497602684` SUCCESS; test log `358 passed, 0 failed, 0 skipped`. Deployment job SKIPPED.
+- Both workflows successfully packed source, installed dependencies, applied the full migration history to isolated local D1, and ran validation/regression tests. These CI results do not verify live production transactions, Owner credentials, Worker rollback, or public visual parity.
+- PR #102 remains OPEN/unmerged and has zero submitted reviews; independent security review remains a blocker. No production deployment occurred.
+- Evidence: `docs/gate0/evidence/run211-live-d1-worker-ci-recheck-20261215-1657wib.md`.
+
+
+## Run 212 exact-head CI follow-up — 2026-12-15T17:36:12+07:00
+
+Actions #1304 for head `5f9aaaaf22adec60075f07b66679c25ed610ae69` failed 2/359 tests because the FakeD1 test adapter did not handle the managed-Admin lookup issued before configured-credential matching. The D1 migration step passed and deployment was skipped. Follow-up commit `987ee0a5fb4cb4d12fdbd6dacf939c03134b63b6` now skips managed lookup when configured Admin credentials match, while retaining limiter-before-PBKDF2 ordering. Actions #1305 was still in progress at capture; no pass claimed. Evidence: `docs/gate0/evidence/run212-live-worker-d1-public-dns-20261215-1736wib.md`.
+
+
+## Run 212 — exact-head CI #1305 — 2026-12-15T17:38:50+07:00
+
+- PR #102 head `987ee0a5fb4cb4d12fdbd6dacf939c03134b63b6`, Actions #1305: SUCCESS. `npm run check` passed; full D1 migration history applied to isolated local D1; `npm test` 359/359 passed; deploy job SKIPPED.
+- Prior head #1304 failed 2 tests because FakeD1 lacked the managed-Admin lookup case. Current source skips that lookup for configured-secret matches; managed-account PBKDF2 remains after atomic dual-key admission.
+- Synthetic PR merge ref `ca04ed0c84f476e6c0b171965bd182fc33216a90` has parents current main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797` and PR head `987ee0a5fb4cb4d12fdbd6dacf939c03134b63b6`, confirming current-main integration in the tested merge ref.
+- Production deployment skipped. No production resources changed. Evidence: `docs/gate0/evidence/run212-pr102-ci1305-pass-20261215-1738wib.md`.
+
+
+## Run 213 exact-head QA and release refresh — 2026-12-15T18:35:43+07:00
+
+- PR #102 current head `21e8a649d37ff44c8a130a6d104739f89ad30783`; Actions #1307 / run `49530790698` is IN_PROGRESS. Source packing, install and full migration history on isolated local D1 passed; source/regression test step is still running.
+- Earlier #1305 passed 359/359, but it predates the Run 213 rate-limit cleanup fix and is not acceptance evidence for the current head.
+- PR remains open/unmerged, 0 reviews, no reviewer requested. No independent security approval.
+- Worker v89/100%, D1 28 migrations through 0028; Owner and Koin operational rows 0; Owner secret names absent. No deployment job was run by this automation; production remains unchanged.
+- Evidence: `docs/gate0/evidence/run213-shared-ip-rate-limit-preservation-20261215.md`.
+
+
+## Run 213 exact-head CI result — 2026-12-15T18:42:57+07:00
+
+- PR #102 current head `a2419f9e4a756958b7952c63222c367375179b15`; Actions #1308 / run `49531515683` SUCCESS.
+- `npm run check` PASS; full D1 migration history applied to isolated local D1 PASS; `npm test` 360/360 PASS, 0 failures. Deployment job SKIPPED.
+- Prior #1307 failed 1 test because a VM-created nested array was compared with a host-realm array in the new test mock. Corrected the test harness to record a scalar key; runtime fix unchanged. #1308 validates the correction.
+- No production deployment, D1 write/migration, secret change or Owner provisioning. Independent human review still absent.
+
+
+## Run 213 — release gate and rollback inventory — 2026-12-15T18:45:28+07:00
+
+- Main `.github/workflows/deploy.yml` requires workflow_dispatch approvals `release_authorized=YES`, `approve_d1_migrations=YES`, `approve_worker_deploy=YES`; exact current audit branch HEAD with `GATE0_DECISION: GO`; backup evidence `BACKUP_RESTORE_VERIFIED: PASS`; Worker rollback evidence `WORKER_ROLLBACK_VERIFIED: PASS`; and a change reference. Only then does it run `npm run db:remote` and `npm run deploy`.
+- Cloudflare read-only inventory shows 90 deployments / 89 retained versions; active v89 is 100% traffic, with v88 and older retained. This provides a candidate rollback target but not a rehearsed rollback.
+- No rollback script/workflow or completed rollback rehearsal found. D1 backup/restore proof remains absent. Retained versions alone do not close rollback acceptance.
+- Evidence: `docs/gate0/evidence/run213-release-gate-worker-version-history-20261215.md`. No deployment or database write performed.
+
+
+## Run 213 — Owner local-D1 success-throttle test — 2026-12-15T18:45:28+07:00
+
+- Added an integration assertion to existing Owner bootstrap/control-login scenarios: successful Owner login clears the username bucket but preserves the shared IP bucket after the login attempt.
+- Current PR head `fa490e444db48f7fe66a22c58045431ddabc0fa9`; Actions #1309 in progress; full local D1 migrations passed, test step pending. Deployment skipped.
+- Previous head #1308 passed 360/360, but #1309 is the exact head for the additional Owner integration test.
+
+
+## Run 213 — Owner integration regression retry — 2026-12-15T18:45:28+07:00
+
+- Actions #1309 failed only the new Owner local-D1 test because the test-generated INSERT used an extra outer parenthesis, producing SQLite `2 values for 4 columns`. Other 359 tests passed; local migrations passed.
+- Fixed test SQL to emit two valid four-column tuples. Current exact head `dd3afd3b559750d78e715d5bb1a9cb6f6c69985e`; Actions #1310 queued.
+- No runtime code change in this correction; no production write/deployment.
+
+
+## Run 213 — D1 Time Travel capability check — 2026-12-15T18:50:18+07:00
+
+- Read-only Cloudflare GET returned current D1 Time Travel bookmark `00000375-00000000-00005142-24dd86e852365b565f0c3cfb177be6e1` for `biner-db`.
+- Cloudflare API spec exposes POST Time Travel restore and D1 export/import endpoints. No export/import/restore was executed.
+- A bookmark and endpoint availability do not prove restore success. `BACKUP_RESTORE_VERIFIED: PASS` remains absent; safe QA restore rehearsal and evidence are still required.
+- Evidence: `docs/gate0/evidence/run213-d1-time-travel-bookmark-20261215.md`.
+
+
+## Run 213 exact-head CI #1310 — 2026-12-15T18:50:18+07:00
+
+- PR #102 current head `dd3afd3b559750d78e715d5bb1a9cb6f6c69985e`; Actions #1310 / run `49532743885` SUCCESS.
+- Source pack PASS; `npm run check` PASS; full D1 migration history applied to isolated local D1 PASS; `npm test` 360/360 PASS, 0 failures. Deployment job SKIPPED.
+- Owner local-D1 integration regression passed: successful Owner login clears only the Owner identity bucket and leaves the shared IP bucket at the expected incremented count.
+- No production deployment, D1 write/migration, secret change or Owner provisioning. Independent human review still absent.
+
+
+## Run 213 — available package scripts and exact-head CI — 2026-12-15T18:51:58+07:00
+
+- `package.json` exposes `source:pack`, `source:restore`, `dev`, `deploy`, `db:local`, `db:remote`, `test`, and `check`. No separate `lint`, `typecheck`, or `build` script is defined.
+- `npm run check` performs Node syntax checks on `src/index.js`, `src/ui.js`, and `src/koin-engine.js`; it is not a full lint/typecheck.
+- Exact PR #102 head `dd3afd3b559750d78e715d5bb1a9cb6f6c69985e`, Actions #1310 PASS: source pack, check, isolated local D1 full migrations, and tests 360/360. Deployment skipped.
+
+
+## Run 213 — deployed Owner security remediation status — 2026-12-15T18:53:40+07:00
+
+- Active Worker v89 remains on the pre-PR code path: no owner_guard check in `currentUser`, non-atomic Owner bootstrap, IP-only limiter after credential verification.
+- PR #102 has exact-head Actions #1310 PASS but is OPEN/unmerged and unreviewed; no deployment occurred. This security remediation is not live.
+- Worker v89/100%; Owner secret names absent; D1 Owner/guard rows 0. No production mutation.
+
+
+## Run 214 — exact-head auth regression and release boundary — 2026-12-15T19:03:54+07:00
+
+- PR #102 exact head: `637773b9599be6dfc6c062b39d4c12cf37215a8f`; GitHub Actions #1311 / run `49535389525` was IN_PROGRESS at capture.
+- Completed CI steps at capture: source packing PASS, dependency install PASS, full migration history on isolated local D1 PASS. Source/regression validation was still running; no final PASS claimed.
+- Previous exact head #1310 passed 360/360, but it predates the new managed-Admin enumeration fix and cannot substitute for #1311.
+- Deployment job remains skipped by the workflow. PR #102 remains OPEN/unmerged; review submissions 0, no reviewers requested. Independent human security review remains a merge blocker.
+- GitHub `main` endpoint reports `protected=false`; no branch-protection mutation was made.
+- Evidence: `docs/gate0/evidence/run214-managed-admin-enumeration-and-live-schema-20261215.md`.
+
+
+## Run 214 — PR base freshness
+
+- Current main HEAD `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; PR #102 merge base `30561bab83567fab6dc6fa05d9a3e83df20f3a9a`.
+- Compare result: PR branch 25 ahead / 2 behind. The two main-only commits modify four D1 restore workflow/evidence files; no overlap with PR #102 changed paths. Exact-head #1311 remains in progress at this capture.
+- After #1311 finishes, merge current main into the PR branch only and rerun CI against the resulting exact head. Main remains untouched; no production deployment.
+
+
+## Run 214 — current-main candidate CI closeout and resync
+
+- Pre-sync exact PR #102 head `637773b9599be6dfc6c062b39d4c12cf37215a8f`: Actions #1311 / run `49535389525` SUCCESS. Steps: source packing PASS; full 30-migration history on isolated local D1 PASS; `npm run check` PASS; `npm test` 361/361 PASS; deployment job SKIPPED.
+- The candidate was 2 commits behind main; current main was merged into the PR branch only. New head `c1c9e0347032c542b4fad370dd4da0cea8e8a5f6` is 26 ahead / 0 behind, with merge base equal to main.
+- Exact-head Actions #1312 was triggered after the sync; pending at capture. #1311 does not substitute for the new merged-head run.
+- PR remains OPEN/unmerged, review submissions 0, no reviewers requested. Independent human security review remains required. No production deployment.
+
+
+## Run 214 — actual D1 snapshot restore not yet executed
+
+- Merged PR #101 adds `workflow_dispatch`-only production snapshot export and local D1 restore verification. Main CI #1292 passed the standard Biner CI; no `workflow_dispatch` run exists for the restore workflow.
+- The restore workflow regression test only asserts source text and local-only commands; it does not prove a production snapshot export/restore actually succeeded.
+- The connected GitHub tools have no workflow-dispatch action. No production export was attempted. Cloudflare D1 current bookmark is available, but actual restore and Worker rollback are not verified.
+- The workflow/verifier also assumes a 50.00% initial Global policy, while the authoritative ZIP specifies no initial percentage. Migration 0030 still rejects BATCH_QUOTA and uses 85–95% / 1.85–1.95, conflicting with the ZIP. Do not treat the workflow as final acceptance until aligned.
+- Evidence: `docs/gate0/evidence/run214-d1-restore-workflow-review-20261215.md`.
+
+
+## Run 214 — exact-current-main PR #102 CI result
+
+- Synced PR head `c1c9e0347032c542b4fad370dd4da0cea8e8a5f6` is 26 ahead / 0 behind current main.
+- Actions #1312 / run `49536062328` SUCCESS: source pack PASS; isolated local D1 full migration history through 0030 PASS; `npm run check` PASS; `npm test` 361/361 PASS; deploy job SKIPPED.
+- PR #102 remains OPEN/unmerged and unreviewed. This is candidate validation, not production deployment or Owner readiness.
+- Actual production snapshot restore workflow remains unexecuted; see `run214-d1-restore-workflow-review-20261215.md`.
+
+## Run 215 — CI, branch protection and active deployment (2026-12-15T19:44:28+07:00)
+
+- PR #102 candidate commit `c1c9e0347032c542b4fad370dd4da0cea8e8a5f6` remains OPEN/mergeable with zero reviews and no requested reviewer. Main branch API reports `protected=false`.
+- Actions #1312 (`49536062328`) succeeded on the candidate: source validation, npm check, isolated local application of 30 migrations and 361 tests passed. The production Worker deploy job was SKIPPED.
+- Production Worker remains v89 at 100% traffic; no deployment was performed in this run. Production D1 remains at 28 migrations (0028); current Time Travel bookmark is recorded in `docs/gate0/evidence/run215-live-audit-20261215.md`.
+- A Time Travel bookmark exists, but a restore into local/QA and Worker rollback execution have not been verified. No production restore or rollback was run.
+- Release decision remains NO-GO: independent review, restore verification, migration reconciliation and product-contract acceptance remain open.
+
+
+## Run 216 — exact-head CI and release controls (2026-12-15T13:08:20.277Z / 2026-12-15T20:08:20.277+07:00)
+
+- PR #102 head ed75d3fc2ba633744852531d2bf8f6d6bfe6b928 is 29 commits ahead / 0 behind main, OPEN and unmerged.
+- Actions #1314 / run 49545200651 passed on the exact head: 361/361 tests, npm run check, local 30-migration D1 test; production deploy job SKIPPED.
+- The PR contains five Wrangler + isolated local D1 integration suites; test harness asserts all D1 commands are local and never remote.
+- Independent human review remains absent; no CODEOWNERS file; main branch protection is disabled.
+- Time Travel bookmark exists, but production snapshot export/restore into isolated local/QA D1 and Worker rollback execution remain unverified. Connected GitHub tools do not expose workflow_dispatch, so the manual restore workflow could not be started here.
+- Browser Rendering root returned HTTP 200; subsequent route and screenshot requests were rate-limited HTTP 429. Previous 40-route baseline remains the last complete smoke.
+- No production deploy, migration, D1 write, balance/ledger/round/user change, or secret change.
+- Evidence: docs/gate0/evidence/run216-live-worker-source-20261215.md.
+
+
+## Run 218 — restore verifier precision and exact-head CI (2026-12-15T21:27:39+07:00)
+
+- PR #102 new head: `0f433f7afe82caa492ea66adf7fdaa1b13849307`, OPEN/unmerged, base main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`.
+- `scripts/verify-restored-production-d1.mjs` now enables `StatementSync.setReadBigInts(true)` for each table's row read before canonical hashing. This prevents Node SQLite from coercing or throwing on signed 64-bit integers outside JavaScript's safe integer range.
+- New `tests/production-backup-restore-int64.test.mjs` verifies exact matching and detection of a one-unit mismatch above `Number.MAX_SAFE_INTEGER`. Local isolated harness on Node v22.16.0 passed 2/2 tests.
+- Actions #1315 / run `49563720105` remained IN_PROGRESS at capture. Source packing, dependency installation and isolated local D1 migration-history steps passed; the source/test validation step had not completed. No exact-head CI pass is claimed. Production deploy was not reported as completed.
+- PR review submissions and inline threads remain zero; no reviewer is requested. Existing automated review failed due usage limits and does not satisfy independent human review.
+- Restore workflow remains manual `workflow_dispatch`; no dispatch operation was available through the connected GitHub access in this run. No production export/restore or Worker rollback was executed. Cloudflare documentation warns an active D1 export blocks database queries.
+- Evidence: `docs/gate0/evidence/run218-d1-contract-and-restore-int64-20261215-2127wib.md`.
+
+
+### Run 218 follow-up — exact-head restore verifier CI and export guard
+
+- PR #102 head `0f433f7afe82caa492ea66adf7fdaa1b13849307` completed Actions #1315 / run `49563720105` SUCCESS: source pack PASS; dependency install PASS; full 30-migration history applied to isolated local D1 (0001–0030) PASS; `npm run check` PASS; `npm test` **363/363 PASS**, 0 failures/skips; production Worker deployment job SKIPPED.
+- The two new int64 restore-verifier tests were included in the 363-test run. The separate local harness also passed 2/2 on Node v22.16.0.
+- Follow-up safety improvement on PR #102: commit `90d7f0976e5760847898e1fe12ae3d56ba40e755` adds required boolean `confirm_production_export` (default false), a preflight job that blocks export unless true, and the documented `--skip-confirmation` flag after manual confirmation. Commit `897782de192faac3877f8615cf80b8e9602e7b3c` adds a regression test for this guard.
+- Current PR head is now `897782de192faac3877f8615cf80b8e9602e7b3c`; exact-head CI for this latest workflow/test change had not appeared in Actions at the time of this note. No pass is claimed for the new head.
+- PR remains OPEN/unmerged with 0 review submissions, 0 inline threads, and no requested reviewer. No independent human review has occurred.
+- The production snapshot workflow was not dispatched; no export, production D1 lock, restore, migration, Worker deploy or rollback was run.
+
+
+### Run 218 follow-up 2 — policy-control pause state and latest workflow CI (2026-12-15T21:36:40+07:00)
+
+- Read-only `koin_policy_control` schema inspection confirms columns `singleton_id`, `is_paused`, `reason`, `updated_by`, `updated_at`. The sole row has `singleton_id=1`, `is_paused=0`, empty reason; `updated_at=2026-12-15T02:12:53.627Z`. The `updated_by` field was not read. Policy versions and rounds remain zero, so this row alone is not evidence of an active winrate policy.
+- Actions #1315 / run `49563720105` on PR head `0f433f7afe82caa492ea66adf7fdaa1b13849307` is confirmed SUCCESS: 30 local migrations, `npm run check`, `npm test` 363/363; production deployment SKIPPED.
+- PR #102 now has a follow-up workflow safety guard: `confirm_production_export` must be true, preflight fails otherwise, and the confirmed export uses Wrangler `--skip-confirmation`. Commits: `90d7f0976e5760847898e1fe12ae3d56ba40e755`, `897782de192faac3877f8615cf80b8e9602e7b3c`.
+- Current exact head `897782de192faac3877f8615cf80b8e9602e7b3c`; Actions #1316 / run `49564903747` was still IN_PROGRESS at capture, with source pack/install/local migrations complete and validation tests running. No pass claimed for this latest head yet.
+- PR #102 still has 0 review submissions and 0 inline review threads; independent human review remains open. No export/restore/rollback was run.
+- D1 reads remained SELECT/metadata only: `rows_written=0`, `changed_db=false`.
+
+
+### Run 218 follow-up 7 — exact-head CI #1316 closeout (2026-12-15T21:45:00+07:00)
+
+- PR #102 exact head `897782de192faac3877f8615cf80b8e9602e7b3c` passed Actions #1316 / run `49564903747`: source pack PASS; dependency install PASS; full 30-migration history applied to isolated local D1 (0001–0030) PASS; `npm run check` PASS; `npm test` **364/364 PASS**, 0 failures/skips. The new export-confirmation test passed as subtest 205. Production Worker deployment job was SKIPPED.
+- PR remains OPEN/unmerged; review submissions 0, inline review threads 0, no reviewer requested. This is CI evidence, not an independent human security review.
+- No production export, D1 write, migration, Worker deploy or rollback was run.
+
+
+## Run 219 — exact-head CI #1316 and recovery boundary (2026-12-15T21:55:31+07:00)
+
+- PR #102 head `897782de192faac3877f8615cf80b8e9602e7b3c`; Actions #1316 / run `49564903747`, validation job `152614318319`, SUCCESS.
+- Downloaded job log confirms `npm run check`, isolated local D1 migration history through 0030, and `npm test`: 364 passed, 0 failed, 0 skipped. Production Worker deploy job SKIPPED.
+- CI's passing tests include migration 0029's 50% Global seed and 85–95% payout assertions. These are code/test contract checks, not acceptance against the ZIP.
+- PR remains OPEN/unmerged and has no independent review. Manual restore workflow remains undispatched; no production export, lock, restore, migration, Worker rollback or deploy was executed.
+- Evidence: `docs/gate0/evidence/run219-live-d1-ci-public-smoke-20261215-2155wib.md`.
+
+
+## Run 219 — Owner bootstrap bypass regression test added (2026-12-15T21:55:31+07:00)
+
+- Static review identified and corrected a PR #102 control-login path that could create the first Owner without the Member bootstrap key.
+- Added local Wrangler/D1 integration expectation for 409 `OWNER_BOOTSTRAP_REQUIRED`, zero Owner/guard/session rows, plus a static assertion that the control-login helper cannot insert an Owner.
+- Current PR head `1490a7173a26e735d28a3352238e9d585b4c4b46`; Actions #1318 run `49571111023` PENDING at capture. Intermediate #1317 was cancelled after branch advancement. No validation pass is claimed for the new head.
+- Evidence: `docs/gate0/evidence/run219-owner-bootstrap-control-login-fix-20261215.md`.
+
+
+### Run 219 follow-up — bootstrap + control-login integration coverage (2026-12-15T21:55:31+07:00)
+
+- Expanded isolated Wrangler/D1 test to configure `BINER_BOOTSTRAP_KEY`, `OWNER_USERNAME`, and `OWNER_PASSWORD` simultaneously; verifies Member bootstrap succeeds, configured Owner login succeeds after guard creation, and recovery remains valid.
+- The empty-DB control-login scenario still asserts `OWNER_BOOTSTRAP_REQUIRED` with zero Owner/guard/session rows.
+- Current exact PR head `228ed0a3e8a33836d5377ebc9b6a30fddab69017`; Actions #1319 pending; no pass claim. Evidence: `docs/gate0/evidence/run219-owner-bootstrap-control-login-fix-20261215.md`.
+
+
+## Run 219 — Actions #1319 failure triage and #1320 retest (2026-12-15T22:07:31+07:00)
+
+- Actions #1319: source packing PASS; 30 local migrations PASS; `npm run check` PASS; tests 361/364, three failures. Two were stale FakeD1 setups without a guard-bound Owner; one was an obsolete `OWNER_LOGIN_SEPARATE` source assertion.
+- Updated test fixtures and portal assertion on PR branch. Latest head `e5d20905b4afb343ba25251f740536b5328be3a2`; #1320 pending/not yet visible at capture. No validation pass claimed.
+- Evidence: `docs/gate0/evidence/run219-owner-bootstrap-ci-regression-20261215.md`.
+
+
+## Run 219 — D1 Time Travel and local restore workflow recheck (2026-12-15T22:07:31+07:00)
+
+- Production D1 Time Travel GET bookmark succeeded: `00000376-00000000-00005142-c016e60f32a86c144ff5565877e7061e`. This confirms an available bookmark, not a restore test.
+- Existing `.github/workflows/biner-gate0-production-restore.yml` is `workflow_dispatch` only, has no inputs, exports production D1 to ephemeral runner storage, restores into local D1, applies current main migrations, runs integrity/source/check/test steps, and deletes dump files. Secret names only: `CLOUDFLARE_API_TOKEN` / `CF_API_TOKEN` / `CLOUDFLARE_TOKEN`; values not read.
+- GitHub connector has no workflow-dispatch action. Workflow not dispatched. Cloudflare official docs say an active D1 export blocks other database requests; no production export/lock was started.
+- Recovery remains PARTIAL/NO-GO until local restore acceptance is run through an authorized Actions dispatch path. Evidence: `docs/gate0/evidence/run219-d1-time-travel-workflow-20261215.md`.
+
+
+### Run 219 — Actions #1320 exact-head validation PASS (2026-12-15T22:07:31+07:00)
+
+- PR #102 head `e5d20905b4afb343ba25251f740536b5328be3a2`; run `49572372514`, job `152641086623`: SUCCESS.
+- Full 30 local migrations PASS; source pack PASS; `npm run check` PASS; `npm test` 364 passed, 0 failed, 0 skipped. Production Worker deployment job SKIPPED.
+- Owner bootstrap regression subtests all pass. Independent human security review remains outstanding; PR not merged. Evidence: `docs/gate0/evidence/run219-owner-bootstrap-ci-regression-20261215.md`.
+
+
+# Run 219 final reconciliation (2026-12-15T22:07:31+07:00)
+
+This section supersedes earlier in-run pending/429 statuses above.
+
+- PR #102 current head `e5d20905b4afb343ba25251f740536b5328be3a2`; Actions #1320 `49572372514` SUCCESS: 30 local migrations PASS, source pack PASS, `npm run check` PASS, `npm test` 364/364, 0 failed/skipped; production deploy SKIPPED. PR OPEN/unmerged; review submissions 0.
+- Public route status now verified: 12 HTML routes HTTP 200; `/robots.txt` 200; `/manifest.webmanifest` 200; `/favicon.svg` 301 → `/brand/biner-favicon.webp` 200; `/sitemap.xml` 404. Public baseline remains PARTIAL for complete 40-route/asset revalidation and historical same-viewport pixel-diff/MOU acceptance.
+- Live API: `/api/health` 200, KOIN_PREVIEW, realExecution=false, adminWinrate NOT_CONFIGURED; `/api/config` 200, rounds disabled, topUp disabled, stake 100–100,000 and total multiplier 1.85–1.95 (both differ from ZIP); `/api/market` 200, Kraken PAXG/BTC/ETH/BNB/SOL/XRP/USDT, exact XAU/USD/EUR/USD and 30m absent.
+- Production D1 remains 28 migrations through 0028; Owner/guard 0/0; Koin accounts/ledger/policy versions/audit/batches/rounds 0; legacy wallets 18; SELECT-only `rows_written=0`, `changed_db=false`. Time Travel bookmark exists; local restore workflow undispatched.
+- Production Worker remains v89 at 100% traffic; no production deployment, public source change, D1 mutation, provisioning or secrets change.
+- Owner bootstrap bypass fix is candidate-only on PR #102 and CI-passed; independent human security review and merge/release are outstanding.
+
+**Final Gate 0 decision: NO-GO.** Critical database/outcome/market/Owner/review/restore and public-baseline items remain unresolved. Evidence: `docs/gate0/evidence/run219-live-d1-ci-public-smoke-20261215-2155wib.md` and the Run 219 Owner/market/recovery evidence files.
+
+## Run 220 — exact-head CI and recovery capability recheck (2026-12-15T22:28:56+07:00)
+
+- PR #102 exact head `e5d20905b4afb343ba25251f740536b5328be3a2`; Actions #1320 / run `49572372514` SUCCESS. Validation job passed source packing, full 30-migration isolated local D1 application, `npm run check`, and 364/364 tests. Production Worker deploy job SKIPPED.
+- Cloudflare exposes a current D1 Time Travel bookmark. Worker versions 89/88/87 are listed; no traffic rollback drill has been run.
+- Production snapshot export/restore remains a manual workflow with explicit export confirmation. It was not dispatched; no production export, restore or D1 write occurred.
+- Direct public web retrieval was inaccessible in this run; prior Run 219 route evidence remains historical and pixel-diff is incomplete.
+- Evidence: `docs/gate0/evidence/run220-live-identity-d1-owner-review-20261215-2228wib.md`.
+
+
+## Run 221 - exact-head CI and restore boundary (2026-12-15T23:31:45+07:00)
+
+- PR #102 exact head `e5d20905b4afb343ba25251f740536b5328be3a2`: Actions #1320 / run `49572372514` SUCCESS; 30 isolated local migrations, `npm run check`, and `npm test` 364/364 PASS; production deploy SKIPPED.
+- PR remains unmerged and has no independent human review.
+- Existing restore workflow requires explicit `confirm_production_export=true`; this run did not dispatch it, export production D1, or restore anything.
+- Production D1 was inspected only with SELECT/table-definition queries (rowsWritten=0; changed_db=false). Gate 0 remains NO-GO.
+- Evidence: `docs/gate0/evidence/run221-readonly-source-schema-review-20261215-2331wib.md`.
+
+
+## Run 222 — exact-head CI and local-restore workflow recheck (2026-12-16T00:34:32.110+07:00)
+
+- PR #102 head `e5d20905b4afb343ba25251f740536b5328be3a2`, base `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`, remains OPEN/unmerged. Reviews 0; inline threads 0; requested reviewers none.
+- Actions #1320 / run `49572372514` passed 30 local D1 migrations, `npm run check`, and `npm test` 364/364; production deploy SKIPPED. Candidate CI only.
+- `.github/workflows/biner-gate0-production-restore.yml` is active/manual. It exports production D1 read-only to ephemeral runner storage, restores into isolated local D1, applies migrations, verifies, runs tests and deletes the SQL files.
+- The current workflow has no `confirm_production_export` input; older notes claiming one are stale.
+- It was not dispatched; the connected GitHub actions do not expose workflow dispatch. No matching D1 backup/restore/export artifact was found among six listed Actions artifacts.
+- No production export, restore, migration, Worker deployment, secret change or user mutation was performed.
+- Evidence: `docs/gate0/evidence/run222-public-baseline-and-contract-reconciliation-20261216-0034wib.md`.
+
+
+## Run 223 — current CI and restore capability recheck (2026-12-16T01:31:53+07:00)
+
+- Main commit `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`, Actions run `49474712778`: validation PASS, `npm run check` PASS, isolated local migration history through 0030 PASS, `npm test` 347/347 PASS; deploy job SKIPPED.
+- PR #102 exact head `e5d20905b4afb343ba25251f740536b5328be3a2`, Actions run `49572372514`: `npm run check` PASS, isolated local 30-migration history PASS, `npm test` 364/364 PASS; deploy job SKIPPED. PR remains open and has no human review.
+- Existing `tests/d1-export-restore-local.integration.test.mjs` uses two disposable local D1 roots and synthetic rows, asserts `--local` and rejects `--remote`, then verifies restored schema/data/immutability. It passed in CI; it is not a production-snapshot restore.
+- `.github/workflows/biner-gate0-production-restore.yml` is manual and exports production read-only to an ephemeral runner before restoring locally, applying migrations, verifying integrity/foreign keys/Global policy, and deleting snapshot files. It was not dispatched; the connected GitHub actions do not expose workflow dispatch.
+- A D1 Time Travel bookmark exists, but capability is not proof of a restore drill. Production snapshot restore and Worker rollback remain unverified.
+- Evidence: `docs/gate0/evidence/run223-authority-source-d1-ci-reconciliation-20261216-0131wib.md`.
+
+
+## Run 224 — exact-head CI and production-snapshot workflow reconciliation (2026-12-16T02:24:53.222+07:00)
+
+- PR #102 exact head `e5d20905b4afb343ba25251f740536b5328be3a2`, Actions #1320 / run `49572372514`: validation job SUCCESS; full 30-migration isolated local D1 history PASS; `npm run check` PASS; `npm test` 364/364 PASS; production Worker deploy job SKIPPED.
+- PR #102 remains OPEN/unmerged and has no submitted review or requested reviewer. CI is candidate validation, not independent security review.
+- Current main restore workflow blob `df7a3c8cf034fc1b1aa85f40b2aa85fa9297c813` has no explicit `confirm_production_export` input; it exports production then restores/migrates locally. PR #102 candidate adds a default-false confirmation input and exact snapshot-vs-restored schema/table-content hash comparison.
+- The connected GitHub tools expose workflow-run reads/reruns but not workflow dispatch. The manual restore workflow was not dispatched; no production export or restore was performed.
+- Cloudflare documentation states D1 export can block other database requests and requires D1 Write permission; Time Travel restore overwrites the database in place. Recovery acceptance remains PARTIAL/NO-GO.
+- Evidence: `docs/gate0/evidence/run224-live-worker-d1-contract-pr102-restore-20261216-0224wib.md`.
+
+
+### Run 224 follow-up — PR #102 exact-head validation after auth hardening
+
+- Latest PR #102 head `89960878e6005be5d49d873b7c9e4786f0fbe74a`; source fix commit `e2e9ea197b6648727c6cefc903ca3cec7c12320d` moves managed Admin account lookup behind atomic dual-scope rate-limit admission. Regression test commit adds a blocked-login 429 assertion before account lookup/PBKDF2.
+- Actions run `49627742470`: validation SUCCESS; isolated local 30-migration history PASS; `npm run check` PASS; `npm test` **365/365 PASS, 0 failed, 0 skipped**. Production Worker deployment job SKIPPED.
+- PR #102 remains OPEN/unmerged with no independent human review. This is candidate CI evidence only; production v89 remains unchanged.
+- Evidence: `docs/gate0/evidence/run224-live-worker-d1-contract-pr102-restore-20261216-0224wib.md`.
+
+
+
+## Run 225 — exact-head CI, restore workflow and public smoke (2026-12-16T03:23:54+07:00)
+
+- PR #102 exact head `89960878e6005be5d49d873b7c9e4786f0fbe74a`; Actions run #1321 SUCCESS: source pack, local 30-migration setup, `npm run check`, and `npm test` PASS; tests 365/365, 0 failed, 0 skipped. Production deploy job SKIPPED.
+- Main snapshot workflow has no explicit confirmation input. PR #102 adds a default-false `confirm_production_export` preflight and local-only restore/hash verification. No workflow dispatch/export/restore occurred; the available GitHub connector has no workflow-dispatch action, and D1 export requires D1 Write and can temporarily block database queries.
+- Public probes for `/`, `/privacy`, and `/terms` were inaccessible through the web tool; no HTTP status/screenshot is claimed. PUBLIC_BASELINE remains PARTIAL.
+- Evidence: [Run 225](docs/gate0/evidence/run225-live-worker-owner-d1-pr102-20261216-0323wib.md). Production Worker, D1, and public/auth resources unchanged.
+
+
+## Run 226 — PR #102 candidate QA
+
+- PR #102 current head `13e51d06f302368af72b876e4f7003a24568c83a`, OPEN/UNMERGED, 47 commits; no submitted reviews or requested reviewers.
+- Prior head `89960878e6005be5d49d873b7c9e4786f0fbe74a` passed Actions #1321 with 365/365 tests and deployment skipped. That result is not the current head.
+- Test-only run #1322 was cancelled before local migration/tests. Current exact-head run #1323 passed dependency installation and was applying the 30-migration local D1 history; test step had not started at capture time.
+- Added synthetic audit-failure regressions for Owner Admin create/disable and system pause; corresponding code changes put each mutation and audit insert in one D1 batch. CI result remains PENDING.
+- Independent human review remains absent; Codex review attempt failed due usage limit. No production deployment, D1 write, export or restore.
+- Evidence: [Run 226](../gate0/evidence/run226-owner-api-d1-public-20261216-0430wib.md).
+
+
+### Run 226 follow-up — exact-head CI correction
+
+- PR #102 head `13e51d06...` run #1323 completed with local 30-migration history PASS and `npm run check` PASS; `npm test` 363/365, 2 failures.
+- Failure A was a stale static assertion expecting standalone `audit()`; updated `tests/owner-admin-management.test.mjs` to assert atomic `auditStatement` usage.
+- Failure B was test setup hitting the `LAST_ACTIVE_ADMIN` guard (409) before the audit trigger; updated the local-D1 fixture to create a second Admin.
+- Follow-up PR commits: `34cd0e93ce859bac3f783f801a72127a83f003b2`, `4bdff9aa1bbb4013528ec04f95b54a4f88d4ea2f`. New exact-head run #1324 is IN_PROGRESS; result pending.
+- No production deploy or D1 write.
+
+
+### Run 226 final — exact-head CI PASS
+
+- PR #102 current head `4bdff9aa1bbb4013528ec04f95b54a4f88d4ea2f`; Actions #1324 (`49652831582`) SUCCESS.
+- Full local 30-migration D1 history PASS; `npm run check` PASS; `npm test` 365/365 PASS, 0 failed, 0 skipped.
+- New Owner Admin create/disable and system pause audit-rollback integration checks PASS; static Owner audit contract test PASS.
+- Production deploy job SKIPPED. PR remains OPEN/UNMERGED with 0 submitted reviews and no independent human security review.
+- Evidence: [Run 226](evidence/run226-owner-api-d1-public-20261216-0430wib.md).
+
+
+### Run 226 — CI pass is not product acceptance
+
+- Exact-head CI #1324 passed 365/365, but `tests/koin-engine.test.mjs` imports non-authoritative repo product documents and asserts BATCH_QUOTA is retired. The active ZIP explicitly requires BATCH_QUOTA.
+- The same suite asserts 85–95% profit and 100–100,000 Koin hard stake bounds, which do not match the active ZIP's 89–95% factor and documented presets.
+- Therefore CI #1324 is valid evidence for Owner/auth source checks and generic test health, but not Koin outcome contract acceptance. Correct stale contract tests and implement missing Koin behavior only after Gate 0 GO.
+
+
+### Run 226 — Koin contract test source correction
+
+- PR #102 head advanced to `e3157712a4aa3d0b00de11cbfb2e3529e0d2a921` (50 commits).
+- Removed test imports of non-authoritative repo product docs and the false BATCH_QUOTA-retired assertion; added 3 explicit TODO acceptance markers for the active ZIP requirements.
+- Previous CI #1324 PASS applies only to prior head `4bdff9...`; current head CI has not appeared yet and remains PENDING.
+
+
+### Run 226 — deployment provenance
+
+- Active Worker v89 metadata reports `source=wrangler`, but no Git commit annotation/build SHA. No GitHub Actions run was found in the Worker deployment window 2026-12-15 03:30–05:30 UTC.
+- Exact source-to-deployment mapping remains BELUM DIKETAHUI; production remains unchanged.
+
+
+### Run 226 final — latest PR head CI #1325 PASS
+
+- PR #102 current head `e3157712a4aa3d0b00de11cbfb2e3529e0d2a921`, 50 commits, OPEN/UNMERGED, no submitted reviews.
+- Actions #1325 (`49654161209`) SUCCESS: local full 30-migration D1 history PASS; `npm run check` PASS; `npm test` 367 tests / 364 pass / 0 fail / 0 skipped / 3 TODO.
+- The 3 TODOs are explicit active-ZIP acceptance blockers: BATCH_QUOTA, payout 0.89–0.95 and stake-bound reconciliation.
+- Deployment job SKIPPED. CI pass does not close Koin product acceptance or independent review.
+
+
+### Run 226 — current PR head pending
+
+- PR #102 head advanced to `d2ec591909e0484821224f68d9b000669ea9213d` (51 commits) with Member A/B query ownership regression. Exact-head CI has not appeared at capture time; previous #1325 success applies to prior head `e3157712...`.
+
+
+### Run 226 — audit branch change boundary
+
+- GitHub compare main `f7a23ff8...` vs audit branch `8f9a2d7...`: 300 changed files returned, all under `docs/`; non-doc file list empty. No app source, migration or deployment workflow changed on the audit branch.
+- Audit branch remains unmerged and 33 commits behind main; no rebase/merge/deploy performed.
+
+
+### Run 226 — current recovery bookmark
+
+- Current production D1 Time Travel bookmark: `00000379-00000000-00005142-83c13cd794ab1e3b64e5e72b82c2d782` (read-only GET).
+- Local D1 export/restore test is covered by CI; production snapshot export/restore and Worker traffic rollback remain unverified. The manual workflow was not dispatched; no production export or restore occurred.
+
+
+### Run 227 — exact-head QA and D1 recovery evidence
+
+- Parent PR #102 head `d2ec591909e0484821224f68d9b000669ea9213d`, Actions run #1326: validation job SUCCESS; log confirms `npm run check && npm test`, 368 tests / 365 pass / 0 fail / 3 TODO; local full migration validation passed; deployment job SKIPPED.
+- PR #102 now points to `14c772aa33959a35041bf8ea3dbd751465d10284`. No `pull_request` or `push` workflow run and no combined status exists for this exact head at capture time. Parent CI cannot be claimed for the new test commit.
+- Updated test modules pass syntax parsing; Wrangler/local-D1 integration execution remains pending exact-head CI.
+- Current D1 Time Travel bookmark was read successfully. Cloudflare's Time Travel docs (updated 8 Dec 2026) state restore overwrites the database in place, cancels in-flight queries and requires D1 Write permission; restore was not run. The previous bookmark can be used to undo a restore, but no destructive restore rehearsal was attempted on production.
+- No deployment, production export, restore, D1 write or secret change. Evidence: [Run 227](evidence/run227-koin-ab-d1-worker-contract-20261216-0500wib.md); [Cloudflare Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/).
+
+
+### Run 227 follow-up — exact-head CI #1328 PASS
+
+- PR #102 exact head `14c772aa33959a35041bf8ea3dbd751465d10284`, Actions #1328 / run `49659306249`: validation job SUCCESS.
+- `npm run check && npm test`: 368 tests, 365 pass, 0 fail, 3 TODO. Full isolated local D1 migration step PASS.
+- Wrangler/local-D1 Owner bootstrap and Member A/B Koin isolation integration subtest PASS.
+- Production deployment job SKIPPED; no Worker or D1 production change.
+- Current deployed Worker content bundle SHA-256 `78c561301bd1f4f66797f963b6b78ac2a4554cf6a9679d13c1e5e705df88bc0e` shows the deployed Owner bootstrap/session logic remains older than PR #102 and has no Fetch Metadata check. Version metadata still lacks a Git commit SHA.
+- Three TODOs remain product blockers: BATCH_QUOTA, payout 0.89–0.95 / total 1.89x–1.95x, and stake-bound reconciliation. CI green is not product acceptance.
+- Evidence: [Run 227](evidence/run227-koin-ab-d1-worker-contract-20261216-0500wib.md).
+
+## Run 228 — exact-head PR validation status
+
+- PR #102 head: `14c772aa33959a35041bf8ea3dbd751465d10284`; base main: `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`.
+- GitHub check run `152953411335` (`validate`) completed SUCCESS. Prior exact-head Actions run #1328 reports `npm run check` and `npm test` PASS (368 tests, 365 pass, 0 fail, 3 TODO) and isolated Wrangler/local-D1 integration PASS.
+- GitHub check run `152955740184` (`Deploy existing BINER Worker`) is SKIPPED. PR review endpoint returns an empty list; no independent review has been submitted.
+- This is candidate-branch validation only; it is not production deployment or product acceptance. Worker v89 and production D1 remain unchanged. Restore rehearsal and production rollback proof remain BELUM DIKETAHUI.
+
+ 
+## Run 231 — exact-head CI, release gate and recovery controls (2026-12-16T06:27:18+07:00)
+
+- Main HEAD `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`, Actions run #1293: full local migration validation, `npm run check`, `npm test` PASS; 347/347, 0 fail, 0 TODO. This suite still asserts BATCH_QUOTA retirement and 1.85x–1.95x, so it is not active-ZIP outcome acceptance.
+- PR #102 head `14c772aa33959a35041bf8ea3dbd751465d10284`, Actions #1328: full local migration validation and source/tests PASS; 368 total, 365 pass, 0 fail, 3 TODO. TODOs are BATCH_QUOTA, 0.89–0.95 payout/1.89x–1.95x total, and hard stake-bound reconciliation. Owner bootstrap and A/B local-D1 tests pass; deployment SKIPPED; PR remains open/unmerged and review list empty.
+- Main `.github/workflows/deploy.yml` validates on push/PR; production deploy is only manual on main with explicit YES for release, D1 migration and Worker deploy, plus exact current audit HEAD marked GO and backup/restore + Worker rollback PASS evidence.
+- Main `biner-gate0-production-restore.yml` still has no explicit confirmation input before production export. PR #102 adds a confirmation preflight but is not merged. No export or restore was run.
+- Branch-protection endpoint returned 403; repository rulesets returned `[]`. Main branch protection remains BELUM DIKETAHUI.
+- Time Travel bookmark is available, but restore remains untested; Cloudflare documents restore as destructive and in-place. No production export, restore, migration or deployment.
+- Evidence: [Run 231](evidence/run231-live-worker-d1-api-owner-contract-20261216-0627wib.md).
+
+ 
+### Run 231 follow-up — audit branch validation status
+
+- PR #60 remains OPEN/DRAFT and unmergeable (`mergeable_state=dirty`). Current compare reports 2,926 commits ahead / 33 behind, with 300 changed files all under `docs/`; no runtime file is changed.
+- No pull_request/push workflow run or combined status is recorded for current audit HEAD `a27b4d260577faeaec7db3df49a4767a2a00d14a`. This run changed documentation only; no production workflow was dispatched.
+- Branch ancestry refresh is a separate repository operation and remains pending. No rebase/merge was attempted.
+
+
+## Run 232 — CI and release-control refresh (2026-12-16T07:33:24+07:00)
+
+- Main commit `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`, Actions #1293: validation SUCCESS, 347 tests PASS, deploy SKIPPED.
+- PR #102 exact head `14c772aa33959a35041bf8ea3dbd751465d10284`, Actions #1328: 368 tests, 365 pass, 0 fail, 3 TODO; local D1 integration PASS; deploy SKIPPED; review count 0.
+- Current `deploy.yml` only runs the production job for `workflow_dispatch` on main with explicit YES approvals for release, D1 migration and Worker deployment, exact Gate 0 GO commit, backup/restore PASS evidence and Worker rollback PASS evidence. Push/PR validation does not deploy production.
+- Branch protection is BELUM DIKETAHUI: branch-protection API returned 403; repository rulesets query returned an empty result.
+- Audit PR #60 is being reconciled onto current main as documentation-only; exact-head validation is pending after the ref update.

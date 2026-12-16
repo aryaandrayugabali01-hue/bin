@@ -1,0 +1,147 @@
+{
+  "capturedAtUtc": "2026-12-13T01:37:57.499Z",
+  "capturedAtJakarta": "2026-12-13T08:37:57.499+07:00",
+  "browser": "Cloudflare Browser Run / Playwright",
+  "worker": "biner",
+  "deploymentId": "d8e65006-b952-4e01-b5fa-4ec8c6176d65",
+  "activeVersionId": "86341029-5724-49d2-8f1d-5a91d4e4109b",
+  "trafficPercent": 100,
+  "captures": [
+    {
+      "name": "home",
+      "path": "/",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/",
+      "title": "Biner | BINER",
+      "viewportCssPx": {
+        "width": 390,
+        "height": 844
+      },
+      "deviceScaleFactor": 1,
+      "mobile": true,
+      "hasTouch": true,
+      "bytes": 42294,
+      "sha256": "351524ed931708dcb1e6d9576d18646c6b93256b702ef366899a95c176fd6fbe",
+      "file": "home-run141-20261213-0840wib.jpeg.base64"
+    },
+    {
+      "name": "member-login",
+      "path": "/?auth=login",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/?auth=login",
+      "title": "Biner | BINER",
+      "viewportCssPx": {
+        "width": 390,
+        "height": 844
+      },
+      "deviceScaleFactor": 1,
+      "mobile": true,
+      "hasTouch": true,
+      "bytes": 28941,
+      "sha256": "4e2e1e2e197986213620facbe79b8cfb09281383140ee52f16961c1a5343d4b8",
+      "file": "member-login-run141-20261213-0840wib.jpeg.base64"
+    },
+    {
+      "name": "member-register",
+      "path": "/?auth=register",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/?auth=register",
+      "title": "Biner | BINER",
+      "viewportCssPx": {
+        "width": 390,
+        "height": 844
+      },
+      "deviceScaleFactor": 1,
+      "mobile": true,
+      "hasTouch": true,
+      "bytes": 27257,
+      "sha256": "5ca3faf3b23d65174fe6abf43533e72d91443f7a591e0a4c7199ff0082a92986",
+      "file": "member-register-run141-20261213-0840wib.jpeg.base64"
+    },
+    {
+      "name": "admin-login",
+      "path": "/admin/login",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/admin/login",
+      "title": "Admin Login | Biner",
+      "viewportCssPx": {
+        "width": 390,
+        "height": 844
+      },
+      "deviceScaleFactor": 1,
+      "mobile": true,
+      "hasTouch": true,
+      "bytes": 21252,
+      "sha256": "f9c37f5f8e111eeaf2a61873df6c46b6025f80a5f65c405058f863fbe982cc4f",
+      "file": "admin-login-run141-20261213-0840wib.jpeg.base64"
+    },
+    {
+      "name": "owner-login",
+      "path": "/owner/login",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/owner/login",
+      "title": "Owner Login | Biner",
+      "viewportCssPx": {
+        "width": 390,
+        "height": 844
+      },
+      "deviceScaleFactor": 1,
+      "mobile": true,
+      "hasTouch": true,
+      "bytes": 19982,
+      "sha256": "058b4cc40a425a6fbd93a4816cacc80e1e2e5a36407ee9fb3fba8d7b2ff73ee2",
+      "file": "owner-login-run141-20261213-0840wib.jpeg.base64"
+    },
+    {
+      "name": "privacy",
+      "path": "/privacy",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/privacy",
+      "title": "Kebijakan Privasi | BINER",
+      "viewportCssPx": {
+        "width": 390,
+        "height": 844
+      },
+      "deviceScaleFactor": 1,
+      "mobile": true,
+      "hasTouch": true,
+      "bytes": 45080,
+      "sha256": "2fa7f4b0083ca46fec625b45b01991a5494930b30e00a315fdae8bcb3eef42fe",
+      "file": "privacy-run141-20261213-0840wib.jpeg.base64"
+    },
+    {
+      "name": "terms",
+      "path": "/terms",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/terms",
+      "title": "Syarat dan Ketentuan | BINER",
+      "viewportCssPx": {
+        "width": 390,
+        "height": 844
+      },
+      "deviceScaleFactor": 1,
+      "mobile": true,
+      "hasTouch": true,
+      "bytes": 43394,
+      "sha256": "7285668886c9fec19a216e23abe2296e06e72763db646d2e5b496a15a63d051f",
+      "file": "terms-run141-20261213-0840wib.jpeg.base64"
+    },
+    {
+      "name": "home-desktop",
+      "path": "/",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/",
+      "title": "Biner | BINER",
+      "viewportCssPx": {
+        "width": 1440,
+        "height": 1000
+      },
+      "deviceScaleFactor": 1,
+      "mobile": false,
+      "hasTouch": false,
+      "bytes": 90471,
+      "sha256": "1e60f421baa8e62e882fc757447f7f729bf3b8b5ea464e418daae3cecb93ad6c",
+      "file": "home-desktop-run141-20261213-0840wib.jpeg.base64"
+    }
+  ]
+}

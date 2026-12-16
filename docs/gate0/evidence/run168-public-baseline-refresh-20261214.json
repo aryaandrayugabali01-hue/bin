@@ -1,0 +1,104 @@
+{
+  "run": 168,
+  "capturedAtUtc": "2026-12-14T01:34:09.805Z",
+  "capturedAtJakarta": "2026-12-14T08:34:09.805+07:00",
+  "package": {
+    "filename": "BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip",
+    "sha256": "37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad",
+    "manifestChecks": "64/64 PASS"
+  },
+  "repo": {
+    "name": "aryaandrayugabali01-hue/bin",
+    "mainSha": "109877939349191b5951fd765bf57c581642762e",
+    "auditBranch": "audit/gate0-v11",
+    "auditHeadBefore": "aeccc34f5633197b4dbcbb59c1b34ecccc162d1e",
+    "pr51Head": "4c9ec91faf900a961a5f844483d04fa0cc6d6104"
+  },
+  "worker": {
+    "name": "biner",
+    "deploymentId": "d8e65006-b952-4e01-b5fa-4ec8c6176d65",
+    "activeVersionId": "86341029-5724-49d2-8f1d-5a91d4e4109b",
+    "trafficPercent": 100
+  },
+  "d1": {
+    "name": "biner-db",
+    "uuid": "25ca82bc-ff0a-48ef-8a53-71cfa9832485",
+    "binding": "DB",
+    "migrations": 22,
+    "applicationTables": 18,
+    "ownerCount": 0,
+    "ownerGuardCount": 0,
+    "walletRows": 18,
+    "ledgerRows": 0,
+    "positionRows": 0,
+    "rowsWritten": 0,
+    "changedDb": false
+  },
+  "browser": "Chrome 152.0.7977.64",
+  "note": "Browser Rendering screenshot endpoint returns rendered JPEG data and does not expose underlying navigation HTTP status.",
+  "captures": [
+    {
+      "key": "home-390x844",
+      "path": "evidence/public/run168-home-390x844-20261214.jpeg",
+      "url": "https://biner.my.id/",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "dpr": 1,
+        "isMobile": true
+      },
+      "browser": "Chrome 152.0.7977.64",
+      "capturedAtUtc": "2026-12-14T01:34:09.805Z",
+      "capturedAtJakarta": "2026-12-14T08:34:09.805+07:00",
+      "sha256": "d0d2d82a863603e7b1a461244c43ccaf55168ee1ab594cbef36a46f393de1b0d",
+      "byteLength": 42252,
+      "format": "JPEG",
+      "quality": 60
+    },
+    {
+      "key": "home-1440x1000",
+      "path": "evidence/public/run168-home-1440x1000-20261214.jpeg",
+      "url": "https://biner.my.id/",
+      "viewport": {
+        "width": 1440,
+        "height": 1000,
+        "dpr": 1,
+        "isMobile": false
+      },
+      "browser": "Chrome 152.0.7977.64",
+      "capturedAtUtc": "2026-12-14T01:36:16.784Z",
+      "capturedAtJakarta": "2026-12-14T08:36:16.784+07:00",
+      "sha256": "ba6556ad51a51773b53a1874266d635d2b2e3c7385c0485a8b88d71a9e2b3961",
+      "byteLength": 90021,
+      "format": "JPEG",
+      "quality": 60
+    }
+  ],
+  "failed": [
+    {
+      "key": "terms-390x844",
+      "path": "/terms-of-service",
+      "error": "Cloudflare API request not sent: POST /accounts/67d2069a9ae076d3ce63a9aca629ea8b/browser-rendering/screenshot.\n\n{\n  \"success\": false,\n  \"errors\": [\n    {\n      \"message\": \"This request was not sent: Cloudflare rate limited an earlier request in this code and asks to wait 10 more seconds. Do not send it again sooner: it will be refused again and count against the limit.\"\n    }\n  ]\n}"
+    },
+    {
+      "key": "privacy-390x844",
+      "path": "/privacy-policy",
+      "error": "Cloudflare API request not sent: POST /accounts/67d2069a9ae076d3ce63a9aca629ea8b/browser-rendering/screenshot.\n\n{\n  \"success\": false,\n  \"errors\": [\n    {\n      \"message\": \"This request was not sent: Cloudflare rate limited an earlier request in this code and asks to wait 10 more seconds. Do not send it again sooner: it will be refused again and count against the limit.\"\n    }\n  ]\n}"
+    },
+    {
+      "key": "register-390x844",
+      "path": "/?auth=register",
+      "error": "Cloudflare API request not sent: POST /accounts/67d2069a9ae076d3ce63a9aca629ea8b/browser-rendering/screenshot.\n\n{\n  \"success\": false,\n  \"errors\": [\n    {\n      \"message\": \"This request was not sent: Cloudflare rate limited an earlier request in this code and asks to wait 10 more seconds. Do not send it again sooner: it will be refused again and count against the limit.\"\n    }\n  ]\n}"
+    },
+    {
+      "key": "admin-login-390x844",
+      "path": "/admin/login",
+      "error": "Cloudflare API request not sent: POST /accounts/67d2069a9ae076d3ce63a9aca629ea8b/browser-rendering/screenshot.\n\n{\n  \"success\": false,\n  \"errors\": [\n    {\n      \"message\": \"This request was not sent: Cloudflare rate limited an earlier request in this code and asks to wait 10 more seconds. Do not send it again sooner: it will be refused again and count against the limit.\"\n    }\n  ]\n}"
+    },
+    {
+      "key": "owner-login-390x844",
+      "path": "/owner/login",
+      "error": "Cloudflare API request not sent: POST /accounts/67d2069a9ae076d3ce63a9aca629ea8b/browser-rendering/screenshot.\n\n{\n  \"success\": false,\n  \"errors\": [\n    {\n      \"message\": \"This request was not sent: Cloudflare rate limited an earlier request in this code and asks to wait 10 more seconds. Do not send it again sooner: it will be refused again and count against the limit.\"\n    }\n  ]\n}"
+    }
+  ]
+}

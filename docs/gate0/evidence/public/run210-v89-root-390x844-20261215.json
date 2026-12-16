@@ -1,0 +1,23 @@
+{
+  "url": "https://biner.my.id/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "dpr": 1,
+    "isMobile": true,
+    "hasTouch": true
+  },
+  "userAgent": "Chrome 152 Android 13 Pixel 7",
+  "contentType": "image/jpeg",
+  "bytes": 41145,
+  "sha256": "32ab38e380d6a949487bbd180aadb83a1c5c33285a01c386654f3fa1e493db95",
+  "workerVersion": "dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b",
+  "deployment": "f5623454-2c7c-451e-a0c2-fb59e28edff1",
+  "note": "Cloudflare Browser Rendering viewport screenshot; public root only.",
+  "captureWindow": {
+    "start": "2026-12-15T16:38:49+07:00",
+    "end": "2026-12-15T16:41:40+07:00",
+    "timezone": "Asia/Jakarta",
+    "exactSecond": "not recorded"
+  }
+}

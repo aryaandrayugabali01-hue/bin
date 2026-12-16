@@ -1,0 +1,68 @@
+{
+  "captured_at": "2026-12-16T05:33:28.169+07:00",
+  "route": "/",
+  "http_status": 200,
+  "worker": {
+    "name": "biner",
+    "version": 89,
+    "version_id": "dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b",
+    "deployment_id": "f5623454-2c7c-451e-a0c2-fb59e28edff1",
+    "traffic_percent": 100
+  },
+  "browser": {
+    "engine": "Chrome/159.0.8154.59",
+    "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "viewport": {
+      "width": 390,
+      "height": 844,
+      "deviceScaleFactor": 1,
+      "isMobile": true,
+      "hasTouch": true
+    }
+  },
+  "screenshot": {
+    "format": "jpeg",
+    "quality": 60,
+    "full_page": false,
+    "width": 390,
+    "height": 844,
+    "decoded_bytes": 13053,
+    "base64_chars": 17412,
+    "sha256": "cfb59316b58f9fa59bb117a1633f83a1cff423747431990b820763c9cb6fa416",
+    "path": "docs/gate0/evidence/public/run229-home-v89-chrome159-390x844-202612160533wib.jpg.base64"
+  },
+  "reference": {
+    "path": "baseline/public/home-390.jpeg",
+    "branch": "qa/gate0-local-d1-migration-check",
+    "blob_sha": "9fe28addc6b615b345f66fbd78b85b8334cfbb10"
+  },
+  "comparison": {
+    "status": "dimension_mismatch",
+    "reference_dimensions": [
+      390,
+      1675
+    ],
+    "current_dimensions": [
+      390,
+      844
+    ],
+    "numeric_diff": null,
+    "reason": "The designated 11 December reference is a full-page 390x1675 image; this capture is a viewport 390x844 image. No MAE/changed-pixel/PSNR metric is claimed."
+  },
+  "route_smoke": {
+    "count": 40,
+    "status_counts": {
+      "200": 38,
+      "404": 1,
+      "410": 1
+    },
+    "unique_static_asset_paths_excluding_favicon_alias": 22,
+    "unique_static_asset_http_200": 22,
+    "favicon_alias": {
+      "path": "/favicon.svg",
+      "status": 200,
+      "final_url": "https://biner.my.id/brand/biner-favicon.webp",
+      "redirect_status": 301
+    }
+  }
+}
