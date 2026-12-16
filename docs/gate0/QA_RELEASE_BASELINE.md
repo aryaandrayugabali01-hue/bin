@@ -3295,3 +3295,14 @@ Latest audit branch head is `14eb6d12f13b9deeee029f4ce5c2a6cf6f8e3dbb`; PR #60 r
 - Main CI #1292 for commit `e624766bce76222d4d1767804b36ce71cd123d77` passed validation and skipped production deployment. No `workflow_dispatch` restore run exists for that commit; production snapshot export and restore rehearsal are not evidenced.
 - In-memory SQLite QA reproduced production trigger/constraint rejections for BATCH_QUOTA and canonical symbols, plus acceptance of payout factors 85/88. This is synthetic trigger reproduction, not end-to-end D1 restore or round acceptance.
 - No production D1 write, export, migration, Worker deployment, or rollback was performed.
+
+
+### Run 250 CI log detail — active-ZIP TODOs (2026-12-17T00:36:29+07:00)
+
+The validate job `153551683278` for Actions #1413 explicitly ran `wrangler d1 migrations apply biner-db --local` followed by `npm run check && npm test`. Test summary: 380 total, 377 pass, 0 fail, 3 TODO. The TODOs are:
+
+1. Test 114: implement BATCH_QUOTA distribution, per-scope isolation, randomized order and remainder audit per active ZIP.
+2. Test 115: align win-profit factor to 0.89–0.95 and total multiplier to 1.89x–1.95x per active ZIP.
+3. Test 116: reconcile current 100–100,000 Koin hard bounds with the active ZIP stake presets/contract.
+
+These are explicit acceptance gaps, not passing implementation tests. Deploy job remains SKIPPED.
