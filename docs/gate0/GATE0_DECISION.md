@@ -5984,10 +5984,10 @@ Evidence: [Run 248](evidence/run248-owner-release-token-and-production-contract-
 | Market reference | EUR/USD missing; XAU/GOLD is PAXG proxy; visual-only binding not proven | NO-GO |
 | Auth/Owner | Owner=0, owner_guard=0, Owner secret names absent; PR #102 unmerged/unreviewed | NO-GO |
 | API ownership | Koin Member queries use session-derived user.id and owner filters; production Koin A/B test impossible while tables are empty | PARTIAL |
-| Public baseline | No new screenshot persisted; fresh route status/smoke not obtained | PARTIAL |
+| Public baseline | Run 249 verified 390×844 root screenshot + 20-route smoke (18×200, 404 sitemap, 410 retired MOU); Run 229 full 40-route/22-asset smoke and Run 238 pixel-diff remain reference | PARTIAL |
 | QA/release | CI #1413 PASS with 3 TODO; deploy SKIPPED; restore/rollback and independent review open | NO-GO |
 
-Critical items still unknown or failing: Owner bootstrap/guard readiness; independent security review; BATCH_QUOTA; 89–95% payout and 1.89x–1.95x total; initial Global policy value; approved stake min/max; canonical market provider mapping; public HTTP/screenshot evidence; production restore and Worker rollback acceptance.
+Critical items still unknown or failing: Owner bootstrap/guard readiness; independent security review; BATCH_QUOTA; 89–95% payout and 1.89x–1.95x total; initial Global policy value; approved stake min/max; canonical market provider mapping; full current 40-route/22-asset refresh; Admin/Owner visual comparison; production restore and Worker rollback acceptance.
 
 **Production boundary:** all D1 operations were SELECT-only (`rows_written=0`, `changed_db=false`). No public/auth page, Worker version/traffic, D1 schema/data, balance, ledger, round, settlement, user, session or secret changed.
 
