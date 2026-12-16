@@ -4535,3 +4535,20 @@ This section supersedes earlier in-run pending/429 statuses above.
 - PR #102's 3 TODO are now classified: (1) BATCH_QUOTA implementation, direct active-package mismatch; (2) payout 0.89–0.95 / total 1.89x–1.95x, direct mismatch with current 0.85–0.95 / 1.85x–1.95x; (3) stake min/max, active contract unknown, retain BELUM DIKETAHUI.
 - Audit branch head at capture: `43f30013cb0151d75acf823143e429c90ee7d5d0`, 57 ahead / 0 behind main; PR #60 has 390 changed files, all under `docs/`.
 - Actions #1360 / run `49712120097` exact-head SUCCESS: source pack PASS; full local migration history PASS; `npm run check` PASS; `npm test` 347/347 PASS, 0 fail, 0 skipped, 0 TODO; production deploy SKIPPED.
+
+
+## Run 235 task index — final handoff (2026-12-16T10:43:00+07:00)
+
+| Task ID | Files / branch | Commit | Command / validation | Result |
+|---|---|---|---|---|
+| `G0-PAUSE-RACE-235` | PR #103 branch; `tests/koin-engine-d1.integration.test.mjs` | `15400886ce14569811c31be8c398e7023e9f21c5` | Actions #1348; `npm run check`, `npm test`, local D1 migrations | 348/348 PASS; deploy skipped |
+| `G0-OWNER-CONCURRENCY-235` | PR #102 branch; `tests/owner-bootstrap-wrangler-d1.integration.test.mjs` | `1f0eef5e2f6b0c7391a47c239080cb31a1c7654d` | Actions #1352; Wrangler local D1 concurrent bootstrap | 366 PASS, 0 FAIL, 3 TODO; deploy skipped |
+| `G0-PUBLIC-SCREENSHOT-235` | Audit branch; `PUBLIC_BASELINE.md`, screenshot base64 + JSON metadata | `43f30013cb0151d75acf823143e429c90ee7d5d0` | Browser Rendering, 390×844/DPR1/Chrome159; SHA-256 recorded | Screenshot persisted; pixel diff pending |
+| `G0-D1-TIME-TRAVEL-235` | Audit branch; `GATE0_BASELINE.md`, `QA_RELEASE_BASELINE.md` | `5250cffd1b4276ab65b82ab5ac63912db50c0695` | Cloudflare GET database + time-travel bookmark | Bookmark available; no production restore |
+| `G0-AUDIT-CI-235` | Audit branch PR #60, 390 files under `docs/` only | `43f30013cb0151d75acf823143e429c90ee7d5d0` | Actions #1360; `npm run check`, `npm test`, full local migration history | 347/347 PASS; deploy skipped |
+
+**Current audit branch pointer:** `audit/gate0-v11` at `5250cffd1b4276ab65b82ab5ac63912db50c0695`; 61 ahead / 0 behind main. The final four commits after the last successful audit-branch CI are Markdown-only updates; no code or runtime files changed.
+
+**Unresolved blockers:** BATCH_QUOTA absent from production engine/trigger; payout bounds remain 85–95% instead of 89–95%; Owner/bootstrap secrets absent and PR #102 has no independent review; min/max stake is BELUM DIKETAHUI (only presets 250/500/1,000/2,500 are specified); market symbol/timeframe gaps; public pixel diff and Cloudflare D1 QA restore rehearsal pending.
+
+**Next exact task:** `G0-OWNER-CREDENTIAL-READINESS-236` — resolve the documented Owner credential/bootstrap precondition from active security/product contract, complete independent review of PR #102, then resume the first remaining Gate 0 decision-matrix NO-GO item. No production secret provisioning or Owner activation during Gate 0.
