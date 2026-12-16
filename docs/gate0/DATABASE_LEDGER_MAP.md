@@ -1611,3 +1611,11 @@ A fresh SELECT from production `sqlite_master` confirms `koin_rounds.symbol` is 
 - Main `src/koin-engine.js` still has a pause check separated from the round INSERT. Candidate PR #103 changes the insert to conditional `INSERT ... SELECT`; new SQLite D1 integration regression verifies a pause injected at that exact boundary blocks a Member with PER_USER override without changing account or ledger rows.
 - Production SQL was SELECT-only. All query metadata: rows_written=0; changed_db=false. No migration, DDL/DML, provisioning, export, restore or production write.
 - Evidence: [Run 235](evidence/run235-global-pause-d1-race-20261216-1028wib.md).
+
+## Run 237 — production D1 schema/count recheck
+
+- Cloudflare D1 Studio read-only inventory returns 24 application tables, including all eight Koin tables. Applied migration count is 28; latest is 0028_winrate_multiplier_contract.sql.
+- Aggregate SELECT: Owner 0; owner_guard 0; koin_accounts 0; koin_ledger 0; koin_policy_versions 0; koin_policy_batches 0; koin_rounds 0; legacy wallets 18; koin_policy_control singleton 1, is_paused=0. No PII values were selected.
+- sqlite_master SELECT confirms the current policy and round triggers still reject BATCH_QUOTA and enforce the 85–95% payout range / 1.85x–1.95x total multiplier. The live stake trigger retains 100–100,000 Koin bounds, which the active contract does not establish as hard limits.
+- Koin balance source remains materialized koin_accounts.available_cents/reserved_cents; ledger triggers mirror reserve, settlement and provisioning events. With zero Koin accounts/ledger/rounds, no production reconciliation or recovery behavior has been exercised.
+- Query metadata: rowsWritten=0; run changed_db=false. No DDL/DML, migration, export, restore, provisioning or production write. Evidence: [Run 237](evidence/run237-production-koin-trigger-owner-ci-20261216-1223wib.md).
