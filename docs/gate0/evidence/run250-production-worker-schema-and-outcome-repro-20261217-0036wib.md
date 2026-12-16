@@ -79,3 +79,12 @@ Main's migration 0030 adds the canonical symbols while retaining legacy symbols 
 **GATE 0: NO-GO.** Critical blockers remain: Owner credentials/guard and independent review; BATCH_QUOTA; 89–95% payout; canonical symbol migration/source parity; unapproved 50% seed and unspecified stake bounds; live market provider/freshness contract; full public baseline; production snapshot restore and Worker rollback acceptance.
 
 No public/auth source, production Worker/version/traffic, D1 schema/data, balances, ledger, rounds, settlements, users, sessions, or secret values were changed. Production D1 remains SELECT-only with `rows_written=0` and `changed_db=false`.
+
+
+## 7. Market Reference source-map extension
+
+- Deployed `src/market-data.js` exactly matches current main; deployed source-map module SHA-256 is `dbc4c28261631fda1a93ac6fb58d2c1f27a64cd1ffbe45ccd3cfe423671e838c`.
+- Provider fallback order is Kraken -> Binance -> CoinGecko. The ticker contract requires only PAXG, BTC, ETH, BNB, SOL, XRP. GOLD/XAU is explicitly mapped to PAXG proxy. EUR/USD is absent.
+- The chart symbol allow-list is PAXG, BTC, ETH, BNB, SOL, XRP, GOLD. Timeframes are 1m, 5m, 15m, 1H, 4H, 1D, 1W, 1M; 30m is absent.
+- Ticker cache TTL is 5 seconds; maximum stale cache is 60 seconds. Ticker requests time out at 5 seconds; chart requests at 7 seconds. Returned updatedAt is generated at fetch time; source quote timestamps are not retained or checked against a provider freshness threshold.
+- `/api/market` is a separate route. Koin engine is imported separately and does not import market-data; the market feed is not the source of round outcome. The public health contract still advertises 100–100,000 Koin bounds and 1.85x–1.95x payout, both inconsistent with the active ZIP's specified payout range and unspecified stake bounds.
