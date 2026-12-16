@@ -5640,3 +5640,23 @@ Evidence: [Run 233](evidence/run233-current-source-worker-d1-ci-20261216-0828wib
 **GATE0_DECISION: NO-GO.** No functional phase, production migration, provisioning, ledger mutation, round settlement, user mutation or Worker deployment is authorized. Continue only with read-only evidence and isolated non-production review/QA that does not implement gated round, outcome, balance, ledger or schema changes.
 
 Evidence: [Run 234](evidence/run234-live-worker-d1-contract-ci-20261216-0928wib.md).
+
+
+## Run 235 — refreshed Gate 0 decision (2026-12-16T10:28:00+07:00)
+
+| Area | Fresh evidence | Decision |
+|---|---|---|
+| Package / identity | Exact ZIP SHA; archive integrity PASS; manifest 64/64 PASS | PASS |
+| Repository | Main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; audit branch at run start `7896ca8e097566c5eda74d848161a102ba2cbca4`; 25 ahead / 0 behind | PASS for audit isolation |
+| Worker / D1 identity | Worker v89, 100% traffic; existing D1 binding verified; production D1 at 0028 | PARTIAL |
+| Database / ledger | Fresh SELECT confirms 0 Owner/owner_guard, 0 Koin accounts/ledger/admin ops/policies/audit/batches/rounds, 1 unpaused control row, 18 legacy wallets | NO-GO |
+| Pause atomicity | PR #103 candidate now has SQLite migration-backed race regression; exact-head Actions #1348 passes 348/348; candidate remains unmerged/undeployed | PARTIAL |
+| Outcome / Admin | Main and live trigger still PROBABILITY-only and 85–95% / 1.85x–1.95x; active ZIP requires BATCH_QUOTA and 89–95% / 1.89x–1.95x | NO-GO |
+| Migration | 0029 default 50% remains unsupported by active ZIP; 0030 adds canonical symbols but does not fix BATCH_QUOTA or payout bounds | NO-GO |
+| Auth / ownership | Owner/owner_guard production rows 0; PR #102 review and bootstrap readiness unresolved | NO-GO |
+| Public baseline | Root URL inaccessible to web retrieval this run; no new HTTP status or screenshot claimed; existing same-viewport comparison partial | PARTIAL |
+| QA / release | PR #103 exact-head CI #1348 PASS; production deploy skipped; restore/rollback rehearsal incomplete | PARTIAL |
+
+**GATE0_DECISION: NO-GO.** The race-condition candidate is now regression-tested on isolated SQLite/D1-compatible schema, but it is not merged or deployed. No functional phase, production migration, provisioning, balance/ledger mutation, round settlement, user mutation or Worker deployment is authorized.
+
+Evidence: [Run 235](evidence/run235-global-pause-d1-race-20261216-1028wib.md).
