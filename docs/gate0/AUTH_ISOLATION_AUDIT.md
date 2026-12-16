@@ -2700,3 +2700,14 @@ The credential prerequisite is an implementation-safety condition derived from t
 - Owner session/secret-preflight candidate regressions pass, including missing Cloudflare API token fail-closed test 380. Deployment was SKIPPED.
 - PR #102 remains OPEN/unmerged with zero review submissions and zero requested reviewers. Candidate CI is not an independent human security review and is not production acceptance.
 - Production Owner=0, owner_guard=0, Owner/bootstrap secret names absent. No production secrets, sessions, users, roles or Worker changes.
+
+## Run 249 — session ownership and Owner singleton recheck (2026-12-16T23:25:40+07:00)
+
+- Current `src/index.js:82-94` resolves the account from the hashed server session cookie; Koin dispatch occurs after `requireUser` at lines 593–596.
+- Member Koin account/round/history/detail/ledger queries bind `user.id`; round detail also filters by both round ID and user ID. This is source evidence of server-session ownership for the audited Koin routes.
+- Current main `currentUser` does not verify that an Owner session matches `owner_guard`. Production Owner count=0 and owner_guard=0.
+- PR #102 remains OPEN/unmerged at `ee168075587340bc12177e4d2d1bf82cc1a986b1`; 0 reviews, 0 requested reviewers. Candidate code adds Owner singleton validation in `currentUser` and a secret-name preflight, but is not deployed and has not received an independent human security review.
+- Active v89 secret binding names: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET only; OWNER_USERNAME, OWNER_PASSWORD, BINER_BOOTSTRAP_KEY absent. Secret values were not read.
+- Production Koin tables are empty; Member A/B Koin isolation cannot yet be proven with production data. Continue synthetic QA after Gate 0 source/schema mapping is complete.
+- Evidence: [Run 249 production schema/source/market audit](docs/gate0/evidence/run249-production-schema-deployed-source-and-market-audit-20261216-2325wib.md).
+
