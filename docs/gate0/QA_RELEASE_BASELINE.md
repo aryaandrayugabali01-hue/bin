@@ -3229,3 +3229,13 @@ Latest audit branch head is `14eb6d12f13b9deeee029f4ce5c2a6cf6f8e3dbb`; PR #60 r
 - The 3 TODO are active-ZIP gaps: BATCH_QUOTA allocation/isolation/remainder audit; payout profit 0.89–0.95 / total 1.89x–1.95x; and stake-bound reconciliation.
 - The candidate branch is not main and no production deployment job ran. PR #102 remains open/unmerged and has no independent review.
 - Evidence: [Run 245](evidence/run245-owner-session-revocation-qa-20261216-2043wib.md).
+
+## Run 246 — required Owner secret binding guard (2026-12-16T20:51:04+07:00)
+
+- Candidate PR #102 head `8106ff1c29ef7631e49860c1ae5c98bd52aae7b3`; candidate-only changes in `wrangler.jsonc` and `tests/gate0-owner-guard-source.test.mjs`.
+- `secrets.required` now lists `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY`; a source test checks the exact list.
+- Actions #1400 / run `49811421294`: SUCCESS. Full 30-migration isolated local D1 PASS; `npm run check` PASS; `npm test` 372 total / 369 pass / 0 fail / 0 skipped / 3 TODO.
+- The missing-Owner-credentials local Worker integration test still passes with the required-secret declaration; local missing values produce the documented warning rather than preventing QA startup.
+- Deployment job SKIPPED. No Worker upload/deploy, production D1 operation, secret write, or Owner provisioning.
+- The 3 TODO remain active-ZIP gaps: BATCH_QUOTA allocation/isolation/remainder audit; payout factor 0.89–0.95 / total 1.89x–1.95x; stake-bound reconciliation.
+- Evidence: [Run 246](evidence/run246-owner-secret-workflow-audit-20261216-2049wib.md).
