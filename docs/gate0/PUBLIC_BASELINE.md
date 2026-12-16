@@ -1952,3 +1952,10 @@ Fast captures of Home/Admin/Owner before client rendering completed are supersed
 - Direct open of `https://biner.my.id` was inaccessible through the web tool and returned no HTTP status, response body, or screenshot.
 - This result is **not** evidence that the site is offline. The public HTTP status and same-viewport screenshot baseline remain **BELUM DIKETAHUI / PARTIAL** and require an HTTP/browser probe with captured status and screenshot hash.
 - No public route was changed or tested through a browser in this run.
+
+## Run 248 — public baseline recheck (2026-12-16T22:36:10+07:00)
+
+- Direct web opens were attempted for the root page, /api/health, /api/config, /api/market, /privacy, /terms, /robots.txt and /sitemap.xml. The web environment returned URL-inaccessible errors for all; site search also returned no indexed result.
+- No new HTTP status, browser screenshot, viewport, SHA-256 screenshot evidence, or pixel-diff result is claimed.
+- Existing prior route/screenshot evidence remains the last verified public baseline. Fresh same-viewport browser capture and complete route revalidation remain PARTIAL / BELUM DIKETAHUI.
+- No public page, route, shared component, or production Worker was changed.
