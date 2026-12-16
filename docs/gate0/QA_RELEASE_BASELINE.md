@@ -3208,3 +3208,15 @@ Latest audit branch head is `14eb6d12f13b9deeee029f4ce5c2a6cf6f8e3dbb`; PR #60 r
 - No local source tests were run in this audit-only execution. No production deploy, D1 write/migration, restore, secret read/change, or user/session mutation occurred.
 - Direct web open of `https://biner.my.id` was inaccessible via the web tool and yielded no HTTP status or screenshot; no uptime conclusion is drawn. Public route/screenshot baseline remains PARTIAL.
 - Evidence: [Run 243](evidence/run243-worker-provenance-owner-secret-readiness-20261216-1822wib.md).
+
+
+## Run 244 — Worker secret management and release boundary (2026-12-16T19:34:11.183+07:00)
+
+- Read-only Cloudflare secret inventory: active Worker `biner` has four bindings by name only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner login/bootstrap bindings are absent. Secret values were not read.
+- Cloudflare's official Workers Secrets documentation (updated 2026-11-30) states that secret values are hidden after configuration; `wrangler secret put` creates and immediately deploys a new Worker version, while `wrangler versions secret put` creates a version for later deployment. The Cloudflare API's individual secret GET omits the value.
+- The current `.github/workflows/deploy.yml` requires explicit manual release, D1 migration and Worker deployment approvals plus Gate 0 GO/backup/rollback evidence. Its GitHub Actions Cloudflare token fallback does not create Owner secrets. No Owner issuance/reset runbook is present in the repository docs/workflows inspected.
+- Candidate PR #102 exact head `850abb250ff2027d7bb5ce96ddd76778e28143a0`: Actions #1365 / run `49719464329` validation SUCCESS (367 passed, 0 failed, 3 TODO); deploy job SKIPPED; review submissions = 0.
+- Production D1 read-only: Owner=0, owner_guard=0, latest migration 0028; every query `rowsWritten=0`, `changed_db=false`.
+- No local app test was rerun because this run changed audit documentation only. No production secret write, version creation, migration or deploy occurred.
+- Decision: platform capability verified; project-approved Owner credential issuance/reset and session-revocation procedures remain **BELUM DIKETAHUI**. Gate 0 remains **NO-GO**.
+- Evidence: [Run 244](evidence/run244-owner-credential-issuance-reset-audit-20261216-1932wib.md).
