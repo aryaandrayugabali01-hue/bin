@@ -125,6 +125,9 @@ jobs:
           echo "Gate 0 and release evidence verified for $CHANGE_REFERENCE"
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Verify required Worker secret bindings before production D1 migrations
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: node scripts/verify-worker-required-secrets.mjs
       - name: Apply pending D1 production migrations
         if: env.CLOUDFLARE_API_TOKEN != ''
         run: npm run db:remote
