@@ -1040,3 +1040,17 @@ Fresh production SELECT confirmed .vxc-only symbols, BATCH_QUOTA rejection despi
 - `audit/gate0-v11` latest commit `14eb6d12f13b9deeee029f4ce5c2a6cf6f8e3dbb`; parent chain is based on current main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`. PR #60 is draft/open, mergeable, 385 documentation/evidence paths, no runtime/test paths. Latest append-only docs commit has no exact-head CI run reported; previous exact audit head #1329 passed 347/347.
 - PR #103 exact head `22b8166059063440c090be56177e830ad1337a64`: Actions #1330 PASS, 348/348, deploy skipped.
 - Production remains unchanged; Gate 0 NO-GO.
+
+
+## Run 251 — live Worker, D1, source and public probe (2026-12-17T01:38:14+07:00)
+
+- **Task ID:** `G0-RUN251-PUBLIC-BASELINE-RESTORE-AND-OWNER-REVIEW`.
+- **Deliverable:** [run251-current-worker-d1-public-probe-20261217-0138wib.md](evidence/run251-current-worker-d1-public-probe-20261217-0138wib.md).
+- **Package:** exact ZIP reopened; SHA-256 and archive integrity PASS.
+- **Inspected:** fresh main/audit refs; Cloudflare Worker architecture/version/traffic; deployed D1 binding/UUID; 24-table production schema; migration history; Koin/Owner counts; 19 Koin trigger definitions; current-main migrations 0029/0030 and `src/koin-engine.js`; public root link/crawl status; restore workflow source; PR #102 exact-head CI/review state.
+- **Fresh evidence:** Worker v89 / 100%; D1 28 migrations through 0028; Koin and Owner operational counts 0; 0029/0030 pending on production; current-main outcome engine remains PROBABILITY-only with 85–95% profit and 1.85x–1.95x total; root HTTP 200; `robots.txt` 200.
+- **QA:** PR #102 Actions #1413 validation PASS; deploy SKIPPED. No project code/test was changed in this run.
+- **Blockers:** Browser Rendering content/screenshot rate limit 429; restore workflow is manual-dispatch-only and the connected GitHub tools do not expose dispatch; PR #102 has zero independent reviews; branch-protection API returned 403.
+- **Change boundary:** public/auth pages NO; production Worker NO; D1 NO; balances/ledger/rounds/settlements/users/sessions NO; secrets NO. SQL `rows_written=0`, `changed_db=false`.
+- **Decision:** Gate 0 remains NO-GO.
+- **Next exact task:** `G0-RUN252-PUBLIC-ROUTE-ASSET-REFRESH-AND-RESTORE-ACCEPTANCE`.
