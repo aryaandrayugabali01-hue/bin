@@ -1591,3 +1591,13 @@ A fresh SELECT from production `sqlite_master` confirms `koin_rounds.symbol` is 
 - Live triggers still reject BATCH_QUOTA, enforce 85–95% win profit / 1.85x–1.95x total and hard stake bounds 100–100,000 Koin. The active contract requires 89–95% / 1.89x–1.95x and leaves stake min/max BELUM DIKETAHUI.
 - D1 SELECT-only evidence: rows_written=0; changed_db=false. No migration or DDL/DML.
 - Evidence: [Run 233](evidence/run233-current-source-worker-d1-ci-20261216-0828wib.md).
+
+
+## Run 234 — fresh production D1 snapshot (2026-12-16T09:28:09+07:00)
+
+- Read-only Cloudflare D1 API confirms database `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, storage version `production`; applied migration ledger remains 0001-0028, latest `0028_winrate_multiplier_contract.sql`.
+- Aggregate counts: users 4 (1 ACTIVE admin, 3 ACTIVE user); Owner 0; `owner_guard=0`; `koin_accounts=0`; `koin_ledger=0`; `koin_admin_operations=0`; `koin_policy_versions=0`; `koin_policy_audit=0`; `koin_policy_batches=0`; `koin_rounds=0`; `koin_policy_control=1` with `is_paused=0`; legacy wallets 18; legacy ledger/deposit/withdrawal/exchange rows 0.
+- Live `sqlite_master` still shows reservation/settlement/provisioning triggers and immutable ledger/policy/audit guards. Zero Koin accounts and rounds means production end-to-end reconciliation remains unproven.
+- Live triggers still reject BATCH_QUOTA and enforce 85-95% win profit / 1.85x-1.95x total multiplier. Live symbol CHECK remains legacy .vxc-only. Pending 0030 does not fix the mode/payout mismatch; pending 0029 seeds 50% Global without an active-package default.
+- All SQL statements were SELECT-only. Every query reported `rows_written=0`; `changed_db=false`. No DDL/DML, migration, export, restore, provisioning or production write occurred.
+- Evidence: [Run 234](evidence/run234-live-worker-d1-contract-ci-20261216-0928wib.md).
