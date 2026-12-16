@@ -774,13 +774,23 @@ if (path === '/api/auth/logout' && method === 'POST') {
       return fail('Sesi tidak terikat pada Owner utama.', 403, 'OWNER_SINGLETON_REQUIRED');
     }
     const revokedAt = new Date().toISOString();
+    const auditDetails = {
+      scope: 'ALL_OWNER_SESSIONS',
+      reason,
+      revokedAt,
+      request: auditRequestContext(request)
+    };
     const results = await env.DB.batch([
       env.DB.prepare('DELETE FROM sessions WHERE user_id=?').bind(user.id),
-      auditStatement(env, user, 'OWNER_SESSIONS_REVOKED', 'CONTROL_ACCOUNT', user.id,
-        { scope: 'ALL_OWNER_SESSIONS', reason, revokedAt }, request)
+      env.DB.prepare(`INSERT INTO audit_logs (id,actor_user_id,action,entity_type,entity_id,metadata_json)
+        SELECT ?,?,?,?,?,? WHERE changes() > 0`)
+        .bind(uuid(), user.id, 'OWNER_SESSIONS_REVOKED', 'CONTROL_ACCOUNT', user.id, JSON.stringify(auditDetails))
     ]);
     const revokedSessions = Number(results[0]?.meta?.changes || 0);
-    if (revokedSessions < 1 || !(results[1]?.meta?.changes > 0)) {
+    if (revokedSessions < 1) {
+      return fail('Seluruh sesi Owner sudah dicabut; login ulang diperlukan.', 409, 'OWNER_SESSIONS_ALREADY_REVOKED');
+    }
+    if (!(results[1]?.meta?.changes > 0)) {
       return fail('Pencabutan sesi Owner dan audit tidak dapat disimpan secara atomik.', 500, 'OWNER_SESSION_REVOCATION_FAILED');
     }
     return json({ ok: true, revokedSessions, reauthenticationRequired: true }, 200, {
