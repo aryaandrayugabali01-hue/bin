@@ -955,3 +955,13 @@ Source: current main `src/ui.js`, blob `f11188470a6e39df566a3844792b4538eee3dbe4
 - The 14 derived states and 3 Admin Winrate screens are not yet demonstrated as complete interactive acceptance. Responsive 360/390/430/desktop and per-state screenshot tests remain BELUM DIKETAHUI.
 - Public root screenshot shows legacy asset-wallet/trading marketing. It is frozen; Member routes must not reuse public/auth components. Exact shared-component boundary still needs runtime proof.
 
+
+
+## Run 260 — Current-main nine-screen / fourteen-state refresh (2026-12-17T04:47:41+07:00)
+
+- Current `src/ui.js` blob `f11188470a6e39df566a3844792b4538eee3dbe4`, 5,456 lines, confirms the nine view functions and route keys documented in [Run 260](evidence/run260-frontend-nine-screens-fourteen-states-admin-map-20261217-044741wib.md).
+- Data hooks: `loadMemberKoinData` reads policy/account/rounds and optionally ledger; polling is 2s with a RUNNING round and 30s otherwise; `submitMemberKoinRound` uses sessionStorage idempotency and one POST only from final confirm; uncertain failures retain original payload/key.
+- States 10–17 and 21 are present at UI level; state 18 Koin history detail and state 19 notification detail have no dedicated view/route; state 20 lacks Devices & Sessions; state 22 QA is partial; state 23 has a disabled placeholder but an extra Top Up detail route.
+- Active ZIP README lines 208–225 requires bottom order Beranda, Log, Arena, Profil and no active tab on secondary/detail pages. Current bottom markup/test assert Home, Arena, Log, Profil; `memberNavTarget` highlights Log for round/top-up detail. Current confirmation shows 1.85x–1.95x and abbreviated disclosure, conflicting with active ZIP 1.89x–1.95x and exact disclosure.
+- Admin Winrate Global/Per User forms share one tab; audit-log tab is general and the three admin artboards are only partial. UI fallback 50% is not specified by active ZIP.
+- Evidence: [Run 260](evidence/run260-frontend-nine-screens-fourteen-states-admin-map-20261217-044741wib.md).
