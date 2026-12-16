@@ -1709,3 +1709,13 @@ A fresh SELECT from production `sqlite_master` confirms `koin_rounds.symbol` is 
 - Production trigger `koin_policy_config_only_winrate` rejects Global BATCH_QUOTA; `koin_round_probability_only` rejects non-PROBABILITY rounds and batch identifiers. The table/schema fields for batches exist but active trigger/API behavior prevents use.
 - Production settlement trigger and source enforce 85–95% win-profit and 1.85x–1.95x total, conflicting with active ZIP's 89–95% / 1.89x–1.95x. Source/trigger stake bounds are 100–100,000 Koin; active package does not define these limits.
 - All reads SELECT-only; rows_written=0; changed_db=false. Evidence: [Run 256](evidence/run256-admin-winrate-scope-pause-snapshot-audit-20261217-0439wib.md).
+
+
+## Run 257 — Atomic reservation/settlement and schema drift (2026-12-17T04:42:04+07:00)
+
+- Production balance source is materialized `koin_accounts.available_cents/reserved_cents`; ledger rows store immutable deltas and resulting balances. Reservation trigger moves available→reserved and writes `ROUND_RESERVED`; settlement trigger releases reserved, credits only MENANG, and writes one settlement event. Both triggers execute as part of the parent D1 statement. Ledger UPDATE/DELETE triggers reject mutation.
+- Unique constraints observed in production table DDL: per-user round idempotency, per-user ledger idempotency, and per-actor Admin operation idempotency. Concurrent settlement and failed-update retry are covered by existing synthetic tests.
+- Recovery: one-minute cron plus authenticated account/round/ledger GETs call `settleDueRounds`; failed updates leave RUNNING for retry. No automatic refund on technical failure.
+- Production has 28 applied migrations through 0028, while current main contains 0029 and 0030. Production `koin_rounds.symbol` CHECK allows only legacy .vxc values; current API accepts BTC/USDT, ETH/USDT, XAU/USD, EUR/USD. Exact CHECK reproduced locally: all four API symbols rejected. Migration 0030 is unapplied.
+- Migration 0029 seeds Global 50%, but active ZIP does not define the initial percentage; mark BELUM DIKETAHUI and do not apply.
+- Evidence: [Run 257](evidence/run257-round-lifecycle-recovery-and-production-schema-drift-20261217-044204wib.md).
