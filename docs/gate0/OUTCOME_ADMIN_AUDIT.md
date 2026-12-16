@@ -1067,3 +1067,15 @@ Migration 0030's table CHECK admits PROBABILITY/BATCH_QUOTA, but its `koin_round
 ### Run 250 exact-head test-suite TODO evidence (2026-12-17T00:36:29+07:00)
 
 The Actions #1413 validate log confirms the test suite's three explicit TODOs correspond exactly to active-ZIP outcome gaps: BATCH_QUOTA/per-scope randomization/remainder audit; payout 0.89–0.95 and total 1.89x–1.95x; and unresolved 100–100,000 Koin hard bounds. The run is green because these tests are TODO, not because the missing behaviors are accepted. No implementation or production change was made.
+
+
+## Run 256 — Admin Winrate scope, pause and snapshot trace (2026-12-17T04:39:25+07:00)
+
+- Current-main `src/koin-engine.js` blob `a7f05d48dc95c113fa9651cf179af580cceb95d2`: Global policy selection and Per User override/fallback are implemented in lines 104–145. Per User is used only when enabled and not expired; otherwise Global applies.
+- Global pause is checked before either policy (114–118), so it blocks new rounds for all users including Per User overrides. Admin pause update and audit are committed in one D1 batch (433–451).
+- Policy writes require reason, effective/expiry validation, version increment and actor from session; policy and audit insert are batched (334–398). Per User target must be an active verified Member (366–369).
+- Round creation resolves the session user policy, snapshots versions/scope/effective time/payout rule and selects MENANG/KALAH server-side (217–281). Production trigger prevents mutation of the accepted policy snapshot during settlement; terminal outcome schema is MENANG/KALAH only.
+- Critical mismatch: current resolver hardcodes PROBABILITY; policy writes reject distribution mode/batch fields; batches API is GET-only. Production triggers reject BATCH_QUOTA. Active ZIP explicitly requires both PROBABILITY and BATCH_QUOTA with isolated scopes and randomized batch ordering/remainder audit.
+- Critical payout mismatch: current source and production trigger use 85–95% profit / 1.85x–1.95x total, while active ZIP requires 89–95% profit / 1.89x–1.95x total. Stake bounds 100–100,000 Koin are present in source/trigger but not established by the active ZIP.
+- Production control row is unpaused; policy versions/audit and Koin operational data remain empty. SELECT-only; rows_written=0; changed_db=false.
+- Decision remains NO-GO. Evidence: [Run 256](evidence/run256-admin-winrate-scope-pause-snapshot-audit-20261217-0439wib.md).
