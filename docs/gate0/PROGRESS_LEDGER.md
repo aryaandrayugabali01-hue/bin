@@ -4981,3 +4981,10 @@ A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no
 - Re-read validate job `153551683278` for Actions #1413. It executed local migration application then `npm run check && npm test`; summary is 380 total / 377 pass / 0 fail / 3 TODO.
 - Exact TODOs: test 114 BATCH_QUOTA + scope isolation + randomized order + remainder audit; test 115 payout 0.89–0.95 / total 1.89x–1.95x; test 116 reconcile current 100–100,000 Koin bounds with ZIP presets/contract.
 - These TODOs remain open acceptance gaps. Production deploy job 153554534850 was SKIPPED.
+
+
+### Run 250 market-reference source extension (2026-12-17T00:36:29+07:00)
+
+- Compared deployed source-map `src/market-data.js` with main: exact match. Provider order Kraken -> Binance -> CoinGecko; required bases PAXG/BTC/ETH/BNB/SOL/XRP; GOLD uses PAXG proxy; EUR/USD absent; 30m interval absent.
+- Ticker TTL 5s, max stale 60s, ticker timeout 5s, chart timeout 7s. updatedAt is fetch time; provider quote timestamp freshness is not verified. /api/market is separate from Koin engine, so market prices are not outcome inputs.
+- Market Reference remains NO-GO for ZIP's four symbols and timeframe set. Evidence added to MARKET_REFERENCE_AUDIT.md and Run 250 evidence. No production change.
