@@ -1291,3 +1291,155 @@ test('Concurrent Member Owner bootstrap claims exactly one singleton and preserv
     await rm(tempDir, { recursive: true, force: true });
   }
 });
+
+
+test('Owner secret rotation reauthenticates only after atomic session revocation', {
+  skip: !enabled,
+  timeout: 300000
+}, async () => {
+  const tempDir = await mkdtemp(join(tmpdir(), 'biner-owner-secret-rotation-'));
+  const workspace = join(tempDir, 'workspace');
+  const persistDir = join(tempDir, 'd1-state');
+  const memberA = randomUUID();
+  const memberB = randomUUID();
+  const memberTokenA = 'qa-rotation-member-a-' + randomUUID();
+  const memberTokenB = 'qa-rotation-member-b-' + randomUUID();
+  const memberHashA = createHash('sha256').update(memberTokenA).digest('base64');
+  const memberHashB = createHash('sha256').update(memberTokenB).digest('base64');
+  const expires = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+  const oldUsername = 'qa-owner-before-rotation';
+  const oldPassword = 'local-owner-before-rotation-2026';
+  const newUsername = 'qa-owner-after-rotation';
+  const newPassword = 'local-owner-after-rotation-2026';
+  const oldBootstrapKey = makeBootstrapKey();
+  const newBootstrapKey = makeBootstrapKey();
+  let worker;
+
+  try {
+    await prepareWorkspace(workspace);
+    await mkdir(persistDir, { recursive: true });
+    await writeFile(join(workspace, '.dev.vars'),
+      'OWNER_USERNAME=' + oldUsername + '\\n' +
+      'OWNER_PASSWORD=' + oldPassword + '\\n' +
+      'BINER_BOOTSTRAP_KEY=' + oldBootstrapKey + '\\n'
+    );
+
+    runWrangler([
+      'd1', 'migrations', 'apply', 'biner-db', '--local', '--persist-to', persistDir
+    ], workspace);
+    await assertAllMigrationsApplied(workspace, persistDir);
+    await executeSqlFile(workspace, persistDir, 'seed-owner-rotation-members.sql', [
+      'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
+        [memberA,'qa-rotation-a-' + memberA + '@example.test','QA Rotation Member A','local-only-hash','user','ACTIVE'].map(sqlLiteral).join(',') + ');',
+      'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
+        [memberB,'qa-rotation-b-' + memberB + '@example.test','QA Rotation Member B','local-only-hash','user','ACTIVE'].map(sqlLiteral).join(',') + ');',
+      'INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (' +
+        [memberHashA,memberA,expires].map(sqlLiteral).join(',') + ');',
+      'INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (' +
+        [memberHashB,memberB,expires].map(sqlLiteral).join(',') + ');'
+    ].join('\\n'));
+
+    worker = await startWorker(workspace, persistDir);
+    const bootstrap = await api(worker.base, '/api/owner/bootstrap', {
+      method: 'POST', origin: worker.base, cookieName: 'biner_session',
+      token: memberTokenA, ip: '203.0.113.131', body: { bootstrapKey: oldBootstrapKey }
+    });
+    assert.equal(bootstrap.status, 200, 'the original Member session must bootstrap the first Owner');
+    const bootstrapOwnerToken = ownerCookie(bootstrap);
+
+    const oldCredentialLogin = await api(worker.base, '/api/owner/login', {
+      method: 'POST', origin: worker.base, ip: '203.0.113.132',
+      body: { username: oldUsername, password: oldPassword }
+    });
+    assert.equal(oldCredentialLogin.status, 200, 'the original Owner credentials must establish a second session');
+    const oldLoginOwnerToken = ownerCookie(oldCredentialLogin);
+
+    await stopWorker(worker.child);
+    worker = null;
+
+    await writeFile(join(workspace, '.dev.vars'),
+      'OWNER_USERNAME=' + newUsername + '\\n' +
+      'OWNER_PASSWORD=' + newPassword + '\\n' +
+      'BINER_BOOTSTRAP_KEY=' + newBootstrapKey + '\\n'
+    );
+    worker = await startWorker(workspace, persistDir);
+
+    const oldCredentialsAfterRotation = await api(worker.base, '/api/owner/login', {
+      method: 'POST', origin: worker.base, ip: '203.0.113.133',
+      body: { username: oldUsername, password: oldPassword }
+    });
+    assert.equal(oldCredentialsAfterRotation.status, 401, 'rotated credentials must reject the previous username/password');
+
+    const newCredentialLogin = await api(worker.base, '/api/owner/login', {
+      method: 'POST', origin: worker.base, ip: '203.0.113.134',
+      body: { username: newUsername, password: newPassword }
+    });
+    assert.equal(newCredentialLogin.status, 200, 'new Owner credentials must authenticate after the Worker restart');
+    const newLoginOwnerToken = ownerCookie(newCredentialLogin);
+
+    const oldBootstrapKeyAttempt = await api(worker.base, '/api/owner/bootstrap', {
+      method: 'POST', origin: worker.base, cookieName: 'biner_session',
+      token: memberTokenB, ip: '203.0.113.135', body: { bootstrapKey: oldBootstrapKey }
+    });
+    assert.equal(oldBootstrapKeyAttempt.status, 403, 'the previous bootstrap key must stop working after rotation');
+    assert.equal((await oldBootstrapKeyAttempt.json()).error.code, 'INVALID_BOOTSTRAP_KEY');
+
+    const newBootstrapKeyAttempt = await api(worker.base, '/api/owner/bootstrap', {
+      method: 'POST', origin: worker.base, cookieName: 'biner_session',
+      token: memberTokenB, ip: '203.0.113.136', body: { bootstrapKey: newBootstrapKey }
+    });
+    assert.equal(newBootstrapKeyAttempt.status, 409, 'the new bootstrap key must pass validation but cannot create a second Owner');
+    assert.equal((await newBootstrapKeyAttempt.json()).error.code, 'OWNER_ALREADY_INITIALIZED');
+
+    const revokeAfterRotation = await api(worker.base, '/api/owner/sessions/revoke-all', {
+      method: 'POST', origin: worker.base, cookieName: 'biner_owner_session',
+      token: oldLoginOwnerToken, ip: '203.0.113.137',
+      body: { reason: 'QA Owner credential rotation' }
+    });
+    assert.equal(revokeAfterRotation.status, 200, 'an existing Owner session must revoke every session after secrets rotate');
+    const revokeBody = await revokeAfterRotation.json();
+    assert.equal(revokeBody.revokedSessions, 3, 'bootstrap, old-login and new-login sessions must all be revoked');
+    assert.equal(revokeBody.reauthenticationRequired, true);
+
+    for (const token of [bootstrapOwnerToken, oldLoginOwnerToken, newLoginOwnerToken]) {
+      const access = await api(worker.base, '/api/owner/admins', {
+        cookieName: 'biner_owner_session', token
+      });
+      assert.equal(access.status, 401, 'every pre-revocation Owner token must be invalid after rotation revocation');
+    }
+
+    const memberBAfterRotation = await api(worker.base, '/api/auth/me', {
+      cookieName: 'biner_session', token: memberTokenB
+    });
+    assert.equal(memberBAfterRotation.status, 200, 'Owner secret rotation must not revoke Member B');
+
+    const oldLoginAfterRevocation = await api(worker.base, '/api/owner/login', {
+      method: 'POST', origin: worker.base, ip: '203.0.113.138',
+      body: { username: oldUsername, password: oldPassword }
+    });
+    assert.equal(oldLoginAfterRevocation.status, 401, 'previous Owner credentials must remain invalid after session revocation');
+
+    const freshLogin = await api(worker.base, '/api/owner/login', {
+      method: 'POST', origin: worker.base, ip: '203.0.113.139',
+      body: { username: newUsername, password: newPassword }
+    });
+    assert.equal(freshLogin.status, 200, 'new Owner credentials must establish a clean post-rotation session');
+    const freshOwnerToken = ownerCookie(freshLogin);
+    const freshOwnerAccess = await api(worker.base, '/api/owner/admins', {
+      cookieName: 'biner_owner_session', token: freshOwnerToken
+    });
+    assert.equal(freshOwnerAccess.status, 200, 'the reauthenticated Owner must retain the singleton Owner permissions');
+
+    const auditState = queryRows(workspace, persistDir,
+      'SELECT (SELECT COUNT(*) FROM sessions WHERE user_id=' + sqlLiteral(memberA) + ') AS owner_sessions,' +
+      " (SELECT COUNT(*) FROM audit_logs WHERE actor_user_id=" + sqlLiteral(memberA) + " AND action='OWNER_SESSIONS_REVOKED') AS revoke_audits," +
+      ' (SELECT COUNT(*) FROM sessions WHERE user_id=' + sqlLiteral(memberB) + ') AS member_sessions'
+    )[0];
+    assert.equal(Number(auditState.owner_sessions), 1, 'only the new reauthenticated Owner session should remain');
+    assert.equal(Number(auditState.revoke_audits), 1, 'one rotation revocation must produce exactly one audit event');
+    assert.equal(Number(auditState.member_sessions), 1, 'Member B session must remain untouched');
+  } finally {
+    await stopWorker(worker?.child);
+    await rm(tempDir, { recursive: true, force: true });
+  }
+});
