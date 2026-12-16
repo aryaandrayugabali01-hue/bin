@@ -1129,3 +1129,19 @@ Evidence: [Run 253](evidence/run253-owner-bootstrap-security-review-restore-acce
 - Tree: `e45c560568b495e3491410e13e94ec22143138fa`.
 - Files in that commit: `EXECUTION_PROGRESS.md`, `AUTH_ISOLATION_AUDIT.md`, `QA_RELEASE_BASELINE.md`, `GATE0_DECISION.md`, and `evidence/run253-owner-bootstrap-security-review-restore-access-20261217-0327wib.md`.
 - The commit changes documentation only. It does not modify source, tests, migrations, workflows, public/auth pages, Worker configuration, or production resources.
+
+
+## Run 254 — Owner identity/custody and restore dispatch-path trace — 2026-12-17T04:30:10+07:00
+
+- Task ID: `G0-RUN254-OWNER-IDENTITY-AND-SECRET-CUSTODY-TRACE-WITH-RESTORE-DISPATCH-PATH-CHECK`.
+- Package: exact active ZIP SHA-256 verified; unzip integrity PASS; manifest 64/64 PASS; root README reopened.
+- Fresh identity: main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; audit branch before this run `385b602261b5fa292bd6b5eb8afda3d467ec5ed6`; Worker v89 / 100%; D1 DB binding UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Owner trace: active ZIP asks for provisioning/credential/reset audit but does not define designated Owner or secret custodian. Production Owner/guard 0/0; required Owner secret names absent. PR #102 remains unmerged and has no human reviews. Candidate bootstrap key shape check cannot prove entropy; configured control username is not bound to the promoted Member identity. These remain unresolved; no identity or secret was invented.
+- Restore trace: main restore workflow dispatches only manually and applies migrations after local restore; candidate PR #102 requires explicit export confirmation and performs snapshot-equivalence restore without migrations. GitHub connector exposes no workflow-dispatch action, so no dispatch/export/restore was run.
+- D1 SELECT-only: 24 application tables plus internal _cf_KV; 28 migrations through 0028; Owner=0, guard=0, sessions=3, legacy wallets=18, legacy ledger=0, Koin operational rows all 0. Active triggers reject BATCH_QUOTA and enforce 85–95% profit / 1.85x–1.95x total; active ZIP requires BATCH_QUOTA capability and 0.89–0.95 / 1.89x–1.95x. D1 metadata num_tables=0 conflicts with sqlite_master. rows_written=0; changed_db=false.
+- Audit PR #60 exact head `385b602261b5fa292bd6b5eb8afda3d467ec5ed6`, Actions #1456: source pack, local migrations, check PASS; npm test 347/347 PASS; deploy SKIPPED. PR #102 Actions #1413: 377 pass, 0 fail, 3 TODO; deploy SKIPPED.
+- Files updated: `docs/gate0/evidence/run254-owner-identity-custody-and-restore-dispatch-20261217-0430wib.md`, `AUTH_ISOLATION_AUDIT.md`, `QA_RELEASE_BASELINE.md`, `GATE0_DECISION.md`, `EXECUTION_PROGRESS.md`.
+- Decision: Gate 0 NO-GO. Public/auth pages, production Worker, D1, balances, ledger, rounds, settlements, users, sessions and secrets unchanged. No DDL/DML, migration, export, restore, deployment or rollback.
+- Next exact task: `G0-RUN255-CURRENT-MAIN-API-OWNER-SCOPING-AND-RESOURCE-ID-TAMPERING-TRACE`.
+
+Evidence: [Run 254](evidence/run254-owner-identity-custody-and-restore-dispatch-20261217-0430wib.md).
