@@ -1211,3 +1211,12 @@ Evidence: [Run 254](evidence/run254-owner-identity-custody-and-restore-dispatch-
 - Verified legacy provider order, 5s/7s timeouts, 5s cache, 60s stale limit, fetch-time ticker timestamps, and HTTP 200 unavailable fallback. Required Koin symbols are not served; XAU/GOLD maps to PAXG proxy, EUR/USD absent. Symbol-query API returns 410. Koin Home/Arena display feed placeholders; authenticated Member has no market hook. Outcome remains separate from market price.
 - Evidence: [Run 259](evidence/run259-market-reference-provider-freshness-audit-20261217-044524wib.md).
 - Next exact task: `G0-RUN260-FRONTEND-ROUTE-MAP-9-ARTBOARDS-STATE-AND-DATA-HOOK-TRACE`.
+
+
+## Run 260 — Frontend 9-screen / 14-state / Admin map — 2026-12-17T04:47:41+07:00
+
+- Task ID: `G0-RUN260-FRONTEND-ROUTE-MAP-9-ARTBOARDS-STATE-AND-DATA-HOOK-TRACE`.
+- Re-read active ZIP matrices and current-main `src/ui.js` plus `tests/member-koin-ui.test.mjs`. Mapped all nine view functions, data hooks, 2s/30s polling, idempotent one-POST confirm, shared components and CSS ownership.
+- Found missing states 18/19, incomplete Devices & Sessions, extra Top Up detail route, wrong bottom-nav order and detail highlight, stale 1.85x–1.95x payout copy, abbreviated disclosure, and partial Admin Winrate artboards.
+- No source changes. Evidence: [Run 260](evidence/run260-frontend-nine-screens-fourteen-states-admin-map-20261217-044741wib.md).
+- Next exact task: `G0-RUN261-FRONTEND-TEST-COVERAGE-AND-ADMIN-WINRATE-ARTBOARD-TRACE`.
