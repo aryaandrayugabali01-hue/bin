@@ -1021,3 +1021,10 @@ This section supersedes earlier in-run pending/429 statuses above.
 - PR #103 exact head `22b8166059063440c090be56177e830ad1337a64`, Actions #1330: `npm run check` PASS; `npm test` 348/348 PASS, 0 fail, 0 TODO; production deploy SKIPPED.
 - PR #60 latest docs head `6b35c90691473966f612fad0593007e0fdec761a` is mergeable; previous exact-head #1329 passed 347/347. The latest append-only docs commit has no check run reported yet.
 - Candidate fix is not merged or deployed. Gate 0 remains NO-GO due active-package source/D1 drift, Owner review and remaining release/public/market evidence.
+
+
+## Run 232 — pending migration conformance (2026-12-16T07:41:41+07:00)
+
+- Verified pending migration 0029 seeds Global 50% based on a 15 Dec decision absent from the active 11 Dec ZIP; initial Global default remains BELUM DIKETAHUI.
+- Verified migration 0030 adds canonical symbols but still rejects BATCH_QUOTA and retains 85–95% / 1.85x–1.95x payout triggers. Main API accepts canonical symbols while production D1 at 0028 remains .vxc-only.
+- No migration/DDL/DML applied; production rows_written=0 and changed_db=false. Gate 0 remains NO-GO.

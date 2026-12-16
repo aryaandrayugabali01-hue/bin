@@ -4386,3 +4386,10 @@ This section supersedes earlier in-run pending/429 statuses above.
 - PR #103: exact head `22b8166059063440c090be56177e830ad1337a64`; Actions #1330 PASS; `npm run check` PASS; `npm test` 348/348 PASS; 0 fail / 0 TODO; deploy SKIPPED. Draft/open/unmerged.
 - PR #60: latest docs-only head `6b35c90691473966f612fad0593007e0fdec761a`, mergeable; previous exact-head #1329 PASS 347/347; latest docs append commit has no check run reported.
 - Production/public/auth state unchanged; no D1 writes, migrations, provisioning, ledger, rounds, settlements or deployment.
+
+
+## Run 232 — migration 0029/0030 conformance delta (2026-12-16T07:41:41+07:00)
+
+- 0029 seeds GLOBAL 50% using a 15 Dec rationale not present in the active 11 Dec ZIP; initial Global default is BELUM DIKETAHUI.
+- 0030 adds canonical symbols but its trigger still rejects BATCH_QUOTA and its payout range remains 85–95% / 1.85x–1.95x. Current main API accepts canonical symbols while production D1 at 0028 still restricts .vxc symbols.
+- No migration or production write. Next: resolve migration contract on QA only after Gate 0 decision evidence is complete.

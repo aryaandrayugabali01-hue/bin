@@ -2632,3 +2632,8 @@ Current main `src/koin-engine.js` exposes these source routes:
 ### Run 232 CI closeout (2026-12-16T07:39:59+07:00)
 
 PR #103 adds a same-statement GLOBAL pause predicate to round creation and passes 348/348 exact-head tests. The change remains draft/unmerged. Current production/API behavior is unchanged; pause race remains open until the candidate is independently reviewed and safely released after Gate 0 acceptance.
+
+
+## Run 232 — API symbol contract versus production schema (2026-12-16T07:41:41+07:00)
+
+`validateRoundInput()` in current main accepts only BTC/USDT, ETH/USDT, XAU/USD and EUR/USD. Production D1 at 0028 still enforces the legacy .vxc-only round-symbol constraint; pending migration 0030 is required for the canonical symbol contract but is not approved/applied and still has BATCH_QUOTA/payout trigger conflicts. Round-create API is therefore not production-accepted.

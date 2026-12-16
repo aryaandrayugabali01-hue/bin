@@ -671,3 +671,8 @@ Sources: `src/market-data.js`, `src/index.js` lines 421–492, `src/koin-engine.
   - Member Koin UI network calls are policy/account/rounds/ledger only; no market feed call is made.
 - Current source therefore satisfies the boundary that market price does not determine outcome, but it does not supply the required visual reference feed. Required symbols/timeframes, loading/missing/stale/disconnected/rate-limit/error/fallback presentation are not implemented for Member. Market Reference remains NO-GO.
 - Evidence: current source blobs above; `tests/member-koin-ui.test.mjs` blob `437d415ff9c94746df92de2ee6b0588cabf5471d` asserts the four canonical labels but explicitly expects the unavailable-feed placeholder.
+
+
+## Run 232 — canonical symbol source/DB mismatch (2026-12-16T07:41:41+07:00)
+
+Current main `validateRoundInput()` accepts BTC/USDT, ETH/USDT, XAU/USD and EUR/USD. Production D1 remains at 0028 and its current `koin_rounds` symbol constraint accepts legacy .vxc symbols only. Migration 0030 adds the canonical symbols, but is unapplied. Provider, quote freshness, stale threshold and error/fallback behavior remain BELUM DIKETAHUI; the market reference must remain visual-only and cannot determine outcome.

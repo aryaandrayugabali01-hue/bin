@@ -5578,3 +5578,14 @@ Evidence: [Run 231](evidence/run231-live-worker-d1-api-owner-contract-20261216-0
 ### Run 232 CI closeout (2026-12-16T07:39:59+07:00)
 
 PR #103's synthetic GLOBAL-pause race fix passed 348/348 tests and source check on its exact head; deploy was skipped. This closes the candidate's test blocker only. The candidate is still draft/unmerged and does not resolve the production D1 trigger mismatch, BATCH_QUOTA support, payout range, Owner review, or release rehearsal. **Gate 0 remains NO-GO.**
+
+
+## Run 232 — pending migration decision (2026-12-16T07:41:41+07:00)
+
+| Area | Evidence | Decision |
+|---|---|---|
+| Migration 0029 | Seeds Global 50% based on a 15 Dec decision absent from the active 11 Dec ZIP | NO-GO; initial default BELUM DIKETAHUI |
+| Migration 0030 | Adds canonical symbols but still rejects BATCH_QUOTA and retains 85–95% / 1.85x–1.95x payout triggers | NO-GO |
+| Market symbol contract | Main API accepts canonical symbols; production D1 at 0028 remains .vxc-only | NO-GO |
+
+No migration was applied. Gate 0 remains NO-GO.

@@ -943,3 +943,8 @@ Production D1 triggers still reject the active product contract: GLOBAL policy t
 ### Run 232 CI closeout (2026-12-16T07:39:59+07:00)
 
 The pause-race candidate in PR #103 passed exact-head Actions #1330: `npm run check` PASS and `npm test` 348/348 PASS, 0 fail, 0 TODO; production deploy SKIPPED. The production/current-main code remains unchanged until a separately reviewed merge and release. The BATCH_QUOTA and 89–95% contract mismatch remains unresolved.
+
+
+## Run 232 — migration contract review (2026-12-16T07:41:41+07:00)
+
+Migration 0030's table CHECK admits PROBABILITY/BATCH_QUOTA, but its `koin_round_probability_only` trigger rejects BATCH_QUOTA and batch fields. The same migration still validates 85–95% profit and 1.85x–1.95x total, not the active ZIP's 89–95% / 1.89x–1.95x. Current engine code also hardcodes PROBABILITY and has no batch allocation/remainder algorithm. Migration 0029 seeds Global 50% from a 15 Dec decision not present in the active 11 Dec package; initial Global default is BELUM DIKETAHUI. Neither migration is applied.

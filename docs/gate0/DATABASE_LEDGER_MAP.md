@@ -1569,3 +1569,10 @@ Current `src/koin-engine.js` line 230 resolves GLOBAL pause before the round ins
 ### Run 232 CI closeout (2026-12-16T07:39:59+07:00)
 
 The non-production PR #103 candidate's conditional round INSERT passed 348/348 tests. This does not alter production triggers or schema; production remains at migrations 0001–0028 with no DDL/DML in this run. The deployed trigger contract still lacks atomic GLOBAL pause enforcement and still conflicts with active ZIP distribution/payout rules.
+
+
+## Run 232 — pending migration 0029/0030 review (2026-12-16T07:41:41+07:00)
+
+- Production D1 remains at 0028. Migration 0029 (`824f4ec61874d6f3b60dfa7abe1f58f91b84098d`) seeds a GLOBAL 50.00% policy and cites a 15 Dec decision; the active 11 Dec ZIP does not specify that initial default, so the default is BELUM DIKETAHUI and 0029 is not approved for application.
+- Migration 0030 (`51fbf26192e2f14c321256c55307ba8fad6dff40`) rebuilds `koin_rounds` to add canonical symbols, but its `koin_round_probability_only` trigger still rejects BATCH_QUOTA; it also keeps 85–95% / 1.85x–1.95x payout bounds. It is not sufficient for the active package.
+- Main source accepts canonical symbols while production D1 at 0028 still has the legacy .vxc-only round-symbol constraint. No migration was run; rows_written=0; changed_db=false.
