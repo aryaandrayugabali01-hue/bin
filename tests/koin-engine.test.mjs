@@ -287,3 +287,66 @@ test('Obsolete legacy trading position contracts are removed and Koin rounds rem
   assert.match(migration,/CREATE TABLE IF NOT EXISTS koin_rounds/);
   assert.doesNotMatch(legacyRetirement,/DROP TABLE IF EXISTS koin_rounds/);
 });
+
+
+test('Global pause is rechecked atomically at round acceptance even with a Per User override', async () => {
+  const now = new Date().toISOString();
+  const state = { paused:false, roundCreated:false, insertSql:'' };
+  const globalPolicy = {scope:'GLOBAL',is_enabled:1,expires_at:null,target_winrate_bp:5000,version:1,effective_at:now};
+  const userPolicy = {scope:'PER_USER',is_enabled:1,expires_at:null,target_winrate_bp:7500,version:2,effective_at:now};
+  const account = {available_cents:50000,reserved_cents:0,created_at:now,updated_at:now};
+  const round = {
+    id:'round-pause-race',user_id:'member-1',symbol:'XAU/USD',direction:'NAIK',stake_cents:10000,
+    duration_seconds:15,status:'RUNNING',planned_outcome:'MENANG',policy_scope:'PER_USER',
+    effective_winrate_bp:7500,policy_version:2,global_policy_version:1,user_policy_version:2,
+    distribution_mode:'PROBABILITY',batch_id:null,batch_position:null,policy_effective_at:now,
+    policy_resolved_at:now,target_user_id:'member-1',
+    policy_snapshot_json:JSON.stringify({policy_scope:'PER_USER',effective_winrate:75,effective_winrate_bp:7500,
+      policy_version:2,global_policy_version:1,user_policy_version:2,distribution_mode:'PROBABILITY',
+      payout_rule:{mode:'RANDOM_PER_WIN',includes_stake:true,min_total_multiplier_bp:18500,max_total_multiplier_bp:19500},
+      effective_at:now,resolved_at:now,target_user_id:'member-1'}),
+    idempotency_key:'pause-race-00000001',starts_at:now,ends_at:new Date(Date.now()+15000).toISOString(),
+    created_at:now,settled_at:null,win_profit_percent:null,total_multiplier_bp:null,
+    win_amount_cents:0,total_payout_cents:0
+  };
+  const DB = {
+    prepare(sql) {
+      const statement = {
+        values:[],
+        bind(...values){this.values=values;return this;},
+        async first(){
+          if(sql.includes('FROM koin_policy_control')) return {is_paused:state.paused?1:0,reason:state.paused?'Admin pause':'',updated_at:now};
+          if(sql.includes("scope='GLOBAL'")) return globalPolicy;
+          if(sql.includes("scope='PER_USER'")) return userPolicy;
+          if(sql.includes('FROM koin_accounts')) return account;
+          if(sql.includes('FROM koin_rounds WHERE user_id=? AND idempotency_key=?')) return null;
+          if(sql.includes('FROM koin_rounds WHERE id=? AND user_id=?')) return state.roundCreated?round:null;
+          throw new Error('Unexpected first() SQL: '+sql);
+        },
+        async run(){
+          if(sql.startsWith('INSERT INTO koin_rounds')) {
+            state.paused=true; // Simulate Admin pause committing after resolvePolicy() but before round INSERT.
+            state.insertSql=sql;
+            const hasAtomicPauseGuard=/WHERE EXISTS\s*\(\s*SELECT 1 FROM koin_policy_control[\s\S]*?is_paused\s*=\s*0/i.test(sql);
+            if(hasAtomicPauseGuard && state.paused) return {meta:{changes:0}};
+            state.roundCreated=true;
+            return {meta:{changes:1}};
+          }
+          throw new Error('Unexpected run() SQL: '+sql);
+        }
+      };
+      return statement;
+    }
+  };
+  const request = new Request('https://example.test/api/koin/rounds',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','Idempotency-Key':'pause-race-00000001'},
+    body:JSON.stringify({symbol:'XAU/USD',direction:'NAIK',stake:'100',durationSeconds:15})
+  });
+  const response = await handleKoinRequest(request,{DB},{id:'member-1',role:'user'});
+  assert.equal(state.paused,true);
+  assert.equal(state.roundCreated,false,'a round must not be accepted after GLOBAL pause commits');
+  assert.equal(response.status,503);
+  assert.equal((await response.json()).error.code,'KOIN_POLICY_PAUSED');
+  assert.match(state.insertSql,/koin_policy_control/);
+});

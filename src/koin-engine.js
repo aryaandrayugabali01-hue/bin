@@ -264,12 +264,21 @@ async function startRound(env, user, request, body) {
       policy_scope,effective_winrate_bp,policy_version,global_policy_version,user_policy_version,
       distribution_mode,policy_effective_at,policy_resolved_at,target_user_id,policy_snapshot_json,
       idempotency_key,starts_at,ends_at,created_at
-    ) VALUES(?,?,?,?,?,?,'RUNNING',?,?,?,?,?,?,? ,?,?,?,?,?,?,?,?)`)
+    ) SELECT ?,?,?,?,?,?,'RUNNING',?,?,?,?,?,?,? ,?,?,?,?,?,?,?,?
+    WHERE EXISTS (
+      SELECT 1 FROM koin_policy_control
+      WHERE singleton_id=1 AND is_paused=0
+    )`)
       .bind(id,user.id,input.symbol,input.direction,input.stakeCents,input.duration,outcome,
         policy.scope,policy.effectiveWinrateBp,policy.policyVersion,policy.globalPolicyVersion,
         policy.userPolicyVersion,'PROBABILITY',policy.effectiveAt,now,policy.targetUserId,
         JSON.stringify(policySnapshot),idem,now,end,now).run();
-    if (!(result.meta?.changes > 0)) throw Object.assign(new Error('Ronde tidak berhasil dibuat.'), { status: 503, code: 'ROUND_CREATE_FAILED' });
+    if (!(result.meta?.changes > 0)) {
+      const control = await env.DB.prepare('SELECT is_paused,reason,updated_at FROM koin_policy_control WHERE singleton_id=1').first();
+      if (!control) return errorReply('Kontrol kebijakan global tidak tersedia. Pembukaan ronde ditolak.',503,'KOIN_POLICY_CONTROL_UNAVAILABLE');
+      if (Number(control.is_paused || 0) === 1) return errorReply('Pembukaan ronde sedang dijeda oleh Admin.',503,'KOIN_POLICY_PAUSED');
+      throw Object.assign(new Error('Ronde tidak berhasil dibuat.'), { status: 503, code: 'ROUND_CREATE_FAILED' });
+    }
   } catch (error) {
     if (String(error).toUpperCase().includes('UNIQUE') || String(error).toUpperCase().includes('IDEMPOTENCY')) {
       const raced = await findExisting();
