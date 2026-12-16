@@ -1652,3 +1652,12 @@ A fresh SELECT from production `sqlite_master` confirms `koin_rounds.symbol` is 
 - Current counts: active Owner 0; owner_guard 0; koin_accounts 0; koin_ledger 0; koin_policy_versions 0; koin_policy_batches 0; koin_rounds 0; koin_admin_operations 0; legacy wallets 18. Global pause singleton exists and is_paused=0.
 - Each successful D1 request was a single SELECT; rows_written=0, changes=0, changed_db=false. No schema/data write, migration, export or restore.
 - Active-ZIP acceptance matrix: [ACCEPTANCE_MATRIX_ACTIVE_ZIP.md](ACCEPTANCE_MATRIX_ACTIVE_ZIP.md). Evidence: [Run 240](evidence/run240-spec-drift-trace-20261216-1529wib.md).
+
+## Run 245 — fresh production D1 read-only snapshot (2026-12-16T20:43:06+07:00)
+
+- Latest applied migration remains ID 28, `0028_winrate_multiplier_contract.sql`; 28 migrations total.
+- Role counts: Owner 0, Admin 1, Member 3. `owner_guard` rows 0; active Owner sessions 0.
+- Koin counts: accounts 0; ledger 0; policy versions 0; policy batches 0; policy audit 0; rounds 0; Admin operations 0.
+- The read was one SELECT using the existing D1 API. Metadata: `rows_written=0`, `changes=0`, `changed_db=false`. No migration, DDL, DML, provisioning, export, or restore was run.
+- The 0029/0030 migrations remain unapplied in production. Existing 0028 constraints remain incompatible with the active ZIP's BATCH_QUOTA and 0.89–0.95 profit contract; see Run 241 for the source/trigger trace.
+- Evidence: [Run 245](evidence/run245-owner-session-revocation-qa-20261216-2043wib.md).
