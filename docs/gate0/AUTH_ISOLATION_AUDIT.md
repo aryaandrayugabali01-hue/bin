@@ -2635,3 +2635,15 @@ The credential prerequisite is an implementation-safety condition derived from t
 - Production D1 SELECT: admin=1, user=3, owner=0; owner_guard=0. Koin accounts/ledger/policies/batches/rounds/audit/admin operations=0. rows_written=0; changed_db=false.
 - PR #102 candidate head `850abb250ff2027d7bb5ce96ddd76778e28143a0` adds owner_guard enforcement and fail-closed credential/key checks, but remains OPEN/unmerged with 0 reviews and 0 requested reviewers. It is not deployed.
 - Decision: Owner readiness remains **NO-GO**. Evidence: [Run 243](evidence/run243-worker-provenance-owner-secret-readiness-20261216-1822wib.md).
+
+
+## Run 244 — Owner credential issuance/reset audit (2026-12-16T19:34:11.183+07:00)
+
+- Fresh Cloudflare Worker secret inventory contains only `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`. `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent; no values were read.
+- Current main `src/index.js` blob `10ba2752bc426e1678fba64361c849df13e9471e` uses Owner username/password secrets for control login (lines 346-352) and a separate bootstrap key (lines 652-661). With Owner login secrets absent, control login returns 503; the deployed bootstrap path remains non-atomic.
+- Candidate PR #102 head `850abb250ff2027d7bb5ce96ddd76778e28143a0` requires both Owner login secrets and a 32-byte/64-hex bootstrap key before first-time bootstrap (candidate blob `43afcac0194c684eea5c6c0cf696eb22aec265c8`, lines 821-845). It remains OPEN/unmerged with zero review submissions and zero requested reviewers.
+- Active ZIP requires credential issuance/reset audit (WBS 0.6; Gate 0 checklist §8) and forbids recording secret values (change-control §1). The ZIP does not prescribe literal secret names or an approved operator/reset runbook.
+- Cloudflare supports secret add/update/delete; its API lists names and omits values on individual GET. `wrangler secret put` deploys immediately; versioned secret put stages a Worker version. These are provider controls, not a project-approved BINER procedure.
+- Candidate source has no Owner password-reset/rotation endpoint. `/api/profile/password` is Member-session scoped and changes the normal `password_hash`; Owner login uses Cloudflare secrets. Owner logout deletes only the current token; Owner sessions last four hours. Secret rotation does not revoke other existing Owner sessions in the inspected code.
+- Fresh D1 SELECT-only snapshot: Owner=0, owner_guard=0, admin=1, user=3; latest migration 0028. `rowsWritten=0`; `changed_db=false`.
+- Decision: **Owner credential issuance/reset = BELUM DIKETAHUI; Owner readiness NO-GO.** Evidence: [Run 244](evidence/run244-owner-credential-issuance-reset-audit-20261216-1932wib.md).
