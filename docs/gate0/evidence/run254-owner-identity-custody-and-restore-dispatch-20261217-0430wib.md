@@ -95,3 +95,16 @@ Public/auth pages, Worker version/traffic, D1 schema/data, balances, ledger, rou
 **GATE 0: NO-GO.** Critical unresolved items include Owner identity/custody and independent review, restore acceptance, active-ZIP versus production BATCH_QUOTA/payout constraints, and the still-open public visual baseline and other Gate 0 acceptance items.
 
 **Next exact task:** `G0-RUN255-CURRENT-MAIN-API-OWNER-SCOPING-AND-RESOURCE-ID-TAMPERING-TRACE`. Trace every Member/Admin/Owner endpoint on current main, prove session-derived owner scoping and direct-resource-ID rejection, and update the API/auth decision matrix with source-line and regression evidence. Continue on the existing audit branch; no production mutations.
+
+
+## 9. Run 254 supplemental — CSPRNG generation utility added to existing security candidate
+
+To address the reproducible operator-key-generation gap without provisioning any secret, the existing PR #102 branch `security/owner-guard-final-mainline-20261215` was updated:
+
+- Added `scripts/generate-owner-bootstrap-key.mjs`, using Node `crypto.randomBytes(32)` and lowercase hexadecimal encoding. It emits a key only when invoked directly; imports used by tests do not print a value.
+- Added `tests/owner-bootstrap-key-generator.test.mjs`: verifies the source uses Node crypto rather than `Math.random`, output is exactly 32 bytes / 64 lowercase hex characters, and 128 consecutive generations are distinct.
+- Added draft `docs/gate0/OWNER_BOOTSTRAP_SECRET_CUSTODY.md` with explicit non-authorization status, unresolved Owner/custodian assignments, secret handling boundaries, identity-binding blocker, and required evidence before production bootstrap.
+- Local verification on the exact same source/test content: `node --check scripts/generate-owner-bootstrap-key.mjs` PASS; `node --test tests/owner-bootstrap-key-generator.test.mjs` 3/3 PASS, 0 fail.
+- Latest PR #102 head is `46a0f23c4b704aea22421407b3e421eddfe23aa0`; exact-head Actions #1460 was QUEUED at capture. Earlier run #1458 was cancelled by the subsequent update; run #1459 was superseded/cancelled.
+
+This closes only the local CSPRNG generation utility and regression coverage. No key was generated during this run, no Worker secret was set/rotated, no Owner was provisioned, and no production auth/Worker/D1 state changed. Identity assignment, custodian approval, identity-to-control-username binding, and independent human review remain NO-GO.
