@@ -80,3 +80,10 @@ Public/auth pages: unchanged. Main source: unchanged. Production Worker: unchang
 - Initial test commit `73d550d3db964b8d3eadf37041900a983f8b6946` failed with a JavaScript syntax error; corrected commit `1f0eef5e2f6b0c7391a47c239080cb31a1c7654d` is the exact passing head.
 - PR #102 remains open/unmerged with no independent reviews. Production settings have no Owner credential or bootstrap key binding names. Candidate code permits bootstrap if both Owner credential secrets are absent, but Owner control login is unavailable until credentials are configured. The active ZIP does not specify the credential precondition; record as BELUM DIKETAHUI and block Owner activation until resolved.
 - Production Worker, D1, secrets, sessions, accounts, balances, ledger, rounds and settlements remain unchanged.
+
+
+## D1 backup/restore capability addendum (2026-12-16T10:35:00+07:00)
+
+- Cloudflare read-only GET confirms `biner-db` is the existing production database, 24 tables, 438,272 bytes, version `production`.
+- GET `/time_travel/bookmark` returned a non-empty bookmark. Cloudflare API exposes `POST /time_travel/restore`.
+- No production export, backup, restore, bookmark token disclosure or database write was performed. The isolated local snapshot-restore regression passed in Actions #1350; a Cloudflare D1 QA restore rehearsal remains outstanding.
