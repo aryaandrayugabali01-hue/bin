@@ -112,7 +112,7 @@ Current `src/market-data.js`:
 
 ## 9. Gate 0 decision
 
-**NO-GO.** Critical items remain: Owner bootstrap/guard and required secret readiness; independent human security review; BATCH_QUOTA support; payout range 0.89–0.95 and 1.89x–1.95x total; unresolved initial Global policy value; current stake-bound rule not defined by the active package; production Koin tables empty; market symbol/provider mismatch; complete public route/screenshot evidence; production D1 restore and Worker rollback verification.
+**NO-GO.** Critical items remain: Owner bootstrap/guard and required secret readiness; independent human security review; BATCH_QUOTA support; payout range 0.89–0.95 and 1.89x–1.95x total; unresolved initial Global policy value; current stake-bound rule not defined by the active package; production Koin tables empty; market symbol/provider mismatch; full current 40-route/22-asset refresh and Admin/Owner visual comparison; production D1 restore and Worker rollback verification.
 
 ## 10. Change boundary
 
