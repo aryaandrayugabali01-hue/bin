@@ -2659,3 +2659,15 @@ The credential prerequisite is an implementation-safety condition derived from t
 - Credential issuance/reset runbook remains **BELUM DIKETAHUI**. Owner readiness remains **NO-GO** until candidate review/release, production credential readiness and all other Gate 0 evidence are complete.
 - Evidence: [Run 245](evidence/run245-owner-session-revocation-qa-20261216-2043wib.md).
 - Production public/auth pages, Worker, D1, balances, ledger, rounds, settlements, users, sessions, and secrets were not changed.
+
+## Run 246 — Owner secret workflow and deploy guard (2026-12-16T20:51:04+07:00)
+
+- Rechecked main `wrangler.jsonc`: no `secrets.required`; main deploy workflow only uses the Cloudflare deployment token and does not issue/reset Owner credentials.
+- Candidate PR #102 adds `secrets.required` for `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY`. This makes future Wrangler deploy/version-upload validation fail closed when any candidate Owner binding is absent; no secret value is added.
+- Exact-head Actions #1400 / run `49811421294` SUCCESS on `8106ff1c29ef7631e49860c1ae5c98bd52aae7b3`: 30 migrations on isolated local D1 PASS; `npm run check` PASS; `npm test` 372 total / 369 pass / 0 fail / 0 skipped / 3 TODO. New required-secret assertion subtest 82 PASS; Owner-wide revocation assertion subtest 81 PASS; local-D1 Owner bootstrap/recovery subtest 174 PASS; missing-Owner-credentials fail-closed subtest 179 PASS. Deploy job SKIPPED.
+- Cloudflare official documentation (last updated 2026-11-30) confirms local missing required secrets warn, while `wrangler deploy` and `wrangler versions upload` fail if required bindings are absent. `wrangler secret put` deploys immediately; `wrangler versions secret bulk` stages secret changes in a new version, later promoted with `wrangler versions deploy`. This is provider capability, not project authorization.
+- Production secret names remain only ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET; Owner/bootstrap bindings absent. No values were read.
+- The active ZIP does not prescribe literal secret names, operator identity/approval, key custody/distribution, reset authority, rollback, or the exact rotation sequence. Project-approved issuance/reset runbook remains **BELUM DIKETAHUI**.
+- Manual Owner-wide revocation from Run 245 is candidate-only; secret rotation itself does not automatically invalidate old sessions until the revoke-all operation is executed. This dependency must be part of any approved rotation runbook.
+- PR #102 remains OPEN/unmerged, no independent review, and not deployed. Production Owner readiness remains **NO-GO**.
+- Evidence: [Run 246](evidence/run246-owner-secret-workflow-audit-20261216-2049wib.md).
