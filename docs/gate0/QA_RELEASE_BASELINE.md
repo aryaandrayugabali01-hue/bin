@@ -3382,3 +3382,10 @@ Evidence: `evidence/run252-public-route-asset-restore-acceptance-20261217-0227wi
 
 - PR #102 security candidate exact head `46a0f23c4b704aea22421407b3e421eddfe23aa0`, Actions #1460 / run `49910659830`: SUCCESS; isolated local migrations PASS; `npm run check` PASS; `npm test` 383 total / 380 pass / 0 fail / 3 TODO. TODOs: BATCH_QUOTA scope/order/remainder, active payout factor 0.89–0.95 / total 1.89x–1.95x, and stake-bound reconciliation. Deploy SKIPPED.
 - Audit branch tested head `ffe9eaef6fbc3182c622d4fa7b48cda63b4fe02b`, Actions #1463 / run `49911205384`: SUCCESS; isolated local migrations and `npm run check` PASS; `npm test` 347/347 PASS, 0 fail, 0 TODO; deploy SKIPPED. Run #1463 predates the Run 256 document updates; current audit head requires its own CI closeout.
+
+
+## Run 261 — Admin Winrate regression gaps (2026-12-17T04:49:12+07:00)
+
+- `tests/admin-winrate-slider.test.mjs` covers Global slider, Per User slider, 50% seed and non-configurable payout; `tests/koin-admin-ui.test.mjs` covers Global/Per User percentage writes and asserts 1.85x–1.95x. The 50% and 1.85x assertions conflict with active ZIP (initial value unspecified; total return minimum 1.89x).
+- No test found for Global Pause/Resume UI, BATCH_QUOTA controls/order/remainder, Per User disable/expiry, effective-time scheduling, editable reason, or full Koin policy audit view.
+- Evidence: [Run 261](evidence/run261-admin-winrate-ui-and-test-acceptance-audit-20261217-044912wib.md).
