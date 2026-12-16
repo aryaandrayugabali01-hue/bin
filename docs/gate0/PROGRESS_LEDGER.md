@@ -4466,3 +4466,19 @@ This section supersedes earlier in-run pending/429 statuses above.
 - Updated `docs/gate0/QA_RELEASE_BASELINE.md` at commit `6d6012471d01c3fc7f84865e5c4ee0505ea47249` to distinguish the passing #1338 head from the later documentation-only branch head.
 - Final branch head after this note: `6d6012471d01c3fc7f84865e5c4ee0505ea47249`. No exact-head workflow run/status is available yet for this final head; #1338 remains evidence only for `9366b1e0bc79c59eb1adfc1d14616ad3846c3beb`.
 - PR #60 paginated changed-file enumeration is 387/387 docs-only; no public/auth/runtime/test path changed. PR remains OPEN/DRAFT.
+
+
+## Run 235 — G0-PAUSE-RACE-235 — 2026-12-16T10:28:00+07:00
+
+- **Authority:** exact ZIP SHA `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP integrity PASS; MANIFEST.json 64/64 byte-count and SHA-256 PASS. Root README, Master Plan, final product decisions, revision notes and Admin Winrate spec reopened.
+- **Repository:** main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; audit branch at run start `7896ca8e097566c5eda74d848161a102ba2cbca4`; compare main...audit 25 ahead / 0 behind; current PR #60 remains documentation-only.
+- **Worker/D1:** Worker `biner` v89 / active version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration head 0028.
+- **Fresh D1 SELECT:** users 1 admin / 3 user / 0 owner; owner_guard 0; Koin accounts, ledger, admin operations, policies, policy audit, batches and rounds all 0; policy_control 1/unpaused; legacy wallets 18. SQL rows_written=0; changed_db=false.
+- **Concrete code/test work:** extended existing PR #103 branch with a real SQLite/migration-backed regression that injects GLOBAL pause after policy resolution and immediately before round INSERT, with an active PER_USER override. It asserts KOIN_POLICY_PAUSED and no round, balance or ledger mutation. Commit `15400886ce14569811c31be8c398e7023e9f21c5`.
+- **CI:** GitHub Actions #1348 / run `49710076567`, exact PR #103 head `15400886ce14569811c31be8c398e7023e9f21c5`: source pack PASS; full migrations on ephemeral Wrangler local D1 PASS; `npm run check` PASS; `npm test` 348/348 PASS, 0 fail, 0 skip, 0 TODO; production deploy SKIPPED. PR #103 remains draft/open/unmerged.
+- **Remaining critical blockers:** current main/production remain PROBABILITY-only; BATCH_QUOTA is rejected by live trigger; payout remains 85–95% / 1.85x–1.95x vs active ZIP 89–95% / 1.89x–1.95x; migration 0029's 50% Global seed is not specified by active ZIP; migration 0030 is insufficient; Owner/owner_guard production rows remain zero and PR #102 has no independent review; public screenshot/same-viewport baseline and restore/rollback rehearsal remain incomplete.
+- **Files:** candidate code-test update on PR #103 branch; Run 235 evidence plus Gate 0 report updates on `audit/gate0-v11`. No main commit.
+- **Production boundary:** public/auth pages NO; main source NO; Worker NO; D1 NO; balances/ledger/rounds/settlements/users/sessions/secrets NO. No production migration, provisioning, export, restore or deploy.
+- **Decision:** Gate 0 remains NO-GO.
+- **Next exact task:** G0-OWNER-PR-REVIEW-236 — inspect the latest PR #102 Owner singleton/bootstrap/CSRF implementation against current main and active ZIP; enumerate security findings and test coverage; reproduce any remaining ownership/bootstrap gap with synthetic local D1 before proposing a minimal candidate fix.
+- **Evidence:** [Run 235](evidence/run235-global-pause-d1-race-20261216-1028wib.md).
