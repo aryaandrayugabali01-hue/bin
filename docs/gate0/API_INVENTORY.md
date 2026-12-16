@@ -2658,3 +2658,13 @@ PR #103 adds a same-statement GLOBAL pause predicate to round creation and passe
 - No Koin API request was executed against production; no production rows or PII were read.
 - Evidence: [Run 249 production schema/source/market audit](docs/gate0/evidence/run249-production-schema-deployed-source-and-market-audit-20261216-2325wib.md).
 
+
+
+## Run 255 — Current-main Member API owner scoping (2026-12-17T04:36:36+07:00)
+
+- Current-main `src/index.js` blob `10ba2752bc426e1678fba64361c849df13e9471e`: session cookie is hashed and resolved through `sessions.user_id → users.id` at lines 82–95; `requireUser` rejects missing/expired sessions at 96–100; Koin router passes this resolved server-side user at 593–596.
+- Current-main `src/koin-engine.js` blob `a7f05d48dc95c113fa9651cf179af580cceb95d2`: Member account/statistics, round creation/list/detail, policy and ledger paths use `user.id`; round detail requires both resource ID and `user_id`; ledger filters `user_id`. Admin Koin paths require `admin` or `owner`; Member Koin paths require role `user`.
+- `src/index.js` profile/password/notification handlers at lines 599–646 use the session-derived `user.id` for reads and mutations. No Member Koin body/query override of user_id was found. Admin target IDs remain intentionally privileged inputs and require a separate target-scope audit.
+- Existing `tests/koin-engine.test.mjs:213–223` proves a foreign round ID requested as Member B returns 404 and binds the query to Member B. Equivalent explicit cross-account runtime tests for every resource family were not all found; overall A/B acceptance remains PARTIAL.
+- Current-main Owner authorization remains NO-GO: `currentUser` does not bind Owner sessions to `owner_guard`; bootstrap lines 651–662 perform guard insert, role promotion and audit as separate writes. Candidate PR #102 contains remediation but is unmerged and unreviewed.
+- Evidence: [Run 255](evidence/run255-current-main-api-owner-scoping-resource-id-audit-20261217-0436wib.md).
