@@ -4947,3 +4947,9 @@ A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no
 - Screenshot metadata linked to the separate root HTTP 200 result in commit `6f9fd42292f780b28b74a66ca953a0cc01cce6b1`.
 - Public baseline remains PARTIAL because Run 249 covers 20 routes only; full 40-route/22-asset refresh remains Run 229, and Admin/Owner visual comparison is still open.
 
+### Run 249 evidence-file reconciliation
+
+- Consolidated production/source/market evidence section 8 to include the verified screenshot and 20-route Browser Run smoke; removed the interim “no screenshot persisted” statement from the final evidence file.
+- Evidence file correction commit: `04482a656598f331b6b81db557bad8cd1d0e4e50`.
+- The screenshot metadata, route smoke JSON, PUBLIC_BASELINE and GATE0_DECISION now agree on the final Run 249 evidence. Public baseline remains PARTIAL for full 40-route/22-asset refresh and Admin/Owner visual comparison.
+
