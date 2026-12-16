@@ -4491,3 +4491,14 @@ This section supersedes earlier in-run pending/429 statuses above.
 - Owner PR #102 gained a new Wrangler/local-D1 concurrent-bootstrap regression: four synthetic Members attempt bootstrap simultaneously; expected exactly one Owner, one guard, one bootstrap audit, one Owner session, and three preserved Member sessions. Initial test commit `73d550d3db964b8d3eadf37041900a983f8b6946` failed parsing (Actions #1351); syntax was corrected in `1f0eef5e2f6b0c7391a47c239080cb31a1c7654d`; Actions #1352 is IN_PROGRESS. No claim of test pass yet.
 - Review API and review threads for PR #102 remain empty.
 - Production boundary unchanged; next task remains PR #102 exact-head CI and manual Owner security review.
+
+
+### Run 235 addendum — Owner bootstrap concurrency test completed
+
+- PR #102 branch `security/owner-guard-final-mainline-20261215`, exact head `1f0eef5e2f6b0c7391a47c239080cb31a1c7654d`.
+- Added `tests/owner-bootstrap-wrangler-d1.integration.test.mjs`: four synthetic Members submit Owner bootstrap concurrently against an isolated Wrangler Worker/local D1. Assertions require exactly one Owner and owner_guard row, one bootstrap audit, one Owner session, and three losing Member sessions preserved and still authenticated.
+- Initial commit `73d550d3db964b8d3eadf37041900a983f8b6946` failed parsing; corrected in `1f0eef5e2f6b0c7391a47c239080cb31a1c7654d`.
+- Actions #1352 / run `49710822017`: SUCCESS; full local D1 migration history PASS; `npm run check` PASS; `npm test` 366 PASS, 0 FAIL, 0 skipped, 3 TODO; new concurrent bootstrap subtest PASS; production deploy SKIPPED.
+- PR #102 remains unmerged with zero independent reviews. Three TODO remain tied to active package acceptance; they are not waived by CI.
+- **Additional unresolved Owner readiness risk:** candidate bootstrap checks only that Owner username/password secrets are either both present or both absent. Both absent still permits bootstrap, while Owner control login returns not-configured. Production currently has neither secret name nor bootstrap key. Whether Owner credentials must be configured before first bootstrap is BELUM DIKETAHUI in the active ZIP; production readiness requires a documented resolution.
+- **Next exact task:** G0-OWNER-CREDENTIAL-READINESS-236 — close the Owner credential/bootstrap precondition using active product/security docs, then complete independent security review of PR #102; retain NO-GO until secrets and Owner session/guard checks are evidenced.
