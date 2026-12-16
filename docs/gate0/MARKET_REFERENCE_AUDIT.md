@@ -691,3 +691,16 @@ Production `koin_rounds` table CHECK currently accepts only legacy .vxc symbols;
 - Koin outcome code does not import market data, so current outcome calculation remains independent of the visual market feed.
 - Active ZIP requires BTC/USDT, ETH/USDT, XAU/USD and EUR/USD with 1m/5m/15m/30m/1H. Current source is therefore NOT CONFORMANT; provider/symbol/freshness acceptance remains NO-GO.
 - Evidence: [Run 233](evidence/run233-current-source-worker-d1-ci-20261216-0828wib.md).
+
+## Run 249 — current provider, symbol and freshness audit (2026-12-16T23:25:40+07:00)
+
+- Current `src/market-data.js` ticker fallback order: Kraken → Binance → CoinGecko.
+- Ticker bases: PAXG, BTC, ETH, BNB, SOL, XRP, plus USDT display value. Candle symbols: PAXG, BTC, ETH, BNB, SOL, XRP, GOLD.
+- Supported intervals include 1m, 5m, 15m, 1H plus 4H/1D/1W/1M.
+- Ticker cache TTL 5s, maximum stale fallback 60s; candle cache TTL 5s, stale cached candle fallback up to 60s.
+- `GOLD`/PAXG maps to PAXGUSDT/PAXGUSD proxy, not a verified XAU/USD spot source. EUR/USD is absent from supported symbols/provider mappings.
+- The Koin engine validates canonical symbols on current main, but the market-data module still exposes the older PAXG/BTC/ETH/BNB/SOL/XRP/GOLD contract. Deployed v89 Koin engine still validates historical `.vxc` symbols.
+- Source evidence does not yet prove all four required references are displayed as visual-only data. The Koin outcome engine uses server-side policy; no market-price-derived outcome was found in the audited Koin handler.
+- Gate 0 market area remains PARTIAL / NO-GO until symbol mapping, visual-only UI binding, and all required states are acceptance-tested.
+- Evidence: [Run 249 production schema/source/market audit](docs/gate0/evidence/run249-production-schema-deployed-source-and-market-audit-20261216-2325wib.md).
+
