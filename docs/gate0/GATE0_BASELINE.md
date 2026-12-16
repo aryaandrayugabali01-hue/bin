@@ -1701,3 +1701,8 @@ Cloudflare API GET of the existing `biner` Worker settings confirms:
 - `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent from the deployed settings metadata. Secret values were not read.
 - Active Worker version metadata has no `workers/commit_sha` annotation; source-to-deployment commit mapping remains BELUM DIKETAHUI.
 - Read-only control-plane inspection only; no Worker settings, secret, deployment or traffic changes.
+
+
+## Run 235 addendum — D1 time-travel bookmark availability
+
+Cloudflare API read-only GET of the existing D1 resource reports `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, version `production`, 24 tables, size 438,272 bytes, created `2026-12-08T16:39:40.339Z`. GET `/time_travel/bookmark` returned a non-empty current bookmark. The Cloudflare API exposes `POST /time_travel/restore`; no restore request was sent. No bookmark token or user data was recorded in this report.
