@@ -4939,3 +4939,11 @@ A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no
 - Public baseline update commit `9ac0283fee56c6e9ce5a985c169edd3d2f739f92`; identity update `20981c0d26ae0bad337d76dfed758aceac4162a9`; decision reconciliation `2bfc4ddc02a2a11fe410cc62263807fdb28da96b`; QA baseline update `031d02cb371230319f7e2af232e039e0098eb230`.
 - Overall Gate 0 remains NO-GO due Owner, outcome mode/payout, market feed, frontend acceptance, backup/restore and independent review blockers.
 
+### Run 249 public-status note correction
+
+- The earlier Run 249 screenshot-only note that did not yet contain route status is superseded by the separate Playwright smoke result: root `/` HTTP 200, plus the 20-route matrix (18×200, sitemap 404, invalid MOU 410).
+- Decision matrix row corrected in `GATE0_DECISION.md` commit `411412a5cb0f5217c6bb8dd6074e106e976ff58e`.
+- Screenshot/public baseline note corrected in `PUBLIC_BASELINE.md` commit `fdef081395404eb087a9bd183a2dc994d39fc770`.
+- Screenshot metadata linked to the separate root HTTP 200 result in commit `6f9fd42292f780b28b74a66ca953a0cc01cce6b1`.
+- Public baseline remains PARTIAL because Run 249 covers 20 routes only; full 40-route/22-asset refresh remains Run 229, and Admin/Owner visual comparison is still open.
+
