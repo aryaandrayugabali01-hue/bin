@@ -1797,3 +1797,13 @@ A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no
 - Root, legal, auth-shell, manifest, favicon final destination, robots, health/config/market API routes returned 200.
 - Evidence: `docs/gate0/evidence/public/run249-public-route-smoke-20261216.json`. Full 40-route/22-asset status matrix remains Run 229; Home/Privacy/Terms visual-diff reference remains Run 238.
 
+
+
+## Run 250 — active Worker source-map and Owner binding refresh (2026-12-17T00:36:29+07:00)
+
+- Current main: `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`.
+- Active Worker `biner`: v89 / `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, traffic 100%; `https://biner.my.id`.
+- D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Deployed source map confirms `src/index.js` exactly matches main, while deployed `src/koin-engine.js` differs from main only in the accepted symbol list: deployed still has six legacy .vxc symbols; main has the four ZIP canonical visual symbols. Deployed engine remains Probability-only and minimum payout factor 85%.
+- Secret names only: Admin and Google names present; `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` absent. No secret values were read.
+- See [Run 250 evidence](evidence/run250-production-worker-schema-and-outcome-repro-20261217-0036wib.md). Production resources unchanged.
