@@ -4406,3 +4406,21 @@ This section supersedes earlier in-run pending/429 statuses above.
 - Audit branch latest: `14eb6d12f13b9deeee029f4ce5c2a6cf6f8e3dbb`; PR #60 draft/open/mergeable, 385 docs/evidence paths only. Exact-head CI for this last docs-only append is not reported; previous exact audit head #1329 passed 347/347.
 - Pause safety candidate: PR #103 `22b8166059063440c090be56177e830ad1337a64`, Actions #1330 PASS 348/348, 0 TODO, deploy skipped.
 - Owner candidate PR #102 remains unmerged/unreviewed; active ZIP vs main/D1 distribution/payout/symbol mismatches remain NO-GO.
+
+
+## Run 233 — BINER-AUTO-RUN-233 — 2026-12-16T08:28:58+07:00
+
+- **Authoritative package:** `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 exact match; ZIP integrity PASS; manifest 64/64 PASS. Root README and all priority final documents reopened.
+- **Repository:** main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; audit branch pre-update `470b45e6afe91b33a7df6ae44d744778d5f44d42`; compare main...audit = 6 ahead / 0 behind, 300 docs-only changed paths.
+- **Worker/D1:** Worker `biner` v89 / active version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, 28 applied migrations through 0028.
+- **Fresh D1 SELECT evidence:** 0 Owner / 0 owner_guard; 1 Admin / 3 Members; 0 Koin accounts, ledger, admin operations, policy versions, policy audit, policy batches or rounds; 1 unpaused policy-control row; 18 legacy wallets. Koin reservation/settlement/provisioning triggers are present, but no production Koin rows exist for end-to-end reconciliation.
+- **Contract blockers revalidated:** live D1/source remain PROBABILITY-only and 85–95% / 1.85x–1.95x; active ZIP requires BATCH_QUOTA and 89–95% / 1.89x–1.95x. Production D1 at 0028 accepts legacy .vxc symbols while source accepts canonical symbols; 0030 is pending and incomplete. 0029's 50% Global seed is not in active ZIP. Stake bounds 100–100,000 are in source/schema but min/max are BELUM DIKETAHUI in active contract.
+- **Market source:** 30m, EUR/USD and direct XAU/USD absent; GOLD uses PAXG proxy; provider chain, 5s cache/60s stale and 5s/7s timeout documented. Koin outcome does not consume market feed.
+- **Auth:** production Owner and owner_guard are zero; Worker has no Owner/bootstrap secret names. PR #102 remains candidate only, CI #1328 365 pass / 3 TODO, no reviews, deploy skipped.
+- **Pause safety:** PR #103 exact head CI #1330 348/348, no TODO, deploy skipped; fix remains unmerged/unreviewed.
+- **Audit CI:** audit branch exact head CI #1335 347/347, no TODO, deploy skipped.
+- **Local QA/public:** local clone blocked by github.com DNS; web root open failed; no fresh screenshot or route smoke claimed. Existing public baseline remains partial.
+- **Files updated:** `docs/gate0/GATE0_BASELINE.md`, `DATABASE_LEDGER_MAP.md`, `OUTCOME_ADMIN_AUDIT.md`, `MARKET_REFERENCE_AUDIT.md`, `AUTH_ISOLATION_AUDIT.md`, `QA_RELEASE_BASELINE.md`, `GATE0_DECISION.md`, this ledger, and Run 233 evidence.
+- **Production boundary:** public/auth pages NO; Worker NO; D1 NO; balances/ledger/rounds/settlements/users/sessions/secrets NO; no migration, provisioning, export, restore or deployment. All D1 queries SELECT-only; rows_written=0; changed_db=false.
+- **Decision:** Gate 0 remains NO-GO.
+- **Next exact task:** QA-only migration 0029/0030 contract reconciliation, then Owner bootstrap release prerequisites and local-D1 trigger acceptance; continue public same-viewport baseline and rollback evidence.
