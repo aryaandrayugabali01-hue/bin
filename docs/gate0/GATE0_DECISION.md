@@ -5993,3 +5993,9 @@ Critical items still unknown or failing: Owner bootstrap/guard readiness; indepe
 
 Next exact task: `G0-RUN250-OWNER-REVIEW-AND-OUTCOME-QA` — obtain an authorized independent security review; continue isolated QA of batch/payout compatibility and migration authority; verify restore/rollback without production mutation. Do not declare GO while any critical item remains unknown.
 
+### Run 249 public baseline refinement
+
+- Root homepage screenshot now captured and hash-verified at 390×844. The image confirms the frozen public homepage still contains legacy asset-wallet and Long/Short trading messaging.
+- Public/auth pages remain unchanged. The Member UI must be shown to be separately routed and isolated from these public components.
+- This closes only the root screenshot evidence; HTTP status for every public route and full smoke coverage remain open. Overall Gate 0 remains NO-GO.
+
