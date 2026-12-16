@@ -1079,3 +1079,12 @@ The Actions #1413 validate log confirms the test suite's three explicit TODOs co
 - Critical payout mismatch: current source and production trigger use 85–95% profit / 1.85x–1.95x total, while active ZIP requires 89–95% profit / 1.89x–1.95x total. Stake bounds 100–100,000 Koin are present in source/trigger but not established by the active ZIP.
 - Production control row is unpaused; policy versions/audit and Koin operational data remain empty. SELECT-only; rows_written=0; changed_db=false.
 - Decision remains NO-GO. Evidence: [Run 256](evidence/run256-admin-winrate-scope-pause-snapshot-audit-20261217-0439wib.md).
+
+
+## Run 257 — Round lifecycle, recovery and settlement evidence (2026-12-17T04:42:04+07:00)
+
+- Current `settleDueRounds()` selects due RUNNING records and conditionally updates only while still RUNNING. Production settlement trigger requires RUNNING→SETTLED, due timestamp, reserved balance, and outcome equal to the immutable server-planned outcome.
+- Production settlement trigger atomically moves reserved balance, credits payout only on MENANG, and writes one ledger event; KALAH consumes stake without refund. Ledger UPDATE/DELETE are blocked. Production round/ledger/account rows are empty, so only source/schema/synthetic acceptance is evidenced.
+- Cron is configured every minute; scheduled handler and Member account/round/ledger GETs retry due RUNNING rows. Temporary update failure leaves RUNNING for retry; existing tests cover concurrent settlement and retry after D1 failure.
+- Terminal state is SETTLED with MENANG/KALAH only; technical failure leaves RUNNING. No refund-on-error path was found.
+- Critical release blocker: production D1 has only migrations through 0028; current main includes unapplied 0029/0030. The production round symbol CHECK rejects all four current API-supported symbols. Local in-memory SQLite reproduction confirmed the constraint failure. Evidence: [Run 257](evidence/run257-round-lifecycle-recovery-and-production-schema-drift-20261217-044204wib.md).
