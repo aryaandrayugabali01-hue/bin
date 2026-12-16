@@ -5654,7 +5654,7 @@ Evidence: [Run 234](evidence/run234-live-worker-d1-contract-ci-20261216-0928wib.
 | Outcome / Admin | Main and live trigger still PROBABILITY-only and 85–95% / 1.85x–1.95x; active ZIP requires BATCH_QUOTA and 89–95% / 1.89x–1.95x | NO-GO |
 | Migration | 0029 default 50% remains unsupported by active ZIP; 0030 adds canonical symbols but does not fix BATCH_QUOTA or payout bounds | NO-GO |
 | Auth / ownership | Owner/owner_guard production rows 0; PR #102 review and bootstrap readiness unresolved | NO-GO |
-| Public baseline | Root URL inaccessible to web retrieval this run; no new HTTP status or screenshot claimed; existing same-viewport comparison partial | PARTIAL |
+| Public baseline | Run229 40-route/22-asset smoke; Run235 fresh Home 390x844 Browser Rendering screenshot SHA `0336e82fecd60ea7d3bb1c52ee91ee6cf62ec5b03e408c13251b260e78078214`; same-dimension pixel diff and route-wide fresh status reconciliation pending | PARTIAL |
 | QA / release | PR #103 exact-head CI #1348 PASS; production deploy skipped; restore/rollback rehearsal incomplete | PARTIAL |
 
 **GATE0_DECISION: NO-GO.** The race-condition candidate is now regression-tested on isolated SQLite/D1-compatible schema, but it is not merged or deployed. No functional phase, production migration, provisioning, balance/ledger mutation, round settlement, user mutation or Worker deployment is authorized.
