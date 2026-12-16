@@ -4958,3 +4958,19 @@ A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no
 - Consolidated evidence file now names the remaining public blocker precisely: current full 40-route/22-asset refresh and Admin/Owner visual comparison, not absence of all public status/screenshot evidence.
 - Evidence file commit: `f10546ac34138ed654363153a55c3f856640247f`.
 
+
+
+## Run 250 — G0-RUN250-OWNER-REVIEW-AND-OUTCOME-QA (2026-12-17T00:36:29+07:00)
+
+- Authority: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; CRC PASS; manifest 64/64 PASS.
+- Repo main: `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; audit branch: `audit/gate0-v11`; Worker v89 / `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100%; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding DB.
+- Inspected active Worker source map and compared deployed source to current main: index.js exact match; koin-engine.js differs in the symbol list only. Deployed engine remains legacy-symbol / Probability-only / 85–95% payout.
+- Production D1 SELECT: 28 migrations through 0028; Owner guard 0; 1 Admin / 3 Member / 0 Owner; Koin accounts, ledger, rounds, policy versions, batches, policy audit, admin operations all 0; policy control singleton 1; legacy wallets 18. Trigger DDL confirms BATCH_QUOTA rejected and 85–95 payout accepted. Canonical symbol migration 0030 not applied.
+- Secret names checked only: Admin/Google names present; OWNER_USERNAME, OWNER_PASSWORD, BINER_BOOTSTRAP_KEY absent. Secret values not read.
+- PR #102 remains OPEN/unmerged, 0 reviews, 0 review threads. Actions #1413 run 49834605631 SUCCESS: validate PASS, deploy SKIPPED, 377 pass / 0 fail / 3 TODO. Main CI #1292 for e624766... passed validation and skipped deploy; restore workflow_dispatch has no run.
+- Synthetic in-memory SQLite reproduction: BATCH_QUOTA policy rejected (KOIN_GLOBAL_POLICY_WINRATE_ONLY); BATCH_QUOTA round rejected (KOIN_ROUND_DISTRIBUTION_MODE_INVALID); PROBABILITY control accepted; payout 85/88/89/95 accepted and 96 rejected; canonical four symbols rejected by production CHECK while XAUUSD.vxc accepted.
+- Evidence file: `docs/gate0/evidence/run250-production-worker-schema-and-outcome-repro-20261217-0036wib.md`.
+- Files updated on audit branch (commit SHAs recorded below after each write): GATE0_BASELINE.md, DATABASE_LEDGER_MAP.md, OUTCOME_ADMIN_AUDIT.md, MARKET_REFERENCE_AUDIT.md, QA_RELEASE_BASELINE.md, GATE0_DECISION.md, PROGRESS_LEDGER.md.
+- Tests: ZIP SHA/CRC/manifest PASS; production D1 SELECT-only PASS; synthetic trigger/schema reproductions PASS; exact-head CI #1413 PASS with 3 TODO. No local project checkout/build was run in this environment.
+- Gate 0 remains NO-GO. No public/auth source, production Worker, D1, balances, ledger, rounds, settlements, users, sessions, or secret values changed. D1 rows_written=0; changed_db=false.
+- Next exact task: `G0-RUN251-MARKET-PROVIDER-AND-PUBLIC-BASELINE-RECHECK`; retain Owner independent review and restore/rollback as open blockers.
