@@ -2024,3 +2024,13 @@ Fast captures of Home/Admin/Owner before client rendering completed are supersed
 - No public/auth page, route or source changed.
 
 Evidence: `evidence/run252-public-route-asset-restore-acceptance-20261217-0227wib.md`.
+
+
+## Run 258 — public baseline recheck (2026-12-17T04:42:04+07:00)
+
+- Current source baseline: main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`, Worker `biner` v89 / deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic, domain `https://biner.my.id`.
+- Re-read current-main `src/index.js` blob `10ba2752bc426e1678fba64361c849df13e9471e`; page route/source ownership and public GET APIs are recorded in [Run 258](evidence/run258-public-baseline-recheck-20261217-044204wib.md).
+- Existing Run 252 42-URL smoke remains the latest full route/asset run: 40×200, sitemap 404, retired invalid MOU 410; 22/22 static assets 200. Run 249 remains the latest persisted 390×844 root screenshot SHA-256 `652a45570a5b4c2c1adb026d2bced5777ea55a09cdbe41a7d98a4027882a1c74`; Run 238 remains the latest numeric same-dimension Home comparison.
+- Fresh web opens for root/privacy/terms/manifest/favicon/Admin login/Owner login/invalid MOU were all inaccessible through the web tool. Site search returned no results. Container curl failed DNS resolution before HTTP. These are inspection-environment limitations, not origin health evidence.
+- Browser Rendering screenshot retry window from Run 252 (Retry-After 16,292s) had not elapsed; no new screenshot request or fabricated hash was made.
+- Public baseline remains PARTIAL. No public/auth route or source changed. Evidence: [Run 258](evidence/run258-public-baseline-recheck-20261217-044204wib.md).
