@@ -5897,3 +5897,17 @@ The audit branch is now at `33e1b28329b2c1140bcaf497d3dc7a03787347e9` (111 ahead
 | Active-ZIP outcome contract | Current source/0028 still retire BATCH_QUOTA and enforce 85–95% profit; active ZIP requires BATCH_QUOTA and 0.89–0.95 | NO-GO |
 
 **OVERALL: GATE 0 NO-GO.** The Owner session revocation candidate passes isolated QA, but it is not deployed, Owner credentials and guard identity are absent, independent review is outstanding, and active-ZIP outcome/schema gaps remain. No production provisioning, migration, ledger/round mutation or Worker deployment is authorized. Evidence: [Run 245](evidence/run245-owner-session-revocation-qa-20261216-2043wib.md).
+
+## Run 246 — Owner secret deploy guard decision (2026-12-16T20:51:04+07:00)
+
+| Area | Fresh evidence | Decision |
+|---|---|---|
+| Candidate required-secret guard | PR #102 adds `secrets.required` for Owner username/password and bootstrap key; exact-head Actions #1400 SUCCESS | PASS in isolated QA; PARTIAL for production |
+| Candidate validation | 30 local migrations PASS; `npm run check` PASS; `npm test` 369 pass / 0 fail / 3 TODO; deploy skipped | PASS for candidate validation |
+| Secret provider workflow | Cloudflare versioned secret bulk stages a new version; normal `wrangler secret put` deploys immediately; required-secret validation blocks upload/deploy if missing | Platform capability PASS; project runbook not approved |
+| Production Owner readiness | Owner=0, owner_guard=0, active Owner sessions=0; Owner/bootstrap bindings absent | NO-GO |
+| Credential issuance/reset | Operator identity, secret custody, bootstrap key distribution, reset authority and rollback sequence not documented | BELUM DIKETAHUI / NO-GO |
+| Candidate PR review/release | PR #102 OPEN/unmerged, 65 ahead/0 behind, 0 reviews, 0 requested reviewers; not deployed | NO-GO |
+| Active-ZIP outcome and DB compatibility | BATCH_QUOTA and 0.89–0.95 payout remain unimplemented in main/production 0028 | NO-GO |
+
+**OVERALL: GATE 0 NO-GO.** The candidate secret guard and session revocation code pass isolated QA, but neither is deployed; production Owner credentials/guard remain absent, the project-approved issuance/reset runbook is unknown, and active-ZIP outcome/schema gaps remain. No production deployment, migration, provisioning, or ledger/round mutation is authorized. Evidence: [Run 246](evidence/run246-owner-secret-workflow-audit-20261216-2049wib.md).
