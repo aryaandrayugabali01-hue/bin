@@ -1919,3 +1919,19 @@ Fast captures of Home/Admin/Owner before client rendering completed are supersed
 - JPEG quality 60, viewport-only capture: `evidence/public/run235-home-390x844-20261216-1042wib.jpg.base64`; decoded bytes 41058; SHA-256 `0336e82fecd60ea7d3bb1c52ee91ee6cf62ec5b03e408c13251b260e78078214`.
 - Adjacent JSON metadata records the viewport and hash. Baseline reference is Run 229 SHA-256 `cfb59316b58f9fa59bb117a1633f83a1cff423747431990b820763c9cb6fa416`.
 - Pixel-diff comparison has not yet been run; public baseline remains PARTIAL. No public route or page was modified.
+
+
+## Run 238 — verified full-page public Home comparison (2026-12-16T13:41:12+07:00)
+
+- Historical reference located on `qa/gate0-local-d1-migration-check`: `baseline/public/home-390.jpeg`. Its README identifies it as a real production capture from 11 December 2026 and instructs that it remain the visual reference.
+- Reference: 390×844 CSS viewport, full-page 390×1675, JPEG quality 60, 88,612 bytes; Git blob `9fe28addc6b615b345f66fbd78b85b8334cfbb10`; SHA-256 `5517c6757bcfd3b967cf3ac02ef580ff6d0aadb5198252dba5d8420506c704b7`.
+- Current capture: `evidence/public/run238-home-v89-390x844-fullpage-20261216-1342wib.jpeg.base64` with adjacent JSON metadata; same 390×844 viewport and 390×1675 full-page dimensions, JPEG quality 60, 88,763 bytes; Git blob `aa34c07d32a051dbd64467cbaa7881c514489029`; SHA-256 `18e6620bae0f16fb913447c7cc08baf5d0d0b1821ffe9b3936dfee7577ace650`. The complete base64 file was re-read at 118,352 characters and contains no truncation marker.
+- Actual browser build is **BELUM DIKETAHUI**. The screenshot action used a Chrome 159 user-agent override; that string is not proof of the underlying Browser Rendering engine version. The historical baseline engine build is also **BELUM DIKETAHUI**.
+- Pixel method: decode both JPEGs at identical dimensions; mark a pixel changed when any RGB channel differs by more than 24; calculate changed-pixel ratio, normalized RGB MAE and PSNR; inspect the changed-pixel bounding box; then mask only the moving awards ticker text band.
+- Raw result: 6,001 changed pixels / 653,250 (0.9186%), normalized RGB MAE 0.002936, PSNR 30.029 dB. All thresholded differences are within x=8..384, y=368..407.
+- Dynamic mask: x=0..389, y=366..409 (exclusive bounds x=390, y=410), awards ticker text only. After masking: 0 changed pixels, 0.0000% changed-pixel ratio, normalized RGB MAE 0.000029, PSNR 61.664 dB. No other page region was masked.
+- **Root Home 390×844 static visual parity: PASS** after the documented ticker mask. Overall public baseline remains PARTIAL for other viewport sizes, legal pages, same-run full route/asset smoke and authenticated Admin/Owner captures.
+- The screenshot endpoint does not expose origin HTTP status. Latest full route smoke remains Run 229 (38×200, 1×404 `/sitemap.xml`, 1×410 retired invalid MOU; 22 static assets 200).
+- Correction: Run 229 and Run 235 screenshot base64 artifacts contain `---TRUNCATED---` markers in their raw GitHub content and cannot be independently decoded/rehashed. Their old metadata hashes are not accepted as screenshot proof; use the complete Run 238 artifact.
+- Evidence: [Run 238 public pixel diff and Koin trigger report](evidence/run238-public-pixel-diff-production-koin-trigger-20261216-1341wib.md).
+
