@@ -823,6 +823,9 @@ if (path === '/api/auth/logout' && method === 'POST') {
     if (ownerUsernameConfigured !== ownerPasswordConfigured) {
       return fail('Konfigurasi kredensial Owner tidak lengkap. OWNER_USERNAME dan OWNER_PASSWORD harus diisi bersama.', 503, 'OWNER_CREDENTIAL_CONFIGURATION_INVALID');
     }
+    if (!ownerUsernameConfigured) {
+      return fail('Kredensial login Owner wajib dikonfigurasi sebelum bootstrap agar sesi dapat dipulihkan.', 503, 'OWNER_CREDENTIAL_CONFIGURATION_REQUIRED');
+    }
     if (!['user', 'owner'].includes(user.role)) {
       return fail('Hanya akun Member yang dapat menginisialisasi Owner.', 403, 'OWNER_BOOTSTRAP_ROLE_FORBIDDEN');
     }
