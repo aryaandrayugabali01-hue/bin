@@ -5053,3 +5053,12 @@ A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no
 - Tests: package SHA/CRC/manifest PASS; D1 SELECT-only PASS (rows_written=0, changed_db=false); PR #102 exact-head CI pending; no local checkout available to run npm commands directly.
 - Production boundary: public/auth pages NO CHANGE; Worker NO CHANGE; D1 NO CHANGE; balances/ledger/rounds/settlements/users/sessions NO CHANGE; no production export/restore, migration, provisioning, secret read or deployment.
 - Gate 0 remains NO-GO. Next exact task: `G0-RUN264-PR102-CI-1474-STALE-OWNER-COOKIE-REGRESSION-CLOSEOUT` — poll exact-head CI, fix any failing tests on PR #102, then continue independent security review; keep merge/deploy blocked pending human review and Owner secret custody.
+
+
+### Run 263 exact-head correction (2026-12-17T06:33:03+07:00)
+
+- Static review of the new source-contract test found its regex had double-escaped whitespace tokens. Corrected the assertion to match JavaScript whitespace syntax; runtime source and integration scenario were unchanged.
+- Test correction commit: `fd79c62cc097df8d47b1ba23a918e6bfe2f689cf`.
+- PR #102 exact current head: `fd79c62cc097df8d47b1ba23a918e6bfe2f689cf`.
+- Exact-head Actions #1480 / run `49932624587`: QUEUED at 2026-12-17T06:33:03+07:00. No pass is claimed. Prior run #1474 belongs to superseded head `93e8ed04ccf2cfcbd720ef374a43a4676cf70e01` and remains in progress.
+- The integration test's initial Owner bootstrap now sends both a valid Member session cookie and a stale Owner cookie; the valid Member session must still bootstrap the singleton Owner. The same test file already exercises Owner credential rotation, recovery and session revocation on isolated Wrangler local D1.
