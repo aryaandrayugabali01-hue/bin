@@ -2592,3 +2592,12 @@ Production D1 aggregate remains Owner 0 / owner_guard 0. Current main still rout
 - No production secret, user, session, Worker, D1, balance, ledger or round was changed.
 
 The credential prerequisite is an implementation-safety condition derived from the current Owner login path; it is not claimed as a separately specified product rule in the active ZIP.
+
+## Run 237 — Owner recovery guard exact-head closeout
+
+- PR #102 exact head 850abb250ff2027d7bb5ce96ddd76778e28143a0 is OPEN and unmerged. Actions #1365 / run 49719464329 completed SUCCESS: full local D1 migration history, source packing, npm run check and npm test passed; 367 passed, 0 failed, 3 TODO; production deploy SKIPPED.
+- Candidate source blob 43afcac0194c684eea5c6c0cf696eb22aec265c8: currentUser requires the singleton owner_guard row to point to the Owner and exactly one Owner identity to exist (lines 82–99); unsafe mutations reject mismatched Origin/Fetch Metadata and missing cookie context (lines 589–600); bootstrap requires both Owner login credentials and a valid 256-bit key (lines 823–846), then batches guard claim, role promotion, Owner session, mandatory audit and Member-session revocation (lines 874–905).
+- Isolated Wrangler/local-D1 regression covers missing Owner credentials, atomic rollback on audit failure, concurrent four-Member bootstrap (exactly one Owner), Member A/B profile/notification/Koin account/round/ledger isolation, and foreign round/notification IDs. Exact-head CI passes.
+- Review API and review-thread API return empty arrays; requested reviewers are absent. This static inspection is not an independent human security approval. PR remains unmerged/undeployed.
+- Production Worker v89 remains unchanged. Current Worker settings contain no Owner/bootstrap secret binding names; values were not read. Production Owner and owner_guard counts remain 0. No production role/session/secret changes.
+- D1 checks were SELECT-only; rows_written=0; changed_db=false. Evidence: [Run 237](evidence/run237-production-koin-trigger-owner-ci-20261216-1223wib.md).
