@@ -64,3 +64,12 @@ Cloudflare's official D1 Time Travel documentation, updated 8 Dec 2026, states t
 **Gate 0: NO-GO.** The stale-cookie issue has a candidate fix and regression test, but exact-head CI is pending and PR #102 has no independent review. Production Owner secret names are absent; Owner authority/custody is not assigned. Other critical blockers remain: public route/screenshot baseline is partial, production schema is behind the active package, BATCH_QUOTA and payout contract are unsupported in production, full account-isolation matrix and restore verification remain incomplete.
 
 Public pages, auth pages on current main, production Worker, production D1, balances, ledger, rounds, settlements, users, sessions and secret values were not changed. The auth fix exists only on PR #102's non-production branch.
+
+
+### Run 263 exact-head correction (2026-12-17T06:33:03+07:00)
+
+- Static review of the new source-contract test found its regex had double-escaped whitespace tokens. Corrected the assertion to match JavaScript whitespace syntax; runtime source and integration scenario were unchanged.
+- Test correction commit: `fd79c62cc097df8d47b1ba23a918e6bfe2f689cf`.
+- PR #102 exact current head: `fd79c62cc097df8d47b1ba23a918e6bfe2f689cf`.
+- Exact-head Actions #1480 / run `49932624587`: QUEUED at 2026-12-17T06:33:03+07:00. No pass is claimed. Prior run #1474 belongs to superseded head `93e8ed04ccf2cfcbd720ef374a43a4676cf70e01` and remains in progress.
+- The integration test's initial Owner bootstrap now sends both a valid Member session cookie and a stale Owner cookie; the valid Member session must still bootstrap the singleton Owner. The same test file already exercises Owner credential rotation, recovery and session revocation on isolated Wrangler local D1.
