@@ -78,3 +78,11 @@ The connected GitHub tools available in this execution expose workflow reads but
 Public/auth pages: unchanged. Production Worker/version/traffic: unchanged. Production D1 schema/data: unchanged. Balances, ledger, rounds, settlements, users, sessions and secrets: unchanged. No migration, provisioning, export, restore, deployment or production mutation occurred.
 
 **Next exact task:** `G0-RUN253-OWNER-BOOTSTRAP-CANDIDATE-SECURITY-REVIEW-AND-RESTORE-ACCESS`. Continue static security review and exact-head QA on PR #102 while keeping the restore workflow dispatch blocker explicit; do not treat AI/source review as an independent human approval.
+
+
+## 8. Supplemental recovery-reference check (2026-12-17T02:31:00.084+07:00)
+
+- Fresh D1 Time Travel bookmark GET: `0000037f-00000000-00005143-64a5a8ee6173256d56c4905bce00c8c5`.
+- Fresh Worker deployment-history GET: 90 deployments. Active v89 deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1` uses version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; immediately previous v88 deployment `5e62d3db-d3eb-477b-9684-8654e03190ad` uses version `e24e7101-f494-4947-844a-e8c5a5b2721d`.
+- Bookmark and previous Worker version are recovery references only. No D1 restore or Worker rollback was executed; recovery acceptance remains NOT VERIFIED.
+- No production D1 write, Worker deployment, traffic change or rollback action occurred.

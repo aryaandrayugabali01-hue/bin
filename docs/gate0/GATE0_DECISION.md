@@ -6089,3 +6089,10 @@ Public route/asset refresh is now current and passing for the 42-URL manifest. I
 **Production boundary:** public/auth pages, Worker/version/traffic, D1 schema/data, balances, ledger, rounds, settlements, users, sessions and secret values unchanged. No migration, provisioning, export, restore or deployment.
 
 **Next exact task:** `G0-RUN253-OWNER-BOOTSTRAP-CANDIDATE-SECURITY-REVIEW-AND-RESTORE-ACCESS`.
+
+
+### Run 252 supplemental recovery decision (2026-12-17T02:31:00.084+07:00)
+
+- D1 Time Travel bookmark is present and Worker v88 is retained as the previous deployment candidate.
+- This closes only the existence check for a recovery bookmark/version. It does **not** close restore/rollback acceptance; no restore or rollback rehearsal was executed.
+- Gate 0 remains NO-GO.

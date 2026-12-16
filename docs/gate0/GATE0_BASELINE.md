@@ -1839,3 +1839,10 @@ A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no
 - All production queries SELECT-only; `rows_written=0`; `changed_db=false`.
 
 Evidence: `evidence/run252-public-route-asset-restore-acceptance-20261217-0227wib.md` and `evidence/public/run252-public-route-asset-smoke-20261217.json`.
+
+
+### Run 252 supplemental — recovery reference snapshot (2026-12-17T02:31:00.084+07:00)
+
+- D1 Time Travel bookmark: `0000037f-00000000-00005143-64a5a8ee6173256d56c4905bce00c8c5` (read-only GET).
+- Worker deployment history reports 90 deployments. Active v89 deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; previous v88 deployment `5e62d3db-d3eb-477b-9684-8654e03190ad`.
+- Bookmark and previous version exist, but restore/rollback drills have not been run.

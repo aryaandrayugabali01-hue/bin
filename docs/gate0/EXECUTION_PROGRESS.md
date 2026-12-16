@@ -1083,3 +1083,12 @@ Fresh production SELECT confirmed .vxc-only symbols, BATCH_QUOTA rejection despi
 - **Next exact task:** `G0-RUN253-OWNER-BOOTSTRAP-CANDIDATE-SECURITY-REVIEW-AND-RESTORE-ACCESS`.
 
 Evidence: `docs/gate0/evidence/run252-public-route-asset-restore-acceptance-20261217-0227wib.md`.
+
+
+### Run 252 supplemental — D1 Time Travel bookmark and Worker rollback candidates (2026-12-17T02:31:00.084+07:00)
+
+- Fresh Cloudflare D1 Time Travel bookmark GET returned `0000037f-00000000-00005143-64a5a8ee6173256d56c4905bce00c8c5`. This confirms a bookmark is present; no restore was performed.
+- Fresh Worker deployment-history GET returned 90 deployments. Active deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1` routes 100% to v89 `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; the immediately previous deployment `5e62d3db-d3eb-477b-9684-8654e03190ad` routes 100% to v88 `e24e7101-f494-4947-844a-e8c5a5b2721d`. Previous version is a visible rollback candidate, not a rollback test.
+- Backup/bookmark presence and retained Worker versions improve recovery evidence, but D1 restore and Worker rollback acceptance remain NOT VERIFIED until an isolated restore and controlled rollback rehearsal succeed.
+- No restore endpoint, D1 write, Worker deployment, traffic change or rollback action was executed.
+- Read-only evidence added to Run 252 report; production state unchanged.

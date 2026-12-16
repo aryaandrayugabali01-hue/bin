@@ -3328,3 +3328,11 @@ These are explicit acceptance gaps, not passing implementation tests. Deploy job
 - Production Worker, D1, secrets, users and data were not changed.
 
 Evidence: `evidence/run252-public-route-asset-restore-acceptance-20261217-0227wib.md`.
+
+
+### Run 252 supplemental — recovery artifacts observed (2026-12-17T02:31:00.084+07:00)
+
+- D1 Time Travel bookmark GET returned `0000037f-00000000-00005143-64a5a8ee6173256d56c4905bce00c8c5`.
+- Worker deployment-history GET reports 90 deployments. Current v89 deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1` / 100%; immediately previous v88 deployment `5e62d3db-d3eb-477b-9684-8654e03190ad` / 100%.
+- These are available recovery references only. No D1 restore or Worker rollback was executed; recovery acceptance remains NOT VERIFIED.
+- No production state changed.

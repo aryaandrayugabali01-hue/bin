@@ -23,7 +23,22 @@
     "versionId": "dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b",
     "deploymentId": "f5623454-2c7c-451e-a0c2-fb59e28edff1",
     "trafficPercent": 100,
-    "domain": "https://biner.my.id"
+    "domain": "https://biner.my.id",
+    "deploymentHistory": {
+      "totalDeployments": 90,
+      "active": {
+        "deploymentId": "f5623454-2c7c-451e-a0c2-fb59e28edff1",
+        "version": 89,
+        "versionId": "dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b",
+        "trafficPercent": 100
+      },
+      "previous": {
+        "deploymentId": "5e62d3db-d3eb-477b-9684-8654e03190ad",
+        "version": 88,
+        "versionId": "e24e7101-f494-4947-844a-e8c5a5b2721d",
+        "trafficPercent": 100
+      }
+    }
   },
   "d1": {
     "name": "biner-db",
@@ -45,7 +60,8 @@
     "userNotifications": 0,
     "globalPauseFlag": 0,
     "rowsWritten": 0,
-    "changedDb": false
+    "changedDb": false,
+    "timeTravelBookmark": "0000037f-00000000-00005143-64a5a8ee6173256d56c4905bce00c8c5"
   },
   "browser": {
     "method": "Cloudflare Browser Rendering Playwright custom script; one browser page; GET-only page.goto; waitUntil=commit; no authentication or cookies",
@@ -326,7 +342,8 @@
     "trigger": "workflow_dispatch only",
     "status": "NOT_RUN",
     "reason": "Connected GitHub toolset exposes workflow GET/read operations but no workflow_dispatch action; no export or restore was started.",
-    "workflowPurpose": "Read-only production D1 export to ephemeral runner storage; restore into isolated local D1; apply current-main local migrations; verify clone; run source:pack, npm run check and npm test; delete SQL files."
+    "workflowPurpose": "Read-only production D1 export to ephemeral runner storage; restore into isolated local D1; apply current-main local migrations; verify clone; run source:pack, npm run check and npm test; delete SQL files.",
+    "rollbackAcceptance": "NOT_VERIFIED"
   },
   "ci": {
     "pr": 60,
@@ -357,5 +374,7 @@
     "Web search returned no indexed biner.my.id result and web.open reported URL inaccessible; these are probe limitations, not evidence of site downtime.",
     "Direct container curl could not resolve biner.my.id; no origin status was inferred from that DNS failure.",
     "The browser-rendered route smoke above is the fresh authoritative route/asset result for this run."
-  ]
+  ],
+  "capturedAtJakartaSupplement": "2026-12-17T02:31:00.084+07:00",
+  "capturedAtUtcSupplement": "2026-12-16T19:31:00.084Z"
 }
