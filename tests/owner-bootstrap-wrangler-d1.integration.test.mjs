@@ -1070,6 +1070,64 @@ test('Member registration atomically rate limits concurrent attempts by IP', {
 });
 
 
+test('Owner bootstrap refuses to promote a Member when Owner recovery credentials are absent', {
+  skip: !enabled,
+  timeout: 300000
+}, async () => {
+  const tempDir = await mkdtemp(join(tmpdir(), 'biner-owner-bootstrap-no-credentials-'));
+  const workspace = join(tempDir, 'workspace');
+  const persistDir = join(tempDir, 'd1-state');
+  const memberId = randomUUID();
+  const memberToken = 'qa-member-no-owner-credentials-' + randomUUID();
+  const memberTokenHash = createHash('sha256').update(memberToken).digest('base64');
+  const expires = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+  const bootstrapKey = makeBootstrapKey();
+  let worker;
+
+  try {
+    await prepareWorkspace(workspace);
+    await mkdir(persistDir, { recursive: true });
+    await writeFile(join(workspace, '.dev.vars'), 'BINER_BOOTSTRAP_KEY=' + bootstrapKey + '\\n');
+
+    runWrangler([
+      'd1', 'migrations', 'apply', 'biner-db', '--local', '--persist-to', persistDir
+    ], workspace);
+
+    await executeSqlFile(workspace, persistDir, 'seed-owner-no-credentials.sql', [
+      'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
+        [memberId,'qa-no-owner-credentials-' + memberId + '@example.test','QA Member','local-only-hash','user','ACTIVE'].map(sqlLiteral).join(',') + ');',
+      'INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (' +
+        [memberTokenHash,memberId,expires].map(sqlLiteral).join(',') + ');'
+    ].join('\\n'));
+
+    worker = await startWorker(workspace, persistDir);
+    const response = await api(worker.base, '/api/owner/bootstrap', {
+      method: 'POST',
+      origin: worker.base,
+      cookieName: 'biner_session',
+      token: memberToken,
+      body: { bootstrapKey },
+      ip: '203.0.113.126'
+    });
+
+    assert.equal(response.status, 503, 'Owner bootstrap must fail closed without recoverable Owner login credentials');
+    assert.equal((await response.json()).error.code, 'OWNER_CREDENTIAL_CONFIGURATION_REQUIRED');
+
+    const state = queryRows(workspace, persistDir,
+      'SELECT (SELECT COUNT(*) FROM users WHERE role=\\'owner\\') AS owners,' +
+      ' (SELECT COUNT(*) FROM owner_guard) AS guards,' +
+      ' (SELECT COUNT(*) FROM sessions WHERE token_hash=' + sqlLiteral(memberTokenHash) + ') AS member_sessions'
+    )[0];
+    assert.equal(Number(state.owners), 0, 'missing recovery credentials must not promote the Member');
+    assert.equal(Number(state.guards), 0, 'missing recovery credentials must not claim owner_guard');
+    assert.equal(Number(state.member_sessions), 1, 'the original Member session must remain valid');
+  } finally {
+    await stopWorker(worker?.child);
+    await rm(tempDir, { recursive: true, force: true });
+  }
+});
+
+
 
 test('Concurrent Member Owner bootstrap claims exactly one singleton and preserves losing sessions', {
   skip: !enabled,
