@@ -1164,3 +1164,14 @@ Evidence: [Run 254](evidence/run254-owner-identity-custody-and-restore-dispatch-
 - No source changes on main; no production resources or user data changed.
 - Evidence: [Run 255](evidence/run255-current-main-api-owner-scoping-resource-id-audit-20261217-0436wib.md).
 - Next exact task: `G0-RUN256-ADMIN-WINRATE-TARGET-SCOPE-PAUSE-AND-POLICY-SNAPSHOT-TRACE`.
+
+
+## Run 256 — Admin Winrate scope, pause and policy snapshot trace — 2026-12-17T04:39:25+07:00
+
+- Task ID: `G0-RUN256-ADMIN-WINRATE-TARGET-SCOPE-PAUSE-AND-POLICY-SNAPSHOT-TRACE`.
+- Inspected current-main `src/koin-engine.js` blob `a7f05d48dc95c113fa9651cf179af580cceb95d2`, production D1 control row and active ZIP policy sections.
+- Verified Global default, enabled/unexpired Per User override, disable/expiry fallback, Global pause precedence, version/effective-time/reason/actor audit batching, server-side probability outcome and immutable accepted-round snapshot checks.
+- Found critical contract mismatch: active ZIP requires BATCH_QUOTA and 0.89–0.95 win-profit / 1.89x–1.95x total; source and production triggers only allow PROBABILITY and 0.85–0.95 / 1.85x–1.95x. Batch API is GET-only; production operational Koin data remains empty. Stake bounds are unapproved/unspecified by active ZIP.
+- D1 SELECT-only: pause singleton exists and is unpaused; rows_written=0; changed_db=false.
+- Evidence: [Run 256](evidence/run256-admin-winrate-scope-pause-snapshot-audit-20261217-0439wib.md).
+- Next exact task: `G0-RUN257-ROUND-LIFECYCLE-RECOVERY-IDEMPOTENCY-SETTLEMENT-ATOMICITY-TRACE`.
