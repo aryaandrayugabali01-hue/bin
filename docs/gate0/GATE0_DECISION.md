@@ -5969,3 +5969,27 @@ Evidence: [Run 248](evidence/run248-owner-release-token-and-production-contract-
 | Remaining TODO | BATCH_QUOTA, payout 0.89–0.95 / 1.89x–1.95x, and stake-bound reconciliation | NO-GO |
 
 **GATE0_DECISION remains NO-GO.** Passing candidate CI does not establish production Owner readiness, independent review, active-ZIP outcome compatibility, public baseline, or restore/rollback acceptance.
+
+## Run 249 — superseding Gate 0 decision (2026-12-16T23:25:40+07:00)
+
+**OVERALL: NO-GO.** Fresh production reads and source comparison confirm critical implementation drift against the active ZIP.
+
+| Gate area | Fresh evidence | Decision |
+|---|---|---|
+| Package authority | Exact SHA, ZIP CRC and manifest 64/64 PASS | PASS |
+| Identity | main SHA, Worker v89/100%, domain, D1 binding/UUID verified | PASS |
+| Database/ledger | 28 migrations; Koin operational tables empty; active triggers reject Batch Quota and allow 85–95% payout | NO-GO |
+| Deployed source | Worker v89 Koin engine blob differs from current main; deployed engine still uses historical symbols and Probability-only logic | NO-GO |
+| Outcome/Admin | BATCH_QUOTA absent; payout 85–95% conflicts with ZIP 89–95%; initial 50% seed not specified by ZIP | NO-GO |
+| Market reference | EUR/USD missing; XAU/GOLD is PAXG proxy; visual-only binding not proven | NO-GO |
+| Auth/Owner | Owner=0, owner_guard=0, Owner secret names absent; PR #102 unmerged/unreviewed | NO-GO |
+| API ownership | Koin Member queries use session-derived user.id and owner filters; production Koin A/B test impossible while tables are empty | PARTIAL |
+| Public baseline | No new screenshot persisted; fresh route status/smoke not obtained | PARTIAL |
+| QA/release | CI #1413 PASS with 3 TODO; deploy SKIPPED; restore/rollback and independent review open | NO-GO |
+
+Critical items still unknown or failing: Owner bootstrap/guard readiness; independent security review; BATCH_QUOTA; 89–95% payout and 1.89x–1.95x total; initial Global policy value; approved stake min/max; canonical market provider mapping; public HTTP/screenshot evidence; production restore and Worker rollback acceptance.
+
+**Production boundary:** all D1 operations were SELECT-only (`rows_written=0`, `changed_db=false`). No public/auth page, Worker version/traffic, D1 schema/data, balance, ledger, round, settlement, user, session or secret changed.
+
+Next exact task: `G0-RUN250-OWNER-REVIEW-AND-OUTCOME-QA` — obtain an authorized independent security review; continue isolated QA of batch/payout compatibility and migration authority; verify restore/rollback without production mutation. Do not declare GO while any critical item remains unknown.
+
