@@ -2685,3 +2685,11 @@ PR #103 adds a same-statement GLOBAL pause predicate to round creation and passe
 - `GET /api/market?symbol=...` and `?rates=...` are intercepted by `isLegacyFinancialApiRoute` and return 410. Legacy chart UI still calls the symbol query path; `getLiveTradeMarketData()` is not connected to the current route.
 - Koin Member Home/Arena have no market fetch; they render placeholders for BTC/USDT, ETH/USDT, XAU/USD and EUR/USD. No authenticated Koin Market Reference endpoint exists.
 - Evidence: [Run 259](evidence/run259-market-reference-provider-freshness-audit-20261217-044524wib.md).
+
+
+## Run 261 — Admin Winrate UI/API mapping (2026-12-17T04:49:12+07:00)
+
+- Admin UI reads `/api/admin/users`, `/api/admin/audit`, `/api/admin/koin/overview`, `/api/admin/koin/policies`.
+- Global and Per User slider forms call the respective Koin policy write endpoints; Per User selector is built from active verified Members. The UI sends hardcoded hidden reason strings, not an Admin-entered reason.
+- Backend pause endpoint exists but the Admin UI has no pause control. No UI path selects BATCH_QUOTA, schedules effective_at, expires/disables a Per User override, or displays full Koin policy audit actor/effective-time details.
+- Evidence: [Run 261](evidence/run261-admin-winrate-ui-and-test-acceptance-audit-20261217-044912wib.md).
