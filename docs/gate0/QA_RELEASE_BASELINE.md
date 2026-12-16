@@ -3306,3 +3306,13 @@ The validate job `153551683278` for Actions #1413 explicitly ran `wrangler d1 mi
 3. Test 116: reconcile current 100–100,000 Koin hard bounds with the active ZIP stake presets/contract.
 
 These are explicit acceptance gaps, not passing implementation tests. Deploy job remains SKIPPED.
+
+
+## Run 251 — restore workflow and exact-head CI recheck (2026-12-17T01:38:14+07:00)
+
+- Existing `.github/workflows/biner-gate0-production-restore.yml` is `workflow_dispatch` only. It exports production D1 read-only to ephemeral runner storage, restores into isolated local D1, applies current-main migrations locally, verifies the clone, and runs source packing, `npm run check`, and `npm test`.
+- Workflow was inspected but not dispatched: the connected GitHub action set has no workflow-dispatch operation. No production export, restore, D1 write, or Worker rollback rehearsal occurred.
+- PR #102 current head `ee168075587340bc12177e4d2d1bf82cc1a986b1`: Actions #1413 validation PASS; production deploy SKIPPED. Review API returned zero reviews/comments and no requested reviewer.
+- Branch-protection API returned 403 `Resource not accessible by integration`; protection state remains BELUM DIKETAHUI.
+- Gate 0 remains NO-GO until a successful isolated restore/rollback rehearsal and independent Owner/security review are evidenced.
+- Evidence: [run251-current-worker-d1-public-probe-20261217-0138wib.md](evidence/run251-current-worker-d1-public-probe-20261217-0138wib.md).
