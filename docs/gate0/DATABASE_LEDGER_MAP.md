@@ -1661,3 +1661,12 @@ A fresh SELECT from production `sqlite_master` confirms `koin_rounds.symbol` is 
 - The read was one SELECT using the existing D1 API. Metadata: `rows_written=0`, `changes=0`, `changed_db=false`. No migration, DDL, DML, provisioning, export, or restore was run.
 - The 0029/0030 migrations remain unapplied in production. Existing 0028 constraints remain incompatible with the active ZIP's BATCH_QUOTA and 0.89–0.95 profit contract; see Run 241 for the source/trigger trace.
 - Evidence: [Run 245](evidence/run245-owner-session-revocation-qa-20261216-2043wib.md).
+
+## Run 248 — live production D1 schema and row-count refresh (2026-12-16T22:36:10+07:00)
+
+- Production DB biner-db / UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485 has 28 applied migrations through 0028_winrate_multiplier_contract.sql and 26 tables.
+- Read-only counts: users 4 (1 active Admin, 3 active Members), Owner 0, owner_guard 0; Koin accounts 0, Koin ledger 0, Koin rounds 0, policy versions 0, policy audit 0, policy batches 0.
+- Legacy tables remain present: wallets 18 rows; legacy ledger, deposit_requests, exchange_trades, withdrawal_requests each 0 rows.
+- Trigger inspection: koin_round_probability_only rejects BATCH_QUOTA and any batch ID/position. koin_round_validate_stake_bounds enforces 100.00–100,000.00 Koin. The active ZIP specifies 250/500/1,000/2,500 presets but no explicit minimum/maximum, so product limits remain BELUM DIKETAHUI.
+- Settlement trigger currently accepts win_profit_percent 85–95 and total_multiplier_bp 18500–19500, not the active ZIP's 89–95% and 1.89x–1.95x.
+- All D1 queries were SELECT-only: rows_written=0, changed_db=false. No schema/data changes.
