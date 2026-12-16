@@ -1,0 +1,63 @@
+# Run 235 — GLOBAL pause race: SQLite D1 integration regression
+
+**Timestamp:** 2026-12-16T10:28:00+07:00 (Asia/Jakarta)  
+**Authoritative package:** `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`  
+**SHA-256:** `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`  
+**Package integrity:** ZIP SHA matches; `unzip -t` PASS; MANIFEST.json entries 64/64 verified by byte count and SHA-256.  
+**Repository:** `aryaandrayugabali01-hue/bin`; main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; audit branch at run start `7896ca8e097566c5eda74d848161a102ba2cbca4`.  
+**Mode:** production read-only plus isolated non-production candidate CI.
+
+## Active-package requirements verified
+
+The root README and `00_PANDUAN/04_SPESIFIKASI_ADMIN_WINRATE_FINAL.md` require:
+- GLOBAL pause to block every new round, including users with a PER_USER override.
+- Both PROBABILITY and BATCH_QUOTA distribution modes, with Global and each Per User batch isolated.
+- Winning profit factor 0.89–0.95 inclusive, in 0.01 increments; total return includes stake.
+- Server-side immutable policy snapshot and only MENANG/KALAH terminal outcomes.
+
+## Current production evidence — SELECT only
+
+Cloudflare control-plane confirms Worker `biner` version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`.
+
+Read-only D1 inspection of `biner-db` (`25ca82bc-ff0a-48ef-8a53-71cfa9832485`):
+- Applied migration head: `0028_winrate_multiplier_contract.sql`; 28 migrations applied.
+- Users: 1 ACTIVE admin and 3 ACTIVE users; Owner count 0; `owner_guard` count 0.
+- `koin_accounts`, `koin_ledger`, `koin_admin_operations`, `koin_policy_versions`, `koin_policy_audit`, `koin_policy_batches`, and `koin_rounds`: all 0 rows.
+- `koin_policy_control`: one row, unpaused.
+- Legacy `wallets`: 18 rows.
+- Live `sqlite_master` confirms the active round trigger rejects BATCH_QUOTA and enforces 85–95% / 1.85x–1.95x; production symbol CHECK remains legacy .vxc-only.
+- Every production SQL statement was SELECT-only; `rows_written=0`; `changed_db=false`.
+
+## Code-level race reproduction and candidate fix
+
+On current main, `src/koin-engine.js` resolves GLOBAL pause before reading the account and later performs an unconditional `INSERT INTO koin_rounds ... VALUES`. The live reservation trigger does not check `koin_policy_control`. A GLOBAL pause committed after `resolvePolicy()` but before the insert can therefore be bypassed by a request that already resolved a PER_USER override.
+
+Existing candidate PR #103 changes round admission to a single conditional `INSERT ... SELECT` requiring the singleton pause-control row to exist and have `is_paused=0`. If the conditional insert creates no row, the handler re-reads control and returns `KOIN_POLICY_PAUSED`; missing control fails closed.
+
+This run extended the candidate's existing D1 integration suite:
+- Candidate branch: `fix/koin-global-pause-atomicity`.
+- Commit: `15400886ce14569811c31be8c398e7023e9f21c5`.
+- File: `tests/koin-engine-d1.integration.test.mjs`.
+- The test activates a PER_USER override, resumes Global, injects a GLOBAL pause immediately before the real SQLite statement, and calls the actual `handleKoinRequest()` path.
+- Acceptance assertions: HTTP 503 / `KOIN_POLICY_PAUSED`; no round inserted; available/reserved Koin unchanged; no additional ledger event.
+- The test uses Node's SQLite engine with the repository's migration SQL in an isolated in-memory database. It is not a production D1 transaction.
+
+## Exact-head CI
+
+- GitHub Actions **Biner CI #1348**, run ID `49710076567`.
+- Exact tested head: `15400886ce14569811c31be8c398e7023e9f21c5`.
+- `npm run source:pack`: PASS.
+- Full migration history applied to ephemeral Wrangler local D1: PASS.
+- `npm run check`: PASS.
+- `npm test`: **348 passed, 0 failed, 0 skipped, 0 TODO**.
+- The Koin SQLite D1 integration subtest passed.
+- Production deploy job: SKIPPED.
+- Run: https://github.com/aryaandrayugabali01-hue/bin/actions/runs/49710076567
+
+PR #103 remains OPEN/DRAFT and unmerged. The safety fix is not deployed and does not resolve BATCH_QUOTA, payout-range, symbol migration, Owner bootstrap, public baseline, or rollback blockers.
+
+## Production boundary
+
+Public/auth pages: unchanged. Main source: unchanged. Production Worker: unchanged. Production D1 schema/data: unchanged. Balances, ledger, rounds, settlements, users, sessions and secrets: unchanged. No migration, provisioning, export, restore, or deployment was performed.
+
+**Gate 0 decision: NO-GO.** This run closes the race-regression candidate test gap only.
