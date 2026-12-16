@@ -2685,3 +2685,11 @@ The credential prerequisite is an implementation-safety condition derived from t
 - Credential custodian, issuance authority, reset authority, recovery contact, distribution method and approved rotation runbook: **BELUM DIKETAHUI** from the active ZIP and repository.
 - No production credentials, sessions or user rows changed. Gate 0 remains NO-GO.
 - Evidence: [Run 247](evidence/run247-owner-secret-rotation-review-20261216-2136wib.md).
+
+## Run 248 — Owner singleton and credential readiness refresh (2026-12-16T22:36:10+07:00)
+
+- Current main f7a23ff8dc5549f6980c213ff5fb69225a1ca797: currentUser() still accepts any active Owner session without checking owner_guard; /api/owner/bootstrap inserts owner_guard, promotes role and writes audit as separate operations.
+- Candidate PR #102 head ee168075587340bc12177e4d2d1bf82cc1a986b1 contains owner_guard enforcement, atomic bootstrap/session/audit changes, and Owner-wide session revocation. It remains OPEN/unmerged with zero review submissions and no requested reviewers; exact-head CI #1413 was still running.
+- Production Owner count 0 and owner_guard count 0. Active user roles: 1 Admin and 3 Members; all 3 Members are unverified.
+- Production Worker secret names include ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET only. OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent; values were not read.
+- The project-approved Owner credential issuance, bootstrap-key custody/distribution, reset authority and recovery runbook remain BELUM DIKETAHUI. No production secrets, users, sessions or roles were changed.
