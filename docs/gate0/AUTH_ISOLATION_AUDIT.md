@@ -2724,3 +2724,13 @@ The credential prerequisite is an implementation-safety condition derived from t
 - D1 SELECT-only aggregate: 24 tables, 28 migrations, Owner=0, guard=0, sessions=3, Koin accounts/policy versions/rounds=0. rows_written=0; changed_db=false.
 - Gate 0 remains NO-GO pending Owner identity/custody definition, Owner secret provisioning, independent human review, and all other critical gates.
 - Evidence: [Run 253](evidence/run253-owner-bootstrap-security-review-restore-access-20261217-0327wib.md).
+
+
+## Run 254 — Owner identity, secret custody and production recheck (2026-12-17T04:30:10+07:00)
+
+- Reopened the exact active ZIP; SHA-256 matches, archive integrity PASS, manifest 64/64 PASS. Active WBS lines 74–82 and Gate 0 checklist lines 136–145 require credential issuance/reset and account-provisioning audit, but the active package does not name a designated Owner, secret custodian, bootstrap-key custodian, reset authority, or distribution process. Those identities remain **BELUM DIKETAHUI**.
+- Fresh production Worker v89 / 100% GET inventory: secret names are only ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent; no secret values were read.
+- Fresh production D1 SELECT-only: Owner=0, owner_guard=0, sessions=3, auth_attempts=0, audit_logs=10; 28 migrations through 0028; Koin accounts/ledger/policy/batches/rounds/policy-audit all 0. The actual sqlite_master inventory is 24 application tables plus internal _cf_KV; D1 metadata num_tables=0 conflicts with that SQL inventory. rows_written=0; changed_db=false.
+- PR #102 remains open/unmerged at ee168075587340bc12177e4d2d1bf82cc1a986b1, with zero submitted reviews, inline threads, and requested reviewers. Candidate exact-head CI #1413 is 377 pass / 0 fail / 3 TODO; deploy skipped. Static review confirms the bootstrap-key format heuristic cannot prove entropy, and configured OWNER_USERNAME is not bound to the authenticated Member being promoted. No identity was inferred from QA fixtures.
+- Owner readiness remains NO-GO pending a designated identity/custodian procedure, secure CSPRNG provisioning/reset process, production secret readiness, and independent human review.
+- Evidence: [Run 254](evidence/run254-owner-identity-custody-and-restore-dispatch-20261217-0430wib.md).
