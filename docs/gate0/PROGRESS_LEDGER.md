@@ -4661,7 +4661,7 @@ This section supersedes earlier in-run pending/429 statuses above.
 
 - Timestamp: 2026-12-16T15:29:40+07:00 (Asia/Jakarta).
 - Authority: exact BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip; source filename BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip; SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; ZIP CRC PASS; MANIFEST 64/64 verified.
-- Repository: main f7a23ff8dc5549f6980c213ff5fb69225a1ca797; existing audit branch audit/gate0-v11, 94 ahead / 0 behind main before this run; PR #60 remains OPEN/DRAFT.
+- Repository: main f7a23ff8dc5549f6980c213ff5fb69225a1ca797; existing audit branch audit/gate0-v11, 94 ahead / 0 behind main before this run. Search for a PR whose head is audit/gate0-v11 returned no result; PR #60 is unrelated.
 - Worker/D1: biner v89, active version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, 100% traffic; deployment f5623454-2c7c-451e-a0c2-fb59e28edff1; domain biner.my.id; DB binding -> biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; Worker-to-source SHA BELUM DIKETAHUI.
 - Source drift traced: PR #85 stake 100–100,000; PR #86 payout 85–95; PR #93 PROBABILITY-only/1.85x–1.95x; PR #95 GLOBAL seed 50%; commits 33305aa3/4b5527a4 retire BATCH_QUOTA; PR #99 adds canonical symbol migration 0030.
 - Current main source src/koin-engine.js blob a7f05d48dc95c113fa9651cf179af580cceb95d2; test blob c960690b375eb61b1928d817b29ac9bee36fa165. Main tests assert BATCH_QUOTA retirement and no batch allocator.
