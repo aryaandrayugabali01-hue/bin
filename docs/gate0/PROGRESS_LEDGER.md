@@ -4767,3 +4767,26 @@ A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no
 - Decision: **GATE 0 NO-GO**. Source provenance is resolved; Owner readiness remains blocked by absent Owner secret bindings and Owner/guard rows, live non-atomic bootstrap, unreviewed/unmerged candidate, and undocumented approved credential issuance/reset path. Other active-ZIP outcome, market, public baseline and release gaps remain.
 - Next exact task: `G0-OWNER-CREDENTIAL-ISSUANCE-RESET-PROCEDURE-244` — verify the supported Cloudflare secret issuance/reset controls and repository operational runbook; document the project-approved path if present, otherwise retain BELUM DIKETAHUI. Continue independent public/API/market acceptance checks without production mutation.
 - Evidence: [Run 243](evidence/run243-worker-provenance-owner-secret-readiness-20261216-1822wib.md).
+
+
+## Run 244 — G0-OWNER-CREDENTIAL-ISSUANCE-RESET-PROCEDURE-244
+
+- Timestamp: 2026-12-16T19:34:11.183+07:00 (Asia/Jakarta); UTC 2026-12-16T12:34:11.183Z.
+- Authority: exact Library ZIP reopened and verified; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP CRC PASS.
+- Repository checkpoint: main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; audit branch pre-run `f0d27e2c8f38f3a8b777bad1a8235c2644fc0043`; audit PR #60 OPEN/DRAFT.
+- Worker: `biner`, active version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; domain `biner.my.id`; D1 binding DB -> `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Completed: read-only Cloudflare Worker secret binding inventory; OpenAPI schema review for secret list/get/put/delete; official Cloudflare Workers Secrets/Wrangler docs; main and PR #102 Owner login/bootstrap/session source; repository workflow/runbook search; production D1 SELECT-only role/guard/migration counts; PR #102 exact-head CI and review status.
+- Findings: current Worker has ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET only. Owner/bootstrap bindings absent. Main Owner login reads OWNER_USERNAME/PASSWORD and returns 503 if absent; deployed bootstrap is non-atomic. Candidate PR #102 requires both Owner login secrets and a 32-byte/64-hex bootstrap key before bootstrap, but remains OPEN/unmerged with zero reviews. Candidate Owner logout revokes only the current token; no Owner-wide session reset/rotation endpoint found; 4-hour sessions remain valid after secret rotation in inspected code.
+- D1 read-only results: Owner=0, owner_guard=0, admin=1, user=3; latest migration 0028. D1 Studio query metadata rowsWritten=0; changed_db=false.
+- PR #102 validation: Actions #1365 / run `49719464329` SUCCESS; 367 pass / 0 fail / 3 TODO; deploy job SKIPPED; review submissions=0, requested reviewers=0.
+- Evidence file commit: `7dd1d147c67a30b9b500cac218e499286e6e85d7`.
+- Updated files/commits:
+  - AUTH_ISOLATION_AUDIT.md: `2ddd5095faf0cb054382759a1e7148857d92afa4`.
+  - QA_RELEASE_BASELINE.md: `cf2f8246083ff93f89742e889715e4be04813d7d`.
+  - GATE0_DECISION.md: `7e592a336449ea2fe4fa2627cecd7e4dc0aa2694`.
+- Tests: no local app test run because only Gate 0 documentation changed; existing exact-head PR #102 CI #1365 inspected. ZIP SHA/CRC PASS; D1 SELECT-only; Cloudflare GET only.
+- Production impact: public/auth pages NO; Worker/version/traffic NO; D1 schema/data NO; balances/ledger/rounds/settlements/users/sessions NO; secret values NO; deployment NO.
+- Decision: **GATE 0 NO-GO**. Cloudflare secret-management capability is documented, but the project-approved Owner credential issuance/reset runbook is BELUM DIKETAHUI; Owner-wide session revocation is an additional security gap.
+- Next exact task: `G0-OWNER-SESSION-REVOCATION-ROTATION-245` — verify and, if needed, implement/test a safe Owner-wide session revocation mechanism on a non-production candidate branch before any credential rotation can be treated as recoverable.
+- Final audit branch commit for this run will be recorded after this ledger append.
+- Evidence: [Run 244](evidence/run244-owner-credential-issuance-reset-audit-20261216-1932wib.md).
