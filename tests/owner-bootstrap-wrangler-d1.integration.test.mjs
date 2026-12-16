@@ -176,7 +176,9 @@ async function api(base, path, options = {}) {
     'CF-Connecting-IP': options.ip || '203.0.113.10',
     'Sec-Fetch-Site': options.fetchSite || 'same-origin'
   };
-  if (options.cookieName && options.token) {
+  if (options.cookieHeader) {
+    headers.Cookie = options.cookieHeader;
+  } else if (options.cookieName && options.token) {
     headers.Cookie = cookieHeader(options.cookieName, options.token);
   }
   if (options.origin !== undefined) headers.Origin = options.origin;
@@ -1341,8 +1343,9 @@ test('Owner secret rotation reauthenticates only after atomic session revocation
 
     worker = await startWorker(workspace, persistDir);
     const bootstrap = await api(worker.base, '/api/owner/bootstrap', {
-      method: 'POST', origin: worker.base, cookieName: 'biner_session',
-      token: memberTokenA, ip: '203.0.113.131', body: { bootstrapKey: oldBootstrapKey }
+      method: 'POST', origin: worker.base,
+      cookieHeader: cookieHeader('biner_session', memberTokenA) + '; ' + cookieHeader('biner_owner_session', 'stale-owner-token'),
+      ip: '203.0.113.131', body: { bootstrapKey: oldBootstrapKey }
     });
     assert.equal(bootstrap.status, 200, 'the original Member session must bootstrap the first Owner');
     const bootstrapOwnerToken = ownerCookie(bootstrap);
