@@ -1791,3 +1791,9 @@ A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no
 - Files: `docs/gate0/evidence/public/run249-home-v89-390x844-20261216.jpeg.base64` and matching `.json`.
 - HTTP status and full public route smoke remain BELUM DIKETAHUI / PARTIAL.
 
+### Run 249 current public route smoke
+
+- Browser Run Playwright GET-only probe: 20 routes/resources; 18×200, 1×404 (`/sitemap.xml`), 1×410 (retired invalid MOU).
+- Root, legal, auth-shell, manifest, favicon final destination, robots, health/config/market API routes returned 200.
+- Evidence: `docs/gate0/evidence/public/run249-public-route-smoke-20261216.json`. Full 40-route/22-asset status matrix remains Run 229; Home/Privacy/Terms visual-diff reference remains Run 238.
+
