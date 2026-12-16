@@ -4509,3 +4509,11 @@ This section supersedes earlier in-run pending/429 statuses above.
 - Cloudflare GET `biner-db`: production version, 24 tables, 438,272 bytes; GET time-travel bookmark returns a non-empty bookmark. Restore API endpoint exists.
 - No production export or restore request was sent; no bookmark token or data recorded.
 - Isolated local snapshot-restore regression passed in audit branch Actions #1350. Cloudflare D1 QA restore rehearsal remains outstanding.
+
+
+### Run 235 final — exact audit branch validation
+
+- Audit branch final head at capture: `80803151bf0cc4a513338dc01ee1259e79a44c19`; compare `main...audit/gate0-v11`: 45 ahead / 0 behind.
+- Audit PR #60 exact-head Actions #1355 / run `49711504049`: SUCCESS; `npm run source:pack` PASS; full D1 migration history on isolated local D1 PASS; `npm run check` PASS; `npm test` 347/347 PASS, 0 fail, 0 skipped, 0 TODO; production deploy SKIPPED.
+- PR #103 candidate CI #1348: 348/348 PASS; PR #102 Owner candidate CI #1352: 366 PASS, 0 FAIL, 3 TODO. Both candidate branches remain unmerged.
+- Audit branch diff remains documentation/evidence only; no source, tests, public/auth assets or deployment configuration changed on the audit branch.
