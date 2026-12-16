@@ -1145,3 +1145,11 @@ Evidence: [Run 253](evidence/run253-owner-bootstrap-security-review-restore-acce
 - Next exact task: `G0-RUN255-CURRENT-MAIN-API-OWNER-SCOPING-AND-RESOURCE-ID-TAMPERING-TRACE`.
 
 Evidence: [Run 254](evidence/run254-owner-identity-custody-and-restore-dispatch-20261217-0430wib.md).
+
+
+### Run 254 supplemental — CSPRNG key-generation utility and local regression
+
+- On existing PR #102 branch `security/owner-guard-final-mainline-20261215`, added `scripts/generate-owner-bootstrap-key.mjs` using Node `crypto.randomBytes(32)`, `tests/owner-bootstrap-key-generator.test.mjs` with source/format/uniqueness assertions, and draft `docs/gate0/OWNER_BOOTSTRAP_SECRET_CUSTODY.md`.
+- Local checks: generator `node --check` PASS; generator tests 3/3 PASS. Latest candidate head `46a0f23c4b704aea22421407b3e421eddfe23aa0`; exact-head Actions #1460 queued at capture.
+- This improves secure key generation but does not assign the Owner/custodians, bind control username to the designated identity, provision secrets, or satisfy independent human review. No key was generated; no production secret or user was changed.
+- Next exact task remains `G0-RUN255-CURRENT-MAIN-API-OWNER-SCOPING-AND-RESOURCE-ID-TAMPERING-TRACE`.
