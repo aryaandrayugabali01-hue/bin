@@ -1581,3 +1581,13 @@ The non-production PR #103 candidate's conditional round INSERT passed 348/348 t
 ## Run 232 — live sqlite_master confirmation (2026-12-16T07:41:41+07:00)
 
 A fresh SELECT from production `sqlite_master` confirms `koin_rounds.symbol` is still restricted to legacy .vxc symbols; the table CHECK allows BATCH_QUOTA fields but live trigger `koin_round_probability_only` rejects all BATCH_QUOTA/batch rows. The same trigger and settlement trigger enforce 18,500–19,500 bp and 85–95% win-profit. Applied ledger is 28 migrations through 0028. Query metadata: rows_written=0; changed_db=false.
+
+
+## Run 233 — live trigger and contract revalidation (2026-12-16T08:28:58+07:00)
+
+- Re-read live D1 trigger definitions: `koin_round_validate_reservation` checks available balance; `koin_round_reserve_stake` transfers available → reserved and writes `ROUND_RESERVED`; `koin_round_validate_settlement` enforces RUNNING → SETTLED, planned-outcome equality and immutable policy snapshot; `koin_round_apply_settlement` consumes reserved balance and writes one win/loss ledger event. `koin_admin_operation_apply` creates/provisions the account and writes PROVISION ledger event. Ledger and policy audit/version immutability triggers are present.
+- These database-trigger semantics are structurally mapped, but production has 0 Koin accounts, 0 Koin ledger rows, 0 admin operations and 0 rounds; end-to-end production reconciliation remains unproven.
+- Current applied schema is still 0001–0028. The live symbol CHECK is legacy `.vxc` only; current main API accepts canonical symbols. Migration 0030 is pending and still leaves BATCH_QUOTA/payout triggers incompatible. Migration 0029's 50% seed remains unapproved by the active ZIP.
+- Live triggers still reject BATCH_QUOTA, enforce 85–95% win profit / 1.85x–1.95x total and hard stake bounds 100–100,000 Koin. The active contract requires 89–95% / 1.89x–1.95x and leaves stake min/max BELUM DIKETAHUI.
+- D1 SELECT-only evidence: rows_written=0; changed_db=false. No migration or DDL/DML.
+- Evidence: [Run 233](evidence/run233-current-source-worker-d1-ci-20261216-0828wib.md).
