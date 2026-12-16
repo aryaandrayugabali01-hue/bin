@@ -4614,3 +4614,12 @@ This section supersedes earlier in-run pending/429 statuses above.
 - Next exact task: `G0-OUTCOME-CONTRACT-RECONCILIATION-239` — reconcile pending migrations 0029/0030, GLOBAL default/effective-time semantics, pause admission, batch isolation/remainder handling and payout snapshot against the active package using source and local/QA evidence only. No production migration or data mutation.
 - Evidence: [Run 238](evidence/run238-public-pixel-diff-production-koin-trigger-20261216-1341wib.md).
 
+
+
+### Run 238 final branch and candidate verification
+
+- Pre-final-append audit branch head: `a35adec3dc8551627cd8ad5dc449eb78be70eb16`; compare main: 82 ahead / 0 behind.
+- PR #60 is OPEN/DRAFT; paginated changed-file list: 395/395 paths are documentation under `docs/`; zero runtime/test/public/auth paths.
+- PR #102 head `850abb250ff2027d7bb5ce96ddd76778e28143a0`; reviews 0, review threads 0. Workflow #1365 / 49719464329 SUCCESS: local full D1 migration and source/regression validation passed; deployment job SKIPPED.
+- PR #103 remains OPEN/DRAFT at `15400886ce14569811c31be8c398e7023e9f21c5`.
+- Final decision remains NO-GO. Next task remains `G0-OUTCOME-CONTRACT-RECONCILIATION-239`.
