@@ -998,3 +998,13 @@ Migration 0030's table CHECK admits PROBABILITY/BATCH_QUOTA, but its `koin_round
 - Production is still at migration 0028, with zero policy/account/round rows. Migration 0030 does not implement BATCH_QUOTA and retains the payout mismatch.
 - The exact ZIP was not resolvable from Library in this run; the requested SHA is recorded but was not re-hashed. See [Run 239 evidence](evidence/run239-outcome-contract-reconciliation-20261216-1425wib.md).
 - Decision: **NO-GO**. Do not treat current passing CI or the 15 December amendment as a replacement for the active ZIP.
+
+## Run 240 — source-history trace against exact active ZIP — 2026-12-16T15:29:40+07:00
+
+- The authoritative ZIP was reopened and independently verified: SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; ZIP CRC PASS; manifest 64/64.
+- Later repository drift is now traced to merged PRs/commits: PR #85 (100–100,000 stake), PR #86 (85–95% profit, migration 0027), PR #93 (PROBABILITY-only and 1.85x–1.95x total, migration 0028), PR #95 (50.00% GLOBAL seed, migration 0029), commits 33305aa3/4b5527a4 (15 Dec docs retire BATCH_QUOTA), PR #99 (Member integration and migration 0030).
+- Active ZIP requires BATCH_QUOTA as well as PROBABILITY; per-scope batch isolation, randomized server order, remainder/partial/rounding audit; profit factor 0.89–0.95 and total prize 1.89x–1.95x.
+- Current main resolvePolicy() hardcodes PROBABILITY, insertPolicy() rejects distributionMode/mode/batchSize, and main tests assert BATCH_QUOTA is retired. Production triggers reject BATCH_QUOTA.
+- Current source/DB 85–95 payout and 100–100,000 stake limits are not active-ZIP authority. Numeric initial GLOBAL rate, batch size bounds/rounding formula, hard stake bounds, payout RNG distribution/seed and production allocation amount remain BELUM DIKETAHUI where not specified by ZIP.
+- Exact test contract: [ACCEPTANCE_MATRIX_ACTIVE_ZIP.md](ACCEPTANCE_MATRIX_ACTIVE_ZIP.md). Full source/commit/SQL trace: [Run 240](evidence/run240-spec-drift-trace-20261216-1529wib.md).
+- Decision remains NO-GO; no functional code, migration, policy, outcome, ledger or production mutation was performed.
