@@ -1864,3 +1864,15 @@ Evidence: `evidence/run252-public-route-asset-restore-acceptance-20261217-0227wi
 - Audit branch commit: 68abf0f467c08e3eb9fed1622fb8f3fcfe31673c.
 - Exact-head Actions #1471: validation PASS; npm run check PASS; npm test 347/347 PASS; full migration history applied to isolated local D1; Worker deployment SKIPPED.
 - PR #60 full changed-file listing: 424/424 paths under docs/, zero non-documentation paths. Current main unchanged.
+
+
+### Run 263 — refreshed identity and production D1 snapshot (2026-12-17T06:30:25+07:00)
+
+- Active ZIP: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; original name `BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; CRC PASS; manifest 64/64 PASS.
+- Current main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; audit branch before this run `6aa183ac995f1dcfde5939eaffb2ca5bb7439c2c`.
+- Worker `biner`: active v89 `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, traffic 100%.
+- D1 binding `DB` -> `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; storage version production, region APAC, size 438,272 bytes. Read-only schema query returned 25 tables including `_cf_KV` and `d1_migrations`; latest applied migration 0028 (28 total).
+- Aggregate only: Owner/owner_guard 0/0; Admin 1; Members 3; legacy wallets 18; Koin accounts/ledger/rounds/policy versions/batches/audit 0; global policy control one row, `is_paused=0`.
+- Worker secret binding names only: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Required Owner names are absent. Values were not read.
+- All D1 queries SELECT-only; `rows_written=0`; `changed_db=false`. No production mutation or deployment.
+- Candidate PR #102 current head `93e8ed04ccf2cfcbd720ef374a43a4676cf70e01`; exact-head CI #1474 pending. This candidate does not alter the deployed Worker.
