@@ -4865,3 +4865,35 @@ A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no
 - Main remains f7a23ff8dc5549f6980c213ff5fb69225a1ca797. PR #102 remains OPEN/unmerged at ee168075587340bc12177e4d2d1bf82cc1a986b1; review submissions 0; requested reviewers 0.
 - Exact-head Actions #1413 SUCCESS: source pack PASS; full local D1 migration history PASS; npm run check PASS; npm test 380 total / 377 pass / 0 fail / 0 skipped / 3 TODO; deployment SKIPPED.
 - Audit-only documentation was updated on the existing audit branch; no docs were pushed to main. Candidate code/test changes remain only on PR #102 and were not deployed.
+
+## Run 249 — G0-RUN249-PRODUCTION-SCHEMA-SOURCE-DRIFT-MARKET-AUDIT
+
+- Timestamp: 2026-12-16T23:25:40+07:00 (Asia/Jakarta).
+- Authority: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP CRC PASS; manifest 64/64 PASS.
+- Repo: `aryaandrayugabali01-hue/bin`; main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; audit branch `audit/gate0-v11`.
+- Worker: `biner` v89, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, traffic 100%; domain `https://biner.my.id`.
+- D1: `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, latest applied migration 0028.
+- Work completed:
+  1. Reopened and verified exact ZIP, CRC and manifest.
+  2. Rechecked current main and deployed Worker version/traffic/bindings.
+  3. Compared deployed source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` with current main; Koin engine blob differs, index and market-data blobs match.
+  4. Read-only D1 SELECT verified 28 migrations; Owner/owner_guard/Koin accounts/ledger/rounds/policies/batches=0; legacy wallets=18; legacy ledger=0; notifications=0.
+  5. Read-only D1 trigger SELECT verified production rejects BATCH_QUOTA and enforces 85–95% win-profit / 1.85x–1.95x total; active ZIP requires 89–95% / 1.89x–1.95x.
+  6. Audited market provider fallback and symbol mapping; EUR/USD absent, XAU/GOLD uses PAXG proxy, TTL 5s/stale up to 60s.
+  7. Rechecked PR #102: OPEN, unmerged, 0 reviews, 0 requested reviewers; CI #1413 SUCCESS, 377/380 pass, 0 fail, 3 TODO; production deploy SKIPPED.
+- D1 evidence: first SELECT `rows_read=51`, `rows_written=0`, `changes=0`, `changed_db=false`; trigger SELECT `rows_read=128`, `rows_written=0`, `changes=0`, `changed_db=false`.
+- Files updated on audit branch:
+  - `docs/gate0/evidence/run249-production-schema-deployed-source-and-market-audit-20261216-2325wib.md` — commit `839a324665271274c4717bb9e5721a2e8c674c58`.
+  - `docs/gate0/GATE0_BASELINE.md` — `ff5e70e459243b66717df56497e4407971b80c88`.
+  - `docs/gate0/DATABASE_LEDGER_MAP.md` — `d6bf4d047c6e13f567ef76889f612113dcf661d3`.
+  - `docs/gate0/OUTCOME_ADMIN_AUDIT.md` — `69872a9eb636389778cba5b25a6373e19a996e0c`.
+  - `docs/gate0/MARKET_REFERENCE_AUDIT.md` — `806322f3462505c3c4ba45f158fad2827e57649e`.
+  - `docs/gate0/AUTH_ISOLATION_AUDIT.md` — `2e9cfab39d65c51a486614575e985df0467ffd69`.
+  - `docs/gate0/API_INVENTORY.md` — `6ab5e40023bedfcfd26736eb8c81e13c2dc44b42`.
+  - `docs/gate0/QA_RELEASE_BASELINE.md` — `4f1835c5ad528bedb7ecf79e19c217d0d5a98c49`.
+  - `docs/gate0/PUBLIC_BASELINE.md` — `7781046d0e7555cc8819c7ec65503368cca6a494`.
+  - `docs/gate0/GATE0_DECISION.md` — `8a692654fdba4264e0ddda7b4e432894077eb4e5`.
+- Tests: package integrity PASS; D1 SELECT-only evidence PASS; CI #1413 PASS with 3 TODO. Local clone/test not run because github.com DNS was unavailable. Screenshot follow-up rate-limited (429); no new screenshot hash claimed.
+- Gate 0 decision: NO-GO. Critical mismatches remain: Owner bootstrap/guard and secrets, independent review, BATCH_QUOTA, payout 89–95%, unspecified 50% seed, unspecified stake limits, market mapping, public smoke/screenshots, production restore/rollback.
+- Change boundary: public/auth pages, Worker, D1, balances, ledger, rounds, settlements, users, sessions and secrets unchanged.
+- Next exact task: `G0-RUN250-OWNER-REVIEW-AND-OUTCOME-QA`.
