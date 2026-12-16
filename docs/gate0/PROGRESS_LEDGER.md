@@ -4369,3 +4369,13 @@ This section supersedes earlier in-run pending/429 statuses above.
 - **Blockers:** production D1 triggers remain PROBABILITY-only and 85–95% / 1.85x–1.95x; Owner candidate not independently reviewed or merged; restore/rollback and public/market acceptance incomplete.
 - **Production boundary:** public/auth pages NO; Worker NO; D1 NO; balances/ledger/rounds/settlements/users/sessions/secrets NO; no deployment, migration, provisioning, export or restore.
 - **Next task:** verify exact-head CI on the reconciled audit branch, then close the PR #102 independent security review and active-ZIP TODOs.
+
+
+## Run 232 final — BINER-AUTO-RUN-232 — 2026-12-16T07:38:42+07:00
+
+- Audit branch: `audit/gate0-v11` commit `db4e3e58950c4a88aa8fb64465e4263e452920af`, parent current main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; 382 docs-only paths; PR #60 mergeable. Actions #1329: 347/347 PASS, 0 TODO, deploy skipped.
+- New Gate 0 blocker: current main `startRound()` reads pause before an unconditional INSERT; a pause committed between them can be bypassed. Created PR #103 branch `fix/koin-global-pause-atomicity`, commit `22b8166059063440c090be56177e830ad1337a64`, with conditional INSERT and synthetic race test. Actions #1330 IN_PROGRESS at capture.
+- Active ZIP mismatch: main source/test/docs still enforce PROBABILITY-only and 85–95% / 1.85x–1.95x, conflicting with authoritative ZIP BATCH_QUOTA and 89–95% / 1.89x–1.95x.
+- PR #102 Owner candidate CI #1328: 365 pass, 0 fail, 3 TODO; local D1 integration PASS; no submitted reviews; not deployed.
+- D1 production SELECT evidence remains rows_written=0 / changed_db=false; no production or public/auth changes.
+- Next task: verify PR #103 exact-head CI; then continue QA-only conformance work and independent Owner review.

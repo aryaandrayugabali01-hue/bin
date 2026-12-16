@@ -3057,3 +3057,11 @@ This section supersedes earlier in-run pending/429 statuses above.
 - Current `deploy.yml` only runs the production job for `workflow_dispatch` on main with explicit YES approvals for release, D1 migration and Worker deployment, exact Gate 0 GO commit, backup/restore PASS evidence and Worker rollback PASS evidence. Push/PR validation does not deploy production.
 - Branch protection is BELUM DIKETAHUI: branch-protection API returned 403; repository rulesets query returned an empty result.
 - Audit PR #60 is being reconciled onto current main as documentation-only; exact-head validation is pending after the ref update.
+
+
+## Run 232 — exact-head validation closeout (2026-12-16T07:38:42+07:00)
+
+- Audit PR #60 head `db4e3e58950c4a88aa8fb64465e4263e452920af`, Actions #1329: SUCCESS, 347/347 PASS, 0 FAIL, 0 TODO; production deploy SKIPPED. PR is draft/open, mergeable, docs-only.
+- GLOBAL pause candidate PR #103 head `22b8166059063440c090be56177e830ad1337a64`, Actions #1330: IN_PROGRESS at capture; no pass claimed.
+- Owner candidate PR #102 Actions #1328: 365 PASS, 0 FAIL, 3 TODO; local D1 integration PASS; deploy skipped; zero submitted reviews.
+- Local Git clone attempt was blocked by DNS resolution for github.com; exact-head validation is therefore being performed through GitHub Actions.

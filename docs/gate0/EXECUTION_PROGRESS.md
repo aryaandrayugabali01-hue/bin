@@ -1005,3 +1005,12 @@ This section supersedes earlier in-run pending/429 statuses above.
 - PR #102 exact-head CI #1328 passed 365/368 with 3 TODO; deploy skipped; review count 0. Main CI #1293 passed 347/347; deploy skipped.
 - Production/public/auth pages, Worker, D1 schema/data, balances, ledger, rounds, settlements, users, sessions and secrets unchanged.
 - **Gate 0: NO-GO.** Next: verify exact-head CI after audit-branch reconciliation and continue independent Owner/security and D1 contract review.
+
+
+## Run 232 final closeout — 2026-12-16T07:38:42+07:00
+
+- Audit branch `audit/gate0-v11` reconciled to current main at `db4e3e58950c4a88aa8fb64465e4263e452920af`; PR #60 is docs-only, mergeable, ahead 1 / behind 0. Exact-head Actions #1329: 347/347 PASS; deploy SKIPPED.
+- Fresh source audit found BATCH_QUOTA / payout drift and a GLOBAL pause race in `startRound()`. Created draft PR #103 (`22b8166059063440c090be56177e830ad1337a64`) with a same-statement pause gate and synthetic PER_USER-vs-GLOBAL pause race regression; Actions #1330 was running at capture.
+- PR #102 Owner candidate remains open/unmerged with zero reviews; Actions #1328 had 365 pass, 0 fail, 3 TODO.
+- Screenshot follow-up was rate-limited; no new screenshot hash claimed. Production/public/auth/Worker/D1/user/ledger/round state unchanged.
+- Gate 0 remains NO-GO. Next: verify PR #103 CI and continue source/D1 conformance for BATCH_QUOTA and 89–95% payout.

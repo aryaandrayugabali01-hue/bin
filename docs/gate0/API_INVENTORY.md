@@ -2620,3 +2620,10 @@ Current main `src/koin-engine.js` exposes these source routes:
 - `POST /api/owner/bootstrap` is routed through the Owner cookie and does not establish the first Owner from a Member session; production Owner bootstrap secret names are absent.
 - No separate `GET /api/koin/stats` route; totals, wins, losses and actual winrate are embedded in `GET /api/koin/account`.
 - Last-known HTTP observation from Run 219: `/api/health` and `/api/config` returned 200 with `KOIN_PREVIEW`, rounds disabled and Top Up disabled. Current revalidation in Run 231 was blocked by web/API access restrictions, so the current response remains BELUM DIKETAHUI. Evidence: [Run 231](evidence/run231-live-worker-d1-api-owner-contract-20261216-0627wib.md).
+
+
+## Run 232 — Koin dispatcher and round-admission review (2026-12-16T07:38:42+07:00)
+
+- `src/koin-engine.js` line 522: `/api/admin/koin/*` requires role admin or owner; line 526: `/api/koin/*` requires role user.
+- Member round detail query is scoped by both round ID and authenticated user ID; account, round-list and ledger queries bind the authenticated `user.id`, not a client user_id.
+- Round creation uses per-user idempotency, but the pause check is read before a later unconditional insert. PR #103 adds an atomic GLOBAL pause predicate to round admission; CI was pending at capture.

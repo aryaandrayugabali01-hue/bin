@@ -5561,3 +5561,15 @@ Evidence: [Run 231](evidence/run231-live-worker-d1-api-owner-contract-20261216-0
 | Public baseline | Existing 40-route smoke and six pixel comparisons; no new screenshot this run; remaining Admin/Owner/provenance acceptance open | PARTIAL |
 
 **GATE0_DECISION: NO-GO.** Database trigger contract, Owner independent review/production readiness, restore and rollback rehearsal, and remaining public/market acceptance remain critical. No functional phase, production migration, provisioning, ledger mutation, round settlement or Worker deployment is authorized.
+
+
+## Run 232 — source-level blockers and candidate status (2026-12-16T07:38:42+07:00)
+
+| Area | New evidence | Decision |
+|---|---|---|
+| Active package conformance | Current main hardcodes PROBABILITY and tests explicitly retire BATCH_QUOTA; current payout is 85–95% / 1.85x–1.95x vs active ZIP 89–95% / 1.89x–1.95x | NO-GO |
+| GLOBAL pause | Round path reads pause before an unconditional INSERT; PR #103 adds same-statement pause gate and synthetic race test; CI pending | NO-GO pending CI |
+| API role/ownership | Koin dispatcher enforces Admin/Owner vs Member roles; Member queries bind session-derived user.id | PARTIAL; complete route inventory still required |
+| Audit branch | PR #60 exact head #1329 passed 347/347; docs-only, mergeable, deploy skipped | PASS for audit docs only |
+
+**GATE0_DECISION remains NO-GO.** No functional phase or production data/runtime change is authorized until all critical evidence and contract mismatches are resolved.

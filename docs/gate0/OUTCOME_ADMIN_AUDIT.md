@@ -931,3 +931,10 @@ Migration 0028 and the corresponding Worker code are already deployed, but no Ko
 ## Run 232 — live trigger conformance check (2026-12-16T07:33:24+07:00)
 
 Production D1 triggers still reject the active product contract: GLOBAL policy trigger only accepts PROBABILITY; round insert trigger rejects BATCH_QUOTA/batch fields; payout snapshot trigger expects 1.85x–1.95x total multiplier; settlement trigger permits 85–95% profit. The final package requires both distribution modes and 0.89–0.95 profit (1.89x–1.95x total). Schema presence is not implementation acceptance. No Koin accounts, policy versions, batches, ledger rows or rounds exist in production. Gate 0 remains NO-GO.
+
+
+## Run 232 — current-main contract drift and pause race (2026-12-16T07:38:42+07:00)
+
+- Current `src/koin-engine.js` blob `a7f05d48dc95c113fa9651cf179af580cceb95d2`: `resolvePolicy()` hardcodes PROBABILITY / null batch size; `insertPolicy()` rejects distributionMode/mode/batchSize; `startRound()` reads pause at line 230 then performs an unconditional INSERT at line 262. A GLOBAL pause committed between those operations can be bypassed by a new round, including under PER_USER override.
+- Current `tests/koin-engine.test.mjs` blob `c960690b375eb61b1928d817b29ac9bee36fa165` explicitly retires BATCH_QUOTA (line 275) and asserts 85–95% profit (line 68). Those 15 Dec contracts conflict with the active 11 Dec ZIP's BATCH_QUOTA and 89–95% requirements.
+- Draft PR #103 contains a conditional INSERT pause guard and a synthetic race regression. CI #1330 was still running at capture. No deployment or migration.

@@ -1559,3 +1559,8 @@ Production D1 `sqlite_master` SELECT confirms 13 Koin triggers. `koin_round_rese
 - Counts: users 4 (1 admin, 3 user, 0 owner); owner_guard 0; koin_accounts 0; koin_ledger 0; koin_admin_operations 0; koin_policy_versions 0; koin_policy_audit 0; koin_policy_batches 0; koin_rounds 0; koin_policy_control 1 with is_paused=0; legacy wallets 18; deposit/withdrawal requests 0.
 - Active triggers enforce PROBABILITY-only distribution, disallow batch IDs/positions, require 18,500–19,500 bp total multiplier, and accept 85–95% win-profit. These constraints conflict with the active package's BATCH_QUOTA option and 89–95% profit / 18,900–19,500 bp total multiplier.
 - All SQL was SELECT-only: every query reports rows_written=0 and changed_db=false. No PII was queried; no schema/data was changed.
+
+
+## Run 232 — pause enforcement is not atomic in current source (2026-12-16T07:38:42+07:00)
+
+Current `src/koin-engine.js` line 230 resolves GLOBAL pause before the round insert at line 262. The active production `koin_round_validate_reservation` trigger validates initial state and available balance, but does not inspect `koin_policy_control`; no trigger closes the race. Draft PR #103 adds a same-statement conditional insert requiring the singleton control row to exist and be unpaused. Production D1 remains unchanged; no DDL/DML was run.
