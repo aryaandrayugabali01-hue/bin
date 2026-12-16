@@ -5958,3 +5958,14 @@ Evidence: [Run 248](evidence/run248-owner-release-token-and-production-contract-
 | Production migration state | Still 0028; no migration executed during this run | PASS for read-only boundary |
 
 **GATE0_DECISION remains NO-GO.** The 50.00% default in migration 0029 is not grounded in the active ZIP and cannot be treated as an approved product value. Evidence is included in Run 248.
+
+### Run 248 exact-head CI closeout (2026-12-16T22:40:17+07:00)
+
+| Area | Fresh evidence | Decision |
+|---|---|---|
+| PR #102 exact-head validation | Actions #1413 SUCCESS; source pack, isolated local D1 migrations and npm run check PASS; npm test 377 pass / 0 fail / 0 skipped / 3 TODO | PASS for candidate CI only |
+| New release-token guard | Missing Cloudflare API token regression passed (test 380); workflow ordering regression passed (test 379) | PASS in isolated CI |
+| Production release | Deploy job SKIPPED; PR remains open/unmerged and has zero reviews | NO-GO |
+| Remaining TODO | BATCH_QUOTA, payout 0.89–0.95 / 1.89x–1.95x, and stake-bound reconciliation | NO-GO |
+
+**GATE0_DECISION remains NO-GO.** Passing candidate CI does not establish production Owner readiness, independent review, active-ZIP outcome compatibility, public baseline, or restore/rollback acceptance.
