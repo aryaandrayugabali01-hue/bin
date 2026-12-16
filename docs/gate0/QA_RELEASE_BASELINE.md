@@ -3081,3 +3081,14 @@ Production D1 is still at 0028. Migration 0029 seeds a 50% Global policy not spe
 ## Run 232 final audit-head pointer (2026-12-16T07:41:41+07:00)
 
 Latest audit branch head is `14eb6d12f13b9deeee029f4ce5c2a6cf6f8e3dbb`; PR #60 remains draft/open/mergeable and contains only documentation/evidence. The last append-only docs commit has no exact-head check run reported; prior exact audit head #1329 passed 347/347. PR #103 safety fix passed exact-head #1330 (348/348, deploy skipped).
+
+
+## Run 233 — exact-head CI and release recheck (2026-12-16T08:28:58+07:00)
+
+- Main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`, Actions #1293: 347/347 PASS, 0 fail, 0 TODO; deploy SKIPPED.
+- Audit branch head before this append `470b45e6afe91b33a7df6ae44d744778d5f44d42`, Actions #1335: 347/347 PASS, 0 fail, 0 TODO; deploy SKIPPED. Audit branch compare: 6 ahead / 0 behind, 300 documentation-only paths.
+- PR #103 exact head `22b8166059063440c090be56177e830ad1337a64`, Actions #1330: 348/348 PASS, 0 fail, 0 TODO; deploy SKIPPED; no review.
+- PR #102 exact head `14c772aa33959a35041bf8ea3dbd751465d10284`, Actions #1328: 368 total, 365 pass, 0 fail, 0 skipped, 3 TODO; deploy SKIPPED; no review. TODOs are active-ZIP BATCH_QUOTA, payout 0.89–0.95 / 1.89x–1.95x, and stake-bound reconciliation.
+- Local git clone/test was blocked by DNS resolution for github.com in this runtime; no local npm test is claimed. Public root web-open also failed; no fresh route smoke or screenshot is claimed. Existing public baseline remains partial pending same-viewport full-page comparison.
+- No deployment, migration, export, restore or production mutation.
+- Evidence: [Run 233](evidence/run233-current-source-worker-d1-ci-20261216-0828wib.md).
