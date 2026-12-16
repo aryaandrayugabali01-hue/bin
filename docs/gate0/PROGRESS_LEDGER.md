@@ -4674,3 +4674,7 @@ This section supersedes earlier in-run pending/429 statuses above.
 - Decision: GATE 0 NO-GO. Numeric initial GLOBAL, batch size/rounding, stake bounds, payout RNG distribution/seed and production allocation remain BELUM DIKETAHUI where the active ZIP does not define them. Later main docs/tests do not override the active ZIP supplied for this run.
 - Next exact task: G0-OUTCOME-BATCH-CONTRACT-DETAIL-241 — map the current engine, policy writes, round creation, schema triggers and migrations 0023–0030 against each BATCH_QUOTA and payout acceptance criterion; continue other independent Gate 0 checks without changing runtime or production.
 - Evidence: [Run 240](evidence/run240-spec-drift-trace-20261216-1529wib.md); [active ZIP acceptance matrix](ACCEPTANCE_MATRIX_ACTIVE_ZIP.md).
+
+## Run 240 correction — audit branch pull-request association
+
+A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no pull request. Issue/PR number 60 has a different title (test(gate0): verify API error and account-ownership contracts) and is not confirmed as the audit branch's PR. Earlier progress notes that associated PR #60 with audit/gate0-v11 are superseded by this check. The audit branch exists and is updated directly; no PR association is claimed. The compare API returned 300 file entries (its response cap); all 300 returned paths were under docs/, but this call does not prove the complete changed-file list. Every commit made in Run 240 is documented as a docs/gate0 file update.
