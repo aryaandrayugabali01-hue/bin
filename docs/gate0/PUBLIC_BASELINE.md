@@ -1944,3 +1944,11 @@ Fast captures of Home/Admin/Owner before client rendering completed are supersed
 - This result is a limitation of the current probe path; it is not evidence that biner.my.id is unavailable to users.
 - Public route inventory, direct HTTP status/smoke results, source ownership, same-viewport screenshots and screenshot SHA-256 evidence remain BELUM DIKETAHUI. Gate 0 public baseline is still incomplete.
 - No public page or route was changed. Evidence: [Run 242](evidence/run242-owner-bootstrap-pr102-readiness-20261216-1727wib.md).
+
+
+## Run 243 — external public lookup limitation (2026-12-16T18:22:10+07:00)
+
+- Web search for `biner.my.id` did not return a result for the project domain.
+- Direct open of `https://biner.my.id` was inaccessible through the web tool and returned no HTTP status, response body, or screenshot.
+- This result is **not** evidence that the site is offline. The public HTTP status and same-viewport screenshot baseline remain **BELUM DIKETAHUI / PARTIAL** and require an HTTP/browser probe with captured status and screenshot hash.
+- No public route was changed or tested through a browser in this run.

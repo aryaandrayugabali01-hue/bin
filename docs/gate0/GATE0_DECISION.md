@@ -5849,3 +5849,22 @@ The audit branch is now at `33e1b28329b2c1140bcaf497d3dc7a03787347e9` (111 ahead
 | Production D1 boundary | SELECT-only; rowsWritten=0; changed_db=false; no Owner, guard or Koin rows | PASS for safety boundary |
 
 **OVERALL: GATE 0 NO-GO.** Owner readiness is not established. The candidate's local tests cannot substitute for independent review, production secret configuration, source/deployment provenance or a separately authorized release. Active-ZIP BATCH_QUOTA and payout acceptance TODOs also remain open. No functional round, outcome, policy, provisioning, ledger, migration or production deployment phase is authorized by this audit. See [Run 242 evidence](evidence/run242-owner-bootstrap-pr102-readiness-20261216-1727wib.md).
+
+
+## Run 243 — refreshed Gate 0 decision matrix (2026-12-16T18:22:10+07:00)
+
+| Area | Fresh evidence | Decision |
+|---|---|---|
+| Package authority | Exact Library ZIP SHA-256 PASS; ZIP CRC PASS; MANIFEST 64/64 | PASS |
+| Repository baseline | Main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; audit branch pre-run `98fe79169fdcb0491fffcd255d6c289253e22273` | PASS for identity |
+| Worker source provenance | Active v89 source map exactly matches all nine source files at commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`; current main 20 commits ahead | PASS for provenance; deployed code remains older than main |
+| Owner enforcement | Deployed `currentUser()` lacks `owner_guard` check; bootstrap uses separate guard/role/audit writes | NO-GO |
+| Owner credentials | Worker secret binding names for OWNER_USERNAME, OWNER_PASSWORD, BINER_BOOTSTRAP_KEY absent; approved issuance/reset procedure BELUM DIKETAHUI | NO-GO |
+| Owner identity | Production owner=0; owner_guard=0 | NO-GO |
+| Candidate remediation | PR #102 open/unmerged, head `850abb250ff2027d7bb5ce96ddd76778e28143a0`; 0 reviews; CI #1365 367 pass/0 fail/3 TODO; deploy skipped | PARTIAL, not production acceptance |
+| D1 / Koin | 28 migrations through 0028; Koin operational rows all 0; all SELECT queries rows_written=0 and changed_db=false | NO-GO for activation |
+| Active-ZIP outcome contract | BATCH_QUOTA and payout 0.89–0.95 still not accepted by production source/schema/tests; stake bounds remain BELUM DIKETAHUI | NO-GO |
+| Public baseline | Search did not surface biner.my.id; direct open inaccessible without HTTP status/screenshot | PARTIAL / BELUM DIKETAHUI |
+| Release / rollback | Manual workflow requires explicit release, migration, deploy approvals plus Gate0 GO, backup/restore and Worker rollback evidence; full restore/rollback acceptance remains incomplete | PARTIAL |
+
+**GATE0_DECISION: NO-GO.** Worker provenance is resolved, but production Owner authentication/credential readiness, active-ZIP outcome compatibility, market/public evidence, and release acceptance remain incomplete. No functional round/outcome, provisioning, balance/ledger mutation, production migration, or Worker deployment is authorized. See [Run 243 evidence](evidence/run243-worker-provenance-owner-secret-readiness-20261216-1822wib.md).

@@ -2624,3 +2624,14 @@ The credential prerequisite is an implementation-safety condition derived from t
 - PR #102 review submissions=0, requested reviewers=0, review threads=0. Independent human security review is not evidenced.
 - Decision: production Owner readiness NO-GO. Missing secret binding names, zero Owner/guard records, unreviewed/unmerged/undeployed candidate and unknown Worker source provenance prevent closure.
 - No public/auth code, Worker, D1, balances, ledger, rounds, settlements, users, sessions or secret values were changed. See [Run 242 evidence](evidence/run242-owner-bootstrap-pr102-readiness-20261216-1727wib.md).
+
+
+## Run 243 — deployed Owner guard and credential binding recheck (2026-12-16T18:22:10+07:00)
+
+- Cloudflare Worker v89 source provenance is now proven by exact source-map comparison: all nine deployed `sourcesContent` files match commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`. Active Worker v89 was deployed from this source snapshot; current main is 20 commits ahead.
+- The deployed `src/index.js` source matches blob `10ba2752bc426e1678fba64361c849df13e9471e`. Its `currentUser()` query does not check `owner_guard`; `POST /api/owner/bootstrap` inserts the guard, promotes the role, and writes audit as separate statements. This is confirmed in the active v89 source map.
+- Cloudflare settings and secret list show ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET only. OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent. Secret values were not read or changed.
+- Current main workflow/repository search does not document an Owner secret issuance/reset path; `OWNER_USERNAME`, `BINER_BOOTSTRAP_KEY` and `wrangler secret put` searches returned no main-branch results. Approved credential recovery/provisioning procedure remains **BELUM DIKETAHUI**.
+- Production D1 SELECT: admin=1, user=3, owner=0; owner_guard=0. Koin accounts/ledger/policies/batches/rounds/audit/admin operations=0. rows_written=0; changed_db=false.
+- PR #102 candidate head `850abb250ff2027d7bb5ce96ddd76778e28143a0` adds owner_guard enforcement and fail-closed credential/key checks, but remains OPEN/unmerged with 0 reviews and 0 requested reviewers. It is not deployed.
+- Decision: Owner readiness remains **NO-GO**. Evidence: [Run 243](evidence/run243-worker-provenance-owner-secret-readiness-20261216-1822wib.md).

@@ -3197,3 +3197,14 @@ Latest audit branch head is `14eb6d12f13b9deeee029f4ce5c2a6cf6f8e3dbb`; PR #60 r
 - The immediate parent of current main, e624766bce76222d4d1767804b36ce71cd123d77, has push run #1292 validation SUCCESS and deployment SKIPPED. Cloudflare v89 metadata says source=wrangler and carries no commit annotation. Worker v89 source-to-commit mapping remains BELUM DIKETAHUI.
 - Public web search returned no indexed results; web open of https://biner.my.id failed inside the web tool without an HTTP status or screenshot. This does not establish that the site is down. Public HTTP/screenshot baseline remains BELUM DIKETAHUI.
 - No production deployment, D1 mutation, secret read/change, Owner provisioning, user/session change or public/auth change occurred. Evidence: [Run 242](evidence/run242-owner-bootstrap-pr102-readiness-20261216-1727wib.md).
+
+
+## Run 243 — deployment provenance and release workflow gate (2026-12-16T18:22:10+07:00)
+
+- Active Worker v89 source map exactly matches all nine repository source files at commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`. Deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1` was created `2026-12-15T04:30:16.168586Z`; current main is 20 commits ahead / 0 behind the build commit.
+- Current `.github/workflows/deploy.yml` runs validation on push/PR. Production deployment is restricted to manual dispatch on main and requires `release_authorized=YES`, `approve_d1_migrations=YES`, `approve_worker_deploy=YES`, an exact current audit branch SHA whose decision is `GATE0_DECISION: GO`, backup/restore evidence, Worker rollback evidence, and a change reference. Only after these checks does it apply remote D1 migrations and deploy the existing Worker.
+- The workflow's Cloudflare credential fallback is `CLOUDFLARE_API_TOKEN`, `CF_API_TOKEN`, or `CLOUDFLARE_TOKEN`; this is deployment authorization, not Owner login/bootstrap provisioning.
+- PR #102 exact head `850abb250ff2027d7bb5ce96ddd76778e28143a0`, Actions #1365 / run `49719464329`: validate job SUCCESS; `npm run check` PASS; isolated local D1 migration history PASS; `npm test` 367 pass, 0 fail, 3 TODO; production deployment job SKIPPED. PR remains OPEN/unmerged; review submissions=0.
+- No local source tests were run in this audit-only execution. No production deploy, D1 write/migration, restore, secret read/change, or user/session mutation occurred.
+- Direct web open of `https://biner.my.id` was inaccessible via the web tool and yielded no HTTP status or screenshot; no uptime conclusion is drawn. Public route/screenshot baseline remains PARTIAL.
+- Evidence: [Run 243](evidence/run243-worker-provenance-owner-secret-readiness-20261216-1822wib.md).

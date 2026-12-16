@@ -1738,3 +1738,14 @@ Cloudflare API read-only GET of the existing D1 resource reports `biner-db`, UUI
 ## Run 240 correction — audit branch pull-request association
 
 A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no pull request. Issue/PR number 60 has a different title (test(gate0): verify API error and account-ownership contracts) and is not confirmed as the audit branch's PR. Earlier progress notes that associated PR #60 with audit/gate0-v11 are superseded by this check. The audit branch exists and is updated directly; no PR association is claimed. The compare API returned 300 file entries (its response cap); all 300 returned paths were under docs/, but this call does not prove the complete changed-file list. Every commit made in Run 240 is documented as a docs/gate0 file update.
+
+
+## Run 243 — Worker v89 source provenance verified (2026-12-16T18:22:10+07:00)
+
+- Exact active ZIP reopened: SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; CRC PASS; MANIFEST 64/64.
+- Main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; audit branch pre-run `98fe79169fdcb0491fffcd255d6c289253e22273`.
+- Worker `biner` v89, active version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic. Domain `biner.my.id`; D1 binding `DB` -> `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- **Source provenance closed:** deployed `index.js.map` contains nine source files, and all nine `sourcesContent` strings exactly match repository files at commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`. The build commit timestamp is `2026-12-15T04:28:49Z`; v89 deployment was created `2026-12-15T04:30:16.168586Z`. Current main is 20 commits ahead / 0 behind this commit. Worker v89 is therefore traced to the historical build commit, not the current main tip.
+- Settings/secrets list exposes secret names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner names OWNER_USERNAME, OWNER_PASSWORD, BINER_BOOTSTRAP_KEY are absent. No values were read.
+- D1 SELECT snapshot: 24 tables, 28 migrations through `0028_winrate_multiplier_contract.sql`; roles admin=1/user=3/owner=0; owner_guard=0; Koin accounts/ledger/policy/batches/rounds/audit/admin operations=0. All queries: rows_written=0, changed_db=false.
+- No production or public/auth changes. See [Run 243 evidence](evidence/run243-worker-provenance-owner-secret-readiness-20261216-1822wib.md).
