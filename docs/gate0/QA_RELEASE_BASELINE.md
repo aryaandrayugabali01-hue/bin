@@ -3185,3 +3185,15 @@ Latest audit branch head is `14eb6d12f13b9deeee029f4ce5c2a6cf6f8e3dbb`; PR #60 r
 - Green CI is not active-ZIP acceptance: the current main/candidates still use PROBABILITY-only and 85–95% profit; the active ZIP requires BATCH_QUOTA and 89–95% profit.
 - No local npm run check/npm test was executed in this documentation-only run. No code changed, no deployment job was requested, and no production change occurred.
 - Next: use [ACCEPTANCE_MATRIX_ACTIVE_ZIP.md](ACCEPTANCE_MATRIX_ACTIVE_ZIP.md) to map actual QA cases and remaining contract gaps.
+
+
+## Run 242 - Exact Owner candidate CI and production release boundary (2026-12-16T17:27:20+07:00)
+
+- Production Worker biner: version 89, ID dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b; deployment f5623454-2c7c-451e-a0c2-fb59e28edff1; 100% traffic; domain biner.my.id; D1 binding DB -> biner-db (25ca82bc-ff0a-48ef-8a53-71cfa9832485).
+- Worker settings GET lists secret binding names ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET. Owner credential/bootstrap names are absent. Values were not read.
+- Production D1 metadata: 24 tables, 438272 bytes. Applied migrations: 28 through 0028_winrate_multiplier_contract.sql. Active Owner=0, owner_guard=0, Koin account/ledger/policy/batch/round/policy-audit rows=0. All D1 queries were SELECT-only; rowsWritten=0; changed_db=false.
+- PR #102 exact head 850abb250ff2027d7bb5ce96ddd76778e28143a0; Actions #1365 / run 49719464329: source pack PASS; full migration history on isolated local Wrangler D1 PASS; npm run check PASS; npm test 370 total, 367 pass, 0 fail, 0 skipped, 3 TODO. Validate job SUCCESS; Worker deploy job SKIPPED.
+- PR #102 is OPEN/unmerged. Review submissions=0; requested reviewers=0; review threads=0. Candidate remains unapproved and not live.
+- The immediate parent of current main, e624766bce76222d4d1767804b36ce71cd123d77, has push run #1292 validation SUCCESS and deployment SKIPPED. Cloudflare v89 metadata says source=wrangler and carries no commit annotation. Worker v89 source-to-commit mapping remains BELUM DIKETAHUI.
+- Public web search returned no indexed results; web open of https://biner.my.id failed inside the web tool without an HTTP status or screenshot. This does not establish that the site is down. Public HTTP/screenshot baseline remains BELUM DIKETAHUI.
+- No production deployment, D1 mutation, secret read/change, Owner provisioning, user/session change or public/auth change occurred. Evidence: [Run 242](evidence/run242-owner-bootstrap-pr102-readiness-20261216-1727wib.md).
