@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { generateOwnerBootstrapKey } from '../scripts/generate-owner-bootstrap-key.mjs';
+
+const generatorSource = await readFile(new URL('../scripts/generate-owner-bootstrap-key.mjs', import.meta.url), 'utf8');
+
+test('Owner bootstrap key generator uses Node crypto CSPRNG rather than Math.random', () => {
+  assert.match(generatorSource, /import \\{\\s*randomBytes\\s*\\} from 'node:crypto'/);
+  assert.match(generatorSource, /randomBytes\\(32\\)\\.toString\\('hex'\\)/);
+  assert.doesNotMatch(generatorSource, /Math\\.random/);
+});
 
 test('Owner bootstrap key generator returns exactly 32 bytes as 64 lowercase hex characters', () => {
   const key = generateOwnerBootstrapKey();
