@@ -6209,3 +6209,18 @@ Overall Gate 0 remains NO-GO. No production mutation or migration was performed.
 **Next exact task:** `G0-RUN258-PUBLIC-ROUTE-BASELINE-AND-SMOKE-TEST`.
 
 Evidence: [Run 257](evidence/run257-round-lifecycle-recovery-and-production-schema-drift-20261217-044204wib.md).
+
+
+## Run 258 — public baseline refresh decision (2026-12-17T04:42:04+07:00)
+
+| Gate area | Run 258 evidence | Decision |
+|---|---|---|
+| Public route/source inventory | Current-main route ownership and public GET API entry points re-read; 22 static asset paths already inventoried | PASS at source level |
+| Live HTTP baseline | Latest accepted full 42-URL run is Run 252; current web and container probes could not reach domain | PARTIAL; no fresh status claimed |
+| Screenshot/hash | Prior Run 238/249 evidence remains; Run 252 screenshot request still within rate-limit wait window | PARTIAL |
+| Visual comparison | Home 390×844 static region PASS after documented ticker mask; Admin/Owner and full surface comparison remain incomplete | PARTIAL |
+| Public protection | No public/auth source or route changed | PASS |
+
+Overall Gate 0 remains NO-GO. Next exact task: `G0-RUN259-MARKET-REFERENCE-PROVIDER-FRESHNESS-AND-FALLBACK-TRACE`.
+
+Evidence: [Run 258](evidence/run258-public-baseline-recheck-20261217-044204wib.md).
