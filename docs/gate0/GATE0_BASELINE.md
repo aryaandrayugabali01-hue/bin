@@ -1876,3 +1876,10 @@ Evidence: `evidence/run252-public-route-asset-restore-acceptance-20261217-0227wi
 - Worker secret binding names only: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Required Owner names are absent. Values were not read.
 - All D1 queries SELECT-only; `rows_written=0`; `changed_db=false`. No production mutation or deployment.
 - Candidate PR #102 current head `93e8ed04ccf2cfcbd720ef374a43a4676cf70e01`; exact-head CI #1474 pending. This candidate does not alter the deployed Worker.
+
+
+### Run 263 — repository/deployed schema drift (2026-12-17T06:38:31+07:00)
+
+- Current main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797` contains 30 migration files; production D1 has 28 applied through 0028. Unapplied main migrations: 0029 (default Global 50% policy/audit) and 0030 (canonical Market Reference symbol constraint).
+- Worker v89 `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` was created 2026-12-15T04:30:15.055542Z; current main commit f7a23 was committed 2026-12-15T05:53:51Z. Cloudflare version metadata source is `wrangler` and has no Git SHA; exact deployed source mapping remains BELUM DIKETAHUI.
+- Production D1 28-migration schema remains incompatible with current main's canonical symbol inputs and does not contain the default Global policy seeded by 0029. No migration was applied.
