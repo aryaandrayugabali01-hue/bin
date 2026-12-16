@@ -3268,3 +3268,14 @@ Latest audit branch head is `14eb6d12f13b9deeee029f4ce5c2a6cf6f8e3dbb`; PR #60 r
 - New missing Cloudflare API token fail-closed test 380 PASS; deployment workflow ordering test 379 PASS.
 - The 3 TODOs are unresolved active-ZIP requirements: BATCH_QUOTA, payout range 0.89–0.95 and total 1.89x–1.95x, and stake-bound reconciliation.
 - Production deployment job SKIPPED. No production D1 migration, Worker deploy, secret update, or user/session/balance mutation.
+
+## Run 249 — exact-head CI and release boundary (2026-12-16T23:25:40+07:00)
+
+- PR #102 remains OPEN/unmerged at exact head `ee168075587340bc12177e4d2d1bf82cc1a986b1`; review submissions=0; requested reviewers=0.
+- Actions #1413 / run `49834605631`: SUCCESS. Source pack PASS; isolated local D1 migration history PASS; `npm run check` PASS; `npm test` 380 total / 377 pass / 0 fail / 0 skipped / 3 TODO.
+- The 3 TODOs remain active-package acceptance gaps: BATCH_QUOTA, payout 0.89–0.95 / total 1.89x–1.95x, and stake-bound reconciliation.
+- Production deployment job SKIPPED. No production D1 migration, Worker deployment, secret write, or provisioning.
+- A local Git clone was attempted but failed because github.com DNS was unavailable; no local test result is claimed.
+- Production D1 restore and Worker rollback drills remain unverified. No independent human security review is recorded.
+- Evidence: [Run 249 production schema/source/market audit](docs/gate0/evidence/run249-production-schema-deployed-source-and-market-audit-20261216-2325wib.md).
+
