@@ -4,7 +4,7 @@
 **Authoritative package:** `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`  
 **Original source name:** `BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip`  
 **SHA-256:** `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`  
-**Archive verification:** 7,873,015 bytes; `unzip -t` PASS; 65 entries; no CRC errors.
+**Archive verification:** 7,873,015 bytes; `unzip -t` PASS; 65 entries; no CRC errors. `MANIFEST.json` lists 64 payload files; **64/64 byte-length and SHA-256 checks PASS**.
 
 ## 1. Repository and deployed identity
 
