@@ -1087,7 +1087,7 @@ test('Owner bootstrap refuses to promote a Member when Owner recovery credential
   try {
     await prepareWorkspace(workspace);
     await mkdir(persistDir, { recursive: true });
-    await writeFile(join(workspace, '.dev.vars'), 'BINER_BOOTSTRAP_KEY=' + bootstrapKey + '\\n');
+    await writeFile(join(workspace, '.dev.vars'), 'BINER_BOOTSTRAP_KEY=' + bootstrapKey + '\n');
 
     runWrangler([
       'd1', 'migrations', 'apply', 'biner-db', '--local', '--persist-to', persistDir
@@ -1098,7 +1098,7 @@ test('Owner bootstrap refuses to promote a Member when Owner recovery credential
         [memberId,'qa-no-owner-credentials-' + memberId + '@example.test','QA Member','local-only-hash','user','ACTIVE'].map(sqlLiteral).join(',') + ');',
       'INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (' +
         [memberTokenHash,memberId,expires].map(sqlLiteral).join(',') + ');'
-    ].join('\\n'));
+    ].join('\n'));
 
     worker = await startWorker(workspace, persistDir);
     const response = await api(worker.base, '/api/owner/bootstrap', {
@@ -1114,9 +1114,9 @@ test('Owner bootstrap refuses to promote a Member when Owner recovery credential
     assert.equal((await response.json()).error.code, 'OWNER_CREDENTIAL_CONFIGURATION_REQUIRED');
 
     const state = queryRows(workspace, persistDir,
-      'SELECT (SELECT COUNT(*) FROM users WHERE role=\\'owner\\') AS owners,' +
-      ' (SELECT COUNT(*) FROM owner_guard) AS guards,' +
-      ' (SELECT COUNT(*) FROM sessions WHERE token_hash=' + sqlLiteral(memberTokenHash) + ') AS member_sessions'
+      "SELECT (SELECT COUNT(*) FROM users WHERE role='owner') AS owners," +
+      " (SELECT COUNT(*) FROM owner_guard) AS guards," +
+      " (SELECT COUNT(*) FROM sessions WHERE token_hash=" + sqlLiteral(memberTokenHash) + ") AS member_sessions"
     )[0];
     assert.equal(Number(state.owners), 0, 'missing recovery credentials must not promote the Member');
     assert.equal(Number(state.guards), 0, 'missing recovery credentials must not claim owner_guard');
@@ -1126,7 +1126,6 @@ test('Owner bootstrap refuses to promote a Member when Owner recovery credential
     await rm(tempDir, { recursive: true, force: true });
   }
 });
-
 
 
 test('Concurrent Member Owner bootstrap claims exactly one singleton and preserves losing sessions', {
