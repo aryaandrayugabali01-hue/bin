@@ -1062,3 +1062,8 @@ Migration 0030's table CHECK admits PROBABILITY/BATCH_QUOTA, but its `koin_round
 - The ZIP does not specify an initial Global percentage. Main's later migration 0029 seeds 50.00%, but this is not in the ZIP and is not applied in production. Production has zero policy-version rows; no active Global policy is configured.
 - Synthetic reproduction: BATCH_QUOTA policy insert rejected with `KOIN_GLOBAL_POLICY_WINRATE_ONLY`; batch round insert rejected with `KOIN_ROUND_DISTRIBUTION_MODE_INVALID`; PROBABILITY control accepted. Payout constraints accepted 85 and 88, which the ZIP forbids.
 - Admin policy source, batch accounting, outcome distribution, and payout must remain NO-GO until the active-ZIP contract is reconciled in the ordered post-Gate-0 implementation stages. No outcome or Koin data changed.
+
+
+### Run 250 exact-head test-suite TODO evidence (2026-12-17T00:36:29+07:00)
+
+The Actions #1413 validate log confirms the test suite's three explicit TODOs correspond exactly to active-ZIP outcome gaps: BATCH_QUOTA/per-scope randomization/remainder audit; payout 0.89–0.95 and total 1.89x–1.95x; and unresolved 100–100,000 Koin hard bounds. The run is green because these tests are TODO, not because the missing behaviors are accepted. No implementation or production change was made.
