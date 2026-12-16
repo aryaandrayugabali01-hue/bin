@@ -102,9 +102,13 @@ Current `src/market-data.js`:
 
 ## 8. Public baseline and limitations
 
-- A fresh public screenshot was attempted through Cloudflare Browser Rendering. The first response returned image data but was not persisted because the response wrapper was not extracted correctly. The follow-up request was rate-limited with HTTP 429 and Retry-After 10 seconds. No new screenshot file or SHA-256 is claimed from this run.
-- Prior complete same-viewport evidence from Run 238 remains the last verified public image artifact. Direct public HTTP status and route-by-route smoke evidence were not refreshed in this run.
-- No public page, auth page, shared component or production route was changed.
+- A verified current Home screenshot is persisted at `docs/gate0/evidence/public/run249-home-v89-390x844-20261216.jpeg.base64` with adjacent JSON metadata. Viewport 390×844 CSS px, DPR 1, mobile/touch, JPEG quality 60, viewport-only.
+- Raw JPEG length 42,283 bytes; raw JPEG SHA-256 `652a45570a5b4c2c1adb026d2bced5777ea55a09cdbe41a7d98a4027882a1c74`; base64 evidence file SHA-256 `fd61b53b1fd76c87ba1e0d5c3fca9ea543a700f2fac4cfbecd7164ff81db2418`.
+- Visual inspection shows the frozen public root page retains digital-asset, multi-asset wallet and Long/Short trading marketing. It was not modified; Member UI separation remains to be proven.
+- A separate Browser Run Playwright GET-only smoke verified 20 routes/resources: 18×HTTP 200, `/sitemap.xml` HTTP 404, and retired invalid MOU URL HTTP 410. Root, legal, auth-shell, manifest, favicon final destination, robots, health/config/market API routes returned 200.
+- Route evidence: `docs/gate0/evidence/public/run249-public-route-smoke-20261216.json`. Full 40-route/22-asset status evidence remains Run 229; Run 238 remains the numeric Home/Privacy/Terms pixel-diff reference.
+- Run 249's viewport screenshot has not been numerically compared against the historical full-page reference. Admin/Owner visual comparison and a current full 40-route/22-asset refresh remain open. Public baseline remains PARTIAL.
+- No public page, route, auth page, shared component, or production Worker was changed.
 
 ## 9. Gate 0 decision
 
