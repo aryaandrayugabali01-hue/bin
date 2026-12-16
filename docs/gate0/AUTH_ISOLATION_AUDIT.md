@@ -2762,3 +2762,12 @@ The credential prerequisite is an implementation-safety condition derived from t
 - /api/admin/koin/* is selected through biner_admin_session although handleKoinRequest allows admin or owner. Whether Owner access is intended is BELUM DIKETAHUI; current source routing and role contract are inconsistent.
 - Auth limiter uses a 15-minute failure window and blocks after eight failures per key; control login's admission key is IP-based. No general or Koin-specific rate limiter was found.
 - See [Run 262 evidence](evidence/run262-api-role-external-consumer-inventory-20261217-052823wib.md). No auth/public source or production account/session/secret changed.
+
+
+## Run 263 — Owner bootstrap stale-cookie regression review (2026-12-17T06:30:25+07:00)
+
+- Current main still lacks Owner singleton binding and CSRF Origin/Fetch-Metadata enforcement; production Worker v89 remains unchanged.
+- PR #102 candidate now resolves `biner_owner_session` through `currentUser()` and selects it only when the resolved account role is exactly `owner`. A stale Owner cookie therefore no longer shadows a valid Member session during first bootstrap.
+- Added a Wrangler/local-D1 integration case sending both a valid Member cookie and a stale Owner cookie. Updated the source-contract test to assert validated Owner-session selection. Exact PR head `93e8ed04ccf2cfcbd720ef374a43a4676cf70e01`; Actions #1474 is PENDING, so runtime acceptance is not yet claimed.
+- PR #102 remains open/unmerged with zero review submissions and zero review threads. Production Owner secret binding names remain absent; values were not read. Owner authority/custody remains BELUM DIKETAHUI.
+- Evidence: [Run 263](evidence/run263-owner-bootstrap-stale-cookie-review-20261217-063025wib.md).
