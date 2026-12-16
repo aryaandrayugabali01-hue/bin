@@ -1046,3 +1046,10 @@ Migration 0030's table CHECK admits PROBABILITY/BATCH_QUOTA, but its `koin_round
 - Gate 0 outcome/admin remains NO-GO; no functional changes or migration executed.
 - Evidence: [Run 249 production schema/source/market audit](docs/gate0/evidence/run249-production-schema-deployed-source-and-market-audit-20261216-2325wib.md).
 
+### Run 249 frontend policy-default and disclosure check
+
+- Current `src/ui.js` line 4688 renders a “Default Winrate Global adalah 50.00%” notice. Active ZIP does not specify an initial value; migration 0029's 50% seed is not authorized without an active-package rule.
+- Current `src/ui.js` lines 5070 and 5100 display total payout 1.85x–1.95x; active ZIP requires 1.89x–1.95x (profit factor 0.89–0.95).
+- Confirmation UI at line 5100 does not display the exact required disclosure sentence with the effective percentage and source embedded in the sentence. It displays the value separately and uses shorter wording.
+- No changes applied; these are source-level acceptance blockers for the post-Gate-0 implementation stage.
+
