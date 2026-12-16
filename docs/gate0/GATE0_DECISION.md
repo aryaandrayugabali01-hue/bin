@@ -6306,3 +6306,12 @@ Evidence: [Run 262](evidence/run262-api-role-external-consumer-inventory-2026121
 **OVERALL: NO-GO.** PR #102 is candidate-only and unmerged. Exact-head CI is pending and independent human security review is outstanding. No functional Koin, round, ledger, schema, provisioning or production-data phase is authorized.
 
 Evidence: [Run 263](evidence/run263-owner-bootstrap-stale-cookie-review-20261217-063025wib.md).
+
+
+### Run 263 exact-head correction (2026-12-17T06:33:03+07:00)
+
+- Static review of the new source-contract test found its regex had double-escaped whitespace tokens. Corrected the assertion to match JavaScript whitespace syntax; runtime source and integration scenario were unchanged.
+- Test correction commit: `fd79c62cc097df8d47b1ba23a918e6bfe2f689cf`.
+- PR #102 exact current head: `fd79c62cc097df8d47b1ba23a918e6bfe2f689cf`.
+- Exact-head Actions #1480 / run `49932624587`: QUEUED at 2026-12-17T06:33:03+07:00. No pass is claimed. Prior run #1474 belongs to superseded head `93e8ed04ccf2cfcbd720ef374a43a4676cf70e01` and remains in progress.
+- The integration test's initial Owner bootstrap now sends both a valid Member session cookie and a stale Owner cookie; the valid Member session must still bootstrap the singleton Owner. The same test file already exercises Owner credential rotation, recovery and session revocation on isolated Wrangler local D1.
