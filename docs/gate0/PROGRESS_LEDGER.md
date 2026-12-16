@@ -4897,3 +4897,12 @@ A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no
 - Gate 0 decision: NO-GO. Critical mismatches remain: Owner bootstrap/guard and secrets, independent review, BATCH_QUOTA, payout 89–95%, unspecified 50% seed, unspecified stake limits, market mapping, public smoke/screenshots, production restore/rollback.
 - Change boundary: public/auth pages, Worker, D1, balances, ledger, rounds, settlements, users, sessions and secrets unchanged.
 - Next exact task: `G0-RUN250-OWNER-REVIEW-AND-OUTCOME-QA`.
+
+### Run 249 public screenshot correction
+
+- Full, uncapped Cloudflare Browser Rendering capture completed at 390×844 / DPR 1 / mobile.
+- Verified JPEG length 42,283 bytes; raw JPEG SHA-256 `652a45570a5b4c2c1adb026d2bced5777ea55a09cdbe41a7d98a4027882a1c74`.
+- Base64 artifact SHA-256 `fd61b53b1fd76c87ba1e0d5c3fca9ea543a700f2fac4cfbecd7164ff81db2418`.
+- Screenshot commit `b512fe10e0872dea1b3c217c1836cd14c7787292`; metadata commit `965a80c08ebf3b03dc809cccd906dc3fc0716093`.
+- `PUBLIC_BASELINE.md` correction commit `eccfea81de3a07faf84a8907c8f6a1fc095f9710`; `GATE0_BASELINE.md` correction commit `9615b7831653eff716e340631044ba342b9721b2`.
+- Route-by-route HTTP status/smoke remains BELUM DIKETAHUI; screenshot alone does not close the public baseline.
