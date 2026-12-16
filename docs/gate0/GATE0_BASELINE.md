@@ -1680,3 +1680,14 @@ Current production Worker `biner` is version 89 (`dbe2fa7d-8dcc-4e80-925c-49ca5f
 - Active Worker: `biner` v89, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`.
 - Existing D1: `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, 24 application tables, 28 applied migrations through 0028.
 - Authoritative ZIP SHA and manifest 64/64 checks PASS. Production remains read-only; no runtime or data changes.
+
+
+## Run 233 — refreshed identity and package verification (2026-12-16T08:28:58+07:00)
+
+- Exact authoritative ZIP SHA-256, CRC/integrity and manifest 64/64 checks PASS.
+- Current main: `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; audit branch pre-update: `470b45e6afe91b33a7df6ae44d744778d5f44d42`, 6 ahead / 0 behind main.
+- Worker `biner` v89, active version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic. Source-to-deployment Git SHA remains BELUM DIKETAHUI.
+- D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 28 applied migrations through 0028.
+- Production secret names only: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner/bootstrap secret names remain absent.
+- All production operations in this run were read-only; rows_written=0 and changed_db=false. No production/public/auth change.
+- Evidence: [Run 233](evidence/run233-current-source-worker-d1-ci-20261216-0828wib.md).
