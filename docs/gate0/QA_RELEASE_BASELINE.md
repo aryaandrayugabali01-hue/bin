@@ -3176,3 +3176,12 @@ Latest audit branch head is `14eb6d12f13b9deeee029f4ce5c2a6cf6f8e3dbb`; PR #60 r
 - Pause-race candidate PR #103 exact head `15400886ce14569811c31be8c398e7023e9f21c5`, Actions #1348 / 49710076567: validation SUCCESS; isolated D1 migration history PASS; 348 tests passed, 0 failed; deploy SKIPPED; PR open/draft and unreviewed.
 - Passing test results are not active-ZIP acceptance: main tests assert BATCH_QUOTA retirement and 85–95% payout, directly conflicting with the active package's required BATCH_QUOTA and 0.89–0.95 profit. The 15 December amendment/contract used by those tests is not accepted as product authority.
 - No local `npm run check` or `npm test` was executed during Run 239; only GitHub Actions logs were rechecked. No production deploy, D1 write, migration or restore was run.
+
+## Run 240 — exact-head workflow and review refresh — 2026-12-16T15:29:40+07:00
+
+- Main commit f7a23ff8dc5549f6980c213ff5fb69225a1ca797: GitHub Actions run 49474712778 completed SUCCESS.
+- PR #102 Owner/auth candidate head 1f0eef5e2f6b0c7391a47c239080cb31a1c7654d: run 49710822017 SUCCESS; PR OPEN/unmerged; review submissions 0. Latest PR evidence reports 366 pass, 0 fail, 3 TODO.
+- PR #103 GLOBAL pause atomicity candidate head 15400886ce14569811c31be8c398e7023e9f21c5: run 49710076567 SUCCESS; PR OPEN/DRAFT/unmerged; review submissions 0; latest PR evidence reports 348 pass, 0 fail.
+- Green CI is not active-ZIP acceptance: the current main/candidates still use PROBABILITY-only and 85–95% profit; the active ZIP requires BATCH_QUOTA and 89–95% profit.
+- No local npm run check/npm test was executed in this documentation-only run. No code changed, no deployment job was requested, and no production change occurred.
+- Next: use [ACCEPTANCE_MATRIX_ACTIVE_ZIP.md](ACCEPTANCE_MATRIX_ACTIVE_ZIP.md) to map actual QA cases and remaining contract gaps.
