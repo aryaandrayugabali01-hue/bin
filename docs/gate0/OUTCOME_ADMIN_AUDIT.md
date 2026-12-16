@@ -1111,3 +1111,12 @@ The Actions #1413 validate log confirms the test suite's three explicit TODOs co
 - Added runtime regression coverage for cross-origin Origin + Fetch Metadata, same-origin Origin paired with cross-site Fetch Metadata, and missing Origin + Fetch Metadata on a cookie-authenticated POST. Each case expects `403 CROSS_ORIGIN_FORBIDDEN` and verifies no session deletion or audit write.
 - Test commit: `7390f5c539a491c852227a475b2b623372671511`; current PR #102 exact head is the same commit.
 - Exact-head Actions #1484 / run `49933039320`: PENDING at report time. Previous #1480 is still in progress on superseded head `fd79c62cc097df8d47b1ba23a918e6bfe2f689cf`; no final pass is claimed.
+
+
+## Run 263 — payout and distribution contract mismatch (2026-12-17T06:38:31+07:00)
+
+- Current main `src/koin-engine.js:187-193` selects profit percentage 85–95 and total multiplier 18,500–19,500 bp; production migration 0028 enforces the same range. The active README requires 89–95% (0.89–0.95), therefore 85–88% outcomes violate the product contract. BigInt cent rounding uses ceiling and matches ROUND_UP.
+- Migration 0028 trigger `koin_policy_config_only_winrate` rejects GLOBAL BATCH_QUOTA and PER_USER batch fields; `koin_round_probability_only` rejects all non-PROBABILITY rounds. Main engine hardcodes PROBABILITY. The batch table exists but has zero rows. Required isolated GLOBAL/PER_USER BATCH_QUOTA is not implemented.
+- Migration 0029 (not yet applied to production) seeds Global 50.00% only when no Global policy exists; production policy versions and audit are currently zero.
+- PR #103 closes the GLOBAL pause race at round insertion but does not implement BATCH_QUOTA or fix the 85–88% payout range.
+- Exact D1 trigger and local synthetic SQLite evidence: [Run 263 evidence](evidence/run263-owner-bootstrap-stale-cookie-review-20261217-063025wib.md). No production writes.
