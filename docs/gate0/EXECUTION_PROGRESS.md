@@ -1220,3 +1220,12 @@ Evidence: [Run 254](evidence/run254-owner-identity-custody-and-restore-dispatch-
 - Found missing states 18/19, incomplete Devices & Sessions, extra Top Up detail route, wrong bottom-nav order and detail highlight, stale 1.85x–1.95x payout copy, abbreviated disclosure, and partial Admin Winrate artboards.
 - No source changes. Evidence: [Run 260](evidence/run260-frontend-nine-screens-fourteen-states-admin-map-20261217-044741wib.md).
 - Next exact task: `G0-RUN261-FRONTEND-TEST-COVERAGE-AND-ADMIN-WINRATE-ARTBOARD-TRACE`.
+
+
+## Run 261 — Admin Winrate UI and regression coverage — 2026-12-17T04:49:12+07:00
+
+- Task ID: `G0-RUN261-FRONTEND-TEST-COVERAGE-AND-ADMIN-WINRATE-ARTBOARD-TRACE`.
+- Inspected current-main `adminView()`, `tests/admin-winrate-slider.test.mjs` and `tests/koin-admin-ui.test.mjs`.
+- Confirmed Global/Per User sliders exist, but are combined; no pause, BATCH_QUOTA, effective-time/expiry, editable reason, or dedicated policy audit detail screen. Tests hard-code 50% default and 1.85x minimum, conflicting with active ZIP.
+- No source changes or production mutations. Evidence: [Run 261](evidence/run261-admin-winrate-ui-and-test-acceptance-audit-20261217-044912wib.md).
+- Next exact task: `G0-RUN262-API-ROLE-AND-EXTERNAL-CONSUMER-INVENTORY-COMPLETION`.
