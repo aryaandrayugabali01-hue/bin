@@ -1714,3 +1714,12 @@ Cloudflare API read-only GET of the existing D1 resource reports `biner-db`, UUI
 - Existing custom domain biner.my.id; existing D1 binding DB -> biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485. Source-to-deployment Git commit remains BELUM DIKETAHUI.
 - Production D1 read-only snapshot: 24 application tables; applied migration count 28, latest 0028_winrate_multiplier_contract.sql. Owner/owner_guard 0; Koin accounts/ledger/policies/batches/rounds 0; legacy wallets 18; global policy control singleton 1/unpaused.
 - All database operations in this run were read-only SELECTs; rowsWritten=0; changed_db=false. Evidence: [Run 237](evidence/run237-production-koin-trigger-owner-ci-20261216-1223wib.md).
+
+
+## Run 239 — current identity and archive-resolution status — 2026-12-16T14:25:01+07:00
+
+- Repository main: `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; audit branch pre-run: `9f6533f413ce7bb4a492614d0ba16bfb71dc4ff5`.
+- Worker `biner` v89, active version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` at 100%; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; version metadata source is `wrangler` and exposes no Git commit SHA.
+- Domain `biner.my.id`; D1 binding `DB` -> `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; production D1 remains at 28 applied migrations.
+- Requested authoritative ZIP path could not be resolved from the current Library listing. Requested SHA remains `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad` but was not re-hashed this run. Run 238 records the previous successful integrity/manifest verification.
+- No production or public/auth changes occurred. See [Run 239 evidence](evidence/run239-outcome-contract-reconciliation-20261216-1425wib.md).
