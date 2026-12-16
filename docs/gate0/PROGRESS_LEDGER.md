@@ -4790,3 +4790,21 @@ A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no
 - Next exact task: `G0-OWNER-SESSION-REVOCATION-ROTATION-245` — verify and, if needed, implement/test a safe Owner-wide session revocation mechanism on a non-production candidate branch before any credential rotation can be treated as recoverable.
 - Initial Run 244 ledger append commit: `b004d7e78d905c393dd6f87d1ca3266560e076f8` (verified as the audit branch head immediately after the append).
 - Evidence: [Run 244](evidence/run244-owner-credential-issuance-reset-audit-20261216-1932wib.md).
+
+## Run 245 — G0-OWNER-SESSION-REVOCATION-ROTATION-245
+
+- Timestamp: 2026-12-16T20:43:06+07:00 (Asia/Jakarta); UTC 2026-12-16T13:43:06Z.
+- Authority: exact Library ZIP reopened; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; CRC PASS; 65 archive entries.
+- Repository: main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; audit branch pre-run `bcd52494104740dbe5691e09fb3552f847a83335`; audit branch 125 ahead/0 behind main.
+- Candidate PR #102: base main; head `9972adc2a19ca65df00bba979515e0d1f8a45421`; branch 63 ahead/0 behind; OPEN/unmerged; reviews=0; requested reviewers=0.
+- Worker: `biner`, active v89 `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic. Domain `biner.my.id`. D1 binding DB -> `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Implemented on candidate PR branch: `POST /api/owner/sessions/revoke-all`; exact Owner session/role/owner_guard enforcement; reason required; delete all Owner sessions + conditional append-only audit in one D1 batch; clear Owner cookie and require reauthentication. No schema change.
+- Tests added: invalid reason no mutation; audit-trigger failure rolls back deletion; all three old Owner sessions revoked; audit written once; old tokens return 401; Member B remains authenticated; fresh Owner login succeeds; source-level guard/atomicity assertion.
+- Commits: `d1c4e144f72aeef095c0c413b957de4a1508772d`, `768025c257ef5954c5b617b1b605cfa289e132e5`, `88912250e019c170720e37a14da2485606e236df`, `1b46f700d11cf19a8c2dfaaa6b88219df339c89d`, final head `9972adc2a19ca65df00bba979515e0d1f8a45421`.
+- Command/test: Actions #1397 / run `49809886205` SUCCESS; full 30-migration isolated local D1 PASS; `npm run check` PASS; `npm test` 371 total / 368 pass / 0 fail / 0 skipped / 3 TODO. Deployment not run.
+- Fresh production D1 SELECT: migration 0028; Owner 0, Admin 1, Member 3, owner_guard 0, active Owner sessions 0; Koin accounts/ledger/policy versions/batches/policy audit/rounds/Admin operations all 0. `rows_written=0`, `changes=0`, `changed_db=false`.
+- Cloudflare Worker secrets inventory names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner/bootstrap secret bindings absent; values were not read.
+- Production impact: public/auth pages NO; Worker/version/traffic NO; D1 schema/data NO; balances/ledger/rounds/settlements/users/sessions NO; secret values NO; deployment NO.
+- Blockers: PR #102 still needs independent human review and merge/release; production Owner credentials/guard are absent; approved credential issuance/reset runbook remains BELUM DIKETAHUI; active ZIP BATCH_QUOTA/payout/stake TODOs remain.
+- Next exact task: `G0-OWNER-CREDENTIAL-ISSUANCE-RESET-RUNBOOK-246` — continue read-only Cloudflare versioned-secret workflow/runbook audit; document only verified project procedure and retain BELUM DIKETAHUI where approval is absent.
+- Evidence: [Run 245](evidence/run245-owner-session-revocation-qa-20261216-2043wib.md).
