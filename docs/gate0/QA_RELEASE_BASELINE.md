@@ -3251,3 +3251,12 @@ Latest audit branch head is `14eb6d12f13b9deeee029f4ce5c2a6cf6f8e3dbb`; PR #60 r
 - Exact-head Actions #1409 / run `49821205212`: local D1 migration history PASS; `npm run check && npm test` still in progress at evidence capture. Production deploy was not run.
 - Production D1 writes=0; changed_db=false. Worker and deployment unchanged.
 - Evidence: [Run 247](evidence/run247-owner-secret-rotation-review-20261216-2136wib.md).
+
+## Run 248 — exact-head CI and production release guard (2026-12-16T22:36:10+07:00)
+
+- PR #102 exact head ee168075587340bc12177e4d2d1bf82cc1a986b1; Actions #1413 / run 49834605631.
+- Source packing PASS; dependency installation PASS; all migrations applied to isolated local D1 PASS; npm run check && npm test remained IN PROGRESS at evidence capture.
+- Candidate deploy workflow now requires a non-empty Cloudflare API token for an explicitly approved production release. Required Worker secret-name inventory must pass before remote D1 migration; migration must pass before Worker deploy. Missing token now fails the job instead of silently skipping all production steps with a successful notice.
+- Production Worker remains v89 at 100%; D1 remains at 0028. Owner/bootstrap secret names remain absent. No production migration, deploy, secret write, or data mutation occurred.
+- Direct web opens for biner.my.id public routes were inaccessible in this run; no new HTTP status, screenshot, or visual hash is claimed. Prior baseline evidence remains the last recorded baseline.
+- Independent human security review, backup/restore verification, and Worker rollback acceptance remain open.
