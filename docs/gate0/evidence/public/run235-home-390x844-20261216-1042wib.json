@@ -1,0 +1,26 @@
+{
+  "route": "https://biner.my.id/",
+  "captured_at": "2026-12-16T10:42:00+07:00",
+  "method": "Cloudflare Browser Rendering screenshot API",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "deviceScaleFactor": 1,
+    "isMobile": true,
+    "hasTouch": true,
+    "isLandscape": false
+  },
+  "userAgent": "Chrome/159.0.8154.59",
+  "waitUntil": "networkidle2",
+  "waitForSelector": ".nx-public-landing visible",
+  "imageType": "jpeg",
+  "quality": 60,
+  "fullPage": false,
+  "byteLength": 54395,
+  "sha256": "931aa222f49a56c10f31f0f6e42a7d4bf132823cc86128f3a7f5a3b72c17fe33",
+  "comparisonBaseline": {
+    "file": "run229-home-v89-chrome159-390x844-202612160533wib.jpg.base64",
+    "sha256": "cfb59316b58f9fa59bb117a1633f83a1cff423747431990b820763c9cb6fa416"
+  },
+  "pixelDiff": "BELUM DIJALANKAN"
+}
