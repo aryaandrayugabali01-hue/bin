@@ -5710,3 +5710,21 @@ Cloudflare read-only GET confirms a current non-empty D1 time-travel bookmark fo
 - Production Worker/D1/users/sessions/roles/balances/ledger/rounds/settlements/public/auth pages remain unchanged.
 
 **GATE0_DECISION remains NO-GO.** Owner readiness is not accepted until CI #1365 passes, independent security review is recorded, and remaining critical Gate 0 matrix items are evidenced.
+
+## Run 237 — refreshed Gate 0 decision matrix (2026-12-16T12:23:31+07:00)
+
+| Area | Fresh evidence | Decision |
+|---|---|---|
+| Package / identity | Exact ZIP SHA matches; archive integrity PASS; MANIFEST 64/64 PASS | PASS |
+| Repository / audit branch | Main f7a23ff8dc5549f6980c213ff5fb69225a1ca797; audit head at run start 0d8128fff05ddc92c406a1d320b026f5f9af8e62; 63 ahead / 0 behind; PR #60 enumerates 391/391 docs-only paths | PASS for audit isolation |
+| Worker / D1 identity | Worker biner v89 / active version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, deployment f5623454-2c7c-451e-a0c2-fb59e28edff1, 100% traffic; DB binding points to existing biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485 | PARTIAL (source-to-deployment Git SHA remains unknown) |
+| Database / ledger | 24 application tables; 28 migrations through 0028; Koin tables/triggers exist but Koin accounts, ledger, policies, batches and rounds are all empty; legacy wallets 18 | NO-GO |
+| Outcome / Admin | Main source and production triggers hardcode PROBABILITY and 85–95% payout; BATCH_QUOTA is rejected; active ZIP requires BATCH_QUOTA and 89–95% payout | NO-GO |
+| Stake bounds | Existing code/trigger says 100–100,000 Koin; active ZIP contract marks hard min/max BELUM DIKETAHUI and lists presets 250/500/1,000/2,500 | NO-GO / unresolved contract |
+| Auth / ownership | PR #102 exact head 850abb250ff2027d7bb5ce96ddd76778e28143a0 passes CI #1365 (367 pass, 0 fail, 3 TODO), but is unmerged with no independent review; production Owner/owner_guard 0 and Owner secret binding names absent | NO-GO |
+| GLOBAL pause | PR #103 exact head 15400886ce14569811c31be8c398e7023e9f21c5 passes 348/348 but remains draft/open/unmerged and undeployed | PARTIAL |
+| Market reference | 30m timeframe and direct canonical XAU/EUR provider freshness mapping remain BELUM DIKETAHUI | NO-GO |
+| Public baseline | Run235 390x844 screenshot SHA 0336e82fecd60ea7d3bb1c52ee91ee6cf62ec5b03e408c13251b260e78078214; numeric same-viewport pixel diff remains pending | PARTIAL |
+| QA / release | PR #102 CI #1365 PASS; deployment skipped; Cloudflare D1 QA restore rehearsal and rollback proof remain incomplete | PARTIAL |
+
+**GATE0_DECISION: NO-GO.** No functional phase, production migration, provisioning, balance/ledger mutation, round settlement, user/session mutation or Worker deployment is authorized. The passing CI results apply only to isolated candidate branches. Evidence: [Run 237](evidence/run237-production-koin-trigger-owner-ci-20261216-1223wib.md).
