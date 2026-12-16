@@ -5783,3 +5783,22 @@ Cloudflare read-only GET confirms a current non-empty D1 time-travel bookmark fo
 **OVERALL: GATE 0 NO-GO.** Current source, tests, migrations and the 15 December amendment contain a conflicting product contract: PROBABILITY-only, 50% initial GLOBAL, 85–95% profit and 100–100,000 stake. The active 11 December ZIP requires BATCH_QUOTA, 0.89–0.95 profit and does not specify the numeric initial GLOBAL rate or stake bounds. Those later repository artifacts are drift, not authority. Additional critical gaps are production migration lag, canonical symbol schema mismatch, missing Owner readiness/review, and Worker-to-commit mapping.
 
 No implementation, migration, provisioning, balance/ledger/round mutation or deployment is authorized by this Run 239 audit. See [Run 239 evidence](evidence/run239-outcome-contract-reconciliation-20261216-1425wib.md).
+
+## Run 240 — active ZIP acceptance and drift decision — 2026-12-16T15:29:40+07:00
+
+| Area | Fresh evidence | Decision |
+|---|---|---|
+| Package identity | Exact ZIP SHA verified; CRC PASS; manifest 64/64 | PASS |
+| Main/source drift | PR #85/#86/#93/#95/#99 and commits 33305aa3/4b5527a4 trace later contract changes | NO-GO |
+| Distribution mode | Main source/tests/production triggers enforce PROBABILITY-only; active ZIP requires PROBABILITY + BATCH_QUOTA | NO-GO |
+| Payout | Main/production 85–95% profit; active ZIP 89–95% | NO-GO |
+| Initial GLOBAL rate | 50% exists only in later migration 0029; active ZIP does not specify numeric default | BELUM DIKETAHUI |
+| Stake bounds | Main/production 100–100,000; active ZIP does not specify hard min/max | BELUM DIKETAHUI |
+| Batch size/rounding | Batch semantics stated, exact size bounds and integer remainder algorithm absent | BELUM DIKETAHUI |
+| Production D1 | 28 migrations through 0028; zero Koin accounts/ledger/policy/batches/rounds; 18 legacy wallets | NO-GO |
+| Owner readiness | Active Owner 0, owner_guard 0; PR #102 open/unreviewed | NO-GO |
+| GLOBAL pause race | PR #103 open/draft/unreviewed | NO-GO |
+| Market schema | Production .vxc symbol CHECK; migration 0030 absent | NO-GO |
+| QA/release | Main/PR workflows green but test expectations conflict with active ZIP; rollback/review still incomplete | PARTIAL / NO-GO |
+
+GATE0_DECISION: NO-GO. Acceptance matrix created at [ACCEPTANCE_MATRIX_ACTIVE_ZIP.md](ACCEPTANCE_MATRIX_ACTIVE_ZIP.md). Do not begin functional rounds/outcomes, policy writes, provisioning, ledger changes or migrations. Continue independent Gate 0 source/schema/security/public-baseline verification.
