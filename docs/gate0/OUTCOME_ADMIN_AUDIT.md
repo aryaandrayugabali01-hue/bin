@@ -966,3 +966,12 @@ Migration 0030's table CHECK admits PROBABILITY/BATCH_QUOTA, but its `koin_round
 - Active package requires `PROBABILITY` and `BATCH_QUOTA`; current main/D1 remain PROBABILITY-only and reject BATCH_QUOTA.
 - Active package UI stake presets: 250, 500, 1,000 and 2,500 Koin; other options follow server configuration. It explicitly marks minimum/maximum stake as **BELUM DIKETAHUI**. Current source's 100–100,000 hard bounds are implementation facts, not an approved product limit.
 - No code, schema or D1 mutation was made for these discrepancies during Gate 0.
+
+## Run 237 — exact production trigger and source confirmation
+
+- Main source blob src/koin-engine.js: a7f05d48dc95c113fa9651cf179af580cceb95d2. resolvePolicy hardcodes distributionMode='PROBABILITY' and batchSize=null (line 137); startRound writes PROBABILITY into the snapshot and INSERT (lines 248, 265–270); insertPolicy sets Global mode to PROBABILITY and batchSize=null (lines 353–354).
+- Main source payout constants remain MIN_WIN_PROFIT_PERCENT=85 and MAX_WIN_PROFIT_PERCENT=95 (lines 187–190); settlement comment also states 85–95% profit / 1.85x–1.95x total (line 173). Source stake bounds remain 100–100,000 Koin (line 212), while the active ZIP contract says minimum/maximum are BELUM DIKETAHUI and only establishes presets 250/500/1,000/2,500.
+- Applied migration 0028 blob 424607f5f8ba7c0cb1789a495315a70882dbb9f1 and production sqlite_master independently confirm: koin_policy_config_only_winrate rejects BATCH_QUOTA; koin_round_probability_only rejects non-PROBABILITY mode, batch_id and batch_position; koin_round_validate_settlement restricts profit to 85–95% and total multiplier to 18,500–19,500 bp.
+- Production D1 has the Koin schema (24 application tables, 28 migrations through 0028) but zero Koin accounts, ledger rows, policy versions, batches and rounds. Schema existence is not live lifecycle acceptance.
+- Active ZIP requires PROBABILITY and BATCH_QUOTA, isolated Global/Per User batches, randomized order and remainder/partial audit; payout factor 0.89–0.95 and total multiplier 1.89x–1.95x. Current source and production triggers fail these requirements.
+- Do not implement the blocked outcome/policy/schema changes before Gate 0 GO. Decision remains NO-GO. Evidence: [Run 237](evidence/run237-production-koin-trigger-owner-ci-20261216-1223wib.md).
