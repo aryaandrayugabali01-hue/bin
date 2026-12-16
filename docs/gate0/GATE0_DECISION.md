@@ -5619,3 +5619,24 @@ Audit documentation branch latest head: `14eb6d12f13b9deeee029f4ce5c2a6cf6f8e3db
 **GATE0_DECISION: NO-GO.** No functional phase, production migration, provisioning, ledger mutation, round settlement or Worker deployment is authorized. Reassess only after active-ZIP contract reconciliation, Owner bootstrap review/secret readiness, market/public acceptance and QA restore/rollback evidence are complete.
 
 Evidence: [Run 233](evidence/run233-current-source-worker-d1-ci-20261216-0828wib.md).
+
+
+## Run 234 — refreshed Gate 0 decision matrix (2026-12-16T09:28:09+07:00)
+
+| Area | Fresh evidence | Decision |
+|---|---|---|
+| Package / identity | Exact ZIP SHA; archive integrity PASS; manifest 64/64 SHA-256 PASS | PASS |
+| Repository / audit branch | Main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; audit head `9366b1e0bc79c59eb1adfc1d14616ad3846c3beb`; 15 ahead / 0 behind; 300 docs-only paths | PASS for audit isolation |
+| Worker / deployment identity | v89, 100% traffic; binding DB to existing D1 verified; version metadata has no Git commit SHA | PARTIAL |
+| Database / ledger | Applied migrations 0001-0028; 0 Owner/owner_guard; 0 Koin accounts/ledger/policies/batches/rounds; live trigger path structurally present but end-to-end reconciliation unproven | NO-GO |
+| Migration contract | 0029 seeds 50% Global not set by active ZIP; 0030 adds canonical symbols but retains PROBABILITY-only and 85-95% / 1.85x-1.95x payout checks; hard stake bounds not defined in active contract | NO-GO |
+| Outcome / Admin | Live D1 rejects BATCH_QUOTA; payout range differs from active ZIP; exact-head CI still tests 50% default and 1.85x-1.95x | NO-GO |
+| Auth / ownership | No Owner or owner_guard production row; deployed Worker has no Owner/bootstrap secret binding names; PR #102 unmerged/unreviewed with 3 TODO | NO-GO |
+| GLOBAL pause | PR #103 candidate passes 348/348 but remains draft/open/unreviewed and not deployed | PARTIAL |
+| Market reference | Existing source lacks 30m/EURUSD/direct XAUUSD provider; exact freshness contract still not satisfied | NO-GO |
+| Public baseline | Web open inaccessible in this run; no fresh screenshot/status; full same-viewport comparison remains incomplete | PARTIAL |
+| QA / release | Audit exact-head Actions #1338 passes 347/347; local-only D1 migrations; deployment skipped; restore/rollback rehearsal incomplete | PARTIAL |
+
+**GATE0_DECISION: NO-GO.** No functional phase, production migration, provisioning, ledger mutation, round settlement, user mutation or Worker deployment is authorized. Continue only with read-only evidence and isolated non-production review/QA that does not implement gated round, outcome, balance, ledger or schema changes.
+
+Evidence: [Run 234](evidence/run234-live-worker-d1-contract-ci-20261216-0928wib.md).
