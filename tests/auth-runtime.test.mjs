@@ -400,3 +400,43 @@ test('successful Member login clears only the identifier bucket and preserves th
   assert.equal(DB.authAttempts.get(ipKey)?.attempts, 4, 'successful login must not erase failures shared by this IP');
   assert.equal(DB.authAttempts.has(identifierKey), false, 'successful login may clear only this identifier bucket');
 });
+
+
+test('unsafe cookie-authenticated mutations reject cross-origin and missing request context before session changes', async () => {
+  const DB = new FakeD1();
+  const token = 'qa-csrf-session-token-only';
+  DB.sessions.push({
+    token_hash:createHash('sha256').update(token).digest('base64'),
+    user_id:'qa-member-csrf',
+    expires_at:new Date(Date.now()+60_000).toISOString()
+  });
+  const env = { DB };
+  const cases = [
+    {
+      name:'cross-origin Origin and Fetch Metadata',
+      headers:{ Origin:'https://attacker.example', 'Sec-Fetch-Site':'cross-site' }
+    },
+    {
+      name:'same-origin Origin with cross-site Fetch Metadata',
+      headers:{ Origin:'https://biner.web.id', 'Sec-Fetch-Site':'cross-site' }
+    },
+    {
+      name:'missing Origin and Fetch Metadata',
+      headers:{}
+    }
+  ];
+
+  for (const scenario of cases) {
+    const response = await app.fetch(new Request('https://biner.web.id/api/auth/logout', {
+      method:'POST',
+      headers:{
+        Cookie:'biner_session='+encodeURIComponent(token),
+        ...scenario.headers
+      }
+    }), env, {});
+    assert.equal(response.status,403,scenario.name);
+    assert.equal((await response.json()).error.code,'CROSS_ORIGIN_FORBIDDEN',scenario.name);
+    assert.equal(DB.sessions.length,1,'rejected CSRF requests must not revoke the session');
+    assert.equal(DB.audit.length,0,'rejected CSRF requests must not append an audit event');
+  }
+});
