@@ -5671,3 +5671,8 @@ Evidence: [Run 235](evidence/run235-global-pause-d1-race-20261216-1028wib.md).
 - All other critical blockers remain: BATCH_QUOTA unsupported in production, payout 85–95% rather than 89–95%, 0029 seed 50% unspecified, 0030 incomplete, market symbol/timeframe gaps, partial public baseline and incomplete restore/rollback proof.
 
 **GATE0_DECISION: NO-GO.** No production changes.
+
+
+## Run 235 addendum — backup/restore evidence
+
+Cloudflare read-only GET confirms a current non-empty D1 time-travel bookmark for `biner-db`; the restore endpoint is present in the official API schema. No production export or restore was executed. The isolated local snapshot-restore regression passed in Actions #1350. Cloudflare D1 QA restore rehearsal and rollback verification remain PARTIAL, so this item does not change the NO-GO decision.
