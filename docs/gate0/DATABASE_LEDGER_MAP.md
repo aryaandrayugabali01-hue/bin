@@ -1601,3 +1601,13 @@ A fresh SELECT from production `sqlite_master` confirms `koin_rounds.symbol` is 
 - Live triggers still reject BATCH_QUOTA and enforce 85-95% win profit / 1.85x-1.95x total multiplier. Live symbol CHECK remains legacy .vxc-only. Pending 0030 does not fix the mode/payout mismatch; pending 0029 seeds 50% Global without an active-package default.
 - All SQL statements were SELECT-only. Every query reported `rows_written=0`; `changed_db=false`. No DDL/DML, migration, export, restore, provisioning or production write occurred.
 - Evidence: [Run 234](evidence/run234-live-worker-d1-contract-ci-20261216-0928wib.md).
+
+
+## Run 235 — live production D1 and pause-control recheck (2026-12-16T10:28:00+07:00)
+
+- Cloudflare D1 read-only schema query returned 24 application tables and active trigger definitions. Applied migration ledger remains 0001–0028, latest `0028_winrate_multiplier_contract.sql`.
+- Counts: 1 ACTIVE admin, 3 ACTIVE users, 0 Owner, `owner_guard=0`; `koin_accounts=0`; `koin_ledger=0`; `koin_admin_operations=0`; `koin_policy_versions=0`; `koin_policy_audit=0`; `koin_policy_batches=0`; `koin_rounds=0`; `koin_policy_control=1` with `is_paused=0`; `wallets=18`.
+- Live `koin_round_probability_only` trigger rejects BATCH_QUOTA and checks the current payout snapshot at 1.85x–1.95x. Settlement trigger retains 85–95% profit bounds. The active ZIP requires BATCH_QUOTA and 0.89–0.95 profit (1.89x–1.95x total return).
+- Main `src/koin-engine.js` still has a pause check separated from the round INSERT. Candidate PR #103 changes the insert to conditional `INSERT ... SELECT`; new SQLite D1 integration regression verifies a pause injected at that exact boundary blocks a Member with PER_USER override without changing account or ledger rows.
+- Production SQL was SELECT-only. All query metadata: rows_written=0; changed_db=false. No migration, DDL/DML, provisioning, export, restore or production write.
+- Evidence: [Run 235](evidence/run235-global-pause-d1-race-20261216-1028wib.md).
