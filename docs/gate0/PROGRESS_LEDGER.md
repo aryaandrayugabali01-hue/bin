@@ -4906,3 +4906,13 @@ A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no
 - Screenshot commit `b512fe10e0872dea1b3c217c1836cd14c7787292`; metadata commit `965a80c08ebf3b03dc809cccd906dc3fc0716093`.
 - `PUBLIC_BASELINE.md` correction commit `eccfea81de3a07faf84a8907c8f6a1fc095f9710`; `GATE0_BASELINE.md` correction commit `9615b7831653eff716e340631044ba342b9721b2`.
 - Route-by-route HTTP status/smoke remains BELUM DIKETAHUI; screenshot alone does not close the public baseline.
+
+### Run 249 public baseline completion note
+
+- Current public root screenshot is now saved and verified; the earlier incomplete screenshot note is superseded.
+- Screenshot artifact: `docs/gate0/evidence/public/run249-home-v89-390x844-20261216.jpeg.base64`.
+- Raw JPEG SHA-256: `652a45570a5b4c2c1adb026d2bced5777ea55a09cdbe41a7d98a4027882a1c74`; base64 file SHA-256: `fd61b53b1fd76c87ba1e0d5c3fca9ea543a700f2fac4cfbecd7164ff81db2418`.
+- Screenshot and metadata commits: `b512fe10e0872dea1b3c217c1836cd14c7787292` and `965a80c08ebf3b03dc809cccd906dc3fc0716093`.
+- Visual check confirms the existing frozen public homepage contains legacy digital-asset wallet and Long/Short trading messaging. It was not changed; Member UI isolation remains to be proven.
+- `PUBLIC_BASELINE.md` visual-observation commit `9c4d5c6758480e037111626b9bfc6109a68c2c94`; `GATE0_DECISION.md` refinement commit `92e4542a306eeefc623d8687d15aaf20d4337ffe`.
+- Public root image evidence is PASS; origin HTTP status and all-route smoke remain BELUM DIKETAHUI. Gate 0 remains NO-GO.
