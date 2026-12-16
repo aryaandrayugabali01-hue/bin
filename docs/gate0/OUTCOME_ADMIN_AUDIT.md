@@ -1034,3 +1034,15 @@ Migration 0030's table CHECK admits PROBABILITY/BATCH_QUOTA, but its `koin_round
 - Current main migration 0029 seeds GLOBAL winrate 50.00% and writes a policy audit event. The active ZIP does not define an initial target value; only the range 0–100% and scope precedence are specified. Initial Global target must remain BELUM DIKETAHUI, and the 50% seed is not established by the active ZIP.
 - Current main migration 0030 does not resolve the production BATCH_QUOTA-rejecting trigger or the 85–95% payout constraint. The production DB has not applied 0029 or 0030.
 - Gate 0 remains NO-GO; no outcome, policy, or round migration may be applied before the unresolved contract is reconciled.
+
+## Run 249 — active outcome contract versus code and production triggers (2026-12-16T23:25:40+07:00)
+
+- Active ZIP README requires PROBABILITY and BATCH_QUOTA, isolated Global/Per User batches, immutable snapshots, and random win-profit factor 0.89–0.95 in 0.01 steps.
+- Current main `src/koin-engine.js:132-143` hardcodes PROBABILITY; lines 187–190 use 85–95%; lines 334–354 reject distributionMode/mode/batchSize and force PROBABILITY.
+- Deployed v89 Koin engine is an older source blob than current main; it also hardcodes PROBABILITY and 85–95%, and still accepts historical `.vxc` symbols.
+- Production triggers independently reject BATCH_QUOTA and allow 85–95% / 1.85x–1.95x, not the active package's 89–95% / 1.89x–1.95x.
+- Main migration 0029 seeds Global 50.00%; active ZIP does not specify an initial Global target, so 50% is BELUM DIKETAHUI and not approved by the active package. Migration 0030 changes symbols but does not fix Batch Quota or payout constraints. Neither is applied in production.
+- Current code stake range is 100–100,000 Koin; active package does not define a min/max, so the production rule remains BELUM DIKETAHUI as a product decision.
+- Gate 0 outcome/admin remains NO-GO; no functional changes or migration executed.
+- Evidence: [Run 249 production schema/source/market audit](docs/gate0/evidence/run249-production-schema-deployed-source-and-market-audit-20261216-2325wib.md).
+
