@@ -25,5 +25,12 @@
   "browser_engine": "Cloudflare Browser Rendering; exact Chromium build BELUM DIKETAHUI",
   "http_status": "BELUM DIKETAHUI; screenshot endpoint does not expose origin HTTP status",
   "screenshot_path": "docs/gate0/evidence/public/run249-home-v89-390x844-20261216.jpeg.base64",
-  "screenshot_commit": "b512fe10e0872dea1b3c217c1836cd14c7787292"
+  "screenshot_commit": "b512fe10e0872dea1b3c217c1836cd14c7787292",
+  "separate_route_smoke": {
+    "route": "/",
+    "http_status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "evidence": "docs/gate0/evidence/public/run249-public-route-smoke-20261216.json"
+  },
+  "screenshot_endpoint_navigation_status": "BELUM DIKETAHUI; screenshot quick action does not return the navigation response status"
 }
