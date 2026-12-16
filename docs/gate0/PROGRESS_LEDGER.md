@@ -5035,3 +5035,21 @@ A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no
 - Exact-head GitHub Actions run #1471: SUCCESS. Validation job: SUCCESS. Full migration history applied to isolated local D1: SUCCESS. Command npm run check && npm test: SUCCESS. Test summary: 347 pass, 0 fail, 0 todo. Existing Worker deployment job: SKIPPED.
 - Audit branch is still unmerged. Gate 0 remains NO-GO due the API/Owner/CSRF/schema and functional acceptance blockers recorded above.
 - Next task remains G0-RUN263-OWNER-SESSION-CSRF-AND-API-ROUTE-REGRESSION-REVIEW.
+
+
+## Run 263 — G0-RUN263-OWNER-SESSION-CSRF-AND-API-ROUTE-REGRESSION-REVIEW (2026-12-17T06:30:25+07:00)
+
+- Authority: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP CRC PASS; manifest 64/64 file hashes and lengths PASS.
+- Repo main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; audit branch before this run `6aa183ac995f1dcfde5939eaffb2ca5bb7439c2c` (291 ahead / 0 behind; 300 changed paths, all docs/).
+- Worker `biner` v89 `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic. D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding DB.
+- Completed eight auth/security source checks: Owner guard binding, first-bootstrap cookie routing, stale Owner cookie edge, atomic bootstrap batch, CSRF Origin/Fetch Metadata, dual-key auth limiter, Owner recovery/revocation, required-secret deployment gate.
+- Found and fixed candidate-only stale-cookie shadowing in PR #102. Source commit `ce4de723c62d45b71b8dcca19021c8fdbca626c3`; local-D1 integration test commit `f311e0d5ee8b0f6cd50ad49e8dcc724081c58267`; source-contract test commit `93e8ed04ccf2cfcbd720ef374a43a4676cf70e01`. Exact current PR head is the last commit.
+- Exact-head Actions #1474 / run `49932058969`: PENDING at report time. No test pass is claimed. PR #102 remains OPEN/unmerged with no independent review.
+- PR #103 exact head `15400886ce14569811c31be8c398e7023e9f21c5`; Actions #1348 SUCCESS (348/348), draft/open/unmerged.
+- Fresh production D1 SELECT: 25 tables; 28 migrations through 0028; Owner/guard 0/0; Admin 1; Members 3; legacy wallets 18; Koin accounts/ledger/rounds/policy versions/batches/audit all 0; global control row unpaused. Every query reports rows_written=0 and changed_db=false.
+- Secret binding names only: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Required Owner secret names absent; secret values not read.
+- Cloudflare D1 official Time Travel documentation updated 2026-12-08: always-on, retention 7 days Free / 30 days Paid, restore is destructive in-place. Account plan and restore acceptance remain BELUM DIKETAHUI; production snapshot workflow not run.
+- Audit files updated: evidence Run 263, AUTH_ISOLATION_AUDIT.md, GATE0_DECISION.md, GATE0_BASELINE.md, QA_RELEASE_BASELINE.md, PROGRESS_LEDGER.md. Documentation only on audit branch; no deploy.
+- Tests: package SHA/CRC/manifest PASS; D1 SELECT-only PASS (rows_written=0, changed_db=false); PR #102 exact-head CI pending; no local checkout available to run npm commands directly.
+- Production boundary: public/auth pages NO CHANGE; Worker NO CHANGE; D1 NO CHANGE; balances/ledger/rounds/settlements/users/sessions NO CHANGE; no production export/restore, migration, provisioning, secret read or deployment.
+- Gate 0 remains NO-GO. Next exact task: `G0-RUN264-PR102-CI-1474-STALE-OWNER-COOKIE-REGRESSION-CLOSEOUT` — poll exact-head CI, fix any failing tests on PR #102, then continue independent security review; keep merge/deploy blocked pending human review and Owner secret custody.
