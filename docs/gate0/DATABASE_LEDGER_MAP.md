@@ -1632,3 +1632,13 @@ A fresh SELECT from production `sqlite_master` confirms `koin_rounds.symbol` is 
 - No migration, DDL/DML, provisioning, export, restore or production write occurred. Query metadata: `rows_written=0`; `changed_db=false`.
 - Evidence: [Run 238 public pixel diff and Koin trigger report](evidence/run238-public-pixel-diff-production-koin-trigger-20261216-1341wib.md).
 
+
+
+## Run 239 — production Koin schema and migration reconciliation — 2026-12-16T14:25:01+07:00
+
+- Production `biner-db` is at 28 applied migrations through `0028_winrate_multiplier_contract.sql`; 0029 and 0030 are present in main but unapplied.
+- The GLOBAL pause-control singleton exists and is unpaused. GLOBAL policy versions, PER_USER policy versions, Koin accounts, ledger, policy audit, policy batches, rounds and Admin operations all have zero rows. Active Owner and `owner_guard` also have zero rows.
+- Production `koin_rounds` still has the historical `.vxc` symbol CHECK. Main source accepts only the four canonical symbols; migration 0030 is needed for schema compatibility but is not applied. The active Worker v89 source commit is not exposed in version metadata, so live request behavior is not inferred from main source.
+- Production triggers enforce PROBABILITY-only and payout 85–95% / total 1.85x–1.95x. Stake trigger is 100.00–100,000.00 Koin. The active ZIP requires BATCH_QUOTA and 0.89–0.95 profit; it does not define stake bounds or a 50% initial GLOBAL default.
+- Migration 0029 would seed 50.00% GLOBAL based on a 15 December rationale not contained in the active ZIP. Migration 0030 changes symbols but retains PROBABILITY-only and 85–95% payout triggers.
+- All statements were SELECT-only; `rowsWritten=0`; `changed_db=false`. See [Run 239 evidence](evidence/run239-outcome-contract-reconciliation-20261216-1425wib.md).
