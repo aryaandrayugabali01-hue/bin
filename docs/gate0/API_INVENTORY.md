@@ -2677,3 +2677,11 @@ PR #103 adds a same-statement GLOBAL pause predicate to round creation and passe
 - `POST /api/admin/koin/pause` updates Global pause and audit atomically. Current source Admin Koin handler accepts Admin or Owner session roles.
 - `GET /api/admin/koin/batches` is read-only; no active BATCH_QUOTA create/allocate/settle API path exists. Current resolver and policy writer hardcode PROBABILITY.
 - Evidence: [Run 256](evidence/run256-admin-winrate-scope-pause-snapshot-audit-20261217-0439wib.md).
+
+
+## Run 259 — Market API and Koin feed status (2026-12-17T04:45:24+07:00)
+
+- Public `GET /api/market` calls `getLiveMarketSnapshot()` and returns legacy ticker assets only. Provider order Kraken → Binance → CoinGecko; 5s cache, 60s max stale, 5s provider timeout. On total failure it returns HTTP 200 with `marketAvailable=false`, `isLive=false`, empty markets and null updatedAt.
+- `GET /api/market?symbol=...` and `?rates=...` are intercepted by `isLegacyFinancialApiRoute` and return 410. Legacy chart UI still calls the symbol query path; `getLiveTradeMarketData()` is not connected to the current route.
+- Koin Member Home/Arena have no market fetch; they render placeholders for BTC/USDT, ETH/USDT, XAU/USD and EUR/USD. No authenticated Koin Market Reference endpoint exists.
+- Evidence: [Run 259](evidence/run259-market-reference-provider-freshness-audit-20261217-044524wib.md).
