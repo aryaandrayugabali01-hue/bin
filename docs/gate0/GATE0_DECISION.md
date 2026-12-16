@@ -5883,3 +5883,17 @@ The audit branch is now at `33e1b28329b2c1140bcaf497d3dc7a03787347e9` (111 ahead
 | Production D1 identity | Owner=0, owner_guard=0; admin=1, user=3; latest migration 0028 | NO-GO |
 
 **GATE0_DECISION: NO-GO.** Provider secret-management capability is verified, but the project-approved Owner issuance/reset process and Owner-wide session revocation are not. No Owner secret was written, rotated, deleted, or deployed. No production D1 mutation or Worker deployment occurred. See [Run 244 evidence](evidence/run244-owner-credential-issuance-reset-audit-20261216-1932wib.md).
+
+## Run 245 — refreshed Gate 0 decision (2026-12-16T20:43:06+07:00)
+
+| Area | Fresh evidence | Decision |
+|---|---|---|
+| Owner-wide session revocation | Candidate PR #102 head `9972adc2a19ca65df00bba979515e0d1f8a45421`; atomic server-side delete + conditional audit + cookie clear; local-D1 regression; Actions #1397 SUCCESS | PASS in isolated QA; PARTIAL for production |
+| Candidate QA | Full 30-migration isolated local D1 PASS; `npm run check` PASS; `npm test` 368 pass / 0 fail / 3 TODO | PASS for candidate validation |
+| PR review/release | PR #102 OPEN/unmerged, 63 ahead/0 behind, 0 reviews, 0 requested reviewers; candidate not deployed | NO-GO |
+| Production Owner readiness | Owner=0, owner_guard=0, active Owner sessions=0; OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY absent | NO-GO |
+| Owner credential issuance/reset | No project-approved operator runbook found; provider capability alone is not approval | BELUM DIKETAHUI / NO-GO |
+| Production D1 | 28 migrations through 0028; all Koin operational counts 0; SELECT metadata rows_written=0, changed_db=false | PASS for read-only boundary; NO-GO for activation |
+| Active-ZIP outcome contract | Current source/0028 still retire BATCH_QUOTA and enforce 85–95% profit; active ZIP requires BATCH_QUOTA and 0.89–0.95 | NO-GO |
+
+**OVERALL: GATE 0 NO-GO.** The Owner session revocation candidate passes isolated QA, but it is not deployed, Owner credentials and guard identity are absent, independent review is outstanding, and active-ZIP outcome/schema gaps remain. No production provisioning, migration, ledger/round mutation or Worker deployment is authorized. Evidence: [Run 245](evidence/run245-owner-session-revocation-qa-20261216-2043wib.md).
