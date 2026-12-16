@@ -3111,3 +3111,13 @@ Latest audit branch head is `14eb6d12f13b9deeee029f4ce5c2a6cf6f8e3dbb`; PR #60 r
 - No workflow run or combined status is recorded yet for this final head. The 347/347 PASS result from Actions #1338 applies to earlier exact head `9366b1e0bc79c59eb1adfc1d14616ad3846c3beb`, not the final documentation-only commits.
 - PR #60's complete paginated file list has 387 changed paths, all under `docs/`; no runtime, auth, public source or `tests/` path is changed.
 - Do not claim final-head CI acceptance until a run/status for `7bfec5fbd85b164778b21720d04e4933974833e1` is available.
+
+
+## Run 235 — exact-head pause-race regression CI (2026-12-16T10:28:00+07:00)
+
+- PR #103 branch `fix/koin-global-pause-atomicity`, exact head `15400886ce14569811c31be8c398e7023e9f21c5`.
+- GitHub Actions #1348 / run `49710076567`: SUCCESS. `npm run source:pack` PASS; full migration history applied to ephemeral Wrangler local D1 PASS; `npm run check` PASS; `npm test` **348 passed, 0 failed, 0 skipped, 0 TODO**.
+- The existing Koin SQLite D1 integration subtest passed with the new race injection assertion. It exercises the handler against the repository's migrated SQLite schema; it is not a live Cloudflare production transaction.
+- Deploy job: SKIPPED. PR #103 remains draft/open/unmerged and the candidate has not changed Worker or D1.
+- Production D1 read-only check remains at migration 0028 with no Koin accounts, ledger, policies or rounds. Production backup/restore and Worker rollback rehearsal remain incomplete.
+- Evidence: [Run 235](evidence/run235-global-pause-d1-race-20261216-1028wib.md).
