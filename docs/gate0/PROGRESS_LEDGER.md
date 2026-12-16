@@ -4974,3 +4974,10 @@ A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no
 - Tests: ZIP SHA/CRC/manifest PASS; production D1 SELECT-only PASS; synthetic trigger/schema reproductions PASS; exact-head CI #1413 PASS with 3 TODO. No local project checkout/build was run in this environment.
 - Gate 0 remains NO-GO. No public/auth source, production Worker, D1, balances, ledger, rounds, settlements, users, sessions, or secret values changed. D1 rows_written=0; changed_db=false.
 - Next exact task: `G0-RUN251-MARKET-PROVIDER-AND-PUBLIC-BASELINE-RECHECK`; retain Owner independent review and restore/rollback as open blockers.
+
+
+### Run 250 CI log reconciliation (2026-12-17T00:36:29+07:00)
+
+- Re-read validate job `153551683278` for Actions #1413. It executed local migration application then `npm run check && npm test`; summary is 380 total / 377 pass / 0 fail / 3 TODO.
+- Exact TODOs: test 114 BATCH_QUOTA + scope isolation + randomized order + remainder audit; test 115 payout 0.89–0.95 / total 1.89x–1.95x; test 116 reconcile current 100–100,000 Koin bounds with ZIP presets/contract.
+- These TODOs remain open acceptance gaps. Production deploy job 153554534850 was SKIPPED.
