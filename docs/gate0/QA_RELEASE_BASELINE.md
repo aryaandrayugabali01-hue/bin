@@ -3360,3 +3360,12 @@ Evidence: `evidence/run252-public-route-asset-restore-acceptance-20261217-0227wi
 - GitHub connector supports GET-only workflow reads; no workflow-dispatch/POST action is exposed. Candidate restore workflow was not dispatched. No production export, restore, D1 write, migration, or Worker rollback was performed. The candidate workflow warns that export can temporarily block D1 queries and requires D1 Write permission.
 - D1 Time Travel bookmark and previous Worker v88 remain available references only; restore and rollback acceptance are NOT VERIFIED.
 - Evidence: [Run 253](evidence/run253-owner-bootstrap-security-review-restore-access-20261217-0327wib.md).
+
+
+## Run 254 — Exact-head CI and restore dispatch capability (2026-12-17T04:30:10+07:00)
+
+- Audit PR #60 current head 385b602261b5fa292bd6b5eb8afda3d467ec5ed6: Actions #1456 / run 49898378142 SUCCESS. Source pack and isolated local D1 migration history PASS; npm run check PASS; npm test 347/347 PASS, 0 fail, 0 TODO; production deploy SKIPPED.
+- PR #102 candidate head ee168075587340bc12177e4d2d1bf82cc1a986b1: Actions #1413 / run 49834605631 SUCCESS; isolated local D1 migrations and check PASS; npm test 377 pass / 0 fail / 3 TODO; deployment SKIPPED. No human review submitted.
+- Main restore workflow is manual-dispatch-only and runs export → local restore → current-main migrations. Candidate PR #102 adds explicit export confirmation and exact snapshot restore/equivalence verification without applying migrations to the restored snapshot.
+- The connected GitHub toolset exposes GET reads and reruns of existing jobs, but no workflow-dispatch action. No dispatch, production export, restore, undo, or Worker rollback occurred. Candidate workflow warns export may temporarily block D1 queries and requires D1 Write permission.
+- Restore/rollback acceptance remains NOT VERIFIED. Evidence: [Run 254](evidence/run254-owner-identity-custody-and-restore-dispatch-20261217-0430wib.md).
