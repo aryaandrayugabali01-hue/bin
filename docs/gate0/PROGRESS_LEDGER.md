@@ -4678,3 +4678,20 @@ This section supersedes earlier in-run pending/429 statuses above.
 ## Run 240 correction — audit branch pull-request association
 
 A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no pull request. Issue/PR number 60 has a different title (test(gate0): verify API error and account-ownership contracts) and is not confirmed as the audit branch's PR. Earlier progress notes that associated PR #60 with audit/gate0-v11 are superseded by this check. The audit branch exists and is updated directly; no PR association is claimed. The compare API returned 300 file entries (its response cap); all 300 returned paths were under docs/, but this call does not prove the complete changed-file list. Every commit made in Run 240 is documented as a docs/gate0 file update.
+
+## Run 240 — commit map, validation and final branch checkpoint
+
+- New acceptance matrix commit: 9f52e97e468adb2d9c1b41d217fa09c26a49ed1a.
+- Run 240 evidence final commit after correction: d0b093d449f6ee87a07a14b1f5dc28896ba1cebf.
+- GATE0_BASELINE final correction commit: b5ea735d9cc02e2709ebec003f47f5191cad390a.
+- DATABASE_LEDGER_MAP commit: c8856f516c0516e27d0efce8ca0faa8cf88f507d.
+- OUTCOME_ADMIN_AUDIT commit: 5819219fd76b77170b8c2b57ae26da6b958ff40f.
+- QA_RELEASE_BASELINE commit: a4a252303d0ab8fcd1251f7d0715bc3756ac087b.
+- GATE0_DECISION final correction commit: 208b0751b33f1f51bdf07ded8472f19659c136a9.
+- evidence/README.md commit: 6e3ff2fa969b1a5bf7feaaeed45460a0f5ebfecb.
+- Prior PROGRESS_LEDGER append/correction commits: b637425862bb96e272e8df92e7c37fee22c90cbf; 3f5389aa643c46976a7f5d4773aa628a1676f5f1; c3729e437c2874582b6cc2ce1f592e800d58d98d.
+- Verification commands/results: sha256sum matched owner SHA; unzip -t PASS; MANIFEST 64/64; D1 SELECT-only schema/count/trigger inspection, rows_written=0 and changed_db=false; GitHub workflow runs main 49474712778 SUCCESS, PR #102 49710822017 SUCCESS, PR #103 49710076567 SUCCESS. No local npm run check/npm test was run because only documentation was changed.
+- Audit branch PR search: no pull request found with head audit/gate0-v11. Number 60 is not the audit branch PR. Branch exists and is updated directly.
+- Compare checkpoint before this final ledger commit: 108 ahead / 0 behind main; response returned 300 file entries (cap), all returned paths under docs/. This final ledger update is one additional docs/gate0 commit, so expected final compare is 109 ahead / 0 behind.
+- All Run 240 commits changed only docs/gate0 files. No source, test, workflow, public/auth, Worker, D1 schema/data, balance, ledger, round, settlement, user or session changes.
+- Next task: G0-OUTCOME-BATCH-CONTRACT-DETAIL-241.
