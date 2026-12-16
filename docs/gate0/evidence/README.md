@@ -201,3 +201,8 @@ A fresh `/terms` desktop screenshot was not produced: Browser Rendering screensh
 
 - [D1 Time Travel readiness](gate0-d1-time-travel-readiness-run141.md) — production backend confirmed; current and historical bookmark GETs succeeded; no restore executed.
 - [Local D1 restore tooling blocker](gate0-local-d1-restore-tooling-run141.md) — no Wrangler, sqlite3 CLI, repository worktree or local D1 environment in this runtime; production remains read-only.
+
+## Run 240 — active ZIP drift and acceptance
+
+- [Run 240 spec-drift trace](run240-spec-drift-trace-20261216-1529wib.md) — reopens and verifies the exact 11 December ZIP; traces later 15 December changes to PRs/commits; refreshes Worker/D1 identity and production SELECT-only schema/count evidence.
+- [Active ZIP acceptance matrix](../ACCEPTANCE_MATRIX_ACTIVE_ZIP.md) — 26-artboard checklist, product/round/policy/ledger/security/QA invariants, and unresolved numeric contract values.
