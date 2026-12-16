@@ -2660,3 +2660,16 @@ Next exact task: validate the exact Owner-guard patch in CI/isolated D1, then fi
 - D1 remains read-only: 28 migrations through 0028, no Koin account/ledger/round/policy rows, 18 zero-valued legacy wallet rows.
 - No production pages, Worker, D1, user, session, balance, ledger, round, settlement or secret changed.
 - Gate 0 remains NO-GO. Next task: `G0-R211-INDEPENDENT-OWNER-SECURITY-REVIEW-AND-V89-PUBLIC-BASELINE`.
+
+
+## Run 247 — G0-OWNER-SECRET-ROTATION-REVIEW-247
+
+- Timestamp: 2026-12-16T21:36:00+07:00.
+- Authoritative ZIP SHA: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; unzip integrity PASS; manifest 64/64.
+- Candidate branch `security/owner-guard-final-mainline-20261215`: rotation integration test commits `2d6d8d3a9a57c0f0d6003f986d3497b68e101222`, newline fixture correction `52d570c54e9b2cc5af5f626197fadfaf0a6df1e4`; release preflight script `3664cc243ff4752f3cc457fdbaa83563dbce9952`; preflight tests `eaa908c2e12adb7534eb1c4e00f298c85ae8503c`; workflow preflight `14cb796c967d5dd15a229dd51a2c5f69595a84d2`.
+- Exact candidate head: `14cb796c967d5dd15a229dd51a2c5f69595a84d2`; PR #102 OPEN, unmerged, no independent review.
+- Actions #1409 / run `49821205212`: local migration history PASS; source/check/test step IN PROGRESS at capture; deployment not run.
+- Audit evidence file commit: `fbc693c435419716253a8d4760c8ace899eb9996`.
+- Production: Worker v89/100% unchanged; D1 latest migration 0028; Owner=0, owner_guard=0; rows_written=0; changed_db=false. No production secret writes, migration, user/session/balance/ledger/round mutation, or deployment.
+- Next exact task: `G0-OWNER-SECRET-ROTATION-CI-AND-INDEPENDENT-REVIEW-248`.
+- Evidence: `docs/gate0/evidence/run247-owner-secret-rotation-review-20261216-2136wib.md`.
