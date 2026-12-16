@@ -4525,3 +4525,13 @@ This section supersedes earlier in-run pending/429 statuses above.
 - Artifact: `docs/gate0/evidence/public/run235-home-390x844-20261216-1042wib.jpg.base64`; decoded bytes 41,058; SHA-256 `0336e82fecd60ea7d3bb1c52ee91ee6cf62ec5b03e408c13251b260e78078214`; adjacent JSON metadata.
 - Reference Run 229 viewport SHA: `cfb59316b58f9fa59bb117a1633f83a1cff423747431990b820763c9cb6fa416`. Hash differs; pixel diff not run. Public baseline remains PARTIAL.
 - No public route/page was modified; screenshot is evidence only.
+
+
+### Run 235 final contract clarification — stake presets vs hard bounds
+
+- Reopened active ZIP `README.md` and `04_DATA_DAN_API/04_KONTRAK_DATA_DAN_INVARIANT.md`.
+- Known member stake presets: **250, 500, 1,000, 2,500 Koin**. Additional options are controlled by server configuration.
+- Active contract explicitly marks minimum/maximum stake as **BELUM DIKETAHUI**. Current source hard bounds 100–100,000 Koin are existing implementation values, not an authoritative product limit. No bound change was made or proposed.
+- PR #102's 3 TODO are now classified: (1) BATCH_QUOTA implementation, direct active-package mismatch; (2) payout 0.89–0.95 / total 1.89x–1.95x, direct mismatch with current 0.85–0.95 / 1.85x–1.95x; (3) stake min/max, active contract unknown, retain BELUM DIKETAHUI.
+- Audit branch head at capture: `43f30013cb0151d75acf823143e429c90ee7d5d0`, 57 ahead / 0 behind main; PR #60 has 390 changed files, all under `docs/`.
+- Actions #1360 / run `49712120097` exact-head SUCCESS: source pack PASS; full local migration history PASS; `npm run check` PASS; `npm test` 347/347 PASS, 0 fail, 0 skipped, 0 TODO; production deploy SKIPPED.
