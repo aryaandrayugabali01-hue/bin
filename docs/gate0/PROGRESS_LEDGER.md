@@ -4594,3 +4594,23 @@ This section supersedes earlier in-run pending/429 statuses above.
 - PR #60 final head matches 26229ef95859fa3e95ce7347e1dd0ce0fa8161d2; paginated changed-file enumeration is 392/392 paths under docs/, zero non-doc paths. No exact-head workflow run was returned for this docs-only head; candidate code CI #1365 remains the relevant application validation.
 - Commit map: evidence a2dd11220d378270e744e73a00180a4e2e457344; AUTH_ISOLATION_AUDIT 93d79c3109f0427e39f03b04c3e5219ecb4ab1c6; OUTCOME_ADMIN_AUDIT dfcb2f50e22271e7417e100bb11783d483667b8d; DATABASE_LEDGER_MAP 217b648ab39af2279558dc4ddc7c81a2ceb06514; GATE0_DECISION 2ffc1bb9f8cedc8d9a684e8525a7f54a8f061c9f; QA_RELEASE_BASELINE c9570748fbcdcb96c5185b7290359db89515c5e2; GATE0_BASELINE f8368edd83a2d4bfb2852624f2158d55af2b1bf5; PROGRESS_LEDGER 26229ef95859fa3e95ce7347e1dd0ce0fa8161d2.
 - Audit PR remains OPEN/DRAFT and is not merged to main. All changes in this run are documentation/evidence only.
+
+
+## Run 238 — G0-PUBLIC-PIXEL-DIFF-238
+
+- Timestamp: 2026-12-16T13:41:12.455+07:00 (Asia/Jakarta).
+- Authoritative ZIP: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity PASS; MANIFEST 64/64 entries verified.
+- Repository: main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; audit branch `audit/gate0-v11`; PR #60 draft/open. Run 238 changes are documentation and evidence only.
+- Worker/D1: `biner` v89, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic; `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Task completed: found the historical production Home reference on `qa/gate0-local-d1-migration-check`; stored a complete Run 238 full-page capture; verified current/reference SHA-256; completed same-dimension pixel comparison and ticker-only dynamic mask.
+- Public comparison: 390×1675 both images; raw changed pixels 6,001 (0.9186%), normalized RGB MAE 0.002936, PSNR 30.029 dB; changed bounds x=8..384, y=368..407; mask x=0..389, y=366..409; masked changed pixels 0, masked normalized RGB MAE 0.000029, PSNR 61.664 dB.
+- Production D1: SELECT-only; 24 application tables plus sqlite_sequence; 28 migrations through 0028; Koin accounts/ledger/policy versions/batches/rounds all zero; live triggers reject BATCH_QUOTA and enforce 85–95% / 1.85x–1.95x.
+- Source facts: `src/koin-engine.js:137,187-188,197-198,210`; `migrations/0026_koin_round_stake_limits.sql:7`; `migrations/0028_winrate_multiplier_contract.sql:6,10,24-29,40-44,58-60,102-105`. Active package requires BATCH_QUOTA and 89–95%; hard stake bounds remain BELUM DIKETAHUI.
+- Files created: Run 238 screenshot base64, screenshot metadata, `evidence/run238-public-pixel-diff-production-koin-trigger-20261216-1341wib.md`.
+- Files updated: `PUBLIC_BASELINE.md`, `DATABASE_LEDGER_MAP.md`, `OUTCOME_ADMIN_AUDIT.md`, `GATE0_DECISION.md`, this ledger and screenshot metadata.
+- Validation: ZIP SHA/integrity/manifest PASS; Cloudflare D1 Studio SELECT-only; screenshot SHA-256 verified; same-dimension pixel diff completed. No local npm suite run in this execution; PR #102 CI #1365 is PASS but candidate-only.
+- Production impact: public/auth pages NO; Worker NO; D1 schema/data NO; balances/ledger/rounds/settlements/users/sessions/secrets NO; `rows_written=0`; `changed_db=false`.
+- Blockers: BATCH_QUOTA and payout mismatch; stake bounds unspecified in active package; Owner PR #102 unmerged/unreviewed; source-to-deployment SHA unknown; market freshness and D1 QA restore/rollback incomplete.
+- Next exact task: `G0-OUTCOME-CONTRACT-RECONCILIATION-239` — reconcile pending migrations 0029/0030, GLOBAL default/effective-time semantics, pause admission, batch isolation/remainder handling and payout snapshot against the active package using source and local/QA evidence only. No production migration or data mutation.
+- Evidence: [Run 238](evidence/run238-public-pixel-diff-production-koin-trigger-20261216-1341wib.md).
+
