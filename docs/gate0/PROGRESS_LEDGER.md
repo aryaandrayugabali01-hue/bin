@@ -4482,3 +4482,12 @@ This section supersedes earlier in-run pending/429 statuses above.
 - **Decision:** Gate 0 remains NO-GO.
 - **Next exact task:** G0-OWNER-PR-REVIEW-236 — inspect the latest PR #102 Owner singleton/bootstrap/CSRF implementation against current main and active ZIP; enumerate security findings and test coverage; reproduce any remaining ownership/bootstrap gap with synthetic local D1 before proposing a minimal candidate fix.
 - **Evidence:** [Run 235](evidence/run235-global-pause-d1-race-20261216-1028wib.md).
+
+
+### Run 235 addendum — Cloudflare settings and Owner concurrency regression
+
+- Cloudflare GET settings for Worker `biner`: active v89, 100% traffic, D1 binding `DB`; only secret names ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner/bootstrap secret names absent; no values read. Active version has no commit SHA annotation.
+- Audit branch exact-head Actions #1350 / `4de7835cd1be81695271b56e8ef566daa571f83c`: 347/347 PASS, 0 TODO; deploy skipped.
+- Owner PR #102 gained a new Wrangler/local-D1 concurrent-bootstrap regression: four synthetic Members attempt bootstrap simultaneously; expected exactly one Owner, one guard, one bootstrap audit, one Owner session, and three preserved Member sessions. Initial test commit `73d550d3db964b8d3eadf37041900a983f8b6946` failed parsing (Actions #1351); syntax was corrected in `1f0eef5e2f6b0c7391a47c239080cb31a1c7654d`; Actions #1352 is IN_PROGRESS. No claim of test pass yet.
+- Review API and review threads for PR #102 remain empty.
+- Production boundary unchanged; next task remains PR #102 exact-head CI and manual Owner security review.
