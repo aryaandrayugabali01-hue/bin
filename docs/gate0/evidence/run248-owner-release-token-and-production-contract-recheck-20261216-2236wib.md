@@ -60,3 +60,10 @@ Direct web opens for the homepage, public API health/config/market, legal routes
 **GATE 0: NO-GO.** The candidate release-token guard is a non-production CI improvement only. Critical blockers remain: absent Owner identity/secrets and approved credential runbook; no independent human security review; production BATCH_QUOTA and payout contract mismatch; stake min/max unspecified; incomplete public browser baseline; and production D1 restore/Worker rollback acceptance not proven.
 
 **Next exact task:** verify Actions #1413 exact-head completion and the new missing-token regression; then continue the Owner review/runbook and close the active-ZIP production trigger/payout/stake gaps without touching production.
+
+## Additional migration-history review (2026-12-16T22:39:33+07:00)
+
+- Current main contains 30 migration files. Production has only applied 28 through 0028; 0029 and 0030 are not applied.
+- 0029_seed_global_winrate_50.sql creates a Global policy at 50.00% and an audit event, attributing the value to a BOS decision dated 2026-12-15. The active authoritative ZIP (README, 02_KEPUTUSAN_PRODUK_FINAL, 03_CATATAN_REVISI_11_DESEMBER_2026, 04_SPESIFIKASI_ADMIN_WINRATE_FINAL) specifies the 0–100% range and Global default/Per User override, but does not specify an initial Global target of 50%. Therefore the initial Global value is BELUM DIKETAHUI under the active ZIP; migration 0029 must remain unapplied pending an explicit active-package decision.
+- 0030_koin_canonical_market_reference_symbols.sql adds BTC/USDT, ETH/USDT, XAU/USD and EUR/USD while retaining historical .vxc symbols. It does not remove the BATCH_QUOTA-rejecting trigger or correct the 85–95% payout constraint to the active ZIP's 89–95%. It is not applied in production.
+- This additional review used only GitHub source reads and production D1 migration-history SELECT evidence; no migration was run or applied.
