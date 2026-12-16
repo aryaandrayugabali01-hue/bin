@@ -6159,3 +6159,17 @@ Owner identity/custody cannot be inferred from fixtures or the current bootstrap
 **Next exact task:** `G0-RUN255-CURRENT-MAIN-API-OWNER-SCOPING-AND-RESOURCE-ID-TAMPERING-TRACE`. Gate 0 remains NO-GO.
 
 Evidence: [Run 254](evidence/run254-owner-identity-custody-and-restore-dispatch-20261217-0430wib.md).
+
+
+## Run 255 — API owner-scoping evidence update (2026-12-17T04:36:36+07:00)
+
+| Gate area | Run 255 evidence | Decision |
+|---|---|---|
+| Member session identity | Session cookie hash resolves to server-side session/user; Koin router passes authenticated user object | PASS for observed path |
+| Member account/round/ledger/profile/notification ownership | Queries bind to session user.id; direct round ID tampering test returns 404 | PARTIAL PASS; full A/B route suite not evidenced for every resource family |
+| Owner authorization | Current main session resolver does not verify owner_guard; bootstrap writes are not atomic | NO-GO |
+| Candidate remediation | PR #102 contains guard/session and atomic bootstrap changes; still unmerged, zero human reviews | NO-GO pending review and controlled integration |
+
+No production resources were changed. Gate 0 remains NO-GO. Next exact task: `G0-RUN256-ADMIN-WINRATE-TARGET-SCOPE-PAUSE-AND-POLICY-SNAPSHOT-TRACE`.
+
+Evidence: [Run 255](evidence/run255-current-main-api-owner-scoping-resource-id-audit-20261217-0436wib.md).
