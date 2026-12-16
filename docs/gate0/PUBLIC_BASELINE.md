@@ -1935,3 +1935,12 @@ Fast captures of Home/Admin/Owner before client rendering completed are supersed
 - Correction: Run 229 and Run 235 screenshot base64 artifacts contain `---TRUNCATED---` markers in their raw GitHub content and cannot be independently decoded/rehashed. Their old metadata hashes are not accepted as screenshot proof; use the complete Run 238 artifact.
 - Evidence: [Run 238 public pixel diff and Koin trigger report](evidence/run238-public-pixel-diff-production-koin-trigger-20261216-1341wib.md).
 
+
+
+## Run 242 - Public probe result and limitation (2026-12-16T17:27:20+07:00)
+
+- Web search for site:biner.my.id returned no results.
+- Web open of https://biner.my.id returned an internal tool error and did not expose an HTTP response status, redirect chain or screenshot.
+- This result is a limitation of the current probe path; it is not evidence that biner.my.id is unavailable to users.
+- Public route inventory, direct HTTP status/smoke results, source ownership, same-viewport screenshots and screenshot SHA-256 evidence remain BELUM DIKETAHUI. Gate 0 public baseline is still incomplete.
+- No public page or route was changed. Evidence: [Run 242](evidence/run242-owner-bootstrap-pr102-readiness-20261216-1727wib.md).
