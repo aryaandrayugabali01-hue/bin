@@ -4808,3 +4808,18 @@ A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no
 - Blockers: PR #102 still needs independent human review and merge/release; production Owner credentials/guard are absent; approved credential issuance/reset runbook remains BELUM DIKETAHUI; active ZIP BATCH_QUOTA/payout/stake TODOs remain.
 - Next exact task: `G0-OWNER-CREDENTIAL-ISSUANCE-RESET-RUNBOOK-246` — continue read-only Cloudflare versioned-secret workflow/runbook audit; document only verified project procedure and retain BELUM DIKETAHUI where approval is absent.
 - Evidence: [Run 245](evidence/run245-owner-session-revocation-qa-20261216-2043wib.md).
+
+## Run 246 — G0-OWNER-SECRET-WORKFLOW-DEPLOY-GUARD-246
+
+- Timestamp: 2026-12-16T20:51:04+07:00 (Asia/Jakarta); UTC 2026-12-16T13:51:04Z.
+- Authority: exact active ZIP reopened; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; CRC PASS.
+- Repository main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; candidate PR #102 head `8106ff1c29ef7631e49860c1ae5c98bd52aae7b3`; PR OPEN/unmerged; reviews=0.
+- Verified main config has no required-secret guard; deploy workflow has no Owner secret issuance/reset procedure.
+- Candidate code changes: `wrangler.jsonc` adds required Owner login/bootstrap secret names; `tests/gate0-owner-guard-source.test.mjs` verifies the list. Commits `3247490d1db1c6b88fe712759d17c7c5013e5c73` and `8106ff1c29ef7631e49860c1ae5c98bd52aae7b3`.
+- Official Cloudflare docs verify staged versioned secret workflow and deploy-time required-secret validation. No secret values were read, created, rotated, or deleted.
+- Actions #1400 / run `49811421294` SUCCESS: full 30-migration isolated local D1 PASS; `npm run check` PASS; `npm test` 372 total / 369 pass / 0 fail / 0 skipped / 3 TODO. New required-secret assertion subtest 82 PASS; Owner revocation assertion subtest 81 PASS; real Wrangler local-D1 bootstrap/recovery subtest 174 PASS; missing Owner credentials fail-closed subtest 179 PASS. Deployment SKIPPED.
+- Production secret names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner/bootstrap names absent. Production D1 still migration 0028; Owner=0, owner_guard=0, active Owner sessions=0; all Koin operational rows 0. SELECT-only metadata rows_written=0, changed_db=false.
+- Production impact: public/auth pages NO; Worker/version/traffic NO; D1 schema/data NO; balances/ledger/rounds/settlements/users/sessions NO; secret values NO; deployment NO.
+- Blockers: approved Owner issuance/reset/rotation runbook remains BELUM DIKETAHUI; PR #102 requires independent review; manual revoke-all must be part of any future credential rotation; active ZIP BATCH_QUOTA/payout/stake TODOs remain.
+- Next exact task: `G0-OWNER-SECRET-ROTATION-REVIEW-247` — independent static review of the candidate secret guard and manual revoke sequence; keep production unchanged.
+- Evidence: [Run 246](evidence/run246-owner-secret-workflow-audit-20261216-2049wib.md).
