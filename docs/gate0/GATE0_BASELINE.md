@@ -1783,3 +1783,11 @@ A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no
 - Run mode: production read-only observation and audit-branch documentation. No public/auth page, Worker, D1, balance, ledger, round, settlement, user, session or secret changed.
 - Evidence: [Run 249 production schema/source/market audit](docs/gate0/evidence/run249-production-schema-deployed-source-and-market-audit-20261216-2325wib.md).
 
+### Run 249 public image evidence
+
+- Current v89 home screenshot captured and verified at 390×844, DPR 1, mobile/touch.
+- Raw JPEG SHA-256: `652a45570a5b4c2c1adb026d2bced5777ea55a09cdbe41a7d98a4027882a1c74`.
+- Base64 artifact SHA-256: `fd61b53b1fd76c87ba1e0d5c3fca9ea543a700f2fac4cfbecd7164ff81db2418`.
+- Files: `docs/gate0/evidence/public/run249-home-v89-390x844-20261216.jpeg.base64` and matching `.json`.
+- HTTP status and full public route smoke remain BELUM DIKETAHUI / PARTIAL.
+
