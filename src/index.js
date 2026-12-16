@@ -755,12 +755,17 @@ if (path === '/api/auth/logout' && method === 'POST') {
   }
 
   const isOwnerBootstrap = path === '/api/owner/bootstrap' && method === 'POST';
-  const ownerBootstrapUsesOwnerSession = isOwnerBootstrap && Boolean(parseCookie(request, 'biner_owner_session'));
+  const ownerBootstrapSession = isOwnerBootstrap
+    ? await currentUser(request, env, 'biner_owner_session')
+    : null;
+  const ownerBootstrapUsesOwnerSession = ownerBootstrapSession?.role === 'owner';
   const sessionName = path.startsWith('/api/admin/') ? 'biner_admin_session'
     : path.startsWith('/api/owner/') && (!isOwnerBootstrap || ownerBootstrapUsesOwnerSession)
       ? 'biner_owner_session'
       : 'biner_session';
-  const user = await requireUser(request, env, sessionName);
+  const user = ownerBootstrapUsesOwnerSession
+    ? ownerBootstrapSession
+    : await requireUser(request, env, sessionName);
   const koinResponse = await handleKoinRequest(request, env, user);
   if (koinResponse) return koinResponse;
 
