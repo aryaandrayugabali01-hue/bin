@@ -23,7 +23,10 @@ Timestamp: 2026-12-16T20:49:20+07:00 (Asia/Jakarta).
 - Added a source test asserting the required binding list.
 - Purpose: make Wrangler reject a future Worker deploy/version upload if these candidate Owner bindings are absent. This does not create secrets, read values, deploy a Worker, or change production.
 - Candidate commits: config `3247490d1db1c6b88fe712759d17c7c5013e5c73`; source test `8106ff1c29ef7631e49860c1ae5c98bd52aae7b3`.
-- Exact-head Actions #1400 / run `49811421294`: queued/running at evidence creation. Local D1 full migration step completed; final `npm run check` and `npm test` result is pending and must be appended after completion.
+- Exact-head Actions #1400 / run `49811421294`: SUCCESS on `8106ff1c29ef7631e49860c1ae5c98bd52aae7b3`.
+- Full 30-migration isolated Wrangler local D1: PASS. `npm run check`: PASS. `npm test`: 372 total / 369 pass / 0 fail / 0 skipped / 3 TODO.
+- New source assertion for the required Owner secret list passed as TAP subtest 82. Owner-wide revocation source assertion passed as subtest 81. The real Wrangler Worker + isolated local-D1 bootstrap/recovery test passed as subtest 174; the missing Owner credentials fail-closed test passed as subtest 179 despite the required-secret declaration.
+- Deployment job: SKIPPED.
 
 ## Provider facts from official Cloudflare documentation
 
