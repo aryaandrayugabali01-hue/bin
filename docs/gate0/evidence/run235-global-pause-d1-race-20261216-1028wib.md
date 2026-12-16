@@ -70,3 +70,13 @@ Public/auth pages: unchanged. Main source: unchanged. Production Worker: unchang
 - Audit branch exact-head Actions #1350 / run `49710356612` passed 347/347; deploy skipped.
 - PR #102 received a new local-Wrangler-D1 concurrency regression for four simultaneous Member bootstrap attempts. First commit `73d550d3db964b8d3eadf37041900a983f8b6946` failed parsing; corrected commit `1f0eef5e2f6b0c7391a47c239080cb31a1c7654d` is being validated by Actions #1352. Review API/threads remain empty.
 - Production Worker, D1, secret values, users, sessions and balances remain unchanged.
+
+
+## Owner bootstrap concurrency validation addendum (2026-12-16T10:35:00+07:00)
+
+- PR #102 exact corrected head `1f0eef5e2f6b0c7391a47c239080cb31a1c7654d`.
+- New test in `tests/owner-bootstrap-wrangler-d1.integration.test.mjs` sends four concurrent synthetic Member bootstrap requests against an isolated Wrangler Worker/local D1. It asserts exactly one Owner, one owner_guard, one bootstrap audit, one Owner session, and three preserved/authenticated losing Member sessions.
+- Actions #1352 / run `49710822017`: SUCCESS; full local migration history PASS; `npm run check` PASS; `npm test` 366 PASS, 0 FAIL, 0 skipped, 3 TODO. New concurrent bootstrap test PASS. Production deploy SKIPPED.
+- Initial test commit `73d550d3db964b8d3eadf37041900a983f8b6946` failed with a JavaScript syntax error; corrected commit `1f0eef5e2f6b0c7391a47c239080cb31a1c7654d` is the exact passing head.
+- PR #102 remains open/unmerged with no independent reviews. Production settings have no Owner credential or bootstrap key binding names. Candidate code permits bootstrap if both Owner credential secrets are absent, but Owner control login is unavailable until credentials are configured. The active ZIP does not specify the credential precondition; record as BELUM DIKETAHUI and block Owner activation until resolved.
+- Production Worker, D1, secrets, sessions, accounts, balances, ledger, rounds and settlements remain unchanged.
