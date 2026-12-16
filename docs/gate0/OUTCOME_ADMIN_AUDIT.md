@@ -1008,3 +1008,15 @@ Migration 0030's table CHECK admits PROBABILITY/BATCH_QUOTA, but its `koin_round
 - Current source/DB 85–95 payout and 100–100,000 stake limits are not active-ZIP authority. Numeric initial GLOBAL rate, batch size bounds/rounding formula, hard stake bounds, payout RNG distribution/seed and production allocation amount remain BELUM DIKETAHUI where not specified by ZIP.
 - Exact test contract: [ACCEPTANCE_MATRIX_ACTIVE_ZIP.md](ACCEPTANCE_MATRIX_ACTIVE_ZIP.md). Full source/commit/SQL trace: [Run 240](evidence/run240-spec-drift-trace-20261216-1529wib.md).
 - Decision remains NO-GO; no functional code, migration, policy, outcome, ledger or production mutation was performed.
+
+
+## Run 241 — direct BATCH_QUOTA and payout enforcement trace (2026-12-16T16:22:51+07:00)
+
+- Current main `src/koin-engine.js` hardcodes `PROBABILITY` and `batchSize=null` in `resolvePolicy` (114–145), rejects `distributionMode`, `mode`, and `batchSize` in `insertPolicy` (334–354), and snapshots/creates rounds as PROBABILITY with per-round probability sampling (241–271). No batch allocator, shuffled order, per-scope batch assignment, remainder/carry, partial-batch or batch-close implementation exists in the engine.
+- Main tests actively assert the contrary contract: no BATCH_QUOTA allocator and rejection of batch fields (`tests/koin-engine.test.mjs:225–234`); integration expects HTTP 400 `UNSUPPORTED_POLICY_FIELD` for BATCH_QUOTA (`tests/koin-engine-d1.integration.test.mjs:137–141`).
+- Schema/migration mismatch: migration 0023 contains batch-capable tables and constraints (batch_size 2–10,000, quota/remainder counters), but migration 0028 adds production triggers that make the path unusable. Actual production trigger SQL from `sqlite_master`: `koin_policy_config_only_winrate` rejects non-PROBABILITY Global policies and any batch size; `koin_round_probability_only` rejects non-PROBABILITY rounds and non-null batch_id/batch_position.
+- Payout mismatch is enforced in three layers: source `src/koin-engine.js:173–194`, migration 0027 and migration 0028 settlement trigger, plus integration test `tests/koin-engine-d1.integration.test.mjs:207–213` all use 85–95% profit / 1.85x–1.95x total. Active ZIP requires 89–95% profit / 1.89x–1.95x total.
+- Production D1 remains at 28 migrations through 0028. Fresh SELECTs show zero Koin accounts, ledger, policy versions, batches, rounds and policy audit; Global pause singleton is unpaused. Migrations 0029/0030 are absent.
+- Source currently enforces 100–100,000 Koin stake limits; active ZIP does not specify hard min/max. Batch size bounds/remainder formula, initial GLOBAL rate and payout RNG distribution/seed remain BELUM DIKETAHUI. Migration 0029's 50% default is not authoritative.
+- All production inspection was SELECT-only; rows_written=0 and changed_db=false. No source, test, migration, Worker or D1 change was made.
+- Evidence: [Run 241](evidence/run241-batch-payout-contract-audit-20261216-1622wib.md). Decision remains NO-GO.

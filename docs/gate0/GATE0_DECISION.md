@@ -5806,3 +5806,22 @@ GATE0_DECISION: NO-GO. Acceptance matrix created at [ACCEPTANCE_MATRIX_ACTIVE_ZI
 ## Run 240 correction — audit branch pull-request association
 
 A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no pull request. Issue/PR number 60 has a different title (test(gate0): verify API error and account-ownership contracts) and is not confirmed as the audit branch's PR. Earlier progress notes that associated PR #60 with audit/gate0-v11 are superseded by this check. The audit branch exists and is updated directly; no PR association is claimed. The compare API returned 300 file entries (its response cap); all 300 returned paths were under docs/, but this call does not prove the complete changed-file list. Every commit made in Run 240 is documented as a docs/gate0 file update.
+
+
+## Run 241 — fresh outcome/batch contract decision (2026-12-16T16:22:51+07:00)
+
+| Area | Evidence | Decision |
+|---|---|---|
+| Active ZIP integrity | SHA-256 exact; ZIP CRC PASS; MANIFEST 64/64 | PASS |
+| BATCH_QUOTA runtime | main resolver hardcodes PROBABILITY; policy writer rejects batch fields; no allocator | NO-GO |
+| BATCH_QUOTA production schema | applied triggers reject batch policy and round records | NO-GO |
+| Batch schema remnants | migration 0023 table supports quota/remainder fields, but migration 0028 trigger disables use | NO-GO |
+| Payout factor | active ZIP 89–95%; source, migration 0027/0028 and tests 85–95% | NO-GO |
+| Stake bounds | source/migration 100–100,000; active ZIP hard bounds unspecified | BELUM DIKETAHUI |
+| Batch size/remainder | numeric bounds and integer remainder/carry algorithm absent from active ZIP | BELUM DIKETAHUI |
+| Initial GLOBAL | migration 0029 seeds 50%, not applied and not specified by active ZIP | BELUM DIKETAHUI |
+| Payout RNG | current source uses secure random integer 85–95; active ZIP requires 89–95 and leaves distribution/seed to Gate 0 verification | NO-GO / BELUM DIKETAHUI |
+| Production D1 | 28 migrations through 0028; Koin accounts/ledger/policy/batches/rounds/audit all zero | NO-GO for activation |
+| CI | exact main commit run #1293 SUCCESS, but tests assert BATCH_QUOTA retirement and 85–95% payout | PARTIAL; not active-ZIP acceptance |
+
+**GATE0_DECISION: NO-GO.** The current implementation and production triggers cannot satisfy the active BATCH_QUOTA and payout contract. Unspecified product values remain BELUM DIKETAHUI and must not be inferred from later repository changes. No functional round/outcome, policy, provisioning, ledger, migration or deployment phase is authorized. Evidence: [Run 241](evidence/run241-batch-payout-contract-audit-20261216-1622wib.md).

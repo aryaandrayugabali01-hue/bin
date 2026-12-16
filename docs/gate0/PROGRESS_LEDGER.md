@@ -4695,3 +4695,19 @@ A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no
 - Compare checkpoint before this final ledger commit: 108 ahead / 0 behind main; response returned 300 file entries (cap), all returned paths under docs/. This final ledger update is one additional docs/gate0 commit, so expected final compare is 109 ahead / 0 behind.
 - All Run 240 commits changed only docs/gate0 files. No source, test, workflow, public/auth, Worker, D1 schema/data, balance, ledger, round, settlement, user or session changes.
 - Next task: G0-OUTCOME-BATCH-CONTRACT-DETAIL-241.
+
+
+## Run 241 — G0-OUTCOME-BATCH-CONTRACT-DETAIL-241
+
+- Timestamp: 2026-12-16T16:22:51+07:00 (Asia/Jakarta).
+- Authority: exact ZIP reopened; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; CRC PASS; MANIFEST 64/64 byte/SHA checks PASS.
+- Repository checkpoint: main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; audit branch parent `aa40fb60fefc3d749ab98ebd34fac90b31a76afd`, 109 ahead / 0 behind before this commit. Worker `biner` active version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Completed source trace: `src/koin-engine.js:114-145,163-215,241-271,334-354`; migrations `0023,0026,0027,0028,0029`; tests `tests/koin-engine.test.mjs:225-234` and `tests/koin-engine-d1.integration.test.mjs:137-141,207-213`.
+- Confirmed current main hardcodes PROBABILITY, rejects BATCH_QUOTA policy fields, has no batch allocator, and uses 85–95% profit; current D1 triggers reject batch mode and enforce the same 85–95% payout. Active ZIP requires BATCH_QUOTA and 89–95% payout.
+- Active ZIP omissions recorded as BELUM DIKETAHUI: batch size bounds, integer remainder/carry formula, initial numeric GLOBAL rate, hard stake bounds, payout RNG distribution/seed. Migration 0029's 50% and source/migration stake limits are not active-ZIP authority.
+- Fresh D1 SELECT-only counts: Koin accounts/ledger/policies/batches/rounds/policy audit all 0; migrations through 0028; pause singleton unpaused; every query rows_written=0 and changed_db=false.
+- Exact main CI run #1293 SUCCESS, but test expectations assert BATCH_QUOTA retirement; therefore not active-ZIP acceptance. No local npm check/test was run.
+- Evidence: [Run 241 batch/payout contract audit](evidence/run241-batch-payout-contract-audit-20261216-1622wib.md).
+- Production impact: no public/auth/Worker/D1/schema/data/balance/ledger/round/settlement/user/session changes; no deployment.
+- Decision: **GATE 0 NO-GO**.
+- Next exact task: `G0-OWNER-BOOTSTRAP-AND-PR102-REVIEW-242` — re-fetch current PR #102 head/reviews/CI and production Owner bootstrap/guard readiness; continue with independent Gate 0 evidence, no production writes.
