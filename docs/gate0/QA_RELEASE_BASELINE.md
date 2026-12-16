@@ -3456,3 +3456,11 @@ Evidence: `evidence/run252-public-route-asset-restore-acceptance-20261217-0227wi
 - PR #102 exact head `7390f5c539a491c852227a475b2b623372671511`; Actions #1484 / run `49933039320` IN_PROGRESS at the full D1 migration-history step. #1480 was cancelled after the branch advanced; no test pass is claimed for #1484 yet.
 - PR #103 exact head `15400886ce14569811c31be8c398e7023e9f21c5`; atomic GLOBAL pause review found no defect; Actions #1348 SUCCESS (348/348), but PR remains draft/open/unmerged.
 - Next exact task: `G0-RUN264-PR102-CI-1484-CLOSEOUT` — retrieve exact-head CI result, fix any failure on the candidate branch, then continue the unresolved Admin-Koin permission contract and public baseline evidence review. Gate 0 remains NO-GO.
+
+
+## Run 263 — current-main versus production schema release gate (2026-12-17T06:38:31+07:00)
+
+- Current main has migrations 0001–0030; production D1 has only 0001–0028. 0029 default Global 50% policy and 0030 canonical symbol expansion remain unapplied. PR #102 exact head 7390f5c; Actions #1484 in progress at full migration-history validation. PR #103 exact head 15400886; Actions #1348 success 348/348, but PR remains draft/unmerged.
+- Worker v89 predates current main commit by 1h23m36s and Cloudflare metadata contains no Git SHA; deployed source mapping remains BELUM DIKETAHUI.
+- Local synthetic SQLite reproduction confirms production schema rejects canonical round symbols and BATCH_QUOTA while accepting 85–88% payout factors. No production DDL/DML/migration/deploy was performed.
+- Active product requires payout factor 89–95%, BATCH_QUOTA isolation and canonical visual-only symbols; current source/schema are not yet acceptable. Gate 0 NO-GO.
