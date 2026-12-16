@@ -3369,3 +3369,10 @@ Evidence: `evidence/run252-public-route-asset-restore-acceptance-20261217-0227wi
 - Main restore workflow is manual-dispatch-only and runs export → local restore → current-main migrations. Candidate PR #102 adds explicit export confirmation and exact snapshot restore/equivalence verification without applying migrations to the restored snapshot.
 - The connected GitHub toolset exposes GET reads and reruns of existing jobs, but no workflow-dispatch action. No dispatch, production export, restore, undo, or Worker rollback occurred. Candidate workflow warns export may temporarily block D1 queries and requires D1 Write permission.
 - Restore/rollback acceptance remains NOT VERIFIED. Evidence: [Run 254](evidence/run254-owner-identity-custody-and-restore-dispatch-20261217-0430wib.md).
+
+
+### Run 254 supplemental — Owner bootstrap generator regression
+
+- PR #102 adds a Node CSPRNG-based 32-byte bootstrap-key generator, a three-case regression test, and a draft custody procedure that explicitly blocks production provisioning until identity/custodian assignments are approved.
+- Local validation: `node --check scripts/generate-owner-bootstrap-key.mjs` PASS; `node --test tests/owner-bootstrap-key-generator.test.mjs` 3/3 PASS.
+- Exact PR head `46a0f23c4b704aea22421407b3e421eddfe23aa0`; Actions #1460 was queued at capture. No production secret was generated or provisioned.
