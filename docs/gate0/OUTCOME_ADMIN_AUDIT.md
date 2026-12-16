@@ -1053,3 +1053,12 @@ Migration 0030's table CHECK admits PROBABILITY/BATCH_QUOTA, but its `koin_round
 - Confirmation UI at line 5100 does not display the exact required disclosure sentence with the effective percentage and source embedded in the sentence. It displays the value separately and uses shorter wording.
 - No changes applied; these are source-level acceptance blockers for the post-Gate-0 implementation stage.
 
+
+
+## Run 250 — deployed engine and policy contract verification (2026-12-17T00:36:29+07:00)
+
+- Deployed Worker source-map confirms `src/koin-engine.js` contains no BATCH_QUOTA implementation; `resolvePolicy` hardcodes `distributionMode: 'PROBABILITY'`; `insertPolicy` rejects `distributionMode`, `mode`, and `batchSize`; `startRound` writes PROBABILITY.
+- Current main source still sets `MIN_WIN_PROFIT_PERCENT = 85` and `MAX_WIN_PROFIT_PERCENT = 95`. Production D1 trigger/checks also allow 85–95%. Active ZIP requires 89–95% in 0.01 steps.
+- The ZIP does not specify an initial Global percentage. Main's later migration 0029 seeds 50.00%, but this is not in the ZIP and is not applied in production. Production has zero policy-version rows; no active Global policy is configured.
+- Synthetic reproduction: BATCH_QUOTA policy insert rejected with `KOIN_GLOBAL_POLICY_WINRATE_ONLY`; batch round insert rejected with `KOIN_ROUND_DISTRIBUTION_MODE_INVALID`; PROBABILITY control accepted. Payout constraints accepted 85 and 88, which the ZIP forbids.
+- Admin policy source, batch accounting, outcome distribution, and payout must remain NO-GO until the active-ZIP contract is reconciled in the ordered post-Gate-0 implementation stages. No outcome or Koin data changed.
