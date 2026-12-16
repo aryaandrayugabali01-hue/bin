@@ -2706,3 +2706,11 @@ PR #103 adds a same-statement GLOBAL pause predicate to round creation and passe
 - 24-hour Cloudflare telemetry dry-run (2026-12-15T22:28:17Z to 2026-12-16T22:28:17Z) found no Koin API route traffic. This does not prove absence of an unobserved external client.
 - PR #102 Owner/CSRF candidate and PR #103 atomic pause candidate remain unmerged and undeployed. Exact-head CI #1460 and #1348 respectively report SUCCESS; independent Owner security review remains absent.
 - API inventory remains PARTIAL / NO-GO. See [Run 262](evidence/run262-api-role-external-consumer-inventory-20261217-052823wib.md).
+
+
+## Run 263 — round creation contract versus production D1 (2026-12-17T06:38:31+07:00)
+
+- Main `src/koin-engine.js:200-215` validates the four canonical symbols and returns `symbol` unchanged; `startRound` binds `input.symbol` unchanged at line 268. Production D1 migration 0028 rejects those canonical symbols because its CHECK permits only legacy .vxc symbols. Migration 0030 on main fixes the schema but is not applied in production. Worker v89 source-to-commit mapping is BELUM DIKETAHUI, so deployed handler behavior is not assumed.
+- Main engine hardcodes `distribution_mode='PROBABILITY'`; production 0028 triggers reject BATCH_QUOTA policy/round records. This endpoint cannot deliver the active spec's BATCH_QUOTA contract.
+- Main payout constants allow 85–95%; active spec requires 89–95%. Production settlement trigger also accepts 85–88%. These are critical API/data contract mismatches.
+- Production currently has no Koin accounts, policies, rounds or ledger events; no successful live round behavior can be inferred from empty tables.
