@@ -3239,3 +3239,15 @@ Latest audit branch head is `14eb6d12f13b9deeee029f4ce5c2a6cf6f8e3dbb`; PR #60 r
 - Deployment job SKIPPED. No Worker upload/deploy, production D1 operation, secret write, or Owner provisioning.
 - The 3 TODO remain active-ZIP gaps: BATCH_QUOTA allocation/isolation/remainder audit; payout factor 0.89–0.95 / total 1.89x–1.95x; stake-bound reconciliation.
 - Evidence: [Run 246](evidence/run246-owner-secret-workflow-audit-20261216-2049wib.md).
+
+
+## Run 247 — Required Worker secret preflight before D1 migration
+
+- Main release workflow order was verified: `npm run db:remote` ran before `npm run deploy`. A missing `secrets.required` binding could therefore fail Worker deployment after production D1 migrations.
+- Candidate PR #102 adds `scripts/verify-worker-required-secrets.mjs`, a read-only GET of Cloudflare Worker secret binding names, and invokes it before `npm run db:remote`.
+- The script compares only names from Cloudflare metadata with `wrangler.jsonc → secrets.required`; it does not request or log secret values. Missing names, API authorization failure, malformed metadata or invalid config stop the release job before D1 migration.
+- Added `tests/worker-required-secret-preflight.test.mjs` for complete/missing inventory, HTTP 403 fail-closed behavior, and workflow ordering. Candidate commits: `3664cc243ff4752f3cc457fdbaa83563dbce9952`, `eaa908c2e12adb7534eb1c4e00f298c85ae8503c`, `14cb796c967d5dd15a229dd51a2c5f69595a84d2`.
+- Cloudflare production currently lacks `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY`; a release with the candidate config would be blocked. The preflight permission of the GitHub deployment token remains unverified.
+- Exact-head Actions #1409 / run `49821205212`: local D1 migration history PASS; `npm run check && npm test` still in progress at evidence capture. Production deploy was not run.
+- Production D1 writes=0; changed_db=false. Worker and deployment unchanged.
+- Evidence: [Run 247](evidence/run247-owner-secret-rotation-review-20261216-2136wib.md).
