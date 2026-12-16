@@ -6005,3 +6005,9 @@ Next exact task: `G0-RUN250-OWNER-REVIEW-AND-OUTCOME-QA` — obtain an authorize
 - Frontend remains NO-GO: wrong bottom-nav order, 1.85x–1.95x display instead of 1.89x–1.95x, unapproved 50% default text, incomplete exact disclosure, placeholder market quotes/chart, and incomplete 14-state/responsive evidence.
 - No public/auth component was changed; the public root screenshot remains the frozen legacy marketing baseline.
 
+### Run 249 public status reconciliation
+
+- Current Browser Run Playwright smoke verifies 20 routes/resources: 18×200, sitemap 404, retired invalid MOU 410. Root/legal/auth-shell/manifest/favicon-final/robots/health/config/market are not unknown.
+- Run 229 remains the latest complete 40-route/22-asset smoke (38×200, 404 sitemap, 410 invalid MOU; 22 assets 200). Run 238 remains the numeric Home/Privacy/Terms comparison.
+- Run 249 adds a hash-verified 390×844 Home screenshot but no new numeric pixel diff. Admin/Owner visual comparison and a current full 40-route/22-asset refresh remain open. Public baseline is PARTIAL, not unverified.
+
