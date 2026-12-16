@@ -1319,9 +1319,9 @@ test('Owner secret rotation reauthenticates only after atomic session revocation
     await prepareWorkspace(workspace);
     await mkdir(persistDir, { recursive: true });
     await writeFile(join(workspace, '.dev.vars'),
-      'OWNER_USERNAME=' + oldUsername + '\\n' +
-      'OWNER_PASSWORD=' + oldPassword + '\\n' +
-      'BINER_BOOTSTRAP_KEY=' + oldBootstrapKey + '\\n'
+      'OWNER_USERNAME=' + oldUsername + '\n' +
+      'OWNER_PASSWORD=' + oldPassword + '\n' +
+      'BINER_BOOTSTRAP_KEY=' + oldBootstrapKey + '\n'
     );
 
     runWrangler([
@@ -1337,7 +1337,7 @@ test('Owner secret rotation reauthenticates only after atomic session revocation
         [memberHashA,memberA,expires].map(sqlLiteral).join(',') + ');',
       'INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (' +
         [memberHashB,memberB,expires].map(sqlLiteral).join(',') + ');'
-    ].join('\\n'));
+    ].join('\n'));
 
     worker = await startWorker(workspace, persistDir);
     const bootstrap = await api(worker.base, '/api/owner/bootstrap', {
@@ -1358,9 +1358,9 @@ test('Owner secret rotation reauthenticates only after atomic session revocation
     worker = null;
 
     await writeFile(join(workspace, '.dev.vars'),
-      'OWNER_USERNAME=' + newUsername + '\\n' +
-      'OWNER_PASSWORD=' + newPassword + '\\n' +
-      'BINER_BOOTSTRAP_KEY=' + newBootstrapKey + '\\n'
+      'OWNER_USERNAME=' + newUsername + '\n' +
+      'OWNER_PASSWORD=' + newPassword + '\n' +
+      'BINER_BOOTSTRAP_KEY=' + newBootstrapKey + '\n'
     );
     worker = await startWorker(workspace, persistDir);
 
