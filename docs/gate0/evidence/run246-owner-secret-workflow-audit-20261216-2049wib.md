@@ -47,3 +47,10 @@ Timestamp: 2026-12-16T20:49:20+07:00 (Asia/Jakarta).
 ## Next
 
 `G0-OWNER-SECRET-ROTATION-REVIEW-247`: close exact-head CI #1400; review the candidate secret guard and manual revocation sequence; keep credential issuance/reset marked BELUM DIKETAHUI until project-specific authorization and operational evidence exist.
+
+## Final post-run production verification (2026-12-16T20:52:05+07:00)
+
+- Cloudflare architecture refresh: Worker `biner` active version 89 (`dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`) at 100% traffic; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; custom domain `biner.my.id`; D1 binding `DB` points to `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Fresh production SELECT: migration 0028, 28 total; Owner=0, owner_guard=0, active Owner sessions=0; Koin accounts/ledger/policy versions/batches/policy audit/rounds/Admin operations all 0.
+- Query metadata: `rows_read=35`, `rows_written=0`, `changes=0`, `changed_db=false`. No production write occurred.
+- Audit branch after Run 246 documentation: `34eb53269306a58be45fd314310dc57097e2c2fc`, 138 ahead/0 behind main. PR #102 remains OPEN/unmerged at head `8106ff1c29ef7631e49860c1ae5c98bd52aae7b3`, 65 ahead/0 behind, 0 reviews and 0 requested reviewers.
