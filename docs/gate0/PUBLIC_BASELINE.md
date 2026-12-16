@@ -1965,7 +1965,7 @@ Fast captures of Home/Admin/Owner before client rendering completed are supersed
 - A Cloudflare Browser Rendering screenshot request was attempted for `https://biner.my.id/` at 390×844 CSS px, DPR 1, mobile, JPEG quality 60.
 - The first request returned screenshot data, but the response wrapper was not extracted correctly and no artifact was saved. The immediate follow-up was rate-limited with HTTP 429 and Retry-After 10 seconds.
 - No new screenshot path or SHA-256 is claimed. The complete Run 238 v89 screenshot remains the latest persisted public screenshot artifact.
-- This run did not obtain a fresh origin HTTP status or complete route-by-route smoke result. Public baseline remains PARTIAL.
+- At screenshot-capture time the screenshot endpoint did not expose the navigation response status. A subsequent Browser Run Playwright smoke in this same Run 249 verified the root route HTTP 200 and 19 additional routes/resources; see the route-smoke section below.
 - No public page, route, auth page, shared component, or production Worker was changed.
 
 ### Run 249 screenshot correction — verified artifact saved
@@ -1984,7 +1984,7 @@ Fast captures of Home/Admin/Owner before client rendering completed are supersed
 - The verified 390×844 screenshot shows the existing public homepage hero text about a digital-asset ecosystem, multi-asset wallet, market information, and Long/Short trading. The lower section advertises flexible digital-asset trading and shows PAXG/BTC/ETH/USDT market cards.
 - This is the current frozen public homepage baseline, not the BINER Member experience. No public copy, component, route, or auth page was changed.
 - This legacy public messaging must remain isolated from the non-cash BINER Member UI; the frontend ownership map must verify no public/auth/shared component is reused for the new Member game.
-- Screenshot artifact and hashes are recorded in the Run 249 metadata file above. Public HTTP status and route-by-route smoke tests remain BELUM DIKETAHUI.
+- Screenshot artifact and hashes are recorded in the Run 249 metadata file above. A separate Browser Run Playwright smoke below confirms root HTTP 200 and the current 20-route subset.
 
 ### Run 249 current public route smoke — Browser Run Playwright (2026-12-16T23:25:40+07:00)
 
