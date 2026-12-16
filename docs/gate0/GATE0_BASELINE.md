@@ -1734,3 +1734,7 @@ Cloudflare API read-only GET of the existing D1 resource reports `biner-db`, UUI
 - D1 SELECT-only snapshot: 28 migrations through 0028; 0029/0030 absent; active Owner 0; owner_guard 0; Koin account/ledger/policy/batch/round/admin-operation rows 0; legacy wallets 18.
 - No production mutation or deployment occurred. Every successful SELECT reports rows_written=0, changes=0, changed_db=false.
 - Evidence: [Run 240 spec-drift trace](evidence/run240-spec-drift-trace-20261216-1529wib.md).
+
+## Run 240 correction — audit branch pull-request association
+
+A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no pull request. Issue/PR number 60 has a different title (test(gate0): verify API error and account-ownership contracts) and is not confirmed as the audit branch's PR. Earlier progress notes that associated PR #60 with audit/gate0-v11 are superseded by this check. The audit branch exists and is updated directly; no PR association is claimed. The compare API returned 300 file entries (its response cap); all 300 returned paths were under docs/, but this call does not prove the complete changed-file list. Every commit made in Run 240 is documented as a docs/gate0 file update.
