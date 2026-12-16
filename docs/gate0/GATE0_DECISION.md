@@ -6040,3 +6040,8 @@ Synthetic QA reproduced the batch-policy and batch-round trigger rejection, payo
 
 - Deployed market-data source matches main but is crypto/PAXG-only: Kraken/Binance/CoinGecko; XAU is PAXG proxy; EUR/USD absent; 30m interval absent; provider timestamp freshness not validated. TTL 5s / max stale 60s. Feed is separate from Koin outcome engine.
 - This independently confirms Market Reference remains NO-GO for the four-symbol/timeframe contract. No outcome or production change.
+
+
+### Run 250 next-task correction (2026-12-17T00:36:29+07:00)
+
+Market provider/source mapping has now been inspected and recorded. It remains a failed acceptance item, but the next independent Gate 0 task is the full current public-route/asset baseline refresh and restore/rollback evidence, while the independent Owner review remains an external blocker. Next exact task: `G0-RUN251-PUBLIC-BASELINE-RESTORE-AND-OWNER-REVIEW`.
