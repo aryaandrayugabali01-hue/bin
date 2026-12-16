@@ -4641,3 +4641,18 @@ This section supersedes earlier in-run pending/429 statuses above.
 - Decision: **GATE 0 NO-GO**. BATCH_QUOTA and payout contract are incompatible; initial 50% and stake limits are unsupported by active ZIP; production migration lag and source/deployment mapping remain unresolved; Owner readiness/review absent.
 - Next exact task: `G0-SPEC-DRIFT-TRACE-240` — trace the 15 Dec amendment and conflicting test contract to introducing commits/PRs; prepare an active-ZIP QA acceptance matrix without implementing rounds/outcomes/ledger or changing production.
 - Evidence: [Run 239](evidence/run239-outcome-contract-reconciliation-20261216-1425wib.md).
+
+
+### Run 239 commit map and audit-branch verification
+
+- Evidence report: `a0248179211fe632326c3011edd681e933da6bd9`.
+- OUTCOME_ADMIN_AUDIT: `7c0d14e0a015a68715f41d2139aa802e27a3fd3a`.
+- DATABASE_LEDGER_MAP: `46aee5dfc25d1e8ff8607389d27b581590bd722c`.
+- API_INVENTORY: `66a57f4d07875adf66e0757bab492b7fca367625`.
+- AUTH_ISOLATION_AUDIT: `4e168031f96d83e6a1f82090a163be8bce349296`.
+- QA_RELEASE_BASELINE: `8b31f048915a4f4c5707565ac1fae833aa1363a5`.
+- GATE0_BASELINE: `106c3ca51f2784312722c5dcc38ec0ed15645384`.
+- GATE0_DECISION: `ec3f85ec8f60b8392049780df8e23502e5d38130`.
+- First Run 239 PROGRESS_LEDGER update: `687c9c27645d955bed692fba40d0e231537f071a`.
+- PR #60 now points to the audit branch head; PR file enumeration verified 396/396 changed paths are under `docs/`, zero runtime/test/public/auth files.
+- Exact-head workflow for the docs-only audit commit had no run returned at capture; prior main/PR CI evidence remains as recorded above.
