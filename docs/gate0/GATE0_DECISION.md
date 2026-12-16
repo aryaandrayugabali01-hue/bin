@@ -5599,3 +5599,23 @@ Production `sqlite_master` confirms the .vxc-only symbol constraint, BATCH_QUOTA
 ## Run 232 final release boundary (2026-12-16T07:41:41+07:00)
 
 Audit documentation branch latest head: `14eb6d12f13b9deeee029f4ce5c2a6cf6f8e3dbb`; PR #60 is draft/open/mergeable and docs-only. PR #103 pause-race candidate passes 348/348 but remains unmerged. PR #102 Owner candidate remains unmerged with zero reviews and 3 TODO. These candidate CI results do not change production readiness. **GATE0_DECISION: NO-GO.**
+
+
+## Run 233 — refreshed Gate 0 decision matrix (2026-12-16T08:28:58+07:00)
+
+| Area | Fresh evidence | Decision |
+|---|---|---|
+| Package / identity | Exact ZIP SHA; ZIP integrity PASS; manifest 64/64; main/audit heads refreshed | PASS |
+| Worker / deployment identity | v89, 100% traffic, existing DB binding verified; source-to-deployment Git SHA unknown | PARTIAL |
+| Public baseline | Existing 40-route smoke and v89 screenshots remain; no new root smoke/screenshot in this run; full-page comparison open | PARTIAL |
+| Frontend route map | Existing nine-artboard map retained; complete live data/error-state and visual acceptance still partial | PARTIAL |
+| API / role ownership | Current-main Owner session lookup lacks owner_guard enforcement; PR #102 candidate not merged/reviewed | NO-GO |
+| Database / ledger | Reservation, settlement and provisioning triggers are present, but Koin accounts/ledger/rounds are empty; production symbol CHECK conflicts with canonical API symbols until pending migration 0030 | NO-GO |
+| Outcome / Admin | BATCH_QUOTA rejected by live triggers; payout 85–95% / 1.85x–1.95x conflicts with 89–95% / 1.89x–1.95x; GLOBAL pause race fix remains unmerged | NO-GO |
+| Market reference | No 30m, no EUR/USD, XAU uses PAXG proxy; freshness is server-fetch timestamp only | NO-GO |
+| Migration | 0029 unapproved 50% GLOBAL seed; 0030 incomplete BATCH/payout contract; neither applied | NO-GO |
+| QA / release | Main/audit/PR103 CI pass; PR102 has 3 TODO; local clone DNS blocked; restore/rollback rehearsal remains open | PARTIAL |
+
+**GATE0_DECISION: NO-GO.** No functional phase, production migration, provisioning, ledger mutation, round settlement or Worker deployment is authorized. Reassess only after active-ZIP contract reconciliation, Owner bootstrap review/secret readiness, market/public acceptance and QA restore/rollback evidence are complete.
+
+Evidence: [Run 233](evidence/run233-current-source-worker-d1-ci-20261216-0828wib.md).
