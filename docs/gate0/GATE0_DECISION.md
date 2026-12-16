@@ -5928,3 +5928,23 @@ The audit branch is now at `33e1b28329b2c1140bcaf497d3dc7a03787347e9` (111 ahead
 
 Overall decision remains **GATE 0 NO-GO**. The new work is candidate-only and does not close other critical frontend/API/ledger/outcome/market-data/public-baseline/rollback items.
 Evidence: [Run 247](evidence/run247-owner-secret-rotation-review-20261216-2136wib.md).
+
+## Run 248 — Owner release-token gate and live production contract recheck (2026-12-16T22:36:10+07:00)
+
+| Area | Fresh evidence | Decision |
+|---|---|---|
+| Package authority | Exact ZIP SHA 37c951f...9572ad; archive CRC PASS; manifest 64/64 PASS | PASS |
+| Current main / audit branch | Main f7a23ff8dc5549f6980c213ff5fb69225a1ca797; audit branch pre-evidence 166b498fe2fd8274a82cf39559ccaed1ee372284 | PASS for identity |
+| Candidate PR #102 | Exact head ee168075587340bc12177e4d2d1bf82cc1a986b1; OPEN/unmerged; reviews 0 | PARTIAL |
+| Release token guard | PR #102 now fails an approved production job if Cloudflare token is absent; secret inventory → D1 migration → Worker deploy are ordered and mandatory | Candidate-only; exact CI pending |
+| Exact-head CI #1413 | Source pack PASS; isolated local D1 migrations PASS; npm run check && npm test in progress at capture | PARTIAL |
+| Production Owner readiness | Owner 0, owner_guard 0; required Owner/bootstrap secret names absent | NO-GO |
+| Production D1 | Migrations 0001–0028; Koin accounts/ledger/rounds/policy/batches all 0; legacy wallet rows 18; SELECT-only rows_written=0, changed_db=false | PASS for read-only boundary; NO-GO for activation |
+| Active-ZIP outcome compatibility | Production trigger rejects BATCH_QUOTA; settlement allows 85–95% win-profit and 1.85x–1.95x total vs ZIP 89–95% and 1.89x–1.95x | NO-GO |
+| Stake contract | Production trigger hard-codes 100–100,000 Koin; ZIP specifies 250/500/1,000/2,500 presets but no explicit min/max | BELUM DIKETAHUI / NO-GO |
+| Public baseline | Direct web opens inaccessible; no new HTTP status/screenshot/hash | PARTIAL / BELUM DIKETAHUI |
+| Release / review | No independent human review; Owner issuance/reset runbook and production D1 restore/Worker rollback acceptance remain open | NO-GO |
+
+**GATE0_DECISION: NO-GO.** The candidate CI release-token guard is not a production change and does not close Owner readiness, active-ZIP schema/outcome drift, public-browser evidence, or rollback acceptance. No production migration, Worker deploy, secret change, provisioning, Koin mutation, round, or settlement is authorized by this audit.
+
+Evidence: [Run 248](evidence/run248-owner-release-token-and-production-contract-recheck-20261216-2236wib.md).
