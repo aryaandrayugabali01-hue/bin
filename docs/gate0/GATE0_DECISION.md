@@ -5687,3 +5687,14 @@ Cloudflare read-only GET confirms a current non-empty D1 time-travel bookmark fo
 - All candidate fixes are unmerged and un-deployed. Production Worker/D1/public/auth pages/data remain unchanged.
 
 **GATE0_DECISION remains NO-GO.**
+
+
+## Run 235 final active-contract clarification
+
+- Stake presets explicitly defined by the active ZIP: 250 / 500 / 1,000 / 2,500 Koin. Additional choices follow server configuration.
+- Minimum and maximum stake are explicitly **BELUM DIKETAHUI** in `04_DATA_DAN_API/04_KONTRAK_DATA_DAN_INVARIANT.md`. Existing code's 100–100,000 bounds are not authoritative and remain unchanged pending verified contract.
+- PR #102's three TODO are classified as two direct blockers (BATCH_QUOTA and payout range) plus one active-contract unknown (stake min/max).
+- Audit branch exact head `43f30013cb0151d75acf823143e429c90ee7d5d0`, 57 ahead / 0 behind main; PR #60 has 390 documentation-only files.
+- Actions #1360 exact-head CI: 347/347 PASS, 0 TODO; deploy skipped.
+
+**GATE0_DECISION remains NO-GO.**
