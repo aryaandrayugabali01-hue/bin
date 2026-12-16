@@ -6238,3 +6238,18 @@ Evidence: [Run 258](evidence/run258-public-baseline-recheck-20261217-044204wib.m
 Overall Gate 0 remains NO-GO. Next exact task: `G0-RUN260-FRONTEND-ROUTE-MAP-9-ARTBOARDS-STATE-AND-DATA-HOOK-TRACE`.
 
 Evidence: [Run 259](evidence/run259-market-reference-provider-freshness-audit-20261217-044524wib.md).
+
+
+## Run 260 — Frontend artboard and state acceptance (2026-12-17T04:47:41+07:00)
+
+| Gate area | Run 260 evidence | Decision |
+|---|---|---|
+| 9 primary Member screens | All nine current view functions/routes identified; several remain partial | PARTIAL |
+| 14 derived states | States 18 and 19 missing; state 20 partial; Top Up extra route; state 22 QA partial | NO-GO |
+| Bottom navigation | Current Home/Arena/Log/Profil order conflicts with active ZIP Beranda/Log/Arena/Profil; detail routes highlight Log | NO-GO |
+| Arena confirmation | One sheet and one POST; exact disclosure and payout copy mismatch | PARTIAL / NO-GO |
+| Admin Winrate artboards | Global/Per User combined; audit log generic; 50% fallback not in active ZIP | PARTIAL / NO-GO |
+
+Overall Gate 0 remains NO-GO. Next exact task: `G0-RUN261-FRONTEND-TEST-COVERAGE-AND-ADMIN-WINRATE-ARTBOARD-TRACE`.
+
+Evidence: [Run 260](evidence/run260-frontend-nine-screens-fourteen-states-admin-map-20261217-044741wib.md).
