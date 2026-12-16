@@ -4988,3 +4988,16 @@ A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no
 - Compared deployed source-map `src/market-data.js` with main: exact match. Provider order Kraken -> Binance -> CoinGecko; required bases PAXG/BTC/ETH/BNB/SOL/XRP; GOLD uses PAXG proxy; EUR/USD absent; 30m interval absent.
 - Ticker TTL 5s, max stale 60s, ticker timeout 5s, chart timeout 7s. updatedAt is fetch time; provider quote timestamp freshness is not verified. /api/market is separate from Koin engine, so market prices are not outcome inputs.
 - Market Reference remains NO-GO for ZIP's four symbols and timeframe set. Evidence added to MARKET_REFERENCE_AUDIT.md and Run 250 evidence. No production change.
+
+
+### Run 250 commit index and branch boundary (2026-12-17T00:36:29+07:00)
+
+- Evidence file latest commit: `14febc4f505861bc4f3cc19dbd05984fb8ac7789` (created at `f0ab32d63e1771720cfbb248124f85f3da115e04`, then market extension).
+- `GATE0_BASELINE.md`: `4ba756941438f9bd638941b5238a66f0af32501f`.
+- `DATABASE_LEDGER_MAP.md`: `ad0ad54d08bf3a45035c7b80bc14d6e317857d66`.
+- `OUTCOME_ADMIN_AUDIT.md`: `aa881492955aab3ba472fa2ad1777f8d91d32d63`.
+- `MARKET_REFERENCE_AUDIT.md`: `c29bacb49b5c1e436b5c35a552591c476faafc6e`.
+- `QA_RELEASE_BASELINE.md`: `72a36778e8793a2de93ff7e802e4de8483abe5cb`.
+- `GATE0_DECISION.md`: `5c4db793b2f593d763aaa5c6cffcd2db7cf5feee`.
+- Earlier progress-ledger update: `66b0c55d3cf8952a7503aefd9cada2375525aaf9`; this commit adds the complete Run 250 commit index.
+- Final compare main...audit/gate0-v11: ahead 220 / behind 0; 300 changed paths, all under `docs/`; zero source, test, workflow, migration, or public/auth code paths changed.
