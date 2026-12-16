@@ -551,12 +551,83 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     const recoveredOwnerToken = ownerCookie(recovered);
     assert.notEqual(recoveredOwnerToken, firstOwnerToken, 'recovery must issue a fresh Owner session token');
 
-    for (const token of [firstOwnerToken,recoveredOwnerToken]) {
+    const ownerTokensBeforeRevocation = [firstOwnerToken, configuredOwnerToken, recoveredOwnerToken];
+    for (const token of ownerTokensBeforeRevocation) {
       const check = await api(base, '/api/owner/admins', {
         cookieName:'biner_owner_session', token
       });
-      assert.equal(check.status, 200, 'recovery must not revoke an already valid Owner session');
+      assert.equal(check.status, 200, 'bootstrap, control login and recovery sessions must remain valid before explicit revocation');
     }
+
+    const missingReasonRevocation = await api(base, '/api/owner/sessions/revoke-all', {
+      cookieName:'biner_owner_session', token:configuredOwnerToken,
+      method:'POST', origin:base, ip:'203.0.113.19', body:{ reason:'no' }
+    });
+    assert.equal(missingReasonRevocation.status, 400, 'session revocation requires a meaningful audit reason');
+    assert.equal(Number(queryRows(workspace, persistDir,
+      'SELECT COUNT(*) AS count FROM sessions WHERE user_id=' + sqlLiteral(memberA)
+    )[0].count), 3, 'invalid revocation reason must preserve every Owner session');
+
+    await executeSqlFile(workspace, persistDir, 'fail-owner-session-revoke-audit.sql',
+      "CREATE TRIGGER qa_fail_owner_session_revoke_audit BEFORE INSERT ON audit_logs " +
+      "WHEN NEW.action='OWNER_SESSIONS_REVOKED' BEGIN SELECT RAISE(ABORT,'synthetic OWNER_SESSIONS_REVOKED audit failure'); END;");
+    const failedOwnerRevocation = await api(base, '/api/owner/sessions/revoke-all', {
+      cookieName:'biner_owner_session', token:configuredOwnerToken,
+      method:'POST', origin:base, ip:'203.0.113.19', body:{ reason:'QA credential rotation' }
+    });
+    assert.equal(failedOwnerRevocation.status, 500, 'audit failure must abort the complete Owner session revocation batch');
+    const afterFailedOwnerRevocation = queryRows(workspace, persistDir,
+      'SELECT (SELECT COUNT(*) FROM sessions WHERE user_id=' + sqlLiteral(memberA) + ') AS owner_sessions,' +
+      " (SELECT COUNT(*) FROM audit_logs WHERE actor_user_id=" + sqlLiteral(memberA) + " AND action='OWNER_SESSIONS_REVOKED') AS revoke_audits"
+    )[0];
+    assert.equal(Number(afterFailedOwnerRevocation.owner_sessions), 3, 'failed audit must roll back session deletion');
+    assert.equal(Number(afterFailedOwnerRevocation.revoke_audits), 0, 'failed revocation must not leave an audit record');
+    const ownerAfterFailedRevocation = await api(base, '/api/owner/admins', {
+      cookieName:'biner_owner_session', token:configuredOwnerToken
+    });
+    assert.equal(ownerAfterFailedRevocation.status, 200, 'the initiating Owner session must remain valid after atomic rollback');
+    await executeSqlFile(workspace, persistDir, 'drop-fail-owner-session-revoke-audit.sql',
+      'DROP TRIGGER qa_fail_owner_session_revoke_audit;');
+
+    const revokedOwnerSessions = await api(base, '/api/owner/sessions/revoke-all', {
+      cookieName:'biner_owner_session', token:configuredOwnerToken,
+      method:'POST', origin:base, ip:'203.0.113.19', body:{ reason:'QA credential rotation' }
+    });
+    assert.equal(revokedOwnerSessions.status, 200);
+    const revokedOwnerBody = await revokedOwnerSessions.json();
+    assert.equal(revokedOwnerBody.revokedSessions, 3);
+    assert.equal(revokedOwnerBody.reauthenticationRequired, true);
+    const clearedOwnerCookie = revokedOwnerSessions.headers.get('set-cookie') || '';
+    assert.match(clearedOwnerCookie, /^biner_owner_session=;/);
+    assert.match(clearedOwnerCookie, /Max-Age=0/);
+    const afterOwnerRevocation = queryRows(workspace, persistDir,
+      'SELECT (SELECT COUNT(*) FROM sessions WHERE user_id=' + sqlLiteral(memberA) + ') AS owner_sessions,' +
+      " (SELECT COUNT(*) FROM audit_logs WHERE actor_user_id=" + sqlLiteral(memberA) + " AND action='OWNER_SESSIONS_REVOKED') AS revoke_audits"
+    )[0];
+    assert.equal(Number(afterOwnerRevocation.owner_sessions), 0, 'all Owner sessions must be revoked together');
+    assert.equal(Number(afterOwnerRevocation.revoke_audits), 1, 'one successful revocation must create one audit record');
+
+    for (const token of ownerTokensBeforeRevocation) {
+      const check = await api(base, '/api/owner/admins', {
+        cookieName:'biner_owner_session', token
+      });
+      assert.equal(check.status, 401, 'every previously issued Owner token must stop authenticating');
+    }
+    const memberBAfterOwnerRevocation = await api(base, '/api/auth/me', {
+      cookieName:'biner_session', token:memberTokenB
+    });
+    assert.equal(memberBAfterOwnerRevocation.status, 200, 'Owner session revocation must not affect Member B');
+    const ownerReauthentication = await api(base, '/api/owner/login', {
+      method:'POST', origin:base, ip:'203.0.113.20',
+      body:{ username:'qa-owner-control', password:'local-only-owner-secret-2026' }
+    });
+    assert.equal(ownerReauthentication.status, 200, 'the configured Owner credentials must establish a fresh session after revocation');
+    const replacementOwnerToken = ownerCookie(ownerReauthentication);
+    assert.ok(!ownerTokensBeforeRevocation.includes(replacementOwnerToken));
+    const replacementOwnerAccess = await api(base, '/api/owner/admins', {
+      cookieName:'biner_owner_session', token:replacementOwnerToken
+    });
+    assert.equal(replacementOwnerAccess.status, 200, 'fresh Owner login must restore access after global session revocation');
 
     const secondMemberAttempt = await api(base, '/api/owner/bootstrap', {
       cookieName:'biner_session',
@@ -663,12 +734,14 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
       ' (SELECT COUNT(*) FROM sessions WHERE user_id=' + sqlLiteral(memberB) + ') AS member_b_session_count,' +
       ' (SELECT COUNT(*) FROM sessions WHERE token_hash=' + sqlLiteral(memberHashA) + ') AS old_member_session_count,' +
       " (SELECT COUNT(*) FROM audit_logs WHERE actor_user_id=" + sqlLiteral(memberA) + " AND action='OWNER_BOOTSTRAPPED') AS bootstrap_audit_count," +
-      " (SELECT COUNT(*) FROM audit_logs WHERE actor_user_id=" + sqlLiteral(memberA) + " AND action='OWNER_SESSION_RECOVERED') AS recovery_audit_count"
+      " (SELECT COUNT(*) FROM audit_logs WHERE actor_user_id=" + sqlLiteral(memberA) + " AND action='OWNER_SESSION_RECOVERED') AS recovery_audit_count," +
+      " (SELECT COUNT(*) FROM audit_logs WHERE actor_user_id=" + sqlLiteral(memberA) + " AND action='OWNER_SESSIONS_REVOKED') AS owner_session_revoke_audit_count"
     )[0];
     assert.equal(Number(state.guard_count), 1);
     assert.equal(state.guard_owner_id, memberA);
     assert.equal(Number(state.owner_count), 2, 'one real test Owner plus one deliberately unguarded rogue fixture');
-    assert.equal(Number(state.owner_session_count), 3, 'bootstrap, configured control login and recovery each issue one Owner session');
+    assert.equal(Number(state.owner_session_count), 1, 'only the fresh reauthentication session remains after global revocation');
+    assert.equal(Number(state.owner_session_revoke_audit_count), 1, 'successful global revocation is recorded exactly once');
     assert.equal(Number(state.member_b_session_count), 1);
     assert.equal(Number(state.old_member_session_count), 0);
     assert.equal(Number(state.bootstrap_audit_count), 1);
