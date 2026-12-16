@@ -4440,3 +4440,14 @@ This section supersedes earlier in-run pending/429 statuses above.
 - **Production boundary:** public/auth pages NO; Worker NO; D1 NO; balances/ledger/rounds/settlements/users/sessions/secrets NO; no production migration, provisioning, export, restore or deployment.
 - **Task result:** Gate 0 remains NO-GO.
 - **Next task:** reconcile migrations 0029/0030 and source/tests against active ZIP in QA planning; continue Owner bootstrap independent review and public/restore/rollback evidence. No production DDL/DML or deployment while NO-GO.
+
+
+### Run 234 closeout — persisted Gate 0 outputs
+
+- Additional files updated on the same audit branch:
+  - `docs/gate0/GATE0_DECISION.md` commit `a65f2a89379f82f79257aa2ab93e2ad8533ba309`
+  - `docs/gate0/DATABASE_LEDGER_MAP.md` commit `32ec90bb317b97f93c03e9523556a611475bac48`
+  - `docs/gate0/QA_RELEASE_BASELINE.md` commit `888c12e2c3840d41d4c426e7d0f181c4f39a7f93`
+- Run 234 evidence file commit: `6ae5a29469763267383c2bbd6f3cd04ab312f666`.
+- Progress ledger append and final closeout are recorded here. All commits target `audit/gate0-v11`; no commit targets `main`.
+- No source, tests, public/auth pages, Worker configuration, or production D1 content was changed.
