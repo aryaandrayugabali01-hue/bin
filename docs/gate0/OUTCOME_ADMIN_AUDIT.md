@@ -948,3 +948,13 @@ The pause-race candidate in PR #103 passed exact-head Actions #1330: `npm run ch
 ## Run 232 — migration contract review (2026-12-16T07:41:41+07:00)
 
 Migration 0030's table CHECK admits PROBABILITY/BATCH_QUOTA, but its `koin_round_probability_only` trigger rejects BATCH_QUOTA and batch fields. The same migration still validates 85–95% profit and 1.85x–1.95x total, not the active ZIP's 89–95% / 1.89x–1.95x. Current engine code also hardcodes PROBABILITY and has no batch allocation/remainder algorithm. Migration 0029 seeds Global 50% from a 15 Dec decision not present in the active 11 Dec package; initial Global default is BELUM DIKETAHUI. Neither migration is applied.
+
+
+## Run 233 — active-ZIP outcome and policy recheck (2026-12-16T08:28:58+07:00)
+
+- Current main `resolvePolicy()` applies GLOBAL default and PER_USER override but hardcodes `PROBABILITY`; current D1 policy/round triggers also reject BATCH_QUOTA. Batch allocation, randomized per-scope ordering and remainder audit are therefore not active in production.
+- Server-side probability selection and immutable round snapshot validation are present. D1 settlement triggers enforce outcome = stored planned outcome and conditional RUNNING → SETTLED; however current payout implementation/schema remains 85–95% / 1.85x–1.95x rather than active ZIP 89–95% / 1.89x–1.95x.
+- Current source reads GLOBAL pause before an unconditional round INSERT. PR #103 adds a same-statement pause/control-row admission condition and passed exact-head CI 348/348, but remains unmerged and unreviewed; production race remains.
+- Migration 0029 seeds 50% GLOBAL without an active-ZIP default; 0029 and 0030 are not applied. Stake bounds 100–100,000 are present in source/schema but the active data/API contract leaves min/max BELUM DIKETAHUI.
+- Production policy versions, batches and rounds remain empty; no live outcome acceptance can be claimed.
+- Evidence: [Run 233](evidence/run233-current-source-worker-d1-ci-20261216-0828wib.md).
