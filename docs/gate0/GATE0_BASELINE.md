@@ -1749,3 +1749,17 @@ A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no
 - Settings/secrets list exposes secret names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner names OWNER_USERNAME, OWNER_PASSWORD, BINER_BOOTSTRAP_KEY are absent. No values were read.
 - D1 SELECT snapshot: 24 tables, 28 migrations through `0028_winrate_multiplier_contract.sql`; roles admin=1/user=3/owner=0; owner_guard=0; Koin accounts/ledger/policy/batches/rounds/audit/admin operations=0. All queries: rows_written=0, changed_db=false.
 - No production or public/auth changes. See [Run 243 evidence](evidence/run243-worker-provenance-owner-secret-readiness-20261216-1822wib.md).
+
+
+## Run 247 — Identity and authority refresh (2026-12-16 21:36 WIB)
+
+- Authoritative package reopened: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; original name `BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip`.
+- SHA-256 verified: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+- ZIP integrity: `unzip -t` PASS; package manifest: 64/64 files match declared byte size and SHA-256.
+- Main baseline: `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`.
+- Existing audit branch: `audit/gate0-v11`; pre-run recorded commit `34eb53269306a58be45fd314310dc57097e2c2fc`.
+- Worker `biner`: active v89, active version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic.
+- Domain `biner.my.id`; D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Read-only D1 snapshot: 28 migrations through `0028_winrate_multiplier_contract.sql`; Owner=0, owner_guard=0, Owner sessions=0; rows_read=37, rows_written=0, changes=0, changed_db=false.
+- Production Worker, secrets, D1, users, balances, ledger, rounds and public/auth pages unchanged.
+- Detailed evidence: [Run 247 Owner rotation and release preflight review](evidence/run247-owner-secret-rotation-review-20261216-2136wib.md).
