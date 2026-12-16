@@ -3285,3 +3285,13 @@ Latest audit branch head is `14eb6d12f13b9deeee029f4ce5c2a6cf6f8e3dbb`; PR #60 r
 - Full 40-route/22-asset evidence remains Run 229; screenshot/pixel-diff baseline remains Run 238 plus the new Run 249 Home viewport capture.
 - Evidence: `docs/gate0/evidence/public/run249-public-route-smoke-20261216.json`.
 
+
+
+## Run 250 — exact-head CI, secret names, and restore status (2026-12-17T00:36:29+07:00)
+
+- PR #102 exact-head Actions #1413 / run `49834605631`: validate SUCCESS; deployment job SKIPPED; 377 passed, 0 failed, 3 TODO.
+- PR #102 remains OPEN/unmerged with zero review submissions and zero review threads. Candidate Owner guard/bootstrap tests are not independent human review.
+- Active Worker secret-name inventory contains Admin and Google bindings only; Owner/bootstrap names are absent. Values were not read.
+- Main CI #1292 for commit `e624766bce76222d4d1767804b36ce71cd123d77` passed validation and skipped production deployment. No `workflow_dispatch` restore run exists for that commit; production snapshot export and restore rehearsal are not evidenced.
+- In-memory SQLite QA reproduced production trigger/constraint rejections for BATCH_QUOTA and canonical symbols, plus acceptance of payout factors 85/88. This is synthetic trigger reproduction, not end-to-end D1 restore or round acceptance.
+- No production D1 write, export, migration, Worker deployment, or rollback was performed.
