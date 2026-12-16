@@ -4656,3 +4656,21 @@ This section supersedes earlier in-run pending/429 statuses above.
 - First Run 239 PROGRESS_LEDGER update: `687c9c27645d955bed692fba40d0e231537f071a`.
 - PR #60 now points to the audit branch head; PR file enumeration verified 396/396 changed paths are under `docs/`, zero runtime/test/public/auth files.
 - Exact-head workflow for the docs-only audit commit had no run returned at capture; prior main/PR CI evidence remains as recorded above.
+
+## Run 240 — G0-SPEC-DRIFT-TRACE-240
+
+- Timestamp: 2026-12-16T15:29:40+07:00 (Asia/Jakarta).
+- Authority: exact BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip; source filename BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip; SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; ZIP CRC PASS; MANIFEST 64/64 verified.
+- Repository: main f7a23ff8dc5549f6980c213ff5fb69225a1ca797; existing audit branch audit/gate0-v11, 94 ahead / 0 behind main before this run; PR #60 remains OPEN/DRAFT.
+- Worker/D1: biner v89, active version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, 100% traffic; deployment f5623454-2c7c-451e-a0c2-fb59e28edff1; domain biner.my.id; DB binding -> biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; Worker-to-source SHA BELUM DIKETAHUI.
+- Source drift traced: PR #85 stake 100–100,000; PR #86 payout 85–95; PR #93 PROBABILITY-only/1.85x–1.95x; PR #95 GLOBAL seed 50%; commits 33305aa3/4b5527a4 retire BATCH_QUOTA; PR #99 adds canonical symbol migration 0030.
+- Current main source src/koin-engine.js blob a7f05d48dc95c113fa9651cf179af580cceb95d2; test blob c960690b375eb61b1928d817b29ac9bee36fa165. Main tests assert BATCH_QUOTA retirement and no batch allocator.
+- Production D1: 28 migrations through 0028; 0029/0030 absent; Koin accounts/ledger/policy/batches/rounds/admin operations 0; active Owner 0; owner_guard 0; legacy wallets 18; pause singleton unpaused. Production triggers reject BATCH_QUOTA and enforce 85–95%/1.85x–1.95x and 100–100,000 stake. Round symbol CHECK remains .vxc-only.
+- Every successful D1 query was SELECT-only; rows_written=0; changes=0; changed_db=false. No production write, migration, export, restore or deploy.
+- CI refresh: main run 49474712778 SUCCESS; PR #102 run 49710822017 SUCCESS but PR open/unreviewed with 3 TODO; PR #103 run 49710076567 SUCCESS but PR open/draft/unreviewed. Green CI is not active-ZIP acceptance.
+- Files created/updated: ACCEPTANCE_MATRIX_ACTIVE_ZIP.md; evidence/run240-spec-drift-trace-20261216-1529wib.md; GATE0_BASELINE.md; DATABASE_LEDGER_MAP.md; OUTCOME_ADMIN_AUDIT.md; QA_RELEASE_BASELINE.md; GATE0_DECISION.md; evidence/README.md; this ledger.
+- Tests: no local test command run because this run changed documentation only; latest exact-head workflows were queried and reported SUCCESS as above.
+- Production impact: public/auth pages NO; Worker NO; D1 schema/data NO; balances/ledger/rounds/settlements/users/sessions/secrets NO; deployment/traffic NO.
+- Decision: GATE 0 NO-GO. Numeric initial GLOBAL, batch size/rounding, stake bounds, payout RNG distribution/seed and production allocation remain BELUM DIKETAHUI where the active ZIP does not define them. Later main docs/tests do not override the active ZIP supplied for this run.
+- Next exact task: G0-OUTCOME-BATCH-CONTRACT-DETAIL-241 — map the current engine, policy writes, round creation, schema triggers and migrations 0023–0030 against each BATCH_QUOTA and payout acceptance criterion; continue other independent Gate 0 checks without changing runtime or production.
+- Evidence: [Run 240](evidence/run240-spec-drift-trace-20261216-1529wib.md); [active ZIP acceptance matrix](ACCEPTANCE_MATRIX_ACTIVE_ZIP.md).
