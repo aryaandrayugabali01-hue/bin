@@ -6253,3 +6253,17 @@ Evidence: [Run 259](evidence/run259-market-reference-provider-freshness-audit-20
 Overall Gate 0 remains NO-GO. Next exact task: `G0-RUN261-FRONTEND-TEST-COVERAGE-AND-ADMIN-WINRATE-ARTBOARD-TRACE`.
 
 Evidence: [Run 260](evidence/run260-frontend-nine-screens-fourteen-states-admin-map-20261217-044741wib.md).
+
+
+## Run 261 — Admin Winrate artboard acceptance (2026-12-17T04:49:12+07:00)
+
+| Gate area | Run 261 evidence | Decision |
+|---|---|---|
+| Global Winrate screen | Slider and history exist, but default 50% is not in active ZIP; no pause/schedule/editable reason | PARTIAL / NO-GO |
+| Per User screen | Verified Member selector and slider exist; no disable/expiry control; same page as Global | PARTIAL / NO-GO |
+| Winrate Audit screen | Generic audit table only; missing full policy actor/scope/version/reason/effective-time view | NO-GO |
+| Tests | Current tests assert 50% seed and 1.85x minimum, conflicting with active ZIP | NO-GO |
+
+Overall Gate 0 remains NO-GO. Next exact task: `G0-RUN262-API-ROLE-AND-EXTERNAL-CONSUMER-INVENTORY-COMPLETION`.
+
+Evidence: [Run 261](evidence/run261-admin-winrate-ui-and-test-acceptance-audit-20261217-044912wib.md).
