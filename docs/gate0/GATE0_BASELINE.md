@@ -1807,3 +1807,14 @@ A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no
 - Deployed source map confirms `src/index.js` exactly matches main, while deployed `src/koin-engine.js` differs from main only in the accepted symbol list: deployed still has six legacy .vxc symbols; main has the four ZIP canonical visual symbols. Deployed engine remains Probability-only and minimum payout factor 85%.
 - Secret names only: Admin and Google names present; `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` absent. No secret values were read.
 - See [Run 250 evidence](evidence/run250-production-worker-schema-and-outcome-repro-20261217-0036wib.md). Production resources unchanged.
+
+
+## Run 251 — fresh live identity and D1 snapshot (2026-12-17T01:38:14+07:00)
+
+- Exact active ZIP hash verified: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity PASS.
+- Fresh main SHA: `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; audit branch before run: `5594cc50dd8c937add2092b3d0e0e56f90197a9e`.
+- Worker `biner`: v89, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`.
+- Domain `biner.my.id`; D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; binding `DB`.
+- Production D1: 24 tables, 28 applied migrations through 0028. Koin accounts/ledger/rounds/policy versions/batches/admin operations/policy audit = 0; Owner role/owner_guard = 0.
+- Mode: read-only production inspection. All SQL SELECT-only; `rows_written=0`, `changed_db=false`.
+- Full Run 251 evidence: [run251-current-worker-d1-public-probe-20261217-0138wib.md](evidence/run251-current-worker-d1-public-probe-20261217-0138wib.md).
