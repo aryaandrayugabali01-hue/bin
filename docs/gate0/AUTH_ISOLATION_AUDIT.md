@@ -2578,3 +2578,17 @@ Production D1 aggregate remains Owner 0 / owner_guard 0. Current main still rout
 - Independent review API and review-thread API still return empty arrays. Candidate remains unmerged.
 - Candidate bootstrap currently rejects only a partial `OWNER_USERNAME` / `OWNER_PASSWORD` pair. If both are absent, bootstrap can proceed; the Owner control-login path then returns not-configured. Production settings have neither Owner credential secret name nor `BINER_BOOTSTRAP_KEY`. The active ZIP does not define whether credentials must be provisioned before bootstrap, so that precondition is **BELUM DIKETAHUI** and remains a release blocker.
 - Production has Owner 0 / owner_guard 0. No secrets, users, sessions, Worker or D1 records were changed.
+
+
+## Run 236 — Owner bootstrap recovery guard
+
+- Reopened the active package and verified its 64-file manifest. The package asks Gate 0 to audit credential issuance/reset and record secret names only; it does not prescribe literal Owner secret names. No real credentials were placed in this report.
+- Rechecked deployed Worker \`biner\` settings by read-only GET. Binding names include \`DB\`, \`ADMIN_USERNAME\`, \`ADMIN_PASSWORD\`, \`GOOGLE_CLIENT_ID\`, and \`GOOGLE_CLIENT_SECRET\`; Owner login/bootstrap secret names are absent. No values were read.
+- Production D1 SELECT confirms Owner 0, \`owner_guard\` 0, Koin account/ledger/round counts 0; latest applied migration 0028; rows_written=0.
+- PR #102 candidate static review found a recovery gap: both Owner credential variables could be absent during bootstrap, although \`controlLogin()\` returns 503 without them. The previous flow could consume the Member session and issue only a four-hour Owner session, leaving no supported re-login path after expiry.
+- Added an isolated Wrangler/local-D1 regression requiring bootstrap to return 503 \`OWNER_CREDENTIAL_CONFIGURATION_REQUIRED\` when Owner control credentials are absent, with no Owner/guard mutation and the Member session preserved.
+- Added the corresponding fail-closed guard to PR #102 \`src/index.js\`. Candidate commits: test \`9740ae9b61bf040552a1757629363156d0bb39b7\`; source \`850abb250ff2027d7bb5ce96ddd76778e28143a0\`.
+- Exact-head CI #1365 was still running at evidence capture. Independent review APIs remain empty; candidate is not merged/deployed.
+- No production secret, user, session, Worker, D1, balance, ledger or round was changed.
+
+The credential prerequisite is an implementation-safety condition derived from the current Owner login path; it is not claimed as a separately specified product rule in the active ZIP.

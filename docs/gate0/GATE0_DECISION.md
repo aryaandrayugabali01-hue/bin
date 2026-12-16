@@ -5698,3 +5698,15 @@ Cloudflare read-only GET confirms a current non-empty D1 time-travel bookmark fo
 - Actions #1360 exact-head CI: 347/347 PASS, 0 TODO; deploy skipped.
 
 **GATE0_DECISION remains NO-GO.**
+
+
+## Run 236 — Owner bootstrap recovery finding
+
+- PR #102 candidate now has a fail-closed Owner bootstrap guard and an isolated local-D1 regression for the case where Owner control-login credentials are absent.
+- The code-level reason is verified: the existing Owner control-login path returns 503 without both credentials, while the prior bootstrap path could still promote a Member and consume the Member session. The new guard prevents issuing an Owner session that cannot later be re-established.
+- The active ZIP requires credential issuance/reset to be audited but does not prescribe literal Owner secret names. Current Worker settings expose no Owner/bootstrap secret binding names; values were not read.
+- Regression/source candidate commits: \`9740ae9b61bf040552a1757629363156d0bb39b7\` and \`850abb250ff2027d7bb5ce96ddd76778e28143a0\`.
+- Exact-head CI #1365 remained in progress at capture. PR #102 remains unmerged, with no independent review entries.
+- Production Worker/D1/users/sessions/roles/balances/ledger/rounds/settlements/public/auth pages remain unchanged.
+
+**GATE0_DECISION remains NO-GO.** Owner readiness is not accepted until CI #1365 passes, independent security review is recorded, and remaining critical Gate 0 matrix items are evidenced.

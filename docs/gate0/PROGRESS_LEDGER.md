@@ -4552,3 +4552,22 @@ This section supersedes earlier in-run pending/429 statuses above.
 **Unresolved blockers:** BATCH_QUOTA absent from production engine/trigger; payout bounds remain 85–95% instead of 89–95%; Owner/bootstrap secrets absent and PR #102 has no independent review; min/max stake is BELUM DIKETAHUI (only presets 250/500/1,000/2,500 are specified); market symbol/timeframe gaps; public pixel diff and Cloudflare D1 QA restore rehearsal pending.
 
 **Next exact task:** `G0-OWNER-CREDENTIAL-READINESS-236` — resolve the documented Owner credential/bootstrap precondition from active security/product contract, complete independent review of PR #102, then resume the first remaining Gate 0 decision-matrix NO-GO item. No production secret provisioning or Owner activation during Gate 0.
+
+
+## Run 236 — Owner bootstrap recovery gate
+
+| Task ID | Files / branch | Commit | Validation | Result |
+|---|---|---|---|---|
+| \`G0-PACKAGE-REOPEN-236\` | Authoritative Library ZIP | n/a | SHA-256 + MANIFEST.json byte/SHA verification | Package SHA matches; 64/64 files verified |
+| \`G0-OWNER-RECOVERY-TEST-236\` | PR #102 branch; \`tests/owner-bootstrap-wrangler-d1.integration.test.mjs\` | \`9740ae9b61bf040552a1757629363156d0bb39b7\` | Biner CI #1365 | Pending at capture |
+| \`G0-OWNER-RECOVERY-FIX-236\` | PR #102 branch; \`src/index.js\` | \`850abb250ff2027d7bb5ce96ddd76778e28143a0\` | Biner CI #1365 | Pending at capture |
+| \`G0-OWNER-PROD-READ-236\` | Cloudflare Worker settings + D1 SELECT | n/a | Read-only GET / SELECT | Owner secret binding names absent; Owner 0 / guard 0; Koin account/ledger/round 0; migration 0028 |
+
+- CI #1363 failed because the first version of the new test had malformed SQL-string escaping; the failure was in the test harness syntax, not a product assertion. The harness was corrected in commit \`9740ae9b61bf040552a1757629363156d0bb39b7\`.
+- CI #1364 was superseded/cancelled by the subsequent exact-head run.
+- CI #1365 was in progress; local migration step passed, validation step had not completed at capture.
+- PR #102 has zero submitted review entries and zero review threads. Independent human security review is still required.
+- Active ZIP does not define literal Owner secret names; this run documents the existing source-code dependency and the fail-closed correction.
+- Production changes: none. \`rows_written=0\`; \`changed_db=false\`.
+
+**Next exact task:** verify CI #1365 on commit \`850abb250ff2027d7bb5ce96ddd76778e28143a0\`; then obtain independent security review of PR #102. Resume remaining Gate 0 NO-GO items (BATCH_QUOTA and payout-contract mismatch) in the same audit-first order.
