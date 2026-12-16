@@ -4571,3 +4571,19 @@ This section supersedes earlier in-run pending/429 statuses above.
 - Production changes: none. \`rows_written=0\`; \`changed_db=false\`.
 
 **Next exact task:** verify CI #1365 on commit \`850abb250ff2027d7bb5ce96ddd76778e28143a0\`; then obtain independent security review of PR #102. Resume remaining Gate 0 NO-GO items (BATCH_QUOTA and payout-contract mismatch) in the same audit-first order.
+
+## Run 237 — G0-OWNER-CANDIDATE-CI-AND-PRODUCTION-TRIGGER-237
+
+- Timestamp: 2026-12-16T12:23:31+07:00 (Asia/Jakarta).
+- Authority: exact ZIP SHA 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; archive integrity PASS; MANIFEST 64/64 PASS.
+- Repository: main f7a23ff8dc5549f6980c213ff5fb69225a1ca797; audit branch start 0d8128fff05ddc92c406a1d320b026f5f9af8e62; compare 63 ahead / 0 behind. PR #60 is OPEN/DRAFT and 391/391 changed paths are docs-only.
+- Worker/D1: biner v89, active version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, deployment f5623454-2c7c-451e-a0c2-fb59e28edff1, 100% traffic; DB -> biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485. D1 has 24 application tables and 28 migrations through 0028.
+- Production SELECT: Owner 0, owner_guard 0, Koin accounts/ledger/policy versions/batches/rounds 0, legacy wallets 18, policy control 1/unpaused. sqlite_master confirms BATCH_QUOTA rejection and payout bounds 85–95%. rowsWritten=0; changed_db=false.
+- Owner candidate PR #102 head 850abb250ff2027d7bb5ce96ddd76778e28143a0; CI #1365 / 49719464329 SUCCESS; source pack PASS; full local D1 migration history PASS; npm run check PASS; npm test 367 passed, 0 failed, 3 TODO; production deploy SKIPPED. PR remains OPEN/unmerged, no review entries/threads/requested reviewer.
+- GLOBAL pause candidate PR #103 head 15400886ce14569811c31be8c398e7023e9f21c5; CI #1348 previously passed 348/348; PR remains draft/open/unmerged.
+- Files changed this run: docs/gate0/evidence/run237-production-koin-trigger-owner-ci-20261216-1223wib.md; AUTH_ISOLATION_AUDIT.md; OUTCOME_ADMIN_AUDIT.md; DATABASE_LEDGER_MAP.md; GATE0_DECISION.md; QA_RELEASE_BASELINE.md; GATE0_BASELINE.md; this progress ledger. Audit-only documentation; no runtime/test/public/auth source changed.
+- Tests: PR #102 exact-head CI PASS (367 pass, 0 fail, 3 TODO). No local npm run executed in this container. Production deploy SKIPPED.
+- Production impact: public/auth pages NO; Worker NO; D1 schema/data NO; balances/ledger/rounds/settlements/users/sessions/secrets NO; rowsWritten=0; changed_db=false.
+- Decision: Gate 0 remains NO-GO because independent human security review, Owner credential readiness, BATCH_QUOTA, payout range, canonical symbol migration, stake-bound contract, public pixel-diff and D1 QA restore remain unresolved.
+- Next exact task: G0-PUBLIC-PIXEL-DIFF-238 — verify stored 390x844 screenshot artifacts by byte SHA, run reproducible same-viewport pixel comparison with dynamic-region masks, and update PUBLIC_BASELINE.md plus GATE0_DECISION.md. If artifact retrieval is blocked, record the exact missing file or tool limitation and proceed with the next independent Gate 0 item.
+- Evidence: [Run 237](evidence/run237-production-koin-trigger-owner-ci-20261216-1223wib.md).
