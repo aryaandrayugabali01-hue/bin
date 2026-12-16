@@ -6011,3 +6011,26 @@ Next exact task: `G0-RUN250-OWNER-REVIEW-AND-OUTCOME-QA` — obtain an authorize
 - Run 229 remains the latest complete 40-route/22-asset smoke (38×200, 404 sitemap, 410 invalid MOU; 22 assets 200). Run 238 remains the numeric Home/Privacy/Terms comparison.
 - Run 249 adds a hash-verified 390×844 Home screenshot but no new numeric pixel diff. Admin/Owner visual comparison and a current full 40-route/22-asset refresh remain open. Public baseline is PARTIAL, not unverified.
 
+
+
+## Run 250 — superseding Gate 0 decision (2026-12-17T00:36:29+07:00)
+
+**OVERALL: GATE 0 NO-GO.** The active Worker, production D1 schema, and source map have been rechecked against the exact 11 December ZIP.
+
+| Gate area | Fresh evidence | Decision |
+|---|---|---|
+| Package / identity | ZIP SHA exact; CRC PASS; manifest 64/64; main SHA, Worker v89/100%, domain and D1 binding/UUID verified | PASS |
+| Deployed source parity | Worker index.js equals main; deployed koin-engine.js still has legacy .vxc symbols; current main has canonical symbols | NO-GO |
+| DB / ledger | 28 migrations through 0028; Koin accounts/ledger/rounds/policy versions/batches/audit/admin operations empty; control singleton 1 | PARTIAL / NO-GO for activation |
+| Owner / auth | Owner=0, owner_guard=0; required Owner secret names absent; PR #102 open/unmerged, 0 reviews/threads | NO-GO |
+| Outcome/Admin | BATCH_QUOTA rejected by active source and DB triggers; payout 85–95 instead of 89–95; no Global policy row; ZIP does not specify a 50% default | NO-GO |
+| Market reference | Production schema rejects all four canonical symbols; migration 0030 not applied; provider/freshness contract remains incomplete | NO-GO |
+| Public baseline | Run 249 root screenshot and 20-route smoke retained; full current route/asset refresh and Admin/Owner visual comparison remain open | PARTIAL |
+| QA / release | PR #102 CI #1413 validation PASS, deploy SKIPPED, 3 TODO; restore workflow_dispatch not run; independent review absent | NO-GO |
+| Production boundary | SELECT-only; rows_written=0; changed_db=false; no production resource changes | PASS for safety boundary |
+
+Synthetic QA reproduced the batch-policy and batch-round trigger rejection, payout 85/88 acceptance, and canonical-symbol rejection. The detailed evidence is in [Run 250 evidence](evidence/run250-production-worker-schema-and-outcome-repro-20261217-0036wib.md).
+
+**Change boundary:** public/auth pages, Worker version/traffic, D1 schema/data, balances, ledger, rounds, settlements, users, sessions, and secret values were not changed. No production export, restore, migration, or deployment occurred.
+
+**Next exact task:** `G0-RUN251-MARKET-PROVIDER-AND-PUBLIC-BASELINE-RECHECK`; keep independent Owner review, production restore/Worker rollback, and all active-ZIP outcome blockers open.
