@@ -61,3 +61,12 @@ PR #103 remains OPEN/DRAFT and unmerged. The safety fix is not deployed and does
 Public/auth pages: unchanged. Main source: unchanged. Production Worker: unchanged. Production D1 schema/data: unchanged. Balances, ledger, rounds, settlements, users, sessions and secrets: unchanged. No migration, provisioning, export, restore, or deployment was performed.
 
 **Gate 0 decision: NO-GO.** This run closes the race-regression candidate test gap only.
+
+
+## Cloudflare control-plane and Owner candidate addendum (2026-12-16T10:33:00+07:00)
+
+- Cloudflare API GET settings confirms Worker `biner` v89, active deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic, and D1 binding `DB` → `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Secret binding names only: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Owner/bootstrap names are absent; values were not read. Version metadata has no source commit annotation.
+- Audit branch exact-head Actions #1350 / run `49710356612` passed 347/347; deploy skipped.
+- PR #102 received a new local-Wrangler-D1 concurrency regression for four simultaneous Member bootstrap attempts. First commit `73d550d3db964b8d3eadf37041900a983f8b6946` failed parsing; corrected commit `1f0eef5e2f6b0c7391a47c239080cb31a1c7654d` is being validated by Actions #1352. Review API/threads remain empty.
+- Production Worker, D1, secret values, users, sessions and balances remain unchanged.
