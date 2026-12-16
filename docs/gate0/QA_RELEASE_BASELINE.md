@@ -3076,3 +3076,8 @@ This section supersedes earlier in-run pending/429 statuses above.
 ## Run 232 — migration safety finding (2026-12-16T07:41:41+07:00)
 
 Production D1 is still at 0028. Migration 0029 seeds a 50% Global policy not specified by the active 11 Dec ZIP; migration 0030 adds canonical symbols but retains PROBABILITY-only and 85–95% / 1.85x–1.95x payout triggers. Neither migration was applied or tested against production. Migration plan and QA acceptance remain open; no DDL/DML was run.
+
+
+## Run 232 final audit-head pointer (2026-12-16T07:41:41+07:00)
+
+Latest audit branch head is `14eb6d12f13b9deeee029f4ce5c2a6cf6f8e3dbb`; PR #60 remains draft/open/mergeable and contains only documentation/evidence. The last append-only docs commit has no exact-head check run reported; prior exact audit head #1329 passed 347/347. PR #103 safety fix passed exact-head #1330 (348/348, deploy skipped).

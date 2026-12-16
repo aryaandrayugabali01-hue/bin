@@ -5594,3 +5594,8 @@ No migration was applied. Gate 0 remains NO-GO.
 ## Run 232 — live schema proof (2026-12-16T07:41:41+07:00)
 
 Production `sqlite_master` confirms the .vxc-only symbol constraint, BATCH_QUOTA rejection trigger, and 85–95% / 1.85x–1.95x payout trigger contract. Applied migration ledger is 0001–0028. This is a live D1 proof, not an inference from pending migration files. Database, market-symbol and outcome rows remain NO-GO.
+
+
+## Run 232 final release boundary (2026-12-16T07:41:41+07:00)
+
+Audit documentation branch latest head: `14eb6d12f13b9deeee029f4ce5c2a6cf6f8e3dbb`; PR #60 is draft/open/mergeable and docs-only. PR #103 pause-race candidate passes 348/348 but remains unmerged. PR #102 Owner candidate remains unmerged with zero reviews and 3 TODO. These candidate CI results do not change production readiness. **GATE0_DECISION: NO-GO.**

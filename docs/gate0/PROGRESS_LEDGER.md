@@ -4399,3 +4399,10 @@ This section supersedes earlier in-run pending/429 statuses above.
 
 - Production `sqlite_master` confirms .vxc-only `koin_rounds.symbol` CHECK, live BATCH_QUOTA rejection trigger, and 85–95% / 1.85x–1.95x payout bounds. Latest applied migration 0028; 0029/0030 pending.
 - Read-only SELECT metadata: rows_written=0; changed_db=false. No DDL/DML.
+
+
+## Run 232 final repository pointer (2026-12-16T07:41:41+07:00)
+
+- Audit branch latest: `14eb6d12f13b9deeee029f4ce5c2a6cf6f8e3dbb`; PR #60 draft/open/mergeable, 385 docs/evidence paths only. Exact-head CI for this last docs-only append is not reported; previous exact audit head #1329 passed 347/347.
+- Pause safety candidate: PR #103 `22b8166059063440c090be56177e830ad1337a64`, Actions #1330 PASS 348/348, 0 TODO, deploy skipped.
+- Owner candidate PR #102 remains unmerged/unreviewed; active ZIP vs main/D1 distribution/payout/symbol mismatches remain NO-GO.

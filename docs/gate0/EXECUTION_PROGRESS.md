@@ -1033,3 +1033,10 @@ This section supersedes earlier in-run pending/429 statuses above.
 ## Run 232 — live koin_rounds schema proof (2026-12-16T07:41:41+07:00)
 
 Fresh production SELECT confirmed .vxc-only symbols, BATCH_QUOTA rejection despite table CHECK allowing batch fields, and 85–95% / 1.85x–1.95x settlement bounds; latest applied migration remains 0028. Query metadata rows_written=0 and changed_db=false.
+
+
+## Run 232 final branch state (2026-12-16T07:41:41+07:00)
+
+- `audit/gate0-v11` latest commit `14eb6d12f13b9deeee029f4ce5c2a6cf6f8e3dbb`; parent chain is based on current main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`. PR #60 is draft/open, mergeable, 385 documentation/evidence paths, no runtime/test paths. Latest append-only docs commit has no exact-head CI run reported; previous exact audit head #1329 passed 347/347.
+- PR #103 exact head `22b8166059063440c090be56177e830ad1337a64`: Actions #1330 PASS, 348/348, deploy skipped.
+- Production remains unchanged; Gate 0 NO-GO.
