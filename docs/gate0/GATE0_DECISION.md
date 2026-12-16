@@ -5763,3 +5763,23 @@ Cloudflare read-only GET confirms a current non-empty D1 time-travel bookmark fo
 - PR #102 remains OPEN/unmerged at `850abb250ff2027d7bb5ce96ddd76778e28143a0`; review entries 0 and review threads 0. Exact-head workflow run #1365 / 49719464329 is SUCCESS: dependency install, full migration history on isolated local D1, source/regression validation all passed; Worker deployment job was SKIPPED.
 - PR #103 remains OPEN/DRAFT at `15400886ce14569811c31be8c398e7023e9f21c5`; no production deployment.
 - This verification does not change the decision: **GATE0_DECISION remains NO-GO**.
+
+
+## Run 239 — superseding evidence update — 2026-12-16T14:25:01+07:00
+
+| Gate area | Fresh Run 239 evidence | Decision |
+|---|---|---|
+| Package authority | Exact Library ZIP not resolvable this run; request repeats full locked specification and SHA; Run 238 had verified integrity/64-of-64 manifest | PARTIAL |
+| Repository / deployment identity | main and audit refs verified; Worker v89/100%, deployment/version and D1 binding verified; Worker version metadata has no Git commit SHA | PARTIAL |
+| Production D1 | 28 applied migrations; 0029/0030 absent; Koin accounts/ledger/policies/batches/rounds/admin operations all zero; policy control row exists/unpaused | NO-GO for activation |
+| Outcome/Admin | GLOBAL/PER_USER resolver and PROBABILITY engine exist in main source; BATCH_QUOTA is explicitly rejected by source, tests and production triggers; payout remains 85–95% | NO-GO |
+| Policy defaults | Migration 0029 seeds 50.00% based on 15 Dec rationale; active ZIP does not specify a numeric initial rate | NO-GO / unsupported assumption |
+| Stake contract | Migration/source/tests enforce 100–100,000 Koin; active ZIP does not define these limits | BELUM DIKETAHUI / NO-GO |
+| Market symbols | Main source accepts canonical symbols; production D1 at 0028 still enforces .vxc-only; migration 0030 is unapplied and does not fix BATCH/payout | NO-GO |
+| Auth / Owner | Production active Owner=0 and owner_guard=0; PR #102 unmerged/unreviewed; PR #103 pause-race fix unmerged/unreviewed | NO-GO |
+| QA / CI | Main #1293 347/347; PR #102 #1365 367/367; PR #103 #1348 348/348; all deploy jobs skipped. Main tests assert a contract conflicting with the active ZIP | PARTIAL, not acceptance |
+| Production change boundary | SELECT-only; rowsWritten=0; changed_db=false; no Worker/D1/public/auth/account/ledger/round changes | PASS for safety boundary |
+
+**OVERALL: GATE 0 NO-GO.** Current source, tests, migrations and the 15 December amendment contain a conflicting product contract: PROBABILITY-only, 50% initial GLOBAL, 85–95% profit and 100–100,000 stake. The active 11 December ZIP requires BATCH_QUOTA, 0.89–0.95 profit and does not specify the numeric initial GLOBAL rate or stake bounds. Those later repository artifacts are drift, not authority. Additional critical gaps are production migration lag, canonical symbol schema mismatch, missing Owner readiness/review, and Worker-to-commit mapping.
+
+No implementation, migration, provisioning, balance/ledger/round mutation or deployment is authorized by this Run 239 audit. See [Run 239 evidence](evidence/run239-outcome-contract-reconciliation-20261216-1425wib.md).
