@@ -4623,3 +4623,21 @@ This section supersedes earlier in-run pending/429 statuses above.
 - PR #102 head `850abb250ff2027d7bb5ce96ddd76778e28143a0`; reviews 0, review threads 0. Workflow #1365 / 49719464329 SUCCESS: local full D1 migration and source/regression validation passed; deployment job SKIPPED.
 - PR #103 remains OPEN/DRAFT at `15400886ce14569811c31be8c398e7023e9f21c5`.
 - Final decision remains NO-GO. Next task remains `G0-OUTCOME-CONTRACT-RECONCILIATION-239`.
+
+
+## Run 239 — G0-OUTCOME-CONTRACT-RECONCILIATION-239
+
+- Timestamp: 2026-12-16T14:25:01+07:00 (Asia/Jakarta).
+- Authority: requested ZIP SHA `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; exact Library path was not resolvable this run, so no independent re-hash. Run 238's archive/manifest verification remains the prior evidence.
+- Repository: main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; audit branch parent `9f6533f413ce7bb4a492614d0ba16bfb71dc4ff5`; PR #60 OPEN/DRAFT.
+- Worker/D1: biner v89, active version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100%; DB binding `DB` -> `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; source-to-commit mapping unknown.
+- D1 SELECT evidence: 28 migrations through 0028; 0029/0030 unapplied; policy-control singleton 1/unpaused; Koin accounts/ledger/policy versions/audit/batches/rounds/admin operations all 0; active Owner 0; owner_guard 0; rowsWritten=0; changed_db=false.
+- Source inspected: main `src/koin-engine.js` SHA `a7f05d48dc95c113fa9651cf179af580cceb95d2` lines 114–140, 163–190, 187–215, 217–285, 334–354, 400–548; main `src/index.js` SHA `10ba2752bc426e1678fba64361c849df13e9471e` lines 7, 463–483, 593–596.
+- Migration inspection: 0026 stake 100–100,000; 0027/0028 payout 85–95 / 1.85x–1.95x; 0029 seeds 50% from 15 Dec rationale; 0030 canonical symbols but still PROBABILITY-only and 85–95. Production is at 0028.
+- Spec drift proven: 15 Dec amendment/contract and main tests explicitly retire BATCH_QUOTA; active ZIP requires BATCH_QUOTA. Main tests also assert 85–95 payout and 100–100,000 stake bounds, which are not active-ZIP acceptance.
+- CI: main #1293 347 pass/0 fail; PR #102 #1365 367 pass/0 fail; PR #103 #1348 348 pass/0 fail. All local D1 validation jobs passed and all Worker deploy jobs skipped. These passing tests do not satisfy the active ZIP because test expectations conflict with it.
+- Files updated: `OUTCOME_ADMIN_AUDIT.md`, `DATABASE_LEDGER_MAP.md`, `API_INVENTORY.md`, `AUTH_ISOLATION_AUDIT.md`, `QA_RELEASE_BASELINE.md`, `GATE0_BASELINE.md`, `GATE0_DECISION.md`, this ledger; new evidence `evidence/run239-outcome-contract-reconciliation-20261216-1425wib.md`.
+- Production impact: public/auth pages NO; Worker NO; D1 schema/data NO; balances/ledger/rounds/settlements/users/sessions/secrets NO; deployment/traffic NO. SELECT-only, rowsWritten=0, changed_db=false.
+- Decision: **GATE 0 NO-GO**. BATCH_QUOTA and payout contract are incompatible; initial 50% and stake limits are unsupported by active ZIP; production migration lag and source/deployment mapping remain unresolved; Owner readiness/review absent.
+- Next exact task: `G0-SPEC-DRIFT-TRACE-240` — trace the 15 Dec amendment and conflicting test contract to introducing commits/PRs; prepare an active-ZIP QA acceptance matrix without implementing rounds/outcomes/ledger or changing production.
+- Evidence: [Run 239](evidence/run239-outcome-contract-reconciliation-20261216-1425wib.md).
