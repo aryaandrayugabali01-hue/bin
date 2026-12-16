@@ -704,3 +704,12 @@ Production `koin_rounds` table CHECK currently accepts only legacy .vxc symbols;
 - Gate 0 market area remains PARTIAL / NO-GO until symbol mapping, visual-only UI binding, and all required states are acceptance-tested.
 - Evidence: [Run 249 production schema/source/market audit](docs/gate0/evidence/run249-production-schema-deployed-source-and-market-audit-20261216-2325wib.md).
 
+
+
+## Run 250 — production symbol contract compared with active ZIP (2026-12-17T00:36:29+07:00)
+
+- Active Worker v89 source map still uses the six legacy .vxc symbol names in `src/koin-engine.js`; current main accepts only BTC/USDT, ETH/USDT, XAU/USD, EUR/USD.
+- Production `koin_rounds` table CHECK still allows only legacy .vxc symbols because migration 0030 is not applied. A synthetic replay of the exact production CHECK rejected all four canonical ZIP symbols and accepted XAUUSD.vxc.
+- Main migration `0030_koin_canonical_market_reference_symbols.sql` is a candidate schema update only; it preserves historical .vxc values and has not been applied to production.
+- This proves the deployed round symbol contract is not yet aligned with the ZIP. Provider mapping, quote timestamp/freshness, stale threshold, refresh, missing/disconnected/error behavior and visual-only binding remain separate acceptance items.
+- See [Run 250 evidence](evidence/run250-production-worker-schema-and-outcome-repro-20261217-0036wib.md).
