@@ -3151,3 +3151,10 @@ Latest audit branch head is `14eb6d12f13b9deeee029f4ce5c2a6cf6f8e3dbb`; PR #60 r
 
 - Audit branch final head `80803151bf0cc4a513338dc01ee1259e79a44c19`, Actions #1355 / run `49711504049`: SUCCESS; source pack PASS; full migrations on isolated local D1 PASS; `npm run check` PASS; `npm test` **347/347 PASS, 0 fail, 0 skipped, 0 TODO**; production deploy SKIPPED.
 - Audit branch remains 45 ahead / 0 behind main and its diff is documentation/evidence only.
+
+
+## Run 235 final exact-head CI and contract TODO classification
+
+- Audit branch `43f30013cb0151d75acf823143e429c90ee7d5d0`, Actions #1360 / run `49712120097`: SUCCESS; source pack PASS; full migrations on isolated local D1 PASS; `npm run check` PASS; `npm test` 347/347 PASS, 0 fail, 0 skipped, 0 TODO; deploy SKIPPED.
+- PR #102 exact head `1f0eef5e2f6b0c7391a47c239080cb31a1c7654d`, Actions #1352: 366 pass, 0 fail, 3 TODO. TODO #1 BATCH_QUOTA and #2 payout range are direct active-package mismatches. TODO #3 min/max stake remains BELUM DIKETAHUI; active ZIP only specifies presets 250/500/1,000/2,500 and server-configured additional options.
+- Existing code bounds 100–100,000 are not promoted to product contract.
