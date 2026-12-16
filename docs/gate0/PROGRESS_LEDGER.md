@@ -4857,3 +4857,11 @@ A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no
 - Production deploy job SKIPPED. No production D1, Worker, secret, user, session, balance, ledger, round, settlement or public-page changes.
 - The 3 TODOs remain active-ZIP blockers: BATCH_QUOTA, payout 0.89–0.95 / 1.89x–1.95x, and stake-bound reconciliation. Gate 0 remains NO-GO.
 - Next exact task: G0-OWNER-SECRET-ROTATION-CI-AND-INDEPENDENT-REVIEW-249 — obtain independent security review through the repository's authorized review process, then continue the unapproved 50% default policy, BATCH_QUOTA, payout and stake-bound reconciliation in QA only.
+
+### Run 248 final branch and authority closeout (2026-12-16T22:40:17+07:00)
+
+- Authoritative package filename: BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip (original source name BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip); SHA-256 exact match 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; CRC and manifest 64/64 PASS.
+- Audit branch pre-closeout head aebb92869226a55cbbb784f523d23fd08a844c1e. GitHub compare main...audit/gate0-v11: ahead 164 / behind 0; 300 changed paths, all under docs/; zero non-documentation paths.
+- Main remains f7a23ff8dc5549f6980c213ff5fb69225a1ca797. PR #102 remains OPEN/unmerged at ee168075587340bc12177e4d2d1bf82cc1a986b1; review submissions 0; requested reviewers 0.
+- Exact-head Actions #1413 SUCCESS: source pack PASS; full local D1 migration history PASS; npm run check PASS; npm test 380 total / 377 pass / 0 fail / 0 skipped / 3 TODO; deployment SKIPPED.
+- Audit-only documentation was updated on the existing audit branch; no docs were pushed to main. Candidate code/test changes remain only on PR #102 and were not deployed.
