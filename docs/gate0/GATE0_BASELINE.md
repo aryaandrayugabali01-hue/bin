@@ -1723,3 +1723,14 @@ Cloudflare API read-only GET of the existing D1 resource reports `biner-db`, UUI
 - Domain `biner.my.id`; D1 binding `DB` -> `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; production D1 remains at 28 applied migrations.
 - Requested authoritative ZIP path could not be resolved from the current Library listing. Requested SHA remains `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad` but was not re-hashed this run. Run 238 records the previous successful integrity/manifest verification.
 - No production or public/auth changes occurred. See [Run 239 evidence](evidence/run239-outcome-contract-reconciliation-20261216-1425wib.md).
+
+## Run 240 — fresh identity and authority verification — 2026-12-16T15:29:40+07:00
+
+- Exact authoritative archive reopened: BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip; SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; ZIP integrity PASS; MANIFEST 64/64 byte-length and SHA-256 checks PASS.
+- Main commit: f7a23ff8dc5549f6980c213ff5fb69225a1ca797. Existing audit branch audit/gate0-v11 is 94 ahead / 0 behind main before this run.
+- Worker biner: version 89, active version ID dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, 100% traffic; deployment ID f5623454-2c7c-451e-a0c2-fb59e28edff1.
+- Domain biner.my.id; binding DB -> biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
+- Worker-to-Git-commit provenance remains BELUM DIKETAHUI.
+- D1 SELECT-only snapshot: 28 migrations through 0028; 0029/0030 absent; active Owner 0; owner_guard 0; Koin account/ledger/policy/batch/round/admin-operation rows 0; legacy wallets 18.
+- No production mutation or deployment occurred. Every successful SELECT reports rows_written=0, changes=0, changed_db=false.
+- Evidence: [Run 240 spec-drift trace](evidence/run240-spec-drift-trace-20261216-1529wib.md).
