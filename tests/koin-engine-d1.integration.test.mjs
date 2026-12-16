@@ -13,6 +13,7 @@ class SqliteD1Statement {
   async first() { return this.adapter.database.prepare(this.sql).get(...this.values) || null; }
   async all() { return {results:this.adapter.database.prepare(this.sql).all(...this.values)}; }
   async run() {
+    if (this.adapter.beforeRun) await this.adapter.beforeRun(this.sql,this.values);
     if (this.adapter.failNextSettlement && this.sql.startsWith("UPDATE koin_rounds SET status='SETTLED'")) {
       this.adapter.failNextSettlement=false;
       throw new Error('Synthetic transient settlement write failure');
@@ -22,7 +23,7 @@ class SqliteD1Statement {
   }
 }
 class SqliteD1 {
-  constructor(database) { this.database=database; this.failNextSettlement=false; }
+  constructor(database) { this.database=database; this.failNextSettlement=false; this.beforeRun=null; }
   prepare(sql) { return new SqliteD1Statement(this,sql); }
   async batch(statements) {
     this.database.exec('BEGIN IMMEDIATE');
@@ -269,6 +270,40 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     },'round-paused-global-block-0001');
     assert.equal(pausedRound.status,503);
     assert.equal(pausedRound.body.error.code,'KOIN_POLICY_PAUSED');
+
+    // Exercise the real SQLite D1 schema and handler at the race boundary:
+    // GLOBAL pause commits after resolvePolicy() but before the round INSERT.
+    const resumed=await api(env,admin,'/api/admin/koin/pause','POST',{
+      paused:false,reason:'QA resume before pause-race test'
+    },'policy-global-resume-before-race-0001');
+    assert.equal(resumed.status,200);
+
+    const beforeRaceAccount=database.prepare('SELECT available_cents,reserved_cents FROM koin_accounts WHERE user_id=?').get(memberAId);
+    const beforeRaceRounds=Number(database.prepare('SELECT COUNT(*) AS count FROM koin_rounds WHERE user_id=?').get(memberAId).count);
+    const beforeRaceLedger=Number(database.prepare('SELECT COUNT(*) AS count FROM koin_ledger WHERE user_id=?').get(memberAId).count);
+    let pauseInjected=false;
+    env.DB.beforeRun=async sql=>{
+      if(!pauseInjected && sql.startsWith('INSERT INTO koin_rounds')) {
+        pauseInjected=true;
+        env.DB.beforeRun=null;
+        database.prepare(`UPDATE koin_policy_control
+          SET is_paused=1,reason=?,updated_by=?,updated_at=? WHERE singleton_id=1`)
+          .run('Synthetic pause race at round acceptance',adminId,new RealDate().toISOString());
+      }
+    };
+    const pauseRace=await api(env,memberA,'/api/koin/rounds','POST',{
+      symbol:'XAU/USD',direction:'UP',stake:'100',durationSeconds:15
+    },'round-pause-race-member-a-0001');
+    env.DB.beforeRun=null;
+    assert.equal(pauseInjected,true,'the test must pause after policy resolution and immediately before INSERT');
+    assert.equal(pauseRace.status,503);
+    assert.equal(pauseRace.body.error.code,'KOIN_POLICY_PAUSED');
+    const afterRaceAccount=database.prepare('SELECT available_cents,reserved_cents FROM koin_accounts WHERE user_id=?').get(memberAId);
+    const afterRaceRounds=Number(database.prepare('SELECT COUNT(*) AS count FROM koin_rounds WHERE user_id=?').get(memberAId).count);
+    const afterRaceLedger=Number(database.prepare('SELECT COUNT(*) AS count FROM koin_ledger WHERE user_id=?').get(memberAId).count);
+    assert.deepEqual(afterRaceAccount,beforeRaceAccount,'rejected round must not reserve Koin');
+    assert.equal(afterRaceRounds,beforeRaceRounds,'rejected round must not persist a round');
+    assert.equal(afterRaceLedger,beforeRaceLedger,'rejected round must not append a ledger event');
   } finally {
     globalThis.Date=RealDate;
     database.close();
