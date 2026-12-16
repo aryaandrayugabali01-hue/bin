@@ -1192,3 +1192,13 @@ Evidence: [Run 254](evidence/run254-owner-identity-custody-and-restore-dispatch-
 - No production DDL/DML, migration, provisioning, balance/ledger/round/user/Worker/secret change. D1 SELECT-only; synthetic repro local.
 - Evidence: [Run 257](evidence/run257-round-lifecycle-recovery-and-production-schema-drift-20261217-044204wib.md).
 - Next exact task: `G0-RUN258-PUBLIC-ROUTE-BASELINE-AND-SMOKE-TEST`.
+
+
+## Run 258 — Public route baseline recheck — 2026-12-17T04:42:04+07:00
+
+- Task ID: `G0-RUN258-PUBLIC-ROUTE-BASELINE-AND-SMOKE-TEST`.
+- Re-read current-main `src/index.js` route/source ownership; current Worker v89 / 100% traffic confirmed. Existing Run 252 full 42-URL smoke and Run 238/249 screenshot evidence were retained as prior verified evidence.
+- Fresh web open/search probes failed to access the domain; container curl failed DNS resolution before HTTP. Browser Rendering screenshot rate-limit window from Run 252 had not elapsed. No fresh status or screenshot is claimed.
+- Public baseline remains PARTIAL; no public/auth route/source changed.
+- Evidence: [Run 258](evidence/run258-public-baseline-recheck-20261217-044204wib.md).
+- Next exact task: `G0-RUN259-MARKET-REFERENCE-PROVIDER-FRESHNESS-AND-FALLBACK-TRACE`.
