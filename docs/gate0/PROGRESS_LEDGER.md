@@ -4502,3 +4502,10 @@ This section supersedes earlier in-run pending/429 statuses above.
 - PR #102 remains unmerged with zero independent reviews. Three TODO remain tied to active package acceptance; they are not waived by CI.
 - **Additional unresolved Owner readiness risk:** candidate bootstrap checks only that Owner username/password secrets are either both present or both absent. Both absent still permits bootstrap, while Owner control login returns not-configured. Production currently has neither secret name nor bootstrap key. Whether Owner credentials must be configured before first bootstrap is BELUM DIKETAHUI in the active ZIP; production readiness requires a documented resolution.
 - **Next exact task:** G0-OWNER-CREDENTIAL-READINESS-236 — close the Owner credential/bootstrap precondition using active product/security docs, then complete independent security review of PR #102; retain NO-GO until secrets and Owner session/guard checks are evidenced.
+
+
+### Run 235 addendum — D1 backup/restore capability
+
+- Cloudflare GET `biner-db`: production version, 24 tables, 438,272 bytes; GET time-travel bookmark returns a non-empty bookmark. Restore API endpoint exists.
+- No production export or restore request was sent; no bookmark token or data recorded.
+- Isolated local snapshot-restore regression passed in audit branch Actions #1350. Cloudflare D1 QA restore rehearsal remains outstanding.
