@@ -6096,3 +6096,9 @@ Public route/asset refresh is now current and passing for the 42-URL manifest. I
 - D1 Time Travel bookmark is present and Worker v88 is retained as the previous deployment candidate.
 - This closes only the existence check for a recovery bookmark/version. It does **not** close restore/rollback acceptance; no restore or rollback rehearsal was executed.
 - Gate 0 remains NO-GO.
+
+
+### Run 252 exact-head CI closeout (2026-12-17T02:32:47.238+07:00)
+
+- Audit branch commit `c530f98dc6b915c9ceaa5e96c2a51f13013e37a8` passed Actions #1452: source packing, isolated local migration history, `npm run check`, and `npm test` 347/347; deploy SKIPPED.
+- This is documentation-branch validation only. It does not change the NO-GO decisions for Owner readiness, outcome/DB contract, visual baseline or production restore/rollback.

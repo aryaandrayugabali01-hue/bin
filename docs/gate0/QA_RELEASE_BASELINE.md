@@ -3336,3 +3336,10 @@ Evidence: `evidence/run252-public-route-asset-restore-acceptance-20261217-0227wi
 - Worker deployment-history GET reports 90 deployments. Current v89 deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1` / 100%; immediately previous v88 deployment `5e62d3db-d3eb-477b-9684-8654e03190ad` / 100%.
 - These are available recovery references only. No D1 restore or Worker rollback was executed; recovery acceptance remains NOT VERIFIED.
 - No production state changed.
+
+
+### Run 252 exact-head CI closeout (2026-12-17T02:32:47.238+07:00)
+
+- Actions #1452 / run `49885384001` on audit branch commit `c530f98dc6b915c9ceaa5e96c2a51f13013e37a8`: SUCCESS.
+- Source packing PASS; full migration history on isolated local D1 PASS; `npm run check` PASS; `npm test` 347/347, 0 fail, 0 skipped, 0 TODO.
+- Production Worker deployment job SKIPPED. No production operation was executed.

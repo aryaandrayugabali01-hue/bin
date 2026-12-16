@@ -86,3 +86,10 @@ Public/auth pages: unchanged. Production Worker/version/traffic: unchanged. Prod
 - Fresh Worker deployment-history GET: 90 deployments. Active v89 deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1` uses version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; immediately previous v88 deployment `5e62d3db-d3eb-477b-9684-8654e03190ad` uses version `e24e7101-f494-4947-844a-e8c5a5b2721d`.
 - Bookmark and previous Worker version are recovery references only. No D1 restore or Worker rollback was executed; recovery acceptance remains NOT VERIFIED.
 - No production D1 write, Worker deployment, traffic change or rollback action occurred.
+
+
+## 9. Exact-head audit CI closeout (2026-12-17T02:32:47.238+07:00)
+
+- Actions #1452 / run `49885384001` passed on commit `c530f98dc6b915c9ceaa5e96c2a51f13013e37a8`.
+- Source packing PASS; full migration history on isolated local D1 PASS; `npm run check` PASS; `npm test` 347/347, 0 fail, 0 skipped, 0 TODO.
+- Production Worker deployment job SKIPPED. This does not constitute production restore or release acceptance.

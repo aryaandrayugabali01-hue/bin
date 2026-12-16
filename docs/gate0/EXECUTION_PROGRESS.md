@@ -1092,3 +1092,11 @@ Evidence: `docs/gate0/evidence/run252-public-route-asset-restore-acceptance-2026
 - Backup/bookmark presence and retained Worker versions improve recovery evidence, but D1 restore and Worker rollback acceptance remain NOT VERIFIED until an isolated restore and controlled rollback rehearsal succeed.
 - No restore endpoint, D1 write, Worker deployment, traffic change or rollback action was executed.
 - Read-only evidence added to Run 252 report; production state unchanged.
+
+
+### Run 252 CI closeout (2026-12-17T02:32:47.238+07:00)
+
+- Exact current audit-head commit before this note: `c530f98dc6b915c9ceaa5e96c2a51f13013e37a8`.
+- Actions #1452 / run `49885384001` completed SUCCESS on that exact commit. Validation job passed source packing, full migration history on isolated local D1, `npm run check`, and `npm test` 347/347 (0 failed, 0 skipped, 0 TODO). Existing Worker deployment job was SKIPPED.
+- PR #60 remains draft/open; its 414 changed files are all under `docs/`. No source/runtime/public/auth changes are included.
+- This validates the audit branch only; it does not validate production D1 restore, Owner security approval or production release.
