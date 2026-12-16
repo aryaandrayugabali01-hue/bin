@@ -3419,3 +3419,12 @@ Evidence: `evidence/run252-public-route-asset-restore-acceptance-20261217-0227wi
 - Cloudflare D1 Time Travel documentation (updated 2026-12-08) confirms always-on point-in-time recovery with retention up to 7 days on Free / 30 days on Paid; restoring overwrites the database in place. Actual account plan, effective retention and restore acceptance remain BELUM DIKETAHUI. Existing production snapshot workflow is manual-dispatch and was not run.
 - No production backup/export, restore, migration, D1 write, Worker deployment or secret read occurred. Existing public baseline remains PARTIAL.
 - Source: https://developers.cloudflare.com/d1/reference/time-travel/ . Evidence: [Run 263](evidence/run263-owner-bootstrap-stale-cookie-review-20261217-063025wib.md).
+
+
+### Run 263 exact-head correction (2026-12-17T06:33:03+07:00)
+
+- Static review of the new source-contract test found its regex had double-escaped whitespace tokens. Corrected the assertion to match JavaScript whitespace syntax; runtime source and integration scenario were unchanged.
+- Test correction commit: `fd79c62cc097df8d47b1ba23a918e6bfe2f689cf`.
+- PR #102 exact current head: `fd79c62cc097df8d47b1ba23a918e6bfe2f689cf`.
+- Exact-head Actions #1480 / run `49932624587`: QUEUED at 2026-12-17T06:33:03+07:00. No pass is claimed. Prior run #1474 belongs to superseded head `93e8ed04ccf2cfcbd720ef374a43a4676cf70e01` and remains in progress.
+- The integration test's initial Owner bootstrap now sends both a valid Member session cookie and a stale Owner cookie; the valid Member session must still bootstrap the singleton Owner. The same test file already exercises Owner credential rotation, recovery and session revocation on isolated Wrangler local D1.
