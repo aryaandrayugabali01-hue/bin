@@ -67,3 +67,11 @@ Direct web opens for the homepage, public API health/config/market, legal routes
 - 0029_seed_global_winrate_50.sql creates a Global policy at 50.00% and an audit event, attributing the value to a BOS decision dated 2026-12-15. The active authoritative ZIP (README, 02_KEPUTUSAN_PRODUK_FINAL, 03_CATATAN_REVISI_11_DESEMBER_2026, 04_SPESIFIKASI_ADMIN_WINRATE_FINAL) specifies the 0–100% range and Global default/Per User override, but does not specify an initial Global target of 50%. Therefore the initial Global value is BELUM DIKETAHUI under the active ZIP; migration 0029 must remain unapplied pending an explicit active-package decision.
 - 0030_koin_canonical_market_reference_symbols.sql adds BTC/USDT, ETH/USDT, XAU/USD and EUR/USD while retaining historical .vxc symbols. It does not remove the BATCH_QUOTA-rejecting trigger or correct the 85–95% payout constraint to the active ZIP's 89–95%. It is not applied in production.
 - This additional review used only GitHub source reads and production D1 migration-history SELECT evidence; no migration was run or applied.
+
+## Exact-head CI closeout (2026-12-16T22:40:17+07:00)
+
+- Actions #1413 / run 49834605631 completed SUCCESS for exact PR #102 head ee168075587340bc12177e4d2d1bf82cc1a986b1.
+- Source pack PASS; full migration history on isolated local D1 PASS; npm run check PASS; npm test: 380 total, 377 pass, 0 fail, 0 skipped, 3 TODO.
+- New missing-token regression passed as test 380; deployment workflow ordering regression passed as test 379.
+- The 3 TODOs are active-ZIP acceptance gaps: BATCH_QUOTA distribution/isolation/randomized order/remainder audit; payout 0.89–0.95 and total 1.89x–1.95x; stake bound reconciliation.
+- Production deployment job SKIPPED. No production migration, secret operation, Worker deployment, or data mutation.
