@@ -1068,3 +1068,95 @@ test('Member registration atomically rate limits concurrent attempts by IP', {
     await rm(tempDir, { recursive: true, force: true });
   }
 });
+
+
+test('Concurrent Member Owner bootstrap claims exactly one singleton and preserves losing sessions', {
+  skip: !enabled,
+  timeout: 300000
+}, async () => {
+  const tempDir = await mkdtemp(join(tmpdir(), 'biner-owner-bootstrap-concurrency-'));
+  const workspace = join(tempDir, 'workspace');
+  const persistDir = join(tempDir, 'd1-state');
+  const memberIds = Array.from({ length: 4 }, () => randomUUID());
+  const memberTokens = memberIds.map((_, index) => 'qa-concurrent-member-' + index + '-' + randomUUID());
+  const memberHashes = memberTokens.map(token => createHash('sha256').update(token).digest('base64'));
+  const expires = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+  const bootstrapKey = makeBootstrapKey();
+  let worker;
+
+  try {
+    await prepareWorkspace(workspace);
+    await mkdir(persistDir, { recursive: true });
+    await writeFile(join(workspace, '.dev.vars'),
+      'BINER_BOOTSTRAP_KEY=' + bootstrapKey + '\\n' +
+      'OWNER_USERNAME=qa-owner-control\\n' +
+      'OWNER_PASSWORD=local-only-owner-secret-2026\\n'
+    );
+    runWrangler([
+      'd1', 'migrations', 'apply', 'biner-db', '--local', '--persist-to', persistDir
+    ], workspace);
+    const seedSql = memberIds.map((id, index) => [
+      'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
+        [id,'qa-concurrent-' + index + '-' + id + '@example.test','QA Concurrent Member ' + index,'local-only-hash','user','ACTIVE'].map(sqlLiteral).join(',') + ');',
+      'INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (' +
+        [memberHashes[index],id,expires].map(sqlLiteral).join(',') + ');'
+    ].join('\\n')).join('\\n');
+    await executeSqlFile(workspace, persistDir, 'seed-concurrent-members.sql', seedSql);
+    await assertAllMigrationsApplied(workspace, persistDir);
+
+    worker = await startWorker(workspace, persistDir);
+    const base = worker.base;
+    const responses = await Promise.all(memberIds.map((id, index) =>
+      api(base, '/api/owner/bootstrap', {
+        cookieName:'biner_session',
+        token:memberTokens[index],
+        origin:base,
+        method:'POST',
+        body:{ bootstrapKey },
+        ip:'203.0.113.' + (40 + index)
+      })
+    ));
+
+    const winners = responses.map((response, index) => ({ response, index }))
+      .filter(item => item.response.status === 200);
+    assert.equal(winners.length, 1, 'exactly one concurrent Member may claim the Owner singleton');
+    const winnerIndex = winners[0].index;
+    const ownerToken = ownerCookie(winners[0].response);
+    const winnerId = memberIds[winnerIndex];
+
+    for (let index = 0; index < responses.length; index += 1) {
+      if (index === winnerIndex) continue;
+      assert.equal(responses[index].status, 409, 'losing concurrent bootstrap must return conflict');
+      assert.equal((await responses[index].json()).error.code, 'OWNER_ALREADY_INITIALIZED');
+      const memberSession = await api(base, '/api/auth/me', {
+        cookieName:'biner_session', token:memberTokens[index]
+      });
+      assert.equal(memberSession.status, 200, 'losing Member session must remain valid');
+      assert.equal((await memberSession.json()).user.role, 'user');
+    }
+
+    const state = queryRows(workspace, persistDir,
+      'SELECT (SELECT COUNT(*) FROM users WHERE role=\\'owner\\') AS owner_count,' +
+      ' (SELECT COUNT(*) FROM owner_guard) AS guard_count,' +
+      ' (SELECT owner_user_id FROM owner_guard WHERE singleton_id=1) AS guard_owner_id,' +
+      ' (SELECT COUNT(*) FROM sessions WHERE user_id=' + sqlLiteral(winnerId) + ') AS owner_session_count,' +
+      ' (SELECT COUNT(*) FROM audit_logs WHERE action=\\'OWNER_BOOTSTRAPPED\\') AS bootstrap_audit_count,' +
+      ' (SELECT COUNT(*) FROM sessions WHERE token_hash IN (' + memberHashes.map(sqlLiteral).join(',') + ')) AS member_session_count'
+    )[0];
+    assert.equal(Number(state.owner_count), 1);
+    assert.equal(Number(state.guard_count), 1);
+    assert.equal(state.guard_owner_id, winnerId, 'Owner guard must reference the only promoted Member');
+    assert.equal(Number(state.owner_session_count), 1);
+    assert.equal(Number(state.bootstrap_audit_count), 1, 'only the winning bootstrap may write an audit event');
+    assert.equal(Number(state.member_session_count), memberIds.length - 1,
+      'the winner session is consumed while every losing Member session is preserved');
+
+    const ownerRoute = await api(base, '/api/owner/admins', {
+      cookieName:'biner_owner_session', token:ownerToken
+    });
+    assert.equal(ownerRoute.status, 200, 'the sole winner receives a valid guard-bound Owner session');
+  } finally {
+    await stopWorker(worker?.child);
+    await rm(tempDir, { recursive: true, force: true });
+  }
+});
