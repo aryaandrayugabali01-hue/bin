@@ -1028,3 +1028,8 @@ This section supersedes earlier in-run pending/429 statuses above.
 - Verified pending migration 0029 seeds Global 50% based on a 15 Dec decision absent from the active 11 Dec ZIP; initial Global default remains BELUM DIKETAHUI.
 - Verified migration 0030 adds canonical symbols but still rejects BATCH_QUOTA and retains 85–95% / 1.85x–1.95x payout triggers. Main API accepts canonical symbols while production D1 at 0028 remains .vxc-only.
 - No migration/DDL/DML applied; production rows_written=0 and changed_db=false. Gate 0 remains NO-GO.
+
+
+## Run 232 — live koin_rounds schema proof (2026-12-16T07:41:41+07:00)
+
+Fresh production SELECT confirmed .vxc-only symbols, BATCH_QUOTA rejection despite table CHECK allowing batch fields, and 85–95% / 1.85x–1.95x settlement bounds; latest applied migration remains 0028. Query metadata rows_written=0 and changed_db=false.

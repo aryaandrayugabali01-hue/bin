@@ -1576,3 +1576,8 @@ The non-production PR #103 candidate's conditional round INSERT passed 348/348 t
 - Production D1 remains at 0028. Migration 0029 (`824f4ec61874d6f3b60dfa7abe1f58f91b84098d`) seeds a GLOBAL 50.00% policy and cites a 15 Dec decision; the active 11 Dec ZIP does not specify that initial default, so the default is BELUM DIKETAHUI and 0029 is not approved for application.
 - Migration 0030 (`51fbf26192e2f14c321256c55307ba8fad6dff40`) rebuilds `koin_rounds` to add canonical symbols, but its `koin_round_probability_only` trigger still rejects BATCH_QUOTA; it also keeps 85–95% / 1.85x–1.95x payout bounds. It is not sufficient for the active package.
 - Main source accepts canonical symbols while production D1 at 0028 still has the legacy .vxc-only round-symbol constraint. No migration was run; rows_written=0; changed_db=false.
+
+
+## Run 232 — live sqlite_master confirmation (2026-12-16T07:41:41+07:00)
+
+A fresh SELECT from production `sqlite_master` confirms `koin_rounds.symbol` is still restricted to legacy .vxc symbols; the table CHECK allows BATCH_QUOTA fields but live trigger `koin_round_probability_only` rejects all BATCH_QUOTA/batch rows. The same trigger and settlement trigger enforce 18,500–19,500 bp and 85–95% win-profit. Applied ledger is 28 migrations through 0028. Query metadata: rows_written=0; changed_db=false.

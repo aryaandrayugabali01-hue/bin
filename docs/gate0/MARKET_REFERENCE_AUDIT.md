@@ -676,3 +676,8 @@ Sources: `src/market-data.js`, `src/index.js` lines 421–492, `src/koin-engine.
 ## Run 232 — canonical symbol source/DB mismatch (2026-12-16T07:41:41+07:00)
 
 Current main `validateRoundInput()` accepts BTC/USDT, ETH/USDT, XAU/USD and EUR/USD. Production D1 remains at 0028 and its current `koin_rounds` symbol constraint accepts legacy .vxc symbols only. Migration 0030 adds the canonical symbols, but is unapplied. Provider, quote freshness, stale threshold and error/fallback behavior remain BELUM DIKETAHUI; the market reference must remain visual-only and cannot determine outcome.
+
+
+## Run 232 — live production symbol constraint (2026-12-16T07:41:41+07:00)
+
+Production `koin_rounds` table CHECK currently accepts only legacy .vxc symbols; canonical BTC/USDT, ETH/USDT, XAU/USD and EUR/USD are absent until pending migration 0030. Main API validates only canonical symbols. This is a confirmed source/production-schema mismatch. The market provider, freshness and fallback contract remain BELUM DIKETAHUI.

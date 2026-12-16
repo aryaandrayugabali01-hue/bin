@@ -4393,3 +4393,9 @@ This section supersedes earlier in-run pending/429 statuses above.
 - 0029 seeds GLOBAL 50% using a 15 Dec rationale not present in the active 11 Dec ZIP; initial Global default is BELUM DIKETAHUI.
 - 0030 adds canonical symbols but its trigger still rejects BATCH_QUOTA and its payout range remains 85–95% / 1.85x–1.95x. Current main API accepts canonical symbols while production D1 at 0028 still restricts .vxc symbols.
 - No migration or production write. Next: resolve migration contract on QA only after Gate 0 decision evidence is complete.
+
+
+## Run 232 — live schema proof delta (2026-12-16T07:41:41+07:00)
+
+- Production `sqlite_master` confirms .vxc-only `koin_rounds.symbol` CHECK, live BATCH_QUOTA rejection trigger, and 85–95% / 1.85x–1.95x payout bounds. Latest applied migration 0028; 0029/0030 pending.
+- Read-only SELECT metadata: rows_written=0; changed_db=false. No DDL/DML.

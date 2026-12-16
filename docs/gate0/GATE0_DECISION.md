@@ -5589,3 +5589,8 @@ PR #103's synthetic GLOBAL-pause race fix passed 348/348 tests and source check 
 | Market symbol contract | Main API accepts canonical symbols; production D1 at 0028 remains .vxc-only | NO-GO |
 
 No migration was applied. Gate 0 remains NO-GO.
+
+
+## Run 232 — live schema proof (2026-12-16T07:41:41+07:00)
+
+Production `sqlite_master` confirms the .vxc-only symbol constraint, BATCH_QUOTA rejection trigger, and 85–95% / 1.85x–1.95x payout trigger contract. Applied migration ledger is 0001–0028. This is a live D1 proof, not an inference from pending migration files. Database, market-symbol and outcome rows remain NO-GO.
