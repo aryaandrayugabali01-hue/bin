@@ -2553,3 +2553,13 @@ This section supersedes earlier in-run pending/429 statuses above.
 ## Run 232 — Owner candidate status refresh (2026-12-16T07:33:24+07:00)
 
 PR #102 head `14c772aa33959a35041bf8ea3dbd751465d10284` passed Actions #1328: 368 tests, 365 pass, 0 fail, 3 TODO; local D1 Owner bootstrap integration passed; deploy skipped. The candidate binds Owner sessions to owner_guard and batches bootstrap promotion/session/audit/rotation. It remains open/unmerged with zero submitted reviews. Production has 0 Owner rows and 0 owner_guard rows. This is candidate evidence only; independent security review and production readiness remain unresolved.
+
+
+## Run 233 — production Owner readiness and candidate status (2026-12-16T08:28:58+07:00)
+
+- Fresh production aggregate: ACTIVE roles Admin 1, Member 3, Owner 0; `owner_guard=0`.
+- Worker secret names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. `OWNER_USERNAME`, `OWNER_PASSWORD` and `BINER_BOOTSTRAP_KEY` are absent; values were not read.
+- Current main `currentUser()` binds session hash, expiry and ACTIVE user status but does not bind Owner sessions to the singleton `owner_guard`. PR #102 candidate adds guard-bound Owner session validation, CSRF/Fetch Metadata enforcement and atomic Member-first bootstrap/session/audit.
+- PR #102 exact head `14c772aa33959a35041bf8ea3dbd751465d10284` passed CI #1328 (365 pass, 0 fail, 3 TODO), but remains unmerged with no submitted review; production Worker v89 is unchanged. Owner bootstrap cannot be considered production-ready without the required secret bindings and independent security review.
+- No PII selected; no user, role, session, secret or Worker mutation.
+- Evidence: [Run 233](evidence/run233-current-source-worker-d1-ci-20261216-0828wib.md).
