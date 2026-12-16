@@ -2671,3 +2671,17 @@ The credential prerequisite is an implementation-safety condition derived from t
 - Manual Owner-wide revocation from Run 245 is candidate-only; secret rotation itself does not automatically invalidate old sessions until the revoke-all operation is executed. This dependency must be part of any approved rotation runbook.
 - PR #102 remains OPEN/unmerged, no independent review, and not deployed. Production Owner readiness remains **NO-GO**.
 - Evidence: [Run 246](evidence/run246-owner-secret-workflow-audit-20261216-2049wib.md).
+
+
+## Run 247 — Owner secret rotation and session isolation
+
+- Candidate PR #102 head: `14cb796c967d5dd15a229dd51a2c5f69595a84d2`; OPEN, unmerged; review submissions=0 and review threads=0.
+- Production Cloudflare secret metadata contains `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; Owner secret names are absent. Values were not read.
+- Production D1 read-only aggregate: Owner users=0, owner_guard=0, Owner sessions=0. First-time Owner bootstrap has not occurred.
+- Candidate source uses `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY`. No Owner password-reset endpoint exists; secret issuance/rotation is an external Cloudflare Worker operation.
+- `POST /api/owner/sessions/revoke-all` requires an authenticated Owner session and singleton guard. It revokes all Owner sessions and records one audit event atomically; it cannot be used before initial Owner bootstrap.
+- Added local Wrangler/D1 integration test simulating old/new Owner username, password and bootstrap key, explicit revocation of all Owner sessions, rejection of old credentials/key, successful new login, and preservation of Member B session. Candidate commits: `2d6d8d3a9a57c0f0d6003f986d3497b68e101222`, `52d570c54e9b2cc5af5f626197fadfaf0a6df1e4`.
+- Exact-head CI #1409 was still running when recorded; test acceptance remains pending until final conclusion is verified.
+- Credential custodian, issuance authority, reset authority, recovery contact, distribution method and approved rotation runbook: **BELUM DIKETAHUI** from the active ZIP and repository.
+- No production credentials, sessions or user rows changed. Gate 0 remains NO-GO.
+- Evidence: [Run 247](evidence/run247-owner-secret-rotation-review-20261216-2136wib.md).
