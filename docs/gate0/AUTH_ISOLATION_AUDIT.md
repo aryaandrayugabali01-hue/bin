@@ -2742,3 +2742,12 @@ The credential prerequisite is an implementation-safety condition derived from t
 - Added a draft secret-custody runbook explicitly leaving designated Owner, approver, primary/recovery custodians, and reset authority **BELUM DIKETAHUI**. It does not authorize provisioning or set secrets.
 - Local checks: `node --check` PASS; generator test 3/3 PASS. PR #102 exact head `46a0f23c4b704aea22421407b3e421eddfe23aa0`; Actions #1460 queued at capture.
 - No key was generated; no production secret, Owner, session, user, Worker, or D1 data was changed. Owner identity/custody and independent human review remain NO-GO.
+
+
+## Run 255 — Current-main API ownership and Owner guard trace (2026-12-17T04:36:36+07:00)
+
+- Source evidence: `src/index.js` blob `10ba2752bc426e1678fba64361c849df13e9471e`; `src/koin-engine.js` blob `a7f05d48dc95c113fa9651cf179af580cceb95d2`; `tests/koin-engine.test.mjs` blob `c960690b375eb61b1928d817b29ac9bee36fa165`.
+- Member identity is session-derived: cookie token hash resolves `sessions.user_id` to `users.id` (index.js 82–100), then the Koin router passes the server-resolved user (593–596). Member account/stats/round/policy/ledger, profile/password and notification queries bind to `user.id`; no Member Koin client-supplied user_id override was found.
+- Direct round resource-ID tampering is explicitly tested: koin-engine.test.mjs 213–223 expects 404 and asserts `WHERE id=? AND user_id=?` uses Member B. Equivalent explicit A/B runtime coverage for every other resource family was not all found; overall isolation acceptance PARTIAL.
+- Current main still lacks Owner guard binding in session resolution (index.js 82–95) and uses non-atomic bootstrap writes (651–662). Candidate PR #102 has guard/atomic remediation but remains unmerged and without human review. Owner authorization remains NO-GO.
+- Evidence: [Run 255](evidence/run255-current-main-api-owner-scoping-resource-id-audit-20261217-0436wib.md).
