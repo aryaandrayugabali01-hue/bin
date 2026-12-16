@@ -1763,3 +1763,11 @@ A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no
 - Read-only D1 snapshot: 28 migrations through `0028_winrate_multiplier_contract.sql`; Owner=0, owner_guard=0, Owner sessions=0; rows_read=37, rows_written=0, changes=0, changed_db=false.
 - Production Worker, secrets, D1, users, balances, ledger, rounds and public/auth pages unchanged.
 - Detailed evidence: [Run 247 Owner rotation and release preflight review](evidence/run247-owner-secret-rotation-review-20261216-2136wib.md).
+
+## Run 248 — fresh baseline identity (2026-12-16T22:36:10+07:00)
+
+- Authoritative ZIP SHA-256 verified: 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; archive CRC PASS; manifest 64/64 PASS.
+- Current repository main: f7a23ff8dc5549f6980c213ff5fb69225a1ca797. Existing audit branch before Run 248: 166b498fe2fd8274a82cf39559ccaed1ee372284.
+- Worker biner v89, version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, deployment f5623454-2c7c-451e-a0c2-fb59e28edff1, 100% traffic.
+- Domain biner.my.id. D1 binding DB → biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
+- Mode: production read-only observation and isolated local-D1 CI only. No production writes, migrations, secret operations, or deployment.
