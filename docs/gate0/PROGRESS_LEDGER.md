@@ -4587,3 +4587,10 @@ This section supersedes earlier in-run pending/429 statuses above.
 - Decision: Gate 0 remains NO-GO because independent human security review, Owner credential readiness, BATCH_QUOTA, payout range, canonical symbol migration, stake-bound contract, public pixel-diff and D1 QA restore remain unresolved.
 - Next exact task: G0-PUBLIC-PIXEL-DIFF-238 — verify stored 390x844 screenshot artifacts by byte SHA, run reproducible same-viewport pixel comparison with dynamic-region masks, and update PUBLIC_BASELINE.md plus GATE0_DECISION.md. If artifact retrieval is blocked, record the exact missing file or tool limitation and proceed with the next independent Gate 0 item.
 - Evidence: [Run 237](evidence/run237-production-koin-trigger-owner-ci-20261216-1223wib.md).
+
+### Run 237 final audit-branch pointer and commit map
+
+- Final audit branch head after this run: 26229ef95859fa3e95ce7347e1dd0ce0fa8161d2; compare main...audit: 71 ahead / 0 behind.
+- PR #60 final head matches 26229ef95859fa3e95ce7347e1dd0ce0fa8161d2; paginated changed-file enumeration is 392/392 paths under docs/, zero non-doc paths. No exact-head workflow run was returned for this docs-only head; candidate code CI #1365 remains the relevant application validation.
+- Commit map: evidence a2dd11220d378270e744e73a00180a4e2e457344; AUTH_ISOLATION_AUDIT 93d79c3109f0427e39f03b04c3e5219ecb4ab1c6; OUTCOME_ADMIN_AUDIT dfcb2f50e22271e7417e100bb11783d483667b8d; DATABASE_LEDGER_MAP 217b648ab39af2279558dc4ddc7c81a2ceb06514; GATE0_DECISION 2ffc1bb9f8cedc8d9a684e8525a7f54a8f061c9f; QA_RELEASE_BASELINE c9570748fbcdcb96c5185b7290359db89515c5e2; GATE0_BASELINE f8368edd83a2d4bfb2852624f2158d55af2b1bf5; PROGRESS_LEDGER 26229ef95859fa3e95ce7347e1dd0ce0fa8161d2.
+- Audit PR remains OPEN/DRAFT and is not merged to main. All changes in this run are documentation/evidence only.
