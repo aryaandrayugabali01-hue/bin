@@ -4459,3 +4459,10 @@ This section supersedes earlier in-run pending/429 statuses above.
 - Raw PR metadata: OPEN/DRAFT, unmerged, `mergeable=true`, `mergeable_state=clean`; head matches audit branch.
 - Exact-head Actions #1338 applies to pre-final docs head `9366b1e0bc79c59eb1adfc1d14616ad3846c3beb`; no workflow run was returned yet for later docs-only head. Do not claim final-head CI PASS.
 - Evidence appendix commit: `2b0646b4b24c273d0b163f507a049198cc0a980c`. The subsequent ledger append is the final commit of this run.
+
+
+### Run 234 final QA coverage note
+
+- Updated `docs/gate0/QA_RELEASE_BASELINE.md` at commit `6d6012471d01c3fc7f84865e5c4ee0505ea47249` to distinguish the passing #1338 head from the later documentation-only branch head.
+- Final branch head after this note: `6d6012471d01c3fc7f84865e5c4ee0505ea47249`. No exact-head workflow run/status is available yet for this final head; #1338 remains evidence only for `9366b1e0bc79c59eb1adfc1d14616ad3846c3beb`.
+- PR #60 paginated changed-file enumeration is 387/387 docs-only; no public/auth/runtime/test path changed. PR remains OPEN/DRAFT.
