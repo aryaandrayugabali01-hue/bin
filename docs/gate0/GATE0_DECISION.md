@@ -6191,3 +6191,21 @@ Overall Gate 0 remains NO-GO. No policy, round, balance, ledger or production da
 **Next exact task:** `G0-RUN257-ROUND-LIFECYCLE-RECOVERY-IDEMPOTENCY-SETTLEMENT-ATOMICITY-TRACE`.
 
 Evidence: [Run 256](evidence/run256-admin-winrate-scope-pause-snapshot-audit-20261217-0439wib.md).
+
+
+## Run 257 — Round lifecycle and production schema decision (2026-12-17T04:42:04+07:00)
+
+| Gate area | Run 257 evidence | Decision |
+|---|---|---|
+| Reservation / balance | Materialized available/reserved cents; trigger moves stake and writes immutable ledger event | PASS at schema/source level; no operational rows |
+| Settlement / concurrency | Conditional RUNNING→SETTLED; atomic account/ledger trigger; concurrency and retry tests | PASS at source/schema/synthetic level |
+| Recovery | Minute cron plus authenticated GET retries; failed update leaves RUNNING; no refund | PASS at source level |
+| Idempotency | Unique per-user round/ledger keys; duplicate request returns existing round; changed payload rejects | PASS at source/schema/test level |
+| Supported market symbols | Current API symbols all fail production D1 symbol CHECK; migration 0030 not applied; local SQLite reproduction confirms | NO-GO |
+| Initial Global policy | Migration 0029 would seed 50%, but active ZIP does not specify that value; production has no policy row | BELUM DIKETAHUI / NO-GO |
+
+Overall Gate 0 remains NO-GO. No production mutation or migration was performed.
+
+**Next exact task:** `G0-RUN258-PUBLIC-ROUTE-BASELINE-AND-SMOKE-TEST`.
+
+Evidence: [Run 257](evidence/run257-round-lifecycle-recovery-and-production-schema-drift-20261217-044204wib.md).
