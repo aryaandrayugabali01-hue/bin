@@ -15,7 +15,10 @@
     "main": "f7a23ff8dc5549f6980c213ff5fb69225a1ca797",
     "auditBranch": "audit/gate0-v11",
     "auditHeadBefore": "1315872b8c7b9bd8aad026b5c86c8a9f246aeb62",
-    "baseTreeSha": "eeffe50fa89877a7c8a03ba62705463e30e5f0f3"
+    "baseTreeSha": "eeffe50fa89877a7c8a03ba62705463e30e5f0f3",
+    "pr60ChangedFiles": 414,
+    "pr60NonDocsFiles": 0,
+    "pr60DiffScope": "docs-only"
   },
   "worker": {
     "name": "biner",

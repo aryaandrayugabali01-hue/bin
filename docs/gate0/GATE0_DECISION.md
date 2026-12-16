@@ -6102,3 +6102,8 @@ Public route/asset refresh is now current and passing for the 42-URL manifest. I
 
 - Audit branch commit `c530f98dc6b915c9ceaa5e96c2a51f13013e37a8` passed Actions #1452: source packing, isolated local migration history, `npm run check`, and `npm test` 347/347; deploy SKIPPED.
 - This is documentation-branch validation only. It does not change the NO-GO decisions for Owner readiness, outcome/DB contract, visual baseline or production restore/rollback.
+
+
+### Run 252 PR #60 changed-file count correction (2026-12-17T02:33:44.345+07:00)
+
+- A fresh `pulls/60/files` listing after the two Run 252 evidence artifacts were added reports **414 changed files**, with **0 non-docs paths**. The earlier 412 count was captured before those two new evidence files were part of the PR diff. This correction supersedes the earlier Run 252 count; all PR changes remain documentation-only.

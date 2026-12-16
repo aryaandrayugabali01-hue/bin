@@ -1100,3 +1100,8 @@ Evidence: `docs/gate0/evidence/run252-public-route-asset-restore-acceptance-2026
 - Actions #1452 / run `49885384001` completed SUCCESS on that exact commit. Validation job passed source packing, full migration history on isolated local D1, `npm run check`, and `npm test` 347/347 (0 failed, 0 skipped, 0 TODO). Existing Worker deployment job was SKIPPED.
 - PR #60 remains draft/open; its 414 changed files are all under `docs/`. No source/runtime/public/auth changes are included.
 - This validates the audit branch only; it does not validate production D1 restore, Owner security approval or production release.
+
+
+### Run 252 PR #60 changed-file count correction (2026-12-17T02:33:44.345+07:00)
+
+- A fresh `pulls/60/files` listing after the two Run 252 evidence artifacts were added reports **414 changed files**, with **0 non-docs paths**. The earlier 412 count was captured before those two new evidence files were part of the PR diff. This correction supersedes the earlier Run 252 count; all PR changes remain documentation-only.

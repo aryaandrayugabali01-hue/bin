@@ -3343,3 +3343,8 @@ Evidence: `evidence/run252-public-route-asset-restore-acceptance-20261217-0227wi
 - Actions #1452 / run `49885384001` on audit branch commit `c530f98dc6b915c9ceaa5e96c2a51f13013e37a8`: SUCCESS.
 - Source packing PASS; full migration history on isolated local D1 PASS; `npm run check` PASS; `npm test` 347/347, 0 fail, 0 skipped, 0 TODO.
 - Production Worker deployment job SKIPPED. No production operation was executed.
+
+
+### Run 252 PR #60 changed-file count correction (2026-12-17T02:33:44.345+07:00)
+
+- A fresh `pulls/60/files` listing after the two Run 252 evidence artifacts were added reports **414 changed files**, with **0 non-docs paths**. The earlier 412 count was captured before those two new evidence files were part of the PR diff. This correction supersedes the earlier Run 252 count; all PR changes remain documentation-only.
