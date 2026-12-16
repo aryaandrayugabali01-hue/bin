@@ -16,10 +16,12 @@ test('unsafe API requests reject mismatched Origin, non-same-origin Fetch Metada
   assert.match(source, /if \(invalidOrigin \|\| invalidFetchSite \|\| missingCookieContext\)[\s\S]{0,180}CROSS_ORIGIN_FORBIDDEN/);
 });
 
-test('first-time Owner bootstrap selects Member session unless an Owner session is explicitly present', () => {
+test('Owner bootstrap selects a validated singleton Owner session and ignores stale Owner cookies', () => {
   assert.ok(source.includes("const isOwnerBootstrap = path === '/api/owner/bootstrap' && method === 'POST';"));
-  assert.ok(source.includes("const ownerBootstrapUsesOwnerSession = isOwnerBootstrap && Boolean(parseCookie(request, 'biner_owner_session'));"));
-  assert.ok(source.includes(": 'biner_session';"));
+  assert.ok(source.includes("const ownerBootstrapSession = isOwnerBootstrap"));
+  assert.ok(source.includes("? await currentUser(request, env, 'biner_owner_session')"));
+  assert.ok(source.includes("const ownerBootstrapUsesOwnerSession = ownerBootstrapSession?.role === 'owner';"));
+  assert.match(source, /const user = ownerBootstrapUsesOwnerSession\\s*\\?\\s*ownerBootstrapSession\\s*:\\s*await requireUser\\(request, env, sessionName\\);/);
 });test('Owner bootstrap batches guard, role, session and audit writes', () => {
   assert.match(source, /INSERT INTO owner_guard\(singleton_id,owner_user_id\)[\s\S]{0,500}UPDATE users SET role='owner'[\s\S]{0,600}INSERT INTO sessions[\s\S]{0,500}auditStatement\([\s\S]{0,300}await env\.DB\.batch\(statements\)/);
 });
