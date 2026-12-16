@@ -6065,3 +6065,27 @@ Market provider/source mapping has now been inspected and recorded. It remains a
 - Legacy wallet rows remain 18; legacy ledger rows 0. Koin policy control singleton exists with `is_paused=0`, but there is no active GLOBAL policy version and no Koin account/round/policy data. A clear pause flag is not evidence of round readiness.
 - D1 metadata's `num_tables=0` conflicts with the SELECT-only `sqlite_master` result of 24 tables; the SQL schema result remains the authoritative observed table list.
 - `GATE0_DECISION: NO-GO` remains unchanged.
+
+
+## Run 252 — superseding Gate 0 decision (2026-12-17T02:27:38+07:00)
+
+**OVERALL: GATE 0 NO-GO.**
+
+| Gate area | Run 252 evidence | Decision |
+|---|---|---|
+| Package authority | Exact SHA-256; ZIP integrity PASS; manifest 64/64 PASS | PASS |
+| Identity | Main SHA, Worker v89/100%, domain and D1 binding/UUID refreshed | PASS |
+| Public route/asset | 42 URLs: 40×200, sitemap 404, retired invalid MOU 410; 22/22 assets 200 | PASS for route/asset smoke |
+| Public visual baseline | Screenshot request rate-limited; no new hash; Admin/Owner visual comparison and browser build still unknown | PARTIAL |
+| Database/ledger | 28 migrations; no Koin accounts/rounds/policy/batch/admin/audit data; 18 legacy wallets, 0 legacy ledger | NO-GO for activation |
+| Outcome/Admin | Active triggers reject BATCH_QUOTA and enforce 85–95% profit / 1.85x–1.95x total, not the ZIP's 89–95% / 1.89x–1.95x | NO-GO |
+| Auth/Owner | Owner=0, owner_guard=0; Owner secret binding names absent; PR #102 has 0 reviews and 0 reviewers requested | NO-GO |
+| Restore/release | Restore workflow is manual-dispatch-only and not run; no local restore acceptance or Worker rollback drill | NO-GO |
+| QA | Audit PR #60 exact-head Actions #1450 passed 347/347; deployment skipped | PASS for docs-branch validation only |
+| Production boundary | D1 SELECT-only, rows_written=0, changed_db=false; no production resource changes | PASS for safety boundary |
+
+Public route/asset refresh is now current and passing for the 42-URL manifest. It does not close screenshot parity, authenticated Admin/Owner visual comparison, or release blockers. The production restore workflow cannot be invoked by the connected GitHub read-only workflow API; no export or restore was started.
+
+**Production boundary:** public/auth pages, Worker/version/traffic, D1 schema/data, balances, ledger, rounds, settlements, users, sessions and secret values unchanged. No migration, provisioning, export, restore or deployment.
+
+**Next exact task:** `G0-RUN253-OWNER-BOOTSTRAP-CANDIDATE-SECURITY-REVIEW-AND-RESTORE-ACCESS`.

@@ -1826,3 +1826,16 @@ A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no
 - GLOBAL pause singleton currently reports `is_paused=0`; no active GLOBAL policy version is present, so no round-admission readiness is inferred.
 - D1 metadata API reports `num_tables=0`, while SELECT from `sqlite_master` lists 24 tables. Schema baseline uses the direct SQL result; the metadata discrepancy remains noted.
 - SELECT-only, `rows_written=0`, `changed_db=false`.
+
+
+## Run 252 — refreshed identity and production D1 snapshot (2026-12-17T02:27:38+07:00)
+
+- Main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; audit branch pre-run `1315872b8c7b9bd8aad026b5c86c8a9f246aeb62`.
+- Worker `biner` v89; active version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; 100% traffic.
+- Domain `https://biner.my.id`; D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Worker secret binding names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner/bootstrap names absent; values not read.
+- Production D1: 24 tables; 28 migrations through `0028_winrate_multiplier_contract.sql`; Owner=0; owner_guard=0; legacy wallets=18; legacy ledger=0; Koin accounts/rounds/policy versions/batches/admin operations/policy audit/notifications=0. `koin_policy_control.is_paused=0`, but no active policy version.
+- 19 Koin triggers inspected; active policy/round triggers force PROBABILITY, reject BATCH_QUOTA, enforce 85–95% profit / 1.85x–1.95x total payout, and 100–100,000 Koin stake bounds.
+- All production queries SELECT-only; `rows_written=0`; `changed_db=false`.
+
+Evidence: `evidence/run252-public-route-asset-restore-acceptance-20261217-0227wib.md` and `evidence/public/run252-public-route-asset-smoke-20261217.json`.

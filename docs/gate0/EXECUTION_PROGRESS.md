@@ -1065,3 +1065,21 @@ Fresh production SELECT confirmed .vxc-only symbols, BATCH_QUOTA rejection despi
 ### Run 251 package manifest verification
 
 - `MANIFEST.json` lists 64 payload files; all 64 byte-length and SHA-256 entries verified against the extracted authoritative ZIP. No mismatch.
+
+
+## Run 252 — public route/asset refresh and restore acceptance (2026-12-17T02:27:38+07:00)
+
+- **Task ID:** `G0-RUN252-PUBLIC-ROUTE-ASSET-REFRESH-AND-RESTORE-ACCEPTANCE`.
+- Reopened the exact authoritative ZIP; SHA-256 matched; ZIP integrity PASS; manifest 64/64 PASS.
+- Fresh identity: main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; audit branch pre-run `1315872b8c7b9bd8aad026b5c86c8a9f246aeb62`; Worker `biner` v89 / `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, traffic 100%; D1 `biner-db` / `DB` / `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- **Public smoke:** fresh Browser Rendering Playwright GET-only run checked 42 URLs: 40×200, 1×404 (`/sitemap.xml`), 1×410 (retired invalid MOU); all 22 static assets 200. Full route matrix: `evidence/public/run252-public-route-asset-smoke-20261217.json`.
+- **Screenshot:** a new screenshot call was rate-limited (429, code 2001, Retry-After 16,292s); no new screenshot/hash. Public visual baseline remains PARTIAL.
+- **D1 SELECT-only:** 24 tables; 28 migrations through 0028; Owner/owner_guard 0/0; wallets 18; ledger 0; Koin accounts/rounds/policies/batches/admin operations/audit/notifications all 0; GLOBAL pause flag 0 but no active policy version. 19 Koin triggers still reject BATCH_QUOTA and enforce 85–95% / 1.85x–1.95x payout and 100–100,000 stake bounds. All queries rows_written=0; changed_db=false.
+- **Restore:** existing restore workflow is `workflow_dispatch` only. Connected GitHub tools expose GET/read but no dispatch action; workflow not run; no production export/restore.
+- **CI:** PR #60 exact-head Actions #1450 passed `npm run check`, isolated local migration history and `npm test` 347/347; deploy SKIPPED. PR #60 diff contains 412 files, all under `docs/`.
+- **Owner review:** PR #102 open/unmerged, head `ee168075587340bc12177e4d2d1bf82cc1a986b1`, submitted reviews 0, requested reviewers 0.
+- **Production boundary:** public/auth pages, Worker, D1, balances, ledger, rounds, settlements, users, sessions and secret values unchanged. No migration, provisioning, export, restore or deployment.
+- **Decision:** public route/asset refresh PASS; visual baseline PARTIAL; Gate 0 remains NO-GO.
+- **Next exact task:** `G0-RUN253-OWNER-BOOTSTRAP-CANDIDATE-SECURITY-REVIEW-AND-RESTORE-ACCESS`.
+
+Evidence: `docs/gate0/evidence/run252-public-route-asset-restore-acceptance-20261217-0227wib.md`.

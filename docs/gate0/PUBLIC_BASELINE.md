@@ -2008,3 +2008,19 @@ Fast captures of Home/Admin/Owner before client rendering completed are supersed
 - Last persisted complete route evidence remains Run 229 (40 routes: 38×200, sitemap 404, retired invalid MOU 410; 22/22 static assets 200). Run 249 is the latest 20-route subset (18×200, sitemap 404, retired invalid MOU 410). These are prior-run baselines, not Run 251 refreshes.
 - Root link probe is fresh; overall public baseline remains PARTIAL. No public/auth source or route changed.
 - Evidence: [run251-current-worker-d1-public-probe-20261217-0138wib.md](evidence/run251-current-worker-d1-public-probe-20261217-0138wib.md).
+
+
+## Run 252 — fresh 42-URL route and asset smoke (2026-12-17T02:27:38+07:00)
+
+- Active Worker `biner` v89 / 100% traffic; domain `https://biner.my.id`.
+- Cloudflare Browser Rendering Playwright, one page, GET-only navigation, no cookies/auth, `waitUntil=commit`.
+- **42 URLs:** 20 public page/API routes and 22 static assets. Results: **40×HTTP 200, 1×HTTP 404, 1×HTTP 410**.
+- Public page/API result: 18×200; `/sitemap.xml` 404; deliberately invalid retired MOU UUID 410. No unexpected 4xx/5xx.
+- Static assets: 22/22 HTTP 200 (brand 5, coins 7, hero 8, run-block 2). Favicon alias final response 200 at `/brand/biner-favicon.webp`; intermediate redirect status was not separately captured in this Playwright navigation result.
+- Full path/status/final URL/content-type evidence: `evidence/public/run252-public-route-asset-smoke-20261217.json`.
+- A new 390×844 screenshot attempt was rate-limited (HTTP 429, error 2001, Retry-After 16,292s); no new screenshot hash or pixel diff is claimed. Latest persisted root capture remains Run 249 SHA-256 `652a45570a5b4c2c1adb026d2bced5777ea55a09cdbe41a7d98a4027882a1c74`; Run 238 remains the latest numeric full-page comparison.
+- Browser engine build for this route smoke remains BELUM DIKETAHUI. Admin/Owner visual comparison remains outstanding.
+- **Status:** current route/asset smoke PASS; overall public baseline PARTIAL until screenshot and authenticated Admin/Owner visual comparisons are evidenced.
+- No public/auth page, route or source changed.
+
+Evidence: `evidence/run252-public-route-asset-restore-acceptance-20261217-0227wib.md`.

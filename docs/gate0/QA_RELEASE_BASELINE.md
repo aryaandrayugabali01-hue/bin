@@ -3316,3 +3316,15 @@ These are explicit acceptance gaps, not passing implementation tests. Deploy job
 - Branch-protection API returned 403 `Resource not accessible by integration`; protection state remains BELUM DIKETAHUI.
 - Gate 0 remains NO-GO until a successful isolated restore/rollback rehearsal and independent Owner/security review are evidenced.
 - Evidence: [run251-current-worker-d1-public-probe-20261217-0138wib.md](evidence/run251-current-worker-d1-public-probe-20261217-0138wib.md).
+
+
+## Run 252 — current CI and restore workflow acceptance (2026-12-17T02:27:38+07:00)
+
+- PR #60 audit branch head `1315872b8c7b9bd8aad026b5c86c8a9f246aeb62`, base main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; 412 changed files, all under `docs/`.
+- Exact-head Actions #1450 / run `49874726671`: validation SUCCESS; `npm run check` PASS; full D1 migration history on isolated local D1 PASS; `npm test` 347/347 PASS, 0 fail, 0 skipped, 0 TODO; production deploy SKIPPED.
+- Existing `.github/workflows/biner-gate0-production-restore.yml` trigger is `workflow_dispatch` only. Its steps: read-only production D1 export to ephemeral runner storage, restore into isolated local D1, apply current-main local migrations, verify clone, run source:pack/check/test, remove SQL files.
+- No workflow dispatch action is exposed by the connected GitHub toolset. The restore workflow was not dispatched; no production export, restore or Worker rollback drill occurred. Restore acceptance remains NOT VERIFIED.
+- PR #102 Owner candidate remains open/unmerged at `ee168075587340bc12177e4d2d1bf82cc1a986b1`; GitHub review API reports 0 submitted reviews and 0 requested reviewers. Independent Owner/security review remains a release blocker.
+- Production Worker, D1, secrets, users and data were not changed.
+
+Evidence: `evidence/run252-public-route-asset-restore-acceptance-20261217-0227wib.md`.
