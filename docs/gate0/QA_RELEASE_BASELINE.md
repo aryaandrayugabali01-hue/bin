@@ -3409,3 +3409,13 @@ Evidence: `evidence/run252-public-route-asset-restore-acceptance-20261217-0227wi
 - Existing BINER Worker deployment job was SKIPPED. No deployment or production D1 operation occurred.
 - Parent-to-commit diff contained eight documentation-only paths. PR #60 file listing was fully paginated: 424/424 paths are under docs/; non-doc paths=0.
 - Current main remains f7a23ff8dc5549f6980c213ff5fb69225a1ca797. Audit branch remains open/unmerged.
+
+
+## Run 263 — auth candidate and D1 recovery evidence (2026-12-17T06:30:25+07:00)
+
+- PR #102 exact head `93e8ed04ccf2cfcbd720ef374a43a4676cf70e01`; Actions #1474 / run `49932058969` PENDING. No validation pass is claimed. PR remains open/unmerged; independent human review count 0.
+- The stale Owner-cookie regression is included in the Wrangler/local-D1 integration test; current main and deployed Worker remain unchanged until a separately authorized release.
+- PR #103 exact head `15400886ce14569811c31be8c398e7023e9f21c5`; Actions #1348 SUCCESS (348/348); draft/open/unmerged.
+- Cloudflare D1 Time Travel documentation (updated 2026-12-08) confirms always-on point-in-time recovery with retention up to 7 days on Free / 30 days on Paid; restoring overwrites the database in place. Actual account plan, effective retention and restore acceptance remain BELUM DIKETAHUI. Existing production snapshot workflow is manual-dispatch and was not run.
+- No production backup/export, restore, migration, D1 write, Worker deployment or secret read occurred. Existing public baseline remains PARTIAL.
+- Source: https://developers.cloudflare.com/d1/reference/time-travel/ . Evidence: [Run 263](evidence/run263-owner-bootstrap-stale-cookie-review-20261217-063025wib.md).
