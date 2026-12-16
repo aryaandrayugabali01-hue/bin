@@ -1690,3 +1690,14 @@ A fresh SELECT from production `sqlite_master` confirms `koin_rounds.symbol` is 
 - No DDL/DML, migration, seed, provisioning, restore or production data mutation.
 - Evidence: [Run 249 production schema/source/market audit](docs/gate0/evidence/run249-production-schema-deployed-source-and-market-audit-20261216-2325wib.md).
 
+
+
+## Run 250 — current production schema and trigger semantics (2026-12-17T00:36:29+07:00)
+
+- Fresh D1 inventory: 24 tables. Applied migrations: 28, latest `0028_winrate_multiplier_contract.sql`; 0029/0030 not applied.
+- Counts: Owner guard 0; roles 1 Admin / 3 Member / 0 Owner; Koin accounts 0; Koin ledger 0; Koin rounds 0; policy versions 0; policy batches 0; policy audit 0; Admin operations 0; policy-control singleton 1; legacy wallets 18.
+- Koin schema semantics are now source-verifiable: materialized account cents; immutable unique-key ledger; INSERT reservation trigger; RUNNING-to-SETTLED validation and settlement trigger; outcome restricted to MENANG/KALAH. However, all operational Koin tables are empty, so live reconciliation and recovery remain unproven.
+- Important active-trigger conflict: `koin_policy_config_only_winrate` rejects GLOBAL BATCH_QUOTA; `koin_round_probability_only` rejects non-PROBABILITY rounds. The schema columns alone do not make batch mode executable.
+- Current D1 symbol CHECK allows only legacy .vxc values. Payout CHECK/settlement trigger allow 85–95%, conflicting with the ZIP's 89–95%.
+- In-memory SQLite replay of the exact production trigger/constraint logic reproduced BATCH_QUOTA rejection, 85/88 payout acceptance, and canonical-symbol rejection. See [Run 250 evidence](evidence/run250-production-worker-schema-and-outcome-repro-20261217-0036wib.md).
+- Production D1 reads only: `rows_written=0`; `changed_db=false`.
