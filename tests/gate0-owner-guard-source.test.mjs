@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
 const source = await readFile(new URL('../src/index.js', import.meta.url), 'utf8');
+const wranglerConfig = JSON.parse(await readFile(new URL('../wrangler.jsonc', import.meta.url), 'utf8'));
 
 test('Owner sessions require an exact owner_guard binding', () => {
   assert.match(source, /u\.role<>'owner' OR \(\s*EXISTS\s*\(\s*SELECT 1 FROM owner_guard g WHERE g\.singleton_id=1 AND g\.owner_user_id=u\.id\)\s*AND \(SELECT COUNT\(\*\) FROM users owner_identity WHERE owner_identity\.role='owner'\)=1\s*\)/s);
@@ -55,4 +56,12 @@ test('Owner-wide session revocation is guard-bound, atomic with audit, and clear
   assert.match(source, /SELECT \?,\?,\?,\?,\?,\? WHERE changes\(\) > 0/);
   assert.match(source, /env\.DB\.batch\(\[/);
   assert.match(source, /sessionCookie\('', 0, 'biner_owner_session', 'Strict'\)/);
+});
+
+test('Worker uploads require Owner login and bootstrap secret bindings', () => {
+  assert.deepEqual(wranglerConfig.secrets?.required, [
+    'OWNER_USERNAME',
+    'OWNER_PASSWORD',
+    'BINER_BOOTSTRAP_KEY'
+  ]);
 });
