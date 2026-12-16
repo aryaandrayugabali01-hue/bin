@@ -1121,3 +1121,11 @@ Evidence: `docs/gate0/evidence/run252-public-route-asset-restore-acceptance-2026
 - Next exact task: `G0-RUN254-OWNER-IDENTITY-AND-SECRET-CUSTODY-TRACE-WITH-RESTORE-DISPATCH-PATH-CHECK`.
 
 Evidence: [Run 253](evidence/run253-owner-bootstrap-security-review-restore-access-20261217-0327wib.md).
+
+
+### Run 253 commit index
+
+- Primary evidence commit: `c04944c0dc3bab9ad430e7fc05dfc70a93004fd0` — `docs(gate0): record run 253 owner security and restore audit`.
+- Tree: `e45c560568b495e3491410e13e94ec22143138fa`.
+- Files in that commit: `EXECUTION_PROGRESS.md`, `AUTH_ISOLATION_AUDIT.md`, `QA_RELEASE_BASELINE.md`, `GATE0_DECISION.md`, and `evidence/run253-owner-bootstrap-security-review-restore-access-20261217-0327wib.md`.
+- The commit changes documentation only. It does not modify source, tests, migrations, workflows, public/auth pages, Worker configuration, or production resources.
