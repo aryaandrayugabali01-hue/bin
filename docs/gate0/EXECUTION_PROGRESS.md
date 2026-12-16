@@ -1175,3 +1175,9 @@ Evidence: [Run 254](evidence/run254-owner-identity-custody-and-restore-dispatch-
 - D1 SELECT-only: pause singleton exists and is unpaused; rows_written=0; changed_db=false.
 - Evidence: [Run 256](evidence/run256-admin-winrate-scope-pause-snapshot-audit-20261217-0439wib.md).
 - Next exact task: `G0-RUN257-ROUND-LIFECYCLE-RECOVERY-IDEMPOTENCY-SETTLEMENT-ATOMICITY-TRACE`.
+
+
+### Run 256 exact-head CI closeout
+
+- PR #102 candidate head `46a0f23c4b704aea22421407b3e421eddfe23aa0`, Actions #1460: SUCCESS; isolated local migrations, `npm run check`, and tests PASS; 383 total / 380 pass / 0 fail / 3 TODO. TODOs directly correspond to active ZIP mismatches: BATCH_QUOTA, payout range, stake bounds. Deploy SKIPPED.
+- Audit branch head `ffe9eaef6fbc3182c622d4fa7b48cda63b4fe02b`, Actions #1463: SUCCESS; 347/347 tests, 0 fail/0 TODO; local migrations/check PASS; deploy SKIPPED. Current audit branch was advanced by Run 256 docs after this tested head; exact current-head CI is pending.
