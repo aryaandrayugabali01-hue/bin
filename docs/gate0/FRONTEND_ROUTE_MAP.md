@@ -1,3 +1,12 @@
+## Run 282 — backend wiring and Admin Winrate view inspection
+
+- Active Member Koin views have no Koin API calls: `src/ui.js` does not call `/api/koin/account`, `/api/koin/rounds`, `/api/koin/ledger`, or `/api/koin/policy`. Home, Arena, rounds, log, stats and bag remain static/placeholder views. This prevents Member refresh/reconnect from reconciling account, rounds or ledger through the Koin API.
+- Admin `adminView()` fetches `/api/admin/koin/overview` and `/api/admin/koin/policies`; form handlers submit Global, Per User and manual provisioning endpoints. No Admin UI call/control for `/api/admin/koin/pause` or `/api/admin/koin/batches` was found.
+- Admin Winrate currently combines Global and Per User forms in one Winrate panel, while the dashboard is a separate overview. It displays automatic total multiplier 1.85x–1.95x and has no BATCH_QUOTA selector or Global pause control. The three Admin Winrate mockups are not mapped one-to-one to separate screens in the deployed UI; BELUM DIKETAHUI pending exact mockup comparison.
+- Admin UI displays “Nilai awal menunggu keputusan Admin” when no Global policy exists, consistent with no assumed default. Main migration 0029 nevertheless seeds 50% on a restored/local database when an active Admin exists.
+
+---
+
 ## Run 282 — active Worker v89 Member view map (deployed bundle inspection)
 
 The active `biner` Worker script content was read through Cloudflare's read-only content endpoint. The authenticated Member view map replaces the legacy views with these nine Koin screens:
