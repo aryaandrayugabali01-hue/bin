@@ -26,6 +26,13 @@
     "x_content_type_options": "nosniff",
     "x_frame_options": "DENY"
   },
-  "source": "Cloudflare Browser Run /snapshot",
-  "mode": "read-only GET navigation"
+  "source": "Cloudflare Browser Run /screenshot (raw binary bytes)",
+  "mode": "read-only GET navigation",
+  "navigation_probe": {
+    "source": "Cloudflare Browser Run /snapshot",
+    "status": 200,
+    "title": "Biner | BINER",
+    "captured_at": "2026-12-17T15:33:12.318Z",
+    "rendered_html_sha256": "79d1cfe4d8b653a4c4b78db351b2a5a3cea250ea2b11395c8285247cc542b323"
+  }
 }
