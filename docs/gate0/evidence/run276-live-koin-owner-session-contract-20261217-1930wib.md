@@ -64,3 +64,7 @@
 ## Decision
 
 `GATE0_DECISION: NO-GO`. Critical blockers remain: production Owner bootstrap/guard mismatch, Koin Admin Owner session scope until regression pass, missing production bootstrap binding, empty Koin provisioning/policy state, unapplied migration 0030, BATCH_QUOTA engine absence, payout range mismatch, and legacy market symbols.
+
+## Post-fix CI addendum — 2026-12-17T19:30:50+07:00
+
+PR #106 exact-head run 50054849405 completed SUCCESS. The local D1 migration step and npm run check passed; npm test reports 358 passed, 0 failed, 0 skipped, 0 TODO. The test that failed before the patch now passes: Owner Koin Admin overview accepts the guard-bound Owner session; Member session is rejected from Admin Koin. PR remains open/unmerged. No production change.
