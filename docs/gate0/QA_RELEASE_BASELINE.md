@@ -3639,3 +3639,12 @@ PR #106 head f58488b1a4a72fd44190e2e11cef0e393114cf99, workflow run 50054849405:
 ### Run 278 Owner-specific CI assertions
 
 The decoded main and PR #106 validate-job logs both show the following Owner bootstrap tests passing: exact `owner_guard` binding, first-bootstrap Member-session selection, atomic guard/role/session/audit writes, singleton Owner adoption, singleton-drift rejection, and real Wrangler + isolated local D1 bootstrap/recovery. PR #106's integration test also asserts guard-bound Owner access to Admin Koin (200), Member denial from Admin Koin (401), and Member Koin account access (200). These are isolated CI results; the deployed v89 Worker remains unchanged.
+
+## Run 279 — exact-head CI and deployment gate (2026-12-17T22:25:51+07:00)
+
+- Main commit `52880de973c59bb2e2f6832b79fca4edd250e80f`: Actions run 50046923240 SUCCESS; validation job SUCCESS; deployment job SKIPPED.
+- PR #106 head `f58488b1a4a72fd44190e2e11cef0e393114cf99`: Actions run 50054849405 SUCCESS; full local D1 migration history PASS; `npm run check` PASS; `npm test` 358/358 PASS (0 failures, skips, or TODO); deployment job SKIPPED.
+- PR #106 remains OPEN/unmerged and has no formal review submissions. Fresh current-head Codex security review request comment 7810838106 is pending.
+- CI proves the branch's current source/tests, not conformance to the active ZIP's BATCH_QUOTA and 89–95% payout requirements.
+- No production deployment or D1 mutation.
+- Evidence: [Run 279](evidence/run279-owner-koin-auth-policy-contract-20261217-2225wib.md).
