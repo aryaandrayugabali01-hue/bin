@@ -9,7 +9,7 @@
 
 ## Baseline identity
 
-- Repository: `aryaandrayugabali01-hue/bin`; current `main`: `a85ff7b63442441da080469c388144f08c97e66a`.
+- Repository: `aryaandrayugabali01-hue/bin`; `main` at initial inspection: `a85ff7b63442441da080469c388144f08c97e66a`; PR #112 merged during this run, advancing `main` to `5702e7ca2e8552db7540ec57668956df495e8967`.
 - Existing audit branch before this run: `audit/gate0-v11` at `3b66a1850d0801032d47d1be5ff074d385b27b39`; PR #60 remains open. This run adds only audit evidence to that branch.
 - Worker: `biner`; active deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` (version 89) receives 100% traffic. Deployment created `2026-12-15T04:30:16.168586Z`. Custom domain `biner.my.id`; D1 binding `DB` -> `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; cron `* * * * *`.
 - Deployed version metadata does not expose a source Git commit SHA. Deployed module fingerprint: SHA-256 `da2456a6586d948b2b6270a2b3e8189fbd49097a80e71108f71a1e1b2b99f5f7` (module `index.js`, 1,204,895 bytes). Exact commit provenance remains **BELUM DIKETAHUI**.
@@ -22,7 +22,7 @@ The D1 Studio inspection used SELECT statements and SQLite catalog reads only.
 | Item | Observed |
 |---|---:|
 | Applied migrations | 28, latest `0028` |
-| `sqlite_master` application tables | 24 |
+| `sqlite_master` application tables | 24 (+ `_cf_KV` internal; 25 total non-sqlite tables) |
 | Cloudflare database-list `num_tables` metadata | 0 (inconsistent with the SQLite catalog) |
 | User roles | 1 admin, 3 user, 0 owner |
 | `owner_guard` rows | 0 |
@@ -49,7 +49,7 @@ The D1 Studio inspection used SELECT statements and SQLite catalog reads only.
 - Production triggers `koin_policy_config_only_winrate` and `koin_round_probability_only` reject `BATCH_QUOTA`/batch position. The current main migration `0030` still installs a Probability-only trigger.
 - Production trigger and current main source constrain win-profit to 85–95% and total multiplier to 1.85x–1.95x. The active ZIP requires win-profit 0.89–0.95 and total multiplier 1.89x–1.95x. The 1.85x floor is non-conforming.
 - Current main migration `0029` seeds Global Winrate at 50.00%. A search of active ZIP documentation (excluding archive) found no 50% initial policy decision. Migration `0029` is not applied in production.
-- Migration `0030` adds canonical market symbols but still preserves the old payout range and Probability-only guard. It also sets stake bounds 100.00–100,000.00 Koin, while the active ZIP explicitly leaves nominal minimum/maximum **BELUM DIKETAHUI**.
+- Migration `0030` adds canonical market symbols but still preserves the old payout range and Probability-only guard. It also sets stake bounds 100.00–100,000.00 Koin, the active ZIP does not specify nominal minimum/maximum; these remain **BELUM DIKETAHUI**.
 - Round policy snapshot and conditional settlement logic exist in source/schema, but batch isolation, BATCH_QUOTA ordering, partial remainder accounting, and the active-ZIP payout range are not implemented.
 - Main has a pause-race candidate in PR #103 (previous isolated CI 348/348), but it remains unmerged. Current round creation reads pause state before insert without one atomic pause-and-create guard.
 
@@ -75,7 +75,7 @@ The D1 Studio inspection used SELECT statements and SQLite catalog reads only.
 - The passing main suite still contains assertions that migration `0029` seeds 50% and migration `0030` enforces 1.85x–1.95x. Those passing tests validate current implementation assumptions, not conformance with the active ZIP.
 - Audit PR #60 exact-head CI #1666: SUCCESS; deploy job SKIPPED.
 - Restore workflow is manual-dispatch only. No restore workflow run exists for current main commit `a85ff7b`; the available GitHub connector has no workflow-dispatch action, so no production export/restore was started. No Worker rollback rehearsal was performed.
-- Main branch protection is not enabled. Production deployment remains manually gated by explicit release inputs and evidence markers; the existing workflow did not previously check required Owner secret names before D1 migrations. PR #112 adds that preflight.
+- Main branch protection is not enabled. Production deployment remains manually gated by explicit release inputs and evidence markers. The Owner secret-name preflight is now merged to main and runs before production D1 migrations when a Cloudflare token is present; current production secret inventory still lacks the required Owner names.
 
 ## Public baseline
 
@@ -95,3 +95,10 @@ The D1 Studio inspection used SELECT statements and SQLite catalog reads only.
 - Production D1: unchanged.
 - Balances, legacy wallets, Koin accounts, ledger, rounds, settlements, users, sessions: unchanged.
 - No production migration, provisioning, secret write, Worker deploy, or rollback occurred.
+
+
+## Post-merge correction — 2026-12-18T03:40:00+07:00
+- Production table catalog recheck: 24 application tables plus internal `_cf_KV` (25 total non-`sqlite_%` tables). Cloudflare list metadata still reports `num_tables=0`, inconsistent with the actual SQLite catalog.
+- Corrected the active-ZIP nominal min/max statement: the package does not specify a nominal minimum or maximum; these remain BELUM DIKETAHUI. The current 100–100,000 Koin source/migration limits are therefore unsupported assumptions.
+- PR #112 merged to main as `5702e7ca2e8552db7540ec57668956df495e8967`. Its exact-head CI #50151731306 passed 374/374; deploy job SKIPPED. Main post-merge CI #50152270248 remained IN_PROGRESS at capture.
+- Gate 0 remains NO-GO; no production deployment, migration, secret write, user provisioning, or D1 mutation occurred.

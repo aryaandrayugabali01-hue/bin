@@ -3073,3 +3073,8 @@ PR #108 latest head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, CI #1646 SUCCESS
 - Active Worker v89 still lacks the `owner_guard` check in `currentUser`; deployed bootstrap is not one atomic D1 batch. Current main contains the guard/atomic fix but it is not deployed.
 - Worker secret-name inventory lacks `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY`; production has 0 Owner users and 0 owner_guard rows. PR #102 remains unmerged, unreviewed and not mergeable.
 - PR #112 adds a read-only, fail-closed Owner secret-name preflight before production D1 migrations. It does not read/write secret values and has not been merged or deployed. See [Run 284 evidence](evidence/run284-live-worker-v89-d1-outcome-ui-ci-and-owner-preflight-20261218-0333wib.md).
+
+
+## Run 284 post-merge update — 2026-12-18 03:40 WIB
+- PR #112's Owner secret-name preflight is merged to main as `5702e7ca2e8552db7540ec57668956df495e8967`; PR CI passed 374/374 and deployment was skipped.
+- This closes the release-workflow gap that previously allowed remote D1 migration steps without first checking Owner secret names. It does not provision Owner credentials or repair the active v89 runtime. Production Worker secret inventory still lacks the three Owner names; the preflight will fail closed if a release is attempted now.

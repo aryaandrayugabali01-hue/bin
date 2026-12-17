@@ -1241,3 +1241,11 @@ Evidence: [Run 254](evidence/run254-owner-identity-custody-and-restore-dispatch-
 - Public pages, Worker, D1, balances, ledger, rounds, settlements, users, sessions and secrets unchanged; `rows_written=0`; `changed_db=false`.
 - Full evidence: [Run 284](evidence/run284-live-worker-v89-d1-outcome-ui-ci-and-owner-preflight-20261218-0333wib.md). Detailed task ledger: [RUN284](progress/RUN284.md).
 - Next exact task: `G0-RUN285-VERIFY-PR112-EXACT-HEAD-CI-AND-RECONCILE-OWNER-RELEASE-READINESS`.
+
+
+### Run 284 post-merge update — 2026-12-18T03:40:00+07:00
+- PR #112 merged to main as `5702e7ca2e8552db7540ec57668956df495e8967`.
+- PR CI #50151731306: 374/374 PASS; deploy SKIPPED. Main post-merge CI #50152270248 IN_PROGRESS at capture.
+- Production Owner secret names remain absent; the newly merged preflight will stop before production D1 migrations if a release is attempted now.
+- D1 table catalog corrected: 24 application tables plus internal `_cf_KV` (25 total). No production writes; `rows_written=0`, `changed_db=false`.
+- Gate 0 remains NO-GO. Evidence: [Run 284](evidence/run284-live-worker-v89-d1-outcome-ui-ci-and-owner-preflight-20261218-0333wib.md).

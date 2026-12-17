@@ -2129,3 +2129,8 @@ Library file `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` reopened and ma
 - Active Worker `biner`: version 89, 100% traffic; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; custom domain `biner.my.id`; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
 - Production D1 is at migration 0028. The active deployed version metadata has no source commit SHA; provenance remains BELUM DIKETAHUI.
 - Package SHA and 64/64 manifest checks passed again. Full evidence: [Run 284](evidence/run284-live-worker-v89-d1-outcome-ui-ci-and-owner-preflight-20261218-0333wib.md).
+
+
+## Post-merge identity — 2026-12-18 03:40 WIB
+- Main advanced from `a85ff7b63442441da080469c388144f08c97e66a` to `5702e7ca2e8552db7540ec57668956df495e8967` after merging the Owner secret-name release preflight PR #112.
+- Main post-merge CI #50152270248 was IN_PROGRESS at capture. No production Worker or D1 deployment followed the merge; active Worker remains v89/100% traffic and D1 remains at migration 0028.

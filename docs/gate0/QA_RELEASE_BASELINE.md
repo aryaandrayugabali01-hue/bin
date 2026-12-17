@@ -3802,3 +3802,9 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - A D1 Time Travel bookmark exists, but no production snapshot restore or Worker rollback rehearsal is verified. Restore workflow is manual-dispatch only; no run was triggered.
 - PR #112 adds a read-only Owner secret-name preflight before production D1 migrations. Local focused tests 5/5 PASS; PR CI pending at capture.
 - Full evidence: [Run 284](evidence/run284-live-worker-v89-d1-outcome-ui-ci-and-owner-preflight-20261218-0333wib.md).
+
+
+## Run 284 post-merge CI — 2026-12-18 03:40 WIB
+- PR #112 merged to main as `5702e7ca2e8552db7540ec57668956df495e8967`.
+- Exact-head PR CI #50151731306: `npm run check` and `npm test` PASS, 374/374; production deploy SKIPPED.
+- Main post-merge CI #50152270248 was IN_PROGRESS at capture. No production D1 migration or Worker deployment occurred.

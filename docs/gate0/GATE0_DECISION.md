@@ -6974,3 +6974,10 @@ A fresh production GET /api/market returned MARKET_DATA_UNAVAILABLE. The Member 
 - PR #112 adds a non-production Owner secret-name release preflight; local tests 5/5 PASS, CI pending. No production action was taken.
 
 **GATE0_DECISION: NO-GO.** No functional phase, production migration, provisioning, balance/ledger mutation, round settlement or Worker deployment is authorized. Evidence: [Run 284](evidence/run284-live-worker-v89-d1-outcome-ui-ci-and-owner-preflight-20261218-0333wib.md).
+
+
+## Run 284 post-merge update — 2026-12-18 03:40 WIB
+- PR #112 merged the Owner secret-name preflight to main as `5702e7ca2e8552db7540ec57668956df495e8967`. PR CI #50151731306 passed 374/374; deploy was SKIPPED. Main post-merge CI #50152270248 was still running at capture.
+- This improves release safety but does not satisfy Owner identity/secret readiness, active Worker deployment drift, BATCH_QUOTA/payout conformance, market/public acceptance, or restore/rollback evidence.
+
+**GATE0_DECISION: NO-GO.** No functional phase, production migration, provisioning, balance/ledger mutation, round settlement or Worker deployment is authorized.
