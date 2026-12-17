@@ -1272,3 +1272,12 @@ Member API integration exists, but the Admin outcome implementation is not compl
 - Deployed payout constants are 85–95% profit and 1.85x–1.95x total return. Active ZIP requires 89–95% profit (0.89–0.95) in 0.01 increments.
 - Production D1 triggers independently confirm PROBABILITY-only and 85–95% constraints. Current main tests affirm the same incompatible contract; CI success does not satisfy the active ZIP.
 - No functional engine or schema changes made.
+
+
+## Run 280 — deployed outcome contract recheck
+
+Active Worker v89 source-map confirms src/koin-engine.js resolves Global/Per User policy but hard-codes distributionMode=PROBABILITY (lines 136–138), contains no BATCH_QUOTA implementation, and uses MIN_WIN_PROFIT_PERCENT=85 / MAX_WIN_PROFIT_PERCENT=95 (lines 187–190). The active ZIP requires both PROBABILITY and BATCH_QUOTA and payout factor 0.89–0.95. Current main src/koin-engine.js has the same mismatch. Migration 0030 still installs a PROBABILITY-only trigger even though its table check retains a BATCH_QUOTA enum shape. Migration 0029 seeds 50.00% Global, a target not specified in the active ZIP.
+
+Current main tests explicitly assert that BATCH_QUOTA is unsupported; this is implementation drift, not an acceptance pass. No production Koin policy rows or batch rows exist. Gate 0 remains NO-GO.
+
+Evidence: evidence/run280-live-worker-source-d1-policy-isolation-20261217-2325wib.md.
