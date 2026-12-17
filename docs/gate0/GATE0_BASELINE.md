@@ -2060,3 +2060,14 @@ Next exact task: **G0-RUN267-FRONTEND-ROUTE-STATE-ACCEPTANCE-AND-OWNER-PR-REVIEW
 - Active script etag: `5b0ad7fa6590e08417c2931038368440f0538f78268ab7cb541d012e50722ca6`; bundled `index.js` module 1,204,895 characters.
 - Bundle source confirms deployed v89 is older in behavior than current main: no Owner guard in `currentUser()`, no Member-first atomic Owner bootstrap, no Koin Owner-session fallback, and no Origin/Fetch-Metadata mutation guard.
 - No upload, version change, or deployment was performed. Evidence: [Run 279](evidence/run279-owner-koin-auth-policy-contract-20261217-2225wib.md).
+
+
+## Run 280 identity refresh — 2026-12-17T23:25:39+07:00
+
+- Active package verified: BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip, SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; manifest 64/64 file hashes PASS.
+- Repository main: 52880de973c59bb2e2f6832b79fca4edd250e80f; audit branch prior head: 0c67781fac88c936917b5ceece7987e009251997.
+- Worker biner: active version 89, version ID dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, deployment f5623454-2c7c-451e-a0c2-fb59e28edff1, 100% traffic; uploaded 2026-12-15T04:30:15.055542Z, deployed 2026-12-15T04:30:16.168586Z.
+- D1 DB binding: DB -> biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; production has 28 applied migrations.
+- Active Worker binding names include DB, ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET; Owner secret names are absent.
+- Domain: https://biner.my.id. Mode: read-only production inspection + isolated QA branch/PR.
+- Detailed evidence: evidence/run280-live-worker-source-d1-policy-isolation-20261217-2325wib.md.
