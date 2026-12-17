@@ -3655,3 +3655,9 @@ The decoded main and PR #106 validate-job logs both show the following Owner boo
 - Bundle lacks current-main Owner guard/atomic bootstrap, Koin Owner-session fallback, and Origin/Fetch-Metadata mutation guard. Bundle also remains PROBABILITY-only, 85–95% payout, and legacy .vxc symbols.
 - Current-main CI and PR #106 CI passing do not establish production conformance because the deploy job was skipped and the active bundle differs.
 - No Worker upload, deployment, D1 migration, or production mutation.
+
+### Run 279 review/QA addendum (2026-12-17T22:30:02+07:00)
+
+- Main CI log 50046923240: `npm run check` PASS; Owner guard/session/bootstrap integration subtests PASS; full local D1 migration history PASS; `npm test` 358/358 PASS.
+- PR #106 exact-head CI 50054849405: Owner Koin route regression PASS; full local D1 migrations PASS; `npm run check` PASS; `npm test` 358/358 PASS; deploy SKIPPED.
+- Codex code review completed with no findings for current PR head. No formal GitHub review and no separate security-review result are recorded.
