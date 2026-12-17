@@ -6790,3 +6790,8 @@ Next exact task: verify PR #107 exact-head CI, complete remaining Koin/Admin tar
 ## Run 280C — Koin A/B unit regression CI result
 
 PR #107 exact-head CI run 50102286347 (#1578) completed successfully: full local migration history PASS, source packing PASS, npm run check PASS, npm test PASS, 364/364 tests, 0 failures. The new synthetic A/B tests cover Koin account/statistics, round list and ledger reads for both Member identities and reject foreign user_id query parameters. The Worker deployment job was SKIPPED; PR #107 remains draft/open and is not merged. This improves service-level ownership evidence but full Worker + local D1 integration coverage is still required. Gate 0 remains NO-GO due deployed Worker v89 and outcome/payout/Owner blockers. Evidence: evidence/run280-live-worker-source-d1-policy-isolation-20261217-2325wib.md.
+
+
+## Run 280D — public domain routing evidence
+
+Cloudflare confirms the active zone and enabled custom-domain mapping biner.my.id -> Worker service biner; the proxied DNS record references the same Worker ID. This closes the domain-to-Worker identity check but not route-level HTTP status or screenshot comparison. PUBLIC_BASELINE remains PARTIAL. Evidence: evidence/run280-cloudflare-public-domain-routing-20261217-2340wib.md.
