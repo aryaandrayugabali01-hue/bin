@@ -1854,3 +1854,13 @@ SELECT-only D1 aggregate against `biner-db`:
 - Read-only production snapshot export: 51,078 bytes; SHA-256 `02e712a45f1fd1e5ea69cc2c94d97ebffe3f42b92309612c6870d90b7bcad710`; bookmark `00000383-00000000-00005144-4cf691cebb86780a48c744a8505d7381`.
 - Restored into isolated local D1; local migrations 0029 and 0030 applied; migration history, SQLite integrity and foreign-key checks PASS; Global policy seeded at 50.00%. This proves the export can be restored and migrated locally; it does not mean production was migrated.
 - Every production SQL inspection remained SELECT-only with `rowsWritten=0`; `changed_db=false`. Full evidence: [Run 272](`evidence/run272-owner-and-production-snapshot-restore-acceptance-20261217-1536wib.md`).
+
+
+## Run 274 — fresh D1 metadata, schema and operational counts (2026-12-17T17:31:21+07:00)
+
+- Cloudflare D1 database detail now reports `num_tables=24`, matching the direct `sqlite_master` catalog's 24 application tables; the earlier metadata `num_tables=0` discrepancy was not reproduced in this fresh lookup.
+- Database `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; latest applied migration id 28, `0028_winrate_multiplier_contract.sql`.
+- SELECT-only counts: active Owner 0; owner_guard 0; active Admin 1; active Member 3; sessions 3; notifications 0; Koin accounts 0; Koin ledger 0; Koin rounds 0; policy versions 0; policy batches 0; policy audit 0; legacy wallets 18.
+- Direct schema confirms cents-based Koin account/ledger fields, idempotency uniqueness, legacy `.vxc` round symbol constraint, payout factor 85–95 and win-profit 85–95. Applied migration 0028 triggers reject BATCH_QUOTA. Current main accepts canonical market symbols, but production schema remains at 0028; migration 0030 is not applied.
+- All production SQL was SELECT-only; rows_written=0; changed_db=false. No DDL/DML/migration, provisioning, balance/ledger/round/settlement mutation occurred.
+- Evidence: [Run 274](evidence/run274-owner-bootstrap-pr102-deployment-binding-recheck-20261217-1730wib.md).
