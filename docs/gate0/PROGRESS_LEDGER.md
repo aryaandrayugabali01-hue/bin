@@ -5438,3 +5438,11 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Base64 artifacts and JSON metadata are persisted under `docs/gate0/evidence/public/`; combined manifest `public-routes-v89-390x844-20261217-2233wib.json`.
 - Numeric diff against Run271 was attempted but Browser Run rate-limited the snapshot request; no new parity claim.
 - Full route/asset smoke remains Run271; public baseline remains PARTIAL pending current full route refresh and Admin/Owner authenticated visual comparison.
+
+### Run 279 — Member A/B ownership mapping (2026-12-17T22:39:23+07:00)
+
+- Inspected current main `src/koin-engine.js` lines 517–548 and 285–335; Member Koin queries bind session `user.id`, Admin policy target IDs are confined to Admin handlers.
+- Inspected current main `src/index.js` lines 754–804; profile and notification queries are session-owner scoped.
+- Inspected tests: `koin-engine.test.mjs` round detail A/B tamper test; `notifications-runtime.test.mjs` cross-account notification test; `role-isolation.test.mjs` cross-portal role cookie tests. Active v89 bundle source also contains the ownership predicates.
+- Coverage status: notifications and round detail A/B PASS; account/balance, round list, ledger, aggregate stats and profile A/B test coverage PARTIAL.
+- Evidence: Run 279 evidence file. No production code/data changed.
