@@ -6947,3 +6947,12 @@ A fresh production GET /api/market returned MARKET_DATA_UNAVAILABLE. The Member 
 - Attempted current web retrieval for `/`, `/privacy`, `/terms`, `/admin/login`, and `/owner/login`.
 - The web retrieval tool returned “URL is not accessible” for all five URLs. This is a retrieval limitation, not an HTTP response; no current HTTP status, screenshot, or visual-parity claim is made from this attempt.
 - The last verified HTTP 200/screenshot evidence remains the earlier Run 282 browser baseline. Fresh route status and pixel comparison remain PARTIAL/BELUM DIKETAHUI.
+
+
+
+## Run 283 — Owner bootstrap/login source proof (2026-12-18)
+- Current main `src/index.js:372–415` implements `ensureOwnerControlUser`: it creates or adopts exactly one active Owner and inserts the singleton `owner_guard` binding through a D1 batch; conflicting Owner/guard states return 409.
+- `src/index.js:435–443` requires both `OWNER_USERNAME` and `OWNER_PASSWORD` for Owner login; otherwise it returns `CONTROL_LOGIN_NOT_CONFIGURED` (503).
+- `src/index.js:817–840` permits first-Owner bootstrap only when Owner login credentials are not configured and a valid 256-bit `BINER_BOOTSTRAP_KEY` is present; missing/invalid key returns 503. Bootstrap then batches guard, role, Owner session, audit, and Member-session revocation.
+- Existing `tests/owner-bootstrap-wrangler-d1.integration.test.mjs:214–476, 535–622` covers atomic rollback on audit failure, first bootstrap, recovery, second-attempt rejection, and Owner login/guard binding. `tests/gate0-owner-guard-source.test.mjs` checks session guard and atomic batch structure.
+- Deployed Worker settings lack all three required Owner binding names; production has 0 Owner users and 0 owner_guard rows. This is an environment/provisioning blocker, not a proven source defect. No secrets or Owner user were created during Gate 0.
