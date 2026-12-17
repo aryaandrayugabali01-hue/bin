@@ -1,3 +1,13 @@
+## Run 277 — active Owner bootstrap and Koin Admin session blocker
+
+- Live Worker version 89 source selects `biner_admin_session` for `/api/admin/*`, while Owner control login issues `biner_owner_session`; Koin Admin dispatch is behind the Admin session check. Owner cannot access `/api/admin/koin/*` on the active Worker.
+- The deployed `/api/owner/bootstrap` route itself requires `biner_owner_session`, then checks `BINER_BOOTSTRAP_KEY`. Production has 0 Owner rows and 0 `owner_guard` rows, and the active version binding metadata omits `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY`. First Owner bootstrap is therefore unreachable in the current deployment.
+- Current main has an `isOwnerBootstrap` special case absent from the active Worker. PR #106 adds `requireKoinAdminUser` for Koin Admin routes; it remains open/unmerged. Its exact-head validation CI passed, but the deploy job was skipped.
+- These are production facts; no Owner/session was provisioned or changed. No secret values were read.
+- Full source/CI/D1 evidence: `evidence/run277-live-revalidation-20261217-2025wib.md`.
+
+---
+
 ## Run 11B — isolated legacy A/B test coverage inspected — 2026-12-12T00:36:59.010+07:00
 
 PR #32 branch fix/gate0-owner-bootstrap-session (not merged/deployed) contains these synthetic tests:
