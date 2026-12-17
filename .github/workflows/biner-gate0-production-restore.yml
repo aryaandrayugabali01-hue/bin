@@ -56,7 +56,7 @@ jobs:
           test -s "$RUNNER_TEMP/biner-restored-local.sql"
           echo "Snapshot restore and current-main local migrations completed."
 
-      - name: Verify restored clone integrity, migration and Global policy
+      - name: Verify restored clone integrity and BINER v1.1 schema contract
         shell: bash
         env:
           BINER_RESTORED_D1_SQL: ${{ runner.temp }}/biner-restored-local.sql
