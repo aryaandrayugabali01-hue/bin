@@ -88,3 +88,18 @@ Not changed:
 - Public/auth pages, production Worker/version/traffic, D1 schema/data, balances, ledger, rounds, settlements, users, sessions, and secret values.
 
 Next exact task: `G0-RUN280-RECHECK-PR106-SECURITY-REVIEW-AND-OWNER-BOOTSTRAP-EXACT-HEAD-QA; CONTINUE-INDEPENDENT-GATE0-CHECKS-WHILE-REVIEW-PENDING`.
+
+## Addendum — direct active Worker v89 bundle inspection (2026-12-17T22:28:56+07:00)
+
+Cloudflare GET `/accounts/{account_id}/workers/scripts/biner/content/v2` returned the active deployed script bundle. The `index.js` module is 1,204,895 characters; active script etag is `5b0ad7fa6590e08417c2931038368440f0538f78268ab7cb541d012e50722ca6`.
+
+Direct source facts from the deployed bundle:
+- `currentUser()` checks only session token hash, expiry, and active user status; no `owner_guard` predicate and no exactly-one-Owner check.
+- Route dispatcher maps `/api/admin/*` to `biner_admin_session` and `/api/owner/*` to `biner_owner_session`; no `requireKoinAdminUser` Owner fallback exists. The Koin handler accepts `admin|owner`, so an Owner cookie cannot reach the Admin Koin handler through this dispatcher.
+- `/api/owner/bootstrap` is dispatched through the Owner session before the handler. The handler then checks `BINER_BOOTSTRAP_KEY`, inserts `owner_guard`, updates the user role, and writes audit as separate D1 operations; it is not the current-main Member-first atomic bootstrap. The active binding inventory lacks `BINER_BOOTSTRAP_KEY`, so the bootstrap cannot complete.
+- Active bundle contains no `Sec-Fetch-Site`, `CROSS_ORIGIN_FORBIDDEN`, or `Origin` guard tokens. The current main source does contain a mutation guard at `src/index.js:581–588`; source-level test `tests/gate0-owner-guard-source.test.mjs:11–12` and runtime test `tests/owner-bootstrap-wrangler-d1.integration.test.mjs:384–407` cover cross-origin and same-site sibling-origin rejection. These protections are not in Worker v89.
+- Deployed Koin policy resolver sets `distributionMode: "PROBABILITY"` and `batchSize: null`; the bundle contains no `BATCH_QUOTA`.
+- Deployed payout constants are 85–95%, not the ZIP's 89–95%.
+- Deployed Member quote UI still contains `XAUUSD.vxc`, `BTCUSD.vxc`, `EURUSD.vxc`, `XAGUSD.vxc`, and `ETHUSD.vxc`.
+
+This direct deployed-bundle inspection supersedes any inference based only on deployment dates: production v89 itself lacks the current-main Owner guard, first-bootstrap flow, Origin/Fetch-Metadata mutation guard, Koin Owner fallback, canonical market symbols, BATCH_QUOTA, and 89–95% payout contract. No source was uploaded and no deployment was performed.
