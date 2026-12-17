@@ -2857,3 +2857,13 @@ The current synthetic D1 integration test uses distinct Member identities and ex
 - Production D1 counts: Owner users 0; `owner_guard` rows 0; ACTIVE Admin users 1. Koin account/ledger/round/policy/audit/admin-operation rows remain zero.
 - PR #102 remains open and unmerged at head `7390f5c539a491c852227a475b2b623372671511`; review submissions = 0; review threads = 0. Independent security review remains outstanding.
 - Deployed source bundle references Owner binding names, but the deployed version metadata does not declare them. Owner bootstrap readiness remains NO-GO.
+
+
+## Run 272 — Owner bootstrap and live readiness refresh (2026-12-17T15:36:46+07:00)
+
+- Production D1: Owner users 0, `owner_guard` 0, active Admin 1, active Member users 3, sessions 3. No Owner provisioning or session mutation was performed.
+- Current main `src/index.js` `currentUser()` does not bind Owner sessions to `owner_guard`; the current-main bootstrap path uses separate writes. This is a source-proven production auth blocker.
+- PR #102 candidate adds exact guard-bound Owner session checks, singleton validation, atomic Member-first bootstrap/recovery, CSRF checks, Owner session revocation and required-secret preflight. Exact head `7390f5c539a491c852227a475b2b623372671511`; CI #1484 passed 381 tests with 0 failures and 3 TODO. PR remains OPEN/unmerged; review submissions 0, review threads 0, requested reviewers none. This does not count as independent human security approval.
+- Worker v89 does not expose binding names `OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY`; secret values were not read. Owner identity/control-username custody remains BELUM DIKETAHUI.
+- Production A/B data remains unavailable for Koin paths because Koin accounts/ledger/rounds are empty. Synthetic Koin tests cover round/account/ledger ownership, but separate A/B assertions for notifications, profile and statistics remain BELUM DIKETAHUI.
+- No public/auth source, production Worker, D1 data/schema, balances, ledger, rounds, settlements, users, sessions or secrets changed. Evidence: [Run 272](`evidence/run272-owner-and-production-snapshot-restore-acceptance-20261217-1536wib.md`).
