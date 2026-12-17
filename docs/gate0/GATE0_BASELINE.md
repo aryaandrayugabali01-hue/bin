@@ -2166,3 +2166,11 @@ Library file `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` reopened and ma
 - D1 `biner-db`: existing UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, storage version `production`, 28 applied migrations through 0028. Read-only Time Travel bookmark retrieval succeeded; bookmark value is not copied into this report.
 - No production resources changed. D1 reads were SELECT-only: `rows_written=0`; `changed_db=false`.
 - Detailed evidence: [Run 287](evidence/run287-live-d1-worker-rollback-pr113-slider-public-recheck-20261218-0631wib.md).
+
+
+## Run 287 final audit-branch provenance — 2026-12-18T06:43:19+07:00
+
+- Existing documentation branch `audit/gate0-v11` current head: `73bc48abcb9dcee05cd3be9625b493a5dfb1e603`.
+- Compared with current `main` `5702e7ca2e8552db7540ec57668956df495e8967`, the audit branch is 782 commits ahead / 5 behind.
+- Existing PR #60 remains draft/open and targets older base `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`. No rebase, merge or production deployment was performed.
+- Candidate code PR #113 remains draft/open, head `59e3d77eff5c3512474f37d5a57f4fb6635e1ec4`, current exact-head CI #50183500595 SUCCESS 377/377; deployment SKIPPED.
