@@ -2097,3 +2097,21 @@ Evidence: [public shell](https://github.com/aryaandrayugabali01-hue/bin/blob/mai
 - Attempt metadata is retained in `evidence/public/public-routes-v89-390x844-20261217-2233wib.json`; no screenshot hash or new complete route baseline is claimed.
 - Next action: retry one route at a time after the returned rate-limit window, using a local base64 decoder and store the screenshot plus SHA-256.
 - No public code or production resource changed.
+
+## Run 279 — verified public Home and legal-page captures (2026-12-17T22:37:36+07:00)
+
+Cloudflare Browser Run produced successful navigation probes and complete raw screenshot artifacts for three public routes, all at **390×844 CSS px, DPR 1, JPEG quality 60**:
+
+| Route | HTTP | Page title | Raw JPEG bytes | SHA-256 |
+|---|---:|---|---:|---|
+| `/` | 200 | Biner | BINER | 42,282 | `317c87455504faf802797be4eae4ff46e1c90fadc602975928670ed516f4d9ba` |
+| `/privacy` | 200 | Kebijakan Privasi | BINER | 45,080 | `2fa7f4b0083ca46fec625b45b01991a5494930b30e00a315fdae8bcb3eef42fe` |
+| `/terms` | 200 | Syarat dan Ketentuan | BINER | 43,394 | `7285668886c9fec19a216e23abe2296e06e72763db646d2e5b496a15a63d051f` |
+
+- Complete screenshot bytes are persisted as base64 artifacts in `evidence/public/` with adjacent JSON metadata; the metadata records raw-byte SHA-256, byte/base64 lengths, viewport, navigation status/title, and rendered-HTML hash.
+- Combined manifest: [public-routes-v89-390x844-20261217-2233wib.json](evidence/public/public-routes-v89-390x844-20261217-2233wib.json).
+- Screenshot artifacts: [Home](evidence/public/home-v89-390x844-20261217-2233wib.jpeg.base64), [Privacy](evidence/public/privacy-v89-390x844-20261217-2233wib.jpeg.base64), [Terms](evidence/public/terms-v89-390x844-20261217-2233wib.jpeg.base64).
+- The failed initial decoding/rate-limit attempt above is superseded by these complete artifacts.
+- Numeric pixel-diff/SSIM against the earlier Run 271 screenshot was attempted but Browser Run returned HTTP 429; no new visual-parity claim is made. Run 271's prior Home parity result remains the last completed comparison.
+- Latest full route/asset smoke remains Run 271: 42 URLs, 40×200, expected sitemap 404 and retired invalid-MOU 410; 22/22 static assets 200. Admin/Owner authenticated visual comparison remains open. Overall public baseline remains PARTIAL.
+- No public source or production resource changed.
