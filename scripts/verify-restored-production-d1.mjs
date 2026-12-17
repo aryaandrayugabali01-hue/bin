@@ -30,20 +30,16 @@ try {
   assert.ok(userCount > 0, 'production snapshot must preserve user records');
 
   const globalPolicies = db.prepare("SELECT id,target_winrate_bp,is_enabled FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL ORDER BY version DESC").all();
-  assert.ok(globalPolicies.length > 0, 'Global Winrate must exist after current migrations are applied');
+  const unapprovedDefault = globalPolicies.find(row => row.id === 'global-winrate-default-50-20261215');
+  assert.equal(unapprovedDefault, undefined,
+    'UNSPECIFIED_GLOBAL_POLICY_SEED: the active BINER v1.1 ZIP does not define an initial 50% Global Winrate seed.');
   const activeGlobal = db.prepare(`SELECT COUNT(*) AS count FROM koin_policy_versions
     WHERE scope='GLOBAL' AND target_user_id IS NULL AND is_enabled=1
       AND effective_at<=strftime('%Y-%m-%dT%H:%M:%fZ','now')
       AND (expires_at IS NULL OR expires_at>strftime('%Y-%m-%dT%H:%M:%fZ','now'))`).get();
-  assert.ok(Number(activeGlobal.count) > 0, 'restored local D1 must have an effective enabled Global Winrate policy');
-
-  const seededDefault = globalPolicies.find(row => row.id === 'global-winrate-default-50-20261215');
-  if (seededDefault) {
-    assert.equal(Number(seededDefault.target_winrate_bp), 5000, 'initial Global Winrate seed must be 50.00%');
-    assert.equal(Number(seededDefault.is_enabled), 1, 'initial Global Winrate seed must be enabled');
-    const audit = db.prepare("SELECT COUNT(*) AS count FROM koin_policy_audit WHERE request_id='system-default-global-winrate-50-20261215' AND event_type='POLICY_ENABLED'").get();
-    assert.equal(Number(audit.count), 1, 'default Global Winrate seed must have one immutable audit event');
-  }
+  const globalPolicyState = Number(activeGlobal.count) > 0
+    ? 'CONFIGURED'
+    : (globalPolicies.length > 0 ? 'NO_EFFECTIVE_POLICY' : 'NOT_CONFIGURED');
 
   const roundSchema = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='koin_rounds'").get()?.sql || '';
   for (const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD']) {
@@ -60,7 +56,9 @@ try {
   console.log('RESTORED_LOCAL_INTEGRITY_CHECK: PASS');
   console.log('RESTORED_LOCAL_FOREIGN_KEYS: PASS');
   console.log('CANONICAL_KOIN_SYMBOL_SCHEMA: PASS');
-  console.log('GLOBAL_POLICY_AFTER_MIGRATION: ' + (seededDefault ? 'SEEDED_50_PERCENT' : 'EXISTING_POLICY_PRESERVED'));
+  console.log('GLOBAL_POLICY_STATE: ' + globalPolicyState);
+  console.log('GLOBAL_POLICY_ROWS: ' + globalPolicies.length);
+  console.log('ACTIVE_GLOBAL_POLICY_ROWS: ' + Number(activeGlobal.count));
   console.log('USER_COUNT_PRESENT: ' + userCount);
   console.log('ACTIVE_ADMIN_COUNT: ' + activeAdminCount);
   console.log('KOIN_ACCOUNT_ROWS: ' + koinAccountCount);
