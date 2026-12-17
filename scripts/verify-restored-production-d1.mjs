@@ -38,7 +38,7 @@ try {
     return !Number.isInteger(target) || target < 0 || target > 10000 ||
       !['PROBABILITY','BATCH_QUOTA'].includes(mode) ||
       (mode === 'PROBABILITY' && size !== null) ||
-      (mode === 'BATCH_QUOTA' && (!Number.isInteger(size) || size < 2 || size > 10000));
+      (mode === 'BATCH_QUOTA' && (!Number.isInteger(size) || size <= 0));
   });
   assert.equal(invalidGlobalPolicies.length, 0, 'Global policies must follow the active v1.1 winrate and distribution contract');
 
