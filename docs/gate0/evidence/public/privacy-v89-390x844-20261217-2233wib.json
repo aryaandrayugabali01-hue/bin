@@ -2,7 +2,7 @@
   "route": "https://biner.my.id/privacy",
   "status": 200,
   "title": "Kebijakan Privasi | BINER",
-  "captured_at": "2026-12-17T15:33:26.577Z",
+  "captured_at": "2026-12-17T15:35:54.625Z",
   "viewport": {
     "width": 390,
     "height": 844,
@@ -12,7 +12,7 @@
     "format": "jpeg",
     "quality": 60,
     "byte_length": 45080,
-    "base64_length": 22667,
+    "base64_length": 60108,
     "sha256": "2fa7f4b0083ca46fec625b45b01991a5494930b30e00a315fdae8bcb3eef42fe",
     "path": "docs/gate0/evidence/public/privacy-v89-390x844-20261217-2233wib.jpeg.base64"
   },
