@@ -3692,3 +3692,7 @@ Updated PR #107 head e12080db57332a2addb9b8aaf10b0e0dc916f777 passed CI run 5010
 ## Run 280H — PR #107 policy regression CI
 
 PR #107 head 19df04e6824efc46d862a2dd3fc61317fd145923 passed CI run 50104316052 (#1587): 364/364 tests, 0 failures. Full local D1 migrations, source packing, npm run check and npm test completed. Deploy existing BINER Worker was SKIPPED. New SQLite D1 integration assertions verify Per User precedence (A=75%, B=Global100%), Global pause blocks A while override active, and disabling override returns A/B to Global0%. PR remains draft/open, unmerged.
+
+## Run 281 — exact-head CI, public captures and restore boundary (2026-12-18T00:34:15+07:00)
+
+Main CI #1542 on `52880de` ran `npm run check && npm test`: 358/358 PASS; full local migrations PASS; deploy SKIPPED. PR #107 exact-head CI #1587: 364/364 PASS. PR #106 updated head `a3dc270` CI #1592 remains IN_PROGRESS and Codex review is RUNNING. Current v89 home screenshots are stored with SHA-256 in PUBLIC_BASELINE. Restore workflow is manual-only; verifier asserts migration 0030 and a Global policy/50% seed, which conflicts with the active ZIP's unspecified initial Global value. No restore or rollback rehearsal ran. Evidence: [Run 281](evidence/run281-live-package-worker-d1-owner-session-public-qa-20261218-0034wib.md).
