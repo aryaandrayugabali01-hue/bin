@@ -1380,6 +1380,6 @@ Current-main migration `0029_seed_global_winrate_50.sql` inserts a fixed Global 
 - The ZIP's data contract leaves numeric stake min/max BELUM DIKETAHUI; current main's 100–100,000 Koin bounds are implementation values, not an approved ZIP requirement.
 - PR #113 removes the unsupported 50% default seed and changes the UI to “Belum dikonfigurasi” until explicit Admin selection. This candidate is draft/open/unmerged.
 - Run 287 found a first-Global slider bug in PR #113: input handling cleared the unconfigured flag before the pointerup check, preventing the first policy submission. Source fix `f82a051f12de0e65e3695af7357b9c2dcb951b28` removes the premature reset and pointer-only path; a regression test was added in `tests/admin-winrate-slider.test.mjs` and corrected at head `59e3d77eff5c3512474f37d5a57f4fb6635e1ec4`. The existing delegated range change handler submits for pointer and keyboard commits.
-- Prior PR #113 head `9c830e5` passed CI #1686 with 376/376 tests. Current exact-head CI #50183500595 is still IN_PROGRESS; no pass is claimed for the new regression.
+- Prior PR #113 head `9c830e5` passed CI #1686 with 376/376 tests. Current exact-head CI #50183500595 completed SUCCESS with 377/377 tests; the new initial-Global slider regression test passed; deployment was SKIPPED.
 - Gate 0 remains NO-GO. No production policy, outcome, round or ledger implementation was changed.
 - Detailed evidence: [Run 287](evidence/run287-live-d1-worker-rollback-pr113-slider-public-recheck-20261218-0631wib.md).
