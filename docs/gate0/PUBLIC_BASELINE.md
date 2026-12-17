@@ -2036,12 +2036,12 @@ Evidence: `evidence/run252-public-route-asset-restore-acceptance-20261217-0227wi
 - Public baseline remains PARTIAL. No public/auth route or source changed. Evidence: [Run 258](evidence/run258-public-baseline-recheck-20261217-044204wib.md).
 
 
-## Run 265 - fresh v89 public route, asset and screenshot baseline (2026-12-17T08:36:14+07:00)
+## Run 265 - fresh v89 public route, asset and screenshot baseline (2026-12-17T08:36:57+07:00)
 
 - Active Worker: `biner` v89, version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic.
 - Fresh Browser Rendering Playwright GET-only smoke: 42 URLs, **40 HTTP 200, one expected 404 (`/sitemap.xml`), one expected 410 (deliberately invalid retired MOU UUID)**. All 22 static assets returned HTTP 200. No unexpected 4xx/5xx.
 - Browser engine user agent: HeadlessChrome 159.0.0.0. Exact path/status/content-type rows: `evidence/public/run265-public-route-asset-smoke-20261217-0835wib.json`.
-- Fresh root screenshot: 390x844 CSS px, DPR 1, JPEG quality 60, 42,304 bytes; raw SHA-256 `dd630d8a9399f4cd00af3c679586e8e41f54674dc6b470d049297ce13aecc2cc`; HTTP 200; captured 2026-12-17T08:36:14.566+07:00. Artifact: `evidence/public/run265-home-v89-390x844-20261217.jpeg.base64`; metadata: matching `.json`.
+- Fresh root screenshot: 390x844 CSS px, DPR 1, JPEG quality 60, 42,304 bytes; raw SHA-256 `dd630d8a9399f4cd00af3c679586e8e41f54674dc6b470d049297ce13aecc2cc`; HTTP 200; captured 2026-12-17T08:36:57.223+07:00. Artifact: `evidence/public/run265-home-v89-390x844-20261217.jpeg.base64`; metadata: matching `.json`.
 - Source/deployment provenance: Worker v89 source map matches all 9 source modules at main-history commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`; current main is later and has changed `src/ui.js` and `src/koin-engine.js`. Full hash evidence: `evidence/run265-public-baseline-and-worker-source-provenance-20261217-0837wib.md`.
 - Visual comparison: fresh same-viewport screenshot is persisted; numeric pixel-diff/SSIM against the prior 390x844 screenshot was not run. Admin/Owner visual comparison remains open. Overall public baseline remains PARTIAL, not GO.
 - No public/auth source, route, shared component, Worker or production data changed.
