@@ -2916,3 +2916,10 @@ Live GET /api/health returned HTTP 200 and reports mode KOIN_PREVIEW, koinEngine
 - PR #108 merged as main commit `69e2904ed47f6e099a99347b8107933b841f1de2`.
 - New tests prove that a foreign `user_id` query cannot redirect Member Koin account/statistics, round-list, or ledger reads, and that foreign `user_id` in profile PATCH cannot redirect the user update or audit actor away from the session account.
 - Exact-head CI #1646: 366/366 PASS; deploy skipped. These are isolated test/source checks, not proof that the active production Worker v89 includes all current-main code.
+
+
+## Run 287 — market endpoint ownership trace — 2026-12-18T06:41:33+07:00
+
+- Current main `src/index.js:129-130,635-642` exposes public `GET /api/market` through `getLiveMarketSnapshot()`, returning `tradingMode: SANDBOX` and a fallback `marketAvailable:false` response on provider failure.
+- Current Member Home/Arena code (`src/ui.js:5034-5090`) does not call this endpoint; it renders static market placeholders. The endpoint therefore does not satisfy the Member Market Reference feed contract.
+- The market endpoint remains separate from Koin outcome calculation; Koin outcomes are resolved from server-side policy snapshots.
