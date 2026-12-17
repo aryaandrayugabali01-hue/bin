@@ -15,7 +15,7 @@ The only supported outcome distribution is **PROBABILITY**:
 - Global pause blocks new rounds across all Members, including Members with a Per User override.
 - No Admin control, API field, policy row or round row may enable `BATCH_QUOTA`.
 - No batch/quota allocator or batch-position assignment is part of the active runtime.
-- The legacy `koin_policy_batches` table is retained only to preserve migration/history compatibility. Its existence is not evidence of a supported batch mode.
+- The active D1 schema contains no batch table or batch fields. Migration 0031 removes `koin_policy_batches`, `batch_size`, `batch_id` and `batch_position`; historical migrations 0023–0030 remain immutable migration history.
 
 ## 2. Winrate controls
 
@@ -43,7 +43,7 @@ The same multiplier range applies to UP and DOWN. On KALAH, total return is zero
 
 - Unit, D1 integration and CI tests must assert PROBABILITY-only behavior and rejection of distribution/mode/batch policy fields.
 - Every active round snapshot must record `distribution_mode='PROBABILITY'`, with no `batch_id` or `batch_position`.
-- Retained batch schema is compatibility-only and must not be called by active round creation or settlement.
+- Migration 0031 rebuilds the policy and round tables without batch allocator schema. It preserves policy values, round outcomes, payout fields, timestamps, ledgers, and policy snapshot JSON; previously settled outcomes are not recalculated.
 - Previously applied migrations must not be edited. Any required schema change must be a new migration with a tested rollback/recovery plan.
 - This amendment updates the current product contract and operational docs. The historical reference ZIP remains an immutable artifact; this dated amendment supersedes its BATCH_QUOTA and older payout-range wording for current BINER v1.1 execution.
 
