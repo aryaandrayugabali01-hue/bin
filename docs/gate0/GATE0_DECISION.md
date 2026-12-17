@@ -7085,3 +7085,8 @@ Cloudflare Browser Rendering now confirms HTTP 200 for all five primary routes (
 ## Run 287 final public route matrix — 2026-12-18T06:41:33+07:00
 
 All 10 public/auth route aliases now return HTTP 200 at 390×844 (five canonical plus five aliases). Existing Run 282/285 screenshots remain available; no new screenshot was generated. The public HTTP/smoke portion is PASS, but visual acceptance remains PARTIAL because full desktop captures and numeric same-viewport pixel-diff are incomplete. No public/auth code changed.
+
+
+## Run 287 Time Travel retention lookup — 2026-12-18T06:44:21+07:00
+
+The current Time Travel bookmark is available, but timestamp-specific bookmark queries returned Cloudflare API 500 / error 7500, so the account retention window remains BELUM DIKETAHUI. Restore remains untested and destructive in-place; this does not change the NO-GO decision. Official references: [Time Travel CLI](https://developers.cloudflare.com/workers/wrangler/commands/d1/) and [restore API](https://developers.cloudflare.com/api/d1/time-travel/methods/restore/).
