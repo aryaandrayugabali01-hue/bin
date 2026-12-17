@@ -1,3 +1,13 @@
+## Run 282 — current identity refresh
+
+- Main HEAD: `f607eaa68c7bcf7e2b266293aecc54da3ea5e10f`; audit branch prior HEAD: `dd539f47f6bc602ede2a0b850c015f6040aa7b53`.
+- Worker `biner`: version 89 (`dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`), deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic; deployed 2026-12-15T04:30:16.168586Z.
+- Domain `biner.my.id`; D1 binding `DB` → `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Owner secret names `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY` absent from active Worker bindings; no values read. Worker source-to-main commit mapping remains BELUM DIKETAHUI.
+- Exact ZIP SHA and 64/64 manifest hashes PASS; details: `evidence/run282-live-package-worker-d1-pr-restore-20261218-0123wib.md`.
+
+---
+
 ## Run 277 — live baseline identity refresh
 
 - Timestamp: 2026-12-17T20:25:54+07:00 (Asia/Jakarta). Exact active ZIP reopened; SHA-256 MATCH; ZIP CRC PASS; MANIFEST 64/64 hashes and sizes PASS.
