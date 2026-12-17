@@ -2802,3 +2802,12 @@ PR #105 (`fix: remove retired batch quota schema from BINER v1.1`) was confirmed
 1. Reconcile the manual restore verifier and migration assumptions with the active 11 December ZIP (no unapproved 50% Global seed; retain required BATCH_QUOTA and 0.89–0.95 payout contract in the future QA plan).
 2. Rebase/review PR #107 against current main `f607eaa`, retain its A/B isolation tests, and verify exact-head CI before merging.
 3. Recheck Worker v89 traffic, production D1 SELECT-only baseline, public route status and rollback evidence. Gate 0 remains NO-GO until every critical matrix item is evidenced.
+
+
+## Run 283 — 2026-12-18T02:20:25+07:00
+- Reopened exact authoritative ZIP; SHA, CRC, manifest 64/64 and 26 artboards verified.
+- Merged PR #108 test-only A/B isolation coverage to main commit `69e2904`; exact-head CI #1646 passed 366/366, deployment skipped.
+- Created PR #111 for restore-verifier conformance. It removes the requirement for an unspecified initial Global policy, reports NOT_CONFIGURED, and rejects the unapproved 50% migration seed. Local syntax and isolated tests passed (6/6); CI #1658 pending.
+- Rechecked active Worker v89 and production D1. Missing Owner binding names; D1 remains at 0028 with 18 legacy wallets and no Owner/owner_guard/Koin operational rows. Live triggers reject BATCH_QUOTA and retain 85–95% payout; symbols remain legacy .vxc.
+- D1 queries SELECT-only; rows_written=0; changed_db=false. No production changes.
+- Next: verify CI #1656/#1658, then review/merge PR #111 only if exact-head checks pass; continue public baseline and rollback evidence. Gate 0 remains NO-GO.
