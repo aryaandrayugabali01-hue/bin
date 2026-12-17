@@ -1,3 +1,21 @@
+## Run 282 — trigger-backed balance, reservation and settlement mapping
+
+The active Worker v89 source map and production `sqlite_master` schema/trigger catalog establish the following implementation design (production Koin tables currently contain zero rows, so live transaction behavior is not exercised):
+
+- **Balance source:** `koin_accounts.available_cents` and `reserved_cents` are materialized integer-cent balances. `koin_ledger` is the immutable event/audit stream with deltas and after-balances; it is not the current balance aggregation source.
+- **Provisioning:** `POST /api/admin/koin/accounts/:userId/provision` inserts `koin_admin_operations`. `koin_admin_operation_apply` creates the account and a `PROVISION` ledger event. `UNIQUE(actor_user_id,idempotency_key)` prevents duplicate admin provisioning requests.
+- **Round reservation:** `POST /api/koin/rounds` requires `Idempotency-Key`; `UNIQUE(user_id,idempotency_key)` returns the existing round for an identical retry and rejects a different payload. The insert fires `koin_round_validate_reservation` then `koin_round_reserve_stake` in the same D1 statement: available decreases, reserved increases, and `ROUND_RESERVED` ledger event is written.
+- **Settlement:** `settleDueRounds` conditionally updates due `RUNNING` rounds to `SETTLED`. `koin_round_validate_settlement` checks the planned outcome, due time, reserved stake and policy snapshot; `koin_round_apply_settlement` releases the reserved stake, credits `total_payout_cents` only for MENANG, credits zero for KALAH, and writes `ROUND_SETTLED_WIN/LOSS`. The conditional state transition and unique ledger idempotency key prevent double settlement.
+- **Policy snapshot:** `policy_snapshot_json` is stored on round creation and `koin_policy_snapshot_immutable` prevents later modification. `planned_outcome` is chosen server-side from the resolved policy at round creation; terminal outcome values are MENANG/KALAH, with round status RUNNING/SETTLED.
+- **Retry/recovery:** `settleDueRounds` is called by Member GET account/rounds/ledger handlers and by the Worker scheduled handler. The active Member UI does not call those Koin GET endpoints, and the exact deployed cron schedule is BELUM DIKETAHUI from current script settings; refresh/reconnect settlement through the Member UI is therefore not demonstrated.
+- **Atomicity:** account/ledger side effects are D1 triggers on the same insert/update statement; source-level design is atomic. Local SQLite D1 integration CI passes, but production has no account/round/ledger rows to exercise it.
+- **Current constraints needing review:** reservation trigger enforces 100.00–100,000.00 Koin; active ZIP does not state an explicit stake range in the reviewed active files, so accepted min/max is BELUM DIKETAHUI. Batch tables currently constrain batch_size 2–10,000; active ZIP does not define that range, so this is also BELUM DIKETAHUI.
+- **Production data:** Owner=0, owner_guard=0, Koin accounts/ledger/rounds/policies/batches/audit/admin operations=0; legacy wallets=18. No SELECT changed data (`rows_written=0`, `changed_db=false`).
+
+The design is present, but the current Worker/schema are not v1.1-conformant: BATCH_QUOTA is blocked by triggers and the payout range remains 85–95% / 1.85x–1.95x instead of 89–95% / 1.89x–1.95x.
+
+---
+
 ## Run 282 — live production D1 schema and row-count refresh
 
 - Applied migrations: 28, latest `0028_winrate_multiplier_contract.sql` (2026-12-15 04:30:11). Current D1 has 24 application tables plus internal `_cf_KV`; Koin tables are present.
