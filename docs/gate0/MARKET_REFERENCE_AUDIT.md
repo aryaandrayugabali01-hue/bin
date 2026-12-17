@@ -854,3 +854,14 @@ This is an additional blocker: Koin Arena itself does not call this endpoint and
 ## Run 284 Member feed recheck — 2026-12-18 03:33 WIB
 - Current Member Home and Arena still render placeholder quotes/chart; the authenticated Member refresh path does not call `/api/market`. Public/legacy market code is not evidence of a Member market feed.
 - Market Reference remains separate from outcome, but provider freshness/stale behavior for the four required Member symbols is not verified through a live Member request. Full source references: [Run 284 evidence](evidence/run284-live-worker-v89-d1-outcome-ui-ci-and-owner-preflight-20261218-0333wib.md).
+
+
+## Run 287 — Member Market Reference source trace — 2026-12-18T06:38:57+07:00
+
+- `src/ui.js:5034-5050` renders BTC/USDT, ETH/USDT, XAU/USD and EUR/USD as static placeholders (`—`, “Feed visual belum tersedia”).
+- `src/ui.js:5053-5090` renders the same symbols and a static chart placeholder; no Member market fetch/cache/refresh path exists. Loading, fresh, stale, disconnected, rate-limit and provider-error states are not implemented in the Member area.
+- Separate `GET /api/market` uses `getLiveMarketSnapshot` (`src/index.js:129-130,635-642`). General provider order is Kraken → Binance → CoinGecko; ticker cache TTL 5s, max stale 60s, request timeout 5s. Detailed chart snapshots use Binance → Kraken, cache 5s, stale fallback 60s, timeout 7s. `updatedAt` is fetch time, not provider-origin time.
+- That separate general feed covers PAXG/BTC/ETH/BNB/SOL/XRP plus USDT; GOLD is a PAXG proxy, not spot XAU/USD, and EUR/USD is absent. The public shell fetches it only when no authenticated user exists; Member home/Arena do not consume it.
+- Koin outcome code remains policy/snapshot driven and does not read market prices. The “visual reference only” invariant is preserved, but the Member feed is disconnected.
+- Decision: **NO-GO / BELUM DIINTEGRASIKAN** until the four required symbols have verified mapping, freshness, loading/missing/stale/disconnect/error states and tests after Gate 0.
+- Detailed evidence: [Run 287 market reference audit](evidence/run287-member-market-reference-source-audit-20261218-0638wib.md).
