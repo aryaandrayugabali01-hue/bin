@@ -112,6 +112,8 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
       }
       database.exec(await readFile(new URL('../migrations/'+name,import.meta.url),'utf8'));
       if(name==='0029_global_winrate_requires_explicit_admin_configuration.sql') {
+        const policiesAfterMigration=database.prepare("SELECT COUNT(*) AS count FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL").get();
+        assert.equal(Number(policiesAfterMigration.count),0,'migration 0029 must not create a Global policy even with an active Admin');
         // QA fixture: an Admin explicitly creates the initial Global policy.
         // Migration 0029 itself remains a no-op under the active ZIP.
         const explicitGlobal=await api(env,admin,'/api/admin/koin/policies/global','POST',{
