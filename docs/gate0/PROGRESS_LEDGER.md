@@ -5422,3 +5422,11 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Blocker: production remains on v89; Owner bindings absent; PR #106 unmerged; policy and payout mismatch; public baseline retrieval unavailable.
 - Evidence: `docs/gate0/evidence/run279-owner-koin-auth-policy-contract-20261217-2225wib.md`.
 - Next task remains `G0-RUN280-RECHECK-PR106-SECURITY-REVIEW-AND-OWNER-BOOTSTRAP-EXACT-HEAD-QA; CONTINUE-INDEPENDENT-GATE0-CHECKS-WHILE-REVIEW-PENDING`.
+
+### Run 279 — CI and review completion checkpoint (2026-12-17T22:30:02+07:00)
+
+- Main CI run 50046923240 logs inspected: local full D1 migrations, npm run check, Owner guard/bootstrap integration tests, 358/358 tests pass.
+- PR #106 exact-head CI 50054849405 logs inspected: local full D1 migrations, npm run check, 358/358 tests pass, deployment skipped.
+- Codex code-review summary completed with no findings for exact PR head f58488b; formal reviews remain 0; separate security_review field remains null. PR #106 still open/unmerged.
+- Direct active Worker v89 bundle source inspection is recorded in the Run 279 evidence file; production source still lacks current-main fixes.
+- No production deployment or data mutation.
