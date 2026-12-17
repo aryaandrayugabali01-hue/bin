@@ -1741,3 +1741,12 @@ A fresh SELECT from production `sqlite_master` confirms `koin_rounds.symbol` is 
 - Production settlement trigger allows `win_profit_percent` 85–95 and total multiplier 18,500–19,500 bp; active contract requires 89–95% and 18,900–19,500 bp. No corrective migration exists on current main (latest is 0030).
 - Production counts: Owner/guard 0/0; Admin 1; Members 3; legacy wallets 18; Koin accounts/ledger/rounds/policies/batches/audit all 0. D1 SELECT metadata rows_written=0, changed_db=false.
 - Local synthetic SQLite reproduction confirmed canonical symbol rejection on the production 0028 CHECK, GLOBAL/round BATCH_QUOTA rejection by production trigger predicates, and acceptance of payout values 85/88 by the current lower bound. No production DDL/DML/migration executed.
+
+
+## Run 264 — production D1 schema/count revalidation (2026-12-17T07:27:03+07:00)
+
+- Cloudflare metadata confirms `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, production version, 438,272 bytes, metadata `num_tables=24`; SQLite catalog counts 25 non-`sqlite_%` tables including internal `_cf_KV`.
+- Applied migration head remains `0028_winrate_multiplier_contract.sql`; 0029 and 0030 are unapplied. Latest timestamp: `2026-12-15 04:30:11`.
+- Aggregate counts: active Owner 0, owner_guard 0, legacy wallets 18, Koin accounts/ledger/rounds 0, policy versions/batches/audit 0; global control singleton `is_paused=0`.
+- Live `users` schema uses `status='ACTIVE'`, not `is_active`; corrected Owner aggregate query returned 0. No PII selected.
+- Every production query was SELECT-only; `rows_written=0`; `changed_db=false`. No schema/data mutation occurred. Evidence: [Run 264](evidence/run264-pr102-ci-and-d1-contract-recheck-20261217-0727wib.md).
