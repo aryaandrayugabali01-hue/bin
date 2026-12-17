@@ -1,3 +1,13 @@
+## Run 277B — CI log verification
+
+- Decoded validate job `154310310450` from workflow run `50054849405`.
+- Command `npm run check && npm test`: PASS; 358/358 tests, 0 failures.
+- Isolated local D1 applied 30 migrations; restore checks were local-only. Production deploy job SKIPPED.
+- CI currently tests 15-Dec assumptions (Global 50%, 1.85x–1.95x multiplier, migration 0030); it does not close the active ZIP's BATCH_QUOTA / 89–95% payout mismatch.
+- Evidence file: `docs/gate0/evidence/run277-live-revalidation-20261217-2025wib.md`.
+
+---
+
 ## Run 277 commit closure
 
 - Evidence file commit: `ea9d48722e5c29f9fbbd275b7ca7a5bf693e7a53`.
