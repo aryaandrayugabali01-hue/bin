@@ -78,3 +78,16 @@ Next exact task: verify exact-head CI #50183500595; then continue v88 source-to-
 - A local in-memory SQLite reproduction using the migration 0028 settlement trigger blocked the v88-style update with `KOIN_ROUND_SNAPSHOT_IMMUTABLE`; the v89-style update passed. This is a synthetic trigger test. Cloudflare's version metadata still does not identify the exact v88 source commit, so v88 rollback remains **NOT CERTIFIED / BELUM DIKETAHUI**.
 - Cloudflare Browser Rendering successfully fetched `https://biner.my.id/` at 390×844: HTTP 200, title `Biner | BINER`, HTML SHA-256 `14ee9665b46472cb470835f570d5863f74412841907fbe93518fccfc7f47c478`. The subsequent `/privacy` request returned API 429 rate limit; it is not an origin HTTP status. Other routes were not re-requested after the rate limit.
 - Detailed synthetic reproduction: [Run 287 v88 rollback test](run287-worker-v88-rollback-compatibility-repro-20261218-0636wib.md).
+
+
+## 9. Final primary public route capture — 2026-12-18T06:39:40+07:00
+
+Cloudflare Browser Rendering (mobile/touch, 390×844, deviceScaleFactor 1) returned HTTP 200 for all five primary routes:
+
+- `/`: title `Biner | BINER`, HTML 581,543 bytes, SHA-256 `14ee9665b46472cb470835f570d5863f74412841907fbe93518fccfc7f47c478`.
+- `/privacy`: title `Kebijakan Privasi | BINER`, HTML 19,370 bytes, SHA-256 `3698d926030fc39c5709abd00e64615f28490b1be76b1e42ff93966bf06272d4`.
+- `/terms`: title `Syarat dan Ketentuan | BINER`, HTML 19,796 bytes, SHA-256 `65f3ec78cbf3e960b1b5b732c09645f902d5f50b104615753ba2d894ed00655b`.
+- `/admin/login`: title `Admin Login | Biner`, HTML 572,543 bytes, SHA-256 `d09cdbf51bf5f098fe681f42823f8f4883c1b9add49a37263e2610c54fe51e67`.
+- `/owner/login`: title `Owner Login | Biner`, HTML 572,539 bytes, SHA-256 `52e113e08bb5a067bffa9b5f9527e983a2738fd38dc736d03b5dd5277cad072a`.
+
+The first privacy request was rate-limited by Browser Rendering; the retry after cooldown succeeded with HTTP 200. Existing Run 282/285 screenshots remain the latest saved same-viewport captures for unchanged Worker v89. No new screenshot files were created in this run; HTML hashes are not screenshot hashes. Alias routes remain at last verified Run 282 HTTP 200; full desktop capture/pixel-diff remains incomplete.
