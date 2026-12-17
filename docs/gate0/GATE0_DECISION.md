@@ -7011,3 +7011,7 @@ A fresh production GET /api/market returned MARKET_DATA_UNAVAILABLE. The Member 
 - Public/auth shell: five primary routes re-probed through Cloudflare Browser Rendering at 390×844; all five returned HTTP 200. The five aliases/protected entry routes remain HTTP 200 from Run 282. The public route HTTP baseline is now 10/10, but visual acceptance remains PARTIAL because full desktop route capture and numeric pixel-diff are not complete.
 - Audit PR #60 head `66b5bdb12ac4a020cccce634ce959f74b5ea8a70`: CI #1676 SUCCESS; production deployment SKIPPED.
 - Overall decision remains **NO-GO** because Owner custody, Koin ledger/account provisioning safety, BATCH_QUOTA/payout conformance, restore rehearsal and rollback rehearsal remain critical.
+
+
+## Run 286 decision — 2026-12-18T05:29:04.429+07:00
+**GATE0_DECISION: NO-GO.** The migration 0029 conflict is now isolated in draft PR #113 with an executable no-op candidate and regression tests; exact-head CI #1679 is queued. Live production D1 remains at 0028 with no Koin accounts/ledger/rounds/Global policy, Owner and owner_guard absent, and live triggers still reject BATCH_QUOTA and enforce 85–95% win-profit. Worker v89 serves 100% traffic; v88 exists but rollback compatibility is not proven. Owner secret names are absent. Restore workflow remains manual-only and was not dispatched; no production restore or Worker rollback was performed. Public visual comparison and remaining market/navigation acceptance remain incomplete. Production D1 rows_written=0 and changed_db=false.
