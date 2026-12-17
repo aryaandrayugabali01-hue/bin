@@ -1120,3 +1120,13 @@ The Actions #1413 validate log confirms the test suite's three explicit TODOs co
 - Migration 0029 (not yet applied to production) seeds Global 50.00% only when no Global policy exists; production policy versions and audit are currently zero.
 - PR #103 closes the GLOBAL pause race at round insertion but does not implement BATCH_QUOTA or fix the 85–88% payout range.
 - Exact D1 trigger and local synthetic SQLite evidence: [Run 263 evidence](evidence/run263-owner-bootstrap-stale-cookie-review-20261217-063025wib.md). No production writes.
+
+
+## Run 264 — active ZIP / source / migration trigger reconciliation (2026-12-17T07:27:03+07:00)
+
+- Active README line 172 and final decision document lines 67–68 require PROBABILITY and BATCH_QUOTA, isolated Global/Per User batches, randomized server order and remainder audit.
+- Current main `src/koin-engine.js:187` still chooses payout profit 85–95; lines 248 and 270 hardcode PROBABILITY. Active ZIP requires 89–95% profit and 1.89x–1.95x total.
+- Migration 0030 table CHECK at line 23 includes BATCH_QUOTA, but its recreated `koin_round_probability_only` trigger at lines 100–104 still rejects non-PROBABILITY mode and batch identifiers. The policy trigger from 0028 still rejects batch policy configuration. Applying 0030 alone would not enable BATCH_QUOTA.
+- Active ZIP contains no 50.00% initial Global target. Migration 0029 seeds 50% with a 15 December reason; this later default is not established by the 11 December active package. Initial target is BELUM DIKETAHUI; do not treat 0029 as approved default.
+- Stake bounds nuance: source/trigger currently accept 100–100,000; active WBS lists presets 250/500/1,000/2,500 and does not define hard min/max. This is unresolved, not a proven conflict.
+- Exact-head PR #102 CI #1484 passed 381/384 with 3 TODO; PR remains unmerged and unreviewed. Overall Gate 0 remains NO-GO. Evidence: [Run 264](evidence/run264-pr102-ci-and-d1-contract-recheck-20261217-0727wib.md).
