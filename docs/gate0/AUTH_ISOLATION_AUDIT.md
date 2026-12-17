@@ -3001,3 +3001,8 @@ No user, session, role, Owner guard, or secret was changed. Full source and evid
 ## Run 280C — Koin A/B service-level tests
 
 PR #107 adds six synthetic tests for Member A and Member B covering /api/koin/account (including aggregate round statistics), /api/koin/rounds list, and /api/koin/ledger. Each request supplies the other Member's user_id query parameter; all ownership SQL binds remain tied to the authenticated user object. Exact-head CI run 50102286347 (#1578) passed 364/364 tests, including npm run check and full local migration application. The deploy job was skipped. These are service-level tests with a synthetic D1 mock; full Worker + local D1 integration and Koin Admin Per User target isolation remain open. PR #107 is draft/open and not merged.
+
+
+## Run 280E — Koin A/B read isolation acceptance tests
+
+PR #107 now includes in-memory SQLite D1 integration assertions for Member A/B GET /api/koin/account (balance and aggregate statistics), GET /api/koin/rounds, and GET /api/koin/ledger. Each call includes a foreign user_id query parameter; returned records and aggregate counts remain scoped to the authenticated Member object. It also retains six synthetic D1 mock tests asserting all user_id binds are session-owned. Exact-head CI #1583 passed 364/364 tests and deploy was skipped. This is strong service/SQLite coverage, but the full Worker HTTP cookie/session path for Koin and Admin Winrate target-user authorization still need dedicated integration tests. PR #107 remains draft/open and unmerged.
