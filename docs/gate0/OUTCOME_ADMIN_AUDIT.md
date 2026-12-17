@@ -1210,3 +1210,13 @@ Critical mismatches with the active ZIP:
 - Production migration 0028 trigger definitions reject BATCH_QUOTA and permit payout factor 85–95. Migration 0030 still hard-codes 100.00–100,000.00 Koin stake bounds; it is not applied in production.
 - `tests/koin-engine.test.mjs` lines 275–281 assert that BATCH_QUOTA is retired, which conflicts with the active ZIP. Diagnostic PR #104 remains draft; CI #1510 passed 348/348 but does not close the product contract mismatch.
 - Outcome/Admin remains NO-GO. No round, ledger, balance, or policy mutation was performed.
+
+
+## Run 274 — active source/schema contract recheck (2026-12-17T17:31:21+07:00)
+
+- Current main `src/koin-engine.js:136-138` always resolves `distributionMode: 'PROBABILITY'`; lines 338-354 reject mode/batchSize fields and set Global policy mode to PROBABILITY with null batch size.
+- Applied production migration 0028 has `koin_policy_config_only_winrate` and `koin_round_probability_only` triggers that reject BATCH_QUOTA policy and round inserts. The existing batch table/schema fields do not make the mode reachable.
+- Production schema read confirms `payout_factor_bp` and `win_profit_percent` allow 85–95, with total multiplier 18500–19500 bp. Active package requires a profit factor 89–95 and total multiplier 1.89x–1.95x. Current tests and migrations still accept 85–88.
+- Production migration ledger remains at 0028. Koin accounts, rounds, ledger, policies, batches and policy audit are all empty; no live outcome/settlement behavior can be empirically exercised.
+- No functional outcome/ledger/schema code was changed. Outcome/Admin Gate 0 remains NO-GO.
+- Evidence: [Run 274](evidence/run274-owner-bootstrap-pr102-deployment-binding-recheck-20261217-1730wib.md).
