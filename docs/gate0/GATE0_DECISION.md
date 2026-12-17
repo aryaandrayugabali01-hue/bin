@@ -6819,3 +6819,8 @@ PR #107 head 19df04e6824efc46d862a2dd3fc61317fd145923 passed CI #1587 (run 50104
 ## Run 281 — Gate 0 decision refresh (2026-12-18T00:34:15+07:00)
 
 **GATE0_DECISION: NO-GO**. Package SHA and manifest are verified. Main CI passes, but production Worker v89 predates current main; Owner secrets and Owner identity/guard are absent; Koin accounts and active Global policy are absent; production triggers reject BATCH_QUOTA and enforce 85–95% payout instead of the active ZIP's 89–95%; legacy symbols remain; migration 0029 introduces an unspecified 50% default; public route status/visual comparison is partial; local restore and Worker rollback rehearsal remain unverified. No production write, migration, user/session/balance/ledger/round/settlement mutation or deployment occurred. Evidence: [Run 281](evidence/run281-live-package-worker-d1-owner-session-public-qa-20261218-0034wib.md).
+
+
+### Run 281 CI follow-through (2026-12-18T00:34:15+07:00)
+
+PR #106 exact head `a3dc270084ce52fecb2f84b3c5e5637b558c3d2d` completed Actions run #1592 successfully. Full local migration application, source packing, `npm run check`, and `npm test` passed: 358/358, 0 failures; Worker deploy job SKIPPED. Codex code review completed with no major findings. Formal GitHub review submissions remain 0 and the separate security-review metadata remains null; PR is open/unmerged. The new Member-token-in-Admin-cookie regression assertion is included in this passing exact-head test run. Evidence: [Run 281](evidence/run281-live-package-worker-d1-owner-session-public-qa-20261218-0034wib.md).
