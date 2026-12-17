@@ -1256,3 +1256,12 @@ Member API integration exists, but the Admin outcome implementation is not compl
 - Migration 0029 seeds Global 50.00%, but the active ZIP does not specify an initial Global value; migration 0029 is not applied in production.
 - Source currently sets 100.00–100,000.00 Koin stake bounds; no corresponding min/max is stated in the active ZIP. Record the product bounds as BELUM DIKETAHUI rather than treating source values as approved.
 - Production Koin policy/round/batch/ledger tables remain empty; no production lifecycle acceptance can be inferred from schema presence. [Run 278 evidence](evidence/run278-owner-bootstrap-policy-conformance-20261217-2123wib.md)
+
+## Run 279 — active ZIP contract recheck (2026-12-17T22:25:51+07:00)
+
+- Active README lines 119, 133, 151, 172–176 require payout factor 0.89–0.95 in 0.01 steps and both PROBABILITY and BATCH_QUOTA with isolated GLOBAL/PER_USER batches.
+- Main engine blob `a7f05d48dc95c113fa9651cf179af580cceb95d2` still forces PROBABILITY and profit 85–95%; policy writer rejects distributionMode/mode/batchSize.
+- Main tests blob `c960690b375eb61b1928d817b29ac9bee36fa165` explicitly retires BATCH_QUOTA and asserts 85–95%. Passing CI therefore does not prove active-ZIP conformance.
+- Production triggers from migration 0028 reject BATCH_QUOTA and permit 85–88%; production is still at migration 0028.
+- No outcome/round/ledger/schema code was changed. Outcome/Admin remains NO-GO.
+- Evidence: [Run 279](evidence/run279-owner-koin-auth-policy-contract-20261217-2225wib.md).
