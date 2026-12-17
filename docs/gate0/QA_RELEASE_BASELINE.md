@@ -1,3 +1,10 @@
+## Run 282 — exact-head CI follow-up
+
+- Rebased PR #108 (`69e224c6744f8ea28a8cd270885236aa562bad9f`) completed CI run `50126207261`: `npm run check && npm test` PASS, 364/364 tests; deploy-production SKIPPED. PR #107 was closed as superseded; its 364/364 run remains historical evidence only.
+- Restore-verifier PR #109 head `bf468540f9a68bbbca9d5c8f9d48cd22d65ba7eb` has CI run `50127173450` IN_PROGRESS at last poll. It remains draft; no restore workflow was dispatched.
+
+---
+
 ## Run 282 — CI and restore-verifier conformance
 
 - Main CI run `50116154775`: validate success, `npm run check` PASS, `npm test` 358/358 PASS; production Worker deploy SKIPPED.
