@@ -2985,3 +2985,14 @@ The isolated session-scope fix is now verified on feature branch PR #106. Exact-
 - Deployed v89 bundle also contains 11 `WHERE user_id=?` and 4 `WHERE id=? AND user_id=?` predicates plus the Member role gate.
 - Explicit A/B regression tests remain missing for Koin account/balance, round list, ledger, aggregate stats, and profile update/password. Mark those test-coverage items PARTIAL, not PASS.
 - These Member ownership checks do not resolve the separate production Owner guard/bootstrap, Koin Owner-session routing, and CSRF Origin/Fetch-Metadata drift.
+
+
+## Run 280 — deployed Owner/session boundary and Koin A/B coverage
+
+Direct Cloudflare content/v2 retrieval of active Worker v89 source map confirms src/index.js:593 selects biner_owner_session for all /api/owner/* requests, including /api/owner/bootstrap. The handler at lines 651–659 then requires the bootstrap key, so a first Member cannot reach it. The active version binding metadata does not contain OWNER_USERNAME, OWNER_PASSWORD, or BINER_BOOTSTRAP_KEY. The deployed source also lacks CROSS_ORIGIN_FORBIDDEN protection and requireKoinAdminUser fallback for /api/admin/koin/*.
+
+Current main 52880de973c59bb2e2f6832b79fca4edd250e80f contains the Owner bootstrap session exception and Origin/Fetch-Metadata guard, but main CI #1542 deploy job was skipped; active v89 was uploaded on 2026-12-15, before the main security commit on 2026-12-17. PR #106's Owner fallback is still open; exact-head CI #1547 passed, but no formal review records or security_review completion are present.
+
+Production D1 SELECT: users role counts = 1 admin, 3 user, 0 owner; owner_guard=0. Existing main tests cover Owner bootstrap atomicity, Member A/B profile and notification isolation, and one Koin foreign-round detail 404. Main does not yet have explicit A/B tests for Koin account/balance, round list, ledger, or aggregate statistics. Draft PR #107 adds synthetic session-owned A/B tests for those Koin reads and rejects foreign user_id query parameters; exact-head CI is pending.
+
+No user, session, role, Owner guard, or secret was changed. Full source and evidence: evidence/run280-live-worker-source-d1-policy-isolation-20261217-2325wib.md.
