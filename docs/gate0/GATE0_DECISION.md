@@ -6507,3 +6507,21 @@ Next exact task: `G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTUR
 | QA / restore / rollback | Production-snapshot restore and Worker rollback rehearsal not completed | PARTIAL |
 
 No functional Koin, round, ledger, provisioning, migration or production deployment phase is authorized. Production change boundary remains intact.
+
+
+## Run 271 final public-baseline and CI closeout (2026-12-17T14:31–14:34+07:00)
+
+**OVERALL: NO-GO.** Public baseline item 2 is now **PASS for the public-page scope**: fresh 42-URL GET-only smoke returned 40x200, expected sitemap 404 and deliberately invalid retired-MOU 410; all 22 static assets returned 200; root returned 200; current 390x844 screenshot SHA is persisted; same-viewport pixel comparison against Run265 shows all thresholded changes confined to the documented awards ticker band and zero changed pixels outside it. Authenticated Admin/Owner visual capture remains part of auth/QA and is not represented as public-page baseline evidence.
+
+| Area | Run271 evidence | Decision |
+|---|---|---|
+| Package / identity | ZIP SHA exact; CRC PASS; manifest 64/64; main SHA and Worker/D1 identity refreshed | PASS |
+| Public routes / assets | 42 URLs: 40x200, expected sitemap 404 and invalid MOU 410; 22/22 assets 200 | PASS |
+| Public visual baseline | 390x844 screenshot SHA persisted; same-viewport diff threshold 24; 0 changed pixels outside ticker mask | PASS (public Home static regions) |
+| Frontend / Member acceptance | Nine artboard map exists; live functional/responsive acceptance remains incomplete | PARTIAL |
+| API / Owner | PR #102 remains open/unmerged, zero submitted reviews; production Owner and owner_guard rows remain zero | NO-GO |
+| DB / ledger | 28 production migrations; Koin operational rows zero; legacy wallets 18; metadata num_tables discrepancy recorded | NO-GO |
+| Outcome / Admin | Active-ZIP BATCH_QUOTA and payout contract compatibility remains unresolved | NO-GO |
+| QA / restore / rollback | Audit branch CI #50001825958 PASS; deploy skipped; production snapshot restore and Worker rollback rehearsal not completed | PARTIAL |
+
+No functional Koin/round/ledger/provisioning/migration/production deployment phase is authorized. Production change boundary remains intact.
