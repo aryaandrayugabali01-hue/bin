@@ -1,3 +1,11 @@
+## Run 282 follow-up — production ledger trigger and QA status
+
+- Production schema/source confirms trigger-backed integer-cent reservation and settlement with immutable ledger/idempotency. This is a partial design pass only because all Koin operational tables are empty in production.
+- PR #109 synthetic restore-verifier CI #50128481773 passed 363/363 with local D1 migrations; deploy skipped. Latest branch commit `154f212354765bfc1602a47c3a6f6d077a9cc0b6` is pending exact-head CI.
+- Existing main integration tests still encode the 50% seed and BATCH_QUOTA rejection as current legacy behavior; they are now explicitly labelled as Gate0 blockers on the QA branch. This does not make the implementation conformant.
+
+---
+
 ## Run 282 follow-up — ledger and frontend integration matrix
 
 | Gate area | Additional verified fact | Status |
