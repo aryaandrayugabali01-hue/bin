@@ -2013,3 +2013,13 @@ Next exact task: **G0-RUN267-FRONTEND-ROUTE-STATE-ACCEPTANCE-AND-OWNER-PR-REVIEW
 - Live binding `DB` -> `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`. Secret names only: Admin and Google; Owner names absent.
 - Source map has nine modules. Deployed `src/index.js` matches main; deployed `src/koin-engine.js` and `src/ui.js` do not. D1 has 24 application tables plus internal `_cf_KV`, 28 migrations through 0028.
 - Production inspection remained read-only; no runtime or production resource changed. Evidence: [Run 275](evidence/run275-api-inventory-owner-route-enforcement-20261217-1831wib.md).
+
+## Run 276 — identity revalidation (2026-12-17 19:30:50 Asia/Jakarta)
+
+- Authoritative ZIP reopened: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 verified `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP CRC test PASS.
+- GitHub main HEAD: `52880de973c59bb2e2f6832b79fca4edd250e80f`. Existing audit branch HEAD before this append: `eb169f1575df69bed32bba59c5da0cc6582ab480`; compare main vs audit: audit ahead 442, behind 1. Feature QA branch: `fix/gate0-owner-koin-session-scope`, latest tested commit `f58488b1a4a72fd44190e2e11cef0e393114cf99`.
+- Existing Worker `biner`: active version 89, ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment ID `f56235f0-3cc7-46e1-9d6d-9c2b4f0d2db4`; traffic 100%. Version created `2026-12-15T04:30:15.055542Z`. Downloaded source SHA-256 `ddc7e33ca7e6a97617227a3aba39a0c6830dc8526aae7b91a87e7f28b5dc39d5`.
+- Worker version bindings (names/types only): `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `DB` (D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. `BINER_BOOTSTRAP_KEY` is absent from the version binding inventory.
+- Domain: `https://biner.my.id`. D1 database: `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Mode: production reads only + isolated GitHub Actions local D1 QA. Production SELECT audit metadata: `rows_written=0`, `changed_db=false`.
+- Cloudflare versioning model: a Worker version records code/config/bindings; deployment determines active traffic. This run inspected both active version metadata and downloaded script rather than assuming main equals production. See Cloudflare version/deployment docs: https://developers.cloudflare.com/workers/versions-and-deployments/ .
