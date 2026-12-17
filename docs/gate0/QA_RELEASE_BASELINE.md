@@ -3547,3 +3547,11 @@ PR #60 audit head e320814f1923da69b579c71fc90a67ca3abd7d2a: workflow #1507 / 499
 - Direct Cloudflare D1 export API completed read-only and returned a temporary SQL object/bookmark. The signed R2 URL could not be downloaded in this runtime (web reader cannot access the signed URL; container DNS unavailable). No SQL snapshot was materialized; no local restore, integrity check, FK check, or 0028→0030 restored-snapshot drill is claimed.
 - Diagnostic PR #104 exact head `9b8b83808e182ee507dd95ea371c1358f91f928a`, Actions #1510 / run `49984332832`: SUCCESS, 348/348. This test reconstructs 0028 in isolated synthetic QA; it is not a production snapshot restore.
 - No local `npm run check` or `npm test` was executed in this run. Production deployment was not triggered.
+
+
+## Run 271 — audit branch CI validation
+
+- GitHub Actions run #50001825958, head `832fac2177173232b77675454ed8a92d7dcc69f5`: **SUCCESS**.
+- Validate job: checkout, Node setup, distribution module packing, dependency install, full migration history applied to isolated local D1, and source/regression tests all completed successfully.
+- Existing `Deploy existing BINER Worker` job: **SKIPPED**. No production Worker deployment.
+- This validates the audit branch CI workflow; it does not verify production snapshot restore, production rollback, or active-ZIP functional acceptance. Production D1 remained read-only.
