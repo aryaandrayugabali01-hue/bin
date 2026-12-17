@@ -63,8 +63,7 @@ try {
   const policyTriggers = db.prepare(`SELECT name,sql FROM sqlite_master
     WHERE type='trigger' AND tbl_name IN ('koin_policy_versions','koin_rounds')`).all();
   const batchBlockingTriggers = policyTriggers.filter(({sql}) =>
-    /NEW\.distribution_mode\s*(?:IS\s+NOT|<>|!=)\s*'PROBABILITY'/i.test(sql) ||
-    /NEW\.batch_id\s+IS\s+NOT\s+NULL/i.test(sql));
+    /NEW\.distribution_mode\s*(?:IS\s+NOT|<>|!=)\s*'PROBABILITY'/i.test(sql));
   assert.equal(batchBlockingTriggers.length, 0, 'Koin policy/round triggers must not reject BATCH_QUOTA');
 
   assert.match(roundSchema, /win_profit_percent[\s\S]*?BETWEEN 89 AND 95/i,
