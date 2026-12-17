@@ -5138,3 +5138,5 @@ A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no
 - Production impact: no public/auth source, Worker, D1 schema/data, balances, ledger, rounds, settlements, users, sessions or secrets changed; no deployment.
 - Decision: source provenance PASS; route/asset smoke PASS; public visual baseline PARTIAL; overall Gate 0 NO-GO.
 - Next task: `G0-RUN266-MAIN-TO-WORKER-DELTA-AND-OWNER-BOOTSTRAP-READINESS`.
+
+- Run 265 supplement: current main CI #1293 (`49474712778`) SUCCESS. `.github/workflows/deploy.yml` requires manual workflow_dispatch and explicit release, D1 migration and Worker deployment approvals, plus Gate 0/backup/rollback evidence. No dispatch or deployment was triggered; backup/restore and rollback remain unverified.
