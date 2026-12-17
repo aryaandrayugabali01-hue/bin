@@ -3808,3 +3808,9 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - PR #112 merged to main as `5702e7ca2e8552db7540ec57668956df495e8967`.
 - Exact-head PR CI #50151731306: `npm run check` and `npm test` PASS, 374/374; production deploy SKIPPED.
 - Main post-merge CI #50152270248 was IN_PROGRESS at capture. No production D1 migration or Worker deployment occurred.
+
+
+## Run 284 final main CI result — 2026-12-18T03:41:17+07:00
+- Main push CI #50152270248: SUCCESS; local D1 full migration history PASS; `npm run check` PASS; `npm test` 374/374 PASS; production deploy job SKIPPED.
+- PR #112 exact-head CI #50151731306: SUCCESS, 374/374; deploy SKIPPED. PR #112 merged to main as `5702e7ca2e8552db7540ec57668956df495e8967`.
+- This verifies code/test/release-preflight logic only. It does not verify a production snapshot restore or Worker rollback.

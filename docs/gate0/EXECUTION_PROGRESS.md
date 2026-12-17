@@ -1249,3 +1249,10 @@ Evidence: [Run 254](evidence/run254-owner-identity-custody-and-restore-dispatch-
 - Production Owner secret names remain absent; the newly merged preflight will stop before production D1 migrations if a release is attempted now.
 - D1 table catalog corrected: 24 application tables plus internal `_cf_KV` (25 total). No production writes; `rows_written=0`, `changed_db=false`.
 - Gate 0 remains NO-GO. Evidence: [Run 284](evidence/run284-live-worker-v89-d1-outcome-ui-ci-and-owner-preflight-20261218-0333wib.md).
+
+
+### Run 284 final CI closure — 2026-12-18T03:41:17+07:00
+- PR #112 merged to main as `5702e7ca2e8552db7540ec57668956df495e8967`.
+- PR CI #50151731306 SUCCESS 374/374; main push CI #50152270248 SUCCESS 374/374. Both production deploy jobs were SKIPPED.
+- Main post-merge commit contains only release-preflight/test changes; active Worker v89 and production D1 remain unchanged.
+- Gate 0 remains NO-GO. Next task: `G0-RUN285-VERIFY-OWNER-ISSUANCE-READINESS-AND-COMPLETE-PUBLIC-RESTORE-EVIDENCE`.

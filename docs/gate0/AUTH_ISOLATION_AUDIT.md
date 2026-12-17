@@ -3078,3 +3078,8 @@ PR #108 latest head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, CI #1646 SUCCESS
 ## Run 284 post-merge update — 2026-12-18 03:40 WIB
 - PR #112's Owner secret-name preflight is merged to main as `5702e7ca2e8552db7540ec57668956df495e8967`; PR CI passed 374/374 and deployment was skipped.
 - This closes the release-workflow gap that previously allowed remote D1 migration steps without first checking Owner secret names. It does not provision Owner credentials or repair the active v89 runtime. Production Worker secret inventory still lacks the three Owner names; the preflight will fail closed if a release is attempted now.
+
+
+## Run 284 final release-preflight verification — 2026-12-18T03:41:17+07:00
+- PR #112 is merged to main as `5702e7ca2e8552db7540ec57668956df495e8967`. Main CI #50152270248 and PR CI #50151731306 both passed 374/374; production deploy jobs were SKIPPED.
+- The preflight is a read-only GET of secret names only. The active production inventory still lacks `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY`; Owner identity and values remain unprovisioned. The release gate now fails closed before D1 migrations if the required names are missing.
