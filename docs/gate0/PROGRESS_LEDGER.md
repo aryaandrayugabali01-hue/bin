@@ -5392,3 +5392,23 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Production boundary: no public page, Worker/version/traffic, D1 schema/data, balances, ledger, rounds, settlements, users, sessions, or secrets changed.
 - Decision: Gate 0 remains NO-GO.
 - Next exact task: `G0-RUN279-OWNER-BOOTSTRAP-QA-ON-CURRENT-MAIN-PLUS-PR106-REVIEW-AND-ZIP-PAYOUT-BATCH-CONTRACT-REGRESSION`.
+
+## Run 279 — Owner/Koin auth and outcome contract verification
+
+- Timestamp: 2026-12-17T22:25:51+07:00 (Asia/Jakarta).
+- Task ID: `G0-RUN279-OWNER-KOIN-SESSION-REVIEW-AND-ACTIVE-ZIP-POLICY-CONTRACT-VERIFICATION`.
+- Package: exact SHA `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; CRC PASS; MANIFEST 64/64 verified (65 archive entries including manifest).
+- Main HEAD: `52880de973c59bb2e2f6832b79fca4edd250e80f`; audit branch at run start: `9f12367efb91f975d3834b0b055afb70ccc6c212`.
+- Worker: `biner` v89 / `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic. D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Inspected current main Owner guard/first-bootstrap code; confirmed deployed secret-name inventory lacks OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY. No secret values read.
+- PR #106 current head `f58488b1a4a72fd44190e2e11cef0e393114cf99`; exact-head CI #50054849405 PASS (local full D1 migrations, npm run check, npm test 358/358); deploy SKIPPED. Main CI #50046923240 SUCCESS; deploy SKIPPED.
+- PR #106 formal reviews=0; prior Codex code-review comment was anchored to older `0fb2a17`. Requested a fresh current-head Codex security review in comment 7810838106; pending.
+- Rechecked production D1: 24 tables, 19 Koin triggers, 28 applied migrations through 0028; Owner=0, owner_guard=0, active Admin=1, Member=3, sessions=3; Koin accounts/admin ops/ledger/rounds/policy versions/batches/audit=0; policy control=1; legacy wallets=18. All SELECT-only, rows_written=0.
+- Reconfirmed current main and production mismatch against active ZIP: PROBABILITY-only; BATCH_QUOTA rejected; payout 85–95 instead of 89–95. Tests explicitly assert BATCH_QUOTA retired and 85–95, so green CI is not ZIP acceptance.
+- Public root/privacy/terms retrieval attempted; web retrieval returned internal errors; no HTTP status/screenshot/hash claimed.
+- Evidence: `docs/gate0/evidence/run279-owner-koin-auth-policy-contract-20261217-2225wib.md`.
+- Files updated on audit branch: GATE0_BASELINE, PUBLIC_BASELINE, API_INVENTORY, AUTH_ISOLATION_AUDIT, DATABASE_LEDGER_MAP, OUTCOME_ADMIN_AUDIT, QA_RELEASE_BASELINE, GATE0_DECISION, PROGRESS_LEDGER, and Run 279 evidence.
+- Tests: no local npm run because no runtime source changed; fresh exact-head CI logs confirm full local D1 migrations, npm run check, 358/358 tests. Production D1 SELECT-only.
+- Production boundary: no public/auth page, Worker/version/traffic, D1 schema/data, balance, ledger, round, settlement, user, session, or secret value changed.
+- Decision: Gate 0 remains NO-GO.
+- Next exact task: `G0-RUN280-RECHECK-PR106-SECURITY-REVIEW-AND-OWNER-BOOTSTRAP-EXACT-HEAD-QA; CONTINUE-INDEPENDENT-GATE0-CHECKS-WHILE-REVIEW-PENDING`.
