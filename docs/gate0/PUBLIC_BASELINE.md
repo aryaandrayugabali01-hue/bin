@@ -2127,3 +2127,7 @@ Evidence: evidence/run280-live-worker-source-d1-policy-isolation-20261217-2325wi
 ## Run 280D — Cloudflare domain routing
 
 Cloudflare read-only inspection confirms zone biner.my.id is active and the existing Workers custom-domain record maps hostname biner.my.id to service biner in production (enabled=true, previews disabled). The DNS AAAA record is proxied and its origin_worker_id matches the custom-domain record. The zone Workers Routes list is empty because this hostname uses the custom-domain mechanism. Direct web retrieval of /, /privacy, and /terms still failed internally, so no new HTTP status or screenshot is claimed. Public baseline remains PARTIAL pending browser/HTTP capture. Evidence: evidence/run280-cloudflare-public-domain-routing-20261217-2340wib.md.
+
+## Run 281 — current v89 home captures (2026-12-18T00:34:15+07:00)
+
+Captured current root at 390×844 and 1440×900. Mobile: [screenshot](evidence/public/home-v89-390x844-20261218.jpg), SHA-256 `30c9c497a2f45f4a8afdaf207033c96571f9b4cc776d1ee8348c9d40f0df85fb`. Desktop: [screenshot](evidence/public/home-v89-1440x900-20261218.jpg), SHA-256 `5b441057f5eace1e9688a0b5f1f8bdc0d33dcdc93bac0cebdba1beaa1a1faa63`. Browser Rendering confirmed root HTML title `Biner | BINER`; HTTP status was not separately exposed. Fresh v89 legal/admin/owner route screenshots and status checks remain PARTIAL. Evidence: [Run 281](evidence/run281-live-package-worker-d1-owner-session-public-qa-20261218-0034wib.md).
