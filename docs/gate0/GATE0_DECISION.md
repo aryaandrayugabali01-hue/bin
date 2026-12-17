@@ -6824,3 +6824,8 @@ PR #107 head 19df04e6824efc46d862a2dd3fc61317fd145923 passed CI #1587 (run 50104
 ### Run 281 CI follow-through (2026-12-18T00:34:15+07:00)
 
 PR #106 exact head `a3dc270084ce52fecb2f84b3c5e5637b558c3d2d` completed Actions run #1592 successfully. Full local migration application, source packing, `npm run check`, and `npm test` passed: 358/358, 0 failures; Worker deploy job SKIPPED. Codex code review completed with no major findings. Formal GitHub review submissions remain 0 and the separate security-review metadata remains null; PR is open/unmerged. The new Member-token-in-Admin-cookie regression assertion is included in this passing exact-head test run. Evidence: [Run 281](evidence/run281-live-package-worker-d1-owner-session-public-qa-20261218-0034wib.md).
+
+
+### Run 281 — Owner-session fix merged; Gate 0 remains NO-GO (2026-12-18T00:34:15+07:00)
+
+PR #106 merged to main as `f607eaa68c7bcf7e2b266293aecc54da3ea5e10f`. Main CI #1601 passed local migrations, source pack, `npm run check`, and `npm test` 358/358; deploy job SKIPPED. Manual role/Owner-guard review passed for the changed path; formal GitHub review submissions remain 0 and separate security-review metadata remains null. Active Worker remains v89 at 100% traffic and does not yet contain the merged fix. Production Owner bindings/identity, Koin accounts/Global policy, BATCH_QUOTA trigger, payout range, legacy symbols, initial Global policy, and restore/rollback remain blockers. No production changes occurred. Evidence: [Run 281](evidence/run281-live-package-worker-d1-owner-session-public-qa-20261218-0034wib.md).
