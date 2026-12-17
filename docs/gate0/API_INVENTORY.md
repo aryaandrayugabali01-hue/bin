@@ -2799,3 +2799,10 @@ External API consumers, exhaustive error-code/retry behavior across every legacy
 ### Run 276 post-fix status
 
 PR #106 candidate now passes exact-head CI run 50054849405 (358/358, no skipped/TODO; local D1 migrations and npm run check PASS). Member Koin API presence verified; Owner Koin session fallback is fixed in the feature branch only. Production Worker v89 has not received the fix.
+
+## Run 278 — Owner session routing revalidation
+
+- Current main `src/index.js` still selects `biner_admin_session` for every `/api/admin/*` path. Owner control login issues `biner_owner_session`; therefore Owner cannot reach Admin Koin routes through main's dispatcher.
+- PR #106 adds `requireKoinAdminUser`: Admin session first, then guard-valid Owner session only for `/api/admin/koin/*`. Regression asserts Owner Koin overview 200, Member Koin account 200, and Member Admin Koin access 401.
+- PR #106 remains OPEN/unmerged and has zero formal review submissions / zero inline review threads. Exact-head CI passes, but this is not production evidence.
+- Active Worker v89 still has the pre-fix dispatcher. [Run 278 evidence](evidence/run278-owner-bootstrap-policy-conformance-20261217-2123wib.md)
