@@ -52,3 +52,10 @@ Direct web retrieval attempts for `/`, `/privacy`, `/terms`, `/admin/login`, and
 **GATE 0: NO-GO.** Critical blockers: missing production Owner configuration/identity, no Koin operational data, BATCH_QUOTA rejection, 85–95 payout mismatch, unapplied canonical-symbol migration, unauthorized 50% seed, restore verifier mismatch, incomplete public HTTP baseline, and Worker-to-main source mapping unknown.
 
 No public page, production Worker version/traffic, D1 schema/data, balance, ledger, round, settlement, user, session, or secret was changed. All D1 reads were SELECT-only. Only test files/PR and audit-branch documentation were updated.
+
+## Run 282 follow-up — PR rebase and market-data contract
+
+- PR #108 exact-head CI #50126207261 completed PASS: 364/364 tests; production deploy SKIPPED. PR #107 was closed as superseded by #108. PR #108 remains a draft test-only PR pending review/merge.
+- PR #109 restore-verifier conformance CI #50127173450 remained IN_PROGRESS at last poll; it is test/QA-only and the manual restore workflow was not dispatched.
+- Market source audit: `src/market-data.js` ticker snapshot uses Kraken → Binance → CoinGecko, TTL 5s, max stale 60s, 503 on provider failure without cache. The symbol-specific chart loader uses Binance → Kraken and TTL 5s/max stale 60s but supports only PAXG/BTC/ETH/BNB/SOL/XRP/GOLD, not EUR/USD or XAU/USD; GOLD is PAXGUSDT proxy. Interval map has 1m/5m/15m/1H but no 30m. `src/index.js` imports only `getLiveMarketSnapshot`; `/api/market?symbol=...` does not dispatch to `getLiveTradeMarketData`. The active ZIP market reference set is therefore not implemented end-to-end.
+- No new production operation occurred.
