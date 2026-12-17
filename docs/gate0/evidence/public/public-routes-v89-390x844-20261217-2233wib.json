@@ -1,39 +1,57 @@
 {
-  "capture_attempted_at": "2026-12-17T22:33:00+07:00",
-  "worker": "biner v89",
+  "capture_run": "Run 279",
   "viewport": {
     "width": 390,
     "height": 844,
     "deviceScaleFactor": 1
   },
-  "first_probe": {
-    "route": "https://biner.my.id/",
-    "status": 200,
-    "title": "Biner | BINER",
-    "screenshot_persisted": false,
-    "reason": "Probe returned successfully before screenshot byte decoding."
-  },
-  "second_attempts": [
+  "format": "JPEG quality 60",
+  "captures": [
     {
       "route": "https://biner.my.id/",
-      "status": null,
-      "screenshot_persisted": false,
-      "error": "ReferenceError: atob is not defined in code-mode runtime."
+      "status": 200,
+      "title": "Biner | BINER",
+      "navigation_probe_at": "2026-12-17T15:33:12.318Z",
+      "screenshot": {
+        "path": "docs/gate0/evidence/public/home-v89-390x844-20261217-2233wib.jpeg.base64",
+        "byte_length": 42282,
+        "base64_length": 56376,
+        "sha256": "317c87455504faf802797be4eae4ff46e1c90fadc602975928670ed516f4d9ba"
+      },
+      "rendered_html_sha256": "79d1cfe4d8b653a4c4b78db351b2a5a3cea250ea2b11395c8285247cc542b323"
     },
     {
       "route": "https://biner.my.id/privacy",
-      "status": 429,
-      "screenshot_persisted": false,
-      "error": "Cloudflare Browser Run rate limit; retry after 10 seconds."
+      "status": 200,
+      "title": "Kebijakan Privasi | BINER",
+      "navigation_probe_at": "2026-12-17T15:33:26.577Z",
+      "screenshot": {
+        "path": "docs/gate0/evidence/public/privacy-v89-390x844-20261217-2233wib.jpeg.base64",
+        "byte_length": 45080,
+        "base64_length": 60108,
+        "sha256": "2fa7f4b0083ca46fec625b45b01991a5494930b30e00a315fdae8bcb3eef42fe"
+      },
+      "rendered_html_sha256": "3698d926030fc39c5709abd00e64615f28490b1be76b1e42ff93966bf06272d4"
     },
     {
       "route": "https://biner.my.id/terms",
-      "status": 429,
-      "screenshot_persisted": false,
-      "error": "Cloudflare Browser Run rate limit; retry after 10 seconds."
+      "status": 200,
+      "title": "Syarat dan Ketentuan | BINER",
+      "navigation_probe_at": "2026-12-17T15:33:39.858Z",
+      "screenshot": {
+        "path": "docs/gate0/evidence/public/terms-v89-390x844-20261217-2233wib.jpeg.base64",
+        "byte_length": 43394,
+        "base64_length": 57860,
+        "sha256": "7285668886c9fec19a216e23abe2296e06e72763db646d2e5b496a15a63d051f"
+      },
+      "rendered_html_sha256": "65f3ec78cbf3e960b1b5b732c09645f902d5f50b104615753ba2d894ed00655b"
     }
   ],
-  "screenshot_sha256": null,
+  "earlier_attempts": {
+    "home_snapshot_ok_but_no_persisted_artifact": true,
+    "subsequent_concurrent_privacy_terms_rate_limited": true,
+    "corrected_by_sequential_binary_screenshot_endpoint": true
+  },
   "rows_written": 0,
   "changed_db": false
 }
