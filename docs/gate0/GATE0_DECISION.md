@@ -7015,3 +7015,7 @@ A fresh production GET /api/market returned MARKET_DATA_UNAVAILABLE. The Member 
 
 ## Run 286 decision — 2026-12-18T05:29:04.429+07:00
 **GATE0_DECISION: NO-GO.** The migration 0029 conflict is now isolated in draft PR #113 with an executable no-op candidate and regression tests; exact-head CI #1679 is queued. Live production D1 remains at 0028 with no Koin accounts/ledger/rounds/Global policy, Owner and owner_guard absent, and live triggers still reject BATCH_QUOTA and enforce 85–95% win-profit. Worker v89 serves 100% traffic; v88 exists but rollback compatibility is not proven. Owner secret names are absent. Restore workflow remains manual-only and was not dispatched; no production restore or Worker rollback was performed. Public visual comparison and remaining market/navigation acceptance remain incomplete. Production D1 rows_written=0 and changed_db=false.
+
+
+### Run 286 public baseline refresh — 2026-12-18T05:30:17.079+07:00
+A fresh web retrieval attempt for root, privacy, terms, Admin Login and Owner Login returned “URL is not accessible” for each URL. This is not an HTTP status and is not treated as a route failure. The last verified Browser Rendering evidence remains Run 285 (five primary routes HTTP 200 at 390×844 plus five aliases/protected entries from Run 282). Full desktop captures and numeric pixel-diff remain incomplete; public baseline is PARTIAL. No public page changed.
