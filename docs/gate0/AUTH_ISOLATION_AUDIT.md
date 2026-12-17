@@ -2970,3 +2970,9 @@ The isolated session-scope fix is now verified on feature branch PR #106. Exact-
 - `BINER_BOOTSTRAP_KEY` is referenced in code but absent from active bindings. Owner and guard rows remain zero.
 - Deployed bundle contains no `Sec-Fetch-Site` / `CROSS_ORIGIN_FORBIDDEN` mutation guard. Current main now contains a mutation Origin/Fetch-Metadata guard at `src/index.js:581–588`; current-main source/runtime tests cover cross-origin and sibling-origin rejection, but v89 does not include that code.
 - This resolves the earlier uncertainty: production Owner bootstrap, Owner-session isolation, and CSRF guard remain NO-GO until a reviewed release of current-main fixes is deployed under change control.
+
+### Run 279 review/QA addendum (2026-12-17T22:30:02+07:00)
+
+- Current-main CI log 50046923240 confirms Owner guard, first-bootstrap Member-session selection, atomic guard/role/session/audit batch, singleton drift rejection, and real Wrangler + isolated D1 bootstrap/recovery tests all pass.
+- PR #106 Codex code review completed with no findings on exact head f58488b; formal GitHub review submissions remain 0 and the separate security_review metadata remains null. PR is still open/unmerged.
+- These source/CI results do not resolve active Worker v89 drift or absent Owner secret bindings.
