@@ -3527,3 +3527,14 @@ PR #60 audit head e320814f1923da69b579c71fc90a67ca3abd7d2a: workflow #1507 / 499
 - Production D1 SELECT-only aggregate: 28 migrations, latest `0028_winrate_multiplier_contract.sql`; Owner/owner_guard and all Koin operational rows queried are 0. `rows_written=0`; `changed_db=false`.
 - Full local migration history is not a production snapshot restore/upgrade drill. No production export, restore, migration or Worker rollback was run. No production deployment.
 - Evidence: [Run 268](evidence/run268-owner-bootstrap-pr102-review-and-live-d1-20261217-1130wib.md).
+
+
+## Run 269 QA/release evidence — 2026-12-17T12:27:01+07:00 (Asia/Jakarta)
+
+- Validation-only PR #104, branch test/gate0-d1-0028-0030-compat-20261217, head 9b8b83808e182ee507dd95ea371c1358f91f928a, kept OPEN/DRAFT/unmerged. It adds only tests/gate0-migration-0028-0030-audit.test.mjs.
+- GitHub Actions Biner CI run #1510 / run ID 49984332832: SUCCESS. The local D1 step `wrangler d1 migrations apply biner-db --local` applied 30/30 migrations to isolated local D1; 26 migration commands succeeded.
+- `npm run check`: PASS (node --check src/index.js, src/ui.js, src/koin-engine.js).
+- `npm test`: 348 tests, 348 pass, 0 fail, 0 skipped, 0 TODO. New focused migration audit test passed.
+- Focused test reconstructs schema through 0028, seeds synthetic QA Admin/Member/legacy .vxc round, applies 0029/0030 in in-memory SQLite, and verifies legacy round/reservation/ledger preservation plus current BATCH_QUOTA and 0.88 payout incompatibilities.
+- This CI run is fresh isolated local D1, not a production snapshot restore. Existing `.github/workflows/biner-gate0-production-restore.yml` has no prior run; current connected GitHub actions surface exposes fetch/rerun, not workflow_dispatch. Production snapshot export/restore therefore remains BELUM DILAKSANAKAN.
+- Deployment job: SKIPPED. Production Worker and D1 unchanged. No public/auth regression or production release was attempted.
