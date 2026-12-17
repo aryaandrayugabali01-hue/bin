@@ -3867,3 +3867,10 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - Cloudflare D1 current Time Travel bookmark retrieval succeeded read-only. Plan-specific retention remains BELUM DIKETAHUI; no production export/restore was run.
 - Local synthetic SQLite test using migration 0028's settlement trigger: pre-v89 `payout_factor_bp` update BLOCKED (`KOIN_ROUND_SNAPSHOT_IMMUTABLE`); v89-style `win_profit_percent` / `total_multiplier_bp` update PASS. Exact v88 deployed source mapping remains unknown; rollback to v88 is not certified.
 - GitHub restore workflow still lacks an effective Actions Cloudflare token; secret/environment inventory cannot be read through the connector. No production deploy, migration, backup export or restore was executed.
+
+
+## Run 287 — Time Travel retention verification limitation — 2026-12-18T06:44:21+07:00
+
+- Current D1 bookmark retrieval succeeded, but timestamp-specific bookmark lookups for 2026-12-10T00:00:00Z and 2026-11-28T00:00:00Z returned Cloudflare API HTTP 500, error code 7500 (internal error).
+- Therefore the account's effective Time Travel retention window remains BELUM DIKETAHUI. No restore/export was attempted.
+- Cloudflare's current documentation states 7-day retention for Workers Free and 30-day retention for Workers Paid, and marks restore as destructive in-place data loss after the selected bookmark. See [Wrangler D1 Time Travel commands](https://developers.cloudflare.com/workers/wrangler/commands/d1/) and [D1 restore API](https://developers.cloudflare.com/api/d1/time-travel/methods/restore/).
