@@ -23,7 +23,7 @@ The D1 Studio inspection used SELECT statements and SQLite catalog reads only.
 |---|---:|
 | Applied migrations | 28, latest `0028` |
 | `sqlite_master` application tables | 24 (+ `_cf_KV` internal; 25 total non-sqlite tables) |
-| Cloudflare database-list `num_tables` metadata | 0 (inconsistent with the SQLite catalog) |
+| Cloudflare database-list `num_tables` | 0 (stale/inconsistent); database-detail `num_tables` | 24 (matches application tables) |
 | User roles | 1 admin, 3 user, 0 owner |
 | `owner_guard` rows | 0 |
 | `koin_accounts` rows | 0 |
@@ -98,7 +98,7 @@ The D1 Studio inspection used SELECT statements and SQLite catalog reads only.
 
 
 ## Post-merge correction — 2026-12-18T03:40:00+07:00
-- Production table catalog recheck: 24 application tables plus internal `_cf_KV` (25 total non-`sqlite_%` tables). Cloudflare list metadata still reports `num_tables=0`, inconsistent with the actual SQLite catalog.
+- Production table catalog recheck: 24 application tables plus internal `_cf_KV` (25 total non-`sqlite_%` tables). Cloudflare database-list metadata reported `num_tables=0`; the direct database-detail endpoint reports `num_tables=24`, matching the 24 application tables. SQLite catalog also includes internal `_cf_KV` (25 total non-sqlite tables).
 - Corrected the active-ZIP nominal min/max statement: the package does not specify a nominal minimum or maximum; these remain BELUM DIKETAHUI. The current 100–100,000 Koin source/migration limits are therefore unsupported assumptions.
 - PR #112 merged to main as `5702e7ca2e8552db7540ec57668956df495e8967`. Its exact-head CI #50151731306 passed 374/374; deploy job SKIPPED. Main post-merge CI #50152270248 remained IN_PROGRESS at capture.
 - Gate 0 remains NO-GO; no production deployment, migration, secret write, user provisioning, or D1 mutation occurred.
