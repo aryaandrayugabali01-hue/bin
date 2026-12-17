@@ -1958,3 +1958,12 @@ Next exact task: **G0-RUN267-FRONTEND-ROUTE-STATE-ACCEPTANCE-AND-OWNER-PR-REVIEW
 - Domain: https://biner.my.id. D1 binding `DB` -> `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 28 applied migrations, latest `0028_winrate_multiplier_contract.sql`.
 - Production mode: SELECT-only inspection; no DML/DDL/migration, no Worker deployment, no secret values read. D1 query metadata `rows_written=0`, `changed_db=false`.
 - Evidence: [Run 268](evidence/run268-owner-bootstrap-pr102-review-and-live-d1-20261217-1130wib.md).
+
+
+## Run 269 identity refresh — 2026-12-17T12:27:01+07:00 (Asia/Jakarta)
+
+- Authoritative package: BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip; expected and actual SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad MATCH; CRC PASS; manifest 64/64.
+- Repository main: f7a23ff8dc5549f6980c213ff5fb69225a1ca797. Audit branch final commit after Run 269 evidence updates: 6aff383727989ec61453fc115e3875133a97a154. Test branch head: 9b8b83808e182ee507dd95ea371c1358f91f928a.
+- Worker biner v89, version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b; deployment f5623454-2c7c-451e-a0c2-fb59e28edff1; traffic 100%. Domain https://biner.my.id.
+- D1 binding DB -> biner-db; UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; 28 applied migrations through 0028. Production SELECT-only Koin/Owner counts: Owner 0, owner_guard 0, Koin accounts/ledger/rounds/policies/batches/audit 0. rows_written=0; changed_db=false.
+- Mode: read-only production inspection + isolated QA. No public/auth pages, Worker, D1, balances, ledger, rounds, settlements, users, sessions or secrets changed. No deployment.
