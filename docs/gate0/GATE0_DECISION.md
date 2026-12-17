@@ -6570,3 +6570,22 @@ Next exact task: `G0-RUN273-AUTH-ISOLATION-A-B-NOTIFICATION-PROFILE-STATS-REGRES
 Production boundary: no public/auth runtime source, production Worker deployment/traffic, D1 schema/data, balances, ledger, rounds, settlements, users, sessions or secrets changed. Read-only SQL reported rows_written=0 and changed_db=false.
 
 Next exact task: G0-RUN274-OWNER-BOOTSTRAP-PR102-SECURITY-REVIEW-AND-DEPLOYMENT-BINDING-RECHECK.
+
+
+## Run 274 — superseding Gate 0 decision (2026-12-17T17:31:21+07:00)
+
+**OVERALL: NO-GO.** The Owner candidate and deployment binding state were rechecked against current GitHub and Cloudflare APIs. The current PR candidate passes exact-head CI but remains unreviewed/unmerged and is not deployed. Required production Owner secret names are absent, and Owner identity/custody assignments are not established.
+
+| Gate area | Run 274 evidence | Decision |
+|---|---|---|
+| Package / repository identity | Exact ZIP SHA, CRC and manifest 64/64 PASS; main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; audit branch `0c23459caf5af35e1ccedbb64169aa37ecaeda3d` before this run | PASS |
+| Worker / D1 identity | Worker v89 `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic; D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485` | PASS (identity only) |
+| Owner / auth | PR #102 open/unmerged, 0 reviews/threads, no requested reviewer; production Owner/guard 0; three required Owner secret names absent; identity/custody BELUM DIKETAHUI | NO-GO |
+| D1 / ledger | 24 tables, 28 migrations through 0028; Koin operational rows 0; legacy wallets 18; all SELECT-only | NO-GO for functional changes |
+| Outcome / Admin | BATCH_QUOTA rejected by current source and migration 0028; payout accepts 85–95 vs required 89–95 | NO-GO |
+| Market Reference | Legacy provider module lacks EUR/USD and 30m, uses PAXG gold proxy, not wired to Koin Member | NO-GO |
+| QA / review | PR #102 exact-head CI #1484 SUCCESS, 381 pass / 0 fail / 3 TODO; independent human review absent; deployment skipped | PARTIAL / NO-GO |
+
+No public/auth pages, production Worker/version/traffic, D1 schema/data, balances, ledger, rounds, settlements, users, sessions or secrets changed. No production migration, Owner provisioning or deployment occurred. Production SQL rows_written=0; changed_db=false.
+
+Next exact task: `G0-RUN275-API-INVENTORY-AND-OWNER-ROUTE-ENFORCEMENT-RECHECK`.
