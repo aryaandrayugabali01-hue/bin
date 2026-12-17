@@ -127,7 +127,7 @@ CREATE TABLE koin_rounds_replacement_v31 (
   UNIQUE(user_id, idempotency_key),
   CHECK (ends_at > starts_at),
   CHECK ((policy_scope='GLOBAL' AND target_user_id IS NULL AND user_policy_version IS NULL AND policy_version=global_policy_version)
-    OR (policy_scope='PER_USER' AND target_user_id=user_id AND user_policy_version IS NOT NULL AND policy_version=user_policy_version)),
+    OR (policy_scope='PER_USER' AND target_user_id=user_id AND user_policy_version IS NOT NULL AND policy_version=user_policy_version))
 );
 
 INSERT INTO koin_rounds_replacement_v31 (
