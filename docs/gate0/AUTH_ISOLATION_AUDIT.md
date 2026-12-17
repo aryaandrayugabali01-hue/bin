@@ -3010,3 +3010,8 @@ PR #107 now includes in-memory SQLite D1 integration assertions for Member A/B G
 ## Run 281 — active Owner bindings and PR #106 hardening (2026-12-18T00:34:15+07:00)
 
 Active Worker settings expose only ADMIN_USERNAME/ADMIN_PASSWORD, Google OAuth client IDs and DB binding; Owner credential and bootstrap-key names are absent. D1 has zero Owner and zero owner_guard rows. PR #106 head `a3dc270084ce52fecb2f84b3c5e5637b558c3d2d` adds Owner-session fallback and a regression test that a Member token copied into the Admin cookie namespace receives 403. Exact-head CI #1592 is IN_PROGRESS; Codex review is RUNNING; formal GitHub reviews 0 and security review incomplete. PR remains open/unmerged. Evidence: [Run 281](evidence/run281-live-package-worker-d1-owner-session-public-qa-20261218-0034wib.md).
+
+
+### Run 281 CI follow-through (2026-12-18T00:34:15+07:00)
+
+PR #106 exact head `a3dc270084ce52fecb2f84b3c5e5637b558c3d2d` completed Actions run #1592 successfully. Full local migration application, source packing, `npm run check`, and `npm test` passed: 358/358, 0 failures; Worker deploy job SKIPPED. Codex code review completed with no major findings. Formal GitHub review submissions remain 0 and the separate security-review metadata remains null; PR is open/unmerged. The new Member-token-in-Admin-cookie regression assertion is included in this passing exact-head test run. Evidence: [Run 281](evidence/run281-live-package-worker-d1-owner-session-public-qa-20261218-0034wib.md).
