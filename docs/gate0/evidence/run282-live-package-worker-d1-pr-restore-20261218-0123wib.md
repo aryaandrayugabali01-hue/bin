@@ -117,3 +117,11 @@ The active Worker content endpoint was inspected read-only (no script upload/upd
 **Current decision:** Gate 0 remains NO-GO. The restore verifier PR is a synthetic/local QA guardrail proposal; no production snapshot export or restore was run. Existing main tests still encode 0029's 50% seed and rejection of BATCH_QUOTA as legacy behavior; the QA branch labels those assertions as Gate0 blockers rather than active v1.1 acceptance.
 
 **Next exact task:** poll PR #109 latest-head CI; if green, retain it as a draft QA proposal and continue the remaining Gate 0 evidence. Next independent checks: verified HTTP status/smoke for public routes and the active Worker's actual cron schedule; keep production read-only.
+
+## Run 282 follow-up — Cloudflare deployed architecture and API/UI wiring
+
+- Fresh Cloudflare Worker diagram recheck: active deployment remains v89 at 100%; Cron trigger is `* * * * *` (every minute). The deployed `scheduled()` handler invokes `settleDueRounds(env)` via `ctx.waitUntil` and logs errors, so backend recovery retries due rounds every minute.
+- Member API inventory confirmed from deployed `src/koin-engine.js`: `GET /api/koin/account`, `GET /api/koin/rounds`, `GET /api/koin/rounds/:id`, `POST /api/koin/rounds`, `GET /api/koin/policy`, `GET /api/koin/ledger`.
+- Admin API inventory: `GET /api/admin/koin/overview`, `GET /api/admin/koin/policies`, `GET /api/admin/koin/audit`, `GET /api/admin/koin/batches`, `GET /api/admin/koin/accounts/:id`; `POST /api/admin/koin/policies/global`, `POST /api/admin/koin/policies/per-user`, `POST /api/admin/koin/pause`, `POST /api/admin/koin/accounts/:id/provision`.
+- The deployed Member UI has no calls to the six Member Koin endpoints. Admin UI calls overview/policies and submits Global/Per User/provision; no pause or batch endpoint is called from Admin UI. API route schemas, auth and handler ownership are source-inspected; rate-limit policy and external consumers remain BELUM DIKETAHUI.
+- PR #109 latest head `154f212354765bfc1602a47c3a6f6d077a9cc0b6` rerun CI #50129792578 was IN_PROGRESS at the last poll. Prior head CI #50128481773 passed 363/363.
