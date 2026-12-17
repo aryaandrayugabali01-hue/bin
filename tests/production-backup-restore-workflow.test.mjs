@@ -13,6 +13,7 @@ const verifier = await readFile(new URL('../scripts/verify-restored-production-d
 test('snapshot workflow uses supported Cloudflare token fallback and exports production read-only', () => {
   assert.match(workflow, /secrets\.CLOUDFLARE_API_TOKEN \|\| secrets\.CF_API_TOKEN \|\| secrets\.CLOUDFLARE_TOKEN/);
   assert.match(workflow, /wrangler d1 export biner-db --remote/);
+  assert.doesNotMatch(workflow, /wrangler d1 execute biner-db --remote/);
   assert.doesNotMatch(workflow, /CLOUDFLARE_D1_BACKUP_TOKEN/);
 });
 
