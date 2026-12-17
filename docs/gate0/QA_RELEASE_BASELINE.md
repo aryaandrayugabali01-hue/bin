@@ -3473,3 +3473,15 @@ Evidence: `evidence/run252-public-route-asset-restore-acceptance-20261217-0227wi
 - PR #102 remains OPEN/unmerged with 0 review submissions and 0 review threads; independent security review remains outstanding. PR #103 remains draft/open/unmerged. No deployment.
 - Worker v89 is still at 100% traffic. D1 production remains at 0028; 0029/0030 unapplied. Production Owner/guard and Koin operational rows remain zero. Read-only metadata: rows_written=0; changed_db=false.
 - Active ZIP has no initial 50% Global target; migration 0029's 50% seed is not established by the active package. See [Run 264 evidence](evidence/run264-pr102-ci-and-d1-contract-recheck-20261217-0727wib.md).
+
+
+## Run 265 - CI and production release provenance recheck (2026-12-17T08:37:20.689+07:00)
+
+- PR #102 exact head: `7390f5c539a491c852227a475b2b623372671511`; GitHub Actions run #1484 / `49933039320`: SUCCESS.
+- Validation: `npm run check` PASS; `npm test`: 384 total, 381 passed, 0 failed, 3 TODO. Local D1 full migration history ran only in isolated test storage. Production deployment job SKIPPED.
+- PR #102 remains OPEN/unmerged; submitted reviews 0; review comments 0. Independent security review is still outstanding.
+- Worker v89 source map was fetched from Cloudflare and all 9 module source blobs match main-history commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`. Current main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797` is 20 commits ahead and has changed `src/ui.js` and `src/koin-engine.js`; production D1 remains at migration 0028 while current main includes 0029/0030. No production deployment was performed.
+- Fresh public GET smoke: 42 URLs, 40x200, expected `/sitemap.xml` 404, expected invalid-MOU 410, 22/22 static assets 200. Root screenshot 390x844/DPR1 persisted with raw SHA-256 `dd630d8a9399f4cd00af3c679586e8e41f54674dc6b470d049297ce13aecc2cc`. Numeric screenshot diff/SSIM and Admin/Owner screenshots remain open.
+- Current-main local `npm run check` and `npm test` were not run in this environment; the cited CI belongs to PR #102's exact head, not current main. Production Worker/D1, public/auth pages, users and balances were not changed.
+
+**Release decision:** NO-GO. The candidate CI result is useful but does not establish Gate 0 GO, Owner review, production D1 migration parity, rollback acceptance, or full public/auth/member regression.
