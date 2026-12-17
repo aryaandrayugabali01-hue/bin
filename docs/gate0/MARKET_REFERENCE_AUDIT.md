@@ -803,3 +803,10 @@ Downloaded active Worker v89 source has legacy `.vxc` symbols (including `XAUUSD
 - Direct active Worker v89 bundle contains Member quote assets `XAUUSD.vxc`, `BTCUSD.vxc`, `EURUSD.vxc`, `XAGUSD.vxc`, and `ETHUSD.vxc`.
 - These are not the active ZIP's canonical visual references `BTC/USDT`, `ETH/USDT`, `XAU/USD`, `EUR/USD`.
 - This is deployed-bundle evidence, not a guess from current main source. No market provider or quote API was changed.
+
+
+## Run 280G — deployed market provider and Member Arena mapping
+
+The deployed Worker v89 source map confirms src/market-data.js matches main exactly. Legacy ticker providers are Kraken -> Binance -> CoinGecko with 5s cache TTL, 60s maximum stale cache, 5s ticker timeout and 503 MARKET_DATA_UNAVAILABLE after stale expiry. Legacy trade snapshots use Binance -> Kraken, 5s cache and 60s stale fallback; 7s provider request timeout. Supported bases are PAXG, BTC, ETH, BNB, SOL, XRP and GOLD/PAXG proxy. No true XAU/USD or EUR/USD feed exists in this module.
+
+Member Arena lists BTC/USDT, ETH/USDT, XAU/USD and EUR/USD but displays Feed visual belum tersedia / Grafik referensi belum tersedia; no Koin market-data hook or required 1m/5m/15m/30m/1H selector is connected. Legacy trading UI has a different symbol/timeframe set. The Koin engine does not read market prices/candles/tickers for outcomes; the market reference remains visual-only. Evidence: evidence/run280-market-reference-provider-audit-20261217-2343wib.md.
