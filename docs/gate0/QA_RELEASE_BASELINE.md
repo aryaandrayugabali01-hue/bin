@@ -1,3 +1,14 @@
+## Run 277 — exact-head PR #106 CI and production release boundary
+
+- PR #106 head `f58488b1a4a72fd44190e2e11cef0e393114cf99`, base main `52880de973c59bb2e2f6832b79fca4edd250e80f`, remains open/unmerged.
+- GitHub Actions run #50054849405 completed SUCCESS. `validate` job passed source pack, dependency installation, full migrations on isolated local D1, and source/regression validation. Existing Worker deploy job was SKIPPED.
+- This run did not execute a local checkout; validation evidence is from the exact-head CI job. No production deployment, D1 write/migration, restore, user provisioning, or secret update occurred.
+- Cloudflare currently reports Worker version 89 at 100% traffic. D1 production remains at 28 migrations through 0028. D1 list metadata `num_tables=0` conflicts with database detail/SQL catalog 24; preserve the SQL catalog as schema evidence.
+- Direct web retrieval of `/`, `/privacy`, and `/terms` returned an internal access error; no fresh public HTTP status/screenshot is claimed in this run. Prior public baseline remains the evidence set.
+- Full evidence: `evidence/run277-live-revalidation-20261217-2025wib.md`.
+
+---
+
 ## Run 11B — legacy ownership test evidence detail — 2026-12-12T00:36:59.010+07:00
 
 Inspection of PR #32 test source confirms its 390/390 CI suite includes:
