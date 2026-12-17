@@ -1006,3 +1006,49 @@ Current navigation findings:
 
 The three Admin Winrate mockups in the active ZIP are Global, Per User, and Audit Log. Current Admin UI has one Winrate tab combining Global/Per User and a generic Audit tab; it calls /api/admin/audit, not /api/admin/koin/audit. The dedicated Koin policy audit screen is therefore not wired.
 
+
+
+## Run 267 — 26-artboard source and interaction acceptance refresh (2026-12-17T10:31:26+07:00)
+
+The active ZIP register and PNG directory contain exactly 26 artboards (9 Member, 14 derived states, 3 Admin). Current-main source is the candidate map, not the deployed UI: main src/ui.js blob f11188470a6e39df566a3844792b4538eee3dbe4 and src/koin-engine.js blob a7f05d48dc95c113fa9651cf179af580cceb95d2 differ from Worker v89 source-map blobs recorded in Run 265.
+
+| Artboard | Internal SPA route | Builder | Acceptance |
+|---|---|---|---|
+| 01 Beranda Gim | home | memberKoinHomeView(), ui.js:5034 | Builder exists |
+| 02 Arena Tantangan | arena | memberKoinArenaView(), ui.js:5053 | Four canonical symbols; no live quote feed |
+| 03 Ronde Berjalan | contracts | memberKoinRoundsView(), ui.js:5132 | Builder exists; no visible countdown |
+| 04 Log Ronde | results | memberKoinLogView(), ui.js:5139 | Builder exists; Top Up tab is inert placeholder |
+| 05 Statistik & Performa | profit | memberKoinStatsView(), ui.js:5191 | Derived from rounds; no stats API |
+| 06 Tas Koin | sim-wallet | memberKoinBagView(), ui.js:5208 | Materialized account + ledger history |
+| 07 Profil & Keamanan | profile | memberKoinProfileView(), ui.js:5225 | Profile/security subroutes |
+| 08 Notifikasi | messages | memberKoinNotificationsView(), ui.js:5271 | Session-owned list/read; no detail route |
+| 09 Pusat Bantuan | help | memberKoinHelpView(), ui.js:5280 | Static FAQ |
+
+These are internal SPA states selected by render() at ui.js:5292–5302, not nine independent URLs. The Koin drawer/navigation does not expose contracts, profit, and sim-wallet as first-class destinations; reachability for screens 03/05/06 remains NO-GO.
+
+Shared data path: loadMemberKoinData() reads policy/account/rounds and optionally ledger; polling is 2 seconds while a RUNNING round exists and 30 seconds otherwise. Notifications poll separately. State is in memory; round idempotency uses sessionStorage. Generic loading/error/empty flags exist, but per-screen browser recovery acceptance is not evidenced. CSS is scoped under biner-koin-, biner-arena-v11-, biner-log-v11-, biner-profile-v11- selectors.
+
+Bottom navigation remains Home → Arena → Log → Profil, while the active ZIP requires Beranda → Log → Arena → Profil. memberNavTarget() maps round and Top Up detail to Log, so detail pages highlight a tab although the ZIP requires no active tab on secondary/detail pages.
+
+Preview/confirm uses one sheet: PRATINJAU opens the sheet without POST/reservation; NAIK/TURUN updates the same sheet; only final confirmation posts once with an idempotency key; Batal closes without API. Two defects remain: PRATINJAU does not explicitly clear a previously selected direction, and Batal/close remains available while the request is busy. Exact disclosure text is abbreviated.
+
+| Derived state | Current-main status |
+|---|---|
+| 10 Drawer | Implemented |
+| 11 Pilih Grafik | Partial; canonical four only, no feed/timeframes |
+| 12 Preview | Implemented in same sheet; stale direction can persist |
+| 13 Confirm | Same sheet; disclosure/payout copy mismatch |
+| 14 Processing | Partial; button-busy state only |
+| 15 Active round | Partial; no countdown |
+| 16 Finished round | Implemented for MENANG/KALAH |
+| 17 Round detail | Implemented |
+| 18 Koin history detail | NOT IMPLEMENTED as a dedicated view/route |
+| 19 Notification detail | NOT IMPLEMENTED as a dedicated view/route |
+| 20 Profile subpages | Partial |
+| 21 Logout confirm | Implemented |
+| 22 Empty/error states | Partial; generic flags/helpers only |
+| 23 Top Up placeholder | Disabled Segera Hadir and no payment API/mutation; extra inert detail route exists |
+
+Admin artboards: Global and Per User share one Winrate tab, not separate screens; no BATCH_QUOTA, pause/resume or effective-time controls; Audit Log reads generic /api/admin/audit rather than /api/admin/koin/audit. Three Admin screens remain PARTIAL/NO-GO.
+
+Tests are primarily static source/markup assertions; browser E2E for all 26 artboards is not evidenced.

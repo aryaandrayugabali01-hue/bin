@@ -1783,3 +1783,24 @@ Schema compatibility:
 - Main migration 0029 seeds a 50% Global policy. The active ZIP does not specify an initial Global value; do not treat this seed as approved.
 - Every D1 query in Run 266 was SELECT-only; rows_written=0, changed_db=false.
 
+
+
+## Run 267 — production D1 schema and ledger refresh (2026-12-17T10:31:26+07:00)
+
+Read-only production database: biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485, binding DB. sqlite_master lists 24 application tables plus Cloudflare _cf_KV and sqlite_sequence. Applied migrations: 28, latest 0028. Main migrations 0029 and 0030 are not applied.
+
+Aggregate counts: legacy wallets 18; legacy ledger 0; deposits 0; withdrawals 0; exchange trades 0; idempotency requests 0; notifications 0. Koin accounts 0; Koin admin operations 0; Koin ledger 0; policy versions 0; policy batches 0; policy audit 0; rounds 0. Owner 0, Admin 1, Member 3, owner_guard 0, sessions 3. koin_policy_control has one row with is_paused=0. No Global policy or Member Koin accounts exist.
+
+Actual schema:
+- koin_accounts stores materialized available_cents and reserved_cents; accountSummary() reads these fields.
+- koin_ledger stores integer-cent deltas and after-balances; update/delete protections make it append-only.
+- koin_admin_operations supports PROVISION with actor, role, target, reason and idempotency key.
+- koin_policy_versions stores scope, target, version, winrate, mode/batch fields, enabled status, effective/expiry time, reason and actor; policy versions are immutable.
+- koin_policy_batches stores scope_key, GLOBAL/PER_USER scope, target, policy versions, quota wins, remainder numerator, rounding adjustment, allocation counters and status; it is empty.
+- koin_policy_audit stores event, actor, scope, target, before/after JSON, reason, effective time and request id; it is empty.
+- koin_policy_control stores the global pause flag; currently not paused.
+- Production koin_rounds CHECK accepts only legacy symbols XAUUSD.vxc, BTCUSD.vxc, CADJPY.vxc, EURUSD.vxc, EURCAD.vxc, XAGUSD.vxc. Status is RUNNING/SETTLED; outcomes are MENANG/KALAH. Payout constraints are 85–95 profit percent / 18,500–19,500 total multiplier basis points.
+- Production triggers include reservation, settlement validation/application, immutable ledger/policy protections, koin_policy_config_only_winrate and koin_round_probability_only. The latter rejects BATCH_QUOTA despite batch columns/tables.
+- Main migration 0030 adds canonical symbols but is not applied. No production migration occurred.
+
+Balance is materialized in koin_accounts; koin_ledger is the immutable audit trail. Reservation/settlement are trigger-backed on the same D1 statement; idempotency is unique per user. All SQL was SELECT-only; rows_written=0; changed_db=false. Current Time Travel bookmark is 00000381-00000000-00005144-d7b3f2b58ae70384fd276d079c10a7b4; no restore was run.

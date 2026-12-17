@@ -6418,3 +6418,21 @@ Additional authority conflict: current main README and 15 December amendment ret
 
 No functional round, ledger, balance, provisioning, schema, or production deployment work may proceed until the decision matrix is fully evidenced and Gate 0 becomes GO.
 
+
+
+## Run 267 — decision matrix refresh (2026-12-17T10:31:26+07:00)
+
+| Area | Fresh evidence | Decision |
+|---|---|---|
+| Baseline identity | Exact package, main/audit heads, Worker v89/100%, D1 UUID/migration 0028 | PASS for identity |
+| Public baseline | Run 265 route/asset smoke and screenshot remain; no fresh capture; pixel diff/SSIM and Admin/Owner visual comparison open | PARTIAL |
+| Frontend | Nine builders exist in main, but 03/05/06 lack Koin navigation entrypoints; states 18/19 missing; active round lacks countdown; nav order/detail highlighting wrong; Admin screens partial; main UI is not deployed in v89 | NO-GO |
+| API | Member session ownership mapped; current-main API differs from deployed Koin engine; Koin rate-limit/CORS/consumer details incomplete; first Owner bootstrap blocked | NO-GO |
+| DB/ledger | Koin schema/triggers inspected; no Koin account/policy/ledger/round data; migration 0030 not applied; BATCH trigger rejects mode; payout 85–95 | NO-GO |
+| Outcome/Admin | PROBABILITY only; BATCH_QUOTA rejected; payout lower bound wrong; Admin pause/audit UI absent; PR #103 unmerged | NO-GO |
+| Market | Four placeholders; no provider/freshness/timeframe selector; D1 symbol schema legacy .vxc | NO-GO |
+| Auth/isolation | Member session owner is server-derived; Owner=0/guard=0 and secrets absent; PR #102 unreviewed | NO-GO |
+| QA/release | CI passes; tests conflict with active ZIP; Time Travel bookmark exists but restore and Worker rollback untested; main unprotected | PARTIAL |
+| Overall | Multiple critical frontend, source/deployment, schema, outcome and Owner blockers | NO-GO |
+
+**OVERALL: GATE 0 NO-GO.** No functional round, outcome, balance, ledger, provisioning or migration work is authorized.

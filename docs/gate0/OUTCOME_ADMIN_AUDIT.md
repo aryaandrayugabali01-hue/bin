@@ -1169,3 +1169,16 @@ Critical mismatches with the active ZIP:
 - Current source and DB enforce 100.00–100,000.00 Koin stake bounds; those bounds are absent from the active ZIP and remain **BELUM DIKETAHUI**.
 - The active Worker v89 source map still contains the pre-main engine contract; it does not contain the canonical BTC/USDT symbol string. Production D1 migration 0028 also retains the old .vxc symbol constraint. Main's migration 0030 is required for canonical symbols but does not fix BATCH_QUOTA or payout range.
 
+
+
+## Run 267 — outcome and Admin Winrate contract refresh (2026-12-17T10:31:26+07:00)
+
+- resolvePolicy() checks global pause first, resolves active Global policy, then an enabled/effective/unexpired Per User override; otherwise Global applies. Accepted rounds store policy scope, version, effective rate/time and policy_snapshot_json.
+- Server-side probability generates planned_outcome; client does not submit outcome or effective rate. Terminal state is RUNNING→SETTLED and terminal outcomes are MENANG/KALAH only.
+- Conditional settlement plus D1 triggers apply balance/ledger changes atomically. Unique (user_id,idempotency_key) prevents duplicate creation. Scheduled Worker recovery calls settleDueRounds() every minute.
+- Critical mode mismatch: active ZIP requires PROBABILITY and BATCH_QUOTA. Current main insertPolicy() rejects distributionMode/mode/batchSize and hardcodes PROBABILITY. Production trigger koin_round_probability_only also rejects BATCH_QUOTA. The batch table has no create/allocate API and is empty.
+- Critical payout mismatch: source and production schema allow 85–95% profit / 1.85x–1.95x total payout. Active ZIP requires r=0.89–0.95 and total H/M=1.89x–1.95x.
+- Initial Global numeric value is BELUM DIKETAHUI in the active ZIP. Migration 0029 seeds 50%, is not applied, and is not active-package authority.
+- Admin UI combines Global and Per User in one tab, has no batch/pause/effective-time UI, and reads generic /api/admin/audit rather than /api/admin/koin/audit.
+- PR #103 proposes an atomic Global Pause admission guard; CI #1348 passed, but the PR is draft/unmerged/unreviewed and has no production effect.
+- Current tests explicitly assert 85–95 and BATCH_QUOTA retirement; green CI is not active-ZIP acceptance.

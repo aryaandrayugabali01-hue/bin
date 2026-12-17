@@ -750,3 +750,10 @@ Production `koin_rounds` table CHECK currently accepts only legacy .vxc symbols;
 - Production Worker v89 source map retains legacy broker-style .vxc symbols. Current main UI/engine use the canonical pairs BTC/USDT, ETH/USDT, XAU/USD, EUR/USD, but production D1 migration 0028 still rejects those values. Migration 0030 is not applied.
 - Market Reference remains **NO-GO** until the Koin-only visual feed, all four symbols, all five timeframes, timestamp/freshness and error states are implemented and tested. Outcome must remain independent of market price.
 
+
+
+## Run 267 — Market Reference refresh (2026-12-17T10:31:26+07:00)
+
+Current-main Member UI shows BTC/USDT, ETH/USDT, XAU/USD and EUR/USD as canonical references. Koin Home/Arena still show “Feed visual belum tersedia” placeholders. No provider fetch, quote timestamp, freshness/stale threshold, refresh, disconnect/rate-limit handling or fallback is wired into the Koin view. Arena renders round durations 15s/30s/45s/60s/5m; required Market Reference timeframes 1m/5m/15m/30m/1H are absent.
+
+Current-main validateRoundInput() accepts canonical symbols, while production D1 koin_rounds still constrains legacy .vxc symbols because migration 0030 is unapplied. Worker v89 uses the older Run 265 source snapshot, so current-main symbol support is not deployed. Legacy market-data code is separate from Koin and no Koin callsite was found. Outcome uses server-side policy probability and does not read market price. Provider/API mapping and freshness policy remain BELUM DIKETAHUI.
