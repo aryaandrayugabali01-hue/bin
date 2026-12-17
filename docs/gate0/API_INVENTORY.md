@@ -1,3 +1,16 @@
+## Run 282 — deployed Worker session selection for Koin Admin
+
+Direct inspection of active Worker v89 script content confirms:
+
+- `currentUser(request, env, cookieName)` reads only the supplied session cookie and resolves the user from the hashed `sessions.token_hash` row.
+- The deployed request dispatcher selects `biner_admin_session` for every `/api/admin/*` path, `biner_owner_session` only for `/api/owner/*`, and `biner_session` otherwise.
+- Koin Admin endpoints are under `/api/admin/koin/*`. The deployed `handleKoinRequest` accepts roles `admin` or `owner`, but the route supplies a user resolved from the Admin cookie only. An Owner cookie is not selected for this path. The deployed bundle does not contain `requireKoinAdminUser`.
+- Current main has a newer Owner fallback helper, but it is not present in the active Worker bundle. Active Worker bindings also lack Owner credential/bootstrap secret names.
+
+Result: Member identity is session-derived, but Owner access to Koin Admin is not established and is blocked by the deployed cookie-path selection. Exact request/response schemas and external consumers still require full inventory.
+
+---
+
 ## Run 282 — current main session boundary
 
 - Main `src/index.js`: `currentUser` resolves the actor from a hashed server-side session cookie and checks the Owner guard; `requireKoinAdminUser` accepts Admin session then guard-bound Owner session. The Koin dispatcher passes the server-resolved user into `handleKoinRequest` (source around lines 84–114 and 753–760).
