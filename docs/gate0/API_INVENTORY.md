@@ -2880,3 +2880,27 @@ PR #106 candidate now passes exact-head CI run 50054849405 (358/358, no skipped/
 ## Run 280 — live deployed Owner and Koin Admin API auth
 
 Cloudflare source-map inspection of active Worker v89 confirms /api/owner/* selects biner_owner_session, including /api/owner/bootstrap; the bootstrap handler then requires BINER_BOOTSTRAP_KEY. This makes first-time bootstrap unreachable without an existing Owner session. The deployed /api/admin/koin/* path has no Owner-session fallback and requires the Admin session. Worker binding metadata lacks OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY. Current main contains the Member-session bootstrap exception and Origin/Fetch-Metadata guard, but those changes are not deployed. PR #106 adds requireKoinAdminUser for /api/admin/koin/* (Admin first, then Owner role only) and tests Owner allowed / Member denied; exact-head CI #1547 passed, but the PR remains open and has no formal security review. Evidence: evidence/run280-live-worker-source-d1-policy-isolation-20261217-2325wib.md.
+
+## Run 282 — current-main Koin API and security recheck (2026-12-18)
+
+Source: src/koin-engine.js lines 200–281, 283–333, 334–515, 517–541; src/index.js lines 82–114, 589–598, 613–633, 751–771.
+
+Member API surface:
+- GET /api/koin/policy — resolves effective Global/Per User policy and pause status.
+- GET /api/koin/account — settles due rounds then returns account summary and round statistics.
+- POST /api/koin/rounds — validates symbol/direction/duration/stake and Idempotency-Key, resolves policy, checks pause/provisioning/available Koin, stores policy snapshot and server-planned MENANG/KALAH, creates RUNNING round.
+- GET /api/koin/rounds?status=all|active|finished — owner-scoped list.
+- GET /api/koin/rounds/:uuid — owner-scoped detail; query filters by both round ID and user.id.
+- GET /api/koin/ledger?limit=1..100 — owner-scoped ledger.
+
+Admin API surface: GET /api/admin/koin/overview, GET /api/admin/koin/policies, POST /api/admin/koin/policies/global, POST /api/admin/koin/policies/per-user, POST /api/admin/koin/pause, POST /api/admin/koin/accounts/:uuid/provision, GET /api/admin/koin/accounts/:uuid, GET /api/admin/koin/audit and GET /api/admin/koin/batches. The batch endpoint is read-only; no BATCH_QUOTA allocation/settlement endpoint exists in the inspected handler.
+
+Ownership: handleKoinRequest(request,env,user) receives the server-derived user from requireUser/currentUser; Member endpoints require role user, Admin Koin requires admin|owner. Member SQL consistently binds user.id; round detail includes id=? AND user_id=?. Client-supplied user_id is not used for round ownership. PR #108 A/B profile tests verify PATCH /api/profile uses session user ID even if a foreign user_id is supplied.
+
+Validation/idempotency: allowed symbols BTC/USDT, ETH/USDT, XAU/USD, EUR/USD; directions NAIK/TURUN; durations 15/30/45/60/300 seconds; current source stake bounds 100–100,000 Koin. Errors include INVALID_SYMBOL, INVALID_DIRECTION, INVALID_DURATION, KOIN_STAKE_OUT_OF_RANGE, KOIN_POLICY_PAUSED, KOIN_POLICY_NOT_CONFIGURED, KOIN_ACCOUNT_NOT_PROVISIONED, INSUFFICIENT_KOIN, ROUND_CREATE_FAILED, INVALID_ROUND_FILTER, ROUND_NOT_FOUND, INVALID_LIMIT and IDEMPOTENCY_REPLAY/REUSED. Duplicate same-payload request returns existing round; changed payload with same key returns 409.
+
+Policy mismatch: Admin insertPolicy explicitly rejects distributionMode, mode and batchSize as unsupported fields; startRound snapshots distribution_mode='PROBABILITY' only. The active package requires PROBABILITY and BATCH_QUOTA, isolated Global/Per User batches and randomized server-side batch ordering. This is a critical implementation gap.
+
+Security: currentUser resolves cookie session via sessions JOIN users; Admin/Owner role checks exist. Mutating methods reject mismatched Origin or Sec-Fetch-Site: cross-site with 403. Response headers include nosniff, referrer policy, frame deny and permissions policy; no permissive CORS allow-origin header is set. Auth attempts are rate-limited, but no Koin-specific per-user rate limiter was found in the inspected handler; mark BELUM DIKETAHUI / not implemented in Koin route until full route-wide proof. Legacy financial APIs return 410.
+
+Live GET /api/health returned HTTP 200 and reports mode KOIN_PREVIEW, koinEngine NOT_CONFIGURED and adminWinrate NOT_CONFIGURED. GET /api/system/info reports initial provisioning 0, Top Up DISABLED, current bounds 100–100,000, durations [15,30,45,60,300], payout 1.85–1.95. These are current-main/runtime observations; the package does not authorize all those values. No production write was performed.

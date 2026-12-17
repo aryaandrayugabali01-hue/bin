@@ -6920,3 +6920,7 @@ PR #105 (`fix: remove retired batch quota schema from BINER v1.1`) was confirmed
 ### Run 282 — PR #108 A/B profile CI completion (2026-12-18)
 
 The earlier Run 282 capture marked PR #108 CI #1646 as in progress. It subsequently completed **SUCCESS** on exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`: 366/366 tests, `npm run check` PASS, `npm test` PASS, local migrations PASS, production deploy SKIPPED. Profile PATCH A/B tests confirm foreign `user_id` input cannot redirect writes or audit ownership away from the authenticated session. Gate 0 remains NO-GO due production Worker/D1 blockers; no production change occurred.
+
+## Run 282 — frontend/API/market source findings (2026-12-18)
+
+Current main source maps all nine Member views and shared data/polling helpers, but memberNavTarget highlights bottom tabs on secondary/detail pages (all-symbols, koin-round-detail, koin-topup-detail and account/security subpages), contrary to the active navigation contract. The Arena has no connected market feed/timeframe selector; confirmation disclosure copy differs from the required exact sentence and shows 1.85x–1.95x instead of 1.89x–1.95x. The current API has owner-scoped Member routes and idempotent round creation, but Admin policy input rejects BATCH_QUOTA and round snapshots are hardcoded to PROBABILITY. Health endpoint reports KOIN_PREVIEW / not configured. Legacy market providers do not supply the required XAU/USD/EUR/USD Member feed. These source-level gaps are additional Gate 0 NO-GO findings; no runtime code was changed in this run.

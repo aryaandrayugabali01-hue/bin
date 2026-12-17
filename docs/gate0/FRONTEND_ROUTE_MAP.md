@@ -1122,3 +1122,21 @@ The prior claim that Member Koin API calls were absent is superseded. Current `s
 ## Run 280G — Member Arena market integration
 
 The Member Arena UI lists the four canonical symbols but renders static placeholders for quote/chart data and does not connect to the legacy market-data module. It has round-duration controls, but no required market-reference timeframe selector for 1m/5m/15m/30m/1H. The legacy trading module's market feed is a separate UI path with PAXG/BTC/ETH/BNB/SOL/XRP/GOLD and 1m/5m/15m/1H/4H/1D periods. Detailed provider/freshness evidence: evidence/run280-market-reference-provider-audit-20261217-2343wib.md.
+
+## Run 282 — current Member UI source conformance (2026-12-18)
+
+Current src/ui.js maps the nine primary Member screens: home → Beranda Gim (memberKoinHomeView, around line 5042); arena → Arena Tantangan (memberKoinArenaView, 5053); contracts → Ronde Berjalan (memberKoinRoundsView, 5132); results → Log Ronde (memberKoinLogView, 5139); profit → Statistik & Performa (memberKoinStatsView, 5191); sim-wallet → Tas Koin (memberKoinBagView, 5208); profile → Profil & Keamanan (memberKoinProfileView, 5225); messages → Notifikasi (memberKoinNotificationsView, 5271); help → Pusat Bantuan (memberKoinHelpView, 5280). Render map: src/ui.js lines 5292–5307.
+
+Shared components include memberKoinHeader, memberKoinNotice, memberKoinEmptyState, memberKoinRoundCard, memberKoinOutcomeRecord, memberKoinModalHtml, memberKoinConfirmHtml and memberKoinOutcomeModalHtml. Navigation ownership is memberNavigate, memberBack, memberNavTarget and globalMenu at src/ui.js lines 4834–4880.
+
+Confirmed navigation defect: memberNavTarget returns a primary tab for all-symbols, koin-round-detail, koin-topup-detail, account-settings, koin-password, koin-verification and koin-settings. The active package requires secondary/detail screens not to highlight a bottom tab. No code was changed during Gate 0.
+
+Data hooks: loadMemberKoinData (4898–4924) loads GET /api/koin/policy, /api/koin/account, /api/koin/rounds?status=all and optionally /api/koin/ledger?limit=100 via Promise.allSettled. updateMemberKoinPolling (4925–4943) polls every 2 seconds with an active round and every 30 seconds otherwise. The api() helper at line 3817 uses credentials:'include', JSON and optional Idempotency-Key; no client user_id is sent for round creation. State flags include koinRefreshing, koinError and koinBusy. No durable client cache beyond state/sessionStorage idempotency was observed.
+
+Arena/confirmation: memberKoinArenaView renders four canonical symbol labels but quote/chart values are static placeholders and “Feed visual belum tersedia” / “Grafik referensi belum tersedia”; there is no 1m/5m/15m/30m/1H selector. PRATINJAU and NAIK/TURUN produce the same confirmation-sheet component; only submitMemberKoinRound (4952+) sends one POST. It sends symbol/direction/stake/duration/idempotency key, not user ID.
+
+The confirmation copy at memberKoinConfirmHtml (around 5091) differs from the exact required disclosure sentence. It displays effective Winrate and source separately, but the sentence is shortened. It also displays a 1.85x–1.95x total multiplier; the active contract requires 1.89x–1.95x.
+
+Current UI hardcodes 15/30/45/60/300-second durations and 100–100,000 Koin bounds. The active package marks approved nominal min/max and duration contract as BELUM DIKETAHUI until verified; these are observations, not accepted product decisions. The view has no WBS preset amount controls. Top Up in the Log tab is disabled with “Segera Hadir”; a static koin-topup-detail view remains in the render map but no Top Up API/mutation is called by the disabled placeholder.
+
+Loading/error/empty: partial request failures are collected and reflected in koinError; empty states use memberKoinEmptyState; polling is state-dependent. Exact UI test coverage per artboard/state and precise CSS selector ownership remain BELUM DIKETAHUI. Member classes use biner-koin-*, biner-home-*, biner-arena-v11-*, biner-log-v11-*, biner-profile-v11-*; styles are bundled in static asset modules, but per-artboard selector mapping remains incomplete.
