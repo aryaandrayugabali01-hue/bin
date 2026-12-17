@@ -1,7 +1,7 @@
 # Run 265 - Public baseline and Worker source provenance
 
 **Task ID:** `G0-RUN265-PUBLIC-BASELINE-AND-WORKER-SOURCE-PROVENANCE-CLOSEOUT`  
-**Timestamp:** 2026-12-17 08:37:20.689 WIB (latest D1 read); route smoke 08:35:08-08:35:15 WIB; screenshot 08:36:14 WIB.  
+**Timestamp:** 2026-12-17 08:37:20.689 WIB (latest D1 read); route smoke 08:35:08-08:35:15 WIB; screenshot 08:36:57 WIB.  
 **Authoritative package:** `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`  
 **SHA-256:** `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`  
 **ZIP CRC:** PASS. **Manifest:** 64/64 payload files verified against SHA-256.  
@@ -57,7 +57,7 @@ Full path, final URL and content-type rows are stored in `evidence/public/run265
 
 - Route: `https://biner.my.id/`; origin HTTP 200; title `Biner | BINER`.
 - Capture: 390x844 CSS px, DPR 1, JPEG quality 60, viewport-only.
-- Captured: `2026-12-17T01:36:14.566Z` / `2026-12-17T08:36:14.566+07:00`.
+- Captured: `2026-12-17T01:36:57.223Z` / `2026-12-17T08:36:57.223+07:00`.
 - Raw JPEG bytes: 42,304.
 - Raw JPEG SHA-256: `dd630d8a9399f4cd00af3c679586e8e41f54674dc6b470d049297ce13aecc2cc`.
 - Screenshot artifact: `evidence/public/run265-home-v89-390x844-20261217.jpeg.base64`.
