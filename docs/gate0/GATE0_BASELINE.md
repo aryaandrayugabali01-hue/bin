@@ -1,3 +1,9 @@
+## Run 282 — active Worker content verification
+
+Read-only Cloudflare script content inspection of active Worker v89 confirms it is not contract-conformant with current main/ZIP: no `requireKoinAdminUser`, no `BATCH_QUOTA`, no canonical `XAU/USD`, payout floor 85%, total multiplier floor 1.85x. Active Koin Member screens still use legacy `.vxc` symbols and preview-only confirmation. Worker source-to-main commit mapping remains BELUM DIKETAHUI. No script update or deployment was performed.
+
+---
+
 ## Run 282 — current identity refresh
 
 - Main HEAD: `f607eaa68c7bcf7e2b266293aecc54da3ea5e10f`; audit branch prior HEAD: `dd539f47f6bc602ede2a0b850c015f6040aa7b53`.
