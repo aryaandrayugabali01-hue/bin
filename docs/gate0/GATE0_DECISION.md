@@ -6829,3 +6829,8 @@ PR #106 exact head `a3dc270084ce52fecb2f84b3c5e5637b558c3d2d` completed Actions 
 ### Run 281 — Owner-session fix merged; Gate 0 remains NO-GO (2026-12-18T00:34:15+07:00)
 
 PR #106 merged to main as `f607eaa68c7bcf7e2b266293aecc54da3ea5e10f`. Main CI #1601 passed local migrations, source pack, `npm run check`, and `npm test` 358/358; deploy job SKIPPED. Manual role/Owner-guard review passed for the changed path; formal GitHub review submissions remain 0 and separate security-review metadata remains null. Active Worker remains v89 at 100% traffic and does not yet contain the merged fix. Production Owner bindings/identity, Koin accounts/Global policy, BATCH_QUOTA trigger, payout range, legacy symbols, initial Global policy, and restore/rollback remain blockers. No production changes occurred. Evidence: [Run 281](evidence/run281-live-package-worker-d1-owner-session-public-qa-20261218-0034wib.md).
+
+
+### Run 281 — conflicting 15 December amendment closed (2026-12-18T00:34:15+07:00)
+
+PR #105 (`fix: remove retired batch quota schema from BINER v1.1`) was confirmed open/unmerged and explicitly contradicted the active 11 December ZIP: it removed BATCH_QUOTA, changed payout to 0.85–0.95, and seeded 50.00% Global Winrate. A comment records the authoritative package SHA and conflicts; PR #105 is now CLOSED, unmerged. Its migration 0031 and product amendment were not applied. PR #107 remains draft/open, test-only A/B policy coverage, exact-head CI #1587 364/364 PASS, and is not merged. Main CI #1601 on `f607eaa` completed SUCCESS with 358/358 and production deploy SKIPPED. Gate 0 remains NO-GO. Evidence: [Run 281](evidence/run281-live-package-worker-d1-owner-session-public-qa-20261218-0034wib.md).
