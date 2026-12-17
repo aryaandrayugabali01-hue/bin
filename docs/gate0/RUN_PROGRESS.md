@@ -2759,3 +2759,20 @@ Task ID: G0-RUN267-FRONTEND-ROUTE-STATE-ACCEPTANCE-AND-OWNER-PR-REVIEW-READINESS
 - Deploy existing BINER Worker job SKIPPED. No production deployment.
 - The CI result validates the current branch's existing tests and migration chain, not active-ZIP acceptance: current tests still assert the old tab order, 85–95 payout, and BATCH_QUOTA retirement.
 - Production D1 remains at 0028; this CI run applied the repository migration history only to its isolated local database.
+
+## Run 281 — live package, Worker, D1, Owner-session and public QA (2026-12-18T00:34:15+07:00)
+
+Task ID: `G0-RUN281-LIVE-IDENTITY-D1-OWNER-SESSION-PUBLIC-QA`.
+
+- Authoritative ZIP SHA `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; CRC PASS; manifest 64/64.
+- Inspected main `52880de`, active Worker v89 settings/health, production D1 schema/counts/triggers/migrations, Owner auth source, PR #106, restore/deploy workflows.
+- PR #106 test file changed on `fix/gate0-owner-koin-session-scope`: commit `a3dc270084ce52fecb2f84b3c5e5637b558c3d2d`; added forged Admin-cookie namespace rejection test. CI #1592 IN_PROGRESS; Codex review RUNNING.
+- Main CI #1542 PASS: source pack, local migrations, `npm run check`, `npm test` 358/358; deploy SKIPPED. PR #107 CI #1587 PASS: 364/364.
+- Added current public screenshots: mobile 390×844 SHA-256 `30c9c497a2f45f4a8afdaf207033c96571f9b4cc776d1ee8348c9d40f0df85fb`; desktop 1440×900 SHA-256 `5b441057f5eace1e9688a0b5f1f8bdc0d33dcdc93bac0cebdba1beaa1a1faa63`.
+- Production D1 SELECT-only: 28 migrations latest 0028; Owner 0, owner_guard 0, Koin accounts 0, Global policy 0, legacy wallets 18; batch trigger rejects BATCH_QUOTA; payout bounds 85–95; legacy symbols .vxc. `rows_written=0`, `changed_db=false`.
+- Files updated: eight Gate 0 reports plus new evidence `evidence/run281-live-package-worker-d1-owner-session-public-qa-20261218-0034wib.md`.
+- Acceptance: package integrity PASS; current Worker/D1 identity verified; current public home captures stored; main CI PASS; PR #107 A/B policy tests PASS.
+- Blockers: active Worker v89 and missing Owner bindings; PR #106 review/CI pending; no Owner identity; no Koin accounts/Global policy; BATCH_QUOTA/payout/symbol contract mismatch; migration 0029's 50% default is not specified in active ZIP; route-level public status, restore and rollback remain partial.
+- Production impact: no public/auth source, Worker, D1, balances, ledger, rounds, settlements, users, sessions or secrets changed.
+- Next exact task: `G0-RUN282-PR106-EXACT-HEAD-SECURITY-CI-AND-LOCAL-RESTORE-VERIFIER-CONFORMANCE`.
+- Evidence: [Run 281](evidence/run281-live-package-worker-d1-owner-session-public-qa-20261218-0034wib.md).
