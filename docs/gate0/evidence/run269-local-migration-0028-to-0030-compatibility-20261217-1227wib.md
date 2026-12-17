@@ -85,3 +85,9 @@
 - Findings: BATCH_QUOTA mismatch; payout lower-bound mismatch; hard-coded stake bounds; production snapshot restore outstanding; schema provenance needs restored-snapshot comparison.
 - Gate 0: NO-GO.
 - Next: `G0-RUN270-PRODUCTION-SNAPSHOT-RESTORE-AND-0028-TO-0030-DRILL`.
+
+
+## Additional repository spec-drift evidence
+
+- `tests/koin-engine.test.mjs` lines 275–281 contains the test title `BINER v1.1 formally retires BATCH_QUOTA and supports PROBABILITY only` and asserts the 15 December product amendment that retires BATCH_QUOTA.
+- This assertion conflicts directly with the authoritative 11 December ZIP README.md line 172 and `04_SPESIFIKASI_ADMIN_WINRATE_FINAL.md` lines 46–53, which require BATCH_QUOTA. Per the owner's active-source rule, the repository amendment/test cannot supersede the supplied ZIP; mark this test and its associated implementation restriction as a critical source-drift blocker until reconciled against the active package.
