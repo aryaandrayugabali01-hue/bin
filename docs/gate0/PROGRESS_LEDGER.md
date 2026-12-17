@@ -5430,3 +5430,11 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Codex code-review summary completed with no findings for exact PR head f58488b; formal reviews remain 0; separate security_review field remains null. PR #106 still open/unmerged.
 - Direct active Worker v89 bundle source inspection is recorded in the Run 279 evidence file; production source still lacks current-main fixes.
 - No production deployment or data mutation.
+
+### Run 279 — public screenshot evidence completed (2026-12-17T22:37:36+07:00)
+
+- Browser Run navigation probes: `/` 200, `/privacy` 200, `/terms` 200.
+- Complete screenshots persisted at 390×844 CSS px, DPR1, JPEG quality60; raw SHA-256: Home `317c87455504faf802797be4eae4ff46e1c90fadc602975928670ed516f4d9ba`; Privacy `2fa7f4b0083ca46fec625b45b01991a5494930b30e00a315fdae8bcb3eef42fe`; Terms `7285668886c9fec19a216e23abe2296e06e72763db646d2e5b496a15a63d051f`.
+- Base64 artifacts and JSON metadata are persisted under `docs/gate0/evidence/public/`; combined manifest `public-routes-v89-390x844-20261217-2233wib.json`.
+- Numeric diff against Run271 was attempted but Browser Run rate-limited the snapshot request; no new parity claim.
+- Full route/asset smoke remains Run271; public baseline remains PARTIAL pending current full route refresh and Admin/Owner authenticated visual comparison.
