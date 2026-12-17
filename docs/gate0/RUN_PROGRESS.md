@@ -2673,3 +2673,19 @@ Next exact task: validate the exact Owner-guard patch in CI/isolated D1, then fi
 - Production: Worker v89/100% unchanged; D1 latest migration 0028; Owner=0, owner_guard=0; rows_written=0; changed_db=false. No production secret writes, migration, user/session/balance/ledger/round mutation, or deployment.
 - Next exact task: `G0-OWNER-SECRET-ROTATION-CI-AND-INDEPENDENT-REVIEW-248`.
 - Evidence: `docs/gate0/evidence/run247-owner-secret-rotation-review-20261216-2136wib.md`.
+
+
+## Run 267 — 2026-12-17T03:31:26.000Z / 2026-12-17T10:31:26+07:00
+
+Task ID: G0-RUN267-FRONTEND-ROUTE-STATE-ACCEPTANCE-AND-OWNER-PR-REVIEW-READINESS
+
+- Authoritative package: BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip; SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; CRC PASS; manifest 64/64 PASS.
+- Files updated: docs/gate0/FRONTEND_ROUTE_MAP.md, DATABASE_LEDGER_MAP.md, OUTCOME_ADMIN_AUDIT.md, MARKET_REFERENCE_AUDIT.md, GATE0_DECISION.md, GATE0_BASELINE.md, PUBLIC_BASELINE.md, API_INVENTORY.md, AUTH_ISOLATION_AUDIT.md, QA_RELEASE_BASELINE.md, ACCEPTANCE_MATRIX_ACTIVE_ZIP.md; added evidence/run267-frontend-state-contract-audit-20261217-1031wib.md.
+- Documentation commits: 40aeaf957c12157de6e4f160e7e24d3272168b93 (route/state, D1, outcome, market, decision, evidence); 578c2086a9ece28f47f311a4927be0386e7c337e (identity, public, API, auth, QA, acceptance matrix).
+- Commands/checks: SHA-256 + ZIP CRC + manifest 64/64; 26 mockup file/dimension inventory; SELECT-only production D1 catalog/schema/count/trigger/pause queries; GitHub main/PR CI and review-state checks; Cloudflare Worker version/deployment/binding/Time Travel bookmark reads.
+- CI: main #1293 SUCCESS, deploy SKIPPED; PR #102 #1484 SUCCESS, deploy SKIPPED, reviews 0; PR #103 #1348 SUCCESS, deploy SKIPPED, reviews 0. Local npm run check/npm test not run because no repository checkout is present in runtime.
+- D1 metadata: rows_written=0; changed_db=false. No DML/DDL/migration/restore.
+- Acceptance: package 64/64 and artboard 26/26 verified; identity and Worker version/traffic verified; current route/API/D1/auth/outcome facts refreshed. Gate 0 remains NO-GO.
+- Blockers: Member routes 03/05/06 unreachable through Koin navigation; states 18/19 missing and 14/15/20/22 partial; Admin screens partial; bottom nav order wrong; BATCH_QUOTA unsupported; payout 85–95 vs 89–95; production D1 migration 0030 absent and legacy symbol CHECK remains; no Koin accounts/policy/ledger/round data; Owner bootstrap/guard and secrets unresolved; public visual comparison and restore/rollback rehearsal incomplete.
+- Production impact: no public/auth page, Worker, D1, balance, ledger, round, settlement, user, session or secret changed.
+- Next exact task: G0-RUN268-OWNER-BOOTSTRAP-PR-REVIEW-AND-KOIN-SCHEMA-LOCAL-ACCEPTANCE.
