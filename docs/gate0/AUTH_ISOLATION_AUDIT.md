@@ -3006,3 +3006,7 @@ PR #107 adds six synthetic tests for Member A and Member B covering /api/koin/ac
 ## Run 280E — Koin A/B read isolation acceptance tests
 
 PR #107 now includes in-memory SQLite D1 integration assertions for Member A/B GET /api/koin/account (balance and aggregate statistics), GET /api/koin/rounds, and GET /api/koin/ledger. Each call includes a foreign user_id query parameter; returned records and aggregate counts remain scoped to the authenticated Member object. It also retains six synthetic D1 mock tests asserting all user_id binds are session-owned. Exact-head CI #1583 passed 364/364 tests and deploy was skipped. This is strong service/SQLite coverage, but the full Worker HTTP cookie/session path for Koin and Admin Winrate target-user authorization still need dedicated integration tests. PR #107 remains draft/open and unmerged.
+
+## Run 281 — active Owner bindings and PR #106 hardening (2026-12-18T00:34:15+07:00)
+
+Active Worker settings expose only ADMIN_USERNAME/ADMIN_PASSWORD, Google OAuth client IDs and DB binding; Owner credential and bootstrap-key names are absent. D1 has zero Owner and zero owner_guard rows. PR #106 head `a3dc270084ce52fecb2f84b3c5e5637b558c3d2d` adds Owner-session fallback and a regression test that a Member token copied into the Admin cookie namespace receives 403. Exact-head CI #1592 is IN_PROGRESS; Codex review is RUNNING; formal GitHub reviews 0 and security review incomplete. PR remains open/unmerged. Evidence: [Run 281](evidence/run281-live-package-worker-d1-owner-session-public-qa-20261218-0034wib.md).
