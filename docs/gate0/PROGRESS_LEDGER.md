@@ -5346,3 +5346,16 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Files committed: docs/gate0/API_INVENTORY.md; AUTH_ISOLATION_AUDIT.md; FRONTEND_ROUTE_MAP.md; DATABASE_LEDGER_MAP.md; OUTCOME_ADMIN_AUDIT.md; MARKET_REFERENCE_AUDIT.md; QA_RELEASE_BASELINE.md; GATE0_BASELINE.md; GATE0_DECISION.md; PROGRESS_LEDGER.md; evidence/run275-api-inventory-owner-route-enforcement-20261217-1831wib.md.
 - Evidence blob SHA: `c93931329a2db60aa8e002ccfbf698065fd2cd4c`.
 - No application/runtime source changed; audit branch only; no production deployment.
+
+## G0-RUN276 — 2026-12-17 19:30:50 Asia/Jakarta
+
+- Reopened authoritative ZIP; SHA-256 exact; CRC PASS; manifest 64/64 PASS.
+- Rechecked main 52880de973c59bb2e2f6832b79fca4edd250e80f, audit branch head before Run276 eb169f1575df69bed32bba59c5da0cc6582ab480, Worker v89, active deployment, D1 UUID and production schema/counts.
+- Corrected Run275 Member API gap claim: production Worker source and main UI include Koin endpoints. Local Member GET /api/koin/account passed in integration test.
+- Reproduced Owner Koin session mismatch in local Wrangler + D1: biner_owner_session login cannot access /api/admin/koin/overview, because route maps /api/admin/* to biner_admin_session. First CI run 50054276129: 357 pass / 1 fail at tests/owner-bootstrap-wrangler-d1.integration.test.mjs:354.
+- Candidate fix: fix/gate0-owner-koin-session-scope, source commit 96e02b91079126a9528b98ca2bf0146296a97dc2, test commit f58488b1a4a72fd44190e2e11cef0e393114cf99; PR #106 open/unmerged. Fix falls back to Owner cookie only for Koin Admin paths; Member cookie explicitly denied. Post-fix CI 50054849405 pending at checkpoint.
+- Revalidated production Owner guard: deployed currentUser() has no owner_guard predicate; bootstrap writes are separate DB calls; BINER_BOOTSTRAP_KEY missing from Worker binding names; D1 owner_guard and active Owner counts both 0.
+- Revalidated contract mismatch: current engine forces PROBABILITY, rejects BATCH_QUOTA, payout 85–95; active ZIP requires BATCH_QUOTA and 89–95. Production Worker uses legacy .vxc symbols; D1 remains at 0028 and Koin operational tables are empty.
+- Evidence file: docs/gate0/evidence/run276-live-koin-owner-session-contract-20261217-1930wib.md. Updated API, auth, database, outcome, market, frontend, baseline and QA audit docs.
+- Production SQL SELECT only: rows_written=0, changed_db=false. No production Worker/D1/public page/balance/ledger/round/settlement/user/session/secret changes. Local D1 migration/test only.
+- Next task: G0-RUN277-VERIFY-OWNER-KOIN-SESSION-FIX-EXACT-HEAD-CI-AND-REVALIDATE-PRODUCTION-AUTH-BINDINGS.
