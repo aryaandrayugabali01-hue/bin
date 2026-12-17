@@ -12,7 +12,7 @@
 - Repository: `aryaandrayugabali01-hue/bin`; current `main`: `a85ff7b63442441da080469c388144f08c97e66a`.
 - Existing audit branch before this run: `audit/gate0-v11` at `3b66a1850d0801032d47d1be5ff074d385b27b39`; PR #60 remains open. This run adds only audit evidence to that branch.
 - Worker: `biner`; active deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` (version 89) receives 100% traffic. Deployment created `2026-12-15T04:30:16.168586Z`. Custom domain `biner.my.id`; D1 binding `DB` -> `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; cron `* * * * *`.
-- Deployed version metadata does not expose a source Git commit SHA. Deployed module fingerprint: SHA-256 `da2456d6e7a8c9a7f43b0e4d61ef4e1b5d3f9a6a7f5d2e4c8b1a9f0e6d3c2b1a` (module `index.js`). Exact commit provenance remains **BELUM DIKETAHUI**.
+- Deployed version metadata does not expose a source Git commit SHA. Deployed module fingerprint: SHA-256 `da2456a6586d948b2b6270a2b3e8189fbd49097a80e71108f71a1e1b2b99f5f7` (module `index.js`, 1,204,895 bytes). Exact commit provenance remains **BELUM DIKETAHUI**.
 - Current main is newer than the deployed Worker. Current main source contains the Owner guard/atomic bootstrap path; active v89 does not.
 
 ## Production D1 snapshot — SELECT only
