@@ -86,3 +86,12 @@ The production SELECT results report rows_written=0 and changed_db=false. No DDL
 GATE 0 remains NO-GO. Critical production evidence shows an unreachable first Owner bootstrap, absent Owner secret bindings, no deployed CSRF guard, no Owner fallback to Koin Admin APIs, PROBABILITY-only outcome, 85–95% payout, and no Koin operational records. Koin A/B account/list/ledger/statistics test coverage is being added in PR #107 and remains pending CI.
 
 Next exact task: verify PR #107 exact-head CI and add any missing Koin/Admin policy ownership regression tests; then refresh the Gate 0 decision matrix and continue the production backup/restore and Worker rollback evidence.
+
+
+## Post-report PR #107 validation result
+
+- PR #107 head 6e6425090bb1c78b3ee76637361170670a3ebc7c completed CI run 50102286347 (run number 1578) successfully.
+- The validation job completed the full local D1 migration history, source packing, npm run check, and npm test.
+- Test summary from the exact-head job log: 364 tests, 364 passed, 0 failed.
+- Deploy existing BINER Worker job was SKIPPED.
+- PR #107 remains draft/open and is not merged. The six new A/B checks cover account/statistics, round list, and ledger reads for both Member identities using a synthetic D1 mock and assert foreign user_id query parameters do not alter session-owned binds. This closes service-level unit coverage but does not replace full Worker + local D1 integration coverage.
