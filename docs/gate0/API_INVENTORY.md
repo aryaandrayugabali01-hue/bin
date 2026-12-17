@@ -2806,3 +2806,11 @@ PR #106 candidate now passes exact-head CI run 50054849405 (358/358, no skipped/
 - PR #106 adds `requireKoinAdminUser`: Admin session first, then guard-valid Owner session only for `/api/admin/koin/*`. Regression asserts Owner Koin overview 200, Member Koin account 200, and Member Admin Koin access 401.
 - PR #106 remains OPEN/unmerged and has zero formal review submissions / zero inline review threads. Exact-head CI passes, but this is not production evidence.
 - Active Worker v89 still has the pre-fix dispatcher. [Run 278 evidence](evidence/run278-owner-bootstrap-policy-conformance-20261217-2123wib.md)
+
+## Run 279 — Admin Koin Owner session candidate (2026-12-17T22:25:51+07:00)
+
+- Main route dispatcher still resolves `/api/admin/*` through `biner_admin_session`; this causes a guard-valid Owner cookie to miss the Koin Admin handler.
+- PR #106 current head `f58488b1a4a72fd44190e2e11cef0e393114cf99` adds an Owner-session fallback only for `/api/admin/koin/*`. The downstream Koin handler enforces `admin|owner`; Member Koin routes require `user`.
+- Exact-head integration assertions: Member Koin account 200; Owner Koin Admin overview 200; Member Koin Admin overview 401.
+- PR remains OPEN/unmerged; production v89 remains unchanged. Fresh security review requested against current head (comment 7810838106), pending.
+- Evidence: [Run 279](evidence/run279-owner-koin-auth-policy-contract-20261217-2225wib.md).
