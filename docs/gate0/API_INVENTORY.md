@@ -1,3 +1,27 @@
+## Run 282 — active Worker v89 Koin API route inventory
+
+**Member routes** (session-resolved Member):
+- `GET /api/koin/account` — account/balance summary; invokes due-round settlement first.
+- `GET /api/koin/rounds` — current/history rounds; invokes due-round settlement first.
+- `GET /api/koin/rounds/:id` — one owned round.
+- `POST /api/koin/rounds` — create round; requires `Idempotency-Key`; symbol, direction, stake, duration; server resolves policy/outcome and inserts round.
+- `GET /api/koin/policy` — effective policy disclosure.
+- `GET /api/koin/ledger` — owned ledger; invokes due-round settlement first.
+
+**Admin routes** (Admin session in deployed v89):
+- `GET /api/admin/koin/overview`, `GET /api/admin/koin/policies`, `GET /api/admin/koin/audit`, `GET /api/admin/koin/batches`.
+- `POST /api/admin/koin/policies/global`, `POST /api/admin/koin/policies/per-user`, `POST /api/admin/koin/pause`, `POST /api/admin/koin/accounts/:id/provision`; `GET /api/admin/koin/accounts/:id`.
+- Policy writes require target winrate, reason and idempotency key. The deployed handler rejects `distributionMode`, `mode`, and `batchSize`; Global policy is forced to PROBABILITY.
+- Provision requires amount and reason; account/ledger effects are trigger-backed.
+
+**Observed error codes:** `KOIN_ACCOUNT_NOT_PROVISIONED`, `KOIN_AMOUNT_OUT_OF_RANGE`, `KOIN_POLICY_NOT_CONFIGURED`, `KOIN_POLICY_PAUSED`, `KOIN_REQUEST_FAILED`, `KOIN_STAKE_OUT_OF_RANGE`, `KOIN_TARGET_USER_INVALID`. Other generic HTTP/auth/validation errors are still to be exhaustively enumerated.
+
+**Session/owner enforcement:** deployed dispatcher chooses `biner_admin_session` for `/api/admin/*`, `biner_owner_session` only for `/api/owner/*`. Koin Admin paths are under `/api/admin/koin/*`; the deployed bundle lacks `requireKoinAdminUser`, so Owner cookie fallback is not applied to those routes. Current main contains a newer helper but is not the active Worker source.
+
+**Frontend consumers:** active Member `src/ui.js` contains no calls to `/api/koin/account`, `/api/koin/rounds`, `/api/koin/ledger`, or `/api/koin/policy`. Member Koin pages therefore remain static/preview-only and do not trigger round lifecycle or recovery. Admin UI calls overview/policies and submits Global/Per User/provision forms; it does not call pause or batches endpoints. Rate limit/retry policy and external API consumers remain BELUM DIKETAHUI.
+
+---
+
 ## Run 282 — deployed Worker session selection for Koin Admin
 
 Direct inspection of active Worker v89 script content confirms:
