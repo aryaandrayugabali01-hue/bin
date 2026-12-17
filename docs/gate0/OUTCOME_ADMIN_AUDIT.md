@@ -1201,3 +1201,12 @@ Critical mismatches with the active ZIP:
 - Migration 0030 hard-codes 100.00–100,000.00 Koin stake bounds; active contract says exact bounds BELUM DIKETAHUI. This must be reconciled before schema acceptance.
 - Production Koin policy versions and policy audit rows are zero; migration 0029 is not applied. Active Admin count is 1, Owner count 0. No production policy was seeded or modified.
 - No runtime code or production data was changed. Outcome/Admin acceptance remains NO-GO. See Run 269 evidence file.
+
+
+## Run 270 — deployed/current source and active ZIP contract recheck (2026-12-17)
+
+- The active ZIP still requires both PROBABILITY and BATCH_QUOTA (README.md line 172; Admin Winrate spec lines 40–53). It requires payout factor 0.89–0.95 and leaves exact stake min/max BELUM DIKETAHUI.
+- Source-map comparison proves Worker v89 uses commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`; current main is `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`. Both deployed and current `src/koin-engine.js` hard-code PROBABILITY and reject mode/batchSize policy fields.
+- Production migration 0028 trigger definitions reject BATCH_QUOTA and permit payout factor 85–95. Migration 0030 still hard-codes 100.00–100,000.00 Koin stake bounds; it is not applied in production.
+- `tests/koin-engine.test.mjs` lines 275–281 assert that BATCH_QUOTA is retired, which conflicts with the active ZIP. Diagnostic PR #104 remains draft; CI #1510 passed 348/348 but does not close the product contract mismatch.
+- Outcome/Admin remains NO-GO. No round, ledger, balance, or policy mutation was performed.
