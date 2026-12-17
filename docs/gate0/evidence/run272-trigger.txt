@@ -1,0 +1,3 @@
+BINER Gate 0 Run 272 one-time trigger.
+
+This marker invokes the existing production snapshot restore workflow on audit/gate0-v11 only. The workflow checks out main, exports production D1 read-only, restores into isolated local D1, applies main migrations, verifies integrity and foreign keys, and runs tests. It does not restore over production or deploy the Worker.
