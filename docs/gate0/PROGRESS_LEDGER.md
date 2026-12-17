@@ -5227,3 +5227,17 @@ Evidence: [Run 269 migration and Market Reference evidence](evidence/run269-loca
 - Production impact: no public/auth page, Worker version/traffic, D1 schema/data, balance, ledger, round, settlement, user, session, or secret changed. D1 SQL queries were SELECT-only; export was read-only; no DML/DDL/migration/deployment.
 - Decision: Gate 0 remains NO-GO.
 - Next exact task: `G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE`.
+
+
+## Run 271 — G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE (2026-12-17T14:31:36+07:00)
+
+- Authoritative ZIP reopened; SHA-256 MATCH; ZIP CRC PASS; manifest 64/64 size+SHA verified.
+- Main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; audit branch before this run `f4b5cca7cc97efd1739a3e1d3975c590a3ad3fa1`; evidence commits advanced only `audit/gate0-v11`.
+- Worker biner v89 / version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b / deployment f5623454-2c7c-451e-a0c2-fb59e28edff1 / 100% traffic. Domain https://biner.my.id. D1 binding DB -> biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
+- Fresh Browser Rendering GET-only probe: 42 URLs, 40x200, /sitemap.xml 404, deliberately invalid retired MOU 410; 22/22 static assets 200. Root 200, title Biner | BINER. Full rows at `evidence/public/run271-public-route-asset-smoke-20261217.json`.
+- Screenshot: 390x844, DPR1, mobile/touch, JPEG quality60, visible h1 + 2.5s wait; 42,341 bytes; SHA-256 53bcc39cc527fcedd1d5011190c5846362a79916247ca7f85947d7901986b3c3. Full base64 artifact and metadata persisted under `evidence/public/run271-home-v89-390x844-ready-20261217.*`.
+- D1 SELECT-only: 26 catalog table objects, 28 migrations through 0028; Owner 0, owner_guard 0; Koin accounts/ledger/rounds/policies/batches/admin operations/audit all 0; legacy wallets 18. Metadata num_tables=0 contradicts SQL catalog. rows_written=0; changed_db=false.
+- Tests: no local npm check/test run; docs/evidence-only. No code changed.
+- Production impact: no public/auth page, Worker, D1 schema/data, balance, ledger, round, settlement, user, session or secret changed; no deployment.
+- Decision: Gate 0 NO-GO.
+- Next task: `G0-RUN272-PUBLIC-SAME-VIEWPORT-PIXEL-DIFF-AND-ADMIN-OWNER-BASELINE`.
