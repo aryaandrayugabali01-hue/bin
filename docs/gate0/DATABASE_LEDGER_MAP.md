@@ -1915,3 +1915,8 @@ Read-only D1 inventory confirms 26 visible tables including owner_guard and all 
 Main contains migrations 0029 and 0030, neither applied in production. Migration 0029 inserts a 50.00% Global policy, although the active ZIP specifies Global as the default scope but does not specify an initial target percentage. Migration 0030 changes canonical symbol constraints but re-adds the probability-only round trigger. No production schema/data change was made.
 
 Evidence: evidence/run280-live-worker-source-d1-policy-isolation-20261217-2325wib.md.
+
+
+## Run 280E — A/B account, round and ledger read tests
+
+The QA-only PR #107 extends the in-memory SQLite D1 integration suite to read Member A/B account balances, aggregate round statistics, round lists and ledger entries while attempting to supply the other Member's user_id in query parameters. The assertions passed in CI #1583 (364/364). This verifies service-level ownership filters and ledger/round visibility in an isolated SQLite clone; production D1 was not used. Full Worker HTTP/session integration remains open.
