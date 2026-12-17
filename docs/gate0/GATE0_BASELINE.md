@@ -2080,3 +2080,8 @@ Cloudflare zone biner.my.id is active. Workers custom domain biner.my.id is enab
 ## Run 281 — verified identity and deployment refresh (2026-12-18T00:34:15+07:00)
 
 Package SHA/CRC/manifest PASS. Main HEAD `52880de973c59bb2e2f6832b79fca4edd250e80f`; Worker biner v89 / 100% traffic / deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`. Active binding names omit `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY`. Live health reports KOIN_PREVIEW and adminWinrate NOT_CONFIGURED. Evidence: [Run 281](evidence/run281-live-package-worker-d1-owner-session-public-qa-20261218-0034wib.md).
+
+
+### Run 281 — Owner-session fix merged and main CI verified (2026-12-18T00:34:15+07:00)
+
+PR #106 was squash-merged to main as `f607eaa68c7bcf7e2b266293aecc54da3ea5e10f`. The exact PR head passed CI #1592 (358/358); the new Member-token-in-Admin-cookie assertion returned 403. Main CI #1601 on the merge commit also passed full local migrations, source pack, `npm run check`, and `npm test` (358/358, 0 failures); production deploy job SKIPPED. Manual security inspection confirmed `handleKoinRequest` enforces admin/owner role and `currentUser` applies the Owner guard. Codex code review reported no major findings; formal GitHub review submissions remain 0 and separate security-review metadata remains null. Active Worker is still v89 at 100% traffic, so this code fix is not deployed. Gate 0 remains NO-GO. Evidence: [Run 281](evidence/run281-live-package-worker-d1-owner-session-public-qa-20261218-0034wib.md).
