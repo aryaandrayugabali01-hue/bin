@@ -5140,3 +5140,5 @@ A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no
 - Next task: `G0-RUN266-MAIN-TO-WORKER-DELTA-AND-OWNER-BOOTSTRAP-READINESS`.
 
 - Run 265 supplement: current main CI #1293 (`49474712778`) SUCCESS. `.github/workflows/deploy.yml` requires manual workflow_dispatch and explicit release, D1 migration and Worker deployment approvals, plus Gate 0/backup/rollback evidence. No dispatch or deployment was triggered; backup/restore and rollback remain unverified.
+
+- Run 265 outcome-contract recheck: current main `src/koin-engine.js` hard-codes PROBABILITY and rejects mode fields; migration 0030's CHECK admits BATCH_QUOTA but trigger `koin_round_probability_only` rejects it; payout constraints are 0.85-0.95 / total 1.85x-1.95x rather than active ZIP 0.89-0.95 / 1.89x-1.95x. Evidence appended to `OUTCOME_ADMIN_AUDIT.md`; no production migration or outcome mutation.
