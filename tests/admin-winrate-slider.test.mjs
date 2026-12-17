@@ -32,7 +32,7 @@ test('Per User Winrate is a separate slider scoped to an active verified Member'
   assert.match(userForm, /name="reason" value="Perubahan Winrate Per User melalui slider Admin"/);
   assert.doesNotMatch(userForm, /type="number"|<button/);
   assert.match(admin, /user\.status==='ACTIVE'&&Number\(user\.is_verified\)===1/);
-  assert.match(admin, /const userSliderDisabled=verifiedMembers\.length\?'':' disabled'/);
+  assert.match(admin, /const userSliderDisabled=verifiedMembers\.length&&currentGlobal&&currentGlobal\.active\?'':' disabled'/);
   assert.match(APP_HTML, /Member ini mengikuti Winrate Global/);
 });
 
