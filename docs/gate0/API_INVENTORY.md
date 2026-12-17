@@ -2764,3 +2764,14 @@ External API consumers, exhaustive error-code/retry behavior across every legacy
 - `/api/admin/koin/*` route dispatch selects `biner_admin_session`; Koin handler also allows Owner role, but Owner login issues `biner_owner_session`. Owner access to Admin Koin APIs is inconsistent/unverified.
 - Legacy route guard returns 410 for old wallet/payment/trading paths and for `GET /api/market?symbol=...`/`?rates=...`; the in-repo chart caller uses the symbol query form.
 - External API consumers beyond same-origin UI and scheduled Worker remain BELUM DIKETAHUI. Full evidence: [Run 275](evidence/run275-api-inventory-owner-route-enforcement-20261217-1831wib.md).
+
+## Run 276 — Member Koin API and Owner session scope revalidation
+
+**Correction to Run 275:** the Member Koin API gap is not present in the current main source or active Worker v89. The deployed Worker source contains `/api/koin/policy`, `/api/koin/rounds`, and `handleKoinRequest`. Current `src/ui.js` calls `loadMemberKoinData()` (lines 4898+) for `/api/koin/policy`, `/api/koin/account`, `/api/koin/rounds?status=all`, and `/api/koin/ledger?limit=100`; `submitMemberKoinRound()` (line 4952+) sends one `POST /api/koin/rounds` on the confirm action. The isolated Wrangler/D1 regression probe confirms the Member read endpoint returns HTTP 200.
+
+**Confirmed Owner Koin route defect:** Owner login issues `biner_owner_session`; `routeApi` maps all `/api/admin/*` routes, including `/api/admin/koin/*`, to `biner_admin_session`. Yet `handleKoinRequest` explicitly permits `user.role === 'owner'`. The Owner cookie is therefore not resolved for the Koin Admin route and receives HTTP 401 before the role check. Source evidence: current main `src/index.js` route session mapping around lines 745–751; `src/koin-engine.js` Admin Koin dispatch; integration test `tests/owner-bootstrap-wrangler-d1.integration.test.mjs` added at line 354.
+
+- Regression PR: https://github.com/aryaandrayugabali01-hue/bin/pull/106
+- First isolated CI probe `50054276129`: failed as expected, 357 passed / 1 failed; failure was exactly `guard-bound Owner session must reach Admin Koin control API` at integration test line 354. Member Koin read assertion passed.
+- Candidate fix: feature branch `fix/gate0-owner-koin-session-scope`; `requireKoinAdminUser` tries Admin session first, then only a guard-valid Owner session for Koin Admin routes. Member session remains rejected. Latest commit at report time: `f58488b1a4a72fd44190e2e11cef0e393114cf99`; rerun `50054849405` pending.
+- Production Worker v89 has the same Admin-cookie-only mapping. No production change made.
