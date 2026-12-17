@@ -3831,3 +3831,11 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - Audit PR #60 head `66b5bdb12ac4a020cccce634ce959f74b5ea8a70` completed [Biner CI run #1676](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/50162182329): SUCCESS.
 - Validate job PASS: source packaging, dependencies, full D1 migration history on isolated local D1, source/regression validation. Existing Worker deployment job SKIPPED.
 - Main remains at `5702e7ca2e8552db7540ec57668956df495e8967`; no audit documentation was merged to main and no production deploy was triggered.
+
+
+## Run 286 QA / restore / rollback refresh — 2026-12-18T05:29:04.429+07:00
+- Candidate PR #113: migration-0029/verifier correction; exact-head Biner CI #1679 queued. Local `npm run check`/`npm test` not run in this container because GitHub clone failed at DNS; exact-head CI is the validation path.
+- Restore workflow `.github/workflows/biner-gate0-production-restore.yml` remains manual `workflow_dispatch`; it was not dispatched. It exports production D1 read-only, restores into local D1, applies migrations and runs the verifier.
+- D1 Time Travel bookmark is present. No production restore was executed; Cloudflare documents Time Travel restore as an in-place overwrite that cancels in-flight queries.
+- Worker v88 exists, but matching DB binding alone does not prove source/schema rollback compatibility. No Worker rollback was attempted.
+- Production changes: none. Gate 0 remains NO-GO.
