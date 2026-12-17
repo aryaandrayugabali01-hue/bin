@@ -1,3 +1,13 @@
+## Run 277 — production policy and payout conformance recheck
+
+- Production schema has policy/batch/round tables, but Koin policy versions, batches, audit rows, rounds, accounts and ledger rows all count 0.
+- `koin_policy_config_only_winrate` forces Global mode to PROBABILITY; `koin_round_probability_only` rejects BATCH_QUOTA and batch identifiers. The table's batch columns do not make batch mode executable.
+- Production settlement triggers and current main `src/koin-engine.js` implement 85–95% profit; active ZIP requires 89–95% payout factor. Current main resolver hard-codes PROBABILITY. Main amendment dated 15 December retires BATCH_QUOTA and changes the payout range, but the active ZIP remains authoritative for this execution.
+- Migration 0029 seeds Global 50%, which is not specified by the active ZIP; migration 0030 adds canonical symbols. Both are unapplied. Do not treat these as production state.
+- No outcome or settlement was executed. Full evidence: `evidence/run277-live-revalidation-20261217-2025wib.md`.
+
+---
+
 ## Run 11 — production/candidate outcome status — 2026-12-12T00:35:34.387+07:00
 
 - Production main source and D1 were rechecked: no /api/koin/* endpoints, Koin wallet/ledger, round, policy, batch or outcome tables are present. Admin Winrate Global/Per User is not active in production.
