@@ -6726,3 +6726,19 @@ Next exact task: `G0-RUN279-OWNER-BOOTSTRAP-QA-ON-CURRENT-MAIN-PLUS-PR106-REVIEW
 Production Owner and Koin outcome remain blocked. Passing CI does not waive the active ZIP contract mismatch. No production changes occurred. Evidence: [Run 279](evidence/run279-owner-koin-auth-policy-contract-20261217-2225wib.md).
 
 Next exact task: `G0-RUN280-RECHECK-PR106-SECURITY-REVIEW-AND-OWNER-BOOTSTRAP-EXACT-HEAD-QA; CONTINUE-INDEPENDENT-GATE0-CHECKS-WHILE-REVIEW-PENDING`.
+
+## Run 279 addendum — direct production source verification (2026-12-17T22:28:56+07:00)
+
+The active Worker v89 bundle has now been retrieved directly. This removes ambiguity about deployment drift:
+
+| Area | Active Worker v89 source | Decision |
+|---|---|---|
+| Owner session guard | No `owner_guard` predicate in `currentUser()` | NO-GO |
+| First Owner bootstrap | Requires Owner cookie before handler; separate D1 writes; bootstrap key binding absent | NO-GO |
+| Koin Admin Owner access | Admin cookie only; no Owner fallback | NO-GO |
+| CSRF / Origin guard | No `Sec-Fetch-Site` or `CROSS_ORIGIN_FORBIDDEN` mutation guard | NO-GO |
+| Distribution | PROBABILITY only; no BATCH_QUOTA | NO-GO |
+| Payout | 85–95%, not 89–95% | NO-GO |
+| Market symbols | Legacy .vxc symbols, not canonical ZIP symbols | NO-GO |
+
+Current main includes an Origin/Fetch-Metadata mutation guard and Owner guard/bootstrap fixes, but none are in active v89. PR #106 remains unmerged. Gate 0 stays NO-GO; no deployment or production mutation.
