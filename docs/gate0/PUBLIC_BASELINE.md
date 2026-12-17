@@ -2204,3 +2204,12 @@ Detailed fresh status record: `evidence/public/run285-browser-rendering-route-st
 - The retrieval service returned “URL is not accessible” for all five. This is a retrieval limitation, not an HTTP response; no current HTTP status or screenshot is claimed from this attempt.
 - Last verified browser-rendering evidence remains Run 285: 5 primary routes HTTP 200 at 390×844, with five aliases/protected entries HTTP 200 carried forward from Run 282 (10/10 last-known route status). Full desktop route capture and numeric pixel-diff remain incomplete.
 - Public visual acceptance remains PARTIAL; approved public pages were not changed.
+
+
+## Run 287 public route revalidation — 2026-12-18T06:31:48+07:00
+
+- Fresh web opens were attempted for `/`, `/privacy`, `/terms`, `/admin/login`, and `/owner/login`.
+- All five returned “URL is not accessible”. This is a retrieval limitation, not an HTTP response; no new status code, body, screenshot or pixel-diff is claimed.
+- Last verified baseline remains Run 285: five primary routes returned HTTP 200 at 390×844; five alias/protected routes retain the Run 282 HTTP 200 evidence (10/10 last-known route status).
+- Full desktop route capture and numeric same-viewport pixel comparison remain incomplete. No public/auth source or page was changed.
+- Detailed evidence: [Run 287](evidence/run287-live-d1-worker-rollback-pr113-slider-public-recheck-20261218-0631wib.md).
