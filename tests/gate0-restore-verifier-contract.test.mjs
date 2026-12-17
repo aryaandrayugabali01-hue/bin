@@ -39,7 +39,7 @@ function snapshotSql({ seedDefault = false, adminPolicy = false, batchBlocking =
     CREATE TABLE koin_policy_batches(id TEXT PRIMARY KEY);
     CREATE TABLE koin_policy_versions(
       id TEXT PRIMARY KEY,scope TEXT NOT NULL,target_user_id TEXT,version INTEGER NOT NULL,
-      target_winrate_bp INTEGER NOT NULL,distribution_mode TEXT,batch_size INTEGER,
+      target_winrate_bp INTEGER NOT NULL,distribution_mode TEXT CHECK(distribution_mode IS NULL OR distribution_mode IN ('PROBABILITY','BATCH_QUOTA')),batch_size INTEGER,
       is_enabled INTEGER NOT NULL,effective_at TEXT NOT NULL,expires_at TEXT
     );
     CREATE TABLE koin_rounds(
