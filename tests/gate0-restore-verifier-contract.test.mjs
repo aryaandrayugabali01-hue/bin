@@ -1,15 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 const verifier = new URL('../scripts/verify-restored-production-d1.mjs', import.meta.url);
 
-function snapshotSql({ seedDefault = false, adminPolicy = false, batchBlocking = false, payoutMin = 89, multiplierMin = 18900 } = {}) {
-  const migrationNames = Array.from({ length: 28 }, (_, i) => String(i + 1).padStart(4, '0') + '_baseline.sql')
-    .concat(['0029_seed_global_winrate_50.sql', '0030_koin_canonical_market_reference_symbols.sql']);
+function snapshotSql({ seedDefault = false, adminPolicy = false, batchBlocking = false, payoutMin = 89, multiplierMin = 18900, migrationMismatch = false } = {}) {
+  const migrationNames = readdirSync(new URL('../migrations/', import.meta.url))
+    .filter(name => /^\\d{4}_.+\\.sql$/.test(name)).sort();
+  if (migrationMismatch) migrationNames[5] = '0006_unexpected_migration.sql';
   const migrations = migrationNames.map((name, i) =>
     `INSERT INTO d1_migrations(id,name) VALUES(${i + 1},'${name}');`).join('\n');
   const policyRows = [];
@@ -100,6 +101,13 @@ test('restore verifier rejects a Probability-only trigger that blocks BATCH_QUOT
   const result = runVerifier(snapshotSql({ batchBlocking: true }));
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /triggers must not reject BATCH_QUOTA/);
+});
+
+
+test('restore verifier rejects a noncanonical migration history even when migration 0030 is present', () => {
+  const result = runVerifier(snapshotSql({ migrationMismatch: true }));
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /exact current-main migration history/);
 });
 
 test('restore verifier rejects the legacy 85% payout floor', () => {
