@@ -7080,3 +7080,8 @@ Current Member UI lists the required four symbols but displays static `—` quot
 ## Run 287 primary public route revalidation — 2026-12-18T06:39:40+07:00
 
 Cloudflare Browser Rendering now confirms HTTP 200 for all five primary routes (`/`, `/privacy`, `/terms`, `/admin/login`, `/owner/login`) at 390×844; per-route HTML SHA-256 values are in [PUBLIC_BASELINE.md](PUBLIC_BASELINE.md). Saved same-viewport screenshots remain Run 282/285 for unchanged Worker v89; alias routes retain last verified Run 282 HTTP 200. Desktop captures and numeric pixel-diff remain incomplete, so public baseline is still PARTIAL rather than GO.
+
+
+## Run 287 final public route matrix — 2026-12-18T06:41:33+07:00
+
+All 10 public/auth route aliases now return HTTP 200 at 390×844 (five canonical plus five aliases). Existing Run 282/285 screenshots remain available; no new screenshot was generated. The public HTTP/smoke portion is PASS, but visual acceptance remains PARTIAL because full desktop captures and numeric same-viewport pixel-diff are incomplete. No public/auth code changed.
