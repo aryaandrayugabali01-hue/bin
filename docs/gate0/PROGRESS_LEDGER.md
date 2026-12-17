@@ -5299,3 +5299,28 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Blockers: production A/B data path cannot be empirically exercised because notification and Koin tables have no operational rows. Owner bootstrap remains NO-GO: PR #102 open/unmerged, 0 reviews/comments; production Owner/owner_guard 0; Worker v89 lacks Owner binding names. Active ZIP outcome/payout/mode mismatches and market feed remain NO-GO.
 - Production boundary: no public/auth runtime source, Worker, D1 schema/data, balance, ledger, round, settlement, user, session or secret changed.
 - Next task: G0-RUN274-OWNER-BOOTSTRAP-PR102-SECURITY-REVIEW-AND-DEPLOYMENT-BINDING-RECHECK.
+
+
+## Run 274 — G0-RUN274-OWNER-BOOTSTRAP-PR102-SECURITY-REVIEW-AND-DEPLOYMENT-BINDING-RECHECK (2026-12-17T17:31:21+07:00)
+
+- Authoritative ZIP reopened: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 exact match `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP CRC PASS; manifest 64/64 byte-length and SHA checks PASS. Package README is `BINER_Rencana_Pengerjaan_Member_v1.1/README.md`.
+- Repository main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; audit branch before this run `0c23459caf5af35e1ccedbb64169aa37ecaeda3d`.
+- PR #102: OPEN/unmerged; head `7390f5c539a491c852227a475b2b623372671511`; 82 ahead / 0 behind main; Actions #1484 SUCCESS (381 pass, 0 fail, 3 TODO); 0 reviews, 0 review threads, no requested reviewers. No independent human review.
+- Worker `biner` v89, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic. D1 `DB` -> `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Live secret names only: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY absent. Values not read. Owner identity, approver/custody/recovery/reset and control-username-to-Member identity relationship remain BELUM DIKETAHUI.
+- Production D1: 24 tables, latest migration 0028; Owner 0, owner_guard 0, Admin 1, Member 3, sessions 3; notifications 0; Koin accounts/ledger/rounds/policies/batches/audit 0; legacy wallets 18. D1 metadata num_tables=24 matches SQL catalog. SELECT-only rows_written=0; changed_db=false.
+- Source findings: current main still has unguarded Owner session/bootstrap path; PR candidate adds guard-bound session check, Member-first atomic bootstrap and required credentials. Current main Koin engine forces PROBABILITY and rejects mode/batch; migration 0028 blocks BATCH_QUOTA; payout bounds remain 85–95 vs active ZIP 89–95. Legacy market module lacks EUR/USD and 30m, uses PAXG proxy, and is not wired to Koin Member.
+- Commands/evidence: package `sha256sum`, `unzip -t`, manifest verification script; GitHub PR/branch/CI/review reads; Cloudflare Worker/D1/secret-name reads; D1 Studio SELECT schema/count/migration queries. No local npm run/test executed this run; exact-head PR CI was used.
+- Files updated on existing audit branch: evidence Run274; AUTH_ISOLATION_AUDIT; OUTCOME_ADMIN_AUDIT; MARKET_REFERENCE_AUDIT; DATABASE_LEDGER_MAP; GATE0_DECISION; QA_RELEASE_BASELINE; PROGRESS_LEDGER.
+- Production impact: no public/auth page, Worker/version/traffic, D1 schema/data, balance, ledger, round, settlement, user, session or secret changed. No production deployment or migration.
+- Decision: Gate 0 remains NO-GO.
+- Next task: `G0-RUN275-API-INVENTORY-AND-OWNER-ROUTE-ENFORCEMENT-RECHECK`.
+
+### Run 274 commit trail
+- docs/gate0/AUTH_ISOLATION_AUDIT.md: 55bb22826d16fb1fed2f7f914fbf02b8981f3051
+- docs/gate0/OUTCOME_ADMIN_AUDIT.md: 2aa22ab626d07ee4334cb18783c1f92506dfe0a4
+- docs/gate0/MARKET_REFERENCE_AUDIT.md: 3e9f86ef8c590450253d0bfcff925a086f11f6b4
+- docs/gate0/DATABASE_LEDGER_MAP.md: 279bce889edc6c301ae1cea349b02fbdd33243a2
+- docs/gate0/GATE0_DECISION.md: 41b9f3ec1fc8c9a6946d72d76e9af577064945d1
+- docs/gate0/QA_RELEASE_BASELINE.md: 6dc3be2fbef93125b9cbd64414b9ed83aae1295d
+- Evidence file commit: f52d46c2cf7b56d9f3e852f04431a07760400f69
