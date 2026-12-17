@@ -2838,3 +2838,14 @@ Member account ownership:
 ## Run 267 — exact A/B test scope
 
 The current synthetic D1 integration test uses distinct Member identities and exercises session-owner scoping for account/round/ledger operations, including round detail ownership and retry/reconciliation. This supports code-level A/B isolation for the Koin round/account/ledger path. It does not establish production A/B behavior because production Koin tables are empty. Separate A/B assertions for notifications, profile, and client-derived statistics were not found; those remain BELUM DIKETAHUI pending targeted tests.
+
+
+## Run 268 — exact-head Owner bootstrap review and live readiness (2026-12-17T11:30:57+07:00 (Asia/Jakarta))
+
+- PR #102 exact head `7390f5c539a491c852227a475b2b623372671511`, OPEN/unmerged; review API 0 reviews and 0 review threads. The PR author is the repository-owner account connected for this run, so this static review does not satisfy independent human review.
+- Exact-head Actions #1484 / run `49933039320`: SUCCESS; 384 tests total, 381 pass, 0 fail, 3 TODO; deployment SKIPPED. The real Wrangler/local-D1 Owner bootstrap/recovery integration test passed.
+- Static review confirms candidate `currentUser()` binds Owner sessions to the exact `owner_guard` row and singleton count; bootstrap resolves a valid Member session unless a guarded Owner session is present for recovery; guard/role/session/audit writes are batched; CSRF Origin/Fetch-Metadata checks apply to unsafe cookie-authenticated requests. No reproducible defect was found in these reviewed paths. This is not a human approval.
+- Production Worker v89 remains at 100% traffic. Secret names only: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; required Owner names `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY` are absent. Values were not read.
+- Production D1 SELECT-only snapshot: Owner users 0, owner_guard 0; Koin accounts/ledger/rounds/policy versions/batches/audit 0; 28 applied migrations through `0028_winrate_multiplier_contract.sql`. `rows_written=0`; `changed_db=false`.
+- Owner identity-to-control-username mapping and secret custody remain BELUM DIKETAHUI. No production Owner bootstrap or secret change was performed.
+- Evidence: [Run 268](evidence/run268-owner-bootstrap-pr102-review-and-live-d1-20261217-1130wib.md).
