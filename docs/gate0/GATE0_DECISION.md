@@ -6454,3 +6454,18 @@ No functional round, ledger, balance, provisioning, schema, or production deploy
 | 10. Overall | Multiple critical product, deployment, Owner, public-visual and restore gates remain open | NO-GO |
 
 **OVERALL: GATE 0 NO-GO.** PR #102 is not merged or deployed. No functional round/ledger/provisioning/migration work is authorized. Production public/auth pages, Worker, D1, balances, ledger, rounds, settlements and users remain unchanged. Evidence: [Run 268](evidence/run268-owner-bootstrap-pr102-review-and-live-d1-20261217-1130wib.md).
+
+
+## Run 269 decision addendum — 2026-12-17T12:27:01+07:00 (Asia/Jakarta)
+
+**Decision remains NO-GO.** The active 11 December package requires BATCH_QUOTA, a winning profit factor of 0.89–0.95, and a visual-only Koin market reference for BTC/USDT, ETH/USDT, XAU/USD and EUR/USD. Current source and migrations do not satisfy those contracts:
+
+- API and SQL force PROBABILITY and reject BATCH_QUOTA (src/koin-engine.js:137-138, 338-354; migrations/0028_winrate_multiplier_contract.sql:24-31, 41-48). A repository test at tests/koin-engine.test.mjs:275-281 instead asserts BATCH_QUOTA is retired, which conflicts with the supplied active ZIP.
+- DB settlement constraints accept 85–95, so 0.88 is valid although the active ZIP minimum is 0.89 (migrations/0028_winrate_multiplier_contract.sql:5-6, 102; migration 0030:38). Focused local QA proved a 0.88 winning settlement succeeds.
+- Migration 0030 hard-codes stake bounds 100.00–100,000.00 Koin (10,000–10,000,000 cents) while the active data contract marks exact bounds BELUM DIKETAHUI.
+- Koin Member UI has no market feed: home/Arena/all-symbols screens render placeholders; authenticated refresh skips /api/market. Existing providers do not cover the exact four symbols or 30m timeframe.
+- Production D1 records 28 migrations through 0028; 0029/0030 are not recorded. Koin tables are empty. A production snapshot restore into isolated local D1 remains pending; exact production symbol-schema provenance is BELUM DIKETAHUI due inconsistent broad vs targeted sqlite_master reads.
+
+QA evidence: GitHub Actions Biner CI #1510 / run 49984332832 SUCCESS; isolated local D1 full migration history 30/30; npm run check PASS; npm test 348/348 PASS; focused 0028→0030 audit test PASS. CI success is not Gate 0 acceptance because tests currently encode the conflicting 15 December PROBABILITY-only amendment.
+
+No production D1, Worker, public/auth page, balance, ledger, round, settlement, user, session or secret was changed. rows_written=0; changed_db=false. See evidence/run269-local-migration-0028-to-0030-compatibility-20261217-1227wib.md.
