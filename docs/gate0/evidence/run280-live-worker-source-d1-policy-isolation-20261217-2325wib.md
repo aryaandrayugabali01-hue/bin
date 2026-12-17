@@ -112,3 +112,10 @@ Read-only sqlite_master inspection of production biner-db confirms the actual mi
 - koin_rounds table CHECK permits PROBABILITY or BATCH_QUOTA structurally, but trigger koin_round_probability_only rejects any non-PROBABILITY mode, batch_id, or batch_position. It also enforces payout snapshot bounds min_total_multiplier_bp=18500 and max_total_multiplier_bp=19500.
 - koin_rounds symbol CHECK is still limited to legacy .vxc symbols, and payout columns remain bounded to 85–95. Migration 0030 with canonical symbols has not been applied.
 - The two production triggers were read directly from sqlite_master; they are not inferred from current main migration files. Query metadata: rows_written=0.
+
+
+## PR #107 third validation — Per User precedence, disable fallback and Global pause
+
+- PR #107 head 19df04e6824efc46d862a2dd3fc61317fd145923 passed CI run 50104316052 (#1587): 364 tests passed, 0 failed; full local migrations, source packing, npm run check and npm test passed; deploy-production SKIPPED.
+- The SQLite D1 integration test now differentiates policy values: Global=100%, Member A Per User=75%; A resolves to 75% while B remains Global 100%. It then sets Global=0%, confirms Global pause blocks a new round for Member A despite the active Per User override, resumes Global, disables Member A's override, and confirms both A and B fall back to Global 0%.
+- A/B account/balance, aggregate statistics, round-list and ledger read tampering assertions remain passing. PR #107 remains draft/open and unmerged.
