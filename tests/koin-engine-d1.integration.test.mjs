@@ -114,13 +114,23 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     }
     assert.equal(usersInserted,true);
 
+    const batchTableCount=database.prepare("SELECT COUNT(*) AS count FROM sqlite_master WHERE type='table' AND name='koin_policy_batches'").get();
+    assert.equal(Number(batchTableCount.count),0,'migration 0031 removes the legacy batch table');
+    const policyColumns=database.prepare('PRAGMA table_info(koin_policy_versions)').all().map(row=>row.name);
+    assert.ok(!policyColumns.includes('batch_size'),'policy schema no longer has batch_size');
     const preservedLegacyRound=database.prepare('SELECT id,symbol,status,stake_cents FROM koin_rounds WHERE id=?').get(
       database.prepare("SELECT id FROM koin_rounds WHERE symbol='XAUUSD.vxc' ORDER BY created_at DESC LIMIT 1").get()?.id || ''
     );
-    assert.ok(preservedLegacyRound,'migration 0030 must preserve historical .vxc rounds');
+    assert.ok(preservedLegacyRound,'migrations 0030 and 0031 must preserve historical .vxc rounds');
     assert.equal(preservedLegacyRound.symbol,'XAUUSD.vxc');
     assert.equal(preservedLegacyRound.status,'RUNNING');
     assert.equal(Number(preservedLegacyRound.stake_cents),10000);
+    const preservedRoundPolicy=database.prepare('SELECT distribution_mode,policy_snapshot_json FROM koin_rounds WHERE id=?').get(preservedLegacyRound.id);
+    assert.equal(preservedRoundPolicy.distribution_mode,'PROBABILITY');
+    assert.equal(JSON.parse(preservedRoundPolicy.policy_snapshot_json).distribution_mode,'PROBABILITY');
+    const roundColumns=database.prepare('PRAGMA table_info(koin_rounds)').all().map(row=>row.name);
+    assert.ok(!roundColumns.includes('batch_id'),'round schema no longer has batch_id');
+    assert.ok(!roundColumns.includes('batch_position'),'round schema no longer has batch_position');
     const preservedLegacyAccount=database.prepare('SELECT available_cents,reserved_cents FROM koin_accounts WHERE user_id=?').get(memberCId);
     assert.equal(Number(preservedLegacyAccount.available_cents),10000);
     assert.equal(Number(preservedLegacyAccount.reserved_cents),10000);
