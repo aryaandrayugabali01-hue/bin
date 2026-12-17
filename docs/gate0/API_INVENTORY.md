@@ -2745,3 +2745,12 @@ External API consumers, exhaustive error-code/retry behavior across every legacy
 - The scheduled handler calls settleDueRounds() every minute. Round idempotency and conditional settlement exist.
 - Legacy financial API paths are disabled through isLegacyFinancialApiRoute() and return 410. Main source has no explicit CORS preflight/Access-Control-Allow-Origin handler or same-origin mutation guard; PR #102 proposes Origin/Sec-Fetch-Site checks but is not deployed.
 - Koin-specific rate-limit budget and external consumers beyond same-origin UI/scheduled Worker remain BELUM DIKETAHUI. Current-main Koin engine differs from Worker v89 source.
+
+
+## Run 268 — Owner bootstrap candidate review (2026-12-17T11:30:57+07:00 (Asia/Jakarta))
+
+- Current production Worker v89 still lacks the candidate Owner bootstrap/guard implementation and required Owner secret bindings.
+- PR #102 candidate at `7390f5c539a491c852227a475b2b623372671511` routes first bootstrap through the Member session and uses a guarded Owner session only for recovery; Owner identity is server-resolved, not supplied as a client `user_id`.
+- Candidate adds atomic D1 batch handling for guard claim, role promotion, session issuance and audit, plus CSRF Origin/Fetch-Metadata checks and dual-scope auth rate-limit admission.
+- Exact-head CI #1484 passes 381 tests with 3 TODO; deployment skipped. Review submissions and threads remain 0. This static review is not an independent human review.
+- Production Owner identity/custody, Owner secrets, and external consumer inventory remain BELUM DIKETAHUI. Evidence: [Run 268](evidence/run268-owner-bootstrap-pr102-review-and-live-d1-20261217-1130wib.md).
