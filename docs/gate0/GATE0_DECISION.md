@@ -1,3 +1,9 @@
+## Run 282 follow-up — scheduled recovery
+
+The deployed Worker diagram confirms Cron `* * * * *`; active `scheduled()` calls `settleDueRounds(env)`. Backend due-round recovery is therefore present at one-minute cadence. Member UI does not call Koin account/round/ledger GET endpoints, so visible client-state recovery remains NO-GO.
+
+---
+
 ## Run 282 follow-up — production ledger trigger and QA status
 
 - Production schema/source confirms trigger-backed integer-cent reservation and settlement with immutable ledger/idempotency. This is a partial design pass only because all Koin operational tables are empty in production.
