@@ -91,3 +91,18 @@ Cloudflare Browser Rendering (mobile/touch, 390×844, deviceScaleFactor 1) retur
 - `/owner/login`: title `Owner Login | Biner`, HTML 572,539 bytes, SHA-256 `52e113e08bb5a067bffa9b5f9527e983a2738fd38dc736d03b5dd5277cad072a`.
 
 The first privacy request was rate-limited by Browser Rendering; the retry after cooldown succeeded with HTTP 200. Existing Run 282/285 screenshots remain the latest saved same-viewport captures for unchanged Worker v89. No new screenshot files were created in this run; HTML hashes are not screenshot hashes. Alias routes remain at last verified Run 282 HTTP 200; full desktop capture/pixel-diff remains incomplete.
+
+
+## 10. Final ten-route public status — 2026-12-18T06:41:33+07:00
+
+Cloudflare Browser Rendering returned HTTP 200 for all ten routes at 390×844 mobile/touch:
+`/`, `/index.html`, `/privacy`, `/privacy-policy`, `/terms`, `/terms-of-service`, `/admin/login`, `/admin`, `/owner/login`, `/owner`.
+
+Canonical HTML SHA-256 values:
+- Home and `/index.html`: `14ee9665b46472cb470835f570d5863f74412841907fbe93518fccfc7f47c478`.
+- Privacy and `/privacy-policy`: `3698d926030fc39c5709abd00e64615f28490b1be76b1e42ff93966bf06272d4`.
+- Terms and `/terms-of-service`: `65f3ec78cbf3e960b1b5b732c09645f902d5f50b104615753ba2d894ed00655b`.
+- Admin login and `/admin`: `d09cdbf51bf5f098fe681f42823f8f4883c1b9add49a37263e2610c54fe51e67`.
+- Owner login and `/owner`: `52e113e08bb5a067bffa9b5f9527e983a2738fd38dc736d03b5dd5277cad072a`.
+
+Existing Run 282/285 screenshots remain saved; no new screenshot files were generated. The public HTTP route baseline is now 10/10 PASS, but same-viewport numeric pixel-diff and full desktop route coverage remain incomplete.
