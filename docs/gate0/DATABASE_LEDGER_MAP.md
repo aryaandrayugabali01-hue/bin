@@ -1897,3 +1897,12 @@ D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`. Read-only query ve
 - Fresh `sqlite_master` query returned 19 Koin triggers. `koin_policy_config_only_winrate` and `koin_round_probability_only` enforce PROBABILITY-only behavior; `koin_round_validate_settlement` enforces 85–95% profit and 1.85x–1.95x total multiplier.
 - Reservation and settlement triggers exist, but empty Koin operational tables mean production atomicity/recovery/idempotency have not been exercised against real Koin records.
 - Both D1 queries were SELECT-only; `rows_written=0`. No schema/data change or migration. [Run 278 evidence](evidence/run278-owner-bootstrap-policy-conformance-20261217-2123wib.md)
+
+## Run 279 — production D1 schema/count refresh (2026-12-17T22:25:51+07:00)
+
+- D1 application table inventory: 24 tables; 19 Koin triggers.
+- Applied migration ledger ends at `0028_winrate_multiplier_contract.sql` (28 migrations). Migration 0030 remains unapplied.
+- SELECT-only aggregates: owner_guard=0; active Owner=0; active Admin=1; active Member=3; sessions=3; Koin accounts=0; Admin operations=0; Koin ledger=0; rounds=0; policy versions=0; batches=0; policy audit=0; policy control=1; legacy wallets=18.
+- Trigger definitions in production still enforce PROBABILITY-only and 85–95% profit. All D1 Studio reads report rowsWritten=0.
+- No DDL/DML/migration/restore was run.
+- Evidence: [Run 279](evidence/run279-owner-koin-auth-policy-contract-20261217-2225wib.md).
