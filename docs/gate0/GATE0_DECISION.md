@@ -6489,3 +6489,21 @@ No production D1, Worker, public/auth page, balance, ledger, round, settlement, 
 Production boundary: no public/auth source, Worker deployment/traffic, D1 schema/data, balance, ledger, round, settlement, user, session, or secret changed. Export and SQL inspections were read-only; no production migration was run.
 
 Next exact task: `G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE`.
+
+
+## Run 271 — superseding Gate 0 decision refresh (2026-12-17T14:31:36+07:00)
+
+**OVERALL: NO-GO.** Package authority and identity are reverified. Public route/asset smoke is PASS for 42 URLs and the 390x844 screenshot hash is persisted; public visual comparison remains PARTIAL because numeric pixel-diff/SSIM and authenticated Admin/Owner captures are outstanding. Production D1 remains at 28 migrations with 0 Koin operational rows, 0 Owner rows and 0 owner_guard rows; legacy wallets remain present. Metadata `num_tables=0` conflicts with the direct SQL catalog of 26 table objects and is recorded as an API metadata defect/discrepancy.
+
+| Area | Current Run271 evidence | Decision |
+|---|---|---|
+| Package / identity | ZIP SHA, CRC, 64/64 manifest; main SHA; Worker v89/100%; D1 binding UUID | PASS |
+| Public route/asset smoke | 42 URLs: 40x200, expected sitemap 404 and invalid MOU 410; 22/22 assets 200 | PASS (checked set) |
+| Public visual baseline | Fresh 390x844 screenshot hash persisted; numeric diff and Admin/Owner capture absent | PARTIAL |
+| Frontend 9 artboards / 14 states | Prior route map; live visual/functional acceptance incomplete | PARTIAL |
+| API / Owner | Owner account/guard still absent; full independent owner acceptance not proven | NO-GO |
+| DB / ledger | 26 catalog table objects; 28 migrations; Koin operational rows 0; legacy wallets 18 | NO-GO |
+| Outcome / Admin | Batch/payout/source compatibility remains unresolved against active ZIP | NO-GO |
+| QA / restore / rollback | Production-snapshot restore and Worker rollback rehearsal not completed | PARTIAL |
+
+No functional Koin, round, ledger, provisioning, migration or production deployment phase is authorized. Production change boundary remains intact.
