@@ -59,3 +59,21 @@ No public page, production Worker version/traffic, D1 schema/data, balance, ledg
 - PR #109 restore-verifier conformance CI #50127173450 remained IN_PROGRESS at last poll; it is test/QA-only and the manual restore workflow was not dispatched.
 - Market source audit: `src/market-data.js` ticker snapshot uses Kraken → Binance → CoinGecko, TTL 5s, max stale 60s, 503 on provider failure without cache. The symbol-specific chart loader uses Binance → Kraken and TTL 5s/max stale 60s but supports only PAXG/BTC/ETH/BNB/SOL/XRP/GOLD, not EUR/USD or XAU/USD; GOLD is PAXGUSDT proxy. Interval map has 1m/5m/15m/1H but no 30m. `src/index.js` imports only `getLiveMarketSnapshot`; `/api/market?symbol=...` does not dispatch to `getLiveTradeMarketData`. The active ZIP market reference set is therefore not implemented end-to-end.
 - No new production operation occurred.
+
+## Run 282 progress ledger
+
+**Task ID:** `G0-RUN282-RESTORE-VERIFIER-CONFORMANCE-AND-PR107-REBASE-REVIEW`
+
+| Work item | Files / branch | Commit or PR head | Command / check | Result |
+|---|---|---|---|---|
+| Authoritative package verification | ZIP mounted at `/mnt/data/biner` | N/A | `sha256sum`, `unzip -t`, manifest byte/SHA verification | Exact SHA; 64/64 manifest files PASS |
+| A/B isolation test rebase | `qa/gate0-koin-isolation-current-main-20261218` | `69e224c6744f8ea28a8cd270885236aa562bad9f` | PR #108 CI #50126207261; `npm run check && npm test` | 364/364 PASS; deploy SKIPPED |
+| Stale PR retirement | PR #107 | Closed, not merged | Comment + close | Superseded by PR #108; no runtime changes |
+| Restore verifier conformance | `scripts/verify-restored-production-d1.mjs`, `tests/gate0-restore-verifier-contract.test.mjs`, `.github/workflows/biner-gate0-production-restore.yml` on `qa/gate0-restore-verifier-zip-conformance-20261218` | `bf468540f9a68bbbca9d5c8f9d48cd22d65ba7eb` | PR #109 CI #50127173450 | IN_PROGRESS at capture; no restore workflow dispatch |
+| Gate 0 evidence refresh | `docs/gate0/{GATE0_BASELINE,PUBLIC_BASELINE,API_INVENTORY,DATABASE_LEDGER_MAP,OUTCOME_ADMIN_AUDIT,MARKET_REFERENCE_AUDIT,AUTH_ISOLATION_AUDIT,QA_RELEASE_BASELINE,GATE0_DECISION}.md` on `audit/gate0-v11` | Latest known audit commit `64fcd9d016dd415e0130a3158d24c53b848e968c` | GitHub fetch/update; source/D1/Worker inspection | Updated with Run 282 evidence; Gate 0 remains NO-GO |
+
+**Production mutation meta:** `rows_written=0`; `changed_db=false`. No public pages, Worker deployment, D1 schema/data, balances, ledger, rounds, settlements, users, sessions or secrets changed.
+
+**Unresolved blockers:** Owner secrets/identity absent in active Worker; Koin operational tables empty; production migration 0028 only; BATCH_QUOTA triggers reject batch; settlement constraints 85–95%; canonical market-symbol migration unapplied; restore verifier previously required a Global 50% seed; Market Reference provider mapping lacks XAU/USD, EUR/USD and 30m; public HTTP status unavailable; Worker-to-main source mapping unknown.
+
+**Next exact task:** finish PR #109 exact-head CI and fix any failing synthetic verifier tests. If green, keep the verifier PR as a QA-only proposal and record the expected fail-closed result against the current production snapshot; do not dispatch the manual production export/restore workflow. Then continue Gate 0 with a verified public-route HTTP baseline and Worker source/version mapping.
