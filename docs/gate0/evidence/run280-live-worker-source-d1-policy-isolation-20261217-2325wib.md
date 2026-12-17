@@ -103,3 +103,12 @@ Next exact task: verify PR #107 exact-head CI and add any missing Koin/Admin pol
 - Added Member A/B reads for /api/koin/account (including aggregate statistics), /api/koin/rounds list, and /api/koin/ledger to tests/koin-engine-d1.integration.test.mjs. Each request includes the opposite Member's user_id query parameter and asserts only the authenticated Member's own data is returned. The existing in-memory SQLite D1 integration fixture already provisions separate A/B accounts, settles distinct outcomes, and reconciles each ledger.
 - Exact-head CI run 50103136341 (#1583) completed SUCCESS: full local migration history, source packing, npm run check, npm test; 364 passed, 0 failed. Deploy-production SKIPPED.
 - The PR also retains the six synthetic query-bind tests in tests/gate0-koin-account-isolation.test.mjs. PR #107 remains draft/open and unmerged. These tests are QA-only and use in-memory SQLite or a synthetic D1 mock, not production D1.
+
+
+## Production D1 schema/trigger verification
+
+Read-only sqlite_master inspection of production biner-db confirms the actual migration-28 schema:
+- koin_policy_versions table CHECK permits PROBABILITY or BATCH_QUOTA structurally, but trigger koin_policy_config_only_winrate rejects any Global policy whose mode is not PROBABILITY or whose batch_size is non-null.
+- koin_rounds table CHECK permits PROBABILITY or BATCH_QUOTA structurally, but trigger koin_round_probability_only rejects any non-PROBABILITY mode, batch_id, or batch_position. It also enforces payout snapshot bounds min_total_multiplier_bp=18500 and max_total_multiplier_bp=19500.
+- koin_rounds symbol CHECK is still limited to legacy .vxc symbols, and payout columns remain bounded to 85–95. Migration 0030 with canonical symbols has not been applied.
+- The two production triggers were read directly from sqlite_master; they are not inferred from current main migration files. Query metadata: rows_written=0.
