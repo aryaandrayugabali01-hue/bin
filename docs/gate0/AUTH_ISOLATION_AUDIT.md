@@ -3052,3 +3052,9 @@ Production Worker v89 remains at 100% traffic and exposes binding names `ADMIN_U
 ### Run 282 — profile A/B regression test CI completed (2026-12-18)
 
 PR #108 latest head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, CI #1646 SUCCESS, 366/366, `npm run check` and `npm test` pass, production deploy skipped. Two profile PATCH tests now assert that a foreign body `user_id` cannot change Member A/B ownership and that audit actor/entity use the authenticated session. Existing notification test continues to reject cross-user notification IDs. These are isolated QA tests; production still has no Owner users/guard and no Koin accounts.
+
+
+## Run 283 — deployed Owner bindings and Member A/B test coverage (2026-12-18)
+- Deployed Worker binding inventory exposes names ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and D1 DB. `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent; no values were read.
+- PR #108 merged to main. Exact-head CI #1646 passed 366/366 and adds A/B ownership coverage for Koin account/statistics, round list, ledger, and profile PATCH; it also covers Global pause/resume and Per User disable fallback.
+- Production still has zero Owner users and zero owner_guard rows. Owner bootstrap and production identity remain unverified/not configured; Gate 0 remains NO-GO.
