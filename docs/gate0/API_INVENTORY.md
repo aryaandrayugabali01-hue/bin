@@ -2910,3 +2910,9 @@ Live GET /api/health returned HTTP 200 and reports mode KOIN_PREVIEW, koinEngine
 - GET /api/health: HTTP 200; body reports mode KOIN_PREVIEW, koinEngine NOT_CONFIGURED, adminWinrate NOT_CONFIGURED.
 - GET /api/market: response body ok=false, error MARKET_DATA_UNAVAILABLE. Browser Rendering did not expose the upstream status code; source returns 503 after no fresh/stale provider data.
 - GET /api/system/info without an authenticated session: HTTP 401. Detailed live runtime values from this endpoint are therefore BELUM DIKETAHUI in this capture; current-main source values are not treated as production proof.
+
+
+## Run 283 — Member A/B ownership regression coverage (2026-12-18)
+- PR #108 merged as main commit `69e2904ed47f6e099a99347b8107933b841f1de2`.
+- New tests prove that a foreign `user_id` query cannot redirect Member Koin account/statistics, round-list, or ledger reads, and that foreign `user_id` in profile PATCH cannot redirect the user update or audit actor away from the session account.
+- Exact-head CI #1646: 366/366 PASS; deploy skipped. These are isolated test/source checks, not proof that the active production Worker v89 includes all current-main code.
