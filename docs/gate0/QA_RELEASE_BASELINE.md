@@ -3577,3 +3577,13 @@ PR #60 audit head e320814f1923da69b579c71fc90a67ca3abd7d2a: workflow #1507 / 499
 - Production deploy job: SKIPPED. No workflow_dispatch, remote migration or Worker deployment was initiated.
 - Changed files in the test commit: tests/gate0-account-ab-isolation.test.mjs (new), tests/koin-engine-d1.integration.test.mjs (A/B assertions), and one Gate 0 evidence document. No runtime source, migration, public/auth page or production config changed.
 - Evidence: evidence/run273-auth-isolation-ab-notification-profile-stats-20261217-1629wib.md.
+
+
+## Run 274 — exact-head Owner candidate and Cloudflare deploy preflight (2026-12-17T17:31:21+07:00)
+
+- PR #102 exact head `7390f5c539a491c852227a475b2b623372671511`: GitHub Actions #1484 / run `49933039320` SUCCESS; 381 pass, 0 fail, 3 TODO; deploy job skipped.
+- PR remains OPEN/unmerged; review submissions 0, review threads 0, requested reviewers none. Automated Codex review activity failed due review usage limits and does not constitute independent human approval.
+- Live Worker v89 remains 100% traffic. Cloudflare API secret-name inventory confirms the three Owner names are absent; values were not requested.
+- Candidate `wrangler.jsonc` `secrets.required` and its GET `/workers/scripts/biner/secrets` preflight are aligned with Cloudflare's documented Wrangler/Secrets APIs. Official Wrangler configuration docs updated 2026-12-16; Secrets List API documents names-only inventory. This validates the mechanism, not the missing production configuration or authorization.
+- Candidate deploy remains gated by explicit release authorization and Gate 0 evidence. No deploy, production migration, secret write, Owner provisioning or session mutation occurred.
+- Evidence: [Run 274](evidence/run274-owner-bootstrap-pr102-deployment-binding-recheck-20261217-1730wib.md).
