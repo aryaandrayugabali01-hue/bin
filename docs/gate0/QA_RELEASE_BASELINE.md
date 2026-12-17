@@ -3635,3 +3635,7 @@ PR #106 head f58488b1a4a72fd44190e2e11cef0e393114cf99, workflow run 50054849405:
 - PR #106 review submissions=0 and inline review threads=0. CI success is isolated QA evidence, not approval to deploy or proof of production Owner readiness.
 - Direct web retrieval for root, `/privacy`, and `/terms` failed; no new status or screenshot is claimed. Existing Run 271 public baseline evidence remains the latest completed baseline.
 - No production deployment, migration, D1 write, or user/balance/ledger/round mutation. [Run 278 evidence](evidence/run278-owner-bootstrap-policy-conformance-20261217-2123wib.md)
+
+### Run 278 Owner-specific CI assertions
+
+The decoded main and PR #106 validate-job logs both show the following Owner bootstrap tests passing: exact `owner_guard` binding, first-bootstrap Member-session selection, atomic guard/role/session/audit writes, singleton Owner adoption, singleton-drift rejection, and real Wrangler + isolated local D1 bootstrap/recovery. PR #106's integration test also asserts guard-bound Owner access to Admin Koin (200), Member denial from Admin Koin (401), and Member Koin account access (200). These are isolated CI results; the deployed v89 Worker remains unchanged.
