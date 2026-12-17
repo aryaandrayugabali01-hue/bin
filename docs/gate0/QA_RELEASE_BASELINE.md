@@ -3701,3 +3701,8 @@ Main CI #1542 on `52880de` ran `npm run check && npm test`: 358/358 PASS; full l
 ### Run 281 CI follow-through (2026-12-18T00:34:15+07:00)
 
 PR #106 exact head `a3dc270084ce52fecb2f84b3c5e5637b558c3d2d` completed Actions run #1592 successfully. Full local migration application, source packing, `npm run check`, and `npm test` passed: 358/358, 0 failures; Worker deploy job SKIPPED. Codex code review completed with no major findings. Formal GitHub review submissions remain 0 and the separate security-review metadata remains null; PR is open/unmerged. The new Member-token-in-Admin-cookie regression assertion is included in this passing exact-head test run. Evidence: [Run 281](evidence/run281-live-package-worker-d1-owner-session-public-qa-20261218-0034wib.md).
+
+
+### Run 281 — Owner-session fix merged and main CI verified (2026-12-18T00:34:15+07:00)
+
+PR #106 was squash-merged to main as `f607eaa68c7bcf7e2b266293aecc54da3ea5e10f`. The exact PR head passed CI #1592 (358/358); the new Member-token-in-Admin-cookie assertion returned 403. Main CI #1601 on the merge commit also passed full local migrations, source pack, `npm run check`, and `npm test` (358/358, 0 failures); production deploy job SKIPPED. Manual security inspection confirmed `handleKoinRequest` enforces admin/owner role and `currentUser` applies the Owner guard. Codex code review reported no major findings; formal GitHub review submissions remain 0 and separate security-review metadata remains null. Active Worker is still v89 at 100% traffic, so this code fix is not deployed. Gate 0 remains NO-GO. Evidence: [Run 281](evidence/run281-live-package-worker-d1-owner-session-public-qa-20261218-0034wib.md).
