@@ -2158,3 +2158,10 @@ The Browser Rendering capture proves these pages rendered at the specified viewp
 ## Run 282 — public routes and screenshots (2026-12-18T02:05+07:00)
 
 Source `src/index.js` lines 1004–1018 maps ten routes: `/`, `/index.html`, `/admin`, `/owner`, `/admin/login`, `/owner/login`, `/privacy`, `/privacy-policy`, `/terms`, `/terms-of-service`. All ten returned HTTP 200 through Browser Rendering. `src/public-shell.js` line 6 owns legal footer links. Five canonical 390×844 mobile/touch screenshots were stored: root SHA-256 `db8b7737d5aa784da9957c9e9e99e0b709a67f89f1f3e9a06c34d97684486267`; privacy `f0bc69649ca1cdfc5791b740525ff91075e2c7939843a8f1f94885477940243c`; terms `d4c4eed28a9a5016afae8bed211da618f4f5d130a1c1779915333590e7803ea7`; Admin Login `de3edaa9e9f17e53c7fd375bdd1440ef29eed581280983c77d04885045431e7e`; Owner Login `6e5c54036626cfd6da006f95cd815319b491fce29a51966b7c75ae51389c3120`. The root meta description still says “BINER digital asset wallet and trading platform”; it is recorded only, no public page was changed. Pixel-diff and fresh desktop comparison remain pending. Evidence: [route status](evidence/public/run282-route-status.md).
+
+
+
+## Run 283 public-route revalidation attempt (2026-12-18)
+- Attempted current web retrieval for `/`, `/privacy`, `/terms`, `/admin/login`, and `/owner/login`.
+- The web retrieval tool returned “URL is not accessible” for all five URLs. This is a retrieval limitation, not an HTTP response; no current HTTP status, screenshot, or visual-parity claim is made from this attempt.
+- The last verified HTTP 200/screenshot evidence remains the earlier Run 282 browser baseline. Fresh route status and pixel comparison remain PARTIAL/BELUM DIKETAHUI.
