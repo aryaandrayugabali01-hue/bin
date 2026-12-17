@@ -1,3 +1,9 @@
+## Run 282 follow-up — PR #108 exact-head validation
+
+PR #108 carries the A/B Koin account/statistics, round-list and ledger read-isolation tests on current main. CI #50126207261 passed 364/364 and deploy-production was skipped. PR #107 was closed as superseded. The tests exercise the Koin handler with session-resolved user objects and foreign `user_id` query parameters; a full live A/B browser/session acceptance remains unproven. Production Owner credentials and guard remain absent/zero.
+
+---
+
 ## Run 282 — Owner and Koin account isolation refresh
 
 - Current main session code uses hashed server session tokens; Owner sessions are accepted for Koin Admin only when Owner identity passes the guard. Active Worker v89 has no `OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY` binding; production Owner and `owner_guard` counts are zero.
