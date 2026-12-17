@@ -6384,3 +6384,10 @@ Evidence: `evidence/run265-public-baseline-and-worker-source-provenance-20261217
 **Production boundary:** no public/auth source, Worker version/traffic, D1 schema/data, balances, ledger, rounds, settlements, users, sessions or secrets changed. All D1 reads were SELECT-only; `rows_written=0`; `changed_db=false`.
 
 **Next exact task:** `G0-RUN266-MAIN-TO-WORKER-DELTA-AND-OWNER-BOOTSTRAP-READINESS`.
+
+
+### Run 265 supplement - current-main CI and release workflow
+
+- Current main CI run #1293 / `49474712778` on `f7a23ff8dc5549f6980c213ff5fb69225a1ca797` is SUCCESS.
+- Current main production deployment workflow requires a manual `workflow_dispatch` with three explicit YES approvals plus Gate 0 audit HEAD, backup/restore evidence, Worker rollback evidence and approved change reference. No dispatch occurred.
+- QA build validation: PASS. Backup/restore verification: NOT VERIFIED. Worker rollback verification: NOT VERIFIED. Overall Gate 0 remains NO-GO because source/deployment drift, Owner readiness, public visual baseline, production D1 alignment and product-contract acceptance remain unresolved.
