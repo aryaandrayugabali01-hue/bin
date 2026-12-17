@@ -1,3 +1,11 @@
+## Run 282 — deployed Worker v89 Member market references
+
+The active Worker bundle's actual Koin Member views use legacy symbols: Home quote rows `XAUUSD.vxc`, `BTCUSD.vxc`, `EURUSD.vxc`, `XAGUSD.vxc`, `ETHUSD.vxc`; Arena and All Symbols use `XAUUSD.vxc`, `BTCUSD.vxc`, `CADJPY.vxc`, `EURUSD.vxc`, `EURCAD.vxc`, `XAGUSD.vxc`. No canonical `XAU/USD` is present in the deployed bundle; `EUR/USD` appears only in a legacy non-Koin prototype string, not the active Koin view. Prices and charts in the Koin views remain unavailable placeholders.
+
+The Koin Arena offers durations 15s/30s/45s/60s/5m but no usable canonical market chart in the active view. Separate legacy trade market functions use PAXG/BTC/ETH/BNB/SOL/XRP/GOLD and do not satisfy the required BTC/USDT, ETH/USDT, XAU/USD, EUR/USD reference map. Market source and API route mismatch remains NO-GO; no evidence indicates market prices drive outcomes.
+
+---
+
 ## Run 282 — provider, symbol and timeframe source audit
 
 - Main `src/market-data.js` `getLiveMarketSnapshot()` uses provider fallback Kraken → Binance → CoinGecko, 5-second cache TTL, 60-second maximum stale cache, and returns 503 when all providers fail without usable cache (lines 175–178 and 299–332).
