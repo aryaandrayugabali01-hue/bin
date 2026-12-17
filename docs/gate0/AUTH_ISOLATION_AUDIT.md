@@ -3093,3 +3093,9 @@ PR #108 latest head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, CI #1646 SUCCESS
 - Main source `src/index.js`: `controlLogin` reads `OWNER_USERNAME`/`OWNER_PASSWORD` for Owner login; `POST /api/owner/bootstrap` requires a 64-hex `BINER_BOOTSTRAP_KEY`, rate-limits by IP and account, verifies the key in constant time, and atomically creates/validates the singleton `owner_guard`, role, session and audit record (source lines 437–442 and 817–895).
 - PR #112 is merged as main commit `5702e7ca2e8552db7540ec57668956df495e8967`. Its read-only preflight fails closed when any required Owner secret name is absent and runs before production D1 migrations. Main CI #50152270248 passed 374/374; production deployment was skipped.
 - Result: Owner identity is not provisioned in production and the Owner login/bootstrap path cannot complete with the current binding inventory. Secret values/custody remain unverified and must be established through the owner's approved secret-management process; this audit did not set secrets or provision a user.
+
+
+## Run 286 Owner prerequisite refresh — 2026-12-18T05:29:04.429+07:00
+- Cloudflare secret-name inventory contains only `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` for the active Worker; required `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY` are absent.
+- D1 read-only counts: one active Admin, zero active Owner, zero `owner_guard` rows. No secret values or user PII were read.
+- Owner custody remains NO-GO. No secrets, Owner identity, session or user record was created.
