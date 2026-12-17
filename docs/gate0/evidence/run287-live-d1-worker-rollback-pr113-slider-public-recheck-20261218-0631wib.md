@@ -52,7 +52,7 @@ This run found a further first-Global-policy defect in the candidate Admin UI:
 - Therefore the first Global slider interaction cleared the condition required by the pointerup submit path, so the initial policy was not submitted.
 - Fix committed on the PR branch: `f82a051f12de0e65e3695af7357b9c2dcb951b28` (`src/ui.js`). It removes the premature reset and pointer-only first-save handler; the delegated range `change` handler submits the form for pointer and keyboard commits.
 - Regression test added and corrected in `tests/admin-winrate-slider.test.mjs`: `e912daa7254f0f50dd7b5cda43e23b0de50af4ad`, then `59e3d77eff5c3512474f37d5a57f4fb6635e1ec4`.
-- Current PR head is `59e3d77eff5c3512474f37d5a57f4fb6635e1ec4`. Exact-head GitHub Actions run #50183500595 / job 154762281355 is **IN_PROGRESS**. Source pack, dependency install and full local D1 migration history passed; source/regression validation is still running. No pass is claimed for this new head.
+- Current PR head is `59e3d77eff5c3512474f37d5a57f4fb6635e1ec4`. Exact-head GitHub Actions run [#50183500595](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/50183500595) / job 154762281355 completed **SUCCESS**: source pack PASS; dependencies PASS; full D1 migration history on isolated local D1 PASS; `npm run check` PASS; `npm test` PASS **377/377, 0 failures**. New initial-Global slider regression test #16 passed. Worker deployment job SKIPPED.
 - Public/auth routes are not changed by this candidate patch.
 
 ## 6. Restore, rollback and public baseline
