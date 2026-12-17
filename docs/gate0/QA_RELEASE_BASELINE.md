@@ -3516,3 +3516,14 @@ Evidence: `evidence/run252-public-route-asset-restore-acceptance-20261217-0227wi
 ## Run 267 — audit branch CI result
 
 PR #60 audit head e320814f1923da69b579c71fc90a67ca3abd7d2a: workflow #1507 / 49970023806 completed SUCCESS. The validation job passed checkout, source packing, dependency install, full migrations on isolated local D1, and source/regression tests. The production Worker deploy job was SKIPPED. This is documentation-only branch validation; production Worker and D1 were unchanged. The green suite still contains active-ZIP contract contradictions documented above.
+
+
+## Run 268 — exact-head CI, Worker version and D1 revalidation (2026-12-17T11:30:57+07:00 (Asia/Jakarta))
+
+- PR #102 exact head `7390f5c539a491c852227a475b2b623372671511`; Actions #1484 / run `49933039320` SUCCESS. Validate job steps: source packaging PASS; full 30-migration history on isolated Wrangler local D1 PASS; `npm run check` PASS; `npm test` 384 total / 381 pass / 0 fail / 3 TODO. Owner bootstrap/recovery integration test and CSRF negative-case regression passed. Deploy job SKIPPED.
+- The 3 TODO tests remain active-ZIP acceptance gaps: BATCH_QUOTA scope isolation/randomization/remainder audit; payout factor 0.89–0.95 / total 1.89x–1.95x; exact hard stake minimum/maximum remains BELUM DIKETAHUI in the active data/API contract (the visible presets are 250/500/1,000/2,500 Koin).
+- Cloudflare recheck: Worker `biner` v89, version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic. Version metadata has no Git SHA. DB binding `DB` points to `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Production secret inventory names only: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; Owner secret names absent. No values read.
+- Production D1 SELECT-only aggregate: 28 migrations, latest `0028_winrate_multiplier_contract.sql`; Owner/owner_guard and all Koin operational rows queried are 0. `rows_written=0`; `changed_db=false`.
+- Full local migration history is not a production snapshot restore/upgrade drill. No production export, restore, migration or Worker rollback was run. No production deployment.
+- Evidence: [Run 268](evidence/run268-owner-bootstrap-pr102-review-and-live-d1-20261217-1130wib.md).
