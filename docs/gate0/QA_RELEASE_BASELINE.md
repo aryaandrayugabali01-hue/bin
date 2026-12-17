@@ -3696,3 +3696,8 @@ PR #107 head 19df04e6824efc46d862a2dd3fc61317fd145923 passed CI run 50104316052 
 ## Run 281 — exact-head CI, public captures and restore boundary (2026-12-18T00:34:15+07:00)
 
 Main CI #1542 on `52880de` ran `npm run check && npm test`: 358/358 PASS; full local migrations PASS; deploy SKIPPED. PR #107 exact-head CI #1587: 364/364 PASS. PR #106 updated head `a3dc270` CI #1592 remains IN_PROGRESS and Codex review is RUNNING. Current v89 home screenshots are stored with SHA-256 in PUBLIC_BASELINE. Restore workflow is manual-only; verifier asserts migration 0030 and a Global policy/50% seed, which conflicts with the active ZIP's unspecified initial Global value. No restore or rollback rehearsal ran. Evidence: [Run 281](evidence/run281-live-package-worker-d1-owner-session-public-qa-20261218-0034wib.md).
+
+
+### Run 281 CI follow-through (2026-12-18T00:34:15+07:00)
+
+PR #106 exact head `a3dc270084ce52fecb2f84b3c5e5637b558c3d2d` completed Actions run #1592 successfully. Full local migration application, source packing, `npm run check`, and `npm test` passed: 358/358, 0 failures; Worker deploy job SKIPPED. Codex code review completed with no major findings. Formal GitHub review submissions remain 0 and the separate security-review metadata remains null; PR is open/unmerged. The new Member-token-in-Admin-cookie regression assertion is included in this passing exact-head test run. Evidence: [Run 281](evidence/run281-live-package-worker-d1-owner-session-public-qa-20261218-0034wib.md).
