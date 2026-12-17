@@ -2114,3 +2114,11 @@ Library file `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` reopened and ma
 - Domain `biner.my.id`; D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
 - Worker binding names rechecked: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, DB. Owner-specific binding names remain absent. No secret values read.
 - Evidence: [Run 283](evidence/run283-live-d1-owner-bindings-triggers-restore-verifier-20261218-0220wib.md).
+
+
+
+### Run 283 — PR #111 merge and exact-head acceptance (2026-12-18)
+- PR #111 merged to main as `a85ff7b63442441da080469c388144f08c97e66a`. Exact-head Actions #1658 SUCCESS: full local migration history PASS, `npm run check` PASS, `npm test` PASS, 369/369, 0 failures; production Worker deploy job SKIPPED.
+- The merged restore verifier no longer requires a fabricated initial Global policy, reports NOT_CONFIGURED when no active Global policy exists, accepts an explicit 65% configured policy, and rejects the known unspecified migration-0029 50% seed. The actual restore workflow was not dispatched; this verifies its conformance logic, not a production backup restore.
+- PR #108 remains merged; main commit now includes both A/B isolation tests and restore-verifier tests. Main CI after PR #111 merge was not yet listed at this checkpoint; no mainline post-merge run is claimed.
+- Worker remains v89 / 100% traffic; no production deployment, D1 migration, or data mutation occurred.
