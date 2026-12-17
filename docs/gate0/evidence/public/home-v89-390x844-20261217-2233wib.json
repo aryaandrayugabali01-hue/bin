@@ -2,7 +2,7 @@
   "route": "https://biner.my.id/",
   "status": 200,
   "title": "Biner | BINER",
-  "captured_at": "2026-12-17T15:33:12.318Z",
+  "captured_at": "2026-12-17T15:35:34.774Z",
   "viewport": {
     "width": 390,
     "height": 844,
@@ -11,9 +11,9 @@
   "screenshot": {
     "format": "jpeg",
     "quality": 60,
-    "byte_length": 42273,
-    "base64_length": 22581,
-    "sha256": "645b2cc93c39da62e5ab82a3a19af709654055bdd8f2e914c8db37051924e8d3",
+    "byte_length": 42282,
+    "base64_length": 56376,
+    "sha256": "317c87455504faf802797be4eae4ff46e1c90fadc602975928670ed516f4d9ba",
     "path": "docs/gate0/evidence/public/home-v89-390x844-20261217-2233wib.jpeg.base64"
   },
   "rendered_html": {
