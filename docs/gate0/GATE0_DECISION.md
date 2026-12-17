@@ -6742,3 +6742,9 @@ The active Worker v89 bundle has now been retrieved directly. This removes ambig
 | Market symbols | Legacy .vxc symbols, not canonical ZIP symbols | NO-GO |
 
 Current main includes an Origin/Fetch-Metadata mutation guard and Owner guard/bootstrap fixes, but none are in active v89. PR #106 remains unmerged. Gate 0 stays NO-GO; no deployment or production mutation.
+
+### Run 279 review/QA addendum (2026-12-17T22:30:02+07:00)
+
+- Current-main CI 50046923240 confirms Owner bootstrap/guard integration tests pass; exact-head PR #106 CI 50054849405 confirms Owner Koin session regression and 358/358 tests pass.
+- Codex code review on PR #106 current head completed with no findings. This is not a formal GitHub approval; formal reviews=0 and security_review metadata remains null.
+- Production v89 remains unchanged and lacks the fixes, so Owner bootstrap/Koin Admin and security release gates remain NO-GO.
