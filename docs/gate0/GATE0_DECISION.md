@@ -7027,3 +7027,7 @@ PR #113 (draft) now includes the no-op 0029 migration, an Admin UI unconfigured 
 
 ### Run 286 restore workflow blocker correction — 2026-12-18T05:36:40.864+07:00
 Historical manual restore runs #1 (14 Dec) and #3/#4 (15 Dec) did not reach export, local restore, migration application or verifier: each stopped at the precondition requiring a non-empty effective `CLOUDFLARE_API_TOKEN`. The GitHub Actions token fallback was empty; no values were read or changed. The migration-0029/verifier mismatch remains a source-level contradiction covered by tests, not a completed end-to-end restore failure. Gate 0 remains NO-GO pending an authorized token and isolated-local restore evidence; production Time Travel restore remains prohibited as a rehearsal.
+
+
+### Run 286 candidate validation decision — 2026-12-18T05:38:04.380+07:00
+PR #113 candidate exact head `9c830e5bbfa95217648861bb2e6816b43ba6a2d3` passed Biner CI #1686: source pack, full isolated local D1 migration history, `npm run check`, and `npm test` 376/376. Deployment job was skipped. The migration-0029/no-default correction is validated on the candidate branch but not merged or deployed. Overall Gate 0 remains NO-GO because Owner configuration, BATCH_QUOTA/payout constraints, market feed, complete public visual baseline, and production-export/local-restore/rollback evidence remain unresolved.
