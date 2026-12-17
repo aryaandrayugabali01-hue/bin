@@ -359,6 +359,11 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     });
     assert.equal(memberKoinAdminDenied.status, 401, 'Member session must not access Admin Koin control API');
 
+    const memberTokenInAdminCookie = await api(base, '/api/admin/koin/overview', {
+      cookieName:'biner_admin_session', token:memberTokenB
+    });
+    assert.equal(memberTokenInAdminCookie.status, 403, 'copying a Member token into the Admin cookie namespace must still fail role enforcement');
+
     const revokedMemberSession = await api(base, '/api/auth/me', {
       cookieName:'biner_session', token:memberTokenA
     });
