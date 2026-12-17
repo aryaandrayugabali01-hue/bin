@@ -1,0 +1,22 @@
+{
+  "run": 271,
+  "taskId": "G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE",
+  "url": "https://biner.my.id/",
+  "capturedAtUtc": "2026-12-17T07:30:42.944Z",
+  "capturedAtJakarta": "2026-12-17T14:30:42+07:00",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "dpr": 1,
+    "isMobile": true,
+    "hasTouch": true
+  },
+  "format": "jpeg",
+  "quality": 60,
+  "byteLength": 42072,
+  "sha256Raw": "5473f87162b2297dad66ef0da81120b974f1040f5a0465866d0de2369c3c8c2e",
+  "base64Length": 23892,
+  "waitFor": "visible h1 plus 2.5s",
+  "originHttpStatus": "BELUM DIKETAHUI: screenshot endpoint does not return navigation status",
+  "authentication": "none"
+}
