@@ -3845,3 +3845,10 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - PR #113 initial CI #1679 failed with two stale migration-0029 assumptions (missing old migration path and expected 50% migration seed). Candidate tests/UI were corrected; exact-head PR head is now `9c830e5bbfa95217648861bb2e6816b43ba6a2d3`.
 - Latest Biner CI #1686 is in progress. Do not mark npm run check, npm test, or local D1 integration accepted until this exact head completes successfully.
 - Source change is Admin-only in `src/ui.js`; no public/auth routes, deployment workflow, production Worker or D1 were changed.
+
+
+## Historical production restore workflow blocker — 2026-12-18T05:36:40.864+07:00
+- Reviewed actual dispatch runs #1 (14 Dec 2026) and #3/#4 (15 Dec 2026). They all failed at the pre-export guard `test -n "$CLOUDFLARE_API_TOKEN"`; the workflow log shows the effective environment variable empty. Fallback secret names `CF_API_TOKEN` and `CLOUDFLARE_TOKEN` did not populate it.
+- The export, local restore, candidate migrations and verifier steps were skipped. No end-to-end production snapshot restore has completed.
+- This is distinct from the Cloudflare Worker Owner secret inventory. GitHub Actions token values were not read or changed.
+- Candidate PR #113 CI #1686 remains the safe isolated-local validation path; its exact-head result is pending.
