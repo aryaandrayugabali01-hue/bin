@@ -6800,3 +6800,8 @@ Cloudflare confirms the active zone and enabled custom-domain mapping biner.my.i
 ## Run 280E — Koin A/B read integration CI result
 
 PR #107 head e12080db57332a2addb9b8aaf10b0e0dc916f777 passed exact-head CI run 50103136341 (#1583): 364/364 tests, 0 failures; full local migration history, source packing, npm run check and npm test all completed; deploy-production SKIPPED. The updated in-memory SQLite D1 integration test now verifies A/B ownership for account/balance plus aggregate statistics, round list and ledger GET endpoints while supplying the opposite user_id query parameter. Six synthetic D1 mock tests independently verify user-bound SQL binds. This closes the Koin Member read-isolation QA coverage at the service/SQLite integration level; full HTTP Worker cookie/session integration for Koin and Admin Winrate target isolation remain outstanding. PR remains draft/open and unmerged. Gate 0 remains NO-GO due production Worker v89 and product-contract drift. Evidence: evidence/run280-live-worker-source-d1-policy-isolation-20261217-2325wib.md.
+
+
+## Run 280F — production D1 trigger proof
+
+Actual production sqlite_master now provides direct evidence that BATCH_QUOTA is blocked: koin_policy_config_only_winrate rejects non-PROBABILITY Global policy; koin_round_probability_only rejects non-PROBABILITY rounds and batch identifiers. The latter also enforces legacy 1.85x–1.95x total payout snapshot bounds. Production koin_rounds still restricts symbols to legacy .vxc values. This is a critical schema/trigger NO-GO, not merely a missing test. Queries were SELECT-only with rows_written=0. Evidence: evidence/run280-live-worker-source-d1-policy-isolation-20261217-2325wib.md.
