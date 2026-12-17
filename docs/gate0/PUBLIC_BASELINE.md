@@ -2081,3 +2081,11 @@ Evidence: [public shell](https://github.com/aryaandrayugabali01-hue/bin/blob/mai
 - Raw: 6,324 changed pixels / 329,160 (1.9213%); normalized RGB MAE 0.00675768; PSNR 25.837 dB; bounding box x=4..384, y=368..406.
 - After ticker mask: 0 changed pixels outside the mask; 0.0000% changed-pixel ratio; normalized RGB MAE 0.00006089; PSNR 58.906 dB. All thresholded differences are inside the ticker mask. Static Home content parity PASS. SSIM was not calculated.
 - This closes the public Home same-viewport visual comparison. The 42-URL route/asset smoke and representative public Home/Privacy/Terms screenshot evidence complete the public-page baseline scope. Authenticated Admin/Owner visual checks remain separate QA/auth evidence, not public-page baseline evidence.
+
+## Run 279 — public retrieval retry (2026-12-17T22:25:51+07:00)
+
+- Fresh web retrieval attempted for `/`, `/privacy`, and `/terms`.
+- All three returned internal retrieval errors. No HTTP status, screenshot, or hash is asserted from this attempt.
+- Previous fixed-viewport screenshot and 38-route smoke evidence remain the latest usable baseline; approved historical reference/pixel comparison remains unresolved.
+- No public source or deployment was changed.
+- Evidence: [Run 279](evidence/run279-owner-koin-auth-policy-contract-20261217-2225wib.md).
