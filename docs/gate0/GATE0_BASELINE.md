@@ -1977,3 +1977,11 @@ Next exact task: **G0-RUN267-FRONTEND-ROUTE-STATE-ACCEPTANCE-AND-OWNER-PR-REVIEW
 - Worker version metadata identifies source as Wrangler; exact commit provenance is now established by source-content hashes. The deployed version has no Owner secret bindings in its binding metadata.
 - D1 live read-only identity: 28 migrations through 0028; 24 tables; Koin tables exist but operational Koin/Owner rows are zero. Full row-count and trigger evidence is in the Run 270 evidence file.
 - Production resources were not modified. D1 inspection/export was read-only; no migration or deployment occurred.
+
+
+## Run 271 identity refresh (2026-12-17T14:31:36+07:00 Asia/Jakarta)
+
+- Active ZIP SHA-256 exact match `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; CRC PASS; manifest 64/64 PASS.
+- Repository main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; existing audit branch `audit/gate0-v11`, current head `25f4a708182ad58ecb0f7b667e5977ad567e1d28`.
+- Worker `biner` v89 / `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic. Domain `https://biner.my.id`; D1 binding DB -> `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Production inspection read-only. D1 catalog/migration evidence is recorded in `DATABASE_LEDGER_MAP.md` and Run271 evidence.
