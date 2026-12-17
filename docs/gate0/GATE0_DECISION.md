@@ -6363,3 +6363,24 @@ Synthetic SQLite reproduction confirms the production CHECK/trigger predicates; 
 Evidence: [Run 264](evidence/run264-pr102-ci-and-d1-contract-recheck-20261217-0727wib.md). No public/auth page, main source, production Worker, D1, balance, ledger, round, settlement, user, session or secret was changed.
 
 **Next exact task:** `G0-RUN265-PUBLIC-BASELINE-AND-WORKER-SOURCE-PROVENANCE-CLOSEOUT`.
+
+
+## Run 265 - source provenance and public baseline refresh (2026-12-17T08:37:20+07:00)
+
+| Gate area | Fresh evidence | Decision |
+|---|---|---|
+| Package authority | Exact SHA, ZIP CRC PASS, manifest 64/64 payload hashes PASS | PASS |
+| Repository/Worker identity | Worker v89 source map matches all 9 source modules at commit 2b416; D1 binding/UUID confirmed | PASS for provenance |
+| Current-main/production parity | Current main f7a23 is 20 commits ahead; ui.js and koin-engine.js differ from deployed v89 source; 0029/0030 not applied | NO-GO |
+| Public route and asset baseline | Fresh 42-URL smoke: 40x200, expected sitemap 404, expected invalid-MOU 410; 22/22 assets 200 | PASS for route smoke |
+| Public visual baseline | Fresh root screenshot 390x844 persisted with raw SHA-256; numeric diff/SSIM and Admin/Owner visual comparison not run | PARTIAL |
+| Production D1/Owner/Koin readiness | 28 migrations, Owner/owner_guard 0, Koin accounts/ledger/rounds/policies/batches/audit/admin operations 0, legacy wallets 18 | NO-GO |
+| PR #102 security candidate | Exact-head Actions #1484 SUCCESS (381/384 pass, 0 fail, 3 TODO); PR open/unmerged, reviews 0; deploy skipped | PARTIAL / NO-GO |
+
+**OVERALL: GATE 0 NO-GO.** Source provenance and fresh public route/asset smoke are closed. Current-main deployment drift, Owner readiness/review, public visual comparison, production D1 migration alignment, and active product-contract mismatch remain critical. No functional round/ledger/provisioning/schema/data change is authorized.
+
+Evidence: `evidence/run265-public-baseline-and-worker-source-provenance-20261217-0837wib.md` and `evidence/public/run265-public-route-asset-smoke-20261217-0835wib.json`.
+
+**Production boundary:** no public/auth source, Worker version/traffic, D1 schema/data, balances, ledger, rounds, settlements, users, sessions or secrets changed. All D1 reads were SELECT-only; `rows_written=0`; `changed_db=false`.
+
+**Next exact task:** `G0-RUN266-MAIN-TO-WORKER-DELTA-AND-OWNER-BOOTSTRAP-READINESS`.
