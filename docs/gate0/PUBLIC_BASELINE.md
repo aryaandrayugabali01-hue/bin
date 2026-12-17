@@ -2115,3 +2115,10 @@ Cloudflare Browser Run produced successful navigation probes and complete raw sc
 - Numeric pixel-diff/SSIM against the earlier Run 271 screenshot was attempted but Browser Run returned HTTP 429; no new visual-parity claim is made. Run 271's prior Home parity result remains the last completed comparison.
 - Latest full route/asset smoke remains Run 271: 42 URLs, 40×200, expected sitemap 404 and retired invalid-MOU 410; 22/22 static assets 200. Admin/Owner authenticated visual comparison remains open. Overall public baseline remains PARTIAL.
 - No public source or production resource changed.
+
+
+## Run 280 — live public retrieval status
+
+A fresh web retrieval attempt for https://biner.my.id/, /privacy, and /terms returned internal access errors from the web retrieval service. This is a tool-access failure, not evidence that the routes are down. No new HTTP status or screenshot is claimed. Prior route/screenshot evidence remains retained; public baseline status stays PARTIAL pending an actual browser/HTTP capture.
+
+Evidence: evidence/run280-live-worker-source-d1-policy-isolation-20261217-2325wib.md.
