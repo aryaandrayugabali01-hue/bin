@@ -1,3 +1,13 @@
+## Run 277B — decoded exact-head CI log
+
+- PR #106 validate job `154310310450`, workflow run `50054849405`: SUCCESS.
+- CI applied 30 migrations to isolated local D1, then ran `npm run check && npm test`: PASS; Node summary `358 tests / 358 pass / 0 fail`.
+- The same log shows assertions for the 15 December 50.00% Global seed, 1.85x–1.95x multiplier migration, and canonical-symbol migration 0030. These are not proof of the active ZIP's BATCH_QUOTA or 0.89–0.95 payout contract; passing CI therefore does not change Gate 0 NO-GO.
+- Restore assertions were local/isolated; Worker deployment job SKIPPED; production D1 remained read-only.
+- Detailed log analysis: `evidence/run277-live-revalidation-20261217-2025wib.md`.
+
+---
+
 ## Run 277 — exact-head PR #106 CI and production release boundary
 
 - PR #106 head `f58488b1a4a72fd44190e2e11cef0e393114cf99`, base main `52880de973c59bb2e2f6832b79fca4edd250e80f`, remains open/unmerged.
