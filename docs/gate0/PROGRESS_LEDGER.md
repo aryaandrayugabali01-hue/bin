@@ -5259,3 +5259,19 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Production impact: no public/auth source, Worker, D1 schema/data, balances, ledger, rounds, settlements, users, sessions or secrets changed; no deployment.
 - Decision: Gate 0 remains NO-GO.
 - Next exact task: **G0-RUN272-OWNER-BOOTSTRAP-AND-PRODUCTION-SNAPSHOT-RESTORE-ACCEPTANCE**.
+
+
+## Run 272 — G0-RUN272-OWNER-BOOTSTRAP-AND-PRODUCTION-SNAPSHOT-RESTORE-ACCEPTANCE (2026-12-17T15:36:46+07:00)
+
+- Authoritative package reopened: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 exact match `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP CRC PASS; manifest 64/64 byte-length + SHA checks PASS.
+- Repository main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; audit branch `audit/gate0-v11`. Snapshot restore workflow trigger was temporary and branch-scoped; the workflow file was reverted to main content after successful execution.
+- Worker `biner` v89 / version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` / deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic. D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Production D1 SELECT-only: 24 application tables, 28 migrations through 0028; Owner 0, owner_guard 0, Admin 1, Member 3, sessions 3; Koin accounts/ledger/rounds/policies/batches/audit/Admin operations 0; legacy wallets 18. Every query `rowsWritten=0`; `changed_db=false`.
+- Snapshot workflow run [#50011669964](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/50011669964) SUCCESS. Production export read-only: 51,078 bytes, SHA-256 `02e712a45f1fd1e5ea69cc2c94d97ebffe3f42b92309612c6870d90b7bcad710`, bookmark `00000383-00000000-00005144-4cf691cebb86780a48c744a8505d7381`. Local restore applied 0029/0030; migration history, SQLite integrity and FK checks PASS; Global policy seeded 50.00%.
+- Checks: `npm run check` PASS; `npm test` 347 passed, 0 failed, 0 skipped, 0 TODO. Snapshot files cleaned from ephemeral runner. Production Worker deployment skipped/not part of workflow.
+- Owner: PR #102 remains open/unmerged at `7390f5c539a491c852227a475b2b623372671511`; exact-head CI #1484 PASS (381 pass, 0 fail, 3 TODO); review submissions 0, threads 0, no requested reviewers. Production Owner/guard 0; required Owner secret binding names absent from Worker v89 metadata.
+- Remaining risks: Owner/auth review and production readiness; BATCH_QUOTA/payout contract mismatch; exact stake bounds; A/B isolation tests for notifications/profile/statistics; Worker rollback rehearsal.
+- Files/evidence: `docs/gate0/evidence/evidence/run272-owner-and-production-snapshot-restore-acceptance-20261217-1536wib.md`; QA baseline; database map; auth isolation audit; decision matrix; progress ledger. Branch-only workflow trigger was removed after run.
+- Production impact: no public/auth source, production Worker/version/traffic, D1 schema/data, balances, ledger, rounds, settlements, users, sessions or secrets changed. Only read-only production export and SELECT queries; all restore/migration work was local.
+- Decision: Gate 0 remains **NO-GO**. Snapshot restore acceptance is closed.
+- Next exact task: `G0-RUN273-AUTH-ISOLATION-A-B-NOTIFICATION-PROFILE-STATS-REGRESSION`.
