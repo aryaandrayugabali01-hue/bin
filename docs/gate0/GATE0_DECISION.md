@@ -6525,3 +6525,24 @@ No functional Koin, round, ledger, provisioning, migration or production deploym
 | QA / restore / rollback | Audit branch CI #50001825958 PASS; deploy skipped; production snapshot restore and Worker rollback rehearsal not completed | PARTIAL |
 
 No functional Koin/round/ledger/provisioning/migration/production deployment phase is authorized. Production change boundary remains intact.
+
+
+## Run 272 — superseding Gate 0 decision (2026-12-17T15:36:46+07:00)
+
+**OVERALL: NO-GO.** Run 272 closes the production-snapshot-to-isolated-local-restore acceptance item, but it does not close Owner/auth readiness or active outcome-contract mismatches.
+
+| Area | Run 272 evidence | Decision |
+|---|---|---|
+| Package / identity | Exact ZIP SHA; CRC PASS; manifest 64/64; main, Worker and D1 identity refreshed | PASS |
+| Public baseline | Run 271 route/asset smoke and same-viewport Home parity remain PASS | PASS |
+| Production snapshot restore | Read-only export; local restore; migrations 0029/0030; integrity/FK checks; Global 50% seed; 347/347 tests | PASS |
+| Frontend / Member | Nine-artboard map exists; live functional/responsive acceptance remains incomplete | PARTIAL |
+| API / Owner | Current main lacks guard-bound Owner session enforcement; PR #102 candidate unmerged and has no independent review; production Owner/guard 0 | NO-GO |
+| DB / ledger | Production at 0028; Koin operational rows 0; 18 legacy wallets; metadata table-count discrepancy; local restore verified but production migration not run | NO-GO |
+| Outcome / Admin | BATCH_QUOTA remains rejected by active source/triggers; payout bounds 0.85–0.95 conflict with 0.89–0.95; exact stake bounds BELUM DIKETAHUI | NO-GO |
+| Auth / isolation | Production A/B Koin data absent; notifications/profile/statistics A/B regression still BELUM DIKETAHUI | NO-GO |
+| QA / release | Snapshot restore PASS; Worker rollback rehearsal and independent Owner review remain outstanding | PARTIAL / NO-GO |
+
+Production boundary remains intact: no production D1 schema/data, balances, ledger, rounds, settlements, users, sessions, Worker deployment/traffic, public/auth pages or secrets changed. Evidence: [Run 272](`evidence/run272-owner-and-production-snapshot-restore-acceptance-20261217-1536wib.md`).
+
+Next exact task: `G0-RUN273-AUTH-ISOLATION-A-B-NOTIFICATION-PROFILE-STATS-REGRESSION`.
