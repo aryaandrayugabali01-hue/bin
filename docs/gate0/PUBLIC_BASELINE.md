@@ -2062,3 +2062,13 @@ Evidence: [public shell](https://github.com/aryaandrayugabali01-hue/bin/blob/mai
 - Latest complete public evidence remains Run 265: 42 URLs, 40 HTTP 200, expected sitemap 404 and invalid retired-MOU 410, 22/22 static assets 200. Latest root screenshot 390×844 DPR 1 has SHA-256 dd630d8a9399f4cd00af3c679586e8e41f54674dc6b470d049297ce13aecc2cc.
 - This run's web open did not return an origin response; runtime curl failed DNS before HTTP. No new origin status or screenshot is claimed. These are inspection-environment limits, not proof of site failure.
 - Pixel-diff/SSIM and Admin/Owner authenticated visual comparison remain open. Public baseline remains PARTIAL. No public/auth source or route changed.
+
+
+## Run 271 — fresh 42-URL public route/asset baseline (2026-12-17T14:31:36+07:00)
+
+- Root Browser Rendering navigation: HTTP 200, title `Biner | BINER`, final URL `https://biner.my.id/`.
+- Fresh GET-only same-origin smoke: 42 URLs, 40x200, expected `/sitemap.xml` 404, deliberately invalid retired MOU UUID 410; 22/22 static assets 200. Public page/API subset 18x200 plus the two expected statuses.
+- Evidence: `evidence/public/run271-public-route-asset-smoke-20261217.json`; same-viewport screenshot evidence below.
+- 390x844 CSS px, DPR1, mobile/touch JPEG quality60; wait for visible h1 + 2.5s. Raw 42,341 bytes; SHA-256 `53bcc39cc527fcedd1d5011190c5846362a79916247ca7f85947d7901986b3c3`. Artifact: `evidence/public/run271-home-v89-390x844-ready-20261217.jpeg.base64` and matching JSON.
+- Numeric pixel-diff/SSIM vs Run265 same viewport not run; Admin/Owner authenticated visual comparison and browser build remain BELUM DIKETAHUI. Public baseline remains PARTIAL.
+- No public/auth source or production resource changed.
