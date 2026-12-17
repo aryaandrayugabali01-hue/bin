@@ -790,3 +790,10 @@ Current-main validateRoundInput() accepts canonical symbols, while production D1
 ## Run 276 — active Worker symbol contract
 
 Downloaded active Worker v89 source has legacy `.vxc` symbols (including `XAUUSD.vxc` and `BTCUSD.vxc`) and zero occurrences of canonical `BTC/USDT`, `ETH/USDT`, or `XAU/USD`. Current main `src/ui.js` line 5070 still advertises legacy symbols; migration 0030 (main only, not applied to production) introduces the four canonical visual references while retaining historical symbols. The production Worker/D1 therefore remain on the legacy symbol contract. No quote provider/freshness behavior is inferred from symbol presence alone.
+
+## Run 278 — deployed market symbol revalidation
+
+- Active Worker v89 Member home bundle uses legacy `.vxc` symbols: `XAUUSD.vxc`, `BTCUSD.vxc`, `EURUSD.vxc`, `XAGUSD.vxc`, `ETHUSD.vxc`.
+- Canonical `BTC/USDT`, `ETH/USDT`, `XAU/USD`, `EUR/USD` strings were not found in the deployed bundle. Koin home quote rows render `—` / `Belum tersedia`; old PAXG trade state remains in the bundle.
+- Main migration 0030 adds canonical symbols but retains legacy `.vxc` values in the round CHECK constraint; it is not applied in production. Production remains at migration 0028.
+- Provider freshness, stale threshold, timestamp mapping, and fallback behavior for the required four-symbol visual reference remain BELUM DIKETAHUI. [Run 278 evidence](evidence/run278-owner-bootstrap-policy-conformance-20261217-2123wib.md)
