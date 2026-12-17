@@ -29,26 +29,53 @@ try {
   const userCount = Number(db.prepare('SELECT COUNT(*) AS count FROM users').get().count);
   assert.ok(userCount > 0, 'production snapshot must preserve user records');
 
-  const globalPolicies = db.prepare("SELECT id,target_winrate_bp,is_enabled FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL ORDER BY version DESC").all();
-  assert.ok(globalPolicies.length > 0, 'Global Winrate must exist after current migrations are applied');
+  const globalPolicies = db.prepare(`SELECT id,target_winrate_bp,distribution_mode,batch_size,is_enabled,effective_at,expires_at
+    FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL ORDER BY version DESC`).all();
+  const invalidGlobalPolicies = globalPolicies.filter(row => {
+    const target = Number(row.target_winrate_bp);
+    const mode = String(row.distribution_mode || '');
+    const size = row.batch_size == null ? null : Number(row.batch_size);
+    return !Number.isInteger(target) || target < 0 || target > 10000 ||
+      !['PROBABILITY','BATCH_QUOTA'].includes(mode) ||
+      (mode === 'PROBABILITY' && size !== null) ||
+      (mode === 'BATCH_QUOTA' && (!Number.isInteger(size) || size < 2 || size > 10000));
+  });
+  assert.equal(invalidGlobalPolicies.length, 0, 'Global policies must follow the active v1.1 winrate and distribution contract');
+
+  // The active ZIP does not define an initial Global default. A system-inserted 50% seed is unauthorized;
+  // an Admin may still explicitly configure 50% through a versioned policy.
+  const seededDefault = globalPolicies.find(row => row.id === 'global-winrate-default-50-20261215');
+  assert.equal(seededDefault, undefined, 'Active ZIP does not authorize an automatic initial Global Winrate default');
+
   const activeGlobal = db.prepare(`SELECT COUNT(*) AS count FROM koin_policy_versions
     WHERE scope='GLOBAL' AND target_user_id IS NULL AND is_enabled=1
       AND effective_at<=strftime('%Y-%m-%dT%H:%M:%fZ','now')
       AND (expires_at IS NULL OR expires_at>strftime('%Y-%m-%dT%H:%M:%fZ','now'))`).get();
-  assert.ok(Number(activeGlobal.count) > 0, 'restored local D1 must have an effective enabled Global Winrate policy');
 
-  const seededDefault = globalPolicies.find(row => row.id === 'global-winrate-default-50-20261215');
-  if (seededDefault) {
-    assert.equal(Number(seededDefault.target_winrate_bp), 5000, 'initial Global Winrate seed must be 50.00%');
-    assert.equal(Number(seededDefault.is_enabled), 1, 'initial Global Winrate seed must be enabled');
-    const audit = db.prepare("SELECT COUNT(*) AS count FROM koin_policy_audit WHERE request_id='system-default-global-winrate-50-20261215' AND event_type='POLICY_ENABLED'").get();
-    assert.equal(Number(audit.count), 1, 'default Global Winrate seed must have one immutable audit event');
-  }
-
+  const policySchema = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='koin_policy_versions'").get()?.sql || '';
   const roundSchema = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='koin_rounds'").get()?.sql || '';
+  assert.ok(policySchema.includes('BATCH_QUOTA'), 'Global policy schema must support BATCH_QUOTA');
+  assert.ok(roundSchema.includes('BATCH_QUOTA'), 'Round schema must support BATCH_QUOTA');
   for (const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD']) {
     assert.ok(roundSchema.includes(symbol), 'canonical Koin symbol missing from restored schema: ' + symbol);
   }
+
+  const policyTriggers = db.prepare(`SELECT name,sql FROM sqlite_master
+    WHERE type='trigger' AND tbl_name IN ('koin_policy_versions','koin_rounds')`).all();
+  const batchBlockingTriggers = policyTriggers.filter(({sql}) =>
+    /NEW\\.distribution_mode\\s*(?:IS\\s+NOT|<>|!=)\\s*'PROBABILITY'/i.test(sql) ||
+    /NEW\\.batch_id\\s+IS\\s+NOT\\s+NULL/i.test(sql));
+  assert.equal(batchBlockingTriggers.length, 0, 'Koin policy/round triggers must not reject BATCH_QUOTA');
+
+  assert.match(roundSchema, /win_profit_percent[\\s\\S]*?BETWEEN 89 AND 95/i,
+    'new win-profit range must be 89–95%');
+  assert.match(roundSchema, /total_multiplier_bp[\\s\\S]*?BETWEEN 18900 AND 19500/i,
+    'new total multiplier range must be 1.89x–1.95x');
+  const settlementTrigger = db.prepare("SELECT sql FROM sqlite_master WHERE type='trigger' AND name='koin_round_validate_settlement'").get()?.sql || '';
+  assert.match(settlementTrigger, /NEW\\.win_profit_percent\\s+NOT BETWEEN 89 AND 95/i,
+    'settlement trigger must enforce 89–95% profit');
+  assert.match(settlementTrigger, /NEW\\.total_multiplier_bp\\s+NOT BETWEEN 18900 AND 19500/i,
+    'settlement trigger must enforce 1.89x–1.95x total multiplier');
 
   const activeAdminCount = Number(db.prepare("SELECT COUNT(*) AS count FROM users WHERE role='admin' AND status='ACTIVE'").get().count);
   const koinAccountCount = Number(db.prepare('SELECT COUNT(*) AS count FROM koin_accounts').get().count);
@@ -60,7 +87,12 @@ try {
   console.log('RESTORED_LOCAL_INTEGRITY_CHECK: PASS');
   console.log('RESTORED_LOCAL_FOREIGN_KEYS: PASS');
   console.log('CANONICAL_KOIN_SYMBOL_SCHEMA: PASS');
-  console.log('GLOBAL_POLICY_AFTER_MIGRATION: ' + (seededDefault ? 'SEEDED_50_PERCENT' : 'EXISTING_POLICY_PRESERVED'));
+  console.log('GLOBAL_POLICY_ROWS: ' + globalPolicies.length);
+  console.log('GLOBAL_POLICY_ACTIVE_ROWS: ' + Number(activeGlobal.count));
+  console.log('GLOBAL_POLICY_STATUS: ' + (globalPolicies.length ? 'ADMIN_CONFIGURED' : 'UNCONFIGURED'));
+  console.log('GLOBAL_POLICY_DEFAULT: NONE_REQUIRED_BY_ACTIVE_ZIP');
+  console.log('BATCH_QUOTA_SCHEMA_AND_TRIGGERS: PASS');
+  console.log('WIN_PAYOUT_89_95_AND_MULTIPLIER_1_89_1_95: PASS');
   console.log('USER_COUNT_PRESENT: ' + userCount);
   console.log('ACTIVE_ADMIN_COUNT: ' + activeAdminCount);
   console.log('KOIN_ACCOUNT_ROWS: ' + koinAccountCount);
