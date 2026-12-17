@@ -6683,3 +6683,27 @@ Next exact task: G0-RUN277-VERIFY-OWNER-KOIN-SESSION-FIX-EXACT-HEAD-CI-AND-REVAL
 ### Run 276 post-fix CI
 
 PR #106 exact-head run 50054849405 PASS: isolated local migrations PASS, npm run check PASS, npm test 358/358 PASS, 0 skipped, 0 TODO. Deploy job skipped. Owner Koin session defect is closed on the feature branch, not in production. Overall Gate 0 remains NO-GO for production Owner guard/binding, D1 data/migration, policy/outcome and market contract blockers.
+
+## Run 278 — superseding Gate 0 decision (2026-12-17T21:23:04+07:00)
+
+**OVERALL: GATE 0 NO-GO.** The active ZIP is verified, current main has Owner guard/bootstrap source improvements, and PR #106's Owner Koin session correction passes isolated CI. Production Worker v89 still runs pre-guard/pre-bootstrap code; `BINER_BOOTSTRAP_KEY` is absent; production Owner and guard rows are zero; PR #106 is unmerged and unreviewed. Current engine and production triggers reject BATCH_QUOTA and permit 85–88% profit, conflicting with the ZIP's BATCH_QUOTA and 89–95% payout factor. Production Koin operational tables are empty. Deployed Member UI still exposes active Top Up navigation and legacy market symbols.
+
+| Area | Run 278 evidence | Decision |
+|---|---|---|
+| Package authority | Exact SHA; CRC PASS; manifest 64/64 | PASS |
+| Repository / Worker / D1 identity | Main SHA, Worker v89 / 100%, deployment, D1 binding/UUID refreshed | PASS (identity only) |
+| Owner bootstrap | Current main guard/bootstrap code exists; production v89 lacks it; bootstrap key binding absent; Owner/guard 0 | NO-GO |
+| Owner Admin Koin route | PR #106 exact-head CI PASS; PR remains open/unreviewed; production route unchanged | NO-GO |
+| API/session ownership | Main and deployed dispatcher still use Admin cookie for all Admin paths; PR #106 fix not merged | NO-GO |
+| DB / ledger | 28 migrations; Koin operational rows 0; 18 legacy wallets; trigger constraints conflict with ZIP | NO-GO |
+| Outcome / Admin | PROBABILITY-only; BATCH_QUOTA rejected; 85–95% payout vs 89–95% required | NO-GO |
+| Market Reference | Deployed Member uses legacy `.vxc`; canonical symbols absent; quote placeholders unavailable | NO-GO |
+| Top Up UI | Enabled tab/detail page; not disabled `Segera Hadir` placeholder | NO-GO |
+| Public baseline | Existing Run 271 evidence retained; fresh web retrieval failed | PARTIAL |
+| QA / release | Main and PR #106 exact-head CI 358/358; deploy jobs skipped; no production mutation | PARTIAL |
+
+Production change boundary: no public page, Worker version/traffic, D1 schema/data, balance, ledger, round, settlement, user, session, or secret value changed. D1 query writes=0.
+
+Evidence: [Run 278 evidence](evidence/run278-owner-bootstrap-policy-conformance-20261217-2123wib.md)
+
+Next exact task: `G0-RUN279-OWNER-BOOTSTRAP-QA-ON-CURRENT-MAIN-PLUS-PR106-REVIEW-AND-ZIP-PAYOUT-BATCH-CONTRACT-REGRESSION`.
