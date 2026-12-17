@@ -1,3 +1,37 @@
+# Run 277 — superseding live Gate 0 decision (2026-12-17T20:25:54+07:00)
+
+**OVERALL: GATE 0 NO-GO.** Exact active ZIP is verified, but critical production/auth/policy requirements remain unproven or incompatible.
+
+| Gate area | Fresh evidence | Decision |
+|---|---|---|
+| Package authority | Exact SHA; ZIP CRC PASS; 64/64 manifest files verified | PASS |
+| Baseline identity | Main SHA, audit branch head, Worker version/deployment/traffic, domain and D1 binding/UUID rechecked | PASS |
+| Public baseline | Prior evidence retained; direct web retrieval failed for `/`, `/privacy`, `/terms`; no new screenshot/status this run | PARTIAL |
+| Frontend 9 screens / 14 states | Existing route/state inventory retained; no fresh runtime/responsive acceptance this run | PARTIAL |
+| API / session ownership | Active Worker dispatches `/api/admin/*` through Admin cookie; Owner cookie mismatch; first Owner bootstrap unreachable | NO-GO |
+| DB / ledger | 28 migrations; 24-table SQL catalog; zero Koin operational rows; 18 legacy wallet rows remain | NO-GO |
+| Outcome / Admin Winrate | Production triggers and main source enforce PROBABILITY-only and 85–95%; ZIP requires BATCH_QUOTA and 89–95% | NO-GO |
+| Market reference | Production round symbols remain `.vxc`; canonical symbols migration 0030 is unapplied | PARTIAL / NO-GO |
+| Auth / account isolation | Owner=0, owner_guard=0; Owner/bootstrap secret bindings absent; PR #106 not merged/deployed | NO-GO |
+| QA / release | PR #106 exact-head validation PASS; deploy SKIPPED; production restore/rollback rehearsal not evidenced | PARTIAL |
+
+## Critical blockers
+
+1. The active Worker cannot create the first Owner: its bootstrap route requires an Owner session, but no Owner exists; the bootstrap key binding is also absent.
+2. The active Worker does not accept a guard-valid Owner session for Admin Koin routes. PR #106 contains a tested fix but is open/unmerged and not deployed.
+3. Production D1 contains no Koin accounts, ledger events, rounds, policy versions, batch rows, policy audit, or Admin operations. Existing 18 legacy wallet rows remain.
+4. Production triggers and main engine force PROBABILITY-only and 85–95% profit; these conflict with the active ZIP's PROBABILITY + BATCH_QUOTA and 89–95% payout factor.
+5. Migration 0029's default Global 50% is not specified by the active ZIP; migration 0030 canonical market symbols is unapplied.
+6. Public route smoke/screenshot refresh was not completed because the web retrieval service returned internal access errors.
+
+**Authority:** the 11 December ZIP remains the sole active product authority. The main-branch 15 December amendment is recorded as conflicting implementation/documentation drift and does not replace the ZIP.
+
+**Production boundary:** no public page, Worker version/traffic, D1 schema/data, balance, ledger, round, settlement, user, session, or secret value was changed. All D1 queries were read-only with `rows_written=0`.
+
+**Next exact task:** `G0-RUN278-OWNER-BOOTSTRAP-PRODUCTION-SOURCE-DRIFT-AND-KOIN-POLICY-CONFORMANCE-QA`.
+
+---
+
 # Run 223 — superseding Gate 0 decision (2026-12-16T01:31:53+07:00)
 
 **OVERALL: NO-GO.** The exact final ZIP is verified, but current source/schema and production state do not satisfy its critical contract.
