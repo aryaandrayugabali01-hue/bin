@@ -73,17 +73,17 @@ try {
   const policyTriggers = db.prepare(`SELECT name,sql FROM sqlite_master
     WHERE type='trigger' AND tbl_name IN ('koin_policy_versions','koin_rounds')`).all();
   const batchBlockingTriggers = policyTriggers.filter(({sql}) =>
-    /NEW\\.distribution_mode\\s*(?:IS\\s+NOT|<>|!=)\\s*'PROBABILITY'/i.test(sql));
+    /NEW\.distribution_mode\s*(?:IS\s+NOT|<>|!=)\s*'PROBABILITY'/i.test(sql));
   assert.equal(batchBlockingTriggers.length, 0, 'Koin policy/round triggers must not reject BATCH_QUOTA');
 
-  assert.match(roundSchema, /win_profit_percent[\\s\\S]*?BETWEEN 89 AND 95/i,
+  assert.match(roundSchema, /win_profit_percent[\s\S]*?BETWEEN 89 AND 95/i,
     'new win-profit range must be 89–95%');
-  assert.match(roundSchema, /total_multiplier_bp[\\s\\S]*?BETWEEN 18900 AND 19500/i,
+  assert.match(roundSchema, /total_multiplier_bp[\s\S]*?BETWEEN 18900 AND 19500/i,
     'new total multiplier range must be 1.89x–1.95x');
   const settlementTrigger = db.prepare("SELECT sql FROM sqlite_master WHERE type='trigger' AND name='koin_round_validate_settlement'").get()?.sql || '';
-  assert.match(settlementTrigger, /NEW\\.win_profit_percent\\s+NOT BETWEEN 89 AND 95/i,
+  assert.match(settlementTrigger, /NEW\.win_profit_percent\s+NOT BETWEEN 89 AND 95/i,
     'settlement trigger must enforce 89–95% profit');
-  assert.match(settlementTrigger, /NEW\\.total_multiplier_bp\\s+NOT BETWEEN 18900 AND 19500/i,
+  assert.match(settlementTrigger, /NEW\.total_multiplier_bp\s+NOT BETWEEN 18900 AND 19500/i,
     'settlement trigger must enforce 1.89x–1.95x total multiplier');
 
   const activeAdminCount = Number(db.prepare("SELECT COUNT(*) AS count FROM users WHERE role='admin' AND status='ACTIVE'").get().count);
