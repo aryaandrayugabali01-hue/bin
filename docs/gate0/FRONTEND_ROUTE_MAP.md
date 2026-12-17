@@ -973,3 +973,36 @@ Source: current main `src/ui.js`, blob `f11188470a6e39df566a3844792b4538eee3dbe4
 - No UI controls for Global Pause/Resume, BATCH_QUOTA, policy effective-time scheduling, Per User expiry/disable or editable reason. Audit rows do not expose the complete policy actor/effective-time scope/version history.
 - `tests/admin-winrate-slider.test.mjs:37` enforces a 50% default seed; `tests/koin-admin-ui.test.mjs:41–43` enforces minimum 1.85x. Both conflict with active ZIP requirements/unspecified default.
 - Evidence: [Run 261](evidence/run261-admin-winrate-ui-and-test-acceptance-audit-20261217-044912wib.md).
+
+## Run 266 — route reachability and acceptance recheck (2026-12-17T09:27:59+07:00)
+
+The current main renderer contains all nine Koin screen builders:
+
+| Artboard | Member route | Current builder |
+|---|---|---|
+| 01 Beranda Gim | home | memberKoinHomeView() |
+| 02 Arena Tantangan | arena | memberKoinArenaView() |
+| 03 Ronde Berjalan | contracts | memberKoinRoundsView() |
+| 04 Log Ronde | results | memberKoinLogView() |
+| 05 Statistik & Performa | profit | memberKoinStatsView() |
+| 06 Tas Koin | sim-wallet | memberKoinBagView() |
+| 07 Profil & Keamanan | profile | memberKoinProfileView() |
+| 08 Notifikasi | messages | memberKoinNotificationsView() |
+| 09 Pusat Bantuan | help | memberKoinHelpView() |
+
+Source: [Member renderer and view selection](https://github.com/aryaandrayugabali01-hue/bin/blob/main/src/ui.js#L5292-L5302).
+
+Current navigation findings:
+- The four bottom tabs are ordered **Home → Arena → Log → Profil** in src/ui.js lines 3798–3801; active ZIP order is **Beranda → Log → Arena → Profil**.
+- globalMenu() does not expose contracts, profit, or sim-wallet. The Koin Home builder has no quick links to those routes. References to those routes are confined to legacy non-Koin views. The three screen builders exist but their Member entrypoints are not proven/reachable through the active Koin navigation.
+- memberNavTarget() maps koin-round-detail and koin-topup-detail to results, so detail pages highlight Log instead of leaving all tabs inactive as required.
+- The preview/confirm flow uses one .biner-koin-modal-backdrop: PRATINJAU renders the same sheet with no initial direction, NAIK/TURUN updates that sheet, and only data-koin-round-confirm calls the POST. No reservation request is made by preview.
+- Two flow details remain nonconforming: reopening PRATINJAU does not explicitly clear a previously selected koinPreviewDirection; and the Batal/close controls remain present while koinBusy is true, after the request has started.
+- The confirmation copy is abbreviated ("Hasil ditentukan server melalui snapshot policy. Grafik hanya referensi visual.") rather than the exact disclosure in the active ZIP. The effective winrate/source is displayed separately, but the exact required sentence is not rendered.
+- Arena copy still states 1.85x–1.95x; active ZIP requires profit factor 0.89–0.95 and total return 1.89x–1.95x.
+- Top Up remains a disabled "Segera Hadir" placeholder with no payment/API mutation. A legacy inert Top Up detail builder exists but has no live payment path.
+- Koin Home/Arena market areas show "Feed visual belum tersedia" placeholders. No Koin market timeframe selector (1m/5m/15m/30m/1H) is rendered.
+- Member-specific render overrides the legacy IDR/demo Home/Profit/Profile builders; no Rp/IDR or DATA CONTOH badge is rendered by the Koin Member view. Those legacy strings remain in non-Member code and must remain excluded from Member rendering.
+
+The three Admin Winrate mockups in the active ZIP are Global, Per User, and Audit Log. Current Admin UI has one Winrate tab combining Global/Per User and a generic Audit tab; it calls /api/admin/audit, not /api/admin/koin/audit. The dedicated Koin policy audit screen is therefore not wired.
+
