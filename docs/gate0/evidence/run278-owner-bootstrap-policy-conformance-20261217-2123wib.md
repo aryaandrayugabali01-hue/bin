@@ -115,3 +115,18 @@ During Run 278:
 - Users/sessions: NO CHANGE.
 - Secret values: NOT READ.
 - Production D1 query writes: 0.
+
+## 11. Owner regression subtests visible in CI logs
+
+Main HEAD validation log and PR #106 exact-head validation log both show these Owner-specific subtests passing:
+
+- Owner bootstrap audit stores request context inside the atomic batch.
+- Owner sessions require an exact `owner_guard` binding.
+- First-time Owner bootstrap selects Member session unless an Owner session is explicitly present.
+- Owner bootstrap batches guard, role, session, and audit writes.
+- Owner control login creates or adopts only a singleton guard-bound Owner.
+- Owner session rejects singleton drift.
+- Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 batch semantics.
+- Owner control login provisions or adopts exactly one guard-bound Owner on isolated local D1.
+
+The PR #106 integration test additionally asserts that a guard-bound Owner session reaches `/api/admin/koin/overview` with HTTP 200, while a Member session receives HTTP 401; Member Koin account access remains HTTP 200. These tests pass in isolated Wrangler/local D1 CI only. They do not alter the active Worker or production D1.
