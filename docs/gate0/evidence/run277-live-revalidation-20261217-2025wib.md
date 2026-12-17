@@ -106,3 +106,17 @@ The decoded GitHub Actions validate-job log (job `154310310450`, workflow `50054
 - Node test summary: `# tests 358`, `# pass 358`, `# fail 0`.
 - The test suite explicitly checks the main-branch 50.00% Global seed, the 1.85x–1.95x multiplier migration, and canonical-symbol migration 0030. Those assertions reflect the 15 December main-branch amendment and do not prove conformance with the active ZIP's BATCH_QUOTA and 0.89–0.95 payout-factor requirements.
 - The snapshot restore assertions run against isolated/local D1. The production Worker deploy job remains SKIPPED; no production database restore or write occurred.
+
+
+
+## 12. Top Up UI and legacy financial API boundary
+
+The deployed Worker bundle was searched for the exact Member and legacy API paths:
+
+- memberKoinLogView() renders an enabled Top Up tab (data-koin-log-tab="topup"). Its click handler accepts topup and switches the active tab.
+- The empty state renders an enabled Pratinjau Detail Top Up button (data-koin-log-detail="topup"). The click handler navigates to koin-topup-detail.
+- memberKoinTopUpDetailView() renders a separate Detail Top Up page with transaction fields and the text "Transaksi Top Up belum diaktifkan."; it does not show the required Segera Hadir disabled placeholder. It has no invoice/payment API in this view, but the enabled tab and detail route violate the active ZIP inert-placeholder-only rule.
+- The deployed bundle also retains legacy Deposit IDR / Transfer UI and an Admin QRIS deposit form. These are stale UI paths; their API counterparts are behind isLegacyFinancialApiRoute(), which returns HTTP 410 LEGACY_FEATURE_DISABLED for the enumerated wallet, deposit, withdrawal, exchange, Dipay, and trading endpoints (including Admin deposit/withdrawal and manual wallet adjustment routes). This was confirmed from deployed source; a fresh live HTTP request was not possible because direct web retrieval failed.
+- No deposit, withdrawal, exchange, QRIS, or Top Up operation was invoked. D1 counts remain unchanged and read-only.
+
+This is an additional frontend acceptance blocker. Do not treat the legacy API 410 gate as proof that the Member UI meets the ZIP Top Up placeholder requirement.
