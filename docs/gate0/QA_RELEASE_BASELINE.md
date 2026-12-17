@@ -3595,3 +3595,10 @@ PR #60 audit head e320814f1923da69b579c71fc90a67ca3abd7d2a: workflow #1507 / 499
 - PR #102 exact head `7390f5c539a491c852227a475b2b623372671511`; Actions #1484 / run `49933039320` SUCCESS; 381 pass, 0 fail, 3 TODO. Reviews 0, threads 0, requested reviewers none.
 - No local `npm run check` or `npm test` was executed because this run changed documentation only. Exact-head CI validates the Owner candidate branch, not deployed Worker v89.
 - D1 SQL was SELECT-only; `rows_written=0`, `changed_db=false`, `changes=0`. Evidence: [Run 275](evidence/run275-api-inventory-owner-route-enforcement-20261217-1831wib.md).
+
+## Run 276 — CI and isolated regression evidence
+
+- Main HEAD `52880de973c59bb2e2f6832b79fca4edd250e80f`: GitHub Actions run `50046923240` validate PASS; `npm run check` and `npm test` completed; 358 tests passed, 0 failed, 0 skipped, 0 TODO. Production deploy job was skipped.
+- PR #106 first regression run `50054276129`: full local migration step PASS; `npm test` failed intentionally at Owner Koin session assertion, 357 passed / 1 failed. This reproduces the route-cookie mismatch.
+- Candidate fix on `fix/gate0-owner-koin-session-scope` updates only `src/index.js` and the Wrangler/D1 integration test. CI rerun `50054849405` was in progress at report preparation. PR remains unmerged; deploy job is not eligible on PR events.
+- Production Worker, production D1, public pages, balances, ledger, rounds, settlements and users were not changed.
