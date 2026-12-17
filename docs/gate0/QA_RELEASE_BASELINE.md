@@ -1,3 +1,11 @@
+## Run 282 — deployed bundle inspection
+
+The active Worker content endpoint was inspected read-only. Bundle flags: `requireKoinAdminUser=false`, `BATCH_QUOTA=false`, `XAU/USD=false`, `MIN_WIN_PROFIT_PERCENT=85`, `MIN_TOTAL_MULTIPLIER_BP=18500`. Legacy non-Koin prototype functions contain IDR/Rp/DATA CONTOH strings; the authenticated Member view map overrides the legacy `profit` and `sim-wallet` functions, so runtime exposure remains unproven. The active Koin Member views themselves do not contain Rp/IDR/DATA CONTOH strings, but use legacy `.vxc` symbols and the old 1.85x–1.95x multiplier.
+
+PR #108 current-main A/B tests passed 364/364; PR #107 was closed as superseded. PR #109 restore-verifier conformance CI remains in progress at the latest poll. No production deployment or restore workflow was run.
+
+---
+
 ## Run 282 — exact-head CI follow-up
 
 - Rebased PR #108 (`69e224c6744f8ea28a8cd270885236aa562bad9f`) completed CI run `50126207261`: `npm run check && npm test` PASS, 364/364 tests; deploy-production SKIPPED. PR #107 was closed as superseded; its 364/364 run remains historical evidence only.
