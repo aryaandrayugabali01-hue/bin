@@ -3672,3 +3672,8 @@ The decoded main and PR #106 validate-job logs both show the following Owner boo
 - No production deploy, migration, backup restore, or rollback was run. Production D1 queries were SELECT-only with rows_written=0 and changed_db=false.
 
 Evidence: evidence/run280-live-worker-source-d1-policy-isolation-20261217-2325wib.md.
+
+
+## Run 280B — backup/restore and Worker rollback capability
+
+The existing manual workflow .github/workflows/biner-gate0-production-restore.yml exports production D1 read-only, restores only to isolated local D1, applies current main migrations, verifies SQLite integrity and foreign keys, then runs source:pack, npm run check and npm test. It has not been dispatched. The verifier requires migration 0030 and an active Global policy; if the 0029 seed exists it asserts 50.00%, which is not specified as the initial target in the active ZIP. The current connector has no workflow_dispatch action, so this run could not start it. Cloudflare history confirms prior 100% deployment version 88 (e24e7101-f494-4947-844a-e8c5a5b2721d) before active version 89; no rollback was executed and exact rollback rehearsal remains BELUM DIKETAHUI. Evidence: evidence/run280-restore-rollback-capability-review-20261217-2335wib.md.
