@@ -2737,3 +2737,11 @@ Batch API limitation:
 
 External API consumers, exhaustive error-code/retry behavior across every legacy endpoint, and A/B resource-tampering tests against production remain **BELUM DIKETAHUI**.
 
+## Run 267 — current-main API contract refresh (2026-12-17T10:31:26+07:00)
+
+- Member Koin API: GET /api/koin/policy; GET /api/koin/account; GET /api/koin/rounds; POST /api/koin/rounds with symbol/direction/durationSeconds/stake and Idempotency-Key; GET /api/koin/rounds/:roundId; GET /api/koin/ledger?limit.
+- Member role and owner are derived from the session user; account, round, and ledger queries bind to user.id. Round detail includes the session owner predicate. Notifications/profile use the existing session-bound APIs.
+- Admin Koin API: GET overview/policies/audit/batches; POST global/per-user policies, pause, and account provisioning. No batch-create/allocate endpoint exists. Admin UI does not call the Koin audit, pause, or batch endpoints.
+- The scheduled handler calls settleDueRounds() every minute. Round idempotency and conditional settlement exist.
+- Legacy financial API paths are disabled through isLegacyFinancialApiRoute() and return 410. Main source has no explicit CORS preflight/Access-Control-Allow-Origin handler or same-origin mutation guard; PR #102 proposes Origin/Sec-Fetch-Site checks but is not deployed.
+- Koin-specific rate-limit budget and external consumers beyond same-origin UI/scheduled Worker remain BELUM DIKETAHUI. Current-main Koin engine differs from Worker v89 source.

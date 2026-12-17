@@ -2827,3 +2827,10 @@ Member account ownership:
 - Koin account, round, round-detail and ledger source queries bind the authenticated session's user.id; round detail also filters by both round ID and user ID. Admin per-user target is validated against an active verified Member.
 - Production has no Koin accounts/rounds/ledger rows, so A/B tampering and cross-account isolation have not been tested against real data. Mark empirical A/B acceptance **BELUM DIKETAHUI**.
 
+## Run 267 — Owner and account-isolation refresh (2026-12-17T10:31:26+07:00)
+
+- Current-main Member Koin endpoints derive user ownership from the authenticated session object; no client user_id is used as the Member owner. Admin routes enforce Admin/Owner role. Synthetic D1 integration tests cover round ownership, retry and ledger reconciliation; no production A/B Koin rows exist.
+- Production aggregate: Owner 0, Admin 1, Member 3, owner_guard 0, sessions 3. No PII was read.
+- Current main routes /api/owner/bootstrap through biner_owner_session before the bootstrap handler and currentUser() does not enforce owner_guard. Active Worker v89 lacks OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY bindings.
+- PR #102 candidate adds Member-session bootstrap, singleton Owner guard and secret preflight; exact-head CI #1484 passed, but it remains open/unmerged with zero reviews. No production change.
+- Cross-account production A/B verification remains BELUM DIKETAHUI.

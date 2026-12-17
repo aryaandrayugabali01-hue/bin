@@ -1940,3 +1940,11 @@ Blockers:
 
 Next exact task: **G0-RUN267-FRONTEND-ROUTE-STATE-ACCEPTANCE-AND-OWNER-PR-REVIEW-READINESS**. Continue with the route/state matrix and synthetic A/B ownership tests on an isolated QA database while preserving the public baseline. Do not deploy or write production data.
 
+## Run 267 — baseline identity and release boundary (2026-12-17T10:31:26+07:00)
+
+- Active package SHA 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad MATCH; CRC PASS; manifest 64/64 PASS.
+- Main f7a23ff8dc5549f6980c213ff5fb69225a1ca797; audit branch advanced from 504e6cab4e51aa93d9f08789c427f7742ef7b9fd to 40aeaf957c12157de6e4f160e7e24d3272168b93. Worker biner v89 / 100% traffic; version ID dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b; deployment f5623454-2c7c-451e-a0c2-fb59e28edff1; ETag unchanged.
+- Worker v89 source provenance remains commit 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f from Run 265; current main ui.js and koin-engine.js differ, so Member UI/engine candidate is not deployed.
+- Domain https://biner.my.id. D1 DB binding DB -> biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; 28 applied migrations through 0028. Main 0029/0030 are unapplied.
+- Active Worker binding names only: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner secret names absent; values not read.
+- Main branch protection is false. PR #60 remains draft/open. Production inspection read-only; audit branch documentation only.

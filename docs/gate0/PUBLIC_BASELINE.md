@@ -2057,3 +2057,8 @@ Evidence: `evidence/run252-public-route-asset-restore-acceptance-20261217-0227wi
 
 Evidence: [public shell](https://github.com/aryaandrayugabali01-hue/bin/blob/main/src/public-shell.js), [UI render and Member routing](https://github.com/aryaandrayugabali01-hue/bin/blob/main/src/ui.js#L5292-L5302), [legacy API 410 gate](https://github.com/aryaandrayugabali01-hue/bin/blob/main/src/index.js#L408-L455), [Run 265 baseline evidence](https://github.com/aryaandrayugabali01-hue/bin/tree/audit/gate0-v11/docs/gate0/evidence/public).
 
+## Run 267 — public baseline revalidation (2026-12-17T10:31:26+07:00)
+
+- Latest complete public evidence remains Run 265: 42 URLs, 40 HTTP 200, expected sitemap 404 and invalid retired-MOU 410, 22/22 static assets 200. Latest root screenshot 390×844 DPR 1 has SHA-256 dd630d8a9399f4cd00af3c679586e8e41f54674dc6b470d049297ce13aecc2cc.
+- This run's web open did not return an origin response; runtime curl failed DNS before HTTP. No new origin status or screenshot is claimed. These are inspection-environment limits, not proof of site failure.
+- Pixel-diff/SSIM and Admin/Owner authenticated visual comparison remain open. Public baseline remains PARTIAL. No public/auth source or route changed.

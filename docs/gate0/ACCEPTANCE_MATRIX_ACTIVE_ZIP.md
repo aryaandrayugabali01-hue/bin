@@ -104,3 +104,12 @@ The current main implementation and production schema conflict with the active p
 ## 6. Required gate
 
 **GATE 0 remains NO-GO.** The matrix is a test contract, not permission to implement rounds, outcomes, provisioning, ledger or migrations. Resolve technical facts and product values that are explicitly undefined only through documented evidence/approved decision; keep unknowns labelled BELUM DIKETAHUI.
+
+## Run 267 — 26-artboard acceptance status (2026-12-17T10:31:26+07:00)
+
+- Package inventory verified: 9 Member screens, 14 derived states, 3 Admin Winrate screens; 26/26 PNGs present.
+- Main Member builders exist for all nine screens, but internal routes 03/05/06 are not exposed by Koin navigation. Main UI is not deployed in Worker v89.
+- States 18 Koin-history detail and 19 notification detail have no dedicated view/route. States 14 processing, 15 active-round countdown, 20 profile subpages and 22 empty/error states are partial. State 23 remains disabled placeholder with an extra inert detail route.
+- Admin Global/Per User share one tab; Audit Log uses generic audit API; batch and pause controls absent.
+- Current tests assert the wrong nav order, payout lower bound, BATCH_QUOTA retirement and 50% seed. Current CI success does not satisfy the active ZIP acceptance matrix.
+- Gate 0 remains NO-GO.

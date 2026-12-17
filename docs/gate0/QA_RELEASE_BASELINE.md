@@ -3503,3 +3503,12 @@ Evidence: `evidence/run252-public-route-asset-restore-acceptance-20261217-0227wi
 - The public-site web open attempt could not retrieve biner.my.id; this is not an HTTP status. Run 265 remains the last successful 40/42 public URL baseline and screenshot baseline.
 - No production Worker deployment, D1 migration/write, user provisioning, balance/ledger/round/settlement mutation, or public/auth change occurred.
 
+## Run 267 — CI/release refresh (2026-12-17T10:31:26+07:00)
+
+- Main CI #1293 on f7a23ff8dc5549f6980c213ff5fb69225a1ca797: validation SUCCESS; deployment SKIPPED.
+- PR #102 exact head 7390f5c539a491c852227a475b2b623372671511: CI #1484 SUCCESS; deployment SKIPPED; review count 0.
+- PR #103 exact head 15400886ce14569811c31be8c398e7023e9f21c5: CI #1348 SUCCESS; deployment SKIPPED; draft and review count 0.
+- CI executes npm run check and npm test on isolated test data. Local commands were not run because no repository checkout exists in this runtime.
+- Main tests still assert wrong bottom-tab order, 85–95 payout lower bound, BATCH_QUOTA retirement, and an unapproved 50% default. CI green is not active-ZIP acceptance.
+- D1 Time Travel bookmark exists; restore was not exercised. Worker v88 is available as a prior version; rollback rehearsal not run. Main branch protection false.
+- No deployment, migration, restore, DML/DDL, balance/ledger/round/user mutation or public/auth edit.
