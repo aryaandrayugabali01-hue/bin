@@ -1,3 +1,10 @@
+## Run 282 — production symbol constraint refresh
+
+- Production `koin_rounds` table CHECK remains limited to legacy `.vxc` symbols. Main contains migration `0030_koin_canonical_market_reference_symbols.sql`, but production D1 has applied only through migration 0028; canonical symbols are therefore not yet accepted by the production schema.
+- Main source validates BTC/USDT, ETH/USDT, XAU/USD, EUR/USD. This creates a source/schema mismatch until the migration is reviewed and Gate 0 permits the schema change. No migration was applied.
+
+---
+
 ## Run 11 — current market source mapping — 2026-12-12T00:35:34.387+07:00
 
 Current main market source: src/market-data.js blob d6913319fcdf4268022f8ef6cee02b157f24fc43.
