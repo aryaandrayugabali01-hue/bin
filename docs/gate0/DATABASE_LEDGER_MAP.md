@@ -1750,3 +1750,36 @@ A fresh SELECT from production `sqlite_master` confirms `koin_rounds.symbol` is 
 - Aggregate counts: active Owner 0, owner_guard 0, legacy wallets 18, Koin accounts/ledger/rounds 0, policy versions/batches/audit 0; global control singleton `is_paused=0`.
 - Live `users` schema uses `status='ACTIVE'`, not `is_active`; corrected Owner aggregate query returned 0. No PII selected.
 - Every production query was SELECT-only; `rows_written=0`; `changed_db=false`. No schema/data mutation occurred. Evidence: [Run 264](evidence/run264-pr102-ci-and-d1-contract-recheck-20261217-0727wib.md).
+
+## Run 266 — production schema, triggers and data counts (2026-12-17T09:27:59+07:00)
+
+Production D1 identity: biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485. Read-only schema inspection shows 24 application tables plus Cloudflare's internal table, 34 triggers total, and 28 applied migrations. Latest applied migration remains 0028; migrations 0029 and 0030 are present on main but are not applied to production.
+
+Relevant Koin trigger inventory (16 Koin-related triggers):
+- koin_admin_operation_apply and koin_admin_operation_validate_user: provisioning operation validation/application.
+- koin_round_reserve_stake and koin_round_validate_reservation: reserve stake on accepted round insert and validate available balance.
+- koin_round_apply_settlement and koin_round_validate_settlement: consume reserved stake and apply terminal result/payout on the conditional settlement transition.
+- koin_round_probability_only and koin_policy_config_only_winrate: reject non-PROBABILITY distribution mode.
+- Policy, ledger, admin-operation, and batch immutability triggers prevent updates/deletes to protected records.
+- koin_round_validate_stake_bounds enforces 100.00–100,000.00 Koin in the current schema. These limits are not specified in the active ZIP and remain **BELUM DIKETAHUI** as product requirements.
+
+Production read-only counts:
+- d1_migrations: 28.
+- users with role owner: 0; owner_guard: 0.
+- koin_accounts: 0; koin_ledger: 0; koin_rounds: 0.
+- koin_policy_versions: 0; koin_policy_audit: 0; koin_policy_batches: 0; koin_admin_operations: 0.
+- koin_policy_control: one singleton row, is_paused=0.
+- Legacy wallets: 18 rows; legacy ledger: 0 rows.
+
+Balance semantics proven by source + triggers:
+- koin_accounts.available_cents/reserved_cents is the materialized account balance in integer hundredths. koin_ledger is append-only and stores delta and after-balance snapshots.
+- Accepted round INSERT triggers reserve the stake and append the ledger event atomically with the round row. RUNNING→SETTLED update triggers release reserved stake and apply the win/loss ledger event exactly once.
+- koin_admin_operations triggers apply provisioning to the account and ledger. Policy version + audit inserts and global pause + audit updates use D1 batch calls.
+- parseKoinCents uses BigInt and rounds any non-zero digits beyond two decimal places upward to the next cent; debit/credit triggers use integer cents.
+- There are no Koin records in production, so ledger/account reconciliation, A/B ownership, duplicate settlement, and restart recovery cannot be empirically verified against real Member rows yet.
+
+Schema compatibility:
+- Production koin_rounds.symbol CHECK still contains legacy broker symbols ending in .vxc. Current main validateRoundInput accepts BTC/USDT, ETH/USDT, XAU/USD, EUR/USD; main migration 0030 changes the symbol constraint but is not applied. Deploying current main without the matching migration would make canonical-symbol round inserts fail.
+- Main migration 0029 seeds a 50% Global policy. The active ZIP does not specify an initial Global value; do not treat this seed as approved.
+- Every D1 query in Run 266 was SELECT-only; rows_written=0, changed_db=false.
+
