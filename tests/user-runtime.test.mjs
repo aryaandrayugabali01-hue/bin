@@ -22,21 +22,28 @@ const user={
 };
 
 class AuthSnapshotD1 {
+  constructor(sessionUser=user){this.sessionUser=sessionUser;this.updates=[];this.audits=[];}
   prepare(sql){
     const db=this;
     return{
       sql,args:[],
       bind(...args){this.args=args;return this;},
-      first(){return db.first(this.sql,this.args);}
+      first(){return db.first(this.sql,this.args);},
+      run(){return db.run(this.sql,this.args);}
     };
   }
   async first(sql,args){
     if(sql.includes('SELECT is_paused FROM system_control'))return{is_paused:0};
     if(sql.includes('FROM sessions s JOIN users u')){
       assert.equal(args[0],tokenHash);
-      return user;
+      return this.sessionUser;
     }
     throw new Error('Unexpected auth snapshot query: '+sql);
+  }
+  async run(sql,args){
+    if(sql.includes('UPDATE users SET display_name=?')){this.updates.push({sql,args});return{meta:{changes:1}};}
+    if(sql.includes('INSERT INTO audit_logs')){this.audits.push({sql,args});return{meta:{changes:1}};}
+    throw new Error('Unexpected auth snapshot mutation: '+sql);
   }
 }
 
@@ -53,3 +60,26 @@ test('authenticated Member snapshot keeps current server-side account verificati
   assert.equal(body.user.account_number,'1234567890');
   assert.equal(body.user.account_name,'Verified Account');
 });
+
+for (const [sessionUser, foreignId] of [
+  [{...user,id:'member-A',display_name:'Member A'},'member-B'],
+  [{...user,id:'member-B',display_name:'Member B'},'member-A']
+]) {
+  test(`profile update remains session-owned for ${sessionUser.id}`,async()=>{
+    const db=new AuthSnapshotD1(sessionUser);
+    const nextName='Updated '+sessionUser.id;
+    const response=await app.fetch(new Request('https://biner.my.id/api/profile',{
+      method:'PATCH',
+      headers:{Cookie:'biner_session='+token,'Content-Type':'application/json'},
+      body:JSON.stringify({name:nextName,user_id:foreignId})
+    }),{DB:db,BINER_LEGACY_FEATURES:'enabled'},{});
+    assert.equal(response.status,200);
+    const body=await response.json();
+    assert.equal(body.display_name,nextName);
+    assert.equal(db.updates.length,1);
+    assert.equal(db.updates[0].args[2],sessionUser.id);
+    assert.ok(!db.updates[0].args.includes(foreignId));
+    assert.equal(db.audits.length,1);
+    assert.equal(db.audits[0].args[4],sessionUser.id);
+  });
+}
