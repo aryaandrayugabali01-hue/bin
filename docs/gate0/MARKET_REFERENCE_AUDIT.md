@@ -757,3 +757,15 @@ Production `koin_rounds` table CHECK currently accepts only legacy .vxc symbols;
 Current-main Member UI shows BTC/USDT, ETH/USDT, XAU/USD and EUR/USD as canonical references. Koin Home/Arena still show “Feed visual belum tersedia” placeholders. No provider fetch, quote timestamp, freshness/stale threshold, refresh, disconnect/rate-limit handling or fallback is wired into the Koin view. Arena renders round durations 15s/30s/45s/60s/5m; required Market Reference timeframes 1m/5m/15m/30m/1H are absent.
 
 Current-main validateRoundInput() accepts canonical symbols, while production D1 koin_rounds still constrains legacy .vxc symbols because migration 0030 is unapplied. Worker v89 uses the older Run 265 source snapshot, so current-main symbol support is not deployed. Legacy market-data code is separate from Koin and no Koin callsite was found. Outcome uses server-side policy probability and does not read market price. Provider/API mapping and freshness policy remain BELUM DIKETAHUI.
+
+
+## Run 269 Koin Market Reference source audit — 2026-12-17T12:27:01+07:00 (Asia/Jakarta)
+
+- Active ZIP requires BTC/USDT, ETH/USDT, XAU/USD and EUR/USD, with 1m, 5m, 15m, 30m and 1H intervals; Market Reference is visual only and must not determine outcomes.
+- Koin Member UI is currently static: src/ui.js:5042 and 5048 render four home quotes as dashes and “Feed visual belum tersedia”; lines 5059–5060 render Arena quotes as “Market Reference belum tersedia”; lines 5067–5069 render an empty chart placeholder; lines 5074–5082 render dashes in all-symbols.
+- Authenticated Member refresh skips the market endpoint (src/ui.js:4062–4077); it fetches /api/market only when unauthenticated. No Koin-specific market feed/cache/loading/stale/error state is wired.
+- Koin engine validates the exact four symbols but has no provider call or price dependency (src/koin-engine.js:200–215). This preserves visual-only outcome separation but leaves the required feed unimplemented.
+- Existing public snapshot provider set is Kraken → Binance → CoinGecko for PAXG/BTC/ETH/BNB/SOL/XRP plus USDT (src/market-data.js:179–214, 217–296). PAXG is a proxy, not XAU/USD; EUR/USD is absent.
+- Legacy chart supports 1m/5m/15m/1H/4H/1D/1W/1M, not 30m; supports PAXG/BTC/ETH/BNB/SOL/XRP/GOLD, not EUR/USD; GOLD maps to PAXG proxy (src/market-data.js:1–4, 132–135, 334–365). Cache TTL 5s, stale fallback 60s, request timeout 7s. Ticker updatedAt is fetch time rather than provider event time. Explicit Retry-After handling is BELUM DIKETAHUI.
+- The public /api/market route serves only the unfiltered snapshot (src/index.js:485–491); symbol-query requests are rejected by the legacy-route gate at lines 437 and 446–448. The legacy trade UI still calls /api/market?symbol=... (src/ui.js:3844–3845), so it is not a safe Koin feed path.
+- Existing market fallback tests passed in CI #1510, but they cover legacy market providers, not Koin's four required symbols or 30m interval. Gate 0 item 7 remains NO-GO.
