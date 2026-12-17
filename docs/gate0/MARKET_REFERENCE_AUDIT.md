@@ -786,3 +786,7 @@ Current-main validateRoundInput() accepts canonical symbols, while production D1
 - The in-repo chart caller requests `GET /api/market?symbol=...`; the live legacy-route guard returns HTTP 410 for `symbol` and `rates` query parameters. Only no-query `GET /api/market` bypasses that guard.
 - Member Koin UI has no Member Koin API calls, so final pair/timeframe freshness and loading/stale/disconnect behavior remain BELUM DIKETAHUI.
 - Evidence: [Run 275](evidence/run275-api-inventory-owner-route-enforcement-20261217-1831wib.md).
+
+## Run 276 — active Worker symbol contract
+
+Downloaded active Worker v89 source has legacy `.vxc` symbols (including `XAUUSD.vxc` and `BTCUSD.vxc`) and zero occurrences of canonical `BTC/USDT`, `ETH/USDT`, or `XAU/USD`. Current main `src/ui.js` line 5070 still advertises legacy symbols; migration 0030 (main only, not applied to production) introduces the four canonical visual references while retaining historical symbols. The production Worker/D1 therefore remain on the legacy symbol contract. No quote provider/freshness behavior is inferred from symbol presence alone.
