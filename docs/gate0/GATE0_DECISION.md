@@ -6940,3 +6940,10 @@ A fresh production GET /api/market returned MARKET_DATA_UNAVAILABLE. The Member 
 - The merged restore verifier no longer requires a fabricated initial Global policy, reports NOT_CONFIGURED when no active Global policy exists, accepts an explicit 65% configured policy, and rejects the known unspecified migration-0029 50% seed. The actual restore workflow was not dispatched; this verifies its conformance logic, not a production backup restore.
 - PR #108 remains merged; main commit now includes both A/B isolation tests and restore-verifier tests. Main CI after PR #111 merge was not yet listed at this checkpoint; no mainline post-merge run is claimed.
 - Worker remains v89 / 100% traffic; no production deployment, D1 migration, or data mutation occurred.
+
+
+
+## Run 283 public-route revalidation attempt (2026-12-18)
+- Attempted current web retrieval for `/`, `/privacy`, `/terms`, `/admin/login`, and `/owner/login`.
+- The web retrieval tool returned “URL is not accessible” for all five URLs. This is a retrieval limitation, not an HTTP response; no current HTTP status, screenshot, or visual-parity claim is made from this attempt.
+- The last verified HTTP 200/screenshot evidence remains the earlier Run 282 browser baseline. Fresh route status and pixel comparison remain PARTIAL/BELUM DIKETAHUI.
