@@ -1844,3 +1844,13 @@ SELECT-only D1 aggregate against `biner-db`:
 - Counts: active Owner 0; owner_guard 0; Koin accounts/ledger/rounds/policy versions/batches/admin operations/policy audit all 0; legacy wallets 18.
 - Cloudflare D1 metadata listing reported `num_tables=0`, inconsistent with `sqlite_master` showing 26 objects. Record as API metadata discrepancy, not as an empty database.
 - All queries SELECT-only; rows_written=0; changed_db=false. No migration or DML.
+
+
+## Run 272 — fresh production D1 and isolated snapshot restore
+
+- Current D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, backend version `production`; SQL catalog returns 24 application tables. D1 list metadata still reports `num_tables=0`, which conflicts with the direct catalog and remains a metadata discrepancy.
+- Production migration ledger remains at 28, latest `0028_winrate_multiplier_contract.sql`. Owner users 0; `owner_guard` 0; active Admin 1; active Members 3; sessions 3. Koin accounts, ledger, rounds, policy versions, batches, policy audit and Admin operations all 0. Legacy wallets 18; global pause 0.
+- Read-only schema confirms `koin_rounds` has legacy `.vxc` symbol checks; `payout_factor_bp` allows 85–95 and `win_profit_percent` allows 85–95. These conflict with the active ZIP's 0.89–0.95 win-profit factor. Production triggers still reject `BATCH_QUOTA`. Exact nominal stake bounds remain BELUM DIKETAHUI against the active contract.
+- Read-only production snapshot export: 51,078 bytes; SHA-256 `02e712a45f1fd1e5ea69cc2c94d97ebffe3f42b92309612c6870d90b7bcad710`; bookmark `00000383-00000000-00005144-4cf691cebb86780a48c744a8505d7381`.
+- Restored into isolated local D1; local migrations 0029 and 0030 applied; migration history, SQLite integrity and foreign-key checks PASS; Global policy seeded at 50.00%. This proves the export can be restored and migrated locally; it does not mean production was migrated.
+- Every production SQL inspection remained SELECT-only with `rowsWritten=0`; `changed_db=false`. Full evidence: [Run 272](`evidence/run272-owner-and-production-snapshot-restore-acceptance-20261217-1536wib.md`).
