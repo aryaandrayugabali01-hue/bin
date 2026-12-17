@@ -1147,3 +1147,10 @@ Loading/error/empty: partial request failures are collected and reflected in koi
 - Arena preview opens the same confirm sheet without direction; NAIK/TURUN preselect direction in that sheet. The exact required disclosure is abbreviated, and the UI still shows 1.85x–1.95x.
 - Home/Arena show market placeholders; authenticated Member refresh does not request `/api/market`. Tas Koin says the balance is calculated from ledger, while the backend summary reads materialized account fields.
 - Top Up remains a disabled `Segera Hadir` placeholder. Source references and full notes: [Run 284 evidence](evidence/run284-live-worker-v89-d1-outcome-ui-ci-and-owner-preflight-20261218-0333wib.md).
+
+
+## Run 287 — Member Market Reference component trace — 2026-12-18T06:41:33+07:00
+
+- `src/ui.js:5034-5050` (`memberKoinHomeView`) renders the four required symbols with `—` quotes and “Feed visual belum tersedia”.
+- `src/ui.js:5053-5090` (`memberKoinArenaView`, `memberKoinAllSymbolsView`) renders static quote/chart placeholders; no Member fetch/cache/refresh hook or loading/stale/disconnected/error state exists.
+- Public `/api/market` is not consumed by these Member functions. This is a confirmed Arena/Home feed integration gap; no source was changed in this audit.
