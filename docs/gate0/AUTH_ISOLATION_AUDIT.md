@@ -2944,3 +2944,12 @@ Independent Owner blocker:
 ### Run 276 post-fix status
 
 The isolated session-scope fix is now verified on feature branch PR #106. Exact-head CI run 50054849405 PASS (local migrations, npm run check, 358/358 tests). The regression confirms a guard-bound Owner session reaches /api/admin/koin/overview, while a Member session remains denied. This does not close production Owner readiness: active Worker v89 still uses the old cookie mapping and lacks per-request owner_guard enforcement; no production deploy occurred.
+
+## Run 278 — current-main versus deployed Owner boundary
+
+- Current main `currentUser()` now requires a matching `owner_guard` singleton and exactly one Owner identity for sessions with role `owner`.
+- Current main also has the first-bootstrap exception: `POST /api/owner/bootstrap` may use the Member session if no Owner cookie is present; the route still requires `BINER_BOOTSTRAP_KEY` with at least 32 characters.
+- Active Worker v89 does not contain the guard predicate or first-bootstrap exception. Its bootstrap route requires an Owner session before checking the bootstrap key. Active Worker binding names do not include `BINER_BOOTSTRAP_KEY`.
+- Production D1 SELECT snapshot: active Owner=0; `owner_guard`=0. No Owner account or guard was provisioned.
+- PR #106 fixes Owner-session access to Admin Koin APIs but remains open/unmerged, with no formal review. Exact-head isolated CI passed 358/358; deploy job skipped.
+- **Decision:** source-level Owner correction on main is not yet deployed; production bootstrap and Admin Koin Owner access remain NO-GO. [Run 278 evidence](evidence/run278-owner-bootstrap-policy-conformance-20261217-2123wib.md)
