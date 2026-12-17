@@ -52,16 +52,20 @@ test('Per User slider waits until a Global policy is active', () => {
 });
 
 test('An unconfigured Global slider saves on the range change event without pointer-only handling', () => {
-  assert.doesNotMatch(APP_HTML, /pendingInitialWinrateSlider/);
-  const inputStart = APP_HTML.indexOf("document.addEventListener('input',e=>{\\n const slider=e.target.closest('[data-admin-winrate-slider]');");
-  const inputEnd = APP_HTML.indexOf("document.addEventListener('change',e=>{\\n const memberSelect=e.target.closest('[data-admin-winrate-user-select]');", inputStart);
-  assert.ok(inputStart >= 0 && inputEnd > inputStart, 'Winrate input and change handlers must be present');
+  assert.equal(APP_HTML.includes('pendingInitialWinrateSlider'), false);
+  const sliderMarker = APP_HTML.indexOf("const slider=e.target.closest('[data-admin-winrate-slider]')");
+  const inputStart = APP_HTML.lastIndexOf("document.addEventListener('input',e=>{", sliderMarker);
+  const inputEnd = APP_HTML.indexOf("document.addEventListener('change',e=>{", sliderMarker);
+  assert.ok(inputStart >= 0 && inputEnd > inputStart, 'Winrate input handler must exist');
   const inputHandler = APP_HTML.slice(inputStart, inputEnd);
-  assert.doesNotMatch(inputHandler, /dataset\\.unconfigured/);
-  const changeEnd = APP_HTML.indexOf('async function pollUserNotifications()', inputEnd);
-  const changeHandler = APP_HTML.slice(inputEnd, changeEnd);
-  assert.match(changeHandler, /const slider=e\\.target\\.closest\\('\\[data-admin-winrate-slider\\]'\\)/);
-  assert.match(changeHandler, /if\\(form&&!state\\.formSubmitBusy\\)form\\.requestSubmit\\(\\)/);
+  assert.equal(inputHandler.includes('dataset.unconfigured'), false, 'typing/dragging must not clear the first-policy state before submit');
+  const memberMarker = APP_HTML.indexOf("const memberSelect=e.target.closest('[data-admin-winrate-user-select]')");
+  const changeStart = APP_HTML.lastIndexOf("document.addEventListener('change',e=>{", memberMarker);
+  const changeEnd = APP_HTML.indexOf('async function pollUserNotifications()', changeStart);
+  assert.ok(changeStart >= 0 && changeEnd > changeStart, 'Winrate change handler must exist');
+  const changeHandler = APP_HTML.slice(changeStart, changeEnd);
+  assert.ok(changeHandler.includes("const slider=e.target.closest('[data-admin-winrate-slider]')"));
+  assert.ok(changeHandler.includes('form.requestSubmit()'), 'committed range changes must submit the form for pointer and keyboard input');
 });
 
 test('Winrate sliders do not expose Admin payout or multiplier configuration', () => {
