@@ -5158,3 +5158,18 @@ Task ID: G0-RUN267-FRONTEND-ROUTE-STATE-ACCEPTANCE-AND-OWNER-PR-REVIEW-READINESS
 - Blockers: Member routes 03/05/06 unreachable through Koin navigation; states 18/19 missing and 14/15/20/22 partial; Admin screens partial; bottom nav order wrong; BATCH_QUOTA unsupported; payout 85–95 vs 89–95; production D1 migration 0030 absent and legacy symbol CHECK remains; no Koin accounts/policy/ledger/round data; Owner bootstrap/guard and secrets unresolved; public visual comparison and restore/rollback rehearsal incomplete.
 - Production impact: no public/auth page, Worker, D1, balance, ledger, round, settlement, user, session or secret changed.
 - Next exact task: G0-RUN268-OWNER-BOOTSTRAP-PR-REVIEW-AND-KOIN-SCHEMA-LOCAL-ACCEPTANCE.
+
+
+## Run 267 CI follow-through — 2026-12-17T10:31:26+07:00
+
+- Audit PR #60 head e320814f1923da69b579c71fc90a67ca3abd7d2a triggered workflow run #1507 / 49970023806.
+- Validate job SUCCESS. Steps succeeded: checkout, Node setup, runtime-change detection, distribution-module packing, dependency install, full D1 migration history on isolated local database, source/regression tests.
+- Deploy existing BINER Worker job SKIPPED. No production deployment.
+- The CI result validates the current branch's existing tests and migration chain, not active-ZIP acceptance: current tests still assert the old tab order, 85–95 payout, and BATCH_QUOTA retirement.
+- Production D1 remains at 0028; this CI run applied the repository migration history only to its isolated local database.
+
+
+Commit references for this run:
+- 40aeaf957c12157de6e4f160e7e24d3272168b93 — route/state, production D1, outcome, market, decision, evidence.
+- 578c2086a9ece28f47f311a4927be0386e7c337e — identity, public, API, auth, QA, acceptance matrix.
+- e320814f1923da69b579c71fc90a67ca3abd7d2a — progress ledger and run log.

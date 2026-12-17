@@ -3512,3 +3512,7 @@ Evidence: `evidence/run252-public-route-asset-restore-acceptance-20261217-0227wi
 - Main tests still assert wrong bottom-tab order, 85–95 payout lower bound, BATCH_QUOTA retirement, and an unapproved 50% default. CI green is not active-ZIP acceptance.
 - D1 Time Travel bookmark exists; restore was not exercised. Worker v88 is available as a prior version; rollback rehearsal not run. Main branch protection false.
 - No deployment, migration, restore, DML/DDL, balance/ledger/round/user mutation or public/auth edit.
+
+## Run 267 — audit branch CI result
+
+PR #60 audit head e320814f1923da69b579c71fc90a67ca3abd7d2a: workflow #1507 / 49970023806 completed SUCCESS. The validation job passed checkout, source packing, dependency install, full migrations on isolated local D1, and source/regression tests. The production Worker deploy job was SKIPPED. This is documentation-only branch validation; production Worker and D1 were unchanged. The green suite still contains active-ZIP contract contradictions documented above.

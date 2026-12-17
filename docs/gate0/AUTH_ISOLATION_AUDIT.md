@@ -2834,3 +2834,7 @@ Member account ownership:
 - Current main routes /api/owner/bootstrap through biner_owner_session before the bootstrap handler and currentUser() does not enforce owner_guard. Active Worker v89 lacks OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY bindings.
 - PR #102 candidate adds Member-session bootstrap, singleton Owner guard and secret preflight; exact-head CI #1484 passed, but it remains open/unmerged with zero reviews. No production change.
 - Cross-account production A/B verification remains BELUM DIKETAHUI.
+
+## Run 267 — exact A/B test scope
+
+The current synthetic D1 integration test uses distinct Member identities and exercises session-owner scoping for account/round/ledger operations, including round detail ownership and retry/reconciliation. This supports code-level A/B isolation for the Koin round/account/ledger path. It does not establish production A/B behavior because production Koin tables are empty. Separate A/B assertions for notifications, profile, and client-derived statistics were not found; those remain BELUM DIKETAHUI pending targeted tests.
