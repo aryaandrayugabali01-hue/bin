@@ -6780,3 +6780,8 @@ Current main includes an Origin/Fetch-Metadata mutation guard and Owner guard/bo
 Production boundary: no public/auth source, Worker version/traffic, D1 schema/data, balances, ledger, rounds, settlements, users, sessions or secrets changed. All production database queries were SELECT-only.
 
 Next exact task: verify PR #107 exact-head CI, complete remaining Koin/Admin target isolation tests, and collect non-destructive D1 restore plus Worker rollback evidence.
+
+
+## Run 280B — restore/rollback readiness
+
+**Gate 0 remains NO-GO.** A manual production-snapshot-to-local-D1 workflow exists and is non-destructive by design, but it has not been run. Its verifier currently requires migration 0030 and an active Global policy, with a 50.00% assertion for the seeded policy; the active ZIP does not specify that initial target. Cloudflare history confirms previous Worker version 88 exists, but no traffic rollback rehearsal or post-rollback acceptance was performed. The workflow cannot be dispatched through the current connected GitHub actions. Details: [Run 280B evidence](evidence/run280-restore-rollback-capability-review-20261217-2335wib.md).
