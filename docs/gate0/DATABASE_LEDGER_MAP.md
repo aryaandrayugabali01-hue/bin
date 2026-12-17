@@ -1836,3 +1836,11 @@ SELECT-only D1 aggregate against `biner-db`:
 - SELECT-only counts: Koin accounts 0; ledger 0; rounds 0; policy versions 0; policy batches 0; admin operations 0; policy audit 0; owner_guard 0; Owner users 0; ACTIVE Admin users 1; legacy wallets 18. `koin_policy_control` singleton exists and `is_paused=0`.
 - Current `koin_rounds.symbol` CHECK remains legacy `.vxc` only. The active triggers `koin_policy_config_only_winrate` and `koin_round_probability_only` reject BATCH_QUOTA. Settlement checks permit profit factor 85–95, while the active ZIP requires 89–95.
 - All queries were SELECT-only; each reported `rowsWritten=0`. No DDL/DML/migration was issued. Full schema evidence and the production snapshot export/restore blocker are in Run 270 evidence.
+
+
+## Run 271 — direct production D1 catalog recheck (2026-12-17T14:31:36+07:00)
+
+- SELECT-only catalog returned 26 table objects: 24 application tables plus `_cf_KV` and `sqlite_sequence`; `d1_migrations` latest row is id 28, `0028_winrate_multiplier_contract.sql`.
+- Counts: active Owner 0; owner_guard 0; Koin accounts/ledger/rounds/policy versions/batches/admin operations/policy audit all 0; legacy wallets 18.
+- Cloudflare D1 metadata listing reported `num_tables=0`, inconsistent with `sqlite_master` showing 26 objects. Record as API metadata discrepancy, not as an empty database.
+- All queries SELECT-only; rows_written=0; changed_db=false. No migration or DML.
