@@ -1,3 +1,11 @@
+## Run 282 — current main session boundary
+
+- Main `src/index.js`: `currentUser` resolves the actor from a hashed server-side session cookie and checks the Owner guard; `requireKoinAdminUser` accepts Admin session then guard-bound Owner session. The Koin dispatcher passes the server-resolved user into `handleKoinRequest` (source around lines 84–114 and 753–760).
+- Active Worker v89 does not expose Owner credential/bootstrap secret bindings; Owner login/bootstrap remains unavailable in production. Owner user and guard row counts are both zero.
+- Koin route-level A/B tests are being rebased in PR #108; they exercise handler ownership, not a full deployed-session flow. Production Owner/session readiness remains NO-GO.
+
+---
+
 ## Run 277C — legacy financial API retirement gate
 
 - Deployed Worker source contains LEGACY_DISABLED_API_ROUTES for wallet, transactions, deposits, withdrawals, exchange, trading, Admin deposit/withdrawal/position/trade/account, Admin wallet adjustment, and Owner wallet/activity endpoints.
