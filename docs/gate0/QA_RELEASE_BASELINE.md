@@ -3852,3 +3852,9 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - The export, local restore, candidate migrations and verifier steps were skipped. No end-to-end production snapshot restore has completed.
 - This is distinct from the Cloudflare Worker Owner secret inventory. GitHub Actions token values were not read or changed.
 - Candidate PR #113 CI #1686 remains the safe isolated-local validation path; its exact-head result is pending.
+
+
+### Run 286 exact-head validation — 2026-12-18T05:38:04.380+07:00
+- PR #113 candidate head `9c830e5bbfa95217648861bb2e6816b43ba6a2d3`: Biner CI #1686 SUCCESS.
+- Source pack PASS; full D1 migration history applied to isolated local D1 PASS; `npm run check` PASS; `npm test` PASS 376/376, 0 failures.
+- Deployment job SKIPPED; production Worker and D1 unchanged. PR #113 remains draft/open/unmerged pending remaining Gate 0 work.
