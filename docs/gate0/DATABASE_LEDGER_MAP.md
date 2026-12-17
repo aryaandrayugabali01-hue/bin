@@ -1804,3 +1804,15 @@ Actual schema:
 - Main migration 0030 adds canonical symbols but is not applied. No production migration occurred.
 
 Balance is materialized in koin_accounts; koin_ledger is the immutable audit trail. Reservation/settlement are trigger-backed on the same D1 statement; idempotency is unique per user. All SQL was SELECT-only; rows_written=0; changed_db=false. Current Time Travel bookmark is 00000381-00000000-00005144-d7b3f2b58ae70384fd276d079c10a7b4; no restore was run.
+
+
+## Run 268 — production Koin/Owner aggregate snapshot (2026-12-17T11:30:57+07:00 (Asia/Jakarta))
+
+SELECT-only D1 aggregate against `biner-db`:
+- Applied migrations: 28; latest `0028_winrate_multiplier_contract.sql`.
+- `owner_guard` rows: 0; Owner-role users: 0.
+- `koin_accounts`, `koin_ledger`, `koin_rounds`, `koin_policy_versions`, `koin_policy_batches`, and `koin_policy_audit`: all 0 rows.
+- The empty Koin operational tables mean production balance/ledger/round reconciliation and production A/B resource tests cannot be empirically completed yet. Existing synthetic local-D1 tests are not production evidence.
+- Metadata: `rows_written=0`; `changed_db=false`. No migration, DDL, DML, provisioning or restore was run.
+- Exact-head PR #102 local CI applied the full repository migration history to isolated local D1 successfully; this does not prove production snapshot restore or upgrade compatibility.
+- Evidence: [Run 268](evidence/run268-owner-bootstrap-pr102-review-and-live-d1-20261217-1130wib.md).
