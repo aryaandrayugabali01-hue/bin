@@ -1987,3 +1987,30 @@ D1 Studio SELECT-only evidence for `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cf
 ## Run 284 metadata endpoint reconciliation — 2026-12-18 03:41 WIB
 - Cloudflare D1 list endpoint returned `num_tables=0`; the direct database-detail endpoint returned `num_tables=24`, matching the 24 application tables from the D1 Studio inventory. SQLite catalog includes the internal `_cf_KV` table as a 25th non-`sqlite_%` table. Treat the direct detail endpoint plus SELECT catalog as authoritative; the list counter is inconsistent.
 - No writes: `rows_written=0`; `changed_db=false`.
+
+
+## Run 285 — live D1 schema and row-count refresh (2026-12-18T04:23:47+07:00)
+
+Production D1 was inspected with SELECT-only statements against `sqlite_master`, `d1_migrations`, and count aggregates.
+
+| Object | Current count/state |
+|---|---:|
+| Application tables | 24 |
+| Applied migrations | 28 |
+| Latest applied migration | `0028_winrate_multiplier_contract.sql` |
+| users | 4 |
+| owner_guard | 0 rows |
+| sessions | 3 |
+| koin_accounts | 0 |
+| koin_ledger | 0 |
+| koin_rounds | 0 |
+| koin_policy_versions | 0 |
+| koin_policy_batches | 0 |
+| koin_policy_audit | 0 |
+| koin_admin_operations | 0 |
+| legacy wallets | 18 |
+| legacy ledger | 0 |
+
+- Koin tables and triggers exist in the production schema, but all queried Koin operational/policy tables are empty. This is not evidence of a provisioned Koin balance or usable Member ledger.
+- Live trigger definitions still enforce Global `PROBABILITY` only, reject any round distribution mode other than `PROBABILITY`, and validate winning profit at 85–95% / total multiplier 1.85x–1.95x. This differs from the active ZIP's BATCH_QUOTA and 0.89–0.95 payout-factor contract.
+- Four production D1 SELECT calls returned `rows_written=0`, `changes=0`, `changed_db=false`; the migration/table inventory reads also returned `rows_written=0`, `changed_db=false`.

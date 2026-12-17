@@ -3814,3 +3814,13 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - Main push CI #50152270248: SUCCESS; local D1 full migration history PASS; `npm run check` PASS; `npm test` 374/374 PASS; production deploy job SKIPPED.
 - PR #112 exact-head CI #50151731306: SUCCESS, 374/374; deploy SKIPPED. PR #112 merged to main as `5702e7ca2e8552db7540ec57668956df495e8967`.
 - This verifies code/test/release-preflight logic only. It does not verify a production snapshot restore or Worker rollback.
+
+
+## Run 285 — restore and rollback path verification (2026-12-18T04:23:47+07:00)
+
+- Main CI run [#50152270248](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/50152270248) completed SUCCESS: full migration history on isolated local D1, `npm run check` PASS, `npm test` 374/374 PASS; production Worker deploy job SKIPPED.
+- `.github/workflows/deploy.yml` has a manual `workflow_dispatch` production gate requiring explicit YES inputs for release, D1 migrations and Worker deployment; exact current audit branch HEAD with `GATE0_DECISION: GO`; backup/restore evidence PASS; Worker rollback evidence PASS; and a change reference. Owner secret-name preflight precedes production D1 migration.
+- Active `.github/workflows/biner-gate0-production-restore.yml` is manual-dispatch only. It exports production D1 read-only to ephemeral runner storage, restores that export into isolated local D1, applies current-main migrations, checks SQLite integrity/foreign keys/schema/policy, runs source packing, `npm run check` and `npm test`, then deletes snapshot files. It does not restore production D1.
+- The current workflow's restore verifier rejects the unapproved Global 50% seed, while current main migration 0029 inserts that seed. A production snapshot at migration 0028 followed by current-main migrations therefore reaches the known 50% seed and fails the verifier. The restore workflow was not dispatched; the GitHub connector available in this run supports GET/read operations but no workflow-dispatch action.
+- Cloudflare D1 database metadata reports storage version `production`; a current Time Travel bookmark was returned. Cloudflare's official docs state Time Travel is automatic, with 7-day Free / 30-day Paid retention, and that restore overwrites the database. The account plan/retention tier is BELUM DIKETAHUI. No restore endpoint or D1 write was called.
+- Worker deployment history confirms active v89 at 100% and previous v88 at 100%; v88 version metadata is still present. Cloudflare documents rollback as a new 100%-traffic deployment and notes Worker rollback does not revert D1 state. No Worker rollback was performed; compatibility and rollback rehearsal remain BELUM DIKETAHUI.

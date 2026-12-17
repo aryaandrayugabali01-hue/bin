@@ -2171,3 +2171,10 @@ Source `src/index.js` lines 1004–1018 maps ten routes: `/`, `/index.html`, `/a
 - Fresh web probes for `/`, `/privacy`, `/terms`, `/admin/login`, and `/owner/login` returned “URL is not accessible”. No new HTTP status, screenshot, or visual-diff result is claimed.
 - Run 282 remains the last verified baseline: 10 public routes returned HTTP 200 and five canonical mobile screenshots were captured. Desktop and pixel-diff acceptance remain incomplete.
 - No public/auth source or page changed. See [Run 284 evidence](evidence/run284-live-worker-v89-d1-outcome-ui-ci-and-owner-preflight-20261218-0333wib.md).
+
+
+## Run 285 — current public retrieval retry (2026-12-18T04:23:47+07:00)
+
+- Fresh web opens were attempted for `/`, `/privacy`, `/terms`, `/admin/login`, and `/owner/login`. The retrieval service returned internal “URL is not accessible” errors for all five. No HTTP status, response body, screenshot or new hash is claimed.
+- The latest confirmed route baseline remains Run 282: ten public/auth shell routes returned HTTP 200 and five canonical 390×844 mobile screenshots were captured. Desktop route captures and same-viewport numeric visual comparison remain incomplete.
+- This retrieval failure is a tool-access result, not evidence of production outage or success. No public/auth source, route or page was changed.

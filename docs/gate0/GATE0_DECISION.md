@@ -6988,3 +6988,19 @@ A fresh production GET /api/market returned MARKET_DATA_UNAVAILABLE. The Member 
 - Gate 0 remains NO-GO because the active Worker v89 is not updated, Owner identity/secret names are absent, Koin operational rows are empty, BATCH_QUOTA/payout constraints conflict with the active ZIP, Member market feed/disclosure/navigation gaps remain, public visual comparison is incomplete, and production snapshot restore/Worker rollback are unverified.
 
 **GATE0_DECISION: NO-GO.** No functional phase, production migration, provisioning, balance/ledger mutation, round settlement or Worker deployment is authorized.
+
+
+## Run 285 — refreshed Gate 0 decision (2026-12-18T04:23:47+07:00)
+
+| Gate area | Fresh evidence | Decision |
+|---|---|---|
+| Package authority | Exact SHA and all 64 manifest files verified | PASS |
+| Identity | Main HEAD, Worker v89/100%, D1 UUID/version and migration 0028 verified | PARTIAL |
+| Owner custody | Required three Owner secret names absent; no Owner user or owner_guard row | NO-GO |
+| Database/ledger | Koin schema exists, but Koin accounts/ledger/round/policy/batch/audit rows are all zero; legacy wallets=18 | NO-GO |
+| Outcome/Admin | Production and main source remain Probability-only, 85–95 payout; BATCH_QUOTA blocked; migration 0029 seeds unspecified 50% | NO-GO |
+| Restore/rollback | D1 bookmark exists; restore workflow manual-only and current-main 0029 conflicts with verifier; no restore/Worker rollback rehearsal | NO-GO |
+| Public baseline | Last confirmed Run282 baseline retained; current five-route retrieval unavailable; desktop/pixel diff incomplete | PARTIAL |
+| CI/release | Main CI 374/374 PASS; production deploy skipped and explicit release gate remains closed | PARTIAL |
+
+**GATE0_DECISION: NO-GO.** No functional phase, production migration, provisioning, balance/ledger mutation, round settlement, or Worker deployment is authorized by this audit.

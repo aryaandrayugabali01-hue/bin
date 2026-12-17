@@ -2139,3 +2139,12 @@ Library file `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` reopened and ma
 ## Run 284 final CI verification — 2026-12-18T03:41:17+07:00
 - Main `5702e7ca2e8552db7540ec57668956df495e8967` push CI #50152270248 completed SUCCESS, 374/374 tests; deploy job SKIPPED.
 - Active Worker remains v89 and D1 remains at migration 0028. The merge changed release workflow/tests only; no production deployment occurred.
+
+
+## Run 285 — identity refresh (2026-12-18T04:23:47+07:00)
+
+- Authoritative package reopened from Library: `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; original source name `BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`. ZIP integrity test PASS; MANIFEST verifies 64/64 payload files by byte length and SHA-256. Root `README.md` is authoritative; `99_ARSIP_NON_AKTIF` remains excluded.
+- Repository `aryaandrayugabali01-hue/bin`: main HEAD `5702e7ca2e8552db7540ec57668956df495e8967`; audit branch pre-run HEAD `8fd08178ff480aa0566ef73a74fd5376349a8dcf`.
+- Existing Worker `biner`: active version 89, ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic; active deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, created `2026-12-15T04:30:16.168586Z`.
+- Existing D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, storage version `production`, 24 application tables, 28 applied migrations through `0028_winrate_multiplier_contract.sql`.
+- Inspection mode: Cloudflare/GitHub GET and D1 SELECT only; no production write, migration, deployment, secret change, or user mutation.

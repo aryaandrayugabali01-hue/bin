@@ -1346,3 +1346,13 @@ Current-main migration `0029_seed_global_winrate_50.sql` inserts a fixed Global 
 - Main and production constraints still permit 85–95% win profit / 1.85x–1.95x total; active ZIP requires 89–95% win profit / 1.89x–1.95x total.
 - Migration 0029's 50.00% Global seed is absent from active ZIP decisions and is not applied in production. Migration 0030 adds canonical symbols but retains Probability-only and old payout constraints. Nominal min/max are BELUM DIKETAHUI in the active ZIP, while source/migration set 100–100,000 Koin.
 - Settlement's conditional state transition is idempotent; batch quota, remainder accounting and pause/create atomicity remain unproven/non-conforming. See [Run 284 evidence](evidence/run284-live-worker-v89-d1-outcome-ui-ci-and-owner-preflight-20261218-0333wib.md).
+
+
+## Run 285 — active outcome/payout implementation conformance (2026-12-18T04:23:47+07:00)
+
+- Main `src/koin-engine.js` resolves every policy with `distributionMode: 'PROBABILITY'` and `batchSize: null` (around lines 136–137); round creation persists `PROBABILITY` (around lines 248–270). The source rejects client-supplied `distributionMode`/`batchSize` as unsupported (around lines 338–355).
+- Main settlement chooses `winProfitPercent` from 85–95 (around lines 173–190). The production D1 triggers `koin_policy_config_only_winrate`, `koin_round_probability_only`, and `koin_round_validate_settlement` enforce the same Probability-only / 85–95 / 1.85x–1.95x contract.
+- Main migration `0029_seed_global_winrate_50.sql` inserts an initial Global 50.00% policy and audit event. The active ZIP's root README, Master Plan, final product decision, 11-Dec revision and Admin Winrate spec do not specify a 50% initial target; the initial Global percentage remains BELUM DIKETAHUI. Migration 0029 therefore introduces an unsupported default.
+- Migration `0030_koin_canonical_market_reference_symbols.sql` adds a table CHECK that mentions BATCH_QUOTA, but its recreated `koin_round_probability_only` trigger still aborts unless mode is PROBABILITY and batch fields are NULL. The table constraint alone does not make BATCH_QUOTA executable.
+- Production D1 remains at migration 0028, so migrations 0029/0030 are not applied there. No migration was run in this audit.
+- Gate 0 remains NO-GO for outcome, policy, payout, ledger, round or schema changes.

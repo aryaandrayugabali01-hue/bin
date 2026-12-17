@@ -3083,3 +3083,13 @@ PR #108 latest head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, CI #1646 SUCCESS
 ## Run 284 final release-preflight verification — 2026-12-18T03:41:17+07:00
 - PR #112 is merged to main as `5702e7ca2e8552db7540ec57668956df495e8967`. Main CI #50152270248 and PR CI #50151731306 both passed 374/374; production deploy jobs were SKIPPED.
 - The preflight is a read-only GET of secret names only. The active production inventory still lacks `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY`; Owner identity and values remain unprovisioned. The release gate now fails closed before D1 migrations if the required names are missing.
+
+
+## Run 285 — Owner issuance and credential custody (2026-12-18T04:23:47+07:00)
+
+- Live Cloudflare Worker secret-name inventory was read through the documented GET list-secrets endpoint; no secret values were requested or returned.
+- Required Owner names from main `scripts/check-owner-secrets.mjs`: `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY`. All three are absent from active Worker `biner`. The names present are `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`.
+- Production D1 SELECT counts: users=4 (role/status aggregation: admin=1 ACTIVE, user=3 ACTIVE); owner-role users=0; `owner_guard` rows=0; sessions=3. No account IDs, email addresses, credentials, or session tokens were retrieved.
+- Main source `src/index.js`: `controlLogin` reads `OWNER_USERNAME`/`OWNER_PASSWORD` for Owner login; `POST /api/owner/bootstrap` requires a 64-hex `BINER_BOOTSTRAP_KEY`, rate-limits by IP and account, verifies the key in constant time, and atomically creates/validates the singleton `owner_guard`, role, session and audit record (source lines 437–442 and 817–895).
+- PR #112 is merged as main commit `5702e7ca2e8552db7540ec57668956df495e8967`. Its read-only preflight fails closed when any required Owner secret name is absent and runs before production D1 migrations. Main CI #50152270248 passed 374/374; production deployment was skipped.
+- Result: Owner identity is not provisioned in production and the Owner login/bootstrap path cannot complete with the current binding inventory. Secret values/custody remain unverified and must be established through the owner's approved secret-management process; this audit did not set secrets or provision a user.
