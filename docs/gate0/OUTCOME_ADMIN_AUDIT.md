@@ -1291,3 +1291,7 @@ Production D1 trigger koin_policy_config_only_winrate rejects Global BATCH_QUOTA
 ## Run 280H — policy precedence, pause and disable fallback tests
 
 PR #107 SQLite D1 integration test now proves distinct values: Global 100%, Member A Per User 75%, Member B remains Global 100%; after Global changes to 0%, the Global pause blocks a new round for Member A even while its override is active; after resume and disabling the override, both accounts resolve to Global 0%. Exact-head CI #1587 passed 364/364. These are service/SQLite tests of current main behavior; active production Worker v89 and D1 triggers still lack BATCH_QUOTA and use 85–95% payout. PR remains draft/open and unmerged.
+
+## Run 281 — active ZIP versus production outcome enforcement (2026-12-18T00:34:15+07:00)
+
+The final ZIP requires PROBABILITY and BATCH_QUOTA, with payout factor 0.89–0.95. Production trigger `koin_round_probability_only` rejects BATCH_QUOTA; current source hard-codes PROBABILITY and legacy 85–95% payout. Migration 0030 retains that trigger. Migration 0029 seeds 50.00% Global policy, but the active ZIP does not define 50% as the initial target; initial Global value remains BELUM DIKETAHUI. Gate 0 NO-GO. Evidence: [Run 281](evidence/run281-live-package-worker-d1-owner-session-public-qa-20261218-0034wib.md).
