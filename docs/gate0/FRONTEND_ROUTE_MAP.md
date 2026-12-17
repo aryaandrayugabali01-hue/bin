@@ -1,3 +1,29 @@
+## Run 282 — active Worker v89 Member view map (deployed bundle inspection)
+
+The active `biner` Worker script content was read through Cloudflare's read-only content endpoint. The authenticated Member view map replaces the legacy views with these nine Koin screens:
+
+| ZIP artboard | Member route key | Active function | Current evidence / gap |
+|---|---|---|---|
+| 01 Beranda Gim | `home` | `memberKoinHomeView` | Koin values are placeholders; quote list still uses legacy `.vxc` symbols. |
+| 02 Arena Tantangan | `arena` | `memberKoinArenaView` | Legacy `.vxc` symbols; preview UI only; multiplier text 1.85x–1.95x; chart/quotes unavailable. Preview and confirm use separate dialogs; confirm button disabled. |
+| 03 Ronde Berjalan | `contracts` | `memberKoinRoundsView` | Empty state; no active-round data available. |
+| 04 Log Ronde | `results` | `memberKoinLogView` | Empty state; Top Up tab has a clickable “Pratinjau Detail Top Up” route. |
+| 05 Statistik & Performa | `profit` | `memberKoinStatsView` | Account metrics remain placeholders. |
+| 06 Tas Koin | `sim-wallet` | `memberKoinBagView` | Available/reserved balances are placeholders; no Top Up CTA in this view. |
+| 07 Profil & Keamanan | `profile` | `memberKoinProfileView` | Uses session user data; deeper security states require separate verification. |
+| 08 Notifikasi | `messages` | `memberKoinNotificationsView` | Filter/list view exists; live ownership and read-state persistence remain unverified. |
+| 09 Pusat Bantuan | `help` | `memberKoinHelpView` | FAQ view exists; support channel/configuration remains unverified. |
+
+Secondary keys include `koin-round-detail`, `koin-topup-detail`, `account-settings`, `koin-password`, `koin-verification`, `koin-settings`, and `all-symbols`. `memberKoinHeader` marks these as secondary and uses a back control. Exact bottom-navigation component ownership remains BELUM DIKETAHUI from this pass; do not infer it from the route map.
+
+Additional contract findings: the Member Log Top Up tab routes to a clickable detail page instead of only the disabled State 23 placeholder; the page contains no payment/invoice call, but its click behavior is outside the approved inert placeholder. The Arena's `data-koin-preview` opens `memberKoinModalHtml('preview')`; choosing NAIK/TURUN closes that dialog and opens a separate `memberKoinConfirmHtml` dialog. The confirmation control is disabled. This is not the single bottom-sheet flow required by the ZIP.
+
+The Worker bundle also contains legacy `profitView`/`simWalletView` functions with IDR, Rp and DATA CONTOH strings. The authenticated Member route map overrides `profit` and `sim-wallet` with the Koin functions above, so exposure of those legacy functions to an authenticated Member was not demonstrated. Runtime route/screenshot verification remains required.
+
+CSS dependencies observed include `biner-koin-*`, `biner-arena-v11-*`, `biner-log-v11-*`, and `user-portal-active`. Full test coverage for all nine routes remains BELUM DIKETAHUI.
+
+---
+
 ## Run 277C — deployed Member Top Up route/state conformance
 
 - Active Worker UI bundle exposes the Log Ronde Top Up tab as an enabled control (data-koin-log-tab="topup"), with a click handler that changes the tab state.
