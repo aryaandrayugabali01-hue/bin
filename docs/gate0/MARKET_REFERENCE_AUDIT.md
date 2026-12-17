@@ -797,3 +797,9 @@ Downloaded active Worker v89 source has legacy `.vxc` symbols (including `XAUUSD
 - Canonical `BTC/USDT`, `ETH/USDT`, `XAU/USD`, `EUR/USD` strings were not found in the deployed bundle. Koin home quote rows render `—` / `Belum tersedia`; old PAXG trade state remains in the bundle.
 - Main migration 0030 adds canonical symbols but retains legacy `.vxc` values in the round CHECK constraint; it is not applied in production. Production remains at migration 0028.
 - Provider freshness, stale threshold, timestamp mapping, and fallback behavior for the required four-symbol visual reference remain BELUM DIKETAHUI. [Run 278 evidence](evidence/run278-owner-bootstrap-policy-conformance-20261217-2123wib.md)
+
+## Run 279 addendum — deployed Member symbol mapping (2026-12-17T22:28:56+07:00)
+
+- Direct active Worker v89 bundle contains Member quote assets `XAUUSD.vxc`, `BTCUSD.vxc`, `EURUSD.vxc`, `XAGUSD.vxc`, and `ETHUSD.vxc`.
+- These are not the active ZIP's canonical visual references `BTC/USDT`, `ETH/USDT`, `XAU/USD`, `EUR/USD`.
+- This is deployed-bundle evidence, not a guess from current main source. No market provider or quote API was changed.
