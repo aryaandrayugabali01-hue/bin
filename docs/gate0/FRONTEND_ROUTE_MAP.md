@@ -1060,3 +1060,7 @@ Tests are primarily static source/markup assertions; browser E2E for all 26 artb
 - Admin UI calls overview, policies, global policy, per-user policy and provisioning only; pause, Koin audit and batches are not called.
 - The UI source still contains `Rp`, `IDR`, `DATA CONTOH` and demo fixture values in prototype Member panels. Browser reachability per approved route remains BELUM DIKETAHUI.
 - The market chart caller uses `/api/market?symbol=...`, which the live legacy-route guard returns as 410. Evidence: [Run 275](evidence/run275-api-inventory-owner-route-enforcement-20261217-1831wib.md).
+
+## Run 276 — Member Koin call-site correction
+
+The prior claim that Member Koin API calls were absent is superseded. Current `src/ui.js` contains `loadMemberKoinData()` at line 4898, which loads policy/account/rounds and optional ledger; `submitMemberKoinRound()` at line 4952 issues one `POST /api/koin/rounds` from the single confirm action. The production Worker v89 source also contains the Member Koin route markers. The local Wrangler/D1 regression test returned HTTP 200 for Member `GET /api/koin/account`. The remaining blocker is policy/provisioning data and contract mismatch, not absence of the Member API call-site.
