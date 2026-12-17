@@ -3538,3 +3538,12 @@ PR #60 audit head e320814f1923da69b579c71fc90a67ca3abd7d2a: workflow #1507 / 499
 - Focused test reconstructs schema through 0028, seeds synthetic QA Admin/Member/legacy .vxc round, applies 0029/0030 in in-memory SQLite, and verifies legacy round/reservation/ledger preservation plus current BATCH_QUOTA and 0.88 payout incompatibilities.
 - This CI run is fresh isolated local D1, not a production snapshot restore. Existing `.github/workflows/biner-gate0-production-restore.yml` has no prior run; current connected GitHub actions surface exposes fetch/rerun, not workflow_dispatch. Production snapshot export/restore therefore remains BELUM DILAKSANAKAN.
 - Deployment job: SKIPPED. Production Worker and D1 unchanged. No public/auth regression or production release was attempted.
+
+
+## Run 270 — production snapshot export and isolated restore status (2026-12-17)
+
+- Existing `.github/workflows/biner-gate0-production-restore.yml` is manual `workflow_dispatch`; intended steps are production read-only export, local-only restore, current-main local migrations, SQLite integrity/FK checks, and tests.
+- Previous restore run #4 (ID `49457544219`) failed before export because the job received an empty `CLOUDFLARE_API_TOKEN`; the `test -n` guard exited 1. Restore/migration steps were skipped. The current GitHub tool surface exposes workflow rerun but no workflow-dispatch action.
+- Direct Cloudflare D1 export API completed read-only and returned a temporary SQL object/bookmark. The signed R2 URL could not be downloaded in this runtime (web reader cannot access the signed URL; container DNS unavailable). No SQL snapshot was materialized; no local restore, integrity check, FK check, or 0028→0030 restored-snapshot drill is claimed.
+- Diagnostic PR #104 exact head `9b8b83808e182ee507dd95ea371c1358f91f928a`, Actions #1510 / run `49984332832`: SUCCESS, 348/348. This test reconstructs 0028 in isolated synthetic QA; it is not a production snapshot restore.
+- No local `npm run check` or `npm test` was executed in this run. Production deployment was not triggered.
