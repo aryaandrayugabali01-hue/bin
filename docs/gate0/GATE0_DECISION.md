@@ -1,3 +1,17 @@
+# Run 277C — additional frontend and API boundary decision
+
+**Gate 0 remains NO-GO.** The deployed Member Log contains an enabled Top Up tab and an enabled detail-navigation action to koin-topup-detail; the rendered detail page is not the required disabled Segera Hadir placeholder. The bundle also retains Deposit IDR / Transfer and Admin QRIS UI code, although source-level API retirement returns 410 for the legacy financial routes. This adds a confirmed frontend acceptance gap to the existing Owner bootstrap and policy/payout blockers.
+
+| Additional check | Evidence | Decision |
+|---|---|---|
+| Member Top Up control | Enabled tab + detail button + koin-topup-detail route in deployed bundle | NO-GO |
+| Legacy financial API | Source gate returns 410 LEGACY_FEATURE_DISABLED; direct HTTP status not revalidated | PARTIAL |
+| Admin legacy payment UI | QRIS/deposit UI remains in deployed bundle; APIs are source-gated | PARTIAL / risk |
+
+No UI/API operation was invoked. No production data changed.
+
+---
+
 # Run 277 — superseding live Gate 0 decision (2026-12-17T20:25:54+07:00)
 
 **OVERALL: GATE 0 NO-GO.** Exact active ZIP is verified, but critical production/auth/policy requirements remain unproven or incompatible.
