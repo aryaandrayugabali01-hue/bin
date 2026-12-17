@@ -9,7 +9,7 @@ const verifier = new URL('../scripts/verify-restored-production-d1.mjs', import.
 
 function snapshotSql({ seedDefault = false, adminPolicy = false, batchBlocking = false, payoutMin = 89, multiplierMin = 18900, migrationMismatch = false } = {}) {
   const migrationNames = readdirSync(new URL('../migrations/', import.meta.url))
-    .filter(name => /^\\d{4}_.+\\.sql$/.test(name)).sort();
+    .filter(name => /^\d{4}_.+\.sql$/.test(name)).sort();
   if (migrationMismatch) migrationNames[5] = '0006_unexpected_migration.sql';
   const migrations = migrationNames.map((name, i) =>
     `INSERT INTO d1_migrations(id,name) VALUES(${i + 1},'${name}');`).join('\n');
