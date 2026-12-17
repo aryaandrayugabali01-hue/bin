@@ -5371,3 +5371,24 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Acceptance: Owner guard-bound session can reach Admin Koin overview; Member session can read Member Koin account but cannot access Admin Koin endpoint.
 - Production Worker/D1/public pages/balances/ledger/rounds/settlements/users/sessions/secrets unchanged.
 - Next task: G0-RUN277-REVALIDATE-PRODUCTION-OWNER-BOOTSTRAP-BINDING-AND-PLAN-POST-GATE0-RELEASE-REQUIREMENTS.
+
+## Run 278 — Owner/bootstrap and policy contract revalidation
+
+- Timestamp: 2026-12-17T21:23:04+07:00 (Asia/Jakarta).
+- Task ID: `G0-RUN278-OWNER-BOOTSTRAP-PRODUCTION-SOURCE-DRIFT-AND-KOIN-POLICY-CONFORMANCE-QA`.
+- Package: exact SHA `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP CRC PASS; manifest 64/64 PASS.
+- Main HEAD: `52880de973c59bb2e2f6832b79fca4edd250e80f`; audit branch head at run start: `4a8779faa993fc351c8e9e6a90ce36494e587992`.
+- Worker: `biner` v89 / `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic. D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Verified current main Owner guard and first-bootstrap source changes; deployed v89 remains pre-change. Owner/bootstrap key binding absent; Owner=0, owner_guard=0.
+- PR #106 remains OPEN/unmerged and has 0 formal reviews / 0 review threads. Exact-head CI #50054849405 SUCCESS: local D1 migrations, npm run check, npm test 358/358; deploy job SKIPPED.
+- Main HEAD CI #50046923240 SUCCESS: local D1 migrations, npm run check, npm test 358/358; deploy job SKIPPED.
+- Rechecked production D1 with SELECT: 28 migrations through 0028; Koin operational tables 0; legacy wallets 18; 19 Koin triggers. `rows_written=0`.
+- Confirmed source/schema mismatch: PROBABILITY-only, BATCH_QUOTA rejected, payout 85–95% vs ZIP 89–95%; migration 0029 seeds unspecified 50% and is unapplied; migration 0030 is unapplied.
+- Confirmed deployed bundle uses legacy `.vxc` symbols, unavailable Koin quote placeholders, enabled Top Up tab/detail, and legacy Deposit/QRIS UI.
+- Public root/privacy/terms retrieval failed; no new HTTP status/screenshot claimed. Existing Run 271 baseline remains latest.
+- Evidence file: `docs/gate0/evidence/run278-owner-bootstrap-policy-conformance-20261217-2123wib.md` — commit `8cd7c7f57e2e1aa0c14b8b77892f3b3a25c4363c`.
+- Files updated: GATE0_BASELINE, API_INVENTORY, AUTH_ISOLATION_AUDIT, OUTCOME_ADMIN_AUDIT, DATABASE_LEDGER_MAP, MARKET_REFERENCE_AUDIT, QA_RELEASE_BASELINE, FRONTEND_ROUTE_MAP, GATE0_DECISION, PROGRESS_LEDGER, and Run 278 evidence.
+- Tests: no local npm command run in this documentation-only run; main and PR #106 CI both 358/358 PASS; production D1 SELECT-only.
+- Production boundary: no public page, Worker/version/traffic, D1 schema/data, balances, ledger, rounds, settlements, users, sessions, or secrets changed.
+- Decision: Gate 0 remains NO-GO.
+- Next exact task: `G0-RUN279-OWNER-BOOTSTRAP-QA-ON-CURRENT-MAIN-PLUS-PR106-REVIEW-AND-ZIP-PAYOUT-BATCH-CONTRACT-REGRESSION`.
