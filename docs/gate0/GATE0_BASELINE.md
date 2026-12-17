@@ -1948,3 +1948,13 @@ Next exact task: **G0-RUN267-FRONTEND-ROUTE-STATE-ACCEPTANCE-AND-OWNER-PR-REVIEW
 - Domain https://biner.my.id. D1 DB binding DB -> biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; 28 applied migrations through 0028. Main 0029/0030 are unapplied.
 - Active Worker binding names only: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner secret names absent; values not read.
 - Main branch protection is false. PR #60 remains draft/open. Production inspection read-only; audit branch documentation only.
+
+
+## Run 268 — current baseline identity refresh (2026-12-17T11:30:57+07:00 (Asia/Jakarta))
+
+- Package reopened: `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 exact match `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP CRC PASS; manifest payloads 64/64 size+SHA PASS.
+- Main: `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`. Audit branch before this update: `4e2ab1c5c85c22cf3c11ee626a0965047bfb3dbb`.
+- Worker `biner`: active version 89, version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment ID `f5623454-2c7c-451e-a0c2-fb59e28edff1`; 100% traffic. Version metadata timestamp `2026-12-15T04:30:15.055542Z`; metadata has no Git SHA.
+- Domain: https://biner.my.id. D1 binding `DB` -> `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 28 applied migrations, latest `0028_winrate_multiplier_contract.sql`.
+- Production mode: SELECT-only inspection; no DML/DDL/migration, no Worker deployment, no secret values read. D1 query metadata `rows_written=0`, `changed_db=false`.
+- Evidence: [Run 268](evidence/run268-owner-bootstrap-pr102-review-and-live-d1-20261217-1130wib.md).
