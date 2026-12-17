@@ -2034,3 +2034,13 @@ Next exact task: **G0-RUN267-FRONTEND-ROUTE-STATE-ACCEPTANCE-AND-OWNER-PR-REVIEW
 - Domain: `https://biner.my.id`. D1 database: `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
 - Mode: production reads only + isolated GitHub Actions local D1 QA. Production SELECT audit metadata: `rows_written=0`, `changed_db=false`.
 - Cloudflare versioning model: a Worker version records code/config/bindings; deployment determines active traffic. This run inspected both active version metadata and downloaded script rather than assuming main equals production. See Cloudflare version/deployment docs: https://developers.cloudflare.com/workers/versions-and-deployments/ .
+
+## Run 278 identity refresh — 2026-12-17T21:23:04+07:00
+
+- Exact authoritative ZIP SHA-256 verified; CRC PASS; manifest 64/64 entries verified.
+- Main HEAD: `52880de973c59bb2e2f6832b79fca4edd250e80f`.
+- Audit branch at run start: `4a8779faa993fc351c8e9e6a90ce36494e587992`.
+- Worker `biner`: v89 / `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic.
+- D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Worker binding names still omit `BINER_BOOTSTRAP_KEY`, `OWNER_USERNAME`, and `OWNER_PASSWORD`; values were not read.
+- Current main has Owner guard/bootstrap source changes, but active Worker v89 still runs pre-change source. [Run 278 evidence](evidence/run278-owner-bootstrap-policy-conformance-20261217-2123wib.md)
