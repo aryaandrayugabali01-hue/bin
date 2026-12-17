@@ -2153,3 +2153,8 @@ Additional mobile captures at 390×844, all rendered from the current `biner.my.
 | `/` desktop | [home-v89-1440x900-20261218.jpg](evidence/public/home-v89-1440x900-20261218.jpg) | `5b441057f5eace1e9688a0b5f1f8bdc0d33dcdc93bac0cebdba1beaa1a1faa63` |
 
 The Browser Rendering capture proves these pages rendered at the specified viewport. It does not expose the document HTTP status in the returned content/screenshot payload; route HTTP status remains BELUM DIKETAHUI. Pixel-diff against the retained v79 captures is still pending; same 390×844 viewport is available for comparison. No page code was changed.
+
+
+## Run 282 — public routes and screenshots (2026-12-18T02:05+07:00)
+
+Source `src/index.js` lines 1004–1018 maps ten routes: `/`, `/index.html`, `/admin`, `/owner`, `/admin/login`, `/owner/login`, `/privacy`, `/privacy-policy`, `/terms`, `/terms-of-service`. All ten returned HTTP 200 through Browser Rendering. `src/public-shell.js` line 6 owns legal footer links. Five canonical 390×844 mobile/touch screenshots were stored: root SHA-256 `db8b7737d5aa784da9957c9e9e99e0b709a67f89f1f3e9a06c34d97684486267`; privacy `f0bc69649ca1cdfc5791b740525ff91075e2c7939843a8f1f94885477940243c`; terms `d4c4eed28a9a5016afae8bed211da618f4f5d130a1c1779915333590e7803ea7`; Admin Login `de3edaa9e9f17e53c7fd375bdd1440ef29eed581280983c77d04885045431e7e`; Owner Login `6e5c54036626cfd6da006f95cd815319b491fce29a51966b7c75ae51389c3120`. The root meta description still says “BINER digital asset wallet and trading platform”; it is recorded only, no public page was changed. Pixel-diff and fresh desktop comparison remain pending. Evidence: [route status](evidence/public/run282-route-status.md).

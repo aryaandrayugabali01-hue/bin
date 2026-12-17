@@ -3753,3 +3753,8 @@ PR #106 exact head `a3dc270084ce52fecb2f84b3c5e5637b558c3d2d` completed Actions 
 ### Run 281 — Owner-session fix merged and main CI verified (2026-12-18T00:34:15+07:00)
 
 PR #106 was squash-merged to main as `f607eaa68c7bcf7e2b266293aecc54da3ea5e10f`. The exact PR head passed CI #1592 (358/358); the new Member-token-in-Admin-cookie assertion returned 403. Main CI #1601 on the merge commit also passed full local migrations, source pack, `npm run check`, and `npm test` (358/358, 0 failures); production deploy job SKIPPED. Manual security inspection confirmed `handleKoinRequest` enforces admin/owner role and `currentUser` applies the Owner guard. Codex code review reported no major findings; formal GitHub review submissions remain 0 and separate security-review metadata remains null. Active Worker is still v89 at 100% traffic, so this code fix is not deployed. Gate 0 remains NO-GO. Evidence: [Run 281](evidence/run281-live-package-worker-d1-owner-session-public-qa-20261218-0034wib.md).
+
+
+## Run 282 — exact-head CI and restore workflow (2026-12-18)
+
+PR #109 head `ed6dba6ad938963248caf1b62c41462e32496084`, Actions run #1639 SUCCESS: exact current-main migrations applied to isolated local D1, `npm run check` PASS, `npm test` PASS, 364/364 tests, 0 failures; production deploy job SKIPPED. PR #108 head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646 was IN_PROGRESS after adding A/B profile PATCH ownership tests; no pass claimed. Manual `.github/workflows/biner-gate0-production-restore.yml` performs read-only production export and local restore/migration only, with no production deployment; workflow dispatch is unavailable in the current connector, so no rehearsal was started. No production D1 write occurred.

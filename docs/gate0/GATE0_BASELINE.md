@@ -2101,3 +2101,8 @@ Package SHA/CRC/manifest PASS. Main HEAD `52880de973c59bb2e2f6832b79fca4edd250e8
 ### Run 281 — Owner-session fix merged and main CI verified (2026-12-18T00:34:15+07:00)
 
 PR #106 was squash-merged to main as `f607eaa68c7bcf7e2b266293aecc54da3ea5e10f`. The exact PR head passed CI #1592 (358/358); the new Member-token-in-Admin-cookie assertion returned 403. Main CI #1601 on the merge commit also passed full local migrations, source pack, `npm run check`, and `npm test` (358/358, 0 failures); production deploy job SKIPPED. Manual security inspection confirmed `handleKoinRequest` enforces admin/owner role and `currentUser` applies the Owner guard. Codex code review reported no major findings; formal GitHub review submissions remain 0 and separate security-review metadata remains null. Active Worker is still v89 at 100% traffic, so this code fix is not deployed. Gate 0 remains NO-GO. Evidence: [Run 281](evidence/run281-live-package-worker-d1-owner-session-public-qa-20261218-0034wib.md).
+
+
+## Run 282 — authoritative package verification (2026-12-18T02:05:10+07:00)
+
+Library file `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` reopened and materialized. SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad` matches owner reference. Size 7,873,015 bytes; ZIP integrity PASS; 64/64 manifest files match declared byte lengths and SHA-256 values; root README SHA-256 `31e1f3f51f09d143a7ad9a8f4668484e778f9408a225a2384441a05bc2e0716e`. Repository main `f607eaa68c7bcf7e2b266293aecc54da3ea5e10f`; Worker `biner` v89 / 100% traffic; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`. Audit execution remains read-only. Evidence: [package verification](evidence/run282-authoritative-package-verification-20261218-0205wib.md).
