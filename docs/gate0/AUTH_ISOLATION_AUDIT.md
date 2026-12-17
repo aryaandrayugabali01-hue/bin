@@ -2976,3 +2976,12 @@ The isolated session-scope fix is now verified on feature branch PR #106. Exact-
 - Current-main CI log 50046923240 confirms Owner guard, first-bootstrap Member-session selection, atomic guard/role/session/audit batch, singleton drift rejection, and real Wrangler + isolated D1 bootstrap/recovery tests all pass.
 - PR #106 Codex code review completed with no findings on exact head f58488b; formal GitHub review submissions remain 0 and the separate security_review metadata remains null. PR is still open/unmerged.
 - These source/CI results do not resolve active Worker v89 drift or absent Owner secret bindings.
+
+## Run 279 — Member A/B ownership coverage (2026-12-17T22:39:23+07:00)
+
+- Main Koin router enforces `admin|owner` for `/api/admin/koin/*` and `user` for `/api/koin/*`. Member account summary, rounds, detail, statistics and ledger queries bind the session-derived `user.id`; the only client-supplied target user ID is in the Admin PER_USER policy handler.
+- Profile PATCH/password update bind the authenticated `user.id`. Notifications GET/mark-all/mark-one bind `user.id`, and mark-one selects/updates by both notification ID and owner ID.
+- Cross-user tests found: Koin round detail (Member B requesting Member A's round → 404); notification mark-one (Member A cannot mark Member B's notification, remains unread); role-cookie cross-portal rejection.
+- Deployed v89 bundle also contains 11 `WHERE user_id=?` and 4 `WHERE id=? AND user_id=?` predicates plus the Member role gate.
+- Explicit A/B regression tests remain missing for Koin account/balance, round list, ledger, aggregate stats, and profile update/password. Mark those test-coverage items PARTIAL, not PASS.
+- These Member ownership checks do not resolve the separate production Owner guard/bootstrap, Koin Owner-session routing, and CSRF Origin/Fetch-Metadata drift.
