@@ -2220,3 +2220,20 @@ Detailed fresh status record: `evidence/public/run285-browser-rendering-route-st
 - `https://biner.my.id/` rendered at viewport 390×844 (mobile/touch, deviceScaleFactor 1): origin HTTP 200; title `Biner | BINER`; HTML SHA-256 `14ee9665b46472cb470835f570d5863f74412841907fbe93518fccfc7f47c478`.
 - The next `/privacy` Browser Rendering request received Cloudflare API 429 rate limit. This is not an origin HTTP status. Remaining routes were not retried within this run.
 - Existing Run 285 screenshots remain the last saved screenshot set for the unchanged v89 deployment; this run captured HTML metadata only, not a new screenshot. Same-viewport pixel-diff remains incomplete.
+
+
+## Run 287 final primary route status capture — 2026-12-18T06:39:40+07:00
+
+Cloudflare Browser Rendering returned **HTTP 200 for all five primary routes** at the same mobile viewport (390×844, mobile/touch, deviceScaleFactor 1):
+
+| Route | HTTP | Page title | HTML bytes | HTML SHA-256 |
+|---|---:|---|---:|---|
+| `/` | 200 | Biner \| BINER | 581,543 | `14ee9665b46472cb470835f570d5863f74412841907fbe93518fccfc7f47c478` |
+| `/privacy` | 200 | Kebijakan Privasi \| BINER | 19,370 | `3698d926030fc39c5709abd00e64615f28490b1be76b1e42ff93966bf06272d4` |
+| `/terms` | 200 | Syarat dan Ketentuan \| BINER | 19,796 | `65f3ec78cbf3e960b1b5b732c09645f902d5f50b104615753ba2d894ed00655b` |
+| `/admin/login` | 200 | Admin Login \| Biner | 572,543 | `d09cdbf51bf5f098fe681f42823f8f4883c1b9add49a37263e2610c54fe51e67` |
+| `/owner/login` | 200 | Owner Login \| Biner | 572,539 | `52e113e08bb5a067bffa9b5f9527e983a2738fd38dc736d03b5dd5277cad072a` |
+
+The initial `/privacy` request was rate-limited at the Browser Rendering API layer, then a retry after the cooldown succeeded with HTTP 200. The earlier web-open failures were retrieval-layer failures, not origin responses.
+
+Saved same-viewport screenshot evidence remains the Run 282/285 set in `docs/gate0/evidence/screenshots/` and `docs/gate0/evidence/public/`; the current Worker v89 deployment has not changed since that capture. This run captured HTML status/hash metadata, not new screenshot files. Alias routes remain at their last verified Run 282 HTTP 200 status. Full desktop captures and numeric pixel-diff remain incomplete.
