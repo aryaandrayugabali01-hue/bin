@@ -7070,3 +7070,8 @@ No public/auth page, Worker version/traffic, D1 schema/data, balances, legacy wa
 ## Run 287 rollback compatibility result — 2026-12-18T06:36:41+07:00
 
 A local in-memory SQLite reproduction using migration 0028's settlement trigger shows that the pre-v89 `payout_factor_bp` settlement update is rejected with `KOIN_ROUND_SNAPSHOT_IMMUTABLE`, while the v89-style `win_profit_percent` / `total_multiplier_bp` update passes. This is evidence of a rollback hazard, not proof of the exact v88 source commit: Cloudflare version metadata does not expose the source commit SHA. Therefore rollback to v88 remains **NOT CERTIFIED / BELUM DIKETAHUI** and is a critical NO-GO item. See [reproduction evidence](evidence/run287-worker-v88-rollback-compatibility-repro-20261218-0636wib.md).
+
+
+## Run 287 market reference decision — 2026-12-18T06:38:57+07:00
+
+Current Member UI lists the required four symbols but displays static `—` quotes and “Feed visual belum tersedia”; Arena chart is a static placeholder and has no Member fetch/cache/refresh state. The separate public `/api/market` service uses Kraken/Binance/CoinGecko but does not supply the Member four-symbol contract (GOLD is a PAXG proxy; EUR/USD is absent). Outcome remains policy-driven and independent of prices. Market Reference is **NO-GO / BELUM DIINTEGRASIKAN**. See [source audit](evidence/run287-member-market-reference-source-audit-20261218-0638wib.md).
