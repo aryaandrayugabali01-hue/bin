@@ -5241,3 +5241,21 @@ Evidence: [Run 269 migration and Market Reference evidence](evidence/run269-loca
 - Production impact: no public/auth page, Worker, D1 schema/data, balance, ledger, round, settlement, user, session or secret changed; no deployment.
 - Decision: Gate 0 NO-GO.
 - Next task: `G0-RUN272-PUBLIC-SAME-VIEWPORT-PIXEL-DIFF-AND-ADMIN-OWNER-BASELINE`.
+
+
+### Run 271 — public baseline closeout and CI validation (2026-12-17T14:34+07:00)
+
+Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
+
+- Authoritative ZIP reopened; SHA-256 MATCH; CRC PASS; manifest 64/64 verified.
+- Main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; audit branch head before final docs update `832fac2177173232b77675454ed8a92d7dcc69f5` (existing branch only).
+- Worker `biner` v89 / `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic. D1 binding DB -> `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Fresh public smoke: 42 URLs, 40x200, expected `/sitemap.xml` 404, deliberately invalid MOU 410; 22/22 assets 200; root HTTP 200, title `Biner | BINER`. Evidence: `evidence/public/run271-public-route-asset-smoke-20261217.json`.
+- Screenshot: 390x844 CSS px, DPR1, mobile/touch, JPEG quality60, 42,341 bytes, SHA-256 `53bcc39cc527fcedd1d5011190c5846362a79916247ca7f85947d7901986b3c3`. Same-viewport comparison to Run265: threshold 24; raw 6,324 changed pixels (1.9213%), bbox x4..384/y368..406; after ticker mask x0..389/y366..409, 0 changed pixels outside mask, normalized MAE 0.00006089, PSNR 58.906 dB. Public Home static parity PASS.
+- D1 SELECT-only: 26 catalog table objects, 28 migrations through 0028; active Owner 0, owner_guard 0; Koin accounts/ledger/rounds/policy versions/batches/admin operations/audit all 0; legacy wallets 18. Metadata num_tables=0 conflicts with SQL catalog. rows_written=0; changed_db=false.
+- CI #50001825958 on audit head `832fac2177173232b77675454ed8a92d7dcc69f5`: **SUCCESS**. Validate job PASS, full migration history applied to isolated local D1, source/regression tests PASS; existing Worker deploy job SKIPPED. No local npm commands were run separately.
+- PR #102 remains OPEN/unmerged with zero submitted reviews; PR #104 remains draft/open. Production Owner/bootstrap blocker remains unresolved.
+- Files: public baseline, gate baseline, database ledger map, Gate0 decision, QA release baseline, progress ledger, Run271 screenshot/route evidence. Audit docs/evidence only.
+- Production impact: no public/auth source, Worker, D1 schema/data, balances, ledger, rounds, settlements, users, sessions or secrets changed; no deployment.
+- Decision: Gate 0 remains NO-GO.
+- Next exact task: **G0-RUN272-OWNER-BOOTSTRAP-AND-PRODUCTION-SNAPSHOT-RESTORE-ACCEPTANCE**.
