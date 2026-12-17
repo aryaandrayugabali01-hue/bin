@@ -2131,3 +2131,19 @@ Cloudflare read-only inspection confirms zone biner.my.id is active and the exis
 ## Run 281 — current v89 home captures (2026-12-18T00:34:15+07:00)
 
 Captured current root at 390×844 and 1440×900. Mobile: [screenshot](evidence/public/home-v89-390x844-20261218.jpg), SHA-256 `30c9c497a2f45f4a8afdaf207033c96571f9b4cc776d1ee8348c9d40f0df85fb`. Desktop: [screenshot](evidence/public/home-v89-1440x900-20261218.jpg), SHA-256 `5b441057f5eace1e9688a0b5f1f8bdc0d33dcdc93bac0cebdba1beaa1a1faa63`. Browser Rendering confirmed root HTML title `Biner | BINER`; HTTP status was not separately exposed. Fresh v89 legal/admin/owner route screenshots and status checks remain PARTIAL. Evidence: [Run 281](evidence/run281-live-package-worker-d1-owner-session-public-qa-20261218-0034wib.md).
+
+
+## Run 281 — current v89 route captures (2026-12-18T00:34:15+07:00)
+
+Additional mobile captures at 390×844, all rendered from the current `biner.my.id` deployment:
+
+| Route | Evidence file | SHA-256 |
+|---|---|---|
+| `/` | [home-v89-390x844-20261218.jpg](evidence/public/home-v89-390x844-20261218.jpg) | `30c9c497a2f45f4a8afdaf207033c96571f9b4cc776d1ee8348c9d40f0df85fb` |
+| `/privacy` | [privacy-v89-390x844-20261218.jpg](evidence/public/privacy-v89-390x844-20261218.jpg) | `4c4a3e735b52cf50b842329b04e4d1d7914c293fd9f4c7ff536cdbe9fff29523` |
+| `/terms` | [terms-v89-390x844-20261218.jpg](evidence/public/terms-v89-390x844-20261218.jpg) | `b1d616b87b154d156b66ae72134146eea13191cbb91f0cad9e811c48873f4193` |
+| `/admin/login` | [admin-login-v89-390x844-20261218.jpg](evidence/public/admin-login-v89-390x844-20261218.jpg) | `80043c3fedebb32fc01f35cac898647e84a5b8ca4dc55c923dae0dd384374ddc` |
+| `/owner/login` | [owner-login-v89-390x844-20261218.jpg](evidence/public/owner-login-v89-390x844-20261218.jpg) | `e93b66ae5d4f16d78507cb497358d0ad19484763668d31b27440d9f5bec61b8c` |
+| `/` desktop | [home-v89-1440x900-20261218.jpg](evidence/public/home-v89-1440x900-20261218.jpg) | `5b441057f5eace1e9688a0b5f1f8bdc0d33dcdc93bac0cebdba1beaa1a1faa63` |
+
+The Browser Rendering capture proves these pages rendered at the specified viewport. It does not expose the document HTTP status in the returned content/screenshot payload; route HTTP status remains BELUM DIKETAHUI. Pixel-diff against the retained v79 captures is still pending; same 390×844 viewport is available for comparison. No page code was changed.
