@@ -1370,3 +1370,16 @@ Current-main migration `0029_seed_global_winrate_50.sql` inserts a fixed Global 
 - Per User slider is disabled until an effective Global policy exists, matching the current resolver's fail-closed behavior when Global is absent.
 - Regression tests now assert the no-default UI and a no-seed migration. Exact-head CI #1686 is in progress; this correction is not yet accepted/merged.
 - Separate unresolved product mismatch: current Admin UI and payout logic still describe 1.85x–1.95x total payout (85–95% profit), while the active ZIP requires 89–95% profit (1.89x–1.95x total). BATCH_QUOTA is also rejected by live triggers. Gate 0 remains NO-GO.
+
+
+## Run 287 — active ZIP conformance and first-Global slider regression — 2026-12-18T06:31:48+07:00
+
+- Current main `src/koin-engine.js` still hardcodes `PROBABILITY` and `batchSize: null` for resolved policy and round snapshots; Global policy insertion also sets PROBABILITY only.
+- Current main settlement chooses 85–95% profit (1.85x–1.95x total). Live production triggers enforce the same limits and reject BATCH_QUOTA. The active 11-Dec ZIP requires both PROBABILITY and BATCH_QUOTA, isolated by scope, and a 0.89–0.95 profit factor (1.89x–1.95x total).
+- Migration 0030 mentions BATCH_QUOTA in a table CHECK but reinstalls a trigger that rejects it. It is unapplied in production and does not resolve the contract mismatch.
+- The ZIP's data contract leaves numeric stake min/max BELUM DIKETAHUI; current main's 100–100,000 Koin bounds are implementation values, not an approved ZIP requirement.
+- PR #113 removes the unsupported 50% default seed and changes the UI to “Belum dikonfigurasi” until explicit Admin selection. This candidate is draft/open/unmerged.
+- Run 287 found a first-Global slider bug in PR #113: input handling cleared the unconfigured flag before the pointerup check, preventing the first policy submission. Source fix `f82a051f12de0e65e3695af7357b9c2dcb951b28` removes the premature reset and pointer-only path; a regression test was added in `tests/admin-winrate-slider.test.mjs` and corrected at head `59e3d77eff5c3512474f37d5a57f4fb6635e1ec4`. The existing delegated range change handler submits for pointer and keyboard commits.
+- Prior PR #113 head `9c830e5` passed CI #1686 with 376/376 tests. Current exact-head CI #50183500595 is still IN_PROGRESS; no pass is claimed for the new regression.
+- Gate 0 remains NO-GO. No production policy, outcome, round or ledger implementation was changed.
+- Detailed evidence: [Run 287](evidence/run287-live-d1-worker-rollback-pr113-slider-public-recheck-20261218-0631wib.md).
