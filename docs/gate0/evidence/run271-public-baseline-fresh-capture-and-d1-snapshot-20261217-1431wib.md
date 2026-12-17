@@ -20,7 +20,7 @@
 - Captured: 2026-12-17T14:31:18+07:00; raw bytes 42341; SHA-256 53bcc39cc527fcedd1d5011190c5846362a79916247ca7f85947d7901986b3c3.
 - Artifact: `run271-home-v89-390x844-ready-20261217.jpeg.base64`; metadata `run271-home-v89-390x844-ready-20261217.json`.
 - Separate content probe confirms root HTTP 200. Screenshot endpoint itself does not return origin status.
-- Numeric pixel-diff/SSIM against Run 265 same-size reference was not run. Admin/Owner authenticated visual comparison remains BELUM DIKETAHUI. Browser engine build remains BELUM DIKETAHUI.
+- Numeric same-viewport pixel diff against Run265 completed: threshold >24 per RGB channel; raw 6,324 changed pixels (1.9213%), bbox x4..384/y368..406; after ticker mask x0..389/y366..409, 0 changed pixels outside mask, normalized RGB MAE 0.00006089, PSNR 58.906 dB. Static Home parity PASS. SSIM not calculated. Authenticated Admin/Owner visual comparison and exact browser build remain BELUM DIKETAHUI.
 
 ## Production D1 read-only snapshot
 
@@ -31,7 +31,16 @@
 
 ## Decision and change boundary
 
-- Public baseline route/asset smoke: PASS for this 42-URL set. Screenshot capture: PASS with hash. Visual regression comparison: PARTIAL.
+- Public baseline route/asset smoke: PASS for this 42-URL set. Screenshot capture and same-viewport static Home comparison: PASS after the ticker-only mask.
 - Gate 0 remains NO-GO because critical Owner readiness, Koin operational data/settlement acceptance, batch/payout contract compatibility, and production restore/rollback rehearsal remain unresolved.
 - No public/auth page, production Worker, D1 schema/data, balances, ledger, rounds, settlements, users, sessions, or secrets changed. No production deployment. Only audit-branch documentation/evidence updated.
 - Next exact task: `G0-RUN272-PUBLIC-SAME-VIEWPORT-PIXEL-DIFF-AND-ADMIN-OWNER-BASELINE`.
+
+
+## Pixel comparison detail
+
+- Old screenshot: Run265, 390x844, DPR1, JPEG quality60, raw SHA-256 dd630d8a9399f4cd00af3c679586e8e41f54674dc6b470d049297ce13aecc2cc.
+- Current screenshot: Run271, 390x844, DPR1, JPEG quality60, raw SHA-256 53bcc39cc527fcedd1d5011190c5846362a79916247ca7f85947d7901986b3c3.
+- Threshold: any RGB channel delta >24. Raw: 6,324 changed pixels (1.9213%); normalized RGB MAE 0.00675768; PSNR 25.837 dB; bounding box x4..384/y368..406.
+- Dynamic awards ticker mask: x0..389, y366..409 (exclusive upper bounds x390/y410). After mask: 0 changed pixels outside the mask; normalized RGB MAE 0.00006089; PSNR 58.906 dB. No other page region was masked.
+- CI: GitHub Actions #50001825958 SUCCESS; validation and isolated local D1 migration/test steps PASS; production Worker deploy SKIPPED.
