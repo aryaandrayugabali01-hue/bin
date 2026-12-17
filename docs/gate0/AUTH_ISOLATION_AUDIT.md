@@ -1,3 +1,11 @@
+## Run 282 — Owner and Koin account isolation refresh
+
+- Current main session code uses hashed server session tokens; Owner sessions are accepted for Koin Admin only when Owner identity passes the guard. Active Worker v89 has no `OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY` binding; production Owner and `owner_guard` counts are zero.
+- PR #107 test head was stale by one main commit (base `52880de`, current main `f607eaa`), despite CI 364/364 passing. Test-only changes were rebased onto current main in PR #108 (`69e224c6744f8ea28a8cd270885236aa562bad9f`); CI run `50126207261` was in progress at capture.
+- PR #108 covers session-supplied user IDs at the Koin handler boundary for account/statistics, rounds and ledger. Full live A/B session verification remains unproven; no production users or sessions were changed.
+
+---
+
 ## Run 277 — active Owner bootstrap and Koin Admin session blocker
 
 - Live Worker version 89 source selects `biner_admin_session` for `/api/admin/*`, while Owner control login issues `biner_owner_session`; Koin Admin dispatch is behind the Admin session check. Owner cannot access `/api/admin/koin/*` on the active Worker.
