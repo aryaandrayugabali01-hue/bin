@@ -1331,3 +1331,11 @@ PR #105 (`fix: remove retired batch quota schema from BINER v1.1`) was confirmed
 ## Run 282 — production policy and payout mismatch (2026-12-18)
 
 Current-main migration `0029_seed_global_winrate_50.sql` inserts a fixed Global 50.00% policy and audit event when no Global policy exists. The active 11 Dec package does not prescribe an automatic 50% default; migration 0029 is not applied to production D1. Migration `0030_koin_canonical_market_reference_symbols.sql` expands symbols to the canonical four plus legacy symbols, but retains `win_profit_percent BETWEEN 85 AND 95`, `total_multiplier_bp BETWEEN 18500 AND 19500`, and installs a trigger that rejects BATCH_QUOTA. Production D1 is still at migration 0028 and its existing triggers also reject BATCH_QUOTA and enforce the old payout floors. No policy rows exist in production. Gate 0 remains NO-GO.
+
+
+## Run 283 — live trigger and initial-policy contract recheck (2026-12-18)
+- `koin_policy_config_only_winrate` rejects Global modes other than PROBABILITY and any non-null batch size.
+- `koin_round_probability_only` rejects non-PROBABILITY rounds, batch IDs/positions, and requires payout snapshot total multiplier 18500–19500 (legacy 85–95% profit).
+- Migration 0029 seeds 50.00% Global policy and an audit event; it is not applied in production. The active ZIP does not specify an initial Global target, so this seed is not accepted as a requirement.
+- PR #111 adjusts the restore verifier to report NOT_CONFIGURED when no Global policy exists and reject the unapproved 50% seed. Local isolated tests 6/6 PASS; exact-head CI was pending at capture.
+- Gate 0 remains NO-GO; no outcome or policy implementation changes were made.
