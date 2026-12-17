@@ -1286,3 +1286,8 @@ Evidence: evidence/run280-live-worker-source-d1-policy-isolation-20261217-2325wi
 ## Run 280F — actual production D1 outcome enforcement
 
 Production D1 trigger koin_policy_config_only_winrate rejects Global BATCH_QUOTA. Trigger koin_round_probability_only rejects any round whose distribution mode is not PROBABILITY or whose batch_id/batch_position is set. The same trigger requires payout snapshot total multiplier bounds 18500–19500, corresponding to the legacy 85–95% profit range. The table CHECK's BATCH_QUOTA enum is therefore not a working implementation; the triggers prohibit it. Production schema also retains legacy .vxc symbols. No production rows were written.
+
+
+## Run 280H — policy precedence, pause and disable fallback tests
+
+PR #107 SQLite D1 integration test now proves distinct values: Global 100%, Member A Per User 75%, Member B remains Global 100%; after Global changes to 0%, the Global pause blocks a new round for Member A even while its override is active; after resume and disabling the override, both accounts resolve to Global 0%. Exact-head CI #1587 passed 364/364. These are service/SQLite tests of current main behavior; active production Worker v89 and D1 triggers still lack BATCH_QUOTA and use 85–95% payout. PR remains draft/open and unmerged.
