@@ -1256,3 +1256,8 @@ Evidence: [Run 254](evidence/run254-owner-identity-custody-and-restore-dispatch-
 - PR CI #50151731306 SUCCESS 374/374; main push CI #50152270248 SUCCESS 374/374. Both production deploy jobs were SKIPPED.
 - Main post-merge commit contains only release-preflight/test changes; active Worker v89 and production D1 remain unchanged.
 - Gate 0 remains NO-GO. Next task: `G0-RUN285-VERIFY-OWNER-ISSUANCE-READINESS-AND-COMPLETE-PUBLIC-RESTORE-EVIDENCE`.
+
+
+### Audit branch commit reference
+- Run 284 evidence and decision updates are on `audit/gate0-v11` commit `4cc4bd3fc7dbe279cc1b062cecee0803b86f7730`.
+- Next exact task: `G0-RUN285-VERIFY-OWNER-ISSUANCE-CUSTODY-AND-RESTORE-REHEARSAL-PATHS`; continue public-route screenshot/smoke evidence in parallel.
