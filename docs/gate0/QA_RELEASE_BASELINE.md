@@ -3858,3 +3858,12 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - PR #113 candidate head `9c830e5bbfa95217648861bb2e6816b43ba6a2d3`: Biner CI #1686 SUCCESS.
 - Source pack PASS; full D1 migration history applied to isolated local D1 PASS; `npm run check` PASS; `npm test` PASS 376/376, 0 failures.
 - Deployment job SKIPPED; production Worker and D1 unchanged. PR #113 remains draft/open/unmerged pending remaining Gate 0 work.
+
+
+## Run 287 — exact-head CI and release-safety refresh — 2026-12-18T06:41:33+07:00
+
+- PR #113 current head `59e3d77eff5c3512474f37d5a57f4fb6635e1ec4`: GitHub Actions run #50183500595 SUCCESS. Source pack PASS; dependency install PASS; full migration history on isolated local D1 PASS; `npm run check` PASS; `npm test` PASS 377/377, 0 failures; new initial-Global slider regression test #16 PASS. Production deployment job SKIPPED.
+- Previous PR #113 head `9c830e5` also passed 376/376; it is superseded by the current 377/377 head.
+- Cloudflare D1 current Time Travel bookmark retrieval succeeded read-only. Plan-specific retention remains BELUM DIKETAHUI; no production export/restore was run.
+- Local synthetic SQLite test using migration 0028's settlement trigger: pre-v89 `payout_factor_bp` update BLOCKED (`KOIN_ROUND_SNAPSHOT_IMMUTABLE`); v89-style `win_profit_percent` / `total_multiplier_bp` update PASS. Exact v88 deployed source mapping remains unknown; rollback to v88 is not certified.
+- GitHub restore workflow still lacks an effective Actions Cloudflare token; secret/environment inventory cannot be read through the connector. No production deploy, migration, backup export or restore was executed.
