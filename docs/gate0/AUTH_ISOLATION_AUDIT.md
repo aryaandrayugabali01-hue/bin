@@ -3047,3 +3047,8 @@ PR #106 was squash-merged to main as `f607eaa68c7bcf7e2b266293aecc54da3ea5e10f`.
 ## Run 282 — Owner and profile ownership evidence (2026-12-18)
 
 Production Worker v89 remains at 100% traffic and exposes binding names `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `DB`; Owner-specific binding names are absent. Production D1 has 0 Owner users and 0 `owner_guard` rows. Main contains the PR #106 Owner session fix at `f607eaa68c7bcf7e2b266293aecc54da3ea5e10f`, but the deployed v89 source predates it. Existing `tests/notifications-runtime.test.mjs` verifies notification ownership and rejects cross-user notification IDs. PR #108 adds A/B Koin account, round list, ledger, statistics and two profile PATCH tests that submit the other Member's `user_id` but assert the SQL update/audit owner comes from the authenticated session. Latest PR #108 head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`; CI #1646 was still running at capture. Production A/B accounts are absent; all test records remain isolated QA fixtures.
+
+
+### Run 282 — profile A/B regression test CI completed (2026-12-18)
+
+PR #108 latest head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, CI #1646 SUCCESS, 366/366, `npm run check` and `npm test` pass, production deploy skipped. Two profile PATCH tests now assert that a foreign body `user_id` cannot change Member A/B ownership and that audit actor/entity use the authenticated session. Existing notification test continues to reject cross-user notification IDs. These are isolated QA tests; production still has no Owner users/guard and no Koin accounts.

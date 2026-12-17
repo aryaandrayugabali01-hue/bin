@@ -3758,3 +3758,8 @@ PR #106 was squash-merged to main as `f607eaa68c7bcf7e2b266293aecc54da3ea5e10f`.
 ## Run 282 — exact-head CI and restore workflow (2026-12-18)
 
 PR #109 head `ed6dba6ad938963248caf1b62c41462e32496084`, Actions run #1639 SUCCESS: exact current-main migrations applied to isolated local D1, `npm run check` PASS, `npm test` PASS, 364/364 tests, 0 failures; production deploy job SKIPPED. PR #108 head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646 was IN_PROGRESS after adding A/B profile PATCH ownership tests; no pass claimed. Manual `.github/workflows/biner-gate0-production-restore.yml` performs read-only production export and local restore/migration only, with no production deployment; workflow dispatch is unavailable in the current connector, so no rehearsal was started. No production D1 write occurred.
+
+
+### Run 282 — PR #108 profile A/B extension completed (2026-12-18)
+
+PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646 **SUCCESS**. Full current-main migrations applied to isolated local D1; `npm run check` PASS; `npm test` PASS, **366/366**, 0 failures. Production Worker deploy job SKIPPED. New tests verify Member A and Member B cannot redirect `PATCH /api/profile` to the other account by supplying a foreign `user_id`; both the users UPDATE and audit entity remain bound to the authenticated session. PR remains draft/open and unmerged.
