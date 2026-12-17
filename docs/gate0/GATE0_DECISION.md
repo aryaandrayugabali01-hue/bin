@@ -6928,3 +6928,7 @@ Current main source maps all nine Member views and shared data/polling helpers, 
 ## Run 282 — live market endpoint failure (2026-12-18)
 
 A fresh production GET /api/market returned MARKET_DATA_UNAVAILABLE. The Member Arena does not call this endpoint and currently shows placeholders. Market data is therefore unavailable both in the legacy endpoint and the Member view; provider/freshness for BTC/USDT, ETH/USDT, XAU/USD and EUR/USD remains unproven. Gate 0 remains NO-GO.
+
+
+## Run 283 decision update (2026-12-18T02:20:25+07:00)
+**GATE0_DECISION: NO-GO.** Package SHA and 26 artboards verified. Main advanced to `69e2904` after merging PR #108 A/B isolation tests (366/366 exact-head CI; deployment skipped). Restore verifier conformance is proposed in PR #111 with local 6/6 tests; exact-head CI remained in progress. Live Worker v89 is still at 100% traffic and lacks Owner-specific binding names. Production D1 remains at migration 0028 with zero Owner/owner_guard/Koin accounts/ledger/policies/batches/rounds; live triggers reject BATCH_QUOTA and retain 85–95% payout and legacy symbols. Migration 0029's 50% Global seed is not specified by the active ZIP and is unapplied. No production resources changed. See [Run 283 evidence](evidence/run283-live-d1-owner-bindings-triggers-restore-verifier-20261218-0220wib.md).
