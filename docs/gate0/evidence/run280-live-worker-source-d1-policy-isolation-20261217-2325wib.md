@@ -95,3 +95,11 @@ Next exact task: verify PR #107 exact-head CI and add any missing Koin/Admin pol
 - Test summary from the exact-head job log: 364 tests, 364 passed, 0 failed.
 - Deploy existing BINER Worker job was SKIPPED.
 - PR #107 remains draft/open and is not merged. The six new A/B checks cover account/statistics, round list, and ledger reads for both Member identities using a synthetic D1 mock and assert foreign user_id query parameters do not alter session-owned binds. This closes service-level unit coverage but does not replace full Worker + local D1 integration coverage.
+
+
+## PR #107 second validation — SQLite D1 A/B integration added
+
+- PR #107 head after integration assertions: e12080db57332a2addb9b8aaf10b0e0dc916f777.
+- Added Member A/B reads for /api/koin/account (including aggregate statistics), /api/koin/rounds list, and /api/koin/ledger to tests/koin-engine-d1.integration.test.mjs. Each request includes the opposite Member's user_id query parameter and asserts only the authenticated Member's own data is returned. The existing in-memory SQLite D1 integration fixture already provisions separate A/B accounts, settles distinct outcomes, and reconciles each ledger.
+- Exact-head CI run 50103136341 (#1583) completed SUCCESS: full local migration history, source packing, npm run check, npm test; 364 passed, 0 failed. Deploy-production SKIPPED.
+- The PR also retains the six synthetic query-bind tests in tests/gate0-koin-account-isolation.test.mjs. PR #107 remains draft/open and unmerged. These tests are QA-only and use in-memory SQLite or a synthetic D1 mock, not production D1.
