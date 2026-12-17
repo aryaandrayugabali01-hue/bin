@@ -54,3 +54,11 @@ Additional v89 public screenshots at 390×844 are stored in `evidence/public/`: 
 ### Run 281 — conflicting 15 December amendment closed (2026-12-18T00:34:15+07:00)
 
 PR #105 (`fix: remove retired batch quota schema from BINER v1.1`) was confirmed open/unmerged and explicitly contradicted the active 11 December ZIP: it removed BATCH_QUOTA, changed payout to 0.85–0.95, and seeded 50.00% Global Winrate. A comment records the authoritative package SHA and conflicts; PR #105 is now CLOSED, unmerged. Its migration 0031 and product amendment were not applied. PR #107 remains draft/open, test-only A/B policy coverage, exact-head CI #1587 364/364 PASS, and is not merged. Main CI #1601 on `f607eaa` completed SUCCESS with 358/358 and production deploy SKIPPED. Gate 0 remains NO-GO. Evidence: [Run 281](evidence/run281-live-package-worker-d1-owner-session-public-qa-20261218-0034wib.md).
+
+
+## Next task supersedes earlier Run 281 next-task entry (2026-12-18T00:34:15+07:00)
+
+`G0-RUN282-RESTORE-VERIFIER-CONFORMANCE-AND-PR107-REBASE-REVIEW`:
+1. Reconcile the manual restore verifier and migration assumptions with the active 11 December ZIP (no unapproved 50% Global seed; retain required BATCH_QUOTA and 0.89–0.95 payout contract in the future QA plan).
+2. Rebase/review PR #107 against current main `f607eaa`, retain its A/B isolation tests, and verify exact-head CI before merging.
+3. Recheck Worker v89 traffic, production D1 SELECT-only baseline, public route status and rollback evidence. Gate 0 remains NO-GO until every critical matrix item is evidenced.
