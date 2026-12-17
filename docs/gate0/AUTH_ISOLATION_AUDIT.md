@@ -2849,3 +2849,11 @@ The current synthetic D1 integration test uses distinct Member identities and ex
 - Production D1 SELECT-only snapshot: Owner users 0, owner_guard 0; Koin accounts/ledger/rounds/policy versions/batches/audit 0; 28 applied migrations through `0028_winrate_multiplier_contract.sql`. `rows_written=0`; `changed_db=false`.
 - Owner identity-to-control-username mapping and secret custody remain BELUM DIKETAHUI. No production Owner bootstrap or secret change was performed.
 - Evidence: [Run 268](evidence/run268-owner-bootstrap-pr102-review-and-live-d1-20261217-1130wib.md).
+
+
+## Run 270 — production Owner binding and independent review status (2026-12-17)
+
+- Worker v89 binding metadata contains D1 `DB` and secret names `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`; no `OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY` binding is present. No secret values were read.
+- Production D1 counts: Owner users 0; `owner_guard` rows 0; ACTIVE Admin users 1. Koin account/ledger/round/policy/audit/admin-operation rows remain zero.
+- PR #102 remains open and unmerged at head `7390f5c539a491c852227a475b2b623372671511`; review submissions = 0; review threads = 0. Independent security review remains outstanding.
+- Deployed source bundle references Owner binding names, but the deployed version metadata does not declare them. Owner bootstrap readiness remains NO-GO.
