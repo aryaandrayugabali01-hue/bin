@@ -1356,3 +1356,10 @@ Current-main migration `0029_seed_global_winrate_50.sql` inserts a fixed Global 
 - Migration `0030_koin_canonical_market_reference_symbols.sql` adds a table CHECK that mentions BATCH_QUOTA, but its recreated `koin_round_probability_only` trigger still aborts unless mode is PROBABILITY and batch fields are NULL. The table constraint alone does not make BATCH_QUOTA executable.
 - Production D1 remains at migration 0028, so migrations 0029/0030 are not applied there. No migration was run in this audit.
 - Gate 0 remains NO-GO for outcome, policy, payout, ledger, round or schema changes.
+
+
+## Run 286 — active ZIP vs migration 0029 / live trigger evidence — 2026-12-18T05:29:04.429+07:00
+- Active README and 11 December decision/spec documents define GLOBAL as the fallback scope and target range 0–100%; no numeric initial Global target is specified.
+- Current main migration 0029 previously inserted 50.00% Global policy plus an audit row when an active Admin/Owner existed. The restore verifier rejects that row as `UNSPECIFIED_GLOBAL_POLICY_SEED`; the restore workflow applies local migrations before running the verifier. This was a reproducible source-level contradiction.
+- Candidate PR #113 replaces migration 0029 with an executable no-op and adds static + local-D1 regression tests. Candidate CI #1679 is queued; no pass is claimed.
+- Live production trigger `koin_policy_config_only_winrate` permits only PROBABILITY policy mode; `koin_round_probability_only` rejects BATCH_QUOTA and hard-codes 85–95% win-profit / 1.85x–1.95x payout. Active ZIP requires BATCH_QUOTA and 89–95% win-profit. NO-GO remains.
