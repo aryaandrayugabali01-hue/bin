@@ -1,3 +1,11 @@
+## Run 282 follow-up — market and CI decision
+
+- Market Reference is NO-GO: main market snapshot providers are Kraken/Binance/CoinGecko with 5s TTL and 60s stale fallback, but symbol-specific loader supports PAXG/BTC/ETH/BNB/SOL/XRP/GOLD only and omits EUR/USD, XAU/USD and 30m. `/api/market?symbol=...` ignores symbol-specific dispatch; Koin validation accepts ZIP symbols without a corresponding visual-data route.
+- PR #108 current-main rebase CI #50126207261 passed 364/364; deploy skipped; PR #107 closed as superseded. PR #109 restore-verifier CI #50127173450 was still in progress.
+- Overall Gate 0 remains NO-GO; detailed source references and counts are in the Run 282 evidence file.
+
+---
+
 # Run 282 — superseding live Gate 0 decision
 
 **GATE0_DECISION: NO-GO** (2026-12-18T01:23:24+07:00). Exact package SHA and all 64 manifest file hashes PASS. Main is `f607eaa68c7bcf7e2b266293aecc54da3ea5e10f`; active Worker remains v89 at 100% traffic; D1 `biner-db` is at migration 0028.
