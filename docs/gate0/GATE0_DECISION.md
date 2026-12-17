@@ -6810,3 +6810,8 @@ Actual production sqlite_master now provides direct evidence that BATCH_QUOTA is
 ## Run 280G — Market Reference Gate 0 result
 
 Provider/freshness/fallback behavior is source-verified for the legacy market module, but the Member Arena canonical symbols/timeframes are not connected and still show placeholders. The legacy feed does not provide true XAU/USD or EUR/USD. Koin outcomes do not consume market prices, which matches the visual-only requirement. Market Reference integration remains PARTIAL/NO-GO. Evidence: evidence/run280-market-reference-provider-audit-20261217-2343wib.md.
+
+
+## Run 280H — Per User policy precedence and fallback CI result
+
+PR #107 head 19df04e6824efc46d862a2dd3fc61317fd145923 passed CI #1587 (run 50104316052): 364/364 tests, 0 failures; full local D1 migration history, source packing, npm run check and npm test passed; deploy-production SKIPPED. SQLite D1 integration now proves Global=100% with Member A override=75% (B stays Global), Global pause blocks new rounds for A while override is active, and disabling A's override returns both A and B to Global=0%. This closes service/SQLite acceptance for GLOBAL/PER_USER precedence, pause and disable fallback. Full Worker session integration and production deployment remain open. PR #107 remains draft/open and unmerged. Gate 0 remains NO-GO due active Worker v89, production trigger/payout/symbol mismatch and Owner blockers.
