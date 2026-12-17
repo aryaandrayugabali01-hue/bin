@@ -5209,3 +5209,21 @@ Evidence: [Run 268](evidence/run268-owner-bootstrap-pr102-review-and-live-d1-202
 - Next exact task: G0-RUN270-PRODUCTION-SNAPSHOT-RESTORE-AND-0028-TO-0030-DRILL — run existing manual production snapshot export/restore into isolated local D1 when workflow-dispatch access is available, then compare the restored production 0028 schema with 0029/0030. Continue other independent Gate 0 checks if dispatch remains unavailable.
 
 Evidence: [Run 269 migration and Market Reference evidence](evidence/run269-local-migration-0028-to-0030-compatibility-20261217-1227wib.md); [validation PR #104](https://github.com/aryaandrayugabali01-hue/bin/pull/104).
+
+
+## Run 270 — production D1 snapshot export and Worker source provenance
+
+- Timestamp: 2026-12-17T13:27:05+07:00 (Asia/Jakarta).
+- Task ID: `G0-RUN270-PRODUCTION-SNAPSHOT-EXPORT-AND-WORKER-SOURCE-PROVENANCE`.
+- Authoritative package reopened: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 exact match; ZIP CRC PASS; manifest 64/64 payload hashes/byte lengths PASS.
+- Repository identity: main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; audit branch before this run `6670d6cd4cd5bb83273629d627f9c42ec6d60c48`.
+- Worker identity: `biner` v89 / `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, traffic 100%; D1 binding DB → `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Worker source provenance: fetched deployed source map and hashed all 9 embedded modules. Exact 9/9 match with commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`; only 7/9 match current main (differences: `src/ui.js`, `src/koin-engine.js`). Full per-file hashes: `evidence/run270-production-snapshot-and-worker-source-provenance-20261217-1327wib.md`.
+- Production D1 SELECT-only snapshot: 24 tables; 28 migrations through 0028; Koin tables exist but all Koin operational rows are 0; Owner users 0; owner_guard 0; active Admin 1; legacy wallets 18; policy control `is_paused=0`. All D1 reads reported `rowsWritten=0`.
+- Snapshot workflow: existing manual-dispatch workflow was inspected. Previous run #4 failed because `CLOUDFLARE_API_TOKEN` was empty. Direct Cloudflare export API completed read-only, but the signed R2 SQL could not be downloaded in this runtime. No local restore or migration drill is claimed.
+- PR status: #104 draft/open, Actions #1510 SUCCESS (348/348); #102 open/unmerged with zero reviews and zero review threads.
+- Files updated: `GATE0_BASELINE.md`, `DATABASE_LEDGER_MAP.md`, `OUTCOME_ADMIN_AUDIT.md`, `AUTH_ISOLATION_AUDIT.md`, `QA_RELEASE_BASELINE.md`, `GATE0_DECISION.md`, this ledger; added Run 270 evidence file.
+- Tests: no local `npm run check` / `npm test` executed this run. Exact-head CI #1510 is PASS for the synthetic migration audit only. Snapshot restore, integrity check, foreign-key check, and production rollback remain unverified.
+- Production impact: no public/auth page, Worker version/traffic, D1 schema/data, balance, ledger, round, settlement, user, session, or secret changed. D1 SQL queries were SELECT-only; export was read-only; no DML/DDL/migration/deployment.
+- Decision: Gate 0 remains NO-GO.
+- Next exact task: `G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE`.
