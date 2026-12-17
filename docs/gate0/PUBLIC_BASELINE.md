@@ -2237,3 +2237,23 @@ Cloudflare Browser Rendering returned **HTTP 200 for all five primary routes** a
 The initial `/privacy` request was rate-limited at the Browser Rendering API layer, then a retry after the cooldown succeeded with HTTP 200. The earlier web-open failures were retrieval-layer failures, not origin responses.
 
 Saved same-viewport screenshot evidence remains the Run 282/285 set in `docs/gate0/evidence/screenshots/` and `docs/gate0/evidence/public/`; the current Worker v89 deployment has not changed since that capture. This run captured HTML status/hash metadata, not new screenshot files. Alias routes remain at their last verified Run 282 HTTP 200 status. Full desktop captures and numeric pixel-diff remain incomplete.
+
+
+## Run 287 final 10-route public baseline — 2026-12-18T06:41:33+07:00
+
+All ten primary/alias routes now return HTTP 200 from Cloudflare Browser Rendering at viewport 390×844, mobile/touch, deviceScaleFactor 1. The five alias routes were revalidated individually after the API cooldown and returned the same HTML as their canonical counterparts:
+
+| Route | HTTP | Title / HTML identity |
+|---|---:|---|
+| `/` | 200 | Biner \| BINER — `14ee9665b46472cb470835f570d5863f74412841907fbe93518fccfc7f47c478` |
+| `/index.html` | 200 | same as `/` |
+| `/privacy` | 200 | Kebijakan Privasi \| BINER — `3698d926030fc39c5709abd00e64615f28490b1be76b1e42ff93966bf06272d4` |
+| `/privacy-policy` | 200 | same as `/privacy` |
+| `/terms` | 200 | Syarat dan Ketentuan \| BINER — `65f3ec78cbf3e960b1b5b732c09645f902d5f50b104615753ba2d894ed00655b` |
+| `/terms-of-service` | 200 | same as `/terms` |
+| `/admin/login` | 200 | Admin Login \| Biner — `d09cdbf51bf5f098fe681f42823f8f4883c1b9add49a37263e2610c54fe51e67` |
+| `/admin` | 200 | same as `/admin/login` |
+| `/owner/login` | 200 | Owner Login \| Biner — `52e113e08bb5a067bffa9b5f9527e983a2738fd38dc736d03b5dd5277cad072a` |
+| `/owner` | 200 | same as `/owner/login` |
+
+The HTML SHA-256 values above are response-content hashes, not screenshot hashes. Existing same-viewport screenshots are preserved in `evidence/public/` (Run 285 v89 captures) and `evidence/screenshots/` (Run 282 captures); Run 282 screenshot SHA-256 values remain listed above. Root desktop screenshot 1440×900 remains available. No new screenshots were taken in this run. Full same-viewport numeric pixel-diff and complete desktop captures for every route remain incomplete, so the public baseline remains PARTIAL for visual acceptance.
