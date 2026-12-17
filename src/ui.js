@@ -5361,31 +5361,12 @@ document.addEventListener('input',e=>{if(e.target.id==='exchange-amount'){state.
 document.addEventListener('input',e=>{
  const slider=e.target.closest('[data-admin-winrate-slider]');
  if(!slider)return;
- slider.dataset.unconfigured='false';
  const valueText=Number(slider.value).toFixed(2)+'%';
  const output=slider.closest('label')?.querySelector('[data-admin-winrate-value]');
  if(output)output.textContent=valueText;
  slider.setAttribute('aria-valuetext',valueText);
  const status=slider.form?.querySelector('[data-admin-winrate-status]');
  if(status)status.textContent='Perubahan belum disimpan. Lepas slider untuk menerapkan.';
-});
-let pendingInitialWinrateSlider=null;
-document.addEventListener('pointerdown',e=>{
- const slider=e.target.closest('[data-admin-winrate-slider="global"]');
- if(slider&&slider.dataset.unconfigured==='true')pendingInitialWinrateSlider=slider;
-});
-document.addEventListener('pointerup',()=>{
- const slider=pendingInitialWinrateSlider;
- pendingInitialWinrateSlider=null;
- if(!slider||slider.dataset.unconfigured!=='true')return;
- slider.dataset.unconfigured='false';
- const valueText=Number(slider.value).toFixed(2)+'%';
- const output=slider.closest('label')?.querySelector('[data-admin-winrate-value]');
- if(output)output.textContent=valueText;
- slider.setAttribute('aria-valuetext',valueText);
- const status=slider.form?.querySelector('[data-admin-winrate-status]');
- if(status)status.textContent='Menetapkan nilai awal Winrate Global...';
- if(slider.form&&!state.formSubmitBusy)slider.form.requestSubmit();
 });
 document.addEventListener('change',e=>{
  const memberSelect=e.target.closest('[data-admin-winrate-user-select]');
