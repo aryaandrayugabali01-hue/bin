@@ -1145,3 +1145,27 @@ Current main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797` source recheck:
 Production remains at migration 0028, so these current-main migration definitions are not active in production. This is a critical product-contract blocker for any later functional rollout. No outcome, round, ledger, policy, schema or production data was changed.
 
 **Decision:** NO-GO. The active ZIP remains authoritative; current-main's 15 December product amendment and PROBABILITY-only implementation do not supersede it.
+
+## Run 266 — active Worker and main outcome-engine audit (2026-12-17T09:27:59+07:00)
+
+Verified behavior in main src/koin-engine.js and production D1 triggers:
+
+Implemented:
+- Global pause is checked before policy resolution; a paused Global policy blocks all new rounds.
+- Active/effective PER_USER policy overrides GLOBAL for one user; disabled or expired PER_USER policy falls back to GLOBAL.
+- Policy writes support effectiveAt, expiresAt, enabled, reason, actor and idempotency. Policy insert + audit insert are in one D1 batch. Global pause + audit are also batched.
+- Round acceptance stores a policy snapshot including scope, effective winrate, selected/global/user versions, effective time, resolved time and payout rule. Policy snapshots and policy versions are protected by immutability triggers.
+- Outcome is selected server-side at round acceptance and persisted as planned_outcome; client outcome/effective winrate is not trusted.
+- Round INSERT reserves stake through a database trigger. A conditional RUNNING→SETTLED update plus settlement trigger applies the ledger exactly once. Scheduled settleDueRounds and Member GET reconciliation retry due rounds from server records after refresh/reconnect/restart.
+- Terminal outcome values are MENANG/KALAH; the database transition is RUNNING→SETTLED. No draw outcome is present.
+- Koin amount parsing uses integer/BigInt cent arithmetic and ROUND_UP for non-zero precision beyond two decimals.
+
+Critical mismatches with the active ZIP:
+- PROBABILITY is hardcoded. Policy resolver sets distributionMode='PROBABILITY'; policy writer rejects distributionMode, mode, and batchSize; round snapshot always stores PROBABILITY. The production DB trigger koin_policy_config_only_winrate and koin_round_probability_only also reject BATCH_QUOTA. The koin_policy_batches table exists but has no rows or allocator.
+- Payout profit range is **85–95%** and total return **1.85x–1.95x** in source/schema. Active ZIP requires profit factor **0.89–0.95** and total return **1.89x–1.95x**. Winrate is correctly separate from payout factor, but the payout range is wrong.
+- Current Admin UI's single Winrate tab combines Global and Per User. Its Audit tab reads generic /api/admin/audit, not /api/admin/koin/audit; the required third Winrate Audit Log screen is not wired. UI does not expose the existing backend pause, effective-time, expiry, disable, reason, or mode controls. It has a 50.00% display fallback; the active ZIP does not specify initial Global 50%.
+- Main README still says BATCH_QUOTA is retired and 1 Koin = Rp100; both conflict with the active 11 December ZIP. The active ZIP remains the sole authority.
+- Main migration 0029 seeds Global 50%; this value is absent from the active ZIP and production has no policy versions. Do not apply it without a matching approved specification.
+- Current source and DB enforce 100.00–100,000.00 Koin stake bounds; those bounds are absent from the active ZIP and remain **BELUM DIKETAHUI**.
+- The active Worker v89 source map still contains the pre-main engine contract; it does not contain the canonical BTC/USDT symbol string. Production D1 migration 0028 also retains the old .vxc symbol constraint. Main's migration 0030 is required for canonical symbols but does not fix BATCH_QUOTA or payout range.
+
