@@ -51,6 +51,19 @@ test('Per User slider waits until a Global policy is active', () => {
   assert.match(admin, /Winrate Per User tersedia setelah Winrate Global aktif/);
 });
 
+test('An unconfigured Global slider saves on the range change event without pointer-only handling', () => {
+  assert.doesNotMatch(APP_HTML, /pendingInitialWinrateSlider/);
+  const inputStart = APP_HTML.indexOf("document.addEventListener('input',e=>{\\n const slider=e.target.closest('[data-admin-winrate-slider]');");
+  const inputEnd = APP_HTML.indexOf("document.addEventListener('change',e=>{\\n const memberSelect=e.target.closest('[data-admin-winrate-user-select]');", inputStart);
+  assert.ok(inputStart >= 0 && inputEnd > inputStart, 'Winrate input and change handlers must be present');
+  const inputHandler = APP_HTML.slice(inputStart, inputEnd);
+  assert.doesNotMatch(inputHandler, /dataset\\.unconfigured/);
+  const changeEnd = APP_HTML.indexOf('async function pollUserNotifications()', inputEnd);
+  const changeHandler = APP_HTML.slice(inputEnd, changeEnd);
+  assert.match(changeHandler, /const slider=e\\.target\\.closest\\('\\[data-admin-winrate-slider\\]'\\)/);
+  assert.match(changeHandler, /if\\(form&&!state\\.formSubmitBusy\\)form\\.requestSubmit\\(\\)/);
+});
+
 test('Winrate sliders do not expose Admin payout or multiplier configuration', () => {
   assert.match(admin, /PENGALI OTOMATIS SISTEM/);
   assert.match(admin, /1,85x–1,95x/);
