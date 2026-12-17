@@ -3763,3 +3763,10 @@ PR #109 head `ed6dba6ad938963248caf1b62c41462e32496084`, Actions run #1639 SUCCE
 ### Run 282 — PR #108 profile A/B extension completed (2026-12-18)
 
 PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646 **SUCCESS**. Full current-main migrations applied to isolated local D1; `npm run check` PASS; `npm test` PASS, **366/366**, 0 failures. Production Worker deploy job SKIPPED. New tests verify Member A and Member B cannot redirect `PATCH /api/profile` to the other account by supplying a foreign `user_id`; both the users UPDATE and audit entity remain bound to the authenticated session. PR remains draft/open and unmerged.
+
+
+## Run 283 — restore verifier and current-main CI (2026-12-18)
+- PR #108 merged as `69e2904ed47f6e099a99347b8107933b841f1de2`; exact-head CI #1646 passed 366/366, full local migration history and `npm run check` passed, production deploy skipped.
+- Restore verifier PR #111 head `7cc5815a1027bd12dc5cb4a499742e886a795e4a`: local Node 22.16.0 syntax check PASS and isolated tests 6/6 PASS; Actions #1658 IN_PROGRESS at capture. Main merge CI #1656 IN_PROGRESS at capture.
+- Restore verifier now treats an absent Global policy as NOT_CONFIGURED and rejects the unspecified migration-0029 50% seed. Production restore workflow was not dispatched; no snapshot was exported or restored in this run.
+- No production Worker deployment, D1 migration/write, or restore/rollback operation occurred.
