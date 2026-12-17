@@ -3492,3 +3492,14 @@ Evidence: `evidence/run252-public-route-asset-restore-acceptance-20261217-0227wi
 - Current main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797` has GitHub Actions `Biner CI` run #1293 / `49474712778` SUCCESS, created 2026-12-15T05:53:53Z and completed 05:54:53Z.
 - Current main `.github/workflows/deploy.yml` blob `4af2cffa9b871c318053cdead1212dc9744e75b5` has `deploy-production` gated on `workflow_dispatch` and explicit `release_authorized=YES`, `approve_d1_migrations=YES`, `approve_worker_deploy=YES`. It also requires the exact Gate 0 audit HEAD, backup/restore evidence, Worker rollback evidence and approved change reference. Push/PR events do not satisfy the production deploy job condition.
 - No workflow dispatch was run. Backup/restore and Worker rollback acceptance remain NOT VERIFIED. The CI pass closes current-main build validation only; it does not close Gate 0 or production release acceptance.
+
+## Run 266 — CI, deployment and recovery recheck (2026-12-17T09:27:59+07:00)
+
+- Main head remains f7a23ff8dc5549f6980c213ff5fb69225a1ca797; latest main CI run #1293 is SUCCESS.
+- PR #102 exact head 7390f5c539a491c852227a475b2b623372671511 has CI Validate SUCCESS; production deploy is SKIPPED. No review is recorded, and the PR remains OPEN.
+- package.json exposes npm run check and npm test. Local execution was not performed in this container because a local repository checkout is not present; current CI results are the test evidence for this run.
+- Current deploy.yml production path is explicit workflow_dispatch and requires release authorization, D1 migration approval, Worker deploy approval, audit-branch commit reference, backup/restore evidence and rollback evidence. No dispatch/deployment was started.
+- Production backup/restore was not exercised in this run. Existing audit evidence for export + local D1 restore remains the last verified path; production restore capability and full rollback drill remain **BELUM DIKETAHUI**.
+- The public-site web open attempt could not retrieve biner.my.id; this is not an HTTP status. Run 265 remains the last successful 40/42 public URL baseline and screenshot baseline.
+- No production Worker deployment, D1 migration/write, user provisioning, balance/ledger/round/settlement mutation, or public/auth change occurred.
+
