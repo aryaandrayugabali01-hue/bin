@@ -2962,3 +2962,11 @@ The isolated session-scope fix is now verified on feature branch PR #106. Exact-
 - PR #106 fixes Owner-cookie routing for Koin Admin APIs and passes exact-head CI 358/358, but remains open/unmerged and has zero formal review submissions. A fresh Codex security review was requested for current head f58488b; pending.
 - Production Owner readiness remains NO-GO.
 - Evidence: [Run 279](evidence/run279-owner-koin-auth-policy-contract-20261217-2225wib.md).
+
+## Run 279 addendum — deployed Worker source is directly verified (2026-12-17T22:28:56+07:00)
+
+- Cloudflare read-only content retrieval of active v89 confirms `currentUser()` has no `owner_guard` predicate and no exactly-one-Owner check; `owner_guard` appears only in bootstrap code.
+- Deployed dispatcher requires `biner_owner_session` for `/api/owner/bootstrap`; the handler cannot be reached by the Member session for first initialization. Bootstrap mutations are separate D1 calls, not one atomic batch.
+- `BINER_BOOTSTRAP_KEY` is referenced in code but absent from active bindings. Owner and guard rows remain zero.
+- Deployed bundle contains no `Sec-Fetch-Site` / `CROSS_ORIGIN_FORBIDDEN` mutation guard. Current main now contains a mutation Origin/Fetch-Metadata guard at `src/index.js:581–588`; current-main source/runtime tests cover cross-origin and sibling-origin rejection, but v89 does not include that code.
+- This resolves the earlier uncertainty: production Owner bootstrap, Owner-session isolation, and CSRF guard remain NO-GO until a reviewed release of current-main fixes is deployed under change control.
