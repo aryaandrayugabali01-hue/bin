@@ -19,7 +19,7 @@ test('snapshot restore and current migration history run local-only after produc
   assert.match(workflow, /Remove production snapshot files from ephemeral runner/);
 });
 
-test('restored snapshot verifies integrity, foreign keys, migration 0030, Global policy and canonical symbols', () => {
+test('restored snapshot verifies integrity, foreign keys, migration 0030, optional Global policy and v1.1 contract', () => {
   assert.match(verifier, /PRAGMA integrity_check/);
   assert.match(verifier, /PRAGMA foreign_key_check/);
   assert.match(verifier, /0030_koin_canonical_market_reference_symbols\.sql/);
