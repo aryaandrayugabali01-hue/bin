@@ -5539,3 +5539,10 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 
 - Cloudflare Browser Rendering returned HTTP 200 for `/`, `/privacy`, `/terms`, `/admin/login`, and `/owner/login` at 390×844 mobile/touch. HTML SHA-256 and byte lengths are in [PUBLIC_BASELINE.md](PUBLIC_BASELINE.md).
 - The first privacy request hit API 429; the cooldown retry succeeded HTTP 200. Alias routes remain last verified at Run 282. Saved screenshot evidence is Run 282/285; this run captured HTML hashes only. Desktop pixel-diff remains incomplete.
+
+
+### Run 287 final ten-route smoke — 2026-12-18T06:41:33+07:00
+
+- All ten routes returned HTTP 200 at 390×844: `/`, `/index.html`, `/privacy`, `/privacy-policy`, `/terms`, `/terms-of-service`, `/admin/login`, `/admin`, `/owner/login`, `/owner`.
+- Alias response HTML hashes match canonical routes. Hashes and saved screenshot provenance are in [PUBLIC_BASELINE.md](PUBLIC_BASELINE.md).
+- Existing Run 282/285 screenshots remain saved; no new screenshot files were created. Full desktop route capture and numeric pixel-diff remain incomplete.
