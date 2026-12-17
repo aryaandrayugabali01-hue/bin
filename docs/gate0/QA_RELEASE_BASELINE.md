@@ -3627,3 +3627,11 @@ PR #60 audit head e320814f1923da69b579c71fc90a67ca3abd7d2a: workflow #1507 / 499
 ### Run 276 post-fix CI result
 
 PR #106 head f58488b1a4a72fd44190e2e11cef0e393114cf99, workflow run 50054849405: SUCCESS. Full local migration history PASS; npm run check PASS; npm test 358 passed, 0 failed, 0 skipped, 0 TODO. The Owner Koin overview assertion passed and the Member-session denial assertion passed. Deploy job 154311719117 SKIPPED. PR #106 remains OPEN/unmerged; production Worker/D1 unchanged.
+
+## Run 278 — exact-head CI and release boundary
+
+- Main HEAD workflow [#50046923240](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/50046923240): validate job SUCCESS; `npm run check` PASS; `npm test` 358/358; local D1 migrations applied; Worker deploy job SKIPPED.
+- PR #106 exact-head workflow [#50054849405](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/50054849405): validate job SUCCESS; `npm run check` PASS; `npm test` 358/358; local D1 migrations applied; Worker deploy job SKIPPED.
+- PR #106 review submissions=0 and inline review threads=0. CI success is isolated QA evidence, not approval to deploy or proof of production Owner readiness.
+- Direct web retrieval for root, `/privacy`, and `/terms` failed; no new status or screenshot is claimed. Existing Run 271 public baseline evidence remains the latest completed baseline.
+- No production deployment, migration, D1 write, or user/balance/ledger/round mutation. [Run 278 evidence](evidence/run278-owner-bootstrap-policy-conformance-20261217-2123wib.md)
