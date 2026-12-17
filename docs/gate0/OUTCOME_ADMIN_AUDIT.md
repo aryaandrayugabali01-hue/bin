@@ -1,3 +1,11 @@
+## Run 282 — active Worker v89 outcome contract
+
+Read-only inspection of the active Worker bundle shows no `BATCH_QUOTA` token, `MIN_WIN_PROFIT_PERCENT = 85`, and `MIN_TOTAL_MULTIPLIER_BP = 18500` with maximum 19500. Member Arena/preview text likewise states 1.85x–1.95x. The deployed policy/round triggers also reject BATCH_QUOTA. This differs from the active ZIP's BATCH_QUOTA support and 0.89–0.95 profit factor (1.89x–1.95x total).
+
+The bundle's Koin Arena confirmation button is disabled and states that ledger, reservation and outcome engine are awaiting readiness; this is preview scaffolding, not a working round lifecycle. No outcome or settlement implementation acceptance is proven.
+
+---
+
 ## Run 282 — current source and production trigger conformance
 
 - Main `src/koin-engine.js` resolves policy with hardcoded `distributionMode: 'PROBABILITY'` and payout constants 85–95% (source around lines 117–139 and 174–198).
