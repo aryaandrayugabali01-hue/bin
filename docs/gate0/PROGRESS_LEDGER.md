@@ -5533,3 +5533,9 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Current Member Home/Arena source (`src/ui.js:5034-5090`) renders the four required symbols as static placeholders; no Member provider fetch, freshness, refresh or stale/disconnected/error states exist.
 - Separate public `GET /api/market` provider chain is Kraken → Binance → CoinGecko, 5s cache / 60s max stale, but it is not consumed by the Member UI. Its symbol set is PAXG/BTC/ETH/BNB/SOL/XRP; GOLD is PAXG proxy and EUR/USD is absent.
 - Koin outcome remains policy/snapshot driven, not price driven. Market Reference remains visual-only, but the Member feed is disconnected. See [evidence](evidence/run287-member-market-reference-source-audit-20261218-0638wib.md).
+
+
+### Run 287 final primary public routes — 2026-12-18T06:39:40+07:00
+
+- Cloudflare Browser Rendering returned HTTP 200 for `/`, `/privacy`, `/terms`, `/admin/login`, and `/owner/login` at 390×844 mobile/touch. HTML SHA-256 and byte lengths are in [PUBLIC_BASELINE.md](PUBLIC_BASELINE.md).
+- The first privacy request hit API 429; the cooldown retry succeeded HTTP 200. Alias routes remain last verified at Run 282. Saved screenshot evidence is Run 282/285; this run captured HTML hashes only. Desktop pixel-diff remains incomplete.
