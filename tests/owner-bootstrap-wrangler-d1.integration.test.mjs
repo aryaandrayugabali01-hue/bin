@@ -342,6 +342,28 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     });
     assert.equal(ownerRoute.status, 200, 'new Owner cookie must pass guard-bound Owner authorization');
 
+    const memberKoinAccount = await api(base, '/api/koin/account', {
+      cookieName:'biner_session', token:memberTokenB
+    });
+    assert.equal(memberKoinAccount.status, 200, 'Member session must reach the Member Koin read API');
+    assert.equal((await memberKoinAccount.json()).ok, true);
+
+    const ownerKoinOverview = await api(base, '/api/admin/koin/overview', {
+      cookieName:'biner_owner_session', token:firstOwnerToken
+    });
+    assert.equal(ownerKoinOverview.status, 200, 'guard-bound Owner session must reach Admin Koin control API');
+    assert.equal((await ownerKoinOverview.json()).ok, true);
+
+    const memberKoinAdminDenied = await api(base, '/api/admin/koin/overview', {
+      cookieName:'biner_session', token:memberTokenB
+    });
+    assert.equal(memberKoinAdminDenied.status, 401, 'Member session must not access Admin Koin control API');
+
+    const memberTokenInAdminCookie = await api(base, '/api/admin/koin/overview', {
+      cookieName:'biner_admin_session', token:memberTokenB
+    });
+    assert.equal(memberTokenInAdminCookie.status, 403, 'copying a Member token into the Admin cookie namespace must still fail role enforcement');
+
     const revokedMemberSession = await api(base, '/api/auth/me', {
       cookieName:'biner_session', token:memberTokenA
     });

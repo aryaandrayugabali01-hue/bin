@@ -103,6 +103,14 @@ async function requireUser(request, env, cookieName = 'biner_session') {
   if (!user) throw Object.assign(new Error('Sesi berakhir. Silakan login kembali.'), { status: 401, code: 'UNAUTHENTICATED' });
   return user;
 }
+
+async function requireKoinAdminUser(request, env) {
+  const adminUser = await currentUser(request, env, 'biner_admin_session');
+  if (adminUser) return adminUser;
+  const ownerUser = await currentUser(request, env, 'biner_owner_session');
+  if (ownerUser?.role === 'owner') return ownerUser;
+  throw Object.assign(new Error('Sesi berakhir. Silakan login kembali.'), { status: 401, code: 'UNAUTHENTICATED' });
+}
 function requireRole(user, roles = ['admin', 'owner']) {
   if (!roles.includes(user.role)) throw Object.assign(new Error('Akses tidak diizinkan.'), { status: 403, code: 'FORBIDDEN' });
 }
@@ -742,11 +750,14 @@ if (path === '/api/auth/logout' && method === 'POST') {
 
   const isOwnerBootstrap = path === '/api/owner/bootstrap' && method === 'POST';
   const ownerBootstrapUsesOwnerSession = isOwnerBootstrap && Boolean(parseCookie(request, 'biner_owner_session'));
+  const isKoinAdminApi = path.startsWith('/api/admin/koin/');
   const sessionName = path.startsWith('/api/admin/') ? 'biner_admin_session'
     : path.startsWith('/api/owner/') && (!isOwnerBootstrap || ownerBootstrapUsesOwnerSession)
       ? 'biner_owner_session'
       : 'biner_session';
-  const user = await requireUser(request, env, sessionName);
+  const user = isKoinAdminApi
+    ? await requireKoinAdminUser(request, env)
+    : await requireUser(request, env, sessionName);
   const koinResponse = await handleKoinRequest(request, env, user);
   if (koinResponse) return koinResponse;
 
