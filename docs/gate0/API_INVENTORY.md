@@ -2830,3 +2830,8 @@ PR #106 candidate now passes exact-head CI run 50054849405 (358/358, no skipped/
 - Admin PER_USER policy/provisioning target IDs are accepted only in Admin handlers.
 - Tests: round detail A/B tamper rejection and notification cross-user 404 pass; role-specific cookie isolation tests pass. A/B tests for account/balance, round list, ledger, stats and profile remain unverified.
 - Production v89 has these ownership predicates but still lacks the Owner-session fallback and current-main Owner/Origin guard fixes.
+
+
+## Run 280 — live deployed Owner and Koin Admin API auth
+
+Cloudflare source-map inspection of active Worker v89 confirms /api/owner/* selects biner_owner_session, including /api/owner/bootstrap; the bootstrap handler then requires BINER_BOOTSTRAP_KEY. This makes first-time bootstrap unreachable without an existing Owner session. The deployed /api/admin/koin/* path has no Owner-session fallback and requires the Admin session. Worker binding metadata lacks OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY. Current main contains the Member-session bootstrap exception and Origin/Fetch-Metadata guard, but those changes are not deployed. PR #106 adds requireKoinAdminUser for /api/admin/koin/* (Admin first, then Owner role only) and tests Owner allowed / Member denied; exact-head CI #1547 passed, but the PR remains open and has no formal security review. Evidence: evidence/run280-live-worker-source-d1-policy-isolation-20261217-2325wib.md.
