@@ -206,3 +206,8 @@ A fresh `/terms` desktop screenshot was not produced: Browser Rendering screensh
 
 - [Run 240 spec-drift trace](run240-spec-drift-trace-20261216-1529wib.md) — reopens and verifies the exact 11 December ZIP; traces later 15 December changes to PRs/commits; refreshes Worker/D1 identity and production SELECT-only schema/count evidence.
 - [Active ZIP acceptance matrix](../ACCEPTANCE_MATRIX_ACTIVE_ZIP.md) — 26-artboard checklist, product/round/policy/ledger/security/QA invariants, and unresolved numeric contract values.
+
+
+## Run 269 — Koin migration 0028 → 0030 compatibility
+
+- [Run 269 migration compatibility evidence](run269-local-migration-0028-to-0030-compatibility-20261217-1227wib.md) — local 0028→0030 SQLite QA reproduction, full 30-migration isolated Wrangler D1 CI #1510, production D1 SELECT-only schema/migration snapshot, BATCH_QUOTA/payout/stake-bound mismatches, and no-production-change boundary.
