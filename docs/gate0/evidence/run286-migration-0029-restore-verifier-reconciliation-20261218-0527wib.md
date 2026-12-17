@@ -85,3 +85,11 @@ No public/auth page, production Worker, D1 schema/data, secrets, Owner/Admin acc
 - The Admin Winrate screen was corrected: no configured Global policy now displays “Belum dikonfigurasi”; no 50.00% default claim remains; first Global policy is created only after explicit Admin slider interaction; Per User slider is disabled until Global is active.
 - Candidate PR changes 7 files (migration rename/no-op, Admin-only UI section/event handling, and four regression/integration test updates). The `src/ui.js` diff is confined to `adminView` and Admin slider event handling; public/auth route code is untouched.
 - CI runs #1684/#1685 were cancelled as the branch advanced. Latest exact-head CI [#1686](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/50174225822) is in progress; no pass is claimed yet.
+
+
+## Restore workflow execution correction — 2026-12-18T05:36:40.864+07:00
+A review of the actual historical GitHub Actions logs clarifies the restore boundary:
+- Restore workflow dispatch runs #1 (14 Dec 2026), #3 and #4 (15 Dec 2026) failed before export/restore because the workflow's effective `CLOUDFLARE_API_TOKEN` environment variable was empty; the failing command was `test -n "$CLOUDFLARE_API_TOKEN"`. The workflow's `CF_API_TOKEN` / `CLOUDFLARE_TOKEN` fallback did not produce an effective token in those runs.
+- Therefore those attempts did **not** export production D1, apply migration 0029 to a restored snapshot, or execute the restore verifier. The source-level migration/verifier contradiction is proven by code and unit-test assertions, but not by a completed end-to-end production-snapshot restore.
+- The workflow remains blocked until an authorized GitHub Actions secret supplies the effective token. No secret values were read or changed.
+- Run 286 did not dispatch the manual workflow. Its latest PR #113 CI #1686 runs isolated local migrations/tests only and does not need production credentials.
