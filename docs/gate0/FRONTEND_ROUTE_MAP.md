@@ -1,3 +1,14 @@
+## Run 277C — deployed Member Top Up route/state conformance
+
+- Active Worker UI bundle exposes the Log Ronde Top Up tab as an enabled control (data-koin-log-tab="topup"), with a click handler that changes the tab state.
+- The Top Up empty state exposes an enabled Pratinjau Detail Top Up action (data-koin-log-detail="topup"), which navigates to secondary page koin-topup-detail rendered by memberKoinTopUpDetailView().
+- The detail page displays transaction fields and "Transaksi Top Up belum diaktifkan." It does not invoke a payment API in this view, but it is not the required inert disabled Segera Hadir placeholder. The deployed bundle contains no Segera Hadir string.
+- Legacy Deposit IDR / Transfer UI and an Admin QRIS form also remain in the bundle, although their corresponding legacy financial API routes are source-gated to HTTP 410.
+- This is a proven frontend acceptance mismatch, not an unverified route assumption. No UI/source change was made during Gate 0.
+- Evidence: evidence/run277-live-revalidation-20261217-2025wib.md.
+
+---
+
 ## Current execution refresh — 2026-12-11
 
 - Current source `src/ui.js` blob `69928e8c3a5f3bd2d...` (main); Koin Member view functions are at lines 4672–4793. They are client-side page states, not separate server routes.
