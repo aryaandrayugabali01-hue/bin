@@ -103,3 +103,11 @@ Direct source facts from the deployed bundle:
 - Deployed Member quote UI still contains `XAUUSD.vxc`, `BTCUSD.vxc`, `EURUSD.vxc`, `XAGUSD.vxc`, and `ETHUSD.vxc`.
 
 This direct deployed-bundle inspection supersedes any inference based only on deployment dates: production v89 itself lacks the current-main Owner guard, first-bootstrap flow, Origin/Fetch-Metadata mutation guard, Koin Owner fallback, canonical market symbols, BATCH_QUOTA, and 89–95% payout contract. No source was uploaded and no deployment was performed.
+
+## Addendum — exact-head review and main Owner regression evidence (2026-12-17T22:30:02+07:00)
+
+- PR #106 Codex code-review summary now shows **completed with no findings** for exact head `f58488b1a4a72fd44190e2e11cef0e393114cf99`; `has_any_findings=false`, `has_unresolved_findings=false`. This is a code review, not a formal GitHub review. Formal review submissions remain 0; the separate `security_review` field remains null.
+- PR #106 remains OPEN and unmerged. The Owner Koin session fallback is not in production.
+- Main CI run 50046923240 log confirms `npm run check && npm test`, full local D1 migration history, and Owner regression tests: audit in atomic batch; Owner session requires exact `owner_guard`; first bootstrap selects Member session when no Owner cookie; guard/role/session/audit are batched; singleton drift is rejected; real Wrangler + isolated local D1 bootstrap/recovery passes. Total 358/358, 0 failures.
+- Exact-head PR CI run 50054849405 also passes 358/358 and its deployment job is SKIPPED.
+- Gate 0 remains NO-GO because the active Worker v89 source is materially behind main and production binding/Owner readiness remains unresolved.
