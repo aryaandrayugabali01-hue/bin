@@ -3648,3 +3648,10 @@ The decoded main and PR #106 validate-job logs both show the following Owner boo
 - CI proves the branch's current source/tests, not conformance to the active ZIP's BATCH_QUOTA and 89–95% payout requirements.
 - No production deployment or D1 mutation.
 - Evidence: [Run 279](evidence/run279-owner-koin-auth-policy-contract-20261217-2225wib.md).
+
+## Run 279 addendum — deployed bundle versus mainline (2026-12-17T22:28:56+07:00)
+
+- Active Worker v89 source was retrieved read-only from Cloudflare; script etag `5b0ad7fa6590e08417c2931038368440f0538f78268ab7cb541d012e50722ca6`.
+- Bundle lacks current-main Owner guard/atomic bootstrap, Koin Owner-session fallback, and Origin/Fetch-Metadata mutation guard. Bundle also remains PROBABILITY-only, 85–95% payout, and legacy .vxc symbols.
+- Current-main CI and PR #106 CI passing do not establish production conformance because the deploy job was skipped and the active bundle differs.
+- No Worker upload, deployment, D1 migration, or production mutation.
