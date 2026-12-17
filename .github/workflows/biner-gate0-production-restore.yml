@@ -2,6 +2,11 @@ name: BINER Gate 0 Production Snapshot Restore
 # Production D1 is exported read-only. Restore and migrations run only on isolated local D1.
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - audit/gate0-v11
+    paths:
+      - docs/gate0/evidence/run272-trigger.txt
 
 permissions:
   contents: read
