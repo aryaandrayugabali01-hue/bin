@@ -85,8 +85,6 @@ function publicRound(row) {
       globalVersion: row.global_policy_version,
       userVersion: row.user_policy_version,
       distributionMode: row.distribution_mode,
-      batchId: row.batch_id,
-      batchPosition: row.batch_position,
       effectiveAt: row.policy_effective_at,
       resolvedAt: row.policy_resolved_at,
       snapshot
@@ -135,7 +133,6 @@ async function resolvePolicy(env, userId, now = isoNow()) {
       userPolicyVersion: useUser ? Number(userPolicy.version) : null,
       // Outcome distribution is always per-round probability; Admin configures only Winrate.
       distributionMode: 'PROBABILITY',
-      batchSize: null,
       effectiveAt: selected.effective_at,
       globalEffectiveAt: global.effective_at,
       globalExpiresAt: global.expires_at || null,
@@ -351,12 +348,10 @@ async function insertPolicy(env, user, request, body, scope) {
     : (existingRequest?.expires_at || null);
   if (expiresAt && expiresAt <= effectiveAt) return errorReply('Waktu akhir harus setelah waktu efektif.',400,'INVALID_POLICY_SCHEDULE');
   const mode = scope === 'GLOBAL' ? 'PROBABILITY' : null;
-  const batchSize = null;
   if (existingRequest) {
     const samePayload = existingRequest.scope === scope && existingRequest.target_user_id === target
       && Number(existingRequest.target_winrate_bp) === targetBp
       && existingRequest.distribution_mode === mode
-      && existingRequest.batch_size == null
       && Number(existingRequest.is_enabled) === enabled
       && existingRequest.effective_at === effectiveAt && existingRequest.expires_at === expiresAt
       && existingRequest.reason === reason;
@@ -381,9 +376,9 @@ async function insertPolicy(env, user, request, body, scope) {
   } : null;
   const eventType = enabled ? (latest ? 'POLICY_CREATED' : 'POLICY_ENABLED') : 'POLICY_DISABLED';
   const insert = env.DB.prepare(`INSERT INTO koin_policy_versions(
-    id,scope,target_user_id,version,target_winrate_bp,distribution_mode,batch_size,is_enabled,
+    id,scope,target_user_id,version,target_winrate_bp,distribution_mode,is_enabled,
     effective_at,expires_at,reason,actor_user_id,actor_role,request_id,created_at
-  ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(id,scope,target,version,targetBp,mode,batchSize,enabled,
+  ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(id,scope,target,version,targetBp,mode,enabled,
     effectiveAt,expiresAt,reason,user.id,user.role,requestId,now);
   const audit = env.DB.prepare(`INSERT INTO koin_policy_audit(
     id,event_type,actor_user_id,actor_role,scope,target_user_id,version_before,version_after,
@@ -506,10 +501,6 @@ async function adminHandler(request, env, user, path, method, url) {
     if (!Number.isInteger(limit)||limit<1||limit>300) return errorReply('limit harus 1–300.',400,'INVALID_LIMIT');
     const rows = await env.DB.prepare('SELECT * FROM koin_policy_audit ORDER BY created_at DESC LIMIT ?').bind(limit).all();
     return reply({ok:true,events:rows.results||[]});
-  }
-  if (path === '/api/admin/koin/batches' && method === 'GET') {
-    const rows = await env.DB.prepare('SELECT * FROM koin_policy_batches ORDER BY created_at DESC LIMIT 200').all();
-    return reply({ok:true,batches:rows.results||[]});
   }
   return null;
 }
