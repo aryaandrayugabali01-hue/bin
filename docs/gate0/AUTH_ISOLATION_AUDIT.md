@@ -3058,3 +3058,12 @@ PR #108 latest head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, CI #1646 SUCCESS
 - Deployed Worker binding inventory exposes names ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and D1 DB. `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent; no values were read.
 - PR #108 merged to main. Exact-head CI #1646 passed 366/366 and adds A/B ownership coverage for Koin account/statistics, round list, ledger, and profile PATCH; it also covers Global pause/resume and Per User disable fallback.
 - Production still has zero Owner users and zero owner_guard rows. Owner bootstrap and production identity remain unverified/not configured; Gate 0 remains NO-GO.
+
+
+
+## Run 283 — Owner bootstrap/login source proof (2026-12-18)
+- Current main `src/index.js:372–415` implements `ensureOwnerControlUser`: it creates or adopts exactly one active Owner and inserts the singleton `owner_guard` binding through a D1 batch; conflicting Owner/guard states return 409.
+- `src/index.js:435–443` requires both `OWNER_USERNAME` and `OWNER_PASSWORD` for Owner login; otherwise it returns `CONTROL_LOGIN_NOT_CONFIGURED` (503).
+- `src/index.js:817–840` permits first-Owner bootstrap only when Owner login credentials are not configured and a valid 256-bit `BINER_BOOTSTRAP_KEY` is present; missing/invalid key returns 503. Bootstrap then batches guard, role, Owner session, audit, and Member-session revocation.
+- Existing `tests/owner-bootstrap-wrangler-d1.integration.test.mjs:214–476, 535–622` covers atomic rollback on audit failure, first bootstrap, recovery, second-attempt rejection, and Owner login/guard binding. `tests/gate0-owner-guard-source.test.mjs` checks session guard and atomic batch structure.
+- Deployed Worker settings lack all three required Owner binding names; production has 0 Owner users and 0 owner_guard rows. This is an environment/provisioning blocker, not a proven source defect. No secrets or Owner user were created during Gate 0.
