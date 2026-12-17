@@ -1,3 +1,12 @@
+## Run 282 — live production D1 schema and row-count refresh
+
+- Applied migrations: 28, latest `0028_winrate_multiplier_contract.sql` (2026-12-15 04:30:11). Current D1 has 24 application tables plus internal `_cf_KV`; Koin tables are present.
+- Read-only counts: Owner 0; `owner_guard` 0; `koin_accounts` 0; `koin_ledger` 0; `koin_rounds` 0; `koin_policy_versions` 0; `koin_policy_batches` 0; `koin_policy_audit` 0; `koin_admin_operations` 0; legacy `wallets` 18.
+- Trigger inspection confirms `koin_policy_config_only_winrate` and `koin_round_probability_only` reject BATCH_QUOTA. Settlement constraints remain 85–95% profit / 1.85x–1.95x. Production symbol CHECK still uses legacy `.vxc` values; migration 0030 is not applied.
+- All statements were SELECT/catalog reads: `rows_written=0`; `changed_db=false`. No schema/data changes.
+
+---
+
 ## Run 277 — fresh production D1 catalog and Koin row counts
 
 - Read-only D1 Studio catalog returns 24 application tables including `d1_migrations`; Cloudflare list metadata reports `num_tables=0` while database detail reports 24. SQL catalog confirms the schema, so the API metadata disagreement is recorded as a provider inconsistency.
