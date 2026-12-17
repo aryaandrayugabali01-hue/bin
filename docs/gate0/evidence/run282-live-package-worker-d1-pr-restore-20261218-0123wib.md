@@ -104,3 +104,16 @@ The active Worker content endpoint was inspected read-only (no script upload/upd
 - PR #109 CI #50128481773 passed 363/363, local migrations PASS, deploy SKIPPED. Latest QA branch head `154f212354765bfc1602a47c3a6f6d077a9cc0b6` has a rerun pending.
 - Existing main integration test still executes migration 0029 and asserts 50% Global seed plus rejection of BATCH_QUOTA; on the QA branch those assertions are now explicitly labelled as legacy Gate0 blockers, not active v1.1 acceptance.
 - No production writes, migrations, restore or deployment occurred.
+
+## Run 282 progress ledger — final checkpoint
+
+| Task | Branch / files | Latest reference | Validation |
+|---|---|---|---|
+| Rebase A/B isolation tests | `qa/gate0-koin-isolation-current-main-20261218`; `tests/gate0-koin-account-isolation.test.mjs`, `tests/koin-engine-d1.integration.test.mjs` | PR #108, head `69e224c6744f8ea28a8cd270885236aa562bad9f` | CI #50126207261 PASS 364/364; deploy SKIPPED |
+| Retire stale PR | PR #107 | Closed as superseded by #108 | No merge/runtime changes |
+| Restore verifier contract proposal | `qa/gate0-restore-verifier-zip-conformance-20261218`; `scripts/verify-restored-production-d1.mjs`, `tests/gate0-restore-verifier-contract.test.mjs`, `tests/production-backup-restore-workflow.test.mjs`, `tests/koin-engine-d1.integration.test.mjs`, `.github/workflows/biner-gate0-production-restore.yml` | Latest head `154f212354765bfc1602a47c3a6f6d077a9cc0b6`; PR #109 | Prior head CI #50128481773 PASS 363/363, local migrations PASS, deploy SKIPPED; latest exact-head rerun pending |
+| Gate0 reports | `audit/gate0-v11`; GATE0_BASELINE, PUBLIC_BASELINE, API_INVENTORY, DATABASE_LEDGER_MAP, FRONTEND_ROUTE_MAP, OUTCOME_ADMIN_AUDIT, MARKET_REFERENCE_AUDIT, AUTH_ISOLATION_AUDIT, QA_RELEASE_BASELINE, GATE0_DECISION, evidence file | Latest known audit commit `9735d011a08a2d3d868f15b187e1c443204ffc0d` | Updated with Worker bundle, API, D1 triggers, ledger, Member wiring, market and CI findings |
+
+**Current decision:** Gate 0 remains NO-GO. The restore verifier PR is a synthetic/local QA guardrail proposal; no production snapshot export or restore was run. Existing main tests still encode 0029's 50% seed and rejection of BATCH_QUOTA as legacy behavior; the QA branch labels those assertions as Gate0 blockers rather than active v1.1 acceptance.
+
+**Next exact task:** poll PR #109 latest-head CI; if green, retain it as a draft QA proposal and continue the remaining Gate 0 evidence. Next independent checks: verified HTTP status/smoke for public routes and the active Worker's actual cron schedule; keep production read-only.
