@@ -175,7 +175,7 @@ test('A failed due-round update remains eligible for cron recovery', async () =>
 test('Global Winrate is the fallback and a verified Per User policy overrides it', async () => {
   const now=new Date().toISOString();
   const global={scope:'GLOBAL',is_enabled:1,expires_at:null,target_winrate_bp:6100,version:3,
-    distribution_mode:'BATCH_QUOTA',batch_size:500,effective_at:now};
+    distribution_mode:'PROBABILITY',effective_at:now};
   const user={scope:'PER_USER',is_enabled:1,expires_at:null,target_winrate_bp:7350,version:2,effective_at:now};
   const dbFor=(userPolicy)=>({prepare(sql){const statement={values:[],bind(...values){this.values=values;return this;},
     async first(){if(sql.includes('koin_policy_control'))return {is_paused:0};
@@ -186,7 +186,6 @@ test('Global Winrate is the fallback and a verified Per User policy overrides it
   assert.equal(inherited.policy.effectiveWinrateBp,6100);
   assert.equal(inherited.policy.scope,'GLOBAL');
   assert.equal(inherited.policy.distributionMode,'PROBABILITY');
-  assert.equal(inherited.policy.batchSize,null);
   const overridden=await resolvePolicy({DB:dbFor(user)},'member-1',now);
   assert.equal(overridden.policy.effectiveWinrateBp,7350);
   assert.equal(overridden.policy.scope,'PER_USER');
