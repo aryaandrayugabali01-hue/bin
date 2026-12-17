@@ -3682,3 +3682,8 @@ The existing manual workflow .github/workflows/biner-gate0-production-restore.ym
 ## Run 280C — PR #107 exact-head validation
 
 PR #107 head 6e6425090bb1c78b3ee76637361170670a3ebc7c: CI run 50102286347 (#1578) completed SUCCESS. Validation applied all migrations to isolated local D1, packed source, ran npm run check and npm test; test log reports 364 passed, 0 failed. Deploy existing BINER Worker job was SKIPPED. PR remains draft/open, unmerged. New A/B tests use synthetic D1 mocks and do not mutate production.
+
+
+## Run 280E — PR #107 integration validation
+
+Updated PR #107 head e12080db57332a2addb9b8aaf10b0e0dc916f777 passed CI run 50103136341 (#1583): 364 tests passed, 0 failed. The job applied full migration history to isolated local D1, ran source packing, npm run check and npm test. Deploy existing BINER Worker was SKIPPED. The change adds A/B SQLite D1 integration checks for Koin account/statistics, round-list and ledger reads with foreign user_id query tampering, plus six synthetic D1 mock tests. PR is draft/open, unmerged.
