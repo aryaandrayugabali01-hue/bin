@@ -42,3 +42,10 @@ PR #106 head `a3dc270084ce52fecb2f84b3c5e5637b558c3d2d` passed Actions #1592. Th
 ## Run 281 public route capture addendum (2026-12-18T00:34:15+07:00)
 
 Additional 390×844 captures stored on the audit branch: `/privacy` SHA-256 `4c4a3e735b52cf50b842329b04e4d1d7914c293fd9f4c7ff536cdbe9fff29523`; `/terms` SHA-256 `b1d616b87b154d156b66ae72134146eea13191cbb91f0cad9e811c48873f4193`; `/admin/login` SHA-256 `80043c3fedebb32fc01f35cac898647e84a5b8ca4dc55c923dae0dd384374ddc`; `/owner/login` SHA-256 `e93b66ae5d4f16d78507cb497358d0ad19484763668d31b27440d9f5bec61b8c`. Root mobile and desktop hashes are recorded above. All captures are viewport-stamped; HTTP status and pixel-diff remain BELUM DIKETAHUI/PARTIAL. No public/auth page code was changed.
+
+
+## Run 281 mainline merge follow-through (2026-12-18T00:34:15+07:00)
+
+PR #106 was merged to main as `f607eaa68c7bcf7e2b266293aecc54da3ea5e10f`. Main CI #1601 passed full local migrations, source packing, `npm run check`, and `npm test` (358/358, 0 failures); production deploy job SKIPPED. Active Cloudflare Worker remains version 89 at 100% traffic, so the fix is not deployed. No production Worker or D1 mutation occurred.
+
+Additional v89 public screenshots at 390×844 are stored in `evidence/public/`: privacy SHA-256 `4c4a3e735b52cf50b842329b04e4d1d7914c293fd9f4c7ff536cdbe9fff29523`; terms `b1d616b87b154d156b66ae72134146eea13191cbb91f0cad9e811c48873f4193`; Admin login `80043c3fedebb32fc01f35cac898647e84a5b8ca4dc55c923dae0dd384374ddc`; Owner login `e93b66ae5d4f16d78507cb497358d0ad19484763668d31b27440d9f5bec61b8c`. Root mobile/desktop captures are recorded in the Run 281 public baseline section. HTTP status and pixel-diff remain partial.
