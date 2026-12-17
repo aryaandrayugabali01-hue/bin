@@ -49,3 +49,8 @@ Additional 390×844 captures stored on the audit branch: `/privacy` SHA-256 `4c4
 PR #106 was merged to main as `f607eaa68c7bcf7e2b266293aecc54da3ea5e10f`. Main CI #1601 passed full local migrations, source packing, `npm run check`, and `npm test` (358/358, 0 failures); production deploy job SKIPPED. Active Cloudflare Worker remains version 89 at 100% traffic, so the fix is not deployed. No production Worker or D1 mutation occurred.
 
 Additional v89 public screenshots at 390×844 are stored in `evidence/public/`: privacy SHA-256 `4c4a3e735b52cf50b842329b04e4d1d7914c293fd9f4c7ff536cdbe9fff29523`; terms `b1d616b87b154d156b66ae72134146eea13191cbb91f0cad9e811c48873f4193`; Admin login `80043c3fedebb32fc01f35cac898647e84a5b8ca4dc55c923dae0dd384374ddc`; Owner login `e93b66ae5d4f16d78507cb497358d0ad19484763668d31b27440d9f5bec61b8c`. Root mobile/desktop captures are recorded in the Run 281 public baseline section. HTTP status and pixel-diff remain partial.
+
+
+### Run 281 — conflicting 15 December amendment closed (2026-12-18T00:34:15+07:00)
+
+PR #105 (`fix: remove retired batch quota schema from BINER v1.1`) was confirmed open/unmerged and explicitly contradicted the active 11 December ZIP: it removed BATCH_QUOTA, changed payout to 0.85–0.95, and seeded 50.00% Global Winrate. A comment records the authoritative package SHA and conflicts; PR #105 is now CLOSED, unmerged. Its migration 0031 and product amendment were not applied. PR #107 remains draft/open, test-only A/B policy coverage, exact-head CI #1587 364/364 PASS, and is not merged. Main CI #1601 on `f607eaa` completed SUCCESS with 358/358 and production deploy SKIPPED. Gate 0 remains NO-GO. Evidence: [Run 281](evidence/run281-live-package-worker-d1-owner-session-public-qa-20261218-0034wib.md).
