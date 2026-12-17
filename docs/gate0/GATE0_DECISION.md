@@ -6754,3 +6754,9 @@ Current main includes an Origin/Fetch-Metadata mutation guard and Owner guard/bo
 - Current public Home, Privacy, and Terms navigation probes returned HTTP 200. Complete same-viewport 390×844/DPR1/JPEG60 screenshots and raw-byte SHA-256 evidence are now persisted for all three routes.
 - Latest full route/asset smoke remains Run 271 (42 URLs, 40×200, expected sitemap 404 and retired invalid-MOU 410; 22/22 assets 200).
 - New pixel-diff attempt was rate-limited; no new visual parity result is claimed. Admin/Owner authenticated visual comparison remains open. Public baseline improves but remains PARTIAL, not GO.
+
+### Run 279 — Member ownership decision update (2026-12-17T22:39:23+07:00)
+
+- Koin Member API role gate and session-derived `user.id` scoping are confirmed in main and active Worker v89 source. Round detail and notification resource-ID tampering have explicit A/B tests (404); role-cookie cross-portal tests pass.
+- Koin account/balance, round list, ledger, aggregate statistics and profile routes have source-level owner filters, but explicit A/B regression coverage was not found. These remain PARTIAL.
+- Overall auth isolation remains NO-GO because deployed v89 still lacks the Owner guard/first-bootstrap correction, Koin Owner-session fallback, and Origin/Fetch-Metadata mutation guard.
