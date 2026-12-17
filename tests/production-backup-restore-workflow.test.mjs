@@ -14,9 +14,9 @@ const globalPolicyMigration = await readFile(new URL('../migrations/0029_global_
 
 test('migration 0029 does not invent an initial numeric Global Winrate', () => {
   assert.match(globalPolicyMigration, /preserve migration slot 0029/i);
-  assert.doesNotMatch(globalPolicyMigration, /\\bINSERT\\s+INTO\\s+koin_policy_versions\\b/i);
-  assert.doesNotMatch(globalPolicyMigration, /\\bINSERT\\s+INTO\\s+koin_policy_audit\\b/i);
-  assert.doesNotMatch(globalPolicyMigration, /\\b5000\\b|50(?:\\.00)?%/i);
+  assert.doesNotMatch(globalPolicyMigration, /\bINSERT\s+INTO\s+koin_policy_versions\b/i);
+  assert.doesNotMatch(globalPolicyMigration, /\bINSERT\s+INTO\s+koin_policy_audit\b/i);
+  assert.doesNotMatch(globalPolicyMigration, /\b5000\b|50(?:\.00)?%/i);
 });
 
 
