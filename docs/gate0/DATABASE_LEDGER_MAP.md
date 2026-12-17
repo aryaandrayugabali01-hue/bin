@@ -1889,3 +1889,11 @@ SELECT-only D1 aggregate against `biner-db`:
 D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`. Read-only query verified 28 applied migrations, latest `0028_winrate_multiplier_contract.sql`. The production schema contains 24 application tables plus Cloudflare/SQLite internal tables. Koin tables exist but are empty: `koin_accounts=0`, `koin_rounds=0`, `koin_policy_versions=0`, `koin_policy_batches=0`, `koin_ledger=0`. `owner_guard=0`; active Owner count=0. No user records were selected.
 
 `migrations/0030_koin_canonical_market_reference_symbols.sql` exists on main but is not applied to production D1. Production `koin_rounds` still uses the pre-0030 symbol contract. Production SELECT metadata: `rows_written=0`, `changed_db=false`. No DDL/DML/migration executed against production.
+
+## Run 278 — production D1 and trigger revalidation
+
+- D1 application catalog: 24 tables; applied migrations=28; latest `0028_winrate_multiplier_contract.sql`.
+- Aggregate SELECT counts: `owner_guard` 0, active Owner 0, Koin accounts 0, Koin ledger 0, Koin rounds 0, policy versions 0, policy batches 0, policy audit 0, Admin operations 0; legacy wallets 18.
+- Fresh `sqlite_master` query returned 19 Koin triggers. `koin_policy_config_only_winrate` and `koin_round_probability_only` enforce PROBABILITY-only behavior; `koin_round_validate_settlement` enforces 85–95% profit and 1.85x–1.95x total multiplier.
+- Reservation and settlement triggers exist, but empty Koin operational tables mean production atomicity/recovery/idempotency have not been exercised against real Koin records.
+- Both D1 queries were SELECT-only; `rows_written=0`. No schema/data change or migration. [Run 278 evidence](evidence/run278-owner-bootstrap-policy-conformance-20261217-2123wib.md)
