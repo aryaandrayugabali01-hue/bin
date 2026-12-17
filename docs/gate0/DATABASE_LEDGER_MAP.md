@@ -1920,3 +1920,8 @@ Evidence: evidence/run280-live-worker-source-d1-policy-isolation-20261217-2325wi
 ## Run 280E — A/B account, round and ledger read tests
 
 The QA-only PR #107 extends the in-memory SQLite D1 integration suite to read Member A/B account balances, aggregate round statistics, round lists and ledger entries while attempting to supply the other Member's user_id in query parameters. The assertions passed in CI #1583 (364/364). This verifies service-level ownership filters and ledger/round visibility in an isolated SQLite clone; production D1 was not used. Full Worker HTTP/session integration remains open.
+
+
+## Run 280F — actual production Koin trigger/schema constraints
+
+Production sqlite_master confirms the applied migration-28 schema. koin_policy_versions structurally lists BATCH_QUOTA in its CHECK, but trigger koin_policy_config_only_winrate rejects any Global mode other than PROBABILITY. koin_rounds also structurally lists BATCH_QUOTA, but trigger koin_round_probability_only rejects non-PROBABILITY, batch_id and batch_position, and validates payout snapshot multiplier bounds 18500–19500. The production koin_rounds symbol CHECK still contains only legacy .vxc symbols; payout bounds are 85–95. Migration 0030 is not applied. These are actual production D1 trigger/table definitions, read-only; rows_written=0.
