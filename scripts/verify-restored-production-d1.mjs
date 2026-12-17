@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 
 const snapshotPath = process.env.BINER_RESTORED_D1_SQL;
@@ -21,10 +21,20 @@ try {
     'koin_policy_versions','koin_policy_control','koin_policy_audit','koin_policy_batches','koin_rounds'
   ]) assert.ok(tables.has(table), 'restored D1 is missing required table: ' + table);
 
-  const migrations = db.prepare('SELECT id,name FROM d1_migrations ORDER BY id').all();
-  assert.ok(migrations.length >= 30, 'restored local database must include migrations through 0030');
-  assert.equal(migrations.at(-1)?.name, '0030_koin_canonical_market_reference_symbols.sql',
-    'current main migration 0030 must be applied to restored local clone');
+  const expectedMigrations = readdirSync(new URL('../migrations/', import.meta.url))
+    .filter(name => /^\d{4}_.+\.sql$/.test(name))
+    .sort();
+  const appliedMigrations = db.prepare('SELECT id,name FROM d1_migrations ORDER BY id').all();
+  assert.deepEqual(
+    appliedMigrations.map(row => row.name),
+    expectedMigrations,
+    'restored local D1 must contain the exact current-main migration history'
+  );
+  assert.deepEqual(
+    appliedMigrations.map(row => Number(row.id)),
+    expectedMigrations.map((_, index) => index + 1),
+    'restored local D1 migration IDs must be contiguous and canonical'
+  );
 
   const userCount = Number(db.prepare('SELECT COUNT(*) AS count FROM users').get().count);
   assert.ok(userCount > 0, 'production snapshot must preserve user records');
@@ -63,17 +73,17 @@ try {
   const policyTriggers = db.prepare(`SELECT name,sql FROM sqlite_master
     WHERE type='trigger' AND tbl_name IN ('koin_policy_versions','koin_rounds')`).all();
   const batchBlockingTriggers = policyTriggers.filter(({sql}) =>
-    /NEW\.distribution_mode\s*(?:IS\s+NOT|<>|!=)\s*'PROBABILITY'/i.test(sql));
+    /NEW\\.distribution_mode\\s*(?:IS\\s+NOT|<>|!=)\\s*'PROBABILITY'/i.test(sql));
   assert.equal(batchBlockingTriggers.length, 0, 'Koin policy/round triggers must not reject BATCH_QUOTA');
 
-  assert.match(roundSchema, /win_profit_percent[\s\S]*?BETWEEN 89 AND 95/i,
+  assert.match(roundSchema, /win_profit_percent[\\s\\S]*?BETWEEN 89 AND 95/i,
     'new win-profit range must be 89–95%');
-  assert.match(roundSchema, /total_multiplier_bp[\s\S]*?BETWEEN 18900 AND 19500/i,
+  assert.match(roundSchema, /total_multiplier_bp[\\s\\S]*?BETWEEN 18900 AND 19500/i,
     'new total multiplier range must be 1.89x–1.95x');
   const settlementTrigger = db.prepare("SELECT sql FROM sqlite_master WHERE type='trigger' AND name='koin_round_validate_settlement'").get()?.sql || '';
-  assert.match(settlementTrigger, /NEW\.win_profit_percent\s+NOT BETWEEN 89 AND 95/i,
+  assert.match(settlementTrigger, /NEW\\.win_profit_percent\\s+NOT BETWEEN 89 AND 95/i,
     'settlement trigger must enforce 89–95% profit');
-  assert.match(settlementTrigger, /NEW\.total_multiplier_bp\s+NOT BETWEEN 18900 AND 19500/i,
+  assert.match(settlementTrigger, /NEW\\.total_multiplier_bp\\s+NOT BETWEEN 18900 AND 19500/i,
     'settlement trigger must enforce 1.89x–1.95x total multiplier');
 
   const activeAdminCount = Number(db.prepare("SELECT COUNT(*) AS count FROM users WHERE role='admin' AND status='ACTIVE'").get().count);
