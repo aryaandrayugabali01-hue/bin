@@ -741,3 +741,12 @@ Production `koin_rounds` table CHECK currently accepts only legacy .vxc symbols;
 - Main migration 0030 adds those four canonical symbols to the `koin_rounds` CHECK while preserving historical .vxc values. Production D1 is only at migration 0028, whose symbol CHECK accepts only .vxc values. Local synthetic SQLite test using the exact production CHECK rejects `BTC/USDT` and accepts `XAUUSD.vxc`.
 - Therefore the current main handler and production schema are incompatible for new canonical-symbol rounds. Whether deployed Worker v89 includes a mapping is BELUM DIKETAHUI; Cloudflare version metadata has no Git commit SHA and v89 predates current main commit.
 - Provider/API, source timestamp, freshness/stale threshold, refresh, missing/stale/disconnected/rate-limit behavior and fallback remain BELUM DIKETAHUI. Market Reference remains visual only by product decision; no market price may determine outcome.
+
+## Run 266 — Koin feed and symbol contract recheck (2026-12-17T09:27:59+07:00)
+
+- Koin Home and Arena still render static "Feed visual belum tersedia" / chart placeholders. The Member Koin refresh path loads Koin policy, account, rounds and ledger; it does not request the legacy /api/market feed.
+- Koin Arena has no timeframe selector for 1m, 5m, 15m, 30m, 1H. Provider timestamp, freshness threshold, stale handling, disconnect, rate-limit and missing-feed states are not wired into Koin Member.
+- src/market-data.js remains a legacy market provider module and is not connected to Koin Member. Its existing asset mappings are not evidence of a Koin visual feed for all required pairs, especially EUR/USD. Koin outcome resolution does not read market prices; it uses server-side Winrate policy.
+- Production Worker v89 source map retains legacy broker-style .vxc symbols. Current main UI/engine use the canonical pairs BTC/USDT, ETH/USDT, XAU/USD, EUR/USD, but production D1 migration 0028 still rejects those values. Migration 0030 is not applied.
+- Market Reference remains **NO-GO** until the Koin-only visual feed, all four symbols, all five timeframes, timestamp/freshness and error states are implemented and tested. Outcome must remain independent of market price.
+
