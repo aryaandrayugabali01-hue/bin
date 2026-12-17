@@ -1190,3 +1190,14 @@ Critical mismatches with the active ZIP:
 - The active ZIP data/API contract marks exact hard nominal minimum/maximum as BELUM DIKETAHUI; UI presets 250/500/1,000/2,500 Koin are not a hard-bound declaration.
 - These TODOs remain unresolved and are not waived by passing CI. No round/outcome/ledger code or data was changed during this run.
 - Evidence: [Run 268](evidence/run268-owner-bootstrap-pr102-review-and-live-d1-20261217-1130wib.md).
+
+
+## Run 269 active Winrate/Outcome contract recheck — 2026-12-17T12:27:01+07:00 (Asia/Jakarta)
+
+- Active ZIP requires PROBABILITY or BATCH_QUOTA, isolated GLOBAL and PER_USER batch pools, randomized server-side batch order, and per-batch remainder/partial/rounding accounting (README.md:172–176; 04_SPESIFIKASI_ADMIN_WINRATE_FINAL.md:46–53).
+- Current API source forces PROBABILITY (src/koin-engine.js:137-138, 353-354) and rejects distributionMode/mode/batchSize as unsupported fields (lines 338-339). Existing tests assert BATCH_QUOTA is retired (tests/koin-engine.test.mjs:275-281), contradicting the active ZIP.
+- SQL migration 0028 rejects Global BATCH_QUOTA policy and BATCH_QUOTA round creation (migrations/0028_winrate_multiplier_contract.sql:24-31, 41-48). The table CHECK's BATCH_QUOTA value is therefore unreachable through the active trigger path.
+- Active ZIP payout factor range is 0.89–0.95 in 0.01 steps (README.md:119, 133, 151). Migrations 0028 and 0030 accept 85–95; focused local QA inserted and settled a synthetic 0.88 win successfully. This is a critical payout contract mismatch.
+- Migration 0030 hard-codes 100.00–100,000.00 Koin stake bounds; active contract says exact bounds BELUM DIKETAHUI. This must be reconciled before schema acceptance.
+- Production Koin policy versions and policy audit rows are zero; migration 0029 is not applied. Active Admin count is 1, Owner count 0. No production policy was seeded or modified.
+- No runtime code or production data was changed. Outcome/Admin acceptance remains NO-GO. See Run 269 evidence file.
