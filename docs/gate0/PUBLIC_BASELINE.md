@@ -2213,3 +2213,10 @@ Detailed fresh status record: `evidence/public/run285-browser-rendering-route-st
 - Last verified baseline remains Run 285: five primary routes returned HTTP 200 at 390×844; five alias/protected routes retain the Run 282 HTTP 200 evidence (10/10 last-known route status).
 - Full desktop route capture and numeric same-viewport pixel comparison remain incomplete. No public/auth source or page was changed.
 - Detailed evidence: [Run 287](evidence/run287-live-d1-worker-rollback-pr113-slider-public-recheck-20261218-0631wib.md).
+
+
+## Run 287 Browser Rendering root recheck — 2026-12-18T06:36:41+07:00
+
+- `https://biner.my.id/` rendered at viewport 390×844 (mobile/touch, deviceScaleFactor 1): origin HTTP 200; title `Biner | BINER`; HTML SHA-256 `14ee9665b46472cb470835f570d5863f74412841907fbe93518fccfc7f47c478`.
+- The next `/privacy` Browser Rendering request received Cloudflare API 429 rate limit. This is not an origin HTTP status. Remaining routes were not retried within this run.
+- Existing Run 285 screenshots remain the last saved screenshot set for the unchanged v89 deployment; this run captured HTML metadata only, not a new screenshot. Same-viewport pixel-diff remains incomplete.
