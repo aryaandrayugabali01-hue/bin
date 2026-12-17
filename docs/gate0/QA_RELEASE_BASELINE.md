@@ -3839,3 +3839,9 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - D1 Time Travel bookmark is present. No production restore was executed; Cloudflare documents Time Travel restore as an in-place overwrite that cancels in-flight queries.
 - Worker v88 exists, but matching DB binding alone does not prove source/schema rollback compatibility. No Worker rollback was attempted.
 - Production changes: none. Gate 0 remains NO-GO.
+
+
+### Run 286 candidate CI follow-up — 2026-12-18T05:35:18.071+07:00
+- PR #113 initial CI #1679 failed with two stale migration-0029 assumptions (missing old migration path and expected 50% migration seed). Candidate tests/UI were corrected; exact-head PR head is now `9c830e5bbfa95217648861bb2e6816b43ba6a2d3`.
+- Latest Biner CI #1686 is in progress. Do not mark npm run check, npm test, or local D1 integration accepted until this exact head completes successfully.
+- Source change is Admin-only in `src/ui.js`; no public/auth routes, deployment workflow, production Worker or D1 were changed.
