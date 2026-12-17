@@ -1,3 +1,16 @@
+## Run 277C — Member Top Up and legacy API source audit
+
+- Task ID: G0-RUN277C-MEMBER-TOPUP-INERT-AND-LEGACY-API-BOUNDARY.
+- Inspected the active Worker bundle for Member Log tab state, click handlers, secondary route renderer, legacy deposit/withdrawal/exchange UI and API retirement gate.
+- Confirmed Top Up tab is enabled; Pratinjau Detail Top Up navigates to koin-topup-detail; page is not the required disabled Segera Hadir placeholder. No payment API is called by this detail page.
+- Confirmed legacy financial API source gate returns 410 LEGACY_FEATURE_DISABLED; live HTTP status remains BELUM DIKETAHUI because direct public retrieval failed.
+- Legacy Deposit IDR / Transfer and Admin QRIS UI remain in the bundle; no such operation was invoked.
+- Production change boundary unchanged: no public/auth UI, Worker, D1, balance, ledger, round, settlement, user, session or secret mutation.
+- Evidence: docs/gate0/evidence/run277-live-revalidation-20261217-2025wib.md.
+- Next: G0-RUN278-OWNER-BOOTSTRAP-PRODUCTION-SOURCE-DRIFT-AND-KOIN-POLICY-CONFORMANCE-QA.
+
+---
+
 ## Run 277B — CI log verification
 
 - Decoded validate job `154310310450` from workflow run `50054849405`.
