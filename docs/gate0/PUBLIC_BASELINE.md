@@ -2089,3 +2089,11 @@ Evidence: [public shell](https://github.com/aryaandrayugabali01-hue/bin/blob/mai
 - Previous fixed-viewport screenshot and 38-route smoke evidence remain the latest usable baseline; approved historical reference/pixel comparison remains unresolved.
 - No public source or deployment was changed.
 - Evidence: [Run 279](evidence/run279-owner-koin-auth-policy-contract-20261217-2225wib.md).
+
+## Run 279 — Browser Run fixed-viewport refresh (2026-12-17T15:31:42.504Z)
+
+- Captured `/`, `/privacy`, and `/terms` through Cloudflare Browser Run with the same viewport: 390×844 CSS px, DPR 1, JPEG quality 60, GET-only navigation.
+- Screenshot and rendered-HTML SHA-256 values, HTTP statuses, titles, byte lengths, and capture timestamps are stored in [route metadata](evidence/public/public-routes-v89-390x844-20261217-2233wib.json); screenshots are stored as base64 PNG/JPEG artifacts in the same evidence folder.
+- Capture status: home=FAILED, privacy=FAILED, terms=FAILED.
+- This is a current Worker v89 capture, not proof that it matches the approved historical reference. Numeric pixel/SSIM comparison remains pending; dynamic regions must be masked before comparison.
+- No public code or production resource changed.
