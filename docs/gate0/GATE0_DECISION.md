@@ -1,3 +1,17 @@
+## Run 282 follow-up — ledger and frontend integration matrix
+
+| Gate area | Additional verified fact | Status |
+|---|---|---|
+| DB/ledger design | Materialized integer-cent balances; D1 triggers reserve, settle and write immutable ledger; idempotency and conditional RUNNING→SETTLED transition exist in source/schema | PARTIAL (zero production Koin rows) |
+| Round recovery | GET account/rounds/ledger and scheduled handler call `settleDueRounds`; Member UI does not call these endpoints; deployed cron schedule unverified | NO-GO |
+| Member API integration | No Koin Member API calls in deployed `src/ui.js`; views remain placeholders/preview | NO-GO |
+| Admin Winrate UI | Global/Per User forms and overview wired; no pause or BATCH_QUOTA controls; multiplier label 1.85x–1.95x | NO-GO |
+| Stake/batch bounds | D1 trigger currently sets stake 100–100,000 Koin and schema sets batch size 2–10,000; active ZIP does not specify these ranges in reviewed documents | BELUM DIKETAHUI |
+
+Gate 0 remains NO-GO; see Run 282 evidence file for source, D1 and CI details.
+
+---
+
 ## Run 282 follow-up — deployed Worker and Member acceptance
 
 | Gate area | New evidence | Status |
