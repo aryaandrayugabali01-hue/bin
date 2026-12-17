@@ -1872,3 +1872,9 @@ SELECT-only D1 aggregate against `biner-db`:
 - Fresh SELECT-only counts: active Owner 0; `owner_guard` 0; Admin 1; Member 3; sessions 3; Koin accounts 0; Koin admin operations 0; Koin ledger 0; policy versions 0; policy batches 0; policy audit 0; rounds 0.
 - Query metadata: `changed_db=false`, `rows_written=0`, `changes=0`. No DDL/DML/migration, provisioning, balance, ledger, round or settlement write occurred.
 - Evidence: [Run 275](evidence/run275-api-inventory-owner-route-enforcement-20261217-1831wib.md).
+
+## Run 276 — production D1 read-only snapshot
+
+D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`. Read-only query verified 28 applied migrations, latest `0028_winrate_multiplier_contract.sql`. The production schema contains 24 application tables plus Cloudflare/SQLite internal tables. Koin tables exist but are empty: `koin_accounts=0`, `koin_rounds=0`, `koin_policy_versions=0`, `koin_policy_batches=0`, `koin_ledger=0`. `owner_guard=0`; active Owner count=0. No user records were selected.
+
+`migrations/0030_koin_canonical_market_reference_symbols.sql` exists on main but is not applied to production D1. Production `koin_rounds` still uses the pre-0030 symbol contract. Production SELECT metadata: `rows_written=0`, `changed_db=false`. No DDL/DML/migration executed against production.
