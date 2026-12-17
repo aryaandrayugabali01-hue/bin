@@ -2867,3 +2867,35 @@ The current synthetic D1 integration test uses distinct Member identities and ex
 - Worker v89 does not expose binding names `OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY`; secret values were not read. Owner identity/control-username custody remains BELUM DIKETAHUI.
 - Production A/B data remains unavailable for Koin paths because Koin accounts/ledger/rounds are empty. Synthetic Koin tests cover round/account/ledger ownership, but separate A/B assertions for notifications, profile and statistics remain BELUM DIKETAHUI.
 - No public/auth source, production Worker, D1 data/schema, balances, ledger, rounds, settlements, users, sessions or secrets changed. Evidence: [Run 272](`evidence/run272-owner-and-production-snapshot-restore-acceptance-20261217-1536wib.md`).
+
+
+## Run 273 — paired Member A/B profile, notification and statistics regression (2026-12-17T16:35:52+07:00)
+
+**Synthetic A/B acceptance: PASS. Production A/B empirical acceptance: NOT AVAILABLE. Overall auth Gate 0 remains NO-GO.**
+
+Source evidence from current main:
+- src/index.js:82-99 — currentUser hashes the biner_session cookie, resolves sessions.user_id to users.id, and requireUser returns that server-resolved user.
+- src/index.js:599-605 — PATCH /api/profile binds the UPDATE predicate to user.id; the request body userId is not used.
+- src/index.js:620-650 — notification list and unread count filter by user.id; single-read lookup and update filter by notification ID plus user.id; mark-all filters by user.id.
+- src/koin-engine.js:293-306 — account statistics aggregate only rows with user_id=user.id.
+- src/koin-engine.js:307-322 — round list and status filters are scoped to user.id.
+- src/koin-engine.js:323-330 — ledger listing is scoped to user.id.
+- src/ui.js:4898 onward loads /api/koin/rounds?status=all; src/ui.js:5191-5206 derives the Member statistics view from state.koinRounds. No separate Member statistics endpoint exists.
+
+Regression evidence:
+- tests/gate0-account-ab-isolation.test.mjs adds two independently authenticated synthetic Member sessions. Profile writes with the other account's userId in the body update and audit only the session owner. Notification list/unread count, cross-account single-read rejection, and mark-all-read isolation all pass.
+- tests/koin-engine-d1.integration.test.mjs now asserts Member A/B round-list isolation, account-statistics isolation before and after separate settlements, and ledger reference isolation.
+- Exact-head GitHub Actions run #1535 / 50021982328 on commit 6afe4d754034a8862c3c3a2d6ca569acf9f3fc6f: PASS. npm run check PASS; npm test 350/350 PASS, 0 failures, 0 skipped, 0 TODO. Full local D1 migration job PASS. Production deploy job SKIPPED.
+- Compare 5e41554...6afe4d confirms only two test files and one evidence document changed; no runtime source or migration changed.
+
+Production data availability:
+- Read-only D1 aggregate: active Member users 3; user_notifications rows 0 / distinct notification accounts 0; koin_accounts 0; koin_rounds 0; koin_ledger 0.
+- Applied migration latest remains 0028_winrate_multiplier_contract.sql.
+- rows_written=0; changed_db=false. No user-level records or PII were selected.
+- Consequently synthetic paired-account tests prove source-level isolation for these routes, but production A/B data-path behavior cannot be empirically exercised until legitimate production records exist.
+
+Independent Owner blocker:
+- PR #102 remains OPEN, unmerged, exact head 7390f5c539a491c852227a475b2b623372671511; review submissions 0 and review comments 0.
+- Production Worker biner v89 remains 100% traffic. Required Owner binding names OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY remain absent; no secret values were read.
+- Production Owner users 0 and owner_guard rows 0.
+- Owner bootstrap readiness and independent security approval remain NO-GO. No production auth, session, secret or Worker change was performed.

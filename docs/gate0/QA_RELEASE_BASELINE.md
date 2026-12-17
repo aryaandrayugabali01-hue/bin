@@ -3565,3 +3565,15 @@ PR #60 audit head e320814f1923da69b579c71fc90a67ca3abd7d2a: workflow #1507 / 499
 - `npm run check`: PASS. `npm test`: 347 passed, 0 failed, 0 skipped, 0 TODO.
 - Snapshot files were deleted from ephemeral runner storage by the workflow cleanup step. No production restore, migration, DDL/DML, Worker deployment or traffic change occurred.
 - Worker rollback/version rollback remains separately unverified. Evidence: [Run 272](`evidence/run272-owner-and-production-snapshot-restore-acceptance-20261217-1536wib.md`).
+
+
+## Run 273 — exact-head Member A/B regression CI (2026-12-17T16:35:52+07:00)
+
+- Audit branch code/test commit: 6afe4d754034a8862c3c3a2d6ca569acf9f3fc6f.
+- Workflow: Biner CI run #1535, ID 50021982328, exact head SHA; validation job SUCCESS.
+- Commands: npm run check PASS; npm test PASS with 350 tests, 350 pass, 0 fail, 0 skipped, 0 TODO.
+- Full D1 migration history applied to the isolated local database: PASS.
+- New paired-session profile/notification tests and extended Koin A/B round/account-statistics/ledger integration test all PASS.
+- Production deploy job: SKIPPED. No workflow_dispatch, remote migration or Worker deployment was initiated.
+- Changed files in the test commit: tests/gate0-account-ab-isolation.test.mjs (new), tests/koin-engine-d1.integration.test.mjs (A/B assertions), and one Gate 0 evidence document. No runtime source, migration, public/auth page or production config changed.
+- Evidence: evidence/run273-auth-isolation-ab-notification-profile-stats-20261217-1629wib.md.

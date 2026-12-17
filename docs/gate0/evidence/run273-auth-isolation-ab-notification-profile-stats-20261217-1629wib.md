@@ -44,7 +44,11 @@ Task ID: G0-RUN273-AUTH-ISOLATION-A-B-NOTIFICATION-PROFILE-STATS-REGRESSION
 - No runtime source or migration changed.
 
 ## Test status
-PENDING exact-head GitHub Actions CI. No local test pass is claimed in this evidence draft.
+- GitHub Actions Biner CI #1535 / run 50021982328: SUCCESS on exact test commit 6afe4d754034a8862c3c3a2d6ca569acf9f3fc6f.
+- npm run check: PASS.
+- npm test: 350 PASS, 0 FAIL, 0 skipped, 0 TODO.
+- Full local D1 migration step: PASS; production deploy job: SKIPPED.
+- The three new A/B test cases and extended Koin D1 integration test all passed.
 
 ## Production boundary
 No public/auth source, production Worker deployment/traffic, D1 schema/data, balances, ledger, rounds, settlements, users, sessions, or secrets changed. All SQL was SELECT-only; rows_written=0; changed_db=false. No deployment or migration was run.

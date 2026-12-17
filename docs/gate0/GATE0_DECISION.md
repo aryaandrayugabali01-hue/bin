@@ -6546,3 +6546,27 @@ No functional Koin/round/ledger/provisioning/migration/production deployment pha
 Production boundary remains intact: no production D1 schema/data, balances, ledger, rounds, settlements, users, sessions, Worker deployment/traffic, public/auth pages or secrets changed. Evidence: [Run 272](`evidence/run272-owner-and-production-snapshot-restore-acceptance-20261217-1536wib.md`).
 
 Next exact task: `G0-RUN273-AUTH-ISOLATION-A-B-NOTIFICATION-PROFILE-STATS-REGRESSION`.
+
+
+## Run 273 — superseding Gate 0 decision (2026-12-17T16:35:52+07:00)
+
+**OVERALL: NO-GO.** Run 273 closes the synthetic A/B regression gap for Member profile, notifications and statistics at the source/API level. It does not establish production A/B behavior because the corresponding production notification and Koin tables are empty, and it does not close Owner bootstrap readiness.
+
+| Gate area | Run 273 evidence | Decision |
+|---|---|---|
+| Package / identity | Exact ZIP SHA; CRC PASS; manifest 64/64; main f7a23ff; audit branch updated through test commit 6afe4d | PASS |
+| Public baseline | Run 271 route/asset smoke and same-viewport Home parity remain PASS | PASS |
+| Production snapshot restore | Run 272 isolated local restore, migrations 0029/0030, integrity/FK and 347 tests remain PASS | PASS |
+| Profile A/B | Two authenticated synthetic sessions; spoofed body userId cannot update other account; exact-head CI pass | PASS (synthetic) |
+| Notification A/B | A/B list/unread isolation; cross-account notification ID returns 404; mark-all for A leaves B unread | PASS (synthetic) |
+| Statistics A/B | A/B round list, account aggregates and ledger references isolated before/after separate settlements | PASS (synthetic) |
+| Production A/B | user_notifications 0 rows; Koin accounts/rounds/ledger 0; empirical A/B cannot run against production records | NOT AVAILABLE |
+| API / Owner | PR #102 open/unmerged, 0 reviews/comments; production Owner 0, owner_guard 0; Worker v89 lacks required Owner binding names | NO-GO |
+| DB / ledger | Production remains at migration 0028; Koin operational rows 0; legacy wallet data remains; production migration not run | NO-GO |
+| Outcome / Admin | Active-ZIP BATCH_QUOTA and 0.89–0.95 payout contract still conflict with current source/trigger/test expectations; exact stake bounds remain BELUM DIKETAHUI | NO-GO |
+| Market Reference | Koin visual market feed for exact four symbols/timeframes remains unimplemented/unverified | NO-GO |
+| QA / release | Exact-head CI #1535 PASS, 350/350 tests, local migration job PASS; deploy job SKIPPED; Worker rollback rehearsal remains outstanding | PARTIAL / NO-GO |
+
+Production boundary: no public/auth runtime source, production Worker deployment/traffic, D1 schema/data, balances, ledger, rounds, settlements, users, sessions or secrets changed. Read-only SQL reported rows_written=0 and changed_db=false.
+
+Next exact task: G0-RUN274-OWNER-BOOTSTRAP-PR102-SECURITY-REVIEW-AND-DEPLOYMENT-BINDING-RECHECK.

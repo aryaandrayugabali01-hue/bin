@@ -5284,3 +5284,18 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Evidence file: `ad1057e261350cb439bf92c8fb542eda8851adbd`.
 - QA baseline: `8241618a17b3d186aa1764186d6ec8a675e9dad0`; database map: `c7b4e9fb8236ed9c7623a71cd256f744e08e7ad1`; auth audit: `7c44f6d5ef6bdc6ae95fcd1e2da6ac0a6fbb0989`; decision matrix: `dd511674af5c5b7a735d4fc6f29bb9308708fb46`; progress ledger: `ddb97280ed65e3dbaeeac8d9596d087ad0bb12c9`; baseline identity: `ad9e887866d4d52f9debd9867914de5d196ea4d8`.
 - Snapshot workflow run: `50011669964`, SUCCESS; tests 347/347.
+
+
+## Run 273 — G0-RUN273-AUTH-ISOLATION-A-B-NOTIFICATION-PROFILE-STATS-REGRESSION (2026-12-17T16:35:52+07:00)
+
+- Authoritative package: BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip; SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; CRC PASS; manifest 64/64.
+- Repository: aryaandrayugabali01-hue/bin. Main f7a23ff8dc5549f6980c213ff5fb69225a1ca797. Audit branch before run 5e41554f1591f198e5e1881c4f6e40c079f0418f; test commit 6afe4d754034a8862c3c3a2d6ca569acf9f3fc6f; documentation commit is the next commit on audit/gate0-v11.
+- Worker: biner v89, version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, 100% traffic. D1 binding DB -> biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
+- Production D1: latest applied migration 0028; active Owner 0; owner_guard 0; active Members 3; notifications 0 rows; Koin accounts/rounds/ledger 0. SELECT-only; rows_written=0; changed_db=false.
+- Source inspected: src/index.js:82-99, 599-650; src/koin-engine.js:146, 293-330; src/ui.js:4898, 5191-5206.
+- Files added/changed: tests/gate0-account-ab-isolation.test.mjs; tests/koin-engine-d1.integration.test.mjs; docs/gate0/evidence/run273-auth-isolation-ab-notification-profile-stats-20261217-1629wib.md; this run's AUTH_ISOLATION_AUDIT.md, GATE0_DECISION.md and QA_RELEASE_BASELINE.md updates.
+- Test command: exact-head GitHub Actions #1535 / 50021982328, npm run check && npm test; local full D1 migration step. Result: PASS; 350/350, 0 failures, 0 skipped, 0 TODO; migration PASS; production deploy SKIPPED.
+- Acceptance closed: synthetic A/B profile owner enforcement, notification list/unread/single-read/mark-all isolation, round-list isolation, account statistics isolation, ledger-reference isolation.
+- Blockers: production A/B data path cannot be empirically exercised because notification and Koin tables have no operational rows. Owner bootstrap remains NO-GO: PR #102 open/unmerged, 0 reviews/comments; production Owner/owner_guard 0; Worker v89 lacks Owner binding names. Active ZIP outcome/payout/mode mismatches and market feed remain NO-GO.
+- Production boundary: no public/auth runtime source, Worker, D1 schema/data, balance, ledger, round, settlement, user, session or secret changed.
+- Next task: G0-RUN274-OWNER-BOOTSTRAP-PR102-SECURITY-REVIEW-AND-DEPLOYMENT-BINDING-RECHECK.
