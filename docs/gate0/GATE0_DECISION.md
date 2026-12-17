@@ -6469,3 +6469,23 @@ No functional round, ledger, balance, provisioning, schema, or production deploy
 QA evidence: GitHub Actions Biner CI #1510 / run 49984332832 SUCCESS; isolated local D1 full migration history 30/30; npm run check PASS; npm test 348/348 PASS; focused 0028→0030 audit test PASS. CI success is not Gate 0 acceptance because tests currently encode the conflicting 15 December PROBABILITY-only amendment.
 
 No production D1, Worker, public/auth page, balance, ledger, round, settlement, user, session or secret was changed. rows_written=0; changed_db=false. See evidence/run269-local-migration-0028-to-0030-compatibility-20261217-1227wib.md.
+
+
+## Run 270 — Gate 0 decision refresh (2026-12-17T13:27+07:00)
+
+| Gate area | Fresh evidence | Status |
+|---|---|---|
+| 1. Baseline identity / source provenance | Worker v89 source map matches commit 2b416 9/9; current main matches 7/9; D1 binding/UUID and main/audit heads confirmed | PASS for deployed source provenance; current-main parity PARTIAL |
+| 2. Public baseline | Previous 42-URL smoke and 390×844 capture remain; web reader could not open biner.my.id in this run; historical approved pixel reference/quantitative diff still unknown | PARTIAL |
+| 3. Frontend routes/states | Existing nine-artboard map remains; current-main UI differs from deployed Worker; responsive/live acceptance incomplete | NO-GO |
+| 4. API / Owner | Worker v89 has no Owner secret bindings; production Owner and owner_guard rows 0; PR #102 reviews/threads 0 | NO-GO |
+| 5. DB / ledger | 28 migrations through 0028; Koin tables exist but operational rows are 0; legacy symbol schema and payout constraints conflict with active ZIP | NO-GO |
+| 6. Outcome/Admin | BATCH_QUOTA rejected by source/triggers; payout 85–95 vs required 89–95; test suite contains retired-mode assertion | NO-GO |
+| 7. Market Reference | Prior audit still shows no Koin feed for four exact symbols and 30m timeframe | NO-GO |
+| 8. Auth / account isolation | Owner bootstrap readiness and independent security review outstanding; A/B Koin data cannot be tested with zero Koin rows | NO-GO |
+| 9. QA / restore / rollback | CI #1510 pass; production snapshot export completed but signed SQL could not be downloaded; local restore and Worker rollback remain unverified | PARTIAL / NO-GO |
+| 10. Overall | Multiple critical source, product, Owner, restore, public-visual and market-data gates remain unresolved | **NO-GO** |
+
+Production boundary: no public/auth source, Worker deployment/traffic, D1 schema/data, balance, ledger, round, settlement, user, session, or secret changed. Export and SQL inspections were read-only; no production migration was run.
+
+Next exact task: `G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE`.
