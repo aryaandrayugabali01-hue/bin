@@ -2953,3 +2953,12 @@ The isolated session-scope fix is now verified on feature branch PR #106. Exact-
 - Production D1 SELECT snapshot: active Owner=0; `owner_guard`=0. No Owner account or guard was provisioned.
 - PR #106 fixes Owner-session access to Admin Koin APIs but remains open/unmerged, with no formal review. Exact-head isolated CI passed 358/358; deploy job skipped.
 - **Decision:** source-level Owner correction on main is not yet deployed; production bootstrap and Admin Koin Owner access remain NO-GO. [Run 278 evidence](evidence/run278-owner-bootstrap-policy-conformance-20261217-2123wib.md)
+
+## Run 279 — Owner readiness and PR #106 (2026-12-17T22:25:51+07:00)
+
+- Current main `src/index.js` has a guard-bound Owner session query and a first-Owner bootstrap path using the Member session, a 256-bit `BINER_BOOTSTRAP_KEY`, and atomic D1 batch statements.
+- Deployed Worker v89 does not contain the current-main Owner guard/bootstrap correction. Live secret-name inventory does not contain `OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY`; no values were read.
+- Production Owner=0 and owner_guard=0; active Admin=1; active Member=3; sessions=3.
+- PR #106 fixes Owner-cookie routing for Koin Admin APIs and passes exact-head CI 358/358, but remains open/unmerged and has zero formal review submissions. A fresh Codex security review was requested for current head f58488b; pending.
+- Production Owner readiness remains NO-GO.
+- Evidence: [Run 279](evidence/run279-owner-koin-auth-policy-contract-20261217-2225wib.md).
