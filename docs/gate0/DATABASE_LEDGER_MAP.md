@@ -2014,3 +2014,11 @@ Production D1 was inspected with SELECT-only statements against `sqlite_master`,
 - Koin tables and triggers exist in the production schema, but all queried Koin operational/policy tables are empty. This is not evidence of a provisioned Koin balance or usable Member ledger.
 - Live trigger definitions still enforce Global `PROBABILITY` only, reject any round distribution mode other than `PROBABILITY`, and validate winning profit at 85–95% / total multiplier 1.85x–1.95x. This differs from the active ZIP's BATCH_QUOTA and 0.89–0.95 payout-factor contract.
 - Four production D1 SELECT calls returned `rows_written=0`, `changes=0`, `changed_db=false`; the migration/table inventory reads also returned `rows_written=0`, `changed_db=false`.
+
+
+## Run 286 production D1 snapshot — 2026-12-18T05:29:04.429+07:00
+- Read-only query confirms 28 applied migrations through `0028_winrate_multiplier_contract.sql`; migration 0029 remains unapplied.
+- Legacy `wallets` rows: 18. Koin accounts, Koin ledger, Koin rounds, Global policy rows and the 0029 seed row: 0.
+- Active Admin: 1; active Owner: 0; `owner_guard`: 0; policy control singleton: 1; enabled Global policy: 0.
+- Actual `koin_rounds` table CHECK still includes legacy `.vxc` symbols. Live triggers reject non-PROBABILITY policies/rounds and enforce 85–95% win-profit / 1.85x–1.95x total payout.
+- SQL was SELECT-only: `rows_written=0`; `changed_db=false`.
