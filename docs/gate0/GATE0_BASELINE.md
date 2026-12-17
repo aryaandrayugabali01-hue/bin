@@ -2148,3 +2148,10 @@ Library file `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` reopened and ma
 - Existing Worker `biner`: active version 89, ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic; active deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, created `2026-12-15T04:30:16.168586Z`.
 - Existing D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, storage version `production`, 24 application tables, 28 applied migrations through `0028_winrate_multiplier_contract.sql`.
 - Inspection mode: Cloudflare/GitHub GET and D1 SELECT only; no production write, migration, deployment, secret change, or user mutation.
+
+
+## Run 286 identity refresh — 2026-12-18T05:29:04.429+07:00
+- Main HEAD: `5702e7ca2e8552db7540ec57668956df495e8967`.
+- Worker `biner`: version 89 / 100% traffic; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`.
+- D1 `biner-db`: binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, production storage, 28 migrations through 0028.
+- Owner secret names are absent from the active Worker binding list; values were not read. See Run 286 evidence.
