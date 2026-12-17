@@ -7075,3 +7075,8 @@ A local in-memory SQLite reproduction using migration 0028's settlement trigger 
 ## Run 287 market reference decision — 2026-12-18T06:38:57+07:00
 
 Current Member UI lists the required four symbols but displays static `—` quotes and “Feed visual belum tersedia”; Arena chart is a static placeholder and has no Member fetch/cache/refresh state. The separate public `/api/market` service uses Kraken/Binance/CoinGecko but does not supply the Member four-symbol contract (GOLD is a PAXG proxy; EUR/USD is absent). Outcome remains policy-driven and independent of prices. Market Reference is **NO-GO / BELUM DIINTEGRASIKAN**. See [source audit](evidence/run287-member-market-reference-source-audit-20261218-0638wib.md).
+
+
+## Run 287 primary public route revalidation — 2026-12-18T06:39:40+07:00
+
+Cloudflare Browser Rendering now confirms HTTP 200 for all five primary routes (`/`, `/privacy`, `/terms`, `/admin/login`, `/owner/login`) at 390×844; per-route HTML SHA-256 values are in [PUBLIC_BASELINE.md](PUBLIC_BASELINE.md). Saved same-viewport screenshots remain Run 282/285 for unchanged Worker v89; alias routes retain last verified Run 282 HTTP 200. Desktop captures and numeric pixel-diff remain incomplete, so public baseline is still PARTIAL rather than GO.
