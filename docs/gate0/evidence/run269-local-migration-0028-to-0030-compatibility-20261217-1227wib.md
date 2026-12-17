@@ -97,3 +97,17 @@
 
 - Public domain: `https://biner.my.id` (existing domain; no route or page changes in this run).
 - Public/auth pages, production Worker, production D1, balances, ledger, rounds, settlements, users, sessions, and secrets were not changed.
+
+
+## Gate 0 item 7 — Market Reference audit (source evidence)
+
+- Active ZIP README.md and product decision require BTC/USDT, ETH/USDT, XAU/USD, EUR/USD with 1m, 5m, 15m, 30m, and 1H; this data is visual only and must not determine round outcome.
+- Koin Member UI is not connected to a feed: `src/ui.js` lines 5042 and 5048 render all four home quotes as dashes with “Feed visual belum tersedia”; lines 5059–5060 render every Arena quote as “Market Reference belum tersedia”; lines 5067–5069 render a static empty chart. The all-symbols view at lines 5074–5082 also renders dashes.
+- Authenticated Member refresh does not fetch the market endpoint: `src/ui.js` lines 4062–4077 sets `marketTask=Promise.resolve()` when `state.user` exists, while the public snapshot is fetched only when unauthenticated. No Koin-specific market fetch/cache/loading/stale/error state is present in the inspected Member flow.
+- The Koin round engine validates the four exact symbols in `src/koin-engine.js` lines 200–215 but has no market provider call or price dependency. This supports “visual only” outcome separation, but it does not supply the required visual feed.
+- Existing non-Koin public market snapshot is unrelated: `src/market-data.js` lines 179–214 and 217–296 exposes PAXG, BTC, ETH, BNB, SOL, XRP and USDT via Kraken → Binance → CoinGecko. Gold is PAXG, not XAU/USD; EUR/USD is absent.
+- Legacy chart data in `src/market-data.js` lines 1–4 supports 1m, 5m, 15m, 1H, 4H, 1D, 1W, 1M; 30m is absent. The chart function at lines 334–365 supports PAXG/BTC/ETH/BNB/SOL/XRP/GOLD, not EUR/USD; GOLD maps to a PAXG proxy. It uses Binance then Kraken, a 5-second cache, 60-second stale fallback, and 7-second request timeout.
+- Public ticker snapshot uses a 5-second TTL and 60-second stale limit at `src/market-data.js` lines 175–183 and 299–332. Ticker `updatedAt` is generated at fetch time, not taken from provider event timestamps. HTTP 429 is treated as a generic provider error; explicit Retry-After/backoff handling is BELUM DIKETAHUI.
+- `src/index.js` lines 420–447 disables legacy `GET /api/market?symbol=...` requests with HTTP 410, while lines 485–491 expose only the unfiltered public snapshot. The legacy UI chart request at `src/ui.js` lines 3844–3845 still calls that symbol-query endpoint; it is not a viable Koin feed path.
+- Existing market tests (`tests/market-fallback.test.mjs`, `tests/trade-market-data-regression.test.mjs`) passed in CI #1510, but they cover the legacy public/trade providers, not Koin's four required instruments or 30m interval.
+- Gate 0 item 7: **NO-GO** — Koin feed, exact symbol mapping, 30m interval, provider timestamps/freshness, and Member loading/stale/disconnect states remain unimplemented or unverified. No runtime change was made.
