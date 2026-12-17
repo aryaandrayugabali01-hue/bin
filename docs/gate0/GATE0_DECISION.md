@@ -6707,3 +6707,22 @@ Production change boundary: no public page, Worker version/traffic, D1 schema/da
 Evidence: [Run 278 evidence](evidence/run278-owner-bootstrap-policy-conformance-20261217-2123wib.md)
 
 Next exact task: `G0-RUN279-OWNER-BOOTSTRAP-QA-ON-CURRENT-MAIN-PLUS-PR106-REVIEW-AND-ZIP-PAYOUT-BATCH-CONTRACT-REGRESSION`.
+
+## Run 279 — superseding Gate 0 decision (2026-12-17T22:25:51+07:00)
+
+**OVERALL: GATE 0 NO-GO.**
+
+| Area | Fresh evidence | Decision |
+|---|---|---|
+| Package | SHA exact; CRC PASS; manifest 64/64 verified | PASS |
+| Identity | Main SHA, Worker v89/100%, deployment and D1 binding/UUID rechecked | PASS (identity only) |
+| Owner bootstrap | Main has guard/atomic bootstrap; production v89 lacks it; required Owner secret names absent; Owner=0 and guard=0 | NO-GO |
+| Owner Koin route | PR #106 exact-head CI PASS 358/358; PR open/unmerged; current-head security review pending | NO-GO for production |
+| Database | 28 applied migrations through 0028; Koin operational rows 0; 18 legacy wallets; 19 Koin triggers | NO-GO |
+| Outcome/Admin | Main and production remain PROBABILITY-only; BATCH_QUOTA rejected; payout 85–95 vs 89–95 required | NO-GO |
+| Public baseline | Fresh web retrieval of root/privacy/terms failed; no new status/screenshot | PARTIAL |
+| QA/release | Main and PR validation pass; both deployment jobs skipped; no production rollback rehearsal evidence | PARTIAL |
+
+Production Owner and Koin outcome remain blocked. Passing CI does not waive the active ZIP contract mismatch. No production changes occurred. Evidence: [Run 279](evidence/run279-owner-koin-auth-policy-contract-20261217-2225wib.md).
+
+Next exact task: `G0-RUN280-RECHECK-PR106-SECURITY-REVIEW-AND-OWNER-BOOTSTRAP-EXACT-HEAD-QA; CONTINUE-INDEPENDENT-GATE0-CHECKS-WHILE-REVIEW-PENDING`.
