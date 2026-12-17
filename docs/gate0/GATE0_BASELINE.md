@@ -1,3 +1,14 @@
+## Run 277 — live baseline identity refresh
+
+- Timestamp: 2026-12-17T20:25:54+07:00 (Asia/Jakarta). Exact active ZIP reopened; SHA-256 MATCH; ZIP CRC PASS; MANIFEST 64/64 hashes and sizes PASS.
+- Main HEAD: `52880de973c59bb2e2f6832b79fca4edd250e80f`. Audit branch HEAD at run start: `d72de8449bd956dbcc89260f41c166894b9e6aa3`.
+- Worker `biner`: active version 89 (`dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`), deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic. Existing domain `biner.my.id`; D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Active version binding names omit `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY`. No values were read.
+- Production D1 has 28 applied migrations through 0028; Koin operational tables are empty. All D1 inspection was SELECT-only (`rows_written=0`).
+- Detailed production/source drift and PR #106 evidence: `evidence/run277-live-revalidation-20261217-2025wib.md`.
+
+---
+
 ## Run 11 live baseline refresh — 2026-12-12T00:35:34.387+07:00
 
 - Authoritative package reopened: Library /biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip; internal package name BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip; SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad. unzip -t passed. MANIFEST.json declares 64 payload files; all 64 file sizes and SHA-256 hashes verified against the manifest (64/64, zero mismatches).
