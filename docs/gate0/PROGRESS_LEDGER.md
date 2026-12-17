@@ -5173,3 +5173,21 @@ Commit references for this run:
 - 40aeaf957c12157de6e4f160e7e24d3272168b93 — route/state, production D1, outcome, market, decision, evidence.
 - 578c2086a9ece28f47f311a4927be0386e7c337e — identity, public, API, auth, QA, acceptance matrix.
 - e320814f1923da69b579c71fc90a67ca3abd7d2a — progress ledger and run log.
+
+
+## G0-RUN268-OWNER-BOOTSTRAP-PR-REVIEW-AND-KOIN-SCHEMA-LOCAL-ACCEPTANCE — 2026-12-17T11:30:57+07:00 (Asia/Jakarta)
+
+- Authoritative ZIP reopened; SHA-256 MATCH; CRC PASS; MANIFEST 64/64 size+SHA verified. Root README and priority final documents re-read; active 01/04/05/06 acceptance/change-control docs checked. Archive folder excluded.
+- Current main: `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`. Audit branch before update: `4e2ab1c5c85c22cf3c11ee626a0965047bfb3dbb`.
+- Worker: `biner` v89, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic. D1 DB binding `DB` -> `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, 28 migrations through 0028.
+- PR #102 exact head `7390f5c539a491c852227a475b2b623372671511`, OPEN/unmerged, 0 review submissions, 0 review threads. Static review of Owner singleton/session bootstrap, atomic D1 batch, recovery, CSRF and dual-key rate limit found no reproducible defect in those paths. Review is not independent human approval.
+- Exact-head Actions #1484 / run `49933039320`: SUCCESS. Full 30-migration chain applied only to isolated local Wrangler D1; `npm run check` PASS; `npm test` 384 total / 381 pass / 0 fail / 3 TODO; Owner bootstrap/recovery local-D1 integration and CSRF negative cases passed; deploy job SKIPPED.
+- TODOs remain: BATCH_QUOTA scope isolation/random order/remainder; payout factor 0.89–0.95; hard stake bounds. Active ZIP explicitly leaves exact hard min/max BELUM DIKETAHUI while showing 250/500/1,000/2,500 presets.
+- Production secret names only: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET; Owner names absent; values not read.
+- Production D1 SELECT-only snapshot: Owner 0, owner_guard 0, Koin accounts/ledger/rounds/policies/batches/audit 0; latest migration 0028. `rows_written=0`; `changed_db=false`.
+- Files updated: GATE0_BASELINE.md, AUTH_ISOLATION_AUDIT.md, API_INVENTORY.md, DATABASE_LEDGER_MAP.md, OUTCOME_ADMIN_AUDIT.md, QA_RELEASE_BASELINE.md, GATE0_DECISION.md, this ledger; added evidence file `evidence/run268-owner-bootstrap-pr102-review-and-live-d1-20261217-1130wib.md`.
+- Production impact: public/auth pages unchanged; Worker unchanged; D1 schema/data unchanged; balances, ledger, rounds, settlements, users and sessions unchanged; no secrets written/read; no deployment.
+- Decision: Gate 0 NO-GO.
+- Next exact task: `G0-RUN269-LOCAL-D1-0028-TO-0030-UPGRADE-AND-PRODUCTION-SCHEMA-COMPATIBILITY` — reproduce the production 0028 schema locally, apply only 0029/0030 in isolated storage, inspect resulting constraints/triggers against active ZIP, and keep production untouched.
+
+Evidence: [Run 268](evidence/run268-owner-bootstrap-pr102-review-and-live-d1-20261217-1130wib.md).
