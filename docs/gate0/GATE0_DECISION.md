@@ -6612,3 +6612,22 @@ No public/auth pages, production Worker/version/traffic, D1 schema/data, balance
 Next exact task: `G0-RUN276-REPRODUCE-MEMBER-KOIN-API-GAP-AND-OWNER-KOIN-SESSION-SCOPE-IN-ISOLATED-QA`.
 
 Evidence: [Run 275](evidence/run275-api-inventory-owner-route-enforcement-20261217-1831wib.md).
+
+## Run 276 — Gate 0 decision update (2026-12-17T19:30:50+07:00)
+
+**OVERALL: NO-GO.** Member Koin API call-sites are present (correcting Run 275), but Owner Koin Admin session routing is reproduced as a 401 in isolated Wrangler/D1 QA. The fix candidate is on PR #106 and remains unmerged. Production Owner bootstrap is not guarded at currentUser, the required bootstrap key binding is absent, and Koin policy/provisioning rows are empty. Current engine/test/migration contract still conflicts with active ZIP on BATCH_QUOTA and payout bounds; deployed Worker uses legacy market symbols.
+
+| Area | Run 276 evidence | Decision |
+|---|---|---|
+| Package / identity | Exact ZIP SHA and CRC PASS; main 52880de973c59bb2e2f6832b79fca4edd250e80f; Worker v89; D1 UUID verified | PASS (identity only) |
+| Member API | Worker/UI Koin API routes present; local Member account GET 200 | PASS (presence only) |
+| Owner Koin session | Owner cookie route reproduced HTTP 401; candidate PR #106 post-fix CI pending | NO-GO |
+| Production Owner guard | Worker currentUser lacks owner_guard predicate; bootstrap non-atomic; required binding absent; Owner/guard rows 0 | NO-GO |
+| DB / Koin data | 28 migrations through 0028; Koin accounts/rounds/policy/batches/ledger all 0; 0030 not applied | NO-GO |
+| Outcome / policy | Engine forces PROBABILITY; BATCH_QUOTA rejected; payout 85–95 vs active ZIP 89–95 | NO-GO |
+| Market reference | Deployed symbols remain legacy .vxc; canonical BTC/USDT, ETH/USDT, XAU/USD absent | NO-GO |
+| QA / release | Main CI 358/358 PASS; first Owner regression 357/358 with expected failure; post-fix run pending | PARTIAL / NO-GO |
+
+Production boundary remains intact: no public pages, production Worker, D1 schema/data, balances, ledger, rounds, settlements, users, sessions or secrets changed. Production SELECT metadata rows_written=0, changed_db=false.
+
+Next exact task: G0-RUN277-VERIFY-OWNER-KOIN-SESSION-FIX-EXACT-HEAD-CI-AND-REVALIDATE-PRODUCTION-AUTH-BINDINGS.
