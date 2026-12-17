@@ -5546,3 +5546,9 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - All ten routes returned HTTP 200 at 390×844: `/`, `/index.html`, `/privacy`, `/privacy-policy`, `/terms`, `/terms-of-service`, `/admin/login`, `/admin`, `/owner/login`, `/owner`.
 - Alias response HTML hashes match canonical routes. Hashes and saved screenshot provenance are in [PUBLIC_BASELINE.md](PUBLIC_BASELINE.md).
 - Existing Run 282/285 screenshots remain saved; no new screenshot files were created. Full desktop route capture and numeric pixel-diff remain incomplete.
+
+
+### Run 287 Time Travel retention check — 2026-12-18T06:44:21+07:00
+
+- Current bookmark retrieval succeeded. Historical bookmark lookup at 8 and 20 days returned Cloudflare API 500 / error 7500; effective retention remains unknown.
+- No restore/export/write was attempted. Official docs confirm 7-day Free / 30-day Paid retention and destructive in-place restore: [CLI](https://developers.cloudflare.com/workers/wrangler/commands/d1/), [restore API](https://developers.cloudflare.com/api/d1/time-travel/methods/restore/).
