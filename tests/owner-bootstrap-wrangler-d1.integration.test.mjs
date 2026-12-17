@@ -354,6 +354,11 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     assert.equal(ownerKoinOverview.status, 200, 'guard-bound Owner session must reach Admin Koin control API');
     assert.equal((await ownerKoinOverview.json()).ok, true);
 
+    const memberKoinAdminDenied = await api(base, '/api/admin/koin/overview', {
+      cookieName:'biner_session', token:memberTokenB
+    });
+    assert.equal(memberKoinAdminDenied.status, 401, 'Member session must not access Admin Koin control API');
+
     const revokedMemberSession = await api(base, '/api/auth/me', {
       cookieName:'biner_session', token:memberTokenA
     });
