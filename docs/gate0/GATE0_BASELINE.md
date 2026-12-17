@@ -1967,3 +1967,13 @@ Next exact task: **G0-RUN267-FRONTEND-ROUTE-STATE-ACCEPTANCE-AND-OWNER-PR-REVIEW
 - Worker biner v89, version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b; deployment f5623454-2c7c-451e-a0c2-fb59e28edff1; traffic 100%. Domain https://biner.my.id.
 - D1 binding DB -> biner-db; UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; 28 applied migrations through 0028. Production SELECT-only Koin/Owner counts: Owner 0, owner_guard 0, Koin accounts/ledger/rounds/policies/batches/audit 0. rows_written=0; changed_db=false.
 - Mode: read-only production inspection + isolated QA. No public/auth pages, Worker, D1, balances, ledger, rounds, settlements, users, sessions or secrets changed. No deployment.
+
+
+## Run 270 — deployed Worker source provenance and live identity (2026-12-17)
+
+- Current main: `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; audit branch before this evidence update: `6670d6cd4cd5bb83273629d627f9c42ec6d60c48`.
+- Worker `biner`: version 89, version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic; D1 binding DB → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Deployed source map was hashed per source module: 9/9 modules match commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`; only 7/9 match current main. The differing modules are `src/ui.js` and `src/koin-engine.js`. Exact per-file hashes are in `evidence/run270-production-snapshot-and-worker-source-provenance-20261217-1327wib.md`.
+- Worker version metadata identifies source as Wrangler; exact commit provenance is now established by source-content hashes. The deployed version has no Owner secret bindings in its binding metadata.
+- D1 live read-only identity: 28 migrations through 0028; 24 tables; Koin tables exist but operational Koin/Owner rows are zero. Full row-count and trigger evidence is in the Run 270 evidence file.
+- Production resources were not modified. D1 inspection/export was read-only; no migration or deployment occurred.
