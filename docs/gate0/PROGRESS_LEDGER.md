@@ -5518,3 +5518,11 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Production impact: none. Public/auth pages, Worker, D1, balances, ledger, rounds, settlements, users, sessions and secrets unchanged.
 - Gate 0 remains NO-GO.
 - Next exact task: `G0-RUN288-VERIFY-PR113-EXACT-HEAD-CI-AND-TRACE-V88-SOURCE-TO-DEPLOYMENT`.
+
+
+### Run 287 additional evidence — 2026-12-18 06:36:41 Asia/Jakarta
+
+- Local synthetic SQLite reproduction: migration 0028 trigger rejects the pre-v89 `payout_factor_bp` settlement update with `KOIN_ROUND_SNAPSHOT_IMMUTABLE`; v89-style `win_profit_percent` / `total_multiplier_bp` update passes. Exact v88 source commit mapping remains unknown; rollback not certified.
+- Worker v88 created 03:48:03Z; migration 0028 applied 04:30:11Z; v89 created 04:30:15Z. The timing supports a compatibility concern but does not prove v88's exact source commit.
+- Browser Rendering root check at 390×844 returned HTTP 200, title `Biner | BINER`, HTML SHA-256 `14ee9665b46472cb470835f570d5863f74412841907fbe93518fccfc7f47c478`; next `/privacy` request was rate-limited (429 at Browser Rendering API layer).
+- Production remains unchanged; D1 reads only, `rows_written=0`, `changed_db=false`.
