@@ -5359,3 +5359,15 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Evidence file: docs/gate0/evidence/run276-live-koin-owner-session-contract-20261217-1930wib.md. Updated API, auth, database, outcome, market, frontend, baseline and QA audit docs.
 - Production SQL SELECT only: rows_written=0, changed_db=false. No production Worker/D1/public page/balance/ledger/round/settlement/user/session/secret changes. Local D1 migration/test only.
 - Next task: G0-RUN277-VERIFY-OWNER-KOIN-SESSION-FIX-EXACT-HEAD-CI-AND-REVALIDATE-PRODUCTION-AUTH-BINDINGS.
+
+### Run 276 post-fix CI / completion
+
+- Feature branch: fix/gate0-owner-koin-session-scope.
+- Source fix commit: 96e02b91079126a9528b98ca2bf0146296a97dc2.
+- Test commit / exact HEAD: f58488b1a4a72fd44190e2e11cef0e393114cf99.
+- PR #106: OPEN, unmerged, mergeable; 2 files changed; no production deployment.
+- Reproduction run 50054276129: 357 passed / 1 failed at Owner Koin API HTTP 401.
+- Post-fix run 50054849405: SUCCESS; full local migration history PASS; npm run check PASS; npm test 358 passed / 0 failed / 0 skipped / 0 TODO; deploy job skipped.
+- Acceptance: Owner guard-bound session can reach Admin Koin overview; Member session can read Member Koin account but cannot access Admin Koin endpoint.
+- Production Worker/D1/public pages/balances/ledger/rounds/settlements/users/sessions/secrets unchanged.
+- Next task: G0-RUN277-REVALIDATE-PRODUCTION-OWNER-BOOTSTRAP-BINDING-AND-PLAN-POST-GATE0-RELEASE-REQUIREMENTS.
