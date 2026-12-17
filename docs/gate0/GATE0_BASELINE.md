@@ -1993,3 +1993,13 @@ Next exact task: **G0-RUN267-FRONTEND-ROUTE-STATE-ACCEPTANCE-AND-OWNER-PR-REVIEW
 - Worker biner v89 / version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` / deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic. D1 DB binding -> biner-db UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
 - Fresh public route/asset smoke and 390x844 screenshot are recorded in Run271 evidence; root HTTP 200. Public Home static visual parity passes after ticker-only mask.
 - Audit branch CI #50001825958 SUCCESS; Worker deployment SKIPPED. No production mutation.
+
+
+## Run 272 — baseline identity refresh (2026-12-17T15:36:46+07:00)
+
+- Authoritative ZIP SHA-256 exact: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; CRC PASS; manifest 64/64 PASS.
+- Repository main: `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; audit branch: `audit/gate0-v11`.
+- Worker: `biner` v89 / version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` / deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, traffic 100%; domain `https://biner.my.id`.
+- D1: binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, backend version `production`; D1 Time Travel current bookmark `00000383-00000000-00005144-4cf691cebb86780a48c744a8505d7381`.
+- Execution mode: production inspection/export read-only; restore and migration verification only in isolated local D1. No production migration, DDL/DML, provisioning or deployment.
+- D1 metadata `num_tables=0` conflicts with the 24 application tables returned by SQL catalog; this discrepancy remains documented.
