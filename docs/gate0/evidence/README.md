@@ -210,4 +210,4 @@ A fresh `/terms` desktop screenshot was not produced: Browser Rendering screensh
 
 ## Run 269 — Koin migration 0028 → 0030 compatibility
 
-- [Run 269 migration compatibility evidence](run269-local-migration-0028-to-0030-compatibility-20261217-1227wib.md) — local 0028→0030 SQLite QA reproduction, full 30-migration isolated Wrangler D1 CI #1510, production D1 SELECT-only schema/migration snapshot, BATCH_QUOTA/payout/stake-bound mismatches, and no-production-change boundary.
+- [Run 269 migration and Market Reference evidence](run269-local-migration-0028-to-0030-compatibility-20261217-1227wib.md) — local 0028→0030 SQLite QA reproduction, full 30-migration isolated Wrangler D1 CI #1510, production D1 SELECT-only snapshot, BATCH_QUOTA/payout/stake-bound mismatches, and missing Koin market feed for the four required symbols.
