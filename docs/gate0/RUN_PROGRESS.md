@@ -2811,3 +2811,10 @@ PR #105 (`fix: remove retired batch quota schema from BINER v1.1`) was confirmed
 - Rechecked active Worker v89 and production D1. Missing Owner binding names; D1 remains at 0028 with 18 legacy wallets and no Owner/owner_guard/Koin operational rows. Live triggers reject BATCH_QUOTA and retain 85–95% payout; symbols remain legacy .vxc.
 - D1 queries SELECT-only; rows_written=0; changed_db=false. No production changes.
 - Next: verify CI #1656/#1658, then review/merge PR #111 only if exact-head checks pass; continue public baseline and rollback evidence. Gate 0 remains NO-GO.
+
+
+
+### Run 283 CI follow-through (2026-12-18)
+- Main commit `69e2904ed47f6e099a99347b8107933b841f1de2`, Actions #1656 completed SUCCESS. Full local migration history PASS; `npm run check` PASS; `npm test` PASS, 366/366, 0 failures; production Worker deploy job SKIPPED.
+- PR #107 confirmed CLOSED/unmerged and superseded. PR #108 is MERGED. PR #111 exact head `7cc5815a1027bd12dc5cb4a499742e886a795e4a`, Actions #1658 remained IN_PROGRESS at this checkpoint; no pass claimed.
+- Production Worker remains v89 and D1 remains at migration 0028. No production resource changed.
