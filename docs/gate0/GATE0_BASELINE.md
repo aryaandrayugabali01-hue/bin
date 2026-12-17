@@ -2155,3 +2155,14 @@ Library file `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` reopened and ma
 - Worker `biner`: version 89 / 100% traffic; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`.
 - D1 `biner-db`: binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, production storage, 28 migrations through 0028.
 - Owner secret names are absent from the active Worker binding list; values were not read. See Run 286 evidence.
+
+
+## Run 287 identity and rollback refresh — 2026-12-18T06:31:48+07:00
+
+- Authoritative ZIP SHA-256 exact: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity PASS; manifest 64/64 payload hashes and byte lengths PASS; revision 7 dated 2026-12-11.
+- Current main: `5702e7ca2e8552db7540ec57668956df495e8967`.
+- Worker `biner`: v89 active at 100%, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`. Previous v88 is `e24e7101-f494-4947-844a-e8c5a5b2721d`.
+- v88/v89 share compatibility date `2026-11-16`, `nodejs_compat`, and the same binding names/types; both point DB to the existing `biner-db` UUID. Both lack Owner-specific binding names. v88 source commit mapping and compatibility after D1 migration 0028 remain BELUM DIKETAHUI.
+- D1 `biner-db`: existing UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, storage version `production`, 28 applied migrations through 0028. Read-only Time Travel bookmark retrieval succeeded; bookmark value is not copied into this report.
+- No production resources changed. D1 reads were SELECT-only: `rows_written=0`; `changed_db=false`.
+- Detailed evidence: [Run 287](evidence/run287-live-d1-worker-rollback-pr113-slider-public-recheck-20261218-0631wib.md).
