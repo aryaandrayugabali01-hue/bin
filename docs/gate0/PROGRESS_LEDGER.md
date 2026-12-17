@@ -5469,3 +5469,10 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Evidence: [Run 283](evidence/run283-live-d1-owner-bindings-triggers-restore-verifier-20261218-0220wib.md).
 - Production impact: no public/auth page, Worker, D1, balance, ledger, round, settlement, user, session or secret changed. SELECT-only; `rows_written=0`, `changed_db=false`.
 - Gate 0 remains NO-GO. Next task: `G0-RUN284-VERIFY-CI-1656-1658-AND-REVIEW-PR111-RESTORE-CONFORMANCE`.
+
+
+
+### Run 283 CI follow-through (2026-12-18)
+- Main commit `69e2904ed47f6e099a99347b8107933b841f1de2`, Actions #1656 completed SUCCESS. Full local migration history PASS; `npm run check` PASS; `npm test` PASS, 366/366, 0 failures; production Worker deploy job SKIPPED.
+- PR #107 confirmed CLOSED/unmerged and superseded. PR #108 is MERGED. PR #111 exact head `7cc5815a1027bd12dc5cb4a499742e886a795e4a`, Actions #1658 remained IN_PROGRESS at this checkpoint; no pass claimed.
+- Production Worker remains v89 and D1 remains at migration 0028. No production resource changed.
