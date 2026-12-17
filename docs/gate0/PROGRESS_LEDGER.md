@@ -5105,3 +5105,17 @@ A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no
 - Files updated: evidence Run 263, OUTCOME_ADMIN_AUDIT.md, DATABASE_LEDGER_MAP.md, API_INVENTORY.md, MARKET_REFERENCE_AUDIT.md, GATE0_DECISION.md, GATE0_BASELINE.md, PROGRESS_LEDGER.md, QA_RELEASE_BASELINE.md.
 - Production boundary: public/auth pages unchanged; Worker unchanged; D1 unchanged; balances/ledger/rounds/settlements/users/sessions unchanged; no secrets values read; no export/restore/deploy.
 - Next exact task: G0-RUN264-PR102-CI-1484-CLOSEOUT-AND-MIGRATION-DRIFT-ACCEPTANCE — poll CI #1484, then continue source-to-deployment mapping and public baseline verification. Gate 0 NO-GO.
+
+
+## G0-RUN264-PR102-CI-1484-CLOSEOUT-AND-MIGRATION-DRIFT-ACCEPTANCE — 2026-12-17T07:27:03+07:00
+
+- **Task result:** completed exact-head CI closeout; re-read active ZIP; rechecked current main, Worker metadata/deployment, D1 schema/migrations and aggregate counts; reviewed source/migration predicates against the active ZIP.
+- **Package:** `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP CRC PASS; manifest 64/64 PASS.
+- **Repository:** main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; audit branch pre-run `5d12868afb829009bb2bb09436f744cdc8249186`, 324 ahead / 0 behind.
+- **Files created/updated:** `docs/gate0/evidence/run264-pr102-ci-and-d1-contract-recheck-20261217-0727wib.md`, `QA_RELEASE_BASELINE.md`, `DATABASE_LEDGER_MAP.md`, `OUTCOME_ADMIN_AUDIT.md`, `GATE0_DECISION.md`, and this `PROGRESS_LEDGER.md`. Evidence file commit: `35dcce12f67504d5d1525883f24f7424ac3f2e99`; subsequent document commits are listed in the Run 264 execution result.
+- **Commands/checks:** exact GitHub Actions #1484 / run `49933039320`; source pack PASS; full D1 migrations on isolated local D1 PASS; `npm run check` PASS; `npm test` 384 total / 381 pass / 0 fail / 3 TODO; deploy SKIPPED. Cloudflare D1 SELECT-only queries: rows_written=0; changed_db=false.
+- **New verified findings:** migration 0030 still recreates a PROBABILITY-only round trigger despite its table CHECK including BATCH_QUOTA; source hardcodes PROBABILITY and payout 85–95%; active ZIP requires BATCH_QUOTA and 89–95%. Active ZIP does not specify initial 50% Global target, so 0029 seed is not authorized by package. Stake hard min/max remains BELUM DIKETAHUI; WBS presets are 250/500/1,000/2,500.
+- **Blockers:** PR #102 remains open/unmerged with no independent review; Owner secret names/custody unresolved; production D1 still at 0028; Worker source provenance, public baseline, complete A/B isolation and restore acceptance remain incomplete; active product/source mismatch on BATCH_QUOTA and payout remains critical.
+- **Production impact:** no public/auth page, main, Worker, D1, balance, ledger, round, settlement, user, session or secret change; no deployment.
+- **Decision:** Gate 0 NO-GO.
+- **Next task:** `G0-RUN265-PUBLIC-BASELINE-AND-WORKER-SOURCE-PROVENANCE-CLOSEOUT`.
