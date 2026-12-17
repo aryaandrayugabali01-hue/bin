@@ -2714,3 +2714,26 @@ PR #103 adds a same-statement GLOBAL pause predicate to round creation and passe
 - Main engine hardcodes `distribution_mode='PROBABILITY'`; production 0028 triggers reject BATCH_QUOTA policy/round records. This endpoint cannot deliver the active spec's BATCH_QUOTA contract.
 - Main payout constants allow 85–95%; active spec requires 89–95%. Production settlement trigger also accepts 85–88%. These are critical API/data contract mismatches.
 - Production currently has no Koin accounts, policies, rounds or ledger events; no successful live round behavior can be inferred from empty tables.
+
+## Run 266 — Koin API, ownership and legacy route recheck (2026-12-17T09:27:59+07:00)
+
+Verified current main API routes in src/koin-engine.js:
+
+- Member GET: /api/koin/policy, /api/koin/account, /api/koin/rounds, /api/koin/rounds/:id, /api/koin/ledger.
+- Member POST: /api/koin/rounds only.
+- Admin GET: /api/admin/koin/overview, /api/admin/koin/policies, /api/admin/koin/accounts/:id, /api/admin/koin/audit, /api/admin/koin/batches.
+- Admin POST: /api/admin/koin/policies/global, /api/admin/koin/policies/per-user, /api/admin/koin/pause, /api/admin/koin/accounts/:id/provision.
+
+Ownership evidence:
+- Member handlers receive the server-resolved user from the session path; account, rounds, round detail, and ledger queries bind user.id. Round detail uses both round ID and owner user ID. Client-supplied free user_id is not used as the Member owner.
+- Admin per-user policy target is validated against an active, verified Member account. Admin routes are role-gated by the Koin dispatcher.
+- Round POST requires Idempotency-Key; the unique user/key lookup returns the existing round only when the request payload matches. Provisioning and policy changes also use idempotency keys. Round settlement uses a conditional RUNNING→SETTLED transition.
+- Legacy deposit, withdrawal, exchange, invoice, checkout, payment and trading API prefixes are routed to HTTP 410 by the legacy financial route gate. This is source-level evidence; external consumers of legacy paths remain **BELUM DIKETAHUI**.
+- The Owner bootstrap exception is not resolved on main: routeApi selects the Owner session cookie for all /api/owner/*, including /api/owner/bootstrap, while the first Owner bootstrap handler expects a Member session. The write sequence is not atomic on main. See [Owner route/session selection](https://github.com/aryaandrayugabali01-hue/bin/blob/main/src/index.js#L593-L664).
+
+Batch API limitation:
+- GET /api/admin/koin/batches exists, but no batch create/allocate endpoint exists.
+- Policy POST explicitly rejects distributionMode, mode, and batchSize; it always writes PROBABILITY. This conflicts with active ZIP BATCH_QUOTA requirements.
+
+External API consumers, exhaustive error-code/retry behavior across every legacy endpoint, and A/B resource-tampering tests against production remain **BELUM DIKETAHUI**.
+
