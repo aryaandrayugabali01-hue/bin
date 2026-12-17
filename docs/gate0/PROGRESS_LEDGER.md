@@ -5446,3 +5446,15 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Inspected tests: `koin-engine.test.mjs` round detail A/B tamper test; `notifications-runtime.test.mjs` cross-account notification test; `role-isolation.test.mjs` cross-portal role cookie tests. Active v89 bundle source also contains the ownership predicates.
 - Coverage status: notifications and round detail A/B PASS; account/balance, round list, ledger, aggregate stats and profile A/B test coverage PARTIAL.
 - Evidence: Run 279 evidence file. No production code/data changed.
+
+### Run 279 — commit and artifact index
+
+- Audit branch snapshot before this index update: `bfedc0a2fef349ae5af3c0bc70ccb2d8d8f4dd50`.
+- Evidence addendum: `c15ae40090d30f4e284aba5ac2064b20570961c3`.
+- Auth audit addendum: `a4860d92e8697e0a30a20f23167fed5bb68a78da`.
+- API inventory addendum: `80ff5cc632088cf506b1c941311838c4ccb2753d`.
+- Gate 0 decision addendum: `953aad5f80c15d73fdcdbcfeb881a6e679f53c06`.
+- Public baseline screenshots and metadata: Home `2f04eadd370d8f36419d12e13353bc27cf3743a7` / `95e1cd342fad824f678ada67c3531cdf1f3fde98`; Privacy `afbdf42acf1756553b97f3ca90a6ad044bbdf745` / `01dc9426ef808189f838b3b163ed6024ae8fcad5`; Terms `df44048e98fa61935ac81a6aad3270e23e0088cf` / `d560e97ba26a35e82a8ed81987a5d06def39292d`.
+- Public baseline manifest update: `892b0743754aa9dd946e59916d133da1246e6fa2`; decision update: `f79714cddda6ceeffac2bdfe1beb88caacd63972`.
+- Validation evidence: main CI `50046923240` and PR #106 exact-head CI `50054849405`, both validation PASS; 358/358 tests, deploy SKIPPED. Production D1 queries were SELECT-only, rows_written=0.
+- Current run did not modify source code or production resources; audit branch documentation/evidence only.
