@@ -3555,3 +3555,13 @@ PR #60 audit head e320814f1923da69b579c71fc90a67ca3abd7d2a: workflow #1507 / 499
 - Validate job: checkout, Node setup, distribution module packing, dependency install, full migration history applied to isolated local D1, and source/regression tests all completed successfully.
 - Existing `Deploy existing BINER Worker` job: **SKIPPED**. No production Worker deployment.
 - This validates the audit branch CI workflow; it does not verify production snapshot restore, production rollback, or active-ZIP functional acceptance. Production D1 remained read-only.
+
+
+## Run 272 — production snapshot restore acceptance (2026-12-17T15:36:46+07:00)
+
+- Existing snapshot workflow was run on `audit/gate0-v11` only; run [#50011669964](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/50011669964) completed SUCCESS. The one-time branch-only trigger was removed and the workflow file restored to the exact main content in audit commit `b173b701d6277f0caa49c5514c5984f8276df8da`.
+- Production D1 export was read-only: 51,078 bytes, SHA-256 `02e712a45f1fd1e5ea69cc2c94d97ebffe3f42b92309612c6870d90b7bcad710`, bookmark `00000383-00000000-00005144-4cf691cebb86780a48c744a8505d7381`.
+- Exported SQL was restored only into isolated local D1. Current main migrations 0029 and 0030 applied locally. Verifier: backup restore PASS; migration history PASS through 0030; SQLite integrity PASS; foreign-key check PASS; Global policy seeded at 50.00%.
+- `npm run check`: PASS. `npm test`: 347 passed, 0 failed, 0 skipped, 0 TODO.
+- Snapshot files were deleted from ephemeral runner storage by the workflow cleanup step. No production restore, migration, DDL/DML, Worker deployment or traffic change occurred.
+- Worker rollback/version rollback remains separately unverified. Evidence: [Run 272](`evidence/run272-owner-and-production-snapshot-restore-acceptance-20261217-1536wib.md`).
