@@ -6342,3 +6342,24 @@ Evidence: [Run 263](evidence/run263-owner-bootstrap-stale-cookie-review-20261217
 | Default policy | Migration 0029 seeds GLOBAL 50% only when absent; production currently has zero policy versions/audit rows | NO-GO |
 
 Synthetic SQLite reproduction confirms the production CHECK/trigger predicates; D1 production remained SELECT-only (rows_written=0, changed_db=false). No migration or functional implementation was run. Overall Gate 0 remains NO-GO.
+
+
+## Run 264 — exact-head CI and D1/source contract revalidation (2026-12-17T07:27:03+07:00)
+
+| Gate area | New evidence | Status |
+|---|---|---|
+| Package authority | SHA-256, ZIP CRC and 64/64 manifest payload checks PASS | PASS |
+| PR #102 validation | Exact head 7390f5c; Actions #1484 SUCCESS; 384 tests, 381 pass, 0 fail, 3 TODO; deploy skipped | PARTIAL |
+| Owner security review | PR #102 open/unmerged; review submissions 0; review threads 0 | NO-GO |
+| Production D1 | 0028 latest; 0029/0030 unapplied; Owner/guard 0; Koin accounts/ledger/rounds/policies/batches/audit 0 | NO-GO |
+| BATCH_QUOTA | Migration 0030 table CHECK includes mode but trigger at lines 100–104 still rejects it; engine hardcodes PROBABILITY | NO-GO |
+| Payout | Source and trigger allow 85–95%, active ZIP requires 89–95% | NO-GO |
+| Initial Global target | Active ZIP does not specify 50%; migration 0029 seeds 50% from later decision; initial target BELUM DIKETAHUI | NO-GO |
+| Stake limits | Current source 100–100,000; ZIP lists 250/500/1,000/2,500 presets but no hard min/max | BELUM DIKETAHUI |
+| Public baseline / restore / source provenance | Still partial or unverified | PARTIAL |
+
+**OVERALL: NO-GO.** CI success closes the exact-head validation item only. It does not satisfy independent Owner review, source/deployment provenance, production schema alignment, active BATCH_QUOTA and payout contracts, complete public baseline, account-isolation matrix, or isolated restore acceptance. No functional schema/ledger/round/provisioning change is authorized.
+
+Evidence: [Run 264](evidence/run264-pr102-ci-and-d1-contract-recheck-20261217-0727wib.md). No public/auth page, main source, production Worker, D1, balance, ledger, round, settlement, user, session or secret was changed.
+
+**Next exact task:** `G0-RUN265-PUBLIC-BASELINE-AND-WORKER-SOURCE-PROVENANCE-CLOSEOUT`.
