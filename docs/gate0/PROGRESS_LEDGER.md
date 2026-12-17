@@ -5275,3 +5275,12 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Production impact: no public/auth source, production Worker/version/traffic, D1 schema/data, balances, ledger, rounds, settlements, users, sessions or secrets changed. Only read-only production export and SELECT queries; all restore/migration work was local.
 - Decision: Gate 0 remains **NO-GO**. Snapshot restore acceptance is closed.
 - Next exact task: `G0-RUN273-AUTH-ISOLATION-A-B-NOTIFICATION-PROFILE-STATS-REGRESSION`.
+
+
+### Run 272 commit trail
+
+- Audit branch head before this commit-trail update: `ad9e887866d4d52f9debd9867914de5d196ea4d8`.
+- Temporary audit-only workflow trigger: `2fd34448b3fa996e57be020a1a62f88c5646aaec`; one-time marker: `4ce71f837bd0951077b0ddc3064b070a4de181a8`; workflow restored to main content: `b173b701d6277f0caa49c5514c5984f8276df8da`.
+- Evidence file: `ad1057e261350cb439bf92c8fb542eda8851adbd`.
+- QA baseline: `8241618a17b3d186aa1764186d6ec8a675e9dad0`; database map: `c7b4e9fb8236ed9c7623a71cd256f744e08e7ad1`; auth audit: `7c44f6d5ef6bdc6ae95fcd1e2da6ac0a6fbb0989`; decision matrix: `dd511674af5c5b7a735d4fc6f29bb9308708fb46`; progress ledger: `ddb97280ed65e3dbaeeac8d9596d087ad0bb12c9`; baseline identity: `ad9e887866d4d52f9debd9867914de5d196ea4d8`.
+- Snapshot workflow run: `50011669964`, SUCCESS; tests 347/347.
