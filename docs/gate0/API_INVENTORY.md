@@ -1,3 +1,14 @@
+## Run 277C — legacy financial API retirement gate
+
+- Deployed Worker source contains LEGACY_DISABLED_API_ROUTES for wallet, transactions, deposits, withdrawals, exchange, trading, Admin deposit/withdrawal/position/trade/account, Admin wallet adjustment, and Owner wallet/activity endpoints.
+- isLegacyFinancialApiRoute() also matches Dipay callback/invoice/status, legacy trade close/settlement, deposit/withdrawal proof and approval/rejection, and legacy MOU routes. routeApi() returns HTTP 410 with code LEGACY_FEATURE_DISABLED before normal API dispatch.
+- This is source-proven retirement behavior; direct HTTP verification was unavailable in this run, so live 410 status remains BELUM DIKETAHUI.
+- Residual UI code remains: Deposit IDR / Transfer and Admin QRIS form. The Member Log still has an enabled Top Up tab and detail route. These controls can call retired endpoints or navigate to a Top Up detail page; they do not meet the active ZIP disabled Segera Hadir requirement.
+- No legacy financial API was called, and no deposit/withdrawal/exchange/QRIS/Top Up operation was attempted.
+- Evidence: evidence/run277-live-revalidation-20261217-2025wib.md.
+
+---
+
 ## Run 277 — deployed session dispatch for Koin Admin APIs
 
 - The active Worker dispatches all `/api/admin/*` routes through `biner_admin_session` before `handleKoinRequest`. The Koin Admin handler itself accepts roles `admin` or `owner`, but the deployed session selection prevents a guard-valid Owner session from reaching that role check.
