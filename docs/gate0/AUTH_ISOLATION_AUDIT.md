@@ -2921,3 +2921,12 @@ Independent Owner blocker:
 - Member profile, notification, Koin account, round and ledger operations bind to session-derived `user.id`; round detail and notification detail include owner predicates.
 - No deployed Origin/Fetch-Metadata mutation guard or explicit OPTIONS/CORS allow-origin handler. PR #102 candidate adds guard-bound Owner sessions, atomic Member-first bootstrap and CSRF checks but remains open/unmerged/unreviewed.
 - Exact-head CI #1484 SUCCESS: 381 pass, 0 fail, 3 TODO; reviews 0, threads 0, requested reviewers none. Evidence: [Run 275](evidence/run275-api-inventory-owner-route-enforcement-20261217-1831wib.md).
+
+## Run 276 — live Owner authentication revalidation
+
+- Active Worker v89 `currentUser()` query checks session expiry and `users.status='ACTIVE'`, but does not bind Owner session validity to `owner_guard`. In the downloaded production script, `owner_guard` appears only in bootstrap insertion/lookup; currentUser has no guard predicate.
+- Production Owner bootstrap performs guard INSERT, user role UPDATE, audit insert, and session creation as separate calls, not one atomic batch. It requires `env.BINER_BOOTSTRAP_KEY`; the active Worker version binding inventory has no binding with that name.
+- Production D1 read-only counts: `owner_guard=0`, active Owner users=0. No personal records returned.
+- Main HEAD `52880de973c59bb2e2f6832b79fca4edd250e80f` has a guard-bound Owner session check and atomic bootstrap regression coverage; this source fix is not present in Worker v89. The active Worker version predates the latest main commit.
+- A separate mainline defect remains: Owner login sets `biner_owner_session`, while `/api/admin/koin/*` is resolved only from `biner_admin_session`. The Admin Koin handler accepts role `owner`, but route authentication fails first. Reproduced by PR #106 CI run `50054276129` (357 pass, 1 fail at Owner Koin API assertion). Fix candidate on `fix/gate0-owner-koin-session-scope`; rerun `50054849405` pending.
+- Critical status: production Owner bootstrap/guard is not release-safe; Owner Koin session scope requires regression pass. Gate 0 remains NO-GO.
