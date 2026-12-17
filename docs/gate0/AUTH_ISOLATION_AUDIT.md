@@ -3099,3 +3099,12 @@ PR #108 latest head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, CI #1646 SUCCESS
 - Cloudflare secret-name inventory contains only `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` for the active Worker; required `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY` are absent.
 - D1 read-only counts: one active Admin, zero active Owner, zero `owner_guard` rows. No secret values or user PII were read.
 - Owner custody remains NO-GO. No secrets, Owner identity, session or user record was created.
+
+
+## Run 287 — production Owner readiness refresh — 2026-12-18T06:41:33+07:00
+
+- Read-only production counts: active Owner users 0; active Admin users 1; `owner_guard` rows 0.
+- Active Worker v89 and previous v88 binding inventories were re-read. Both bind the existing D1 database and have the existing Admin/Google secret names, but neither exposes `OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY`.
+- D1 still has no Koin account/ledger/round/policy rows. No user or account record was read or disclosed.
+- GitHub Actions environment/secret inventory endpoints are not exposed by the connected GitHub action, so whether a required Cloudflare token is repository-scoped or environment-scoped is BELUM DIKETAHUI. The restore workflow receives an empty effective `CLOUDFLARE_API_TOKEN`.
+- Owner bootstrap and account isolation remain NO-GO. No provisioning, credential changes, user mutations or production D1 writes occurred.
