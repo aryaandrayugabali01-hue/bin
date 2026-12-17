@@ -843,3 +843,9 @@ The Koin Member Arena source (src/ui.js around lines 5042–5087) renders canoni
 Legacy GET /api/market calls getLiveMarketSnapshot() in src/index.js around line 636. src/market-data.js uses Kraken → Binance → CoinGecko ticker fallback, 5-second cache TTL, 60-second maximum stale cache, and returns 503 MARKET_DATA_UNAVAILABLE after stale expiry. Supported bases are PAXG, BTC, ETH, BNB, SOL and XRP; GOLD is a PAXG proxy. There is no true XAU/USD or EUR/USD feed in this module.
 
 A separate getLiveTradeMarketData helper supports Binance/Kraken candles for PAXG/BTC/ETH/BNB/SOL/XRP/GOLD and intervals 1m/5m/15m/1h/4h/1d/1w/1M. src/index.js imports only getLiveMarketSnapshot; the candle helper is not exposed to Koin Member by a route. The legacy UI's /api/market?symbol=... call is blocked by the legacy financial route guard (410). Provider/freshness data for the four required Member symbols remains BELUM DIKETAHUI / unavailable. The legacy provider is not accepted as the Member feed.
+
+## Run 282 — live market endpoint probe (2026-12-18)
+
+Fresh GET https://biner.my.id/api/market returned JSON body ok=false, error=MARKET_DATA_UNAVAILABLE. The Browser Rendering wrapper did not expose the upstream HTTP status in this response, so the status code is BELUM DIKETAHUI; source getLiveMarketSnapshot returns 503 after provider failure and stale-cache expiry. The endpoint currently supplies no usable ticker snapshot.
+
+This is an additional blocker: Koin Arena itself does not call this endpoint and renders placeholders; the legacy market endpoint is also currently unavailable. No market data is used for outcome.

@@ -2904,3 +2904,9 @@ Policy mismatch: Admin insertPolicy explicitly rejects distributionMode, mode an
 Security: currentUser resolves cookie session via sessions JOIN users; Admin/Owner role checks exist. Mutating methods reject mismatched Origin or Sec-Fetch-Site: cross-site with 403. Response headers include nosniff, referrer policy, frame deny and permissions policy; no permissive CORS allow-origin header is set. Auth attempts are rate-limited, but no Koin-specific per-user rate limiter was found in the inspected handler; mark BELUM DIKETAHUI / not implemented in Koin route until full route-wide proof. Legacy financial APIs return 410.
 
 Live GET /api/health returned HTTP 200 and reports mode KOIN_PREVIEW, koinEngine NOT_CONFIGURED and adminWinrate NOT_CONFIGURED. GET /api/system/info reports initial provisioning 0, Top Up DISABLED, current bounds 100–100,000, durations [15,30,45,60,300], payout 1.85–1.95. These are current-main/runtime observations; the package does not authorize all those values. No production write was performed.
+
+## Run 282 — live public API probe (2026-12-18)
+
+- GET /api/health: HTTP 200; body reports mode KOIN_PREVIEW, koinEngine NOT_CONFIGURED, adminWinrate NOT_CONFIGURED.
+- GET /api/market: response body ok=false, error MARKET_DATA_UNAVAILABLE. Browser Rendering did not expose the upstream status code; source returns 503 after no fresh/stale provider data.
+- GET /api/system/info without an authenticated session: HTTP 401. Detailed live runtime values from this endpoint are therefore BELUM DIKETAHUI in this capture; current-main source values are not treated as production proof.
