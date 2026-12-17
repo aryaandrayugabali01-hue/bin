@@ -1883,3 +1883,12 @@ Evidence: `evidence/run252-public-route-asset-restore-acceptance-20261217-0227wi
 - Current main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797` contains 30 migration files; production D1 has 28 applied through 0028. Unapplied main migrations: 0029 (default Global 50% policy/audit) and 0030 (canonical Market Reference symbol constraint).
 - Worker v89 `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` was created 2026-12-15T04:30:15.055542Z; current main commit f7a23 was committed 2026-12-15T05:53:51Z. Cloudflare version metadata source is `wrangler` and has no Git SHA; exact deployed source mapping remains BELUM DIKETAHUI.
 - Production D1 28-migration schema remains incompatible with current main's canonical symbol inputs and does not contain the default Global policy seeded by 0029. No migration was applied.
+
+
+## Run 265 - production source provenance and current-main parity (2026-12-17T08:37:20+07:00)
+
+- Worker `biner` v89 active deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic. Version metadata created `2026-12-15T04:30:15.055542Z`, ETag `5b0ad7fa6590e08417c2931038368440f0538f78268ab7cb541d012e50722ca6`; metadata has no Git SHA annotation.
+- Downloaded Worker source map `index.js.map`; computed Git blob SHA-1 for all nine `sourcesContent` entries. All 9/9 exactly match Git tree at commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` (2026-12-15T04:28:49Z). Source provenance is now evidenced.
+- Current main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797` is 20 commits ahead of that deployed snapshot. `src/ui.js` and `src/koin-engine.js` have different current-main blobs; migrations 0029/0030 are also present on main but unapplied in production. Worker v89 is therefore mapped to the historical 2b416 source snapshot, not current main.
+- Production D1 binding `DB` -> `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 24 application tables plus internal `_cf_KV`; latest applied migration 0028. Active Owner=0, Admin=1, Member=3, owner_guard=0; legacy wallets=18; Koin accounts/ledger/rounds/policy versions/batches/policy audit/admin operations=0.
+- SQL was SELECT-only: `rows_written=0`, `changed_db=false`. Full evidence: `evidence/run265-public-baseline-and-worker-source-provenance-20261217-0837wib.md`.
