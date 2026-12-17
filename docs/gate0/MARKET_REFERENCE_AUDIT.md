@@ -769,3 +769,12 @@ Current-main validateRoundInput() accepts canonical symbols, while production D1
 - Legacy chart supports 1m/5m/15m/1H/4H/1D/1W/1M, not 30m; supports PAXG/BTC/ETH/BNB/SOL/XRP/GOLD, not EUR/USD; GOLD maps to PAXG proxy (src/market-data.js:1–4, 132–135, 334–365). Cache TTL 5s, stale fallback 60s, request timeout 7s. Ticker updatedAt is fetch time rather than provider event time. Explicit Retry-After handling is BELUM DIKETAHUI.
 - The public /api/market route serves only the unfiltered snapshot (src/index.js:485–491); symbol-query requests are rejected by the legacy-route gate at lines 437 and 446–448. The legacy trade UI still calls /api/market?symbol=... (src/ui.js:3844–3845), so it is not a safe Koin feed path.
 - Existing market fallback tests passed in CI #1510, but they cover legacy market providers, not Koin's four required symbols or 30m interval. Gate 0 item 7 remains NO-GO.
+
+## Run 274 — direct provider and interval source recheck (2026-12-17T17:31:21+07:00)
+
+- Legacy `src/market-data.js:1-4` supports 1m, 5m, 15m and 1H plus 4H/1D/1W/1M; 30m is absent.
+- Ticker provider chain is Kraken → Binance → CoinGecko. Mappings cover PAXG/BTC/ETH/BNB/SOL/XRP and USDT; PAXG is a gold proxy, not direct XAU/USD, and EUR/USD is absent.
+- Existing ticker cache TTL is 5 seconds with a 60-second maximum stale fallback; ticker request timeout is 5 seconds. Legacy chart path uses 7-second provider timeout and 5-second cache with 60-second stale fallback. `updatedAt` is generated from local fetch time, not provider event time.
+- These are legacy market-data capabilities, not a Koin Member integration. Koin Home/Arena still use placeholders and the Koin refresh path does not wire the four required pairs/five timeframes. Market outcome remains independent of market data.
+- Market Reference Gate 0 remains NO-GO. No market/UI/public code changed.
+- Evidence: [Run 274](evidence/run274-owner-bootstrap-pr102-deployment-binding-recheck-20261217-1730wib.md).
