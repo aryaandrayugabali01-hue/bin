@@ -2022,3 +2022,15 @@ Production D1 was inspected with SELECT-only statements against `sqlite_master`,
 - Active Admin: 1; active Owner: 0; `owner_guard`: 0; policy control singleton: 1; enabled Global policy: 0.
 - Actual `koin_rounds` table CHECK still includes legacy `.vxc` symbols. Live triggers reject non-PROBABILITY policies/rounds and enforce 85–95% win-profit / 1.85x–1.95x total payout.
 - SQL was SELECT-only: `rows_written=0`; `changed_db=false`.
+
+
+## Run 287 production D1 read-only snapshot — 2026-12-18T06:31:48+07:00
+
+- D1 storage version is `production`; current Time Travel bookmark retrieval succeeded read-only. No restore/export was run.
+- Applied migrations remain 28 through `0028`; migrations 0029 and 0030 are unapplied in production.
+- Counts: active Owner users 0; active Admin users 1; `owner_guard` 0; legacy `wallets` 18; `koin_accounts` 0; `koin_ledger` 0; `koin_rounds` 0; `koin_policy_versions` 0; `koin_policy_batches` 0. `koin_policy_control.is_paused=0`.
+- Live `sqlite_master` definitions confirm policy/round triggers reject BATCH_QUOTA and enforce 85–95% win-profit / 1.85x–1.95x total payout. Live round symbol CHECK remains legacy `.vxc` symbols.
+- Main migration 0030 expands the symbol CHECK but reinstalls the same PROBABILITY-only and 85–95% triggers; it is not applied to production.
+- The current Time Travel bookmark exists, but plan-specific retention is BELUM DIKETAHUI. Restore is an in-place overwrite and was not rehearsed against production.
+- All D1 reads were SELECT-only: `rows_written=0`; `changed_db=false`.
+- Detailed evidence: [Run 287](evidence/run287-live-d1-worker-rollback-pr113-slider-public-recheck-20261218-0631wib.md).
