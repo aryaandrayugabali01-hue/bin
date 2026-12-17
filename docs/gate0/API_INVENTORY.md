@@ -2775,3 +2775,7 @@ External API consumers, exhaustive error-code/retry behavior across every legacy
 - First isolated CI probe `50054276129`: failed as expected, 357 passed / 1 failed; failure was exactly `guard-bound Owner session must reach Admin Koin control API` at integration test line 354. Member Koin read assertion passed.
 - Candidate fix: feature branch `fix/gate0-owner-koin-session-scope`; `requireKoinAdminUser` tries Admin session first, then only a guard-valid Owner session for Koin Admin routes. Member session remains rejected. Latest commit at report time: `f58488b1a4a72fd44190e2e11cef0e393114cf99`; rerun `50054849405` pending.
 - Production Worker v89 has the same Admin-cookie-only mapping. No production change made.
+
+### Run 276 post-fix status
+
+PR #106 candidate now passes exact-head CI run 50054849405 (358/358, no skipped/TODO; local D1 migrations and npm run check PASS). Member Koin API presence verified; Owner Koin session fallback is fixed in the feature branch only. Production Worker v89 has not received the fix.
