@@ -5526,3 +5526,10 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Worker v88 created 03:48:03Z; migration 0028 applied 04:30:11Z; v89 created 04:30:15Z. The timing supports a compatibility concern but does not prove v88's exact source commit.
 - Browser Rendering root check at 390×844 returned HTTP 200, title `Biner | BINER`, HTML SHA-256 `14ee9665b46472cb470835f570d5863f74412841907fbe93518fccfc7f47c478`; next `/privacy` request was rate-limited (429 at Browser Rendering API layer).
 - Production remains unchanged; D1 reads only, `rows_written=0`, `changed_db=false`.
+
+
+### Run 287 market reference source trace — 2026-12-18T06:38:57+07:00
+
+- Current Member Home/Arena source (`src/ui.js:5034-5090`) renders the four required symbols as static placeholders; no Member provider fetch, freshness, refresh or stale/disconnected/error states exist.
+- Separate public `GET /api/market` provider chain is Kraken → Binance → CoinGecko, 5s cache / 60s max stale, but it is not consumed by the Member UI. Its symbol set is PAXG/BTC/ETH/BNB/SOL/XRP; GOLD is PAXG proxy and EUR/USD is absent.
+- Koin outcome remains policy/snapshot driven, not price driven. Market Reference remains visual-only, but the Member feed is disconnected. See [evidence](evidence/run287-member-market-reference-source-audit-20261218-0638wib.md).
