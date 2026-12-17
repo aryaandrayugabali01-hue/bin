@@ -1082,3 +1082,8 @@ The prior claim that Member Koin API calls were absent is superseded. Current `s
 - Legacy Deposit IDR / Transfer and Admin QRIS UI remain in the deployed bundle. The legacy financial API source gate returns 410 for enumerated routes; no live financial request was invoked.
 - Member home still lists legacy `.vxc` quote symbols and unavailable placeholder values, not the four canonical symbols required by the active ZIP.
 - This is deployed-bundle evidence; no claim is made that every UI string resides in `src/index.js`. [Run 278 evidence](evidence/run278-owner-bootstrap-policy-conformance-20261217-2123wib.md)
+
+
+## Run 280G — Member Arena market integration
+
+The Member Arena UI lists the four canonical symbols but renders static placeholders for quote/chart data and does not connect to the legacy market-data module. It has round-duration controls, but no required market-reference timeframe selector for 1m/5m/15m/30m/1H. The legacy trading module's market feed is a separate UI path with PAXG/BTC/ETH/BNB/SOL/XRP/GOLD and 1m/5m/15m/1H/4H/1D periods. Detailed provider/freshness evidence: evidence/run280-market-reference-provider-audit-20261217-2343wib.md.
