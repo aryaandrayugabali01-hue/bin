@@ -5458,3 +5458,14 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Public baseline manifest update: `892b0743754aa9dd946e59916d133da1246e6fa2`; decision update: `f79714cddda6ceeffac2bdfe1beb88caacd63972`.
 - Validation evidence: main CI `50046923240` and PR #106 exact-head CI `50054849405`, both validation PASS; 358/358 tests, deploy SKIPPED. Production D1 queries were SELECT-only, rows_written=0.
 - Current run did not modify source code or production resources; audit branch documentation/evidence only.
+
+
+## Run 283 — 2026-12-18 02:20:25 Asia/Jakarta
+- Task ID: `G0-RUN283-LIVE-D1-OWNER-BINDINGS-TRIGGERS-AND-RESTORE-VERIFIER-CONFORMANCE`.
+- Package: exact SHA `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP integrity PASS; manifest 64/64; 26 artboards (9+14+3).
+- Main advanced to `69e2904ed47f6e099a99347b8107933b841f1de2` after PR #108 merged. PR #108 exact-head CI #1646 passed 366/366; deploy skipped.
+- PR #111 adds restore-verifier conformance: no required initial Global policy, no hardcoded 50%, explicit NOT_CONFIGURED state, reject migration-0029 seed. Local Node 22.16.0 syntax check PASS; isolated tests 6/6 PASS; CI #1658 in progress. Superseded PR #110 closed unmerged.
+- Refreshed live Worker v89 (100% traffic), D1 UUID and binding names. Owner-specific secret binding names absent. Production D1: migration 0028; 18 wallets; Owner/owner_guard/Koin accounts/ledger/policies/batches/rounds all 0; BATCH_QUOTA and 0.89–0.95 payout contract rejected by live triggers/schema; legacy symbols remain.
+- Evidence: [Run 283](evidence/run283-live-d1-owner-bindings-triggers-restore-verifier-20261218-0220wib.md).
+- Production impact: no public/auth page, Worker, D1, balance, ledger, round, settlement, user, session or secret changed. SELECT-only; `rows_written=0`, `changed_db=false`.
+- Gate 0 remains NO-GO. Next task: `G0-RUN284-VERIFY-CI-1656-1658-AND-REVIEW-PR111-RESTORE-CONFORMANCE`.
