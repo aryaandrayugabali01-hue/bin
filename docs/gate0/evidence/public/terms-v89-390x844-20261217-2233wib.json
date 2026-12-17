@@ -20,6 +20,13 @@
     "character_length": 19794,
     "sha256": "65f3ec78cbf3e960b1b5b732c09645f902d5f50b104615753ba2d894ed00655b"
   },
-  "source": "Cloudflare Browser Run /snapshot",
-  "mode": "read-only GET navigation"
+  "source": "Cloudflare Browser Run /screenshot (raw binary bytes)",
+  "mode": "read-only GET navigation",
+  "navigation_probe": {
+    "source": "Cloudflare Browser Run /snapshot",
+    "status": 200,
+    "title": "Syarat dan Ketentuan | BINER",
+    "captured_at": "2026-12-17T15:33:39.858Z",
+    "rendered_html_sha256": "65f3ec78cbf3e960b1b5b732c09645f902d5f50b104615753ba2d894ed00655b"
+  }
 }
