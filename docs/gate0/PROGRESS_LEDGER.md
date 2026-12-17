@@ -5412,3 +5412,13 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Production boundary: no public/auth page, Worker/version/traffic, D1 schema/data, balance, ledger, round, settlement, user, session, or secret value changed.
 - Decision: Gate 0 remains NO-GO.
 - Next exact task: `G0-RUN280-RECHECK-PR106-SECURITY-REVIEW-AND-OWNER-BOOTSTRAP-EXACT-HEAD-QA; CONTINUE-INDEPENDENT-GATE0-CHECKS-WHILE-REVIEW-PENDING`.
+
+### Run 279 — direct active Worker bundle verification (2026-12-17T22:28:56+07:00)
+
+- Retrieved active v89 script content through Cloudflare read-only GET; active script etag `5b0ad7fa6590e08417c2931038368440f0538f78268ab7cb541d012e50722ca6`; index bundle 1,204,895 characters.
+- Verified deployed source: no Owner guard predicate in currentUser; Owner bootstrap is Owner-cookie gated and non-atomic; Koin Admin routes have no Owner cookie fallback; no Origin/Fetch-Metadata guard; PROBABILITY-only; 85–95% payout; legacy .vxc market symbols.
+- Corrected mainline security evidence: current main does contain Origin/Fetch-Metadata mutation guard at src/index.js:581–588, with tests in gate0-owner-guard-source.test.mjs and owner-bootstrap-wrangler-d1.integration.test.mjs. This code is not deployed in v89.
+- Work: direct Cloudflare source inspection + current-main source/test inspection; no source upload or deploy.
+- Blocker: production remains on v89; Owner bindings absent; PR #106 unmerged; policy and payout mismatch; public baseline retrieval unavailable.
+- Evidence: `docs/gate0/evidence/run279-owner-koin-auth-policy-contract-20261217-2225wib.md`.
+- Next task remains `G0-RUN280-RECHECK-PR106-SECURITY-REVIEW-AND-OWNER-BOOTSTRAP-EXACT-HEAD-QA; CONTINUE-INDEPENDENT-GATE0-CHECKS-WHILE-REVIEW-PENDING`.
