@@ -1,3 +1,20 @@
+## Run 277 — live production, D1, Owner, and policy revalidation
+
+- Task ID: `G0-RUN277-LIVE-REVALIDATION-OWNER-BOOTSTRAP-D1-POLICY-CONFORMANCE`.
+- Timestamp: 2026-12-17T20:25:54+07:00 Asia/Jakarta.
+- Authoritative ZIP SHA-256: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; CRC PASS; manifest 64/64 PASS.
+- Repository main: `52880de973c59bb2e2f6832b79fca4edd250e80f`; audit branch before run: `d72de8449bd956dbcc89260f41c166894b9e6aa3`.
+- Worker biner v89 / `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic. D1 binding DB → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Files added/updated: `docs/gate0/evidence/run277-live-revalidation-20261217-2025wib.md`, `GATE0_BASELINE.md`, `DATABASE_LEDGER_MAP.md`, `AUTH_ISOLATION_AUDIT.md`, `API_INVENTORY.md`, `OUTCOME_ADMIN_AUDIT.md`, `QA_RELEASE_BASELINE.md`, `GATE0_DECISION.md`, `RUN_PROGRESS.md`.
+- Source evidence: deployed Worker Owner bootstrap/session dispatch differs from current main; active bindings omit Owner/bootstrap secret names; Owner and owner_guard counts are zero. PR #106 exact-head CI #50054849405 validate PASS; deploy SKIPPED.
+- DB evidence: 28 applied migrations through 0028; Koin operational tables all zero; 18 legacy wallets; trigger constraints block BATCH_QUOTA and limit payout to 85–95%. Main migrations 0029/0030 unapplied.
+- D1 query metadata: rows_written=0; changed_db=false. No production writes or deployment.
+- Tests: exact-head PR #106 validation PASS via CI; no local checkout test was run in this execution environment. Direct web open of public routes failed; no fresh public screenshot/status captured.
+- Blocker: Gate 0 remains NO-GO due Owner bootstrap/session, policy/payout mismatch, empty Koin operational data, unapplied canonical symbol migration, and incomplete fresh public baseline.
+- Next task: `G0-RUN278-OWNER-BOOTSTRAP-PRODUCTION-SOURCE-DRIFT-AND-KOIN-POLICY-CONFORMANCE-QA`.
+
+---
+
 # Gate 0 Run Progress Ledger
 
 Authoritative source: /biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip
