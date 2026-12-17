@@ -3770,3 +3770,10 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - Restore verifier PR #111 head `7cc5815a1027bd12dc5cb4a499742e886a795e4a`: local Node 22.16.0 syntax check PASS and isolated tests 6/6 PASS; Actions #1658 IN_PROGRESS at capture. Main merge CI #1656 IN_PROGRESS at capture.
 - Restore verifier now treats an absent Global policy as NOT_CONFIGURED and rejects the unspecified migration-0029 50% seed. Production restore workflow was not dispatched; no snapshot was exported or restored in this run.
 - No production Worker deployment, D1 migration/write, or restore/rollback operation occurred.
+
+
+
+### Run 283 CI follow-through (2026-12-18)
+- Main commit `69e2904ed47f6e099a99347b8107933b841f1de2`, Actions #1656 completed SUCCESS. Full local migration history PASS; `npm run check` PASS; `npm test` PASS, 366/366, 0 failures; production Worker deploy job SKIPPED.
+- PR #107 confirmed CLOSED/unmerged and superseded. PR #108 is MERGED. PR #111 exact head `7cc5815a1027bd12dc5cb4a499742e886a795e4a`, Actions #1658 remained IN_PROGRESS at this checkpoint; no pass claimed.
+- Production Worker remains v89 and D1 remains at migration 0028. No production resource changed.
