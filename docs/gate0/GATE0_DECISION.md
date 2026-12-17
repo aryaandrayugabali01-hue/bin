@@ -6956,3 +6956,12 @@ A fresh production GET /api/market returned MARKET_DATA_UNAVAILABLE. The Member 
 - `src/index.js:817–840` permits first-Owner bootstrap only when Owner login credentials are not configured and a valid 256-bit `BINER_BOOTSTRAP_KEY` is present; missing/invalid key returns 503. Bootstrap then batches guard, role, Owner session, audit, and Member-session revocation.
 - Existing `tests/owner-bootstrap-wrangler-d1.integration.test.mjs:214–476, 535–622` covers atomic rollback on audit failure, first bootstrap, recovery, second-attempt rejection, and Owner login/guard binding. `tests/gate0-owner-guard-source.test.mjs` checks session guard and atomic batch structure.
 - Deployed Worker settings lack all three required Owner binding names; production has 0 Owner users and 0 owner_guard rows. This is an environment/provisioning blocker, not a proven source defect. No secrets or Owner user were created during Gate 0.
+
+
+
+### Run 283 final checkpoint — 2026-12-18
+- PR #111 merged to main as `a85ff7b63442441da080469c388144f08c97e66a`; exact-head CI #1658 SUCCESS: local migration history PASS, `npm run check` PASS, `npm test` PASS 369/369, deploy SKIPPED.
+- Main post-merge CI #1662 was IN_PROGRESS at final capture; local D1 migration step completed, source/regression validation still running. No main post-merge pass claimed yet.
+- Owner source path is implemented and covered by isolated integration tests; production configuration is the blocker: deployed Worker lacks OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY; D1 has no Owner user or owner_guard row. No secrets or users were provisioned.
+- Public web revalidation for root/privacy/terms/admin login/owner login returned “URL is not accessible”; no fresh HTTP status or screenshot is claimed. Prior Run 282 browser evidence remains the last verified baseline.
+- Exact next task: `G0-RUN284-VERIFY-MAIN-CI-1662-AND-COMPLETE-PUBLIC-BASELINE-ROUTE-AND-ROLLBACK-EVIDENCE`. Continue independent Gate 0 work; do not activate Owner or mutate production until the Gate 0 release conditions are satisfied.
