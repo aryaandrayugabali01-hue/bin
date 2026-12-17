@@ -6,3 +6,5 @@
 -- The first Global policy must be explicitly configured by an authorized Admin
 -- through the authenticated Admin Winrate API. Until an effective Global policy
 -- exists, round creation remains fail-closed.
+-- SELECT 1 keeps the migration executable without changing D1 state.
+SELECT 1;
