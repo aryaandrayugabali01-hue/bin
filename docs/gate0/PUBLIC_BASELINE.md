@@ -2045,3 +2045,15 @@ Evidence: `evidence/run252-public-route-asset-restore-acceptance-20261217-0227wi
 - Source/deployment provenance: Worker v89 source map matches all 9 source modules at main-history commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`; current main is later and has changed `src/ui.js` and `src/koin-engine.js`. Full hash evidence: `evidence/run265-public-baseline-and-worker-source-provenance-20261217-0837wib.md`.
 - Visual comparison: fresh same-viewport screenshot is persisted; numeric pixel-diff/SSIM against the prior 390x844 screenshot was not run. Admin/Owner visual comparison remains open. Overall public baseline remains PARTIAL, not GO.
 - No public/auth source, route, shared component, Worker or production data changed.
+
+## Run 266 — production source parity recheck (2026-12-17T09:27:59+07:00)
+
+- Active Worker remains version **89** (dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b), 100% traffic. Its current content/source-map endpoint returns nine source entries; this run re-read the deployed bundle.
+- The deployed source-map snapshot remains the Run 265 baseline snapshot at commit 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f. Current main is f7a23ff8dc5549f6980c213ff5fb69225a1ca797; main's src/ui.js and src/koin-engine.js are not yet deployed.
+- Public-facing publicLandingView and authView bodies were unchanged in the source comparison. src/public-shell.js, src/legal-pages.js, and static-asset modules remain in the deployed source snapshot. The shared render() function changed on main for Member routing; production has not received that change.
+- Legacy IDR/sample markup remains in legacy non-Member view functions, but the userArea renderer maps Member home, profit, and profile to the Koin-specific views. The legacy financial API route gate returns HTTP 410 for deposit/withdrawal/exchange/payment/checkout paths. No production Member page was changed in this run.
+- The last successful HTTP baseline remains Run 265: 40/42 checked URLs returned HTTP 200; sitemap returned 404 and an intentionally invalid MOU UUID returned 410. The current web page-open attempt could not retrieve biner.my.id; that is a tooling access failure, not a new site HTTP status. Run 265's 390×844 screenshot and SHA-256 remain the last verified visual baseline.
+- No production deployment, public-page edit, or screenshot replacement occurred.
+
+Evidence: [public shell](https://github.com/aryaandrayugabali01-hue/bin/blob/main/src/public-shell.js), [UI render and Member routing](https://github.com/aryaandrayugabali01-hue/bin/blob/main/src/ui.js#L5292-L5302), [legacy API 410 gate](https://github.com/aryaandrayugabali01-hue/bin/blob/main/src/index.js#L408-L455), [Run 265 baseline evidence](https://github.com/aryaandrayugabali01-hue/bin/tree/audit/gate0-v11/docs/gate0/evidence/public).
+
