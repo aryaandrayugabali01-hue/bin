@@ -1827,3 +1827,12 @@ SELECT-only D1 aggregate against `biner-db`:
 - Migration 0029 seeds Global 50% only if no Global policy exists and an active Admin/Owner actor is available. Production has one ACTIVE Admin but no Global policy; migration 0029 remains unapplied. No seed was run.
 - Local QA: new test branch replays schema through 0028 with synthetic Admin/Member/legacy round, then applies 0029/0030 in isolated in-memory SQLite; legacy .vxc round and reservation/ledger are preserved. GitHub Actions #1510 also applied all 30 migrations to fresh isolated Wrangler local D1. No production export/restore was run.
 - No DDL/DML/migration/restore or production data mutation. Production Koin rows remain zero. Full details: evidence/run269-local-migration-0028-to-0030-compatibility-20261217-1227wib.md.
+
+
+## Run 270 — fresh production D1 schema and row snapshot (2026-12-17T13:26:50+07:00)
+
+- D1 catalog lists 24 tables, including `koin_accounts`, `koin_admin_operations`, `koin_ledger`, `koin_policy_audit`, `koin_policy_batches`, `koin_policy_control`, `koin_policy_versions`, `koin_rounds`, and `owner_guard`. The Koin tables exist; they are not populated.
+- `d1_migrations` count = 28; latest is `0028_winrate_multiplier_contract.sql`. 0029/0030 are not applied.
+- SELECT-only counts: Koin accounts 0; ledger 0; rounds 0; policy versions 0; policy batches 0; admin operations 0; policy audit 0; owner_guard 0; Owner users 0; ACTIVE Admin users 1; legacy wallets 18. `koin_policy_control` singleton exists and `is_paused=0`.
+- Current `koin_rounds.symbol` CHECK remains legacy `.vxc` only. The active triggers `koin_policy_config_only_winrate` and `koin_round_probability_only` reject BATCH_QUOTA. Settlement checks permit profit factor 85–95, while the active ZIP requires 89–95.
+- All queries were SELECT-only; each reported `rowsWritten=0`. No DDL/DML/migration was issued. Full schema evidence and the production snapshot export/restore blocker are in Run 270 evidence.
