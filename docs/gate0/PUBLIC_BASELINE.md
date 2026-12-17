@@ -2122,3 +2122,8 @@ Cloudflare Browser Run produced successful navigation probes and complete raw sc
 A fresh web retrieval attempt for https://biner.my.id/, /privacy, and /terms returned internal access errors from the web retrieval service. This is a tool-access failure, not evidence that the routes are down. No new HTTP status or screenshot is claimed. Prior route/screenshot evidence remains retained; public baseline status stays PARTIAL pending an actual browser/HTTP capture.
 
 Evidence: evidence/run280-live-worker-source-d1-policy-isolation-20261217-2325wib.md.
+
+
+## Run 280D — Cloudflare domain routing
+
+Cloudflare read-only inspection confirms zone biner.my.id is active and the existing Workers custom-domain record maps hostname biner.my.id to service biner in production (enabled=true, previews disabled). The DNS AAAA record is proxied and its origin_worker_id matches the custom-domain record. The zone Workers Routes list is empty because this hostname uses the custom-domain mechanism. Direct web retrieval of /, /privacy, and /terms still failed internally, so no new HTTP status or screenshot is claimed. Public baseline remains PARTIAL pending browser/HTTP capture. Evidence: evidence/run280-cloudflare-public-domain-routing-20261217-2340wib.md.
