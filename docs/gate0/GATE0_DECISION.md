@@ -6785,3 +6785,8 @@ Next exact task: verify PR #107 exact-head CI, complete remaining Koin/Admin tar
 ## Run 280B — restore/rollback readiness
 
 **Gate 0 remains NO-GO.** A manual production-snapshot-to-local-D1 workflow exists and is non-destructive by design, but it has not been run. Its verifier currently requires migration 0030 and an active Global policy, with a 50.00% assertion for the seeded policy; the active ZIP does not specify that initial target. Cloudflare history confirms previous Worker version 88 exists, but no traffic rollback rehearsal or post-rollback acceptance was performed. The workflow cannot be dispatched through the current connected GitHub actions. Details: [Run 280B evidence](evidence/run280-restore-rollback-capability-review-20261217-2335wib.md).
+
+
+## Run 280C — Koin A/B unit regression CI result
+
+PR #107 exact-head CI run 50102286347 (#1578) completed successfully: full local migration history PASS, source packing PASS, npm run check PASS, npm test PASS, 364/364 tests, 0 failures. The new synthetic A/B tests cover Koin account/statistics, round list and ledger reads for both Member identities and reject foreign user_id query parameters. The Worker deployment job was SKIPPED; PR #107 remains draft/open and is not merged. This improves service-level ownership evidence but full Worker + local D1 integration coverage is still required. Gate 0 remains NO-GO due deployed Worker v89 and outcome/payout/Owner blockers. Evidence: evidence/run280-live-worker-source-d1-policy-isolation-20261217-2325wib.md.
