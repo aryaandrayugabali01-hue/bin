@@ -24,7 +24,12 @@ test('restored snapshot verifies integrity, foreign keys, migration 0030, option
   assert.match(verifier, /PRAGMA foreign_key_check/);
   assert.match(verifier, /0030_koin_canonical_market_reference_symbols\.sql/);
   assert.match(verifier, /effective_at<=/);
-  assert.match(verifier, /target_winrate_bp\), 5000/);
+  assert.doesNotMatch(verifier, /Global Winrate must exist/);
+  assert.match(verifier, /does not authorize an automatic initial Global Winrate default/);
+  assert.doesNotMatch(verifier, /target_winrate_bp\), 5000/);
+  assert.match(verifier, /BATCH_QUOTA/);
+  assert.match(verifier, /BETWEEN 89 AND 95/);
+  assert.match(verifier, /BETWEEN 18900 AND 19500/);
   assert.match(verifier, /BTC\/USDT/);
   assert.match(verifier, /XAU\/USD/);
   assert.match(verifier, /BACKUP_RESTORE_VERIFIED: PASS/);
