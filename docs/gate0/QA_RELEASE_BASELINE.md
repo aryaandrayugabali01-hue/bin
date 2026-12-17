@@ -3602,3 +3602,7 @@ PR #60 audit head e320814f1923da69b579c71fc90a67ca3abd7d2a: workflow #1507 / 499
 - PR #106 first regression run `50054276129`: full local migration step PASS; `npm test` failed intentionally at Owner Koin session assertion, 357 passed / 1 failed. This reproduces the route-cookie mismatch.
 - Candidate fix on `fix/gate0-owner-koin-session-scope` updates only `src/index.js` and the Wrangler/D1 integration test. CI rerun `50054849405` was in progress at report preparation. PR remains unmerged; deploy job is not eligible on PR events.
 - Production Worker, production D1, public pages, balances, ledger, rounds, settlements and users were not changed.
+
+### Run 276 post-fix CI result
+
+PR #106 head f58488b1a4a72fd44190e2e11cef0e393114cf99, workflow run 50054849405: SUCCESS. Full local migration history PASS; npm run check PASS; npm test 358 passed, 0 failed, 0 skipped, 0 TODO. The Owner Koin overview assertion passed and the Member-session denial assertion passed. Deploy job 154311719117 SKIPPED. PR #106 remains OPEN/unmerged; production Worker/D1 unchanged.
