@@ -5340,3 +5340,9 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Production impact: no public/auth page, Worker/version/traffic, D1 schema/data, balance, ledger, round, settlement, user, session or secret changed. No deployment/migration.
 - Decision: Gate 0 remains NO-GO.
 - Next task: `G0-RUN276-REPRODUCE-MEMBER-KOIN-API-GAP-AND-OWNER-KOIN-SESSION-SCOPE-IN-ISOLATED-QA`.
+
+### Run 275 commit trail
+- Audit documentation commit: `b99d4ee31ea38cb4e33e0699de798a75ea0384d3`.
+- Files committed: docs/gate0/API_INVENTORY.md; AUTH_ISOLATION_AUDIT.md; FRONTEND_ROUTE_MAP.md; DATABASE_LEDGER_MAP.md; OUTCOME_ADMIN_AUDIT.md; MARKET_REFERENCE_AUDIT.md; QA_RELEASE_BASELINE.md; GATE0_BASELINE.md; GATE0_DECISION.md; PROGRESS_LEDGER.md; evidence/run275-api-inventory-owner-route-enforcement-20261217-1831wib.md.
+- Evidence blob SHA: `c93931329a2db60aa8e002ccfbf698065fd2cd4c`.
+- No application/runtime source changed; audit branch only; no production deployment.
