@@ -1906,3 +1906,12 @@ D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`. Read-only query ve
 - Trigger definitions in production still enforce PROBABILITY-only and 85–95% profit. All D1 Studio reads report rowsWritten=0.
 - No DDL/DML/migration/restore was run.
 - Evidence: [Run 279](evidence/run279-owner-koin-auth-policy-contract-20261217-2225wib.md).
+
+
+## Run 280 — production D1 recheck
+
+Read-only D1 inventory confirms 26 visible tables including owner_guard and all Koin account/ledger/round/policy tables. Applied migration count is 28, latest ID 28. Counts: owner_guard 0; koin_accounts 0; koin_ledger 0; koin_rounds 0; koin_policy_versions 0; koin_policy_batches 0; koin_policy_audit 0; wallets 18; users by role: admin 1, user 3, owner 0. D1 query metadata reports rows_written=0 and changed_db=false.
+
+Main contains migrations 0029 and 0030, neither applied in production. Migration 0029 inserts a 50.00% Global policy, although the active ZIP specifies Global as the default scope but does not specify an initial target percentage. Migration 0030 changes canonical symbol constraints but re-adds the probability-only round trigger. No production schema/data change was made.
+
+Evidence: evidence/run280-live-worker-source-d1-policy-isolation-20261217-2325wib.md.
