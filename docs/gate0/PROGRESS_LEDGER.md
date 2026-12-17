@@ -5508,7 +5508,7 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 
 - Task ID: `G0-RUN287-VERIFY-PR113-CI-AND-ROLLBACK-COMPATIBILITY-AND-PUBLIC-BASELINE`.
 - Authoritative package reopened and verified: SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP integrity PASS; manifest 64/64 payload hashes + byte lengths PASS.
-- Current main `5702e7ca2e8552db7540ec57668956df495e8967`; existing audit branch `audit/gate0-v11` remains 741 ahead / 5 behind main. No rebase/merge performed.
+- Current main `5702e7ca2e8552db7540ec57668956df495e8967`; existing audit branch `audit/gate0-v11` current head `69e7e25fd1cd217d128dfc272301d4977754fb8d`, 780 ahead / 5 behind main; PR #60 remains draft/open against older base `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`. No rebase/merge performed.
 - Worker v89 remains 100% traffic; v88/v89 metadata, bindings and D1 target rechecked. v88 source commit mapping and post-0028 compatibility remain BELUM DIKETAHUI.
 - Production D1 read-only snapshot: migration 0028; active Owner 0, active Admin 1, owner_guard 0, legacy wallets 18, Koin accounts/ledger/rounds/policies/batches 0. Current Time Travel bookmark retrieval succeeded. `rows_written=0`; `changed_db=false`.
 - Current main source and live triggers remain PROBABILITY-only and 85–95% profit; BATCH_QUOTA rejected. Active ZIP requires BATCH_QUOTA and 89–95% profit.
