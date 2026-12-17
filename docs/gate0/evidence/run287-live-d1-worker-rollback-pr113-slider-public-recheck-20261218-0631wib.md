@@ -16,7 +16,7 @@ Package SHA-256: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572
 ## 2. Repository and deployed identity
 
 - Current remote `main`: `5702e7ca2e8552db7540ec57668956df495e8967`.
-- Existing audit branch `audit/gate0-v11` remains the documentation branch. It is diverged from current main (741 commits ahead / 5 behind); its draft audit PR #60 remains unmerged. This run did not rebase or merge that branch.
+- Existing audit branch `audit/gate0-v11` remains the documentation branch. Current head is `69e7e25fd1cd217d128dfc272301d4977754fb8d`, 780 commits ahead / 5 behind current main; PR #60 remains draft/open and targets older base `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`. No rebase or merge was performed. This run did not rebase or merge that branch.
 - Active Worker `biner`: version 89, version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic; created 2026-12-15T04:30:15Z.
 - Previous Worker version 88: `e24e7101-f494-4947-844a-e8c5a5b2721d`, created 2026-12-15T03:48:03Z.
 - v88 and v89 have the same compatibility date (`2026-11-16`), `nodejs_compat`, and binding names/types. Both bind `DB` to the existing `biner-db` UUID. Both expose only the existing Admin/Google secret binding names; `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent from both version binding lists. Secret values were not read.
