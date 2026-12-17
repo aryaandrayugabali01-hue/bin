@@ -2072,3 +2072,12 @@ Evidence: [public shell](https://github.com/aryaandrayugabali01-hue/bin/blob/mai
 - 390x844 CSS px, DPR1, mobile/touch JPEG quality60; wait for visible h1 + 2.5s. Raw 42,341 bytes; SHA-256 `53bcc39cc527fcedd1d5011190c5846362a79916247ca7f85947d7901986b3c3`. Artifact: `evidence/public/run271-home-v89-390x844-ready-20261217.jpeg.base64` and matching JSON.
 - Numeric pixel-diff/SSIM vs Run265 same viewport not run; Admin/Owner authenticated visual comparison and browser build remain BELUM DIKETAHUI. Public baseline remains PARTIAL.
 - No public/auth source or production resource changed.
+
+
+### Run 271 numeric same-viewport comparison — public Home parity PASS
+
+- Compared Run265 and Run271 raw JPEGs at identical 390x844 CSS px, DPR 1, mobile/touch viewport; both JPEG quality 60. Raw SHA-256: Run265 `dd630d8a9399f4cd00af3c679586e8e41f54674dc6b470d049297ce13aecc2cc`; Run271 `53bcc39cc527fcedd1d5011190c5846362a79916247ca7f85947d7901986b3c3`.
+- Method: decode to RGB; a pixel is changed when any channel differs by more than 24; calculate changed-pixel ratio, normalized RGB MAE and PSNR; inspect bounding box; mask only the moving awards-ticker text band x=0..389, y=366..409 (exclusive upper bounds x=390, y=410), matching the previously documented dynamic-region mask.
+- Raw: 6,324 changed pixels / 329,160 (1.9213%); normalized RGB MAE 0.00675768; PSNR 25.837 dB; bounding box x=4..384, y=368..406.
+- After ticker mask: 0 changed pixels outside the mask; 0.0000% changed-pixel ratio; normalized RGB MAE 0.00006089; PSNR 58.906 dB. All thresholded differences are inside the ticker mask. Static Home content parity PASS. SSIM was not calculated.
+- This closes the public Home same-viewport visual comparison. The 42-URL route/asset smoke and representative public Home/Privacy/Terms screenshot evidence complete the public-page baseline scope. Authenticated Admin/Owner visual checks remain separate QA/auth evidence, not public-page baseline evidence.
