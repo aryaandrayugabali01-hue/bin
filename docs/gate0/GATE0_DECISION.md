@@ -6748,3 +6748,9 @@ Current main includes an Origin/Fetch-Metadata mutation guard and Owner guard/bo
 - Current-main CI 50046923240 confirms Owner bootstrap/guard integration tests pass; exact-head PR #106 CI 50054849405 confirms Owner Koin session regression and 358/358 tests pass.
 - Codex code review on PR #106 current head completed with no findings. This is not a formal GitHub approval; formal reviews=0 and security_review metadata remains null.
 - Production v89 remains unchanged and lacks the fixes, so Owner bootstrap/Koin Admin and security release gates remain NO-GO.
+
+### Run 279 public baseline update (2026-12-17T22:37:36+07:00)
+
+- Current public Home, Privacy, and Terms navigation probes returned HTTP 200. Complete same-viewport 390×844/DPR1/JPEG60 screenshots and raw-byte SHA-256 evidence are now persisted for all three routes.
+- Latest full route/asset smoke remains Run 271 (42 URLs, 40×200, expected sitemap 404 and retired invalid-MOU 410; 22/22 assets 200).
+- New pixel-diff attempt was rate-limited; no new visual parity result is claimed. Admin/Owner authenticated visual comparison remains open. Public baseline improves but remains PARTIAL, not GO.
