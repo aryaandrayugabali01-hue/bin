@@ -2754,3 +2754,13 @@ External API consumers, exhaustive error-code/retry behavior across every legacy
 - Candidate adds atomic D1 batch handling for guard claim, role promotion, session issuance and audit, plus CSRF Origin/Fetch-Metadata checks and dual-scope auth rate-limit admission.
 - Exact-head CI #1484 passes 381 tests with 3 TODO; deployment skipped. Review submissions and threads remain 0. This static review is not an independent human review.
 - Production Owner identity/custody, Owner secrets, and external consumer inventory remain BELUM DIKETAHUI. Evidence: [Run 268](evidence/run268-owner-bootstrap-pr102-review-and-live-d1-20261217-1130wib.md).
+
+
+## Run 275 — live Worker API inventory and Owner route enforcement recheck (2026-12-17T18:31:23+07:00)
+
+- Live Worker source map confirms Member Koin routes: GET policy/account/rounds/round detail/ledger; POST rounds. Admin Koin routes: GET overview/policies/audit/batches/account detail; POST global/per-user policy, pause and provisioning. No batch-create/allocation endpoint exists.
+- Member Koin handlers bind account, round list/detail and ledger reads to session-derived `user.id`; round detail uses `WHERE id=? AND user_id=?`. Round creation uses `user.id` for idempotency lookup and insert.
+- Live `src/ui.js` contains zero Member `api('/api/koin...')` calls and zero `POST /api/koin/rounds` callers. It calls five Admin Koin endpoints only (overview, policies, global, per-user, provisioning).
+- `/api/admin/koin/*` route dispatch selects `biner_admin_session`; Koin handler also allows Owner role, but Owner login issues `biner_owner_session`. Owner access to Admin Koin APIs is inconsistent/unverified.
+- Legacy route guard returns 410 for old wallet/payment/trading paths and for `GET /api/market?symbol=...`/`?rates=...`; the in-repo chart caller uses the symbol query form.
+- External API consumers beyond same-origin UI and scheduled Worker remain BELUM DIKETAHUI. Full evidence: [Run 275](evidence/run275-api-inventory-owner-route-enforcement-20261217-1831wib.md).

@@ -1220,3 +1220,11 @@ Critical mismatches with the active ZIP:
 - Production migration ledger remains at 0028. Koin accounts, rounds, ledger, policies, batches and policy audit are all empty; no live outcome/settlement behavior can be empirically exercised.
 - No functional outcome/ledger/schema code was changed. Outcome/Admin Gate 0 remains NO-GO.
 - Evidence: [Run 274](evidence/run274-owner-bootstrap-pr102-deployment-binding-recheck-20261217-1730wib.md).
+
+
+## Run 275 — live deployed Koin engine source recheck (2026-12-17T18:31:23+07:00)
+
+- Live Worker `src/koin-engine.js` differs from current main. Deployed engine forces `PROBABILITY`, sets batch size null, and contains no `BATCH_QUOTA` implementation or batch-create endpoint.
+- Deployed payout range remains 85–95%, not the locked 89–95%.
+- Deployed round validator accepts legacy `.vxc` symbols (`XAUUSD.vxc`, `BTCUSD.vxc`, `CADJPY.vxc`, `EURUSD.vxc`, `EURCAD.vxc`, `XAGUSD.vxc`), not the final four canonical pairs.
+- Koin operational tables are empty; live outcome/settlement cannot be empirically validated against production records. Evidence: [Run 275](evidence/run275-api-inventory-owner-route-enforcement-20261217-1831wib.md).

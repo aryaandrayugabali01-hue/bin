@@ -5324,3 +5324,19 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - docs/gate0/GATE0_DECISION.md: 41b9f3ec1fc8c9a6946d72d76e9af577064945d1
 - docs/gate0/QA_RELEASE_BASELINE.md: 6dc3be2fbef93125b9cbd64414b9ed83aae1295d
 - Evidence file commit: f52d46c2cf7b56d9f3e852f04431a07760400f69
+
+
+## Run 275 — live API inventory and Owner route enforcement recheck (2026-12-17T18:31:23+07:00)
+
+- Task ID: `G0-RUN275-API-INVENTORY-AND-OWNER-ROUTE-ENFORCEMENT-RECHECK`.
+- Package: exact SHA `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; CRC PASS; manifest 64/64 PASS.
+- Repository: main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; audit parent `4bf5782f15139a28e03b1c4fca097f4354d15bad`.
+- Worker: `biner` v89, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, traffic 100%.
+- D1: `DB` -> `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 24 application tables plus `_cf_KV`; 28 migrations through 0028.
+- Completed: verified ZIP hash/CRC/manifest; fetched live Worker source map and compared Git blob hashes for index/Koin/UI; mapped Member/Admin Koin endpoints; checked Owner session/role enforcement and PR #102; checked Member/Admin UI API calls; refreshed D1 SELECT counts and migration history.
+- Findings: deployed Owner guard check absent and bootstrap non-atomic; Owner/Admin Koin cookie namespace mismatch; Member UI has no Koin Member API calls; live engine has PROBABILITY only, payout 85–95 and legacy symbols; market symbol query is blocked 410.
+- Checks: package SHA/CRC/manifest PASS; Cloudflare source/version/deployment/secret reads PASS; D1 SELECT `rows_written=0`, `changed_db=false`, `changes=0`; PR #102 exact-head CI #1484 SUCCESS (381 pass, 0 fail, 3 TODO). Local npm commands not run because no runtime code changed.
+- Files updated on audit branch: API_INVENTORY, AUTH_ISOLATION_AUDIT, FRONTEND_ROUTE_MAP, DATABASE_LEDGER_MAP, OUTCOME_ADMIN_AUDIT, MARKET_REFERENCE_AUDIT, QA_RELEASE_BASELINE, GATE0_BASELINE, GATE0_DECISION, PROGRESS_LEDGER and Run275 evidence.
+- Production impact: no public/auth page, Worker/version/traffic, D1 schema/data, balance, ledger, round, settlement, user, session or secret changed. No deployment/migration.
+- Decision: Gate 0 remains NO-GO.
+- Next task: `G0-RUN276-REPRODUCE-MEMBER-KOIN-API-GAP-AND-OWNER-KOIN-SESSION-SCOPE-IN-ISOLATED-QA`.

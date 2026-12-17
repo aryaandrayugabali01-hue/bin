@@ -1052,3 +1052,11 @@ Preview/confirm uses one sheet: PRATINJAU opens the sheet without POST/reservati
 Admin artboards: Global and Per User share one Winrate tab, not separate screens; no BATCH_QUOTA, pause/resume or effective-time controls; Audit Log reads generic /api/admin/audit rather than /api/admin/koin/audit. Three Admin screens remain PARTIAL/NO-GO.
 
 Tests are primarily static source/markup assertions; browser E2E for all 26 artboards is not evidenced.
+
+
+## Run 275 — production Member Koin API wiring check (2026-12-17T18:31:23+07:00)
+
+- Live Member Koin preview/selection markup exists, but `src/ui.js` has zero Member `/api/koin/*` calls, zero `loadMemberKoinData` references and zero round-creation POST callers. Member preview is visual-only at this source revision.
+- Admin UI calls overview, policies, global policy, per-user policy and provisioning only; pause, Koin audit and batches are not called.
+- The UI source still contains `Rp`, `IDR`, `DATA CONTOH` and demo fixture values in prototype Member panels. Browser reachability per approved route remains BELUM DIKETAHUI.
+- The market chart caller uses `/api/market?symbol=...`, which the live legacy-route guard returns as 410. Evidence: [Run 275](evidence/run275-api-inventory-owner-route-enforcement-20261217-1831wib.md).

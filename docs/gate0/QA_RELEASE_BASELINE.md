@@ -3587,3 +3587,11 @@ PR #60 audit head e320814f1923da69b579c71fc90a67ca3abd7d2a: workflow #1507 / 499
 - Candidate `wrangler.jsonc` `secrets.required` and its GET `/workers/scripts/biner/secrets` preflight are aligned with Cloudflare's documented Wrangler/Secrets APIs. Official Wrangler configuration docs updated 2026-12-16; Secrets List API documents names-only inventory. This validates the mechanism, not the missing production configuration or authorization.
 - Candidate deploy remains gated by explicit release authorization and Gate 0 evidence. No deploy, production migration, secret write, Owner provisioning or session mutation occurred.
 - Evidence: [Run 274](evidence/run274-owner-bootstrap-pr102-deployment-binding-recheck-20261217-1730wib.md).
+
+
+## Run 275 — exact deployed source and Owner candidate CI recheck (2026-12-17T18:31:23+07:00)
+
+- Live Worker v89 and deployment traffic re-read; 100% traffic remains on version 89. No deployment or traffic shift occurred.
+- PR #102 exact head `7390f5c539a491c852227a475b2b623372671511`; Actions #1484 / run `49933039320` SUCCESS; 381 pass, 0 fail, 3 TODO. Reviews 0, threads 0, requested reviewers none.
+- No local `npm run check` or `npm test` was executed because this run changed documentation only. Exact-head CI validates the Owner candidate branch, not deployed Worker v89.
+- D1 SQL was SELECT-only; `rows_written=0`, `changed_db=false`, `changes=0`. Evidence: [Run 275](evidence/run275-api-inventory-owner-route-enforcement-20261217-1831wib.md).

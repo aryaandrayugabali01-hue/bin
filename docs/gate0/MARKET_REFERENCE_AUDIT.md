@@ -778,3 +778,11 @@ Current-main validateRoundInput() accepts canonical symbols, while production D1
 - These are legacy market-data capabilities, not a Koin Member integration. Koin Home/Arena still use placeholders and the Koin refresh path does not wire the four required pairs/five timeframes. Market outcome remains independent of market data.
 - Market Reference Gate 0 remains NO-GO. No market/UI/public code changed.
 - Evidence: [Run 274](evidence/run274-owner-bootstrap-pr102-deployment-binding-recheck-20261217-1730wib.md).
+
+
+## Run 275 — live market API path and symbol mapping recheck (2026-12-17T18:31:23+07:00)
+
+- Deployed Koin engine still validates legacy `.vxc` symbols, not the final canonical four pairs.
+- The in-repo chart caller requests `GET /api/market?symbol=...`; the live legacy-route guard returns HTTP 410 for `symbol` and `rates` query parameters. Only no-query `GET /api/market` bypasses that guard.
+- Member Koin UI has no Member Koin API calls, so final pair/timeframe freshness and loading/stale/disconnect behavior remain BELUM DIKETAHUI.
+- Evidence: [Run 275](evidence/run275-api-inventory-owner-route-enforcement-20261217-1831wib.md).

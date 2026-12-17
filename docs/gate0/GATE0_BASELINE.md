@@ -2003,3 +2003,13 @@ Next exact task: **G0-RUN267-FRONTEND-ROUTE-STATE-ACCEPTANCE-AND-OWNER-PR-REVIEW
 - D1: binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, backend version `production`; D1 Time Travel current bookmark `00000383-00000000-00005144-4cf691cebb86780a48c744a8505d7381`.
 - Execution mode: production inspection/export read-only; restore and migration verification only in isolated local D1. No production migration, DDL/DML, provisioning or deployment.
 - D1 metadata `num_tables=0` conflicts with the 24 application tables returned by SQL catalog; this discrepancy remains documented.
+
+
+## Run 275 — production source/binding identity refresh (2026-12-17T18:31:23+07:00)
+
+- Exact package SHA `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; CRC PASS; manifest 64/64 PASS.
+- GitHub main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; audit branch parent before this run `4bf5782f15139a28e03b1c4fca097f4354d15bad`.
+- Worker `biner` v89 / `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; active deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic; domain `https://biner.my.id`.
+- Live binding `DB` -> `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`. Secret names only: Admin and Google; Owner names absent.
+- Source map has nine modules. Deployed `src/index.js` matches main; deployed `src/koin-engine.js` and `src/ui.js` do not. D1 has 24 application tables plus internal `_cf_KV`, 28 migrations through 0028.
+- Production inspection remained read-only; no runtime or production resource changed. Evidence: [Run 275](evidence/run275-api-inventory-owner-route-enforcement-20261217-1831wib.md).

@@ -2911,3 +2911,13 @@ Independent Owner blocker:
 - Cloudflare exact secret-list API confirms only names are returned. Wrangler `secrets.required` is supported and validates presence on deploy/version upload (official docs updated 2026-12-16). Candidate is not deployed.
 - Auth/Owner Gate 0 remains NO-GO. No Owner bootstrap, secret provisioning, session mutation, Worker deployment or production data change occurred.
 - Evidence: [Run 274](evidence/run274-owner-bootstrap-pr102-deployment-binding-recheck-20261217-1730wib.md).
+
+
+## Run 275 — live Owner session and route enforcement recheck (2026-12-17T18:31:23+07:00)
+
+- Deployed `currentUser()` validates cookie hash, session expiry and active user status, but has no `owner_guard` predicate or exactly-one-Owner check. Current bootstrap writes guard, role and audit separately rather than atomically.
+- Production Owner 0; `owner_guard` 0. Live Worker secret-name inventory contains only Admin and Google names; `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY` absent. Values were not read.
+- Owner login issues `biner_owner_session`; `/api/admin/koin/*` selects `biner_admin_session` even though Koin handler accepts role `owner`. End-to-end Owner access remains inconsistent/unverified.
+- Member profile, notification, Koin account, round and ledger operations bind to session-derived `user.id`; round detail and notification detail include owner predicates.
+- No deployed Origin/Fetch-Metadata mutation guard or explicit OPTIONS/CORS allow-origin handler. PR #102 candidate adds guard-bound Owner sessions, atomic Member-first bootstrap and CSRF checks but remains open/unmerged/unreviewed.
+- Exact-head CI #1484 SUCCESS: 381 pass, 0 fail, 3 TODO; reviews 0, threads 0, requested reviewers none. Evidence: [Run 275](evidence/run275-api-inventory-owner-route-enforcement-20261217-1831wib.md).

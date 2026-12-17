@@ -6589,3 +6589,26 @@ Next exact task: G0-RUN274-OWNER-BOOTSTRAP-PR102-SECURITY-REVIEW-AND-DEPLOYMENT-
 No public/auth pages, production Worker/version/traffic, D1 schema/data, balances, ledger, rounds, settlements, users, sessions or secrets changed. No production migration, Owner provisioning or deployment occurred. Production SQL rows_written=0; changed_db=false.
 
 Next exact task: `G0-RUN275-API-INVENTORY-AND-OWNER-ROUTE-ENFORCEMENT-RECHECK`.
+
+
+## Run 275 — superseding Gate 0 decision (2026-12-17T18:31:23+07:00)
+
+**OVERALL: NO-GO.** Live source confirms critical API, Owner session, Member integration and policy gaps.
+
+| Gate area | Run 275 evidence | Decision |
+|---|---|---|
+| Package / repository | Exact ZIP SHA, CRC, manifest 64/64 PASS; main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797` | PASS |
+| Worker / D1 identity | Worker v89, deployment 100% traffic; D1 DB binding and UUID verified | PASS (identity only) |
+| API inventory | Koin routes mapped; Member UI makes zero Member Koin API calls; external consumer inventory incomplete | NO-GO |
+| Auth / ownership | No deployed Owner guard check; bootstrap non-atomic; Owner/Admin Koin cookie mismatch; Owner 0/guard 0; Owner secret names absent | NO-GO |
+| CORS / CSRF | No deployed Origin/Fetch-Metadata mutation guard or explicit OPTIONS handler; PR #102 unmerged | NO-GO |
+| DB / ledger | 24 app tables; 28 migrations through 0028; Koin operational rows 0; SELECT-only | NO-GO for functional changes |
+| Outcome / Admin | PROBABILITY only; no BATCH_QUOTA; payout 85–95%; legacy symbols | NO-GO |
+| Market Reference | Member API not wired; symbol query path returns 410; final freshness contract unverified | NO-GO |
+| QA / release | PR #102 CI #1484 SUCCESS 381 pass / 0 fail / 3 TODO; no independent review or deployment | PARTIAL / NO-GO |
+
+No public/auth pages, production Worker/version/traffic, D1 schema/data, balances, ledger, rounds, settlements, users, sessions or secrets changed. No deployment or migration occurred.
+
+Next exact task: `G0-RUN276-REPRODUCE-MEMBER-KOIN-API-GAP-AND-OWNER-KOIN-SESSION-SCOPE-IN-ISOLATED-QA`.
+
+Evidence: [Run 275](evidence/run275-api-inventory-owner-route-enforcement-20261217-1831wib.md).

@@ -1864,3 +1864,11 @@ SELECT-only D1 aggregate against `biner-db`:
 - Direct schema confirms cents-based Koin account/ledger fields, idempotency uniqueness, legacy `.vxc` round symbol constraint, payout factor 85–95 and win-profit 85–95. Applied migration 0028 triggers reject BATCH_QUOTA. Current main accepts canonical market symbols, but production schema remains at 0028; migration 0030 is not applied.
 - All production SQL was SELECT-only; rows_written=0; changed_db=false. No DDL/DML/migration, provisioning, balance/ledger/round/settlement mutation occurred.
 - Evidence: [Run 274](evidence/run274-owner-bootstrap-pr102-deployment-binding-recheck-20261217-1730wib.md).
+
+
+## Run 275 — fresh D1 catalog and operational row snapshot (2026-12-17T18:31:23+07:00)
+
+- D1 metadata `num_tables=24`; SQL catalog has 25 entries including internal `_cf_KV`, therefore 24 application tables. Applied migrations 28; latest ID 28, `0028_winrate_multiplier_contract.sql`.
+- Fresh SELECT-only counts: active Owner 0; `owner_guard` 0; Admin 1; Member 3; sessions 3; Koin accounts 0; Koin admin operations 0; Koin ledger 0; policy versions 0; policy batches 0; policy audit 0; rounds 0.
+- Query metadata: `changed_db=false`, `rows_written=0`, `changes=0`. No DDL/DML/migration, provisioning, balance, ledger, round or settlement write occurred.
+- Evidence: [Run 275](evidence/run275-api-inventory-owner-route-enforcement-20261217-1831wib.md).
