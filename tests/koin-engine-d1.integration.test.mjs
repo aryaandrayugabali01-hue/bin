@@ -222,13 +222,13 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     assert.throws(()=>database.prepare('UPDATE koin_ledger SET note=? WHERE user_id=?').run('tampered',memberAId),/IMMUTABLE/);
 
     const policyA=await api(env,admin,'/api/admin/koin/policies/per-user','POST',{
-      userId:memberAId,targetWinrate:100,effectiveAt,reason:'QA Member override precedence'
+      userId:memberAId,targetWinrate:75,effectiveAt,reason:'QA Member override precedence'
     },'policy-member-a-override-0001');
     assert.equal(policyA.status,201);
     const policyViewA=await api(env,memberA,'/api/koin/policy');
     const policyViewB=await api(env,memberB,'/api/koin/policy');
     assert.equal(policyViewA.body.policy.scope,'PER_USER');
-    assert.equal(policyViewA.body.policy.effectiveWinrate,100);
+    assert.equal(policyViewA.body.policy.effectiveWinrate,75);
     assert.equal(policyViewB.body.policy.scope,'GLOBAL');
     assert.equal(policyViewB.body.policy.effectiveWinrate,100);
 
@@ -298,6 +298,21 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     },'round-paused-global-block-0001');
     assert.equal(pausedRound.status,503);
     assert.equal(pausedRound.body.error.code,'KOIN_POLICY_PAUSED');
+
+    const resumed=await api(env,admin,'/api/admin/koin/pause','POST',{
+      paused:false,reason:'QA resume after pause coverage'
+    },'policy-global-resume-0001');
+    assert.equal(resumed.status,200);
+    const disabledOverride=await api(env,admin,'/api/admin/koin/policies/per-user','POST',{
+      userId:memberAId,targetWinrate:75,enabled:false,effectiveAt,reason:'QA disabled override falls back to Global'
+    },'policy-member-a-disable-0001');
+    assert.equal(disabledOverride.status,201);
+    const policyAfterDisableA=await api(env,memberA,'/api/koin/policy');
+    const policyAfterDisableB=await api(env,memberB,'/api/koin/policy');
+    assert.equal(policyAfterDisableA.body.policy.scope,'GLOBAL');
+    assert.equal(policyAfterDisableA.body.policy.effectiveWinrate,0);
+    assert.equal(policyAfterDisableB.body.policy.scope,'GLOBAL');
+    assert.equal(policyAfterDisableB.body.policy.effectiveWinrate,0);
   } finally {
     globalThis.Date=RealDate;
     database.close();
