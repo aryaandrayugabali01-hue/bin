@@ -6932,3 +6932,11 @@ A fresh production GET /api/market returned MARKET_DATA_UNAVAILABLE. The Member 
 
 ## Run 283 decision update (2026-12-18T02:20:25+07:00)
 **GATE0_DECISION: NO-GO.** Package SHA and 26 artboards verified. Main advanced to `69e2904` after merging PR #108 A/B isolation tests (366/366 exact-head CI; deployment skipped). Restore verifier conformance is proposed in PR #111 with local 6/6 tests; exact-head CI remained in progress. Live Worker v89 is still at 100% traffic and lacks Owner-specific binding names. Production D1 remains at migration 0028 with zero Owner/owner_guard/Koin accounts/ledger/policies/batches/rounds; live triggers reject BATCH_QUOTA and retain 85–95% payout and legacy symbols. Migration 0029's 50% Global seed is not specified by the active ZIP and is unapplied. No production resources changed. See [Run 283 evidence](evidence/run283-live-d1-owner-bindings-triggers-restore-verifier-20261218-0220wib.md).
+
+
+
+### Run 283 — PR #111 merge and exact-head acceptance (2026-12-18)
+- PR #111 merged to main as `a85ff7b63442441da080469c388144f08c97e66a`. Exact-head Actions #1658 SUCCESS: full local migration history PASS, `npm run check` PASS, `npm test` PASS, 369/369, 0 failures; production Worker deploy job SKIPPED.
+- The merged restore verifier no longer requires a fabricated initial Global policy, reports NOT_CONFIGURED when no active Global policy exists, accepts an explicit 65% configured policy, and rejects the known unspecified migration-0029 50% seed. The actual restore workflow was not dispatched; this verifies its conformance logic, not a production backup restore.
+- PR #108 remains merged; main commit now includes both A/B isolation tests and restore-verifier tests. Main CI after PR #111 merge was not yet listed at this checkpoint; no mainline post-merge run is claimed.
+- Worker remains v89 / 100% traffic; no production deployment, D1 migration, or data mutation occurred.
