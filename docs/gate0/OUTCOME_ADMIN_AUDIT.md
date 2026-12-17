@@ -1363,3 +1363,10 @@ Current-main migration `0029_seed_global_winrate_50.sql` inserts a fixed Global 
 - Current main migration 0029 previously inserted 50.00% Global policy plus an audit row when an active Admin/Owner existed. The restore verifier rejects that row as `UNSPECIFIED_GLOBAL_POLICY_SEED`; the restore workflow applies local migrations before running the verifier. This was a reproducible source-level contradiction.
 - Candidate PR #113 replaces migration 0029 with an executable no-op and adds static + local-D1 regression tests. Candidate CI #1679 is queued; no pass is claimed.
 - Live production trigger `koin_policy_config_only_winrate` permits only PROBABILITY policy mode; `koin_round_probability_only` rejects BATCH_QUOTA and hard-codes 85–95% win-profit / 1.85x–1.95x payout. Active ZIP requires BATCH_QUOTA and 89–95% win-profit. NO-GO remains.
+
+
+### Run 286 Admin initial-state correction candidate — 2026-12-18T05:35:42.084+07:00
+- Candidate PR #113 removes the Admin UI's hard-coded “default awal 50.00%” label and dashboard notice. When no effective Global policy exists, the UI shows “Belum dikonfigurasi”; the first Global policy requires an explicit Admin slider interaction.
+- Per User slider is disabled until an effective Global policy exists, matching the current resolver's fail-closed behavior when Global is absent.
+- Regression tests now assert the no-default UI and a no-seed migration. Exact-head CI #1686 is in progress; this correction is not yet accepted/merged.
+- Separate unresolved product mismatch: current Admin UI and payout logic still describe 1.85x–1.95x total payout (85–95% profit), while the active ZIP requires 89–95% profit (1.89x–1.95x total). BATCH_QUOTA is also rejected by live triggers. Gate 0 remains NO-GO.
