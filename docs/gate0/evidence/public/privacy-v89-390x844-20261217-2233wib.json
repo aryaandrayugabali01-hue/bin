@@ -20,6 +20,13 @@
     "character_length": 19368,
     "sha256": "3698d926030fc39c5709abd00e64615f28490b1be76b1e42ff93966bf06272d4"
   },
-  "source": "Cloudflare Browser Run /snapshot",
-  "mode": "read-only GET navigation"
+  "source": "Cloudflare Browser Run /screenshot (raw binary bytes)",
+  "mode": "read-only GET navigation",
+  "navigation_probe": {
+    "source": "Cloudflare Browser Run /snapshot",
+    "status": 200,
+    "title": "Kebijakan Privasi | BINER",
+    "captured_at": "2026-12-17T15:33:26.577Z",
+    "rendered_html_sha256": "3698d926030fc39c5709abd00e64615f28490b1be76b1e42ff93966bf06272d4"
+  }
 }
