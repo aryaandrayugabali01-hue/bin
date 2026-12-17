@@ -6436,3 +6436,21 @@ No functional round, ledger, balance, provisioning, schema, or production deploy
 | Overall | Multiple critical frontend, source/deployment, schema, outcome and Owner blockers | NO-GO |
 
 **OVERALL: GATE 0 NO-GO.** No functional round, outcome, balance, ledger, provisioning or migration work is authorized.
+
+
+## Run 268 — decision matrix refresh (2026-12-17T11:30:57+07:00 (Asia/Jakarta))
+
+| Gate area | Fresh evidence | Decision |
+|---|---|---|
+| 1. Baseline identity | Active ZIP SHA/CRC/manifest 64/64; main and audit heads; Worker v89/100%; D1 UUID and migration 0028 rechecked | PASS for identity |
+| 2. Public baseline | Run 265 route/asset smoke and screenshot remain; this run did not repeat visual capture or SSIM/Admin/Owner comparison | PARTIAL |
+| 3. Frontend | Prior route/state blockers unchanged; not re-tested in this run | NO-GO |
+| 4. API | PR #102 candidate bootstrap/CSRF paths reviewed; production Worker remains on v89 and candidate is not deployed; external consumer map remains incomplete | NO-GO |
+| 5. DB/ledger | Production D1 SELECT-only snapshot confirms 28 migrations and zero Owner/Koin operational rows; local 30-migration chain passes but production snapshot restore/upgrade is not verified | NO-GO |
+| 6. Outcome/Admin | 3 explicit CI TODOs remain: BATCH_QUOTA, 0.89–0.95 payout, hard stake-bound contract | NO-GO |
+| 7. Market Reference | No new evidence this run; previous provider/freshness/timeframe gaps remain | NO-GO |
+| 8. Auth/isolation | Candidate code and local-D1 tests pass, but PR has 0 reviews/threads; Owner secret names absent; identity/custody unknown; production Owner/guard 0 | NO-GO |
+| 9. QA/release | Exact-head CI #1484 SUCCESS (381 pass, 0 fail, 3 TODO), deploy skipped; backup/restore and Worker rollback remain unverified | PARTIAL |
+| 10. Overall | Multiple critical product, deployment, Owner, public-visual and restore gates remain open | NO-GO |
+
+**OVERALL: GATE 0 NO-GO.** PR #102 is not merged or deployed. No functional round/ledger/provisioning/migration work is authorized. Production public/auth pages, Worker, D1, balances, ledger, rounds, settlements and users remain unchanged. Evidence: [Run 268](evidence/run268-owner-bootstrap-pr102-review-and-live-d1-20261217-1130wib.md).
