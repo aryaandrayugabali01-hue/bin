@@ -1,3 +1,9 @@
+## Run 282 — deployed cron and recovery verification
+
+Cloudflare Workers diagram recheck confirms the active `biner` Worker has a one-minute Cron trigger (`* * * * *`). Deployed `scheduled()` calls `settleDueRounds(env)` with `ctx.waitUntil` and logs failures. This supports server-side retry after restart; the Member UI still does not fetch Koin state on refresh/reconnect.
+
+---
+
 ## Run 282 — PR #109 synthetic verifier CI result
 
 - PR #109 head before the latest test-label commit: `b40317054f09c0ce3a826a9bf2043b97ff11009d`; CI #50128481773 completed PASS. `npm run check`, full isolated local D1 migration history, and `npm test` passed 363/363; deploy-production SKIPPED.
