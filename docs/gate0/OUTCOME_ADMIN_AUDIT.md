@@ -1,3 +1,13 @@
+## Run 282 — server-side outcome and ledger trigger verification
+
+- Deployed Koin engine resolves GLOBAL and PER_USER policies by effective time/version; an enabled, unexpired Per User override takes precedence, otherwise Global is used. Global pause is checked before the override and blocks new rounds. The resolved policy is stored in immutable `policy_snapshot_json`.
+- Round creation selects `planned_outcome` server-side using secure random against `effective_winrate_bp`; market prices are not read by the outcome selector. Round terminal outcome is MENANG/KALAH only; status transitions RUNNING→SETTLED.
+- D1 triggers implement reservation, settlement and ledger writes. This source/schema design is present but unexercised in production because Koin tables have zero operational rows.
+- **Not conformant:** deployed `insertPolicy` rejects distribution mode/batch size and forces PROBABILITY; triggers reject BATCH_QUOTA. Payout is 85–95% (1.85x–1.95x), not 89–95% (1.89x–1.95x). Member disclosure does not include the exact effective percentage/source immediately before confirmation because Member UI does not call `/api/koin/policy`.
+- Batch table structure exists, but no active batch allocation/outcome-order/partial-remainder engine is evidenced. The 50% default migration is not authorized by the active ZIP.
+
+---
+
 ## Run 282 — active Worker v89 outcome contract
 
 Read-only inspection of the active Worker bundle shows no `BATCH_QUOTA` token, `MIN_WIN_PROFIT_PERCENT = 85`, and `MIN_TOTAL_MULTIPLIER_BP = 18500` with maximum 19500. Member Arena/preview text likewise states 1.85x–1.95x. The deployed policy/round triggers also reject BATCH_QUOTA. This differs from the active ZIP's BATCH_QUOTA support and 0.89–0.95 profit factor (1.89x–1.95x total).
