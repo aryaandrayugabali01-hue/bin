@@ -7031,3 +7031,37 @@ Historical manual restore runs #1 (14 Dec) and #3/#4 (15 Dec) did not reach expo
 
 ### Run 286 candidate validation decision — 2026-12-18T05:38:04.380+07:00
 PR #113 candidate exact head `9c830e5bbfa95217648861bb2e6816b43ba6a2d3` passed Biner CI #1686: source pack, full isolated local D1 migration history, `npm run check`, and `npm test` 376/376. Deployment job was skipped. The migration-0029/no-default correction is validated on the candidate branch but not merged or deployed. Overall Gate 0 remains NO-GO because Owner configuration, BATCH_QUOTA/payout constraints, market feed, complete public visual baseline, and production-export/local-restore/rollback evidence remain unresolved.
+
+
+# Run 287 — superseding Gate 0 decision — 2026-12-18T06:31:48+07:00
+
+**OVERALL: GATE 0 NO-GO.** The exact 11-Dec authoritative ZIP is verified, but critical production and acceptance gaps remain.
+
+| Gate area | Fresh Run 287 evidence | Decision |
+|---|---|---|
+| Package authority | Exact package SHA; ZIP integrity PASS; manifest 64/64 hashes and byte lengths PASS | PASS |
+| Baseline identity | Main `5702e7c`; Worker v89/100%; v88/v89 metadata and D1 UUID rechecked; v88 source mapping unknown | PARTIAL |
+| Public baseline | Five fresh route opens inaccessible; Run 285 remains last verified 10/10 HTTP 200 baseline; desktop/pixel-diff incomplete | PARTIAL |
+| Frontend / 9 screens / 14 states | PR #113 fixes only Admin initial Global slider; full 9-screen/14-state responsive runtime acceptance remains incomplete | NO-GO |
+| API / Owner isolation | Worker v88/v89 bindings lack Owner-specific names; production active Owner=0 and owner_guard=0; active Admin=1 | NO-GO |
+| DB / ledger | Production at 0028; 18 legacy wallets; Koin accounts/ledger/rounds/policies/batches all 0 | NO-GO |
+| Outcome / Admin Winrate | Live triggers reject BATCH_QUOTA and enforce 85–95%; active ZIP requires BATCH_QUOTA and 89–95%; first Global slider fix awaits current-head CI | NO-GO |
+| Market reference | Production symbols remain legacy `.vxc`; canonical-symbol migration 0030 unapplied; previous provider/freshness gaps remain | NO-GO |
+| Backup / restore / rollback | Current Time Travel bookmark available read-only; plan retention unknown; production restore not run; v88 schema compatibility unknown; GitHub restore workflow lacks effective token | NO-GO |
+| QA / release | Previous PR #113 head 376/376 PASS; new exact-head CI #50183500595 IN_PROGRESS; production deploy skipped | PARTIAL |
+
+## Critical blockers
+
+1. Owner provisioning/configuration is absent: active Owner=0, owner_guard=0, and Owner binding names are absent from active v88/v89 Worker versions.
+2. Production D1 has no Koin accounts, ledger events, rounds, policy versions or batch rows; 18 legacy wallet rows remain.
+3. Live triggers and main source reject BATCH_QUOTA and enforce 85–95% profit / 1.85x–1.95x total, conflicting with the active ZIP's 89–95% profit / 1.89x–1.95x total.
+4. Migration 0030 remains unapplied and still reinstalls PROBABILITY-only / 85–95% trigger enforcement.
+5. The previous Worker v88 shares binding names with v89, but its source commit mapping and compatibility after migration 0028 are BELUM DIKETAHUI.
+6. The current D1 Time Travel bookmark is available, but restore is destructive in-place; the account retention plan is unknown and the manual GitHub export workflow's effective token is empty.
+7. Public route revalidation again failed at the web retrieval layer; complete desktop and same-viewport pixel-diff evidence remains missing.
+
+## Production change boundary
+
+No public/auth page, Worker version/traffic, D1 schema/data, balances, legacy wallets, Koin accounts, ledger, rounds, settlements, users, sessions or secrets were changed. All production D1 reads were SELECT-only (`rows_written=0`, `changed_db=false`). No production migration, export, restore, provisioning or deployment was run.
+
+**Next exact task:** `G0-RUN288-VERIFY-PR113-EXACT-HEAD-CI-AND-TRACE-V88-SOURCE-TO-DEPLOYMENT`. Continue public baseline capture in parallel. Do not mark GO until every critical decision-matrix row is evidenced.
