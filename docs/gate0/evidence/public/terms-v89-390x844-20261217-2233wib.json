@@ -2,7 +2,7 @@
   "route": "https://biner.my.id/terms",
   "status": 200,
   "title": "Syarat dan Ketentuan | BINER",
-  "captured_at": "2026-12-17T15:33:39.858Z",
+  "captured_at": "2026-12-17T15:36:12.045Z",
   "viewport": {
     "width": 390,
     "height": 844,
@@ -12,7 +12,7 @@
     "format": "jpeg",
     "quality": 60,
     "byte_length": 43394,
-    "base64_length": 22666,
+    "base64_length": 57860,
     "sha256": "7285668886c9fec19a216e23abe2296e06e72763db646d2e5b496a15a63d051f",
     "path": "docs/gate0/evidence/public/terms-v89-390x844-20261217-2233wib.jpeg.base64"
   },
