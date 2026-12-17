@@ -2044,3 +2044,12 @@ Next exact task: **G0-RUN267-FRONTEND-ROUTE-STATE-ACCEPTANCE-AND-OWNER-PR-REVIEW
 - D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
 - Worker binding names still omit `BINER_BOOTSTRAP_KEY`, `OWNER_USERNAME`, and `OWNER_PASSWORD`; values were not read.
 - Current main has Owner guard/bootstrap source changes, but active Worker v89 still runs pre-change source. [Run 278 evidence](evidence/run278-owner-bootstrap-policy-conformance-20261217-2123wib.md)
+
+## Run 279 — refreshed identity snapshot (2026-12-17T22:25:51+07:00)
+
+- Main HEAD: `52880de973c59bb2e2f6832b79fca4edd250e80f`; audit branch head before this run: `9f12367efb91f975d3834b0b055afb70ccc6c212`.
+- Active Worker `biner`: version 89 / `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`.
+- D1 `DB` binding → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- ZIP SHA exact; ZIP CRC PASS; manifest 64/64 verified (65 archive files including MANIFEST.json).
+- Mode: read-only production metadata and SELECT-only D1. No production write/deploy.
+- Evidence: [Run 279](evidence/run279-owner-koin-auth-policy-contract-20261217-2225wib.md).
