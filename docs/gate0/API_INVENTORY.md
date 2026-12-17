@@ -2814,3 +2814,11 @@ PR #106 candidate now passes exact-head CI run 50054849405 (358/358, no skipped/
 - Exact-head integration assertions: Member Koin account 200; Owner Koin Admin overview 200; Member Koin Admin overview 401.
 - PR remains OPEN/unmerged; production v89 remains unchanged. Fresh security review requested against current head (comment 7810838106), pending.
 - Evidence: [Run 279](evidence/run279-owner-koin-auth-policy-contract-20261217-2225wib.md).
+
+## Run 279 addendum — deployed Owner/Koin dispatcher (2026-12-17T22:28:56+07:00)
+
+- Direct Worker v89 bundle inspection confirms `/api/admin/*` uses `biner_admin_session`; `/api/owner/*` uses `biner_owner_session`; no Koin-specific Owner fallback exists.
+- Koin handler accepts roles `admin|owner`, but the dispatcher prevents a valid Owner cookie from reaching it. PR #106 adds the missing fallback on its unmerged head only.
+- First Owner bootstrap is also dispatched through `biner_owner_session` before its handler, so a Member cannot use the first-bootstrap route on deployed v89.
+- Active Worker bundle lacks Origin/Fetch-Metadata mutation guard; current main contains it, but it is not deployed.
+- Evidence: [Run 279](evidence/run279-owner-koin-auth-policy-contract-20261217-2225wib.md).
