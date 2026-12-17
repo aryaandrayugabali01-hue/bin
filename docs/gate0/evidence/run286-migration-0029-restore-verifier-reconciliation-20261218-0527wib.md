@@ -72,3 +72,8 @@ No public/auth page, production Worker, D1 schema/data, secrets, Owner/Admin acc
 **Gate 0 remains NO-GO.** PR #113 is a candidate remediation only and has not passed exact-head CI or been merged. Remaining critical blockers include Owner configuration/guard, BATCH_QUOTA and payout-range/schema mismatch, deployed Worker/source drift, Member market feed and exact disclosure/navigation, complete public visual comparison, and restore/rollback rehearsal.
 
 **Next exact action:** verify CI #1679 on PR #113; if green, merge only the isolated migration/test fix through normal review. Then continue the Gate 0 rollback-compatibility and public-baseline checks without touching production.
+
+## Official Cloudflare references checked in Run 286
+- [D1 Time Travel and backups](https://developers.cloudflare.com/d1/reference/time-travel/) — last updated 8 December 2026; restore overwrites the database in place and cancels in-flight queries.
+- [D1 Time Travel restore API](https://developers.cloudflare.com/api/d1/time-travel/methods/restore/) — destructive operation; accepted token permission includes D1 Write.
+- [D1 bookmark API](https://developers.cloudflare.com/api/d1/time-travel/methods/get-bookmark/) — bookmark retrieval is read-only and accepts D1 Read.
