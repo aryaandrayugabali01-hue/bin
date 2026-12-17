@@ -7048,7 +7048,7 @@ PR #113 candidate exact head `9c830e5bbfa95217648861bb2e6816b43ba6a2d3` passed B
 | Outcome / Admin Winrate | Live triggers reject BATCH_QUOTA and enforce 85–95%; active ZIP requires BATCH_QUOTA and 89–95%; first Global slider fix awaits current-head CI | NO-GO |
 | Market reference | Production symbols remain legacy `.vxc`; canonical-symbol migration 0030 unapplied; previous provider/freshness gaps remain | NO-GO |
 | Backup / restore / rollback | Current Time Travel bookmark available read-only; plan retention unknown; production restore not run; v88 schema compatibility unknown; GitHub restore workflow lacks effective token | NO-GO |
-| QA / release | Previous PR #113 head 376/376 PASS; new exact-head CI #50183500595 IN_PROGRESS; production deploy skipped | PARTIAL |
+| QA / release | Previous PR #113 head 376/376 PASS; current exact-head CI #50183500595 SUCCESS, 377/377; production deploy SKIPPED | PARTIAL |
 
 ## Critical blockers
 
