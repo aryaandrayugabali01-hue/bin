@@ -5119,3 +5119,22 @@ A fresh GitHub search using the exact head qualifier audit/gate0-v11 returned no
 - **Production impact:** no public/auth page, main, Worker, D1, balance, ledger, round, settlement, user, session or secret change; no deployment.
 - **Decision:** Gate 0 NO-GO.
 - **Next task:** `G0-RUN265-PUBLIC-BASELINE-AND-WORKER-SOURCE-PROVENANCE-CLOSEOUT`.
+
+
+## Run 265 - G0-RUN265-PUBLIC-BASELINE-AND-WORKER-SOURCE-PROVENANCE-CLOSEOUT
+
+- Timestamp: 2026-12-17T08:37:20.689+07:00 (Asia/Jakarta).
+- Package reopened: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 exact; ZIP CRC PASS; manifest payload hashes 64/64 PASS.
+- Repository: main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; audit branch pre-run head `2f4ff2adf826fffc48b87f9907077bad03935eda`.
+- Worker: `biner` v89, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic. Version metadata timestamp 2026-12-15T04:30:15.055542Z, ETag `5b0ad7fa6590e08417c2931038368440f0538f78268ab7cb541d012e50722ca6`.
+- Source provenance: downloaded Worker v89 `index.js.map`, computed Git blob SHA-1 for all nine source-map `sourcesContent` entries, and matched 9/9 against commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`. Current main is 20 commits ahead; `src/ui.js` and `src/koin-engine.js` differ from deployed source. Current main migrations 0029/0030 are not applied in production.
+- Public route smoke: 42 URLs, 40x200, expected `/sitemap.xml` 404, expected invalid retired MOU 410; 22/22 static assets 200. Browser Rendering Playwright GET-only; HeadlessChrome 159.0.0.0. Evidence: `docs/gate0/evidence/public/run265-public-route-asset-smoke-20261217-0835wib.json`.
+- Public screenshot: root HTTP 200, 390x844/DPR1, JPEG quality 60, 42,304 bytes, raw SHA-256 `dd630d8a9399f4cd00af3c679586e8e41f54674dc6b470d049297ce13aecc2cc`; screenshot and metadata persisted under `docs/gate0/evidence/public/run265-home-v89-390x844-20261217.*`. Pixel-diff/SSIM and Admin/Owner visual comparison remain open.
+- Production D1 read-only snapshot: DB binding -> `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 24 application tables + `_cf_KV`; migration 0028 latest. Active Owner 0, Admin 1, Member 3, owner_guard 0, wallets 18, Koin accounts/ledger/rounds/policies/batches/audit/admin operations all 0. All queries SELECT-only, rows_written=0, changed_db=false.
+- PR #102 exact head `7390f5c539a491c852227a475b2b623372671511`; Actions #1484 success, 384 total / 381 pass / 0 fail / 3 TODO; deploy skipped; review submissions 0 and comments 0.
+- Files created: `docs/gate0/evidence/public/run265-public-route-asset-smoke-20261217-0835wib.json`; `docs/gate0/evidence/run265-public-baseline-and-worker-source-provenance-20261217-0837wib.md`; screenshot and metadata files under `docs/gate0/evidence/public/`.
+- Files updated: `PUBLIC_BASELINE.md`, `GATE0_BASELINE.md`, `GATE0_DECISION.md`, this `PROGRESS_LEDGER.md`.
+- Tests: current-main local `npm run check` / `npm test` not run in this environment; exact-head PR #102 Actions #1484 SUCCESS (381 passed, 0 failed, 3 TODO); production deploy skipped.
+- Production impact: no public/auth source, Worker, D1 schema/data, balances, ledger, rounds, settlements, users, sessions or secrets changed; no deployment.
+- Decision: source provenance PASS; route/asset smoke PASS; public visual baseline PARTIAL; overall Gate 0 NO-GO.
+- Next task: `G0-RUN266-MAIN-TO-WORKER-DELTA-AND-OWNER-BOOTSTRAP-READINESS`.
