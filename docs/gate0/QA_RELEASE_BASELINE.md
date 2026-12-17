@@ -3464,3 +3464,12 @@ Evidence: `evidence/run252-public-route-asset-restore-acceptance-20261217-0227wi
 - Worker v89 predates current main commit by 1h23m36s and Cloudflare metadata contains no Git SHA; deployed source mapping remains BELUM DIKETAHUI.
 - Local synthetic SQLite reproduction confirms production schema rejects canonical round symbols and BATCH_QUOTA while accepting 85–88% payout factors. No production DDL/DML/migration/deploy was performed.
 - Active product requires payout factor 89–95%, BATCH_QUOTA isolation and canonical visual-only symbols; current source/schema are not yet acceptable. Gate 0 NO-GO.
+
+
+## Run 264 — PR #102 exact-head CI closeout and production revalidation (2026-12-17T07:27:03+07:00)
+
+- PR #102 exact head `7390f5c539a491c852227a475b2b623372671511`; Actions #1484 / run `49933039320`: SUCCESS. Source packing PASS; full migration history on isolated Wrangler local D1 PASS; `npm run check` PASS; `npm test` 384 total / 381 pass / 0 fail / 3 TODO. Deploy job SKIPPED.
+- TODOs: BATCH_QUOTA per-scope isolation/order/remainder; payout factor 0.89–0.95 / total 1.89x–1.95x; exact hard stake limits. Active ZIP specifies UI presets 250/500/1,000/2,500 but no hard min/max; 100–100,000 source bounds are not proven contradictory, exact product limit remains BELUM DIKETAHUI.
+- PR #102 remains OPEN/unmerged with 0 review submissions and 0 review threads; independent security review remains outstanding. PR #103 remains draft/open/unmerged. No deployment.
+- Worker v89 is still at 100% traffic. D1 production remains at 0028; 0029/0030 unapplied. Production Owner/guard and Koin operational rows remain zero. Read-only metadata: rows_written=0; changed_db=false.
+- Active ZIP has no initial 50% Global target; migration 0029's 50% seed is not established by the active package. See [Run 264 evidence](evidence/run264-pr102-ci-and-d1-contract-recheck-20261217-0727wib.md).
