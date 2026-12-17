@@ -2996,3 +2996,8 @@ Current main 52880de973c59bb2e2f6832b79fca4edd250e80f contains the Owner bootstr
 Production D1 SELECT: users role counts = 1 admin, 3 user, 0 owner; owner_guard=0. Existing main tests cover Owner bootstrap atomicity, Member A/B profile and notification isolation, and one Koin foreign-round detail 404. Main does not yet have explicit A/B tests for Koin account/balance, round list, ledger, or aggregate statistics. Draft PR #107 adds synthetic session-owned A/B tests for those Koin reads and rejects foreign user_id query parameters; exact-head CI is pending.
 
 No user, session, role, Owner guard, or secret was changed. Full source and evidence: evidence/run280-live-worker-source-d1-policy-isolation-20261217-2325wib.md.
+
+
+## Run 280C — Koin A/B service-level tests
+
+PR #107 adds six synthetic tests for Member A and Member B covering /api/koin/account (including aggregate round statistics), /api/koin/rounds list, and /api/koin/ledger. Each request supplies the other Member's user_id query parameter; all ownership SQL binds remain tied to the authenticated user object. Exact-head CI run 50102286347 (#1578) passed 364/364 tests, including npm run check and full local migration application. The deploy job was skipped. These are service-level tests with a synthetic D1 mock; full Worker + local D1 integration and Koin Admin Per User target isolation remain open. PR #107 is draft/open and not merged.
