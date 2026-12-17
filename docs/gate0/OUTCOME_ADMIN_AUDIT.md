@@ -1182,3 +1182,11 @@ Critical mismatches with the active ZIP:
 - Admin UI combines Global and Per User in one tab, has no batch/pause/effective-time UI, and reads generic /api/admin/audit rather than /api/admin/koin/audit.
 - PR #103 proposes an atomic Global Pause admission guard; CI #1348 passed, but the PR is draft/unmerged/unreviewed and has no production effect.
 - Current tests explicitly assert 85–95 and BATCH_QUOTA retirement; green CI is not active-ZIP acceptance.
+
+
+## Run 268 — exact-head acceptance gap confirmation (2026-12-17T11:30:57+07:00 (Asia/Jakarta))
+
+- PR #102 exact-head CI #1484 / run `49933039320` reports 3 TODO tests and 0 failures. They explicitly identify: (1) BATCH_QUOTA per-scope isolation, randomized order and remainder audit; (2) win-profit factor 0.89–0.95 and total multiplier 1.89x–1.95x; (3) reconciliation of hard stake bounds with the active ZIP.
+- The active ZIP data/API contract marks exact hard nominal minimum/maximum as BELUM DIKETAHUI; UI presets 250/500/1,000/2,500 Koin are not a hard-bound declaration.
+- These TODOs remain unresolved and are not waived by passing CI. No round/outcome/ledger code or data was changed during this run.
+- Evidence: [Run 268](evidence/run268-owner-bootstrap-pr102-review-and-live-d1-20261217-1130wib.md).
