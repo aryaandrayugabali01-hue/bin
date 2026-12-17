@@ -1,3 +1,9 @@
+## Run 282 — scheduled recovery cadence verified
+
+Cloudflare's deployed Worker diagram confirms Cron `* * * * *` (every minute). The active `scheduled()` handler calls `settleDueRounds(env)` inside `ctx.waitUntil` and logs failures; due RUNNING rounds are therefore retried on the next scheduled invocation. Member GET account/rounds/ledger handlers also invoke settlement. This verifies backend recovery cadence, but Member UI still has no Koin GET calls, so client refresh/reconnect does not restore the displayed account/round/ledger state.
+
+---
+
 ## Run 282 — trigger-backed balance, reservation and settlement mapping
 
 The active Worker v89 source map and production `sqlite_master` schema/trigger catalog establish the following implementation design (production Koin tables currently contain zero rows, so live transaction behavior is not exercised):
