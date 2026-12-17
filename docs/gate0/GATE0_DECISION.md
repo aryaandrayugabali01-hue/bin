@@ -6396,3 +6396,25 @@ Evidence: `evidence/run265-public-baseline-and-worker-source-provenance-20261217
 ### Run 265 supplement - outcome mode and payout contract conflict
 
 Current main source recheck confirms a critical mismatch with the authoritative ZIP: `src/koin-engine.js` hard-codes PROBABILITY and rejects mode fields; migration 0030 has a CHECK that admits BATCH_QUOTA but a trigger that rejects it. The same migration permits payout factor 0.85-0.95 and total multiplier 1.85x-1.95x, while the active ZIP requires profit factor 0.89-0.95 (total 1.89x-1.95x). Production is still at migration 0028, so the conflict is in the current-main candidate, not yet applied to production. See `OUTCOME_ADMIN_AUDIT.md` Run 265. **Outcome/admin acceptance remains NO-GO.**
+
+## Run 266 — Gate 0 decision update (2026-12-17T09:27:59+07:00)
+
+**Decision remains NO-GO.** The active ZIP was re-opened and SHA-256 verified; source, Worker and production D1 were rechecked. The following critical items remain open:
+
+| Gate 0 area | Run 266 evidence | Decision |
+|---|---|---|
+| 1. Baseline identity | Main f7a23..., audit branch, Worker v89/100%, D1 UUID and migration 28 identified | PASS for identity |
+| 2. Public baseline | Run 265 HTTP/screenshot evidence remains; current web-open refresh unavailable; source public/auth functions unchanged | PARTIAL |
+| 3. Frontend route map | Nine builders exist, but routes 03/05/06 lack active Koin navigation entrypoints; bottom order wrong; detail tab highlight wrong; exact disclosure/flow states incomplete | NO-GO |
+| 4. API inventory | Koin endpoints and session-derived ownership are mapped; first Owner bootstrap is blocked; external consumers remain unknown | NO-GO |
+| 5. DB/ledger | Production schema/triggers and counts inspected read-only; no Koin records exist to empirically reconcile; production schema 28 conflicts with main canonical-symbol contract | NO-GO |
+| 6. Outcome/Admin | PROBABILITY only; BATCH_QUOTA rejected by source and DB triggers; payout range 85–95 vs required 89–95; Admin Winrate Audit screen not wired | NO-GO |
+| 7. Market Reference | Koin feed/timeframes/freshness not connected; placeholders remain | NO-GO |
+| 8. Auth/isolation | Owner=0, owner_guard=0, Owner secrets absent; PR #102 has CI success but no independent review; A/B production isolation not empirically tested | NO-GO |
+| 9. QA/release | Main and PR CI pass; production deploy skipped; local tests and full backup/restore/rollback drill not run this turn | PARTIAL |
+| 10. Decision | Multiple critical source/schema/auth/product mismatches remain | NO-GO |
+
+Additional authority conflict: current main README and 15 December amendment retire BATCH_QUOTA, state a Rp100/Koin conversion, and assume a 100–100,000 Koin stake range. These are not in the active 11 December ZIP and are superseded by it. Main migration 0029 seeds 50% Global, also not specified in the active ZIP. None of these changes are approved for production.
+
+No functional round, ledger, balance, provisioning, schema, or production deployment work may proceed until the decision matrix is fully evidenced and Gate 0 becomes GO.
+
