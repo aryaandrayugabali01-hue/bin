@@ -1,3 +1,17 @@
+## Run 282 follow-up — deployed Worker and Member acceptance
+
+| Gate area | New evidence | Status |
+|---|---|---|
+| Deployed Worker source | Active v89 bundle lacks `requireKoinAdminUser`, `BATCH_QUOTA`, `XAU/USD`; payout floor 85%, multiplier floor 1.85x | NO-GO |
+| Owner session | `/api/admin/koin/*` selects `biner_admin_session`; Owner cookie is only selected for `/api/owner/*`; Owner secrets absent | NO-GO |
+| Member route map | All nine Koin view functions mapped; Home/Arena use legacy `.vxc`; Arena preview/confirm are separate dialogs, confirm disabled | NO-GO |
+| Top Up state | Log has active Top Up tab and clickable detail route; detail is non-transactional but not the disabled State 23 placeholder | NO-GO |
+| Legacy money prototype | Rp/IDR/DATA CONTOH strings remain in old bundle functions; authenticated Member view map overrides them, actual Member exposure not proven | PARTIAL |
+
+PR #109 initial CI #50127768545 failed because an existing static test still asserted the 50% seed. The five new synthetic verifier tests passed. That static test has been corrected on QA branch head `b40317054f09c0ce3a826a9bf2043b97ff11009d`; CI rerun is pending. Gate 0 remains NO-GO.
+
+---
+
 ## Run 282 follow-up — market and CI decision
 
 - Market Reference is NO-GO: main market snapshot providers are Kraken/Binance/CoinGecko with 5s TTL and 60s stale fallback, but symbol-specific loader supports PAXG/BTC/ETH/BNB/SOL/XRP/GOLD only and omits EUR/USD, XAU/USD and 30m. `/api/market?symbol=...` ignores symbol-specific dispatch; Koin validation accepts ZIP symbols without a corresponding visual-data route.
