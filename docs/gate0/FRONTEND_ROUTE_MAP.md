@@ -1075,3 +1075,10 @@ Tests are primarily static source/markup assertions; browser E2E for all 26 artb
 ## Run 276 — Member Koin call-site correction
 
 The prior claim that Member Koin API calls were absent is superseded. Current `src/ui.js` contains `loadMemberKoinData()` at line 4898, which loads policy/account/rounds and optional ledger; `submitMemberKoinRound()` at line 4952 issues one `POST /api/koin/rounds` from the single confirm action. The production Worker v89 source also contains the Member Koin route markers. The local Wrangler/D1 regression test returned HTTP 200 for Member `GET /api/koin/account`. The remaining blocker is policy/provisioning data and contract mismatch, not absence of the Member API call-site.
+
+## Run 278 — deployed Member Top Up and market-reference controls
+
+- Active Worker v89 bundle still renders an enabled Member Log Top Up tab, enabled Top Up detail navigation, and a `memberKoinTopUpDetailView()` page. The detail page is not the required disabled `Segera Hadir` placeholder.
+- Legacy Deposit IDR / Transfer and Admin QRIS UI remain in the deployed bundle. The legacy financial API source gate returns 410 for enumerated routes; no live financial request was invoked.
+- Member home still lists legacy `.vxc` quote symbols and unavailable placeholder values, not the four canonical symbols required by the active ZIP.
+- This is deployed-bundle evidence; no claim is made that every UI string resides in `src/index.js`. [Run 278 evidence](evidence/run278-owner-bootstrap-policy-conformance-20261217-2123wib.md)
