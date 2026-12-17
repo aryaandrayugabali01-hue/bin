@@ -1265,3 +1265,10 @@ Member API integration exists, but the Admin outcome implementation is not compl
 - Production triggers from migration 0028 reject BATCH_QUOTA and permit 85–88%; production is still at migration 0028.
 - No outcome/round/ledger/schema code was changed. Outcome/Admin remains NO-GO.
 - Evidence: [Run 279](evidence/run279-owner-koin-auth-policy-contract-20261217-2225wib.md).
+
+## Run 279 addendum — deployed v89 outcome contract source (2026-12-17T22:28:56+07:00)
+
+- Direct active Worker v89 bundle inspection confirms policy resolver hardcodes `PROBABILITY` with null batch size; no `BATCH_QUOTA` implementation/string exists in the deployed bundle.
+- Deployed payout constants are 85–95% profit and 1.85x–1.95x total return. Active ZIP requires 89–95% profit (0.89–0.95) in 0.01 increments.
+- Production D1 triggers independently confirm PROBABILITY-only and 85–95% constraints. Current main tests affirm the same incompatible contract; CI success does not satisfy the active ZIP.
+- No functional engine or schema changes made.
