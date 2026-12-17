@@ -1326,3 +1326,8 @@ The final ZIP requires PROBABILITY and BATCH_QUOTA, with payout factor 0.89–0.
 ### Run 281 — conflicting 15 December amendment closed (2026-12-18T00:34:15+07:00)
 
 PR #105 (`fix: remove retired batch quota schema from BINER v1.1`) was confirmed open/unmerged and explicitly contradicted the active 11 December ZIP: it removed BATCH_QUOTA, changed payout to 0.85–0.95, and seeded 50.00% Global Winrate. A comment records the authoritative package SHA and conflicts; PR #105 is now CLOSED, unmerged. Its migration 0031 and product amendment were not applied. PR #107 remains draft/open, test-only A/B policy coverage, exact-head CI #1587 364/364 PASS, and is not merged. Main CI #1601 on `f607eaa` completed SUCCESS with 358/358 and production deploy SKIPPED. Gate 0 remains NO-GO. Evidence: [Run 281](evidence/run281-live-package-worker-d1-owner-session-public-qa-20261218-0034wib.md).
+
+
+## Run 282 — production policy and payout mismatch (2026-12-18)
+
+Current-main migration `0029_seed_global_winrate_50.sql` inserts a fixed Global 50.00% policy and audit event when no Global policy exists. The active 11 Dec package does not prescribe an automatic 50% default; migration 0029 is not applied to production D1. Migration `0030_koin_canonical_market_reference_symbols.sql` expands symbols to the canonical four plus legacy symbols, but retains `win_profit_percent BETWEEN 85 AND 95`, `total_multiplier_bp BETWEEN 18500 AND 19500`, and installs a trigger that rejects BATCH_QUOTA. Production D1 is still at migration 0028 and its existing triggers also reject BATCH_QUOTA and enforce the old payout floors. No policy rows exist in production. Gate 0 remains NO-GO.
