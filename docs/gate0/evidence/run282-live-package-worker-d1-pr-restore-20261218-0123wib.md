@@ -1,0 +1,54 @@
+# Run 282 — authoritative package, live Worker/D1, PR rebase and restore-verifier review
+
+**Timestamp:** 2026-12-18T01:23:24+07:00 (Asia/Jakarta)  
+**Authority:** `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` (original name `BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip`)  
+**SHA-256:** `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`
+
+## Package integrity and controlling rules
+- ZIP SHA-256 exact match; `unzip -t` PASS.
+- Manifest: 64/64 listed files verified by byte count and SHA-256; 65 ZIP entries including `MANIFEST.json`.
+- README root, Master Plan, Product Decision, 11 Dec revision, Admin Winrate specification, WBS and Gate 0 checklist read.
+- Active ZIP requires GLOBAL + PER_USER, PROBABILITY + BATCH_QUOTA, payout factor 0.89–0.95, terminal MENANG/KALAH, and does not set an initial Global default. Top Up remains disabled.
+
+## Current resource identity
+- Repository: `aryaandrayugabali01-hue/bin`, default branch `main`.
+- Main HEAD: `f607eaa68c7bcf7e2b266293aecc54da3ea5e10f`.
+- Audit branch before this update: `dd539f47f6bc602ede2a0b850c015f6040aa7b53`.
+- Worker: `biner`; active version 89, ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; 100% traffic; deployed 2026-12-15T04:30:16.168586Z.
+- Domain: `https://biner.my.id`.
+- D1 binding: `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Cloudflare Worker script settings expose secret names only: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent. No secret values were read.
+- Worker source-to-main commit mapping remains **BELUM DIKETAHUI**.
+
+## Production D1 — read-only evidence
+- Applied migrations: 28; latest `0028_winrate_multiplier_contract.sql`, applied 2026-12-15 04:30:11.
+- D1 API metadata reports 24 application tables; SQL catalog also exposes internal `_cf_KV`.
+- Counts: Owner users 0; `owner_guard` 0; `koin_accounts` 0; `koin_ledger` 0; `koin_rounds` 0; policy versions 0; policy batches 0; policy audit 0; Admin operations 0; legacy wallets 18.
+- Actual schema contains Koin tables, but no operational Koin rows.
+- Triggers `koin_policy_config_only_winrate` and `koin_round_probability_only` reject BATCH_QUOTA. Settlement trigger/table checks still enforce 85–95% profit and 1.85x–1.95x total multiplier, not the active ZIP's 89–95% factor.
+- Current production `koin_rounds.symbol` CHECK is still limited to legacy `.vxc` symbols. Main migration 0030 that adds the four canonical references is unapplied.
+- SELECT-only metadata: `rows_written=0`; `changed_db=false`.
+
+## Source/API inspection
+- Main `src/index.js`: `currentUser` resolves identity from hashed server session cookie and validates Owner against `owner_guard`; `requireKoinAdminUser` accepts Admin session then guard-bound Owner session; Koin API dispatch supplies this server-resolved user to `handleKoinRequest`.
+- Owner login/bootstrap requires the three absent Owner secret bindings; production has no Owner/guard row.
+- Main `src/koin-engine.js`: policy resolver hardcodes `distributionMode: 'PROBABILITY'`; payout generator and constants remain 85–95%.
+- Main source line references at this HEAD: `src/index.js` around 84–114 and 753–760; Owner bootstrap around 818–840. `src/koin-engine.js` around 117–139, 174–198, 517–548.
+
+## CI and PR status
+- Main CI run `50116154775`: validation success; `npm run check` and `npm test` pass; 358/358 tests; production Worker deploy job SKIPPED.
+- Existing PR #107 head `19df04e6824efc46d862a2dd3fc61317fd145923` is based on old main `52880de973c59bb2e2f6832b79fca4edd250e80f`, behind current main by one commit; exact-head CI run `50104316052` passed 364/364; deploy SKIPPED; no formal review submissions.
+- Rebased test-only replacement PR #108 created from current main `f607eaa...`: branch `qa/gate0-koin-isolation-current-main-20261218`, head `69e224c6744f8ea28a8cd270885236aa562bad9f`, two files changed (188 additions, 2 deletions). It covers A/B account summary/statistics, round-list and ledger reads while sending a foreign `user_id`, plus Global pause/resume and Per User disable fallback. CI run `50126207261` was IN_PROGRESS at the last poll; production deploy is not requested.
+
+## Restore verifier conformance finding
+- `.github/workflows/biner-gate0-production-restore.yml` exports production D1 read-only, restores into local D1, applies current-main migrations locally, then runs `scripts/verify-restored-production-d1.mjs`.
+- The verifier currently requires at least 30 migrations and migration 0030, requires an effective active Global policy, and accepts/validates the hardcoded 50.00% seed ID `global-winrate-default-50-20261215`.
+- Main migration `0029_seed_global_winrate_50.sql` creates that 50% default when no Global policy exists. The active ZIP does not authorize an initial default, so this verifier/migration chain is not contract-conformant. Workflow was not dispatched; no production snapshot export, DDL/DML, migration or restore was run.
+
+## Public baseline check
+Direct web retrieval attempts for `/`, `/privacy`, `/terms`, `/admin/login`, and `/owner/login` returned internal “not accessible” errors; no HTTP status is available from that tool. Existing screenshots remain in the audit branch; current route-by-route HTTP status and same-viewport visual comparison remain PARTIAL.
+
+## Gate 0 decision and production boundary
+**GATE 0: NO-GO.** Critical blockers: missing production Owner configuration/identity, no Koin operational data, BATCH_QUOTA rejection, 85–95 payout mismatch, unapplied canonical-symbol migration, unauthorized 50% seed, restore verifier mismatch, incomplete public HTTP baseline, and Worker-to-main source mapping unknown.
+
+No public page, production Worker version/traffic, D1 schema/data, balance, ledger, round, settlement, user, session, or secret was changed. All D1 reads were SELECT-only. Only test files/PR and audit-branch documentation were updated.
