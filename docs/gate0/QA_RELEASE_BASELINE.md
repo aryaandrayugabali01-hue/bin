@@ -1,3 +1,12 @@
+## Run 282 — CI and restore-verifier conformance
+
+- Main CI run `50116154775`: validate success, `npm run check` PASS, `npm test` 358/358 PASS; production Worker deploy SKIPPED.
+- PR #107 exact-head CI run `50104316052`: 364/364 PASS; deploy SKIPPED; branch was behind current main by one commit. Rebased test-only PR #108 is based on current main and CI run `50126207261` was IN_PROGRESS at capture.
+- Current restore workflow exports production D1 read-only and performs restore/migrations locally, but `verify-restored-production-d1.mjs` requires an active Global policy and accepts a hardcoded 50% seed. Migration 0029 creates that seed when no Global exists. The active ZIP does not specify an initial Global default; restore verifier is NOT CONFORMANT. Workflow was not dispatched.
+- Deploy workflow requires explicit release, D1 migration and Worker deploy approvals plus Gate 0 GO, backup/restore PASS and Worker rollback PASS evidence. No deploy or migration was run.
+
+---
+
 ## Run 277B — decoded exact-head CI log
 
 - PR #106 validate job `154310310450`, workflow run `50054849405`: SUCCESS.
