@@ -1925,3 +1925,7 @@ The QA-only PR #107 extends the in-memory SQLite D1 integration suite to read Me
 ## Run 280F — actual production Koin trigger/schema constraints
 
 Production sqlite_master confirms the applied migration-28 schema. koin_policy_versions structurally lists BATCH_QUOTA in its CHECK, but trigger koin_policy_config_only_winrate rejects any Global mode other than PROBABILITY. koin_rounds also structurally lists BATCH_QUOTA, but trigger koin_round_probability_only rejects non-PROBABILITY, batch_id and batch_position, and validates payout snapshot multiplier bounds 18500–19500. The production koin_rounds symbol CHECK still contains only legacy .vxc symbols; payout bounds are 85–95. Migration 0030 is not applied. These are actual production D1 trigger/table definitions, read-only; rows_written=0.
+
+## Run 281 — production D1 revalidation (2026-12-18T00:34:15+07:00)
+
+Production D1 remains at migration 0028. Read-only counts: users 4 (Owner 0, Admin 1, active Members 3), owner_guard 0, legacy wallets 18, Koin accounts 0, active Global policy 0, policy control unpaused. `koin_rounds` retains legacy .vxc symbols and 85–95% payout constraints. `koin_round_probability_only` rejects BATCH_QUOTA and requires 18500–19500 payout snapshot. `rows_written=0`, `changed_db=false`. Evidence: [Run 281](evidence/run281-live-package-worker-d1-owner-session-public-qa-20261218-0034wib.md).
