@@ -22,7 +22,7 @@
 - Owner/auth source and QA:
   - Current main Owner login requires `OWNER_USERNAME` and `OWNER_PASSWORD`; first bootstrap requires `BINER_BOOTSTRAP_KEY`. Active Worker v89 lacks all three bindings and D1 has no Owner or guard row. Production Owner bootstrap/login therefore remains unavailable on the active deployment.
   - Main commit contains Owner guard/bootstrap and Origin/Fetch-Metadata protection, but active Worker v89 predates that commit; exact active Worker source-to-main commit mapping remains BELUM DIKETAHUI.
-  - PR #106 adds Owner-session fallback for `/api/admin/koin/*`. Current head `a3dc270084ce52fecb2f84b3c5e5637b558c3d2d); added integration assertion that a Member token copied into `biner_admin_session` receives 403. CI run #1592 is IN_PROGRESS; Codex code review is RUNNING; formal GitHub review submissions are 0 and security-review metadata is not yet complete. PR remains open/unmerged.
+  - PR #106 adds Owner-session fallback for `/api/admin/koin/*`. Current head `a3dc270084ce52fecb2f84b3c5e5637b558c3d2d); added integration assertion that a Member token copied into `biner_admin_session` receives 403. CI run #1592 completed SUCCESS: full local migrations, source pack, npm run check, npm test 358/358, 0 failures; Worker deploy SKIPPED. Codex code review completed with no major findings. Formal GitHub review submissions remain 0 and security-review metadata remains null. PR remains open/unmerged.
   - Main CI #1542 on `52880de`: `npm run check` PASS, `npm test` 358/358 PASS, full local migration application PASS, production deploy SKIPPED.
   - PR #107 latest exact-head CI #1587: 364/364 PASS; PR remains draft/open/unmerged.
 - Restore/release:
@@ -32,3 +32,8 @@
 - Decision: **GATE 0 NO-GO**. Critical blockers remain active Worker v89/source drift, absent Owner secrets and Owner identity, no Koin accounts/Global policy, Batch Quota trigger rejection, 85–95 vs 89–95 payout mismatch, legacy symbol CHECK, unauthorized 50% seed, incomplete v89 public route status/visual comparison, and unexecuted local restore/rollback rehearsal.
 - Production impact: no public/auth page code, Worker deployment, D1 schema/data, balances, ledger, rounds, settlements, users, sessions, or secrets changed. Only audit-branch documentation/screenshots and PR #106 regression test changed.
 - Next task: finish PR #106 exact-head CI/security review; then run the isolated D1 restore rehearsal only after reconciling verifier/migration expectations to the active ZIP; continue route-level public baseline capture and keep Gate 0 NO-GO until every critical item is evidenced.
+
+
+## Run 281 exact-head CI follow-through (2026-12-18T00:34:15+07:00)
+
+PR #106 head `a3dc270084ce52fecb2f84b3c5e5637b558c3d2d` passed Actions #1592. The job applied the full migration history to isolated local D1, packed source, ran `npm run check && npm test`, and reported 358 passed / 0 failed. The existing Worker deployment job was skipped. Codex code review completed with no major findings; formal GitHub review submissions remain 0 and the separate security-review metadata remains null. PR #106 remains open/unmerged.
