@@ -2053,3 +2053,10 @@ Next exact task: **G0-RUN267-FRONTEND-ROUTE-STATE-ACCEPTANCE-AND-OWNER-PR-REVIEW
 - ZIP SHA exact; ZIP CRC PASS; manifest 64/64 verified (65 archive files including MANIFEST.json).
 - Mode: read-only production metadata and SELECT-only D1. No production write/deploy.
 - Evidence: [Run 279](evidence/run279-owner-koin-auth-policy-contract-20261217-2225wib.md).
+
+## Run 279 addendum — active bundle source hash (2026-12-17T22:28:56+07:00)
+
+- Retrieved deployed Worker v89 source via Cloudflare read-only GET `/workers/scripts/biner/content/v2`.
+- Active script etag: `5b0ad7fa6590e08417c2931038368440f0538f78268ab7cb541d012e50722ca6`; bundled `index.js` module 1,204,895 characters.
+- Bundle source confirms deployed v89 is older in behavior than current main: no Owner guard in `currentUser()`, no Member-first atomic Owner bootstrap, no Koin Owner-session fallback, and no Origin/Fetch-Metadata mutation guard.
+- No upload, version change, or deployment was performed. Evidence: [Run 279](evidence/run279-owner-koin-auth-policy-contract-20261217-2225wib.md).
