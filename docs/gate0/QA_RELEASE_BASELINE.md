@@ -3677,3 +3677,8 @@ Evidence: evidence/run280-live-worker-source-d1-policy-isolation-20261217-2325wi
 ## Run 280B — backup/restore and Worker rollback capability
 
 The existing manual workflow .github/workflows/biner-gate0-production-restore.yml exports production D1 read-only, restores only to isolated local D1, applies current main migrations, verifies SQLite integrity and foreign keys, then runs source:pack, npm run check and npm test. It has not been dispatched. The verifier requires migration 0030 and an active Global policy; if the 0029 seed exists it asserts 50.00%, which is not specified as the initial target in the active ZIP. The current connector has no workflow_dispatch action, so this run could not start it. Cloudflare history confirms prior 100% deployment version 88 (e24e7101-f494-4947-844a-e8c5a5b2721d) before active version 89; no rollback was executed and exact rollback rehearsal remains BELUM DIKETAHUI. Evidence: evidence/run280-restore-rollback-capability-review-20261217-2335wib.md.
+
+
+## Run 280C — PR #107 exact-head validation
+
+PR #107 head 6e6425090bb1c78b3ee76637361170670a3ebc7c: CI run 50102286347 (#1578) completed SUCCESS. Validation applied all migrations to isolated local D1, packed source, ran npm run check and npm test; test log reports 364 passed, 0 failed. Deploy existing BINER Worker job was SKIPPED. PR remains draft/open, unmerged. New A/B tests use synthetic D1 mocks and do not mutate production.
