@@ -2776,3 +2776,11 @@ Task ID: `G0-RUN281-LIVE-IDENTITY-D1-OWNER-SESSION-PUBLIC-QA`.
 - Production impact: no public/auth source, Worker, D1, balances, ledger, rounds, settlements, users, sessions or secrets changed.
 - Next exact task: `G0-RUN282-PR106-EXACT-HEAD-SECURITY-CI-AND-LOCAL-RESTORE-VERIFIER-CONFORMANCE`.
 - Evidence: [Run 281](evidence/run281-live-package-worker-d1-owner-session-public-qa-20261218-0034wib.md).
+
+
+### Run 281 exact-head CI follow-through (2026-12-18T00:34:15+07:00)
+
+- PR #106 head `a3dc270084ce52fecb2f84b3c5e5637b558c3d2d`: Actions #1592 SUCCESS. Full local migrations, source pack, `npm run check`, `npm test` PASS; 358/358 tests, 0 failures; deploy SKIPPED.
+- Codex code review completed with no major findings. Formal GitHub review submissions remain 0; separate security-review state remains null. PR #106 remains open/unmerged.
+- New regression test for Member token copied into `biner_admin_session` returned 403 in the exact-head run.
+- Gate 0 remains NO-GO due production Owner bindings/identity and Koin outcome/schema drift.
