@@ -2822,3 +2822,11 @@ PR #106 candidate now passes exact-head CI run 50054849405 (358/358, no skipped/
 - First Owner bootstrap is also dispatched through `biner_owner_session` before its handler, so a Member cannot use the first-bootstrap route on deployed v89.
 - Active Worker bundle lacks Origin/Fetch-Metadata mutation guard; current main contains it, but it is not deployed.
 - Evidence: [Run 279](evidence/run279-owner-koin-auth-policy-contract-20261217-2225wib.md).
+
+## Run 279 — Koin and Member account scoping (2026-12-17T22:39:23+07:00)
+
+- `handleKoinRequest()` role-gates Admin Koin (`admin|owner`) and Member Koin (`user`). Member account summary, round list/detail, statistics and ledger use the session-derived `user.id`; round detail filters by both round ID and owner ID.
+- Profile and notification routes in `src/index.js` use session `user.id`; notification mark-one requires `id=? AND user_id=?`.
+- Admin PER_USER policy/provisioning target IDs are accepted only in Admin handlers.
+- Tests: round detail A/B tamper rejection and notification cross-user 404 pass; role-specific cookie isolation tests pass. A/B tests for account/balance, round list, ledger, stats and profile remain unverified.
+- Production v89 has these ownership predicates but still lacks the Owner-session fallback and current-main Owner/Origin guard fixes.
