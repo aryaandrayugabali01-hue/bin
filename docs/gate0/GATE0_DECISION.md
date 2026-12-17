@@ -6760,3 +6760,23 @@ Current main includes an Origin/Fetch-Metadata mutation guard and Owner guard/bo
 - Koin Member API role gate and session-derived `user.id` scoping are confirmed in main and active Worker v89 source. Round detail and notification resource-ID tampering have explicit A/B tests (404); role-cookie cross-portal tests pass.
 - Koin account/balance, round list, ledger, aggregate statistics and profile routes have source-level owner filters, but explicit A/B regression coverage was not found. These remain PARTIAL.
 - Overall auth isolation remains NO-GO because deployed v89 still lacks the Owner guard/first-bootstrap correction, Koin Owner-session fallback, and Origin/Fetch-Metadata mutation guard.
+
+
+## Run 280 — live Worker source-map and D1 recheck (2026-12-17T23:25:39+07:00)
+
+**OVERALL: GATE 0 NO-GO.** Fresh Cloudflare source-map retrieval proves the active Worker v89 is not current main and retains the Owner bootstrap deadlock, missing Origin/Fetch-Metadata guard, no Owner fallback for Koin Admin endpoints, PROBABILITY-only outcome, and 85–95% payout. Production D1 is at migration 28 with no Owner, no owner_guard, and zero Koin operational/policy rows; 18 legacy wallet rows remain. Current main 52880de973c59bb2e2f6832b79fca4edd250e80f passes CI #1542 but deploy is skipped. PR #106 exact-head CI #1547 passes but remains open and its formal security-review status is null. PR #107 adds A/B tests for Koin account/statistics, round list and ledger; CI is pending. Full source, deployment, bindings, D1 counts, package integrity and test evidence: [Run 280 evidence](evidence/run280-live-worker-source-d1-policy-isolation-20261217-2325wib.md).
+
+| Gate area | Fresh Run 280 evidence | Decision |
+|---|---|---|
+| Package / identity | ZIP SHA exact; 64/64 manifest hashes; main, audit branch, Worker v89/100%, deployment, DB binding/UUID rechecked | PASS |
+| Public baseline | Direct web retrieval for /, /privacy, /terms failed internally; prior captures retained | PARTIAL |
+| Owner / auth | Deployed source v89 selects Owner cookie for /api/owner/bootstrap; no first-time Member bootstrap path; Owner secrets absent; no deployed CSRF guard or Owner Koin Admin fallback | NO-GO |
+| Koin A/B isolation | Existing explicit Koin foreign-round detail test; no A/B account, list, ledger, statistics tests on main; PR #107 test-only coverage pending CI | PARTIAL |
+| DB / ledger | 28 migrations; Owner=0, owner_guard=0; Koin accounts/ledger/rounds/policies/batches/audit all 0; legacy wallets=18; rows_written=0, changed_db=false | NO-GO |
+| Outcome / payout | Deployed source and main both PROBABILITY-only; BATCH_QUOTA absent; payout 85–95%, ZIP requires 89–95% | NO-GO |
+| Migration | Main migrations 0029/0030 not applied; 0029 seeds 50% not specified by ZIP; 0030 still enforces probability-only trigger | NO-GO |
+| QA / release | Main #1542 and PR #106 #1547 validation PASS; deploy skipped; PR #107 pending; formal security review absent | PARTIAL |
+
+Production boundary: no public/auth source, Worker version/traffic, D1 schema/data, balances, ledger, rounds, settlements, users, sessions or secrets changed. All production database queries were SELECT-only.
+
+Next exact task: verify PR #107 exact-head CI, complete remaining Koin/Admin target isolation tests, and collect non-destructive D1 restore plus Worker rollback evidence.
