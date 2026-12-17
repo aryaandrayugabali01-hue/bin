@@ -3661,3 +3661,14 @@ The decoded main and PR #106 validate-job logs both show the following Owner boo
 - Main CI log 50046923240: `npm run check` PASS; Owner guard/session/bootstrap integration subtests PASS; full local D1 migration history PASS; `npm test` 358/358 PASS.
 - PR #106 exact-head CI 50054849405: Owner Koin route regression PASS; full local D1 migrations PASS; `npm run check` PASS; `npm test` 358/358 PASS; deploy SKIPPED.
 - Codex code review completed with no findings for current PR head. No formal GitHub review and no separate security-review result are recorded.
+
+
+## Run 280 — exact-head QA and release boundary
+
+- Main commit 52880de973c59bb2e2f6832b79fca4edd250e80f: CI run 50046923240 (#1542) PASS; full local migration application and npm run check && npm test executed; deploy-production SKIPPED.
+- PR #106 head f58488b1a4a72fd44190e2e11cef0e393114cf99: CI run 50054849405 (#1547) PASS; deploy-production SKIPPED; formal review list empty and security_review status null.
+- PR #107 is a draft test-only A/B isolation PR at head 6e6425090bb1c78b3ee76637361170670a3ebc7c; CI had not yet appeared at report time. It cannot invoke production deploy because deploy-production requires workflow_dispatch on refs/heads/main and explicit YES inputs.
+- Web direct retrieval of /, /privacy, and /terms failed with internal errors; no new public screenshot or HTTP status this run. Prior evidence remains retained.
+- No production deploy, migration, backup restore, or rollback was run. Production D1 queries were SELECT-only with rows_written=0 and changed_db=false.
+
+Evidence: evidence/run280-live-worker-source-d1-policy-isolation-20261217-2325wib.md.
