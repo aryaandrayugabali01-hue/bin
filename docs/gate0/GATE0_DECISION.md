@@ -7004,3 +7004,10 @@ A fresh production GET /api/market returned MARKET_DATA_UNAVAILABLE. The Member 
 | CI/release | Main CI 374/374 PASS; production deploy skipped and explicit release gate remains closed | PARTIAL |
 
 **GATE0_DECISION: NO-GO.** No functional phase, production migration, provisioning, balance/ledger mutation, round settlement, or Worker deployment is authorized by this audit.
+
+
+## Run 285 — public and audit-CI addendum (2026-12-18T04:24:00+07:00)
+
+- Public/auth shell: five primary routes re-probed through Cloudflare Browser Rendering at 390×844; all five returned HTTP 200. The five aliases/protected entry routes remain HTTP 200 from Run 282. The public route HTTP baseline is now 10/10, but visual acceptance remains PARTIAL because full desktop route capture and numeric pixel-diff are not complete.
+- Audit PR #60 head `66b5bdb12ac4a020cccce634ce959f74b5ea8a70`: CI #1676 SUCCESS; production deployment SKIPPED.
+- Overall decision remains **NO-GO** because Owner custody, Koin ledger/account provisioning safety, BATCH_QUOTA/payout conformance, restore rehearsal and rollback rehearsal remain critical.

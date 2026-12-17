@@ -2178,3 +2178,22 @@ Source `src/index.js` lines 1004–1018 maps ten routes: `/`, `/index.html`, `/a
 - Fresh web opens were attempted for `/`, `/privacy`, `/terms`, `/admin/login`, and `/owner/login`. The retrieval service returned internal “URL is not accessible” errors for all five. No HTTP status, response body, screenshot or new hash is claimed.
 - The latest confirmed route baseline remains Run 282: ten public/auth shell routes returned HTTP 200 and five canonical 390×844 mobile screenshots were captured. Desktop route captures and same-viewport numeric visual comparison remain incomplete.
 - This retrieval failure is a tool-access result, not evidence of production outage or success. No public/auth source, route or page was changed.
+
+
+## Run 285 — Browser Rendering revalidation (2026-12-18T04:24:00+07:00)
+
+Fresh Cloudflare Browser Rendering content probes at the same 390×844 CSS-pixel mobile viewport returned origin HTTP 200 for all five primary routes:
+
+| Route | HTTP | Title | Rendered HTML bytes |
+|---|---:|---|---:|
+| `/` | 200 | Biner | BINER | 580,921 |
+| `/privacy` | 200 | Kebijakan Privasi | BINER | 19,368 |
+| `/terms` | 200 | Syarat dan Ketentuan | BINER | 19,794 |
+| `/admin/login` | 200 | Admin Login | Biner | 571,932 |
+| `/owner/login` | 200 | Owner Login | Biner | 571,928 |
+
+The five alias/protected-entry routes `/index.html`, `/privacy-policy`, `/terms-of-service`, `/admin`, and `/owner` remain at the last verified Run 282 HTTP 200 baseline. Combined latest evidence therefore covers all ten mapped public/auth shell routes as HTTP 200; five primary routes were re-probed in Run 285.
+
+Canonical screenshot evidence already persisted from Run 282 at 390×844: home SHA-256 `db8b7737d5aa784da9957c9e9e99e0b709a67f89f1f3e9a06c34d97684486267`, privacy `f0bc69649ca1cdfc5791b740525ff91075e2c7939843a8f1f94885477940243c`, terms `d4c4eed28a9a5016afae8bed211da618f4f5d130a1c1779915333590e7803ea7`, admin login `de3edaa9e9f17e53c7fd375bdd1440ef29eed581280983c77d04885045431e7e`, owner login `6e5c54036626cfd6da006f95cd815319b491fce29a51966b7c75ae51389c3120`. Home desktop 1440×900 SHA-256 remains `f50ba19c2e1abffd2bd7d5e861a2c453d98245d8f1b87d27667f1f16dfc2a6ae`.
+
+Detailed fresh status record: `evidence/public/run285-browser-rendering-route-status-20261218-0424wib.json`. Full same-viewport pixel comparison and desktop captures for every route remain incomplete. No public/auth page changed.

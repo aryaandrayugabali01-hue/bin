@@ -1,0 +1,32 @@
+{
+  "capture_run": "Run 285",
+  "capture_window": "2026-12-18 04:24-04:25 Asia/Jakarta",
+  "viewport": {"width":390,"height":844,"deviceScaleFactor":1,"isMobile":true,"hasTouch":true},
+  "source": "Cloudflare Browser Rendering /content; cacheTTL=0; origin response metadata",
+  "routes": [
+    {"route":"https://biner.my.id/","status":200,"title":"Biner | BINER","final_url":"https://biner.my.id/","rendered_html_bytes":580921},
+    {"route":"https://biner.my.id/privacy","status":200,"title":"Kebijakan Privasi | BINER","final_url":"https://biner.my.id/privacy","rendered_html_bytes":19368},
+    {"route":"https://biner.my.id/terms","status":200,"title":"Syarat dan Ketentuan | BINER","final_url":"https://biner.my.id/terms","rendered_html_bytes":19794},
+    {"route":"https://biner.my.id/admin/login","status":200,"title":"Admin Login | Biner","final_url":"https://biner.my.id/admin/login","rendered_html_bytes":571932},
+    {"route":"https://biner.my.id/owner/login","status":200,"title":"Owner Login | Biner","final_url":"https://biner.my.id/owner/login","rendered_html_bytes":571928}
+  ],
+  "remaining_routes_from_run282": {
+    "https://biner.my.id/index.html":200,
+    "https://biner.my.id/privacy-policy":200,
+    "https://biner.my.id/terms-of-service":200,
+    "https://biner.my.id/admin":200,
+    "https://biner.my.id/owner":200
+  },
+  "screenshot_evidence_reused": {
+    "run282_mobile_home_sha256":"db8b7737d5aa784da9957c9e9e99e0b709a67f89f1f3e9a06c34d97684486267",
+    "run282_mobile_privacy_sha256":"f0bc69649ca1cdfc5791b740525ff91075e2c7939843a8f1f94885477940243c",
+    "run282_mobile_terms_sha256":"d4c4eed28a9a5016afae8bed211da618f4f5d130a1c1779915333590e7803ea7",
+    "run282_mobile_admin_login_sha256":"de3edaa9e9f17e53c7fd375bdd1440ef29eed581280983c77d04885045431e7e",
+    "run282_mobile_owner_login_sha256":"6e5c54036626cfd6da006f95cd815319b491fce29a51966b7c75ae51389c3120",
+    "run282_desktop_home_1440x900_sha256":"f50ba19c2e1abffd2bd7d5e861a2c453d98245d8f1b87d27667f1f16dfc2a6ae"
+  },
+  "screenshot_captured_this_addendum": false,
+  "rows_written": 0,
+  "changed_db": false,
+  "public_auth_pages_changed": false
+}
