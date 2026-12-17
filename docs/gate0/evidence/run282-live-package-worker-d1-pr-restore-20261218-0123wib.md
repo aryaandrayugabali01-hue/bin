@@ -77,3 +77,20 @@ No public page, production Worker version/traffic, D1 schema/data, balance, ledg
 **Unresolved blockers:** Owner secrets/identity absent in active Worker; Koin operational tables empty; production migration 0028 only; BATCH_QUOTA triggers reject batch; settlement constraints 85–95%; canonical market-symbol migration unapplied; restore verifier previously required a Global 50% seed; Market Reference provider mapping lacks XAU/USD, EUR/USD and 30m; public HTTP status unavailable; Worker-to-main source mapping unknown.
 
 **Next exact task:** finish PR #109 exact-head CI and fix any failing synthetic verifier tests. If green, keep the verifier PR as a QA-only proposal and record the expected fail-closed result against the current production snapshot; do not dispatch the manual production export/restore workflow. Then continue Gate 0 with a verified public-route HTTP baseline and Worker source/version mapping.
+
+## Run 282 follow-up — deployed Worker v89 source and Member UI
+
+The active Worker content endpoint was inspected read-only (no script upload/update). The bundle is 2,570,868 characters.
+
+- Bundle checks: `requireKoinAdminUser` absent; `BATCH_QUOTA` absent; `XAU/USD` absent; `MIN_WIN_PROFIT_PERCENT=85`; `MIN_TOTAL_MULTIPLIER_BP=18500`. The bundle contains a legacy `profitView`/`simWalletView` with IDR, Rp and DATA CONTOH strings. The authenticated Member view map overrides `profit` and `sim-wallet` with the Koin views, so those legacy strings are not proven visible to authenticated Members.
+- Deployed session dispatcher chooses `biner_admin_session` for `/api/admin/*`, `biner_owner_session` only for `/api/owner/*`; Koin Admin routes are under `/api/admin/koin/*`. The bundle has no `requireKoinAdminUser`, so an Owner cookie is not used for Koin Admin routes. Owner secret names are also absent.
+- Active Member route map: `home→memberKoinHomeView`, `arena→memberKoinArenaView`, `contracts→memberKoinRoundsView`, `results→memberKoinLogView`, `profit→memberKoinStatsView`, `sim-wallet→memberKoinBagView`, `profile→memberKoinProfileView`, `messages→memberKoinNotificationsView`, `help→memberKoinHelpView`.
+- Home/Arena still use legacy `.vxc` symbols. Arena UI displays 1.85x–1.95x, opens a preview dialog, and opens a separate confirmation dialog when direction is chosen; confirmation is disabled. This does not match the one-sheet 1.89x–1.95x flow.
+- Member Log Top Up tab has a clickable `Pratinjau Detail Top Up` route to `koin-topup-detail`. The detail page says Top Up is not activated and has no payment/invoice call, but it is not the inert disabled State 23 placeholder. Tas Koin itself has no Top Up CTA.
+- Active Koin Member views do not contain Rp/IDR/DATA CONTOH strings. The legacy prototype functions remain in the bundle; runtime exposure outside the authenticated Member route map is not established.
+
+## Run 282 restore-verifier CI correction
+
+- PR #109 first CI run #50127768545 failed because the existing static test `tests/production-backup-restore-workflow.test.mjs` still required the automatic 50% seed. The five new synthetic verifier tests passed.
+- Updated that static test to require optional Global policy, reject the unauthorized automatic seed, and check BATCH_QUOTA plus 89–95% / 1.89x–1.95x contract. Latest QA branch head: `b40317054f09c0ce3a826a9bf2043b97ff11009d`. The rerun had not appeared at the last poll.
+- No restore workflow was dispatched; no production export/restore/migration or deployment occurred.
