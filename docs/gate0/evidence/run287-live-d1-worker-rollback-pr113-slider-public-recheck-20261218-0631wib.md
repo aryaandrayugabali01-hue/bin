@@ -70,3 +70,11 @@ No public/auth page, production Worker, D1 schema/data, balance, legacy wallet, 
 **GATE 0 remains NO-GO.** Critical blockers: Owner bootstrap configuration/guard absent; production Koin operational tables empty; BATCH_QUOTA rejected; payout range mismatch; production symbols remain legacy; v88 rollback source/schema compatibility unknown; production-snapshot export/restore workflow lacks an effective Actions token; public visual baseline incomplete.
 
 Next exact task: verify exact-head CI #50183500595; then continue v88 source-to-deployment mapping and public same-viewport pixel comparison. Do not merge/deploy or mutate production from this candidate.
+
+
+## 8. Worker rollback compatibility reproduction and browser recheck — 2026-12-18T06:36:41+07:00
+
+- The current-main pre-v89 candidate `ab8c9fb04bb72b0e9b34ad52682f1f2f52b4e0ec` settles by changing `payout_factor_bp`; the v89-era candidate `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` settles by setting `win_profit_percent` and `total_multiplier_bp`.
+- A local in-memory SQLite reproduction using the migration 0028 settlement trigger blocked the v88-style update with `KOIN_ROUND_SNAPSHOT_IMMUTABLE`; the v89-style update passed. This is a synthetic trigger test. Cloudflare's version metadata still does not identify the exact v88 source commit, so v88 rollback remains **NOT CERTIFIED / BELUM DIKETAHUI**.
+- Cloudflare Browser Rendering successfully fetched `https://biner.my.id/` at 390×844: HTTP 200, title `Biner | BINER`, HTML SHA-256 `14ee9665b46472cb470835f570d5863f74412841907fbe93518fccfc7f47c478`. The subsequent `/privacy` request returned API 429 rate limit; it is not an origin HTTP status. Other routes were not re-requested after the rate limit.
+- Detailed synthetic reproduction: [Run 287 v88 rollback test](run287-worker-v88-rollback-compatibility-repro-20261218-0636wib.md).
