@@ -2930,3 +2930,7 @@ Independent Owner blocker:
 - Main HEAD `52880de973c59bb2e2f6832b79fca4edd250e80f` has a guard-bound Owner session check and atomic bootstrap regression coverage; this source fix is not present in Worker v89. The active Worker version predates the latest main commit.
 - A separate mainline defect remains: Owner login sets `biner_owner_session`, while `/api/admin/koin/*` is resolved only from `biner_admin_session`. The Admin Koin handler accepts role `owner`, but route authentication fails first. Reproduced by PR #106 CI run `50054276129` (357 pass, 1 fail at Owner Koin API assertion). Fix candidate on `fix/gate0-owner-koin-session-scope`; rerun `50054849405` pending.
 - Critical status: production Owner bootstrap/guard is not release-safe; Owner Koin session scope requires regression pass. Gate 0 remains NO-GO.
+
+### Run 276 post-fix status
+
+The isolated session-scope fix is now verified on feature branch PR #106. Exact-head CI run 50054849405 PASS (local migrations, npm run check, 358/358 tests). The regression confirms a guard-bound Owner session reaches /api/admin/koin/overview, while a Member session remains denied. This does not close production Owner readiness: active Worker v89 still uses the old cookie mapping and lacks per-request owner_guard enforcement; no production deploy occurred.
