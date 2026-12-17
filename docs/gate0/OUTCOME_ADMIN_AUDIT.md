@@ -1295,3 +1295,8 @@ PR #107 SQLite D1 integration test now proves distinct values: Global 100%, Memb
 ## Run 281 — active ZIP versus production outcome enforcement (2026-12-18T00:34:15+07:00)
 
 The final ZIP requires PROBABILITY and BATCH_QUOTA, with payout factor 0.89–0.95. Production trigger `koin_round_probability_only` rejects BATCH_QUOTA; current source hard-codes PROBABILITY and legacy 85–95% payout. Migration 0030 retains that trigger. Migration 0029 seeds 50.00% Global policy, but the active ZIP does not define 50% as the initial target; initial Global value remains BELUM DIKETAHUI. Gate 0 NO-GO. Evidence: [Run 281](evidence/run281-live-package-worker-d1-owner-session-public-qa-20261218-0034wib.md).
+
+
+### Run 281 — conflicting 15 December amendment closed (2026-12-18T00:34:15+07:00)
+
+PR #105 (`fix: remove retired batch quota schema from BINER v1.1`) was confirmed open/unmerged and explicitly contradicted the active 11 December ZIP: it removed BATCH_QUOTA, changed payout to 0.85–0.95, and seeded 50.00% Global Winrate. A comment records the authoritative package SHA and conflicts; PR #105 is now CLOSED, unmerged. Its migration 0031 and product amendment were not applied. PR #107 remains draft/open, test-only A/B policy coverage, exact-head CI #1587 364/364 PASS, and is not merged. Main CI #1601 on `f607eaa` completed SUCCESS with 358/358 and production deploy SKIPPED. Gate 0 remains NO-GO. Evidence: [Run 281](evidence/run281-live-package-worker-d1-owner-session-public-qa-20261218-0034wib.md).
