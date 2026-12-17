@@ -111,3 +111,16 @@ This direct deployed-bundle inspection supersedes any inference based only on de
 - Main CI run 50046923240 log confirms `npm run check && npm test`, full local D1 migration history, and Owner regression tests: audit in atomic batch; Owner session requires exact `owner_guard`; first bootstrap selects Member session when no Owner cookie; guard/role/session/audit are batched; singleton drift is rejected; real Wrangler + isolated local D1 bootstrap/recovery passes. Total 358/358, 0 failures.
 - Exact-head PR CI run 50054849405 also passes 358/358 and its deployment job is SKIPPED.
 - Gate 0 remains NO-GO because the active Worker v89 source is materially behind main and production binding/Owner readiness remains unresolved.
+
+## Addendum — Member A/B ownership audit (2026-12-17T22:39:23+07:00)
+
+Current main source:
+- `src/koin-engine.js` blob `a7f05d48dc95c113fa9651cf179af580cceb95d2`, lines 517–548: Admin Koin APIs require `admin|owner`; Member Koin APIs require role `user`.
+- Member account summary, round list, detail, statistics, and ledger bind `user.id` from the authenticated session. Round detail SQL is `WHERE id=? AND user_id=?` (around lines 311–327). The `PER_USER` policy target is accepted only in the Admin handler.
+- `src/index.js` blob `d9a57aa97624032c18282cc5058f334c56f10b8d`, lines 754–804: profile update/password use `WHERE id=?` with session `user.id`; notifications GET/mark-all/mark-one use `user_id=?` and mark-one uses `id=? AND user_id=?`.
+- `tests/koin-engine.test.mjs` blob `c960690b375eb61b1928d817b29ac9bee36fa165`, lines 213–222: Member B requesting Member A's round returns 404 `ROUND_NOT_FOUND` and SQL is bound to Member B.
+- `tests/notifications-runtime.test.mjs` blob `3d11c0b4edf99eafdb81a9b22d8d26c63e61d354`, lines 124–134: Member A can mark own notification; attempting another account's notification returns 404 and leaves the other account unread.
+- `tests/role-isolation.test.mjs` blob `bc36d9f34679830f0c2a7054faf8ba4f468c5540` checks role-cookie cross-portal rejection.
+- Active Worker v89 bundle also contains 11 `WHERE user_id=?` predicates, 4 `WHERE id=? AND user_id=?` predicates, and the Member-role gate. This is source-level evidence for the deployed Koin/notification ownership filters.
+
+Coverage remains PARTIAL: there are no explicit A/B regression tests found for Koin account/balance, round list, ledger, aggregate statistics, or profile update/password. Notifications and round detail have explicit cross-user tests. Owner guard/bootstrap, Koin Owner-session routing, and Origin/Fetch-Metadata protection remain missing from deployed v89.
