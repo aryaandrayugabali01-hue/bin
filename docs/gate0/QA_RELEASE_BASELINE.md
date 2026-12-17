@@ -1,3 +1,11 @@
+## Run 282 — restore verifier CI correction and live source facts
+
+- PR #109 first CI #50127768545 failed on the pre-existing static test that expected the automatic 50% seed. The five new synthetic verifier tests passed. The static test was corrected on the QA branch to allow no Global default, reject the unauthorized seed, and assert BATCH_QUOTA + 89–95%/1.89x–1.95x. Rerun status must be rechecked against the latest branch HEAD.
+- Current active Worker content inspection shows Member Koin UI is not wired to Koin Member APIs; Admin UI is wired to overview/policies/provision but not pause/batches.
+- Production Koin tables are empty; D1 trigger semantics and local CI tests do not establish production account/round/ledger acceptance.
+
+---
+
 ## Run 282 — deployed bundle inspection
 
 The active Worker content endpoint was inspected read-only. Bundle flags: `requireKoinAdminUser=false`, `BATCH_QUOTA=false`, `XAU/USD=false`, `MIN_WIN_PROFIT_PERCENT=85`, `MIN_TOTAL_MULTIPLIER_BP=18500`. Legacy non-Koin prototype functions contain IDR/Rp/DATA CONTOH strings; the authenticated Member view map overrides the legacy `profit` and `sim-wallet` functions, so runtime exposure remains unproven. The active Koin Member views themselves do not contain Rp/IDR/DATA CONTOH strings, but use legacy `.vxc` symbols and the old 1.85x–1.95x multiplier.
