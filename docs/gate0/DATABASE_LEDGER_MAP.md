@@ -1967,3 +1967,11 @@ Production D1 remains at migration 0028. Read-only counts: users 4 (Owner 0, Adm
 ## Run 282 — production D1 snapshot (2026-12-18T02:05+07:00)
 
 D1 Studio SELECT-only evidence for `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`: 28 applied migrations through `0028_winrate_multiplier_contract.sql`; 18 legacy wallets; 0 Owner users; 0 owner_guard rows; 0 Koin accounts, ledger, policy versions, policy batches and rounds. Live `koin_policy_config_only_winrate` trigger rejects BATCH_QUOTA even though the policy table CHECK mentions it. Live `koin_round_probability_only` trigger rejects BATCH_QUOTA and non-NULL batch IDs/positions. Symbol CHECK accepts only legacy `.vxc` symbols. Payout constraints remain 85–95 and total multiplier 18500–19500; settlement trigger enforces these old bounds. Stake trigger is 10000–10000000 cents; the active package does not specify nominal min/max, so those bounds remain **BELUM DIKETAHUI** as product requirements. Reservation/settlement trigger code is present but no production Koin rows exist to validate runtime ledger reconciliation. Metadata: `rows_written=0`, `changed_db=false`. Evidence: [Run 282 live D1/Worker](evidence/run282-live-d1-pr108-pr109-restore-verifier-20261218-0151wib.md).
+
+
+## Run 283 — production D1 read-only schema/row refresh (2026-12-18)
+- D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 24 application tables plus internal `_cf_KV`; latest applied migration 0028.
+- Counts: legacy wallets 18; Owner users 0; owner_guard 0; Koin accounts 0; Koin ledger 0; Global policy versions 0; policy batches 0; rounds 0; policy-control row 1.
+- `koin_rounds` still checks legacy `.vxc` symbols and payout 85–95%; live triggers reject BATCH_QUOTA. No Koin rows exist to prove runtime reservation/settlement reconciliation.
+- All SQL was SELECT-only; `rows_written=0`, `changed_db=false`.
+- Evidence: [Run 283](evidence/run283-live-d1-owner-bindings-triggers-restore-verifier-20261218-0220wib.md).
