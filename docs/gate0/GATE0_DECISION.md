@@ -1,3 +1,29 @@
+# Run 282 — superseding live Gate 0 decision
+
+**GATE0_DECISION: NO-GO** (2026-12-18T01:23:24+07:00). Exact package SHA and all 64 manifest file hashes PASS. Main is `f607eaa68c7bcf7e2b266293aecc54da3ea5e10f`; active Worker remains v89 at 100% traffic; D1 `biner-db` is at migration 0028.
+
+| Gate area | Run 282 evidence | Status |
+|---|---|---|
+| Package / baseline identity | SHA exact; 64/64 manifest hashes; repo, Worker, domain, D1 binding/UUID refreshed | PASS |
+| Public baseline | Five direct route retrieval attempts returned internal inaccessible errors; no HTTP status; screenshots retained but current route-by-route comparison incomplete | PARTIAL |
+| Frontend 9 screens / 14 states | Existing route map retained; this run did not re-run live responsive/member acceptance | PARTIAL |
+| API / session ownership | Main source session-resolves user and Owner fallback; active Worker lacks Owner bindings and Owner identity | NO-GO |
+| D1 / ledger | Koin tables exist but all operational Koin rows zero; 18 legacy wallets remain; migrations only through 0028 | NO-GO |
+| Outcome / Admin Winrate | Source hardcodes PROBABILITY and 85–95%; production triggers reject BATCH_QUOTA and enforce 85–95% | NO-GO |
+| Market reference | Main accepts canonical symbols; production D1 CHECK remains legacy `.vxc`; migration 0030 unapplied | NO-GO |
+| Auth / isolation | Owner=0, guard=0, Owner secrets absent; PR #108 test-only rebase CI pending | NO-GO |
+| QA / restore / rollback | Main 358/358 PASS; PR #107 364/364 PASS but stale; PR #108 in progress. Restore verifier still mandates Global policy/50% seed | NO-GO |
+
+Critical risks: missing production Owner provisioning/configuration; no Koin operational rows; BATCH_QUOTA trigger rejection; payout 85–95% mismatch; migration 0030 gap; unauthorized 50% default migration 0029; restore verifier mismatch; incomplete public HTTP baseline; Worker-to-main source mapping unknown.
+
+Production impact: no public pages, Worker version/traffic, D1 schema/data, balances, ledger, rounds, settlements, users, sessions or secrets changed. D1 reads were SELECT-only (`rows_written=0`, `changed_db=false`).
+
+Evidence: `evidence/run282-live-package-worker-d1-pr-restore-20261218-0123wib.md`.
+
+**Next exact task:** finish PR #108 exact-head CI; update restore verifier on a QA branch so it permits no configured Global policy, rejects unauthorized default seed, and explicitly detects BATCH_QUOTA/payout-contract mismatches; then re-run the verifier only against synthetic/local D1. Do not dispatch production restore or deployment.
+
+---
+
 # Run 277C — additional frontend and API boundary decision
 
 **Gate 0 remains NO-GO.** The deployed Member Log contains an enabled Top Up tab and an enabled detail-navigation action to koin-topup-detail; the rendered detail page is not the required disabled Segera Hadir placeholder. The bundle also retains Deposit IDR / Transfer and Admin QRIS UI code, although source-level API retirement returns 410 for the legacy financial routes. This adds a confirmed frontend acceptance gap to the existing Owner bootstrap and policy/payout blockers.
