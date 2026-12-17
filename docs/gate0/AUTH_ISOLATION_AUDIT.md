@@ -2899,3 +2899,15 @@ Independent Owner blocker:
 - Production Worker biner v89 remains 100% traffic. Required Owner binding names OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY remain absent; no secret values were read.
 - Production Owner users 0 and owner_guard rows 0.
 - Owner bootstrap readiness and independent security approval remain NO-GO. No production auth, session, secret or Worker change was performed.
+
+
+## Run 274 — Owner bootstrap candidate and production binding recheck (2026-12-17T17:31:21+07:00)
+
+- PR #102 remains OPEN/unmerged at exact head `7390f5c539a491c852227a475b2b623372671511`, 82 ahead / 0 behind main. Exact-head Actions #1484 succeeded with 381 pass, 0 fail, 3 TODO; review submissions 0, review threads 0, requested reviewers none. No independent human security approval is recorded.
+- Current main `src/index.js:82-99` still does not bind Owner sessions to `owner_guard`; current-main bootstrap at lines 651-661 uses separate writes. Candidate PR code adds guard-bound Owner session checks at `src/index.js:94-97`, Member-first bootstrap and atomic batch path at lines 858-945, and requires both Owner control credentials before promotion at lines 858-865.
+- Live Worker `biner` remains v89 / `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic. Live secret-name inventory contains only ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET. OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent; no secret values were read.
+- Candidate secret-custody note still leaves designated Owner identity, approver, primary/recovery custodians, reset/revocation authority and control-username-to-Member identity relationship BELUM DIKETAHUI.
+- Production D1 aggregate: active Owner 0; owner_guard 0; active Admin 1; active Member 3; sessions 3. Notifications and Koin operational tables remain empty. SELECT-only; rows_written=0; changed_db=false.
+- Cloudflare exact secret-list API confirms only names are returned. Wrangler `secrets.required` is supported and validates presence on deploy/version upload (official docs updated 2026-12-16). Candidate is not deployed.
+- Auth/Owner Gate 0 remains NO-GO. No Owner bootstrap, secret provisioning, session mutation, Worker deployment or production data change occurred.
+- Evidence: [Run 274](evidence/run274-owner-bootstrap-pr102-deployment-binding-recheck-20261217-1730wib.md).
