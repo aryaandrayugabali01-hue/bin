@@ -1,3 +1,11 @@
+## Run 282 — current source and production trigger conformance
+
+- Main `src/koin-engine.js` resolves policy with hardcoded `distributionMode: 'PROBABILITY'` and payout constants 85–95% (source around lines 117–139 and 174–198).
+- Production D1 triggers independently reject BATCH_QUOTA and settlement checks enforce 85–95%, so schema presence of batch columns is not evidence of active batch support.
+- No production policy versions, batches, audit events, Koin rounds or Koin accounts exist. Winrate/outcome engine remains NO-GO against the active ZIP.
+
+---
+
 ## Run 277 — production policy and payout conformance recheck
 
 - Production schema has policy/batch/round tables, but Koin policy versions, batches, audit rows, rounds, accounts and ledger rows all count 0.
