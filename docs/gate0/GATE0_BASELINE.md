@@ -1892,3 +1892,51 @@ Evidence: `evidence/run252-public-route-asset-restore-acceptance-20261217-0227wi
 - Current main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797` is 20 commits ahead of that deployed snapshot. `src/ui.js` and `src/koin-engine.js` have different current-main blobs; migrations 0029/0030 are also present on main but unapplied in production. Worker v89 is therefore mapped to the historical 2b416 source snapshot, not current main.
 - Production D1 binding `DB` -> `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 24 application tables plus internal `_cf_KV`; latest applied migration 0028. Active Owner=0, Admin=1, Member=3, owner_guard=0; legacy wallets=18; Koin accounts/ledger/rounds/policy versions/batches/policy audit/admin operations=0.
 - SQL was SELECT-only: `rows_written=0`, `changed_db=false`. Full evidence: `evidence/run265-public-baseline-and-worker-source-provenance-20261217-0837wib.md`.
+
+## Run 266 — execution ledger and identity recheck (2026-12-17T09:27:59+07:00)
+
+Task ID: **G0-RUN266-MAIN-TO-WORKER-DELTA-AND-OWNER-BOOTSTRAP-READINESS**
+
+Authoritative package:
+- Library file reopened: /biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip.
+- SHA-256: 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad — MATCH.
+- ZIP CRC: PASS; manifest: 64/64 payload files hash/size verified. Internal root folder is BINER_Rencana_Pengerjaan_Member_v1.1/; root README and the required 00_PANDUAN documents were read.
+- Active ZIP has no initial Global 50% value and no 100–100,000 stake bounds. Those values in main source/docs are not approved by this package.
+
+Identity:
+- Repository: aryaandrayugabali01-hue/bin.
+- Main head: f7a23ff8dc5549f6980c213ff5fb69225a1ca797.
+- Audit branch at run start: audit/gate0-v11, head 019b42248cb7abb3577707a730e6344954cb7cc9.
+- Worker: biner, active version 89, version ID dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, 100% traffic.
+- Deployed Worker source-map has nine source entries and retains the pre-main Koin symbol contract. Run 265 source provenance mapped those nine modules to commit 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f. Main has newer src/ui.js and src/koin-engine.js; those changes are not deployed.
+- Domain: https://biner.my.id.
+- D1: biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485, 28 applied migrations (latest 0028).
+- Mode: production inspection READ-ONLY; audit changes only on existing audit/gate0-v11 branch.
+
+Evidence completed:
+- Reopened and hash-verified the active ZIP and all 64 manifest payloads.
+- Re-read active Worker source-map and deployment version/traffic; compared current main code and inspected Owner bootstrap route.
+- Inspected all 34 production D1 triggers (16 Koin-related) and executed SELECT-only table/count/control queries.
+- Verified Koin trigger reservation/settlement and policy immutability behavior; found BATCH_QUOTA and payout-range conflicts.
+- Rechecked UI route builders, bottom navigation, drawer, preview/confirm sheet, Top Up placeholder, Admin Winrate wiring and market feed placeholders.
+- Rechecked PR #102 exact-head CI/review state and production secret names only.
+- D1 metadata: rows_written=0, changed_db=false.
+
+Files updated on this audit branch in Run 266: GATE0_BASELINE.md, PUBLIC_BASELINE.md, FRONTEND_ROUTE_MAP.md, API_INVENTORY.md, DATABASE_LEDGER_MAP.md, OUTCOME_ADMIN_AUDIT.md, MARKET_REFERENCE_AUDIT.md, AUTH_ISOLATION_AUDIT.md, QA_RELEASE_BASELINE.md, GATE0_DECISION.md. Only documentation changed; no source files or production resources changed. Final branch commit SHA is reported in the run result.
+
+Tests and results:
+- Main CI #1293: SUCCESS.
+- PR #102 exact-head CI Validate: SUCCESS; production deploy: SKIPPED; independent review: none.
+- Local npm run check/npm test: not run because a local repository checkout is not present.
+- Production SQL: SELECT only; no DML/DDL/migration.
+
+Blockers:
+- Owner bootstrap path/session mismatch; no Owner row, no owner_guard row, and required Owner secrets absent.
+- BATCH_QUOTA unsupported in code/schema; payout factor 85–95 rather than 89–95.
+- Production D1 migration 28 uses old .vxc symbols; main canonical-symbol migration 0030 is not applied.
+- Koin Market Reference feed/timeframes absent; three Member secondary screens are not reachable from active navigation; Admin Winrate Audit screen not wired.
+- No Koin accounts, policy versions, ledger or rounds exist for empirical reconciliation; A/B isolation remains unverified.
+- Main README/15 December amendment conflicts with the active ZIP and is superseded.
+
+Next exact task: **G0-RUN267-FRONTEND-ROUTE-STATE-ACCEPTANCE-AND-OWNER-PR-REVIEW-READINESS**. Continue with the route/state matrix and synthetic A/B ownership tests on an isolated QA database while preserving the public baseline. Do not deploy or write production data.
+
