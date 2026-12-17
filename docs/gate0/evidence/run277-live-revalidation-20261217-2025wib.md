@@ -95,3 +95,14 @@ Next exact task: `G0-RUN278-OWNER-BOOTSTRAP-PRODUCTION-SOURCE-DRIFT-AND-KOIN-POL
 ## 10. Production change boundary
 
 During Run 277: public pages **NO CHANGE**; production Worker **NO CHANGE**; production D1 **NO CHANGE**; balances **NO CHANGE**; ledger **NO CHANGE**; rounds **NO CHANGE**; settlements **NO CHANGE**; users/sessions **NO CHANGE**; secret values **NOT READ**.
+
+
+## 11. CI log detail — exact-head PR #106
+
+The decoded GitHub Actions validate-job log (job `154310310450`, workflow `50054849405`) confirms:
+
+- `wrangler d1 migrations apply biner-db --local` applied 30 migrations to the isolated local D1.
+- `npm run check && npm test` completed successfully.
+- Node test summary: `# tests 358`, `# pass 358`, `# fail 0`.
+- The test suite explicitly checks the main-branch 50.00% Global seed, the 1.85x–1.95x multiplier migration, and canonical-symbol migration 0030. Those assertions reflect the 15 December main-branch amendment and do not prove conformance with the active ZIP's BATCH_QUOTA and 0.89–0.95 payout-factor requirements.
+- The snapshot restore assertions run against isolated/local D1. The production Worker deploy job remains SKIPPED; no production database restore or write occurred.
