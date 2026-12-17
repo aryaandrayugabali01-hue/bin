@@ -1,3 +1,11 @@
+## Run 282 — deployed Worker Owner-session mismatch
+
+Active Worker v89 content confirms the route-level cookie selection: `/api/admin/koin/*` resolves only `biner_admin_session`; `biner_owner_session` is selected only for `/api/owner/*`. The deployed bundle does not contain `requireKoinAdminUser`, although current main does. Worker settings lack `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY`; production counts remain Owner=0 and `owner_guard`=0.
+
+The main-source helper is not evidence of deployed Owner authorization. PR #108 covers Koin handler A/B ownership reads but is not a full browser/session or Owner-route test. Owner/Koin Admin isolation remains NO-GO.
+
+---
+
 ## Run 282 follow-up — PR #108 exact-head validation
 
 PR #108 carries the A/B Koin account/statistics, round-list and ledger read-isolation tests on current main. CI #50126207261 passed 364/364 and deploy-production was skipped. PR #107 was closed as superseded. The tests exercise the Koin handler with session-resolved user objects and foreign `user_id` query parameters; a full live A/B browser/session acceptance remains unproven. Production Owner credentials and guard remain absent/zero.
