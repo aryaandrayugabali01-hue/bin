@@ -69,7 +69,8 @@ test('Koin SQLite D1 integration records legacy policy baseline (Gate0 blocker) 
     const migrationDirectory=new URL('../migrations/',import.meta.url);
     const migrationNames=(await readdir(migrationDirectory))
       .filter(name=>/^\d{4}_.+\.sql$/.test(name)).sort();
-    // Gate0 blocker baseline only: active ZIP does not authorize an automatic 50% Global seed.\n    assert.ok(migrationNames.includes('0029_seed_global_winrate_50.sql'));
+    // Gate0 blocker baseline only: active ZIP does not authorize an automatic 50% Global seed.
+    assert.ok(migrationNames.includes('0029_seed_global_winrate_50.sql'));
     let usersInserted=false;
     for(const name of migrationNames) {
       if(name==='0029_seed_global_winrate_50.sql') {
@@ -126,7 +127,8 @@ test('Koin SQLite D1 integration records legacy policy baseline (Gate0 blocker) 
     assert.equal(Number(preservedLegacyAccount.reserved_cents),10000);
     assert.equal(Number(database.prepare("SELECT COUNT(*) AS count FROM koin_ledger WHERE user_id=? AND event_type='ROUND_RESERVED'").get(memberCId).count),1);
 
-    // Legacy-main assertion only; this seed is a Gate0 blocker, not the active v1.1 default.\n    const seeded=database.prepare("SELECT target_winrate_bp,distribution_mode,is_enabled FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL ORDER BY version DESC LIMIT 1").get();
+    // Legacy-main assertion only; this seed is a Gate0 blocker, not the active v1.1 default.
+    const seeded=database.prepare("SELECT target_winrate_bp,distribution_mode,is_enabled FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL ORDER BY version DESC LIMIT 1").get();
     assert.equal(Number(seeded.target_winrate_bp),5000);
     assert.equal(seeded.distribution_mode,'PROBABILITY');
     assert.equal(Number(seeded.is_enabled),1);
@@ -134,8 +136,9 @@ test('Koin SQLite D1 integration records legacy policy baseline (Gate0 blocker) 
     globalThis.Date=TestDate;
     const effectiveAt=new Date(fakeNow-1000).toISOString();
 
+    // Current-main blocker marker only: active ZIP requires BATCH_QUOTA, but this legacy handler still rejects it.
     const unsupportedBatch=await api(env,admin,'/api/admin/koin/policies/global','POST',{
-      targetWinrate:75,reason:'BATCH mode must be retired',distributionMode:'BATCH_QUOTA',batchSize:10
+      targetWinrate:75,reason:'Gate0 blocker: active ZIP requires BATCH_QUOTA; current handler rejects it',distributionMode:'BATCH_QUOTA',batchSize:10
     },'policy-batch-retired-0001');
     assert.equal(unsupportedBatch.status,400);
     assert.equal(unsupportedBatch.body.error.code,'UNSUPPORTED_POLICY_FIELD');
