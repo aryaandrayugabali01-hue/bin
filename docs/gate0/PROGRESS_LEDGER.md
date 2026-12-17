@@ -5502,3 +5502,19 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Owner source path is implemented and covered by isolated integration tests; production configuration is the blocker: deployed Worker lacks OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY; D1 has no Owner user or owner_guard row. No secrets or users were provisioned.
 - Public web revalidation for root/privacy/terms/admin login/owner login returned “URL is not accessible”; no fresh HTTP status or screenshot is claimed. Prior Run 282 browser evidence remains the last verified baseline.
 - Exact next task: `G0-RUN284-VERIFY-MAIN-CI-1662-AND-COMPLETE-PUBLIC-BASELINE-ROUTE-AND-ROLLBACK-EVIDENCE`. Continue independent Gate 0 work; do not activate Owner or mutate production until the Gate 0 release conditions are satisfied.
+
+
+## Run 287 — 2026-12-18 06:31:48 Asia/Jakarta
+
+- Task ID: `G0-RUN287-VERIFY-PR113-CI-AND-ROLLBACK-COMPATIBILITY-AND-PUBLIC-BASELINE`.
+- Authoritative package reopened and verified: SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP integrity PASS; manifest 64/64 payload hashes + byte lengths PASS.
+- Current main `5702e7ca2e8552db7540ec57668956df495e8967`; existing audit branch `audit/gate0-v11` remains 741 ahead / 5 behind main. No rebase/merge performed.
+- Worker v89 remains 100% traffic; v88/v89 metadata, bindings and D1 target rechecked. v88 source commit mapping and post-0028 compatibility remain BELUM DIKETAHUI.
+- Production D1 read-only snapshot: migration 0028; active Owner 0, active Admin 1, owner_guard 0, legacy wallets 18, Koin accounts/ledger/rounds/policies/batches 0. Current Time Travel bookmark retrieval succeeded. `rows_written=0`; `changed_db=false`.
+- Current main source and live triggers remain PROBABILITY-only and 85–95% profit; BATCH_QUOTA rejected. Active ZIP requires BATCH_QUOTA and 89–95% profit.
+- PR #113 source fix: `f82a051f12de0e65e3695af7357b9c2dcb951b28` (`src/ui.js`); regression test `e912daa7254f0f50dd7b5cda43e23b0de50af4ad`, corrected test `59e3d77eff5c3512474f37d5a57f4fb6635e1ec4`. Prior head #1686 passed 376/376; current exact-head CI #50183500595 remains IN_PROGRESS at capture.
+- Public web revalidation for five primary routes failed with “URL is not accessible”; no new HTTP status or screenshot claimed. Run 285 remains last verified route baseline.
+- Files changed this run: `docs/gate0/evidence/run287-live-d1-worker-rollback-pr113-slider-public-recheck-20261218-0631wib.md`, `docs/gate0/progress/RUN287.md`, plus the six Gate 0 reports updated by this entry. Candidate code/test changes are on PR #113 branch, not main.
+- Production impact: none. Public/auth pages, Worker, D1, balances, ledger, rounds, settlements, users, sessions and secrets unchanged.
+- Gate 0 remains NO-GO.
+- Next exact task: `G0-RUN288-VERIFY-PR113-EXACT-HEAD-CI-AND-TRACE-V88-SOURCE-TO-DEPLOYMENT`.
