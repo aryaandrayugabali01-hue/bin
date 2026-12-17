@@ -1,3 +1,13 @@
+## Run 282 — provider, symbol and timeframe source audit
+
+- Main `src/market-data.js` `getLiveMarketSnapshot()` uses provider fallback Kraken → Binance → CoinGecko, 5-second cache TTL, 60-second maximum stale cache, and returns 503 when all providers fail without usable cache (lines 175–178 and 299–332).
+- Its mapped bases are PAXG, BTC, ETH, BNB, SOL, XRP plus USDT; this does not provide the required XAU/USD or EUR/USD reference.
+- `getLiveTradeMarketData()` uses Binance then Kraken, 5-second cache and 60-second stale fallback, but only accepts PAXG/BTC/ETH/BNB/SOL/XRP/GOLD. GOLD/PAXG is a PAXGUSDT proxy, not XAU/USD. Supported intervals omit 30m (lines 1–3, 55–87, 132–174, 334–365).
+- Main `src/index.js` imports only `getLiveMarketSnapshot`; `/api/market?symbol=...` is routed to the generic snapshot and does not call `getLiveTradeMarketData` (lines 3, 130–133, 580–582, 657–662). The query parameter is not mapped to a requested pair/timeframe.
+- Main Koin input validation accepts the four ZIP symbols, but the public market API cannot supply XAU/USD or EUR/USD and has no 30m timeframe. This is a source-level integration mismatch. Market data remains visual-only; no evidence shows it is used to calculate outcomes.
+
+---
+
 ## Run 282 — production symbol constraint refresh
 
 - Production `koin_rounds` table CHECK remains limited to legacy `.vxc` symbols. Main contains migration `0030_koin_canonical_market_reference_symbols.sql`, but production D1 has applied only through migration 0028; canonical symbols are therefore not yet accepted by the production schema.
