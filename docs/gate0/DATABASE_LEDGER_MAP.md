@@ -2034,3 +2034,8 @@ Production D1 was inspected with SELECT-only statements against `sqlite_master`,
 - The current Time Travel bookmark exists, but plan-specific retention is BELUM DIKETAHUI. Restore is an in-place overwrite and was not rehearsed against production.
 - All D1 reads were SELECT-only: `rows_written=0`; `changed_db=false`.
 - Detailed evidence: [Run 287](evidence/run287-live-d1-worker-rollback-pr113-slider-public-recheck-20261218-0631wib.md).
+
+
+## Run 287 rollback compatibility test
+
+A local in-memory SQLite fixture using the migration 0028 settlement trigger rejected the pre-v89 `payout_factor_bp` update with `KOIN_ROUND_SNAPSHOT_IMMUTABLE`; the v89-style `win_profit_percent` / `total_multiplier_bp` update passed. This confirms the schema trigger is incompatible with the older settlement update shape. The exact source commit deployed as Worker v88 remains BELUM DIKETAHUI, so rollback to v88 is not certified. No production data or schema was changed. See [reproduction evidence](evidence/run287-worker-v88-rollback-compatibility-repro-20261218-0636wib.md).
