@@ -1,3 +1,9 @@
+## Run 282 — public route revalidation (partial)
+
+Direct retrieval was attempted for `/`, `/privacy`, `/terms`, `/admin/login`, and `/owner/login`; the web retrieval service returned internal “not accessible” errors for all five. No HTTP status is claimed. Existing screenshot artifacts remain available, but current route-by-route HTTP status and same-viewport pixel comparison remain PARTIAL. No public page was changed. Full attempt details: `evidence/run282-live-package-worker-d1-pr-restore-20261218-0123wib.md`.
+
+---
+
 ## Run 11 — fresh active-v65 mobile capture — 2026-12-12T00:35:34.387+07:00
 
 - Captured the live public landing page https://biner.my.id/ through Cloudflare Browser Rendering while Worker v65 remained at 100% traffic.
