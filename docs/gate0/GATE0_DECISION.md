@@ -7019,3 +7019,7 @@ A fresh production GET /api/market returned MARKET_DATA_UNAVAILABLE. The Member 
 
 ### Run 286 public baseline refresh — 2026-12-18T05:30:17.079+07:00
 A fresh web retrieval attempt for root, privacy, terms, Admin Login and Owner Login returned “URL is not accessible” for each URL. This is not an HTTP status and is not treated as a route failure. The last verified Browser Rendering evidence remains Run 285 (five primary routes HTTP 200 at 390×844 plus five aliases/protected entries from Run 282). Full desktop captures and numeric pixel-diff remain incomplete; public baseline is PARTIAL. No public page changed.
+
+
+### Run 286 candidate remediation status — 2026-12-18T05:35:18.071+07:00
+PR #113 (draft) now includes the no-op 0029 migration, an Admin UI unconfigured state, and regression tests for an explicit Admin-created Global policy. Initial CI #1679 exposed stale tests; those were corrected. Latest exact-head CI #1686 is in progress, so the remediation is not accepted yet. Gate 0 remains NO-GO due other critical mismatches and missing Owner/restore/rollback/public-baseline evidence.
