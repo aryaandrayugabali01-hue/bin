@@ -1246,3 +1246,13 @@ Current main `src/koin-engine.js` line 137 resolves every effective policy as `P
 Main migration `0030` allows `PROBABILITY` and `BATCH_QUOTA` in the schema, but source engine does not allocate batches. Its payout constraints remain 85–95 (migration lines 30 and 38), still conflicting with the final ZIP's 89–95. Production D1 is only at migration 0028; active Worker source has zero BATCH_QUOTA markers.
  
 Member API integration exists, but the Admin outcome implementation is not compliant with the final active contract. No outcome/ledger feature work is authorized before Gate 0 GO.
+
+## Run 278 — ZIP outcome contract conformance
+
+- Active ZIP requires both `PROBABILITY` and `BATCH_QUOTA`, with isolated Global and Per User batches.
+- Current main `src/koin-engine.js` hard-codes `distributionMode: 'PROBABILITY'`, `batchSize: null`; no `BATCH_QUOTA` implementation is present in the file.
+- Production D1 triggers `koin_policy_config_only_winrate` and `koin_round_probability_only` reject batch mode and batch identifiers.
+- Active ZIP payout profit factor is 89–95% (0.89–0.95), giving total multiplier 1.89x–1.95x. Main engine and production triggers accept 85–95% / 1.85x–1.95x, allowing 85–88% outcomes that violate the ZIP.
+- Migration 0029 seeds Global 50.00%, but the active ZIP does not specify an initial Global value; migration 0029 is not applied in production.
+- Source currently sets 100.00–100,000.00 Koin stake bounds; no corresponding min/max is stated in the active ZIP. Record the product bounds as BELUM DIKETAHUI rather than treating source values as approved.
+- Production Koin policy/round/batch/ledger tables remain empty; no production lifecycle acceptance can be inferred from schema presence. [Run 278 evidence](evidence/run278-owner-bootstrap-policy-conformance-20261217-2123wib.md)
