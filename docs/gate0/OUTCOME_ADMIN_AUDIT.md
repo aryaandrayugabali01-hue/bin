@@ -1228,3 +1228,11 @@ Critical mismatches with the active ZIP:
 - Deployed payout range remains 85–95%, not the locked 89–95%.
 - Deployed round validator accepts legacy `.vxc` symbols (`XAUUSD.vxc`, `BTCUSD.vxc`, `CADJPY.vxc`, `EURUSD.vxc`, `EURCAD.vxc`, `XAGUSD.vxc`), not the final four canonical pairs.
 - Koin operational tables are empty; live outcome/settlement cannot be empirically validated against production records. Evidence: [Run 275](evidence/run275-api-inventory-owner-route-enforcement-20261217-1831wib.md).
+
+## Run 276 — source-to-contract delta
+
+Current main `src/koin-engine.js` line 137 resolves every effective policy as `PROBABILITY`; `startRound` rejects client fields `distributionMode` and `batchSize` (line 338+). `tests/koin-engine.test.mjs` explicitly expects BATCH_QUOTA retired (line 275+) and asserts 1.85x–1.95x payout (lines 68–72). This contradicts the active ZIP, which requires isolated GLOBAL/PER_USER BATCH_QUOTA support and payout factor 0.89–0.95 (total multiplier 1.89x–1.95x).
+
+Main migration `0030` allows `PROBABILITY` and `BATCH_QUOTA` in the schema, but source engine does not allocate batches. Its payout constraints remain 85–95 (migration lines 30 and 38), still conflicting with the final ZIP's 89–95. Production D1 is only at migration 0028; active Worker source has zero BATCH_QUOTA markers.
+ 
+Member API integration exists, but the Admin outcome implementation is not compliant with the final active contract. No outcome/ledger feature work is authorized before Gate 0 GO.
