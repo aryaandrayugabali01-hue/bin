@@ -2801,3 +2801,10 @@ The credential prerequisite is an implementation-safety condition derived from t
 - Added runtime regression coverage for cross-origin Origin + Fetch Metadata, same-origin Origin paired with cross-site Fetch Metadata, and missing Origin + Fetch Metadata on a cookie-authenticated POST. Each case expects `403 CROSS_ORIGIN_FORBIDDEN` and verifies no session deletion or audit write.
 - Test commit: `7390f5c539a491c852227a475b2b623372671511`; current PR #102 exact head is the same commit.
 - Exact-head Actions #1484 / run `49933039320`: PENDING at report time. Previous #1480 is still in progress on superseded head `fd79c62cc097df8d47b1ba23a918e6bfe2f689cf`; no final pass is claimed.
+
+
+## Run 265 - fresh production account/Owner aggregate snapshot (2026-12-17T08:37:20.689+07:00)
+
+Read-only aggregate queries against production D1 `biner-db` (UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`): active Owner users 0; active Admin users 1; active Member users 3; `owner_guard` rows 0; legacy `wallets` rows 18. Koin accounts, ledger, rounds, policy versions, policy batches, policy audit and admin operations are all 0. No user records or PII were selected or exposed. All statements were SELECT-only; `rows_written=0`; `changed_db=false`.
+
+**Interpretation:** Owner bootstrap/readiness is not evidenced by production account data or guard rows. Existing active Admin presence does not establish Owner-role isolation. No provisioning or auth mutation was performed. The source-to-deployment evidence for Worker v89 is recorded in `evidence/run265-public-baseline-and-worker-source-provenance-20261217-0837wib.md`; its source map matches commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`, while current main is later. Gate 0 auth/account isolation remains NO-GO until Owner bootstrap and A/B resource ownership tests are evidenced.
