@@ -2071,3 +2071,8 @@ Next exact task: **G0-RUN267-FRONTEND-ROUTE-STATE-ACCEPTANCE-AND-OWNER-PR-REVIEW
 - Active Worker binding names include DB, ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET; Owner secret names are absent.
 - Domain: https://biner.my.id. Mode: read-only production inspection + isolated QA branch/PR.
 - Detailed evidence: evidence/run280-live-worker-source-d1-policy-isolation-20261217-2325wib.md.
+
+
+## Run 280D — public domain routing identity
+
+Cloudflare zone biner.my.id is active. Workers custom domain biner.my.id is enabled and mapped to existing service biner, production environment; DNS AAAA 100:: is proxied and its origin_worker_id matches the custom-domain ID. No domain/DNS/Worker setting was changed. Direct web HTTP retrieval remains unavailable in this run. Evidence: evidence/run280-cloudflare-public-domain-routing-20261217-2340wib.md.
