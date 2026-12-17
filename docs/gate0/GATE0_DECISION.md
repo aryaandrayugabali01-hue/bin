@@ -7065,3 +7065,8 @@ PR #113 candidate exact head `9c830e5bbfa95217648861bb2e6816b43ba6a2d3` passed B
 No public/auth page, Worker version/traffic, D1 schema/data, balances, legacy wallets, Koin accounts, ledger, rounds, settlements, users, sessions or secrets were changed. All production D1 reads were SELECT-only (`rows_written=0`, `changed_db=false`). No production migration, export, restore, provisioning or deployment was run.
 
 **Next exact task:** `G0-RUN288-VERIFY-PR113-EXACT-HEAD-CI-AND-TRACE-V88-SOURCE-TO-DEPLOYMENT`. Continue public baseline capture in parallel. Do not mark GO until every critical decision-matrix row is evidenced.
+
+
+## Run 287 rollback compatibility result — 2026-12-18T06:36:41+07:00
+
+A local in-memory SQLite reproduction using migration 0028's settlement trigger shows that the pre-v89 `payout_factor_bp` settlement update is rejected with `KOIN_ROUND_SNAPSHOT_IMMUTABLE`, while the v89-style `win_profit_percent` / `total_multiplier_bp` update passes. This is evidence of a rollback hazard, not proof of the exact v88 source commit: Cloudflare version metadata does not expose the source commit SHA. Therefore rollback to v88 remains **NOT CERTIFIED / BELUM DIKETAHUI** and is a critical NO-GO item. See [reproduction evidence](evidence/run287-worker-v88-rollback-compatibility-repro-20261218-0636wib.md).
