@@ -222,13 +222,13 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     assert.throws(()=>database.prepare('UPDATE koin_ledger SET note=? WHERE user_id=?').run('tampered',memberAId),/IMMUTABLE/);
 
     const policyA=await api(env,admin,'/api/admin/koin/policies/per-user','POST',{
-      userId:memberAId,targetWinrate:100,effectiveAt,reason:'QA Member override precedence'
+      userId:memberAId,targetWinrate:75,effectiveAt,reason:'QA Member override precedence'
     },'policy-member-a-override-0001');
     assert.equal(policyA.status,201);
     const policyViewA=await api(env,memberA,'/api/koin/policy');
     const policyViewB=await api(env,memberB,'/api/koin/policy');
     assert.equal(policyViewA.body.policy.scope,'PER_USER');
-    assert.equal(policyViewA.body.policy.effectiveWinrate,100);
+    assert.equal(policyViewA.body.policy.effectiveWinrate,75);
     assert.equal(policyViewB.body.policy.scope,'GLOBAL');
     assert.equal(policyViewB.body.policy.effectiveWinrate,100);
 
@@ -260,6 +260,35 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     assert.equal(Number(reconcileB.available),Number(accountB.available_cents));
     assert.equal(Number(reconcileB.reserved),Number(accountB.reserved_cents));
 
+    // Exercise account, aggregate statistics, round-list and ledger reads for both Members.
+    // A foreign user_id query parameter must never override the authenticated user supplied by the session layer.
+    const accountReadA=await api(env,memberA,'/api/koin/account?user_id='+memberBId);
+    const accountReadB=await api(env,memberB,'/api/koin/account?user_id='+memberAId);
+    assert.equal(accountReadA.status,200);
+    assert.equal(accountReadB.status,200);
+    assert.equal(accountReadA.body.rounds.total,1);
+    assert.equal(accountReadA.body.rounds.wins,1);
+    assert.equal(accountReadA.body.rounds.losses,0);
+    assert.equal(accountReadB.body.rounds.total,1);
+    assert.equal(accountReadB.body.rounds.wins,0);
+    assert.equal(accountReadB.body.rounds.losses,1);
+    assert.ok(Number(accountReadA.body.account.available)>=5850 && Number(accountReadA.body.account.available)<=5950);
+    assert.equal(accountReadB.body.account.available,'1000.00');
+
+    const roundListA=await api(env,memberA,'/api/koin/rounds?user_id='+memberBId);
+    const roundListB=await api(env,memberB,'/api/koin/rounds?user_id='+memberAId);
+    assert.deepEqual(roundListA.body.rounds.map(row=>row.id),[roundId]);
+    assert.deepEqual(roundListB.body.rounds.map(row=>row.id),[roundB.body.round.id]);
+
+    const ledgerReadA=await api(env,memberA,'/api/koin/ledger?user_id='+memberBId);
+    const ledgerReadB=await api(env,memberB,'/api/koin/ledger?user_id='+memberAId);
+    assert.equal(ledgerReadA.status,200);
+    assert.equal(ledgerReadB.status,200);
+    assert.ok(ledgerReadA.body.ledger.some(row=>row.reference_id===roundId));
+    assert.ok(ledgerReadB.body.ledger.some(row=>row.reference_id===roundB.body.round.id));
+    assert.ok(ledgerReadA.body.ledger.every(row=>row.reference_id!==roundB.body.round.id));
+    assert.ok(ledgerReadB.body.ledger.every(row=>row.reference_id!==roundId));
+
     const pause=await api(env,admin,'/api/admin/koin/pause','POST',{
       paused:true,reason:'QA verifies Global pause blocks new rounds'
     },'policy-global-pause-0001');
@@ -269,6 +298,21 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     },'round-paused-global-block-0001');
     assert.equal(pausedRound.status,503);
     assert.equal(pausedRound.body.error.code,'KOIN_POLICY_PAUSED');
+
+    const resumed=await api(env,admin,'/api/admin/koin/pause','POST',{
+      paused:false,reason:'QA resume after pause coverage'
+    },'policy-global-resume-0001');
+    assert.equal(resumed.status,200);
+    const disabledOverride=await api(env,admin,'/api/admin/koin/policies/per-user','POST',{
+      userId:memberAId,targetWinrate:75,enabled:false,effectiveAt,reason:'QA disabled override falls back to Global'
+    },'policy-member-a-disable-0001');
+    assert.equal(disabledOverride.status,201);
+    const policyAfterDisableA=await api(env,memberA,'/api/koin/policy');
+    const policyAfterDisableB=await api(env,memberB,'/api/koin/policy');
+    assert.equal(policyAfterDisableA.body.policy.scope,'GLOBAL');
+    assert.equal(policyAfterDisableA.body.policy.effectiveWinrate,0);
+    assert.equal(policyAfterDisableB.body.policy.scope,'GLOBAL');
+    assert.equal(policyAfterDisableB.body.policy.effectiveWinrate,0);
   } finally {
     globalThis.Date=RealDate;
     database.close();
