@@ -1,3 +1,14 @@
+## Run 277 — fresh production D1 catalog and Koin row counts
+
+- Read-only D1 Studio catalog returns 24 application tables including `d1_migrations`; Cloudflare list metadata reports `num_tables=0` while database detail reports 24. SQL catalog confirms the schema, so the API metadata disagreement is recorded as a provider inconsistency.
+- 28 applied migrations, latest `0028_winrate_multiplier_contract.sql`; main migrations 0029 and 0030 are not applied.
+- Aggregate counts: `owner` users 0; `owner_guard` 0; `koin_accounts` 0; `koin_ledger` 0; `koin_rounds` 0; `koin_policy_versions` 0; `koin_policy_batches` 0; `koin_policy_audit` 0; `koin_admin_operations` 0. Legacy `wallets` has 18 rows; legacy ledger/deposit/withdrawal/exchange counts are 0.
+- `koin_policy_config_only_winrate` and `koin_round_probability_only` block BATCH_QUOTA at the trigger layer. Settlement constraints permit 85–95% profit, not the active ZIP's 89–95% payout factor. The current symbol CHECK uses `.vxc` symbols; migration 0030 adds canonical visual-only symbols but is unapplied.
+- All statements were SELECT/catalog only; `rows_written=0`, `changed_db=false`. No production data or schema changed.
+- Full evidence: `evidence/run277-live-revalidation-20261217-2025wib.md`.
+
+---
+
 ## Run 11 — fresh production D1 schema snapshot — 2026-12-12T00:35:34.387+07:00
 
 - Cloudflare D1 Studio read-only inventory reconfirmed database biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485, binding DB.
