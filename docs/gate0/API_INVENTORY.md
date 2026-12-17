@@ -1,3 +1,12 @@
+## Run 277 — deployed session dispatch for Koin Admin APIs
+
+- The active Worker dispatches all `/api/admin/*` routes through `biner_admin_session` before `handleKoinRequest`. The Koin Admin handler itself accepts roles `admin` or `owner`, but the deployed session selection prevents a guard-valid Owner session from reaching that role check.
+- Owner login issues `biner_owner_session`. Main source has a first-bootstrap special case, but it is absent from the active Worker source. The deployed `/api/owner/bootstrap` route requires an Owner session and `BINER_BOOTSTRAP_KEY`; the corresponding binding name is absent from active version metadata.
+- PR #106 adds the Admin-first / guard-valid-Owner fallback helper and Member-denial regression tests. Exact-head validation passed; PR remains unmerged and deploy job skipped.
+- No endpoint request was sent to mutate production. Evidence and current dispatch snippet: `evidence/run277-live-revalidation-20261217-2025wib.md`.
+
+---
+
 ## Run 11 — privileged route and external-consumer mapping — 2026-12-12T00:35:34.387+07:00
 
 Source baseline: current main src/index.js blob 3404333204784e93bfa5aaba4bcc00dd12041dae; src/ui.js blob 69928dc7dc539207d15e042b90d11c15574256d0; src/mou-template.js blob d2d9c9a76749d58d5f04aab6c5924144733cbbe1.
