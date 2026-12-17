@@ -77,3 +77,11 @@ No public/auth page, production Worker, D1 schema/data, secrets, Owner/Admin acc
 - [D1 Time Travel and backups](https://developers.cloudflare.com/d1/reference/time-travel/) — last updated 8 December 2026; restore overwrites the database in place and cancels in-flight queries.
 - [D1 Time Travel restore API](https://developers.cloudflare.com/api/d1/time-travel/methods/restore/) — destructive operation; accepted token permission includes D1 Write.
 - [D1 bookmark API](https://developers.cloudflare.com/api/d1/time-travel/methods/get-bookmark/) — bookmark retrieval is read-only and accepts D1 Read.
+
+
+## Candidate PR follow-up — 2026-12-18T05:35:18.071+07:00
+- PR #113 now points to exact head `9c830e5bbfa95217648861bb2e6816b43ba6a2d3` (base main `5702e7ca2e8552db7540ec57668956df495e8967`), remains draft/open.
+- Initial exact-head CI #1679 failed on two stale test assumptions: Admin slider test still read the removed migration filename; Koin D1 test required the old migration filename and its implicit 50% seed. Those tests were updated to use the no-op migration and create the 50% value only through an explicit synthetic Admin API call in isolated QA data.
+- The Admin Winrate screen was corrected: no configured Global policy now displays “Belum dikonfigurasi”; no 50.00% default claim remains; first Global policy is created only after explicit Admin slider interaction; Per User slider is disabled until Global is active.
+- Candidate PR changes 7 files (migration rename/no-op, Admin-only UI section/event handling, and four regression/integration test updates). The `src/ui.js` diff is confined to `adminView` and Admin slider event handling; public/auth route code is untouched.
+- CI runs #1684/#1685 were cancelled as the branch advanced. Latest exact-head CI [#1686](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/50174225822) is in progress; no pass is claimed yet.
