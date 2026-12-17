@@ -2784,3 +2784,8 @@ Task ID: `G0-RUN281-LIVE-IDENTITY-D1-OWNER-SESSION-PUBLIC-QA`.
 - Codex code review completed with no major findings. Formal GitHub review submissions remain 0; separate security-review state remains null. PR #106 remains open/unmerged.
 - New regression test for Member token copied into `biner_admin_session` returned 403 in the exact-head run.
 - Gate 0 remains NO-GO due production Owner bindings/identity and Koin outcome/schema drift.
+
+
+### Run 281 — Owner-session fix merged; Gate 0 remains NO-GO (2026-12-18T00:34:15+07:00)
+
+PR #106 merged to main as `f607eaa68c7bcf7e2b266293aecc54da3ea5e10f`. Main CI #1601 passed local migrations, source pack, `npm run check`, and `npm test` 358/358; deploy job SKIPPED. Manual role/Owner-guard review passed for the changed path; formal GitHub review submissions remain 0 and separate security-review metadata remains null. Active Worker remains v89 at 100% traffic and does not yet contain the merged fix. Production Owner bindings/identity, Koin accounts/Global policy, BATCH_QUOTA trigger, payout range, legacy symbols, initial Global policy, and restore/rollback remain blockers. No production changes occurred. Evidence: [Run 281](evidence/run281-live-package-worker-d1-owner-session-public-qa-20261218-0034wib.md).
