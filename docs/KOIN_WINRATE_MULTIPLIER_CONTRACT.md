@@ -38,7 +38,7 @@ In storage, `win_profit_percent` records the profit component (85–95), while `
 
 BINER v1.1 uses **PROBABILITY only**. The backend determines each round independently using the effective Winrate snapshot and a cryptographically secure random value.
 
-`BATCH_QUOTA` is officially retired and is not a supported product mode, configuration value, API input, or runtime allocator. The `koin_policy_batches` table remains solely for historical/migration compatibility; new rounds do not reference it and active policy/round rows must use `PROBABILITY`.
+`BATCH_QUOTA` is officially retired and is not a supported product mode, configuration value, API input, or runtime allocator. Migration 0031 removes the `koin_policy_batches` table and all batch columns from the active D1 schema. Historical migration files remain unchanged; active policy/round rows use `PROBABILITY` only.
 
 The direction selected by a Member is recorded as NAIK/TURUN (UP/DOWN aliases are accepted), but it does not change Winrate or multiplier rules. Market prices are reference visuals and are not the settlement source. Member-facing copy must not imply otherwise.
 
@@ -50,7 +50,7 @@ The direction selected by a Member is recorded as NAIK/TURUN (UP/DOWN aliases ar
 - Global policy requests that include `distributionMode`, `mode`, or `batchSize` are rejected.
 - Policy API responses expose Winrate policy fields only. They do not expose an Admin-configurable payout or multiplier.
 - Database triggers restrict Global policies to PROBABILITY, Per User rows to Winrate-only fields, and rounds to per-round PROBABILITY.
-- The `koin_policy_batches` table and old batch-policy schema are retained for migration/history compatibility, but the active engine no longer uses batch/quota distribution.
+- Migration 0031 rebuilds policy and round tables without batch allocator fields and drops the legacy batch table. Historical outcome, payout, ledger and JSON snapshot records are preserved; the active schema enforces `PROBABILITY` only.
 - Settlement stores both `win_profit_percent` and `total_multiplier_bp`. A database trigger checks the relationship, payout arithmetic, round ownership, due time, and one-way RUNNING → SETTLED transition.
 - Concurrent settlement is guarded by the conditional status update. The settlement trigger updates the account and appends the ledger entry in the same database operation.
 
