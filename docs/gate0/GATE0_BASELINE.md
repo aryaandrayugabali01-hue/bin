@@ -1985,3 +1985,11 @@ Next exact task: **G0-RUN267-FRONTEND-ROUTE-STATE-ACCEPTANCE-AND-OWNER-PR-REVIEW
 - Repository main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; existing audit branch `audit/gate0-v11`, current head `25f4a708182ad58ecb0f7b667e5977ad567e1d28`.
 - Worker `biner` v89 / `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic. Domain `https://biner.my.id`; D1 binding DB -> `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
 - Production inspection read-only. D1 catalog/migration evidence is recorded in `DATABASE_LEDGER_MAP.md` and Run271 evidence.
+
+
+## Run 271 identity and validation refresh
+
+- Main SHA `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; audit branch before final docs update `832fac2177173232b77675454ed8a92d7dcc69f5`.
+- Worker biner v89 / version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` / deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic. D1 DB binding -> biner-db UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Fresh public route/asset smoke and 390x844 screenshot are recorded in Run271 evidence; root HTTP 200. Public Home static visual parity passes after ticker-only mask.
+- Audit branch CI #50001825958 SUCCESS; Worker deployment SKIPPED. No production mutation.
