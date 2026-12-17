@@ -2808,3 +2808,22 @@ The credential prerequisite is an implementation-safety condition derived from t
 Read-only aggregate queries against production D1 `biner-db` (UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`): active Owner users 0; active Admin users 1; active Member users 3; `owner_guard` rows 0; legacy `wallets` rows 18. Koin accounts, ledger, rounds, policy versions, policy batches, policy audit and admin operations are all 0. No user records or PII were selected or exposed. All statements were SELECT-only; `rows_written=0`; `changed_db=false`.
 
 **Interpretation:** Owner bootstrap/readiness is not evidenced by production account data or guard rows. Existing active Admin presence does not establish Owner-role isolation. No provisioning or auth mutation was performed. The source-to-deployment evidence for Worker v89 is recorded in `evidence/run265-public-baseline-and-worker-source-provenance-20261217-0837wib.md`; its source map matches commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`, while current main is later. Gate 0 auth/account isolation remains NO-GO until Owner bootstrap and A/B resource ownership tests are evidenced.
+
+## Run 266 — Owner bootstrap and secret readiness recheck (2026-12-17T09:27:59+07:00)
+
+Production evidence:
+- Active Worker version 89 is 100% traffic. Secret inventory was read by name only; it contains the existing Admin and Google secret names but no OWNER_USERNAME, OWNER_PASSWORD, or BINER_BOOTSTRAP_KEY.
+- Production D1 has zero users with role owner and zero owner_guard rows.
+- Main src/index.js still routes every /api/owner/* request, including /api/owner/bootstrap, through the Owner session cookie. The first Owner bootstrap handler expects the Member session. Main also performs guard insert, role update and audit as separate writes rather than one atomic D1 batch.
+- Owner guard/session enforcement is therefore not ready for first-owner bootstrap in production.
+
+Candidate fix:
+- PR #102 remains OPEN at head 7390f5c539a491c852227a475b2b623372671511 on security/owner-guard-final-mainline-20261215.
+- Exact-head CI Validate is SUCCESS; production deploy job is SKIPPED. Review history is empty (no independent review recorded).
+- Candidate adds Member-first bootstrap, rate limiting, constant-time credential comparison, owner-guard checks, atomic guard/role/audit writes, and regression tests. It requires the three Owner secrets above; production currently has none of them.
+- Do not merge/deploy the candidate until independent security review is recorded and the required secret names are configured through the existing Worker change-control process. Secret values are not recorded here.
+
+Member account ownership:
+- Koin account, round, round-detail and ledger source queries bind the authenticated session's user.id; round detail also filters by both round ID and user ID. Admin per-user target is validated against an active verified Member.
+- Production has no Koin accounts/rounds/ledger rows, so A/B tampering and cross-account isolation have not been tested against real data. Mark empirical A/B acceptance **BELUM DIKETAHUI**.
+
