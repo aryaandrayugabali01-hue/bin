@@ -2106,3 +2106,11 @@ PR #106 was squash-merged to main as `f607eaa68c7bcf7e2b266293aecc54da3ea5e10f`.
 ## Run 282 — authoritative package verification (2026-12-18T02:05:10+07:00)
 
 Library file `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` reopened and materialized. SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad` matches owner reference. Size 7,873,015 bytes; ZIP integrity PASS; 64/64 manifest files match declared byte lengths and SHA-256 values; root README SHA-256 `31e1f3f51f09d143a7ad9a8f4668484e778f9408a225a2384441a05bc2e0716e`. Repository main `f607eaa68c7bcf7e2b266293aecc54da3ea5e10f`; Worker `biner` v89 / 100% traffic; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`. Audit execution remains read-only. Evidence: [package verification](evidence/run282-authoritative-package-verification-20261218-0205wib.md).
+
+
+## Run 283 — identity refresh (2026-12-18T02:20:25+07:00)
+- Main commit after PR #108: `69e2904ed47f6e099a99347b8107933b841f1de2`.
+- Active Worker: `biner` v89, 100% traffic; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`.
+- Domain `biner.my.id`; D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Worker binding names rechecked: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, DB. Owner-specific binding names remain absent. No secret values read.
+- Evidence: [Run 283](evidence/run283-live-d1-owner-bindings-triggers-restore-verifier-20261218-0220wib.md).
