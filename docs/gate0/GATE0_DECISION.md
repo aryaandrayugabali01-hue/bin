@@ -6805,3 +6805,8 @@ PR #107 head e12080db57332a2addb9b8aaf10b0e0dc916f777 passed exact-head CI run 5
 ## Run 280F — production D1 trigger proof
 
 Actual production sqlite_master now provides direct evidence that BATCH_QUOTA is blocked: koin_policy_config_only_winrate rejects non-PROBABILITY Global policy; koin_round_probability_only rejects non-PROBABILITY rounds and batch identifiers. The latter also enforces legacy 1.85x–1.95x total payout snapshot bounds. Production koin_rounds still restricts symbols to legacy .vxc values. This is a critical schema/trigger NO-GO, not merely a missing test. Queries were SELECT-only with rows_written=0. Evidence: evidence/run280-live-worker-source-d1-policy-isolation-20261217-2325wib.md.
+
+
+## Run 280G — Market Reference Gate 0 result
+
+Provider/freshness/fallback behavior is source-verified for the legacy market module, but the Member Arena canonical symbols/timeframes are not connected and still show placeholders. The legacy feed does not provide true XAU/USD or EUR/USD. Koin outcomes do not consume market prices, which matches the visual-only requirement. Market Reference integration remains PARTIAL/NO-GO. Evidence: evidence/run280-market-reference-provider-audit-20261217-2343wib.md.
