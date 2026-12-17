@@ -1,0 +1,30 @@
+{
+  "captured_at": "2026-12-17T15:31:42.504Z",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "deviceScaleFactor": 1
+  },
+  "captures": [
+    {
+      "route": "https://biner.my.id/",
+      "error": "ReferenceError: atob is not defined",
+      "status": null,
+      "title": null
+    },
+    {
+      "route": "https://biner.my.id/privacy",
+      "error": "INVALID_ARGUMENT: Error code: INVALID_ARGUMENT; Error: RuntimeException: Error calling MCP tool: [TextContent(type='text', text='Error: Cloudflare API error: POST /accounts/67d2069a9ae076d3ce63a9aca629ea8b/browser-run/snapshot returned HTTP 429 (Ray ID a6b6fa0d39ef0ab4-IAD).\\n\\n{\\n  \"success\": false,\\n  \"errors\": [\\n    {\\n      \"code\": 2001,\\n      \"message\": \"Rate limit exceeded\"\\n    }\\n  ]\\n}\\n\\nCloudflare rate limited this request and asks to wait 10 seconds. Do not send it again sooner: it will be refused again and count against the limit.', annotations=None, meta=None)]",
+      "status": null,
+      "title": null
+    },
+    {
+      "route": "https://biner.my.id/terms",
+      "error": "INVALID_ARGUMENT: Error code: INVALID_ARGUMENT; Error: RuntimeException: Error calling MCP tool: [TextContent(type='text', text='Error: Cloudflare API error: POST /accounts/67d2069a9ae076d3ce63a9aca629ea8b/browser-run/snapshot returned HTTP 429 (Ray ID a6b6fa176a35d6f5-IAD).\\n\\n{\\n  \"success\": false,\\n  \"errors\": [\\n    {\\n      \"code\": 2001,\\n      \"message\": \"Rate limit exceeded\"\\n    }\\n  ]\\n}\\n\\nCloudflare rate limited this request and asks to wait 10 seconds. Do not send it again sooner: it will be refused again and count against the limit.', annotations=None, meta=None)]",
+      "status": null,
+      "title": null
+    }
+  ],
+  "production_worker": "biner v89",
+  "deployment_id": "f5623454-2c7c-451e-a0c2-fb59e28edff1"
+}
