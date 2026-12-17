@@ -6391,3 +6391,8 @@ Evidence: `evidence/run265-public-baseline-and-worker-source-provenance-20261217
 - Current main CI run #1293 / `49474712778` on `f7a23ff8dc5549f6980c213ff5fb69225a1ca797` is SUCCESS.
 - Current main production deployment workflow requires a manual `workflow_dispatch` with three explicit YES approvals plus Gate 0 audit HEAD, backup/restore evidence, Worker rollback evidence and approved change reference. No dispatch occurred.
 - QA build validation: PASS. Backup/restore verification: NOT VERIFIED. Worker rollback verification: NOT VERIFIED. Overall Gate 0 remains NO-GO because source/deployment drift, Owner readiness, public visual baseline, production D1 alignment and product-contract acceptance remain unresolved.
+
+
+### Run 265 supplement - outcome mode and payout contract conflict
+
+Current main source recheck confirms a critical mismatch with the authoritative ZIP: `src/koin-engine.js` hard-codes PROBABILITY and rejects mode fields; migration 0030 has a CHECK that admits BATCH_QUOTA but a trigger that rejects it. The same migration permits payout factor 0.85-0.95 and total multiplier 1.85x-1.95x, while the active ZIP requires profit factor 0.89-0.95 (total 1.89x-1.95x). Production is still at migration 0028, so the conflict is in the current-main candidate, not yet applied to production. See `OUTCOME_ADMIN_AUDIT.md` Run 265. **Outcome/admin acceptance remains NO-GO.**
