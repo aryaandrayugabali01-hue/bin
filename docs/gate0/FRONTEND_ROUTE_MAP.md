@@ -1140,3 +1140,10 @@ The confirmation copy at memberKoinConfirmHtml (around 5091) differs from the ex
 Current UI hardcodes 15/30/45/60/300-second durations and 100–100,000 Koin bounds. The active package marks approved nominal min/max and duration contract as BELUM DIKETAHUI until verified; these are observations, not accepted product decisions. The view has no WBS preset amount controls. Top Up in the Log tab is disabled with “Segera Hadir”; a static koin-topup-detail view remains in the render map but no Top Up API/mutation is called by the disabled placeholder.
 
 Loading/error/empty: partial request failures are collected and reflected in koinError; empty states use memberKoinEmptyState; polling is state-dependent. Exact UI test coverage per artboard/state and precise CSS selector ownership remain BELUM DIKETAHUI. Member classes use biner-koin-*, biner-home-*, biner-arena-v11-*, biner-log-v11-*, biner-profile-v11-*; styles are bundled in static asset modules, but per-artboard selector mapping remains incomplete.
+
+
+## Run 284 source recheck — 2026-12-18 03:33 WIB
+- Current main `src/ui.js`: secondary/detail routes including account settings, password, verification, round detail and Top Up detail map to primary bottom-nav tabs; this conflicts with the active ZIP's no-tab-highlight rule for secondary screens.
+- Arena preview opens the same confirm sheet without direction; NAIK/TURUN preselect direction in that sheet. The exact required disclosure is abbreviated, and the UI still shows 1.85x–1.95x.
+- Home/Arena show market placeholders; authenticated Member refresh does not request `/api/market`. Tas Koin says the balance is calculated from ledger, while the backend summary reads materialized account fields.
+- Top Up remains a disabled `Segera Hadir` placeholder. Source references and full notes: [Run 284 evidence](evidence/run284-live-worker-v89-d1-outcome-ui-ci-and-owner-preflight-20261218-0333wib.md).

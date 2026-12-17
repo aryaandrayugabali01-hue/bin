@@ -6965,3 +6965,12 @@ A fresh production GET /api/market returned MARKET_DATA_UNAVAILABLE. The Member 
 - Owner source path is implemented and covered by isolated integration tests; production configuration is the blocker: deployed Worker lacks OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY; D1 has no Owner user or owner_guard row. No secrets or users were provisioned.
 - Public web revalidation for root/privacy/terms/admin login/owner login returned “URL is not accessible”; no fresh HTTP status or screenshot is claimed. Prior Run 282 browser evidence remains the last verified baseline.
 - Exact next task: `G0-RUN284-VERIFY-MAIN-CI-1662-AND-COMPLETE-PUBLIC-BASELINE-ROUTE-AND-ROLLBACK-EVIDENCE`. Continue independent Gate 0 work; do not activate Owner or mutate production until the Gate 0 release conditions are satisfied.
+
+
+## Run 284 decision refresh — 2026-12-18 03:33 WIB
+- Current main CI #1662 is green (369/369), but its passing tests retain the 50% seed and 1.85x–1.95x payout assumptions that conflict with the active ZIP.
+- Active Worker v89 is older than current main and lacks deployed Owner guard/secret names. Production D1 remains at 0028 with no Owner/Koin accounts, ledger, policy or rounds; triggers reject BATCH_QUOTA and enforce 85–95% payout.
+- Member market feed, exact disclosure, secondary-tab behavior, public visual comparison, production snapshot restore and Worker rollback remain incomplete.
+- PR #112 adds a non-production Owner secret-name release preflight; local tests 5/5 PASS, CI pending. No production action was taken.
+
+**GATE0_DECISION: NO-GO.** No functional phase, production migration, provisioning, balance/ledger mutation, round settlement or Worker deployment is authorized. Evidence: [Run 284](evidence/run284-live-worker-v89-d1-outcome-ui-ci-and-owner-preflight-20261218-0333wib.md).

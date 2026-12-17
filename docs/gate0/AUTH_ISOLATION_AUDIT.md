@@ -3067,3 +3067,9 @@ PR #108 latest head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, CI #1646 SUCCESS
 - `src/index.js:817–840` permits first-Owner bootstrap only when Owner login credentials are not configured and a valid 256-bit `BINER_BOOTSTRAP_KEY` is present; missing/invalid key returns 503. Bootstrap then batches guard, role, Owner session, audit, and Member-session revocation.
 - Existing `tests/owner-bootstrap-wrangler-d1.integration.test.mjs:214–476, 535–622` covers atomic rollback on audit failure, first bootstrap, recovery, second-attempt rejection, and Owner login/guard binding. `tests/gate0-owner-guard-source.test.mjs` checks session guard and atomic batch structure.
 - Deployed Worker settings lack all three required Owner binding names; production has 0 Owner users and 0 owner_guard rows. This is an environment/provisioning blocker, not a proven source defect. No secrets or Owner user were created during Gate 0.
+
+
+## Run 284 deployed Owner/session recheck — 2026-12-18 03:33 WIB
+- Active Worker v89 still lacks the `owner_guard` check in `currentUser`; deployed bootstrap is not one atomic D1 batch. Current main contains the guard/atomic fix but it is not deployed.
+- Worker secret-name inventory lacks `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY`; production has 0 Owner users and 0 owner_guard rows. PR #102 remains unmerged, unreviewed and not mergeable.
+- PR #112 adds a read-only, fail-closed Owner secret-name preflight before production D1 migrations. It does not read/write secret values and has not been merged or deployed. See [Run 284 evidence](evidence/run284-live-worker-v89-d1-outcome-ui-ci-and-owner-preflight-20261218-0333wib.md).

@@ -1975,3 +1975,10 @@ D1 Studio SELECT-only evidence for `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cf
 - `koin_rounds` still checks legacy `.vxc` symbols and payout 85–95%; live triggers reject BATCH_QUOTA. No Koin rows exist to prove runtime reservation/settlement reconciliation.
 - All SQL was SELECT-only; `rows_written=0`, `changed_db=false`.
 - Evidence: [Run 283](evidence/run283-live-d1-owner-bindings-triggers-restore-verifier-20261218-0220wib.md).
+
+
+## Run 284 production D1 snapshot — 2026-12-18 03:33 WIB
+- SELECT-only inspection: 28 applied migrations (latest 0028); 24 application tables in `sqlite_master`; Cloudflare list metadata reports `num_tables=0`, inconsistent with the catalog.
+- Rows: 0 Koin accounts, 0 Koin ledger, 0 Koin rounds, 0 policy versions/audit/batches/admin operations; one unpaused policy-control singleton; 18 legacy wallets and 0 legacy ledger rows. User roles: 1 admin, 3 user, 0 owner; owner_guard 0.
+- Account summary is materialized in `koin_accounts.available_cents/reserved_cents`; ledger rows are immutable events/snapshots. No production account exists to exercise settlement.
+- `rows_written=0`; `changed_db=false`. Full evidence: [Run 284](evidence/run284-live-worker-v89-d1-outcome-ui-ci-and-owner-preflight-20261218-0333wib.md).

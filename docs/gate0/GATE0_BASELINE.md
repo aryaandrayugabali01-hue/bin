@@ -2122,3 +2122,10 @@ Library file `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` reopened and ma
 - The merged restore verifier no longer requires a fabricated initial Global policy, reports NOT_CONFIGURED when no active Global policy exists, accepts an explicit 65% configured policy, and rejects the known unspecified migration-0029 50% seed. The actual restore workflow was not dispatched; this verifies its conformance logic, not a production backup restore.
 - PR #108 remains merged; main commit now includes both A/B isolation tests and restore-verifier tests. Main CI after PR #111 merge was not yet listed at this checkpoint; no mainline post-merge run is claimed.
 - Worker remains v89 / 100% traffic; no production deployment, D1 migration, or data mutation occurred.
+
+
+## Run 284 identity refresh — 2026-12-18 03:33 WIB
+- Current GitHub `main`: `a85ff7b63442441da080469c388144f08c97e66a`.
+- Active Worker `biner`: version 89, 100% traffic; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; custom domain `biner.my.id`; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Production D1 is at migration 0028. The active deployed version metadata has no source commit SHA; provenance remains BELUM DIKETAHUI.
+- Package SHA and 64/64 manifest checks passed again. Full evidence: [Run 284](evidence/run284-live-worker-v89-d1-outcome-ui-ci-and-owner-preflight-20261218-0333wib.md).

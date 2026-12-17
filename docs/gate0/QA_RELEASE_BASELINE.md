@@ -3794,3 +3794,11 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - Owner source path is implemented and covered by isolated integration tests; production configuration is the blocker: deployed Worker lacks OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY; D1 has no Owner user or owner_guard row. No secrets or users were provisioned.
 - Public web revalidation for root/privacy/terms/admin login/owner login returned “URL is not accessible”; no fresh HTTP status or screenshot is claimed. Prior Run 282 browser evidence remains the last verified baseline.
 - Exact next task: `G0-RUN284-VERIFY-MAIN-CI-1662-AND-COMPLETE-PUBLIC-BASELINE-ROUTE-AND-ROLLBACK-EVIDENCE`. Continue independent Gate 0 work; do not activate Owner or mutate production until the Gate 0 release conditions are satisfied.
+
+
+## Run 284 CI, restore and release-gate refresh — 2026-12-18 03:33 WIB
+- Main CI #1662: SUCCESS; isolated local D1 applied 30 migrations; `npm run check` PASS; `npm test` 369/369 PASS; production deploy SKIPPED. Audit PR #60 CI #1666 also SUCCESS; deploy SKIPPED.
+- The passing suite still asserts the unauthorized 50% seed and 1.85x–1.95x payout floor; test pass is not active-ZIP acceptance.
+- A D1 Time Travel bookmark exists, but no production snapshot restore or Worker rollback rehearsal is verified. Restore workflow is manual-dispatch only; no run was triggered.
+- PR #112 adds a read-only Owner secret-name preflight before production D1 migrations. Local focused tests 5/5 PASS; PR CI pending at capture.
+- Full evidence: [Run 284](evidence/run284-live-worker-v89-d1-outcome-ui-ci-and-owner-preflight-20261218-0333wib.md).

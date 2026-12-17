@@ -1339,3 +1339,10 @@ Current-main migration `0029_seed_global_winrate_50.sql` inserts a fixed Global 
 - Migration 0029 seeds 50.00% Global policy and an audit event; it is not applied in production. The active ZIP does not specify an initial Global target, so this seed is not accepted as a requirement.
 - PR #111 adjusts the restore verifier to report NOT_CONFIGURED when no Global policy exists and reject the unapproved 50% seed. Local isolated tests 6/6 PASS; exact-head CI was pending at capture.
 - Gate 0 remains NO-GO; no outcome or policy implementation changes were made.
+
+
+## Run 284 outcome contract recheck — 2026-12-18 03:33 WIB
+- Current main policy resolution and insert path remain PROBABILITY-only; production triggers reject BATCH_QUOTA. The active ZIP requires both PROBABILITY and BATCH_QUOTA with isolated scopes.
+- Main and production constraints still permit 85–95% win profit / 1.85x–1.95x total; active ZIP requires 89–95% win profit / 1.89x–1.95x total.
+- Migration 0029's 50.00% Global seed is absent from active ZIP decisions and is not applied in production. Migration 0030 adds canonical symbols but retains Probability-only and old payout constraints. Nominal min/max are BELUM DIKETAHUI in the active ZIP, while source/migration set 100–100,000 Koin.
+- Settlement's conditional state transition is idempotent; batch quota, remainder accounting and pause/create atomicity remain unproven/non-conforming. See [Run 284 evidence](evidence/run284-live-worker-v89-d1-outcome-ui-ci-and-owner-preflight-20261218-0333wib.md).

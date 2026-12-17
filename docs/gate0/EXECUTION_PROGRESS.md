@@ -1229,3 +1229,15 @@ Evidence: [Run 254](evidence/run254-owner-identity-custody-and-restore-dispatch-
 - Confirmed Global/Per User sliders exist, but are combined; no pause, BATCH_QUOTA, effective-time/expiry, editable reason, or dedicated policy audit detail screen. Tests hard-code 50% default and 1.85x minimum, conflicting with active ZIP.
 - No source changes or production mutations. Evidence: [Run 261](evidence/run261-admin-winrate-ui-and-test-acceptance-audit-20261217-044912wib.md).
 - Next exact task: `G0-RUN262-API-ROLE-AND-EXTERNAL-CONSUMER-INVENTORY-COMPLETION`.
+
+
+## Run 284 — Live Worker/D1, outcome/UI audit and Owner release preflight — 2026-12-18T03:33:05+07:00
+
+- Task ID: `G0-RUN284-LIVE-WORKER-D1-OUTCOME-UI-AND-OWNER-RELEASE-PREFLIGHT`.
+- Reopened and verified the exact active ZIP; archive integrity PASS; manifest 64/64 hashes PASS.
+- Rechecked current main `a85ff7b63442441da080469c388144f08c97e66a`, Worker v89/100% traffic, D1 migration 0028 and actual D1 schema/counts with SELECT only.
+- Verified main CI #1662 SUCCESS, 369/369; local migration history 30; deploy SKIPPED. Audit PR #60 CI #1666 SUCCESS; deploy SKIPPED.
+- Added non-production PR #112 with Owner secret-name preflight before production D1 migrations; local syntax PASS and focused tests 5/5 PASS; CI pending.
+- Public pages, Worker, D1, balances, ledger, rounds, settlements, users, sessions and secrets unchanged; `rows_written=0`; `changed_db=false`.
+- Full evidence: [Run 284](evidence/run284-live-worker-v89-d1-outcome-ui-ci-and-owner-preflight-20261218-0333wib.md). Detailed task ledger: [RUN284](progress/RUN284.md).
+- Next exact task: `G0-RUN285-VERIFY-PR112-EXACT-HEAD-CI-AND-RECONCILE-OWNER-RELEASE-READINESS`.

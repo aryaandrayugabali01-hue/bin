@@ -849,3 +849,8 @@ A separate getLiveTradeMarketData helper supports Binance/Kraken candles for PAX
 Fresh GET https://biner.my.id/api/market returned JSON body ok=false, error=MARKET_DATA_UNAVAILABLE. The Browser Rendering wrapper did not expose the upstream HTTP status in this response, so the status code is BELUM DIKETAHUI; source getLiveMarketSnapshot returns 503 after provider failure and stale-cache expiry. The endpoint currently supplies no usable ticker snapshot.
 
 This is an additional blocker: Koin Arena itself does not call this endpoint and renders placeholders; the legacy market endpoint is also currently unavailable. No market data is used for outcome.
+
+
+## Run 284 Member feed recheck — 2026-12-18 03:33 WIB
+- Current Member Home and Arena still render placeholder quotes/chart; the authenticated Member refresh path does not call `/api/market`. Public/legacy market code is not evidence of a Member market feed.
+- Market Reference remains separate from outcome, but provider freshness/stale behavior for the four required Member symbols is not verified through a live Member request. Full source references: [Run 284 evidence](evidence/run284-live-worker-v89-d1-outcome-ui-ci-and-owner-preflight-20261218-0333wib.md).
