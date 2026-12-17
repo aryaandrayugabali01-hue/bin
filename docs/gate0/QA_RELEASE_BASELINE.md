@@ -3687,3 +3687,8 @@ PR #107 head 6e6425090bb1c78b3ee76637361170670a3ebc7c: CI run 50102286347 (#1578
 ## Run 280E — PR #107 integration validation
 
 Updated PR #107 head e12080db57332a2addb9b8aaf10b0e0dc916f777 passed CI run 50103136341 (#1583): 364 tests passed, 0 failed. The job applied full migration history to isolated local D1, ran source packing, npm run check and npm test. Deploy existing BINER Worker was SKIPPED. The change adds A/B SQLite D1 integration checks for Koin account/statistics, round-list and ledger reads with foreign user_id query tampering, plus six synthetic D1 mock tests. PR is draft/open, unmerged.
+
+
+## Run 280H — PR #107 policy regression CI
+
+PR #107 head 19df04e6824efc46d862a2dd3fc61317fd145923 passed CI run 50104316052 (#1587): 364/364 tests, 0 failures. Full local D1 migrations, source packing, npm run check and npm test completed. Deploy existing BINER Worker was SKIPPED. New SQLite D1 integration assertions verify Per User precedence (A=75%, B=Global100%), Global pause blocks A while override active, and disabling override returns A/B to Global0%. PR remains draft/open, unmerged.
