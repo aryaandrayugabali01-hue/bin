@@ -2090,10 +2090,10 @@ Evidence: [public shell](https://github.com/aryaandrayugabali01-hue/bin/blob/mai
 - No public source or deployment was changed.
 - Evidence: [Run 279](evidence/run279-owner-koin-auth-policy-contract-20261217-2225wib.md).
 
-## Run 279 — Browser Run fixed-viewport refresh (2026-12-17T15:31:42.504Z)
+## Run 279 — Browser Run capture attempt (2026-12-17T22:33:00+07:00)
 
-- Captured `/`, `/privacy`, and `/terms` through Cloudflare Browser Run with the same viewport: 390×844 CSS px, DPR 1, JPEG quality 60, GET-only navigation.
-- Screenshot and rendered-HTML SHA-256 values, HTTP statuses, titles, byte lengths, and capture timestamps are stored in [route metadata](evidence/public/public-routes-v89-390x844-20261217-2233wib.json); screenshots are stored as base64 PNG/JPEG artifacts in the same evidence folder.
-- Capture status: home=FAILED, privacy=FAILED, terms=FAILED.
-- This is a current Worker v89 capture, not proof that it matches the approved historical reference. Numeric pixel/SSIM comparison remains pending; dynamic regions must be masked before comparison.
+- One preliminary Browser Run snapshot of `/` succeeded with HTTP 200 and title `Biner | BINER`; that probe did not persist its screenshot or compute a SHA-256.
+- A subsequent three-route capture attempt did not persist any screenshots: the local decoding step failed because `atob` is unavailable in the code-mode runtime, and the concurrent `/privacy` and `/terms` requests were rate-limited with HTTP 429 / Retry-After 10 seconds.
+- Attempt metadata is retained in `evidence/public/public-routes-v89-390x844-20261217-2233wib.json`; no screenshot hash or new complete route baseline is claimed.
+- Next action: retry one route at a time after the returned rate-limit window, using a local base64 decoder and store the screenshot plus SHA-256.
 - No public code or production resource changed.
