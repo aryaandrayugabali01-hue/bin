@@ -1130,3 +1130,18 @@ The Actions #1413 validate log confirms the test suite's three explicit TODOs co
 - Active ZIP contains no 50.00% initial Global target. Migration 0029 seeds 50% with a 15 December reason; this later default is not established by the 11 December active package. Initial target is BELUM DIKETAHUI; do not treat 0029 as approved default.
 - Stake bounds nuance: source/trigger currently accept 100–100,000; active WBS lists presets 250/500/1,000/2,500 and does not define hard min/max. This is unresolved, not a proven conflict.
 - Exact-head PR #102 CI #1484 passed 381/384 with 3 TODO; PR remains unmerged and unreviewed. Overall Gate 0 remains NO-GO. Evidence: [Run 264](evidence/run264-pr102-ci-and-d1-contract-recheck-20261217-0727wib.md).
+
+
+## Run 265 - current-main outcome contract conflict recheck (2026-12-17T08:38 WIB)
+
+The authoritative package SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad` requires both `PROBABILITY` and `BATCH_QUOTA` modes, with each GLOBAL/PER_USER batch isolated and randomized server-side. It also requires the winning profit factor `r` in the 0.89-0.95 range, step 0.01, distinct from Admin Winrate.
+
+Current main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797` source recheck:
+
+- `src/koin-engine.js` blob `a7f05d48dc95c113fa9651cf179af580cceb95d2`: lines 137, 248, 270 and 353 hard-code `PROBABILITY`; line 338 rejects `distributionMode`, `mode` and `batchSize` as unsupported fields.
+- `migrations/0030_koin_canonical_market_reference_symbols.sql` blob `51fbf26192e2f14c321256c55307ba8fad6dff40`: table CHECK at lines 23-24 admits both modes, but trigger `koin_round_probability_only` at lines 100-105 rejects every non-PROBABILITY round. The schema and trigger are internally inconsistent for BATCH_QUOTA.
+- The same migration constrains `payout_factor_bp` and `win_profit_percent` to 85-95 at lines 30 and 38, and `total_multiplier_bp` to 18500-19500 at line 39. This does not match the active ZIP's profit factor 89-95 and total return 1.89x-1.95x.
+
+Production remains at migration 0028, so these current-main migration definitions are not active in production. This is a critical product-contract blocker for any later functional rollout. No outcome, round, ledger, policy, schema or production data was changed.
+
+**Decision:** NO-GO. The active ZIP remains authoritative; current-main's 15 December product amendment and PROBABILITY-only implementation do not supersede it.
