@@ -1,3 +1,12 @@
+## Run 282 — PR #109 synthetic verifier CI result
+
+- PR #109 head before the latest test-label commit: `b40317054f09c0ce3a826a9bf2043b97ff11009d`; CI #50128481773 completed PASS. `npm run check`, full isolated local D1 migration history, and `npm test` passed 363/363; deploy-production SKIPPED.
+- New verifier tests passed: unconfigured Global policy allowed; Admin-configured 50% BATCH_QUOTA policy allowed; unauthorized automatic 50% seed rejected; Probability-only trigger rejected; 85% payout floor rejected.
+- A later commit `154f212354765bfc1602a47c3a6f6d077a9cc0b6` only labels existing legacy integration assertions (50% seed and BATCH_QUOTA rejection) as Gate0 blockers; exact-head CI for that latest commit is pending.
+- This is synthetic/local QA only. The manual production export/restore workflow was not dispatched and the real restored snapshot was not tested.
+
+---
+
 ## Run 282 — restore verifier CI correction and live source facts
 
 - PR #109 first CI #50127768545 failed on the pre-existing static test that expected the automatic 50% seed. The five new synthetic verifier tests passed. The static test was corrected on the QA branch to allow no Global default, reject the unauthorized seed, and assert BATCH_QUOTA + 89–95%/1.89x–1.95x. Rerun status must be rechecked against the latest branch HEAD.
