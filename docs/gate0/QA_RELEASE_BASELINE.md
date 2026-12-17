@@ -3485,3 +3485,10 @@ Evidence: `evidence/run252-public-route-asset-restore-acceptance-20261217-0227wi
 - Current-main local `npm run check` and `npm test` were not run in this environment; the cited CI belongs to PR #102's exact head, not current main. Production Worker/D1, public/auth pages, users and balances were not changed.
 
 **Release decision:** NO-GO. The candidate CI result is useful but does not establish Gate 0 GO, Owner review, production D1 migration parity, rollback acceptance, or full public/auth/member regression.
+
+
+### Run 265 supplement - current-main CI and production deployment gate
+
+- Current main `f7a23ff8dc5549f6980c213ff5fb69225a1ca797` has GitHub Actions `Biner CI` run #1293 / `49474712778` SUCCESS, created 2026-12-15T05:53:53Z and completed 05:54:53Z.
+- Current main `.github/workflows/deploy.yml` blob `4af2cffa9b871c318053cdead1212dc9744e75b5` has `deploy-production` gated on `workflow_dispatch` and explicit `release_authorized=YES`, `approve_d1_migrations=YES`, `approve_worker_deploy=YES`. It also requires the exact Gate 0 audit HEAD, backup/restore evidence, Worker rollback evidence and approved change reference. Push/PR events do not satisfy the production deploy job condition.
+- No workflow dispatch was run. Backup/restore and Worker rollback acceptance remain NOT VERIFIED. The CI pass closes current-main build validation only; it does not close Gate 0 or production release acceptance.
