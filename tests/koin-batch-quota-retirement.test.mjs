@@ -15,7 +15,7 @@ test('Active Koin runtime has no batch allocator, endpoint, or batch row fields'
 
 test('Health and config readiness require the seven active Koin tables', () => {
   assert.doesNotMatch(index, /koin_policy_batches/);
-  assert.match(index, /'koin_policy_audit','koin_rounds'\) AS koin_table_count/);
+  assert.match(index, /'koin_policy_audit','koin_rounds'\)\) AS koin_table_count/);
   assert.equal((index.match(/=== 7/g) || []).length, 2);
 });
 
