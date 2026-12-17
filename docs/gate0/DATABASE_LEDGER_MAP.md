@@ -1816,3 +1816,14 @@ SELECT-only D1 aggregate against `biner-db`:
 - Metadata: `rows_written=0`; `changed_db=false`. No migration, DDL, DML, provisioning or restore was run.
 - Exact-head PR #102 local CI applied the full repository migration history to isolated local D1 successfully; this does not prove production snapshot restore or upgrade compatibility.
 - Evidence: [Run 268](evidence/run268-owner-bootstrap-pr102-review-and-live-d1-20261217-1130wib.md).
+
+
+## Run 269 production D1 and migration 0028→0030 evidence — 2026-12-17T12:27:01+07:00 (Asia/Jakarta)
+
+- D1 binding DB -> biner-db; UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485. Production migration ledger count 28; latest 0028_winrate_multiplier_contract.sql. 0029 and 0030 are not recorded as applied.
+- Read-only aggregate snapshot: owner_guard 0; ACTIVE Admin 1; ACTIVE users 3; Koin accounts 0; Koin ledger 0; Koin rounds 0; policy versions 0; policy batches 0; policy audit 0. Every D1 Studio query reports rowsWritten=0. Run metadata rows_written=0; changed_db=false.
+- Targeted sqlite_master reads show koin_rounds with the legacy .vxc symbol allowlist and 0028 fields/triggers. One earlier broad sqlite_master scan returned a conflicting canonical-symbol DDL; two targeted rechecks returned legacy-only. Exact production schema provenance is BELUM DIKETAHUI until a production snapshot is restored to isolated local D1.
+- Trigger/constraint findings: koin_policy_config_only_winrate blocks BATCH_QUOTA policy; koin_round_probability_only blocks BATCH_QUOTA rounds; win_profit_percent accepts 85–95; stake-bound trigger enforces 10,000–10,000,000 cents. Active ZIP requires BATCH_QUOTA, 89–95 payout factor, and leaves exact nominal stake bounds BELUM DIKETAHUI.
+- Migration 0029 seeds Global 50% only if no Global policy exists and an active Admin/Owner actor is available. Production has one ACTIVE Admin but no Global policy; migration 0029 remains unapplied. No seed was run.
+- Local QA: new test branch replays schema through 0028 with synthetic Admin/Member/legacy round, then applies 0029/0030 in isolated in-memory SQLite; legacy .vxc round and reservation/ledger are preserved. GitHub Actions #1510 also applied all 30 migrations to fresh isolated Wrangler local D1. No production export/restore was run.
+- No DDL/DML/migration/restore or production data mutation. Production Koin rows remain zero. Full details: evidence/run269-local-migration-0028-to-0030-compatibility-20261217-1227wib.md.
