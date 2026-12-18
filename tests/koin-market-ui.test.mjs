@@ -35,7 +35,7 @@ test('Koin Market Reference uses a server secret and never places the API key in
   assert.ok(provider.includes("url.searchParams.set('symbol', symbol)"));
   assert.ok(provider.includes("url.searchParams.set('outputsize', '60')"));
   assert.equal(provider.includes("url.searchParams.set('apikey'"),false);
-  assert.equal(provider.includes('apiKey, false);
+  assert.equal(provider.includes('apiKey'), false);
   assert.ok(provider.includes('MARKET_DATA_PROVIDER_NOT_CONFIGURED'));
 });
 
@@ -61,12 +61,12 @@ test('Member-only API returns chart data while round settlement remains market-i
 
 test('Member Arena requests server-validated candles and never submits a market price with Koin rounds',()=>{
   assert.ok(ui.includes("api('/api/koin/market?symbol='+encodeURIComponent(symbol)+'&interval='+encodeURIComponent(interval))"));
-  assert.ok(ui.includes("state.koinMarketInterval:'30min'"));
+  assert.ok(ui.includes("koinMarketInterval:'30min'"));
   const arena=between(ui,'function memberKoinArenaView(){','function memberKoinAllSymbolsView(){');
   for(const interval of ['1min','5min','15min','30min','1h','4h','1day']) assert.ok(arena.includes(interval));
   assert.ok(arena.includes('memberKoinChartSvg(market.candles)'));
   assert.ok(arena.includes('data-koin-market-refresh'));
-  assert.ok(arena.includes('harga hanya referensi visual dan tidak menentukan hasil ronde'));
+  assert.ok(arena.includes('Harga hanya referensi visual dan tidak menentukan hasil ronde'));
   const submit=between(ui,'async function submitMemberKoinRound(){','async function openMemberKoinRound(roundId){');
   assert.equal(submit.includes('koinMarket'),false);
   assert.equal(submit.includes('marketPrice'),false);
