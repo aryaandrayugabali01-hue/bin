@@ -7649,3 +7649,8 @@ Overall Gate 0 remains NO-GO. Candidate PR #120 is draft/undeployed. No function
 
 - API transport regression remains PARTIAL: prior exact-head CI #1843 failed 2/400 due to the test harness lacking an authenticated QA session. The harness was corrected; exact head 0e0126b64629ea6d2b91872dd5c5fac9748b8bc4 is queued in Actions #1853.
 - No test PASS is claimed for the corrected head yet. Overall Gate 0 remains NO-GO.
+
+## Run 303 — Worker source parity compare
+
+- Source-map baseline for deployed v89 points to commit 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f. Current main bdc1d9246c6ec7ca72d369b8480264f0d7440636 is 31 commits ahead / 0 behind.
+- Delta includes active API/UI changes and unapplied migrations 0029/0030. Production remains v89 and D1 remains 0028. Worker/source/schema release parity remains NO-GO.
