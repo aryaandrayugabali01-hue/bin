@@ -1,3 +1,29 @@
+# Current superseding Gate 0 decision — Run 308 (2026-12-18)
+
+**GATE0_DECISION: NO-GO**
+
+**Authority:** the active package `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`, SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; root README is the highest authority. This Run 308 decision supersedes the Run 307 row and any repository/PR note that conflicts with the active ZIP. The ZIP requires both PROBABILITY and BATCH_QUOTA, with independent Global/Per User batches, and winning profit factor 0.89–0.95. Initial Global numeric value and nominal stake bounds remain BELUM DIKETAHUI.
+
+| Gate area | Run 308 evidence | Status |
+|---|---|---|
+| 1. Baseline identity | Main `a50563416a4ae7a969aeba8c26a7555a7058b4a5`; Worker biner v89 / 100%; D1 binding DB UUID verified; source-to-main provenance unknown. | PARTIAL |
+| 2. Public baseline | Worker custom domain active in Cloudflare, but HTTP probes fail DNS resolution in this runtime and Browser Rendering returns 429 / 30,731-second retry. No screenshot hash. | NO-GO |
+| 3. Frontend | Existing 9-screen source map retained; responsive visual acceptance and same-version screenshots remain unverified. PR #124 adds candidate Market Reference UI only. | PARTIAL |
+| 4. API | Current Koin handlers remain session-scoped; PR #124 candidate adds Member-only GET /api/koin/market and keeps market values out of round/settlement. Full production consumer/ownership acceptance remains incomplete. | PARTIAL |
+| 5. DB/ledger | Production D1 has 28 migrations through 0028; Koin operational rows and Owner rows are zero. Actual triggers reject BATCH_QUOTA and enforce payout 85–95%. | NO-GO |
+| 6. Outcome/Admin | Active ZIP requires BATCH_QUOTA and payout factor 0.89–0.95. Current main and production D1 are PROBABILITY-only and payout 85–95%. Initial Global value and stake bounds are BELUM DIKETAHUI. | NO-GO |
+| 7. Market data | PR #124 exact-head CI #1941 passes 438/438; production key absent, commercial external-display entitlement and exact BTC/USDT + ETH/USDT support remain unknown. | NO-GO |
+| 8. Auth/isolation | PR #125 merged; current-main concurrency regression passes 412/412. Production Owner=0, owner_guard=0, Owner secret binding names absent. PR #102 remains open/unmergeable and lacks independent review. | NO-GO |
+| 9. QA/release | Main CI #1925 passes 412/412; PR #124 CI #1941 passes 438/438; deploy jobs skipped. Production export/restore and production Worker rollback remain unverified. | PARTIAL |
+| 10. Overall | Product contract mismatch, production Owner, Market Reference entitlement, public baseline, restore and rollback remain critical. | **NO-GO** |
+
+Evidence: [Run 308 authoritative ZIP and production reconciliation](evidence/run308-authoritative-zip-production-reconciliation-20261218.md).
+
+No public/auth pages, main source, production Worker, production D1, balances, ledger, rounds, settlements, users or sessions were changed. All D1 queries were SELECT-only with rows_written=0 and changed_db=false.
+
+Next exact action: continue non-production reconciliation planning against the active ZIP, recheck PR #124 provider evidence, and resume public HTTP/screenshot baseline after the returned retry window. No functional round/ledger/schema/provisioning or production deployment is authorized while Gate 0 is NO-GO.
+
+---
 # Current superseding Gate 0 decision — Run 307 (2026-12-18)
 
 **GATE0_DECISION: NO-GO**
