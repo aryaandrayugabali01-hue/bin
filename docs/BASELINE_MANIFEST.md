@@ -1,65 +1,43 @@
-# BINER Baseline Manifest
+# BINER Active Reference Baseline
 
-**Baseline ID:** BINER-MEMBER-v1.1-GATE0-REV7  
-**Captured:** 2026-12-11  
-**Purpose:** Pin the approved product-reference package so repeated sessions do not re-extract or re-audit an unchanged ZIP.
+**Active package:** `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`  
+**Original filename:** `BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip`  
+**Library path:** `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`  
+**SHA-256:** `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`  
+**Revision:** 7, 11 December 2026  
+**Archive root:** `BINER_Rencana_Pengerjaan_Member_v1.1/`
 
-## Reference archive identity
+## Integrity evidence
 
-| Field | Recorded value |
-|---|---|
-| Uploaded filename | BINER_Member_v1.1_ACUAN_FINAL_Gate0(1).zip |
-| Package name | BINER_Member_v1.1_ACUAN_FINAL_Gate0 |
-| Package revision | 7 |
-| Package date | 2026-12-11 |
-| Archive root | BINER_Rencana_Pengerjaan_Member_v1.1/ |
-| Archive entries | 65 (64 package files plus MANIFEST.json) |
-| Manifest file count | 64 |
-| SHA-256 | 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad |
+The archive contains 65 ZIP entries: 64 package files plus `MANIFEST.json`. The manifest lists 64 files. On 19 December 2026 the exact Library file was materialized read-only and checked:
 
-## Integrity verification
+- SHA-256 matched exactly.
+- `unzip -t` passed with no compressed-data errors.
+- All 64 manifest entries matched their recorded SHA-256 values.
+- Missing entries: 0.
+- Hash mismatches: 0.
 
-The archive MANIFEST.json was read and all 64 listed files were checked against both their recorded byte sizes and SHA-256 hashes.
+## Authority inside the package
 
-**Result:** 64/64 files matched; 0 hash failures; 0 missing entries.
+1. Package-root `README.md` is the highest authority.
+2. `00_PANDUAN/00_MASTER_PLAN.md`, `02_KEPUTUSAN_PRODUK_FINAL.md`, `03_CATATAN_REVISI_11_DESEMBER_2026.md`, and `04_SPESIFIKASI_ADMIN_WINRATE_FINAL.md`.
+3. Detailed documents in `01_RENCANA` through `07_TEMPLATE`.
+4. Mockups/assets are visual references; written rules prevail.
+5. `99_ARSIP_NON_AKTIF` is historical only and is not an active instruction.
 
-This baseline binds the exact uploaded archive above. A file with the same display name but a different SHA-256 is a different input and must be compared before use.
+## Mandatory revalidation
 
-## What this package is
+**Reopen and verify the exact ZIP on every execution.** Do not rely on a previous run's hash check, a same-named file, repository copy, or stale summary. If the exact file is unavailable, report that verification blocker and continue only with independent evidence that does not depend on package content.
 
-The package is the approved product specification, work plan, data/API invariants, interaction flow, acceptance criteria, templates, visual mockups, and brand assets for BINER Member v1.1 and Admin Winrate.
+## Important contract facts
 
-It is not the application source code, a database export, a migration package, or a deployment artifact. The active application implementation is inspected in this repository and verified separately.
+- Closed-loop non-cash Koin; no money value, payments, cash-out, transfer, or active Top Up.
+- Admin Winrate controls MENANG/KALAH; GLOBAL default and PER_USER override.
+- Both `PROBABILITY` and `BATCH_QUOTA` are active specified modes; batch scopes are isolated.
+- Winning profit factor is random `0.89–0.95` in 0.01 steps. `N=M×r`; `H=M+N`. This is separate from Winrate.
+- Koin precision is 0.00 with ROUND_UP on absolute values to 0.01.
+- Numeric initial Global Winrate and round stake min/max are not specified as fixed values by the package; keep them BELUM DIKETAHUI.
+- Top Up remains disabled placeholder `Segera Hadir`.
 
-## Product-document authority inside the package
+This file records archive identity and authority only. It does not prove source, API, database, or deployment implementation.
 
-1. BINER_Rencana_Pengerjaan_Member_v1.1/README.md — highest active authority.
-2. 00_PANDUAN/00_MASTER_PLAN.md, 02_KEPUTUSAN_PRODUK_FINAL.md, and 04_SPESIFIKASI_ADMIN_WINRATE_FINAL.md — detailed decisions and plans subordinate to the root README.
-3. Documents in 01_RENCANA through 07_TEMPLATE — task, matrix, audit, data/API, flow, QA, and template details.
-4. 09_MOCKUP_REFERENSI and 10_ASET_LOGO — visual reference only; written product rules override illustrative mockup fixture values.
-5. 00_PANDUAN/01_RINGKASAN_PAKET.md — quick reference, not an independent decision authority.
-6. 99_ARSIP_NON_AKTIF — historical material only; never use as active operating instruction.
-
-A later explicit BOS decision supersedes an earlier package rule only within the exact scope stated in that decision. Record such an amendment in a dated addendum and the execution checkpoint.
-
-## Revalidation policy
-
-Do not re-extract, re-list, or re-hash this archive at every session start.
-
-Revalidation is required only when:
-- a newly supplied archive has a different SHA-256;
-- BOS explicitly provides a new package revision;
-- a required package file is unavailable or inconsistent;
-- a concrete integrity concern is identified.
-
-For a matching hash, this file and the package manifest are sufficient proof of the original baseline integrity. At a later session, start from BINER_EXECUTION_STATE.md and inspect only the source files relevant to the active task.
-
-## Repository implementation snapshot
-
-The GitHub repository snapshot used to initialize the execution workflow was:
-- Repository: aryaandrayugabali01-hue/bin
-- Branch: main
-- Base HEAD: db34a2608b48de7ac52a9d8d8c442a1dfd12feb1
-- Base commit tree: 28da23633f02dfec85e13280da9b3ef1253d1c1c
-
-The source snapshot and live Cloudflare/D1 state are separate from the ZIP baseline. See BINER_EXECUTION_STATE.md for what was and was not verified.
