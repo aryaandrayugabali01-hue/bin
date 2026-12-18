@@ -1261,3 +1261,15 @@ Evidence: [Run 254](evidence/run254-owner-identity-custody-and-restore-dispatch-
 ### Audit branch commit reference
 - Run 284 evidence and decision updates are on `audit/gate0-v11` commit `4cc4bd3fc7dbe279cc1b062cecee0803b86f7730`.
 - Next exact task: `G0-RUN285-VERIFY-OWNER-ISSUANCE-CUSTODY-AND-RESTORE-REHEARSAL-PATHS`; continue public-route screenshot/smoke evidence in parallel.
+
+
+## Run 310 — live identity and D1 recheck — 2026-12-19T00:23:00+07:00
+
+- Task ID: `G0-RUN310-LIVE-IDENTITY-D1-PUBLIC-AND-MARKET-PROVIDER-RECHECK`.
+- Active ZIP SHA and 64/64 manifest integrity verified.
+- Main `a50563416a4ae7a969aeba8c26a7555a7058b4a5`; audit branch `a5b6e65de04793cd5e6c7c6c5d6d418560cc8dc4`, 1,188 ahead / 15 behind. Audit CI #1949 PASS; deploy SKIPPED.
+- Production Worker biner v89 / 100%; D1 biner-db UUID verified. Production D1 remains 28 migrations through 0028, 25 non-system tables, Owner/Koin operational rows zero, 18 legacy wallet rows. Live triggers reject BATCH_QUOTA and retain legacy symbols/payout/stake limits.
+- Public routes could not be reached before HTTP response; no status/screenshot claimed. Official Twelve Data page confirms external-display licence requirements and current Venture tier; exact BTC/USDT and ETH/USDT entitlement remains BELUM DIKETAHUI.
+- Production SQL SELECT-only, rows_written=0, changed_db=false. No production or public/auth changes.
+- Evidence: `evidence/run310-live-d1-public-provider-branch-recheck-20261219-0023wib.md`.
+- Next exact task: `G0-RUN311-OWNER-PR-RECONCILIATION-AND-EXACT-HEAD-VALIDATION`.
