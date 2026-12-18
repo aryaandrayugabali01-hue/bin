@@ -4096,3 +4096,12 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - Passing tests do not establish v1.1 product acceptance because current assertions still enforce superseded behavior: Member bottom navigation Home→Arena→Log→Profil; max stake 100,000; total multiplier 1.85x–1.95x; and BATCH_QUOTA retired/PROBABILITY-only. Active ZIP requires Beranda→Log→Arena→Profil, max 50,000, profit factor 0.89–0.95, and both PROBABILITY/BATCH_QUOTA.
 - The test suite has no distinct assertion for State 18 ledger detail or State 19 notification detail; the current UI has no dedicated views for those states. Exact 14-state acceptance is therefore incomplete despite green CI.
 - Evidence: `evidence/run299-member-ui-api-route-map-20261218.md`.
+
+
+## Run 299 follow-up — D1 backup/recovery capability (2026-12-18T17:30:25+07:00)
+
+- Read-only Cloudflare D1 Time Travel bookmark GET succeeded for production `biner-db`: `0000038b-00000000-00005145-68fcff3610a365dba7d85306005f6125`.
+- API spec exposes D1 SQL export/import and Time Travel restore endpoints. No export/import/restore operation was invoked.
+- Existing `biner-gate0-final-staging-20261215` and `biner-gate0-staging-20261215` D1 resources exist but are empty and unbound to the current Worker. They were not used.
+- Backup/recovery capability is PARTIAL: bookmark and endpoint availability are evidenced; non-production restore rehearsal and export integrity verification remain open. Production restore was not attempted.
+- Evidence: `evidence/run299-d1-time-travel-and-staging-inventory-20261218.md`.
