@@ -4140,3 +4140,10 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - Active Worker v89 metadata identifies source `wrangler` and `version_upload`, but contains no Git commit SHA/build run ID. Deployment v89 is not traceable to an immutable repository commit from current metadata.
 - GitHub run `49463356231` around the upload time ran validate only; no deploy job. Current release-gated deploy workflow was merged later in PR #101.
 - Exact Worker source-to-commit provenance remains BELUM DIKETAHUI; no Worker redeploy performed. Evidence: `evidence/run299-worker-v89-provenance-20261218.md`.
+
+
+## Run 300 — exact main CI and deployment provenance refresh (2026-12-18T17:58:31+07:00)
+
+- Main push run 50277591559 / run #1779 completed SUCCESS. Validate job 155075338736 completed local D1 migrations through 0030, npm run check, and npm test: 389 passed, 0 failed, 0 skipped. Worker deploy job 155077127563 was SKIPPED.
+- Worker v89 remains active at 100%; version metadata identifies Wrangler upload but has no commit SHA/build-run annotation. GET content/v2 was attempted read-only but exceeded the connector's 32 MiB serialized response limit (44,053,627 bytes); exact deployed source commit remains BELUM DIKETAHUI.
+- Existing production snapshot restore workflow remains workflow_dispatch-only and was not run. No production export, restore, migration or deployment occurred. Public legal visual comparison remains PARTIAL. Evidence: evidence/run300-live-d1-worker-source-recheck-20261218-1758wib.md.
