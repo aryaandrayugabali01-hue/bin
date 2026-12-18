@@ -7394,3 +7394,8 @@ The merged Owner preflight guard's `changed_db === false` requirement is a confi
 Production change boundary remains clean: no public/auth pages, Worker deployment, D1 schema/data, balances, ledger, rounds, settlements, users, sessions, or secret values changed. All D1 queries were SELECT-only.
 
 Evidence: `evidence/run299-live-owner-d1-main-ci-and-preflight-regression-20261218-1730wib.md`.
+
+
+## Run 299 follow-up — deployed outcome contract evidence (2026-12-18T17:30:25+07:00)
+
+The production D1 triggers and current main source are now directly rechecked. `src/koin-engine.js` forces PROBABILITY and total multiplier 1.85x–1.95x; production `koin_round_probability_only` rejects batch IDs/positions; production policy trigger enforces Global PROBABILITY. Main migration 0030 allows BATCH_QUOTA in a table CHECK but recreates the same PROBABILITY-only trigger and 18500–19500 multiplier constraints. The active ZIP requires operational BATCH_QUOTA and profit factor 0.89–0.95. This remains a critical NO-GO. Evidence: `evidence/run299-outcome-policy-contract-drift-20261218.md`.
