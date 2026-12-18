@@ -1288,3 +1288,13 @@ Evidence: [Run 254](evidence/run254-owner-identity-custody-and-restore-dispatch-
 - Evidence: `evidence/run313-owner-koin-live-contract-recheck-20261219-0230wib.md`.
 - Production/public/auth/code/data changes: NONE. No DDL/DML, migration, deployment, traffic, secret, Owner/user provisioning, or Koin mutation.
 - Gate 0 remains **NO-GO**. Next exact task: `G0-RUN314-ADMIN-KOIN-WRITE-GATE-AND-OWNER-SESSION-QA`.
+
+## Run 315 — Owner/session and Koin account-isolation QA (2026-12-19T04:30:54+07:00)
+
+- ZIP SHA-256 and 64/64 manifest verified.
+- Current main `a505634`; Worker v89 at 100%; D1 `biner-db` production UUID verified, 28 migrations through 0028.
+- D1 read-only: Owner/guard 0/0; Koin accounts/ledger/rounds/policy/batch/admin operations/audit 0; Global Koin pause 0; legacy wallets 18. `rowsWritten=0`, `changed_db=false`.
+- Source ownership and role gates verified. Added candidate regression test for account, round-list and ledger requests with forged `user_id`; candidate commit `57532ec`, exact-head CI `50393069095` in progress at snapshot.
+- Public smoke and deployed Worker source parity remain unresolved; no production/public/auth change.
+- Gate 0 remains **NO-GO**. Next: `G0-RUN316-ADMIN-ROLE-ENFORCEMENT-AND-LIVE-WORKER-SOURCE-PARITY-QA`.
+
