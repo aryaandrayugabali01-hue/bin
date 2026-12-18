@@ -3822,7 +3822,7 @@ const PUBLIC_FOOTER_HTML = ${JSON.stringify(PUBLIC_FOOTER_HTML)};
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LEVERAGE_OPTIONS=Object.freeze([5,10,20,40,80,160]);
 function portalFromPath(pathname,search){let path=String(pathname||'/');while(path.length>1&&path.endsWith('/'))path=path.slice(0,-1);path=path||'/';const params=new URLSearchParams(search||'');if(path==='/admin'||path==='/admin/login'||params.has('admin'))return 'admin';if(path==='/owner'||path==='/owner/login'||params.has('owner'))return 'owner';return 'user';}
-const state={user:null,dipayInvoice:null,page:'home',koinArenaMode:'assets',koinSelectedDuration:'60s',koinSelectedAmount:'',koinLastResult:null,koinMarket:null,koinMarketError:'',koinMarketLoading:false,koinMarketKey:'',koinMarketRequestId:0,koinMarketInterval:'30min',koinPolicy:null,koinAccount:null,koinRoundStats:null,koinRounds:[],koinLedger:[],koinError:'',koinSelectedRound:null,koinSelectedLedgerItem:null,koinSelectedNotification:null,koinBusy:false,koinRefreshing:false,koinRefreshTimer:null,koinRefreshInterval:0,koinLogTab:'games',koinLogFilter:'all',koinLogFrom:'',koinLogTo:'',memberBackStack:[],listPages:{},systemPaused:false,systemPauseReason:'',wallet:[],walletTotalIdr:null,market:[],marketLive:false,marketStale:false,marketSource:'',marketUpdatedAt:'',positions:[],transactions:[],txTab:'deposit',txSearch:'',txFilter:'all',showPhone:false,showBankAccount:false,tab:new URLSearchParams(location.search).get('auth')==='register'?'register':'login',portal:portalFromPath(location.pathname,location.search),registerStep:'phone',registerPhone:'',ownerTab:'home',ownerActivityType:'all',ownerActivityOffset:0,ownerActivitySearch:'',ownerActivityFrom:'',ownerActivityTo:'',ownerNotificationCount:null,adminPendingTransactionCount:null,adminNotificationsOpen:false,adminNotificationItems:[],adminAudioContext:null,adminSoundReady:false,mouDocuments:[],mouLoading:false,margin:'10',symbol:'PAXG',side:'LONG',tradeQuantity:'0.01',tradeMultiplier:5,tradePeriod:'1m',tradeChartType:'candles',tradeMarket:null,globalMenuOpen:false,tradeMarketError:'',tradeMarketLoading:false,tradeMarketKey:'',tradeMarketRequestId:0,tradeMarketTimer:null,tradeConfirm:null,tradeResult:null,tradeBusy:false,exchangeFrom:'IDR',exchangeAmount:'',exchangeUseAll:false,exchangeRate:null,exchangeRateSource:'',exchangeRateUpdatedAt:'',admin:{},heroIndex:0,heroTimer:null,notifications:[],notificationsUnread:0,notificationsError:'',notificationsOpen:false,busy:false,formSubmitBusy:false};
+const state={user:null,dipayInvoice:null,page:'home',koinArenaMode:'assets',koinSelectedDuration:'60s',koinSelectedAmount:'',koinLastResult:null,koinMarket:null,koinMarketError:'',koinMarketLoading:false,koinMarketKey:'',koinMarketRequestId:0,koinMarketInterval:'30min',koinMarketQuotes:{},koinMarketQuotesLoading:false,koinMarketQuotesError:'',koinMarketQuotesRequestId:0,koinMarketQuotesLoadedAt:0,koinPolicy:null,koinAccount:null,koinRoundStats:null,koinRounds:[],koinLedger:[],koinError:'',koinSelectedRound:null,koinSelectedLedgerItem:null,koinSelectedNotification:null,koinBusy:false,koinRefreshing:false,koinRefreshTimer:null,koinRefreshInterval:0,koinLogTab:'games',koinLogFilter:'all',koinLogFrom:'',koinLogTo:'',memberBackStack:[],listPages:{},systemPaused:false,systemPauseReason:'',wallet:[],walletTotalIdr:null,market:[],marketLive:false,marketStale:false,marketSource:'',marketUpdatedAt:'',positions:[],transactions:[],txTab:'deposit',txSearch:'',txFilter:'all',showPhone:false,showBankAccount:false,tab:new URLSearchParams(location.search).get('auth')==='register'?'register':'login',portal:portalFromPath(location.pathname,location.search),registerStep:'phone',registerPhone:'',ownerTab:'home',ownerActivityType:'all',ownerActivityOffset:0,ownerActivitySearch:'',ownerActivityFrom:'',ownerActivityTo:'',ownerNotificationCount:null,adminPendingTransactionCount:null,adminNotificationsOpen:false,adminNotificationItems:[],adminAudioContext:null,adminSoundReady:false,mouDocuments:[],mouLoading:false,margin:'10',symbol:'PAXG',side:'LONG',tradeQuantity:'0.01',tradeMultiplier:5,tradePeriod:'1m',tradeChartType:'candles',tradeMarket:null,globalMenuOpen:false,tradeMarketError:'',tradeMarketLoading:false,tradeMarketKey:'',tradeMarketRequestId:0,tradeMarketTimer:null,tradeConfirm:null,tradeResult:null,tradeBusy:false,exchangeFrom:'IDR',exchangeAmount:'',exchangeUseAll:false,exchangeRate:null,exchangeRateSource:'',exchangeRateUpdatedAt:'',admin:{},heroIndex:0,heroTimer:null,notifications:[],notificationsUnread:0,notificationsError:'',notificationsOpen:false,busy:false,formSubmitBusy:false};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=(n,d=2)=>Number(n||0).toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
 const key=()=>crypto.randomUUID();
@@ -4953,6 +4953,57 @@ async function loadMemberKoinMarket(force=false){
    if(state.page==='arena'&&state.koinArenaMode==='trading')render();
   }
  }
+}
+async function loadMemberKoinMarketQuotes(force=false){
+ if(!state.user||state.user.role!=='user'||state.portal!=='user'||!['arena','all-symbols'].includes(state.page)||(state.page==='arena'&&state.koinArenaMode==='trading'))return;
+ if(state.koinMarketQuotesLoading)return;
+ const now=Date.now();
+ if(!force&&Number(state.koinMarketQuotesLoadedAt||0)>0&&now-Number(state.koinMarketQuotesLoadedAt)<15000)return;
+ const symbols=['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'];
+ const requestId=Number(state.koinMarketQuotesRequestId||0)+1;
+ state.koinMarketQuotesRequestId=requestId;
+ state.koinMarketQuotesLoading=true;
+ state.koinMarketQuotesError='';
+ try{
+  const results=await Promise.allSettled(symbols.map(symbol=>api('/api/koin/market?symbol='+encodeURIComponent(symbol)+'&interval=30min')));
+  if(requestId!==state.koinMarketQuotesRequestId||!state.user||state.user.role!=='user'||state.portal!=='user')return;
+  const next={...(state.koinMarketQuotes||{})};
+  let successes=0;
+  for(let i=0;i<symbols.length;i++){
+   const symbol=symbols[i],result=results[i];
+   if(result.status==='fulfilled'){
+    const market=result.value&&result.value.market;
+    const price=Number(market&&market.price),change=Number(market&&market.change);
+    if(market&&market.symbol===symbol&&market.interval==='30min'&&Number.isFinite(price)&&price>0&&Number.isFinite(change)){
+     next[symbol]=market;
+     successes++;
+     continue;
+    }
+   }
+   if(next[symbol])next[symbol]={...next[symbol],stale:true};
+  }
+  state.koinMarketQuotes=next;
+  state.koinMarketQuotesLoadedAt=Date.now();
+  state.koinMarketQuotesError=successes===symbols.length?'':successes>0?'Sebagian Market Reference belum tersedia.':'Market Reference belum tersedia dari penyedia data.';
+ }catch(error){
+  if(requestId!==state.koinMarketQuotesRequestId)return;
+  state.koinMarketQuotesError=String(error&&error.message||'Market Reference belum dapat dimuat.');
+  for(const symbol of symbols){if(state.koinMarketQuotes&&state.koinMarketQuotes[symbol])state.koinMarketQuotes[symbol]={...state.koinMarketQuotes[symbol],stale:true};}
+ }finally{
+  if(requestId===state.koinMarketQuotesRequestId){
+   state.koinMarketQuotesLoading=false;
+   if(state.user&&state.user.role==='user'&&state.portal==='user'&&['arena','all-symbols'].includes(state.page)&&!(state.page==='arena'&&state.koinArenaMode==='trading'))render();
+  }
+ }
+}
+function memberKoinQuoteChange(quote){
+ const value=Number(quote&&quote.change);
+ if(!Number.isFinite(value))return '—';
+ return (value>=0?'+':'')+value.toFixed(2)+'%';
+}
+function memberKoinQuoteStatus(quote){
+ if(!quote)return state.koinMarketQuotesLoading?'Memuat harga…':state.koinMarketQuotesError||'Market Reference belum tersedia';
+ return (quote.stale?'STALE':'LIVE')+' · '+String(quote.source||'Market Reference');
 }
 function memberKoinOutcomeRecord(round){
  const outcome=String(round&&round.outcome||'').toUpperCase();
