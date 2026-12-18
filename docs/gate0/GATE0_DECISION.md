@@ -7553,3 +7553,10 @@ Cloudflare confirms v89 was uploaded via Wrangler and its metadata contains no G
 - Member 14-state acceptance: **NO-GO**. Source/mockup/test matrix: 6 PASS, 6 PARTIAL, 2 MISSING. States 18 (Detail Riwayat Koin) and 19 (Detail Notifikasi) have no dedicated route/view; states 13/14/15/16/17/22 are incomplete or not fully tested.
 - The confirm disclosure/payout copy is not the exact active-ZIP contract; processing is only a button state; active round lacks the mockup countdown; result is a reduced overlay; empty states are generic and not individually accepted.
 - Evidence: evidence/run300-member-14-state-acceptance-20261218.md. Overall Gate 0 remains NO-GO.
+
+
+## Run 300 follow-up — round recovery and settlement acceptance (2026-12-18T17:58:31+07:00)
+
+- Round lifecycle/idempotency: PARTIAL. Positive: session-derived owner, server-stored planned outcome/policy snapshot, unique idempotency key, conditional RUNNING→SETTLED transition, atomic reservation/settlement triggers, immutable ledger and synthetic concurrency/retry reconciliation tests.
+- Technical recovery: NO-GO. Production schema has only RUNNING/SETTLED; no PENDING/PROCESSING/ERROR/TIMEOUT/RECONCILIATION state. Due RUNNING rounds are settled by minute cron and by Member GET reads. This is based on server planned_outcome, but compatibility with the active ZIP's no-auto-settlement/refund rule for technical states is not proven and no restart/disconnect/reconciliation integration test exists.
+- Payout range remains incompatible (85–95% profit vs required 89–95%). Overall Gate 0 remains NO-GO.
