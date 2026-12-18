@@ -61,7 +61,8 @@ test('Notifikasi opens the existing paginated inbox and preserves read actions',
   assert.ok(APP_HTML.includes('nx-message-inbox'));
   assert.ok(APP_HTML.includes("if(state.page==='messages'){state.notificationsOpen=false;await pollUserNotifications();render()}"));
   assert.ok(APP_HTML.includes("const fromMessages=state.page==='messages'"));
-  assert.ok(APP_HTML.includes('data-notification-read='));
+  assert.ok(APP_HTML.includes("?'data-koin-notification-open':'data-notification-read'"));
+  assert.ok(APP_HTML.includes('if(b.dataset.notificationRead)'));
   assert.ok(APP_HTML.includes('data-notifications-read-all'));
 });
 
