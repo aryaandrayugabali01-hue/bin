@@ -376,7 +376,7 @@ function parseTwelveDataDatetime(value) {
   const raw = String(value || '').trim();
   if (!raw) return Number.NaN;
   const normalized = raw.includes('T') ? raw : raw.replace(' ', 'T');
-  const timestamp = Date.parse(/[zZ]|[+-]\\d{2}:?\\d{2}$/.test(normalized) ? normalized : normalized + 'Z');
+  const timestamp = Date.parse(/[zZ]|[+-]\d{2}:?\d{2}$/.test(normalized) ? normalized : normalized + 'Z');
   return Number.isFinite(timestamp) ? timestamp : Number.NaN;
 }
 
