@@ -14,7 +14,7 @@ Authority: ONLY the active package `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`,
 | 4. API | Member ownership uses session user; Admin Per User target is validated. Current policy writer rejects batch fields. Full external consumer/rate-limit/recovery inventory remains incomplete. | PARTIAL |
 | 5. DB/ledger | Production D1 has 28 migrations, zero Koin operational rows, and incompatible probability/payout/stake triggers. | NO-GO |
 | 6. Outcome/Admin | Main PR #123 retires BATCH_QUOTA; current payout is 85–95%, not ZIP 89–95%; 50% seed and 50k cap are not specified by ZIP. | NO-GO |
-| 7. Market Reference | PR #124 is non-production, exact-head CI in progress; Worker secret, plan rights, source freshness threshold, and 429 behavior unresolved. | NO-GO |
+| 7. Market Reference | PR #124 is non-production, exact-head CI in progress; Worker secret, exact BTC/USDT and ETH/USDT availability, 800/day Basic quota, source freshness threshold, and 429 behavior unresolved. | NO-GO |
 | 8. Auth/isolation | Production Owner=0 and owner_guard=0; Owner secret names absent; PR #102 open, stale, and unreviewed; production A/B Koin data absent. | NO-GO |
 | 9. QA/release | Main CI passed; deploy skipped. PR #124 CI in progress. Rollback/restore and public baseline are not fully proven. | PARTIAL |
 | 10. Overall | Multiple critical product, security, data, market, and public-baseline blockers remain. | **NO-GO** |
@@ -7772,3 +7772,8 @@ Correction: prior Run 303 evidence that described 50,000 as the active ZIP maxim
 ### Follow-up — PR #124 current head (2026-12-18T14:40:47Z)
 
 Latest observed PR #124 head is `c8590504beacd19513e154636f495f72f6118543`; exact-head Actions run `50317770095` is IN_PROGRESS. The PR remains OPEN/unmerged and non-production. Gate 0 remains NO-GO.
+
+
+### Follow-up — PR #124 latest head and provider quota (2026-12-18T14:42:29Z)
+
+PR #124 remains OPEN/unmerged. The branch advanced to `fa7796616aecdbe5d4252c83bd6f96ecf6b4263b`; exact-head Actions run `50318206069` is PENDING. Official Twelve Data docs confirm header auth, 1 credit per symbol, Basic 800/day, and documented XAU/USD/EUR/USD catalogs; exact BTC/USDT and ETH/USDT were not found in the public catalog. Four symbols refreshed every 15 seconds would consume approximately 23,040 credits/day per continuously active isolate, above the Basic daily cap. Exact crypto pair support, plan quota, source freshness threshold, and 429 retry behavior remain open.
