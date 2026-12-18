@@ -2277,3 +2277,12 @@ Library file `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` reopened and ma
 - D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; D1 version `production`, 24 application tables, 28 applied migrations through `0028_winrate_multiplier_contract.sql`. Current main contains migration 0029, not yet applied to production.
 - Worker settings binding metadata (names/types only): `ADMIN_PASSWORD` secret_text, `ADMIN_USERNAME` secret_text, `DB` D1, `GOOGLE_CLIENT_ID` secret_text, `GOOGLE_CLIENT_SECRET` secret_text. Owner direct credentials/bootstrap bindings remain absent; no secret values were read.
 - Timestamp: UTC `2026-12-18T09:31:30Z`; Asia/Jakarta `2026-12-18T16:31:30+07:00`. Mode: production observation read-only; no QA mutation.
+
+
+## Run 298 final checkpoint — PR #116 merged (2026-12-18T16:31:30+07:00)
+
+- Owner preflight PR #116 was merged by squash at 2026-12-18T09:39:29Z; main HEAD is now `8fe10af01a2cf474e9282e6656b91998ffee7e64`. Audit branch HEAD before this checkpoint was `72822721c4f9a2c99885beaf2f0d1f75700faeae`.
+- Exact-head PR CI run `50267728964`: SUCCESS. `npm run source:pack`, `npm run db:local` (local migrations through 0030), `npm run check`, and `npm test` all passed; 387/387 tests, 0 failed, 0 skipped. Production deploy job was skipped for the pull_request event.
+- Main push validation run `50268281992` was queued at the latest poll; its deploy job is not eligible for a push event. No production deploy was triggered by the merge.
+- Correction to the migration inventory: current main contains both `0029_global_winrate_requires_explicit_admin_configuration.sql` and `0030_koin_canonical_market_reference_symbols.sql`; production D1 is still applied only through 0028.
+- Production Worker remains v89 / 100% traffic; D1 remains read-only and unchanged.
