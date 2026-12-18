@@ -4040,3 +4040,12 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - `npm run check && npm test` is still running at the latest poll. No final CI conclusion is claimed.
 - The PR event does not run `deploy-production`; the deployment job remains gated to an explicitly approved `workflow_dispatch` on main. No production Worker/D1 operation occurred.
 - This validates the candidate branch's source pack and local migration chain only. Owner preflight acceptance remains pending the final test step, PR review, and production Owner custody/configuration.
+
+
+## Run 298 final — Owner preflight CI PASS (2026-12-18T16:31:30+07:00)
+
+- PR #116 exact-head validation run `50267728964` completed **SUCCESS** at 2026-12-18T09:38:47Z.
+- Commands passed: `npm run source:pack`; `npm install --no-audit --no-fund`; `npm run db:local` applying the full current-main migration chain through `0030_koin_canonical_market_reference_symbols.sql`; `npm run check`; `npm test`.
+- Test summary: 387 tests, 387 passed, 0 failed, 0 skipped. Owner-specific focused local suite was 14/14 in Run296; this PR CI adds the merged regression coverage.
+- Pull-request event deploy job: SKIPPED. PR #116 was squash-merged as main commit `8fe10af01a2cf474e9282e6656b91998ffee7e64`. Main push validation run `50268281992` was queued at latest poll; no production deployment is authorized or initiated.
+- Production D1 remains at 28 applied migrations through 0028; migrations 0029 and 0030 are pending. The local migration run did not touch production D1.
