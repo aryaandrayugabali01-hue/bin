@@ -1498,3 +1498,11 @@ Current-main migration `0029_seed_global_winrate_50.sql` inserts a fixed Global 
 - Migration 0030 on main (blob 51fbf26192e2f14c321256c55307ba8fad6dff40) permits BATCH_QUOTA in a table CHECK but recreates the PROBABILITY-only trigger and 18500–19500 payout snapshot bounds; do not treat it as operational BATCH_QUOTA support.
 - Stake limit correction: the active ZIP has no explicit min/max stake amount. Previous report text claiming a final 50,000 maximum is unsupported by the active package. Current source's 100–100,000 bounds are observed behavior; approved limits remain BELUM DIKETAHUI.
 - Production Koin account/ledger/round/policy rows remain zero; no live round or settlement was exercised. Evidence: evidence/run300-live-d1-worker-source-recheck-20261218-1758wib.md.
+
+
+## Run 300 — three Admin Winrate artboards versus active UI/API/tests (2026-12-18T17:58:31+07:00)
+
+- Active mockups 24/25/26 require distinct Global, Per User and policy Audit Log screens. Current src/ui.js adminView() has one combined Winrate panel with both sliders and a generic Audit Log panel; the UI has no mode/batch selector, effective-from/until, pause control, projection preview, Per User enable/disable toggle, member search, explicit save, or editable reason.
+- Backend exposes effectiveAt/expiresAt/reason/enabled and Global pause plus Koin audit GET, but policy writes reject distributionMode/mode/batchSize and force PROBABILITY with batchSize=null. UI calls generic /api/admin/audit, not /api/admin/koin/audit or /api/admin/koin/pause. Batch endpoint is GET-only; no allocator/create path is present.
+- Tests assert the old contract: admin-winrate-slider.test.mjs covers sliders only; koin-admin-ui.test.mjs asserts 1.85x–1.95x; koin-engine.test.mjs line 275 explicitly retires BATCH_QUOTA. These tests are green but incompatible with the active ZIP's BATCH_QUOTA and 0.89–0.95 profit factor.
+- Admin Winrate 3-screen acceptance remains NO-GO. Evidence: evidence/run300-admin-winrate-3-screen-acceptance-20261218.md.
