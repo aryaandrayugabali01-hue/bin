@@ -289,6 +289,7 @@ async function startRound(env, user, request, body) {
   const created = await env.DB.prepare('SELECT * FROM koin_rounds WHERE id=? AND user_id=? LIMIT 1').bind(id,user.id).first();
   return reply({ ok: true, round: publicRound(created), account: await accountSummary(env,user.id) }, 201);
 }
+// GET handlers are read-only; due-round settlement is driven by the scheduled handler.
 async function memberHandler(request, env, user, path, method, url) {
   if (path === '/api/koin/policy' && method === 'GET') {
     const result = await resolvePolicy(env,user.id);
@@ -300,7 +301,6 @@ async function memberHandler(request, env, user, path, method, url) {
       userPolicyVersion:p.userPolicyVersion, effectiveAt:p.effectiveAt } });
   }
   if (path === '/api/koin/account' && method === 'GET') {
-    await settleDueRounds(env,user.id);
     const [account, rounds] = await Promise.all([
       accountSummary(env,user.id),
       env.DB.prepare(`SELECT COUNT(*) AS total,
@@ -314,7 +314,6 @@ async function memberHandler(request, env, user, path, method, url) {
   }
   if (path === '/api/koin/rounds' && method === 'POST') return startRound(env,user,request,await request.json());
   if (path === '/api/koin/rounds' && method === 'GET') {
-    await settleDueRounds(env,user.id);
     const status = String(url.searchParams.get('status')||'all').toLowerCase();
     if (!['all','active','finished'].includes(status)) return errorReply('Filter status tidak valid.',400,'INVALID_ROUND_FILTER');
     const rows = await env.DB.prepare(`SELECT * FROM koin_rounds WHERE user_id=?
@@ -324,13 +323,11 @@ async function memberHandler(request, env, user, path, method, url) {
   }
   const roundMatch = path.match(/^\/api\/koin\/rounds\/([0-9a-f-]{36})$/i);
   if (roundMatch && method === 'GET') {
-    await settleDueRounds(env,user.id);
     const row = await env.DB.prepare('SELECT * FROM koin_rounds WHERE id=? AND user_id=? LIMIT 1').bind(roundMatch[1],user.id).first();
     if (!row) return errorReply('Ronde tidak ditemukan.',404,'ROUND_NOT_FOUND');
     return reply({ok:true,round:publicRound(row)});
   }
   if (path === '/api/koin/ledger' && method === 'GET') {
-    await settleDueRounds(env,user.id);
     const limit = Number(url.searchParams.get('limit')||50);
     if (!Number.isInteger(limit) || limit < 1 || limit > 100) return errorReply('limit harus 1–100.',400,'INVALID_LIMIT');
     const rows = await env.DB.prepare('SELECT id,event_type,delta_available_cents,delta_reserved_cents,balance_available_after_cents,balance_reserved_after_cents,reference_type,reference_id,note,created_at FROM koin_ledger WHERE user_id=? ORDER BY created_at DESC LIMIT ?').bind(user.id,limit).all();
@@ -408,7 +405,6 @@ async function insertPolicy(env, user, request, body, scope) {
 }
 async function adminHandler(request, env, user, path, method, url) {
   if (path === '/api/admin/koin/overview' && method === 'GET') {
-    await settleDueRounds(env);
     const [control, global, accounts, rounds, audit] = await Promise.all([
       env.DB.prepare('SELECT is_paused,reason,updated_by,updated_at FROM koin_policy_control WHERE singleton_id=1').first(),
       currentPolicyRow(env,'GLOBAL',null,isoNow()),
