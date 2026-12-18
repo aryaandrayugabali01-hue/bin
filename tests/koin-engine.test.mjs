@@ -226,8 +226,9 @@ test('Member round detail lookup is isolated by authenticated user ownership', a
   assert.deepEqual(valuesSeen,['11111111-1111-4111-8111-111111111111','member-B']);
 });
 
-test('Member account, round list and ledger reads use the authenticated session owner, not a client user_id', async () => {
+test('Member ownership reads ignore client user_id and all Koin GET endpoints are read-only', async () => {
   const reads = [];
+  let writes = 0;
   const DB = {
     prepare(sql) {
       const statement = {
@@ -235,6 +236,9 @@ test('Member account, round list and ledger reads use the authenticated session 
         bind(...values) { this.values = values; return this; },
         async all() {
           reads.push({ sql, values: [...this.values] });
+          if (sql.includes('SELECT id,user_id,stake_cents,planned_outcome FROM koin_rounds')) {
+            return { results: [{ id: 'due-round', user_id: 'member-A', stake_cents: 10000, planned_outcome: 'MENANG' }] };
+          }
           return { results: [] };
         },
         async first() {
@@ -248,34 +252,50 @@ test('Member account, round list and ledger reads use the authenticated session 
           return null;
         },
         async run() {
+          writes++;
           reads.push({ sql, values: [...this.values] });
-          return { meta: { changes: 0 } };
+          return { meta: { changes: 1 } };
         }
       };
       return statement;
+    },
+    async batch(statements) {
+      writes += statements.length;
+      return statements.map(() => ({ meta: { changes: 1 } }));
     }
   };
-  const authenticatedUser = { id: 'member-A', role: 'user' };
-  for (const path of [
-    '/api/koin/account?user_id=member-B',
-    '/api/koin/rounds?user_id=member-B',
-    '/api/koin/ledger?user_id=member-B'
-  ]) {
+  const member = { id: 'member-A', role: 'user' };
+  const admin = { id: 'admin-A', role: 'admin' };
+  const requests = [
+    { path: '/api/koin/account?user_id=member-B', user: member },
+    { path: '/api/koin/rounds?user_id=member-B', user: member },
+    { path: '/api/koin/rounds/11111111-1111-4111-8111-111111111111', user: member },
+    { path: '/api/koin/ledger?user_id=member-B', user: member },
+    { path: '/api/admin/koin/overview', user: admin }
+  ];
+  for (const item of requests) {
     const response = await handleKoinRequest(
-      new Request('https://example.test' + path),
+      new Request('https://example.test' + item.path),
       { DB },
-      authenticatedUser
+      item.user
     );
-    assert.equal(response.status, 200, path);
+    assert.ok(response && response.status < 500, item.path);
   }
+
   const ownershipReads = reads.filter(({ sql }) =>
     /FROM koin_(accounts|rounds|ledger)/.test(sql) && /user_id=\?/.test(sql)
   );
-  assert.ok(ownershipReads.length >= 7, 'expected account, statistics, round-list, due-round and ledger owner filters');
+  assert.ok(ownershipReads.length >= 4, 'expected account, statistics, round-detail/list and ledger owner filters');
   for (const query of ownershipReads) {
     assert.ok(query.values.includes('member-A'), query.sql);
     assert.ok(!query.values.includes('member-B'), query.sql);
   }
+
+  const settlementReads = reads.filter(({ sql }) =>
+    sql.includes('SELECT id,user_id,stake_cents,planned_outcome FROM koin_rounds')
+  );
+  assert.equal(settlementReads.length, 0, 'GET requests must not invoke due-round settlement');
+  assert.equal(writes, 0, 'GET requests must not write or settle Koin rounds');
 });
  
 test('Admin and database contracts expose only Global/Per User Winrate controls', () => {
