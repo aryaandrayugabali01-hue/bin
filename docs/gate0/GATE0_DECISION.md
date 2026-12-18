@@ -7644,3 +7644,8 @@ Overall Gate 0 remains NO-GO. Candidate PR #120 is draft/undeployed. No function
 - Production row counts remain users 5, legacy wallets 18, legacy ledger 0, deposits/withdrawals/exchange trades 0, sessions 4, auth identities 4; Owner/guard/Koin operational tables remain 0.
 - Database/ledger remains NO-GO: no production Koin account exists, old wallet rows remain, and schema/triggers do not satisfy the active contract. All queries SELECT-only; rowsWritten=0.
 - This reinforces, but does not change, the overall Gate 0 NO-GO decision. Evidence: evidence/run303-api-transport-regression-20261218.md.
+
+## Run 303 — CI correction state
+
+- API transport regression remains PARTIAL: prior exact-head CI #1843 failed 2/400 due to the test harness lacking an authenticated QA session. The harness was corrected; exact head 0e0126b64629ea6d2b91872dd5c5fac9748b8bc4 is queued in Actions #1853.
+- No test PASS is claimed for the corrected head yet. Overall Gate 0 remains NO-GO.
