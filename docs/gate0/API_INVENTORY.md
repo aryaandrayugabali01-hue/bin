@@ -2984,3 +2984,10 @@ Live GET /api/health returned HTTP 200 and reports mode KOIN_PREVIEW, koinEngine
 - GET /api/koin/account, /api/koin/rounds, /api/koin/rounds/:id and /api/koin/ledger call settleDueRounds before returning data. The Worker scheduled handler also calls settleDueRounds every minute. This is a server-side due-round settlement side effect on GET/cron and must be reconciled with the active ZIP's technical pending/reconciliation rule.
 - Settlement is conditional on RUNNING and ends_at<=now; D1 triggers apply reserve/settlement and immutable ledger entries. There is no persisted technical-state endpoint/status for PENDING/PROCESSING/ERROR/TIMEOUT/RECONCILIATION.
 - Evidence: evidence/run300-round-recovery-settlement-audit-20261218.md.
+
+
+## Run 300 — authenticated actor and resource-owner enforcement (2026-12-18T17:58:31+07:00)
+
+- currentUser() resolves user from biner_session/biner_admin_session/biner_owner_session via sessions JOIN users; no Koin caller identity is accepted from request body/query user_id. /api/koin routes require role=user; /api/admin/koin routes require admin or owner. Actor fields use session user.id/user.role.
+- Member account, stats, rounds, round detail, ledger, notifications and profile handlers bind user.id; round detail and notification ID reads include user_id in the predicate. A/B tests cover Koin account/round-list/ledger, round detail and notifications; profile/password A/B test coverage is not found and remains PARTIAL.
+- Evidence: evidence/run300-owner-session-isolation-20261218.md.
