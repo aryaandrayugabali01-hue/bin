@@ -1578,3 +1578,12 @@ The ZIP also requires both `PROBABILITY` and `BATCH_QUOTA`, with isolated Global
 - Production `koin_rounds` schema contains separate `effective_winrate_bp`, `win_profit_percent`, and `total_multiplier_bp` columns. Production triggers validate the 85–95 value as payout profit, not outcome probability.
 - Therefore the earlier assistant statement treating 85–95% as Winrate was incorrect. The production source itself distinguishes the two; the active ZIP requires payout profit factor 0.89–0.95, not 0.85–0.95. The code must be reconciled only after Gate 0 GO.
 - Production trigger `koin_policy_config_only_winrate` and `koin_round_probability_only` reject BATCH_QUOTA despite supporting table definitions. Gate 0 outcome/admin remains NO-GO. Evidence: `evidence/run311-owner-zip-authority-20261219.md`.
+
+
+## Run 311 — Member confirmation disclosure and UI payout mismatch (2026-12-19)
+
+- `src/ui.js:5126` displays total multiplier 1.85x–1.95x in the confirmation sheet; active ZIP requires profit factor 0.89–0.95 and total prize 1.89x–1.95x including stake.
+- The current confirmation copy says `SIMULASI KOIN NON-TUNAI. Hasil ditentukan server melalui snapshot policy. Grafik hanya referensi visual.` It does not contain the exact required disclosure sentence naming the configured Admin Winrate, effective value, and GLOBAL/PER_USER scope.
+- `src/ui.js:4880-4890` still validates 100–50,000 Koin, a numeric range not fixed by the active ZIP.
+- `src/ui.js:4960-5017` confirms preview does not submit; only explicit confirmation calls POST `/api/koin/rounds` with idempotency. This is source-level; browser test not yet available.
+- These are frontend contract mismatches. No UI or API code was changed during Gate 0.
