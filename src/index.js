@@ -844,7 +844,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
     if (!constantTimeEqual(supplied, env.BINER_BOOTSTRAP_KEY)) {
       return fail('Kode bootstrap tidak valid.', 403, 'INVALID_BOOTSTRAP_KEY');
     }
-    await env.DB.batch(bootstrapLimiterKeys.map(key => env.DB.prepare('DELETE FROM auth_attempts WHERE key=?').bind(key)));
+    await env.DB.prepare('DELETE FROM auth_attempts WHERE key=?').bind(bootstrapLimiterKeys[1]).run();
 
     const ownersResult = await env.DB.prepare("SELECT id FROM users WHERE role='owner' ORDER BY created_at ASC LIMIT 2").all();
     const owners = ownersResult.results || [];
