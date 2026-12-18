@@ -8,6 +8,7 @@ const stakeMigration = await readFile(new URL('../migrations/0032_koin_max_stake
 const memberUi = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
 const koinEngine = await readFile(new URL('../src/koin-engine.js', import.meta.url), 'utf8');
 const worker = await readFile(new URL('../src/index.js', import.meta.url), 'utf8');
+const activeZipContract = await readFile(new URL('../docs/gate0/KOIN_CONTRACT_RECONCILIATION_2026-12-19.md', import.meta.url), 'utf8');
 
 function policyDatabase({ admin = true, existingGlobal = false } = {}) {
   const db = new DatabaseSync(':memory:');
@@ -76,7 +77,7 @@ function policyDatabase({ admin = true, existingGlobal = false } = {}) {
   return db;
 }
 
-test('migration 0031 creates one audited Global 50% policy when an active Admin exists', () => {
+test('migration 0031 currently seeds Global 50%, but active ZIP leaves initial value unspecified', () => {
   const db = policyDatabase();
   try {
     db.exec(seedMigration);
@@ -88,6 +89,7 @@ test('migration 0031 creates one audited Global 50% policy when an active Admin 
     assert.equal(policy.id,'global-winrate-default-50-20261218');
     assert.equal(policy.scope,'GLOBAL');
     assert.equal(Number(policy.target_winrate_bp),5000);
+    assert.match(activeZipContract,/Nilai awal numerik Winrate Global: \*\*BELUM DIKETAHUI\*\*/);
     assert.equal(policy.distribution_mode,'PROBABILITY');
     assert.equal(Number(policy.is_enabled),1);
     assert.equal(policy.actor_user_id,'admin-qa');
@@ -137,7 +139,7 @@ test('migration 0031 remains executable without a privileged actor and does not 
   }
 });
 
-test('migration 0032 preserves historical rounds and caps new stakes at 50,000 Koin', () => {
+test('migration 0032 currently caps stakes at 50,000, but active ZIP leaves bounds unspecified', () => {
   const db = new DatabaseSync(':memory:');
   try {
     db.exec(`
@@ -153,6 +155,7 @@ test('migration 0032 preserves historical rounds and caps new stakes at 50,000 K
     db.exec(stakeMigration);
 
     assert.equal(db.prepare('SELECT stake_cents FROM koin_rounds WHERE id=?').get('historical-over-cap').stake_cents,8000000);
+    assert.match(activeZipContract,/Batas minimum\/maksimum nominal ronde: \*\*BELUM DIKETAHUI\*\*/);
     assert.doesNotThrow(() => db.prepare('INSERT INTO koin_rounds(id,stake_cents) VALUES(?,?)').run('new-at-cap',5000000));
     assert.throws(
       () => db.prepare('INSERT INTO koin_rounds(id,stake_cents) VALUES(?,?)').run('new-over-cap',5000001),
@@ -167,14 +170,17 @@ test('migration 0032 preserves historical rounds and caps new stakes at 50,000 K
   }
 });
 
-test('Public config advertises the same 50,000 Koin cap as server and database', () => {
-  assert.match(worker,/maximumPerRound: 50000/);
+test('Public config does not publish stake bounds absent from the active ZIP', () => {
+  assert.doesNotMatch(worker,/minimumPerRound:/);
+  assert.doesNotMatch(worker,/maximumPerRound:/);
+  assert.match(activeZipContract,/Batas minimum\/maksimum nominal ronde: \*\*BELUM DIKETAHUI\*\*/);
 });
 
-test('Member Arena, browser readiness and server validation all use the 50,000 Koin cap', () => {
+test('Current Member Arena and server retain legacy stake bounds flagged as a Gate0 mismatch', () => {
   assert.match(memberUi,/max="50000"/);
   assert.ok(memberUi.includes('amount>50000'));
   assert.ok(memberUi.includes('Nominal 100.00–50,000.00 Koin.'));
   assert.match(koinEngine,/const MAX_ROUND_STAKE_CENTS = 50000 \* 100;/);
   assert.ok(koinEngine.includes('Modal ronde harus antara 100,00 dan 50.000,00 Koin.'));
+  assert.match(activeZipContract,/Batas minimum\/maksimum nominal ronde: \*\*BELUM DIKETAHUI\*\*/);
 });
