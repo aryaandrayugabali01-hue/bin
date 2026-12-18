@@ -2355,3 +2355,10 @@ Owner desktop capture correction: the first 1440×900 attempt was blank because 
 - Historical Privacy baseline is full-page 1440px/Chrome152; historical Terms baseline is viewport-only 1440×1000/Chrome152. Current Run289 manifest declares 1440×900/DPR1/fullPage, but stored current image objects are 17,905 bytes against manifest-declared 415,135/450,841 bytes and are incomplete. The newer Terms screenshot is full-page 1440×2788, so it does not match the historical viewport-only capture mode.
 - Attempted a fresh Browser Rendering capture with matching settings; Cloudflare returned HTTP 429 (Ray ID `a6bd8b493c18cef1-SJC`) and requested a 48,029-second wait. No retry was made.
 - `G0-PUBLIC-LEGAL-VISUAL-COMPARE-050` remains PARTIAL/BLOCKED. Public pages/source were not modified. Evidence: `evidence/run299-public-legal-screenshot-rate-limit-20261218.md`.
+
+
+## Run 299 overlap review — Terms desktop (2026-12-18T17:30:25+07:00)
+
+- Manual side-by-side review of the current v89 full-page Terms capture (1440px wide) against the 2026-12-16 Chrome152 viewport baseline (1440×1000) found no visible layout/content difference in the shared top 1000px: header/logo/Gabung control, hero title, intro text, update date, and sections 1–2 align. This is an overlap-only visual review; no pixel-diff/SSIM score is claimed.
+- The lower Terms page content is not comparable because the historical capture ends at 1000px. Privacy full-page comparison remains open because the current Run289 image object is truncated and a fresh capture was rate-limited (HTTP 429; see rate-limit evidence).
+- Terms overlap status: PARTIAL PASS. Overall legal desktop visual baseline remains PARTIAL; public source unchanged.
