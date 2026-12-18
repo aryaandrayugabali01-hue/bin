@@ -4345,3 +4345,13 @@ The candidate branch retains the five allowed intervals exactly, restores `koinL
 - Candidate PR #126 `AGENTS.md` now links to the live audit branch; `docs/BINER_EXECUTION_STATE.md` was also corrected to link directly to the progress ledger, decision matrix, and Run 314 evidence. Latest candidate commit is `7129473e6ce54b15c516954c0c7b86b69cd1d299`; PR remains draft/open and mergeable.
 - Candidate validation run #2002 (run ID `50382994890`) for preceding commit `6babdd4e45aa2958535168232a1a590c2060f581` completed as **cancelled** after the branch advanced. The last completed code-bearing candidate head `7e7751f7ac9e41be4660331aab0a42514903ec99` still has CI #1984: 412/412, 0 failed, 0 skipped, including Owner Wrangler/D1 integration. No exact-head CI run is visible for final docs-only commit `7129473`.
 - PR review request comment `7852621681` asked for a fresh review. The review bot has not yet posted a new review; prior P1 checkout-path and P2 runtime-config findings remain in the timeline. P1 links are now present in both candidate instruction/state docs; P2 remains unresolved.
+
+## Run 315 — exact-head candidate test and production QA boundary (2026-12-19T04:30:54+07:00)
+
+- Current main `a50563416a4ae7a969aeba8c26a7555a7058b4a5` CI run `50320485056`: SUCCESS, 412 tests passed, 0 failed/skipped; deployment job skipped.
+- Candidate PR #126 branch `candidate/gate0-zip-contract-owner-20261219` advanced with session-owner regression test commit `57532ec17833209006161ac7396cfc0887742efc`. Exact-head CI `50393069095` was IN_PROGRESS at snapshot; do not claim it passed until completed.
+- Previous candidate head `7129473e6ce54b15c516954c0c7b86b69cd1d299` CI `50383211060`: SUCCESS, 412/412 tests, full isolated local D1 migration validation passed, deployment skipped.
+- PR #126 remains draft/open. Automated review P2 config/backend payout/stake mismatch remains unresolved; P1 evidence-link thread is outdated but still unresolved. No independent human security approval is recorded.
+- Public smoke requests to `/`, `/privacy`, `/terms`, and `/api/health` could not obtain an HTTP response through the available web path. No status or screenshot is claimed.
+- Cloudflare D1 Time Travel docs last updated 8 Dec 2026: restore overwrites the database in place. Worker rollback docs last updated 19 Nov 2026: rollback creates a new deployment; D1 state is not part of Worker versions. No restore or rollback rehearsal was run. See official docs: https://developers.cloudflare.com/d1/reference/time-travel/ ; https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/ ; https://developers.cloudflare.com/workers/versions-and-deployments/.
+
