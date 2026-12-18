@@ -2039,3 +2039,12 @@ Production D1 was inspected with SELECT-only statements against `sqlite_master`,
 ## Run 287 rollback compatibility test
 
 A local in-memory SQLite fixture using the migration 0028 settlement trigger rejected the pre-v89 `payout_factor_bp` update with `KOIN_ROUND_SNAPSHOT_IMMUTABLE`; the v89-style `win_profit_percent` / `total_multiplier_bp` update passed. This confirms the schema trigger is incompatible with the older settlement update shape. The exact source commit deployed as Worker v88 remains BELUM DIKETAHUI, so rollback to v88 is not certified. No production data or schema was changed. See [reproduction evidence](evidence/run287-worker-v88-rollback-compatibility-repro-20261218-0636wib.md).
+
+
+
+## Run 288 live D1 refresh — 2026-12-18T07:28:24+07:00
+- D1 `biner-db` metadata: production storage version, 24 tables, file size 438272 bytes; latest applied migration id 28 `0028_winrate_multiplier_contract.sql` at `2026-12-15 04:30:11`.
+- Read-only counts: active Owner 0; active Admin 1; `owner_guard` 0; legacy `wallets` 18; `koin_accounts` 0; `koin_ledger` 0; `koin_rounds` 0; `koin_policy_versions` 0; `koin_policy_audit` 0; `koin_policy_batches` 0.
+- Live trigger SQL confirms `koin_policy_config_only_winrate` is PROBABILITY-only, `koin_round_probability_only` rejects BATCH_QUOTA, and settlement enforces 85–95% win-profit / 1.85x–1.95x total payout. Active ZIP requires BATCH_QUOTA support and 89–95% win-profit.
+- All SQL was SELECT-only; metadata `rows_written=0`, `changed_db=false`. No migration, DDL or DML was executed.
+- See [Run 288 evidence](evidence/run288-pr113-ci-v88-deployment-live-d1-20261218-0728wib.md).
