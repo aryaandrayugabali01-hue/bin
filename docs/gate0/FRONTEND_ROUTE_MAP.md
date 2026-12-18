@@ -1194,3 +1194,10 @@ Loading/error/empty: partial request failures are collected and reflected in koi
 - Mockup 24 Global and mockup 25 Per User are not separate subroutes/views; both forms are in the same Winrate panel. Mockup 26 policy Audit Log is not implemented as a dedicated policy screen; current generic audit table shows only time/actor/action/entity.
 - Missing controls: Global mode/batch selector, batch size, effective start/end, active toggle, pause, projection preview; Per User search, override toggle, explicit save, editable reason; Audit Log scope/target/before-after/effective time/policy version.
 - Current UI text and tests assert 1.85x–1.95x total payout and BATCH_QUOTA retirement, contrary to the active ZIP. Evidence: evidence/run300-admin-winrate-3-screen-acceptance-20261218.md.
+
+
+## Run 300 — Member 14 derived-state route map (2026-12-18T17:58:31+07:00)
+
+- States 10 Drawer, 11 Pilih Grafik, 12 Preview, 13 Konfirmasi, 14 Processing, 15 Ronde Aktif, 16 Hasil Ronde, 17 Detail Log, 18 Detail Riwayat Koin, 19 Detail Notifikasi, 20 Profil, 21 Keluar, 22 Empty States, 23 Top Up were checked against current src/ui.js and tests/member-koin-ui.test.mjs.
+- PASS: 10, 11, 12, 20, 21, 23. PARTIAL: 13, 14, 15, 16, 17, 22. MISSING: 18 and 19. Evidence records the exact function/route/test lines in evidence/run300-member-14-state-acceptance-20261218.md.
+- Key missing routes: no ledger-detail function/route (Tas Koin rows are not clickable); no notification-detail function/route (inbox only marks read). Processing is only a disabled button label; active round card has no countdown; result is an overlay with reduced fields; disclosure and payout text do not match the active ZIP.
