@@ -3243,3 +3243,10 @@ PR #108 latest head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, CI #1646 SUCCESS
 
 - PR #117 fix merged as main `3999a6df6d46c9ea416d26fcd1eb48c75354ba73`; exact-head CI and post-merge main push CI both SUCCESS; Codex review no findings; PR #116 P1 thread resolved.
 - Owner provisioning/custody remains unresolved: live Owner=0, owner_guard=0; direct Owner and bootstrap secret bindings absent. No Owner or credentials were created.
+
+
+## Run 299 follow-up — Member session/owner scoping and test coverage (2026-12-18T17:30:25+07:00)
+
+- `src/index.js` lines 751–762 selects `biner_session` for Member and invokes `requireUser`; Admin Koin calls `requireKoinAdminUser` (107–115). `src/koin-engine.js` gates Member endpoints to role user and Admin endpoints to admin/owner (519–540).
+- Create-round and account/round/ledger queries use authenticated `user.id`; round detail also constrains both round id and user id. A/B synthetic isolation tests (3 tests) reject foreign user_id query tampering for account/statistics, rounds and ledger; D1 integration tests cover cross-member round lookup and ledger reconciliation. Coverage of profile/notification A/B ownership is not demonstrated by these Koin-specific tests.
+- Evidence: `evidence/run299-member-ui-api-route-map-20261218.md`.
