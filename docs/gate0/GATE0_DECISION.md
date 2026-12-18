@@ -7438,3 +7438,8 @@ Current main contains the nine Member page functions, but all are routed as stat
 ## Run 299 follow-up — D1 recovery baseline (2026-12-18T17:30:25+07:00)
 
 Production `biner-db` has a retrievable D1 Time Travel bookmark, and Cloudflare API spec exposes export/import/restore endpoints. No restore/export/import was executed. Two existing BINER-named staging D1s are empty and unbound; they remain unused. Backup/recovery is PARTIAL until a non-production restore rehearsal and export integrity check are evidenced. Evidence: `evidence/run299-d1-time-travel-and-staging-inventory-20261218.md`.
+
+
+## Run 299 follow-up — Auth isolation QA PASS; production Owner remains NO-GO (2026-12-18T17:30:25+07:00)
+
+The CI-gated Wrangler integration suite verifies synthetic Member A/B isolation for profile and notifications, Koin account/round/ledger ownership, cross-origin rejection, role separation, Owner singleton claim/recovery, rollback on audit failure, second-claim denial, and rogue Owner rejection. Main push CI and PR #117 exact-head CI passed. For a zero-Owner production database, the immediate first-claim secret is `BINER_BOOTSTRAP_KEY`; direct `OWNER_USERNAME`+`OWNER_PASSWORD` credentials are the post-initialization login/recovery mode. Production currently has Owner=0/guard=0 and no bootstrap key binding, so actual Owner readiness remains NO-GO. Evidence: `evidence/run299-owner-bootstrap-isolation-qa-20261218.md`.
