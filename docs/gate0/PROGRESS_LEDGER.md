@@ -5842,3 +5842,9 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Production Worker remains v89 at 100%; D1 remains production UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, 24 tables. No production deployment or migration.
 - Next: `G0-PUBLIC-LEGAL-VISUAL-COMPARE-050` is blocked by invalid/truncated screenshot pair and Cloudflare Browser Rendering HTTP 429 (48,029-second wait); proceed with independent Owner custody and remaining API/auth/restore evidence while capture window cools down.
 - Evidence: `evidence/run299-main-push-ci-success-20261218.md`.
+
+
+## Run 299 follow-up — partial Terms overlap visual review (2026-12-18T17:30:25+07:00)
+
+- Current v89 Terms full-page screenshot visually matches the historical Chrome152 1440×1000 baseline in the shared top 1000px (header, hero, intro, sections 1–2). No numeric pixel-diff is claimed.
+- Full-page lower content and Privacy comparison remain unverified due incompatible capture dimensions/truncated current artifacts and Browser Rendering HTTP 429. Public visual baseline remains PARTIAL.
