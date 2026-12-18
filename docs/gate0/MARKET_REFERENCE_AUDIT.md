@@ -975,3 +975,15 @@ The candidate branch retains the five allowed intervals exactly, restores `koinL
 - PR #124 remains open/unmerged; exact-head CI #1941 had 438 passing tests and deploy skipped. No Twelve Data secret binding or production route is present in Worker v89.
 - Sources: https://twelvedata.com/pricing-business ; https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data ; https://twelvedata.com/terms ; https://support.twelvedata.com/en/articles/5620513-how-to-find-all-available-symbols-at-twelve-data .
 - Evidence: `evidence/run310-live-d1-public-provider-branch-recheck-20261219-0023wib.md`.
+
+
+
+## Run 311 — official external-display licensing recheck (2026-12-19T01:38:10+07:00)
+
+Official Twelve Data pricing/usage pages reviewed on 19 December 2026:
+
+- Basic is internal-only and not licensed for external display.
+- Venture/Enterprise are commercial plans for external display; exchange licensing applies, and data shown outside the US requires additional approval.
+- Venture lists 610 API credits/min at USD 149/month; current account plan, exchange entitlements, and exact BTC/USDT + ETH/USDT symbol support remain BELUM DIKETAHUI.
+
+Sources: https://twelvedata.com/pricing, https://twelvedata.com/pricing-business, https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data. Evidence: `docs/gate0/evidence/run311-owner-zip-authority-20261219.md`.
