@@ -2157,3 +2157,11 @@ A local in-memory SQLite fixture using the migration 0028 settlement trigger rej
 - Direct D1 SELECT metadata: `changed_db=false`, `rows_written=0`; D1 Studio read-only inventory/count queries report `rowsWritten=0`. No DDL/DML/migration/provisioning was executed.
 - Operational Koin reconciliation remains untested because production Koin tables have no operational rows.
 - Evidence: `evidence/run299-live-owner-d1-main-ci-and-preflight-regression-20261218-1730wib.md`.
+
+
+## Run 299 follow-up — deployed Koin trigger definitions (2026-12-18T17:30:25+07:00)
+
+- Production `sqlite_master` SELECT returned active triggers `koin_policy_config_only_winrate` and `koin_round_probability_only`.
+- The deployed policy trigger enforces Global PROBABILITY; the round trigger rejects non-PROBABILITY mode and any batch_id/batch_position, and requires payout snapshot total multiplier 18500–19500.
+- Query metadata: `rowsWritten=0`; no schema/data changes. This matches the 28-migration production state through 0028.
+- Evidence: `evidence/run299-outcome-policy-contract-drift-20261218.md`.
