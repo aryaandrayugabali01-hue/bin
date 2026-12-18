@@ -5864,3 +5864,11 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Production biner-db Time Travel bookmark GET succeeded; export/import/restore API endpoints are present in Cloudflare spec.
 - Two existing BINER-named staging D1s exist but are empty/unbound; not used. No export/import/restore or D1 writes performed.
 - Recovery remains PARTIAL: no non-production restore rehearsal or export integrity check yet. Evidence: `evidence/run299-d1-time-travel-and-staging-inventory-20261218.md`.
+
+
+## Run 299 follow-up — Owner bootstrap QA verified; production key missing (2026-12-18T17:30:25+07:00)
+
+- Reviewed CI-gated Wrangler/temporary-D1 Owner bootstrap test: atomic rollback on audit failure, singleton claim, recovery, second-claim rejection, rogue Owner guard rejection, cross-origin protection, Member A/B profile and notification isolation, plus Koin API role separation. Main push CI and PR #117 exact-head CI passed.
+- Clarified first-claim mode: with Owner=0, `BINER_BOOTSTRAP_KEY` alone is required; paired direct credentials are for post-initialization login/recovery. Production currently lacks the bootstrap key; Owner/guard counts remain 0.
+- Auth isolation QA coverage PASS for tested paths; production Owner readiness remains NO-GO. No secrets/users/sessions changed.
+- Evidence: `evidence/run299-owner-bootstrap-isolation-qa-20261218.md`.
