@@ -1,3 +1,19 @@
+## Run 304 — public baseline revalidation (2026-12-18T14:37:49Z)
+
+Source-level public UI routes verified in current main:
+- `/` and `/index.html` — public landing.
+- `/privacy` and `/privacy-policy` — privacy legal page.
+- `/terms` and `/terms-of-service` — terms legal page.
+- Static references: `/manifest.webmanifest`, `/favicon.svg`, `/brand/biner-favicon.webp`.
+
+The Worker source returns HTTP 200 for legal pages, but live HTTP status is **BELUM DIKETAHUI**. Direct `curl` could not resolve `biner.my.id`; web retrieval also failed. Cloudflare Browser Rendering screenshot API returned HTTP 429 / error 2001 and instructed waiting 33,967 seconds before retry. No current v89 screenshot was captured; retained v65 screenshots are not a same-version baseline.
+
+Current legal copy still mentions wallet, deposit, withdrawal, asset exchange, and simulated trading. Public pages remain frozen by instruction; no copy or route was changed. Record this as a content-risk requiring separate approval.
+
+Full evidence: [Run 304 reconciliation](evidence/run304-current-main-production-reconciliation-20261218.md).
+
+---
+
 ## Run 282 — public route revalidation (partial)
 
 Direct retrieval was attempted for `/`, `/privacy`, `/terms`, `/admin/login`, and `/owner/login`; the web retrieval service returned internal “not accessible” errors for all five. No HTTP status is claimed. Existing screenshot artifacts remain available, but current route-by-route HTTP status and same-viewport pixel comparison remain PARTIAL. No public page was changed. Full attempt details: `evidence/run282-live-package-worker-d1-pr-restore-20261218-0123wib.md`.
