@@ -63,3 +63,4 @@ The GitHub repository snapshot used to initialize the execution workflow was:
 - Base commit tree: 28da23633f02dfec85e13280da9b3ef1253d1c1c
 
 The source snapshot and live Cloudflare/D1 state are separate from the ZIP baseline. See BINER_EXECUTION_STATE.md for what was and was not verified.
+\n\n## Run 290 archive alias and authority reaffirmation — 2026-12-18\n\nThe exact current Library input is `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`, SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`. CRC and all 64 manifest entries passed. The earlier `(1).zip` filename recorded above is a same-content alias with the same pinned SHA. The latest user instruction explicitly reaffirms the 11 December package as the sole active authority; the 15 December repository amendment is superseded for this execution.\n
