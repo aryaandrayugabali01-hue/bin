@@ -2073,3 +2073,13 @@ A local in-memory SQLite fixture using the migration 0028 settlement trigger rej
 - `migrations/0026_koin_round_stake_limits.sql` enforces 100.00–100,000.00 Koin; the active ZIP does not specify those bounds, so the product limit remains BELUM DIKETAHUI.
 - All production SQL was SELECT-only; metadata `rows_written=0`, `changed_db=false`. No production DDL/DML or migration ran.
 - Full evidence and local regression details: [Run 292](evidence/run292-local-d1-contract-and-v88-restore-refresh-20261218-1131wib.md).
+
+
+## Run 294 — live D1 schema, trigger and rollback refresh — 2026-12-18T13:37:46+07:00
+
+- Production `biner-db`: 24 tables, 438272 bytes, 28 applied migrations; latest `0028_winrate_multiplier_contract.sql`. Database creation time `2026-12-08T16:39:40Z`.
+- Aggregate rows: active Admin 1; Owner 0; `owner_guard` 0; legacy `wallets` 18; Koin accounts/ledger/rounds/policy versions/policy batches/policy audit/Admin operations all 0.
+- Live triggers reject Global BATCH_QUOTA and any round BATCH_QUOTA. Current main `src/koin-engine.js` also rejects `distributionMode`, `mode`, and `batchSize`, then hard-codes Global PROBABILITY.
+- Migration 0028 and live triggers enforce win profit 85–95% and total multiplier 1.85x–1.95x. Active ZIP requires payout factor 89–95% in 0.01 steps. Current main source also enforces 100–100,000 Koin stake bounds, while active ZIP's data contract leaves nominal minimum/maximum BELUM DIKETAHUI.
+- v88 settlement shape updates `payout_factor_bp` only and is rejected after migration 0028 with `KOIN_ROUND_SNAPSHOT_IMMUTABLE`; v89 shape writes `win_profit_percent` and `total_multiplier_bp`. This was reproduced only in an in-memory SQLite migration test in PR #115. No Worker rollback was attempted.
+- SQL remained SELECT-only; `rows_written=0`; `changed_db=false`. No production DDL/DML/migration. See [Run 294](evidence/run294-live-owner-d1-rollback-public-20261218-1337wib.md).
