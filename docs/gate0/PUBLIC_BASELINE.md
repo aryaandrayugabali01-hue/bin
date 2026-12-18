@@ -2377,3 +2377,11 @@ Owner desktop capture correction: the first 1440×900 attempt was blank because 
 - Cloudflare Browser Rendering content request was attempted read-only. First request returned HTTP 429 `Rate limit exceeded`; remaining requests were not sent and the connector reported a 41,491-second cooldown. No retry was attempted.
 - Public/auth route smoke is not closed by this run. Existing screenshot and matched-viewport visual comparison requirements remain PARTIAL. No public/auth route or source was modified.
 - Evidence: `evidence/run302-api-route-compatibility-20261218.md`.
+
+## Run 303 — public route smoke recheck (2026-12-18T20:31:39+07:00)
+
+- Direct web open of https://biner.my.id/ and https://biner.my.id/api/health returned inaccessible-URL errors. No HTTP status is asserted.
+- No Browser Rendering request was sent in this run; the prior 429 cooldown evidence remains the last Browser Rendering result.
+- No production Koin GET route was invoked. No public/auth page, route, asset, or source was changed.
+- Public route status and same-viewport screenshot comparison remain PARTIAL / BELUM DIKETAHUI for this run.
+- Evidence: evidence/run303-api-transport-regression-20261218.md.
