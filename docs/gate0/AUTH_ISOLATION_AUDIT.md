@@ -3155,3 +3155,30 @@ PR #108 latest head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, CI #1646 SUCCESS
 - PR #114 mode-aware Owner preflight fix is merged to main (`f4dd425...`) and CI passed, but active Worker remains v89 and does not contain the merged preflight. Production Owner provisioning/custody is still absent.
 - Owner identity, approver, primary/recovery custodians, bootstrap-key/direct-credential custody, reset authority and account-to-person relationship remain BELUM DIKETAHUI. No user records or PII were read; only aggregate counts.
 - No Owner provisioning, credential/reset action, secret mutation, session issuance, or production D1 mutation occurred. See [Run 294](evidence/run294-live-owner-d1-rollback-public-20261218-1337wib.md).
+
+
+## Run 294 — authenticated API and account-isolation source map — 2026-12-18T13:47:02+07:00
+
+### Session and role enforcement
+- `src/index.js` `currentUser()` (lines 94–111) reads the selected HttpOnly session cookie, SHA-256 hashes the token, joins `sessions.user_id` to `users.id`, requires unexpired session and ACTIVE user, and for Owner requires an exact `owner_guard` binding plus exactly one Owner row.
+- `requireUser()` enforces an authenticated session. `requireKoinAdminUser()` checks Admin session then Owner session; `handleKoinRequest()` enforces `admin|owner` for `/api/admin/koin/*` and `user` for `/api/koin/*`.
+- Member Koin handlers use `user.id` from the server-resolved session for every account, round, ledger and policy query. Client `user_id` query/body values do not select Member ownership. Per-user Admin policy target IDs are a separate Admin-only operation and are validated against an ACTIVE, verified Member.
+- POST/PUT/PATCH/DELETE requests reject mismatched Origin and `Sec-Fetch-Site: cross-site`; responses set nosniff, Referrer-Policy, X-Frame-Options, Permissions-Policy and no-store.
+
+### Koin API routes and data ownership
+- Member session: `GET /api/koin/policy`; `GET /api/koin/account` (available/reserved + aggregate round statistics); `POST /api/koin/rounds`; `GET /api/koin/rounds?status=all|active|finished`; `GET /api/koin/rounds/:id`; `GET /api/koin/ledger?limit=1..100`.
+- There is no dedicated `/api/koin/stats` or separate `/api/koin/history` endpoint in the inspected handler; statistics are returned by `/api/koin/account`, and history is the rounds list.
+- Admin/Owner session: `GET /api/admin/koin/overview`; `GET /api/admin/koin/policies`; `POST /api/admin/koin/policies/global`; `POST /api/admin/koin/policies/per-user`; `POST /api/admin/koin/pause`; `POST /api/admin/koin/accounts/:id/provision`; `GET /api/admin/koin/accounts/:id`; `GET /api/admin/koin/audit`; `GET /api/admin/koin/batches`.
+- Profile: `GET /api/auth/me`; `PATCH /api/profile`; `POST /api/profile/password`. Password change invalidates the user's sessions then issues a new member session.
+- Notifications: `GET /api/notifications?unread=&limit=1..100`; `POST /api/notifications` with `notificationId` or `markAllRead`. SQL filters by session `user.id`; MOU notifications are excluded.
+- Auth/control: member register/login/logout; Google start/callback; Admin login/logout; Owner login/logout; Owner bootstrap. Legacy wallet/deposit/withdrawal/exchange/trading APIs return 410 `LEGACY_FEATURE_DISABLED`.
+
+### Idempotency, retries, side effects and test coverage
+- Round create uses `Idempotency-Key` and unique `(user_id,idempotency_key)`; retries return the existing round only for the same authenticated user. Admin policy/provision/pause operations also use request idempotency and audit rows.
+- Koin-specific rate-limit middleware was not found in the inspected handlers; registration and login have dual IP/identifier rate limits. Koin retry behavior is idempotency/replay based.
+- GET `/api/koin/account`, rounds list/detail, ledger and Admin overview call `settleDueRounds` before reading. These GET routes can therefore cause due-round settlement writes; this is source-observed behavior and requires explicit acceptance/recovery testing.
+- Existing tests: `gate0-koin-account-isolation.test.mjs` covers A/B session ownership for account/statistics, round list and ledger and ignores foreign `user_id` query tampering; `koin-engine.test.mjs` covers round-detail owner filter, duplicate round idempotency, concurrent settlement and recovery; `notifications-runtime.test.mjs` verifies foreign notification IDs return 404 and other-user rows remain unchanged; `role-isolation.test.mjs` rejects cross-portal role cookies; `owner-bootstrap-wrangler-d1.integration.test.mjs` uses isolated local Wrangler D1 only.
+- No dedicated profile A/B ownership test was found. No external API consumers were established from the inspected source; deployment/client inventory remains BELUM DIKETAHUI.
+- Production has zero Koin accounts/rounds/ledger and zero Owner rows, so runtime A/B testing against provisioned production QA accounts was not performed. Synthetic source-level tests are not production account evidence.
+
+**Gate 0 API/auth status: PARTIAL.** Session-derived ownership is source-verified and synthetic tests cover the main Koin paths, but profile A/B coverage, external consumers, Koin-specific rate limits, GET-triggered settlement acceptance and real QA account evidence remain open.
