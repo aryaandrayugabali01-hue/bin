@@ -6218,3 +6218,20 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - **Production changes:** none. No public/auth source, main, Worker, deployment, D1 schema/data, balances, ledger, rounds, settlements, users, sessions, or secrets changed.
 - **Gate 0:** NO-GO. Critical blockers include production Koin write surface, deployed Owner guard gap, payout/batch contract mismatch, unapproved stake bounds, missing Owner identity/secrets, incomplete live public HTTP/screenshot evidence, and unverified restore/rollback.
 - **Next exact task:** `G0-RUN313-OWNER-BOOTSTRAP-AND-KOIN-WRITE-SURFACE-QA` — synthetic local D1 tests for first-claim Member session routing, concurrent Owner claim, guard mismatch on existing Owner sessions, and Koin Admin write-surface gating; keep all work local/QA and do not deploy.
+
+
+
+### Run 314 — Owner bootstrap deadlock and Koin Admin write-gate QA (2026-12-19T03:27:32+07:00)
+
+- **Task ID:** `G0-RUN314-OWNER-BOOTSTRAP-AND-KOIN-WRITE-GATE-QA`.
+- Reopened exact Library ZIP `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 matched `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; 65 entries, 64/64 manifest hashes match, CRC PASS.
+- Revalidated main `a50563416a4ae7a969aeba8c26a7555a7058b4a5`, audit branch pre-run `c22e23cdcdf1573f881f2d3884cd18cbe3af13b1`, Worker v89/deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`/100%, domain `biner.my.id`, D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Read-only production D1 schema and counts: 28 migrations through 0028; users 5; Owner/owner_guard 0; Koin accounts/ledger/rounds/policy versions/batches/Admin operations 0; policy-control `is_paused=0`. All SQL SELECT-only, `rows_written=0`, `changed_db=false`.
+- Deployed Worker v89 source inspection confirms `currentUser` has no `owner_guard` predicate; `/api/owner/bootstrap` is routed through `biner_owner_session` before first Owner exists; bootstrap writes are separate; Owner secret binding names are absent. The first-claim path is deadlocked.
+- Deployed Koin Admin exposes Global/Per User policy and provisioning POST routes with enabled UI forms. No POST was sent. No production mutation.
+- Current main source contains guard-bound Owner sessions and atomic bootstrap via `env.DB.batch`; this is not deployed. PR #126 exact-head CI #1984 / run ID `50364024468` passed 412/412, 0 skipped, including real Wrangler isolated-local-D1 bootstrap/recovery and concurrent-claim tests; deploy skipped. PR remains draft with unresolved automated P1/P2 findings and no human security approval.
+- Main branch is not protected. Production deployment workflow is manual `workflow_dispatch` with explicit release, migration, deploy, Gate 0, backup/restore, rollback, and change-reference gates; main CI #1925 validated and deploy skipped.
+- Product mismatch reaffirmed: Winrate `effective_winrate_bp` is separate from payout. Active ZIP requires `r=0.89–0.95`, total 1.89x–1.95x, and both distribution modes. Main/production use 85–95% payout / 1.85x–1.95x total and disable BATCH_QUOTA. Initial Global Winrate and fixed stake bounds remain BELUM DIKETAHUI in ZIP.
+- **Evidence:** `docs/gate0/evidence/run314-owner-bootstrap-koin-write-gate-20261219-0327wib.md` (evidence create commit `745136e63d99b05a72aa6f768c2d628648b9aa91`).
+- **Production changes:** none. Public/auth, main, Worker, traffic, D1 schema/data, balances, ledger, rounds, settlements, users, sessions, and secrets unchanged.
+- **Gate 0:** NO-GO. Next exact task: `G0-RUN315-OWNER-SESSION-DRIFT-AND-KOIN-ADMIN-ROUTE-ISOLATION-QA`.
