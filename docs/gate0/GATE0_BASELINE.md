@@ -2340,3 +2340,13 @@ Library file `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` reopened and ma
 - Current main CI run `50277591559` / run 1779: validate success; production Worker deployment job skipped.
 - D1 was not queried in this run; last verified production binding `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, 28 applied migrations through `0028` remains the prior Run 300 baseline. No D1 operation occurred in this run.
 - No production Worker, D1, public/auth page, secret, account, balance, ledger, round, or settlement was changed. Full evidence: `docs/gate0/evidence/run301-api-external-consumer-compatibility-20261218.md`.
+
+## Run 303 — current identity refresh (2026-12-18T20:31:39+07:00)
+
+- Authoritative package SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; ZIP integrity PASS; manifest 64/64 payload hashes and byte lengths PASS.
+- Current main HEAD: bdc1d9246c6ec7ca72d369b8480264f0d7440636.
+- Production Worker biner v89 / 100% traffic; version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b; deployment f5623454-2c7c-451e-a0c2-fb59e28edff1.
+- Domain biner.my.id; binding DB -> biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
+- Production D1 read-only snapshot: 26 tables; 28 applied migrations through 0028_winrate_multiplier_contract.sql; Owner/owner_guard/Koin accounts/ledger/rounds/policy versions/batches counts are all 0; query metadata rowsWritten=0.
+- Current main CI #1836 validate SUCCESS; deployment SKIPPED. Candidate PR #120 CI #1843 pending on exact head 83b1ebf7fe4ca57c9d47a3f545cb7a3b3e9c1715.
+- Web access to homepage and /api/health unavailable in this run; public HTTP status remains BELUM DIKETAHUI. No production resource or data changed.
