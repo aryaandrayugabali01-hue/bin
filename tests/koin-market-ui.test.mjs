@@ -22,7 +22,7 @@ test('Koin Market Reference exposes only the four canonical BINER v1.1 symbols',
 });
 
 test('Koin Market Reference supports exactly the five approved chart intervals',()=>{
-  const supported=between(market,'const KOIN_MARKET_INTERVALS','const koinMarketCache');
+  const supported=between(market,'const KOIN_MARKET_INTERVALS','const KOIN_MARKET_CACHE_TTL_MS');
   for(const interval of ['1min','5min','15min','30min','1h']) assert.ok(supported.includes(interval));
   assert.ok(market.includes("rawInterval = '30min'"));
   assert.ok(market.includes("url.searchParams.set('interval', interval)"));
@@ -30,7 +30,7 @@ test('Koin Market Reference supports exactly the five approved chart intervals',
 
 test('Koin Market Reference uses a server secret and never places the API key in a query or response',()=>{
   const provider=between(market,'export async function getLiveKoinMarketData','\n}');
-  assert.ok(provider.includes('env && env.TWELVE_DATA_API_KEY'));
+  assert.ok(provider.includes('env.TWELVE_DATA_API_KEY'));
   assert.ok(provider.includes("Authorization: 'apikey ' + apiKey"));
   assert.ok(provider.includes("url.searchParams.set('symbol', symbol)"));
   assert.ok(provider.includes("url.searchParams.set('outputsize', '60')"));
@@ -108,7 +108,7 @@ test('Selected Market Reference requests respect provider Retry-After to prevent
 });
 
 test('All Symbols quote refresh respects provider Retry-After as well as the normal client cache', () => {
-  assert.ok(ui.includes("Date.now()<Number(state.koinMarketQuotesRetryAt||0)"));
+  assert.ok(ui.includes("now<Number(state.koinMarketQuotesRetryAt||0)"));
   assert.ok(ui.includes("state.koinMarketQuotesRetryAt=retrySeconds>0?Date.now()+Math.min(86400,retrySeconds)*1000:0"));
   assert.ok(ui.includes("Date.now()+30000"));
 });
