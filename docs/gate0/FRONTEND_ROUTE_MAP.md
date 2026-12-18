@@ -1165,3 +1165,10 @@ Loading/error/empty: partial request failures are collected and reflected in koi
 - Arena chart/feed and market timeframe selector are absent; Home/arena display placeholders. Current arena durations are round durations, not Market Reference timeframes.
 - Preview/confirm is one sheet and one idempotent POST; this part is structurally aligned. Effective winrate/source disclosure is incomplete. UI stake maximum is 100,000 instead of 50,000; total multiplier text is 1.85x–1.95x instead of final profit factor 0.89–0.95. Admin Winrate is one tab containing Global/Per User/history panels, not three distinct screens.
 - Tests: Member UI 28; A/B isolation 3; D1 integration 2; Koin engine 19. Existing tests assert superseded nav, max stake, payout range and PROBABILITY-only behavior. Evidence: `evidence/run299-member-ui-api-route-map-20261218.md`.
+
+
+## Run 299 follow-up — Admin Winrate screen/control map (2026-12-18T17:30:25+07:00)
+
+- `adminView` has one `winrate` tab with Global slider, Per User slider and policy history tables (src/ui.js lines 4650–4687), not three distinct Admin Winrate screens.
+- The panel uses hidden fixed reason strings, no editable reason, no effectiveAt/expiresAt fields, no batch mode/size selector and no Global Koin pause control. Backend supports pause/scheduling but the UI does not expose these controls.
+- Evidence: `evidence/run299-admin-winrate-controls-audit-20261218.md`.
