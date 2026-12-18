@@ -301,10 +301,18 @@
     }
   ],
   "screenshot": {
-    "path": "docs/gate0/evidence/public/run297-home-v89-390x844-20261218-1537wib.jpeg.base64",
+    "path": "docs/gate0/evidence/public/run297-home-v89-390x844-20261218-1540wib.jpeg.base64",
     "encoding": "base64",
     "sha256": "bcec3209a6b2c113fa3cc7a167eb638944b453ef90210081413031f9d826cd03",
-    "bytes": 31532
+    "bytes": 31532,
+    "captureTimestamp": "2026-12-18T08:40:21.473Z",
+    "viewport": {
+      "width": 390,
+      "height": 844,
+      "deviceScaleFactor": 1,
+      "isMobile": false,
+      "hasTouch": false
+    }
   },
   "method": "Cloudflare Browser Rendering /script using Playwright; GET navigation only; no credentials; fixed 390x844 CSS px, DPR 1."
 }
