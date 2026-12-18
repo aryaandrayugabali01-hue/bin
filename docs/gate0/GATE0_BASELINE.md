@@ -2313,3 +2313,13 @@ Library file `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` reopened and ma
 - Cloudflare Worker v89 version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` metadata: created `2026-12-15T04:30:15.055542Z`, source `wrangler`, annotation `workers/triggered_by=version_upload`. Active deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1` created `2026-12-15T04:30:16.168586Z`, 100% traffic. Version metadata has no Git commit SHA/build run ID/source hash; exact deployed source commit remains BELUM DIKETAHUI.
 - GitHub run `49463356231` at 04:28:52Z had only validate, no deploy job. Current deploy workflow was changed later in PR #101 at 05:51:19Z. Worker v89 was uploaded through Wrangler outside the observed GitHub deploy workflow.
 - Evidence: `evidence/run299-worker-v89-provenance-20261218.md`.
+
+
+## Run 300 — live baseline refresh (2026-12-18T17:58:31+07:00)
+
+- Main HEAD: 3999a6df6d46c9ea416d26fcd1eb48c75354ba73; audit branch pre-run HEAD: ecefbabda26513792681a8090839259415ab3ee5.
+- Worker biner v89 / version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b / deployment f5623454-2c7c-451e-a0c2-fb59e28edff1 / 100% traffic. No new deployment.
+- D1 DB -> biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; production remains at 28 applied migrations through 0028. Current main has 0029/0030, applied only in local CI.
+- Cloudflare metadata num_tables=0 conflicts with SELECT sqlite_master inventory of 25 non-system tables (24 application plus _cf_KV); see Run 300 evidence.
+- Exact Worker source commit remains BELUM DIKETAHUI; v89 metadata has no commit annotation and content/v2 exceeds the connected tool's 32 MiB response limit.
+- Authority package SHA/CRC/manifest checks PASS. Gate 0 remains NO-GO. Evidence: evidence/run300-live-d1-worker-source-recheck-20261218-1758wib.md.
