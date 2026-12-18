@@ -7428,3 +7428,8 @@ Main commit `3999a6df6d46c9ea416d26fcd1eb48c75354ba73` push run `50277591559` co
 ## Run 299 follow-up — partial Terms visual acceptance (2026-12-18T17:30:25+07:00)
 
 The Terms desktop screenshot passes a manual overlap-only visual review for the shared top 1000px against the historical Chrome152 1440×1000 capture. Lower-page and Privacy full-page comparison remain unverified; overall Public Baseline remains PARTIAL and Gate 0 remains NO-GO.
+
+
+## Run 299 follow-up — Member frontend/API acceptance remains partial (2026-12-18T17:30:25+07:00)
+
+Current main contains the nine Member page functions, but all are routed as state keys inside one authenticated SPA at `/`; exact 14-state acceptance is partial. State 18 Koin ledger detail and State 19 notification detail are not distinct views; a Top Up detail route exists although the final contract only permits a disabled placeholder. Bottom navigation order and secondary-page highlight behavior conflict with the active ZIP. UI max stake 100,000 and multiplier 1.85x–1.95x conflict with 50,000 max and 0.89–0.95 profit factor. Market chart/timeframes are placeholders. Admin Winrate is one tab with panels, not three screens. Existing tests assert the superseded behavior. API session ownership is partly evidenced by source and A/B tests; broader profile/notification isolation remains unverified. **Frontend/API remains NO-GO.** Evidence: `evidence/run299-member-ui-api-route-map-20261218.md`.
