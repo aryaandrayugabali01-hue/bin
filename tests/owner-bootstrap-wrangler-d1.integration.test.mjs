@@ -696,7 +696,11 @@ test('Owner control login requires an already claimed singleton and never provis
         assert.ok(state.guard_owner_id, scenario.name + ': singleton guard must identify the Owner');
         assert.equal(Number(state.session_count), 1, scenario.name + ': one Owner session must be issued');
       } else {
-        assert.equal(state.guard_owner_id, null, scenario.name + ': rejected login must not create a guard');
+        if (scenario.guardCount === 0) {
+          assert.equal(state.guard_owner_id, null, scenario.name + ': rejected login must not create a guard');
+        } else {
+          assert.equal(state.guard_owner_id, inactiveOwnerId, scenario.name + ': existing guard must remain unchanged');
+        }
         assert.equal(Number(state.session_count), 0, scenario.name + ': rejected login must not issue a session');
       }
     } finally {

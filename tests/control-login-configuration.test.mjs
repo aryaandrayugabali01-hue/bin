@@ -64,13 +64,13 @@ async function invokeControlLogin({ role = 'admin', env = {}, body, managed = nu
 
 test('missing Admin credentials return a configuration error without consuming login attempts', async () => {
   const { result, rateLimitWrites } = await invokeControlLogin({
-    env: { ADMIN_USERNAME: 'bineradmin' },
+    env: {},
     body: { username: 'bineradmin', password: 'anything' }
   });
   assert.equal(result.kind, 'fail');
   assert.equal(result.status, 503);
   assert.equal(result.code, 'CONTROL_LOGIN_NOT_CONFIGURED');
-  assert.match(result.message, /ADMIN_PASSWORD/);
+  assert.match(result.message, /Admin/);
   assert.equal(rateLimitWrites.length, 0);
 });
 

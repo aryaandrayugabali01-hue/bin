@@ -227,10 +227,18 @@ class FakeD1 {
   }
 }
 
+function seedOwner(db, id = 'owner-runtime-1') {
+  db.users.push({
+    id,email:'owner-runtime@internal.biner.invalid',display_name:'runtime-owner',
+    role:'owner',status:'ACTIVE',phone:null,password_hash:'control-secret-only',
+    created_at:new Date().toISOString()
+  });
+  db.ownerGuard.push({singleton_id:1,owner_user_id:id});
+}
 function request(path, body, headers = {}) {
   return new Request('https://biner.web.id' + path, {
     method: body === undefined ? 'GET' : 'POST',
-    headers: { 'Content-Type':'application/json', 'CF-Connecting-IP':'203.0.113.10', ...headers },
+    headers: { 'Content-Type':'application/json', 'CF-Connecting-IP':'203.0.113.10', Origin:'https://biner.web.id', ...headers },
     body: body === undefined ? undefined : JSON.stringify(body)
   });
 }
@@ -296,6 +304,7 @@ test('registration no longer requires invitation codes and ignores legacy invite
  
 test('Admin and Owner credentials establish separate role-validated sessions', async () => {
   const DB = new FakeD1();
+  seedOwner(DB);
   const env = {
     DB,
     ADMIN_USERNAME:'runtime-admin',
@@ -332,6 +341,7 @@ test('Admin and Owner credentials establish separate role-validated sessions', a
 
 test('Admin invitation API is locked to the two-code whitelist and cannot issue extra codes', async () => {
   const DB = new FakeD1();
+  seedOwner(DB);
   const env = {
     DB,
     ADMIN_USERNAME:'runtime-admin',
@@ -421,6 +431,7 @@ test('successful Member login preserves the shared IP rate limit', async () => {
 
 test('successful Owner control login preserves the shared IP rate limit', async () => {
   const DB = new FakeD1();
+  seedOwner(DB);
   const env = {
     DB,
     OWNER_USERNAME:'runtime-owner',

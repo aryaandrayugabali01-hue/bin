@@ -408,7 +408,7 @@ async function ensureControlUser(env, role, username) {
   const fingerprint = await digest(role + ':' + username.toLowerCase());
   const suffix = fingerprint.replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24);
   const email = role + '-' + suffix + '@internal.biner.invalid';
-  if (role === 'owner') return ensureOwnerControlUser(env, username, email);
+  if (role === 'owner') return ensureOwnerControlUser(env);
   let account = await env.DB.prepare('SELECT id,email,display_name,role,status FROM users WHERE email=? LIMIT 1').bind(email).first();
   if (!account) {
     const id = uuid();
@@ -430,8 +430,11 @@ async function controlLogin(request, env, role) {
         { username: env.ADMIN_USERNAME2, password: env.ADMIN_PASSWORD2 }
       ];
   const credentials = configured.filter(item => item.username && item.password);
-  if (role === 'owner' && !credentials.length) {
-    return fail('Akun Owner belum dikonfigurasi di Cloudflare Secrets.', 503, 'CONTROL_LOGIN_NOT_CONFIGURED');
+  if (!credentials.length) {
+    const message = role === 'owner'
+      ? 'Akun Owner belum dikonfigurasi di Cloudflare Secrets.'
+      : 'Kredensial Admin belum dikonfigurasi di Cloudflare Secrets.';
+    return fail(message, 503, 'CONTROL_LOGIN_NOT_CONFIGURED');
   }
   const body = await readJson(request);
   const username = String(body.username || '').trim();
