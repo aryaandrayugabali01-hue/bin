@@ -5848,3 +5848,12 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 
 - Current v89 Terms full-page screenshot visually matches the historical Chrome152 1440×1000 baseline in the shared top 1000px (header, hero, intro, sections 1–2). No numeric pixel-diff is claimed.
 - Full-page lower content and Privacy comparison remain unverified due incompatible capture dimensions/truncated current artifacts and Browser Rendering HTTP 429. Public visual baseline remains PARTIAL.
+
+
+## Run 299 follow-up — frontend/API current-main audit (2026-12-18T17:30:25+07:00)
+
+- Mapped all nine current Member page functions and their page keys in `src/ui.js`; Member is one authenticated SPA at `/`, not nine separate URLs. Shared data loader/polling and CSS are co-located in `src/ui.js`.
+- Confirmed 14-state gaps: no clickable Koin ledger detail (State 18) and no notification detail view (State 19); extra Top Up detail route exists. Bottom nav order and secondary tab highlights conflict with final ZIP.
+- Confirmed UI max stake 100,000 (final 50,000), payout text 1.85x–1.95x (final profit factor 0.89–0.95), disclosure incomplete, and Market Reference feed/timeframes are placeholders. Admin Winrate is one tab with panels, not three distinct screens.
+- API session scoping and A/B tests are partly present; profile/notification A/B ownership remains unverified. Existing tests also enforce old product contract. No code changed; frontend/API Gate 0 remains NO-GO.
+- Evidence: `evidence/run299-member-ui-api-route-map-20261218.md`.
