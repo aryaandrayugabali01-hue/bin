@@ -7423,3 +7423,8 @@ Public legal desktop visual comparison remains PARTIAL. Historical Privacy is fu
 ## Run 299 final CI verification (2026-12-18T17:30:25+07:00)
 
 Main commit `3999a6df6d46c9ea416d26fcd1eb48c75354ba73` push run `50277591559` completed SUCCESS: local D1 migration chain through 0030, `npm run check`, and `npm test` passed; production deploy job SKIPPED. PR #117 exact-head CI passed, Codex review had no findings, and PR #116 P1 thread is resolved. This closes the Owner preflight metadata code defect only; overall Gate 0 remains NO-GO. Evidence: `evidence/run299-main-push-ci-success-20261218.md`.
+
+
+## Run 299 follow-up — partial Terms visual acceptance (2026-12-18T17:30:25+07:00)
+
+The Terms desktop screenshot passes a manual overlap-only visual review for the shared top 1000px against the historical Chrome152 1440×1000 capture. Lower-page and Privacy full-page comparison remain unverified; overall Public Baseline remains PARTIAL and Gate 0 remains NO-GO.
