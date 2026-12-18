@@ -2196,3 +2196,13 @@ Library file `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` reopened and ma
 - Active Worker source map was retrieved from Cloudflare and all 9 embedded source modules exactly matched GitHub commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` (2026-12-15T04:28:49Z). This closes v89 source-commit mapping.
 - v88 source mapping remains BELUM DIKETAHUI; historical version metadata has no commit annotation and no historical source body was exposed by the documented current-content endpoint.
 - Current main HEAD `5702e7ca2e8552db7540ec57668956df495e8967`; audit branch head before Run 289 `dc72518d0ff37a4863e11a0338dca1bd5a6eba74`.
+
+
+## Run 291 — live identity and D1 refresh — 2026-12-18T10:34:11+07:00
+
+- Authoritative ZIP exact SHA verified; ZIP integrity PASS; manifest 64/64 hashes and byte lengths PASS; revision 7, dated 2026-12-11.
+- Current main SHA `5702e7ca2e8552db7540ec57668956df495e8967`; audit branch pre-run SHA `94d38e4213fda67f474c69b655b975a51041b454`.
+- Worker `biner` v89 remains 100% traffic; version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`.
+- D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, production storage; 24 tables; applied migration watermark 0028. Owner=0, owner_guard=0, legacy wallets=18, Koin operational rows=0.
+- Active Worker secret names contain Admin/Google only; Owner secret names absent. Values were not accessed.
+- D1 queries were SELECT-only: `rows_written=0`, `changed_db=false`. No production resource changed. See [Run 291 evidence](evidence/run291-authority-pr114-worker-d1-conformance-20261218-1034wib.md).
