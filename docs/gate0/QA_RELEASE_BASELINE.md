@@ -4282,3 +4282,13 @@ The candidate branch retains the five allowed intervals exactly, restores `koinL
 - Production D1 export/download/import/isolated restore verification remains incomplete. Production Worker rollback rehearsal remains incomplete. Current-main CI does not authorize deployment.
 - Browser Rendering screenshot request returned 429 with retry-after 30,731 seconds; public visual baseline remains incomplete.
 - No production Worker deployment, D1 mutation/migration, secrets, users, sessions or Koin data changed.
+
+
+
+## Run 311 — exact-head CI and release-control recheck (2026-12-19T01:38:10+07:00)
+
+- Current main `a50563416a4ae7a969aeba8c26a7555a7058b4a5`, Actions run `50320485056`: validate SUCCESS; production Worker deployment job SKIPPED.
+- PR #126 current exact head `ec84cb4298041172266f5a7a3965c30c110c8af1`, Actions run `50362463950`: source packing, dependency installation, and full migration history on isolated local D1 PASS; source/regression test step IN_PROGRESS. No exact-head PASS claimed.
+- PR #126 remains draft/open, mergeable, 40 ahead / 0 behind main. No independent security review exists. PR #102 remains open and non-mergeable.
+- Cloudflare D1 Time Travel restore is an in-place destructive overwrite; no production restore was run. Cloudflare Worker rollback creates a deployment routing 100% traffic to the selected version and does not roll back D1. No rollback rehearsal was run. Official docs: https://developers.cloudflare.com/d1/reference/time-travel/ and https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/.
+- No production deployment, remote migration, secret change, D1 mutation, Owner provisioning, balance/ledger/round/settlement mutation, or public/auth change occurred. Evidence: `docs/gate0/evidence/run311-owner-zip-authority-20261219.md`.
