@@ -908,3 +908,12 @@ This is an additional blocker: Koin Arena itself does not call this endpoint and
 - src/market-data.js uses 5s ticker cache, 60s stale fallback, 5s ticker timeout and 7s candle timeout. Ticker fallback: Kraken→Binance data-api→Binance API→CoinGecko; chart fallback: Binance→Kraken. Stale fallback can carry isLive=true and stale=true.
 - Required XAU/USD, EUR/USD and 30m are absent; PAXG/GOLD is not an exact XAU/USD mapping. Tests cover provider fallback but not Member Arena chart integration, required symbols/timeframes or stale badge semantics. Market visual integration NO-GO; outcome independence PASS.
 - Evidence: evidence/run300-market-reference-freshness-integration-20261218.md.
+
+
+## Run 301 — deployed v89 market symbol contract parity (2026-12-18T18:42:47.187+07:00)
+
+- Deployed v89 `src/koin-engine.js` is source-map matched to commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` and accepts legacy symbols `XAUUSD.vxc`, `BTCUSD.vxc`, `CADJPY.vxc`, `EURUSD.vxc`, `EURCAD.vxc`, `XAGUSD.vxc`.
+- Current main changed the Koin symbol allowlist to `BTC/USDT`, `ETH/USDT`, `XAU/USD`, `EUR/USD`, matching the active ZIP's reference symbols. This change is not in deployed v89.
+- `src/market-data.js` is unchanged between v89 and current main; it still maps PAXG/BTC/ETH/BNB/SOL/XRP/GOLD for live chart/ticker helpers and does not provide exact XAU/USD, EUR/USD, or 30m Member chart integration. `GET /api/market` remains a generic snapshot route.
+- Production telemetry observed 60 successful GETs to `/api/market` and no `/api/koin/*` requests in the last 24 hours. The observed market feed is therefore not proof of the required Member Arena contract.
+- Market Reference remains **NO-GO**. Evidence: `docs/gate0/evidence/run301-api-external-consumer-compatibility-20261218.md`.
