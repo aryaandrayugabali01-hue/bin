@@ -3227,7 +3227,7 @@ PR #108 latest head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, CI #1646 SUCCESS
 - Cloudflare Worker secret binding metadata (names/types only) again lists Admin and Google bindings; `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` remain absent. Secret values were never requested or read.
 - Production D1 read-only SELECT reconfirmed Owner=0, `owner_guard`=0, active Admin=1, active user-role Members=3. No PII selected; `rows_written=0`.
 - PR #116 is merged, but its D1 preflight currently rejects the documented Cloudflare D1 Query API example where `changed_db=true` and `rows_written=0`. This is a preflight compatibility defect, not evidence of a production write.
-- PR #117 corrects the condition to require `rows_written===0` and adds synthetic regression cases. Exact-head CI run `50276955947` is IN_PROGRESS; Owner custody remains NO-GO.
+- PR #117 corrects the condition to require `rows_written===0` and adds synthetic regression cases. Exact-head CI run `50276955947` passed and the PR merged; the PR #116 P1 thread is resolved. Owner custody remains NO-GO.
 - No Owner was provisioned, no credential was issued, and no secret binding or user row was changed.
 - Evidence: `evidence/run299-live-owner-d1-main-ci-and-preflight-regression-20261218-1730wib.md`.
 
