@@ -93,3 +93,8 @@ test('State 11 symbol picker renders server-validated live prices and 60-candle 
   assert.ok(ui.includes("loadMemberKoinMarketQuotes();"));
   assert.ok(ui.includes("if(b.hasAttribute('data-koin-market-quotes-refresh'))"));
 });
+
+test('Member shared-market quote cards respect the five-minute client cache cooldown', () => {
+  assert.ok(ui.includes("now-Number(state.koinMarketQuotesLoadedAt)<300000"));
+  assert.ok(ui.includes("state.koinMarketQuotesLoadedAt=Date.now()"));
+});
