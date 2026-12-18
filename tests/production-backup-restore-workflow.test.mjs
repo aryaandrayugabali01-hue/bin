@@ -51,7 +51,7 @@ test('restored snapshot verifier requires migrations through 0032, canonical sym
 
 const verifierPath = fileURLToPath(new URL('../scripts/verify-restored-production-d1.mjs', import.meta.url));
 
-function buildRestoreSnapshotSql(policyInsert = 'seed') {
+function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin') {
   const migrations = Array.from({ length: 32 }, (_, index) => {
     const id = index + 1;
     const names = {
@@ -70,14 +70,14 @@ function buildRestoreSnapshotSql(policyInsert = 'seed') {
         effective_at,expires_at,reason,actor_user_id,actor_role,request_id,created_at
       ) VALUES(
         'global-winrate-default-50-20261218','GLOBAL',NULL,1,5000,'PROBABILITY',NULL,1,
-        '2026-12-18T00:00:00.000Z',NULL,'Initial Global 50 percent','qa-admin','admin',
+        '2026-12-18T00:00:00.000Z',NULL,'Initial Global 50 percent','qa-admin','${actorRole}',
         'system-default-global-winrate-50-20261218','2026-12-18T00:00:00.000Z'
       );
       INSERT INTO koin_policy_audit(
         id,event_type,actor_user_id,actor_role,scope,target_user_id,version_before,version_after,
         before_json,after_json,reason,effective_at,request_id,created_at
       ) VALUES(
-        'audit-global-winrate-default-50-20261218','POLICY_ENABLED','qa-admin','admin','GLOBAL',NULL,NULL,1,
+        'audit-global-winrate-default-50-20261218','POLICY_ENABLED','qa-admin','${actorRole}','GLOBAL',NULL,NULL,1,
         '{}','{"targetWinrate":50}','Initial Global 50 percent','2026-12-18T00:00:00.000Z',
         'system-default-global-winrate-50-20261218','2026-12-18T00:00:00.000Z'
       );
@@ -108,17 +108,17 @@ function buildRestoreSnapshotSql(policyInsert = 'seed') {
       SELECT CASE WHEN NEW.stake_cents < 10000 OR NEW.stake_cents > 5000000
         THEN RAISE(ABORT,'KOIN_STAKE_OUT_OF_RANGE') END;
     END;`,
-    "INSERT INTO users(id,role,status) VALUES('qa-admin','admin','ACTIVE');",
+    "INSERT INTO users(id,role,status) VALUES('qa-admin','" + actorRole + "','ACTIVE');",
     "INSERT INTO users(id,role,status) VALUES('qa-member','user','ACTIVE');",
     migrations,
     seed
   ].filter(Boolean).join('\n');
 }
 
-function runRestoreVerifier(policyInsert = 'seed') {
+function runRestoreVerifier(policyInsert = 'seed', actorRole = 'admin') {
   const directory = mkdtempSync(join(tmpdir(), 'biner-restore-verifier-'));
   const snapshotPath = join(directory, 'snapshot.sql');
-  writeFileSync(snapshotPath, buildRestoreSnapshotSql(policyInsert));
+  writeFileSync(snapshotPath, buildRestoreSnapshotSql(policyInsert, actorRole));
   try {
     return spawnSync(process.execPath, [verifierPath], {
       encoding: 'utf8',
@@ -154,10 +154,18 @@ test('restore verifier preserves an explicitly configured Global policy at a non
   assert.match(result.stdout, /GLOBAL_WINRATE_SEED_50: EXISTING_POLICY_PRESERVED/);
 });
 
+test('restore verifier seeds and accepts the audited Global policy when only an active Owner exists', () => {
+  const result = runRestoreVerifier('seed','owner');
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+  assert.match(result.stdout, /GLOBAL_POLICY_STATE: CONFIGURED/);
+  assert.match(result.stdout, /GLOBAL_WINRATE_SEED_50: PASS/);
+  assert.match(result.stdout, /ACTIVE_PRIVILEGED_ACTOR_COUNT: 1/);
+});
+
 test('restore verifier rejects a missing Global policy when an active privileged actor exists', () => {
   const result = runRestoreVerifier('');
   assert.notEqual(result.status, 0);
-  assert.match(result.stderr, /active Admin with no prior Global policy must receive the approved 50% seed/);
+active Admin/Owner with no prior Global policy must receive the approved 50% seed
 });
 
 test('restore verifier rejects the 50 percent seed without its immutable audit event', () => {
