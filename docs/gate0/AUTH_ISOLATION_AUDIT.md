@@ -3146,3 +3146,12 @@ PR #108 latest head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, CI #1646 SUCCESS
 - Owner identity, approver, primary/recovery custodian, bootstrap-key custody, direct credential custody, and reset authority remain **BELUM DIKETAHUI**. This is an environment/custody blocker, not a remaining defect in the merged preflight.
 - No Owner provisioning, session issuance, secret change, or production D1 mutation occurred. Gate 0 remains NO-GO.
 
+
+
+## Run 294 — live Owner secret and account custody recheck — 2026-12-18T13:37:46+07:00
+
+- Live Worker secret names only: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. No `OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY` names. No secret values were read.
+- Read-only production D1 aggregate counts: active Admin = 1; active Owner = 0; `owner_guard` = 0.
+- PR #114 mode-aware Owner preflight fix is merged to main (`f4dd425...`) and CI passed, but active Worker remains v89 and does not contain the merged preflight. Production Owner provisioning/custody is still absent.
+- Owner identity, approver, primary/recovery custodians, bootstrap-key/direct-credential custody, reset authority and account-to-person relationship remain BELUM DIKETAHUI. No user records or PII were read; only aggregate counts.
+- No Owner provisioning, credential/reset action, secret mutation, session issuance, or production D1 mutation occurred. See [Run 294](evidence/run294-live-owner-d1-rollback-public-20261218-1337wib.md).
