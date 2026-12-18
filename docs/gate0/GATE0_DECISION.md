@@ -7112,3 +7112,8 @@ The current Time Travel bookmark is available, but timestamp-specific bookmark q
 **GATE0_DECISION: NO-GO.** No functional phase, production migration, provisioning, balance/ledger/round/settlement mutation or Worker deployment is authorized. Production D1 reads in this run were SELECT-only (`rows_written=0`, `changed_db=false`). No public/auth pages, Worker, D1, balances, ledger, rounds, settlements, users, sessions or secrets were changed.
 
 Detailed evidence: [Run 288](evidence/run288-pr113-ci-v88-deployment-live-d1-20261218-0728wib.md). Next task: `G0-RUN289-VERIFY-OWNER-SECRET-PREFLIGHT-AND-RESTORE-WORKFLOW-REQUIREMENTS-AND-RECAPTURE-PUBLIC-DESKTOP-BASELINE`.
+
+
+## Run 288 public visual evidence update — 2026-12-18T07:32:00+07:00
+
+Two more desktop captures are now persisted: /privacy and /terms at 1440×900, DPR 1, full-page PNG. Root desktop evidence already exists. Admin/Owner desktop captures and numeric pixel-diff remain incomplete, so public baseline stays PARTIAL and Gate 0 remains NO-GO. Direct web opens in this run produced tool-level inaccessible responses, not origin HTTP failures. See PUBLIC_BASELINE.md and progress/RUN288.md.

@@ -2257,3 +2257,15 @@ All ten primary/alias routes now return HTTP 200 from Cloudflare Browser Renderi
 | `/owner` | 200 | same as `/owner/login` |
 
 The HTML SHA-256 values above are response-content hashes, not screenshot hashes. Existing same-viewport screenshots are preserved in `evidence/public/` (Run 285 v89 captures) and `evidence/screenshots/` (Run 282 captures); Run 282 screenshot SHA-256 values remain listed above. Root desktop screenshot 1440×900 remains available. No new screenshots were taken in this run. Full same-viewport numeric pixel-diff and complete desktop captures for every route remain incomplete, so the public baseline remains PARTIAL for visual acceptance.
+
+
+## Run 288 desktop screenshot captures — 2026-12-18T07:32:00+07:00
+
+Cloudflare Browser Rendering captured two additional public routes on the unchanged Worker v89 deployment at 1440×900 CSS px, DPR 1, desktop, full-page PNG:
+
+| Route | Artifact | SHA-256 | Bytes |
+|---|---|---|---:|
+| /privacy | evidence/public/2026-12-18-privacy-v89-1440x900.png | 152e8e5354579fb789e07e5b76040efdf4ff584401164a91f523ad94613ed428 | 1,298,579 |
+| /terms | evidence/public/2026-12-18-terms-v89-1440x900.png | c590eb7243c8def62e4285649dbf9b70724e0adb09aa1c505b04c06d41c83a0c | 1,378,693 |
+
+Both screenshots were captured via the existing Cloudflare Browser Rendering API and stored as binary PNG blobs on the audit branch. Root desktop 1440×900 evidence already exists from Run 281/282. Admin and Owner desktop captures remain incomplete. No pixel-diff/SSIM was run in this pass; public visual baseline remains PARTIAL. Direct web opens during this run returned tool-level URL-inaccessible errors and are not treated as HTTP failures.
