@@ -8,6 +8,7 @@ DROP TRIGGER IF EXISTS koin_policy_distribution_probability_only;
 DROP TRIGGER IF EXISTS koin_policy_batches_retired_insert;
 DROP TRIGGER IF EXISTS koin_policy_batches_retired_update;
 DROP TRIGGER IF EXISTS koin_round_probability_only;
+DROP TRIGGER IF EXISTS koin_round_validate_stake_bounds;
 DROP TRIGGER IF EXISTS koin_round_validate_settlement;
 
 CREATE TRIGGER koin_policy_distribution_contract
