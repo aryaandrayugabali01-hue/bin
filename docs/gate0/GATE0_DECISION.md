@@ -1,8 +1,35 @@
-# Current superseding Gate 0 decision — Run 303 (2026-12-18)
+# Current superseding Gate 0 decision — Run 304 (2026-12-18)
 
 **GATE0_DECISION: NO-GO**
 
-Authority: base package `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`, SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`, with later explicit BOS-approved amendments recorded in the repository's dated product contract. These amendments supersede conflicting older package values for outcome distribution, multiplier, initial Global Winrate and stake cap.
+Authority: ONLY the active package `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`, SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`, with root README as highest authority. Repository addenda, PR descriptions, earlier summaries, and memory do not override this ZIP. The previous Run 303 statement that later repository amendments supersede the ZIP is retracted.
+
+## Run 304 — current decision matrix (supersedes historical Run 303 rows)
+
+| Gate area | Current evidence | Status |
+|---|---|---|
+| 1. Baseline identity | Main `ab4c068338c2aa26f6c3dc43237b832b1d53afc3`; Worker v89/100%; D1 UUID and 28 applied migrations verified. Worker source-to-main provenance remains unknown. | PARTIAL |
+| 2. Public baseline | Routes mapped; live HTTP status and same-version screenshot unavailable due DNS failure and Browser Rendering 429. | NO-GO |
+| 3. Frontend | Nine Member views mapped; 14 states/3 Admin screens and responsive visual acceptance incomplete; dormant Top Up detail route and incorrect Arena values remain. | PARTIAL |
+| 4. API | Member ownership uses session user; Admin Per User target is validated. Current policy writer rejects batch fields. Full external consumer/rate-limit/recovery inventory remains incomplete. | PARTIAL |
+| 5. DB/ledger | Production D1 has 28 migrations, zero Koin operational rows, and incompatible probability/payout/stake triggers. | NO-GO |
+| 6. Outcome/Admin | Main PR #123 retires BATCH_QUOTA; current payout is 85–95%, not ZIP 89–95%; 50% seed and 50k cap are not specified by ZIP. | NO-GO |
+| 7. Market Reference | PR #124 is non-production, exact-head CI queued; Worker secret, plan rights, source freshness threshold, and 429 behavior unresolved. | NO-GO |
+| 8. Auth/isolation | Production Owner=0 and owner_guard=0; Owner secret names absent; PR #102 open, stale, and unreviewed; production A/B Koin data absent. | NO-GO |
+| 9. QA/release | Main CI passed; deploy skipped. PR #124 CI queued. Rollback/restore and public baseline are not fully proven. | PARTIAL |
+| 10. Overall | Multiple critical product, security, data, market, and public-baseline blockers remain. | **NO-GO** |
+
+### Critical blockers
+1. Restore conformance with active ZIP's BATCH_QUOTA and payout factor 0.89–0.95 after Gate 0 is satisfied; do not deploy current main's incompatible 0033 contract.
+2. Treat initial Global numeric value and nominal stake min/max as BELUM DIKETAHUI; migrations 0031/0032 contain unsupported assumptions.
+3. Close Owner bootstrap singleton/security gap with QA D1 and exact-head CI; production Owner remains unprovisioned.
+4. Complete market freshness/rate-limit/provider access evidence and exact-head CI for PR #124.
+5. Complete public HTTP and same-version screenshot baseline after rate-limit window.
+
+Next exact task: sync PR #102 with current main in a non-production branch, reproduce Owner bootstrap concurrency on isolated local D1, and rerun exact-head CI. Do not provision production or deploy.
+
+Detailed evidence: [Run 304 reconciliation](evidence/run304-current-main-production-reconciliation-20261218.md). Historical Run 303 matrix and earlier rows below are retained for traceability only; this Run 304 matrix supersedes them.
+
 
 | Gate area | Current verified evidence | Status |
 |---|---|---|
