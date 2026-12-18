@@ -448,7 +448,7 @@ export async function getLiveKoinMarketData(env, rawSymbol, rawInterval = '30min
     if (response.status === 429) {
       const rawRetryAfter = String(response.headers.get('Retry-After') || '').trim();
       const retryDate = Date.parse(rawRetryAfter);
-      const parsedRetry = /^\\d+$/.test(rawRetryAfter)
+      const parsedRetry = /^\d+$/.test(rawRetryAfter)
         ? Number(rawRetryAfter)
         : Number.isFinite(retryDate) ? Math.ceil((retryDate - Date.now()) / 1000) : 30;
       const retryAfterSeconds = Math.max(1, Math.min(3600, Number.isFinite(parsedRetry) ? parsedRetry : 30));
