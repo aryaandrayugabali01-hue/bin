@@ -10,7 +10,8 @@ test('Owner sessions require an exact owner_guard binding', () => {
 
 test('unsafe API requests reject mismatched Origin and cross-site Fetch Metadata', () => {
   assert.match(source, /\['POST', 'PUT', 'PATCH', 'DELETE'\]\.includes\(method\)[\s\S]{0,900}sessionCookiePresent[\s\S]{0,400}missingCookieContext[\s\S]{0,500}CROSS_ORIGIN_FORBIDDEN/);
-  assert.match(source, /fetchSite !== 'same-origin'/);
+  assert.match(source, /const fetchMetadataMatches = fetchSite === 'same-origin'/);
+  assert.match(source, /const invalidFetchSite = fetchSite !== null && !fetchMetadataMatches/);
 });
 
 test('first-time Owner bootstrap selects Member session unless an Owner session is explicitly present', () => {
@@ -37,7 +38,9 @@ test('registration reserves the internal system email namespace', () => {
 test('successful Member, Admin and Owner operations do not clear shared IP quotas', () => {
   assert.ok(source.includes(".bind(limiterKeys[1]).run();"));
   assert.ok(source.includes(".bind(bootstrapLimiterKeys[1]).run();"));
-  assert.equal(source.split("DELETE FROM auth_attempts WHERE key=?').bind(limiterKeys[1])").length - 1, 1);
+  assert.equal(source.split("DELETE FROM auth_attempts WHERE key=?').bind(limiterKeys[1])").length - 1, 2);
+  assert.doesNotMatch(source, /DELETE FROM auth_attempts WHERE key=\?['"]\)\.bind\(limiterKeys\[0\]\)/);
+  assert.doesNotMatch(source, /DELETE FROM auth_attempts WHERE key=\?['"]\)\.bind\(bootstrapLimiterKeys\[0\]\)/);
   assert.doesNotMatch(source, /for \(const limiterKey of bootstrapLimiterKeys\)/);
 });
 
