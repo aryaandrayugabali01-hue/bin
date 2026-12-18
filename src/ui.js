@@ -3822,14 +3822,14 @@ const PUBLIC_FOOTER_HTML = ${JSON.stringify(PUBLIC_FOOTER_HTML)};
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LEVERAGE_OPTIONS=Object.freeze([5,10,20,40,80,160]);
 function portalFromPath(pathname,search){let path=String(pathname||'/');while(path.length>1&&path.endsWith('/'))path=path.slice(0,-1);path=path||'/';const params=new URLSearchParams(search||'');if(path==='/admin'||path==='/admin/login'||params.has('admin'))return 'admin';if(path==='/owner'||path==='/owner/login'||params.has('owner'))return 'owner';return 'user';}
-const state={user:null,dipayInvoice:null,page:'home',koinArenaMode:'assets',koinSelectedDuration:'60s',koinSelectedAmount:'',koinLastResult:null,koinMarket:null,koinMarketError:'',koinMarketLoading:false,koinMarketKey:'',koinMarketRequestId:0,koinMarketInterval:'30min',koinMarketQuotes:{},koinMarketQuotesLoading:false,koinMarketQuotesError:'',koinMarketQuotesRequestId:0,koinMarketQuotesLoadedAt:0,koinPolicy:null,koinAccount:null,koinRoundStats:null,koinRounds:[],koinLedger:[],koinError:'',koinSelectedRound:null,koinSelectedLedgerItem:null,koinSelectedNotification:null,koinBusy:false,koinRefreshing:false,koinRefreshTimer:null,koinRefreshInterval:0,koinLogTab:'games',koinLogFilter:'all',koinLogFrom:'',koinLogTo:'',memberBackStack:[],listPages:{},systemPaused:false,systemPauseReason:'',wallet:[],walletTotalIdr:null,market:[],marketLive:false,marketStale:false,marketSource:'',marketUpdatedAt:'',positions:[],transactions:[],txTab:'deposit',txSearch:'',txFilter:'all',showPhone:false,showBankAccount:false,tab:new URLSearchParams(location.search).get('auth')==='register'?'register':'login',portal:portalFromPath(location.pathname,location.search),registerStep:'phone',registerPhone:'',ownerTab:'home',ownerActivityType:'all',ownerActivityOffset:0,ownerActivitySearch:'',ownerActivityFrom:'',ownerActivityTo:'',ownerNotificationCount:null,adminPendingTransactionCount:null,adminNotificationsOpen:false,adminNotificationItems:[],adminAudioContext:null,adminSoundReady:false,mouDocuments:[],mouLoading:false,margin:'10',symbol:'PAXG',side:'LONG',tradeQuantity:'0.01',tradeMultiplier:5,tradePeriod:'1m',tradeChartType:'candles',tradeMarket:null,globalMenuOpen:false,tradeMarketError:'',tradeMarketLoading:false,tradeMarketKey:'',tradeMarketRequestId:0,tradeMarketTimer:null,tradeConfirm:null,tradeResult:null,tradeBusy:false,exchangeFrom:'IDR',exchangeAmount:'',exchangeUseAll:false,exchangeRate:null,exchangeRateSource:'',exchangeRateUpdatedAt:'',admin:{},heroIndex:0,heroTimer:null,notifications:[],notificationsUnread:0,notificationsError:'',notificationsOpen:false,busy:false,formSubmitBusy:false};
+const state={user:null,dipayInvoice:null,page:'home',koinArenaMode:'assets',koinSelectedDuration:'60s',koinSelectedAmount:'',koinLastResult:null,koinMarket:null,koinMarketError:'',koinMarketLoading:false,koinMarketKey:'',koinMarketRequestId:0,koinMarketRetryKey:'',koinMarketRetryAt:0,koinMarketInterval:'30min',koinMarketQuotes:{},koinMarketQuotesLoading:false,koinMarketQuotesError:'',koinMarketQuotesRequestId:0,koinMarketQuotesLoadedAt:0,koinMarketQuotesRetryAt:0,koinPolicy:null,koinAccount:null,koinRoundStats:null,koinRounds:[],koinLedger:[],koinError:'',koinSelectedRound:null,koinSelectedLedgerItem:null,koinSelectedNotification:null,koinBusy:false,koinRefreshing:false,koinRefreshTimer:null,koinRefreshInterval:0,koinLogTab:'games',koinLogFilter:'all',koinLogFrom:'',koinLogTo:'',memberBackStack:[],listPages:{},systemPaused:false,systemPauseReason:'',wallet:[],walletTotalIdr:null,market:[],marketLive:false,marketStale:false,marketSource:'',marketUpdatedAt:'',positions:[],transactions:[],txTab:'deposit',txSearch:'',txFilter:'all',showPhone:false,showBankAccount:false,tab:new URLSearchParams(location.search).get('auth')==='register'?'register':'login',portal:portalFromPath(location.pathname,location.search),registerStep:'phone',registerPhone:'',ownerTab:'home',ownerActivityType:'all',ownerActivityOffset:0,ownerActivitySearch:'',ownerActivityFrom:'',ownerActivityTo:'',ownerNotificationCount:null,adminPendingTransactionCount:null,adminNotificationsOpen:false,adminNotificationItems:[],adminAudioContext:null,adminSoundReady:false,mouDocuments:[],mouLoading:false,margin:'10',symbol:'PAXG',side:'LONG',tradeQuantity:'0.01',tradeMultiplier:5,tradePeriod:'1m',tradeChartType:'candles',tradeMarket:null,globalMenuOpen:false,tradeMarketError:'',tradeMarketLoading:false,tradeMarketKey:'',tradeMarketRequestId:0,tradeMarketTimer:null,tradeConfirm:null,tradeResult:null,tradeBusy:false,exchangeFrom:'IDR',exchangeAmount:'',exchangeUseAll:false,exchangeRate:null,exchangeRateSource:'',exchangeRateUpdatedAt:'',admin:{},heroIndex:0,heroTimer:null,notifications:[],notificationsUnread:0,notificationsError:'',notificationsOpen:false,busy:false,formSubmitBusy:false};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=(n,d=2)=>Number(n||0).toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
 const key=()=>crypto.randomUUID();
 const idemCache=new Map();
 function idemFor(id,payload){const sig=JSON.stringify(payload);const old=idemCache.get(id);if(old&&old.sig===sig)return old.key;let saved=null;try{saved=JSON.parse(sessionStorage.getItem('biner-idem:'+id)||'null')}catch{}if(saved&&saved.sig===sig&&typeof saved.key==='string'){idemCache.set(id,saved);return saved.key}const next={sig,key:key()};idemCache.set(id,next);try{sessionStorage.setItem('biner-idem:'+id,JSON.stringify(next))}catch{}return next.key}
 function clearIdem(id){idemCache.delete(id);try{sessionStorage.removeItem('biner-idem:'+id)}catch{}}
-async function api(path,options={}){const headers={'Content-Type':'application/json',...(options.headers||{})};if(options.idem){if(!options.idemKey)throw new Error('Kunci idempotensi transaksi belum dibuat.');headers['Idempotency-Key']=options.idemKey}const r=await fetch(path,{...options,headers,credentials:'include',body:options.body?JSON.stringify(options.body):undefined});const data=await r.json().catch(()=>({ok:false,error:{message:'Respons server tidak valid'}}));if(!r.ok||data.ok===false){const error=new Error(data.error?.message||data.message||'Permintaan gagal');error.code=data.error?.code||data.code||null;error.status=r.status;throw error}return data}
+async function api(path,options={}){const headers={'Content-Type':'application/json',...(options.headers||{})};if(options.idem){if(!options.idemKey)throw new Error('Kunci idempotensi transaksi belum dibuat.');headers['Idempotency-Key']=options.idemKey}const r=await fetch(path,{...options,headers,credentials:'include',body:options.body?JSON.stringify(options.body):undefined});const data=await r.json().catch(()=>({ok:false,error:{message:'Respons server tidak valid'}}));if(!r.ok||data.ok===false){const error=new Error(data.error?.message||data.message||'Permintaan gagal');error.code=data.error?.code||data.code||null;error.status=r.status;error.retryAfterSeconds=Number(r.headers.get('Retry-After')||0)||0;throw error}return data}
 function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.remove('hidden');clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>el.classList.add('hidden'),3200)}
 function amount(){return Number(String(state.margin).replace(',','.'))||0}
 function tradeNumber(value){const n=Number(String(value??'').replace(',','.'));return Number.isFinite(n)?n:0}
@@ -4927,6 +4927,8 @@ async function loadMemberKoinMarket(force=false){
  const symbol=String(state.koinSelectedAsset||''),interval=String(state.koinMarketInterval||'30min');
  if(!symbol)return;
  const key=symbol+':'+interval;
+ if(!force&&state.koinMarketRetryKey===key&&Date.now()<Number(state.koinMarketRetryAt||0))return;
+ if(force){state.koinMarketRetryKey='';state.koinMarketRetryAt=0;}
  if(!force&&state.koinMarketKey===key&&(state.koinMarketLoading||state.koinMarket))return;
  const requestId=Number(state.koinMarketRequestId||0)+1;
  state.koinMarketRequestId=requestId;
@@ -4943,9 +4945,15 @@ async function loadMemberKoinMarket(force=false){
   if(!market||market.symbol!==symbol||market.interval!==interval||!Array.isArray(market.candles)||market.candles.length<2)throw new Error('Market Reference tidak memiliki candle tervalidasi.');
   state.koinMarket=market;
   state.koinMarketError='';
+  state.koinMarketRetryKey='';
+  state.koinMarketRetryAt=0;
  }catch(error){
   if(requestId!==state.koinMarketRequestId)return;
   if(state.koinMarket)state.koinMarket={...state.koinMarket,stale:true};
+  const retrySeconds=Number(error&&error.retryAfterSeconds);
+  const backoffSeconds=Number.isFinite(retrySeconds)&&retrySeconds>0?Math.min(86400,retrySeconds):30;
+  state.koinMarketRetryKey=key;
+  state.koinMarketRetryAt=Date.now()+backoffSeconds*1000;
   state.koinMarketError=String(error&&error.message||'Market Reference belum dapat dimuat.');
  }finally{
   if(requestId===state.koinMarketRequestId){
@@ -4958,6 +4966,8 @@ async function loadMemberKoinMarketQuotes(force=false){
  if(!state.user||state.user.role!=='user'||state.portal!=='user'||!['arena','all-symbols'].includes(state.page)||(state.page==='arena'&&state.koinArenaMode==='trading'))return;
  if(state.koinMarketQuotesLoading)return;
  const now=Date.now();
+ if(!force&&now<Number(state.koinMarketQuotesRetryAt||0))return;
+ if(force)state.koinMarketQuotesRetryAt=0;
  if(!force&&Number(state.koinMarketQuotesLoadedAt||0)>0&&now-Number(state.koinMarketQuotesLoadedAt)<300000)return;
  const symbols=['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'];
  const requestId=Number(state.koinMarketQuotesRequestId||0)+1;
@@ -4985,9 +4995,13 @@ async function loadMemberKoinMarketQuotes(force=false){
   }
   state.koinMarketQuotes=next;
   state.koinMarketQuotesLoadedAt=Date.now();
+  const retrySeconds=results.reduce((max,result)=>result.status==='rejected'?Math.max(max,Number(result.reason&&result.reason.retryAfterSeconds)||0):max,0);
+  state.koinMarketQuotesRetryAt=retrySeconds>0?Date.now()+Math.min(86400,retrySeconds)*1000:0;
   state.koinMarketQuotesError=successes===symbols.length?'':successes>0?'Sebagian Market Reference belum tersedia.':'Market Reference belum tersedia dari penyedia data.';
  }catch(error){
   if(requestId!==state.koinMarketQuotesRequestId)return;
+  const retrySeconds=Number(error&&error.retryAfterSeconds);
+  state.koinMarketQuotesRetryAt=Number.isFinite(retrySeconds)&&retrySeconds>0?Date.now()+Math.min(86400,retrySeconds)*1000:Date.now()+30000;
   state.koinMarketQuotesError=String(error&&error.message||'Market Reference belum dapat dimuat.');
   for(const symbol of symbols){if(state.koinMarketQuotes&&state.koinMarketQuotes[symbol])state.koinMarketQuotes[symbol]={...state.koinMarketQuotes[symbol],stale:true};}
  }finally{
