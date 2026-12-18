@@ -5034,7 +5034,7 @@ function openMemberKoinLedgerItem(ledgerId){
  memberNavigate('koin-ledger-detail');
  render();
 }
-async async function openMemberKoinNotification(notificationId){
+async function openMemberKoinNotification(notificationId){
  const id=String(notificationId||'').trim();
  const item=(state.notifications||[]).find(row=>String(row.id)===id&&String(row.reference_type||'').toUpperCase()!=='MOU');
  if(!item)throw new Error('Notifikasi tidak ditemukan pada inbox akun ini. Muat ulang Notifikasi.');
