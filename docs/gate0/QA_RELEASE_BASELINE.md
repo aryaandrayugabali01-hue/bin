@@ -3906,3 +3906,8 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - Browser Rendering GET smoke covered 19 routes; auth forms were separately rechecked with visible password selectors; 5 fresh desktop screenshots and SHA-256 manifest were uploaded to the audit branch.
 - Production D1 trigger inspection confirms atomic reserve/settlement and immutable/idempotent ledger behavior for current PROBABILITY path. Production schema remains incompatible with BATCH_QUOTA and 89–95% payout.
 - No production Worker, D1, balances, ledger, rounds, settlement, users or secrets were changed.
+
+
+## Run 289 CI completion update — 2026-12-18T08:48+07:00
+- Audit screenshot/route-smoke commit `0a734d1b2c324be773d218fe6315b5478ae09771` Actions #1720 completed SUCCESS. Steps: runtime-change detection, source packing, dependency install, full migration history on isolated local D1, source/regression tests all SUCCESS.
+- Production Worker deploy job was SKIPPED. This was an audit-only evidence change.

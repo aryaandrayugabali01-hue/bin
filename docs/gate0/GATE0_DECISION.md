@@ -7136,3 +7136,15 @@ Detailed evidence: [Run 289](evidence/run289-live-worker-v89-source-owner-secret
 - Public GET route evidence improved: 19 routes rechecked, 16 HTTP 200, 2 HTTP 404, 1 HTTP 410. `/sitemap.xml` is 404; the retired MOU probe is 410; unknown path probe is 404. API health/config remain `KOIN_PREVIEW`, `realExecution=false`.
 - Five fresh desktop 1440×900 screenshots (root, privacy, terms, Admin Login, Owner Login) have SHA-256 manifests and are stored on the audit branch. Login screenshots wait for visible password input. Numeric pixel-diff/SSIM remains pending.
 - Public baseline status improves from route PARTIAL to route smoke evidenced for 19 paths; visual comparison remains PARTIAL. Overall **GATE 0 NO-GO** due Owner, D1 contract, rollback, market/outcome and other critical gates.
+
+
+## Run 289 final decision refresh — 2026-12-18T08:48+07:00
+- Worker v89 source lineage is now resolved to commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` (9/9 source-map modules); v88 historical source remains unknown.
+- Public route evidence now covers 19 GET paths (16×200, 2×404, 1×410) and five new full-page desktop captures with SHA-256 and dimensions. Login DOM is verified after selector wait. Numeric pixel-diff/SSIM remains pending.
+- API ownership is evidenced: server session supplies Member `user.id`; member round detail includes owner predicate. Owner direct-login/bootstrap mode is ambiguous, three required secret names are absent, and Owner/owner_guard rows are zero.
+- D1 ledger mechanics are now evidenced: materialized available/reserved balances; atomic reserve and settlement triggers; immutable ledger; unique idempotency. This closes the previous unknown on PROBABILITY reservation/settlement mechanics.
+- Market runtime is Kraken/live/not stale, but required XAU/USD and EUR/USD are absent, and 30m chart interval is missing. Outcome path uses server-side secure random and does not read market price.
+- Main Koin code and production D1 still reject BATCH_QUOTA and enforce 85–95% payout; required 89–95% remains unmet. D1 remains migration 0028.
+- Audit branch CI #1719 and #1720 both SUCCESS; production Worker deploy jobs SKIPPED. Production-snapshot restore, v88 rollback lineage, numeric visual diff and Owner secret custody remain open.
+
+**GATE0_DECISION: NO-GO.** No implementation phase, production D1 write/migration, provisioning or production deployment is authorized.
