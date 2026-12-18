@@ -2310,3 +2310,13 @@ Source cross-check: `src/koin-engine.js` main lines 83, 94–95, 173–190, and 
 
 - Read-only inspection of `sqlite_master` confirms `owner_guard` has `singleton_id INTEGER PRIMARY KEY CHECK(singleton_id=1)` and `owner_user_id TEXT NOT NULL REFERENCES users(id)`.
 - No D1 trigger SQL references `owner_guard`; current DB enforcement of the Owner/session relationship therefore depends on Worker code, not a database trigger. Owner rows and guard rows remain 0/0. Query metadata reports `rowsWritten=0`.
+
+## Run 315 — live D1 ownership and trigger snapshot (2026-12-19T04:30:54+07:00)
+
+- D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, backend `production`; 28 applied migrations through `0028_winrate_multiplier_contract.sql`.
+- D1 Studio lists 24 application tables. The D1 database-list metadata separately reports `num_tables=0`; cause of this metadata discrepancy is BELUM DIKETAHUI.
+- Read-only counts: users 5 (1 Admin, 4 Member), Owner 0, `owner_guard` 0, sessions 4, Koin accounts 0, Koin ledger 0, Koin rounds 0, policy versions 0, batches 0, Admin operations 0, policy audit 0, legacy wallets 18, legacy ledger 0. `koin_policy_control.is_paused=0`.
+- `owner_guard` has a singleton primary key and Owner foreign key but no trigger references it. Current enforcement therefore depends on Worker session resolution.
+- Live triggers retain PROBABILITY-only policy/round restrictions, 85–95 payout-profit validation, 1.85x–1.95x total multiplier, and 100–100,000 Koin stake bounds. Current main uses 100–50,000 Koin. The active ZIP requires BATCH_QUOTA as well as PROBABILITY and payout factor 0.89–0.95; numeric stake bounds remain BELUM DIKETAHUI in the ZIP.
+- All queries were SELECT-only; every query reports `rowsWritten=0`; `changed_db=false`. No migration, DDL or DML was executed.
+
