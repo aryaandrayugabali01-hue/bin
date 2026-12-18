@@ -1472,3 +1472,12 @@ Current-main migration `0029_seed_global_winrate_50.sql` inserts a fixed Global 
 - Production D1 `sqlite_master` SELECT confirms active `koin_policy_config_only_winrate` and `koin_round_probability_only` triggers. The deployed triggers enforce Global PROBABILITY, reject batch IDs/positions, and require 18500–19500 multiplier snapshot bounds. Read-only metadata: `rowsWritten=0`.
 - Active ZIP requires BATCH_QUOTA with isolated Global/Per User batches and profit factor 0.89–0.95. **Outcome/Admin remains NO-GO**; do not treat migration 0030 as a conformance fix.
 - Evidence: `evidence/run299-outcome-policy-contract-drift-20261218.md`.
+
+
+## Run 299 follow-up — UI payout/stake/disclosure mismatch (2026-12-18T17:30:25+07:00)
+
+- Current Member UI `memberKoinCanStart` line 4879 allows 100–100,000 Koin; current engine tests assert 100,000 maximum. Active ZIP maximum is 50,000.
+- Member confirmation line 5093 and Admin Winrate panel lines 4678–4687 state total multiplier 1.85x–1.95x including stake. Active ZIP defines profit factor 0.89–0.95 and total prize 1.89x–1.95x. Current engine tests assert 85–95% profit/1.85x–1.95x total.
+- Confirmation sheet shows effective rate/scope in a separate row but does not render the exact required disclosure sentence including the account's effective rate and GLOBAL/PER USER source. This remains an acceptance mismatch.
+- Current Member UI/engine tests also assert the superseded bottom navigation order and PROBABILITY-only contract; no code changes made during Gate 0.
+- Evidence: `evidence/run299-member-ui-api-route-map-20261218.md`.
