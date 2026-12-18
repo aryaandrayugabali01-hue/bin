@@ -1481,3 +1481,11 @@ Current-main migration `0029_seed_global_winrate_50.sql` inserts a fixed Global 
 - Confirmation sheet shows effective rate/scope in a separate row but does not render the exact required disclosure sentence including the account's effective rate and GLOBAL/PER USER source. This remains an acceptance mismatch.
 - Current Member UI/engine tests also assert the superseded bottom navigation order and PROBABILITY-only contract; no code changes made during Gate 0.
 - Evidence: `evidence/run299-member-ui-api-route-map-20261218.md`.
+
+
+## Run 299 follow-up — Admin Winrate UI/API controls (2026-12-18T17:30:25+07:00)
+
+- Backend accepts `effectiveAt`/`expiresAt` and writes policy version, actor, reason and audit; Global pause endpoint exists and blocks new rounds. However the Admin UI has no effective-time/expiry inputs, no editable reason field (hidden fixed strings only), and no Koin pause control/API call.
+- Admin UI has one Winrate tab containing Global and Per User sliders plus history tables, not three distinct Winrate screens. It advertises total multiplier 1.85x–1.95x including stake, which conflicts with the active ZIP profit factor 0.89–0.95.
+- Engine forces PROBABILITY and exposes only GET batches; no BATCH_QUOTA allocation/creation endpoint exists. Current tests explicitly assert BATCH_QUOTA retired, which conflicts with the active ZIP.
+- Evidence: `evidence/run299-admin-winrate-controls-audit-20261218.md`. Admin Winrate remains NO-GO.
