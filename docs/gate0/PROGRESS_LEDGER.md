@@ -6084,3 +6084,6 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - No source/tests/workflow/public/auth pages/Worker/D1/balances/ledger/rounds/settlements/users/sessions/secrets changed.
 - Task 066 remains **PARTIAL / NO-GO** because live HTTP status smoke and complete external-consumer identity are still unverified; route/session and data-contract mismatches are source-verified blockers.
 - Next exact task: `G0-API-ERROR-RETRY-CONTRACT-067` — complete all method/error/retry/rate-limit contracts from deployed v89 and current main, inspect unknown-path/method behavior and Koin rate-limit coverage, and add source-level evidence without side-effecting production GET probes.
+
+
+- Post-write verification: evidence and all report updates exist on audit branch; latest head `f3b01d0fd4bd0cf27dbbcac2787ece1d521f525d`. Latest observed PR CI #1830 covers prior head `c8d005d`, not the new exact head; exact-head CI remains pending/unverified.
