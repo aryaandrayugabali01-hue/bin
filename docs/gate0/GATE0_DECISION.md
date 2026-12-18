@@ -7448,3 +7448,8 @@ The CI-gated Wrangler integration suite verifies synthetic Member A/B isolation 
 ## Run 299 follow-up — Admin Winrate controls incomplete (2026-12-18T17:30:25+07:00)
 
 Backend supports effectiveAt/expiry, audit reason and Global pause, but the Admin UI has no schedule/expiry input, editable reason, or Koin pause control. It presents one Winrate tab with panels, not three distinct screens. BATCH_QUOTA has no operational creation/allocation endpoint and tests explicitly retire it. The UI still advertises 1.85x–1.95x total multiplier. Admin Winrate remains NO-GO. Evidence: `evidence/run299-admin-winrate-controls-audit-20261218.md`.
+
+
+## Run 299 follow-up — restore workflow is safe but unexecuted (2026-12-18T17:30:25+07:00)
+
+Existing restore workflow is correctly scoped to read-only production export and isolated local restore/integrity/tests, but it is manual-only and could not be dispatched with the connected GitHub actions available in this run. GitHub Cloudflare-token secret presence is BELUM DIKETAHUI. Backup/restore remains PARTIAL until the workflow emits PASS evidence. Evidence: `evidence/run299-restore-workflow-ready-not-dispatched-20261218.md`.
