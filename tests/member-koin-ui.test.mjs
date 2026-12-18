@@ -3,6 +3,7 @@ import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 
 const ui = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
+const marketData = await readFile(new URL('../src/market-data.js', import.meta.url), 'utf8');
 
 function blockBetween(source, start, end) {
   const first = source.indexOf(start);
@@ -345,6 +346,12 @@ test('Member Market Reference uses the canonical four symbols and does not enabl
   const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinAllSymbolsView(){');
   const all=blockBetween(ui,'function memberKoinAllSymbolsView(){','function memberKoinModalHtml(kind){');
   for(const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD']){assert.ok(arena.includes(symbol));assert.ok(all.includes(symbol));}
-  assert.match(arena,/Harga hanya referensi visual dan tidak menentukan hasil ronde/);
-  assert.match(ui,/Harga hanya referensi visual dan tidak menentukan hasil ronde/);
+  assert.match(arena,/harga tidak menentukan hasil ronde/);
+  assert.match(ui,/harga tidak menentukan hasil ronde/);
+});
+
+
+test('Koin Market Reference exposes only the five intervals in the active v1.1 package', () => {
+  assert.match(marketData, /const KOIN_MARKET_INTERVALS = new Set\(\['1min', '5min', '15min', '30min', '1h'\]\)/);
+  assert.match(ui, /const intervalOptions=\[\['1min','1m'\],\['5min','5m'\],\['15min','15m'\],\['30min','30m'\],\['1h','1H'\]\]/);
 });
