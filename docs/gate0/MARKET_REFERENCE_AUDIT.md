@@ -936,3 +936,8 @@ This is an additional blocker: Koin Arena itself does not call this endpoint and
 - `src/market-data.js` is unchanged between v89 and current main; it still maps PAXG/BTC/ETH/BNB/SOL/XRP/GOLD for live chart/ticker helpers and does not provide exact XAU/USD, EUR/USD, or 30m Member chart integration. `GET /api/market` remains a generic snapshot route.
 - Production telemetry observed 60 successful GETs to `/api/market` and no `/api/koin/*` requests in the last 24 hours. The observed market feed is therefore not proof of the required Member Arena contract.
 - Market Reference remains **NO-GO**. Evidence: `docs/gate0/evidence/run301-api-external-consumer-compatibility-20261218.md`.
+
+
+### Follow-up — PR #124 exact-head refresh (2026-12-18T14:40:47Z)
+
+PR #124 remains OPEN/unmerged. Its branch advanced again to `c8590504beacd19513e154636f495f72f6118543`; exact-head Actions run `50317770095` is IN_PROGRESS. The PR body now states that CI must be checked against the current head after each branch update. No production change or deployment occurred.
