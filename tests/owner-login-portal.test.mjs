@@ -10,5 +10,7 @@ test('Owner is provisioned only through its separate login portal in the UI', ()
   assert.doesNotMatch(APP_HTML, /owner-form/);
   assert.match(APP_HTML, /\/api\/owner\/login/);
   assert.match(worker, /biner_owner_session/);
-  assert.match(worker, /OWNER_LOGIN_SEPARATE/);
+  assert.match(worker, /OWNER_CREDENTIAL_CONFIGURATION_REQUIRED/);
+  assert.match(worker, /OWNER_USERNAME dan OWNER_PASSWORD wajib dikonfigurasi/);
+  assert.doesNotMatch(worker, /ensureOwnerControlUser\(env, username, email\)/);
 });

@@ -46,6 +46,8 @@ async function invokeControlLogin({ role = 'admin', env = {}, body, managed = nu
     constantTimeEqual: (left, right) => left === right,
     digest: async () => 'managed-admin-fingerprint',
     verifyPassword: async () => passwordValid,
+    hashPassword: async () => 'dummy-hash',
+    ensureOwnerControlUser: async () => ({id:'owner-qa',email:'owner',display_name:'owner',role:'owner',status:'ACTIVE'}),
     ensureControlUser: async (_env, _role, username) => ({
       id: 'control-1', email: username, display_name: username, role, status: 'ACTIVE'
     }),

@@ -430,11 +430,8 @@ async function controlLogin(request, env, role) {
         { username: env.ADMIN_USERNAME2, password: env.ADMIN_PASSWORD2 }
       ];
   const credentials = configured.filter(item => item.username && item.password);
-  if (!credentials.length) {
-    const message = role === 'owner'
-      ? 'Akun Owner belum dikonfigurasi di Cloudflare Secrets.'
-      : 'Kredensial Admin belum dikonfigurasi di Cloudflare Secrets.';
-    return fail(message, 503, 'CONTROL_LOGIN_NOT_CONFIGURED');
+  if (role === 'owner' && !credentials.length) {
+    return fail('Akun Owner belum dikonfigurasi di Cloudflare Secrets.', 503, 'CONTROL_LOGIN_NOT_CONFIGURED');
   }
   const body = await readJson(request);
   const username = String(body.username || '').trim();

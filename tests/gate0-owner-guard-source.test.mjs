@@ -9,7 +9,8 @@ test('Owner sessions require an exact owner_guard binding', () => {
 });
 
 test('unsafe API requests reject mismatched Origin and cross-site Fetch Metadata', () => {
-  assert.match(source, /\['POST', 'PUT', 'PATCH', 'DELETE'\]\.includes\(method\)[\s\S]{0,260}origin !== url\.origin[\s\S]{0,140}fetchSite === 'cross-site'[\s\S]{0,140}CROSS_ORIGIN_FORBIDDEN/);
+  assert.match(source, /\['POST', 'PUT', 'PATCH', 'DELETE'\]\.includes\(method\)[\s\S]{0,900}sessionCookiePresent[\s\S]{0,400}missingCookieContext[\s\S]{0,500}CROSS_ORIGIN_FORBIDDEN/);
+  assert.match(source, /fetchSite !== 'same-origin'/);
 });
 
 test('first-time Owner bootstrap selects Member session unless an Owner session is explicitly present', () => {
@@ -20,7 +21,7 @@ test('first-time Owner bootstrap selects Member session unless an Owner session 
   assert.match(source, /INSERT INTO owner_guard\(singleton_id,owner_user_id\)[\s\S]{0,500}UPDATE users SET role='owner'[\s\S]{0,600}INSERT INTO sessions[\s\S]{0,500}auditStatement\([\s\S]{0,300}await env\.DB\.batch\(statements\)/);
 });
 
-test('Owner control login creates or adopts only a singleton guard-bound Owner', () => {
+test('Owner control login only accepts a pre-existing singleton guard-bound Owner', () => {
   assert.match(source, /async function ensureOwnerControlUser[\s\S]{0,2600}owners\.length !== 1 \|\| !guard \|\| owners\[0\]\.id !== guard\.owner_user_id/);
 });
 test('Owner session rejects singleton drift even when owner_guard points to one Owner', () => {
@@ -35,8 +36,8 @@ test('registration reserves the internal system email namespace', () => {
 
 test('successful Member, Admin and Owner operations do not clear shared IP quotas', () => {
   assert.ok(source.includes(".bind(limiterKeys[1]).run();"));
-  assert.ok(source.includes(".bind(bootstrapLimiterKeys[1]).run();"));
-  assert.equal(source.split("DELETE FROM auth_attempts WHERE key=?').bind(limiterKeys[1])").length - 1, 2);
+  assert.ok(source.includes("env.DB.batch(bootstrapLimiterKeys.map(key => env.DB.prepare('DELETE FROM auth_attempts WHERE key=?').bind(key)))"));
+  assert.equal(source.split("DELETE FROM auth_attempts WHERE key=?').bind(limiterKeys[1])").length - 1, 1);
   assert.doesNotMatch(source, /for \(const limiterKey of bootstrapLimiterKeys\)/);
 });
 
