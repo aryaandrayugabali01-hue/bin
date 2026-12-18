@@ -6293,3 +6293,20 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Evidence: `docs/gate0/evidence/run316-live-worker-admin-role-d1-20261219-0531wib.md`.
 - Production changes: none. Gate 0 NO-GO.
 - Next exact task: `G0-RUN317-OWNER-AND-ADMIN-KOIN-SESSION-BOUNDARY-QA`.
+
+
+## Run 317 — Worker provenance, GET settlement side effects, and candidate read-only fix (2026-12-19T06:22:09+07:00)
+
+- Reopened the exact active ZIP; SHA-256 matched; CRC PASS; MANIFEST.json 64/64 file paths, byte sizes, and SHA-256 hashes matched.
+- Rechecked current `main` `a50563416a4ae7a969aeba8c26a7555a7058b4a5`, Worker `biner` v89 / deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1` at 100%, and D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Proved Worker v89 `src/index.js` and `src/koin-engine.js` source-map blobs exactly match GitHub commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`, not current `main`.
+- Deployed v89 lacks current-main `owner_guard` session predicate and `requireKoinAdminUser` route resolver.
+- Deployed v89 has five GET settlement side effects: account, rounds list, round detail, ledger, and Admin overview. Live Cron `* * * * *` and scheduled handler provide a separate settlement path.
+- Candidate PR #126 only: commit `8dde41653a5e81fc9b88da4e5fd3f3d64eea3fe5` removed the five GET calls; commit `9c230c5da618577345e3b65f8ec7417e8fa606a2` added synthetic due-round/read-only regression coverage. PR remains draft/open.
+- Exact-head CI #50410138471 was still IN_PROGRESS at report time; source packaging and isolated local D1 migration steps passed; final `npm run check` / `npm test` result not yet available.
+- Production D1 read-only snapshot: 24 tables; 28 migrations through 0028; roles Admin 1/Member 4; Owner/owner_guard 0/0; Koin accounts/ledger/rounds/policy versions/batches/audit all 0; Global Pause 0; 19 Koin triggers. All SELECTs `rowsWritten=0`.
+- Production triggers still reject BATCH_QUOTA and enforce legacy payout 85–95% / total 1.85x–1.95x; active ZIP requires both distribution modes and payout factor 0.89–0.95. Numeric stake bounds remain unspecified by ZIP.
+- Public domain probe was not sent by available tools; HTTP status is BELUM DIKETAHUI, not 403. Browser screenshot remains unavailable.
+- Production changes: none. No public/auth, Worker, D1, balance, ledger, round, settlement, user, session, or secret changes.
+- Evidence: `evidence/run317-worker-source-provenance-get-readonly-20261219-0622wib.md`.
+- Next exact task: `G0-RUN318-OWNER-SESSION-AND-ADMIN-ROLE-PARITY-QA`.
