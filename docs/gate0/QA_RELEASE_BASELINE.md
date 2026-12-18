@@ -3874,3 +3874,12 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - Current D1 bookmark retrieval succeeded, but timestamp-specific bookmark lookups for 2026-12-10T00:00:00Z and 2026-11-28T00:00:00Z returned Cloudflare API HTTP 500, error code 7500 (internal error).
 - Therefore the account's effective Time Travel retention window remains BELUM DIKETAHUI. No restore/export was attempted.
 - Cloudflare's current documentation states 7-day retention for Workers Free and 30-day retention for Workers Paid, and marks restore as destructive in-place data loss after the selected bookmark. See [Wrangler D1 Time Travel commands](https://developers.cloudflare.com/workers/wrangler/commands/d1/) and [D1 restore API](https://developers.cloudflare.com/api/d1/time-travel/methods/restore/).
+
+
+
+## Run 288 — exact-head CI, Worker mapping and backup lookup — 2026-12-18T07:28:24+07:00
+- PR #113 head `59e3d77eff5c3512474f37d5a57f4fb6635e1ec4`: Actions #50183500595 SUCCESS; source pack, isolated local D1 migration history, `npm run check`, and `npm test` passed; 377/377 tests. Deploy job SKIPPED.
+- GitHub Actions run #1210 on commit `ab8c9fb04bb72b0e9b34ad52682f1f2f52b4e0ec` deployed Worker v87 `ef5783cc-b298-446b-8ca7-211a37d29ec0`. Worker v88 was uploaded at 03:48:03Z after that run and has no `workers/commit_sha` annotation; exact v88 source mapping remains BELUM DIKETAHUI. Rollback to v88 is not certified.
+- D1 current bookmark and 8-day timestamp lookup succeeded; 20-day timestamp lookup returned Cloudflare HTTP 500 / error 7500. Effective retention and restore rehearsal remain BELUM DIKETAHUI. No export/restore was attempted.
+- Cloudflare docs: 7-day Time Travel retention on Workers Free, 30-day on Workers Paid; restore overwrites the database in place. See [Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/) and [restore API](https://developers.cloudflare.com/api/d1/time-travel/methods/restore/).
+- Detailed evidence: [Run 288](evidence/run288-pr113-ci-v88-deployment-live-d1-20261218-0728wib.md).
