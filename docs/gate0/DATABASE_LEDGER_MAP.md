@@ -2064,3 +2064,12 @@ A local in-memory SQLite fixture using the migration 0028 settlement trigger rej
 - `koin_round_apply_settlement` AFTER UPDATE from RUNNING to SETTLED releases reserved stake and credits `total_payout_cents` only for MENANG; it writes one `ROUND_SETTLED_WIN/LOSS` ledger event. `koin_round_validate_settlement` enforces due time, planned outcome equality, immutable round/policy snapshot and reserved balance.
 - Ledger and round tables both enforce `UNIQUE(user_id,idempotency_key)`; ledger has no-update/no-delete triggers. Settlement code uses conditional `WHERE status='RUNNING' AND ends_at<=?`, so concurrent/retried settlement cannot apply twice. GET account/round/log endpoints call `settleDueRounds` and then read the persisted server record; a retry after restart sees SETTLED or leaves an undued RUNNING round intact.
 - This confirms atomic reserve/settlement and dedup for the current PROBABILITY path. Remaining incompatibilities: BATCH_QUOTA is rejected by triggers, symbols are legacy `.vxc`, payout remains 85–95% / 1.85x–1.95x. Production counts remain zero Koin accounts/ledger/rounds and 18 legacy wallet rows. SELECT-only; `rows_written=0`; `changed_db=false`.
+
+## Run 292 — production D1 and migration contract refresh — 2026-12-18T11:31+07:00
+
+- Production `biner-db`: storage version `production`, 24 tables, 438272 bytes, latest applied migration id 28 (`0028_winrate_multiplier_contract.sql`). Migrations 0029 and 0030 remain unapplied.
+- Fresh read-only counts: legacy `wallets` 18 (3 each BTC, ETH, HT, IDR, TEST, USDT); KOIN wallet 0; legacy `ledger` 0; Koin accounts/ledger/rounds/policy versions/batches/policy audit/Admin operations all 0; Owner users 0; `owner_guard` 0.
+- Live trigger SQL confirms Global BATCH_QUOTA policy and BATCH_QUOTA round creation are rejected. Settlement still enforces 85–95% profit. This is incompatible with the active 11-Dec ZIP's BATCH_QUOTA support and 89–95% payout.
+- `migrations/0026_koin_round_stake_limits.sql` enforces 100.00–100,000.00 Koin; the active ZIP does not specify those bounds, so the product limit remains BELUM DIKETAHUI.
+- All production SQL was SELECT-only; metadata `rows_written=0`, `changed_db=false`. No production DDL/DML or migration ran.
+- Full evidence and local regression details: [Run 292](evidence/run292-local-d1-contract-and-v88-restore-refresh-20261218-1131wib.md).
