@@ -2206,3 +2206,16 @@ Library file `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` reopened and ma
 - D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, production storage; 24 tables; applied migration watermark 0028. Owner=0, owner_guard=0, legacy wallets=18, Koin operational rows=0.
 - Active Worker secret names contain Admin/Google only; Owner secret names absent. Values were not accessed.
 - D1 queries were SELECT-only: `rows_written=0`, `changed_db=false`. No production resource changed. See [Run 291 evidence](evidence/run291-authority-pr114-worker-d1-conformance-20261218-1034wib.md).
+## Run 293 — 2026-12-18T12:31:22+07:00 (Asia/Jakarta)
+
+- Authority reopened and verified: exact ZIP SHA `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP CRC PASS; manifest 64/64 payload hashes and byte lengths PASS.
+- Current GitHub main: `f4dd425da17290e15822a8aac1d9f18f1018cbde`; audit branch at run start: `f7ae1d0752671c4b67ea4519c6d21f3461abb554`.
+- Existing Worker `biner`: v89 / 100% traffic; version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`. v88 `e24e7101-f494-4947-844a-e8c5a5b2721d` remains available but predates migration 0028.
+- D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, storage `production`, 24 application tables, 28 applied migrations through 0028.
+- Owner secrets names absent; Owner users 0; owner_guard 0. Koin accounts, ledger, rounds, policies, batches, policy audit and Admin operations all 0; legacy wallet rows 18; legacy ledger rows 0.
+- PR #114 merged as `f4dd425da17290e15822a8aac1d9f18f1018cbde`; exact-head CI #1725 passed 378/378. Main push CI #1736 was in progress at capture; deploy is not eligible for this push event.
+- Time Travel current and ~7-day bookmarks available; ~30-day lookup HTTP 500 / code 7500; plan/retention remains BELUM DIKETAHUI. No restore/export/rollback.
+- Public source route map refreshed; direct web retrieval was inaccessible, so no new HTTP status/screenshots claimed. Prior Browser Rendering route evidence retained; numeric SSIM pending.
+- D1 reads SELECT-only; `rows_written=0`, `changed_db=false`. No production resource changed.
+- Evidence: [Run 293](evidence/run293-owner-auth-mode-preflight-d1-rollback-refresh-20261218-1228wib.md).
+
