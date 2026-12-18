@@ -10,6 +10,16 @@ import test from 'node:test';
 const workflow = await readFile(new URL('../.github/workflows/biner-gate0-production-restore.yml', import.meta.url), 'utf8');
 const verifier = await readFile(new URL('../scripts/verify-restored-production-d1.mjs', import.meta.url), 'utf8');
 
+const globalPolicyMigration = await readFile(new URL('../migrations/0029_global_winrate_requires_explicit_admin_configuration.sql', import.meta.url), 'utf8');
+
+test('migration 0029 does not invent an initial numeric Global Winrate', () => {
+  assert.match(globalPolicyMigration, /preserve migration slot 0029/i);
+  assert.doesNotMatch(globalPolicyMigration, /\bINSERT\s+INTO\s+koin_policy_versions\b/i);
+  assert.doesNotMatch(globalPolicyMigration, /\bINSERT\s+INTO\s+koin_policy_audit\b/i);
+  assert.doesNotMatch(globalPolicyMigration, /\b5000\b|50(?:\.00)?%/i);
+});
+
+
 test('snapshot workflow uses supported Cloudflare token fallback and exports production read-only', () => {
   assert.match(workflow, /secrets\.CLOUDFLARE_API_TOKEN \|\| secrets\.CF_API_TOKEN \|\| secrets\.CLOUDFLARE_TOKEN/);
   assert.match(workflow, /wrangler d1 export biner-db --remote/);

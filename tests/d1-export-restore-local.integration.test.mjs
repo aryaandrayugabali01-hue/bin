@@ -114,7 +114,28 @@ test('D1 local SQL export restores schema, migration ledger, synthetic rows and 
     await prepareWorkspace(restoreDir);
 
     // Build a source D1 only in source-workspace/.wrangler/state.
+
     runWrangler(['d1', 'migrations', 'apply', 'biner-db', '--local'], sourceDir);
+
+    // Re-run migration 0029 with an active Admin present. The active v1.1 ZIP
+    // leaves the numeric Global target unspecified; only an Admin policy write
+    // may create the first Global policy.
+    const adminId = randomUUID();
+    const adminEmail = `qa-d1-restore-admin-${adminId}@example.test`;
+    runWrangler([
+      'd1', 'execute', 'biner-db', '--local', '--command',
+      `INSERT INTO users (id,email,display_name,password_hash,role,status)
+       VALUES (${sqlLiteral(adminId)},${sqlLiteral(adminEmail)},'QA Restore Admin','local-only-hash','admin','ACTIVE')`
+    ], sourceDir);
+    const globalPolicyMigration = join(root, 'migrations', '0029_global_winrate_requires_explicit_admin_configuration.sql');
+    runWrangler(['d1', 'execute', 'biner-db', '--local', '--file', globalPolicyMigration], sourceDir);
+    const globalPoliciesAfterMigration = queryRows(
+      sourceDir,
+      "SELECT COUNT(*) AS count FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL"
+    );
+    assert.equal(Number(globalPoliciesAfterMigration[0]?.count), 0,
+      'migration 0029 must not invent a Global target even when an active Admin exists');
+
 
     const seedSql = `
       INSERT INTO users (id,email,display_name,password_hash,role,status)

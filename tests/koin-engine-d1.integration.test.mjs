@@ -69,10 +69,10 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     const migrationDirectory=new URL('../migrations/',import.meta.url);
     const migrationNames=(await readdir(migrationDirectory))
       .filter(name=>/^\d{4}_.+\.sql$/.test(name)).sort();
-    assert.ok(migrationNames.includes('0029_seed_global_winrate_50.sql'));
+    assert.ok(migrationNames.includes('0029_global_winrate_requires_explicit_admin_configuration.sql'));
     let usersInserted=false;
     for(const name of migrationNames) {
-      if(name==='0029_seed_global_winrate_50.sql') {
+      if(name==='0029_global_winrate_requires_explicit_admin_configuration.sql') {
         const columns=database.prepare('PRAGMA table_info(users)').all().map(row=>row.name);
         assert.ok(columns.includes('is_verified'),'migrations must create Member verification state');
         const insertUser=database.prepare('INSERT INTO users(id,email,display_name,password_hash,role,status,is_verified) VALUES(?,?,?,?,?,?,?)');
@@ -111,6 +111,18 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
         assert.equal(Number(database.prepare("SELECT COUNT(*) AS count FROM koin_ledger WHERE user_id=? AND event_type='ROUND_RESERVED'").get(memberCId).count),1);
       }
       database.exec(await readFile(new URL('../migrations/'+name,import.meta.url),'utf8'));
+      if(name==='0029_global_winrate_requires_explicit_admin_configuration.sql') {
+        const policiesAfterMigration=database.prepare("SELECT COUNT(*) AS count FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL").get();
+        assert.equal(Number(policiesAfterMigration.count),0,'migration 0029 must not create a Global policy even with an active Admin');
+        // QA fixture: an Admin explicitly creates the initial Global policy.
+        // Migration 0029 itself remains a no-op under the active ZIP.
+        const explicitGlobal=await api(env,admin,'/api/admin/koin/policies/global','POST',{
+          targetWinrate:50,
+          reason:'QA fixture: explicit Admin Global policy before legacy symbol migration'
+        },'policy-global-explicit-qa-000001');
+        assert.equal(explicitGlobal.status,201);
+        assert.equal(explicitGlobal.body.policy.targetWinrate,50);
+      }
     }
     assert.equal(usersInserted,true);
 
@@ -126,10 +138,10 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     assert.equal(Number(preservedLegacyAccount.reserved_cents),10000);
     assert.equal(Number(database.prepare("SELECT COUNT(*) AS count FROM koin_ledger WHERE user_id=? AND event_type='ROUND_RESERVED'").get(memberCId).count),1);
 
-    const seeded=database.prepare("SELECT target_winrate_bp,distribution_mode,is_enabled FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL ORDER BY version DESC LIMIT 1").get();
-    assert.equal(Number(seeded.target_winrate_bp),5000);
-    assert.equal(seeded.distribution_mode,'PROBABILITY');
-    assert.equal(Number(seeded.is_enabled),1);
+    const configuredGlobal=database.prepare("SELECT target_winrate_bp,distribution_mode,is_enabled FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL ORDER BY version DESC LIMIT 1").get();
+    assert.equal(Number(configuredGlobal.target_winrate_bp),5000);
+    assert.equal(configuredGlobal.distribution_mode,'PROBABILITY');
+    assert.equal(Number(configuredGlobal.is_enabled),1);
     fakeNow=RealDate.now()+60000;
     globalThis.Date=TestDate;
     const effectiveAt=new Date(fakeNow-1000).toISOString();
