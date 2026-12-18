@@ -5975,3 +5975,16 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - docs/gate0/GATE0_DECISION.md — commit 18f33b55a92af1da418f6d52d367b0c11e4d94e6
 - No application source/test code, D1 schema/data, Worker, public/auth page, user, policy, balance, ledger, round or production resource changed.
 - Next exact task: G0-MEMBER-14-STATE-ACCEPTANCE-060 — compare each of the 14 authoritative derived-state mockups against the current Member UI state machine and tests, then mark implemented/partial/missing with source evidence. Gate 0 remains NO-GO.
+
+## Run 300 follow-up — G0-MEMBER-14-STATE-ACCEPTANCE-060 CLOSED
+
+- Opened the 14-state overview and inspected current main Member UI source and tests. Matrix: 6 PASS, 6 PARTIAL, 2 MISSING.
+- PASS: Drawer, Pilih Grafik, Preview, Profil, Keluar, disabled Top Up. PARTIAL: Konfirmasi, Processing, Ronde Aktif, Hasil Ronde, Detail Log, Empty States. MISSING: Detail Riwayat Koin (state18) and Detail Notifikasi (state19).
+- Current code has no ledger-detail route/function; Koin Bag ledger rows are not clickable. Notification inbox marks read but has no detail route. Processing is only button text; active card has no countdown; result is a reduced overlay. Confirmation disclosure/payout copy mismatches the active ZIP.
+- Evidence: docs/gate0/evidence/run300-member-14-state-acceptance-20261218.md.
+- docs/gate0/evidence/run300-member-14-state-acceptance-20261218.md — commit efbaaba311aaa97a47d1e794ffdfec27a7c97075
+- docs/gate0/FRONTEND_ROUTE_MAP.md — commit dacfd906b92c494b7478218fc606cb54ab00fecf
+- docs/gate0/QA_RELEASE_BASELINE.md — commit 63cc388e27ef7fd80793aeb5fd3258a5b28ad39c
+- docs/gate0/GATE0_DECISION.md — commit 42a37a83ddf4870f794ff8c7a32ca7ce0511c6dc
+- No application source/test code, D1 schema/data, Worker, public/auth page, user, balance, ledger, round or production resource changed.
+- Next exact task: G0-ROUND-RECOVERY-SETTLEMENT-061 — audit server state transitions, idempotent settlement, technical-state recovery and refresh/reconnect behavior against the active ZIP; use existing integration/recovery tests and source line evidence. Gate 0 remains NO-GO.
