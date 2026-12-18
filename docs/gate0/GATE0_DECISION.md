@@ -7688,3 +7688,9 @@ This closes the candidate test task only. Overall Gate 0 remains NO-GO.
 | Payout and distribution | NO-GO | Production triggers remain PROBABILITY-only, reject BATCH_QUOTA, and enforce 85–95% / 1.85x–1.95x rather than the active 0.89–0.95 win-profit contract. |
 
 Correction: prior Run 303 evidence that described 50,000 as the active ZIP maximum is superseded. Both initial Global target and maximum stake must remain BELUM DIKETAHUI. Evidence: evidence/run303-active-zip-contract-reconciliation-20261218.md.
+
+## Run 303 — main 7b77 CI outcome
+
+- Current main 7b77dfbf132c60d9cc985a4aca6b522e4ec6076f Actions #1868 SUCCESS: npm run check PASS, npm test 404/404 PASS, isolated local D1 migration history PASS; production deploy SKIPPED.
+- This is code/CI evidence only. The 50% Global seed and 50,000 stake cap in migrations 0031/0032 are not specified by the active ZIP and remain unapproved; production D1 remains at 0028.
+- Gate 0 remains NO-GO.
