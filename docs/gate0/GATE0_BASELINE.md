@@ -2442,3 +2442,15 @@ Library file `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` reopened and ma
 - Worker bindings expose DB, Admin credential names, and Google OAuth secret names; Owner credential/bootstrap-key names are absent. Secret values were not read.
 - Production mode remained read-only; no Worker, D1, traffic, public/auth, user, session, balance, ledger, round, settlement, or secret changes.
 - Evidence: `evidence/run314-owner-bootstrap-koin-write-gate-20261219-0327wib.md`.
+
+## Run 315 — baseline identity refresh (2026-12-19T04:30:54+07:00)
+
+- Authoritative ZIP SHA-256 matched: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; CRC PASS; 64/64 manifest hashes and sizes matched.
+- Current `main`: `a50563416a4ae7a969aeba8c26a7555a7058b4a5`. Audit branch `audit/gate0-v11`; this run's final audit commit is recorded in the execution response.
+- Worker `biner`: active v89, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, traffic 100%; domain `https://biner.my.id`.
+- D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, production backend; 28 applied migrations through 0028.
+- D1 Studio lists 24 application tables; D1 database-list metadata says `num_tables=0`. The discrepancy is BELUM DIKETAHUI.
+- Read-only D1 counts: Owner/owner_guard 0/0; sessions 4; Koin accounts/ledger/rounds/policies/batches/Admin operations/audit 0; legacy wallets 18; `koin_policy_control.is_paused=0`. Every query `rowsWritten=0`; `changed_db=false`.
+- Worker settings do not expose Owner credential/bootstrap-key binding names. Secret values were not read.
+- Mode: production read-only metadata/SELECT; candidate branch CI only. No DDL/DML, migration, provisioning, deployment, or production mutation.
+
