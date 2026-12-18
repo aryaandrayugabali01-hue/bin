@@ -5959,3 +5959,19 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - docs/gate0/FRONTEND_ROUTE_MAP.md — commit 075da01cdc6e2fa03833df111c848b1e0cfe6832
 - docs/gate0/GATE0_DECISION.md — commit 5de4d175971fbba3a25f923e9d913552761bad98
 - Next exact task: G0-ADMIN-WINRATE-3-SCREEN-ACCEPTANCE-059 — map the three Admin Winrate artboards against the current single-tab/panel implementation and existing tests, then record exact missing controls and states. No code or production changes until Gate 0 GO.
+
+## Run 300 follow-up — G0-ADMIN-WINRATE-3-SCREEN-ACCEPTANCE-059 CLOSED
+
+- Opened all three authoritative mockups 24 Global, 25 Per User and 26 Audit Log and compared them to current main src/ui.js, src/koin-engine.js, and Admin Winrate tests.
+- Current UI is one combined Winrate panel plus generic Audit Log. Missing controls/screens: Global mode/batch, batch size, effective start/end, pause, projection preview, Per User search/override toggle/explicit save/reason, and dedicated policy audit detail.
+- Backend has effectiveAt/expiresAt/reason/enabled, pause and policy-audit read endpoints, but forces PROBABILITY and batchSize=null; mode/batchSize request fields are rejected. No BATCH_QUOTA allocator/create route.
+- Tests admin-winrate-slider (6 tests) and koin-admin-ui (3 tests) verify sliders and 1.85x–1.95x; koin-engine.test.mjs line 275 asserts BATCH_QUOTA retired. Active ZIP requires BATCH_QUOTA and profit factor 0.89–0.95. Green CI does not close this acceptance.
+- Member Koin views pass inspected non-cash/Top-Up-disabled tests; legacy deposit/withdraw functions remain in the bundle but Member route allowlist excludes them and legacy financial APIs are guarded with 410 before D1 access.
+- Evidence: docs/gate0/evidence/run300-admin-winrate-3-screen-acceptance-20261218.md.
+- docs/gate0/evidence/run300-admin-winrate-3-screen-acceptance-20261218.md — commit 444223eeb3bcb9539e10e2876a3d9bb8ea3d6863
+- docs/gate0/OUTCOME_ADMIN_AUDIT.md — commit 0c1548b2f74bf9bcc23713dd242b44aedba5a958
+- docs/gate0/FRONTEND_ROUTE_MAP.md — commit 9ac347333687e94c2f119b9ae0eebbc5bf3935f2
+- docs/gate0/QA_RELEASE_BASELINE.md — commit 94cd7dbd01649c2341f69c93cb8f8c3dea1d076b
+- docs/gate0/GATE0_DECISION.md — commit 18f33b55a92af1da418f6d52d367b0c11e4d94e6
+- No application source/test code, D1 schema/data, Worker, public/auth page, user, policy, balance, ledger, round or production resource changed.
+- Next exact task: G0-MEMBER-14-STATE-ACCEPTANCE-060 — compare each of the 14 authoritative derived-state mockups against the current Member UI state machine and tests, then mark implemented/partial/missing with source evidence. Gate 0 remains NO-GO.
