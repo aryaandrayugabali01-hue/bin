@@ -2256,3 +2256,14 @@ A local in-memory SQLite fixture using the migration 0028 settlement trigger rej
 - `koin_accounts` stores materialized `available_cents` / `reserved_cents`. `koin_ledger` stores immutable deltas and after-balances with per-user unique idempotency key. Reserve/settlement triggers update accounts and ledger atomically within the D1 statement transaction semantics; no operational Koin rows exist to reconcile.
 - Production trigger `koin_policy_config_only_winrate` and `koin_round_probability_only` reject BATCH_QUOTA. `koin_round_validate_settlement` enforces 85–95% profit and 1.85x–1.95x total. `koin_round_validate_stake_bounds` enforces 100–100,000 Koin, which is not specified by the active ZIP.
 - All SQL was SELECT-only; every query returned `rows_written=0`, `changes=0`, `changed_db=false`. No DDL/DML/migration executed.
+
+
+## Run 310 — live production D1 schema and trigger recheck (2026-12-19T00:23:00+07:00)
+
+- D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`; 25 non-system tables (24 application tables plus `_cf_KV`); 28 applied migrations through `0028_winrate_multiplier_contract.sql`.
+- Aggregate rows: users 5; Owner 0; owner_guard 0; legacy wallets 18; legacy ledger 0; deposit/withdrawal/exchange 0; sessions 4; Koin accounts/ledger/rounds/policy versions/policy batches all 0.
+- Actual `koin_rounds` DDL still checks legacy `.vxc` symbols. Its table enum permits PROBABILITY and BATCH_QUOTA, but live triggers reject BATCH_QUOTA and enforce PROBABILITY-only policy/round insertion.
+- Live settlement trigger enforces win-profit 85–95% and total multiplier 18,500–19,500 bp. Stake trigger enforces 100–100,000 Koin; active ZIP does not set an approved stake minimum/maximum, so both remain BELUM DIKETAHUI.
+- Materialized `koin_accounts` and immutable `koin_ledger` are updated by reservation/settlement triggers; there are no operational Koin rows to reconcile.
+- All D1 SQL was SELECT-only. Each query reported `rows_written=0` and `changed_db=false`; no DDL/DML/migration/restore was executed.
+- Evidence: `evidence/run310-live-d1-public-provider-branch-recheck-20261219-0023wib.md`.
