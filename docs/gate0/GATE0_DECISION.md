@@ -8058,3 +8058,10 @@ Overall Gate 0 remains **NO-GO**. No production DDL/DML, migration, secret mutat
 | Market Reference | NO-GO | Provider mapping lacks direct XAU/USD and EUR/USD, lacks 30m; current Koin UI uses placeholders. |
 
 Gate 0 remains **NO-GO**. These frontend findings are source-only and do not authorize Phase 1 changes before public baseline completion. Evidence: `evidence/run311-owner-zip-authority-20261219.md`.
+
+
+## Run 311 follow-up — exact-head candidate CI passed, Gate 0 still NO-GO (2026-12-19)
+
+- PR #126 head `7e7751f7ac9e41be4660331aab0a42514903ec99`, 48 ahead / 0 behind, draft/open, mergeable=true. CI `50364024468` SUCCESS: 412/412 tests pass, isolated local D1 migration pass, source pack/check pass; deployment skipped.
+- Owner security code has automated coverage, but no independent security review. Production Owner identity/custody and required secret bindings are unresolved. Public HTTP/screenshot baseline, D1 restore rehearsal, Worker rollback rehearsal, and market pair/license acceptance remain open.
+- Automated candidate CI does not override any Gate 0 critical unknown. Overall decision remains **NO-GO**.
