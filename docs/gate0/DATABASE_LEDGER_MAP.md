@@ -2282,3 +2282,13 @@ Read-only `sqlite_master` inspection of production D1 confirms:
 - Production counts remain policy batches 0, Koin accounts/ledger/rounds/policy versions 0. All inspection was SELECT-only; rows_written=0, changed_db=false.
 
 Source cross-check: `src/koin-engine.js` main lines 83, 94–95, 173–190, and 244–264 keep `effective_winrate_bp` separate from `win_profit_percent`. Evidence: `evidence/run311-owner-zip-authority-20261219.md`.
+
+
+## Run 312 — production D1 live row-count refresh
+
+- D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 24 application tables; 28 applied migrations through `0028_winrate_multiplier_contract.sql`.
+- Aggregate counts: users 5 (Admin 1, Member 4), Owner 0, `owner_guard` 0, sessions 4, legacy wallets 18, legacy ledger 0.
+- Koin counts: accounts 0, ledger 0, rounds 0, policy versions 0, policy audit 0, batches 0, Admin operations 0; policy-control singleton 1 with `is_paused=0`.
+- Idempotency rows 0. All queries were SELECT-only; rows_written=0; changed_db=false.
+- Current main has 0029 and 0030 pending on production D1. 0030 adds canonical market symbols, but production D1 remains at 0028 and still has the legacy `.vxc` symbol CHECK.
+- Full query results and source evidence: `evidence/run312-live-worker-v89-koin-admin-write-surface-20261219-0156wib.md`.
