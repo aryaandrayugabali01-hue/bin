@@ -892,3 +892,10 @@ This is an additional blocker: Koin Arena itself does not call this endpoint and
 - `src/index.js` blob `703d651298f3c33f82819ee94c4afff0263de876`, lines 635–640: GET `/api/market` calls `marketData()` without passing the symbol query and returns a generic snapshot or an unavailable payload. The query parameter is accepted by the route guard but not dispatched to the chart-symbol loader.
 - Active ZIP requires BTC/USDT, ETH/USDT, XAU/USD, EUR/USD and 1m/5m/15m/30m/1H. Current main source does not match the symbol/timeframe contract. Active Worker v89 predates current main; exact deployed source mapping remains BELUM DIKETAHUI.
 - Market Reference remains NO-GO; no implementation or live market/trading action was performed. Evidence: `evidence/run299-market-reference-source-recheck-20261218.md`.
+
+
+## Run 300 — current-main Market Reference revalidation (2026-12-18T17:58:31+07:00)
+
+- Re-fetched src/market-data.js at current main; blob remains d6913319fcdf4268022f8ef6cee02b157f24fc43. The source supports PAXG/BTC/ETH/BNB/SOL/XRP/GOLD, not XAU/USD or EUR/USD; required 30m interval is absent. Cache TTL is 5s and stale fallback is 60s.
+- GET /api/market still does not pass the symbol query to the chart loader in current main. This is source evidence only; active Worker v89 source-to-commit mapping remains BELUM DIKETAHUI.
+- Market Reference remains NO-GO. No market outcome dependency or live trade operation was changed. Evidence: evidence/run300-live-d1-worker-source-recheck-20261218-1758wib.md.
