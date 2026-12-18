@@ -438,3 +438,37 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 - Open: independent Owner security review; Owner and verified Member setup; production policy/migration acceptance; manual snapshot restore run; production D1 restore/undo; Worker rollback; branch protection; public/auth browser and live Market Reference acceptance.
 
 **Next exact action:** finish PR #102 exact-head tests and independent security review; then run the manual snapshot workflow against the current production snapshot into local D1, and gather the remaining production/browser/recovery evidence before any controlled release.
+
+## 18. Audit PDF repository / CI dan koreksi kandidat — 2026-12-19
+
+**Sumber audit:** `Membongkar Fondasi Proyek: Koreksi Audit, Diagnosa Kegagalan CI, dan Peta Jalan Menuju Produksi yang Andal` (15 halaman).  
+**Target kode:** PR #126, branch `candidate/gate0-zip-contract-owner-20261219`, base main `a50563416a4ae7a969aeba8c26a7555a7058b4a5`.  
+**Status kerja:** IN PROGRESS; kandidat non-produksi. Gate 0 tetap NO-GO.
+
+### Koreksi berbasis bukti
+
+- `tests/` memang ada dan berisi 64 file test `.test.mjs` pada tree yang diperiksa. Jadi klaim “folder tests tidak ada” tidak sesuai fakta.
+- `.gitignore` ada dan mengecualikan `node_modules/`, `.env`, `.env.*`, `.dev.vars`, `dist/`, dan `coverage/`. Tree saat ini hanya melacak `.env.example`; pencarian commit historis untuk path persis `.env` dan `node_modules` tidak mengembalikan riwayat. Belum terbukti bahwa semua kemungkinan nama secret file historis pernah bersih, tetapi tidak ada dasar untuk history rewrite atau secret rotation.
+- Aplikasi aktif adalah Cloudflare Workers + D1, bukan Next.js/Express. Hipotesis `AUTH_SECRET` / `NEXTAUTH_SECRET` pada PDF tidak cocok dengan kontrak autentikasi aktif. Nama binding Owner yang digunakan kode adalah `OWNER_USERNAME`, `OWNER_PASSWORD`, dan `BINER_BOOTSTRAP_KEY`.
+- Riwayat CI yang campuran telah diamati, tetapi kegagalan run #1955/#1966 pada kandidat sebelumnya sebagian besar berasal dari ketidakselarasan test/fixture atau perubahan kandidat yang melanggar amendment produk. Belum ada bukti dari PDF untuk menetapkan dependency flakiness, race condition generik, atau secret environment sebagai root cause.
+- Rekomendasi 80% coverage belum didukung laporan coverage aktual. Referensi TOCTOU pada halaman 8 mengarah ke issue repository lain, bukan bukti kerentanan BINER.
+- CI/CD sudah tersedia dengan release workflow eksplisit. Dependabot sebelumnya belum ditemukan; konfigurasi mingguan untuk npm dan GitHub Actions ditambahkan di kandidat.
+
+### Perubahan kandidat
+
+- Mengembalikan `src/koin-engine.js`, `src/ui.js`, migrasi `0031` dan `0032`, serta empat tes Koin ke versi main yang mengikuti amendment produk 15 Desember.
+- Menghapus kandidat migrasi `0034_restore_zip_batch_and_payout_contract.sql` yang akan menghidupkan kembali BATCH_QUOTA dan aturan payout historis.
+- Menyesuaikan README stake cap menjadi 50.000 Koin dan menulis ulang rekonsiliasi produk agar membedakan ZIP historis dari amendment aktif 15 Desember.
+- Menjaga Owner singleton, Member-first bootstrap, CSRF same-origin dan dual rate limiting dalam kandidat. Bootstrap sukses hanya menghapus bucket identitas; shared IP bucket tetap dipertahankan.
+- Memperbarui tes Owner limiter dan tes Admin unknown identifier sesuai perilaku runtime.
+- Menambahkan `SECURITY.md`, `CONTRIBUTING.md`, dan `.github/dependabot.yml`.
+
+### Validasi dan batas produksi
+
+- Exact candidate head saat checkpoint ini: `76aa4f545d4355191b16869564420c7b26bb376b`.
+- GitHub Actions run #1971 / `50361111002`: source packing PASS; install dependencies PASS; full migration history pada isolated local D1 PASS; `npm run check && npm test` masih IN PROGRESS pada pemeriksaan terakhir. Hasil akhir suite belum diketahui.
+- Deploy job tidak berjalan untuk pull request. Tidak ada remote D1 migration, production DML, secret read/write, Owner provisioning, Worker deployment, atau traffic change.
+- PR #126 masih DRAFT dan tidak memiliki independent human security review. Identitas Owner produksi, approver, kustodian secret utama/cadangan, otoritas reset/rotasi/revokasi, dan hubungan username kontrol ke akun Member tetap BELUM DIKETAHUI.
+- Worker production, D1 production, balances/ledger, sessions, domain, dan production secret store tidak diubah.
+
+**Next exact action:** ambil hasil akhir exact-head Actions #1971; jika lulus, update checkpoint dengan bukti lengkap dan lakukan satu verifikasi exact-head terakhir setelah commit checkpoint. Gate 0 tetap NO-GO sampai independent security review dan bukti backup/restore D1, Worker rollback, Owner custody, live smoke/QA, serta acceptance produksi tersedia.
