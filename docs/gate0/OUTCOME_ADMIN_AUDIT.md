@@ -1489,3 +1489,12 @@ Current-main migration `0029_seed_global_winrate_50.sql` inserts a fixed Global 
 - Admin UI has one Winrate tab containing Global and Per User sliders plus history tables, not three distinct Winrate screens. It advertises total multiplier 1.85x–1.95x including stake, which conflicts with the active ZIP profit factor 0.89–0.95.
 - Engine forces PROBABILITY and exposes only GET batches; no BATCH_QUOTA allocation/creation endpoint exists. Current tests explicitly assert BATCH_QUOTA retired, which conflicts with the active ZIP.
 - Evidence: `evidence/run299-admin-winrate-controls-audit-20261218.md`. Admin Winrate remains NO-GO.
+
+
+## Run 300 — live engine/schema conformance refresh (2026-12-18T17:58:31+07:00)
+
+- Current main src/koin-engine.js blob a7f05d48dc95c113fa9651cf179af580cceb95d2 forces PROBABILITY, uses total multiplier bounds 18500–19500, and does not create or allocate BATCH_QUOTA batches. Production triggers independently enforce the same restrictions.
+- Active ZIP requires PROBABILITY and BATCH_QUOTA, with Global and each Per User batch isolated, and profit factor 0.89–0.95. Production/current-main contract remains incompatible; Gate 0 outcome/Admin = NO-GO.
+- Migration 0030 on main (blob 51fbf26192e2f14c321256c55307ba8fad6dff40) permits BATCH_QUOTA in a table CHECK but recreates the PROBABILITY-only trigger and 18500–19500 payout snapshot bounds; do not treat it as operational BATCH_QUOTA support.
+- Stake limit correction: the active ZIP has no explicit min/max stake amount. Previous report text claiming a final 50,000 maximum is unsupported by the active package. Current source's 100–100,000 bounds are observed behavior; approved limits remain BELUM DIKETAHUI.
+- Production Koin account/ledger/round/policy rows remain zero; no live round or settlement was exercised. Evidence: evidence/run300-live-d1-worker-source-recheck-20261218-1758wib.md.
