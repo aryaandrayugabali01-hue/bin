@@ -5946,3 +5946,16 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - docs/gate0/evidence/run300-live-d1-worker-source-recheck-20261218-1758wib.md — commit 9673612161d6d421792329aed94b25719612fb29
 - Production impact remains NONE; export was schema-only/read-only; rows_written=0; changed_db=false. No public/auth source, Worker, D1 schema/data, balances, ledger, rounds, settlements, users, sessions or secrets changed.
 - Next exact task: G0-PUBLIC-LEGAL-VISUAL-COMPARE-050 remains rate-limited; continue independent Member/Admin acceptance and current-main/v89 source delta review while waiting for the browser capture window. Gate 0 remains NO-GO.
+
+## Run 300 follow-up — G0-MAIN-V89-DELTA-REVIEW-058 CLOSED
+
+- Compared current main 3999a6df6d46c9ea416d26fcd1eb48c75354ba73 with deployed provenance commit 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f (30 commits ahead, 0 behind).
+- src/ui.js: deployed blob 851cf271f31aa8fbd5b17cbb80eb60ef197c5c65; main blob d2b5a7cd2c54ac2da15aa976127bb141fbfbf693; 355 additions/121 deletions. Lines 1–3767 identical; authView() exact identical. refresh() adds Member Koin data load only inside isMember guard (role=user and portal=user). api() only attaches HTTP status on failures.
+- src/koin-engine.js changed one line only: legacy .vxc symbols replaced by BTC/USDT, ETH/USDT, XAU/USD, EUR/USD. No BATCH_QUOTA or payout-range correction in this delta.
+- Public/auth source-delta impact PASS. Public visual baseline remains PARTIAL; this is not a screenshot comparison. No source changes made.
+- Evidence: docs/gate0/evidence/run300-main-v89-delta-review-20261218.md.
+- docs/gate0/evidence/run300-main-v89-delta-review-20261218.md — commit ee311d5d4e5b4c8fa097c9066dc1a71979a80440
+- docs/gate0/PUBLIC_BASELINE.md — commit 9eb1d03cff2e971770eddd5d94ba638429d51a9e
+- docs/gate0/FRONTEND_ROUTE_MAP.md — commit 075da01cdc6e2fa03833df111c848b1e0cfe6832
+- docs/gate0/GATE0_DECISION.md — commit 5de4d175971fbba3a25f923e9d913552761bad98
+- Next exact task: G0-ADMIN-WINRATE-3-SCREEN-ACCEPTANCE-059 — map the three Admin Winrate artboards against the current single-tab/panel implementation and existing tests, then record exact missing controls and states. No code or production changes until Gate 0 GO.
