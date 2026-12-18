@@ -1,0 +1,68 @@
+# Run 311 — Owner security candidate and exact ZIP authority correction
+
+**Task ID:** `G0-RUN311-OWNER-PR-RECONCILIATION-AND-EXACT-HEAD-VALIDATION`  
+**Timestamp:** `2026-12-19T18:38:10Z` / `2026-12-19 01:38:10 Asia/Jakarta`  
+**Mode:** production read-only; source/test work on existing non-production candidate branch only.
+
+## 1. Authoritative package re-opened
+
+- Library file: `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`.
+- Original filename: `BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip`.
+- SHA-256: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad` — exact match.
+- `unzip -t`: PASS.
+- ZIP entries: 65; manifest file count: 64; checked all 64 manifest SHA-256 values; mismatches 0; missing 0.
+- Read package root README and the active Master Plan, Product Decisions, 11 December Revision Notes, Admin Winrate specification, and relevant Gate 0/contract documents.
+- Confirmed the written payout contract: `N=M×r`, `H=M+N`, `r=0.89–0.95` in 0.01 steps. This is a **profit factor after MENANG**, not a Winrate. Total prize is 1.89x–1.95x including stake. Winrate independently determines MENANG/KALAH.
+- Confirmed the ZIP retains `PROBABILITY` and `BATCH_QUOTA`, with Global and each Per User batch isolated. Numeric initial Global seed and fixed stake min/max are not set by the package.
+
+## 2. Repository and candidate branches
+
+- Current `main`: `a50563416a4ae7a969aeba8c26a7555a7058b4a5`.
+- Existing audit branch `audit/gate0-v11`: PR #60 head `a518d23e5540db915f1f6c03aa56b1612d603075`; compare to current main is 1,198 ahead / 15 behind, merge base `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`. Keep draft/open and do not merge the divergent audit history.
+- PR #102: open, non-mergeable; head `7390f5c539a491c852227a475b2b623372671511`, 82 commits ahead / 15 behind current main. Not used directly as merge candidate.
+- PR #126: draft/open, mergeable, based on current main; branch `candidate/gate0-zip-contract-owner-20261219`, final documentation head at capture `ec84cb4298041172266f5a7a3965c30c110c8af1`, 40 ahead / 0 behind. No independent review recorded.
+- PR #126 exact-head CI run `50362463950`: source packing PASS, dependency installation PASS, full migration history on isolated local D1 PASS; source/regression test step still IN_PROGRESS at capture. Do not claim exact-head CI PASS.
+- Current main CI run `50320485056`: validate SUCCESS; Worker deployment job SKIPPED.
+
+## 3. Owner security candidate review
+
+Candidate source changes on PR #126:
+
+- Owner control login requires exactly one active Owner row bound to `owner_guard.singleton_id=1`; it no longer creates or adopts an Owner during login.
+- First claim is a separate authenticated Member bootstrap flow, with bootstrap key and Owner credential pair; the claim/session/audit operations are intended to be atomic in one D1 batch.
+- Cookie-authenticated mutations fail closed when same-origin proof is absent or mismatched.
+- IP and identity rate limits run before account lookup and expensive password verification; successful login clears only the identity bucket.
+- Isolated Wrangler/D1 tests cover concurrent singleton claim, guard-bound login, unguarded legacy Owner rejection, inactive Owner rejection, and missing-origin mutation rejection.
+
+Production Owner identity, approver, custodians, recovery authority, and the formal Member-to-Owner identity mapping remain **BELUM DIKETAHUI**. No person or account is assigned by this audit. Production secret metadata currently has only Admin and Google OAuth names; `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent. Secret values were not accessed. No independent security review exists on PR #126.
+
+## 4. Production Worker and D1 read-only snapshot
+
+- Worker `biner`: version 89, version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic.
+- Domain: `https://biner.my.id`.
+- D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Applied production migrations: 28, through `0028_winrate_multiplier_contract.sql`.
+- Aggregate roles: Admin 1, user 4, Owner 0; `owner_guard` 0.
+- Queried Koin accounts, ledger, rounds, policy versions, and policy batches: each 0 rows. Legacy wallets: 18 rows.
+- SQL was SELECT-only; every returned query reports `rowsWritten=0`. No D1 schema/data mutation occurred.
+
+## 5. Public baseline recheck
+
+- Web open for `/`, `/privacy`, `/terms`, and `/api/health` returned inaccessible-URL errors before an HTTP response.
+- Direct `curl` from the available runtime failed DNS resolution for `biner.my.id` (exit 6) before HTTP. No status code is asserted.
+- No new screenshot or screenshot hash was produced. Public/auth status remains BELUM DIKETAHUI/PARTIAL.
+- Public/auth pages, routes, assets, and shared components were not changed.
+
+## 6. Current official documentation checks
+
+- Cloudflare D1 Time Travel documentation (last updated 8 Dec 2026): Time Travel is always on; retention is 7 days on Workers Free and 30 days on Workers Paid. A restore overwrites the database in place and is destructive. No production restore was run. <https://developers.cloudflare.com/d1/reference/time-travel/>
+- Cloudflare Workers rollback documentation (last updated 19 Nov 2026): rollback creates a deployment routing 100% traffic to the selected version; it does not roll back D1/resource state, and schema/binding compatibility must be checked. No rollback rehearsal was run. <https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/>
+- Twelve Data official pricing/usage: Basic is internal-only; external display requires Venture/Enterprise and is subject to exchange licensing and additional approval for regions outside the US. Venture lists 610 API credits/min from USD 149/month. Current account entitlement and exact symbol coverage remain BELUM DIKETAHUI. <https://twelvedata.com/pricing> <https://twelvedata.com/pricing-business> <https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data>
+
+## 7. Corrections and next task
+
+- Repository docs that treated a 15 December amendment as overriding the final ZIP are now marked historical/non-active on PR #126. README, CONTRIBUTING, execution workflow, baseline manifest, execution checkpoint, and Koin reconciliation docs were corrected to the exact ZIP authority.
+- Explicitly corrected the conceptual distinction: 85–95% profit factor in older source is not Winrate; the active ZIP profit factor is 89–95% and Winrate is a separate 0–100% Admin-controlled outcome distribution.
+- Gate 0 remains **NO-GO**: exact-head CI and independent review are pending; Owner identity/custody and secret bindings are absent; public HTTP status/screenshots are unavailable; backup/restore and Worker rollback rehearsals are incomplete; production source/schema parity is not established.
+- No production Worker, D1, traffic, public/auth page, balance, ledger, round, settlement, user, session, or secret was changed.
+- Next exact task: `G0-RUN312-EXACT-HEAD-CI-OWNER-REVIEW-AND-RESTORE-ROLLBACK-EVIDENCE` — close the exact-head CI result on PR #126, inspect test logs and remaining Owner bootstrap risks, and continue non-destructive backup/restore plus Worker rollback evidence.
