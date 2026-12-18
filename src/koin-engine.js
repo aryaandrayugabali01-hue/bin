@@ -210,7 +210,6 @@ export function validateRoundInput(body) {
   const stakeCents = parseKoinCents(body.stake ?? body.amount ?? body.koin);
   return { symbol, direction, duration, stakeCents };
 }
-}
 async function allocateBatchRound(env, userId, policy, now) {
   const scope = policy.scope;
   const targetUserId = scope === 'PER_USER' ? userId : null;
