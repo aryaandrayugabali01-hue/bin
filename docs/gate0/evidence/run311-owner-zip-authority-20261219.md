@@ -76,3 +76,26 @@ Production Owner identity, approver, custodians, recovery authority, and the for
 - D1 database metadata confirms version `production`; read-only Time Travel bookmark returned `0000038e-00000000-00005145-510a346c42182f3042d3ebcf26fd1f52`. This is a current bookmark only, not a completed restore rehearsal.
 - Worker v88 rollback candidate `e24e7101-f494-4947-844a-e8c5a5b2721d` was inspected read-only. It has the same `DB` D1 binding UUID as v89 (`25ca82bc-ff0a-48ef-8a53-71cfa9832485`) and the same Admin/Google secret binding names. No rollback was executed; code/static asset compatibility and rollback rehearsal remain open.
 - D1 Time Travel restore is destructive and overwrites the database in place; no production restore was attempted. Cloudflare Workers rollback routes 100% traffic to the selected version but does not revert D1 state. See official docs listed in section 6.
+
+
+## 9. Frontend route and Market Reference source audit — 19 December 2026
+
+### Member route and UI
+
+- `src/ui.js:5358` renders the nine Koin Member screens when `role=user` and `portal=user`; it overrides legacy Member view functions with `memberKoinHomeView`, `memberKoinArenaView`, `memberKoinRoundsView`, `memberKoinLogView`, `memberKoinStatsView`, `memberKoinBagView`, `memberKoinProfileView`, `memberKoinNotificationsView`, and `memberKoinHelpView` plus secondary states. The Member route guard excludes old deposit/exchange/withdraw/trade pages and redirects them to `home`. Old legacy UI strings containing Rp and DATA CONTOH remain in source, but are outside the current `userArea` render allowlist; this still needs a route-level browser smoke proof.
+- `src/ui.js:4856` maps secondary pages to bottom-nav targets: `koin-round-detail` and `koin-topup-detail` to Log, `account-settings`, password, verification, and settings to Profil, and `all-symbols` to Arena. Active ZIP requires secondary/detail screens to highlight no bottom-nav tab. This is a proven frontend mismatch.
+- `src/ui.js:5079-5158` Arena has the four requested symbols, but each quote and chart is a placeholder. It exposes durations 15s/30s/45s/60s/5m. It still displays stake 100–50,000 and total payout 1.85x–1.95x, neither of which matches the active ZIP contract. The confirmation sheet does not contain the exact required disclosure sentence.
+- Preview/confirm structure is one preview/confirmation bottom sheet: `data-koin-preview` opens without direction; NAIK/TURUN fills direction; `submitMemberKoinRound` is called only by `data-koin-round-confirm` and POSTs `/api/koin/rounds` with idempotency. Preview itself does not create a round or reserve Koin. This is source-level only; browser interaction/screenshot acceptance remains unverified.
+- `memberKoinCanStart` still enforces 100–50,000 Koin. `memberKoinOutcomeRecord` maps MENANG/KALAH to WIN/LOSS only for result-modal presentation; round list data remains MENANG/KALAH.
+
+### Market Reference
+
+- `src/index.js:653-659` exposes GET `/api/market` using `getLiveMarketSnapshot()`; on failure it returns an empty unavailable snapshot with `marketAvailable=false`. It does not use the result to determine Koin outcomes.
+- `src/market-data.js:1-4` chart intervals include 1m, 5m, 15m, 1H, 4H, 1D, 1W, 1M; **30m is absent**.
+- `src/market-data.js:55-85` Binance maps GOLD/PAXG to PAXGUSDT; `src/market-data.js:132-172` Kraken maps GOLD/PAXG to PAXGUSD. Both are PAXG proxies, not direct XAU/USD.
+- `src/market-data.js:135` chart pair allowlist supports BTC, ETH, BNB, SOL, XRP, PAXG, GOLD; EUR/USD is absent. `getLiveTradeMarketData` is exported but not imported/called by `src/index.js` in the inspected Worker source.
+- `src/market-data.js:175-333` ticker provider order is Kraken → Binance → CoinGecko, for PAXG/BTC/ETH/BNB/SOL/XRP plus a fixed USDT/USD display row. No Twelve Data provider or XAU/USD/EUR/USD feed exists in this path.
+- Ticker cache TTL 5s, max stale 60s; ticker fetch timeout 5s. Chart cache TTL 5s, stale fallback 60s; provider fetch timeout 7s. If all ticker providers fail, cached data is returned stale up to 60s, otherwise the Worker route returns an unavailable empty snapshot.
+- Active ZIP symbols BTC/USDT, ETH/USDT, XAU/USD, EUR/USD and timeframe 30m are not all served by the current Worker. New Koin UI currently shows placeholders for all four. Market Reference remains visual-only; mapping/freshness/error acceptance is NO-GO.
+
+No `src/ui.js`, public/auth page, market provider, Worker, or D1 source was changed in this audit. Evidence is source inspection only; live browser interaction remains unverified.
