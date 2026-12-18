@@ -238,7 +238,7 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
   try {
     await prepareWorkspace(workspace);
     await mkdir(persistDir, { recursive: true });
-    await writeFile(join(workspace, '.dev.vars'), 'BINER_BOOTSTRAP_KEY=' + bootstrapKey + '\n');
+    await writeFile(join(workspace, '.dev.vars'), 'BINER_BOOTSTRAP_KEY=' + bootstrapKey + '\nOWNER_USERNAME=qa-owner-control\nOWNER_PASSWORD=local-only-owner-secret-2026\n');
 
     runWrangler([
       'd1', 'migrations', 'apply', 'biner-db', '--local', '--persist-to', persistDir
@@ -431,7 +431,7 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     const memberBAfterSibling = await api(base, '/api/auth/me', memberBIsolationAuth);
     assert.equal((await memberBAfterSibling.json()).user.display_name, 'QA Member B');
 
-    // No-Origin server-to-server requests remain supported; this path is isolated local QA.
+    // Cookie-authenticated mutations fail closed when Origin and Fetch Metadata are both missing.
     const noOriginMutation = await fetch(base + '/api/profile', {
       method:'PATCH',
       headers:{
@@ -441,9 +441,10 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
       body:JSON.stringify({ name:'QA Member B Server Updated' }),
       signal:AbortSignal.timeout(10000)
     });
-    assert.equal(noOriginMutation.status, 200);
+    assert.equal(noOriginMutation.status, 403);
+    assert.equal((await noOriginMutation.json()).error.code, 'CROSS_ORIGIN_FORBIDDEN');
     const memberBAfterNoOrigin = await api(base, '/api/auth/me', memberBIsolationAuth);
-    assert.equal((await memberBAfterNoOrigin.json()).user.display_name, 'QA Member B Server Updated');
+    assert.equal((await memberBAfterNoOrigin.json()).user.display_name, 'QA Member B');
 
     const rogueSeed = [
       'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
@@ -503,9 +504,7 @@ test('Concurrent Member Owner bootstrap claims exactly one singleton on isolated
   try {
     await prepareWorkspace(workspace);
     await mkdir(persistDir, { recursive: true });
-    // Current main uses bootstrap-key-only mode before the Owner singleton exists.
-    // The test intentionally does not configure direct Owner login credentials.
-    await writeFile(join(workspace, '.dev.vars'), 'BINER_BOOTSTRAP_KEY=' + bootstrapKey + '\n');
+    await writeFile(join(workspace, '.dev.vars'), 'BINER_BOOTSTRAP_KEY=' + bootstrapKey + '\nOWNER_USERNAME=qa-owner-control\nOWNER_PASSWORD=local-only-owner-secret-2026\n');
 
     runWrangler([
       'd1', 'migrations', 'apply', 'biner-db', '--local', '--persist-to', persistDir
@@ -581,21 +580,33 @@ test('Concurrent Member Owner bootstrap claims exactly one singleton on isolated
   }
 });
 
-test('Owner control login provisions or adopts exactly one guard-bound Owner on isolated local D1', {
+test('Owner control login requires an already claimed singleton and never provisions or adopts Owner rows', {
   skip: !enabled,
   timeout: 300000
 }, async () => {
   const ownerUsername = 'qa-owner-control';
   const ownerPassword = 'local-only-owner-secret-2026';
+  const guardedOwnerId = randomUUID();
+  const legacyOwnerId = randomUUID();
+  const inactiveOwnerId = randomUUID();
   const scenarios = [
-    { name:'new Owner creation', seedSql:'', status:200, ownerCount:1, guardCount:1 },
+    { name:'uninitialized Owner login rejected', seedSql:'', status:409, code:'OWNER_NOT_INITIALIZED', ownerCount:0, guardCount:0 },
     {
-      name:'legacy single active Owner adoption',
+      name:'legacy Owner without guard is not silently adopted',
       seedSql: [
         'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
-          [randomUUID(),'legacy-owner@example.test','Legacy Owner','legacy-local-hash','owner','ACTIVE'].map(sqlLiteral).join(',') + ');'
+          [legacyOwnerId,'legacy-owner@example.test','Legacy Owner','legacy-local-hash','owner','ACTIVE'].map(sqlLiteral).join(',') + ');'
       ].join('\n'),
-      status:200, ownerCount:1, guardCount:1, legacy:true
+      status:409, code:'OWNER_SINGLETON_CONFLICT', ownerCount:1, guardCount:0
+    },
+    {
+      name:'guard-bound Owner login succeeds',
+      seedSql: [
+        'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
+          [guardedOwnerId,'guarded-owner@example.test','Guarded Owner','local-hash','owner','ACTIVE'].map(sqlLiteral).join(',') + ');',
+        'INSERT INTO owner_guard(singleton_id,owner_user_id) VALUES (1,' + sqlLiteral(guardedOwnerId) + ');'
+      ].join('\n'),
+      status:200, ownerCount:1, guardCount:1, guarded:true
     },
     {
       name:'multiple Owner rows rejected',
@@ -608,12 +619,13 @@ test('Owner control login provisions or adopts exactly one guard-bound Owner on 
       status:409, code:'OWNER_SINGLETON_CONFLICT', ownerCount:2, guardCount:0
     },
     {
-      name:'inactive legacy Owner rejected',
+      name:'inactive guard-bound Owner rejected',
       seedSql: [
         'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
-          [randomUUID(),'inactive-owner@example.test','Inactive Owner','local-hash','owner','FROZEN'].map(sqlLiteral).join(',') + ');'
+          [inactiveOwnerId,'inactive-owner@example.test','Inactive Owner','local-hash','owner','FROZEN'].map(sqlLiteral).join(',') + ');',
+        'INSERT INTO owner_guard(singleton_id,owner_user_id) VALUES (1,' + sqlLiteral(inactiveOwnerId) + ');'
       ].join('\n'),
-      status:403, code:'CONTROL_ACCOUNT_DISABLED', ownerCount:1, guardCount:0
+      status:403, code:'CONTROL_ACCOUNT_DISABLED', ownerCount:1, guardCount:1
     }
   ];
 
@@ -663,11 +675,8 @@ test('Owner control login provisions or adopts exactly one guard-bound Owner on 
           cookieName:'biner_owner_session', token, origin:base
         });
         assert.equal(ownerRoute.status, 200, scenario.name + ': Owner-only route must accept the new session');
-        if (scenario.legacy) {
-          const legacyId = queryRows(workspace, persistDir,
-            "SELECT id FROM users WHERE email='legacy-owner@example.test' LIMIT 1"
-          )[0]?.id;
-          assert.equal(payload.user.id, legacyId, 'legacy adoption must preserve the existing Owner account ID');
+        if (scenario.guarded) {
+          assert.equal(payload.user.id, guardedOwnerId, 'Owner login must return the identity already bound by owner_guard');
         }
       } else {
         const payload = await login.json();

@@ -389,46 +389,16 @@ function ownerSingletonConflict() {
     code: 'OWNER_SINGLETON_CONFLICT'
   });
 }
-async function ensureOwnerControlUser(env, username, email) {
-  const readOwners = async () => {
-    const result = await env.DB.prepare("SELECT id,email,display_name,role,status FROM users WHERE role='owner' ORDER BY created_at ASC LIMIT 2").all();
-    return result.results || [];
-  };
-  const readGuard = async () => env.DB.prepare('SELECT owner_user_id FROM owner_guard WHERE singleton_id=1').first();
-
-  let owners = await readOwners();
-  let guard = await readGuard();
-  if (guard) {
-    if (owners.length !== 1 || owners[0].id !== guard.owner_user_id) throw ownerSingletonConflict();
-    if (owners[0].status !== 'ACTIVE') {
-      throw Object.assign(new Error('Akun Owner utama dinonaktifkan.'), { status: 403, code: 'CONTROL_ACCOUNT_DISABLED' });
-    }
-    return owners[0];
+async function ensureOwnerControlUser(env) {
+  const ownersResult = await env.DB.prepare("SELECT id,email,display_name,role,status FROM users WHERE role='owner' ORDER BY created_at ASC LIMIT 2").all();
+  const owners = ownersResult.results || [];
+  const guard = await env.DB.prepare('SELECT owner_user_id FROM owner_guard WHERE singleton_id=1').first();
+  if (owners.length !== 1 || !guard || owners[0].id !== guard.owner_user_id) {
+    throw Object.assign(new Error('Owner belum diinisialisasi melalui prosedur bootstrap yang sah.'), {
+      status: 409,
+      code: owners.length === 0 ? 'OWNER_NOT_INITIALIZED' : 'OWNER_SINGLETON_CONFLICT'
+    });
   }
-  if (owners.length > 1) throw ownerSingletonConflict();
-
-  if (owners.length === 1) {
-    const existingOwner = owners[0];
-    if (existingOwner.status !== 'ACTIVE') {
-      throw Object.assign(new Error('Akun Owner utama dinonaktifkan.'), { status: 403, code: 'CONTROL_ACCOUNT_DISABLED' });
-    }
-    await env.DB.batch([
-      env.DB.prepare("INSERT INTO owner_guard(singleton_id,owner_user_id) SELECT 1,? WHERE EXISTS (SELECT 1 FROM users WHERE id=? AND role='owner' AND status='ACTIVE') AND (SELECT COUNT(*) FROM users WHERE role='owner')=1 ON CONFLICT(singleton_id) DO NOTHING")
-        .bind(existingOwner.id, existingOwner.id)
-    ]);
-  } else {
-    const id = uuid();
-    await env.DB.batch([
-      env.DB.prepare("INSERT INTO users(id,email,display_name,password_hash,role,status) SELECT ?,?,?,'control-secret-only','owner','ACTIVE' WHERE NOT EXISTS (SELECT 1 FROM users WHERE role='owner') ON CONFLICT(email) DO NOTHING")
-        .bind(id, email, username),
-      env.DB.prepare("INSERT INTO owner_guard(singleton_id,owner_user_id) SELECT 1,? WHERE EXISTS (SELECT 1 FROM users WHERE id=? AND role='owner' AND status='ACTIVE') AND (SELECT COUNT(*) FROM users WHERE role='owner')=1 ON CONFLICT(singleton_id) DO NOTHING")
-        .bind(id, id)
-    ]);
-  }
-
-  owners = await readOwners();
-  guard = await readGuard();
-  if (owners.length !== 1 || !guard || owners[0].id !== guard.owner_user_id) throw ownerSingletonConflict();
   if (owners[0].status !== 'ACTIVE') {
     throw Object.assign(new Error('Akun Owner utama dinonaktifkan.'), { status: 403, code: 'CONTROL_ACCOUNT_DISABLED' });
   }
@@ -460,26 +430,15 @@ async function controlLogin(request, env, role) {
         { username: env.ADMIN_USERNAME2, password: env.ADMIN_PASSWORD2 }
       ];
   const credentials = configured.filter(item => item.username && item.password);
-  if (role === 'owner' && !credentials.length) return fail('Akun Owner belum dikonfigurasi di Cloudflare Secrets.', 503, 'CONTROL_LOGIN_NOT_CONFIGURED');
+  if (role === 'owner' && !credentials.length) {
+    return fail('Akun Owner belum dikonfigurasi di Cloudflare Secrets.', 503, 'CONTROL_LOGIN_NOT_CONFIGURED');
+  }
   const body = await readJson(request);
   const username = String(body.username || '').trim();
   const password = String(body.password || '');
-  let matched = credentials.some(item => constantTimeEqual(username, item.username) && constantTimeEqual(password, item.password));
-  let account = null;
-  let managedAccountFound = false;
-  if (!matched && role === 'admin' && /^[a-zA-Z0-9_.-]{3,40}$/.test(username)) {
-    const fingerprint = await digest('managed-admin:' + username.toLowerCase());
-    const email = 'managed-admin-' + fingerprint.replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24) + '@internal.biner.invalid';
-    const managed = await env.DB.prepare("SELECT id,email,display_name,role,status,password_hash FROM users WHERE email=? AND role='admin' LIMIT 1").bind(email).first();
-    managedAccountFound = Boolean(managed);
-    if (managed && managed.status === 'ACTIVE' && await verifyPassword(password, managed.password_hash)) {
-      account = managed;
-      matched = true;
-    }
-  }
-  if (role === 'admin' && credentials.length === 0 && !managedAccountFound) {
-    return fail('Akun Admin belum dikonfigurasi. Tambahkan pasangan ADMIN_USERNAME dan ADMIN_PASSWORD (atau ADMIN_USERNAME2 dan ADMIN_PASSWORD2) pada Cloudflare Worker Secrets.', 503, 'CONTROL_LOGIN_NOT_CONFIGURED');
-  }
+
+  // Apply both limits before account lookup and expensive password verification.
+  // Keep the shared IP bucket after success; only clear the identity-specific bucket.
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
   const limiterKeys = [
     ('control-login:' + role + ':ip:' + ip).slice(0, 220),
@@ -488,7 +447,25 @@ async function controlLogin(request, env, role) {
   if (!(await admitDualRateLimitAttempt(env, limiterKeys))) {
     return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
   }
+
+  let matched = credentials.some(item => constantTimeEqual(username, item.username) && constantTimeEqual(password, item.password));
+  let account = null;
+  if (!matched && role === 'admin' && /^[a-zA-Z0-9_.-]{3,40}$/.test(username)) {
+    const fingerprint = await digest('managed-admin:' + username.toLowerCase());
+    const email = 'managed-admin-' + fingerprint.replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24) + '@internal.biner.invalid';
+    const managed = await env.DB.prepare("SELECT id,email,display_name,role,status,password_hash FROM users WHERE email=? AND role='admin' LIMIT 1").bind(email).first();
+    if (managed && managed.status === 'ACTIVE') {
+      if (await verifyPassword(password, managed.password_hash)) {
+        account = managed;
+        matched = true;
+      }
+    } else {
+      // Keep unknown and inactive managed usernames close to the PBKDF2 work path.
+      await hashPassword(password);
+    }
+  }
   if (!matched) return fail('Username atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
+
   await env.DB.prepare('DELETE FROM auth_attempts WHERE key=?').bind(limiterKeys[1]).run();
   if (!account) account = await ensureControlUser(env, role, username);
   const maxAge = role === 'owner' ? 4 * 60 * 60 : 2 * 60 * 60;
@@ -501,6 +478,7 @@ async function controlLogin(request, env, role) {
   };
   return json({ ok: true, authenticated: true, user: user }, 200, { 'Set-Cookie': sessionCookie(token, maxAge, cookieName, role === 'owner' ? 'Strict' : 'Lax') });
 }
+
 
 async function rateLimitAuth(env, key, success) {
   const now = Math.floor(Date.now() / 1000);
@@ -607,8 +585,15 @@ async function routeApi(request, env, ctx) {
   if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
     const origin = request.headers.get('Origin');
     const fetchSite = request.headers.get('Sec-Fetch-Site');
-    if ((origin && origin !== url.origin) || fetchSite === 'cross-site') {
-      return fail('Permintaan lintas origin tidak diizinkan.', 403, 'CROSS_ORIGIN_FORBIDDEN');
+    const sessionCookiePresent = ['biner_session', 'biner_admin_session', 'biner_owner_session']
+      .some(cookieName => Boolean(parseCookie(request, cookieName)));
+    const originMatches = origin === url.origin;
+    const fetchMetadataMatches = fetchSite === 'same-origin';
+    const invalidOrigin = origin !== null && !originMatches;
+    const invalidFetchSite = fetchSite !== null && !fetchMetadataMatches;
+    const missingCookieContext = sessionCookiePresent && !originMatches && !fetchMetadataMatches;
+    if (invalidOrigin || invalidFetchSite || missingCookieContext) {
+      return fail('Permintaan mutasi harus berasal dari origin yang sama.', 403, 'CROSS_ORIGIN_FORBIDDEN');
     }
   }
   if (isLegacyFinancialApiRoute(path, method, url)) {
@@ -837,7 +822,9 @@ if (path === '/api/auth/logout' && method === 'POST') {
     if (ownerUsernameConfigured !== ownerPasswordConfigured) {
       return fail('Konfigurasi kredensial Owner tidak lengkap. OWNER_USERNAME dan OWNER_PASSWORD harus diisi bersama.', 503, 'OWNER_CREDENTIAL_CONFIGURATION_INVALID');
     }
-    if (ownerUsernameConfigured && ownerPasswordConfigured) return fail('Gunakan halaman login Owner terpisah.', 403, 'OWNER_LOGIN_SEPARATE');
+    if (!ownerUsernameConfigured || !ownerPasswordConfigured) {
+      return fail('OWNER_USERNAME dan OWNER_PASSWORD wajib dikonfigurasi sebelum bootstrap Owner.', 503, 'OWNER_CREDENTIAL_CONFIGURATION_REQUIRED');
+    }
     if (!['user', 'owner'].includes(user.role)) {
       return fail('Hanya akun Member yang dapat menginisialisasi Owner.', 403, 'OWNER_BOOTSTRAP_ROLE_FORBIDDEN');
     }
@@ -857,7 +844,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
     if (!constantTimeEqual(supplied, env.BINER_BOOTSTRAP_KEY)) {
       return fail('Kode bootstrap tidak valid.', 403, 'INVALID_BOOTSTRAP_KEY');
     }
-    await env.DB.prepare('DELETE FROM auth_attempts WHERE key=?').bind(bootstrapLimiterKeys[1]).run();
+    await env.DB.batch(bootstrapLimiterKeys.map(key => env.DB.prepare('DELETE FROM auth_attempts WHERE key=?').bind(key)));
 
     const ownersResult = await env.DB.prepare("SELECT id FROM users WHERE role='owner' ORDER BY created_at ASC LIMIT 2").all();
     const owners = ownersResult.results || [];
