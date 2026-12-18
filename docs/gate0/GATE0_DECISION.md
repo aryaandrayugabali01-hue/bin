@@ -7538,3 +7538,11 @@ Cloudflare confirms v89 was uploaded via Wrangler and its metadata contains no G
 
 - Source-level public/auth freeze impact: **PASS** for the v89→main source delta reviewed. The public UI prefix and authView() are identical; the Koin loader runs only for authenticated Member role=user/portal=user; public-shell, legal-pages and index modules match the deployed source map/current main. No public/auth source change is required for this delta.
 - Public visual baseline remains PARTIAL because legal desktop matched captures and complete same-viewport comparison are not yet evidenced. This does not change the overall NO-GO decision.
+
+
+## Run 300 follow-up — Admin Winrate 3-screen acceptance (2026-12-18T17:58:31+07:00)
+
+- Admin Winrate acceptance: **NO-GO**. The current Admin UI is one combined Global/Per User Winrate panel plus generic Audit Log; the three mockup artboards are not implemented as three distinct views. The UI lacks mode/batch, schedule, pause, preview, override toggle, search, explicit save, editable reason and full policy audit fields.
+- Backend exposes schedule/expiry/pause/audit primitives but rejects BATCH_QUOTA/mode/batchSize; tests explicitly assert BATCH_QUOTA retired and 1.85x–1.95x total payout. Green CI therefore does not validate the active ZIP contract.
+- Member Koin views do pass the inspected no-IDR/Top-Up-disabled tests; legacy financial UI functions remain in the bundle but Member route allowlist excludes them and legacy financial API routes return 410 before D1 access.
+- Evidence: evidence/run300-admin-winrate-3-screen-acceptance-20261218.md.
