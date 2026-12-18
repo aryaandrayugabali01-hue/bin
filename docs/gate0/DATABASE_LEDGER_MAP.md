@@ -2246,3 +2246,13 @@ A local in-memory SQLite fixture using the migration 0028 settlement trigger rej
 - Therefore the earlier Run 303 statement that the active ZIP cap is 50,000 is superseded. Active ZIP maximum stake = BELUM DIKETAHUI. Production trigger's 100,000 cap and main migration 0032's 50,000 cap are both unverified against the active ZIP.
 - Current main 7b77dfbf adds migration 0032 (50,000 cap); production remains at 0028 and has not applied it.
 - Evidence: evidence/run303-active-zip-contract-reconciliation-20261218.md.
+
+
+## Run 308 — live production D1 SELECT-only schema snapshot (2026-12-18T22:24:00+07:00)
+
+- D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`; applied migration count 28, latest `0028_winrate_multiplier_contract.sql`.
+- Actual `sqlite_master` returned 26 tables. Cloudflare D1 list metadata reported `num_tables=0`; this metadata discrepancy is recorded, and the actual SQL catalog is used as schema evidence.
+- Aggregate counts: users=5 (admin=1, user=4, owner=0); owner_guard=0; wallets=18; legacy ledger=0; auth_identities=4; audit_logs=12; deposit/withdrawal/exchange=0; notifications=0; koin_accounts=0; koin_ledger=0; koin_rounds=0; koin_policy_versions=0; koin_policy_batches=0.
+- `koin_accounts` stores materialized `available_cents` / `reserved_cents`. `koin_ledger` stores immutable deltas and after-balances with per-user unique idempotency key. Reserve/settlement triggers update accounts and ledger atomically within the D1 statement transaction semantics; no operational Koin rows exist to reconcile.
+- Production trigger `koin_policy_config_only_winrate` and `koin_round_probability_only` reject BATCH_QUOTA. `koin_round_validate_settlement` enforces 85–95% profit and 1.85x–1.95x total. `koin_round_validate_stake_bounds` enforces 100–100,000 Koin, which is not specified by the active ZIP.
+- All SQL was SELECT-only; every query returned `rows_written=0`, `changes=0`, `changed_db=false`. No DDL/DML/migration executed.
