@@ -1,0 +1,144 @@
+{
+  "observed_at_window": "2026-12-18 08:39–08:40 Asia/Jakarta",
+  "method": "Cloudflare Browser Rendering REST API /script using Playwright; GET navigation only",
+  "routes": [
+    {
+      "path": "/",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "title": "Biner | BINER",
+      "csp": "landing/auth CSP",
+      "xFrameOptions": "DENY"
+    },
+    {
+      "path": "/index.html",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "title": "Biner | BINER"
+    },
+    {
+      "path": "/admin",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "title": "Biner | BINER"
+    },
+    {
+      "path": "/owner",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "title": "Biner | BINER"
+    },
+    {
+      "path": "/admin/login",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "title": "Biner | BINER",
+      "domNote": "This batch used only 500ms post-navigation; password field was not observed. Run 288 selector-wait screenshot is retained; isolated selector-wait recheck remains pending."
+    },
+    {
+      "path": "/owner/login",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "title": "Biner | BINER",
+      "domNote": "This batch used only 500ms post-navigation; password field was not observed. Run 288 selector-wait screenshot is retained; isolated selector-wait recheck remains pending."
+    },
+    {
+      "path": "/privacy",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "title": "Kebijakan Privasi | BINER",
+      "csp": "legal CSP",
+      "xFrameOptions": "DENY"
+    },
+    {
+      "path": "/privacy-policy",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "title": "Kebijakan Privasi | BINER",
+      "csp": "legal CSP"
+    },
+    {
+      "path": "/terms",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "title": "Syarat dan Ketentuan | BINER",
+      "csp": "legal CSP"
+    },
+    {
+      "path": "/terms-of-service",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "title": "Syarat dan Ketentuan | BINER",
+      "csp": "legal CSP"
+    },
+    {
+      "path": "/manifest.webmanifest",
+      "status": 200,
+      "contentType": "application/manifest+json"
+    },
+    {
+      "path": "/favicon.svg",
+      "status": 200,
+      "finalUrl": "/brand/biner-favicon.webp",
+      "contentType": "image/webp",
+      "cacheControl": "public, max-age=86400"
+    },
+    {
+      "path": "/robots.txt",
+      "status": 200,
+      "contentType": "text/plain; charset=utf-8"
+    },
+    {
+      "path": "/sitemap.xml",
+      "status": 404,
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "/api/health",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "mode": "KOIN_PREVIEW",
+      "realExecution": false
+    },
+    {
+      "path": "/api/config",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "mode": "KOIN_PREVIEW",
+      "realExecution": false
+    },
+    {
+      "path": "/api/market",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "stale": false,
+      "provider": "BELUM DIKETAHUI in this summary"
+    },
+    {
+      "path": "/mou/00000000-0000-4000-8000-000000000000",
+      "status": 410,
+      "contentType": "text/plain; charset=utf-8",
+      "synthetic": true
+    },
+    {
+      "path": "/run289-not-found-probe",
+      "status": 404,
+      "contentType": "application/json; charset=utf-8",
+      "synthetic": true
+    }
+  ],
+  "summary": {
+    "routesChecked": 19,
+    "http200": 16,
+    "http404": 2,
+    "http410": 1,
+    "other": 0
+  },
+  "notes": [
+    "All requests were GET/navigation only.",
+    "No credentials were submitted.",
+    "The 200 status for /admin and /owner is route reachability only, not authenticated access or role enforcement.",
+    "Landing/auth CSP includes frame-ancestors 'none' and X-Frame-Options DENY; legal pages use script-src 'none'.",
+    "sitemap.xml currently returns 404; public route content remains frozen."
+  ]
+}

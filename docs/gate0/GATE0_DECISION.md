@@ -7130,3 +7130,9 @@ The earlier PNG artifacts were removed after validation showed their base64 tran
 **GATE0_DECISION: NO-GO.** No functional round/ledger/schema/data change, production migration, provisioning or deployment is authorized. All D1 reads in Run 289 were SELECT-only (`rows_written=0`, `changed_db=false`).
 
 Detailed evidence: [Run 289](evidence/run289-live-worker-v89-source-owner-secrets-d1-timetravel-20261218-0834wib.md).
+
+
+## Run 289 public baseline update — 2026-12-18
+- Public GET route evidence improved: 19 routes rechecked, 16 HTTP 200, 2 HTTP 404, 1 HTTP 410. `/sitemap.xml` is 404; the retired MOU probe is 410; unknown path probe is 404. API health/config remain `KOIN_PREVIEW`, `realExecution=false`.
+- Five fresh desktop 1440×900 screenshots (root, privacy, terms, Admin Login, Owner Login) have SHA-256 manifests and are stored on the audit branch. Login screenshots wait for visible password input. Numeric pixel-diff/SSIM remains pending.
+- Public baseline status improves from route PARTIAL to route smoke evidenced for 19 paths; visual comparison remains PARTIAL. Overall **GATE 0 NO-GO** due Owner, D1 contract, rollback, market/outcome and other critical gates.

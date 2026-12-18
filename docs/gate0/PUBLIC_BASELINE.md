@@ -2281,3 +2281,11 @@ Owner desktop capture correction: the first 1440×900 attempt was blank because 
 - Direct web retrieval attempts for `https://biner.my.id/`, `/privacy`, and `/terms` returned an internal access error from the retrieval layer. No HTTP status code was returned; this does not establish site downtime.
 - Existing Run 288 desktop screenshots remain the accepted visual artifacts. Numeric pixel-diff and a fresh complete route/HTTP status set remain PARTIAL. No public/auth source or production deployment was changed.
 - Detailed evidence and limitations: [Run 289](evidence/run289-live-worker-v89-source-owner-secrets-d1-timetravel-20261218-0834wib.md).
+
+
+## Run 289 — fresh Browser Rendering desktop baseline — 2026-12-18
+- Rechecked 19 routes with Cloudflare Browser Rendering Playwright GET navigation: 16 returned HTTP 200, 2 returned HTTP 404 (`/sitemap.xml` and synthetic not-found probe), and the synthetic retired MOU route returned HTTP 410. No authentication was attempted.
+- Five fresh full-page desktop JPEG captures were created at viewport 1440×900, deviceScaleFactor 1, desktop/no-touch, JPEG quality 80: root, privacy, terms, Admin Login and Owner Login. Admin/Owner screenshots waited for visible `input[type=password]`.
+- Landing/auth shell CSP includes `frame-ancestors 'none'` and `X-Frame-Options: DENY`; legal pages use `script-src 'none'`. `/api/health` and `/api/config` return KOIN_PREVIEW with `realExecution=false`; `/api/market` returns stale=false. `/sitemap.xml` is HTTP 404.
+- The combined route smoke's 500ms wait did not observe the login password fields; Run 288's selector-wait screenshot remains valid and isolated selector-wait recheck remains open. The 200 on `/admin` and `/owner` is reachability only, not role-access proof.
+- Numeric pixel-diff/SSIM remains pending. New evidence: [desktop screenshot manifest](evidence/public/run289-live/desktop-screenshot-manifest.json), [route smoke](evidence/public/run289-live/route-smoke.json).

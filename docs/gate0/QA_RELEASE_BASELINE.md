@@ -3891,3 +3891,10 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - PR #102 Owner candidate: Actions #1484 SUCCESS, deploy SKIPPED; PR remains open/unmerged and no review was submitted. PR #113 migration 0029 correction: Actions #1694 SUCCESS, PR remains Draft/open, deploy SKIPPED. PR #81 engine candidate: Actions #1152 SUCCESS but branch is 38 commits behind current main and cannot be treated as current-main evidence.
 - D1 Time Travel: current bookmark and ~7-day bookmark available; ~30-day lookup returned HTTP 500/error 7500. Effective plan retention is BELUM DIKETAHUI. Official docs state 7 days on Workers Free and 30 days on Workers Paid; restore overwrites database contents. No export/restore was attempted because the export API documents possible query unavailability while an export runs.
 - No production Worker deployment, D1 migration/write, export/restore, user provisioning, secret change or rollback occurred. See [Run 289 evidence](evidence/run289-live-worker-v89-source-owner-secrets-d1-timetravel-20261218-0834wib.md).
+
+
+## Run 289 — exact-head CI and live public smoke — 2026-12-18
+- Audit branch commit `22431180d5b83b69954612cc566dcd5c4658d1ad` Actions run #1719 completed SUCCESS. `validate`, full local D1 migration history, source pack and regression tests passed; `Deploy existing BINER Worker` was SKIPPED.
+- Cloudflare Browser Rendering GET smoke: 19 routes; 16 HTTP 200, 2 HTTP 404, 1 HTTP 410. `/api/health` and `/api/config` report `KOIN_PREVIEW` and `realExecution=false`; market snapshot stale flag false. No credentials or state-changing requests were used.
+- Five fresh 1440×900 full-page desktop screenshots are stored under `docs/gate0/evidence/public/run289-live/`; manifest includes SHA-256 and byte size. Pixel-diff/SSIM and isolated login DOM recheck remain pending.
+- No production deployment or D1 mutation occurred.
