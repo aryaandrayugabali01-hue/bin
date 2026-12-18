@@ -1567,3 +1567,14 @@ The active ZIP has two independent parameters:
 Therefore 85–95% is not Winrate. Any old source value expressed as 85–95% must be classified by its code/data field and payout formula; it cannot be treated as the outcome probability. Current main/production payout constraints remain a contract mismatch and require source/schema reconciliation after Gate 0, not an inferred product amendment.
 
 The ZIP also requires both `PROBABILITY` and `BATCH_QUOTA`, with isolated Global and Per User batch scopes. The numeric initial Global seed and fixed stake min/max are not specified by the package and remain BELUM DIKETAHUI. Evidence: `docs/gate0/evidence/run311-owner-zip-authority-20261219.md`.
+
+
+
+## Run 311 follow-up — exact source fields prove Winrate is not payout factor (2026-12-19)
+
+- `src/koin-engine.js:83` derives `effectiveWinrate` from `effective_winrate_bp`.
+- `src/koin-engine.js:94-95` exposes `win_profit_percent` and `total_multiplier_bp` as payout fields, separate from policy Winrate.
+- `src/koin-engine.js:173-190` comments and constants explicitly label 85–95 as the profit component and 1.85x–1.95x as total return including stake. `randomWinProfitPercent()` chooses from that range on MENANG only.
+- Production `koin_rounds` schema contains separate `effective_winrate_bp`, `win_profit_percent`, and `total_multiplier_bp` columns. Production triggers validate the 85–95 value as payout profit, not outcome probability.
+- Therefore the earlier assistant statement treating 85–95% as Winrate was incorrect. The production source itself distinguishes the two; the active ZIP requires payout profit factor 0.89–0.95, not 0.85–0.95. The code must be reconciled only after Gate 0 GO.
+- Production trigger `koin_policy_config_only_winrate` and `koin_round_probability_only` reject BATCH_QUOTA despite supporting table definitions. Gate 0 outcome/admin remains NO-GO. Evidence: `evidence/run311-owner-zip-authority-20261219.md`.
