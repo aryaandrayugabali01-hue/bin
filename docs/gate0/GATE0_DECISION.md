@@ -7623,3 +7623,17 @@ Cloudflare confirms v89 was uploaded via Wrangler and its metadata contains no G
 | Regression coverage | NO-GO | No dedicated rate-limit/CORS/OPTIONS/405/Retry-After tests found. |
 
 Task 067 source audit is complete but acceptance remains PARTIAL. Overall Gate 0 remains NO-GO. Evidence: `evidence/run302-api-error-retry-20261218.md`.
+
+## Run 303 — API transport regression status (2026-12-18T20:31:39+07:00)
+
+| Decision area | Result | Evidence / consequence |
+|---|---|---|
+| Authoritative package | PASS | SHA-256 matches; ZIP integrity PASS; manifest 64/64 PASS. |
+| Production identity | PASS for identity | Worker v89 / 100%, domain, D1 binding/UUID and 28 applied migrations rechecked. |
+| D1 read-only state | PASS for snapshot | 26 tables; 28 migrations through 0028; Owner/guard/Koin account/ledger/round/policy/batch counts 0; rowsWritten 0. |
+| API transport regression | PARTIAL | Candidate PR #120 adds 429 Retry-After metadata and tests for 404/OPTIONS/CORS/rate limit/client retry. Exact-head CI #1843 pending. |
+| Public smoke | PARTIAL | Web open could not access homepage or /api/health; no production Koin GET probe. |
+| Worker/source parity | NO-GO | Production remains v89 and is not aligned to current main; no deployment authorization. |
+| Owner readiness | NO-GO | Production Owner and owner_guard remain absent; required bootstrap readiness not proven. |
+
+Overall Gate 0 remains NO-GO. Candidate PR #120 is draft/undeployed. No functional round, ledger, schema, provisioning, or production data phase is authorized. Evidence: evidence/run303-api-transport-regression-20261218.md.
