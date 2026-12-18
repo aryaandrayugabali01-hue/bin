@@ -2219,3 +2219,10 @@ A local in-memory SQLite fixture using the migration 0028 settlement trigger rej
 - koin_round_validate_stake_bounds enforces 100.00–100,000.00 Koin, while the active ZIP's final cap is 50,000.00. Production DDL/trigger contract is therefore incompatible with the active package.
 - Reservation and settlement triggers update materialized koin_accounts and append immutable koin_ledger events. These are schema facts only; production operational Koin row counts are zero.
 - Query metadata rowsWritten=0. Evidence: evidence/run303-api-transport-regression-20261218.md.
+
+## Run 303 authority correction — stake maximum
+
+- Re-reading and searching every non-archive active ZIP document confirms no 50,000 or 100,000 Koin maximum per round is specified. README's 125,000.00 Koin is explicitly a UI/fixture example, not production provisioning.
+- Therefore the earlier Run 303 statement that the active ZIP cap is 50,000 is superseded. Active ZIP maximum stake = BELUM DIKETAHUI. Production trigger's 100,000 cap and main migration 0032's 50,000 cap are both unverified against the active ZIP.
+- Current main 7b77dfbf adds migration 0032 (50,000 cap); production remains at 0028 and has not applied it.
+- Evidence: evidence/run303-active-zip-contract-reconciliation-20261218.md.
