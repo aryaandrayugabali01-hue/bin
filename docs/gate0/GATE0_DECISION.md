@@ -7175,3 +7175,17 @@ Detailed evidence: [Run 291](evidence/run291-authority-pr114-worker-d1-conforman
 Current D1 Time Travel bookmark and ~7-day bookmark lookups succeeded; ~30-day lookup returned HTTP 500 / error 7500, so plan tier/effective retention remains BELUM DIKETAHUI. No restore was run. Worker v88 metadata still does not identify its source commit; its D1 UUID and binding names match v89, but rollback compatibility with the live 0028 schema remains uncertified. Official Cloudflare docs state Time Travel retention is 7 days Free / 30 days Paid and restore overwrites D1 in place; Worker rollback leaves connected D1 unchanged. See [Run 291 evidence](evidence/run291-authority-pr114-worker-d1-conformance-20261218-1034wib.md).
 
 **GATE0_DECISION: NO-GO.** Backup/restore and v88 rollback remain critical release blockers.
+
+## Run 292 — active ZIP / migration contract and rollback refresh — 2026-12-18T11:31+07:00
+
+**GATE0_DECISION: NO-GO.** Exact active ZIP SHA and all 64 manifest payloads verify. Current main is `5702e7ca`; exact-head PR #104 was rebased onto it and Actions #1733 passed full local D1 migration history, `npm run check`, and `npm test` (375/375, 0 failed); deploy skipped.
+
+Fresh production SELECT-only evidence: D1 remains at migration 0028, 24 tables; 18 legacy wallet rows across BTC/ETH/HT/IDR/TEST/USDT, but no KOIN wallet, no ledger rows, no Koin accounts/rounds/policies/batches/audit/admin operations, and no Owner/owner_guard. `rows_written=0`; `changed_db=false`.
+
+Migration 0028/0030 still reject BATCH_QUOTA and enforce 85–95% profit (1.85x–1.95x total), while the 11-Dec ZIP requires both distribution modes and 0.89–0.95 payout. Migration 0029 seeds 50% from a 15-Dec decision not specified by the active ZIP. The local regression harness confirms BATCH_QUOTA rejection and 0.88 acceptance. Migration 0030 retains legacy symbols and does not repair those triggers.
+
+Worker v88 exists but its source commit remains unknown; it shares the live D1 binding and lacks Owner bindings. Current Owner secret names are absent. D1 current/7-day bookmarks succeed; ~30-day lookup returns HTTP 500/7500, so plan retention remains BELUM DIKETAHUI. No restore or rollback was run.
+
+Public/auth pages, production Worker, D1, balances, ledger, rounds, settlements, users, sessions and secrets unchanged. Detailed evidence: [Run 292](evidence/run292-local-d1-contract-and-v88-restore-refresh-20261218-1131wib.md).
+
+**Next exact task:** `G0-RUN293-VERIFY-OWNER-BOOTSTRAP-CUSTODY-AND-RECONCILE-RESTORE/ROLLBACK-REHEARSAL-PATH; KEEP ALL TESTS LOCAL`.
