@@ -4273,3 +4273,12 @@ PR #124 remains OPEN/unmerged. The branch advanced to `fa7796616aecdbe5d4252c83b
 ### Follow-up — PR #124 current exact-head status (2026-12-18T14:43:40Z)
 
 The candidate branch retains the five allowed intervals exactly, restores `koinLastResult:null`, includes the non-outcome disclosure, and includes an interval regression test. Current PR #124 head is `fa7796616aecdbe5d4252c83bd6f96ecf6b4263b`; exact-head Actions run `50318206069` is IN_PROGRESS. PR remains OPEN/unmerged; no production changes.
+
+## Run 308 — current CI and production recovery evidence (2026-12-18T22:24:00+07:00)
+
+- Current main push CI #1925 / run `50320485056`: SUCCESS; source packing, full isolated local D1 migration history, `npm run check`, and `npm test` passed 412/412; production deploy skipped.
+- PR #124 exact-head CI #1941 / run `50324618466`: SUCCESS; 438/438 tests, 0 fail, 0 skipped, 0 TODO; full isolated local D1 migration history passed; production deploy skipped.
+- PR #125 Owner concurrency QA merged to main and main CI passed; production Owner remains absent.
+- Production D1 export/download/import/isolated restore verification remains incomplete. Production Worker rollback rehearsal remains incomplete. Current-main CI does not authorize deployment.
+- Browser Rendering screenshot request returned 429 with retry-after 30,731 seconds; public visual baseline remains incomplete.
+- No production Worker deployment, D1 mutation/migration, secrets, users, sessions or Koin data changed.
