@@ -7546,3 +7546,10 @@ Cloudflare confirms v89 was uploaded via Wrangler and its metadata contains no G
 - Backend exposes schedule/expiry/pause/audit primitives but rejects BATCH_QUOTA/mode/batchSize; tests explicitly assert BATCH_QUOTA retired and 1.85x–1.95x total payout. Green CI therefore does not validate the active ZIP contract.
 - Member Koin views do pass the inspected no-IDR/Top-Up-disabled tests; legacy financial UI functions remain in the bundle but Member route allowlist excludes them and legacy financial API routes return 410 before D1 access.
 - Evidence: evidence/run300-admin-winrate-3-screen-acceptance-20261218.md.
+
+
+## Run 300 follow-up — Member 14 derived-state acceptance (2026-12-18T17:58:31+07:00)
+
+- Member 14-state acceptance: **NO-GO**. Source/mockup/test matrix: 6 PASS, 6 PARTIAL, 2 MISSING. States 18 (Detail Riwayat Koin) and 19 (Detail Notifikasi) have no dedicated route/view; states 13/14/15/16/17/22 are incomplete or not fully tested.
+- The confirm disclosure/payout copy is not the exact active-ZIP contract; processing is only a button state; active round lacks the mockup countdown; result is a reduced overlay; empty states are generic and not individually accepted.
+- Evidence: evidence/run300-member-14-state-acceptance-20261218.md. Overall Gate 0 remains NO-GO.
