@@ -7433,3 +7433,8 @@ The Terms desktop screenshot passes a manual overlap-only visual review for the 
 ## Run 299 follow-up — Member frontend/API acceptance remains partial (2026-12-18T17:30:25+07:00)
 
 Current main contains the nine Member page functions, but all are routed as state keys inside one authenticated SPA at `/`; exact 14-state acceptance is partial. State 18 Koin ledger detail and State 19 notification detail are not distinct views; a Top Up detail route exists although the final contract only permits a disabled placeholder. Bottom navigation order and secondary-page highlight behavior conflict with the active ZIP. UI max stake 100,000 and multiplier 1.85x–1.95x conflict with 50,000 max and 0.89–0.95 profit factor. Market chart/timeframes are placeholders. Admin Winrate is one tab with panels, not three screens. Existing tests assert the superseded behavior. API session ownership is partly evidenced by source and A/B tests; broader profile/notification isolation remains unverified. **Frontend/API remains NO-GO.** Evidence: `evidence/run299-member-ui-api-route-map-20261218.md`.
+
+
+## Run 299 follow-up — D1 recovery baseline (2026-12-18T17:30:25+07:00)
+
+Production `biner-db` has a retrievable D1 Time Travel bookmark, and Cloudflare API spec exposes export/import/restore endpoints. No restore/export/import was executed. Two existing BINER-named staging D1s are empty and unbound; they remain unused. Backup/recovery is PARTIAL until a non-production restore rehearsal and export integrity check are evidenced. Evidence: `evidence/run299-d1-time-travel-and-staging-inventory-20261218.md`.
