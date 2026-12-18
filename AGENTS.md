@@ -32,3 +32,14 @@ These rules apply to every BINER execution.
 - Unknown numeric defaults and limits remain unknown until an explicit product decision exists.
 - Top Up remains disabled placeholder `Segera Hadir`.
 
+
+
+## Gate 0 live evidence location
+
+The authoritative Gate 0 progress ledger and decision matrix are tracked on the existing non-production branch `audit/gate0-v11` so audit-only records do not enter `main` or this feature candidate. Before each execution, read the current branch-head copies at:
+
+- [Gate 0 progress ledger](https://github.com/aryaandrayugabali01-hue/bin/blob/audit/gate0-v11/docs/gate0/PROGRESS_LEDGER.md)
+- [Gate 0 decision matrix](https://github.com/aryaandrayugabali01-hue/bin/blob/audit/gate0-v11/docs/gate0/GATE0_DECISION.md)
+- [Latest run evidence folder](https://github.com/aryaandrayugabali01-hue/bin/tree/audit/gate0-v11/docs/gate0/evidence)
+
+These are tracked repository files, not inferred local paths. The audit branch is the single current record; do not copy stale ledger/decision snapshots into this candidate branch.
