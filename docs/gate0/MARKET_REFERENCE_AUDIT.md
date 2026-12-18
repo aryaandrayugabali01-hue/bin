@@ -1,3 +1,22 @@
+## Run 304 — canonical Market Reference revalidation (2026-12-18)
+
+Current main still renders Market Reference placeholders in the Member Arena. PR #124 is a non-production Twelve Data candidate for `BTC/USDT`, `ETH/USDT`, `XAU/USD`, and `EUR/USD`; its supported interval set has been narrowed to exactly `1m`, `5m`, `15m`, `30m`, `1H` to match the active ZIP.
+
+Candidate validation: OHLC and timestamp ordering, minimum candle count, 7-second timeout, 15-second cache, and stale cache fallback up to 60 seconds. The API key is read from Worker secret `TWELVE_DATA_API_KEY` and sent in Authorization header. The feed remains visual-only and is not read by the outcome selector.
+
+PR #124 remains OPEN and unmerged. Latest observed head at 2026-12-18T14:37:37Z: `b13c9730a6dc6b648d4ea7bdcf02e87478422379`; Actions run `50317302803` was queued. Initial exact-head CI exposed three regression failures; state initialization, disclosure copy, and interval scope were corrected, but current-head CI must finish before acceptance.
+
+Unresolved:
+- Production Worker v89 lacks `TWELVE_DATA_API_KEY`.
+- Provider plan entitlement for XAU/USD and commercial/external display rights are unknown.
+- The active ZIP does not define a source-candle age threshold. Candidate marks a new provider response `stale:false` without checking age of the latest candle; this remains BELUM DIKETAHUI.
+- Upstream HTTP 429 is collapsed to generic 503; Retry-After/backoff are not preserved.
+- Cache and fallback are in-memory per isolate, not persistent across Worker restart.
+
+Full evidence: [Run 304 reconciliation](evidence/run304-current-main-production-reconciliation-20261218.md).
+
+---
+
 ## Run 282 — deployed Worker v89 Member market references
 
 The active Worker bundle's actual Koin Member views use legacy symbols: Home quote rows `XAUUSD.vxc`, `BTCUSD.vxc`, `EURUSD.vxc`, `XAGUSD.vxc`, `ETHUSD.vxc`; Arena and All Symbols use `XAUUSD.vxc`, `BTCUSD.vxc`, `CADJPY.vxc`, `EURUSD.vxc`, `EURCAD.vxc`, `XAGUSD.vxc`. No canonical `XAU/USD` is present in the deployed bundle; `EUR/USD` appears only in a legacy non-Koin prototype string, not the active Koin view. Prices and charts in the Koin views remain unavailable placeholders.
