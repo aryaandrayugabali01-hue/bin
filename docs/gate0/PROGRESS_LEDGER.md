@@ -6255,3 +6255,16 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Candidate PR #126 `AGENTS.md` now links to the live audit branch; `docs/BINER_EXECUTION_STATE.md` was also corrected to link directly to the progress ledger, decision matrix, and Run 314 evidence. Latest candidate commit is `7129473e6ce54b15c516954c0c7b86b69cd1d299`; PR remains draft/open and mergeable.
 - Candidate validation run #2002 (run ID `50382994890`) for preceding commit `6babdd4e45aa2958535168232a1a590c2060f581` completed as **cancelled** after the branch advanced. The last completed code-bearing candidate head `7e7751f7ac9e41be4660331aab0a42514903ec99` still has CI #1984: 412/412, 0 failed, 0 skipped, including Owner Wrangler/D1 integration. No exact-head CI run is visible for final docs-only commit `7129473`.
 - PR review request comment `7852621681` asked for a fresh review. The review bot has not yet posted a new review; prior P1 checkout-path and P2 runtime-config findings remain in the timeline. P1 links are now present in both candidate instruction/state docs; P2 remains unresolved.
+
+## Run 315 — G0-RUN315-OWNER-SESSION-DRIFT-AND-KOIN-ACCOUNT-ISOLATION-QA (2026-12-19T04:30:54+07:00)
+
+- Reopened authoritative ZIP; SHA-256 matched, CRC PASS, 64/64 manifest entries matched.
+- Rechecked current main `a50563416a4ae7a969aeba8c26a7555a7058b4a5`, Worker v89/version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` at 100% traffic, D1 production UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, and 28 applied migrations through 0028.
+- Read-only D1 recheck: Owner/guard 0/0; sessions 4; Koin accounts/ledger/rounds/policy versions/batches/Admin operations/policy audit 0; legacy wallets 18; Global Koin pause 0. All queries `rowsWritten=0`, `changed_db=false`.
+- Source audit confirmed current-main session-derived actor, Owner guard predicate, Admin/Owner vs Member route role gate, and per-user Koin account/statistics/rounds/detail/ledger queries. Existing tests cover profile and notification ownership plus round-detail 404.
+- Added candidate test `Member account, round list and ledger reads use the authenticated session owner, not a client user_id` in `tests/koin-engine.test.mjs`; commit `57532ec17833209006161ac7396cfc0887742efc`. Exact-head CI run `50393069095` was in progress at snapshot. No runtime code or migrations changed.
+- Candidate PR #126 remains draft with unresolved P2 config/runtime mismatch and outdated P1 evidence-link thread. Public HTTP/screenshots, production Owner custody, full deployed-v89 parity, live A/B Koin test, and restore/rollback rehearsal remain open.
+- Evidence: `docs/gate0/evidence/run315-owner-session-koin-account-isolation-20261219-0430wib.md`.
+- Production changes: NONE. Public/auth pages, Worker, traffic, D1 schema/data, balances, ledger, rounds, settlements, users, sessions and secrets unchanged.
+- Gate 0: **NO-GO**. Next exact task: `G0-RUN316-ADMIN-ROLE-ENFORCEMENT-AND-LIVE-WORKER-SOURCE-PARITY-QA`.
+
