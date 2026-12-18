@@ -70,3 +70,10 @@ No production Worker deployment, D1 migration/write, balance, ledger, round, set
 - The two failures were test-harness assumptions, not application regressions: unsupported-method/OPTIONS and same-origin fallthrough tests expected 404 without authenticating, while the router correctly returned 401 before the protected-route fallback.
 - Regression harness was corrected to provide an isolated QA Member session and assert the 404 fallback for authenticated requests. No source-code change was needed for this failure.
 - Corrected exact head: 0e0126b64629ea6d2b91872dd5c5fac9748b8bc4. Actions #1853 is queued; result pending.
+
+## 8. Deployed-source parity delta
+
+- Existing Worker v89 source-map evidence identifies deployed source commit 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f.
+- GitHub compare confirms current main bdc1d9246c6ec7ca72d369b8480264f0d7440636 is 31 commits ahead / 0 behind that deployed source commit.
+- The delta includes src/index.js and src/ui.js changes, migrations 0029 and 0030, deployment/restore workflows, and multiple auth/Koin regression tests. Production D1 remains at 0028, so these main changes are not deployed.
+- Worker/current-main parity remains NO-GO; no deployment was attempted.
