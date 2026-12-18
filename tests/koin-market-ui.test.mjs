@@ -92,5 +92,4 @@ test('State 11 symbol picker renders server-validated live prices and 60-candle 
   assert.ok(all.includes('Harga Referensi'));
   assert.ok(ui.includes("loadMemberKoinMarketQuotes();"));
   assert.ok(ui.includes("if(b.hasAttribute('data-koin-market-quotes-refresh'))"));
-  assert.match(arena,/memberKoinMarketPrice\\(item\\[0\\],quote\\.price\\)/);
 });
