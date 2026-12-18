@@ -181,7 +181,7 @@ test('invalid or malformed provider candles are never exposed as market prices',
   try {
     await assert.rejects(
       () => getLiveKoinMarketData(environment(database), 'ETH/USDT', '1h'),
-      error => error.code === 'MARKET_DATA_UNAVAILABLE' && error.status === 503
+      error => error.code === 'MARKET_DATA_SYMBOL_MISMATCH' && error.status === 503
     );
     assert.equal(database.prepare('SELECT COUNT(*) AS n FROM koin_market_cache WHERE payload_json IS NOT NULL').get().n, 0);
   } finally {
