@@ -5988,3 +5988,19 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - docs/gate0/GATE0_DECISION.md — commit 42a37a83ddf4870f794ff8c7a32ca7ce0511c6dc
 - No application source/test code, D1 schema/data, Worker, public/auth page, user, balance, ledger, round or production resource changed.
 - Next exact task: G0-ROUND-RECOVERY-SETTLEMENT-061 — audit server state transitions, idempotent settlement, technical-state recovery and refresh/reconnect behavior against the active ZIP; use existing integration/recovery tests and source line evidence. Gate 0 remains NO-GO.
+
+## Run 300 follow-up — G0-ROUND-RECOVERY-SETTLEMENT-061 CLOSED
+
+- Audited active ZIP contract, current main engine, production koin_rounds schema/triggers and three test files.
+- Positive: Idempotency-Key 16–128 chars; same payload replay; changed payload 409; server-stored planned_outcome and immutable policy snapshot; reservation/settlement triggers; conditional RUNNING→SETTLED; ledger immutability; integration test proves transient write failure stays RUNNING, concurrent retry settles once, repeat settle is no-op, and ledger balances reconcile.
+- Critical gap: production schema has only RUNNING/SETTLED; no PENDING/PROCESSING/ERROR/TIMEOUT/RECONCILIATION technical state. Minute cron and Member GET account/round/detail/ledger call settleDueRounds for due RUNNING records. This uses planned_outcome from server, but no explicit test proves the active ZIP's technical-state/no-auto-settlement semantics after timeout, disconnect or restart. Mark BELUM TERBUKTI/NO-GO.
+- Payout range still 85–95% profit / 1.85x–1.95x total; active ZIP requires 89–95% profit / 1.89x–1.95x total.
+- Evidence: docs/gate0/evidence/run300-round-recovery-settlement-audit-20261218.md.
+- docs/gate0/evidence/run300-round-recovery-settlement-audit-20261218.md — commit 2f71a91a9c2253541b5c0991047e5e3dabe9065c
+- docs/gate0/DATABASE_LEDGER_MAP.md — commit c7f0ada2bb9ba412ca4dd191895d9f3a5a13d2cf
+- docs/gate0/API_INVENTORY.md — commit f1f4cf255e8f629a2b26b43c46b5d63e75167a5a
+- docs/gate0/OUTCOME_ADMIN_AUDIT.md — commit 77187ee13a6417970698712a9dafda3bc8266f58
+- docs/gate0/QA_RELEASE_BASELINE.md — commit cffb4db7f3486775d9fc2c986a2fa1fe801fad26
+- docs/gate0/GATE0_DECISION.md — commit 9ff170eeb31f6b6151c2ae6633cbf919ac3efa02
+- No code/test source changes, D1 writes, migrations, provisioning, balances, ledger, rounds, settlements, Worker deployments or user changes. D1 inspection SELECT-only; rows_written=0; changed_db=false.
+- Next exact task: G0-OWNER-SESSION-ISOLATION-062 — verify every Koin/Admin route's session-derived actor/owner enforcement, role checks and resource-ID tampering tests against current source and deployed v89 provenance. Gate 0 remains NO-GO.
