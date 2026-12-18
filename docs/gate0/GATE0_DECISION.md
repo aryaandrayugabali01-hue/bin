@@ -7677,3 +7677,14 @@ This closes the candidate test task only. Overall Gate 0 remains NO-GO.
 - audit/gate0-v11 latest head before this decision update: 79b552333af99194c6237126738f17279f1a39ba.
 - Compare against current main bdc1d9246c6ec7ca72d369b8480264f0d7440636: diverged, 1116 ahead / 11 behind; merge base f7a23ff8dc5549f6980c213ff5fb69225a1ca797.
 - PR #60 remains draft/open and must stay unmerged until history is reconciled. Evidence files remain persisted on the audit branch.
+
+## Run 303 — current-main active ZIP authority reconciliation
+
+| Decision area | Result | Evidence / consequence |
+|---|---|---|
+| Initial Global percentage | BELUM DIKETAHUI | Active ZIP defines Global scope, but no numeric default/50.00% seed. Main migration 0031 adds an unsupported 50% seed. |
+| Maximum stake per round | BELUM DIKETAHUI | Active ZIP contains no 50,000 or 100,000 maximum. README's 125,000 is fixture-only. Main migration 0032's 50,000 cap is not an active ZIP requirement. |
+| Current main drift | NO-GO | Main 7b77dfbf is 32 commits ahead of deployed v89 source. Migrations 0031/0032 are not applied to production D1. |
+| Payout and distribution | NO-GO | Production triggers remain PROBABILITY-only, reject BATCH_QUOTA, and enforce 85–95% / 1.85x–1.95x rather than the active 0.89–0.95 win-profit contract. |
+
+Correction: prior Run 303 evidence that described 50,000 as the active ZIP maximum is superseded. Both initial Global target and maximum stake must remain BELUM DIKETAHUI. Evidence: evidence/run303-active-zip-contract-reconciliation-20261218.md.
