@@ -3359,3 +3359,15 @@ PR #108 latest head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, CI #1646 SUCCESS
 - PR #126 is draft/open; exact-head CI #1984 passed 412/412 and deployment was skipped. No independent security review or Owner custodian/approver/recovery authority is recorded.
 - D1 has no trigger referencing `owner_guard`; enforcement depends on Worker code. Production v89 is not aligned with current source.
 - Evidence: `evidence/run312-live-worker-v89-koin-admin-write-surface-20261219-0156wib.md`.
+
+
+
+## Run 314 — deployed Owner bootstrap and session gate recheck
+
+- Deployed Worker v89 `currentUser()` does not enforce `owner_guard` or exactly-one-Owner consistency. Its `/api/owner/*` route selector assigns `biner_owner_session` to `/api/owner/bootstrap` as well, so first bootstrap requires an Owner session before the first Owner exists.
+- Worker v89 binding metadata has no `OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY`; production has 0 Owner rows and 0 `owner_guard` rows. First-claim Owner bootstrap is therefore deadlocked in the deployed version.
+- Deployed v89 performs guard insert, role update, and audit as separate D1 writes; it does not use an atomic batch for the first claim.
+- Current main has owner_guard verification in `currentUser`, dedicated Admin/Owner session routing, Member-session routing for first bootstrap, and a single `env.DB.batch(statements)` for guard/role/session/audit. Source is not yet deployed.
+- PR #126 exact head CI passed 412/412 with the real Wrangler + isolated local D1 Owner bootstrap/recovery and concurrent first-claim tests enabled by CI. PR remains draft, with automated review findings and no independent human security approval.
+- Owner identity/custodian, approval authority, recovery authority, and production secret provisioning remain BELUM DIKETAHUI. No Owner was provisioned.
+- Evidence: `evidence/run314-owner-bootstrap-koin-write-gate-20261219-0327wib.md`.
