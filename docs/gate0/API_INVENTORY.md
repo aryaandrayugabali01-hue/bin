@@ -3041,3 +3041,9 @@ Live GET /api/health returned HTTP 200 and reports mode KOIN_PREVIEW, koinEngine
 - New test file covers unsupported methods (404 rather than 405), OPTIONS rejection/no CORS allow headers, cross-origin mutation rejection, dual-key 8/900-second rate-limit admission and atomic rejection, 429 metadata, and one-fetch/no-auto-retry Member client behavior.
 - Exact-head PR CI #1843 on 83b1ebf7fe4ca57c9d47a3f545cb7a3b3e9c1715 is PENDING; no acceptance PASS is claimed until it completes. Candidate is draft and undeployed.
 - Evidence: evidence/run303-api-transport-regression-20261218.md.
+
+### Run 303 exact-head transport validation
+
+- PR #120 head 0e0126b64629ea6d2b91872dd5c5fac9748b8bc4 passed Actions #1853: npm run check PASS and npm test 400/400 PASS.
+- 429 candidate response includes Retry-After: 900; unsupported methods/OPTIONS remain closed without CORS allow headers; cross-origin mutations are rejected; Member client has no automatic retry.
+- This is candidate-only evidence. Production v89 still lacks the current-main same-origin guard and retry metadata. No deployment.
