@@ -146,3 +146,10 @@ Results:
 **Overall Gate 0: NO-GO.** Do not begin functional round/ledger/schema/data phases.
 
 **Next exact task:** `G0-API-ERROR-RETRY-CONTRACT-067` — complete the route/method/error/retry matrix from current main and deployed v89, inspect method-not-allowed/unknown-path behavior and Koin rate-limit coverage, and add source-level regression evidence without calling side-effecting production GET routes.
+
+
+### CI exact-head clarification
+
+- The last observed audit PR workflow run #1830 succeeded on the **previous** audit head `c8d005dd481392517d0f8a1cb5594c7dc50844bd`.
+- This run's documentation commits advanced the audit branch to `f3b01d0fd4bd0cf27dbbcac2787ece1d521f525d`. The Actions API did not report a workflow run on this exact new head at verification time. Exact-head CI is therefore **BELUM DIKETAHUI / pending**, not PASS.
+- Main CI #1779 remains SUCCESS on main HEAD `3999a6df6d46c9ea416d26fcd1eb48c75354ba73`; deployment was skipped.
