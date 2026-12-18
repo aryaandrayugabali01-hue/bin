@@ -5826,3 +5826,10 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - GET `/api/market` returns a generic snapshot and does not pass the `symbol` query to the chart loader. Cache TTL/stale fallback in source: 5s/60s.
 - Exact deployed Worker v89 source mapping remains BELUM DIKETAHUI. Market Reference remains NO-GO; no live market/trading request or implementation change was made.
 - Evidence: `evidence/run299-market-reference-source-recheck-20261218.md`.
+
+
+## Run 299 follow-up — legal visual baseline blocked by screenshot API rate limit (2026-12-18T17:30:25+07:00)
+
+- Historical Terms screenshot is viewport-only 1440×1000; historical Privacy is full-page 1440px. Current Run289 screenshots are truncated (17,905 bytes vs manifest 415,135/450,841 bytes). Capture modes cannot be treated as matched.
+- New Browser Rendering capture returned HTTP 429 / Ray ID `a6bd8b493c18cef1-SJC`, requesting 48,029 seconds before retry. No retry performed.
+- Legal visual comparison remains PARTIAL/BLOCKED; no public source changed. Evidence: `evidence/run299-public-legal-screenshot-rate-limit-20261218.md`.
