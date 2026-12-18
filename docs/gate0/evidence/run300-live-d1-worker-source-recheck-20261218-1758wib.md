@@ -42,3 +42,9 @@ Timestamp: 2026-12-18T17:58:31+07:00 (Asia/Jakarta).
 - Gate 0 remains NO-GO. Critical blockers include uninitialized production Owner and missing bootstrap credential binding; BATCH_QUOTA/payout contract mismatch; incomplete Market Reference symbols/timeframes/freshness; incomplete public legal visual comparison; restore rehearsal not executed; Member screen/state acceptance incomplete; deployed Worker source provenance unknown.
 - No public/auth source, production Worker, D1 schema/data, balances, ledger, rounds, settlements, users, sessions or secrets were changed. No migration, provisioning, export, restore or deployment was executed.
 - Detailed evidence: this file plus the updated Gate 0 baseline, database/ledger map, outcome/Admin audit, auth isolation audit, market audit, QA release baseline, decision matrix and progress ledger.
+
+## Run 300 follow-up correction — Worker source provenance
+
+The earlier statement in this file that the exact deployed Worker source commit remained unknown is superseded. Existing Run 265/270 source-map evidence proves 9/9 embedded v89 source modules match commit 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f. Current Cloudflare version/deployment IDs remain unchanged. GitHub compare confirms current main is 30 commits ahead and 0 behind. Provenance is PASS; current-main/production parity remains NO-GO. The direct content/v2 re-fetch failure in this run was only a connector size-limit issue.
+
+See docs/gate0/evidence/run300-worker-provenance-and-schema-export-followup-20261218.md.
