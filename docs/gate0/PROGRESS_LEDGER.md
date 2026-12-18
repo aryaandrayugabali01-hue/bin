@@ -6004,3 +6004,17 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - docs/gate0/GATE0_DECISION.md — commit 9ff170eeb31f6b6151c2ae6633cbf919ac3efa02
 - No code/test source changes, D1 writes, migrations, provisioning, balances, ledger, rounds, settlements, Worker deployments or user changes. D1 inspection SELECT-only; rows_written=0; changed_db=false.
 - Next exact task: G0-OWNER-SESSION-ISOLATION-062 — verify every Koin/Admin route's session-derived actor/owner enforcement, role checks and resource-ID tampering tests against current source and deployed v89 provenance. Gate 0 remains NO-GO.
+
+## Run 300 follow-up — G0-OWNER-SESSION-ISOLATION-062 CLOSED
+
+- Rechecked current src/index.js and src/koin-engine.js session/role guards plus A/B tests for Koin, notifications, Owner bootstrap and portal isolation.
+- PASS: currentUser resolves caller from role-specific session cookie and DB session; Owner also requires owner_guard. Koin Member routes require role=user; Admin Koin routes require admin/owner. Core Koin account/stats/round list/ledger, round detail and notification ownership tests reject foreign IDs/user_id parameters.
+- PARTIAL: profile/password handlers use session user.id, but no dedicated A/B resource-tampering test was found. Owner role/session tests are synthetic only.
+- NO-GO production Owner: Owner/owner_guard/active-owner/guard-match all zero; OWNER_USERNAME, OWNER_PASSWORD, BINER_BOOTSTRAP_KEY bindings absent. No secret values accessed.
+- Evidence: docs/gate0/evidence/run300-owner-session-isolation-20261218.md.
+- docs/gate0/evidence/run300-owner-session-isolation-20261218.md — commit 9bfea268e1b40a4f04f455589056236ee08e915f
+- docs/gate0/AUTH_ISOLATION_AUDIT.md — commit f817b2b113a9c8fe30046212c2105d36b023b4ce
+- docs/gate0/API_INVENTORY.md — commit c7a76a91b4ed3e38105b674e15ff02ee25c3cbd5
+- docs/gate0/GATE0_DECISION.md — commit 78136849c632ed2dc7152fc8133500fe50b72da9
+- No production user/Owner/session/secret, D1, balance, ledger, round, Worker or public/auth source changed.
+- Next exact task: G0-OWNER-BOOTSTRAP-PRODUCTION-READINESS-063 — inspect the exact release preflight and Owner bootstrap route end-to-end, confirm required binding types/secret names and production blockers; keep all checks read-only and do not provision Owner or alter secrets. Gate 0 remains NO-GO.
