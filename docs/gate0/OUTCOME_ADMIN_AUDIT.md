@@ -1408,3 +1408,11 @@ Current-main migration `0029_seed_global_winrate_50.sql` inserts a fixed Global 
 - Distribution is hard-coded to PROBABILITY with `batchSize=null`; Admin policy writes reject distributionMode/mode/batchSize; live D1 triggers reject BATCH_QUOTA. Batch tables exist but no active batch engine path is proven.
 - Win-profit selection remains 85–95%, total multiplier 1.85x–1.95x; required 89–95% is not implemented. No payout-factor input is accepted from Admin, and Winrate is not used as payout factor.
 - Technical statuses (pending/processing/disconnected/reconciliation) are not separate persisted round states in current schema; recovery semantics beyond persisted RUNNING/SETTLED record remain BELUM DIKETAHUI. Active/completed policy snapshot invariance is enforced by settlement trigger for the fields listed there.
+
+## Run 292 — exact migration trigger conformance — 2026-12-18
+
+- `migrations/0028_winrate_multiplier_contract.sql`: line 29 rejects GLOBAL BATCH_QUOTA; line 44 rejects BATCH_QUOTA rounds; lines 102 and 105 enforce 85–95% profit / 1.85x–1.95x total.
+- `migrations/0029_seed_global_winrate_50.sql`: lines 1, 4 and 6 seed a 50.00% Global policy based on a 15-Dec decision. The active 11-Dec ZIP does not define an initial numeric Global value; do not apply this seed as active authority.
+- `migrations/0030_koin_canonical_market_reference_symbols.sql`: lines 9–10 add canonical symbols while retaining legacy `.vxc`; line 104 recreates the PROBABILITY-only round trigger and line 171 keeps the 85–95% payout constraint. Applying 0030 alone does not implement the active ZIP's BATCH_QUOTA and 89–95% requirements.
+- Draft PR #104's in-memory SQLite regression harness, rebased onto current main, reproduces BATCH_QUOTA policy/round rejection and confirms that 0.88 is accepted by the current 85–95% constraint. Exact-head Actions #1733 passed full local migration history and 375/375 tests; deploy skipped.
+- No production policy, round, outcome, or ledger rows were created. Gate 0 remains NO-GO. Evidence: [Run 292](evidence/run292-local-d1-contract-and-v88-restore-refresh-20261218-1131wib.md).
