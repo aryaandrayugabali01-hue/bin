@@ -4088,3 +4088,11 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - Main push run `50277591559` completed SUCCESS. Validate job passed source packing, install, full isolated local D1 migration history through 0030, `npm run check`, and `npm test`. Deploy job SKIPPED.
 - PR #117 exact-head CI `50276955947` SUCCESS, Codex review no findings, merged. PR #116 P1 thread resolved.
 - Production Worker remains v89/100% traffic; no production deployment or D1 migration occurred.
+
+
+## Run 299 follow-up — test suite coverage vs active ZIP contract (2026-12-18T17:30:25+07:00)
+
+- Current-main focused test counts: Member UI 28; Koin A/B isolation 3; D1 integration 2; Koin engine 19. Main CI and PR #117 CI passed these tests.
+- Passing tests do not establish v1.1 product acceptance because current assertions still enforce superseded behavior: Member bottom navigation Home→Arena→Log→Profil; max stake 100,000; total multiplier 1.85x–1.95x; and BATCH_QUOTA retired/PROBABILITY-only. Active ZIP requires Beranda→Log→Arena→Profil, max 50,000, profit factor 0.89–0.95, and both PROBABILITY/BATCH_QUOTA.
+- The test suite has no distinct assertion for State 18 ledger detail or State 19 notification detail; the current UI has no dedicated views for those states. Exact 14-state acceptance is therefore incomplete despite green CI.
+- Evidence: `evidence/run299-member-ui-api-route-map-20261218.md`.
