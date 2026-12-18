@@ -4964,6 +4964,7 @@ async function loadMemberKoinMarketQuotes(force=false){
  state.koinMarketQuotesRequestId=requestId;
  state.koinMarketQuotesLoading=true;
  state.koinMarketQuotesError='';
+ render();
  try{
   const results=await Promise.allSettled(symbols.map(symbol=>api('/api/koin/market?symbol='+encodeURIComponent(symbol)+'&interval=30min')));
   if(requestId!==state.koinMarketQuotesRequestId||!state.user||state.user.role!=='user'||state.portal!=='user')return;
@@ -5003,7 +5004,8 @@ function memberKoinQuoteChange(quote){
 }
 function memberKoinQuoteStatus(quote){
  if(!quote)return state.koinMarketQuotesLoading?'Memuat harga…':state.koinMarketQuotesError||'Market Reference belum tersedia';
- return (quote.stale?'STALE':'LIVE')+' · '+String(quote.source||'Market Reference');
+ const updated=quote.updatedAt?new Date(quote.updatedAt).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+' WIB':'Waktu tidak tersedia';
+ return (quote.stale?'STALE':'LIVE')+' · '+String(quote.source||'Market Reference')+' · '+updated;
 }
 function memberKoinOutcomeRecord(round){
  const outcome=String(round&&round.outcome||'').toUpperCase();
