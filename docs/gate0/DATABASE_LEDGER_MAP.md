@@ -2304,3 +2304,9 @@ Source cross-check: `src/koin-engine.js` main lines 83, 94–95, 173–190, and 
 - No database trigger references `owner_guard`; Owner guard enforcement currently depends on Worker source. Deployed v89 does not enforce it in `currentUser`.
 - Every production SQL call was SELECT-only; D1 metadata `rows_written=0`; `changed_db=false`.
 - Evidence: `evidence/run314-owner-bootstrap-koin-write-gate-20261219-0327wib.md`.
+
+
+## Run 314 D1 enforcement follow-up
+
+- Read-only inspection of `sqlite_master` confirms `owner_guard` has `singleton_id INTEGER PRIMARY KEY CHECK(singleton_id=1)` and `owner_user_id TEXT NOT NULL REFERENCES users(id)`.
+- No D1 trigger SQL references `owner_guard`; current DB enforcement of the Owner/session relationship therefore depends on Worker code, not a database trigger. Owner rows and guard rows remain 0/0. Query metadata reports `rowsWritten=0`.
