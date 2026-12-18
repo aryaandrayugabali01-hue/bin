@@ -275,7 +275,7 @@ test('Phase 1 Member visual styles are scoped to authenticated Member pages', ()
 });
 
 
-test('Arena opens the dedicated All Symbols screen and keeps market values unavailable', () => {
+test('Arena opens the All Symbols screen with validated reference price and freshness fields', () => {
   const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinAllSymbolsView(){');
   const allSymbols=blockBetween(ui,'function memberKoinAllSymbolsView(){','function memberKoinModalHtml(kind){');
   assert.match(arena,/data-koin-all-symbols-open/);
@@ -283,8 +283,11 @@ test('Arena opens the dedicated All Symbols screen and keeps market values unava
   assert.match(allSymbols,/data-koin-all-symbol-select/);
   for(const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'])assert.ok(allSymbols.includes(symbol));
   assert.match(allSymbols,/Perubahan/);
-  assert.match(allSymbols,/Bid/);
-  assert.match(allSymbols,/Ask/);
+  assert.match(allSymbols,/Harga Referensi/);
+  assert.match(allSymbols,/Status/);
+  assert.match(allSymbols,/memberKoinMarketPrice/);
+  assert.match(allSymbols,/memberKoinQuoteStatus/);
+  assert.doesNotMatch(allSymbols,/Bid|Ask/);
   assert.match(allSymbols,/—/);
   assert.match(ui,/data-koin-all-symbol-empty/);
   assert.match(ui,/memberKoinAllSymbolsView/);
