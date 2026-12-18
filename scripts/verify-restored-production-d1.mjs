@@ -22,9 +22,14 @@ try {
   ]) assert.ok(tables.has(table), 'restored D1 is missing required table: ' + table);
 
   const migrations = db.prepare('SELECT id,name FROM d1_migrations ORDER BY id').all();
-  assert.ok(migrations.length >= 32, 'restored local database must include migrations through 0032');
-  assert.equal(migrations.at(-1)?.name, '0032_koin_max_stake_50000.sql',
-    'current main migration 0032 must be applied to restored local clone');
+  assert.ok(migrations.length >= 33, 'restored local database must include migrations through 0033');
+  for (const name of [
+    '0031_seed_global_winrate_50.sql',
+    '0032_koin_max_stake_50000.sql',
+    '0033_retire_batch_policy_writes.sql'
+  ]) assert.ok(migrations.some(row => row.name === name), 'restored local D1 is missing required migration: ' + name);
+  assert.equal(migrations.at(-1)?.name, '0033_retire_batch_policy_writes.sql',
+    'current main migration 0033 must be applied to restored local clone');
 
   const userCount = Number(db.prepare('SELECT COUNT(*) AS count FROM users').get().count);
   assert.ok(userCount > 0, 'production snapshot must preserve user records');
@@ -61,6 +66,12 @@ try {
 
   const stakeTrigger = db.prepare("SELECT sql FROM sqlite_master WHERE type='trigger' AND name='koin_round_validate_stake_bounds'").get()?.sql || '';
   assert.match(stakeTrigger,/NEW[.]stake_cents > 5000000/);
+  const policyDistributionTrigger = db.prepare("SELECT sql FROM sqlite_master WHERE type='trigger' AND name='koin_policy_distribution_probability_only'").get()?.sql || '';
+  assert.match(policyDistributionTrigger,/NEW[.]distribution_mode IS NOT 'PROBABILITY'/);
+  const retiredBatchInsert = db.prepare("SELECT sql FROM sqlite_master WHERE type='trigger' AND name='koin_policy_batches_retired_insert'").get()?.sql || '';
+  const retiredBatchUpdate = db.prepare("SELECT sql FROM sqlite_master WHERE type='trigger' AND name='koin_policy_batches_retired_update'").get()?.sql || '';
+  assert.match(retiredBatchInsert,/KOIN_POLICY_BATCHES_RETIRED/);
+  assert.match(retiredBatchUpdate,/KOIN_POLICY_BATCHES_RETIRED/);
   const koinAccountCount = Number(db.prepare('SELECT COUNT(*) AS count FROM koin_accounts').get().count);
   const ledgerCount = Number(db.prepare('SELECT COUNT(*) AS count FROM koin_ledger').get().count);
   const roundCount = Number(db.prepare('SELECT COUNT(*) AS count FROM koin_rounds').get().count);
@@ -71,6 +82,7 @@ try {
   console.log('RESTORED_LOCAL_FOREIGN_KEYS: PASS');
   console.log('CANONICAL_KOIN_SYMBOL_SCHEMA: PASS');
   console.log('KOIN_MAX_STAKE_50000: PASS');
+  console.log('BATCH_POLICY_RETIREMENT: PASS');
   console.log('GLOBAL_WINRATE_SEED_50: ' + (seedPolicy ? 'PASS' : (globalPolicies.length > 0 ? 'EXISTING_POLICY_PRESERVED' : 'NO_ACTIVE_PRIVILEGED_ACTOR')));
   console.log('GLOBAL_POLICY_STATE: ' + globalPolicyState);
   console.log('GLOBAL_POLICY_ROWS: ' + globalPolicies.length);
