@@ -1,6 +1,52 @@
-# Current superseding Gate 0 decision — Run 299 (2026-12-18T17:30:25+07:00)
+# Current superseding Gate 0 decision — Run 303 (2026-12-18)
 
 **GATE0_DECISION: NO-GO**
+
+Authority: base package `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`, SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`, with later explicit BOS-approved amendments recorded in the repository's dated product contract. These amendments supersede conflicting older package values for outcome distribution, multiplier, initial Global Winrate and stake cap.
+
+| Gate area | Current verified evidence | Status |
+|---|---|---|
+| 1. Baseline identity | Main after PR #119: `7b77dfbf132c60d9cc985a4aca6b522e4ec6076f`; Worker `biner` v89 / 100%; D1 binding and UUID match. Run 301 source map matches 9/9 deployed modules to immutable source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`. Deployed Worker source is behind current main. | PASS for identity/provenance; deployed drift remains |
+| 2. Public/legal baseline | Mobile home baseline retained; Terms/Privacy full-page paired desktop capture and visual comparison remain incomplete; Browser Rendering rate limited. | PARTIAL |
+| 3. Member frontend states | PR #122 adds State 18 ledger detail and State 19 notification detail; exact-head CI #1876 is running, with local migrations through 0032 already passed. Other navigation/artboard and market-feed gaps remain. | PARTIAL |
+| 4. Worker/API | PR #118 auth hardening merged; main has Member Koin API integration and Owner/Admin session handling not present in deployed v89. External headerless consumers remain unknown; OPTIONS/CORS, 405/Allow, Retry-After and reconnect contracts are incomplete. | PARTIAL / NO-GO |
+| 5. Database/ledger | Main has migrations 0031/0032; local CI applies the complete 32-migration chain. Production D1 is still at 0028, has 18 legacy wallet rows, and zero Koin accounts, ledger entries, rounds, policies and policy audit rows. | NO-GO |
+| 6. Outcome/Winrate | Main is PROBABILITY-only; winning total multiplier 1.85x–1.95x including stake; migration 0031 seeds Global 50.00% only when no Global policy exists and an active Admin/Owner actor exists; migration 0032 caps new rounds at 50,000 Koin, preserving history. These migrations are not in production. | Main source contract PASS; production NO-GO |
+| 7. Market Reference | Exact XAU/USD, EUR/USD and 30m feed support is absent. GOLD/PAXG is a proxy, not exact XAU/USD. Arena/Home still show feed-unavailable placeholders. | NO-GO |
+| 8. Auth/Owner custody | PR #118 merged and CI #1836 passed. Production has Owner=0, owner_guard=0; Owner credentials/bootstrap bindings absent. Admin=1, Member=4. | QA PASS; production Owner NO-GO |
+| 9. QA/release/recovery | Main push CI #1868 passed; deploy job SKIPPED. PR #119 CI #1860 passed and merged. PR #122 CI #1876 still running at evidence capture. Production snapshot restore workflow has not been dispatched; Worker rollback rehearsal/evidence is absent. | PARTIAL / NO-GO |
+| 10. Overall decision | Owner, exact Market Reference, production migration/deploy, snapshot restore, Worker rollback, public/legal visual acceptance and remaining runtime acceptance are unresolved. | NO-GO |
+
+### Critical release blockers
+
+1. No production Owner or singleton guard exists and no Owner auth binding is configured. The authorized Owner identity/custody and direct credentials or initial bootstrap mode must be set up securely.
+2. Production D1 remains at 0028; migrations 0031/0032 and current Worker source have not been deployed.
+3. Market Reference still lacks exact XAU/USD, EUR/USD and 30m data paths; a PAXG proxy cannot stand in for exact gold spot.
+4. Production snapshot-to-isolated-local restore workflow has not been executed; Worker rollback rehearsal has not been performed.
+5. Public/legal visual baseline remains incomplete.
+6. External headerless consumers and full API method/error/retry contracts remain partially unknown.
+7. Full Worker restart/network response-loss acceptance is not evidenced. Core backend protections exist (idempotent order reservation, transaction-backed ledger, conditional RUNNING→SETTLED settlement and scheduled due-round retry), but the full release scenario still needs isolated Worker/D1 acceptance.
+
+### Merged changes and CI
+
+- PR #118 auth/security remediation merged; exact-head CI #1836 success; deploy skipped.
+- PR #119 audited initial Global 50.00%, 50,000 Koin cap and aligned API/UI/engine/restore verifier; exact-head CI #1860 success; merged.
+- Main push CI #1868 success after PR #119; deployment job skipped.
+- PR #122 carries State 18/19 into the updated main base; exact-head CI #1876 was in progress at this decision snapshot.
+
+### Production boundary
+
+All latest production inspections were read-only. No production D1 migrations/data, balances, ledger, rounds, settlements, users, Owner, sessions, secrets, public/auth resources, Worker version or traffic were changed. Production remains Worker v89 / 100% and D1 migration 0028.
+
+Evidence: `docs/gate0/evidence/run303-release-readiness-20261218.md`.
+
+**Next exact task:** complete PR #122 exact-head CI and merge only if clean; then continue exact Market Reference integration, Owner custody/preflight, production snapshot restore rehearsal and Worker rollback rehearsal. Gate 0 must remain NO-GO until every release item is evidenced.
+
+---
+
+# Historical Gate 0 decision — Run 299 (superseded by Run 303)
+
+**Historical decision: NO-GO (superseded by Run 303)**
 
 Authority: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`, SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`. ZIP CRC PASS; manifest 64/64 file sizes and SHA-256 hashes PASS. This section supersedes all historical decision sections below.
 
