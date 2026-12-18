@@ -64,16 +64,15 @@ async function invokeControlLogin({ role = 'admin', env = {}, body, managed = nu
   return { result, rateLimitWrites };
 }
 
-test('missing Admin credentials return a configuration error without consuming login attempts', async () => {
+test('unknown Admin identifiers receive a generic authentication failure without bootstrap credentials', async () => {
   const { result, rateLimitWrites } = await invokeControlLogin({
     env: {},
     body: { username: 'bineradmin', password: 'anything' }
   });
   assert.equal(result.kind, 'fail');
-  assert.equal(result.status, 503);
-  assert.equal(result.code, 'CONTROL_LOGIN_NOT_CONFIGURED');
-  assert.match(result.message, /Admin/);
-  assert.equal(rateLimitWrites.length, 0);
+  assert.equal(result.status, 401);
+  assert.equal(result.code, 'INVALID_CREDENTIALS');
+  assert.equal(rateLimitWrites.length, 1);
 });
 
 test('configured Admin credentials with a wrong password remain an authentication failure', async () => {
