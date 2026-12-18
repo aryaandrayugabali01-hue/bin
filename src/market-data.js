@@ -371,6 +371,13 @@ const KOIN_MARKET_INTERVALS = new Set(['1min', '5min', '15min', '30min', '1h']);
 const koinMarketCache = new Map();
 const KOIN_MARKET_CACHE_TTL_MS = 15000;
 const KOIN_MARKET_MAX_STALE_MS = 60000;
+const KOIN_MARKET_FRESHNESS_MS = { '1min': 3*60*1000, '5min': 15*60*1000, '15min': 35*60*1000, '30min': 65*60*1000, '1h': 150*60*1000 };
+
+function isKoinMarketSourceStale(candles, interval, now = Date.now()) {
+  const latest = Number(candles && candles[candles.length - 1] && candles[candles.length - 1].t);
+  const maxAge = Number(KOIN_MARKET_FRESHNESS_MS[interval] || 0);
+  return !Number.isFinite(latest) || !maxAge || latest > now + 5*60*1000 || now - latest > maxAge;
+}
 
 function parseTwelveDataDatetime(value) {
   const raw = String(value || '').trim();
@@ -424,7 +431,7 @@ export async function getLiveKoinMarketData(env, rawSymbol, rawInterval = '30min
   const now = Date.now();
   const cached = koinMarketCache.get(cacheKey);
   if (cached && now - cached.fetchedAt < KOIN_MARKET_CACHE_TTL_MS) {
-    return { ...cached.data, stale: false };
+    return { ...cached.data, stale: isKoinMarketSourceStale(cached.data.candles, interval, now) };
   }
 
   try {
@@ -438,6 +445,17 @@ export async function getLiveKoinMarketData(env, rawSymbol, rawInterval = '30min
       cache: 'no-store',
       signal: AbortSignal.timeout(7000)
     });
+    if (response.status === 429) {
+      const rawRetryAfter = String(response.headers.get('Retry-After') || '').trim();
+      const retryDate = Date.parse(rawRetryAfter);
+      const parsedRetry = /^\\d+$/.test(rawRetryAfter)
+        ? Number(rawRetryAfter)
+        : Number.isFinite(retryDate) ? Math.ceil((retryDate - Date.now()) / 1000) : 30;
+      const retryAfterSeconds = Math.max(1, Math.min(3600, Number.isFinite(parsedRetry) ? parsedRetry : 30));
+      throw Object.assign(new Error('Market Reference dibatasi oleh kuota penyedia data.'), {
+        status: 503, code: 'MARKET_DATA_RATE_LIMITED', retryAfterSeconds
+      });
+    }
     if (!response.ok) throw new Error('Twelve Data HTTP ' + response.status);
     const payload = await response.json();
     if (!payload || payload.status === 'error' || payload.code || payload.message && !Array.isArray(payload.values)) {
@@ -458,7 +476,7 @@ export async function getLiveKoinMarketData(env, rawSymbol, rawInterval = '30min
       source: 'Twelve Data',
       updatedAt: new Date(last.t).toISOString(),
       fetchedAt: new Date(now).toISOString(),
-      stale: false,
+      stale: isKoinMarketSourceStale(candles, interval, Date.now()),
       candles
     };
     koinMarketCache.set(cacheKey, { fetchedAt: Date.now(), data });
