@@ -4292,3 +4292,12 @@ The candidate branch retains the five allowed intervals exactly, restores `koinL
 - PR #126 remains draft/open, mergeable, 40 ahead / 0 behind main. No independent security review exists. PR #102 remains open and non-mergeable.
 - Cloudflare D1 Time Travel restore is an in-place destructive overwrite; no production restore was run. Cloudflare Worker rollback creates a deployment routing 100% traffic to the selected version and does not roll back D1. No rollback rehearsal was run. Official docs: https://developers.cloudflare.com/d1/reference/time-travel/ and https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/.
 - No production deployment, remote migration, secret change, D1 mutation, Owner provisioning, balance/ledger/round/settlement mutation, or public/auth change occurred. Evidence: `docs/gate0/evidence/run311-owner-zip-authority-20261219.md`.
+
+
+
+## Run 311 follow-up — current D1 bookmark and rollback candidate (2026-12-19)
+
+- Cloudflare D1 metadata confirms `biner-db` is `version=production`. Read-only Time Travel bookmark GET succeeded and returned bookmark `0000038e-00000000-00005145-510a346c42182f3042d3ebcf26fd1f52`. This establishes that a current bookmark is retrievable; it does not establish a verified export/restore rehearsal.
+- Previous Worker version 88 `e24e7101-f494-4947-844a-e8c5a5b2721d` is still available in version metadata and has the same D1 binding UUID as active v89. This is a candidate rollback target at the binding-metadata level only. No rollback or production traffic change was attempted; static asset/version skew and runtime compatibility remain to be tested.
+- Cloudflare D1 restore is an in-place destructive overwrite. Worker rollback changes the deployment to 100% of the selected version but does not roll back D1. These operations remain unperformed pending a non-production rehearsal and approved release plan.
+- Evidence: `evidence/run311-owner-zip-authority-20261219.md`.
