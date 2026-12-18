@@ -2357,3 +2357,9 @@ Library file `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` reopened and ma
 - Final audit/gate0-v11 documentation head for Run 303: ef56b4849a894e4f1b3154b881ab94fd4f4242bc.
 
 - Final audit/gate0-v11 HEAD after all Run 303 evidence and progress updates: b1d2483c4a9508c5386154e0458075b07ab760d5.
+
+## Run 303 final checkpoint
+
+- Latest completed progress/evidence commit before this baseline refresh: fcb103fcfe30232ad44778e24d5fcb95c66bc5ee.
+- Candidate API transport PR #120 exact head 0e0126b64629ea6d2b91872dd5c5fac9748b8bc4 passed Actions #1853 (400/400); deployment skipped.
+- Production identity remains Worker v89 / 100%, D1 28 migrations through 0028; Gate 0 overall NO-GO.
