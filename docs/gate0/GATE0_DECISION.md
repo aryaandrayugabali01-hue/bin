@@ -7610,3 +7610,16 @@ Cloudflare confirms v89 was uploaded via Wrangler and its metadata contains no G
 
 
 - Audit documentation head after Run 302: `f3b01d0fd4bd0cf27dbbcac2787ece1d521f525d`. Latest observed audit CI #1830 is for prior head `c8d005d`; exact-head CI on `f3b01d0` is not yet evidenced. This keeps QA/release at PARTIAL.
+
+
+## Run 302 — API error and transport security decision (2026-12-18T19:32:00+07:00)
+
+| Decision area | Result | Evidence / consequence |
+|---|---|---|
+| Error response contract | PARTIAL | Same JSON envelope, but malformed-JSON codes differ by handler; unknown path and wrong method collapse to 404; no 405/Allow contract. |
+| Retry/idempotency | NO-GO | Koin idempotency exists, but client has no retry/backoff or Retry-After handling; 429/503 provide no retry metadata. |
+| Rate limiting | PARTIAL | v89 single key, main dual IP+account key; 8 failures / 900 seconds. Current main guard is not deployed. |
+| CORS/CSRF | NO-GO | Main has same-origin mutation guard but v89 does not. Neither has explicit OPTIONS or CORS allow headers. |
+| Regression coverage | NO-GO | No dedicated rate-limit/CORS/OPTIONS/405/Retry-After tests found. |
+
+Task 067 source audit is complete but acceptance remains PARTIAL. Overall Gate 0 remains NO-GO. Evidence: `evidence/run302-api-error-retry-20261218.md`.
