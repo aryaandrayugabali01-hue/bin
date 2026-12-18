@@ -7114,11 +7114,6 @@ The current Time Travel bookmark is available, but timestamp-specific bookmark q
 Detailed evidence: [Run 288](evidence/run288-pr113-ci-v88-deployment-live-d1-20261218-0728wib.md). Next task: `G0-RUN289-VERIFY-OWNER-SECRET-PREFLIGHT-AND-RESTORE-WORKFLOW-REQUIREMENTS-AND-RECAPTURE-PUBLIC-DESKTOP-BASELINE`.
 
 
-## Run 288 public visual evidence update — 2026-12-18T07:32:00+07:00
+## Run 288 screenshot correction — 2026-12-18T07:38:00+07:00
 
-Two more desktop captures are now persisted: /privacy and /terms at 1440×900, DPR 1, full-page PNG. Root desktop evidence already exists. Admin/Owner desktop captures and numeric pixel-diff remain incomplete, so public baseline stays PARTIAL and Gate 0 remains NO-GO. Direct web opens in this run produced tool-level inaccessible responses, not origin HTTP failures. See PUBLIC_BASELINE.md and progress/RUN288.md.
-
-
-## Run 288 desktop screenshot coverage update — 2026-12-18T07:34:00+07:00
-
-All five canonical public/auth screens now have 1440×900 desktop screenshot artifacts (root from Run 281/282; Privacy, Terms, Admin Login, Owner Login added in Run 288). Owner Login snapshot metadata returned HTTP 200. The prior 10-route 390×844 route smoke remains the last verified HTTP matrix. Approved-reference numeric pixel-diff remains pending, so public baseline is still PARTIAL and Gate 0 remains NO-GO.
+The earlier PNG artifacts were removed after validation showed their base64 transfer had been truncated. The accepted desktop set now references the valid root/Privacy artifacts already in the repository plus fresh, complete JPEGs for Terms, Admin Login and Owner Login. All five canonical screens have valid 1440×900 desktop captures; numeric pixel-diff remains incomplete, so public baseline remains PARTIAL and Gate 0 remains NO-GO. See PUBLIC_BASELINE.md and progress/RUN288.md.

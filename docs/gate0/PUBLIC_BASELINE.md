@@ -2259,25 +2259,16 @@ All ten primary/alias routes now return HTTP 200 from Cloudflare Browser Renderi
 The HTML SHA-256 values above are response-content hashes, not screenshot hashes. Existing same-viewport screenshots are preserved in `evidence/public/` (Run 285 v89 captures) and `evidence/screenshots/` (Run 282 captures); Run 282 screenshot SHA-256 values remain listed above. Root desktop screenshot 1440×900 remains available. No new screenshots were taken in this run. Full same-viewport numeric pixel-diff and complete desktop captures for every route remain incomplete, so the public baseline remains PARTIAL for visual acceptance.
 
 
-## Run 288 desktop screenshot captures — 2026-12-18T07:32:00+07:00
+## Run 288 valid desktop screenshot set and artifact correction — 2026-12-18T07:38:00+07:00
 
-Cloudflare Browser Rendering captured two additional public routes on the unchanged Worker v89 deployment at 1440×900 CSS px, DPR 1, desktop, full-page PNG:
+Cloudflare Browser Rendering used viewport 1440×900 CSS px, DPR 1, desktop, fullPage, JPEG quality 60 for the fresh captures. The five canonical screens are represented by the following valid artifacts:
 
-| Route | Artifact | SHA-256 | Bytes |
-|---|---|---|---:|
-| /privacy | evidence/public/2026-12-18-privacy-v89-1440x900.png | 152e8e5354579fb789e07e5b76040efdf4ff584401164a91f523ad94613ed428 | 1,298,579 |
-| /terms | evidence/public/2026-12-18-terms-v89-1440x900.png | c590eb7243c8def62e4285649dbf9b70724e0adb09aa1c505b04c06d41c83a0c | 1,378,693 |
+| Route | Artifact | SHA-256 | Bytes | Evidence |
+|---|---|---|---:|---|
+| / | evidence/public/home-v89-1440x900-20261218.jpg | 5b441057f5eace1e9688a0b5f1f8bdc0d33dcdc93bac0cebdba1beaa1a1faa63 | 18,044 | Existing Run 281 capture, Worker v89 |
+| /privacy | evidence/public/privacy-desktop-1440.jpeg | 33a5f8d67611a0afc41490a6c118edf269b6a8f0639f407b7f739be9ac48e50a | 304,209 | Fresh 1440×900 capture produced the same Git blob SHA as this existing image; byte-for-byte identical |
+| /terms | evidence/public/2026-12-18-terms-v89-1440x900.jpg | efeae2b59c36e67c7685775ab5a5ca527f3e6564cb98001093f50addf60752eb | 328,972 | Fresh valid JPEG persisted in this run |
+| /admin/login | evidence/public/2026-12-18-admin-login-v89-1440x900.jpg | 589b0692c69597edf45ee0e6bcd44944b05036dea2ff1fedc6b86a613528b847 | 26,264 | Fresh valid JPEG persisted in this run |
+| /owner/login | evidence/public/2026-12-18-owner-login-v89-1440x900.jpg | 4e031cfd0f4934d0bedb90244cf341d112e73a83e9fd64799f81500755318022 | 8,718 | Fresh valid JPEG persisted in this run |
 
-Both screenshots were captured via the existing Cloudflare Browser Rendering API and stored as binary PNG blobs on the audit branch. Root desktop 1440×900 evidence already exists from Run 281/282. Admin and Owner desktop captures remain incomplete. No pixel-diff/SSIM was run in this pass; public visual baseline remains PARTIAL. Direct web opens during this run returned tool-level URL-inaccessible errors and are not treated as HTTP failures.
-
-
-### Run 288 — authenticated shell desktop captures — 2026-12-18T07:34:00+07:00
-
-Additional full-page PNG screenshots from the unchanged Worker v89 deployment, all 1440×900 CSS px, DPR 1, desktop:
-
-| Route | Artifact | SHA-256 | Bytes | Navigation status |
-|---|---|---|---:|---:|
-| /admin/login | evidence/public/2026-12-18-admin-login-v89-1440x900.png | a04939e68f957211d7ba744e7997001b4fe9b450663c93286667ab9ab2e625fb | 241,069 | not exposed by screenshot endpoint; prior 390×844 route smoke 200 |
-| /owner/login | evidence/public/2026-12-18-owner-login-v89-1440x900.png | b1406b0d3a77ac46c2c313c4d30868def217eba366ffee0598cf93c0c7b9535f | 238,002 | 200 (snapshot metadata) |
-
-Privacy and Terms desktop PNGs are recorded in the preceding Run 288 section. Root desktop screenshot remains in Run 281/282 evidence. All five canonical public/auth screens now have desktop screenshot artifacts. Numeric same-viewport pixel-diff against the approved historical reference is still incomplete; overall public baseline remains PARTIAL.
+The first Run 288 PNG attempt artifacts were invalid because the large base64 response was truncated at the tool boundary. Those four PNG paths have been deleted; their previous SHA/byte claims are withdrawn. Only the JPEG artifacts listed above are accepted. The last verified 10-route smoke remains 10/10 HTTP 200 at 390×844 (Run 287); screenshot capture itself does not establish HTTP status. Numeric pixel-diff/SSIM against the approved historical reference remains incomplete, so public visual acceptance remains PARTIAL.

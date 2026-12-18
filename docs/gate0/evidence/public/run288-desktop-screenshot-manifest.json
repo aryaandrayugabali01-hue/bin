@@ -1,0 +1,60 @@
+{
+  "captured_at": "2026-12-18T07:38:00+07:00",
+  "worker_version": "dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b",
+  "deployment_id": "f5623454-2c7c-451e-a0c2-fb59e28edff1",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "deviceScaleFactor": 1,
+    "isMobile": false,
+    "hasTouch": false,
+    "fullPage": true
+  },
+  "format": "image/jpeg",
+  "quality": 60,
+  "routes": [
+    {
+      "url": "https://biner.my.id/",
+      "artifact": "home-v89-1440x900-20261218.jpg",
+      "sha256": "5b441057f5eace1e9688a0b5f1f8bdc0d33dcdc93bac0cebdba1beaa1a1faa63",
+      "bytes": 18044,
+      "source": "Run 281 existing capture"
+    },
+    {
+      "url": "https://biner.my.id/privacy",
+      "artifact": "privacy-desktop-1440.jpeg",
+      "sha256": "33a5f8d67611a0afc41490a6c118edf269b6a8f0639f407b7f739be9ac48e50a",
+      "bytes": 304209,
+      "source": "fresh capture matched existing Git blob byte-for-byte"
+    },
+    {
+      "url": "https://biner.my.id/terms",
+      "artifact": "2026-12-18-terms-v89-1440x900.jpg",
+      "sha256": "efeae2b59c36e67c7685775ab5a5ca527f3e6564cb98001093f50addf60752eb",
+      "bytes": 328972,
+      "source": "fresh capture"
+    },
+    {
+      "url": "https://biner.my.id/admin/login",
+      "artifact": "2026-12-18-admin-login-v89-1440x900.jpg",
+      "sha256": "589b0692c69597edf45ee0e6bcd44944b05036dea2ff1fedc6b86a613528b847",
+      "bytes": 26264,
+      "source": "fresh capture"
+    },
+    {
+      "url": "https://biner.my.id/owner/login",
+      "artifact": "2026-12-18-owner-login-v89-1440x900.jpg",
+      "sha256": "4e031cfd0f4934d0bedb90244cf341d112e73a83e9fd64799f81500755318022",
+      "bytes": 8718,
+      "source": "fresh capture"
+    }
+  ],
+  "route_status_source": "Run 287 Browser Rendering route smoke: 10/10 HTTP 200 at 390x844; screenshot endpoint does not independently expose status.",
+  "visual_diff": "Numeric pixel-diff/SSIM against approved historical reference remains pending.",
+  "invalid_artifacts_removed": [
+    "2026-12-18-privacy-v89-1440x900.png",
+    "2026-12-18-terms-v89-1440x900.png",
+    "2026-12-18-admin-login-v89-1440x900.png",
+    "2026-12-18-owner-login-v89-1440x900.png"
+  ]
+}
