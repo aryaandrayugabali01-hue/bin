@@ -4075,3 +4075,9 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - PR #117 merged as main commit `3999a6df6d46c9ea416d26fcd1eb48c75354ba73`. PR #116 P1 review thread resolved after the fix landed.
 - Main push validation run `50277591559` was IN_PROGRESS at final poll. No production deployment is inferred from a push event.
 - Active Cloudflare deployment remains Worker v89 at 100%; production D1 remains at 28 migrations through 0028. No production deployment, D1 mutation, or restore was executed.
+
+
+## Run 299 follow-up — public screenshot capture limitation (2026-12-18T17:30:25+07:00)
+
+- Cloudflare Browser Rendering screenshot request for matching legal desktop baseline returned HTTP 429 (Ray ID `a6bd8b493c18cef1-SJC`) with a 48,029-second wait request. No retry was made. Existing current Run289 screenshots are truncated relative to their manifest byte sizes; legal visual regression remains PARTIAL/BLOCKED.
+- No production deployment, public source change, or database write occurred.
