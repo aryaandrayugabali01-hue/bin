@@ -1154,3 +1154,14 @@ Loading/error/empty: partial request failures are collected and reflected in koi
 - `src/ui.js:5034-5050` (`memberKoinHomeView`) renders the four required symbols with `—` quotes and “Feed visual belum tersedia”.
 - `src/ui.js:5053-5090` (`memberKoinArenaView`, `memberKoinAllSymbolsView`) renders static quote/chart placeholders; no Member fetch/cache/refresh hook or loading/stale/disconnected/error state exists.
 - Public `/api/market` is not consumed by these Member functions. This is a confirmed Arena/Home feed integration gap; no source was changed in this audit.
+
+
+## Run 299 follow-up — current Member route/component map (2026-12-18T17:30:25+07:00)
+
+- Member screens are one authenticated SPA at `/` in `src/ui.js`, not separate public URLs. Main page keys: home 5036, arena 5055, contracts/Ronde 5134, results/Log 5141, profit/Statistik 5193, sim-wallet/Tas Koin 5210, profile 5227, messages/Notifikasi 5273, help 5282. Profile subpages: account-settings 5245, koin-password 5254, koin-verification 5259, koin-settings 5267. Secondary: koin-round-detail 5157, koin-topup-detail 5186, all-symbols 5075.
+- Shared UI components and data ownership: memberKoinHeader/Notice/EmptyState/RoundCard/Metric; loadMemberKoinData (4900), 2s active/30s idle Koin polling (4927), 30s notification polling; CSS is co-located in src/ui.js. Error/empty states are present but there is no separate API statistics endpoint; statistics are computed from the loaded round list.
+- Bottom nav currently Home→Arena→Log→Profil; existing test explicitly asserts this. Active ZIP requires Beranda→Log→Arena→Profil. memberNavTarget highlights secondary account-settings/Profile, round/topup details/Log and all-symbols/Arena; final ZIP requires no selected tab on secondary/detail screens.
+- State 18 Koin detail is missing (ledger rows are not clickable); State 19 notification detail is missing (click marks read only). An extra Top Up detail route exists despite final spec allowing only an inert disabled placeholder. Exact 14-state acceptance remains PARTIAL.
+- Arena chart/feed and market timeframe selector are absent; Home/arena display placeholders. Current arena durations are round durations, not Market Reference timeframes.
+- Preview/confirm is one sheet and one idempotent POST; this part is structurally aligned. Effective winrate/source disclosure is incomplete. UI stake maximum is 100,000 instead of 50,000; total multiplier text is 1.85x–1.95x instead of final profit factor 0.89–0.95. Admin Winrate is one tab containing Global/Per User/history panels, not three distinct screens.
+- Tests: Member UI 28; A/B isolation 3; D1 integration 2; Koin engine 19. Existing tests assert superseded nav, max stake, payout range and PROBABILITY-only behavior. Evidence: `evidence/run299-member-ui-api-route-map-20261218.md`.
