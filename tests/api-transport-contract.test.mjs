@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { webcrypto } from 'node:crypto';
+import { createHash, webcrypto } from 'node:crypto';
 import test from 'node:test';
 import app from '../src/index.js';
 
 if (!globalThis.crypto) globalThis.crypto = webcrypto;
 
 const ORIGIN = 'https://biner.test';
+const SESSION_TOKEN = 'qa-member-session-token';
+const SESSION_HASH = createHash('sha256').update(SESSION_TOKEN).digest('base64');
 
 function request(path, method = 'GET', headers = {}, body) {
   return new Request(ORIGIN + path, {
@@ -20,13 +22,31 @@ function routeOnlyEnv() {
   return {
     DB: {
       prepare(sql) {
-        return {
+        const statement = {
           sql,
+          args: [],
+          bind(...args) { this.args = args; return this; },
           async first() {
             if (sql.includes('SELECT is_paused FROM system_control')) return { is_paused: 0 };
+            if (sql.includes('FROM sessions s JOIN users u')) {
+              return this.args[0] === SESSION_HASH ? {
+                id: 'qa-member-a',
+                email: 'member-a@example.test',
+                phone: '081234567890',
+                display_name: 'QA Member A',
+                role: 'user',
+                status: 'ACTIVE',
+                created_at: '2026-12-18T00:00:00.000Z',
+                bank: null,
+                account_number: null,
+                account_name: null,
+                is_verified: 0
+              } : null;
+            }
             return null;
           }
         };
+        return statement;
       }
     }
   };
@@ -85,13 +105,14 @@ class RateLimitD1 {
   }
 }
 
-test('unsupported API method and OPTIONS preflight remain closed with 404, not 405 or permissive CORS', async () => {
+test('unsupported API method and OPTIONS preflight remain closed with 404, not 405 or permissive CORS for an authenticated Member', async () => {
   const env = routeOnlyEnv();
-  const unsupported = await app.fetch(request('/api/auth/register', 'GET'), env, {});
+  const unsupported = await app.fetch(request('/api/auth/register', 'GET', { Cookie: 'biner_session=' + SESSION_TOKEN }), env, {});
   const preflight = await app.fetch(request('/api/auth/register', 'OPTIONS', {
     Origin: 'https://external.example',
     'Access-Control-Request-Method': 'POST',
-    'Access-Control-Request-Headers': 'content-type'
+    'Access-Control-Request-Headers': 'content-type',
+    Cookie: 'biner_session=' + SESSION_TOKEN
   }), env, {});
 
   assert.equal(unsupported.status, 404);
@@ -108,11 +129,13 @@ test('unsafe cross-origin mutations are rejected while same-origin requests reac
   const env = routeOnlyEnv();
   const crossOrigin = await app.fetch(request('/api/not-a-route', 'POST', {
     Origin: 'https://external.example',
-    'Sec-Fetch-Site': 'cross-site'
+    'Sec-Fetch-Site': 'cross-site',
+    Cookie: 'biner_session=' + SESSION_TOKEN
   }, {}), env, {});
   const sameOrigin = await app.fetch(request('/api/not-a-route', 'POST', {
     Origin: ORIGIN,
-    'Sec-Fetch-Site': 'same-origin'
+    'Sec-Fetch-Site': 'same-origin',
+    Cookie: 'biner_session=' + SESSION_TOKEN
   }, {}), env, {});
 
   assert.equal(crossOrigin.status, 403);
