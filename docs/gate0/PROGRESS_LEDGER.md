@@ -5818,3 +5818,11 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Owner remains uninitialized (Owner=0, owner_guard=0; Owner secret bindings absent). The preflight code defect is closed; Owner custody/authentication is still a critical NO-GO.
 - Evidence: `evidence/run299-pr117-merge-ci-20261218.md`.
 - Next exact task: `G0-MAIN-CI-VERIFY-PR117-055` — confirm post-merge main CI; then continue `G0-PUBLIC-LEGAL-VISUAL-COMPARE-050` and remaining Owner/policy/market/restore blockers.
+
+
+## Run 299 follow-up — Market Reference current-main source scan (2026-12-18T17:30:25+07:00)
+
+- Current main market loader supports PAXG/BTC/ETH/BNB/SOL/XRP/GOLD and intervals 1m/5m/15m/1H/4H/1D/1W/1M; 30m, XAU/USD and EUR/USD are absent.
+- GET `/api/market` returns a generic snapshot and does not pass the `symbol` query to the chart loader. Cache TTL/stale fallback in source: 5s/60s.
+- Exact deployed Worker v89 source mapping remains BELUM DIKETAHUI. Market Reference remains NO-GO; no live market/trading request or implementation change was made.
+- Evidence: `evidence/run299-market-reference-source-recheck-20261218.md`.
