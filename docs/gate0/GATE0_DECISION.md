@@ -7371,3 +7371,26 @@ Evidence: `evidence/public-visual-compare-run298-20261218.md`; draft PR #116 exa
 ## Run 298 main validation status correction (2026-12-18T16:39:38+07:00)
 
 Main push validation run `50268281992` has moved from QUEUED to **IN_PROGRESS**. Source packing, dependency installation, and local D1 migrations through 0030 passed; `npm run check && npm test` is still running. This is not yet a main-branch CI PASS. Production deploy remains outside this push event.
+
+
+## Run 299 — current decision refresh (2026-12-18T17:30:25+07:00)
+
+**GATE0_DECISION: NO-GO.**
+
+| Gate area | Current evidence | Decision |
+|---|---|---|
+| Authority package | Exact SHA; ZIP CRC PASS; manifest 64/64 PASS | PASS |
+| Repository / CI | Main `8fe10af01a2cf474e9282e6656b91998ffee7e64`; Actions #1770 SUCCESS; validate PASS; deploy SKIPPED | PASS |
+| Worker / D1 identity | Worker v89, 100% traffic; D1 production UUID and 24 tables verified | PASS for observation |
+| Public baseline | Route/asset baseline and root mobile parity remain evidenced; legal desktop historical reference invalid/incomplete | PARTIAL |
+| Auth / Owner | Owner 0, owner_guard 0; Owner secret bindings absent. PR #116 merged but contains an unresolved P1 D1 metadata guard finding; corrective PR #117 CI IN_PROGRESS | NO-GO |
+| DB / ledger | 28 production migrations through 0028; Koin operational tables empty; 18 legacy wallets | NO-GO |
+| Outcome / Admin | PROBABILITY-only and 85–95% payout implementation conflicts with active ZIP's BATCH_QUOTA and 89–95% contract | NO-GO |
+| Market / recovery | Canonical provider/symbol/timeframe/freshness and production restore rehearsal incomplete | NO-GO |
+| Member acceptance | Full 9-screen/14-state live integration and responsive/account-isolation acceptance incomplete | NO-GO |
+
+The merged Owner preflight guard's `changed_db === false` requirement is a confirmed P1 compatibility issue: the official Cloudflare D1 Query API example reports `changed_db: true` and `rows_written: 0`. PR #117 changes the gate to require the explicit `rows_written === 0` counter and adds regression tests. Its exact-head CI run `50276955947` is still IN_PROGRESS; do not mark this fix complete yet.
+
+Production change boundary remains clean: no public/auth pages, Worker deployment, D1 schema/data, balances, ledger, rounds, settlements, users, sessions, or secret values changed. All D1 queries were SELECT-only.
+
+Evidence: `evidence/run299-live-owner-d1-main-ci-and-preflight-regression-20261218-1730wib.md`.
