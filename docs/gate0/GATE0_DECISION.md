@@ -7339,3 +7339,21 @@ Evidence: [Run 296](evidence/run296-owner-preflight-state-d1-live-20261218-1528w
 
 **Final decision remains NO-GO.** Public HTTP route coverage has improved, but visual acceptance, Owner readiness, final outcome/payout contract, canonical market mapping, restore/rollback acceptance and live Koin account isolation remain critical. No functional phase, migration, provisioning or production release is authorized.
 
+
+
+
+## Run 298 decision refresh — root visual comparison and Owner preflight CI (2026-12-18T16:31:30+07:00)
+
+| Gate 0 area | Current status | Run 298 evidence |
+|---|---|---|
+| Public route/asset HTTP baseline | **PASS** | 41 GET paths: 38×200, 2 expected 404, 1 expected 410; 22/22 source-defined assets 200; 19/19 previous route statuses unchanged (Run297). |
+| Public root mobile visual baseline | **PASS** | Same 390×844/DPR1/mobile/touch/full-page comparison against 11 Dec approved capture. Static root pixels pass after masking only the moving awards ticker: 0 changed pixels outside mask, masked MAE 0.000029, PSNR 61.664 dB. |
+| Overall public visual matrix | **PARTIAL** | Root mobile comparison closed; legal-page desktop same-device comparison and remaining route/viewport visual evidence are still open. |
+| Worker/deployment identity | **PASS FOR OBSERVATION** | Worker biner v89, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic. |
+| D1 identity/state | **PARTIAL / NO-GO FOR FUNCTIONAL QA** | `biner-db` production UUID confirmed; 24 application tables, 28 migrations through 0028; Koin account/ledger/round/policy/batch/audit/Admin-operation rows 0; wallets 18; Owner/owner_guard 0. Main migration 0029 is pending in production. SELECT metadata `rows_written=0`, `changed_db=false`. |
+| Owner bootstrap/custody | **NO-GO** | Owner secret bindings absent; Owner and owner_guard rows 0. Draft PR #116 exact-head CI is in progress, not passed. |
+| Outcome/Admin contract | **NO-GO** | Deployed schema/trigger and Worker remain PROBABILITY-only and payout profit 85–95%; final ZIP requires BATCH_QUOTA and 89–95%. |
+
+**Final decision remains NO-GO.** Root mobile visual parity is now evidenced. Functional rounds, Koin provisioning/ledger mutation, migrations, and production release remain blocked by Owner readiness, BATCH_QUOTA/payout contract, pending migration/restore acceptance, market mapping/freshness, and remaining public/Member acceptance.
+
+Evidence: `evidence/public-visual-compare-run298-20261218.md`; draft PR #116 exact-head CI run `50267728964`.
