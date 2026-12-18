@@ -7525,3 +7525,10 @@ Cloudflare confirms v89 was uploaded via Wrangler and its metadata contains no G
 - Stake limit correction: the active ZIP does not specify a minimum or maximum stake. The prior 50,000 maximum assertion is unsupported; record approved min/max as BELUM DIKETAHUI.
 - Production impact: none. Public/auth pages, Worker, D1 schema/data, balances, ledger, rounds, settlements, users, sessions and secrets unchanged; D1 rows_written=0 and changed_db=false.
 - Evidence: evidence/run300-live-d1-worker-source-recheck-20261218-1758wib.md.
+
+
+## Run 300 follow-up — provenance and restore decision (2026-12-18T17:58:31+07:00)
+
+- Worker source provenance: **PASS**. Run 265/270 source-map evidence proves v89's nine embedded modules exactly match commit 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f; current main is 30 commits ahead, 0 behind. The earlier Run 299/Run 300 claim that the source commit was unknown is superseded. Production parity with current main remains NO-GO because src/ui.js and src/koin-engine.js differ.
+- Backup/restore: PARTIAL. A schema-only D1 export completed read-only at the current bookmark; signed R2 download is inaccessible through the available web/container path, so local restore and integrity/FK verification remain unproven.
+- Overall Gate 0 remains **NO-GO** for the other critical blockers recorded above.
