@@ -1,3 +1,26 @@
+## Run 304 — current main Member route map (2026-12-18)
+
+Current main source functions map the nine primary Member artboards:
+1. Beranda Gim — `memberKoinHomeView` (`src/ui.js:5060`).
+2. Arena Tantangan — `memberKoinArenaView` (`src/ui.js:5079`).
+3. Ronde Berjalan/detail — `memberKoinRoundDetailView` (`src/ui.js:5181`).
+4. Log Ronde — `memberKoinLogView` (`src/ui.js:5165`).
+5. Statistik & Performa — `memberKoinStatsView` (`src/ui.js:5217`).
+6. Tas Koin — `memberKoinBagView` (`src/ui.js:5234`).
+7. Profil & Keamanan — `memberKoinProfileView` (`src/ui.js:5291`).
+8. Notifikasi — `memberKoinNotificationsView` and detail (`src/ui.js:5337`).
+9. Pusat Bantuan — `memberKoinHelpView` (`src/ui.js:5346`).
+
+Shared `render()`, `memberNavigate()`, and the Member portal own route state/navigation. Member data loaders call account/policy/round/ledger endpoints. Admin Winrate UI is not yet proven to map one-to-one to all three final Admin artboards; 14 derived states still require exact mockup and responsive acceptance.
+
+Arena preview and confirm use one `memberKoinModalHtml('preview') → memberKoinConfirmHtml(...)` path; a second confirm modal is not present in that path. Visual acceptance remains pending because current v89 screenshots are unavailable.
+
+Current UI conflicts: Arena hard-codes stake bounds 100–50,000 and total multiplier 1.85x–1.95x; the active contract says nominal min/max are unknown and requires profit factor 0.89–0.95 (total 1.89x–1.95x). Top Up tab itself is disabled with `Segera Hadir`, but a dormant `koin-topup-detail` view remains in the Member route whitelist and should be removed/redirected before final acceptance.
+
+Full evidence: [Run 304 reconciliation](evidence/run304-current-main-production-reconciliation-20261218.md).
+
+---
+
 ## Run 282 — backend wiring and Admin Winrate view inspection
 
 - Active Member Koin views have no Koin API calls: `src/ui.js` does not call `/api/koin/account`, `/api/koin/rounds`, `/api/koin/ledger`, or `/api/koin/policy`. Home, Arena, rounds, log, stats and bag remain static/placeholder views. This prevents Member refresh/reconnect from reconciling account, rounds or ledger through the Koin API.
