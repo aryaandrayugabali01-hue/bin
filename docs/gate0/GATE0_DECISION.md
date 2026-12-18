@@ -8076,3 +8076,15 @@ The deployed v89 `currentUser` does not enforce `owner_guard`; Owner secret name
 The active ZIP payout factor is 0.89–0.95; deployed/current code uses 85–95 as `win_profit_percent` and total multiplier 1.85x–1.95x. This is a payout mismatch, not a Winrate interpretation: `effective_winrate_bp` remains the outcome-control field. BATCH_QUOTA is disabled in deployed code and database triggers. Candidate migrations 0031–0033 additionally seed an unspecified 50%, impose an unspecified 50,000 Koin maximum, and retire BATCH_QUOTA.
 
 **Decision remains NO-GO.** No production resource or data was changed. See `evidence/run312-live-worker-v89-koin-admin-write-surface-20261219-0156wib.md`.
+
+
+
+## Run 314 — Owner bootstrap deadlock and Koin write-surface decision
+
+The live v89 Worker still has a first-Owner bootstrap deadlock: all `/api/owner/*` routes, including bootstrap, require `biner_owner_session`; the deployed Worker does not verify `owner_guard` in `currentUser`; Owner credentials/bootstrap-key bindings are absent. The deployed bootstrap writes guard, role, and audit separately. Current main contains a guard-bound session check and atomic batch path, but that source is not deployed.
+
+The production Koin Admin policy/provisioning POST routes and enabled Global form are live while the Global policy-control singleton is unpaused. Koin accounts, ledger, rounds, policy versions, and provisioning operations are currently empty. No POST was sent.
+
+The active ZIP still requires both PROBABILITY and BATCH_QUOTA and payout factor 0.89–0.95. Production triggers/main source reject batch and use 85–95% profit / 1.85x–1.95x total. Initial Global Winrate and stake bounds remain BELUM DIKETAHUI in the ZIP; migrations 0031/0032 are unsupported defaults.
+
+**GATE0_DECISION: NO-GO.** Critical public HTTP/screenshot evidence, Owner identity/secrets and production session enforcement, full account/resource isolation, payout/batch reconciliation, and restore/rollback rehearsal remain unresolved. No production or public/auth resource changed. See `evidence/run314-owner-bootstrap-koin-write-gate-20261219-0327wib.md`.
