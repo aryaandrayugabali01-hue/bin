@@ -4105,3 +4105,10 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - Existing `biner-gate0-final-staging-20261215` and `biner-gate0-staging-20261215` D1 resources exist but are empty and unbound to the current Worker. They were not used.
 - Backup/recovery capability is PARTIAL: bookmark and endpoint availability are evidenced; non-production restore rehearsal and export integrity verification remain open. Production restore was not attempted.
 - Evidence: `evidence/run299-d1-time-travel-and-staging-inventory-20261218.md`.
+
+
+## Run 299 follow-up — Owner bootstrap integration coverage (2026-12-18T17:30:25+07:00)
+
+- The CI-gated `owner-bootstrap-wrangler-d1.integration.test.mjs` executes under `CI=true`, uses a temporary workspace and local D1, and covers failed bootstrap batch rollback, successful singleton claim, recovery, second-claim rejection, rogue Owner guard rejection, cross-origin protection, Member A/B notification ownership and profile tampering. Main push run `50277591559` and PR #117 run `50276955947` passed.
+- Current production zero-Owner bootstrap mode requires only `BINER_BOOTSTRAP_KEY`; paired `OWNER_USERNAME`/`OWNER_PASSWORD` are for direct login/recovery after an Owner exists. The bootstrap key is currently absent. No production Owner bootstrap was attempted.
+- Auth/account-isolation QA coverage is PASS for the tested paths; production Owner readiness remains NO-GO. Evidence: `evidence/run299-owner-bootstrap-isolation-qa-20261218.md`.
