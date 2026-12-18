@@ -77,3 +77,11 @@ No production Worker deployment, D1 migration/write, balance, ledger, round, set
 - GitHub compare confirms current main bdc1d9246c6ec7ca72d369b8480264f0d7440636 is 31 commits ahead / 0 behind that deployed source commit.
 - The delta includes src/index.js and src/ui.js changes, migrations 0029 and 0030, deployment/restore workflows, and multiple auth/Koin regression tests. Production D1 remains at 0028, so these main changes are not deployed.
 - Worker/current-main parity remains NO-GO; no deployment was attempted.
+
+## 9. Production Koin trigger definitions (read-only)
+
+- sqlite_master returned 13 Koin triggers. Global policy trigger rejects any distribution mode other than PROBABILITY and any batch_size; round insert trigger rejects BATCH_QUOTA.
+- Round snapshot trigger requires old 1.85x–1.95x total multiplier. Settlement trigger constrains win profit to 85–95%, outcome to immutable planned_outcome, and state transition to RUNNING→SETTLED.
+- Stake trigger enforces 100.00–100,000.00 Koin; active final ZIP cap is 50,000.00 Koin. This is another production schema blocker.
+- Reservation/settlement triggers mutate materialized account balances and append ledger rows atomically at trigger level. No operational Koin accounts/rounds/ledger exist in production, so no transaction behavior was exercised.
+- D1 Studio metadata: rowsWritten=0.
