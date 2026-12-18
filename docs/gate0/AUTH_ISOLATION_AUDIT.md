@@ -3349,3 +3349,13 @@ PR #108 latest head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, CI #1646 SUCCESS
 - PR #126 candidate head `7e7751f7ac9e41be4660331aab0a42514903ec99` is 48 ahead / 0 behind current main, draft/open, mergeable=true.
 - Exact-head CI `50364024468` SUCCESS: 412/412 tests pass; source pack, dependency install, and full isolated local D1 migration history pass. Deployment job skipped.
 - This is automated regression evidence, not independent security review. Production Owner identity, custodian, approver, recovery authority and Owner secret bindings remain BELUM DIKETAHUI/absent. No Owner provisioning occurred.
+
+
+## Run 312 — active Worker Owner guard discrepancy
+
+- Production Worker v89 `currentUser` does not verify `owner_guard` or enforce exactly one Owner. Its `ensureControlUser` can create an Owner when Owner secrets are configured; the active bootstrap route uses separate D1 statements for guard, role, and audit.
+- Worker settings do not contain `OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY`; production currently has Owner users 0 and `owner_guard` rows 0. Secret values were not read.
+- Current main `currentUser` checks the singleton guard, but its Owner control-login helper still has an auto-create path. Candidate PR #126 requires a pre-existing matching guard and includes concurrent bootstrap tests.
+- PR #126 is draft/open; exact-head CI #1984 passed 412/412 and deployment was skipped. No independent security review or Owner custodian/approver/recovery authority is recorded.
+- D1 has no trigger referencing `owner_guard`; enforcement depends on Worker code. Production v89 is not aligned with current source.
+- Evidence: `evidence/run312-live-worker-v89-koin-admin-write-surface-20261219-0156wib.md`.
