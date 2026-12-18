@@ -40,100 +40,100 @@ on:
         description: "Approved change reference"
         required: true
         type: string
-permissions:
-  contents: read
-concurrency:
-  group: biner-validation-${{ github.ref }}
-  cancel-in-progress: true
-jobs:
-  validate:
-    runs-on: ubuntu-latest
-    outputs:
-      runtime_changed: ${{ steps.runtime-paths.outputs.runtime_changed }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Detect runtime-affecting changes
-        id: runtime-paths
-        shell: bash
-        run: |
-          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
-            runtime_changed=true
-          elif [[ "${{ github.event_name }}" == "push" ]]; then
-            base="${{ github.event.before }}"
-            if [[ -z "$base" || "$base" =~ ^0+$ ]]; then
+  permissions:
+    contents: read
+  concurrency:
+    group: biner-validation-${{ github.ref }}
+    cancel-in-progress: true
+  jobs:
+    validate:
+      runs-on: ubuntu-latest
+      outputs:
+        runtime_changed: ${{ steps.runtime-paths.outputs.runtime_changed }}
+      steps:
+        - uses: actions/checkout@v4
+          with:
+            fetch-depth: 0
+        - uses: actions/setup-node@v4
+          with:
+            node-version: 22
+        - name: Detect runtime-affecting changes
+          id: runtime-paths
+          shell: bash
+          run: |
+            if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
               runtime_changed=true
+            elif [[ "${{ github.event_name }}" == "push" ]]; then
+              base="${{ github.event.before }}"
+              if [[ -z "$base" || "$base" =~ ^0+$ ]]; then
+                runtime_changed=true
+              else
+                runtime_changed="$(node tests/helpers/deploy-path-filter.mjs "$base" "$GITHUB_SHA")"
+              fi
             else
-              runtime_changed="$(node tests/helpers/deploy-path-filter.mjs "$base" "$GITHUB_SHA")"
+              runtime_changed=false
             fi
-          else
-            runtime_changed=false
-          fi
-          echo "runtime_changed=$runtime_changed" >> "$GITHUB_OUTPUT"
-          echo "Production runtime changes: $runtime_changed"
-      - name: Pack compressed distribution modules from canonical source
-        run: npm run source:pack
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
-      - name: Apply full D1 migration history to isolated local database
-        run: npm run db:local
-      - name: Validate source and regression tests
-        run: npm run check && npm test
-  deploy-production:
-    name: Deploy existing BINER Worker
-    runs-on: ubuntu-latest
-    needs: validate
-    if: |
-      github.event_name == 'workflow_dispatch' &&
-      github.ref == 'refs/heads/main' &&
-      inputs.release_authorized == 'YES' &&
-      inputs.approve_d1_migrations == 'YES' &&
-      inputs.approve_worker_deploy == 'YES'
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Validate Gate 0 GO, backup/restore and rollback evidence
-        env:
-          GATE0_AUDIT_COMMIT: ${{ inputs.gate0_audit_commit }}
-          BACKUP_RESTORE_EVIDENCE: ${{ inputs.backup_restore_evidence }}
-          WORKER_ROLLBACK_EVIDENCE: ${{ inputs.worker_rollback_evidence }}
-          CHANGE_REFERENCE: ${{ inputs.change_reference }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          [[ "$GATE0_AUDIT_COMMIT" =~ ^[0-9a-f]{40}$ ]]
-          [[ "$BACKUP_RESTORE_EVIDENCE" =~ ^docs/gate0/evidence/[A-Za-z0-9._-]+\.md$ ]]
-          [[ "$WORKER_ROLLBACK_EVIDENCE" =~ ^docs/gate0/evidence/[A-Za-z0-9._-]+\.md$ ]]
-          test -n "$CHANGE_REFERENCE"
-          git fetch --no-tags origin refs/heads/audit/gate0-v11:refs/remotes/origin/audit/gate0-v11
-          audit_head="$(git rev-parse refs/remotes/origin/audit/gate0-v11)"
-          test "$GATE0_AUDIT_COMMIT" = "$audit_head"
-          decision="$(git show "$GATE0_AUDIT_COMMIT:docs/gate0/GATE0_DECISION.md")"
-          grep -qx 'GATE0_DECISION: GO' <(printf '%s\\n' "$decision")
-          backup="$(git show "$GATE0_AUDIT_COMMIT:$BACKUP_RESTORE_EVIDENCE")"
-          rollback="$(git show "$GATE0_AUDIT_COMMIT:$WORKER_ROLLBACK_EVIDENCE")"
-          grep -qx 'BACKUP_RESTORE_VERIFIED: PASS' <(printf '%s\\n' "$backup")
-          grep -qx 'WORKER_ROLLBACK_VERIFIED: PASS' <(printf '%s\\n' "$rollback")
-          echo "Gate 0 and release evidence verified for $CHANGE_REFERENCE"
-      - name: Verify required Owner Worker secret names before production D1 migrations
-        if: env.CLOUDFLARE_API_TOKEN != ''
-        run: node scripts/check-owner-secrets.mjs
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
-      - name: Apply pending D1 production migrations
-        if: env.CLOUDFLARE_API_TOKEN != ''
-        run: npm run db:remote
-      - name: Deploy Worker biner to production
-        if: env.CLOUDFLARE_API_TOKEN != ''
-        run: npm run deploy
-      - name: Report missing Cloudflare token
-        if: env.CLOUDFLARE_API_TOKEN == ''
-        run: echo "::notice::Cloudflare deployment skipped because no supported API token secret is configured."
+            echo "runtime_changed=$runtime_changed" >> "$GITHUB_OUTPUT"
+            echo "Production runtime changes: $runtime_changed"
+        - name: Pack compressed distribution modules from canonical source
+          run: npm run source:pack
+        - name: Install dependencies
+          run: npm install --no-audit --no-fund
+        - name: Apply full D1 migration history to isolated local database
+          run: npm run db:local
+        - name: Validate source and regression tests
+          run: npm run check && npm test
+    deploy-production:
+      name: Deploy existing BINER Worker
+      runs-on: ubuntu-latest
+      needs: validate
+      if: |
+        github.event_name == 'workflow_dispatch' &&
+        github.ref == 'refs/heads/main' &&
+        inputs.release_authorized == 'YES' &&
+        inputs.approve_d1_migrations == 'YES' &&
+        inputs.approve_worker_deploy == 'YES'
+      env:
+        CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_TOKEN }}
+      steps:
+        - uses: actions/checkout@v4
+        - uses: actions/setup-node@v4
+          with:
+            node-version: 22
+        - name: Validate Gate 0 GO, backup/restore and rollback evidence
+          env:
+            GATE0_AUDIT_COMMIT: ${{ inputs.gate0_audit_commit }}
+            BACKUP_RESTORE_EVIDENCE: ${{ inputs.backup_restore_evidence }}
+            WORKER_ROLLBACK_EVIDENCE: ${{ inputs.worker_rollback_evidence }}
+            CHANGE_REFERENCE: ${{ inputs.change_reference }}
+          shell: bash
+          run: |
+            set -euo pipefail
+            [[ "$GATE0_AUDIT_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+            [[ "$BACKUP_RESTORE_EVIDENCE" =~ ^docs/gate0/evidence/[A-Za-z0-9._-]+\.md$ ]]
+            [[ "$WORKER_ROLLBACK_EVIDENCE" =~ ^docs/gate0/evidence/[A-Za-z0-9._-]+\.md$ ]]
+            test -n "$CHANGE_REFERENCE"
+            git fetch --no-tags origin refs/heads/audit/gate0-v11:refs/remotes/origin/audit/gate0-v11
+            audit_head="$(git rev-parse refs/remotes/origin/audit/gate0-v11)"
+            test "$GATE0_AUDIT_COMMIT" = "$audit_head"
+            decision="$(git show "$GATE0_AUDIT_COMMIT:docs/gate0/GATE0_DECISION.md")"
+            grep -qx 'GATE0_DECISION: GO' <(printf '%s\\n' "$decision")
+            backup="$(git show "$GATE0_AUDIT_COMMIT:$BACKUP_RESTORE_EVIDENCE")"
+            rollback="$(git show "$GATE0_AUDIT_COMMIT:$WORKER_ROLLBACK_EVIDENCE")"
+            grep -qx 'BACKUP_RESTORE_VERIFIED: PASS' <(printf '%s\\n' "$backup")
+            grep -qx 'WORKER_ROLLBACK_VERIFIED: PASS' <(printf '%s\\n' "$rollback")
+            echo "Gate 0 and release evidence verified for $CHANGE_REFERENCE"
+        - name: Verify Owner authentication mode and singleton state before production D1 migrations
+          if: env.CLOUDFLARE_API_TOKEN != ''
+          run: node scripts/check-owner-secrets.mjs
+        - name: Install dependencies
+          run: npm install --no-audit --no-fund
+        - name: Apply pending D1 production migrations
+          if: env.CLOUDFLARE_API_TOKEN != ''
+          run: npm run db:remote
+        - name: Deploy Worker biner to production
+          if: env.CLOUDFLARE_API_TOKEN != ''
+          run: npm run deploy
+        - name: Report missing Cloudflare token
+          if: env.CLOUDFLARE_API_TOKEN == ''
+          run: echo "::notice::Cloudflare deployment skipped because no supported API token secret is configured."
