@@ -1506,3 +1506,11 @@ Current-main migration `0029_seed_global_winrate_50.sql` inserts a fixed Global 
 - Backend exposes effectiveAt/expiresAt/reason/enabled and Global pause plus Koin audit GET, but policy writes reject distributionMode/mode/batchSize and force PROBABILITY with batchSize=null. UI calls generic /api/admin/audit, not /api/admin/koin/audit or /api/admin/koin/pause. Batch endpoint is GET-only; no allocator/create path is present.
 - Tests assert the old contract: admin-winrate-slider.test.mjs covers sliders only; koin-admin-ui.test.mjs asserts 1.85x–1.95x; koin-engine.test.mjs line 275 explicitly retires BATCH_QUOTA. These tests are green but incompatible with the active ZIP's BATCH_QUOTA and 0.89–0.95 profit factor.
 - Admin Winrate 3-screen acceptance remains NO-GO. Evidence: evidence/run300-admin-winrate-3-screen-acceptance-20261218.md.
+
+
+## Run 300 — server outcome and technical recovery audit (2026-12-18T17:58:31+07:00)
+
+- Outcome is selected server-side at round creation from effectiveWinrateBp and stored as planned_outcome; policy snapshot is immutable. Settlement after ends_at uses that stored server record, not Market Reference.
+- Settlement concurrency guard and D1 triggers prevent duplicate settlement; integration tests prove a transient write failure leaves RUNNING, concurrent retries settle once, repeated settle returns zero, and ledger balances reconcile.
+- Critical unresolved: database stores only RUNNING/SETTLED technical lifecycle. Cron and Member GET reads call settleDueRounds for due RUNNING rounds. The active ZIP requires error/timeout/disconnect/restart/reconciliation to remain technical and recover from server state without automatic settlement/refund. Current implementation does not explicitly model those technical states or test their recovery; due-time auto-settlement may be compatible only if server record is authoritative, but this is BELUM TERBUKTI.
+- Payout range remains 85–95% profit, not 89–95%. Evidence: evidence/run300-round-recovery-settlement-audit-20261218.md.
