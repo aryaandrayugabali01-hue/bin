@@ -2133,3 +2133,10 @@ A local in-memory SQLite fixture using the migration 0028 settlement trigger rej
 - Read-only aggregate counts: `koin_accounts=0`, `koin_ledger=0`, `koin_rounds=0`, `koin_policy_versions=0`, `koin_policy_batches=0`, `koin_policy_audit=0`, `koin_admin_operations=0`; `wallets=18`; `owner_guard=0`; `users` grouping is `admin/ACTIVE=1`, `user/ACTIVE=3`, Owner rows 0. Role value is `user`, not `member`; no PII was selected.
 - Query metadata: all SELECT requests reported `rows_written=0`, `changed_db=false`; no DDL, DML, migration or provisioning was run.
 - Operational reconciliation/refresh recovery remains unexercised because production Koin account, ledger, round and policy tables are empty.
+
+
+## Run 298 correction — full current-main migration inventory
+
+- Current main contains two migrations newer than production: `0029_global_winrate_requires_explicit_admin_configuration.sql` and `0030_koin_canonical_market_reference_symbols.sql`. Production `d1_migrations` remains at 28 rows through `0028_winrate_multiplier_contract.sql`.
+- PR #116 exact-head CI run `50267728964` successfully applied the complete current-main migration chain through 0030 using `npm run db:local` against an isolated local D1. This is local QA evidence only; no remote migration was issued.
+- Main now includes the Owner preflight release guard in commit `8fe10af01a2cf474e9282e6656b91998ffee7e64`; it does not modify the deployed Worker or production database.
