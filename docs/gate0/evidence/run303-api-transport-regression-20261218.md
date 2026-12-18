@@ -63,3 +63,10 @@ No production Worker deployment, D1 migration/write, balance, ledger, round, set
 - Actual koin_rounds DDL still constrains symbols to legacy .vxc values, payout_factor_bp to 85–95, and total_multiplier_bp to 18500–19500. Active ZIP requires the canonical symbol set and win-profit factor 89–95%; production schema remains incompatible.
 - koin_policy_versions table allows a BATCH_QUOTA enum value, but current-main insertPolicy rejects mode/distributionMode/batchSize and production triggers still enforce Probability/old payout constraints.
 - SELECT metadata rowsWritten=0. No production data or schema changed.
+
+## 7. Exact-head CI failure analysis and correction
+
+- Candidate head 83b1ebf7fe4ca57c9d47a3f545cb7a3b3e9c1715 Actions #1843 completed FAILURE: 398/400 tests passed.
+- The two failures were test-harness assumptions, not application regressions: unsupported-method/OPTIONS and same-origin fallthrough tests expected 404 without authenticating, while the router correctly returned 401 before the protected-route fallback.
+- Regression harness was corrected to provide an isolated QA Member session and assert the 404 fallback for authenticated requests. No source-code change was needed for this failure.
+- Corrected exact head: 0e0126b64629ea6d2b91872dd5c5fac9748b8bc4. Actions #1853 is queued; result pending.
