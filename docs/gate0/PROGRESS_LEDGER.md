@@ -5879,3 +5879,10 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Verified backend scheduling/expiry, Global pause and audit APIs, but Admin UI does not expose pause, effective time, expiry or editable reason; one Winrate tab contains panels instead of three distinct screens.
 - No BATCH_QUOTA implementation/create endpoint; tests explicitly assert it is retired. UI still displays 1.85x–1.95x total multiplier.
 - Evidence: `evidence/run299-admin-winrate-controls-audit-20261218.md`. No code/data changes; Admin Winrate remains NO-GO.
+
+
+## Run 299 follow-up — restore workflow reviewed, dispatch unavailable (2026-12-18T17:30:25+07:00)
+
+- Reviewed existing `.github/workflows/biner-gate0-production-restore.yml`: read-only production export, isolated local restore, current migrations, integrity/foreign-key/canonical schema checks, test suite, and ephemeral cleanup. No production writes/deploy.
+- Workflow is `workflow_dispatch` only; connected GitHub actions expose no dispatch write action. Repository Cloudflare token secret presence remains BELUM DIKETAHUI. Time Travel bookmark exists, but restore verification is PARTIAL.
+- Evidence: `evidence/run299-restore-workflow-ready-not-dispatched-20261218.md`.
