@@ -3085,3 +3085,10 @@ Live GET /api/health returned HTTP 200 and reports mode KOIN_PREVIEW, koinEngine
 - PR #124 candidate adds `GET /api/koin/market?symbol=...&interval=...`, restricted to Member session role. It is not merged into main and is not present in production Worker v89.
 - Candidate market endpoint uses shared D1 cache and provider-budget records. The round creation path and settlement path do not call the Market Reference provider and do not accept a market price as an outcome input.
 - Candidate exact-head CI #1941 passed 438/438; deployment skipped. Production provider key/entitlement remains absent/unverified.
+
+
+## Run 311 — market and config API source evidence (2026-12-19)
+
+- GET `/api/market` at `src/index.js:653-659` is public read-only market reference. It calls `getLiveMarketSnapshot()`; failures return an empty unavailable snapshot. It does not feed Koin outcome calculation.
+- The ticker path uses Kraken/Binance/CoinGecko for PAXG/BTC/ETH/BNB/SOL/XRP; no direct XAU/USD or EUR/USD. The chart helper is exported but not routed from `src/index.js`; 30m is not in its interval allowlist. See `MARKET_REFERENCE_AUDIT.md` Run 311.
+- GET `/api/config` in current main at `src/index.js:642-651` still exposes minimum 100, maximum 50,000, and total multiplier 1.85–1.95. The non-production candidate branch has a config correction, but no production change was made. These values are source/API mismatches against the active ZIP.
