@@ -1,3 +1,18 @@
+## Run 304 — current identity refresh (2026-12-18T14:37:49Z)
+
+- Authoritative ZIP: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`, source name `BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad` — archive PASS, manifest 64/64 PASS.
+- Current main: `ab4c068338c2aa26f6c3dc43237b832b1d53afc3`.
+- Worker `biner`: v89, 100% traffic; version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, deployed `2026-12-15T04:30:16.168586Z`.
+- D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Production D1 applied migrations: 28, last `0028_winrate_multiplier_contract.sql`.
+- Production SQL was SELECT-only. Every query reported `rows_written=0`, `changed_db=false`.
+- Owner=0, owner_guard=0; Koin accounts/ledger/rounds/policies/batches/admin operations all 0. Legacy wallets=18.
+- Worker version and production resources were not changed. Worker source-to-main commit provenance remains BELUM DIKETAHUI.
+
+Full evidence: [Run 304 reconciliation](evidence/run304-current-main-production-reconciliation-20261218.md).
+
+---
+
 ## Run 282 — active Worker content verification
 
 Read-only Cloudflare script content inspection of active Worker v89 confirms it is not contract-conformant with current main/ZIP: no `requireKoinAdminUser`, no `BATCH_QUOTA`, no canonical `XAU/USD`, payout floor 85%, total multiplier floor 1.85x. Active Koin Member screens still use legacy `.vxc` symbols and preview-only confirmation. Worker source-to-main commit mapping remains BELUM DIKETAHUI. No script update or deployment was performed.
