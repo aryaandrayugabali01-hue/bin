@@ -1,0 +1,310 @@
+{
+  "task": "G0-PUBLIC-ROUTE-BASELINE-048",
+  "observedAt": "2026-12-18T08:40:21.473Z",
+  "workerDeployment": "f5623454-2c7c-451e-a0c2-fb59e28edff1",
+  "workerVersion": "dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "deviceScaleFactor": 1,
+    "isMobile": false,
+    "hasTouch": false
+  },
+  "routeCount": 41,
+  "routes": [
+    {
+      "path": "/",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "title": "Biner | BINER",
+      "finalPath": "/"
+    },
+    {
+      "path": "/index.html",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "title": "Biner | BINER",
+      "finalPath": "/index.html"
+    },
+    {
+      "path": "/admin",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "title": "Biner | BINER",
+      "finalPath": "/admin"
+    },
+    {
+      "path": "/owner",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "title": "Biner | BINER",
+      "finalPath": "/owner"
+    },
+    {
+      "path": "/admin/login",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "title": "Biner | BINER",
+      "finalPath": "/admin/login"
+    },
+    {
+      "path": "/owner/login",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "title": "Biner | BINER",
+      "finalPath": "/owner/login"
+    },
+    {
+      "path": "/privacy",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "title": "Kebijakan Privasi | BINER",
+      "finalPath": "/privacy"
+    },
+    {
+      "path": "/privacy-policy",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "title": "Kebijakan Privasi | BINER",
+      "finalPath": "/privacy-policy"
+    },
+    {
+      "path": "/terms",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "title": "Syarat dan Ketentuan | BINER",
+      "finalPath": "/terms"
+    },
+    {
+      "path": "/terms-of-service",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "title": "Syarat dan Ketentuan | BINER",
+      "finalPath": "/terms-of-service"
+    },
+    {
+      "path": "/manifest.webmanifest",
+      "status": 200,
+      "contentType": "application/manifest+json",
+      "title": "",
+      "finalPath": "/manifest.webmanifest"
+    },
+    {
+      "path": "/favicon.svg",
+      "status": 200,
+      "contentType": "image/webp",
+      "title": "biner-favicon.webp (96×96)",
+      "finalPath": "/brand/biner-favicon.webp"
+    },
+    {
+      "path": "/robots.txt",
+      "status": 200,
+      "contentType": "text/plain; charset=utf-8",
+      "title": "",
+      "finalPath": "/robots.txt"
+    },
+    {
+      "path": "/sitemap.xml",
+      "status": 404,
+      "contentType": "application/json; charset=utf-8",
+      "title": "",
+      "finalPath": "/sitemap.xml"
+    },
+    {
+      "path": "/api/health",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "title": "",
+      "finalPath": "/api/health"
+    },
+    {
+      "path": "/api/config",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "title": "",
+      "finalPath": "/api/config"
+    },
+    {
+      "path": "/api/market",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "title": "",
+      "finalPath": "/api/market"
+    },
+    {
+      "path": "/mou/00000000-0000-4000-8000-000000000000",
+      "status": 410,
+      "contentType": "text/plain; charset=utf-8",
+      "title": "",
+      "finalPath": "/mou/00000000-0000-4000-8000-000000000000"
+    },
+    {
+      "path": "/run289-not-found-probe",
+      "status": 404,
+      "contentType": "application/json; charset=utf-8",
+      "title": "",
+      "finalPath": "/run289-not-found-probe"
+    },
+    {
+      "path": "/brand/biner-favicon.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "title": "biner-favicon.webp (96×96)",
+      "finalPath": "/brand/biner-favicon.webp"
+    },
+    {
+      "path": "/brand/biner-logo-dark.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "title": "biner-logo-dark.webp (256×256)",
+      "finalPath": "/brand/biner-logo-dark.webp"
+    },
+    {
+      "path": "/brand/biner-logo-dark-wide.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "title": "biner-logo-dark-wide.webp (280×77)",
+      "finalPath": "/brand/biner-logo-dark-wide.webp"
+    },
+    {
+      "path": "/brand/biner-logo-light.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "title": "biner-logo-light.webp (256×256)",
+      "finalPath": "/brand/biner-logo-light.webp"
+    },
+    {
+      "path": "/brand/biner-logo-light-wide.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "title": "biner-logo-light-wide.webp (480×270)",
+      "finalPath": "/brand/biner-logo-light-wide.webp"
+    },
+    {
+      "path": "/coins/bnb.svg",
+      "status": 200,
+      "contentType": "image/svg+xml",
+      "title": "",
+      "finalPath": "/coins/bnb.svg"
+    },
+    {
+      "path": "/coins/btc.svg",
+      "status": 200,
+      "contentType": "image/svg+xml",
+      "title": "",
+      "finalPath": "/coins/btc.svg"
+    },
+    {
+      "path": "/coins/eth.svg",
+      "status": 200,
+      "contentType": "image/svg+xml",
+      "title": "",
+      "finalPath": "/coins/eth.svg"
+    },
+    {
+      "path": "/coins/paxg.svg",
+      "status": 200,
+      "contentType": "image/svg+xml",
+      "title": "",
+      "finalPath": "/coins/paxg.svg"
+    },
+    {
+      "path": "/coins/sol.svg",
+      "status": 200,
+      "contentType": "image/svg+xml",
+      "title": "",
+      "finalPath": "/coins/sol.svg"
+    },
+    {
+      "path": "/coins/usdt.svg",
+      "status": 200,
+      "contentType": "image/svg+xml",
+      "title": "",
+      "finalPath": "/coins/usdt.svg"
+    },
+    {
+      "path": "/coins/xrp.svg",
+      "status": 200,
+      "contentType": "image/svg+xml",
+      "title": "",
+      "finalPath": "/coins/xrp.svg"
+    },
+    {
+      "path": "/hero/02-alternative-transactions.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "title": "02-alternative-transactions.webp (1200×896)",
+      "finalPath": "/hero/02-alternative-transactions.webp"
+    },
+    {
+      "path": "/hero/03-expert-support.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "title": "03-expert-support.webp (1200×896)",
+      "finalPath": "/hero/03-expert-support.webp"
+    },
+    {
+      "path": "/hero/1795070629700.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "title": "1795070629700.webp (1277×953)",
+      "finalPath": "/hero/1795070629700.webp"
+    },
+    {
+      "path": "/hero/1795070738028.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "title": "1795070738028.webp (1277×953)",
+      "finalPath": "/hero/1795070738028.webp"
+    },
+    {
+      "path": "/hero/biner-landing-cta.svg",
+      "status": 200,
+      "contentType": "image/svg+xml",
+      "title": "Biner mobile trading",
+      "finalPath": "/hero/biner-landing-cta.svg"
+    },
+    {
+      "path": "/hero/biner-landing-hero.svg",
+      "status": 200,
+      "contentType": "image/svg+xml",
+      "title": "Biner phone and digital assets",
+      "finalPath": "/hero/biner-landing-hero.svg"
+    },
+    {
+      "path": "/hero/biner-landing-promo.svg",
+      "status": 200,
+      "contentType": "image/svg+xml",
+      "title": "Trading Aset Digital Lebih Fleksibel",
+      "finalPath": "/hero/biner-landing-promo.svg"
+    },
+    {
+      "path": "/hero/biner-market-workspace.webp",
+      "status": 200,
+      "contentType": "image/webp",
+      "title": "biner-market-workspace.webp (640×617)",
+      "finalPath": "/hero/biner-market-workspace.webp"
+    },
+    {
+      "path": "/run-block/assets/list-hover.svg",
+      "status": 200,
+      "contentType": "image/svg+xml",
+      "title": "",
+      "finalPath": "/run-block/assets/list-hover.svg"
+    },
+    {
+      "path": "/run-block/assets/list.svg",
+      "status": 200,
+      "contentType": "image/svg+xml",
+      "title": "",
+      "finalPath": "/run-block/assets/list.svg"
+    }
+  ],
+  "screenshot": {
+    "path": "docs/gate0/evidence/public/run297-home-v89-390x844-20261218-1537wib.jpeg.base64",
+    "encoding": "base64",
+    "sha256": "bcec3209a6b2c113fa3cc7a167eb638944b453ef90210081413031f9d826cd03",
+    "bytes": 31532
+  },
+  "method": "Cloudflare Browser Rendering /script using Playwright; GET navigation only; no credentials; fixed 390x844 CSS px, DPR 1."
+}
