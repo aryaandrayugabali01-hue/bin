@@ -7168,3 +7168,10 @@ Public pixel-diff/SSIM, v88 rollback lineage, production-snapshot restore rehear
 Detailed evidence: [Run 291](evidence/run291-authority-pr114-worker-d1-conformance-20261218-1034wib.md).
 
 **Next exact task:** `G0-RUN292-ISOLATED-LOCAL-D1-CONFORMANCE-TESTS-FOR-0028-AND-0030-AGAINST-11-DEC-ZIP; TRACE-ROLLBACK-AND-RESTORE-EVIDENCE`.
+
+
+## Run 291 — backup/rollback evidence refresh — 2026-12-18T10:36+07:00
+
+Current D1 Time Travel bookmark and ~7-day bookmark lookups succeeded; ~30-day lookup returned HTTP 500 / error 7500, so plan tier/effective retention remains BELUM DIKETAHUI. No restore was run. Worker v88 metadata still does not identify its source commit; its D1 UUID and binding names match v89, but rollback compatibility with the live 0028 schema remains uncertified. Official Cloudflare docs state Time Travel retention is 7 days Free / 30 days Paid and restore overwrites D1 in place; Worker rollback leaves connected D1 unchanged. See [Run 291 evidence](evidence/run291-authority-pr114-worker-d1-conformance-20261218-1034wib.md).
+
+**GATE0_DECISION: NO-GO.** Backup/restore and v88 rollback remain critical release blockers.
