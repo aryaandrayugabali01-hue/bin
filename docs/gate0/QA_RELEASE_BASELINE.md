@@ -4112,3 +4112,10 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - The CI-gated `owner-bootstrap-wrangler-d1.integration.test.mjs` executes under `CI=true`, uses a temporary workspace and local D1, and covers failed bootstrap batch rollback, successful singleton claim, recovery, second-claim rejection, rogue Owner guard rejection, cross-origin protection, Member A/B notification ownership and profile tampering. Main push run `50277591559` and PR #117 run `50276955947` passed.
 - Current production zero-Owner bootstrap mode requires only `BINER_BOOTSTRAP_KEY`; paired `OWNER_USERNAME`/`OWNER_PASSWORD` are for direct login/recovery after an Owner exists. The bootstrap key is currently absent. No production Owner bootstrap was attempted.
 - Auth/account-isolation QA coverage is PASS for the tested paths; production Owner readiness remains NO-GO. Evidence: `evidence/run299-owner-bootstrap-isolation-qa-20261218.md`.
+
+
+## Run 299 follow-up — existing restore workflow reviewed (2026-12-18T17:30:25+07:00)
+
+- Existing `.github/workflows/biner-gate0-production-restore.yml` is a manual-only workflow that exports production D1 read-only, restores only into isolated local D1, applies current migrations locally, runs SQLite integrity/foreign-key checks, required table/migration/canonical symbol checks, `npm run check`, and `npm test`, then deletes ephemeral SQL files. It does not write to production or deploy.
+- Workflow was not dispatched because the connected GitHub action set has no workflow_dispatch write action. GitHub repository Cloudflare token secret presence is BELUM DIKETAHUI. Time Travel bookmark exists; actual restore verification remains PARTIAL until workflow reports PASS.
+- Evidence: `evidence/run299-restore-workflow-ready-not-dispatched-20261218.md`.
