@@ -4119,3 +4119,11 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - Existing `.github/workflows/biner-gate0-production-restore.yml` is a manual-only workflow that exports production D1 read-only, restores only into isolated local D1, applies current migrations locally, runs SQLite integrity/foreign-key checks, required table/migration/canonical symbol checks, `npm run check`, and `npm test`, then deletes ephemeral SQL files. It does not write to production or deploy.
 - Workflow was not dispatched because the connected GitHub action set has no workflow_dispatch write action. GitHub repository Cloudflare token secret presence is BELUM DIKETAHUI. Time Travel bookmark exists; actual restore verification remains PARTIAL until workflow reports PASS.
 - Evidence: `evidence/run299-restore-workflow-ready-not-dispatched-20261218.md`.
+
+
+## Run 299 final — exact main CI log and restore workflow history (2026-12-18T17:30:25+07:00)
+
+- Main push run `50277591559`, validate job `155075338736`: 389/389 tests PASS, 0 failed, 0 skipped; full 30-migration chain applied to isolated local D1 before `npm run check && npm test`. Worker deploy job `155077127563` SKIPPED.
+- Logs explicitly show Owner bootstrap/recovery, Owner control login, D1 metadata regression cases, and local-only snapshot-restore verifier tests passed. These tests do not mean the production snapshot restore workflow itself ran.
+- No production snapshot restore workflow run appears in the latest 100 Actions runs. The manual-only workflow could not be dispatched from the available GitHub connector; restore verification remains PARTIAL.
+- Evidence: `evidence/run299-main-ci-389-tests-and-restore-history-20261218.md`.
