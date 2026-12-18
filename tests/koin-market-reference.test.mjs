@@ -12,7 +12,11 @@ function response(payload, status = 200) {
   });
 }
 
-function series(last = '2026-12-18 12:30:00', first = '2026-12-18 12:00:00') {
+function dateTime(milliseconds) {
+  return new Date(milliseconds).toISOString().replace('T',' ').slice(0,19);
+}
+
+function series(last = dateTime(Date.now()-30_000), first = dateTime(Date.now()-30*60_000)) {
   return {
     meta: { symbol: 'QA', interval: '30min', currency_base: 'USD', currency_quote: 'USD' },
     values: [
@@ -150,5 +154,36 @@ test('authenticated Member Koin endpoint returns the server-validated Market Ref
     assert.equal((await denied.json()).error.code, 'FORBIDDEN');
   } finally {
     globalThis.fetch = originalFetch;
+  }
+});
+
+test('Market Reference flags source candles older than the interval freshness window as stale', async () => {
+  const now=Date.now();
+  globalThis.fetch=async()=>response(series(
+    dateTime(now-6*60*60*1000),
+    dateTime(now-6*60*60*1000-30*60*1000)
+  ));
+  try {
+    const data=await getLiveKoinMarketData({TWELVE_DATA_API_KEY:'test-only-key'},'XAU/USD','30min');
+    assert.equal(data.stale,true);
+  } finally {
+    globalThis.fetch=originalFetch;
+  }
+});
+
+test('Market Reference propagates provider Retry-After when the provider returns HTTP 429', async () => {
+  globalThis.fetch=async()=>new Response(JSON.stringify({message:'Too many requests'}),{
+    status:429,
+    headers:{'Content-Type':'application/json','Retry-After':'17'}
+  });
+  try {
+    const request=new Request('https://biner.test/api/koin/market?symbol=EUR%2FUSD&interval=1h');
+    const res=await handleKoinRequest(request,{TWELVE_DATA_API_KEY:'test-only-key'},{id:'member-rate-limit',role:'user'});
+    assert.equal(res.status,503);
+    assert.equal(res.headers.get('Retry-After'),'17');
+    const body=await res.json();
+    assert.equal(body.error.code,'MARKET_DATA_RATE_LIMITED');
+  } finally {
+    globalThis.fetch=originalFetch;
   }
 });
