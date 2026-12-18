@@ -2190,3 +2190,13 @@ A local in-memory SQLite fixture using the migration 0028 settlement trigger rej
 - koin_round_validate_settlement enforces RUNNING→SETTLED, immutable policy snapshot, outcome=planned_outcome, settled_at>=ends_at and sufficient reserved balance. koin_round_apply_settlement updates the account and writes one settlement ledger event; KALAH consumes reserved stake, MENANG credits total payout once. Ledger update/delete triggers enforce immutability.
 - Engine settleDueRounds is called by the minute cron and by Member account/round/detail/ledger GET endpoints. The transition is guarded by status='RUNNING' and ends_at<=now. Production operational Koin rows remain zero, so these are schema/source/test findings, not live transaction observations.
 - Technical-state recovery remains BELUM TERBUKTI because no separate technical status is modeled and due RUNNING rounds settle automatically from planned_outcome. Evidence: evidence/run300-round-recovery-settlement-audit-20261218.md.
+
+
+## Run 302 — production D1 schema/route compatibility recheck (2026-12-18T19:25:30+07:00)
+
+- Fresh read-only D1 binding check: Worker `DB` → `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 28 migrations applied (max ID 28).
+- Operational row counts: Owner 0, owner_guard 0, koin_accounts 0, koin_rounds 0, koin_ledger 0, koin_policy_versions 0, koin_policy_batches 0. This is not proof of QA A/B coverage; no Koin accounts exist in production.
+- Actual production `koin_rounds.symbol` CHECK still allows only legacy `.vxc` symbols. Main migration 0030 is not applied in production. Main source accepts the canonical four ZIP symbols, so API create-round and current production schema are incompatible until the approved migration/release sequence is passed.
+- Actual production trigger `koin_policy_config_only_winrate` rejects any Global distribution mode except PROBABILITY. `koin_round_probability_only` rejects BATCH_QUOTA and validates the old 18500–19500 total multiplier snapshot. Settlement trigger validates 85–95 profit percent, not the active ZIP's 89–95. The table CHECK permitting BATCH_QUOTA does not override these triggers.
+- D1 Studio query metadata: rows_written=0; changed_db=false. No migration, DDL or DML executed.
+- Evidence: `evidence/run302-api-route-compatibility-20261218.md`.
