@@ -2267,3 +2267,18 @@ A local in-memory SQLite fixture using the migration 0028 settlement trigger rej
 - Materialized `koin_accounts` and immutable `koin_ledger` are updated by reservation/settlement triggers; there are no operational Koin rows to reconcile.
 - All D1 SQL was SELECT-only. Each query reported `rows_written=0` and `changed_db=false`; no DDL/DML/migration/restore was executed.
 - Evidence: `evidence/run310-live-d1-public-provider-branch-recheck-20261219-0023wib.md`.
+
+
+
+## Run 311 follow-up — production Winrate/payout column separation and trigger constraints (2026-12-19)
+
+Read-only `sqlite_master` inspection of production D1 confirms:
+
+- `koin_policy_versions.target_winrate_bp` is the policy target (0–10000 basis points).
+- `koin_rounds.effective_winrate_bp` is the immutable effective Winrate snapshot (0–10000).
+- Separate payout fields are `win_profit_percent` (85–95), `total_multiplier_bp` (18500–19500), `win_amount_cents`, and `total_payout_cents`. These 85–95 values are payout profit percentages, not Winrate.
+- `koin_policy_batches` exists with Global/Per User scope and batch-size/quota columns. `koin_rounds` table CHECK also recognizes BATCH_QUOTA. However, trigger `koin_policy_config_only_winrate` rejects batch mode on policy insert and trigger `koin_round_probability_only` rejects non-PROBABILITY round inserts and batch IDs/positions. This is a trigger-level blocker despite the schema tables/CHECK allowing the mode.
+- `koin_round_probability_only` also pins the payout snapshot to total multiplier 18500–19500. The active ZIP requires profit factor 0.89–0.95, total prize 1.89x–1.95x. Production lower bound 0.85/1.85x is a mismatch.
+- Production counts remain policy batches 0, Koin accounts/ledger/rounds/policy versions 0. All inspection was SELECT-only; rows_written=0, changed_db=false.
+
+Source cross-check: `src/koin-engine.js` main lines 83, 94–95, 173–190, and 244–264 keep `effective_winrate_bp` separate from `win_profit_percent`. Evidence: `evidence/run311-owner-zip-authority-20261219.md`.
