@@ -14,7 +14,7 @@ Decision precedence: the project owner instructed on 18 December 2026 to use the
 | 4. API | Member ownership uses session user; Global/Per User controls and PROBABILITY-only contract align to latest decisions. Market Reference candidate PR #124 remains open pending exact-head CI and provider acceptance. | PARTIAL |
 | 5. DB/ledger | Migrations 0031–0033 align to latest decisions but are not production-applied. D1 still has zero Koin accounts/ledger/rounds/policy/audit, no Owner and no owner_guard. | NO-GO |
 | 6. Outcome/Admin | Initial Global 50.00%; stake 100–50,000 Koin; BATCH_QUOTA removed; winning total multiplier 1.85x–1.95x including stake. Current main source matches. | SOURCE PASS / PRODUCTION NO-GO |
-| 7. Market Reference | PR #124 candidate now has shared D1 cache, budget, stale validation, backoff and linked attribution. Exact-head CI #1941 IN_PROGRESS; commercial data license and BTC/USDT + ETH/USDT pair entitlement remain unknown. | NO-GO |
+| 7. Market Reference | PR #124 candidate now has shared D1 cache, budget, stale validation, backoff and linked attribution. Exact-head CI #1941 SUCCESS (438/438, 0 TODO); commercial data license and BTC/USDT + ETH/USDT pair entitlement remain unknown. | NO-GO |
 | 8. Auth/isolation | Four-way Owner bootstrap concurrency test merged in PR #125; CI #1924 and main push CI #1925 pass. Production Owner=0, guard=0, Owner secrets absent. Production Owner identity/custody unresolved. | QA PASS / PRODUCTION NO-GO |
 | 9. QA/release | QA Worker version-routing rollback rehearsal PASS; production D1 export generation PASS. Download/import/restore check and rollback rehearsal against actual production Worker configuration remain unverified. | PARTIAL |
 | 10. Overall | Owner custody, commercial market entitlement, restore verification, production rollback, public baseline and production migration/activation remain open. | **NO-GO** |
@@ -39,7 +39,7 @@ Decision precedence: the project owner instructed on 18 December 2026 to use the
 - Main push CI #1925 for merge commit: **SUCCESS**.
 - PR #124 head `91f478c7a54e48d9feed60ab81651de483c4c99d`; exact-head CI #1941 was in progress at the time of Run 307.
 - Temporary Cloudflare QA Worker `biner-rollback-qa-20261218` routed v1 → v2 at 100%, then rolled back v2 → v1 at 100%. Subdomain and preview were disabled; temporary Worker was deleted and deletion verified.
-- D1 SQL export completed at bookmark `0000038d-00000000-00005145-515403990c4a71ea19f6461ba3cb40dc`; exported SQL not downloaded/imported, so restore acceptance remains open.
+- D1 SQL export completed at bookmark `0000038d-00000000-00005145-515403990c4a71ea19f6461ba3cb40dc`; exported SQL was not downloaded/imported, so restore acceptance remains open. QA rollback control-plane rehearsal passed (v1 → v2 at 100%, then v2 restored at 100%) on a temporary Worker with workers.dev/previews disabled; temporary Worker deleted and cleanup verified. Production biner remained v89/100%.
 - Production `biner` remains v89, 100% traffic; D1 remains 28 migrations through 0028.
 - Production checks are SELECT-only with zero rows written and `changed_db=false`; no production secret values were read.
 - No production migration, Owner provisioning, secret change, Koin mutation or Worker deployment occurred.
