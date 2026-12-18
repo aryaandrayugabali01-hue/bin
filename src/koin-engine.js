@@ -5,8 +5,10 @@ const JSON_HEADERS = { 'Content-Type': 'application/json; charset=utf-8', 'Cache
 function reply(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: JSON_HEADERS });
 }
-function errorReply(message, status = 400, code = 'BAD_REQUEST') {
-  return reply({ ok: false, error: { code, message } }, status);
+function errorReply(message, status = 400, code = 'BAD_REQUEST', headers = {}) {
+  return new Response(JSON.stringify({ ok: false, error: { code, message } }), {
+    status, headers: { ...JSON_HEADERS, ...headers }
+  });
 }
 function uuid() { return crypto.randomUUID(); }
 function isoNow() { return new Date().toISOString(); }
@@ -549,7 +551,11 @@ export async function handleKoinRequest(request, env, user) {
     const status = Number(error?.status)||500;
     if (status >= 500) console.error('BINER Koin backend failure',error?.stack||error);
     const message = status >= 500 ? (error.code === 'MARKET_DATA_PROVIDER_NOT_CONFIGURED' ? 'Market Reference belum dikonfigurasi oleh pengelola.' : 'Terjadi kesalahan pada layanan Koin.') : error.message || 'Permintaan Koin gagal.';
-    return errorReply(message,status,error.code||'KOIN_REQUEST_FAILED');
+    const retryAfterSeconds = Number(error?.retryAfterSeconds);
+    const responseHeaders = Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0
+      ? { 'Retry-After': String(Math.min(3600, Math.ceil(retryAfterSeconds))) }
+      : {};
+    return errorReply(message,status,error.code||'KOIN_REQUEST_FAILED',responseHeaders);
   }
 }
 
