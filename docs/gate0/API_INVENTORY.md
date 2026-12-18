@@ -3112,3 +3112,13 @@ Live GET /api/health returned HTTP 200 and reports mode KOIN_PREVIEW, koinEngine
 - GET Admin overview and Member account/rounds/ledger handlers call `settleDueRounds`; these GET paths may perform settlement writes when due rounds exist. This was source-inspected only; no route request was sent.
 - Production `koin_policy_control.is_paused=0`, no Global policy exists, and Koin accounts/rounds/ledger are empty. The live write surface can nevertheless create policy and provisioning state; Gate 0 remains NO-GO.
 - Evidence: `evidence/run314-owner-bootstrap-koin-write-gate-20261219-0327wib.md`.
+
+## Run 315 — Member owner binding and role-dispatch verification (2026-12-19T04:30:54+07:00)
+
+- Current main resolves Member/Control identity from session token and database row, not from client `user_id`. `routeApi` supplies the authenticated actor to `handleKoinRequest`.
+- `handleKoinRequest` enforces role separation: `/api/admin/koin/*` accepts only `admin|owner`; `/api/koin/*` accepts only `user`.
+- Member `GET /api/koin/account`, `GET /api/koin/rounds`, `GET /api/koin/rounds/:id`, and `GET /api/koin/ledger` use `user.id` in SQL ownership predicates. Account statistics are aggregated with `WHERE user_id=?`; round detail uses `WHERE id=? AND user_id=?`; ledger uses `WHERE user_id=?`.
+- Candidate regression test commit `57532ec17833209006161ac7396cfc0887742efc` verifies account/list/ledger requests carrying a foreign `user_id` query parameter still bind the authenticated Member ID. Exact-head CI run `50393069095` was still in progress at the snapshot.
+- Admin Koin GET overview invokes global `settleDueRounds`; Member account/rounds/ledger GET paths invoke per-user `settleDueRounds`. These GET paths can write if due rounds exist; current production has zero Koin rounds, so no settlement was triggered during this audit.
+- Deployed v89 route parity remains unresolved because the current bundle fetch was truncated before the dispatcher; prior Run 314 evidence remains the last full deployed route trace.
+
