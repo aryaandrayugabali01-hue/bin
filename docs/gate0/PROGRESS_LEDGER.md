@@ -5732,3 +5732,18 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - No restore/export/rollback was executed. The existing local-only restore workflow remains undispatched because workflow-dispatch access and its Cloudflare Actions secret availability are BELUM DIKETAHUI.
 - `QA_RELEASE_BASELINE.md` updated. Gate 0 remains NO-GO.
 
+
+
+
+## Run 298 — G0-PUBLIC-VISUAL-COMPARE-049 + Owner preflight PR handoff (2026-12-18T16:31:30+07:00)
+
+- **Authority:** reopened `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 verified `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP integrity PASS.
+- **Repository:** `main` HEAD `f340abe74cdae8fe4284860327f52dbe3d03f382`; audit branch before this run `9d20fc1e0060ce09d7f904f97eaaa65b19434864`.
+- **Task completed:** `G0-PUBLIC-VISUAL-COMPARE-049` root mobile visual parity. Matched approved 11 Dec baseline and v89 comparison at 390×844 CSS px/DPR1/mobile/touch/full-page, actual image dimensions 390×1675. Raw thresholded diff 6,001 pixels (0.9186%); all differences in moving awards ticker mask; outside mask 0 changed pixels, MAE 0.000029, PSNR 61.664 dB. Source parity confirmed: exact `publicLandingView()` body and identical public shell, legal component and static asset map blobs. Overall public visual matrix remains PARTIAL for legal desktop/remaining routes.
+- **Live identity/D1 facts:** Worker biner v89 / 100% / deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, production version, 24 app tables, 28 migrations through 0028. Current main migration 0029 is not applied. Koin accounts/ledger/rounds/policies/batches/audit/Admin operations 0; wallets 18; users roles `admin/ACTIVE=1`, `user/ACTIVE=3`; Owner/owner_guard 0. Worker Owner secret binding names absent. SELECT-only metadata `rows_written=0`, `changed_db=false`.
+- **Additional action:** opened draft PR #116, `fix/gate0-owner-preflight-state-20261218` → `main`, exact head `c1c605528f48b5ba829db882d0c9abc00dd67fa5`. Diff limited to the Owner preflight script/test and one workflow step label. Exact-head GitHub Actions run `50267728964` is in progress; no pass/merge/deploy claimed.
+- **Files/evidence:** `docs/gate0/evidence/public-visual-compare-run298-20261218.md`, `PUBLIC_BASELINE.md`, `GATE0_BASELINE.md`, `DATABASE_LEDGER_MAP.md`, `AUTH_ISOLATION_AUDIT.md`, `GATE0_DECISION.md`, this ledger.
+- **Tests:** no application code changed on the audit branch; no new `npm run check` / `npm test` run. Previously recorded Owner preflight local suite 14/14 PASS (Run296); current exact-head CI remains IN_PROGRESS. Run297 route smoke remains 41 paths / 22 assets PASS. Main last verified CI remains 382/382 PASS.
+- **Production boundary:** public/auth source NO; Worker NO; D1 schema/data NO; balances NO; ledger NO; rounds NO; settlements NO; users/sessions NO; secrets NO; deployment NO. All production SQL was SELECT-only.
+- **Decision:** Gate 0 remains **NO-GO**.
+- **Next exact task:** `G0-OWNER-PREFLIGHT-CI-047` — monitor PR #116 exact-head validation; if it passes, inspect review and merge only the preflight guard code through the existing PR. Then continue `G0-PUBLIC-LEGAL-VISUAL-COMPARE-050` for privacy/terms same-device desktop parity.
