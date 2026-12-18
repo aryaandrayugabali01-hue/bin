@@ -2172,3 +2172,12 @@ A local in-memory SQLite fixture using the migration 0028 settlement trigger rej
 - Read-only Time Travel bookmark retrieved for production biner-db: `0000038b-00000000-00005145-68fcff3610a365dba7d85306005f6125`.
 - Cloudflare API supports export/import and Time Travel restore by bookmark/timestamp. Operations were not invoked; restore verification remains BELUM DIKETAHUI.
 - Existing BINER staging D1s `biner-gate0-final-staging-20261215` and `biner-gate0-staging-20261215` are empty and unbound; not used. No production or staging writes occurred.
+
+
+## Run 300 — production D1 read-only revalidation (2026-12-18T17:58:31+07:00)
+
+- D1 binding DB -> biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485. Applied migration count remains 28; latest is 0028_winrate_multiplier_contract.sql. Main 0029/0030 are not applied to production.
+- sqlite_master SELECT lists 25 non-system tables including _cf_KV (24 application tables). Cloudflare GET metadata returned num_tables=0; that metadata field is inconsistent with the SQL inventory and is not used as the schema count.
+- Aggregate counts: koin_accounts=0, koin_ledger=0, koin_rounds=0, koin_policy_versions=0, koin_policy_audit=0, koin_policy_batches=0, owner_guard=0, legacy wallets=18. User role counts only: admin=1, user=3. No PII selected.
+- Production triggers koin_policy_config_only_winrate and koin_round_probability_only are present. The latter rejects BATCH_QUOTA/batch IDs and enforces total multiplier snapshot 18500–19500. Settlement trigger enforces 85–95% win profit. Koin operational reconciliation remains unexercised because all Koin rows are zero.
+- All statements were SELECT-only; rows_written=0 and changed_db=false for each query. No migration, DDL, DML, provisioning or restore ran. Evidence: evidence/run300-live-d1-worker-source-recheck-20261218-1758wib.md.
