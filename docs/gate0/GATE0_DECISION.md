@@ -7383,13 +7383,13 @@ Main push validation run `50268281992` has moved from QUEUED to **IN_PROGRESS**.
 | Repository / CI | Main `8fe10af01a2cf474e9282e6656b91998ffee7e64`; Actions #1770 SUCCESS; validate PASS; deploy SKIPPED | PASS |
 | Worker / D1 identity | Worker v89, 100% traffic; D1 production UUID and 24 tables verified | PASS for observation |
 | Public baseline | Route/asset baseline and root mobile parity remain evidenced; legal desktop historical reference invalid/incomplete | PARTIAL |
-| Auth / Owner | Owner 0, owner_guard 0; Owner secret bindings absent. PR #116 merged but contains an unresolved P1 D1 metadata guard finding; corrective PR #117 CI IN_PROGRESS | NO-GO |
+| Auth / Owner | Owner 0, owner_guard 0; Owner secret bindings absent. PR #117 fixed the D1 metadata guard, exact-head CI passed, and PR #116 P1 thread is resolved; Owner custody remains unavailable | NO-GO |
 | DB / ledger | 28 production migrations through 0028; Koin operational tables empty; 18 legacy wallets | NO-GO |
 | Outcome / Admin | PROBABILITY-only and 85–95% payout implementation conflicts with active ZIP's BATCH_QUOTA and 89–95% contract | NO-GO |
 | Market / recovery | Canonical provider/symbol/timeframe/freshness and production restore rehearsal incomplete | NO-GO |
 | Member acceptance | Full 9-screen/14-state live integration and responsive/account-isolation acceptance incomplete | NO-GO |
 
-The merged Owner preflight guard's `changed_db === false` requirement is a confirmed P1 compatibility issue: the official Cloudflare D1 Query API example reports `changed_db: true` and `rows_written: 0`. PR #117 changes the gate to require the explicit `rows_written === 0` counter and adds regression tests. Its exact-head CI run `50276955947` is still IN_PROGRESS; do not mark this fix complete yet.
+The merged Owner preflight guard's `changed_db === false` requirement was fixed in PR #117, merged as `3999a6df6d46c9ea416d26fcd1eb48c75354ba73`. Exact-head CI `50276955947` passed, Codex review had no findings, and the PR #116 P1 thread is resolved. The guard now requires `rows_written === 0` and keeps missing/nonzero counts fail-closed. Owner custody/authentication remains NO-GO.
 
 Production change boundary remains clean: no public/auth pages, Worker deployment, D1 schema/data, balances, ledger, rounds, settlements, users, sessions, or secret values changed. All D1 queries were SELECT-only.
 
