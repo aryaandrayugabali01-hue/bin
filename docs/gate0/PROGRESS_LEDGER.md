@@ -5626,3 +5626,14 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Production remains Worker v89 / 100% traffic and D1 migration 0028; read-only post-merge SELECT confirms active Owner 0, `owner_guard` 0, legacy wallets 18, Koin accounts/ledger/rounds/policies/batches 0, `rows_written=0`, `changed_db=false`.
 - PR #115 head `40e8ff1e195132a7317078e3e6db3060bd495fe7` is still running its exact-head validation after adapting the rollback test to the no-op 0029 migration. Do not merge it until this run finishes successfully.
 - Gate 0 remains NO-GO: Owner custody/configuration, BATCH_QUOTA, payout range, rollback safety, restore rehearsal, market freshness and public/Member acceptance remain unresolved.
+
+
+## Run 294 — market reference source and contract audit — 2026-12-18T13:45:30+07:00
+
+- Active ZIP README lines 245, 251 and 328 and WBS line 144 require visual-only reference symbols BTC/USDT, ETH/USDT, XAU/USD, EUR/USD and timeframes 1m, 5m, 15m, 30m, 1H.
+- Current main `src/index.js` imports only `getLiveMarketSnapshot` from `src/market-data.js` (line 3); `GET /api/market` calls it and returns `tradingMode: 'SANDBOX'` plus `marketAvailable` (lines 635–640). The scheduled `settleDueRounds` call is separate (lines 987–992); `src/koin-engine.js` has no market-data import. The market feed is not the outcome source in the inspected code path.
+- Ticker provider chain is Kraken → Binance → CoinGecko; 5s cache, 5s request timeout, 60s maximum stale fallback, then HTTP 503 `MARKET_DATA_UNAVAILABLE` (market-data.js lines 178–331). Per-symbol candle requests use Binance first, Kraken fallback, 7s timeout, 5s cache and 60s stale fallback (lines 49–55, 334–367).
+- Current ticker base set is PAXG, BTC, ETH, BNB, SOL, XRP plus USDT. Gold is represented by PAXG proxy, not spot XAU/USD. EUR/USD is absent. The chart symbol allowlist is PAXG, BTC, ETH, BNB, SOL, XRP, GOLD; the timeframe map includes 1m, 5m, 15m, 1H, 4H, 1D, 1W, 1M and omits 30m (lines 1–4, 55–56, 132–139, 178–185, 334–367).
+- Ticker `updatedAt` is generated from local fetch time, not an upstream provider timestamp. Candle timestamps are present, but the public snapshot does not expose the provider's source timestamp. The active ZIP does not specify an approved stale threshold; current 60s behavior is implementation evidence, not a product acceptance decision.
+- Existing fallback/resilience tests cover current provider order, PAXG proxy and stale-cache behavior; they do not assert the active ZIP's four symbols/five timeframes. The `getLiveTradeMarketData` export has no caller found in `src/index.js`; production caller ownership remains BELUM DIKETAHUI.
+- **Gate 0 market status: NO-GO** until the four required symbols and five timeframes are mapped, EUR/USD/XAU/USD are served correctly, upstream timestamps/freshness are surfaced, stale threshold is approved, and error/rate-limit behavior is accepted.
