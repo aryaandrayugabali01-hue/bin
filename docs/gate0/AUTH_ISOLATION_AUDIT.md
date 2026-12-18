@@ -3300,3 +3300,11 @@ PR #108 latest head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, CI #1646 SUCCESS
 - Read-only production D1 counts: Owner=0, owner_guard=0, Koin accounts/rounds/ledger/policies/batches=0; 28 migrations applied. No production QA account or Owner session was available.
 - Task 066 source/session parity is PARTIAL. Production Owner readiness remains NO-GO; no credential/bootstrap mutation or auth code change occurred.
 - Evidence: `evidence/run302-api-route-compatibility-20261218.md`.
+
+
+## Run 302 — rate-limit and request-origin security delta (2026-12-18T19:32:00+07:00)
+
+- Deployed v89 authentication throttling uses one key per IP/identifier, 8 failures in a 900-second window, with a 900-second block. Current main uses dual IP+account keys and atomically blocks when either reaches the same threshold; current main also adds same-origin checks for mutating methods. These main-only protections are not active on v89.
+- Neither source emits `Retry-After`; neither has explicit OPTIONS/CORS allow handling. Current main blocks cross-site mutations with 403 `CROSS_ORIGIN_FORBIDDEN`; deployed v89 lacks this guard.
+- Existing auth tests cover role-separated sessions but no explicit 429 threshold, OPTIONS, CORS, or Retry-After regression was found.
+- Evidence: `evidence/run302-api-error-retry-20261218.md`.
