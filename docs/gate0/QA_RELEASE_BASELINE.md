@@ -4199,3 +4199,9 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - Live public/auth HTTP smoke could not be completed: direct web open inaccessible; Cloudflare Browser Rendering rate-limited at HTTP 429 with 41,491-second cooldown. No retry sent.
 - Production Worker v89 remains 100% traffic; D1 remains at 28 migrations. No deploy, migration, backup/restore, rollback, or user-data operation occurred.
 - Evidence: `evidence/run302-api-route-compatibility-20261218.md`.
+
+
+### Run 302 exact-head CI clarification
+
+- Audit PR #60 latest observed CI #1830 succeeded on prior head `c8d005dd481392517d0f8a1cb5594c7dc50844bd`. Documentation commits advanced the branch to `f3b01d0fd4bd0cf27dbbcac2787ece1d521f525d`; no exact-head workflow run was reported by the Actions API at verification time. Exact-head CI is **BELUM DIKETAHUI / pending**.
+- Main CI #1779 remains SUCCESS on `3999a6df6d46c9ea416d26fcd1eb48c75354ba73`; deployment skipped.
