@@ -7510,3 +7510,18 @@ Main push CI `50277591559` completed with 389/389 tests passing and 30 migration
 ## Run 299 follow-up — Worker v89 source provenance unresolved (2026-12-18T17:30:25+07:00)
 
 Cloudflare confirms v89 was uploaded via Wrangler and its metadata contains no Git commit/build identifier. The nearby GitHub Actions run was validation-only, and the current release-gated deployment workflow was merged later. Exact deployed source commit is BELUM DIKETAHUI; baseline identity passes but deployment provenance remains a critical release-control blocker. Evidence: `evidence/run299-worker-v89-provenance-20261218.md`.
+
+
+## Run 300 — Gate 0 decision refresh (2026-12-18T17:58:31+07:00)
+
+- **Decision: NO-GO.** Main HEAD 3999a6df6d46c9ea416d26fcd1eb48c75354ba73; audit branch audit/gate0-v11. Main CI is green (389/389) but production deploy was skipped and does not close product/runtime blockers.
+- Frontend/API: NO-GO — Member route/state/navigation/disclosure and Admin screen acceptance remain incomplete; current UI/source contract is not fully aligned.
+- Database/ledger: NO-GO — production Koin tables exist but all Koin operational rows are zero; migrations 0029/0030 are local-only; production trigger constraints reject BATCH_QUOTA and enforce 18500–19500 total multiplier.
+- Auth/ownership: NO-GO — production Owner and owner_guard are zero; Owner credential/bootstrap bindings are absent. Synthetic QA passes do not initialize production Owner.
+- Outcome/Admin: NO-GO — active ZIP requires BATCH_QUOTA and profit factor 0.89–0.95; current main/production enforce PROBABILITY-only and 85–95% profit / 1.85x–1.95x total multiplier.
+- Market Reference: NO-GO — XAU/USD, EUR/USD and 30m are absent from current main source; stale/freshness contract remains incomplete.
+- Public baseline: PARTIAL — legal desktop historical captures are not a matched pair; no new screenshot was captured in this run.
+- QA/rollback: PARTIAL — exact main CI passes; deploy skipped; restore workflow not dispatched; active Worker v89 source provenance remains unknown.
+- Stake limit correction: the active ZIP does not specify a minimum or maximum stake. The prior 50,000 maximum assertion is unsupported; record approved min/max as BELUM DIKETAHUI.
+- Production impact: none. Public/auth pages, Worker, D1 schema/data, balances, ledger, rounds, settlements, users, sessions and secrets unchanged; D1 rows_written=0 and changed_db=false.
+- Evidence: evidence/run300-live-d1-worker-source-recheck-20261218-1758wib.md.
