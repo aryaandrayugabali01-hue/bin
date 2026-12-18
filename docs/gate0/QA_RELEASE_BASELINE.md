@@ -4127,3 +4127,9 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - Logs explicitly show Owner bootstrap/recovery, Owner control login, D1 metadata regression cases, and local-only snapshot-restore verifier tests passed. These tests do not mean the production snapshot restore workflow itself ran.
 - No production snapshot restore workflow run appears in the latest 100 Actions runs. The manual-only workflow could not be dispatched from the available GitHub connector; restore verification remains PARTIAL.
 - Evidence: `evidence/run299-main-ci-389-tests-and-restore-history-20261218.md`.
+
+
+## Run 299 follow-up — historical restore PR did not execute restore workflow (2026-12-18T17:30:25+07:00)
+
+- PR #101 merged the manual production snapshot restore workflow on 2026-12-15. Its post-merge run #1292 (`49474365660`) was only the Biner CI `validate` job; Worker deploy was skipped. The separate restore workflow was not dispatched. Earlier PR #100/PR #101 checks prove the test contract, not an actual production export/local restore.
+- Backup/restore remains PARTIAL until the manual workflow runs and emits PASS evidence. Evidence: `evidence/run299-restore-workflow-ready-not-dispatched-20261218.md`.
