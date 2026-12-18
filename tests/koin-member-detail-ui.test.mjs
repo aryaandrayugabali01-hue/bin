@@ -24,7 +24,7 @@ test('Ledger detail renders the authoritative event, deltas, resulting balances 
 
 test('Member inbox items open notification detail while the notification bell keeps its read action', () => {
   assert.match(ui,/inbox&&state\.portal==='user'\?'data-koin-notification-open':'data-notification-read'/);
-  assert.match(ui,/^async function openMemberKoinNotification\\(notificationId\\)/m);
+  assert.ok(ui.includes('async function openMemberKoinNotification(notificationId)'));
   assert.doesNotMatch(ui,/async async function openMemberKoinNotification/);
   assert.match(ui,/await api\('\/api\/notifications'/);
   assert.match(ui,/String\(row\.id\)===id&&String\(row\.reference_type\|\|''\)\.toUpperCase\(\)!=='MOU'/);
