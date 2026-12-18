@@ -7189,3 +7189,13 @@ Worker v88 exists but its source commit remains unknown; it shares the live D1 b
 Public/auth pages, production Worker, D1, balances, ledger, rounds, settlements, users, sessions and secrets unchanged. Detailed evidence: [Run 292](evidence/run292-local-d1-contract-and-v88-restore-refresh-20261218-1131wib.md).
 
 **Next exact task:** `G0-RUN293-VERIFY-OWNER-BOOTSTRAP-CUSTODY-AND-RECONCILE-RESTORE/ROLLBACK-REHEARSAL-PATH; KEEP ALL TESTS LOCAL`.
+## Run 293 — superseding Gate 0 decision (2026-12-18T12:31:22+07:00)
+
+**GATE0_DECISION: NO-GO.** PR #114's release-preflight logic bug is now fixed and merged to main as `f4dd425da17290e15822a8aac1d9f18f1018cbde`; exact-head Actions #1725 passed 378/378 and production deployment was skipped. The new preflight correctly accepts either supported Owner auth mode and rejects incomplete direct credentials without reading secret values.
+
+This closes only the preflight source mismatch. Production still has no Owner auth secret names, no Owner user and no `owner_guard` row; identity/custody/approver/recovery/reset ownership remains BELUM DIKETAHUI. Worker v89 remains active at 100%. D1 remains at migration 0028 with 24 tables, 18 legacy wallets, and zero Koin operational rows. v88 predates 0028 and its source SHA/compatibility are unverified. Current and ~7-day D1 bookmarks are available; ~30-day lookup returns HTTP 500/code 7500, so plan retention is unknown. No restore or rollback was run.
+
+The active ZIP contract still conflicts with production schema/triggers (BATCH_QUOTA rejected; payout floor 85% instead of 89%). Public HTTP retrieval was inaccessible in this run; prior route evidence remains, while visual SSIM is incomplete. No production/public/auth/Worker/D1/balance/ledger/round/settlement/user/session/secret changes occurred; D1 reads were SELECT-only (`rows_written=0`, `changed_db=false`).
+
+Detailed evidence: [Run 293](evidence/run293-owner-auth-mode-preflight-d1-rollback-refresh-20261218-1228wib.md).
+
