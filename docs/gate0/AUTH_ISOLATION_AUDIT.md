@@ -3322,3 +3322,12 @@ PR #108 latest head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, CI #1646 SUCCESS
 - Neither source emits `Retry-After`; neither has explicit OPTIONS/CORS allow handling. Current main blocks cross-site mutations with 403 `CROSS_ORIGIN_FORBIDDEN`; deployed v89 lacks this guard.
 - Existing auth tests cover role-separated sessions but no explicit 429 threshold, OPTIONS, CORS, or Retry-After regression was found.
 - Evidence: `evidence/run302-api-error-retry-20261218.md`.
+
+
+## Run 308 — current-main Owner QA vs production state (2026-12-18T22:24:00+07:00)
+
+- PR #125 is merged into main at `a50563416a4ae7a969aeba8c26a7555a7058b4a5`. Its exact-head CI #1924 passed 412/412 and adds four-way concurrent Member Owner bootstrap regression on isolated Wrangler local D1. Main push CI #1925 also passed 412/412; deploy skipped.
+- Production D1 currently has users roles admin=1/user=4/owner=0 and `owner_guard`=0. Worker v89 has no `OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY` binding names.
+- PR #102 remains OPEN/unmerged and currently unmergeable; base is stale and independent security review is absent. Do not count its old CI as current-main evidence.
+- Current-main race QA closes only the regression test gap; it does not provision Owner or update production Worker v89. Production identity/custody and guarded Owner preflight remain NO-GO.
+- No account/session/secret/Owner mutation occurred.
