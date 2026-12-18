@@ -4355,3 +4355,13 @@ The candidate branch retains the five allowed intervals exactly, restores `koinL
 - Public smoke requests to `/`, `/privacy`, `/terms`, and `/api/health` could not obtain an HTTP response through the available web path. No status or screenshot is claimed.
 - Cloudflare D1 Time Travel docs last updated 8 Dec 2026: restore overwrites the database in place. Worker rollback docs last updated 19 Nov 2026: rollback creates a new deployment; D1 state is not part of Worker versions. No restore or rollback rehearsal was run. See official docs: https://developers.cloudflare.com/d1/reference/time-travel/ ; https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/ ; https://developers.cloudflare.com/workers/versions-and-deployments/.
 
+## Run 315 follow-up — exact-head CI closeout (2026-12-19T04:30:54+07:00)
+
+- Candidate PR #126 commit `57532ec17833209006161ac7396cfc0887742efc` exact-head CI run `50393069095` completed **SUCCESS**.
+- Validation job `155475850268`: source packaging PASS; dependencies installed; full D1 migration history applied to an isolated local database PASS; `npm run check` PASS; `npm test` PASS.
+- Test totals: **413 passed, 0 failed, 0 skipped, 0 todo**. The new authenticated-owner regression test is included in this 413-test run.
+- Deployment job `155477839075` was **SKIPPED**. No Worker or production deployment occurred.
+- This closes the candidate source-level test for Member account, rounds-list, and ledger requests ignoring a client-supplied foreign `user_id`. It does not substitute for a live two-account production/QA D1 exercise.
+- PR #126 remains draft/open. The automated P2 payout/config runtime mismatch remains unresolved; the P1 evidence-link thread is outdated but still unresolved. No independent human security review is recorded.
+- Gate 0 remains **NO-GO** for Owner production custody/session parity, live A/B Koin runtime isolation, payout/BATCH_QUOTA/stake reconciliation, public HTTP/screenshot baseline, and restore/rollback rehearsal.
+
