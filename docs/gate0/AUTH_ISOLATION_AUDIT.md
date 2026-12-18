@@ -3290,3 +3290,13 @@ PR #108 latest head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, CI #1646 SUCCESS
 - Production Owner readiness remains NO-GO (prior read-only baseline: no Owner/owner_guard and required bootstrap bindings absent). No production Owner session was available or tested; this review is source-level only.
 - External API consumers remain **BELUM DIKETAHUI** where callers are uninstrumented or omit identifying headers. Evidence: `docs/gate0/evidence/run301-api-external-consumer-compatibility-20261218.md`.
 - No auth code, account, session, credential, secret, Worker, or D1 was changed in this run.
+
+
+## Run 302 — Admin/Owner session dispatch parity (2026-12-18T19:25:30+07:00)
+
+- Production Worker v89 dispatcher selects `biner_admin_session` for every `/api/admin/*` route and `biner_owner_session` for every `/api/owner/*` route before `requireUser`. Therefore Admin Koin routes do not accept the Owner session at the dispatcher, and first-claim `POST /api/owner/bootstrap` requires an Owner cookie that cannot exist before the first claim.
+- Current main fixes both dispatch paths: `/api/admin/koin/*` uses `requireKoinAdminUser` (Admin then Owner session); first-claim `POST /api/owner/bootstrap` uses the authenticated Member session unless an Owner cookie is already present. Handler additionally validates Owner credential pairing, 256-bit bootstrap-key format, dual rate limit, constant-time key match, and singleton Owner/guard constraints.
+- Fresh Worker settings inspection shows D1 binding `DB` to production biner-db UUID. Existing secret binding names include Admin and Google credentials only; Owner/bootstrap secret names were not present. Secret values were not read.
+- Read-only production D1 counts: Owner=0, owner_guard=0, Koin accounts/rounds/ledger/policies/batches=0; 28 migrations applied. No production QA account or Owner session was available.
+- Task 066 source/session parity is PARTIAL. Production Owner readiness remains NO-GO; no credential/bootstrap mutation or auth code change occurred.
+- Evidence: `evidence/run302-api-route-compatibility-20261218.md`.
