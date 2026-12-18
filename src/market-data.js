@@ -364,3 +364,113 @@ export async function getLiveTradeMarketData(symbol, intervalKey = '1m') {
     throw Object.assign(new Error(message), { status: 503, code: 'MARKET_DATA_UNAVAILABLE' });
   }
 }
+
+
+const KOIN_MARKET_SYMBOLS = new Set(['BTC/USDT', 'ETH/USDT', 'XAU/USD', 'EUR/USD']);
+const KOIN_MARKET_INTERVALS = new Set(['1min', '5min', '15min', '30min', '1h', '4h', '1day']);
+const koinMarketCache = new Map();
+const KOIN_MARKET_CACHE_TTL_MS = 15000;
+const KOIN_MARKET_MAX_STALE_MS = 60000;
+
+function parseTwelveDataDatetime(value) {
+  const raw = String(value || '').trim();
+  if (!raw) return Number.NaN;
+  const normalized = raw.includes('T') ? raw : raw.replace(' ', 'T');
+  const timestamp = Date.parse(/[zZ]|[+-]\\d{2}:?\\d{2}$/.test(normalized) ? normalized : normalized + 'Z');
+  return Number.isFinite(timestamp) ? timestamp : Number.NaN;
+}
+
+function validateTwelveDataCandles(values) {
+  if (!Array.isArray(values)) throw new Error('Twelve Data returned invalid time series');
+  const candles = values.map(row => ({
+    t: parseTwelveDataDatetime(row && row.datetime),
+    open: Number(row && row.open),
+    high: Number(row && row.high),
+    low: Number(row && row.low),
+    close: Number(row && row.close),
+    volume: Number(row && row.volume || 0)
+  })).filter(row =>
+    Number.isFinite(row.t) &&
+    [row.open, row.high, row.low, row.close, row.volume].every(Number.isFinite) &&
+    row.open > 0 && row.high > 0 && row.low > 0 && row.close > 0 && row.volume >= 0 &&
+    row.high >= Math.max(row.open, row.close, row.low) &&
+    row.low <= Math.min(row.open, row.close, row.high)
+  ).sort((a, b) => a.t - b.t);
+  if (candles.length < 2) throw new Error('Twelve Data returned insufficient valid candles');
+  return candles.slice(-60);
+}
+
+export async function getLiveKoinMarketData(env, rawSymbol, rawInterval = '30min') {
+  const symbol = String(rawSymbol || '').trim().toUpperCase();
+  const interval = String(rawInterval || '30min').trim();
+  if (!KOIN_MARKET_SYMBOLS.has(symbol)) {
+    throw Object.assign(new Error('Simbol Market Reference tidak didukung.'), {
+      status: 400, code: 'UNSUPPORTED_KOIN_MARKET_SYMBOL'
+    });
+  }
+  if (!KOIN_MARKET_INTERVALS.has(interval)) {
+    throw Object.assign(new Error('Interval Market Reference tidak didukung.'), {
+      status: 400, code: 'INVALID_KOIN_MARKET_INTERVAL'
+    });
+  }
+  const apiKey = String(env && env.TWELVE_DATA_API_KEY || '').trim();
+  if (!apiKey) {
+    throw Object.assign(new Error('Market Reference belum dikonfigurasi oleh pengelola.'), {
+      status: 503, code: 'MARKET_DATA_PROVIDER_NOT_CONFIGURED'
+    });
+  }
+
+  const cacheKey = symbol + ':' + interval;
+  const now = Date.now();
+  const cached = koinMarketCache.get(cacheKey);
+  if (cached && now - cached.fetchedAt < KOIN_MARKET_CACHE_TTL_MS) {
+    return { ...cached.data, stale: false };
+  }
+
+  try {
+    const url = new URL('https://api.twelvedata.com/time_series');
+    url.searchParams.set('symbol', symbol);
+    url.searchParams.set('interval', interval);
+    url.searchParams.set('outputsize', '60');
+    url.searchParams.set('timezone', 'UTC');
+    const response = await fetch(url.toString(), {
+      headers: { Accept: 'application/json', Authorization: 'apikey ' + apiKey },
+      cache: 'no-store',
+      signal: AbortSignal.timeout(7000)
+    });
+    if (!response.ok) throw new Error('Twelve Data HTTP ' + response.status);
+    const payload = await response.json();
+    if (!payload || payload.status === 'error' || payload.code || payload.message && !Array.isArray(payload.values)) {
+      throw new Error('Twelve Data rejected the market request');
+    }
+    const candles = validateTwelveDataCandles(payload.values);
+    const first = candles[0];
+    const last = candles[candles.length - 1];
+    const change = first.close > 0 ? (last.close - first.close) / first.close * 100 : 0;
+    const data = {
+      ok: true,
+      symbol,
+      interval,
+      price: last.close,
+      change,
+      high: Math.max(...candles.map(row => row.high)),
+      low: Math.min(...candles.map(row => row.low)),
+      source: 'Twelve Data',
+      updatedAt: new Date(last.t).toISOString(),
+      fetchedAt: new Date(now).toISOString(),
+      stale: false,
+      candles
+    };
+    koinMarketCache.set(cacheKey, { fetchedAt: Date.now(), data });
+    if (koinMarketCache.size > 48) koinMarketCache.delete(koinMarketCache.keys().next().value);
+    return data;
+  } catch (error) {
+    if (cached && now - cached.fetchedAt <= KOIN_MARKET_MAX_STALE_MS) {
+      return { ...cached.data, stale: true };
+    }
+    if (error && (error.status === 400 || error.status === 503)) throw error;
+    throw Object.assign(new Error('Market Reference belum dapat diambil dari penyedia data.'), {
+      status: 503, code: 'MARKET_DATA_UNAVAILABLE'
+    });
+  }
+}
