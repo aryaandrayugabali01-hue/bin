@@ -3212,3 +3212,11 @@ PR #108 latest head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, CI #1646 SUCCESS
 - Production D1 SELECT-only role grouping: `admin/ACTIVE=1`, `user/ACTIVE=3`; Owner rows 0; `owner_guard` rows 0. The stored Member role value is `user`, not `member`. No PII selected.
 - Owner preflight candidate PR #116 now exists at exact head `c1c605528f48b5ba829db882d0c9abc00dd67fa5`; exact-head validation run `50267728964` is in progress. This is not evidence of an initialized Owner or credential custody.
 - Auth/Owner remains **NO-GO** until exact-head CI passes, review is complete, and the Owner identity/credential/bootstrap custody process is established under approved operations.
+
+
+## Run 298 final — Owner preflight guard merged and CI verified
+
+- PR #116 `fix(gate0): require Owner auth mode and singleton state before release` merged as main commit `8fe10af01a2cf474e9282e6656b91998ffee7e64`.
+- The merged release preflight reads Worker secret binding metadata by name/type only and obtains Owner/owner_guard singleton counts with a SELECT-only query. It rejects bootstrap-only mode after an Owner exists, incomplete direct credential pairs, invalid secret types, and inconsistent/disabled Owner state. Secret values are never read.
+- Exact-head CI run `50267728964` passed `npm run check` and `npm test` with 387/387 tests, 0 failures, 0 skipped. The local D1 migration chain through 0030 passed; production deploy was skipped.
+- Production remains uninitialized: Owner=0, owner_guard=0, and the three Owner secret binding names remain absent. The code guard is merged, but Owner identity, credential issuance/custody, and live login acceptance remain **NO-GO**.
