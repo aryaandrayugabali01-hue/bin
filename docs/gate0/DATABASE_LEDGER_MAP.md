@@ -2165,3 +2165,10 @@ A local in-memory SQLite fixture using the migration 0028 settlement trigger rej
 - The deployed policy trigger enforces Global PROBABILITY; the round trigger rejects non-PROBABILITY mode and any batch_id/batch_position, and requires payout snapshot total multiplier 18500–19500.
 - Query metadata: `rowsWritten=0`; no schema/data changes. This matches the 28-migration production state through 0028.
 - Evidence: `evidence/run299-outcome-policy-contract-drift-20261218.md`.
+
+
+## Run 299 follow-up — D1 recovery metadata (2026-12-18T17:30:25+07:00)
+
+- Read-only Time Travel bookmark retrieved for production biner-db: `0000038b-00000000-00005145-68fcff3610a365dba7d85306005f6125`.
+- Cloudflare API supports export/import and Time Travel restore by bookmark/timestamp. Operations were not invoked; restore verification remains BELUM DIKETAHUI.
+- Existing BINER staging D1s `biner-gate0-final-staging-20261215` and `biner-gate0-staging-20261215` are empty and unbound; not used. No production or staging writes occurred.
