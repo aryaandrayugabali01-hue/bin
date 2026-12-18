@@ -34,10 +34,12 @@ The same multiplier range applies to UP and DOWN. On KALAH, total return is zero
 ## 4. Round and balance contract
 
 - Koin uses two decimal places; positive amounts round up to 0.01.
-- Stake per round: 100.00–100,000.00 Koin inclusive.
+- Stake per round: 100.00–50,000.00 Koin inclusive. This cap supersedes earlier 100,000.00 Koin implementation notes.
 - Supported durations: 15, 30, 45, 60 and 300 seconds.
 - Koin remains closed-loop, non-cash and non-transferable; Member top-up/payment is disabled.
 - Reservation, settlement, ledger updates and policy snapshots are server-authoritative, atomic and idempotent.
+
+The first Global Winrate is 50.00% when no Global policy exists. Migration 0031 records that explicit initial target once and writes its immutable policy audit event; it preserves any existing Global policy.
 
 ## 5. Acceptance and migration constraints
 
