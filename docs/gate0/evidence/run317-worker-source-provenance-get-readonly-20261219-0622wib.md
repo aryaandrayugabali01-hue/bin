@@ -106,3 +106,18 @@ Production public/auth pages, Worker, D1, balances, ledger, rounds, settlements,
 - Test output: **413 passed, 0 failed, 0 skipped, 0 todo**. New test #121, “Member ownership reads ignore client user_id and all Koin GET endpoints are read-only”, passed.
 - Deploy job `155536069860` was **SKIPPED**. No Worker deployment occurred.
 - PR #126 remains draft/open/mergeable. This closes the candidate CI validation only; it does not close live Owner/session parity, payout/BATCH_QUOTA, public baseline, or restore/rollback blockers.
+
+
+## Owner QA evidence from exact-head CI #50410138471
+
+The successful 413-test run also passed these source/QA checks on candidate head `9c230c5da618577345e3b65f8ec7417e8fa606a2`:
+
+- Test #82: Owner sessions require an exact `owner_guard` binding.
+- Test #85: Owner bootstrap batches guard, role, session, and audit writes.
+- Test #87: Owner session rejects singleton drift.
+- Test #195: Owner bootstrap/recovery use real Wrangler Worker plus isolated local D1 batch semantics.
+- Test #196: concurrent Member bootstrap claims exactly one Owner singleton.
+- Test #197: Owner control login requires an already claimed singleton and never provisions/adopts Owner rows.
+- Test #121: Member ownership reads ignore client `user_id` and all Koin GET endpoints remain read-only.
+
+These are candidate/local-QA results only. The live v89 Worker source is still the older commit identified above, and the deployed version has no Owner username/password binding names. They do not prove production Owner activation or live account isolation.
