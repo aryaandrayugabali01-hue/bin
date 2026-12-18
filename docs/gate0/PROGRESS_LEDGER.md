@@ -5747,3 +5747,11 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - **Production boundary:** public/auth source NO; Worker NO; D1 schema/data NO; balances NO; ledger NO; rounds NO; settlements NO; users/sessions NO; secrets NO; deployment NO. All production SQL was SELECT-only.
 - **Decision:** Gate 0 remains **NO-GO**.
 - **Next exact task:** `G0-OWNER-PREFLIGHT-CI-047` — monitor PR #116 exact-head validation; if it passes, inspect review and merge only the preflight guard code through the existing PR. Then continue `G0-PUBLIC-LEGAL-VISUAL-COMPARE-050` for privacy/terms same-device desktop parity.
+
+
+## Run 298 CI progress checkpoint (2026-12-18T16:31:30+07:00)
+
+- PR #116 exact-head Actions run `50267728964`: `validate` job is in progress.
+- Passed steps: checkout, Node 22 setup, runtime-change detection, `npm run source:pack`, `npm install --no-audit --no-fund`, and `npm run db:local` (full migration chain on isolated local D1).
+- Still running: `npm run check && npm test`. Current conclusion: **IN_PROGRESS**, not PASS.
+- No production deployment job was invoked. Production D1 remains unchanged at 28 applied migrations through 0028.
