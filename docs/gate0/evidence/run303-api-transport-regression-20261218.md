@@ -1,0 +1,58 @@
+# Run 303 — API transport regression and production identity refresh
+
+**Timestamp:** 2026-12-18T20:31:39+07:00  
+**Task:** `G0-API-ERROR-RETRY-REGRESSION-068`  
+**Authority package:** `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`  
+**Original filename:** `BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip`  
+**SHA-256:** `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`
+
+## 1. Authoritative package verification
+
+- SHA-256 matches the active owner-provided value.
+- ZIP integrity check: `unzip -t` — no errors.
+- Manifest: 64/64 listed payload files match both declared byte length and SHA-256.
+- Authority hierarchy was re-read from the package README, Master Plan, final product decisions, 11 December revision, Admin Winrate specification, Gate 0 checklist, WBS, and QA acceptance.
+
+## 2. Current production identity — read-only
+
+- Repository current main: `bdc1d9246c6ec7ca72d369b8480264f0d7440636`.
+- Production Worker: `biner`, v89, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic.
+- Domain: `biner.my.id`.
+- D1 binding: `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Read-only `sqlite_master`: 26 tables including Cloudflare internal `_cf_KV`; production D1 applied migrations: 28, latest `0028_winrate_multiplier_contract.sql`.
+- Read-only counts: Owner users 0; owner_guard 0; Koin accounts 0; Koin ledger 0; Koin rounds 0; policy versions 0; policy batches 0.
+- D1 query metadata: `rowsWritten=0`. No DDL/DML was issued.
+
+## 3. Source finding and candidate change
+
+Current main `src/index.js` returns standardized JSON error envelopes but does not expose retry metadata for HTTP 429. Auth limiter messages already instruct a 15-minute wait; current-main dual-key admission uses 8 attempts in a 900-second window.
+
+Non-production candidate:
+- Branch: `fix/gate0-api-transport-contract-20261218`
+- Base: `bdc1d9246c6ec7ca72d369b8480264f0d7440636`
+- Source commit: `81ce62b25db19141322f606da4cf0a8fd4e459cf`
+- Test correction commit / exact PR head: `83b1ebf7fe4ca57c9d47a3f545cb7a3b3e9c1715`
+- Draft PR: [#120](https://github.com/aryaandrayugabali01-hue/bin/pull/120)
+
+Source change: HTTP 429 responses now include `Retry-After: 900`. No other response body or status contract was changed.
+
+New `tests/api-transport-contract.test.mjs` covers:
+1. Unsupported API method and OPTIONS return 404, not 405; no permissive CORS/Allow headers.
+2. Cross-origin unsafe mutations return 403 `CROSS_ORIGIN_FORBIDDEN`; same-origin requests reach normal route handling.
+3. Dual-key auth limiter admits eight attempts, rejects the next attempt atomically, returns `RATE_LIMITED`, and emits `Retry-After: 900`.
+4. Member `api()` wrapper performs one fetch and has no automatic replay/backoff.
+
+The client intentionally remains no-auto-retry; idempotency-key reuse remains the server-side replay protection. OPTIONS is not enabled and CORS allow headers remain absent, preserving the same-origin-only boundary.
+
+## 4. CI and public smoke
+
+- Current main CI run #1836 on `bdc1d9246c6ec7ca72d369b8480264f0d7440636`: validate SUCCESS; production deployment job SKIPPED.
+- Candidate exact-head CI run #1843 on `83b1ebf7fe4ca57c9d47a3f545cb7a3b3e9c1715`: PENDING at this evidence timestamp. No PASS claim is made.
+- Superseded candidate head `ea14b61379de28f812672640f1364da5a0ee0e5f` had run #1840 in progress; the test file was corrected before exact-head validation.
+- Direct web access to `https://biner.my.id` and `/api/health` was inaccessible in this run. No production Koin GET endpoint was invoked. Public screenshot baseline was not recaptured.
+
+## 5. Production boundary and decision
+
+No production Worker deployment, D1 migration/write, balance, ledger, round, settlement, user/session, secret, public page, or auth page was changed. The source/test changes exist only on the non-production candidate branch.
+
+**Gate 0 remains NO-GO.** API transport regression acceptance is pending exact-head CI. Production source parity, Owner readiness, schema/outcome conformance, public route smoke, and other Gate 0 critical items remain open.
