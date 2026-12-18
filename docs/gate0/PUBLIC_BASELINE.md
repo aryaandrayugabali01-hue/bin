@@ -2297,3 +2297,12 @@ Owner desktop capture correction: the first 1440×900 attempt was blank because 
 - Isolated selector-wait recheck confirms Admin Login and Owner Login both render one username field and one password field with HTTP 200. The earlier 500ms combined smoke result was an insufficient hydration wait, not a route failure.
 - `/api/health` and `/api/config` return `KOIN_PREVIEW`, `realExecution=false`; `/api/market` is live from Kraken and not stale. `/sitemap.xml` remains 404.
 - Numeric pixel-diff/SSIM against approved historical screenshots remains pending. Fresh artifacts: [manifest](evidence/public/run289-live/desktop-screenshot-manifest.json), [route smoke](evidence/public/run289-live/route-smoke.json).
+
+
+## Run 293 — fresh Browser Rendering rate-limit checkpoint — 2026-12-18T12:34+07:00
+
+- One fresh Cloudflare Browser Rendering GET/navigation for `/` returned HTTP 200, title `Biner | BINER`, viewport 390×844, DPR 1, mobile/touch.
+- The next request for `/index.html` returned HTTP 429/code 2001 from the Browser Rendering API. This is an API rate-limit response and is not recorded as the origin route's status. Remaining paths were not retried in this run.
+- Last complete successful route set remains Run 289: 19 paths checked, 16×200, 2×404, 1×410; all canonical and alias public/auth paths were 200. Numeric pixel-diff/SSIM remains incomplete.
+- No public/auth source, production Worker, or D1 change.
+
