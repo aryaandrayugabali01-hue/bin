@@ -50,3 +50,11 @@
 - **GATE0_DECISION: NO-GO.** Critical blockers remain: missing Owner auth mode and undocumented credential custody; BATCH_QUOTA and payout contract mismatch; production restore/retention evidence; v88 source lineage and post-0028 compatibility; public visual SSIM; complete Member route/API/market acceptance.
 
 **Next exact task:** `G0-RUN294-ISOLATED-LOCAL-RESTORE-AND-ROLLBACK-COMPATIBILITY-REPRO; INSPECT-V88-SOURCE-LINEAGE; CONTINUE-PUBLIC-VISUAL-SSIM`.
+
+
+## Run 293 final CI and public smoke checkpoint — 2026-12-18T12:34+07:00
+
+- Main post-merge Actions #1736 (`50232627422`) completed SUCCESS on `f4dd425da17290e15822a8aac1d9f18f1018cbde`. Full local D1 migration history PASS; source pack PASS; `npm run check` PASS; `npm test` **378/378 passed, 0 failed, 0 skipped**. The Worker deploy job completed SKIPPED.
+- Cloudflare Browser Rendering content API was rate-limited (HTTP 429 / code 2001) after the first request. The single successful fresh mobile root request returned HTTP 200, title `Biner | BINER`, viewport 390×844, DPR 1. The next `/index.html` request returned HTTP 429 from the Browser Rendering API; this is not an origin status. The remaining routes were not rechecked in this attempt.
+- Last complete public route smoke remains Run 289: 19 paths, 16×200, 2×404, 1×410. Screenshot provenance and prior hashes remain in `PUBLIC_BASELINE.md`; numeric pixel-diff/SSIM remains pending.
+- No production deployment or resource mutation occurred. D1 reads remained SELECT-only: `rows_written=0`, `changed_db=false`.
