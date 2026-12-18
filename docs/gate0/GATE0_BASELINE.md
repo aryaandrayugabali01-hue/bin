@@ -2363,3 +2363,10 @@ Library file `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` reopened and ma
 - Latest completed progress/evidence commit before this baseline refresh: fcb103fcfe30232ad44778e24d5fcb95c66bc5ee.
 - Candidate API transport PR #120 exact head 0e0126b64629ea6d2b91872dd5c5fac9748b8bc4 passed Actions #1853 (400/400); deployment skipped.
 - Production identity remains Worker v89 / 100%, D1 28 migrations through 0028; Gate 0 overall NO-GO.
+
+## Run 303 — current main refresh after 7b77
+
+- Current main HEAD: 7b77dfbf132c60d9cc985a4aca6b522e4ec6076f.
+- Deployed Worker v89 source commit: 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f; main is 32 commits ahead / 0 behind.
+- Main added migration 0031 (50.00% Global seed) and 0032 (50,000 Koin cap). Active ZIP specifies neither numeric initial Global target nor maximum stake; both remain BELUM DIKETAHUI.
+- Production D1 remains at 0028; neither migration is applied. No production resources changed.
