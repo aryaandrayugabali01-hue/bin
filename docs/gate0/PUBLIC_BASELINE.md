@@ -2329,3 +2329,14 @@ Owner desktop capture correction: the first 1440×900 attempt was blank because 
 - Source ownership rechecked: `src/index.js` blob `703d651298f3c33f82819ee94c4afff0263de876` routes public/legal/MOU/asset dispatch at lines 995–1018; static maps are `src/static-assets-brand.js`, `src/static-assets-core.js`, and `src/static-assets-extra.js`.
 - Change boundary: public/auth source and pages unchanged; Worker, D1, balances, ledger, rounds, settlements, users, sessions and secrets unchanged.
 
+
+
+
+## Run 298 — same-device root visual parity (2026-12-18T16:31:30+07:00)
+
+- **G0-PUBLIC-VISUAL-COMPARE-049: PASS for root mobile 390×844.** The approved reference is `qa/gate0-local-d1-migration-check:baseline/public/home-390.jpeg`, captured 11 Dec 2026 at 390×844 CSS px, DPR1, mobile/touch, full-page; decoded JPEG SHA-256 `5517c6757bcfd3b967cf3ac02ef580ff6d0aadb5198252dba5d8420506c704b7`. Current comparison is `evidence/public/run238-home-v89-390x844-fullpage-20261216-1342wib.jpeg.base64`, captured 16 Dec 2026 13:41:12 WIB on Worker v89/deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, same viewport/DPR/mobile/touch/full-page settings and actual image dimensions 390×1675; decoded JPEG SHA-256 `18e6620bae0f16fb913447c7cc08baf5d0d0b1821ffe9b3936dfee7577ace650`.
+- Reproducible pixel comparison: per-channel threshold 24; raw changed pixels 6,001 (0.9186%), normalized RGB MAE 0.002936, PSNR 30.029 dB. All changed pixels are inside the dynamic awards ticker mask (x=0..390, y=366..410). Masked changed pixels 0; masked normalized RGB MAE 0.000029; masked PSNR 61.664 dB. Static root visual parity **PASS**.
+- Source corroboration: `publicLandingView()` exact match (55 lines, 7,788 chars) between baseline commit `5639bd278ec093d806cb0e0142267f6e1bcf39da` and current main. Public shell, legal-page component and three static asset maps have identical Git blob SHAs across those revisions. Current root route still serves `APP_HTML`; privacy/terms still use `renderLegalPage` with no-store headers. The retired MOU route's HTTP 410 is intentional.
+- The 18 Dec Run297 viewport-only screenshot is not used for this same-device diff because its browser context was not mobile/touch emulated. The matching full-page Run238 evidence is the accepted comparison.
+- **Overall public visual matrix remains PARTIAL:** root mobile 390×844 is closed; legal-page desktop same-device comparison and remaining route/viewport visual evidence remain open. HTTP route/asset baseline remains PASS (41 paths: 38×200, 2 expected 404, 1 expected 410; 22/22 assets 200; 19/19 prior route statuses unchanged).
+- Detailed hashes, source blobs, pixel metrics and production identity: `evidence/public-visual-compare-run298-20261218.md`.
