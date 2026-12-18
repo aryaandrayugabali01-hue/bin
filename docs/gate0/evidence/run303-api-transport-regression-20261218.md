@@ -85,3 +85,11 @@ No production Worker deployment, D1 migration/write, balance, ledger, round, set
 - Stake trigger enforces 100.00–100,000.00 Koin; active final ZIP cap is 50,000.00 Koin. This is another production schema blocker.
 - Reservation/settlement triggers mutate materialized account balances and append ledger rows atomically at trigger level. No operational Koin accounts/rounds/ledger exist in production, so no transaction behavior was exercised.
 - D1 Studio metadata: rowsWritten=0.
+
+## 10. Corrected exact-head CI result
+
+- Candidate exact head 0e0126b64629ea6d2b91872dd5c5fac9748b8bc4, GitHub Actions #1853 (run ID 50307217088): SUCCESS.
+- Source pack PASS; dependency install PASS; full migration history applied to isolated local D1 PASS; npm run check PASS; npm test 400/400 PASS, 0 failures, 0 skipped.
+- The four new API transport regressions passed, including the corrected authenticated-session route fallthrough test.
+- Existing BINER Worker deployment job was SKIPPED. PR #120 remains draft/open and undeployed.
+- API transport regression acceptance: PASS on this candidate head only. Overall Gate 0 remains NO-GO.
