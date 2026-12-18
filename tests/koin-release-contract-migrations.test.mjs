@@ -113,7 +113,9 @@ test('migration 0031 preserves an existing Global policy and its target', () => 
   try {
     db.exec(seedMigration);
     const rows = db.prepare("SELECT id,target_winrate_bp FROM koin_policy_versions WHERE scope='GLOBAL'").all();
-    assert.deepEqual(rows,[{id:'global-existing',target_winrate_bp:6400}]);
+    assert.equal(rows.length,1);
+    assert.equal(rows[0].id,'global-existing');
+    assert.equal(Number(rows[0].target_winrate_bp),6400);
     assert.equal(Number(db.prepare('SELECT COUNT(*) AS n FROM koin_policy_audit').get().n),0);
   } finally {
     db.close();
