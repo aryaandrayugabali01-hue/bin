@@ -2266,3 +2266,14 @@ Library file `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` reopened and ma
 - Post-merge production recheck: Worker v89 remains 100% traffic, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; D1 remains at 28 migrations through `0028_winrate_multiplier_contract.sql`, active Owner 0, `owner_guard` 0, legacy wallets 18, Koin accounts/ledger/rounds/policies/batches 0. D1 SELECT metadata: `rows_written=0`, `changed_db=false`.
 - The no-seed correction is source-merged but migration 0029 is not applied to production. The restore workflow is still not executed: GitHub Actions token availability is BELUM DIKETAHUI and the connected GitHub tools expose no workflow-dispatch action. No production export/restore/rollback occurred.
 - Gate 0 remains NO-GO due Owner custody/configuration, BATCH_QUOTA and payout 85–95 vs 89–95 mismatch, unsupported stake bounds, market symbol/timeframe mismatch and missing source timestamps, restore rehearsal, remaining profile/external-consumer/public/Member acceptance.
+
+
+
+## Run 298 — current identity refresh (2026-12-18T16:31:30+07:00)
+
+- Authoritative ZIP re-opened and verified: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity PASS.
+- GitHub repository `aryaandrayugabali01-hue/bin`: `main` HEAD `f340abe74cdae8fe4284860327f52dbe3d03f382`; `audit/gate0-v11` HEAD before Run298 docs `9d20fc1e0060ce09d7f904f97eaaa65b19434864`.
+- Cloudflare Worker `biner`: v89, version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, traffic 100%. Domain `https://biner.my.id`.
+- D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; D1 version `production`, 24 application tables, 28 applied migrations through `0028_winrate_multiplier_contract.sql`. Current main contains migration 0029, not yet applied to production.
+- Worker settings binding metadata (names/types only): `ADMIN_PASSWORD` secret_text, `ADMIN_USERNAME` secret_text, `DB` D1, `GOOGLE_CLIENT_ID` secret_text, `GOOGLE_CLIENT_SECRET` secret_text. Owner direct credentials/bootstrap bindings remain absent; no secret values were read.
+- Timestamp: UTC `2026-12-18T09:31:30Z`; Asia/Jakarta `2026-12-18T16:31:30+07:00`. Mode: production observation read-only; no QA mutation.
