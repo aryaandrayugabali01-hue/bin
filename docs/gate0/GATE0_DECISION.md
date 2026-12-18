@@ -8003,3 +8003,15 @@ PR #124 remains OPEN/unmerged. The branch advanced to `fa7796616aecdbe5d4252c83b
 ### Follow-up — PR #124 current exact-head status (2026-12-18T14:43:40Z)
 
 The candidate branch retains the five allowed intervals exactly, restores `koinLastResult:null`, includes the non-outcome disclosure, and includes an interval regression test. Current PR #124 head is `fa7796616aecdbe5d4252c83bd6f96ecf6b4263b`; exact-head Actions run `50318206069` is IN_PROGRESS. PR remains OPEN/unmerged; no production changes.
+
+## Run 310 — superseding live baseline confirmation (2026-12-19T00:23:00+07:00)
+
+**GATE0_DECISION remains NO-GO.** Run 310 re-opened the active ZIP and verified the exact package SHA, archive integrity, and all 64 manifest file hashes. Current main is `a50563416a4ae7a969aeba8c26a7555a7058b4a5`; audit branch is `b7db2dfc04530b71ebf5207a7b9cde8c04724a72` after Run 310 documentation commits. Audit branch is 1,188 ahead / 15 behind main; PR #60 remains draft/open and must not be merged while branch history is divergent. Main CI #1925 and prior audit CI #1949 passed validation with deploy skipped; new exact-head audit CI for Run 310 is queued.
+
+Production Worker remains v89 / 100% traffic. Its settings still lack Owner/bootstrap and Twelve Data binding names. Production D1 remains at 28 migrations through 0028, with 25 non-system tables; Owner/owner_guard and Koin operational rows remain zero. Live DDL/triggers still reject BATCH_QUOTA, retain legacy .vxc symbols, enforce 85–95% win-profit / 1.85x–1.95x total multiplier, and enforce 100–100,000 Koin stake. The active ZIP does not set a numeric initial Global Winrate or approved stake minimum/maximum; these remain BELUM DIKETAHUI.
+
+Fresh public web probes for root, privacy, terms, and health did not return HTTP responses; public route statuses and current matched screenshots remain unverified. Current Twelve Data commercial-use pages confirm Venture/Enterprise are required for user-facing external display, exchange licensing applies, and non-US commercial use requires additional approval. Exact BTC/USDT and ETH/USDT provider support/account entitlement remain BELUM DIKETAHUI. PR #102 remains unmergeable and lacks independent human security approval.
+
+Run 310 production SQL was SELECT-only (`rows_written=0`, `changed_db=false`). No public/auth page, production Worker, D1 schema/data, balance, ledger, round, settlement, user, session, Owner, or secret was changed.
+
+Evidence: `evidence/run310-live-d1-public-provider-branch-recheck-20261219-0023wib.md`.
