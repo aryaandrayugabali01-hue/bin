@@ -50,6 +50,11 @@ Source `main` masih memuat interpretasi yang tidak sesuai paket aktif: seed Glob
 
 Tidak ada perubahan production Worker, D1, traffic, public/auth pages, saldo, ledger, ronde, settlement, user, sesi, atau secret dalam audit ini. CI success bukan Gate 0 GO.
 
+## Local control routes for QA
+
+- `/admin/login` and `/owner/login` are separate control portals; Member authentication remains separate.
+- The `BINER_BOOTSTRAP_KEY` is used only for first Owner bootstrap and does not enable legacy wallet, payment, or trading routes.
+
 ## Stack dan validasi
 
 - Runtime: Cloudflare Workers + D1.
