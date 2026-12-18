@@ -4213,3 +4213,13 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - Client `api()` does not retry or process Retry-After. No test currently pins that behavior.
 - Deployed v89 lacks current-main same-origin mutation guard and dual-key rate limiting. No source/test change was made in this run.
 - Evidence: `evidence/run302-api-error-retry-20261218.md`.
+
+## Run 303 — package, production identity and API transport candidate (2026-12-18T20:31:39+07:00)
+
+- Active ZIP SHA-256 verified; unzip -t PASS; manifest payload 64/64 byte lengths and SHA-256 PASS.
+- Current main bdc1d9246c6ec7ca72d369b8480264f0d7440636 CI #1836: validate SUCCESS; deployment job SKIPPED.
+- Candidate PR #120 exact head 83b1ebf7fe4ca57c9d47a3f545cb7a3b3e9c1715 Actions #1843: PENDING at capture. The preceding head was corrected before exact-head validation; no PASS is inferred.
+- Worker biner remains v89 / 100% traffic. D1 biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485 remains at 28 migrations through 0028. Read-only counts: Owner 0, owner_guard 0, Koin accounts/ledger/rounds/policies/batches 0; rowsWritten 0.
+- Web open for homepage and /api/health was inaccessible. No Koin GET route was probed. Public screenshots were not recaptured.
+- Candidate source/test changes are not deployed. No production Worker, D1, public/auth page, balance, ledger, round, settlement, user, session, or secret changed.
+- Evidence: evidence/run303-api-transport-regression-20261218.md.
