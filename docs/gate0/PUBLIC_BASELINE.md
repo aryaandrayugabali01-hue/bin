@@ -2444,3 +2444,8 @@ Owner desktop capture correction: the first 1440×900 attempt was blank because 
 - Public route/component ownership and prior baseline records remain unchanged; no public/auth route, asset, or shared component was modified.
 - Public baseline remains PARTIAL/NO-GO until HTTP smoke and matched-viewport screenshots can be captured. Evidence: `evidence/run315-owner-session-koin-account-isolation-20261219-0430wib.md`.
 
+
+
+## Run 317 — public route probe result (2026-12-19T06:22:09+07:00)
+
+Attempted to open `https://biner.my.id/` through the available web reader; the tool reported the URL was not accessible. The Cloudflare API execution environment explicitly refused a direct external-domain fetch before sending it, because that connector is restricted to the Cloudflare API host. Therefore no HTTP status was obtained for `/`, `/privacy`, `/terms`, `/?auth=login`, `/?auth=register`, or `/api/health`; all remain **BELUM DIKETAHUI**. The connector refusal is not a site HTTP 403. No browser screenshot or visual hash could be captured in this run. No public/auth page was changed. Evidence: `evidence/run317-worker-source-provenance-get-readonly-20261219-0622wib.md`.
