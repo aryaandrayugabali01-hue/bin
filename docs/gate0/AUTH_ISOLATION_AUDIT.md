@@ -3259,3 +3259,10 @@ PR #108 latest head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, CI #1646 SUCCESS
 - Bootstrap mode is clarified by `scripts/check-owner-secrets.mjs`: when Owner count is zero, `BINER_BOOTSTRAP_KEY` alone is the first-claim secret; paired `OWNER_USERNAME` + `OWNER_PASSWORD` are required after an Owner exists for direct login/recovery. A partial pair fails closed.
 - Live production still has Owner=0, owner_guard=0 and lacks all three binding names; immediate first-claim blocker is missing `BINER_BOOTSTRAP_KEY`. No secret value read or changed; no Owner/user/session provisioned.
 - Auth/account-isolation QA coverage is PASS for tested paths; production Owner readiness remains NO-GO. Evidence: `evidence/run299-owner-bootstrap-isolation-qa-20261218.md`.
+
+
+## Run 300 — production Owner custody refresh (2026-12-18T17:58:31+07:00)
+
+- Current Worker settings/secret metadata (names/types only) still contains ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and DB. BINER_BOOTSTRAP_KEY, OWNER_USERNAME and OWNER_PASSWORD remain absent; no secret values were requested or read.
+- Production SELECT confirms owner_guard=0 and role counts admin=1/user=3; no Owner exists. The first-claim blocker is the missing BINER_BOOTSTRAP_KEY binding. Synthetic Owner claim/recovery and Member A/B isolation tests pass in CI, but production Owner readiness remains NO-GO.
+- No user, Owner, credential, session or secret was provisioned or changed. Evidence: evidence/run300-live-d1-worker-source-recheck-20261218-1758wib.md.
