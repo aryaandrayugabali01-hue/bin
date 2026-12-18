@@ -3023,3 +3023,13 @@ Live GET /api/health returned HTTP 200 and reports mode KOIN_PREVIEW, koinEngine
 - Production D1 has 28 migrations and zero Owner/guard/Koin accounts/rounds/ledger/policies/batches. Read-only SQL metadata: rows_written=0, changed_db=false.
 - Live route smoke is not current-run verified: direct web open was inaccessible; Browser Rendering returned 429 and blocked further requests for 41,491 seconds. See `evidence/run302-api-route-compatibility-20261218.md`.
 - Evidence: `evidence/run302-api-route-compatibility-20261218.md`.
+
+
+## Run 302 — API error/retry/rate-limit/CORS contract (2026-12-18T19:32:00+07:00)
+
+- Error envelope is `{ok:false,error:{code,message}}`; Koin and top-level handlers use separate wrappers. Malformed JSON lacks an explicit code and is mapped to `REQUEST_FAILED` or `KOIN_REQUEST_FAILED` depending on handler.
+- Unknown Koin paths and unsupported methods return 404 `NOT_FOUND`; no 405 or `Allow` header. No explicit OPTIONS handler or CORS allow headers found.
+- Deployed v89 uses one-key `authBlocked/rateLimitAuth`; current main uses dual IP+account keys, 8 attempts per 900 seconds, block for 900 seconds. 429 uses `RATE_LIMITED`; no `Retry-After` header.
+- Client `api()` has no automatic retry/backoff/Retry-After handling; it sends credentials and optional Idempotency-Key. Koin writes require a 16–128 character key; duplicate same payload replays and changed payload returns 409.
+- Current main adds same-origin checks for mutation methods (403 `CROSS_ORIGIN_FORBIDDEN`); this is absent from deployed v89. No cross-origin allow headers exist in either version.
+- Evidence: `evidence/run302-api-error-retry-20261218.md`.
