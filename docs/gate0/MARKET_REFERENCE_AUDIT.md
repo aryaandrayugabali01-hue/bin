@@ -899,3 +899,12 @@ This is an additional blocker: Koin Arena itself does not call this endpoint and
 - Re-fetched src/market-data.js at current main; blob remains d6913319fcdf4268022f8ef6cee02b157f24fc43. The source supports PAXG/BTC/ETH/BNB/SOL/XRP/GOLD, not XAU/USD or EUR/USD; required 30m interval is absent. Cache TTL is 5s and stale fallback is 60s.
 - GET /api/market still does not pass the symbol query to the chart loader in current main. This is source evidence only; active Worker v89 source-to-commit mapping remains BELUM DIKETAHUI.
 - Market Reference remains NO-GO. No market outcome dependency or live trade operation was changed. Evidence: evidence/run300-live-d1-worker-source-recheck-20261218-1758wib.md.
+
+
+## Run 300 — Member Arena feed and freshness acceptance (2026-12-18T17:58:31+07:00)
+
+- Active artboard 02 requires a live symbol/price card and chart. Current Member Arena at src/ui.js:5055–5084 explicitly renders Market Reference belum tersedia and a chart placeholder; All Symbols rows show dashes. Authenticated Member refresh skips /api/market, so the Member Arena is not connected to the ticker feed.
+- src/index.js imports getLiveMarketSnapshot only; GET /api/market calls marketData() without symbol/timeframe. getLiveTradeMarketData() is not wired to a Worker route; legacy loadTradeMarket() expects candles/order book from a route that returns a generic ticker snapshot.
+- src/market-data.js uses 5s ticker cache, 60s stale fallback, 5s ticker timeout and 7s candle timeout. Ticker fallback: Kraken→Binance data-api→Binance API→CoinGecko; chart fallback: Binance→Kraken. Stale fallback can carry isLive=true and stale=true.
+- Required XAU/USD, EUR/USD and 30m are absent; PAXG/GOLD is not an exact XAU/USD mapping. Tests cover provider fallback but not Member Arena chart integration, required symbols/timeframes or stale badge semantics. Market visual integration NO-GO; outcome independence PASS.
+- Evidence: evidence/run300-market-reference-freshness-integration-20261218.md.
