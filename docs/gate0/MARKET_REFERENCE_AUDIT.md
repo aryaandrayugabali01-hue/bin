@@ -957,3 +957,11 @@ PR #124 remains OPEN/unmerged. The branch advanced to `fa7796616aecdbe5d4252c83b
 ### Follow-up — PR #124 current exact-head status (2026-12-18T14:43:40Z)
 
 The candidate branch retains the five allowed intervals exactly, restores `koinLastResult:null`, includes the non-outcome disclosure, and includes an interval regression test. Current PR #124 head is `fa7796616aecdbe5d4252c83bd6f96ecf6b4263b`; exact-head Actions run `50318206069` is IN_PROGRESS. PR remains OPEN/unmerged; no production changes.
+
+## Run 308 — exact-head candidate CI and current provider entitlement (2026-12-18T22:24:00+07:00)
+
+- PR #124 remains OPEN/unmerged at head `91f478c7a54e48d9feed60ab81651de483c4c99d`. Exact-head Actions #1941 passed 438/438 (0 fail, 0 skip, 0 TODO), full isolated local D1 migrations passed, and production deploy was skipped.
+- Candidate implements Member-only `GET /api/koin/market`, shared D1 cache, 700/day UTC credit budget, candle freshness checks, stale fallback, OHLC validation, Retry-After and client backoff. Migration 0034 remains candidate-only.
+- Production `TWELVE_DATA_API_KEY` binding is absent. Exact account entitlement for BTC/USDT and ETH/USDT, exchange mapping and commercial display rights remain BELUM DIKETAHUI.
+- Official Twelve Data business pricing and usage guidance state Basic is internal/non-display; Venture or Enterprise is required for user-facing app/site prices/charts, subject to exchange licensing and additional regional approval. Attribution is required next to external data. Sources: https://twelvedata.com/pricing-business ; https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data ; https://support.twelvedata.com/en/articles/12647398-attribution-rules .
+- No production key, D1 cache migration or Worker change occurred.
