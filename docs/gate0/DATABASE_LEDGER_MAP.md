@@ -2210,3 +2210,12 @@ A local in-memory SQLite fixture using the migration 0028 settlement trigger rej
 - Owner users 0; owner_guard 0; Koin accounts 0; Koin ledger 0; Koin rounds 0; policy versions 0; policy batches 0.
 - Both SELECT-only D1 Studio calls report rowsWritten=0. No DDL/DML, migration, provisioning, restore, or account mutation occurred.
 - Evidence: evidence/run303-api-transport-regression-20261218.md.
+
+## Run 303 — live Koin trigger contract recheck
+
+- Read-only sqlite_master query returned 13 Koin triggers. koin_round_probability_only rejects BATCH_QUOTA and requires policy_snapshot payout rule RANDOM_PER_WIN with total multiplier 18500–19500.
+- koin_policy_config_only_winrate rejects Global distribution_mode other than PROBABILITY and any batch_size; Per User distribution fields must be NULL.
+- koin_round_validate_settlement accepts only RUNNING→SETTLED with outcome equal to immutable planned_outcome and settled_at >= ends_at. MENANG payout is constrained to win_profit_percent 85–95 and total multiplier 18500–19500; KALAH has zero payout.
+- koin_round_validate_stake_bounds enforces 100.00–100,000.00 Koin, while the active ZIP's final cap is 50,000.00. Production DDL/trigger contract is therefore incompatible with the active package.
+- Reservation and settlement triggers update materialized koin_accounts and append immutable koin_ledger events. These are schema facts only; production operational Koin row counts are zero.
+- Query metadata rowsWritten=0. Evidence: evidence/run303-api-transport-regression-20261218.md.
