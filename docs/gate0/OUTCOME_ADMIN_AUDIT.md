@@ -1446,3 +1446,19 @@ Current-main migration `0029_seed_global_winrate_50.sql` inserts a fixed Global 
 - Live D1 round table still restricts symbols to legacy `.vxc` values; canonical four-symbol migration 0030 is not applied (production history ends at 0028).
 - The active ZIP requires both PROBABILITY and BATCH_QUOTA with isolated Global/Per User batches and payout factor 89–95%. Therefore outcome distribution, payout bounds and canonical symbol schema remain critical **NO-GO** blockers.
 - No policy, outcome, round, settlement, ledger or balance mutation occurred. Evidence: [Run 295](evidence/run295-profile-ab-d1-worker-live-20261218-1427wib.md).
+
+
+## Run 297 — current-main Koin runtime and production-trigger recheck (2026-12-18T15:42+07:00)
+
+- Current `main` source re-read: `src/index.js` imports `handleKoinRequest` and `settleDueRounds` from `src/koin-engine.js`; after resolving the session user, the API router calls `handleKoinRequest`. The Admin Koin namespace uses `requireKoinAdminUser` for `/api/admin/koin/`.
+- `src/koin-engine.js` blob `a7f05d48dc95c113fa9651cf179af580cceb95d2` confirms:
+  - Global pause is checked before policy selection; active Per User policy overrides Global, otherwise Global applies; schedule/expiry are evaluated at resolution (`114–143`).
+  - Distribution is hard-coded to `PROBABILITY`, with `batchSize=null` (`136–140`). Admin policy writes reject `distributionMode`, `mode`, and `batchSize` (`338–354`). No BATCH_QUOTA allocator/shuffler is present in this active source path.
+  - Round outcome is selected server-side from the effective winrate and stored in a policy snapshot (`241–271`); round create uses authenticated `user.id` plus `Idempotency-Key` (`217–225`).
+  - Settlement chooses the profit component from 85–95% (`163–194`), not the required 89–95%; winrate and payout factor remain separate.
+  - Policy version/audit writes are batched (`383–397`); settlement uses a conditional RUNNING→SETTLED update (`178–185`).
+- Applied production migration `0028_winrate_multiplier_contract.sql` blob `424607f5f8ba7c0cb1789a495315a70882dbb9f1` explicitly rejects non-PROBABILITY Global policies (lines 23–37), rejects BATCH_QUOTA rounds (39–64), and constrains win-profit to 85–95% and total multiplier to 1.85x–1.95x (lines 4–10, 66 onward).
+- The source and live schema therefore confirm a working Koin runtime foundation, but **BATCH_QUOTA and the 89–95% payout contract remain critical NO-GO mismatches**. Current source also hard-codes stake bounds 100–100,000 Koin (`196–198`); the active ZIP data contract leaves nominal min/max BELUM DIKETAHUI, so those bounds are not established as approved product requirements.
+- Production D1 remains empty for Koin accounts, ledger, rounds, policies, batches and policy audit; no live QA round was created. The live D1 SELECT returned `rows_written=0`, `changed_db=false`.
+- No code, policy, round, outcome, settlement, balance, session, user, secret, Worker or production D1 change was made.
+
