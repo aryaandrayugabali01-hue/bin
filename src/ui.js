@@ -4958,7 +4958,7 @@ async function loadMemberKoinMarketQuotes(force=false){
  if(!state.user||state.user.role!=='user'||state.portal!=='user'||!['arena','all-symbols'].includes(state.page)||(state.page==='arena'&&state.koinArenaMode==='trading'))return;
  if(state.koinMarketQuotesLoading)return;
  const now=Date.now();
- if(!force&&Number(state.koinMarketQuotesLoadedAt||0)>0&&now-Number(state.koinMarketQuotesLoadedAt)<15000)return;
+ if(!force&&Number(state.koinMarketQuotesLoadedAt||0)>0&&now-Number(state.koinMarketQuotesLoadedAt)<300000)return;
  const symbols=['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'];
  const requestId=Number(state.koinMarketQuotesRequestId||0)+1;
  state.koinMarketQuotesRequestId=requestId;
