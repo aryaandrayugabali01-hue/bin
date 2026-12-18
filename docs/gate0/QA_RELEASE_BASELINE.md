@@ -3926,3 +3926,12 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - Current `.github/workflows/deploy.yml` deploys only through manual `workflow_dispatch` with explicit YES for release authorization, D1 migration, and Worker deploy, plus exact audit-branch GO and backup/rollback evidence. Push/PR validation does not deploy.
 - Owner secret-name lookup remains NO-GO: only Admin/Google secret names exist; no Owner mode is configured. No secret values were read.
 - No production deployment, D1 migration, D1 write, provisioning, export, restore, or rollback was run. See [Run 291 evidence](evidence/run291-authority-pr114-worker-d1-conformance-20261218-1034wib.md).
+
+
+## Run 291 — Time Travel and v88 rollback metadata refresh — 2026-12-18T10:36+07:00
+
+- Current D1 Time Travel bookmark lookup succeeded; nearest bookmark at ~7 days succeeded; ~30-day lookup returned HTTP 500 / Cloudflare error 7500. The account plan/effective retention remains BELUM DIKETAHUI. No restore was attempted.
+- Cloudflare D1 docs (last updated 2026-12-08) specify 7-day retention on Workers Free and 30-day on Workers Paid; restore overwrites the database in place: [official Time Travel docs](https://developers.cloudflare.com/d1/reference/time-travel/).
+- Worker v88 metadata confirms the same D1 UUID, compatibility date and Admin/Google secret names as v89; Owner bindings absent. Exact v88 source commit remains BELUM DIKETAHUI.
+- Cloudflare Workers rollback docs (last updated 2026-11-19) state rollback creates a new Worker deployment but leaves connected D1 unchanged; old code can fail against changed schema: [official rollback docs](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/).
+- Production restore, export and rollback rehearsal were not run. No production Worker/D1 state changed. See [Run 291 evidence](evidence/run291-authority-pr114-worker-d1-conformance-20261218-1034wib.md).
