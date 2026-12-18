@@ -6087,3 +6087,15 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 
 
 - Post-write verification: evidence and all report updates exist on audit branch; latest head `f3b01d0fd4bd0cf27dbbcac2787ece1d521f525d`. Latest observed PR CI #1830 covers prior head `c8d005d`, not the new exact head; exact-head CI remains pending/unverified.
+
+
+## Run 302 — G0-API-ERROR-RETRY-CONTRACT-067 (source audit complete, acceptance partial) — 2026-12-18T19:32:00+07:00
+
+- Compared deployed v89 and current-main error wrappers, route fallbacks, auth throttling, same-origin guard, Koin idempotency, and browser API wrapper.
+- Confirmed v89 single-key rate limit; current main dual IP+account key, 8 attempts/900 seconds; no Retry-After header in either version.
+- Confirmed no explicit OPTIONS handler, no CORS allow headers, no 405/Allow behavior; unknown/method-mismatched Koin route returns 404 NOT_FOUND. Current main adds mutation same-origin guard; v89 lacks it.
+- Confirmed client `api()` has no retry/backoff/reconnect handling; idempotency key is optional at wrapper level but required by Koin write handler.
+- Existing tests cover Koin input/idempotency/ownership/concurrency and auth session separation; no dedicated CORS/OPTIONS/405/429/Retry-After test found.
+- Evidence: `docs/gate0/evidence/run302-api-error-retry-20261218.md`.
+- No production/API/Worker/D1/user/secret changes. Gate 0 remains NO-GO.
+- Next exact task: `G0-API-ERROR-RETRY-REGRESSION-068` — add isolated unit tests for method, OPTIONS/CORS, 429 metadata, dual-key rate-limit thresholds, and no-retry client behavior on audit branch.
