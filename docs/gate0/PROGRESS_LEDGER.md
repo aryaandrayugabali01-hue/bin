@@ -6145,3 +6145,23 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Progress-ledger commit containing this commit chain: `1c7c9bcc36a06dd69157435e55a7a2a478828b95`; the final correction commit and resulting branch HEAD are recorded in the Run 310 execution report.
 - Documentation-only changes on `audit/gate0-v11`; no production runtime or data changes.
 - Exact-head CI for the final Run 310 branch HEAD must be checked after the final documentation commit; deploy must remain skipped.
+
+
+
+## Run 311 — Owner security candidate and exact ZIP authority correction (2026-12-19T01:38:10+07:00)
+
+- Task ID: `G0-RUN311-OWNER-PR-RECONCILIATION-AND-EXACT-HEAD-VALIDATION`.
+- Reopened exact Library ZIP `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad` PASS; `unzip -t` PASS; 64/64 manifest hashes PASS, 0 mismatch, 0 missing.
+- Re-read package root README and active decision/spec docs. Correct rule: Winrate 0–100% determines MENANG/KALAH; profit factor `r=0.89–0.95` only after MENANG; `N=M×r`, `H=M+N`, total prize 1.89x–1.95x including stake. 85–95% profit factor in older source is not Winrate. ZIP retains PROBABILITY and BATCH_QUOTA with isolated Global/Per User batches. Numeric initial Global seed and fixed stake min/max remain BELUM DIKETAHUI.
+- Current main `a50563416a4ae7a969aeba8c26a7555a7058b4a5`; main CI run `50320485056` SUCCESS, deployment SKIPPED.
+- Audit branch `audit/gate0-v11` / PR #60 remains draft/open; compare to main 1,198 ahead / 15 behind, merge base `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`. Do not merge divergent audit history.
+- PR #102 remains OPEN, non-mergeable, 82 ahead / 15 behind. PR #126 remains draft/open, mergeable, current main base, candidate head `ec84cb4298041172266f5a7a3965c30c110c8af1`, 40 ahead / 0 behind. No independent review exists.
+- PR #126 exact-head CI run `50362463950`: source pack PASS, dependency install PASS, full D1 migration history on isolated local D1 PASS; source/regression tests IN_PROGRESS. Exact-head CI is not yet PASS.
+- Candidate branch documentation corrected: repository README, CONTRIBUTING, Koin reconciliation, Owner audit, AGENTS, execution workflow, baseline manifest, execution checkpoint, and 15 December amendment marker. Commit chain ends at `ec84cb4298041172266f5a7a3965c30c110c8af1`. Older 15 December amendment marked historical/non-active.
+- Production Worker `biner` v89 / 100% traffic; version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`. Domain `biner.my.id`; D1 `biner-db`, binding DB, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 28 applied migrations through 0028.
+- Read-only production counts: Admin 1, user 4, Owner 0, owner_guard 0; Koin accounts/ledger/rounds/policy versions/batches 0; legacy wallets 18. Worker secret names show Admin/Google only; Owner username/password/bootstrap key absent. Values not read. SQL SELECT-only, rows_written=0, changed_db=false.
+- Public web open for /, /privacy, /terms, /api/health failed before HTTP. Runtime curl failed DNS resolution (exit 6). No status code or screenshot hash claimed. Public/auth source unchanged.
+- Official Cloudflare docs: D1 Time Travel restore overwrites database in place and is destructive; no production restore performed. Worker rollback sends 100% traffic to selected version and does not roll back D1; no rollback rehearsal performed. Twelve Data Basic is internal-only; external display requires Venture/Enterprise, exchange licence and regional approval; current account entitlement remains BELUM DIKETAHUI.
+- Evidence: `docs/gate0/evidence/run311-owner-zip-authority-20261219.md` (commit `cb26f59a448e30456b0123e419ffc79dae9a4f38`).
+- No production Worker/D1/traffic/public/auth/balance/ledger/round/settlement/user/session/secret change. Gate 0 remains NO-GO.
+- Next exact task: `G0-RUN312-EXACT-HEAD-CI-OWNER-REVIEW-AND-RESTORE-ROLLBACK-EVIDENCE`.
