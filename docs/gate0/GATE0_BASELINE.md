@@ -2350,3 +2350,6 @@ Library file `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` reopened and ma
 - Production D1 read-only snapshot: 26 tables; 28 applied migrations through 0028_winrate_multiplier_contract.sql; Owner/owner_guard/Koin accounts/ledger/rounds/policy versions/batches counts are all 0; query metadata rowsWritten=0.
 - Current main CI #1836 validate SUCCESS; deployment SKIPPED. Candidate PR #120 CI #1843 pending on exact head 83b1ebf7fe4ca57c9d47a3f545cb7a3b3e9c1715.
 - Web access to homepage and /api/health unavailable in this run; public HTTP status remains BELUM DIKETAHUI. No production resource or data changed.
+
+- Audit documentation branch head after Run 303 evidence/report updates: 986c2835613de12794836e049de2e634aae31169 before the final Public Baseline note; subsequent Public Baseline update commit: d90a51d04b2b6def506bca138270c1f363e20d6b.
+- Non-production API transport candidate branch head: 83b1ebf7fe4ca57c9d47a3f545cb7a3b3e9c1715; draft PR #120; exact-head CI #1843 pending.
