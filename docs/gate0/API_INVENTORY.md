@@ -2997,3 +2997,16 @@ Live GET /api/health returned HTTP 200 and reports mode KOIN_PREVIEW, koinEngine
 
 - GET /api/market returns a generic cached ticker snapshot via marketData() and does not consume symbol or interval query parameters. Authenticated Member refresh skips this endpoint. getLiveTradeMarketData() is not wired to a route; legacy UI chart calls /api/market?symbol=...&interval=... but expects candle/order-book data that the route does not return.
 - No tested API contract for BTC/USDT, ETH/USDT, XAU/USD, EUR/USD plus 1m/5m/15m/30m/1H exists for Member Arena. Evidence: evidence/run300-market-reference-freshness-integration-20261218.md.
+
+
+## Run 301 — external consumers and production route compatibility (2026-12-18T18:42:47.187+07:00)
+
+- Active Worker v89 source is proven to match commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` (9/9 source-map module hashes). Current main `3999a6df6d46c9ea416d26fcd1eb48c75354ba73` is 30 commits ahead, 0 behind.
+- The first-party browser client is the current `src/ui.js` `api(path)` wrapper: same-origin relative paths, `credentials: include`, JSON, optional `Idempotency-Key`. Current main's Member refresh calls `/api/notifications`, `/api/auth/me`, and Koin policy/account/rounds/ledger endpoints; POST round creation uses an idempotency key.
+- The deployed v89 UI source has no Member Koin API calls. Current main adds six Koin API path literals. Production telemetry observed no `/api/koin/*` requests in the 24-hour window.
+- Current main routes `/api/admin/koin/*` through `requireKoinAdminUser` (Admin session then Owner session); v89 uses the generic `biner_admin_session` selection for `/api/admin/*`. Owner-session access to Admin Koin APIs is therefore not compatible on v89.
+- v89 and main both contain Member Koin endpoints in `src/koin-engine.js`; the engine supports GET policy/account/rounds/detail/ledger and POST rounds. Admin supports GET overview/policies/account/audit/batches and POST global/per-user policy, pause, and provisioning. There is no POST batch-policy endpoint; BATCH_QUOTA remains unsupported.
+- The v89 symbol allowlist is legacy `XAUUSD.vxc/BTCUSD.vxc/CADJPY.vxc/EURUSD.vxc/EURCAD.vxc/XAGUSD.vxc`; current main changes it to `BTC/USDT/ETH/USDT/XAU/USD/EUR/USD`. Market-data helper integration remains incomplete and GET `/api/market` still returns a generic snapshot.
+- Cloudflare diagram shows no incoming Service Binding. Last-24h Worker logs contain no `Origin` or `cf-worker` header values. Seven-day OTel spans to `biner.my.id` show no other Worker script name. Targeted literal-domain scans in seven other owner repositories found no `biner.my.id` reference in sampled integration entrypoints.
+- External consumers remain **BELUM DIKETAHUI** for uninstrumented/headerless clients; no external consumer contract was found. See `docs/gate0/evidence/run301-api-external-consumer-compatibility-20261218.md` for telemetry counts, provider calls, source hashes, and route evidence.
+- API route compatibility is **NO-GO** until the production Worker is aligned with the accepted current-main contract and external consumer ownership/compatibility is evidenced. No production API, Worker, D1, or user data was changed.
