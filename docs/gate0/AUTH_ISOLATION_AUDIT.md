@@ -3182,3 +3182,13 @@ PR #108 latest head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, CI #1646 SUCCESS
 - Production has zero Koin accounts/rounds/ledger and zero Owner rows, so runtime A/B testing against provisioned production QA accounts was not performed. Synthetic source-level tests are not production account evidence.
 
 **Gate 0 API/auth status: PARTIAL.** Session-derived ownership is source-verified and synthetic tests cover the main Koin paths, but profile A/B coverage, external consumers, Koin-specific rate limits, GET-triggered settlement acceptance and real QA account evidence remain open.
+
+
+## Run 295 — profile A/B ownership regression verified (2026-12-18T14:27:08+07:00)
+
+- The Run 294 statement that no dedicated profile A/B ownership test was found is superseded: current main `tests/user-runtime.test.mjs` blob `78eb5ac20d16f1c6f2f8b9133450ef00ef9e0032` contains two synthetic Member A/B tests for `PATCH /api/profile`. Each request includes the other account's `user_id`; the test asserts the SQL UPDATE and audit actor use the session user ID, not the foreign ID.
+- Current main `src/index.js` blob `703d651298f3c33f82819ee94c4afff0263de876`: `currentUser()` lines 94–102 resolves identity from the hashed HttpOnly session; profile UPDATE lines 765–767 binds `user.id` from that server-resolved session.
+- Main Actions #1751 / run `50242431769`, job `154957970978`: profile A test passed as test 381; profile B passed as test 382; total 382/382, 0 failed, 0 skipped. `npm run check && npm test` succeeded. This is synthetic source-level QA, not live production A/B session evidence.
+- Live production recheck: active Worker v89; D1 has active Owner 0 and `owner_guard` 0. Worker secret binding names are limited to `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; Owner credential/bootstrap bindings are absent from that list. Owner identity, custody, reset authority and effective runtime configuration remain BELUM DIKETAHUI.
+- **Auth/account isolation status: PARTIAL / NO-GO.** Profile A/B source regression is closed; live QA accounts, Owner runtime/bootstrap readiness, external consumers and remaining account-resource tests remain open.
+- Evidence: [Run 295](evidence/run295-profile-ab-d1-worker-live-20261218-1427wib.md).
