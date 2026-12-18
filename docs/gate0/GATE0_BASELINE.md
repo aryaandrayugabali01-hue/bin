@@ -2306,3 +2306,10 @@ Library file `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` reopened and ma
 - Existing BINER-named staging D1s `biner-gate0-final-staging-20261215` and `biner-gate0-staging-20261215` are empty and unbound; not used.
 - Mode: production observations are read-only SELECT/API metadata only; local D1 migrations were run by CI in isolated test environment. No production DDL/DML, migration, restore, provisioning, or deployment.
 - Current status: Gate 0 NO-GO. See `GATE0_DECISION.md` and Run 299 evidence files.
+
+
+## Run 299 follow-up — active Worker provenance (2026-12-18T17:30:25+07:00)
+
+- Cloudflare Worker v89 version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` metadata: created `2026-12-15T04:30:15.055542Z`, source `wrangler`, annotation `workers/triggered_by=version_upload`. Active deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1` created `2026-12-15T04:30:16.168586Z`, 100% traffic. Version metadata has no Git commit SHA/build run ID/source hash; exact deployed source commit remains BELUM DIKETAHUI.
+- GitHub run `49463356231` at 04:28:52Z had only validate, no deploy job. Current deploy workflow was changed later in PR #101 at 05:51:19Z. Worker v89 was uploaded through Wrangler outside the observed GitHub deploy workflow.
+- Evidence: `evidence/run299-worker-v89-provenance-20261218.md`.
