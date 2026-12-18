@@ -3092,3 +3092,12 @@ Live GET /api/health returned HTTP 200 and reports mode KOIN_PREVIEW, koinEngine
 - GET `/api/market` at `src/index.js:653-659` is public read-only market reference. It calls `getLiveMarketSnapshot()`; failures return an empty unavailable snapshot. It does not feed Koin outcome calculation.
 - The ticker path uses Kraken/Binance/CoinGecko for PAXG/BTC/ETH/BNB/SOL/XRP; no direct XAU/USD or EUR/USD. The chart helper is exported but not routed from `src/index.js`; 30m is not in its interval allowlist. See `MARKET_REFERENCE_AUDIT.md` Run 311.
 - GET `/api/config` in current main at `src/index.js:642-651` still exposes minimum 100, maximum 50,000, and total multiplier 1.85–1.95. The non-production candidate branch has a config correction, but no production change was made. These values are source/API mismatches against the active ZIP.
+
+
+## Run 312 — active production Koin write surface
+
+- Deployed Worker v89 exposes Member GET policy/account/rounds/ledger, POST rounds, and Admin GET overview/policies/audit/batches plus POST Global policy, Per User policy, pause, and `/api/admin/koin/accounts/{userId}/provision`.
+- The Admin Global Winrate form is enabled in the deployed bundle; the provisioning form handler is present. No POST was sent.
+- Member account/round/ledger GET handlers and Admin overview call `settleDueRounds`; these GET handlers can mutate due-round settlement state.
+- D1 currently has no Koin account, ledger, round, policy version, or provisioning operation rows, but Global policy is not paused and the Admin write surface can create the state needed to enable rounds.
+- Evidence and exact route inventory: `evidence/run312-live-worker-v89-koin-admin-write-surface-20261219-0156wib.md`. Gate 0 remains NO-GO.
