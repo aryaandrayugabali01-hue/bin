@@ -3584,6 +3584,21 @@ body.user-portal-active .biner-arena-v11-market-ask strong{font-size:24px}
 body.user-portal-active .biner-arena-v11-chart{position:relative;display:grid;place-items:center;min-height:228px;overflow:hidden;border:1px solid #12637b;border-radius:12px;background:#031b29}
 body.user-portal-active .biner-arena-v11-chart-grid{position:absolute;inset:7px;background-image:linear-gradient(to right,rgba(37,107,132,.24) 1px,transparent 1px),linear-gradient(to bottom,rgba(37,107,132,.24) 1px,transparent 1px);background-size:14.285% 25%}
 body.user-portal-active .biner-arena-v11-chart p{position:relative;max-width:78%;padding:8px 10px;border:1px solid rgba(0,195,214,.18);border-radius:8px;background:rgba(3,27,41,.8);color:#80a1ae;font-size:9px;text-align:center}
+body.user-portal-active .biner-arena-v11-chart{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;padding:10px}
+body.user-portal-active .biner-arena-v11-market-tools{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+body.user-portal-active .biner-arena-v11-market-intervals{display:flex;gap:4px;flex-wrap:wrap}
+body.user-portal-active .biner-arena-v11-market-intervals button,body.user-portal-active .biner-arena-v11-market-tools>button{min-height:28px;padding:4px 8px;border:1px solid #12637b;border-radius:7px;background:#082f40;color:#a9c5d0;font-size:9px;font-weight:800}
+body.user-portal-active .biner-arena-v11-market-intervals button.is-active{border-color:#00bfd0;background:#00bfd0;color:#00232a}
+body.user-portal-active .biner-arena-v11-market-tools>button:disabled{opacity:.55}
+body.user-portal-active .biner-arena-v11-market-price{position:relative;z-index:1;display:flex;align-items:baseline;gap:9px}
+body.user-portal-active .biner-arena-v11-market-price strong{color:#edf6fa;font-size:20px;font-weight:850}
+body.user-portal-active .biner-arena-v11-market-price span{font-size:10px;font-weight:800}
+body.user-portal-active .biner-arena-v11-market-price .is-positive{color:#29d39a}
+body.user-portal-active .biner-arena-v11-market-price .is-negative{color:#ff6876}
+body.user-portal-active .biner-arena-v11-market-svg{position:relative;z-index:1;width:100%;height:auto;min-height:120px;color:#25d3d0;overflow:visible}
+body.user-portal-active .biner-arena-v11-chart .biner-arena-v11-chart-empty{position:relative;z-index:1;max-width:100%;margin:12px auto}
+body.user-portal-active .biner-arena-v11-chart .biner-arena-v11-chart-foot{max-width:100%;margin:0;padding:0;border:0;background:transparent;color:#7398a8;font-size:8px;text-align:left}
+
 body.user-portal-active .biner-arena-v11-duration{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 body.user-portal-active .biner-arena-v11-duration button{min-width:0;min-height:34px;padding:3px 2px;border:1px solid #09647b;border-radius:999px;background:#073044;color:#d5e9ef;font-size:10px;font-weight:850}
 body.user-portal-active .biner-arena-v11-duration button.is-active{border-color:#00c7d8;background:#00bfd0;color:#00232a}
