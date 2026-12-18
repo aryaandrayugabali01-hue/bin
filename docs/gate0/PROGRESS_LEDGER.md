@@ -5570,3 +5570,14 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - **Production:** no public/auth/Worker/D1/balance/ledger/round/settlement/user/session/secret changes; no deployment, migration, provisioning, export, restore, or rollback.
 - **Next:** `G0-RUN293-VERIFY-OWNER-BOOTSTRAP-CUSTODY-AND-RECONCILE-RESTORE/ROLLBACK-REHEARSAL-PATH; KEEP ALL TESTS LOCAL`.
 
+### Run 293 — 2026-12-18T12:31:22+07:00
+
+- **Task:** `G0-RUN293-VERIFY-OWNER-BOOTSTRAP-CUSTODY-AND-RECONCILE-RESTORE/ROLLBACK-REHEARSAL-PATH; KEEP ALL TESTS LOCAL`.
+- **Changed:** [Run 293 evidence](evidence/run293-owner-auth-mode-preflight-d1-rollback-refresh-20261218-1228wib.md); merged PR #114, main commit `f4dd425da17290e15822a8aac1d9f18f1018cbde` (mode-aware Owner preflight + tests).
+- **Validation:** PR exact-head Actions #1725 passed 378/378, 0 failed/skipped; local full D1 migrations, source pack, `npm run check` passed. Production deploy skipped. Main post-merge Actions #1736 was in progress at capture.
+- **Production facts:** Owner secrets absent; Owner/owner_guard 0/0; Worker v89 100%; D1 migration 0028, 24 tables; Koin operational tables 0; legacy wallets 18. Current and ~7-day D1 bookmarks available; ~30-day lookup HTTP 500/code 7500.
+- **Rollback:** v88 uploaded before migration 0028; v88 source SHA and compatibility with current D1 remain BELUM DIKETAHUI. No rollback/restore run.
+- **Blockers:** Owner custody/configuration; BATCH_QUOTA/payout contract; restore retention/rehearsal; v88 lineage/compatibility; public SSIM; Member route/API/market acceptance.
+- **Production:** SELECT-only, `rows_written=0`, `changed_db=false`; no Worker/D1/public/auth/user/session/secret changes.
+- **Next:** `G0-RUN294-ISOLATED-LOCAL-RESTORE-AND-ROLLBACK-COMPATIBILITY-REPRO; INSPECT-V88-SOURCE-LINEAGE; CONTINUE-PUBLIC-VISUAL-SSIM`.
+
