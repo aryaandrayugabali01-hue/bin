@@ -1416,3 +1416,13 @@ Current-main migration `0029_seed_global_winrate_50.sql` inserts a fixed Global 
 - `migrations/0030_koin_canonical_market_reference_symbols.sql`: lines 9–10 add canonical symbols while retaining legacy `.vxc`; line 104 recreates the PROBABILITY-only round trigger and line 171 keeps the 85–95% payout constraint. Applying 0030 alone does not implement the active ZIP's BATCH_QUOTA and 89–95% requirements.
 - Draft PR #104's in-memory SQLite regression harness, rebased onto current main, reproduces BATCH_QUOTA policy/round rejection and confirms that 0.88 is accepted by the current 85–95% constraint. Exact-head Actions #1733 passed full local migration history and 375/375 tests; deploy skipped.
 - No production policy, round, outcome, or ledger rows were created. Gate 0 remains NO-GO. Evidence: [Run 292](evidence/run292-local-d1-contract-and-v88-restore-refresh-20261218-1131wib.md).
+
+
+## Run 294 — active ZIP versus live outcome/policy implementation — 2026-12-18T13:37:46+07:00
+
+- Active ZIP requires `PROBABILITY` and `BATCH_QUOTA`, with isolated Global and per-user batches, server-side shuffled order, and residual/partial/rounding audit.
+- Production migration 0028 triggers and current main `src/koin-engine.js` reject BATCH_QUOTA; request fields `distributionMode`, `mode`, and `batchSize` are rejected. Only Global PROBABILITY is persisted.
+- Active ZIP payout factor is 0.89–0.95 (89–95%). Current main and production trigger permit 85–95%, with total multiplier 1.85x–1.95x. This is a critical contract mismatch.
+- Current main source enforces 100–100,000 Koin stake bounds; active ZIP data contract says nominal min/max remain BELUM DIKETAHUI. These bounds are not evidenced as an approved final decision.
+- Current main migration 0029 creates an initial 50% Global policy when an active Admin exists. The active ZIP does not specify a numeric seed; current restore verifier rejects this exact row. Draft PR #113 contains a no-seed correction but remains unmerged.
+- The v88/v89 settlement write-shape difference is now reproduced in local QA PR #115 (379/379 CI). No production outcome, ledger, policy, round or balance was changed. See [Run 294](evidence/run294-live-owner-d1-rollback-public-20261218-1337wib.md).
