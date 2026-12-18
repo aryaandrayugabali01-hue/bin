@@ -2420,3 +2420,13 @@ Library file `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` reopened and ma
 - Current audit branch compare remains 1,198 ahead / 15 behind main; PR #60 draft/open. Candidate PR #126 is based on current main, 40 ahead / 0 behind, draft/open.
 - Production mode: read-only SELECT and Cloudflare metadata only; no DDL/DML, migration, secret values, provisioning, or deployment.
 - Evidence: `docs/gate0/evidence/run311-owner-zip-authority-20261219.md`.
+
+
+## Run 312 — live identity refresh
+
+- Verified active package SHA-256: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP CRC passed.
+- Current production `main`: `a50563416a4ae7a969aeba8c26a7555a7058b4a5`.
+- Worker `biner`: version 89, version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic.
+- Active D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 28 applied migrations through 0028.
+- Raw deployed `index.js` module SHA-256 `da2456a6586d948b2b6270a2b3e8189fbd49097a80e71108f71a1e1b2b99f5f7`; source-map SHA-256 `148e7bd4b18a18c8d1ec089705861855f78f77b9c4a24b68bef3520c641d2742`.
+- See `evidence/run312-live-worker-v89-koin-admin-write-surface-20261219-0156wib.md`.
