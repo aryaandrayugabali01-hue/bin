@@ -12,16 +12,16 @@ async function buildRollbackFixture() {
     .sort();
 
   assert.ok(names.includes('0028_winrate_multiplier_contract.sql'));
-  assert.ok(names.includes('0029_seed_global_winrate_50.sql'));
+  assert.ok(names.includes('0029_global_winrate_requires_explicit_admin_configuration.sql'));
   assert.ok(names.includes('0030_koin_canonical_market_reference_symbols.sql'));
 
   const adminId = 'qa-admin-v88-rollback';
   const memberId = 'qa-member-v88-rollback';
 
   for (const name of names) {
-    // The current 0029 migration seeds a local Global row only when an Admin exists.
+    // Insert synthetic QA users before migration 0029; the active migration is a no-op and the policy below is created only as a local QA fixture.
     // These synthetic users live only in this in-memory test database.
-    if (name === '0029_seed_global_winrate_50.sql') {
+    if (name === '0029_global_winrate_requires_explicit_admin_configuration.sql') {
       const insertUser = db.prepare(
         'INSERT INTO users(id,email,display_name,password_hash,role,status,is_verified) VALUES(?,?,?,?,?,?,?)'
       );
