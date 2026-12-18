@@ -4260,3 +4260,8 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - Actions #1868 / run 50308180117: SUCCESS. Source pack PASS; dependency install PASS; full D1 migration history on isolated local D1 PASS; npm run check PASS; npm test 404/404 PASS, 0 failed, 0 skipped.
 - Production Worker deployment job SKIPPED.
 - CI success is technical only. Migrations 0031 (50% Global seed) and 0032 (50,000 stake cap) remain unsupported by the active ZIP and are not applied to production D1.
+
+
+### Follow-up — PR #124 exact-head refresh (2026-12-18T14:40:47Z)
+
+PR #124 remains OPEN/unmerged. Its branch advanced again to `c8590504beacd19513e154636f495f72f6118543`; exact-head Actions run `50317770095` is IN_PROGRESS. The PR body now states that CI must be checked against the current head after each branch update. No production change or deployment occurred.
