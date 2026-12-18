@@ -4309,3 +4309,13 @@ The candidate branch retains the five allowed intervals exactly, restores `koinL
 - GitHub Actions run `50364024468` SUCCESS. Source packing, dependency install, full migration history on isolated local D1, `npm run check`, and `npm test` all passed. Test summary: 412/412 pass, 0 fail, 0 skipped.
 - `Deploy existing BINER Worker` job SKIPPED. No production Worker deployment or D1 migration occurred. No independent security review exists; PR remains draft.
 - This validates only the candidate commit, not Gate 0 or production acceptance.
+
+
+## Run 312 — exact-head CI and deployment control refresh
+
+- Current main CI #1925: validation SUCCESS; `Deploy existing BINER Worker` SKIPPED.
+- Candidate PR #126 exact head `7e7751f7ac9e41be4660331aab0a42514903ec99`: CI #1984 SUCCESS, 412/412 tests, source packing and isolated local D1 migration history passed; deployment job SKIPPED.
+- PR #126 remains draft/open and has no independent security review. Its migration 0031/0032/0033 and payout/batch implementation still conflict with the active ZIP, so CI success is not acceptance.
+- Current main deployment workflow is manual `workflow_dispatch` with explicit release, D1 migration, Worker deployment, Gate 0, backup/restore, and rollback gates. No production deployment occurred.
+- D1 restore rehearsal and Worker rollback rehearsal remain BELUM DIKETAHUI.
+- Evidence: `evidence/run312-live-worker-v89-koin-admin-write-surface-20261219-0156wib.md`.
