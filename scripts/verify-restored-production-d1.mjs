@@ -32,8 +32,8 @@ try {
   const activeAdminCount = Number(db.prepare("SELECT COUNT(*) AS count FROM users WHERE role='admin' AND status='ACTIVE'").get().count);
   const globalPolicies = db.prepare("SELECT id,target_winrate_bp,is_enabled FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL ORDER BY version DESC").all();
   const seedPolicy = globalPolicies.find(row => row.id === 'global-winrate-default-50-20261218');
-  if (activeAdminCount > 0 && globalPolicies.length === 0) {
-    assert.ok(seedPolicy, 'an active Admin with no prior Global policy must receive the approved 50% seed');
+  if (activeAdminCount > 0) {
+    assert.ok(globalPolicies.length > 0, 'an active Admin with no prior Global policy must receive the approved 50% seed');
   }
   if (seedPolicy) assert.equal(Number(seedPolicy.target_winrate_bp),5000,
     'the first Global Winrate seed must be 50.00%');
@@ -62,7 +62,7 @@ try {
   console.log('RESTORED_LOCAL_FOREIGN_KEYS: PASS');
   console.log('CANONICAL_KOIN_SYMBOL_SCHEMA: PASS');
   console.log('KOIN_MAX_STAKE_50000: PASS');
-  console.log('GLOBAL_WINRATE_SEED_50: ' + (seedPolicy ? 'PASS' : (activeAdminCount > 0 && globalPolicies.length===0 ? 'FAIL' : 'NOT_REQUIRED')));
+  console.log('GLOBAL_WINRATE_SEED_50: ' + (seedPolicy ? 'PASS' : (globalPolicies.length > 0 ? 'EXISTING_POLICY_PRESERVED' : 'NO_ACTIVE_ADMIN_ACTOR')));
   console.log('GLOBAL_POLICY_STATE: ' + globalPolicyState);
   console.log('GLOBAL_POLICY_ROWS: ' + globalPolicies.length);
   console.log('ACTIVE_GLOBAL_POLICY_ROWS: ' + Number(activeGlobal.count));
