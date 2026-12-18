@@ -2286,3 +2286,11 @@ Library file `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` reopened and ma
 - Main push validation run `50268281992` was queued at the latest poll; its deploy job is not eligible for a push event. No production deploy was triggered by the merge.
 - Correction to the migration inventory: current main contains both `0029_global_winrate_requires_explicit_admin_configuration.sql` and `0030_koin_canonical_market_reference_symbols.sql`; production D1 is still applied only through 0028.
 - Production Worker remains v89 / 100% traffic; D1 remains read-only and unchanged.
+
+
+
+## Run 298 post-merge production identity recheck (2026-12-18T16:41:05+07:00)
+
+- Cloudflare deployed Worker re-read after PR #116 merge: version 89 `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic. No new deployment.
+- Existing `biner-db` production D1 re-read: 28 applied migrations through 0028; Koin accounts/ledger/rounds 0; Owner/owner_guard 0. Query metadata `rows_written=0`, `changed_db=false`.
+- Main push validation run `50268281992` remains IN_PROGRESS at this check. No production operation was issued.
