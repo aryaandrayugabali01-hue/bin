@@ -2348,3 +2348,10 @@ Owner desktop capture correction: the first 1440×900 attempt was blank because 
 - The retained v65 historical Privacy/Terms image payloads render with large blank/grey regions and are not valid same-device historical comparison references. No pixel-diff/SSIM is claimed from these invalid artifacts.
 - `G0-PUBLIC-LEGAL-VISUAL-COMPARE-050` remains open until a valid approved historical desktop screenshot pair with matching route, viewport, DPR, browser and capture mode is available. Public pages/source were not changed.
 - Evidence: `evidence/run299-live-owner-d1-main-ci-and-preflight-regression-20261218-1730wib.md`.
+
+
+## Run 299 final — legal desktop capture blocker (2026-12-18T17:30:25+07:00)
+
+- Historical Privacy baseline is full-page 1440px/Chrome152; historical Terms baseline is viewport-only 1440×1000/Chrome152. Current Run289 manifest declares 1440×900/DPR1/fullPage, but stored current image objects are 17,905 bytes against manifest-declared 415,135/450,841 bytes and are incomplete. The newer Terms screenshot is full-page 1440×2788, so it does not match the historical viewport-only capture mode.
+- Attempted a fresh Browser Rendering capture with matching settings; Cloudflare returned HTTP 429 (Ray ID `a6bd8b493c18cef1-SJC`) and requested a 48,029-second wait. No retry was made.
+- `G0-PUBLIC-LEGAL-VISUAL-COMPARE-050` remains PARTIAL/BLOCKED. Public pages/source were not modified. Evidence: `evidence/run299-public-legal-screenshot-rate-limit-20261218.md`.
