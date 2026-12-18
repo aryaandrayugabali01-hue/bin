@@ -3125,3 +3125,10 @@ PR #108 latest head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, CI #1646 SUCCESS
 - Production D1 role counts: ACTIVE Admin 1, ACTIVE users 3; Owner 0; `owner_guard` 0. No Owner account or guard was provisioned.
 - PR #102 current head `7390f5c539a491c852227a475b2b623372671511`, Actions #1484 SUCCESS/deploy SKIPPED; PR open/unmerged, review API returned zero reviews. Its custody document leaves Owner identity, approver, primary/recovery custodians, reset authority and username-to-identity relationship BELUM DIKETAHUI.
 - No secret values were requested or returned. No production secret, session, user or D1 row was changed. See [Run 289 evidence](evidence/run289-live-worker-v89-source-owner-secrets-d1-timetravel-20261218-0834wib.md).
+
+
+## Run 289 — Owner bootstrap and server-session ownership proof — 2026-12-18
+- Current main dispatcher selects the role-specific cookie and resolves the user through `currentUser/requireUser`; Koin Member handlers use the resulting server-side `user.id`. Round detail uses `WHERE id=? AND user_id=?`; ledger/account/history/notifications are similarly user-scoped. Admin and Owner prefixes enforce role checks after session resolution.
+- Owner direct login requires both `OWNER_USERNAME` and `OWNER_PASSWORD`. If both are absent, first-time bootstrap requires an authenticated Member session and `BINER_BOOTSTRAP_KEY` passing a 256-bit-hex format check, plus constant-time key comparison, dual IP/user rate limiting, and singleton `owner_guard` checks. If direct Owner credentials are present, bootstrap is deliberately disabled and direct Owner login is required.
+- Main secret-preflight requires all three Owner names, while runtime supports two mutually exclusive modes (direct Owner credentials OR bootstrap-key mode). The exact operational mode/custodian contract is not documented; record this as BELUM DIKETAHUI until reconciled. Live v89 inventory still lacks all three names; production Owner and owner_guard counts are zero.
+- No credentials, bootstrap key, session or user were created or changed. No A/B production data was read. A/B ownership regression tests remain required in isolated QA.

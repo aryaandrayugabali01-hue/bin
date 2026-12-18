@@ -3898,3 +3898,11 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - Cloudflare Browser Rendering GET smoke: 19 routes; 16 HTTP 200, 2 HTTP 404, 1 HTTP 410. `/api/health` and `/api/config` report `KOIN_PREVIEW` and `realExecution=false`; market snapshot stale flag false. No credentials or state-changing requests were used.
 - Five fresh 1440×900 full-page desktop screenshots are stored under `docs/gate0/evidence/public/run289-live/`; manifest includes SHA-256 and byte size. Pixel-diff/SSIM and isolated login DOM recheck remain pending.
 - No production deployment or D1 mutation occurred.
+
+
+## Run 289 — CI and live route evidence — 2026-12-18
+- Audit commit `22431180d5b83b69954612cc566dcd5c4658d1ad` Actions #1719 completed SUCCESS; validation, source pack, local D1 migration history and regression tests passed; production Worker deploy job SKIPPED.
+- Screenshot/route-smoke commit `0a734d1b2c324be773d218fe6315b5478ae09771` Actions #1720 was IN_PROGRESS at the last checkpoint. No production deployment was started.
+- Browser Rendering GET smoke covered 19 routes; auth forms were separately rechecked with visible password selectors; 5 fresh desktop screenshots and SHA-256 manifest were uploaded to the audit branch.
+- Production D1 trigger inspection confirms atomic reserve/settlement and immutable/idempotent ledger behavior for current PROBABILITY path. Production schema remains incompatible with BATCH_QUOTA and 89–95% payout.
+- No production Worker, D1, balances, ledger, rounds, settlement, users or secrets were changed.

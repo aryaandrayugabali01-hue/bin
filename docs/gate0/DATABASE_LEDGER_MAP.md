@@ -2056,3 +2056,11 @@ A local in-memory SQLite fixture using the migration 0028 settlement trigger rej
 - Settlement triggers require `win_profit_percent` 85–95 and total multiplier 18500–19500 (1.85x–1.95x), inconsistent with the active ZIP's 89–95% profit factor. Current main `src/koin-engine.js` has canonical symbol strings but no BATCH_QUOTA and no 89–95% bound.
 - Policy control singleton reads `is_paused=0`; no effective policy rows exist. Production schema/data were not changed.
 - SQL was SELECT-only; `rows_written=0`; `changed_db=false`. Detailed DDL/trigger evidence: [Run 289](evidence/run289-live-worker-v89-source-owner-secrets-d1-timetravel-20261218-0834wib.md).
+
+
+## Run 289 — reservation, settlement and idempotency trigger proof — 2026-12-18
+- Balance source is materialized `koin_accounts.available_cents` and `reserved_cents`; `accountSummary()` reads these fields. `koin_ledger` is an immutable event/audit trail, not the balance aggregate source.
+- `koin_round_reserve_stake` AFTER INSERT atomically moves stake from available to reserved and inserts one `ROUND_RESERVED` ledger event. `koin_round_validate_reservation` verifies initial RUNNING state and sufficient available balance. These triggers execute as part of the same D1 INSERT statement.
+- `koin_round_apply_settlement` AFTER UPDATE from RUNNING to SETTLED releases reserved stake and credits `total_payout_cents` only for MENANG; it writes one `ROUND_SETTLED_WIN/LOSS` ledger event. `koin_round_validate_settlement` enforces due time, planned outcome equality, immutable round/policy snapshot and reserved balance.
+- Ledger and round tables both enforce `UNIQUE(user_id,idempotency_key)`; ledger has no-update/no-delete triggers. Settlement code uses conditional `WHERE status='RUNNING' AND ends_at<=?`, so concurrent/retried settlement cannot apply twice. GET account/round/log endpoints call `settleDueRounds` and then read the persisted server record; a retry after restart sees SETTLED or leaves an undued RUNNING round intact.
+- This confirms atomic reserve/settlement and dedup for the current PROBABILITY path. Remaining incompatibilities: BATCH_QUOTA is rejected by triggers, symbols are legacy `.vxc`, payout remains 85–95% / 1.85x–1.95x. Production counts remain zero Koin accounts/ledger/rounds and 18 legacy wallet rows. SELECT-only; `rows_written=0`; `changed_db=false`.
