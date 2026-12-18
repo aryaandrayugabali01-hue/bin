@@ -7357,3 +7357,11 @@ Evidence: [Run 296](evidence/run296-owner-preflight-state-d1-live-20261218-1528w
 **Final decision remains NO-GO.** Root mobile visual parity is now evidenced. Functional rounds, Koin provisioning/ledger mutation, migrations, and production release remain blocked by Owner readiness, BATCH_QUOTA/payout contract, pending migration/restore acceptance, market mapping/freshness, and remaining public/Member acceptance.
 
 Evidence: `evidence/public-visual-compare-run298-20261218.md`; draft PR #116 exact-head CI run `50267728964`.
+
+
+## Run 298 final decision checkpoint — Owner preflight guard merged
+
+- Owner preflight code/test is now merged to main as `8fe10af01a2cf474e9282e6656b91998ffee7e64` after exact-head CI PASS (387/387, 0 failed, 0 skipped). Full local migration chain through 0030 also passed.
+- This closes the release-preflight code/test item, not Owner provisioning or custody. Live Worker still lacks `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY`; production D1 still has Owner=0 and `owner_guard=0`.
+- Production D1 remains at 0028; main migrations 0029 and 0030 are pending. Main push validation run `50268281992` is queued; no production deploy occurred.
+- **Final decision remains NO-GO.** Owner runtime readiness, 0029/0030 production migration acceptance, BATCH_QUOTA/payout conformance, market freshness/mapping, restore rehearsal, and remaining public/Member acceptance remain open.
