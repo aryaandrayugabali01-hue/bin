@@ -1618,3 +1618,10 @@ The ZIP also requires both `PROBABILITY` and `BATCH_QUOTA`, with isolated Global
 - Stake bounds differ between current source (100–50,000 Koin) and production D1 trigger (100–100,000 Koin); the ZIP leaves numeric bounds BELUM DIKETAHUI. Initial Global Winrate is also not specified in the ZIP.
 - No policy or outcome writes were sent. All D1 reads report `rowsWritten=0`.
 
+
+
+## Run 317 — live D1 policy/payout trigger mismatch (2026-12-19T06:22:09+07:00)
+
+Read-only inspection of production D1 confirms 19 Koin triggers. `koin_policy_config_only_winrate` requires Global mode PROBABILITY and rejects batch fields. `koin_round_probability_only` rejects non-PROBABILITY rounds and batch identifiers; its payout snapshot requires total multiplier 18500–19500 bp. `koin_round_validate_settlement` requires `win_profit_percent` 85–95 and total multiplier 18500–19500 bp. The active ZIP requires PROBABILITY and BATCH_QUOTA and a separate post-MENANG payout factor 0.89–0.95; the live trigger contract therefore remains incompatible and can permit a lower 0.85–0.88 profit factor that the active ZIP does not allow.
+
+The live Koin stake trigger enforces 100–100,000 Koin; the active ZIP does not set numeric minimum/maximum, so those limits remain BELUM DIKETAHUI as product authority. Global Pause is 0. The live one-minute Cron Trigger is the separate due-round settlement path; five GET-triggered settlement calls were removed only in the non-production PR #126 candidate. No production writes or policy/outcome mutations were performed. Evidence: `evidence/run317-worker-source-provenance-get-readonly-20261219-0622wib.md`.
