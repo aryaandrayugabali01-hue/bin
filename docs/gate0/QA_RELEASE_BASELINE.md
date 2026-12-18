@@ -4022,3 +4022,12 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - The candidate's D1 query is a single SELECT and explicitly requires changed_db=false and rows_written=0; production evidence for this run reports zero writes and no DB change.
 - No production D1 migration, Worker deployment, secret mutation, account provisioning, export, restore or rollback occurred. Release remains NO-GO.
 - Evidence: [Run 296](evidence/run296-owner-preflight-state-d1-live-20261218-1528wib.md).
+
+
+## Run 297 — fresh production Time Travel bookmark (2026-12-18T15:43+07:00)
+
+- Read-only Cloudflare D1 endpoint `GET /accounts/{account_id}/d1/database/{database_id}/time_travel/bookmark` returned current bookmark `0000038b-00000000-00005145-68fcff3610a365dba7d85306005f6125` for existing `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Cloudflare D1 documentation last updated 2026-12-08 states Time Travel retention is 7 days on Workers Free and 30 days on Workers Paid; restore overwrites the database in place and cancels in-flight queries. The account plan is BELUM DIKETAHUI, so the applicable retention window is not yet established.
+- Existing main workflow `.github/workflows/biner-gate0-production-restore.yml` remains a manual `workflow_dispatch` workflow that exports production read-only and restores into isolated local D1. It was not dispatched; connected GitHub tool access still has no workflow-dispatch action, and the workflow's Cloudflare Actions secret availability is BELUM DIKETAHUI.
+- No restore, export, rollback, production write, schema change or deployment was performed. The bookmark is evidence of a current recovery point only, not proof that the restore workflow has passed.
+
