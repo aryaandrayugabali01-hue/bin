@@ -368,15 +368,28 @@ export async function getLiveTradeMarketData(symbol, intervalKey = '1m') {
 
 const KOIN_MARKET_SYMBOLS = new Set(['BTC/USDT', 'ETH/USDT', 'XAU/USD', 'EUR/USD']);
 const KOIN_MARKET_INTERVALS = new Set(['1min', '5min', '15min', '30min', '1h']);
-const koinMarketCache = new Map();
-const KOIN_MARKET_CACHE_TTL_MS = 15000;
-const KOIN_MARKET_MAX_STALE_MS = 60000;
-const KOIN_MARKET_FRESHNESS_MS = { '1min': 3*60*1000, '5min': 15*60*1000, '15min': 35*60*1000, '30min': 65*60*1000, '1h': 150*60*1000 };
+const KOIN_MARKET_CACHE_TTL_MS = {
+  '1min': 60 * 1000,
+  '5min': 5 * 60 * 1000,
+  '15min': 15 * 60 * 1000,
+  '30min': 15 * 60 * 1000,
+  '1h': 30 * 60 * 1000
+};
+const KOIN_MARKET_MAX_STALE_MS = 6 * 60 * 60 * 1000;
+const KOIN_MARKET_LOCK_MS = 15000;
+const KOIN_MARKET_DEFAULT_DAILY_CREDIT_LIMIT = 700;
+const KOIN_MARKET_FRESHNESS_MS = {
+  '1min': 3 * 60 * 1000,
+  '5min': 15 * 60 * 1000,
+  '15min': 35 * 60 * 1000,
+  '30min': 65 * 60 * 1000,
+  '1h': 150 * 60 * 1000
+};
 
 function isKoinMarketSourceStale(candles, interval, now = Date.now()) {
   const latest = Number(candles && candles[candles.length - 1] && candles[candles.length - 1].t);
   const maxAge = Number(KOIN_MARKET_FRESHNESS_MS[interval] || 0);
-  return !Number.isFinite(latest) || !maxAge || latest > now + 5*60*1000 || now - latest > maxAge;
+  return !Number.isFinite(latest) || !maxAge || latest > now + 5 * 60 * 1000 || now - latest > maxAge;
 }
 
 function parseTwelveDataDatetime(value) {
@@ -407,6 +420,67 @@ function validateTwelveDataCandles(values) {
   return candles.slice(-60);
 }
 
+function normalizeMarketSymbol(value) {
+  return String(value || '').replace(/\s+/g, '').toUpperCase();
+}
+function normalizeMarketInterval(value) {
+  return String(value || '').replace(/\s+/g, '').toLowerCase();
+}
+function koinMarketError(message, code, retryAfterSeconds = null) {
+  const error = Object.assign(new Error(message), { status: 503, code });
+  if (Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0) error.retryAfterSeconds = Math.min(86400, Math.ceil(retryAfterSeconds));
+  return error;
+}
+function koinMarketDailyCreditLimit(env) {
+  const configured = Number(env && env.TWELVE_DATA_DAILY_CREDIT_LIMIT);
+  if (!Number.isSafeInteger(configured) || configured < 1) return KOIN_MARKET_DEFAULT_DAILY_CREDIT_LIMIT;
+  // Keep the default deployment below Twelve Data's documented Basic daily cap.
+  return Math.min(KOIN_MARKET_DEFAULT_DAILY_CREDIT_LIMIT, configured);
+}
+function koinMarketRetryUntilUtcMidnight(now) {
+  const date = new Date(now);
+  const nextDay = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + 1);
+  return Math.max(1, Math.ceil((nextDay - now) / 1000));
+}
+async function readKoinMarketCache(DB, symbol, interval) {
+  const row = await DB.prepare(
+    'SELECT payload_json,fetched_at,lock_until FROM koin_market_cache WHERE symbol=? AND interval=? LIMIT 1'
+  ).bind(symbol, interval).first();
+  if (!row || !row.payload_json) return { row, data: null, fetchedAtMs: 0 };
+  try {
+    const data = JSON.parse(row.payload_json);
+    const fetchedAtMs = Date.parse(row.fetched_at || data.fetchedAt || '');
+    if (!data || !Array.isArray(data.candles) || !Number.isFinite(fetchedAtMs)) {
+      return { row, data: null, fetchedAtMs: 0 };
+    }
+    return { row, data, fetchedAtMs };
+  } catch {
+    return { row, data: null, fetchedAtMs: 0 };
+  }
+}
+function presentKoinMarketCache(cached, interval, now, forceStale = false) {
+  if (!cached || !cached.data) return null;
+  return {
+    ...cached.data,
+    stale: forceStale || isKoinMarketSourceStale(cached.data.candles, interval, now)
+  };
+}
+async function releaseKoinMarketLock(DB, symbol, interval, lockToken) {
+  try {
+    await DB.prepare(
+      'UPDATE koin_market_cache SET lock_token=NULL,lock_until=NULL,updated_at=? WHERE symbol=? AND interval=? AND lock_token=?'
+    ).bind(new Date().toISOString(), symbol, interval, lockToken).run();
+  } catch {}
+}
+function parseTwelveDataRetryAfter(response) {
+  const raw = String(response.headers.get('Retry-After') || '').trim();
+  const retryDate = Date.parse(raw);
+  const parsed = /^\d+$/.test(raw)
+    ? Number(raw)
+    : Number.isFinite(retryDate) ? Math.ceil((retryDate - Date.now()) / 1000) : 30;
+  return Math.max(1, Math.min(3600, Number.isFinite(parsed) ? parsed : 30));
+}
+
 export async function getLiveKoinMarketData(env, rawSymbol, rawInterval = '30min') {
   const symbol = String(rawSymbol || '').trim().toUpperCase();
   const interval = String(rawInterval || '30min').trim();
@@ -420,21 +494,80 @@ export async function getLiveKoinMarketData(env, rawSymbol, rawInterval = '30min
       status: 400, code: 'INVALID_KOIN_MARKET_INTERVAL'
     });
   }
-  const apiKey = String(env && env.TWELVE_DATA_API_KEY || '').trim();
-  if (!apiKey) {
-    throw Object.assign(new Error('Market Reference belum dikonfigurasi oleh pengelola.'), {
-      status: 503, code: 'MARKET_DATA_PROVIDER_NOT_CONFIGURED'
-    });
+  const DB = env && env.DB;
+  if (!DB || typeof DB.prepare !== 'function') {
+    throw koinMarketError('Cache bersama Market Reference belum tersedia.', 'MARKET_CACHE_UNAVAILABLE', 30);
   }
 
-  const cacheKey = symbol + ':' + interval;
   const now = Date.now();
-  const cached = koinMarketCache.get(cacheKey);
-  if (cached && now - cached.fetchedAt < KOIN_MARKET_CACHE_TTL_MS) {
-    return { ...cached.data, stale: isKoinMarketSourceStale(cached.data.candles, interval, now) };
+  const nowIso = new Date(now).toISOString();
+  let cached;
+  try {
+    cached = await readKoinMarketCache(DB, symbol, interval);
+  } catch {
+    throw koinMarketError('Cache bersama Market Reference belum dapat dibaca.', 'MARKET_CACHE_UNAVAILABLE', 30);
+  }
+
+  const cacheAge = cached.data ? now - cached.fetchedAtMs : Number.POSITIVE_INFINITY;
+  const cacheTtl = Number(KOIN_MARKET_CACHE_TTL_MS[interval] || 0);
+  if (cached.data && cacheAge >= 0 && cacheAge < cacheTtl) {
+    return presentKoinMarketCache(cached, interval, now);
+  }
+
+  const apiKey = String(env.TWELVE_DATA_API_KEY || '').trim();
+  if (!apiKey) {
+    const stale = cached.data && cacheAge <= KOIN_MARKET_MAX_STALE_MS
+      ? presentKoinMarketCache(cached, interval, now, true)
+      : null;
+    if (stale) return stale;
+    throw koinMarketError('Market Reference belum dikonfigurasi oleh pengelola.', 'MARKET_DATA_PROVIDER_NOT_CONFIGURED', 300);
+  }
+
+  const lockToken = crypto.randomUUID();
+  const lockUntil = new Date(now + KOIN_MARKET_LOCK_MS).toISOString();
+  let lockAcquired = false;
+  try {
+    const lock = await DB.prepare(
+      "INSERT INTO koin_market_cache(symbol,interval,payload_json,fetched_at,source_updated_at,lock_token,lock_until,updated_at) " +
+      "VALUES(?,?,NULL,'1970-01-01T00:00:00.000Z',NULL,?,?,?) " +
+      'ON CONFLICT(symbol,interval) DO UPDATE SET lock_token=excluded.lock_token,lock_until=excluded.lock_until,updated_at=excluded.updated_at ' +
+      'WHERE koin_market_cache.lock_token IS NULL OR koin_market_cache.lock_until<=?'
+    ).bind(symbol, interval, lockToken, lockUntil, nowIso, nowIso).run();
+    lockAcquired = Number(lock.meta && lock.meta.changes || 0) > 0;
+  } catch {
+    throw koinMarketError('Kunci refresh Market Reference gagal dibuat.', 'MARKET_CACHE_LOCK_FAILED', 5);
+  }
+
+  if (!lockAcquired) {
+    const refreshed = await readKoinMarketCache(DB, symbol, interval).catch(() => cached);
+    const stale = refreshed.data
+      ? presentKoinMarketCache(refreshed, interval, Date.now(), true)
+      : null;
+    if (stale && Date.now() - refreshed.fetchedAtMs <= KOIN_MARKET_MAX_STALE_MS) return stale;
+    throw koinMarketError('Market Reference sedang diperbarui oleh permintaan lain.', 'MARKET_DATA_REFRESH_IN_PROGRESS', 3);
   }
 
   try {
+    const dailyLimit = koinMarketDailyCreditLimit(env);
+    const usage = await DB.prepare(
+      'INSERT INTO koin_market_usage_daily(day_utc,credits,updated_at) VALUES(?,?,?) ' +
+      'ON CONFLICT(day_utc) DO UPDATE SET credits=credits+1,updated_at=excluded.updated_at ' +
+      'WHERE koin_market_usage_daily.credits < ?'
+    ).bind(nowIso.slice(0, 10), 1, nowIso, dailyLimit).run();
+    if (!(Number(usage.meta && usage.meta.changes || 0) > 0)) {
+      await releaseKoinMarketLock(DB, symbol, interval, lockToken);
+      const latest = await readKoinMarketCache(DB, symbol, interval).catch(() => cached);
+      const stale = latest.data && Date.now() - latest.fetchedAtMs <= KOIN_MARKET_MAX_STALE_MS
+        ? presentKoinMarketCache(latest, interval, Date.now(), true)
+        : null;
+      if (stale) return stale;
+      throw koinMarketError(
+        'Kuota harian Market Reference telah mencapai batas aman. Data akan dicoba kembali setelah pergantian hari UTC.',
+        'MARKET_DATA_CREDIT_BUDGET_EXHAUSTED',
+        koinMarketRetryUntilUtcMidnight(Date.now())
+      );
+    }
+
     const url = new URL('https://api.twelvedata.com/time_series');
     url.searchParams.set('symbol', symbol);
     url.searchParams.set('interval', interval);
@@ -446,25 +579,31 @@ export async function getLiveKoinMarketData(env, rawSymbol, rawInterval = '30min
       signal: AbortSignal.timeout(7000)
     });
     if (response.status === 429) {
-      const rawRetryAfter = String(response.headers.get('Retry-After') || '').trim();
-      const retryDate = Date.parse(rawRetryAfter);
-      const parsedRetry = /^\d+$/.test(rawRetryAfter)
-        ? Number(rawRetryAfter)
-        : Number.isFinite(retryDate) ? Math.ceil((retryDate - Date.now()) / 1000) : 30;
-      const retryAfterSeconds = Math.max(1, Math.min(3600, Number.isFinite(parsedRetry) ? parsedRetry : 30));
-      throw Object.assign(new Error('Market Reference dibatasi oleh kuota penyedia data.'), {
-        status: 503, code: 'MARKET_DATA_RATE_LIMITED', retryAfterSeconds
-      });
+      throw koinMarketError(
+        'Market Reference dibatasi oleh kuota penyedia data.',
+        'MARKET_DATA_RATE_LIMITED',
+        parseTwelveDataRetryAfter(response)
+      );
     }
     if (!response.ok) throw new Error('Twelve Data HTTP ' + response.status);
     const payload = await response.json();
-    if (!payload || payload.status === 'error' || payload.code || payload.message && !Array.isArray(payload.values)) {
-      throw new Error('Twelve Data rejected the market request');
+    if (!payload || payload.status === 'error' || payload.code || !Array.isArray(payload.values)) {
+      throw new Error('Twelve Data returned an invalid time series response.');
     }
+
+    const returnedSymbol = normalizeMarketSymbol(payload.meta && payload.meta.symbol);
+    const returnedInterval = normalizeMarketInterval(payload.meta && payload.meta.interval);
+    if (returnedSymbol !== normalizeMarketSymbol(symbol) || returnedInterval !== normalizeMarketInterval(interval)) {
+      throw Object.assign(new Error('Twelve Data returned a different symbol or interval.'), {
+        status: 503, code: 'MARKET_DATA_SYMBOL_MISMATCH'
+      });
+    }
+
     const candles = validateTwelveDataCandles(payload.values);
     const first = candles[0];
     const last = candles[candles.length - 1];
     const change = first.close > 0 ? (last.close - first.close) / first.close * 100 : 0;
+    const fetchedAt = new Date(Date.now()).toISOString();
     const data = {
       ok: true,
       symbol,
@@ -475,20 +614,28 @@ export async function getLiveKoinMarketData(env, rawSymbol, rawInterval = '30min
       low: Math.min(...candles.map(row => row.low)),
       source: 'Twelve Data',
       updatedAt: new Date(last.t).toISOString(),
-      fetchedAt: new Date(now).toISOString(),
+      fetchedAt,
       stale: isKoinMarketSourceStale(candles, interval, Date.now()),
       candles
     };
-    koinMarketCache.set(cacheKey, { fetchedAt: Date.now(), data });
-    if (koinMarketCache.size > 48) koinMarketCache.delete(koinMarketCache.keys().next().value);
+
+    const save = await DB.prepare(
+      'UPDATE koin_market_cache SET payload_json=?,fetched_at=?,source_updated_at=?,lock_token=NULL,lock_until=NULL,updated_at=? ' +
+      'WHERE symbol=? AND interval=? AND lock_token=?'
+    ).bind(JSON.stringify(data), fetchedAt, data.updatedAt, fetchedAt, symbol, interval, lockToken).run();
+    if (!(Number(save.meta && save.meta.changes || 0) > 0)) {
+      throw koinMarketError('Cache Market Reference kehilangan kunci refresh.', 'MARKET_CACHE_LOCK_LOST', 3);
+    }
     return data;
   } catch (error) {
-    if (cached && now - cached.fetchedAt <= KOIN_MARKET_MAX_STALE_MS) {
-      return { ...cached.data, stale: true };
-    }
+    await releaseKoinMarketLock(DB, symbol, interval, lockToken);
+    const latest = await readKoinMarketCache(DB, symbol, interval).catch(() => cached);
+    const latestAge = latest.data ? Date.now() - latest.fetchedAtMs : Number.POSITIVE_INFINITY;
+    const stale = latest.data && latestAge <= KOIN_MARKET_MAX_STALE_MS
+      ? presentKoinMarketCache(latest, interval, Date.now(), true)
+      : null;
+    if (stale) return stale;
     if (error && (error.status === 400 || error.status === 503)) throw error;
-    throw Object.assign(new Error('Market Reference belum dapat diambil dari penyedia data.'), {
-      status: 503, code: 'MARKET_DATA_UNAVAILABLE'
-    });
+    throw koinMarketError('Market Reference belum dapat diambil dari penyedia data.', 'MARKET_DATA_UNAVAILABLE', 30);
   }
 }
