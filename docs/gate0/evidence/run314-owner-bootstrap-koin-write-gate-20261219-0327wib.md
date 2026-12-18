@@ -102,3 +102,10 @@ Production pages/auth, Worker, traffic, D1 schema/data, balances, ledger, rounds
 
 - Read-only inspection of `sqlite_master` confirms `owner_guard` has `singleton_id INTEGER PRIMARY KEY CHECK(singleton_id=1)` and `owner_user_id TEXT NOT NULL REFERENCES users(id)`.
 - No D1 trigger SQL references `owner_guard`; current DB enforcement of the Owner/session relationship therefore depends on Worker code, not a database trigger. Owner rows and guard rows remain 0/0. Query metadata reports `rowsWritten=0`.
+
+
+## Run 314 final candidate-branch state
+
+- Candidate PR #126 `AGENTS.md` now links to the live audit branch; `docs/BINER_EXECUTION_STATE.md` was also corrected to link directly to the progress ledger, decision matrix, and Run 314 evidence. Latest candidate commit is `7129473e6ce54b15c516954c0c7b86b69cd1d299`; PR remains draft/open and mergeable.
+- Candidate validation run #2002 (run ID `50382994890`) for preceding commit `6babdd4e45aa2958535168232a1a590c2060f581` completed as **cancelled** after the branch advanced. The last completed code-bearing candidate head `7e7751f7ac9e41be4660331aab0a42514903ec99` still has CI #1984: 412/412, 0 failed, 0 skipped, including Owner Wrangler/D1 integration. No exact-head CI run is visible for final docs-only commit `7129473`.
+- PR review request comment `7852621681` asked for a fresh review. The review bot has not yet posted a new review; prior P1 checkout-path and P2 runtime-config findings remain in the timeline. P1 links are now present in both candidate instruction/state docs; P2 remains unresolved.
