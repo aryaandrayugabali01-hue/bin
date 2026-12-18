@@ -5450,7 +5450,14 @@ document.addEventListener('input',e=>{
  if(output)output.textContent=valueText;
  slider.setAttribute('aria-valuetext',valueText);
  const status=slider.form?.querySelector('[data-admin-winrate-status]');
- if(status)status.textContent='Perubahan belum disimpan. Lepas slider untuk menerapkan.';
+ if(status)status.textContent='Perubahan belum disimpan. Tekan Simpan untuk membuat versi baru.';
+ const preview=slider.form?.querySelector('[data-admin-batch-preview]');
+ const batch=slider.form?.querySelector('[data-admin-batch-size]');
+ const mode=slider.form?.querySelector('[data-admin-distribution-mode]')?.value;
+ if(preview&&batch&&mode==='BATCH_QUOTA'){
+  const size=Number(batch.value||0),target=Number(slider.value||0);
+  preview.textContent=size>=2?'Perkiraan kuota '+(target*size/100).toFixed(2)+' MENANG dari '+size+' ronde. Kuota aktual ditentukan server.':'Ukuran batch minimal 2 ronde.';
+ }
 });
 document.addEventListener('change',e=>{
  const memberSelect=e.target.closest('[data-admin-winrate-user-select]');
@@ -5472,11 +5479,20 @@ document.addEventListener('change',e=>{
  }
  const slider=e.target.closest('[data-admin-winrate-slider]');
  if(slider){
-  const form=slider.form;
-  if(form&&!state.formSubmitBusy)form.requestSubmit();
+  const status=slider.form?.querySelector('[data-admin-winrate-status]');
+  if(status)status.textContent='Perubahan belum disimpan. Tekan Simpan untuk membuat versi baru.';
+  return;
+ }
+ const mode=e.target.closest('[data-admin-distribution-mode]');
+ if(mode){
+  const form=mode.form;
+  const batch=form?.querySelector('[data-admin-batch-size]');
+  const preview=form?.querySelector('[data-admin-batch-preview]');
+  if(batch){batch.disabled=mode.value!=='BATCH_QUOTA';batch.required=mode.value==='BATCH_QUOTA';}
+  if(preview&&mode.value==='PROBABILITY')preview.textContent='Ukuran batch tidak digunakan pada mode PROBABILITY.';
  }
 });
-async function pollUserNotifications(){if(!state.user||state.user.role!=='user'||state.portal!=='user')return;const previous=Number(state.notificationsUnread||0);try{const result=await api('/api/notifications');const previousIds=new Set((state.notifications||[]).map(item=>String(item.id)));const nextItems=Array.isArray(result.items)?result.items:[];const newItems=nextItems.filter(item=>!previousIds.has(String(item.id)));state.notifications=nextItems;state.notificationsUnread=Number(result.unreadCount||0);state.notificationsError='';const bell=$('#global-notification-slot'),panel=$('#global-notifications-root');if(bell)bell.innerHTML=notificationBell();if(panel)panel.innerHTML=notificationsPanel();if(state.page==='messages'&&newItems.length){const messageApp=$('#app');if(messageApp)messageApp.innerHTML=messagesView();}if(newItems.length){const message=newItems.length===1?String(newItems[0].title||'Notifikasi baru')+': '+String(newItems[0].body||'Ada aktivitas baru pada akun Anda.'):newItems.length+' notifikasi transaksi/trading baru.';toast(message);}else if(state.notificationsUnread>previous){toast('Ada notifikasi transaksi yang belum dibaca.');}}catch(error){state.notificationsError=error.message||'Notifikasi belum dapat dimuat.';}}document.addEventListener('submit',async e=>{const f=e.target;if(!f.id.endsWith('-form'))return;e.preventDefault();if(f.id==='admin-mou-form')return;if(state.formSubmitBusy)return;state.formSubmitBusy=true;const submitButton=e.submitter||f.querySelector('button[type="submit"],button:not([type])');if(submitButton)submitButton.disabled=true;const data=Object.fromEntries(new FormData(f).entries());const needsIdem=f.id==='withdraw-form'||f.id==='exchange-form'||f.id==='admin-adjust-form'||f.id.startsWith('admin-trade-settle-')||f.id==='admin-koin-global-form'||f.id==='admin-koin-user-form'||f.id.startsWith('admin-koin-provision-');const idemKey=needsIdem?idemFor(f.id,data):null;const idemOpt=needsIdem?{idem:true,idemKey:idemKey}:{};try{if(f.id==='control-form'){
+async function pollUserNotifications(){if(!state.user||state.user.role!=='user'||state.portal!=='user')return;const previous=Number(state.notificationsUnread||0);try{const result=await api('/api/notifications');const previousIds=new Set((state.notifications||[]).map(item=>String(item.id)));const nextItems=Array.isArray(result.items)?result.items:[];const newItems=nextItems.filter(item=>!previousIds.has(String(item.id)));state.notifications=nextItems;state.notificationsUnread=Number(result.unreadCount||0);state.notificationsError='';const bell=$('#global-notification-slot'),panel=$('#global-notifications-root');if(bell)bell.innerHTML=notificationBell();if(panel)panel.innerHTML=notificationsPanel();if(state.page==='messages'&&newItems.length){const messageApp=$('#app');if(messageApp)messageApp.innerHTML=messagesView();}if(newItems.length){const message=newItems.length===1?String(newItems[0].title||'Notifikasi baru')+': '+String(newItems[0].body||'Ada aktivitas baru pada akun Anda.'):newItems.length+' notifikasi transaksi/trading baru.';toast(message);}else if(state.notificationsUnread>previous){toast('Ada notifikasi transaksi yang belum dibaca.');}}catch(error){state.notificationsError=error.message||'Notifikasi belum dapat dimuat.';}}document.addEventListener('submit',async e=>{const f=e.target;if(!f.id.endsWith('-form'))return;e.preventDefault();if(f.id==='admin-mou-form')return;if(state.formSubmitBusy)return;state.formSubmitBusy=true;const submitButton=e.submitter||f.querySelector('button[type="submit"],button:not([type])');if(submitButton)submitButton.disabled=true;const data=Object.fromEntries(new FormData(f).entries());const needsIdem=f.id==='withdraw-form'||f.id==='exchange-form'||f.id==='admin-adjust-form'||f.id.startsWith('admin-trade-settle-')||f.id==='admin-koin-global-form'||f.id==='admin-koin-user-form'||f.id==='admin-koin-pause-form'||f.id.startsWith('admin-koin-provision-');const idemKey=needsIdem?idemFor(f.id,data):null;const idemOpt=needsIdem?{idem:true,idemKey:idemKey}:{};try{if(f.id==='control-form'){
   const endpoint=state.portal==='admin'?'/api/admin/login':'/api/owner/login';
   const res=await api(endpoint,{method:'POST',body:data});
   state.user=res.user;state.page=state.portal==='owner'?'owner':'admin';
@@ -5520,14 +5536,25 @@ async function pollUserNotifications(){if(!state.user||state.user.role!=='user'|
   await api('/api/withdrawals',{method:'POST',body:{asset:'IDR',amount:data.amount},...idemOpt});
   clearIdem(f.id);toast('Permintaan withdrawal IDR tercatat.');f.reset();await refresh();
 }if(f.id==='exchange-form'){const amount=Number(String(data.amount||'').replace(',','.')),available=Number((state.wallet.find(w=>w.asset===data.fromAsset)||{}).available||0);if(!data.amount||!Number.isFinite(amount)||amount<=0)throw new Error('Masukkan nominal penukaran yang valid.');if(amount>available)throw new Error('Nominal melebihi saldo tersedia.');const exchanged=await api('/api/exchange',{method:'POST',body:data,...idemOpt});clearIdem(f.id);state.exchangeAmount='';state.exchangeUseAll=false;toast('Berhasil menukar '+exchanged.from+' '+exchanged.fromAsset+' → '+exchanged.to+' '+exchanged.toAsset+'.');await refresh();render()}if(f.id.startsWith('admin-trade-settle-')){const payload={profitLoss:data.profitLoss,note:data.note||''};await api('/api/admin/trades/'+data.positionId+'/settle',{method:'POST',body:payload,...idemOpt});clearIdem(f.id);toast('Trade berhasil diselesaikan dan margin dikembalikan.');await refresh();state.page='admin';render()}if(f.id==='owner-activity-filter-form'){state.ownerActivitySearch=String(data.search||'').trim();state.ownerActivityFrom=String(data.from||'');state.ownerActivityTo=String(data.to||'');state.ownerActivityOffset=0;state.page='owner';render()}if(f.id==='profile-form'){await api('/api/profile',{method:'PATCH',body:data});const me=await api('/api/auth/me');state.user=me.user;toast('Profil diperbarui.');render()}if(f.id==='password-form'){await api('/api/profile/password',{method:'POST',body:{currentPassword:data.currentPassword,newPassword:data.newPassword}});f.reset();toast('Password berhasil diperbarui.');await refresh()}if(f.id==='admin-adjust-form'){await api('/api/admin/wallet/adjust',{method:'POST',body:data,...idemOpt});clearIdem(f.id);toast('Penyesuaian saldo tercatat di ledger.');await refresh();state.page='admin';render()}if(f.id.startsWith('admin-withdrawal-proof-')){const proofFile=f.querySelector('[name="proof"]')?.files?.[0];const proofDataUrl=await compressDepositProof(proofFile);await api('/api/admin/withdrawals/'+encodeURIComponent(data.withdrawalId)+'/proof',{method:'POST',body:{proofDataUrl}});toast('Bukti pengiriman withdrawal berhasil disimpan.');state.page='admin';render()}if(f.id==='owner-system-form'){const paused=String(data.paused)==='true';const res=await api('/api/owner/system',{method:'POST',body:{paused,reason:data.reason||''}});state.systemPaused=Boolean(res.system&&res.system.paused);state.systemPauseReason=res.system&&res.system.reason||'';toast(state.systemPaused?'Aktivitas transaksi User dijeda.':'Aplikasi dilanjutkan.');state.page='owner';render()}if(f.id==='owner-admin-create-form'){await api('/api/owner/admins',{method:'POST',body:{username:data.username,password:data.password}});toast('Akun Admin berhasil dibuat.');state.page='owner';render()}if(f.id==='admin-koin-global-form'){
-  await api('/api/admin/koin/policies/global',{method:'POST',body:{targetWinrate:data.targetWinrate,reason:data.reason},...idemOpt});
+  if(data.distributionMode==='BATCH_QUOTA'&&(!Number.isInteger(Number(data.batchSize))||Number(data.batchSize)<2||Number(data.batchSize)>10000))throw new Error('Ukuran batch harus bilangan bulat 2–10.000.');
+  const effectiveAt=data.effectiveAt?new Date(data.effectiveAt).toISOString():null;
+  const expiresAt=data.expiresAt?new Date(data.expiresAt).toISOString():null;
+  await api('/api/admin/koin/policies/global',{method:'POST',body:{targetWinrate:Number(data.targetWinrate),distributionMode:data.distributionMode,batchSize:data.distributionMode==='BATCH_QUOTA'?Number(data.batchSize):null,effectiveAt,expiresAt,enabled:data.enabled==='true',reason:data.reason},...idemOpt});
   clearIdem(f.id);
   toast('Winrate Global tersimpan sebagai versi baru.');
   state.page='admin';state.adminTab='winrate';
   const app=$('#app');app.innerHTML=await adminView();applyAdminTab();
 }
+if(f.id==='admin-koin-pause-form'){
+  await api('/api/admin/koin/pause',{method:'POST',body:{paused:data.paused==='true',reason:data.reason},...idemOpt});
+  clearIdem(f.id);
+  toast(data.paused==='true'?'Pembukaan ronde baru dijeda.':'Pembukaan ronde baru dilanjutkan.');
+  state.page='admin';state.adminTab='winrate';
+  const app=$('#app');app.innerHTML=await adminView();applyAdminTab();
+}
 if(f.id==='admin-koin-user-form'){
-  await api('/api/admin/koin/policies/per-user',{method:'POST',body:{userId:data.userId,targetWinrate:data.targetWinrate,reason:data.reason},...idemOpt});
+  if(!data.userId)throw new Error('Pilih Member terverifikasi.');
+  await api('/api/admin/koin/policies/per-user',{method:'POST',body:{userId:data.userId,targetWinrate:Number(data.targetWinrate),reason:data.reason},...idemOpt});
   clearIdem(f.id);
   toast('Override Winrate Per User tersimpan.');
   state.page='admin';state.adminTab='winrate';
