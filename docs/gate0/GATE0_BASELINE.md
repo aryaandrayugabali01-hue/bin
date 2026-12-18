@@ -2174,3 +2174,12 @@ Library file `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` reopened and ma
 - Compared with current `main` `5702e7ca2e8552db7540ec57668956df495e8967`, the audit branch is 782 commits ahead / 5 behind.
 - Existing PR #60 remains draft/open and targets older base `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`. No rebase, merge or production deployment was performed.
 - Candidate code PR #113 remains draft/open, head `59e3d77eff5c3512474f37d5a57f4fb6635e1ec4`, current exact-head CI #50183500595 SUCCESS 377/377; deployment SKIPPED.
+
+
+
+## Run 288 identity refresh — 2026-12-18T07:28:24+07:00
+- Exact authoritative ZIP SHA-256 verified; ZIP integrity PASS; manifest 64/64 entries verified.
+- Current main HEAD: `5702e7ca2e8552db7540ec57668956df495e8967`; existing audit branch head before this run: `b9abd96d4f207bc50c94ab075dea10d46fe7d452`.
+- Worker `biner` v89 remains 100% traffic at deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; v88 source commit remains BELUM DIKETAHUI.
+- D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, storage version `production`, 24 tables, latest applied migration 0028.
+- Production changes: none; D1 reads SELECT-only (`rows_written=0`, `changed_db=false`). See [Run 288 evidence](evidence/run288-pr113-ci-v88-deployment-live-d1-20261218-0728wib.md).
