@@ -30,7 +30,7 @@ test('Google callback creates a normal zero-Koin user session without legacy wal
  const end=backend.indexOf('\nasync function ',start+20);
  const handler=backend.slice(start,end);
  assert.ok(start>=0&&end>start);
- for(const t of ['INSERT INTO sessions (token_hash,user_id,expires_at)','sessionCookie(session)','GOOGLE_LOGIN',"registrationMethod: 'google'"])assert.ok(backend.includes(t));
+ for(const t of ['INSERT INTO sessions (token_hash,user_id,expires_at)',"const sessionRole = ownerRecovery ? 'owner' : 'user'",'sessionCookie(session, sessionMaxAge, sessionCookieName','GOOGLE_LOGIN',"registrationMethod: 'google'"])assert.ok(backend.includes(t));
  assert.doesNotMatch(handler,/INSERT OR IGNORE INTO wallets|INSERT INTO wallets|INSERT INTO ledger/);
 });
 test('Signed-in dashboard prioritizes account actions without public promo carousel',()=>{
