@@ -6175,3 +6175,14 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - D1 database version is `production`; read-only Time Travel bookmark GET succeeded: `0000038e-00000000-00005145-510a346c42182f3042d3ebcf26fd1f52`. No restore executed.
 - Worker v88 rollback candidate `e24e7101-f494-4947-844a-e8c5a5b2721d` has the same D1 binding UUID as active v89. No rollback executed; code/static asset compatibility remains untested.
 - Evidence: `docs/gate0/evidence/run311-owner-zip-authority-20261219.md`. Gate 0 remains NO-GO.
+
+
+### Run 311 follow-up — frontend route and Market Reference audit (2026-12-19T01:40+07:00)
+
+- Read `src/ui.js` main lines 4856 and 5060–5358. Member `userArea` selects nine Koin screens and excludes old deposit/exchange/withdraw/trade routes, but legacy strings containing Rp/DATA CONTOH remain in unused legacy views. Browser route proof remains unknown.
+- Found bottom-nav mismatch: secondary/detail pages are mapped to Log/Profil/Arena instead of no active tab. No UI change made before public baseline.
+- Confirmed one preview/confirm sheet; preview and NAIK/TURUN only stage state; only explicit confirm calls `submitMemberKoinRound` POST `/api/koin/rounds` with idempotency. Exact disclosure is absent; current copy shows total 1.85x–1.95x and 100–50,000 stake.
+- Read `src/market-data.js` and `src/index.js`: provider order Kraken/Binance/CoinGecko; PAXG/BTC/ETH/BNB/SOL/XRP + fixed USDT/USD; GOLD maps to PAXG proxy; no direct XAU/USD/EUR/USD; no 30m; chart helper is not routed from index. Ticker TTL 5s, max stale 60s, timeout 5s; chart TTL 5s, stale 60s, timeout 7s.
+- GET `/api/market` returns an unavailable empty snapshot if providers fail. Market feed is visual-only and not an outcome source.
+- Evidence updated in `FRONTEND_ROUTE_MAP.md`, `MARKET_REFERENCE_AUDIT.md`, `API_INVENTORY.md`, `OUTCOME_ADMIN_AUDIT.md`, and `GATE0_DECISION.md`. No public/auth/Worker/D1/UI code changed.
+- Gate 0 remains NO-GO; next task remains exact-head CI and Owner review/recovery evidence.
