@@ -3952,3 +3952,10 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - D1 current and ~7-day Time Travel bookmarks are available; ~30-day bookmark lookup failed with HTTP 500/code 7500. Effective plan/retention remains BELUM DIKETAHUI. No production export, restore or rehearsal was run. Cloudflare docs warn that D1 restore overwrites the database in place and Worker rollback leaves D1 unchanged: [Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/), [Worker rollback](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/).
 - No production D1 writes/migrations, Worker deployment, secret change, user provisioning, or restore/rollback occurred.
 
+
+## Run 293 post-merge CI closure — 2026-12-18T12:34+07:00
+
+- Main Actions #1736 (`50232627422`) completed SUCCESS: source pack, full isolated local D1 migration history, `npm run check`, and `npm test` all passed; 378/378 tests, 0 failures, 0 skips. Production Worker deploy job SKIPPED.
+- Cloudflare Browser Rendering root request returned HTTP 200; the next request was HTTP 429/code 2001 from the Browser Rendering API. No origin failure inferred. Last complete route smoke remains Run 289.
+- No production D1 migration/write, Worker deployment, Owner provisioning, secret change, export, restore or rollback occurred.
+
