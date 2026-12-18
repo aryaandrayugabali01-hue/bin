@@ -1,53 +1,58 @@
 # Rekonsiliasi Engine, Database, dan UI BINER v1.1 — 19 Desember 2026
 
-**Acuan baseline:** `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`  
-**SHA-256:** `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`  
-**Kode pembanding:** `main` pada `a50563416a4ae7a969aeba8c26a7555a7058b4a5`  
+**Acuan baseline:** BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip  
+**SHA-256:** 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad  
+**Kode pembanding:** main pada a50563416a4ae7a969aeba8c26a7555a7058b4a5  
 **Mode kerja:** non-produksi; migrasi CI dijalankan pada D1 lokal terisolasi.
 
 ## 1. Otoritas keputusan
 
-ZIP 11 Desember adalah baseline tertulis utama. Amendment produk bertanggal 15 Desember yang sudah berada di `main` menjadi keputusan lanjutan untuk bagian yang secara eksplisit diubah:
+ZIP 11 Desember adalah baseline tertulis. Amendment produk BOS bertanggal 15 Desember yang sudah berada di main mengubah secara eksplisit aturan yang disebutkan di bawah. ZIP tetap menjadi referensi historis yang tidak diubah; amendment 15 Desember mengatur eksekusi aktif pada ruang lingkup yang dinyatakannya.
 
-| Ketentuan | ZIP 11 Desember | Amendment 15 Desember | Implementasi kandidat |
+| Ketentuan | Baseline ZIP 11 Desember | Keputusan aktif 15 Desember | Kontrak aktif |
 |---|---|---|---|
-| Distribusi | PROBABILITY dan BATCH_QUOTA | BATCH_QUOTA dihapus; PROBABILITY saja | PROBABILITY saja |
-| Hadiah MENANG | Profit 0,89x–0,95x dari stake; total 1,89x–1,95x termasuk stake | Profit 0,85x–0,95x; total 1,85x–1,95x | 1,85x–1,95x termasuk stake |
-| Winrate Global awal | Tidak menetapkan nilai seed eksplisit | 50,00% | Migration 0031 seed 50,00% jika actor Admin/Owner ACTIVE tersedia |
-| Stake per ronde | Kontrak data menandai batas nominal belum diketahui | 100,00–50.000,00 Koin | Migration 0032 dan validator Worker |
-| Top Up | Ditunda/nonaktif | Tetap nonaktif | UI placeholder; tidak ada Koin checkout |
+| Distribusi hasil | PROBABILITY dan BATCH_QUOTA | BATCH_QUOTA dihapus secara resmi | PROBABILITY saja |
+| Hadiah MENANG | Profit factor 0,89–0,95; total 1,89x–1,95x | Profit 0,85–0,95; total 1,85x–1,95x termasuk stake | Total multiplier 1,85x–1,95x, acak sistem |
+| Winrate Global awal | Nilai seed numerik tidak ditentukan | 50,00% | Migration 0031 seed 50,00% dan audit event |
+| Stake ronde | Batas nominal pada baseline tidak dinyatakan lengkap | 100,00–50.000,00 Koin | Migration 0032 dan validator server |
+| Top Up | Ditunda/nonaktif | Tetap nonaktif | Tidak ada checkout/top-up Member |
 
-Winrate dan multiplier adalah dua parameter berbeda. Winrate memilih MENANG/KALAH; multiplier hanya menghitung hadiah setelah MENANG. Kandidat mengikuti amendment 15 Desember, bukan mencampur faktor profit dengan total multiplier.
+**Pemisahan konsep:** Winrate adalah kebijakan probabilitas MENANG/KALAH. Multiplier hanya menghitung pengembalian setelah MENANG. Admin hanya mengatur Winrate Global dan override Winrate Per User; Admin tidak mengatur multiplier atau payout.
 
-## 2. Engine
+## 2. Engine aktif
 
-- Resolver memilih override Per User yang aktif/efektif hanya untuk user target; akun lain memakai Global. Pause Global menghentikan ronde baru untuk semua akun.
-- Outcome dibuat server-side memakai CSPRNG dengan sampling PROBABILITY per ronde. UI tidak mengirim hasil.
-- Snapshot ronde menyimpan scope, target winrate basis points, versi policy Global/Per User, waktu efektif/resolusi, target user, mode PROBABILITY, dan aturan payout.
-- Settlement hanya MENANG/KALAH. Profit diacak hanya setelah MENANG; KALAH mengonsumsi stake penuh. Peralihan RUNNING → SETTLED bersyarat dan trigger D1 menangani saldo/ledger pada operasi yang sama.
-- Idempotency key dikunci per user. Payload sama mengembalikan ronde yang sama; penggunaan key dengan payload berbeda ditolak.
+- Resolver memilih override Per User yang aktif dan efektif hanya untuk Member target; Member lain memakai Global.
+- Global pause menghentikan ronde baru untuk semua Member.
+- Outcome dibuat backend dengan sampling PROBABILITY per ronde menggunakan sumber acak aman. UI tidak mengirim hasil.
+- Snapshot ronde menyimpan scope, target Winrate basis points, versi policy Global/Per User, waktu efektif/resolusi, target Member, mode PROBABILITY, dan aturan payout.
+- Pada MENANG, sistem memilih multiplier total 1,85x–1,95x dalam kenaikan 0,01x. Multiplier mencakup stake awal. Pada KALAH, total pengembalian nol.
+- Settlement memakai transisi RUNNING → SETTLED yang bersyarat; perubahan saldo dan ledger berlangsung atomik.
+- Idempotency key berlaku per Member. Payload sama mengembalikan ronde yang sama; key yang dipakai ulang dengan payload berbeda ditolak.
 - Timeout/disconnect bukan hasil permainan. UI mempertahankan payload dan key yang sama untuk rekonsiliasi status server.
 
 ## 3. Database dan migrasi
 
-| Migrasi | Fungsi | Catatan |
+| Migrasi | Fungsi | Ketentuan |
 |---|---|---|
-| 0023 | Skema akun/ledger/round/policy; tabel batch historis dan trigger integritas | Tabel batch tetap ada untuk kompatibilitas skema |
-| 0028 | Kontrak payout/settlement awal | Kontrak aktif dikunci oleh migrasi berikutnya |
-| 0031 | Seed Global 50,00% dan audit event | Insert mensyaratkan actor Admin/Owner ACTIVE; cek actor sebelum menjalankan migrasi |
-| 0032 | Stake baru 100,00–50.000,00 Koin | Tidak menulis ulang ronde historis |
-| 0033 | Menolak policy dan round batch baru | Mengimplementasikan keputusan 15 Desember; bukan blocker yang perlu dibalik |
+| 0023 | Skema akun, ledger, ronde, policy, tabel batch historis, dan trigger integritas | Struktur batch yang sudah ada dipertahankan untuk kompatibilitas historis; bukan fitur aktif |
+| 0027–0028 | Constraint payout dan settlement | Aturan payout 15 Desember berlaku pada runtime aktif |
+| 0031 | Seed Global 50,00% dan audit event | Hanya seed jika belum ada Global policy; mencatat actor aktif |
+| 0032 | Stake baru 100,00–50.000,00 Koin | Ronde historis tidak ditulis ulang |
+| 0033 | Retire BATCH_QUOTA pada policy/round baru | Dipertahankan sebagai implementasi keputusan 15 Desember |
 
-Kandidat tidak menjalankan migrasi remote atau menulis D1 produksi. Pipeline PR menerapkan riwayat migrasi di D1 lokal terisolasi. Status produksi tetap ditentukan bukti Gate 0 terpisah.
+Migrasi 0031 dan 0032 adalah bagian dari sejarah migrasi aktif dan tidak boleh diubah menjadi no-op. Migrasi baru yang menghidupkan kembali BATCH_QUOTA atau mengubah multiplier ke aturan lama bertentangan dengan amendment 15 Desember dan tidak termasuk perubahan yang diterima. Tidak ada migrasi remote atau penulisan D1 produksi dalam pekerjaan ini.
 
-## 4. UI
+## 4. UI aktif
 
-- Admin mengatur Winrate Global dan Per User melalui slider. Per User hanya mengubah target akun terpilih; Admin tidak mengatur payout.
-- Arena dan sheet konfirmasi menampilkan winrate efektif, sumber policy, nominal, durasi, dan aturan hasil.
-- Disclosure Arena/konfirmasi menyebut winrate simulasi yang dikonfigurasi Admin, nilai efektif dan sumbernya, serta Market Reference sebagai visual saja.
-- Stake UI mengikuti amendment 100,00–50.000,00 Koin; UI Member hanya menampilkan Koin, bukan IDR/Rupiah.
-- Top Up tetap placeholder nonaktif. Navigasi memakai urutan Home → Arena → Log → Profil.
+- Admin mengatur hanya Winrate Global dan Per User melalui slider 0,00%–100,00%, langkah 0,01%.
+- Per User hanya tersedia untuk Member aktif yang telah diverifikasi dan hanya berlaku pada akun terpilih.
+- Tidak ada kontrol distribusi BATCH_QUOTA, ukuran batch, payout, atau multiplier di UI Admin.
+- Arena dan sheet konfirmasi menampilkan Winrate efektif, sumber policy, nominal Koin, durasi, serta penjelasan hasil.
+- Stake mengikuti 100,00–50.000,00 Koin; tampilan Member menggunakan Koin.
+- Top Up tetap nonaktif. Navigasi Member tetap Home → Arena → Log → Profil.
 
-## 5. Acceptance / sisa Gate 0
+## 5. Hasil penerimaan dan sisa Gate 0
 
-CI perlu membuktikan syntax, full migration history lokal, unit/integration, UI source tests, Owner bootstrap/recovery/concurrency, dan secret preflight. Gate 0 tetap NO-GO sampai identitas Owner, approver/kustodian secret, hubungan identitas login kontrol, backup/restore D1, rollback Worker, smoke test publik, serta QA viewport dan A/B disertai bukti.
+Validasi CI harus membuktikan syntax, seluruh riwayat migrasi pada D1 lokal terisolasi, regresi Koin, Owner bootstrap/recovery/concurrency, CSRF, rate-limit, isolasi akun, dan preflight secret.
+
+Gate 0 tetap **NO-GO** sampai bukti produksi berikut tersedia dan diterima: identitas Owner serta kustodian/persetujuan secret; pemulihan/restore D1; rollback Worker; verifikasi produksi read-only; smoke test publik dan autentikasi; QA viewport; serta acceptance backend dan settlement. Dokumen audit tidak mengizinkan pengisian secret, bootstrap Owner produksi, migrasi remote, perubahan traffic, atau provisioning saldo.
