@@ -2226,3 +2226,13 @@ Library file `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` reopened and ma
 - Fresh Cloudflare Browser Rendering root request returned HTTP 200 at 390×844/DPR1. The subsequent route request was rate-limited HTTP 429/code 2001; this is a Browser Rendering API limit, not an origin status. Last full smoke remains Run 289 (19 paths: 16×200, 2×404, 1×410).
 - No production deployment, migration, secret change, user provisioning or D1 write. `rows_written=0`, `changed_db=false`.
 
+
+
+## Run 294 — identity and live deployment refresh — 2026-12-18T13:37:46+07:00
+
+- Exact authoritative ZIP reopened: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; CRC PASS; MANIFEST 64/64 payload hashes and byte lengths PASS.
+- GitHub main HEAD: `f4dd425da17290e15822a8aac1d9f18f1018cbde`. Existing audit branch HEAD after Run 294 screenshot/evidence: `238af2626b51f3f91ee23eac03c2d7db827590d0` before the Run 294 report append.
+- Worker `biner`: v89, 100% traffic; version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`. v88 remains retained as `e24e7101-f494-4947-844a-e8c5a5b2721d`.
+- D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, storage `production`, 24 tables, 28 migrations through 0028, size 438272 bytes, created `2026-12-08T16:39:40Z`.
+- Run mode: source inspection, read-only Cloudflare queries, isolated in-memory SQLite test, GitHub QA branch/PR and audit documentation only. No production writes, deployment, export, restore, rollback or migration.
+- Evidence: [Run 294](evidence/run294-live-owner-d1-rollback-public-20261218-1337wib.md).
