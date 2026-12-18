@@ -1,3 +1,23 @@
+## Run 304 — production D1 schema and ledger revalidation (2026-12-18)
+
+Production D1 `biner-db` (`25ca82bc-ff0a-48ef-8a53-71cfa9832485`) has 28 applied migrations through `0028_winrate_multiplier_contract.sql`. Main migrations 0031–0033 are not applied.
+
+SELECT-only aggregate counts: users=5 (admin=1, user=4, owner=0); owner_guard=0; wallets=18; legacy ledger=0; deposits=0; withdrawals=0; exchange trades=0; auth identities=4; notifications=0; audit logs=12; Koin accounts=0; Koin ledger=0; Koin rounds=0; policy versions/audit/batches/admin operations=0.
+
+Trigger contract:
+- `koin_policy_config_only_winrate` rejects BATCH_QUOTA.
+- `koin_round_probability_only` rejects non-PROBABILITY and batch identifiers.
+- `koin_round_validate_settlement` enforces win-profit 85–95 and total multiplier 1.85x–1.95x.
+- `koin_round_validate_stake_bounds` enforces 100–100,000 Koin.
+
+The active ZIP requires BATCH_QUOTA and profit factor 0.89–0.95. It explicitly leaves nominal minimum/maximum unknown. Current production schema is therefore not contract-conformant. Materialized `koin_accounts` balances and immutable `koin_ledger` event triggers exist, but there are no production Koin rows to exercise atomic reservation/settlement/recovery.
+
+All SQL was SELECT-only; metadata reports `rows_written=0`, `changed_db=false`.
+
+Full evidence: [Run 304 reconciliation](evidence/run304-current-main-production-reconciliation-20261218.md).
+
+---
+
 ## Run 282 — scheduled recovery cadence verified
 
 Cloudflare's deployed Worker diagram confirms Cron `* * * * *` (every minute). The active `scheduled()` handler calls `settleDueRounds(env)` inside `ctx.waitUntil` and logs failures; due RUNNING rounds are therefore retried on the next scheduled invocation. Member GET account/rounds/ledger handlers also invoke settlement. This verifies backend recovery cadence, but Member UI still has no Koin GET calls, so client refresh/reconnect does not restore the displayed account/round/ledger state.
