@@ -8145,3 +8145,12 @@ The live D1 snapshot remains empty for Owner/owner_guard and all Koin account/le
 No production resource or data was changed. Full evidence: `evidence/run317-worker-source-provenance-get-readonly-20261219-0622wib.md`.
 
 Critical open items: live Owner/session parity; Owner bootstrap custody and binding; GET read-only candidate exact-head CI; BATCH_QUOTA and payout contract reconciliation; public baseline; restore/rollback rehearsal. Gate 0 remains **NO-GO** for functional round, ledger, schema, provisioning, or production changes.
+
+
+## CI closeout — exact candidate head 9c230c5 (2026-12-18T23:30:42.421Z)
+
+- GitHub Actions run `50410138471` completed **SUCCESS** for PR #126 head `9c230c5da618577345e3b65f8ec7417e8fa606a2`.
+- Validation job `155534195939`: source packaging PASS; dependencies installed; full D1 migration history applied to isolated local D1 PASS; `npm run check` PASS; `npm test` PASS.
+- Test output: **413 passed, 0 failed, 0 skipped, 0 todo**. New test #121, “Member ownership reads ignore client user_id and all Koin GET endpoints are read-only”, passed.
+- Deploy job `155536069860` was **SKIPPED**. No Worker deployment occurred.
+- PR #126 remains draft/open/mergeable. This closes the candidate CI validation only; it does not close live Owner/session parity, payout/BATCH_QUOTA, public baseline, or restore/rollback blockers.
