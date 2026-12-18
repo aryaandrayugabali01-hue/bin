@@ -5886,3 +5886,10 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Reviewed existing `.github/workflows/biner-gate0-production-restore.yml`: read-only production export, isolated local restore, current migrations, integrity/foreign-key/canonical schema checks, test suite, and ephemeral cleanup. No production writes/deploy.
 - Workflow is `workflow_dispatch` only; connected GitHub actions expose no dispatch write action. Repository Cloudflare token secret presence remains BELUM DIKETAHUI. Time Travel bookmark exists, but restore verification is PARTIAL.
 - Evidence: `evidence/run299-restore-workflow-ready-not-dispatched-20261218.md`.
+
+
+## Run 299 final — main CI logs and restore workflow check (2026-12-18T17:30:25+07:00)
+
+- Main push run `50277591559`: 389/389 tests PASS; full 30-migration chain local-only; deploy job SKIPPED. Logs confirm Owner bootstrap/recovery and D1 metadata regression tests passed.
+- Local restore verifier tests passed, but no actual production snapshot restore workflow run appears in the latest 100 Actions runs. Manual-only workflow could not be dispatched via current GitHub connector; backup/restore remains PARTIAL.
+- Evidence: `evidence/run299-main-ci-389-tests-and-restore-history-20261218.md`.
