@@ -3192,3 +3192,14 @@ PR #108 latest head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, CI #1646 SUCCESS
 - Live production recheck: active Worker v89; D1 has active Owner 0 and `owner_guard` 0. Worker secret binding names are limited to `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; Owner credential/bootstrap bindings are absent from that list. Owner identity, custody, reset authority and effective runtime configuration remain BELUM DIKETAHUI.
 - **Auth/account isolation status: PARTIAL / NO-GO.** Profile A/B source regression is closed; live QA accounts, Owner runtime/bootstrap readiness, external consumers and remaining account-resource tests remain open.
 - Evidence: [Run 295](evidence/run295-profile-ab-d1-worker-live-20261218-1427wib.md).
+
+
+## Run 296 — Owner runtime readiness and recovery audit (2026-12-18T15:28:34+07:00)
+
+- Active Worker secret metadata contains only Admin/Google bindings; the Owner direct credential pair and bootstrap key are absent. Secret values were not read.
+- Production D1 aggregate SELECT shows no Owner and no owner_guard row. Active Admin and Member counts were recorded without PII.
+- Current source controlLogin() requires OWNER_USERNAME and OWNER_PASSWORD for direct Owner login. The bootstrap route uses BINER_BOOTSTRAP_KEY for first claim only. Once Owner exists, a Member bootstrap attempt is rejected; the bootstrap key alone cannot restore an expired Owner session.
+- PR #114's merged name-only preflight has an unresolved P2 review finding because bootstrap-only mode is accepted even when an Owner already exists. Current main has not added the D1-state condition.
+- Candidate branch fix/gate0-owner-preflight-state-20261218 adds read-only Owner/owner_guard state inspection, secret type validation and fail-closed reauthentication checks. Local focused suite: 14/14 PASS. Exact-head GitHub CI is still blocked because neither linked GitHub connector identity could create a PR (Primary ineligible; secondary HTTP 422 collaborator requirement).
+- **Status: PARTIAL / NO-GO.** Owner identity/custody, approved credential issuance and production runtime authentication remain unresolved. No Owner account or secret was created or changed.
+- Evidence: [Run 296](evidence/run296-owner-preflight-state-d1-live-20261218-1528wib.md).
