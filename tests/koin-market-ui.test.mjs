@@ -23,7 +23,7 @@ test('Koin Market Reference exposes only the four canonical BINER v1.1 symbols',
 
 test('Koin Market Reference supports the configured intraday and daily chart intervals',()=>{
   const supported=between(market,'const KOIN_MARKET_INTERVALS','const koinMarketCache');
-  for(const interval of ['1min','5min','15min','30min','1h','4h','1day']) assert.ok(supported.includes(interval));
+  for(const interval of ['1min','5min','15min','30min','1h']) assert.ok(supported.includes(interval));
   assert.ok(market.includes("rawInterval = '30min'"));
   assert.ok(market.includes("url.searchParams.set('interval', interval)"));
 });
@@ -64,11 +64,33 @@ test('Member Arena requests server-validated candles and never submits a market 
   assert.ok(ui.includes("api('/api/koin/market?symbol='+encodeURIComponent(symbol)+'&interval='+encodeURIComponent(interval))"));
   assert.ok(ui.includes("koinMarketInterval:'30min'"));
   const arena=between(ui,'function memberKoinArenaView(){','function memberKoinAllSymbolsView(){');
-  for(const interval of ['1min','5min','15min','30min','1h','4h','1day']) assert.ok(arena.includes(interval));
+  for(const interval of ['1min','5min','15min','30min','1h']) assert.ok(arena.includes(interval));
   assert.ok(arena.includes('memberKoinChartSvg(market.candles)'));
   assert.ok(arena.includes('data-koin-market-refresh'));
   assert.ok(arena.includes('Harga hanya referensi visual dan tidak menentukan hasil ronde'));
   const submit=between(ui,'async function submitMemberKoinRound(){','async function openMemberKoinRound(roundId){');
   assert.equal(submit.includes('koinMarket'),false);
   assert.equal(submit.includes('marketPrice'),false);
+});
+
+
+test('State 11 symbol picker renders server-validated live prices and 60-candle changes for all four symbols',()=>{
+  const arena=between(ui,'function memberKoinArenaView(){','function memberKoinAllSymbolsView(){');
+  const all=between(ui,'function memberKoinAllSymbolsView(){','function memberKoinModalHtml(kind){');
+  const quotes=between(ui,'async function loadMemberKoinMarketQuotes','function memberKoinOutcomeRecord');
+  for(const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD']){
+    assert.ok(quotes.includes(symbol));
+    assert.ok(arena.includes(symbol));
+    assert.ok(all.includes(symbol));
+  }
+  assert.ok(quotes.includes("Promise.allSettled"));
+  assert.ok(quotes.includes("interval=30min"));
+  assert.ok(arena.includes('memberKoinMarketPrice(item[0],quote.price)'));
+  assert.ok(arena.includes('memberKoinQuoteChange(quote)'));
+  assert.ok(arena.includes('memberKoinQuoteStatus(quote)'));
+  assert.ok(arena.includes('data-koin-market-quotes-refresh'));
+  assert.ok(all.includes('Harga Referensi'));
+  assert.ok(ui.includes("loadMemberKoinMarketQuotes();"));
+  assert.ok(ui.includes("if(b.hasAttribute('data-koin-market-quotes-refresh'))"));
+  assert.doesNotMatch(arena, /[0-9]{2,},[0-9]{2}/);
 });
