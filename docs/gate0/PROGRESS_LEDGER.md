@@ -5723,3 +5723,12 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - **Decision:** Gate 0 remains **NO-GO**. Public HTTP baseline is now PASS, but visual baseline is PARTIAL; Owner custody, BATCH_QUOTA, payout range, market contract, restore/rollback and live Koin acceptance remain unresolved.
 - **Next exact task:** `G0-PUBLIC-VISUAL-COMPARE-049` — locate an approved historical same-route screenshot at matching viewport/device and perform reproducible pixel-diff/SSIM with dynamic-region mask. `G0-OWNER-PREFLIGHT-CI-047` remains separately blocked until a linked GitHub identity can create the required exact-head PR/CI run.
 
+
+
+## Run 297 follow-up — recovery bookmark captured (2026-12-18T15:43:00+07:00)
+
+- Read-only D1 Time Travel bookmark captured: `0000038b-00000000-00005145-68fcff3610a365dba7d85306005f6125`.
+- Official Cloudflare D1 Time Travel documentation was rechecked (last updated 2026-12-08): 7-day retention on Workers Free, 30-day on Workers Paid; restore overwrites the database in place. Account plan remains BELUM DIKETAHUI.
+- No restore/export/rollback was executed. The existing local-only restore workflow remains undispatched because workflow-dispatch access and its Cloudflare Actions secret availability are BELUM DIKETAHUI.
+- `QA_RELEASE_BASELINE.md` updated. Gate 0 remains NO-GO.
+
