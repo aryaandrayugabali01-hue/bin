@@ -1462,3 +1462,13 @@ Current-main migration `0029_seed_global_winrate_50.sql` inserts a fixed Global 
 - Production D1 remains empty for Koin accounts, ledger, rounds, policies, batches and policy audit; no live QA round was created. The live D1 SELECT returned `rows_written=0`, `changed_db=false`.
 - No code, policy, round, outcome, settlement, balance, session, user, secret, Worker or production D1 change was made.
 
+
+
+## Run 299 follow-up — deployed policy/outcome trigger recheck (2026-12-18T17:30:25+07:00)
+
+- Re-read current main `src/koin-engine.js` blob `a7f05d48dc95c113fa9651cf179af580cceb95d2`: lines 136–137 force PROBABILITY; lines 189–190 and 248–253 use total multiplier 18500–19500 (1.85x–1.95x); lines 338–340 reject client distribution mode/batch fields; line 353 persists Global as PROBABILITY.
+- Current main migration 0028 blob `424607f5f8ba7c0cb1789a495315a70882dbb9f1` constrains profit percent 85–95 and adds a trigger that rejects non-PROBABILITY rounds and batch IDs/positions (lines 39–47).
+- Main migration 0030 blob `51fbf26192e2f14c321256c55307ba8fad6dff40` allows BATCH_QUOTA in the table CHECK (lines 23, 44–45) but recreates the PROBABILITY-only trigger (lines 100–107) and retains total multiplier 18500–19500 (lines 118–122, 173–178). It does not make BATCH_QUOTA operational or satisfy the ZIP payout range.
+- Production D1 `sqlite_master` SELECT confirms active `koin_policy_config_only_winrate` and `koin_round_probability_only` triggers. The deployed triggers enforce Global PROBABILITY, reject batch IDs/positions, and require 18500–19500 multiplier snapshot bounds. Read-only metadata: `rowsWritten=0`.
+- Active ZIP requires BATCH_QUOTA with isolated Global/Per User batches and profit factor 0.89–0.95. **Outcome/Admin remains NO-GO**; do not treat migration 0030 as a conformance fix.
+- Evidence: `evidence/run299-outcome-policy-contract-drift-20261218.md`.
