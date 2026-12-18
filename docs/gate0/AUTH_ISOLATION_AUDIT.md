@@ -3138,3 +3138,11 @@ PR #108 latest head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, CI #1646 SUCCESS
 
 - PR #114 mode-aware secret preflight fix passed exact-head Actions run 50210292224: 378/378 tests, 0 failed; local D1 migration history, source pack and `npm run check` passed. Production deploy SKIPPED.
 - The targeted synthetic suite passed 9/9 locally. The PR remains draft/unmerged; no production Owner secret or account was created.
+## Run 293 — Owner auth-mode and production custody recheck (2026-12-18T12:31:22+07:00)
+
+- Main source `src/index.js` supports direct Owner login only when `OWNER_USERNAME` and `OWNER_PASSWORD` are both present; otherwise first-time bootstrap requires an authenticated Member session and valid `BINER_BOOTSTRAP_KEY`, with constant-time comparison, 256-bit format check, dual IP/user rate limit, and singleton guard. Direct credentials take precedence and disable bootstrap.
+- PR #114 fixed the release preflight to mirror these two mutually exclusive runtime modes; it rejects partial direct credentials and never reads secret values. Merged main commit: `f4dd425da17290e15822a8aac1d9f18f1018cbde`. Exact-head Actions #1725: 378/378 PASS; deploy SKIPPED.
+- Live Worker secret names remain Admin/Google only. All three Owner secret names are absent. Production D1 Owner user count = 0 and `owner_guard` count = 0. No secret values, user records, or PII were read.
+- Owner identity, approver, primary/recovery custodian, bootstrap-key custody, direct credential custody, and reset authority remain **BELUM DIKETAHUI**. This is an environment/custody blocker, not a remaining defect in the merged preflight.
+- No Owner provisioning, session issuance, secret change, or production D1 mutation occurred. Gate 0 remains NO-GO.
+
