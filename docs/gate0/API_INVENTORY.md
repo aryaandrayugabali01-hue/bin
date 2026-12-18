@@ -3101,3 +3101,14 @@ Live GET /api/health returned HTTP 200 and reports mode KOIN_PREVIEW, koinEngine
 - Member account/round/ledger GET handlers and Admin overview call `settleDueRounds`; these GET handlers can mutate due-round settlement state.
 - D1 currently has no Koin account, ledger, round, policy version, or provisioning operation rows, but Global policy is not paused and the Admin write surface can create the state needed to enable rounds.
 - Evidence and exact route inventory: `evidence/run312-live-worker-v89-koin-admin-write-surface-20261219-0156wib.md`. Gate 0 remains NO-GO.
+
+
+
+## Run 314 — deployed Koin Admin write-route recheck
+
+- Deployed v89 exposes Admin GET `/api/admin/koin/overview`, `/policies`, `/audit`, `/batches`, and `/accounts/{userId}`; POST `/policies/global`, `/policies/per-user`, `/pause`, and `/accounts/{userId}/provision`.
+- The deployed Admin Global and Per User forms submit to the policy POST routes; the provisioning form submits to the per-user provisioning POST route. No POST was sent.
+- Member routes include GET policy/account/rounds/ledger and POST rounds. Deployed v89 checks role `admin|owner` for Admin Koin routes and `user` for Member Koin routes; its Owner role resolution still lacks `owner_guard` enforcement.
+- GET Admin overview and Member account/rounds/ledger handlers call `settleDueRounds`; these GET paths may perform settlement writes when due rounds exist. This was source-inspected only; no route request was sent.
+- Production `koin_policy_control.is_paused=0`, no Global policy exists, and Koin accounts/rounds/ledger are empty. The live write surface can nevertheless create policy and provisioning state; Gate 0 remains NO-GO.
+- Evidence: `evidence/run314-owner-bootstrap-koin-write-gate-20261219-0327wib.md`.
