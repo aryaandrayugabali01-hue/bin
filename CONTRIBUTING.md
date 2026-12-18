@@ -1,14 +1,15 @@
 # Contributing to BINER
 
-## Before changing code
+## Product authority and change control
 
-1. Read AGENTS.md, docs/EXECUTION_WORKFLOW.md, docs/BINER_EXECUTION_STATE.md, and docs/BASELINE_MANIFEST.md.
-2. Confirm the current branch, commit, and working-tree state. Resume from the execution checkpoint.
-3. Treat the active BINER v1.1 reference package and later explicit, dated BOS amendments as the product authority. Do not restore superseded rules from historical package material.
+1. Baca paket aktif `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` dan verifikasi SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad` sebelum pekerjaan produk.
+2. README di dalam paket adalah otoritas tertinggi. Ikuti rantai otoritas dokumen yang tercantum di dalamnya. `99_ARSIP_NON_AKTIF`, dokumen repository lama, prompt lama, mockup lama, dan asumsi tidak mengubah ketentuan aktif.
+3. Perlakukan source, migration, fixture, dan dokumen repository sebagai bukti implementasi, bukan keputusan produk. Catat konflik sebagai mismatch; jangan mengangkat nilai kode atau default migration menjadi aturan produk.
+4. Catat branch, full commit SHA, working tree, Worker version/traffic, dan D1 binding sebelum perubahan. Lanjutkan dari progress ledger Gate 0 terbaru.
 
 ## Local validation
 
-Use Node.js 20 or newer.
+Gunakan Node.js 20 atau lebih baru.
 
 ```sh
 npm install
@@ -19,13 +20,13 @@ npm run check
 npm test
 ```
 
-Use unique local-only credentials in .dev.vars. Never commit .dev.vars, .env, API tokens, passwords, or production data.
+Gunakan kredensial lokal/QA unik pada `.dev.vars`. Jangan commit `.dev.vars`, `.env`, API token, password, secret value, atau data produksi.
 
 ## Pull requests
 
-- Keep changes narrowly scoped and add regression tests for changed invariants.
-- Preserve the existing Worker, D1 database, binding, domain, identity model, public pages, and historical data.
-- Include the exact tests run, results, affected paths, migration impact, and remaining risks in the PR description.
-- Never change an already-applied migration. Add a new migration only after local D1 validation and a documented recovery plan.
-- Do not use CI success as proof of production acceptance. Production release requires the explicit Gate 0 decision and approved release workflow.
-- Do not perform remote migrations, production data mutations, secret changes, Owner provisioning, or Worker deployment outside the approved release process.
+- Batasi perubahan pada ruang lingkup yang diperlukan dan tambahkan regression test untuk invariant yang berubah.
+- Pertahankan Worker, D1, binding, domain, model identitas, halaman publik, dan data historis existing.
+- Cantumkan command test, hasil, file yang berubah, dampak migration, dan risiko tersisa.
+- Jangan mengubah migration yang sudah diterapkan. Tambahkan migration hanya setelah Gate 0 GO, validasi D1 lokal, dan recovery plan terdokumentasi.
+- CI success bukan bukti penerimaan produksi. Rilis produksi memerlukan keputusan Gate 0 eksplisit dan workflow release yang disetujui.
+- Jangan menjalankan remote migration, mutasi data produksi, perubahan secret, provisioning Owner, atau deployment Worker di luar release process yang disetujui.
