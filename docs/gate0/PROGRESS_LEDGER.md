@@ -5755,3 +5755,14 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Passed steps: checkout, Node 22 setup, runtime-change detection, `npm run source:pack`, `npm install --no-audit --no-fund`, and `npm run db:local` (full migration chain on isolated local D1).
 - Still running: `npm run check && npm test`. Current conclusion: **IN_PROGRESS**, not PASS.
 - No production deployment job was invoked. Production D1 remains unchanged at 28 applied migrations through 0028.
+
+
+## Run 298 final CI/merge checkpoint (2026-12-18T16:31:30+07:00)
+
+- PR #116 was marked ready and squash-merged to main as `8fe10af01a2cf474e9282e6656b91998ffee7e64`. The merged diff is limited to Owner preflight script, its tests, and one workflow step label.
+- Exact-head GitHub Actions run `50267728964` completed SUCCESS: `npm run source:pack`, dependency installation, `npm run db:local` through migration 0030, `npm run check`, and `npm test`; **387/387 passed, 0 failed, 0 skipped**. Pull-request deploy job was skipped.
+- Main push validation run `50268281992` was queued at latest poll; production deploy was not initiated.
+- Migration correction: main contains both 0029 and 0030; production remains at 0028. The earlier Run298 notes naming only 0029 were incomplete; this checkpoint records the full inventory.
+- Production boundary remains unchanged: Worker v89; D1 rows_written=0 / changed_db=false; no public/auth source, balances, ledger, rounds, settlements, users, sessions, or secrets changed.
+- Gate 0 remains **NO-GO**.
+- **Next exact task:** monitor main validation run `50268281992` and verify deploy job is skipped; then continue `G0-PUBLIC-LEGAL-VISUAL-COMPARE-050` and remaining market/Owner runtime acceptance.
