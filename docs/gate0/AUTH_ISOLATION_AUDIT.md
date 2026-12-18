@@ -1,3 +1,17 @@
+## Run 304 — production Owner and session isolation revalidation (2026-12-18)
+
+Production D1 aggregate snapshot: users=5 (admin=1, Member=4, Owner=0); `owner_guard`=0; Koin accounts/ledger/rounds=0. Deployed Worker v89 has no `OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY` binding names. No secret values were read.
+
+Current main source expects those Owner secret names for bootstrap/login, while the existing production Worker is still v89 and was not updated. Current main's Owner authorization path does not yet enforce the full singleton guard contract present in candidate PR #102.
+
+PR #102 remains OPEN/unmerged at head `7390f5c539a491c852227a475b2b623372671511`, based on `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`, which predates current main `ab4c068338c2aa26f6c3dc43237b832b1d53afc3`. Its last recorded exact-head validation passed 369 tests with 3 TODO; it has no independent review and has not been deployed. It must be synced and revalidated against current main in a non-production branch before review.
+
+Member Koin endpoints use server-session `user.id` for account/round/ledger ownership. Per User policy target IDs are validated against active, verified Member accounts. This source-level ownership check is not a substitute for A/B live acceptance; production has no Koin accounts or rounds to test.
+
+Full evidence: [Run 304 reconciliation](evidence/run304-current-main-production-reconciliation-20261218.md).
+
+---
+
 ## Run 282 — deployed Worker Owner-session mismatch
 
 Active Worker v89 content confirms the route-level cookie selection: `/api/admin/koin/*` resolves only `biner_admin_session`; `biner_owner_session` is selected only for `/api/owner/*`. The deployed bundle does not contain `requireKoinAdminUser`, although current main does. Worker settings lack `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY`; production counts remain Owner=0 and `owner_guard`=0.
