@@ -7324,3 +7324,18 @@ All production SQL was SELECT-only (`rows_written=0`, `changed_db=false`). Publi
 **Final decision remains NO-GO.** Do not proceed to functional rounds, Koin ledger/provisioning, migrations or production release. Candidate Owner preflight code is not accepted until exact-head CI and review are available. The public-route baseline and remaining market, rollback, restore, API-consumer and Member acceptance items remain open.
 
 Evidence: [Run 296](evidence/run296-owner-preflight-state-d1-live-20261218-1528wib.md).
+
+
+## Run 297 decision refresh — public routes and live source/schema recheck (2026-12-18T15:42+07:00)
+
+| Gate 0 area | Current status | Run 297 evidence |
+|---|---|---|
+| Public route/asset HTTP baseline | **PASS** | 41 GET routes: 38×200, 2 expected 404, 1 expected 410; 22/22 source-defined static assets 200; 19/19 prior route statuses unchanged. |
+| Public visual baseline | **PARTIAL** | Fresh 390×844 screenshot/hash stored; current capture is not mobile-emulated; Browser Rendering mobile screenshot attempt was 429; approved historical reference and numeric pixel diff remain BELUM DIKETAHUI. |
+| Worker/deployment identity | **PASS FOR OBSERVATION** | Worker biner v89, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic. |
+| D1 identity/state | **PARTIAL / NO-GO FOR FUNCTIONAL QA** | 24 application tables, 28 migrations through 0028; Koin accounts/ledger/rounds/policies/batches/audit all 0; Owner and owner_guard 0. SELECT metadata: `rows_written=0`, `changed_db=false`. |
+| Outcome/Admin contract | **NO-GO** | Active source and production triggers force PROBABILITY-only and 85–95% profit; final ZIP requires BATCH_QUOTA and 89–95%. |
+| Owner bootstrap/custody | **NO-GO** | Owner secret bindings absent from active Worker settings; D1 Owner 0 and owner_guard 0. |
+
+**Final decision remains NO-GO.** Public HTTP route coverage has improved, but visual acceptance, Owner readiness, final outcome/payout contract, canonical market mapping, restore/rollback acceptance and live Koin account isolation remain critical. No functional phase, migration, provisioning or production release is authorized.
+
