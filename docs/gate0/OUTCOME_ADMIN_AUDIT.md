@@ -1514,3 +1514,11 @@ Current-main migration `0029_seed_global_winrate_50.sql` inserts a fixed Global 
 - Settlement concurrency guard and D1 triggers prevent duplicate settlement; integration tests prove a transient write failure leaves RUNNING, concurrent retries settle once, repeated settle returns zero, and ledger balances reconcile.
 - Critical unresolved: database stores only RUNNING/SETTLED technical lifecycle. Cron and Member GET reads call settleDueRounds for due RUNNING rounds. The active ZIP requires error/timeout/disconnect/restart/reconciliation to remain technical and recover from server state without automatic settlement/refund. Current implementation does not explicitly model those technical states or test their recovery; due-time auto-settlement may be compatible only if server record is authoritative, but this is BELUM TERBUKTI.
 - Payout range remains 85–95% profit, not 89–95%. Evidence: evidence/run300-round-recovery-settlement-audit-20261218.md.
+
+## Run 303 — live D1 trigger verification
+
+- Production koin_policy_config_only_winrate trigger permits Global PROBABILITY only; BATCH_QUOTA is rejected despite the table enum and batch table existing.
+- koin_round_probability_only rejects non-PROBABILITY rounds and requires the old 1.85x–1.95x payout snapshot. Settlement trigger enforces 85–95% win profit and exact old multiplier arithmetic.
+- The trigger set permits only planned_outcome MENANG/KALAH and RUNNING→SETTLED; no durable technical state/reconciliation state is represented in koin_rounds. Due-round settlement can therefore convert an unresolved RUNNING record into the preplanned outcome.
+- Admin Winrate runtime and D1 trigger contract do not satisfy active ZIP's BATCH_QUOTA, 0.89–0.95 profit factor, 50,000 Koin maximum, or technical recovery requirements. Outcome/Admin remains NO-GO.
+- Evidence: evidence/run303-api-transport-regression-20261218.md.
