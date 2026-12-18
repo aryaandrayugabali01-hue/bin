@@ -4057,3 +4057,13 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - Main HEAD `8fe10af01a2cf474e9282e6656b91998ffee7e64`; Actions run `50268281992` (push) is IN_PROGRESS.
 - `source:pack`, dependency installation, and the complete local D1 migration chain through 0030 have passed. `npm run check && npm test` is still running.
 - No production deploy job is eligible for this push event. Production Worker v89 and D1 migration 0028 remain unchanged.
+
+
+## Run 299 — main CI completion and Owner preflight regression (2026-12-18T17:30:25+07:00)
+
+- Main Actions #1770 / run `50268281992`: **SUCCESS**. The `validate` job passed source packing, dependency installation, full local D1 migration chain through 0030, `npm run check`, and `npm test`. The production deploy job was **SKIPPED**.
+- PR #116 exact-head CI run `50267728964` remains PASS at 387/387 tests, but its review thread at `scripts/check-owner-secrets.mjs:154` is unresolved P1.
+- PR #117 adds the D1 Query API regression fix and tests. Exact-head run `50276955947` was IN_PROGRESS at the latest poll; no pass or merge is claimed.
+- Production D1 remains at 28 applied migrations through 0028. Migrations 0029 and 0030 were applied only to isolated local D1 during CI.
+- Production Worker v89 and D1 remained unchanged; no release workflow dispatch, migration, export, restore or rollback was executed.
+- Gate 0 remains NO-GO.
