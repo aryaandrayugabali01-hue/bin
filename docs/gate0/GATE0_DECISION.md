@@ -7592,3 +7592,18 @@ Cloudflare confirms v89 was uploaded via Wrangler and its metadata contains no G
 | QA / release | **PARTIAL** | Main CI run 1779 validate passed, deploy job skipped; no production deployment or restore rehearsal. |
 
 **Overall Gate 0: NO-GO.** External consumer identity remains unverified and production v89 is not current main. No functional round/ledger/schema/data phase is authorized by this review. Evidence: `docs/gate0/evidence/run301-api-external-consumer-compatibility-20261218.md`.
+
+
+## Run 302 — API route compatibility decision (2026-12-18T19:25:30+07:00)
+
+| Decision area | Run 302 result | Evidence / consequence |
+|---|---|---|
+| Deployed route/session parity | **NO-GO** | v89 Admin Koin accepts only Admin cookie; Owner bootstrap requires pre-existing Owner cookie. Current main contains dispatch fixes not present in v89. |
+| Member API wiring | **NO-GO** | Main Member UI calls Koin API; deployed v89 Member UI has no `/api/koin/*` call sites. |
+| Canonical symbols / D1 | **NO-GO** | Main accepts four canonical symbols; production schema still checks legacy `.vxc` values because migration 0030 is unapplied. |
+| BATCH_QUOTA / payout | **NO-GO** | No POST batch route; policy handler and production triggers reject BATCH_QUOTA; current contract still enforces 85–95% profit / 1.85x–1.95x total multiplier. |
+| Technical recovery | **NO-GO** | Member/Admin GET routes invoke `settleDueRounds`; technical-state no-auto-settlement behavior is not proven. |
+| Owner readiness | **NO-GO** | Production Owner/owner_guard counts are zero and Worker settings have no Owner/bootstrap secret binding names. |
+| Public/auth smoke | **PARTIAL** | Current-run HTTP statuses unavailable because direct web open was inaccessible and Browser Rendering returned 429. Public pages remain untouched. |
+
+**Task 066: PARTIAL / NO-GO. Overall Gate 0: NO-GO.** No functional round, ledger, schema, provisioning, or production data phase is authorized. Evidence: `evidence/run302-api-route-compatibility-20261218.md`.
