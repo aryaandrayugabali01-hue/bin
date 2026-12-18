@@ -2269,3 +2269,15 @@ Cloudflare Browser Rendering captured two additional public routes on the unchan
 | /terms | evidence/public/2026-12-18-terms-v89-1440x900.png | c590eb7243c8def62e4285649dbf9b70724e0adb09aa1c505b04c06d41c83a0c | 1,378,693 |
 
 Both screenshots were captured via the existing Cloudflare Browser Rendering API and stored as binary PNG blobs on the audit branch. Root desktop 1440×900 evidence already exists from Run 281/282. Admin and Owner desktop captures remain incomplete. No pixel-diff/SSIM was run in this pass; public visual baseline remains PARTIAL. Direct web opens during this run returned tool-level URL-inaccessible errors and are not treated as HTTP failures.
+
+
+### Run 288 — authenticated shell desktop captures — 2026-12-18T07:34:00+07:00
+
+Additional full-page PNG screenshots from the unchanged Worker v89 deployment, all 1440×900 CSS px, DPR 1, desktop:
+
+| Route | Artifact | SHA-256 | Bytes | Navigation status |
+|---|---|---|---:|---:|
+| /admin/login | evidence/public/2026-12-18-admin-login-v89-1440x900.png | a04939e68f957211d7ba744e7997001b4fe9b450663c93286667ab9ab2e625fb | 241,069 | not exposed by screenshot endpoint; prior 390×844 route smoke 200 |
+| /owner/login | evidence/public/2026-12-18-owner-login-v89-1440x900.png | b1406b0d3a77ac46c2c313c4d30868def217eba366ffee0598cf93c0c7b9535f | 238,002 | 200 (snapshot metadata) |
+
+Privacy and Terms desktop PNGs are recorded in the preceding Run 288 section. Root desktop screenshot remains in Run 281/282 evidence. All five canonical public/auth screens now have desktop screenshot artifacts. Numeric same-viewport pixel-diff against the approved historical reference is still incomplete; overall public baseline remains PARTIAL.
