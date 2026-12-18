@@ -7237,3 +7237,12 @@ All production SQL was SELECT-only (`rows_written=0`, `changed_db=false`). Publi
 - Production D1 remains at migration 0028; migration 0029 was not applied. No production Worker, D1, balance, ledger, round, settlement, user, session or secret changed.
 - PR #115 rollback regression was updated to use the new no-op migration filename at head `40e8ff1e195132a7317078e3e6db3060bd495fe7`; exact-head Actions #1745 was in progress at capture.
 - The 50% seed mismatch is closed in main source, but restore rehearsal remains unverified because the GitHub Actions Cloudflare token secret availability is BELUM DIKETAHUI and the current restore workflow has not been dispatched. BATCH_QUOTA/payout, Owner custody, v88 rollback, market/public/Member acceptance remain critical blockers.
+
+
+## Run 294 CI follow-up — main validation PASS (2026-12-18T13:43:57+07:00)
+
+- Main merge commit `cb9bb6a35f6f1a5bbb003f0728159de9cd170ae0` completed Actions #1744 / run `50241883548`: SUCCESS. `npm run source:pack`, full local D1 migration history, `npm run check`, and `npm test` passed; test summary 381/381, 0 failed, 0 skipped.
+- Run #1744 had only the `validate` job. No production deployment job was created or run.
+- Production remains Worker v89 / 100% traffic and D1 migration 0028; read-only post-merge SELECT confirms active Owner 0, `owner_guard` 0, legacy wallets 18, Koin accounts/ledger/rounds/policies/batches 0, `rows_written=0`, `changed_db=false`.
+- PR #115 head `40e8ff1e195132a7317078e3e6db3060bd495fe7` is still running its exact-head validation after adapting the rollback test to the no-op 0029 migration. Do not merge it until this run finishes successfully.
+- Gate 0 remains NO-GO: Owner custody/configuration, BATCH_QUOTA, payout range, rollback safety, restore rehearsal, market freshness and public/Member acceptance remain unresolved.
