@@ -112,3 +112,9 @@ test('All Symbols quote refresh respects provider Retry-After as well as the nor
   assert.ok(ui.includes("state.koinMarketQuotesRetryAt=retrySeconds>0?Date.now()+Math.min(86400,retrySeconds)*1000:0"));
   assert.ok(ui.includes("Date.now()+30000"));
 });
+
+test('Each displayed Market Reference price view links the required Twelve Data attribution', () => {
+  assert.ok(ui.includes('href="https://twelvedata.com"'));
+  assert.ok(ui.includes('Source: <a class="biner-data-attribution"'));
+  assert.equal(ui.split('class="biner-data-attribution"').length - 1, 3);
+});
