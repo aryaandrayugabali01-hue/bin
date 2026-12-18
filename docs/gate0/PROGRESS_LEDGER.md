@@ -5784,3 +5784,18 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Final SELECT-only D1 confirmation: Koin accounts/ledger/rounds 0; Owner/owner_guard 0; `rows_written=0`, `changed_db=false`.
 - Main push validation run `50268281992` remains IN_PROGRESS; no production deploy job or mutation has occurred.
 - Current audit branch head before this checkpoint: `514ee5b36b4fbfeb6cc447704f37ade3a6d084f9`.
+
+
+## Run 299 — live Gate 0 refresh and D1 metadata preflight regression (2026-12-18T17:30:25+07:00)
+
+- Exact authority ZIP reopened and verified: SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP CRC PASS; manifest 64/64 payload hashes and byte lengths PASS.
+- Main `8fe10af01a2cf474e9282e6656b91998ffee7e64`; Actions #1770 / run `50268281992` SUCCESS. `npm run check`, `npm test`, and isolated local D1 migrations through 0030 passed; 387/387 tests from the exact PR #116 run remain the last reported count. Main push deploy job was SKIPPED.
+- Fresh Cloudflare identity: Worker `biner` v89, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic. D1 `biner-db` production UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, 24 application tables, 28 applied migrations through 0028.
+- Fresh read-only production counts: Owner 0, owner_guard 0, active Admin 1, active Members 3, legacy wallets 18; Koin accounts, ledger, rounds, policy versions, batches and Admin operations all 0. SELECT metadata: `rows_written=0`, `changed_db=false`. No PII selected.
+- Worker secret binding names/types only: Admin and Google bindings present; Owner direct credentials and bootstrap binding absent. Secret values not read.
+- PR #116 has an unresolved P1 review thread at `scripts/check-owner-secrets.mjs:154`. Official Cloudflare D1 Query API example permits `changed_db=true` with `rows_written=0`; the merged preflight incorrectly rejected this valid SELECT metadata.
+- Opened PR #117, exact head `55b61f76678d2a9b82a1e28fe750158909e2125d`, limited to Owner preflight and its regression tests. Exact-head Actions run `50276955947` was IN_PROGRESS at final poll; no pass or merge claimed.
+- Legal desktop screenshot artifacts were inspected. The stored v65 historical captures are incomplete and cannot serve as a valid diff reference; current v89 screenshots are retained. Legal visual comparison remains PARTIAL.
+- Production boundary: no public/auth source, Worker deployment, D1 schema/data, balances, ledger, rounds, settlements, users, sessions, or secrets changed. Gate 0 remains NO-GO.
+- Evidence: `evidence/run299-live-owner-d1-main-ci-and-preflight-regression-20261218-1730wib.md`.
+- Next exact task: `G0-OWNER-PREFLIGHT-D1-META-REGRESSION-052` — monitor PR #117 exact-head CI and review; then continue `G0-PUBLIC-LEGAL-VISUAL-COMPARE-050`.
