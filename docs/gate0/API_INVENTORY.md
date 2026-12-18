@@ -2958,3 +2958,11 @@ Live GET /api/health returned HTTP 200 and reports mode KOIN_PREVIEW, koinEngine
 - Production has zero Koin accounts/rounds/ledger and zero Owner rows, so runtime A/B testing against provisioned production QA accounts was not performed. Synthetic source-level tests are not production account evidence.
 
 **Gate 0 API/auth status: PARTIAL.** Session-derived ownership is source-verified and synthetic tests cover the main Koin paths, but profile A/B coverage, external consumers, Koin-specific rate limits, GET-triggered settlement acceptance and real QA account evidence remain open.
+
+
+## Run 299 follow-up — Market Reference route behavior (2026-12-18T17:30:25+07:00)
+
+- Current main `src/index.js` blob `703d651298f3c33f82819ee94c4afff0263de876`, lines 635–640: GET `/api/market` calls `marketData()` with no symbol argument; the symbol query accepted by the public-path guard is not passed to a symbol-specific loader. The route returns a generic snapshot or a no-data fallback.
+- `src/market-data.js` blob `d6913319fcdf4268022f8ef6cee02b157f24fc43` supports PAXG/BTC/ETH/BNB/SOL/XRP/GOLD chart symbols and omits 30m; the required XAU/USD and EUR/USD references are not implemented in this module.
+- Deployed Worker v89 source-to-main mapping and exact live endpoint contract remain BELUM DIKETAHUI. Market Reference Gate 0 item remains NO-GO.
+- Evidence: `evidence/run299-market-reference-source-recheck-20261218.md`.
