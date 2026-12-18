@@ -38,7 +38,7 @@ test('snapshot restore and current migration history run local-only after produc
 test('restored snapshot verifier requires migrations through 0033, canonical symbols, seed, stake cap and batch retirement', () => {
   assert.match(verifier, /PRAGMA integrity_check/);
   assert.match(verifier, /PRAGMA foreign_key_check/);
-  assert.match(verifier, /0033_retire_batch_policy_writes\\.sql/);
+  assert.match(verifier, /0033_retire_batch_policy_writes\.sql/);
   assert.match(verifier, /effective_at<=/);
   assert.match(verifier, /global-winrate-default-50-20261218/);
   assert.match(verifier, /POLICY_ENABLED/);
