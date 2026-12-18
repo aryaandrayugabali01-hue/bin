@@ -965,3 +965,13 @@ The candidate branch retains the five allowed intervals exactly, restores `koinL
 - Production `TWELVE_DATA_API_KEY` binding is absent. Exact account entitlement for BTC/USDT and ETH/USDT, exchange mapping and commercial display rights remain BELUM DIKETAHUI.
 - Official Twelve Data business pricing and usage guidance state Basic is internal/non-display; Venture or Enterprise is required for user-facing app/site prices/charts, subject to exchange licensing and additional regional approval. Attribution is required next to external data. Sources: https://twelvedata.com/pricing-business ; https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data ; https://support.twelvedata.com/en/articles/12647398-attribution-rules .
 - No production key, D1 cache migration or Worker change occurred.
+
+
+## Run 310 — official commercial-use and symbol-catalog recheck (2026-12-19)
+
+- Official Twelve Data business pricing currently lists Venture from USD 149/month for 610 API credits/minute. Venture/Enterprise permit commercial external display subject to exchange licensing; price data for regions outside the United States requires additional commercial approval.
+- Basic is internal/non-display only with 800 API credits/day. It does not satisfy the user-facing Member chart/display requirement. Redistribution into another company's system is a separate Enterprise+ use case.
+- Official symbol-catalog guidance directs crypto pair verification to `/cryptocurrencies` and its available-exchange metadata. Direct API catalogue access through the current web reader failed; exact-pair searches for BTC/USDT and ETH/USDT returned no result. Exact pairs, exchange mapping and account entitlement remain BELUM DIKETAHUI.
+- PR #124 remains open/unmerged; exact-head CI #1941 had 438 passing tests and deploy skipped. No Twelve Data secret binding or production route is present in Worker v89.
+- Sources: https://twelvedata.com/pricing-business ; https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data ; https://twelvedata.com/terms ; https://support.twelvedata.com/en/articles/5620513-how-to-find-all-available-symbols-at-twelve-data .
+- Evidence: `evidence/run310-live-d1-public-provider-branch-recheck-20261219-0023wib.md`.
