@@ -14,9 +14,9 @@ Authority: ONLY the active package `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`,
 | 4. API | Member ownership uses session user; Admin Per User target is validated. Current policy writer rejects batch fields. Full external consumer/rate-limit/recovery inventory remains incomplete. | PARTIAL |
 | 5. DB/ledger | Production D1 has 28 migrations, zero Koin operational rows, and incompatible probability/payout/stake triggers. | NO-GO |
 | 6. Outcome/Admin | Main PR #123 retires BATCH_QUOTA; current payout is 85–95%, not ZIP 89–95%; 50% seed and 50k cap are not specified by ZIP. | NO-GO |
-| 7. Market Reference | PR #124 is non-production, exact-head CI queued; Worker secret, plan rights, source freshness threshold, and 429 behavior unresolved. | NO-GO |
+| 7. Market Reference | PR #124 is non-production, exact-head CI in progress; Worker secret, plan rights, source freshness threshold, and 429 behavior unresolved. | NO-GO |
 | 8. Auth/isolation | Production Owner=0 and owner_guard=0; Owner secret names absent; PR #102 open, stale, and unreviewed; production A/B Koin data absent. | NO-GO |
-| 9. QA/release | Main CI passed; deploy skipped. PR #124 CI queued. Rollback/restore and public baseline are not fully proven. | PARTIAL |
+| 9. QA/release | Main CI passed; deploy skipped. PR #124 CI in progress. Rollback/restore and public baseline are not fully proven. | PARTIAL |
 | 10. Overall | Multiple critical product, security, data, market, and public-baseline blockers remain. | **NO-GO** |
 
 ### Critical blockers
@@ -7767,3 +7767,8 @@ Correction: prior Run 303 evidence that described 50,000 as the active ZIP maxim
 - Current main 7b77dfbf132c60d9cc985a4aca6b522e4ec6076f Actions #1868 SUCCESS: npm run check PASS, npm test 404/404 PASS, isolated local D1 migration history PASS; production deploy SKIPPED.
 - This is code/CI evidence only. The 50% Global seed and 50,000 stake cap in migrations 0031/0032 are not specified by the active ZIP and remain unapproved; production D1 remains at 0028.
 - Gate 0 remains NO-GO.
+
+
+### Follow-up — PR #124 current head (2026-12-18T14:40:47Z)
+
+Latest observed PR #124 head is `c8590504beacd19513e154636f495f72f6118543`; exact-head Actions run `50317770095` is IN_PROGRESS. The PR remains OPEN/unmerged and non-production. Gate 0 remains NO-GO.
