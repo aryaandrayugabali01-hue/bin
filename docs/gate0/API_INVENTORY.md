@@ -3078,3 +3078,10 @@ Live GET /api/health returned HTTP 200 and reports mode KOIN_PREVIEW, koinEngine
 - PR #120 head 0e0126b64629ea6d2b91872dd5c5fac9748b8bc4 passed Actions #1853: npm run check PASS and npm test 400/400 PASS.
 - 429 candidate response includes Retry-After: 900; unsupported methods/OPTIONS remain closed without CORS allow headers; cross-origin mutations are rejected; Member client has no automatic retry.
 - This is candidate-only evidence. Production v89 still lacks the current-main same-origin guard and retry metadata. No deployment.
+
+
+## Run 308 — Market Reference candidate endpoint boundary (2026-12-18T22:24:00+07:00)
+
+- PR #124 candidate adds `GET /api/koin/market?symbol=...&interval=...`, restricted to Member session role. It is not merged into main and is not present in production Worker v89.
+- Candidate market endpoint uses shared D1 cache and provider-budget records. The round creation path and settlement path do not call the Market Reference provider and do not accept a market price as an outcome input.
+- Candidate exact-head CI #1941 passed 438/438; deployment skipped. Production provider key/entitlement remains absent/unverified.
