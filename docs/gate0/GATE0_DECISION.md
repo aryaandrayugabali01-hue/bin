@@ -7654,3 +7654,12 @@ Overall Gate 0 remains NO-GO. Candidate PR #120 is draft/undeployed. No function
 
 - Source-map baseline for deployed v89 points to commit 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f. Current main bdc1d9246c6ec7ca72d369b8480264f0d7440636 is 31 commits ahead / 0 behind.
 - Delta includes active API/UI changes and unapplied migrations 0029/0030. Production remains v89 and D1 remains 0028. Worker/source/schema release parity remains NO-GO.
+
+## Run 303 — API transport regression acceptance
+
+| Decision area | Result | Evidence / consequence |
+|---|---|---|
+| API transport regression candidate | PASS | PR #120 exact head 0e0126b; Actions #1853 source pack, npm run check and npm test 400/400 PASS; deploy SKIPPED. |
+| Production API transport | NO-GO | Candidate is undeployed; active Worker v89 remains 31 commits behind current main. |
+
+This closes the candidate test task only. Overall Gate 0 remains NO-GO.
