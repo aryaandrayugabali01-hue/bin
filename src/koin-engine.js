@@ -209,7 +209,7 @@ export function validateRoundInput(body) {
   if (![15,30,45,60,300].includes(duration)) throw Object.assign(new Error('Durasi ronde tidak didukung.'), { status: 400, code: 'INVALID_DURATION' });
   const stakeCents = parseKoinCents(body.stake ?? body.amount ?? body.koin);
   return { symbol, direction, duration, stakeCents };
-}  return { symbol, direction, duration, stakeCents };
+}
 }
 async function allocateBatchRound(env, userId, policy, now) {
   const scope = policy.scope;
