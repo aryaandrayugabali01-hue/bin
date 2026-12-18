@@ -26,3 +26,10 @@ BEFORE INSERT ON koin_policy_batches
 BEGIN
   SELECT RAISE(ABORT, 'KOIN_POLICY_BATCHES_RETIRED');
 END;
+
+DROP TRIGGER IF EXISTS koin_policy_batches_retired_update;
+CREATE TRIGGER koin_policy_batches_retired_update
+BEFORE UPDATE ON koin_policy_batches
+BEGIN
+  SELECT RAISE(ABORT, 'KOIN_POLICY_BATCHES_RETIRED');
+END;
