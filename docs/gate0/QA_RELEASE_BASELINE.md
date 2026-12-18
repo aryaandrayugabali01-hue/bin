@@ -4236,3 +4236,9 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - Source pack PASS; dependency install PASS; full D1 migration history on isolated local D1 PASS; npm run check PASS; npm test 400/400 PASS, 0 failures, 0 skipped.
 - The 4 new transport regressions passed. Worker deployment job SKIPPED; no production resources changed.
 - API transport candidate QA is PASS; Gate 0 remains NO-GO because production parity, Owner readiness, schema/outcome, public baseline and recovery blockers remain.
+
+## Run 303 — current main 7b77 release recheck
+
+- Main HEAD 7b77dfbf132c60d9cc985a4aca6b522e4ec6076f; Actions #1868 was IN_PROGRESS at capture. Do not infer success from commit-message text.
+- New main migrations 0031/0032 have not been applied to production D1 (production remains 0028). 0031's 50.00% seed and 0032's 50,000 cap are not defined by the active ZIP.
+- Production Worker v89 remains 100% traffic. No deploy or D1 mutation.
