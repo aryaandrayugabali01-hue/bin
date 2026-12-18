@@ -96,3 +96,9 @@ Production pages/auth, Worker, traffic, D1 schema/data, balances, ledger, rounds
 - Updated `AGENTS.md` on candidate branch `candidate/gate0-zip-contract-owner-20261219`, commit `6babdd4e45aa2958535168232a1a590c2060f581`, to link the tracked Gate 0 ledger, decision matrix, and evidence folder on `audit/gate0-v11`. This addresses the automated P1 review's missing local evidence path without copying or duplicating audit files into the candidate.
 - Added PR #126 comment ID `7852621681` requesting a fresh Codex review of the new candidate head. Review and exact-head CI for `6babdd4e45aa2958535168232a1a590c2060f581` are pending; the Contents API commit did not produce a new Actions run at the time of this check.
 - P2 payout/config mismatch remains unresolved and is intentionally not changed before Gate 0 GO.
+
+
+## Run 314 D1 enforcement follow-up
+
+- Read-only inspection of `sqlite_master` confirms `owner_guard` has `singleton_id INTEGER PRIMARY KEY CHECK(singleton_id=1)` and `owner_user_id TEXT NOT NULL REFERENCES users(id)`.
+- No D1 trigger SQL references `owner_guard`; current DB enforcement of the Owner/session relationship therefore depends on Worker code, not a database trigger. Owner rows and guard rows remain 0/0. Query metadata reports `rowsWritten=0`.
