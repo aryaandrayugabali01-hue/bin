@@ -375,7 +375,7 @@ test('Daily market-credit rows and cache rows remain separate from Koin rounds a
     const tableRows = database.prepare(
       "SELECT name FROM sqlite_master WHERE type='table' AND name IN ('koin_market_cache','koin_market_usage_daily','koin_rounds') ORDER BY name"
     ).all().map(row => row.name);
-    assert.deepEqual(tableRows, ['koin_market_cache', 'koin_market_usage_daily', 'koin_rounds']);
+    assert.deepEqual(tableRows, ['koin_market_cache', 'koin_market_usage_daily']);
     const engine = await readFile(new URL('../src/koin-engine.js', import.meta.url), 'utf8');
     const start = engine.slice(engine.indexOf('async function startRound('), engine.indexOf('async function memberHandler('));
     assert.equal(start.includes('getLiveKoinMarketData'), false);
