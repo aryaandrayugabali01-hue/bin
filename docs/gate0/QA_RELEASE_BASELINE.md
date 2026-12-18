@@ -3944,3 +3944,11 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - D1 current and ~7-day bookmark lookups passed; ~30-day lookup returned HTTP 500 / code 7500. Account plan/retention remains BELUM DIKETAHUI. No restore/export/rehearsal was run.
 - Official Cloudflare docs (2026-12-08) specify 7-day Free / 30-day Paid retention and destructive in-place D1 restore: https://developers.cloudflare.com/d1/reference/time-travel/. Worker rollback docs (2026-11-19) state rollback leaves connected D1 unchanged: https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/.
 - No production deployment, migration, D1 write, provisioning, export, restore, or rollback occurred. See [Run 292 evidence](evidence/run292-local-d1-contract-and-v88-restore-refresh-20261218-1131wib.md).
+## Run 293 — release preflight and rollback baseline (2026-12-18T12:31:22+07:00)
+
+- PR #114 mode-aware Owner secret preflight merged to main as `f4dd425da17290e15822a8aac1d9f18f1018cbde`. Exact-head run #1725 passed 378/378; full local migration history, source pack, `npm run check`, and `npm test` passed; production deploy skipped.
+- Main push CI #1736 (`50232627422`) was in progress at capture after the local migration step; no deployment is associated with this push event.
+- Live Worker v89 remains 100% traffic. v88 is still available but was uploaded before migration 0028; source lineage and D1 compatibility are BELUM DIKETAHUI. No rollback was attempted.
+- D1 current and ~7-day Time Travel bookmarks are available; ~30-day bookmark lookup failed with HTTP 500/code 7500. Effective plan/retention remains BELUM DIKETAHUI. No production export, restore or rehearsal was run. Cloudflare docs warn that D1 restore overwrites the database in place and Worker rollback leaves D1 unchanged: [Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/), [Worker rollback](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/).
+- No production D1 writes/migrations, Worker deployment, secret change, user provisioning, or restore/rollback occurred.
+
