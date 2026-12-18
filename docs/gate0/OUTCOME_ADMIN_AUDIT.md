@@ -1522,3 +1522,10 @@ Current-main migration `0029_seed_global_winrate_50.sql` inserts a fixed Global 
 - The trigger set permits only planned_outcome MENANG/KALAH and RUNNING→SETTLED; no durable technical state/reconciliation state is represented in koin_rounds. Due-round settlement can therefore convert an unresolved RUNNING record into the preplanned outcome.
 - Admin Winrate runtime and D1 trigger contract do not satisfy active ZIP's BATCH_QUOTA, 0.89–0.95 profit factor, 50,000 Koin maximum, or technical recovery requirements. Outcome/Admin remains NO-GO.
 - Evidence: evidence/run303-api-transport-regression-20261218.md.
+
+## Run 303 authority correction — initial Global Winrate
+
+- Active ZIP defines GLOBAL as the default scope and PER_USER as an override, but no active package document specifies a numeric initial Global target (including 50.00%).
+- Initial Global percentage is BELUM DIKETAHUI. Main migration 0031's 50.00% seed is unsupported by the active ZIP and must not be treated as an approved product default.
+- If no Global policy is configured, round readiness must remain unconfigured/disabled until an Admin configures an approved policy; do not invent a numeric seed.
+- Evidence: evidence/run303-active-zip-contract-reconciliation-20261218.md.
