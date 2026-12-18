@@ -2397,3 +2397,15 @@ Library file `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` reopened and ma
 - Cloudflare confirms `biner.my.id` is an enabled production Worker custom domain for service `biner`; source-to-main commit provenance remains BELUM DIKETAHUI.
 - Worker binding names were inspected only; secret values were not read. Owner and Twelve Data binding names are absent.
 - Mode: read-only production inspection + GitHub audit-branch documentation. No production mutation.
+
+
+## Run 310 — current identity refresh (2026-12-19T00:23:00+07:00)
+
+- Active ZIP name and SHA-256 reverified; ZIP integrity PASS; MANIFEST.json 64/64 payload byte lengths and SHA-256 PASS.
+- Repository main: `a50563416a4ae7a969aeba8c26a7555a7058b4a5`; existing audit branch `audit/gate0-v11`: `a5b6e65de04793cd5e6c7c6c5d6d418560cc8dc4` before Run 310 documentation commits.
+- Branch compare: audit branch is 1,188 ahead / 15 behind current main, merge base `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`. PR #60 remains draft/open and unmerged.
+- Worker `biner` v89 / 100% traffic, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`. Domain `biner.my.id`; D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Worker binding names were read without secret values. Owner and Twelve Data secret binding names remain absent.
+- Main CI #1925 and audit PR #60 CI #1949 both validate SUCCESS; production deploy jobs SKIPPED.
+- Mode: production read-only inspection + audit-branch documentation. No production resource/data mutation.
+- Evidence: `evidence/run310-live-d1-public-provider-branch-recheck-20261219-0023wib.md`.
