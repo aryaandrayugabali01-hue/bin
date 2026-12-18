@@ -2200,3 +2200,13 @@ A local in-memory SQLite fixture using the migration 0028 settlement trigger rej
 - Actual production trigger `koin_policy_config_only_winrate` rejects any Global distribution mode except PROBABILITY. `koin_round_probability_only` rejects BATCH_QUOTA and validates the old 18500–19500 total multiplier snapshot. Settlement trigger validates 85–95 profit percent, not the active ZIP's 89–95. The table CHECK permitting BATCH_QUOTA does not override these triggers.
 - D1 Studio query metadata: rows_written=0; changed_db=false. No migration, DDL or DML executed.
 - Evidence: `evidence/run302-api-route-compatibility-20261218.md`.
+
+## Run 303 — production D1 schema and legacy row-count refresh (2026-12-18T20:31:39+07:00)
+
+- sqlite_master read-only query returned 26 tables including Cloudflare internal _cf_KV. Applied migrations: 28, latest 0028_winrate_multiplier_contract.sql.
+- Actual koin_rounds DDL still restricts symbol to legacy XAUUSD.vxc/BTCUSD.vxc/CADJPY.vxc/EURUSD.vxc/EURCAD.vxc/XAGUSD.vxc; payout_factor_bp is 85–95 and total_multiplier_bp is 18500–19500. This does not match the active ZIP's canonical symbols and 89–95% win-profit factor.
+- koin_policy_versions table CHECK allows PROBABILITY/BATCH_QUOTA, but the current main insertPolicy source rejects distributionMode/mode/batchSize and production trigger constraints remain Probability/old-multiplier only. Table capability is not runtime acceptance.
+- Read-only row counts: users 5; legacy wallets 18; legacy ledger 0; deposit_requests 0; withdrawal_requests 0; exchange_trades 0; sessions 4; auth_identities 4. No personal records were selected or emitted.
+- Owner users 0; owner_guard 0; Koin accounts 0; Koin ledger 0; Koin rounds 0; policy versions 0; policy batches 0.
+- Both SELECT-only D1 Studio calls report rowsWritten=0. No DDL/DML, migration, provisioning, restore, or account mutation occurred.
+- Evidence: evidence/run303-api-transport-regression-20261218.md.
