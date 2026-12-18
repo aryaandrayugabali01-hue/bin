@@ -7413,3 +7413,8 @@ The production D1 triggers and current main source are now directly rechecked. `
 ## Run 299 follow-up — Market Reference source mismatch (2026-12-18T17:30:25+07:00)
 
 Current main `src/market-data.js` supports PAXG/BTC/ETH/BNB/SOL/XRP/GOLD and omits XAU/USD, EUR/USD and 30m. `GET /api/market` in `src/index.js` does not pass the symbol query to the chart loader. Cache TTL/stale fallback are 5s/60s in source, but the ZIP-specific freshness contract and deployed Worker source mapping remain BELUM DIKETAHUI. Market Reference stays NO-GO. Evidence: `evidence/run299-market-reference-source-recheck-20261218.md`.
+
+
+## Run 299 follow-up — public legal visual blocker (2026-12-18T17:30:25+07:00)
+
+Public legal desktop visual comparison remains PARTIAL. Historical Privacy is full-page 1440px, while historical Terms is viewport-only 1440×1000; current Run289 screenshot objects are truncated relative to their manifest sizes. A fresh matching Browser Rendering capture returned HTTP 429 and a 48,029-second wait, so no retry was made. Public pages remain untouched. Evidence: `evidence/run299-public-legal-screenshot-rate-limit-20261218.md`.
