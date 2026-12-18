@@ -1,3 +1,19 @@
+## Run 304 — active ZIP conformance decision (2026-12-18)
+
+The active ZIP requires both `PROBABILITY` and `BATCH_QUOTA`, with isolated Global and per-user batches, shuffled server-side allocation, and recorded partial/remainder handling. It requires win-profit factor 0.89–0.95 (step 0.01), giving total prize 1.89x–1.95x.
+
+Current main commit `ab4c068338c2aa26f6c3dc43237b832b1d53afc3` includes merged PR #123 and migration `0033_retire_batch_policy_writes.sql`, which rejects new batch policy/records. The current `insertPolicy` rejects distribution mode/batch fields and the round engine forces `PROBABILITY`. This is a direct product-spec regression and critical NO-GO.
+
+Current main/production payout logic uses 85–95% win-profit and total 1.85x–1.95x. The active ZIP requires 89–95% profit and total 1.89x–1.95x. Production triggers enforce the wrong lower bound.
+
+Migration 0031 seeds Global 50%; active ZIP does not specify an initial numeric Global value. Migration 0032 sets max stake 50,000; the active data contract explicitly says nominal min/max are unknown. Both values are therefore unsupported assumptions and must not be treated as approved product decisions.
+
+Policy versioning, effective time, actor/reason, audit, Global/Per User precedence, pause, server-side outcome, immutable snapshot, and idempotent settlement structures are present in source/schema, but batch mode and payout contract are incompatible. Production Koin tables are empty, so runtime settlement/recovery remains unexercised.
+
+Full evidence: [Run 304 reconciliation](evidence/run304-current-main-production-reconciliation-20261218.md).
+
+---
+
 ## Run 282 — server-side outcome and ledger trigger verification
 
 - Deployed Koin engine resolves GLOBAL and PER_USER policies by effective time/version; an enabled, unexpired Per User override takes precedence, otherwise Global is used. Global pause is checked before the override and blocks new rounds. The resolved policy is stored in immutable `policy_snapshot_json`.
