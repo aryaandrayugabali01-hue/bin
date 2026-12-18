@@ -4000,3 +4000,14 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - Post-merge production recheck: Worker v89 remains 100% traffic, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; D1 remains at 28 migrations through `0028_winrate_multiplier_contract.sql`, active Owner 0, `owner_guard` 0, legacy wallets 18, Koin accounts/ledger/rounds/policies/batches 0. D1 SELECT metadata: `rows_written=0`, `changed_db=false`.
 - The no-seed correction is source-merged but migration 0029 is not applied to production. The restore workflow is still not executed: GitHub Actions token availability is BELUM DIKETAHUI and the connected GitHub tools expose no workflow-dispatch action. No production export/restore/rollback occurred.
 - Gate 0 remains NO-GO due Owner custody/configuration, BATCH_QUOTA and payout 85–95 vs 89–95 mismatch, unsupported stake bounds, market symbol/timeframe mismatch and missing source timestamps, restore rehearsal, remaining profile/external-consumer/public/Member acceptance.
+
+
+## Run 295 — CI, deployment and restore capability refresh (2026-12-18T14:27:08+07:00)
+
+- Current main `f340abe74cdae8fe4284860327f52dbe3d03f382`; Actions #1751 / run `50242431769` validation job succeeded. Job log explicitly shows `npm run source:pack`, `npm run check && npm test`, profile A/B tests 381 and 382 passed, 382/382 total, 0 failed, 0 skipped. Deploy job was SKIPPED.
+- Cloudflare active Worker remains version 89 / 100% deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; D1 version is `production`, 24 tables, 28 applied migrations through 0028.
+- Current D1 Time Travel bookmark endpoint is available. Official Cloudflare documentation last updated 2026-12-08 states retention is 7 days on Workers Free and 30 days on Workers Paid, and restore overwrites the database in place. Account plan is BELUM DIKETAHUI. No restore was run.
+- Main workflow `.github/workflows/biner-gate0-production-restore.yml` uses `workflow_dispatch`; it exports production read-only and restores only into isolated local D1, then verifies and runs checks. The connected GitHub tools expose GET workflow access but no dispatch action; workflow dispatch and repository Cloudflare Actions secret availability remain BELUM DIKETAHUI.
+- Main branch API reports `protected=false`; required status checks are disabled. No repository settings were changed.
+- Local clone attempt failed due DNS resolution of `github.com`; local test execution was unavailable. GitHub Actions exact-main validation is the test evidence.
+- Evidence: [Run 295](evidence/run295-profile-ab-d1-worker-live-20261218-1427wib.md).
