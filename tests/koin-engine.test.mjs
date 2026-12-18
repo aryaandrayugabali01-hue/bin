@@ -226,6 +226,58 @@ test('Member round detail lookup is isolated by authenticated user ownership', a
   assert.deepEqual(valuesSeen,['11111111-1111-4111-8111-111111111111','member-B']);
 });
 
+test('Member account, round list and ledger reads use the authenticated session owner, not a client user_id', async () => {
+  const reads = [];
+  const DB = {
+    prepare(sql) {
+      const statement = {
+        values: [],
+        bind(...values) { this.values = values; return this; },
+        async all() {
+          reads.push({ sql, values: [...this.values] });
+          return { results: [] };
+        },
+        async first() {
+          reads.push({ sql, values: [...this.values] });
+          if (sql.includes('FROM koin_accounts WHERE user_id=?')) {
+            return { available_cents: 0, reserved_cents: 0, created_at: null, updated_at: null };
+          }
+          if (sql.includes('FROM koin_rounds WHERE user_id=?')) {
+            return { total: 0, active: 0, finished: 0, wins: 0, losses: 0 };
+          }
+          return null;
+        },
+        async run() {
+          reads.push({ sql, values: [...this.values] });
+          return { meta: { changes: 0 } };
+        }
+      };
+      return statement;
+    }
+  };
+  const authenticatedUser = { id: 'member-A', role: 'user' };
+  for (const path of [
+    '/api/koin/account?user_id=member-B',
+    '/api/koin/rounds?user_id=member-B',
+    '/api/koin/ledger?user_id=member-B'
+  ]) {
+    const response = await handleKoinRequest(
+      new Request('https://example.test' + path),
+      { DB },
+      authenticatedUser
+    );
+    assert.equal(response.status, 200, path);
+  }
+  const ownershipReads = reads.filter(({ sql }) =>
+    /FROM koin_(accounts|rounds|ledger)/.test(sql) && /user_id=\?/.test(sql)
+  );
+  assert.ok(ownershipReads.length >= 7, 'expected account, statistics, round-list, due-round and ledger owner filters');
+  for (const query of ownershipReads) {
+    assert.ok(query.values.includes('member-A'), query.sql);
+    assert.ok(!query.values.includes('member-B'), query.sql);
+  }
+});
+ 
 test('Admin and database contracts expose only Global/Per User Winrate controls', () => {
   assert.match(engine,/target_winrate_bp/);
   assert.match(engine,/effectiveWinrateBp/);
