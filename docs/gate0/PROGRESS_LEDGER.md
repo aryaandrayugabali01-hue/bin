@@ -6186,3 +6186,11 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - GET `/api/market` returns an unavailable empty snapshot if providers fail. Market feed is visual-only and not an outcome source.
 - Evidence updated in `FRONTEND_ROUTE_MAP.md`, `MARKET_REFERENCE_AUDIT.md`, `API_INVENTORY.md`, `OUTCOME_ADMIN_AUDIT.md`, and `GATE0_DECISION.md`. No public/auth/Worker/D1/UI code changed.
 - Gate 0 remains NO-GO; next task remains exact-head CI and Owner review/recovery evidence.
+
+
+### Run 311 follow-up — exact-head CI completion (2026-12-19T01:41+07:00)
+
+- PR #126 exact code/test head `7e7751f7ac9e41be4660331aab0a42514903ec99`, 48 ahead / 0 behind current main, draft/open, mergeable.
+- CI run `50364024468` SUCCESS: source pack PASS, dependency install PASS, all migrations on isolated local D1 PASS, source check and regression suite PASS; `npm test` reports 412/412 pass, 0 fail, 0 skipped. Worker deployment job SKIPPED.
+- No independent security review; Owner identity/custody and production Owner secrets remain unknown/absent. PR #126 not merged. Gate 0 remains NO-GO.
+- Evidence: `evidence/run311-owner-zip-authority-20261219.md`.
