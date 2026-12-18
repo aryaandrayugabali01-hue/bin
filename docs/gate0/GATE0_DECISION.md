@@ -7637,3 +7637,10 @@ Task 067 source audit is complete but acceptance remains PARTIAL. Overall Gate 0
 | Owner readiness | NO-GO | Production Owner and owner_guard remain absent; required bootstrap readiness not proven. |
 
 Overall Gate 0 remains NO-GO. Candidate PR #120 is draft/undeployed. No functional round, ledger, schema, provisioning, or production data phase is authorized. Evidence: evidence/run303-api-transport-regression-20261218.md.
+
+## Run 303 — D1 schema incompatibility confirmation
+
+- The live D1 table definition confirms legacy .vxc symbol CHECK values and payout constraints 85–95% / 1.85x–1.95x; active ZIP requires canonical symbols and win-profit factor 0.89–0.95. Migration 0030 is not applied.
+- Production row counts remain users 5, legacy wallets 18, legacy ledger 0, deposits/withdrawals/exchange trades 0, sessions 4, auth identities 4; Owner/guard/Koin operational tables remain 0.
+- Database/ledger remains NO-GO: no production Koin account exists, old wallet rows remain, and schema/triggers do not satisfy the active contract. All queries SELECT-only; rowsWritten=0.
+- This reinforces, but does not change, the overall Gate 0 NO-GO decision. Evidence: evidence/run303-api-transport-regression-20261218.md.
