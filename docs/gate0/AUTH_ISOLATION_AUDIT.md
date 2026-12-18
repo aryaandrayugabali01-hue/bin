@@ -3280,3 +3280,13 @@ PR #108 latest head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, CI #1646 SUCCESS
 - scripts/check-owner-secrets.mjs accepts only OWNER_USERNAME + OWNER_PASSWORD as a pair or BINER_BOOTSTRAP_KEY for first claim while owner_count=0. It reads names/types only and validates a fixed SELECT with rows_written=0. After an Owner exists, direct credentials are required; bootstrap key alone cannot recover it.
 - Current production has no Owner, no owner_guard and none of the three required Owner secret bindings. Expected preflight result: OWNER_AUTH_MODE_NOT_CONFIGURED. The bootstrap route requires a 256-bit/64-hex key, dual rate limit and one atomic batch to create singleton guard, promote the first Member, issue Owner session, audit and revoke Member session.
 - deploy.yml verifies exact audit branch HEAD, Gate 0 GO, backup/restore PASS and Worker rollback PASS before Owner preflight, migrations and deploy. Production release remains blocked by Owner preflight. Evidence: evidence/run300-owner-bootstrap-production-readiness-20261218.md.
+
+
+## Run 301 — deployed v89 Admin Koin and Owner bootstrap session parity (2026-12-18T18:42:47.187+07:00)
+
+- The deployed v89 source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` is proven by 9/9 source-map SHA-256 matches. In v89 `src/index.js`, `sessionName` selects `biner_admin_session` for every `/api/admin/*` path and `biner_owner_session` for every `/api/owner/*` path before calling `requireUser` and `handleKoinRequest`.
+- The v89 Koin handler accepts Admin or Owner roles, but an Owner authenticated only with `biner_owner_session` is not selected for `/api/admin/koin/*`; the Admin route path selects `biner_admin_session`. This is a restrictive route-compatibility gap, not evidence of an authorization bypass.
+- Current main adds `requireKoinAdminUser`, which checks Admin session and then Owner session, and adds a first-claim exception for POST `/api/owner/bootstrap`. Those changes are not in deployed v89.
+- Production Owner readiness remains NO-GO (prior read-only baseline: no Owner/owner_guard and required bootstrap bindings absent). No production Owner session was available or tested; this review is source-level only.
+- External API consumers remain **BELUM DIKETAHUI** where callers are uninstrumented or omit identifying headers. Evidence: `docs/gate0/evidence/run301-api-external-consumer-compatibility-20261218.md`.
+- No auth code, account, session, credential, secret, Worker, or D1 was changed in this run.
