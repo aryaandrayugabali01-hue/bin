@@ -2401,3 +2401,12 @@ Owner desktop capture correction: the first 1440×900 attempt was blank because 
 - No production Koin GET route was invoked. No public/auth page, route, asset, or source was changed.
 - Public route status and same-viewport screenshot comparison remain PARTIAL / BELUM DIKETAHUI for this run.
 - Evidence: evidence/run303-api-transport-regression-20261218.md.
+
+
+## Run 308 — public baseline recheck (2026-12-18T22:24:00+07:00)
+
+- Cloudflare zone `biner.my.id` is active; custom Worker domain is enabled for production service `biner` with previews disabled.
+- Runtime HTTP probes to `/`, `/privacy`, `/terms`, `/manifest.webmanifest`, and `/favicon.svg` failed before HTTP with DNS resolution error `Could not resolve host: biner.my.id`. Record HTTP status as BELUM DIKETAHUI, not 200/404.
+- Web open also reported the domain inaccessible. Cloudflare Browser Rendering screenshot request returned HTTP 429 / error 2001 and requested a 30,731-second wait. No screenshot or SHA-256 screenshot evidence was produced.
+- Existing source route inventory remains: `/`, `/index.html`, `/privacy`, `/privacy-policy`, `/terms`, `/terms-of-service`, manifest, favicon and referenced assets. Same-version viewport comparison remains open.
+- Public and auth source/pages were not changed.
