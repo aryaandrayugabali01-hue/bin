@@ -3331,3 +3331,14 @@ PR #108 latest head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, CI #1646 SUCCESS
 - PR #102 remains OPEN/unmerged and currently unmergeable; base is stale and independent security review is absent. Do not count its old CI as current-main evidence.
 - Current-main race QA closes only the regression test gap; it does not provision Owner or update production Worker v89. Production identity/custody and guarded Owner preflight remain NO-GO.
 - No account/session/secret/Owner mutation occurred.
+
+
+
+## Run 311 — Owner singleton, secret metadata and candidate status (2026-12-19T01:38:10+07:00)
+
+- Production D1 aggregate roles: Admin=1, user=4, Owner=0; owner_guard=0. Koin accounts/ledger/rounds/policy versions/batches are 0 rows. No PII rows were emitted.
+- Worker v89 secret metadata only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent. Secret values were not accessed.
+- Candidate PR #126 adds fail-closed guard-bound Owner login, no implicit Owner create/adopt on login, first-claim bootstrap via authenticated Member session + bootstrap key + credential pair, same-origin mutation checks, and pre-lookup dual rate limiting. Wrangler/local-D1 tests cover concurrent singleton claim and rejected states.
+- PR #126 head `ec84cb4298041172266f5a7a3965c30c110c8af1`, draft/open, mergeable, 40 ahead/0 behind current main. Exact-head CI #50362463950 still in progress; no independent review. PR #102 remains 82 ahead/15 behind and non-mergeable.
+- Production Owner identity, approver, custodian, reset/revoke authority, and Member-to-Owner identity mapping remain BELUM DIKETAHUI. No Owner or secret was provisioned.
+- Gate 0 Owner readiness remains NO-GO. Evidence: `docs/gate0/evidence/run311-owner-zip-authority-20261219.md`.
