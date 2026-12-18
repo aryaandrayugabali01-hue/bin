@@ -3033,3 +3033,11 @@ Live GET /api/health returned HTTP 200 and reports mode KOIN_PREVIEW, koinEngine
 - Client `api()` has no automatic retry/backoff/Retry-After handling; it sends credentials and optional Idempotency-Key. Koin writes require a 16–128 character key; duplicate same payload replays and changed payload returns 409.
 - Current main adds same-origin checks for mutation methods (403 `CROSS_ORIGIN_FORBIDDEN`); this is absent from deployed v89. No cross-origin allow headers exist in either version.
 - Evidence: `evidence/run302-api-error-retry-20261218.md`.
+
+## Run 303 — transport regression candidate (2026-12-18T20:31:39+07:00)
+
+- Current main remains bdc1d9246c6ec7ca72d369b8480264f0d7440636 and still has no Retry-After metadata on 429 responses.
+- Non-production PR #120 adds Retry-After: 900 in the shared fail() helper for HTTP 429 only. Error JSON envelope/status remain unchanged.
+- New test file covers unsupported methods (404 rather than 405), OPTIONS rejection/no CORS allow headers, cross-origin mutation rejection, dual-key 8/900-second rate-limit admission and atomic rejection, 429 metadata, and one-fetch/no-auto-retry Member client behavior.
+- Exact-head PR CI #1843 on 83b1ebf7fe4ca57c9d47a3f545cb7a3b3e9c1715 is PENDING; no acceptance PASS is claimed until it completes. Candidate is draft and undeployed.
+- Evidence: evidence/run303-api-transport-regression-20261218.md.
