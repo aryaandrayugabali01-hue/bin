@@ -8132,3 +8132,16 @@ No production Worker, D1, data, session, account, public page, auth page, balanc
 - PR #126 remains draft/open. The automated P2 payout/config runtime mismatch remains unresolved; the P1 evidence-link thread is outdated but still unresolved. No independent human security review is recorded.
 - Gate 0 remains **NO-GO** for Owner production custody/session parity, live A/B Koin runtime isolation, payout/BATCH_QUOTA/stake reconciliation, public HTTP/screenshot baseline, and restore/rollback rehearsal.
 
+
+
+## Run 317 decision update (2026-12-19T06:22:09+07:00)
+
+**Decision: NO-GO.**
+
+New evidence proves the active Worker v89 was built from source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`, not current `main`. The deployed source lacks the current-main Owner session predicate and dedicated Koin Admin resolver. It also runs settlement from five GET handlers. A minimal read-only GET fix and regression test were committed only to the existing draft PR #126 candidate branch; exact-head CI was still running at the time of this decision.
+
+The live D1 snapshot remains empty for Owner/owner_guard and all Koin account/ledger/round/policy records. Production triggers still reject BATCH_QUOTA and retain the legacy 85–95% profit factor/1.85x–1.95x total payout contract. The active ZIP requires BATCH_QUOTA support and payout factor 0.89–0.95, separate from Winrate. Public HTTP status and screenshots remain BELUM DIKETAHUI because available probes did not reach the domain.
+
+No production resource or data was changed. Full evidence: `evidence/run317-worker-source-provenance-get-readonly-20261219-0622wib.md`.
+
+Critical open items: live Owner/session parity; Owner bootstrap custody and binding; GET read-only candidate exact-head CI; BATCH_QUOTA and payout contract reconciliation; public baseline; restore/rollback rehearsal. Gate 0 remains **NO-GO** for functional round, ledger, schema, provisioning, or production changes.
