@@ -3935,3 +3935,12 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - Worker v88 metadata confirms the same D1 UUID, compatibility date and Admin/Google secret names as v89; Owner bindings absent. Exact v88 source commit remains BELUM DIKETAHUI.
 - Cloudflare Workers rollback docs (last updated 2026-11-19) state rollback creates a new Worker deployment but leaves connected D1 unchanged; old code can fail against changed schema: [official rollback docs](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/).
 - Production restore, export and rollback rehearsal were not run. No production Worker/D1 state changed. See [Run 291 evidence](evidence/run291-authority-pr114-worker-d1-conformance-20261218-1034wib.md).
+
+## Run 292 — exact-head local D1 and rollback evidence — 2026-12-18T11:31+07:00
+
+- Draft PR #104 was rebased to current main `5702e7ca2e8552db7540ec57668956df495e8967`; exact head `9e45984b69948d2a1c1b106889eaf607f80bdd1d`.
+- GitHub Actions #1733 (`50224824863`) completed SUCCESS. `npm run source:pack`, dependency installation, full `npm run db:local` migration history, `npm run check`, and `npm test` passed. Test summary: 375 passed, 0 failed, 0 skipped. Worker deploy job SKIPPED.
+- Current Worker v89 and previous v88 versions are both present. v88 shares the current D1 binding and Admin/Google secret names; its source commit is still unknown. The current secret-name list has no Owner secret names. No rollback was run.
+- D1 current and ~7-day bookmark lookups passed; ~30-day lookup returned HTTP 500 / code 7500. Account plan/retention remains BELUM DIKETAHUI. No restore/export/rehearsal was run.
+- Official Cloudflare docs (2026-12-08) specify 7-day Free / 30-day Paid retention and destructive in-place D1 restore: https://developers.cloudflare.com/d1/reference/time-travel/. Worker rollback docs (2026-11-19) state rollback leaves connected D1 unchanged: https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/.
+- No production deployment, migration, D1 write, provisioning, export, restore, or rollback occurred. See [Run 292 evidence](evidence/run292-local-d1-contract-and-v88-restore-refresh-20261218-1131wib.md).
