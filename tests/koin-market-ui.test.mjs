@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+
+const [market,engine,ui] = await Promise.all([
+  readFile(new URL('../src/market-data.js', import.meta.url), 'utf8'),
+  readFile(new URL('../src/koin-engine.js', import.meta.url), 'utf8'),
+  readFile(new URL('../src/ui.js', import.meta.url), 'utf8')
+]);
+
+function between(source,start,end) {
+  const first=source.indexOf(start);
+  const last=source.indexOf(end,first+start.length);
+  assert.ok(first>=0&&last>first,'missing source block '+start);
+  return source.slice(first,last);
+}
+
+test('Koin Market Reference exposes only the four canonical BINER v1.1 symbols',()=>{
+  const supported=between(market,'const KOIN_MARKET_SYMBOLS','const KOIN_MARKET_INTERVALS');
+  for(const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD']) assert.ok(supported.includes(symbol));
+  for(const legacy of ['XAUUSD.vxc','BTCUSD.vxc','PAXG/USDT']) assert.equal(supported.includes(legacy),false);
+});
+
+test('Koin Market Reference supports the configured intraday and daily chart intervals',()=>{
+  const supported=between(market,'const KOIN_MARKET_INTERVALS','const koinMarketCache');
+  for(const interval of ['1min','5min','15min','30min','1h','4h','1day']) assert.ok(supported.includes(interval));
+  assert.ok(market.includes("rawInterval = '30min'"));
+  assert.ok(market.includes("url.searchParams.set('interval', interval)"));
+});
+
+test('Koin Market Reference uses a server secret and never places the API key in a query or response',()=>{
+  const provider=between(market,'export async function getLiveKoinMarketData','\n}');
+  assert.ok(provider.includes('env && env.TWELVE_DATA_API_KEY'));
+  assert.ok(provider.includes("Authorization: 'apikey ' + apiKey"));
+  assert.ok(provider.includes("url.searchParams.set('symbol', symbol)"));
+  assert.ok(provider.includes("url.searchParams.set('outputsize', '60')"));
+  assert.equal(provider.includes("url.searchParams.set('apikey'"),false);
+  assert.equal(provider.includes('apiKey, false);
+  assert.ok(provider.includes('MARKET_DATA_PROVIDER_NOT_CONFIGURED'));
+});
+
+test('Koin candle validation rejects malformed OHLC rows and sorts the valid series chronologically',()=>{
+  const validator=between(market,'function validateTwelveDataCandles','export async function getLiveKoinMarketData');
+  assert.ok(validator.includes('Number.isFinite(row.t)'));
+  assert.ok(validator.includes('row.high >= Math.max(row.open, row.close, row.low)'));
+  assert.ok(validator.includes('row.low <= Math.min(row.open, row.close, row.high)'));
+  assert.ok(validator.includes('.sort((a, b) => a.t - b.t)'));
+  assert.ok(validator.includes('candles.slice(-60)'));
+});
+
+test('Member-only API returns chart data while round settlement remains market-independent',()=>{
+  assert.ok(engine.includes("if (path === '/api/koin/market' && method === 'GET')"));
+  assert.ok(engine.includes('getLiveKoinMarketData(env,symbol,interval)'));
+  const start=between(engine,'async function startRound(', 'async function memberHandler(');
+  assert.equal(start.includes('getLiveKoinMarketData'),false);
+  assert.equal(start.includes('market.price'),false);
+  assert.equal(start.includes('market.close'),false);
+  const router=between(engine,'export async function handleKoinRequest','export { parseKoinCents');
+  assert.ok(router.includes("if (user.role !== 'user') return errorReply"));
+});
+
+test('Member Arena requests server-validated candles and never submits a market price with Koin rounds',()=>{
+  assert.ok(ui.includes("api('/api/koin/market?symbol='+encodeURIComponent(symbol)+'&interval='+encodeURIComponent(interval))"));
+  assert.ok(ui.includes("state.koinMarketInterval:'30min'"));
+  const arena=between(ui,'function memberKoinArenaView(){','function memberKoinAllSymbolsView(){');
+  for(const interval of ['1min','5min','15min','30min','1h','4h','1day']) assert.ok(arena.includes(interval));
+  assert.ok(arena.includes('memberKoinChartSvg(market.candles)'));
+  assert.ok(arena.includes('data-koin-market-refresh'));
+  assert.ok(arena.includes('harga hanya referensi visual dan tidak menentukan hasil ronde'));
+  const submit=between(ui,'async function submitMemberKoinRound(){','async function openMemberKoinRound(roundId){');
+  assert.equal(submit.includes('koinMarket'),false);
+  assert.equal(submit.includes('marketPrice'),false);
+});
