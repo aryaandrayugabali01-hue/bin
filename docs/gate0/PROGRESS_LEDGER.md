@@ -6032,3 +6032,18 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - docs/gate0/GATE0_DECISION.md — commit 4957e0f95241ce80319266bb753f9b2e8a6d9bc1
 - Next exact task: G0-MARKET-REFERENCE-FRESHNESS-064 — audit current provider mapping, symbol/timeframe mapping, timestamp/freshness/stale thresholds, refresh, disconnect/rate-limit/error/fallback handling and route response shape against active ZIP. No code or production changes until Gate 0 GO.
 - Gate 0 remains NO-GO; no secret/user/Owner/session/D1/Worker/public/auth change.
+
+## Run 300 follow-up — G0-MARKET-REFERENCE-FRESHNESS-064 CLOSED
+
+- Rechecked active Arena mockup, src/market-data.js, src/index.js, src/ui.js and market tests.
+- Provider cache/timeout/fallback: ticker TTL 5s, max stale 60s, ticker timeout 5s, candle timeout 7s; ticker fallback Kraken→Binance data-api→Binance API→CoinGecko; chart fallback Binance→Kraken. Stale ticker can be isLive=true and stale=true.
+- Required XAU/USD, EUR/USD and 30m absent; PAXG/GOLD is not an exact XAU/USD mapping. Member Arena explicitly renders unavailable chart/price placeholders; authenticated Member refresh skips /api/market; GET /api/market ignores symbol/timeframe and returns generic ticker snapshot; chart helper is not wired to Worker route.
+- market-fallback and user-market-resilience tests cover fallback/offline behavior, but no Member chart integration or required symbol/timeframe/stale-badge tests. Koin outcome engine remains independent of market data.
+- Evidence: docs/gate0/evidence/run300-market-reference-freshness-integration-20261218.md.
+- docs/gate0/evidence/run300-market-reference-freshness-integration-20261218.md — commit 627b9b3282f79f36060734cf674fa220f8c93a2a
+- docs/gate0/MARKET_REFERENCE_AUDIT.md — commit b7152e73eef88e5a77201a43b85c03e7337e4585
+- docs/gate0/FRONTEND_ROUTE_MAP.md — commit 0ca5a6920c4c404d0ae396a0d853a133ff1a489e
+- docs/gate0/API_INVENTORY.md — commit 727be7d19182a8d5279355c9521c304ff66180cd
+- docs/gate0/GATE0_DECISION.md — commit 781c8ac87ca78c262dcdab9d16b2ea21bde32c10
+- No code/test source, D1, Worker, public/auth page, user, balance, ledger, round or production resource changed.
+- Next exact task: G0-API-EXTERNAL-CONSUMER-REVIEW-065 — map all deployed Worker API consumers and verify legacy/public/auth/Member route boundaries and backward compatibility. If browser screenshot rate limit expires, resume PUBLIC-LEGAL-VISUAL-COMPARE-050. Gate 0 remains NO-GO.
