@@ -5674,3 +5674,18 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Post-merge production recheck: Worker v89 remains 100% traffic, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; D1 remains at 28 migrations through `0028_winrate_multiplier_contract.sql`, active Owner 0, `owner_guard` 0, legacy wallets 18, Koin accounts/ledger/rounds/policies/batches 0. D1 SELECT metadata: `rows_written=0`, `changed_db=false`.
 - The no-seed correction is source-merged but migration 0029 is not applied to production. The restore workflow is still not executed: GitHub Actions token availability is BELUM DIKETAHUI and the connected GitHub tools expose no workflow-dispatch action. No production export/restore/rollback occurred.
 - Gate 0 remains NO-GO due Owner custody/configuration, BATCH_QUOTA and payout 85–95 vs 89–95 mismatch, unsupported stake bounds, market symbol/timeframe mismatch and missing source timestamps, restore rehearsal, remaining profile/external-consumer/public/Member acceptance.
+
+
+## Run 295 — profile A/B, live Worker and D1 refresh — 2026-12-18T14:27:08+07:00
+
+- **Task IDs:** `G0-AUTH-PROFILE-AB-045` (completed source/CI verification); `G0-OWNER-DEPLOYED-SESSION-046` (next).
+- **Authoritative ZIP:** materialized from Library and SHA-256 verified as `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; root README, Master Plan, Product Decision, 11-Dec revision, Admin Winrate spec and Gate 0 checklist read.
+- **Repository:** main `f340abe74cdae8fe4284860327f52dbe3d03f382`; audit branch before update `0310b9beea5c98a940e1b7d686825f55fd5dff85`.
+- **Profile A/B:** main source `src/index.js` and `tests/user-runtime.test.mjs` inspected. CI #1751 exact main run passes profile A/B tests 381/382; total 382/382. No main code changes needed.
+- **Live Worker/D1:** active Worker v89 / 100% deployment rechecked; D1 24 tables, 28 migrations through 0028; Koin accounts/ledger/rounds/policies/batches/audit 0; Owner 0; owner_guard 0; active Admin 1; active Members 3; legacy wallets 18. Live triggers reject BATCH_QUOTA and enforce 85–95% payout. Owner secret binding names absent from current Worker binding list.
+- **Restore:** Time Travel bookmark available; restore workflow is local-only after read-only production export. Dispatch action unavailable in connected GitHub tools; Actions secret availability remains BELUM DIKETAHUI. No restore performed.
+- **Tests:** GitHub Actions #1751 validate PASS (382/382, 0 failed, 0 skipped; `npm run check && npm test`); deployment SKIPPED. Local clone/test blocked by DNS resolution of github.com.
+- **Files changed:** audit branch only: `docs/gate0/evidence/run295-profile-ab-d1-worker-live-20261218-1427wib.md`, `AUTH_ISOLATION_AUDIT.md`, `OUTCOME_ADMIN_AUDIT.md`, `DATABASE_LEDGER_MAP.md`, `QA_RELEASE_BASELINE.md`, `GATE0_DECISION.md`, `PROGRESS_LEDGER.md`.
+- **Production change statement:** public pages NO; auth source NO; Worker NO; D1/schema/migrations NO; balances/ledger/rounds/settlements/users/sessions/secrets NO; SELECT-only `rows_written=0`, `changed_db=false`.
+- **Gate:** NO-GO. Profile source test is closed; Owner bootstrap, BATCH_QUOTA, payout range, canonical market mapping, restore rehearsal, public visual acceptance and live QA account evidence remain open.
+- **Next exact task:** `G0-OWNER-DEPLOYED-SESSION-046` — inspect Owner bootstrap/session tests against current-main source and active v89 bindings; isolate the missing Owner runtime prerequisites in QA; add only a non-production regression if an untested code path exists; validate through CI. Also record workflow-dispatch permission/tool blocker for the local-only restore verifier.
