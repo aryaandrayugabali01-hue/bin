@@ -5893,3 +5893,9 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Main push run `50277591559`: 389/389 tests PASS; full 30-migration chain local-only; deploy job SKIPPED. Logs confirm Owner bootstrap/recovery and D1 metadata regression tests passed.
 - Local restore verifier tests passed, but no actual production snapshot restore workflow run appears in the latest 100 Actions runs. Manual-only workflow could not be dispatched via current GitHub connector; backup/restore remains PARTIAL.
 - Evidence: `evidence/run299-main-ci-389-tests-and-restore-history-20261218.md`.
+
+
+## Run 299 follow-up — historical restore PR did not execute restore workflow (2026-12-18T17:30:25+07:00)
+
+- PR #101 merged the manual production snapshot restore workflow on 2026-12-15. Its post-merge run #1292 (`49474365660`) was only the Biner CI `validate` job; Worker deploy was skipped. The separate restore workflow was not dispatched. Earlier PR #100/PR #101 checks prove the test contract, not an actual production export/local restore.
+- Backup/restore remains PARTIAL until the manual workflow runs and emits PASS evidence. Evidence: `evidence/run299-restore-workflow-ready-not-dispatched-20261218.md`.
