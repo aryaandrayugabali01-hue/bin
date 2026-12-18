@@ -113,3 +113,20 @@ The current main implementation and production schema conflict with the active p
 - Admin Global/Per User share one tab; Audit Log uses generic audit API; batch and pause controls absent.
 - Current tests assert the wrong nav order, payout lower bound, BATCH_QUOTA retirement and 50% seed. Current CI success does not satisfy the active ZIP acceptance matrix.
 - Gate 0 remains NO-GO.
+
+
+## Run 313 — active-ZIP acceptance refresh (2026-12-19T02:30:15+07:00)
+
+| Area | Current evidence | Status |
+|---|---|---|
+| Package integrity | Exact SHA and all 64 manifest payload hashes/byte lengths match; ZIP CRC PASS. | PASS |
+| Production identity | main `a50563416a4ae7a969aeba8c26a7555a7058b4a5`; Worker v89/100%; D1 UUID verified. | PARTIAL |
+| D1 state | 28 migrations through 0028; Koin operational rows 0; policy control exists unpaused; Owner/guard 0; SELECT-only rowsWritten=0. | PARTIAL |
+| Outcome mode | Live source and D1 triggers reject BATCH_QUOTA; active ZIP requires it and separate Global/Per User batch accounting. | NO-GO |
+| Payout | Live source/trigger use 85–95 profit and total 1.85x–1.95x; active ZIP requires r=0.89–0.95 and H=M+N (total 1.89x–1.95x). | NO-GO |
+| Stake bounds / initial Global | Main and unapplied migrations set numeric values; ZIP leaves both BELUM DIKETAHUI. | NO-GO |
+| Owner | Candidate PR #126 CI 412/412; production Owner/guard absent and Owner secret bindings absent; no independent review. | NO-GO |
+| Public baseline | Fresh web opens fail before HTTP; status and same-version screenshot evidence unavailable. | NO-GO |
+| Backup/rollback | Current D1 bookmark available; no isolated restore or Worker rollback rehearsal. | NO-GO |
+
+**Overall Gate 0: NO-GO.** See `evidence/run313-owner-koin-live-contract-recheck-20261219-0230wib.md`. This matrix does not authorize production writes, migration, provisioning, round/outcome integration, or deployment.
