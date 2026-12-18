@@ -5775,3 +5775,12 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Completed steps: checkout, Node 22 setup, runtime-path detection, source packing, dependency installation, and `npm run db:local` through migration 0030 on isolated local D1.
 - `npm run check && npm test` remains in progress. The only job currently present is `validate`; the release workflow's deploy job is restricted to an explicitly approved `workflow_dispatch` on main and is not part of this push event.
 - Production Worker/D1 remain unchanged; do not infer final main CI PASS until the run completes.
+
+
+
+## Run 298 final production-boundary checkpoint (2026-12-18T16:41:05+07:00)
+
+- Cloudflare deployed identity re-read after PR #116 merge: Worker v89 / 100% traffic on existing deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; D1 remains `biner-db` with 28 applied migrations through 0028.
+- Final SELECT-only D1 confirmation: Koin accounts/ledger/rounds 0; Owner/owner_guard 0; `rows_written=0`, `changed_db=false`.
+- Main push validation run `50268281992` remains IN_PROGRESS; no production deploy job or mutation has occurred.
+- Current audit branch head before this checkpoint: `514ee5b36b4fbfeb6cc447704f37ade3a6d084f9`.
