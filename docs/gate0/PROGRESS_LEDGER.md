@@ -5814,7 +5814,7 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 
 - PR #117 merged to main as `3999a6df6d46c9ea416d26fcd1eb48c75354ba73`. Exact-head run `50276955947` SUCCESS: source pack, dependency install, local D1 migrations through 0030, `npm run check`, and `npm test` passed; deploy job SKIPPED. Codex code review completed with no findings.
 - The D1 metadata guard now uses `rows_written === 0`; missing or nonzero values fail closed. PR #116 P1 review thread `PRRT_kwDOWLwST87GC69i` was replied to and resolved.
-- New main push run `50277591559` is IN_PROGRESS at final poll. Current Cloudflare active Worker remains v89 / 100% traffic; D1 remains production UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, 24 tables. No deployment or D1 write occurred.
+- Main push run `50277591559` completed SUCCESS; validate passed local D1 migrations through 0030, `npm run check`, and `npm test`; deploy job SKIPPED. Current Cloudflare active Worker remains v89 / 100% traffic; D1 remains production UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, 24 tables. No deployment or D1 write occurred.
 - Owner remains uninitialized (Owner=0, owner_guard=0; Owner secret bindings absent). The preflight code defect is closed; Owner custody/authentication is still a critical NO-GO.
 - Evidence: `evidence/run299-pr117-merge-ci-20261218.md`.
 - Next exact task: `G0-MAIN-CI-VERIFY-PR117-055` — confirm post-merge main CI; then continue `G0-PUBLIC-LEGAL-VISUAL-COMPARE-050` and remaining Owner/policy/market/restore blockers.
