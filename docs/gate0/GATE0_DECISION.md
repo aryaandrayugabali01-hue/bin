@@ -1,3 +1,50 @@
+# Current superseding Gate 0 decision — Run 305 (2026-12-18)
+
+**GATE0_DECISION: NO-GO**
+
+Authority: ONLY the active package `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`, SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`, with root README as highest authority. Repository addenda and PR descriptions do not override it.
+
+## Run 305 — Owner bootstrap concurrency and production recheck
+
+| Gate area | Current evidence | Status |
+|---|---|---|
+| 1. Baseline identity | Main now includes merged PR #125 at `a50563416a4ae7a969aeba8c26a7555a7058b4a5`; Worker remains v89/100%; D1 remains at 0028. | PARTIAL |
+| 2. Public baseline | Run304 DNS/live HTTP and same-version screenshot gap remains; no new public capture in this run. | NO-GO |
+| 3. Frontend | Run304 incomplete 14-state/3 Admin screen/responsive visual acceptance and dormant Top Up route/Arena values remain. | PARTIAL |
+| 4. API | Existing server-side ownership and policy controls remain, but main's active policy mode rejects BATCH_QUOTA required by ZIP. | NO-GO |
+| 5. DB/ledger | Production D1 has 28 migrations through 0028, Owner=0, owner_guard=0, and all Koin accounts/ledger/round/policy/audit/batch rows=0. Migrations 0031–0033 are not applied. | NO-GO |
+| 6. Outcome/Admin | Active ZIP requires PROBABILITY + BATCH_QUOTA and profit factor 0.89–0.95. Main/0028/0033 enforce PROBABILITY only and 85–95 profit. Global 50% seed and 50,000 cap are not established by ZIP; stake min/max are BELUM DIKETAHUI. | NO-GO |
+| 7. Market Reference | Run304 provider symbols, entitlement, 800/day quota, freshness and 429/retry blockers remain open. | NO-GO |
+| 8. Auth/isolation | Current-main isolated Wrangler D1 four-Member bootstrap concurrency regression merged in PR #125; CI #1924 passed 412/412. Production Owner=0, guard=0, Owner secret binding names absent; Owner identity/custody remains unknown. PR #102 remains open/stale. | QA PASS / Production NO-GO |
+| 9. QA/release | CI passed; production deployment skipped. Current time-travel bookmark exists but is not an export/restore rehearsal; Worker rollback evidence remains absent. | PARTIAL |
+| 10. Overall | Current-main Owner concurrency evidence is closed, but active product contract, production Owner custody, market/public and recovery blockers remain. | **NO-GO** |
+
+### Evidence and changes in Run 305
+
+- PR #125: https://github.com/aryaandrayugabali01-hue/bin/pull/125 — merged as `a50563416a4ae7a969aeba8c26a7555a7058b4a5`.
+- Exact-head PR CI #1924: **SUCCESS**, 412 passed, 0 failed, 0 skipped, 0 TODO. The four-way concurrent Member Owner bootstrap integration test passed using Wrangler local D1; full migrations applied locally; Worker deploy job skipped.
+- PR #102 remains open/unmerged. Its isolated-D1 race test passed on its stale head, but its branch diverges and its own custody document leaves Owner identity and `OWNER_USERNAME` relationship unresolved. A corrective review comment records the active-ZIP contract reconciliation.
+- Cloudflare production snapshot was read-only. Worker remains v89 / 100%; D1 reports 28 migrations through `0028_winrate_multiplier_contract.sql`; Owner and singleton guard are empty; no Koin operational records exist; Owner secret binding metadata is absent.
+- A time-travel bookmark was readable, but no D1 export, isolated restore drill, or Worker rollback rehearsal was performed.
+- All D1 production inspection queries were SELECT-only and returned zero rows written / `changed_db=false`. No secret values were read. No production data, schema, secret, account, Worker version, traffic or public page was modified.
+
+Detailed record: [Run 305 Owner bootstrap concurrency and production recheck](evidence/run305-owner-bootstrap-concurrency-recheck-20261218.md).
+
+### Critical blockers
+
+1. Resolve active ZIP vs main discrepancy: restore support for BATCH_QUOTA and align winning profit factor to 0.89–0.95; establish the precise batch allocator/remainder rules from the ZIP.
+2. Treat initial Global numeric value and nominal stake minimum/maximum as BELUM DIKETAHUI until directly reconciled to the active package. Do not assume 50% or 50,000.
+3. Assign the production Owner identity, eligibility, bootstrap approver, secret custodians, recovery and emergency revocation authority; establish the permitted relationship between Member identity and `OWNER_USERNAME`.
+4. Provision the required Owner secret bindings only after custody decisions and an approved controlled procedure; production Owner remains uninitialized.
+5. Complete exact Market Reference provider/symbol/plan/freshness/rate-limit acceptance and public HTTP/same-version screenshot baseline.
+6. Complete D1 export + isolated restore and Worker rollback rehearsal with evidence.
+
+### Next exact task
+
+Reconcile current main's Koin distribution/payout implementation against the active ZIP in a non-production branch, using only exact package requirements. Preserve existing production state. Re-run exact-head unit/D1 acceptance before any production migration plan. Owner provisioning and production deployment remain locked while Gate 0 is NO-GO.
+
+---
+
 # Current superseding Gate 0 decision — Run 304 (2026-12-18)
 
 **GATE0_DECISION: NO-GO**
