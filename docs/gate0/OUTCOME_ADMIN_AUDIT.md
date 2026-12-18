@@ -1545,3 +1545,12 @@ Current-main migration `0029_seed_global_winrate_50.sql` inserts a fixed Global 
 - Initial Global percentage is BELUM DIKETAHUI. Main migration 0031's 50.00% seed is unsupported by the active ZIP and must not be treated as an approved product default.
 - If no Global policy is configured, round readiness must remain unconfigured/disabled until an Admin configures an approved policy; do not invent a numeric seed.
 - Evidence: evidence/run303-active-zip-contract-reconciliation-20261218.md.
+
+
+## Run 308 — active ZIP vs live outcome contract (2026-12-18T22:24:00+07:00)
+
+- Active ZIP requires both PROBABILITY and BATCH_QUOTA; Global and each Per User batch are isolated. It requires random win-profit factor 0.89–0.95, making total prize 1.89x–1.95x including stake.
+- Current main `src/koin-engine.js` still returns PROBABILITY at lines 137/248 and rejects `distributionMode` / `batchSize` at lines 347–362. Current source uses 85–95% win-profit and 1.85x–1.95x total at lines 173–190. Migration 0033 retires batch writes; migration 0028 and live D1 triggers also reject batch rounds.
+- Live `koin_policy_versions` schema can store BATCH_QUOTA, but trigger `koin_policy_config_only_winrate` rejects Global batch; trigger `koin_round_probability_only` rejects batch rounds. This is a verified critical mismatch, not a documentation-only concern.
+- Active non-archive package search found no initial Global numeric value, no 50% seed, and no stake minimum/maximum. Those remain BELUM DIKETAHUI. Production's 100–100,000 Koin trigger bounds are existing DB constraints, not approved active-package limits.
+- No production outcome, ledger, round or balance was changed.
