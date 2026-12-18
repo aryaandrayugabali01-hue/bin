@@ -3398,3 +3398,10 @@ PR #108 latest head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, CI #1646 SUCCESS
 - PR #126 remains draft/open. The automated P2 payout/config runtime mismatch remains unresolved; the P1 evidence-link thread is outdated but still unresolved. No independent human security review is recorded.
 - Gate 0 remains **NO-GO** for Owner production custody/session parity, live A/B Koin runtime isolation, payout/BATCH_QUOTA/stake reconciliation, public HTTP/screenshot baseline, and restore/rollback rehearsal.
 
+
+
+## Run 317 — deployed Owner/Koin Admin session parity (2026-12-19T06:22:09+07:00)
+
+The v89 Worker source map exactly matches commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`, not current `main`. Deployed `src/index.js` has no `requireKoinAdminUser` function and no `owner_guard` predicate inside `currentUser`; current `main` defines the dedicated resolver and checks `owner_guard` in `currentUser`. The deployed version metadata exposes only Admin username/password, D1, and Google OAuth binding names; no Owner/bootstrap binding name is present. Secret values were not read.
+
+Production D1 reports one Admin and four Member accounts, zero Owner rows, and zero `owner_guard` rows. No production account/session was changed. This source drift keeps Owner/Koin Admin session parity critical and unverified in the live Worker. Evidence: `evidence/run317-worker-source-provenance-get-readonly-20261219-0622wib.md`.
