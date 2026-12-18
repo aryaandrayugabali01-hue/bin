@@ -4301,3 +4301,11 @@ The candidate branch retains the five allowed intervals exactly, restores `koinL
 - Previous Worker version 88 `e24e7101-f494-4947-844a-e8c5a5b2721d` is still available in version metadata and has the same D1 binding UUID as active v89. This is a candidate rollback target at the binding-metadata level only. No rollback or production traffic change was attempted; static asset/version skew and runtime compatibility remain to be tested.
 - Cloudflare D1 restore is an in-place destructive overwrite. Worker rollback changes the deployment to 100% of the selected version but does not roll back D1. These operations remain unperformed pending a non-production rehearsal and approved release plan.
 - Evidence: `evidence/run311-owner-zip-authority-20261219.md`.
+
+
+## Run 311 follow-up — exact-head PR validation passed (2026-12-19)
+
+- PR #126 exact head `7e7751f7ac9e41be4660331aab0a42514903ec99`, 48 ahead / 0 behind current main, draft/open, mergeable=true.
+- GitHub Actions run `50364024468` SUCCESS. Source packing, dependency install, full migration history on isolated local D1, `npm run check`, and `npm test` all passed. Test summary: 412/412 pass, 0 fail, 0 skipped.
+- `Deploy existing BINER Worker` job SKIPPED. No production Worker deployment or D1 migration occurred. No independent security review exists; PR remains draft.
+- This validates only the candidate commit, not Gate 0 or production acceptance.
