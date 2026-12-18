@@ -1,121 +1,82 @@
 # BINER Persistent Execution Workflow
 
 **Status:** Active operating procedure  
-**Applies to:** Every BINER development, audit, repair, implementation, and release session  
-**Primary objective:** Continue from verified progress without repeating expensive baseline work.
+**Product authority:** exact final ZIP verified on every execution  
+**Release order:** Gate 0 first; implementation phases only after Gate 0 GO.
 
-## 1. Source and decision authority
+## 1. Authority and evidence
 
-Keep these categories separate:
+The only active product authority for this work is:
 
-1. **Product authority:** the active BINER Member v1.1 reference package. Its root README is the highest authority within that package; detailed documents and mockups follow it. The package MANIFEST records the exact files and hashes. The 99_ARSIP_NON_AKTIF folder is historical, not an active instruction.
-2. **Later BOS decisions:** an explicit, dated BOS decision may amend an earlier product rule only in the exact scope it addresses. Record the decision and its effective scope in the execution checkpoint and a dedicated specification/addendum before implementing it.
-3. **Implementation evidence:** current repository source, migrations, test results, D1 state, Worker configuration, and deployment records establish what is actually implemented. Product documents do not prove implementation.
-4. **Operating procedure:** AGENTS.md and this document govern how work is resumed, executed, tested, and recorded. They do not override product decisions.
+- Library path: `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`
+- Original filename: `BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip`
+- SHA-256: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`
+- Revision: 11 December 2026.
 
-When sources conflict, identify the exact conflicting statements, apply the precedence above, record the resolution, and continue on unaffected work. If an essential decision is genuinely absent, mark it **belum diketahui** and isolate only the blocked task.
+Every execution must reopen this exact file, verify its SHA-256, run ZIP integrity validation, and verify all 64 manifest file hashes. Inside the package, its root README is the highest authority. Then follow the documented Master Plan, Product Decisions, 11 December Revision Notes, Admin Winrate Specification, and detailed documents. `99_ARSIP_NON_AKTIF` is historical only.
 
-## 2. First five-minute session start
+Repository documents, source, migrations, mockups, PR descriptions, and test fixtures are implementation evidence or historical material. They do not amend the active ZIP. Conflicting values must be reported as mismatches, not converted into product rules.
 
-Do these checks once at the start of each session:
+## 2. Required start-of-run checks
 
-1. Read AGENTS.md, this workflow, BINER_EXECUTION_STATE.md, and BASELINE_MANIFEST.md.
-2. Inspect the current repository branch, latest commit, clean/dirty state, and differences from the checkpoint. In Git use: **git status --short --branch**, **git rev-parse HEAD**, and **git log -1 --oneline**. When using GitHub tools, retrieve the same information from the branch and commit endpoints.
-3. Compare the actual project state with the checkpoint. Verify only changed files, changed migrations, changed configuration, relevant live service state, and stale evidence that could affect the current task.
+Every execution must:
 
-Do not repeat the full baseline inventory merely because a new session has started.
+1. Reopen and verify the exact ZIP and manifest.
+2. Recheck remote `main`, current audit/candidate branch, full commit SHAs, relevant PRs, and exact-head CI.
+3. Recheck the deployed Worker version, deployment ID, traffic, domain, D1 binding/UUID, applied migration history, and relevant aggregate D1 state as required.
+4. Record ISO timestamp and Asia/Jakarta time.
+5. Resume at the first incomplete Gate 0 item from the progress ledger. Do not trust stale run summaries for current state.
 
-## 3. Reference ZIP policy: inspect once, reuse by hash
+Production inspection during Gate 0 is read-only. SQL must be SELECT-only and report `rows_written=0` and `changed_db=false`.
 
-- The reference ZIP is identified by the SHA-256 in BASELINE_MANIFEST.md. Its manifest has already been checked against every listed file.
-- If the same ZIP is supplied again and its SHA-256 matches, reuse the recorded manifest. Do not extract it again and do not repeat the 64-file integrity audit.
-- If the ZIP is not present in a session, do not ask for it merely to resume work. Use the baseline facts and current checkpoint. Retrieve a specific original document only when the current task needs its exact contents.
-- Re-extract and compare only when at least one condition is true:
-  - a newly supplied ZIP has a different SHA-256;
-  - BOS explicitly identifies a new package revision;
-  - the manifest or a required source document cannot be verified;
-  - a concrete discrepancy gives reason to suspect corruption or an incomplete baseline.
-- For a changed archive, create a new dated baseline record, verify its manifest and hashes, compare only changed files against the previous package, and record which active decisions changed. Never silently replace the existing baseline.
-- The v1.1 ZIP is a documentation/mockup package, not source code or a deployment artifact. Do not rebuild application code from its mockups.
+## 3. Gate 0 work order
 
-## 4. Persistent checkpoint and task ledger
+Complete and evidence all ten areas:
 
-BINER_EXECUTION_STATE.md is the single operational checkpoint. Update it at the end of each meaningful work unit and before ending a session.
+1. Baseline identity: repo/branch/full SHA, Worker, domain, D1 binding/UUID, timestamp, execution mode.
+2. Public baseline: all public routes, HTTP smoke status, source ownership, commit/deployment, comparable screenshots and hashes when available. Unknown status stays BELUM DIKETAHUI.
+3. Frontend route map for all nine Member screens, navigation/drawer, data hooks, loading/error/empty states, CSS, controls, routes, tests.
+4. Worker/API inventory: routes/methods, authentication/roles, Owner enforcement, schemas, validation, errors, rate limits, retry, CORS, consumers, ownership, idempotency and state transitions.
+5. Actual DB/ledger map: applied migrations, user/account links, wallets, ledger, reservations, positions, Koin tables, balance source, scaling, atomicity, retries, double settlement, refresh/reconnect.
+6. Outcome/Admin audit: Global/Per User, both distribution modes, precedence, schedules, pause, isolated batches, versions, snapshots, audit trail, server-side outcomes, payout, invariance, idempotent settlement and recovery.
+7. Market Reference: providers, exact symbols/timeframes, mapping, freshness, stale behavior, refresh, missing/disconnected/rate-limit/error/fallback.
+8. Auth/account isolation: provisioning, credentials, role checks, A/B ownership, resource-ID tampering, QA-only data, no PII disclosure.
+9. QA/release: safe `npm run check`, `npm test`, available scripts, smoke tests, workflow, rollback, backup/restore, secret names only.
+10. Decision matrix: every critical item must have source/deployment evidence. Any critical unknown means Gate 0 NO-GO.
 
-Every task entry must contain:
-- task identifier and intended outcome;
-- status: NOT STARTED, IN PROGRESS, BLOCKED, or DONE;
-- exact files, routes, APIs, tables, migrations, and services affected;
-- dependency and compatibility impact;
-- tests executed, exact commands, and pass/fail counts;
-- evidence links or commit references;
-- unresolved risks and the next exact action.
+## 4. Required Gate 0 artifacts
 
-A task is DONE only when implementation and its acceptance evidence are complete. A task is not DONE because a screen exists, a plan was written, a mockup looks correct, or a command was not run.
+Persist and update these files on the existing audit branch, without deploying audit-only documentation:
 
-Keep only the current checkpoint and concise history of completed work. Do not create multiple competing status documents.
+- `docs/gate0/GATE0_BASELINE.md`
+- `docs/gate0/PUBLIC_BASELINE.md`
+- `docs/gate0/FRONTEND_ROUTE_MAP.md`
+- `docs/gate0/API_INVENTORY.md`
+- `docs/gate0/DATABASE_LEDGER_MAP.md`
+- `docs/gate0/OUTCOME_ADMIN_AUDIT.md`
+- `docs/gate0/MARKET_REFERENCE_AUDIT.md`
+- `docs/gate0/AUTH_ISOLATION_AUDIT.md`
+- `docs/gate0/QA_RELEASE_BASELINE.md`
+- `docs/gate0/GATE0_DECISION.md`
+- `docs/gate0/PROGRESS_LEDGER.md`
 
-## 5. Change-based audit and implementation loop
+Use existing files and branch. Do not create duplicate branches or reports. Prefer existing `audit/gate0-v11`; use an existing current-main candidate branch for source/test fixes. Do not push audit-only reports to `main`.
 
-For each task:
+## 5. Hourly execution loop
 
-1. Define the smallest scope and map dependencies from the current code. Inspect relevant files and their callers; do not rescan unrelated areas.
-2. Identify active implementation, legacy paths, duplicate handlers, stale documentation, and compatibility constraints. Preserve public pages and routes unless the accepted task explicitly changes them.
-3. Implement the smallest coherent change in the existing architecture. Do not introduce a second balance, ledger, identity, database, or parallel API.
-4. Add or update focused regression tests for each changed invariant.
-5. Run focused tests first, then the complete repository validation before declaring completion.
-6. Review the final diff for unintended changes, duplicate code, leaked secrets, destructive migrations, and stale documentation.
-7. Update BINER_EXECUTION_STATE.md with evidence and the next exact action.
+Each run must do concrete work: inspect source/schema/route/deployment evidence, reproduce a blocker in QA, implement a minimal non-production fix, add regression tests, run checks, update a report with evidence, or close a checklist item. Do not send status-only reports when independent work can proceed.
 
-Do not format or rewrite unrelated files. Do not delete legacy code until its callers, routes, data dependencies, and public-page impact have been mapped.
+For Owner/bootstrap/security blockers, reproduce with synthetic local D1 data, patch the existing branch, add regression tests, and run CI. Production identity/custody unknowns remain unknown; do not assign an Owner or invent custodians.
 
-## 6. Validation and evidence rules
+## 6. Safety and release
 
-Current package scripts in package.json:
-- npm run source:pack
-- npm run check
-- npm test
-- npm run db:local
-- npm run db:remote
-- npm run dev
-- npm run deploy
+- No production DDL/DML, remote migration, Owner/user provisioning, balance/ledger/round/settlement mutation, secret change, or Worker deploy during Gate 0.
+- Public/auth pages remain frozen. Investigate shared-component diffs and prove impact.
+- After Gate 0 GO, follow the ZIP work breakdown in order. Use local D1/QA, backup/restore verification, migration plan, rollback plan, and acceptance tests.
+- Production release requires the ZIP change-control gates and explicit release authorization. A passing CI job is not production acceptance.
+- Top Up remains disabled and inert.
 
-Expected validation for a source change:
-1. Run the relevant targeted regression tests.
-2. Run npm run source:pack when source distribution bundles are affected.
-3. Run npm run check && npm test.
-4. For database changes, apply migrations to the local D1 database first, then test invariants, rollback/recovery assumptions, and existing regressions.
-5. Verify GitHub Actions and the resulting Cloudflare deployment separately. A successful local test is not a successful deployment; a successful deployment is not proof of business invariants.
+## 7. Run report
 
-Never run a remote migration, destructive operation, or production data mutation as a shortcut around local validation. Confirm the exact target database and migration history before any remote operation. Preserve production state and establish recovery steps.
+Record: timestamp; ZIP name/SHA; repo branch/full SHA; Worker version/traffic; D1 binding/schema; work completed with file/line/test evidence; updated unknowns/risks; branch and commit; test outcomes; explicit production/public/data change statement; and next exact task.
 
-## 7. BINER infrastructure and compatibility guardrails
-
-- Continue using the existing repository aryaandrayugabali01-hue/bin, Worker biner, D1 database biner-db, binding DB, and domain already defined in the repository.
-- Do not create a new repository, Worker, D1 database, domain, or user identity source.
-- Keep one authoritative backend, one D1 data source, one ledger/balance source, and one authorization model.
-- Keep public pages and existing authentication behavior protected by regression tests.
-- Do not activate payments, deposits, withdrawals, transfers, or other money movement merely to make a UI appear functional.
-- Do not interpret local-only Admin Winrate preview controls as persisted backend configuration.
-
-## 8. Main branch, CI, and deployment
-
-The current .github/workflows/deploy.yml runs validation on pushes and pull requests to main; a push to main can also deploy the existing Worker biner when a supported Cloudflare token secret is configured.
-
-Therefore:
-- Before a main-branch change, inspect the workflow and know whether the push can deploy production.
-- A docs-only commit does not prove source correctness and may still trigger the existing workflow.
-- Prefer a review branch and pull request for risky source, schema, or infrastructure changes.
-- Never state that a change is production-safe merely because it changes documentation.
-- After a main merge or deploy, inspect the workflow run and Worker deployment version/traffic before reporting production status.
-
-## 9. Completion and handoff
-
-A handoff must answer, in the checkpoint:
-- What was completed?
-- Which exact evidence proves it?
-- What is still blocked or unverified?
-- What is the next exact action?
-- What state must remain unchanged?
-
-End each session with one precise next action, not a generic instruction to restart the audit. The next session begins at that action.
