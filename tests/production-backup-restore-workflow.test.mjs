@@ -165,7 +165,7 @@ test('restore verifier seeds and accepts the audited Global policy when only an 
 test('restore verifier rejects a missing Global policy when an active privileged actor exists', () => {
   const result = runRestoreVerifier('');
   assert.notEqual(result.status, 0);
-  assert.match(result.stderr, /active Admin\\/Owner with no prior Global policy must receive the approved 50% seed/);
+  assert.ok(result.stderr.includes('active Admin/Owner with no prior Global policy must receive the approved 50% seed'));
 });
 
 test('restore verifier rejects the 50 percent seed without its immutable audit event', () => {
