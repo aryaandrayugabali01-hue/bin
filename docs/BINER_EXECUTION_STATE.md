@@ -371,3 +371,9 @@ Overall Gate 0 remains **NOT GO**. Win/Loss visual screens must remain non-settl
 
 **Decision: GATE 0 NO-GO.** Next: independent human review of PR #102, public pixel-diff/full route baseline, and controlled local restore verification under the existing explicit export-confirmation workflow. Detailed evidence: `docs/gate0/evidence/run220-live-identity-d1-owner-review-20261215-2228wib.md`.
 \n\n## Run 290 checkpoint — 2026-12-18T09:27+07:00\n\n- Active product authority: 11 December ZIP, exact SHA and manifest PASS. Repository's 15 December amendment is superseded by the latest explicit user instruction.\n- Current main: `5702e7ca2e8552db7540ec57668956df495e8967`; existing audit branch pre-run head `2c27bb820b9093bfa23a8add391988a93b2b1ad8` (808 ahead / 5 behind).\n- Worker v89 at 100%; D1 `biner-db` version production, 24 tables, migration 0028. Owner secrets missing, Owner/owner_guard 0/0.\n- Owner preflight mode bug reproduced from `src/index.js` and patched in draft PR #114; CI pending at checkpoint time.\n- Production Koin tables remain empty; BATCH_QUOTA and 89–95% mismatch confirmed. No production mutation; SELECT-only; rows_written=0; changed_db=false.\n- Evidence: [Run 290](gate0/evidence/run290-authority-owner-preflight-worker-d1-20261218-0927wib.md).\n- Next exact task: `G0-RUN291-VERIFY-PR114-EXACT-HEAD-CI; RECONCILE-OWNER-PREFLIGHT-AND-LIVE-V89-SECRET-MODES; CONTINUE-LOCAL-D1-ZIP-CONFORMANCE-TESTS`.\n
+
+### Run 290 PR #114 CI completion — 2026-12-18T09:38+07:00
+
+- Owner authentication mode preflight fix: draft PR #114, commit `49c4b9654a61015cd03fff2752464bb2c3152358`.
+- Exact-head Actions run 50210292224: SUCCESS; source pack, local D1 migrations, `npm run check`, `npm test`; 378/378 pass, 0 failed, 0 skipped; Worker deploy SKIPPED.
+- Targeted isolated tests: 9/9 PASS. PR remains draft/unmerged. Live Owner secret names are still missing and Owner/owner_guard remain 0/0.

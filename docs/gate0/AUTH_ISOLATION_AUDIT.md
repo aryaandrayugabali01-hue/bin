@@ -3132,3 +3132,9 @@ PR #108 latest head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, CI #1646 SUCCESS
 - Owner direct login requires both `OWNER_USERNAME` and `OWNER_PASSWORD`. If both are absent, first-time bootstrap requires an authenticated Member session and `BINER_BOOTSTRAP_KEY` passing a 256-bit-hex format check, plus constant-time key comparison, dual IP/user rate limiting, and singleton `owner_guard` checks. If direct Owner credentials are present, bootstrap is deliberately disabled and direct Owner login is required.
 - Main secret-preflight requires all three Owner names, while runtime supports two mutually exclusive modes (direct Owner credentials OR bootstrap-key mode). The exact operational mode/custodian contract is not documented; record this as BELUM DIKETAHUI until reconciled. Live v89 inventory still lacks all three names; production Owner and owner_guard counts are zero.
 - No credentials, bootstrap key, session or user were created or changed. No A/B production data was read. A/B ownership regression tests remain required in isolated QA.
+
+
+## Run 290 Owner preflight fix CI result — 2026-12-18
+
+- PR #114 mode-aware secret preflight fix passed exact-head Actions run 50210292224: 378/378 tests, 0 failed; local D1 migration history, source pack and `npm run check` passed. Production deploy SKIPPED.
+- The targeted synthetic suite passed 9/9 locally. The PR remains draft/unmerged; no production Owner secret or account was created.

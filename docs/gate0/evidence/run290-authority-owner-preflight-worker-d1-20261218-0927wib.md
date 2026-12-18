@@ -40,7 +40,7 @@ Runtime source `src/index.js` supports two valid modes:
 
 A partial direct-credential pair is rejected even if a bootstrap key exists. Main's `scripts/check-owner-secrets.mjs` incorrectly required all three names simultaneously, rejecting both valid runtime modes.
 
-A minimal mode-aware fix and synthetic tests were committed to branch `fix/gate0-owner-secret-preflight-modes-20261218`, commit `49c4b9654a61015cd03fff2752464bb2c3152358`, draft PR [#114](https://github.com/aryaandrayugabali01-hue/bin/pull/114). Only `scripts/check-owner-secrets.mjs` and `tests/owner-secret-preflight.test.mjs` changed. Test cases cover direct mode, bootstrap-only mode, partial-pair rejection, no-mode rejection, precedence, and non-access to secret values. CI run 50210292224 was in progress at checkpoint time.
+A minimal mode-aware fix and synthetic tests were committed to branch `fix/gate0-owner-secret-preflight-modes-20261218`, commit `49c4b9654a61015cd03fff2752464bb2c3152358`, draft PR [#114](https://github.com/aryaandrayugabali01-hue/bin/pull/114). Only `scripts/check-owner-secrets.mjs` and `tests/owner-secret-preflight.test.mjs` changed. Test cases cover direct mode, bootstrap-only mode, partial-pair rejection, no-mode rejection, precedence, and non-access to secret values. CI run 50210292224 subsequently completed SUCCESS with 378/378 tests; deploy was SKIPPED.
 
 ## 5. Live D1 evidence (SELECT only)
 
@@ -77,3 +77,11 @@ No public/auth page, Worker deployment, D1 row, migration, balance, ledger, roun
 **GATE0_DECISION: NO-GO.** Functional implementation, production migration, Koin provisioning, live rounds and production deployment remain blocked until the critical matrix is fully evidenced.
 
 **Next exact task:** `G0-RUN291-VERIFY-PR114-EXACT-HEAD-CI; RECONCILE-OWNER-PREFLIGHT-AND-LIVE-V89-SECRET-MODES; CONTINUE-LOCAL-D1-ZIP-CONFORMANCE-TESTS`.
+
+
+## CI completion — PR #114 — 2026-12-18T09:38+07:00
+
+- Draft PR #114 head `49c4b9654a61015cd03fff2752464bb2c3152358` completed GitHub Actions run `50210292224` SUCCESS.
+- `validate` job passed source packing, dependency installation, full local D1 migration history, `npm run check`, and `npm test`; exact test output: **378 passed, 0 failed, 0 skipped**. The production Worker deploy job was **SKIPPED**.
+- Local isolated reproduction also passed 9/9 targeted Owner preflight tests.
+- PR #114 remains Draft/open/unmerged. Production Owner secret names are still absent and no Owner/owner_guard record exists. No production secret, Worker, D1, user or session was changed.
