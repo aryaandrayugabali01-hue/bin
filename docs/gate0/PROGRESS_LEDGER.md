@@ -5933,3 +5933,16 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Decision: Gate 0 remains NO-GO. Critical blockers: Owner bootstrap/custody, BATCH_QUOTA and payout conformance, Market Reference contract, public legal baseline, restore rehearsal, Member/Admin acceptance, deployed Worker source provenance.
 - Next exact task: G0-RESTORE-LOCAL-REHEARSAL-057 — evaluate the existing read-only export/local-restore workflow using only a local isolated D1; if the GitHub workflow dispatch remains unavailable, record the precise blocker and continue with source/route evidence. Do not apply migrations or write to production.
 - Evidence: docs/gate0/evidence/run300-live-d1-worker-source-recheck-20261218-1758wib.md.
+
+## Run 300 follow-up — Worker provenance reconciled; schema export partial
+
+- Existing Run 265 and Run 270 evidence was reopened. Both prove exact 9/9 deployed Worker v89 source-map module matches to commit 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f. Current Worker version/deployment IDs are unchanged. GitHub compare to current main 3999a6df6d46c9ea416d26fcd1eb48c75354ba73 returns ahead_by=30, behind_by=0. **Source provenance PASS; current-main/production parity remains NO-GO.** This supersedes the Run 299/Run 300 provenance-unknown statement.
+- Existing read-only D1 schema export completed with no_data=true at bookmark 0000038b-00000000-00005145-68fcff3610a365dba7d85306005f6125. Signed R2 download was inaccessible through web/container and Cloudflare connector cannot fetch outside its API host. No SQL dump downloaded; no local restore/integrity/FK check; no D1 import/restore.
+- New evidence: docs/gate0/evidence/run300-worker-provenance-and-schema-export-followup-20261218.md. Run 300 live evidence corrected at docs/gate0/evidence/run300-live-d1-worker-source-recheck-20261218-1758wib.md.
+- docs/gate0/evidence/run300-worker-provenance-and-schema-export-followup-20261218.md — commit b28d7c46d8341f055f81a4c0ddcb10c9d5e57f8a
+- docs/gate0/GATE0_BASELINE.md — commit cc89cd0e0a73812915ee00fbe03721edbedd9442
+- docs/gate0/QA_RELEASE_BASELINE.md — commit 08cade0315b6e0786f676a0e0735186dcacf3c2e
+- docs/gate0/GATE0_DECISION.md — commit 7cee820ff01e9afb6001f96e4df1ec4b6d50b310
+- docs/gate0/evidence/run300-live-d1-worker-source-recheck-20261218-1758wib.md — commit 9673612161d6d421792329aed94b25719612fb29
+- Production impact remains NONE; export was schema-only/read-only; rows_written=0; changed_db=false. No public/auth source, Worker, D1 schema/data, balances, ledger, rounds, settlements, users, sessions or secrets changed.
+- Next exact task: G0-PUBLIC-LEGAL-VISUAL-COMPARE-050 remains rate-limited; continue independent Member/Admin acceptance and current-main/v89 source delta review while waiting for the browser capture window. Gate 0 remains NO-GO.
