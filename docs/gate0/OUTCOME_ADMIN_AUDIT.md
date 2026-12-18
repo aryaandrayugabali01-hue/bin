@@ -1383,3 +1383,12 @@ Current-main migration `0029_seed_global_winrate_50.sql` inserts a fixed Global 
 - Prior PR #113 head `9c830e5` passed CI #1686 with 376/376 tests. Current exact-head CI #50183500595 completed SUCCESS with 377/377 tests; the new initial-Global slider regression test passed; deployment was SKIPPED.
 - Gate 0 remains NO-GO. No production policy, outcome, round or ledger implementation was changed.
 - Detailed evidence: [Run 287](evidence/run287-live-d1-worker-rollback-pr113-slider-public-recheck-20261218-0631wib.md).
+
+
+
+## Run 288 — current-main and live-trigger conformance refresh — 2026-12-18T07:28:24+07:00
+- Current main `src/koin-engine.js`: lines 136–138 force `PROBABILITY` and null batch size; lines 173 and 187–190 enforce 85–95% win-profit and 1.85x–1.95x total payout; lines 248–270 persist PROBABILITY-only policy snapshots; lines 353–354 create Global PROBABILITY policy with null batch size.
+- Current main migration `0030_koin_canonical_market_reference_symbols.sql`: lines 100–104 reinstalls a PROBABILITY-only round trigger; lines 171–174 enforce 85–95%. Its table CHECK mentions BATCH_QUOTA, but the trigger rejects it.
+- Live production D1 at migration 0028 has matching PROBABILITY-only and 85–95% enforcement. This conflicts with the authoritative ZIP's BATCH_QUOTA support and 89–95% profit range. Migration 0030 alone does not close the mismatch.
+- PR #113 exact-head CI #50183500595 passed 377/377; deploy job SKIPPED. This validates only the migration 0029/Admin initial-state candidate, not the outcome contract.
+- Gate 0 remains NO-GO for functional outcome/round/ledger/schema work. See [Run 288 evidence](evidence/run288-pr113-ci-v88-deployment-live-d1-20261218-0728wib.md).
