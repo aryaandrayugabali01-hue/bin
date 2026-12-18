@@ -26,3 +26,22 @@ test('Owner control login creates or adopts only a singleton guard-bound Owner',
 test('Owner session rejects singleton drift even when owner_guard points to one Owner', () => {
   assert.match(source, /owner_identity\.role='owner'\)\s*=\s*1/);
 });
+
+
+test('registration reserves the internal system email namespace', () => {
+  assert.ok(source.includes("email.endsWith('@internal.biner.invalid')"));
+  assert.ok(source.includes("'RESERVED_EMAIL_DOMAIN'"));
+});
+
+test('successful Member, Admin and Owner operations do not clear shared IP quotas', () => {
+  assert.ok(source.includes(".bind(limiterKeys[1]).run();"));
+  assert.ok(source.includes(".bind(bootstrapLimiterKeys[1]).run();"));
+  assert.equal(source.split("DELETE FROM auth_attempts WHERE key=?').bind(limiterKeys[1])").length - 1, 2);
+  assert.doesNotMatch(source, /for \(const limiterKey of bootstrapLimiterKeys\)/);
+});
+
+test('Google Owner session recovery requires the exact active singleton guard', () => {
+  assert.match(source, /async function isGuardedOwnerGoogleIdentity[\s\S]{0,800}owner_guard g[\s\S]{0,400}COUNT\(\*\) FROM users WHERE role='owner'\)=1/);
+  assert.ok(source.includes("'OWNER_GOOGLE_SESSION_RECOVERED'"));
+  assert.ok(source.includes("sessionCookie(session, sessionMaxAge, sessionCookieName, ownerRecovery ? 'Strict' : 'Lax')"));
+});

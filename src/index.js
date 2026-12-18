@@ -288,6 +288,18 @@ async function beginGoogleLogin(request, env) {
     googleCookie('biner_google_state', state), googleCookie('biner_google_nonce', nonce), googleCookie('biner_google_verifier', verifier)
   ]);
 }
+async function isGuardedOwnerGoogleIdentity(env, identity) {
+  if (!identity || identity.role !== 'owner' || identity.status !== 'ACTIVE') return false;
+  const guarded = await env.DB.prepare(`
+    SELECT u.id FROM owner_guard g
+    JOIN users u ON u.id=g.owner_user_id
+    WHERE g.singleton_id=1 AND g.owner_user_id=? AND u.id=?
+      AND u.role='owner' AND u.status='ACTIVE'
+      AND (SELECT COUNT(*) FROM users WHERE role='owner')=1
+    LIMIT 1
+  `).bind(identity.user_id, identity.user_id).first();
+  return Boolean(guarded);
+}
 async function completeGoogleLogin(request, env) {
   const url = new URL(request.url);
   const state = url.searchParams.get('state') || '', code = url.searchParams.get('code') || '';
@@ -328,12 +340,20 @@ async function completeGoogleLogin(request, env) {
     } else {
       await env.DB.prepare('UPDATE auth_identities SET email=?,last_login_at=? WHERE id=?').bind(email, now, identity.identity_id).run();
     }
-    if (!identity || identity.status !== 'ACTIVE' || identity.role !== 'user') return googleLoginErrorRedirect(request, 'account_unavailable');
-    await audit(env, { id: identity.user_id, role: 'user' }, 'GOOGLE_LOGIN', 'AUTH_IDENTITY', identity.identity_id, { providerEmail: email }, request);
-    const session = await sessionForUser(env, identity.user_id);
+    const ownerRecovery = identity?.role === 'owner' && await isGuardedOwnerGoogleIdentity(env, identity);
+    if (!identity || identity.status !== 'ACTIVE' || (identity.role !== 'user' && !ownerRecovery)) {
+      return googleLoginErrorRedirect(request, 'account_unavailable');
+    }
+    const sessionRole = ownerRecovery ? 'owner' : 'user';
+    const sessionMaxAge = ownerRecovery ? 4 * 60 * 60 : SESSION_SECONDS;
+    const sessionCookieName = ownerRecovery ? 'biner_owner_session' : 'biner_session';
+    await audit(env, { id: identity.user_id, role: sessionRole },
+      ownerRecovery ? 'OWNER_GOOGLE_SESSION_RECOVERED' : 'GOOGLE_LOGIN',
+      'AUTH_IDENTITY', identity.identity_id, { providerEmail: email }, request);
+    const session = await sessionForUser(env, identity.user_id, sessionMaxAge);
     const headers = new Headers({ Location: new URL('/', request.url).href, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
     for (const cookie of clearGoogleCookies()) headers.append('Set-Cookie', cookie);
-    headers.append('Set-Cookie', sessionCookie(session));
+    headers.append('Set-Cookie', sessionCookie(session, sessionMaxAge, sessionCookieName, ownerRecovery ? 'Strict' : 'Lax'));
     return new Response(null, { status: 302, headers });
   } catch (error) {
     return googleLoginErrorRedirect(request, 'failed');
@@ -469,9 +489,7 @@ async function controlLogin(request, env, role) {
     return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
   }
   if (!matched) return fail('Username atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
-  await env.DB.batch(limiterKeys.map(key =>
-    env.DB.prepare('DELETE FROM auth_attempts WHERE key=?').bind(key)
-  ));
+  await env.DB.prepare('DELETE FROM auth_attempts WHERE key=?').bind(limiterKeys[1]).run();
   if (!account) account = await ensureControlUser(env, role, username);
   const maxAge = role === 'owner' ? 4 * 60 * 60 : 2 * 60 * 60;
   const cookieName = role === 'owner' ? 'biner_owner_session' : 'biner_admin_session';
@@ -653,6 +671,7 @@ async function routeApi(request, env, ctx) {
     const displayName = String(body.displayName || '').trim().slice(0, 120) || phone;
     if (!/^0[0-9]{9,15}$/.test(phone)) return fail('Format nomor WhatsApp tidak valid. Gunakan nomor aktif dengan kode negara Indonesia atau awalan 08.');
     if (email && (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))) return fail('Format email tidak valid.');
+    if (email && email.endsWith('@internal.biner.invalid')) return fail('Domain email internal khusus sistem tidak dapat digunakan untuk pendaftaran.', 400, 'RESERVED_EMAIL_DOMAIN');
     if (displayName.length < 2) return fail('Nama lengkap minimal 2 karakter.');
     if (password.length < 6 || password.length > 128) return fail('Password harus terdiri dari 6 sampai 128 karakter.');
     const existingPhone = await env.DB.prepare('SELECT id FROM users WHERE phone=? LIMIT 1').bind(phone).first();
@@ -703,9 +722,7 @@ async function routeApi(request, env, ctx) {
         : null;
     const verified = Boolean(user && await verifyPassword(password, user.password_hash));
     if (!verified || !user || user.status !== 'ACTIVE') return fail('Email/nomor WhatsApp atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
-    await env.DB.batch(limiterKeys.map(key =>
-      env.DB.prepare('DELETE FROM auth_attempts WHERE key=?').bind(key)
-    ));
+    await env.DB.prepare('DELETE FROM auth_attempts WHERE key=?').bind(limiterKeys[1]).run();
     const token = await sessionForUser(env, user.id);
     await audit(env, user, 'USER_LOGIN', 'USER', user.id, {}, request);
     const publicEmail = user.email && !String(user.email).endsWith('@internal.biner.invalid') ? user.email : (user.phone || phone);
@@ -840,9 +857,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
     if (!constantTimeEqual(supplied, env.BINER_BOOTSTRAP_KEY)) {
       return fail('Kode bootstrap tidak valid.', 403, 'INVALID_BOOTSTRAP_KEY');
     }
-    for (const limiterKey of bootstrapLimiterKeys) {
-      await env.DB.prepare('DELETE FROM auth_attempts WHERE key=?').bind(limiterKey).run();
-    }
+    await env.DB.prepare('DELETE FROM auth_attempts WHERE key=?').bind(bootstrapLimiterKeys[1]).run();
 
     const ownersResult = await env.DB.prepare("SELECT id FROM users WHERE role='owner' ORDER BY created_at ASC LIMIT 2").all();
     const owners = ownersResult.results || [];
