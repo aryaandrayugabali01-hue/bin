@@ -6142,6 +6142,6 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Progress ledger first Run 310 append: `f115816c450a6d555a89ad8ae1d858f42ffe9d67`.
 - Execution progress commit: `b7db2dfc04530b71ebf5207a7b9cde8c04724a72`.
 - Gate 0 decision refresh commit: `160fa6b95958c407332f9166344ce8f2540cf8f2`.
-- Final progress-ledger commit containing this commit chain: pending GitHub response for this write; final branch HEAD will be verified separately.
+- Progress-ledger commit containing this commit chain: `1c7c9bcc36a06dd69157435e55a7a2a478828b95`; the final correction commit and resulting branch HEAD are recorded in the Run 310 execution report.
 - Documentation-only changes on `audit/gate0-v11`; no production runtime or data changes.
 - Exact-head CI for the final Run 310 branch HEAD must be checked after the final documentation commit; deploy must remain skipped.
