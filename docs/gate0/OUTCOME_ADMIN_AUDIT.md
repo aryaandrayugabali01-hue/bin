@@ -1597,3 +1597,15 @@ The ZIP also requires both `PROBABILITY` and `BATCH_QUOTA`, with isolated Global
 - Candidate migrations 0031/0032/0033 respectively seed Global 50%, set a 50,000 Koin maximum, and retire batch writes. All three conflict with the active ZIP and are not applied to production.
 - Numeric stake bounds remain BELUM DIKETAHUI in the active ZIP; production D1's 100–100,000 and current main's 100–50,000 are unsupported assumptions.
 - Evidence: `evidence/run312-live-worker-v89-koin-admin-write-surface-20261219-0156wib.md`.
+
+
+
+## Run 314 — active ZIP outcome and payout mismatch recheck
+
+- `effective_winrate_bp` is the Admin Winrate field controlling MENANG/KALAH. `win_profit_percent` and `total_multiplier_bp` are payout fields; 85–95 must never be described as Winrate.
+- Active ZIP: `N=M×r`, `H=M+N), server-selected `r=0.89–0.95` in 0.01 steps; total prize is 1.89x–1.95x.
+- Current main/deployed code and applied migration 0028 accept 85–95% profit and 1.85x–1.95x total. The payout minimum is inconsistent with the ZIP.
+- Production policy/round triggers reject BATCH_QUOTA; current main engine contains no BATCH_QUOTA implementation; migration 0033 further retires batch writes. This is a product-contract mismatch, not an approved removal.
+- Migration 0031 seeds Global 50% and migration 0032 sets a 50,000 Koin maximum, but active ZIP leaves initial Global value and fixed stake minimum/maximum BELUM DIKETAHUI. Neither migration default is an authorized product decision.
+- Production Koin policy control is not paused, but there is no Global policy or Koin account/round/ledger data. No Admin POST or settlement was invoked.
+- Evidence: `evidence/run314-owner-bootstrap-koin-write-gate-20261219-0327wib.md`.
