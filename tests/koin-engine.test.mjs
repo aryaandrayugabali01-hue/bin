@@ -16,7 +16,7 @@ const stakeLimitsMigration = await readFile(new URL('../migrations/0032_koin_max
 const payoutRangeMigration = await readFile(new URL('../migrations/0027_koin_payout_factor_range.sql', import.meta.url), 'utf8');
 const contractMigration = await readFile(new URL('../migrations/0028_winrate_multiplier_contract.sql', import.meta.url), 'utf8');
 const canonicalSymbolsMigration = await readFile(new URL('../migrations/0030_koin_canonical_market_reference_symbols.sql', import.meta.url), 'utf8');
-const productContract = await readFile(new URL('../docs/KOIN_WINRATE_MULTIPLIER_CONTRACT.md', import.meta.url), 'utf8');
+const productContract = await readFile(new URL('../docs/gate0/KOIN_CONTRACT_RECONCILIATION_2026-12-19.md', import.meta.url), 'utf8');
 const productAmendment = await readFile(new URL('../docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-15.md', import.meta.url), 'utf8');
 
 test('Koin decimal parsing uses cents and ROUND_UP on positive values', () => {
@@ -28,9 +28,10 @@ test('Koin decimal parsing uses cents and ROUND_UP on positive values', () => {
   assert.equal(formatKoin(1001),'10.01');
 });
 
-test('Round stake bounds remain 100–50,000 Koin and accept UP/DOWN aliases', () => {
+test('Current source still enforces 100–50,000 Koin although active ZIP leaves stake bounds unknown', () => {
   assert.equal(MIN_ROUND_STAKE_CENTS, 10000);
   assert.equal(MAX_ROUND_STAKE_CENTS, 5000000);
+  assert.match(productContract,/Batas minimum\/maksimum nominal ronde: \*\*BELUM DIKETAHUI\*\*/);
   const base = { symbol: 'XAU/USD', durationSeconds: 15 };
   assert.equal(validateRoundInput({ ...base, direction:'UP', stake: '100' }).direction,'NAIK');
   assert.equal(validateRoundInput({ ...base, direction:'DOWN', stake: '50000' }).direction,'TURUN');
@@ -65,11 +66,13 @@ test('Winrate accepts only a percentage from 0–100 with two decimals', () => {
   assert.throws(() => toBasisPoints('60.123'));
 });
 
-test('Automatic win multiplier is uniform in 1.85x–1.95x including stake', () => {
+test('Current source payout range is 85–95 profit percent; active ZIP requires 89–95', () => {
   assert.equal(MIN_WIN_PROFIT_PERCENT,85);
   assert.equal(MAX_WIN_PROFIT_PERCENT,95);
   assert.equal(MIN_TOTAL_MULTIPLIER_BP,18500);
   assert.equal(MAX_TOTAL_MULTIPLIER_BP,19500);
+  assert.match(productContract,/0\.89–0\.95/);
+  assert.match(productContract,/1\.89x–1\.95x/);
   for(let i=0;i<10000;i++){
     const profit=randomWinProfitPercent();
     const totalMultiplierBp=10000+profit*100;
@@ -89,7 +92,7 @@ test('CSPRNG helper returns only integers inside each exclusive bound', () => {
   }
 });
 
-test('Due-round settlement persists separate profit percentage and total multiplier', async () => {
+test('Current source settlement persists legacy 85–95 payout separately from Winrate', async () => {
   async function runFor(outcome) {
     const updates = [];
     const DB = {
@@ -115,6 +118,7 @@ test('Due-round settlement persists separate profit percentage and total multipl
     return updates[0];
   }
 
+  assert.match(productContract,/0\.89–0\.95/);
   const win = await runFor('MENANG');
   assert.equal(win[0], 'MENANG');
   assert.ok(Number.isInteger(win[1]) && win[1] >= 85 && win[1] <= 95);
@@ -249,8 +253,9 @@ test('Koin migration enforces payout math, snapshots, manual provisioning and im
   assert.match(migration,/koin_admin_operation_apply/);
 });
 
-test('Explicit multiplier migration preserves legacy rounds and enforces 1.85x–1.95x inclusive', () => {
+test('Current migration preserves legacy payout 1.85x–1.95x; active ZIP requires 1.89x–1.95x', () => {
   assert.match(payoutRangeMigration,/payout_factor_bp[\s\S]*?BETWEEN 85 AND 95/);
+  assert.match(productContract,/0\.89–0\.95/);
   assert.match(contractMigration,/ADD COLUMN win_profit_percent/);
   assert.match(contractMigration,/ADD COLUMN total_multiplier_bp/);
   assert.match(contractMigration,/total_multiplier_bp NOT BETWEEN 18500 AND 19500/);
@@ -272,12 +277,10 @@ test('UP/DOWN outcomes remain tied to the server-side Winrate policy, never clie
   assert.match(engine,/UNIQUE/);
 });
 
-test('BINER v1.1 formally retires BATCH_QUOTA and supports PROBABILITY only', () => {
-  assert.ok(productContract.includes('BINER v1.1 uses **PROBABILITY only**'));
-  assert.match(productContract, /`BATCH_QUOTA` is officially retired/);
-  assert.ok(productContract.includes('active policy/round rows must use `PROBABILITY`'));
-  assert.match(productAmendment, /BOS officially removes `BATCH_QUOTA`/);
-  assert.ok(productAmendment.includes('The only supported outcome distribution is **PROBABILITY**'));
+test('Gate 0 records BATCH_QUOTA as required by active ZIP but absent from current engine', () => {
+  assert.match(productContract, /BATCH_QUOTA/);
+  assert.match(productContract, /MISMATCH/);
+  assert.match(productAmendment, /HISTORICAL DOCUMENT — NOT AN ACTIVE PRODUCT AUTHORITY/);
   assert.doesNotMatch(engine, /BATCH_QUOTA|computeBatchQuota|allocateBatchOutcome/);
 });
 
