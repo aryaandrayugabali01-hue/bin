@@ -8065,3 +8065,14 @@ Gate 0 remains **NO-GO**. These frontend findings are source-only and do not aut
 - PR #126 head `7e7751f7ac9e41be4660331aab0a42514903ec99`, 48 ahead / 0 behind, draft/open, mergeable=true. CI `50364024468` SUCCESS: 412/412 tests pass, isolated local D1 migration pass, source pack/check pass; deployment skipped.
 - Owner security code has automated coverage, but no independent security review. Production Owner identity/custody and required secret bindings are unresolved. Public HTTP/screenshot baseline, D1 restore rehearsal, Worker rollback rehearsal, and market pair/license acceptance remain open.
 - Automated candidate CI does not override any Gate 0 critical unknown. Overall decision remains **NO-GO**.
+
+
+## Run 312 — production write-surface and deployed-code addendum
+
+New evidence confirms that production Worker v89 already exposes Admin Winrate and Koin provisioning POST endpoints, and the deployed Admin Global form is enabled. The D1 Koin tables are empty and no Global policy exists, but the policy-control row is not paused and an authenticated Admin can create the policy/provisioning state required to enable rounds. This is a critical Gate 0 boundary risk.
+
+The deployed v89 `currentUser` does not enforce `owner_guard`; Owner secret names are absent; the bootstrap sequence is non-atomic. Current main has a guard predicate, and candidate PR #126 has a stricter Owner-login/bootstrap implementation, but it is draft and not deployed.
+
+The active ZIP payout factor is 0.89–0.95; deployed/current code uses 85–95 as `win_profit_percent` and total multiplier 1.85x–1.95x. This is a payout mismatch, not a Winrate interpretation: `effective_winrate_bp` remains the outcome-control field. BATCH_QUOTA is disabled in deployed code and database triggers. Candidate migrations 0031–0033 additionally seed an unspecified 50%, impose an unspecified 50,000 Koin maximum, and retire BATCH_QUOTA.
+
+**Decision remains NO-GO.** No production resource or data was changed. See `evidence/run312-live-worker-v89-koin-admin-write-surface-20261219-0156wib.md`.
