@@ -7663,3 +7663,11 @@ Overall Gate 0 remains NO-GO. Candidate PR #120 is draft/undeployed. No function
 | Production API transport | NO-GO | Candidate is undeployed; active Worker v89 remains 31 commits behind current main. |
 
 This closes the candidate test task only. Overall Gate 0 remains NO-GO.
+
+## Run 303 — outstanding review and branch-control state
+
+- Audit PR #60 remains draft/open. audit/gate0-v11 is 1114 commits ahead / 11 behind current main, merge base f7a23ff8dc5549f6980c213ff5fb69225a1ca797. Keep it unmerged until branch history is reconciled; evidence remains on the branch.
+- Owner/auth remediation PR #102 remains open and requires independent human security review before merge; its reported latest CI is 359/359 PASS with deployment skipped. This does not establish production Owner readiness.
+- GLOBAL pause atomic-admission PR #103 remains draft/open; its reported latest D1 integration CI is 348/348 PASS with deployment skipped. It does not close BATCH_QUOTA or payout/schema blockers.
+- API transport candidate PR #120 remains draft/open; exact-head Actions #1853 passed 400/400 and deployment was skipped.
+- None of these PRs was merged. No production resource, data, user, balance, ledger, round, settlement, session, secret, or public/auth page was changed.
