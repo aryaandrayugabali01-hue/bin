@@ -7532,3 +7532,9 @@ Cloudflare confirms v89 was uploaded via Wrangler and its metadata contains no G
 - Worker source provenance: **PASS**. Run 265/270 source-map evidence proves v89's nine embedded modules exactly match commit 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f; current main is 30 commits ahead, 0 behind. The earlier Run 299/Run 300 claim that the source commit was unknown is superseded. Production parity with current main remains NO-GO because src/ui.js and src/koin-engine.js differ.
 - Backup/restore: PARTIAL. A schema-only D1 export completed read-only at the current bookmark; signed R2 download is inaccessible through the available web/container path, so local restore and integrity/FK verification remain unproven.
 - Overall Gate 0 remains **NO-GO** for the other critical blockers recorded above.
+
+
+## Run 300 follow-up — public/auth source-delta impact check (2026-12-18T17:58:31+07:00)
+
+- Source-level public/auth freeze impact: **PASS** for the v89→main source delta reviewed. The public UI prefix and authView() are identical; the Koin loader runs only for authenticated Member role=user/portal=user; public-shell, legal-pages and index modules match the deployed source map/current main. No public/auth source change is required for this delta.
+- Public visual baseline remains PARTIAL because legal desktop matched captures and complete same-viewport comparison are not yet evidenced. This does not change the overall NO-GO decision.
