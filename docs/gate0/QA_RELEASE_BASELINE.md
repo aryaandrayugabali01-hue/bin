@@ -4269,3 +4269,7 @@ PR #124 remains OPEN/unmerged. Its branch advanced again to `c8590504beacd19513e
 ### Follow-up — PR #124 latest head and provider quota (2026-12-18T14:42:29Z)
 
 PR #124 remains OPEN/unmerged. The branch advanced to `fa7796616aecdbe5d4252c83bd6f96ecf6b4263b`; exact-head Actions run `50318206069` is PENDING. Official Twelve Data docs confirm header auth, 1 credit per symbol, Basic 800/day, and documented XAU/USD/EUR/USD catalogs; exact BTC/USDT and ETH/USDT were not found in the public catalog. Four symbols refreshed every 15 seconds would consume approximately 23,040 credits/day per continuously active isolate, above the Basic daily cap. Exact crypto pair support, plan quota, source freshness threshold, and 429 retry behavior remain open.
+
+### Follow-up — PR #124 current exact-head status (2026-12-18T14:43:40Z)
+
+The candidate branch retains the five allowed intervals exactly, restores `koinLastResult:null`, includes the non-outcome disclosure, and includes an interval regression test. Current PR #124 head is `fa7796616aecdbe5d4252c83bd6f96ecf6b4263b`; exact-head Actions run `50318206069` is IN_PROGRESS. PR remains OPEN/unmerged; no production changes.
