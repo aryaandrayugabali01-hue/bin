@@ -5872,3 +5872,10 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Clarified first-claim mode: with Owner=0, `BINER_BOOTSTRAP_KEY` alone is required; paired direct credentials are for post-initialization login/recovery. Production currently lacks the bootstrap key; Owner/guard counts remain 0.
 - Auth isolation QA coverage PASS for tested paths; production Owner readiness remains NO-GO. No secrets/users/sessions changed.
 - Evidence: `evidence/run299-owner-bootstrap-isolation-qa-20261218.md`.
+
+
+## Run 299 follow-up — Admin Winrate control gaps documented (2026-12-18T17:30:25+07:00)
+
+- Verified backend scheduling/expiry, Global pause and audit APIs, but Admin UI does not expose pause, effective time, expiry or editable reason; one Winrate tab contains panels instead of three distinct screens.
+- No BATCH_QUOTA implementation/create endpoint; tests explicitly assert it is retired. UI still displays 1.85x–1.95x total multiplier.
+- Evidence: `evidence/run299-admin-winrate-controls-audit-20261218.md`. No code/data changes; Admin Winrate remains NO-GO.
