@@ -62,7 +62,7 @@ class RateLimitD1 {
       throw new Error('Unexpected test D1 write: ' + sql);
     }
 
-    const keyCount = (sql.match(/SELECT \\? AS key/g) || []).length;
+    const keyCount = (sql.match(/SELECT \? AS key/g) || []).length;
     const now = Number(args[0]);
     const keys = args.slice(1, 1 + keyCount);
     const blocked = keys.some(key => {
@@ -155,10 +155,10 @@ test('dual-key auth limiter blocks the shared IP at eight attempts and returns r
 test('Member API client sends one fetch and does not replay automatically on errors', () => {
   const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
   const start = ui.indexOf('async function api(');
-  const end = ui.indexOf('\\nfunction toast(', start);
+  const end = ui.indexOf('\nfunction toast(', start);
   assert.ok(start >= 0 && end > start, 'api() wrapper must remain discoverable');
 
   const implementation = ui.slice(start, end);
-  assert.equal((implementation.match(/\\bfetch\\(/g) || []).length, 1);
+  assert.equal((implementation.match(/\bfetch\(/g) || []).length, 1);
   assert.doesNotMatch(implementation, /Retry-After|setTimeout|backoff|retry/i);
 });
