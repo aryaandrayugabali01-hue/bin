@@ -8,7 +8,7 @@ test('generated browser application script parses before deployment',()=>{
  const contentStart=APP_HTML.indexOf('>',start)+1, contentEnd=APP_HTML.indexOf('</script>',contentStart);
  assert.ok(contentStart>start&&contentEnd>contentStart);
  assert.equal(APP_HTML.indexOf('<script',start+1),-1);
- new vm.Script(APP_HTML.slice(contentStart,contentEnd),{filename:'biner-browser.js'});
+ try{new vm.Script(APP_HTML.slice(contentStart,contentEnd),{filename:'biner-browser.js'});}catch(error){assert.fail(error.stack||String(error));}
 });
 test('Owner console keeps Admin access and system controls without transaction monitoring',()=>{
  const owner=APP_HTML.slice(APP_HTML.indexOf('async function ownerView(){'),APP_HTML.indexOf('function maskPrivateValue('));
