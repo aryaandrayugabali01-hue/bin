@@ -1217,3 +1217,11 @@ Loading/error/empty: partial request failures are collected and reflected in koi
 - Cloudflare production OTel (24-hour window) observed no `/api/koin/*` requests. This is consistent with the deployed v89 UI source, not proof that current-main Member integration is live.
 - Current-main route and UI additions have not been deployed. Main CI run 1779 validates successfully; Worker deployment job was skipped.
 - Member Koin production integration status: **NO-GO / NOT DEPLOYED**. Evidence: `docs/gate0/evidence/run301-api-external-consumer-compatibility-20261218.md`.
+
+
+## Run 302 — deployed Member API wiring comparison (2026-12-18T19:25:30+07:00)
+
+- Current-main `src/ui.js` Member data loader calls GET `/api/koin/policy`, `/api/koin/account`, `/api/koin/rounds?status=all`, optionally GET `/api/koin/ledger?limit=100`; round submission calls POST `/api/koin/rounds` with an idempotency key; detail calls GET `/api/koin/rounds/:id`.
+- Deployed v89 `src/ui.js` source-map call-site scan contains Admin Koin overview/policies calls but no Member `/api/koin/*` calls. Production Member Koin integration is therefore NOT DEPLOYED, despite Koin API handlers existing in the Worker.
+- Current-main confirmation/detail copy still advertises 1.85x–1.95x including stake; active ZIP requires profit factor 0.89–0.95, so UI/API acceptance remains NO-GO.
+- No UI code changed. Evidence: `evidence/run302-api-route-compatibility-20261218.md`.
