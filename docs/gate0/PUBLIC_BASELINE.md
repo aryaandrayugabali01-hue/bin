@@ -2369,3 +2369,11 @@ Owner desktop capture correction: the first 1440×900 attempt was blank because 
 - Current-main versus deployed v89 source comparison: the first 3,767 lines of src/ui.js are identical and authView() is byte-for-byte identical. The added Koin loader in refresh() is guarded by state.user.role=user and portal=user; Admin, Owner, unauthenticated and public sessions do not execute it. Shared api() only adds HTTP status to failed Error objects.
 - Run 270 source-map comparison records src/public-shell.js, src/legal-pages.js and src/index.js as exact matches between deployed v89 and current main. No public/auth markup or route source delta was found in the inspected files.
 - Source-level freeze impact: PASS. Public visual baseline remains PARTIAL; this does not replace matched same-viewport legal desktop screenshots or route screenshot comparison. Evidence: evidence/run300-main-v89-delta-review-20261218.md.
+
+
+## Run 302 — public/auth smoke attempt (2026-12-18T19:25:30+07:00)
+
+- Direct web open for `/`, `/privacy`, `/terms`, `/api/health`, `/api/config`, `/api/market`, `/api/auth/me`, `/api/admin/login`, and `/api/owner/login` returned an inaccessible-URL tool error; no HTTP status is asserted.
+- Cloudflare Browser Rendering content request was attempted read-only. First request returned HTTP 429 `Rate limit exceeded`; remaining requests were not sent and the connector reported a 41,491-second cooldown. No retry was attempted.
+- Public/auth route smoke is not closed by this run. Existing screenshot and matched-viewport visual comparison requirements remain PARTIAL. No public/auth route or source was modified.
+- Evidence: `evidence/run302-api-route-compatibility-20261218.md`.
