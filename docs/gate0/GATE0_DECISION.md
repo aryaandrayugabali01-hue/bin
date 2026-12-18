@@ -7090,3 +7090,25 @@ All 10 public/auth route aliases now return HTTP 200 at 390×844 (five canonical
 ## Run 287 Time Travel retention lookup — 2026-12-18T06:44:21+07:00
 
 The current Time Travel bookmark is available, but timestamp-specific bookmark queries returned Cloudflare API 500 / error 7500, so the account retention window remains BELUM DIKETAHUI. Restore remains untested and destructive in-place; this does not change the NO-GO decision. Official references: [Time Travel CLI](https://developers.cloudflare.com/workers/wrangler/commands/d1/) and [restore API](https://developers.cloudflare.com/api/d1/time-travel/methods/restore/).
+
+
+
+# Run 288 — superseding Gate 0 decision (2026-12-18T07:28:24+07:00)
+
+| Gate area | Fresh evidence | Decision |
+|---|---|---|
+| Package authority | Exact ZIP SHA; ZIP integrity PASS; MANIFEST 64/64 verified | PASS |
+| Identity | main `5702e7c`; Worker v89/100%; D1 UUID and production storage version verified | PARTIAL |
+| PR #113 candidate | Exact head `59e3d77`; CI #50183500595 SUCCESS, 377/377; deploy SKIPPED | PASS (candidate only) |
+| Owner custody | Active Worker lacks all three Owner secret names; active Owner 0; owner_guard 0 | NO-GO |
+| DB/ledger | Production at migration 0028; 18 legacy wallets; Koin accounts/ledger/rounds/policies/batches all 0 | NO-GO |
+| Outcome/Admin | Current source and live triggers are PROBABILITY-only, 85–95% profit; BATCH_QUOTA rejected; ZIP requires BATCH_QUOTA and 89–95% profit | NO-GO |
+| Worker rollback | GitHub run #1210 maps v87 to commit `ab8c9fb`; v88 uploaded later without source SHA annotation; exact v88 source unknown | NO-GO |
+| Backup/restore | Current and 8-day bookmark lookup succeeded; 20-day lookup HTTP 500 / 7500; no isolated restore rehearsal | NO-GO |
+| Public baseline | Prior 10/10 HTTP 200 at 390×844; desktop capture and numeric pixel-diff incomplete | PARTIAL |
+
+## Decision
+
+**GATE0_DECISION: NO-GO.** No functional phase, production migration, provisioning, balance/ledger/round/settlement mutation or Worker deployment is authorized. Production D1 reads in this run were SELECT-only (`rows_written=0`, `changed_db=false`). No public/auth pages, Worker, D1, balances, ledger, rounds, settlements, users, sessions or secrets were changed.
+
+Detailed evidence: [Run 288](evidence/run288-pr113-ci-v88-deployment-live-d1-20261218-0728wib.md). Next task: `G0-RUN289-VERIFY-OWNER-SECRET-PREFLIGHT-AND-RESTORE-WORKFLOW-REQUIREMENTS-AND-RECAPTURE-PUBLIC-DESKTOP-BASELINE`.
