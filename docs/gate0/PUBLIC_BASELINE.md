@@ -2436,3 +2436,11 @@ Owner desktop capture correction: the first 1440×900 attempt was blank because 
 - DNS record query for `biner.my.id` returns proxied AAAA `100::` and a non-proxied TXT Google Search Console verification record. This proves Cloudflare DNS configuration exists; it does not prove an HTTP response.
 - Account workers.dev subdomain is `premiumdigital-id`; attempted `https://biner.premiumdigital-id.workers.dev/`, `/api/health`, `/privacy`, and `/terms` using web open and runtime curl. Web open was inaccessible and runtime curl failed DNS resolution (exit 6) before HTTP.
 - HTTP status remains BELUM DIKETAHUI for both custom domain and workers.dev. No screenshot/hash produced. No DNS record or Worker route changed.
+
+## Run 315 — public route smoke recheck (2026-12-19T04:30:54+07:00)
+
+- Attempted web opens for `https://biner.my.id/`, `/privacy`, `/terms`, and `/api/health`. All returned tool-level inaccessible-URL errors before an HTTP response.
+- HTTP status for all four routes remains **BELUM DIKETAHUI**. No 200/404 status is inferred. No screenshot or screenshot SHA-256 was produced.
+- Public route/component ownership and prior baseline records remain unchanged; no public/auth route, asset, or shared component was modified.
+- Public baseline remains PARTIAL/NO-GO until HTTP smoke and matched-viewport screenshots can be captured. Evidence: `evidence/run315-owner-session-koin-account-isolation-20261219-0430wib.md`.
+
