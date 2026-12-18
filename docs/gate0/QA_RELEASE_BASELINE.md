@@ -4365,3 +4365,10 @@ The candidate branch retains the five allowed intervals exactly, restores `koinL
 - PR #126 remains draft/open. The automated P2 payout/config runtime mismatch remains unresolved; the P1 evidence-link thread is outdated but still unresolved. No independent human security review is recorded.
 - Gate 0 remains **NO-GO** for Owner production custody/session parity, live A/B Koin runtime isolation, payout/BATCH_QUOTA/stake reconciliation, public HTTP/screenshot baseline, and restore/rollback rehearsal.
 
+
+
+## Run 317 — candidate read-only GET regression and exact-head CI (2026-12-19T06:22:09+07:00)
+
+PR #126 candidate branch now contains a minimal source patch removing five `settleDueRounds` calls from Koin GET handlers and a synthetic due-round regression test requiring zero settlement reads/writes from Member account, round list, round detail, ledger, and Admin overview GET routes. Scheduled settlement remains in the Worker `scheduled()` handler; the live Cron Trigger is `* * * * *`.
+
+Candidate head: `9c230c5da618577345e3b65f8ec7417e8fa606a2`; PR #126 remains draft/open/mergeable. Exact-head CI run `50410138471` was IN_PROGRESS at report time. Source packaging, dependency installation, and full migration history on isolated local D1 completed; source/test validation had not yet completed. No test pass is claimed. No deployment job was invoked from this PR validation run. Evidence: `evidence/run317-worker-source-provenance-get-readonly-20261219-0622wib.md`.
