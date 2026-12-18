@@ -1,3 +1,63 @@
+# Current superseding Gate 0 decision — Run 306 (2026-12-18)
+
+**GATE0_DECISION: NO-GO**
+
+**Decision precedence:** the project owner explicitly instructed on 18 December 2026 to use the latest decision whenever records conflict, and to ask when genuinely uncertain. Later explicit project-owner decisions supersede older ZIP clauses only for the fields they amend; the active ZIP remains baseline for all unamended requirements.
+
+## Run 306 — current decision matrix
+
+| Gate area | Current evidence | Status |
+|---|---|---|
+| 1. Baseline identity | Main includes PR #125 at `a50563416a4ae7a969aeba8c26a7555a7058b4a5`; Worker remains v89/100%; production D1 remains through migration 0028. | PARTIAL |
+| 2. Public baseline | Live HTTP status and same-version screenshots remain unverified. | NO-GO |
+| 3. Frontend | Run 304 unresolved responsive state/screens acceptance, dormant Top Up detail route and Arena visual values remain. | PARTIAL |
+| 4. API | Session-based Member ownership and Global/Per User controls are present; current policy outcome mode is PROBABILITY-only per latest owner decision. | PARTIAL |
+| 5. DB/ledger | Current migrations 0031–0033 fit latest owner decisions; production still at 0028 with zero Koin accounts/ledger/rounds/policies/audit and zero Owner/guard. | NO-GO |
+| 6. Outcome/Admin | Latest decision is Global 50.00%, stake 100–50,000 Koin, BATCH_QUOTA retired, winning total multiplier 1.85x–1.95x including stake (85–95% profit). Current main aligns. Pending production migration is not authorized yet. | SOURCE CONTRACT PASS / PRODUCTION NO-GO |
+| 7. Market Reference | PR #124 provider access, exact pair support, plan/quota, source freshness and 429/backoff acceptance remain unresolved. | NO-GO |
+| 8. Auth/isolation | Current-main four-way Owner bootstrap concurrency regression merged via PR #125; exact-head CI #1924 passed 412/412. Production Owner=0, owner_guard=0, Owner secret binding names absent; identity/custody not assigned. PR #102 remains stale/open. | QA PASS / PRODUCTION NO-GO |
+| 9. QA/release | Main push CI #1925 still needs final success check. D1 time-travel bookmark exists but export/restore drill and Worker rollback rehearsal are not evidenced. | PARTIAL |
+| 10. Overall | Owner custody, production setup, backup/restore, Worker rollback, Market Reference and public baseline remain release blockers. | **NO-GO** |
+
+### Latest project decisions used
+
+| Item | Active value |
+|---|---|
+| Global Winrate initial value | 50.00% |
+| Admin policy controls | Global and Per User Winrate |
+| Outcome distribution | PROBABILITY only |
+| BATCH_QUOTA | Removed |
+| New round stake | 100.00–50,000.00 Koin |
+| Winning total multiplier | 1.85x–1.95x including stake |
+| Winning profit component | 85%–95%, system-generated and separate from Winrate |
+
+These are later explicit owner decisions recorded in the 15 December project conversation and reconfirmed by the owner’s 18 December precedence instruction. This supersedes the older conflicting ZIP clauses on these exact fields. All other active ZIP criteria remain in force.
+
+### Evidence added in Run 306
+
+- [Run 306 latest user decisions and Gate 0 recheck](evidence/run306-latest-user-decisions-reconciliation-20261218.md)
+- PR #125 merged: https://github.com/aryaandrayugabali01-hue/bin/pull/125
+- Exact PR-head CI #1924: SUCCESS, 412 passed, 0 failed, 0 skipped, 0 TODO. Concurrent four-Member Owner first-claim test passed on isolated Wrangler D1; full local migrations applied; deploy skipped.
+- Main push CI #1925 for merge commit was still running at the Run 306 evidence timestamp and must be rechecked.
+- Production D1 read-only snapshot: 28 migrations through 0028; Owner=0; owner_guard=0; Koin operational records=0; Owner secret binding names absent.
+- Cloudflare D1 inspections were SELECT-only with zero rows written and `changed_db=false`; no secret values were accessed.
+- Worker remains v89 / 100%; no production migration, secret change, Owner provisioning, or deployment was made.
+
+### Remaining blockers
+
+1. Assign approved production Owner identity, eligibility, bootstrap approver, secret custodians, recovery and emergency revocation authority. Resolve the relationship between existing Member identity and Owner login identity.
+2. Configure the Owner binding set under the approved custody procedure and validate preflight; production Owner remains uninitialized.
+3. Recheck exact-main CI #1925 and complete PR #124 Market Reference acceptance.
+4. Complete public HTTP and same-version screenshot baseline.
+5. Complete D1 export plus isolated restore/integrity drill.
+6. Complete Worker rollback rehearsal and immutable evidence.
+
+### Next exact task
+
+Continue non-production Market Reference and release-evidence work. Ask the project owner only for the production Owner identity/custody details when reaching that gate. Do not apply production migrations or deploy until every critical blocker is closed.
+
+---
+
 # Current superseding Gate 0 decision — Run 305 (2026-12-18)
 
 **GATE0_DECISION: NO-GO**
