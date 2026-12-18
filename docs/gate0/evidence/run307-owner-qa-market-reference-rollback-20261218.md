@@ -55,7 +55,8 @@ These paths create materially different production Owner identity models. The de
 
 PR #124 remains OPEN/unmerged:
 - Current head: `91f478c7a54e48d9feed60ab81651de483c4c99d`.
-- Exact-head CI #1941 was **IN_PROGRESS** when this evidence was recorded.
+- Exact-head CI #1941: **SUCCESS**, 438 passed, 0 failed, 0 skipped, 0 TODO. Full local D1 migration history applied; production deploy job skipped.
+- Review P2 request-loop thread was fixed with per-symbol retry deadline, Retry-After handling, shared D1 lock/cache and 700-credit daily ceiling; thread resolved after exact-head CI passed.
 - Earlier exact-head CI #1937 had 4 assertion failures (433/437 pass); #1940 had 2 test-fixture expectation failures (436/438 pass). The affected tests were corrected and CI #1941 reruns the current head.
 
 Candidate implementation includes:
