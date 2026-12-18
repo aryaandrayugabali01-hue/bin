@@ -3220,3 +3220,13 @@ PR #108 latest head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, CI #1646 SUCCESS
 - The merged release preflight reads Worker secret binding metadata by name/type only and obtains Owner/owner_guard singleton counts with a SELECT-only query. It rejects bootstrap-only mode after an Owner exists, incomplete direct credential pairs, invalid secret types, and inconsistent/disabled Owner state. Secret values are never read.
 - Exact-head CI run `50267728964` passed `npm run check` and `npm test` with 387/387 tests, 0 failures, 0 skipped. The local D1 migration chain through 0030 passed; production deploy was skipped.
 - Production remains uninitialized: Owner=0, owner_guard=0, and the three Owner secret binding names remain absent. The code guard is merged, but Owner identity, credential issuance/custody, and live login acceptance remain **NO-GO**.
+
+
+## Run 299 — live Owner custody recheck and preflight review finding (2026-12-18T17:30:25+07:00)
+
+- Cloudflare Worker secret binding metadata (names/types only) again lists Admin and Google bindings; `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` remain absent. Secret values were never requested or read.
+- Production D1 read-only SELECT reconfirmed Owner=0, `owner_guard`=0, active Admin=1, active user-role Members=3. No PII selected; `rows_written=0`.
+- PR #116 is merged, but its D1 preflight currently rejects the documented Cloudflare D1 Query API example where `changed_db=true` and `rows_written=0`. This is a preflight compatibility defect, not evidence of a production write.
+- PR #117 corrects the condition to require `rows_written===0` and adds synthetic regression cases. Exact-head CI run `50276955947` is IN_PROGRESS; Owner custody remains NO-GO.
+- No Owner was provisioned, no credential was issued, and no secret binding or user row was changed.
+- Evidence: `evidence/run299-live-owner-d1-main-ci-and-preflight-regression-20261218-1730wib.md`.
