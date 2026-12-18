@@ -4229,3 +4229,10 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - Actions #1843 on prior head 83b1ebf7fe4ca57c9d47a3f545cb7a3b3e9c1715 completed FAILURE: 398/400 tests passed. The two failures were caused by the new test harness omitting an authenticated QA Member session; routeApi correctly returned 401 before reaching the 404 fallback.
 - Test harness now supplies a QA session for the 404/OPTIONS and same-origin fallthrough checks. Corrected head 0e0126b64629ea6d2b91872dd5c5fac9748b8bc4; Actions #1853 queued, pending.
 - No production change or deployment occurred.
+
+## Run 303 — corrected API transport exact-head validation
+
+- Candidate PR #120 exact head 0e0126b64629ea6d2b91872dd5c5fac9748b8bc4; Actions #1853 / run ID 50307217088: SUCCESS.
+- Source pack PASS; dependency install PASS; full D1 migration history on isolated local D1 PASS; npm run check PASS; npm test 400/400 PASS, 0 failures, 0 skipped.
+- The 4 new transport regressions passed. Worker deployment job SKIPPED; no production resources changed.
+- API transport candidate QA is PASS; Gate 0 remains NO-GO because production parity, Owner readiness, schema/outcome, public baseline and recovery blockers remain.
