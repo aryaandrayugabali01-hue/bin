@@ -39,3 +39,12 @@ All statements below come from SELECT-only production queries and Worker setting
 ## Change boundary
 
 No public/auth source, Worker deployment, D1 schema/data, balances, ledger, rounds, settlements, users, sessions, or secrets were changed. This run added audit evidence and opened a draft CI PR only.
+
+
+## Run 298 final checkpoint — Owner preflight CI and merge
+
+- PR #116 was marked ready for review and squash-merged at 2026-12-18T09:39:29Z as main commit `8fe10af01a2cf474e9282e6656b91998ffee7e64`.
+- Exact-head PR validation run `50267728964` completed SUCCESS: `npm run source:pack`, `npm install`, `npm run db:local` (full local migration chain through 0030), `npm run check`, and `npm test`; 387/387 tests passed, 0 failed, 0 skipped. The isolated local D1 is not production.
+- Current main migration inventory contains both `0029_global_winrate_requires_explicit_admin_configuration.sql` and `0030_koin_canonical_market_reference_symbols.sql`. Production D1 remains at 28 applied migrations through 0028; both 0029 and 0030 are pending in production.
+- Main push validation run `50268281992` was queued at the latest poll. Production deploy is not authorized or initiated.
+- Owner preflight code is now merged, but production Owner credentials/bindings and Owner/owner_guard rows remain absent. Gate 0 stays NO-GO.
