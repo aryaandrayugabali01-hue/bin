@@ -40,6 +40,9 @@ test('migration 0033 blocks new batch policies while preserving historical batch
     assert.throws(() => db.prepare(
       'INSERT INTO koin_policy_batches(id) VALUES(?)'
     ).run('new-batch'), /KOIN_POLICY_BATCHES_RETIRED/);
+    assert.throws(() => db.prepare(
+      'UPDATE koin_policy_batches SET id=? WHERE id=?'
+    ).run('changed-batch','historic-batch'), /KOIN_POLICY_BATCHES_RETIRED/);
     assert.equal(db.prepare('PRAGMA integrity_check').get().integrity_check, 'ok');
   } finally {
     db.close();
