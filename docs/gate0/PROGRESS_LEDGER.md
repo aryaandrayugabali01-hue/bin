@@ -6115,3 +6115,18 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Exact release decision: GATE0_DECISION NO-GO. No production write, D1 migration, user/Owner/session/Koin provisioning, balance, ledger, round, settlement, secret, public/auth resource, Worker version or traffic change occurred.
 - Evidence: `docs/gate0/evidence/run303-release-readiness-20261218.md`; current superseding decision: `docs/gate0/GATE0_DECISION.md` Run 303.
 - Next: finish PR #122 exact-head CI and merge if clean; then complete exact market feeds/timeframes, authorized Owner custody/preflight, manual snapshot restore rehearsal, Worker rollback rehearsal and remaining public/legal acceptance. Do not change Gate 0 to GO without those proofs.
+
+
+## Run 310 — live identity, D1 and provider recheck — 2026-12-19T00:23:00+07:00
+
+- Task ID: `G0-RUN310-LIVE-IDENTITY-D1-PUBLIC-AND-MARKET-PROVIDER-RECHECK`.
+- Reopened the exact active ZIP, verified package SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`, passed `unzip -t`, and independently verified MANIFEST.json 64/64 byte lengths and SHA-256 hashes.
+- Rechecked current main `a50563416a4ae7a969aeba8c26a7555a7058b4a5`, audit branch `a5b6e65de04793cd5e6c7c6c5d6d418560cc8dc4`, and branch compare (1,188 ahead / 15 behind; merge base `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`). Audit PR #60 remains draft/open. Main CI #1925 and audit CI #1949 both validate SUCCESS; deploy SKIPPED.
+- Rechecked Worker `biner` v89 / 100% traffic, version/deployment IDs, existing custom domain, D1 binding UUID, and binding names. Owner/bootstrap/Twelve Data secret names remain absent; no secret values were read.
+- Re-ran SELECT-only D1 catalog, migration, trigger, DDL and aggregate-count checks. Confirmed 25 non-system tables, 28 migrations through 0028, 0 Owner/owner_guard/Koin operational rows, 18 legacy wallet rows, legacy `.vxc` symbol CHECK, trigger rejection of BATCH_QUOTA, old 85–95% payout and 100–100,000 Koin stake trigger. All queries: rows_written=0, changed_db=false.
+- Re-attempted public root/privacy/terms/health access; all failed before HTTP status. No screenshot created. No public/auth page changed.
+- Rechecked official Twelve Data commercial-use pages: Venture starts USD 149/month / 610 API credits/min, external display subject to exchange licence and regional approval; Basic is internal/non-display. Exact BTC/USDT and ETH/USDT support remains BELUM DIKETAHUI.
+- Correction to stale Run 303 text in this ledger: active ZIP is the sole authority. It does NOT set a numeric initial Global Winrate or approved stake min/max. Any older statement that 50% default or 50,000 Koin cap is an approved ZIP decision is superseded; both remain BELUM DIKETAHUI.
+- Evidence commit: `f89a8e6d64b3d7b12bb89bed9fa22322f72d47fa`; evidence file: `docs/gate0/evidence/run310-live-d1-public-provider-branch-recheck-20261219-0023wib.md`.
+- No runtime source, migration, public/auth page, production Worker, D1 schema/data, balance, ledger, round, settlement, user, session or secret changed.
+- Gate 0 remains NO-GO. Next exact task: `G0-RUN311-OWNER-PR-RECONCILIATION-AND-EXACT-HEAD-VALIDATION`.
