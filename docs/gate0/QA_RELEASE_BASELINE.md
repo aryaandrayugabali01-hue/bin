@@ -1,3 +1,15 @@
+## Run 304 — current CI and release baseline (2026-12-18)
+
+- Main commit `ab4c068338c2aa26f6c3dc43237b832b1d53afc3`, Actions run `50314587192`: **SUCCESS**. Validation included source packing, full migration history on isolated local D1, `npm run check`, and `npm test`. Production deployment job was **SKIPPED**.
+- PR #124 current observed head `b13c9730a6dc6b648d4ea7bdcf02e87478422379`, Actions run `50317302803`: **QUEUED** at last check. Do not merge before exact-head CI succeeds and market blockers close.
+- PR #102 Owner security candidate remains open/unmerged and stale relative to current main; last recorded CI passed 369 tests with 3 TODO, but no independent review and no deployment.
+- Cloudflare Browser Rendering screenshot attempt returned 429 / error 2001 and requested a 33,967-second wait. Direct public HTTP probes failed at DNS resolution. Current public screenshot and HTTP smoke baseline remain incomplete.
+- No production Worker deployment, D1 migration/write, secret update, user provisioning, balance/ledger/round/settlement mutation, or public/auth page change occurred.
+
+Full evidence: [Run 304 reconciliation](evidence/run304-current-main-production-reconciliation-20261218.md).
+
+---
+
 ## Run 282 — deployed cron and recovery verification
 
 Cloudflare Workers diagram recheck confirms the active `biner` Worker has a one-minute Cron trigger (`* * * * *`). Deployed `scheduled()` calls `settleDueRounds(env)` with `ctx.waitUntil` and logs failures. This supports server-side retry after restart; the Member UI still does not fetch Koin state on refresh/reconnect.
