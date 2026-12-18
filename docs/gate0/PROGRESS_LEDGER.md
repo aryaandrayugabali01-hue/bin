@@ -5559,3 +5559,14 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Draft PR #114 exact head `49c4b9654a61015cd03fff2752464bb2c3152358`; Actions run `50210292224` SUCCESS, 378/378 tests, 0 failed, 0 skipped. Source pack, `npm run check`, and full local D1 migration history passed; production deploy SKIPPED.
 - Targeted synthetic Owner preflight tests also passed locally: 9/9.
 - PR remains draft/unmerged; no production secret or Owner account was provisioned. Next: continue Owner custody/preflight review and local-only D1 contract conformance.
+
+### Run 292 — 2026-12-18T11:31+07:00
+
+- **Task:** `G0-RUN292-ISOLATED-LOCAL-D1-CONFORMANCE-TESTS-FOR-0028-AND-0030-AGAINST-11-DEC-ZIP; TRACE-ROLLBACK-AND-RESTORE-EVIDENCE`.
+- **Changed:** existing test branch PR #104 rebased onto current main; test commit `9e45984b69948d2a1c1b106889eaf607f80bdd1d`. Audit evidence/report updates appended on `audit/gate0-v11`.
+- **Validation:** Actions #1733 SUCCESS; full local D1 migration history PASS; `npm run check` PASS; `npm test` PASS 375/375, 0 fail, 0 skipped; deploy SKIPPED.
+- **Production facts:** D1 remains migration 0028, 24 tables; legacy wallet 18, all Koin operational tables 0, Owner/owner_guard 0. SELECT-only, `rows_written=0`, `changed_db=false`.
+- **Blockers:** 0028/0030 reject BATCH_QUOTA and permit 0.88 payout; 0029 seeds unspecified 50%; Owner secrets absent; 30-day bookmark lookup error 7500; v88 source commit/compatibility unknown; no restore rehearsal.
+- **Production:** no public/auth/Worker/D1/balance/ledger/round/settlement/user/session/secret changes; no deployment, migration, provisioning, export, restore, or rollback.
+- **Next:** `G0-RUN293-VERIFY-OWNER-BOOTSTRAP-CUSTODY-AND-RECONCILE-RESTORE/ROLLBACK-REHEARSAL-PATH; KEEP ALL TESTS LOCAL`.
+
