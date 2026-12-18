@@ -7577,3 +7577,18 @@ Cloudflare confirms v89 was uploaded via Wrangler and its metadata contains no G
 
 - Market Reference integration: **NO-GO**. Member Arena renders an explicit unavailable chart placeholder; authenticated Member refresh skips the ticker API; GET /api/market ignores symbol/timeframe; the chart helper is not wired to a route. XAU/USD, EUR/USD and 30m are absent from provider mapping. Stale fallback can return isLive=true and stale=true.
 - Outcome independence from market data: PASS at source level; Koin engine derives planned outcome from server-side policy and does not consume market feed.
+
+
+## Run 301 — API external-consumer and production-parity decision (2026-12-18T18:42:47.187+07:00)
+
+| Decision area | Run 301 result | Evidence / consequence |
+|---|---|---|
+| External API consumers | **PARTIAL / BELUM DIKETAHUI** | No incoming service binding, no Origin/cf-worker header values in the last 24h, no other Worker script name in seven-day OTel spans, and no literal domain hit in sampled owner repositories. Uninstrumented/headerless clients remain unexcluded. |
+| Production v89 source identity | **PASS** | 9/9 source-map module hashes match commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`; code part SHA-256 is recorded in `docs/gate0/evidence/run301-api-external-consumer-compatibility-20261218.md`. |
+| Production v89 vs current main | **NO-GO** | Main is 30 commits ahead. v89 lacks current Member Koin UI calls, current Owner-session Admin Koin routing, current Owner first-claim bootstrap dispatch, and the current required symbol allowlist. |
+| Public/auth route compatibility | **PARTIAL** | Observed unauthenticated status responses are documented; no same-viewport public visual baseline was produced in this run. v89/main auth-route delta remains a release blocker for Owner bootstrap and Admin Koin access. |
+| Market Reference | **NO-GO** | v89 uses legacy symbol whitelist; current main changes the allowlist, but provider/chart mapping and Member route remain incomplete. |
+| Admin Winrate / batch | **NO-GO** | No POST batch-policy endpoint; BATCH_QUOTA remains unsupported. |
+| QA / release | **PARTIAL** | Main CI run 1779 validate passed, deploy job skipped; no production deployment or restore rehearsal. |
+
+**Overall Gate 0: NO-GO.** External consumer identity remains unverified and production v89 is not current main. No functional round/ledger/schema/data phase is authorized by this review. Evidence: `docs/gate0/evidence/run301-api-external-consumer-compatibility-20261218.md`.
