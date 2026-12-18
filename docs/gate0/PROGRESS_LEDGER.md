@@ -6201,3 +6201,20 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 
 - Cloudflare zone `biner.my.id` is active and not paused; DNS query returns proxied AAAA `100::` and TXT verification record. workers.dev subdomain is `premiumdigital-id`.
 - Both custom-domain and workers.dev web-open/curl attempts failed before HTTP due tool/runtime URL or DNS resolution. HTTP status remains BELUM DIKETAHUI; no screenshots. DNS/Worker config unchanged.
+
+
+### Run 312 — live Worker v89 and Koin write-surface audit (2026-12-19T01:56:23+07:00)
+
+- **Task ID:** `G0-RUN312-LIVE-WORKER-V89-KOIN-WRITE-SURFACE`.
+- Reopened the authoritative ZIP from Library and verified exact SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; CRC passed.
+- Revalidated current main `a50563416a4ae7a969aeba8c26a7555a7058b4a5`, Worker v89 / deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1` / 100% traffic, and D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Inspected the active deployed Worker bundle and computed raw `index.js` SHA-256 `da2456a6586d948b2b6270a2b3e8189fbd49097a80e71108f71a1e1b2b99f5f7` and source-map SHA-256 `148e7bd4b18a18c8d1ec089705861855f78f77b9c4a24b68bef3520c641d2742`.
+- Ran SELECT-only D1 schema, migration, role, account, Koin, legacy wallet/ledger, session, idempotency, and Owner-control checks. Koin accounts/ledger/rounds/policies/batches/admin operations are 0; policy-control singleton exists and is not paused; Owner and owner_guard are 0; legacy wallets 18. All reads report rows_written=0; changed_db=false.
+- Confirmed deployed v89 Koin Admin policy/provisioning POST routes and enabled Global form; no POST was sent. Confirmed deployed v89 currentUser lacks owner_guard enforcement and Owner bootstrap is non-atomic with Owner secret bindings absent.
+- Confirmed deployed/main/candidate payout code still uses 85–95 profit percent and 1.85x–1.95x total. This is a payout field, not Winrate; active ZIP requires r=0.89–0.95 and H=M+N. BATCH_QUOTA is disabled; candidate migrations 0031–0033 add an unspecified 50% seed, an unspecified 50,000 maximum, and retire BATCH_QUOTA.
+- Main CI #1925 validation SUCCESS / deploy SKIPPED. Candidate PR #126 exact-head CI #1984 SUCCESS, 412/412 / deploy SKIPPED. PR #126 remains draft and its migration/contract mismatch blocks acceptance. PR #102 remains non-mergeable and stale.
+- **Evidence file:** `docs/gate0/evidence/run312-live-worker-v89-koin-admin-write-surface-20261219-0156wib.md` (create commit `6bbc45c2906edb8849b4a1def1d9e212b02ea441`).
+- **Audit report commits:** GATE0_BASELINE `b6f1f4de8a4dad1b46060a49265605b28f65f33b`; API_INVENTORY `e2f25eadee0c5e9d5f799076bb085621aebe97dd`; DATABASE_LEDGER_MAP `551f7ffc56d8c54a2a733e7d24e2598f2a737f73`; OUTCOME_ADMIN_AUDIT `bc755c6fc9607632138c4b2beaef230ba1468e72`; AUTH_ISOLATION_AUDIT `17aeb1a772fdc034bb214735f620aa3666645d3f`; QA_RELEASE_BASELINE `094c989e9de7fd01b733bc00d0948171850d10c9`; GATE0_DECISION `e7e30319e64730fa991f8d8e4bfd28e15a0cc69e`.
+- **Production changes:** none. No public/auth source, main, Worker, deployment, D1 schema/data, balances, ledger, rounds, settlements, users, sessions, or secrets changed.
+- **Gate 0:** NO-GO. Critical blockers include production Koin write surface, deployed Owner guard gap, payout/batch contract mismatch, unapproved stake bounds, missing Owner identity/secrets, incomplete live public HTTP/screenshot evidence, and unverified restore/rollback.
+- **Next exact task:** `G0-RUN313-OWNER-BOOTSTRAP-AND-KOIN-WRITE-SURFACE-QA` — synthetic local D1 tests for first-claim Member session routing, concurrent Owner claim, guard mismatch on existing Owner sessions, and Koin Admin write-surface gating; keep all work local/QA and do not deploy.
