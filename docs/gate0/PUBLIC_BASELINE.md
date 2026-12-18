@@ -2427,3 +2427,12 @@ Owner desktop capture correction: the first 1440×900 attempt was blank because 
 - Direct runtime curl failed DNS resolution for `biner.my.id` (exit 6) before HTTP. This is an environment/DNS resolution failure, not an HTTP status from the site.
 - HTTP status for all four routes remains BELUM DIKETAHUI. No screenshot or screenshot SHA-256 was produced. Existing matched-viewport screenshot comparison remains PARTIAL.
 - No public/auth page, route, asset, or shared component was changed. Evidence: `docs/gate0/evidence/run311-owner-zip-authority-20261219.md`.
+
+
+
+## Run 311 follow-up — Cloudflare DNS and workers.dev route check (2026-12-19)
+
+- Cloudflare zone `biner.my.id` is active and not paused; zone ID `14bdf0d7d8a1d0a4cc70618c347eb0d6`.
+- DNS record query for `biner.my.id` returns proxied AAAA `100::` and a non-proxied TXT Google Search Console verification record. This proves Cloudflare DNS configuration exists; it does not prove an HTTP response.
+- Account workers.dev subdomain is `premiumdigital-id`; attempted `https://biner.premiumdigital-id.workers.dev/`, `/api/health`, `/privacy`, and `/terms` using web open and runtime curl. Web open was inaccessible and runtime curl failed DNS resolution (exit 6) before HTTP.
+- HTTP status remains BELUM DIKETAHUI for both custom domain and workers.dev. No screenshot/hash produced. No DNS record or Worker route changed.
