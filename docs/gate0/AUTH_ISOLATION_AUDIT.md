@@ -3203,3 +3203,12 @@ PR #108 latest head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, CI #1646 SUCCESS
 - Candidate branch fix/gate0-owner-preflight-state-20261218 adds read-only Owner/owner_guard state inspection, secret type validation and fail-closed reauthentication checks. Local focused suite: 14/14 PASS. Exact-head GitHub CI is still blocked because neither linked GitHub connector identity could create a PR (Primary ineligible; secondary HTTP 422 collaborator requirement).
 - **Status: PARTIAL / NO-GO.** Owner identity/custody, approved credential issuance and production runtime authentication remain unresolved. No Owner account or secret was created or changed.
 - Evidence: [Run 296](evidence/run296-owner-preflight-state-d1-live-20261218-1528wib.md).
+
+
+
+## Run 298 — Owner binding and production role refresh (2026-12-18T16:31:30+07:00)
+
+- Active Worker settings expose only binding names/types: `ADMIN_PASSWORD` secret_text, `ADMIN_USERNAME` secret_text, `DB` D1, `GOOGLE_CLIENT_ID` secret_text, `GOOGLE_CLIENT_SECRET` secret_text. `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent. No secret value was requested or read.
+- Production D1 SELECT-only role grouping: `admin/ACTIVE=1`, `user/ACTIVE=3`; Owner rows 0; `owner_guard` rows 0. The stored Member role value is `user`, not `member`. No PII selected.
+- Owner preflight candidate PR #116 now exists at exact head `c1c605528f48b5ba829db882d0c9abc00dd67fa5`; exact-head validation run `50267728964` is in progress. This is not evidence of an initialized Owner or credential custody.
+- Auth/Owner remains **NO-GO** until exact-head CI passes, review is complete, and the Owner identity/credential/bootstrap custody process is established under approved operations.
