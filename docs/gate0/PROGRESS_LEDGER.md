@@ -5581,3 +5581,11 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - **Production:** SELECT-only, `rows_written=0`, `changed_db=false`; no Worker/D1/public/auth/user/session/secret changes.
 - **Next:** `G0-RUN294-ISOLATED-LOCAL-RESTORE-AND-ROLLBACK-COMPATIBILITY-REPRO; INSPECT-V88-SOURCE-LINEAGE; CONTINUE-PUBLIC-VISUAL-SSIM`.
 
+
+### Run 293 final CI closure — 2026-12-18T12:34+07:00
+
+- Main commit `f4dd425da17290e15822a8aac1d9f18f1018cbde`; Actions #1736 SUCCESS. Full local D1 migration history, source pack, `npm run check`, and `npm test` all PASS; **378/378, 0 failed, 0 skipped**. Deploy job SKIPPED.
+- Browser Rendering root GET returned 200 at 390×844; next route hit API 429/code 2001. No further route statuses claimed. Run 289 remains last complete 19-route smoke.
+- Evidence: [Run 293](evidence/run293-owner-auth-mode-preflight-d1-rollback-refresh-20261218-1228wib.md).
+- Gate 0 remains NO-GO. Next: local-only D1 restore/rollback compatibility and v88 source lineage; retry public smoke after rate-limit window.
+
