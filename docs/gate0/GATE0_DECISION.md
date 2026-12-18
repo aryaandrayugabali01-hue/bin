@@ -7408,3 +7408,8 @@ The production D1 triggers and current main source are now directly rechecked. `
 - Production Worker remains v89 at 100%; D1 remains at 28 applied migrations through 0028. No production deployment/migration occurred.
 - Outcome/Admin remains NO-GO: deployed triggers and source enforce PROBABILITY-only and 1.85x–1.95x total multiplier, conflicting with active ZIP BATCH_QUOTA and 0.89–0.95 profit factor. Market freshness/mapping, restore rehearsal, public legal visual comparison and full Member acceptance remain open.
 - Evidence: `evidence/run299-pr117-merge-ci-20261218.md` and `evidence/run299-outcome-policy-contract-drift-20261218.md`.
+
+
+## Run 299 follow-up — Market Reference source mismatch (2026-12-18T17:30:25+07:00)
+
+Current main `src/market-data.js` supports PAXG/BTC/ETH/BNB/SOL/XRP/GOLD and omits XAU/USD, EUR/USD and 30m. `GET /api/market` in `src/index.js` does not pass the symbol query to the chart loader. Cache TTL/stale fallback are 5s/60s in source, but the ZIP-specific freshness contract and deployed Worker source mapping remain BELUM DIKETAHUI. Market Reference stays NO-GO. Evidence: `evidence/run299-market-reference-source-recheck-20261218.md`.
