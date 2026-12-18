@@ -4011,3 +4011,14 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - Main branch API reports `protected=false`; required status checks are disabled. No repository settings were changed.
 - Local clone attempt failed due DNS resolution of `github.com`; local test execution was unavailable. GitHub Actions exact-main validation is the test evidence.
 - Evidence: [Run 295](evidence/run295-profile-ab-d1-worker-live-20261218-1427wib.md).
+
+
+## Run 296 — Owner release preflight regression candidate (2026-12-18T15:28:34+07:00)
+
+- Main Actions #1751 remains PASS: 382/382, 0 failed/skipped; npm run check and npm test passed; Worker deployment SKIPPED.
+- Candidate branch fix/gate0-owner-preflight-state-20261218 contains three files only: release preflight script, its regression tests, and the preflight step label in .github/workflows/deploy.yml. It does not change runtime source or production configuration.
+- Local candidate checks: node --check scripts/check-owner-secrets.mjs PASS; focused Node suite 14/14 PASS. Tests cover initialized Owner + bootstrap-only rejection, direct credential recovery, partial credentials, secret_text binding type, disabled/inconsistent singleton, secret-value non-access, read-only D1 metadata and API failure handling.
+- Exact-head GitHub Actions remains pending because PR creation was blocked by linked-account permissions. Main #1751 does not validate this candidate branch.
+- The candidate's D1 query is a single SELECT and explicitly requires changed_db=false and rows_written=0; production evidence for this run reports zero writes and no DB change.
+- No production D1 migration, Worker deployment, secret mutation, account provisioning, export, restore or rollback occurred. Release remains NO-GO.
+- Evidence: [Run 296](evidence/run296-owner-preflight-state-d1-live-20261218-1528wib.md).
