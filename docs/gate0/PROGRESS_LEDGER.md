@@ -6047,3 +6047,26 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - docs/gate0/GATE0_DECISION.md — commit 781c8ac87ca78c262dcdab9d16b2ea21bde32c10
 - No code/test source, D1, Worker, public/auth page, user, balance, ledger, round or production resource changed.
 - Next exact task: G0-API-EXTERNAL-CONSUMER-REVIEW-065 — map all deployed Worker API consumers and verify legacy/public/auth/Member route boundaries and backward compatibility. If browser screenshot rate limit expires, resume PUBLIC-LEGAL-VISUAL-COMPARE-050. Gate 0 remains NO-GO.
+
+
+## Run 301 — G0-API-EXTERNAL-CONSUMER-REVIEW-065 (closed partial) (2026-12-18T18:42:47.187+07:00)
+
+- Reopened and verified the authoritative ZIP: exact SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; `unzip -t` PASS; root README read.
+- Repo main HEAD `3999a6df6d46c9ea416d26fcd1eb48c75354ba73`; audit branch pre-run HEAD `c7e1b3f6f85c185f33423c47023a48292886fa11`. Production Worker biner v89 / 100% traffic; version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`.
+- Retrieved deployed Worker script and source map read-only. Code part SHA-256 `da2456a6586d948b2b6270a2b3e8189fbd49097a80e71108f71a1e1b2b99f5f7`; source-map SHA-256 `148e7bd4b18a18c8d1ec089705861855f78f77b9c4a24b68bef3520c641d2742`; 9/9 embedded source modules match commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`. Current main is 30 commits ahead, 0 behind.
+- Inspected current-main and deployed-v89 API/UI source. Production v89 Member UI lacks Koin API calls; current main adds them. v89 Admin Koin path selects Admin session only; current main accepts Admin or Owner session. v89 Owner bootstrap has no first-claim dispatch exception. v89 Koin symbols are legacy; main has the active-ZIP symbol list. No POST batch endpoint exists.
+- Cloudflare telemetry (dry/read-only): last 24h no `Origin` or `cf-worker` values for biner; no `/api/koin/*` calls observed. Seven-day OTel spans to `biner.my.id` surfaced no other Worker script name. External uninstrumented/headerless clients remain BELUM DIKETAHUI.
+- Live route telemetry last 24h: `/api/market` 60×200, `/api/auth/me` 50×401, `/api/owner/login` 17×401, `/api/admin/login` 16×401, `/api/health` 5×200, `/api/config` 4×200, `/api/auth/google/start` 1×302, `/api/dipay/callback` 1×410. Outbound: Kraken ticker 55×200; Google OIDC discovery 1×200; no Dipay outbound observed.
+- User-owned repository sample: no literal `biner.my.id` reference in selected entrypoints of the other seven repositories; this is not a complete scan of all dynamic environment bindings.
+- Current main CI run 1779 (`50277591559`) validate SUCCESS; deployment job SKIPPED.
+- Evidence created: `docs/gate0/evidence/run301-api-external-consumer-compatibility-20261218.md`.
+- Updated `docs/gate0/API_INVENTORY.md` — commit `6d284e71215ba3d5d86aa34bb94448a758828301`.
+- Updated `docs/gate0/AUTH_ISOLATION_AUDIT.md` — commit `bbbbd983b9bc913b3ba6c33aaab65121bc564a57`.
+- Updated `docs/gate0/FRONTEND_ROUTE_MAP.md` — commit `7d6033e668e7de72ee0f541eee91b0851eaa6e01`.
+- Updated `docs/gate0/MARKET_REFERENCE_AUDIT.md` — commit `ae1a3975b777324ca106176e764c1830312b88a4`.
+- Updated `docs/gate0/GATE0_BASELINE.md` — commit `3b415faafd832817be74fa9a7e62737725632d1c`.
+- Updated `docs/gate0/QA_RELEASE_BASELINE.md` — commit `8d077c5e5e59f5f4bc27dee8b43741f7fd50905a`.
+- Updated `docs/gate0/GATE0_DECISION.md` — commit `aa9f6fe39eaeb44301e0e3a53866dfa8f2f60396`.
+- No production Worker/D1/public/auth/user/balance/ledger/round/settlement/secret change. D1 was not queried in this run; last verified production D1 baseline remains 28 migrations through 0028.
+- Task 065 is closed **PARTIAL**: no known external consumer found, but uninstrumented/headerless external callers remain BELUM DIKETAHUI. Gate 0 remains NO-GO.
+- Next exact task: `G0-API-ROUTE-COMPATIBILITY-066` — compare v89/current-main route methods, auth/session selection, response contracts, and safe public/auth/member smoke behavior; do not invoke GET routes that can settle rounds.
