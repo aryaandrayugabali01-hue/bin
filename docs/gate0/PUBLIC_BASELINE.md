@@ -2289,3 +2289,11 @@ Owner desktop capture correction: the first 1440×900 attempt was blank because 
 - Landing/auth shell CSP includes `frame-ancestors 'none'` and `X-Frame-Options: DENY`; legal pages use `script-src 'none'`. `/api/health` and `/api/config` return KOIN_PREVIEW with `realExecution=false`; `/api/market` returns stale=false. `/sitemap.xml` is HTTP 404.
 - The combined route smoke's 500ms wait did not observe the login password fields; Run 288's selector-wait screenshot remains valid and isolated selector-wait recheck remains open. The 200 on `/admin` and `/owner` is reachability only, not role-access proof.
 - Numeric pixel-diff/SSIM remains pending. New evidence: [desktop screenshot manifest](evidence/public/run289-live/desktop-screenshot-manifest.json), [route smoke](evidence/public/run289-live/route-smoke.json).
+
+
+## Run 289 — fresh full-page desktop baseline and live route status — 2026-12-18
+- Browser Rendering Playwright GET smoke rechecked 19 paths: 16 HTTP 200, 2 HTTP 404 (`/sitemap.xml` and synthetic not-found), 1 HTTP 410 (synthetic retired MOU). Root, privacy, terms, Admin Login and Owner Login all returned HTTP 200.
+- Five fresh full-page desktop JPEGs captured at viewport 1440×900, DPR 1, desktop/no-touch. Actual output dimensions: Home 1440×2086; Privacy 1440×2570; Terms 1440×2788; Admin Login 1440×900; Owner Login 1440×900. SHA-256 and byte sizes are recorded in the manifest.
+- Isolated selector-wait recheck confirms Admin Login and Owner Login both render one username field and one password field with HTTP 200. The earlier 500ms combined smoke result was an insufficient hydration wait, not a route failure.
+- `/api/health` and `/api/config` return `KOIN_PREVIEW`, `realExecution=false`; `/api/market` is live from Kraken and not stale. `/sitemap.xml` remains 404.
+- Numeric pixel-diff/SSIM against approved historical screenshots remains pending. Fresh artifacts: [manifest](evidence/public/run289-live/desktop-screenshot-manifest.json), [route smoke](evidence/public/run289-live/route-smoke.json).

@@ -21,6 +21,10 @@
       "url": "https://biner.my.id/",
       "status": 200,
       "artifact": "home-desktop-1440x900.jpg",
+      "dimensions": {
+        "width": 1440,
+        "height": 2086
+      },
       "bytes": 238536,
       "sha256": "d48625a85e5f835031fdfcb1926fae08417c3a86753815a16ea243804e858c7f"
     },
@@ -28,6 +32,10 @@
       "url": "https://biner.my.id/privacy",
       "status": 200,
       "artifact": "privacy-desktop-1440x900.jpg",
+      "dimensions": {
+        "width": 1440,
+        "height": 2570
+      },
       "bytes": 415135,
       "sha256": "fef875b57c381f93addef750d8e582df8ce199dcfd7a6b488517c46b2d15e53b"
     },
@@ -35,6 +43,10 @@
       "url": "https://biner.my.id/terms",
       "status": 200,
       "artifact": "terms-desktop-1440x900.jpg",
+      "dimensions": {
+        "width": 1440,
+        "height": 2788
+      },
       "bytes": 450841,
       "sha256": "f9e1302a194ab1c79e7f6a4b858b431adef225762973f38d194e7a1df7039b55"
     },
@@ -42,6 +54,10 @@
       "url": "https://biner.my.id/admin/login",
       "status": 200,
       "artifact": "admin-login-desktop-1440x900.jpg",
+      "dimensions": {
+        "width": 1440,
+        "height": 900
+      },
       "bytes": 39905,
       "sha256": "09014dfb337d8f0fc8ea739988ec6b244af733ad34fb202d82903cf811733db1",
       "waitForSelector": "input[type=password] visible"
@@ -50,11 +66,15 @@
       "url": "https://biner.my.id/owner/login",
       "status": 200,
       "artifact": "owner-login-desktop-1440x900.jpg",
+      "dimensions": {
+        "width": 1440,
+        "height": 900
+      },
       "bytes": 39787,
       "sha256": "4a40f36a36f6be2e4a88f581bd8cd0f6cf45c123315bc2f3f95cff8d68181e99",
       "waitForSelector": "input[type=password] visible"
     }
   ],
-  "route_status_source": "Cloudflare Browser Rendering Playwright /script, 19 routes rechecked in this run. Route HTTP status is separate from screenshot capture.",
+  "route_status_source": "Cloudflare Browser Rendering Playwright /script, 19 routes rechecked in Run 289.",
   "visual_diff": "Numeric pixel-diff/SSIM against approved historical references remains pending."
 }
