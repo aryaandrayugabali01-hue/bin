@@ -4205,3 +4205,11 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 
 - Audit PR #60 latest observed CI #1830 succeeded on prior head `c8d005dd481392517d0f8a1cb5594c7dc50844bd`. Documentation commits advanced the branch to `f3b01d0fd4bd0cf27dbbcac2787ece1d521f525d`; no exact-head workflow run was reported by the Actions API at verification time. Exact-head CI is **BELUM DIKETAHUI / pending**.
 - Main CI #1779 remains SUCCESS on `3999a6df6d46c9ea416d26fcd1eb48c75354ba73`; deployment skipped.
+
+
+## Run 302 — API transport and retry QA coverage (2026-12-18T19:32:00+07:00)
+
+- Source audit found no dedicated tests for OPTIONS/CORS/405/Retry-After/rate-limit threshold. `tests/auth-runtime.test.mjs` covers role-separated sessions; `tests/koin-engine.test.mjs` covers decimal parsing, old 1.85x–1.95x multiplier, idempotency, ownership, and concurrent due-round settlement; `tests/idempotency-batch-failure.test.mjs` only covers retired legacy routes returning 410.
+- Client `api()` does not retry or process Retry-After. No test currently pins that behavior.
+- Deployed v89 lacks current-main same-origin mutation guard and dual-key rate limiting. No source/test change was made in this run.
+- Evidence: `evidence/run302-api-error-retry-20261218.md`.
