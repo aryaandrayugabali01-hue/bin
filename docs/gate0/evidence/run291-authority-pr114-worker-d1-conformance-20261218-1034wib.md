@@ -51,3 +51,14 @@ Source references:
 No public/auth page, Worker version/traffic, D1 schema/data, balance, ledger, round, settlement, user, session or secret was changed. No migration, provisioning, export, restore, merge or deployment was run.
 
 **Next exact task:** `G0-RUN292-ISOLATED-LOCAL-D1-CONFORMANCE-TESTS-FOR-0028-AND-0030-AGAINST-11-DEC-ZIP; TRACE-ROLLBACK-AND-RESTORE-EVIDENCE`.
+
+
+## Fresh Time Travel and rollback metadata recheck — 2026-12-18T10:36+07:00
+
+- D1 current bookmark lookup at `2026-12-18T03:34:11Z`: SUCCESS.
+- D1 nearest bookmark lookup at `2026-12-11T03:34:11Z` (~7 days): SUCCESS.
+- D1 nearest bookmark lookup at `2026-11-18T03:34:11Z` (~30 days): HTTP 500, Cloudflare error 7500. The account plan/actual retention remains BELUM DIKETAHUI; this is an API lookup failure, not evidence that the bookmark is absent.
+- No Time Travel restore was run. Cloudflare's current documentation (last updated 2026-12-08) states 7-day retention on Workers Free and 30-day on Workers Paid, and warns restore overwrites the database in place: [D1 Time Travel and backups](https://developers.cloudflare.com/d1/reference/time-travel/).
+- Worker v88 metadata was rechecked: version `e24e7101-f494-4947-844a-e8c5a5b2721d`, same compatibility date and `nodejs_compat`, same D1 UUID and Admin/Google secret-name bindings as v89. Owner bindings remain absent. Exact v88 source commit mapping remains BELUM DIKETAHUI.
+- Cloudflare Workers rollback documentation (last updated 2026-11-19) states rollback creates a new deployment but does not change connected resources such as D1; prior code may fail if schema changed: [Workers rollbacks](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/).
+- No restore, rollback, export, D1 write, migration, Worker deployment or secret change occurred.
