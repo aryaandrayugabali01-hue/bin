@@ -7671,3 +7671,9 @@ This closes the candidate test task only. Overall Gate 0 remains NO-GO.
 - GLOBAL pause atomic-admission PR #103 remains draft/open; its reported latest D1 integration CI is 348/348 PASS with deployment skipped. It does not close BATCH_QUOTA or payout/schema blockers.
 - API transport candidate PR #120 remains draft/open; exact-head Actions #1853 passed 400/400 and deployment was skipped.
 - None of these PRs was merged. No production resource, data, user, balance, ledger, round, settlement, session, secret, or public/auth page was changed.
+
+## Final Run 303 branch-state checkpoint
+
+- audit/gate0-v11 latest head before this decision update: 79b552333af99194c6237126738f17279f1a39ba.
+- Compare against current main bdc1d9246c6ec7ca72d369b8480264f0d7440636: diverged, 1116 ahead / 11 behind; merge base f7a23ff8dc5549f6980c213ff5fb69225a1ca797.
+- PR #60 remains draft/open and must stay unmerged until history is reconciled. Evidence files remain persisted on the audit branch.
