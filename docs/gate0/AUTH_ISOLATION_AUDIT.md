@@ -3371,3 +3371,9 @@ PR #108 latest head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, CI #1646 SUCCESS
 - PR #126 exact head CI passed 412/412 with the real Wrangler + isolated local D1 Owner bootstrap/recovery and concurrent first-claim tests enabled by CI. PR remains draft, with automated review findings and no independent human security approval.
 - Owner identity/custodian, approval authority, recovery authority, and production secret provisioning remain BELUM DIKETAHUI. No Owner was provisioned.
 - Evidence: `evidence/run314-owner-bootstrap-koin-write-gate-20261219-0327wib.md`.
+
+
+## Run 314 D1 enforcement follow-up
+
+- Read-only inspection of `sqlite_master` confirms `owner_guard` has `singleton_id INTEGER PRIMARY KEY CHECK(singleton_id=1)` and `owner_user_id TEXT NOT NULL REFERENCES users(id)`.
+- No D1 trigger SQL references `owner_guard`; current DB enforcement of the Owner/session relationship therefore depends on Worker code, not a database trigger. Owner rows and guard rows remain 0/0. Query metadata reports `rowsWritten=0`.
