@@ -6070,3 +6070,17 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - No production Worker/D1/public/auth/user/balance/ledger/round/settlement/secret change. D1 was not queried in this run; last verified production D1 baseline remains 28 migrations through 0028.
 - Task 065 is closed **PARTIAL**: no known external consumer found, but uninstrumented/headerless external callers remain BELUM DIKETAHUI. Gate 0 remains NO-GO.
 - Next exact task: `G0-API-ROUTE-COMPATIBILITY-066` — compare v89/current-main route methods, auth/session selection, response contracts, and safe public/auth/member smoke behavior; do not invoke GET routes that can settle rounds.
+
+
+## Run 302 — G0-API-ROUTE-COMPATIBILITY-066 (partial closure) — 2026-12-18T19:25:30+07:00
+
+- Reopened exact authoritative ZIP; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad` matched; `unzip -t` PASS; root README and authority chain reviewed.
+- Rechecked main HEAD `3999a6df6d46c9ea416d26fcd1eb48c75354ba73`, audit branch HEAD `c8d005dd481392517d0f8a1cb5594c7dc50844bd`, PR #60, and CI #1830 SUCCESS. Main CI #1779 SUCCESS; deployment skipped.
+- Re-read Worker v89 version/deployment and source map. Worker v89 remains 100% traffic; D1 binding `DB` UUID matches biner-db. Current-main dispatcher changes for Owner bootstrap and Admin Koin session selection are absent from v89.
+- Re-read current-main Member UI and API handlers. Main Member UI calls Koin policy/account/rounds/ledger APIs; deployed v89 Member UI has no Member Koin API call sites. Koin route response shapes and methods are mapped in the evidence report.
+- Read-only production D1: 28 migrations, Owner/owner_guard/Koin operational row counts all zero; legacy symbol CHECK and PROBABILITY/1.85x–1.95x triggers verified. `rows_written=0`, `changed_db=false`.
+- Live smoke attempt blocked: web open inaccessible; Browser Rendering HTTP 429 and 41,491-second cooldown. No retry. No side-effecting Koin GET route was invoked.
+- Evidence: `docs/gate0/evidence/run302-api-route-compatibility-20261218.md`.
+- No source/tests/workflow/public/auth pages/Worker/D1/balances/ledger/rounds/settlements/users/sessions/secrets changed.
+- Task 066 remains **PARTIAL / NO-GO** because live HTTP status smoke and complete external-consumer identity are still unverified; route/session and data-contract mismatches are source-verified blockers.
+- Next exact task: `G0-API-ERROR-RETRY-CONTRACT-067` — complete all method/error/retry/rate-limit contracts from deployed v89 and current main, inspect unknown-path/method behavior and Koin rate-limit coverage, and add source-level evidence without side-effecting production GET probes.
