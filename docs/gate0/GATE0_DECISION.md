@@ -8045,3 +8045,16 @@ Overall Gate 0 remains **NO-GO**. No production DDL/DML, migration, secret mutat
 - Production triggers reject BATCH_QUOTA on policy and round inserts despite batch tables and CHECK constraints existing. Outcome/Admin contract remains NO-GO.
 - D1 current Time Travel bookmark is retrievable; no restore rehearsal. Worker v88 shares the active v89 D1 binding UUID; no rollback rehearsal or static-asset compatibility proof. Recovery remains PARTIAL / NO-GO.
 - Evidence: `docs/gate0/evidence/run311-owner-zip-authority-20261219.md`. No production data or deployment changed.
+
+
+## Run 311 follow-up — frontend and Market Reference decision (2026-12-19)
+
+| Area | Result | Evidence |
+|---|---|---|
+| Member route ownership | PARTIAL | Nine Koin views selected for `userArea`; legacy finance/trade pages excluded by page allowlist, but browser route proof absent. |
+| Bottom navigation | NO-GO | `memberNavTarget` maps detail and secondary pages to Log/Profil/Arena; ZIP requires no active tab on secondary/detail pages. |
+| Preview/confirm | SOURCE PARTIAL | One preview/confirm sheet; preview does not submit; only explicit confirm posts with idempotency. Browser interaction not verified. |
+| Disclosure/payout/stake copy | NO-GO | Exact disclosure absent; UI shows total 1.85x–1.95x and stake 100–50,000, conflicting with active ZIP. |
+| Market Reference | NO-GO | Provider mapping lacks direct XAU/USD and EUR/USD, lacks 30m; current Koin UI uses placeholders. |
+
+Gate 0 remains **NO-GO**. These frontend findings are source-only and do not authorize Phase 1 changes before public baseline completion. Evidence: `evidence/run311-owner-zip-authority-20261219.md`.
