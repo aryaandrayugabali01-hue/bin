@@ -7418,3 +7418,8 @@ Current main `src/market-data.js` supports PAXG/BTC/ETH/BNB/SOL/XRP/GOLD and omi
 ## Run 299 follow-up — public legal visual blocker (2026-12-18T17:30:25+07:00)
 
 Public legal desktop visual comparison remains PARTIAL. Historical Privacy is full-page 1440px, while historical Terms is viewport-only 1440×1000; current Run289 screenshot objects are truncated relative to their manifest sizes. A fresh matching Browser Rendering capture returned HTTP 429 and a 48,029-second wait, so no retry was made. Public pages remain untouched. Evidence: `evidence/run299-public-legal-screenshot-rate-limit-20261218.md`.
+
+
+## Run 299 final CI verification (2026-12-18T17:30:25+07:00)
+
+Main commit `3999a6df6d46c9ea416d26fcd1eb48c75354ba73` push run `50277591559` completed SUCCESS: local D1 migration chain through 0030, `npm run check`, and `npm test` passed; production deploy job SKIPPED. PR #117 exact-head CI passed, Codex review had no findings, and PR #116 P1 thread is resolved. This closes the Owner preflight metadata code defect only; overall Gate 0 remains NO-GO. Evidence: `evidence/run299-main-push-ci-success-20261218.md`.
