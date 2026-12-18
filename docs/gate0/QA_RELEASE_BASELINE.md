@@ -4147,3 +4147,10 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - Main push run 50277591559 / run #1779 completed SUCCESS. Validate job 155075338736 completed local D1 migrations through 0030, npm run check, and npm test: 389 passed, 0 failed, 0 skipped. Worker deploy job 155077127563 was SKIPPED.
 - Worker v89 remains active at 100%; version metadata identifies Wrangler upload but has no commit SHA/build-run annotation. GET content/v2 was attempted read-only but exceeded the connector's 32 MiB serialized response limit (44,053,627 bytes); exact deployed source commit remains BELUM DIKETAHUI.
 - Existing production snapshot restore workflow remains workflow_dispatch-only and was not run. No production export, restore, migration or deployment occurred. Public legal visual comparison remains PARTIAL. Evidence: evidence/run300-live-d1-worker-source-recheck-20261218-1758wib.md.
+
+
+## Run 300 follow-up — Worker provenance and schema export (2026-12-18T17:58:31+07:00)
+
+- Worker v89 provenance is established by existing deployed source-map evidence: 9/9 embedded source modules match commit 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f. GitHub compare shows current main is 30 commits ahead and 0 behind. The v89 source commit is known; current-main/production parity remains incomplete.
+- A read-only D1 schema-only export (compatibility=d1, no_data=true) completed successfully at the existing Time Travel bookmark. Its signed R2 URL could not be opened by web or downloaded by the container, so no local SQL restore/integrity/FK verification is claimed. No D1 import/restore was called.
+- Restore workflow remains PARTIAL; workflow_dispatch cannot be initiated with the connected GitHub tool surface. Evidence: evidence/run300-worker-provenance-and-schema-export-followup-20261218.md.
