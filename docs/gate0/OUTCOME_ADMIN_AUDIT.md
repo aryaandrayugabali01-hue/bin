@@ -1587,3 +1587,13 @@ The ZIP also requires both `PROBABILITY` and `BATCH_QUOTA`, with isolated Global
 - `src/ui.js:4880-4890` still validates 100–50,000 Koin, a numeric range not fixed by the active ZIP.
 - `src/ui.js:4960-5017` confirms preview does not submit; only explicit confirmation calls POST `/api/koin/rounds` with idempotency. This is source-level; browser test not yet available.
 - These are frontend contract mismatches. No UI or API code was changed during Gate 0.
+
+
+## Run 312 — deployed payout and distribution contract recheck
+
+- The active ZIP defines `N=M×r`, `H=M+N`, with server-selected `r=0.89–0.95` in 0.01 steps. `effective_winrate_bp` separately determines MENANG/KALAH.
+- Deployed v89 and current main store the payout component as `win_profit_percent=85..95` and total multiplier `18500..19500` (1.85x–1.95x). These fields are payout, not Winrate, but the bounds do not match the active ZIP's 0.89–0.95 factor and 1.89x–1.95x total.
+- v89 and main force PROBABILITY; BATCH_QUOTA is absent from the active bundle and rejected by migrations 0028/0030.
+- Candidate migrations 0031/0032/0033 respectively seed Global 50%, set a 50,000 Koin maximum, and retire batch writes. All three conflict with the active ZIP and are not applied to production.
+- Numeric stake bounds remain BELUM DIKETAHUI in the active ZIP; production D1's 100–100,000 and current main's 100–50,000 are unsupported assumptions.
+- Evidence: `evidence/run312-live-worker-v89-koin-admin-write-surface-20261219-0156wib.md`.
