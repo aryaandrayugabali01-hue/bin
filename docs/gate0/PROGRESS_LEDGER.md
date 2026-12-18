@@ -6235,3 +6235,10 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - **Evidence:** `docs/gate0/evidence/run314-owner-bootstrap-koin-write-gate-20261219-0327wib.md` (evidence create commit `745136e63d99b05a72aa6f768c2d628648b9aa91`).
 - **Production changes:** none. Public/auth, main, Worker, traffic, D1 schema/data, balances, ledger, rounds, settlements, users, sessions, and secrets unchanged.
 - **Gate 0:** NO-GO. Next exact task: `G0-RUN315-OWNER-SESSION-DRIFT-AND-KOIN-ADMIN-ROUTE-ISOLATION-QA`.
+
+
+## Run 314 follow-up — candidate checkout evidence link fix
+
+- Updated `AGENTS.md` on candidate branch `candidate/gate0-zip-contract-owner-20261219`, commit `6babdd4e45aa2958535168232a1a590c2060f581`, to link the tracked Gate 0 ledger, decision matrix, and evidence folder on `audit/gate0-v11`. This addresses the automated P1 review's missing local evidence path without copying or duplicating audit files into the candidate.
+- Added PR #126 comment ID `7852621681` requesting a fresh Codex review of the new candidate head. Review and exact-head CI for `6babdd4e45aa2958535168232a1a590c2060f581` are pending; the Contents API commit did not produce a new Actions run at the time of this check.
+- P2 payout/config mismatch remains unresolved and is intentionally not changed before Gate 0 GO.
