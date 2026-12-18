@@ -4190,3 +4190,12 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - Production remains Worker v89 / 100% traffic at deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; deployed source modules 9/9 match commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`. Main is 30 commits ahead of the deployed source.
 - The v89/current-main route and Member UI deltas are recorded in `docs/gate0/evidence/run301-api-external-consumer-compatibility-20261218.md`. CI success validates current main, not production deployment or full active-ZIP acceptance.
 - No deployment, D1 migration, backup/restore, rollback, Owner provisioning, secret mutation, or public/auth change occurred in this run.
+
+
+## Run 302 — route QA and release verification (2026-12-18T19:25:30+07:00)
+
+- Main CI run #1779 (`50277591559`) on `3999a6df6d46c9ea416d26fcd1eb48c75354ba73`: SUCCESS; deployment job SKIPPED.
+- Audit PR #60 run #1830 (`50288210612`) on `c8d005dd481392517d0f8a1cb5594c7dc50844bd`: SUCCESS. This run adds documentation/evidence only; no source or test files changed.
+- Live public/auth HTTP smoke could not be completed: direct web open inaccessible; Cloudflare Browser Rendering rate-limited at HTTP 429 with 41,491-second cooldown. No retry sent.
+- Production Worker v89 remains 100% traffic; D1 remains at 28 migrations. No deploy, migration, backup/restore, rollback, or user-data operation occurred.
+- Evidence: `evidence/run302-api-route-compatibility-20261218.md`.
