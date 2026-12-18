@@ -151,7 +151,10 @@ export async function fetchOwnerState({
     throw new Error('Cloudflare D1 Owner-state lookup returned an invalid result set.');
   }
   const meta = result[0].meta;
-  if (!meta || meta.changed_db !== false || meta.rows_written !== 0) {
+  // Cloudflare's D1 Query API can report changed_db=true for a SELECT while
+  // rows_written remains 0. OWNER_STATE_SQL is a fixed SELECT, so the write
+  // safety check must use the explicit rows_written counter.
+  if (!meta || meta.rows_written !== 0) {
     throw new Error('Cloudflare D1 Owner-state lookup was not confirmed read-only.');
   }
   const row = result[0].results[0];

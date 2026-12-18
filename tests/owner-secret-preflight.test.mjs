@@ -156,14 +156,43 @@ test('D1 Owner-state lookup uses one SELECT and verifies zero writes', async () 
   assert.deepEqual(state, uninitialized);
 });
 
-test('D1 Owner-state lookup rejects a response not proven read-only', async () => {
+test('D1 Owner-state lookup accepts a SELECT when changed_db is true but rows_written is zero', async () => {
+  const state = await fetchOwnerState({
+    accountId: 'account-qa', databaseId: 'database-qa', token: 'synthetic-token',
+    fetchImpl: async () => ({
+      ok: true, status: 200,
+      json: async () => ({ success: true, result: [{
+        results: [{ owner_count: 0, owner_guard_count: 0, active_owner_count: 0, guard_match_count: 0 }],
+        meta: { changed_db: true, rows_written: 0 }
+      }] })
+    })
+  });
+  assert.deepEqual(state, uninitialized);
+});
+
+test('D1 Owner-state lookup rejects any nonzero rows_written count regardless of changed_db', async () => {
+  for (const changedDb of [false, true]) {
+    await assert.rejects(fetchOwnerState({
+      accountId: 'account-qa', databaseId: 'database-qa', token: 'synthetic-token',
+      fetchImpl: async () => ({
+        ok: true, status: 200,
+        json: async () => ({ success: true, result: [{
+          results: [{ owner_count: 0, owner_guard_count: 0, active_owner_count: 0, guard_match_count: 0 }],
+          meta: { changed_db: changedDb, rows_written: 1 }
+        }] })
+      })
+    }), /not confirmed read-only/);
+  }
+});
+
+test('D1 Owner-state lookup rejects missing rows_written metadata', async () => {
   await assert.rejects(fetchOwnerState({
     accountId: 'account-qa', databaseId: 'database-qa', token: 'synthetic-token',
     fetchImpl: async () => ({
       ok: true, status: 200,
       json: async () => ({ success: true, result: [{
         results: [{ owner_count: 0, owner_guard_count: 0, active_owner_count: 0, guard_match_count: 0 }],
-        meta: { changed_db: true, rows_written: 1 }
+        meta: { changed_db: false }
       }] })
     })
   }), /not confirmed read-only/);
