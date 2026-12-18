@@ -2083,3 +2083,14 @@ A local in-memory SQLite fixture using the migration 0028 settlement trigger rej
 - Migration 0028 and live triggers enforce win profit 85–95% and total multiplier 1.85x–1.95x. Active ZIP requires payout factor 89–95% in 0.01 steps. Current main source also enforces 100–100,000 Koin stake bounds, while active ZIP's data contract leaves nominal minimum/maximum BELUM DIKETAHUI.
 - v88 settlement shape updates `payout_factor_bp` only and is rejected after migration 0028 with `KOIN_ROUND_SNAPSHOT_IMMUTABLE`; v89 shape writes `win_profit_percent` and `total_multiplier_bp`. This was reproduced only in an in-memory SQLite migration test in PR #115. No Worker rollback was attempted.
 - SQL remained SELECT-only; `rows_written=0`; `changed_db=false`. No production DDL/DML/migration. See [Run 294](evidence/run294-live-owner-d1-rollback-public-20261218-1337wib.md).
+
+
+## Run 294 follow-up — Global seed correction merged (2026-12-18T13:41:21+07:00)
+
+- PR #113 was marked ready and squash-merged to main as `cb9bb6a35f6f1a5bbb003f0728159de9cd170ae0`.
+- The merge removes the unspecified `global-winrate-default-50-20261215` seed, preserves migration slot 0029 as `SELECT 1`, and changes Admin Winrate UI to show `Belum dikonfigurasi` until an authorized Admin explicitly creates Global policy. It also adds local D1 regression coverage with an active synthetic Admin.
+- The PR diff touched only the Admin Winrate section of shared `src/ui.js`, migration 0029 and related tests; no public/auth route or component was changed. PR exact-head Actions #1694 passed 377/377 (0 failed/skipped); production deploy was SKIPPED.
+- Main push Actions #1744 (`50241883548`) was queued/in progress at this capture. The deploy workflow only runs production deployment on explicit `workflow_dispatch` with Gate 0 GO, backup/restore evidence and rollback acceptance; this merge did not deploy.
+- Production D1 remains at migration 0028; migration 0029 was not applied. No production Worker, D1, balance, ledger, round, settlement, user, session or secret changed.
+- PR #115 rollback regression was updated to use the new no-op migration filename at head `40e8ff1e195132a7317078e3e6db3060bd495fe7`; exact-head Actions #1745 was in progress at capture.
+- The 50% seed mismatch is closed in main source, but restore rehearsal remains unverified because the GitHub Actions Cloudflare token secret availability is BELUM DIKETAHUI and the current restore workflow has not been dispatched. BATCH_QUOTA/payout, Owner custody, v88 rollback, market/public/Member acceptance remain critical blockers.
