@@ -4372,3 +4372,12 @@ The candidate branch retains the five allowed intervals exactly, restores `koinL
 PR #126 candidate branch now contains a minimal source patch removing five `settleDueRounds` calls from Koin GET handlers and a synthetic due-round regression test requiring zero settlement reads/writes from Member account, round list, round detail, ledger, and Admin overview GET routes. Scheduled settlement remains in the Worker `scheduled()` handler; the live Cron Trigger is `* * * * *`.
 
 Candidate head: `9c230c5da618577345e3b65f8ec7417e8fa606a2`; PR #126 remains draft/open/mergeable. Exact-head CI run `50410138471` was IN_PROGRESS at report time. Source packaging, dependency installation, and full migration history on isolated local D1 completed; source/test validation had not yet completed. No test pass is claimed. No deployment job was invoked from this PR validation run. Evidence: `evidence/run317-worker-source-provenance-get-readonly-20261219-0622wib.md`.
+
+
+## CI closeout — exact candidate head 9c230c5 (2026-12-18T23:30:42.421Z)
+
+- GitHub Actions run `50410138471` completed **SUCCESS** for PR #126 head `9c230c5da618577345e3b65f8ec7417e8fa606a2`.
+- Validation job `155534195939`: source packaging PASS; dependencies installed; full D1 migration history applied to isolated local D1 PASS; `npm run check` PASS; `npm test` PASS.
+- Test output: **413 passed, 0 failed, 0 skipped, 0 todo**. New test #121, “Member ownership reads ignore client user_id and all Koin GET endpoints are read-only”, passed.
+- Deploy job `155536069860` was **SKIPPED**. No Worker deployment occurred.
+- PR #126 remains draft/open/mergeable. This closes the candidate CI validation only; it does not close live Owner/session parity, payout/BATCH_QUOTA, public baseline, or restore/rollback blockers.
