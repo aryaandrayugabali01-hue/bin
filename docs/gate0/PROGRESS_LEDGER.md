@@ -5766,3 +5766,12 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Production boundary remains unchanged: Worker v89; D1 rows_written=0 / changed_db=false; no public/auth source, balances, ledger, rounds, settlements, users, sessions, or secrets changed.
 - Gate 0 remains **NO-GO**.
 - **Next exact task:** monitor main validation run `50268281992` and verify deploy job is skipped; then continue `G0-PUBLIC-LEGAL-VISUAL-COMPARE-050` and remaining market/Owner runtime acceptance.
+
+
+
+## Run 298 main-branch validation checkpoint (2026-12-18T16:39:38+07:00)
+
+- Main HEAD: `8fe10af01a2cf474e9282e6656b91998ffee7e64`; GitHub Actions push run `50268281992` is now **IN_PROGRESS**.
+- Completed steps: checkout, Node 22 setup, runtime-path detection, source packing, dependency installation, and `npm run db:local` through migration 0030 on isolated local D1.
+- `npm run check && npm test` remains in progress. The only job currently present is `validate`; the release workflow's deploy job is restricted to an explicitly approved `workflow_dispatch` on main and is not part of this push event.
+- Production Worker/D1 remain unchanged; do not infer final main CI PASS until the run completes.
