@@ -2323,3 +2323,10 @@ Library file `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` reopened and ma
 - Cloudflare metadata num_tables=0 conflicts with SELECT sqlite_master inventory of 25 non-system tables (24 application plus _cf_KV); see Run 300 evidence.
 - Exact Worker source commit remains BELUM DIKETAHUI; v89 metadata has no commit annotation and content/v2 exceeds the connected tool's 32 MiB response limit.
 - Authority package SHA/CRC/manifest checks PASS. Gate 0 remains NO-GO. Evidence: evidence/run300-live-d1-worker-source-recheck-20261218-1758wib.md.
+
+
+## Run 300 follow-up — deployed Worker source provenance closed (2026-12-18T17:58:31+07:00)
+
+- Active Worker identity is unchanged at v89/version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b/deployment f5623454-2c7c-451e-a0c2-fb59e28edff1/100% traffic.
+- Run 265 and Run 270 source-map evidence records exact 9/9 sourcesContent matches to commit 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f. GitHub compare confirms current main 3999a6df6d46c9ea416d26fcd1eb48c75354ba73 is 30 commits ahead, 0 behind. Worker v89 source provenance is therefore PASS; current-main/production parity remains NO-GO.
+- The current content/v2 re-fetch exceeded the connector 32 MiB cap, but the immutable version/deployment IDs still match the existing source-map evidence. See evidence/run300-worker-provenance-and-schema-export-followup-20261218.md.
