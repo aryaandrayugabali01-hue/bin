@@ -2275,3 +2275,9 @@ The first Run 288 PNG attempt artifacts were invalid because the large base64 re
 
 
 Owner desktop capture correction: the first 1440×900 attempt was blank because it did not wait for the JavaScript-rendered password field. The accepted artifact above was recaptured with Browser Rendering waitForSelector input[type=password] (visible) and 1500ms post-selector wait; the form is visibly rendered. The initial blank artifact is superseded.
+
+
+## Run 289 — current public retrieval recheck — 2026-12-18T08:34:14+07:00
+- Direct web retrieval attempts for `https://biner.my.id/`, `/privacy`, and `/terms` returned an internal access error from the retrieval layer. No HTTP status code was returned; this does not establish site downtime.
+- Existing Run 288 desktop screenshots remain the accepted visual artifacts. Numeric pixel-diff and a fresh complete route/HTTP status set remain PARTIAL. No public/auth source or production deployment was changed.
+- Detailed evidence and limitations: [Run 289](evidence/run289-live-worker-v89-source-owner-secrets-d1-timetravel-20261218-0834wib.md).

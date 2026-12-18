@@ -3883,3 +3883,11 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - D1 current bookmark and 8-day timestamp lookup succeeded; 20-day timestamp lookup returned Cloudflare HTTP 500 / error 7500. Effective retention and restore rehearsal remain BELUM DIKETAHUI. No export/restore was attempted.
 - Cloudflare docs: 7-day Time Travel retention on Workers Free, 30-day on Workers Paid; restore overwrites the database in place. See [Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/) and [restore API](https://developers.cloudflare.com/api/d1/time-travel/methods/restore/).
 - Detailed evidence: [Run 288](evidence/run288-pr113-ci-v88-deployment-live-d1-20261218-0728wib.md).
+
+
+## Run 289 — Worker source lineage, CI, Time Travel and release guard — 2026-12-18T08:34:14+07:00
+- Worker v89 at 100% traffic is now exactly source-mapped: all 9 source-map modules match GitHub commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`; v88 remains unmapped. Current Worker source does not match current main HEAD.
+- Main commit `5702e7ca2e8552db7540ec57668956df495e8967`, Actions #1670 SUCCESS; validation job passed, deploy job SKIPPED.
+- PR #102 Owner candidate: Actions #1484 SUCCESS, deploy SKIPPED; PR remains open/unmerged and no review was submitted. PR #113 migration 0029 correction: Actions #1694 SUCCESS, PR remains Draft/open, deploy SKIPPED. PR #81 engine candidate: Actions #1152 SUCCESS but branch is 38 commits behind current main and cannot be treated as current-main evidence.
+- D1 Time Travel: current bookmark and ~7-day bookmark available; ~30-day lookup returned HTTP 500/error 7500. Effective plan retention is BELUM DIKETAHUI. Official docs state 7 days on Workers Free and 30 days on Workers Paid; restore overwrites database contents. No export/restore was attempted because the export API documents possible query unavailability while an export runs.
+- No production Worker deployment, D1 migration/write, export/restore, user provisioning, secret change or rollback occurred. See [Run 289 evidence](evidence/run289-live-worker-v89-source-owner-secrets-d1-timetravel-20261218-0834wib.md).

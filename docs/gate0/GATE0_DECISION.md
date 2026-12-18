@@ -7117,3 +7117,16 @@ Detailed evidence: [Run 288](evidence/run288-pr113-ci-v88-deployment-live-d1-202
 ## Run 288 screenshot correction — 2026-12-18T07:38:00+07:00
 
 The earlier PNG artifacts were removed after validation showed their base64 transfer had been truncated. The accepted desktop set now references the valid root/Privacy artifacts already in the repository plus fresh, complete JPEGs for Terms, Admin Login and Owner Login. All five canonical screens have valid 1440×900 desktop captures; numeric pixel-diff remains incomplete, so public baseline remains PARTIAL and Gate 0 remains NO-GO. See PUBLIC_BASELINE.md and progress/RUN288.md.
+
+
+## Run 289 decision refresh — 2026-12-18T08:34:14+07:00
+
+- Worker identity is now stronger: v89 active source is exactly mapped to commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` via 9/9 source-map module matches. The v89 source predates the current mainline and carries legacy `.vxc` symbols, no BATCH_QUOTA and the 1.85x–1.95x payout contract. v88 rollback lineage remains unknown.
+- Owner gate remains NO-GO: live Worker has only Admin/Google secret names; `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY` are absent. Production Owner and `owner_guard` counts are both zero. PR #102 is unmerged and has no submitted independent review; authority/custody/identity assignments remain unknown.
+- D1 gate remains NO-GO: migration 0028; 24 tables; zero Koin accounts/ledger/round/policy/batch/admin operations; 18 legacy wallets. Triggers reject BATCH_QUOTA and enforce 85–95% / 1.85x–1.95x, not the active package's 89–95%.
+- Backup/restore gate remains PARTIAL: current and ~7-day bookmarks are available; ~30-day lookup returned HTTP 500/error 7500; no export/restore performed. Effective retention plan is unknown.
+- Public baseline remains PARTIAL: current web retrieval returned internal errors for root, privacy and terms; no HTTP status claimed; numeric screenshot diff pending.
+
+**GATE0_DECISION: NO-GO.** No functional round/ledger/schema/data change, production migration, provisioning or deployment is authorized. All D1 reads in Run 289 were SELECT-only (`rows_written=0`, `changed_db=false`).
+
+Detailed evidence: [Run 289](evidence/run289-live-worker-v89-source-owner-secrets-d1-timetravel-20261218-0834wib.md).

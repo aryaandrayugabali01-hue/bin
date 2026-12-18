@@ -1392,3 +1392,10 @@ Current-main migration `0029_seed_global_winrate_50.sql` inserts a fixed Global 
 - Live production D1 at migration 0028 has matching PROBABILITY-only and 85–95% enforcement. This conflicts with the authoritative ZIP's BATCH_QUOTA support and 89–95% profit range. Migration 0030 alone does not close the mismatch.
 - PR #113 exact-head CI #50183500595 passed 377/377; deploy job SKIPPED. This validates only the migration 0029/Admin initial-state candidate, not the outcome contract.
 - Gate 0 remains NO-GO for functional outcome/round/ledger/schema work. See [Run 288 evidence](evidence/run288-pr113-ci-v88-deployment-live-d1-20261218-0728wib.md).
+
+
+## Run 289 — deployed and current-main outcome contract recheck — 2026-12-18T08:34:14+07:00
+- Active Worker v89 source map exactly matches commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`; bundle contains legacy `.vxc` symbols and lacks BATCH_QUOTA, canonical symbols, and the 0.89 factor marker. The v89 contract is the 15-Dec 1.85x–1.95x version.
+- Production D1 triggers reject BATCH_QUOTA even though a table CHECK enumerates the mode; settlement trigger enforces 85–95% win profit and 1.85x–1.95x total payout. Current main engine lacks BATCH_QUOTA and 89–95% payout bounds.
+- PR #81 contains an earlier Koin engine candidate with BATCH_QUOTA and 0.89–0.95 intent, but its branch is 38 commits behind current main and remains Draft/open. Its historical CI #1152 is not current-main acceptance; no merge/deploy occurred.
+- No active Global/Per User policy rows exist in production, and no Koin account, ledger or round rows exist. Gate 0 remains NO-GO. See [Run 289 evidence](evidence/run289-live-worker-v89-source-owner-secrets-d1-timetravel-20261218-0834wib.md).

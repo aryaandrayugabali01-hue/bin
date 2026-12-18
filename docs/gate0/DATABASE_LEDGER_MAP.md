@@ -2048,3 +2048,11 @@ A local in-memory SQLite fixture using the migration 0028 settlement trigger rej
 - Live trigger SQL confirms `koin_policy_config_only_winrate` is PROBABILITY-only, `koin_round_probability_only` rejects BATCH_QUOTA, and settlement enforces 85–95% win-profit / 1.85x–1.95x total payout. Active ZIP requires BATCH_QUOTA support and 89–95% win-profit.
 - All SQL was SELECT-only; metadata `rows_written=0`, `changed_db=false`. No migration, DDL or DML was executed.
 - See [Run 288 evidence](evidence/run288-pr113-ci-v88-deployment-live-d1-20261218-0728wib.md).
+
+
+## Run 289 — production schema and ledger revalidation — 2026-12-18T08:34:14+07:00
+- Live `biner-db`: 24 tables, 438272 bytes, migration 0028 latest. Legacy `wallets` rows: 18. `koin_accounts`, `koin_ledger`, `koin_rounds`, `koin_policy_versions`, `koin_policy_audit`, `koin_policy_batches`, `koin_admin_operations`: all 0 rows.
+- `koin_rounds` table DDL allows only legacy `.vxc` market symbols. Its distribution CHECK lists BATCH_QUOTA, but `koin_round_probability_only` rejects non-PROBABILITY and any batch ID/position. `koin_policy_config_only_winrate` rejects Global BATCH_QUOTA policy.
+- Settlement triggers require `win_profit_percent` 85–95 and total multiplier 18500–19500 (1.85x–1.95x), inconsistent with the active ZIP's 89–95% profit factor. Current main `src/koin-engine.js` has canonical symbol strings but no BATCH_QUOTA and no 89–95% bound.
+- Policy control singleton reads `is_paused=0`; no effective policy rows exist. Production schema/data were not changed.
+- SQL was SELECT-only; `rows_written=0`; `changed_db=false`. Detailed DDL/trigger evidence: [Run 289](evidence/run289-live-worker-v89-source-owner-secrets-d1-timetravel-20261218-0834wib.md).

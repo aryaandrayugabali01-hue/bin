@@ -3117,3 +3117,11 @@ PR #108 latest head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, CI #1646 SUCCESS
 - Production D1 SELECT counts: active Owner 0; active Admin 1; `owner_guard` 0. Owner bootstrap remains NO-GO.
 - Main commit `5702e7ca2e8552db7540ec57668956df495e8967` adds a read-only preflight before production migration. With no effective Cloudflare token, migration/deploy steps remain skipped; no secret or user was provisioned.
 - Detailed evidence: [Run 288](evidence/run288-pr113-ci-v88-deployment-live-d1-20261218-0728wib.md).
+
+
+## Run 289 — live Owner binding and review recheck — 2026-12-18T08:34:14+07:00
+- Main `scripts/check-owner-secrets.mjs` requires `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY`; the code only inspects names, never values.
+- Live Cloudflare v89 secret inventory returned `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. The three required Owner names are absent from both the secret inventory and active version settings.
+- Production D1 role counts: ACTIVE Admin 1, ACTIVE users 3; Owner 0; `owner_guard` 0. No Owner account or guard was provisioned.
+- PR #102 current head `7390f5c539a491c852227a475b2b623372671511`, Actions #1484 SUCCESS/deploy SKIPPED; PR open/unmerged, review API returned zero reviews. Its custody document leaves Owner identity, approver, primary/recovery custodians, reset authority and username-to-identity relationship BELUM DIKETAHUI.
+- No secret values were requested or returned. No production secret, session, user or D1 row was changed. See [Run 289 evidence](evidence/run289-live-worker-v89-source-owner-secrets-d1-timetravel-20261218-0834wib.md).

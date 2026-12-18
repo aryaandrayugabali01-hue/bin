@@ -2189,3 +2189,10 @@ Library file `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` reopened and ma
 - Final audit branch: audit/gate0-v11, HEAD 4905182cfa5f1b9d26ce8190b1d94cc770ece52e at end of screenshot correction; this baseline document is updated in the following commit.
 - Current main remains 5702e7ca2e8552db7540ec57668956df495e8967. Production Worker remains v89; D1 latest applied migration remains 0028.
 - No production mutation, deployment, provisioning, migration, or public/auth source change. D1 reads were SELECT-only; rows_written=0; changed_db=false.
+
+
+## Run 289 — exact Worker v89 source mapping — 2026-12-18T08:34:14+07:00
+- Cloudflare Worker `biner` v89 is at 100% traffic; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`.
+- Active Worker source map was retrieved from Cloudflare and all 9 embedded source modules exactly matched GitHub commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` (2026-12-15T04:28:49Z). This closes v89 source-commit mapping.
+- v88 source mapping remains BELUM DIKETAHUI; historical version metadata has no commit annotation and no historical source body was exposed by the documented current-content endpoint.
+- Current main HEAD `5702e7ca2e8552db7540ec57668956df495e8967`; audit branch head before Run 289 `dc72518d0ff37a4863e11a0338dca1bd5a6eba74`.
