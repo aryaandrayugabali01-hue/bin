@@ -1248,3 +1248,12 @@ Loading/error/empty: partial request failures are collected and reflected in koi
 - Deployed v89 `src/ui.js` source-map call-site scan contains Admin Koin overview/policies calls but no Member `/api/koin/*` calls. Production Member Koin integration is therefore NOT DEPLOYED, despite Koin API handlers existing in the Worker.
 - Current-main confirmation/detail copy still advertises 1.85x–1.95x including stake; active ZIP requires profit factor 0.89–0.95, so UI/API acceptance remains NO-GO.
 - No UI code changed. Evidence: `evidence/run302-api-route-compatibility-20261218.md`.
+
+
+## Run 311 — Member route ownership and secondary navigation audit (2026-12-19)
+
+- `src/ui.js:5358` shows the `userArea` route guard and the nine Member Koin view overrides. Legacy deposit/exchange/withdraw/trade views remain in the bundle, but the Member allowlist excludes them and redirects to `home`. Source inspection only; live browser proof remains BELUM DIKETAHUI.
+- `src/ui.js:4856` currently maps `koin-round-detail`/`koin-topup-detail` to Log, `account-settings`/password/verification/settings to Profil, and `all-symbols` to Arena. Active ZIP requires secondary/detail pages not to highlight any bottom-nav tab. This is a proven UI mismatch; do not change until the public baseline gate is complete.
+- Arena `src/ui.js:5079-5158` has the four requested symbols and a single preview/confirm sheet. Preview opens without direction; NAIK/TURUN sets direction; only the confirm handler calls `submitMemberKoinRound` and POSTs `/api/koin/rounds` with an idempotency key. Preview has no request/reservation. Browser acceptance remains unverified.
+- The same Arena source still shows nominal 100–50,000 and total payout 1.85x–1.95x, and the confirm sheet does not contain the exact required disclosure sentence. These are active-ZIP mismatches.
+- Legacy UI functions still contain Rp and DATA CONTOH strings, but they are not selected by the current Member `userArea` view override. Confirm route-level non-exposure with a live browser test before GO.
