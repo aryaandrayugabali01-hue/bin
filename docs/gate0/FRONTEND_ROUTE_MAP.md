@@ -1172,3 +1172,10 @@ Loading/error/empty: partial request failures are collected and reflected in koi
 - `adminView` has one `winrate` tab with Global slider, Per User slider and policy history tables (src/ui.js lines 4650–4687), not three distinct Admin Winrate screens.
 - The panel uses hidden fixed reason strings, no editable reason, no effectiveAt/expiresAt fields, no batch mode/size selector and no Global Koin pause control. Backend supports pause/scheduling but the UI does not expose these controls.
 - Evidence: `evidence/run299-admin-winrate-controls-audit-20261218.md`.
+
+
+## Run 300 — correction to stake-limit interpretation (2026-12-18T17:58:31+07:00)
+
+- Full-text search across all active ZIP documents outside 99_ARSIP_NON_AKTIF found no 50,000/100,000/minimum-stake/maximum-stake specification. The earlier sentence stating the final ZIP maximum is 50,000 is unsupported and is superseded by this correction.
+- Current UI/source still exposes 100–100,000 as an implementation constraint. Since the active package does not define a numeric stake range, record the approved min/max as BELUM DIKETAHUI rather than treating 100,000 as a proven ZIP conflict. Other route, navigation, disclosure, state and payout mismatches remain open.
+- Evidence: evidence/run300-live-d1-worker-source-recheck-20261218-1758wib.md.
