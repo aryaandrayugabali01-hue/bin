@@ -1,3 +1,44 @@
+# Current superseding Gate 0 decision — Run 299 (2026-12-18T17:30:25+07:00)
+
+**GATE0_DECISION: NO-GO**
+
+Authority: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`, SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`. ZIP CRC PASS; manifest 64/64 file sizes and SHA-256 hashes PASS. This section supersedes all historical decision sections below.
+
+| Gate area | Current evidence | Status |
+|---|---|---|
+| 1. Baseline identity | Main `3999a6df6d46c9ea416d26fcd1eb48c75354ba73`; Worker biner v89 / 100%; domain and D1 binding/UUID verified; production mode read-only | PASS for identity; Worker source-to-deployment SHA BELUM DIKETAHUI |
+| 2. Public baseline | Root mobile visual baseline PASS; Terms desktop overlap-only manual review PARTIAL; Privacy/legal full-page pair invalid/truncated; Browser Rendering capture HTTP 429 | PARTIAL |
+| 3. Frontend 9 screens / 14 states | Nine page functions mapped in one authenticated SPA at `/`; State 18 ledger detail and State 19 notification detail missing; extra Top Up detail route; bottom nav order/secondary highlighting, stake, payout and disclosure mismatch | NO-GO |
+| 4. Worker/API | Session-derived Member owner and Admin role gates evidenced; Member/Admin Koin endpoints mapped; external consumers/rate limits and deployed source mapping incomplete | PARTIAL |
+| 5. Database / ledger | Production D1 has 24 tables, 28 migrations through 0028, 18 legacy wallets, zero Koin account/ledger/round/policy rows; SELECT-only reads | NO-GO |
+| 6. Outcome / Admin Winrate | Production triggers and current main enforce PROBABILITY-only and 1.85x–1.95x total multiplier; active ZIP requires BATCH_QUOTA and 0.89–0.95 profit factor; max stake UI/engine 100,000 vs ZIP 50,000; pause/schedule/reason controls absent from Admin UI | NO-GO |
+| 7. Market Reference | Current main supports PAXG/BTC/ETH/BNB/SOL/XRP/GOLD, omits XAU/USD, EUR/USD and 30m; /api/market ignores symbol query; UI chart/feed is placeholder | NO-GO |
+| 8. Auth / account isolation | CI synthetic A/B profile, notifications, Koin account/round/ledger, role, Owner singleton/recovery tests PASS; production Owner=0, owner_guard=0, first-claim BINER_BOOTSTRAP_KEY absent | QA PASS; production Owner NO-GO |
+| 9. QA / release / recovery | Main push CI 389/389 PASS; PR #117 D1 metadata fix merged; local 30-migration chain PASS; production snapshot restore workflow reviewed but not dispatched; Time Travel bookmark exists; Worker rollback evidence absent | PARTIAL / NO-GO |
+| 10. Decision matrix | Multiple critical product, production, public-baseline and recovery items remain unverified or incompatible | NO-GO |
+
+### Critical release blockers
+1. Production first-Owner bootstrap key is absent; Owner and singleton guard are not initialized.
+2. Deployed Koin outcome policy is PROBABILITY-only and payout bounds conflict with the active ZIP; BATCH_QUOTA is not operational.
+3. Member UI has two missing derived detail states, navigation-order/highlight mismatches, max-stake and payout/disclosure mismatches, and no working Market Reference feed.
+4. Market symbol/timeframe mapping and deployed Worker source-to-commit provenance remain incomplete.
+5. Public legal full-page baseline comparison is incomplete because stored current screenshots are truncated and Browser Rendering returned HTTP 429.
+6. Production snapshot restore workflow is manual-only and was not dispatched; Worker rollback verification remains absent.
+
+### Exact-head CI and merged fix
+- PR #117 merged as `3999a6df6d46c9ea416d26fcd1eb48c75354ba73`; exact-head CI PASS, Codex review no findings; PR #116 P1 review thread resolved.
+- Main push run `50277591559`: 389/389 tests PASS; local migrations through 0030; production deploy job SKIPPED.
+- These passing tests still encode superseded navigation, stake, payout and PROBABILITY-only behavior; they do not establish product conformance.
+
+### Production change boundary
+No public/auth pages, Worker deployment/version/traffic, D1 schema/data/migrations, balances, ledger, rounds, settlements, users, sessions, or secrets were changed. All production SQL was SELECT-only. No deployment was triggered.
+
+Evidence index: `docs/gate0/evidence/run299-*`. Detailed progress: `PROGRESS_LEDGER.md`.
+
+**Next exact task:** `G0-WORKER-V89-SOURCE-PROVENANCE-056` — trace the active v89 deployment to an immutable source commit/deployment record; then continue the manual snapshot restore dispatch and remaining public/legal evidence when the required execution access is available.
+
+---
+
 ## Run 282 follow-up — scheduled recovery
 
 The deployed Worker diagram confirms Cron `* * * * *`; active `scheduled()` calls `settleDueRounds(env)`. Backend due-round recovery is therefore present at one-minute cadence. Member UI does not call Koin account/round/ledger GET endpoints, so visible client-state recovery remains NO-GO.
