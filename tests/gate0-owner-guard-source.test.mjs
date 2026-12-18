@@ -36,7 +36,7 @@ test('registration reserves the internal system email namespace', () => {
 
 test('successful Member, Admin and Owner operations do not clear shared IP quotas', () => {
   assert.ok(source.includes(".bind(limiterKeys[1]).run();"));
-  assert.ok(source.includes("env.DB.batch(bootstrapLimiterKeys.map(key => env.DB.prepare('DELETE FROM auth_attempts WHERE key=?').bind(key)))"));
+  assert.ok(source.includes(".bind(bootstrapLimiterKeys[1]).run();"));
   assert.equal(source.split("DELETE FROM auth_attempts WHERE key=?').bind(limiterKeys[1])").length - 1, 1);
   assert.doesNotMatch(source, /for \(const limiterKey of bootstrapLimiterKeys\)/);
 });
