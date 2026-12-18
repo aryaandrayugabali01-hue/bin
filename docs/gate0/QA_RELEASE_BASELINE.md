@@ -4223,3 +4223,9 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - Web open for homepage and /api/health was inaccessible. No Koin GET route was probed. Public screenshots were not recaptured.
 - Candidate source/test changes are not deployed. No production Worker, D1, public/auth page, balance, ledger, round, settlement, user, session, or secret changed.
 - Evidence: evidence/run303-api-transport-regression-20261218.md.
+
+### Run 303 exact-head CI correction
+
+- Actions #1843 on prior head 83b1ebf7fe4ca57c9d47a3f545cb7a3b3e9c1715 completed FAILURE: 398/400 tests passed. The two failures were caused by the new test harness omitting an authenticated QA Member session; routeApi correctly returned 401 before reaching the 404 fallback.
+- Test harness now supplies a QA session for the 404/OPTIONS and same-origin fallthrough checks. Corrected head 0e0126b64629ea6d2b91872dd5c5fac9748b8bc4; Actions #1853 queued, pending.
+- No production change or deployment occurred.
