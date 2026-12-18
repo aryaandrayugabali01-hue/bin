@@ -2966,3 +2966,13 @@ Live GET /api/health returned HTTP 200 and reports mode KOIN_PREVIEW, koinEngine
 - `src/market-data.js` blob `d6913319fcdf4268022f8ef6cee02b157f24fc43` supports PAXG/BTC/ETH/BNB/SOL/XRP/GOLD chart symbols and omits 30m; the required XAU/USD and EUR/USD references are not implemented in this module.
 - Deployed Worker v89 source-to-main mapping and exact live endpoint contract remain BELUM DIKETAHUI. Market Reference Gate 0 item remains NO-GO.
 - Evidence: `evidence/run299-market-reference-source-recheck-20261218.md`.
+
+
+## Run 299 follow-up — verified Koin API/session route map (2026-12-18T17:30:25+07:00)
+
+- `src/index.js` lines 751–762: Member API session uses `biner_session` via `requireUser`; Admin Koin API uses `requireKoinAdminUser`. Admin helper accepts Admin or Owner session and checks roles; `handleKoinRequest` gates `/api/koin/*` to role user and `/api/admin/koin/*` to admin/owner.
+- Member endpoints in `src/koin-engine.js`: GET `/api/koin/policy` (284), GET `/api/koin/account` (293), POST/GET `/api/koin/rounds` (306–314), GET `/api/koin/rounds/:uuid` (316–321), GET `/api/koin/ledger` (323–330).
+- Admin endpoints: GET overview (401), GET policies (421), POST global policy (431), POST per-user policy (432), POST global pause (433), POST account provisioning (453–492), GET account (493), GET audit (504), GET batches (510). No Admin batch create/update endpoint exists; BATCH_QUOTA is not operational.
+- Owner scoping: create round uses server session `user.id` (260–281); round detail query uses `id=? AND user_id=?`; account, round list and ledger use `user.id` in SQL. A/B synthetic tests cover account/statistics, round list and ledger query tampering. Profile/notification isolation remains covered only by broader auth tests, not this Koin A/B test.
+- Profile APIs are existing `/api/profile` PATCH and `/api/profile/password` POST; notification inbox uses `/api/notifications` GET/POST. Help and stats are client-rendered from static FAQ and loaded rounds respectively.
+- Evidence: `evidence/run299-member-ui-api-route-map-20261218.md`.
