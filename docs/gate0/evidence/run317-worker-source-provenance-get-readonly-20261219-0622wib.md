@@ -97,3 +97,12 @@ Critical blockers remain: live Worker source drift from current main; deployed O
 Production public/auth pages, Worker, D1, balances, ledger, rounds, settlements, users, sessions, and secrets were not changed.
 
 **Next exact task:** `G0-RUN318-OWNER-SESSION-AND-ADMIN-ROLE-PARITY-QA`.
+
+
+## CI closeout — exact candidate head 9c230c5 (2026-12-18T23:30:42.421Z)
+
+- GitHub Actions run `50410138471` completed **SUCCESS** for PR #126 head `9c230c5da618577345e3b65f8ec7417e8fa606a2`.
+- Validation job `155534195939`: source packaging PASS; dependencies installed; full D1 migration history applied to isolated local D1 PASS; `npm run check` PASS; `npm test` PASS.
+- Test output: **413 passed, 0 failed, 0 skipped, 0 todo**. New test #121, “Member ownership reads ignore client user_id and all Koin GET endpoints are read-only”, passed.
+- Deploy job `155536069860` was **SKIPPED**. No Worker deployment occurred.
+- PR #126 remains draft/open/mergeable. This closes the candidate CI validation only; it does not close live Owner/session parity, payout/BATCH_QUOTA, public baseline, or restore/rollback blockers.
