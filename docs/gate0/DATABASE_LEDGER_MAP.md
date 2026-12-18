@@ -2113,3 +2113,13 @@ A local in-memory SQLite fixture using the migration 0028 settlement trigger rej
 - Aggregate records: Koin accounts 0, ledger events 0, rounds 0, policy versions 0, batches 0, policy audit events 0; active Owner 0; owner_guard 0; active Admin 1; active Members 3; legacy wallets 18.
 - D1 bookmark endpoint returned a current Time Travel bookmark. No restore or write was performed. All SQL was SELECT-only; `rows_written=0`, `changed_db=false`.
 - Evidence: [Run 295](evidence/run295-profile-ab-d1-worker-live-20261218-1427wib.md).
+
+
+## Run 297 — production D1 read-only confirmation (2026-12-18T15:42+07:00)
+
+- Database: existing `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; current application schema contains 24 tables and 28 applied migrations, latest `0028_winrate_multiplier_contract.sql`.
+- Read-only aggregate SELECT reconfirmed: `koin_accounts=0`, `koin_ledger=0`, `koin_rounds=0`, `koin_policy_versions=0`, `koin_policy_batches=0`, `koin_policy_audit=0`, `owner_count=0`, `owner_guard_count=0`.
+- D1 query metadata explicitly returned `changed_db=false`, `rows_written=0`, `rows_read=33`; no DDL/DML or migration was issued.
+- Schema source `migrations/0023_koin_engine.sql` blob `8ace4e53db8fc6f2f80215a4523d75e0e5935fe6` defines materialized `koin_accounts.available_cents/reserved_cents` and append-only `koin_ledger` balances/deltas in integer hundredths. Provision, round reservation and settlement triggers update the account snapshot and append ledger events in the same D1 statement/trigger transaction. Ledger and policy/audit immutability triggers are defined in the same migration.
+- Operational reconciliation remains unproven because all Koin rows are zero; there is no production QA account or Koin round to exercise refresh/reconnect and settlement recovery.
+
