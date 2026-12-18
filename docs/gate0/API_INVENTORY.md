@@ -2991,3 +2991,9 @@ Live GET /api/health returned HTTP 200 and reports mode KOIN_PREVIEW, koinEngine
 - currentUser() resolves user from biner_session/biner_admin_session/biner_owner_session via sessions JOIN users; no Koin caller identity is accepted from request body/query user_id. /api/koin routes require role=user; /api/admin/koin routes require admin or owner. Actor fields use session user.id/user.role.
 - Member account, stats, rounds, round detail, ledger, notifications and profile handlers bind user.id; round detail and notification ID reads include user_id in the predicate. A/B tests cover Koin account/round-list/ledger, round detail and notifications; profile/password A/B test coverage is not found and remains PARTIAL.
 - Evidence: evidence/run300-owner-session-isolation-20261218.md.
+
+
+## Run 300 — Market Reference API contract gap (2026-12-18T17:58:31+07:00)
+
+- GET /api/market returns a generic cached ticker snapshot via marketData() and does not consume symbol or interval query parameters. Authenticated Member refresh skips this endpoint. getLiveTradeMarketData() is not wired to a route; legacy UI chart calls /api/market?symbol=...&interval=... but expects candle/order-book data that the route does not return.
+- No tested API contract for BTC/USDT, ETH/USDT, XAU/USD, EUR/USD plus 1m/5m/15m/30m/1H exists for Member Arena. Evidence: evidence/run300-market-reference-freshness-integration-20261218.md.
