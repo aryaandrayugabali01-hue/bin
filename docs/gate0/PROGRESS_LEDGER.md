@@ -6018,3 +6018,17 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - docs/gate0/GATE0_DECISION.md — commit 78136849c632ed2dc7152fc8133500fe50b72da9
 - No production user/Owner/session/secret, D1, balance, ledger, round, Worker or public/auth source changed.
 - Next exact task: G0-OWNER-BOOTSTRAP-PRODUCTION-READINESS-063 — inspect the exact release preflight and Owner bootstrap route end-to-end, confirm required binding types/secret names and production blockers; keep all checks read-only and do not provision Owner or alter secrets. Gate 0 remains NO-GO.
+
+## Run 300 follow-up — G0-OWNER-BOOTSTRAP-PRODUCTION-READINESS-063 CLOSED
+
+- Inspected scripts/check-owner-secrets.mjs, src/index.js Owner bootstrap route, tests/owner-secret-preflight.test.mjs and deploy.yml.
+- Preflight accepts direct OWNER_USERNAME+OWNER_PASSWORD pair, or BINER_BOOTSTRAP_KEY only while no Owner exists. It reads secret names/types only and validates the Owner singleton with SELECT rows_written=0. Current production has none of the three bindings and all Owner/guard counts are zero; expected preflight failure is OWNER_AUTH_MODE_NOT_CONFIGURED.
+- Bootstrap requires a 256-bit/64-hex key, rate limits IP+user, and atomically inserts singleton guard, promotes first Member, creates Owner session, writes audit and revokes Member session. Existing Owner recovery requires direct credentials.
+- deploy.yml is manual and requires release/migration/deploy YES inputs, exact audit HEAD, Gate 0 GO, backup/restore PASS, rollback PASS, then Owner preflight before migration/deploy. No production operation was run.
+- Evidence: docs/gate0/evidence/run300-owner-bootstrap-production-readiness-20261218.md.
+- docs/gate0/evidence/run300-owner-bootstrap-production-readiness-20261218.md — commit 5ada7f40a3ccb8a6b19e615ef929b3ccbb8733a5
+- docs/gate0/AUTH_ISOLATION_AUDIT.md — commit 60be8fc26f84102b6b7855c1e3e881eb95564240
+- docs/gate0/QA_RELEASE_BASELINE.md — commit 5ae82227f6a9d8a03a4f488b34086eec0f5bd102
+- docs/gate0/GATE0_DECISION.md — commit 4957e0f95241ce80319266bb753f9b2e8a6d9bc1
+- Next exact task: G0-MARKET-REFERENCE-FRESHNESS-064 — audit current provider mapping, symbol/timeframe mapping, timestamp/freshness/stale thresholds, refresh, disconnect/rate-limit/error/fallback handling and route response shape against active ZIP. No code or production changes until Gate 0 GO.
+- Gate 0 remains NO-GO; no secret/user/Owner/session/D1/Worker/public/auth change.
