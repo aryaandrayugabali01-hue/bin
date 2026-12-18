@@ -2181,3 +2181,12 @@ A local in-memory SQLite fixture using the migration 0028 settlement trigger rej
 - Aggregate counts: koin_accounts=0, koin_ledger=0, koin_rounds=0, koin_policy_versions=0, koin_policy_audit=0, koin_policy_batches=0, owner_guard=0, legacy wallets=18. User role counts only: admin=1, user=3. No PII selected.
 - Production triggers koin_policy_config_only_winrate and koin_round_probability_only are present. The latter rejects BATCH_QUOTA/batch IDs and enforces total multiplier snapshot 18500–19500. Settlement trigger enforces 85–95% win profit. Koin operational reconciliation remains unexercised because all Koin rows are zero.
 - All statements were SELECT-only; rows_written=0 and changed_db=false for each query. No migration, DDL, DML, provisioning or restore ran. Evidence: evidence/run300-live-d1-worker-source-recheck-20261218-1758wib.md.
+
+
+## Run 300 — round lifecycle, reservation and settlement triggers (2026-12-18T17:58:31+07:00)
+
+- Production koin_rounds status CHECK permits only RUNNING and SETTLED; planned_outcome/outcome permit MENANG/KALAH only. No PENDING/PROCESSING/ERROR/TIMEOUT/RECONCILIATION columns/status values exist.
+- koin_round_validate_reservation validates RUNNING/outcome-null/settled_at-null and available balance. koin_round_reserve_stake atomically moves available to reserved and writes one ROUND_RESERVED event.
+- koin_round_validate_settlement enforces RUNNING→SETTLED, immutable policy snapshot, outcome=planned_outcome, settled_at>=ends_at and sufficient reserved balance. koin_round_apply_settlement updates the account and writes one settlement ledger event; KALAH consumes reserved stake, MENANG credits total payout once. Ledger update/delete triggers enforce immutability.
+- Engine settleDueRounds is called by the minute cron and by Member account/round/detail/ledger GET endpoints. The transition is guarded by status='RUNNING' and ends_at<=now. Production operational Koin rows remain zero, so these are schema/source/test findings, not live transaction observations.
+- Technical-state recovery remains BELUM TERBUKTI because no separate technical status is modeled and due RUNNING rounds settle automatically from planned_outcome. Evidence: evidence/run300-round-recovery-settlement-audit-20261218.md.
