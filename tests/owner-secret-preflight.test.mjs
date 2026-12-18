@@ -19,37 +19,38 @@ const initialized = {
 };
 const secret = name => ({ name, type: 'secret_text' });
 
-test('Owner direct-login mode is valid before first claim and after initialization', () => {
+test('Direct Owner credentials are required before and after singleton initialization', () => {
   assert.deepEqual(OWNER_AUTH_SECRET_NAMES, [
     'OWNER_USERNAME', 'OWNER_PASSWORD', 'BINER_BOOTSTRAP_KEY'
   ]);
   const pair = [secret('OWNER_USERNAME'), secret('OWNER_PASSWORD')];
-  assert.deepEqual(resolveOwnerAuthMode(pair, uninitialized), {
-    ok: true, mode: 'DIRECT_CREDENTIALS', missing: [], reason: null
-  });
   assert.deepEqual(resolveOwnerAuthMode(pair, initialized), {
     ok: true, mode: 'DIRECT_CREDENTIALS', missing: [], reason: null
   });
+  assert.deepEqual(resolveOwnerAuthMode(pair, uninitialized), {
+    ok: false, mode: null, missing: ['BINER_BOOTSTRAP_KEY'], reason: 'OWNER_BOOTSTRAP_KEY_REQUIRED'
+  });
 });
 
-test('Bootstrap-only mode is valid only while the Owner singleton is uninitialized', () => {
+test('Bootstrap key is accepted only together with direct credentials and only before first claim', () => {
+  const all = OWNER_AUTH_SECRET_NAMES.map(secret);
+  assert.deepEqual(resolveOwnerAuthMode(all, uninitialized), {
+    ok: true, mode: 'BOOTSTRAP_AND_DIRECT_CREDENTIALS', missing: [], reason: null
+  });
+  assert.deepEqual(resolveOwnerAuthMode(all, initialized), {
+    ok: true, mode: 'DIRECT_CREDENTIALS', missing: [], reason: null
+  });
   assert.deepEqual(resolveOwnerAuthMode([secret('BINER_BOOTSTRAP_KEY')], uninitialized), {
-    ok: true, mode: 'BOOTSTRAP_KEY', missing: [], reason: null
-  });
-  assert.deepEqual(resolveOwnerAuthMode([secret('BINER_BOOTSTRAP_KEY')], initialized), {
-    ok: false,
-    mode: null,
-    missing: ['OWNER_USERNAME', 'OWNER_PASSWORD'],
-    reason: 'OWNER_REAUTH_CREDENTIALS_REQUIRED'
+    ok: false, mode: null, missing: ['OWNER_USERNAME', 'OWNER_PASSWORD'], reason: 'OWNER_CREDENTIALS_REQUIRED'
   });
 });
 
-test('Existing Owner without direct credentials cannot pass release preflight', () => {
+test('Existing or orphaned Owner state without a matching singleton guard fails closed', () => {
   assert.equal(
-    resolveOwnerAuthMode([secret('BINER_BOOTSTRAP_KEY')], {
+    resolveOwnerAuthMode([secret('OWNER_USERNAME'),secret('OWNER_PASSWORD')], {
       ownerCount: 1, ownerGuardCount: 0, activeOwnerCount: 1, guardMatchCount: 0
     }).reason,
-    'OWNER_REAUTH_CREDENTIALS_REQUIRED'
+    'OWNER_SINGLETON_STATE_INVALID'
   );
 });
 
@@ -62,8 +63,8 @@ test('Partial direct credentials are rejected even when bootstrap key exists', (
   });
 });
 
-test('Both authentication modes prefer direct credentials', () => {
-  assert.equal(resolveOwnerAuthMode(OWNER_AUTH_SECRET_NAMES.map(secret), uninitialized).mode, 'DIRECT_CREDENTIALS');
+test('An initialized singleton requires direct credentials but not the bootstrap key', () => {
+  assert.equal(resolveOwnerAuthMode([secret('OWNER_USERNAME'),secret('OWNER_PASSWORD')], initialized).mode, 'DIRECT_CREDENTIALS');
 });
 
 test('Owner preflight rejects invalid secret binding types', () => {
@@ -76,7 +77,7 @@ test('Owner preflight rejects invalid secret binding types', () => {
 });
 
 test('Owner preflight fails closed on missing or inconsistent singleton state', () => {
-  assert.equal(resolveOwnerAuthMode([secret('BINER_BOOTSTRAP_KEY')], null).reason, 'OWNER_SINGLETON_STATE_INVALID');
+  assert.equal(resolveOwnerAuthMode(OWNER_AUTH_SECRET_NAMES.map(secret), null).reason, 'OWNER_SINGLETON_STATE_INVALID');
   assert.equal(resolveOwnerAuthMode([secret('BINER_BOOTSTRAP_KEY')], {
     ownerCount: 1, ownerGuardCount: 1, activeOwnerCount: 1, guardMatchCount: 0
   }).reason, 'OWNER_SINGLETON_STATE_INVALID');
@@ -85,19 +86,19 @@ test('Owner preflight fails closed on missing or inconsistent singleton state', 
   }).reason, 'OWNER_ACCOUNT_DISABLED');
 });
 
-test('No configured Owner authentication mode fails closed', () => {
+test('No configured Owner authentication mode fails closed with required names', () => {
   assert.deepEqual(resolveOwnerAuthMode([secret('ADMIN_USERNAME')], uninitialized), {
     ok: false,
     mode: null,
-    missing: [...OWNER_AUTH_SECRET_NAMES],
-    reason: 'OWNER_AUTH_MODE_NOT_CONFIGURED'
+    missing: ['OWNER_USERNAME','OWNER_PASSWORD'],
+    reason: 'OWNER_CREDENTIALS_REQUIRED'
   });
 });
 
 test('Secret values are never accessed, copied, or logged', () => {
   const row = { name: 'OWNER_USERNAME', type: 'secret_text' };
   Object.defineProperty(row, 'value', { get() { throw new Error('secret value must not be read'); } });
-  assert.equal(resolveOwnerAuthMode([row, secret('OWNER_PASSWORD')], uninitialized).ok, true);
+  assert.equal(resolveOwnerAuthMode([row, secret('OWNER_PASSWORD'), secret('BINER_BOOTSTRAP_KEY')], uninitialized).ok, true);
   assert.doesNotMatch(script, /row\.value|secret\.value|\.value\b/);
 });
 
@@ -116,7 +117,8 @@ test('Cloudflare secret lookup returns only name and type metadata', async () =>
           success: true,
           result: [
             { name: 'OWNER_USERNAME', type: 'secret_text', value: 'must-not-escape' },
-            { name: 'OWNER_PASSWORD', type: 'secret_text', value: 'must-not-escape' }
+            { name: 'OWNER_PASSWORD', type: 'secret_text', value: 'must-not-escape' },
+            { name: 'BINER_BOOTSTRAP_KEY', type: 'secret_text', value: 'must-not-escape' }
           ]
         })
       };
@@ -124,7 +126,7 @@ test('Cloudflare secret lookup returns only name and type metadata', async () =>
   });
   assert.match(requestUrl, /accounts\/account-qa\/workers\/scripts\/biner\/secrets$/);
   assert.equal(requestHeaders.Authorization, 'Bearer synthetic-token');
-  assert.deepEqual(bindings, [secret('OWNER_USERNAME'), secret('OWNER_PASSWORD')]);
+  assert.deepEqual(bindings, [secret('OWNER_USERNAME'), secret('OWNER_PASSWORD'), secret('BINER_BOOTSTRAP_KEY')]);
   assert.equal(JSON.stringify(bindings).includes('must-not-escape'), false);
 });
 

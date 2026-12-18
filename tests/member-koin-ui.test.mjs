@@ -74,6 +74,9 @@ test('Arena trading layout follows the v1.1 25:75 balance and wager arrangement'
   assert.match(arena,/data-koin-direction="up"/);
   assert.match(arena,/data-koin-direction="down"/);
   assert.match(arena,/Pengali total otomatis 1,85x–1,95x saat MENANG/);
+  assert.match(arena,/SIMULASI KOIN NON-TUNAI\. Hasil ronde mengikuti winrate simulasi yang dikonfigurasi Admin/);
+  assert.match(arena,/Winrate efektif akun ini:/);
+  assert.match(arena,/Market Reference hanya referensi visual dan bukan penentu hasil/);
   assert.match(arena,/Grafik referensi belum tersedia/);
 });
 
@@ -86,6 +89,9 @@ test('UP and DOWN open an accessible server-backed confirmation sheet', () => {
   assert.match(confirm,/1,85x–1,95x termasuk modal/);
   assert.match(confirm,/data-koin-round-confirm/);
   assert.match(confirm,/snapshot policy server/);
+  assert.match(confirm,/Hasil ronde mengikuti winrate simulasi yang dikonfigurasi Admin/);
+  assert.match(confirm,/Winrate efektif akun ini:/);
+  assert.match(confirm,/Market Reference hanya referensi visual dan bukan penentu hasil/);
   assert.match(ui,/submitMemberKoinRound\(\)/);
 });
 

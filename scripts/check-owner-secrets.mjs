@@ -32,9 +32,8 @@ function normalizeOwnerState(ownerState) {
   if (ownerCount > 1 || ownerGuardCount > 1 || guardMatchCount > 1) return null;
   if (guardMatchCount > ownerCount || guardMatchCount > ownerGuardCount) return null;
   if (ownerCount === 0 && (ownerGuardCount !== 0 || activeOwnerCount !== 0 || guardMatchCount !== 0)) return null;
+  if (ownerCount === 1 && (ownerGuardCount !== 1 || guardMatchCount !== 1)) return null;
   if (ownerCount === 1 && activeOwnerCount !== 1 && activeOwnerCount !== 0) return null;
-  if (ownerCount === 1 && ownerGuardCount === 1 && guardMatchCount !== 1) return null;
-  if (ownerGuardCount === 0 && guardMatchCount !== 0) return null;
   return { ownerCount, ownerGuardCount, activeOwnerCount, guardMatchCount };
 }
 
@@ -69,20 +68,20 @@ export function resolveOwnerAuthMode(secretRows, ownerState) {
       missing: [hasUsername ? 'OWNER_PASSWORD' : 'OWNER_USERNAME']
     });
   }
-  if (hasUsername && hasPassword) {
-    return result(true, 'DIRECT_CREDENTIALS', null);
-  }
-  if (state.ownerCount > 0) {
-    return result(false, null, 'OWNER_REAUTH_CREDENTIALS_REQUIRED', {
+  if (!hasUsername || !hasPassword) {
+    return result(false, null, 'OWNER_CREDENTIALS_REQUIRED', {
       missing: ['OWNER_USERNAME', 'OWNER_PASSWORD']
     });
   }
-  if (hasBootstrapKey) {
-    return result(true, 'BOOTSTRAP_KEY', null);
+  if (state.ownerCount === 0) {
+    if (!hasBootstrapKey) {
+      return result(false, null, 'OWNER_BOOTSTRAP_KEY_REQUIRED', {
+        missing: ['BINER_BOOTSTRAP_KEY']
+      });
+    }
+    return result(true, 'BOOTSTRAP_AND_DIRECT_CREDENTIALS', null);
   }
-  return result(false, null, 'OWNER_AUTH_MODE_NOT_CONFIGURED', {
-    missing: [...OWNER_AUTH_SECRET_NAMES]
-  });
+  return result(true, 'DIRECT_CREDENTIALS', null);
 }
 
 function requireTokenAndIdentity({ accountId, scriptName, token, fetchImpl }) {
@@ -194,9 +193,11 @@ async function main() {
   const mode = resolveOwnerAuthMode(secretBindings, ownerState);
 
   if (!mode.ok) {
-    const detail = mode.reason === 'OWNER_REAUTH_CREDENTIALS_REQUIRED'
-      ? 'An Owner already exists; direct OWNER_USERNAME + OWNER_PASSWORD are required for future login and recovery.'
-      : mode.reason === 'OWNER_SINGLETON_STATE_INVALID'
+    const detail = mode.reason === 'OWNER_CREDENTIALS_REQUIRED'
+      ? 'OWNER_USERNAME and OWNER_PASSWORD must be configured for the initial claim and future recovery.'
+      : mode.reason === 'OWNER_BOOTSTRAP_KEY_REQUIRED'
+        ? 'BINER_BOOTSTRAP_KEY must be configured before the first Owner claim.'
+        : mode.reason === 'OWNER_SINGLETON_STATE_INVALID'
         ? 'The production Owner/owner_guard singleton state is inconsistent; investigate before release.'
         : mode.reason === 'OWNER_ACCOUNT_DISABLED'
           ? 'The existing Owner account is not ACTIVE; restore its approved custody before release.'
@@ -204,7 +205,7 @@ async function main() {
             ? 'Owner credentials and bootstrap key must be secret_text bindings.'
             : mode.reason === 'OWNER_CREDENTIAL_PAIR_INCOMPLETE'
               ? 'OWNER_USERNAME and OWNER_PASSWORD must be configured together.'
-              : 'Configure direct Owner credentials, or a bootstrap key while no Owner exists.';
+              : 'Configure OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY before the first Owner claim.';
     console.error('Owner authentication preflight failed (' + mode.reason + '): ' + detail +
       (mode.missing?.length ? ' Missing names: ' + mode.missing.join(', ') : '') +
       (mode.invalid?.length ? ' Invalid binding types: ' + mode.invalid.join(', ') : ''));
