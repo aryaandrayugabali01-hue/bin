@@ -2976,3 +2976,11 @@ Live GET /api/health returned HTTP 200 and reports mode KOIN_PREVIEW, koinEngine
 - Owner scoping: create round uses server session `user.id` (260–281); round detail query uses `id=? AND user_id=?`; account, round list and ledger use `user.id` in SQL. A/B synthetic tests cover account/statistics, round list and ledger query tampering. Profile/notification isolation remains covered only by broader auth tests, not this Koin A/B test.
 - Profile APIs are existing `/api/profile` PATCH and `/api/profile/password` POST; notification inbox uses `/api/notifications` GET/POST. Help and stats are client-rendered from static FAQ and loaded rounds respectively.
 - Evidence: `evidence/run299-member-ui-api-route-map-20261218.md`.
+
+
+## Run 300 — idempotency and settlement side effects (2026-12-18T17:58:31+07:00)
+
+- POST /api/koin/rounds requires Idempotency-Key (16–128 chars); same user/key/payload returns the existing round, changed payload returns 409 IDEMPOTENCY_KEY_REUSED. User ownership is session-derived; lookups include user.id.
+- GET /api/koin/account, /api/koin/rounds, /api/koin/rounds/:id and /api/koin/ledger call settleDueRounds before returning data. The Worker scheduled handler also calls settleDueRounds every minute. This is a server-side due-round settlement side effect on GET/cron and must be reconciled with the active ZIP's technical pending/reconciliation rule.
+- Settlement is conditional on RUNNING and ends_at<=now; D1 triggers apply reserve/settlement and immutable ledger entries. There is no persisted technical-state endpoint/status for PENDING/PROCESSING/ERROR/TIMEOUT/RECONCILIATION.
+- Evidence: evidence/run300-round-recovery-settlement-audit-20261218.md.
