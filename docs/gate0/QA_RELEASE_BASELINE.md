@@ -4331,3 +4331,10 @@ The candidate branch retains the five allowed intervals exactly, restores `koinL
 - Official Cloudflare D1 docs state `env.DB.batch()` runs ordered statements in one SQLite transaction: https://developers.cloudflare.com/d1/sql-api/sql-statements/. D1 Time Travel restore is destructive and overwrites the database in place: https://developers.cloudflare.com/d1/reference/time-travel/. Worker rollback does not roll back D1: https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/.
 - No production deployment, D1 migration, restore, rollback, or data mutation was performed.
 - Evidence: `evidence/run314-owner-bootstrap-koin-write-gate-20261219-0327wib.md`.
+
+
+## Run 314 follow-up — candidate checkout evidence link fix
+
+- Updated `AGENTS.md` on candidate branch `candidate/gate0-zip-contract-owner-20261219`, commit `6babdd4e45aa2958535168232a1a590c2060f581`, to link the tracked Gate 0 ledger, decision matrix, and evidence folder on `audit/gate0-v11`. This addresses the automated P1 review's missing local evidence path without copying or duplicating audit files into the candidate.
+- Added PR #126 comment ID `7852621681` requesting a fresh Codex review of the new candidate head. Review and exact-head CI for `6babdd4e45aa2958535168232a1a590c2060f581` are pending; the Contents API commit did not produce a new Actions run at the time of this check.
+- P2 payout/config mismatch remains unresolved and is intentionally not changed before Gate 0 GO.
