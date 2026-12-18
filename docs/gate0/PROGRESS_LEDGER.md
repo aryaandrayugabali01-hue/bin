@@ -6130,3 +6130,18 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Evidence commit: `f89a8e6d64b3d7b12bb89bed9fa22322f72d47fa`; evidence file: `docs/gate0/evidence/run310-live-d1-public-provider-branch-recheck-20261219-0023wib.md`.
 - No runtime source, migration, public/auth page, production Worker, D1 schema/data, balance, ledger, round, settlement, user, session or secret changed.
 - Gate 0 remains NO-GO. Next exact task: `G0-RUN311-OWNER-PR-RECONCILIATION-AND-EXACT-HEAD-VALIDATION`.
+
+
+### Run 310 commit chain and final exact-head checkpoint
+
+- Evidence file commit: `f89a8e6d64b3d7b12bb89bed9fa22322f72d47fa`.
+- Baseline report commit: `b3a1fe3e355241878e4e8b02c4c0a908510864ab`.
+- Database map commit: `c8d36f11c29437c8540893f0fea27590cadc7b69`.
+- Public baseline commit: `55e80f93bcccf0d05ba38082deaee78b59684e3f`.
+- Market audit commit: `e3b73212565685b58d4dff92df45c942f7a7c755`.
+- Progress ledger first Run 310 append: `f115816c450a6d555a89ad8ae1d858f42ffe9d67`.
+- Execution progress commit: `b7db2dfc04530b71ebf5207a7b9cde8c04724a72`.
+- Gate 0 decision refresh commit: `160fa6b95958c407332f9166344ce8f2540cf8f2`.
+- Final progress-ledger commit containing this commit chain: pending GitHub response for this write; final branch HEAD will be verified separately.
+- Documentation-only changes on `audit/gate0-v11`; no production runtime or data changes.
+- Exact-head CI for the final Run 310 branch HEAD must be checked after the final documentation commit; deploy must remain skipped.
