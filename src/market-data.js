@@ -367,7 +367,7 @@ export async function getLiveTradeMarketData(symbol, intervalKey = '1m') {
 
 
 const KOIN_MARKET_SYMBOLS = new Set(['BTC/USDT', 'ETH/USDT', 'XAU/USD', 'EUR/USD']);
-const KOIN_MARKET_INTERVALS = new Set(['1min', '5min', '15min', '30min', '1h', '4h', '1day']);
+const KOIN_MARKET_INTERVALS = new Set(['1min', '5min', '15min', '30min', '1h']);
 const koinMarketCache = new Map();
 const KOIN_MARKET_CACHE_TTL_MS = 15000;
 const KOIN_MARKET_MAX_STALE_MS = 60000;
