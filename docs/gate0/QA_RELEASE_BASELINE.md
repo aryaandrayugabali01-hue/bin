@@ -4182,3 +4182,11 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - deploy.yml is workflow_dispatch-only and requires explicit YES for release authorization, D1 migration and Worker deployment. It verifies the audit branch HEAD, Gate 0 GO, backup/restore evidence and rollback evidence before running Owner preflight. Owner preflight precedes production migration/deploy; missing Cloudflare token skips both operations.
 - Current production Owner secrets and singleton are absent, so the preflight would fail closed with OWNER_AUTH_MODE_NOT_CONFIGURED. No production migration/deploy was attempted.
 - Evidence: evidence/run300-owner-bootstrap-production-readiness-20261218.md.
+
+
+## Run 301 — current-main CI versus deployed Worker release state (2026-12-18T18:42:47.187+07:00)
+
+- Current main `3999a6df6d46c9ea416d26fcd1eb48c75354ba73` has GitHub Actions Biner CI run `50277591559` / run 1779: `validate` **SUCCESS**; `Deploy existing BINER Worker` **SKIPPED**.
+- Production remains Worker v89 / 100% traffic at deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; deployed source modules 9/9 match commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`. Main is 30 commits ahead of the deployed source.
+- The v89/current-main route and Member UI deltas are recorded in `docs/gate0/evidence/run301-api-external-consumer-compatibility-20261218.md`. CI success validates current main, not production deployment or full active-ZIP acceptance.
+- No deployment, D1 migration, backup/restore, rollback, Owner provisioning, secret mutation, or public/auth change occurred in this run.
