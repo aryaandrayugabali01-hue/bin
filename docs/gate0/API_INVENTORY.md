@@ -1,3 +1,34 @@
+## Run 304 — current main Koin API revalidation (2026-12-18)
+
+Verified source handlers in `src/koin-engine.js`:
+
+**Member**
+- `GET /api/koin/policy`
+- `GET /api/koin/account`
+- `GET|POST /api/koin/rounds`
+- `GET /api/koin/rounds/:id`
+- `GET /api/koin/ledger`
+
+**Admin**
+- `GET /api/admin/koin/overview`
+- `GET /api/admin/koin/policies`
+- `GET /api/admin/koin/audit`
+- `GET /api/admin/koin/batches` (legacy batch route is retired by current main)
+- `POST /api/admin/koin/policies/global`
+- `POST /api/admin/koin/policies/per-user`
+- `POST /api/admin/koin/pause`
+- `POST /api/admin/koin/accounts/:id/provision`
+
+Member account, round, and ledger queries bind the authenticated session's `user.id`; round creation receives the session-resolved user object and does not trust a client-supplied owner ID. Per User target IDs in Admin policy requests are validated against an active, verified Member. Policy writes reject client `distributionMode`/`batchSize`, force `batchSize=null`, and therefore cannot satisfy the ZIP's `BATCH_QUOTA`.
+
+Legacy wallet/deposit/withdrawal/exchange/Dipay/trading mutation paths return `410 LEGACY_FEATURE_DISABLED`; legacy tables remain in D1.
+
+Owner bootstrap remains blocked: production Worker v89 lacks `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` binding names; production Owner and owner_guard counts are both zero. PR #102 remains open/unmerged and is based on an older main SHA.
+
+Full evidence: [Run 304 reconciliation](evidence/run304-current-main-production-reconciliation-20261218.md).
+
+---
+
 ## Run 282 — active Worker v89 Koin API route inventory
 
 **Member routes** (session-resolved Member):
