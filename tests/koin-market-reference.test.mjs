@@ -164,7 +164,7 @@ test('Market Reference flags source candles older than the interval freshness wi
     dateTime(now-6*60*60*1000-30*60*1000)
   ));
   try {
-    const data=await getLiveKoinMarketData({TWELVE_DATA_API_KEY:'test-only-key'},'XAU/USD','30min');
+    const data=await getLiveKoinMarketData({TWELVE_DATA_API_KEY:'test-only-key'},'XAU/USD','1h');
     assert.equal(data.stale,true);
   } finally {
     globalThis.fetch=originalFetch;
