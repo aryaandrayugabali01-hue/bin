@@ -5833,3 +5833,12 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Historical Terms screenshot is viewport-only 1440×1000; historical Privacy is full-page 1440px. Current Run289 screenshots are truncated (17,905 bytes vs manifest 415,135/450,841 bytes). Capture modes cannot be treated as matched.
 - New Browser Rendering capture returned HTTP 429 / Ray ID `a6bd8b493c18cef1-SJC`, requesting 48,029 seconds before retry. No retry performed.
 - Legal visual comparison remains PARTIAL/BLOCKED; no public source changed. Evidence: `evidence/run299-public-legal-screenshot-rate-limit-20261218.md`.
+
+
+## Run 299 final verification — main push CI passed (2026-12-18T17:30:25+07:00)
+
+- Main HEAD `3999a6df6d46c9ea416d26fcd1eb48c75354ba73`; Actions run `50277591559` SUCCESS. `validate` passed source packing, dependency install, isolated local D1 migrations through 0030, `npm run check`, and `npm test`; Worker deploy job SKIPPED.
+- PR #117 exact-head run `50276955947` SUCCESS; Codex review no findings; merged. PR #116 P1 review thread confirmed RESOLVED.
+- Production Worker remains v89 at 100%; D1 remains production UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, 24 tables. No production deployment or migration.
+- Next: `G0-PUBLIC-LEGAL-VISUAL-COMPARE-050` is blocked by invalid/truncated screenshot pair and Cloudflare Browser Rendering HTTP 429 (48,029-second wait); proceed with independent Owner custody and remaining API/auth/restore evidence while capture window cools down.
+- Evidence: `evidence/run299-main-push-ci-success-20261218.md`.
