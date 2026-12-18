@@ -4175,3 +4175,10 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - koin-engine-d1.integration.test.mjs covers idempotency replay, changed-payload rejection, cross-account ownership, reserve, transient settlement write failure, concurrent single settlement, repeat-settle no-op, ledger reconciliation and immutability using isolated SQLite/D1 fixtures.
 - koin-scheduled-recovery.test.mjs is a static assertion that the minute cron calls settleDueRounds; it does not simulate restart/disconnect/timeout or persisted technical reconciliation states. member-koin-ui.test.mjs checks same-session idempotency-key reuse but not sessionStorage loss/new device.
 - Round recovery acceptance remains PARTIAL. Evidence: evidence/run300-round-recovery-settlement-audit-20261218.md.
+
+
+## Run 300 — Owner preflight and production release gate revalidation (2026-12-18T17:58:31+07:00)
+
+- deploy.yml is workflow_dispatch-only and requires explicit YES for release authorization, D1 migration and Worker deployment. It verifies the audit branch HEAD, Gate 0 GO, backup/restore evidence and rollback evidence before running Owner preflight. Owner preflight precedes production migration/deploy; missing Cloudflare token skips both operations.
+- Current production Owner secrets and singleton are absent, so the preflight would fail closed with OWNER_AUTH_MODE_NOT_CONFIGURED. No production migration/deploy was attempted.
+- Evidence: evidence/run300-owner-bootstrap-production-readiness-20261218.md.
