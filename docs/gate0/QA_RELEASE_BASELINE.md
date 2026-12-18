@@ -4168,3 +4168,10 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - Existing member-koin-ui.test.mjs has tests for drawer, symbol selection, preview/confirmation, profile, log, Top Up, notifications inbox, logout and result gating. It does not cover a dedicated processing screen, active-round countdown/reconnect state, Koin ledger detail, notification detail, or each of the four empty-state variants.
 - Current source-level acceptance matrix: 6 PASS, 6 PARTIAL, 2 MISSING. Missing state18 ledger detail and state19 notification detail; partial states13/14/15/16/17/22. Existing green CI does not close these mockup acceptance gaps.
 - Evidence: evidence/run300-member-14-state-acceptance-20261218.md.
+
+
+## Run 300 — round recovery and settlement test coverage (2026-12-18T17:58:31+07:00)
+
+- koin-engine-d1.integration.test.mjs covers idempotency replay, changed-payload rejection, cross-account ownership, reserve, transient settlement write failure, concurrent single settlement, repeat-settle no-op, ledger reconciliation and immutability using isolated SQLite/D1 fixtures.
+- koin-scheduled-recovery.test.mjs is a static assertion that the minute cron calls settleDueRounds; it does not simulate restart/disconnect/timeout or persisted technical reconciliation states. member-koin-ui.test.mjs checks same-session idempotency-key reuse but not sessionStorage loss/new device.
+- Round recovery acceptance remains PARTIAL. Evidence: evidence/run300-round-recovery-settlement-audit-20261218.md.
