@@ -1,27 +1,34 @@
 # BINER Agent and Contributor Rules
 
-This repository uses a persistent, evidence-based execution workflow. These instructions apply to every AI-assisted or human development session.
+These rules apply to every BINER execution.
 
 ## Mandatory reading order
 
-1. Read this file.
-2. Read [docs/EXECUTION_WORKFLOW.md](docs/EXECUTION_WORKFLOW.md).
-3. Read [docs/BINER_EXECUTION_STATE.md](docs/BINER_EXECUTION_STATE.md).
-4. Read [docs/BASELINE_MANIFEST.md](docs/BASELINE_MANIFEST.md).
-5. Inspect only the source files, migrations, tests, or configuration relevant to the current task.
+1. Reopen `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` on every execution.
+2. Verify the archive SHA-256 is exactly `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; verify ZIP integrity and the 64-file manifest.
+3. Read the package-root `README.md`. It is the highest product authority. Then read the Master Plan, Keputusan Produk Final, Catatan Revisi 11 Desember, and Spesifikasi Admin Winrate Final.
+4. Read the current Gate 0 progress ledger and decision matrix.
+5. Inspect the relevant repository source, tests, migrations, Worker deployment, and D1 state.
 
 ## Non-negotiable rules
 
-- Resume from the latest execution checkpoint; do not restart completed audits.
-- Do not re-extract or re-audit an unchanged reference ZIP. Use its pinned SHA-256 and baseline manifest.
-- Verify the current Git branch, HEAD, and working-tree changes before editing. Preserve uncommitted user work.
-- Treat the active BINER v1.1 package README and later explicit, dated BOS decisions as product authority. A later decision supersedes an earlier rule only within the specific scope it explicitly changes.
-- Treat code, database, deployed Worker, and test outputs as separate evidence sources. A document or UI preview is not proof of backend implementation.
-- Record unknown facts as **belum diketahui**. Never fill gaps with guesses.
-- Make the smallest coherent patch. Reuse the existing repository, Worker, D1 database, domain, identity, and architecture.
-- Do not create a replacement repository, Worker, database, domain, or duplicate source of truth.
-- Do not perform destructive production data or infrastructure changes without explicit authorization and a verified recovery plan.
-- Do not report GO, complete, deployed, or passing unless the relevant evidence was actually checked.
-- After each meaningful work unit, update the execution checkpoint with changed paths, test commands, outcomes, commit, blockers, and the next exact action.
+- The exact final ZIP and the current explicit execution prompt are the active project authority. Older prompts, repository amendments, mockups, fixtures, and inferred assumptions do not override it.
+- Do not infer product rules from source code, migration defaults, UI fixtures, comments, PR descriptions, or old documents. Record conflicts as implementation mismatches.
+- Mark facts that are not proven as **BELUM DIKETAHUI**. Never fill gaps with guesses.
+- Start from Gate 0. Do not begin functional round, outcome, balance, ledger, provisioning, or schema work until the Gate 0 decision matrix is fully GO.
+- During Gate 0, use read-only production queries. No production DDL/DML, migrations, user/Owner provisioning, balance/ledger/round/settlement mutations, secret changes, or Worker deployment.
+- Preserve approved public and auth pages. Any shared/public/auth change requires a proven regression and focused tests.
+- Reuse the existing repository, Worker, D1 database, domain, bindings, and identity model. Do not create parallel infrastructure.
+- Do not expose secret values or personal records. Secret metadata may be checked by name/type only.
+- CI success is not Gate 0 GO. Do not report GO, complete, deployed, or passing without exact evidence.
+- Each execution must make measurable progress and update the progress ledger with task ID, files, commit SHA, commands/tests, result, blockers, and the next exact task.
 
-The workflow documents describe how work is performed. They do not silently alter product rules; product changes must be captured as dated decisions and reconciled with the active specification.
+## Product invariants
+
+- Koin is closed-loop and non-cash. No buying, selling, transfer, withdrawal, cash-out, payment, QRIS, invoice, checkout, or active Top Up.
+- Winrate Admin controls MENANG/KALAH distribution. Payout factor is separate and applies only after MENANG.
+- Both PROBABILITY and BATCH_QUOTA are in the final ZIP. Batch scopes are isolated.
+- The final ZIP's payout formula is `N=M×r`, `H=M+N`, with `r=0.89–0.95` in 0.01 steps. This is profit factor, not Winrate.
+- Unknown numeric defaults and limits remain unknown until an explicit product decision exists.
+- Top Up remains disabled placeholder `Segera Hadir`.
+
