@@ -4154,3 +4154,10 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - Worker v89 provenance is established by existing deployed source-map evidence: 9/9 embedded source modules match commit 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f. GitHub compare shows current main is 30 commits ahead and 0 behind. The v89 source commit is known; current-main/production parity remains incomplete.
 - A read-only D1 schema-only export (compatibility=d1, no_data=true) completed successfully at the existing Time Travel bookmark. Its signed R2 URL could not be opened by web or downloaded by the container, so no local SQL restore/integrity/FK verification is claimed. No D1 import/restore was called.
 - Restore workflow remains PARTIAL; workflow_dispatch cannot be initiated with the connected GitHub tool surface. Evidence: evidence/run300-worker-provenance-and-schema-export-followup-20261218.md.
+
+
+## Run 300 — Admin Winrate acceptance versus green test suite (2026-12-18T17:58:31+07:00)
+
+- Current CI's 389/389 pass includes tests/admin-winrate-slider.test.mjs (six slider tests), tests/koin-admin-ui.test.mjs (three UI tests) and tests/koin-engine.test.mjs. The engine test explicitly asserts at line 275 that BATCH_QUOTA is retired; the UI test asserts 1.85x–1.95x total payout.
+- Therefore CI is green against a stale/contradictory product contract, not the active ZIP's BATCH_QUOTA and 0.89–0.95 profit factor. No three-artboard acceptance suite exists in the inspected tests. Gate 0 remains NO-GO.
+- Evidence: evidence/run300-admin-winrate-3-screen-acceptance-20261218.md.
