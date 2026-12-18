@@ -1609,3 +1609,12 @@ The ZIP also requires both `PROBABILITY` and `BATCH_QUOTA`, with isolated Global
 - Migration 0031 seeds Global 50% and migration 0032 sets a 50,000 Koin maximum, but active ZIP leaves initial Global value and fixed stake minimum/maximum BELUM DIKETAHUI. Neither migration default is an authorized product decision.
 - Production Koin policy control is not paused, but there is no Global policy or Koin account/round/ledger data. No Admin POST or settlement was invoked.
 - Evidence: `evidence/run314-owner-bootstrap-koin-write-gate-20261219-0327wib.md`.
+
+## Run 315 — live outcome/policy trigger reconciliation (2026-12-19T04:30:54+07:00)
+
+- Production D1 has zero policy versions, batches, Admin operations, policy audit rows, Koin accounts, Koin ledger rows, and Koin rounds; Global Koin pause singleton is present with `is_paused=0`.
+- Live D1 triggers still reject BATCH_QUOTA and enforce legacy payout-profit 85–95 / total 1.85x–1.95x. Current main `resolvePolicy` hard-codes PROBABILITY and the Admin policy writer stores PROBABILITY only; the Admin batch endpoint returns 410. The active ZIP requires both PROBABILITY and BATCH_QUOTA.
+- Current main payout fields and live constraints are not Winrate: `effective_winrate_bp` controls MENANG/KALAH; the separate payout factor must be 0.89–0.95 and only applies after MENANG. Existing implementation still uses 85–95 profit-percent and 1.85x–1.95x total. This is a payout-contract mismatch, not a 85–95% Winrate rule.
+- Stake bounds differ between current source (100–50,000 Koin) and production D1 trigger (100–100,000 Koin); the ZIP leaves numeric bounds BELUM DIKETAHUI. Initial Global Winrate is also not specified in the ZIP.
+- No policy or outcome writes were sent. All D1 reads report `rowsWritten=0`.
+
