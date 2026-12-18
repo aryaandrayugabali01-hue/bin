@@ -8088,3 +8088,12 @@ The production Koin Admin policy/provisioning POST routes and enabled Global for
 The active ZIP still requires both PROBABILITY and BATCH_QUOTA and payout factor 0.89–0.95. Production triggers/main source reject batch and use 85–95% profit / 1.85x–1.95x total. Initial Global Winrate and stake bounds remain BELUM DIKETAHUI in the ZIP; migrations 0031/0032 are unsupported defaults.
 
 **GATE0_DECISION: NO-GO.** Critical public HTTP/screenshot evidence, Owner identity/secrets and production session enforcement, full account/resource isolation, payout/batch reconciliation, and restore/rollback rehearsal remain unresolved. No production or public/auth resource changed. See `evidence/run314-owner-bootstrap-koin-write-gate-20261219-0327wib.md`.
+
+## Run 315 — Owner/session and Koin account-isolation decision (2026-12-19T04:30:54+07:00)
+
+**Decision: NO-GO.** Source-level session ownership is present in current main, and a new candidate regression test now checks that Member account/round-list/ledger reads ignore client-supplied `user_id`. However, production has no Owner or `owner_guard` row, no Owner credential/bootstrap-key bindings, and no Koin A/B data for a live ownership test. The deployed v89 bundle was not fully retrievable in this run, so exact deployed route parity remains BELUM DIKETAHUI.
+
+Production D1 remains at 28 migrations through 0028. Its active triggers and current source reject BATCH_QUOTA and retain the old 85–95 payout-profit / 1.85x–1.95x total contract; stake bounds also differ between source and D1 and are not defined by the active ZIP. Public HTTP/screenshot baseline and restore/rollback rehearsal remain incomplete. Candidate PR #126 exact-head CI for commit `57532ec` was still in progress at the snapshot, and its P2 config/backend review finding remains unresolved.
+
+No production Worker, D1, data, session, account, public page, auth page, balance, ledger, round, settlement, or secret was changed. Full evidence: `evidence/run315-owner-session-koin-account-isolation-20261219-0430wib.md`.
+
