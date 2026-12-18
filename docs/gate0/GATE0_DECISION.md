@@ -1,3 +1,32 @@
+# Current superseding Gate 0 decision — Run 309 (2026-12-18T23:28:11+07:00)
+
+**GATE0_DECISION: NO-GO**
+
+Run 309 re-opened and verified the exact active ZIP (SHA-256 match; archive integrity PASS), then retrieved the actual production Worker v89 source and re-ran read-only D1 inventory. The deployed Worker source fingerprint is `81298588db3dbcf7aa513d03bd7935de41936e4cf9c27f8920866b2894a7f75d` (response-content hash; not a Git commit). Production v89 still lacks Owner singleton guard enforcement, atomic Owner bootstrap, BATCH_QUOTA, canonical symbols and the Twelve Data Market Reference route. Production D1 remains at migration 0028 and rejects BATCH_QUOTA; Koin accounts/ledger/rounds/policies are all empty, Owner and owner_guard are both zero.
+
+Current main also conflicts with the active ZIP: it hardcodes PROBABILITY, 85–95% win-profit, a 50,000 Koin cap, and migration 0033 retires batch. The Member Log still exposes an enabled Top Up tab/detail route, and Arena/confirm text uses unsupported stake bounds and 1.85x–1.95x payout text. The exact required disclosure is not yet rendered. Main CI passed, but CI does not override product-contract mismatch.
+
+Public HTTP/screenshot baseline remains incomplete due DNS resolution failure and the outstanding Browser Rendering 429 cooldown. Owner bootstrap, market-data licensing, Worker rollback and production source provenance remain unresolved.
+
+Detailed evidence: [Run 309 live Worker and Member contract evidence](evidence/run309-live-worker-source-and-member-contract-20261218.md).
+
+| Gate area | Run 309 status | Decision |
+|---|---|---|
+| Baseline identity | Worker v89, D1 binding/UUID and main/audit refs verified; deployed source-to-commit provenance unknown | PARTIAL |
+| Public baseline | Source routes known; HTTP/DNS and same-version screenshots unavailable | NO-GO |
+| Frontend | Member screens mapped; Top Up detail route, unsupported stake bounds and disclosure/payout mismatch remain | NO-GO |
+| API | Koin API inventory present; live market endpoint absent; legacy financial APIs return 410 | PARTIAL |
+| Database/ledger | 28 production migrations; Koin rows 0; triggers reject batch and enforce old payout/symbol/stake contract | NO-GO |
+| Outcome/Admin | Batch mode absent/retired; payout lower bound wrong; initial Global target and stake bounds not specified by ZIP | NO-GO |
+| Market Reference | No production key/route; PR #124 unmerged; external display entitlement and exact pairs unverified | NO-GO |
+| Auth/ownership | Production Owner=0, owner_guard=0; live currentUser omits guard and bootstrap is non-atomic | NO-GO |
+| QA/release | Main CI and local snapshot restore passed; restore verifier assumes unsupported contract; Worker rollback untested; main unprotected | PARTIAL |
+| Migration | Production remains at 0028; no production migration executed | NO-GO |
+
+No production/public/auth/Koin changes were made. All D1 reads were SELECT-only (`rows_written=0`, `changed_db=false`). Do not enter functional round/ledger/schema/data implementation or deploy until all critical items are evidenced and the matrix is GO.
+
+---
+
 # Current superseding Gate 0 decision — Run 308 (2026-12-18)
 
 **GATE0_DECISION: NO-GO**
