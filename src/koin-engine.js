@@ -548,7 +548,7 @@ export async function handleKoinRequest(request, env, user) {
     if (path.startsWith('/api/koin/') && String(error).toUpperCase().includes('UNIQUE')) return errorReply('Permintaan ini sudah pernah diproses.',409,'IDEMPOTENCY_REPLAY');
     const status = Number(error?.status)||500;
     if (status >= 500) console.error('BINER Koin backend failure',error?.stack||error);
-    const message = status >= 500 ? 'Terjadi kesalahan pada layanan Koin.' : error.message || 'Permintaan Koin gagal.';
+    const message = status >= 500 ? (error.code === 'MARKET_DATA_PROVIDER_NOT_CONFIGURED' ? 'Market Reference belum dikonfigurasi oleh pengelola.' : 'Terjadi kesalahan pada layanan Koin.') : error.message || 'Permintaan Koin gagal.';
     return errorReply(message,status,error.code||'KOIN_REQUEST_FAILED');
   }
 }
