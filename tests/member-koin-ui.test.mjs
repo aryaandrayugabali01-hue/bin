@@ -345,6 +345,6 @@ test('Member Market Reference uses the canonical four symbols and does not enabl
   const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinAllSymbolsView(){');
   const all=blockBetween(ui,'function memberKoinAllSymbolsView(){','function memberKoinModalHtml(kind){');
   for(const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD']){assert.ok(arena.includes(symbol));assert.ok(all.includes(symbol));}
-  assert.match(arena,/harga tidak menentukan hasil ronde/);
-  assert.match(ui,/Market hanya referensi visual/);
+  assert.match(arena,/Harga hanya referensi visual dan tidak menentukan hasil ronde/);
+  assert.match(ui,/Harga hanya referensi visual dan tidak menentukan hasil ronde/);
 });
