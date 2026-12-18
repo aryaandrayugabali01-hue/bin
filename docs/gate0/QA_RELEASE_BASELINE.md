@@ -4242,3 +4242,9 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - Main HEAD 7b77dfbf132c60d9cc985a4aca6b522e4ec6076f; Actions #1868 was IN_PROGRESS at capture. Do not infer success from commit-message text.
 - New main migrations 0031/0032 have not been applied to production D1 (production remains 0028). 0031's 50.00% seed and 0032's 50,000 cap are not defined by the active ZIP.
 - Production Worker v89 remains 100% traffic. No deploy or D1 mutation.
+
+## Current main 7b77 exact-head validation
+
+- Actions #1868 / run 50308180117: SUCCESS. Source pack PASS; dependency install PASS; full D1 migration history on isolated local D1 PASS; npm run check PASS; npm test 404/404 PASS, 0 failed, 0 skipped.
+- Production Worker deployment job SKIPPED.
+- CI success is technical only. Migrations 0031 (50% Global seed) and 0032 (50,000 stake cap) remain unsupported by the active ZIP and are not applied to production D1.
