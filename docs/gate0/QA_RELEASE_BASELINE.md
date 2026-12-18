@@ -3959,3 +3959,14 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - Cloudflare Browser Rendering root request returned HTTP 200; the next request was HTTP 429/code 2001 from the Browser Rendering API. No origin failure inferred. Last complete route smoke remains Run 289.
 - No production D1 migration/write, Worker deployment, Owner provisioning, secret change, export, restore or rollback occurred.
 
+
+
+## Run 294 — local rollback regression and restore workflow blocker — 2026-12-18T13:37:46+07:00
+
+- Draft PR #115 adds an in-memory SQLite migration regression for v88/v89 settlement compatibility. Exact-head Actions #1739 passed 379/379 (0 failed, 0 skipped); full local D1 migration history, source pack, `npm run check`, and `npm test` passed. Production Worker deploy job SKIPPED. No actual rollback was run.
+- v88 is strongly correlated with successful main deploy workflow run #1210 at SHA `ab8c9fb...`; Cloudflare version metadata does not expose a source SHA. v88's `payout_factor_bp` settlement update is incompatible with post-0028 D1; the test reproduces the immutable-snapshot trigger failure.
+- Current main restore workflow performs production read-only export and local-only restore/migrations. Historical run #4 failed before export because the old candidate branch supplied an empty `CLOUDFLARE_API_TOKEN`; current main workflow supports three secret-name fallbacks, but configured GitHub Actions secret availability remains BELUM DIKETAHUI.
+- Current main migration 0029 inserts an unspecified 50% Global policy when an active Admin exists. Production has one active Admin; current verifier rejects the same seed. Draft PR #113 must be updated/rebased and validated before the local restore rehearsal can pass.
+- Current and 7-, 8-, 9-day Time Travel bookmark requests succeeded. 10-day/30-day target timestamps precede database creation; these failures do not establish retention plan. Observed 9-day bookmark is consistent with Paid 30-day retention, but account plan remains not directly verified.
+- Cloudflare official docs (last updated 2026-12-08) specify 7-day Free / 30-day Paid retention and warn that Time Travel restore overwrites D1 in place. No restore/export/rollback was performed in this run.
+- See [Run 294](evidence/run294-live-owner-d1-rollback-public-20261218-1337wib.md).
