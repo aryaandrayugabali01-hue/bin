@@ -168,3 +168,8 @@ Direct `curl` probes could not resolve `biner.my.id`; web page open also failed.
 2. Keep PR #124 non-production until exact-head CI passes and source-candle freshness, provider 429, API-key plan access, and display rights are evidenced.
 3. Resume public baseline after the Browser Rendering rate-limit window; capture the same 390×844 viewport and HTTP smoke results for all public routes.
 4. Reconcile migrations 0031–0033 against the active ZIP before any migration plan. The 50% seed and 50,000 Koin cap are not authorized by the ZIP; BATCH_QUOTA retirement is directly incompatible.
+
+
+### Follow-up — PR #124 exact-head refresh (2026-12-18T14:40:47Z)
+
+PR #124 remains OPEN/unmerged. Its branch advanced again to `c8590504beacd19513e154636f495f72f6118543`; exact-head Actions run `50317770095` is IN_PROGRESS. The PR body now states that CI must be checked against the current head after each branch update. No production change or deployment occurred.
