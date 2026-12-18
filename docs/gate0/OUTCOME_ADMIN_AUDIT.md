@@ -1554,3 +1554,16 @@ Current-main migration `0029_seed_global_winrate_50.sql` inserts a fixed Global 
 - Live `koin_policy_versions` schema can store BATCH_QUOTA, but trigger `koin_policy_config_only_winrate` rejects Global batch; trigger `koin_round_probability_only` rejects batch rounds. This is a verified critical mismatch, not a documentation-only concern.
 - Active non-archive package search found no initial Global numeric value, no 50% seed, and no stake minimum/maximum. Those remain BELUM DIKETAHUI. Production's 100–100,000 Koin trigger bounds are existing DB constraints, not approved active-package limits.
 - No production outcome, ledger, round or balance was changed.
+
+
+
+## Run 311 — payout and Winrate semantic correction (2026-12-19T01:38:10+07:00)
+
+The active ZIP has two independent parameters:
+
+- Admin Winrate (0–100%) controls the server-side distribution of MENANG/KALAH.
+- After a MENANG outcome only, the server selects a profit factor `r=0.89–0.95` in 0.01 steps. `N=M×r`; `H=M+N`. This yields a total prize of 1.89x–1.95x including the stake.
+
+Therefore 85–95% is not Winrate. Any old source value expressed as 85–95% must be classified by its code/data field and payout formula; it cannot be treated as the outcome probability. Current main/production payout constraints remain a contract mismatch and require source/schema reconciliation after Gate 0, not an inferred product amendment.
+
+The ZIP also requires both `PROBABILITY` and `BATCH_QUOTA`, with isolated Global and Per User batch scopes. The numeric initial Global seed and fixed stake min/max are not specified by the package and remain BELUM DIKETAHUI. Evidence: `docs/gate0/evidence/run311-owner-zip-authority-20261219.md`.
