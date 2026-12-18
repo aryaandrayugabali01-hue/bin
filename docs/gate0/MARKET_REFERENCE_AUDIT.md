@@ -987,3 +987,14 @@ Official Twelve Data pricing/usage pages reviewed on 19 December 2026:
 - Venture lists 610 API credits/min at USD 149/month; current account plan, exchange entitlements, and exact BTC/USDT + ETH/USDT symbol support remain BELUM DIKETAHUI.
 
 Sources: https://twelvedata.com/pricing, https://twelvedata.com/pricing-business, https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data. Evidence: `docs/gate0/evidence/run311-owner-zip-authority-20261219.md`.
+
+
+## Run 311 — current Worker provider and symbol mapping (2026-12-19)
+
+- `src/index.js:653-659`: GET `/api/market` calls `getLiveMarketSnapshot()`; on failure it returns `marketAvailable=false`, empty `markets`, `updatedAt=null`. No outcome engine consumes this feed.
+- `src/market-data.js:175-333`: ticker providers are Kraken → Binance → CoinGecko; required bases are PAXG/BTC/ETH/BNB/SOL/XRP, with USDT/USD shown as a fixed 1. No Twelve Data integration or EUR/USD/XAU/USD direct pair.
+- `src/market-data.js:55-85`: Binance maps GOLD/PAXG to PAXGUSDT. `src/market-data.js:132-172`: Kraken maps GOLD/PAXG to PAXGUSD. Both are PAXG proxy, not XAU/USD spot.
+- `src/market-data.js:1-4` interval map: 1m, 5m, 15m, 1H, 4H, 1D, 1W, 1M. Required 30m is absent.
+- Chart allowlist `src/market-data.js:135` includes BTC, ETH, BNB, SOL, XRP, PAXG, GOLD; EUR/USD is absent. Exported `getLiveTradeMarketData` is not imported by `src/index.js` in the inspected Worker source.
+- Ticker cache TTL 5s, max stale 60s, fetch timeout 5s. Chart cache TTL 5s, stale fallback 60s, fetch timeout 7s. If all providers fail, a stale cache is served up to 60s; otherwise `/api/market` returns an unavailable empty snapshot.
+- Active ZIP exact pairs/timeframes are not fully served. New Member Koin UI currently shows placeholder prices/charts for all four symbols. Market Reference remains visual-only, but provider/mapping acceptance is NO-GO.
