@@ -7399,3 +7399,12 @@ Evidence: `evidence/run299-live-owner-d1-main-ci-and-preflight-regression-202612
 ## Run 299 follow-up — deployed outcome contract evidence (2026-12-18T17:30:25+07:00)
 
 The production D1 triggers and current main source are now directly rechecked. `src/koin-engine.js` forces PROBABILITY and total multiplier 1.85x–1.95x; production `koin_round_probability_only` rejects batch IDs/positions; production policy trigger enforces Global PROBABILITY. Main migration 0030 allows BATCH_QUOTA in a table CHECK but recreates the same PROBABILITY-only trigger and 18500–19500 multiplier constraints. The active ZIP requires operational BATCH_QUOTA and profit factor 0.89–0.95. This remains a critical NO-GO. Evidence: `evidence/run299-outcome-policy-contract-drift-20261218.md`.
+
+
+## Run 299 final — D1 metadata P1 closed, overall NO-GO (2026-12-18T17:30:25+07:00)
+
+- PR #117 merged as main `3999a6df6d46c9ea416d26fcd1eb48c75354ba73`; exact-head CI `50276955947` PASS; Codex review no findings; deploy skipped. PR #116's P1 review thread is resolved. The preflight now trusts `rows_written===0` and still fails closed on missing/nonzero write metadata.
+- This closes only the preflight metadata defect. Owner identity/custody and direct credential bindings remain absent; production Owner and owner_guard counts remain 0.
+- Production Worker remains v89 at 100%; D1 remains at 28 applied migrations through 0028. No production deployment/migration occurred.
+- Outcome/Admin remains NO-GO: deployed triggers and source enforce PROBABILITY-only and 1.85x–1.95x total multiplier, conflicting with active ZIP BATCH_QUOTA and 0.89–0.95 profit factor. Market freshness/mapping, restore rehearsal, public legal visual comparison and full Member acceptance remain open.
+- Evidence: `evidence/run299-pr117-merge-ci-20261218.md` and `evidence/run299-outcome-policy-contract-drift-20261218.md`.
