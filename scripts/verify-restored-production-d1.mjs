@@ -35,8 +35,17 @@ try {
   if (activeAdminCount > 0) {
     assert.ok(globalPolicies.length > 0, 'an active Admin with no prior Global policy must receive the approved 50% seed');
   }
-  if (seedPolicy) assert.equal(Number(seedPolicy.target_winrate_bp),5000,
-    'the first Global Winrate seed must be 50.00%');
+  if (seedPolicy) {
+    assert.equal(Number(seedPolicy.target_winrate_bp),5000,
+      'the first Global Winrate seed must be 50.00%');
+    const seedAudit = db.prepare('SELECT event_type,actor_user_id,request_id FROM koin_policy_audit WHERE request_id=?')
+      .get('system-default-global-winrate-50-20261218');
+    assert.ok(seedAudit, 'the initial Global Winrate must have an immutable audit event');
+    assert.equal(seedAudit.event_type,'POLICY_ENABLED');
+    const seedActor = db.prepare('SELECT actor_user_id FROM koin_policy_versions WHERE id=?')
+      .get('global-winrate-default-50-20261218').actor_user_id;
+    assert.equal(seedAudit.actor_user_id,seedActor);
+  }
   const activeGlobal = db.prepare(`SELECT COUNT(*) AS count FROM koin_policy_versions
     WHERE scope='GLOBAL' AND target_user_id IS NULL AND is_enabled=1
       AND effective_at<=strftime('%Y-%m-%dT%H:%M:%fZ','now')
