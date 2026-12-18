@@ -2104,3 +2104,12 @@ A local in-memory SQLite fixture using the migration 0028 settlement trigger rej
 - Post-merge production recheck: Worker v89 remains 100% traffic, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; D1 remains at 28 migrations through `0028_winrate_multiplier_contract.sql`, active Owner 0, `owner_guard` 0, legacy wallets 18, Koin accounts/ledger/rounds/policies/batches 0. D1 SELECT metadata: `rows_written=0`, `changed_db=false`.
 - The no-seed correction is source-merged but migration 0029 is not applied to production. The restore workflow is still not executed: GitHub Actions token availability is BELUM DIKETAHUI and the connected GitHub tools expose no workflow-dispatch action. No production export/restore/rollback occurred.
 - Gate 0 remains NO-GO due Owner custody/configuration, BATCH_QUOTA and payout 85–95 vs 89–95 mismatch, unsupported stake bounds, market symbol/timeframe mismatch and missing source timestamps, restore rehearsal, remaining profile/external-consumer/public/Member acceptance.
+
+
+## Run 295 — live production schema recheck (2026-12-18T14:27:08+07:00)
+
+- Cloudflare D1 metadata confirms `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, version `production`, 24 tables. Applied history remains 28 migrations through `0028_winrate_multiplier_contract.sql`.
+- Live schema and trigger definitions were queried read-only. `koin_accounts`, `koin_ledger`, `koin_rounds`, policy versions/batches/audit and Admin operation tables exist; the live round symbol CHECK still contains only legacy `.vxc` symbols. Global and round triggers force PROBABILITY-only; payout trigger enforces 85–95% profit / 1.85x–1.95x total.
+- Aggregate records: Koin accounts 0, ledger events 0, rounds 0, policy versions 0, batches 0, policy audit events 0; active Owner 0; owner_guard 0; active Admin 1; active Members 3; legacy wallets 18.
+- D1 bookmark endpoint returned a current Time Travel bookmark. No restore or write was performed. All SQL was SELECT-only; `rows_written=0`, `changed_db=false`.
+- Evidence: [Run 295](evidence/run295-profile-ab-d1-worker-live-20261218-1427wib.md).
