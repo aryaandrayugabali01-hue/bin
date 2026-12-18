@@ -4319,3 +4319,15 @@ The candidate branch retains the five allowed intervals exactly, restores `koinL
 - Current main deployment workflow is manual `workflow_dispatch` with explicit release, D1 migration, Worker deployment, Gate 0, backup/restore, and rollback gates. No production deployment occurred.
 - D1 restore rehearsal and Worker rollback rehearsal remain BELUM DIKETAHUI.
 - Evidence: `evidence/run312-live-worker-v89-koin-admin-write-surface-20261219-0156wib.md`.
+
+
+
+## Run 314 — exact-head CI and deployment control refresh
+
+- Current main CI run ID `50320485056` completed validation SUCCESS; production deploy job SKIPPED.
+- PR #126 head `7e7751f7ac9e41be4660331aab0a42514903ec99`, CI run ID `50364024468` / run #1984: source pack PASS, full migrations on isolated local D1 PASS, `npm run check` PASS, `npm test` PASS; 412 passed, 0 failed, 0 skipped. Owner bootstrap/recovery and concurrent first-claim Wrangler integration tests ran.
+- PR #126 remains draft/open. Only automated Codex review exists; P1 (Gate 0 files not linked from candidate checkout) and P2 (public config/backend payout/stake mismatch) remain unresolved at this run. No human security approval.
+- `main` reports `protected=false`. The current workflow deploy job is manual `workflow_dispatch` only and requires explicit release, D1 migration, Worker deploy, Gate 0 GO, backup/restore, rollback, and change-reference inputs. Push/PR events run validation only.
+- Official Cloudflare D1 docs state `env.DB.batch()` runs ordered statements in one SQLite transaction: https://developers.cloudflare.com/d1/sql-api/sql-statements/. D1 Time Travel restore is destructive and overwrites the database in place: https://developers.cloudflare.com/d1/reference/time-travel/. Worker rollback does not roll back D1: https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/.
+- No production deployment, D1 migration, restore, rollback, or data mutation was performed.
+- Evidence: `evidence/run314-owner-bootstrap-koin-write-gate-20261219-0327wib.md`.
