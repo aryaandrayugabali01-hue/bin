@@ -3139,3 +3139,12 @@ Live GET /api/health returned HTTP 200 and reports mode KOIN_PREVIEW, koinEngine
 Deployed Worker v89 source-map provenance is confirmed as commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`. In that deployed `src/koin-engine.js`, the following GET handlers call `settleDueRounds` before returning data: `GET /api/koin/account` (line 294), `GET /api/koin/rounds` (line 308), `GET /api/koin/rounds/:id` (line 318), `GET /api/koin/ledger` (line 324), and `GET /api/admin/koin/overview` (line 402). This is a source-level finding; no production GET route was invoked.
 
 The live Worker has an active `* * * * *` Cron Trigger and a `scheduled()` handler that calls `settleDueRounds(env)`. Candidate PR #126 removes the five GET calls while retaining the scheduled settlement entry point. The regression test supplies a synthetic due round and requires zero settlement reads and zero writes across the five GET paths. Candidate commits: `8dde41653a5e81fc9b88da4e5fd3f3d64eea3fe5` (source) and `9c230c5da618577345e3b65f8ec7417e8fa606a2` (test). CI #50410138471 was IN_PROGRESS at report time; no final pass is claimed. See `evidence/run317-worker-source-provenance-get-readonly-20261219-0622wib.md`.
+
+
+## CI closeout — exact candidate head 9c230c5 (2026-12-18T23:30:42.421Z)
+
+- GitHub Actions run `50410138471` completed **SUCCESS** for PR #126 head `9c230c5da618577345e3b65f8ec7417e8fa606a2`.
+- Validation job `155534195939`: source packaging PASS; dependencies installed; full D1 migration history applied to isolated local D1 PASS; `npm run check` PASS; `npm test` PASS.
+- Test output: **413 passed, 0 failed, 0 skipped, 0 todo**. New test #121, “Member ownership reads ignore client user_id and all Koin GET endpoints are read-only”, passed.
+- Deploy job `155536069860` was **SKIPPED**. No Worker deployment occurred.
+- PR #126 remains draft/open/mergeable. This closes the candidate CI validation only; it does not close live Owner/session parity, payout/BATCH_QUOTA, public baseline, or restore/rollback blockers.
