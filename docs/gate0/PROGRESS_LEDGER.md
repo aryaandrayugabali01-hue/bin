@@ -5857,3 +5857,10 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Confirmed UI max stake 100,000 (final 50,000), payout text 1.85x–1.95x (final profit factor 0.89–0.95), disclosure incomplete, and Market Reference feed/timeframes are placeholders. Admin Winrate is one tab with panels, not three distinct screens.
 - API session scoping and A/B tests are partly present; profile/notification A/B ownership remains unverified. Existing tests also enforce old product contract. No code changed; frontend/API Gate 0 remains NO-GO.
 - Evidence: `evidence/run299-member-ui-api-route-map-20261218.md`.
+
+
+## Run 299 follow-up — D1 Time Travel and recovery inventory (2026-12-18T17:30:25+07:00)
+
+- Production biner-db Time Travel bookmark GET succeeded; export/import/restore API endpoints are present in Cloudflare spec.
+- Two existing BINER-named staging D1s exist but are empty/unbound; not used. No export/import/restore or D1 writes performed.
+- Recovery remains PARTIAL: no non-production restore rehearsal or export integrity check yet. Evidence: `evidence/run299-d1-time-travel-and-staging-inventory-20261218.md`.
