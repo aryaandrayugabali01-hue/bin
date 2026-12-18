@@ -7208,3 +7208,21 @@ Public revalidation obtained one fresh root HTTP 200; the next Browser Rendering
 
 **GATE0_DECISION: NO-GO.** Production Owner configuration/custody, payout/BATCH_QUOTA schema mismatch, restore/rollback compatibility, market data contract, public SSIM, and Member acceptance remain unresolved. No production mutation occurred.
 
+
+
+## Run 294 — superseding Gate 0 decision (2026-12-18T13:37:46+07:00)
+
+**GATE0_DECISION: NO-GO.** This run closes the prior uncertainty about the rollback code shape and establishes the exact local restore workflow blocker, but it does not close the Gate 0 release gate.
+
+- The authoritative ZIP was reopened and verified: SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; CRC PASS; manifest 64/64.
+- A local-only regression in draft PR #115 passed 379/379. It proves that the pre-0028 v88 settlement write shape is rejected by the post-0028 schema, while the v89 write shape succeeds. No actual Worker rollback was attempted.
+- The v88 version upload is strongly correlated with successful main deploy run #1210 at commit `ab8c9fb...`; Cloudflare version metadata lacks a commit SHA, so exact source binding remains unverified.
+- Production still has no Owner secret names, no Owner user and no `owner_guard` row. PR #114's source preflight fix is merged, but the active Worker is still v89 and has not received it.
+- Production D1 is at migration 0028. Its triggers reject BATCH_QUOTA and enforce 85–95% payout, while the active ZIP requires BATCH_QUOTA and 89–95%. Current source also imposes a 100–100,000 Koin stake bound that the active ZIP leaves BELUM DIKETAHUI.
+- The existing restore workflow is read-only against production and restores only locally. Its historical run #4 failed before export due an empty token on an older candidate branch. Current main has token-name fallbacks, but actual GitHub Actions secret availability is BELUM DIKETAHUI. In addition, current migration 0029 seeds an unspecified 50% Global policy when the snapshot contains an Admin; the current verifier rejects that exact seed. Draft PR #113 is not merged.
+- Time Travel bookmarks at current, 7, 8 and 9 days succeeded; the 10-day and 30-day requested timestamps precede D1 creation. The account plan is not directly verified.
+- Fresh public Browser Rendering checked eight routes at 390×844; all returned HTTP 200. A same-viewport v89-to-v89 diagnostic SSIM is 0.97349; this is not an approved historical release baseline and no acceptance threshold is defined.
+
+All production SQL was SELECT-only (`rows_written=0`, `changed_db=false`). Public/auth pages, Worker, D1, balances, ledger, rounds, settlements, users, sessions and secrets were unchanged. No export, restore, rollback, migration, deployment or provisioning was performed.
+
+**Critical decision matrix:** auth/Owner custody NO-GO; DB/payout/BATCH_QUOTA NO-GO; rollback compatibility NO-GO; restore rehearsal NO-GO; public baseline partial; market freshness and Member acceptance incomplete. No functional phase or release may proceed. Detailed evidence: [Run 294](evidence/run294-live-owner-d1-rollback-public-20261218-1337wib.md).
