@@ -67,7 +67,7 @@ test('Member Arena requests server-validated candles and never submits a market 
   for(const interval of ['1min','5min','15min','30min','1h']) assert.ok(arena.includes(interval));
   assert.ok(arena.includes('memberKoinChartSvg(market.candles)'));
   assert.ok(arena.includes('data-koin-market-refresh'));
-  assert.ok(arena.includes('Harga hanya referensi visual dan tidak menentukan hasil ronde'));
+  assert.match(arena,/harga hanya referensi visual dan tidak menentukan hasil ronde/i);
   const submit=between(ui,'async function submitMemberKoinRound(){','async function openMemberKoinRound(roundId){');
   assert.equal(submit.includes('koinMarket'),false);
   assert.equal(submit.includes('marketPrice'),false);
