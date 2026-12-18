@@ -4067,3 +4067,11 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - Production D1 remains at 28 applied migrations through 0028. Migrations 0029 and 0030 were applied only to isolated local D1 during CI.
 - Production Worker v89 and D1 remained unchanged; no release workflow dispatch, migration, export, restore or rollback was executed.
 - Gate 0 remains NO-GO.
+
+
+## Run 299 final — PR #117 exact-head CI and merge (2026-12-18T17:30:25+07:00)
+
+- PR #117 exact-head Actions run `50276955947` completed SUCCESS. The validate job passed source packing, dependency install, full isolated local D1 migrations through 0030, `npm run check`, and `npm test`. Deploy job SKIPPED. Codex code review found no findings.
+- PR #117 merged as main commit `3999a6df6d46c9ea416d26fcd1eb48c75354ba73`. PR #116 P1 review thread resolved after the fix landed.
+- Main push validation run `50277591559` was IN_PROGRESS at final poll. No production deployment is inferred from a push event.
+- Active Cloudflare deployment remains Worker v89 at 100%; production D1 remains at 28 migrations through 0028. No production deployment, D1 mutation, or restore was executed.
