@@ -7153,3 +7153,18 @@ Detailed evidence: [Run 289](evidence/run289-live-worker-v89-source-owner-secret
 ## Run 290 Owner preflight fix CI completion — 2026-12-18T09:38+07:00
 
 Draft PR #114 exact-head Actions run 50210292224 completed SUCCESS: source pack, local D1 migrations, `npm run check`, and `npm test` passed; **378/378 tests**. The Worker deploy job was SKIPPED. The isolated Owner preflight suite passed 9/9 locally. PR #114 remains draft/unmerged; live Owner secret names and Owner/owner_guard records remain absent. Gate 0 remains NO-GO.
+
+
+## Run 291 — fresh authority, Owner, Worker and D1 conformance — 2026-12-18T10:34:11+07:00
+
+**GATE0_DECISION: NO-GO.** The exact 11-Dec ZIP SHA and all 64 manifest files verified. Main remains `5702e7ca2e8552db7540ec57668956df495e8967`; audit branch before evidence commit was `94d38e4213fda67f474c69b655b975a51041b454`. Worker `biner` remains v89 at 100% traffic. PR #114 remains Draft/open/unmerged with no reviews; exact-head Actions #50210292224 passed 378/378 tests and the deploy job was skipped.
+
+Fresh production secret-name lookup found only Admin/Google names; Owner direct-login/bootstrap names remain absent. Owner and owner_guard are both zero. D1 remains at migration 0028 with 24 tables; 18 legacy wallet rows remain, while all Koin operational tables (accounts, ledger, rounds, policies, batches, policy audit, Admin operations) are empty. SELECT-only reads: `rows_written=0`, `changed_db=false`.
+
+The live D1 and current-main source prove the active contract mismatch: BATCH_QUOTA is rejected by policy/round triggers; settlement still enforces 85–95% profit (1.85x–1.95x total), not the active ZIP's 89–95%; live D1 symbols remain legacy `.vxc` because migration 0030 is unapplied. Main migration 0030 adds canonical symbols but retains legacy symbols and still recreates the probability-only/85–95% trigger contract. Migration 0029 seeds a Global 50% policy not specified by the active ZIP; do not apply it as active authority. Stake bounds 100–100,000 Koin exist in source/schema but are not specified in the active ZIP and remain BELUM DIKETAHUI.
+
+Public pixel-diff/SSIM, v88 rollback lineage, production-snapshot restore rehearsal and full responsive Member acceptance remain open. No production/public/auth/Worker/D1/balance/ledger/round/settlement/user/session/secret changes occurred. No merge, migration, provisioning, export, restore or deployment occurred.
+
+Detailed evidence: [Run 291](evidence/run291-authority-pr114-worker-d1-conformance-20261218-1034wib.md).
+
+**Next exact task:** `G0-RUN292-ISOLATED-LOCAL-D1-CONFORMANCE-TESTS-FOR-0028-AND-0030-AGAINST-11-DEC-ZIP; TRACE-ROLLBACK-AND-RESTORE-EVIDENCE`.
