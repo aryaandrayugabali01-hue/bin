@@ -374,3 +374,78 @@ test('Admin invitation API is locked to the two-code whitelist and cannot issue 
   const forbidden = await app.fetch(request('/api/admin/invites', {}, { Cookie:ownerCookieAsAdmin }), env, {});
   assert.equal(forbidden.status, 403);
 });
+
+
+test('registration cannot preclaim the reserved internal system email namespace', async () => {
+  const DB = new FakeD1();
+  const response = await app.fetch(request('/api/auth/register', {
+    phone:'081234567892', email:'owner-control@internal.biner.invalid',
+    password:'BinerTest!2026'
+  }), { DB }, {});
+  assert.equal(response.status, 400);
+  assert.equal((await response.json()).error.code, 'RESERVED_EMAIL_DOMAIN');
+  assert.equal(DB.users.length, 0);
+  assert.equal(DB.sessions.length, 0);
+});
+
+test('successful Member login preserves the shared IP rate limit', async () => {
+  const DB = new FakeD1();
+  const env = { DB };
+  const registration = await app.fetch(request('/api/auth/register', {
+    phone:'081234567890', password:'BinerTest!2026'
+  }), env, {});
+  assert.equal(registration.status, 201);
+
+  for (let index = 1; index <= 7; index += 1) {
+    const failed = await app.fetch(request('/api/auth/login', {
+      phone:'08123456789' + index, password:'wrong-password-' + index
+    }), env, {});
+    assert.equal(failed.status, 401);
+  }
+
+  const success = await app.fetch(request('/api/auth/login', {
+    phone:'081234567890', password:'BinerTest!2026'
+  }), env, {});
+  assert.equal(success.status, 200);
+  assert.equal(DB.authAttempts.has('member-login:identifier:081234567890'), false);
+
+  const ipLimit = DB.authAttempts.get('member-login:ip:203.0.113.10');
+  assert.equal(ipLimit?.attempts, 8);
+  assert.ok(ipLimit?.blocked_until > Math.floor(Date.now() / 1000));
+
+  const blocked = await app.fetch(request('/api/auth/login', {
+    phone:'081234567899', password:'any-password'
+  }), env, {});
+  assert.equal(blocked.status, 429);
+});
+
+test('successful Owner control login preserves the shared IP rate limit', async () => {
+  const DB = new FakeD1();
+  const env = {
+    DB,
+    OWNER_USERNAME:'runtime-owner',
+    OWNER_PASSWORD:'OwnerRuntime!2026'
+  };
+
+  for (let index = 1; index <= 7; index += 1) {
+    const failed = await app.fetch(request('/api/owner/login', {
+      username:'guess-' + index, password:'wrong-password-' + index
+    }), env, {});
+    assert.equal(failed.status, 401);
+  }
+
+  const success = await app.fetch(request('/api/owner/login', {
+    username:env.OWNER_USERNAME, password:env.OWNER_PASSWORD
+  }), env, {});
+  assert.equal(success.status, 200);
+  assert.equal(DB.authAttempts.has('control-login:owner:user:runtime-owner'), false);
+
+  const ipLimit = DB.authAttempts.get('control-login:owner:ip:203.0.113.10');
+  assert.equal(ipLimit?.attempts, 8);
+  assert.ok(ipLimit?.blocked_until > Math.floor(Date.now() / 1000));
+
+  const blocked = await app.fetch(request('/api/owner/login', {
+    username:'another-owner-id', password:'any-password'
+  }), env, {});
+  assert.equal(blocked.status, 429);
+});
