@@ -7607,3 +7607,6 @@ Cloudflare confirms v89 was uploaded via Wrangler and its metadata contains no G
 | Public/auth smoke | **PARTIAL** | Current-run HTTP statuses unavailable because direct web open was inaccessible and Browser Rendering returned 429. Public pages remain untouched. |
 
 **Task 066: PARTIAL / NO-GO. Overall Gate 0: NO-GO.** No functional round, ledger, schema, provisioning, or production data phase is authorized. Evidence: `evidence/run302-api-route-compatibility-20261218.md`.
+
+
+- Audit documentation head after Run 302: `f3b01d0fd4bd0cf27dbbcac2787ece1d521f525d`. Latest observed audit CI #1830 is for prior head `c8d005d`; exact-head CI on `f3b01d0` is not yet evidenced. This keeps QA/release at PARTIAL.
