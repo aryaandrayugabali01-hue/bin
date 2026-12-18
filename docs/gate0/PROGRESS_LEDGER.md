@@ -5799,3 +5799,12 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Production boundary: no public/auth source, Worker deployment, D1 schema/data, balances, ledger, rounds, settlements, users, sessions, or secrets changed. Gate 0 remains NO-GO.
 - Evidence: `evidence/run299-live-owner-d1-main-ci-and-preflight-regression-20261218-1730wib.md`.
 - Next exact task: `G0-OWNER-PREFLIGHT-D1-META-REGRESSION-052` — monitor PR #117 exact-head CI and review; then continue `G0-PUBLIC-LEGAL-VISUAL-COMPARE-050`.
+
+
+## Run 299 follow-up — outcome/Admin deployed-schema conformance evidence (2026-12-18T17:30:25+07:00)
+
+- Current main source scan confirms `src/koin-engine.js` hard-codes PROBABILITY and total multiplier 18500–19500; Admin rejects batch/distribution mode fields.
+- Main migrations 0028 and 0030 retain 85–95% profit / 18500–19500 total multiplier and a PROBABILITY-only trigger. Migration 0030's table CHECK allowing BATCH_QUOTA is insufficient because the recreated trigger still rejects it.
+- Production D1 SELECT of `sqlite_master` confirms both `koin_policy_config_only_winrate` and `koin_round_probability_only` are deployed; D1 read-only metadata reports zero writes.
+- Active ZIP requires BATCH_QUOTA and profit factor 89–95%. Outcome/Admin Gate 0 item remains NO-GO.
+- Evidence: `evidence/run299-outcome-policy-contract-drift-20261218.md`.
