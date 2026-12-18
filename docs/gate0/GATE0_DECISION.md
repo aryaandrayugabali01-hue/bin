@@ -7294,3 +7294,17 @@ All production SQL was SELECT-only (`rows_written=0`, `changed_db=false`). Publi
 - Post-merge production recheck: Worker v89 remains 100% traffic, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; D1 remains at 28 migrations through `0028_winrate_multiplier_contract.sql`, active Owner 0, `owner_guard` 0, legacy wallets 18, Koin accounts/ledger/rounds/policies/batches 0. D1 SELECT metadata: `rows_written=0`, `changed_db=false`.
 - The no-seed correction is source-merged but migration 0029 is not applied to production. The restore workflow is still not executed: GitHub Actions token availability is BELUM DIKETAHUI and the connected GitHub tools expose no workflow-dispatch action. No production export/restore/rollback occurred.
 - Gate 0 remains NO-GO due Owner custody/configuration, BATCH_QUOTA and payout 85–95 vs 89–95 mismatch, unsupported stake bounds, market symbol/timeframe mismatch and missing source timestamps, restore rehearsal, remaining profile/external-consumer/public/Member acceptance.
+
+
+## Run 295 decision refresh — 2026-12-18T14:27:08+07:00
+
+| Gate 0 area | Current status | Run 295 evidence |
+|---|---|---|
+| Profile A/B ownership | SOURCE TEST PASS; live QA PARTIAL | `tests/user-runtime.test.mjs` A/B tests passed as CI tests 381/382; live production sessions not tested. |
+| Owner/auth bootstrap | NO-GO | Active Owner 0, `owner_guard` 0; Owner secret bindings not listed; effective runtime config/custody unknown. |
+| Outcome/Admin | NO-GO | Active Worker and live D1 triggers reject BATCH_QUOTA; payout remains 85–95%, not 89–95%. |
+| Database/migration | NO-GO | Production D1 remains at migration 0028; canonical symbol migration 0030 not applied. |
+| QA/restore | PARTIAL | CI #1751 passes; current bookmark available; local-only restore workflow inspected but not dispatched. |
+| Public baseline | PARTIAL | Existing smoke evidence remains; approved screenshot/visual acceptance still open. |
+
+**Final decision remains NO-GO.** The profile source-level A/B gap is closed, but critical Owner, outcome, payout, market/schema, restore and public acceptance items remain open. No functional phase or production mutation is authorized. See [Run 295 evidence](evidence/run295-profile-ab-d1-worker-live-20261218-1427wib.md).
