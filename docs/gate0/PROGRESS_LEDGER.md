@@ -6165,3 +6165,13 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Evidence: `docs/gate0/evidence/run311-owner-zip-authority-20261219.md` (commit `cb26f59a448e30456b0123e419ffc79dae9a4f38`).
 - No production Worker/D1/traffic/public/auth/balance/ledger/round/settlement/user/session/secret change. Gate 0 remains NO-GO.
 - Next exact task: `G0-RUN312-EXACT-HEAD-CI-OWNER-REVIEW-AND-RESTORE-ROLLBACK-EVIDENCE`.
+
+
+
+### Run 311 follow-up — production trigger semantics and recovery metadata (2026-12-19T01:39+07:00)
+
+- D1 table schemas prove the separate fields: `target_winrate_bp` / `effective_winrate_bp` are Winrate policy/snapshot fields; `win_profit_percent` and `total_multiplier_bp` are payout fields. Main source `src/koin-engine.js:83,94-95,173-190,244-264` uses the same separation.
+- Production trigger `koin_policy_config_only_winrate` rejects BATCH_QUOTA policy inserts; `koin_round_probability_only` rejects non-PROBABILITY rounds and batch identifiers. Production payout trigger accepts 85–95 profit percent and total 1.85x–1.95x; active ZIP requires 0.89–0.95 profit and total 1.89x–1.95x. This is a payout/schema mismatch, not evidence of 85–95% Winrate.
+- D1 database version is `production`; read-only Time Travel bookmark GET succeeded: `0000038e-00000000-00005145-510a346c42182f3042d3ebcf26fd1f52`. No restore executed.
+- Worker v88 rollback candidate `e24e7101-f494-4947-844a-e8c5a5b2721d` has the same D1 binding UUID as active v89. No rollback executed; code/static asset compatibility remains untested.
+- Evidence: `docs/gate0/evidence/run311-owner-zip-authority-20261219.md`. Gate 0 remains NO-GO.
