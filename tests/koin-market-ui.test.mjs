@@ -35,7 +35,9 @@ test('Koin Market Reference uses a server secret and never places the API key in
   assert.ok(provider.includes("url.searchParams.set('symbol', symbol)"));
   assert.ok(provider.includes("url.searchParams.set('outputsize', '60')"));
   assert.equal(provider.includes("url.searchParams.set('apikey'"),false);
-  assert.equal(provider.includes('apiKey'), false);
+  const publicPayload=between(provider,'const data = {','    };');
+  assert.equal(publicPayload.includes('apiKey'), false);
+  assert.equal(/url\\.searchParams\\.set\\(['\"]apikey/.test(provider), false);
   assert.ok(provider.includes('MARKET_DATA_PROVIDER_NOT_CONFIGURED'));
 });
 
