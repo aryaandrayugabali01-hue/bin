@@ -1273,3 +1273,18 @@ Evidence: [Run 254](evidence/run254-owner-identity-custody-and-restore-dispatch-
 - Production SQL SELECT-only, rows_written=0, changed_db=false. No production or public/auth changes.
 - Evidence: `evidence/run310-live-d1-public-provider-branch-recheck-20261219-0023wib.md`.
 - Next exact task: `G0-RUN311-OWNER-PR-RECONCILIATION-AND-EXACT-HEAD-VALIDATION`.
+
+
+## Run 313 — Owner candidate, Koin write surface, and live contract recheck — 2026-12-19T02:30:15+07:00
+
+- Task ID: `G0-RUN313-OWNER-BOOTSTRAP-AND-KOIN-WRITE-SURFACE-QA`.
+- Reopened the exact active Library ZIP. Package SHA-256 matched; CRC PASS; all 64 manifest payload hashes and byte lengths PASS.
+- Current main: `a50563416a4ae7a969aeba8c26a7555a7058b4a5`. Worker `biner` v89 / version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b), deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1), 100% traffic. D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, production backend, 24 application tables.
+- Production D1 SELECT-only recheck: 28 migrations through 0028; Owner=0, owner_guard=0; Koin account/ledger/round/policy/batch/Admin operation/audit rows=0; sessions=4, legacy wallets=18. Global policy-control singleton exists with is_paused=0. All queries rowsWritten=0; changed_db=false.
+- Live triggers confirm PROBABILITY-only policy/round writes, payout profit 85–95 and total 1.85x–1.95x, and stake bounds 100–100,000 Koin. Current source enforces 100–50,000 Koin. Active ZIP requires PROBABILITY + BATCH_QUOTA, payout factor r=0.89–0.95 (total prize 1.89x–1.95x), and leaves numeric stake bounds/initial Global target BELUM DIKETAHUI.
+- Migrations 0029–0033 exist on main but are not applied to production D1. 0031 seeds 50%, 0032 sets 50,000 max, and 0033 retires BATCH_QUOTA; these are not authorized by the active ZIP.
+- Owner secret metadata contains only Admin/Google names; Owner credential/bootstrap names absent. Candidate PR #126 exact head `7e7751f7ac9e41be4660331aab0a42514903ec99` passes CI run 50364024468 (412/412, 0 failed/skipped; deploy skipped) but remains draft and unmerged. PR changes Owner authentication only; Koin engine/migrations remain unchanged.
+- Public web-open attempts for /, /privacy, /terms, /api/health failed before HTTP; status/screenshot remain BELUM DIKETAHUI. D1 Time Travel bookmark GET succeeded; no restore/rollback rehearsal.
+- Evidence: `evidence/run313-owner-koin-live-contract-recheck-20261219-0230wib.md`.
+- Production/public/auth/code/data changes: NONE. No DDL/DML, migration, deployment, traffic, secret, Owner/user provisioning, or Koin mutation.
+- Gate 0 remains **NO-GO**. Next exact task: `G0-RUN314-ADMIN-KOIN-WRITE-GATE-AND-OWNER-SESSION-QA`.
