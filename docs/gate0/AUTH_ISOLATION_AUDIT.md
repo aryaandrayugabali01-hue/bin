@@ -3377,3 +3377,14 @@ PR #108 latest head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, CI #1646 SUCCESS
 
 - Read-only inspection of `sqlite_master` confirms `owner_guard` has `singleton_id INTEGER PRIMARY KEY CHECK(singleton_id=1)` and `owner_user_id TEXT NOT NULL REFERENCES users(id)`.
 - No D1 trigger SQL references `owner_guard`; current DB enforcement of the Owner/session relationship therefore depends on Worker code, not a database trigger. Owner rows and guard rows remain 0/0. Query metadata reports `rowsWritten=0`.
+
+## Run 315 — authenticated Member Koin ownership and Owner/session recheck (2026-12-19T04:30:54+07:00)
+
+- Reopened the authoritative ZIP; SHA-256 matched and 64/64 manifest entries passed hash/size verification.
+- Current main `src/index.js:82–98` derives identity from the session token hash joined to `sessions.user_id` and `users.id`. Owner sessions require an exact `owner_guard` match and exactly one Owner role. `routeApi` passes this session-resolved actor to the Koin handler.
+- `handleKoinRequest` rejects non-Admin/non-Owner callers on Admin Koin routes and rejects non-Member callers on Member Koin routes. Member account/statistics, round list/detail, and ledger handlers bind the authenticated `user.id`; round detail filters both ID and owner. Profile and notification handlers also bind the session actor.
+- Existing tests cover profile session ownership, notification A/B isolation, and foreign round-detail 404. A new candidate-branch regression test (commit `57532ec17833209006161ac7396cfc0887742efc`) now checks account, rounds, and ledger ignore `?user_id=member-B` when the authenticated actor is `member-A`.
+- Exact-head CI `50393069095` was IN_PROGRESS at the audit snapshot. The previous candidate head passed 412/412; that does not certify the new commit. Production Koin A/B runtime testing remains BELUM DIKETAHUI because production Koin accounts/ledger/rounds are empty.
+- Worker settings still expose no Owner credential/bootstrap-key binding names. Production has zero Owner and zero `owner_guard` rows. The deployed Worker bundle fetch was truncated before route dispatch; deployed v89 parity remains unresolved. See `evidence/run315-owner-session-koin-account-isolation-20261219-0430wib.md`.
+- All D1 checks were SELECT-only (`rowsWritten=0`, `changed_db=false`). No production or public/auth changes.
+
