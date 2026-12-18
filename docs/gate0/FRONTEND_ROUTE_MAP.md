@@ -1208,3 +1208,12 @@ Loading/error/empty: partial request failures are collected and reflected in koi
 - Member Arena at src/ui.js:5055–5084 displays a placeholder chart and 'Market Reference belum tersedia'; quote rows and All Symbols show dashes. Authenticated Member refresh at line 4064 skips the generic /api/market request.
 - GET /api/market at src/index.js:635 returns marketData() with no symbol/timeframe argument. The UI chart loader expects candles/order-book fields, but this route returns generic ticker snapshot data. No Member chart endpoint is wired.
 - Market Reference artboard acceptance is therefore MISSING/PARTIAL despite the symbol picker being present. Evidence: evidence/run300-market-reference-freshness-integration-20261218.md.
+
+
+## Run 301 — deployed Member Koin client versus current-main API consumer (2026-12-18T18:42:47.187+07:00)
+
+- The deployed v89 `src/ui.js` is byte-for-byte source-map matched to commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`. Its API literal inventory has no `/api/koin/policy`, `/api/koin/account`, `/api/koin/rounds`, or `/api/koin/ledger` Member client calls.
+- Current main `src/ui.js` adds Member calls for policy, account, round list/detail, ledger and POST round creation. The same-origin API wrapper sends cookies and optional idempotency key.
+- Cloudflare production OTel (24-hour window) observed no `/api/koin/*` requests. This is consistent with the deployed v89 UI source, not proof that current-main Member integration is live.
+- Current-main route and UI additions have not been deployed. Main CI run 1779 validates successfully; Worker deployment job was skipped.
+- Member Koin production integration status: **NO-GO / NOT DEPLOYED**. Evidence: `docs/gate0/evidence/run301-api-external-consumer-compatibility-20261218.md`.
