@@ -2140,3 +2140,10 @@ A local in-memory SQLite fixture using the migration 0028 settlement trigger rej
 - Current main contains two migrations newer than production: `0029_global_winrate_requires_explicit_admin_configuration.sql` and `0030_koin_canonical_market_reference_symbols.sql`. Production `d1_migrations` remains at 28 rows through `0028_winrate_multiplier_contract.sql`.
 - PR #116 exact-head CI run `50267728964` successfully applied the complete current-main migration chain through 0030 using `npm run db:local` against an isolated local D1. This is local QA evidence only; no remote migration was issued.
 - Main now includes the Owner preflight release guard in commit `8fe10af01a2cf474e9282e6656b91998ffee7e64`; it does not modify the deployed Worker or production database.
+
+
+
+## Run 298 post-merge D1 confirmation (2026-12-18T16:41:05+07:00)
+
+- Final read-only SELECT after main merge reconfirmed `applied_migrations=28`, latest `0028_winrate_multiplier_contract.sql`, `koin_accounts=0`, `koin_ledger=0`, `koin_rounds=0`, `owners=0`, `owner_guard_rows=0`.
+- D1 metadata: `rows_written=0`, `changed_db=false`, `size_after=438272`. No schema/data change occurred after PR #116 merge.
