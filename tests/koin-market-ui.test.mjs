@@ -21,7 +21,7 @@ test('Koin Market Reference exposes only the four canonical BINER v1.1 symbols',
   for(const legacy of ['XAUUSD.vxc','BTCUSD.vxc','PAXG/USDT']) assert.equal(supported.includes(legacy),false);
 });
 
-test('Koin Market Reference supports the configured intraday and daily chart intervals',()=>{
+test('Koin Market Reference supports exactly the five approved chart intervals',()=>{
   const supported=between(market,'const KOIN_MARKET_INTERVALS','const koinMarketCache');
   for(const interval of ['1min','5min','15min','30min','1h']) assert.ok(supported.includes(interval));
   assert.ok(market.includes("rawInterval = '30min'"));
