@@ -2418,3 +2418,12 @@ Owner desktop capture correction: the first 1440×900 attempt was blank because 
 - No screenshot was captured and no new screenshot SHA-256 exists. The prior Browser Rendering 429 cooldown remains outstanding; no retry was made.
 - Public/auth pages, routes and assets were not changed.
 - Evidence: `evidence/run310-live-d1-public-provider-branch-recheck-20261219-0023wib.md`.
+
+
+
+## Run 311 — fresh public route smoke recheck (2026-12-19T01:38:10+07:00)
+
+- Web open attempts for `/`, `/privacy`, `/terms`, and `/api/health` returned inaccessible-URL errors before an HTTP response.
+- Direct runtime curl failed DNS resolution for `biner.my.id` (exit 6) before HTTP. This is an environment/DNS resolution failure, not an HTTP status from the site.
+- HTTP status for all four routes remains BELUM DIKETAHUI. No screenshot or screenshot SHA-256 was produced. Existing matched-viewport screenshot comparison remains PARTIAL.
+- No public/auth page, route, asset, or shared component was changed. Evidence: `docs/gate0/evidence/run311-owner-zip-authority-20261219.md`.
