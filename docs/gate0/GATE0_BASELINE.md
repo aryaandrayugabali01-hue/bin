@@ -2294,3 +2294,15 @@ Library file `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` reopened and ma
 - Cloudflare deployed Worker re-read after PR #116 merge: version 89 `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic. No new deployment.
 - Existing `biner-db` production D1 re-read: 28 applied migrations through 0028; Koin accounts/ledger/rounds 0; Owner/owner_guard 0. Query metadata `rows_written=0`, `changed_db=false`.
 - Main push validation run `50268281992` remains IN_PROGRESS at this check. No production operation was issued.
+
+
+## Run 299 identity refresh — 2026-12-18T17:30:25+07:00
+
+- Authority package: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`, SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP CRC and manifest 64/64 file hashes verified.
+- Repository: `aryaandrayugabali01-hue/bin`, branch `main`, HEAD `3999a6df6d46c9ea416d26fcd1eb48c75354ba73`. Gate 0 docs remain on `audit/gate0-v11`; latest evidence commits recorded in Progress Ledger.
+- Domain: `https://biner.my.id`.
+- Worker: `biner`, active version 89 / version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; active deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; 100% traffic. Deployment created 2026-12-15T04:30:16.168586Z. No new deployment after PR #117 merge.
+- D1 binding: `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, version `production`, 24 application tables, 28 applied migrations through 0028. Production Time Travel bookmark GET succeeded; restore not invoked.
+- Existing BINER-named staging D1s `biner-gate0-final-staging-20261215` and `biner-gate0-staging-20261215` are empty and unbound; not used.
+- Mode: production observations are read-only SELECT/API metadata only; local D1 migrations were run by CI in isolated test environment. No production DDL/DML, migration, restore, provisioning, or deployment.
+- Current status: Gate 0 NO-GO. See `GATE0_DECISION.md` and Run 299 evidence files.
