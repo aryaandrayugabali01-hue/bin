@@ -2094,3 +2094,13 @@ A local in-memory SQLite fixture using the migration 0028 settlement trigger rej
 - Production D1 remains at migration 0028; migration 0029 was not applied. No production Worker, D1, balance, ledger, round, settlement, user, session or secret changed.
 - PR #115 rollback regression was updated to use the new no-op migration filename at head `40e8ff1e195132a7317078e3e6db3060bd495fe7`; exact-head Actions #1745 was in progress at capture.
 - The 50% seed mismatch is closed in main source, but restore rehearsal remains unverified because the GitHub Actions Cloudflare token secret availability is BELUM DIKETAHUI and the current restore workflow has not been dispatched. BATCH_QUOTA/payout, Owner custody, v88 rollback, market/public/Member acceptance remain critical blockers.
+
+
+## Run 294 final follow-up — rollback regression merged and main CI PASS (2026-12-18T13:47:50+07:00)
+
+- PR #115 was squash-merged as main commit `f340abe74cdae8fe4284860327f52dbe3d03f382` at `2026-12-18T06:44:39Z`. The in-memory v88/post-0028 rollback compatibility regression is now permanently in `tests/gate0-worker-v88-rollback-compat.test.mjs`.
+- Main Actions #1751 / run `50242431769`: SUCCESS, 382/382 tests, 0 failed, 0 skipped. Source pack and `npm run check && npm test` passed. `Deploy existing BINER Worker` was SKIPPED.
+- Current main contains both Gate 0 fixes: PR #113 no-seed Global policy migration/Admin UI correction (`cb9bb6a...`) and PR #115 rollback regression (`f340abe...`). No public/auth source was changed by either PR; PR #113 touched only Admin Winrate UI, migration 0029 and tests; PR #115 added a test file.
+- Post-merge production recheck: Worker v89 remains 100% traffic, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; D1 remains at 28 migrations through `0028_winrate_multiplier_contract.sql`, active Owner 0, `owner_guard` 0, legacy wallets 18, Koin accounts/ledger/rounds/policies/batches 0. D1 SELECT metadata: `rows_written=0`, `changed_db=false`.
+- The no-seed correction is source-merged but migration 0029 is not applied to production. The restore workflow is still not executed: GitHub Actions token availability is BELUM DIKETAHUI and the connected GitHub tools expose no workflow-dispatch action. No production export/restore/rollback occurred.
+- Gate 0 remains NO-GO due Owner custody/configuration, BATCH_QUOTA and payout 85–95 vs 89–95 mismatch, unsupported stake bounds, market symbol/timeframe mismatch and missing source timestamps, restore rehearsal, remaining profile/external-consumer/public/Member acceptance.
