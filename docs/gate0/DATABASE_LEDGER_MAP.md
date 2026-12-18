@@ -2123,3 +2123,13 @@ A local in-memory SQLite fixture using the migration 0028 settlement trigger rej
 - Schema source `migrations/0023_koin_engine.sql` blob `8ace4e53db8fc6f2f80215a4523d75e0e5935fe6` defines materialized `koin_accounts.available_cents/reserved_cents` and append-only `koin_ledger` balances/deltas in integer hundredths. Provision, round reservation and settlement triggers update the account snapshot and append ledger events in the same D1 statement/trigger transaction. Ledger and policy/audit immutability triggers are defined in the same migration.
 - Operational reconciliation remains unproven because all Koin rows are zero; there is no production QA account or Koin round to exercise refresh/reconnect and settlement recovery.
 
+
+
+
+## Run 298 — production D1 SELECT refresh (2026-12-18T16:31:30+07:00)
+
+- D1 API metadata: existing `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, version `production`, 24 application tables, 438,272 bytes. `sqlite_master` returns the 24 application tables plus internal `_cf_KV` and `sqlite_sequence` entries.
+- Applied history: 28 rows, latest `0028_winrate_multiplier_contract.sql`. Current main contains `0029_global_winrate_requires_explicit_admin_configuration.sql` (blob `0e2e27e6b2286e9a8144681a4f19d60351d77468`); it is not applied to production.
+- Read-only aggregate counts: `koin_accounts=0`, `koin_ledger=0`, `koin_rounds=0`, `koin_policy_versions=0`, `koin_policy_batches=0`, `koin_policy_audit=0`, `koin_admin_operations=0`; `wallets=18`; `owner_guard=0`; `users` grouping is `admin/ACTIVE=1`, `user/ACTIVE=3`, Owner rows 0. Role value is `user`, not `member`; no PII was selected.
+- Query metadata: all SELECT requests reported `rows_written=0`, `changed_db=false`; no DDL, DML, migration or provisioning was run.
+- Operational reconciliation/refresh recovery remains unexercised because production Koin account, ledger, round and policy tables are empty.
