@@ -2409,3 +2409,14 @@ Library file `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` reopened and ma
 - Main CI #1925 and audit PR #60 CI #1949 both validate SUCCESS; production deploy jobs SKIPPED.
 - Mode: production read-only inspection + audit-branch documentation. No production resource/data mutation.
 - Evidence: `evidence/run310-live-d1-public-provider-branch-recheck-20261219-0023wib.md`.
+
+
+
+## Run 311 — identity and deployment refresh (2026-12-19T01:38:10+07:00)
+
+- Current main: `a50563416a4ae7a969aeba8c26a7555a7058b4a5`.
+- Production Worker `biner`: version 89, version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic.
+- Domain `biner.my.id`; D1 binding `DB` to `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 28 applied migrations through `0028_winrate_multiplier_contract.sql`.
+- Current audit branch compare remains 1,198 ahead / 15 behind main; PR #60 draft/open. Candidate PR #126 is based on current main, 40 ahead / 0 behind, draft/open.
+- Production mode: read-only SELECT and Cloudflare metadata only; no DDL/DML, migration, secret values, provisioning, or deployment.
+- Evidence: `docs/gate0/evidence/run311-owner-zip-authority-20261219.md`.
