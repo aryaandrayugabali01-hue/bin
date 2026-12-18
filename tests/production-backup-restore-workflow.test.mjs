@@ -115,7 +115,7 @@ function buildRestoreSnapshotSql(policyInsert = 'seed') {
   ].filter(Boolean).join('\n');
 }
 
-function runRestoreVerifier(policyInsert = '') {
+function runRestoreVerifier(policyInsert = 'seed') {
   const directory = mkdtempSync(join(tmpdir(), 'biner-restore-verifier-'));
   const snapshotPath = join(directory, 'snapshot.sql');
   writeFileSync(snapshotPath, buildRestoreSnapshotSql(policyInsert));
