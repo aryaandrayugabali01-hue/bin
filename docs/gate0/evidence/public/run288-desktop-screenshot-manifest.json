@@ -1,5 +1,5 @@
 {
-  "captured_at": "2026-12-18T07:38:00+07:00",
+  "captured_at": "2026-12-18T07:40:00+07:00",
   "worker_version": "dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b",
   "deployment_id": "f5623454-2c7c-451e-a0c2-fb59e28edff1",
   "viewport": {
@@ -44,9 +44,9 @@
     {
       "url": "https://biner.my.id/owner/login",
       "artifact": "2026-12-18-owner-login-v89-1440x900.jpg",
-      "sha256": "4e031cfd0f4934d0bedb90244cf341d112e73a83e9fd64799f81500755318022",
-      "bytes": 8718,
-      "source": "fresh capture"
+      "sha256": "183bcaf3929d98f493b9e67f2d34c767077f8719ad83485a052b0967da8dfb48",
+      "bytes": 30134,
+      "source": "fresh capture with waitForSelector input[type=password] visible; 1500ms post-selector wait"
     }
   ],
   "route_status_source": "Run 287 Browser Rendering route smoke: 10/10 HTTP 200 at 390x844; screenshot endpoint does not independently expose status.",

@@ -2269,6 +2269,9 @@ Cloudflare Browser Rendering used viewport 1440×900 CSS px, DPR 1, desktop, ful
 | /privacy | evidence/public/privacy-desktop-1440.jpeg | 33a5f8d67611a0afc41490a6c118edf269b6a8f0639f407b7f739be9ac48e50a | 304,209 | Fresh 1440×900 capture produced the same Git blob SHA as this existing image; byte-for-byte identical |
 | /terms | evidence/public/2026-12-18-terms-v89-1440x900.jpg | efeae2b59c36e67c7685775ab5a5ca527f3e6564cb98001093f50addf60752eb | 328,972 | Fresh valid JPEG persisted in this run |
 | /admin/login | evidence/public/2026-12-18-admin-login-v89-1440x900.jpg | 589b0692c69597edf45ee0e6bcd44944b05036dea2ff1fedc6b86a613528b847 | 26,264 | Fresh valid JPEG persisted in this run |
-| /owner/login | evidence/public/2026-12-18-owner-login-v89-1440x900.jpg | 4e031cfd0f4934d0bedb90244cf341d112e73a83e9fd64799f81500755318022 | 8,718 | Fresh valid JPEG persisted in this run |
+| /owner/login | evidence/public/2026-12-18-owner-login-v89-1440x900.jpg | 183bcaf3929d98f493b9e67f2d34c767077f8719ad83485a052b0967da8dfb48 | 30,134 | Fresh valid JPEG persisted in this run |
 
 The first Run 288 PNG attempt artifacts were invalid because the large base64 response was truncated at the tool boundary. Those four PNG paths have been deleted; their previous SHA/byte claims are withdrawn. Only the JPEG artifacts listed above are accepted. The last verified 10-route smoke remains 10/10 HTTP 200 at 390×844 (Run 287); screenshot capture itself does not establish HTTP status. Numeric pixel-diff/SSIM against the approved historical reference remains incomplete, so public visual acceptance remains PARTIAL.
+
+
+Owner desktop capture correction: the first 1440×900 attempt was blank because it did not wait for the JavaScript-rendered password field. The accepted artifact above was recaptured with Browser Rendering waitForSelector input[type=password] (visible) and 1500ms post-selector wait; the form is visibly rendered. The initial blank artifact is superseded.
