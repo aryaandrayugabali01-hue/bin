@@ -56,3 +56,10 @@ The client intentionally remains no-auto-retry; idempotency-key reuse remains th
 No production Worker deployment, D1 migration/write, balance, ledger, round, settlement, user/session, secret, public page, or auth page was changed. The source/test changes exist only on the non-production candidate branch.
 
 **Gate 0 remains NO-GO.** API transport regression acceptance is pending exact-head CI. Production source parity, Owner readiness, schema/outcome conformance, public route smoke, and other Gate 0 critical items remain open.
+
+## 6. D1 legacy and schema detail (supplementary read-only SELECT)
+
+- Counts: users 5; legacy wallets 18; legacy ledger 0; deposit requests 0; withdrawal requests 0; exchange trades 0; sessions 4; auth identities 4. No personal rows were selected.
+- Actual koin_rounds DDL still constrains symbols to legacy .vxc values, payout_factor_bp to 85–95, and total_multiplier_bp to 18500–19500. Active ZIP requires the canonical symbol set and win-profit factor 89–95%; production schema remains incompatible.
+- koin_policy_versions table allows a BATCH_QUOTA enum value, but current-main insertPolicy rejects mode/distributionMode/batchSize and production triggers still enforce Probability/old payout constraints.
+- SELECT metadata rowsWritten=0. No production data or schema changed.
