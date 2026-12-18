@@ -6194,3 +6194,10 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - CI run `50364024468` SUCCESS: source pack PASS, dependency install PASS, all migrations on isolated local D1 PASS, source check and regression suite PASS; `npm test` reports 412/412 pass, 0 fail, 0 skipped. Worker deployment job SKIPPED.
 - No independent security review; Owner identity/custody and production Owner secrets remain unknown/absent. PR #126 not merged. Gate 0 remains NO-GO.
 - Evidence: `evidence/run311-owner-zip-authority-20261219.md`.
+
+
+
+### Run 311 follow-up — Cloudflare DNS route verification (2026-12-19T01:43+07:00)
+
+- Cloudflare zone `biner.my.id` is active and not paused; DNS query returns proxied AAAA `100::` and TXT verification record. workers.dev subdomain is `premiumdigital-id`.
+- Both custom-domain and workers.dev web-open/curl attempts failed before HTTP due tool/runtime URL or DNS resolution. HTTP status remains BELUM DIKETAHUI; no screenshots. DNS/Worker config unchanged.
