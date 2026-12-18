@@ -3917,3 +3917,12 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 
 - Exact-head Actions run 50210292224 for draft PR #114 completed SUCCESS. Steps: source pack, dependency install, full local D1 migration history, `npm run check`, `npm test`; output **378/378 passed, 0 failed, 0 skipped**. Deploy existing Worker was SKIPPED.
 - The targeted synthetic Owner preflight suite passed 9/9 locally. PR remains draft/unmerged; no production secret, Owner account, D1 row or Worker version changed.
+
+
+## Run 291 — PR #114 and production release guard — 2026-12-18T10:34:11+07:00
+
+- PR #114 head `49c4b9654a61015cd03fff2752464bb2c3152358` remains Draft/open/unmerged; no reviews are submitted.
+- GitHub Actions run `50210292224` completed SUCCESS: source pack, dependency install, full local D1 migration history, `npm run check`, and `npm test`; 378 passed, 0 failed, 0 skipped. Targeted Owner preflight suite passed 9/9. Worker deploy job SKIPPED.
+- Current `.github/workflows/deploy.yml` deploys only through manual `workflow_dispatch` with explicit YES for release authorization, D1 migration, and Worker deploy, plus exact audit-branch GO and backup/rollback evidence. Push/PR validation does not deploy.
+- Owner secret-name lookup remains NO-GO: only Admin/Google secret names exist; no Owner mode is configured. No secret values were read.
+- No production deployment, D1 migration, D1 write, provisioning, export, restore, or rollback was run. See [Run 291 evidence](evidence/run291-authority-pr114-worker-d1-conformance-20261218-1034wib.md).
