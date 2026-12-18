@@ -3,32 +3,78 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import {
   fetchOwnerSecretNames,
-  missingOwnerSecretNames,
-  REQUIRED_OWNER_SECRET_NAMES
+  resolveOwnerAuthMode,
+  OWNER_AUTH_SECRET_NAMES
 } from '../scripts/check-owner-secrets.mjs';
 
 const workflow = await readFile(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8');
 const script = await readFile(new URL('../scripts/check-owner-secrets.mjs', import.meta.url), 'utf8');
 
-test('Owner preflight requires all three documented secret names', () => {
-  assert.deepEqual(REQUIRED_OWNER_SECRET_NAMES, [
+test('Owner direct-login mode accepts the credential pair without a bootstrap key', () => {
+  assert.deepEqual(OWNER_AUTH_SECRET_NAMES, [
     'OWNER_USERNAME',
     'OWNER_PASSWORD',
     'BINER_BOOTSTRAP_KEY'
   ]);
   assert.deepEqual(
-    missingOwnerSecretNames([{ name: 'OWNER_USERNAME' }, { name: 'OWNER_PASSWORD' }]),
-    ['BINER_BOOTSTRAP_KEY']
+    resolveOwnerAuthMode([{ name: 'OWNER_USERNAME' }, { name: 'OWNER_PASSWORD' }]),
+    { ok: true, mode: 'DIRECT_CREDENTIALS', missing: [], reason: null }
   );
 });
 
-test('Owner preflight accepts the complete name set and ignores secret values', () => {
-  const rows = REQUIRED_OWNER_SECRET_NAMES.map(name => ({
-    name,
-    type: 'secret_text',
-    value: 'must-not-be-read-or-logged'
-  }));
-  assert.deepEqual(missingOwnerSecretNames(rows), []);
+test('Owner bootstrap mode accepts only the bootstrap key when direct credentials are absent', () => {
+  assert.deepEqual(
+    resolveOwnerAuthMode([{ name: 'BINER_BOOTSTRAP_KEY' }]),
+    { ok: true, mode: 'BOOTSTRAP_KEY', missing: [], reason: null }
+  );
+});
+
+test('Owner preflight rejects a partial direct-credential pair even if a bootstrap key exists', () => {
+  assert.deepEqual(
+    resolveOwnerAuthMode([{ name: 'OWNER_USERNAME' }, { name: 'BINER_BOOTSTRAP_KEY' }]),
+    {
+      ok: false,
+      mode: null,
+      missing: ['OWNER_PASSWORD'],
+      reason: 'OWNER_CREDENTIAL_PAIR_INCOMPLETE'
+    }
+  );
+  assert.deepEqual(
+    resolveOwnerAuthMode([{ name: 'OWNER_PASSWORD' }]),
+    {
+      ok: false,
+      mode: null,
+      missing: ['OWNER_USERNAME'],
+      reason: 'OWNER_CREDENTIAL_PAIR_INCOMPLETE'
+    }
+  );
+});
+
+test('Owner preflight fails closed when neither supported authentication mode is configured', () => {
+  assert.deepEqual(
+    resolveOwnerAuthMode([{ name: 'ADMIN_USERNAME' }, { name: 'ADMIN_PASSWORD' }]),
+    {
+      ok: false,
+      mode: null,
+      missing: ['OWNER_USERNAME', 'OWNER_PASSWORD', 'BINER_BOOTSTRAP_KEY'],
+      reason: 'OWNER_AUTH_MODE_NOT_CONFIGURED'
+    }
+  );
+});
+
+test('When both modes are named, direct login takes precedence exactly as the runtime does', () => {
+  assert.equal(
+    resolveOwnerAuthMode(OWNER_AUTH_SECRET_NAMES.map(name => ({ name }))).mode,
+    'DIRECT_CREDENTIALS'
+  );
+});
+
+test('Owner secret-name preflight ignores secret values entirely', () => {
+  const row = { name: 'OWNER_USERNAME' };
+  Object.defineProperty(row, 'value', {
+    get() { throw new Error('secret value must never be read'); }
+  });
+  assert.equal(resolveOwnerAuthMode([row, { name: 'OWNER_PASSWORD' }]).ok, true);
   assert.doesNotMatch(script, /row\.value|secret\.value|\.value\b/);
 });
 
@@ -47,7 +93,7 @@ test('Cloudflare lookup returns names only and never copies secret values', asyn
         status: 200,
         json: async () => ({
           success: true,
-          result: REQUIRED_OWNER_SECRET_NAMES.map(name => ({
+          result: OWNER_AUTH_SECRET_NAMES.map(name => ({
             name,
             type: 'secret_text',
             value: 'synthetic-value-must-not-escape'
@@ -59,7 +105,7 @@ test('Cloudflare lookup returns names only and never copies secret values', asyn
 
   assert.match(requestUrl, /accounts\/account-qa\/workers\/scripts\/biner\/secrets$/);
   assert.equal(requestHeaders.Authorization, 'Bearer synthetic-token');
-  assert.deepEqual(names, REQUIRED_OWNER_SECRET_NAMES);
+  assert.deepEqual(names, OWNER_AUTH_SECRET_NAMES);
   assert.equal(names.some(value => value.includes('synthetic-value')), false);
 });
 

@@ -2,13 +2,16 @@ import { readFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const REQUIRED_OWNER_SECRET_NAMES = Object.freeze([
+export const OWNER_AUTH_SECRET_NAMES = Object.freeze([
   'OWNER_USERNAME',
   'OWNER_PASSWORD',
   'BINER_BOOTSTRAP_KEY'
 ]);
 
-export function missingOwnerSecretNames(secretRows) {
+// The runtime supports two mutually exclusive Owner authentication modes:
+// 1. direct login: OWNER_USERNAME + OWNER_PASSWORD
+// 2. first-time bootstrap: BINER_BOOTSTRAP_KEY, with both direct credentials absent
+export function resolveOwnerAuthMode(secretRows) {
   if (!Array.isArray(secretRows)) {
     throw new TypeError('Cloudflare Worker secret-name response must be an array.');
   }
@@ -17,7 +20,30 @@ export function missingOwnerSecretNames(secretRows) {
       .filter(row => row && typeof row.name === 'string')
       .map(row => row.name)
   );
-  return REQUIRED_OWNER_SECRET_NAMES.filter(name => !names.has(name));
+  const hasUsername = names.has('OWNER_USERNAME');
+  const hasPassword = names.has('OWNER_PASSWORD');
+  const hasBootstrapKey = names.has('BINER_BOOTSTRAP_KEY');
+
+  if (hasUsername !== hasPassword) {
+    return {
+      ok: false,
+      mode: null,
+      missing: [hasUsername ? 'OWNER_PASSWORD' : 'OWNER_USERNAME'],
+      reason: 'OWNER_CREDENTIAL_PAIR_INCOMPLETE'
+    };
+  }
+  if (hasUsername && hasPassword) {
+    return { ok: true, mode: 'DIRECT_CREDENTIALS', missing: [], reason: null };
+  }
+  if (hasBootstrapKey) {
+    return { ok: true, mode: 'BOOTSTRAP_KEY', missing: [], reason: null };
+  }
+  return {
+    ok: false,
+    mode: null,
+    missing: [...OWNER_AUTH_SECRET_NAMES],
+    reason: 'OWNER_AUTH_MODE_NOT_CONFIGURED'
+  };
 }
 
 export async function fetchOwnerSecretNames({
@@ -64,15 +90,19 @@ async function main() {
     scriptName: config.name,
     token
   });
-  const missing = missingOwnerSecretNames(names);
+  const mode = resolveOwnerAuthMode(names.map(name => ({ name })));
 
-  if (missing.length) {
-    console.error('Missing required Owner Worker secret names: ' + missing.join(', '));
+  if (!mode.ok) {
+    const detail = mode.reason === 'OWNER_CREDENTIAL_PAIR_INCOMPLETE'
+      ? 'OWNER_USERNAME and OWNER_PASSWORD must be configured together.'
+      : 'Configure either OWNER_USERNAME + OWNER_PASSWORD, or BINER_BOOTSTRAP_KEY with both direct credentials absent.';
+    console.error('Owner authentication preflight failed (' + mode.reason + '): ' + detail +
+      ' Missing names: ' + mode.missing.join(', '));
     process.exitCode = 1;
     return;
   }
 
-  console.log('Required Owner Worker secret names are present.');
+  console.log('Owner authentication preflight passed using ' + mode.mode + '.');
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
