@@ -66,3 +66,13 @@ Production Owner identity, approver, custodians, recovery authority, and the for
 - Gate 0 remains **NO-GO**: exact-head CI and independent review are pending; Owner identity/custody and secret bindings are absent; public HTTP status/screenshots are unavailable; backup/restore and Worker rollback rehearsals are incomplete; production source/schema parity is not established.
 - No production Worker, D1, traffic, public/auth page, balance, ledger, round, settlement, user, session, or secret was changed.
 - Next exact task: `G0-RUN312-EXACT-HEAD-CI-OWNER-REVIEW-AND-RESTORE-ROLLBACK-EVIDENCE` — close the exact-head CI result on PR #126, inspect test logs and remaining Owner bootstrap risks, and continue non-destructive backup/restore plus Worker rollback evidence.
+
+
+## 8. D1 schema/trigger proof and restore/rollback metadata — follow-up at 01:39 Asia/Jakarta
+
+- Production `koin_rounds` schema separates `effective_winrate_bp` (0–10000) from payout columns `win_profit_percent` (85–95) and `total_multiplier_bp` (18500–19500). `koin_policy_versions.target_winrate_bp` is the policy target field. This directly proves that 85–95 in the current production schema is a payout profit percentage, not Winrate.
+- Source `src/koin-engine.js` on main: line 83 maps `effective_winrate_bp` to effective Winrate; lines 94–95 map `win_profit_percent` and `total_multiplier_bp` to payout fields; lines 173–190 explicitly generate a random 85–95 profit percent and total 1.85x–1.95x; lines 264+ persist `effective_winrate_bp` separately.
+- Production trigger `koin_policy_config_only_winrate` rejects `BATCH_QUOTA`/batch size on policy insert. Trigger `koin_round_probability_only` rejects non-PROBABILITY rounds and any batch ID/position; it also requires payout snapshot bounds 18500–19500. The batch table and round/table CHECK constraints exist, but the triggers prevent the active batch path. Batch rows remain 0.
+- D1 database metadata confirms version `production`; read-only Time Travel bookmark returned `0000038e-00000000-00005145-510a346c42182f3042d3ebcf26fd1f52`. This is a current bookmark only, not a completed restore rehearsal.
+- Worker v88 rollback candidate `e24e7101-f494-4947-844a-e8c5a5b2721d` was inspected read-only. It has the same `DB` D1 binding UUID as v89 (`25ca82bc-ff0a-48ef-8a53-71cfa9832485`) and the same Admin/Google secret binding names. No rollback was executed; code/static asset compatibility and rollback rehearsal remain open.
+- D1 Time Travel restore is destructive and overwrites the database in place; no production restore was attempted. Cloudflare Workers rollback routes 100% traffic to the selected version but does not revert D1 state. See official docs listed in section 6.
