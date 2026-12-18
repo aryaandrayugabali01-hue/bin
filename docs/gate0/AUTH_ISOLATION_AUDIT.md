@@ -3237,3 +3237,9 @@ PR #108 latest head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, CI #1646 SUCCESS
 - PR #117 merged as `3999a6df6d46c9ea416d26fcd1eb48c75354ba73`; exact-head CI PASS and Codex review no findings. The D1 SELECT metadata guard now checks `rows_written===0`; PR #116 P1 thread is resolved.
 - This does not initialize the Owner. Live D1 remains Owner=0 and owner_guard=0; Worker secret metadata still lacks `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY`. Secret values were never read.
 - Owner identity, credential issuance/custody and live Owner session acceptance remain NO-GO. No user/session/secret was changed.
+
+
+## Run 299 final CI verification (2026-12-18T17:30:25+07:00)
+
+- PR #117 fix merged as main `3999a6df6d46c9ea416d26fcd1eb48c75354ba73`; exact-head CI and post-merge main push CI both SUCCESS; Codex review no findings; PR #116 P1 thread resolved.
+- Owner provisioning/custody remains unresolved: live Owner=0, owner_guard=0; direct Owner and bootstrap secret bindings absent. No Owner or credentials were created.
