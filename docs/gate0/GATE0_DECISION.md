@@ -8015,3 +8015,24 @@ Fresh public web probes for root, privacy, terms, and health did not return HTTP
 Run 310 production SQL was SELECT-only (`rows_written=0`, `changed_db=false`). No public/auth page, production Worker, D1 schema/data, balance, ledger, round, settlement, user, session, Owner, or secret was changed.
 
 Evidence: `evidence/run310-live-d1-public-provider-branch-recheck-20261219-0023wib.md`.
+
+
+
+## Run 311 — current decision matrix refresh (2026-12-19T01:38:10+07:00)
+
+| Decision area | Result | Evidence / consequence |
+|---|---|---|
+| Active ZIP and manifest | PASS | Exact SHA verified; ZIP integrity PASS; 64/64 manifest hashes PASS. |
+| Repository/Worker/D1 identity | PASS for identity | main SHA, Worker v89/100%, deployment ID, domain and D1 binding UUID rechecked. |
+| Production D1 snapshot | PASS for read-only inventory | 28 migrations through 0028; Owner/guard 0; Koin accounts/ledger/rounds/policy versions/batches 0; legacy wallets 18; rows_written=0. |
+| Owner production readiness | NO-GO | Owner/owner_guard absent; Owner secret names absent; identity, approver, custodian and recovery authority BELUM DIKETAHUI. |
+| Owner security candidate | PARTIAL | PR #126 draft, mergeable, 40 ahead/0 behind; candidate code/test changes exist; exact-head CI #50362463950 still IN_PROGRESS and no independent review. PR #102 remains non-mergeable. |
+| Public HTTP and screenshots | PARTIAL / BELUM DIKETAHUI | Web open inaccessible; curl DNS resolution failed before HTTP; no status or new screenshot hash. |
+| Outcome/Admin contract | NO-GO | ZIP requires PROBABILITY and BATCH_QUOTA; profit factor 0.89–0.95 after MENANG; total prize 1.89x–1.95x. Main/source/migrations still contain conflicting payout/distribution settings. |
+| Numeric initial Winrate / stake bounds | BELUM DIKETAHUI | ZIP does not specify numeric Global seed or fixed stake min/max. Source/migration values are not product authority. |
+| Backup/restore and Worker rollback | NO-GO | D1 restore is destructive and has not been rehearsed in isolated QA; Worker rollback rehearsal and schema compatibility proof remain absent. |
+| Market data licensing/entitlement | NO-GO | External display plan, exchange licensing, regional approval and exact pair support remain unverified. |
+
+**Correction:** 85–95% is not Winrate. The active ZIP defines Winrate separately at 0–100%; the 0.89–0.95 factor is profit only after MENANG. Any earlier text that conflates them is superseded by this correction.
+
+Overall Gate 0 remains **NO-GO**. No production DDL/DML, migration, secret mutation, Owner/user provisioning, Worker deploy, traffic change, public/auth change, or Koin mutation occurred. Evidence: `docs/gate0/evidence/run311-owner-zip-authority-20261219.md`.
