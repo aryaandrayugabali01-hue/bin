@@ -2430,3 +2430,15 @@ Library file `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` reopened and ma
 - Active D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 28 applied migrations through 0028.
 - Raw deployed `index.js` module SHA-256 `da2456a6586d948b2b6270a2b3e8189fbd49097a80e71108f71a1e1b2b99f5f7`; source-map SHA-256 `148e7bd4b18a18c8d1ec089705861855f78f77b9c4a24b68bef3520c641d2742`.
 - See `evidence/run312-live-worker-v89-koin-admin-write-surface-20261219-0156wib.md`.
+
+
+
+## Run 314 — identity refresh (2026-12-19T03:27:32+07:00)
+
+- Active ZIP SHA-256 reverified: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; 65 ZIP entries, 64/64 manifest hashes match, CRC PASS.
+- Current main: `a50563416a4ae7a969aeba8c26a7555a7058b4a5`; audit branch before this run: `c22e23cdcdf1573f881f2d3884cd18cbe3af13b1`.
+- Worker `biner` v89, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic; domain `biner.my.id`.
+- D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 28 migrations through 0028.
+- Worker bindings expose DB, Admin credential names, and Google OAuth secret names; Owner credential/bootstrap-key names are absent. Secret values were not read.
+- Production mode remained read-only; no Worker, D1, traffic, public/auth, user, session, balance, ledger, round, settlement, or secret changes.
+- Evidence: `evidence/run314-owner-bootstrap-koin-write-gate-20261219-0327wib.md`.
