@@ -4161,3 +4161,10 @@ PR #108 exact head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, Actions run #1646
 - Current CI's 389/389 pass includes tests/admin-winrate-slider.test.mjs (six slider tests), tests/koin-admin-ui.test.mjs (three UI tests) and tests/koin-engine.test.mjs. The engine test explicitly asserts at line 275 that BATCH_QUOTA is retired; the UI test asserts 1.85x–1.95x total payout.
 - Therefore CI is green against a stale/contradictory product contract, not the active ZIP's BATCH_QUOTA and 0.89–0.95 profit factor. No three-artboard acceptance suite exists in the inspected tests. Gate 0 remains NO-GO.
 - Evidence: evidence/run300-admin-winrate-3-screen-acceptance-20261218.md.
+
+
+## Run 300 — Member 14-state test coverage audit (2026-12-18T17:58:31+07:00)
+
+- Existing member-koin-ui.test.mjs has tests for drawer, symbol selection, preview/confirmation, profile, log, Top Up, notifications inbox, logout and result gating. It does not cover a dedicated processing screen, active-round countdown/reconnect state, Koin ledger detail, notification detail, or each of the four empty-state variants.
+- Current source-level acceptance matrix: 6 PASS, 6 PARTIAL, 2 MISSING. Missing state18 ledger detail and state19 notification detail; partial states13/14/15/16/17/22. Existing green CI does not close these mockup acceptance gaps.
+- Evidence: evidence/run300-member-14-state-acceptance-20261218.md.
