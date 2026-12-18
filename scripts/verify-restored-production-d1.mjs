@@ -29,11 +29,11 @@ try {
   const userCount = Number(db.prepare('SELECT COUNT(*) AS count FROM users').get().count);
   assert.ok(userCount > 0, 'production snapshot must preserve user records');
 
-  const activeAdminCount = Number(db.prepare("SELECT COUNT(*) AS count FROM users WHERE role='admin' AND status='ACTIVE'").get().count);
+  const activePrivilegedActorCount = Number(db.prepare("SELECT COUNT(*) AS count FROM users WHERE role IN ('admin','owner') AND status='ACTIVE'").get().count);
   const globalPolicies = db.prepare("SELECT id,target_winrate_bp,is_enabled FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL ORDER BY version DESC").all();
   const seedPolicy = globalPolicies.find(row => row.id === 'global-winrate-default-50-20261218');
-  if (activeAdminCount > 0) {
-    assert.ok(globalPolicies.length > 0, 'an active Admin with no prior Global policy must receive the approved 50% seed');
+  if (activePrivilegedActorCount > 0) {
+    assert.ok(globalPolicies.length > 0, 'an active Admin/Owner with no prior Global policy must receive the approved 50% seed');
   }
   if (seedPolicy) {
     assert.equal(Number(seedPolicy.target_winrate_bp),5000,
@@ -71,12 +71,12 @@ try {
   console.log('RESTORED_LOCAL_FOREIGN_KEYS: PASS');
   console.log('CANONICAL_KOIN_SYMBOL_SCHEMA: PASS');
   console.log('KOIN_MAX_STAKE_50000: PASS');
-  console.log('GLOBAL_WINRATE_SEED_50: ' + (seedPolicy ? 'PASS' : (globalPolicies.length > 0 ? 'EXISTING_POLICY_PRESERVED' : 'NO_ACTIVE_ADMIN_ACTOR')));
+  console.log('GLOBAL_WINRATE_SEED_50: ' + (seedPolicy ? 'PASS' : (globalPolicies.length > 0 ? 'EXISTING_POLICY_PRESERVED' : 'NO_ACTIVE_PRIVILEGED_ACTOR')));
   console.log('GLOBAL_POLICY_STATE: ' + globalPolicyState);
   console.log('GLOBAL_POLICY_ROWS: ' + globalPolicies.length);
   console.log('ACTIVE_GLOBAL_POLICY_ROWS: ' + Number(activeGlobal.count));
   console.log('USER_COUNT_PRESENT: ' + userCount);
-  console.log('ACTIVE_ADMIN_COUNT: ' + activeAdminCount);
+  console.log('ACTIVE_PRIVILEGED_ACTOR_COUNT: ' + activePrivilegedActorCount);
   console.log('KOIN_ACCOUNT_ROWS: ' + koinAccountCount);
   console.log('KOIN_LEDGER_ROWS: ' + ledgerCount);
   console.log('KOIN_ROUND_ROWS: ' + roundCount);
