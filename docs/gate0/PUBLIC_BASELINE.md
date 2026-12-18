@@ -2306,3 +2306,12 @@ Owner desktop capture correction: the first 1440×900 attempt was blank because 
 - Last complete successful route set remains Run 289: 19 paths checked, 16×200, 2×404, 1×410; all canonical and alias public/auth paths were 200. Numeric pixel-diff/SSIM remains incomplete.
 - No public/auth source, production Worker, or D1 change.
 
+
+
+## Run 294 — fresh route subset and same-viewport visual diagnostic — 2026-12-18T13:37:46+07:00
+
+- Cloudflare Browser Rendering GET smoke at 390×844/DPR1: `/`, `/index.html`, `/privacy`, `/terms`, `/admin/login`, `/owner/login`, `/api/health`, and `/api/config` all returned HTTP 200. This is a fresh 8-route subset; the last full route inventory remains Run 289 (19 paths).
+- Captured root at 390×844, DPR1, viewport-only JPEG quality 60. New screenshot SHA-256 `074d825cc1e1ab054c007be82e356fb91b55f80be346fea82e6f737cf467375f`, 40722 bytes; artifact `evidence/public/run294-home-v89-390x844-20261218-1338wib.jpeg.base64`.
+- Compared with existing v89 capture `home-v89-390x844-20261217-2233wib.jpeg.base64`, same 390×844 dimensions: global luminance SSIM 0.9734903253; mean absolute luminance difference 2.7941351051; exact RGB pixel fraction 0.8927117511.
+- This is a same-version repeatability diagnostic, not a comparison to an approved historical release screenshot. The active ZIP does not define an SSIM acceptance threshold; visual acceptance remains open. No route status outside this 8-path subset is inferred.
+- No public/auth source change or production deployment. See [Run 294](evidence/run294-live-owner-d1-rollback-public-20261218-1337wib.md).
