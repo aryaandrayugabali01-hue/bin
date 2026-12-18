@@ -5,6 +5,8 @@ import test from 'node:test';
 
 const seedMigration = await readFile(new URL('../migrations/0031_seed_global_winrate_50.sql', import.meta.url), 'utf8');
 const stakeMigration = await readFile(new URL('../migrations/0032_koin_max_stake_50000.sql', import.meta.url), 'utf8');
+const memberUi = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
+const koinEngine = await readFile(new URL('../src/koin-engine.js', import.meta.url), 'utf8');
 
 function policyDatabase({ admin = true, existingGlobal = false } = {}) {
   const db = new DatabaseSync(':memory:');
@@ -162,4 +164,12 @@ test('migration 0032 preserves historical rounds and caps new stakes at 50,000 K
   } finally {
     db.close();
   }
+});
+
+test('Member Arena, browser readiness and server validation all use the 50,000 Koin cap', () => {
+  assert.match(memberUi,/max="50000"/);
+  assert.ok(memberUi.includes('amount>50000'));
+  assert.ok(memberUi.includes('Nominal 100.00–50,000.00 Koin.'));
+  assert.match(koinEngine,/const MAX_ROUND_STAKE_CENTS = 50000 \* 100;/);
+  assert.ok(koinEngine.includes('Modal ronde harus antara 100,00 dan 50.000,00 Koin.'));
 });
