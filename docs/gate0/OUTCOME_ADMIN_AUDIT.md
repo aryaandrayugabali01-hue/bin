@@ -1437,3 +1437,12 @@ Current-main migration `0029_seed_global_winrate_50.sql` inserts a fixed Global 
 - Production D1 remains at migration 0028; migration 0029 was not applied. No production Worker, D1, balance, ledger, round, settlement, user, session or secret changed.
 - PR #115 rollback regression was updated to use the new no-op migration filename at head `40e8ff1e195132a7317078e3e6db3060bd495fe7`; exact-head Actions #1745 was in progress at capture.
 - The 50% seed mismatch is closed in main source, but restore rehearsal remains unverified because the GitHub Actions Cloudflare token secret availability is BELUM DIKETAHUI and the current restore workflow has not been dispatched. BATCH_QUOTA/payout, Owner custody, v88 rollback, market/public/Member acceptance remain critical blockers.
+
+
+## Run 295 — active Worker and live trigger conformance (2026-12-18T14:27:08+07:00)
+
+- Active Worker version 89 / deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1` was re-read from Cloudflare. Active bundle markers show PROBABILITY-only behavior, no BATCH_QUOTA marker, and the 85% payout lower bound marker; this matches current main `src/koin-engine.js` blob `a7f05d48dc95c113fa9651cf179af580cceb95d2` lines 138, 173, 187–190, 338 and 354.
+- Live D1 trigger query confirms `koin_policy_config_only_winrate` rejects Global non-PROBABILITY policies and `koin_round_probability_only` rejects BATCH_QUOTA rounds. Settlement trigger enforces `win_profit_percent BETWEEN 85 AND 95` and total multiplier 18500–19500 bp. This is direct production schema evidence, not only migration-source inference.
+- Live D1 round table still restricts symbols to legacy `.vxc` values; canonical four-symbol migration 0030 is not applied (production history ends at 0028).
+- The active ZIP requires both PROBABILITY and BATCH_QUOTA with isolated Global/Per User batches and payout factor 89–95%. Therefore outcome distribution, payout bounds and canonical symbol schema remain critical **NO-GO** blockers.
+- No policy, outcome, round, settlement, ledger or balance mutation occurred. Evidence: [Run 295](evidence/run295-profile-ab-d1-worker-live-20261218-1427wib.md).
