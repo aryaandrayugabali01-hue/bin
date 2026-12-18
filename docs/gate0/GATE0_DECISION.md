@@ -7199,3 +7199,12 @@ The active ZIP contract still conflicts with production schema/triggers (BATCH_Q
 
 Detailed evidence: [Run 293](evidence/run293-owner-auth-mode-preflight-d1-rollback-refresh-20261218-1228wib.md).
 
+
+## Run 293 final validation closure — 2026-12-18T12:34+07:00
+
+Main post-merge CI #1736 is now SUCCESS: full local migration history, source pack, `npm run check`, and `npm test` passed 378/378 with no failures or skips; production deploy was SKIPPED. This validates the merged Owner preflight source fix, not production Owner issuance or full Gate 0 acceptance.
+
+Public revalidation obtained one fresh root HTTP 200; the next Browser Rendering request was rate-limited HTTP 429/code 2001. No 429 is attributed to the origin. Run 289 remains the last complete 19-path public smoke. Numeric screenshot comparison remains pending.
+
+**GATE0_DECISION: NO-GO.** Production Owner configuration/custody, payout/BATCH_QUOTA schema mismatch, restore/rollback compatibility, market data contract, public SSIM, and Member acceptance remain unresolved. No production mutation occurred.
+
