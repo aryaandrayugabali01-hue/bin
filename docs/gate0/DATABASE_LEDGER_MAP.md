@@ -2147,3 +2147,13 @@ A local in-memory SQLite fixture using the migration 0028 settlement trigger rej
 
 - Final read-only SELECT after main merge reconfirmed `applied_migrations=28`, latest `0028_winrate_multiplier_contract.sql`, `koin_accounts=0`, `koin_ledger=0`, `koin_rounds=0`, `owners=0`, `owner_guard_rows=0`.
 - D1 metadata: `rows_written=0`, `changed_db=false`, `size_after=438272`. No schema/data change occurred after PR #116 merge.
+
+
+## Run 299 — fresh production D1 inventory (2026-12-18T17:30:25+07:00)
+
+- Cloudflare API confirms `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, version `production`, 24 application tables.
+- Applied migrations remain 28 through `0028_winrate_multiplier_contract.sql`; migrations 0029 and 0030 are present on main and passed only on isolated local D1 in CI.
+- Read-only counts: Owner=0, owner_guard=0, active Admin=1, active user-role Members=3, legacy wallets=18, Koin accounts/ledger/rounds/policy versions/policy batches/Admin operations=0.
+- Direct D1 SELECT metadata: `changed_db=false`, `rows_written=0`; D1 Studio read-only inventory/count queries report `rowsWritten=0`. No DDL/DML/migration/provisioning was executed.
+- Operational Koin reconciliation remains untested because production Koin tables have no operational rows.
+- Evidence: `evidence/run299-live-owner-d1-main-ci-and-preflight-regression-20261218-1730wib.md`.
