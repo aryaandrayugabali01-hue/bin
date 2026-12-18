@@ -1179,3 +1179,10 @@ Loading/error/empty: partial request failures are collected and reflected in koi
 - Full-text search across all active ZIP documents outside 99_ARSIP_NON_AKTIF found no 50,000/100,000/minimum-stake/maximum-stake specification. The earlier sentence stating the final ZIP maximum is 50,000 is unsupported and is superseded by this correction.
 - Current UI/source still exposes 100–100,000 as an implementation constraint. Since the active package does not define a numeric stake range, record the approved min/max as BELUM DIKETAHUI rather than treating 100,000 as a proven ZIP conflict. Other route, navigation, disclosure, state and payout mismatches remain open.
 - Evidence: evidence/run300-live-d1-worker-source-recheck-20261218-1758wib.md.
+
+
+## Run 300 — deployed v89 to current-main Member/Admin delta map (2026-12-18T17:58:31+07:00)
+
+- src/ui.js deployed blob 851cf271f31aa8fbd5b17cbb80eb60ef197c5c65; current-main blob d2b5a7cd2c54ac2da15aa976127bb141fbfbf693; compare reports 355 additions/121 deletions. Lines 1–3767 and authView() are identical. Changes after that point add Koin Member state/data/views and Admin Winrate controls; refresh() invokes the Koin loader only when role=user and portal=user.
+- src/koin-engine.js differs by one symbol-allowlist line between deployed v89 and current main. Current main uses the four canonical reference symbols; v89 still uses the legacy .vxc list. The engine's PROBABILITY-only and 85–95% payout contract remains unchanged.
+- Source-level public/auth impact is PASS; visual public baseline remains PARTIAL. Evidence: evidence/run300-main-v89-delta-review-20261218.md.
