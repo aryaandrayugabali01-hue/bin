@@ -3273,3 +3273,10 @@ PR #108 latest head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, CI #1646 SUCCESS
 - currentUser() resolves the caller from the session cookie/token hash and sessions JOIN users; Owner sessions additionally require singleton owner_guard match. Route selection keeps Member/Admin/Owner cookies separate. Koin handlers require role=user for Member routes and admin/owner for Admin Koin routes; actor identity is always user.id/user.role from session.
 - A/B regression coverage: Koin account/stats/round-list/ledger ignores foreign user_id query values; round detail returns 404 for foreign owner; notifications list/read is user-scoped and cross-user IDs return 404. Profile/password source binds user.id, but no dedicated A/B tampering test was found; mark profile coverage PARTIAL.
 - Production Owner remains NO-GO: Owner count/owner_guard/active Owner/guard match are all zero; OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent from Worker binding names. Secret values were not accessed. Evidence: evidence/run300-owner-session-isolation-20261218.md.
+
+
+## Run 300 — Owner bootstrap and release preflight readiness (2026-12-18T17:58:31+07:00)
+
+- scripts/check-owner-secrets.mjs accepts only OWNER_USERNAME + OWNER_PASSWORD as a pair or BINER_BOOTSTRAP_KEY for first claim while owner_count=0. It reads names/types only and validates a fixed SELECT with rows_written=0. After an Owner exists, direct credentials are required; bootstrap key alone cannot recover it.
+- Current production has no Owner, no owner_guard and none of the three required Owner secret bindings. Expected preflight result: OWNER_AUTH_MODE_NOT_CONFIGURED. The bootstrap route requires a 256-bit/64-hex key, dual rate limit and one atomic batch to create singleton guard, promote the first Member, issue Owner session, audit and revoke Member session.
+- deploy.yml verifies exact audit branch HEAD, Gate 0 GO, backup/restore PASS and Worker rollback PASS before Owner preflight, migrations and deploy. Production release remains blocked by Owner preflight. Evidence: evidence/run300-owner-bootstrap-production-readiness-20261218.md.
