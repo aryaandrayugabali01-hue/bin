@@ -884,3 +884,11 @@ This is an additional blocker: Koin Arena itself does not call this endpoint and
 - Ticker `updatedAt` is generated from local fetch time, not an upstream provider timestamp. Candle timestamps are present, but the public snapshot does not expose the provider's source timestamp. The active ZIP does not specify an approved stale threshold; current 60s behavior is implementation evidence, not a product acceptance decision.
 - Existing fallback/resilience tests cover current provider order, PAXG proxy and stale-cache behavior; they do not assert the active ZIP's four symbols/five timeframes. The `getLiveTradeMarketData` export has no caller found in `src/index.js`; production caller ownership remains BELUM DIKETAHUI.
 - **Gate 0 market status: NO-GO** until the four required symbols and five timeframes are mapped, EUR/USD/XAU/USD are served correctly, upstream timestamps/freshness are surfaced, stale threshold is approved, and error/rate-limit behavior is accepted.
+
+
+## Run 299 follow-up — current-main Market Reference contract (2026-12-18T17:30:25+07:00)
+
+- `src/market-data.js` blob `d6913319fcdf4268022f8ef6cee02b157f24fc43`: chart intervals are 1m/5m/15m/1H/4H/1D/1W/1M (30m absent); chart symbols are PAXG/BTC/ETH/BNB/SOL/XRP/GOLD; Kraken/Binance/CoinGecko ticker sources cover PAXG/BTC/ETH/BNB/SOL/XRP, not XAU/USD or EUR/USD. Cache TTL is 5s; stale cached fallback up to 60s.
+- `src/index.js` blob `703d651298f3c33f82819ee94c4afff0263de876`, lines 635–640: GET `/api/market` calls `marketData()` without passing the symbol query and returns a generic snapshot or an unavailable payload. The query parameter is accepted by the route guard but not dispatched to the chart-symbol loader.
+- Active ZIP requires BTC/USDT, ETH/USDT, XAU/USD, EUR/USD and 1m/5m/15m/30m/1H. Current main source does not match the symbol/timeframe contract. Active Worker v89 predates current main; exact deployed source mapping remains BELUM DIKETAHUI.
+- Market Reference remains NO-GO; no implementation or live market/trading action was performed. Evidence: `evidence/run299-market-reference-source-recheck-20261218.md`.
