@@ -8036,3 +8036,12 @@ Evidence: `evidence/run310-live-d1-public-provider-branch-recheck-20261219-0023w
 **Correction:** 85–95% is not Winrate. The active ZIP defines Winrate separately at 0–100%; the 0.89–0.95 factor is profit only after MENANG. Any earlier text that conflates them is superseded by this correction.
 
 Overall Gate 0 remains **NO-GO**. No production DDL/DML, migration, secret mutation, Owner/user provisioning, Worker deploy, traffic change, public/auth change, or Koin mutation occurred. Evidence: `docs/gate0/evidence/run311-owner-zip-authority-20261219.md`.
+
+
+
+## Run 311 follow-up — trigger-level outcome and recovery evidence (2026-12-19T01:39+07:00)
+
+- Production schema/source prove 85–95 is `win_profit_percent` payout, while `effective_winrate_bp` is the Winrate snapshot. The earlier assistant description of 85–95% as Winrate was incorrect. Active ZIP payout profit factor is 0.89–0.95; total prize 1.89x–1.95x including stake.
+- Production triggers reject BATCH_QUOTA on policy and round inserts despite batch tables and CHECK constraints existing. Outcome/Admin contract remains NO-GO.
+- D1 current Time Travel bookmark is retrievable; no restore rehearsal. Worker v88 shares the active v89 D1 binding UUID; no rollback rehearsal or static-asset compatibility proof. Recovery remains PARTIAL / NO-GO.
+- Evidence: `docs/gate0/evidence/run311-owner-zip-authority-20261219.md`. No production data or deployment changed.
