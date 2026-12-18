@@ -5906,3 +5906,30 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Cloudflare v89 metadata says source=wrangler/version_upload, but has no Git commit SHA/build run ID. Nearby GitHub run 49463356231 was validate-only; current release-gated deploy workflow merged later.
 - Active Worker version/traffic verified, but exact deployed source commit remains BELUM DIKETAHUI. No redeploy performed.
 - Evidence: `evidence/run299-worker-v89-provenance-20261218.md`.
+
+## Run 300 — G0-LIVE-D1-WORKER-SOURCE-REVALIDATION-056
+
+- Timestamp: 2026-12-18T17:58:31+07:00 (Asia/Jakarta).
+- Authoritative ZIP: BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip; original name BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip; SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad. ZIP CRC PASS; manifest 64/64 payload hashes and sizes PASS.
+- Repository main HEAD: 3999a6df6d46c9ea416d26fcd1eb48c75354ba73. Audit branch pre-run HEAD: ecefbabda26513792681a8090839259415ab3ee5.
+- Worker biner v89 / version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b / deployment f5623454-2c7c-451e-a0c2-fb59e28edff1 / 100% traffic. D1 DB -> biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; 28 production migrations through 0028.
+- CI: main push run 50277591559 SUCCESS; local D1 migration chain through 0030, npm run check, npm test 389/389 PASS, 0 failed/0 skipped; production deploy job SKIPPED.
+- D1 SELECT evidence: 24 application tables plus _cf_KV; Owner/owner_guard=0; Koin account/ledger/round/policy/audit/batch rows=0; legacy wallets=18; roles admin=1/user=3. Production trigger definitions confirm PROBABILITY-only and total multiplier 18500–19500. All SELECT metadata rows_written=0, changed_db=false.
+- Worker secret names/types only show Admin/Google and DB bindings; BINER_BOOTSTRAP_KEY, OWNER_USERNAME and OWNER_PASSWORD absent. No secret values read.
+- Current main engine still forces PROBABILITY and 1.85x–1.95x total multiplier; active ZIP requires BATCH_QUOTA and profit factor 0.89–0.95. Current market source still lacks XAU/USD, EUR/USD and 30m. Exact v89 source commit remains BELUM DIKETAHUI; content/v2 response exceeded the connector 32 MiB limit.
+- Package full-text correction: active ZIP contains no numeric min/max stake limit. Prior 50,000 maximum claim is unsupported; approved bounds remain BELUM DIKETAHUI.
+- Deliverables committed on audit branch:
+- docs/gate0/evidence/run300-live-d1-worker-source-recheck-20261218-1758wib.md — commit 59c32aa1741a4a5b9a6cf72fadaacb517e61850b
+- docs/gate0/GATE0_BASELINE.md — commit 8bc65604b0b6851884944ff0190ba5f9baa8811d
+- docs/gate0/DATABASE_LEDGER_MAP.md — commit ee850a7f078f28d1cb5ba71c506c66ed37c58402
+- docs/gate0/OUTCOME_ADMIN_AUDIT.md — commit a9eea81e2ff0c34727bc2558048f75b2e5acce95
+- docs/gate0/FRONTEND_ROUTE_MAP.md — commit d41f874fabacc4faa0e51966e12e995ca049802f
+- docs/gate0/AUTH_ISOLATION_AUDIT.md — commit 38af83fc3aceb856b997129374e76676e98f2a6c
+- docs/gate0/MARKET_REFERENCE_AUDIT.md — commit 210469f762bee94937fd482905bfbcd5eba340e8
+- docs/gate0/QA_RELEASE_BASELINE.md — commit 8de74e4bb7621cd5679a224ea290345cbb6acc81
+- docs/gate0/GATE0_DECISION.md — commit 8652316e7ed6eeb4131ca103c7a3fece8a39c682
+- Tests: GitHub Actions main validate PASS (389/389); no application source tests were changed or run separately in this documentation-only update.
+- Production impact: public/auth pages NO; Worker NO; D1 schema/data NO; balances/ledger/rounds/settlements/users/sessions/secrets NO; no export/restore/migration/deployment. rows_written=0; changed_db=false.
+- Decision: Gate 0 remains NO-GO. Critical blockers: Owner bootstrap/custody, BATCH_QUOTA and payout conformance, Market Reference contract, public legal baseline, restore rehearsal, Member/Admin acceptance, deployed Worker source provenance.
+- Next exact task: G0-RESTORE-LOCAL-REHEARSAL-057 — evaluate the existing read-only export/local-restore workflow using only a local isolated D1; if the GitHub workflow dispatch remains unavailable, record the precise blocker and continue with source/route evidence. Do not apply migrations or write to production.
+- Evidence: docs/gate0/evidence/run300-live-d1-worker-source-recheck-20261218-1758wib.md.
