@@ -12,7 +12,7 @@ import {
 const migration = await readFile(new URL('../migrations/0023_koin_engine.sql', import.meta.url), 'utf8');
 const engine = await readFile(new URL('../src/koin-engine.js', import.meta.url), 'utf8');
 const legacyRetirement = await readFile(new URL('../migrations/0024_remove_legacy_trading_contracts.sql', import.meta.url), 'utf8');
-const stakeLimitsMigration = await readFile(new URL('../migrations/0026_koin_round_stake_limits.sql', import.meta.url), 'utf8');
+const stakeLimitsMigration = await readFile(new URL('../migrations/0032_koin_max_stake_50000.sql', import.meta.url), 'utf8');
 const payoutRangeMigration = await readFile(new URL('../migrations/0027_koin_payout_factor_range.sql', import.meta.url), 'utf8');
 const contractMigration = await readFile(new URL('../migrations/0028_winrate_multiplier_contract.sql', import.meta.url), 'utf8');
 const canonicalSymbolsMigration = await readFile(new URL('../migrations/0030_koin_canonical_market_reference_symbols.sql', import.meta.url), 'utf8');
@@ -28,18 +28,18 @@ test('Koin decimal parsing uses cents and ROUND_UP on positive values', () => {
   assert.equal(formatKoin(1001),'10.01');
 });
 
-test('Round stake bounds remain 100–100,000 Koin and accept UP/DOWN aliases', () => {
+test('Round stake bounds remain 100–50,000 Koin and accept UP/DOWN aliases', () => {
   assert.equal(MIN_ROUND_STAKE_CENTS, 10000);
-  assert.equal(MAX_ROUND_STAKE_CENTS, 10000000);
+  assert.equal(MAX_ROUND_STAKE_CENTS, 5000000);
   const base = { symbol: 'XAU/USD', durationSeconds: 15 };
   assert.equal(validateRoundInput({ ...base, direction:'UP', stake: '100' }).direction,'NAIK');
-  assert.equal(validateRoundInput({ ...base, direction:'DOWN', stake: '100000' }).direction,'TURUN');
+  assert.equal(validateRoundInput({ ...base, direction:'DOWN', stake: '50000' }).direction,'TURUN');
   assert.equal(validateRoundInput({ ...base, direction:'NAIK', stake: '99.999' }).stakeCents, 10000);
   assert.throws(() => validateRoundInput({ ...base, direction:'UP', stake: '99.99' }), error => error.code === 'KOIN_STAKE_OUT_OF_RANGE');
-  assert.throws(() => validateRoundInput({ ...base, direction:'DOWN', stake: '100000.01' }), error => error.code === 'KOIN_STAKE_OUT_OF_RANGE');
+  assert.throws(() => validateRoundInput({ ...base, direction:'DOWN', stake: '50000.01' }), error => error.code === 'KOIN_STAKE_OUT_OF_RANGE');
   assert.match(stakeLimitsMigration, /koin_round_validate_stake_bounds/);
   assert.match(stakeLimitsMigration, /NEW[.]stake_cents < 10000/);
-  assert.match(stakeLimitsMigration, /NEW[.]stake_cents > 10000000/);
+  assert.match(stakeLimitsMigration, /NEW[.]stake_cents > 5000000/);
 });
 
 test('New rounds accept only the four canonical BINER v1.1 reference symbols', () => {

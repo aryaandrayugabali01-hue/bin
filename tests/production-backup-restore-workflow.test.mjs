@@ -35,14 +35,14 @@ test('snapshot restore and current migration history run local-only after produc
   assert.match(workflow, /Remove production snapshot files from ephemeral runner/);
 });
 
-test('restored snapshot verifies integrity, foreign keys, migration 0030 and canonical symbols', () => {
+test('restored snapshot verifier requires migrations through 0032, canonical symbols, seed and stake cap', () => {
   assert.match(verifier, /PRAGMA integrity_check/);
   assert.match(verifier, /PRAGMA foreign_key_check/);
-  assert.match(verifier, /0030_koin_canonical_market_reference_symbols\.sql/);
+  assert.match(verifier, /0032_koin_max_stake_50000\.sql/);
   assert.match(verifier, /effective_at<=/);
-  assert.match(verifier, /UNSPECIFIED_GLOBAL_POLICY_SEED/);
-  assert.doesNotMatch(verifier, /initial Global Winrate seed must be 50\.00%/);
-  assert.doesNotMatch(verifier, /assert\.ok\(Number\(activeGlobal\.count\) > 0/);
+  assert.match(verifier, /global-winrate-default-50-20261218/);
+  assert.match(verifier, /POLICY_ENABLED/);
+  assert.match(verifier, /NEW\[\.\]stake_cents > 5000000/);
   assert.match(verifier, /BTC\/USDT/);
   assert.match(verifier, /XAU\/USD/);
   assert.match(verifier, /BACKUP_RESTORE_VERIFIED: PASS/);
@@ -51,36 +51,74 @@ test('restored snapshot verifies integrity, foreign keys, migration 0030 and can
 
 const verifierPath = fileURLToPath(new URL('../scripts/verify-restored-production-d1.mjs', import.meta.url));
 
-function buildRestoreSnapshotSql(policyInsert = '') {
-  const migrations = Array.from({ length: 30 }, (_, index) => {
+function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin') {
+  const migrations = Array.from({ length: 32 }, (_, index) => {
     const id = index + 1;
-    const name = id === 30
-      ? '0030_koin_canonical_market_reference_symbols.sql'
-      : 'migration_' + String(id).padStart(4, '0') + '.sql';
+    const names = {
+      30:'0030_koin_canonical_market_reference_symbols.sql',
+      31:'0031_seed_global_winrate_50.sql',
+      32:'0032_koin_max_stake_50000.sql'
+    };
+    const name = names[id] || 'migration_' + String(id).padStart(4, '0') + '.sql';
     return "INSERT INTO d1_migrations(id,name,applied_at) VALUES(" + id + ",'" + name + "','2026-12-18T00:00:00.000Z');";
   }).join('\n');
 
+  const seed = policyInsert === 'seed'
+    ? `
+      INSERT INTO koin_policy_versions(
+        id,scope,target_user_id,version,target_winrate_bp,distribution_mode,batch_size,is_enabled,
+        effective_at,expires_at,reason,actor_user_id,actor_role,request_id,created_at
+      ) VALUES(
+        'global-winrate-default-50-20261218','GLOBAL',NULL,1,5000,'PROBABILITY',NULL,1,
+        '2026-12-18T00:00:00.000Z',NULL,'Initial Global 50 percent','qa-admin','${actorRole}',
+        'system-default-global-winrate-50-20261218','2026-12-18T00:00:00.000Z'
+      );
+      INSERT INTO koin_policy_audit(
+        id,event_type,actor_user_id,actor_role,scope,target_user_id,version_before,version_after,
+        before_json,after_json,reason,effective_at,request_id,created_at
+      ) VALUES(
+        'audit-global-winrate-default-50-20261218','POLICY_ENABLED','qa-admin','${actorRole}','GLOBAL',NULL,NULL,1,
+        '{}','{"targetWinrate":50}','Initial Global 50 percent','2026-12-18T00:00:00.000Z',
+        'system-default-global-winrate-50-20261218','2026-12-18T00:00:00.000Z'
+      );
+    `
+    : policyInsert;
+
   return [
+    'PRAGMA foreign_keys=ON;',
     'CREATE TABLE users(id TEXT PRIMARY KEY, role TEXT, status TEXT);',
     'CREATE TABLE d1_migrations(id INTEGER PRIMARY KEY, name TEXT, applied_at TEXT);',
     'CREATE TABLE koin_accounts(user_id TEXT);',
     'CREATE TABLE koin_admin_operations(id TEXT);',
     'CREATE TABLE koin_ledger(id TEXT);',
-    'CREATE TABLE koin_policy_versions(id TEXT PRIMARY KEY, scope TEXT, target_user_id TEXT, version INTEGER, target_winrate_bp INTEGER, is_enabled INTEGER, effective_at TEXT, expires_at TEXT);',
+    `CREATE TABLE koin_policy_versions(
+      id TEXT PRIMARY KEY, scope TEXT, target_user_id TEXT, version INTEGER, target_winrate_bp INTEGER,
+      distribution_mode TEXT,batch_size INTEGER,is_enabled INTEGER,effective_at TEXT,expires_at TEXT,
+      reason TEXT,actor_user_id TEXT,actor_role TEXT,request_id TEXT,created_at TEXT
+    );`,
     'CREATE TABLE koin_policy_control(singleton_id INTEGER);',
-    'CREATE TABLE koin_policy_audit(id TEXT, request_id TEXT, event_type TEXT);',
+    `CREATE TABLE koin_policy_audit(
+      id TEXT, event_type TEXT,actor_user_id TEXT,actor_role TEXT,scope TEXT,target_user_id TEXT,
+      version_before INTEGER,version_after INTEGER,before_json TEXT,after_json TEXT,reason TEXT,
+      effective_at TEXT,request_id TEXT,created_at TEXT
+    );`,
     'CREATE TABLE koin_policy_batches(id TEXT);',
-    "CREATE TABLE koin_rounds(symbol TEXT CHECK(symbol IN ('BTC/USDT','ETH/USDT','XAU/USD','EUR/USD')));",
-    "INSERT INTO users(id,role,status) VALUES('qa-admin','admin','ACTIVE');",
+    "CREATE TABLE koin_rounds(id TEXT PRIMARY KEY, stake_cents INTEGER, symbol TEXT CHECK(symbol IN ('BTC/USDT','ETH/USDT','XAU/USD','EUR/USD')));",
+    `CREATE TRIGGER koin_round_validate_stake_bounds BEFORE INSERT ON koin_rounds BEGIN
+      SELECT CASE WHEN NEW.stake_cents < 10000 OR NEW.stake_cents > 5000000
+        THEN RAISE(ABORT,'KOIN_STAKE_OUT_OF_RANGE') END;
+    END;`,
+    "INSERT INTO users(id,role,status) VALUES('qa-admin','" + actorRole + "','ACTIVE');",
+    "INSERT INTO users(id,role,status) VALUES('qa-member','user','ACTIVE');",
     migrations,
-    policyInsert
+    seed
   ].filter(Boolean).join('\n');
 }
 
-function runRestoreVerifier(policyInsert = '') {
+function runRestoreVerifier(policyInsert = 'seed', actorRole = 'admin') {
   const directory = mkdtempSync(join(tmpdir(), 'biner-restore-verifier-'));
   const snapshotPath = join(directory, 'snapshot.sql');
-  writeFileSync(snapshotPath, buildRestoreSnapshotSql(policyInsert));
+  writeFileSync(snapshotPath, buildRestoreSnapshotSql(policyInsert, actorRole));
   try {
     return spawnSync(process.execPath, [verifierPath], {
       encoding: 'utf8',
@@ -91,22 +129,58 @@ function runRestoreVerifier(policyInsert = '') {
   }
 }
 
-test('restore verifier accepts an unconfigured Global policy without inventing a default winrate', () => {
+test('restore verifier accepts the audited Global 50 percent seed after migration 0031', () => {
   const result = runRestoreVerifier();
   assert.equal(result.status, 0, result.stderr || result.stdout);
-  assert.match(result.stdout, /GLOBAL_POLICY_STATE: NOT_CONFIGURED/);
+  assert.match(result.stdout, /GLOBAL_POLICY_STATE: CONFIGURED/);
+  assert.match(result.stdout, /GLOBAL_WINRATE_SEED_50: PASS/);
+  assert.match(result.stdout, /KOIN_MAX_STAKE_50000: PASS/);
 });
 
-test('restore verifier accepts an explicitly configured Global policy at a non-hardcoded target', () => {
-  const insert = "INSERT INTO koin_policy_versions(id,scope,target_user_id,version,target_winrate_bp,is_enabled,effective_at,expires_at) VALUES('admin-global-policy-qa','GLOBAL',NULL,1,6500,1,'2000-01-01T00:00:00.000Z',NULL);";
+test('restore verifier preserves an explicitly configured Global policy at a non-hardcoded target', () => {
+  const insert = `
+    INSERT INTO koin_policy_versions(
+      id,scope,target_user_id,version,target_winrate_bp,distribution_mode,batch_size,is_enabled,
+      effective_at,expires_at,reason,actor_user_id,actor_role,request_id,created_at
+    ) VALUES(
+      'admin-global-policy-qa','GLOBAL',NULL,1,6500,'PROBABILITY',NULL,1,
+      '2000-01-01T00:00:00.000Z',NULL,'Existing approved policy','qa-admin','admin',
+      'existing-policy-qa','2026-12-18T00:00:00.000Z'
+    );
+  `;
   const result = runRestoreVerifier(insert);
   assert.equal(result.status, 0, result.stderr || result.stdout);
   assert.match(result.stdout, /GLOBAL_POLICY_STATE: CONFIGURED/);
+  assert.match(result.stdout, /GLOBAL_WINRATE_SEED_50: EXISTING_POLICY_PRESERVED/);
 });
 
-test('restore verifier rejects the unspecified 50 percent seed from migration 0029', () => {
-  const insert = "INSERT INTO koin_policy_versions(id,scope,target_user_id,version,target_winrate_bp,is_enabled,effective_at,expires_at) VALUES('global-winrate-default-50-20261215','GLOBAL',NULL,1,5000,1,'2000-01-01T00:00:00.000Z',NULL);";
+test('restore verifier seeds and accepts the audited Global policy when only an active Owner exists', () => {
+  const result = runRestoreVerifier('seed','owner');
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+  assert.match(result.stdout, /GLOBAL_POLICY_STATE: CONFIGURED/);
+  assert.match(result.stdout, /GLOBAL_WINRATE_SEED_50: PASS/);
+  assert.match(result.stdout, /ACTIVE_PRIVILEGED_ACTOR_COUNT: 1/);
+});
+
+test('restore verifier rejects a missing Global policy when an active privileged actor exists', () => {
+  const result = runRestoreVerifier('');
+  assert.notEqual(result.status, 0);
+  assert.ok(result.stderr.includes('active Admin/Owner with no prior Global policy must receive the approved 50% seed'));
+});
+
+test('restore verifier rejects the 50 percent seed without its immutable audit event', () => {
+  const insert = `
+    INSERT INTO koin_policy_versions(
+      id,scope,target_user_id,version,target_winrate_bp,distribution_mode,batch_size,is_enabled,
+      effective_at,expires_at,reason,actor_user_id,actor_role,request_id,created_at
+    ) VALUES(
+      'global-winrate-default-50-20261218','GLOBAL',NULL,1,5000,'PROBABILITY',NULL,1,
+      '2000-01-01T00:00:00.000Z',NULL,'Initial Global 50 percent','qa-admin','admin',
+      'system-default-global-winrate-50-20261218','2026-12-18T00:00:00.000Z'
+    );
+  `;
   const result = runRestoreVerifier(insert);
   assert.notEqual(result.status, 0);
-  assert.match(result.stderr, /UNSPECIFIED_GLOBAL_POLICY_SEED/);
+  assert.match(result.stderr, /initial Global Winrate must have an immutable audit event/);
 });
+
