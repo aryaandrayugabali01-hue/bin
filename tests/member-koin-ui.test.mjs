@@ -350,6 +350,8 @@ test('Member Market Reference uses the canonical four symbols and does not enabl
   const all=blockBetween(ui,'function memberKoinAllSymbolsView(){','function memberKoinModalHtml(kind){');
   for(const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD']){assert.ok(arena.includes(symbol));assert.ok(all.includes(symbol));}
   assert.match(arena,/harga hanya referensi visual dan tidak menentukan hasil ronde/i);
+  assert.ok(arena.includes('href="https://twelvedata.com"'));
+  assert.ok(all.includes('href="https://twelvedata.com"'));
   assert.match(ui,/harga hanya referensi visual dan tidak menentukan hasil ronde/i);
 });
 
