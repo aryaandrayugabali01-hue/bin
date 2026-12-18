@@ -2330,3 +2330,13 @@ Library file `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` reopened and ma
 - Active Worker identity is unchanged at v89/version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b/deployment f5623454-2c7c-451e-a0c2-fb59e28edff1/100% traffic.
 - Run 265 and Run 270 source-map evidence records exact 9/9 sourcesContent matches to commit 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f. GitHub compare confirms current main 3999a6df6d46c9ea416d26fcd1eb48c75354ba73 is 30 commits ahead, 0 behind. Worker v89 source provenance is therefore PASS; current-main/production parity remains NO-GO.
 - The current content/v2 re-fetch exceeded the connector 32 MiB cap, but the immutable version/deployment IDs still match the existing source-map evidence. See evidence/run300-worker-provenance-and-schema-export-followup-20261218.md.
+
+
+## Run 301 — active Worker source-map fingerprint and main delta (2026-12-18T18:42:47.187+07:00)
+
+- Worker `biner` remains v89 / 100% traffic; version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`.
+- Read-only Worker script download code-part SHA-256: `da2456a6586d948b2b6270a2b3e8189fbd49097a80e71108f71a1e1b2b99f5f7`; source-map SHA-256: `148e7bd4b18a18c8d1ec089705861855f78f77b9c4a24b68bef3520c641d2742`.
+- 9/9 embedded source modules exactly match GitHub commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`. Current main `3999a6df6d46c9ea416d26fcd1eb48c75354ba73` is 30 commits ahead and 0 behind, so the deployed v89 source is proven but current-main parity is not.
+- Current main CI run `50277591559` / run 1779: validate success; production Worker deployment job skipped.
+- D1 was not queried in this run; last verified production binding `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, 28 applied migrations through `0028` remains the prior Run 300 baseline. No D1 operation occurred in this run.
+- No production Worker, D1, public/auth page, secret, account, balance, ledger, round, or settlement was changed. Full evidence: `docs/gate0/evidence/run301-api-external-consumer-compatibility-20261218.md`.
