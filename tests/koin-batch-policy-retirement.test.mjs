@@ -1,41 +1,62 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { handleKoinRequest } from '../src/koin-engine.js';
 
-const retirement = await readFile(new URL('../migrations/0033_retire_batch_policy_writes.sql', import.meta.url), 'utf8');
-const restoration = await readFile(new URL('../migrations/0034_restore_zip_batch_and_payout_contract.sql', import.meta.url), 'utf8');
-const engine = await readFile(new URL('../src/koin-engine.js', import.meta.url), 'utf8');
+const migration = await readFile(new URL('../migrations/0033_retire_batch_policy_writes.sql', import.meta.url), 'utf8');
 
-test('0033 retirement is historical and 0034 restores the active ZIP batch contract', () => {
-  assert.match(retirement,/koin_policy_batches_retired_insert/);
-  assert.match(retirement,/KOIN_POLICY_DISTRIBUTION_RETIRED/);
-  assert.match(restoration,/DROP TRIGGER IF EXISTS koin_policy_batches_retired_insert/);
-  assert.match(restoration,/DROP TRIGGER IF EXISTS koin_policy_batches_retired_update/);
-  assert.match(restoration,/CREATE TRIGGER koin_policy_distribution_contract/);
-  assert.match(restoration,/NEW[.]distribution_mode NOT IN \('PROBABILITY','BATCH_QUOTA'\)/);
-  assert.match(restoration,/CREATE TRIGGER koin_policy_batch_validate_insert/);
-  assert.match(restoration,/CREATE TRIGGER koin_policy_batch_validate_update/);
-  assert.match(restoration,/CREATE TRIGGER koin_round_batch_allocate/);
-  assert.match(engine,/async function allocateBatchRound/);
-  assert.match(engine,/distributionMode === 'BATCH_QUOTA'/);
-  assert.match(engine,/BATCH_QUOTA/);
-  assert.match(engine,/quota_remainder_numerator/);
-  assert.match(engine,/winsRemaining/);
+test('migration 0033 blocks new batch policies while preserving historical batch records', () => {
+  const db = new DatabaseSync(':memory:');
+  try {
+    db.exec(`
+      CREATE TABLE koin_policy_versions (
+        id TEXT PRIMARY KEY,
+        scope TEXT NOT NULL,
+        distribution_mode TEXT,
+        batch_size INTEGER
+      );
+      CREATE TABLE koin_policy_batches (id TEXT PRIMARY KEY);
+      INSERT INTO koin_policy_versions(id,scope,distribution_mode,batch_size)
+        VALUES('historic-policy','GLOBAL','BATCH_QUOTA',100);
+      INSERT INTO koin_policy_batches(id) VALUES('historic-batch');
+    `);
+    db.exec(migration);
+
+    assert.equal(
+      db.prepare('SELECT distribution_mode,batch_size FROM koin_policy_versions WHERE id=?').get('historic-policy').distribution_mode,
+      'BATCH_QUOTA'
+    );
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM koin_policy_batches').get().n, 1);
+    assert.doesNotThrow(() => db.prepare(
+      'INSERT INTO koin_policy_versions(id,scope,distribution_mode,batch_size) VALUES(?,?,?,?)'
+    ).run('new-global-policy','GLOBAL','PROBABILITY',null));
+    assert.doesNotThrow(() => db.prepare(
+      'INSERT INTO koin_policy_versions(id,scope,distribution_mode,batch_size) VALUES(?,?,?,?)'
+    ).run('new-user-policy','PER_USER',null,null));
+    assert.throws(() => db.prepare(
+      'INSERT INTO koin_policy_versions(id,scope,distribution_mode,batch_size) VALUES(?,?,?,?)'
+    ).run('new-batch-policy','GLOBAL','BATCH_QUOTA',100), /KOIN_POLICY_DISTRIBUTION_RETIRED/);
+    assert.throws(() => db.prepare(
+      'INSERT INTO koin_policy_batches(id) VALUES(?)'
+    ).run('new-batch'), /KOIN_POLICY_BATCHES_RETIRED/);
+    assert.throws(() => db.prepare(
+      'UPDATE koin_policy_batches SET id=? WHERE id=?'
+    ).run('changed-batch','historic-batch'), /KOIN_POLICY_BATCHES_RETIRED/);
+    assert.equal(db.prepare('PRAGMA integrity_check').get().integrity_check, 'ok');
+  } finally {
+    db.close();
+  }
 });
 
-test('Global batch history endpoint is read-only and returns isolated scope records', async () => {
-  let sqlSeen='';
-  const DB={prepare(sql){sqlSeen=sql;return {async all(){return {results:[{
-    id:'batch-qa',policy_scope:'PER_USER',target_user_id:'member-qa',batch_size:100,
-    quota_wins:50,rounds_allocated:12,wins_allocated:6,status:'OPEN'
-  }]};}};}};
-  const response=await handleKoinRequest(new Request('https://biner.test/api/admin/koin/batches'),
-    {DB},{id:'qa-admin',role:'admin'});
-  assert.equal(response.status,200);
-  const body=await response.json();
-  assert.equal(body.batches.length,1);
-  assert.equal(body.batches[0].policy_scope,'PER_USER');
-  assert.match(sqlSeen,/FROM koin_policy_batches/);
-  assert.match(sqlSeen,/ORDER BY created_at DESC/);
+test('legacy admin batch listing is permanently decommissioned', async () => {
+  const DB = { prepare() { throw new Error('retired endpoint must not query legacy batch storage'); } };
+  const response = await handleKoinRequest(
+    new Request('https://biner.test/api/admin/koin/batches'),
+    { DB },
+    { id: 'qa-admin', role: 'admin' }
+  );
+  assert.equal(response.status, 410);
+  const body = await response.json();
+  assert.equal(body.error.code, 'LEGACY_FEATURE_DISABLED');
 });
