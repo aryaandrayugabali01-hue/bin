@@ -1399,3 +1399,12 @@ Current-main migration `0029_seed_global_winrate_50.sql` inserts a fixed Global 
 - Production D1 triggers reject BATCH_QUOTA even though a table CHECK enumerates the mode; settlement trigger enforces 85–95% win profit and 1.85x–1.95x total payout. Current main engine lacks BATCH_QUOTA and 89–95% payout bounds.
 - PR #81 contains an earlier Koin engine candidate with BATCH_QUOTA and 0.89–0.95 intent, but its branch is 38 commits behind current main and remains Draft/open. Its historical CI #1152 is not current-main acceptance; no merge/deploy occurred.
 - No active Global/Per User policy rows exist in production, and no Koin account, ledger or round rows exist. Gate 0 remains NO-GO. See [Run 289 evidence](evidence/run289-live-worker-v89-source-owner-secrets-d1-timetravel-20261218-0834wib.md).
+
+
+## Run 289 — server-side outcome and lifecycle source recheck — 2026-12-18
+- Current main `resolvePolicy()` applies active PER_USER override when present, otherwise GLOBAL; it returns paused when the global control is paused. The policy snapshot records scope, policy versions, effective time, resolution time and payout rule.
+- Current main `startRound()` validates the canonical ZIP symbols and 15/30/45/60/300-second durations, stores server-computed `planned_outcome` using `secureRandomInt(10000) < effectiveWinrateBp`, and persists an immutable policy snapshot. The market ticker is not used in outcome selection.
+- `settleDueRounds()` processes due RUNNING records and conditionally updates them to SETTLED; D1 triggers atomically write the settlement ledger event. Terminal outcomes are MENANG/KALAH only; current status column is RUNNING/SETTLED only.
+- Distribution is hard-coded to PROBABILITY with `batchSize=null`; Admin policy writes reject distributionMode/mode/batchSize; live D1 triggers reject BATCH_QUOTA. Batch tables exist but no active batch engine path is proven.
+- Win-profit selection remains 85–95%, total multiplier 1.85x–1.95x; required 89–95% is not implemented. No payout-factor input is accepted from Admin, and Winrate is not used as payout factor.
+- Technical statuses (pending/processing/disconnected/reconciliation) are not separate persisted round states in current schema; recovery semantics beyond persisted RUNNING/SETTLED record remain BELUM DIKETAHUI. Active/completed policy snapshot invariance is enforced by settlement trigger for the fields listed there.

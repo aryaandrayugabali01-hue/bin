@@ -865,3 +865,11 @@ This is an additional blocker: Koin Arena itself does not call this endpoint and
 - Koin outcome code remains policy/snapshot driven and does not read market prices. The “visual reference only” invariant is preserved, but the Member feed is disconnected.
 - Decision: **NO-GO / BELUM DIINTEGRASIKAN** until the four required symbols have verified mapping, freshness, loading/missing/stale/disconnect/error states and tests after Gate 0.
 - Detailed evidence: [Run 287 market reference audit](evidence/run287-member-market-reference-source-audit-20261218-0638wib.md).
+
+
+## Run 289 — source and live Market Reference recheck — 2026-12-18
+- `src/market-data.js` source map is unchanged between deployed Worker v89 and current main. Provider order is Kraken → Binance → CoinGecko fallback; current live `GET /api/market` returned source `Kraken`, `isLive=true`, `stale=false`, `updatedAt=2026-12-18T01:42:40.159Z`.
+- Runtime ticker symbols: `PAXGUSDT`, `BTCUSDT`, `ETHUSDT`, `BNBUSDT`, `SOLUSDT`, `XRPUSDT`, `USDT`. The chart module also maps `GOLD` to PAXG (gold proxy), not XAU/USD. EUR/USD is absent. This does not match the ZIP's exact reference list BTC/USDT, ETH/USDT, XAU/USD, EUR/USD.
+- Supported chart symbols in current main: PAXG, BTC, ETH, BNB, SOL, XRP, GOLD; chart intervals: 1m, 5m, 15m, 1H, 4H, 1D, 1W, 1M. The required 30m interval is absent. Ticker cache TTL is 5 seconds; stale fallback threshold is 60 seconds. Ticker provider timeout is 5 seconds; chart-provider timeout is 7 seconds. If all providers fail, stale cache is used only within the 60-second threshold; otherwise API returns MARKET_DATA_UNAVAILABLE (503).
+- Current main `src/koin-engine.js` chooses outcome with server-side `secureRandomInt(10000) < effectiveWinrateBp`; no market price or ticker is used to determine outcome. This is aligned with the visual-only separation, while symbol/timeframe coverage remains incompatible.
+- Evidence: `src/market-data.js` lines 1–20, 55–87, 132–176, 176–333, 334–363; `src/koin-engine.js` lines 120–140, 201–215, 260–270; live `/api/market` response in [Run 289 route smoke](evidence/public/run289-live/route-smoke.json).
