@@ -7505,3 +7505,8 @@ Main push CI `50277591559` completed with 389/389 tests passing and 30 migration
 
 - PR #101 merged the manual production snapshot restore workflow on 2026-12-15. Its post-merge run #1292 (`49474365660`) was only the Biner CI `validate` job; Worker deploy was skipped. The separate restore workflow was not dispatched. Earlier PR #100/PR #101 checks prove the test contract, not an actual production export/local restore.
 - Backup/restore remains PARTIAL until the manual workflow runs and emits PASS evidence. Evidence: `evidence/run299-restore-workflow-ready-not-dispatched-20261218.md`.
+
+
+## Run 299 follow-up — Worker v89 source provenance unresolved (2026-12-18T17:30:25+07:00)
+
+Cloudflare confirms v89 was uploaded via Wrangler and its metadata contains no Git commit/build identifier. The nearby GitHub Actions run was validation-only, and the current release-gated deployment workflow was merged later. Exact deployed source commit is BELUM DIKETAHUI; baseline identity passes but deployment provenance remains a critical release-control blocker. Evidence: `evidence/run299-worker-v89-provenance-20261218.md`.
