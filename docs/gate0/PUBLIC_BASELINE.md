@@ -2362,3 +2362,10 @@ Owner desktop capture correction: the first 1440×900 attempt was blank because 
 - Manual side-by-side review of the current v89 full-page Terms capture (1440px wide) against the 2026-12-16 Chrome152 viewport baseline (1440×1000) found no visible layout/content difference in the shared top 1000px: header/logo/Gabung control, hero title, intro text, update date, and sections 1–2 align. This is an overlap-only visual review; no pixel-diff/SSIM score is claimed.
 - The lower Terms page content is not comparable because the historical capture ends at 1000px. Privacy full-page comparison remains open because the current Run289 image object is truncated and a fresh capture was rate-limited (HTTP 429; see rate-limit evidence).
 - Terms overlap status: PARTIAL PASS. Overall legal desktop visual baseline remains PARTIAL; public source unchanged.
+
+
+## Run 300 — source-level public/auth freeze impact check (2026-12-18T17:58:31+07:00)
+
+- Current-main versus deployed v89 source comparison: the first 3,767 lines of src/ui.js are identical and authView() is byte-for-byte identical. The added Koin loader in refresh() is guarded by state.user.role=user and portal=user; Admin, Owner, unauthenticated and public sessions do not execute it. Shared api() only adds HTTP status to failed Error objects.
+- Run 270 source-map comparison records src/public-shell.js, src/legal-pages.js and src/index.js as exact matches between deployed v89 and current main. No public/auth markup or route source delta was found in the inspected files.
+- Source-level freeze impact: PASS. Public visual baseline remains PARTIAL; this does not replace matched same-viewport legal desktop screenshots or route screenshot comparison. Evidence: evidence/run300-main-v89-delta-review-20261218.md.
