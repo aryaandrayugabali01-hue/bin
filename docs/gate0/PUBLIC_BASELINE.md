@@ -2340,3 +2340,11 @@ Owner desktop capture correction: the first 1440×900 attempt was blank because 
 - The 18 Dec Run297 viewport-only screenshot is not used for this same-device diff because its browser context was not mobile/touch emulated. The matching full-page Run238 evidence is the accepted comparison.
 - **Overall public visual matrix remains PARTIAL:** root mobile 390×844 is closed; legal-page desktop same-device comparison and remaining route/viewport visual evidence remain open. HTTP route/asset baseline remains PASS (41 paths: 38×200, 2 expected 404, 1 expected 410; 22/22 assets 200; 19/19 prior route statuses unchanged).
 - Detailed hashes, source blobs, pixel metrics and production identity: `evidence/public-visual-compare-run298-20261218.md`.
+
+
+## Run 299 — legal desktop visual evidence check (2026-12-18T17:30:25+07:00)
+
+- Current v89 Privacy and Terms desktop screenshot artifacts are present at 1440 CSS px wide.
+- The retained v65 historical Privacy/Terms image payloads render with large blank/grey regions and are not valid same-device historical comparison references. No pixel-diff/SSIM is claimed from these invalid artifacts.
+- `G0-PUBLIC-LEGAL-VISUAL-COMPARE-050` remains open until a valid approved historical desktop screenshot pair with matching route, viewport, DPR, browser and capture mode is available. Public pages/source were not changed.
+- Evidence: `evidence/run299-live-owner-d1-main-ci-and-preflight-regression-20261218-1730wib.md`.
