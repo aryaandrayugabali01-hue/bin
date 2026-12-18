@@ -2315,3 +2315,17 @@ Owner desktop capture correction: the first 1440×900 attempt was blank because 
 - Compared with existing v89 capture `home-v89-390x844-20261217-2233wib.jpeg.base64`, same 390×844 dimensions: global luminance SSIM 0.9734903253; mean absolute luminance difference 2.7941351051; exact RGB pixel fraction 0.8927117511.
 - This is a same-version repeatability diagnostic, not a comparison to an approved historical release screenshot. The active ZIP does not define an SSIM acceptance threshold; visual acceptance remains open. No route status outside this 8-path subset is inferred.
 - No public/auth source change or production deployment. See [Run 294](evidence/run294-live-owner-d1-rollback-public-20261218-1337wib.md).
+
+
+## Run 297 — fresh public route and static-asset smoke (2026-12-18T15:40:21.473+07:00)
+
+- Live Worker identity re-read from Cloudflare: `biner`, version 89 (`dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`) at 100% on deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; custom domain `biner.my.id`.
+- Route set derived from current `main` `src/index.js` and the three static asset maps: 19 routes from the prior route manifest plus all 22 source-defined assets, 41 paths total.
+- Cloudflare Browser Rendering Playwright GET-only smoke: **38 HTTP 200, 2 HTTP 404, 1 HTTP 410**. The 404s are `/sitemap.xml` and the synthetic not-found probe; the 410 is the synthetic retired-MOU UUID. All **22/22 static assets** returned HTTP 200.
+- The 19 previously smoke-tested routes were compared by path/status against Run 289; **19/19 statuses are unchanged**. No credentials were submitted and no POST/API mutation was issued.
+- Evidence manifest: `evidence/public/run297-public-route-smoke-20261218-1540wib.json`. Fresh viewport screenshot: `evidence/public/run297-home-v89-390x844-20261218-1540wib.jpeg.base64`; 390×844 CSS px, DPR 1, viewport-only JPEG, 31,532 bytes, SHA-256 `bcec3209a6b2c113fa3cc7a167eb638944b453ef90210081413031f9d826cd03`. This script capture used the default non-mobile/non-touch browser context; it is not labelled as a mobile-emulation capture.
+- A fresh screenshot API request with `isMobile=true` and `hasTouch=true` was rate-limited (HTTP 429, code 2001, Retry-After 55,149 seconds). No mobile-emulation screenshot is claimed for this run; previously accepted mobile/touch captures remain the current mobile reference.
+- Numeric pixel-diff/SSIM against an approved historical release screenshot remains **BELUM DIKETAHUI**. Run 294's same-v89 repeatability SSIM is not an approved-release comparison. Public HTTP route/asset coverage is now PASS; visual acceptance remains PARTIAL.
+- Source ownership rechecked: `src/index.js` blob `703d651298f3c33f82819ee94c4afff0263de876` routes public/legal/MOU/asset dispatch at lines 995–1018; static maps are `src/static-assets-brand.js`, `src/static-assets-core.js`, and `src/static-assets-extra.js`.
+- Change boundary: public/auth source and pages unchanged; Worker, D1, balances, ledger, rounds, settlements, users, sessions and secrets unchanged.
+
