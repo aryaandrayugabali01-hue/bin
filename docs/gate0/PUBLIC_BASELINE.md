@@ -2410,3 +2410,11 @@ Owner desktop capture correction: the first 1440×900 attempt was blank because 
 - Web open also reported the domain inaccessible. Cloudflare Browser Rendering screenshot request returned HTTP 429 / error 2001 and requested a 30,731-second wait. No screenshot or SHA-256 screenshot evidence was produced.
 - Existing source route inventory remains: `/`, `/index.html`, `/privacy`, `/privacy-policy`, `/terms`, `/terms-of-service`, manifest, favicon and referenced assets. Same-version viewport comparison remains open.
 - Public and auth source/pages were not changed.
+
+
+## Run 310 — public-route recheck (2026-12-19T00:23:00+07:00)
+
+- Fresh web open attempts for `/`, `/privacy`, `/terms`, and `/api/health` returned an inaccessible-URL error before HTTP response. Status codes remain BELUM DIKETAHUI; do not record them as 200/404.
+- No screenshot was captured and no new screenshot SHA-256 exists. The prior Browser Rendering 429 cooldown remains outstanding; no retry was made.
+- Public/auth pages, routes and assets were not changed.
+- Evidence: `evidence/run310-live-d1-public-provider-branch-recheck-20261219-0023wib.md`.
