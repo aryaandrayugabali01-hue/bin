@@ -98,3 +98,17 @@ test('Member shared-market quote cards respect the five-minute client cache cool
   assert.ok(ui.includes("now-Number(state.koinMarketQuotesLoadedAt)<300000"));
   assert.ok(ui.includes("state.koinMarketQuotesLoadedAt=Date.now()"));
 });
+
+test('Selected Market Reference requests respect provider Retry-After to prevent request loops', () => {
+  assert.ok(ui.includes("error.retryAfterSeconds=Number(r.headers.get('Retry-After')||0)||0"));
+  assert.ok(ui.includes("state.koinMarketRetryKey=key"));
+  assert.ok(ui.includes("Date.now()<Number(state.koinMarketRetryAt||0)"));
+  assert.ok(ui.includes("state.koinMarketRetryAt=Date.now()+backoffSeconds*1000"));
+  assert.ok(ui.includes("backoffSeconds=Number.isFinite(retrySeconds)&&retrySeconds>0?Math.min(86400,retrySeconds):30"));
+});
+
+test('All Symbols quote refresh respects provider Retry-After as well as the normal client cache', () => {
+  assert.ok(ui.includes("Date.now()<Number(state.koinMarketQuotesRetryAt||0)"));
+  assert.ok(ui.includes("state.koinMarketQuotesRetryAt=retrySeconds>0?Date.now()+Math.min(86400,retrySeconds)*1000:0"));
+  assert.ok(ui.includes("Date.now()+30000"));
+});
