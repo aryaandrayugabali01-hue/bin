@@ -1,85 +1,59 @@
 # BINER Member v1.1
 
-BINER is a mobile-first, closed-loop Koin game platform built on the existing Cloudflare Worker and D1 database. This repository remains the single source of truth for Member, Admin, Owner, and public pages.
+Repository ini memuat source code dan bukti teknis BINER. **Repository README ini bukan sumber keputusan produk.** Satu-satunya acuan produk aktif adalah paket final:
 
-## Product and release status
+- File Library: `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`
+- Nama sumber: `BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip`
+- SHA-256: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`
+- Revisi: 11 Desember 2026
 
-**Product target:** BINER Member v1.1  
-**Execution status:** Gate 0 is NOT GO until the Koin ledger, reservation/recovery, round outcome engine, and Admin Winrate persistence pass their invariants and regression tests.
+README di dalam paket adalah otoritas tertinggi. Berikutnya: Master Plan, Keputusan Produk Final, Catatan Revisi 11 Desember, dan Spesifikasi Admin Winrate Final. Folder `99_ARSIP_NON_AKTIF` hanya arsip historis.
 
-The legacy wallet, deposit/withdrawal, exchange, Dipay, Long/Short trading, Admin settlement, and MOU features have been retired from the active runtime and deployed to the existing Worker. Release evidence, route coverage, preserved data, and remaining physical-cleanup limits are recorded in [Legacy Feature Retirement](docs/LEGACY_FEATURE_RETIREMENT.md).
+## Kontrak produk aktif
 
-## Active product rules
+- BINER Member adalah permainan Koin internal closed-loop **non-tunai**. Koin tidak boleh dibeli, dijual, ditransfer, diuangkan, ditarik, atau ditukar menjadi manfaat bernilai uang.
+- Tidak ada deposit, withdrawal, pembayaran, QRIS, invoice, checkout, atau Top Up aktif. Top Up hanya placeholder disabled `Segera Hadir`, tanpa modal, bottom sheet, API, atau mutasi ledger.
+- UI Member tidak menampilkan Rp, IDR, kurs/nilai uang, atau badge `DATA CONTOH`. Fixture hanya untuk desain/QA terisolasi.
+- Hasil terminal hanya `MENANG` atau `KALAH`. Gangguan teknis adalah status pemulihan, bukan outcome atau refund otomatis.
+- Winrate Admin 0–100% menentukan distribusi MENANG/KALAH di server. GLOBAL adalah default; PER_USER mengoverride target hanya untuk satu user. Disable/expire kembali ke Global. Pause Global memblokir ronde baru untuk semua user.
+- Mode distribusi adalah `PROBABILITY` dan `BATCH_QUOTA`. Batch Global dan setiap scope Per User terisolasi; urutan hasil diacak server dan sisa/partial/rounding dicatat.
+- Per User minimal mengatur target Winrate. Mode, batch size, dan jadwal mengikuti Global kecuali kontrak existing dan desain Admin secara eksplisit mendukung pengaturan khusus; kemampuan aktual wajib dibuktikan pada Gate 0.
+- Winrate bukan payout factor. Setelah hasil MENANG, server memilih faktor profit acak `r = 0.89–0.95` dalam langkah `0.01`. `N = M × r`; `H = M + N`. Total hadiah menjadi `1.89x–1.95x` dari modal. Faktor hanya menghitung hadiah setelah MENANG dan tidak menentukan peluang MENANG.
+- Koin menggunakan dua desimal dan decimal/integer-cents arithmetic. Nilai positif dibulatkan ke atas pada nilai absolut ke 0.01; debit diberi tanda minus setelah pembulatan.
+- Market Reference hanya visual dan bukan sumber outcome.
+- Paket tidak menetapkan angka seed awal Global atau batas nominal minimum/maksimum ronde. Nilai tersebut tetap **BELUM DIKETAHUI**; angka pada mockup adalah fixture.
 
-- Koin is the internal game balance. Initial Member Koin provisioning is **0**.
-- Koin credit is intended to come from manual Admin provisioning only. Member self-service top-up and payment checkout are disabled.
-- Koin balance/game precision is **0.00**.
-- Each round uses one of the approved durations: 15, 30, 45, 60, or 300 seconds.
-- Each round has a minimum of 100 and maximum of 50,000 Koin.
-- Initial Admin Winrate Global is **50.00%**. Admin changes Global and active, verified Member overrides through 0.00%–100.00% sliders; Per User overrides apply only to the selected Member.
-- Outcome distribution is **PROBABILITY only** using the effective Winrate policy. `BATCH_QUOTA` is officially retired from BINER v1.1 by the 15 December 2026 BOS product amendment; no batch allocator or batch-mode configuration is active. Historical `koin_policy_batches` storage is retained only for migration/history compatibility and is not an active execution mode. The selected UP/DOWN direction does not configure or alter the multiplier; asset prices are reference visuals, not the settlement source.
-- On MENANG, the system randomly selects a total multiplier from **1.85x through 1.95x inclusive**, in 0.01x increments. The multiplier **includes the original stake**. The profit component is therefore 85%–95% of the stake. On KALAH, the round returns 0 Koin.
-- The multiplier is system-only. There is no Admin payout/multiplier setting, no Global or Per User multiplier override, and no API input for changing it.
-- Each round stores an immutable snapshot of the effective Winrate and the fixed multiplier rule. Admin Winrate versions and changes are audited.
-- Asset reference price conversion is backend-only: 1 Koin = Rp100, using `ceil(asset_price_idr / 100)`. It is separate from Member balance precision and must not become a frontend setting.
+## Cakupan UI dan alur
 
-See [BINER v1.1 Product Amendment — 15 December 2026](docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-15.md), the reference package manifest, and execution checkpoint for the exact active authority and implementation state.
+- 9 layar utama Member, 14 state turunan Member, dan 3 layar Admin Winrate sesuai 26 artboard paket.
+- Bottom navigation tepat empat tab: Beranda, Log, Arena, Profil. Hanya layar utama masing-masing tab yang disorot.
+- Preview dan konfirmasi memakai satu bottom sheet. Preview tidak membuat ronde dan tidak me-reserve Koin. Hanya satu request dikirim setelah Konfirmasi & Mulai Ronde.
+- Disclosure Winrate efektif dan scope GLOBAL/PER_USER wajib tampil tepat sebelum konfirmasi.
+- Public pages dan auth pages yang telah disetujui tetap dibekukan.
 
-## Current runtime boundaries
+## Baseline produksi terverifikasi — 19 Desember 2026
 
-The source applies an unconditional legacy API retirement gate. Retired wallet, money-movement, trading, MOU, and Owner finance routes return HTTP 410 before D1 access, regardless of any environment variable value. There is no runtime switch that can reactivate these routes. Production deployment is verified at Cloudflare control-plane with version `d2e174cf-23b4-49d8-8257-05aa479f3b4e` and 100% traffic. Existing historical D1 data and applied migrations are retained; this is not a data-deletion or schema-migration task.
+- Repository `aryaandrayugabali01-hue/bin`, branch `main`, HEAD `a50563416a4ae7a969aeba8c26a7555a7058b4a5`.
+- Cloudflare Worker `biner`, version 89, version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment ID `f5623454-2c7c-451e-a0c2-fb59e28edff1`, traffic 100%.
+- Domain `https://biner.my.id`.
+- D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; production migration history berakhir pada `0028_winrate_multiplier_contract.sql`.
+- Aggregate production: 1 Admin dan 4 user; Owner 0 dan owner_guard 0. Tabel `koin_accounts`, `koin_ledger`, `koin_rounds`, `koin_policy_versions`, dan `koin_policy_batches` yang diperiksa masing-masing 0 baris. Legacy wallets 18 baris.
+- Metadata secret Worker hanya memperlihatkan nama/type `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. `OWNER_USERNAME`, `OWNER_PASSWORD`, dan `BINER_BOOTSTRAP_KEY` tidak terpasang. Nilai secret tidak dibaca.
 
-Preserved areas include authentication and sessions, profile, notifications, public landing/privacy/terms pages, Admin Member management and audit, and Owner Admin/system/audit controls.
+## Ketidaksesuaian source
 
-**Important:** Koin, round, reservation, recovery, ledger-backed manual credit, and persisted Admin Winrate backends must not be represented as active merely because a UI or config field exists.
+Source `main` masih memuat interpretasi yang tidak sesuai paket aktif: seed Global 50%, batas stake 100–50.000, penonaktifan `BATCH_QUOTA`, dan total multiplier 1.85x–1.95x. Itu adalah kondisi source, bukan keputusan produk yang disahkan paket. Reconciliation harus dilakukan di branch non-production dan diuji sebelum Gate 0 dapat dipertimbangkan GO.
 
-## Stack and repository layout
+## Gate 0 dan rilis
 
-- Runtime: Cloudflare Workers with D1.
-- Worker: `biner`.
-- Database: existing D1 `biner-db`, binding `DB`.
-- Domain: `biner.my.id`.
-- Worker entry: `src/index.js`; application UI: `src/ui.js`.
-- Supporting modules and public assets: `src/`, `public/`.
-- Database migration history: `migrations/`.
-- Regression suite: `tests/`.
-- Persistent execution rules and status: `AGENTS.md`, `docs/EXECUTION_WORKFLOW.md`, and `docs/BINER_EXECUTION_STATE.md`.
+**Status: NO-GO.** Public HTTP smoke status dan screenshot belum dapat diverifikasi pada sesi ini. Identitas/custody Owner produksi, secret preflight, backup/restore D1, rollback Worker, dan acceptance produksi masih memiliki bukti yang belum lengkap.
 
-## Local development and validation
+Tidak ada perubahan production Worker, D1, traffic, public/auth pages, saldo, ledger, ronde, settlement, user, sesi, atau secret dalam audit ini. CI success bukan Gate 0 GO.
 
-Requirements: Node.js 20+ and npm.
+## Stack dan validasi
 
-```sh
-npm install
-cp .dev.vars.example .dev.vars
-npm run db:local
-npm run dev
-```
-
-Set unique local-only credentials in `.dev.vars`. Production Admin and Owner credentials belong in Worker Secrets: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `OWNER_USERNAME`, and `OWNER_PASSWORD`. The separate control portals are `/admin/login` and `/owner/login`. `BINER_BOOTSTRAP_KEY` is a legacy bootstrap secret, not a Member login credential; keep it server-side.
-
-Validate code and tests:
-
-```sh
-npm run source:pack
-npm run check
-npm test
-```
-
-Do not run `npm run db:remote` as part of routine application validation. Production migration or data changes require a separate, verified plan.
-
-## Existing production infrastructure
-
-`wrangler.jsonc` targets the existing Worker `biner`, D1 database `biner-db`, binding `DB`, and domain `biner.my.id`. Continue using these resources. Do not create parallel Workers, databases, domains, repositories, or identity sources.
-
-The GitHub Actions workflow `.github/workflows/deploy.yml` runs validation on pull requests and pushes to `main`, but **does not deploy production on push**. Production D1 migration and Worker deployment are available only through an explicit `workflow_dispatch` release with `release_authorized=YES`, `approve_d1_migrations=YES`, `approve_worker_deploy=YES`, an exact current audit-branch commit containing `GATE0_DECISION: GO`, verified D1 backup/restore and Worker rollback evidence, and a change reference. A passing CI job is not production acceptance; verify the active Worker version and traffic allocation separately.
-
-## Session continuity
-
-Resume each task from the current checkpoint rather than repeating unchanged baseline work:
-
-- [Agent and contributor rules](AGENTS.md)
-- [Persistent execution workflow](docs/EXECUTION_WORKFLOW.md)
-- [Reference ZIP baseline manifest](docs/BASELINE_MANIFEST.md)
-- [Legacy feature retirement](docs/LEGACY_FEATURE_RETIREMENT.md)
-- [Current execution checkpoint](docs/BINER_EXECUTION_STATE.md)
+- Runtime: Cloudflare Workers + D1.
+- Worker: `biner`; database: `biner-db`; binding: `DB`; domain: `biner.my.id`.
+- Source: `src/index.js`, `src/ui.js`, `src/koin-engine.js`; migrations: `migrations/`; tests: `tests/`.
+- Validasi lokal/QA: `npm run source:pack`, `npm run check`, `npm test`, dan seluruh migration history hanya pada D1 lokal terisolasi.
+- Deployment atau migrasi produksi tetap tunduk pada Gate 0 dan change-control paket final.
