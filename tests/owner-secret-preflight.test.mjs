@@ -2,89 +2,110 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import {
-  fetchOwnerSecretNames,
+  fetchOwnerSecretBindings,
+  fetchOwnerState,
   resolveOwnerAuthMode,
-  OWNER_AUTH_SECRET_NAMES
+  OWNER_AUTH_SECRET_NAMES,
+  OWNER_STATE_SQL
 } from '../scripts/check-owner-secrets.mjs';
 
 const workflow = await readFile(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8');
 const script = await readFile(new URL('../scripts/check-owner-secrets.mjs', import.meta.url), 'utf8');
+const uninitialized = {
+  ownerCount: 0, ownerGuardCount: 0, activeOwnerCount: 0, guardMatchCount: 0
+};
+const initialized = {
+  ownerCount: 1, ownerGuardCount: 1, activeOwnerCount: 1, guardMatchCount: 1
+};
+const secret = name => ({ name, type: 'secret_text' });
 
-test('Owner direct-login mode accepts the credential pair without a bootstrap key', () => {
+test('Owner direct-login mode is valid before first claim and after initialization', () => {
   assert.deepEqual(OWNER_AUTH_SECRET_NAMES, [
-    'OWNER_USERNAME',
-    'OWNER_PASSWORD',
-    'BINER_BOOTSTRAP_KEY'
+    'OWNER_USERNAME', 'OWNER_PASSWORD', 'BINER_BOOTSTRAP_KEY'
   ]);
-  assert.deepEqual(
-    resolveOwnerAuthMode([{ name: 'OWNER_USERNAME' }, { name: 'OWNER_PASSWORD' }]),
-    { ok: true, mode: 'DIRECT_CREDENTIALS', missing: [], reason: null }
-  );
-});
-
-test('Owner bootstrap mode accepts only the bootstrap key when direct credentials are absent', () => {
-  assert.deepEqual(
-    resolveOwnerAuthMode([{ name: 'BINER_BOOTSTRAP_KEY' }]),
-    { ok: true, mode: 'BOOTSTRAP_KEY', missing: [], reason: null }
-  );
-});
-
-test('Owner preflight rejects a partial direct-credential pair even if a bootstrap key exists', () => {
-  assert.deepEqual(
-    resolveOwnerAuthMode([{ name: 'OWNER_USERNAME' }, { name: 'BINER_BOOTSTRAP_KEY' }]),
-    {
-      ok: false,
-      mode: null,
-      missing: ['OWNER_PASSWORD'],
-      reason: 'OWNER_CREDENTIAL_PAIR_INCOMPLETE'
-    }
-  );
-  assert.deepEqual(
-    resolveOwnerAuthMode([{ name: 'OWNER_PASSWORD' }]),
-    {
-      ok: false,
-      mode: null,
-      missing: ['OWNER_USERNAME'],
-      reason: 'OWNER_CREDENTIAL_PAIR_INCOMPLETE'
-    }
-  );
-});
-
-test('Owner preflight fails closed when neither supported authentication mode is configured', () => {
-  assert.deepEqual(
-    resolveOwnerAuthMode([{ name: 'ADMIN_USERNAME' }, { name: 'ADMIN_PASSWORD' }]),
-    {
-      ok: false,
-      mode: null,
-      missing: ['OWNER_USERNAME', 'OWNER_PASSWORD', 'BINER_BOOTSTRAP_KEY'],
-      reason: 'OWNER_AUTH_MODE_NOT_CONFIGURED'
-    }
-  );
-});
-
-test('When both modes are named, direct login takes precedence exactly as the runtime does', () => {
-  assert.equal(
-    resolveOwnerAuthMode(OWNER_AUTH_SECRET_NAMES.map(name => ({ name }))).mode,
-    'DIRECT_CREDENTIALS'
-  );
-});
-
-test('Owner secret-name preflight ignores secret values entirely', () => {
-  const row = { name: 'OWNER_USERNAME' };
-  Object.defineProperty(row, 'value', {
-    get() { throw new Error('secret value must never be read'); }
+  const pair = [secret('OWNER_USERNAME'), secret('OWNER_PASSWORD')];
+  assert.deepEqual(resolveOwnerAuthMode(pair, uninitialized), {
+    ok: true, mode: 'DIRECT_CREDENTIALS', missing: [], reason: null
   });
-  assert.equal(resolveOwnerAuthMode([row, { name: 'OWNER_PASSWORD' }]).ok, true);
+  assert.deepEqual(resolveOwnerAuthMode(pair, initialized), {
+    ok: true, mode: 'DIRECT_CREDENTIALS', missing: [], reason: null
+  });
+});
+
+test('Bootstrap-only mode is valid only while the Owner singleton is uninitialized', () => {
+  assert.deepEqual(resolveOwnerAuthMode([secret('BINER_BOOTSTRAP_KEY')], uninitialized), {
+    ok: true, mode: 'BOOTSTRAP_KEY', missing: [], reason: null
+  });
+  assert.deepEqual(resolveOwnerAuthMode([secret('BINER_BOOTSTRAP_KEY')], initialized), {
+    ok: false,
+    mode: null,
+    missing: ['OWNER_USERNAME', 'OWNER_PASSWORD'],
+    reason: 'OWNER_REAUTH_CREDENTIALS_REQUIRED'
+  });
+});
+
+test('Existing Owner without direct credentials cannot pass release preflight', () => {
+  assert.equal(
+    resolveOwnerAuthMode([secret('BINER_BOOTSTRAP_KEY')], {
+      ownerCount: 1, ownerGuardCount: 0, activeOwnerCount: 1, guardMatchCount: 0
+    }).reason,
+    'OWNER_REAUTH_CREDENTIALS_REQUIRED'
+  );
+});
+
+test('Partial direct credentials are rejected even when bootstrap key exists', () => {
+  const result = resolveOwnerAuthMode([
+    secret('OWNER_USERNAME'), secret('BINER_BOOTSTRAP_KEY')
+  ], uninitialized);
+  assert.deepEqual(result, {
+    ok: false, mode: null, missing: ['OWNER_PASSWORD'], reason: 'OWNER_CREDENTIAL_PAIR_INCOMPLETE'
+  });
+});
+
+test('Both authentication modes prefer direct credentials', () => {
+  assert.equal(resolveOwnerAuthMode(OWNER_AUTH_SECRET_NAMES.map(secret), uninitialized).mode, 'DIRECT_CREDENTIALS');
+});
+
+test('Owner preflight rejects invalid secret binding types', () => {
+  const result = resolveOwnerAuthMode([
+    { name: 'OWNER_USERNAME', type: 'secret_key' }, secret('OWNER_PASSWORD')
+  ], uninitialized);
+  assert.deepEqual(result, {
+    ok: false, mode: null, missing: [], reason: 'OWNER_SECRET_TYPE_INVALID', invalid: ['OWNER_USERNAME']
+  });
+});
+
+test('Owner preflight fails closed on missing or inconsistent singleton state', () => {
+  assert.equal(resolveOwnerAuthMode([secret('BINER_BOOTSTRAP_KEY')], null).reason, 'OWNER_SINGLETON_STATE_INVALID');
+  assert.equal(resolveOwnerAuthMode([secret('BINER_BOOTSTRAP_KEY')], {
+    ownerCount: 1, ownerGuardCount: 1, activeOwnerCount: 1, guardMatchCount: 0
+  }).reason, 'OWNER_SINGLETON_STATE_INVALID');
+  assert.equal(resolveOwnerAuthMode([secret('OWNER_USERNAME'), secret('OWNER_PASSWORD')], {
+    ownerCount: 1, ownerGuardCount: 1, activeOwnerCount: 0, guardMatchCount: 1
+  }).reason, 'OWNER_ACCOUNT_DISABLED');
+});
+
+test('No configured Owner authentication mode fails closed', () => {
+  assert.deepEqual(resolveOwnerAuthMode([secret('ADMIN_USERNAME')], uninitialized), {
+    ok: false,
+    mode: null,
+    missing: [...OWNER_AUTH_SECRET_NAMES],
+    reason: 'OWNER_AUTH_MODE_NOT_CONFIGURED'
+  });
+});
+
+test('Secret values are never accessed, copied, or logged', () => {
+  const row = { name: 'OWNER_USERNAME', type: 'secret_text' };
+  Object.defineProperty(row, 'value', { get() { throw new Error('secret value must not be read'); } });
+  assert.equal(resolveOwnerAuthMode([row, secret('OWNER_PASSWORD')], uninitialized).ok, true);
   assert.doesNotMatch(script, /row\.value|secret\.value|\.value\b/);
 });
 
-test('Cloudflare lookup returns names only and never copies secret values', async () => {
+test('Cloudflare secret lookup returns only name and type metadata', async () => {
   let requestUrl = '';
   let requestHeaders = {};
-  const names = await fetchOwnerSecretNames({
-    accountId: 'account-qa',
-    scriptName: 'biner',
-    token: 'synthetic-token',
+  const bindings = await fetchOwnerSecretBindings({
+    accountId: 'account-qa', scriptName: 'biner', token: 'synthetic-token',
     fetchImpl: async (url, options) => {
       requestUrl = url;
       requestHeaders = options.headers;
@@ -93,45 +114,74 @@ test('Cloudflare lookup returns names only and never copies secret values', asyn
         status: 200,
         json: async () => ({
           success: true,
-          result: OWNER_AUTH_SECRET_NAMES.map(name => ({
-            name,
-            type: 'secret_text',
-            value: 'synthetic-value-must-not-escape'
-          }))
+          result: [
+            { name: 'OWNER_USERNAME', type: 'secret_text', value: 'must-not-escape' },
+            { name: 'OWNER_PASSWORD', type: 'secret_text', value: 'must-not-escape' }
+          ]
         })
       };
     }
   });
-
   assert.match(requestUrl, /accounts\/account-qa\/workers\/scripts\/biner\/secrets$/);
   assert.equal(requestHeaders.Authorization, 'Bearer synthetic-token');
-  assert.deepEqual(names, OWNER_AUTH_SECRET_NAMES);
-  assert.equal(names.some(value => value.includes('synthetic-value')), false);
+  assert.deepEqual(bindings, [secret('OWNER_USERNAME'), secret('OWNER_PASSWORD')]);
+  assert.equal(JSON.stringify(bindings).includes('must-not-escape'), false);
 });
 
-test('Owner preflight fails closed on an API error or malformed response', async () => {
-  await assert.rejects(
-    fetchOwnerSecretNames({
-      accountId: 'account-qa',
-      scriptName: 'biner',
-      token: 'synthetic-token',
-      fetchImpl: async () => ({ ok: false, status: 403 })
-    }),
-    /HTTP 403/
-  );
-  await assert.rejects(
-    fetchOwnerSecretNames({
-      accountId: 'account-qa',
-      scriptName: 'biner',
-      token: 'synthetic-token',
-      fetchImpl: async () => ({ ok: true, status: 200, json: async () => ({ success: false }) })
-    }),
-    /invalid response/
-  );
+test('D1 Owner-state lookup uses one SELECT and verifies zero writes', async () => {
+  let requestUrl = '';
+  let requestOptions = {};
+  const state = await fetchOwnerState({
+    accountId: 'account-qa', databaseId: 'database-qa', token: 'synthetic-token',
+    fetchImpl: async (url, options) => {
+      requestUrl = url;
+      requestOptions = options;
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          success: true,
+          result: [{
+            results: [{ owner_count: 0, owner_guard_count: 0, active_owner_count: 0, guard_match_count: 0 }],
+            meta: { changed_db: false, rows_written: 0 }
+          }]
+        })
+      };
+    }
+  });
+  assert.match(requestUrl, /accounts\/account-qa\/d1\/database\/database-qa\/query$/);
+  assert.equal(requestOptions.method, 'POST');
+  assert.deepEqual(JSON.parse(requestOptions.body), { sql: OWNER_STATE_SQL });
+  assert.match(OWNER_STATE_SQL, /^SELECT/);
+  assert.deepEqual(state, uninitialized);
 });
 
-test('release workflow checks Owner secret names before any production D1 migration', () => {
-  const preflight = workflow.indexOf('Verify required Owner Worker secret names before production D1 migrations');
+test('D1 Owner-state lookup rejects a response not proven read-only', async () => {
+  await assert.rejects(fetchOwnerState({
+    accountId: 'account-qa', databaseId: 'database-qa', token: 'synthetic-token',
+    fetchImpl: async () => ({
+      ok: true, status: 200,
+      json: async () => ({ success: true, result: [{
+        results: [{ owner_count: 0, owner_guard_count: 0, active_owner_count: 0, guard_match_count: 0 }],
+        meta: { changed_db: true, rows_written: 1 }
+      }] })
+    })
+  }), /not confirmed read-only/);
+});
+
+test('Owner preflight fails closed on Cloudflare API errors or malformed responses', async () => {
+  await assert.rejects(fetchOwnerSecretBindings({
+    accountId: 'account-qa', scriptName: 'biner', token: 'synthetic-token',
+    fetchImpl: async () => ({ ok: false, status: 403 })
+  }), /HTTP 403/);
+  await assert.rejects(fetchOwnerState({
+    accountId: 'account-qa', databaseId: 'database-qa', token: 'synthetic-token',
+    fetchImpl: async () => ({ ok: true, status: 200, json: async () => ({ success: false }) })
+  }), /invalid response/);
+});
+
+test('Release workflow checks Owner authentication mode and singleton state before production migration/deploy', () => {
+  const preflight = workflow.indexOf('Verify Owner authentication mode and singleton state before production D1 migrations');
   const migration = workflow.indexOf('Apply pending D1 production migrations');
   const deploy = workflow.indexOf('Deploy Worker biner to production');
   assert.notEqual(preflight, -1);
