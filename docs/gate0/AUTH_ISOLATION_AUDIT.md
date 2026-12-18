@@ -3230,3 +3230,10 @@ PR #108 latest head `8280c8dca43fba497e9d4eb8b6879fcfd9f09690`, CI #1646 SUCCESS
 - PR #117 corrects the condition to require `rows_written===0` and adds synthetic regression cases. Exact-head CI run `50276955947` is IN_PROGRESS; Owner custody remains NO-GO.
 - No Owner was provisioned, no credential was issued, and no secret binding or user row was changed.
 - Evidence: `evidence/run299-live-owner-d1-main-ci-and-preflight-regression-20261218-1730wib.md`.
+
+
+## Run 299 final — Owner preflight metadata finding closed (2026-12-18T17:30:25+07:00)
+
+- PR #117 merged as `3999a6df6d46c9ea416d26fcd1eb48c75354ba73`; exact-head CI PASS and Codex review no findings. The D1 SELECT metadata guard now checks `rows_written===0`; PR #116 P1 thread is resolved.
+- This does not initialize the Owner. Live D1 remains Owner=0 and owner_guard=0; Worker secret metadata still lacks `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY`. Secret values were never read.
+- Owner identity, credential issuance/custody and live Owner session acceptance remain NO-GO. No user/session/secret was changed.
