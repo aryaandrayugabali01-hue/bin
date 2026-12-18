@@ -3132,3 +3132,10 @@ Live GET /api/health returned HTTP 200 and reports mode KOIN_PREVIEW, koinEngine
 - PR #126 remains draft/open. The automated P2 payout/config runtime mismatch remains unresolved; the P1 evidence-link thread is outdated but still unresolved. No independent human security review is recorded.
 - Gate 0 remains **NO-GO** for Owner production custody/session parity, live A/B Koin runtime isolation, payout/BATCH_QUOTA/stake reconciliation, public HTTP/screenshot baseline, and restore/rollback rehearsal.
 
+
+
+## Run 317 — deployed Koin GET side-effect audit (2026-12-19T06:22:09+07:00)
+
+Deployed Worker v89 source-map provenance is confirmed as commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`. In that deployed `src/koin-engine.js`, the following GET handlers call `settleDueRounds` before returning data: `GET /api/koin/account` (line 294), `GET /api/koin/rounds` (line 308), `GET /api/koin/rounds/:id` (line 318), `GET /api/koin/ledger` (line 324), and `GET /api/admin/koin/overview` (line 402). This is a source-level finding; no production GET route was invoked.
+
+The live Worker has an active `* * * * *` Cron Trigger and a `scheduled()` handler that calls `settleDueRounds(env)`. Candidate PR #126 removes the five GET calls while retaining the scheduled settlement entry point. The regression test supplies a synthetic due round and requires zero settlement reads and zero writes across the five GET paths. Candidate commits: `8dde41653a5e81fc9b88da4e5fd3f3d64eea3fe5` (source) and `9c230c5da618577345e3b65f8ec7417e8fa606a2` (test). CI #50410138471 was IN_PROGRESS at report time; no final pass is claimed. See `evidence/run317-worker-source-provenance-get-readonly-20261219-0622wib.md`.
