@@ -2385,3 +2385,15 @@ Library file `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` reopened and ma
 - Deployed Worker v89 source commit: 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f; main is 32 commits ahead / 0 behind.
 - Main added migration 0031 (50.00% Global seed) and 0032 (50,000 Koin cap). Active ZIP specifies neither numeric initial Global target nor maximum stake; both remain BELUM DIKETAHUI.
 - Production D1 remains at 0028; neither migration is applied. No production resources changed.
+
+
+## Run 308 — current identity recheck (2026-12-18T22:24:00+07:00)
+
+- Active package SHA-256 verified: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP integrity PASS; manifest 64/64 PASS.
+- Current main: `a50563416a4ae7a969aeba8c26a7555a7058b4a5`.
+- Audit branch before this run's doc updates: `79300fa31d4cff99afb2c4a073698625b128ce7e`.
+- Worker `biner`: v89, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, active deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic; last deployment 2026-12-15T04:30:16.168586Z.
+- D1 `biner-db`: binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 28 applied migrations through 0028.
+- Cloudflare confirms `biner.my.id` is an enabled production Worker custom domain for service `biner`; source-to-main commit provenance remains BELUM DIKETAHUI.
+- Worker binding names were inspected only; secret values were not read. Owner and Twelve Data binding names are absent.
+- Mode: read-only production inspection + GitHub audit-branch documentation. No production mutation.
