@@ -7308,3 +7308,19 @@ All production SQL was SELECT-only (`rows_written=0`, `changed_db=false`). Publi
 | Public baseline | PARTIAL | Existing smoke evidence remains; approved screenshot/visual acceptance still open. |
 
 **Final decision remains NO-GO.** The profile source-level A/B gap is closed, but critical Owner, outcome, payout, market/schema, restore and public acceptance items remain open. No functional phase or production mutation is authorized. See [Run 295 evidence](evidence/run295-profile-ab-d1-worker-live-20261218-1427wib.md).
+
+
+## Run 296 decision refresh — Owner preflight state and authority drift (2026-12-18T15:28:34+07:00)
+
+| Gate 0 area | Current status | Run 296 evidence |
+|---|---|---|
+| Owner/auth bootstrap | NO-GO | Active Worker has no Owner secret bindings; D1 Owner=0 and owner_guard=0. Current preflight accepts bootstrap-only regardless of an existing Owner; candidate fix 14/14 local PASS but no exact-head CI. |
+| Owner recovery | NO-GO | Runtime direct login requires OWNER_USERNAME + OWNER_PASSWORD after initialization; bootstrap key is first-claim only. |
+| Release preflight | CANDIDATE / CI BLOCKED | Candidate branch c1c605528f48b5ba829db882d0c9abc00dd67fa5; PR creation blocked by GitHub connector permissions. |
+| Product authority | NO-GO | Main README's 15-Dec amendment conflicts with sole active 11-Dec ZIP on BATCH_QUOTA, non-cash Koin and payout 0.89–0.95. |
+| D1 production boundary | PASS FOR AUDIT | One SELECT-only owner-state query: rows_written=0, changed_db=false; no production mutation. |
+| CI baseline | PASS ON MAIN ONLY | Main Actions #1751 382/382; not candidate exact-head CI. |
+
+**Final decision remains NO-GO.** Do not proceed to functional rounds, Koin ledger/provisioning, migrations or production release. Candidate Owner preflight code is not accepted until exact-head CI and review are available. The public-route baseline and remaining market, rollback, restore, API-consumer and Member acceptance items remain open.
+
+Evidence: [Run 296](evidence/run296-owner-preflight-state-d1-live-20261218-1528wib.md).
