@@ -2292,3 +2292,15 @@ Source cross-check: `src/koin-engine.js` main lines 83, 94–95, 173–190, and 
 - Idempotency rows 0. All queries were SELECT-only; rows_written=0; changed_db=false.
 - Current main has 0029 and 0030 pending on production D1. 0030 adds canonical market symbols, but production D1 remains at 0028 and still has the legacy `.vxc` symbol CHECK.
 - Full query results and source evidence: `evidence/run312-live-worker-v89-koin-admin-write-surface-20261219-0156wib.md`.
+
+
+
+## Run 314 — production D1 row-count and Owner guard refresh
+
+- D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 24 application tables plus internal `_cf_KV`; 28 applied migrations through `0028_winrate_multiplier_contract.sql`.
+- Read-only counts: users 5; `owner_guard` 0; Koin accounts 0; Koin ledger 0; Koin rounds 0; policy versions 0; policy batches 0; Admin provisioning operations 0.
+- `koin_policy_control` singleton exists and `is_paused=0`. No Global policy row exists.
+- Production triggers enforce probability-only policy/round inserts and payout fields 85–95 / total multiplier 1.85x–1.95x; these conflict with active ZIP's BATCH_QUOTA requirement and payout factor 0.89–0.95 / total 1.89x–1.95x.
+- No database trigger references `owner_guard`; Owner guard enforcement currently depends on Worker source. Deployed v89 does not enforce it in `currentUser`.
+- Every production SQL call was SELECT-only; D1 metadata `rows_written=0`; `changed_db=false`.
+- Evidence: `evidence/run314-owner-bootstrap-koin-write-gate-20261219-0327wib.md`.
