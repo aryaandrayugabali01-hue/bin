@@ -6278,3 +6278,18 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - PR #126 remains draft/open. The automated P2 payout/config runtime mismatch remains unresolved; the P1 evidence-link thread is outdated but still unresolved. No independent human security review is recorded.
 - Gate 0 remains **NO-GO** for Owner production custody/session parity, live A/B Koin runtime isolation, payout/BATCH_QUOTA/stake reconciliation, public HTTP/screenshot baseline, and restore/rollback rehearsal.
 
+
+
+## Run 316 — G0-RUN316-ADMIN-ROLE-ENFORCEMENT-AND-LIVE-WORKER-SOURCE-PARITY-QA (2026-12-19T05:31:53+07:00)
+
+- Reopened ZIP; SHA-256 exact match, unzip PASS, 64/64 manifest entries match.
+- Rechecked main `a50563416a4ae7a969aeba8c26a7555a7058b4a5`, audit branch pre-run `ef83e686a22c895a59c9589e03b7cb7b4589e275`, Worker v89/100%, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Live Worker content fingerprint SHA-256 `1fdbd243bb192c2f639d3784e75e0bbcaa1f2089929b2e5b8d372d0dd5ac3d83`; active bindings omit Owner credential/bootstrap names. Secret values not read.
+- Deployed v89 currentUser lacks owner_guard predicate; current main/candidate has it. Live Koin Admin role gate differs from current main/candidate session resolver. GET Admin overview invokes settleDueRounds; route not called.
+- Production D1: 28 migrations through 0028; Owner/guard 0/0; active Admin 1/User 4/Owner 0; Koin account/ledger/round/policy/batch/audit/admin-operation rows all 0; policy pause 0. 19 Koin triggers reject BATCH_QUOTA, enforce payout 85–95%/1.85x–1.95x and stake 100–100,000. All SQL SELECT-only, rowsWritten=0, changed_db=false.
+- PR #126 head `57532ec17833209006161ac7396cfc0887742efc`, 51 ahead/0 behind, draft/open/mergeable. Exact-head CI #2009 / `50393069095` SUCCESS: local full migrations PASS, check PASS, 413/413 tests PASS, deploy SKIPPED. Latest review is on older head; independent current-head security review absent.
+- Candidate source still uses 85–95% payout; migrations 0031/0032/0033 seed 50%, add 50,000 max, and retire BATCH_QUOTA. These conflict with/are unspecified by active ZIP; candidate not merged/applied.
+- Fresh public URL probe failed before HTTP; no status/screenshot inferred.
+- Evidence: `docs/gate0/evidence/run316-live-worker-admin-role-d1-20261219-0531wib.md`.
+- Production changes: none. Gate 0 NO-GO.
+- Next exact task: `G0-RUN317-OWNER-AND-ADMIN-KOIN-SESSION-BOUNDARY-QA`.

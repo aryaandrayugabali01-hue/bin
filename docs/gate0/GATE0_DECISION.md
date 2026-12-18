@@ -1,3 +1,28 @@
+# Current superseding Gate 0 decision — Run 316 (2026-12-19T05:31:53+07:00)
+
+**GATE0_DECISION: NO-GO**
+
+| Gate area | Run 316 evidence | Status |
+|---|---|---|
+| 1. Baseline identity | Main `a50563416a4ae7a969aeba8c26a7555a7058b4a5`; Worker v89/version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` at 100%; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; D1 UUID verified; source-to-Git provenance unknown. | PARTIAL |
+| 2. Public baseline | Fresh web open failed before HTTP; no status or screenshot hash. | NO-GO |
+| 3. Frontend | Nine-artboard map retained; no new browser/responsive visual evidence. | PARTIAL |
+| 4. API | Live Koin routes confirmed; deployed currentUser omits owner_guard; Koin Admin role routing differs from current source; Admin overview GET invokes settlement code. | NO-GO |
+| 5. DB/ledger | 28 migrations through 0028; Koin schema exists but operational rows are 0; 19 Koin triggers enforce Probability-only, 85–95% profit and 100–100,000 Koin stake. | NO-GO |
+| 6. Outcome/Admin | ZIP requires PROBABILITY + BATCH_QUOTA and payout factor 0.89–0.95. Production/candidate reject batch and use 85–95%; candidate seeds 50% and fixes stake bounds without ZIP authority. | NO-GO |
+| 7. Market data | No new provider/licensing evidence; prior blocker remains. | NO-GO |
+| 8. Auth/ownership | Main/candidate source has Owner guard; deployed v89 does not. Owner binding names absent; Owner/guard rows 0/0. | NO-GO |
+| 9. QA/release | PR #126 exact-head CI succeeds: local migrations PASS, check PASS, 413/413 tests, deploy SKIPPED. Current-head independent security review and production recovery remain unknown. | PARTIAL |
+| 10. Overall | Live source drift, Owner readiness, role boundary, outcome contract, public baseline and release recovery remain critical. | **NO-GO** |
+
+Evidence: [Run 316 live Worker, Admin role boundary and D1 recheck](evidence/run316-live-worker-admin-role-d1-20261219-0531wib.md).
+
+No public/auth pages, main source, production Worker, traffic, D1, balances, ledger, rounds, settlements, users, sessions or secrets changed. All D1 queries were SELECT-only with rowsWritten=0 and changed_db=false.
+
+Next exact task: `G0-RUN317-OWNER-AND-ADMIN-KOIN-SESSION-BOUNDARY-QA`.
+
+---
+
 # Current superseding Gate 0 decision — Run 309 (2026-12-18T23:28:11+07:00)
 
 **GATE0_DECISION: NO-GO**
