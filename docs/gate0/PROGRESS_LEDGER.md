@@ -5589,3 +5589,20 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Evidence: [Run 293](evidence/run293-owner-auth-mode-preflight-d1-rollback-refresh-20261218-1228wib.md).
 - Gate 0 remains NO-GO. Next: local-only D1 restore/rollback compatibility and v88 source lineage; retry public smoke after rate-limit window.
 
+
+
+### Run 294 — 2026-12-18T13:37:46+07:00
+
+- **Task:** `G0-RUN294-ISOLATED-LOCAL-RESTORE-AND-ROLLBACK-COMPATIBILITY-REPRO; INSPECT-V88-SOURCE-LINEAGE; CONTINUE-PUBLIC-VISUAL-SSIM`.
+- **Authority:** reopened exact active ZIP; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP CRC PASS; MANIFEST 64/64 SHA and byte-length PASS.
+- **Baseline:** main `f4dd425da17290e15822a8aac1d9f18f1018cbde`; Worker v89 / 100% traffic; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, 24 tables, 28 migrations through 0028.
+- **Concrete code/test work:** created draft PR #115, branch `qa/gate0-worker-v88-rollback-compat-20261218`, head `80b94be14a136d4311df97be1cb25c9366a39b46`, file `tests/gate0-worker-v88-rollback-compat.test.mjs`. It reproduces v88 settlement rejection after 0028 and v89 settlement success on in-memory D1 only.
+- **Validation:** Actions #1739 / run `50240692592` PASS, 379/379, 0 failed, 0 skipped; full local D1 migrations, source pack, `npm run check`, and `npm test` PASS. Production deploy SKIPPED.
+- **Rollback source lineage:** v88 upload/deployment time correlates with successful main deploy run #1210 at SHA `ab8c9fb04bb72b0e9b34ad52682f1f2f52b4e0ec`; Cloudflare version metadata has no source SHA, so correlation is high confidence but not cryptographic. v88 settlement writes `payout_factor_bp` only; post-0028 trigger rejects it with `KOIN_ROUND_SNAPSHOT_IMMUTABLE`. v89 write shape uses `win_profit_percent` and `total_multiplier_bp`.
+- **Restore rehearsal:** current workflow exports production read-only and restores only local. Historical run #4 failed before export because its old branch had empty `CLOUDFLARE_API_TOKEN`; current workflow has three-name fallback but GitHub Actions secret availability remains BELUM DIKETAHUI. Current main migration 0029 seeds 50% when an Admin exists; production has one active Admin; the restore verifier rejects that exact seed. PR #113 no-seed fix remains draft/unmerged and based on older main.
+- **Time Travel:** current, 7-, 8-, and 9-day timestamp bookmarks succeed. 10-day/30-day timestamps are before D1 creation and cannot establish retention plan. 9-day success is consistent with Paid retention; plan not directly verified.
+- **Public:** fresh Browser Rendering subset 8/8 HTTP 200. Same-viewport v89 repeatability comparison: 390×844, DPR1, global luminance SSIM 0.9734903253, MAE 2.7941351051, exact RGB fraction 0.8927117511. Current screenshot SHA `074d825cc1e1ab054c007be82e356fb91b55f80be346fea82e6f737cf467375f`; artifact `evidence/public/run294-home-v89-390x844-20261218-1338wib.jpeg.base64`.
+- **Evidence:** [Run 294 evidence](evidence/run294-live-owner-d1-rollback-public-20261218-1337wib.md); [PR #115](https://github.com/aryaandrayugabali01-hue/bin/pull/115); [Actions #1739](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/50240692592).
+- **Production:** no public/auth/Worker/D1/balance/ledger/round/settlement/user/session/secret changes; no production export/restore/rollback/migration/provisioning. SQL SELECT-only; `rows_written=0`, `changed_db=false`.
+- **Blockers:** Owner custody/configuration; BATCH_QUOTA rejected; payout floor 85% vs 89%; unsupported 100–100,000 stake bound; restore verifier blocked by 0029 seed; Actions token availability; v88 rollback incompatibility; public approved-baseline threshold and remaining market/Member acceptance.
+- **Next:** rebase/validate PR #113 against current main, then execute its existing local-only restore workflow when a supported GitHub Actions token is confirmed. Continue Owner custody and remaining market/Member/public acceptance. Gate 0 remains NO-GO.
