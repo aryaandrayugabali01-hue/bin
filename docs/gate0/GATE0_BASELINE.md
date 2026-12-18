@@ -2219,3 +2219,10 @@ Library file `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` reopened and ma
 - D1 reads SELECT-only; `rows_written=0`, `changed_db=false`. No production resource changed.
 - Evidence: [Run 293](evidence/run293-owner-auth-mode-preflight-d1-rollback-refresh-20261218-1228wib.md).
 
+
+## Run 293 final main CI closure — 2026-12-18T12:34+07:00
+
+- Main post-merge Actions #1736 (`50232627422`) on `f4dd425da17290e15822a8aac1d9f18f1018cbde`: SUCCESS. Full isolated local D1 migration history PASS, source pack PASS, `npm run check` PASS, `npm test` 378/378 PASS (0 failed, 0 skipped). Production Worker deploy job SKIPPED.
+- Fresh Cloudflare Browser Rendering root request returned HTTP 200 at 390×844/DPR1. The subsequent route request was rate-limited HTTP 429/code 2001; this is a Browser Rendering API limit, not an origin status. Last full smoke remains Run 289 (19 paths: 16×200, 2×404, 1×410).
+- No production deployment, migration, secret change, user provisioning or D1 write. `rows_written=0`, `changed_db=false`.
+
