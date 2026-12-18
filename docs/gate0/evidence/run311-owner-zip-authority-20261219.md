@@ -99,3 +99,11 @@ Production Owner identity, approver, custodians, recovery authority, and the for
 - Active ZIP symbols BTC/USDT, ETH/USDT, XAU/USD, EUR/USD and timeframe 30m are not all served by the current Worker. New Koin UI currently shows placeholders for all four. Market Reference remains visual-only; mapping/freshness/error acceptance is NO-GO.
 
 No `src/ui.js`, public/auth page, market provider, Worker, or D1 source was changed in this audit. Evidence is source inspection only; live browser interaction remains unverified.
+
+
+## 10. Exact-head candidate CI completion — 19 December 2026
+
+- PR #126 final code/test head `7e7751f7ac9e41be4660331aab0a42514903ec99`, base current main `a50563416a4ae7a969aeba8c26a7555a7058b4a5`, 48 commits ahead / 0 behind, draft/open, mergeable=true.
+- Exact-head GitHub Actions run `50364024468`: SUCCESS. `npm run source:pack` PASS; dependency install PASS; complete D1 migration history applied to isolated local D1 PASS; `npm run check` and `npm test` regression suite PASS. Test summary: 412 total, 412 passed, 0 failed, 0 skipped. Deployment job `Deploy existing BINER Worker` SKIPPED.
+- The candidate branch includes Owner security changes, tests, and non-production documentation corrections. No independent security review exists. It remains draft/open and was not merged.
+- This CI result does not close Owner production identity/custody, missing Owner secret bindings, public HTTP baseline, D1 restore rehearsal, Worker rollback rehearsal, or Market Reference gaps. Gate 0 remains NO-GO.
