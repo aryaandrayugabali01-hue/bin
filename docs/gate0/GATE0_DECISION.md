@@ -7365,3 +7365,9 @@ Evidence: `evidence/public-visual-compare-run298-20261218.md`; draft PR #116 exa
 - This closes the release-preflight code/test item, not Owner provisioning or custody. Live Worker still lacks `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY`; production D1 still has Owner=0 and `owner_guard=0`.
 - Production D1 remains at 0028; main migrations 0029 and 0030 are pending. Main push validation run `50268281992` is queued; no production deploy occurred.
 - **Final decision remains NO-GO.** Owner runtime readiness, 0029/0030 production migration acceptance, BATCH_QUOTA/payout conformance, market freshness/mapping, restore rehearsal, and remaining public/Member acceptance remain open.
+
+
+
+## Run 298 main validation status correction (2026-12-18T16:39:38+07:00)
+
+Main push validation run `50268281992` has moved from QUEUED to **IN_PROGRESS**. Source packing, dependency installation, and local D1 migrations through 0030 passed; `npm run check && npm test` is still running. This is not yet a main-branch CI PASS. Production deploy remains outside this push event.
