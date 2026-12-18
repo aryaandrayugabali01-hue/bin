@@ -28,3 +28,9 @@
 - The 50% seed and 50,000 cap in current main are not accepted as active ZIP requirements.
 - No migration, DDL/DML, provisioning, Worker deployment, balance/ledger/round/settlement/user/session mutation, or public/auth page change occurred.
 - Gate 0 remains NO-GO.
+
+## Current main CI result
+
+- Main HEAD 7b77dfbf132c60d9cc985a4aca6b522e4ec6076f Actions #1868 / run 50308180117: SUCCESS.
+- Source pack PASS; dependency install PASS; full D1 migration history applied to isolated local D1 PASS; npm run check PASS; npm test 404/404 PASS, 0 failures, 0 skipped.
+- Production Worker deployment job SKIPPED. This proves the current-main code/migrations are internally testable in local CI; it does not make the 50% seed or 50,000 cap authorized by the active ZIP.
