@@ -2454,3 +2454,12 @@ Library file `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` reopened and ma
 - Worker settings do not expose Owner credential/bootstrap-key binding names. Secret values were not read.
 - Mode: production read-only metadata/SELECT; candidate branch CI only. No DDL/DML, migration, provisioning, deployment, or production mutation.
 
+
+
+## Run 317 — exact deployed source provenance (2026-12-19T06:22:09+07:00)
+
+Worker `biner` v89 (version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic) was created `2026-12-15T04:30:15.055542Z`. The deployed source map's `src/index.js` blob `10ba2752bc426e1678fba64361c849df13e9471e` and `src/koin-engine.js` blob `4affc928b4700af7db2c58a5f0486c3e5c7fb45f` exactly match GitHub commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` (committed `2026-12-15T04:28:49Z`). They do not match current `main` blobs `c2cd7b2ba170b2858e347dc96e1bc340ec1b2735` and `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4`.
+
+Current main includes Owner guard enforcement in `currentUser` and `requireKoinAdminUser`; deployed v89 does not. The Worker version bindings are only `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `DB`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`; no Owner/bootstrap binding name appears. The live Cron Trigger is `* * * * *`.
+
+D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`: 24 tables, 28 migrations through `0028_winrate_multiplier_contract.sql`; role counts Admin 1/Member 4; Owner/owner_guard 0/0; Koin accounts/ledger/rounds/policy versions/batches/audit all 0; Global Pause 0; 19 Koin triggers. All checks were read-only. Evidence: `evidence/run317-worker-source-provenance-get-readonly-20261219-0622wib.md`.
