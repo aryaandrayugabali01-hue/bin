@@ -4449,3 +4449,11 @@ QA assertions and migration checks must be judged against the user-reaffirmed ZI
 - Candidate documentation-only fix commit `444b6148308cf9bfdcebb7ff0f46ef987522e63c`; exact-head Actions run `50430183077` queued at report time. Do not claim PASS until the run completes.
 - Audit branch head `fca1f14899d7f7ecfa015af06b3685eb2ba99c8d`, Actions `50429431203`: SUCCESS; validation completed; deployment job SKIPPED.
 - No Worker deployment or production D1 operation occurred.
+
+## Run 326 addendum — Cloudflare D1 Time Travel and Worker rollback evidence (2026-12-19T09:15:20+07:00)
+
+- Cloudflare API GET confirms existing `biner-db` is on D1 storage `version=production` with 24 tables; GET of current Time Travel bookmark succeeded. Bookmark is evidence of a recovery point, not a completed restore rehearsal.
+- Cloudflare D1 documentation updated 2026-12-08 states Time Travel restore overwrites the database in place and cancels in-flight queries/transactions. Production restore remains untested; use isolated local/QA D1 for rehearsal. Actual plan retention (7/30 days) remains BELUM DIKETAHUI.
+- Cloudflare Workers rollback documentation updated 2026-11-19 states rollback creates a new deployment at 100% traffic for the selected version. Worker rollback does not revert D1 state; compatibility must be verified separately. Existing local evidence shows v88 settlement is not compatible with post-0028 D1.
+- No production restore, export/import, rollback, deployment or D1 mutation was performed.
+- Official references: https://developers.cloudflare.com/d1/reference/time-travel/ ; https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/ ; https://developers.cloudflare.com/workers/versions-and-deployments/.
