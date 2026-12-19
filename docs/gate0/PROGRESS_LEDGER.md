@@ -6355,3 +6355,20 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Audit branch current head: `128d608d4a3646fe8da1430e2eb6c6f61effe001` (current decision matrix promoted in commit `128d608d4a3646fe8da1430e2eb6c6f61effe001`).
 - Main recheck at closeout: `a50563416a4ae7a969aeba8c26a7555a7058b4a5` (unchanged from Run 318 baseline `a50563416a4ae7a969aeba8c26a7555a7058b4a5`).
 - Current exact next task remains `G0-RUN319-OUTCOME-PAYOUT-BATCH-TRIGGER-CONTRACT-RECONCILIATION-QA`.
+
+
+## Run 319 — payout, BATCH_QUOTA, and Owner bootstrap contract audit (2026-12-19T08:30:31.450+07:00)
+
+- Current main `a50563416a4ae7a969aeba8c26a7555a7058b4a5`; audit-only work recorded on `audit/gate0-v11`.
+- Owner QA now independently verified on current main: Actions `50320485056`, 412/412 tests, full 33-migration history on isolated local D1. Test #195 proves four simultaneous Member claims yield one Owner singleton, three 409 losers, preserved losing Member sessions, exactly one guard/session/audit. Main source also keeps guard-bound Owner sessions and batched bootstrap writes.
+- PR #102 remains OPEN/unmerged and `mergeable=false`; its branch is stale/divergent and review submissions are comments, not approvals. PR #126 remains the current DRAFT candidate, exact head `c577c2bc6d83ba0f8801081df416bcee86d651f2`; Actions `50418365147` SUCCESS, 413/413 tests, local D1 only, deploy skipped, no independent human approval.
+- Fresh production D1 read-only check: migration history 0028/28; Owner and `owner_guard` 0/0; Koin accounts, ledger, rounds, policy versions, batches, and policy audit all 0. All queries report rowsWritten=0.
+- Exact production D1 schema and triggers prove BATCH_QUOTA is blocked for GLOBAL and PER_USER policy rows and for round inserts. Per User batch is also excluded by the table CHECK constraint. Payout snapshot currently expects total multiplier 1.85x–1.95x; settlement validator accepts 85–95%, admitting 85–88% outside the ZIP's 0.89–0.95 winning-profit factor.
+- Disposable in-memory SQLite reproduction copied the production predicates: GLOBAL/PER_USER batch policy and BATCH_QUOTA round blocked; 1.85x snapshot passes while 1.89x snapshot fails; settlement 85%, 88%, 89%, 95% pass, 96% blocks. This is a targeted trigger predicate reproduction, not full Wrangler/D1 acceptance.
+- Main CI's green tests explicitly assert the legacy behavior: migration 0033 retires batches, migration 0028 payout range 1.85x–1.95x, migration 0031 seeds 50%, and migration 0032 caps 50,000. PR #126 detects the mismatch in tests but does not yet implement the ZIP contract.
+- Worker biner remains v89 / version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` / deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1` at 100%. Owner secret binding names remain absent; Cron remains `* * * * *`. No secret values were read.
+- Active ZIP does not set an initial Global Winrate number or stake min/max. Preserve the separately dated BOS 50% initial Global Winrate instruction as a distinct amendment; do not cite the ZIP as its source. The 50,000 Koin stake cap needs a traceable BOS decision. BATCH_QUOTA and the 0.89–0.95 payout factor remain mandatory from the active ZIP.
+- Production rowsWritten=0; no production DDL/DML, migration, provisioning, secret write, Worker deploy, or traffic change.
+- **Decision: NO-GO.** Diagnosis of Owner concurrency and live payout/batch triggers is complete; implementation and acceptance are not.
+- Evidence: `docs/gate0/evidence/run319-payout-batch-trigger-contract-20261219.md`.
+- Next exact task: `G0-RUN320-D1-RESTORE-AND-WORKER-ROLLBACK-REHEARSAL-ON-ISOLATED-COPIES`.
