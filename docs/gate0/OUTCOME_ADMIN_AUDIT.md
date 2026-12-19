@@ -1775,3 +1775,13 @@ The active v89 source map shows `MIN_WIN_PROFIT_PERCENT=85`, `MAX_WIN_PROFIT_PER
 - Stake trigger still permits up to 100,000.00 Koin, not the approved 50,000.00 maximum.
 - Production policy/round/account/ledger rows remain empty. Sampling distribution and factor-lock timing remain BELUM DIKETAHUI at product level; do not infer them from the allowed range.
 - Gate 0 remains NO-GO; no production writes.
+
+
+## Run 339 — live payout, stake and retired-batch parity — 2026-12-19T19:22:50+07:00
+
+- Current main source `src/koin-engine.js` keeps profit component 85–95 and total multiplier 18,500–19,500 bp. Winrate remains a separate server-side MENANG/KALAH distribution input; market prices are not used for outcome selection.
+- Product-level sampling distribution and factor-lock timing remain BELUM DIKETAHUI. Current main source calls `randomWinProfitPercent()` using `secureRandomInt(11)` in the winning settlement path; this is source behavior, not a new BOS product rule.
+- Production D1 settlement trigger accepts the 85–95 profit range and total multiplier. Production stake trigger still allows 100,000.00 Koin; migration 0032 for the 50,000.00 cap is not applied.
+- Production round INSERT trigger rejects non-PROBABILITY and batch references, but `koin_policy_batches` has only a no-delete trigger. Migration 0033 INSERT/UPDATE retirement guards are not live.
+- Migration 0031 Global seed is not applied; policy version count is zero. Applied production migration head remains 0028.
+- Evidence: `docs/gate0/evidence/run339-current-main-live-d1-auth-market-20261219.md`. SELECT-only; rows_written=0; changed_db=false.
