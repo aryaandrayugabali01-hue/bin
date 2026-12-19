@@ -1797,3 +1797,11 @@ Current main source facts:
 - Opened PR #135 from `fix/payout-range-test-contract-20261219`, commit `d0ac615765829a8c743bd573e3f7dda4c0b795a0`, to rename the misleading “uniform” test title and explicitly state that the test does not assert a distribution. No functional payout code is changed. CI pending.
 
 **Outcome audit result:** allowed range/formula are source-aligned with BOS's 19 December correction; sampling distribution and factor-lock timing remain BELUM DIKETAHUI as product rules. Gate 0 outcome parity remains NO-GO until the deployed Worker and acceptance evidence are verified.
+
+## Run 342 — live policy, stake and payout parity
+
+- The live 0028 settlement trigger enforces `win_profit_percent` 85–95 and `total_multiplier_bp` 18,500–19,500, matching BOS's 19 December profit range and total-return formula.
+- This payout component is separate from Admin Winrate. Production has no policy versions and migration 0031's initial Global 50.00% policy is absent; Koin account/round/ledger data is empty.
+- The live stake trigger still permits up to 100,000.00 Koin, not 50,000.00. Migration 0032 is absent.
+- Active policy/round triggers reject BATCH_QUOTA, but the legacy batch table still accepts writes because migration 0033's INSERT/UPDATE guards are not live. BATCH_QUOTA retirement is therefore incomplete at production DB level.
+- Outcome and settlement source in current main is not deployed-source parity: Worker v89's `src/koin-engine.js` blob differs. Live outcome acceptance remains unverified.
