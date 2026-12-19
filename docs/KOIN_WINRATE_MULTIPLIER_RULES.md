@@ -12,7 +12,8 @@ Permintaan policy yang menyertakan `payout`, `payoutMultiplier`, `payoutFactor`,
 
 ## Multiplier hasil MENANG
 Multiplier total termasuk modal berada pada rentang inklusif **1.85x–1.95x**.
-- Sistem mengambil komponen keuntungan secara uniform menggunakan CSPRNG: integer 85 sampai 95 persen.
+- Produk mengunci himpunan nilai komponen profit 85–95 inklusif dengan langkah 0,01; produk **tidak menetapkan** probabilitas tiap nilai atau distribusi sampling. Jangan menganggap nilai-nilai tersebut equally likely.
+- Fakta implementasi sumber main saat ini: `randomWinProfitPercent()` memanggil `secureRandomInt()` dengan `crypto.getRandomValues()` dan rejection sampling pada 11 integer. Ini hanya perilaku kode main saat ini, bukan aturan produk atau bukti Worker produksi v89 memakai implementasi yang sama. Paritas Worker v89 tetap BELUM DIKETAHUI.
 - Total pengembalian = modal + keuntungan.
 - Contoh: modal 100 Koin; faktor keuntungan 85% menghasilkan total 185 Koin (1.85x), sedangkan 95% menghasilkan total 195 Koin (1.95x).
 - KALAH: total pengembalian 0; modal yang telah di-reserve tidak dikembalikan.
