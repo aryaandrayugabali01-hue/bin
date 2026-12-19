@@ -4679,3 +4679,11 @@ QA assertions and migration checks must be judged against the user-reaffirmed ZI
 - PR #133 head b9727f93d18ed4c63d050b08ce92c53c6adb73a1, Actions run #2144 / 50468299860 SUCCESS: source pack PASS; full isolated D1 migration chain PASS; npm run check PASS; npm test 424/424 PASS, 0 failed, 0 skipped; production Worker deploy SKIPPED.
 - PR #134 head 29402d1ca71604fccbebb8c0f52963cd35aa801e, Actions run #2145 / 50468349354 remains IN_PROGRESS at validation tests; no pass claimed.
 - PR #133 remains open/unmerged pending independent security review and production Owner parity. PR #134 remains open/unmerged pending CI and review.
+
+
+## Run 335 continuation — PR #134 exact-head CI closeout — 2026-12-19T16:08:30+07:00
+
+- PR #134 head 29402d1ca71604fccbebb8c0f52963cd35aa801e, Actions run #2145 / 50468349354 SUCCESS: source pack PASS; full isolated D1 migration history PASS; npm run check PASS; npm test 422/422 PASS, 0 failed, 0 skipped; production Worker deploy SKIPPED.
+- All five stale review threads on PR #134 were marked resolved after their underlying P1/P2 findings were corrected in the latest head. A fresh automated re-review receipt for the latest head has not yet appeared; no independent approval is claimed.
+- PR #133 head b9727f93d18ed4c63d050b08ce92c53c6adb73a1, CI #2144 / 50468299860 SUCCESS 424/424; the active P2 late-login-after-reactivation thread is resolved with the auth_epoch conditional-insert regression. The older freeze/reactivation thread remains outdated and unresolved; no merge or security approval is claimed.
+- Both PRs remain open/unmerged; no production deployment.
