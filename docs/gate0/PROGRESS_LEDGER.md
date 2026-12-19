@@ -6616,3 +6616,18 @@ Evidence: `docs/gate0/evidence/run323-koin-ab-isolation-recovery-20261219-0858wi
 - No production Worker, D1, balances, ledger, rounds, settlements, users, sessions, secrets, traffic, public or auth pages changed. No migration/DDL/DML/provisioning/deployment. D1 reads only; `rows_written=0`; `changed_db=false` by operation scope.
 - Next exact task: `G0-RUN330-OWNER-PR128-REVIEW-AND-RESTORE-ROLLBACK-REHEARSAL` — independent review PR #128, rehearse production snapshot restore into isolated local D1, and verify Worker rollback compatibility without touching production.
 
+
+
+## Run 330 — live Owner, D1, restore and rollback recheck — 2026-12-19T11:35:28+07:00
+
+- Reopened the authoritative ZIP and verified SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity PASS; manifest 64/64 PASS.
+- Current main `a50563416a4ae7a969aeba8c26a7555a7058b4a5`; audit branch `audit/gate0-v11` remains diverged (1,436 ahead / 15 behind), so evidence remains on the audit branch only.
+- Production Worker v89 remains at 100% traffic. Its deployed `currentUser` does not enforce `owner_guard`, and its bootstrap path uses separate D1 statements. Current main already has Owner singleton validation and atomic Member-first bootstrap, but those changes are not deployed.
+- Production Owner bindings `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY` are absent; Owner rows 0; owner_guard rows 0. Owner identity/custody remains BELUM DIKETAHUI.
+- Production D1 has 28 applied migrations through 0028. Stake cap remains 100,000 Koin; Global 50% seed (0031), 50,000 cap (0032) and batch write retirement (0033) are not live. Koin accounts/admin operations/ledger/rounds/policies/audit/batch rows are 0; policy control row is not paused.
+- PR #127 candidate exact-head CI PASS 419/419; PR #102 remains auth/security only but diverged 61 ahead / 15 behind and has no independent review; PR #128 is a separate unreviewed draft. No PR merged or deployed in this run.
+- Main CI #1925 PASS 412/412 including the v88 rollback incompatibility regression. v88 settlement fails against post-0028 D1; v89 settlement SQL shape passes in isolated in-memory SQLite. This is not a live Worker rollback.
+- Manual production-snapshot restore workflow exists, but no workflow_dispatch run exists and the connected GitHub tools cannot dispatch it. Time Travel bookmark exists; no restore was performed.
+- All production D1 reads were SELECT/catalog only: `rows_written=0`, `changed_db=false`. No public/auth page, Worker, D1, balance, ledger, round, settlement, user, session, secret or traffic changes.
+- Evidence: `evidence/run330-live-owner-d1-restore-rollback-recheck-20261219-1135wib.md`.
+- Next exact task: `G0-RUN331-MAINLINE-OWNER-PRODUCTION-PARITY-AND-RESTORE-DISPATCH`.
