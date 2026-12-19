@@ -7052,3 +7052,17 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - Inline review threads still show unresolved P1 static Admin-audit assertion thread PRRT_kwDOWLwST87GcWXo and unresolved P2 Admin reactivation/login race threads PRRT_kwDOWLwST87GdQjK and PRRT_kwDOWLwST87GdVCS. Existing replies describe fixes on older heads; resolution must wait for exact-head CI and review evidence.
 - Browser Rendering public sweep: / returned HTTP 200, final URL https://biner.my.id/, title “Biner | BINER”, no-store and restrictive CSP. Remaining 13 route requests were rate-limited by Cloudflare Browser Rendering API (429); no status is inferred for those routes. Retry sequentially in a later run.
 - Gate 0 remains NO-GO. No production resource changed.
+
+
+
+## Run 338 — PR #133 exact-head CI, security review and live production parity — 2026-12-19T18:27:04+07:00
+
+- Reopened the exact authoritative Library ZIP. SHA-256 matched `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; CRC PASS; manifest 64/64 hashes PASS.
+- Current main is `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5`. PR #133 current head is `56e146e797cb518d01d3069f8b0b8d98b1415fb8`; compare is 46 ahead / 0 behind.
+- Exact-head CI #2160 / `50481030140`: source pack PASS, `npm run check` PASS, full migrations applied to isolated local D1, `npm test` 428/428 PASS (0 failed, 0 skipped), production deploy SKIPPED.
+- Seven inline review threads are resolved. General review on 56e reports no major issues; explicit security review requested against 56e in comment `7866187604`, pending.
+- Cloudflare API confirms Worker v89 / version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` at 100% via deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`. D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, 24 tables, migration 0028.
+- Read-only D1 confirms Owner/owner_guard 0/0; Koin account/ledger/round/policy/audit/batch rows 0; production users/sessions lack auth_epoch; stake trigger remains 100,000 Koin maximum; batch table has only no-delete trigger; settlement trigger enforces 85–95 profit and 1.85x–1.95x total multiplier.
+- SQL was SELECT-only; rows_written=0; changed_db=false. No production resource/data or public/auth page changed.
+- Gate 0 remains NO-GO. Evidence: `docs/gate0/evidence/run338-pr133-exact-ci-live-d1-20261219.md`.
+- Next task: `G0-RUN339-PR133-EXPLICIT-SECURITY-REVIEW-CLOSEOUT-OWNER-PARITY-PUBLIC-MARKET-RESTORE`.
