@@ -66,7 +66,8 @@ test('Admin deletion is restricted to existing Admin records and is idempotently
   assert.match(worker, /ADMIN_ALREADY_DISABLED/);
 });
 
-test('Owner Admin actions are written to the existing audit log', () => {
+test('Owner Admin creation and atomic disable write the expected audit records', () => {
   assert.match(worker, /audit\(env,user,'ADMIN_CREATED','CONTROL_ACCOUNT'/);
-  assert.match(worker, /audit\(env,user,'ADMIN_DISABLED','CONTROL_ACCOUNT'/);
+  assert.match(worker, /auditStatement\(env,user,'ADMIN_DISABLED','CONTROL_ACCOUNT'/);
+  assert.match(worker, /INSERT INTO audit_logs \(id,actor_user_id,action,entity_type,entity_id,metadata_json\) SELECT \?,\?,\?,\?,\?,\? WHERE changes\(\)=1/);
 });
