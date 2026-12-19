@@ -8808,3 +8808,10 @@ Evidence: `evidence/run340-admin-freeze-inflight-write-guard-20261219.md`. Produ
 - PR #133 head `d6c01ab80c9b4b7925509c5d33050e2b12814f88`; Actions #2162 SUCCESS: isolated D1 migrations PASS, `npm run check` PASS, `npm test` 428/428 PASS, deploy SKIPPED.
 - The P2 stale Admin write thread is resolved. Explicit security review was requested against this exact head in PR comment `7868145940`; no formal security review receipt yet.
 - This validates only the non-production candidate. Production remains Worker v89 / D1 migration 0028 without Owner, owner_guard or auth_epoch. **GATE0_DECISION remains NO-GO.**
+
+
+## Run 340 — baseline identity item closed with deployment workflow evidence
+
+**Gate 0 item 1 — PASS (identity/provenance only).** GitHub Actions run #1232 checked out main commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`, applied production D1 migration 0028, and deployed Worker version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`. Cloudflare active version 89 matches that ID. Current main `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5` is 40 commits ahead, 0 behind.
+
+This closes the exact deployed-source identity question only. It does not close deployed feature parity, Owner/auth, public baseline, market, restore/rollback or live acceptance. **Overall Gate 0 remains NO-GO.**

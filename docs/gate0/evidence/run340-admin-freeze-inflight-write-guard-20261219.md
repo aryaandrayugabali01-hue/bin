@@ -80,3 +80,10 @@ No public page, auth page, production Worker, production D1 schema/data, balance
 - Actions #2162 / `50494024419` SUCCESS: full isolated D1 migrations PASS, `npm run check` PASS, `npm test` 428/428 PASS (0 failures, 0 skipped), production deploy SKIPPED.
 - The P2 review thread `PRRT_kwDOWLwST87GfPnK` is resolved. Explicit security review requested on exact head in PR comment `7868145940`; no formal security receipt yet.
 - PR #133 remains OPEN/UNMERGED. Production Worker/D1 and all user/account data remain unchanged.
+
+
+## Run 340 production Worker source provenance — resolved
+
+- GitHub Actions deployment run #1232 (`49463356231`) checked out `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`, applied only production D1 migration 0028, then deployed Worker version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`.
+- Cloudflare active Worker v89 has the same version ID and creation timestamp `2026-12-15T04:30:15.055542Z`.
+- Current main `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5` is 40 commits ahead, 0 behind. Exact source identity is now evidenced; production parity with later main commits remains open.

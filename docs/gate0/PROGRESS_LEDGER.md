@@ -7142,3 +7142,11 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - P2 stale Admin in-flight write thread `PRRT_kwDOWLwST87GfPnK` is resolved after exact-head CI. Reply records: initial fix `4988103132`, test-order correction `4988108045`.
 - Explicit security review requested on exact head in PR conversation comment `7868145940`. No formal security review receipt is present yet; do not merge or claim security sign-off.
 - Gate 0 remains NO-GO because production Owner/auth_epoch bindings and schema are absent, market rights/mapping remain incomplete, public baseline remains partial, and production restore/Worker rollback/live acceptance remain unverified.
+
+
+## Run 340 continuation — production Worker commit provenance resolved
+
+- Deployment workflow #1232 / `49463356231` checked out main commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`.
+- Its deploy job applied remote D1 migration `0028_winrate_multiplier_contract.sql` and deployed Worker version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; this exactly matches Cloudflare active Worker v89.
+- Current main HEAD `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5` is 40 commits ahead and 0 behind the deployed source commit.
+- Gate 0 item 1 (baseline identity/provenance) is now PASS. Production feature parity and all other critical Gate 0 gates remain open.

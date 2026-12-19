@@ -2631,3 +2631,16 @@ Cloudflare API read-only metadata for active Worker `biner` version 89:
 - Binding names/types only: `ADMIN_USERNAME` secret_text, `ADMIN_PASSWORD` secret_text, `DB` D1, `GOOGLE_CLIENT_ID` secret_text, `GOOGLE_CLIENT_SECRET` secret_text.
 - Exact Git commit SHA corresponding to deployed version 89 remains BELUM DIKETAHUI. The active version timestamp predates current main HEAD `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5`; no source-to-deployment equivalence is claimed.
 - No script, setting, secret value, route, traffic allocation or deployment was changed.
+
+
+## Run 340 — exact production Worker source commit resolved
+
+The earlier BELUM DIKETAHUI source-to-deployment note is superseded by direct GitHub Actions evidence:
+
+- Deployment workflow run #1232 / `49463356231`: https://github.com/aryaandrayugabali01-hue/bin/actions/runs/49463356231
+- The deploy job checked out exact main commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`.
+- The same job applied only `0028_winrate_multiplier_contract.sql` to production D1 `biner-db`, then ran `npm run deploy`.
+- Wrangler output recorded `Current Version ID: dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, matching active Worker version 89 from the Cloudflare API.
+- Cloudflare version metadata independently confirms version 89 was created `2026-12-15T04:30:15.055542Z`, source/last_deployed_from `wrangler`, with the same version ID and script ETag.
+- Therefore production Worker v89 source commit is **`2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`**. Current main HEAD `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5` is 40 commits ahead and 0 behind that deployed commit. This establishes the source baseline; it does not prove production feature parity with later main changes.
+- Production D1 migration head 0028 is corroborated by the same deploy job's remote migration output and current read-only D1 ledger.
