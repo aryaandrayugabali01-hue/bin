@@ -93,3 +93,10 @@ Close exact-head CI/review findings, complete the Owner bootstrap rehearsal on i
 - PR #133 exact-head run #2144 / 50468299860 SUCCESS: npm run check PASS, full isolated D1 migration chain PASS, npm test 424/424 PASS, 0 failed, 0 skipped, deploy SKIPPED. Active P2 post-reactivation late-login thread was answered and resolved with a regression using the sessionForUser conditional INSERT.
 - PR #134 exact-head run #2145 / 50468349354 SUCCESS: npm run check PASS, full isolated D1 migration chain PASS, npm test 422/422 PASS, 0 failed, 0 skipped, deploy SKIPPED. Five outdated review threads were resolved after latest docs/test corrections; fresh review receipt for the latest head has not appeared.
 - PR #133/#134 remain open/unmerged. No production deployment or data mutation.
+
+
+## Run 335 continuation — PR #134 merge — 2026-12-19T16:10:00+07:00
+
+- PR #134 merged into main as 52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5 after exact-head CI #2145 passed 422/422; npm run check, isolated D1 migrations and source pack passed; production deploy SKIPPED.
+- Main now contains explicit supersession of the 15 December equal-likelihood and winning-settlement-only timing claims. Sampling distribution and factor-lock timing remain BELUM DIKETAHUI at product level.
+- PR #133 remains open/unmerged; exact-head CI 424/424 PASS, security re-review pending. No production Worker/D1 change.
