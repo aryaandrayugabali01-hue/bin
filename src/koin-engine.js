@@ -193,7 +193,7 @@ function randomWinProfitPercent() {
   return MIN_WIN_PROFIT_PERCENT + secureRandomInt(MAX_WIN_PROFIT_PERCENT - MIN_WIN_PROFIT_PERCENT + 1);
 }
 
-// Approved per-round stake bounds: 100.00–50,000.00 Koin (integer hundredths).
+// Existing implementation guard: 100.00–50,000.00 Koin (integer hundredths); ZIP does not specify these numeric bounds, so this remains unapproved pending Gate 0.
 const MIN_ROUND_STAKE_CENTS = 100 * 100;
 const MAX_ROUND_STAKE_CENTS = 50000 * 100;
 
