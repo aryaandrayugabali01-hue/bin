@@ -412,3 +412,16 @@ Overall Gate 0 remains **NOT GO**. Win/Loss visual screens must remain non-settl
 - No production DDL/DML, migration, Worker upload/deploy, traffic change, secret write, or data mutation.
 - **Next exact task:** `G0-RUN323-ISOLATED-A-B-KOIN-OWNERSHIP-AND-RECOVERY-ACCEPTANCE`, synthetic local D1 only.
 
+
+
+## Product contract authority correction (2026-12-19T08:46:01.081+07:00)
+
+The approved 15 December amendment `docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-15.md` (main SHA `99b021f169ea5daaa26a056fafb8cb9b8ddc3f6e`) supersedes selected 11 December ZIP rules:
+- PROBABILITY only; BATCH_QUOTA retired; migration0033 is aligned.
+- Win outcome: total multiplier 1.85x–1.95x including stake; profit component 85%–95%, only after MENANG and not Winrate.
+- Initial Global Winrate 50%; migration0031 aligned.
+- Stake min/max 100–50,000 Koin; migration0032 aligned.
+- Production D1 still at 0028, so migrations0031–0033 remain pending production change control.
+- Run319's previous payout/BATCH_QUOTA/migration0031/0032 mismatch findings are superseded by `docs/gate0/evidence/run319-approved-amendment-override-erratum-20261219.md`.
+- Gate 0 remains NO-GO for independent Owner/source parity, production recovery rehearsals, A/B and public baseline acceptance.
+
