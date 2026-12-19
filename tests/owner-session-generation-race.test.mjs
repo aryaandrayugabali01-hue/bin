@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readdir, readFile } from 'node:fs/promises';
 import { DatabaseSync } from 'node:sqlite';
-import { randomUUID, webcrypto } from 'node:crypto';
+import { randomBytes, randomUUID, webcrypto } from 'node:crypto';
 import worker from '../src/index.js';
 
 if (!globalThis.crypto) globalThis.crypto = webcrypto;
@@ -115,7 +115,7 @@ test('revoked Owner generation cannot freeze an Admin after currentUser has reso
 });
 
 test('revoked Member generation cannot bootstrap Owner after currentUser has resolved', async t => {
-  const bootstrapKey='0123456789abcdef'.repeat(4);
+  const bootstrapKey=randomBytes(32).toString('hex');
   const {database,env}=await makeEnvironment({BINER_BOOTSTRAP_KEY:bootstrapKey});
   t.after(()=>database.close());
   const memberId=randomUUID(), memberToken='member-bootstrap-race-token-0000000000000001';
@@ -139,7 +139,7 @@ test('revoked Member generation cannot bootstrap Owner after currentUser has res
 });
 
 test('revoked Owner generation cannot recover a new Owner session', async t => {
-  const bootstrapKey='0123456789abcdef'.repeat(4);
+  const bootstrapKey=randomBytes(32).toString('hex');
   const {database,env}=await makeEnvironment({BINER_BOOTSTRAP_KEY:bootstrapKey});
   t.after(()=>database.close());
   const ownerId=randomUUID(), ownerToken='owner-recovery-race-token-0000000000000001';
