@@ -3591,3 +3591,8 @@ Candidate fix on PR #133 head `9d694e6d04e449d79a2ebb21fc19cd97c5326073`:
 - Added real Wrangler/local-D1 reproduction: freeze Admin, insert a synthetic late session (models the in-flight login race), reactivate, assert zero sessions remain and the late token receives 401.
 - PR #133 exact-head CI run #2131 is IN_PROGRESS at this checkpoint. Security re-review requested; no pass claimed.
 - Production Owner remains absent and required Owner secret names remain absent. No production changes.
+
+ 
+## Run 334 continuation — latest PR #133 head and CI — 2026-12-19T15:39:21+07:00
+
+The latest PR #133 head is now `1a64f12f3dabd572bcdcec491eca711aeb346c40` (17 commits). The source fix, static regression and D1 integration race reproduction are all included. Exact-head CI run #2133 is IN_PROGRESS. A fresh `@codex review` request was submitted against this exact head; no re-review result is claimed yet.
