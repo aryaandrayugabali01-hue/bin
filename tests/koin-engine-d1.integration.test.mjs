@@ -115,17 +115,27 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
       if(name==='0029_global_winrate_requires_explicit_admin_configuration.sql') {
         const policiesAfterMigration=database.prepare("SELECT COUNT(*) AS count FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL").get();
         assert.equal(Number(policiesAfterMigration.count),0,'migration 0029 must not create a Global policy even with an active Admin');
-        // QA fixture: an Admin explicitly creates the initial Global policy.
-        // Migration 0029 itself remains a no-op under the active ZIP.
-        const explicitGlobal=await api(env,admin,'/api/admin/koin/policies/global','POST',{
-          targetWinrate:50,
-          reason:'QA fixture: explicit Admin Global policy before legacy symbol migration'
-        },'policy-global-explicit-qa-000001');
-        assert.equal(explicitGlobal.status,201);
-        assert.equal(explicitGlobal.body.policy.targetWinrate,50);
+        // Isolated QA fixture only: migration 0030 needs a historical policy
+        // snapshot. The Admin API is exercised after migration 0034 adds auth_epoch.
+        const fixtureEffectiveAt=new RealDate().toISOString();
+        database.prepare(`INSERT INTO koin_policy_versions(
+          id,scope,target_user_id,version,target_winrate_bp,distribution_mode,batch_size,is_enabled,
+          effective_at,expires_at,reason,actor_user_id,actor_role,request_id,created_at
+        ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
+          randomUUID(),'GLOBAL',null,1,5000,'PROBABILITY',null,1,fixtureEffectiveAt,null,
+          'Isolated QA fixture for legacy round migration',adminId,'admin',
+          'policy-global-legacy-fixture-000001',fixtureEffectiveAt
+        );
       }
     }
     assert.equal(usersInserted,true);
+    admin.sessionAuthEpoch=Number(database.prepare('SELECT auth_epoch FROM users WHERE id=?').get(adminId).auth_epoch);
+    const explicitGlobal=await api(env,admin,'/api/admin/koin/policies/global','POST',{
+      targetWinrate:50,
+      reason:'QA fixture: explicit Admin Global policy after auth generation migration'
+    },'policy-global-explicit-qa-000001');
+    assert.equal(explicitGlobal.status,201);
+    assert.equal(explicitGlobal.body.policy.targetWinrate,50);
 
     const preservedLegacyRound=database.prepare('SELECT id,symbol,status,stake_cents FROM koin_rounds WHERE id=?').get(
       database.prepare("SELECT id FROM koin_rounds WHERE symbol='XAUUSD.vxc' ORDER BY created_at DESC LIMIT 1").get()?.id || ''
