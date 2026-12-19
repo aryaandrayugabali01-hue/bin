@@ -6542,3 +6542,11 @@ Evidence: `docs/gate0/evidence/run323-koin-ab-isolation-recovery-20261219-0858wi
 - No production Worker, D1, balance, ledger, round, settlement, user, session, secret, traffic, public or auth page changed. No migration, DDL, DML, provisioning or deployment.
 - Evidence: `docs/gate0/evidence/run327-bos-payout-correction-and-stale-pr-retirement-20261219.md`.
 - Next exact task: `G0-RUN328-EXACT-HEAD-CI-CLOSEOUT-AND-AUDIT-MATRIX-RECONCILIATION` — retrieve PR #127 exact-head CI result and fix only evidence-backed test failures; then continue deployed v89 Owner/source-parity and recovery/rollback acceptance.
+
+
+### Run 327 post-checkpoint update — CI and Top Up route cleanup candidate
+
+- Audit branch exact head `73b9631f3265c4ee3df606503276dd88d0c66c87`: GitHub Actions run #50432870654 **SUCCESS**; source pack, dependency install, full isolated D1 migration history, validation/regression tests all passed; deploy job SKIPPED.
+- PR #127 now includes a narrow Member-only source fix in `src/ui.js`: removed dormant `koin-topup-detail` route, detail view and click handler; the Log Top Up tab retains only disabled “Segera Hadir”. Updated `tests/member-koin-ui.test.mjs` and `tests/product-contract-reconciliation.test.mjs` to enforce the inert placeholder.
+- PR #127 current exact head `f11197abd3e1f04a0e189805974133eedc846c6c`; Actions run #50433180284 was IN_PROGRESS after the full isolated local D1 migration step completed; regression validation was still running. No pass is claimed yet.
+- Public/auth render paths and all production resources remain unchanged. The UI edit is limited to the authenticated Member Koin route map; no Worker API or migration changed.
