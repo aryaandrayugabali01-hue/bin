@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const worker = readFileSync(new URL('../src/index.js', import.meta.url), 'utf8');
 const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+const authEpochMigration = readFileSync(new URL('../migrations/0034_auth_session_generation.sql', import.meta.url), 'utf8');
 
 test('Owner alone can list, create, and disable Admin accounts', () => {
   assert.match(worker, /path===['"]\/api\/owner\/admins['"]&&method===['"]GET['"]/);
@@ -20,7 +21,7 @@ test('Owner can freeze and reactivate Admin accounts without Member status autho
   assert.match(worker, /SELECT id,display_name,status,role FROM users WHERE id=\? AND role='admin'/);
   assert.match(worker, /ADMIN_FROZEN/);
   assert.match(worker, /ADMIN_UNFROZEN/);
-  const reactivateStart = worker.indexOf("UPDATE users SET status='ACTIVE',updated_at=?");
+  const reactivateStart = worker.indexOf("UPDATE users SET status='ACTIVE',auth_epoch=auth_epoch+1,updated_at=?");
   const reactivateEnd = worker.indexOf("if(Number(results[0]?.meta?.changes||0)!==1)", reactivateStart);
   assert.ok(reactivateStart >= 0 && reactivateEnd > reactivateStart, 'reactivation must use the guarded atomic batch');
   assert.ok(worker.slice(reactivateStart, reactivateEnd).includes('DELETE FROM sessions WHERE user_id=? AND changes()=1'));
@@ -30,6 +31,15 @@ test('Owner can freeze and reactivate Admin accounts without Member status autho
   assert.match(ui, /data-owner-admin-status="ACTIVE"/);
   assert.match(ui, /Aktifkan kembali/);
   assert.match(ui, /Bekukan/);
+});
+
+test('Sessions are bound to auth generation and account transitions advance it', () => {
+  assert.ok(worker.includes('s.auth_epoch=u.auth_epoch'));
+  assert.ok(worker.includes('INSERT INTO sessions (token_hash,user_id,expires_at,auth_epoch)'));
+  assert.ok(worker.includes("WHERE u.id=? AND u.status='ACTIVE' AND u.auth_epoch=?"));
+  assert.ok(worker.includes('auth_epoch=auth_epoch+1'));
+  assert.ok(authEpochMigration.includes('ALTER TABLE users ADD COLUMN auth_epoch INTEGER NOT NULL DEFAULT 0'));
+  assert.ok(authEpochMigration.includes('ALTER TABLE sessions ADD COLUMN auth_epoch INTEGER NOT NULL DEFAULT 0'));
 });
 
 test('Managed Admin passwords use the existing PBKDF2 verifier and have a minimum length', () => {
