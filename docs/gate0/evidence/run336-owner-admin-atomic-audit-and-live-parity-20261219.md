@@ -85,3 +85,11 @@ No public/auth pages, production Worker, production D1, balances, ledger, rounds
 - Cloudflare explicitly describes D1 Time Travel restore as destructive and in-place, overwriting the database and cancelling in-flight queries. A current bookmark is capability evidence, not restore acceptance.
 - Workers Rollbacks docs last updated 2026-11-19: rollback creates a new deployment with the selected Worker version at 100% traffic; connected resources such as D1 are not rolled back. Worker rollback and D1 recovery therefore require separate rehearsals and compatibility checks.
 - Sources: https://developers.cloudflare.com/d1/reference/time-travel/ and https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/.
+
+
+## Current D1 Time Travel bookmark rechecked 2026-12-19
+
+Cloudflare D1 Time Travel bookmark API returned the current bookmark:
+00000390-00000000-00005146-9655c01aef0ec9dd85bddd93bfb3c784
+
+This confirms a current bookmark is retrievable for the production D1. It does not prove a production restore, the account's retention entitlement, or a completed rollback rehearsal. No restore endpoint was called.
