@@ -77,3 +77,13 @@ Temporary Python/SQLite model only (not Worker/D1 integration):
 No production Worker, D1, balances, ledger, rounds, settlements, users, sessions, secrets, traffic, public/auth pages changed. No production migration, DDL, DML, provisioning or deployment.
 
 **Next exact task:** `G0-RUN327-CANDIDATE-CI-CLOSEOUT-AND-BATCH-IMPLEMENTATION-READINESS`.
+
+
+## Run 326 addendum — current D1 backup capability and rollback boundary (2026-12-19T09:15:20+07:00)
+
+- Cloudflare D1 database metadata GET confirms `biner-db` uses storage `version=production`, with 24 tables. Current Time Travel bookmark GET succeeded.
+- No production restore was attempted. The bookmark proves a recoverable point exists, not that a restore was rehearsed or accepted. Account plan/retention window remains BELUM DIKETAHUI.
+- Official Cloudflare D1 docs (last updated 2026-12-08) state production D1 Time Travel restore overwrites the database in place and cancels in-flight queries/transactions. Therefore production restore rehearsal is not safe for Gate 0; use isolated local/QA D1 and record a non-destructive production bookmark only.
+- Official Workers docs (last updated 2026-11-19) state rollback creates a new deployment using the selected Worker version at 100% traffic; Worker version rollback does not revert D1 data. The existing local regression already disproves v88 compatibility with the post-0028 schema; a compatible rollback target remains unverified.
+- No D1 restore, export/import, migration, DDL, DML, Worker rollback or deployment was performed.
+- References: https://developers.cloudflare.com/d1/reference/time-travel/ ; https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/ ; https://developers.cloudflare.com/workers/versions-and-deployments/.
