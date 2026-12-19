@@ -728,14 +728,17 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     const disableStatuses=[disableFirstAdmin.status,disableSecondAdmin.status].sort((a,b)=>a-b);
     assert.deepEqual(disableStatuses,[200,409], 'exactly one concurrent Admin disable may succeed');
     const adminStates=queryRows(workspace,persistDir,
-      "SELECT id,status,(SELECT COUNT(*) FROM sessions s WHERE s.user_id=users.id) AS sessions FROM users WHERE role='admin' ORDER BY id"
+      "SELECT id,status,(SELECT COUNT(*) FROM sessions s WHERE s.user_id=users.id) AS sessions," +
+      " (SELECT COUNT(*) FROM audit_logs a WHERE a.entity_id=users.id AND a.action='ADMIN_DISABLED') AS disabled_audits FROM users WHERE role='admin' ORDER BY id"
     );
     const activeAdminStates=adminStates.filter(row=>row.status==='ACTIVE');
     const closedAdminStates=adminStates.filter(row=>row.status==='CLOSED');
     assert.equal(activeAdminStates.length,1,'one active Admin must remain after concurrent permanent-disable requests');
     assert.equal(closedAdminStates.length,1,'exactly one Admin must be permanently disabled');
     assert.equal(Number(closedAdminStates[0].sessions),0,'the successfully disabled Admin sessions must be revoked');
+    assert.equal(Number(closedAdminStates[0].disabled_audits),1,'the successfully disabled Admin must have one audit event');
     assert.equal(Number(activeAdminStates[0].sessions),1,'the Admin whose disable was rejected must retain its session');
+    assert.equal(Number(activeAdminStates[0].disabled_audits),0,'the rejected concurrent disable must not write a false audit event');
     const remainingAdminAuth=activeAdminStates[0].id===adminId?concurrentAdminToken:lastAdminToken;
     const remainingAdminPortal=await api(base,'/api/admin/koin/overview',{
       cookieName:'biner_admin_session',token:remainingAdminAuth
