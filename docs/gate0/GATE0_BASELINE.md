@@ -2671,3 +2671,12 @@ The earlier BELUM DIKETAHUI source-to-deployment note is superseded by direct Gi
 - Main `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5`; audit branch pre-run `e1b8a31cd0366e7f249c719289587a06b3435b9a`.
 - Worker `biner` v89 at 100%, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; domain `biner.my.id`; binding `DB` -> `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
 - Read-only D1 query confirms applied migration 0028; rows_written=0; changed_db=false. Identity/provenance PASS; production feature parity remains NO-GO.
+
+## Run 346 — live identity refresh (2026-12-20T00:26:38+07:00)
+
+- Authority ZIP SHA-256 verified: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; CRC PASS; manifest 64/64 PASS.
+- Main HEAD `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5`; audit branch head before evidence commit `ea0b23a8dd0cf44b1d9ecb265a44b3d52ba24d4d`.
+- Worker `biner`: version 89, version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic. Read-only source string 2,570,868 characters; UTF-8 SHA-256 `0cdcfc3af382b795f8de12dfceebf5174fa27e1f26132e828a591c3a0d799ea6`.
+- Domain `https://biner.my.id`; D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 24 tables; 28 applied migrations, latest `0028_winrate_multiplier_contract.sql`.
+- D1 SELECT-only state: 5 users, 0 Owner, 0 owner_guard, 0 Koin accounts, 0 ledger rows, 0 rounds, 0 policy versions, 0 policy audit rows; global pause 0. rows_written=0; changed_db=false.
+- Gate 0 remains NO-GO due deployed Worker/D1 parity, Owner authority, public visual comparison, Market Reference entitlement, and restore/rollback evidence.
