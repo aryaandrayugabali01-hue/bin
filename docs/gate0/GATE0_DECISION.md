@@ -8651,3 +8651,11 @@ No production resource or data was changed. D1 read metadata: rows_written=0; ch
 - PR #134 exact-head CI #2145: SUCCESS, 422/422 tests; five outdated P1/P2 review threads resolved after correcting syntax and explicitly superseding both stale 15 December payout clauses. Fresh latest-head automated review receipt not yet available.
 - Both PRs remain open/unmerged; production deploy jobs SKIPPED.
 - Gate 0 remains NO-GO because Owner/bootstrap production readiness, D1 migration parity, complete public baseline, Market Reference rights/mapping, production restore/Worker rollback and live acceptance remain open.
+
+
+## Run 335 continuation — PR #134 merged into main — 2026-12-19T16:10:00+07:00
+
+- PR #134 merged via squash as main commit 52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5 after exact-head CI #2145 passed 422/422, npm run check and isolated D1 migrations; deploy SKIPPED.
+- Main now contains the 19 December correction and explicit supersession note for both 15 December payout claims (equal likelihood and winning-settlement-only timing). No sampling distribution or factor-lock timing is added as a product rule.
+- PR #133 remains open/unmerged; exact-head CI #2144 passed 424/424; independent security re-review and production parity remain pending.
+- Main commit has no workflow run listed yet; no production deployment. Gate 0 remains NO-GO.
