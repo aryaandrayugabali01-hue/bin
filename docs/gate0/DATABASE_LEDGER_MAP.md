@@ -2489,3 +2489,9 @@ Live production D1 sqlite_master was queried read-only for the Koin policy/round
 - Migration 0031 Global 50.00% seed is not applied; no Global policy row exists. Migration 0030 canonical symbols is not applied; production round symbols remain legacy `.vxc` values.
 - `koin_policy_versions` and `koin_rounds` still retain BATCH_QUOTA-compatible schema checks; active policy/round triggers reject BATCH_QUOTA. `koin_policy_batches` has only a no-delete trigger, so migration 0033's INSERT/UPDATE retirement guards are absent.
 - All statements were SELECT/catalog-only; `rows_written=0`; `changed_db=false`.
+
+## Run 342 supplemental — isolated restore verification
+
+- Actions run `50500269060` exported the live production D1 snapshot read-only, restored it into isolated local D1, applied current-main migrations 0029–0033 locally, and passed the restored-clone integrity, foreign-key, canonical-symbol, 50,000 stake-cap, BATCH_QUOTA retirement and Global-policy verifier.
+- This verifies the production snapshot can be restored into a local clone and the current-main migration chain can be applied there. It does not change production D1 and does not prove Cloudflare point-in-time restore or Worker rollback.
+- Production `rows_written=0`; `changed_db=false`.
