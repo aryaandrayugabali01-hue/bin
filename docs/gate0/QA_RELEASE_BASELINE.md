@@ -1,3 +1,11 @@
+## Run 327/328 current exact-head validation
+
+- Audit branch `audit/gate0-v11`, exact head `73b9631f3265c4ee3df606503276dd88d0c66c87`: Actions #50432870654 SUCCESS; source pack, dependency install, full isolated local D1 migration history and validation/regression tests passed; deploy SKIPPED.
+- PR #127 branch `fix/product-contract-reconciliation-20261219`, exact head `f11197abd3e1f04a0e189805974133eedc846c6c`: Actions #50433180284 IN_PROGRESS after local D1 migration completed; validation/regression step running. No pass is claimed yet.
+- PR #127 includes a narrow Member-only Top Up detail-route removal and tests. No public/auth render path, Worker API, migration, deployment configuration or production resource changed.
+
+---
+
 ## Run 327 — current CI and release boundary (2026-12-19T09:29:14+07:00)
 
 - Main exact-head Actions run #1925: SUCCESS (source validation and existing regression suite).
