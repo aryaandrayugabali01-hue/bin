@@ -8210,3 +8210,18 @@ Still critical:
 Public pages/auth pages, Worker, traffic, D1 schema/data, balances, ledger, rounds, settlements, users, sessions, and secrets were not changed. No deployment was performed. Gate 0 remains **NO-GO** for functional rounds, ledger/schema changes, provisioning, or production deployment.
 
 Evidence: `docs/gate0/evidence/run318-owner-admin-session-role-parity-20261219-0729wib.md`, `docs/gate0/evidence/public/public-http-smoke-v89-20261219.tsv`, and `docs/gate0/evidence/public/run318-v89/`.
+
+
+## Run 319 decision update (2026-12-19T08:30:31.450+07:00)
+
+**Decision: NO-GO.**
+
+Owner bootstrap singleton concurrency is now confirmed on current main with Wrangler + isolated local D1 and current-main CI (412/412 tests). The four-way Member bootstrap race produces exactly one guard-bound Owner, three 409 conflicts, preserved losing Member sessions, one Owner session, and one audit. PR #102 remains stale/unmergeable; current PR #126 is a draft candidate with passing CI, not a production release.
+
+Production D1 remains at migration 0028. Owner/owner_guard are 0/0 and all Koin operational/policy tables checked are empty. Exact live D1 predicates reject BATCH_QUOTA for both policy scopes and all batch rounds. The payout snapshot and settlement validators still allow 1.85x–1.95x / 85–95%, while the active ZIP requires winning-profit factor 0.89–0.95 (1.89x–1.95x total). Targeted in-memory SQLite reproduction confirms those predicates. Current main migration tests are green but explicitly assert the legacy behavior, so CI success does not establish ZIP conformance.
+
+Worker v89 remains at 100%, with Owner binding names absent; production source parity, Owner identity/custody, D1 restore, Worker rollback, live A/B Koin ownership acceptance, and market-reference licensing remain open. Public baseline is partial: positive MOU bearer route and pixel/SSIM remain BELUM DIKETAHUI.
+
+No production resource or data changed; all direct D1 queries were read-only and reported rowsWritten=0. No migration, provisioning, secret write, Worker deployment, or traffic adjustment was performed.
+
+Evidence: `docs/gate0/evidence/run319-payout-batch-trigger-contract-20261219.md`, Run 318 public baseline, and Run 317 Worker provenance. Gate 0 remains **NO-GO** for functional rounds, ledger/schema changes, provisioning, or production deployment.
