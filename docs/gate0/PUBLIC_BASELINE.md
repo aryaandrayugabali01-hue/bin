@@ -2527,3 +2527,10 @@ A side-by-side visual inspection of the root screenshot against the prior v65 ca
 - Added regression test in PR #127 to pin those exact source blocks. PR #127 latest head `a21a0b7a5f56240f87030fc36655a00017e2c28a`; CI run `50450719685` IN_PROGRESS at capture.
 - This proves source-level public/auth code preservation for the candidate diff only. It does not replace live HTTP status, same-viewport screenshots, screenshot SHA-256 or visual comparison; those remain BELUM DIKETAHUI / NO-GO.
 
+---
+
+## Run 331 final source-level acceptance — 2026-12-19T12:50:57+07:00
+
+- PR #127 source-level freeze regression passed in CI run `50450719685`: 421/421 tests. The Member-only `src/ui.js` candidate leaves the public/auth render branch and public/auth view functions identical to main, enforced by the four stored fingerprints.
+- This is source-level proof only. Current-v89 HTTP route statuses, screenshots, screenshot SHA-256 and visual comparison remain BELUM DIKETAHUI; public baseline remains NO-GO.
+
