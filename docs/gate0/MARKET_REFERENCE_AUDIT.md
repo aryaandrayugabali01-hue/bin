@@ -1,3 +1,14 @@
+## Run 329 candidate status and unresolved external-display gate
+
+- Market Reference remains visual-only and is not consumed by outcome, payout, stake or Koin valuation.
+- PR #124 remains OPEN/unmerged. Its isolated CI #1941 reports 438/438 passing, but external-display commercial entitlement, exchange/region rights, production plan/secret and exact BTC/USDT + ETH/USDT exchange mapping remain BELUM DIKETAHUI.
+- Existing main provider mapping still lacks exact XAU/USD, EUR/USD and 30m coverage. PR #124 is candidate-only; no production secret or D1 migration was applied.
+- Market Reference acceptance remains **NO-GO**.
+
+Evidence: `evidence/run329-live-authority-ci-d1-reconciliation-20261219-1031wib.md`.
+
+---
+
 ## Current visual-only Market Reference audit — Run 327 (2026-12-19)
 
 Older provider and symbol conclusions below are historical; this section records the current source mapping and remaining required-pair gaps.
