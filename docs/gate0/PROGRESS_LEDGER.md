@@ -6818,3 +6818,5 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - No public/auth page, Worker, D1, balance, ledger, round, settlement, user or secret changed.
 - Evidence: `docs/gate0/evidence/run333-pr133-test-repair-live-d1-market-20261219.md`.
 - Next exact task: `G0-RUN334-PR133-EXACT-HEAD-CI-AND-INDEPENDENT-SECURITY-REVIEW`.
+
+- Additional frontend check: authenticated Member render map uses nine Koin-specific views; their function bodies contain no DATA CONTOH/IDR/Rp. Top Up is a disabled Segera Hadir placeholder and tab switching does not call an API. Legacy prototype functions remain defined but are overridden in Member render map. Browser confirmation still pending.
