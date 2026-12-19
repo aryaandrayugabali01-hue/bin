@@ -1764,3 +1764,14 @@ The active v89 source map shows `MIN_WIN_PROFIT_PERCENT=85`, `MAX_WIN_PROFIT_PER
 - Live settlement trigger enforces profit component 85–95 inclusive and total multiplier 18,500–19,500 bp. This confirms the current payout range at DB level; it does not determine the sampling distribution or when a profit value is locked for a round.
 - Live stake trigger still allows 100.00–100,000.00 Koin, not the approved 100.00–50,000.00 Koin.
 - No production writes; SELECT-only query metadata rows_written=0, changed_db=false.
+
+
+
+## Run 338 — live outcome and retired-batch trigger parity — 2026-12-19T18:27:04+07:00
+
+- Live round INSERT trigger requires `PROBABILITY`, rejects batch references, and requires payout fields to remain unset at round creation.
+- Live settlement trigger permits `win_profit_percent` 85–95 inclusive and validates total multiplier 18,500–19,500 bp, including the stake. This matches the 19 December 0.85–0.95 profit-component authority; it is distinct from Admin Winrate.
+- Production `koin_policy_batches` currently has only a no-delete trigger. INSERT/UPDATE retirement guards from migration 0033 are not live.
+- Stake trigger still permits up to 100,000.00 Koin, not the approved 50,000.00 maximum.
+- Production policy/round/account/ledger rows remain empty. Sampling distribution and factor-lock timing remain BELUM DIKETAHUI at product level; do not infer them from the allowed range.
+- Gate 0 remains NO-GO; no production writes.
