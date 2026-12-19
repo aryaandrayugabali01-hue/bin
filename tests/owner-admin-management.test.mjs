@@ -31,6 +31,10 @@ test('Owner can freeze and reactivate Admin accounts without Member status autho
   assert.match(ui, /data-owner-admin-status="ACTIVE"/);
   assert.match(ui, /Aktifkan kembali/);
   assert.match(ui, /Bekukan/);
+  const frozenStart = ui.indexOf('data-owner-admin-status="ACTIVE"');
+  const frozenEnd = ui.indexOf("Nonaktif permanen", frozenStart);
+  assert.ok(frozenStart >= 0 && frozenEnd > frozenStart);
+  assert.ok(ui.slice(frozenStart, frozenEnd).includes('data-owner-admin-delete='));
 });
 
 test('Sessions are bound to auth generation and account transitions advance it', () => {
@@ -40,6 +44,16 @@ test('Sessions are bound to auth generation and account transitions advance it',
   assert.ok(worker.includes('auth_epoch=auth_epoch+1'));
   assert.ok(authEpochMigration.includes('ALTER TABLE users ADD COLUMN auth_epoch INTEGER NOT NULL DEFAULT 0'));
   assert.ok(authEpochMigration.includes('ALTER TABLE sessions ADD COLUMN auth_epoch INTEGER NOT NULL DEFAULT 0'));
+});
+
+test('Password changes must remain bound to the authenticated session generation', () => {
+  const passwordStart = worker.indexOf("if (path === '/api/profile/password' && method === 'POST')");
+  const passwordEnd = worker.indexOf("if (path === '/api/notifications' && method === 'GET')", passwordStart);
+  const passwordHandler = worker.slice(passwordStart, passwordEnd);
+  assert.ok(passwordStart >= 0 && passwordEnd > passwordStart);
+  assert.ok(passwordHandler.includes("AND auth_epoch=? RETURNING auth_epoch"));
+  assert.ok(passwordHandler.includes("Number(user.sessionAuthEpoch)"));
+  assert.ok(worker.includes("s.auth_epoch AS session_auth_epoch"));
 });
 
 test('Managed Admin passwords use the existing PBKDF2 verifier and have a minimum length', () => {
