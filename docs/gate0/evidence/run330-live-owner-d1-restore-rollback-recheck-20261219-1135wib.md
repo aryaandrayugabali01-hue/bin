@@ -87,3 +87,11 @@ A second read-only Cloudflare API read corrected the Worker identifiers/fingerpr
 - Confirmed current production counts: Owner 0; owner_guard 0; Koin accounts 0; Koin ledger 0; Koin rounds 0; policy versions 0; batch records 0.
 
 This correction supersedes the Worker deployment/version IDs and content fingerprint written in the first Run 330 capture. No production configuration changed.
+
+
+## Additional security finding — CSRF context parity — 2026-12-19T11:40:00+07:00
+
+- Current main and deployed Worker v89 `src/index.js:607-610` reject a mismatched Origin and `Sec-Fetch-Site: cross-site`, but do not reject `Sec-Fetch-Site: same-site` when Origin is absent, and do not fail closed for cookie-authenticated unsafe mutations when both context headers are absent.
+- PR #128 candidate changes the guard at `src/index.js:612-622`: exact Origin or `Sec-Fetch-Site: same-origin` is required; mismatched Origin, any non-same-origin Fetch Metadata and missing cookie request context are rejected. Its local-D1 regression covers same-site sibling-origin and missing-context cases (integration test around lines 474-489).
+- PR #128 exact-head CI passed 412/412, but it remains a separate draft with no review submission. BOS-designated auth/security PR #102 contains broader security work but is 61 ahead / 15 behind current main and has no independent review. Neither candidate is merged or deployed.
+- This is an auth/security release blocker. No auth/public source or production Worker was changed in this run.
