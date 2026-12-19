@@ -1749,3 +1749,8 @@ The current user instruction explicitly names the 11 Dec ZIP and SHA-256 `37c951
 - Production applied migrations remain 0028; Global policy count remains zero; no Koin accounts/rounds/ledger/policy rows exist. No writes occurred.
 - These are current-main and live-schema facts, not proof that deployed Worker v89 bundle is byte-identical to current main. Deployed source parity remains BELUM DIKETAHUI.
 - Full evidence: [Run 334](evidence/run334-execution-evidence-20261219.md).
+
+ 
+## Run 334 continuation — deployed Worker v89 outcome and policy audit — 2026-12-19T15:42:30+07:00
+
+The active v89 source map shows `MIN_WIN_PROFIT_PERCENT=85`, `MAX_WIN_PROFIT_PERCENT=95`, total multiplier 18500–19500 bp, and `PROBABILITY` policy. `randomWinProfitPercent()` currently calls `secureRandomInt(11)`; this is implementation behavior, not a BOS-approved sampling distribution. No `BATCH_QUOTA` token or batch INSERT/UPDATE statements were found; a read-only `GET /api/admin/koin/batches` historical listing remains. The deployed Koin engine still sets maximum stake to 100,000.00 Koin, so production cap parity is NO-GO. Full evidence: [Worker v89 source parity](evidence/run334-worker-v89-source-parity.md).
