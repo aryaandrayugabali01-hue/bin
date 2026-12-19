@@ -1043,3 +1043,15 @@ Evidence: `evidence/run321-market-reference-and-member-disclosure-20261219.md`.
 - The live `koin_rounds.symbol` CHECK still allows only legacy `.vxc` identifiers (`XAUUSD.vxc`, `BTCUSD.vxc`, `CADJPY.vxc`, `EURUSD.vxc`, `EURCAD.vxc`, `XAGUSD.vxc`).
 - A synthetic insert using canonical `BTC/USDT` is rejected by that CHECK. The active ZIP lists BTC/USDT, ETH/USDT, XAU/USD and EUR/USD as visual Market Reference symbols. Exact mapping between these display symbols and persisted internal symbols remains BELUM DIKETAHUI.
 - This is a schema/source integration blocker; no production round was created and no migration was run.
+
+---
+
+## Run 331 — provider rights and exact market mapping — 2026-12-19T12:39:52+07:00
+
+- Product contract remains visual-only: Market Reference cannot determine outcome, payout, stake or Koin value.
+- PR #124 candidate head `91f478c7a54e48d9feed60ab81651de483c4c99d`; CI #1941 reports 438/438 PASS; deploy SKIPPED. Candidate uses Twelve Data `time_series` with BTC/USDT, ETH/USDT, XAU/USD and EUR/USD; intervals 1min, 5min, 15min, 30min, 1h; OHLC/order/timestamp validation; D1 shared cache; interval TTL/freshness; maximum stale fallback 6h labelled STALE; 7s request timeout; Retry-After handling; 700 credits/day default ceiling.
+- Candidate `startRound` and settlement do not consume Market Reference values. The endpoint is Member-session protected. Migration 0034 is candidate-only and not applied to production.
+- Twelve Data official guidance: attribution is required when data is visible outside the company, while internal use does not need attribution. The Basic/internal-only entitlement described by the candidate does not prove rights to display charts to app users. Business display rights and exchange/region licensing must be verified against the actual account. Sources: https://support.twelvedata.com/en/articles/12647398-attribution-rules, https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data, https://twelvedata.com/pricing-business.
+- Worker v89 settings contain no `TWELVE_DATA_API_KEY` binding. Actual subscription tier, display entitlement and exchange licenses are BELUM DIKETAHUI. Exact BTC/USDT and ETH/USDT exchange mapping is also BELUM DIKETAHUI; XAU/USD and EUR/USD catalog support alone does not prove production freshness/coverage.
+- PR #124 remains OPEN/unmerged. No production secret or migration 0034 was added. Market acceptance remains NO-GO pending documented display rights, pair mapping, live freshness/error/stale tests and attribution verification.
+
