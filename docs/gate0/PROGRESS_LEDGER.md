@@ -6889,3 +6889,17 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - Official provider docs checked: CoinGecko requires prominent attribution/hyperlink for standard paid commercial public display and custom rights for redistribution; Kraken requires prior permission for certain non-personal commercial use of public market-data endpoints; Binance public market-data endpoint access does not establish external-display rights. Evidence in `docs/gate0/evidence/run334-market-licensing-check.md`.
 - PR #134 current head `66dd597212e6094f39bcf1b12f449d6c76a1d5c4`; CI #2128 remains in source/regression test step at this checkpoint. PR #133 security review remains pending.
 - No production deployment, D1 write/migration, provisioning, secret change, user/balance/ledger/round/settlement mutation, or public/auth source change.
+
+ 
+## Run 334 continuation — PR #133 P2 session race — 2026-12-19T15:37:00+07:00
+
+- Codex review found P2: late Admin login session inserted after freeze could become valid after reactivation.
+- Fixed `src/index.js`: reactivation batch now conditionally revokes sessions after successful status update + audit insert.
+- Updated `tests/owner-admin-management.test.mjs` with static assertion for the exact reactivation batch.
+- Updated `tests/owner-bootstrap-wrangler-d1.integration.test.mjs` with a real local Wrangler/D1 race reproduction: seed a synthetic session after freeze, reactivate, verify the late session is deleted and its token remains 401.
+- PR #133 new head `9d694e6d04e449d79a2ebb21fc19cd97c5326073`; CI run #2131 IN_PROGRESS. Independent security re-review requested.
+- PR #134 current head `39feb996cc4d1d68fbae6fb5b0d003ad993aeba7`; previous CI #2128 failed due an over-escaped slash regex in the regression test; replaced with `String.includes()`. Latest CI not yet reported.
+- Local D1 restore workflow Run 332 rechecked: job #155679996019 SUCCESS; snapshot 53,243 bytes, SHA-256 `858a8ee3ccc54ecbfbddbd353aef895f5fbcdd96636f01f999c5e21537e9fd43`; migrations 0031–0033, integrity, foreign keys, 50,000 cap, batch retirement, Global 50% seed, and 414/414 tests PASS. This remains an isolated local restore, not production restore.
+- Public screenshot evidence now covers home/privacy/terms at 390×844; origin HTTP status and same-version pixel comparison remain unknown.
+- Market provider licensing evidence added; no BINER permission or plan proof.
+- No production deployment, migration, provisioning, secret write, D1 mutation, account/balance/ledger/round/settlement mutation, or public/auth source change.
