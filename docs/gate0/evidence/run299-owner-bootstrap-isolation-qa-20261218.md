@@ -1,0 +1,28 @@
+# Run 299 follow-up — Owner bootstrap and account-isolation QA evidence
+
+- Timestamp: 2026-12-18T17:30:25+07:00 (Asia/Jakarta).
+- Current main: `3999a6df6d46c9ea416d26fcd1eb48c75354ba73`.
+- `src/index.js` blob `703d651298f3c33f82819ee94c4afff0263de876`:
+  - Lines 817–840 implement first Owner bootstrap. When no Owner exists, direct Owner credential secrets must be absent as a pair and a valid `BINER_BOOTSTRAP_KEY` is required. If both `OWNER_USERNAME` and `OWNER_PASSWORD` are present, the first-claim endpoint directs the caller to the separate direct-login path.
+  - Lines 882 and 897 write Owner bootstrap/recovery audit events.
+- `scripts/check-owner-secrets.mjs` blob `c6a12e7f...`:
+  - Lines 41–44 explain that direct credentials are required after an Owner exists; the bootstrap key is only for first claim.
+  - Lines 64–84: if no Owner exists, `BINER_BOOTSTRAP_KEY` alone selects `BOOTSTRAP_KEY` mode; if an Owner already exists, the paired `OWNER_USERNAME` + `OWNER_PASSWORD` are required. A partial direct credential pair fails closed.
+  - The earlier D1 metadata defect is already fixed and merged in PR #117.
+- `tests/owner-bootstrap-wrangler-d1.integration.test.mjs` blob `ac172648db3753419f6fa60563e8ce996a11be5b`:
+  - Line 11 enables this test under `CI=true`; lines 214–216 give the integration test a 240s timeout.
+  - Lines 218–245 create a temporary workspace and isolated local D1; line 241 writes only a synthetic `BINER_BOOTSTRAP_KEY` to `.dev.vars`; lines 243–245 apply the full migration chain locally.
+  - Lines 247–261 seed synthetic Member A/B and notification records.
+  - Lines 265–326 inject a synthetic audit trigger failure and verify the complete Owner bootstrap D1 batch rolls back without consuming the Member session or creating an Owner/guard/audit row.
+  - Lines 335–365 verify successful singleton Owner bootstrap, Owner session authorization, Member Koin read access, Member denial from Admin Koin API, and role separation.
+  - Lines 372–400 verify Owner session recovery, rejection of a second Member bootstrap, and preservation of the second Member session.
+  - Lines 406–430 test cross-origin profile mutation rejection; lines 449–471 seed a rogue Owner without the singleton guard and verify rejection.
+  - Lines 278–305 verify Member A cannot read Member B notifications or mark B's notification as read, and that a profile update with a forged `user_id` changes only the session owner's profile.
+- Additional tests:
+  - `tests/notifications-runtime.test.mjs` blob `3d11c0b4edf99eafdb81a9b22d8d26c63e61d354`: 6 tests for user-scoped notifications, unread count, per-item read ownership, idempotent read and validation.
+  - `tests/role-isolation.test.mjs` blob `bc36d9f34679830f0c2a7054faf8ba4f468c5540`: 2 tests for cross-portal cookie and missing-session rejection.
+  - `tests/gate0-koin-account-isolation.test.mjs` blob `baf72e8a3aac6cf36976e1e58be8383b56797173`: 3 tests for Koin account/statistics, round list and ledger A/B isolation.
+- Main push CI run `50277591559` and PR #117 exact-head run `50276955947` both completed SUCCESS; therefore the CI-gated Wrangler/isolated-D1 bootstrap integration test ran successfully.
+- Production state remains Owner=0, owner_guard=0. Worker secret metadata does not include `BINER_BOOTSTRAP_KEY`, `OWNER_USERNAME`, or `OWNER_PASSWORD`. For the current zero-Owner state, the immediate first-claim blocker is the missing `BINER_BOOTSTRAP_KEY`; direct Owner credentials are a paired post-initialization login/recovery mode. No secret value was read or changed.
+- Decision: Auth/account-isolation **QA coverage PASS** for tested Member A/B, notifications, profile, Koin account/round/ledger, role separation, Owner singleton and recovery. Production Owner readiness remains **NO-GO** until the approved first-claim key is configured and Owner bootstrap is completed under release/change control.
+- Production boundary: no Owner, user, session, secret, Worker, D1 schema/data, balance, ledger, round or settlement was changed.

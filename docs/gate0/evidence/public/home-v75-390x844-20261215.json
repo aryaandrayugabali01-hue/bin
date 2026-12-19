@@ -1,0 +1,25 @@
+{
+  "capture_url": "https://biner.my.id/",
+  "captured_at_utc": "2026-12-14T17:33:57.531Z",
+  "captured_at_asia_jakarta": "2026-12-15T00:33:57.531+07:00",
+  "worker": "biner",
+  "worker_version_id": "6861f2a1-6607-40e0-b315-1f06d3030faa",
+  "deployment_id": "8de6d76d-06dc-463e-8b1c-faf5c343a43b",
+  "deployment_traffic_percent": 100,
+  "viewport_css_px": {
+    "width": 390,
+    "height": 844
+  },
+  "device_scale_factor": 1,
+  "is_mobile": true,
+  "has_touch": true,
+  "browser": "Chrome 152",
+  "image_type": "jpeg",
+  "quality": 60,
+  "full_page": false,
+  "decoded_bytes": 18044,
+  "sha256_decoded": "9af49f36f226adb8709935e7486aafe4cdecac44c9cd53f5e8abe6125606702c",
+  "storage_format": "base64 text; decode with base64 -d to recover JPEG",
+  "source_commit": "5f842acb635bfcfadb3ad4579ecd6707cc470eda",
+  "note": "Public landing capture after Member-only phase-1 deployment; public/auth files are unchanged by that commit."
+}

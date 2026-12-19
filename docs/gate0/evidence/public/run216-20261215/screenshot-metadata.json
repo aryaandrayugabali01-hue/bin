@@ -1,0 +1,24 @@
+{
+  "timezone": "Asia/Jakarta",
+  "workerVersion": 89,
+  "workerTraffic": "100%",
+  "deploymentId": "f5623454-2c7c-451e-a0c2-fb59e28edff1",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "devicePixelRatio": 1,
+    "isMobile": true,
+    "hasTouch": true
+  },
+  "userAgent": "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Mobile Safari/537.36",
+  "mime": "image/jpeg",
+  "bytes": 42298,
+  "sha256": "ab4ab629e9fae24ab01b25f7c226f252095e1d8061f66c4fd39e3f6dc97f4946",
+  "screenshotFile": "home-390x844.jpeg.base64",
+  "captureWindow": {
+    "start": "2026-12-15T13:10:00Z",
+    "end": "2026-12-15T13:11:15.884Z",
+    "timezone": "UTC",
+    "exactSecond": "not recorded"
+  }
+}

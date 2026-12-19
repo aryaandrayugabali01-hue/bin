@@ -1,0 +1,169 @@
+{
+  "run": "249",
+  "timestamp": "2026-12-16T23:25:40+07:00",
+  "method": "Cloudflare Browser Rendering / Browser Run Playwright script; one session; GET-only navigation",
+  "baseUrl": "https://biner.my.id",
+  "worker": {
+    "name": "biner",
+    "version": 89,
+    "versionId": "dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b",
+    "deploymentId": "f5623454-2c7c-451e-a0c2-fb59e28edff1",
+    "trafficPercent": 100
+  },
+  "summary": {
+    "totalRoutes": 20,
+    "http200": 18,
+    "http404": 1,
+    "http410": 1
+  },
+  "routes": [
+    {
+      "route": "/",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/",
+      "contentType": "text/html; charset=utf-8",
+      "title": "Biner | BINER"
+    },
+    {
+      "route": "/index.html",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/index.html",
+      "contentType": "text/html; charset=utf-8",
+      "title": "Biner | BINER"
+    },
+    {
+      "route": "/privacy",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/privacy",
+      "contentType": "text/html; charset=utf-8",
+      "title": "Kebijakan Privasi | BINER"
+    },
+    {
+      "route": "/privacy-policy",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/privacy-policy",
+      "contentType": "text/html; charset=utf-8",
+      "title": "Kebijakan Privasi | BINER"
+    },
+    {
+      "route": "/terms",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/terms",
+      "contentType": "text/html; charset=utf-8",
+      "title": "Syarat dan Ketentuan | BINER"
+    },
+    {
+      "route": "/terms-of-service",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/terms-of-service",
+      "contentType": "text/html; charset=utf-8",
+      "title": "Syarat dan Ketentuan | BINER"
+    },
+    {
+      "route": "/?auth=login",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/?auth=login",
+      "contentType": "text/html; charset=utf-8",
+      "title": "Biner | BINER"
+    },
+    {
+      "route": "/?auth=register",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/?auth=register",
+      "contentType": "text/html; charset=utf-8",
+      "title": "Biner | BINER"
+    },
+    {
+      "route": "/admin/login",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/admin/login",
+      "contentType": "text/html; charset=utf-8",
+      "title": "Biner | BINER"
+    },
+    {
+      "route": "/owner/login",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/owner/login",
+      "contentType": "text/html; charset=utf-8",
+      "title": "Biner | BINER"
+    },
+    {
+      "route": "/admin",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/admin",
+      "contentType": "text/html; charset=utf-8",
+      "title": "Biner | BINER"
+    },
+    {
+      "route": "/owner",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/owner",
+      "contentType": "text/html; charset=utf-8",
+      "title": "Biner | BINER"
+    },
+    {
+      "route": "/manifest.webmanifest",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/manifest.webmanifest",
+      "contentType": "application/manifest+json",
+      "title": ""
+    },
+    {
+      "route": "/favicon.svg",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/brand/biner-favicon.webp",
+      "contentType": "image/webp",
+      "title": "biner-favicon.webp (96×96)",
+      "note": "Final response after redirect; previous run recorded 301 → 200."
+    },
+    {
+      "route": "/robots.txt",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/robots.txt",
+      "contentType": "text/plain; charset=utf-8",
+      "title": ""
+    },
+    {
+      "route": "/sitemap.xml",
+      "status": 404,
+      "finalUrl": "https://biner.my.id/sitemap.xml",
+      "contentType": "application/json; charset=utf-8",
+      "title": ""
+    },
+    {
+      "route": "/api/health",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/api/health",
+      "contentType": "application/json; charset=utf-8",
+      "title": ""
+    },
+    {
+      "route": "/api/config",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/api/config",
+      "contentType": "application/json; charset=utf-8",
+      "title": ""
+    },
+    {
+      "route": "/api/market",
+      "status": 200,
+      "finalUrl": "https://biner.my.id/api/market",
+      "contentType": "application/json; charset=utf-8",
+      "title": ""
+    },
+    {
+      "route": "/mou/00000000-0000-4000-8000-000000000000",
+      "status": 410,
+      "finalUrl": "https://biner.my.id/mou/00000000-0000-4000-8000-000000000000",
+      "contentType": "text/plain; charset=utf-8",
+      "title": "",
+      "note": "Invalid MOU identifier; route is retired."
+    }
+  ],
+  "limitations": [
+    "This is a 20-route subset, not the complete 40-route/22-asset manifest.",
+    "The 22 static asset HTTP 200 checks remain from Run 229.",
+    "The exact underlying browser engine build was not returned by the connector response.",
+    "This route smoke does not authenticate or mutate user/admin/owner sessions."
+  ]
+}

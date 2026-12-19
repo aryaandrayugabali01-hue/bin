@@ -1,0 +1,19 @@
+{
+  "url": "https://biner.my.id/",
+  "worker": "biner",
+  "activeVersion": "86341029-5724-49d2-8f1d-5a91d4e4109b",
+  "viewport": {
+    "width": 1440,
+    "height": 1000,
+    "deviceScaleFactor": 1,
+    "isMobile": false
+  },
+  "browser": "Cloudflare Browser Rendering Chromium",
+  "format": "jpeg",
+  "quality": 60,
+  "fullPage": false,
+  "capturedAt": "2026-12-14T05:29:58.968+07:00",
+  "sha256DecodedBytes": "63d6f328a179f4488a3b1ce3930678b4048ab5d0b1976a440141d59b117bf144",
+  "decodedBytes": 91064,
+  "encoding": "base64"
+}

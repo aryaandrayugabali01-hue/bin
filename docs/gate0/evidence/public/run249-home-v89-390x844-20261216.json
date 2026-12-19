@@ -1,0 +1,36 @@
+{
+  "captured_at": "2026-12-16T23:25:40+07:00",
+  "url": "https://biner.my.id/",
+  "worker_version": 89,
+  "worker_version_id": "dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b",
+  "deployment_id": "f5623454-2c7c-451e-a0c2-fb59e28edff1",
+  "traffic_percent": 100,
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "deviceScaleFactor": 1,
+    "isMobile": true,
+    "hasTouch": true
+  },
+  "screenshot": {
+    "format": "jpeg",
+    "quality": 60,
+    "fullPage": false,
+    "byteLength": 42283,
+    "sha256_raw_jpeg": "652a45570a5b4c2c1adb026d2bced5777ea55a09cdbe41a7d98a4027882a1c74",
+    "sha256_base64_artifact": "fd61b53b1fd76c87ba1e0d5c3fca9ea543a700f2fac4cfbecd7164ff81db2418",
+    "encoding": "base64-text",
+    "jpeg_signature_valid": true
+  },
+  "browser_engine": "Cloudflare Browser Rendering; exact Chromium build BELUM DIKETAHUI",
+  "http_status": "BELUM DIKETAHUI; screenshot endpoint does not expose origin HTTP status",
+  "screenshot_path": "docs/gate0/evidence/public/run249-home-v89-390x844-20261216.jpeg.base64",
+  "screenshot_commit": "b512fe10e0872dea1b3c217c1836cd14c7787292",
+  "separate_route_smoke": {
+    "route": "/",
+    "http_status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "evidence": "docs/gate0/evidence/public/run249-public-route-smoke-20261216.json"
+  },
+  "screenshot_endpoint_navigation_status": "BELUM DIKETAHUI; screenshot quick action does not return the navigation response status"
+}

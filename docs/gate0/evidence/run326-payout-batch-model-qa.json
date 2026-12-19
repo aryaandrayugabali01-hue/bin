@@ -1,0 +1,12 @@
+{
+  "rounding_cases": 4,
+  "payout_factors": [89, 90, 91, 92, 93, 94, 95],
+  "stake_factor_pairs": 35,
+  "exact_quota_cases": 6,
+  "fractional_quota": "BELUM DIKETAHUI",
+  "isolated_scope_pools": 3,
+  "concurrent_unique_positions": 100,
+  "model_only": true,
+  "production_rows_written": 0,
+  "production_changed_db": false
+}

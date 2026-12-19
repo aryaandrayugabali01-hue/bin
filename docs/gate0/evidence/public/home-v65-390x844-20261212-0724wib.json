@@ -1,0 +1,20 @@
+{
+  "url": "https://biner.my.id/",
+  "worker": "biner",
+  "worker_version_id": "50c0d0f0-2d1e-4e5f-8802-cfa307043fd5",
+  "deployment_id": "96b26110-9432-4d9d-915b-2e7193fd9c54",
+  "captured_at_utc": "2026-12-12T00:25:01.374Z",
+  "captured_at_asia_jakarta": "2026-12-12T07:25:01.374+07:00",
+  "browser": "Chrome 152",
+  "viewport_css_px": {
+    "width": 390,
+    "height": 844
+  },
+  "device_scale_factor": 1,
+  "format": "jpeg",
+  "quality": 60,
+  "full_page": false,
+  "bytes": 42595,
+  "sha256_decoded_bytes": "2c9982b7ad0d7d9e6a385f6b4baa920b3195c63387726511c550ee7ab788b004",
+  "storage": "base64 text evidence; decode before image comparison"
+}

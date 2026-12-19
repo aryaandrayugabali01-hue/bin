@@ -1,0 +1,166 @@
+{
+  "observed_at_window": "2026-12-18 08:39–08:43 Asia/Jakarta",
+  "method": "Cloudflare Browser Rendering REST API /script using Playwright; GET navigation only",
+  "summary": {
+    "routesChecked": 19,
+    "http200": 16,
+    "http404": 2,
+    "http410": 1,
+    "other": 0
+  },
+  "routes": [
+    {
+      "path": "/",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "title": "Biner | BINER"
+    },
+    {
+      "path": "/index.html",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "title": "Biner | BINER"
+    },
+    {
+      "path": "/admin",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "title": "Biner | BINER"
+    },
+    {
+      "path": "/owner",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "title": "Biner | BINER"
+    },
+    {
+      "path": "/admin/login",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "title": "Biner | BINER",
+      "domWait": "500ms combined probe; isolated selector-wait confirms form"
+    },
+    {
+      "path": "/owner/login",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "title": "Biner | BINER",
+      "domWait": "500ms combined probe; isolated selector-wait confirms form"
+    },
+    {
+      "path": "/privacy",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "title": "Kebijakan Privasi | BINER"
+    },
+    {
+      "path": "/privacy-policy",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "title": "Kebijakan Privasi | BINER"
+    },
+    {
+      "path": "/terms",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "title": "Syarat dan Ketentuan | BINER"
+    },
+    {
+      "path": "/terms-of-service",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "title": "Syarat dan Ketentuan | BINER"
+    },
+    {
+      "path": "/manifest.webmanifest",
+      "status": 200,
+      "contentType": "application/manifest+json"
+    },
+    {
+      "path": "/favicon.svg",
+      "status": 200,
+      "finalUrl": "/brand/biner-favicon.webp",
+      "contentType": "image/webp"
+    },
+    {
+      "path": "/robots.txt",
+      "status": 200,
+      "contentType": "text/plain; charset=utf-8"
+    },
+    {
+      "path": "/sitemap.xml",
+      "status": 404,
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "/api/health",
+      "status": 200,
+      "mode": "KOIN_PREVIEW",
+      "realExecution": false
+    },
+    {
+      "path": "/api/config",
+      "status": 200,
+      "mode": "KOIN_PREVIEW",
+      "realExecution": false
+    },
+    {
+      "path": "/api/market",
+      "status": 200,
+      "source": "Kraken",
+      "isLive": true,
+      "stale": false,
+      "updatedAt": "2026-12-18T01:42:40.159Z",
+      "tradingMode": "SANDBOX",
+      "marketAvailable": true,
+      "symbols": [
+        "PAXGUSDT",
+        "BTCUSDT",
+        "ETHUSDT",
+        "BNBUSDT",
+        "SOLUSDT",
+        "XRPUSDT",
+        "USDT"
+      ]
+    },
+    {
+      "path": "/mou/00000000-0000-4000-8000-000000000000",
+      "status": 410,
+      "synthetic": true
+    },
+    {
+      "path": "/run289-not-found-probe",
+      "status": 404,
+      "synthetic": true
+    }
+  ],
+  "authDomRecheck": {
+    "method": "waitForSelector(input[type=password], visible)",
+    "results": [
+      {
+        "path": "/admin/login",
+        "status": 200,
+        "title": "Admin Login | Biner",
+        "usernameFieldCount": 1,
+        "passwordFieldCount": 1
+      },
+      {
+        "path": "/owner/login",
+        "status": 200,
+        "title": "Owner Login | Biner",
+        "usernameFieldCount": 1,
+        "passwordFieldCount": 1
+      }
+    ]
+  },
+  "securityHeaders": {
+    "landingAuth": "frame-ancestors 'none'; X-Frame-Options DENY",
+    "legalPages": "script-src 'none'"
+  },
+  "notes": [
+    "All requests were GET/navigation only; no credentials submitted.",
+    "200 on /admin and /owner is reachability only, not role-access proof.",
+    "/sitemap.xml currently returns 404.",
+    "Numeric pixel-diff/SSIM remains pending."
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "capturedDuring": "Run 318",
+  "worker": "biner",
+  "workerVersion": 89,
+  "workerVersionId": "dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b",
+  "deploymentId": "f5623454-2c7c-451e-a0c2-fb59e28edff1",
+  "browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "viewportCssPx": "390x844",
+  "deviceScaleFactor": 1,
+  "format": "JPEG",
+  "quality": 60,
+  "fullPage": false,
+  "status": 200,
+  "url": "https://biner.my.id/?auth=register",
+  "title": "Biner | BINER",
+  "bodyTextLength": 802,
+  "bytes": 28147,
+  "sha256": "d44eb1b8b374188a2e298453b9e651b8d320c3e9407943a1bcf4888344babc34",
+  "imageBase64Path": "docs/gate0/evidence/public/run318-v89/auth-register-v89-390x844-20261219.jpeg.base64"
+}

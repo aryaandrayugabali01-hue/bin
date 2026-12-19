@@ -1,0 +1,18 @@
+{
+  "capturedAtUtc": "2026-12-11T17:31:33.691Z",
+  "capturedAtAsiaJakarta": "2026-12-12T00:31:33.691+07:00",
+  "url": "https://biner.my.id/",
+  "worker": "biner",
+  "workerVersion": 65,
+  "workerVersionId": "50c0d0f0-2d1e-4e5f-8802-cfa307043fd5",
+  "deploymentId": "96b26110-9432-4d9d-915b-2e7193fd9c54",
+  "browser": "Cloudflare Browser Rendering / Chromium Chrome 152",
+  "viewportCssPx": "390x844",
+  "deviceScaleFactor": 1,
+  "format": "JPEG",
+  "quality": 60,
+  "fullPage": false,
+  "bytes": 42197,
+  "sha256": "f96ec4e8095e538396aab08328697f574bb288daceb33e67ac2767e72c618d5b",
+  "imageBase64Path": "docs/gate0/evidence/public/home-v65-390x844-20261212.jpeg.base64"
+}

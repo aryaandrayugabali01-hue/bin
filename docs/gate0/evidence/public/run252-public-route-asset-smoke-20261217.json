@@ -1,0 +1,383 @@
+{
+  "run": 252,
+  "taskId": "G0-RUN252-PUBLIC-ROUTE-ASSET-REFRESH-AND-RESTORE-ACCEPTANCE",
+  "capturedAtUtc": "2026-12-16T19:27:38.991Z",
+  "capturedAtJakarta": "2026-12-17T02:27:38.991+07:00",
+  "package": {
+    "filename": "BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip",
+    "sourceName": "BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip",
+    "sha256": "37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad",
+    "crc": "PASS",
+    "manifest": "64/64 PASS"
+  },
+  "repository": {
+    "name": "aryaandrayugabali01-hue/bin",
+    "main": "f7a23ff8dc5549f6980c213ff5fb69225a1ca797",
+    "auditBranch": "audit/gate0-v11",
+    "auditHeadBefore": "1315872b8c7b9bd8aad026b5c86c8a9f246aeb62",
+    "baseTreeSha": "eeffe50fa89877a7c8a03ba62705463e30e5f0f3",
+    "pr60ChangedFiles": 414,
+    "pr60NonDocsFiles": 0,
+    "pr60DiffScope": "docs-only"
+  },
+  "worker": {
+    "name": "biner",
+    "version": 89,
+    "versionId": "dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b",
+    "deploymentId": "f5623454-2c7c-451e-a0c2-fb59e28edff1",
+    "trafficPercent": 100,
+    "domain": "https://biner.my.id",
+    "deploymentHistory": {
+      "totalDeployments": 90,
+      "active": {
+        "deploymentId": "f5623454-2c7c-451e-a0c2-fb59e28edff1",
+        "version": 89,
+        "versionId": "dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b",
+        "trafficPercent": 100
+      },
+      "previous": {
+        "deploymentId": "5e62d3db-d3eb-477b-9684-8654e03190ad",
+        "version": 88,
+        "versionId": "e24e7101-f494-4947-844a-e8c5a5b2721d",
+        "trafficPercent": 100
+      }
+    }
+  },
+  "d1": {
+    "name": "biner-db",
+    "uuid": "25ca82bc-ff0a-48ef-8a53-71cfa9832485",
+    "binding": "DB",
+    "tables": 24,
+    "appliedMigrations": 28,
+    "latestMigration": "0028_winrate_multiplier_contract.sql",
+    "ownerUsers": 0,
+    "ownerGuardRows": 0,
+    "legacyWalletRows": 18,
+    "legacyLedgerRows": 0,
+    "koinAccounts": 0,
+    "koinRounds": 0,
+    "koinPolicyVersions": 0,
+    "koinPolicyBatches": 0,
+    "koinAdminOperations": 0,
+    "koinPolicyAudit": 0,
+    "userNotifications": 0,
+    "globalPauseFlag": 0,
+    "rowsWritten": 0,
+    "changedDb": false,
+    "timeTravelBookmark": "0000037f-00000000-00005143-64a5a8ee6173256d56c4905bce00c8c5"
+  },
+  "browser": {
+    "method": "Cloudflare Browser Rendering Playwright custom script; one browser page; GET-only page.goto; waitUntil=commit; no authentication or cookies",
+    "totalUrls": 42,
+    "counts": {
+      "200": 40,
+      "404": 1,
+      "410": 1
+    },
+    "publicRouteUrls": 20,
+    "staticAssets": 22,
+    "browserEngineBuild": "BELUM DIKETAHUI",
+    "rows": [
+      {
+        "path": "/",
+        "status": 200,
+        "finalUrl": "https://biner.my.id/",
+        "contentType": "text/html; charset=utf-8"
+      },
+      {
+        "path": "/index.html",
+        "status": 200,
+        "finalUrl": "https://biner.my.id/index.html",
+        "contentType": "text/html; charset=utf-8"
+      },
+      {
+        "path": "/privacy",
+        "status": 200,
+        "finalUrl": "https://biner.my.id/privacy",
+        "contentType": "text/html; charset=utf-8"
+      },
+      {
+        "path": "/privacy-policy",
+        "status": 200,
+        "finalUrl": "https://biner.my.id/privacy-policy",
+        "contentType": "text/html; charset=utf-8"
+      },
+      {
+        "path": "/terms",
+        "status": 200,
+        "finalUrl": "https://biner.my.id/terms",
+        "contentType": "text/html; charset=utf-8"
+      },
+      {
+        "path": "/terms-of-service",
+        "status": 200,
+        "finalUrl": "https://biner.my.id/terms-of-service",
+        "contentType": "text/html; charset=utf-8"
+      },
+      {
+        "path": "/?auth=login",
+        "status": 200,
+        "finalUrl": "https://biner.my.id/?auth=login",
+        "contentType": "text/html; charset=utf-8"
+      },
+      {
+        "path": "/?auth=register",
+        "status": 200,
+        "finalUrl": "https://biner.my.id/?auth=register",
+        "contentType": "text/html; charset=utf-8"
+      },
+      {
+        "path": "/admin/login",
+        "status": 200,
+        "finalUrl": "https://biner.my.id/admin/login",
+        "contentType": "text/html; charset=utf-8"
+      },
+      {
+        "path": "/owner/login",
+        "status": 200,
+        "finalUrl": "https://biner.my.id/owner/login",
+        "contentType": "text/html; charset=utf-8"
+      },
+      {
+        "path": "/admin",
+        "status": 200,
+        "finalUrl": "https://biner.my.id/admin",
+        "contentType": "text/html; charset=utf-8"
+      },
+      {
+        "path": "/owner",
+        "status": 200,
+        "finalUrl": "https://biner.my.id/owner",
+        "contentType": "text/html; charset=utf-8"
+      },
+      {
+        "path": "/manifest.webmanifest",
+        "status": 200,
+        "finalUrl": "https://biner.my.id/manifest.webmanifest",
+        "contentType": "application/manifest+json"
+      },
+      {
+        "path": "/favicon.svg",
+        "status": 200,
+        "finalUrl": "https://biner.my.id/brand/biner-favicon.webp",
+        "contentType": "image/webp",
+        "note": "Final response after redirect; intermediate 301 not separately captured by page.goto."
+      },
+      {
+        "path": "/robots.txt",
+        "status": 200,
+        "finalUrl": "https://biner.my.id/robots.txt",
+        "contentType": "text/plain; charset=utf-8"
+      },
+      {
+        "path": "/sitemap.xml",
+        "status": 404,
+        "finalUrl": "https://biner.my.id/sitemap.xml",
+        "contentType": "application/json; charset=utf-8"
+      },
+      {
+        "path": "/api/health",
+        "status": 200,
+        "finalUrl": "https://biner.my.id/api/health",
+        "contentType": "application/json; charset=utf-8"
+      },
+      {
+        "path": "/api/config",
+        "status": 200,
+        "finalUrl": "https://biner.my.id/api/config",
+        "contentType": "application/json; charset=utf-8"
+      },
+      {
+        "path": "/api/market",
+        "status": 200,
+        "finalUrl": "https://biner.my.id/api/market",
+        "contentType": "application/json; charset=utf-8"
+      },
+      {
+        "path": "/mou/00000000-0000-0000-0000-000000000000",
+        "status": 410,
+        "finalUrl": "https://biner.my.id/mou/00000000-0000-0000-0000-000000000000",
+        "contentType": "text/plain; charset=utf-8",
+        "note": "Deliberately invalid UUID; MOU route is retired."
+      },
+      {
+        "path": "/brand/biner-favicon.webp",
+        "status": 200,
+        "finalUrl": "https://biner.my.id/brand/biner-favicon.webp",
+        "contentType": "image/webp"
+      },
+      {
+        "path": "/brand/biner-logo-dark.webp",
+        "status": 200,
+        "finalUrl": "https://biner.my.id/brand/biner-logo-dark.webp",
+        "contentType": "image/webp"
+      },
+      {
+        "path": "/brand/biner-logo-dark-wide.webp",
+        "status": 200,
+        "finalUrl": "https://biner.my.id/brand/biner-logo-dark-wide.webp",
+        "contentType": "image/webp"
+      },
+      {
+        "path": "/brand/biner-logo-light.webp",
+        "status": 200,
+        "finalUrl": "https://biner.my.id/brand/biner-logo-light.webp",
+        "contentType": "image/webp"
+      },
+      {
+        "path": "/brand/biner-logo-light-wide.webp",
+        "status": 200,
+        "finalUrl": "https://biner.my.id/brand/biner-logo-light-wide.webp",
+        "contentType": "image/webp"
+      },
+      {
+        "path": "/coins/bnb.svg",
+        "status": 200,
+        "finalUrl": "https://biner.my.id/coins/bnb.svg",
+        "contentType": "image/svg+xml"
+      },
+      {
+        "path": "/coins/btc.svg",
+        "status": 200,
+        "finalUrl": "https://biner.my.id/coins/btc.svg",
+        "contentType": "image/svg+xml"
+      },
+      {
+        "path": "/coins/eth.svg",
+        "status": 200,
+        "finalUrl": "https://biner.my.id/coins/eth.svg",
+        "contentType": "image/svg+xml"
+      },
+      {
+        "path": "/coins/paxg.svg",
+        "status": 200,
+        "finalUrl": "https://biner.my.id/coins/paxg.svg",
+        "contentType": "image/svg+xml"
+      },
+      {
+        "path": "/coins/sol.svg",
+        "status": 200,
+        "finalUrl": "https://biner.my.id/coins/sol.svg",
+        "contentType": "image/svg+xml"
+      },
+      {
+        "path": "/coins/usdt.svg",
+        "status": 200,
+        "finalUrl": "https://biner.my.id/coins/usdt.svg",
+        "contentType": "image/svg+xml"
+      },
+      {
+        "path": "/coins/xrp.svg",
+        "status": 200,
+        "finalUrl": "https://biner.my.id/coins/xrp.svg",
+        "contentType": "image/svg+xml"
+      },
+      {
+        "path": "/hero/02-alternative-transactions.webp",
+        "status": 200,
+        "finalUrl": "https://biner.my.id/hero/02-alternative-transactions.webp",
+        "contentType": "image/webp"
+      },
+      {
+        "path": "/hero/03-expert-support.webp",
+        "status": 200,
+        "finalUrl": "https://biner.my.id/hero/03-expert-support.webp",
+        "contentType": "image/webp"
+      },
+      {
+        "path": "/hero/1795070629700.webp",
+        "status": 200,
+        "finalUrl": "https://biner.my.id/hero/1795070629700.webp",
+        "contentType": "image/webp"
+      },
+      {
+        "path": "/hero/1795070738028.webp",
+        "status": 200,
+        "finalUrl": "https://biner.my.id/hero/1795070738028.webp",
+        "contentType": "image/webp"
+      },
+      {
+        "path": "/hero/biner-landing-cta.svg",
+        "status": 200,
+        "finalUrl": "https://biner.my.id/hero/biner-landing-cta.svg",
+        "contentType": "image/svg+xml"
+      },
+      {
+        "path": "/hero/biner-landing-hero.svg",
+        "status": 200,
+        "finalUrl": "https://biner.my.id/hero/biner-landing-hero.svg",
+        "contentType": "image/svg+xml"
+      },
+      {
+        "path": "/hero/biner-landing-promo.svg",
+        "status": 200,
+        "finalUrl": "https://biner.my.id/hero/biner-landing-promo.svg",
+        "contentType": "image/svg+xml"
+      },
+      {
+        "path": "/hero/biner-market-workspace.webp",
+        "status": 200,
+        "finalUrl": "https://biner.my.id/hero/biner-market-workspace.webp",
+        "contentType": "image/webp"
+      },
+      {
+        "path": "/run-block/assets/list-hover.svg",
+        "status": 200,
+        "finalUrl": "https://biner.my.id/run-block/assets/list-hover.svg",
+        "contentType": "image/svg+xml"
+      },
+      {
+        "path": "/run-block/assets/list.svg",
+        "status": 200,
+        "finalUrl": "https://biner.my.id/run-block/assets/list.svg",
+        "contentType": "image/svg+xml"
+      }
+    ]
+  },
+  "screenshot": {
+    "status": "NOT_CAPTURED",
+    "reason": "Browser Rendering /screenshot returned HTTP 429, error code 2001, Retry-After 16292 seconds; no new screenshot bytes or SHA-256 claimed.",
+    "latestPersistedReference": "docs/gate0/evidence/public/run249-home-v89-390x844-20261216.jpeg.base64",
+    "latestPersistedRawSha256": "652a45570a5b4c2c1adb026d2bced5777ea55a09cdbe41a7d98a4027882a1c74"
+  },
+  "restore": {
+    "workflow": ".github/workflows/biner-gate0-production-restore.yml",
+    "trigger": "workflow_dispatch only",
+    "status": "NOT_RUN",
+    "reason": "Connected GitHub toolset exposes workflow GET/read operations but no workflow_dispatch action; no export or restore was started.",
+    "workflowPurpose": "Read-only production D1 export to ephemeral runner storage; restore into isolated local D1; apply current-main local migrations; verify clone; run source:pack, npm run check and npm test; delete SQL files.",
+    "rollbackAcceptance": "NOT_VERIFIED"
+  },
+  "ci": {
+    "pr": 60,
+    "head": "1315872b8c7b9bd8aad026b5c86c8a9f246aeb62",
+    "run": 1450,
+    "runId": 49874726671,
+    "validation": "SUCCESS",
+    "npmRunCheck": "PASS",
+    "npmTest": {
+      "total": 347,
+      "passed": 347,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "localD1MigrationHistory": "PASS",
+    "productionDeploy": "SKIPPED"
+  },
+  "ownerReview": {
+    "pr": 102,
+    "state": "OPEN",
+    "head": "ee168075587340bc12177e4d2d1bf82cc1a986b1",
+    "submittedReviews": 0,
+    "reviewersRequested": 0,
+    "merged": false
+  },
+  "notes": [
+    "Web search returned no indexed biner.my.id result and web.open reported URL inaccessible; these are probe limitations, not evidence of site downtime.",
+    "Direct container curl could not resolve biner.my.id; no origin status was inferred from that DNS failure.",
+    "The browser-rendered route smoke above is the fresh authoritative route/asset result for this run."
+  ],
+  "capturedAtJakartaSupplement": "2026-12-17T02:31:00.084+07:00",
+  "capturedAtUtcSupplement": "2026-12-16T19:31:00.084Z"
+}

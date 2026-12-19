@@ -1,9 +1,43 @@
 # BINER Execution State
 
+## Current authoritative snapshot — 2026-12-19
+
+This snapshot supersedes older operational summaries below where they conflict. Historical run entries remain for traceability, not as current product authority.
+
+### Active product decisions
+
+- Winning profit component: **0.85–0.95 inclusive**, step 0.01; total winning return is **1.85x–1.95x including stake**. The 11 December ZIP's 0.89–0.95 value is obsolete.
+- Admin Global/Per User Winrate is a separate 0.00%–100.00% outcome-distribution setting. Admin does not configure the multiplier.
+- Outcome distribution is **PROBABILITY only**; BATCH_QUOTA is retired by the approved 15 December amendment.
+- New-round stake is 100.00–50,000.00 Koin under the approved 15 December amendment.
+- Global default is 50.00% under the 15 December amendment; initial Member Koin is 0; only manual Admin provisioning may credit Koin.
+- Koin is closed-loop, non-cash, non-transferable and has no IDR/Rupiah valuation or exchange rate. Market Reference is visual only. Top Up is disabled “Segera Hadir”.
+- The ZIP remains immutable. The 15 December amendment and 19 December correction supersede only their explicitly stated scope.
+
+### Current repository and production snapshot
+
+- Main HEAD at audit start: `a50563416a4ae7a969aeba8c26a7555a7058b4a5`; exact-head Actions run #1925 succeeded.
+- Audit branch: `audit/gate0-v11`; Run 327 correction and Gate 0 evidence are recorded in docs/gate0/.
+- Production Worker `biner`: version 89, ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic, created 2026-12-15T04:30:16Z.
+- Domain `https://biner.my.id`; D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; applied migration head 0028.
+- Read-only production counts: users=5; owner_guard=0; Koin accounts/Admin operations/ledger/rounds/policy versions/policy audit=0.
+- Migrations 0029–0033 in current main are not applied to production. Production stake trigger still permits 100,000 Koin; the approved 50,000 cap is not live.
+- D1 SELECT metadata: rows_written=0; changed_db=false. No production data, schema, Worker, users or public pages were changed.
+
+### Current implementation evidence
+
+- Current main `src/koin-engine.js` uses profit 85–95 and total multiplier 18500–19500 basis points; `tests/koin-engine.test.mjs` asserts both.
+- Current main policy writes/rounds are PROBABILITY only. Historical batch reads do not enable BATCH_QUOTA.
+- Active Member Koin screens display total 1.85x–1.95x, exclude Rp/IDR/DATA CONTOH and show Top Up as disabled. A dormant Top Up detail route is being removed in PR #127; that candidate is not merged/deployed.
+- Production Worker v89/D1 0028 are older than current main; source parity and live round/policy/recovery acceptance remain unproven.
+
+**Overall Gate 0 status: NO-GO.** Owner/owner_guard readiness, deployed-source provenance, public baseline, required Market Reference symbols/timeframes, D1 restore, Worker rollback and end-to-end Koin acceptance remain incomplete.
+
+
 **Checkpoint initialized:** 2026-12-11  
 **Repository:** aryaandrayugabali01-hue/bin  
 **Default branch:** main  
-**Overall Gate 0 status:** NOT GO — legacy runtime retirement is live and verified by CI/Cloudflare; Koin ledger, reservation/recovery, round outcome engine, and persisted Admin Winrate are still not implemented/verified.
+**Overall Gate 0 status:** NO-GO — current main contains the Koin engine and local-D1 regression coverage, but production remains on Worker v89/D1 migration 0028 with no Koin operational rows; live Owner, recovery, public, market and rollback acceptance remain incomplete.
 
 This file is the single operational checkpoint. Update it after each meaningful work unit. Do not start a new baseline audit while the recorded evidence remains valid.
 
@@ -16,17 +50,7 @@ This file is the single operational checkpoint. Update it after each meaningful 
 
 ## 2. Repository snapshot captured
 
-The repository default branch was inspected on 2026-12-11. The source snapshot before adding these workflow documents was:
-
-- HEAD: db34a2608b48de7ac52a9d8d8c442a1dfd12feb1
-- Recent commit subject: "Align Admin Winrate Control with Koin rounds"
-- Repository tree SHA: 28da23633f02dfec85e13280da9b3ef1253d1c1c
-- Workflow documentation commit now on main: e11a6a5e5370b452828a695d638af722f05c9adf (documentation-only; 5 paths; no application source or migration changes).
-- Main implementation paths: src/index.js and src/ui.js, with supporting source modules, migrations/, tests/, public/, scripts/, and .github/workflows/deploy.yml.
-- package.json provides source:pack, check, test, db:local, db:remote, dev, and deploy scripts.
-- The checked deployment workflow validates on push/PR to main and can deploy Worker biner on a main push when a supported Cloudflare token is configured.
-
-The latest inspected commit subjects describe Member screens as visual-first/local preview and Admin Winrate as local preview with apply/save controls disabled and no backend/D1 change. This is commit-message evidence only; inspect the implementation and tests before changing those paths.
+The original 2026-12-11 snapshot below is historical. Current main HEAD at the 2026-12-19 audit is `a50563416a4ae7a969aeba8c26a7555a7058b4a5`. Current main includes `src/koin-engine.js`, Koin API dispatch, migrations 0023–0033 and local-D1 regression tests for provisioning, reservations, idempotency, settlement, recovery, policy and ownership. Main exact-head Actions run #1925 succeeded. Production Worker/D1 remain older and must be evaluated separately.
 
 ## 3. Existing infrastructure references
 
@@ -34,60 +58,61 @@ Repository configuration names:
 - Cloudflare Worker: biner
 - D1 database: biner-db
 - D1 binding: DB
+- Domain: https://biner.my.id
 - Wrangler config: wrangler.jsonc
 - Migration folder: migrations/
 - Worker entry point: src/index.js
 - UI entry point: src/ui.js
 
-The repository README dated 2026-12-09 claims that migrations through 0022_dipay_qris_invoices.sql are recorded as applied and that Worker biner is deployed. Those are documentation claims, not a fresh live D1 or Cloudflare verification in this checkpoint. At the latest release check on 2026-12-13, Cloudflare confirms Worker `biner` deployment `57464696-7578-4857-aca3-ab457e859b19`, version `ab539ab7-505d-46ab-a8a4-1f7219e0daf6` (version number 68), at 100% traffic. GitHub Actions main push/deploy run #654 completed successfully. D1 migration history was previously read-only verified at 22 applied legacy migrations; this release made no remote D1 writes.
+Current Cloudflare production snapshot (2026-12-19):
+- Worker version 89 / ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic.
+- D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; applied migration head 0028.
+- Production Koin accounts, Admin operations, ledger, rounds, policies and audit rows all 0.
+- Migrations 0029–0033 are in current main but not applied to production. No remote migration or data write was performed.
 
-No remote D1 migration, production data mutation, authentication change, or payment operation was executed. Earlier docs-only main push run #432 deployed version `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5`. The latest verified production release is recorded below under the 2026-12-13 legacy decommission work unit.
+The earlier 2026-12-13 version 68 / migration 0022 deployment record below is historical and must not be used as current infrastructure evidence.
 
-## 4. Relevant product decisions carried forward
+## 4. Current product decisions and supersession ledger
 
-The following BOS decisions were made on 2026-12-11 and must be included in the active technical specification before implementation:
-
-1. Fixed server-side valuation constant: 1 Koin = Rp100. Use it only in the backend to convert the Rupiah reference price of a tradable asset into an integer Koin price. Formula: ceil(asset_price_idr / 100). Example: XAU at Rp67,587,669 per troy ounce becomes 675,877 Koin per troy ounce. The constant and conversion calculation are not exposed as editable frontend settings.
-2. Temporary Koin credit: an Admin may manually enter and credit a Koin amount to a selected Member through the Admin panel. The operation must use the authoritative ledger, enforce Admin authorization, be atomic and idempotent, and write an immutable audit record with actor, target Member, amount, reason, timestamp, and resulting reference. Member self-service top-up/payment checkout remains disabled.
-3. Asset-price conversion to whole Koin is separate from the Member balance/game precision of 0.00 Koin defined in the v1.1 package.
-
-A companion specification was generated in the prior session as BINER_PELENGKAP_KONVERSI_KOIN_DAN_TOPUP_ADMIN_MANUAL.md. It is not yet recorded as a committed repository path in this checkpoint. Its content must be reviewed and placed in the repository as a dated addendum before implementing these features. Where it amends the original package, document the exact scope so unrelated closed-loop, wallet, and game rules remain intact.
+1. **Payout correction, 2026-12-19:** profit component r=0.85–0.95 inclusive, step 0.01; N=M×r; H=M+N; total return 1.85x–1.95x including stake. The ZIP's 0.89–0.95 value is obsolete. This is not Admin Winrate.
+2. **Admin Winrate:** Global/Per User 0.00%–100.00% controls MENANG/KALAH distribution server-side. The multiplier is independent and not an Admin setting.
+3. **Outcome mode:** PROBABILITY only. BATCH_QUOTA was retired by the approved 15 December amendment; retained batch schema is historical compatibility only.
+4. **Round stake:** 100.00–50,000.00 Koin under the approved 15 December amendment. Production D1 remains at migration 0028 and still permits 100,000; migration 0032 is not live.
+5. **Koin boundary:** closed-loop, non-cash, non-transferable, no IDR/Rupiah valuation or conversion. Market Reference is visual only and never determines outcome or Koin value.
+6. **Provisioning:** initial Member Koin is 0; manual Admin provisioning is the only credit path. Top Up is disabled “Segera Hadir”, without payment, invoice, API or ledger mutation.
+7. The older 2026-12-11 decision to convert Rupiah asset prices using 1 Koin=Rp100 is superseded by the current non-cash/no-valuation boundary.
+8. The 11 December ZIP remains immutable. The approved 15 December amendment and direct 19 December correction supersede it only within their stated scope.
 
 ## 5. Current workstreams
 
 | Workstream | Status | Evidence / next action |
 |---|---|---|
-| Persistent execution workflow | DONE | Commit e11a6a5e5370b452828a695d638af722f05c9adf; five files verified on main; GitHub Actions run #432 validation and Worker deployment succeeded. |
-| Gate 0 baseline and dependency map | IN PROGRESS | Source and repository structure have only been sampled. Complete auth, public-page, legacy API, data ownership, Worker, and D1 dependency mapping from current code. |
-| Koin valuation and Admin manual credit specification | NOT STARTED in repository | Add the companion addendum and reconcile it against the active package. |
-| Koin provisioning, balance, reservation, ledger, recovery | NOT STARTED / NOT VERIFIED | Design against actual D1 tables, APIs, and migration history before modifying schema or routes. |
-| Admin Winrate Global / Per User backend | NOT STARTED / NOT VERIFIED | Trace current code and persisted policy model; preview UI is not backend proof. |
-| Outcome engine and regression invariants | NOT STARTED / NOT VERIFIED | Verify server authority, immutable round snapshot, outcome distribution, idempotency, isolation, failure recovery, and settlement. |
-| Public pages and authentication regression | NOT STARTED / NOT VERIFIED | Map exact routes and dependencies, then test before and after relevant changes. |
-| Production D1 data | RETAINED / NO WRITE | Legacy rows and existing migration history preserved; no production D1 mutation in this work unit. |
-| Legacy runtime retirement | LIVE / CLOUDFLARE CONTROL-PLANE VERIFIED | PR #45 hardening merged; main commit `7283ad8ecad2e3ee4120ac4052273da76ea10fd1`; Actions #653 validation and #654 production deploy passed; Worker version `ab539ab7-505d-46ab-a8a4-1f7219e0daf6` at 100%. |
-| Production Worker state after retirement | LIVE / 100% ALLOCATION | Cloudflare deployment ID `57464696-7578-4857-aca3-ab457e859b19`; version `ab539ab7-505d-46ab-a8a4-1f7219e0daf6` (68). External HTTP probe could not be performed from this tool environment; API behavior is covered by CI route tests. |
+| Product contract reconciliation | DONE on audit branch | 19 December amendment records 0.85–0.95 profit / 1.85x–1.95x total; 15 December amendment retains PROBABILITY-only, 50% Global default, 50,000 cap and non-cash boundary. |
+| Current main Koin engine | IMPLEMENTED IN SOURCE; production parity unproven | src/koin-engine.js, migrations 0023–0033 and unit/local-D1 tests; production Worker v89/D1 0028 are older. |
+| Member UI | IMPLEMENTED IN SOURCE; responsive/production acceptance incomplete | Nine Koin view functions and derived states; active views exclude Rp/IDR/DATA CONTOH. PR #127 removes dormant Top Up detail route. |
+| Admin Winrate | IMPLEMENTED IN SOURCE; live policy acceptance unproven | Global/Per User, PROBABILITY, pause, version/snapshot/audit source; production has zero policy rows. |
+| Production stake cap | NO-GO | Production trigger still permits 100,000; migration 0032 (50,000 cap) not applied. |
+| Owner/auth/account isolation | NO-GO | Production Owner=0 and owner_guard=0; deployed parity and A/B live tests not proven. PR #102 remains an auth/security candidate. |
+| Public baseline | PARTIAL | Existing route/screenshot evidence; same-version screenshot and pixel/SSIM comparison remain incomplete. |
+| Market Reference | NO-GO | Exact XAU/USD, EUR/USD and 30m support not present in current provider mapping; stale/disconnect UX remains unproven. |
+| D1 restore / Worker rollback | NOT VERIFIED | Run a non-destructive local/QA restore and rollback rehearsal before release. |
+| Production Koin data | NO WRITE | Current production Koin account/ledger/round/policy tables have zero rows; no provisioning or settlement performed. |
 
 ## 6. Validation baseline
 
-Commands declared by package.json:
-- npm run source:pack
-- npm run check
-- npm test
-- npm run db:local
-- npm run db:remote
-
-The commands were not run manually during checkpoint initialization. For the documentation commit e11a6a5e5370b452828a695d638af722f05c9adf, GitHub Actions run #432 completed successfully: source packing, npm run check, npm test, and deployment of the existing Worker all reported success. A read-only Cloudflare deployment query confirmed version 50c0d0f0-2d1e-4e5f-8802-cfa307043fd5 at 100%. This validates the repository pipeline and deployment for that commit only; it does not prove Gate 0 business invariants, D1 schema correctness, or Member backend functionality.
-
-For schema work, verify the local D1 schema and migration history first. Remote migrations and production data mutations remain separately controlled operations.
+- Main exact-head Actions run #1925: SUCCESS.
+- Audit branch exact-head Actions run #50432870654: SUCCESS; source pack, isolated local D1 migrations and validation/regression tests passed; deploy skipped.
+- PR #127 exact-head Actions run #50433180284: IN_PROGRESS at the latest checkpoint after local D1 migration; wait for test result before claiming pass.
+- Production D1 checks were SELECT/catalog only; rows_written=0; changed_db=false.
+- Production Worker/D1 were not changed. No migration, provisioning, balance, ledger, round or settlement mutation was performed.
+- For schema work, verify the local D1 schema and migration history first. Remote migrations and production data mutations remain separately controlled operations.
 
 ## 7. Immediate next actions
 
-1. Read current source, migrations, and tests only for the Gate 0 workstream; finish the authentication, public-page, legacy API, and data dependency map.
-2. Commit and reconcile the Koin valuation/Admin manual-credit addendum against the package rules.
-3. Design and implement provisioning, balance, reservation, ledger, recovery, and Admin Winrate persistence on local D1; add invariant and regression coverage before any production migration.
-4. Update this checkpoint with exact changed paths and test evidence after each work unit.
-
+1. Close exact-head CI for PR #127 and fix only evidence-backed failures; do not merge until all required tests pass.
+2. Continue Gate 0 on deployed Worker v89 and production D1 migration 0028: Owner/owner_guard, source parity, stake cap mismatch, public baseline, Market Reference and account isolation.
+3. Verify local/QA D1 backup/restore and Worker rollback without touching production.
+4. Update this checkpoint and Gate 0 decision matrix with exact evidence after each work unit.
 
 ## 9. Legacy decommission work unit — 2026-12-13
 
@@ -320,121 +345,121 @@ Overall Gate 0 remains **NOT GO**. The visual release does not implement the Koi
 
 Overall Gate 0 remains **NOT GO**. Win/Loss visual screens must remain non-settling presentation until the authoritative game result and Koin ledger backend are ready.
 
-## 12. Admin Winrate and automatic multiplier contract — 2026-12-15
-
-**Status:** MERGED, MIGRATED, AND DEPLOYED TO PRODUCTION. Production transaction acceptance remains blocked by the absence of configured policy and controlled Member data.
-
-**PR:** #93 — https://github.com/aryaandrayugabali01-hue/bin/pull/93 (merged)  
-**Main commit:** `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`  
-**GitHub Actions main push:** run #1232, conclusion SUCCESS. Validation includes local D1 migration history, source packing, `npm run check`, and `npm test`: **330 passed, 0 failed**.  
-**Production D1 migration:** `0028_winrate_multiplier_contract.sql` applied at `2026-12-15 04:30:11`.  
-**Worker:** `biner`  
-**Cloudflare deployment ID:** `f5623454-2c7c-451e-a0c2-fb59e28edff1`  
-**Worker Version ID:** `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`  
-**Traffic allocation:** **100%**  
-**Deployment timestamp:** `2026-12-15T04:30:16.168586Z`.
-
-### Product contract
-
-- Admin controls only **Winrate Global** and **Winrate Per User** percentages.
-- Active, effective Per User policy overrides Global; without an active override, Global is used. Without an effective Global policy, new rounds are blocked.
-- Initial Global percentage remains blank and is not seeded. Admin must explicitly choose the value.
-- On MENANG, the system generates a random total multiplier from **1.85x–1.95x inclusive**, in 0.01x increments, including the original stake. Profit component is 85%–95% of the stake. The same rule applies to UP and DOWN.
-- On KALAH, the round returns 0 Koin. Market prices are reference visuals; server-side outcome is generated from the effective Winrate policy.
-- Legacy `payout_factor_bp` remains for historical compatibility. New rounds store `win_profit_percent` and `total_multiplier_bp`; public round output exposes `payoutMultiplier` as total return.
-- Legacy `tradeMultiplier` / `.nx-trade-multipliers` refers to old Long/Short leverage, not Koin payout; those routes remain retired.
-
-### Implemented files and safeguards
-
-- `src/koin-engine.js`: Global fallback and Per User override; per-round probability outcome; rejection of legacy payout/distribution Admin input; UP/DOWN aliases; separate profit and total multiplier fields; snapshotting; duplicate-order replay; policy and provisioning idempotency.
-- `src/ui.js`: Admin Global and Per User Winrate forms; manual ledger-backed Koin provisioning; persistent idempotency keys on Admin submissions; consistent Member Arena multiplier copy. Member round confirmation remains preview-only.
-- `src/index.js`: public config exposes system multiplier range and `adminConfigurable: false`.
-- `migrations/0028_winrate_multiplier_contract.sql`: explicit profit/multiplier columns; historical data backfill; Winrate-only policy triggers; probability-only round trigger; payout-rule snapshot validation; settlement arithmetic and state-transition guards.
-- `README.md`, `docs/KOIN_WINRATE_MULTIPLIER_RULES.md`, `docs/KOIN_WINRATE_MULTIPLIER_CONTRACT.md`: terminology and technical contract aligned.
-- Regression tests cover multiplier bounds/math, Global/Per User precedence, duplicate round identity, idempotent provisioning replay, concurrent settlement, retry/recovery, cross-Member ownership, payout snapshot and migration guards.
-
-### Production verification
-
-- Cloudflare D1 migration history confirms `0028_winrate_multiplier_contract.sql` is applied; `koin_rounds` has `win_profit_percent` and `total_multiplier_bp`.
-- Production still has 4 users and 0 Koin accounts, 0 rounds, 0 Winrate policy versions, 0 Koin ledger rows, and 0 policy audit rows. No sample or dummy Global Winrate and no test Koin balance were inserted.
-- Current balance-ledger reconciliation checked **0 accounts** with **0 mismatches**. This is an empty-data check, not a transaction reconciliation with real records. Orphan ledger rows, orphan round owners, and overdue RUNNING rounds are 0.
-- Current user eligibility: 3 active Members, none verified; therefore Per User override selection is unavailable until at least one Member is verified.
-- Cloudflare control-plane confirms Worker version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` at 100% traffic. Direct HTTP reads of `/api/health` and `/api/config` could not be completed from this tool environment; do not claim a separate browser-level smoke test.
-- Production transaction acceptance (real provisioning, duplicate orders, simultaneous live settlement, recovery with real rounds, and non-empty ledger reconciliation) remains **NOT EXECUTED** because there is no initial Global policy, Koin account, or controlled verified test Member. The automated regression tests use isolated/mock database fixtures and are not live production transaction evidence.
-
-### Next exact action
-
-Admin must set the approved Global Winrate percentage, then provision Koin to an authorized active Member. Verify that Member's identity and eligibility first. After there is a valid test account and configured policy, complete production acceptance with duplicate order, concurrent settlement, recovery, ownership isolation, and non-empty balance-ledger reconciliation. Do not seed a demo percentage or use dummy balances to make the system appear active.
-
-## 14. Default Global Winrate and Admin slider amendment — 2026-12-15
-
-**BOS decision:** Initial Global Winrate is **50.00%**. This supersedes the prior Section 12 statement that the initial value remained blank; that statement was accurate at PR #93 merge time but is no longer the active product decision.
-
-**Admin interaction:** Global and Per User Winrate are adjusted only through 0.00%–100.00% sliders with 0.01% steps. The displayed percentage follows the thumb while moving; the existing authenticated policy endpoints save automatically when the slider is released. A Per User slider is available only for active, verified Members. An active, effective override applies only to its selected Member; all other Members inherit Global.
-
-**Changed paths:** src/ui.js, migrations/0029_seed_global_winrate_50.sql, tests/admin-winrate-slider.test.mjs, README.md, docs/KOIN_WINRATE_MULTIPLIER_RULES.md, docs/KOIN_WINRATE_MULTIPLIER_CONTRACT.md, docs/KOIN_GLOBAL_WINRATE_DEFAULT_2026-12-15.md.
-
-**Migration behavior:** Migration 0029 creates Global version 1 at 5000 basis points only when no Global policy exists. It records a POLICY_ENABLED audit event and does not replace an existing Global policy. If no active Admin/Owner identity exists at migration time, the migration creates no actor or policy; runtime remains fail-closed until the authorized identity and policy are present.
-
-**Production boundary at this checkpoint:** Production D1 currently has migration 0028 applied and no Global policy rows. The new migration has not been applied to production. The Admin slider change and default seed require PR validation and the existing Gate 0 release approvals before production rollout. Current production has three active Members and zero verified Members, so Per User override remains unavailable until verification.
-
-**Validation evidence:** GitHub Actions PR run #1237 / run ID 49465728016 completed with SUCCESS on commit `ce03353b84830b441403284eec96bd16a9a997d1`. Source packing passed; all D1 migrations through 0029 applied successfully to the isolated local database; `npm run check` passed; `npm test` recorded **338 passed, 0 failed**. PR #95 contains the implementation and is mergeable.
-
-**Production boundary:** Production D1 remains at migration 0028. Read-only verification after CI showed no migration 0029, no Global policy row, and no policy audit row. No production policy seed, Koin account, balance, round, ledger write, or Worker deployment was performed. The current production Worker continues unchanged. Per User controls remain unavailable until at least one active Member is verified.
-
-**Merge result:** PR #95 was merged into `main` on 2026-12-15. Merge commit: `3f30cd459e585ad9b5e0c99b1bbe8dd283814483`. The PR head was `6f350c8b02629f04bb6b597ab95b694da38df636`. Final PR validation run #1238 / ID `49465939682` passed; `npm run source:pack`, full local D1 migration history through 0029, `npm run check`, and `npm test` passed with **338 passed, 0 failed**.
-
-**Post-merge production verification:** main push run #1239 is validating only. `.github/workflows/deploy.yml` allows production migration/deploy only through manual `workflow_dispatch` with Gate 0 GO, D1 migration, and Worker deployment approvals and required evidence. Cloudflare still shows the previous Worker version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` at 100%. Production D1 remains at migration 0028; migration 0029 is not applied, `koin_policy_versions` and `koin_policy_audit` remain empty. No production write or deploy was made.
-
-**Next exact action:** keep production unchanged until `audit/gate0-v11` contains an approved `GATE0_DECISION: GO`, plus verified backup/restore and Worker rollback evidence. Only then use the protected manual release workflow to apply migration 0029 and deploy the existing Worker. Per User overrides still require an active verified Member.
 
 
-## 15. Live production and Winrate mainline refresh — 2026-12-15
+## 14. Member visual rollout — Phase 5 and live Gate 0 recheck — 2026-12-15
 
-**Evidence report:** `docs/gate0/evidence/run203-live-production-winrate-mainline-20261215.md` on `audit/gate0-v11`.  
-**Main HEAD:** `0f531fa2e4e44ded7f15af839a466540c62b5693`.  
-**Current Gate 0:** **NO-GO**.
+**Phase 5 commit:** `38c5998dcdb11eb49f3b150d4f19836ef637239c`  
+**GitHub Actions:** run #1028 / `49356210543` — source pack, `npm run check`, and `npm test` succeeded; **307/307 tests passed, 0 failed**; production deployment succeeded.  
+**Production Worker:** `biner`, version number **79**, ID `ddf1b80c-c201-4ddb-96a9-48b17369c575`.  
+**Deployment:** `d730e6c5-9e88-417b-8e7e-4ebe62c88412`; 100% traffic; created `2026-12-14T18:08:22.110488Z`.
 
-- PR #95 merged Global/Per User sliders and initial Global Winrate 50.00%. Exact PR CI #1238 passed 338/338. Main push run #1240 passed validation; production deploy was skipped.
-- Production Worker remains `biner`, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic. The slider source change is not deployed.
-- Production D1 `biner-db` has migration 0028 latest; 0029 not applied. Eight Koin tables exist, but Koin accounts, rounds, ledger rows, policy versions and policy audit rows are all zero.
-- Production users: 1 active Admin, 3 active Members, 0 verified active Members, 0 Owner. Therefore Global 50.00% is not yet persisted/active; Per User is unavailable.
-- Winrate controls are the only Admin policy settings: 0.00%–100.00%, step 0.01%, save on release. Total system return is random 1.85x–1.95x including stake, equivalent to 85%–95% profit; UP and DOWN share the range. Stake is 100.00–100,000.00 Koin.
-- Production remains gated by Gate 0 GO and release evidence. Production D1 restore/undo and Worker traffic rollback remain untested; owner security, public/auth, external-consumer and market-reference acceptance remain open.
-- Run 203 used only D1 SELECT statements: `rows_written=0`, `changed_db=false`. No production migration, policy seed, Koin provisioning, settlement, secret change or Worker deploy was made.
+### Phase 5 delivered
+- Dedicated searchable All Symbols page with six approved symbols and Bid/Ask/change placeholders.
+- WIN/LOSS result overlays are rendered only from a matching authoritative result payload. Missing fields remain placeholders.
+- No sample settlement values are used; Arena confirmation remains disabled; no ledger/game engine or round execution was activated.
+- The full 20-screen Member reference is now covered by phases 1–5. Bottom navigation remains **Home → Arena → Log → Profil**.
 
-**Next exact action:** close the remaining Gate 0 blockers and verify production backup/restore and Worker rollback before a controlled release of migration 0029 and the current main Worker.
+### Current production recheck
+- Existing Worker D1 binding remains `DB` → `biner-db` (`25ca82bc-ff0a-48ef-8a53-71cfa9832485`).
+- D1 inventory: 19 tables, 22 migration records (latest recorded `0022_dipay_qris_invoices.sql`); no object matches Koin/Coin, Round, Policy, Winrate or Settlement. Owner user count = 0; `owner_guard` count = 0. All reads had `rows_written=0`.
+- Worker secret-name inventory does not include `OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY`.
+- Current-main `/api/health` and `/api/config` source reports Koin Engine and Admin Winrate `NOT_CONFIGURED`, and `rounds.enabled=false`.
+- Current main still has Owner-session guard/bootstrap routing gaps; PR #62 contains a candidate but remains draft/unmerged, based on an older main SHA, lacks independent review and lacks real Wrangler D1/Worker integration evidence.
+- Public API HTTP probes and end-user browser screenshot verification were not accessible in this environment. D1 restore and Worker rollback have not been demonstrated.
 
+### Exact audit branch validation
+- Audit PR #60 exact head `cd0ae98b2512582b6bb65a34da66a02139cd7664`, Actions #1059 / `49373883562`: **318/318 passed**, source pack/check successful, production deploy skipped.
+- Supporting read-only evidence and detailed Gate 0 blockers: `docs/gate0/evidence/member-visual-phase5-gate0-recheck-20261215.md`.
 
-## 16. Backend acceptance recheck — 2026-12-15
+**Overall Gate 0 remains NO-GO.** Visual completion is not backend acceptance. The Koin ledger/provisioning, reservation/recovery, authoritative outcomes and snapshots, persisted Admin Winrate, Owner bootstrap/security readiness, isolated real D1/Worker integration, backup/restore/rollback, and public browser/API acceptance must pass before Gate 0 can be changed to GO.
 
-**Evidence:** `docs/gate0/evidence/run204-backend-acceptance-and-open-blockers-20261215.md` on `audit/gate0-v11`.  
-**Decision:** **GATE 0 NO-GO**.
-
-- Current main validation run #1241 passed, deploy skipped.
-- Owner security PR #89 validation #1235 passed 356/356; independent security review and merge remain open.
-- Member integration PR #96 exact-head validation #1245 passed; it remains draft/unmerged and browser acceptance is pending.
-- Koin backend exists in main and automated CI validates local D1, policy resolution, snapshots, idempotency, settlement and scheduled recovery. These do not yet constitute production transaction acceptance.
-- Production D1 is at 0028; 0029 Global 50% seed remains unapplied. There are no production Koin accounts, balances, rounds, ledger or policy rows; zero verified Member and zero Owner/owner_guard.
-- Production D1 backup/restore/undo and Worker traffic rollback remain unverified. GitHub main branch protection is disabled/no rulesets.
-- Product baseline discrepancy remains open: official package includes PROBABILITY + BATCH_QUOTA while main accepts PROBABILITY only. Explicit BOS amendment required. The 15 December multiplier decision 85–95% profit / 1.85x–1.95x total also needs an explicit package amendment record.
-- No production migration, policy seed, account credit, round, settlement, deployment, traffic shift or recovery operation was performed.
-
-**Next exact actions:** obtain an independent Owner security review and integrate PR #89 against exact current main; complete PR #96 browser acceptance; record explicit product amendments for BATCH_QUOTA and payout range; verify production restore/rollback and branch protection before any controlled production release.
+**Next work units:** (1) rebase, independently review, and Wrangler-D1-test the Owner security candidate; (2) implement and test Koin ledger/reservation/recovery/outcome/Admin Winrate against the active package and reconciled addendum; (3) prove backup/restore/rollback, public API/browser baseline, market-reference contract, and release controls before production data changes.
 
 
-## 17. Run 206 — Member Koin integration and backend acceptance — 2026-12-15
+### Run 197 — CI #1125 verified (2026-12-15T00:58:04.697Z)
 
-**Evidence:** `docs/gate0/evidence/run206-member-koin-probability-backend-acceptance-20261215.md` on `audit/gate0-v11`.  
-**Decision:** **GATE 0 NO-GO**.
+- Candidate head `eb374f2042ab41d21701d7875ce860654b5d8fe1`; Actions #1125 `49433460895` passed 322/322 with 0 skipped. Owner and Member concurrency throttling tests passed on isolated local D1.
+- Production Worker/D1/users/balances/ledger/rounds/secrets unchanged. Gate 0 remains NO-GO.
 
-- PR #99 merged Member Koin API/UI integration and canonical symbol support; exact CI #1286 passed 344/344; main CI #1287 passed.
-- PR #101 merged refreshed production snapshot restore workflow; main CI #1292 passed 347/347 through migration 0030. Fresh snapshot workflow has not yet been manually dispatched.
-- BOS decision removed BATCH_QUOTA from BINER v1.1; only PROBABILITY is active. Product docs and regressions updated.
-- SQLite D1 integration accepts full migration/trigger behavior including provisioning, reservation, idempotency, retry, concurrency, settlement, ledger reconciliation and historical .vxc round preservation through migration 0030.
-- Owner security PR #102 current-main CI #1291 was in progress and no independent security review was present at this capture.
-- Production D1 remains at migration 0028; 0029/0030 unapplied. Verified Members 0; Owner/guard 0; Koin accounts/rounds/ledger/policy/audit all zero. SELECT-only recheck: rows_written=0, changed_db=false.
-- Worker remains the previous version at 100%. No production deployment, traffic shift, seed, provisioning or settlement.
-- Open: independent Owner security review; Owner and verified Member setup; production policy/migration acceptance; manual snapshot restore run; production D1 restore/undo; Worker rollback; branch protection; public/auth browser and live Market Reference acceptance.
+## Run 220 — live identity, D1 and Owner security recheck (2026-12-15T22:28:56+07:00)
 
-**Next exact action:** finish PR #102 exact-head tests and independent security review; then run the manual snapshot workflow against the current production snapshot into local D1, and gather the remaining production/browser/recovery evidence before any controlled release.
+**Reference ZIP:** `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; manifest 64/64 PASS.
+
+- Main HEAD `f7a23ff8dc5549f6980c213ff5fb69225a1ca797`; audit branch `audit/gate0-v11`.
+- Worker `biner` v89 / `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic. D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- D1 remains at 0028. Owner/guard 0/0; Koin accounts/ledger/policies/batches/rounds 0; legacy wallets 18. SELECT-only; `rows_written=0`; `changed_db=false`.
+- PR #102 head `e5d20905b4afb343ba25251f740536b5328be3a2` exact-head Actions #1320 passed 364/364 and 30 local migrations; production deployment skipped. PR is open/unmerged and has no independent review.
+- Time Travel bookmark exists; production snapshot export/restore and Worker rollback have not been rehearsed. The package-vs-15-December amendment discrepancy remains a critical product-contract blocker.
+- Public web retrieval was unavailable in this run; existing route/screenshot evidence remains partial.
+- No production Worker, D1, public page, balance, ledger, round, settlement, user, session or secret was changed.
+
+**Decision: GATE 0 NO-GO.** Next: independent human review of PR #102, public pixel-diff/full route baseline, and controlled local restore verification under the existing explicit export-confirmation workflow. Detailed evidence: `docs/gate0/evidence/run220-live-identity-d1-owner-review-20261215-2228wib.md`.
+\n\n## Run 290 checkpoint — 2026-12-18T09:27+07:00\n\n- Active product authority: 11 December ZIP, exact SHA and manifest PASS. Repository's 15 December amendment is superseded by the latest explicit user instruction.\n- Current main: `5702e7ca2e8552db7540ec57668956df495e8967`; existing audit branch pre-run head `2c27bb820b9093bfa23a8add391988a93b2b1ad8` (808 ahead / 5 behind).\n- Worker v89 at 100%; D1 `biner-db` version production, 24 tables, migration 0028. Owner secrets missing, Owner/owner_guard 0/0.\n- Owner preflight mode bug reproduced from `src/index.js` and patched in draft PR #114; CI pending at checkpoint time.\n- Production Koin tables remain empty; BATCH_QUOTA and 89–95% mismatch confirmed. No production mutation; SELECT-only; rows_written=0; changed_db=false.\n- Evidence: [Run 290](gate0/evidence/run290-authority-owner-preflight-worker-d1-20261218-0927wib.md).\n- Next exact task: `G0-RUN291-VERIFY-PR114-EXACT-HEAD-CI; RECONCILE-OWNER-PREFLIGHT-AND-LIVE-V89-SECRET-MODES; CONTINUE-LOCAL-D1-ZIP-CONFORMANCE-TESTS`.\n
+
+### Run 290 PR #114 CI completion — 2026-12-18T09:38+07:00
+
+- Owner authentication mode preflight fix: draft PR #114, commit `49c4b9654a61015cd03fff2752464bb2c3152358`.
+- Exact-head Actions run 50210292224: SUCCESS; source pack, local D1 migrations, `npm run check`, `npm test`; 378/378 pass, 0 failed, 0 skipped; Worker deploy SKIPPED.
+- Targeted isolated tests: 9/9 PASS. PR remains draft/unmerged. Live Owner secret names are still missing and Owner/owner_guard remain 0/0.
+
+
+## Current execution checkpoint — Run 319 (2026-12-19T08:30:31.450+07:00)
+
+**Task:** `G0-RUN319-OUTCOME-PAYOUT-BATCH-TRIGGER-CONTRACT-RECONCILIATION-QA`  
+**Status:** BLOCKED — Gate 0 remains NO-GO.
+
+- Main HEAD: `a50563416a4ae7a969aeba8c26a7555a7058b4a5`; audit-only evidence branch: `audit/gate0-v11`; current candidate PR #126 is draft/open/unmerged.
+- Owner bootstrap: current-main Actions `50320485056` passed 412/412 with 33 migrations on isolated local D1. Test #195 proves four concurrent Member claims create one Owner singleton, guard, Owner session, and audit; three losing Member sessions remain valid. Audit-failure rollback coverage is also present.
+- Contract: production CHECK/trigger rules reject BATCH_QUOTA and permit payout 85–95% / 1.85x–1.95x. Active ZIP requires PROBABILITY and BATCH_QUOTA with independent scope batches, and winning-profit factor 0.89–0.95 / total payout 1.89x–1.95x. Main migrations 0031–0033 and current production triggers do not yet satisfy all of this.
+- D1 production: migration 0028/28; Owner/owner_guard and all checked Koin operational/policy tables are empty. All inspection queries were SELECT-only; rowsWritten=0.
+- Worker: v89 at 100%; Owner secret binding names absent. No deployment, secret change, migration, provisioning, or production data change.
+- Exact evidence: `docs/gate0/evidence/run319-payout-batch-trigger-contract-20261219.md`; progress and decision entries in `docs/gate0/PROGRESS_LEDGER.md` and `docs/gate0/GATE0_DECISION.md`.
+- Remaining blockers: Owner identity/custody/secrets; ZIP-conformant BATCH_QUOTA and payout implementation/acceptance; production Worker source parity; live Koin A/B isolation; D1 restore and Worker rollback rehearsal; market pair/licensing acceptance; positive MOU bearer and pixel/SSIM evidence.
+- **Next exact task:** `G0-RUN320-D1-RESTORE-AND-WORKER-ROLLBACK-REHEARSAL-ON-ISOLATED-COPIES`, with production database and Worker unchanged.
+
+
+
+## Current execution checkpoint — Run 322 (2026-12-19T08:39:38.259+07:00)
+
+**Task:** `G0-RUN322-OWNER-CUSTODY-SECRET-BINDING-AND-DEPLOYED-SOURCE-PARITY`  
+**Status:** BLOCKED — Gate 0 remains NO-GO.
+
+- Main HEAD: `a50563416a4ae7a969aeba8c26a7555a7058b4a5`; current audit branch: `audit/gate0-v11`.
+- Active ZIP: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`, SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+- Production D1 aggregate: Admin 1, Member 4, Owner 0, owner_guard 0, sessions 4; Koin account/ledger/round/policy/batch/audit rows all 0. Query SELECT-only, `rows_written=0`.
+- Worker `biner` v89 / 100%; exact version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`. Owner binding names absent. Cron unchanged.
+- Run 317 source-map hashes prove v89 matches commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`, not current main. The current active deployment ID has not changed.
+- Owner identity, approver, custodian utama/cadangan, and recovery authority: BELUM DIKETAHUI. No Owner provisioning/secret writes.
+- PR #102 open/unmergeable. PR #126 open/draft/unmerged; exact-head CI 413/413 local test pass, deploy skipped.
+- Run 319 Per User policy-row interpretation corrected in `docs/gate0/evidence/run319-contract-audit-erratum-20261219.md`.
+- Run 322 evidence: `docs/gate0/evidence/run322-owner-custody-source-parity-20261219-0839wib.md`.
+- No production DDL/DML, migration, Worker upload/deploy, traffic change, secret write, or data mutation.
+- **Next exact task:** `G0-RUN323-ISOLATED-A-B-KOIN-OWNERSHIP-AND-RECOVERY-ACCEPTANCE`, synthetic local D1 only.
+
+
+
+## Product contract authority correction (2026-12-19T08:46:01.081+07:00)
+
+The approved 15 December amendment `docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-15.md` (main SHA `99b021f169ea5daaa26a056fafb8cb9b8ddc3f6e`) supersedes selected 11 December ZIP rules:
+- PROBABILITY only; BATCH_QUOTA retired; migration0033 is aligned.
+- Win outcome: total multiplier 1.85x–1.95x including stake; profit component 85%–95%, only after MENANG and not Winrate.
+- Initial Global Winrate 50%; migration0031 aligned.
+- Stake min/max 100–50,000 Koin; migration0032 aligned.
+- Production D1 still at 0028, so migrations0031–0033 remain pending production change control.
+- Run319's previous payout/BATCH_QUOTA/migration0031/0032 mismatch findings are superseded by `docs/gate0/evidence/run319-approved-amendment-override-erratum-20261219.md`.
+- Gate 0 remains NO-GO for independent Owner/source parity, production recovery rehearsals, A/B and public baseline acceptance.
+
+
+
+## Current execution checkpoint — Run 324 (2026-12-19T09:02:15+07:00)
+
+**Status:** BLOCKED — Gate 0 NO-GO.
+- Active authority: verified ZIP `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; 64/64 files match; README is highest authority. External 15 Dec repo amendment is non-authoritative.
+- Candidate PR #126 exact head `200e0fcbd4f6d4ba3efa3e66fe9a20230641afc9`; Actions `50428758330` still in progress. Candidate payout code min89/max95, total18900–19500; migration0034 adds forward trigger validation without rewriting history.
+- Payout selection distribution/seed/generator remains BELUM DIKETAHUI; candidate currently uses secureRandomInt(7), this implementation behavior is not a source-approved probability distribution.
+- BATCH_QUOTA missing allocator; current source hardcodes PROBABILITY; live 0028 blocks Global mode and batch rounds; migration0033 blocks batch writes. Exact batch size and quota integer rounding/carry unknown.
+- Migration0031 50% initial seed and 0032 50k cap lack ZIP support, not applied in production.
+- Owner bootstrap QA main 412/412; A/B isolated QA passed 413/413 on prior exact head, enhanced spoof acceptance pending latest CI. PR102 unmergeable; PR126 open draft.
+- Production D1 still 0028; Owner/owner_guard 0/0; Koin accounts/ledger/round/policy/batch/audit 0; rows_written=0. Worker v89 at 100%; Owner binding/custody, source parity, D1 restore and Worker rollback unresolved.
+- Evidence: `docs/gate0/evidence/run324-zip-authority-payout-range-and-batch-blocker-20261219.md`. Next task `G0-RUN325-BATCH_QUOTA_ALLOCATION_SEMANTICS-AND-ATOMIC-ENGINE-QA`. No production change.

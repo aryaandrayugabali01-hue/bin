@@ -1,0 +1,49 @@
+{
+  "run": 271,
+  "taskId": "G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE",
+  "url": "https://biner.my.id/",
+  "capturedAtUtc": "2026-12-17T07:31:18.174Z",
+  "capturedAtJakarta": "2026-12-17T14:31:18+07:00",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "dpr": 1,
+    "isMobile": true,
+    "hasTouch": true
+  },
+  "format": "jpeg",
+  "quality": 60,
+  "byteLength": 42341,
+  "sha256Raw": "53bcc39cc527fcedd1d5011190c5846362a79916247ca7f85947d7901986b3c3",
+  "base64Length": 56456,
+  "waitFor": "visible h1 plus 2.5s",
+  "originHttpStatus": "BELUM DIKETAHUI: screenshot endpoint does not return navigation status",
+  "authentication": "none",
+  "rootNavigationStatus": 200,
+  "rootTitle": "Biner | BINER",
+  "pixelComparison": {
+    "reference": "run265-home-v89-390x844-20261217.jpeg.base64",
+    "thresholdPerChannel": 24,
+    "rawChangedPixels": 6324,
+    "rawChangedPixelRatio": 0.01921254101348888,
+    "rawNormalizedRgbMae": 0.006757680671815046,
+    "rawPsnrDb": 25.83703236064652,
+    "boundingBox": {
+      "x0": 4,
+      "y0": 368,
+      "x1": 385,
+      "y1": 407
+    },
+    "dynamicMask": {
+      "x0": 0,
+      "y0": 366,
+      "x1": 390,
+      "y1": 410
+    },
+    "changedPixelsOutsideMask": 0,
+    "normalizedRgbMaeOutsideMask": 0.00006089324618736383,
+    "psnrDbOutsideMask": 58.90561169552431,
+    "staticHomeParity": "PASS",
+    "ssim": "NOT_CALCULATED"
+  }
+}

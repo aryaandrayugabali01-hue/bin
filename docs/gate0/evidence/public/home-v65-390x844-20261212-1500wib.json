@@ -1,0 +1,26 @@
+{
+  "url": "https://biner.my.id/",
+  "worker": "biner",
+  "deployment_id": "96b26110-9432-4d9d-915b-2e7193fd9c54",
+  "active_version_id": "50c0d0f0-2d1e-4e5f-8802-cfa307043fd5",
+  "traffic_percent": 100,
+  "captured_at_utc": "2026-12-12T08:00:33.267Z",
+  "captured_at_asia_jakarta": "2026-12-12T15:00:33.267+07:00",
+  "browser": "Chrome 152 (User-Agent override; underlying executable build BELUM DIKETAHUI)",
+  "viewport_css_px": {
+    "width": 390,
+    "height": 844
+  },
+  "device_scale_factor": 1,
+  "is_mobile": true,
+  "has_touch": true,
+  "full_page": false,
+  "wait_until": "networkidle2",
+  "wait_after_load_ms": 800,
+  "encoding": "JPEG base64",
+  "base64_characters": 56412,
+  "decoded_bytes": 42307,
+  "sha256_decoded_bytes": "e765169529269c3201b686a75a5581cf1f351e7c8b9320a79c76337676f798ee",
+  "navigation_http_status": "BELUM DIKETAHUI: screenshot response does not expose navigation response status",
+  "cache_ttl_seconds": 0
+}

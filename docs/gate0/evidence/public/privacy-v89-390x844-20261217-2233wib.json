@@ -1,0 +1,32 @@
+{
+  "route": "https://biner.my.id/privacy",
+  "status": 200,
+  "title": "Kebijakan Privasi | BINER",
+  "captured_at": "2026-12-17T15:35:54.625Z",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "deviceScaleFactor": 1
+  },
+  "screenshot": {
+    "format": "jpeg",
+    "quality": 60,
+    "byte_length": 45080,
+    "base64_length": 60108,
+    "sha256": "2fa7f4b0083ca46fec625b45b01991a5494930b30e00a315fdae8bcb3eef42fe",
+    "path": "docs/gate0/evidence/public/privacy-v89-390x844-20261217-2233wib.jpeg.base64"
+  },
+  "rendered_html": {
+    "character_length": 19368,
+    "sha256": "3698d926030fc39c5709abd00e64615f28490b1be76b1e42ff93966bf06272d4"
+  },
+  "source": "Cloudflare Browser Run /screenshot (raw binary bytes)",
+  "mode": "read-only GET navigation",
+  "navigation_probe": {
+    "source": "Cloudflare Browser Run /snapshot",
+    "status": 200,
+    "title": "Kebijakan Privasi | BINER",
+    "captured_at": "2026-12-17T15:33:26.577Z",
+    "rendered_html_sha256": "3698d926030fc39c5709abd00e64615f28490b1be76b1e42ff93966bf06272d4"
+  }
+}

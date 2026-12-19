@@ -1,0 +1,17 @@
+{
+  "url": "https://biner.my.id/privacy",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "dpr": 1,
+    "isMobile": true,
+    "hasTouch": true
+  },
+  "userAgent": "Chrome 152 Android 13 Pixel 7",
+  "contentType": "image/jpeg",
+  "bytes": 45080,
+  "sha256": "2fa7f4b0083ca46fec625b45b01991a5494930b30e00a315fdae8bcb3eef42fe",
+  "captureStart": "2026-12-15T09:53:32.518Z",
+  "captureEnd": "2026-12-15T09:53:37.430Z",
+  "workerVersion": "dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b"
+}

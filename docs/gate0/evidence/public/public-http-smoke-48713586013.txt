@@ -1,0 +1,18 @@
+captured_at_utc	2026-12-11T04:29:26Z
+route	curl_exit	status	effective_url	content_type	remote_ip	redirects
+/	0	200	https://biner.my.id/	text/html; charset=utf-8	172.67.187.201	0
+/index.html	0	200	https://biner.my.id/index.html	text/html; charset=utf-8	104.21.84.68	0
+/privacy	0	200	https://biner.my.id/privacy	text/html; charset=utf-8	104.21.84.68	0
+/privacy-policy	0	200	https://biner.my.id/privacy-policy	text/html; charset=utf-8	172.67.187.201	0
+/terms	0	200	https://biner.my.id/terms	text/html; charset=utf-8	172.67.187.201	0
+/terms-of-service	0	200	https://biner.my.id/terms-of-service	text/html; charset=utf-8	172.67.187.201	0
+/manifest.webmanifest	0	200	https://biner.my.id/manifest.webmanifest	application/manifest+json	172.67.187.201	0
+/favicon.svg	0	200	https://biner.my.id/brand/biner-favicon.webp	image/webp	104.21.84.68	1
+/?auth=login	0	200	https://biner.my.id/?auth=login	text/html; charset=utf-8	104.21.84.68	0
+/admin/login	0	200	https://biner.my.id/admin/login	text/html; charset=utf-8	104.21.84.68	0
+/owner/login	0	200	https://biner.my.id/owner/login	text/html; charset=utf-8	104.21.84.68	0
+/admin	0	200	https://biner.my.id/admin	text/html; charset=utf-8	104.21.84.68	0
+/owner	0	200	https://biner.my.id/owner	text/html; charset=utf-8	172.67.187.201	0
+/api/health	0	200	https://biner.my.id/api/health	application/json; charset=utf-8	104.21.84.68	0
+/api/config	0	200	https://biner.my.id/api/config	application/json; charset=utf-8	172.67.187.201	0
+/api/market	0	200	https://biner.my.id/api/market	application/json; charset=utf-8	172.67.187.201	0

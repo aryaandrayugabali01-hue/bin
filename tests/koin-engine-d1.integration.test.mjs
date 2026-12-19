@@ -199,6 +199,21 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     assert.equal(changedPayload.status,409);
     assert.equal(changedPayload.body.error.code,'IDEMPOTENCY_KEY_REUSED');
 
+    const roundsForA=await api(env,memberA,'/api/koin/rounds?status=all');
+    const roundsForB=await api(env,memberB,'/api/koin/rounds?status=all');
+    assert.deepEqual(roundsForA.body.rounds.map(row=>row.id),[roundId]);
+    assert.deepEqual(roundsForB.body.rounds,[]);
+    const accountStatsA=await api(env,memberA,'/api/koin/account');
+    const accountStatsB=await api(env,memberB,'/api/koin/account');
+    assert.equal(accountStatsA.body.rounds.total,1);
+    assert.equal(accountStatsA.body.rounds.active,1);
+    assert.equal(accountStatsB.body.rounds.total,0);
+    assert.equal(accountStatsB.body.rounds.active,0);
+    const ledgerA=await api(env,memberA,'/api/koin/ledger?limit=100');
+    const ledgerB=await api(env,memberB,'/api/koin/ledger?limit=100');
+    assert.deepEqual(ledgerA.body.ledger.map(row=>row.event_type).sort(),['PROVISION','ROUND_RESERVED']);
+    assert.deepEqual(ledgerB.body.ledger,[]);
+
     const crossMember=await api(env,memberB,'/api/koin/rounds/'+roundId);
     assert.equal(crossMember.status,404);
     assert.equal(crossMember.body.error.code,'ROUND_NOT_FOUND');
@@ -233,6 +248,13 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     assert.equal(Number(reconcileA.reserved),Number(accountA.reserved_cents));
     assert.equal(Number(database.prepare('SELECT COUNT(*) AS count FROM koin_ledger WHERE user_id=?').get(memberAId).count),3);
     assert.throws(()=>database.prepare('UPDATE koin_ledger SET note=? WHERE user_id=?').run('tampered',memberAId),/IMMUTABLE/);
+    const statsAfterAWin=await api(env,memberA,'/api/koin/account');
+    const statsForBStillEmpty=await api(env,memberB,'/api/koin/account');
+    assert.equal(statsAfterAWin.body.rounds.finished,1);
+    assert.equal(statsAfterAWin.body.rounds.wins,1);
+    assert.equal(statsAfterAWin.body.rounds.losses,0);
+    assert.equal(statsForBStillEmpty.body.rounds.total,0);
+
 
     const policyA=await api(env,admin,'/api/admin/koin/policies/per-user','POST',{
       userId:memberAId,targetWinrate:75,effectiveAt,reason:'QA Member override precedence'
@@ -272,6 +294,27 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     const reconcileB=database.prepare('SELECT COALESCE(SUM(delta_available_cents),0) AS available,COALESCE(SUM(delta_reserved_cents),0) AS reserved FROM koin_ledger WHERE user_id=?').get(memberBId);
     assert.equal(Number(reconcileB.available),Number(accountB.available_cents));
     assert.equal(Number(reconcileB.reserved),Number(accountB.reserved_cents));
+    const finalRoundsA=await api(env,memberA,'/api/koin/rounds?status=all');
+    const finalRoundsB=await api(env,memberB,'/api/koin/rounds?status=all');
+    assert.deepEqual(finalRoundsA.body.rounds.map(row=>row.id),[roundId]);
+    assert.deepEqual(finalRoundsB.body.rounds.map(row=>row.id),[roundB.body.round.id]);
+    const finalStatsA=await api(env,memberA,'/api/koin/account');
+    const finalStatsB=await api(env,memberB,'/api/koin/account');
+    assert.equal(finalStatsA.body.rounds.wins,1);
+    assert.equal(finalStatsA.body.rounds.losses,0);
+    assert.equal(finalStatsB.body.rounds.wins,0);
+    assert.equal(finalStatsB.body.rounds.losses,1);
+    const finalLedgerA=await api(env,memberA,'/api/koin/ledger?limit=100');
+    const finalLedgerB=await api(env,memberB,'/api/koin/ledger?limit=100');
+    assert.equal(finalLedgerA.body.ledger.length,3);
+    assert.equal(finalLedgerB.body.ledger.length,3);
+    const refsA=finalLedgerA.body.ledger.map(row=>row.reference_id);
+    const refsB=finalLedgerB.body.ledger.map(row=>row.reference_id);
+    assert.ok(refsA.includes(roundId));
+    assert.ok(!refsB.includes(roundId));
+    assert.ok(refsB.includes(roundB.body.round.id));
+    assert.ok(!refsA.includes(roundB.body.round.id));
+
 
     // Exercise account, aggregate statistics, round-list and ledger reads for both Members.
     // A foreign user_id query parameter must never override the authenticated user supplied by the session layer.

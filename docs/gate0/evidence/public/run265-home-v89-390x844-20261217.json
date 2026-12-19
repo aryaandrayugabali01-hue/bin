@@ -1,0 +1,30 @@
+{
+  "run": 265,
+  "taskId": "G0-RUN265-PUBLIC-BASELINE-AND-WORKER-SOURCE-PROVENANCE-CLOSEOUT",
+  "url": "https://biner.my.id/",
+  "title": "Biner | BINER",
+  "httpStatus": 200,
+  "capturedAtUtc": "2026-12-17T01:36:57.223Z",
+  "capturedAtJakarta": "2026-12-17T08:36:57.223+07:00",
+  "worker": {
+    "name": "biner",
+    "version": 89,
+    "versionId": "dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b",
+    "deploymentId": "f5623454-2c7c-451e-a0c2-fb59e28edff1",
+    "trafficPercent": 100
+  },
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "dpr": 1
+  },
+  "screenshot": {
+    "format": "jpeg",
+    "quality": 60,
+    "byteLength": 42304,
+    "sha256Raw": "dd630d8a9399f4cd00af3c679586e8e41f54674dc6b470d049297ce13aecc2cc",
+    "base64File": "docs/gate0/evidence/public/run265-home-v89-390x844-20261217.jpeg.base64",
+    "base64Length": 56408
+  }
+}

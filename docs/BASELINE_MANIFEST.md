@@ -8,7 +8,9 @@
 
 | Field | Recorded value |
 |---|---|
-| Uploaded filename | BINER_Member_v1.1_ACUAN_FINAL_Gate0(1).zip |
+| Current Library filename | BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip |
+| Original source filename | BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip |
+| Earlier Library alias | BINER_Member_v1.1_ACUAN_FINAL_Gate0(1).zip (same SHA-256) |
 | Package name | BINER_Member_v1.1_ACUAN_FINAL_Gate0 |
 | Package revision | 7 |
 | Package date | 2026-12-11 |
@@ -44,15 +46,22 @@ A later explicit BOS decision supersedes an earlier package rule only within the
 
 ## Revalidation policy
 
-Do not re-extract, re-list, or re-hash this archive at every session start.
+At every execution, reopen the exact current Library file and recompute its SHA-256 before relying on it.
 
-Revalidation is required only when:
+Full 64-file manifest verification and extraction are required when:
+- the per-execution SHA-256 differs from the pinned value;
+- a required document or manifest entry cannot be read;
+- a concrete integrity discrepancy is found.
+
+If the per-execution SHA-256 matches, the prior 64/64 manifest verification may be reused; still read the active authority documents needed for the current task.
+
+Additional revalidation triggers:
 - a newly supplied archive has a different SHA-256;
 - BOS explicitly provides a new package revision;
 - a required package file is unavailable or inconsistent;
 - a concrete integrity concern is identified.
 
-For a matching hash, this file and the package manifest are sufficient proof of the original baseline integrity. At a later session, start from BINER_EXECUTION_STATE.md and inspect only the source files relevant to the active task.
+For a matching hash, the original manifest verification remains valid, but the ZIP itself must still be reopened and its SHA-256 checked at every execution. Start from BINER_EXECUTION_STATE.md and inspect the source files relevant to the active task.
 
 ## Repository implementation snapshot
 
@@ -63,3 +72,4 @@ The GitHub repository snapshot used to initialize the execution workflow was:
 - Base commit tree: 28da23633f02dfec85e13280da9b3ef1253d1c1c
 
 The source snapshot and live Cloudflare/D1 state are separate from the ZIP baseline. See BINER_EXECUTION_STATE.md for what was and was not verified.
+\n\n## Run 290 archive alias and authority reaffirmation — 2026-12-18\n\nThe exact current Library input is `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`, SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`. CRC and all 64 manifest entries passed. The earlier `(1).zip` filename recorded above is a same-content alias with the same pinned SHA. The latest user instruction explicitly reaffirms the 11 December package as the sole active authority; the 15 December repository amendment is superseded for this execution.\n
