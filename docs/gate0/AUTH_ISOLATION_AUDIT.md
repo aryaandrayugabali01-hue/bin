@@ -3544,3 +3544,13 @@ Evidence: `evidence/run322-owner-custody-source-parity-20261219.md`.
 - PR #133 carries role-bound session cookies, same-origin CSRF checks, Admin Member query isolation, Owner Admin freeze/reactivate and atomic permanent-disable guards. It preserves the current main Top Up disabled/detail-route removal.
 - New local regression asserts rejected last-Admin freeze preserves sessions and audit state; concurrent permanent disable allows exactly one close and retains one active Admin session. These new assertions remain unverified until exact-head CI completes.
 - Independent security review pending. Production Owner/owner_guard remain 0; no Owner provisioning or production auth change.
+
+
+## Run 333 PR #133 and production Owner readiness — 2026-12-19T14:31:57+07:00
+
+- PR #133 exact head after test-only fixes: `50b76fce38fc671536626c97af86f3f7caae3da6`; base main `0585fea76ab3b957595946a0a293020cf2a555dc`; 13 commits ahead, 0 behind.
+- Previous exact-head run #2124 failed two test cases. The test-only correction now checks the batched `auditStatement` path and seeds fresh sessions for both Admin accounts in the concurrent-disable integration case. Latest run #2125 / `50460443687` is IN_PROGRESS; no merge approval is inferred.
+- Independent security review remains pending. Production still has 0 Owner rows and `owner_guard=0`.
+- Cloudflare secret-name inventory contains only `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`; no Owner credential secret is bound. Values were not read.
+- Production Member/Admin A/B resource-tampering acceptance and Owner bootstrap/custody remain unverified.
+- Evidence: [Run 333](`docs/gate0/evidence/run333-pr133-test-repair-live-d1-market-20261219.md`).
