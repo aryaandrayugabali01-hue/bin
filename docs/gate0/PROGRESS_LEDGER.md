@@ -6785,3 +6785,13 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - PR #132 corrects unsupported uniform-sampling product wording; run 50455200588 pending at checkpoint. Current source randomWinProfitPercent/secureRandomInt is implementation fact only; sampling distribution remains BELUM DIKETAHUI as product authority.
 - Gate 0 remains NO-GO: production migration parity, 50k cap, Global seed, batch write guards, Owner, market license/mapping, Worker rollback and live acceptance remain open.
 - Production changes: none. Next task: close PR #132 CI; sync PR #128 with current main without reintroducing Top Up route, then exact-head CI + independent review.
+
+
+## Run 332 addendum — payout authority correction merged (2026-12-19T13:39:18+07:00)
+
+- Task: G0-RUN332-PAYOUT-SAMPLING-AUTHORITY-CORRECTION.
+- Found an unsupported statement in the merged PR #127 addendum claiming uniform payout sampling. The immutable ZIP explicitly leaves sampling distribution, seed/generator and factor-lock timing unknown; the 19 Dec BOS correction changes only the allowed r range.
+- Opened PR #132 to separate current main source behavior from product authority. PR #132 merged as 0585fea76ab3b957595946a0a293020cf2a555dc after exact-head CI 50455200588 passed 422/422, 0 failed, 0 skipped; deploy SKIPPED.
+- Current main addendum now records sampling distribution/seed/generator/factor-lock timing as BELUM DIKETAHUI and describes secureRandomInt only as source-level behavior. No production change.
+- Main push CI after merge was queued at checkpoint. PR #128 remains stale/draft/mergeable=false and requires UI sync with main plus fresh exact-head CI and independent review.
+- Worker deployment ID corrected to f5623454-2c7c-451e-a0c2-fb59e28edff1; Worker v89 100%; D1 migration 0028.
