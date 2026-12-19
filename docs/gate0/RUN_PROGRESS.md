@@ -2873,3 +2873,15 @@ PR #105 (`fix: remove retired batch quota schema from BINER v1.1`) was confirmed
 - PR #133 head `6eb291df2c67f8d79d59b7b5d2059bd1f7144a85` Actions run `50500180376` SUCCESS: `npm run check` + `npm test` PASS 429/429. PR remains open and awaits independent security review.
 - Worker rollback, public baseline, market rights/feed and production parity remain open. No production writes/migrations/deployment or account/ledger/round changes occurred.
 - Next exact task: obtain independent security review for PR #133; establish Worker rollback rehearsal evidence; complete public route/screenshot baseline and market provider/rights proof; continue production parity audit.
+
+
+
+## Run 343 — 19 December 2026
+
+- Reopened and verified the exact authority ZIP: SHA-256 matched; archive test passed; manifest 64/64.
+- Re-read remote main and audit branch; confirmed Worker v89 at 100% and fetched its deployed source map. Verified four module blob hashes against the deployed Git commit.
+- Rechecked production D1 with SELECT/catalog reads only: 28 migrations, latest 0028; no Owner/guard/auth_epoch; no Koin accounts, ledger, rounds or policy versions; live stake cap remains 100,000.
+- Refreshed public root status (200); privacy/terms Browser Rendering calls were rate-limited (429), not origin failures.
+- Revalidated main CI 422/422, local restore workflow PASS, and PR #133 CI 429/429 with no independent approved security review.
+- No production/public/user/ledger/round/settlement/secret changes. Gate 0 remains NO-GO.
+- Next exact task: complete the remaining public-route HTTP and same-viewport screenshot sweep after Browser Rendering rate limit clears; then hash and attach the captures to `PUBLIC_BASELINE.md`. In parallel, retain the Owner security review and Worker rollback evidence as explicit blockers.
