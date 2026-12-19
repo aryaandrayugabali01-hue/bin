@@ -340,6 +340,101 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
       'DROP TRIGGER qa_fail_owner_bootstrap_audit;'
     );
 
+    // Seed separate synthetic Koin balances/ledger entries and exercise Member A/B
+    // through a real Wrangler Worker backed by isolated local D1.
+    const koinNow = new Date().toISOString();
+    const koinFixtureSql = [
+      'INSERT INTO koin_accounts (user_id,available_cents,reserved_cents,created_at,updated_at) VALUES (' +
+        [memberA,100000,0,koinNow,koinNow].map(sqlLiteral).join(',') + ');',
+      'INSERT INTO koin_accounts (user_id,available_cents,reserved_cents,created_at,updated_at) VALUES (' +
+        [memberB,200000,0,koinNow,koinNow].map(sqlLiteral).join(',') + ');',
+      'INSERT INTO koin_ledger (id,user_id,event_type,delta_available_cents,delta_reserved_cents,balance_available_after_cents,balance_reserved_after_cents,reference_type,reference_id,actor_user_id,idempotency_key,note,created_at) VALUES (' +
+        [ 'qa-koin-ledger-a',memberA,'PROVISION',100000,0,100000,0,'QA_FIXTURE','qa-koin-provision-a',adminId,'qa-koin-provision-a','Synthetic Member A isolation fixture',koinNow ].map(sqlLiteral).join(',') + ');',
+      'INSERT INTO koin_ledger (id,user_id,event_type,delta_available_cents,delta_reserved_cents,balance_available_after_cents,balance_reserved_after_cents,reference_type,reference_id,actor_user_id,idempotency_key,note,created_at) VALUES (' +
+        [ 'qa-koin-ledger-b',memberB,'PROVISION',200000,0,200000,0,'QA_FIXTURE','qa-koin-provision-b',adminId,'qa-koin-provision-b','Synthetic Member B isolation fixture',koinNow ].map(sqlLiteral).join(',') + ');',
+      'INSERT INTO koin_policy_versions (id,scope,target_user_id,version,target_winrate_bp,distribution_mode,batch_size,is_enabled,effective_at,expires_at,reason,actor_user_id,actor_role,request_id,created_at) VALUES (' +
+        [ 'qa-global-policy','GLOBAL' ].map(sqlLiteral).join(',') + ',NULL,1,5000,' +
+        sqlLiteral('PROBABILITY') + ',NULL,1,' + sqlLiteral(koinNow) + ',NULL,' +
+        sqlLiteral('QA fixture global policy') + ',' + sqlLiteral(adminId) + ',' +
+        sqlLiteral('admin') + ',' + sqlLiteral('qa-global-policy-request') + ',' +
+        sqlLiteral(koinNow) + ');'
+    ].join('\n');
+    await executeSqlFile(workspace, persistDir, 'seed-koin-member-ab.sql', koinFixtureSql);
+
+    const startMemberRound = async (token, idempotencyKey) => fetch(base + '/api/koin/rounds', {
+      method:'POST',
+      headers:{
+        Cookie:cookieHeader('biner_session', token),
+        Origin:base,
+        'Sec-Fetch-Site':'same-origin',
+        'CF-Connecting-IP':'203.0.113.10',
+        'Content-Type':'application/json',
+        'Idempotency-Key':idempotencyKey
+      },
+      body:JSON.stringify({ symbol:'XAUUSD.vxc', direction:'NAIK', duration:300, stake:100 }),
+      signal:AbortSignal.timeout(10000)
+    });
+    const memberARoundResponse = await startMemberRound(memberTokenA, 'qa-koin-member-a-round-0001');
+    assert.equal(memberARoundResponse.status, 201, 'Member A must create a round against only Member A balance');
+    const memberARound = (await memberARoundResponse.json()).round;
+    const memberBRoundResponse = await startMemberRound(memberTokenB, 'qa-koin-member-b-round-0001');
+    assert.equal(memberBRoundResponse.status, 201, 'Member B must create a round against only Member B balance');
+    const memberBRound = (await memberBRoundResponse.json()).round;
+
+    const memberAKoinAccount = await api(
+      base, '/api/koin/account?user_id=' + encodeURIComponent(memberB), memberAAuth
+    );
+    const memberBKoinAccount = await api(
+      base, '/api/koin/account?user_id=' + encodeURIComponent(memberA), memberBIsolationAuth
+    );
+    const memberAKoinAccountBody = await memberAKoinAccount.json();
+    const memberBKoinAccountBody = await memberBKoinAccount.json();
+    assert.equal(memberAKoinAccount.status, 200);
+    assert.equal(memberBKoinAccount.status, 200);
+    assert.equal(memberAKoinAccountBody.account.availableCents, 90000);
+    assert.equal(memberAKoinAccountBody.account.reservedCents, 10000);
+    assert.equal(memberBKoinAccountBody.account.availableCents, 190000);
+    assert.equal(memberBKoinAccountBody.account.reservedCents, 10000);
+
+    const memberARounds = await api(
+      base, '/api/koin/rounds?user_id=' + encodeURIComponent(memberB), memberAAuth
+    );
+    const memberBRounds = await api(
+      base, '/api/koin/rounds?user_id=' + encodeURIComponent(memberA), memberBIsolationAuth
+    );
+    assert.deepEqual((await memberARounds.json()).rounds.map(round => round.id), [memberARound.id]);
+    assert.deepEqual((await memberBRounds.json()).rounds.map(round => round.id), [memberBRound.id]);
+
+    const memberAReadsForeignRound = await api(
+      base, '/api/koin/rounds/' + memberBRound.id, memberAAuth
+    );
+    const memberBReadsForeignRound = await api(
+      base, '/api/koin/rounds/' + memberARound.id, memberBIsolationAuth
+    );
+    const memberAReadsOwnRound = await api(
+      base, '/api/koin/rounds/' + memberARound.id, memberAAuth
+    );
+    const memberBReadsOwnRound = await api(
+      base, '/api/koin/rounds/' + memberBRound.id, memberBIsolationAuth
+    );
+    assert.equal(memberAReadsForeignRound.status, 404);
+    assert.equal(memberBReadsForeignRound.status, 404);
+    assert.equal(memberAReadsOwnRound.status, 200);
+    assert.equal(memberBReadsOwnRound.status, 200);
+
+    const memberALedger = await api(
+      base, '/api/koin/ledger?user_id=' + encodeURIComponent(memberB), memberAAuth
+    );
+    const memberBLedger = await api(
+      base, '/api/koin/ledger?user_id=' + encodeURIComponent(memberA), memberBIsolationAuth
+    );
+    const memberALedgerIds = (await memberALedger.json()).ledger.map(row => row.id);
+    const memberBLedgerIds = (await memberBLedger.json()).ledger.map(row => row.id);
+    assert.ok(memberALedgerIds.includes('qa-koin-ledger-a'));
+    assert.ok(!memberALedgerIds.includes('qa-koin-ledger-b'));
+    assert.ok(memberBLedgerIds.includes('qa-koin-ledger-b'));
+    assert.ok(!memberBLedgerIds.includes('qa-koin-ledger-a'));
+
     const bootstrapped = await api(base, '/api/owner/bootstrap', {
       ...memberAAuth, method:'POST', body:{ bootstrapKey }
     });
