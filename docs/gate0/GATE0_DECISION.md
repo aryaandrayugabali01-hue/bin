@@ -8841,7 +8841,7 @@ This closes the exact deployed-source identity question only. It does not close 
 - Restore/rollback area is PARTIAL, not GO. Overall Gate 0 remains NO-GO.
 
 
-## Run 341 — current-source parity and auth candidate update — 2026-12-19T20:54:13+07:00
+## Run 341 — current-source parity and auth candidate update — 2026-12-19T21:01:01+07:00
 
 **GATE0_DECISION: NO-GO**
 
