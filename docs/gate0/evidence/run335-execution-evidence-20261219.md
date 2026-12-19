@@ -100,3 +100,9 @@ Close exact-head CI/review findings, complete the Owner bootstrap rehearsal on i
 - PR #134 merged into main as 52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5 after exact-head CI #2145 passed 422/422; npm run check, isolated D1 migrations and source pack passed; production deploy SKIPPED.
 - Main now contains explicit supersession of the 15 December equal-likelihood and winning-settlement-only timing claims. Sampling distribution and factor-lock timing remain BELUM DIKETAHUI at product level.
 - PR #133 remains open/unmerged; exact-head CI 424/424 PASS, security re-review pending. No production Worker/D1 change.
+
+
+## Run 335 continuation — Owner bootstrap local acceptance
+
+- PR #133 exact-head CI #2144 passed the isolated Wrangler/D1 Owner bootstrap integration suite as part of 424/424 tests after applying the full candidate migration chain.
+- This is synthetic QA acceptance only. Production Owner identity/custody, Owner secrets and migration 0034 remain absent; no production provisioning or secret change occurred.
