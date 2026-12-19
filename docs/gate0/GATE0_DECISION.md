@@ -8989,3 +8989,19 @@ No production resource or public/auth page changed in Run 344.
 - PR #133 current head `c223ab0a033a82e5589ff2103ddaaa64d251c629` passed `npm run check` and `npm test` 433/433, including the three stale-session race regressions. Local migration 0034 passed; deployment was skipped.
 - Exact-head independent Codex review is blocked by usage limit. Production D1 still lacks `auth_epoch`, Owner and `owner_guard` rows remain zero; public/market/restore/rollback/live acceptance are incomplete.
 - Auth candidate is improved but not released; overall Gate 0 remains **NO-GO**.
+
+
+## Run 345 — current authority, Worker and production D1 refresh (2026-12-19T23:54:19+07:00; Asia/Jakarta)
+
+- Exact authoritative ZIP hash reverified: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP integrity PASS; manifest 64/64 PASS.
+- Current main HEAD: `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5`; PR #127 is merged. Existing audit branch `audit/gate0-v11`.
+- Cloudflare confirms Worker `biner` v89 / `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` at 100%, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; domain `biner.my.id`; D1 binding `DB` to `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Live D1 remains at migration 0028. Counts: users 5 (1 active Admin, 4 active Members, 0 active Owner), owner_guard 0; Koin accounts/Admin operations/ledger/rounds/policy versions/policy audit/batches all 0; legacy wallets 18.
+- Live auth schema lacks `auth_epoch` in users/sessions. PR #133 head `c223ab0a033a82e5589ff2103ddaaa64d251c629` CI #50513163390 PASS, but PR remains open/unmerged, based on older main `0585fea76ab3b957595946a0a293020cf2a555dc`, with 9 unresolved review threads and no independent APPROVED security review. Migration 0034 is not live.
+- Live settlement trigger is aligned with profit 85–95 / total 18,500–19,500 bp. Live stake trigger still allows 100,000 Koin; migration 0032 is not live. BATCH_QUOTA insert guards reject new policy/round use, but migration 0033 batch-table INSERT/UPDATE retirement guards are absent.
+- PR #135 is test-only and CI #50494918347 PASS; no production deployment.
+- D1 reads were SELECT/catalog only; `rows_written=0`; `changed_db=false`. No production resource, public/auth page, balance, ledger, round, settlement, user or session changed.
+
+**GATE0_DECISION: NO-GO.** Production parity, Owner/auth, approved stake cap, batch-table retirement, public/market acceptance, Worker rollback and live Koin acceptance remain critical blockers. Full evidence: `evidence/run345-live-authority-worker-d1-20261219-2354wib.md`.
+
+**Next exact task:** synchronize PR #133 to current main, resolve the 9 open review threads, obtain independent APPROVED security review, and rerun exact-head CI; keep migration 0034 off production.
