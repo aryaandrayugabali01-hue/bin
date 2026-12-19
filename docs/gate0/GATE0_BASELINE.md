@@ -2549,3 +2549,11 @@ D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`: 24 tables, 28 migrati
 - Domain `biner.my.id`; D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`, 24 tables, latest applied migration 0028.
 - Current deployed Worker source commit mapping: BELUM DIKETAHUI (version metadata has no commit SHA annotation).
 - Evidence: [Run 333](`docs/gate0/evidence/run333-pr133-test-repair-live-d1-market-20261219.md`).
+
+
+## D1 Time Travel capability refresh — Run 333
+
+- Cloudflare D1 metadata confirms `biner-db` version `production`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, 24 tables, file size 438272 bytes.
+- Current Time Travel bookmark: `00000390-00000000-00005146-9655c01aef0ec9dd85bddd93bfb3c784`.
+- Cloudflare documentation (updated 2026-12-08) says Time Travel is always on and supports point-in-time restore within 7 days on Workers Free or 30 days on Workers Paid. Actual account plan/retention entitlement remains BELUM DIKETAHUI. Bookmark existence does not prove a restore was performed.
+- Run 332 local restore rehearsal remains the latest local restore evidence; no production restore was executed.
