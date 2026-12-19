@@ -822,12 +822,12 @@ if (path === '/api/auth/logout' && method === 'POST') {
     const row = await env.DB.prepare('SELECT password_hash FROM users WHERE id=?').bind(user.id).first();
     if (!await verifyPassword(oldPassword, row?.password_hash)) return fail('Password saat ini tidak sesuai.', 401);
     if (newPassword.length < 10 || newPassword.length > 128) return fail('Password baru harus 10 sampai 128 karakter.');
-    const passwordUpdate = await env.DB.prepare("UPDATE users SET password_hash=?,auth_epoch=auth_epoch+1,updated_at=? WHERE id=? AND status='ACTIVE'").bind(await hashPassword(newPassword), new Date().toISOString(), user.id).run();
-    if (Number(passwordUpdate?.meta?.changes || 0) !== 1) return fail('Status akun berubah. Silakan login kembali.', 409, 'SESSION_GENERATION_CHANGED');
+    // Bind the new session to the generation produced by this exact password update.
+    // Re-reading auth_epoch afterwards could accidentally adopt a later concurrent generation.
+    const passwordUpdate = await env.DB.prepare("UPDATE users SET password_hash=?,auth_epoch=auth_epoch+1,updated_at=? WHERE id=? AND status='ACTIVE' RETURNING auth_epoch").bind(await hashPassword(newPassword), new Date().toISOString(), user.id).first();
+    if (!passwordUpdate) return fail('Status akun berubah. Silakan login kembali.', 409, 'SESSION_GENERATION_CHANGED');
     await env.DB.prepare('DELETE FROM sessions WHERE user_id=?').bind(user.id).run();
-    const newPasswordSessionState = await env.DB.prepare("SELECT auth_epoch FROM users WHERE id=? AND status='ACTIVE'").bind(user.id).first();
-    if (!newPasswordSessionState) return fail('Status akun berubah. Silakan login kembali.', 409, 'SESSION_GENERATION_CHANGED');
-    const token = await sessionForUser(env, user.id, SESSION_SECONDS, newPasswordSessionState.auth_epoch);
+    const token = await sessionForUser(env, user.id, SESSION_SECONDS, Number(passwordUpdate.auth_epoch));
     await audit(env, user, 'PASSWORD_CHANGED', 'USER', user.id, {}, request);
     return json({ ok: true }, 200, { 'Set-Cookie': sessionCookie(token) });
   }
