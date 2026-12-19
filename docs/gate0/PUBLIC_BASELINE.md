@@ -2610,3 +2610,10 @@ Deployed v89 still exposes a selectable Top Up tab and a `Pratinjau Detail Top U
 - Response headers include restrictive CSP (script-src 'none', frame-ancestors 'none'), X-Frame-Options DENY, X-Content-Type-Options nosniff, Referrer-Policy strict-origin-when-cross-origin and Permissions-Policy.
 - Canonical public routes now verified: /, /privacy and /terms all returned HTTP 200. Their existing Run 334 screenshots remain at the same 390×844 viewport; this run did not create new raster captures.
 - Remaining public route/asset sweep, redirects/header matrix, 360/430/desktop captures, approved same-version historical comparison and quantitative pixel/SSIM remain incomplete. Public baseline remains PARTIAL / NO-GO.
+
+
+## Run 337 — Browser Rendering route sweep attempt — 2026-12-19T17:30+07:00
+
+- Cloudflare Browser Rendering content request for https://biner.my.id/ returned HTTP 200, final URL unchanged, title “Biner | BINER”, Content-Type text/html, Cache-Control no-store, and CSP with frame-ancestors 'none'.
+- Parallel requests for /index.html, /privacy, /privacy-policy, /terms, /terms-of-service, /manifest.webmanifest, /favicon.svg, /admin, /admin/login, /owner, /owner/login, a synthetic /mou/{uuid}, and an unknown route were rate-limited by Browser Rendering API with HTTP 429. These are API rate-limit responses, not origin route status; no status is inferred for those routes.
+- Retry the remaining routes sequentially when the Browser Rendering rate limit clears. Existing 390×844 screenshot baseline and prior HTTP 200 evidence for /, /privacy and /terms remain the current baseline; full viewport comparison is still incomplete.
