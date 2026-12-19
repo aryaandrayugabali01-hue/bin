@@ -84,7 +84,7 @@ async function buildRollbackFixture() {
     payout_rule: {
       mode: 'RANDOM_PER_WIN',
       includes_stake: true,
-      min_total_multiplier_bp: 18500,
+      min_total_multiplier_bp: 18900,
       max_total_multiplier_bp: 19500
     },
     effective_at: globalPolicy.effective_at,
