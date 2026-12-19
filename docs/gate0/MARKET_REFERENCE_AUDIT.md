@@ -1148,7 +1148,7 @@ Sources:
 **Result:** Market Reference remains NO-GO. Exact XAU/USD, EUR/USD and 30m implementation, provider freshness/error-state acceptance, provider account/plan evidence and external-display permission remain open. No market provider or production configuration was changed.
 
 
-## Run 341 — CoinGecko contractual restriction and current deployed-source parity — 2026-12-19T20:54:13+07:00
+## Run 341 — CoinGecko contractual restriction and current deployed-source parity — 2026-12-19T21:01:01+07:00
 
 The official CoinGecko API Terms page currently identifies its latest version as 5 September 2025. Section 4.1.7.2 prohibits use of the API “for or to promote gambling”; section 4.3 requires prominent “Powered by Coingecko” attribution. BINER's product is a closed-loop non-cash Koin game. This audit does not make a legal classification of that game against the provider clause; written provider clarification is required before CoinGecko may be relied upon for the Koin product. The existing source fallback must not be treated as proof of permission.
 
