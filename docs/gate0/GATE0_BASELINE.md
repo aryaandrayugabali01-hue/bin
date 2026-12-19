@@ -2570,3 +2570,10 @@ D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`: 24 tables, 28 migrati
 - Secret inventory names only: Admin and Google secrets present; Owner credentials and bootstrap key absent. No secret values were read.
 - Read-only SQL: `rows_written=0`; `changed_db=false`.
 - Full evidence: [Run 334](evidence/run334-execution-evidence-20261219.md).
+
+ 
+## Run 334 continuation — active Worker source-map verification — 2026-12-19T15:42:30+07:00
+
+The active Worker v89 bundle was read from Cloudflare and its source map inspected. Bundle size 2,571,433 bytes; SHA-256 `2f9151444cca7e70033a2a1956697a503a8985c7e4593256856d5cb6e0065d12`. Deployed source matches current main only for `src/market-data.js`; `src/index.js`, `src/koin-engine.js`, and `src/ui.js` differ. Production parity is therefore not established.
+
+The deployed Koin engine still allows 100,000.00 Koin per round, while current main and the BOS amendment require 50,000.00. The deployed payout component is already 85–95. Full evidence: [Worker v89 source parity](evidence/run334-worker-v89-source-parity.md).
