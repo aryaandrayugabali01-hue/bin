@@ -129,3 +129,10 @@ After exact-head CI and review, continue Owner credential custody/bootstrap QA, 
 - Current Time Travel bookmark: `00000390-00000000-00005146-9655c01aef0ec9dd85bddd93bfb3c784`.
 - Cloudflare documentation (updated 2026-12-08) says Time Travel is always on and supports point-in-time restore within 7 days on Workers Free or 30 days on Workers Paid. Actual account plan/retention entitlement remains BELUM DIKETAHUI. Bookmark existence does not prove a restore was performed.
 - Run 332 local restore rehearsal remains the latest local restore evidence; no production restore was executed.
+
+
+## Owner bootstrap secret contract — source verification
+
+- PR #133 source and `scripts/check-owner-secrets.mjs` require the exact Owner secret names: `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY`.
+- When no Owner exists, the preflight accepts either the direct credential pair or a bootstrap key. Once an Owner exists, direct `OWNER_USERNAME` + `OWNER_PASSWORD` are required for subsequent login/recovery; the bootstrap key alone is not a recovery credential.
+- Current deployed Worker secret inventory contains none of those three names. Production Owner count and owner_guard remain zero. The preflight script reads secret names/types only and runs a fixed SELECT for singleton counts; secret values are never accessed.
