@@ -20,3 +20,8 @@
 - PR #133 inline review threads: 9/9 report `is_resolved=true`; the candidate remains open/unmerged and has no independent human APPROVED review.
 - Safe restore workflow #14 / run `50524594749`: production export, local restore, current-main migration application and restored-clone verifier have completed successfully; current-main source/check/test step is still running at this verification point. Production Worker rollback remains untested.
 - Gate 0 remains NO-GO.
+
+### Run 347 restore workflow final result
+
+- Existing restore workflow #14 / run `50524594749`: **SUCCESS**. Production snapshot export read-only, isolated local restore, current-main migrations, restored-clone integrity/migration/Global-policy verifier and current-main check/tests all passed; 422/422 tests; ephemeral SQL removed.
+- This closes the D1 snapshot-export/local-restore rehearsal only. Remote D1 replacement restore and Worker rollback remain unverified; overall Gate 0 remains NO-GO.

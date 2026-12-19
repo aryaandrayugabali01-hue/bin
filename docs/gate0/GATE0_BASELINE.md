@@ -2690,3 +2690,8 @@ The earlier BELUM DIKETAHUI source-to-deployment note is superseded by direct Gi
 - Worker binding names: `DB`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; Owner bootstrap binding names are absent. Secret values not read.
 - SELECT/catalog-only D1 evidence: rows_written=0; changed_db=false. Full Run 347 evidence is in `evidence/run347-live-authority-d1-worker-owner-market-20261220-0123wib.md`.
 - Identity PASS; production parity and release remain NO-GO.
+
+### Run 347 restore acceptance update
+
+- Workflow #14 / run `50524594749` completed SUCCESS. Production D1 snapshot export was read-only; snapshot restore and current-main migration application succeeded on isolated local D1; restored-clone integrity/migration/Global-policy verification passed; temporary SQL files were deleted.
+- Current-main source/check/test step passed; test summary: 422/422, 0 failed. This proves export + isolated local restore, not a remote restore into a replacement production D1 and not Worker rollback.

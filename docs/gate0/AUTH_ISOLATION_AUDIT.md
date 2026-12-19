@@ -10,3 +10,8 @@
 
 - PR #133 inline review threads are 9/9 resolved. Exact-head CI #2169 passed 433/433. The PR remains open/unmerged because the review submissions are COMMENTED only; no independent human APPROVED security review is present.
 - This review-thread state does not change production facts: v89 still lacks auth_epoch/Owner guard enforcement; Owner=0, owner_guard=0, Owner bootstrap bindings absent; migration 0034 remains candidate-only.
+
+### Run 347 final PR review state
+
+- PR #133 has 9/9 inline review threads resolved. Exact-head CI #2169 passed 433/433; no independent human APPROVED security review is present. PR remains open/unmerged; candidate migration 0034 is not live.
+- Production Owner/session gaps remain unchanged: Owner=0, owner_guard=0, no auth_epoch in users/sessions, and Owner bootstrap binding names absent.

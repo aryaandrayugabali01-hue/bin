@@ -19,3 +19,9 @@
 - PR #133 review threads: 9/9 resolved. No review submission is APPROVED by an independent human reviewer; PR remains open/unmerged.
 - Restore workflow #14 / run `50524594749`: production D1 export SUCCESS (read-only); isolated local restore SUCCESS; current-main migrations SUCCESS; restored clone integrity/migration/Global-policy verifier SUCCESS; source/check/test step IN_PROGRESS. No production D1 writes or Worker deploy.
 - Next exact task: collect final restore workflow conclusion and record its test counts; then complete current public route/asset HTTP inventory and paired same-browser screenshot/pixel comparison.
+
+### Run 347 restore workflow final result
+
+- Workflow #14 / run `50524594749` completed SUCCESS. Steps passed: production D1 read-only export; isolated local restore; current-main migrations; restored clone integrity/migration/Global-policy verifier; source/check/test; temporary SQL cleanup.
+- Test summary from job log: 422 passed, 0 failed, 0 skipped. This verifies export and local restore, not remote replacement-D1 restore or Worker rollback.
+- Public baseline is still the next checklist item: full current route/asset HTTP inventory and paired same-browser screenshot/pixel comparison.

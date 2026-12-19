@@ -4878,3 +4878,8 @@ No production D1 writes, migrations, user/account/ledger/round mutations, Worker
 - Audit-branch restore workflow #14 / run `50524594749` is running. Completed successfully: production D1 read-only export, isolated local restore, current-main migration application, and restored-clone integrity/migration/Global-policy verifier. The final source/check/test step is still IN_PROGRESS; no conclusion is claimed yet.
 - The workflow checks out current main and therefore validates the current-main migration set (through 0033), not candidate-only migration 0034. PR #133 exact-head CI separately validates migration 0034 and 433/433 tests.
 - Worker rollback rehearsal remains unverified.
+
+### Run 347 restore workflow final result
+
+- Workflow #14 / run `50524594749` **SUCCESS**. Read-only production D1 export succeeded; isolated local restore and current-main migration application succeeded; restored-clone integrity/migration/Global-policy verifier passed; `npm run check` passed; `npm test` passed 422/422; temporary SQL files were deleted.
+- No production D1 write, remote restore, Worker deployment or Worker rollback occurred. D1 snapshot-export/local-restore rehearsal is PASS; remote replacement restore and Worker rollback remain BELUM DIKETAHUI.
