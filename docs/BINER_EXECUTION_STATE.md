@@ -1,5 +1,38 @@
 # BINER Execution State
 
+## Current authoritative snapshot — 2026-12-19
+
+This section supersedes older operational summaries below where they conflict. Historical run entries remain for traceability, not as current product instructions.
+
+### Active product decisions
+
+- Winning profit component: **0.85–0.95 inclusive**, step 0.01; total winning return is **1.85x–1.95x including stake**. The ZIP's 0.89–0.95 value is obsolete. This range is not Winrate.
+- Admin Global/Per User Winrate is a separate 0.00%–100.00% outcome-distribution setting. Admin does not configure the multiplier.
+- Outcome distribution is **PROBABILITY only**; `BATCH_QUOTA` is retired. Retained batch tables/columns are historical compatibility only.
+- Current documented new-round cap is **100.00–50,000.00 Koin**; current main code and migration 0032 enforce 50,000.
+- Current 15 December amendment documents initial Global Winrate 50.00%; migration 0031 applies that seed only when no Global policy exists and an active Admin/Owner actor is available.
+- Initial Member Koin is 0; only manual Admin provisioning credits Koin. Top Up remains disabled “Segera Hadir”.
+- Koin is closed-loop, non-cash, non-transferable and has no IDR/Rupiah valuation or conversion. Market Reference is visual only and cannot determine outcomes or Koin value.
+- The 11 December ZIP remains immutable. Later dated BOS amendments are authoritative only for their stated scope.
+
+### Current source and production evidence
+
+- Current repository main HEAD at audit start: `a50563416a4ae7a969aeba8c26a7555a7058b4a5`; exact-head GitHub Actions run #1925 succeeded.
+- Audit branch: `fix/product-contract-reconciliation-20261219`, based on that main HEAD.
+- Production Worker: `biner`, version **89**, ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, **100% traffic**, created 2026-12-15T04:30:16Z.
+- Production D1: `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`. Read-only migration check shows the applied head is **0028**; migrations 0029–0033 in current main are not applied.
+- Read-only production counts: 5 users; 0 owner_guard rows; 0 Koin accounts, Admin Koin operations, Koin ledger rows, Koin rounds, policy versions, or policy audit rows.
+- D1 Studio SELECT metadata reported `rows_written=0`; `changed_db=false`. No production balances, ledger, rounds, policies, users, Worker or public pages were changed in this reconciliation.
+- Because production remains at migration 0028 and Worker version 89 predates the current main-head changes, production does not yet prove the 50,000 cap, 0031 Global seed, or 0033 batch-policy retirement. These remain release blockers, not reasons to mutate production during Gate 0.
+
+### Evidence for the payout correction
+
+- `src/koin-engine.js` defines profit bounds 85–95 and total multiplier bounds 18500–19500 basis points.
+- `tests/koin-engine.test.mjs` checks the 85–95 profit component and 1.85x–1.95x total return.
+- `tests/member-koin-ui.test.mjs` checks active Member Koin screens for absence of IDR, Rupiah and “DATA CONTOH” content; legacy simulator functions remain in source but the authenticated Member view map overrides those routes with the Koin screens.
+- Active Member UI displays the total 1.85x–1.95x multiplier. The profit component is not presented as Admin Winrate.
+
+
 **Checkpoint initialized:** 2026-12-11  
 **Repository:** aryaandrayugabali01-hue/bin  
 **Default branch:** main  
@@ -39,19 +72,15 @@ Repository configuration names:
 - Worker entry point: src/index.js
 - UI entry point: src/ui.js
 
-The repository README dated 2026-12-09 claims that migrations through 0022_dipay_qris_invoices.sql are recorded as applied and that Worker biner is deployed. Those are documentation claims, not a fresh live D1 or Cloudflare verification in this checkpoint. At the latest release check on 2026-12-13, Cloudflare confirms Worker `biner` deployment `57464696-7578-4857-aca3-ab457e859b19`, version `ab539ab7-505d-46ab-a8a4-1f7219e0daf6` (version number 68), at 100% traffic. GitHub Actions main push/deploy run #654 completed successfully. D1 migration history was previously read-only verified at 22 applied legacy migrations; this release made no remote D1 writes.
+The earlier 2026-12-09 migration/deployment statements are historical only. Use the 2026-12-19 Cloudflare and D1 read-only snapshot at the top of this checkpoint for current production state. At the latest release check on 2026-12-13, Cloudflare confirms Worker `biner` deployment `57464696-7578-4857-aca3-ab457e859b19`, version `ab539ab7-505d-46ab-a8a4-1f7219e0daf6` (version number 68), at 100% traffic. GitHub Actions main push/deploy run #654 completed successfully. D1 migration history was previously read-only verified at 22 applied legacy migrations; this release made no remote D1 writes.
 
 No remote D1 migration, production data mutation, authentication change, or payment operation was executed. Earlier docs-only main push run #432 deployed version `50c0d0f0-2d1e-4e5f-8802-cfa307043fd5`. The latest verified production release is recorded below under the 2026-12-13 legacy decommission work unit.
 
-## 4. Relevant product decisions carried forward
+## 4. Superseded and retained product decisions
 
-The following BOS decisions were made on 2026-12-11 and must be included in the active technical specification before implementation:
+The 11 December checkpoint originally carried a backend-only valuation of 1 Koin = Rp100 for converting Rupiah asset prices. That rule is **superseded** by the current closed-loop non-cash boundary: Koin has no IDR/Rupiah valuation or exchange rate, and Market Reference is visual only. No asset-price-to-Koin conversion is part of the active Member game.
 
-1. Fixed server-side valuation constant: 1 Koin = Rp100. Use it only in the backend to convert the Rupiah reference price of a tradable asset into an integer Koin price. Formula: ceil(asset_price_idr / 100). Example: XAU at Rp67,587,669 per troy ounce becomes 675,877 Koin per troy ounce. The constant and conversion calculation are not exposed as editable frontend settings.
-2. Temporary Koin credit: an Admin may manually enter and credit a Koin amount to a selected Member through the Admin panel. The operation must use the authoritative ledger, enforce Admin authorization, be atomic and idempotent, and write an immutable audit record with actor, target Member, amount, reason, timestamp, and resulting reference. Member self-service top-up/payment checkout remains disabled.
-3. Asset-price conversion to whole Koin is separate from the Member balance/game precision of 0.00 Koin defined in the v1.1 package.
-
-A companion specification was generated in the prior session as BINER_PELENGKAP_KONVERSI_KOIN_DAN_TOPUP_ADMIN_MANUAL.md. It is not yet recorded as a committed repository path in this checkpoint. Its content must be reviewed and placed in the repository as a dated addendum before implementing these features. Where it amends the original package, document the exact scope so unrelated closed-loop, wallet, and game rules remain intact.
+The following provisioning rule remains active: initial Member Koin is 0; manual Admin provisioning is the only Koin credit path. Member Top Up/payment checkout remains disabled. Provisioning must use the authoritative ledger, Admin authorization, atomic/idempotent operation and immutable audit record.
 
 ## 5. Current workstreams
 
