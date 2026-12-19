@@ -8693,3 +8693,6 @@ No production resource or data was changed. D1 read metadata: rows_written=0; ch
 Run 336 evidence: evidence/run336-owner-admin-atomic-audit-and-live-parity-20261219.md.
 
 Production D1 read-only metadata: rows_written=0; changed_db=false. No public/auth page, Worker, D1, balance, ledger, round, settlement, user, session, secret, domain or traffic was changed.
+
+
+Run 336 rollback note: Cloudflare retains Worker v88, but it predates D1 migration 0028. Its compatibility with the current production schema is BELUM DIKETAHUI; a Worker rollback rehearsal against the intended D1 schema remains required. Worker rollback does not restore D1.
