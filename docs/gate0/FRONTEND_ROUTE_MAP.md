@@ -1323,3 +1323,13 @@ The Member market feed and exact disclosure remain BELUM TERPENUHI. Evidence: `e
 - Deployed confirmation is not the exact required disclosure. Current main also lacks the exact full disclosure sentence; it shows a shorter paraphrase. The exact copy remains an acceptance gap.
 - Current main `memberNavTarget()` maps round detail to Log, notification detail to Messages, ledger detail to Tas Koin, and password/verification/settings to Profile. This violates the locked rule that secondary screens do not highlight any bottom tab.
 - Current main Koin Arena shows the four required symbols as unavailable placeholders and does not load market data in `loadMemberKoinData()`. No public/auth page changed.
+
+
+
+## Run 343 — deployed v89 vs current main UI parity (2026-12-19T22:33:35+07:00 (Asia/Jakarta))
+
+- Deployed v89 `src/ui.js` blob `851cf271f31aa8fbd5b17cbb80eb60ef197c5c65`; current main blob `bb73f7d4692acde9a56854ede8ba950310c8e3b9`. Active Worker source map matched the deployed-commit blob exactly.
+- Deployed UI still contains `koin-topup-detail` and the `Pratinjau Detail Top Up` control. Current main contains the disabled Top Up placeholder instead. The production Top Up boundary is therefore not compliant.
+- Deployed confirmation is not the exact required disclosure. Current main also lacks the exact full disclosure sentence; it shows a shorter paraphrase. The exact copy remains an acceptance gap.
+- Current main `memberNavTarget()` maps round detail to Log, notification detail to Messages, ledger detail to Tas Koin, and password/verification/settings to Profile. This violates the locked rule that secondary screens do not highlight any bottom tab.
+- Current main Koin Arena shows the four required symbols as unavailable placeholders and does not load market data in `loadMemberKoinData()`. No public/auth page changed.
