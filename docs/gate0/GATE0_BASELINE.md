@@ -2539,3 +2539,13 @@ D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`: 24 tables, 28 migrati
 - Main commit after payout-authority correction: 0585fea76ab3b957595946a0a293020cf2a555dc.
 - PR #132 merged after exact-head CI 50455200588 passed 422/422; deploy SKIPPED. Main push CI was queued at checkpoint.
 - Confirmed production deployment ID: f5623454-2c7c-451e-a0c2-fb59e28edff1; version v89 remains at 100% traffic. No deployment occurred.
+
+
+## Run 333 identity refresh — 2026-12-19T14:31:57+07:00
+
+- Authoritative ZIP `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`: SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; manifest 64/64 file byte/hash entries PASS.
+- Current main head: `0585fea76ab3b957595946a0a293020cf2a555dc`.
+- Worker `biner`: v89 / version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; active deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic.
+- Domain `biner.my.id`; D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`, 24 tables, latest applied migration 0028.
+- Current deployed Worker source commit mapping: BELUM DIKETAHUI (version metadata has no commit SHA annotation).
+- Evidence: [Run 333](`docs/gate0/evidence/run333-pr133-test-repair-live-d1-market-20261219.md`).
