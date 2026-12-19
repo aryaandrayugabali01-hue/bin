@@ -8,7 +8,9 @@
 
 | Field | Recorded value |
 |---|---|
-| Uploaded filename | BINER_Member_v1.1_ACUAN_FINAL_Gate0(1).zip |
+| Current Library filename | BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip |
+| Original source filename | BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip |
+| Earlier Library alias | BINER_Member_v1.1_ACUAN_FINAL_Gate0(1).zip (same SHA-256) |
 | Package name | BINER_Member_v1.1_ACUAN_FINAL_Gate0 |
 | Package revision | 7 |
 | Package date | 2026-12-11 |
@@ -44,15 +46,22 @@ A later explicit BOS decision supersedes an earlier package rule only within the
 
 ## Revalidation policy
 
-Do not re-extract, re-list, or re-hash this archive at every session start.
+At every execution, reopen the exact current Library file and recompute its SHA-256 before relying on it.
 
-Revalidation is required only when:
+Full 64-file manifest verification and extraction are required when:
+- the per-execution SHA-256 differs from the pinned value;
+- a required document or manifest entry cannot be read;
+- a concrete integrity discrepancy is found.
+
+If the per-execution SHA-256 matches, the prior 64/64 manifest verification may be reused; still read the active authority documents needed for the current task.
+
+Additional revalidation triggers:
 - a newly supplied archive has a different SHA-256;
 - BOS explicitly provides a new package revision;
 - a required package file is unavailable or inconsistent;
 - a concrete integrity concern is identified.
 
-For a matching hash, this file and the package manifest are sufficient proof of the original baseline integrity. At a later session, start from BINER_EXECUTION_STATE.md and inspect only the source files relevant to the active task.
+For a matching hash, the original manifest verification remains valid, but the ZIP itself must still be reopened and its SHA-256 checked at every execution. Start from BINER_EXECUTION_STATE.md and inspect the source files relevant to the active task.
 
 ## Repository implementation snapshot
 
