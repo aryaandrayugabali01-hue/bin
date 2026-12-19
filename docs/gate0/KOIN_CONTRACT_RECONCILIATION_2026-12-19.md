@@ -91,7 +91,7 @@ Per User policy row menyimpan override target user; mode dan batch size mewarisi
 
 Sebelum production:
 1. Perbaiki chain migration agar mode PROBABILITY dan BATCH_QUOTA sama-sama dapat disimpan serta dipakai ronde; hapus efek retirement batch dari 0033 atau supersede secara eksplisit dalam migration baru. Pertahankan batch history.
-2. Koreksi payout snapshot/settlement agar profit factor 89–95% dan total multiplier 18900–19500 basis points. Gunakan new migration karena migration 0028 sudah live; jangan menulis ulang history produksi.
+2. Apply and accept candidate migration 0034 only as part of a complete approved release. It implements payout profit factor 89–95% and total multiplier 18900–19500 basis points without rewriting migration 0028 or historical rounds. Production still has the old trigger until migration 0034 is applied.
 3. Tahan migration 0031 dan 0032 dari deployment sampai nilai awal Global dan stake min/max memiliki keputusan yang didukung sumber aktif. Existing production stake guard 100–100,000 adalah fakta baseline, bukan persetujuan perubahan.
 
 **Detail yang belum dinyatakan ZIP:** aturan pembulatan kuota integer saat target×batch_size menghasilkan pecahan, cara membawa sisa lintas batch, dan angka initial Global/stake bounds. Implementasi tidak boleh memilih angka atau aturan itu secara diam-diam. Remainder/rounding/partial/unfinished batches harus dapat diaudit berdasarkan keputusan eksplisit.
@@ -108,7 +108,7 @@ Sebelum production:
 
 Alasan utama:
 - BATCH_QUOTA belum tersedia di engine dan diblokir oleh trigger/migration 0028/0033.
-- Payout engine masih menggunakan minimum 85%, bukan ZIP minimum 89%.
+- Production payout trigger masih menerima 85–95%; candidate source and migration 0034 have been corrected to 89–95, but not yet deployed.
 - Migration 0031 menambahkan nilai awal 50% yang tidak ditentukan ZIP.
 - Migration 0032 menambah cap 50,000 yang tidak ditentukan ZIP dan lebih rendah dari existing live schema max100,000.
 - Owner produksi/guard belum tersedia; v89 deployment source parity dan custody belum lulus.
