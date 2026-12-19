@@ -2391,3 +2391,14 @@ The active user instruction reaffirms the ZIP SHA-256 `37c951f565ca5fb11b714d2e5
 - A read-only D1 export completed at bookmark `0000038f-00000000-00005145-311ce6929fa5e4b64bd0628fe2c6523d`. The SQL file was not retrieved in this runtime, so no restore/integrity claim is made.
 - All live SQL operations in this run were SELECT-only: `rows_written=0`; `changed_db=false`. No DDL/DML/migration/restore was sent to production.
 
+
+## Run 332 live D1 trigger and row-count refresh (2026-12-19T13:37:59+07:00)
+
+Read-only D1 Studio evidence; SQL used SELECT/PRAGMA only.
+
+- Production D1 UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; latest applied migration 0028.
+- Rows: users 5 (1 active Admin, 4 active Member, 0 active Owner); owner_guard 0; sessions 4; koin_accounts 0; koin_admin_operations 0; koin_ledger 0; koin_rounds 0; koin_policy_versions 0; koin_policy_audit 0; koin_policy_batches 0; paused controls 0.
+- Production stake trigger still permits 100.00–100,000.00 Koin (10,000–10,000,000 cents); approved maximum 50,000.00 is not live.
+- Current policy triggers enforce PROBABILITY-only and no batch outcome; round trigger requires payout_factor_bp NULL and profit 85–95 / total multiplier 1.85x–1.95x. The batch table has a no-delete trigger only; migration 0033 insert/update retirement guards are not live.
+- Migration 0031 Global 50% seed and 0032 cap are not live in production. Both plus 0033 applied successfully only to the isolated restored local D1 in workflow 50454521301.
+- rows_written=0; changed_db=false.
