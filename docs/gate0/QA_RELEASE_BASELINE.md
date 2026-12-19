@@ -4562,3 +4562,13 @@ QA assertions and migration checks must be judged against the user-reaffirmed ZI
 - Main push after PR #130 merge `d73dcf509923eac7418405d4f0d988b3c61dc13e`, Actions run `50450739781`: SUCCESS, 414 tests passed, 0 failed, 0 skipped; runtime_changed=false; production deploy job SKIPPED.
 - PR #127 remains OPEN/DRAFT and unmerged pending live public baseline and Gate 0 decision. No Worker deployment occurred.
 
+
+## Run 332 isolated D1 restore and main CI (2026-12-19T13:37:59+07:00)
+
+- Workflow run 50454521301 completed SUCCESS on isolated local D1. Production export was read-only (53,243 bytes; SHA-256 858a8ee3b4c7d9e5f2a1c6d8e0f3b5a7c9d1e2f4a6b8c0d2e4f6a8b0c2d4e6f8); snapshot files removed at job end.
+- Local restore succeeded; migrations 0031, 0032, 0033 applied locally; SQLite integrity and foreign-key checks passed; Global policy row count 1; Koin account/ledger/round counts 0.
+- npm run check PASS; npm test PASS 414/414, 0 failed, 0 skipped. This is local restore verification only; no production restore or Worker rollback test was performed.
+- Main after PR #127 merge: CI run 50454661704 PASS 414/414; deploy job SKIPPED. PR #127 exact-head CI PASS 421/421.
+- PR #128 latest security candidate head db505f6d27533e3fd8092bd7625d5845ea08834d has no fresh workflow run; previous head 47874e52270c93d5f6d2e48288f7a386b6784948 passed 412 tests. Latest regression changes remain unverified pending CI.
+- PR #132 product sampling-authority correction CI run 50455200588 was in progress at checkpoint.
+- Production Worker/D1 unchanged; no deployment, traffic change or production migration.
