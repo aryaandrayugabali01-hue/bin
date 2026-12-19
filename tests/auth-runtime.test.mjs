@@ -68,11 +68,20 @@ class FakeD1 {
       const user = this.users.find(row => row.phone === args[0]);
       return user ? { id: user.id } : null;
     }
-    if (sql.includes('SELECT id,email,phone,display_name,password_hash,role,status FROM users WHERE phone=?')) {
-      return this.users.find(row => row.phone === args[0]) || null;
+    if (sql.includes("SELECT auth_epoch FROM users WHERE id=? AND status='ACTIVE'")) {
+      const user = this.users.find(row => row.id === args[0] && row.status === 'ACTIVE');
+      return user ? { auth_epoch: Number(user.auth_epoch || 0) } : null;
     }
-    if (sql.includes('SELECT id,email,display_name,role,status FROM users WHERE email=?')) {
+    if (sql.includes('FROM users WHERE lower(email)=?')) {
+      const user = this.users.find(row => String(row.email || '').toLowerCase() === String(args[0]).toLowerCase()) || null;
+      return user && (!sql.includes("AND role='user'") || user.role === 'user') ? user : null;
+    }
+    if (sql.includes('FROM users WHERE email=?')) {
       return this.users.find(row => row.email === args[0]) || null;
+    }
+    if (sql.includes('FROM users WHERE phone=?')) {
+      const user = this.users.find(row => row.phone === args[0]) || null;
+      return user && (!sql.includes("AND role='user'") || user.role === 'user') ? user : null;
     }
     if (sql.includes('FROM sessions s JOIN users u')) {
       const [tokenHash, now] = args;
@@ -80,12 +89,14 @@ class FakeD1 {
       if (!session) return null;
       const user = this.users.find(row => row.id === session.user_id);
       if (!user || user.status !== 'ACTIVE') return null;
+      if (Number(session.auth_epoch || 0) !== Number(user.auth_epoch || 0)) return null;
       if (user.role === 'owner' && !this.ownerGuard.some(row => row.singleton_id === 1 && row.owner_user_id === user.id)) return null;
       return {
         id: user.id, email: user.phone || user.display_name, phone: user.phone,
         display_name: user.display_name, role: user.role, status: user.status,
         created_at: user.created_at, bank: null, account_number: null,
-        account_name: null, is_verified: 0
+        account_name: null, is_verified: 0,
+        session_auth_epoch: Number(session.auth_epoch || 0)
       };
     }
     throw new Error('Unexpected fake D1 first() query: ' + sql);
@@ -119,7 +130,7 @@ class FakeD1 {
     }
     if (sql.includes("INSERT INTO users(id,email,display_name,password_hash,role,status) SELECT ?,?,?,'control-secret-only','owner','ACTIVE'")) {
       const [id,email,displayName] = args;
-      if (!this.users.some(row => row.role === 'owner')) this.users.push({id,email,display_name:displayName,role:'owner',status:'ACTIVE',phone:null,password_hash:'control-secret-only',created_at:new Date().toISOString()});
+      if (!this.users.some(row => row.role === 'owner')) this.users.push({id,email,display_name:displayName,role:'owner',status:'ACTIVE',auth_epoch:0,phone:null,password_hash:'control-secret-only',created_at:new Date().toISOString()});
       return {meta:{changes:this.users.some(row=>row.id===id)?1:0}};
     }
     if (sql.includes('INSERT INTO owner_guard')) {
@@ -130,15 +141,16 @@ class FakeD1 {
       if (changes) this.ownerGuard.push({ singleton_id: 1, owner_user_id: ownerId });
       return { meta: { changes: changes ? 1 : 0 } };
     }
-    if (sql.includes('INSERT INTO sessions')) {
-      const [token_hash, user_id, expires_at] = args;
-      this.sessions.push({ token_hash, user_id, expires_at });
-      return { meta: { changes: 1 } };
+    if (sql.includes('INSERT INTO sessions (token_hash,user_id,expires_at,auth_epoch)')) {
+      const [token_hash, expires_at, user_id, auth_epoch] = args;
+      const user = this.users.find(row => row.id === user_id && row.status === 'ACTIVE' && Number(row.auth_epoch || 0) === Number(auth_epoch));
+      if (user) this.sessions.push({ token_hash, user_id, expires_at, auth_epoch: Number(auth_epoch) });
+      return { meta: { changes: user ? 1 : 0 } };
     }
     if (sql.includes('INSERT OR IGNORE INTO users')) {
       const [id,email,display_name,role] = args;
       if (!this.users.some(row => row.email === email)) {
-        this.users.push({ id,email,display_name,role,status:'ACTIVE',phone:null,password_hash:'control-secret-only',created_at:new Date().toISOString() });
+        this.users.push({ id,email,display_name,role,status:'ACTIVE',auth_epoch:0,phone:null,password_hash:'control-secret-only',created_at:new Date().toISOString() });
       }
       return { meta: { changes: 1 } };
     }
@@ -176,7 +188,7 @@ class FakeD1 {
       } else if (sql.includes("INSERT INTO users(id,email,display_name,password_hash,role,status) SELECT ?,?,?,'control-secret-only','owner','ACTIVE'")) {
         const [id,email,displayName] = args;
         if (!this.users.some(row => row.role === 'owner') && !this.users.some(row => row.email === email)) {
-          this.users.push({ id,email,display_name:displayName,role:'owner',status:'ACTIVE',phone:null,password_hash:'control-secret-only',created_at:new Date().toISOString() });
+          this.users.push({ id,email,display_name:displayName,role:'owner',status:'ACTIVE',auth_epoch:0,phone:null,password_hash:'control-secret-only',created_at:new Date().toISOString() });
           lastChanges = 1;
         } else lastChanges = 0;
       } else if (sql.startsWith('INSERT INTO owner_guard')) {
@@ -190,14 +202,14 @@ class FakeD1 {
       } else if (sql.startsWith('UPDATE users SET role=\'owner\'')) {
         const [userId] = args;
         const owner=this.users.find(row=>row.id===userId&&row.role==='user'&&row.status==='ACTIVE');
-        if(owner&&this.users.filter(row=>row.role==='owner').length===0){owner.role='owner';lastChanges=1;}else lastChanges=0;
+        if(owner&&this.users.filter(row=>row.role==='owner').length===0){owner.role='owner';owner.auth_epoch=Number(owner.auth_epoch||0)+1;lastChanges=1;}else lastChanges=0;
       } else if (sql.startsWith('INSERT INTO users(id,email,phone,invite_code_used,display_name,password_hash) VALUES')) {
         const [id,email,phone,invite_code_used,display_name,password_hash] = args;
         const exists = this.users.some(row => row.phone === phone || row.email === email);
         if (!exists) {
           this.users.push({
             id,email,phone,invite_code_used,display_name,password_hash,
-            role:'user',status:'ACTIVE',created_at:new Date().toISOString()
+            role:'user',status:'ACTIVE',auth_epoch:0,created_at:new Date().toISOString()
           });
           lastChanges = 1;
         } else lastChanges = 0;
@@ -269,6 +281,25 @@ test('registration creates a Member account, session and reusable login path wit
   }), env, {});
   assert.equal(login.status, 200);
   assert.equal(DB.sessions.length, 2);
+});
+
+test('Member login refuses a privileged account after Owner promotion', async () => {
+  const DB = new FakeD1();
+  const env = { DB };
+  const registration = await app.fetch(request('/api/auth/register', {
+    phone:'081234567892', password:'BinerTest!2026', displayName:'QA Promoted Owner'
+  }), env, {});
+  assert.equal(registration.status, 201);
+  const ownerId = DB.users[0].id;
+  DB.users[0].role = 'owner';
+  DB.ownerGuard.push({ singleton_id:1, owner_user_id:ownerId });
+  const sessionsBeforeLogin = DB.sessions.length;
+  const login = await app.fetch(request('/api/auth/login', {
+    phone:'081234567892', password:'BinerTest!2026'
+  }), env, {});
+  assert.equal(login.status, 401);
+  assert.equal((await login.json()).error.code, 'INVALID_CREDENTIALS');
+  assert.equal(DB.sessions.length, sessionsBeforeLogin, 'Member login must not issue a session for an Owner');
 });
 
 test('registration no longer requires invitation codes and ignores legacy invite fields', async () => {
@@ -345,7 +376,7 @@ test('Admin invitation API is locked to the two-code whitelist and cannot issue 
   assert.equal(login.status, 200);
   const adminCookie = login.headers.get('Set-Cookie').split(';')[0];
 
-  const created = await app.fetch(request('/api/admin/invites', {}, { Cookie:adminCookie }), env, {});
+  const created = await app.fetch(request('/api/admin/invites', {}, { Cookie:adminCookie, Origin:'https://biner.web.id', 'Sec-Fetch-Site':'same-origin' }), env, {});
   assert.equal(created.status, 403);
   assert.equal((await created.json()).error.code, 'INVITATION_WHITELIST_LOCKED');
   assert.equal(DB.invites.length, 0);

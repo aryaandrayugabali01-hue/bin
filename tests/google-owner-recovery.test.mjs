@@ -46,7 +46,8 @@ class GoogleOwnerRecoveryD1 {
       provider_email:'owner@example.test',
       display_name:'QA Owner',
       role:'owner',
-      status:'ACTIVE'
+      status:'ACTIVE',
+      auth_epoch:0
     };
     this.sessions = [];
     this.audit = [];
@@ -66,6 +67,10 @@ class GoogleOwnerRecoveryD1 {
 
   async first(sql, args) {
     if (sql.includes('SELECT is_paused FROM system_control')) return { is_paused:0 };
+    if (sql.includes("SELECT auth_epoch FROM users WHERE id=? AND status='ACTIVE'")) {
+      return args[0] === this.identity.user_id && this.identity.status === 'ACTIVE'
+        ? { auth_epoch: Number(this.identity.auth_epoch || 0) } : null;
+    }
     if (sql.includes('FROM auth_identities ai JOIN users u')) return { ...this.identity };
     if (sql.includes('FROM owner_guard g') && sql.includes('JOIN users u')) {
       const [guardedId, userId] = args;
@@ -81,9 +86,11 @@ class GoogleOwnerRecoveryD1 {
       this.identity.provider_email = args[0];
       return { meta:{ changes:1 } };
     }
-    if (sql.includes('INSERT INTO sessions')) {
-      this.sessions.push({ token_hash:args[0], user_id:args[1], expires_at:args[2] });
-      return { meta:{ changes:1 } };
+    if (sql.includes('INSERT INTO sessions (token_hash,user_id,expires_at,auth_epoch)')) {
+      const [token_hash, expires_at, user_id, auth_epoch] = args;
+      const valid = user_id === this.identity.user_id && this.identity.status === 'ACTIVE' && Number(this.identity.auth_epoch || 0) === Number(auth_epoch);
+      if (valid) this.sessions.push({ token_hash, user_id, expires_at, auth_epoch:Number(auth_epoch) });
+      return { meta:{ changes: valid ? 1 : 0 } };
     }
     if (sql.includes('INSERT INTO audit_logs')) {
       this.audit.push({ actor_user_id:args[1], action:args[2], entity_id:args[4] });

@@ -4,14 +4,56 @@ import { readFileSync } from 'node:fs';
 
 const worker = readFileSync(new URL('../src/index.js', import.meta.url), 'utf8');
 const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+const authEpochMigration = readFileSync(new URL('../migrations/0034_auth_session_generation.sql', import.meta.url), 'utf8');
 
 test('Owner alone can list, create, and disable Admin accounts', () => {
   assert.match(worker, /path===['"]\/api\/owner\/admins['"]&&method===['"]GET['"]/);
   assert.match(worker, /path===['"]\/api\/owner\/admins['"]&&method===['"]POST['"]/);
   assert.match(worker, /ownerAdminDelete=path\.match\(\/\^\\\/api\\\/owner\\\/admins/);
   assert.match(worker, /requireRole\(user,\['owner'\]\)/);
-  assert.match(worker, /ADMIN_CREATED/);
+  assert.ok(worker.includes("auditStatement(env,user,'ADMIN_CREATED','CONTROL_ACCOUNT'"));
   assert.match(worker, /ADMIN_DISABLED/);
+});
+
+
+test('Owner can freeze and reactivate Admin accounts without Member status authority', () => {
+  assert.match(worker, /ownerAdminStatus=path\.match\(\/\^\\\/api\\\/owner\\\/admins/);
+  assert.match(worker, /SELECT id,display_name,status,role FROM users WHERE id=\? AND role='admin'/);
+  assert.match(worker, /ADMIN_FROZEN/);
+  assert.match(worker, /ADMIN_UNFROZEN/);
+  const reactivateStart = worker.indexOf("UPDATE users SET status='ACTIVE',auth_epoch=auth_epoch+1,updated_at=?");
+  const reactivateEnd = worker.indexOf("if(Number(results[0]?.meta?.changes||0)!==1)", reactivateStart);
+  assert.ok(reactivateStart >= 0 && reactivateEnd > reactivateStart, 'reactivation must use the guarded atomic batch');
+  assert.ok(worker.slice(reactivateStart, reactivateEnd).includes('DELETE FROM sessions WHERE user_id=? AND changes()=1'));
+  assert.match(worker, /LAST_ACTIVE_ADMIN/);
+  assert.match(worker, /DELETE FROM sessions WHERE user_id=\? AND changes\(\)=1/);
+  assert.match(ui, /data-owner-admin-status="FROZEN"/);
+  assert.match(ui, /data-owner-admin-status="ACTIVE"/);
+  assert.match(ui, /Aktifkan kembali/);
+  assert.match(ui, /Bekukan/);
+  const frozenStart = ui.indexOf('data-owner-admin-status="ACTIVE"');
+  const frozenEnd = ui.indexOf("Nonaktif permanen", frozenStart);
+  assert.ok(frozenStart >= 0 && frozenEnd > frozenStart);
+  assert.ok(ui.slice(frozenStart, frozenEnd).includes('data-owner-admin-delete='));
+});
+
+test('Sessions are bound to auth generation and account transitions advance it', () => {
+  assert.ok(worker.includes('s.auth_epoch=u.auth_epoch'));
+  assert.ok(worker.includes('INSERT INTO sessions (token_hash,user_id,expires_at,auth_epoch)'));
+  assert.ok(worker.includes("WHERE u.id=? AND u.status='ACTIVE' AND u.auth_epoch=?"));
+  assert.ok(worker.includes('auth_epoch=auth_epoch+1'));
+  assert.ok(authEpochMigration.includes('ALTER TABLE users ADD COLUMN auth_epoch INTEGER NOT NULL DEFAULT 0'));
+  assert.ok(authEpochMigration.includes('ALTER TABLE sessions ADD COLUMN auth_epoch INTEGER NOT NULL DEFAULT 0'));
+});
+
+test('Password changes must remain bound to the authenticated session generation', () => {
+  const passwordStart = worker.indexOf("if (path === '/api/profile/password' && method === 'POST')");
+  const passwordEnd = worker.indexOf("if (path === '/api/notifications' && method === 'GET')", passwordStart);
+  const passwordHandler = worker.slice(passwordStart, passwordEnd);
+  assert.ok(passwordStart >= 0 && passwordEnd > passwordStart);
+  assert.ok(passwordHandler.includes("AND auth_epoch=? RETURNING auth_epoch"));
+  assert.ok(passwordHandler.includes("Number(user.sessionAuthEpoch)"));
+  assert.ok(worker.includes("s.auth_epoch AS session_auth_epoch"));
 });
 
 test('Managed Admin passwords use the existing PBKDF2 verifier and have a minimum length', () => {
@@ -52,7 +94,19 @@ test('Admin deletion is restricted to existing Admin records and is idempotently
   assert.match(worker, /ADMIN_ALREADY_DISABLED/);
 });
 
-test('Owner Admin actions are written to the existing audit log', () => {
-  assert.match(worker, /audit\(env,user,'ADMIN_CREATED','CONTROL_ACCOUNT'/);
-  assert.match(worker, /audit\(env,user,'ADMIN_DISABLED','CONTROL_ACCOUNT'/);
+test('Owner Admin creation and atomic disable write the expected audit records', () => {
+  assert.ok(worker.includes("auditStatement(env,user,'ADMIN_CREATED','CONTROL_ACCOUNT'"));
+  assert.match(worker, /auditStatement\(env,user,'ADMIN_DISABLED','CONTROL_ACCOUNT'/);
+  assert.match(worker, /INSERT INTO audit_logs \(id,actor_user_id,action,entity_type,entity_id,metadata_json\) SELECT \?,\?,\?,\?,\?,\? WHERE changes\(\)=1/);
+});
+
+test('Owner Admin creation and its audit record commit atomically', () => {
+  const start = worker.indexOf("if(path==='/api/owner/admins'&&method==='POST'){");
+  const end = worker.indexOf('const ownerAdminStatus', start);
+  const block = worker.slice(start, end);
+  assert.ok(start >= 0 && end > start, 'Owner Admin creation handler must be present');
+  assert.ok(block.includes('env.DB.batch(['));
+  assert.ok(block.includes('ON CONFLICT(email) DO NOTHING'));
+  assert.ok(block.includes("auditStatement(env,user,'ADMIN_CREATED','CONTROL_ACCOUNT',id,{username},request,true)"));
+  assert.ok(block.includes('ADMIN_ID_EXISTS'));
 });
