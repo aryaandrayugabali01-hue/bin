@@ -9,15 +9,16 @@ Evidence: `evidence/run329-live-authority-ci-d1-reconciliation-20261219-1031wib.
 
 ---
 
-## Current public baseline boundary — Run 327 (2026-12-19)
+## Current public baseline boundary — Run 344 (2026-12-19)
 
-- Domain: `https://biner.my.id`; production Worker biner v89 at 100% traffic.
-- Existing public route/screenshot evidence remains in this file and its evidence directory. No new public route smoke or same-viewport capture was performed in Run 327; current visual-comparison approval remains PARTIAL/BELUM DIKETAHUI.
-- Public legal/marketing pages still contain legacy digital-asset, wallet, deposit/withdrawal and IDR wording in historical captures. The current approved scope freezes public/auth pages; no public copy or route was changed.
-- The non-cash/no-IDR display requirement applies to active Member Koin screens. The active Koin view block is source-tested free of Rp/IDR/DATA CONTOH; dormant legacy source strings are not the active Member route.
-- Public baseline remains PARTIAL/NO-GO until same-version live HTTP status, screenshots and reproducible pixel/SSIM comparison are complete.
+- Domain: `https://biner.my.id`; Worker `biner` v89 at 100% traffic; main `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5`.
+- Fresh Browser Rendering origin HTTP 200: `/`, `/privacy`, `/privacy-policy`, `/terms`, `/terms-of-service`, `/admin/login`, `/owner/login`, `/admin`, and `/owner`. `/index.html` retains earlier HTTP 200 evidence; its Run 344 retry was API-rate-limited, not an origin response. `/manifest.webmanifest` remains 200; `/favicon.svg` source redirect remains 301→200.
+- Current-v89 landing screenshots captured at 360×844, 430×932 and desktop 1440×900; prior 390×844 screenshot remains. SHA-256 values are recorded in the Run 344 sections below.
+- Admin/Owner routes were verified only for unauthenticated shell reachability. Authenticated role/session behavior remains part of AUTH_ISOLATION_AUDIT.
+- The 22 source-defined static asset routes have not all been individually rechecked against v89. MOU positive flow, approved same-version historical comparison and quantitative pixel/SSIM remain BELUM DIKETAHUI.
+- Public/auth source and production deployment remain unchanged. Public baseline is PARTIAL / NO-GO until full route/asset and visual-comparison evidence is complete.
 
-Evidence: current Worker v89 snapshot and existing public route/screenshot evidence.
+Evidence: Run 343 and Run 344 live Browser Rendering, screenshot and route evidence below.
 
 ---
 
@@ -67,8 +68,8 @@ Direct retrieval was attempted for `/`, `/privacy`, `/terms`, `/admin/login`, an
 
 # Public Baseline
 
-**Baseline reference:** main `db34a2608b48de7ac52a9d8d8c442a1dfd12feb1`; Worker active version `921bb7a3-0e26-43e5-8f6b-85911d1364c7`.  
-**Inspection mode:** source inventory + live Cloudflare Browser Rendering HTTP/content checks + fixed-viewport production screenshots. No public page changes made.
+**Baseline reference:** main `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5`; Worker active version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` (v89, 100%); domain `https://biner.my.id`.  
+**Inspection mode:** source inventory + Cloudflare Browser Rendering HTTP/content checks + fixed-viewport production screenshots. No public page changes made.
 
 ## Route inventory from `src/index.js`
 
@@ -83,10 +84,10 @@ Direct retrieval was attempted for `/`, `/privacy`, `/terms`, `/admin/login`, an
 | `/mou/:uuid` | Returns HTTP 410 text `Halaman MOU telah dihentikan.` | BELUM DIKETAHUI | MOU template/UI removed in latest known upload; live HTTP status still unverified. |
 | `/manifest.webmanifest` | Returns application manifest | **200** | Live Browser Rendering content returned the Biner web manifest (`name=Biner`, `short_name=BINER`, `start_url=/`, `display=standalone`). |
 | `/favicon.svg` | Redirects to BINER favicon WebP | **Source 301 → final 200** | Browser navigation resolved to the favicon image; Browser Rendering exposed final 200, while source explicitly uses `Response.redirect(..., 301)`. Redirect response was not separately captured. |
-| `/admin/login` | Serves shared application shell; Admin auth UI is client-rendered | BELUM DIKETAHUI | Authentication surface; preserve. |
-| `/owner/login` | Serves shared application shell; Owner auth UI is client-rendered | BELUM DIKETAHUI | Authentication surface; preserve. |
-| `/admin` | Serves shared application shell | BELUM DIKETAHUI | |
-| `/owner` | Serves shared application shell | BELUM DIKETAHUI | |
+| `/admin/login` | Serves shared application shell; Admin auth UI is client-rendered | **200** | Run 344 live content check at 390×844; unauthenticated shell only. |
+| `/owner/login` | Serves shared application shell; Owner auth UI is client-rendered | **200** | Run 344 live content check at 390×844; unauthenticated shell only. |
+| `/admin` | Serves shared application shell | **200** | Run 344 live content check at 390×844; authenticated access not proven. |
+| `/owner` | Serves shared application shell | **200** | Run 344 live content check at 390×844; authenticated access not proven. |
 
 Static logo/brand/core assets are served from Worker asset maps. Their complete route list and public HTTP status were not independently smoke-tested; BELUM DIKETAHUI.
 
@@ -124,13 +125,12 @@ The root-level repository README also has an older asset-wallet trading descript
 
 | Required evidence | Result |
 |---|---|
-| Baseline screenshot for landing at a recorded viewport/device | **PASS** — 1440×1000 desktop + 390×844 mobile, Chrome 152, DPR 1; hashes recorded below |
-| Privacy screenshot | **PASS** — 1440×2570 full-page desktop, Chrome 152, DPR 1; hash recorded below |
-| Terms screenshot | **PASS** — 1440×1000 desktop + 390×844 mobile, Chrome 152, DPR 1; hashes recorded below |
-| Admin/Owner auth screenshot at same viewport | BELUM DIKETAHUI |
-| Screenshot SHA-256 | **PASS** — decoded JPEG SHA-256 recorded for all five current captures |
-| Pixel/visual diff method | **NOT RUN** — no matching historical approved-release screenshot for same-route comparison |
-| Viewport metadata (CSS px, DPR, browser) | **PASS** — Chrome/152.0.7977.64, CDP 1.3, V8 15.2.124.18; DPR 1; 1440×1000 and 390×844 |
+| Current-v89 landing screenshot coverage | **PASS** — 360×844, prior 390×844, 430×932 and desktop 1440×900; decoded JPEG SHA-256 recorded below |
+| Current-v89 privacy/terms screenshots | BELUM DIKETAHUI — current live content/status is verified, but no matching current-v89 raster capture was persisted for both legal pages |
+| Admin/Owner auth screenshot at same viewport | BELUM DIKETAHUI — route content status is 200; no auth screenshot or authenticated acceptance |
+| Screenshot SHA-256 | **PASS** — current-v89 landing JPEG SHA-256 recorded for 360×844, 430×932 and 1440×900; prior 390×844 hash retained |
+| Pixel/visual diff method | **NOT RUN** — no matching historical approved-release screenshot for same-route comparison; SSIM/pixel diff remains open |
+| Viewport metadata (CSS px, DPR, browser) | **PASS** — current captures use fixed CSS viewport, DPR 1; 360×844, 430×932 and 1440×900; prior 390×844 metadata retained |
 
 The uploaded visual reference/mockups are design references, not production screenshots, and must not be used as the baseline image for this table.
 
