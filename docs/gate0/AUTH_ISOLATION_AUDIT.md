@@ -3611,3 +3611,10 @@ The deployed v89 source map confirms the Worker includes `/api/owner/bootstrap` 
 - PR #133 exact-head CI #2144 / 50468299860 is IN_PROGRESS; independent security review is pending. No pass is claimed.
 - Production D1 remains at migration 0028 and has no auth_epoch columns; Worker v89 is unchanged and does not include the candidate changes. Owner/owner_guard remain 0/0; Owner secret binding names are absent.
 - Auth/Owner Gate 0 remains NO-GO until candidate review/CI, controlled Owner bootstrap rehearsal, production parity and live ownership acceptance are evidenced.
+
+
+## Run 335 continuation — PR #133 exact-head CI pass — 2026-12-19T16:04:30+07:00
+
+- PR #133 head b9727f93d18ed4c63d050b08ce92c53c6adb73a1; Actions run #2144 / 50468299860 SUCCESS. Source pack, full isolated D1 migration history, npm run check, and npm test all passed; 424/424 tests, 0 failures, 0 skipped. Production deploy job SKIPPED.
+- The passing head includes the auth_epoch session-generation guard and the post-reactivation stale-login issuance regression. Independent security re-review is still pending; the active P2 review thread is not marked resolved.
+- Production D1 users/sessions still lack auth_epoch; migration 0034 is not live. Worker v89 is unchanged. Auth/Owner remains NO-GO.
