@@ -8643,3 +8643,11 @@ No production resource or data was changed. D1 read metadata: rows_written=0; ch
 - PR #133 exact-head CI #2144 / 50468299860 completed SUCCESS: 424/424 tests, npm run check, source pack and isolated D1 migration validation PASS; deploy SKIPPED. Independent security review and production Owner acceptance remain pending.
 - PR #134 exact-head CI #2145 / 50468349354 remains IN_PROGRESS; no pass claimed.
 - Gate 0 remains NO-GO. No production resource or data was changed; rows_written=0; changed_db=false.
+
+
+## Run 335 continuation — exact-head CI closeout — 2026-12-19T16:08:30+07:00
+
+- PR #133 exact-head CI #2144: SUCCESS, 424/424 tests; active P2 late-login-after-reactivation review thread resolved. Independent security review and Owner production parity remain pending.
+- PR #134 exact-head CI #2145: SUCCESS, 422/422 tests; five outdated P1/P2 review threads resolved after correcting syntax and explicitly superseding both stale 15 December payout clauses. Fresh latest-head automated review receipt not yet available.
+- Both PRs remain open/unmerged; production deploy jobs SKIPPED.
+- Gate 0 remains NO-GO because Owner/bootstrap production readiness, D1 migration parity, complete public baseline, Market Reference rights/mapping, production restore/Worker rollback and live acceptance remain open.
