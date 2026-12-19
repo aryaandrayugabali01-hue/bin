@@ -1176,3 +1176,11 @@ Official evidence:
 - Deployed v89 `src/market-data.js` blob equals current main blob `d6913319fcdf4268022f8ef6cee02b157f24fc43`.
 - Source providers are Kraken, Binance and CoinGecko for the legacy ticker feed; chart feed uses Binance then Kraken, with 5-second cache and up to 60-second stale fallback. Gold is mapped through PAXG proxy.
 - Required Koin symbols `BTC/USDT`, `ETH/USDT`, `XAU/USD`, `EUR/USD` and required `30m` timeframe are not implemented by this module. Koin Arena UI displays placeholders and does not call the market endpoint. Provider permission/terms acceptance for the intended Koin display remains **BELUM DIKETAHUI**.
+
+
+
+## Run 343 — production market source parity (2026-12-19T22:33:35+07:00 (Asia/Jakarta))
+
+- Deployed v89 `src/market-data.js` blob equals current main blob `d6913319fcdf4268022f8ef6cee02b157f24fc43`.
+- Source providers are Kraken, Binance and CoinGecko for the legacy ticker feed; chart feed uses Binance then Kraken, with 5-second cache and up to 60-second stale fallback. Gold is mapped through PAXG proxy.
+- Required Koin symbols `BTC/USDT`, `ETH/USDT`, `XAU/USD`, `EUR/USD` and required `30m` timeframe are not implemented by this module. Koin Arena UI displays placeholders and does not call the market endpoint. Provider permission/terms acceptance for the intended Koin display remains **BELUM DIKETAHUI**.
