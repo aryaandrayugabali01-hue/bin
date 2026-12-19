@@ -2463,3 +2463,14 @@ Worker `biner` v89 (version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `
 Current main includes Owner guard enforcement in `currentUser` and `requireKoinAdminUser`; deployed v89 does not. The Worker version bindings are only `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `DB`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`; no Owner/bootstrap binding name appears. The live Cron Trigger is `* * * * *`.
 
 D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`: 24 tables, 28 migrations through `0028_winrate_multiplier_contract.sql`; role counts Admin 1/Member 4; Owner/owner_guard 0/0; Koin accounts/ledger/rounds/policy versions/batches/audit all 0; Global Pause 0; 19 Koin triggers. All checks were read-only. Evidence: `evidence/run317-worker-source-provenance-get-readonly-20261219-0622wib.md`.
+
+
+## Run 322 — deployed Worker identity and source provenance (2026-12-19T08:37:45+07:00)
+
+- Active Worker: v89 / version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic; version created 2026-12-15T04:30:16Z.
+- Current main SHA `a50563416a4ae7a969aeba8c26a7555a7058b4a5` was committed 2026-12-18T14:54:55Z, after v89 creation.
+- Downloaded v89 script body SHA-256 `5cff509a10bf7a12fb82f89c6d3019094b280691e5c526fb4eacda5e40a66628`, 2,570,802 bytes. Source was not printed or persisted.
+- Version metadata has no `workers/commit_sha`; exact source-to-commit parity is BELUM DIKETAHUI.
+- v89 binding names: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, DB. Owner secret binding names absent.
+- Evidence: `evidence/run322-owner-custody-source-parity-20261219.md`.
+

@@ -8260,3 +8260,20 @@ Evidence: `docs/gate0/evidence/run321-market-reference-and-member-disclosure-202
 
 Next exact task: `G0-RUN322-OWNER-CUSTODY-SECRET-BINDING-AND-DEPLOYED-SOURCE-PARITY`.
 
+
+
+## Run 322 decision update (2026-12-19T08:37:45+07:00)
+
+**GATE0_DECISION: NO-GO**
+
+- Production Owner rows/guard/sessions are 0/0/0; no custody holder is evidenced.
+- v89 bindings do not include OWNER_USERNAME, OWNER_PASSWORD or BINER_BOOTSTRAP_KEY. Owner preflight would return OWNER_AUTH_MODE_NOT_CONFIGURED for the observed state.
+- Current main Owner bootstrap/session guard code and isolated Wrangler D1 tests pass, but production initialization/recovery is not verified.
+- Worker v89 was created 2026-12-15; current main commit is 2026-12-18. Deployed source hash is recorded, but no commit annotation or build-artifact parity exists.
+- No production D1/Worker/auth/public change; no secret values read.
+- Gate 0 remains NO-GO.
+
+Evidence: `docs/gate0/evidence/run322-owner-custody-source-parity-20261219.md`.
+
+Next exact task: `G0-RUN323-FRONTEND-ALL-9-ARTBOARD-DATA-HOOK-STATE-COVERAGE-AUDIT`.
+

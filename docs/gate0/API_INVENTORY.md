@@ -3148,3 +3148,12 @@ The live Worker has an active `* * * * *` Cron Trigger and a `scheduled()` handl
 - Test output: **413 passed, 0 failed, 0 skipped, 0 todo**. New test #121, “Member ownership reads ignore client user_id and all Koin GET endpoints are read-only”, passed.
 - Deploy job `155536069860` was **SKIPPED**. No Worker deployment occurred.
 - PR #126 remains draft/open/mergeable. This closes the candidate CI validation only; it does not close live Owner/session parity, payout/BATCH_QUOTA, public baseline, or restore/rollback blockers.
+
+
+## Run 322 — Owner bootstrap/authentication route ownership (2026-12-19T08:37:45+07:00)
+
+- `src/index.js` source includes an Owner bootstrap path, Member-session first-claim handling, owner_guard-bound Owner sessions, and Owner session cookie logic. Source markers: `owner_guard` line 95; bootstrap path logic around line 769; `BINER_BOOTSTRAP_KEY` line 844; Owner session logic around line 912.
+- `scripts/check-owner-secrets.mjs` lines 5–9 declares required Owner binding names: OWNER_USERNAME, OWNER_PASSWORD, BINER_BOOTSTRAP_KEY. It reads only secret name/type metadata and a fixed SELECT for Owner state; secret values are not accessed.
+- Production v89 binding metadata contains none of those names; production Owner and owner_guard counts are both zero. Therefore the Owner bootstrap endpoint cannot be considered production-ready.
+- Deploy workflow Owner preflight at `.github/workflows/deploy.yml:126` is conditional on CLOUDFLARE_API_TOKEN; migrations and deployment are similarly gated. No production preflight run is evidenced.
+

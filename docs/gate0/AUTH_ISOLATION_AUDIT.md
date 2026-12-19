@@ -3440,3 +3440,15 @@ These are candidate/local-QA results only. The live v89 Worker source is still t
 - Candidate source/test exact head `c577c2bc6d83ba0f8801081df416bcee86d651f2` passed Actions run `50418365147`: 413/413 tests, 0 failed/skipped; local D1 migration history applied in isolated QA; deploy skipped.
 - Role-to-cookie regression matrix is included in the Wrangler/D1 integration suite. Production Worker v89 has not received this candidate change.
 - Production secret metadata still has no Owner username/password/bootstrap-key names; Owner and `owner_guard` rows remain 0/0. Owner custody remains BELUM DIKETAHUI.
+
+
+## Run 322 — production Owner custody and secret binding recheck (2026-12-19T08:37:45+07:00)
+
+Fresh production SELECT-only state: Owner rows 0, owner_guard rows 0, active Owner rows 0, Owner sessions 0; no trigger SQL references owner_guard. All statements report rows_written=0 and changed_db=false.
+
+Worker v89 version metadata exposes only ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and DB. The required Owner names OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent. With an uninitialized Owner singleton and no Owner secret names, `resolveOwnerAuthMode` returns `OWNER_AUTH_MODE_NOT_CONFIGURED`. No secret values were read.
+
+Current main has an isolated Wrangler/D1 bootstrap path and exact owner_guard session checks; CI tests #82/#85/#195/#217/#220–223 pass. This proves QA logic only. Production Owner custody remains absent.
+
+Evidence: `evidence/run322-owner-custody-source-parity-20261219.md`.
+
