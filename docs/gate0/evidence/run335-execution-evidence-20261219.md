@@ -86,3 +86,10 @@ Close exact-head CI/review findings, complete the Owner bootstrap rehearsal on i
 - PR #134 head 29402d1ca71604fccbebb8c0f52963cd35aa801e; CI #2145 still IN_PROGRESS. No pass claimed.
 - Public home snapshot returned HTTP 200 at 390×844 with CSP and security headers; privacy/terms follow-up API requests were rate-limited (429), so their origin status remains BELUM DIKETAHUI.
 - Production D1 SQL remains read-only: rows_written=0; changed_db=false.
+
+
+## Run 335 continuation — exact-head CI closeout — 2026-12-19T16:08:30+07:00
+
+- PR #133 exact-head run #2144 / 50468299860 SUCCESS: npm run check PASS, full isolated D1 migration chain PASS, npm test 424/424 PASS, 0 failed, 0 skipped, deploy SKIPPED. Active P2 post-reactivation late-login thread was answered and resolved with a regression using the sessionForUser conditional INSERT.
+- PR #134 exact-head run #2145 / 50468349354 SUCCESS: npm run check PASS, full isolated D1 migration chain PASS, npm test 422/422 PASS, 0 failed, 0 skipped, deploy SKIPPED. Five outdated review threads were resolved after latest docs/test corrections; fresh review receipt for the latest head has not appeared.
+- PR #133/#134 remain open/unmerged. No production deployment or data mutation.
