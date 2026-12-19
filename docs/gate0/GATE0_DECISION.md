@@ -8932,3 +8932,11 @@ Evidence: `evidence/run342-production-parity-market-auth-ci-20261219.md`. No pro
 | Overall | Production parity, Owner, public, market, rollback and live acceptance remain open. | **NO-GO** |
 
 No production resource or public/auth page changed in Run 344.
+
+
+## Run 344 supplemental — production schema gate remains NO-GO (2026-12-19T23:34:06.266+07:00)
+
+- Actual production `users` and `sessions` schemas lack `auth_epoch`; Owner=0 and `owner_guard`=0.
+- Koin accounts, ledger, rounds and policy versions are all 0; migration head remains 0028.
+- PR #133 migration 0034 is not applied to production. Candidate CI does not prove production Owner/session enforcement.
+- D1 reads only; rows_written=0; changed_db=false. **Gate 0 remains NO-GO.**

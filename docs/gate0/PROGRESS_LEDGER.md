@@ -7229,3 +7229,13 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - Blockers: production Worker/source and D1 parity; Owner/guard/auth_epoch readiness; public route/viewport comparison; market provider rights/mapping; PIT restore and Worker rollback; live Koin acceptance.
 - Production public/auth pages, Worker, D1, balances, ledger, rounds, settlements, users, sessions, roles, secrets, domain and traffic unchanged.
 - Next: `G0-RUN345-VERIFY-PR133-EXACT-HEAD-SECURITY-REVIEW-AND-OWNER-RELEASE-PARITY`.
+
+
+### Run 344 supplemental — production Owner/auth_epoch schema confirmation (2026-12-19T23:34:06.266+07:00)
+
+- Task ID: `G0-RUN344B-PRODUCTION-OWNER-AUTH-EPOCH-KOIN-SCHEMA`.
+- Read-only PRAGMA confirms no `auth_epoch` in production `users` or `sessions` tables.
+- Aggregate counts: Owner 0; owner_guard 0; Koin accounts 0; Koin ledger 0; Koin rounds 0; policy versions 0.
+- Applied migration head 0028; migration 0034 is not live. rows_written=0; changed_db=false.
+- Evidence: `docs/gate0/evidence/run344-owner-koin-production-schema-readonly.md`.
+- Production unchanged. Next: `G0-RUN345-VERIFY-PR133-EXACT-HEAD-SECURITY-REVIEW-AND-OWNER-RELEASE-PARITY`.

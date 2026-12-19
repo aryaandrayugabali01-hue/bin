@@ -2510,3 +2510,8 @@ Live production D1 sqlite_master was queried read-only for the Koin policy/round
 - Live stake trigger permits 100.00–100,000.00 Koin, not the approved 50,000.00 cap. Settlement trigger enforces profit component 85–95, total return 18,500–19,500 bp and ceiling arithmetic. Probability-only round and Winrate-only policy triggers are present.
 - Legacy batch table has only a no-delete trigger; insert/update retirement guards from migration 0033 are absent. No Koin rows exist to establish production ledger balance/reservation behavior from live examples.
 - All reads were SELECT/catalog queries; `rows_written=0`, `changed_db=false`. Evidence: Run 343 evidence file.
+
+
+## Run 344 supplemental — actual production Owner/Koin schema
+
+Read-only `PRAGMA table_info(users)` and `PRAGMA table_info(sessions)` show no `auth_epoch` column in either table. Aggregate SELECT counts show Owner=0, `owner_guard`=0, Koin accounts=0, Koin ledger=0, Koin rounds=0, and policy versions=0. Applied migration head remains 0028. Query metadata: rows_written=0; changed_db=false. Full evidence: `evidence/run344-owner-koin-production-schema-readonly.md`.

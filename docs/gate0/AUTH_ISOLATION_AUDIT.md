@@ -3757,3 +3757,8 @@ This candidate is not deployed. Production still has Owner=0, `owner_guard=0`, n
 - Production aggregate state: 0 Owner, 0 `owner_guard` rows, no Owner credential/bootstrap secret names, and no `auth_epoch` columns in users/sessions.
 - PR #133 remains open/unmerged, head `6eb291df2c67f8d79d59b7b5d2059bd1f7144a85`, 52 commits ahead / 0 behind current main. Exact-head CI #2166 passed 429/429, but all recorded review states are COMMENTED; independent approved security review is still missing. Candidate migration 0034 is not live.
 - Account A/B live ownership tests cannot be proven from production Koin data because Koin accounts, ledger and rounds are empty. Gate 0 remains NO-GO.
+
+
+## Run 344 supplemental — deployed auth_epoch absence confirmed
+
+Production D1 schema inspection shows `users` and `sessions` both lack `auth_epoch`; Owner and singleton `owner_guard` counts are both zero. Koin accounts, ledger, rounds and policy versions are also zero. Therefore PR #133's migration-0034/session-generation fence is not active in production. All checks were read-only; rows_written=0; changed_db=false. Evidence: `evidence/run344-owner-koin-production-schema-readonly.md`.
