@@ -2460,3 +2460,29 @@ Attempted to open `https://biner.my.id/` through the available web reader; the t
 - No route, page, asset, auth flow, Worker, or D1 state was changed. This is an observation only.
 - Evidence: `evidence/public/public-http-smoke-v89-20261219.tsv`.
 - Public HTTP route smoke is now PASS for this 40-route set. Matched-viewport screenshot baseline and pixel/SSIM comparison remain PARTIAL/BELUM DIKETAHUI until a complete rendered capture is stored.
+
+
+## Run 318 — v89 fixed-viewport screenshot set (2026-12-19)
+
+The initial post-`domcontentloaded` capture set was superseded by a complete rendered capture after `networkidle` plus 1,000–1,200 ms settle. Browser Run / Playwright reported HeadlessChrome 159.0.0.0. All captures use CSS viewport 390×844, deviceScaleFactor 1, JPEG quality 60, viewport-only (not full-page). The current Worker was v89, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, traffic 100%.
+
+| Route | HTTP | Title | Bytes | SHA-256 | Screenshot |
+|---|---:|---|---:|---|---|
+| `/` | 200 | Biner \| BINER | 42,175 | `efb1fc0a1bc399d41c4fa60a41e798044095f4d7d30f2795372e2d8a1692c8a3` | [home](evidence/public/run318-v89/home-v89-390x844-20261219.jpeg.base64) |
+| `/index.html` | 200 | Biner \| BINER | 42,317 | `733c098de02c6b9ce1154341adbfb6cfb3e8f6575f26e81b2b13cfd5165e766f` | [index](evidence/public/run318-v89/index-html-v89-390x844-20261219.jpeg.base64) |
+| `/?auth=login` | 200 | Biner \| BINER | 29,941 | `23cbc0196c199195231a1d4a1476d64faf1315e476c807fbe9cd4dfb9604fb53` | [login entry](evidence/public/run318-v89/auth-login-v89-390x844-20261219.jpeg.base64) |
+| `/?auth=register` | 200 | Biner \| BINER | 28,147 | `d44eb1b8b374188a2e298453b9e651b8d320c3e9407943a1bcf4888344babc34` | [register entry](evidence/public/run318-v89/auth-register-v89-390x844-20261219.jpeg.base64) |
+| `/admin/login` | 200 | Admin Login \| Biner | 22,257 | `8df8fd3c3314ba3549d792234670f11c6137d61ef8b836b7014448e32a6c5735` | [Admin login](evidence/public/run318-v89/admin-login-v89-390x844-20261219.jpeg.base64) |
+| `/owner/login` | 200 | Owner Login \| Biner | 22,105 | `d1bd91e8b8e6ea01560e0627269c3a1d5f6a1ab39b64e94b3eb00d9e9f3eec6d` | [Owner login](evidence/public/run318-v89/owner-login-v89-390x844-20261219.jpeg.base64) |
+| `/admin` | 200 | Admin Login \| Biner | 22,257 | `8df8fd3c3314ba3549d792234670f11c6137d61ef8b836b7014448e32a6c5735` | [Admin route](evidence/public/run318-v89/admin-v89-390x844-20261219.jpeg.base64) |
+| `/owner` | 200 | Owner Login \| Biner | 22,105 | `d1bd91e8b8e6ea01560e0627269c3a1d5f6a1ab39b64e94b3eb00d9e9f3eec6d` | [Owner route](evidence/public/run318-v89/owner-v89-390x844-20261219.jpeg.base64) |
+| `/privacy` | 200 | Kebijakan Privasi \| BINER | 45,080 | `2fa7f4b0083ca46fec625b45b01991a5494930b30e00a315fdae8bcb3eef42fe` | [Privacy](evidence/public/run318-v89/privacy-v89-390x844-20261219.jpeg.base64) |
+| `/privacy-policy` | 200 | Kebijakan Privasi \| BINER | 45,080 | `2fa7f4b0083ca46fec625b45b01991a5494930b30e00a315fdae8bcb3eef42fe` | [Privacy alias](evidence/public/run318-v89/privacy-policy-v89-390x844-20261219.jpeg.base64) |
+| `/terms` | 200 | Syarat dan Ketentuan \| BINER | 43,394 | `7285668886c9fec19a216e23abe2296e06e72763db646d2e5b496a15a63d051f` | [Terms](evidence/public/run318-v89/terms-v89-390x844-20261219.jpeg.base64) |
+| `/terms-of-service` | 200 | Syarat dan Ketentuan \| BINER | 43,394 | `7285668886c9fec19a216e23abe2296e06e72763db646d2e5b496a15a63d051f` | [Terms alias](evidence/public/run318-v89/terms-of-service-v89-390x844-20261219.jpeg.base64) |
+
+The 40-route GET smoke evidence is `evidence/public/public-http-smoke-v89-20261219.tsv`: 39 HTTP 200, 1 expected synthetic MOU HTTP 410. It covers the 12 page/query routes above, 3 read-only API routes, manifest/favicon redirect, 22 static assets, and one synthetic MOU identifier.
+
+A side-by-side visual inspection of the root screenshot against the prior v65 capture at the same 390×844 viewport found no material layout/content change. The previous capture used Chrome 152; current Browser Run uses HeadlessChrome 159. Exact pixel-diff/SSIM is therefore not treated as conclusive and remains NOT RUN. The visible public landing still describes digital-asset wallet/trading services, which is a messaging mismatch with the current Member-only Koin scope; public page is frozen and was not changed.
+
+**Public baseline status:** source ownership + 40-route live HTTP smoke + fixed-viewport screenshots for all 12 HTML/query route variants = PASS for this capture set. Exact pixel/SSIM comparison and positive MOU bearer route remain BELUM DIKETAHUI. No public/auth route or asset was changed.
