@@ -6953,3 +6953,11 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - PR #134 exact-head CI #2145 / 50468349354 remains IN_PROGRESS in validation tests.
 - Cloudflare Browser Rendering snapshot for https://biner.my.id/ returned page status 200 at 390×844, title Biner | BINER, CSP, X-Frame-Options DENY, X-Content-Type-Options nosniff, Referrer-Policy and Permissions-Policy. Privacy/terms follow-up API calls were rate-limited (429); no origin status inferred.
 - No production Worker/D1 changes. Next exact task remains G0-RUN336-PR133-PR134-EXACT-CI-REVIEW-CLOSEOUT-OWNER-BOOTSTRAP-QA-REHEARSAL.
+
+
+## Run 335 continuation — PR #134 CI pass and review cleanup — 2026-12-19T16:08:30+07:00
+
+- PR #134 exact-head CI #2145 / 50468349354 SUCCESS: source pack, isolated D1 migration chain and npm run check PASS; npm test 422/422 PASS, 0 failed, 0 skipped; deploy SKIPPED.
+- PR #134's five outdated P1/P2 review threads were resolved after the latest docs/test corrections. Fresh review receipt on the latest head is not yet available.
+- PR #133 exact-head CI #2144 / 50468299860 SUCCESS: 424/424 PASS. The active post-reactivation late-login P2 was answered and resolved with an exact conditional INSERT regression. Independent security review remains pending.
+- Both PRs remain open/unmerged. Gate 0 remains NO-GO; production Worker and D1 unchanged.
