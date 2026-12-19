@@ -778,15 +778,20 @@ if (path === '/api/auth/logout' && method === 'POST') {
   }
 
   const isOwnerBootstrap = path === '/api/owner/bootstrap' && method === 'POST';
-  const ownerBootstrapUsesOwnerSession = isOwnerBootstrap && Boolean(parseCookie(request, 'biner_owner_session'));
+  const ownerBootstrapSession = isOwnerBootstrap
+    ? await currentUser(request, env, 'biner_owner_session')
+    : null;
+  const ownerBootstrapUsesOwnerSession = Boolean(ownerBootstrapSession);
   const isKoinAdminApi = path.startsWith('/api/admin/koin/');
   const sessionName = path.startsWith('/api/admin/') ? 'biner_admin_session'
     : path.startsWith('/api/owner/') && (!isOwnerBootstrap || ownerBootstrapUsesOwnerSession)
       ? 'biner_owner_session'
       : 'biner_session';
-  const user = isKoinAdminApi
-    ? await requireKoinAdminUser(request, env)
-    : await requireUser(request, env, sessionName);
+  const user = ownerBootstrapUsesOwnerSession
+    ? ownerBootstrapSession
+    : isKoinAdminApi
+      ? await requireKoinAdminUser(request, env)
+      : await requireUser(request, env, sessionName);
   const koinResponse = await handleKoinRequest(request, env, user);
   if (koinResponse) return koinResponse;
 
@@ -945,7 +950,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
     
   if (path === '/api/admin/users' && method === 'GET') {
       const rows = await env.DB.prepare(`SELECT id,phone,display_name,role,status,created_at,is_verified
-        FROM users ORDER BY created_at DESC LIMIT 200`).all();
+        FROM users WHERE role='user' ORDER BY created_at DESC LIMIT 200`).all();
       return json({ ok: true, users: rows.results || [] });
     }
     if(path.startsWith('/api/admin/users/')&&path.endsWith('/status')&&method==='POST'){requireRole(user,['admin']);const id=path.split('/')[4];const body=await readJson(request);const status=String(body.status||'').toUpperCase();if(!/^[0-9a-f-]{36}$/i.test(id)||!['ACTIVE','FROZEN'].includes(status))return fail('Status pengguna tidak valid.',400,'INVALID_USER_STATUS');const target=await env.DB.prepare('SELECT id,role,status FROM users WHERE id=? LIMIT 1').bind(id).first();if(!target)return fail('Pengguna tidak ditemukan.',404,'USER_NOT_FOUND');if(target.id===user.id||target.role!=='user')return fail('Admin hanya dapat mengubah status akun User.',403,'ROLE_CHANGE_FORBIDDEN');if(target.status!==status){await env.DB.prepare("UPDATE users SET status=?,updated_at=? WHERE id=? AND role='user'").bind(status,new Date().toISOString(),id).run();await audit(env,user,status==='FROZEN'?'USER_FROZEN':'USER_UNFROZEN','USER',id,{previousStatus:target.status,status},request);}return json({ok:true,status,changed:target.status!==status});}
