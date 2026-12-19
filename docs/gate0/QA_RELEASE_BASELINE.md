@@ -4381,3 +4381,14 @@ Candidate head: `9c230c5da618577345e3b65f8ec7417e8fa606a2`; PR #126 remains draf
 - Test output: **413 passed, 0 failed, 0 skipped, 0 todo**. New test #121, “Member ownership reads ignore client user_id and all Koin GET endpoints are read-only”, passed.
 - Deploy job `155536069860` was **SKIPPED**. No Worker deployment occurred.
 - PR #126 remains draft/open/mergeable. This closes the candidate CI validation only; it does not close live Owner/session parity, payout/BATCH_QUOTA, public baseline, or restore/rollback blockers.
+
+
+## Run 318 — exact-head QA and public smoke closeout (2026-12-19)
+
+- Candidate head: `c577c2bc6d83ba0f8801081df416bcee86d651f2`.
+- GitHub Actions run `50418365147`: validate job SUCCESS; deployment job SKIPPED.
+- Executed `npm run check && npm test`; shell step succeeded. TAP summary: 413 tests, 413 pass, 0 fail, 0 skipped.
+- Full D1 migration history and snapshot-restore regression ran on isolated local D1 only; production D1 was not used for migration or restore.
+- Production read-only D1 aggregate query returned rowsRead=19, rowsWritten=0. No DDL/DML executed.
+- Current v89 public route smoke: 40 routes; 39 HTTP 200, 1 synthetic MOU 410. Twelve HTML/query routes have fixed 390×844/DPR1/quality60 screenshot captures with SHA-256 metadata; 22 static assets are included in the smoke set.
+- Worker production deployment was not run. No production Worker/D1/user/session/secret/public-page changes.
