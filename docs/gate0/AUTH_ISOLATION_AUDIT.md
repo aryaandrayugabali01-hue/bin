@@ -3626,3 +3626,14 @@ The deployed v89 source map confirms the Worker includes `/api/owner/bootstrap` 
 - Synthetic local Owner bootstrap and session-generation acceptance is now covered on the candidate branch; this is not production Owner provisioning or live Owner identity/custody evidence.
 - Production Worker v89 still lacks Owner secret bindings; production Owner and owner_guard are 0/0; users/sessions lack auth_epoch. Migration 0034 is not live.
 - Auth/Owner Gate 0 remains NO-GO pending independent security review, production parity and controlled live ownership acceptance.
+
+
+## Run 336 — PR #133 latest-head security review and production Owner parity — 2026-12-19T16:24:29+07:00
+
+- PR #133 latest candidate head: f19e46144e30ba2534390da56961a46a697ecd06, OPEN/UNMERGED. Exact-head CI #50470936313 is QUEUED; the previous 424/424 result applies only to older head b9727f93d18ed4c63d050b08ce92c53c6adb73a1.
+- New review finding: Owner Admin creation previously inserted the user row and ADMIN_CREATED audit in separate D1 operations. A failure of the audit insert could leave an unaudited Admin and a failed response. Candidate fix commits the user insert and conditional immutable audit statement in one D1 batch; concurrent duplicate email returns 409. Added a local Wrangler/D1 regression using a synthetic audit trigger failure and verifying both account and audit rows remain absent.
+- Existing role-bound cookies, Owner singleton check, CSRF request-context guard and auth_epoch generation checks remain present in the candidate. currentUser checks sessions.auth_epoch=users.auth_epoch; session issuance conditionally selects only ACTIVE users at the epoch captured during credential verification. All sessionForUser call sites in the inspected candidate pass the account auth_epoch.
+- Fresh @codex security review requested for latest head through PR comment #7864657585. No latest-head receipt/approval yet. Previous no-major-issues review is tied to older head b9727f93d1.
+- Production D1 is migration 0028 and lacks auth_epoch on both users and sessions; migration 0034 is not live. Owner=0 and owner_guard=0. Worker secret-name inventory has Admin and Google names only; Owner username/password/bootstrap names absent. No secret values read.
+- Production auth/Owner parity is therefore NO-GO. Synthetic local Owner bootstrap tests do not prove a live Owner identity or production secret custody.
+- Production D1 reads only; rows_written=0; changed_db=false. No production auth/user/session/secret or Worker mutation.
