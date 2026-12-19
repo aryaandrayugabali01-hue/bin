@@ -93,3 +93,10 @@ Cloudflare D1 Time Travel bookmark API returned the current bookmark:
 00000390-00000000-00005146-9655c01aef0ec9dd85bddd93bfb3c784
 
 This confirms a current bookmark is retrievable for the production D1. It does not prove a production restore, the account's retention entitlement, or a completed rollback rehearsal. No restore endpoint was called.
+
+
+## Worker rollback target chronology checked 2026-12-19
+
+- Active v89 deployment routes 100% to version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, created 2026-12-15T04:30:16.168586Z.
+- Previous v88 version e24e7101-f494-4947-844a-e8c5a5b2721d was created 2026-12-15T03:48:03.657513Z, before D1 migration 0028 was applied at 2026-12-15 04:30:11.
+- v88 exists in version history but post-0028 schema compatibility is not proven. No Worker rollback was executed.
