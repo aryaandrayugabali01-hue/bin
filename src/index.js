@@ -1013,8 +1013,12 @@ if (path === '/api/auth/logout' && method === 'POST') {
       const existing=await env.DB.prepare('SELECT id FROM users WHERE email=? LIMIT 1').bind(email).first();
       if(existing)return fail('ID Admin sudah pernah digunakan.',409,'ADMIN_ID_EXISTS');
       const id=uuid(),passwordHash=await hashPassword(password),now=new Date().toISOString();
-      await env.DB.prepare("INSERT INTO users(id,email,display_name,password_hash,role,status,created_at,updated_at) VALUES(?,?,?,?,'admin','ACTIVE',?,?)").bind(id,email,username,passwordHash,now,now).run();
-      await audit(env,user,'ADMIN_CREATED','CONTROL_ACCOUNT',id,{username},request);
+      const results=await env.DB.batch([
+        env.DB.prepare("INSERT INTO users(id,email,display_name,password_hash,role,status,created_at,updated_at) VALUES(?,?,?,?,'admin','ACTIVE',?,?) ON CONFLICT(email) DO NOTHING").bind(id,email,username,passwordHash,now,now),
+        auditStatement(env,user,'ADMIN_CREATED','CONTROL_ACCOUNT',id,{username},request,true)
+      ]);
+      if(Number(results[0]?.meta?.changes||0)!==1)return fail('ID Admin sudah pernah digunakan.',409,'ADMIN_ID_EXISTS');
+      if(Number(results[1]?.meta?.changes||0)!==1)throw new Error('Admin creation audit was not committed.');
       return json({ok:true,admin:{id,username,status:'ACTIVE',createdAt:now}},201);
     }
     const ownerAdminStatus=path.match(/^\/api\/owner\/admins\/([0-9a-f-]+)\/status$/i);
