@@ -2509,3 +2509,10 @@ D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`: 24 tables, 28 migrati
 - Worker settings secret names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner bootstrap and Twelve Data key names are absent. No values were read.
 - Mode: production read-only Cloudflare metadata/SELECT and D1 export; isolated GitHub branch/PR edits only. No production writes, migration, provisioning, Worker deployment, public/auth modification, or balance/ledger/round/outcome change.
 
+---
+
+## Run 331 addendum — main workflow-only commit — 2026-12-19T12:42:51+07:00
+
+- Main now points to `4e1cbc4f9d2507b9965a4265f0626b6dd4e293b8` after merging PR #129. This commit changes only the existing Gate 0 restore workflow trigger and its test; it does not change Worker application source or Wrangler runtime configuration.
+- PR validation completed with production deploy SKIPPED. Main push CI `50450304756` was queued at this timestamp; final deploy status is pending.
+
