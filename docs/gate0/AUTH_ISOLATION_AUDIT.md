@@ -3579,3 +3579,15 @@ Cloudflare Worker secret inventory was read for names/types only. Present: `ADMI
 PR #133 candidate head `50b76fce38fc671536626c97af86f3f7caae3da6` passed exact-head CI run #2125 with 423/423 tests. General Codex review on that exact head reported no major issues. A separate explicit Codex security review was requested on 2026-12-19 and remains pending at this checkpoint. Candidate Owner bootstrap uses a single D1 batch to bind `owner_guard`, promote the first Member, issue the Owner session, write audit, and revoke the former Member session; its local D1 integration tests include rollback on audit failure and second-Member rejection. This is candidate-source/local-QA evidence, not deployed production proof.
 
 Production Owner readiness remains **NO-GO** because the required secret names are absent and provisioning is not permitted during Gate 0. Full evidence: [Run 334](evidence/run334-execution-evidence-20261219.md).
+
+ 
+## Run 334 continuation — Admin reactivation race found and patched — 2026-12-19T15:37:00+07:00
+
+Codex review of PR #133 identified a P2 race: an Admin login could pass the ACTIVE check before freeze, insert a session after the freeze batch revoked existing sessions, then become valid again when the account was reactivated.
+
+Candidate fix on PR #133 head `9d694e6d04e449d79a2ebb21fc19cd97c5326073`:
+- Reactivation now batches the guarded FROZEN→ACTIVE update, `ADMIN_UNFROZEN` audit insert, and `DELETE FROM sessions WHERE user_id=? AND changes()=1`.
+- Added static regression asserting session revocation is in the reactivation batch.
+- Added real Wrangler/local-D1 reproduction: freeze Admin, insert a synthetic late session (models the in-flight login race), reactivate, assert zero sessions remain and the late token receives 401.
+- PR #133 exact-head CI run #2131 is IN_PROGRESS at this checkpoint. Security re-review requested; no pass claimed.
+- Production Owner remains absent and required Owner secret names remain absent. No production changes.
