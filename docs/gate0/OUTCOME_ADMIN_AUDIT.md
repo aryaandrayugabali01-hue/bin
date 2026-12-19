@@ -1754,3 +1754,13 @@ The current user instruction explicitly names the 11 Dec ZIP and SHA-256 `37c951
 ## Run 334 continuation — deployed Worker v89 outcome and policy audit — 2026-12-19T15:42:30+07:00
 
 The active v89 source map shows `MIN_WIN_PROFIT_PERCENT=85`, `MAX_WIN_PROFIT_PERCENT=95`, total multiplier 18500–19500 bp, and `PROBABILITY` policy. `randomWinProfitPercent()` currently calls `secureRandomInt(11)`; this is implementation behavior, not a BOS-approved sampling distribution. No `BATCH_QUOTA` token or batch INSERT/UPDATE statements were found; a read-only `GET /api/admin/koin/batches` historical listing remains. The deployed Koin engine still sets maximum stake to 100,000.00 Koin, so production cap parity is NO-GO. Full evidence: [Worker v89 source parity](evidence/run334-worker-v89-source-parity.md).
+
+
+## Run 336 — live production outcome/policy guard verification — 2026-12-19T16:24:29+07:00
+
+- Live production policy and round insert triggers reject BATCH_QUOTA for new policy versions and rounds.
+- The underlying koin_policy_versions and koin_rounds table CHECK constraints still contain BATCH_QUOTA compatibility values and batch fields. The koin_policy_batches table remains present and has only a no-delete trigger; production migration 0033's insert/update retirement guards are not applied.
+- Production koin_policy_versions and koin_rounds are empty. No active batch policy is evidenced. The live schema therefore has partial PROBABILITY-only enforcement but incomplete batch-table write retirement.
+- Live settlement trigger enforces profit component 85–95 inclusive and total multiplier 18,500–19,500 bp. This confirms the current payout range at DB level; it does not determine the sampling distribution or when a profit value is locked for a round.
+- Live stake trigger still allows 100.00–100,000.00 Koin, not the approved 100.00–50,000.00 Koin.
+- No production writes; SELECT-only query metadata rows_written=0, changed_db=false.
