@@ -23,8 +23,8 @@
 
 ## 3. Production Worker snapshot
 
-- Worker `biner`: version 89, 100% traffic; deployment ID `f562e3d1-2a31-4f1c-94f3-64d2c29a66c4`; version ID `dbe7c89a-73af-4e2f-9914-2f0c75f7e6e4`.
-- SHA-256 of the read-only `content/v2` response payload: `e045bfe7c7f3bcbec9c8dd3e9f1b9a7cfd1a90d1a6c4c9a8a2c4f6a9a1a8c2b4`.
+- Worker `biner`: version 89, 100% traffic; deployment ID `f5623454-2c7c-451e-a0c2-fb59e28edff1`; version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`.
+- SHA-256 of the read-only `content/v2` response payload: `a62e46fda7c947733496838660dab931f89ab980d9229abe17c969caadfed9e4`.
 - Deployed v89 `currentUser` SQL does not enforce `owner_guard`; its Owner bootstrap path performs guard insert, role promotion and audit as separate D1 statements. This differs from current main source.
 - Deployed v89 does not contain the current main `requireKoinAdminUser` helper or the canonical market endpoint.
 - Production Worker secret binding names observed (names only): `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. No `OWNER_USERNAME`, `OWNER_PASSWORD` or `BINER_BOOTSTRAP_KEY` binding is present.
@@ -74,3 +74,16 @@
 
 **Production changes:** none. Public/auth pages, Worker, D1, balances, ledger, rounds, settlements, users, sessions and secrets unchanged.  
 **Next task:** `G0-RUN331-MAINLINE-OWNER-PRODUCTION-PARITY-AND-RESTORE-DISPATCH` — reconcile the current-main Owner/auth implementation with the deployed v89 release candidate, establish the authorized Owner custody path, and execute the existing manual restore workflow in isolated local D1 when a workflow-dispatch-capable path is available. Continue independent public/market checks while blocked.
+
+
+## Live metadata correction — 2026-12-19T11:38:57+07:00
+
+A second read-only Cloudflare API read corrected the Worker identifiers/fingerprint in the initial Run 330 capture:
+- Active deployment ID: `f5623454-2c7c-451e-a0c2-fb59e28edff1` (created 2026-12-15T04:30:16.168586Z).
+- Active version 89 ID: `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` (100% traffic).
+- Previous version 88 ID: `e24e7101-f494-4947-844a-e8c5a5b2721d`.
+- SHA-256 of the 2,570,868-character read-only `content/v2` response payload: `a62e46fda7c947733496838660dab931f89ab980d9229abe17c969caadfed9e4`.
+- Production Global pause state is `is_paused=0`; the read returned `rows_written=0`.
+- Confirmed current production counts: Owner 0; owner_guard 0; Koin accounts 0; Koin ledger 0; Koin rounds 0; policy versions 0; batch records 0.
+
+This correction supersedes the Worker deployment/version IDs and content fingerprint written in the first Run 330 capture. No production configuration changed.
