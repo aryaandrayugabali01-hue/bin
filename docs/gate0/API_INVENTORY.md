@@ -3157,3 +3157,12 @@ The live Worker has an active `* * * * *` Cron Trigger and a `scheduled()` handl
 - Production v89 binding metadata contains none of those names; production Owner and owner_guard counts are both zero. Therefore the Owner bootstrap endpoint cannot be considered production-ready.
 - Deploy workflow Owner preflight at `.github/workflows/deploy.yml:126` is conditional on CLOUDFLARE_API_TOKEN; migrations and deployment are similarly gated. No production preflight run is evidenced.
 
+
+
+## Run 323 — Member ownership and GET side-effect verification (2026-12-19T08:58:26+07:00)
+
+- Deployed v89 source uses the session-resolved `user.id` for `/api/koin/account`, `/api/koin/rounds`, round detail (`id AND user_id`) and `/api/koin/ledger`; client-supplied `user_id` is not used as the owner for those reads.
+- The same GET handlers invoke `settleDueRounds` before returning data; `/api/admin/koin/overview` also invokes it. Thus GET is not strictly read-only when due rounds exist: it can transition rounds, update materialized account balances and append settlement ledger events.
+- `settleDueRounds` uses a server-stored `planned_outcome` and conditional update `WHERE id=? AND status='RUNNING' AND ends_at<=?`; the trigger guards settlement state. Synthetic retry test confirms the second due-settlement attempt changes zero rows.
+- The live Worker v89 source lacks an `owner_guard` predicate in `currentUser`; the current-main fix is not deployed. Owner/Koin Admin source parity remains a critical blocker.
+- No production API mutation or user data read beyond aggregate counts was performed.
