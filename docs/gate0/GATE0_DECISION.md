@@ -8940,3 +8940,9 @@ No production resource or public/auth page changed in Run 344.
 - Koin accounts, ledger, rounds and policy versions are all 0; migration head remains 0028.
 - PR #133 migration 0034 is not applied to production. Candidate CI does not prove production Owner/session enforcement.
 - D1 reads only; rows_written=0; changed_db=false. **Gate 0 remains NO-GO.**
+
+
+## Run 344 supplemental — public viewport coverage
+
+- New 430×932 full-page JPEG captured; SHA-256 `59adea573a42b8e105f895e53190f2536074059bbb76a56fa346b72b5f681d09`. Together with Run 344's 360×844 and earlier 390×844 captures, mobile viewport evidence now covers 360/390/430 widths.
+- Desktop 1440×900 capture was rate-limited by Browser Rendering API (429; retry-after 10 seconds). Public route/asset completeness and quantitative same-version pixel/SSIM comparison remain PARTIAL. Gate 0 remains NO-GO.
