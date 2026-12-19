@@ -4770,3 +4770,17 @@ QA assertions and migration checks must be judged against the user-reaffirmed ZI
 - Cloudflare D1 Time Travel bookmark GET succeeded. No production restore or Worker rollback was executed; restore plan/entitlement and post-0028 rollback compatibility remain unverified.
 - Production migration head remains 0028 and Worker v89 remains at 100%; no deployment or D1 mutation.
 - Evidence: `docs/gate0/evidence/run339-current-main-live-d1-auth-market-20261219.md`.
+
+
+## Run 340 — production snapshot export and isolated restore rehearsal
+
+Workflow: [run #12 / 50494742301](https://github.com/aryaandrayugabali01-hue/bin/actions/runs/50494742301), current main `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5`.
+
+- Production D1 export was read-only. Export file: 53,243 bytes; SHA-256 `858a8ee3ccc54ecbfbddbd353aef895f5fbcdd96636f01f999c5e21537e9fd43`.
+- Snapshot was restored only into isolated local D1. Current main migrations 0029–0033 applied successfully; no remote migration or DML was run.
+- Verifier results: `BACKUP_RESTORE_VERIFIED=PASS`, `RESTORED_LOCAL_MIGRATION_HISTORY=PASS`, `RESTORED_LOCAL_INTEGRITY_CHECK=PASS`, `RESTORED_LOCAL_FOREIGN_KEYS=PASS`, `CANONICAL_KOIN_SYMBOL_SCHEMA=PASS`, `KOIN_MAX_STAKE_50000=PASS`, `BATCH_POLICY_RETIREMENT=PASS`, `GLOBAL_WINRATE_SEED_50=PASS`.
+- Restored snapshot counts: 1 Global policy / 1 active Global policy; 5 users; 1 active privileged actor; Koin accounts 0; ledger 0; rounds 0.
+- Full restored-clone regression: `npm run check` PASS; `npm test` PASS 422/422, 0 failed, 0 skipped. Temporary production/local SQL exports were deleted by the workflow cleanup step.
+- Scope limitation: this verifies a current production export and local restore/migration rehearsal. It does not prove Cloudflare point-in-time backup restoration, production D1 restore, or Worker rollback. Those remain unverified.
+
+No production D1 writes, migrations, user/account/ledger/round mutations, Worker deployment or traffic changes occurred.

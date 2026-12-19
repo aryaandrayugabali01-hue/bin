@@ -7174,3 +7174,14 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - Steps PASS: checkout current main, dependencies, read-only production D1 export, restore snapshot into isolated local D1 and apply current main migrations, restored-clone integrity/migration/Global policy verification.
 - Current main source/regression suite is still IN PROGRESS at this evidence capture. Do not claim full restore rehearsal complete until that step and cleanup pass.
 - Workflow restores only to isolated local D1 and deletes ephemeral snapshot files. Production D1 remains read-only; no Worker deployment.
+
+
+## Run 340 restore rehearsal completed
+
+- Workflow #12 / `50494742301` SUCCESS on current main `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5`.
+- Production D1 exported read-only: 53,243 bytes, SHA-256 `858a8ee3ccc54ecbfbddbd353aef895f5fbcdd96636f01f999c5e21537e9fd43`.
+- Restored only to isolated local D1; migrations 0029–0033 PASS; integrity, foreign keys, canonical symbols, 50,000 cap, BATCH_QUOTA retirement and Global 50% seed PASS.
+- Restored snapshot: 1 Global/active Global policy; 5 users; 1 active privileged actor; 0 Koin accounts/ledger/rounds.
+- `npm run check` PASS; `npm test` 422/422 PASS; cleanup deleted temporary SQL files.
+- Scope: current export/local restore rehearsal only. Cloudflare point-in-time backup restoration and production Worker rollback remain BELUM DIKETAHUI.
+- No production writes or deployment.

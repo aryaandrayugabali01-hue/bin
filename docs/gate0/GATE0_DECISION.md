@@ -8831,3 +8831,11 @@ This closes the exact deployed-source identity question only. It does not close 
 - Non-destructive workflow #12 exported production D1 read-only, restored it into isolated local D1, applied current main migrations, and passed restored-clone integrity/migration/Global policy checks.
 - Full current-main regression suite and cleanup are still in progress. Restore/rollback acceptance remains PARTIAL until the workflow completes; production rollback rehearsal remains unverified.
 - Gate 0 remains NO-GO.
+
+
+## Run 340 restore rehearsal completed — partial acceptance (2026-12-19)
+
+- Workflow #12 / `50494742301` succeeded. Read-only production export (53,243 bytes, SHA-256 `858a8ee3ccc54ecbfbddbd353aef895f5fbcdd96636f01f999c5e21537e9fd43`) restored to isolated local D1; migrations 0029–0033, integrity and verifier checks passed.
+- `npm run check` PASS; `npm test` 422/422 PASS; temporary SQL files deleted.
+- This closes the non-destructive current-snapshot export/local-restore rehearsal. It does not prove Cloudflare point-in-time backup restoration or production Worker rollback.
+- Restore/rollback area is PARTIAL, not GO. Overall Gate 0 remains NO-GO.

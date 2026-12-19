@@ -94,3 +94,12 @@ No public page, auth page, production Worker, production D1 schema/data, balance
 - Current main `src/koin-engine.js` sets profit component 85–95 inclusive and total multiplier 18500–19500 bp; this matches the 19 December correction.
 - Current source uses `secureRandomInt(11)`, but the product amendment explicitly leaves sampling distribution and factor-lock timing BELUM DIKETAHUI. No uniformity rule is inferred.
 - PR #135 `d0ac615765829a8c743bd573e3f7dda4c0b795a0` renames the misleading test title only; no payout logic change. CI pending.
+
+
+## Run 340 final restore rehearsal result
+
+- Workflow #12 / `50494742301` SUCCESS. Production D1 snapshot exported read-only (53,243 bytes; SHA-256 `858a8ee3ccc54ecbfbddbd353aef895f5fbcdd96636f01f999c5e21537e9fd43`).
+- Restored into isolated local D1; migrations 0029–0033, integrity, foreign keys, canonical symbol schema, 50,000 stake cap, batch policy retirement and Global 50% seed all PASS.
+- Restored clone counts: 1 Global/active Global policy, 5 users, 1 active privileged actor, 0 Koin accounts, 0 ledger, 0 rounds.
+- `npm run check` PASS; `npm test` 422/422 PASS; ephemeral SQL files deleted.
+- This is a non-destructive current-snapshot restore rehearsal only; point-in-time backup restoration and production Worker rollback remain unverified. No production D1 writes or deploy.
