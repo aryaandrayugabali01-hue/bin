@@ -14,6 +14,20 @@ test('Owner alone can list, create, and disable Admin accounts', () => {
   assert.match(worker, /ADMIN_DISABLED/);
 });
 
+
+test('Owner can freeze and reactivate Admin accounts without Member status authority', () => {
+  assert.match(worker, /ownerAdminStatus=path\.match\(\/\^\\\/api\\\/owner\\\/admins/);
+  assert.match(worker, /SELECT id,display_name,status,role FROM users WHERE id=\? AND role='admin'/);
+  assert.match(worker, /ADMIN_FROZEN/);
+  assert.match(worker, /ADMIN_UNFROZEN/);
+  assert.match(worker, /LAST_ACTIVE_ADMIN/);
+  assert.match(worker, /DELETE FROM sessions WHERE user_id=\? AND changes\(\)=1/);
+  assert.match(ui, /data-owner-admin-status="FROZEN"/);
+  assert.match(ui, /data-owner-admin-status="ACTIVE"/);
+  assert.match(ui, /Aktifkan kembali/);
+  assert.match(ui, /Bekukan/);
+});
+
 test('Managed Admin passwords use the existing PBKDF2 verifier and have a minimum length', () => {
   assert.match(worker, /password\.length<10\|\|password\.length>128/);
   assert.match(worker, /await hashPassword\(password\)/);
