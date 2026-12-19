@@ -1,99 +1,118 @@
-# Rekonsiliasi Kontrak BINER v1.1 — 19 Desember 2026
+# Rekonsiliasi Kontrak BINER v1.1 — ZIP Final sebagai Satu-satunya Acuan Aktif
 
-**Baseline paket historis:** BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip  
+**Sumber otoritatif:** BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip  
 **SHA-256:** 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad  
-**Revisi paket:** 11 Desember 2026  
-**Amendment produk aktif:** docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-15.md  
-**Amendment SHA (main):** 99b021f169ea5daaa26a056fafb8cb9b8ddc3f6e  
-**Status amendment:** APPROVED  
-**Baseline source:** main a50563416a4ae7a969aeba8c26a7555a7058b4a5  
-**Mode pemeriksaan:** non-production; D1 produksi hanya SELECT.
+**Sumber tingkat tertinggi:** README.md pada root ZIP  
+**Pengesahan paket:** 11 Desember 2026  
+**Repository baseline:** main a50563416a4ae7a969aeba8c26a7555a7058b4a5  
+**Batas pemeriksaan:** production D1 read-only; tidak ada perubahan produksi.
 
-## 1. Otoritas dan urutan keputusan
+## 1. Otoritas
 
-ZIP 11 Desember tetap menjadi paket spesifikasi historis dan sumber yang tidak boleh diubah. Namun, keputusan produk yang secara eksplisit diubah dan disahkan BOS pada 15 Desember dicatat dalam amendment tersendiri. Amendment tersebut mengungguli bagian ZIP yang secara spesifik diubah, tanpa mengganti seluruh isi ZIP.
+ZIP di atas adalah satu-satunya acuan pekerjaan aktif. README.md adalah sumber tingkat tertinggi. Dokumen amendment, ringkasan, commit message, migration comments, atau catatan repository di luar ZIP tidak boleh mengganti ketetapan ZIP tanpa instruksi BOS baru yang eksplisit.
 
-Karena itu, acceptance BINER v1.1 harus membaca keduanya:
-- ZIP untuk aturan yang tidak diubah.
-- Amendment 15 Desember untuk distribusi outcome, payout, Winrate awal, dan batas stake yang direvisi.
+Pemeriksaan SHA-256 terhadap salinan paket yang tersedia menghasilkan nilai yang sama seperti manifest paket. Paket berisi 64 file dan seluruh hash manifest cocok.
 
-## 2. Kontrak aktif setelah amendment 15 Desember
+## 2. Kontrak produk yang didukung ZIP
 
-| Area | Ketentuan aktif | Kondisi source/migration main | Penilaian |
-|---|---|---|---|
-| Outcome distribution | PROBABILITY only; BATCH_QUOTA resmi dihapus | Resolver membuat outcome dari Winrate efektif; API menolak field mode/batch; migration 0033 menutup batch writes | ALIGNED |
-| Global Winrate | 0.00%–100.00%, langkah 0.01%; default awal 50.00% | Migration 0031 seed 5000 bp jika belum ada Global policy dan actor Admin/Owner aktif tersedia | ALIGNED |
-| Per User Winrate | Override Winrate satu Member aktif/terverifikasi; mode distribusi tetap mengikuti Global | Per User policy menyimpan target Winrate; mode/batch tetap NULL | ALIGNED |
-| Outcome engine | Backend menentukan MENANG/KALAH dari snapshot Winrate efektif; bukan dari payout factor | secureRandomInt(10000) < effectiveWinrateBp | ALIGNED |
-| Multiplier MENANG | 11 nilai sama peluang: 1.85x–1.95x, langkah 0.01x, termasuk modal | secureRandomInt(11) menghasilkan profit component 85–95; hanya saat MENANG | ALIGNED |
-| Profit component | 85%–95% dari stake; BUKAN Winrate | winProfitPercent terpisah dari effectiveWinrateBp | ALIGNED |
-| Settlement math | Profit dibulatkan ke atas 0.01; total = modal + profit | Integer cents/BigInt; ceil (stake×profitPercent)/100; total = stake + profit | ALIGNED |
-| Stake ronde | 100.00–50,000.00 Koin inclusive | UI/server dan migration 0032 memakai batas yang sama; historical rounds dipertahankan | ALIGNED |
-| Koin | Dua desimal, closed-loop, non-cash, non-transferable; Top Up disabled | Backend ledger/provisioning; UI tidak menyediakan Top Up | ALIGNED |
+- Target Winrate Admin: 0–100%, mengendalikan distribusi MENANG/KALAH di server. Winrate aktual adalah metrik terpisah.
+- Scope GLOBAL adalah default semua akun.
+- PER_USER override hanya target user tersebut. Policy Per User minimal mengubah target Winrate; mode distribusi, batch size dan jadwal mengikuti Global pada rilis spesifikasi ini.
+- Global pause menghentikan ronde baru semua akun, termasuk akun dengan override Per User.
+- Kedua mode distribusi dipertahankan: PROBABILITY dan BATCH_QUOTA.
+- BATCH_QUOTA merencanakan jumlah MENANG/KALAH dalam setiap batch berdasarkan target efektif dan ukuran batch. Batch Global terpisah dari batch setiap scope Per User. Urutan alokasi diacak server. Sisa pembulatan, batch parsial, pergantian batch, dan batch belum selesai harus dicatat.
+- Policy version, effective time, actor, reason, active/pause, audit trail, dan snapshot immutable pada setiap ronde.
+- Payout MENANG: r adalah faktor kemenangan acak, 0.89 sampai 0.95 dengan langkah 0.01. Nilai kemenangan = M × r. Total hadiah = M + (M × r), sehingga total multiplier 1.89x–1.95x termasuk modal.
+- KALAH menghilangkan seluruh modal; tidak ada pengembalian atau hadiah.
+- Semua nilai Koin 2 desimal dan ROUND_UP ke 0.01. Gunakan integer cents/decimal arithmetic.
+- README memuat preset nominal UI sebagai contoh visual/produk, tetapi tidak menetapkan batas minimum/maksimum stake. ZIP juga tidak menetapkan angka awal numerik Global. Keduanya **BELUM DIKETAHUI** sampai ada instruksi yang memang menjadi bagian dari acuan aktif.
+- ZIP tidak menetapkan nilai numerik batch size atau aturan keputusan pembulatan kuota yang lengkap. Skema existing dapat dicatat sebagai fakta teknis, tetapi batas/algoritma itu tidak boleh dinyatakan sebagai keputusan produk tanpa bukti.
 
-**Larangan interpretasi:** angka 85%–95% adalah komponen profit dari multiplier total 1.85x–1.95x setelah hasil MENANG. Angka itu bukan Winrate, bukan probabilitas MENANG, dan tidak boleh dipakai untuk menentukan outcome.
+## 3. Fakta source dan migration saat ini
 
-## 3. Rekonsiliasi migration 0031–0033
+### 3.1 Outcome engine
 
-### Migration 0031 — Global Winrate awal 50%
+Source main:
+- resolvePolicy() mengembalikan distributionMode tetap PROBABILITY dan batchSize null.
+- startRound() menentukan hasil per ronde melalui secureRandomInt(10000) terhadap effectiveWinrateBp.
+- settleDueRounds() memilih profit 85–95% melalui randomWinProfitPercent().
+- MIN_WIN_PROFIT_PERCENT saat ini 85 dan MIN_TOTAL_MULTIPLIER_BP 18500.
+- Tidak ada allocator yang menggunakan koin_policy_batches, quota_wins, quota_remainder_numerator, rounds_allocated, atau wins_allocated.
 
-- Membuat satu Global policy PROBABILITY dengan target_winrate_bp=5000 hanya jika Global policy belum ada.
-- Memilih Admin/Owner aktif sebagai actor dan mencatat POLICY_ENABLED pada audit.
-- Idempotent; tidak menimpa policy Global yang sudah ada.
-- Jika belum ada actor berwenang, migration tidak membuat policy atau akun Owner palsu.
-- Produksi saat ini memiliki satu Admin aktif dan belum memiliki policy Koin, sehingga seed akan memiliki actor yang sah ketika migration dijalankan dalam change window.
+**Status:** tidak memenuhi mode BATCH_QUOTA dan batas payout bawah dari ZIP. Engine perlu diimplementasikan/diuji terhadap kedua mode tanpa menyamakan Winrate dengan faktor payout.
 
-**Status:** sesuai amendment 15 Desember.
+### 3.2 Migration 0028
 
-### Migration 0032 — Stake 100 sampai 50.000 Koin
+Production D1 saat ini berada pada migration 0028. Trigger aktif:
+- menolak Global policy selain PROBABILITY;
+- menolak penyimpanan ronde BATCH_QUOTA;
+- menerima win_profit_percent 85–95;
+- menerima total_multiplier_bp 18500–19500.
 
-- Mengganti trigger untuk round baru: minimum 10.000 cents (100 Koin), maksimum 5.000.000 cents (50.000 Koin).
-- Historical rounds tidak diubah atau dihapus.
-- UI Member dan validasi backend main saat ini memakai nilai 100–50.000 yang sama.
+**Status:** bertentangan dengan ZIP karena batch round/Global BATCH_QUOTA diblokir dan payout 85–88% serta total 1.85x–1.88x dapat diterima, padahal ZIP mensyaratkan profit factor mulai 0.89 dan total multiplier mulai 1.89x.
 
-**Status:** sesuai amendment 15 Desember.
+### 3.3 Migration 0031
 
-### Migration 0033 — Retire BATCH_QUOTA
+0031 menginisialisasi Global Winrate ke 50.00%. ZIP tidak menetapkan nilai awal numerik Global.
 
-- Menolak Global policy baru selain PROBABILITY.
-- Mempertahankan aturan Per User: row Per User hanya berisi target Winrate; mode/batch NULL dan mewarisi Global.
-- Menolak insert/update ke koin_policy_batches yang hanya dipertahankan untuk kompatibilitas riwayat.
-- Tidak menghapus riwayat batch lama.
+**Status:** tidak mendapat dukungan dari ZIP. Jangan terapkan migration ini di produksi sebagai keputusan produk. Nilai awal tetap BELUM DIKETAHUI sampai sumber aktif menetapkannya.
 
-**Status:** sesuai amendment 15 Desember.
+### 3.4 Migration 0032
 
-## 4. Payout dan settlement
+0032 membatasi ronde baru hingga 50,000 Koin. ZIP tidak menetapkan min/max nominal.
 
-Pada source main:
-- Outcome Winrate dibangkitkan terpisah memakai secureRandomInt(10000) dan effective Winrate basis points.
-- Hanya setelah outcome MENANG, backend memilih profit component 85–95 dengan 85 + secureRandomInt(11). Helper memakai CSPRNG rejection sampling untuk menghindari modulo bias.
-- Total multiplier adalah 100% modal + profit component, yaitu 1.85x–1.95x termasuk modal.
-- Profit dihitung dengan integer cents/BigInt dan pembulatan ke atas; total payout adalah stake + profit.
-- KALAH menerima total payout 0 dan seluruh stake yang sudah di-reserve dikonsumsi.
-- Settlement mengubah status hanya jika ronde masih RUNNING dan sudah jatuh tempo; conditional state transition serta trigger D1 menjadi concurrency guard/idempotency.
+Fakta teknis yang berbeda: trigger live pada migration 0026/production 0028 memiliki batas 100–100,000 Koin. Itu adalah kondisi existing yang terukur, bukan keputusan produk dari ZIP. 0032 mempersempit maksimum menjadi 50,000 tanpa dukungan dari sumber aktif.
 
-Migration 0028 produksi menetapkan win_profit_percent 85–95 dan total_multiplier_bp 18500–19500, serta memeriksa konsistensi aritmetika settlement. Batas ini cocok dengan amendment; **tidak diperlukan koreksi payout-range terhadap migration 0028**.
+**Status:** belum dapat diterima sebagai aturan produk; jangan terapkan batas 50,000 ke produksi.
 
-## 5. Selisih source main dan produksi
+### 3.5 Migration 0033
 
-Produksi D1 biner-db masih pada migration 0028; migration 0029–0033 belum diterapkan. Dengan demikian:
-- Payout validator migration 0028 sudah sesuai.
-- Seed Global 50% dari 0031 belum diterapkan.
-- Stake cap 50.000 dari 0032 belum aktif di D1 produksi; trigger lama masih mempunyai batas lebih tinggi.
-- Retire BATCH_QUOTA dari 0033 belum aktif penuh. Trigger 0028 sudah menolak Global BATCH_QUOTA policy dan BATCH_QUOTA round, tetapi tabel koin_policy_batches masih dapat menerima direct Per User batch row sampai trigger migration 0033 terpasang.
-- Koin accounts, ledger, rounds, policy versions, batches dan policy audit produksi semuanya masih 0 baris.
+0033 membuat trigger yang menolak Global policy non-PROBABILITY dan menolak insert/update ke koin_policy_batches. Migration 0028 juga memiliki trigger yang menolak semua batch round.
 
-Pemeriksaan agregat produksi Run 322: 1 Admin aktif, 4 Member aktif, 0 Owner aktif, 0 owner_guard, 4 session. D1 query read-only melaporkan rows_written=0, changed_db=false.
+**Status:** langsung bertentangan dengan ZIP yang mempertahankan BATCH_QUOTA. Migration chain perlu diperbaiki sebelum rilis; mempertahankan history batch lama saja tidak memenuhi spesifikasi mode batch aktif.
 
-Worker biner produksi masih v89 / 100% traffic. Source-map provenance Run 317 menunjukkan engine v89 cocok dengan commit lama 2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f; engine tersebut sudah Probability-only dan memakai payout 85–95% / total 1.85x–1.95x. Namun v89 belum memiliki Owner guard/session checks current-main. Jadi blocker deploy utama bukan payout range, melainkan Owner/source parity dan acceptance Gate 0.
+## 4. Fakta schema D1 existing untuk batch
 
-## 6. Acceptance tests dan release boundary
+Schema production 0028 masih mempunyai tabel koin_policy_batches dengan field:
+- scope_key dan policy_scope GLOBAL/PER_USER;
+- target_user_id;
+- global_policy_version dan user_policy_version;
+- target_winrate_bp;
+- batch_size (constraint teknis existing 2–10,000);
+- quota_wins, quota_remainder_numerator, quota_rounding_adjustment;
+- rounds_allocated, wins_allocated, status OPEN/CLOSED/PARTIAL;
+- partial unique index satu batch OPEN per scope_key.
 
-- Unit tests memeriksa Winrate terpisah dari payout, 11 nilai multiplier total 1.85x–1.95x, CSPRNG, settlement math, dan validasi stake.
-- CI harus menerapkan seluruh migration ke Wrangler local D1 dan menjalankan integration test Owner serta A/B Member ownership.
-- BATCH_QUOTA tidak boleh muncul sebagai mode aktif pada policy/API/round.
-- Production restore serta Worker rollback belum terbukti melalui rehearsal yang lengkap; bookmark D1 atau tes SQLite saja bukan bukti restore berhasil.
-- Identitas Owner produksi, approver, custodian utama/cadangan, dan recovery authority masih BELUM DIKETAHUI.
-- No production provisioning, D1 migration, Worker deployment, secret write, or traffic change is included in this reconciliation.
+Ini membuktikan sebagian struktur penyimpanan batch sudah ada. Ini belum membuktikan allocator berjalan, batch Global/Per User terisolasi saat ronde dibuat, random ordering, aturan sisa kuota, batch rollover, concurrency, atau recovery. Rentang 2–10,000 berasal dari schema existing, bukan angka yang ditetapkan ZIP; perlu ditandai sebagai fakta batas schema sampai diverifikasi apakah harus dipertahankan.
 
-**Decision: NO-GO** sampai Owner/bootstrap production, source parity Worker, restore/rollback rehearsal, dan acceptance Gate 0 lain memperoleh bukti lengkap.
+Per User policy row menyimpan override target user; mode dan batch size mewarisi Global. Namun setiap Per User scope wajib memiliki batch accounting terpisah dari Global dan dari Per User lain.
+
+## 5. Migration mismatch dan change plan
+
+Sebelum production:
+1. Perbaiki chain migration agar mode PROBABILITY dan BATCH_QUOTA sama-sama dapat disimpan serta dipakai ronde; hapus efek retirement batch dari 0033 atau supersede secara eksplisit dalam migration baru. Pertahankan batch history.
+2. Koreksi payout snapshot/settlement agar profit factor 89–95% dan total multiplier 18900–19500 basis points. Gunakan new migration karena migration 0028 sudah live; jangan menulis ulang history produksi.
+3. Tahan migration 0031 dan 0032 dari deployment sampai nilai awal Global dan stake min/max memiliki keputusan yang didukung sumber aktif. Existing production stake guard 100–100,000 adalah fakta baseline, bukan persetujuan perubahan.
+
+**Detail yang belum dinyatakan ZIP:** aturan pembulatan kuota integer saat target×batch_size menghasilkan pecahan, cara membawa sisa lintas batch, dan angka initial Global/stake bounds. Implementasi tidak boleh memilih angka atau aturan itu secara diam-diam. Remainder/rounding/partial/unfinished batches harus dapat diaudit berdasarkan keputusan eksplisit.
+
+## 6. QA yang sudah terbukti
+
+- Owner bootstrap concurrency test: real Wrangler Worker + isolated local D1; empat Member bootstrap claims menghasilkan satu singleton Owner dan tiga conflict; tidak menyentuh production.
+- Candidate PR #126 menambahkan A/B Member Koin isolation terhadap Worker + isolated local D1; saldo, reserved, rounds, detail, dan ledger diuji dengan user_id/userId spoofing. Hasil harus dibaca pada exact-head CI terbaru.
+- CI pada source main tidak otomatis membuktikan kontrak ZIP. Test yang hanya memvalidasi perilaku saat ini tidak boleh diberi label sebagai product acceptance apabila perilaku tersebut bertentangan dengan ZIP.
+
+## 7. Release decision
+
+**Gate 0: NO-GO.**
+
+Alasan utama:
+- BATCH_QUOTA belum tersedia di engine dan diblokir oleh trigger/migration 0028/0033.
+- Payout engine masih menggunakan minimum 85%, bukan ZIP minimum 89%.
+- Migration 0031 menambahkan nilai awal 50% yang tidak ditentukan ZIP.
+- Migration 0032 menambah cap 50,000 yang tidak ditentukan ZIP dan lebih rendah dari existing live schema max100,000.
+- Owner produksi/guard belum tersedia; v89 deployment source parity dan custody belum lulus.
+- Production D1 restore dan Worker rollback rehearsal belum dilakukan.
+- Batch integer rounding semantics belum lengkap dalam ZIP; perlu dicatat sebagai belum diketahui, tidak boleh diisi dengan asumsi.
+
+Tidak ada production migration, provisioning, D1 mutation, Worker deployment, secret write, atau traffic change dalam rekonsiliasi ini.
