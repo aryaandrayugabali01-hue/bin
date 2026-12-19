@@ -486,6 +486,16 @@ async function controlLogin(request, env, role) {
   const body = await readJson(request);
   const username = String(body.username || '').trim();
   const password = String(body.password || '');
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  const limiterKeys = [
+    ('control-login:' + role + ':ip:' + ip).slice(0, 220),
+    ('control-login:' + role + ':user:' + username.toLowerCase()).slice(0, 220)
+  ];
+  // Apply the dual rate limit before any managed-account PBKDF2 verification.
+  // Otherwise a blocked username can still force expensive password hashing work.
+  if (!(await admitDualRateLimitAttempt(env, limiterKeys))) {
+    return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
+  }
   let matched = credentials.some(item => constantTimeEqual(username, item.username) && constantTimeEqual(password, item.password));
   let account = null;
   let managedAccountFound = false;
@@ -502,16 +512,8 @@ async function controlLogin(request, env, role) {
   if (role === 'admin' && credentials.length === 0 && !managedAccountFound) {
     return fail('Akun Admin belum dikonfigurasi. Tambahkan pasangan ADMIN_USERNAME dan ADMIN_PASSWORD (atau ADMIN_USERNAME2 dan ADMIN_PASSWORD2) pada Cloudflare Worker Secrets.', 503, 'CONTROL_LOGIN_NOT_CONFIGURED');
   }
-  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
-  const limiterKeys = [
-    ('control-login:' + role + ':ip:' + ip).slice(0, 220),
-    ('control-login:' + role + ':user:' + username.toLowerCase()).slice(0, 220)
-  ];
-  if (!(await admitDualRateLimitAttempt(env, limiterKeys))) {
-    return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
-  }
   if (!matched) return fail('Username atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
-  await env.DB.prepare('DELETE FROM auth_attempts WHERE key=?').bind(limiterKeys[1]).run();
+  await env.DB.prepare('DELETE FROM auth_attempts WHERE key IN (?,?)').bind(limiterKeys[0], limiterKeys[1]).run();
   if (!account) account = await ensureControlUser(env, role, username);
   const maxAge = role === 'owner' ? 4 * 60 * 60 : 2 * 60 * 60;
   const cookieName = role === 'owner' ? 'biner_owner_session' : 'biner_admin_session';
@@ -523,7 +525,6 @@ async function controlLogin(request, env, role) {
   };
   return json({ ok: true, authenticated: true, user: user }, 200, { 'Set-Cookie': sessionCookie(token, maxAge, cookieName, role === 'owner' ? 'Strict' : 'Lax') });
 }
-
 async function rateLimitAuth(env, key, success) {
   const now = Math.floor(Date.now() / 1000);
   if (success) {
