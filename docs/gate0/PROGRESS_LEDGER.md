@@ -6795,3 +6795,10 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - Current main addendum now records sampling distribution/seed/generator/factor-lock timing as BELUM DIKETAHUI and describes secureRandomInt only as source-level behavior. No production change.
 - Main push CI after merge was queued at checkpoint. PR #128 remains stale/draft/mergeable=false and requires UI sync with main plus fresh exact-head CI and independent review.
 - Worker deployment ID corrected to f5623454-2c7c-451e-a0c2-fb59e28edff1; Worker v89 100%; D1 migration 0028.
+
+## Run 332 final Owner/CSRF branch synchronization (2026-12-19T13:41:23+07:00)
+
+- Closed stale PR #128 without merge: its base was behind current main and its UI still contained retired koin-topup-detail. No PR #128 code was merged or deployed.
+- Created current-main branch security/owner-csrf-main-sync-20261219 and PR #133. Base 0585fea76ab3b957595946a0a293020cf2a555dc; head 64bc337408a020ec180f28a952bcc0f83ab59c36; mergeable=true; exact-head CI run 50455665456 in progress.
+- PR #133 carries the role-bound cookie/CSRF changes, Owner Admin freeze/reactivate and atomic permanent-disable fixes, and local D1 regressions. Its UI is based on current main, so the PR #127 Top Up detail-route removal remains intact.
+- Independent security review pending; do not merge until CI and review pass. No production Worker/D1/user/Koin/round changes.
