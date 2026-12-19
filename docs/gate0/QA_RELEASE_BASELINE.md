@@ -4695,3 +4695,13 @@ QA assertions and migration checks must be judged against the user-reaffirmed ZI
 - Main push workflow run for 52c7bcd was not yet returned by GitHub at capture. The merge is documentation/test-only.
 - PR #133 remains open/unmerged at b9727f93d18ed4c63d050b08ce92c53c6adb73a1; CI #2144 SUCCESS 424/424; security re-review pending.
 - No production deployment or D1 mutation.
+
+
+## Run 336 — exact-head candidate CI and deployment control — 2026-12-19T16:24:29+07:00
+
+- PR #133 new head f19e46144e30ba2534390da56961a46a697ecd06; exact-head CI #50470936313 QUEUED. No pass claimed for this head. Previous head b9727f93d18ed4c63d050b08ce92c53c6adb73a1 passed #2144 with 424/424; that result is not carried forward to the new commits.
+- PR #133 now includes an atomic Owner Admin creation/audit D1 batch and a local Wrangler/D1 integration regression that forces an ADMIN_CREATED audit failure and checks account/audit rollback.
+- PR #134 was merged into main as 52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5; its exact-head CI #2145 passed 422/422, npm run check and the full isolated D1 migration chain; production deploy skipped.
+- Main .github/workflows/deploy.yml allows production deployment only by manual workflow_dispatch on main with release_authorized=YES, approve_d1_migrations=YES, approve_worker_deploy=YES, exact audit branch head containing GATE0_DECISION: GO, and separate BACKUP_RESTORE_VERIFIED: PASS and WORKER_ROLLBACK_VERIFIED: PASS evidence. Normal PR/push validation does not deploy production.
+- Production D1 still applies only through 0028. No production D1 restore or Worker traffic rollback rehearsal has been performed.
+- No production deployment or mutation. Gate 0 remains NO-GO.
