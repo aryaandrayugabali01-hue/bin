@@ -6336,3 +6336,15 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Production changes: NONE. Public/auth pages, Worker, traffic, D1 schema/data, balances, ledger, rounds, settlements, users, sessions, and secrets unchanged.
 - Gate 0 remains NO-GO.
 - Next exact task: `G0-RUN319-PUBLIC-BASELINE-HTTP-STATUS-AND-FIXED-VIEWPORT-CAPTURE`. Reattempt read-only public route status/screenshot capture using an available supported browser path; if the transport still fails before HTTP, preserve BELUM DIKETAHUI and continue another independent Gate 0 check.
+
+
+## Run 318 addendum — public baseline and CI closeout (2026-12-19)
+
+- Browser Run/Playwright resolved the live public baseline transport. Current Worker v89 returned 39 HTTP 200 across the 40-route smoke set; the synthetic MOU identifier returned expected HTTP 410. All 22 static assets, public/legal aliases, auth entry routes, health/config/market GET routes were checked.
+- Captured 12 rendered screenshots after networkidle at 390×844, DPR1, JPEG quality60, HeadlessChrome159. SHA-256 metadata and base64 evidence are under `docs/gate0/evidence/public/run318-v89/`. Side-by-side root comparison with v65 shows no material visual change; exact pixel/SSIM remains unrun because browser engines differ (Chrome152 vs HeadlessChrome159).
+- Updated `PUBLIC_BASELINE.md`; public baseline route/status/screenshot capture is PASS for this 40-route set. Positive MOU bearer path and pixel/SSIM remain BELUM DIKETAHUI.
+- Candidate PR #126 exact head `c577c2bc6d83ba0f8801081df416bcee86d651f2`; Actions #50418365147 SUCCESS. `npm run check && npm test` passed; TAP 413/413, 0 failed, 0 skipped. Full migration history and restore regression ran on local D1 only. Deployment job SKIPPED.
+- Evidence commits: public smoke `3ee27d9d7ec07711ae7d14999247d2ba8f0b6b7c`; public baseline `dcd5deb26cea1fecc19de411d3443e3861905334`; screenshot evidence includes commits `35dfdc18aa62f68eda82b465e86f0cf5ac108306` through `e4e49bb8193a1fb3b30ff79360c1d6da29876a33`; QA baseline update `1aa95ec3e488116cd4234020c21e08ed63a09251`.
+- Gate 0 remains NO-GO due production Owner custody/secrets and Worker source parity, payout/BATCH_QUOTA trigger mismatch, live A/B Koin isolation, and production restore/rollback evidence.
+- Production changes: NONE.
+- Next exact task: `G0-RUN319-OUTCOME-PAYOUT-BATCH-TRIGGER-CONTRACT-RECONCILIATION-QA`. Reconcile production trigger SQL, candidate migrations, outcome/payout engine, and active ZIP contract using read-only production inspection plus isolated local D1 tests. No production DDL/DML.
