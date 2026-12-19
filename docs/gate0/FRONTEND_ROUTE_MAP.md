@@ -1,3 +1,15 @@
+## Run 329 Member route candidate and exact-head validation
+
+- Main HEAD: `a50563416a4ae7a969aeba8c26a7555a7058b4a5`.
+- PR #127 exact head `e2c68c6eeb82bbce48ae269cc93946b5b6c1ee7b`, Actions #50433956503: **419/419 PASS**; deploy SKIPPED.
+- PR #127 removes the dormant `koin-topup-detail` route/detail view and log-detail click handler from the authenticated Member route map. The disabled “Top Up Segera Hadir” placeholder remains. This is candidate-only and not deployed/merged.
+- No public/auth render path changed. Full 14 derived-state and 3 Admin Winrate screen acceptance, responsive screenshots and production v89 parity remain incomplete.
+- Overall frontend acceptance remains **PARTIAL / NO-GO**.
+
+Evidence: `evidence/run329-live-authority-ci-d1-reconciliation-20261219-1031wib.md`.
+
+---
+
 ## Current Member UI reconciliation — Run 327/328 (2026-12-19)
 
 This current summary supersedes older route-map conclusions below where they conflict. Older run entries are retained as historical evidence.
