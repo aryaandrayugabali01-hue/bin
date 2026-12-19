@@ -2572,3 +2572,8 @@ The exact raster bytes are embedded in self-contained SVG evidence files:
 - [Terms](evidence/public-terms-390-20261219.svg)
 
 The screenshot endpoint did not expose origin HTTP status. Status/redirect/header checks, remaining public routes/assets, same-version historical baseline, and pixel/SSIM comparison remain BELUM DIKETAHUI. The Browser Rendering content endpoint was rate-limited by Cloudflare API (429); this is not an origin status. Public baseline is improved but incomplete. Full evidence: [Run 334 screenshot evidence](evidence/run334-public-screenshot-evidence.md).
+
+ 
+## Run 334 continuation — privacy HTML capture — 2026-12-19T15:40:00+07:00
+
+A single Cloudflare Browser Rendering `/content` request for `https://biner.my.id/privacy` succeeded and returned rendered HTML (title: `Kebijakan Privasi | BINER`; page language `id`; robots `index,follow`). The API response did not expose the origin HTTP status. A subsequent metadata-only request was rate-limited by Cloudflare API HTTP 429 (Ray ID `a6c51aed7cdf42ae-SJC`). This is not an origin status. The three screenshot captures remain the visual evidence; HTTP status/redirect/headers remain BELUM DIKETAHUI.
