@@ -665,11 +665,35 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     });
     assert.equal(frozenAdminPortal.status, 401, 'frozen Admin session must no longer authenticate');
 
+    const lastAdminToken = 'qa-last-active-admin-' + randomUUID();
+    const lastAdminTokenHash = hash(lastAdminToken);
+    await executeSqlFile(workspace, persistDir, 'seed-last-active-admin-session.sql',
+      'INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (' +
+        [lastAdminTokenHash,secondAdminId,expires].map(sqlLiteral).join(',') + ');'
+    );
+    const lastAdminBefore = queryRows(workspace, persistDir,
+      'SELECT status,(SELECT COUNT(*) FROM sessions WHERE user_id=' + sqlLiteral(secondAdminId) + ') AS sessions,' +
+      " (SELECT COUNT(*) FROM audit_logs WHERE entity_id=" + sqlLiteral(secondAdminId) + " AND action='ADMIN_FROZEN') AS frozen_audits FROM users WHERE id=" + sqlLiteral(secondAdminId)
+    )[0];
+    assert.equal(lastAdminBefore.status, 'ACTIVE');
+    assert.equal(Number(lastAdminBefore.sessions), 1);
+
     const blockLastActiveAdmin = await api(base, '/api/owner/admins/' + secondAdminId + '/status', {
       ...ownerHeaders, method:'POST', body:{ status:'FROZEN' }
     });
     assert.equal(blockLastActiveAdmin.status, 409, 'Owner must not freeze the last active Admin');
     assert.equal((await blockLastActiveAdmin.json()).error.code, 'LAST_ACTIVE_ADMIN');
+    const lastAdminAfter = queryRows(workspace, persistDir,
+      'SELECT status,(SELECT COUNT(*) FROM sessions WHERE user_id=' + sqlLiteral(secondAdminId) + ') AS sessions,' +
+      " (SELECT COUNT(*) FROM audit_logs WHERE entity_id=" + sqlLiteral(secondAdminId) + " AND action='ADMIN_FROZEN') AS frozen_audits FROM users WHERE id=" + sqlLiteral(secondAdminId)
+    )[0];
+    assert.equal(lastAdminAfter.status, 'ACTIVE', 'rejected last-Admin freeze must preserve the Admin status');
+    assert.equal(Number(lastAdminAfter.sessions), Number(lastAdminBefore.sessions), 'rejected last-Admin freeze must preserve all Admin sessions');
+    assert.equal(Number(lastAdminAfter.frozen_audits), Number(lastAdminBefore.frozen_audits), 'rejected last-Admin freeze must not write a false ADMIN_FROZEN audit event');
+    const lastAdminSessionStillWorks = await api(base, '/api/admin/koin/overview', {
+      cookieName:'biner_admin_session', token:lastAdminToken
+    });
+    assert.equal(lastAdminSessionStillWorks.status, 200, 'the last active Admin session must remain valid after a rejected freeze');
 
     const unfreezeFirstAdmin = await api(base, '/api/owner/admins/' + adminId + '/status', {
       ...ownerHeaders, method:'POST', body:{ status:'ACTIVE' }
