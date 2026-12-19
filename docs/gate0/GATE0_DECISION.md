@@ -8774,3 +8774,23 @@ Production D1 SELECT metadata: rows_written=0; changed_db=false. No production W
 | 10. Overall | Production parity, Owner readiness/security acceptance, complete public baseline, exact market rights/mapping, restore/rollback and live acceptance remain incomplete. | **NO-GO** |
 
 Evidence: `docs/gate0/evidence/run339-current-main-live-d1-auth-market-20261219.md`. Production D1 reads only; rows_written=0; changed_db=false. No production resource, public/auth page, user/session, balance, ledger, round, settlement, secret or traffic was changed.
+
+
+# Current superseding Gate 0 decision — Run 340 (2026-12-19T20:26:15+07:00)
+
+**GATE0_DECISION: NO-GO**
+
+| Gate area | Run 340 evidence | Status |
+|---|---|---|
+| 1. Baseline identity | Main `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5`; Worker v89 at 100%; D1 binding/UUID confirmed; applied migration head 0028. | PARTIAL |
+| 2. Public baseline | Existing /, /privacy and /terms 390×844 evidence remains. Full route/asset sweep, 360/430/desktop screenshots and quantitative same-version visual comparison remain incomplete. | PARTIAL |
+| 3. Frontend | Nine-screen source map exists; complete 14 derived states, three Admin screens, responsive acceptance and deployed-v89 parity remain incomplete. | PARTIAL |
+| 4. API | PR #133 candidate now fences policy, pause and provisioning writes against current actor status/auth_epoch. New exact head `ef23a2b88f0d2c0613bb6295e6e436a62d2333ed` is non-production; CI #2161 is still running and live v89 API parity is unverified. | NO-GO |
+| 5. DB/ledger | Production D1 remains at 0028; users/sessions have no `auth_epoch`; Owner/owner_guard are 0/0; Koin accounts, Admin operations, ledger, rounds, policies and policy audit are empty; stake maximum remains 100,000; 50,000 cap and batch-table retirement migration are not live. | NO-GO |
+| 6. Outcome/Admin | Production payout trigger remains 85–95 profit component and 1.85x–1.95x total return. No live Koin policy/round/account acceptance exists; sampling distribution and factor-lock timing remain unspecified at product level. | NO-GO |
+| 7. Market | Main source still lacks exact XAU/USD, EUR/USD and 30m. Official provider documentation establishes licensing requirements, but BINER plan/permission/attribution and exact pair entitlement are not evidenced. | NO-GO |
+| 8. Auth/ownership | PR #133 contains a new atomic stale-Admin-write fence and local D1 regression, but exact-head CI and explicit security review are pending. Production lacks Owner secret bindings, Owner identity, owner_guard and auth_epoch migration. | NO-GO |
+| 9. QA/release | Exact-head CI #2161 source pack and isolated migration steps pass; `npm run check && npm test` remains in progress. Production restore and Worker rollback rehearsal remain unverified. | PARTIAL |
+| 10. Overall | Owner/bootstrap readiness, deployed schema/source parity, public baseline, market rights/mapping, production restore/rollback and live acceptance remain incomplete. | **NO-GO** |
+
+Evidence: `evidence/run340-admin-freeze-inflight-write-guard-20261219.md`. Production D1 checks were read-only; rows_written=0; changed_db=false. No production Worker/D1/data, public/auth page, user/session, balance, ledger, round, settlement, secret, domain or traffic changed.

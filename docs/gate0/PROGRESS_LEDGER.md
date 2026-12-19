@@ -7103,3 +7103,10 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - Cloudflare secret-binding names only: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Missing Owner binding names: `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY`; `TWELVE_DATA_API_KEY` also absent. No secret values were accessed.
 - Read-only PRAGMA confirms production `users` and `sessions` do not contain `auth_epoch`; D1 migration head remains 0028. Owner/owner_guard remain 0/0.
 - Evidence appended to `AUTH_ISOLATION_AUDIT.md` and Run 340 evidence. Gate 0 remains NO-GO.
+
+
+## Run 340 review response and decision refresh
+
+- Replied to the new PR #133 P2 review comment (review comment ID `4987878412`) with the exact candidate commit and regression scope. Reply ID: `4988103132`. The thread remains unresolved pending exact-head CI.
+- Current audit branch commit after Run 340 evidence: `2d01fbea9a457c54a99fd2ba2b4ba2867efed96e`.
+- Gate 0 decision matrix was refreshed in `GATE0_DECISION.md`; status remains NO-GO.
