@@ -108,3 +108,10 @@ Poll Actions run `50499708022` for PR #133. If validation fails, repair the exac
 - PR #133 candidate head `6eb291df2c67f8d79d59b7b5d2059bd1f7144a85` passed Actions run `50500180376`: `npm run check` and `npm test` completed successfully, 429/429 tests, 0 failures, 0 skipped. Production deploy job was skipped.
 - Candidate branch comparison against current main `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5`: 52 commits ahead, 0 behind. PR #133 remains open/unmerged; no independent APPROVED security review is present.
 - Restore workflow run `50500269060` has completed the production read-only export, isolated local restore, migrations 0029–0033, and restore verifier successfully. The final current-main source/test step remained IN_PROGRESS at capture.
+
+## Final Run 342 checkpoint — restore workflow PASS — 2026-12-19T21:45:26+07:00
+
+- Actions run `50500269060` completed SUCCESS. Verifier output: `BACKUP_RESTORE_VERIFIED: PASS`, `RESTORED_LOCAL_MIGRATION_HISTORY: PASS`, `RESTORED_LOCAL_INTEGRITY_CHECK: PASS`, `RESTORED_LOCAL_FOREIGN_KEYS: PASS`, `CANONICAL_KOIN_SYMBOL_SCHEMA: PASS`, `KOIN_MAX_STAKE_50000: PASS`, `BATCH_POLICY_RETIREMENT: PASS`, `GLOBAL_WINRATE_SEED_50: PASS`.
+- Restored local clone state: Global policy configured, 1 active Global policy row; 5 users, 1 active privileged actor; Koin accounts=0, ledger=0, rounds=0. Production D1 was exported read-only; all restore/migrations occurred only on isolated local D1. Ephemeral SQL files were deleted.
+- Current-main source/regression suite in the same workflow: `npm run check` PASS; `npm test` PASS, 422/422, 0 failures, 0 skipped. Workflow conclusion SUCCESS.
+- Worker rollback rehearsal remains unverified; local D1 restore does not prove Cloudflare PIT restore or Worker rollback.
