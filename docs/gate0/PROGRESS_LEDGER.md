@@ -6981,3 +6981,20 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 
 - Browser Rendering /content confirms /terms HTTP 200, title Syarat dan Ketentuan | BINER, 19,794 HTML characters and restrictive CSP/security headers.
 - Canonical public routes /, /privacy and /terms now all have HTTP 200 evidence. Existing Run 334 screenshots remain the 390×844 raster baseline; remaining routes/assets and quantitative visual comparison remain open.
+
+
+## Run 336 — Owner Admin atomic audit, PR #133 and live parity — 2026-12-19T16:24:29+07:00
+
+- Reopened the exact authoritative Library ZIP. SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad matches; ZIP integrity PASS; internal manifest 64/64 file hashes PASS.
+- Verified current main 52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5.
+- PR #133 latest head f19e46144e30ba2534390da56961a46a697ecd06, OPEN/UNMERGED. Exact-head CI #50470936313 is QUEUED; no test pass claimed for this new head.
+- Security review found the Owner Admin create path wrote the account and ADMIN_CREATED audit separately. Updated PR #133 to use one D1 batch with a conditional immutable audit insert and duplicate-email conflict handling. Added a static regression plus real Wrangler/local-D1 audit-trigger failure test proving failed audit rolls back the Admin row; successful creation must emit exactly one audit record.
+- Requested fresh Codex security review on the new exact head (PR comment #7864657585). Prior no-major-issues receipt reviewed the older b9727f93d1 head only; new-head review remains pending.
+- Cloudflare read-only recheck: Worker v89 / version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b / deployment f5623454-2c7c-451e-a0c2-fb59e28edff1 at 100%; domain biner.my.id; D1 biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485, version production, 24 tables, latest applied migration 0028.
+- Production users and sessions have no auth_epoch; Owner=0; owner_guard=0; Koin accounts/ledger/rounds/policy versions=0. Secret names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner/bootstrap and TWELVE_DATA_API_KEY names absent; values not read.
+- Main deployment workflow is manual-only and requires explicit release, D1 migration, Worker deploy approvals plus exact Gate 0 GO, backup/restore and Worker rollback evidence.
+- Production D1 SELECT metadata: rows_written=0; changed_db=false.
+- Evidence: docs/gate0/evidence/run336-owner-admin-atomic-audit-and-live-parity-20261219.md.
+- No production Worker/D1, schema/data, balances, ledger, rounds, settlements, users, sessions, secrets, traffic, public/auth pages or domain changed.
+- Gate 0 remains NO-GO.
+- Next exact task: G0-RUN337-PR133-LATEST-CI-AND-SECURITY-REVIEW-CLOSEOUT-THEN-OWNER-PARITY-PUBLIC-MARKET-RESTORE.
