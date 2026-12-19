@@ -73,13 +73,15 @@ class FakeD1 {
       return user ? { auth_epoch: Number(user.auth_epoch || 0) } : null;
     }
     if (sql.includes('FROM users WHERE lower(email)=?')) {
-      return this.users.find(row => String(row.email || '').toLowerCase() === String(args[0]).toLowerCase()) || null;
+      const user = this.users.find(row => String(row.email || '').toLowerCase() === String(args[0]).toLowerCase()) || null;
+      return user && (!sql.includes("AND role='user'") || user.role === 'user') ? user : null;
     }
     if (sql.includes('FROM users WHERE email=?')) {
       return this.users.find(row => row.email === args[0]) || null;
     }
     if (sql.includes('FROM users WHERE phone=?')) {
-      return this.users.find(row => row.phone === args[0]) || null;
+      const user = this.users.find(row => row.phone === args[0]) || null;
+      return user && (!sql.includes("AND role='user'") || user.role === 'user') ? user : null;
     }
     if (sql.includes('FROM sessions s JOIN users u')) {
       const [tokenHash, now] = args;
@@ -93,7 +95,8 @@ class FakeD1 {
         id: user.id, email: user.phone || user.display_name, phone: user.phone,
         display_name: user.display_name, role: user.role, status: user.status,
         created_at: user.created_at, bank: null, account_number: null,
-        account_name: null, is_verified: 0
+        account_name: null, is_verified: 0,
+        session_auth_epoch: Number(session.auth_epoch || 0)
       };
     }
     throw new Error('Unexpected fake D1 first() query: ' + sql);
@@ -278,6 +281,25 @@ test('registration creates a Member account, session and reusable login path wit
   }), env, {});
   assert.equal(login.status, 200);
   assert.equal(DB.sessions.length, 2);
+});
+
+test('Member login refuses a privileged account after Owner promotion', async () => {
+  const DB = new FakeD1();
+  const env = { DB };
+  const registration = await app.fetch(request('/api/auth/register', {
+    phone:'081234567892', password:'BinerTest!2026', displayName:'QA Promoted Owner'
+  }), env, {});
+  assert.equal(registration.status, 201);
+  const ownerId = DB.users[0].id;
+  DB.users[0].role = 'owner';
+  DB.ownerGuard.push({ singleton_id:1, owner_user_id:ownerId });
+  const sessionsBeforeLogin = DB.sessions.length;
+  const login = await app.fetch(request('/api/auth/login', {
+    phone:'081234567892', password:'BinerTest!2026'
+  }), env, {});
+  assert.equal(login.status, 401);
+  assert.equal((await login.json()).error.code, 'INVALID_CREDENTIALS');
+  assert.equal(DB.sessions.length, sessionsBeforeLogin, 'Member login must not issue a session for an Owner');
 });
 
 test('registration no longer requires invitation codes and ignores legacy invite fields', async () => {
