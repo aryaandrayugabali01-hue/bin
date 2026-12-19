@@ -3212,3 +3212,13 @@ The live Worker has an active `* * * * *` Cron Trigger and a `scheduled()` handl
 - Admin Koin endpoints include overview, policy history/create Global/create Per User, pause/resume, account lookup/provision, audit, and the retired batch read returning 410 `LEGACY_FEATURE_DISABLED`. `handleKoinRequest()` requires Admin/Owner for Admin paths and role `user` for Member paths.
 - Current main `routeApi()` unsafe-request guard rejects Origin mismatch and explicit `Sec-Fetch-Site: cross-site`, but does not fail closed for absent Origin plus `same-site` or missing cookie request context. PR #133 candidate contains the stricter guard; it is not deployed or merged.
 - Production Worker v89 source differs from current main, so current-main endpoint behavior is not proof of deployed API parity.
+
+
+
+## Run 343 — current source and production API parity (2026-12-19T22:33:35+07:00 (Asia/Jakarta))
+
+- Current main source blobs: `src/index.js` `c2cd7b2ba170b2858e347dc96e1bc340ec1b2735`; `src/koin-engine.js` `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4`. Deployed v89 source-map blobs differ; see Run 343 evidence.
+- Current main `/api/koin/*` handlers derive the Member owner from the authenticated `user.id` and bind that ID in account, rounds, detail and ledger queries. Create-round uses an idempotency key, server-resolved policy and immutable policy snapshot.
+- Current main `GET /api/koin/account`, `/rounds`, round detail and `/ledger` call `settleDueRounds()`; these GET requests can perform due-round settlement writes. Production has zero Koin rounds, so no such live record was changed in this audit.
+- Current main route guard rejects an explicit mismatched Origin or `Sec-Fetch-Site: cross-site`, but does not fail closed when Origin is absent or a same-site sibling origin is used. PR #133 candidate has stricter checks but remains unmerged and lacks an independent approved security review.
+- Deployed v89 has no Origin/Sec-Fetch-Site guard in `routeApi()` and no `owner_guard` check in `currentUser()`. API inventory remains NO-GO for production parity.
