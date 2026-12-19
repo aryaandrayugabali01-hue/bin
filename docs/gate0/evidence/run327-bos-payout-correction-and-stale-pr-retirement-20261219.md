@@ -1,3 +1,9 @@
+## Post-checkpoint update — Member Top Up route and CI
+
+- PR #127 now removes the dormant `koin-topup-detail` route, `memberKoinTopUpDetailView` and log-detail click handler. The Member Log retains only the disabled “Top Up Segera Hadir” placeholder; no Top Up detail route, payment API or ledger mutation remains. Updated `tests/member-koin-ui.test.mjs` and the product-contract regression test.
+- This is limited to the authenticated Member Koin route/view map in `src/ui.js`; public/auth render paths, Worker API and migrations are unchanged.
+- Audit branch exact-head CI #50432870654 SUCCESS; full local D1 migration and validation/regression tests passed; deploy skipped.
+- PR #127 exact-head CI #50433180284 remained IN_PROGRESS after local D1 migration completed; validation step was still running.
 # Run 327 — BOS payout correction and stale-contract PR retirement
 
 **Task ID:** G0-RUN327-PAYOUT-CORRECTION-AND-STALE-PR-RETIREMENT  
