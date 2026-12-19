@@ -3,7 +3,7 @@
 **Decision date:** 2026-12-15; payout range reaffirmed 2026-12-19  
 **Product amendment authority:** BOS approved retirement of `BATCH_QUOTA` from BINER v1.1 on 2026-12-15. The active outcome mode is PROBABILITY only. See [BINER v1.1 Product Amendment](BINER_V1_1_PRODUCT_AMENDMENT_2026-12-15.md).  
 **Scope:** BINER Member v1.1 Koin game, Admin policy API, round snapshots, settlement, and Member/Admin UI.  
-**Current BOS clarification:** profit component is 0.85–0.95 inclusive; total return is 1.85x–1.95x including stake. The ZIP's 0.89–0.95 wording is obsolete. The 85–95% value is not Winrate.
+**Current BOS clarification:** profit component is 0.85–0.95 inclusive; total return is 1.85x–1.95x including stake. The ZIP's 0.89–0.95 wording is obsolete. The 85–95% value is not Winrate. See [the 19 December product clarification](BINER_V1_1_PRODUCT_AMENDMENT_2026-12-19.md), which supersedes only the 15 December equal-likelihood and winning-settlement-only payout clauses.
 
 ## 1. Admin controls
 
@@ -66,4 +66,4 @@ Required automated and isolated-D1 acceptance evidence covers duplicate order id
 
 Production acceptance may remain read-only until a separately approved controlled test account exists. Migration 0031 provides the approved initial 50.00% Global Winrate seed when an active privileged actor exists and no Global policy has previously been created. Any additional policy changes, Koin credits, or production rounds require a separately approved controlled test account. Do not create demo Koin or artificial production rounds to make the dashboard look active.
 
-**Sampling authority:** BOS's 19 December 2026 clarification locks only the allowed profit-component set (85–95 inclusive, step 0.01). It supersedes the 15 December wording that called the eleven total multipliers equally likely. The product does not specify a uniform distribution, entropy/seed, random-generator mechanism or factor-lock timing; these remain BELUM DIKETAHUI at product level. Current main source code uses `secureRandomInt()` with rejection sampling, but this is a source implementation fact only and does not establish deployed Worker v89 parity.
+**Sampling authority:** BOS's 19 December 2026 clarification locks only the allowed profit-component set (85–95 inclusive, step 0.01). It supersedes the 15 December wording that called the eleven total multipliers equally likely and the statement that the multiplier is generated only on winning settlement. The product does not specify a uniform distribution, entropy/seed, random-generator mechanism or factor-lock timing; these remain BELUM DIKETAHUI at product level. Current main source code uses `secureRandomInt()` with rejection sampling, but this is a source implementation fact only and does not establish deployed Worker v89 parity.
