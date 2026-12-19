@@ -6772,3 +6772,16 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - CODE CANDIDATE: Owner/Admin separation and transactional Admin freeze/reactivation; older exact-head CI pass is recorded, latest head CI pending.
 - OPEN: latest-head CI, Owner custodian/credential setup, production source parity, D1 isolated restore drill, Worker rollback rehearsal, and Market feed readiness.
 - Overall Gate 0: NO-GO; production unchanged.
+
+## Run 332 execution update — PR #127 merge, local D1 restore and Owner regression review (2026-12-19T13:37:59+07:00)
+
+- Task: G0-RUN332-PRODUCT-RESTORE-OWNER-RECONCILIATION.
+- Package/hash: verified 64/64 manifest; SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad.
+- Main commit: 5a8f3a8b0f4a66e071bf9d99edd460bf5b9e0efd; PR #127 merged after exact-head 421/421 PASS; main CI 50454661704 414/414 PASS, deploy SKIPPED.
+- Production snapshot: Worker v89 100%; D1 biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485 at migration 0028. SELECT-only counts: users 5 (1 Admin, 4 Member, 0 Owner), owner_guard 0, sessions 4, Koin accounts/ledger/rounds/policy versions/audit/batches 0; rows_written=0; changed_db=false.
+- D1 restore workflow 50454521301 SUCCESS: read-only export 53,243 bytes, local restore, local migrations 0031–0033, integrity/FK/Global policy checks, npm run check and npm test 414/414. Production D1 unchanged; Worker rollback not rehearsed.
+- Public baseline: Run318 40-route sweep 39×200 + expected MOU 410; 12 views at 390×844/DPR1/Chrome159 with SHA-256; Run332 canonical 5 views HTTP 200 and visual screenshot review. Pixel/SSIM and positive MOU bearer remain unknown.
+- PR #128 candidate static review found and patched last-Admin freeze session deletion and concurrent permanent-disable race; current head db505f6d27533e3fd8092bd7625d5845ea08834d has no fresh CI and remains stale/mergeable=false; its UI still contains Top Up detail route. Do not merge.
+- PR #132 corrects unsupported uniform-sampling product wording; run 50455200588 pending at checkpoint. Current source randomWinProfitPercent/secureRandomInt is implementation fact only; sampling distribution remains BELUM DIKETAHUI as product authority.
+- Gate 0 remains NO-GO: production migration parity, 50k cap, Global seed, batch write guards, Owner, market license/mapping, Worker rollback and live acceptance remain open.
+- Production changes: none. Next task: close PR #132 CI; sync PR #128 with current main without reintroducing Top Up route, then exact-head CI + independent review.
