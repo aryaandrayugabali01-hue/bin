@@ -6507,3 +6507,17 @@ Evidence: `docs/gate0/evidence/run323-koin-ab-isolation-recovery-20261219-0858wi
 - Decision: **NO-GO**. Production BATCH_QUOTA remains blocked by live trigger; candidate still retires batch; fractional quota and batch lifecycle semantics remain unknown.
 - Evidence: `docs/gate0/evidence/run325-batch-quota-semantics-atomic-model-20261219-0905wib.md`.
 - Next exact task: `G0-RUN326-EXACT-HEAD-CI-AND-OWNER-SESSION-REGRESSION`.
+
+
+## Run 326 — G0-RUN326-EXACT-HEAD-CI-AND-OWNER-SESSION-REGRESSION (2026-12-19T09:12:07+07:00)
+
+- Reopened ZIP `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 exact match; ZIP integrity PASS; manifest 64/64 byte/hash checks PASS.
+- Current main: `a50563416a4ae7a969aeba8c26a7555a7058b4a5`; audit branch starting head: `fca1f14899d7f7ecfa015af06b3685eb2ba99c8d`.
+- Cloudflare read-only architecture: Worker `biner` v89 / version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, traffic 100%; domain `biner.my.id`; D1 binding `DB` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; cron `* * * * *`.
+- Production D1 SELECT only: latest migration 0028; Koin accounts/ledger/rounds/policy versions/batches/policy audit/owner_guard counts all 0; active Admin 1, Member 4. Live schema admits batch fields structurally, but Global policy trigger and round trigger reject BATCH_QUOTA. Payout trigger accepts 85–95 / 18500–19500 bp. Every query metadata rowsWritten=0; changed_db=false.
+- Current main resolver is PROBABILITY-only; payout 85–95; migrations 0031/0032/0033 respectively seed 50%, cap 50k, and retire batch writes. Those numeric assumptions conflict with active ZIP or remain unknown.
+- Candidate PR #126 exact-head CI #50429276645 failed 411/412; only failure was the explicit bold unknown-stake marker in test #109. Candidate doc marker fixed at commit `444b6148308cf9bfdcebb7ff0f46ef987522e63c`; new CI #50430183077 queued, not yet passed.
+- Model-only QA: rounding 4/4, 35 payout arithmetic combinations, exact quotas 6/6, three isolated pools, 100 concurrent unique positions. Fractional quota intentionally remains BELUM DIKETAHUI. Script/output SHA-256 are recorded in `evidence/run326-exact-head-ci-and-live-batch-payout-contract-20261219-0912wib.md` and sibling artifacts.
+- No production Worker, D1, data, sessions, secrets, traffic, public/auth pages, or user records changed. No migration/DDL/DML/provisioning/deployment.
+- Decision: **NO-GO**. Next exact task: `G0-RUN327-CANDIDATE-CI-CLOSEOUT-AND-BATCH-IMPLEMENTATION-READINESS`.
+- Evidence: `docs/gate0/evidence/run326-exact-head-ci-and-live-batch-payout-contract-20261219-0912wib.md`.
