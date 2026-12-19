@@ -6680,3 +6680,14 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - Main push CI `50450304756` was queued; final deploy-job state pending. No D1/Worker write or deployment command was issued by this run.
 - Next: update the existing sentinel once, observe restore workflow, confirm local-only restore/migrations/integrity, then record output and clean up the trigger sentinel if needed.
 
+---
+
+## Run 331 addendum — G0-RESTORE-PR-TRIGGER-033
+
+- Timestamp: 2026-12-19T12:45:47+07:00.
+- PR #129 merged as `4e1cbc4f9d2507b9965a4265f0626b6dd4e293b8` after 50449968619 passed; workflow-only, no app source changes.
+- Audit-branch sentinel push produced no restore workflow run. Do not claim restore evidence.
+- PR #130 adds a one-file pull_request trigger and exact head-branch guard; branch `ci/gate0-restore-pr-trigger-run331`, head `4ba03796a9ecc1d9766fcdb3db8f560ddd4af017`; Actions run `50450443499` is in progress. Temporary sentinel-only branch `audit/restore-trigger-run331` is prepared, not yet PR'd.
+- Main push validation run `50450304756` remains in progress; production Worker is still v89/100% and D1 still 0028 by read-only recheck.
+- Next: wait for PR #130 and main push checks, merge PR #130 only if all pass and deploy remains skipped, then open/close the sentinel-only PR to run the local restore workflow.
+
