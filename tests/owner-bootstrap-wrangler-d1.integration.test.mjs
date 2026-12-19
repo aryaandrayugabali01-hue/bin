@@ -717,10 +717,14 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     // Concurrent permanent-disable requests must never remove the final active Admin.
     const concurrentAdminToken = 'qa-concurrent-disable-admin-' + randomUUID();
     const concurrentAdminTokenHash = hash(concurrentAdminToken);
-    await executeSqlFile(workspace, persistDir, 'seed-concurrent-disable-admin-session.sql',
+    const concurrentSecondAdminToken = 'qa-concurrent-disable-second-admin-' + randomUUID();
+    const concurrentSecondAdminTokenHash = hash(concurrentSecondAdminToken);
+    await executeSqlFile(workspace, persistDir, 'seed-concurrent-disable-admin-sessions.sql', [
       'INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (' +
-        [concurrentAdminTokenHash,adminId,expires].map(sqlLiteral).join(',') + ');'
-    );
+        [concurrentAdminTokenHash,adminId,expires].map(sqlLiteral).join(',') + ');',
+      'INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (' +
+        [concurrentSecondAdminTokenHash,secondAdminId,expires].map(sqlLiteral).join(',') + ');'
+    ].join('\n'));
     const [disableFirstAdmin,disableSecondAdmin] = await Promise.all([
       api(base, '/api/owner/admins/' + adminId, { ...ownerHeaders, method:'DELETE' }),
       api(base, '/api/owner/admins/' + secondAdminId, { ...ownerHeaders, method:'DELETE' })
@@ -739,7 +743,7 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     assert.equal(Number(closedAdminStates[0].disabled_audits),1,'the successfully disabled Admin must have one audit event');
     assert.equal(Number(activeAdminStates[0].sessions),1,'the Admin whose disable was rejected must retain its session');
     assert.equal(Number(activeAdminStates[0].disabled_audits),0,'the rejected concurrent disable must not write a false audit event');
-    const remainingAdminAuth=activeAdminStates[0].id===adminId?concurrentAdminToken:lastAdminToken;
+    const remainingAdminAuth=activeAdminStates[0].id===adminId?concurrentAdminToken:concurrentSecondAdminToken;
     const remainingAdminPortal=await api(base,'/api/admin/koin/overview',{
       cookieName:'biner_admin_session',token:remainingAdminAuth
     });
