@@ -1,3 +1,35 @@
+## Current product and implementation decision — Run 327 (2026-12-19T09:29:14+07:00)
+
+**This section is the current authority for this audit. All older run entries below are historical evidence; product conclusions that conflict with this section are superseded.**
+
+### Active product contract
+
+- Outcome distribution is **PROBABILITY only**. The approved 15 December amendment retired BATCH_QUOTA; any retained batch schema is compatibility/history only.
+- The winning profit component is **0.85–0.95 inclusive**, step 0.01, reaffirmed directly by BOS on 19 December. Total return including stake is **1.85x–1.95x**. The 11 December ZIP's 0.89–0.95 payout wording is obsolete.
+- Admin Global/Per User Winrate is a separate 0.00%–100.00% server-side MENANG/KALAH distribution setting. The profit component is not Winrate and is not an Admin setting.
+- Global default is 50.00% under the approved 15 December amendment; Per User override applies to one active, verified Member.
+- New-round stake is 100.00–50,000.00 Koin under the approved 15 December amendment.
+- Koin is closed-loop, non-cash, non-transferable, and has no IDR/Rupiah value or conversion. Market Reference is visual only. Top Up is disabled “Segera Hadir”.
+- Initial Member Koin is 0; only manual Admin provisioning may credit Koin.
+
+### Current source and production evidence
+
+- Main HEAD at this run: `a50563416a4ae7a969aeba8c26a7555a7058b4a5`.
+- Main `src/koin-engine.js` and tests use profit 85–95 and total 18500–19500 bp; the 15 December amendment, 19 December addendum and active Member UI agree.
+- Production Worker v89 is at 100% traffic. Production D1 remains at migration 0028, with zero Koin accounts, ledger, rounds, policy versions and policy audit rows.
+- Production payout trigger 85–95 / 18500–19500 is aligned with the current payout rule. Production batch rejection is aligned with BATCH_QUOTA retirement. Production stake trigger still allows 100–100,000 Koin, so the 50,000 cap is not live. Migrations 0031/0032/0033 are not applied.
+- Because production Worker/D1 are older than current main and operational Koin tables are empty, live round, policy, reservation, settlement, recovery and A/B acceptance remain unproven.
+
+### Disposition of prior audit claims
+
+Run 323–326 claims that the ZIP-only rule restores BATCH_QUOTA and payout 0.89–0.95 are superseded by the 15 December approved amendment and the direct 19 December BOS correction. Stale PRs #126, #104, #81 and #38 were closed. PR #102 remains an auth/security-only candidate; PR #127 contains the current documentation/test reconciliation.
+
+**Decision: NO-GO.** Product/source reconciliation does not close production Owner, source-parity, public-baseline, market-provider, D1 restore, Worker rollback or end-to-end Koin acceptance blockers.
+
+Evidence: `evidence/run327-bos-payout-correction-and-stale-pr-retirement-20261219.md`.
+
+---
+
 ## Run 304 — active ZIP conformance decision (2026-12-18)
 
 The active ZIP requires both `PROBABILITY` and `BATCH_QUOTA`, with isolated Global and per-user batches, shuffled server-side allocation, and recorded partial/remainder handling. It requires win-profit factor 0.89–0.95 (step 0.01), giving total prize 1.89x–1.95x.
