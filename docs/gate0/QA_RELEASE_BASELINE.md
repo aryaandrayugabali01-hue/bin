@@ -4720,3 +4720,11 @@ QA assertions and migration checks must be judged against the user-reaffirmed ZI
 
 - Cloudflare Time Travel bookmark GET returned 00000390-00000000-00005146-9655c01aef0ec9dd85bddd93bfb3c784 for production D1 biner-db.
 - This is a current bookmark availability check only. No restore request was sent; production restore remains unverified. Actual plan/retention entitlement remains BELUM DIKETAHUI.
+
+
+## Run 336 continuation — deployed Worker rollback target chronology — 2026-12-19
+
+- Cloudflare deployment history confirms active v89 deployment f5623454-2c7c-451e-a0c2-fb59e28edff1 routes 100% to version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, created 2026-12-15T04:30:16.168586Z.
+- Previous v88 version e24e7101-f494-4947-844a-e8c5a5b2721d was created 2026-12-15T03:48:03.657513Z, before D1 migration 0028 was applied at 2026-12-15 04:30:11.
+- v88 is present in retained version history, but compatibility with the post-0028 schema is not proven by version availability or chronology. A Worker-only rollback would not revert D1. Rollback target must be rehearsed against the intended D1 schema on isolated QA.
+- No rollback or deployment operation was executed.
