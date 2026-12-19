@@ -2557,3 +2557,16 @@ D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`: 24 tables, 28 migrati
 - Current Time Travel bookmark: `00000390-00000000-00005146-9655c01aef0ec9dd85bddd93bfb3c784`.
 - Cloudflare documentation (updated 2026-12-08) says Time Travel is always on and supports point-in-time restore within 7 days on Workers Free or 30 days on Workers Paid. Actual account plan/retention entitlement remains BELUM DIKETAHUI. Bookmark existence does not prove a restore was performed.
 - Run 332 local restore rehearsal remains the latest local restore evidence; no production restore was executed.
+
+
+## Run 334 — fresh identity and read-only production verification — 2026-12-19T15:31:21+07:00
+
+- Reopened the exact Library ZIP and verified SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`. Package README is at `BINER_Rencana_Pengerjaan_Member_v1.1/README.md` inside the ZIP's single top-level folder. Manifest has 64 files.
+- Current main: `0585fea76ab3b957595946a0a293020cf2a555dc`; audit branch: `audit/gate0-v11`.
+- Worker `biner` v89 ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, traffic 100%.
+- Domain `https://biner.my.id`; D1 `biner-db`, production UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, applied migration 0028.
+- Production SQL catalog: 24 application tables. Koin tables exist but accounts/ledger/rounds/policy versions/batches/policy audit are empty. Owner=0 and owner_guard=0.
+- Production trigger still allows stake up to 10,000,000 cents (100,000.00 Koin), not the approved 50,000.00 cap.
+- Secret inventory names only: Admin and Google secrets present; Owner credentials and bootstrap key absent. No secret values were read.
+- Read-only SQL: `rows_written=0`; `changed_db=false`.
+- Full evidence: [Run 334](evidence/run334-execution-evidence-20261219.md).
