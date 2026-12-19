@@ -4537,3 +4537,11 @@ QA assertions and migration checks must be judged against the user-reaffirmed ZI
 - Main push CI run `50450304756` was QUEUED at this timestamp. PR validation had already reported `runtime_changed=false` and the PR deploy job SKIPPED; final main-push deploy status remains pending verification.
 - Actual local restore has not yet been executed. The sentinel must be updated after the trigger is present on main; then verify the restore workflow run and cleanup.
 
+---
+
+## Run 331 addendum — PR event trigger fallback — 2026-12-19T12:45:47+07:00
+
+- The audit-branch sentinel push after PR #129 merge did not produce a restore-workflow run in GitHub Actions; no restore job is claimed.
+- PR #130 `Gate 0: allow isolated restore rehearsal from one-file audit PR` adds a `pull_request` trigger restricted to a single sentinel path and the exact temporary head branch `audit/restore-trigger-run331`. PR #130 is READY FOR REVIEW; Actions run `50450443499` is IN_PROGRESS in full local migration/test validation. No deploy job has been reported.
+- Temporary one-file branch `audit/restore-trigger-run331` is prepared from main and has not been opened as a PR yet. It will be opened only after PR #130 checks pass and the trigger is present on default branch. The temporary PR will be closed, not merged, after restore verification.
+
