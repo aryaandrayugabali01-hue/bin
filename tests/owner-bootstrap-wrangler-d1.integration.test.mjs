@@ -1331,3 +1331,86 @@ test('Member registration atomically rate limits concurrent attempts by IP', {
     await rm(tempDir, { recursive: true, force: true });
   }
 });
+
+
+test('Password-change session cannot adopt a later auth generation', {
+  skip: !enabled,
+  timeout: 300000
+}, async () => {
+  const tempDir = await mkdtemp(join(tmpdir(), 'biner-password-generation-race-'));
+  const workspace = join(tempDir, 'workspace');
+  const persistDir = join(tempDir, 'd1-state');
+  const phone = '081234567896';
+  let worker;
+
+  try {
+    await prepareWorkspace(workspace);
+    await mkdir(persistDir, { recursive: true });
+    runWrangler([
+      'd1', 'migrations', 'apply', 'biner-db', '--local', '--persist-to', persistDir
+    ], workspace);
+
+    worker = await startWorker(workspace, persistDir);
+    const registration = await api(worker.base, '/api/auth/register', {
+      method: 'POST',
+      origin: worker.base,
+      ip: '203.0.113.96',
+      body: { phone, password: 'MemberOld!2026', displayName: 'QA Password Race' }
+    });
+    assert.equal(registration.status, 201);
+    const registrationBody = await registration.json();
+    const userId = registrationBody.user.id;
+    const memberCookie = (registration.headers.get('set-cookie') || '').split(';')[0];
+    assert.match(memberCookie, /^biner_session=/);
+
+    await executeSqlFile(
+      workspace,
+      persistDir,
+      'advance-auth-epoch-after-password-update.sql',
+      'CREATE TRIGGER qa_advance_epoch_after_password_update ' +
+      'AFTER UPDATE OF password_hash ON users ' +
+      'WHEN NEW.id=' + sqlLiteral(userId) + ' ' +
+      'BEGIN UPDATE users SET auth_epoch=auth_epoch+1 WHERE id=NEW.id; END;'
+    );
+
+    const changed = await api(worker.base, '/api/profile/password', {
+      method: 'POST',
+      origin: worker.base,
+      ip: '203.0.113.96',
+      cookieHeader: memberCookie,
+      body: { currentPassword: 'MemberOld!2026', newPassword: 'MemberNew!2026' }
+    });
+    assert.equal(changed.status, 401, 'a concurrent generation change must invalidate the password-change session');
+    assert.equal((await changed.json()).error.code, 'SESSION_GENERATION_CHANGED');
+
+    const afterChange = queryRows(
+      workspace,
+      persistDir,
+      'SELECT auth_epoch,(SELECT COUNT(*) FROM sessions WHERE user_id=' + sqlLiteral(userId) + ') AS session_count ' +
+      'FROM users WHERE id=' + sqlLiteral(userId)
+    )[0];
+    assert.equal(Number(afterChange.auth_epoch), 2, 'the synthetic concurrent generation must be visible');
+    assert.equal(Number(afterChange.session_count), 0, 'no session from the stale password-change generation may survive');
+
+    const login = await api(worker.base, '/api/auth/login', {
+      method: 'POST',
+      origin: worker.base,
+      ip: '203.0.113.97',
+      body: { phone, password: 'MemberNew!2026' }
+    });
+    assert.equal(login.status, 200, 'the new password remains usable after a forced re-login');
+    const loginCookie = (login.headers.get('set-cookie') || '').split(';')[0];
+    const me = await api(worker.base, '/api/auth/me', { cookieHeader: loginCookie });
+    assert.equal(me.status, 200, 'fresh login must bind to the current auth generation');
+    const currentSession = queryRows(
+      workspace,
+      persistDir,
+      'SELECT s.auth_epoch FROM sessions s WHERE s.user_id=' + sqlLiteral(userId)
+    );
+    assert.equal(currentSession.length, 1);
+    assert.equal(Number(currentSession[0].auth_epoch), 2);
+  } finally {
+    await stopWorker(worker?.child);
+    await rm(tempDir, { recursive: true, force: true });
+  }
+});
