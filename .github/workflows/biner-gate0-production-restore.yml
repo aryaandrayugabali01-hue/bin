@@ -7,6 +7,11 @@ on:
       - audit/gate0-v11
     paths:
       - docs/gate0/evidence/run331-restore-rehearsal.trigger
+  pull_request:
+    branches:
+      - main
+    paths:
+      - docs/gate0/evidence/run331-restore-rehearsal.trigger
 
 permissions:
   contents: read
@@ -18,6 +23,7 @@ concurrency:
 jobs:
   restore-and-acceptance:
     name: Restore production snapshot into isolated local D1
+    if: github.event_name != 'pull_request' || github.head_ref == 'audit/restore-trigger-run331'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
