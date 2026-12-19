@@ -1,3 +1,7 @@
+## Run 330 — additional auth release blocker — 2026-12-19T11:40:00+07:00
+
+Current main and deployed v89 retain a weaker unsafe-request CSRF guard: Origin mismatch and explicit cross-site are rejected, but same-site sibling with absent Origin and missing cookie request context are not fail-closed. PR #128 contains a strict candidate guard and regression tests (412/412 CI), but has no review; BOS-designated PR #102 is diverged and has no independent review. Auth/CSRF remains NO-GO; no auth code was merged or deployed.
+
 
 
 ## Live metadata correction — 2026-12-19T11:38:57+07:00
