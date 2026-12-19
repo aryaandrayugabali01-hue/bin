@@ -3786,3 +3786,11 @@ Current PR #133 head `c223ab0a033a82e5589ff2103ddaaa64d251c629` passed CI #2169:
 - GitHub review state remains COMMENTED only, with 9 review threads unresolved and no independent APPROVED security review.
 - Production D1 remains migration 0028; active Owner=0, owner_guard=0; users/sessions lack auth_epoch. Candidate migration 0034 is not live.
 - Gate 0 auth/Owner remains NO-GO. Evidence: `evidence/run345-live-authority-worker-d1-20261219-2354wib.md`.
+
+## Run 346 — Owner security candidate and production identity
+
+- Production D1 still has 0 Owner rows and 0 owner_guard rows; active Worker v89 bundle does not contain `auth_epoch` or `requireKoinAdminUser`. Production Owner bootstrap/security parity is therefore not proven.
+- PR #133 head `c223ab0a033a82e5589ff2103ddaaa64d251c629` is 55 ahead / 0 behind current main. Exact-head Actions #2169 / `50513163390` passed validation; production deploy skipped.
+- The current candidate binds Owner guard claim and Member-to-Owner promotion to `user.sessionAuthEpoch`. `tests/owner-session-generation-race.test.mjs` includes a deterministic D1 batch-hook race proving stale Member generation cannot bootstrap Owner after `currentUser` resolves; expected 401 and zero guard/Owner/audit/session writes.
+- Nine review threads are still recorded. The stale Member-bootstrap P2 thread is technically addressed but remains unresolved; no independent human security approval is recorded. PR #133 remains open/unmerged.
+- Production Owner identity, credential custodians, bootstrap authorization and recovery authority remain BELUM DIKETAHUI. No Owner provisioning or secret mutation occurred.
