@@ -2525,3 +2525,12 @@ Read-only `PRAGMA table_info(users)` and `PRAGMA table_info(sessions)` show no `
 - Integer-cent account columns and immutable/idempotent ledger constraints are present. Reservation and settlement triggers update materialized balances and append ledger entries, but production Koin row counts are zero; real-account reconciliation and recovery remain unverified.
 - Settlement trigger enforces profit 85–95 and total multiplier 18,500–19,500 bp. Stake trigger still permits 100,000 Koin; approved 50,000 cap migration 0032 is not live. BATCH_QUOTA policy/round insert triggers reject active use, while batch-table INSERT/UPDATE retirement guards from migration 0033 are absent.
 - Read-only SQL only; `rows_written=0`; `changed_db=false`. Evidence: `evidence/run345-live-authority-worker-d1-20261219-2354wib.md`.
+
+## Run 346 — production schema/ledger refresh (2026-12-20T00:26:38+07:00)
+
+- D1 inventory: 24 tables; migration head 0028. Counts: users 5; Owner 0; owner_guard 0; Koin accounts 0; Koin ledger 0; Koin rounds 0; policy versions 0; policy audit 0.
+- Live `koin_rounds` CHECK permits only legacy `.vxc` symbols. `distribution_mode` still permits `PROBABILITY` and `BATCH_QUOTA`; batch_id and batch_position remain.
+- `koin_round_probability_only` rejects non-PROBABILITY rounds and populated batch fields. The only trigger found on `koin_policy_batches` is `koin_policy_batches_no_delete`; no insert/update retirement guard was found.
+- `koin_round_validate_stake_bounds`: 10,000–10,000,000 cents (100–100,000 Koin). Approved maximum 50,000 Koin is not live.
+- Settlement trigger validates profit 85–95 and total multiplier 18,500–19,500 bp; payout contract is aligned, stake-cap/schema parity is not.
+- `system_control.is_paused=0`. All queries were SELECT/catalog-only; rows_written=0; changed_db=false.
