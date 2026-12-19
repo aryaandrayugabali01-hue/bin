@@ -1,3 +1,16 @@
+## Current visual-only Market Reference audit — Run 327 (2026-12-19)
+
+- Product rule: Market Reference is visual only; it cannot determine MENANG/KALAH, payout, stake, Koin valuation or settlement.
+- Current main `src/market-data.js` uses public Binance and Kraken endpoints with provider fallback. It contains 5-second ticker cache TTL, 60-second maximum stale cache age, 7-second market request timeout and validation for candle/order-book/ticker payloads.
+- Current provider mapping supports BTC/USDT and ETH/USDT, plus other crypto symbols and a PAXG proxy for GOLD. GOLD/PAXG is not an exact XAU/USD instrument. EUR/USD is not mapped.
+- Supported source intervals include 1m, 5m, 15m, 1h, 4h, 1d, 1w and 1M; the required 30m interval is absent. 1H is normalized to 1h. Exact XAU/USD and EUR/USD mapping remains absent.
+- `src/koin-engine.js` does not use market prices to choose the outcome. However the required four-symbol/five-timeframe display contract, stale/missing/disconnect UX, provider entitlement and external display rights are not fully proven.
+- Market Reference remains **NO-GO** for required symbol/timeframe acceptance; visual-only separation from outcome is source-supported.
+
+Evidence: `src/market-data.js`, `src/koin-engine.js`, and Run 327 production/source snapshot.
+
+---
+
 ## Run 304 — canonical Market Reference revalidation (2026-12-18)
 
 Current main still renders Market Reference placeholders in the Member Arena. PR #124 is a non-production Twelve Data candidate for `BTC/USDT`, `ETH/USDT`, `XAU/USD`, and `EUR/USD`; its supported interval set has been narrowed to exactly `1m`, `5m`, `15m`, `30m`, `1H` to match the active ZIP.
