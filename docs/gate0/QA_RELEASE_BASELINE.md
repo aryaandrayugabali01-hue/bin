@@ -4714,3 +4714,9 @@ QA assertions and migration checks must be judged against the user-reaffirmed ZI
 - Cloudflare Workers Rollbacks documentation last updated 2026-11-19: a rollback creates a new deployment with the selected Worker version receiving 100% traffic. Connected resources, including D1, are not reverted by Worker rollback.
 - Therefore Worker rollback and D1 restore are separate recovery operations. Their sequence, target Worker compatibility with the restored schema, D1 bookmark selection, data-loss window and recovery acceptance must be rehearsed on isolated QA before production release.
 - Official sources: https://developers.cloudflare.com/d1/reference/time-travel/ (updated 2026-12-08); https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/ (updated 2026-11-19).
+
+
+## Run 336 continuation — current production D1 bookmark — 2026-12-19
+
+- Cloudflare Time Travel bookmark GET returned 00000390-00000000-00005146-9655c01aef0ec9dd85bddd93bfb3c784 for production D1 biner-db.
+- This is a current bookmark availability check only. No restore request was sent; production restore remains unverified. Actual plan/retention entitlement remains BELUM DIKETAHUI.
