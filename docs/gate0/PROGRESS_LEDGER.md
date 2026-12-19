@@ -6961,3 +6961,11 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - PR #134's five outdated P1/P2 review threads were resolved after the latest docs/test corrections. Fresh review receipt on the latest head is not yet available.
 - PR #133 exact-head CI #2144 / 50468299860 SUCCESS: 424/424 PASS. The active post-reactivation late-login P2 was answered and resolved with an exact conditional INSERT regression. Independent security review remains pending.
 - Both PRs remain open/unmerged. Gate 0 remains NO-GO; production Worker and D1 unchanged.
+
+
+## Run 335 continuation — PR #134 merged — 2026-12-19T16:10:00+07:00
+
+- PR #134 was squash-merged after exact-head CI #2145 / 50468349354 passed 422/422, npm run check and full isolated D1 migration chain; production deploy was SKIPPED.
+- Main merge commit: 52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5. The merge is documentation/test-only and makes the 19 December payout authority and supersession of both stale 15 December payout clauses active on main.
+- PR #133 remains open/unmerged at b9727f93d18ed4c63d050b08ce92c53c6adb73a1; exact-head CI #2144 passes 424/424, but independent security re-review and production Owner/auth_epoch parity remain pending.
+- No production Worker/D1 deployment or mutation. Gate 0 remains NO-GO.
