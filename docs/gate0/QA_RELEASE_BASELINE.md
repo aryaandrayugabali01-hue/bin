@@ -4554,3 +4554,11 @@ QA assertions and migration checks must be judged against the user-reaffirmed ZI
 - PR #127 added a source-level freeze test for the public/auth branch and three public/auth functions in shared `src/ui.js`; all four fingerprints match current main exactly. PR #127 CI run `50450719685` was IN_PROGRESS at capture.
 - PR #128 remains a security candidate with 412/412 PASS; PR #127 latest CI pending; PR #124 Market candidate 438/438 PASS but external-display rights remain unverified.
 
+---
+
+## Run 331 final CI acceptance — 2026-12-19T12:50:57+07:00
+
+- PR #127 latest head `a21a0b7a5f56240f87030fc36655a00017e2c28a`, Actions run `50450719685`: SUCCESS, 421 tests passed, 0 failed, 0 skipped; deployment job SKIPPED. This includes the new public/auth source-fingerprint regression test.
+- Main push after PR #130 merge `d73dcf509923eac7418405d4f0d988b3c61dc13e`, Actions run `50450739781`: SUCCESS, 414 tests passed, 0 failed, 0 skipped; runtime_changed=false; production deploy job SKIPPED.
+- PR #127 remains OPEN/DRAFT and unmerged pending live public baseline and Gate 0 decision. No Worker deployment occurred.
+
