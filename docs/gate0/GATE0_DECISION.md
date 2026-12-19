@@ -1,3 +1,12 @@
+
+
+## Run 330 — superseding current decision — 2026-12-19T11:35:28+07:00
+
+**GATE 0: NO-GO.** Current main contains Owner singleton/atomic bootstrap source, but production Worker v89 does not enforce the guard and production Owner secrets/identity are absent. Production D1 remains at 0028; Global 50% seed, 50,000 Koin cap and BATCH_QUOTA write-retirement migrations 0031–0033 are not live. PR #127 product reconciliation remains open/draft despite exact-head CI 419/419. PR #102 is the BOS-designated auth/security PR but is diverged 61 ahead / 15 behind and has no independent review. The v88 rollback regression passes and proves v88 incompatible with post-0028 D1; no real Worker rollback or production-snapshot local restore has been run. Public baseline and live market acceptance remain partial.
+
+Decision matrix: public baseline NO-GO; frontend/API inventory PARTIAL; DB/ledger NO-GO; auth/Owner NO-GO; outcome/admin NO-GO for live production; market NO-GO; migration parity NO-GO; restore/rollback NO-GO; tests PASS for current-main CI only; deployment NO-GO. Production changes: none. D1 reads only, `rows_written=0`, `changed_db=false`.
+
+Evidence: `evidence/run330-live-owner-d1-restore-rollback-recheck-20261219-1135wib.md`.
 ## Current superseding Gate 0 decision — Run 329 (2026-12-19T10:31:28+07:00)
 
 **GATE0_DECISION: NO-GO**
