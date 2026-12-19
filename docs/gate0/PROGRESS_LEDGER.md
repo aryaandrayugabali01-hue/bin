@@ -6419,3 +6419,29 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Evidence: `docs/gate0/evidence/run322-owner-custody-source-parity-20261219.md`.
 - Next exact task: `G0-RUN323-FRONTEND-ALL-9-ARTBOARD-DATA-HOOK-STATE-COVERAGE-AUDIT`.
 
+
+
+## Run 319 erratum — correction to Per User batch interpretation (2026-12-19T08:39:38.259+07:00)
+
+- Corrected by `docs/gate0/evidence/run319-contract-audit-erratum-20261219.md`.
+- The previous Run 319 wording that BATCH_QUOTA is blocked for a Per User policy row and that the Per User batch is excluded by the table CHECK is withdrawn.
+- Active ZIP Admin specification: a Per User policy row overrides only that user's Winrate; it intentionally stores `distribution_mode=NULL` and `batch_size=NULL`, inheriting Global mode and batch size.
+- Live production D1 at migration 0028: Global BATCH_QUOTA policy insertion is blocked by `koin_policy_config_only_winrate`; Per User target-only policy insertion is allowed; a separate Per User batch row is structurally supported in `koin_policy_batches`; BATCH_QUOTA round insertion is blocked by `koin_round_probability_only`.
+- Migration 0033 retirement triggers are in current main but are not applied to production (live migration history remains 0028). If applied, those triggers would further block new batch records and conflict with the active ZIP.
+- Corrected disposable SQLite reproduction: Global PROBABILITY policy PASS; Global BATCH_QUOTA policy BLOCKED; Per User target-only policy PASS; separate Per User batch row PASS under 0028; BATCH_QUOTA round BLOCKED; Per User batch row BLOCKED after 0033 retirement trigger.
+- Payout mismatch remains unchanged: live validator accepts 85–95% profit / 1.85x–1.95x total; active ZIP requires 89–95% profit / 1.89x–1.95x total.
+
+## Run 322 — Owner custody, secret bindings, and deployed source parity (2026-12-19T08:39:38.259+07:00)
+
+- Main HEAD: `a50563416a4ae7a969aeba8c26a7555a7058b4a5`; audit branch before Run 322 `542700bcff1e21fbf27065ff897fde5ec2d21f1c`.
+- Fresh production SELECT: active Admin 1; active Member 4; active Owner 0; `owner_guard` 0; sessions 4; Koin accounts, ledger, rounds, policy versions, batches, and policy audit all 0. D1 metadata: `rows_read=19`, `rows_written=0`, `changed_db=false`.
+- Cloudflare: Worker `biner` v89 / version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic. v88 remains previous version. Cron `* * * * *`.
+- Worker secret names only: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; Owner names `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY` absent. No values were read.
+- Run 317's deployed source map still proves v89 source blob hashes match commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`, not current main. Active version/deployment IDs remain unchanged. v89 lacks current-main `owner_guard` verification and dedicated `requireKoinAdminUser` session resolver.
+- Run 314 records the v89 first-claim deadlock: bootstrap route is scoped to Owner session before an Owner exists, while Owner/bootstrap bindings and Owner/guard records are absent.
+- Owner identity, approver, primary/backup custodian, and recovery authority remain BELUM DIKETAHUI. No production provisioning or secret write.
+- PR #102 remains OPEN/unmerged/`mergeable=false`; PR #126 remains OPEN/DRAFT/unmerged, head `c577c2bc6d83ba0f8801081df416bcee86d651f2`, current candidate Actions #50418365147 SUCCESS 413/413, deploy skipped.
+- No production source/schema/data/secret/traffic changes.
+- Evidence: `docs/gate0/evidence/run322-owner-custody-source-parity-20261219-0839wib.md` and `docs/gate0/evidence/run319-contract-audit-erratum-20261219.md`.
+- **Decision: NO-GO.**
+- Next exact task: `G0-RUN323-ISOLATED-A-B-KOIN-OWNERSHIP-AND-RECOVERY-ACCEPTANCE`, synthetic local D1 only.
