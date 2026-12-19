@@ -4761,3 +4761,12 @@ QA assertions and migration checks must be judged against the user-reaffirmed ZI
 - Deploy existing BINER Worker job: SKIPPED. This CI does not prove production deployment, Owner readiness, production D1 migration or restore/rollback.
 - Seven inline review threads resolved; general Codex review reports no major issues on 56e. Explicit security review requested against exact 56e head and remains pending.
 - Gate 0 remains NO-GO.
+
+
+## Run 339 — current CI and restore readiness — 2026-12-19T19:22:50+07:00
+
+- Current main commit `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5` has GitHub Actions push run #2146 / `50468845076` SUCCESS.
+- PR #133 exact head `56e146e797cb518d01d3069f8b0b8d98b1415fb8` has CI run #2160 / `50481030140` SUCCESS: source pack, `npm run check`, full migrations on isolated local D1, and 428/428 tests; production deployment SKIPPED. Seven inline threads resolved; explicit security review pending.
+- Cloudflare D1 Time Travel bookmark GET succeeded. No production restore or Worker rollback was executed; restore plan/entitlement and post-0028 rollback compatibility remain unverified.
+- Production migration head remains 0028 and Worker v89 remains at 100%; no deployment or D1 mutation.
+- Evidence: `docs/gate0/evidence/run339-current-main-live-d1-auth-market-20261219.md`.
