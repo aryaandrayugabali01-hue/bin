@@ -17,7 +17,7 @@ The value is a percentage from 0.00% through 100.00%, stored internally as integ
 
 Every policy version records its actor, reason, version, effective time, optional expiry, and immutable audit entry. Every round records the effective percentage and policy versions in its immutable policy snapshot.
 
-Initial Global Winrate is **50.00%**. Migration 0029 records it as the first Global policy only when no Global policy version exists, and writes a POLICY_ENABLED audit event. Admin changes Global and Per User percentages using 0.00%–100.00% sliders with 0.01% steps; each slider saves automatically when released. Per User selection is limited to active, verified Members.
+Initial Global Winrate is **50.00%**. Migration 0029 enforces explicit Global configuration and does not seed a numeric value. Migration 0031 records the approved 50.00% Global default only when no Global policy version exists and an active Admin/Owner actor is available; it writes a POLICY_ENABLED audit event. Admin changes Global and Per User percentages using 0.00%–100.00% sliders with 0.01% steps; each slider saves automatically when released. Per User selection is limited to active, verified Members.
 
 ## 2. System-generated winning multiplier
 
@@ -64,4 +64,4 @@ The legacy `tradeMultiplier` and `.nx-trade-multipliers` labels refer to Long/Sh
 
 Required automated and isolated-D1 acceptance evidence covers duplicate order idempotency, concurrent settlement, retry/recovery after a transient failure, cross-member round ownership, provisioning and immutable ledger credit, and account-balance reconciliation against ledger events. CI passing against an isolated D1 proves source and local transactional behavior, not that the same operations have been performed against production data.
 
-Production acceptance may remain read-only until a separately approved controlled test account exists. Migration 0029 provides the approved initial 50.00% Global Winrate seed. Any additional policy changes, Koin credits, or production rounds require a separately approved controlled test account. Do not create demo Koin or artificial production rounds to make the dashboard look active.
+Production acceptance may remain read-only until a separately approved controlled test account exists. Migration 0031 provides the approved initial 50.00% Global Winrate seed; migration 0029 only enforces explicit configuration. Any additional policy changes, Koin credits, or production rounds require a separately approved controlled test account. Do not create demo Koin or artificial production rounds to make the dashboard look active.
