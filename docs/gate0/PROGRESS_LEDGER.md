@@ -7317,3 +7317,19 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - Production boundary: no public/auth page, Worker, D1, balance, ledger, round, settlement, user or session changed. D1 rows_written=0; changed_db=false.
 - Gate 0 remains NO-GO.
 - Next task: sync PR #133 to current main; resolve 9 review threads; obtain independent APPROVED security review; rerun exact-head CI.
+
+## Run 346 — G0-RUN346-LIVE-PARITY-OWNER-MARKET-RECHECK
+
+- Timestamp: 2026-12-20T00:26:38+07:00 (Asia/Jakarta).
+- Exact authority ZIP SHA verified; CRC PASS; manifest 64/64 PASS.
+- Main HEAD: `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5`; audit branch before run: `ea0b23a8dd0cf44b1d9ecb265a44b3d52ba24d4d`.
+- Worker v89 / version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic. D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`, 24 tables, migrations through 0028.
+- Fresh SELECT-only D1: users 5, Owner 0, owner_guard 0, Koin accounts/ledger/rounds/policies/audit 0, global pause 0. Live stake cap remains 100,000 Koin; batch columns remain; new-round trigger rejects BATCH_QUOTA, but only batch-table trigger found is no-delete. rows_written=0; changed_db=false.
+- Worker source read-only fingerprint (UTF-8 response string): 2,570,868 chars, SHA-256 `0cdcfc3af382b795f8de12dfceebf5174fa27e1f26132e828a591c3a0d799ea6`. Deployed bundle still has 100,000 Koin cap, no auth_epoch/requireKoinAdminUser, no exact XAU/USD, legacy .vxc symbols and legacy koin-topup-detail route string.
+- PR #133 is current-main-synced (55 ahead / 0 behind), head `c223ab0a033a82e5589ff2103ddaaa64d251c629`; exact-head Actions #2169 / `50513163390` SUCCESS; deploy SKIPPED. Stale Member Owner-bootstrap race is covered by `revoked Member generation cannot bootstrap Owner after currentUser has resolved`, but its inline review thread remains unresolved and independent human security review is absent.
+- PR #124 remains open/unmergeable; Twelve Data external-display entitlement, region/exchange rights and exact BTC/USDT + ETH/USDT mapping remain BELUM DIKETAHUI. Its migration 0034 conflicts with PR #133's different migration 0034.
+- PR #127 is merged; product contract correction is in main. Public baseline still lacks quantitative pixel/SSIM comparison. Remote D1 restore and Worker rollback rehearsal remain unverified.
+- Evidence: `docs/gate0/evidence/run346-live-authority-d1-worker-market-20261220-0026wib.md`.
+- Production boundary: no public/auth source, Worker, D1, balance, ledger, round, settlement, user, session or secret changed.
+- Gate 0 remains NO-GO.
+- Next exact task: complete paired public screenshot/pixel comparison and public route/asset HTTP inventory; continue restore/rollback and independent Owner security review evidence.
