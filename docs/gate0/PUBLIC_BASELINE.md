@@ -2534,3 +2534,9 @@ A side-by-side visual inspection of the root screenshot against the prior v65 ca
 - PR #127 source-level freeze regression passed in CI run `50450719685`: 421/421 tests. The Member-only `src/ui.js` candidate leaves the public/auth render branch and public/auth view functions identical to main, enforced by the four stored fingerprints.
 - This is source-level proof only. Current-v89 HTTP route statuses, screenshots, screenshot SHA-256 and visual comparison remain BELUM DIKETAHUI; public baseline remains NO-GO.
 
+
+## Run 332 consolidated public baseline status (2026-12-19T13:37:59+07:00)
+
+- Run318 remains the production-v89 baseline: 40-route HTTP sweep = 39 HTTP 200 and one expected retired MOU synthetic 410; 12 HTML/query views captured at 390×844, DPR 1, Chrome 159; screenshot SHA-256 values and side-by-side visual review are recorded above; 22 static asset paths included.
+- Run332 Cloudflare Browser Rendering recheck returned HTTP 200 for five canonical public/auth views and fixed-viewport screenshots were visually reviewed. This corroborates the canonical page baseline.
+- Public baseline capture and route smoke: PASS for the recorded 40-route set. Residuals: quantitative pixel/SSIM diff NOT RUN; positive MOU bearer path has no production fixture and remains BELUM DIKETAHUI. No public/auth source was changed.
