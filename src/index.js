@@ -607,8 +607,15 @@ async function routeApi(request, env, ctx) {
   if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
     const origin = request.headers.get('Origin');
     const fetchSite = request.headers.get('Sec-Fetch-Site');
-    if ((origin && origin !== url.origin) || fetchSite === 'cross-site') {
-      return fail('Permintaan lintas origin tidak diizinkan.', 403, 'CROSS_ORIGIN_FORBIDDEN');
+    const sessionCookiePresent = ['biner_session', 'biner_admin_session', 'biner_owner_session']
+      .some(cookieName => Boolean(parseCookie(request, cookieName)));
+    const originMatches = origin === url.origin;
+    const fetchMetadataMatches = fetchSite === 'same-origin';
+    const invalidOrigin = origin !== null && !originMatches;
+    const invalidFetchSite = fetchSite !== null && !fetchMetadataMatches;
+    const missingCookieContext = sessionCookiePresent && !originMatches && !fetchMetadataMatches;
+    if (invalidOrigin || invalidFetchSite || missingCookieContext) {
+      return fail('Permintaan mutasi harus berasal dari origin yang sama.', 403, 'CROSS_ORIGIN_FORBIDDEN');
     }
   }
   if (isLegacyFinancialApiRoute(path, method, url)) {
