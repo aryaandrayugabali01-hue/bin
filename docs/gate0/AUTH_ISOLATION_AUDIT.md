@@ -1,3 +1,15 @@
+## Run 329 Owner/auth candidate validation
+
+- PR #128 is the current narrow User/Admin/Owner role-boundary and CSRF candidate; exact head `5bc6846bd1452f6e6814d72f693c748a5f10aeae`, Actions #50436204059: **412/412 PASS**, deploy SKIPPED.
+- Scope is limited to `src/index.js` and Wrangler/local-D1 auth integration tests. It tests role-cookie swaps, Admin/Owner Koin access, Owner singleton bootstrap and CSRF origin handling.
+- PR #128 remains OPEN/DRAFT; no independent review thread was present at this check. Production Worker v89 is unchanged.
+- Production Owner=0 and `owner_guard=0`; Owner credential binding/custody and production Owner readiness remain BELUM DIKETAHUI. Live Koin A/B isolation cannot be exercised while production Koin data is empty.
+- Auth/account isolation remains **NO-GO** pending independent review, deployed parity and controlled acceptance.
+
+Evidence: `evidence/run329-live-authority-ci-d1-reconciliation-20261219-1031wib.md`.
+
+---
+
 ## Current Koin session and ownership snapshot — Run 327 (2026-12-19)
 
 This section supersedes older statements below that Koin APIs do not exist on current main; those statements are historical snapshots.
