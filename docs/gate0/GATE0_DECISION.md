@@ -1,3 +1,35 @@
+## Current superseding Gate 0 decision — Run 329 (2026-12-19T10:31:28+07:00)
+
+**GATE0_DECISION: NO-GO**
+
+### Product authority
+- 15 December amendment: PROBABILITY only; BATCH_QUOTA retired; initial Global Winrate 50.00%; new-round stake 100.00–50,000.00 Koin; initial Member Koin 0; manual Admin provisioning; Top Up disabled; closed-loop non-cash.
+- Direct BOS correction on 19 December supersedes only the ZIP's old payout range: profit component 0.85–0.95 inclusive, step 0.01; total return 1.85x–1.95x including stake.
+- Admin Winrate 0.00%–100.00% is separate from payout. No IDR/Rupiah valuation or conversion.
+
+### Gate 0 matrix
+| Area | Current evidence | Status |
+|---|---|---|
+| Identity | Main `a50563416a4ae7a969aeba8c26a7555a7058b4a5`; Worker v89 at 100%; D1 binding/UUID verified; deployed source parity incomplete. | PARTIAL |
+| Public baseline | No new live route smoke or same-version screenshot in Run 329; approved same-viewport comparison remains BELUM DIKETAHUI. | PARTIAL |
+| Frontend | PR #127 route cleanup CI 419/419; nine screen functions exist; full 14 derived states, 3 Admin screens and responsive acceptance incomplete. | PARTIAL |
+| API | Current main disables batch-list endpoint; deployed v89 is older; live Owner/Member API acceptance incomplete. | NO-GO |
+| DB/ledger | D1 migration 0028; payout trigger aligned; stake trigger still allows 100,000 Koin; migrations 0031–0033 not live; batch-table write guards absent. | NO-GO |
+| Outcome/Admin | Current main uses 85–95 profit and PROBABILITY; production Koin policy/round/ledger/account rows are zero; live recovery/settlement unproven. | NO-GO |
+| Market | PR #124 CI 438/438; external-display licensing, exact pair entitlement and production secret unresolved. | NO-GO |
+| Auth/ownership | PR #128 CI 412/412 but open/draft; production Owner=0 and owner_guard=0; independent review and deployed parity absent. | NO-GO |
+| QA/release | Candidate CI passes on isolated D1; production restore and Worker rollback rehearsals unverified. | PARTIAL |
+| Overall | Production parity, Owner, public baseline, market, restore/rollback and live Koin acceptance remain open. | **NO-GO** |
+
+### Change boundary
+No production Worker, D1, balance, ledger, round, settlement, user, session, secret, traffic, public or auth page changed. No migration, DDL/DML, provisioning, restore, rollback or deployment executed. D1 reads were SELECT-only; `rows_written=0`; `changed_db=false` by operation scope.
+
+Evidence: `evidence/run329-live-authority-ci-d1-reconciliation-20261219-1031wib.md`.
+
+**Next exact task:** `G0-RUN330-OWNER-PR128-REVIEW-AND-RESTORE-ROLLBACK-REHEARSAL`.
+
+---
+
 ## Run 327/328 candidate validation update
 
 PR #127 now includes a narrow authenticated Member-only Top Up route cleanup: remove the dormant `koin-topup-detail` route/detail view/click handler and keep only the disabled “Segera Hadir” placeholder. Public/auth render paths, Worker API, migrations and production are unchanged. PR #127 head `f11197abd3e1f04a0e189805974133eedc846c6c`: Actions #50433180284 was cancelled after 418/419 tests; the sole failure was an assertion regex for amendment wording, corrected in head `d932ec58d1c7f4138eea74de38f1b830375df88a`. Rerun #50433508447 completed with 3 failures in existing route-whitelist tests that still expected the removed Top Up detail route; the new product-contract test passed. Updated those three allowlist tests. Current head e2c68c6eeb82bbce48ae269cc93946b5b6c1ee7b has Actions #50433956503 IN_PROGRESS after source pack. Audit branch Actions #50433470251 passed on head `23ffda3f5c7aab8ee476afc8a05adcc1ba08b3e3`; later audit commits through `b00ac008a7823087373e995b99ff34f703ac518b` are documentation-only. Deploy skipped. Gate 0 remains NO-GO.
