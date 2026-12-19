@@ -2587,3 +2587,10 @@ The deployed Koin engine still allows 100,000.00 Koin per round, while current m
 - D1 applied migration head 0028. Production user aggregate: 1 active Admin, 4 active Members, 0 Owner; owner_guard=0. Koin accounts/ledger/rounds/policy versions/policy audit/batches/Admin operations=0; koin_policy_control=1 row, is_paused=0; legacy wallets=18.
 - Production users/sessions schema lacks auth_epoch. Candidate migration 0034 is not live.
 - All production SQL was SELECT-only: rows_written=0; changed_db=false. No Worker/D1 mutation, migration, secret write or deployment.
+
+
+## Run 335 continuation — current main after product-doc merge — 2026-12-19T16:10:00+07:00
+
+- Main advanced to 52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5 by squash-merging PR #134. The merge contains product authority documentation and regression-test changes only; no Worker source, migration or deployment configuration change.
+- PR #134 exact-head CI #2145 passed 422/422; deploy SKIPPED. Main commit's own workflow run was not yet listed at capture.
+- Production Worker v89 and D1 migration 0028 remain unchanged.
