@@ -8882,3 +8882,9 @@ Evidence: `evidence/run342-production-parity-market-auth-ci-20261219.md`. No pro
 - Backup/restore: PARTIAL. Production D1 snapshot export was read-only; isolated local restore and current-main migrations 0029–0033 passed the verifier in Actions run `50500269060`. Full workflow test step remained in progress at capture.
 - Worker rollback: NO-GO. No dedicated rollback rehearsal workflow or `WORKER_ROLLBACK_VERIFIED: PASS` evidence is present. The release workflow requires that evidence before deploy.
 - Overall Gate 0 remains **NO-GO** because Worker/main parity, Owner, public baseline, market rights/mapping, exact disclosure, production migration parity and live acceptance remain unresolved.
+
+## Run 342 supplemental — candidate validation result — 2026-12-19T21:44:21+07:00
+
+- PR #133 auth candidate exact head `6eb291df2c67f8d79d59b7b5d2059bd1f7144a85` now passes 429/429 tests in Actions run `50500180376`; production deploy was skipped. Independent security approval remains absent, and production Owner/guard/auth_epoch state is not ready.
+- Local restore verifier passed in run `50500269060`; full workflow source/test step remained in progress. Worker rollback rehearsal remains absent.
+- Overall Gate 0 remains **NO-GO**; the passing candidate CI does not close production parity, Owner, public, market, restore/rollback and live acceptance gates.
