@@ -57,6 +57,7 @@ test('Active Member Koin screens contain no Rupiah, IDR or DATA CONTOH fixtures'
   assert.doesNotMatch(activeMemberViews, /DATA CONTOH|IDR|Rp\s*\d/i);
   assert.match(activeMemberViews, /Top Up Segera Hadir/);
   assert.match(activeMemberViews, /disabled aria-disabled="true"/);
+  assert.doesNotMatch(ui, /koin-topup-detail|memberKoinTopUpDetailView|data-koin-log-detail/);
   assert.match(activeMemberViews, /Pengali total otomatis 1,85x–1,95x saat MENANG/);
 });
 
