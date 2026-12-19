@@ -8277,3 +8277,22 @@ Evidence: `docs/gate0/evidence/run322-owner-custody-source-parity-20261219.md`.
 
 Next exact task: `G0-RUN323-FRONTEND-ALL-9-ARTBOARD-DATA-HOOK-STATE-COVERAGE-AUDIT`.
 
+
+
+## Run 319 erratum (2026-12-19T08:39:38.259+07:00)
+
+The Run 319 evidence was corrected at `docs/gate0/evidence/run319-contract-audit-erratum-20261219.md`. Per User policy rows correctly inherit Global mode and batch size by keeping their own mode/batch fields NULL. Production migration-0028 allows a separate Per User batch record, but its live trigger blocks Global BATCH_QUOTA policy insertion and BATCH_QUOTA round insertion. Migration 0033 retirement triggers are present in current main only, not production (which remains at migration 0028). The earlier wording that Per User policy rows/batches are blocked by the live table CHECK is withdrawn.
+
+## Run 322 decision update (2026-12-19T08:39:38.259+07:00)
+
+**GATE0_DECISION: NO-GO**
+
+- Production D1: active Admin 1, active Member 4, active Owner 0, `owner_guard` 0, sessions 4; Koin accounts/ledger/rounds/policy/batches/audit all 0. Read-only query metadata confirms `rows_written=0`.
+- Worker v89 remains the active 100% deployment and is proven by Run 317 source-map hashes to come from commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`, not current main. Owner secret names are absent and the v89 bootstrap/session gate is incompatible with first Owner creation.
+- Owner identity, approver, custodians, and recovery authority remain BELUM DIKETAHUI. No production Owner, session, or secret was provisioned.
+- PR #102 is not mergeable. PR #126 remains a draft candidate, with 413/413 CI on isolated local D1 and deployment skipped.
+- The Run 319 Per User batch interpretation is superseded by the erratum: Per User policy row NULL mode/batch is correct; separate Per User batch records are supported by live migration-0028 schema, but BATCH_QUOTA Global policy insert and round insert are blocked by live triggers. Migration 0033 retirement triggers are not applied to production.
+- No production D1/Worker/traffic/secret/data change. Gate 0 remains NO-GO.
+
+Evidence: `docs/gate0/evidence/run322-owner-custody-source-parity-20261219-0839wib.md` and `docs/gate0/evidence/run319-contract-audit-erratum-20261219.md`.
+Next exact task: `G0-RUN323-ISOLATED-A-B-KOIN-OWNERSHIP-AND-RECOVERY-ACCEPTANCE`.
