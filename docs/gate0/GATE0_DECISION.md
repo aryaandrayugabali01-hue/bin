@@ -8500,3 +8500,9 @@ PR #129 is merged at `4e1cbc4f9d2507b9965a4265f0626b6dd4e293b8`. This enables th
 
 PR #129's default-branch push trigger did not yield a restore run from the audit-branch sentinel update. PR #130 now adds a tightly scoped `pull_request` trigger for one temporary sentinel-only branch. Its CI is still running. The production snapshot has not yet been restored locally; Gate 0 remains **NO-GO**.
 
+---
+
+## Run 331 addendum — public/auth source proof and restore blocker — 2026-12-19T12:48:28+07:00
+
+PR #127 now has a source-level regression test proving the shared `src/ui.js` public/auth branches are unchanged from current main. Live public route HTTP/screenshot baseline is still missing. PR #130's one-time restore workflow trigger merged, but neither the audit push nor the sentinel-only PR #131 produced a restore workflow run; the workflow's enabled/dispatch state is BELUM DIKETAHUI and manual dispatch is unavailable through connected tools. No local restore proof exists. Gate 0 remains **NO-GO**.
+
