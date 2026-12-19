@@ -7028,3 +7028,19 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - Production Worker deploy job SKIPPED.
 - This is CI evidence for the current PR head only. PR #133 remains OPEN/UNMERGED pending a fresh Codex review of this exact head and production Owner/auth_epoch parity.
 - The previous Codex no-major-issues receipt reviewed older commit b9727f93d1, not f19e46144e30.
+
+
+## Run 337 — password-change auth generation race and live D1 recheck — 2026-12-19T17:30:26+07:00
+
+- Reopened authoritative Library ZIP. SHA-256 exact match: 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad. ZIP CRC PASS; manifest 64/64 file hashes PASS; root README located at BINER_Rencana_Pengerjaan_Member_v1.1/README.md.
+- Verified main 52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5. PR #133 remains OPEN/UNMERGED; branch head advanced to 272b2550f60b783ef6a7785cf546c5e4d7429df6. PR base is still 0585fea76ab3b957595946a0a293020cf2a555dc, one docs-only main commit behind current main.
+- Found a remaining password-change/auth_epoch race: the handler re-read auth_epoch after the password UPDATE and could adopt a later generation. Fixed candidate source to use UPDATE ... RETURNING auth_epoch from the exact password mutation and pass that value to sessionForUser.
+- Added Wrangler/local-D1 integration regression with an AFTER UPDATE trigger that advances auth_epoch before session issuance. Expected stale request response is SESSION_GENERATION_CHANGED with no session; fresh login using the new password must bind to the current epoch.
+- New exact-head CI run 50476947096 is QUEUED; no result claimed. Previous head f19e461 passed 425/425 and npm run check, but that result does not apply to the new head.
+- Codex general code-review receipt on f19e461 found no major issues. Explicit security review for f19e461 had no receipt at capture. New code + security review requested on exact head 272b2550 in PR comment 7865483440.
+- Cloudflare recheck: Worker v89 at 100%; D1 biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485, 24 tables, applied migration 0028. users/sessions lack auth_epoch; Owner=0; owner_guard=0; 1 ACTIVE Admin and 4 ACTIVE Members. Koin accounts/ledger/rounds/policy_versions/policy_audit/policy_batches all 0.
+- Production stake trigger remains 100.00–100,000.00 Koin. koin_policy_batches has no INSERT/UPDATE retirement guard; migration 0033 is not live. Settlement trigger remains 85–95 profit component and 18,500–19,500 bp total multiplier.
+- All production D1 SQL was SELECT/PRAGMA only: rows_written=0; changed_db=false. No production mutation.
+- Evidence: docs/gate0/evidence/run337-auth-generation-race-and-live-d1-20261219.md.
+- Gate 0 remains NO-GO.
+- Next exact task: G0-RUN338-PR133-CI-SECURITY-REVIEW-AND-MAIN-SYNC-THEN-OWNER-PARITY.
