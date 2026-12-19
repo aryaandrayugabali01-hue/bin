@@ -6527,3 +6527,18 @@ Evidence: `docs/gate0/evidence/run323-koin-ab-isolation-recovery-20261219-0858wi
 - Cloudflare API read-only GET confirms `biner-db` storage version `production`, 24 tables, and a current Time Travel bookmark. No restore was run; bookmark presence is not restore verification.
 - D1 plan/retention remains BELUM DIKETAHUI. Official D1 docs updated 2026-12-08 state restore overwrites the database in place; official Workers rollback docs updated 2026-11-19 state rollback creates a new 100%-traffic deployment and does not revert D1 state.
 - No production export/import, restore, migration, DDL/DML, Worker rollback or deployment. Next task remains `G0-RUN327-CANDIDATE-CI-CLOSEOUT-AND-BATCH-IMPLEMENTATION-READINESS`.
+
+
+## Run 327 — G0-RUN327-PAYOUT-CORRECTION-AND-STALE-PR-RETIREMENT (2026-12-19T09:29:14+07:00)
+
+- Reopened the exact Library ZIP; filename `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`, original source name `BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip`, SHA-256 exact match; ZIP integrity PASS; 64/64 manifest hashes and byte lengths PASS.
+- BOS directly corrected the stale 0.89–0.95 profit component to **0.85–0.95 inclusive**, step 0.01. Total return including stake is **1.85x–1.95x**. Admin Winrate remains separate and controls MENANG/KALAH distribution.
+- The approved 15 December amendment remains active for its separate scope: PROBABILITY only; BATCH_QUOTA retired; Global default 50.00%; stake 100.00–50,000.00 Koin; closed-loop non-cash; Top Up disabled.
+- Current main `a50563416a4ae7a969aeba8c26a7555a7058b4a5` already uses 85–95 profit, 18500–19500 total multiplier and PROBABILITY-only. Active Member UI displays 1.85x–1.95x and tests exclude Rp/IDR/DATA CONTOH from active Member views.
+- Corrected stale repo README cap 100,000→50,000; removed 1 Koin=Rp100/asset-price conversion; corrected package description; fixed Global seed doc migration 0029→0031; updated execution docs to reopen/hash ZIP every run. Added regression test file `tests/product-contract-reconciliation.test.mjs`.
+- Closed stale PR #126 (0.89–0.95/BATCH_QUOTA restore), #104 (obsolete validation), #81 and #38 (historical candidates with stale payout/batch/Rp100 rules). PR #102 remains auth/security only. PR #127 holds the current docs/test reconciliation; Actions run #50432616629 was IN_PROGRESS when recorded.
+- Production Worker biner v89 remains 100% traffic; production D1 biner-db remains migration 0028. D1 SELECT only: users=5; owner_guard=0; Koin accounts/operations/ledger/rounds/policies/audit=0; rows_written=0; changed_db=false.
+- Gate 0 remains **NO-GO**: production stake cap still 100,000 (migration 0032 not applied), Global seed 0031 not applied, Worker source predates current main, Owner/owner_guard readiness, public baseline, market provider, restore/rollback and live Koin acceptance remain open.
+- No production Worker, D1, balance, ledger, round, settlement, user, session, secret, traffic, public or auth page changed. No migration, DDL, DML, provisioning or deployment.
+- Evidence: `docs/gate0/evidence/run327-bos-payout-correction-and-stale-pr-retirement-20261219.md`.
+- Next exact task: `G0-RUN328-EXACT-HEAD-CI-CLOSEOUT-AND-AUDIT-MATRIX-RECONCILIATION` — retrieve PR #127 exact-head CI result and fix only evidence-backed test failures; then continue deployed v89 Owner/source-parity and recovery/rollback acceptance.
