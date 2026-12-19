@@ -4572,3 +4572,10 @@ QA assertions and migration checks must be judged against the user-reaffirmed ZI
 - PR #128 latest security candidate head db505f6d27533e3fd8092bd7625d5845ea08834d has no fresh workflow run; previous head 47874e52270c93d5f6d2e48288f7a386b6784948 passed 412 tests. Latest regression changes remain unverified pending CI.
 - PR #132 product sampling-authority correction CI run 50455200588 was in progress at checkpoint.
 - Production Worker/D1 unchanged; no deployment, traffic change or production migration.
+
+
+## Run 332 addendum — PR #132 product-authority regression (2026-12-19T13:39:18+07:00)
+
+- PR #132 exact-head Actions run 50455200588: npm run check passed; npm test passed 422/422, 0 failed, 0 skipped; deploy job SKIPPED.
+- PR #132 merged to main as 0585fea76ab3b957595946a0a293020cf2a555dc. Main push CI run 50455466865 was queued at checkpoint; result not yet known.
+- No Worker deployment or D1 production mutation.
