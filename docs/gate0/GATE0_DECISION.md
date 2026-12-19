@@ -8709,3 +8709,25 @@ Run 336 rollback note: Cloudflare retains Worker v88, but it predates D1 migrati
 - Production Worker deploy job SKIPPED.
 - This is CI evidence for the current PR head only. PR #133 remains OPEN/UNMERGED pending a fresh Codex review of this exact head and production Owner/auth_epoch parity.
 - The previous Codex no-major-issues receipt reviewed older commit b9727f93d1, not f19e46144e30.
+
+
+# Current superseding Gate 0 decision — Run 337 (2026-12-19T17:30:26+07:00)
+
+**GATE0_DECISION: NO-GO**
+
+| Gate area | Run 337 evidence | Status |
+|---|---|---|
+| 1. Baseline identity | Main 52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5; Worker v89 at 100%; D1 biner-db UUID verified, 24 tables, migration 0028. Source-to-deployment parity remains BELUM DIKETAHUI. | PARTIAL |
+| 2. Public baseline | Existing 390×844 captures and HTTP 200 evidence for /, /privacy, /terms remain. Full public route/asset sweep and same-version viewport comparison remain incomplete. | PARTIAL |
+| 3. Frontend | Nine main artboards are mapped; all 14 derived states, three Admin screens, complete responsive acceptance and deployed-v89 parity remain incomplete. | PARTIAL |
+| 4. API | PR #133 contains role-bound session and Owner changes, but is OPEN/UNMERGED and its base is one docs-only main commit behind. Exact-head CI for new 272b2550 is queued. Deployed-v89 auth/Owner parity and live ownership acceptance remain unverified. | NO-GO |
+| 5. DB/ledger | Production migration head remains 0028; users/sessions lack auth_epoch. Owner=0, owner_guard=0. 50,000 cap and BATCH_QUOTA table INSERT/UPDATE retirement guards are not live. Koin account/ledger/round/policy rows are empty. | NO-GO |
+| 6. Outcome/Admin | Live settlement trigger enforces 85–95 profit and 1.85x–1.95x total return. Policy/round INSERT triggers reject BATCH_QUOTA, but the batch table still lacks INSERT/UPDATE retirement guards. No live policy or rounds. | NO-GO |
+| 7. Market | Provider/display entitlement, exact symbol/timeframe mapping, freshness/fallback and production credential remain BELUM DIKETAHUI. | NO-GO |
+| 8. Auth/ownership | PR #133 head 272b2550 includes the password-change auth_epoch generation fix and real local-D1 regression; CI #50476947096 is QUEUED. General code review of prior f19e461 found no major issues; explicit security re-review of new head is pending. Production auth_epoch and Owner identity remain absent. | NO-GO |
+| 9. QA/release | Prior exact head passed 425/425; new head is not yet validated. Production D1 restore and Worker rollback rehearsal remain incomplete. Deployment workflow remains manually gated. | PARTIAL |
+| 10. Overall | Production parity, Owner, current-main sync, exact-head CI/security review, complete public baseline, market rights/mapping, production restore/rollback and live acceptance are incomplete. | **NO-GO** |
+
+Run 337 evidence: evidence/run337-auth-generation-race-and-live-d1-20261219.md.
+
+Production D1 query metadata: rows_written=0; changed_db=false. No public/auth page, Worker, D1, balance, ledger, round, settlement, user, session, secret, domain or traffic was changed. Only PR #133 candidate source/test and the existing audit branch were updated.
