@@ -8518,3 +8518,20 @@ Post-PR #130 production recheck confirms Worker v89 at 100% and D1 migration 002
 
 PR #127 source-level public/auth freeze tests now pass 421/421, and main CI passes 414/414 with production deployment skipped. This closes the candidate CI check, not the public live baseline or release gate. PR #127 remains unmerged; Gate 0 remains **NO-GO**.
 
+
+## Run 332 decision update — 19 December 2026 (2026-12-19T13:37:59+07:00)
+
+| Gate 0 area | Status | Current evidence / blocker |
+|---|---|---|
+| Package + identity | PASS | Exact ZIP SHA and 64/64 manifest; main 5a8f3a8; Worker v89/100%; D1 UUID verified. |
+| Public baseline | PASS for capture; residual comparison partial | 40-route sweep 39×200 + expected MOU 410; 12 fixed-viewport screenshots with SHA-256; Run332 five canonical views 200 and visually reviewed. Pixel/SSIM not run; positive MOU bearer path unknown. |
+| Frontend 9 artboards | PARTIAL | Route/component map exists; remaining data hooks, error/empty states and full responsive acceptance not all evidenced. |
+| Worker/API | PARTIAL / NO-GO | Current source and endpoint inventory exist; production v89 Owner/session parity and all external consumers not fully verified. |
+| Production DB/ledger | NO-GO | Migration 0028; stake max still 100,000; 0031 Global seed, 0032 50k cap, 0033 batch-write retirement guards not live; Owner/Koin rows 0. |
+| Outcome/Admin | NO-GO | Production policy rows 0; no live Admin Winrate policy/snapshot/settlement acceptance; profit sampling distribution is not a BOS product decision. |
+| Market Reference | NO-GO | PR124 candidate 438 tests pass but unmerged; Twelve Data external display entitlement, exchange rights and exact crypto pairs unknown; Worker v89 has no TWELVE_DATA_API_KEY. |
+| Auth/Owner isolation | NO-GO | Production Owner/owner_guard 0; PR128 candidate has transaction fixes but latest CI and independent review pending; branch stale and Top Up route must be reconciled. |
+| Restore/rollback | PARTIAL | D1 production snapshot restored and migrated on isolated local D1; integrity/FK and 414 tests pass. Production restore and Worker rollback rehearsal not run. |
+| QA/release | PARTIAL | Main CI 414/414 and PR127 421/421 pass; deploy skipped. PR132 and latest PR128 exact-head checks pending. |
+
+**Decision: NO-GO.** No functional round/ledger/schema/data changes or production deployment until all NO-GO areas have deployment-backed evidence and the release matrix is complete. Production changes this run: none; rows_written=0; changed_db=false.
