@@ -3205,3 +3205,10 @@ The live Worker has an active `* * * * *` Cron Trigger and a `scheduled()` handl
 - Exact-head CI run `50449615835`: 412/412 PASS, 0 skipped; production deploy SKIPPED. PR #128 is still OPEN/DRAFT and has no review threads/review submissions; this is candidate-only, not current-main or production behavior.
 - Current production Worker v89 has no proven role-bound cookie parity. Live Owner count and owner_guard remain 0. Server-session ownership and A/B account isolation for live Koin resources remain BELUM DIKETAHUI because production Koin accounts/rounds/ledger are empty.
 
+## Run 342 — current-main session ownership and Koin API recheck
+
+- `routeApi()` selects the Member/Admin/Owner cookie namespace by route and resolves the session from the server-side `sessions.token_hash`; Koin handlers receive the authenticated `user` object, not a client-supplied owner identity.
+- Member Koin endpoints: `GET /api/koin/policy`, `GET /api/koin/account`, `POST|GET /api/koin/rounds`, `GET /api/koin/rounds/:id`, `GET /api/koin/ledger`. Round, account, ledger and detail queries bind `user.id` from the server session.
+- Admin Koin endpoints include overview, policy history/create Global/create Per User, pause/resume, account lookup/provision, audit, and the retired batch read returning 410 `LEGACY_FEATURE_DISABLED`. `handleKoinRequest()` requires Admin/Owner for Admin paths and role `user` for Member paths.
+- Current main `routeApi()` unsafe-request guard rejects Origin mismatch and explicit `Sec-Fetch-Site: cross-site`, but does not fail closed for absent Origin plus `same-site` or missing cookie request context. PR #133 candidate contains the stricter guard; it is not deployed or merged.
+- Production Worker v89 source differs from current main, so current-main endpoint behavior is not proof of deployed API parity.
