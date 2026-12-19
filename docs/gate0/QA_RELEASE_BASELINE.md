@@ -4441,3 +4441,11 @@ QA assertions and migration checks must be judged against the user-reaffirmed ZI
 - Scope limitation: this is not Wrangler D1, not the repository's full migration chain, and not a deployed Worker HTTP A/B integration test. Production Koin tables are empty, so live A/B cannot be exercised.
 - Attempted public repository clone for full local npm tests; container DNS could not resolve `github.com`. No `npm run check` or `npm test` was executed in this run. No test failure is inferred from the network blocker.
 - No production DDL/DML, migration, backup restore, Worker deployment or traffic change.
+
+
+## Run 326 — exact-head candidate CI update (2026-12-19T09:12:07+07:00)
+
+- Candidate PR #126 head `282280eebd7b3b5edb6f4bac66cadc2d9d02745d`, Actions `50429276645`: **411 passed / 1 failed**. The sole failure was test #109 in `tests/koin-engine.test.mjs`, caused by a missing exact bold marker for the ZIP's unknown stake-bound decision in a reconciliation document.
+- Candidate documentation-only fix commit `444b6148308cf9bfdcebb7ff0f46ef987522e63c`; exact-head Actions run `50430183077` queued at report time. Do not claim PASS until the run completes.
+- Audit branch head `fca1f14899d7f7ecfa015af06b3685eb2ba99c8d`, Actions `50429431203`: SUCCESS; validation completed; deployment job SKIPPED.
+- No Worker deployment or production D1 operation occurred.
