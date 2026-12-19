@@ -4545,3 +4545,12 @@ QA assertions and migration checks must be judged against the user-reaffirmed ZI
 - PR #130 `Gate 0: allow isolated restore rehearsal from one-file audit PR` adds a `pull_request` trigger restricted to a single sentinel path and the exact temporary head branch `audit/restore-trigger-run331`. PR #130 is READY FOR REVIEW; Actions run `50450443499` is IN_PROGRESS in full local migration/test validation. No deploy job has been reported.
 - Temporary one-file branch `audit/restore-trigger-run331` is prepared from main and has not been opened as a PR yet. It will be opened only after PR #130 checks pass and the trigger is present on default branch. The temporary PR will be closed, not merged, after restore verification.
 
+---
+
+## Run 331 addendum — PR trigger attempt and frozen UI proof — 2026-12-19T12:48:28+07:00
+
+- PR #130 merged as `d73dcf509923eac7418405d4f0d988b3c61dc13e` after CI run `50450443499` SUCCESS; production deploy job SKIPPED. Main push CI run `50450739781` was IN_PROGRESS at capture.
+- PR #131 was opened as a one-file sentinel PR to trigger the local-only restore workflow, but no workflow run appeared for its head or base commit. It was closed without merge. The manual `workflow_dispatch` action is not available in the connected GitHub tools; workflow enablement/dispatch state is BELUM DIKETAHUI. No local restore is claimed.
+- PR #127 added a source-level freeze test for the public/auth branch and three public/auth functions in shared `src/ui.js`; all four fingerprints match current main exactly. PR #127 CI run `50450719685` was IN_PROGRESS at capture.
+- PR #128 remains a security candidate with 412/412 PASS; PR #127 latest CI pending; PR #124 Market candidate 438/438 PASS but external-display rights remain unverified.
+
