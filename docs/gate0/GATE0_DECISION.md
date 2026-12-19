@@ -8488,3 +8488,9 @@ Next exact task: `G0-RUN327-CANDIDATE-CI-CLOSEOUT-AND-BATCH-IMPLEMENTATION-READI
 
 No critical item is evidenced GO. Production D1 rows_written=0 and changed_db=false; no production Worker, D1, balance, ledger, round, settlement, user, public page or auth change.
 
+---
+
+## Run 331 addendum — restore workflow enablement — 2026-12-19T12:42:51+07:00
+
+PR #129 is merged at `4e1cbc4f9d2507b9965a4265f0626b6dd4e293b8`. This enables the existing read-only export/local-restore workflow through a one-time audit-branch sentinel. It does not change Worker source, D1, public pages or auth. The actual production-snapshot local restore is still pending; Gate 0 remains **NO-GO** until the workflow completes and its verification output is recorded.
+
