@@ -8512,3 +8512,9 @@ PR #127 now has a source-level regression test proving the shared `src/ui.js` pu
 
 Post-PR #130 production recheck confirms Worker v89 at 100% and D1 migration 0028 unchanged; active Admin=1, active Member=4, Owner=0; batch table still has only the no-delete trigger, not migration 0033 INSERT/UPDATE guards. SELECT metadata remains rows_written=0 and changed_db=false. Main and PR #127 validation are still in progress. No critical Gate 0 item has changed to GO.
 
+---
+
+## Run 331 CI closure — 2026-12-19T12:50:57+07:00
+
+PR #127 source-level public/auth freeze tests now pass 421/421, and main CI passes 414/414 with production deployment skipped. This closes the candidate CI check, not the public live baseline or release gate. PR #127 remains unmerged; Gate 0 remains **NO-GO**.
+
