@@ -8952,3 +8952,9 @@ No production resource or public/auth page changed in Run 344.
 
 - Desktop 1440×900 screenshot succeeded; SHA-256 `ce0ba044a41a5363390277338b595cdec4c0356e52c12bf87bd9f32e8e24a0f8`. Existing evidence now includes 360×844, 390×844, 430×932 and 1440×900.
 - Route/asset HTTP coverage, same-version approved historical comparison and quantitative pixel/SSIM remain incomplete. Public baseline remains PARTIAL / NO-GO.
+
+
+## Run 344 supplemental — public/auth route status delta
+
+- Live Browser Rendering confirmed HTTP 200 for `/admin/login`, `/owner/login`, and `/admin` at 390×844. Authenticated Admin/Owner access remains unproven.
+- `/index.html` and `/owner` probes were API-rate-limited (429); no origin status is inferred. Public route/asset sweep and pixel/SSIM remain incomplete. Gate 0 stays NO-GO.

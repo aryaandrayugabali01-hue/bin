@@ -2668,3 +2668,8 @@ The earlier Cloudflare Browser Rendering sweep still has HTTP 200 evidence for t
 
 - Browser Rendering captured `/` at 1440×900, deviceScaleFactor 1, full-page JPEG. Evidence: `evidence/public/run344-home-1440x900-20261219.jpg`; 15499 bytes; SHA-256 `ce0ba044a41a5363390277338b595cdec4c0356e52c12bf87bd9f32e8e24a0f8`.
 - Viewport evidence now covers 360×844, prior 390×844, 430×932 and desktop 1440×900. Full public route/asset sweep and quantitative same-version pixel/SSIM comparison remain open.
+
+
+## Run 344 supplemental — Admin/Owner route reachability
+
+Cloudflare Browser Rendering /content at 390×844 returned origin HTTP 200 for `/admin/login`, `/owner/login`, and `/admin`; final URLs were unchanged and title was `Biner | BINER`. This proves unauthenticated route reachability only, not authenticated access. `/index.html` and `/owner` probes were rate-limited at the Browser Rendering API (429; retry-after 10 seconds), so their origin status remains BELUM DIKETAHUI. See `evidence/run344-public-auth-route-status.md`.

@@ -7252,3 +7252,12 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 
 - Captured `/` at 1440×900; evidence `docs/gate0/evidence/public/run344-home-1440x900-20261219.jpg`; SHA-256 `ce0ba044a41a5363390277338b595cdec4c0356e52c12bf87bd9f32e8e24a0f8`.
 - Public viewport capture coverage now includes 360/390/430 and desktop. Route/asset status and quantitative visual comparison remain open.
+
+
+### Run 344 supplemental — public/auth route smoke (2026-12-19T23:37:03.014+07:00)
+
+- Task ID: `G0-RUN344C-PUBLIC-AUTH-ROUTE-STATUS`.
+- Browser Rendering /content returned HTTP 200 for `/admin/login`, `/owner/login`, and `/admin` at 390×844; shell reachability only, not authenticated acceptance.
+- `/index.html` and `/owner` probes returned Browser Rendering API 429; origin status remains BELUM DIKETAHUI.
+- Evidence: `docs/gate0/evidence/run344-public-auth-route-status.md`.
+- Public baseline remains PARTIAL / NO-GO. Next: `G0-RUN345-VERIFY-PR133-EXACT-HEAD-SECURITY-REVIEW-AND-OWNER-RELEASE-PARITY`.
