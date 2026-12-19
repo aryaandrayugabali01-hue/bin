@@ -1,5 +1,18 @@
 
 
+## Live metadata correction — 2026-12-19T11:38:57+07:00
+
+A second read-only Cloudflare API read corrected the Worker identifiers/fingerprint in the initial Run 330 capture:
+- Active deployment ID: `f5623454-2c7c-451e-a0c2-fb59e28edff1` (created 2026-12-15T04:30:16.168586Z).
+- Active version 89 ID: `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` (100% traffic).
+- Previous version 88 ID: `e24e7101-f494-4947-844a-e8c5a5b2721d`.
+- SHA-256 of the 2,570,868-character read-only `content/v2` response payload: `a62e46fda7c947733496838660dab931f89ab980d9229abe17c969caadfed9e4`.
+- Production Global pause state is `is_paused=0`; the read returned `rows_written=0`.
+- Confirmed current production counts: Owner 0; owner_guard 0; Koin accounts 0; Koin ledger 0; Koin rounds 0; policy versions 0; batch records 0.
+
+This correction supersedes the Worker deployment/version IDs and content fingerprint written in the first Run 330 capture. No production configuration changed.
+
+
 ## Run 330 — restore/rollback revalidation — 2026-12-19T11:35:28+07:00
 
 - Current main CI run #1925 succeeded; validation job passed and production deploy job was SKIPPED. The v88 rollback compatibility regression ran and passed (412/412 total tests).
