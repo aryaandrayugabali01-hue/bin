@@ -6802,3 +6802,19 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - Created current-main branch security/owner-csrf-main-sync-20261219 and PR #133. Base 0585fea76ab3b957595946a0a293020cf2a555dc; head 64bc337408a020ec180f28a952bcc0f83ab59c36; mergeable=true; exact-head CI run 50455665456 in progress.
 - PR #133 carries the role-bound cookie/CSRF changes, Owner Admin freeze/reactivate and atomic permanent-disable fixes, and local D1 regressions. Its UI is based on current main, so the PR #127 Top Up detail-route removal remains intact.
 - Independent security review pending; do not merge until CI and review pass. No production Worker/D1/user/Koin/round changes.
+
+
+## Run 333 — PR #133 test repair and live production recheck (2026-12-19T14:31:57+07:00)
+
+- Task: `G0-RUN333-PR133-TEST-REPAIR-LIVE-D1-RECHECK`.
+- ZIP: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 verified; manifest 64/64 entries pass.
+- Main head: `0585fea76ab3b957595946a0a293020cf2a555dc`. Audit branch: `audit/gate0-v11`.
+- PR #133 head advanced to `50b76fce38fc671536626c97af86f3f7caae3da6` with two test-only commits: `c118a8f5cb352c478c8e95d8884c7bbe4b5659d7` and `50b76fce38fc671536626c97af86f3f7caae3da6`. First correction updates the obsolete audit assertion to expect the batched `auditStatement` and conditional `changes()=1`; second seeds a fresh session for both Admins before the concurrent-disable race test.
+- Previous exact-head CI #2124 failed 2/423 tests (one outdated static assertion; one integration fixture missing a fresh session for the second Admin). Latest exact-head CI #2125 / `50460443687` was IN_PROGRESS at capture; no PASS claim.
+- Live Cloudflare: Worker v89, 100% traffic; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028.
+- D1 SELECT-only counts: 1 ACTIVE Admin, 4 ACTIVE Members, 0 Owner; owner_guard 0; Koin accounts/ledger/rounds/policy versions/batches all 0; legacy wallets 18; deposit/withdrawal request rows 0. `rows_written=0`, `changed_db=false`.
+- Production triggers enforce PROBABILITY-only policy/round inserts and payout profit 85–95 / total 1.85x–1.95x; batch table still lacks INSERT/UPDATE retirement guards. Stake trigger still caps at 100,000 Koin. Migrations 0031–0033 not live.
+- Worker secret names: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET only; Owner and Twelve Data key bindings absent.
+- No public/auth page, Worker, D1, balance, ledger, round, settlement, user or secret changed.
+- Evidence: `docs/gate0/evidence/run333-pr133-test-repair-live-d1-market-20261219.md`.
+- Next exact task: `G0-RUN334-PR133-EXACT-HEAD-CI-AND-INDEPENDENT-SECURITY-REVIEW`.
