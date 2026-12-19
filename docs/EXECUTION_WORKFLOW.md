@@ -25,18 +25,14 @@ Do these checks once at the start of each session:
 
 At every execution, reopen the exact Library ZIP, verify its filename and SHA-256, then resume from the latest checkpoint. Do not repeat unrelated baseline inventory when its evidence is still current.
 
-## 3. Reference ZIP policy: inspect once, reuse by hash
+## 3. Reference ZIP policy: reopen and hash every execution
 
-- The reference ZIP is identified by the SHA-256 in BASELINE_MANIFEST.md. Its manifest has already been checked against every listed file.
-- If the same ZIP is supplied again and its SHA-256 matches, reuse the recorded manifest. Do not extract it again and do not repeat the 64-file integrity audit.
-- If the ZIP is not present in a session, do not ask for it merely to resume work. Use the baseline facts and current checkpoint. Retrieve a specific original document only when the current task needs its exact contents.
-- Re-extract and compare only when at least one condition is true:
-  - a newly supplied ZIP has a different SHA-256;
-  - BOS explicitly identifies a new package revision;
-  - the manifest or a required source document cannot be verified;
-  - a concrete discrepancy gives reason to suspect corruption or an incomplete baseline.
-- For a changed archive, create a new dated baseline record, verify its manifest and hashes, compare only changed files against the previous package, and record which active decisions changed. Never silently replace the existing baseline.
-- The v1.1 ZIP is a documentation/mockup package, not source code or a deployment artifact. Do not rebuild application code from its mockups.
+- Every execution must reopen the exact authoritative Library ZIP, confirm the current Library filename and original source filename, and recompute SHA-256.
+- The required pinned SHA-256 is recorded in BASELINE_MANIFEST.md. A matching hash confirms the same immutable package; reuse the prior 64-file manifest verification, but still read the active authority documents relevant to the current task.
+- If the hash differs, a manifest entry is missing, or a required document cannot be read, create a dated comparison record and verify all manifest entries before applying product rules.
+- Do not ask the user to re-upload a file already available in the Library. If it is genuinely unavailable, record the exact blocker and continue independent checks.
+- The ZIP is specification/mockup material, not source code or a deployment artifact. Do not rebuild application code from mockups.
+- Later explicit BOS amendments supersede the ZIP only within the exact scope they state. Keep the ZIP immutable and record each amendment in a dated addendum and the execution checkpoint.
 
 ## 4. Persistent checkpoint and task ledger
 
