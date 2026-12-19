@@ -2644,3 +2644,12 @@ The earlier BELUM DIKETAHUI source-to-deployment note is superseded by direct Gi
 - Cloudflare version metadata independently confirms version 89 was created `2026-12-15T04:30:15.055542Z`, source/last_deployed_from `wrangler`, with the same version ID and script ETag.
 - Therefore production Worker v89 source commit is **`2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`**. Current main HEAD `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5` is 40 commits ahead and 0 behind that deployed commit. This establishes the source baseline; it does not prove production feature parity with later main changes.
 - Production D1 migration head 0028 is corroborated by the same deploy job's remote migration output and current read-only D1 ledger.
+
+## Run 342 — refreshed repository, Worker and D1 identity
+
+- Timestamp: 2026-12-19T21:35:46+07:00 (Asia/Jakarta); authoritative ZIP SHA-256 exact match; archive integrity PASS; manifest 64/64 PASS.
+- Main HEAD: `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5`; audit branch `audit/gate0-v11` existed at `82016b2e82125b72d315a7404f251adeefcda728` before Run 342 writes.
+- PR #127 is CLOSED/MERGED at 2026-12-19T06:30:17Z.
+- Cloudflare API confirms Worker `biner` version 89 / version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic; D1 binding `DB` → `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; cron `* * * * *`.
+- Deployed source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`; current main is 40 commits ahead, 0 behind. `src/index.js`, `src/ui.js`, `src/koin-engine.js` blobs differ; `src/market-data.js` and migration 0028 match.
+- Production D1 remains at migration 0028. Mode: production read-only inspection plus non-production PR branch repair.
