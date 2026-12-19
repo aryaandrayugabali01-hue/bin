@@ -6589,3 +6589,10 @@ Evidence: `docs/gate0/evidence/run323-koin-ab-isolation-recovery-20261219-0858wi
 - PR #127 exact head `d932ec58d1c7f4138eea74de38f1b830375df88a`, Actions #50433508447: source pack PASS; full isolated D1 migration PASS; validation failed 3 existing tests that still expected `koin-topup-detail` in the authenticated Member route whitelist. The new product-contract test passed.
 - Updated `tests/owner-scope.test.mjs`, `tests/stage1-visual-first.test.mjs`, and `tests/user-flow-parity.test.mjs` to remove the retired Top Up detail route from the expected whitelist. No runtime behavior changed in those test updates.
 - Current PR #127 head `e2c68c6eeb82bbce48ae269cc93946b5b6c1ee7b`; Actions #50433956503 IN_PROGRESS after source pack, dependency installation running. Next run must confirm full D1 migration and regression suite pass.
+
+
+### Run 327 scheduled automation prompt correction
+
+- Updated the existing recurring automation “BINER v1.1 → Eksekusi Sampai Selesai” at 2026-12-19T02:51:21Z.
+- Added highest-priority 15/19 December BOS authority overrides and corrected the original active payout rule to 0.85–0.95 profit / 1.85x–1.95x total. Corrected the original mode statement to PROBABILITY only and BATCH_QUOTA retired; also pinned 50.00% Global default, 50,000 cap, non-cash boundary and stale PR closures.
+- Verified the automation prompt no longer contains an active 0.89–0.95 or “PROBABILITY or BATCH_QUOTA” instruction. The only 0.89–0.95 occurrence is explicitly labelled obsolete in the override.
