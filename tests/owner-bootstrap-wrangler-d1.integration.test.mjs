@@ -519,6 +519,93 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     const memberBAfterSameOrigin = await api(base, '/api/auth/me', memberBIsolationAuth);
     assert.equal((await memberBAfterSameOrigin.json()).user.display_name, 'QA Member B Same Origin Updated');
 
+    // Apply the same cookie-authenticated CSRF matrix to Admin and Owner sessions.
+    // Invalid business payloads below ensure a bypass cannot create or change accounts.
+    const adminCookieForCsrf = cookieHeader('biner_admin_session', adminToken);
+    const ownerCookieForCsrf = cookieHeader('biner_owner_session', recoveredOwnerToken);
+    const controlCountsBeforeCsrf = queryRows(workspace, persistDir,
+      "SELECT (SELECT COUNT(*) FROM users WHERE role='admin') AS admins," +
+      " (SELECT COUNT(*) FROM users WHERE role='owner') AS owners"
+    )[0];
+    const roleCsrfCases = [
+      {
+        label:'Admin same-site sibling origin',
+        path:'/api/admin/invites',
+        cookie:adminCookieForCsrf,
+        context:{Origin:'https://sibling.biner.my.id','Sec-Fetch-Site':'same-site'}
+      },
+      {
+        label:'Admin missing request context',
+        path:'/api/admin/invites',
+        cookie:adminCookieForCsrf,
+        context:{}
+      },
+      {
+        label:'Owner same-site sibling origin',
+        path:'/api/owner/admins',
+        cookie:ownerCookieForCsrf,
+        context:{Origin:'https://sibling.biner.my.id','Sec-Fetch-Site':'same-site'}
+      },
+      {
+        label:'Owner missing request context',
+        path:'/api/owner/admins',
+        cookie:ownerCookieForCsrf,
+        context:{}
+      }
+    ];
+    for (const item of roleCsrfCases) {
+      const blocked = await fetch(base + item.path, {
+        method:'POST',
+        headers:{
+          Cookie:item.cookie,
+          'Content-Type':'application/json',
+          'CF-Connecting-IP':'203.0.113.13',
+          ...item.context
+        },
+        body:'{}',
+        signal:AbortSignal.timeout(10000)
+      });
+      assert.equal(blocked.status, 403, item.label + ' must be blocked before the role handler');
+      assert.equal((await blocked.json()).error.code, 'CROSS_ORIGIN_FORBIDDEN');
+    }
+
+    // Same-origin Admin and Owner requests pass the context guard and reach
+    // their existing validation/locked handlers without mutating control users.
+    const adminSameOriginContext = await fetch(base + '/api/admin/invites', {
+      method:'POST',
+      headers:{
+        Cookie:adminCookieForCsrf,
+        Origin:base,
+        'Sec-Fetch-Site':'same-origin',
+        'Content-Type':'application/json'
+      },
+      body:'{}',
+      signal:AbortSignal.timeout(10000)
+    });
+    assert.equal(adminSameOriginContext.status, 403);
+    assert.equal((await adminSameOriginContext.json()).error.code, 'INVITATION_WHITELIST_LOCKED');
+
+    const ownerSameOriginContext = await fetch(base + '/api/owner/admins', {
+      method:'POST',
+      headers:{
+        Cookie:ownerCookieForCsrf,
+        Origin:base,
+        'Sec-Fetch-Site':'same-origin',
+        'Content-Type':'application/json'
+      },
+      body:'{}',
+      signal:AbortSignal.timeout(10000)
+    });
+    assert.equal(ownerSameOriginContext.status, 400);
+    assert.equal((await ownerSameOriginContext.json()).error.code, 'INVALID_ADMIN_ID');
+
+    const controlCountsAfterCsrf = queryRows(workspace, persistDir,
+      "SELECT (SELECT COUNT(*) FROM users WHERE role='admin') AS admins," +
+      " (SELECT COUNT(*) FROM users WHERE role='owner') AS owners"
+    )[0];
+    assert.equal(Number(controlCountsAfterCsrf.admins), Number(controlCountsBeforeCsrf.admins));
+    assert.equal(Number(controlCountsAfterCsrf.owners), Number(controlCountsBeforeCsrf.owners));
+
     const rogueSeed = [
       'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
         [rogueOwner,rogueEmail,'QA Rogue Owner','local-only-hash','owner','ACTIVE'].map(sqlLiteral).join(',') + ');',
