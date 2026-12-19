@@ -14,12 +14,13 @@ For stake (M):
 - Winning profit: (N=M\times r).
 - Total return on MENANG: (H=M+N=M\times(1+r)).
 - Therefore the total multiplier, including the original stake, is **1.85x–1.95x inclusive**, in steps of **0.01x**.
-- The server selects the profit component uniformly with a cryptographically secure random generator when settling MENANG. The same rule applies to NAIK/UP and TURUN/DOWN.
-- On KALAH, the total return is zero and the reserved stake is consumed.
+- The server selects r from the allowed set for MENANG; the same allowed set applies to NAIK/UP and TURUN/DOWN.
+- The product decision does not specify the sampling distribution, entropy/seed, random-generator mechanism, or factor-lock timing. These remain **BELUM DIKETAHUI** until Gate 0 verifies the deployed implementation; do not infer a uniform distribution from the value range.
+- On KALAH, the entire stake is lost and no refund is issued.
 
 **Winrate is a separate rule.** Admin Winrate Global/Per User, from 0.00% to 100.00%, determines the MENANG/KALAH outcome distribution. The 0.85–0.95 profit component is not Winrate and is not an Admin setting. Admin cannot configure the payout multiplier.
 
-Storage/API meaning remains:
+Current main source mapping (not a production guarantee until Worker parity is verified):
 
 - `win_profit_percent`: profit component, integer 85–95.
 - `total_multiplier_bp`: total return including stake, 18500–19500 basis points.
@@ -37,6 +38,8 @@ Storage/API meaning remains:
 
 ## 3. Implementation evidence and release boundary
 
-The current main-branch Koin engine already implements the 85–95 profit component and 1.85x–1.95x total return, and its unit tests assert both values. The active Member Koin views are separately tested to exclude legacy IDR, Rupiah and “DATA CONTOH” content. The remaining stale material identified during this reconciliation is documented in the execution checkpoint.
+The current main-branch Koin engine already implements the 85–95 profit component and 1.85x–1.95x total return, and its unit tests assert both values. The active Member Koin views are separately tested to exclude legacy IDR, Rupiah and “DATA CONTOH” content.
+
+**Source-level implementation note, not a new product rule:** current main code calls randomWinProfitPercent() through secureRandomInt(), backed by crypto.getRandomValues() with rejection sampling, to select an integer from 85 through 95. This describes the current main source only. Whether deployed Worker v89 contains identical code remains **BELUM DIKETAHUI** until production parity is verified. The approved product decision locks the allowed value set, not a sampling distribution.
 
 This clarification does **not** authorize production deployment, D1 migration, Koin provisioning, live rounds, or settlement. Those remain subject to Gate 0 and the existing release-control requirements.
