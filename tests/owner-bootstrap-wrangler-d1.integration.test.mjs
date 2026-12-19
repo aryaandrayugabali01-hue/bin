@@ -361,7 +361,7 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     ].join('\n');
     await executeSqlFile(workspace, persistDir, 'seed-koin-member-ab.sql', koinFixtureSql);
 
-    const startMemberRound = async (token, idempotencyKey) => fetch(base + '/api/koin/rounds', {
+    const startMemberRound = async (token, idempotencyKey, spoofedUserId) => fetch(base + '/api/koin/rounds', {
       method:'POST',
       headers:{
         Cookie:cookieHeader('biner_session', token),
@@ -371,13 +371,13 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
         'Content-Type':'application/json',
         'Idempotency-Key':idempotencyKey
       },
-      body:JSON.stringify({ symbol:'XAU/USD', direction:'NAIK', duration:300, stake:100 }),
+      body:JSON.stringify({ symbol:'XAU/USD', direction:'NAIK', duration:300, stake:100, user_id:spoofedUserId, userId:spoofedUserId }),
       signal:AbortSignal.timeout(10000)
     });
-    const memberARoundResponse = await startMemberRound(memberTokenA, 'qa-koin-member-a-round-0001');
+    const memberARoundResponse = await startMemberRound(memberTokenA, 'qa-koin-member-a-round-0001', memberB);
     assert.equal(memberARoundResponse.status, 201, 'Member A must create a round against only Member A balance');
     const memberARound = (await memberARoundResponse.json()).round;
-    const memberBRoundResponse = await startMemberRound(memberTokenB, 'qa-koin-member-b-round-0001');
+    const memberBRoundResponse = await startMemberRound(memberTokenB, 'qa-koin-member-b-round-0001', memberA);
     assert.equal(memberBRoundResponse.status, 201, 'Member B must create a round against only Member B balance');
     const memberBRound = (await memberBRoundResponse.json()).round;
 
