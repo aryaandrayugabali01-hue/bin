@@ -1,3 +1,16 @@
+## Run 329 — identity and live production refresh (2026-12-19T10:31:28+07:00)
+
+- Exact Library ZIP reopened; SHA-256 matches `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity PASS; manifest 64/64 PASS.
+- Current main/base SHA `a50563416a4ae7a969aeba8c26a7555a7058b4a5`; existing audit branch `audit/gate0-v11`.
+- Production Worker `biner` v89, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic. Domain `biner.my.id`.
+- D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 24 tables; applied migration head 0028.
+- Product PR #127 exact-head CI #50433956503: 419/419 PASS; PR #128 exact-head CI #50436204059: 412/412 PASS; both deploy jobs SKIPPED.
+- Mode: production read-only SELECT/control-plane inspection + audit-branch documentation. No production data/resource mutation.
+
+Evidence: `evidence/run329-live-authority-ci-d1-reconciliation-20261219-1031wib.md`.
+
+---
+
 ## Run 327 — current baseline refresh (2026-12-19T09:29:14+07:00)
 
 - Authoritative Library ZIP reopened: `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; original source name `BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip`; SHA-256 exact match `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP integrity PASS; manifest 64/64 hashes and sizes PASS.
