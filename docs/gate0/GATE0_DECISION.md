@@ -8169,3 +8169,24 @@ No production Worker, traffic, D1 schema/data, balance, ledger, round, settlemen
 Critical open items: production Owner custody/bootstrap and Worker source parity; payout/BATCH_QUOTA/stake contract reconciliation; public HTTP and same-viewport screenshot baseline; live A/B Koin isolation; D1 restore and Worker rollback rehearsal. Gate 0 remains **NO-GO** for functional rounds, ledger/schema changes, provisioning, or production deployment.
 
 Evidence: `docs/gate0/evidence/run318-owner-admin-session-role-parity-20261219-0729wib.md`.
+
+
+## Run 318 final decision update (2026-12-19)
+
+**Decision: NO-GO.**
+
+Completed this run:
+- Candidate Admin/Owner Koin session helper now enforces role-to-cookie mapping; expanded isolated Wrangler/D1 role matrix passes exact-head CI.
+- Exact candidate head `c577c2bc6d83ba0f8801081df416bcee86d651f2`, Actions `50418365147`: SUCCESS; `npm run check && npm test`; 413/413 pass, 0 fail, 0 skipped; local migration/restore checks only; deployment skipped.
+- Public baseline improved to a fresh 40-route live smoke (39×200, 1 expected synthetic MOU 410) and 12 fixed-viewport rendered screenshots (390×844, DPR1, HeadlessChrome159) with SHA-256 evidence. Side-by-side root comparison against v65 shows no material visual difference; pixel/SSIM not run because browser engines differ.
+
+Still critical:
+- Production Worker v89 remains on older source than current main/candidate.
+- Production has no Owner username/password/bootstrap secret names and no Owner/owner_guard record (0/0); custody/approver/recovery authority are BELUM DIKETAHUI.
+- Production D1 triggers still constrain outcome mode to PROBABILITY and reject BATCH_QUOTA; payout trigger uses legacy 85–95 setting rather than the ZIP's independent 0.89–0.95 payout factor; these require source/trigger reconciliation and local regression before any migration proposal.
+- No production Koin accounts, ledger, rounds, policy versions, batches, or policy audit rows exist. A/B ownership behavior for actual Koin resources remains unproven.
+- D1 restore and Worker rollback rehearsal remain open; positive MOU bearer route and exact pixel/SSIM remain BELUM DIKETAHUI.
+
+Public pages/auth pages, Worker, traffic, D1 schema/data, balances, ledger, rounds, settlements, users, sessions, and secrets were not changed. No deployment was performed. Gate 0 remains **NO-GO** for functional rounds, ledger/schema changes, provisioning, or production deployment.
+
+Evidence: `docs/gate0/evidence/run318-owner-admin-session-role-parity-20261219-0729wib.md`, `docs/gate0/evidence/public/public-http-smoke-v89-20261219.tsv`, and `docs/gate0/evidence/public/run318-v89/`.
