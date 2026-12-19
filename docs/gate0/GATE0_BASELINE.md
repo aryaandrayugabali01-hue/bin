@@ -2523,3 +2523,12 @@ D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`: 24 tables, 28 migrati
 - Current main HEAD after PR #130: `d73dcf509923eac7418405d4f0d988b3c61dc13e`. The merged commit changes only the existing Gate 0 restore workflow trigger and its test; it does not change application source or runtime configuration.
 - Main push CI run `50450739781` and PR #127 CI run `50450719685` were still validating tests at capture. PR #130 exact-head CI `50450443499` completed SUCCESS; its production deploy job was SKIPPED.
 - Production Worker/D1 snapshot remains the last read-only verified state: Worker biner v89 at 100%; D1 biner-db migration 0028; no production change from the workflow merge.
+
+## Run 332 identity refresh (2026-12-19T13:37:59+07:00)
+
+- Authoritative ZIP: BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip; SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; manifest 64/64 PASS. Project root within archive: BINER_Rencana_Pengerjaan_Member_v1.1/.
+- GitHub main after PR #127 merge: 5a8f3a8b0f4a66e071bf9d99edd460bf5b9e0efd. Audit branch: audit/gate0-v11.
+- Cloudflare Worker biner: version 89, 100% traffic, version ID dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, deployment f5624a21-3e61-4d3f-96f0-9a4d80d1.
+- Domain zone biner.my.id: active/proxied. D1 biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485, production migration 0028.
+- Mode this run: production inspection read-only; D1 restore/migrations only on ephemeral local D1. Timestamp: 2026-12-19T06:37:59.817Z / 2026-12-19T13:37:59+07:00.
+- Production writes: none; rows_written=0; changed_db=false.
