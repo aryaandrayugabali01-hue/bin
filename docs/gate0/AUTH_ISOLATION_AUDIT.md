@@ -3536,3 +3536,11 @@ Evidence: `evidence/run322-owner-custody-source-parity-20261219.md`.
 - The permanent Admin disable path also had a pre-check race. Candidate now guards the UPDATE atomically against the active-Admin count and conditions audit/session revocation on successful UPDATE; regression issues concurrent disable requests and asserts exactly one succeeds, one active Admin and one session remain, and no false audit is written.
 - Latest candidate head db505f6d27533e3fd8092bd7625d5845ea08834d has no fresh CI run; previous head 47874e52270c93d5f6d2e48288f7a386b6784948 passed 412 tests. Independent security review pending. PR #128 is draft, mergeable=false, behind main and still carries the obsolete koin-topup-detail route in src/ui.js; it must be synchronized before merge.
 - No production Owner provisioning, credential/secret changes, auth changes or user mutations occurred.
+
+## Run 332 addendum — current-main security candidate PR #133 (2026-12-19T13:41:23+07:00)
+
+- PR #128 closed without merge because it was stale and its UI would reintroduce koin-topup-detail.
+- PR #133 is based on current main 0585fea76ab3b957595946a0a293020cf2a555dc and is mergeable. Head 64bc337408a020ec180f28a952bcc0f83ab59c36; exact-head CI 50455665456 in progress.
+- PR #133 carries role-bound session cookies, same-origin CSRF checks, Admin Member query isolation, Owner Admin freeze/reactivate and atomic permanent-disable guards. It preserves the current main Top Up disabled/detail-route removal.
+- New local regression asserts rejected last-Admin freeze preserves sessions and audit state; concurrent permanent disable allows exactly one close and retains one active Admin session. These new assertions remain unverified until exact-head CI completes.
+- Independent security review pending. Production Owner/owner_guard remain 0; no Owner provisioning or production auth change.
