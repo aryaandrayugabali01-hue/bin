@@ -6903,3 +6903,10 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - Public screenshot evidence now covers home/privacy/terms at 390×844; origin HTTP status and same-version pixel comparison remain unknown.
 - Market provider licensing evidence added; no BINER permission or plan proof.
 - No production deployment, migration, provisioning, secret write, D1 mutation, account/balance/ledger/round/settlement mutation, or public/auth source change.
+
+ 
+## Run 334 continuation — current exact heads — 2026-12-19T15:39:21+07:00
+
+- PR #133 latest head `1a64f12f3dabd572bcdcec491eca711aeb346c40`; exact-head CI run #2133 IN_PROGRESS. The P2 late Admin session race fix and local D1 reproduction are included. Re-review requested against this exact head.
+- PR #134 latest head `39feb996cc4d1d68fbae6fb5b0d003ad993aeba7`; exact-head CI run #2132 IN_PROGRESS. Previous run #2128 failed due over-escaped regex syntax; replaced with direct `String.includes()`.
+- PR #133/134 remain open and unmerged. Production deploy jobs remain skipped by workflow change detection.
