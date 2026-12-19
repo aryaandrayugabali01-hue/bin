@@ -2500,3 +2500,13 @@ Live production D1 sqlite_master was queried read-only for the Koin policy/round
 
 - The isolated clone of the production snapshot accepted current-main migrations 0029–0033 and passed `integrity_check`, `foreign_key_check`, canonical-symbol schema, 50,000.00 Koin cap, BATCH_QUOTA write-retirement and Global 50.00% seed checks.
 - The restored clone has one active Global policy row, while Koin accounts/ledger/rounds remain 0. These changes exist only in the local clone; production remains at 0028 with no policy/account/ledger/round rows.
+
+
+
+## Run 343 — live production D1 refresh (2026-12-19T22:33:35+07:00 (Asia/Jakarta))
+
+- Read-only migration ledger: 28 applied; latest `0028_winrate_multiplier_contract.sql`. Migrations 0031 Global seed, 0032 50,000 cap, 0033 batch-write retirement and candidate 0034 auth epoch are not applied.
+- Aggregate rows: 1 active Admin, 4 active Members, 0 Owner; `owner_guard` 0; Koin accounts/admin operations/ledger/rounds/policy versions/policy audit/batches all 0; `koin_policy_control` one row with `is_paused=0`. Neither users nor sessions has `auth_epoch`.
+- Live stake trigger permits 100.00–100,000.00 Koin, not the approved 50,000.00 cap. Settlement trigger enforces profit component 85–95, total return 18,500–19,500 bp and ceiling arithmetic. Probability-only round and Winrate-only policy triggers are present.
+- Legacy batch table has only a no-delete trigger; insert/update retirement guards from migration 0033 are absent. No Koin rows exist to establish production ledger balance/reservation behavior from live examples.
+- All reads were SELECT/catalog queries; `rows_written=0`, `changed_db=false`. Evidence: Run 343 evidence file.
