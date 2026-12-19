@@ -77,3 +77,12 @@
 `G0-RUN336-PR133-PR134-EXACT-CI-REVIEW-CLOSEOUT-OWNER-BOOTSTRAP-QA-REHEARSAL`
 
 Close exact-head CI/review findings, complete the Owner bootstrap rehearsal on isolated local D1, and continue public/market/rollback evidence. Gate 0 remains NO-GO until all critical decision-matrix items have source/deployment-backed acceptance evidence.
+
+
+## Run 335 continuation — PR #133 exact-head CI result — 2026-12-19T16:04:30+07:00
+
+- PR #133 head b9727f93d18ed4c63d050b08ce92c53c6adb73a1; GitHub Actions run #2144 / 50468299860 SUCCESS. Source packing, full isolated D1 migration chain, npm run check, and npm test passed: 424/424, 0 failed, 0 skipped. Deploy job SKIPPED.
+- PR #133 independent security review remains pending. Production migration 0034, Owner bootstrap and auth_epoch schema parity are not live.
+- PR #134 head 29402d1ca71604fccbebb8c0f52963cd35aa801e; CI #2145 still IN_PROGRESS. No pass claimed.
+- Public home snapshot returned HTTP 200 at 390×844 with CSP and security headers; privacy/terms follow-up API requests were rate-limited (429), so their origin status remains BELUM DIKETAHUI.
+- Production D1 SQL remains read-only: rows_written=0; changed_db=false.
