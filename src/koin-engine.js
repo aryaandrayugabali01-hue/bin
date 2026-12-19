@@ -1,10 +1,14 @@
+import { getLiveKoinMarketData } from './market-data.js';
+
 const JSON_HEADERS = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
 
 function reply(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: JSON_HEADERS });
 }
-function errorReply(message, status = 400, code = 'BAD_REQUEST') {
-  return reply({ ok: false, error: { code, message } }, status);
+function errorReply(message, status = 400, code = 'BAD_REQUEST', headers = {}) {
+  return new Response(JSON.stringify({ ok: false, error: { code, message } }), {
+    status, headers: { ...JSON_HEADERS, ...headers }
+  });
 }
 function uuid() { return crypto.randomUUID(); }
 function isoNow() { return new Date().toISOString(); }
@@ -290,6 +294,12 @@ async function startRound(env, user, request, body) {
   return reply({ ok: true, round: publicRound(created), account: await accountSummary(env,user.id) }, 201);
 }
 async function memberHandler(request, env, user, path, method, url) {
+  if (path === '/api/koin/market' && method === 'GET') {
+    const symbol = String(url.searchParams.get('symbol') || '');
+    const interval = String(url.searchParams.get('interval') || '30min');
+    const market = await getLiveKoinMarketData(env,symbol,interval);
+    return reply({ok:true,market});
+  }
   if (path === '/api/koin/policy' && method === 'GET') {
     const result = await resolvePolicy(env,user.id);
     if (!result.configured) return reply({ ok:true, configured:false, paused:Boolean(result.paused), reason:result.reason||null, pauseReason:result.pauseReason||null, policy:null });
@@ -548,8 +558,12 @@ export async function handleKoinRequest(request, env, user) {
     if (path.startsWith('/api/koin/') && String(error).toUpperCase().includes('UNIQUE')) return errorReply('Permintaan ini sudah pernah diproses.',409,'IDEMPOTENCY_REPLAY');
     const status = Number(error?.status)||500;
     if (status >= 500) console.error('BINER Koin backend failure',error?.stack||error);
-    const message = status >= 500 ? 'Terjadi kesalahan pada layanan Koin.' : error.message || 'Permintaan Koin gagal.';
-    return errorReply(message,status,error.code||'KOIN_REQUEST_FAILED');
+    const message = status >= 500 ? (error.code === 'MARKET_DATA_PROVIDER_NOT_CONFIGURED' ? 'Market Reference belum dikonfigurasi oleh pengelola.' : 'Terjadi kesalahan pada layanan Koin.') : error.message || 'Permintaan Koin gagal.';
+    const retryAfterSeconds = Number(error?.retryAfterSeconds);
+    const responseHeaders = Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0
+      ? { 'Retry-After': String(Math.min(3600, Math.ceil(retryAfterSeconds))) }
+      : {};
+    return errorReply(message,status,error.code||'KOIN_REQUEST_FAILED',responseHeaders);
   }
 }
 

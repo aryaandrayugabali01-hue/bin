@@ -3,6 +3,7 @@ import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 
 const ui = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
+const marketData = await readFile(new URL('../src/market-data.js', import.meta.url), 'utf8');
 
 function blockBetween(source, start, end) {
   const first = source.indexOf(start);
@@ -274,7 +275,7 @@ test('Phase 1 Member visual styles are scoped to authenticated Member pages', ()
 });
 
 
-test('Arena opens the dedicated All Symbols screen and keeps market values unavailable', () => {
+test('Arena opens the All Symbols screen with validated reference price and freshness fields', () => {
   const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinAllSymbolsView(){');
   const allSymbols=blockBetween(ui,'function memberKoinAllSymbolsView(){','function memberKoinModalHtml(kind){');
   assert.match(arena,/data-koin-all-symbols-open/);
@@ -282,8 +283,11 @@ test('Arena opens the dedicated All Symbols screen and keeps market values unava
   assert.match(allSymbols,/data-koin-all-symbol-select/);
   for(const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'])assert.ok(allSymbols.includes(symbol));
   assert.match(allSymbols,/Perubahan/);
-  assert.match(allSymbols,/Bid/);
-  assert.match(allSymbols,/Ask/);
+  assert.match(allSymbols,/Harga Referensi/);
+  assert.match(allSymbols,/Status/);
+  assert.match(allSymbols,/memberKoinMarketPrice/);
+  assert.match(allSymbols,/memberKoinQuoteStatus/);
+  assert.doesNotMatch(allSymbols,/Bid|Ask/);
   assert.match(allSymbols,/—/);
   assert.match(ui,/data-koin-all-symbol-empty/);
   assert.match(ui,/memberKoinAllSymbolsView/);
@@ -345,6 +349,14 @@ test('Member Market Reference uses the canonical four symbols and does not enabl
   const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinAllSymbolsView(){');
   const all=blockBetween(ui,'function memberKoinAllSymbolsView(){','function memberKoinModalHtml(kind){');
   for(const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD']){assert.ok(arena.includes(symbol));assert.ok(all.includes(symbol));}
-  assert.match(arena,/harga tidak menentukan hasil ronde/);
-  assert.match(ui,/Market hanya referensi visual/);
+  assert.match(arena,/harga hanya referensi visual dan tidak menentukan hasil ronde/i);
+  assert.ok(arena.includes('href="https://twelvedata.com"'));
+  assert.ok(all.includes('href="https://twelvedata.com"'));
+  assert.match(ui,/harga hanya referensi visual dan tidak menentukan hasil ronde/i);
+});
+
+
+test('Koin Market Reference exposes only the five intervals in the active v1.1 package', () => {
+  assert.match(marketData, /const KOIN_MARKET_INTERVALS = new Set\(\['1min', '5min', '15min', '30min', '1h'\]\)/);
+  assert.match(ui, /const intervalOptions=\[\['1min','1m'\],\['5min','5m'\],\['15min','15m'\],\['30min','30m'\],\['1h','1H'\]\]/);
 });
