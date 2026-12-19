@@ -644,9 +644,10 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     });
     assert.equal(failedAuditFreeze.status, 500, 'failed audit insert must abort the complete Admin freeze batch');
     const adminAfterAuditFailure = queryRows(workspace, persistDir,
-      'SELECT status,(SELECT COUNT(*) FROM sessions WHERE user_id=' + sqlLiteral(adminId) + ') AS sessions FROM users WHERE id=' + sqlLiteral(adminId)
+      'SELECT status,auth_epoch,(SELECT COUNT(*) FROM sessions WHERE user_id=' + sqlLiteral(adminId) + ') AS sessions FROM users WHERE id=' + sqlLiteral(adminId)
     )[0];
     assert.equal(adminAfterAuditFailure.status, 'ACTIVE', 'failed audit must roll back the Admin status change');
+    assert.equal(Number(adminAfterAuditFailure.auth_epoch), 0, 'failed audit must roll back the auth generation increment');
     assert.ok(Number(adminAfterAuditFailure.sessions)>0, 'failed audit must preserve the Admin sessions');
     await executeSqlFile(workspace, persistDir, 'drop-fail-admin-freeze-audit.sql', 'DROP TRIGGER qa_fail_admin_freeze_audit;');
 
