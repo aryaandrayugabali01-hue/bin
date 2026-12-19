@@ -353,7 +353,7 @@ test('UP/DOWN outcomes remain tied to the server-side Winrate policy, never clie
 test('Gate 0 records BATCH_QUOTA as required by active ZIP but absent from current engine', () => {
   assert.match(productContract, /BATCH_QUOTA/);
   assert.match(productContract, /MISMATCH/);
-  assert.match(productAmendment, /HISTORICAL DOCUMENT — NOT AN ACTIVE PRODUCT AUTHORITY/);
+  assert.match(productAmendment, /NON-AUTHORITATIVE REPOSITORY NOTE — NOT AN ACTIVE PRODUCT SPECIFICATION/);
   assert.doesNotMatch(engine, /BATCH_QUOTA|computeBatchQuota|allocateBatchOutcome/);
 });
 
