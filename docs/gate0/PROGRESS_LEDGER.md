@@ -7340,3 +7340,12 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - Compare of the exact pre-run audit head `ea0b23a8dd0cf44b1d9ecb265a44b3d52ba24d4d` to the new head shows exactly 8 changed files, all under `docs/gate0/**`; no `src/**`, `migrations/**`, `tests/**`, `wrangler*` or package files changed in this run.
 - Audit branch versus main remains diverged (1,761 ahead / 20 behind; 300 changed paths in compare), including one pre-existing `.github/workflows/biner-gate0-production-restore.yml` difference. This run did not modify that workflow. The new evidence path does not match its existing `run331-restore-rehearsal.trigger` path filter; no restore workflow was triggered.
 - Main remains `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5`; production resources remain unchanged.
+
+### Run 346 commit/test manifest
+
+- Evidence commit: `a640f8984eeb70b3a8c0930df6edba0ef1e2fda4`.
+- Gate 0 report commits: `b88666ba524f81a0228b23ea67cea48a02e75edd` (progress), `f2753a449b9b2f04c458ade3f489d65bb18c46f3` (baseline), `38dcbf621f2f0558c628fa9e584698726c4544c0` (database), `37c15f68d85a498e664a6582b8b0f18402c0942c` (auth), `fc5fce6c69751175de617d5951f9bcad7b541c7e` (market), `bf9be7c945fe9ef5e51c1e02e48a0452affb256c` (QA), `1cf7566f8e77f1d48fabb531bd7dcf09e4bb19c3` (decision).
+- Post-write verification commits: `14f278c521c407ebd86ba20914b2bef49c7e91d7`, `e7474870f08de1353fa79df3acca89c95591ddf1`, `7e93a01864a7335ae0a7a3a34aae182d071045da`; Cloudflare rollback/Time Travel documentation commit `1e27d6fd7fc8811996402fbd67717390bb0df469`.
+- Verification commands: `sha256sum`, `unzip -tq`, and manifest SHA/size checker (64/64 PASS); Cloudflare read-only Worker content/deployment inspection; D1 SELECT/catalog queries; GitHub compare and exact-head Actions #2169.
+- Test result: PR #133 exact-head CI SUCCESS; production deploy SKIPPED. No local npm suite was run in this run.
+- Final pre-ledger-update audit branch head: `1e27d6fd7fc8811996402fbd67717390bb0df469`. Only `docs/gate0/**` files were changed by this run.
