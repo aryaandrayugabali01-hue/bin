@@ -2499,3 +2499,13 @@ D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`: 24 tables, 28 migrati
 - v89 binding names: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, DB. Owner secret binding names absent.
 - Evidence: `evidence/run322-owner-custody-source-parity-20261219.md`.
 
+---
+
+## Run 331 — refreshed identity and execution boundary — 2026-12-19T12:39:52+07:00
+
+- Exact package SHA and all 64 manifest file hashes verified again; archive integrity PASS.
+- Current main HEAD `a50563416a4ae7a969aeba8c26a7555a7058b4a5`; audit branch `audit/gate0-v11`; Worker biner v89 / deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1` at 100%; domain `biner.my.id`.
+- D1 binding DB → biner-db UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; migration head 0028; 1 active Admin, 4 active Members, 0 Owner; Koin operational tables empty.
+- Worker settings secret names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner bootstrap and Twelve Data key names are absent. No values were read.
+- Mode: production read-only Cloudflare metadata/SELECT and D1 export; isolated GitHub branch/PR edits only. No production writes, migration, provisioning, Worker deployment, public/auth modification, or balance/ledger/round/outcome change.
+
