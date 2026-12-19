@@ -6917,3 +6917,15 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - Cloudflare Browser Rendering `/content` for `/privacy` succeeded once and returned Indonesian HTML titled `Kebijakan Privasi | BINER`; response did not expose origin HTTP status.
 - A subsequent metadata request was rate-limited by Cloudflare API (429, Ray ID a6c51aed7cdf42ae-SJC). No more retries in this run.
 - Existing same-viewport screenshot evidence for home/privacy/terms remains available; status and redirect/header evidence remain BELUM DIKETAHUI.
+
+ 
+## Run 334 continuation — active Worker v89 source-map audit — 2026-12-19T15:42:30+07:00
+
+- Read active Worker v89 bundle through Cloudflare API and parsed its source map. Bundle 2,571,433 bytes; SHA-256 `2f9151444cca7e70033a2a1956697a503a8985c7e4593256856d5cb6e0065d12`.
+- Deployed source vs current main: `src/market-data.js` exact match; `src/index.js`, `src/koin-engine.js`, `src/ui.js` differ.
+- Deployed Koin engine: min stake 100.00, max stake 100,000.00 Koin; profit component 85–95; total multiplier 18500–19500 bp; PROBABILITY only; no batch writes. This confirms live 50,000 cap is not deployed.
+- Deployed Member-specific Koin views contain no Rp/IDR/DATA CONTOH; legacy prototype functions remain in bundle but are overridden for Member role. Deployed v89 Top Up tab and detail-preview route are still present; current main has disabled placeholder and no detail view.
+- Deployed auth/Owner source lacks PR #133 Origin/Sec-Fetch-Site guard and role-bound session changes. Owner secret names absent; Owner=0; owner_guard=0.
+- Deployed market source is exact match to current main but lacks exact XAU/USD, EUR/USD and 30m mapping. Market source does not feed the Koin outcome engine.
+- Full evidence: `docs/gate0/evidence/run334-worker-v89-source-parity.md`.
+- PR #133/#134 CI and security re-reviews remain pending at this checkpoint. No production deployment, D1 write/migration, provisioning, secret write, account/balance/ledger/round/settlement mutation, or public/auth source change.
