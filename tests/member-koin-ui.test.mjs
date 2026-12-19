@@ -21,7 +21,7 @@ test('Authenticated Member is routed to the v1.1 Koin-mode screens and detail ro
   assert.match(ui,/memberKoinRoundDetailView/);
   assert.match(ui,/memberKoinTopUpDetailView/);
   assert.match(ui,/if\(route==='account-settings'\)return 'profile'/);
-  for (const fn of ['memberKoinHomeView','memberKoinArenaView','memberKoinRoundsView','memberKoinLogView','memberKoinRoundDetailView','memberKoinTopUpDetailView','memberKoinStatsView','memberKoinBagView','memberKoinProfileView','memberKoinNotificationsView','memberKoinHelpView']) {
+  for (const fn of ['memberKoinHomeView','memberKoinArenaView','memberKoinRoundsView','memberKoinLogView','memberKoinRoundDetailView','memberKoinStatsView','memberKoinBagView','memberKoinProfileView','memberKoinNotificationsView','memberKoinHelpView']) {
     assert.ok(ui.includes('function '+fn+'()'), 'missing Member screen '+fn);
   }
 });
@@ -163,19 +163,20 @@ test('Member Log mirrors v1.1 Games and Top Up tabs with a shared date filter', 
   assert.ok(log.includes("[['all','Semua'],['profit','MENANG'],['loss','KALAH']]"));
   assert.match(log,/Belum ada riwayat permainan/);
   assert.match(log,/Top Up Segera Hadir/);
+  assert.match(log,/disabled aria-disabled="true"/);
   assert.ok(ui.includes('state.koinLogFrom=field.value'));
   assert.ok(ui.includes('state.koinLogTo=field.value'));
 });
 
-test('Member game and Top Up detail pages contain placeholders, not fixture transactions', () => {
-  const game=blockBetween(ui,'function memberKoinRoundDetailView(){','function memberKoinTopUpDetailView(){');
-  const topup=blockBetween(ui,'function memberKoinTopUpDetailView(){','function memberKoinStatsView(){');
+test('Member round detail remains available while Top Up is only an inert disabled placeholder', () => {
+  const game=blockBetween(ui,'function memberKoinRoundDetailView(){','function memberKoinStatsView(){');
+  const log=blockBetween(ui,'function memberKoinLogView(){','function memberKoinRoundDetailView(){');
   assert.match(game,/Detail Permainan/);
   assert.match(game,/Saldo sebelum/);
   assert.match(game,/Saldo setelah/);
-  assert.match(topup,/Jumlah Koin/);
-  assert.match(topup,/Referensi transaksi/);
-  assert.match(topup,/Transaksi Top Up belum diaktifkan/);
+  assert.match(log,/Top Up Segera Hadir/);
+  assert.match(log,/disabled aria-disabled="true"/);
+  assert.doesNotMatch(ui,/koin-topup-detail|memberKoinTopUpDetailView|data-koin-log-detail/);
   assert.match(ui,/data-koin-round-open=/);
   assert.match(ui,/Top Up belum aktif/);
   assert.ok(ui.includes("memberNavigate('koin-round-detail')"));
