@@ -5,10 +5,11 @@ import test from 'node:test';
 
 const seedMigration = await readFile(new URL('../migrations/0031_seed_global_winrate_50.sql', import.meta.url), 'utf8');
 const stakeMigration = await readFile(new URL('../migrations/0032_koin_max_stake_50000.sql', import.meta.url), 'utf8');
+const batchRetirementMigration = await readFile(new URL('../migrations/0033_retire_batch_policy_writes.sql', import.meta.url), 'utf8');
 const memberUi = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
 const koinEngine = await readFile(new URL('../src/koin-engine.js', import.meta.url), 'utf8');
 const worker = await readFile(new URL('../src/index.js', import.meta.url), 'utf8');
-const activeZipContract = await readFile(new URL('../docs/gate0/KOIN_CONTRACT_RECONCILIATION_2026-12-19.md', import.meta.url), 'utf8');
+const productAmendment = await readFile(new URL('../docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-15.md', import.meta.url), 'utf8');
 
 function policyDatabase({ admin = true, existingGlobal = false } = {}) {
   const db = new DatabaseSync(':memory:');
@@ -77,7 +78,7 @@ function policyDatabase({ admin = true, existingGlobal = false } = {}) {
   return db;
 }
 
-test('migration 0031 currently seeds Global 50%, but active ZIP leaves initial value unspecified', () => {
+test('migration 0031 seeds the approved initial Global Winrate of 50% and preserves audit history', () => {
   const db = policyDatabase();
   try {
     db.exec(seedMigration);
@@ -89,7 +90,7 @@ test('migration 0031 currently seeds Global 50%, but active ZIP leaves initial v
     assert.equal(policy.id,'global-winrate-default-50-20261218');
     assert.equal(policy.scope,'GLOBAL');
     assert.equal(Number(policy.target_winrate_bp),5000);
-    assert.match(activeZipContract,/Nilai awal numerik Winrate Global: \*\*BELUM DIKETAHUI\*\*/);
+    assert.match(productAmendment,/initial default 50[.]00%/);
     assert.equal(policy.distribution_mode,'PROBABILITY');
     assert.equal(Number(policy.is_enabled),1);
     assert.equal(policy.actor_user_id,'admin-qa');
@@ -139,7 +140,7 @@ test('migration 0031 remains executable without a privileged actor and does not 
   }
 });
 
-test('migration 0032 currently caps stakes at 50,000, but active ZIP leaves bounds unspecified', () => {
+test('migration 0032 enforces the approved 100–50,000 Koin stake range for new rounds', () => {
   const db = new DatabaseSync(':memory:');
   try {
     db.exec(`
@@ -155,7 +156,7 @@ test('migration 0032 currently caps stakes at 50,000, but active ZIP leaves boun
     db.exec(stakeMigration);
 
     assert.equal(db.prepare('SELECT stake_cents FROM koin_rounds WHERE id=?').get('historical-over-cap').stake_cents,8000000);
-    assert.match(activeZipContract,/Batas minimum\/maksimum nominal ronde: \*\*BELUM DIKETAHUI\*\*/);
+    assert.match(productAmendment,/Stake per round: 100[.]00–50,000[.]00 Koin inclusive/);
     assert.doesNotThrow(() => db.prepare('INSERT INTO koin_rounds(id,stake_cents) VALUES(?,?)').run('new-at-cap',5000000));
     assert.throws(
       () => db.prepare('INSERT INTO koin_rounds(id,stake_cents) VALUES(?,?)').run('new-over-cap',5000001),
@@ -170,17 +171,69 @@ test('migration 0032 currently caps stakes at 50,000, but active ZIP leaves boun
   }
 });
 
-test('Public config does not publish stake bounds absent from the active ZIP', () => {
-  assert.doesNotMatch(worker,/minimumPerRound:/);
-  assert.doesNotMatch(worker,/maximumPerRound:/);
-  assert.match(activeZipContract,/Batas minimum\/maksimum nominal ronde: \*\*BELUM DIKETAHUI\*\*/);
+test('Public config advertises the product-approved 50,000 Koin per-round cap', () => {
+  assert.match(worker,/maximumPerRound:\\s*50000/);
 });
 
-test('Current Member Arena and server retain legacy stake bounds flagged as a Gate0 mismatch', () => {
+test('Current Member Arena and server use the product-approved 100–50,000 Koin stake range', () => {
   assert.match(memberUi,/max="50000"/);
   assert.ok(memberUi.includes('amount>50000'));
   assert.ok(memberUi.includes('Nominal 100.00–50,000.00 Koin.'));
   assert.match(koinEngine,/const MAX_ROUND_STAKE_CENTS = 50000 \* 100;/);
   assert.ok(koinEngine.includes('Modal ronde harus antara 100,00 dan 50.000,00 Koin.'));
-  assert.match(activeZipContract,/Batas minimum\/maksimum nominal ronde: \*\*BELUM DIKETAHUI\*\*/);
+    assert.match(productAmendment,/Stake per round: 100[.]00–50,000[.]00 Koin inclusive/);
+});
+
+
+test('migration 0033 retires new batch policy/batch writes while preserving historical batches', () => {
+  const db = new DatabaseSync(':memory:');
+  try {
+    db.exec(\`
+      CREATE TABLE koin_policy_versions (
+        scope TEXT NOT NULL,
+        distribution_mode TEXT,
+        batch_size INTEGER
+      );
+      CREATE TABLE koin_policy_batches (
+        id TEXT PRIMARY KEY,
+        policy_scope TEXT NOT NULL,
+        target_user_id TEXT
+      );
+      INSERT INTO koin_policy_batches(id,policy_scope,target_user_id)
+      VALUES('legacy-per-user-batch','PER_USER','legacy-member');
+    \`);
+    db.exec(batchRetirementMigration);
+
+    assert.equal(Number(db.prepare('SELECT COUNT(*) AS n FROM koin_policy_batches').get().n),1);
+    assert.doesNotThrow(() =>
+      db.prepare('INSERT INTO koin_policy_versions(scope,distribution_mode,batch_size) VALUES(?,?,?)')
+        .run('GLOBAL','PROBABILITY',null)
+    );
+    assert.doesNotThrow(() =>
+      db.prepare('INSERT INTO koin_policy_versions(scope,distribution_mode,batch_size) VALUES(?,?,?)')
+        .run('PER_USER',null,null)
+    );
+    assert.throws(
+      () => db.prepare('INSERT INTO koin_policy_versions(scope,distribution_mode,batch_size) VALUES(?,?,?)')
+        .run('GLOBAL','BATCH_QUOTA',100),
+      /KOIN_POLICY_DISTRIBUTION_RETIRED/
+    );
+    assert.throws(
+      () => db.prepare('INSERT INTO koin_policy_batches(id,policy_scope,target_user_id) VALUES(?,?,?)')
+        .run('new-batch','PER_USER','member-a'),
+      /KOIN_POLICY_BATCHES_RETIRED/
+    );
+    assert.throws(
+      () => db.prepare('UPDATE koin_policy_batches SET target_user_id=? WHERE id=?')
+        .run('member-b','legacy-per-user-batch'),
+      /KOIN_POLICY_BATCHES_RETIRED/
+    );
+    assert.equal(
+      db.prepare('SELECT target_user_id FROM koin_policy_batches WHERE id=?')
+        .get('legacy-per-user-batch').target_user_id,
+      'legacy-member'
+    );
+  } finally {
+    db.close();
+  }
 });
