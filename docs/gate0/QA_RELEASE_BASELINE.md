@@ -4614,3 +4614,10 @@ QA assertions and migration checks must be judged against the user-reaffirmed ZI
 - Cloudflare rollback to v88 would create a new deployment routing 100% traffic to v88; D1 and other connected resources remain unchanged. Because migrations 0031–0033 are not yet live, the compatibility of v88 against that future schema remains untested and must be rehearsed on restored local D1 before release.
 - No rollback or traffic change was executed.
 - Official Cloudflare docs: Rollbacks (updated 2026-11-19) https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/ ; Version URLs (updated 2026-12-16) https://developers.cloudflare.com/workers/versions-and-deployments/version-urls/ ; D1 Time Travel (updated 2026-12-08) https://developers.cloudflare.com/d1/reference/time-travel/ .
+
+
+## Run 333 PR #134 product-doc correction — 2026-12-19
+
+- PR #134 (`docs/payout-sampling-authority-20261219`) changes three documentation files only, correcting stale uniform/equally-likely payout sampling claims.
+- Head `099694e44a6a264c396e0dc252968adde31199e8`; GitHub Actions #2126 / `50461113550` queued/in progress at capture. No source, test, migration, Worker or production resource change.
+- PR is open/unmerged; Gate 0 decision remains NO-GO.
