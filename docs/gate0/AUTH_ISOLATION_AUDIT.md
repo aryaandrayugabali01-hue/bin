@@ -3720,3 +3720,10 @@ A minimal non-production PR #133 candidate change moved the dual IP/username lim
 - PR #133 remains OPEN/UNMERGED; explicit security review remains pending.
 
 This candidate is not deployed. Production still has Owner=0, `owner_guard=0`, no `auth_epoch` columns, and no Owner/bootstrap secret binding names. Auth/Owner remains NO-GO. Full evidence: [Run 341](evidence/run341-live-source-parity-control-login-market-licensing-20261219.md).
+
+## Run 342 — production auth gap and candidate rate-limit repair
+
+- Current main `currentUser()` resolves server-side session tokens but does not bind each cookie namespace to its expected role. The unsafe-request guard does not fail closed for missing request context or same-site sibling origin.
+- Production D1 has no Owner and no `owner_guard` row; `users`/`sessions` lack `auth_epoch`. Production Owner readiness is NO-GO.
+- PR #133 exact head `ccdb4546...` failed 3/429 tests because successful control login cleared the shared IP bucket and missing Admin configuration consumed an attempt. Fixed in candidate commit `696f9b4f0ef4b7e0b489d23f246167a55cacbfde`: preserve the shared IP quota and preflight missing Admin configuration before recording an attempt. New exact-head CI run `50499708022` was still in progress at capture.
+- PR #133 has no independent APPROVED security review; candidate remains unmerged and undeployed.
