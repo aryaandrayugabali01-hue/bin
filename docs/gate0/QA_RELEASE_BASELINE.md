@@ -4528,3 +4528,12 @@ QA assertions and migration checks must be judged against the user-reaffirmed ZI
 - Cloudflare D1 Time Travel restore overwrites the target database; Worker rollback changes Worker version/traffic but does not revert D1 state. Restore and Worker rollback must be rehearsed separately. Official docs: https://developers.cloudflare.com/d1/reference/time-travel/ and https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/.
 - No production deployment, D1 migration, D1 restore, provisioning, balance/ledger/round mutation or public/auth change occurred.
 
+---
+
+## Run 331 addendum — restore trigger merged — 2026-12-19T12:42:51+07:00
+
+- PR #129 `Gate 0: enable one-time isolated D1 restore rehearsal` passed exact-head CI run `50449968619` and was merged as `4e1cbc4f9d2507b9965a4265f0626b6dd4e293b8`.
+- The merged change touches only `.github/workflows/biner-gate0-production-restore.yml` and `tests/production-backup-restore-workflow.test.mjs`. The trigger is restricted to branch `audit/gate0-v11` and the exact Run 331 sentinel path. The workflow exports production D1 read-only and restores/migrates only local D1.
+- Main push CI run `50450304756` was QUEUED at this timestamp. PR validation had already reported `runtime_changed=false` and the PR deploy job SKIPPED; final main-push deploy status remains pending verification.
+- Actual local restore has not yet been executed. The sentinel must be updated after the trigger is present on main; then verify the restore workflow run and cleanup.
+
