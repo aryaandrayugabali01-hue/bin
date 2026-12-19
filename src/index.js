@@ -87,11 +87,11 @@ async function currentUser(request, env, cookieName = 'biner_session') {
   const token = parseCookie(request, cookieName);
   if (!token) return null;
   const tokenHash = await digest(token);
-  return await env.DB.prepare(`SELECT u.id,
+  const user = await env.DB.prepare(`SELECT u.id,
     CASE WHEN ai.email IS NOT NULL THEN ai.email
          WHEN u.email NOT LIKE '%@internal.biner.invalid' THEN u.email
          ELSE COALESCE(u.phone,u.display_name) END AS email,
-    u.phone, u.display_name, u.role, u.status, u.created_at, u.bank, u.account_number, u.account_name, u.is_verified
+    u.phone, u.display_name, u.role, u.status, u.created_at, u.bank, u.account_number, u.account_name, u.is_verified, s.auth_epoch AS session_auth_epoch
     FROM sessions s JOIN users u ON u.id=s.user_id
     LEFT JOIN auth_identities ai ON ai.user_id=u.id AND ai.provider='google'
     WHERE s.token_hash=? AND s.expires_at > ? AND u.status='ACTIVE'
@@ -103,6 +103,13 @@ async function currentUser(request, env, cookieName = 'biner_session') {
       ))
     LIMIT 1`)
     .bind(tokenHash, new Date().toISOString(), expectedRole).first();
+  if (!user) return null;
+  const { session_auth_epoch: sessionAuthEpoch, ...publicUser } = user;
+  Object.defineProperty(publicUser, 'sessionAuthEpoch', {
+    value: Number(sessionAuthEpoch),
+    enumerable: false
+  });
+  return publicUser;
 }
 async function requireUser(request, env, cookieName = 'biner_session') {
   const user = await currentUser(request, env, cookieName);
@@ -739,9 +746,9 @@ async function routeApi(request, env, ctx) {
       return fail('Terlalu banyak percobaan login. Coba lagi 15 menit kemudian.', 429, 'RATE_LIMITED');
     }
     const user = email
-      ? await env.DB.prepare('SELECT id,email,phone,display_name,password_hash,role,status,auth_epoch FROM users WHERE lower(email)=? LIMIT 1').bind(email).first()
+      ? await env.DB.prepare('SELECT id,email,phone,display_name,password_hash,role,status,auth_epoch FROM users WHERE lower(email)=? AND role='user' LIMIT 1').bind(email).first()
       : phone
-        ? await env.DB.prepare('SELECT id,email,phone,display_name,password_hash,role,status,auth_epoch FROM users WHERE phone=? LIMIT 1').bind(phone).first()
+        ? await env.DB.prepare('SELECT id,email,phone,display_name,password_hash,role,status,auth_epoch FROM users WHERE phone=? AND role='user' LIMIT 1').bind(phone).first()
         : null;
     const verified = Boolean(user && await verifyPassword(password, user.password_hash));
     if (!verified || !user || user.status !== 'ACTIVE') return fail('Email/nomor WhatsApp atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
@@ -824,7 +831,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
     if (newPassword.length < 10 || newPassword.length > 128) return fail('Password baru harus 10 sampai 128 karakter.');
     // Bind the new session to the generation produced by this exact password update.
     // Re-reading auth_epoch afterwards could accidentally adopt a later concurrent generation.
-    const passwordUpdate = await env.DB.prepare("UPDATE users SET password_hash=?,auth_epoch=auth_epoch+1,updated_at=? WHERE id=? AND status='ACTIVE' RETURNING auth_epoch").bind(await hashPassword(newPassword), new Date().toISOString(), user.id).first();
+    const passwordUpdate = await env.DB.prepare("UPDATE users SET password_hash=?,auth_epoch=auth_epoch+1,updated_at=? WHERE id=? AND status='ACTIVE' AND auth_epoch=? RETURNING auth_epoch").bind(await hashPassword(newPassword), new Date().toISOString(), user.id, Number(user.sessionAuthEpoch)).first();
     if (!passwordUpdate) return fail('Status akun berubah. Silakan login kembali.', 409, 'SESSION_GENERATION_CHANGED');
     await env.DB.prepare('DELETE FROM sessions WHERE user_id=?').bind(user.id).run();
     const token = await sessionForUser(env, user.id, SESSION_SECONDS, Number(passwordUpdate.auth_epoch));
