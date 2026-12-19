@@ -5,3 +5,8 @@
 - PR #133 head `c223ab0a033a82e5589ff2103ddaaa64d251c629` includes atomic captured-`auth_epoch` checks for Owner guard claim/promotion and synthetic D1 session-generation race coverage. Exact-head Actions #2169 / `50513163390` passed 433/433; production deploy was skipped.
 - The stale Member-to-Owner bootstrap review thread was replied to with source/test/CI evidence and marked resolved. Current PR review submissions are COMMENTED only; no independent human APPROVED security review is recorded. PR #133 remains open/unmerged and migration 0034 is not live.
 - Production auth/Owner remains NO-GO until independent security approval, Owner authority/secret custody and release acceptance are evidenced.
+
+### Run 347 post-write review verification
+
+- PR #133 inline review threads are 9/9 resolved. Exact-head CI #2169 passed 433/433. The PR remains open/unmerged because the review submissions are COMMENTED only; no independent human APPROVED security review is present.
+- This review-thread state does not change production facts: v89 still lacks auth_epoch/Owner guard enforcement; Owner=0, owner_guard=0, Owner bootstrap bindings absent; migration 0034 remains candidate-only.

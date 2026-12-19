@@ -12,3 +12,10 @@
 - No public/auth source, production Worker, D1, balances, ledger, rounds, settlements, users, sessions or secrets changed. Only PR review metadata and audit-branch docs/trigger changed.
 - Deliverables: Run 347 evidence and updates to decision/auth/database/progress/evidence index; restore trigger refreshed. No application source or migration changed.
 - Next exact task: collect restore workflow result; then finish current public route/asset HTTP inventory and paired same-browser screenshot/pixel comparison. Keep PR #133 unmerged until independent security approval and release gates pass.
+
+### Run 347 post-write verification
+
+- Audit branch docs commit 1: `5c0e9b9bf6a792704bc02030dbae2cb63daea40d`; docs commit 2: `bceea3a86d84fe29b66428b153a772dbf37d75f8`. Compare from pre-run head `df8c690147910044cec7c9fd13b1739431c37594` shows 12 changed paths, all under `docs/gate0/**`.
+- PR #133 review threads: 9/9 resolved. No review submission is APPROVED by an independent human reviewer; PR remains open/unmerged.
+- Restore workflow #14 / run `50524594749`: production D1 export SUCCESS (read-only); isolated local restore SUCCESS; current-main migrations SUCCESS; restored clone integrity/migration/Global-policy verifier SUCCESS; source/check/test step IN_PROGRESS. No production D1 writes or Worker deploy.
+- Next exact task: collect final restore workflow conclusion and record its test counts; then complete current public route/asset HTTP inventory and paired same-browser screenshot/pixel comparison.

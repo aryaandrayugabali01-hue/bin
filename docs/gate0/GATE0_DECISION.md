@@ -14,3 +14,9 @@
 | Live acceptance | No production Koin accounts, policies, rounds or ledger rows | NO-GO |
 
 **GATE0_DECISION: NO-GO.** Functional round, outcome, balance, ledger, provisioning, migration and production release phases remain blocked until every critical row has source/deployment evidence and the matrix is GO.
+
+## Run 347 post-write verification
+
+- PR #133 inline review threads: 9/9 report `is_resolved=true`; the candidate remains open/unmerged and has no independent human APPROVED review.
+- Safe restore workflow #14 / run `50524594749`: production export, local restore, current-main migration application and restored-clone verifier have completed successfully; current-main source/check/test step is still running at this verification point. Production Worker rollback remains untested.
+- Gate 0 remains NO-GO.

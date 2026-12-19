@@ -4872,3 +4872,9 @@ No production D1 writes, migrations, user/account/ledger/round mutations, Worker
 - Current main Actions #2146 validation succeeded; production deploy job SKIPPED.
 - The existing audit-branch restore trigger was refreshed. Its workflow exports production D1 read-only, restores and migrates only isolated local D1, verifies the clone, runs source/check/test and deletes temporary SQL. Result pending.
 - This workflow does not test Worker rollback. No production restore/write or Worker deployment/rollback occurred. Gate 0 remains NO-GO.
+
+### Run 347 restore workflow progress
+
+- Audit-branch restore workflow #14 / run `50524594749` is running. Completed successfully: production D1 read-only export, isolated local restore, current-main migration application, and restored-clone integrity/migration/Global-policy verifier. The final source/check/test step is still IN_PROGRESS; no conclusion is claimed yet.
+- The workflow checks out current main and therefore validates the current-main migration set (through 0033), not candidate-only migration 0034. PR #133 exact-head CI separately validates migration 0034 and 433/433 tests.
+- Worker rollback rehearsal remains unverified.
