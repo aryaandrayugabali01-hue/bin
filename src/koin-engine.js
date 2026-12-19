@@ -170,7 +170,7 @@ export async function settleDueRounds(env, userId = null) {
   const due = await query.all();
   let settled = 0;
   for (const row of (due.results || [])) {
-    // The profit component is random from 85% to 95%; total return is 1.85x to 1.95x including stake.
+    // ZIP contract: profit factor is randomized from 0.89 to 0.95 in 0.01 steps after MENANG.
     const winProfitPercent = row.planned_outcome === 'MENANG' ? randomWinProfitPercent() : null;
     const totalMultiplierBp = winProfitPercent == null ? null : 10000 + winProfitPercent * 100;
     const winAmount = winProfitPercent == null ? 0 : Number((BigInt(row.stake_cents) * BigInt(winProfitPercent) + 99n) / 100n);
@@ -184,9 +184,9 @@ export async function settleDueRounds(env, userId = null) {
   }
   return settled;
 }
-const MIN_WIN_PROFIT_PERCENT = 85;
+const MIN_WIN_PROFIT_PERCENT = 89;
 const MAX_WIN_PROFIT_PERCENT = 95;
-const MIN_TOTAL_MULTIPLIER_BP = 18500;
+const MIN_TOTAL_MULTIPLIER_BP = 18900;
 const MAX_TOTAL_MULTIPLIER_BP = 19500;
 
 function randomWinProfitPercent() {
