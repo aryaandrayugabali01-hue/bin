@@ -7125,3 +7125,10 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - Read-only version metadata confirms Worker v89 ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, created `2026-12-15T04:30:15.055542Z`, source/last_deployed_from `wrangler`, ETag `5b0ad7fa6590e08417c2931038368440f0538f78268ab7cb541d012e50722ca6`.
 - Exact deployed Git commit remains BELUM DIKETAHUI; active v89 predates current main commit dated 19 December. No source-to-deployment parity claim.
 - Worker bindings names/types were read only; no secret values accessed. No production deployment or setting changed.
+
+
+## Run 340 continuation — public route renderer probe
+
+- Fresh external web-renderer probes for `/`, `/privacy`, `/terms`, `/login` and `/register` returned “URL is not accessible via this tool”. This is an access/tool limitation only; no origin HTTP status is inferred.
+- Existing Cloudflare Browser Rendering evidence for canonical public routes remains; complete route/asset and multi-viewport baseline is still open.
+- `PUBLIC_BASELINE.md` updated; no public page or deployment changed.

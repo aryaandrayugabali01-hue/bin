@@ -2617,3 +2617,10 @@ Deployed v89 still exposes a selectable Top Up tab and a `Pratinjau Detail Top U
 - Cloudflare Browser Rendering content request for https://biner.my.id/ returned HTTP 200, final URL unchanged, title “Biner | BINER”, Content-Type text/html, Cache-Control no-store, and CSP with frame-ancestors 'none'.
 - Parallel requests for /index.html, /privacy, /privacy-policy, /terms, /terms-of-service, /manifest.webmanifest, /favicon.svg, /admin, /admin/login, /owner, /owner/login, a synthetic /mou/{uuid}, and an unknown route were rate-limited by Browser Rendering API with HTTP 429. These are API rate-limit responses, not origin route status; no status is inferred for those routes.
 - Retry the remaining routes sequentially when the Browser Rendering rate limit clears. Existing 390×844 screenshot baseline and prior HTTP 200 evidence for /, /privacy and /terms remain the current baseline; full viewport comparison is still incomplete.
+
+
+## Run 340 — external route probe result (2026-12-19)
+
+A fresh web-renderer probe could not access these URLs: `/`, `/privacy`, `/terms`, `/login`, and `/register`. The tool returned “URL is not accessible via this tool”; this is a renderer access failure, not evidence that the origin is down. No HTTP status, page content, screenshot or visual result is inferred from these attempts.
+
+The earlier Cloudflare Browser Rendering sweep still has HTTP 200 evidence for the canonical public routes at 390×844, but the complete route/asset sweep and remaining viewport captures remain outstanding. Public baseline status: **PARTIAL / NO-GO**.
