@@ -1066,3 +1066,12 @@ Twelve Data's current support article, updated 18 Dec 2026, defines Basic as int
 - https://support.twelvedata.com/en/articles/12647398-attribution-rules (lines 17–40)
 
 Therefore PR #124's Basic-plan proposal is not approved for Member-facing chart display unless BOS's actual account has documented Venture/Enterprise rights and the exact datasets/exchanges are licensed. Current entitlement remains BELUM DIKETAHUI; no key or license proof exists in production Worker settings.
+
+
+## Run 333 entitlement refresh — 2026-12-19T14:31:57+07:00
+
+- Current Twelve Data Terms distinguish internal-use rights from external display; Venture/Enterprise permit commercial app-user display subject to exchange licensing, while redistribution requires separate rights. Business Pricing also requires additional approval for non-US regional data.
+- Deployed Worker v89 has no `TWELVE_DATA_API_KEY` binding. Actual plan tier, exchange entitlements, Indonesia/regional approval and exact BTC/USDT / ETH/USDT venue mapping remain BELUM DIKETAHUI.
+- Member-facing live Market Reference remains NO-GO until entitlement, mapping, attribution, freshness and failure-state tests are evidenced.
+- Sources: https://twelvedata.com/terms ; https://twelvedata.com/pricing-business ; https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data ; https://support.twelvedata.com/en/articles/12647398-attribution-rules .
+- Evidence: [Run 333](`docs/gate0/evidence/run333-pr133-test-repair-live-d1-market-20261219.md`).
