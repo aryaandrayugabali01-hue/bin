@@ -1,3 +1,17 @@
+## Current Koin session and ownership snapshot — Run 327 (2026-12-19)
+
+This section supersedes older statements below that Koin APIs do not exist on current main; those statements are historical snapshots.
+
+- Current main routes Koin requests through `handleKoinRequest` after the Worker resolves the authenticated session user. Member account, round and ledger reads use that server-resolved `user.id`; create-round uses the same server-side user object.
+- Admin policy/provisioning routes are separated under `/api/admin/koin/*` and guarded by the Admin role. Per User target ID is accepted only on the Admin policy route.
+- Main tests cover round ownership, idempotency and Koin account isolation at source/local-D1 level. Production Koin accounts, ledger, rounds, policy versions and audit rows are all zero, so live A/B Koin resource tampering is not exercised.
+- Production Owner count=0 and `owner_guard`=0. Owner secret binding names and secure Owner identity/bootstrap evidence remain BELUM DIKETAHUI. PR #102 is an open auth/security candidate, not deployed proof.
+- Gate 0 auth/ownership remains NO-GO until deployed Worker parity, Owner authority/bootstrap and production-safe A/B acceptance are evidenced. No PII or secret values are included.
+
+Evidence: Run 327 production read-only snapshot; PR #102 auth/security scope.
+
+---
+
 ## Run 304 — production Owner and session isolation revalidation (2026-12-18)
 
 Production D1 aggregate snapshot: users=5 (admin=1, Member=4, Owner=0); `owner_guard`=0; Koin accounts/ledger/rounds=0. Deployed Worker v89 has no `OWNER_USERNAME`, `OWNER_PASSWORD`, or `BINER_BOOTSTRAP_KEY` binding names. No secret values were read.
