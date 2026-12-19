@@ -2379,3 +2379,15 @@ The active user instruction reaffirms the ZIP SHA-256 `37c951f565ca5fb11b714d2e5
 - Live payout constraints permit 85–95 profit percent / 18500–19500 total multiplier basis points. A local synthetic test proved 88% is accepted by that legacy rule, although the active ZIP minimum is 89%.
 - The live symbol CHECK accepts legacy `.vxc` identifiers; synthetic insertion of canonical `BTC/USDT` is rejected. The active ZIP's four Market Reference symbols are not represented by the live round CHECK.
 - Synthetic SQLite harness: 14/14 assertions PASS. This is a temporary subset copied from inspected D1 table/trigger definitions, not a Wrangler D1 migration test. Production `rowsWritten=0`; `changed_db=false`.
+
+---
+
+## Run 331 — live D1 SELECT-only snapshot — 2026-12-19T12:39:52+07:00
+
+- Database `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`; 25 application tables; latest applied migration `0028_winrate_multiplier_contract.sql`.
+- Aggregate role counts: 1 active Admin, 4 active Members, 0 Owner. `owner_guard=0`; `koin_accounts=0`; `koin_admin_operations=0`; `koin_ledger=0`; `koin_rounds=0`; `koin_policy_versions=0`; `koin_policy_audit=0`; `koin_policy_batches=0`.
+- System and Koin pause controls are both unpaused. Production payout trigger accepts profit component 85–95 and total return 1.85x–1.95x. Production stake trigger remains 100–100,000 Koin, not the approved 100–50,000. Policy/round triggers reject BATCH_QUOTA, but the batch table still lacks migration 0033 INSERT/UPDATE retirement guards; the no-delete guard remains.
+- Migrations 0031 Global 50% seed, 0032 50,000 stake cap and 0033 batch-table write retirement exist in main but are not applied. Migration 0034 market cache is candidate-only under PR #124.
+- A read-only D1 export completed at bookmark `0000038f-00000000-00005145-311ce6929fa5e4b64bd0628fe2c6523d`. The SQL file was not retrieved in this runtime, so no restore/integrity claim is made.
+- All live SQL operations in this run were SELECT-only: `rows_written=0`; `changed_db=false`. No DDL/DML/migration/restore was sent to production.
+
