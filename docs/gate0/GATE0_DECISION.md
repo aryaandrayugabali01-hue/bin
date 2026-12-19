@@ -8574,3 +8574,20 @@ PR #133 exact-head CI #2125 now passes 423/423 tests with source pack and `npm r
 A second stale decision was found outside the ZIP: main `docs/KOIN_WINRATE_MULTIPLIER_RULES.md` and `docs/KOIN_WINRATE_MULTIPLIER_CONTRACT.md` still described the 11 payout values as uniform/equally likely. BOS's 19 December correction does not specify sampling distribution, seed/entropy, generator mechanism or factor-lock timing. PR #134 (`docs/payout-sampling-authority-20261219`) corrects the active docs; exact-head CI #2126 is queued. The 15 December amendment remains the authority for PROBABILITY-only, 50.00% Global default, 100–50,000 Koin stake, non-cash, initial Koin 0, manual Admin provisioning and disabled Top Up. The 15 December equal-likelihood wording is superseded only for payout sampling.
 
 Gate 0 remains **NO-GO**; PR #134 is documentation-only and unmerged.
+
+ 
+## Run 334 — decision revalidation — 2026-12-19T15:31:21+07:00
+
+**Decision remains NO-GO.** New evidence closes part of the identity and source-audit work but does not close critical production acceptance.
+
+- Production identity reconfirmed: Worker biner v89 at 100%; D1 biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485; applied migration 0028.
+- Production stake trigger still allows 100,000.00 Koin; approved new-round cap is 50,000.00 Koin.
+- Owner and owner_guard remain absent; OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY are absent from the Worker secret-name inventory.
+- Market source on current main does not provide exact XAU/USD, EUR/USD or 30m; provider display rights and deployed v89 parity remain BELUM DIKETAHUI.
+- Public home screenshot at 390×844 has been captured and hashed, but route HTTP status, other public routes/viewports and visual comparison remain incomplete.
+- PR #133 has 423/423 exact-head CI PASS and general code review with no major issues; explicit security review is pending. PR #134 exact-head CI #2127 and re-review are in progress.
+- Production D1 Time Travel restore and Worker rollback rehearsal remain unverified.
+
+No production Worker, D1, secret, account, balance, ledger, round, settlement, public page or auth page was changed. SQL metadata: rows_written=0; changed_db=false.
+
+Evidence: [Run 334](evidence/run334-execution-evidence-20261219.md).
