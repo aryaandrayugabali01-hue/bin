@@ -8859,3 +8859,20 @@ This closes the exact deployed-source identity question only. It does not close 
 | 10. Overall | Production parity, Owner readiness, public baseline, market rights/mapping, restore/rollback and live acceptance remain incomplete. | **NO-GO** |
 
 Evidence: [Run 341](evidence/run341-live-source-parity-control-login-market-licensing-20261219.md). Production D1 reads were SELECT-only; `rows_written=0`; `changed_db=false`. No production resource or public/auth UI changed. Only non-production PR #133 auth backend source/test and audit-branch documentation changed.
+
+## Run 342 — production parity and auth-candidate recheck — 2026-12-19T21:35:46+07:00
+
+| Area | Run 342 evidence | Decision |
+|---|---|---|
+| Baseline identity | Main SHA, Worker v89/100%, D1 UUID and migration 0028 rechecked; deployed source is 40 commits behind main. | PARTIAL |
+| Public baseline | Fresh route probes yielded no HTTP status or screenshot; prior 390×844 evidence only. | NO-GO |
+| Frontend | Nine active Member route mappings exist; exact disclosure and live market feed remain incomplete. | NO-GO |
+| API | Koin APIs use server session user ID; current main CSRF context guard is not fail-closed; deployed source differs. | NO-GO |
+| DB/ledger | Ledger model and triggers verified; production data empty; stake cap 100,000; Global seed absent; batch-table write guards absent. | NO-GO |
+| Outcome/Admin | 85–95 profit range is enforced by migration 0028; no live Global policy or round acceptance evidence. | NO-GO |
+| Market | Required pair/timeframe feed and provider permission are not established. | NO-GO |
+| Auth/ownership | Owner=0, guard=0, auth_epoch absent; PR #133 candidate CI/review pending. | NO-GO |
+| QA/release | Main CI 422/422; production restore, rollback and live acceptance incomplete. | NO-GO |
+| Overall | Critical production parity, Owner, public baseline, market and release evidence incomplete. | **NO-GO** |
+
+Evidence: `evidence/run342-production-parity-market-auth-ci-20261219.md`. No production resources or public/auth UI changed.
