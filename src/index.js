@@ -1000,7 +1000,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
         const results=await env.DB.batch([
           env.DB.prepare("UPDATE users SET status='FROZEN',updated_at=? WHERE id=? AND role='admin' AND status='ACTIVE' AND (SELECT COUNT(*) FROM users WHERE role='admin' AND status='ACTIVE')>1").bind(now,id),
           auditStatement(env,user,'ADMIN_FROZEN','CONTROL_ACCOUNT',id,{username:target.display_name,previousStatus:target.status,status:'FROZEN'},request,true),
-          env.DB.prepare('DELETE FROM sessions WHERE user_id=?').bind(id)
+          env.DB.prepare('DELETE FROM sessions WHERE user_id=? AND changes()=1').bind(id)
         ]);
         if(Number(results[0]?.meta?.changes||0)!==1)return fail('Minimal satu akun Admin aktif harus dipertahankan.',409,'LAST_ACTIVE_ADMIN');
       }else{
