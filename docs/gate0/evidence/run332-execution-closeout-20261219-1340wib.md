@@ -9,7 +9,7 @@
 - Main after PR #127 squash merge: `5a8f3a8b0f4a66e071bf9d99edd460bf5b9e0efd`.
 - PR #127 merged; its exact-head CI passed 421/421. Main push CI run `50454661704` passed 414/414; production deploy job SKIPPED.
 - Audit branch: `audit/gate0-v11`; run-specific evidence is stored here.
-- Production Worker `biner`: v89, 100% traffic; version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment `f5624a21-3e61-4d3f-96f0-9a4d80d1`.
+- Production Worker `biner`: v89, 100% traffic; version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`.
 - Production D1 `biner-db`: UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; applied migration max ID 0028.
 
 ## Production D1 read-only evidence
@@ -49,3 +49,12 @@
 - NO-GO: production D1 parity (0028 vs 0031–0033), 50,000 stake cap, Global 50% seed, batch write retirement guards, Owner bootstrap/credentials/owner_guard, production Worker source parity, Market Reference entitlement/mapping/freshness, and live acceptance.
 - No production Worker, traffic, D1, balances, ledger, rounds, settlements, users, public pages or auth pages were changed. PR #127 was merged to GitHub main only; deploy SKIPPED.
 - Next: finish PR #132 CI and merge only after PASS; synchronize PR #128 with main while preserving PR #127 Top Up removal, run exact-head CI and independent review; then close remaining production Owner/parity/market/Worker rollback blockers.
+
+
+## Run 332 addendum — payout authority correction merged (2026-12-19T13:39:18+07:00)
+
+- PR #132 merged to main as `0585fea76ab3b957595946a0a293020cf2a555dc` after exact-head CI run `50455200588` passed 422/422, 0 failed, 0 skipped; deployment job SKIPPED.
+- Main amendment now explicitly leaves sampling distribution, entropy/seed, generator and factor-lock timing BELUM DIKETAHUI. Current main source's secureRandomInt implementation is described only as source behavior, not a BOS product rule.
+- Correct production deployment ID: `f5623454-2c7c-451e-a0c2-fb59e28edff1`; Worker version remains v89 at 100% traffic.
+- Main push CI after PR #132 merge was queued at this checkpoint; not yet claimed as passed.
+- Gate 0 remains NO-GO for production parity, Owner, Market Reference and Worker rollback.
