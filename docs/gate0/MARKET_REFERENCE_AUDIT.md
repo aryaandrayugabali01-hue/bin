@@ -1075,3 +1075,16 @@ Therefore PR #124's Basic-plan proposal is not approved for Member-facing chart 
 - Member-facing live Market Reference remains NO-GO until entitlement, mapping, attribution, freshness and failure-state tests are evidenced.
 - Sources: https://twelvedata.com/terms ; https://twelvedata.com/pricing-business ; https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data ; https://support.twelvedata.com/en/articles/12647398-attribution-rules .
 - Evidence: [Run 333](`docs/gate0/evidence/run333-pr133-test-repair-live-d1-market-20261219.md`).
+
+
+## Run 334 — source-backed provider and symbol audit — 2026-12-19T15:31:21+07:00
+
+Current main source `src/market-data.js` blob SHA `d6913319fcdf4268022f8ef6cee02b157f24fc43` uses Binance (chart primary), Kraken (chart fallback), and Kraken → Binance → CoinGecko for ticker fallback. The current main source does not call Twelve Data.
+
+- Chart bases are PAXG, BTC, ETH, BNB, SOL, XRP and GOLD; GOLD maps to PAXG proxy. Required BTC/USDT and ETH/USDT are available as source mappings, but exact XAU/USD is not provided (PAXG proxy is not XAU/USD) and EUR/USD is absent.
+- Source intervals are 1m, 5m, 15m, 1H, 4H, 1D, 1W and 1M. Required 30m is absent.
+- Chart cache TTL 5s, stale fallback max 60s, provider request timeout 7s. Ticker cache TTL 5s, stale fallback max 60s, request timeout 5s. Returned `updatedAt` is local fetch time; provider event timestamp is not carried in the returned object. If no provider succeeds and no eligible cache exists, source returns 503 `MARKET_DATA_UNAVAILABLE`.
+- Current main `src/koin-engine.js` contains no `BATCH_QUOTA` or `koin_policy_batches` allocator reference; new policy writes set `PROBABILITY`. Production round trigger rejects non-PROBABILITY and non-null batch IDs. The legacy batch table remains for compatibility.
+- Worker v89 parity with current main remains **BELUM DIKETAHUI**. External-display rights, attribution and Indonesia/venue entitlement for Binance, Kraken and CoinGecko remain **BELUM DIKETAHUI**.
+- This supersedes any earlier assumption that Twelve Data is the active main-source provider.
+- Full evidence: [Run 334](evidence/run334-execution-evidence-20261219.md).
