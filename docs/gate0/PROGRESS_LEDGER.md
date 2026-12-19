@@ -6348,3 +6348,10 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Gate 0 remains NO-GO due production Owner custody/secrets and Worker source parity, payout/BATCH_QUOTA trigger mismatch, live A/B Koin isolation, and production restore/rollback evidence.
 - Production changes: NONE.
 - Next exact task: `G0-RUN319-OUTCOME-PAYOUT-BATCH-TRIGGER-CONTRACT-RECONCILIATION-QA`. Reconcile production trigger SQL, candidate migrations, outcome/payout engine, and active ZIP contract using read-only production inspection plus isolated local D1 tests. No production DDL/DML.
+
+
+## Run 318 final repository pointer
+
+- Audit branch current head: `128d608d4a3646fe8da1430e2eb6c6f61effe001` (current decision matrix promoted in commit `128d608d4a3646fe8da1430e2eb6c6f61effe001`).
+- Main recheck at closeout: `a50563416a4ae7a969aeba8c26a7555a7058b4a5` (unchanged from Run 318 baseline `a50563416a4ae7a969aeba8c26a7555a7058b4a5`).
+- Current exact next task remains `G0-RUN319-OUTCOME-PAYOUT-BATCH-TRIGGER-CONTRACT-RECONCILIATION-QA`.
