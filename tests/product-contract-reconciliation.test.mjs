@@ -77,5 +77,5 @@ test('Global Winrate default documentation points to the actual seed migration',
 test('Every execution reopens and hashes the authoritative reference ZIP', () => {
   assert.match(workflow, /reopen the exact authoritative Library ZIP.*every execution/i);
   assert.match(workflow, /recompute SHA-256/i);
-  assert.match(manifest, /recompute its SHA-256 on every execution/i);
+  assert.match(manifest, /At every execution, reopen.*recompute its SHA-256/i);
 });
