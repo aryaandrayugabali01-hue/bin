@@ -4705,3 +4705,12 @@ QA assertions and migration checks must be judged against the user-reaffirmed ZI
 - Main .github/workflows/deploy.yml allows production deployment only by manual workflow_dispatch on main with release_authorized=YES, approve_d1_migrations=YES, approve_worker_deploy=YES, exact audit branch head containing GATE0_DECISION: GO, and separate BACKUP_RESTORE_VERIFIED: PASS and WORKER_ROLLBACK_VERIFIED: PASS evidence. Normal PR/push validation does not deploy production.
 - Production D1 still applies only through 0028. No production D1 restore or Worker traffic rollback rehearsal has been performed.
 - No production deployment or mutation. Gate 0 remains NO-GO.
+
+
+## Run 336 — official Cloudflare restore/rollback contract — 2026-12-19
+
+- Cloudflare D1 Time Travel documentation last updated 2026-12-08: production-backend D1 supports point-in-time recovery; the documented retention is 7 days on Workers Free and 30 days on Workers Paid. The account's actual plan/retention entitlement remains BELUM DIKETAHUI.
+- The same documentation explicitly describes a Time Travel restore as destructive and in-place: it overwrites the database and cancels in-flight queries. The current bookmark proves Time Travel capability, not a completed production restore.
+- Cloudflare Workers Rollbacks documentation last updated 2026-11-19: a rollback creates a new deployment with the selected Worker version receiving 100% traffic. Connected resources, including D1, are not reverted by Worker rollback.
+- Therefore Worker rollback and D1 restore are separate recovery operations. Their sequence, target Worker compatibility with the restored schema, D1 bookmark selection, data-loss window and recovery acceptance must be rehearsed on isolated QA before production release.
+- Official sources: https://developers.cloudflare.com/d1/reference/time-travel/ (updated 2026-12-08); https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/ (updated 2026-11-19).
