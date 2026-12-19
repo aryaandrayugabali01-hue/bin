@@ -85,3 +85,14 @@ test('Owner Admin creation and atomic disable write the expected audit records',
   assert.match(worker, /auditStatement\(env,user,'ADMIN_DISABLED','CONTROL_ACCOUNT'/);
   assert.match(worker, /INSERT INTO audit_logs \(id,actor_user_id,action,entity_type,entity_id,metadata_json\) SELECT \?,\?,\?,\?,\?,\? WHERE changes\(\)=1/);
 });
+
+test('Owner Admin creation and its audit record commit atomically', () => {
+  const start = worker.indexOf("if(path==='/api/owner/admins'&&method==='POST'){");
+  const end = worker.indexOf('const ownerAdminStatus', start);
+  const block = worker.slice(start, end);
+  assert.ok(start >= 0 && end > start, 'Owner Admin creation handler must be present');
+  assert.match(block, /env\\.DB\\.batch\\(\\[/);
+  assert.ok(block.includes('ON CONFLICT(email) DO NOTHING'));
+  assert.ok(block.includes("auditStatement(env,user,'ADMIN_CREATED','CONTROL_ACCOUNT',id,{username},request,true)"));
+  assert.ok(block.includes('ADMIN_ID_EXISTS'));
+});
