@@ -4586,3 +4586,12 @@ QA assertions and migration checks must be judged against the user-reaffirmed ZI
 - Main push CI 50455466865 was IN_PROGRESS at checkpoint.
 - PR #133 current-main security candidate exact-head CI 50455665456 was IN_PROGRESS at checkpoint; deployment is not authorized and will remain skipped for this security candidate.
 - PR #128 closed without merge; PR #133 replaces it on current main and retains Top Up route removal. Independent security review pending.
+
+
+## Run 333 CI and rollback baseline — 2026-12-19T14:31:57+07:00
+
+- PR #133 exact-head CI run #2125 (`50460443687`) was IN_PROGRESS at capture after source packing, dependency installation and full local D1 migration application passed. `npm run check` / `npm test` final result remains pending.
+- Prior run #2124 (`50455665456`) failed 2/423 tests; the two test-only corrections are on the latest head. Do not carry forward the prior head's failure as current result, and do not claim the new head passes until run #2125 completes.
+- Worker v89 has rollback candidates in the recent version history, but no traffic rollback rehearsal was performed. Cloudflare rollback creates a new deployment routing 100% traffic to the selected version; connected D1/storage is not reverted by Worker rollback.
+- D1 local restore from the production export and local migrations 0031–0033 passed in Run 332; this is not a production restore or Worker rollback drill.
+- Evidence: [Run 333](`docs/gate0/evidence/run333-pr133-test-repair-live-d1-market-20261219.md`).
