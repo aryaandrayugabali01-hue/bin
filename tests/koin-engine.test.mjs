@@ -16,6 +16,7 @@ const stakeLimitsMigration = await readFile(new URL('../migrations/0032_koin_max
 const payoutRangeMigration = await readFile(new URL('../migrations/0027_koin_payout_factor_range.sql', import.meta.url), 'utf8');
 const contractMigration = await readFile(new URL('../migrations/0028_winrate_multiplier_contract.sql', import.meta.url), 'utf8');
 const canonicalSymbolsMigration = await readFile(new URL('../migrations/0030_koin_canonical_market_reference_symbols.sql', import.meta.url), 'utf8');
+const payoutFloorMigration = await readFile(new URL('../migrations/0034_zip_payout_profit_89_95.sql', import.meta.url), 'utf8');
 const productContract = await readFile(new URL('../docs/gate0/KOIN_CONTRACT_RECONCILIATION_2026-12-19.md', import.meta.url), 'utf8');
 const productAmendment = await readFile(new URL('../docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-15.md', import.meta.url), 'utf8');
 
@@ -66,18 +67,18 @@ test('Winrate accepts only a percentage from 0–100 with two decimals', () => {
   assert.throws(() => toBasisPoints('60.123'));
 });
 
-test('Current source payout range is 85–95 profit percent; active ZIP requires 89–95', () => {
-  assert.equal(MIN_WIN_PROFIT_PERCENT,85);
+test('Current source payout range follows ZIP profit factor 0.89–0.95 and multiplier 1.89x–1.95x', () => {
+  assert.equal(MIN_WIN_PROFIT_PERCENT,89);
   assert.equal(MAX_WIN_PROFIT_PERCENT,95);
-  assert.equal(MIN_TOTAL_MULTIPLIER_BP,18500);
+  assert.equal(MIN_TOTAL_MULTIPLIER_BP,18900);
   assert.equal(MAX_TOTAL_MULTIPLIER_BP,19500);
   assert.match(productContract,/0\.89–0\.95/);
   assert.match(productContract,/1\.89x–1\.95x/);
   for(let i=0;i<10000;i++){
     const profit=randomWinProfitPercent();
     const totalMultiplierBp=10000+profit*100;
-    assert.ok(profit>=85&&profit<=95);
-    assert.ok(totalMultiplierBp>=18500&&totalMultiplierBp<=19500);
+    assert.ok(profit>=89&&profit<=95);
+    assert.ok(totalMultiplierBp>=18900&&totalMultiplierBp<=19500);
     assert.equal(totalMultiplierBp%100,0);
   }
 });
@@ -92,7 +93,7 @@ test('CSPRNG helper returns only integers inside each exclusive bound', () => {
   }
 });
 
-test('Current source settlement persists legacy 85–95 payout separately from Winrate', async () => {
+test('Current source settlement persists ZIP 89–95 payout separately from Winrate', async () => {
   async function runFor(outcome) {
     const updates = [];
     const DB = {
@@ -121,9 +122,9 @@ test('Current source settlement persists legacy 85–95 payout separately from W
   assert.match(productContract,/0\.89–0\.95/);
   const win = await runFor('MENANG');
   assert.equal(win[0], 'MENANG');
-  assert.ok(Number.isInteger(win[1]) && win[1] >= 85 && win[1] <= 95);
+  assert.ok(Number.isInteger(win[1]) && win[1] >= 89 && win[1] <= 95);
   assert.equal(win[2], 10000 + win[1] * 100);
-  assert.ok(win[2] >= 18500 && win[2] <= 19500);
+  assert.ok(win[2] >= 18900 && win[2] <= 19500);
   assert.equal(win[3], Math.ceil(10000 * win[1] / 100));
   assert.equal(win[4], 10000 + win[3]);
   assert.equal(win[6], 'round-MENANG');
@@ -325,22 +326,22 @@ test('Koin migration enforces payout math, snapshots, manual provisioning and im
   assert.match(migration,/koin_admin_operation_apply/);
 });
 
-test('Current migration preserves legacy payout 1.85x–1.95x; active ZIP requires 1.89x–1.95x', () => {
+test('Migration 0034 enforces the ZIP 0.89–0.95 profit factor without rewriting historical rounds', () => {
   assert.match(payoutRangeMigration,/payout_factor_bp[\s\S]*?BETWEEN 85 AND 95/);
-  assert.match(productContract,/0\.89–0\.95/);
   assert.match(contractMigration,/ADD COLUMN win_profit_percent/);
   assert.match(contractMigration,/ADD COLUMN total_multiplier_bp/);
-  assert.match(contractMigration,/total_multiplier_bp NOT BETWEEN 18500 AND 19500/);
   assert.match(contractMigration,/UPDATE koin_rounds\s+SET win_profit_percent = payout_factor_bp,[\s\S]*?WHERE status='SETTLED'/);
-  assert.match(contractMigration,/DROP TRIGGER IF EXISTS koin_round_validate_settlement/);
-  assert.ok(contractMigration.indexOf('DROP TRIGGER IF EXISTS koin_round_validate_settlement') < contractMigration.indexOf('UPDATE koin_rounds'));
-  assert.match(contractMigration,/koin_round_probability_only/);
-  assert.ok(contractMigration.includes("json_extract(NEW.policy_snapshot_json, '$.payout_rule.mode')"));
-  assert.match(contractMigration,/KOIN_ROUND_PAYOUT_SNAPSHOT_INVALID/);
-  assert.match(engine,/payoutMultiplier:/);
-  assert.doesNotMatch(engine,/totalMultiplier:/);
+  assert.match(payoutFloorMigration,/min_total_multiplier_bp'\) IS NOT 18900/);
+  assert.match(payoutFloorMigration,/win_profit_percent NOT BETWEEN 89 AND 95/);
+  assert.match(payoutFloorMigration,/total_multiplier_bp NOT BETWEEN 18900 AND 19500/);
+  assert.match(payoutFloorMigration,/DROP TRIGGER IF EXISTS koin_round_validate_settlement/);
+  assert.match(payoutFloorMigration,/CREATE TRIGGER koin_round_validate_settlement/);
+  assert.doesNotMatch(payoutFloorMigration,/UPDATE koin_rounds/);
+  assert.equal(MIN_WIN_PROFIT_PERCENT,89);
+  assert.equal(MIN_TOTAL_MULTIPLIER_BP,18900);
+  assert.equal(MAX_WIN_PROFIT_PERCENT,95);
+  assert.equal(MAX_TOTAL_MULTIPLIER_BP,19500);
 });
-
 test('UP/DOWN outcomes remain tied to the server-side Winrate policy, never client results', () => {
   assert.match(engine,/secureRandomInt\(10000\) < policy\.effectiveWinrateBp/);
   assert.match(engine,/payout_rule:/);
