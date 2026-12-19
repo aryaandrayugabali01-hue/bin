@@ -69,3 +69,8 @@ PR #102 remains open for Owner/auth security work; its product-contract history 
 No public/auth pages, production Worker, production D1 schema/data, balances, ledger, rounds, settlements, users, sessions, secrets, domain or traffic were changed. No migration, DDL, DML, provisioning, settlement or deployment was performed.
 
 **Next exact task:** G0-RUN328-EXACT-HEAD-CI-CLOSEOUT-AND-AUDIT-MATRIX-RECONCILIATION — obtain the result of PR #127 CI run 50432616629, fix only evidence-backed test failures, then continue deployed Worker v89/Owner and recovery/rollback acceptance.
+
+
+## Scheduled execution prompt reconciliation
+
+The existing recurring automation “BINER v1.1 → Eksekusi Sampai Selesai” was updated at 2026-12-19T02:51:21Z. A highest-priority BOS override now records the 15 December approved amendment and the 19 December payout correction; the original 0.89–0.95 line was corrected to 0.85–0.95 profit / 1.85x–1.95x total; PROBABILITY only and BATCH_QUOTA retired are explicit in both the top override and the original product/phase sections. It also records the 50.00% Global default, 50,000 cap, non-cash boundary and stale PR retirements so the next hourly execution cannot restore those obsolete decisions.
