@@ -6720,3 +6720,17 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - Main HEAD `d73dcf509923eac7418405d4f0d988b3c61dc13e`, run `50450739781`: SUCCESS, 414/414, 0 fail, 0 skipped; runtime_changed=false; deploy SKIPPED.
 - PR #127 remains open/draft, not merged. Gate 0 still NO-GO because live public screenshots/status, Owner bootstrap, D1 production parity, market display rights and local production-snapshot restore remain incomplete.
 
+
+---
+
+## Run 332 addendum — G0-OWNER-ADMIN-FREEZE-037
+
+- Timestamp: 2026-12-19 (Asia/Jakarta).
+- BOS authority: Owner must be able to freeze and reactivate Admin accounts; Owner does not need and must not receive Member freeze/status authority. Admin remains the operator for Member management.
+- Candidate implementation on PR #128 branch `security/csrf-cookie-context-main-20261219`: `POST /api/owner/admins/:id/status` accepts only `ACTIVE` or `FROZEN`, constrains target rows to `role='admin'`, revokes all Admin sessions when freezing, and prevents freezing the last active Admin. The existing `CLOSED` operation remains a separate permanent-disable path.
+- Owner console now exposes temporary Freeze / Reactivate actions distinct from permanent disable. Admin status endpoint remains limited to `role='user'`; Owner status endpoint returns `ADMIN_NOT_FOUND` for Member IDs.
+- Regression coverage added for Owner->Member denial, Admin->Admin denial, Owner-only access, freeze/session revocation, last-active-Admin guard, reactivation, and invalid permanent status on the temporary endpoint.
+- PR #128 exact head: `40988853fb58c327f551cefdc8f67ecc06e55098`; exact-head CI run `50453875588` (job `155677972523`) was still running at this ledger update. No pass claim until terminal success is confirmed.
+- Public baseline: HTTP reachability attempts to `https://biner.my.id/`, `/login`, `/register`, `/privacy`, and `/terms` failed at DNS resolution from the current execution environment (curl HTTP 000); Web open could not access these URLs. No screenshot or live HTTP status accepted as baseline evidence. Status remains UNKNOWN.
+- D1 restore: the read-only snapshot/isolated-local restore workflow is documented, but no workflow execution was returned after sentinel commit `115f11a95c32cd3ce947dd623ad1593c1a601afd`. Restore verification remains NOT RUN; do not mark `BACKUP_RESTORE_VERIFIED: PASS`.
+- Production unchanged by this run: no Worker deployment, no production D1 mutation/migration, no secret binding change, no Owner account provisioning, no traffic change. Gate 0 remains NO-GO pending exact-head CI, public baseline evidence, D1 restore evidence, and remaining independent release checks.
