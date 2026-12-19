@@ -3516,3 +3516,15 @@ Evidence: `evidence/run322-owner-custody-source-parity-20261219.md`.
 - Production Koin accounts, rounds and ledger are all empty. Therefore no real A/B account pair exists for production/QA HTTP acceptance. Owner/owner_guard counts remain 0/0 per the latest prior read-only Owner audit; this run did not provision or inspect personal records.
 - Synthetic SQLite reproduction based on deployed D1 DDL/trigger definitions passed 14/14 assertions: A/B account/round/ledger isolation, cross-owner resource ID rejection, settlement isolation, one-time settlement and reconnect persistence. This is source/schema-level QA only, not a live Worker integration test.
 - Owner identity, approver, primary/backup custodian and recovery authority remain BELUM DIKETAHUI. No credentials or secret values were read. No user/session/secret, Worker, D1, public or auth changes.
+
+---
+
+## Run 331 — Owner and role-bound CSRF recheck — 2026-12-19T12:39:52+07:00
+
+- Current main HEAD `a50563416a4ae7a969aeba8c26a7555a7058b4a5` contains Owner singleton/atomic bootstrap source, but production Worker v89 settings expose only secret names `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; Owner bootstrap names `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY` were not present. No secret values were read.
+- Live production role aggregate: 1 active Admin, 4 active Members, 0 Owner; `owner_guard=0`. Owner bootstrap/ownership acceptance is therefore not live.
+- Main `currentUser` still lacks cookie-namespace-to-role binding and strict missing-context CSRF enforcement. PR #128 candidate adds expected role checks for Member/Admin/Owner session cookies and rejects mismatched Origin, same-site sibling Fetch Metadata and missing context for cookie-authenticated unsafe methods.
+- Added regression coverage for Admin and Owner cookie namespaces: sibling-origin and missing-context requests must return `CROSS_ORIGIN_FORBIDDEN`; same-origin requests must pass the context guard and reach their existing non-mutating locked/validation response; admin/owner counts must remain unchanged.
+- PR #128 head `d3e8e6b3851ab07870d5c301d2adb86dcb5be7fc`; Actions run `50449615835` SUCCESS, 412/412, 0 skipped, production deploy SKIPPED. PR remains OPEN/DRAFT; review list and review threads are empty. Candidate not accepted for production.
+- Production authentication, secrets, Owner provisioning and user rows were unchanged. Gate 0 Auth/Ownership remains NO-GO until candidate review, merge/QA, Owner bootstrap custody and live A/B resource-tampering acceptance are evidenced.
+
