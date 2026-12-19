@@ -1,3 +1,7 @@
+> **SUPERSEDED FOR CURRENT PRODUCT ACCEPTANCE (2026-12-19T08:46:01.081+07:00):** The approved 15 December 2026 Product Amendment at `docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-15.md` (main file SHA `99b021f169ea5daaa26a056fafb8cb9b8ddc3f6e`) overrides the 11 December ZIP on BATCH_QUOTA retirement, payout multiplier, initial Global Winrate and per-round stake bounds. Current policy is PROBABILITY-only, total win multiplier 1.85x–1.95x including stake (profit component 85%–95%), initial Global Winrate 50%, and stake 100–50,000 Koin. See `docs/gate0/evidence/run319-approved-amendment-override-erratum-20261219.md`. The historical corrections below remain only where they do not conflict with this newer amendment.
+
+---
+
 # Erratum — Run 319 contract audit correction
 
 - Timestamp: 2026-12-19T08:39:07.139+07:00 (Asia/Jakarta).
