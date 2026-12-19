@@ -6670,3 +6670,13 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - Files updated this run: Run 331 evidence plus Gate 0 decision, auth isolation, QA/release, market and database reports. No production resource changed.
 - Next task: `G0-RUN332-RESTORE-REHEARSAL-AND-PRODUCTION-PARITY`.
 
+---
+
+## Run 331 addendum — G0-RESTORE-WORKFLOW-ENABLE-032
+
+- Timestamp: 2026-12-19T12:42:51+07:00.
+- PR #129 passed CI run `50449968619` and merged as `4e1cbc4f9d2507b9965a4265f0626b6dd4e293b8`; scope limited to the existing restore workflow and its regression test.
+- One-time push trigger now exists on main, restricted to `audit/gate0-v11` and `docs/gate0/evidence/run331-restore-rehearsal.trigger`.
+- Main push CI `50450304756` was queued; final deploy-job state pending. No D1/Worker write or deployment command was issued by this run.
+- Next: update the existing sentinel once, observe restore workflow, confirm local-only restore/migrations/integrity, then record output and clean up the trigger sentinel if needed.
+
