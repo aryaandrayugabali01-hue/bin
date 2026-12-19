@@ -8600,3 +8600,12 @@ Three public routes now have same-viewport 390×844 screenshots: home, privacy a
 Market licensing was checked against current official provider documentation. Kraken requires prior permission for certain non-personal commercial use of public market-data endpoints; CoinGecko's standard paid commercial display requires prominent attribution and a hyperlink and excludes redistribution without custom rights. BINER permission/plan and attribution compliance are not evidenced. Binance's unauthenticated market-data-only endpoint documentation proves access mode, not BINER external-display rights. Market Reference remains NO-GO.
 
 Gate 0 remains **NO-GO**. No production resource or data was changed.
+
+ 
+## Run 334 continuation — security finding response and exact-head status — 2026-12-19T15:39:21+07:00
+
+Codex review identified a P2 Admin reactivation/login race in PR #133. The candidate fix now revokes all target Admin sessions in the same D1 batch as FROZEN→ACTIVE and its audit insert. A local Wrangler/D1 integration regression simulates a session inserted after freeze and verifies it remains unauthorized after reactivation. Latest PR #133 head `1a64f12f3dabd572bcdcec491eca711aeb346c40`; CI #2133 is IN_PROGRESS; security re-review is pending.
+
+PR #134 latest head `39feb996cc4d1d68fbae6fb5b0d003ad993aeba7`; CI #2132 is IN_PROGRESS after fixing the regression-test syntax. No merge is claimed.
+
+Gate 0 remains **NO-GO**; no production deployment, D1 write/migration, provisioning, secret change, user/balance/ledger/round/settlement mutation, or public/auth source change occurred.
