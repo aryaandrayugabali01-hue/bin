@@ -6711,3 +6711,12 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - PR #127 CI `50450719685` and main push CI `50450739781` remain in source/regression-test step; no production deploy job has appeared. PR #128 remains 412/412 PASS; PR #124 remains 438/438 PASS with external data rights unknown.
 - Restore workflow still did not run; PR #131 closed without merge. Gate 0 NO-GO.
 
+---
+
+## Run 331 CI closure — G0-CI-PUBLIC-FREEZE-036
+
+- Timestamp: 2026-12-19T12:50:57+07:00.
+- PR #127 head `a21a0b7a5f56240f87030fc36655a00017e2c28a`, run `50450719685`: SUCCESS, 421/421, 0 fail, 0 skipped; deploy SKIPPED. Public/auth source-fingerprint test passed.
+- Main HEAD `d73dcf509923eac7418405d4f0d988b3c61dc13e`, run `50450739781`: SUCCESS, 414/414, 0 fail, 0 skipped; runtime_changed=false; deploy SKIPPED.
+- PR #127 remains open/draft, not merged. Gate 0 still NO-GO because live public screenshots/status, Owner bootstrap, D1 production parity, market display rights and local production-snapshot restore remain incomplete.
+
