@@ -2606,3 +2606,13 @@ The deployed Koin engine still allows 100,000.00 Koin per round, while current m
 - D1 users/sessions do not yet contain auth_epoch; Owner=0 and owner_guard=0. Owner/bootstrap secret names remain absent. No secret values were read.
 - Current Worker deployed version does not include the candidate PR #133 changes; source provenance to current main remains BELUM DIKETAHUI.
 - Read-only D1 metadata: rows_written=0; changed_db=false.
+
+
+## Run 339 — current main and live identity refresh — 2026-12-19T19:22:50+07:00
+
+- Main HEAD: `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5`; audit branch `audit/gate0-v11` continued from Run 338.
+- Cloudflare Worker `biner` v89 / `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic; domain `biner.my.id`.
+- D1 binding DB → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 24 tables; applied migrations 0001–0028 only.
+- Live Worker binding names only: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, DB. Owner/bootstrap and Twelve Data binding names absent; no secret values read.
+- Read-only schema/count checks: users=5 (1 ACTIVE Admin, 4 ACTIVE Members, 0 Owner); owner_guard=0; Koin accounts/admin operations/ledger/rounds/policy versions/policy audit=0; users/sessions lack auth_epoch.
+- Evidence: `docs/gate0/evidence/run339-current-main-live-d1-auth-market-20261219.md`. SQL/PRAGMA metadata: rows_written=0; changed_db=false.
