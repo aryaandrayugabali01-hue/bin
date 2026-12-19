@@ -2495,3 +2495,8 @@ Live production D1 sqlite_master was queried read-only for the Koin policy/round
 - Actions run `50500269060` exported the live production D1 snapshot read-only, restored it into isolated local D1, applied current-main migrations 0029–0033 locally, and passed the restored-clone integrity, foreign-key, canonical-symbol, 50,000 stake-cap, BATCH_QUOTA retirement and Global-policy verifier.
 - This verifies the production snapshot can be restored into a local clone and the current-main migration chain can be applied there. It does not change production D1 and does not prove Cloudflare point-in-time restore or Worker rollback.
 - Production `rows_written=0`; `changed_db=false`.
+
+## Run 342 final — restored clone migration acceptance
+
+- The isolated clone of the production snapshot accepted current-main migrations 0029–0033 and passed `integrity_check`, `foreign_key_check`, canonical-symbol schema, 50,000.00 Koin cap, BATCH_QUOTA write-retirement and Global 50.00% seed checks.
+- The restored clone has one active Global policy row, while Koin accounts/ledger/rounds remain 0. These changes exist only in the local clone; production remains at 0028 with no policy/account/ledger/round rows.
