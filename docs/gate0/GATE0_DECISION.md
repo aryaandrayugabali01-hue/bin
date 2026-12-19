@@ -8327,3 +8327,12 @@ The current user has reasserted the exact 11 Dec ZIP SHA as the single active so
 - No production mutation or deployment; D1 reads report `rowsWritten=0`.
 
 Gate 0 remains **NO-GO** for functional round, ledger/schema, provisioning or production deployment. Evidence: `docs/gate0/evidence/run323-koin-ab-isolation-recovery-20261219-0858wib.md`.
+
+
+## Run 324 decision — ZIP-only authority (2026-12-19T09:02:15+07:00)
+
+**GATE 0: NO-GO.** The sole active source is the verified ZIP SHA `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`, root README highest. It requires BATCH_QUOTA as well as PROBABILITY and winning profit factor 0.89–0.95 step 0.01 (total 1.89x–1.95x). Payout factor distribution must be verified, not assumed. Initial Global Winrate, stake limits, numeric batch size and quota remainder rules are BELUM DIKETAHUI.
+
+Candidate PR #126 contains source payout min 89 and migration 0034; exact-head Actions `50428758330` was still in progress. Production is unchanged at migration 0028. BATCH_QUOTA still has no allocator; current source hardcodes PROBABILITY, live trigger blocks batch rounds and migration 0033 retires batch writes. Migration 0031/0032 assumptions are not ZIP-authorized. Owner/bootstrap production, source parity, backup/restore/rollback and public baseline acceptance remain open. Read-only production metadata reports rows_written=0. PR #102 remains unmergeable; PR #126 is DRAFT.
+
+Supersedes prior Run319 amendment claims. Evidence: `docs/gate0/evidence/run324-zip-authority-payout-range-and-batch-blocker-20261219.md`. No production migration, provisioning, secret write, Worker deploy or traffic change.
