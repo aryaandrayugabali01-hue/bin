@@ -41,3 +41,19 @@ Legal pages:
 
 PUBLIC_HTTP_BASELINE: PASS
 PUBLIC_SCREENSHOT_VISUAL_REVIEW: PARTIAL
+
+## Mobile screenshot review — Run 332
+
+Cloudflare Browser Rendering screenshot actions completed at viewport 390 × 844 with full-page capture. The following rendered views were visually inspected after waiting for their primary DOM elements:
+
+- Landing `/`: hero, navigation, market cards, feature sections, signup/login call-to-action and footer rendered. The market strip displayed `DATA MENUNGGU`; PAXG/BTC/ETH/USDT price fields showed placeholders, not live prices. Market-data health therefore remains a separate OPEN item.
+- Member login `/?auth=login`: login form, email/WhatsApp field, password field, submit action, Google login action, register link, privacy/terms links and footer rendered.
+- Member registration `/?auth=register`: registration form (email, password, full name, phone/WhatsApp), submit action, Google registration action, login link and footer rendered.
+- Privacy `/privacy`: heading, policy sections, contact block and footer rendered as a long mobile page.
+- Terms `/terms`: heading, terms sections, contact block and footer rendered as a long mobile page.
+
+No broken-image placeholder or browser error page was visible in these captures. Screenshots were inspected in the Browser Rendering session; image binaries were not persisted as repository attachments by this run. Contrast ratios, keyboard navigation and screen-reader behavior were not measured.
+
+PUBLIC_SCREENSHOT_VISUAL_REVIEW: PASS (5 canonical views captured and inspected)
+PUBLIC_ACCESSIBILITY_AUDIT: NOT RUN
+MARKET_TICKER_VISUAL_STATE: PARTIAL (waiting state, values not present)
