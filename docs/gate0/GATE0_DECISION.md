@@ -8635,3 +8635,11 @@ GATE 0: NO-GO. Current main remains 0585fea76ab3b957595946a0a293020cf2a555dc. Wo
 Evidence: evidence/run335-execution-evidence-20261219.md.
 
 No production resource or data was changed. D1 read metadata: rows_written=0; changed_db=false.
+
+
+## Run 335 continuation — CI and public status — 2026-12-19T16:04:30+07:00
+
+- Public home snapshot at 390×844 returned HTTP 200, final URL https://biner.my.id/, title Biner | BINER and security headers. Privacy/terms follow-up requests were rate-limited by Cloudflare Browser Rendering API; their origin status remains BELUM DIKETAHUI. Public baseline remains PARTIAL.
+- PR #133 exact-head CI #2144 / 50468299860 completed SUCCESS: 424/424 tests, npm run check, source pack and isolated D1 migration validation PASS; deploy SKIPPED. Independent security review and production Owner acceptance remain pending.
+- PR #134 exact-head CI #2145 / 50468349354 remains IN_PROGRESS; no pass claimed.
+- Gate 0 remains NO-GO. No production resource or data was changed; rows_written=0; changed_db=false.
