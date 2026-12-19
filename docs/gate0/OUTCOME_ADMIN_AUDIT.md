@@ -18,11 +18,16 @@ Evidence: `evidence/run329-live-authority-ci-d1-reconciliation-20261219-1031wib.
 
 - Outcome distribution is **PROBABILITY only**. The approved 15 December amendment retired BATCH_QUOTA; any retained batch schema is compatibility/history only.
 - The winning profit component is **0.85–0.95 inclusive**, step 0.01, reaffirmed directly by BOS on 19 December. Total return including stake is **1.85x–1.95x**. The 11 December ZIP's 0.89–0.95 payout wording is obsolete.
+- The 19 December product decision does **not** specify the sampling distribution, entropy/seed, random-generator mechanism or factor-lock timing. These remain **BELUM DIKETAHUI** at product level. Current main source uses `secureRandomInt()` with rejection sampling across the 11 allowed integers; that is a source implementation fact only, not a product requirement and not proof of Worker v89 parity.
 - Admin Global/Per User Winrate is a separate 0.00%–100.00% server-side MENANG/KALAH distribution setting. The profit component is not Winrate and is not an Admin setting.
 - Global default is 50.00% under the approved 15 December amendment; Per User override applies to one active, verified Member.
 - New-round stake is 100.00–50,000.00 Koin under the approved 15 December amendment.
 - Koin is closed-loop, non-cash, non-transferable, and has no IDR/Rupiah value or conversion. Market Reference is visual only. Top Up is disabled “Segera Hadir”.
 - Initial Member Koin is 0; only manual Admin provisioning may credit Koin.
+
+### Active documentation consistency
+
+- Main `docs/KOIN_WINRATE_MULTIPLIER_RULES.md` and `docs/KOIN_WINRATE_MULTIPLIER_CONTRACT.md` still contained stale `uniform` / `equally likely` wording inherited from the 15 December amendment. PR #134 (`docs/payout-sampling-authority-20261219`) corrects those active docs while preserving the historical 15 December record. Exact-head CI #2126 was queued at capture; do not treat the documentation correction as merged until CI and review complete.
 
 ### Migration chronology correction
 
