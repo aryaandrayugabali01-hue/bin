@@ -1,0 +1,20 @@
+{
+  "capturedDuring": "Run 318",
+  "worker": "biner",
+  "workerVersion": 89,
+  "workerVersionId": "dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b",
+  "deploymentId": "f5623454-2c7c-451e-a0c2-fb59e28edff1",
+  "browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "viewportCssPx": "390x844",
+  "deviceScaleFactor": 1,
+  "format": "JPEG",
+  "quality": 60,
+  "fullPage": false,
+  "status": 200,
+  "url": "https://biner.my.id/terms",
+  "title": "Syarat dan Ketentuan | BINER",
+  "bodyTextLength": 5434,
+  "bytes": 43394,
+  "sha256": "7285668886c9fec19a216e23abe2296e06e72763db646d2e5b496a15a63d051f",
+  "imageBase64Path": "docs/gate0/evidence/public/run318-v89/terms-v89-390x844-20261219.jpeg.base64"
+}
