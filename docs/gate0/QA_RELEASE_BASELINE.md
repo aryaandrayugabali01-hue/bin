@@ -4595,3 +4595,11 @@ QA assertions and migration checks must be judged against the user-reaffirmed ZI
 - Worker v89 has rollback candidates in the recent version history, but no traffic rollback rehearsal was performed. Cloudflare rollback creates a new deployment routing 100% traffic to the selected version; connected D1/storage is not reverted by Worker rollback.
 - D1 local restore from the production export and local migrations 0031–0033 passed in Run 332; this is not a production restore or Worker rollback drill.
 - Evidence: [Run 333](`docs/gate0/evidence/run333-pr133-test-repair-live-d1-market-20261219.md`).
+
+
+## Run 333 final PR #133 exact-head CI result — 2026-12-19
+
+- Latest PR #133 head `50b76fce38fc671536626c97af86f3f7caae3da6`, Actions run #2125 / `50460443687`: SUCCESS.
+- Source pack PASS; full D1 migration history applied to isolated local D1 PASS; `npm run check` PASS; `npm test` 423/423 PASS, 0 failures, 0 skipped.
+- Production Worker deploy job SKIPPED. PR #133 remains open/unmerged; independent security review is still pending. The prior P1 review thread about the outdated audit assertion was answered and resolved after this exact-head CI pass.
+- Evidence: [Run 333](`docs/gate0/evidence/run333-pr133-test-repair-live-d1-market-20261219.md`).
