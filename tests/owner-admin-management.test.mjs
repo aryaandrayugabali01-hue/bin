@@ -91,7 +91,7 @@ test('Owner Admin creation and its audit record commit atomically', () => {
   const end = worker.indexOf('const ownerAdminStatus', start);
   const block = worker.slice(start, end);
   assert.ok(start >= 0 && end > start, 'Owner Admin creation handler must be present');
-  assert.match(block, /env\\.DB\\.batch\\(\\[/);
+  assert.ok(block.includes('env.DB.batch(['));
   assert.ok(block.includes('ON CONFLICT(email) DO NOTHING'));
   assert.ok(block.includes("auditStatement(env,user,'ADMIN_CREATED','CONTROL_ACCOUNT',id,{username},request,true)"));
   assert.ok(block.includes('ADMIN_ID_EXISTS'));
