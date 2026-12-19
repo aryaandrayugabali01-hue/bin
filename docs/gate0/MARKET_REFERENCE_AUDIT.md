@@ -1088,3 +1088,15 @@ Current main source `src/market-data.js` blob SHA `d6913319fcdf4268022f8ef6cee02
 - Worker v89 parity with current main remains **BELUM DIKETAHUI**. External-display rights, attribution and Indonesia/venue entitlement for Binance, Kraken and CoinGecko remain **BELUM DIKETAHUI**.
 - This supersedes any earlier assumption that Twelve Data is the active main-source provider.
 - Full evidence: [Run 334](evidence/run334-execution-evidence-20261219.md).
+
+ 
+## Run 334 — official provider licensing evidence — 2026-12-19T15:33:40+07:00
+
+Current main source `src/ui.js` line 4004 renders the provider source label and local timestamp. The source line does not provide an attribution hyperlink; full app-wide attribution compliance remains BELUM DIKETAHUI. Current main source uses Binance/Kraken/CoinGecko, not Twelve Data.
+
+Official provider documentation checked 2026-12-19:
+- CoinGecko's API page says standard paid commercial plans allow public display with prominent attribution and a hyperlink; redistribution/syndication requires custom rights. Its API Terms latest version is dated 5 September 2025. The actual BINER plan and required attribution placement are not proven.
+- Kraken's API introduction says prior permission is required for certain non-personal commercial use of public endpoints, including market data. BINER's permission is not evidenced.
+- Binance's market-data-only endpoints are publicly accessible without authentication; this does not prove external-display rights for BINER.
+
+Market Reference remains NO-GO until plan/permission, attribution, and exchange/region rights are evidenced. Source evidence: [Run 334 market licensing check](evidence/run334-market-licensing-check.md).
