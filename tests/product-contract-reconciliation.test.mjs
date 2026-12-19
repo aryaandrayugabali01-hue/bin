@@ -45,6 +45,9 @@ test('Admin Winrate remains independent from the system-generated payout multipl
   assert.match(engine, /randomWinProfitPercent\(\)/);
   assert.match(amendment19, /Winrate is a separate rule/);
   assert.match(amendment19, /The 0\.85–0\.95 profit component is not Winrate/);
+  assert.match(amendment19, /sampling distribution.*BELUM DIKETAHUI/i);
+  assert.doesNotMatch(amendment19, /selects the profit component uniformly/i);
+  assert.match(amendment19, /Source-level implementation note, not a new product rule/i);
   assert.match(amendment15, /Global Winrate: 0\.00%–100\.00%/);
 });
 
