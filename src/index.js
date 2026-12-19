@@ -491,6 +491,19 @@ async function controlLogin(request, env, role) {
     ('control-login:' + role + ':ip:' + ip).slice(0, 220),
     ('control-login:' + role + ':user:' + username.toLowerCase()).slice(0, 220)
   ];
+  let preloadedManagedAccount = null;
+  let managedAccountFound = false;
+  if (role === 'admin' && credentials.length === 0) {
+    if (/^[a-zA-Z0-9_.-]{3,40}$/.test(username)) {
+      const fingerprint = await digest('managed-admin:' + username.toLowerCase());
+      const email = 'managed-admin-' + fingerprint.replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24) + '@internal.biner.invalid';
+      preloadedManagedAccount = await env.DB.prepare("SELECT id,email,display_name,role,status,password_hash,auth_epoch FROM users WHERE email=? AND role='admin' LIMIT 1").bind(email).first();
+      managedAccountFound = Boolean(preloadedManagedAccount);
+    }
+    if (!managedAccountFound) {
+      return fail('Akun Admin belum dikonfigurasi. Tambahkan pasangan ADMIN_USERNAME dan ADMIN_PASSWORD (atau ADMIN_USERNAME2 dan ADMIN_PASSWORD2) pada Cloudflare Worker Secrets.', 503, 'CONTROL_LOGIN_NOT_CONFIGURED');
+    }
+  }
   // Apply the dual rate limit before any managed-account PBKDF2 verification.
   // Otherwise a blocked username can still force expensive password hashing work.
   if (!(await admitDualRateLimitAttempt(env, limiterKeys))) {
@@ -498,11 +511,13 @@ async function controlLogin(request, env, role) {
   }
   let matched = credentials.some(item => constantTimeEqual(username, item.username) && constantTimeEqual(password, item.password));
   let account = null;
-  let managedAccountFound = false;
   if (!matched && role === 'admin' && /^[a-zA-Z0-9_.-]{3,40}$/.test(username)) {
-    const fingerprint = await digest('managed-admin:' + username.toLowerCase());
-    const email = 'managed-admin-' + fingerprint.replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24) + '@internal.biner.invalid';
-    const managed = await env.DB.prepare("SELECT id,email,display_name,role,status,password_hash,auth_epoch FROM users WHERE email=? AND role='admin' LIMIT 1").bind(email).first();
+    let managed = preloadedManagedAccount;
+    if (!managed) {
+      const fingerprint = await digest('managed-admin:' + username.toLowerCase());
+      const email = 'managed-admin-' + fingerprint.replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24) + '@internal.biner.invalid';
+      managed = await env.DB.prepare("SELECT id,email,display_name,role,status,password_hash,auth_epoch FROM users WHERE email=? AND role='admin' LIMIT 1").bind(email).first();
+    }
     managedAccountFound = Boolean(managed);
     if (managed && managed.status === 'ACTIVE' && await verifyPassword(password, managed.password_hash)) {
       account = managed;
@@ -513,7 +528,7 @@ async function controlLogin(request, env, role) {
     return fail('Akun Admin belum dikonfigurasi. Tambahkan pasangan ADMIN_USERNAME dan ADMIN_PASSWORD (atau ADMIN_USERNAME2 dan ADMIN_PASSWORD2) pada Cloudflare Worker Secrets.', 503, 'CONTROL_LOGIN_NOT_CONFIGURED');
   }
   if (!matched) return fail('Username atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
-  await env.DB.prepare('DELETE FROM auth_attempts WHERE key IN (?,?)').bind(limiterKeys[0], limiterKeys[1]).run();
+  await env.DB.prepare('DELETE FROM auth_attempts WHERE key=?').bind(limiterKeys[1]).run();
   if (!account) account = await ensureControlUser(env, role, username);
   const maxAge = role === 'owner' ? 4 * 60 * 60 : 2 * 60 * 60;
   const cookieName = role === 'owner' ? 'biner_owner_session' : 'biner_admin_session';
