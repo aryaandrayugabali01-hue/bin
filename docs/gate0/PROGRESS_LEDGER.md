@@ -7110,3 +7110,11 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - Replied to the new PR #133 P2 review comment (review comment ID `4987878412`) with the exact candidate commit and regression scope. Reply ID: `4988103132`. The thread remains unresolved pending exact-head CI.
 - Current audit branch commit after Run 340 evidence: `2d01fbea9a457c54a99fd2ba2b4ba2867efed96e`.
 - Gate 0 decision matrix was refreshed in `GATE0_DECISION.md`; status remains NO-GO.
+
+
+### Run 340 CI follow-up — stale Admin write fence (2026-12-19)
+
+- First exact-head run #2161 / `50493487001` FAILED: 427/428 tests passed. The sole failure was the Koin D1 integration test invoking the Admin policy API immediately after migration 0029, before migration 0034 had added `users.auth_epoch`; error: `no such column: actor.auth_epoch`.
+- Corrected test sequencing on PR #133 commit `d6c01ab80c9b4b7925509c5d33050e2b12814f88`: an isolated QA-only Global policy fixture now supports the historical migration-0030 round test, while the Admin policy API test runs after migration 0034 and captures the actual database auth epoch.
+- New exact-head Actions run #2162 / `50494024419` is QUEUED. No pass is claimed.
+- PR #133 P2 review comment `4987878412` received a follow-up explaining the failure and correction (reply `4988108045`); thread remains unresolved until exact-head validation and security review.

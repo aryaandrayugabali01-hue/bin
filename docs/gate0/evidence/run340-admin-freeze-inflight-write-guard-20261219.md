@@ -65,3 +65,10 @@ No public page, auth page, production Worker, production D1 schema/data, balance
 - Worker secret names/types only: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Owner/bootstrap and Twelve Data binding names are absent. Secret values were not accessed.
 - Read-only `PRAGMA table_info(users)` and `PRAGMA table_info(sessions)` show no `auth_epoch` column in production. D1 migration head remains 0028; Owner and `owner_guard` remain 0/0.
 - Read-only query metadata: `rows_written=0`. No production mutation.
+
+
+## Run 340 CI follow-up
+
+- Exact-head CI #2161 failed 427/428: the test fixture called the Admin policy API before migration 0034 created `auth_epoch`. Error: `no such column: actor.auth_epoch`.
+- Corrected the isolated test sequence on PR branch commit `d6c01ab80c9b4b7925509c5d33050e2b12814f88`; migration-0030 historical-round fixture is inserted directly in isolated QA D1, and the Admin API is exercised after migration 0034.
+- Exact-head CI #2162 / `50494024419` is queued. The P2 review thread remains open. No CI pass claimed.

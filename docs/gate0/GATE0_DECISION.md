@@ -8794,3 +8794,10 @@ Evidence: `docs/gate0/evidence/run339-current-main-live-d1-auth-market-20261219.
 | 10. Overall | Owner/bootstrap readiness, deployed schema/source parity, public baseline, market rights/mapping, production restore/rollback and live acceptance remain incomplete. | **NO-GO** |
 
 Evidence: `evidence/run340-admin-freeze-inflight-write-guard-20261219.md`. Production D1 checks were read-only; rows_written=0; changed_db=false. No production Worker/D1/data, public/auth page, user/session, balance, ledger, round, settlement, secret, domain or traffic changed.
+
+
+## Run 340 CI follow-up — decision unchanged (2026-12-19)
+
+- PR #133 commit `ef23a2b88f0d2c0613bb6295e6e436a62d2333ed` CI #2161 failed one integration test because the test called the Admin API before migration 0034 added `auth_epoch`; 427/428 passed. The source guard was not shown to fail.
+- Test sequencing corrected on commit `d6c01ab80c9b4b7925509c5d33050e2b12814f88`; new exact-head CI #2162 queued. Security review remains pending.
+- Gate 0 remains **NO-GO**; no production or public/auth resource changed.
