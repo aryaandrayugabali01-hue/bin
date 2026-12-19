@@ -748,7 +748,7 @@ async function routeApi(request, env, ctx) {
     const user = email
       ? await env.DB.prepare(`SELECT id,email,phone,display_name,password_hash,role,status,auth_epoch FROM users WHERE lower(email)=? AND role='user' LIMIT 1`).bind(email).first()
       : phone
-        ? await env.DB.prepare('SELECT id,email,phone,display_name,password_hash,role,status,auth_epoch FROM users WHERE phone=? AND role='user' LIMIT 1').bind(phone).first()
+        ? await env.DB.prepare(`SELECT id,email,phone,display_name,password_hash,role,status,auth_epoch FROM users WHERE phone=? AND role='user' LIMIT 1`).bind(phone).first()
         : null;
     const verified = Boolean(user && await verifyPassword(password, user.password_hash));
     if (!verified || !user || user.status !== 'ACTIVE') return fail('Email/nomor WhatsApp atau password tidak sesuai.', 401, 'INVALID_CREDENTIALS');
