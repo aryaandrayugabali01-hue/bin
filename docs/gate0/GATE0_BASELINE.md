@@ -2616,3 +2616,18 @@ The deployed Koin engine still allows 100,000.00 Koin per round, while current m
 - Live Worker binding names only: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, DB. Owner/bootstrap and Twelve Data binding names absent; no secret values read.
 - Read-only schema/count checks: users=5 (1 ACTIVE Admin, 4 ACTIVE Members, 0 Owner); owner_guard=0; Koin accounts/admin operations/ledger/rounds/policy versions/policy audit=0; users/sessions lack auth_epoch.
 - Evidence: `docs/gate0/evidence/run339-current-main-live-d1-auth-market-20261219.md`. SQL/PRAGMA metadata: rows_written=0; changed_db=false.
+
+
+## Run 340 — deployed Worker version provenance recheck (2026-12-19)
+
+Cloudflare API read-only metadata for active Worker `biner` version 89:
+
+- Version ID: `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`.
+- Deployment ID: `f5623454-2c7c-451e-a0c2-fb59e28edff1`; traffic: 100%.
+- Version created: `2026-12-15T04:30:15.055542Z`.
+- Upload/deployment source: `wrangler`; `last_deployed_from=wrangler`.
+- Script ETag: `5b0ad7fa6590e08417c2931038368440f0538f78268ab7cb541d012e50722ca6`.
+- Handlers: `fetch`, `scheduled`; compatibility date `2026-11-16`; flag `nodejs_compat`.
+- Binding names/types only: `ADMIN_USERNAME` secret_text, `ADMIN_PASSWORD` secret_text, `DB` D1, `GOOGLE_CLIENT_ID` secret_text, `GOOGLE_CLIENT_SECRET` secret_text.
+- Exact Git commit SHA corresponding to deployed version 89 remains BELUM DIKETAHUI. The active version timestamp predates current main HEAD `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5`; no source-to-deployment equivalence is claimed.
+- No script, setting, secret value, route, traffic allocation or deployment was changed.

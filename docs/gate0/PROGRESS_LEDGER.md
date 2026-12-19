@@ -7118,3 +7118,10 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - Corrected test sequencing on PR #133 commit `d6c01ab80c9b4b7925509c5d33050e2b12814f88`: an isolated QA-only Global policy fixture now supports the historical migration-0030 round test, while the Admin policy API test runs after migration 0034 and captures the actual database auth epoch.
 - New exact-head Actions run #2162 / `50494024419` is QUEUED. No pass is claimed.
 - PR #133 P2 review comment `4987878412` received a follow-up explaining the failure and correction (reply `4988108045`); thread remains unresolved until exact-head validation and security review.
+
+
+## Run 340 continuation — deployed Worker provenance (2026-12-19)
+
+- Read-only version metadata confirms Worker v89 ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, created `2026-12-15T04:30:15.055542Z`, source/last_deployed_from `wrangler`, ETag `5b0ad7fa6590e08417c2931038368440f0538f78268ab7cb541d012e50722ca6`.
+- Exact deployed Git commit remains BELUM DIKETAHUI; active v89 predates current main commit dated 19 December. No source-to-deployment parity claim.
+- Worker bindings names/types were read only; no secret values accessed. No production deployment or setting changed.
