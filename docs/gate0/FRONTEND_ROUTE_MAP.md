@@ -1306,3 +1306,10 @@ The Member market feed and exact disclosure remain BELUM TERPENUHI. Evidence: `e
 - Static inspection of all nine active view function bodies found no `DATA CONTOH`, `IDR`, `Rp` or Rupiah labels. Legacy prototype helper functions with IDR/sample markup remain in source but are overridden by the authenticated Member view map; they are not the active Member route renderers. Browser/screenshot proof remains pending.
 - Top Up in the active Koin Log view is a disabled `Segera Hadir` placeholder. The tab handler only changes the view state and does not call an API or mutate ledger data. The obsolete `koin-topup-detail` route is absent.
 - This check did not change frontend code. Evidence: [Run 333](`docs/gate0/evidence/run333-pr133-test-repair-live-d1-market-20261219.md`).
+
+## Run 342 — current-main Koin route and interaction recheck
+
+- Current `render()` maps authenticated Member destinations to the nine Koin view functions plus secondary round, ledger, notification, password, verification and settings routes (`src/ui.js`, `render()` section).
+- Active Koin data refresh uses policy, account, rounds and ledger endpoints. The active Top Up entry remains a disabled `Segera Hadir` placeholder; no Top Up request or ledger mutation is wired to that control.
+- `memberKoinAllSymbolsView()` currently renders dashes for change/Bid/Ask. The Arena confirmation sheet shows effective Winrate and source, but its disclosure copy is not the exact required BOS sentence.
+- The same preview/confirmation sheet is used for direction selection and submit. No new frontend change was made in Run 342. Browser/screenshot proof remains partial.
