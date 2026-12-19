@@ -6838,3 +6838,10 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - Created branch `docs/payout-sampling-authority-20261219` from main `0585fea76ab3b957595946a0a293020cf2a555dc`; updated the 19 Dec precedence note and both active multiplier docs. Historical 15 Dec amendment file was preserved; its equal-likelihood clause is explicitly superseded by the 19 Dec addendum.
 - Opened PR #134: https://github.com/aryaandrayugabali01-hue/bin/pull/134. Head `099694e44a6a264c396e0dc252968adde31199e8`; exact-head CI #2126 / `50461113550` queued/in progress at capture. No merge or production change.
 - Outcome audit current-authority section now records that current main source uses `secureRandomInt()` rejection sampling as an implementation fact only; it is not a product sampling rule, and Worker v89 parity remains BELUM DIKETAHUI.
+
+
+## Owner bootstrap secret contract — source verification
+
+- PR #133 source and `scripts/check-owner-secrets.mjs` require the exact Owner secret names: `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY`.
+- When no Owner exists, the preflight accepts either the direct credential pair or a bootstrap key. Once an Owner exists, direct `OWNER_USERNAME` + `OWNER_PASSWORD` are required for subsequent login/recovery; the bootstrap key alone is not a recovery credential.
+- Current deployed Worker secret inventory contains none of those three names. Production Owner count and owner_guard remain zero. The preflight script reads secret names/types only and runs a fixed SELECT for singleton counts; secret values are never accessed.
