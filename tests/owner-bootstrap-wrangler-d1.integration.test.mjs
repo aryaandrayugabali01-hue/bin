@@ -695,11 +695,32 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     });
     assert.equal(lastAdminSessionStillWorks.status, 200, 'the last active Admin session must remain valid after a rejected freeze');
 
+    // Simulate an Admin login that passed its ACTIVE check before freeze,
+    // but inserted its session after the freeze batch had already revoked sessions.
+    const lateAdminToken = 'qa-late-admin-session-' + randomUUID();
+    const lateAdminTokenHash = hash(lateAdminToken);
+    await executeSqlFile(workspace, persistDir, 'seed-late-admin-session-after-freeze.sql',
+      'INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (' +
+        [lateAdminTokenHash,adminId,expires].map(sqlLiteral).join(',') + ');'
+    );
+    const lateSessionBeforeReactivate = queryRows(workspace, persistDir,
+      'SELECT COUNT(*) AS sessions FROM sessions WHERE user_id=' + sqlLiteral(adminId)
+    )[0];
+    assert.equal(Number(lateSessionBeforeReactivate.sessions), 1, 'synthetic late login session must exist while Admin is frozen');
+
     const unfreezeFirstAdmin = await api(base, '/api/owner/admins/' + adminId + '/status', {
       ...ownerHeaders, method:'POST', body:{ status:'ACTIVE' }
     });
     assert.equal(unfreezeFirstAdmin.status, 200, 'Owner must be able to reactivate a frozen Admin');
     assert.equal((await unfreezeFirstAdmin.json()).admin.status, 'ACTIVE');
+    const lateSessionAfterReactivate = queryRows(workspace, persistDir,
+      'SELECT COUNT(*) AS sessions FROM sessions WHERE user_id=' + sqlLiteral(adminId)
+    )[0];
+    assert.equal(Number(lateSessionAfterReactivate.sessions), 0, 'reactivation must revoke a session inserted after freeze by a racing login');
+    const lateAdminPortal = await api(base, '/api/admin/koin/overview', {
+      cookieName:'biner_admin_session', token:lateAdminToken
+    });
+    assert.equal(lateAdminPortal.status, 401, 'late login session must not become valid after reactivation');
 
     const freezeSecondAdmin = await api(base, '/api/owner/admins/' + secondAdminId + '/status', {
       ...ownerHeaders, method:'POST', body:{ status:'FROZEN' }
