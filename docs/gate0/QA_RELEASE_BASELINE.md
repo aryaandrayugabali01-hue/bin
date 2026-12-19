@@ -1,3 +1,13 @@
+## Run 327 — current CI and release boundary (2026-12-19T09:29:14+07:00)
+
+- Main exact-head Actions run #1925: SUCCESS (source validation and existing regression suite).
+- PR #127, branch `fix/product-contract-reconciliation-20261219`, exact head `f7f7e6482af0502b2e9a9069587b8d3d37bdd1d6`: Actions run `50432616629` was IN_PROGRESS; source pack and dependency install completed; full isolated local D1 migration completed; validation step was still running. No test pass is claimed until the run concludes.
+- PR #127 is documentation/test reconciliation only. No runtime source, migration, public/auth component or deployment config changed.
+- Production Worker v89 and D1 migration 0028 remain live; no deployment/migration was run. Gate 0 remains NO-GO.
+- Stale PRs #126, #104, #81 and #38 were closed due obsolete product-contract assertions. PR #102 remains an auth/security-only candidate and is not a product-contract authority.
+
+---
+
 ## Run 304 — current CI and release baseline (2026-12-18)
 
 - Main commit `ab4c068338c2aa26f6c3dc43237b832b1d53afc3`, Actions run `50314587192`: **SUCCESS**. Validation included source packing, full migration history on isolated local D1, `npm run check`, and `npm test`. Production deployment job was **SKIPPED**.
