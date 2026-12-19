@@ -656,9 +656,10 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     assert.equal(freezeFirstAdmin.status, 200, 'Owner must be able to freeze an Admin account');
     assert.equal((await freezeFirstAdmin.json()).admin.status, 'FROZEN');
     const frozenAdminState = queryRows(workspace, persistDir,
-      'SELECT status,(SELECT COUNT(*) FROM sessions WHERE user_id=' + sqlLiteral(adminId) + ') AS sessions FROM users WHERE id=' + sqlLiteral(adminId)
+      'SELECT status,auth_epoch,(SELECT COUNT(*) FROM sessions WHERE user_id=' + sqlLiteral(adminId) + ') AS sessions FROM users WHERE id=' + sqlLiteral(adminId)
     )[0];
     assert.equal(frozenAdminState.status, 'FROZEN');
+    assert.equal(Number(frozenAdminState.auth_epoch), 1, 'freezing Admin must advance the auth generation');
     assert.equal(Number(frozenAdminState.sessions), 0, 'freezing Admin must revoke all existing sessions');
     const frozenAdminPortal = await api(base, '/api/admin/koin/overview', {
       cookieName:'biner_admin_session', token:adminToken
@@ -714,13 +715,23 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     assert.equal(unfreezeFirstAdmin.status, 200, 'Owner must be able to reactivate a frozen Admin');
     assert.equal((await unfreezeFirstAdmin.json()).admin.status, 'ACTIVE');
     const lateSessionAfterReactivate = queryRows(workspace, persistDir,
-      'SELECT COUNT(*) AS sessions FROM sessions WHERE user_id=' + sqlLiteral(adminId)
+      'SELECT (SELECT COUNT(*) FROM sessions WHERE user_id=' + sqlLiteral(adminId) + ') AS sessions,(SELECT auth_epoch FROM users WHERE id=' + sqlLiteral(adminId) + ') AS auth_epoch'
     )[0];
     assert.equal(Number(lateSessionAfterReactivate.sessions), 0, 'reactivation must revoke a session inserted after freeze by a racing login');
+    assert.equal(Number(lateSessionAfterReactivate.auth_epoch), 2, 'reactivation must advance the auth generation again');
     const lateAdminPortal = await api(base, '/api/admin/koin/overview', {
       cookieName:'biner_admin_session', token:lateAdminToken
     });
     assert.equal(lateAdminPortal.status, 401, 'late login session must not become valid after reactivation');
+    const staleAfterReactivateToken = 'qa-stale-after-reactivate-' + randomUUID();
+    await executeSqlFile(workspace, persistDir, 'seed-stale-after-reactivate-session.sql',
+      'INSERT INTO sessions (token_hash,user_id,expires_at,auth_epoch) VALUES (' +
+        [hash(staleAfterReactivateToken),adminId,expires,0].map(sqlLiteral).join(',') + ');'
+    );
+    const staleAfterReactivatePortal = await api(base, '/api/admin/koin/overview', {
+      cookieName:'biner_admin_session', token:staleAfterReactivateToken
+    });
+    assert.equal(staleAfterReactivatePortal.status, 401, 'a pre-freeze auth generation inserted after reactivation must remain unauthorized');
 
     const freezeSecondAdmin = await api(base, '/api/owner/admins/' + secondAdminId + '/status', {
       ...ownerHeaders, method:'POST', body:{ status:'FROZEN' }
