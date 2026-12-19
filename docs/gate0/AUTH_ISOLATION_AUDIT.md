@@ -3748,3 +3748,12 @@ This candidate is not deployed. Production still has Owner=0, `owner_guard=0`, n
 - Production aggregate state: 0 Owner, 0 `owner_guard` rows, no Owner credential/bootstrap secret names, and no `auth_epoch` columns in users/sessions.
 - PR #133 remains open/unmerged, head `6eb291df2c67f8d79d59b7b5d2059bd1f7144a85`, 52 commits ahead / 0 behind current main. Exact-head CI #2166 passed 429/429, but all recorded review states are COMMENTED; independent approved security review is still missing. Candidate migration 0034 is not live.
 - Account A/B live ownership tests cannot be proven from production Koin data because Koin accounts, ledger and rounds are empty. Gate 0 remains NO-GO.
+
+
+
+## Run 343 — deployed auth and Owner parity (2026-12-19T22:33:35+07:00 (Asia/Jakarta))
+
+- v89 source map proves deployed `currentUser()` does not enforce the `owner_guard` singleton, and deployed `routeApi()` contains no Origin / Fetch Metadata CSRF guard. Current main adds the Owner singleton check but still lacks fail-closed same-origin handling for missing Origin/same-site sibling requests.
+- Production aggregate state: 0 Owner, 0 `owner_guard` rows, no Owner credential/bootstrap secret names, and no `auth_epoch` columns in users/sessions.
+- PR #133 remains open/unmerged, head `6eb291df2c67f8d79d59b7b5d2059bd1f7144a85`, 52 commits ahead / 0 behind current main. Exact-head CI #2166 passed 429/429, but all recorded review states are COMMENTED; independent approved security review is still missing. Candidate migration 0034 is not live.
+- Account A/B live ownership tests cannot be proven from production Koin data because Koin accounts, ledger and rounds are empty. Gate 0 remains NO-GO.
