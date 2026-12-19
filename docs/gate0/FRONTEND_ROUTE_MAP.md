@@ -1,3 +1,19 @@
+## Current Member UI reconciliation — Run 327/328 (2026-12-19)
+
+This current summary supersedes older route-map conclusions below where they conflict. Older run entries are retained as historical evidence.
+
+- Main source HEAD: `a50563416a4ae7a969aeba8c26a7555a7058b4a5`.
+- The current Member Koin render map overrides the legacy `home/profit/sim-wallet/contracts/results/profile` views with the nine Koin screen functions. The active Koin view block contains no Rp, IDR or DATA CONTOH labels. Legacy simulator/wallet functions remain in the shared bundle but are not the authenticated Member view.
+- Arena payout copy is **1.85x–1.95x total including stake**. The profit component is 0.85–0.95; Admin Winrate 0–100% is separate. The ZIP's 0.89–0.95 wording is obsolete by BOS correction dated 19 December.
+- Arena preview and confirmation replace content inside the same modal/bottom-sheet root; direction selection does not create a round. Only the final confirmation calls POST /api/koin/rounds.
+- The Log Top Up tab shows a disabled “Segera Hadir” placeholder and has no payment or ledger API. Main still contains a dormant `koin-topup-detail` route/function without a current visible click attribute; candidate PR #127 removes that route and updates the route tests. Until merged, treat the candidate as not deployed.
+- Main has Koin API hooks for account, policy, rounds and ledger. Production Worker v89 parity and all 14 derived-state/3 Admin Winrate acceptance tests remain incomplete; do not infer full functional completion from the nine screen functions alone.
+- Public/auth pages were not changed.
+
+Evidence: `evidence/run327-bos-payout-correction-and-stale-pr-retirement-20261219.md`; PR #127 contains the Top Up route cleanup candidate.
+
+---
+
 ## Run 304 — current main Member route map (2026-12-18)
 
 Current main source functions map the nine primary Member artboards:
