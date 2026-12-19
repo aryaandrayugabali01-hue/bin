@@ -8560,3 +8560,10 @@ PR #127 source-level public/auth freeze tests now pass 421/421, and main CI pass
 Run 333 verified the authoritative ZIP SHA and all 64 manifest entries, repaired two test-fixture/assertion defects on PR #133, and refreshed the live Worker/D1 snapshot. Critical release blockers remain: production D1 migration parity (0031 Global seed, 0032 50,000 cap, 0033 batch write retirement), no production Owner/owner_guard or Owner credential binding, latest PR #133 CI and independent security review pending, Market Reference external-display entitlement and exchange mapping unknown, full public baseline residuals, and Worker traffic rollback rehearsal. No production resource or data was changed.
 
 Evidence: [Run 333](`docs/gate0/evidence/run333-pr133-test-repair-live-d1-market-20261219.md`).
+
+
+## Run 333 CI closeout — 2026-12-19T14:31:57+07:00
+
+PR #133 exact-head CI #2125 now passes 423/423 tests with source pack and `npm run check` passing; production deployment was skipped. The outdated P1 test assertion thread is resolved. This closes the candidate CI blocker only; independent security review, production Owner/bootstrap readiness, D1 migration parity (0031–0033), Market Reference rights/mapping, full public baseline, Worker rollback rehearsal and live acceptance remain open.
+
+**GATE0_DECISION: NO-GO.** Evidence: [Run 333](`docs/gate0/evidence/run333-pr133-test-repair-live-d1-market-20261219.md`).
