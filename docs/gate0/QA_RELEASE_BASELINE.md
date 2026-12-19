@@ -4603,3 +4603,14 @@ QA assertions and migration checks must be judged against the user-reaffirmed ZI
 - Source pack PASS; full D1 migration history applied to isolated local D1 PASS; `npm run check` PASS; `npm test` 423/423 PASS, 0 failures, 0 skipped.
 - Production Worker deploy job SKIPPED. PR #133 remains open/unmerged; independent security review is still pending. The prior P1 review thread about the outdated audit assertion was answered and resolved after this exact-head CI pass.
 - Evidence: [Run 333](`docs/gate0/evidence/run333-pr133-test-repair-live-d1-market-20261219.md`).
+
+
+## Worker rollback target inventory — Run 333
+
+- Current deployment v89: `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, 100% traffic, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`.
+- Previous deployment v88: `e24e7101-f494-4947-844a-e8c5a5b2721d`, 100% at deployment `5e62d3db-d3eb-477b-9684-8654e03190ad`.
+- v88 and v89 both bind the same D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, use compatibility date `2026-11-16`, and list the same secret names. The exact source commit for either deployed version remains BELUM DIKETAHUI.
+- Worker subdomain settings: `enabled=true`, `previews_enabled=false`. Version URLs cannot be used for a no-traffic-change smoke test without changing Worker settings. No such setting change was made.
+- Cloudflare rollback to v88 would create a new deployment routing 100% traffic to v88; D1 and other connected resources remain unchanged. Because migrations 0031–0033 are not yet live, the compatibility of v88 against that future schema remains untested and must be rehearsed on restored local D1 before release.
+- No rollback or traffic change was executed.
+- Official Cloudflare docs: Rollbacks (updated 2026-11-19) https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/ ; Version URLs (updated 2026-12-16) https://developers.cloudflare.com/workers/versions-and-deployments/version-urls/ ; D1 Time Travel (updated 2026-12-08) https://developers.cloudflare.com/d1/reference/time-travel/ .
