@@ -1650,3 +1650,14 @@ The current user instruction explicitly names the 11 Dec ZIP and SHA-256 `37c951
 - Production round state is only RUNNING/SETTLED. Error/timeout/disconnected/pending/processing/reconciliation states are not stored separately; the active ZIP requires them to remain technical statuses, not terminal outcomes or automatic refund/settlement signals.
 - Payout validator accepts `win_profit_percent` 85–95 and total multiplier 1.85x–1.95x. The active ZIP requires profit factor 0.89–0.95 and total 1.89x–1.95x. Synthetic 88% settlement was accepted by the live rule and is outside the ZIP contract.
 - Production Koin policy/round tables remain empty. No Admin policy, round or settlement request was sent.
+
+
+## Run 326 — live trigger/schema and candidate source recheck (2026-12-19T09:12:07+07:00)
+
+- Production D1 table CHECK structurally admits GLOBAL BATCH_QUOTA with batch_size 2–10,000; PER_USER policy rows must leave distribution_mode/batch_size NULL. The batch table has independent `scope_key`, quota/remainder/counter/status columns and a partial unique OPEN-batch index per scope key.
+- Live `koin_policy_config_only_winrate` rejects GLOBAL BATCH_QUOTA; live `koin_round_probability_only` rejects non-PROBABILITY rounds and any batch ID/position. Therefore stored batch rows do not make the mode executable.
+- Main `src/koin-engine.js` remains hardcoded PROBABILITY and payout 85–95; migration 0033 retires batch inserts/updates. Candidate PR #126 corrects payout to 89–95 but still lacks the batch allocator and still rejects BATCH_QUOTA in its policy/round path.
+- Candidate payout arithmetic is separate from Winrate: `effective_winrate_bp` selects MENANG/KALAH; `win_profit_percent` / `total_multiplier_bp` calculate payout only after MENANG.
+- Model-only QA covers ROUND_UP examples, seven payout factors, exact integer quotas, three isolated scope pools and concurrent unique position claims. Fractional quota and partial/rollover lifecycle remain BELUM DIKETAHUI.
+- Production Koin data and Owner guard remain empty; no runtime round/outcome has been exercised. Gate 0 outcome/Admin remains NO-GO.
+- Evidence: `evidence/run326-exact-head-ci-and-live-batch-payout-contract-20261219-0912wib.md`.
