@@ -8551,3 +8551,12 @@ PR #127 source-level public/auth freeze tests now pass 421/421, and main CI pass
 - Stale PR #128 is closed without merge. PR #133 is current-main based, mergeable, and preserves the Top Up detail-route removal; exact-head CI 50455665456 is running and independent security review is pending.
 - This improves candidate quality but does not establish production Owner bootstrap/session parity. Owner rows and owner_guard remain 0; production Worker v89 remains unchanged.
 - Overall Gate 0 remains NO-GO pending production parity, Owner/security acceptance, Market Reference rights/mapping, full public baseline residuals, Worker rollback rehearsal and live acceptance.
+
+
+## Run 333 decision refresh — 2026-12-19T14:31:57+07:00
+
+**GATE0_DECISION: NO-GO**
+
+Run 333 verified the authoritative ZIP SHA and all 64 manifest entries, repaired two test-fixture/assertion defects on PR #133, and refreshed the live Worker/D1 snapshot. Critical release blockers remain: production D1 migration parity (0031 Global seed, 0032 50,000 cap, 0033 batch write retirement), no production Owner/owner_guard or Owner credential binding, latest PR #133 CI and independent security review pending, Market Reference external-display entitlement and exchange mapping unknown, full public baseline residuals, and Worker traffic rollback rehearsal. No production resource or data was changed.
+
+Evidence: [Run 333](`docs/gate0/evidence/run333-pr133-test-repair-live-d1-market-20261219.md`).
