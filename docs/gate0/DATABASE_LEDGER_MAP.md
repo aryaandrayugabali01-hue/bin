@@ -2465,3 +2465,16 @@ Live production D1 sqlite_master was queried read-only for the Koin policy/round
 - koin_policy_config_only_winrate and koin_round_probability_only reject BATCH_QUOTA policy/round inserts. koin_policy_batches has only its no-delete trigger; INSERT/UPDATE retirement guards are absent because migration 0033 is not live.
 - Settlement trigger remains aligned with BOS 19 December profit range 85–95 and total multiplier 18,500–19,500 bp.
 - All SQL was SELECT/PRAGMA only. Each query reports rows_written=0 and changed_db=false. No DDL/DML/migration or production mutation.
+
+
+
+## Run 338 — current production D1 read-only parity — 2026-12-19T18:27:04+07:00
+
+- D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 24 application tables; latest applied migration is 0028 `0028_winrate_multiplier_contract.sql`.
+- Production `users` and `sessions` table definitions do not contain `auth_epoch`; migration 0034 remains PR-only.
+- Owner guard rows=0; active Owner rows=0.
+- Koin accounts=0; Koin ledger=0; rounds=0; policy versions=0; policy audit=0; policy batches=0.
+- Live stake trigger permits 10,000–10,000,000 cents (100.00–100,000.00 Koin), so the approved 50,000.00 maximum is not live.
+- Live `koin_policy_batches` has only `koin_policy_batches_no_delete`; INSERT/UPDATE retirement guards are absent.
+- Live round INSERT trigger requires PROBABILITY and rejects batch references. Settlement trigger enforces `win_profit_percent` 85–95 and total multiplier 18,500–19,500 bp.
+- All checks were SELECT-only; rows_written=0; changed_db=false. No production migration or mutation occurred.
