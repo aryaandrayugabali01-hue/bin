@@ -4844,3 +4844,11 @@ No production D1 writes, migrations, user/account/ledger/round mutations, Worker
 
 - Test-only commit `bc0680487064727aafc1c7a4f8c2e42859c9127e`, CI #2167: reproduced stale Owner freeze (HTTP 200 after Owner session revocation; expected 401). Two bootstrap tests were blocked by an invalid synthetic key fixture, not by the worker; fixture was corrected to random 32-byte hex.
 - Fix candidate `0124fb50fcfda9bad6eebcf46a36495808dd308a`; current PR #133 head `c223ab0a033a82e5589ff2103ddaaa64d251c629`. CI #2169 is pending. No local or production deployment test is claimed.
+
+
+## Run 344 supplemental — current PR #133 CI validation
+
+- Head `c223ab0a033a82e5589ff2103ddaaa64d251c629`; CI #2169 / `50513163390` succeeded: `npm run check` PASS, `npm test` PASS **433/433**.
+- Full migration history through 0034 was applied to isolated local CI D1; production D1 unchanged.
+- Existing Worker deployment job was skipped. No production release or rollback rehearsal is claimed.
+- Exact-head independent Codex review remains unavailable because code-review usage limit was reached.

@@ -8982,3 +8982,10 @@ No production resource or public/auth page changed in Run 344.
 ## Run 344 supplemental — legal routes verified
 
 - `/privacy-policy` and `/terms-of-service` each returned HTTP 200 with expected page titles at 390×844. Public route coverage improved; `/index.html` current retry was API 429 and remains based on prior successful evidence. Route/asset sweep and pixel comparison remain open.
+
+
+## Run 344 supplemental — auth regression CI passed, overall Gate 0 remains NO-GO
+
+- PR #133 current head `c223ab0a033a82e5589ff2103ddaaa64d251c629` passed `npm run check` and `npm test` 433/433, including the three stale-session race regressions. Local migration 0034 passed; deployment was skipped.
+- Exact-head independent Codex review is blocked by usage limit. Production D1 still lacks `auth_epoch`, Owner and `owner_guard` rows remain zero; public/market/restore/rollback/live acceptance are incomplete.
+- Auth candidate is improved but not released; overall Gate 0 remains **NO-GO**.

@@ -3772,3 +3772,8 @@ Codex review receipt `6424915974` on PR #133 head `6eb291df2c67f8d79d59b7b5d2059
 ## Run 344 supplemental — reproduced and patched Owner session-generation race
 
 Synthetic D1 regression CI #2167 reproduced a real stale Owner write: after Owner session revocation between `currentUser()` and the D1 batch, `/api/owner/admins/:id/status` still returned 200 and froze the target Admin. Candidate fix commit `0124fb50fcfda9bad6eebcf46a36495808dd308a` adds atomic current-Owner predicate checks to Owner Admin create/freeze/reactivate/permanent-disable and Owner system pause/resume, and binds bootstrap/recovery to captured session epoch. Current head `c223ab0a033a82e5589ff2103ddaaa64d251c629`; CI #2169 pending; exact-head Codex review requested. Evidence: `evidence/run344-pr133-owner-epoch-race-fix.md`.
+
+
+## Run 344 supplemental — Owner race fix CI passed
+
+Current PR #133 head `c223ab0a033a82e5589ff2103ddaaa64d251c629` passed CI #2169: `npm run check` and `npm test` **433/433**, including three synthetic stale-session race tests for Owner Admin freeze, Member Owner bootstrap and Owner session recovery. The Owner write SQL now binds the captured active Owner generation in the same D1 batch. Independent exact-head Codex review is still blocked by usage limit (request `7870862946`, response `7870866293`). PR remains open/unmerged; production Owner/auth_epoch parity is still absent. Evidence: `evidence/run344-pr133-owner-epoch-fix-validation.md`.

@@ -7294,3 +7294,12 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - `/privacy-policy`: 200; `/terms-of-service`: 200, final URLs unchanged.
 - `/index.html` retry was rate-limited by Browser Rendering API (429); no origin status inferred.
 - Next: verify PR #133 CI and exact-head review; continue remaining route/asset and rollback evidence.
+
+
+### Run 344 supplemental — Owner race fix validated by CI (2026-12-19T23:51:46.289+07:00)
+
+- Task ID: `G0-RUN344F-OWNER-RACE-FIX-CI`.
+- Current PR #133 head `c223ab0a033a82e5589ff2103ddaaa64d251c629` passed CI #2169 / `50513163390`: `npm run check` PASS; `npm test` PASS 433/433.
+- Three synthetic D1 race tests pass: stale Owner Admin freeze, stale Member bootstrap, stale Owner recovery. Full migrations through 0034 applied only to isolated local CI D1.
+- Deployment job skipped. PR remains open/unmerged. Exact-head Codex review blocked by usage limit (comment `7870866293`).
+- Production unchanged. Next: verify production-safe Owner parity plan, continue public route/asset and restore/rollback evidence; retry independent review only when available.
