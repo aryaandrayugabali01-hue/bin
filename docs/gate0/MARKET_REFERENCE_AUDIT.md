@@ -1168,3 +1168,11 @@ Official evidence:
 - Current Koin UI lists BTC/USDT, ETH/USDT, XAU/USD and EUR/USD but renders dash placeholders for change, Bid and Ask; Arena copy says the market reference is awaiting validation.
 - `src/market-data.js` supports `1m`, `5m`, `15m`, `1H`, `4H`, `1D`, `1W`, `1M`; required `30m` is absent. Supported market assets are PAXG/BTC/ETH/BNB/SOL/XRP/GOLD; EUR/USD is absent and GOLD is a PAXG proxy.
 - The existing legacy feed does not establish the required four-symbol/five-timeframe Koin panel. Provider commercial rights, region/venue entitlement and attribution remain unverified. Market Reference stays NO-GO.
+
+
+
+## Run 343 — production market source parity (2026-12-19T22:33:35+07:00 (Asia/Jakarta))
+
+- Deployed v89 `src/market-data.js` blob equals current main blob `d6913319fcdf4268022f8ef6cee02b157f24fc43`.
+- Source providers are Kraken, Binance and CoinGecko for the legacy ticker feed; chart feed uses Binance then Kraken, with 5-second cache and up to 60-second stale fallback. Gold is mapped through PAXG proxy.
+- Required Koin symbols `BTC/USDT`, `ETH/USDT`, `XAU/USD`, `EUR/USD` and required `30m` timeframe are not implemented by this module. Koin Arena UI displays placeholders and does not call the market endpoint. Provider permission/terms acceptance for the intended Koin display remains **BELUM DIKETAHUI**.
