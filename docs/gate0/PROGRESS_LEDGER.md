@@ -6828,3 +6828,5 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - Prior P1 review assertion was corrected to the batched audit statement and its `changes()=1` guard; inline review thread resolved after CI passed. Concurrent Admin test now seeds both sessions before the race. Runtime code unchanged in the two test-only commits.
 - Codex re-review requested on latest head; independent security review still pending. PR #133 remains open/unmerged.
 - Gate 0 remains NO-GO for production parity, Owner, market rights/mapping, full public baseline, Worker rollback and live acceptance.
+
+- Rollback inventory: v88 exists as previous 100% deployment and shares the same D1 UUID and secret-name set as v89; Worker version URLs are disabled (`previews_enabled=false`). No traffic rollback/rehearsal performed; v88 compatibility with future 0031–0033 schema remains untested.
