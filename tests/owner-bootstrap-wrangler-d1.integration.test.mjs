@@ -609,6 +609,30 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     // Owner may freeze/reactivate Admin accounts, but has no Admin-status
     // control over Member accounts. Admin itself cannot manage another Admin.
     const ownerHeaders = { cookieName:'biner_owner_session', token:recoveredOwnerToken, origin:base };
+
+    // Admin account creation and its immutable audit record must commit or roll back together.
+    const failedCreateUsername = 'qa-audit-failure-' + randomUUID().slice(0,8);
+    const failedCreateFingerprint = createHash('sha256').update('managed-admin:' + failedCreateUsername.toLowerCase())
+      .digest('base64').replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0,24);
+    const failedCreateEmail = 'managed-admin-' + failedCreateFingerprint + '@internal.biner.invalid';
+    await executeSqlFile(workspace, persistDir, 'create-fail-admin-create-audit.sql',
+      "CREATE TRIGGER qa_fail_admin_create_audit BEFORE INSERT ON audit_logs WHEN NEW.action='ADMIN_CREATED' BEGIN SELECT RAISE(ABORT,'qa forced Admin create audit failure'); END;"
+    );
+    const failedAdminCreate = await api(base, '/api/owner/admins', {
+      ...ownerHeaders,
+      method:'POST',
+      body:{ username:failedCreateUsername, password:'qa-admin-password-2026' }
+    });
+    assert.equal(failedAdminCreate.status, 500, 'failed Admin creation audit must abort the complete account-creation batch');
+    const failedAdminCreateState = queryRows(workspace, persistDir,
+      'SELECT (SELECT COUNT(*) FROM users WHERE email=' + sqlLiteral(failedCreateEmail) + ') AS account_count,' +
+      ' (SELECT COUNT(*) FROM audit_logs WHERE action=' + sqlLiteral('ADMIN_CREATED') +
+      ' AND metadata_json LIKE ' + sqlLiteral('%' + failedCreateUsername + '%') + ') AS audit_count'
+    )[0];
+    assert.equal(Number(failedAdminCreateState.account_count), 0, 'failed audit must roll back the newly inserted Admin account');
+    assert.equal(Number(failedAdminCreateState.audit_count), 0, 'failed audit must not leave a partial ADMIN_CREATED record');
+    await executeSqlFile(workspace, persistDir, 'drop-fail-admin-create-audit.sql', 'DROP TRIGGER qa_fail_admin_create_audit;');
+
     const secondAdminResponse = await api(base, '/api/owner/admins', {
       ...ownerHeaders,
       method:'POST',
@@ -616,6 +640,10 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     });
     assert.equal(secondAdminResponse.status, 201, 'Owner must be able to create a second Admin for the active-admin safety test');
     const secondAdminId = (await secondAdminResponse.json()).admin.id;
+    const secondAdminAudit = queryRows(workspace, persistDir,
+      "SELECT COUNT(*) AS count FROM audit_logs WHERE action='ADMIN_CREATED' AND entity_id=" + sqlLiteral(secondAdminId)
+    )[0];
+    assert.equal(Number(secondAdminAudit.count), 1, 'successful Admin creation must write exactly one immutable audit record');
 
     const ownerCannotFreezeMember = await api(base, '/api/owner/admins/' + memberB + '/status', {
       ...ownerHeaders, method:'POST', body:{ status:'FROZEN' }
