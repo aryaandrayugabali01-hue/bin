@@ -6998,3 +6998,14 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - No production Worker/D1, schema/data, balances, ledger, rounds, settlements, users, sessions, secrets, traffic, public/auth pages or domain changed.
 - Gate 0 remains NO-GO.
 - Next exact task: G0-RUN337-PR133-LATEST-CI-AND-SECURITY-REVIEW-CLOSEOUT-THEN-OWNER-PARITY-PUBLIC-MARKET-RESTORE.
+
+
+## Run 336 continuation — exact live D1 batch-retirement gap — 2026-12-19T16:24:29+07:00
+
+- Read-only sqlite_master query confirmed production koin_policy_versions CHECK still includes BATCH_QUOTA, while its BEFORE INSERT trigger rejects non-PROBABILITY GLOBAL policy writes.
+- Production koin_rounds CHECK still includes BATCH_QUOTA and batch_id/batch_position compatibility fields, while its BEFORE INSERT trigger rejects non-PROBABILITY and any batch references.
+- Production koin_policy_batches has only koin_policy_batches_no_delete. No INSERT or UPDATE retirement trigger is present; migration 0033 is not applied. The batch table is still directly writable at schema level even though policy/round insert triggers reject new BATCH_QUOTA policies/rounds.
+- Production stake trigger remains 10,000–10,000,000 cents (100.00–100,000.00 Koin); approved maximum 5,000,000 cents (50,000.00 Koin) is not live.
+- Settlement trigger enforces profit 85–95 and total multiplier 18,500–19,500 bp. Koin accounts/ledger/rounds/policy versions remain empty.
+- D1 query metadata: rows_read=137; rows_written=0; changed_db=false.
+- Detailed evidence appended to DATABASE_LEDGER_MAP.md and OUTCOME_ADMIN_AUDIT.md.
