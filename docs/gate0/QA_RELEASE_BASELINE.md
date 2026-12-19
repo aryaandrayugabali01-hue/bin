@@ -4865,3 +4865,10 @@ No production D1 writes, migrations, user/account/ledger/round mutations, Worker
 - Cloudflare's Workers rollback documentation states that rollback creates a new deployment using the selected Worker version and does not change connected resources; it warns that old code can fail when the D1 schema changed between versions. Therefore Worker rollback and D1 restore are separate recovery controls, and v88/v89 rollback compatibility must be proven against the live schema before release. Source: https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/ (updated 2026-11-19). <https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/>
 - Cloudflare D1 Time Travel is automatically available and supports point-in-time recovery within the plan's retention window, but the existence of Time Travel or a bookmark is not a successful restore rehearsal. Source: https://developers.cloudflare.com/d1/reference/time-travel/ (updated 2026-12-08). <https://developers.cloudflare.com/d1/reference/time-travel/>
 - No production restore or Worker rollback was performed in this run. Restore/rollback acceptance remains NO-GO.
+
+## Run 347 — exact-head CI and restore trigger (2026-12-20T01:23:12+07:00; Asia/Jakarta)
+
+- PR #133 exact-head Actions #2169 / `50513163390` succeeded: `npm run check` PASS; `npm test` PASS 433/433; isolated D1 migrations through 0034 passed; production deploy job SKIPPED.
+- Current main Actions #2146 validation succeeded; production deploy job SKIPPED.
+- The existing audit-branch restore trigger was refreshed. Its workflow exports production D1 read-only, restores and migrates only isolated local D1, verifies the clone, runs source/check/test and deletes temporary SQL. Result pending.
+- This workflow does not test Worker rollback. No production restore/write or Worker deployment/rollback occurred. Gate 0 remains NO-GO.

@@ -2680,3 +2680,13 @@ The earlier BELUM DIKETAHUI source-to-deployment note is superseded by direct Gi
 - Domain `https://biner.my.id`; D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 24 tables; 28 applied migrations, latest `0028_winrate_multiplier_contract.sql`.
 - D1 SELECT-only state: 5 users, 0 Owner, 0 owner_guard, 0 Koin accounts, 0 ledger rows, 0 rounds, 0 policy versions, 0 policy audit rows; global pause 0. rows_written=0; changed_db=false.
 - Gate 0 remains NO-GO due deployed Worker/D1 parity, Owner authority, public visual comparison, Market Reference entitlement, and restore/rollback evidence.
+
+## Run 347 — live identity refresh (2026-12-20T01:23:12+07:00; Asia/Jakarta)
+
+- Authority ZIP SHA-256 exact match; ZIP CRC PASS; manifest 64/64 PASS.
+- Main HEAD `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5`; audit branch pre-update head `5c0e9b9bf6a792704bc02030dbae2cb63daea40d`.
+- Worker `biner` v89, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic; domain `https://biner.my.id`.
+- D1 binding `DB` → `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; migration head 0028.
+- Worker binding names: `DB`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; Owner bootstrap binding names are absent. Secret values not read.
+- SELECT/catalog-only D1 evidence: rows_written=0; changed_db=false. Full Run 347 evidence is in `evidence/run347-live-authority-d1-worker-owner-market-20261220-0123wib.md`.
+- Identity PASS; production parity and release remain NO-GO.

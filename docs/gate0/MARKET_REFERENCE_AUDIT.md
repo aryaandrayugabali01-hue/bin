@@ -1191,3 +1191,10 @@ Official evidence:
 - PR #124 remains open/unmergeable. Its Twelve Data candidate adds target symbol/timeframe handling, D1 cache and retry support, but external-display plan, region/exchange rights, exact BTC/USDT and ETH/USDT pair mapping, and production secret availability remain BELUM DIKETAHUI.
 - PR #124 migration 0034 (`koin_market_cache`) conflicts with PR #133 migration 0034 (`auth_epoch`). The candidates cannot both merge unchanged; future integration requires ordered migration renumbering/rebase and full isolated-D1 revalidation.
 - Market Reference remains visual-only and not an outcome/payout/Koin-value input. Acceptance remains NO-GO.
+
+## Run 347 — Market Reference mapping recheck (2026-12-20T01:23:12+07:00; Asia/Jakarta)
+
+- Current main Koin API accepts `BTC/USDT`, `ETH/USDT`, `XAU/USD`, `EUR/USD`; the round outcome path does not call market data and therefore treats Market Reference as visual only.
+- Current main `src/market-data.js` supports PAXG/BTC/ETH/BNB/SOL/XRP via Kraken, Binance and CoinGecko. PAXG is not XAU/USD; EUR/USD and 30m are absent. Binance BTCUSDT/ETHUSDT is exact, but Kraken/CoinGecko USD fallback is labelled USDT without conversion.
+- Requests use a 5-second timeout and stale fallback up to 60 seconds. Provider display rights/entitlements and exact quote-source parity remain **BELUM DIKETAHUI**.
+- Deployed v89 Koin UI still uses legacy `.vxc` symbols and placeholder quote rows. Market acceptance remains NO-GO.

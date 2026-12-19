@@ -3232,3 +3232,11 @@ The live Worker has an active `* * * * *` Cron Trigger and a `scheduled()` handl
 - Current main `GET /api/koin/account`, `/rounds`, round detail and `/ledger` call `settleDueRounds()`; these GET requests can perform due-round settlement writes. Production has zero Koin rounds, so no such live record was changed in this audit.
 - Current main route guard rejects an explicit mismatched Origin or `Sec-Fetch-Site: cross-site`, but does not fail closed when Origin is absent or a same-site sibling origin is used. PR #133 candidate has stricter checks but remains unmerged and lacks an independent approved security review.
 - Deployed v89 has no Origin/Sec-Fetch-Site guard in `routeApi()` and no `owner_guard` check in `currentUser()`. API inventory remains NO-GO for production parity.
+
+## Run 347 — deployed Worker/API parity (2026-12-20T01:23:12+07:00; Asia/Jakarta)
+
+- Deployed v89 `currentUser()` checks session token hash, expiry and ACTIVE user status only; it lacks `auth_epoch`, captured session generation and Owner guard enforcement. `currentOwnerActorPredicate` and `requireKoinAdminUser` are absent from the deployed bundle.
+- Deployed v89 Koin API still accepts legacy `.vxc` symbols and a 100,000 Koin maximum. Current main `src/koin-engine.js` accepts canonical `BTC/USDT`, `ETH/USDT`, `XAU/USD`, `EUR/USD` and validates 100.00–50,000.00 Koin.
+- Current main Member API derives ownership from authenticated server-side `user.id`, binds it to account/round/detail/ledger queries, uses an idempotency key, resolves policy server-side and stores a round policy snapshot. Member GET account/round/log paths call `settleDueRounds()`; no production Koin rounds exist.
+- Current main Admin Koin routes expose policy, pause/resume, audit and manual provisioning. Batch history is read-only; no active BATCH_QUOTA policy creation path was found. Production D1 lacks migration 0033's batch-table INSERT/UPDATE guards.
+- PR #133 is open/unmerged; its stale-generation review thread is resolved, but independent human security approval is absent.

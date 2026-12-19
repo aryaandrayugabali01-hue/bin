@@ -1823,3 +1823,10 @@ Current main source facts:
 - Production D1 settlement trigger validates the 85–95 profit component and 1.85x–1.95x total return including stake. Admin Winrate remains a separate policy field; no active policy version exists in production.
 - Current main selects the outcome server-side when creating a round and stores a policy snapshot; current main selects the profit component in `settleDueRounds()`. That is a current-source implementation fact only. Under the 19 December product clarification, sampling distribution and factor-lock timing remain **BELUM DIKETAHUI** at product level.
 - Production policy-control row is unpaused; no Global seed or Koin account/round rows exist. Gate 0 remains NO-GO.
+
+## Run 347 — outcome and payout contract recheck (2026-12-20T01:23:12+07:00; Asia/Jakarta)
+
+- BOS's 19 December correction controls: profit component r=0.85–0.95 inclusive in 0.01 steps; N=M×r; H=M+N; total return 1.85x–1.95x including stake. Admin Winrate 0–100% is a separate server-side MENANG/KALAH distribution.
+- Current main selects the outcome server-side when a round is created and stores an immutable policy snapshot. The create-round query is atomically conditioned on Global pause being off. Settlement uses a conditional RUNNING→SETTLED transition and D1 ledger trigger.
+- Current main selects the profit component in `settleDueRounds()`. BOS has not specified sampling distribution or exact factor-lock moment; both remain **BELUM DIKETAHUI** as product rules. Do not describe the implementation's secure-random call as an approved uniform policy.
+- Production D1 has no Global policy/account/round/ledger rows; Global 50.00% seed migration 0031 is not live. Production Worker v89 still has old symbol and 100,000 Koin bounds. Gate 0 remains NO-GO.
