@@ -17,9 +17,9 @@ test('Authenticated Member is routed to the v1.1 Koin-mode screens and detail ro
   assert.match(ui,/const primary=\['home','results','arena','profile'\]/);
   assert.match(ui,/if\(route==='trade'\)return 'arena'/);
   assert.match(ui,/koin-round-detail/);
-  assert.match(ui,/koin-topup-detail/);
+  assert.doesNotMatch(ui,/koin-topup-detail|memberKoinTopUpDetailView|data-koin-log-detail/);
   assert.match(ui,/memberKoinRoundDetailView/);
-  assert.match(ui,/memberKoinTopUpDetailView/);
+  assert.doesNotMatch(ui,/koin-topup-detail|memberKoinTopUpDetailView|data-koin-log-detail/);
   assert.match(ui,/if\(route==='account-settings'\)return 'profile'/);
   for (const fn of ['memberKoinHomeView','memberKoinArenaView','memberKoinRoundsView','memberKoinLogView','memberKoinRoundDetailView','memberKoinStatsView','memberKoinBagView','memberKoinProfileView','memberKoinNotificationsView','memberKoinHelpView']) {
     assert.ok(ui.includes('function '+fn+'()'), 'missing Member screen '+fn);
