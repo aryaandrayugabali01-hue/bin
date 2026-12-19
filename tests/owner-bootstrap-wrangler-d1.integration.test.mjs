@@ -220,13 +220,16 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
   const persistDir = join(tempDir, 'd1-state');
   const memberA = randomUUID();
   const memberB = randomUUID();
+  const adminId = randomUUID();
   const rogueOwner = randomUUID();
   const memberTokenA = 'qa-member-a-' + randomUUID();
   const memberTokenB = 'qa-member-b-' + randomUUID();
+  const adminToken = 'qa-admin-' + randomUUID();
   const rogueToken = 'qa-rogue-owner-' + randomUUID();
   const hash = token => createHash('sha256').update(token).digest('base64');
   const memberHashA = hash(memberTokenA);
   const memberHashB = hash(memberTokenB);
+  const adminHash = hash(adminToken);
   const rogueHash = hash(rogueToken);
   const emailA = 'qa-owner-a-' + memberA + '@example.test';
   const emailB = 'qa-owner-b-' + memberB + '@example.test';
@@ -249,10 +252,14 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
         [memberA,emailA,'QA Member A','local-only-hash','user','ACTIVE'].map(sqlLiteral).join(',') + ');',
       'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
         [memberB,emailB,'QA Member B','local-only-hash','user','ACTIVE'].map(sqlLiteral).join(',') + ');',
+      'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
+        [adminId,'qa-admin-' + adminId + '@example.test','QA Admin','local-only-hash','admin','ACTIVE'].map(sqlLiteral).join(',') + ');',
       'INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (' +
         [memberHashA,memberA,expires].map(sqlLiteral).join(',') + ');',
       'INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (' +
         [memberHashB,memberB,expires].map(sqlLiteral).join(',') + ');',
+      'INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (' +
+        [adminHash,adminId,expires].map(sqlLiteral).join(',') + ');',
       'INSERT INTO user_notifications (id,user_id,title,body,type,dedupe_key) VALUES (' +
         ['qa-notification-a',memberA,'QA A notification','Member A only','info','qa-notification-a'].map(sqlLiteral).join(',') + ');',
       'INSERT INTO user_notifications (id,user_id,title,body,type,dedupe_key) VALUES (' +
@@ -341,6 +348,47 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
       cookieName:'biner_owner_session', token:firstOwnerToken
     });
     assert.equal(ownerRoute.status, 200, 'new Owner cookie must pass guard-bound Owner authorization');
+
+    // The three portal cookies are role-bound. Copying another role's valid token
+    // into a different portal namespace must never authenticate that portal.
+    const adminPortal = await api(base, '/api/admin/login', {
+      cookieName:'biner_admin_session', token:adminToken
+    });
+    assert.equal(adminPortal.status, 200, 'Admin session must authenticate the Admin portal');
+    const ownerPortal = await api(base, '/api/owner/login', {
+      cookieName:'biner_owner_session', token:firstOwnerToken
+    });
+    assert.equal(ownerPortal.status, 200, 'Owner session must authenticate the Owner portal');
+
+    const crossRolePortalCases = [
+      ['/api/auth/me', 'biner_session', adminToken, 'Admin token in Member cookie'],
+      ['/api/auth/me', 'biner_session', firstOwnerToken, 'Owner token in Member cookie'],
+      ['/api/admin/login', 'biner_admin_session', memberTokenB, 'Member token in Admin cookie'],
+      ['/api/admin/login', 'biner_admin_session', firstOwnerToken, 'Owner token in Admin cookie'],
+      ['/api/owner/login', 'biner_owner_session', memberTokenB, 'Member token in Owner cookie'],
+      ['/api/owner/login', 'biner_owner_session', adminToken, 'Admin token in Owner cookie']
+    ];
+    for (const [path, cookieName, token, description] of crossRolePortalCases) {
+      const response = await api(base, path, { cookieName, token });
+      assert.equal(response.status, 401, description + ' must be rejected');
+    }
+
+    const adminKoinOverview = await api(base, '/api/admin/koin/overview', {
+      cookieName:'biner_admin_session', token:adminToken
+    });
+    assert.equal(adminKoinOverview.status, 200, 'Admin role must reach the Admin Koin API');
+    const ownerKoinOverviewBeforeMemberChecks = await api(base, '/api/admin/koin/overview', {
+      cookieName:'biner_owner_session', token:firstOwnerToken
+    });
+    assert.equal(ownerKoinOverviewBeforeMemberChecks.status, 200, 'Owner role must reach the controlled Koin administration API');
+    const ownerTokenInAdminNamespace = await api(base, '/api/admin/koin/overview', {
+      cookieName:'biner_admin_session', token:firstOwnerToken
+    });
+    assert.equal(ownerTokenInAdminNamespace.status, 401, 'Owner token must not bypass Admin cookie role binding');
+    const adminTokenInOwnerNamespace = await api(base, '/api/owner/admins', {
+      cookieName:'biner_owner_session', token:adminToken
+    });
+    assert.equal(adminTokenInOwnerNamespace.status, 401, 'Admin role must not reach Owner-only account management');
 
     const memberKoinAccount = await api(base, '/api/koin/account', {
       cookieName:'biner_session', token:memberTokenB
