@@ -2632,3 +2632,10 @@ The earlier Cloudflare Browser Rendering sweep still has HTTP 200 evidence for t
 - Browser Rendering returned HTTP 429 / `Rate limit exceeded`; no screenshot or rendered HTML was produced.
 - This is a tooling quota/access limitation, not an origin HTTP failure. No route status or visual result is inferred.
 - Existing 390×844 screenshots remain the only current viewport evidence. 360×844, 430×932 and desktop captures remain incomplete; public baseline stays PARTIAL / NO-GO.
+
+## Run 342 — public route probe remains unverified
+
+- Fresh probes for `https://biner.my.id/`, `/privacy`, and `/terms` returned no HTTP response: the web renderer reported URL inaccessible and container `curl` failed DNS resolution. This is a tooling/network failure, not evidence of an origin outage.
+- No new status code, response body, screenshot, SHA-256 screenshot evidence or visual comparison is claimed.
+- Prior 390×844 Browser Rendering evidence remains the last verified screenshot baseline. 360×844, 430×932, desktop and complete route/asset smoke coverage remain incomplete.
+- Public baseline remains PARTIAL / NO-GO. Approved public pages were not changed.
