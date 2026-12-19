@@ -8506,3 +8506,9 @@ PR #129's default-branch push trigger did not yield a restore run from the audit
 
 PR #127 now has a source-level regression test proving the shared `src/ui.js` public/auth branches are unchanged from current main. Live public route HTTP/screenshot baseline is still missing. PR #130's one-time restore workflow trigger merged, but neither the audit push nor the sentinel-only PR #131 produced a restore workflow run; the workflow's enabled/dispatch state is BELUM DIKETAHUI and manual dispatch is unavailable through connected tools. No local restore proof exists. Gate 0 remains **NO-GO**.
 
+---
+
+## Run 331 final live parity check — 2026-12-19T12:50:16+07:00
+
+Post-PR #130 production recheck confirms Worker v89 at 100% and D1 migration 0028 unchanged; active Admin=1, active Member=4, Owner=0; batch table still has only the no-delete trigger, not migration 0033 INSERT/UPDATE guards. SELECT metadata remains rows_written=0 and changed_db=false. Main and PR #127 validation are still in progress. No critical Gate 0 item has changed to GO.
+
