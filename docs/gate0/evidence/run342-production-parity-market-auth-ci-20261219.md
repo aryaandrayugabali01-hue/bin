@@ -102,3 +102,9 @@ Poll Actions run `50499708022` for PR #133. If validation fails, repair the exac
 - The first PR #133 candidate repair commit `696f9b4f0ef4b7e0b489d23f246167a55cacbfde` passed the first two rate-limit regressions but Actions run `50499708022` failed 2/429 because the Owner Admin test file had a missing test closure and still asserted both quota keys were cleared.
 - Fixed `tests/owner-admin-management.test.mjs` to close the prior test and assert username-only reset while preserving the shared IP quota. New candidate head `6eb291df2c67f8d79d59b7b5d2059bd1f7144a85`; exact-head run `50500180376` was IN_PROGRESS at capture.
 - Worker rollback rehearsal remains unverified; the current repository has only `biner-gate0-production-restore.yml` and `deploy.yml` workflows. The deploy workflow requires a separate `WORKER_ROLLBACK_VERIFIED: PASS` evidence file before release.
+
+## Supplemental Run 342 checkpoint — PR #133 exact-head CI passed — 2026-12-19T21:44:21+07:00
+
+- PR #133 candidate head `6eb291df2c67f8d79d59b7b5d2059bd1f7144a85` passed Actions run `50500180376`: `npm run check` and `npm test` completed successfully, 429/429 tests, 0 failures, 0 skipped. Production deploy job was skipped.
+- Candidate branch comparison against current main `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5`: 52 commits ahead, 0 behind. PR #133 remains open/unmerged; no independent APPROVED security review is present.
+- Restore workflow run `50500269060` has completed the production read-only export, isolated local restore, migrations 0029–0033, and restore verifier successfully. The final current-main source/test step remained IN_PROGRESS at capture.
