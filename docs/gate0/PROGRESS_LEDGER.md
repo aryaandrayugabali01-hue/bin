@@ -6319,3 +6319,20 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Test output: **413 passed, 0 failed, 0 skipped, 0 todo**. New test #121, “Member ownership reads ignore client user_id and all Koin GET endpoints are read-only”, passed.
 - Deploy job `155536069860` was **SKIPPED**. No Worker deployment occurred.
 - PR #126 remains draft/open/mergeable. This closes the candidate CI validation only; it does not close live Owner/session parity, payout/BATCH_QUOTA, public baseline, or restore/rollback blockers.
+
+
+## Run 318 — G0-RUN318-OWNER-SESSION-AND-ADMIN-ROLE-PARITY-QA (2026-12-19T07:29:43+07:00)
+
+- Reopened exact ZIP; SHA-256 matched; archive CRC PASS; 64/64 manifest entries matched path, size, and SHA-256.
+- Rechecked current main `a50563416a4ae7a969aeba8c26a7555a7058b4a5`, Worker v89/version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` at 100% traffic, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, and production D1 UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Rechecked Cloudflare Worker secret metadata (names/types only): Owner username/password/bootstrap-key bindings are absent; no secret values were accessed.
+- Read-only D1 query confirms Owner/owner_guard 0/0; active Admin 1; active Member 4; sessions 4; Koin accounts/ledger/rounds/policy versions/batches/audit 0. Query metadata rowsRead=19, rowsWritten=0. Production migration history remains through 0028.
+- Candidate source hardening: `requireKoinAdminUser` now requires Admin role in `biner_admin_session` or Owner role in `biner_owner_session`; mismatched valid role/session namespaces return 403; absent sessions return 401. Downstream Koin route role guard remains active. Source commit `3faf91602cb2b0864df40fc11b8fdb8ba6fc46e1`.
+- Candidate isolated Wrangler/D1 integration coverage now seeds a synthetic Admin and verifies Admin/Owner success plus cross-cookie Admin/Owner/Member rejection. Test commit/head `c577c2bc6d83ba0f8801081df416bcee86d651f2`.
+- Exact-head Actions run `50418365147` was IN_PROGRESS at capture; dependency installation had started; final check/test outcome not yet known.
+- Existing candidate PR #126 remains draft/open/unmerged. No production deployment.
+- Evidence: `docs/gate0/evidence/run318-owner-admin-session-role-parity-20261219-0729wib.md`.
+- Audit branch evidence commit: `38aa8f7c20f38e45ddfada4c844f16fa7913f44c`; AUTH_ISOLATION_AUDIT update commit: `926bb0d9bbc80da370b1e5f48006e576a3c8b83a`.
+- Production changes: NONE. Public/auth pages, Worker, traffic, D1 schema/data, balances, ledger, rounds, settlements, users, sessions, and secrets unchanged.
+- Gate 0 remains NO-GO.
+- Next exact task: `G0-RUN319-PUBLIC-BASELINE-HTTP-STATUS-AND-FIXED-VIEWPORT-CAPTURE`. Reattempt read-only public route status/screenshot capture using an available supported browser path; if the transport still fails before HTTP, preserve BELUM DIKETAHUI and continue another independent Gate 0 check.
