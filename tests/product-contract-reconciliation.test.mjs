@@ -100,7 +100,7 @@ test('public landing and authentication source blocks remain frozen', () => {
   const sourceFunction = name => {
     const start = ui.indexOf('function ' + name + '(');
     assert.ok(start >= 0, name + ' must remain present');
-    const end = ui.indexOf('\\nfunction ', start + 1);
+    const end = ui.indexOf('\nfunction ', start + 1);
     return ui.slice(start, end < 0 ? ui.length : end);
   };
   assert.equal(fnv64Utf16(sourceFunction('isPublicLandingRoute')), '0c8c6512db18c87e');
