@@ -6478,3 +6478,17 @@ The user has explicitly reaffirmed `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` 
 - Decision **NO-GO**. Next task: `G0-RUN324-DEPLOYED-V89-OWNER-SESSION-AND-GET-SETTLEMENT-RECOVERY-REPRODUCTION`.
 
 Evidence: `docs/gate0/evidence/run323-koin-ab-isolation-recovery-20261219-0858wib.md`.
+
+
+## Run 324 — ZIP-only authority, payout floor, and BATCH_QUOTA (2026-12-19T09:02:15+07:00)
+
+- Sole active source reaffirmed by BOS: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`, SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; 64/64 manifest hashes match; root README is highest authority. Out-of-ZIP 15 Dec repository amendment is non-authoritative; Run319 statements that it superseded ZIP are withdrawn.
+- ZIP requires both PROBABILITY and BATCH_QUOTA, separate Global/Per User batch pools, randomized assignment, recorded remainder/partial/rotation/unfinished batches. Per User policy row inherits Global mode/size by keeping its own fields NULL.
+- ZIP payout: profit factor 0.89–0.95 step 0.01 only after MENANG; total prize M+M×r = 1.89x–1.95x; Koin ROUND_UP to 0.01. Factor selection distribution/seed/generator must be verified; equal distribution is not source-authorized. Initial Global numeric value, stake bounds, numeric batch size and integer quota rounding/carry are BELUM DIKETAHUI.
+- Candidate PR #126 source changed payout min 85→89 and snapshot 18500→18900; new migration 0034 updates new snapshot/settlement triggers without historical UPDATE. Candidate exact-head `200e0fcbd4f6d4ba3efa3e66fe9a20230641afc9` Actions `50428758330` still IN_PROGRESS at record time. Production remains on 0028; no D1 or Worker change.
+- BATCH_QUOTA remains missing from candidate engine: `resolvePolicy` hardcodes PROBABILITY, batchSize null, no allocator; production 0028 blocks Global BATCH_QUOTA and batch rounds; main 0033 blocks batch record writes. Exact quota rounding/carry and numeric batch size are not specified; no formula guessed.
+- Migration 0031 (50% seed) and 0032 (50k stake cap) unsupported by ZIP and remain unapplied. Existing production 100–100k guard is technical baseline only.
+- Owner QA main Actions 50320485056: 412/412 pass; four concurrent Member bootstrap claims create exactly one Owner/guard/session/audit and three conflicts with sessions retained. PR #102 remains open/unmerged/unmergeable. PR #126 open/draft/unmerged; earlier A/B local D1 test passed 413/413 on older exact head, enhanced spoof test awaits exact-head CI.
+- Production D1 read-only: migration 0028/28; Owner/guard 0/0; Koin accounts/ledger/round/policy/batches/audit all 0; rows_written=0, changed_db=false. Worker v89 remains 100% traffic; source parity, Owner binding/custody, D1 restore and Worker rollback are not accepted.
+- Evidence: `docs/gate0/evidence/run324-zip-authority-payout-range-and-batch-blocker-20261219.md`.
+- **Decision: NO-GO.** Next task `G0-RUN325-BATCH_QUOTA_ALLOCATION_SEMANTICS-AND-ATOMIC-ENGINE-QA`; no production changes.
