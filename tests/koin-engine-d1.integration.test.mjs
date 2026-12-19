@@ -62,7 +62,7 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     static now(){return fakeNow;}
   }
   const adminId=randomUUID(),memberAId=randomUUID(),memberBId=randomUUID(),memberCId=randomUUID();
-  const admin={id:adminId,role:'admin'};
+  const admin={id:adminId,role:'admin',sessionAuthEpoch:0};
   const memberA={id:memberAId,role:'user'};
   const memberB={id:memberBId,role:'user'};
   const memberC={id:memberCId,role:'user'};
@@ -359,6 +359,45 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     assert.equal(policyAfterDisableA.body.policy.effectiveWinrate,0);
     assert.equal(policyAfterDisableB.body.policy.scope,'GLOBAL');
     assert.equal(policyAfterDisableB.body.policy.effectiveWinrate,0);
+
+    // Reproduce an in-flight request that passed currentUser before an Owner
+    // froze the Admin. The captured session epoch must be checked atomically
+    // by every privileged Koin write, not trusted from the stale user object.
+    const currentAdminEpoch=Number(database.prepare('SELECT auth_epoch FROM users WHERE id=?').get(adminId).auth_epoch);
+    assert.equal(currentAdminEpoch,Number(admin.sessionAuthEpoch));
+    const policyCountBeforeFreeze=Number(database.prepare('SELECT COUNT(*) AS count FROM koin_policy_versions').get().count);
+    const policyAuditBeforeFreeze=Number(database.prepare('SELECT COUNT(*) AS count FROM koin_policy_audit').get().count);
+    const adminOperationsBeforeFreeze=Number(database.prepare('SELECT COUNT(*) AS count FROM koin_admin_operations').get().count);
+    const ledgerBeforeFreeze=Number(database.prepare('SELECT COUNT(*) AS count FROM koin_ledger').get().count);
+    const accountBeforeFreeze=database.prepare('SELECT available_cents,reserved_cents FROM koin_accounts WHERE user_id=?').get(memberAId);
+    const controlBeforeFreeze=database.prepare('SELECT is_paused,reason,updated_by FROM koin_policy_control WHERE singleton_id=1').get();
+    const freeze=database.prepare("UPDATE users SET status='FROZEN',auth_epoch=auth_epoch+1 WHERE id=? AND role='admin' AND status='ACTIVE'").run(adminId);
+    assert.equal(Number(freeze.changes),1);
+
+    const stalePolicy=await api(env,admin,'/api/admin/koin/policies/global','POST',{
+      targetWinrate:25,reason:'Reject stale Admin policy write'
+    },'policy-stale-admin-write-0001');
+    assert.equal(stalePolicy.status,401);
+    assert.equal(stalePolicy.body.error.code,'SESSION_GENERATION_CHANGED');
+
+    const stalePause=await api(env,admin,'/api/admin/koin/pause','POST',{
+      paused:true,reason:'Reject stale Admin pause write'
+    },'pause-stale-admin-write-0001');
+    assert.equal(stalePause.status,401);
+    assert.equal(stalePause.body.error.code,'SESSION_GENERATION_CHANGED');
+
+    const staleProvision=await api(env,admin,'/api/admin/koin/accounts/'+memberAId+'/provision','POST',{
+      amountKoin:'100',reason:'Reject stale Admin provisioning'
+    },'provision-stale-admin-write-0001');
+    assert.equal(staleProvision.status,401);
+    assert.equal(staleProvision.body.error.code,'SESSION_GENERATION_CHANGED');
+
+    assert.equal(Number(database.prepare('SELECT COUNT(*) AS count FROM koin_policy_versions').get().count),policyCountBeforeFreeze);
+    assert.equal(Number(database.prepare('SELECT COUNT(*) AS count FROM koin_policy_audit').get().count),policyAuditBeforeFreeze);
+    assert.equal(Number(database.prepare('SELECT COUNT(*) AS count FROM koin_admin_operations').get().count),adminOperationsBeforeFreeze);
+    assert.equal(Number(database.prepare('SELECT COUNT(*) AS count FROM koin_ledger').get().count),ledgerBeforeFreeze);
+    assert.deepEqual(database.prepare('SELECT available_cents,reserved_cents FROM koin_accounts WHERE user_id=?').get(memberAId),accountBeforeFreeze);
+    assert.deepEqual(database.prepare('SELECT is_paused,reason,updated_by FROM koin_policy_control WHERE singleton_id=1').get(),controlBeforeFreeze);
   } finally {
     globalThis.Date=RealDate;
     database.close();
