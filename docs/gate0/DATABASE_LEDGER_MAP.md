@@ -2440,3 +2440,17 @@ The production Koin tables and triggers are present, but migrations 0031/0032/00
 - koin_policy_versions and koin_rounds table CHECK constraints still include BATCH_QUOTA. Existing triggers reject non-PROBABILITY Global policy inserts and non-PROBABILITY/batch round inserts. koin_policy_batches has only a no-delete trigger; 0033 INSERT/UPDATE retirement guards are absent.
 - Settlement trigger continues to enforce profit component 85–95 and total multiplier 18,500–19,500 bp.
 - All reads returned rows_written=0 and changed_db=false; no production mutation.
+
+
+## Run 336 — production D1 policy/round constraints and retirement guards — 2026-12-19T16:24:29+07:00
+
+Live production D1 sqlite_master was queried read-only for the Koin policy/round tables and triggers.
+
+- Applied migration history ends at 0028_winrate_multiplier_contract.sql (28 migrations).
+- koin_policy_versions table CHECK still permits GLOBAL distribution_mode PROBABILITY or BATCH_QUOTA. Its active BEFORE INSERT trigger koin_policy_config_only_winrate rejects non-PROBABILITY and non-null batch_size for GLOBAL, and rejects distribution_mode/batch_size for PER_USER.
+- koin_rounds table CHECK still permits PROBABILITY or BATCH_QUOTA plus batch_id/batch_position fields. Its active BEFORE INSERT trigger koin_round_probability_only rejects non-PROBABILITY and any batch references for new rounds. The settlement trigger also enforces the 85–95 profit component and 18,500–19,500 bp total multiplier.
+- koin_policy_batches retains batch_size/quota counters. Production has only koin_policy_batches_no_delete; there is no observed INSERT or UPDATE retirement trigger. Migration 0033_retire_batch_policy_writes.sql is not applied. Batch table direct writes are therefore not proven blocked by the live schema, even though policy/round insert triggers reject BATCH_QUOTA for new policy/round records.
+- koin_round_validate_stake_bounds currently enforces 10,000–10,000,000 cents (100.00–100,000.00 Koin). Approved maximum is 5,000,000 cents (50,000.00 Koin); migration 0032 is not live.
+- The settlement trigger's profit component check is 85–95 and total multiplier is 18,500–19,500 bp, consistent with BOS's 19 December correction. Integer SQL arithmetic uses ceiling-to-cent calculations.
+- Live Koin accounts, ledger, rounds and policy versions remain 0 rows. users/sessions still lack auth_epoch.
+- Query metadata: rows_read=137; rows_written=0; changed_db=false. No DDL/DML/migration was run.
