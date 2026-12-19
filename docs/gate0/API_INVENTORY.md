@@ -1,3 +1,15 @@
+## Run 329 current-main versus deployed API parity
+
+- Current main `src/koin-engine.js` returns HTTP 410 `LEGACY_FEATURE_DISABLED` for `GET /api/admin/koin/batches`.
+- Prior deployed v89 bundle evidence shows its batch endpoint still provides a historical read-only listing. No batch allocator is present in the active engine; exact deployed Worker parity with current main remains unproven.
+- Production D1 migration 0028 rejects new BATCH_QUOTA policy rows and BATCH_QUOTA rounds, but migration 0033's INSERT/UPDATE guards on `koin_policy_batches` are not live. The table boundary therefore remains mutable.
+- PR #128 exact head `5bc6846bd1452f6e6814d72f693c748a5f10aeae`, Actions #50436204059: **412/412 PASS**; deploy SKIPPED. PR #128 is OPEN/DRAFT and candidate-only; production role/cookie/CSRF parity remains unproven.
+- Member ownership remains server-session-derived in current main. Live A/B Koin ownership acceptance remains BELUM DIKETAHUI because production Koin accounts/rounds/ledger are empty.
+
+Evidence: `evidence/run329-live-authority-ci-d1-reconciliation-20261219-1031wib.md`.
+
+---
+
 ## Current main API contract reconciliation — Run 327 (2026-12-19)
 
 This section is current source-level evidence; older “no Koin API on main” statements below are historical and superseded.
