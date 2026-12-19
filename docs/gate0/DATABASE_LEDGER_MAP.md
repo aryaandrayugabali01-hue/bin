@@ -2478,3 +2478,14 @@ Live production D1 sqlite_master was queried read-only for the Koin policy/round
 - Live `koin_policy_batches` has only `koin_policy_batches_no_delete`; INSERT/UPDATE retirement guards are absent.
 - Live round INSERT trigger requires PROBABILITY and rejects batch references. Settlement trigger enforces `win_profit_percent` 85–95 and total multiplier 18,500–19,500 bp.
 - All checks were SELECT-only; rows_written=0; changed_db=false. No production migration or mutation occurred.
+
+## Run 342 — production D1 schema and ledger recheck
+
+- D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 28 applied migrations, latest `0028_winrate_multiplier_contract.sql`.
+- Production counts: 5 users (1 Admin, 4 Members), Owner=0, `owner_guard`=0; Koin accounts/admin operations/ledger/rounds/policy versions/policy audit/batch rows all 0.
+- `users` and `sessions` have no `auth_epoch` columns. Migration 0034 exists only on PR #133 candidate.
+- `koin_accounts` stores integer cents in available/reserved columns. `koin_ledger` stores immutable deltas and after-balances, unique per user/idempotency key. Reserve and settlement triggers update the materialized account and append ledger events; settlement is constrained to RUNNING→SETTLED and validates snapshot/payout fields.
+- Live stake trigger permits 100.00–100,000.00 Koin; approved max 50,000.00 requires migration 0032, not applied.
+- Migration 0031 Global 50.00% seed is not applied; no Global policy row exists. Migration 0030 canonical symbols is not applied; production round symbols remain legacy `.vxc` values.
+- `koin_policy_versions` and `koin_rounds` still retain BATCH_QUOTA-compatible schema checks; active policy/round triggers reject BATCH_QUOTA. `koin_policy_batches` has only a no-delete trigger, so migration 0033's INSERT/UPDATE retirement guards are absent.
+- All statements were SELECT/catalog-only; `rows_written=0`; `changed_db=false`.
