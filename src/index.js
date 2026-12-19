@@ -80,6 +80,10 @@ function sessionCookie(token, maxAge = SESSION_SECONDS, name = 'biner_session', 
   return `${name}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=${sameSite}; Max-Age=${maxAge}`;
 }
 async function currentUser(request, env, cookieName = 'biner_session') {
+  const expectedRole = cookieName === 'biner_session' ? 'user'
+    : cookieName === 'biner_admin_session' ? 'admin'
+      : cookieName === 'biner_owner_session' ? 'owner' : null;
+  if (!expectedRole) return null;
   const token = parseCookie(request, cookieName);
   if (!token) return null;
   const tokenHash = await digest(token);
@@ -91,12 +95,13 @@ async function currentUser(request, env, cookieName = 'biner_session') {
     FROM sessions s JOIN users u ON u.id=s.user_id
     LEFT JOIN auth_identities ai ON ai.user_id=u.id AND ai.provider='google'
     WHERE s.token_hash=? AND s.expires_at > ? AND u.status='ACTIVE'
+      AND u.role=?
       AND (u.role<>'owner' OR (
         EXISTS (SELECT 1 FROM owner_guard g WHERE g.singleton_id=1 AND g.owner_user_id=u.id)
         AND (SELECT COUNT(*) FROM users owner_identity WHERE owner_identity.role='owner')=1
       ))
     LIMIT 1`)
-    .bind(tokenHash, new Date().toISOString()).first();
+    .bind(tokenHash, new Date().toISOString(), expectedRole).first();
 }
 async function requireUser(request, env, cookieName = 'biner_session') {
   const user = await currentUser(request, env, cookieName);
@@ -106,7 +111,7 @@ async function requireUser(request, env, cookieName = 'biner_session') {
 
 async function requireKoinAdminUser(request, env) {
   const adminUser = await currentUser(request, env, 'biner_admin_session');
-  if (adminUser) return adminUser;
+  if (adminUser?.role === 'admin') return adminUser;
   const ownerUser = await currentUser(request, env, 'biner_owner_session');
   if (ownerUser?.role === 'owner') return ownerUser;
   throw Object.assign(new Error('Sesi berakhir. Silakan login kembali.'), { status: 401, code: 'UNAUTHENTICATED' });
