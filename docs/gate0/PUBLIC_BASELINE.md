@@ -2577,3 +2577,10 @@ The screenshot endpoint did not expose origin HTTP status. Status/redirect/heade
 ## Run 334 continuation — privacy HTML capture — 2026-12-19T15:40:00+07:00
 
 A single Cloudflare Browser Rendering `/content` request for `https://biner.my.id/privacy` succeeded and returned rendered HTML (title: `Kebijakan Privasi | BINER`; page language `id`; robots `index,follow`). The API response did not expose the origin HTTP status. A subsequent metadata-only request was rate-limited by Cloudflare API HTTP 429 (Ray ID `a6c51aed7cdf42ae-SJC`). This is not an origin status. The three screenshot captures remain the visual evidence; HTTP status/redirect/headers remain BELUM DIKETAHUI.
+
+ 
+## Run 334 continuation — deployed Member UI source scoping and Top Up parity — 2026-12-19T15:42:30+07:00
+
+The active v89 source map shows the authenticated Member render path overrides legacy prototype views with the Koin-specific 9-screen functions; those Koin-specific functions contain no `Rp`, `IDR` or `DATA CONTOH` strings. Legacy prototype functions remain in the bundle but are not selected by the Member role render map. Authenticated browser smoke testing is still BELUM DIKETAHUI.
+
+Deployed v89 still exposes a selectable Top Up tab and a `Pratinjau Detail Top Up` button that opens a detail page; this differs from current main's disabled `Top Up Segera Hadir` placeholder and absent detail route. This is a production parity issue, not a public-page change. Full evidence: [Worker v89 source parity](evidence/run334-worker-v89-source-parity.md).
