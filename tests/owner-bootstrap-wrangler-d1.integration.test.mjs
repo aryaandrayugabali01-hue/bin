@@ -714,6 +714,34 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     });
     assert.equal(invalidAdminStatus.status, 400, 'temporary freeze endpoint must not silently become permanent disable');
 
+    // Concurrent permanent-disable requests must never remove the final active Admin.
+    const concurrentAdminToken = 'qa-concurrent-disable-admin-' + randomUUID();
+    const concurrentAdminTokenHash = hash(concurrentAdminToken);
+    await executeSqlFile(workspace, persistDir, 'seed-concurrent-disable-admin-session.sql',
+      'INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (' +
+        [concurrentAdminTokenHash,adminId,expires].map(sqlLiteral).join(',') + ');'
+    );
+    const [disableFirstAdmin,disableSecondAdmin] = await Promise.all([
+      api(base, '/api/owner/admins/' + adminId, { ...ownerHeaders, method:'DELETE' }),
+      api(base, '/api/owner/admins/' + secondAdminId, { ...ownerHeaders, method:'DELETE' })
+    ]);
+    const disableStatuses=[disableFirstAdmin.status,disableSecondAdmin.status].sort((a,b)=>a-b);
+    assert.deepEqual(disableStatuses,[200,409], 'exactly one concurrent Admin disable may succeed');
+    const adminStates=queryRows(workspace,persistDir,
+      "SELECT id,status,(SELECT COUNT(*) FROM sessions s WHERE s.user_id=users.id) AS sessions FROM users WHERE role='admin' ORDER BY id"
+    );
+    const activeAdminStates=adminStates.filter(row=>row.status==='ACTIVE');
+    const closedAdminStates=adminStates.filter(row=>row.status==='CLOSED');
+    assert.equal(activeAdminStates.length,1,'one active Admin must remain after concurrent permanent-disable requests');
+    assert.equal(closedAdminStates.length,1,'exactly one Admin must be permanently disabled');
+    assert.equal(Number(closedAdminStates[0].sessions),0,'the successfully disabled Admin sessions must be revoked');
+    assert.equal(Number(activeAdminStates[0].sessions),1,'the Admin whose disable was rejected must retain its session');
+    const remainingAdminAuth=activeAdminStates[0].id===adminId?concurrentAdminToken:lastAdminToken;
+    const remainingAdminPortal=await api(base,'/api/admin/koin/overview',{
+      cookieName:'biner_admin_session',token:remainingAdminAuth
+    });
+    assert.equal(remainingAdminPortal.status,200,'the remaining active Admin session must continue to authenticate');
+
     const rogueSeed = [
       'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
         [rogueOwner,rogueEmail,'QA Rogue Owner','local-only-hash','owner','ACTIVE'].map(sqlLiteral).join(',') + ');',
