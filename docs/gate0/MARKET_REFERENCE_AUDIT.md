@@ -1162,3 +1162,9 @@ Official evidence:
 - Binance Spot REST API information: https://developers.binance.com/en/docs/products/spot/rest-api
 
 **Result:** Market Reference remains NO-GO. Exact pair/timeframe implementation, provider plan/permission, attribution, venue/region rights and CoinGecko contractual applicability remain unresolved. Full evidence: [Run 341](evidence/run341-live-source-parity-control-login-market-licensing-20261219.md).
+
+## Run 342 — exact Koin market feed remains absent
+
+- Current Koin UI lists BTC/USDT, ETH/USDT, XAU/USD and EUR/USD but renders dash placeholders for change, Bid and Ask; Arena copy says the market reference is awaiting validation.
+- `src/market-data.js` supports `1m`, `5m`, `15m`, `1H`, `4H`, `1D`, `1W`, `1M`; required `30m` is absent. Supported market assets are PAXG/BTC/ETH/BNB/SOL/XRP/GOLD; EUR/USD is absent and GOLD is a PAXG proxy.
+- The existing legacy feed does not establish the required four-symbol/five-timeframe Koin panel. Provider commercial rights, region/venue entitlement and attribution remain unverified. Market Reference stays NO-GO.
