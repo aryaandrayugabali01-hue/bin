@@ -6602,3 +6602,17 @@ Evidence: `docs/gate0/evidence/run323-koin-ab-isolation-recovery-20261219-0858wi
 
 - Audit branch Actions run #50433470251 completed **SUCCESS** on head `23ffda3f5c7aab8ee476afc8a05adcc1ba08b3e3`; source pack, dependency installation, full isolated D1 migration and validation/regression tests passed; deploy skipped. Subsequent audit branch commits through `8c9883c4511b4e2baac75339cd03f34eafbaed45` are documentation/evidence-only.
 - PR #127 current head `e2c68c6eeb82bbce48ae269cc93946b5b6c1ee7b`; Actions #50433956503 is IN_PROGRESS in validation/regression tests after source pack, dependency installation and full isolated D1 migration succeeded. No final pass is claimed yet.
+
+
+## Run 329 — G0-RUN329-LIVE-AUTHORITY-CI-D1-RECONCILIATION (2026-12-19T10:31:28+07:00)
+
+- Reopened exact Library ZIP and recomputed SHA-256: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity PASS; manifest 64/64 byte/hash verification PASS.
+- Reapplied 15/19 December BOS authority: PROBABILITY only; BATCH_QUOTA retired; Global default 50.00%; stake 100–50,000 Koin; initial Member Koin 0; manual Admin provisioning; disabled Top Up; non-cash/no IDR conversion; profit component 0.85–0.95 inclusive / total 1.85x–1.95x; Admin Winrate 0–100% separate.
+- Current main/base SHA `a50563416a4ae7a969aeba8c26a7555a7058b4a5`. PR #127 exact head `e2c68c6eeb82bbce48ae269cc93946b5b6c1ee7b`: Actions #50433956503 SUCCESS, 419/419; deploy SKIPPED. PR #128 exact head `5bc6846bd1452f6e6814d72f693c748a5f10aeae`: Actions #50436204059 SUCCESS, 412/412; deploy SKIPPED. PR #124 market candidate CI #1941 438/438, but commercial/exchange entitlement remains BELUM DIKETAHUI.
+- Cloudflare: Worker biner v89/version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic; domain biner.my.id; D1 binding DB → biner-db UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Production D1 SELECT-only: 24 tables, migration head 0028; Koin accounts, Admin operations, ledger, rounds, policy versions, policy audit and owner_guard all 0. Live payout trigger 85–95 / 18500–19500; live stake trigger still 100,000 Koin; migrations 0031/0032/0033 not live. Live policy/round triggers reject BATCH_QUOTA, but 0033 batch-table INSERT/UPDATE guards are absent; current main returns 410 for batch GET while v89 source evidence still shows historical read-only listing.
+- Gate 0 remains **NO-GO**: Owner/owner_guard absent; PR #128 candidate-only and lacks independent review/deployed parity; public same-version screenshot/visual diff incomplete; Market Reference exact pair/timeframe and commercial rights unresolved; production D1 restore and Worker rollback untested; live Koin acceptance unavailable with zero operational rows.
+- Audit files updated: Run 329 evidence, Gate 0 baseline, public baseline, frontend route map, API inventory, database/ledger map, outcome/admin audit, market audit, auth audit, QA/release baseline and decision matrix.
+- No production Worker, D1, balances, ledger, rounds, settlements, users, sessions, secrets, traffic, public or auth pages changed. No migration/DDL/DML/provisioning/deployment. D1 reads only; `rows_written=0`; `changed_db=false` by operation scope.
+- Next exact task: `G0-RUN330-OWNER-PR128-REVIEW-AND-RESTORE-ROLLBACK-REHEARSAL` — independent review PR #128, rehearse production snapshot restore into isolated local D1, and verify Worker rollback compatibility without touching production.
+
