@@ -1,3 +1,39 @@
+# Current superseding Gate 0 decision — Run 327 (2026-12-19T09:29:14+07:00)
+
+**GATE0_DECISION: NO-GO**
+
+## Product authority correction
+
+- The 11 December ZIP remains immutable, but the 19 December direct BOS correction supersedes its 0.89–0.95 payout value: profit component is 0.85–0.95 inclusive, step 0.01; total return is 1.85x–1.95x including stake.
+- Admin Winrate 0–100% determines MENANG/KALAH distribution separately; it is not the profit component.
+- The approved 15 December amendment remains active for its separate scope: PROBABILITY only, BATCH_QUOTA retired, Global default 50.00%, stake 100.00–50,000.00 Koin, non-cash closed-loop and disabled Top Up.
+- The prior Run 323–326 ZIP-only/BATCH_QUOTA/0.89–0.95 assertions are superseded. Stale PRs #126, #104, #81 and #38 are closed.
+
+## Gate 0 decision matrix
+
+| Gate area | Current evidence | Status |
+|---|---|---|
+| 1. Baseline identity | Main `a50563416a4ae7a969aeba8c26a7555a7058b4a5`; Worker biner v89 at 100%; D1 biner-db binding DB UUID verified; deployed source-to-current-main provenance differs. | PARTIAL |
+| 2. Public baseline | Existing route/status/screenshot evidence remains; positive MOU bearer route and same-version pixel/SSIM comparison remain BELUM DIKETAHUI. | PARTIAL |
+| 3. Frontend | Nine Koin screens and active Member route override exist in current main; full 14-state/3-Admin responsive acceptance and deployed v89 parity remain incomplete. | PARTIAL |
+| 4. API | Current main has Koin API/engine; production v89 is older and end-to-end live ownership/recovery acceptance is not proven. | NO-GO |
+| 5. DB/ledger | Production migration 0028; Koin operational rows all 0. Payout 85–95 and PROBABILITY-only triggers align; production stake maximum remains 100,000 instead of 50,000; migration 0032 not applied. | NO-GO |
+| 6. Outcome/Admin | Current main source/tests align with 85–95 profit / 1.85–1.95 total, PROBABILITY only, Global/Per User policy. Production has no Koin policies/rounds/accounts; runtime acceptance/recovery remains unproven. | NO-GO |
+| 7. Market Reference | Visual-only boundary is documented; provider entitlement, all required symbols/timeframes, freshness and deployed display acceptance remain BELUM DIKETAHUI. | NO-GO |
+| 8. Auth/ownership | Production Owner=0, owner_guard=0; Owner binding names absent; deployed v89 owner guard/source parity and live A/B Koin ownership remain unverified. | NO-GO |
+| 9. QA/release | Main CI #1925 passed; PR #127 exact-head CI #50432616629 was IN_PROGRESS at evidence time. Production restore and Worker rollback rehearsals remain incomplete. | PARTIAL |
+| 10. Overall | Production source/schema parity, Owner, public baseline, market, restore/rollback and live Koin acceptance remain critical. | **NO-GO** |
+
+## Production boundary
+
+No public/auth pages, production Worker, D1 schema/data, balances, ledger, rounds, settlements, users, sessions, secrets, domain or traffic were changed. All production D1 checks were SELECT-only; rows_written=0; changed_db=false. No migration, provisioning, deployment or settlement was executed.
+
+Evidence: `evidence/run327-bos-payout-correction-and-stale-pr-retirement-20261219.md`.
+
+**Next exact task:** G0-RUN328-EXACT-HEAD-CI-CLOSEOUT-AND-AUDIT-MATRIX-RECONCILIATION — retrieve PR #127 CI result, fix only evidence-backed failures, then continue deployed Worker v89/Owner and recovery/rollback acceptance.
+
+---
+
 # Current superseding Gate 0 decision — Run 318 (2026-12-19T07:29:43+07:00; closeout after CI/public capture)
 
 **GATE0_DECISION: NO-GO**
