@@ -6,6 +6,7 @@ import test from 'node:test';
 const seedMigration = await readFile(new URL('../migrations/0031_seed_global_winrate_50.sql', import.meta.url), 'utf8');
 const stakeMigration = await readFile(new URL('../migrations/0032_koin_max_stake_50000.sql', import.meta.url), 'utf8');
 const batchRetirementMigration = await readFile(new URL('../migrations/0033_retire_batch_policy_writes.sql', import.meta.url), 'utf8');
+const payoutFloorMigration = await readFile(new URL('../migrations/0034_zip_payout_profit_89_95.sql', import.meta.url), 'utf8');
 const koinEngine = await readFile(new URL('../src/koin-engine.js', import.meta.url), 'utf8');
 
 test('Gate 0 diagnostic: migration 0031 inserts an unapproved 50% Global default', () => {
@@ -81,9 +82,13 @@ test('Gate 0 diagnostic: current engine hardcodes PROBABILITY and has no batch q
   assert.ok(!koinEngine.includes('koin_policy_batches'));
 });
 
-test('Gate 0 diagnostic: current engine payout floor is 85%, not the ZIP minimum 89%', () => {
-  assert.ok(koinEngine.includes('const MIN_WIN_PROFIT_PERCENT = 85;'));
-  assert.ok(koinEngine.includes('const MIN_TOTAL_MULTIPLIER_BP = 18500;'));
+test('ZIP payout floor is implemented in source and enforced by migration 0034', () => {
+  assert.ok(koinEngine.includes('const MIN_WIN_PROFIT_PERCENT = 89;'));
+  assert.ok(koinEngine.includes('const MIN_TOTAL_MULTIPLIER_BP = 18900;'));
+  assert.ok(koinEngine.includes('const MAX_WIN_PROFIT_PERCENT = 95;'));
+  assert.ok(payoutFloorMigration.includes('NEW.win_profit_percent NOT BETWEEN 89 AND 95'));
+  assert.ok(payoutFloorMigration.includes('NEW.total_multiplier_bp NOT BETWEEN 18900 AND 19500'));
+  assert.ok(payoutFloorMigration.includes('min_total_multiplier_bp') && payoutFloorMigration.includes('IS NOT 18900'));
+  assert.ok(!payoutFloorMigration.includes('UPDATE koin_rounds'));
   assert.equal(10000 + (89 * 100),18900);
-  // The ZIP payout formula requires 0.89 <= r <= 0.95 and total = stake + stake × r.
 });
