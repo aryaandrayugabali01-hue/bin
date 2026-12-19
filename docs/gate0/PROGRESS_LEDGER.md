@@ -6445,3 +6445,15 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Evidence: `docs/gate0/evidence/run322-owner-custody-source-parity-20261219-0839wib.md` and `docs/gate0/evidence/run319-contract-audit-erratum-20261219.md`.
 - **Decision: NO-GO.**
 - Next exact task: `G0-RUN323-ISOLATED-A-B-KOIN-OWNERSHIP-AND-RECOVERY-ACCEPTANCE`, synthetic local D1 only.
+
+
+## Run 319 superseding amendment correction (2026-12-19T08:46:01.081+07:00)
+
+- The approved 15 December Product Amendment `docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-15.md` (main SHA `99b021f169ea5daaa26a056fafb8cb9b8ddc3f6e`) is the current authority for the decisions it updates. It supersedes the 11 December ZIP on BATCH_QUOTA, payout multiplier, initial Global Winrate and per-round stake bounds.
+- Active distribution is PROBABILITY only. BATCH_QUOTA is officially retired; migration 0033 aligns with policy and is needed to block residual direct batch-record writes.
+- Winning total multiplier: 1.85x–1.95x inclusive in eleven equally likely steps, includes stake. Profit component: 85%–95% of stake after MENANG. 85%–95% is not Winrate.
+- Migration0028 profit/total multiplier constraints (85–95 / 18500–19500 bp) and current main `randomWinProfitPercent()`/secure random settlement align with the approved amendment; Run319 payout mismatch finding is withdrawn.
+- Migration0031 Global seed 50% and migration0032 stake 100–50,000 are supported by the amendment and align. Preserve existing Global policy and historical rounds as migrations specify.
+- Production D1 remains at 0028, so migration0031 seed, 0032 cap and 0033 batch retirement are still pending production change control. At 0028 the Per User batch table can still accept a direct row; 0033 closes this residual compatibility write path.
+- Corrected detailed record: `docs/gate0/evidence/run319-approved-amendment-override-erratum-20261219.md`. The old ZIP remains immutable historical baseline; the approved amendment governs changed decisions.
+
