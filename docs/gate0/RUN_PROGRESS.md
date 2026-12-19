@@ -2844,3 +2844,11 @@ PR #105 (`fix: remove retired batch quota schema from BINER v1.1`) was confirmed
 - Owner source path is implemented and covered by isolated integration tests; production configuration is the blocker: deployed Worker lacks OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY; D1 has no Owner user or owner_guard row. No secrets or users were provisioned.
 - Public web revalidation for root/privacy/terms/admin login/owner login returned “URL is not accessible”; no fresh HTTP status or screenshot is claimed. Prior Run 282 browser evidence remains the last verified baseline.
 - Exact next task: `G0-RUN284-VERIFY-MAIN-CI-1662-AND-COMPLETE-PUBLIC-BASELINE-ROUTE-AND-ROLLBACK-EVIDENCE`. Continue independent Gate 0 work; do not activate Owner or mutate production until the Gate 0 release conditions are satisfied.
+
+## Run 342 supplemental checkpoint — PR #133 CI repair — 2026-12-19T21:35:46+07:00
+
+- PR #133 candidate commit `696f9b4f0ef4b7e0b489d23f246167a55cacbfde` fixed control-login rate-limit semantics. CI run `50499708022` then failed 2/429 tests: the Owner Admin test file had an unclosed parent test and still asserted that both IP and username quota keys were cleared.
+- Fixed the test boundary and expectation in `tests/owner-admin-management.test.mjs`: close the Owner Admin atomicity test, then assert only the username key is cleared and the shared IP quota remains. Candidate commit: `6eb291df2c67f8d79d59b7b5d2059bd1f7144a85`.
+- New exact-head CI run `50500180376` is IN_PROGRESS. No pass claimed until the validation step completes; production deploy remains skipped for PR validation.
+- Production Worker v89, D1 0028, public pages, user data and account/ledger/round state remain unchanged.
+- Next exact task: poll run `50500180376`; if it fails, inspect the exact failing test/source and repair before security review.
