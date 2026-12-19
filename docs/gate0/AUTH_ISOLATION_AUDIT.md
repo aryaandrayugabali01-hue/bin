@@ -3570,3 +3570,12 @@ Evidence: `evidence/run322-owner-custody-source-parity-20261219.md`.
 - PR #133 source and `scripts/check-owner-secrets.mjs` require the exact Owner secret names: `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY`.
 - When no Owner exists, the preflight accepts either the direct credential pair or a bootstrap key. Once an Owner exists, direct `OWNER_USERNAME` + `OWNER_PASSWORD` are required for subsequent login/recovery; the bootstrap key alone is not a recovery credential.
 - Current deployed Worker secret inventory contains none of those three names. Production Owner count and owner_guard remain zero. The preflight script reads secret names/types only and runs a fixed SELECT for singleton counts; secret values are never accessed.
+
+
+## Run 334 — Owner readiness and exact-head review status — 2026-12-19T15:31:21+07:00
+
+Cloudflare Worker secret inventory was read for names/types only. Present: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Absent: `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY`. Secret values were not requested or exposed. Production D1 still has zero Owner rows and zero `owner_guard` rows; role counts are one active Admin and four active Members.
+
+PR #133 candidate head `50b76fce38fc671536626c97af86f3f7caae3da6` passed exact-head CI run #2125 with 423/423 tests. General Codex review on that exact head reported no major issues. A separate explicit Codex security review was requested on 2026-12-19 and remains pending at this checkpoint. Candidate Owner bootstrap uses a single D1 batch to bind `owner_guard`, promote the first Member, issue the Owner session, write audit, and revoke the former Member session; its local D1 integration tests include rollback on audit failure and second-Member rejection. This is candidate-source/local-QA evidence, not deployed production proof.
+
+Production Owner readiness remains **NO-GO** because the required secret names are absent and provisioning is not permitted during Gate 0. Full evidence: [Run 334](evidence/run334-execution-evidence-20261219.md).
