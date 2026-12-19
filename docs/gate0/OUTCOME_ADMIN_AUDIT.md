@@ -1805,3 +1805,12 @@ Current main source facts:
 - The live stake trigger still permits up to 100,000.00 Koin, not 50,000.00. Migration 0032 is absent.
 - Active policy/round triggers reject BATCH_QUOTA, but the legacy batch table still accepts writes because migration 0033's INSERT/UPDATE guards are not live. BATCH_QUOTA retirement is therefore incomplete at production DB level.
 - Outcome and settlement source in current main is not deployed-source parity: Worker v89's `src/koin-engine.js` blob differs. Live outcome acceptance remains unverified.
+
+
+
+## Run 343 — deployed outcome/policy source check (2026-12-19T22:33:35+07:00 (Asia/Jakarta))
+
+- v89 source map matches deployed commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`. Deployed Koin engine implements profit component 85–95 and PROBABILITY-only round logic, but the stake maximum remains 100,000.00 Koin. It does not contain active `BATCH_QUOTA` code.
+- Production D1 settlement trigger validates the 85–95 profit component and 1.85x–1.95x total return including stake. Admin Winrate remains a separate policy field; no active policy version exists in production.
+- Current main selects the outcome server-side when creating a round and stores a policy snapshot; current main selects the profit component in `settleDueRounds()`. That is a current-source implementation fact only. Under the 19 December product clarification, sampling distribution and factor-lock timing remain **BELUM DIKETAHUI** at product level.
+- Production policy-control row is unpaused; no Global seed or Koin account/round rows exist. Gate 0 remains NO-GO.
