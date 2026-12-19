@@ -1012,7 +1012,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
       }
       return json({ok:true,admin:{id:target.id,status},changed:true});
     }
-    const ownerAdminDelete=path.match(/^\\/api\\/owner\\/admins\\/([0-9a-f-]+)$/i);
+    const ownerAdminDelete=path.match(/^\/api\/owner\/admins\/([0-9a-f-]+)$/i);
     if(ownerAdminDelete&&method==='DELETE'){
       requireRole(user,['owner']);
       const target=await env.DB.prepare("SELECT id,display_name,status,role FROM users WHERE id=? LIMIT 1").bind(ownerAdminDelete[1]).first();
@@ -1030,7 +1030,6 @@ if (path === '/api/auth/logout' && method === 'POST') {
         return fail('Status Admin berubah; muat ulang daftar Admin.',409,'ADMIN_STATUS_CHANGED');
       }
       return json({ok:true,admin:{id:target.id,status:'CLOSED'}});
-    }
     }
     if(path==='/api/owner/system'&&method==='GET'){requireRole(user,['owner']);const x=await env.DB.prepare('SELECT is_paused,reason,updated_by,updated_at FROM system_control WHERE singleton_id=1').first();return json({ok:true,system:{paused:Number(x?.is_paused||0)===1,reason:x?.reason||'',updatedBy:x?.updated_by||null,updatedAt:x?.updated_at||null}});}
     if(path==='/api/owner/system'&&method==='POST'){requireRole(user,['owner']);const body=await readJson(request);const paused=body.paused===true||String(body.paused||'').toLowerCase()==='true';const reason=String(body.reason||'').trim().slice(0,180);if(paused&&reason.length<5)return fail('Alasan pause minimal 5 karakter.',400,'PAUSE_REASON_REQUIRED');const now=new Date().toISOString();const old=await env.DB.prepare('SELECT is_paused FROM system_control WHERE singleton_id=1').first();await env.DB.prepare('UPDATE system_control SET is_paused=?,reason=?,updated_by=?,updated_at=? WHERE singleton_id=1').bind(paused?1:0,paused?reason:'',user.id,now).run();await audit(env,user,paused?'SYSTEM_PAUSED':'SYSTEM_RESUMED','SYSTEM','1',{previousPaused:Number(old?.is_paused||0)===1,paused,reason:paused?reason:''},request);return json({ok:true,system:{paused,reason:paused?reason:'',updatedBy:user.id,updatedAt:now}});}
