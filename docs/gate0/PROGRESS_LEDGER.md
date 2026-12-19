@@ -6929,3 +6929,18 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - Deployed market source is exact match to current main but lacks exact XAU/USD, EUR/USD and 30m mapping. Market source does not feed the Koin outcome engine.
 - Full evidence: `docs/gate0/evidence/run334-worker-v89-source-parity.md`.
 - PR #133/#134 CI and security re-reviews remain pending at this checkpoint. No production deployment, D1 write/migration, provisioning, secret write, account/balance/ledger/round/settlement mutation, or public/auth source change.
+
+
+## Run 335 — G0-RUN335-PR133-PR134-EXACT-CI-REVIEW-CLOSEOUT-OWNER-BOOTSTRAP-QA-REHEARSAL — 2026-12-19T15:54:47+07:00
+
+- Reopened authoritative Library ZIP; SHA-256 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad; ZIP integrity PASS; internal manifest 64/64 file SHA-256 entries PASS.
+- Main remains 0585fea76ab3b957595946a0a293020cf2a555dc; audit branch audit/gate0-v11.
+- Worker biner v89 / version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b / deployment f5623454-2c7c-451e-a0c2-fb59e28edff1 at 100%; D1 binding DB → biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
+- Production D1 SELECT-only recheck: migration 0028; users 1 Admin/4 Members/0 Owner; owner_guard 0; koin_policy_control 1 row with is_paused=0; Koin accounts/ledger/rounds/policy versions/policy audit/batches/Admin operations 0; legacy wallets 18. users and sessions schemas have no auth_epoch. Stake trigger still permits 100,000 Koin. Policy/round table checks still contain BATCH_QUOTA; existing triggers reject non-PROBABILITY policy/round inserts, while batch table has only no-delete guard. Settlement trigger enforces profit 85–95 and total multiplier 18,500–19,500 bp.
+- Worker secret binding names only: ADMIN_USERNAME, ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. Owner credential/bootstrap and TWELVE_DATA_API_KEY names absent; values not read.
+- PR #133 latest head b9727f93d18ed4c63d050b08ce92c53c6adb73a1; exact-head CI #2144 / 50468299860 IN_PROGRESS. Four test files updated to model auth_epoch and current-generation session issuance; local D1 regression now covers a pre-freeze login attempting the exact conditional session insert after reactivation. Independent security review pending.
+- PR #134 latest head 29402d1ca71604fccbebb8c0f52963cd35aa801e; the 15 December amendment, payout decision, multiplier contract and regression test now explicitly supersede both equal-likelihood and winning-settlement-only timing claims. Latest-head workflow run was not yet returned by GitHub at capture; no pass claimed. Re-review requested.
+- New evidence: docs/gate0/evidence/run335-execution-evidence-20261219.md.
+- Production SQL metadata: rows_written=0; changed_db=false. No production Worker/D1/schema/data, balance, ledger, round, settlement, user/session, secret, traffic, public or auth page was changed.
+- Gate 0 remains NO-GO: production parity, Owner, public HTTP/same-version baseline, Market Reference rights/mapping, production restore/Worker rollback and live acceptance remain incomplete.
+- Next exact task: G0-RUN336-PR133-PR134-EXACT-CI-REVIEW-CLOSEOUT-OWNER-BOOTSTRAP-QA-REHEARSAL.
