@@ -355,6 +355,13 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
       cookieName:'biner_admin_session', token:adminToken
     });
     assert.equal(adminPortal.status, 200, 'Admin session must authenticate the Admin portal');
+    const adminMemberList = await api(base, '/api/admin/users', {
+      cookieName:'biner_admin_session', token:adminToken
+    });
+    assert.equal(adminMemberList.status, 200);
+    const adminMemberListBody = await adminMemberList.json();
+    assert.deepEqual(adminMemberListBody.users.map(item => item.id), [memberB],
+      'Admin API must return Member rows only, never Admin or Owner account records');
     const ownerPortal = await api(base, '/api/owner/login', {
       cookieName:'biner_owner_session', token:firstOwnerToken
     });
