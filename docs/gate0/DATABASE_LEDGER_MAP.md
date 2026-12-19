@@ -2430,3 +2430,13 @@ Observed live trigger constraints:
 - `koin_round_reserve_stake` and `koin_round_apply_settlement` atomically move stake between available/reserved balances and append corresponding ledger events. No live Koin data exists to verify account reconciliation or recovery against real rows.
 
 The production Koin tables and triggers are present, but migrations 0031/0032/0033 are not applied. SQL was SELECT-only; `rows_written=0`; `changed_db=false`. Full evidence: [Run 334](evidence/run334-execution-evidence-20261219.md).
+
+
+## Run 335 — production schema/trigger revalidation — 2026-12-19T15:54:47+07:00
+
+- Reconfirmed 24 production tables and migration head 0028. The users and sessions table definitions do not contain auth_epoch; PR #133 migration 0034 is candidate-only.
+- Aggregate rows: 1 active Admin, 4 active Members, 0 Owner; owner_guard=0; Koin accounts=0; Koin ledger=0; Koin rounds=0; policy versions=0; policy audit=0; policy batches=0; Admin operations=0; koin_policy_control=1 with is_paused=0; legacy wallets=18.
+- koin_round_validate_stake_bounds still enforces 10,000–10,000,000 cents (100.00–100,000.00 Koin). Approved 50,000.00 cap migration 0032 is not applied.
+- koin_policy_versions and koin_rounds table CHECK constraints still include BATCH_QUOTA. Existing triggers reject non-PROBABILITY Global policy inserts and non-PROBABILITY/batch round inserts. koin_policy_batches has only a no-delete trigger; 0033 INSERT/UPDATE retirement guards are absent.
+- Settlement trigger continues to enforce profit component 85–95 and total multiplier 18,500–19,500 bp.
+- All reads returned rows_written=0 and changed_db=false; no production mutation.
