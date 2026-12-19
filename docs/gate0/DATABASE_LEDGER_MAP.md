@@ -2515,3 +2515,13 @@ Live production D1 sqlite_master was queried read-only for the Koin policy/round
 ## Run 344 supplemental — actual production Owner/Koin schema
 
 Read-only `PRAGMA table_info(users)` and `PRAGMA table_info(sessions)` show no `auth_epoch` column in either table. Aggregate SELECT counts show Owner=0, `owner_guard`=0, Koin accounts=0, Koin ledger=0, Koin rounds=0, and policy versions=0. Applied migration head remains 0028. Query metadata: rows_written=0; changed_db=false. Full evidence: `evidence/run344-owner-koin-production-schema-readonly.md`.
+
+
+## Run 345 — production D1 live schema refresh (2026-12-19T23:54:19+07:00; Asia/Jakarta)
+
+- D1 `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`; applied migration head 0028 `0028_winrate_multiplier_contract.sql`.
+- Counts: 5 users (1 active Admin, 4 active Members, 0 active Owner); owner_guard=0; Koin accounts/Admin operations/ledger/rounds/policy versions/policy audit/batches=0; legacy wallets=18.
+- `users` and `sessions` lack `auth_epoch`. PR #133 migration 0034 remains unmerged/unapplied.
+- Integer-cent account columns and immutable/idempotent ledger constraints are present. Reservation and settlement triggers update materialized balances and append ledger entries, but production Koin row counts are zero; real-account reconciliation and recovery remain unverified.
+- Settlement trigger enforces profit 85–95 and total multiplier 18,500–19,500 bp. Stake trigger still permits 100,000 Koin; approved 50,000 cap migration 0032 is not live. BATCH_QUOTA policy/round insert triggers reject active use, while batch-table INSERT/UPDATE retirement guards from migration 0033 are absent.
+- Read-only SQL only; `rows_written=0`; `changed_db=false`. Evidence: `evidence/run345-live-authority-worker-d1-20261219-2354wib.md`.
