@@ -2577,3 +2577,13 @@ D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`: 24 tables, 28 migrati
 The active Worker v89 bundle was read from Cloudflare and its source map inspected. Bundle size 2,571,433 bytes; SHA-256 `2f9151444cca7e70033a2a1956697a503a8985c7e4593256856d5cb6e0065d12`. Deployed source matches current main only for `src/market-data.js`; `src/index.js`, `src/koin-engine.js`, and `src/ui.js` differ. Production parity is therefore not established.
 
 The deployed Koin engine still allows 100,000.00 Koin per round, while current main and the BOS amendment require 50,000.00. The deployed payout component is already 85–95. Full evidence: [Worker v89 source parity](evidence/run334-worker-v89-source-parity.md).
+
+
+## Run 335 — live Worker/D1 identity refresh — 2026-12-19T15:54:47+07:00
+
+- Cloudflare API lists Worker biner version 89 (dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b), active deployment f5623454-2c7c-451e-a0c2-fb59e28edff1 at 100% traffic.
+- Custom domain biner.my.id; binding DB → biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485.
+- Worker secret binding names only: ADMIN_PASSWORD, ADMIN_USERNAME, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET. No Owner/bootstrap or Twelve Data key binding name appears; secret values were not accessed.
+- D1 applied migration head 0028. Production user aggregate: 1 active Admin, 4 active Members, 0 Owner; owner_guard=0. Koin accounts/ledger/rounds/policy versions/policy audit/batches/Admin operations=0; koin_policy_control=1 row, is_paused=0; legacy wallets=18.
+- Production users/sessions schema lacks auth_epoch. Candidate migration 0034 is not live.
+- All production SQL was SELECT-only: rows_written=0; changed_db=false. No Worker/D1 mutation, migration, secret write or deployment.
