@@ -3679,3 +3679,12 @@ The deployed v89 source map confirms the Worker includes `/api/owner/bootstrap` 
 - Seven review threads are marked resolved. General review receipt on 56e reports no major issues. Explicit security review requested against 56e in PR comment `7866187604`; pending.
 - Production Worker v89 does not include candidate migration 0034. Production users/sessions lack auth_epoch; Owner=0, owner_guard=0; Owner secret names are absent. No live Owner acceptance or production parity.
 - Auth/Owner remains NO-GO. No production auth/user/session/secret mutation occurred.
+
+
+## Run 339 — production Owner/auth generation parity — 2026-12-19T19:22:50+07:00
+
+- Production D1 users/sessions lack `auth_epoch`; migration 0034 is in PR #133 only and is not merged/applied.
+- Production aggregate roles: 1 ACTIVE Admin, 4 ACTIVE Members, 0 Owner; `owner_guard=0`.
+- Live Worker settings contain Admin and Google secret binding names plus DB only. `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent; values were not read. Owner bootstrap cannot be accepted as production-ready from current evidence.
+- PR #133 head `56e146e797cb518d01d3069f8b0b8d98b1415fb8`: CI #2160 passed 428/428 and deploy was skipped; seven inline review threads resolved; general review no-major-issues receipt exists. Explicit security review was requested again in comment `7867030769` and remains pending.
+- Evidence: `docs/gate0/evidence/run339-current-main-live-d1-auth-market-20261219.md`. No production auth/user/session/secret changes.
