@@ -63,3 +63,14 @@ All test identities and D1 rows are isolated local fixtures. No production user,
 ## Change boundary
 
 Only the existing non-production candidate branch received source/test changes. The audit branch received this evidence. Production Worker, traffic, D1 schema/data, balances, ledger, rounds, settlements, users, sessions, secrets, domain, and public/auth pages were unchanged.
+
+
+## Run 318 closeout — CI and public baseline (2026-12-19)
+
+- Exact candidate head `c577c2bc6d83ba0f8801081df416bcee86d651f2`, Actions run `50418365147`: completed SUCCESS.
+- `npm run check && npm test`: command exited successfully; 413 tests passed, 0 failed, 0 skipped.
+- Full migration history applied only to isolated local D1 before tests; restore/migration regression remained local-only.
+- `validate` job: SUCCESS. Existing Worker deployment job: SKIPPED. PR #126 remains DRAFT/OPEN/UNMERGED.
+- Fresh v89 public smoke: 40 routes, 39 HTTP 200, one synthetic MOU route HTTP 410. Screenshot set captured for all 12 HTML/query routes at 390×844, DPR 1, JPEG q60, HeadlessChrome 159; files and SHA-256 metadata are in `docs/gate0/evidence/public/run318-v89/`.
+- Side-by-side root capture against v65 at the same viewport shows no material visible layout change. Browser engines differ (Chrome 152 vs HeadlessChrome 159), so pixel-diff/SSIM remains not run.
+- Production remains unchanged; D1 SELECT metadata rowsWritten=0. Gate 0 remains NO-GO because production Owner custody/secret setup, Worker source parity, payout/BATCH_QUOTA trigger contract, live Koin isolation, and restore/rollback rehearsal remain unresolved.
