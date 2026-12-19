@@ -2653,3 +2653,14 @@ The earlier BELUM DIKETAHUI source-to-deployment note is superseded by direct Gi
 - Cloudflare API confirms Worker `biner` version 89 / version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic; D1 binding `DB` → `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; cron `* * * * *`.
 - Deployed source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`; current main is 40 commits ahead, 0 behind. `src/index.js`, `src/ui.js`, `src/koin-engine.js` blobs differ; `src/market-data.js` and migration 0028 match.
 - Production D1 remains at migration 0028. Mode: production read-only inspection plus non-production PR branch repair.
+
+
+
+## Run 343 — identity and deployed-source refresh (2026-12-19T22:33:35+07:00 (Asia/Jakarta))
+
+- Authoritative ZIP SHA-256 reverified: `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive test passed and manifest 64/64.
+- Remote main: `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5`; audit branch at run start: `810a71bf8356455e3a9af9530b434341e4dc2b8e`.
+- Worker `biner` v89 / `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, active deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic. D1 binding `DB` → `biner-db` / `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Deployed source map proves v89 matches GitHub source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` for index/ui/koin-engine/market-data. Current main differs in index/ui/koin-engine; market-data is identical. Full blob hashes are in the Run 343 evidence file.
+- D1 production migration head remains 0028. Owner=0; owner_guard=0; auth_epoch columns absent; no Koin accounts/ledger/round/policy/audit rows; policy control singleton exists and is not paused.
+- Gate 0 remains NO-GO. See `evidence/run343-live-worker-source-map-d1-public-20261219.md`.
