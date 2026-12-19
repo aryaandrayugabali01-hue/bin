@@ -2,7 +2,7 @@
 
 **Authority:** BOS direct correction recorded in the active project conversation on 19 December 2026.  
 **Status:** APPROVED for the exact payout-range clarification below.  
-**Precedence:** This dated clarification supersedes the 11 December reference ZIP only where its payout-range wording conflicts. The 15 December product amendment remains active for the separately stated PROBABILITY-only and round-cap rules.
+**Precedence:** This dated clarification supersedes the 11 December reference ZIP's obsolete 0.89–0.95 payout wording and the 15 December amendment's statement that the eleven total-multiplier values are equally likely. The 15 December decisions remain active for PROBABILITY-only, BATCH_QUOTA retirement, initial Global Winrate 50.00%, stake 100.00–50,000.00 Koin, closed-loop non-cash, initial Member Koin 0, manual Admin provisioning and disabled Top Up. This clarification locks only the allowed profit-component values; it does not set a sampling distribution.
 
 ## 1. Winning profit and total return
 
