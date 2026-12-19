@@ -997,14 +997,18 @@ if (path === '/api/auth/logout' && method === 'POST') {
       if(target.status===status)return json({ok:true,admin:{id:target.id,status},changed:false});
       const now=new Date().toISOString();
       if(status==='FROZEN'){
-        const result=await env.DB.prepare("UPDATE users SET status='FROZEN',updated_at=? WHERE id=? AND role='admin' AND status='ACTIVE' AND (SELECT COUNT(*) FROM users WHERE role='admin' AND status='ACTIVE')>1").bind(now,id).run();
-        if(Number(result.meta?.changes||0)!==1)return fail('Minimal satu akun Admin aktif harus dipertahankan.',409,'LAST_ACTIVE_ADMIN');
-        await env.DB.prepare('DELETE FROM sessions WHERE user_id=?').bind(id).run();
-        await audit(env,user,'ADMIN_FROZEN','CONTROL_ACCOUNT',id,{username:target.display_name,previousStatus:target.status,status:'FROZEN'},request);
+        const results=await env.DB.batch([
+          env.DB.prepare("UPDATE users SET status='FROZEN',updated_at=? WHERE id=? AND role='admin' AND status='ACTIVE' AND (SELECT COUNT(*) FROM users WHERE role='admin' AND status='ACTIVE')>1").bind(now,id),
+          auditStatement(env,user,'ADMIN_FROZEN','CONTROL_ACCOUNT',id,{username:target.display_name,previousStatus:target.status,status:'FROZEN'},request,true),
+          env.DB.prepare('DELETE FROM sessions WHERE user_id=?').bind(id)
+        ]);
+        if(Number(results[0]?.meta?.changes||0)!==1)return fail('Minimal satu akun Admin aktif harus dipertahankan.',409,'LAST_ACTIVE_ADMIN');
       }else{
-        const result=await env.DB.prepare("UPDATE users SET status='ACTIVE',updated_at=? WHERE id=? AND role='admin' AND status='FROZEN'").bind(now,id).run();
-        if(Number(result.meta?.changes||0)!==1)return fail('Status Admin berubah; muat ulang daftar Admin.',409,'ADMIN_STATUS_CHANGED');
-        await audit(env,user,'ADMIN_UNFROZEN','CONTROL_ACCOUNT',id,{username:target.display_name,previousStatus:target.status,status:'ACTIVE'},request);
+        const results=await env.DB.batch([
+          env.DB.prepare("UPDATE users SET status='ACTIVE',updated_at=? WHERE id=? AND role='admin' AND status='FROZEN'").bind(now,id),
+          auditStatement(env,user,'ADMIN_UNFROZEN','CONTROL_ACCOUNT',id,{username:target.display_name,previousStatus:target.status,status:'ACTIVE'},request,true)
+        ]);
+        if(Number(results[0]?.meta?.changes||0)!==1)return fail('Status Admin berubah; muat ulang daftar Admin.',409,'ADMIN_STATUS_CHANGED');
       }
       return json({ok:true,admin:{id:target.id,status},changed:true});
     }
