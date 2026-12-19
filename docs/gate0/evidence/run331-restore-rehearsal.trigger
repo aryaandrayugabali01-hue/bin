@@ -1,1 +1,4 @@
-BINER Gate 0 Run 331 one-file trigger for the existing production-export/local-restore workflow. This branch is temporary; the PR must be closed after the workflow completes and this file must not be merged into main.
+BINER Gate 0 isolated D1 restore rehearsal sentinel
+Run 332
+Production export is read-only; restore/migrations/tests run only in ephemeral local D1.
+No remote D1 writes, no Worker deployment, no traffic change.
