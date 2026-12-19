@@ -3667,3 +3667,15 @@ The deployed v89 source map confirms the Worker includes `/api/owner/bootstrap` 
 - PR #133 head 272b2550f60b783ef6a7785cf546c5e4d7429df6 remains under validation; CI #50476947096 is in progress. The new password-generation race regression has not yet been accepted by CI.
 - GitHub review-thread inspection found three unresolved historical findings: P1 Admin-audit static assertion (PRRT_kwDOWLwST87GcWXo), P2 Admin reactivation/login race (PRRT_kwDOWLwST87GdQjK), and P2 stale login issuance after reactivation (PRRT_kwDOWLwST87GdVCS). Candidate replies describe fixes on older heads; these threads are not marked resolved. Exact-head CI/review must verify the fixes before resolution or merge.
 - Codex general review of f19e461 found no major issues; explicit security review for current head 272b2550 remains pending.
+
+
+
+## Run 338 — PR #133 current-head authentication status — 2026-12-19T18:27:04+07:00
+
+- Current PR #133 head `56e146e797cb518d01d3069f8b0b8d98b1415fb8` is synchronized with current main (46 ahead, 0 behind).
+- Exact-head CI #2160 / `50481030140` passes source packing, `npm run check`, the full migration chain in isolated local D1, and 428/428 tests. Production deployment skipped.
+- Candidate `0034_auth_session_generation.sql` adds `auth_epoch` to users/sessions. `currentUser` binds cookie namespace to role and enforces session/user epoch equality. `sessionForUser` only inserts for ACTIVE user at the captured epoch.
+- Password-change UPDATE includes the authenticated session epoch predicate and uses `RETURNING auth_epoch`; the local Wrangler/D1 test reproduces an intervening epoch advance and verifies no stale session is issued.
+- Seven review threads are marked resolved. General review receipt on 56e reports no major issues. Explicit security review requested against 56e in PR comment `7866187604`; pending.
+- Production Worker v89 does not include candidate migration 0034. Production users/sessions lack auth_epoch; Owner=0, owner_guard=0; Owner secret names are absent. No live Owner acceptance or production parity.
+- Auth/Owner remains NO-GO. No production auth/user/session/secret mutation occurred.
