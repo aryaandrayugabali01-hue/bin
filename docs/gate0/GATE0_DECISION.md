@@ -8731,3 +8731,26 @@ Run 336 rollback note: Cloudflare retains Worker v88, but it predates D1 migrati
 Run 337 evidence: evidence/run337-auth-generation-race-and-live-d1-20261219.md.
 
 Production D1 query metadata: rows_written=0; changed_db=false. No public/auth page, Worker, D1, balance, ledger, round, settlement, user, session, secret, domain or traffic was changed. Only PR #133 candidate source/test and the existing audit branch were updated.
+
+
+
+# Current superseding Gate 0 decision — Run 338 (2026-12-19T18:27:04+07:00)
+
+**GATE0_DECISION: NO-GO**
+
+| Gate area | Run 338 evidence | Status |
+|---|---|---|
+| 1. Baseline identity | Main `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5`; Worker v89 / version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` at 100%; D1 `biner-db` UUID verified, 24 tables, migration 0028. | PARTIAL |
+| 2. Public baseline | Existing canonical route and 390×844 evidence remains; complete route/asset sweep and same-version multi-viewport comparison remain incomplete. | PARTIAL |
+| 3. Frontend | Existing nine-screen map remains; full 14 states, three Admin screens, responsive and deployed-v89 parity remain incomplete. | PARTIAL |
+| 4. API | PR #133 is synchronized to current main and exact-head CI passes 428/428. Candidate is not merged/deployed; live v89 parity and external-consumer acceptance remain unverified. | NO-GO |
+| 5. DB/ledger | Production D1 remains at migration 0028; users/sessions lack auth_epoch; Koin accounts/ledger/round/policy rows are empty; stake trigger still permits 100,000 Koin; batch INSERT/UPDATE retirement guards are absent. | NO-GO |
+| 6. Outcome/Admin | Live settlement trigger enforces profit 85–95 and total multiplier 18,500–19,500 bp. Product sampling distribution and factor-lock timing remain unspecified; no live Koin accounts/rounds/policies exist. | NO-GO |
+| 7. Market | Provider display entitlement, exact symbol/timeframe rights, freshness/fallback and production credential remain BELUM DIKETAHUI. | NO-GO |
+| 8. Auth/ownership | PR #133 head 56e is main-synchronized; exact-head CI 428/428; seven review threads resolved; explicit security review pending. Production Owner=0, owner_guard=0; Owner secret names absent; auth_epoch migration 0034 not live. | NO-GO |
+| 9. QA/release | Exact-head CI passes; production deploy skipped. Local migration/test evidence is not production restore or Worker rollback acceptance. | PARTIAL |
+| 10. Overall | Owner, production parity, public baseline, market rights/mapping, production restore/rollback and live acceptance remain incomplete. | **NO-GO** |
+
+Evidence: `docs/gate0/evidence/run338-pr133-exact-ci-live-d1-20261219.md`.
+
+Production D1 SELECT metadata: rows_written=0; changed_db=false. No production Worker, D1, public/auth page, balance, ledger, round, settlement, user, session, secret, domain or traffic changed.
