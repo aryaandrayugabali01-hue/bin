@@ -8336,3 +8336,15 @@ Gate 0 remains **NO-GO** for functional round, ledger/schema, provisioning or pr
 Candidate PR #126 contains source payout min 89 and migration 0034; exact-head Actions `50428758330` was still in progress. Production is unchanged at migration 0028. BATCH_QUOTA still has no allocator; current source hardcodes PROBABILITY, live trigger blocks batch rounds and migration 0033 retires batch writes. Migration 0031/0032 assumptions are not ZIP-authorized. Owner/bootstrap production, source parity, backup/restore/rollback and public baseline acceptance remain open. Read-only production metadata reports rows_written=0. PR #102 remains unmergeable; PR #126 is DRAFT.
 
 Supersedes prior Run319 amendment claims. Evidence: `docs/gate0/evidence/run324-zip-authority-payout-range-and-batch-blocker-20261219.md`. No production migration, provisioning, secret write, Worker deploy or traffic change.
+
+
+## Run 325 decision — batch quota semantics and atomic model QA (2026-12-19T09:05:20+07:00)
+
+**GATE 0: NO-GO.**
+
+- Active ZIP requires PROBABILITY and BATCH_QUOTA, independent GLOBAL/PER_USER batch pools, randomized server-side order, and auditable remainder/partial/rotation/unfinished batches.
+- Current production D1 triggers block Global BATCH_QUOTA and BATCH_QUOTA round inserts. Candidate PR #126 still hardcodes PROBABILITY and includes migration 0033 retirement triggers; it does not implement the ZIP mode.
+- Numeric batch size, fractional quota rounding/carry, partial closure and rollover rules are BELUM DIKETAHUI in the ZIP. Existing schema range is technical baseline, not product authorization.
+- Model-only SQLite QA passed 6/6 exact-integer and concurrency properties; it is not a deployed engine or D1 migration acceptance.
+- Candidate CI #50428758330 failed 6/412; test fixture and reconciliation-document assertions were corrected on the draft candidate. Exact-head CI #50429276645 remains IN_PROGRESS; do not infer PASS until completed.
+- No production mutation/deployment; D1 writes remain 0.
