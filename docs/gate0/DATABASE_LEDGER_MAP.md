@@ -2,6 +2,8 @@
 
 **Current product contract:** profit component 0.85–0.95; total return 1.85x–1.95x including stake; PROBABILITY only; BATCH_QUOTA retired; initial Global Winrate 50.00%; new-round stake 100.00–50,000.00 Koin; non-cash/no IDR valuation. The 0.89–0.95 value in the 11 December ZIP is superseded by BOS's 19 December correction. See `../BINER_V1_1_PRODUCT_AMENDMENT_2026-12-19.md`.
 
+Migration chronology: migration 0029 does not seed Global Winrate; migration 0031 is the approved 50.00% seed and is not applied in production.
+
 Production D1 read-only state:
 - Applied migration head: 0028; migrations 0031 (Global 50% seed), 0032 (50,000 cap) and 0033 (batch retirement) are not applied.
 - Users=5; owner_guard=0; Koin accounts/ledger/rounds/policy versions/policy audit/Admin operations=0.
