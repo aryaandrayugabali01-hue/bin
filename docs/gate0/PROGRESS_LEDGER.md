@@ -6869,3 +6869,14 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - Tests: PR #133 423/423 PASS; PR #134 pending. No production deployment, migration, provisioning, D1/Worker mutation, user/balance/ledger/round/settlement mutation, or public/auth source change.
 - Blockers: Owner secret provisioning; production cap/migration parity; market symbols/timeframe/licensing; complete public HTTP/screenshot baseline; D1 restore and Worker rollback rehearsal.
 - Next exact task: G0-RUN335-PR134-CI-REVIEW-CLOSEOUT-PR133-SECURITY-REVIEW-OWNER-BOOTSTRAP-REHEARSAL.
+
+
+## Run 334 continuation — PR #134 CI failure triage — 2026-12-19T15:34:00+07:00
+
+- Exact-head CI #2127 on PR #134 failed 1 of 422 tests. Failure was a stale test assertion expecting the obsolete wording `Profit component: 85% to 95%`; the contract now correctly states `0.85 to 0.95 inclusive`.
+- Updated `tests/product-contract-reconciliation.test.mjs` to assert the new 0.85–0.95 wording, explicit product-level unknowns for sampling distribution and factor-lock timing, and absence of the stale after-MENANG product claim.
+- Updated PR #134 body to state docs + regression-test only. New head: `66dd597212e6094f39bcf1b12f449d6c76a1d5c4`. Exact-head CI #2128 / `50465851621` is currently in `Validate source and regression tests`; pass not yet claimed. Codex re-review is requested.
+- PR #133 explicit security review remains pending; its exact-head CI #2125 remains 423/423 PASS.
+- Added official Market Reference licensing evidence: CoinGecko standard paid commercial display requires prominent attribution and hyperlink; Kraken requires prior permission for certain non-personal commercial use of public market-data endpoints; Binance public endpoint access alone does not prove BINER external-display rights. See `docs/gate0/evidence/run334-market-licensing-check.md`.
+- No production deployment, migration, provisioning, secret write, D1 mutation, balance/ledger/round/settlement mutation, or public/auth source change.
+- Next exact task: `G0-RUN335-PR134-CI-REVIEW-CLOSEOUT-PR133-SECURITY-REVIEW-OWNER-BOOTSTRAP-REHEARSAL`.
