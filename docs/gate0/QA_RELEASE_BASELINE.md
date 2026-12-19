@@ -1,3 +1,15 @@
+## Run 329 exact-head CI and production release boundary — 2026-12-19T10:31:28+07:00
+
+- PR #127 head `e2c68c6eeb82bbce48ae269cc93946b5b6c1ee7b`, Actions #50433956503: **SUCCESS**, 419 passed / 0 failed / 0 skipped / 0 TODO. Source pack, full isolated D1 migration chain, `npm run check`, and `npm test` completed. Production deploy job SKIPPED.
+- PR #128 head `5bc6846bd1452f6e6814d72f693c748a5f10aeae`, Actions #50436204059: **SUCCESS**, 412 passed / 0 failed / 0 skipped / 0 TODO. Source pack, full isolated D1 migration chain, `npm run check`, and `npm test` completed. Production deploy job SKIPPED.
+- PR #124 market candidate CI #1941: 438/438 PASS; PR remains open/unmerged because commercial display and exact exchange entitlement are not evidenced.
+- Production Worker biner v89 remains at 100%; production D1 remains at migration 0028. No production backup restore or Worker traffic rollback rehearsal was executed in this run. Time Travel bookmark existence is not restore verification.
+- No production Worker/D1/public/auth/user/session/secret/traffic changes. Gate 0 remains **NO-GO**.
+
+Evidence: `evidence/run329-live-authority-ci-d1-reconciliation-20261219-1031wib.md`.
+
+---
+
 ## Run 327/328 current exact-head validation
 
 - Audit branch `audit/gate0-v11`, exact head `73b9631f3265c4ee3df606503276dd88d0c66c87`: Actions #50432870654 SUCCESS; source pack, dependency install, full isolated local D1 migration history and validation/regression tests passed; deploy SKIPPED.
