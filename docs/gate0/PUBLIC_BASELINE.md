@@ -2557,3 +2557,18 @@ A side-by-side visual inspection of the root screenshot against the prior v65 ca
 - Privacy/terms route status, valid MOU route, all public static asset statuses, 360/430/desktop screenshots, same-version historical screenshot and pixel/SSIM comparison remain **BELUM DIKETAHUI**.
 - No public/auth source was changed. This is a partial visual baseline, not Gate 0 completion.
 - Full evidence: [Run 334](evidence/run334-execution-evidence-20261219.md).
+
+
+## Run 334 — three same-viewport public screenshots — 2026-12-19T15:35:40+07:00
+
+Captured three public routes with Cloudflare Browser Rendering at the same 390×844 mobile viewport, deviceScaleFactor 1:
+- Home `/`: PNG 22,796 bytes; SHA-256 `57545693a6a419a0899d53931c0ff3ed0f5cb626c9dc950bd783e408a1f8245f`.
+- Privacy `/privacy`: PNG 850,986 bytes; SHA-256 `1ce3cd424e4d59126f9ca6761b03ce21c9a493afbba2e571f0afdb934d30f9f5`.
+- Terms `/terms`: JPEG quality 65, 288,401 bytes; SHA-256 `e4e257b131df0059be07a9d85ca68d6d505fd5dfe989166b5b6be2c67d6f8726`.
+
+The exact raster bytes are embedded in self-contained SVG evidence files:
+- [Home](evidence/public-home-390-20261219.svg)
+- [Privacy](evidence/public-privacy-390-20261219.svg)
+- [Terms](evidence/public-terms-390-20261219.svg)
+
+The screenshot endpoint did not expose origin HTTP status. Status/redirect/header checks, remaining public routes/assets, same-version historical baseline, and pixel/SSIM comparison remain BELUM DIKETAHUI. The Browser Rendering content endpoint was rate-limited by Cloudflare API (429); this is not an origin status. Public baseline is improved but incomplete. Full evidence: [Run 334 screenshot evidence](evidence/run334-public-screenshot-evidence.md).
