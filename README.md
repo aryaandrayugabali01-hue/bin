@@ -27,7 +27,7 @@ See [BINER v1.1 Product Amendment — 15 December 2026](docs/BINER_V1_1_PRODUCT_
 
 ## Current runtime boundaries
 
-The source applies an unconditional legacy API retirement gate. Retired wallet, money-movement, trading, MOU, and Owner finance routes return HTTP 410 before D1 access, regardless of any environment variable value. There is no runtime switch that can reactivate these routes. Production deployment is verified at Cloudflare control-plane with version `d2e174cf-23b4-49d8-8257-05aa479f3b4e` and 100% traffic. Existing historical D1 data and applied migrations are retained; this is not a data-deletion or schema-migration task.
+The source applies an unconditional legacy API retirement gate. Retired wallet, money-movement, trading, MOU, and Owner finance routes return HTTP 410 before D1 access, regardless of any environment variable value. There is no runtime switch that can reactivate these routes. The latest Cloudflare control-plane snapshot on 2026-12-19 shows Worker version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` (version 89) at 100% traffic, deployed 2026-12-15. The current main source is newer than this production Worker; see the execution checkpoint before any release. Existing historical D1 data and applied migrations are retained; this is not a data-deletion or schema-migration task.
 
 Preserved areas include authentication and sessions, profile, notifications, public landing/privacy/terms pages, Admin Member management and audit, and Owner Admin/system/audit controls.
 
