@@ -7150,3 +7150,10 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - Its deploy job applied remote D1 migration `0028_winrate_multiplier_contract.sql` and deployed Worker version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; this exactly matches Cloudflare active Worker v89.
 - Current main HEAD `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5` is 40 commits ahead and 0 behind the deployed source commit.
 - Gate 0 item 1 (baseline identity/provenance) is now PASS. Production feature parity and all other critical Gate 0 gates remain open.
+
+
+## Run 340 continuation — Browser Rendering 360×844 attempt
+
+- Cloudflare Browser Rendering screenshot/content attempts for the frozen public home page at 360×844 returned HTTP 429 Rate limit exceeded. No screenshot or page content was produced.
+- This does not establish an origin outage. No public page or deployment changed.
+- Public baseline remains partial; next attempt should use the same routes/viewport only after the provider rate limit clears.

@@ -2624,3 +2624,11 @@ Deployed v89 still exposes a selectable Top Up tab and a `Pratinjau Detail Top U
 A fresh web-renderer probe could not access these URLs: `/`, `/privacy`, `/terms`, `/login`, and `/register`. The tool returned “URL is not accessible via this tool”; this is a renderer access failure, not evidence that the origin is down. No HTTP status, page content, screenshot or visual result is inferred from these attempts.
 
 The earlier Cloudflare Browser Rendering sweep still has HTTP 200 evidence for the canonical public routes at 390×844, but the complete route/asset sweep and remaining viewport captures remain outstanding. Public baseline status: **PARTIAL / NO-GO**.
+
+
+## Run 340 — 360×844 Browser Rendering retry
+
+- A fresh Cloudflare Browser Rendering request for `https://biner.my.id/` at mobile viewport 360×844 was attempted.
+- Browser Rendering returned HTTP 429 / `Rate limit exceeded`; no screenshot or rendered HTML was produced.
+- This is a tooling quota/access limitation, not an origin HTTP failure. No route status or visual result is inferred.
+- Existing 390×844 screenshots remain the only current viewport evidence. 360×844, 430×932 and desktop captures remain incomplete; public baseline stays PARTIAL / NO-GO.
