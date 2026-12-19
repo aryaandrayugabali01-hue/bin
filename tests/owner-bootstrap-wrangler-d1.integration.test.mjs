@@ -176,7 +176,9 @@ async function api(base, path, options = {}) {
     'CF-Connecting-IP': options.ip || '203.0.113.10',
     'Sec-Fetch-Site': options.fetchSite || 'same-origin'
   };
-  if (options.cookieName && options.token) {
+  if (options.cookieHeader) {
+    headers.Cookie = options.cookieHeader;
+  } else if (options.cookieName && options.token) {
     headers.Cookie = cookieHeader(options.cookieName, options.token);
   }
   if (options.origin !== undefined) headers.Origin = options.origin;
@@ -596,8 +598,9 @@ test('Concurrent Member Owner bootstrap claims exactly one singleton on isolated
     const base = worker.base;
     const responses = await Promise.all(memberIds.map((id, index) =>
       api(base, '/api/owner/bootstrap', {
-        cookieName:'biner_session',
-        token:memberTokens[index],
+        cookieHeader: index === 0
+          ? cookieHeader('biner_session', memberTokens[index]) + '; ' + cookieHeader('biner_owner_session', 'stale-owner-cookie')
+          : cookieHeader('biner_session', memberTokens[index]),
         origin:base,
         method:'POST',
         body:{ bootstrapKey },
