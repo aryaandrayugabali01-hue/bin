@@ -606,6 +606,76 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     assert.equal(Number(controlCountsAfterCsrf.admins), Number(controlCountsBeforeCsrf.admins));
     assert.equal(Number(controlCountsAfterCsrf.owners), Number(controlCountsBeforeCsrf.owners));
 
+    // Owner may freeze/reactivate Admin accounts, but has no Admin-status
+    // control over Member accounts. Admin itself cannot manage another Admin.
+    const ownerHeaders = { cookieName:'biner_owner_session', token:recoveredOwnerToken, origin:base };
+    const secondAdminResponse = await api(base, '/api/owner/admins', {
+      ...ownerHeaders,
+      method:'POST',
+      body:{ username:'qa-freeze-' + randomUUID().slice(0,8), password:'qa-admin-password-2026' }
+    });
+    assert.equal(secondAdminResponse.status, 201, 'Owner must be able to create a second Admin for the active-admin safety test');
+    const secondAdminId = (await secondAdminResponse.json()).admin.id;
+
+    const ownerCannotFreezeMember = await api(base, '/api/owner/admins/' + memberB + '/status', {
+      ...ownerHeaders, method:'POST', body:{ status:'FROZEN' }
+    });
+    assert.equal(ownerCannotFreezeMember.status, 404, 'Owner status endpoint must only resolve role=admin targets');
+    assert.equal((await ownerCannotFreezeMember.json()).error.code, 'ADMIN_NOT_FOUND');
+
+    const adminCannotManageAdmin = await api(base, '/api/admin/users/' + adminId + '/status', {
+      cookieName:'biner_admin_session', token:adminToken, origin:base,
+      method:'POST', body:{ status:'FROZEN' }
+    });
+    assert.equal(adminCannotManageAdmin.status, 403, 'Admin cannot freeze an Admin account through the Member-management endpoint');
+    assert.equal((await adminCannotManageAdmin.json()).error.code, 'ROLE_CHANGE_FORBIDDEN');
+
+    const adminCannotUseOwnerFreeze = await api(base, '/api/owner/admins/' + adminId + '/status', {
+      cookieName:'biner_admin_session', token:adminToken, origin:base,
+      method:'POST', body:{ status:'FROZEN' }
+    });
+    assert.equal(adminCannotUseOwnerFreeze.status, 401, 'Admin session must not enter Owner Admin-management endpoint');
+
+    const freezeFirstAdmin = await api(base, '/api/owner/admins/' + adminId + '/status', {
+      ...ownerHeaders, method:'POST', body:{ status:'FROZEN' }
+    });
+    assert.equal(freezeFirstAdmin.status, 200, 'Owner must be able to freeze an Admin account');
+    assert.equal((await freezeFirstAdmin.json()).admin.status, 'FROZEN');
+    const frozenAdminState = queryRows(workspace, persistDir,
+      'SELECT status,(SELECT COUNT(*) FROM sessions WHERE user_id=' + sqlLiteral(adminId) + ') AS sessions FROM users WHERE id=' + sqlLiteral(adminId)
+    )[0];
+    assert.equal(frozenAdminState.status, 'FROZEN');
+    assert.equal(Number(frozenAdminState.sessions), 0, 'freezing Admin must revoke all existing sessions');
+    const frozenAdminPortal = await api(base, '/api/admin/koin/overview', {
+      cookieName:'biner_admin_session', token:adminToken
+    });
+    assert.equal(frozenAdminPortal.status, 401, 'frozen Admin session must no longer authenticate');
+
+    const blockLastActiveAdmin = await api(base, '/api/owner/admins/' + secondAdminId + '/status', {
+      ...ownerHeaders, method:'POST', body:{ status:'FROZEN' }
+    });
+    assert.equal(blockLastActiveAdmin.status, 409, 'Owner must not freeze the last active Admin');
+    assert.equal((await blockLastActiveAdmin.json()).error.code, 'LAST_ACTIVE_ADMIN');
+
+    const unfreezeFirstAdmin = await api(base, '/api/owner/admins/' + adminId + '/status', {
+      ...ownerHeaders, method:'POST', body:{ status:'ACTIVE' }
+    });
+    assert.equal(unfreezeFirstAdmin.status, 200, 'Owner must be able to reactivate a frozen Admin');
+    assert.equal((await unfreezeFirstAdmin.json()).admin.status, 'ACTIVE');
+
+    const freezeSecondAdmin = await api(base, '/api/owner/admins/' + secondAdminId + '/status', {
+      ...ownerHeaders, method:'POST', body:{ status:'FROZEN' }
+    });
+    assert.equal(freezeSecondAdmin.status, 200, 'Owner may freeze another Admin while one active Admin remains');
+    const unfreezeSecondAdmin = await api(base, '/api/owner/admins/' + secondAdminId + '/status', {
+      ...ownerHeaders, method:'POST', body:{ status:'ACTIVE' }
+    });
+    assert.equal(unfreezeSecondAdmin.status, 200, 'Owner may reactivate the frozen Admin');
+    const invalidAdminStatus = await api(base, '/api/owner/admins/' + secondAdminId + '/status', {
+      ...ownerHeaders, method:'POST', body:{ status:'CLOSED' }
+    });
+    assert.equal(invalidAdminStatus.status, 400, 'temporary freeze endpoint must not silently become permanent disable');
+
     const rogueSeed = [
       'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
         [rogueOwner,rogueEmail,'QA Rogue Owner','local-only-hash','owner','ACTIVE'].map(sqlLiteral).join(',') + ');',
