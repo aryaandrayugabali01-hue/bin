@@ -1,3 +1,15 @@
+## Run 327 — current baseline refresh (2026-12-19T09:29:14+07:00)
+
+- Authoritative Library ZIP reopened: `/biner/BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; original source name `BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip`; SHA-256 exact match `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP integrity PASS; manifest 64/64 hashes and sizes PASS.
+- Repository `aryaandrayugabali01-hue/bin`; main HEAD `a50563416a4ae7a969aeba8c26a7555a7058b4a5`; audit branch prior head `059a355732abe7809481a0ea97cfc550339310a4`.
+- Production Worker `biner`, version 89 / ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic.
+- Domain `https://biner.my.id`; D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; applied migration head 0028.
+- Production counts: users=5; owner_guard=0; Koin accounts/Admin operations/ledger/rounds/policy versions/policy audit=0.
+- All production D1 reads were SELECT/catalog only; rows_written=0; changed_db=false.
+- No production/public/auth resource changed.
+
+---
+
 ## Run 304 — current identity refresh (2026-12-18T14:37:49Z)
 
 - Authoritative ZIP: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`, source name `BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad` — archive PASS, manifest 64/64 PASS.
