@@ -2449,3 +2449,14 @@ Owner desktop capture correction: the first 1440×900 attempt was blank because 
 ## Run 317 — public route probe result (2026-12-19T06:22:09+07:00)
 
 Attempted to open `https://biner.my.id/` through the available web reader; the tool reported the URL was not accessible. The Cloudflare API execution environment explicitly refused a direct external-domain fetch before sending it, because that connector is restricted to the Cloudflare API host. Therefore no HTTP status was obtained for `/`, `/privacy`, `/terms`, `/?auth=login`, `/?auth=register`, or `/api/health`; all remain **BELUM DIKETAHUI**. The connector refusal is not a site HTTP 403. No browser screenshot or visual hash could be captured in this run. No public/auth page was changed. Evidence: `evidence/run317-worker-source-provenance-get-readonly-20261219-0622wib.md`.
+
+
+## Run 318 — fresh v89 public route smoke (2026-12-19)
+
+- Browser Run / Playwright successfully navigated the live custom domain. The initial page navigation returned HTTP 200; title `Biner | BINER`.
+- Fresh read-only GET sweep: 40 routes total; 39 returned HTTP 200 and one synthetic MOU route returned the expected HTTP 410. The favicon alias followed one redirect to the WebP asset and finished 200.
+- The 40 paths include the 16 existing page/API routes plus 22 static assets, `/?auth=register`, and a synthetic `/mou/{uuid}` route.
+- Viewport for the accompanying screenshot attempt was 390×844 CSS px, DPR 1. Browser Run reported HeadlessChrome 159.0.0.0. The first screenshot set was captured immediately after `domcontentloaded`; root and auth captures were only 5.6 KB and are not accepted as a rendered visual baseline pending a post-JavaScript/network-idle recapture. Privacy and terms captures were larger but will also be recaptured together for consistency.
+- No route, page, asset, auth flow, Worker, or D1 state was changed. This is an observation only.
+- Evidence: `evidence/public/public-http-smoke-v89-20261219.tsv`.
+- Public HTTP route smoke is now PASS for this 40-route set. Matched-viewport screenshot baseline and pixel/SSIM comparison remain PARTIAL/BELUM DIKETAHUI until a complete rendered capture is stored.
