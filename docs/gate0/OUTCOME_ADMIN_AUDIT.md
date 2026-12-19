@@ -1,3 +1,15 @@
+## Run 329 current product/source/live-trigger reconciliation
+
+- Active authority: profit component 0.85–0.95 inclusive in 0.01 steps; total return 1.85x–1.95x including stake. Admin Winrate 0–100% remains a separate server-side MENANG/KALAH distribution setting.
+- Current main engine and regression suite use the corrected 85–95 range. PR #127's exact-head CI #50433956503 passed 419/419; no production deployment occurred.
+- Current main is PROBABILITY-only and returns 410 for the retired Admin batch-list endpoint. Production D1 0028 rejects BATCH_QUOTA policy and round inserts, but the 0033 batch-table INSERT/UPDATE retirement triggers are not live; do not describe the production batch table as fully retired.
+- Production settlement trigger is payout-conformant at 85–95 / 18500–19500 bp. Operational policy/round/account/ledger tables are empty, so no live outcome or settlement acceptance is established.
+- Gate 0 remains **NO-GO**.
+
+Evidence: `evidence/run329-live-authority-ci-d1-reconciliation-20261219-1031wib.md`.
+
+---
+
 ## Current product and implementation decision — Run 327 (2026-12-19T09:29:14+07:00)
 
 **This section is the current authority for this audit. All older run entries below are historical evidence; product conclusions that conflict with this section are superseded.**
