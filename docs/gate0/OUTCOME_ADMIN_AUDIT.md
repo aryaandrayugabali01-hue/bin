@@ -1709,3 +1709,13 @@ The current user instruction explicitly names the 11 Dec ZIP and SHA-256 `37c951
 - Model-only QA covers ROUND_UP examples, seven payout factors, exact integer quotas, three isolated scope pools and concurrent unique position claims. Fractional quota and partial/rollover lifecycle remain BELUM DIKETAHUI.
 - Production Koin data and Owner guard remain empty; no runtime round/outcome has been exercised. Gate 0 outcome/Admin remains NO-GO.
 - Evidence: `evidence/run326-exact-head-ci-and-live-batch-payout-contract-20261219-0912wib.md`.
+
+---
+
+## Run 331 — 19 December BOS payout and outcome authority
+
+- The immutable 11 Dec ZIP manifest contains the historical 0.89–0.95 winning-profit component. BOS's direct 19 Dec correction supersedes only that exact value: active profit component r=0.85–0.95 inclusive, step 0.01; N=M×r; H=M+N; total return including stake is 1.85x–1.95x.
+- Admin Winrate 0.00%–100.00% remains a separate server-side MENANG/KALAH distribution control. It is not the profit component or a payout factor.
+- PROBABILITY only. BATCH_QUOTA is retired; residual batch tables/columns are archive compatibility only and must not be used by policy or new rounds. Main source blocks BATCH_QUOTA policy/round writes; production D1 still lacks migration 0033 batch-table INSERT/UPDATE guards.
+- Koin has no IDR/Rupiah value, conversion, cash value or exchange rate. Market Reference is visual only and does not determine outcome, payout or Koin value.
+- Production D1 payout trigger already accepts 85–95 and 1.85x–1.95x. Production stake cap remains 100,000 Koin until migration 0032 is safely released after Gate 0 GO. No production migration or round/ledger mutation was performed.
