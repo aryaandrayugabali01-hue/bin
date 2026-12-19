@@ -4656,3 +4656,10 @@ QA assertions and migration checks must be judged against the user-reaffirmed ZI
 - PR #134 test assertion syntax issue corrected using `String.includes()`; current head `39feb996`; latest CI not yet reported.
 - Rechecked Run 332 snapshot restore workflow job #155679996019: SUCCESS. Production export was read-only (53,243-byte SQL, SHA-256 `858a8ee3ccc54ecbfbddbd353aef895f5fbcdd96636f01f999c5e21537e9fd43`); local restore and migrations 0031–0033 passed; local integrity and foreign keys passed; Global seed 50%, 50,000 cap, batch retirement and 414/414 tests passed. Ephemeral SQL files were cleaned.
 - This proves production-snapshot-to-local restore only. Production D1 restore and Worker traffic rollback remain untested. No production writes or deploys.
+
+ 
+## Run 334 continuation — latest PR CI heads — 2026-12-19T15:39:21+07:00
+
+- PR #133 latest head `1a64f12f3dabd572bcdcec491eca711aeb346c40`; CI run #2133 IN_PROGRESS. The reactivation/login P2 fix is covered by a local D1 race reproduction. Re-review requested.
+- PR #134 latest head `39feb996cc4d1d68fbae6fb5b0d003ad993aeba7`; CI run #2132 IN_PROGRESS after replacing the invalid regex assertion with `String.includes()`.
+- Both PRs remain open/unmerged. Production deploy jobs are expected to remain skipped; no production deployment was run.
