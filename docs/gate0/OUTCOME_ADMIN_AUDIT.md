@@ -12,6 +12,10 @@
 - Koin is closed-loop, non-cash, non-transferable, and has no IDR/Rupiah value or conversion. Market Reference is visual only. Top Up is disabled “Segera Hadir”.
 - Initial Member Koin is 0; only manual Admin provisioning may credit Koin.
 
+### Migration chronology correction
+
+Any older entries below that attribute the 50.00% Global seed to migration 0029 are historical documentation errors. Migration 0029 enforces explicit configuration and does not seed a numeric policy; migration 0031 seeds 50.00% only when no Global policy exists and an active Admin/Owner actor is available.
+
 ### Current source and production evidence
 
 - Main HEAD at this run: `a50563416a4ae7a969aeba8c26a7555a7058b4a5`.
