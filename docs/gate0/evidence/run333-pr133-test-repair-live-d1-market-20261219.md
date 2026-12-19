@@ -95,3 +95,11 @@ After exact-head CI and review, continue Owner credential custody/bootstrap QA, 
 - Static inspection of these active view function bodies found no `DATA CONTOH`, `IDR`, `Rp`, or Rupiah labels. The old prototype functions containing sample IDR / DATA CONTOH markup remain defined in `src/ui.js`, but the Member render map overrides those function references; they are not the active Member view implementations. Runtime screenshot confirmation remains pending with the public baseline/browser evidence.
 - The active Koin Log view exposes Top Up only as a disabled `Segera Hadir` button. Its `data-koin-log-tab` handler changes the selected view only; it does not call an API or mutate the ledger. The obsolete `koin-topup-detail` route is absent from the current PR branch UI.
 - No frontend source was modified in Run 333; this is static source-map evidence only.
+
+
+## PR #133 exact-head CI closeout
+
+- Latest head `50b76fce38fc671536626c97af86f3f7caae3da6`; Actions run #2125 / `50460443687`: SUCCESS.
+- `npm run source:pack`: PASS; full local D1 migrations: PASS; `npm run check`: PASS; `npm test`: 423/423 PASS, 0 failures, 0 skipped.
+- Production deploy job: SKIPPED. PR remains open/unmerged pending independent security review.
+- P1 review thread on the obsolete audit assertion was replied to and resolved after the exact-head test pass. Fresh Codex re-review requested; no new review result yet.
