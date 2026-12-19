@@ -8544,3 +8544,10 @@ PR #127 source-level public/auth freeze tests now pass 421/421, and main CI pass
 - Main push CI 50455466865 was queued at checkpoint, so its final result remains pending.
 - This resolves the documentation-authority inconsistency but does not close production payout parity: Worker v89 source identity is not yet matched to current main.
 - Overall decision remains NO-GO because production D1 is still at 0028, 50,000 cap/Global seed/batch write guards are not live, Owner is absent, market rights/mapping are unresolved, and Worker rollback/live acceptance remain incomplete.
+
+## Run 332 security-candidate synchronization update (2026-12-19T13:41:23+07:00)
+
+- Product authority documentation correction is merged (PR #132, main 0585fea); exact-head CI 422/422, deploy skipped. Main push CI was still running at checkpoint.
+- Stale PR #128 is closed without merge. PR #133 is current-main based, mergeable, and preserves the Top Up detail-route removal; exact-head CI 50455665456 is running and independent security review is pending.
+- This improves candidate quality but does not establish production Owner bootstrap/session parity. Owner rows and owner_guard remain 0; production Worker v89 remains unchanged.
+- Overall Gate 0 remains NO-GO pending production parity, Owner/security acceptance, Market Reference rights/mapping, full public baseline residuals, Worker rollback rehearsal and live acceptance.
