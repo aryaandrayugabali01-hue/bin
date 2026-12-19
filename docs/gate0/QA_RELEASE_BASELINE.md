@@ -1,3 +1,13 @@
+
+
+## Run 330 — restore/rollback revalidation — 2026-12-19T11:35:28+07:00
+
+- Current main CI run #1925 succeeded; validation job passed and production deploy job was SKIPPED. The v88 rollback compatibility regression ran and passed (412/412 total tests).
+- Merged PR #115 test proves v88's pre-0028 settlement write (`payout_factor_bp`) is rejected by the post-0028 immutable snapshot trigger; the v89 write shape (`win_profit_percent` + `total_multiplier_bp`) succeeds in isolated in-memory SQLite. It does not exercise a real Worker version rollback.
+- Manual workflow `.github/workflows/biner-gate0-production-restore.yml` is present and uses a remote production export followed by local D1 restore/migration/integrity checks. No workflow_dispatch run exists. Connected GitHub tools have no workflow-dispatch action; no production export or restore was performed.
+- A D1 Time Travel bookmark is available, but no restore was attempted. Worker rollback remains unverified; v88 is a proven unsafe rollback target after migration 0028. Compatibility of any future rollback version with D1 0031–0033 is not proven.
+- Official references: https://developers.cloudflare.com/d1/reference/time-travel/ ; https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/ .
+- Gate 0 remains NO-GO. No production D1/Worker/deployment mutation occurred.
 ## Run 329 exact-head CI and production release boundary — 2026-12-19T10:31:28+07:00
 
 - PR #127 head `e2c68c6eeb82bbce48ae269cc93946b5b6c1ee7b`, Actions #50433956503: **SUCCESS**, 419 passed / 0 failed / 0 skipped / 0 TODO. Source pack, full isolated D1 migration chain, `npm run check`, and `npm test` completed. Production deploy job SKIPPED.
