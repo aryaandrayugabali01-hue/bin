@@ -8659,3 +8659,9 @@ No production resource or data was changed. D1 read metadata: rows_written=0; ch
 - Main now contains the 19 December correction and explicit supersession note for both 15 December payout claims (equal likelihood and winning-settlement-only timing). No sampling distribution or factor-lock timing is added as a product rule.
 - PR #133 remains open/unmerged; exact-head CI #2144 passed 424/424; independent security re-review and production parity remain pending.
 - Main commit has no workflow run listed yet; no production deployment. Gate 0 remains NO-GO.
+
+
+## Run 335 continuation — privacy status confirmed — 2026-12-19T16:08:37+07:00
+
+- Home and privacy routes both returned HTTP 200 through Cloudflare Browser Rendering. Privacy response included a restrictive CSP (script-src 'none', frame-ancestors 'none'), X-Frame-Options DENY and other security headers.
+- Terms request was API-rate-limited (429), so its origin status remains BELUM DIKETAHUI. Public baseline remains PARTIAL / NO-GO.
