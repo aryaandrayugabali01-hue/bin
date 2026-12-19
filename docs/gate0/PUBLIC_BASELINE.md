@@ -2602,3 +2602,11 @@ Deployed v89 still exposes a selectable Top Up tab and a `Pratinjau Detail Top U
 - Response headers: CSP present with script-src 'none' and frame-ancestors 'none'; X-Frame-Options DENY; X-Content-Type-Options nosniff; Referrer-Policy strict-origin-when-cross-origin; Permissions-Policy disables camera, microphone and geolocation.
 - The subsequent /terms request was rate-limited by the Cloudflare Browser Rendering API (429); this is not an origin response. Terms status remains BELUM DIKETAHUI.
 - Public baseline remains PARTIAL / NO-GO: home and privacy status verified 200; terms and full route/asset status, all viewports and approved same-version visual comparison remain incomplete.
+
+
+## Run 335 continuation — terms origin response — 2026-12-19T16:09:17+07:00
+
+- Cloudflare Browser Rendering /content for https://biner.my.id/terms returned page status 200, final URL unchanged, title “Syarat dan Ketentuan | BINER”, HTML length 19,794 characters.
+- Response headers include restrictive CSP (script-src 'none', frame-ancestors 'none'), X-Frame-Options DENY, X-Content-Type-Options nosniff, Referrer-Policy strict-origin-when-cross-origin and Permissions-Policy.
+- Canonical public routes now verified: /, /privacy and /terms all returned HTTP 200. Their existing Run 334 screenshots remain at the same 390×844 viewport; this run did not create new raster captures.
+- Remaining public route/asset sweep, redirects/header matrix, 360/430/desktop captures, approved same-version historical comparison and quantitative pixel/SSIM remain incomplete. Public baseline remains PARTIAL / NO-GO.
