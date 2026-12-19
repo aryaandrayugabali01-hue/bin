@@ -3195,3 +3195,13 @@ The live Worker has an active `* * * * *` Cron Trigger and a `scheduled()` handl
 - `settleDueRounds` uses a server-stored `planned_outcome` and conditional update `WHERE id=? AND status='RUNNING' AND ends_at<=?`; the trigger guards settlement state. Synthetic retry test confirms the second due-settlement attempt changes zero rows.
 - The live Worker v89 source lacks an `owner_guard` predicate in `currentUser`; the current-main fix is not deployed. Owner/Koin Admin source parity remains a critical blocker.
 - No production API mutation or user data read beyond aggregate counts was performed.
+
+---
+
+## Run 331 — role-bound session and CSRF candidate — 2026-12-19T12:39:52+07:00
+
+- Main HEAD `a50563416a4ae7a969aeba8c26a7555a7058b4a5` remains the current source baseline. PR #128 candidate branch `security/csrf-cookie-context-main-20261219`, head `d3e8e6b3851ab07870d5c301d2adb86dcb5be7fc`, adds expected-role binding for `biner_session`, `biner_admin_session` and `biner_owner_session`, and strict Origin/Fetch-Metadata enforcement for cookie-authenticated unsafe methods.
+- Run 331 added Admin and Owner CSRF regression cases alongside Member cases: sibling-origin and missing-context unsafe requests return `CROSS_ORIGIN_FORBIDDEN`; same-origin requests pass the context guard and reach their existing locked/validation handlers without changing Admin/Owner counts.
+- Exact-head CI run `50449615835`: 412/412 PASS, 0 skipped; production deploy SKIPPED. PR #128 is still OPEN/DRAFT and has no review threads/review submissions; this is candidate-only, not current-main or production behavior.
+- Current production Worker v89 has no proven role-bound cookie parity. Live Owner count and owner_guard remain 0. Server-session ownership and A/B account isolation for live Koin resources remain BELUM DIKETAHUI because production Koin accounts/rounds/ledger are empty.
+
