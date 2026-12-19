@@ -8895,3 +8895,21 @@ Evidence: `evidence/run342-production-parity-market-auth-ci-20261219.md`. No pro
 - Worker rollback: still NO-GO; no rollback rehearsal or `WORKER_ROLLBACK_VERIFIED: PASS` evidence exists.
 - PR #133 exact-head candidate CI: 429/429 PASS, but independent security review is still missing and the PR remains unmerged.
 - Overall Gate 0 remains **NO-GO** because deployed Worker/main parity, Owner production readiness, public baseline, market feed/rights, production migration parity, Worker rollback and live acceptance remain incomplete.
+
+
+
+## Run 343 — decision matrix delta (2026-12-19T22:33:35+07:00 (Asia/Jakarta))
+
+| Gate 0 area | Fresh evidence | Status |
+|---|---|---|
+| Authority package | SHA exact; archive and 64-entry manifest verified | PASS |
+| Baseline identity | Main, audit branch, Worker v89/100%, DB binding confirmed | PASS |
+| Production source parity | v89 source map matched deployed commit; index/ui/koin-engine differ from current main | **NO-GO** |
+| Database/migration parity | Production migration 0028 vs main migrations 0031–0033 pending; live cap 100,000 | **NO-GO** |
+| Owner/auth isolation | No Owner/guard/auth_epoch; deployed v89 lacks guard/CSRF; PR #133 lacks independent approved review | **NO-GO** |
+| Public baseline | Root 200; two follow-up route checks rate-limited; screenshot/visual sweep incomplete | **NO-GO** |
+| Market reference | Required symbols/timeframe absent; feed entitlement not verified | **NO-GO** |
+| Restore/rollback | Isolated D1 restore passed; Worker rollback rehearsal absent | **NO-GO** |
+| Live acceptance | No production Koin accounts, rounds, ledger or policy rows | **NO-GO** |
+
+**GATE0_DECISION: NO-GO.** This run closes source provenance for v89, not production parity or release acceptance.
