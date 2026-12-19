@@ -1298,3 +1298,11 @@ Loading/error/empty: partial request failures are collected and reflected in koi
 
 The Member market feed and exact disclosure remain BELUM TERPENUHI. Evidence: `evidence/run321-market-reference-and-member-disclosure-20261219.md`.
 
+
+
+## Run 333 active Member rendering and Top Up boundary check — 2026-12-19T14:31:57+07:00
+
+- `render()` maps the authenticated Member route set to the Koin-specific view implementations for Home, Arena, Rounds, Log, Statistics, Koin Bag, Profile, Notifications and Help.
+- Static inspection of all nine active view function bodies found no `DATA CONTOH`, `IDR`, `Rp` or Rupiah labels. Legacy prototype helper functions with IDR/sample markup remain in source but are overridden by the authenticated Member view map; they are not the active Member route renderers. Browser/screenshot proof remains pending.
+- Top Up in the active Koin Log view is a disabled `Segera Hadir` placeholder. The tab handler only changes the view state and does not call an API or mutate ledger data. The obsolete `koin-topup-detail` route is absent.
+- This check did not change frontend code. Evidence: [Run 333](`docs/gate0/evidence/run333-pr133-test-repair-live-d1-market-20261219.md`).
