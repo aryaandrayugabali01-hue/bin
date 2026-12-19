@@ -1,3 +1,16 @@
+# NON-AUTHORITATIVE REPOSITORY NOTE — NOT AN ACTIVE PRODUCT SPECIFICATION
+
+**Execution authority:** the user's single active source is the immutable ZIP
+BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip, SHA-256
+37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad.
+The ZIP README.md is the highest-level product source.
+
+This repository file is outside that ZIP. It is retained only as a historical repository note and must not override, amend, or reinterpret the ZIP. In particular, its assumptions about retiring BATCH_QUOTA, payout factor ranges, a 50% initial Global Winrate, and 50,000 Koin stake cap are not active requirements for this execution. Do not use this document to approve migrations, code, tests, or production changes.
+
+The content below is preserved as historical text only.
+
+---
+
 # BINER Member v1.1 — Product Amendment 2026-12-15
 
 **Authority:** BOS product decision recorded in the active project conversation on 15 December 2026.  
