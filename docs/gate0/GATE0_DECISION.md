@@ -8591,3 +8591,12 @@ Gate 0 remains **NO-GO**; PR #134 is documentation-only and unmerged.
 No production Worker, D1, secret, account, balance, ledger, round, settlement, public page or auth page was changed. SQL metadata: rows_written=0; changed_db=false.
 
 Evidence: [Run 334](evidence/run334-execution-evidence-20261219.md).
+
+ 
+## Run 334 continuation — public and licensing evidence — 2026-12-19T15:35:40+07:00
+
+Three public routes now have same-viewport 390×844 screenshots: home, privacy and terms. The exact raster SHA-256 values and embedded SVG evidence are in [Run 334 public screenshot evidence](evidence/run334-public-screenshot-evidence.md). Origin HTTP status, redirects/headers, remaining public routes, same-version comparison and pixel/SSIM remain BELUM DIKETAHUI.
+
+Market licensing was checked against current official provider documentation. Kraken requires prior permission for certain non-personal commercial use of public market-data endpoints; CoinGecko's standard paid commercial display requires prominent attribution and a hyperlink and excludes redistribution without custom rights. BINER permission/plan and attribution compliance are not evidenced. Binance's unauthenticated market-data-only endpoint documentation proves access mode, not BINER external-display rights. Market Reference remains NO-GO.
+
+Gate 0 remains **NO-GO**. No production resource or data was changed.
