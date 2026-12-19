@@ -3618,3 +3618,11 @@ The deployed v89 source map confirms the Worker includes `/api/owner/bootstrap` 
 - PR #133 head b9727f93d18ed4c63d050b08ce92c53c6adb73a1; Actions run #2144 / 50468299860 SUCCESS. Source pack, full isolated D1 migration history, npm run check, and npm test all passed; 424/424 tests, 0 failures, 0 skipped. Production deploy job SKIPPED.
 - The passing head includes the auth_epoch session-generation guard and the post-reactivation stale-login issuance regression. Independent security re-review is still pending; the active P2 review thread is not marked resolved.
 - Production D1 users/sessions still lack auth_epoch; migration 0034 is not live. Worker v89 is unchanged. Auth/Owner remains NO-GO.
+
+
+## Run 335 continuation — isolated Owner bootstrap acceptance — 2026-12-19T16:10:00+07:00
+
+- PR #133 exact-head CI #2144 applied the full migration history to isolated local D1 and passed the Owner bootstrap Wrangler/D1 integration suite as part of 424/424 tests.
+- Synthetic local Owner bootstrap and session-generation acceptance is now covered on the candidate branch; this is not production Owner provisioning or live Owner identity/custody evidence.
+- Production Worker v89 still lacks Owner secret bindings; production Owner and owner_guard are 0/0; users/sessions lack auth_epoch. Migration 0034 is not live.
+- Auth/Owner Gate 0 remains NO-GO pending independent security review, production parity and controlled live ownership acceptance.
