@@ -2548,3 +2548,12 @@ A side-by-side visual inspection of the root screenshot against the prior v65 ca
 - Direct web-reader retrieval for `/`, `/?auth=login`, `/?auth=register`, `/privacy`, and `/terms` was unavailable; this run adds no fresh HTTP status or screenshot claim.
 - Preserve Run 332's canonical 390×844 visual baseline and prior 40-route / 12-view evidence as the latest available baseline. Pixel/SSIM comparison and complete current-route HTTP sweep remain open.
 - Evidence: [Run 333](`docs/gate0/evidence/run333-pr133-test-repair-live-d1-market-20261219.md`).
+
+
+## Run 334 — fresh production screenshot capture — 2026-12-19T15:31:21+07:00
+
+- Cloudflare Browser Rendering captured `https://biner.my.id/` at 390×844 mobile. PNG size 22,796 bytes; SHA-256 `57545693a6a419a0899d53931c0ff3ed0f5cb626c9dc950bd783e408a1f8245f`. Exact PNG bytes are embedded in [public-home-390-20261219.svg](evidence/public-home-390-20261219.svg).
+- Screenshot capture does not expose the origin HTTP status; status remains **BELUM DIKETAHUI**. The Browser Rendering content endpoint was rate-limited (HTTP 429 from the Cloudflare API), which is not an origin response. The web reader also could not access the domain.
+- Privacy/terms route status, valid MOU route, all public static asset statuses, 360/430/desktop screenshots, same-version historical screenshot and pixel/SSIM comparison remain **BELUM DIKETAHUI**.
+- No public/auth source was changed. This is a partial visual baseline, not Gate 0 completion.
+- Full evidence: [Run 334](evidence/run334-execution-evidence-20261219.md).
