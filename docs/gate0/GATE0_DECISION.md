@@ -10,6 +10,8 @@ PR #127 now includes a narrow authenticated Member-only Top Up route cleanup: re
 
 ## Product authority correction
 
+**Historical note:** all older run matrices below this Run 327 section are retained for traceability only. Any older references to 0.89–0.95, BATCH_QUOTA as active, a 100,000 Koin cap, or migration 0029 as the 50% seed are superseded. Migration 0029 enforces explicit Global configuration; migration 0031 seeds the approved 50.00% Global default.
+
 - The 11 December ZIP remains immutable, but the 19 December direct BOS correction supersedes its 0.89–0.95 payout value: profit component is 0.85–0.95 inclusive, step 0.01; total return is 1.85x–1.95x including stake.
 - Admin Winrate 0–100% determines MENANG/KALAH distribution separately; it is not the profit component.
 - The approved 15 December amendment remains active for its separate scope: PROBABILITY only, BATCH_QUOTA retired, Global default 50.00%, stake 100.00–50,000.00 Koin, non-cash closed-loop and disabled Top Up.
