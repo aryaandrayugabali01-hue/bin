@@ -4687,3 +4687,11 @@ QA assertions and migration checks must be judged against the user-reaffirmed ZI
 - All five stale review threads on PR #134 were marked resolved after their underlying P1/P2 findings were corrected in the latest head. A fresh automated re-review receipt for the latest head has not yet appeared; no independent approval is claimed.
 - PR #133 head b9727f93d18ed4c63d050b08ce92c53c6adb73a1, CI #2144 / 50468299860 SUCCESS 424/424; the active P2 late-login-after-reactivation thread is resolved with the auth_epoch conditional-insert regression. The older freeze/reactivation thread remains outdated and unresolved; no merge or security approval is claimed.
 - Both PRs remain open/unmerged; no production deployment.
+
+
+## Run 335 continuation — PR #134 merged — 2026-12-19T16:10:00+07:00
+
+- PR #134 merged as main commit 52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5 after exact-head CI #2145 / 50468349354 SUCCESS: npm run check PASS, full isolated D1 migration chain PASS, npm test 422/422 PASS, 0 failed, 0 skipped; production deploy SKIPPED.
+- Main push workflow run for 52c7bcd was not yet returned by GitHub at capture. The merge is documentation/test-only.
+- PR #133 remains open/unmerged at b9727f93d18ed4c63d050b08ce92c53c6adb73a1; CI #2144 SUCCESS 424/424; security re-review pending.
+- No production deployment or D1 mutation.
