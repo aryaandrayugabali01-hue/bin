@@ -8567,3 +8567,10 @@ Evidence: [Run 333](`docs/gate0/evidence/run333-pr133-test-repair-live-d1-market
 PR #133 exact-head CI #2125 now passes 423/423 tests with source pack and `npm run check` passing; production deployment was skipped. The outdated P1 test assertion thread is resolved. This closes the candidate CI blocker only; independent security review, production Owner/bootstrap readiness, D1 migration parity (0031–0033), Market Reference rights/mapping, full public baseline, Worker rollback rehearsal and live acceptance remain open.
 
 **GATE0_DECISION: NO-GO.** Evidence: [Run 333](`docs/gate0/evidence/run333-pr133-test-repair-live-d1-market-20261219.md`).
+
+
+## Run 333 product-document authority discrepancy — 2026-12-19
+
+A second stale decision was found outside the ZIP: main `docs/KOIN_WINRATE_MULTIPLIER_RULES.md` and `docs/KOIN_WINRATE_MULTIPLIER_CONTRACT.md` still described the 11 payout values as uniform/equally likely. BOS's 19 December correction does not specify sampling distribution, seed/entropy, generator mechanism or factor-lock timing. PR #134 (`docs/payout-sampling-authority-20261219`) corrects the active docs; exact-head CI #2126 is queued. The 15 December amendment remains the authority for PROBABILITY-only, 50.00% Global default, 100–50,000 Koin stake, non-cash, initial Koin 0, manual Admin provisioning and disabled Top Up. The 15 December equal-likelihood wording is superseded only for payout sampling.
+
+Gate 0 remains **NO-GO**; PR #134 is documentation-only and unmerged.
