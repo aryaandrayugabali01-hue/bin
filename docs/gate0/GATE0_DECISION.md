@@ -8876,3 +8876,9 @@ Evidence: [Run 341](evidence/run341-live-source-parity-control-login-market-lice
 | Overall | Critical production parity, Owner, public baseline, market and release evidence incomplete. | **NO-GO** |
 
 Evidence: `evidence/run342-production-parity-market-auth-ci-20261219.md`. No production resources or public/auth UI changed.
+
+## Run 342 supplemental — restore evidence status — 2026-12-19T21:42:36+07:00
+
+- Backup/restore: PARTIAL. Production D1 snapshot export was read-only; isolated local restore and current-main migrations 0029–0033 passed the verifier in Actions run `50500269060`. Full workflow test step remained in progress at capture.
+- Worker rollback: NO-GO. No dedicated rollback rehearsal workflow or `WORKER_ROLLBACK_VERIFIED: PASS` evidence is present. The release workflow requires that evidence before deploy.
+- Overall Gate 0 remains **NO-GO** because Worker/main parity, Owner, public baseline, market rights/mapping, exact disclosure, production migration parity and live acceptance remain unresolved.
