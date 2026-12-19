@@ -220,16 +220,20 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
   const persistDir = join(tempDir, 'd1-state');
   const memberA = randomUUID();
   const memberB = randomUUID();
+  const adminId = randomUUID();
   const rogueOwner = randomUUID();
   const memberTokenA = 'qa-member-a-' + randomUUID();
   const memberTokenB = 'qa-member-b-' + randomUUID();
+  const adminToken = 'qa-admin-' + randomUUID();
   const rogueToken = 'qa-rogue-owner-' + randomUUID();
   const hash = token => createHash('sha256').update(token).digest('base64');
   const memberHashA = hash(memberTokenA);
   const memberHashB = hash(memberTokenB);
+  const adminHash = hash(adminToken);
   const rogueHash = hash(rogueToken);
   const emailA = 'qa-owner-a-' + memberA + '@example.test';
   const emailB = 'qa-owner-b-' + memberB + '@example.test';
+  const adminEmail = 'qa-admin-' + adminId + '@example.test';
   const rogueEmail = 'qa-rogue-owner-' + rogueOwner + '@example.test';
   const expires = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
   const bootstrapKey = makeBootstrapKey();
@@ -249,10 +253,14 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
         [memberA,emailA,'QA Member A','local-only-hash','user','ACTIVE'].map(sqlLiteral).join(',') + ');',
       'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
         [memberB,emailB,'QA Member B','local-only-hash','user','ACTIVE'].map(sqlLiteral).join(',') + ');',
+      'INSERT INTO users (id,email,display_name,password_hash,role,status) VALUES (' +
+        [adminId,adminEmail,'QA Admin','local-only-hash','admin','ACTIVE'].map(sqlLiteral).join(',') + ');',
       'INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (' +
         [memberHashA,memberA,expires].map(sqlLiteral).join(',') + ');',
       'INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (' +
         [memberHashB,memberB,expires].map(sqlLiteral).join(',') + ');',
+      'INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (' +
+        [adminHash,adminId,expires].map(sqlLiteral).join(',') + ');',
       'INSERT INTO user_notifications (id,user_id,title,body,type,dedupe_key) VALUES (' +
         ['qa-notification-a',memberA,'QA A notification','Member A only','info','qa-notification-a'].map(sqlLiteral).join(',') + ');',
       'INSERT INTO user_notifications (id,user_id,title,body,type,dedupe_key) VALUES (' +
@@ -353,6 +361,26 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     });
     assert.equal(ownerKoinOverview.status, 200, 'guard-bound Owner session must reach Admin Koin control API');
     assert.equal((await ownerKoinOverview.json()).ok, true);
+
+    const adminKoinOverview = await api(base, '/api/admin/koin/overview', {
+      cookieName:'biner_admin_session', token:adminToken
+    });
+    assert.equal(adminKoinOverview.status, 200, 'Admin role must reach Admin Koin control API with its Admin session');
+
+    const adminTokenInOwnerCookie = await api(base, '/api/admin/koin/overview', {
+      cookieName:'biner_owner_session', token:adminToken
+    });
+    assert.equal(adminTokenInOwnerCookie.status, 403, 'Admin role must not authenticate through the Owner cookie namespace');
+
+    const ownerTokenInAdminCookie = await api(base, '/api/admin/koin/overview', {
+      cookieName:'biner_admin_session', token:firstOwnerToken
+    });
+    assert.equal(ownerTokenInAdminCookie.status, 403, 'Owner role must not authenticate through the Admin cookie namespace');
+
+    const memberTokenInOwnerCookie = await api(base, '/api/admin/koin/overview', {
+      cookieName:'biner_owner_session', token:memberTokenB
+    });
+    assert.equal(memberTokenInOwnerCookie.status, 403, 'Member role must not authenticate through the Owner cookie namespace');
 
     const memberKoinAdminDenied = await api(base, '/api/admin/koin/overview', {
       cookieName:'biner_session', token:memberTokenB
