@@ -112,3 +112,9 @@ Close exact-head CI/review findings, complete the Owner bootstrap rehearsal on i
 
 - Browser Rendering /content returned HTTP 200 for https://biner.my.id/privacy, title “Kebijakan Privasi | BINER”, 19,368 HTML characters, CSP with script-src 'none' and frame-ancestors 'none', X-Frame-Options DENY, X-Content-Type-Options nosniff, Referrer-Policy and Permissions-Policy.
 - A subsequent /terms request was rate-limited by the Cloudflare API (429); terms origin status remains BELUM DIKETAHUI.
+
+
+## Run 335 continuation — terms HTTP 200
+
+- Browser Rendering /content returned HTTP 200 for https://biner.my.id/terms, title “Syarat dan Ketentuan | BINER”, 19,794 HTML characters, restrictive CSP, X-Frame-Options DENY, X-Content-Type-Options nosniff, Referrer-Policy and Permissions-Policy.
+- Canonical public route status now verified 200 for home, privacy and terms. Run 334's same-viewport 390×844 screenshots remain the current raster evidence; no new screenshots were captured.
