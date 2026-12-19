@@ -2,7 +2,7 @@
 
 **Status:** Active operating procedure  
 **Applies to:** Every BINER development, audit, repair, implementation, and release session  
-**Primary objective:** Continue from verified progress without repeating expensive baseline work.
+**Primary objective:** Continue from verified progress while revalidating the exact authoritative ZIP on every execution.
 
 ## 1. Source and decision authority
 
@@ -23,7 +23,7 @@ Do these checks once at the start of each session:
 2. Inspect the current repository branch, latest commit, clean/dirty state, and differences from the checkpoint. In Git use: **git status --short --branch**, **git rev-parse HEAD**, and **git log -1 --oneline**. When using GitHub tools, retrieve the same information from the branch and commit endpoints.
 3. Compare the actual project state with the checkpoint. Verify only changed files, changed migrations, changed configuration, relevant live service state, and stale evidence that could affect the current task.
 
-Do not repeat the full baseline inventory merely because a new session has started.
+At every execution, reopen the exact Library ZIP, verify its filename and SHA-256, then resume from the latest checkpoint. Do not repeat unrelated baseline inventory when its evidence is still current.
 
 ## 3. Reference ZIP policy: inspect once, reuse by hash
 
