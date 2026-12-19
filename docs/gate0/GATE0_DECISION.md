@@ -8296,3 +8296,15 @@ The Run 319 evidence was corrected at `docs/gate0/evidence/run319-contract-audit
 
 Evidence: `docs/gate0/evidence/run322-owner-custody-source-parity-20261219-0839wib.md` and `docs/gate0/evidence/run319-contract-audit-erratum-20261219.md`.
 Next exact task: `G0-RUN323-ISOLATED-A-B-KOIN-OWNERSHIP-AND-RECOVERY-ACCEPTANCE`.
+
+
+## Current product authority correction — 15 December approved amendment (2026-12-19T08:46:01.081+07:00)
+
+The 15 December amendment `docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-15.md` is explicitly marked APPROVED and supersedes the 11 December ZIP on selected changed decisions:
+- BATCH_QUOTA is retired; only PROBABILITY is supported. Migration0033 is aligned and required to close residual direct writes.
+- The 11 winning total multipliers are 1.85x–1.95x inclusive (includes stake); profit component 85%–95% is chosen only after MENANG and is distinct from outcome Winrate. Current main source and migration0028 payout validators align.
+- Initial Global Winrate is 50.00%; migration0031 is aligned and preserves an existing Global policy.
+- Stake per round is 100.00–50,000.00 Koin; migration0032 is aligned and preserves historical rounds.
+This supersedes both prior Run319 statements that BATCH_QUOTA/payout/migrations0031–0032 conflict with the active product contract. See `docs/gate0/evidence/run319-approved-amendment-override-erratum-20261219.md`.
+
+**Gate 0 remains NO-GO** due remaining Owner/custody/deployment parity, recovery/restore/rollback, live A/B evidence, public baseline and release acceptance blockers. No production mutation is authorized by this correction.
