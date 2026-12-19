@@ -4807,3 +4807,9 @@ No production D1 writes, migrations, user/account/ledger/round mutations, Worker
 - The workflow's final current-main source and regression step remained IN_PROGRESS at capture; full workflow completion is not claimed.
 - Current main has only two workflows: the restore rehearsal and `deploy.yml`. No dedicated Worker rollback rehearsal workflow exists. `deploy.yml` explicitly requires a separate `WORKER_ROLLBACK_VERIFIED: PASS` evidence file before production release.
 - PR #133 candidate head `6eb291df2c67f8d79d59b7b5d2059bd1f7144a85` has Actions run `50500180376` IN_PROGRESS after repairing the remaining test structure/assertion failure. No pass claimed.
+
+## Run 342 supplemental — PR #133 exact-head CI PASS
+
+- Candidate head `6eb291df2c67f8d79d59b7b5d2059bd1f7144a85`; Actions run `50500180376` PASS: `npm run check` and `npm test`, 429/429, 0 failures, 0 skipped. Production deploy job SKIPPED.
+- Candidate branch is 52 commits ahead of current main and 0 behind; it includes the current main baseline. PR #133 remains open and has no independent APPROVED security review.
+- Restore workflow run `50500269060` passed the isolated local restore/migration verifier; its final current-main source/test step remained IN_PROGRESS at capture.
