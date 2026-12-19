@@ -3420,3 +3420,16 @@ The successful 413-test run also passed these source/QA checks on candidate head
 - Test #121: Member ownership reads ignore client `user_id` and all Koin GET endpoints remain read-only.
 
 These are candidate/local-QA results only. The live v89 Worker source is still the older commit identified above, and the deployed version has no Owner username/password binding names. They do not prove production Owner activation or live account isolation.
+
+
+## Run 318 — Admin/Owner Koin session-role boundary (2026-12-19T07:29:43+07:00)
+
+- Current main and the candidate both resolve sessions from the token hash joined to `sessions.user_id`; Owner sessions additionally require exactly one Owner and a matching `owner_guard` row.
+- Candidate `requireKoinAdminUser` previously returned any resolved user from `biner_admin_session` without checking that the role was Admin. The Koin engine already rejected roles outside `admin|owner` for the entire `/api/admin/koin/*` prefix, so this was defense-in-depth hardening, not a proven privilege escalation.
+- Candidate commit `3faf91602cb2b0864df40fc11b8fdb8ba6fc46e1` now enforces Admin role on the Admin cookie and Owner role on the Owner cookie, returning 403 for a valid session in the wrong role namespace and 401 when no valid session exists.
+- Candidate integration test commit `c577c2bc6d83ba0f8801081df416bcee86d651f2` adds a synthetic Admin session and checks correct Admin/Owner cookies plus Admin-in-Owner, Owner-in-Admin, Member-in-Owner, and Member-in-Admin cookie mismatch cases. The test uses isolated local Wrangler/D1 only.
+- Exact-head CI `50418365147` was IN_PROGRESS at capture; no final test result is claimed.
+- Production Worker remains v89/100% on source older than current main. Live secret metadata confirms only Admin and Google OAuth names; Owner username/password/bootstrap names are absent. Production D1 has Owner 0 and owner_guard 0, with 1 active Admin and 4 active Members. Koin account/ledger/round/policy rows remain 0.
+- Owner identity, approver, custodian, and recovery authority remain BELUM DIKETAHUI. No Owner provisioning or secret write was attempted.
+- Evidence: `docs/gate0/evidence/run318-owner-admin-session-role-parity-20261219-0729wib.md`.
+- Production Worker, D1, sessions, users, secrets, public/auth pages, and traffic unchanged.
