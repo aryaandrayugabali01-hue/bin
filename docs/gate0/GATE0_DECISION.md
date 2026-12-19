@@ -8824,3 +8824,10 @@ This closes the exact deployed-source identity question only. It does not close 
 - PR #135 removes the misleading “uniform” test title without changing payout behavior; exact-head CI is pending.
 - Deployed Worker v89 is tied to source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`; current main is 40 commits ahead, so payout implementation parity is not established.
 - Outcome/settlement remains NO-GO; overall Gate 0 remains NO-GO.
+
+
+## Run 340 restore rehearsal update
+
+- Non-destructive workflow #12 exported production D1 read-only, restored it into isolated local D1, applied current main migrations, and passed restored-clone integrity/migration/Global policy checks.
+- Full current-main regression suite and cleanup are still in progress. Restore/rollback acceptance remains PARTIAL until the workflow completes; production rollback rehearsal remains unverified.
+- Gate 0 remains NO-GO.

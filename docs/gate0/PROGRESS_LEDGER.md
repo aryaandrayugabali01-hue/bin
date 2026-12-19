@@ -7165,3 +7165,12 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - Product authority does not specify sampling distribution or factor-lock timing. Current main's `secureRandomInt(11)` is implementation behavior only, not an approved product distribution.
 - Opened PR #135 (`d0ac615765829a8c743bd573e3f7dda4c0b795a0`) to remove the misleading “uniform” test title; no functional payout code changed. CI pending.
 - Deployed Worker v89 source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` predates current main; production payout parity remains BELUM DIKETAHUI.
+
+
+## Run 340 continuation — non-destructive production snapshot restore rehearsal
+
+- Updated existing trigger file `docs/gate0/evidence/run331-restore-rehearsal.trigger` on `audit/gate0-v11` (commit `11eab683ec685796acb3172995e6e70098693f6b`).
+- Triggered current-main workflow run #12 / `50494742301`: https://github.com/aryaandrayugabali01-hue/bin/actions/runs/50494742301
+- Steps PASS: checkout current main, dependencies, read-only production D1 export, restore snapshot into isolated local D1 and apply current main migrations, restored-clone integrity/migration/Global policy verification.
+- Current main source/regression suite is still IN PROGRESS at this evidence capture. Do not claim full restore rehearsal complete until that step and cleanup pass.
+- Workflow restores only to isolated local D1 and deletes ephemeral snapshot files. Production D1 remains read-only; no Worker deployment.
