@@ -106,3 +106,9 @@ Close exact-head CI/review findings, complete the Owner bootstrap rehearsal on i
 
 - PR #133 exact-head CI #2144 passed the isolated Wrangler/D1 Owner bootstrap integration suite as part of 424/424 tests after applying the full candidate migration chain.
 - This is synthetic QA acceptance only. Production Owner identity/custody, Owner secrets and migration 0034 remain absent; no production provisioning or secret change occurred.
+
+
+## Run 335 continuation — privacy HTTP 200
+
+- Browser Rendering /content returned HTTP 200 for https://biner.my.id/privacy, title “Kebijakan Privasi | BINER”, 19,368 HTML characters, CSP with script-src 'none' and frame-ancestors 'none', X-Frame-Options DENY, X-Content-Type-Options nosniff, Referrer-Policy and Permissions-Policy.
+- A subsequent /terms request was rate-limited by the Cloudflare API (429); terms origin status remains BELUM DIKETAHUI.
