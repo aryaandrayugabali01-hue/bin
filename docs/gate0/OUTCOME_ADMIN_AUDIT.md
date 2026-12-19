@@ -26,7 +26,7 @@ Any older entries below that attribute the 50.00% Global seed to migration 0029 
 
 ### Disposition of prior audit claims
 
-Run 323–326 claims that the ZIP-only rule restores BATCH_QUOTA and payout 0.89–0.95 are superseded by the 15 December approved amendment and the direct 19 December BOS correction. Stale PRs #126, #104, #81 and #38 were closed. PR #102 remains an auth/security-only candidate; PR #127 contains the current documentation/test and Member-only Top Up route cleanup.
+Run 323–326 claims that the ZIP-only rule restores BATCH_QUOTA and payout 0.89–0.95 are superseded by the 15 December approved amendment and the direct 19 December BOS correction. Stale PRs #126, #104, #81, #38, #109, #74 and #58 were closed. PR #103 was also closed because its GLOBAL-pause atomic INSERT guard is already present in current main. PR #102 remains an auth/security-only candidate; PR #127 contains the current documentation/test and Member-only Top Up route cleanup.
 
 **Decision: NO-GO.** Product/source reconciliation does not close production Owner, source-parity, public-baseline, market-provider, D1 restore, Worker rollback or end-to-end Koin acceptance blockers.
 
