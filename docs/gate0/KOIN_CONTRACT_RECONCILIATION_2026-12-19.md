@@ -116,3 +116,13 @@ Alasan utama:
 - Batch integer rounding semantics belum lengkap dalam ZIP; perlu dicatat sebagai belum diketahui, tidak boleh diisi dengan asumsi.
 
 Tidak ada production migration, provisioning, D1 mutation, Worker deployment, secret write, atau traffic change dalam rekonsiliasi ini.
+
+
+## Explicit CI mismatch markers — active ZIP reconciliation
+
+- **MISMATCH:** Admin UI still displays legacy copy `1,85x–1,95x termasuk modal`; it is not the Admin Winrate contract and must not be presented as the current ZIP payout range.
+- **MISMATCH:** deployed/current baseline engine supports only `PROBABILITY`; `BATCH_QUOTA` is required by the active ZIP but is not implemented in the inspected engine.
+- **MISMATCH:** current production D1 triggers block Global BATCH_QUOTA and BATCH_QUOTA rounds.
+- **MISMATCH:** payout profit factor required by ZIP is **0.89–0.95** in 0.01 steps; total multiplier including stake is **1.89x–1.95x**. Legacy 0.85–0.95 / 1.85x–1.95x is outside the lower bound.
+- **Batas minimum/maksimum nominal ronde: BELUM DIKETAHUI.** Existing migration limits are technical baseline only, not an active product decision.
+- Numeric batch size, fractional quota rounding/carry, partial-batch closure and rollover rules remain **BELUM DIKETAHUI** in the ZIP. These values must not be inferred from schema limits.
