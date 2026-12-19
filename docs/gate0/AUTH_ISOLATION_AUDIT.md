@@ -1,3 +1,9 @@
+## Run 330 — CSRF context parity finding — 2026-12-19T11:40:00+07:00
+
+- Main and deployed v89 `src/index.js:607-610` reject Origin mismatch and `Sec-Fetch-Site: cross-site`, but allow a cookie-authenticated unsafe request when Origin is absent and Fetch Metadata is `same-site`; they also do not fail closed when both context headers are missing.
+- PR #128 candidate implements exact-Origin / same-origin Fetch Metadata enforcement and rejects missing cookie request context (`src/index.js:612-622`). Its local-D1 integration test covers sibling-origin and missing-context cases (around lines 474-489); exact-head CI passed 412/412.
+- PR #128 remains an unreviewed draft, not merged/deployed. BOS-designated PR #102 is auth/security only but diverged 61 ahead / 15 behind main and has no independent review. Security Gate 0 remains NO-GO.
+
 
 
 ## Live metadata correction — 2026-12-19T11:38:57+07:00
