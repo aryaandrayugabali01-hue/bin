@@ -1105,3 +1105,12 @@ Market Reference remains NO-GO until plan/permission, attribution, and exchange/
 ## Run 334 continuation — deployed v89 source parity — 2026-12-19T15:42:30+07:00
 
 The active Worker v89 source map confirms `src/market-data.js` exactly matches current main, while index.js, koin-engine.js and ui.js do not. Deployed v89 market source maps GOLD to PAXG proxy, supports PAXG/BTC/ETH/BNB/SOL/XRP, and does not provide exact XAU/USD or EUR/USD; required 30m interval is absent. The Koin Member home UI still references XAUUSD.vxc/BTCUSD.vxc/EURUSD.vxc/XAGUSD.vxc/ETHUSD.vxc rather than the exact approved reference symbol list. The current provider mapping and external rights remain NO-GO. Full evidence: [Worker v89 source parity](evidence/run334-worker-v89-source-parity.md).
+
+
+## Run 339 — current main provider mapping and live bindings — 2026-12-19T19:22:50+07:00
+
+- Current main `src/market-data.js` SHA `d6913319fcdf4268022f8ef6cee02b157f24fc43`: Binance chart primary, Kraken chart fallback; ticker fallback Kraken → Binance → CoinGecko. No Twelve Data API call is present in this source.
+- The current mapping provides BTC/USDT and ETH/USDT, but GOLD is a PAXG proxy rather than exact XAU/USD; EUR/USD is absent. Chart intervals include 1m, 5m, 15m and 1H but not required 30m.
+- Chart cache TTL 5s, stale fallback up to 60s, provider timeout 7s; ticker cache TTL 5s, stale fallback up to 60s, timeout 5s. `updatedAt` is local fetch time, not provider event time.
+- Live Worker binding names include no Twelve Data key. External display/redistribution permission, attribution compliance and provider venue/region rights remain BELUM DIKETAHUI. Market Reference remains visual-only and not an outcome source.
+- Evidence: `docs/gate0/evidence/run339-current-main-live-d1-auth-market-20261219.md`.
