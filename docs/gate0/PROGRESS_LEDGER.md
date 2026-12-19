@@ -6734,3 +6734,14 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - Public baseline: HTTP reachability attempts to `https://biner.my.id/`, `/login`, `/register`, `/privacy`, and `/terms` failed at DNS resolution from the current execution environment (curl HTTP 000); Web open could not access these URLs. No screenshot or live HTTP status accepted as baseline evidence. Status remains UNKNOWN.
 - D1 restore: the read-only snapshot/isolated-local restore workflow is documented, but no workflow execution was returned after sentinel commit `115f11a95c32cd3ce947dd623ad1593c1a601afd`. Restore verification remains NOT RUN; do not mark `BACKUP_RESTORE_VERIFIED: PASS`.
 - Production unchanged by this run: no Worker deployment, no production D1 mutation/migration, no secret binding change, no Owner account provisioning, no traffic change. Gate 0 remains NO-GO pending exact-head CI, public baseline evidence, D1 restore evidence, and remaining independent release checks.
+
+
+## Run 332 public baseline addendum — G0-PUBLIC-HTTP-038
+
+- Evidence file: `docs/gate0/evidence/run332-public-baseline.md`; commit `d111e9e379f2f2575a9d0e416dfd3f602ff51b34`.
+- Cloudflare Browser Rendering Quick Actions confirmed production HTTP 200 for `/`, `/?auth=login`, `/?auth=register`, `/privacy`, and `/terms`. Exact titles, final URLs, returned HTML lengths and observed response-security headers are recorded in the evidence file.
+- Direct `/login` returned 404. Source inspection confirms that Member login/register are root query-state URLs, not dedicated /login or /register paths; this is a route-contract observation, not a defect under the current source contract.
+- Public HTTP baseline is now PASS for all five canonical views. Mobile screenshot request returned data URL payload but API connector truncation prevented visual inspection; screenshot review remains PARTIAL.
+- Public source fingerprint / production source parity remains a separate item. Main HEAD read for route contract: `c2cd7b2ba170b2858e347dc96e1bc340ec1b2735`; live Worker source lineage has not been reconciled here.
+- Exact-head Owner Admin freeze candidate after transaction hardening: PR #128, head `47874e52270c93d5f6d2e48288f7a386b6784948`. CI run `50454455564` was in progress at this update. The preceding candidate head `40988853fb58c327f551cefdc8f67ecc06e55098` passed 414/414 tests, but the final atomic-audit amendment and failure-injection regression still require the new exact-head CI result.
+- D1 recovery workflow still did not start from the sentinel push; local restore evidence remains NOT RUN. Production D1 stays unchanged.
