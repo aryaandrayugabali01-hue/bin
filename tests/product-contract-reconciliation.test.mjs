@@ -23,9 +23,9 @@ test('BOS payout clarification uses 85–95 profit and 1.85x–1.95x total, neve
   assert.match(engine, /const MAX_WIN_PROFIT_PERCENT = 95;/);
   assert.match(engine, /const MIN_TOTAL_MULTIPLIER_BP = 18500;/);
   assert.match(engine, /const MAX_TOTAL_MULTIPLIER_BP = 19500;/);
-  assert.match(amendment19, /0\\.89–0\\.95.*obsolete/i);
-  assert.match(amendment19, /0\\.89–0\\.95.*obsolete/i);
-  assert.match(amendment19, /0\\.89–0\\.95.*obsolete/i);
+  assert.match(amendment19, /0\.85–0\.95 inclusive/);
+  assert.match(amendment19, /1\.85x–1\.95x including stake/);
+  assert.match(amendment19, /0\.89–0\.95.*obsolete/i);
   assert.match(payoutDecision, /0,85 sampai 0,95 inklusif/);
   assert.match(multiplierContract, /Profit component: 85% to 95%/);
   assert.doesNotMatch(readme, /0[.,]89\s*[–-]\s*0[.,]95/);
@@ -34,8 +34,8 @@ test('BOS payout clarification uses 85–95 profit and 1.85x–1.95x total, neve
 test('Admin Winrate remains independent from the system-generated payout multiplier', () => {
   assert.match(engine, /secureRandomInt\(10000\) < policy\.effectiveWinrateBp/);
   assert.match(engine, /randomWinProfitPercent\(\)/);
-  assert.match(amendment19, /0\\.89–0\\.95.*obsolete/i);
-  assert.match(amendment19, /0\\.89–0\\.95.*obsolete/i);
+  assert.match(amendment19, /Winrate is a separate rule/);
+  assert.match(amendment19, /The 0\.85–0\.95 profit component is not Winrate/);
   assert.match(amendment15, /Global Winrate: 0\.00%–100\.00%/);
 });
 
@@ -75,7 +75,7 @@ test('Global Winrate default documentation points to the actual seed migration',
 });
 
 test('Every execution reopens and hashes the authoritative reference ZIP', () => {
-  assert.match(workflow, /every execution must reopen the exact authoritative Library ZIP/i);
-  assert.match(workflow, /every execution must reopen the exact authoritative Library ZIP/i);
+  assert.match(workflow, /Every execution must reopen the exact authoritative Library ZIP/i);
+  assert.match(workflow, /recompute SHA-256/i);
   assert.match(manifest, /At every execution, reopen.*recompute its SHA-256/i);
 });
