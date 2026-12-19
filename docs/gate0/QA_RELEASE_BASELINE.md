@@ -4672,3 +4672,10 @@ QA assertions and migration checks must be judged against the user-reaffirmed ZI
 - PR #133 and #134 remain open/unmerged. Production deployment remains skipped.
 - Worker v89 at 100%; D1 migration 0028; no production deployment, migration, restore, provisioning or data mutation.
 - Gate 0 remains NO-GO pending exact-head CI/reviews, Owner readiness, public baseline, market rights/mapping, production restore/Worker rollback and live acceptance.
+
+
+## Run 335 continuation — PR #133 exact-head CI closeout — 2026-12-19T16:04:30+07:00
+
+- PR #133 head b9727f93d18ed4c63d050b08ce92c53c6adb73a1, Actions run #2144 / 50468299860 SUCCESS: source pack PASS; full isolated D1 migration chain PASS; npm run check PASS; npm test 424/424 PASS, 0 failed, 0 skipped; production Worker deploy SKIPPED.
+- PR #134 head 29402d1ca71604fccbebb8c0f52963cd35aa801e, Actions run #2145 / 50468349354 remains IN_PROGRESS at validation tests; no pass claimed.
+- PR #133 remains open/unmerged pending independent security review and production Owner parity. PR #134 remains open/unmerged pending CI and review.
