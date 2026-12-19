@@ -8671,3 +8671,25 @@ No production resource or data was changed. D1 read metadata: rows_written=0; ch
 
 - Home (/), Privacy (/privacy) and Terms (/terms) each returned HTTP 200 through Cloudflare Browser Rendering. Privacy and Terms use restrictive CSP with script-src 'none' and frame-ancestors 'none'; X-Frame-Options DENY and other security headers are present.
 - Existing Run 334 screenshots remain the 390×844 raster baseline. Remaining route/asset status, 360/430/desktop captures and approved same-version pixel/SSIM comparison are still open. Public baseline remains PARTIAL.
+
+
+# Current superseding Gate 0 decision — Run 336 (2026-12-19T16:24:29+07:00)
+
+**GATE0_DECISION: NO-GO**
+
+| Gate area | Run 336 evidence | Status |
+|---|---|---|
+| 1. Baseline identity | Main 52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5; Worker v89 at 100%; D1 biner-db UUID verified, 24 tables, migration 0028. Deployed source-to-commit provenance remains BELUM DIKETAHUI. | PARTIAL |
+| 2. Public baseline | /, /privacy, /terms each have HTTP 200 evidence at 390×844. Complete route/asset sweep, remaining viewports and approved same-version pixel/SSIM comparison remain incomplete. | PARTIAL |
+| 3. Frontend | Nine Koin artboards and active Member renderer are mapped in source; complete 14 derived states, three Admin screens, responsive acceptance and deployed v89 parity remain incomplete. | PARTIAL |
+| 4. API | Current source contains Koin API and Owner/Admin controls, but deployed v89 differs from current main. Full live Member/Owner ownership, idempotency, recovery and external-consumer acceptance remain unverified. | NO-GO |
+| 5. DB/ledger | Production D1 remains at 0028; users/sessions lack auth_epoch; Global 50% seed, 50,000 cap and batch-write retirement are not live. Koin account/ledger/round/policy-version tables are empty. | NO-GO |
+| 6. Outcome/Admin | Product authority is PROBABILITY only; profit component 0.85–0.95 and total return 1.85x–1.95x. Production has no live Koin accounts, rounds or policy versions; sampling distribution and factor-lock timing remain unspecified. | NO-GO |
+| 7. Market | Market is visual-only. Provider external-display entitlement, exact pair/timeframe rights, freshness, fallback and production credential remain BELUM DIKETAHUI. | NO-GO |
+| 8. Auth/ownership | PR #133 candidate latest head f19e46144e30ba2534390da56961a46a697ecd06; latest CI #50470936313 queued; fresh security re-review pending. Production Owner=0, owner_guard=0; Owner secret names absent; migration 0034 not live. | NO-GO |
+| 9. QA/release | Previous PR #133 head passed 424/424; new head CI is queued. PR #134 merged with 422/422. Local production-snapshot restore is proven; production restore and Worker rollback are not. Deployment requires explicit manual approvals and Gate 0/backup/rollback evidence. | PARTIAL |
+| 10. Overall | Production parity, Owner, complete public baseline, market rights/mapping, production restore/Worker rollback and live acceptance are incomplete. | **NO-GO** |
+
+Run 336 evidence: evidence/run336-owner-admin-atomic-audit-and-live-parity-20261219.md.
+
+Production D1 read-only metadata: rows_written=0; changed_db=false. No public/auth page, Worker, D1, balance, ledger, round, settlement, user, session, secret, domain or traffic was changed.
