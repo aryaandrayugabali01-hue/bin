@@ -4629,3 +4629,13 @@ QA assertions and migration checks must be judged against the user-reaffirmed ZI
 - Current Time Travel bookmark: `00000390-00000000-00005146-9655c01aef0ec9dd85bddd93bfb3c784`.
 - Cloudflare documentation (updated 2026-12-08) says Time Travel is always on and supports point-in-time restore within 7 days on Workers Free or 30 days on Workers Paid. Actual account plan/retention entitlement remains BELUM DIKETAHUI. Bookmark existence does not prove a restore was performed.
 - Run 332 local restore rehearsal remains the latest local restore evidence; no production restore was executed.
+
+ 
+## Run 334 — exact-head CI and public capture update — 2026-12-19T15:31:21+07:00
+
+- PR #133 head 50b76fce38fc671536626c97af86f3f7caae3da6: Actions run #2125 completed SUCCESS; 423/423 tests passed, 0 failed, 0 skipped. Production deploy job SKIPPED. General Codex code review on this exact head found no major issues; a separate security review request is pending.
+- PR #134 head 202e5d0e121f747bdcd7a63338d38098805933d6: Actions run #2127 IN_PROGRESS; Codex re-review IN_PROGRESS. No merge or pass claimed.
+- Cloudflare Browser Rendering captured production home at 390×844 mobile. PNG SHA-256 57545693a6a419a0899d53931c0ff3ed0f5cb626c9dc950bd783e408a1f8245f; embedded evidence file docs/gate0/evidence/public-home-390-20261219.svg. The capture API did not return origin HTTP status. Subsequent content capture was rate-limited by Cloudflare API (429); route status remains BELUM DIKETAHUI.
+- Production D1 remains migration 0028; local D1 restore evidence from Run 332 is not production restore evidence. No production restore or Worker rollback was run.
+- No production deployment, migration, provisioning, secret write, D1 mutation, balance/ledger/round/settlement mutation, or public/auth source change.
+- Full evidence: [Run 334](evidence/run334-execution-evidence-20261219.md).
