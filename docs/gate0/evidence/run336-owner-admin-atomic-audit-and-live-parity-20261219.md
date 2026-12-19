@@ -77,3 +77,11 @@ Critical blockers still include:
 ## Change boundary
 
 No public/auth pages, production Worker, production D1, balances, ledger, rounds, settlements, users, sessions, secrets, domain or traffic were changed. No migration, DDL, DML, provisioning, restore, rollback or deployment was executed.
+
+
+## Official Cloudflare recovery contract checked 2026-12-19
+
+- D1 Time Travel docs last updated 2026-12-08: production-backend D1 supports point-in-time recovery, with documented retention of 7 days on Workers Free and 30 days on Workers Paid. The actual account plan/retention entitlement remains BELUM DIKETAHUI.
+- Cloudflare explicitly describes D1 Time Travel restore as destructive and in-place, overwriting the database and cancelling in-flight queries. A current bookmark is capability evidence, not restore acceptance.
+- Workers Rollbacks docs last updated 2026-11-19: rollback creates a new deployment with the selected Worker version at 100% traffic; connected resources such as D1 are not rolled back. Worker rollback and D1 recovery therefore require separate rehearsals and compatibility checks.
+- Sources: https://developers.cloudflare.com/d1/reference/time-travel/ and https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/.
