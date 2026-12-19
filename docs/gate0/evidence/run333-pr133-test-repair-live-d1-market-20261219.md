@@ -114,3 +114,10 @@ After exact-head CI and review, continue Owner credential custody/bootstrap QA, 
 - Cloudflare rollback to v88 would create a new deployment routing 100% traffic to v88; D1 and other connected resources remain unchanged. Because migrations 0031–0033 are not yet live, the compatibility of v88 against that future schema remains untested and must be rehearsed on restored local D1 before release.
 - No rollback or traffic change was executed.
 - Official Cloudflare docs: Rollbacks (updated 2026-11-19) https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/ ; Version URLs (updated 2026-12-16) https://developers.cloudflare.com/workers/versions-and-deployments/version-urls/ ; D1 Time Travel (updated 2026-12-08) https://developers.cloudflare.com/d1/reference/time-travel/ .
+
+
+## Additional product-authority audit — sampling distribution
+
+- Main docs inspection found stale product wording: `docs/KOIN_WINRATE_MULTIPLIER_RULES.md` said the profit component is selected uniformly; `docs/KOIN_WINRATE_MULTIPLIER_CONTRACT.md` called the 11 values equally likely.
+- BOS's 19 December clarification locks only the allowed profit component values 0.85–0.95 inclusive, step 0.01. Sampling distribution, seed/entropy, generator mechanism and factor-lock timing remain BELUM DIKETAHUI at product level. Current main source's `secureRandomInt()` rejection sampling is a code fact, not an approved product requirement; Worker v89 parity remains BELUM DIKETAHUI.
+- PR #134 opened on branch `docs/payout-sampling-authority-20261219`, base `0585fea76ab3b957595946a0a293020cf2a555dc`, head `099694e44a6a264c396e0dc252968adde31199e8`; exact-head CI #2126 queued/in progress at capture. Historical 15 December amendment file was not edited.
