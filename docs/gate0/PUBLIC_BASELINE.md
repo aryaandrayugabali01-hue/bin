@@ -1,3 +1,14 @@
+## Run 329 public baseline recheck — 2026-12-19T10:31:28+07:00
+
+- No new live public-route smoke test or same-version screenshot was captured in this run.
+- Existing public evidence remains partial: same-version HTTP status and approved same-viewport historical visual comparison/pixel-diff/SSIM remain BELUM DIKETAHUI.
+- PR #127's Member-only route cleanup is not merged and does not modify public/auth render paths.
+- No public page, route, asset or content was changed. Public baseline remains **PARTIAL / NO-GO**.
+
+Evidence: `evidence/run329-live-authority-ci-d1-reconciliation-20261219-1031wib.md`.
+
+---
+
 ## Current public baseline boundary — Run 327 (2026-12-19)
 
 - Domain: `https://biner.my.id`; production Worker biner v89 at 100% traffic.
