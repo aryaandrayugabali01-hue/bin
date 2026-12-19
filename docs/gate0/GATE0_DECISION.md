@@ -8154,3 +8154,18 @@ Critical open items: live Owner/session parity; Owner bootstrap custody and bind
 - Test output: **413 passed, 0 failed, 0 skipped, 0 todo**. New test #121, “Member ownership reads ignore client user_id and all Koin GET endpoints are read-only”, passed.
 - Deploy job `155536069860` was **SKIPPED**. No Worker deployment occurred.
 - PR #126 remains draft/open/mergeable. This closes the candidate CI validation only; it does not close live Owner/session parity, payout/BATCH_QUOTA, public baseline, or restore/rollback blockers.
+
+
+## Run 318 decision update (2026-12-19T07:29:43+07:00)
+
+**Decision: NO-GO.**
+
+Candidate source now enforces Admin/Owner role-to-cookie mapping at the Koin Admin session boundary and expands isolated Wrangler/D1 regression coverage. The Koin engine already had a shared `admin|owner` role gate for all `/api/admin/koin/*` paths; the change is defense-in-depth and does not establish a previously exploitable privilege escalation. Exact-head CI `50418365147` was still running at capture, so no final test pass is claimed.
+
+Production evidence remains critical: Worker v89 at 100% is older source than current main; Owner secret names are absent; Owner and `owner_guard` rows are 0; one active Admin and four active Members exist; all Koin account/ledger/round/policy rows are empty. No Owner identity, approver, custodian, or recovery authority is established. Production D1 checks are SELECT-only with `rowsWritten=0`.
+
+No production Worker, traffic, D1 schema/data, balance, ledger, round, settlement, user, session, secret, domain, or public/auth page changed. Candidate PR #126 remains draft and unmerged.
+
+Critical open items: production Owner custody/bootstrap and Worker source parity; payout/BATCH_QUOTA/stake contract reconciliation; public HTTP and same-viewport screenshot baseline; live A/B Koin isolation; D1 restore and Worker rollback rehearsal. Gate 0 remains **NO-GO** for functional rounds, ledger/schema changes, provisioning, or production deployment.
+
+Evidence: `docs/gate0/evidence/run318-owner-admin-session-role-parity-20261219-0729wib.md`.
