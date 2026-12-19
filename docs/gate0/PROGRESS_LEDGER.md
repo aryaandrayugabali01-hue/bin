@@ -6596,3 +6596,9 @@ Evidence: `docs/gate0/evidence/run323-koin-ab-isolation-recovery-20261219-0858wi
 - Updated the existing recurring automation “BINER v1.1 → Eksekusi Sampai Selesai” at 2026-12-19T02:51:21Z.
 - Added highest-priority 15/19 December BOS authority overrides and corrected the original active payout rule to 0.85–0.95 profit / 1.85x–1.95x total. Corrected the original mode statement to PROBABILITY only and BATCH_QUOTA retired; also pinned 50.00% Global default, 50,000 cap, non-cash boundary and stale PR closures.
 - Verified the automation prompt no longer contains an active 0.89–0.95 or “PROBABILITY or BATCH_QUOTA” instruction. The only 0.89–0.95 occurrence is explicitly labelled obsolete in the override.
+
+
+### Run 327 latest validation snapshot
+
+- Audit branch Actions run #50433470251 completed **SUCCESS** on head `23ffda3f5c7aab8ee476afc8a05adcc1ba08b3e3`; source pack, dependency installation, full isolated D1 migration and validation/regression tests passed; deploy skipped. Subsequent audit branch commits through `8c9883c4511b4e2baac75339cd03f34eafbaed45` are documentation/evidence-only.
+- PR #127 current head `e2c68c6eeb82bbce48ae269cc93946b5b6c1ee7b`; Actions #50433956503 is IN_PROGRESS in validation/regression tests after source pack, dependency installation and full isolated D1 migration succeeded. No final pass is claimed yet.
