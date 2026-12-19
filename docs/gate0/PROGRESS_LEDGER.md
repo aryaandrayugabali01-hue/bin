@@ -7009,3 +7009,9 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - Settlement trigger enforces profit 85–95 and total multiplier 18,500–19,500 bp. Koin accounts/ledger/rounds/policy versions remain empty.
 - D1 query metadata: rows_read=137; rows_written=0; changed_db=false.
 - Detailed evidence appended to DATABASE_LEDGER_MAP.md and OUTCOME_ADMIN_AUDIT.md.
+
+
+## Run 336 continuation — production D1 bookmark availability — 2026-12-19
+
+- Read-only Cloudflare D1 Time Travel bookmark GET returned 00000390-00000000-00005146-9655c01aef0ec9dd85bddd93bfb3c784.
+- No restore request was made. Bookmark availability is not restore acceptance; account retention entitlement remains BELUM DIKETAHUI.
