@@ -1184,3 +1184,10 @@ Official evidence:
 - Deployed v89 `src/market-data.js` blob equals current main blob `d6913319fcdf4268022f8ef6cee02b157f24fc43`.
 - Source providers are Kraken, Binance and CoinGecko for the legacy ticker feed; chart feed uses Binance then Kraken, with 5-second cache and up to 60-second stale fallback. Gold is mapped through PAXG proxy.
 - Required Koin symbols `BTC/USDT`, `ETH/USDT`, `XAU/USD`, `EUR/USD` and required `30m` timeframe are not implemented by this module. Koin Arena UI displays placeholders and does not call the market endpoint. Provider permission/terms acceptance for the intended Koin display remains **BELUM DIKETAHUI**.
+
+## Run 346 — deployed Market Reference parity and provider gate
+
+- Deployed v89 source scan found no exact `XAU/USD`; legacy Koin symbols remain `.vxc`. Current main `src/market-data.js` uses Kraken/Binance/CoinGecko fallback, 5-second ticker cache, 60-second maximum stale cache and 5–7-second request timeouts; PAXG is a gold proxy, not XAU/USD; EUR/USD and 30m are absent from the legacy mapping.
+- PR #124 remains open/unmergeable. Its Twelve Data candidate adds target symbol/timeframe handling, D1 cache and retry support, but external-display plan, region/exchange rights, exact BTC/USDT and ETH/USDT pair mapping, and production secret availability remain BELUM DIKETAHUI.
+- PR #124 migration 0034 (`koin_market_cache`) conflicts with PR #133 migration 0034 (`auth_epoch`). The candidates cannot both merge unchanged; future integration requires ordered migration renumbering/rebase and full isolated-D1 revalidation.
+- Market Reference remains visual-only and not an outcome/payout/Koin-value input. Acceptance remains NO-GO.
