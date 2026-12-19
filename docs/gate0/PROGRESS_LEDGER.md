@@ -6691,3 +6691,13 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - Main push validation run `50450304756` remains in progress; production Worker is still v89/100% and D1 still 0028 by read-only recheck.
 - Next: wait for PR #130 and main push checks, merge PR #130 only if all pass and deploy remains skipped, then open/close the sentinel-only PR to run the local restore workflow.
 
+---
+
+## Run 331 addendum — G0-PUBLIC-AUTH-FREEZE-034
+
+- Timestamp: 2026-12-19T12:48:28+07:00.
+- PR #130 merged as `d73dcf509923eac7418405d4f0d988b3c61dc13e`; main CI `50450739781` in progress; deploy job pending verification.
+- PR #131 sentinel-only restore trigger produced no workflow run and was closed without merge. Workflow dispatch remains unavailable through connected tools; actual restore is still blocked.
+- PR #127 shared `src/ui.js` impact reviewed: public/auth branch of `render()` and `isPublicLandingRoute`, `publicLandingView`, `authView` are identical to main; added FNV-64 regression fingerprints. CI `50450719685` in progress.
+- Next: finish PR #127 and main CI; keep PR #127 unmerged until public live baseline is available. Continue independent Gate0 Owner, market-license and D1 parity evidence.
+
