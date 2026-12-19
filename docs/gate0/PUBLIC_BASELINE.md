@@ -2594,3 +2594,11 @@ Deployed v89 still exposes a selectable Top Up tab and a `Pratinjau Detail Top U
 - The snapshot returned 580,921 characters of rendered HTML and 3,119 characters of Markdown. No screenshot was captured in this request; Run 334's 390×844 screenshot/hash remains the latest raster evidence.
 - Subsequent privacy/terms snapshot requests were rate-limited by Cloudflare Browser Rendering API (HTTP 429 from the API). This is not an origin response; their current origin status remains BELUM DIKETAHUI.
 - Overall public baseline remains PARTIAL / NO-GO: homepage status verified, but privacy/terms status, complete route/asset status, remaining viewports, approved same-version comparison and pixel/SSIM remain open.
+
+
+## Run 335 continuation — privacy origin response — 2026-12-19T16:08:37+07:00
+
+- Cloudflare Browser Rendering /content for https://biner.my.id/privacy returned page status 200, final URL unchanged, title “Kebijakan Privasi | BINER”, HTML length 19,368 characters.
+- Response headers: CSP present with script-src 'none' and frame-ancestors 'none'; X-Frame-Options DENY; X-Content-Type-Options nosniff; Referrer-Policy strict-origin-when-cross-origin; Permissions-Policy disables camera, microphone and geolocation.
+- The subsequent /terms request was rate-limited by the Cloudflare Browser Rendering API (429); this is not an origin response. Terms status remains BELUM DIKETAHUI.
+- Public baseline remains PARTIAL / NO-GO: home and privacy status verified 200; terms and full route/asset status, all viewports and approved same-version visual comparison remain incomplete.
