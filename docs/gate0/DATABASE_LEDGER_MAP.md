@@ -1,3 +1,11 @@
+
+
+## Run 330 — production D1 exact recheck — 2026-12-19T11:35:28+07:00
+
+- Production D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; 24 tables; 28 applied migrations; latest `0028_winrate_multiplier_contract.sql`.
+- User aggregate: 1 active Admin, 4 active Members, 0 Owner. `owner_guard` 0; `koin_accounts` 0; `koin_admin_operations` 0; `koin_ledger` 0; `koin_rounds` 0; `koin_policy_versions` 0; `koin_policy_audit` 0; `koin_policy_batches` 0.
+- `koin_policy_control` has one row and is not paused. Current production stake trigger remains 100–100,000 Koin; payout trigger accepts 85–95% profit and 1.85x–1.95x total multiplier; round trigger is PROBABILITY-only. Batch table still has only no-delete guard, not 0033 insert/update retirement guards.
+- Migrations 0031/0032/0033 exist in main but are not applied to production. All SQL in this run was read-only: `rows_written=0`; `changed_db=false`.
 ## Run 329 production D1 schema and ledger parity
 
 - Live database: `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`; 24 tables; applied migration head **0028**.
