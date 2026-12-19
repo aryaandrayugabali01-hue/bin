@@ -4784,3 +4784,12 @@ Workflow: [run #12 / 50494742301](https://github.com/aryaandrayugabali01-hue/bin
 - Scope limitation: this verifies a current production export and local restore/migration rehearsal. It does not prove Cloudflare point-in-time backup restoration, production D1 restore, or Worker rollback. Those remain unverified.
 
 No production D1 writes, migrations, user/account/ledger/round mutations, Worker deployment or traffic changes occurred.
+
+
+## Run 341 — PR #133 exact-head validation status — 2026-12-19T21:01:01+07:00
+
+- PR #133 head: `ccdb4546fd6702b94c4e5223200d383e355a8dc5`.
+- Actions run #2164 / `50495983127`: job `validate` remains IN PROGRESS. Source packing, dependency installation and full migration history on isolated local D1 have completed successfully; the `Validate source and regression tests` step is still running.
+- No `npm run check` or `npm test` pass is claimed for this new head until the validation step completes. No production deployment job was triggered by this candidate update.
+- Previous exact-head PR #133 run #2162 passed 428/428 tests, but that result does not cover the new Run 341 rate-limit ordering change.
+- Production Worker v89/D1 0028 remain unchanged. Gate 0 remains NO-GO pending candidate validation/security review, production parity, Owner readiness, public baseline, market entitlement and rollback/live acceptance.
