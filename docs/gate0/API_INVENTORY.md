@@ -1,3 +1,20 @@
+## Current main API contract reconciliation — Run 327 (2026-12-19)
+
+This section is current source-level evidence; older “no Koin API on main” statements below are historical and superseded.
+
+- `src/index.js` dispatches `/api/koin/*` and `/api/admin/koin/*` to `handleKoinRequest` in `src/koin-engine.js`; the scheduled Worker invokes `settleDueRounds`.
+- Member routes: GET `/api/koin/policy`, GET `/api/koin/account`, GET/POST `/api/koin/rounds`, GET round detail, GET `/api/koin/ledger`.
+- Admin routes: GET `/api/admin/koin/overview`, GET/POST `/api/admin/koin/policies` (Global and Per User), POST `/api/admin/koin/pause`, POST `/api/admin/koin/accounts/:userId/provision`, GET `/api/admin/koin/audit`, GET `/api/admin/koin/batches` (historical read-only listing).
+- Member ownership is session-derived: account, round and ledger handlers use the server-resolved `user.id`; round creation does not trust a free client-supplied owner ID. Per User target IDs are Admin-only policy inputs.
+- Active policy writes/rounds are PROBABILITY only. BATCH_QUOTA is retired; the historical batch GET does not enable batch allocation.
+- Payout is 0.85–0.95 profit / 1.85x–1.95x total including stake. Admin Winrate 0–100% controls outcome separately. The ZIP's 0.89–0.95 wording is obsolete.
+- There is no Top Up/payment/invoice/checkout API in the Koin engine. Legacy deposit/withdrawal/exchange routes are separate legacy financial routes and are centrally retired; they are not Koin operations.
+- Production Worker v89 and D1 migration 0028 remain older than current main; Koin operational rows are zero. Source/API existence does not prove deployed runtime acceptance.
+
+Evidence: Run 327 evidence and `src/koin-engine.js` route dispatch. Gate 0 remains NO-GO.
+
+---
+
 ## Run 304 — current main Koin API revalidation (2026-12-18)
 
 Verified source handlers in `src/koin-engine.js`:
