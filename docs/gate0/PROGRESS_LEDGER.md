@@ -6969,3 +6969,9 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - Main merge commit: 52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5. The merge is documentation/test-only and makes the 19 December payout authority and supersession of both stale 15 December payout clauses active on main.
 - PR #133 remains open/unmerged at b9727f93d18ed4c63d050b08ce92c53c6adb73a1; exact-head CI #2144 passes 424/424, but independent security re-review and production Owner/auth_epoch parity remain pending.
 - No production Worker/D1 deployment or mutation. Gate 0 remains NO-GO.
+
+
+## Run 335 continuation — public privacy status — 2026-12-19T16:08:37+07:00
+
+- Fresh Browser Rendering /content confirms /privacy HTTP 200, title Kebijakan Privasi | BINER, 19,368 HTML characters and restrictive CSP/security headers.
+- A subsequent /terms request was rate-limited by Cloudflare API (429); no origin status inferred. Home and privacy status verified; terms remains BELUM DIKETAHUI.
