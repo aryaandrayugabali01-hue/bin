@@ -7066,3 +7066,17 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - SQL was SELECT-only; rows_written=0; changed_db=false. No production resource/data or public/auth page changed.
 - Gate 0 remains NO-GO. Evidence: `docs/gate0/evidence/run338-pr133-exact-ci-live-d1-20261219.md`.
 - Next task: `G0-RUN339-PR133-EXPLICIT-SECURITY-REVIEW-CLOSEOUT-OWNER-PARITY-PUBLIC-MARKET-RESTORE`.
+
+
+## Run 339 — live D1 and Owner/market parity evidence — 2026-12-19T19:22:50+07:00
+
+- Task ID: `G0-RUN339-LIVE-PARITY-AUTH-MARKET-AND-REVIEW`.
+- Authority package reopened: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; CRC PASS.
+- Main SHA: `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5`. Existing audit branch: `audit/gate0-v11`; evidence file commit `406c92896097463ca44dd57fa9713daa4cb6052d`.
+- Rechecked Cloudflare Worker v89/100%, D1 UUID/binding and migration history 0001–0028. SELECT/PRAGMA confirmed Owner=0, owner_guard=0, Koin account/ledger/round/policy rows=0, users/sessions lack auth_epoch, live stake max=100,000 Koin, and batch table lacks INSERT/UPDATE retirement triggers.
+- Rechecked live Worker binding names only: Admin/Google + DB; Owner/bootstrap and Twelve Data names absent. No secret values accessed.
+- Rechecked main market source provider/mapping/freshness behavior and PR #133 exact-head state. Posted explicit security-review request on PR #133 comment `7867030769`; no review result claimed.
+- CI evidence: main push run #2146 / `50468845076` SUCCESS; PR #133 run #2160 / `50481030140` SUCCESS, 428/428, deploy SKIPPED. Seven review threads resolved; general review no-major-issues; explicit security review pending.
+- Production SQL metadata: `rows_written=0`, `changed_db=false`. No production Worker/D1/public/auth/user/session/secret/ledger/round/settlement change.
+- Gate 0 remains NO-GO.
+- Next exact task: recheck PR #133 explicit security review and Owner bootstrap readiness, then continue the public route/viewport sweep and isolated D1 restore/Worker rollback rehearsal; market rights and exact symbol/timeframe gaps remain open.
