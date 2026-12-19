@@ -3554,3 +3554,12 @@ Evidence: `evidence/run322-owner-custody-source-parity-20261219.md`.
 - Cloudflare secret-name inventory contains only `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`; no Owner credential secret is bound. Values were not read.
 - Production Member/Admin A/B resource-tampering acceptance and Owner bootstrap/custody remain unverified.
 - Evidence: [Run 333](`docs/gate0/evidence/run333-pr133-test-repair-live-d1-market-20261219.md`).
+
+
+## Run 333 final PR #133 validation — 2026-12-19
+
+- PR #133 latest head `50b76fce38fc671536626c97af86f3f7caae3da6`: exact-head CI #2125 SUCCESS, 423/423 tests, 0 failed, 0 skipped; production deploy skipped.
+- Test-only changes corrected the batch-audit static assertion and concurrent Admin session fixture. The prior P1 review thread is replied to and resolved. No runtime code was changed in these two commits.
+- A fresh Codex re-review was requested on the latest head; no new review result had arrived at capture. Independent security review remains pending, so PR #133 is not merge-approved.
+- Production Owner row/guard remain 0; Owner credential secret names remain absent.
+- Evidence: [Run 333](`docs/gate0/evidence/run333-pr133-test-repair-live-d1-market-20261219.md`).
