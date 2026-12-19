@@ -8839,3 +8839,23 @@ This closes the exact deployed-source identity question only. It does not close 
 - `npm run check` PASS; `npm test` 422/422 PASS; temporary SQL files deleted.
 - This closes the non-destructive current-snapshot export/local-restore rehearsal. It does not prove Cloudflare point-in-time backup restoration or production Worker rollback.
 - Restore/rollback area is PARTIAL, not GO. Overall Gate 0 remains NO-GO.
+
+
+## Run 341 — current-source parity and auth candidate update — 2026-12-19T20:54:13+07:00
+
+**GATE0_DECISION: NO-GO**
+
+| Gate area | Run 341 evidence | Status |
+|---|---|---|
+| 1. Baseline identity | Main `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5`; Worker v89 at 100%; D1 binding/UUID and migration 0028 rechecked. | PASS (identity only) |
+| 2. Public baseline | Web renderer could not access the live domain; existing screenshots/route evidence remain, but complete current route/asset and same-viewport 360/390/430/desktop comparison remain incomplete. | PARTIAL |
+| 3. Frontend | Current main source is known, but deployed v89 `src/ui.js` differs; all 14 states, 3 Admin screens and responsive deployed acceptance remain incomplete. | NO-GO |
+| 4. API | Deployed v89 `src/index.js` differs from main. PR #133 control-login rate-limit fix is candidate-only; exact-head CI and explicit security review pending. | NO-GO |
+| 5. DB/ledger | Production migration head 0028; Owner/owner_guard 0/0; no Koin rows; 50,000 cap, Global seed, auth_epoch and batch-table INSERT/UPDATE retirement guards not live. | NO-GO |
+| 6. Outcome/Admin | Deployed Koin engine differs from current main; production schema has not applied 0030–0033. Live payout trigger range is correct, but policy/round parity and live acceptance are absent. | NO-GO |
+| 7. Market | Deployed/current market module still lacks exact XAU/USD, EUR/USD and 30m. CoinGecko API Terms include a gambling-use restriction; BINER applicability and provider permission remain unconfirmed. | NO-GO |
+| 8. Auth/ownership | Owner identity/guard/bootstrap bindings and auth_epoch remain absent in production. PR #133 candidate auth fix is not deployed and awaits CI/security review. | NO-GO |
+| 9. QA/release | Current snapshot local-restore rehearsal passed earlier; Cloudflare PIT restore and Worker rollback/live acceptance remain unverified. PR #133 new validation is in progress. | PARTIAL |
+| 10. Overall | Production parity, Owner readiness, public baseline, market rights/mapping, restore/rollback and live acceptance remain incomplete. | **NO-GO** |
+
+Evidence: [Run 341](evidence/run341-live-source-parity-control-login-market-licensing-20261219.md). Production D1 reads were SELECT-only; `rows_written=0`; `changed_db=false`. No production resource or public/auth UI changed. Only non-production PR #133 auth backend source/test and audit-branch documentation changed.
