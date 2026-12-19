@@ -3777,3 +3777,12 @@ Synthetic D1 regression CI #2167 reproduced a real stale Owner write: after Owne
 ## Run 344 supplemental — Owner race fix CI passed
 
 Current PR #133 head `c223ab0a033a82e5589ff2103ddaaa64d251c629` passed CI #2169: `npm run check` and `npm test` **433/433**, including three synthetic stale-session race tests for Owner Admin freeze, Member Owner bootstrap and Owner session recovery. The Owner write SQL now binds the captured active Owner generation in the same D1 batch. Independent exact-head Codex review is still blocked by usage limit (request `7870862946`, response `7870866293`). PR remains open/unmerged; production Owner/auth_epoch parity is still absent. Evidence: `evidence/run344-pr133-owner-epoch-fix-validation.md`.
+
+
+## Run 345 — PR #133 and live Owner/session recheck (2026-12-19T23:54:19+07:00; Asia/Jakarta)
+
+- PR #133 remains OPEN/UNMERGED at head `c223ab0a033a82e5589ff2103ddaaa64d251c629`; base SHA `0585fea76ab3b957595946a0a293020cf2a555dc` is behind current main `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5`.
+- Latest candidate CI run `50513163390` passed validation; production deploy job was skipped.
+- GitHub review state remains COMMENTED only, with 9 review threads unresolved and no independent APPROVED security review.
+- Production D1 remains migration 0028; active Owner=0, owner_guard=0; users/sessions lack auth_epoch. Candidate migration 0034 is not live.
+- Gate 0 auth/Owner remains NO-GO. Evidence: `evidence/run345-live-authority-worker-d1-20261219-2354wib.md`.
