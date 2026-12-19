@@ -6701,3 +6701,13 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - PR #127 shared `src/ui.js` impact reviewed: public/auth branch of `render()` and `isPublicLandingRoute`, `publicLandingView`, `authView` are identical to main; added FNV-64 regression fingerprints. CI `50450719685` in progress.
 - Next: finish PR #127 and main CI; keep PR #127 unmerged until public live baseline is available. Continue independent Gate0 Owner, market-license and D1 parity evidence.
 
+---
+
+## Run 331 final live recheck — G0-LIVE-PARITY-035
+
+- Timestamp: 2026-12-19T12:50:16+07:00; main HEAD `d73dcf509923eac7418405d4f0d988b3c61dc13e`; audit branch HEAD before this entry `d1c5640c317e20b10b8ca5a6365d7ee5c3ef50ca`.
+- Cloudflare live recheck after PR #130: Worker v89 `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100% traffic; D1 migration 0028; 1 active Admin, 4 active Members, 0 Owner.
+- Live trigger set confirms `koin_policy_batches_no_delete` only; no 0033 batch INSERT/UPDATE guards. Round triggers still include probability-only and stake-bound validation. SELECT metadata: rows_written=0; changed_db=false.
+- PR #127 CI `50450719685` and main push CI `50450739781` remain in source/regression-test step; no production deploy job has appeared. PR #128 remains 412/412 PASS; PR #124 remains 438/438 PASS with external data rights unknown.
+- Restore workflow still did not run; PR #131 closed without merge. Gate 0 NO-GO.
+
