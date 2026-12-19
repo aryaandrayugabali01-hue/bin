@@ -724,6 +724,24 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
       cookieName:'biner_admin_session', token:lateAdminToken
     });
     assert.equal(lateAdminPortal.status, 401, 'late login session must not become valid after reactivation');
+    // Reproduce the exact sessionForUser INSERT after reactivation with a login
+    // that captured auth_epoch=0 before the freeze/reactivation transition.
+    const staleLoginToken = 'qa-stale-login-after-reactivate-' + randomUUID();
+    const staleLoginTokenHash = hash(staleLoginToken);
+    await executeSqlFile(workspace, persistDir, 'seed-stale-login-after-reactivate.sql',
+      'INSERT INTO sessions (token_hash,user_id,expires_at,auth_epoch) ' +
+      'SELECT ' + sqlLiteral(staleLoginTokenHash) + ',u.id,' + sqlLiteral(expires) + ',u.auth_epoch ' +
+      'FROM users u WHERE u.id=' + sqlLiteral(adminId) + " AND u.status='ACTIVE' AND u.auth_epoch=0;"
+    );
+    const staleLoginSessionCount = queryRows(workspace, persistDir,
+      'SELECT COUNT(*) AS sessions FROM sessions WHERE token_hash=' + sqlLiteral(staleLoginTokenHash)
+    )[0];
+    assert.equal(Number(staleLoginSessionCount.sessions), 0, 'sessionForUser must reject a pre-freeze auth epoch after reactivation');
+    const staleLoginPortal = await api(base, '/api/admin/koin/overview', {
+      cookieName:'biner_admin_session', token:staleLoginToken
+    });
+    assert.equal(staleLoginPortal.status, 401, 'a login that captured a stale auth generation must not authenticate after reactivation');
+
     const staleAfterReactivateToken = 'qa-stale-after-reactivate-' + randomUUID();
     await executeSqlFile(workspace, persistDir, 'seed-stale-after-reactivate-session.sql',
       'INSERT INTO sessions (token_hash,user_id,expires_at,auth_epoch) VALUES (' +
