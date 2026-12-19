@@ -7044,3 +7044,11 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - Evidence: docs/gate0/evidence/run337-auth-generation-race-and-live-d1-20261219.md.
 - Gate 0 remains NO-GO.
 - Next exact task: G0-RUN338-PR133-CI-SECURITY-REVIEW-AND-MAIN-SYNC-THEN-OWNER-PARITY.
+
+
+## Run 337 continuation — review-thread and public-rendering status — 2026-12-19T17:30+07:00
+
+- PR #133 exact head 272b2550f60b783ef6a7785cf546c5e4d7429df6 remains OPEN/UNMERGED. CI #50476947096 is IN_PROGRESS at “Validate source and regression tests”; isolated local migration step completed. Job-log endpoint returned 404 while the job was running; this is not a test result or failure.
+- Inline review threads still show unresolved P1 static Admin-audit assertion thread PRRT_kwDOWLwST87GcWXo and unresolved P2 Admin reactivation/login race threads PRRT_kwDOWLwST87GdQjK and PRRT_kwDOWLwST87GdVCS. Existing replies describe fixes on older heads; resolution must wait for exact-head CI and review evidence.
+- Browser Rendering public sweep: / returned HTTP 200, final URL https://biner.my.id/, title “Biner | BINER”, no-store and restrictive CSP. Remaining 13 route requests were rate-limited by Cloudflare Browser Rendering API (429); no status is inferred for those routes. Retry sequentially in a later run.
+- Gate 0 remains NO-GO. No production resource changed.
