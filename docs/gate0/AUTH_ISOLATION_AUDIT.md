@@ -3697,3 +3697,11 @@ The deployed v89 source map confirms the Worker includes `/api/owner/bootstrap` 
 - Production user role counts remain 1 ACTIVE Admin, 4 ACTIVE Members, 0 Owner; `owner_guard` count 0.
 - This confirms an environment/schema blocker, not a proven source defect. PR #133's Owner/auth-generation candidate remains non-production and cannot establish production Owner readiness.
 - Both PRAGMA queries were read-only; `rows_written=0`. No production change occurred.
+
+
+## Run 340 — candidate stale Admin write fence validation
+
+- PR #133 candidate `d6c01ab80c9b4b7925509c5d33050e2b12814f88` now fences Global/Per User policy creation, Global pause/resume and manual provisioning against the actor's current ACTIVE status and captured auth_epoch in the protected SQL statement/transaction.
+- Local D1 integration regression passes on exact-head Actions #2162: 428/428 tests; `npm run check` and full isolated migrations PASS. Production deploy SKIPPED.
+- The P2 in-flight Admin write review thread is resolved. Explicit security re-review requested on exact head; formal receipt pending.
+- Production still has no auth_epoch columns, Owner identity or Owner/bootstrap secret bindings. This candidate does not change production parity.

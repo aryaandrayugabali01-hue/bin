@@ -8801,3 +8801,10 @@ Evidence: `evidence/run340-admin-freeze-inflight-write-guard-20261219.md`. Produ
 - PR #133 commit `ef23a2b88f0d2c0613bb6295e6e436a62d2333ed` CI #2161 failed one integration test because the test called the Admin API before migration 0034 added `auth_epoch`; 427/428 passed. The source guard was not shown to fail.
 - Test sequencing corrected on commit `d6c01ab80c9b4b7925509c5d33050e2b12814f88`; new exact-head CI #2162 queued. Security review remains pending.
 - Gate 0 remains **NO-GO**; no production or public/auth resource changed.
+
+
+## Run 340 exact-head CI follow-through — Gate 0 decision unchanged (2026-12-19)
+
+- PR #133 head `d6c01ab80c9b4b7925509c5d33050e2b12814f88`; Actions #2162 SUCCESS: isolated D1 migrations PASS, `npm run check` PASS, `npm test` 428/428 PASS, deploy SKIPPED.
+- The P2 stale Admin write thread is resolved. Explicit security review was requested against this exact head in PR comment `7868145940`; no formal security review receipt yet.
+- This validates only the non-production candidate. Production remains Worker v89 / D1 migration 0028 without Owner, owner_guard or auth_epoch. **GATE0_DECISION remains NO-GO.**

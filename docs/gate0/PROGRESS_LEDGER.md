@@ -7132,3 +7132,13 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - Fresh external web-renderer probes for `/`, `/privacy`, `/terms`, `/login` and `/register` returned “URL is not accessible via this tool”. This is an access/tool limitation only; no origin HTTP status is inferred.
 - Existing Cloudflare Browser Rendering evidence for canonical public routes remains; complete route/asset and multi-viewport baseline is still open.
 - `PUBLIC_BASELINE.md` updated; no public page or deployment changed.
+
+
+### Run 340 exact-head CI/security follow-through — 2026-12-19
+
+- PR #133 exact head: `d6c01ab80c9b4b7925509c5d33050e2b12814f88`.
+- Actions #2162 / `50494024419`: **SUCCESS**. Full D1 migration history on isolated local D1 PASS; `npm run check` PASS; `npm test` PASS, 428/428 (0 failed, 0 skipped); production deploy SKIPPED.
+- The first run #2161 failure was test sequencing only; the Admin API fixture now runs after migration 0034 adds `auth_epoch`. The migration-0030 legacy-round fixture remains isolated QA-only.
+- P2 stale Admin in-flight write thread `PRRT_kwDOWLwST87GfPnK` is resolved after exact-head CI. Reply records: initial fix `4988103132`, test-order correction `4988108045`.
+- Explicit security review requested on exact head in PR conversation comment `7868145940`. No formal security review receipt is present yet; do not merge or claim security sign-off.
+- Gate 0 remains NO-GO because production Owner/auth_epoch bindings and schema are absent, market rights/mapping remain incomplete, public baseline remains partial, and production restore/Worker rollback/live acceptance remain unverified.

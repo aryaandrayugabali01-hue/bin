@@ -72,3 +72,11 @@ No public page, auth page, production Worker, production D1 schema/data, balance
 - Exact-head CI #2161 failed 427/428: the test fixture called the Admin policy API before migration 0034 created `auth_epoch`. Error: `no such column: actor.auth_epoch`.
 - Corrected the isolated test sequence on PR branch commit `d6c01ab80c9b4b7925509c5d33050e2b12814f88`; migration-0030 historical-round fixture is inserted directly in isolated QA D1, and the Admin API is exercised after migration 0034.
 - Exact-head CI #2162 / `50494024419` is queued. The P2 review thread remains open. No CI pass claimed.
+
+
+## Run 340 final exact-head validation
+
+- Candidate head advanced to `d6c01ab80c9b4b7925509c5d33050e2b12814f88`.
+- Actions #2162 / `50494024419` SUCCESS: full isolated D1 migrations PASS, `npm run check` PASS, `npm test` 428/428 PASS (0 failures, 0 skipped), production deploy SKIPPED.
+- The P2 review thread `PRRT_kwDOWLwST87GfPnK` is resolved. Explicit security review requested on exact head in PR comment `7868145940`; no formal security receipt yet.
+- PR #133 remains OPEN/UNMERGED. Production Worker/D1 and all user/account data remain unchanged.
