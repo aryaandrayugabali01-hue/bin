@@ -121,3 +121,11 @@ After exact-head CI and review, continue Owner credential custody/bootstrap QA, 
 - Main docs inspection found stale product wording: `docs/KOIN_WINRATE_MULTIPLIER_RULES.md` said the profit component is selected uniformly; `docs/KOIN_WINRATE_MULTIPLIER_CONTRACT.md` called the 11 values equally likely.
 - BOS's 19 December clarification locks only the allowed profit component values 0.85–0.95 inclusive, step 0.01. Sampling distribution, seed/entropy, generator mechanism and factor-lock timing remain BELUM DIKETAHUI at product level. Current main source's `secureRandomInt()` rejection sampling is a code fact, not an approved product requirement; Worker v89 parity remains BELUM DIKETAHUI.
 - PR #134 opened on branch `docs/payout-sampling-authority-20261219`, base `0585fea76ab3b957595946a0a293020cf2a555dc`, head `099694e44a6a264c396e0dc252968adde31199e8`; exact-head CI #2126 queued/in progress at capture. Historical 15 December amendment file was not edited.
+
+
+## D1 Time Travel capability refresh — Run 333
+
+- Cloudflare D1 metadata confirms `biner-db` version `production`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, 24 tables, file size 438272 bytes.
+- Current Time Travel bookmark: `00000390-00000000-00005146-9655c01aef0ec9dd85bddd93bfb3c784`.
+- Cloudflare documentation (updated 2026-12-08) says Time Travel is always on and supports point-in-time restore within 7 days on Workers Free or 30 days on Workers Paid. Actual account plan/retention entitlement remains BELUM DIKETAHUI. Bookmark existence does not prove a restore was performed.
+- Run 332 local restore rehearsal remains the latest local restore evidence; no production restore was executed.
