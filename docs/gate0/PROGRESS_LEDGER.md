@@ -7303,3 +7303,17 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - Three synthetic D1 race tests pass: stale Owner Admin freeze, stale Member bootstrap, stale Owner recovery. Full migrations through 0034 applied only to isolated local CI D1.
 - Deployment job skipped. PR remains open/unmerged. Exact-head Codex review blocked by usage limit (comment `7870866293`).
 - Production unchanged. Next: verify production-safe Owner parity plan, continue public route/asset and restore/rollback evidence; retry independent review only when available.
+
+
+## Run 345 — G0-RUN345-AUTHORITY-MAIN-WORKER-D1-READONLY
+
+- Timestamp: 2026-12-19T23:54:19+07:00 (Asia/Jakarta).
+- Authority ZIP reopened and verified: SHA-256 exact match; archive integrity PASS; manifest 64/64 PASS.
+- Main HEAD: `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5`; audit branch before update: `audit/gate0-v11` at `ed42d17b71eb7d050eab46ec3d77e2ac35893164`.
+- Inspected Cloudflare Worker architecture, GitHub PR #127/#133/#135, PR #133 review threads/CI, and production D1 tables, schema and Koin triggers.
+- Production D1 query: migration 0028; Owner=0; owner_guard=0; Koin accounts/operations/ledger/rounds/policies/audit/batches=0; live stake cap still 100,000 Koin; batch insert/update retirement guards absent; payout trigger 85–95 and 1.85x–1.95x.
+- CI evidence: PR #133 run 50513163390 PASS; PR #135 run 50494918347 PASS; deployment jobs SKIPPED.
+- Deliverable: `docs/gate0/evidence/run345-live-authority-worker-d1-20261219-2354wib.md`; related Gate 0 decision, database and auth reports updated.
+- Production boundary: no public/auth page, Worker, D1, balance, ledger, round, settlement, user or session changed. D1 rows_written=0; changed_db=false.
+- Gate 0 remains NO-GO.
+- Next task: sync PR #133 to current main; resolve 9 review threads; obtain independent APPROVED security review; rerun exact-head CI.
