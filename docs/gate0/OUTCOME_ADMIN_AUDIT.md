@@ -1814,3 +1814,12 @@ Current main source facts:
 - Production D1 settlement trigger validates the 85–95 profit component and 1.85x–1.95x total return including stake. Admin Winrate remains a separate policy field; no active policy version exists in production.
 - Current main selects the outcome server-side when creating a round and stores a policy snapshot; current main selects the profit component in `settleDueRounds()`. That is a current-source implementation fact only. Under the 19 December product clarification, sampling distribution and factor-lock timing remain **BELUM DIKETAHUI** at product level.
 - Production policy-control row is unpaused; no Global seed or Koin account/round rows exist. Gate 0 remains NO-GO.
+
+
+
+## Run 343 — deployed outcome/policy source check (2026-12-19T22:33:35+07:00 (Asia/Jakarta))
+
+- v89 source map matches deployed commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`. Deployed Koin engine implements profit component 85–95 and PROBABILITY-only round logic, but the stake maximum remains 100,000.00 Koin. It does not contain active `BATCH_QUOTA` code.
+- Production D1 settlement trigger validates the 85–95 profit component and 1.85x–1.95x total return including stake. Admin Winrate remains a separate policy field; no active policy version exists in production.
+- Current main selects the outcome server-side when creating a round and stores a policy snapshot; current main selects the profit component in `settleDueRounds()`. That is a current-source implementation fact only. Under the 19 December product clarification, sampling distribution and factor-lock timing remain **BELUM DIKETAHUI** at product level.
+- Production policy-control row is unpaused; no Global seed or Koin account/round rows exist. Gate 0 remains NO-GO.
