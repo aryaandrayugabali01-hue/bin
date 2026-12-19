@@ -1639,3 +1639,14 @@ Evidence: `evidence/run321-market-reference-and-member-disclosure-20261219.md`.
 
 The current user instruction explicitly names the 11 Dec ZIP and SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad` as the sole active source. Any conflicting repo amendment outside the ZIP is inactive for this execution. Therefore BATCH_QUOTA is still required, GLOBAL and each PER_USER batch pool must be isolated, and the win-profit factor remains 0.89–0.95 in 0.01 increments. Winrate is not payout factor. Initial Global numeric value and stake min/max remain BELUM DIKETAHUI. The Run 319 amendment erratum is superseded.
 
+
+
+## Run 323 — deployed outcome, batch, payout and recovery audit (2026-12-19T08:58:26+07:00)
+
+- Exact v89 source provenance: source-map contents match commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`; not current main.
+- v89 `resolvePolicy` returns `distributionMode='PROBABILITY'`; no `BATCH_QUOTA` implementation string exists in the deployed `src/koin-engine.js`. The Admin batches GET route lists existing rows only. Active production triggers reject Global BATCH_QUOTA policy insert and BATCH_QUOTA round insert.
+- v89 `settleDueRounds` reads `planned_outcome` for due RUNNING rounds and performs conditional RUNNING→SETTLED updates. The conditional update plus the settlement trigger gives one-time settlement for the tested synthetic round; a second attempt changed zero rows.
+- Member GET account, rounds, detail and ledger handlers call `settleDueRounds`; Admin overview GET also calls it. These GET requests can mutate round/account/ledger state. This requires a separate idempotency, read-semantics and technical-recovery decision before acceptance.
+- Production round state is only RUNNING/SETTLED. Error/timeout/disconnected/pending/processing/reconciliation states are not stored separately; the active ZIP requires them to remain technical statuses, not terminal outcomes or automatic refund/settlement signals.
+- Payout validator accepts `win_profit_percent` 85–95 and total multiplier 1.85x–1.95x. The active ZIP requires profit factor 0.89–0.95 and total 1.89x–1.95x. Synthetic 88% settlement was accepted by the live rule and is outside the ZIP contract.
+- Production Koin policy/round tables remain empty. No Admin policy, round or settlement request was sent.
