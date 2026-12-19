@@ -2859,3 +2859,10 @@ PR #105 (`fix: remove retired batch quota schema from BINER v1.1`) was confirmed
 - Actions run `50500269060`: production D1 export read-only PASS; local restore and migrations 0029–0033 PASS; restored-clone integrity/migration/Global-policy verifier PASS. Full workflow's source/test step still IN_PROGRESS at capture.
 - No production D1 writes or Worker deployment. Worker rollback evidence remains absent.
 - PR #133 second candidate test repair commit `6eb291df2c67f8d79d59b7b5d2059bd1f7144a85`; exact-head CI run `50500180376` IN_PROGRESS. Next exact task: poll both workflows, record final outcomes, then address independent security review and rollback evidence.
+
+## Run 342 supplemental checkpoint — candidate CI PASS — 2026-12-19T21:44:21+07:00
+
+- PR #133 head `6eb291df2c67f8d79d59b7b5d2059bd1f7144a85` passed Actions run `50500180376`: `npm run check` + `npm test`, 429/429, 0 failures, 0 skipped; production deploy SKIPPED.
+- Candidate branch compare: 52 commits ahead of current main, 0 behind. PR #133 remains OPEN/UNMERGED; independent APPROVED security review is still missing.
+- Restore run `50500269060`: production export read-only, local restore, migrations 0029–0033 and restore verifier passed; final current-main test step was IN_PROGRESS at capture.
+- Next exact task: finish restore run `50500269060`, then continue independent security review and Worker rollback evidence. Production remains untouched.
