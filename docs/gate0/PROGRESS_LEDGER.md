@@ -6830,3 +6830,11 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - Gate 0 remains NO-GO for production parity, Owner, market rights/mapping, full public baseline, Worker rollback and live acceptance.
 
 - Rollback inventory: v88 exists as previous 100% deployment and shares the same D1 UUID and secret-name set as v89; Worker version URLs are disabled (`previews_enabled=false`). No traffic rollback/rehearsal performed; v88 compatibility with future 0031–0033 schema remains untested.
+
+
+### Run 333 additional authority audit — payout sampling (2026-12-19)
+
+- Found stale active-main docs: `docs/KOIN_WINRATE_MULTIPLIER_RULES.md` described the factor as uniform; `docs/KOIN_WINRATE_MULTIPLIER_CONTRACT.md` said eleven values are equally likely. These claims conflict with the 19 December clarification, which fixes only the allowed set and leaves sampling distribution/seed/generator/factor-lock timing BELUM DIKETAHUI.
+- Created branch `docs/payout-sampling-authority-20261219` from main `0585fea76ab3b957595946a0a293020cf2a555dc`; updated the 19 Dec precedence note and both active multiplier docs. Historical 15 Dec amendment file was preserved; its equal-likelihood clause is explicitly superseded by the 19 Dec addendum.
+- Opened PR #134: https://github.com/aryaandrayugabali01-hue/bin/pull/134. Head `099694e44a6a264c396e0dc252968adde31199e8`; exact-head CI #2126 / `50461113550` queued/in progress at capture. No merge or production change.
+- Outcome audit current-authority section now records that current main source uses `secureRandomInt()` rejection sampling as an implementation fact only; it is not a product sampling rule, and Worker v89 parity remains BELUM DIKETAHUI.
