@@ -8494,3 +8494,9 @@ No critical item is evidenced GO. Production D1 rows_written=0 and changed_db=fa
 
 PR #129 is merged at `4e1cbc4f9d2507b9965a4265f0626b6dd4e293b8`. This enables the existing read-only export/local-restore workflow through a one-time audit-branch sentinel. It does not change Worker source, D1, public pages or auth. The actual production-snapshot local restore is still pending; Gate 0 remains **NO-GO** until the workflow completes and its verification output is recorded.
 
+---
+
+## Run 331 addendum — restore trigger still pending — 2026-12-19T12:45:47+07:00
+
+PR #129's default-branch push trigger did not yield a restore run from the audit-branch sentinel update. PR #130 now adds a tightly scoped `pull_request` trigger for one temporary sentinel-only branch. Its CI is still running. The production snapshot has not yet been restored locally; Gate 0 remains **NO-GO**.
+
