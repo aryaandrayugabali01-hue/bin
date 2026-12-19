@@ -4431,3 +4431,13 @@ Candidate head: `9c230c5da618577345e3b65f8ec7417e8fa606a2`; PR #126 remains draf
 
 QA assertions and migration checks must be judged against the user-reaffirmed ZIP SHA `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`. The repository-side 15 Dec amendment and Run 319 amendment erratum are not active instructions for this execution. Tests that assert retired BATCH_QUOTA or a conflicting payout factor are not v1.1 acceptance, even if green. Candidate PR #126 remains draft/unmerged; its A/B Worker-local D1 tests are isolated QA only.
 
+
+
+## Run 323 — isolated Koin ownership/recovery QA (2026-12-19T08:58:26+07:00)
+
+- Executed `python /mnt/data/biner-authority/run323_synthetic_koin_ab.py` against a temporary SQLite database using the inspected production D1 table/trigger subset: **14/14 PASS**.
+- Covered Global/Per User batch-row separation, active-trigger rejection of BATCH_QUOTA, A/B account/round/ledger ownership filters, cross-owner resource-ID rejection, reservation/settlement isolation, repeated settlement no-op, reconnect persistence, 88% legacy payout acceptance, canonical symbol rejection and missing technical-state representation.
+- Test harness SHA-256 `4e006cc3a2899ced43249cf3daef381d21596de0edd7b98287ad9245d9818eda`; output SHA-256 `6a5012e641d1d408efd43ba4273ca0b12d414e76e4fa32c221050b844d58e5df`.
+- Scope limitation: this is not Wrangler D1, not the repository's full migration chain, and not a deployed Worker HTTP A/B integration test. Production Koin tables are empty, so live A/B cannot be exercised.
+- Attempted public repository clone for full local npm tests; container DNS could not resolve `github.com`. No `npm run check` or `npm test` was executed in this run. No test failure is inferred from the network blocker.
+- No production DDL/DML, migration, backup restore, Worker deployment or traffic change.
