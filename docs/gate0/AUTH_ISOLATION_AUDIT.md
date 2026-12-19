@@ -3727,3 +3727,10 @@ This candidate is not deployed. Production still has Owner=0, `owner_guard=0`, n
 - Production D1 has no Owner and no `owner_guard` row; `users`/`sessions` lack `auth_epoch`. Production Owner readiness is NO-GO.
 - PR #133 exact head `ccdb4546...` failed 3/429 tests because successful control login cleared the shared IP bucket and missing Admin configuration consumed an attempt. Fixed in candidate commit `696f9b4f0ef4b7e0b489d23f246167a55cacbfde`: preserve the shared IP quota and preflight missing Admin configuration before recording an attempt. New exact-head CI run `50499708022` was still in progress at capture.
 - PR #133 has no independent APPROVED security review; candidate remains unmerged and undeployed.
+
+## Run 342 supplemental — PR #133 exact-head test repair — 2026-12-19T21:42:36+07:00
+
+- After source commit `696f9b4f0ef4b7e0b489d23f246167a55cacbfde`, Actions run `50499708022` reported 2 failures: the Owner Admin test block lacked a closing boundary and still expected both IP and username limiter keys to be cleared.
+- Corrected `tests/owner-admin-management.test.mjs` in commit `6eb291df2c67f8d79d59b7b5d2059bd1f7144a85`. The test now verifies only the username limiter key is cleared after success and the shared IP quota remains. The missing-Admin-configuration preflight remains before attempt consumption.
+- Exact-head Actions run `50500180376` was IN_PROGRESS at capture. No CI pass is claimed. PR #133 remains OPEN/UNMERGED with no independent APPROVED security review.
+- The candidate branch is 52 commits ahead of current main and 0 behind; this confirms it includes current main but does not authorize merge or deployment.
