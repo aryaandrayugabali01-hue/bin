@@ -64,3 +64,10 @@ Read-only source scan of the active version confirms:
 - **Gate 0: NO-GO.** Critical blockers remain: deployed Worker/D1 do not match current main/product rules; live stake cap is 100,000; Owner identity/guard/credentials are not provisioned or independently approved; public pixel comparison is incomplete; Market Reference entitlement/mapping is unresolved; remote D1 restore and Worker rollback rehearsal are not proven.
 - No public/auth source, production Worker, D1 schema/data, balance, ledger, round, settlement, user, session, or secret was changed.
 - **Next exact task:** continue the public-baseline paired screenshot/pixel comparison and route/asset HTTP inventory while preserving the frozen public pages; then revalidate restore/rollback and independent Owner security approval. Do not start functional release or production migration while any critical Gate 0 item remains unverified.
+
+### Run 346 post-write verification
+
+- Audit branch head after the Run 346 documentation commits: `1cf7566f8e77f1d48fabb531bd7dcf09e4bb19c3`.
+- Compare of the exact pre-run audit head `ea0b23a8dd0cf44b1d9ecb265a44b3d52ba24d4d` to the new head shows exactly 8 changed files, all under `docs/gate0/**`; no `src/**`, `migrations/**`, `tests/**`, `wrangler*` or package files changed in this run.
+- Audit branch versus main remains diverged (1,761 ahead / 20 behind; 300 changed paths in compare), including one pre-existing `.github/workflows/biner-gate0-production-restore.yml` difference. This run did not modify that workflow. The new evidence path does not match its existing `run331-restore-rehearsal.trigger` path filter; no restore workflow was triggered.
+- Main remains `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5`; production resources remain unchanged.
