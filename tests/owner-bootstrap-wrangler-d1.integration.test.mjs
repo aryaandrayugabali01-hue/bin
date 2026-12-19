@@ -371,7 +371,7 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
         'Content-Type':'application/json',
         'Idempotency-Key':idempotencyKey
       },
-      body:JSON.stringify({ symbol:'XAUUSD.vxc', direction:'NAIK', duration:300, stake:100 }),
+      body:JSON.stringify({ symbol:'XAU/USD', direction:'NAIK', duration:300, stake:100 }),
       signal:AbortSignal.timeout(10000)
     });
     const memberARoundResponse = await startMemberRound(memberTokenA, 'qa-koin-member-a-round-0001');
