@@ -24,7 +24,7 @@ test('BOS payout clarification uses 85–95 profit and 1.85x–1.95x total, neve
   assert.match(engine, /const MIN_TOTAL_MULTIPLIER_BP = 18500;/);
   assert.match(engine, /const MAX_TOTAL_MULTIPLIER_BP = 19500;/);
   assert.match(amendment19, /0\.85–0\.95 inclusive/);
-  assert.match(amendment19, /total multiplier, including the original stake.*1\\.85x–1\\.95x inclusive/);
+  assert.match(amendment19, /total multiplier, including the original stake.*1[.]85x–1[.]95x inclusive/);
   assert.match(amendment19, /0\.89–0\.95.*obsolete/i);
   assert.match(payoutDecision, /0,85 sampai 0,95 inklusif/);
   assert.match(multiplierContract, /Profit component: 85% to 95%/);
