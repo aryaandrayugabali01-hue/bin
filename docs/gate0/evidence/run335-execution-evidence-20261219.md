@@ -51,8 +51,10 @@
 
 ## 5. Gate 0 status
 
+- Fresh homepage snapshot: HTTP 200, final URL https://biner.my.id/, title Biner | BINER; CSP, X-Frame-Options DENY, X-Content-Type-Options nosniff, Referrer-Policy and Permissions-Policy present. No screenshot was captured in this request; Run 334 raster evidence remains current. Privacy/terms Browser Rendering requests were rate-limited by the Cloudflare API (429), not by the origin.
+
 - Identity: PARTIAL (Worker and D1 identifiers verified; deployed source-to-main commit parity remains incomplete).
-- Public baseline: PARTIAL (previous same-viewport screenshots exist; origin HTTP status, complete route set and approved same-version comparison remain BELUM DIKETAHUI).
+- Public baseline: PARTIAL (home route returned HTTP 200 with security headers at 390×844; privacy/terms follow-up was API-rate-limited, and complete route set/approved same-version comparison remain BELUM DIKETAHUI).
 - Frontend/API: PARTIAL (source maps and endpoint inventory exist; complete deployed route/API and external-consumer acceptance remain incomplete).
 - DB/ledger: NO-GO (migration 0028, stake cap mismatch, Owner absent, Koin operational tables empty, auth_epoch migration not live, batch write-retirement guards absent).
 - Outcome/Admin: NO-GO (no live Koin policy/round/ledger acceptance; product-level payout sampling/timing intentionally unspecified).
