@@ -8754,3 +8754,23 @@ Production D1 query metadata: rows_written=0; changed_db=false. No public/auth p
 Evidence: `docs/gate0/evidence/run338-pr133-exact-ci-live-d1-20261219.md`.
 
 Production D1 SELECT metadata: rows_written=0; changed_db=false. No production Worker, D1, public/auth page, balance, ledger, round, settlement, user, session, secret, domain or traffic changed.
+
+
+# Current superseding Gate 0 decision — Run 339 (2026-12-19T19:22:50+07:00)
+
+**GATE0_DECISION: NO-GO**
+
+| Gate area | Run 339 evidence | Status |
+|---|---|---|
+| 1. Baseline identity | Main `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5`; Worker v89 at 100%; D1 UUID/binding verified, migration head 0028. | PARTIAL |
+| 2. Public baseline | Existing canonical HTTP/screenshot evidence remains; full route/asset sweep, 360/430/desktop captures and quantitative same-version visual comparison remain incomplete. | PARTIAL |
+| 3. Frontend | Existing nine-screen map and source audit remain; deployed-v89 parity and all 14 states + 3 Admin screens responsive acceptance remain incomplete. | PARTIAL |
+| 4. API | PR #133 auth candidate CI passes but remains unmerged; live v89 auth/Owner parity and external-consumer acceptance are not established. | NO-GO |
+| 5. DB/ledger | Production migration 0028; users/sessions lack auth_epoch; Owner/guard 0/0; no Koin account/ledger/round/policy rows; stake cap still 100,000; batch-table INSERT/UPDATE retirement guards absent. | NO-GO |
+| 6. Outcome/Admin | Live payout trigger matches 85–95 profit and 1.85x–1.95x total return; 50,000 cap, Global seed and complete batch retirement are not live. Sampling distribution/factor-lock timing remain product-level BELUM DIKETAHUI. | NO-GO |
+| 7. Market | Current main source lacks exact XAU/USD, EUR/USD and 30m mapping; external display rights/attribution/venue entitlements remain BELUM DIKETAHUI. | NO-GO |
+| 8. Auth/ownership | PR #133 exact-head CI 428/428 and seven resolved threads; explicit security review pending. Production Owner=0, owner_guard=0, auth_epoch absent and Owner/bootstrap bindings absent. | NO-GO |
+| 9. QA/release | Main CI #2146 and PR #133 CI #2160 successful; D1 bookmark GET available, but production restore and Worker rollback rehearsal not performed. | PARTIAL |
+| 10. Overall | Production parity, Owner readiness/security acceptance, complete public baseline, exact market rights/mapping, restore/rollback and live acceptance remain incomplete. | **NO-GO** |
+
+Evidence: `docs/gate0/evidence/run339-current-main-live-d1-auth-market-20261219.md`. Production D1 reads only; rows_written=0; changed_db=false. No production resource, public/auth page, user/session, balance, ledger, round, settlement, secret or traffic was changed.
