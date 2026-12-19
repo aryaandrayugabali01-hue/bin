@@ -3596,3 +3596,8 @@ Candidate fix on PR #133 head `9d694e6d04e449d79a2ebb21fc19cd97c5326073`:
 ## Run 334 continuation — latest PR #133 head and CI — 2026-12-19T15:39:21+07:00
 
 The latest PR #133 head is now `1a64f12f3dabd572bcdcec491eca711aeb346c40` (17 commits). The source fix, static regression and D1 integration race reproduction are all included. Exact-head CI run #2133 is IN_PROGRESS. A fresh `@codex review` request was submitted against this exact head; no re-review result is claimed yet.
+
+ 
+## Run 334 continuation — active Worker v89 auth parity — 2026-12-19T15:42:30+07:00
+
+The deployed v89 source map confirms the Worker includes `/api/owner/bootstrap` and Owner secret names, but does not contain the Origin/Sec-Fetch-Site CSRF guard or PR #133 role-bound cookie/session logic. PR #133 remains open and its fixes are not in v89. Owner secrets are absent; Owner=0 and owner_guard=0. Exact bundle hash and module parity are in [Worker v89 source parity](evidence/run334-worker-v89-source-parity.md). This is a critical production security/Owner blocker.
