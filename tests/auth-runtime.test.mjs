@@ -345,7 +345,7 @@ test('Admin invitation API is locked to the two-code whitelist and cannot issue 
   assert.equal(login.status, 200);
   const adminCookie = login.headers.get('Set-Cookie').split(';')[0];
 
-  const created = await app.fetch(request('/api/admin/invites', {}, { Cookie:adminCookie }), env, {});
+  const created = await app.fetch(request('/api/admin/invites', {}, { Cookie:adminCookie, Origin:'https://biner.web.id', 'Sec-Fetch-Site':'same-origin' }), env, {});
   assert.equal(created.status, 403);
   assert.equal((await created.json()).error.code, 'INVITATION_WHITELIST_LOCKED');
   assert.equal(DB.invites.length, 0);
