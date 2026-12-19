@@ -1055,3 +1055,14 @@ Evidence: `evidence/run321-market-reference-and-member-disclosure-20261219.md`.
 - Worker v89 settings contain no `TWELVE_DATA_API_KEY` binding. Actual subscription tier, display entitlement and exchange licenses are BELUM DIKETAHUI. Exact BTC/USDT and ETH/USDT exchange mapping is also BELUM DIKETAHUI; XAU/USD and EUR/USD catalog support alone does not prove production freshness/coverage.
 - PR #124 remains OPEN/unmerged. No production secret or migration 0034 was added. Market acceptance remains NO-GO pending documented display rights, pair mapping, live freshness/error/stale tests and attribution verification.
 
+---
+
+## Run 331 official license wording — 2026-12-19
+
+Twelve Data's current support article, updated 18 Dec 2026, defines Basic as internal use only; Venture/Enterprise as internal and external use; Enterprise+ as redistribution. It explicitly lists app/client-portal charts and public website prices as Venture/Enterprise use. The current Business Pricing page says Basic is for API evaluation only and is not licensed for commercial use; Venture/Enterprise include external display access, subject to exchange licensing, and price data for regions outside the US requires additional approval. Attribution must be shown beside the data when external users see it. Sources:
+
+- https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data (lines 20–32, 41–45, 65–75, 100–111)
+- https://twelvedata.com/pricing-business (lines 73–83, 104–115, 211–232)
+- https://support.twelvedata.com/en/articles/12647398-attribution-rules (lines 17–40)
+
+Therefore PR #124's Basic-plan proposal is not approved for Member-facing chart display unless BOS's actual account has documented Venture/Enterprise rights and the exact datasets/exchanges are licensed. Current entitlement remains BELUM DIKETAHUI; no key or license proof exists in production Worker settings.
