@@ -3705,3 +3705,18 @@ The deployed v89 source map confirms the Worker includes `/api/owner/bootstrap` 
 - Local D1 integration regression passes on exact-head Actions #2162: 428/428 tests; `npm run check` and full isolated migrations PASS. Production deploy SKIPPED.
 - The P2 in-flight Admin write review thread is resolved. Explicit security re-review requested on exact head; formal receipt pending.
 - Production still has no auth_epoch columns, Owner identity or Owner/bootstrap secret bindings. This candidate does not change production parity.
+
+
+## Run 341 — control-login rate-limit ordering remediation — 2026-12-19T20:54:13+07:00
+
+Current main/PR #133 source review found `controlLogin()` performed managed Admin PBKDF2 verification before `admitDualRateLimitAttempt()`. This allowed repeated requests for an existing managed Admin username to incur expensive password verification even when the rate limiter would reject the request. On successful control login, only the username key was cleared; the IP key continued accumulating.
+
+A minimal non-production PR #133 candidate change moved the dual IP/username limiter ahead of managed-account lookup/password verification and clears both keys on successful authentication. Added regression coverage in `tests/owner-admin-management.test.mjs`.
+
+- Candidate PR head: `ccdb4546fd6702b94c4e5223200d383e355a8dc5`.
+- Worker source commit: `0e8034e1a1f213758cbd18b7a5ef468a8df7bd1c`.
+- Test commit: `ccdb4546fd6702b94c4e5223200d383e355a8dc5`.
+- Exact-head Actions validation run `50495983127` was IN PROGRESS at capture; no pass is claimed.
+- PR #133 remains OPEN/UNMERGED; explicit security review remains pending.
+
+This candidate is not deployed. Production still has Owner=0, `owner_guard=0`, no `auth_epoch` columns, and no Owner/bootstrap secret binding names. Auth/Owner remains NO-GO. Full evidence: [Run 341](evidence/run341-live-source-parity-control-login-market-licensing-20261219.md).
