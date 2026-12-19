@@ -2516,3 +2516,10 @@ D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`: 24 tables, 28 migrati
 - Main now points to `4e1cbc4f9d2507b9965a4265f0626b6dd4e293b8` after merging PR #129. This commit changes only the existing Gate 0 restore workflow trigger and its test; it does not change Worker application source or Wrangler runtime configuration.
 - PR validation completed with production deploy SKIPPED. Main push CI `50450304756` was queued at this timestamp; final deploy status is pending.
 
+---
+
+## Run 331 final identity refresh — 2026-12-19T12:49:30+07:00
+
+- Current main HEAD after PR #130: `d73dcf509923eac7418405d4f0d988b3c61dc13e`. The merged commit changes only the existing Gate 0 restore workflow trigger and its test; it does not change application source or runtime configuration.
+- Main push CI run `50450739781` and PR #127 CI run `50450719685` were still validating tests at capture. PR #130 exact-head CI `50450443499` completed SUCCESS; its production deploy job was SKIPPED.
+- Production Worker/D1 snapshot remains the last read-only verified state: Worker biner v89 at 100%; D1 biner-db migration 0028; no production change from the workflow merge.
