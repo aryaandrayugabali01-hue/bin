@@ -4813,3 +4813,10 @@ No production D1 writes, migrations, user/account/ledger/round mutations, Worker
 - Candidate head `6eb291df2c67f8d79d59b7b5d2059bd1f7144a85`; Actions run `50500180376` PASS: `npm run check` and `npm test`, 429/429, 0 failures, 0 skipped. Production deploy job SKIPPED.
 - Candidate branch is 52 commits ahead of current main and 0 behind; it includes the current main baseline. PR #133 remains open and has no independent APPROVED security review.
 - Restore workflow run `50500269060` passed the isolated local restore/migration verifier; its final current-main source/test step remained IN_PROGRESS at capture.
+
+## Run 342 final — production snapshot restore rehearsal completed
+
+- Actions run `50500269060` SUCCESS. Production D1 export was read-only; isolated local restore and current-main migrations passed the verifier: integrity, foreign keys, canonical symbols, 50,000.00 Koin cap, BATCH_QUOTA write retirement and Global 50.00% seed all PASS.
+- Restored local clone reports 1 active Global policy row, 5 users, 1 active privileged actor, and 0 Koin accounts/ledger/rounds. Snapshot SQL files were removed from ephemeral runner storage.
+- Same workflow source/regression step: `npm run check` PASS and `npm test` PASS 422/422, 0 failures, 0 skipped. Full workflow SUCCESS.
+- This is a local restore rehearsal only. Cloudflare PIT restore and Worker rollback remain unverified; no production migration or deploy occurred.
