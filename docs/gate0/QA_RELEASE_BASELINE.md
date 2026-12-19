@@ -4741,3 +4741,13 @@ QA assertions and migration checks must be judged against the user-reaffirmed ZI
 - Production Worker deploy job SKIPPED.
 - This is CI evidence for the current PR head only. PR #133 remains OPEN/UNMERGED pending a fresh Codex review of this exact head and production Owner/auth_epoch parity.
 - The previous Codex no-major-issues receipt reviewed older commit b9727f93d1, not f19e46144e30.
+
+
+## Run 337 — PR #133 new exact-head CI and review state — 2026-12-19T17:30:26+07:00
+
+- PR #133 candidate source and regression test were updated on branch security/owner-csrf-main-sync-20261219; new head 272b2550f60b783ef6a7785cf546c5e4d7429df6.
+- New GitHub Actions run #50476947096 is QUEUED. No npm check/test result is claimed for this head.
+- Previous head f19e461 exact CI #50470936313 passed npm run check and npm test 425/425 with the full migration history on isolated local D1; production deployment job was SKIPPED. This evidence does not transfer to the new head.
+- A password-change auth_epoch race was fixed with UPDATE ... RETURNING auth_epoch and a real local-D1 regression. Exact-head CI and explicit security review are pending; review requested in PR comment #7865483440.
+- PR base remains 0585fea76ab3b957595946a0a293020cf2a555dc while main is 52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5. Re-sync to current main and rerun exact-head validation before merge.
+- No production Worker deploy or D1 migration/restore was performed. Gate 0 remains NO-GO.
