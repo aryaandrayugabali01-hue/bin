@@ -753,10 +753,10 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     const concurrentSecondAdminToken = 'qa-concurrent-disable-second-admin-' + randomUUID();
     const concurrentSecondAdminTokenHash = hash(concurrentSecondAdminToken);
     await executeSqlFile(workspace, persistDir, 'seed-concurrent-disable-admin-sessions.sql', [
-      'INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (' +
-        [concurrentAdminTokenHash,adminId,expires].map(sqlLiteral).join(',') + ');',
-      'INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (' +
-        [concurrentSecondAdminTokenHash,secondAdminId,expires].map(sqlLiteral).join(',') + ');'
+      'INSERT INTO sessions (token_hash,user_id,expires_at,auth_epoch) SELECT ' +
+        [concurrentAdminTokenHash,adminId,expires].map(sqlLiteral).join(',') + ',auth_epoch FROM users WHERE id=' + sqlLiteral(adminId) + ';',
+      'INSERT INTO sessions (token_hash,user_id,expires_at,auth_epoch) SELECT ' +
+        [concurrentSecondAdminTokenHash,secondAdminId,expires].map(sqlLiteral).join(',') + ',auth_epoch FROM users WHERE id=' + sqlLiteral(secondAdminId) + ';'
     ].join('\n'));
     const [disableFirstAdmin,disableSecondAdmin] = await Promise.all([
       api(base, '/api/owner/admins/' + adminId, { ...ownerHeaders, method:'DELETE' }),
