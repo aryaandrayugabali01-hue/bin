@@ -23,7 +23,7 @@ test('Owner can freeze and reactivate Admin accounts without Member status autho
   const reactivateStart = worker.indexOf("UPDATE users SET status='ACTIVE',updated_at=?");
   const reactivateEnd = worker.indexOf("if(Number(results[0]?.meta?.changes||0)!==1)", reactivateStart);
   assert.ok(reactivateStart >= 0 && reactivateEnd > reactivateStart, 'reactivation must use the guarded atomic batch');
-  assert.match(worker.slice(reactivateStart, reactivateEnd), /DELETE FROM sessions WHERE user_id=\\? AND changes\\(\\)=1/);
+  assert.ok(worker.slice(reactivateStart, reactivateEnd).includes('DELETE FROM sessions WHERE user_id=? AND changes()=1'));
   assert.match(worker, /LAST_ACTIVE_ADMIN/);
   assert.match(worker, /DELETE FROM sessions WHERE user_id=\? AND changes\(\)=1/);
   assert.match(ui, /data-owner-admin-status="FROZEN"/);
