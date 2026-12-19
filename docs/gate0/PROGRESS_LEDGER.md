@@ -7185,3 +7185,19 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - `npm run check` PASS; `npm test` 422/422 PASS; cleanup deleted temporary SQL files.
 - Scope: current export/local restore rehearsal only. Cloudflare point-in-time backup restoration and production Worker rollback remain BELUM DIKETAHUI.
 - No production writes or deployment.
+
+
+## Run 341 — live parity, provider terms and control-login security — 2026-12-19
+
+- Task ID: `G0-RUN341-LIVE-SOURCE-PARITY-CONTROL-LOGIN-MARKET-LICENSING`.
+- Authority package: SHA-256 exact match; `unzip -t` PASS; MANIFEST 64/64 files verified.
+- Rechecked current main `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5`, existing audit branch, Worker v89 at 100%, D1 binding/UUID and applied migration head 0028.
+- Production D1 queries were SELECT/catalog only: Owner=0, owner_guard=0, 1 ACTIVE Admin, 4 ACTIVE Members, Koin accounts/Admin operations/ledger/rounds/policies/audit/batches all 0; `rows_written=0`; `changed_db=false`.
+- Exact deployed-source blob comparison: `src/index.js`, `src/ui.js`, and `src/koin-engine.js` differ from current main; `src/market-data.js` matches. Migrations 0030–0033 are absent from deployed commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`.
+- Official CoinGecko API Terms §4.1.7.2 contains a gambling-use restriction and §4.3 attribution requirement. BINER's non-cash game classification against the clause is not determined; written provider clarification is required. Kraken prior permission for certain non-personal commercial public-data uses remains applicable; Binance public endpoint access does not establish display rights.
+- Found current-main control-login ordering gap: managed Admin PBKDF2 verification occurred before dual IP/username rate limiting; successful login cleared only the username key.
+- PR #133 non-production candidate moved rate limiting before managed-account password verification, clears both keys on success, and adds a regression assertion. Worker commit `0e8034e1a1f213758cbd18b7a5ef468a8df7bd1c`; test/current head `ccdb4546fd6702b94c4e5223200d383e355a8dc5`.
+- Exact-head Actions run `50495983127` was IN PROGRESS at capture. No test pass or security sign-off is claimed. PR #133 remains open/unmerged.
+- Files updated on existing `audit/gate0-v11`: Run 341 evidence, `MARKET_REFERENCE_AUDIT.md`, `AUTH_ISOLATION_AUDIT.md`, `GATE0_DECISION.md`, and this ledger.
+- Production Worker/D1, balances, ledger, rounds, settlements, users, sessions, roles, secrets, public/auth UI, domain and traffic: unchanged. Non-production PR #133 auth backend source and regression test changed.
+- Next exact task: inspect Actions run `50495983127`; repair failures or request explicit security review on the exact passing head. Continue independent Owner custody, market entitlement, public baseline and restore/rollback acceptance.
