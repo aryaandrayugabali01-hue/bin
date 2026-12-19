@@ -8946,3 +8946,9 @@ No production resource or public/auth page changed in Run 344.
 
 - New 430×932 full-page JPEG captured; SHA-256 `59adea573a42b8e105f895e53190f2536074059bbb76a56fa346b72b5f681d09`. Together with Run 344's 360×844 and earlier 390×844 captures, mobile viewport evidence now covers 360/390/430 widths.
 - Desktop 1440×900 capture was rate-limited by Browser Rendering API (429; retry-after 10 seconds). Public route/asset completeness and quantitative same-version pixel/SSIM comparison remain PARTIAL. Gate 0 remains NO-GO.
+
+
+## Run 344 supplemental — desktop public capture
+
+- Desktop 1440×900 screenshot succeeded; SHA-256 `ce0ba044a41a5363390277338b595cdec4c0356e52c12bf87bd9f32e8e24a0f8`. Existing evidence now includes 360×844, 390×844, 430×932 and 1440×900.
+- Route/asset HTTP coverage, same-version approved historical comparison and quantitative pixel/SSIM remain incomplete. Public baseline remains PARTIAL / NO-GO.

@@ -7246,3 +7246,9 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - Captured `/` at 430×932; evidence `docs/gate0/evidence/public/run344-home-430x932-20261219.jpg`; SHA-256 `59adea573a42b8e105f895e53190f2536074059bbb76a56fa346b72b5f681d09`.
 - Desktop 1440×900 capture was rate-limited (Browser Rendering API 429, retry-after 10 seconds); no origin status inferred.
 - Next exact task remains `G0-RUN345-VERIFY-PR133-EXACT-HEAD-SECURITY-REVIEW-AND-OWNER-RELEASE-PARITY`.
+
+
+### Run 344 supplemental — desktop screenshot (2026-12-19T23:35:44.046+07:00)
+
+- Captured `/` at 1440×900; evidence `docs/gate0/evidence/public/run344-home-1440x900-20261219.jpg`; SHA-256 `ce0ba044a41a5363390277338b595cdec4c0356e52c12bf87bd9f32e8e24a0f8`.
+- Public viewport capture coverage now includes 360/390/430 and desktop. Route/asset status and quantitative visual comparison remain open.

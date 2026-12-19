@@ -2662,3 +2662,9 @@ The earlier Cloudflare Browser Rendering sweep still has HTTP 200 evidence for t
 
 - Browser Rendering captured `/` at 430×932, deviceScaleFactor 1, full-page JPEG. Evidence: `evidence/public/run344-home-430x932-20261219.jpg`; 6619 bytes; SHA-256 `59adea573a42b8e105f895e53190f2536074059bbb76a56fa346b72b5f681d09`.
 - Desktop 1440×900 attempt returned Browser Rendering API 429 with retry-after 10 seconds; no origin status is inferred. Desktop capture and quantitative same-version visual comparison remain open.
+
+
+## Run 344 supplemental — desktop 1440×900 screenshot
+
+- Browser Rendering captured `/` at 1440×900, deviceScaleFactor 1, full-page JPEG. Evidence: `evidence/public/run344-home-1440x900-20261219.jpg`; 15499 bytes; SHA-256 `ce0ba044a41a5363390277338b595cdec4c0356e52c12bf87bd9f32e8e24a0f8`.
+- Viewport evidence now covers 360×844, prior 390×844, 430×932 and desktop 1440×900. Full public route/asset sweep and quantitative same-version pixel/SSIM comparison remain open.
