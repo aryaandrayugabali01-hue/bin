@@ -4829,3 +4829,12 @@ No production D1 writes, migrations, user/account/ledger/round mutations, Worker
 - Existing backup/restore workflow #13 / `50500269060` on `audit/gate0-v11`: success on isolated/local D1. It is not a production restore and does not prove a Worker rollback.
 - PR #133 exact-head CI #2166 / `50500180376`: success; 429/429 tests; production deploy skipped. Independent security review remains pending.
 - `package.json` scripts include `check` and `test`; no separate `build`, `lint` or `typecheck` script. `.github/workflows/deploy.yml` requires explicit Gate 0 GO, backup/restore PASS, Worker rollback PASS, Owner preflight and release approvals before production migration/deploy.
+
+
+
+## Run 343 — exact-head CI and release guard refresh (2026-12-19T22:33:35+07:00 (Asia/Jakarta))
+
+- Main CI run #2146 / `50468845076` at main SHA `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5`: success; 422/422 tests; production deploy skipped.
+- Existing backup/restore workflow #13 / `50500269060` on `audit/gate0-v11`: success on isolated/local D1. It is not a production restore and does not prove a Worker rollback.
+- PR #133 exact-head CI #2166 / `50500180376`: success; 429/429 tests; production deploy skipped. Independent security review remains pending.
+- `package.json` scripts include `check` and `test`; no separate `build`, `lint` or `typecheck` script. `.github/workflows/deploy.yml` requires explicit Gate 0 GO, backup/restore PASS, Worker rollback PASS, Owner preflight and release approvals before production migration/deploy.
