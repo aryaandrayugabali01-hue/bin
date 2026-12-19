@@ -8665,3 +8665,9 @@ No production resource or data was changed. D1 read metadata: rows_written=0; ch
 
 - Home and privacy routes both returned HTTP 200 through Cloudflare Browser Rendering. Privacy response included a restrictive CSP (script-src 'none', frame-ancestors 'none'), X-Frame-Options DENY and other security headers.
 - Terms request was API-rate-limited (429), so its origin status remains BELUM DIKETAHUI. Public baseline remains PARTIAL / NO-GO.
+
+
+## Run 335 continuation — all three canonical public routes — 2026-12-19T16:09:17+07:00
+
+- Home (/), Privacy (/privacy) and Terms (/terms) each returned HTTP 200 through Cloudflare Browser Rendering. Privacy and Terms use restrictive CSP with script-src 'none' and frame-ancestors 'none'; X-Frame-Options DENY and other security headers are present.
+- Existing Run 334 screenshots remain the 390×844 raster baseline. Remaining route/asset status, 360/430/desktop captures and approved same-version pixel/SSIM comparison are still open. Public baseline remains PARTIAL.
