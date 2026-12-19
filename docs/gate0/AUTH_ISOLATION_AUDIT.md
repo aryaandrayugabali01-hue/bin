@@ -3734,3 +3734,8 @@ This candidate is not deployed. Production still has Owner=0, `owner_guard=0`, n
 - Corrected `tests/owner-admin-management.test.mjs` in commit `6eb291df2c67f8d79d59b7b5d2059bd1f7144a85`. The test now verifies only the username limiter key is cleared after success and the shared IP quota remains. The missing-Admin-configuration preflight remains before attempt consumption.
 - Exact-head Actions run `50500180376` was IN_PROGRESS at capture. No CI pass is claimed. PR #133 remains OPEN/UNMERGED with no independent APPROVED security review.
 - The candidate branch is 52 commits ahead of current main and 0 behind; this confirms it includes current main but does not authorize merge or deployment.
+
+## Run 342 supplemental — PR #133 auth candidate exact-head validation
+
+- Candidate commit `6eb291df2c67f8d79d59b7b5d2059bd1f7144a85` passed Actions run `50500180376`: `npm run check` and `npm test` PASS, 429/429, 0 failures. The regression now verifies that successful control login clears only the username bucket and preserves the shared IP quota; missing Admin configuration returns before attempt consumption.
+- Candidate branch is 52 commits ahead of current main and 0 behind. PR #133 is still OPEN/UNMERGED and has no independent APPROVED security review. Production Owner=0, `owner_guard`=0, and `auth_epoch` remains absent; this CI pass does not establish production Owner readiness.
