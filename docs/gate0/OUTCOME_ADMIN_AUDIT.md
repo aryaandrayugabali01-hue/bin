@@ -1739,3 +1739,13 @@ The current user instruction explicitly names the 11 Dec ZIP and SHA-256 `37c951
 - PR #132 merged as 0585fea76ab3b957595946a0a293020cf2a555dc after 422/422 exact-head tests; deploy SKIPPED.
 - Product authority locks only r ∈ {0.85, 0.86, …, 0.95}; sampling distribution, entropy/seed, generator and factor-lock timing remain BELUM DIKETAHUI. Do not promote the current main secureRandomInt implementation to a product requirement.
 - Production Worker v89 parity and live policy/settlement acceptance remain unverified; no production outcome or ledger change.
+
+ 
+## Run 334 — PROBABILITY-only source and live trigger recheck — 2026-12-19T15:31:21+07:00
+
+- Current main `src/koin-engine.js` blob SHA `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4`: no `BATCH_QUOTA` or `koin_policy_batches` allocator reference. New policy insert shape sets `distribution_mode='PROBABILITY'`.
+- Production D1 trigger `koin_policy_config_only_winrate` restricts Global policy rows to PROBABILITY and requires Per User policy rows to have no distribution mode/batch size. Production trigger `koin_round_probability_only` rejects non-PROBABILITY new rounds and non-null batch identifiers/positions. Its snapshot check still requires payout rule mode RANDOM_PER_WIN and total multiplier bounds 18500–19500; exact sampling distribution remains BELUM DIKETAHUI at product level.
+- Production batch table remains present for compatibility. It has immutable no-update/no-delete protection, but no evidence was found in current main source that the active engine writes or allocates batch records. Direct external SQL writer inventory remains BELUM DIKETAHUI.
+- Production applied migrations remain 0028; Global policy count remains zero; no Koin accounts/rounds/ledger/policy rows exist. No writes occurred.
+- These are current-main and live-schema facts, not proof that deployed Worker v89 bundle is byte-identical to current main. Deployed source parity remains BELUM DIKETAHUI.
+- Full evidence: [Run 334](evidence/run334-execution-evidence-20261219.md).
