@@ -8623,14 +8623,14 @@ GATE 0: NO-GO. Current main remains 0585fea76ab3b957595946a0a293020cf2a555dc. Wo
 | Area | New evidence | Status |
 |---|---|---|
 | Identity | Cloudflare API confirms Worker v89 ID dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, deployment f5623454-2c7c-451e-a0c2-fb59e28edff1, D1 binding DB → 25ca82bc-ff0a-48ef-8a53-71cfa9832485, 100% traffic. | PARTIAL |
-| Public baseline | Home snapshot HTTP 200 at 390×844 with CSP/security headers; privacy/terms follow-up API calls rate-limited; complete route set and approved same-version comparison remain incomplete. | PARTIAL |
+| Public baseline | Canonical /, /privacy and /terms routes returned HTTP 200; Run334 screenshots exist at 390×844; full route/asset status, 360/430/desktop and same-version pixel/SSIM remain incomplete. | PARTIAL |
 | Frontend/API | Existing route/API source map remains; deployed v89 parity and full external-consumer acceptance incomplete. | PARTIAL / NO-GO |
 | DB/ledger | Migration 0028; stake trigger 100–100,000 Koin; users and sessions lack auth_epoch; Koin tables empty except one unpaused policy-control row; 0031–0034 not live. BATCH_QUOTA remains in table CHECK constraints and batch table lacks 0033 insert/update retirement guards. | NO-GO |
 | Outcome/Admin | Settlement trigger supports 85–95 profit and 1.85x–1.95x total; no live policy versions, rounds, accounts or ledger acceptance. Sampling distribution and factor-lock timing remain unspecified at product level. | NO-GO |
-| Auth/Owner | PR #133 candidate adds auth_epoch generation binding and local D1 regression; exact-head CI #2144 in progress and independent security review pending. Production Owner/owner_guard 0/0; Owner secret bindings absent; migration 0034 not live. | NO-GO |
+| Auth/Owner | PR #133 auth_epoch candidate and post-reactivation local D1 regression pass exact-head CI #2144 (424/424); review threads resolved, fresh security re-review pending. Production Owner/owner_guard 0/0; Owner secret bindings absent; migration 0034 not live. | NO-GO |
 | Market | Worker settings do not contain TWELVE_DATA_API_KEY; provider external-display entitlement and exact pair/timeframe rights remain BELUM DIKETAHUI. | NO-GO |
 | Restore/rollback | Local snapshot restore evidence exists; production restore and Worker traffic rollback rehearsal remain unverified. | PARTIAL |
-| QA/release | PR #133 exact-head CI #2144 IN_PROGRESS; PR #134 latest-head CI not yet returned by GitHub. No deployment. | PARTIAL |
+| QA/release | PR #133 exact-head CI #2144 PASS 424/424; PR #134 CI #2145 PASS 422/422 and merged as 52c7bcd; production deploys skipped. Main push CI not yet listed. | PARTIAL |
 
 Evidence: evidence/run335-execution-evidence-20261219.md.
 
