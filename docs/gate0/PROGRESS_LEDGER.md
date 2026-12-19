@@ -7216,3 +7216,16 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - **Blocker:** Public route/screenshot sweep incomplete; independent Owner security review pending; production backup/restore and Worker rollback rehearsal incomplete; required market provider/terms/freshness and live acceptance evidence incomplete.
 - **Production safety:** Public pages, Worker, D1, balances, ledger, rounds, settlements, users and secrets unchanged. No migration, DML, deployment, provisioning, merge or cherry-pick.
 - **Next task:** Finish the public route HTTP and same-viewport screenshot sweep after Browser Rendering rate limiting clears; capture SHA-256 evidence and update `PUBLIC_BASELINE.md`.
+
+
+## Run 344 — live identity, D1 parity and public baseline — 2026-12-19T23:33:09.498+07:00
+
+- Task ID: `G0-RUN344-LIVE-IDENTITY-D1-PUBLIC-BASELINE`.
+- Reopened authority ZIP; SHA-256 matched `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+- Main `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5`; audit branch pre-run `e1b8a31cd0366e7f249c719289587a06b3435b9a`.
+- Worker v89 at 100%; D1 binding UUID verified; applied migration head 0028; rows_written=0; changed_db=false.
+- Captured 360×844 public screenshot; SHA-256 `48d93f95b1891784cb1978aa0080ae354b521c1d58a99c65616638a037be98ef`; evidence file `docs/gate0/evidence/public/run344-home-360x844-20261219.jpg`.
+- Main CI #2146 422/422; PR #133 CI #2166 429/429; restore workflow #13 passed. Exact-head security review requested (comment `7870609703`), pending.
+- Blockers: production Worker/source and D1 parity; Owner/guard/auth_epoch readiness; public route/viewport comparison; market provider rights/mapping; PIT restore and Worker rollback; live Koin acceptance.
+- Production public/auth pages, Worker, D1, balances, ledger, rounds, settlements, users, sessions, roles, secrets, domain and traffic unchanged.
+- Next: `G0-RUN345-VERIFY-PR133-EXACT-HEAD-SECURITY-REVIEW-AND-OWNER-RELEASE-PARITY`.

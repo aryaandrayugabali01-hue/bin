@@ -8913,3 +8913,22 @@ Evidence: `evidence/run342-production-parity-market-auth-ci-20261219.md`. No pro
 | Live acceptance | No production Koin accounts, rounds, ledger or policy rows | **NO-GO** |
 
 **GATE0_DECISION: NO-GO.** This run closes source provenance for v89, not production parity or release acceptance.
+
+
+## Run 344 — superseding Gate 0 decision (2026-12-19T23:33:09.498+07:00)
+
+| Area | Fresh evidence | Status |
+|---|---|---|
+| Authority | Exact ZIP hash matched; previous manifest 64/64 verification remains valid. | PASS |
+| Identity | Main, audit branch, Worker v89/100%, domain and D1 binding/UUID rechecked. | PASS (identity only) |
+| Public | 360×844 screenshot captured and SHA-256 recorded; route probes failed before origin HTTP; 430/desktop and visual diff remain open. | PARTIAL |
+| Frontend | Nine-screen source map exists; deployed 14-state/3-Admin parity and responsive acceptance incomplete. | NO-GO |
+| API | PR #133 candidate CI passes; production v89/API parity and exact-head security review remain unverified. | NO-GO |
+| DB/ledger | Production migration head 0028; Owner/guard/auth_epoch and operational Koin acceptance incomplete. | NO-GO |
+| Outcome/Admin | Product reconciliation is in main; live policy/round/ledger acceptance is not evidenced. | NO-GO |
+| Market | Required symbols/timeframes and provider rights/freshness acceptance incomplete. | NO-GO |
+| Auth/ownership | PR #133 429/429; exact-head review requested, not received; production Owner/guard/auth_epoch absent. | NO-GO |
+| QA/release | Main CI 422/422, PR CI 429/429, local restore PASS; PIT restore and Worker rollback rehearsal unverified. | PARTIAL |
+| Overall | Production parity, Owner, public, market, rollback and live acceptance remain open. | **NO-GO** |
+
+No production resource or public/auth page changed in Run 344.

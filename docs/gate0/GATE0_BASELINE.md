@@ -2664,3 +2664,10 @@ The earlier BELUM DIKETAHUI source-to-deployment note is superseded by direct Gi
 - Deployed source map proves v89 matches GitHub source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` for index/ui/koin-engine/market-data. Current main differs in index/ui/koin-engine; market-data is identical. Full blob hashes are in the Run 343 evidence file.
 - D1 production migration head remains 0028. Owner=0; owner_guard=0; auth_epoch columns absent; no Koin accounts/ledger/round/policy/audit rows; policy control singleton exists and is not paused.
 - Gate 0 remains NO-GO. See `evidence/run343-live-worker-source-map-d1-public-20261219.md`.
+
+
+## Run 344 — identity and D1 read-only recheck
+
+- Main `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5`; audit branch pre-run `e1b8a31cd0366e7f249c719289587a06b3435b9a`.
+- Worker `biner` v89 at 100%, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; domain `biner.my.id`; binding `DB` -> `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Read-only D1 query confirms applied migration 0028; rows_written=0; changed_db=false. Identity/provenance PASS; production feature parity remains NO-GO.

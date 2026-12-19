@@ -2648,3 +2648,11 @@ The earlier Cloudflare Browser Rendering sweep still has HTTP 200 evidence for t
 - Attempts to inspect `/privacy` and `/terms` were rate-limited by the Browser Rendering API (HTTP 429). These are not origin HTTP results and remain **BELUM DIKETAHUI** for this run.
 - No screenshot was captured in this run. Prior 390×844 baseline screenshot remains the reference; current same-viewport screenshot/visual-diff completion remains pending.
 - No public route or asset was changed. Evidence: `evidence/run343-live-worker-source-map-d1-public-20261219.md`.
+
+
+## Run 344 — 360×844 screenshot
+
+- Browser Rendering captured `/` at 360×844, deviceScaleFactor 1, full-page JPEG.
+- Evidence: `evidence/public/run344-home-360x844-20261219.jpg`; 6179 bytes; SHA-256 `48d93f95b1891784cb1978aa0080ae354b521c1d58a99c65616638a037be98ef`.
+- Screenshot endpoint did not expose origin status. Previous Run343 root HTTP 200 remains last successful status; fresh web/curl probes failed before origin HTTP.
+- 430×932 and desktop captures, complete route/asset sweep and quantitative same-version pixel/SSIM comparison remain open. Public baseline remains PARTIAL / NO-GO.
