@@ -3528,3 +3528,11 @@ Evidence: `evidence/run322-owner-custody-source-parity-20261219.md`.
 - PR #128 head `d3e8e6b3851ab07870d5c301d2adb86dcb5be7fc`; Actions run `50449615835` SUCCESS, 412/412, 0 skipped, production deploy SKIPPED. PR remains OPEN/DRAFT; review list and review threads are empty. Candidate not accepted for production.
 - Production authentication, secrets, Owner provisioning and user rows were unchanged. Gate 0 Auth/Ownership remains NO-GO until candidate review, merge/QA, Owner bootstrap custody and live A/B resource-tampering acceptance are evidenced.
 
+
+## Run 332 Owner/Admin transaction review (2026-12-19T13:37:59+07:00)
+
+- Production D1 still has 0 Owner rows and 0 owner_guard rows; Worker v89 settings have no Owner-specific credential/secret binding. Owner bootstrap and production Owner session remain BELUM DIKETAHUI/unavailable.
+- PR #128 candidate source review found that a rejected last-Admin freeze could still revoke sessions after the guarded UPDATE failed. Candidate fix makes session deletion conditional on the preceding successful audit insert; regression asserts status/session/audit preservation.
+- The permanent Admin disable path also had a pre-check race. Candidate now guards the UPDATE atomically against the active-Admin count and conditions audit/session revocation on successful UPDATE; regression issues concurrent disable requests and asserts exactly one succeeds, one active Admin and one session remain, and no false audit is written.
+- Latest candidate head db505f6d27533e3fd8092bd7625d5845ea08834d has no fresh CI run; previous head 47874e52270c93d5f6d2e48288f7a386b6784948 passed 412 tests. Independent security review pending. PR #128 is draft, mergeable=false, behind main and still carries the obsolete koin-topup-detail route in src/ui.js; it must be synchronized before merge.
+- No production Owner provisioning, credential/secret changes, auth changes or user mutations occurred.
