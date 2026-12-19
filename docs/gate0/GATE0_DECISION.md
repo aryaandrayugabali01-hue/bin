@@ -8696,3 +8696,16 @@ Production D1 read-only metadata: rows_written=0; changed_db=false. No public/au
 
 
 Run 336 rollback note: Cloudflare retains Worker v88, but it predates D1 migration 0028. Its compatibility with the current production schema is BELUM DIKETAHUI; a Worker rollback rehearsal against the intended D1 schema remains required. Worker rollback does not restore D1.
+
+
+## Run 336 continuation — PR #133 latest-head CI result — 2026-12-19T16:24+07:00
+
+- Latest exact PR #133 head: f19e46144e30ba2534390da56961a46a697ecd06.
+- GitHub Actions run #50470936313 completed SUCCESS; validation job 155731695360 completed SUCCESS.
+- Full 34-migration history applied to isolated local D1 only; no remote D1 target was used.
+- npm run check PASS.
+- npm test PASS: 425/425 tests, 0 failed, 0 skipped.
+- Real Wrangler/local-D1 Owner bootstrap integration test passed, including the new synthetic ADMIN_CREATED audit failure rollback assertion and successful single-audit assertion.
+- Production Worker deploy job SKIPPED.
+- This is CI evidence for the current PR head only. PR #133 remains OPEN/UNMERGED pending a fresh Codex review of this exact head and production Owner/auth_epoch parity.
+- The previous Codex no-major-issues receipt reviewed older commit b9727f93d1, not f19e46144e30.
