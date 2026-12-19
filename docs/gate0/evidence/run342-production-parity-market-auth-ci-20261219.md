@@ -95,3 +95,10 @@ Changes this run:
 ## 9. Next exact task
 
 Poll Actions run `50499708022` for PR #133. If validation fails, repair the exact failing test/source and rerun. If it passes, obtain independent security review and validate the PR against current main before any merge. Continue public baseline capture, provider rights/market mapping, and non-destructive restore/rollback evidence in parallel.
+
+## Supplemental Run 342 checkpoint — local restore and second PR #133 repair — 2026-12-19T21:42:36+07:00
+
+- The safe restore workflow `.github/workflows/biner-gate0-production-restore.yml` was triggered by updating the existing audit-branch trigger file. Actions run `50500269060` exported production D1 read-only, restored the snapshot into isolated local D1, applied current-main migrations 0029–0033 locally, and completed the verifier step successfully. `BACKUP_RESTORE_VERIFIED: PASS` is supported by the successful verifier step. The final current-main source/test step was still IN_PROGRESS at capture.
+- The first PR #133 candidate repair commit `696f9b4f0ef4b7e0b489d23f246167a55cacbfde` passed the first two rate-limit regressions but Actions run `50499708022` failed 2/429 because the Owner Admin test file had a missing test closure and still asserted both quota keys were cleared.
+- Fixed `tests/owner-admin-management.test.mjs` to close the prior test and assert username-only reset while preserving the shared IP quota. New candidate head `6eb291df2c67f8d79d59b7b5d2059bd1f7144a85`; exact-head run `50500180376` was IN_PROGRESS at capture.
+- Worker rollback rehearsal remains unverified; the current repository has only `biner-gate0-production-restore.yml` and `deploy.yml` workflows. The deploy workflow requires a separate `WORKER_ROLLBACK_VERIFIED: PASS` evidence file before release.
