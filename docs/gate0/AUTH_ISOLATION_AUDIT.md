@@ -3707,7 +3707,7 @@ The deployed v89 source map confirms the Worker includes `/api/owner/bootstrap` 
 - Production still has no auth_epoch columns, Owner identity or Owner/bootstrap secret bindings. This candidate does not change production parity.
 
 
-## Run 341 — control-login rate-limit ordering remediation — 2026-12-19T20:54:13+07:00
+## Run 341 — control-login rate-limit ordering remediation — 2026-12-19T21:01:01+07:00
 
 Current main/PR #133 source review found `controlLogin()` performed managed Admin PBKDF2 verification before `admitDualRateLimitAttempt()`. This allowed repeated requests for an existing managed Admin username to incur expensive password verification even when the rate limiter would reject the request. On successful control login, only the username key was cleared; the IP key continued accumulating.
 
