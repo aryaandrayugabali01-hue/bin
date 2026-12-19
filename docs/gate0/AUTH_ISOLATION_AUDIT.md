@@ -3601,3 +3601,13 @@ The latest PR #133 head is now `1a64f12f3dabd572bcdcec491eca711aeb346c40` (17 co
 ## Run 334 continuation — active Worker v89 auth parity — 2026-12-19T15:42:30+07:00
 
 The deployed v89 source map confirms the Worker includes `/api/owner/bootstrap` and Owner secret names, but does not contain the Origin/Sec-Fetch-Site CSRF guard or PR #133 role-bound cookie/session logic. PR #133 remains open and its fixes are not in v89. Owner secrets are absent; Owner=0 and owner_guard=0. Exact bundle hash and module parity are in [Worker v89 source parity](evidence/run334-worker-v89-source-parity.md). This is a critical production security/Owner blocker.
+
+
+## Run 335 — auth generation candidate and production parity — 2026-12-19T15:54:47+07:00
+
+- PR #133 candidate b9727f93d18ed4c63d050b08ce92c53c6adb73a1 adds auth_epoch to users/sessions through migration 0034, requires session insertion to select an ACTIVE user at the same auth epoch captured during credential verification, and checks sessions.auth_epoch=users.auth_epoch during current-session resolution.
+- Candidate source increments auth_epoch on password change, Owner promotion, Member status change, Admin freeze/reactivation and Admin disable. This prevents a login that began before a freeze/reactivation transition from inserting a valid session afterward.
+- Regression updates: tests/auth-runtime.test.mjs models auth_epoch-aware D1 session creation/resolution; tests/google-auth.test.mjs expects generation-bound session insertion; tests/google-owner-recovery.test.mjs models Owner session epoch; tests/owner-bootstrap-wrangler-d1.integration.test.mjs seeds current-epoch Admin sessions and tests a stale pre-freeze login attempting insertion after reactivation.
+- PR #133 exact-head CI #2144 / 50468299860 is IN_PROGRESS; independent security review is pending. No pass is claimed.
+- Production D1 remains at migration 0028 and has no auth_epoch columns; Worker v89 is unchanged and does not include the candidate changes. Owner/owner_guard remain 0/0; Owner secret binding names are absent.
+- Auth/Owner Gate 0 remains NO-GO until candidate review/CI, controlled Owner bootstrap rehearsal, production parity and live ownership acceptance are evidenced.
