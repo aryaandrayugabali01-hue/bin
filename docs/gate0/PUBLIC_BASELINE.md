@@ -2540,3 +2540,11 @@ A side-by-side visual inspection of the root screenshot against the prior v65 ca
 - Run318 remains the production-v89 baseline: 40-route HTTP sweep = 39 HTTP 200 and one expected retired MOU synthetic 410; 12 HTML/query views captured at 390×844, DPR 1, Chrome 159; screenshot SHA-256 values and side-by-side visual review are recorded above; 22 static asset paths included.
 - Run332 Cloudflare Browser Rendering recheck returned HTTP 200 for five canonical public/auth views and fixed-viewport screenshots were visually reviewed. This corroborates the canonical page baseline.
 - Public baseline capture and route smoke: PASS for the recorded 40-route set. Residuals: quantitative pixel/SSIM diff NOT RUN; positive MOU bearer path has no production fixture and remains BELUM DIKETAHUI. No public/auth source was changed.
+
+
+## Run 333 retrieval check — 2026-12-19T14:31:57+07:00
+
+- No public/auth source or route was changed in this run.
+- Direct web-reader retrieval for `/`, `/?auth=login`, `/?auth=register`, `/privacy`, and `/terms` was unavailable; this run adds no fresh HTTP status or screenshot claim.
+- Preserve Run 332's canonical 390×844 visual baseline and prior 40-route / 12-view evidence as the latest available baseline. Pixel/SSIM comparison and complete current-route HTTP sweep remain open.
+- Evidence: [Run 333](`docs/gate0/evidence/run333-pr133-test-repair-live-d1-market-20261219.md`).
