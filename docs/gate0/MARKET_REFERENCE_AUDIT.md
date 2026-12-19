@@ -1,5 +1,7 @@
 ## Current visual-only Market Reference audit — Run 327 (2026-12-19)
 
+Older provider and symbol conclusions below are historical; this section records the current source mapping and remaining required-pair gaps.
+
 - Product rule: Market Reference is visual only; it cannot determine MENANG/KALAH, payout, stake, Koin valuation or settlement.
 - Current main `src/market-data.js` uses public Binance and Kraken endpoints with provider fallback. It contains 5-second ticker cache TTL, 60-second maximum stale cache age, 7-second market request timeout and validation for candle/order-book/ticker payloads.
 - Current provider mapping supports BTC/USDT and ETH/USDT, plus other crypto symbols and a PAXG proxy for GOLD. GOLD/PAXG is not an exact XAU/USD instrument. EUR/USD is not mapped.
