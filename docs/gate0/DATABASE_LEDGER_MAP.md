@@ -1,3 +1,22 @@
+## Current D1 contract reconciliation — Run 327 (2026-12-19T09:29:14+07:00)
+
+**Current product contract:** profit component 0.85–0.95; total return 1.85x–1.95x including stake; PROBABILITY only; BATCH_QUOTA retired; initial Global Winrate 50.00%; new-round stake 100.00–50,000.00 Koin; non-cash/no IDR valuation. The 0.89–0.95 value in the 11 December ZIP is superseded by BOS's 19 December correction. See `../BINER_V1_1_PRODUCT_AMENDMENT_2026-12-19.md`.
+
+Production D1 read-only state:
+- Applied migration head: 0028; migrations 0031 (Global 50% seed), 0032 (50,000 cap) and 0033 (batch retirement) are not applied.
+- Users=5; owner_guard=0; Koin accounts/ledger/rounds/policy versions/policy audit/Admin operations=0.
+- Payout trigger 85–95 / 18500–19500 bp matches current product contract.
+- Batch rejection matches the approved PROBABILITY-only contract.
+- Stake trigger 100–100,000 Koin does not match the approved 50,000 maximum; migration 0032 is not live.
+- Legacy wallet/deposit/withdrawal/exchange tables remain historical and are not the Koin balance or valuation source. No 1 Koin=Rp100 conversion is part of the current product.
+- SELECT metadata: rows_written=0; changed_db=false.
+
+The source/database product mismatch is narrower than older entries below describe: payout and batch mode are aligned at the product level; production stake cap, migration parity, Owner readiness and live Koin transaction acceptance remain open. All older run entries below are historical evidence.
+
+Evidence: `evidence/run327-bos-payout-correction-and-stale-pr-retirement-20261219.md`.
+
+---
+
 ## Run 304 — production D1 schema and ledger revalidation (2026-12-18)
 
 Production D1 `biner-db` (`25ca82bc-ff0a-48ef-8a53-71cfa9832485`) has 28 applied migrations through `0028_winrate_multiplier_contract.sql`. Main migrations 0031–0033 are not applied.
