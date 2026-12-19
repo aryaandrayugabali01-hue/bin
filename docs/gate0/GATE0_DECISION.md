@@ -8466,3 +8466,25 @@ Supersedes prior Run319 amendment claims. Evidence: `docs/gate0/evidence/run324-
 
 Evidence: `evidence/run326-exact-head-ci-and-live-batch-payout-contract-20261219-0912wib.md`.
 Next exact task: `G0-RUN327-CANDIDATE-CI-CLOSEOUT-AND-BATCH-IMPLEMENTATION-READINESS`.
+
+---
+
+## Run 331 — decision matrix refresh — 2026-12-19T12:39:52+07:00
+
+**Decision: NO-GO.**
+
+| Critical area | Run 331 evidence | Decision |
+|---|---|---|
+| Identity | Main `a505634`; Worker v89/100%; D1 binding DB → biner-db UUID verified | PARTIAL |
+| Public baseline | Live domain retrieval failed in this runtime; current-version HTTP status, screenshots and pixel/SSIM comparison remain unknown | NO-GO |
+| Frontend | PR #127 419/419; candidate only, no live screen/route acceptance | PARTIAL |
+| API/Auth | PR #128 adds role-bound cookies and strict CSRF; 412/412 PASS, but open/unreviewed/unmerged; production Owner=0 | NO-GO |
+| D1/Ledger | Migration 0028; 1 Admin/4 Members/0 Owner; no Koin accounts/ledger/rounds/policies; stake cap still 100,000; 0031–0033 absent | NO-GO |
+| Outcome/Admin | Production policy rows absent; payout trigger 85–95 matches BOS; Global 50% seed not live; BATCH_QUOTA round/policy blocked but batch table still lacks 0033 write guards | NO-GO |
+| Market | PR #124 438/438; Twelve Data external-display rights, account entitlement and exact crypto pair mapping unverified | NO-GO |
+| Restore/Rollback | Read-only D1 export completed but SQL file not retrievable here; no local restore proof yet; Worker rollback does not revert D1 | NO-GO |
+| Migration | 0031 Global seed, 0032 stake cap, 0033 batch retirement not applied to production | NO-GO |
+| QA/Release | PR #127/#128/#124 tests pass; PR #129 restore trigger CI in progress; no production deployment | PARTIAL |
+
+No critical item is evidenced GO. Production D1 rows_written=0 and changed_db=false; no production Worker, D1, balance, ledger, round, settlement, user, public page or auth change.
+
