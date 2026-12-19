@@ -8609,3 +8609,8 @@ Codex review identified a P2 Admin reactivation/login race in PR #133. The candi
 PR #134 latest head `39feb996cc4d1d68fbae6fb5b0d003ad993aeba7`; CI #2132 is IN_PROGRESS after fixing the regression-test syntax. No merge is claimed.
 
 Gate 0 remains **NO-GO**; no production deployment, D1 write/migration, provisioning, secret change, user/balance/ledger/round/settlement mutation, or public/auth source change occurred.
+
+ 
+## Run 334 continuation — deployed Worker parity evidence — 2026-12-19T15:42:30+07:00
+
+Active Worker v89 source-map hash is `2f9151444cca7e70033a2a1956697a503a8985c7e4593256856d5cb6e0065d12`. Deployed source matches current main only for `src/market-data.js`; index.js, koin-engine.js and ui.js differ. Deployed Koin engine cap remains 100,000.00 Koin; deployed payout range is 85–95 and PROBABILITY-only mode is present. Deployed Member UI still has a Top Up detail preview route; current main has a disabled placeholder. Deployed auth/Owner source lacks PR #133 CSRF/session fixes. Gate 0 remains **NO-GO**. Full evidence: [Worker v89 source parity](evidence/run334-worker-v89-source-parity.md).
