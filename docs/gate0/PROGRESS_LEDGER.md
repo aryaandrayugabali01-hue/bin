@@ -7287,3 +7287,10 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - Changed: `src/index.js`, `tests/owner-admin-management.test.mjs`, `tests/owner-session-generation-race.test.mjs`. Bootstrap fixture corrected to random 32-byte hex.
 - CI #2169 / `50513163390` pending; exact-head Codex review requested in comment `7870862946`. No merge/deploy/production D1 write.
 - Next: verify CI #2169 and exact-head review; resolve any remaining test findings.
+
+
+### Run 344 supplemental — legal routes (2026-12-19T23:50:02.262+07:00)
+
+- `/privacy-policy`: 200; `/terms-of-service`: 200, final URLs unchanged.
+- `/index.html` retry was rate-limited by Browser Rendering API (429); no origin status inferred.
+- Next: verify PR #133 CI and exact-head review; continue remaining route/asset and rollback evidence.

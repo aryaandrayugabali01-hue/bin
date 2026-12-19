@@ -8977,3 +8977,8 @@ No production resource or public/auth page changed in Run 344.
 - QA synthetic D1 test reproduced stale Owner freeze after session revocation: HTTP 200 and Admin FROZEN, expected 401 (CI #2167).
 - Candidate patch binds Owner management/system writes and bootstrap/recovery to captured Owner/Member auth generation; current PR head `c223ab0a033a82e5589ff2103ddaaa64d251c629`.
 - CI #2169 and exact-head Codex review are pending. Auth/ownership remains NO-GO until tests and review pass; no production changes occurred.
+
+
+## Run 344 supplemental — legal routes verified
+
+- `/privacy-policy` and `/terms-of-service` each returned HTTP 200 with expected page titles at 390×844. Public route coverage improved; `/index.html` current retry was API 429 and remains based on prior successful evidence. Route/asset sweep and pixel comparison remain open.

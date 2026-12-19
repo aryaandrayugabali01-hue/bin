@@ -2679,3 +2679,9 @@ Cloudflare Browser Rendering /content at 390×844 returned origin HTTP 200 for `
 
 - `/owner` now has fresh origin HTTP 200 evidence from Browser Rendering /content at 390×844; final URL unchanged, title `Biner | BINER`. This proves shell reachability only, not authenticated Owner access.
 - `/index.html` retry was Browser Rendering API 429; prior route inventory evidence remains the last successful status for that alias.
+
+
+## Run 344 supplemental — legal route aliases
+
+- Browser Rendering /content at 390×844 returned HTTP 200 for `/privacy-policy` (title `Kebijakan Privasi | BINER`) and `/terms-of-service` (title `Syarat dan Ketentuan | BINER`), final URLs unchanged.
+- A fresh `/index.html` retry was API-rate-limited (429); no origin status inferred. See `evidence/run344-public-legal-route-status.md`.
