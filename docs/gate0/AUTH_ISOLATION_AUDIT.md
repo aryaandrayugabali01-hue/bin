@@ -3563,3 +3563,10 @@ Evidence: `evidence/run322-owner-custody-source-parity-20261219.md`.
 - A fresh Codex re-review was requested on the latest head; no new review result had arrived at capture. Independent security review remains pending, so PR #133 is not merge-approved.
 - Production Owner row/guard remain 0; Owner credential secret names remain absent.
 - Evidence: [Run 333](`docs/gate0/evidence/run333-pr133-test-repair-live-d1-market-20261219.md`).
+
+
+## Owner bootstrap secret contract — source verification
+
+- PR #133 source and `scripts/check-owner-secrets.mjs` require the exact Owner secret names: `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY`.
+- When no Owner exists, the preflight accepts either the direct credential pair or a bootstrap key. Once an Owner exists, direct `OWNER_USERNAME` + `OWNER_PASSWORD` are required for subsequent login/recovery; the bootstrap key alone is not a recovery credential.
+- Current deployed Worker secret inventory contains none of those three names. Production Owner count and owner_guard remain zero. The preflight script reads secret names/types only and runs a fixed SELECT for singleton counts; secret values are never accessed.
