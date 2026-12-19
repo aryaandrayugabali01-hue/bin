@@ -4663,3 +4663,12 @@ QA assertions and migration checks must be judged against the user-reaffirmed ZI
 - PR #133 latest head `1a64f12f3dabd572bcdcec491eca711aeb346c40`; CI run #2133 IN_PROGRESS. The reactivation/login P2 fix is covered by a local D1 race reproduction. Re-review requested.
 - PR #134 latest head `39feb996cc4d1d68fbae6fb5b0d003ad993aeba7`; CI run #2132 IN_PROGRESS after replacing the invalid regex assertion with `String.includes()`.
 - Both PRs remain open/unmerged. Production deploy jobs are expected to remain skipped; no production deployment was run.
+
+
+## Run 335 — exact-head candidate validation — 2026-12-19T15:54:47+07:00
+
+- PR #133 latest head b9727f93d18ed4c63d050b08ce92c53c6adb73a1; Actions run #2144 / 50468299860 is IN_PROGRESS. The previous auth_epoch-related fake-D1 and integration test defects were corrected; the newest run includes the post-reactivation stale-login issuance regression. No pass claimed yet.
+- PR #134 latest head 29402d1ca71604fccbebb8c0f52963cd35aa801e; latest workflow-run listing had not returned a run at capture. The branch explicitly marks both 15 December payout claims as superseded and adds regression assertions. No pass claimed.
+- PR #133 and #134 remain open/unmerged. Production deployment remains skipped.
+- Worker v89 at 100%; D1 migration 0028; no production deployment, migration, restore, provisioning or data mutation.
+- Gate 0 remains NO-GO pending exact-head CI/reviews, Owner readiness, public baseline, market rights/mapping, production restore/Worker rollback and live acceptance.
