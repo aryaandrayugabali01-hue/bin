@@ -8970,3 +8970,10 @@ No production resource or public/auth page changed in Run 344.
 - Exact-head Codex review found P2 stale Member-to-Owner bootstrap race (receipt `6424915974`, finding `4988842070`, reviewed commit `6eb291df2c67f8d79d59b7b5d2059bd1f7144a85`).
 - Regression test-only commit `bc0680487064727aafc1c7a4f8c2e42859c9127e` added synthetic D1 race tests; CI #2167 is in progress, not yet accepted.
 - Manual audit found additional Owner management/system writes without atomic captured Owner epoch. Auth/ownership remains NO-GO until all are fenced and CI passes.
+
+
+## Run 344 supplemental — Owner actor race is an evidenced blocker
+
+- QA synthetic D1 test reproduced stale Owner freeze after session revocation: HTTP 200 and Admin FROZEN, expected 401 (CI #2167).
+- Candidate patch binds Owner management/system writes and bootstrap/recovery to captured Owner/Member auth generation; current PR head `c223ab0a033a82e5589ff2103ddaaa64d251c629`.
+- CI #2169 and exact-head Codex review are pending. Auth/ownership remains NO-GO until tests and review pass; no production changes occurred.

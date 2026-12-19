@@ -3767,3 +3767,8 @@ Production D1 schema inspection shows `users` and `sessions` both lack `auth_epo
 ## Run 344 — P2 exact-head security finding
 
 Codex review receipt `6424915974` on PR #133 head `6eb291df2c67f8d79d59b7b5d2059bd1f7144a85` reported P2: Member Owner bootstrap is not bound to the authenticated session generation between `currentUser()` and the D1 batch. The stale request can promote a revoked Member and issue a fresh Owner session. Required fix: bind owner_guard claim and role promotion to captured `user.sessionAuthEpoch`; failed checks must leave no guard/session/audit rows. Regression tests were added in commit `bc0680487064727aafc1c7a4f8c2e42859c9127e`; CI #2167 is still running. Manual review also identified Owner Admin create/status/delete and Owner system POST writes lacking an atomic captured-epoch Owner predicate. Evidence: `evidence/run344-pr133-codex-review-p2.md`.
+
+
+## Run 344 supplemental — reproduced and patched Owner session-generation race
+
+Synthetic D1 regression CI #2167 reproduced a real stale Owner write: after Owner session revocation between `currentUser()` and the D1 batch, `/api/owner/admins/:id/status` still returned 200 and froze the target Admin. Candidate fix commit `0124fb50fcfda9bad6eebcf46a36495808dd308a` adds atomic current-Owner predicate checks to Owner Admin create/freeze/reactivate/permanent-disable and Owner system pause/resume, and binds bootstrap/recovery to captured session epoch. Current head `c223ab0a033a82e5589ff2103ddaaa64d251c629`; CI #2169 pending; exact-head Codex review requested. Evidence: `evidence/run344-pr133-owner-epoch-race-fix.md`.

@@ -7277,3 +7277,13 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - Regression test-only commit: `bc0680487064727aafc1c7a4f8c2e42859c9127e`; new test file covers stale Owner Admin freeze, stale Member bootstrap and stale Owner recovery. CI run #2167 / `50512555646` is still in progress; no pass/fail claimed yet.
 - Manual source audit also identified Owner Admin create/status/delete and Owner system POST writes missing atomic captured-epoch actor predicates. Minimal fix is next.
 - Evidence: `docs/gate0/evidence/run344-pr133-codex-review-p2.md`.
+
+
+### Run 344 supplemental — Owner race reproduced and fix candidate committed (2026-12-19T23:48:32.077+07:00)
+
+- Task ID: `G0-RUN344E-OWNER-SESSION-GENERATION-RACE`.
+- CI #2167 reproduced stale Owner Admin freeze: HTTP 200 and target Admin FROZEN after Owner session revocation between session lookup and D1 batch.
+- Fix candidate commit `0124fb50fcfda9bad6eebcf46a36495808dd308a`; current PR #133 head `c223ab0a033a82e5589ff2103ddaaa64d251c629`.
+- Changed: `src/index.js`, `tests/owner-admin-management.test.mjs`, `tests/owner-session-generation-race.test.mjs`. Bootstrap fixture corrected to random 32-byte hex.
+- CI #2169 / `50513163390` pending; exact-head Codex review requested in comment `7870862946`. No merge/deploy/production D1 write.
+- Next: verify CI #2169 and exact-head review; resolve any remaining test findings.

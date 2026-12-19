@@ -4838,3 +4838,9 @@ No production D1 writes, migrations, user/account/ledger/round mutations, Worker
 - Existing backup/restore workflow #13 / `50500269060` on `audit/gate0-v11`: success on isolated/local D1. It is not a production restore and does not prove a Worker rollback.
 - PR #133 exact-head CI #2166 / `50500180376`: success; 429/429 tests; production deploy skipped. Independent security review remains pending.
 - `package.json` scripts include `check` and `test`; no separate `build`, `lint` or `typecheck` script. `.github/workflows/deploy.yml` requires explicit Gate 0 GO, backup/restore PASS, Worker rollback PASS, Owner preflight and release approvals before production migration/deploy.
+
+
+## Run 344 supplemental — Owner race regression and current candidate
+
+- Test-only commit `bc0680487064727aafc1c7a4f8c2e42859c9127e`, CI #2167: reproduced stale Owner freeze (HTTP 200 after Owner session revocation; expected 401). Two bootstrap tests were blocked by an invalid synthetic key fixture, not by the worker; fixture was corrected to random 32-byte hex.
+- Fix candidate `0124fb50fcfda9bad6eebcf46a36495808dd308a`; current PR #133 head `c223ab0a033a82e5589ff2103ddaaa64d251c629`. CI #2169 is pending. No local or production deployment test is claimed.
