@@ -6880,3 +6880,12 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - Added official Market Reference licensing evidence: CoinGecko standard paid commercial display requires prominent attribution and hyperlink; Kraken requires prior permission for certain non-personal commercial use of public market-data endpoints; Binance public endpoint access alone does not prove BINER external-display rights. See `docs/gate0/evidence/run334-market-licensing-check.md`.
 - No production deployment, migration, provisioning, secret write, D1 mutation, balance/ledger/round/settlement mutation, or public/auth source change.
 - Next exact task: `G0-RUN335-PR134-CI-REVIEW-CLOSEOUT-PR133-SECURITY-REVIEW-OWNER-BOOTSTRAP-REHEARSAL`.
+
+ 
+## Run 334 continuation — public screenshots and licensing — 2026-12-19T15:35:40+07:00
+
+- Captured same-viewport 390×844 screenshots for `/`, `/privacy`, and `/terms`; exact raster SHA-256 values and self-contained SVG wrappers are documented in `docs/gate0/evidence/run334-public-screenshot-evidence.md`.
+- Browser Rendering content endpoint returned Cloudflare API 429; origin HTTP statuses remain unknown. Screenshot capture did not expose origin response status.
+- Official provider docs checked: CoinGecko requires prominent attribution/hyperlink for standard paid commercial public display and custom rights for redistribution; Kraken requires prior permission for certain non-personal commercial use of public market-data endpoints; Binance public market-data endpoint access does not establish external-display rights. Evidence in `docs/gate0/evidence/run334-market-licensing-check.md`.
+- PR #134 current head `66dd597212e6094f39bcf1b12f449d6c76a1d5c4`; CI #2128 remains in source/regression test step at this checkpoint. PR #133 security review remains pending.
+- No production deployment, D1 write/migration, provisioning, secret change, user/balance/ledger/round/settlement mutation, or public/auth source change.
