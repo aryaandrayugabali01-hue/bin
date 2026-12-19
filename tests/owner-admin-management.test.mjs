@@ -109,8 +109,9 @@ test('Owner Admin creation and its audit record commit atomically', () => {
   assert.ok(block.includes('ON CONFLICT(email) DO NOTHING'));
   assert.ok(block.includes("auditStatement(env,user,'ADMIN_CREATED','CONTROL_ACCOUNT',id,{username},request,true)"));
   assert.ok(block.includes('ADMIN_ID_EXISTS'));
+});
 
-test('Control login rate-limits before managed Admin password verification and clears both limiter keys after success', () => {
+test('Control login rate-limits before managed Admin password verification and clears only the username limiter after success', () => {
   const start = worker.indexOf('async function controlLogin(');
   const end = worker.indexOf('async function rateLimitAuth(', start);
   const block = worker.slice(start, end);
@@ -119,9 +120,7 @@ test('Control login rate-limits before managed Admin password verification and c
   assert.ok(start >= 0 && end > start, 'control login handler must be present');
   assert.ok(rateLimitIndex >= 0 && passwordVerifyIndex > rateLimitIndex,
     'blocked managed Admin login must be rejected before PBKDF2 password verification');
-  assert.ok(block.includes('DELETE FROM auth_attempts WHERE key IN (?,?)'),
-    'successful control login must clear both IP and username limiter keys');
-  assert.ok(block.includes('bind(limiterKeys[0], limiterKeys[1])'),
-    'both limiter keys must be reset after successful authentication');
-});
+  assert.ok(block.includes("DELETE FROM auth_attempts WHERE key=?').bind(limiterKeys[1]).run();"),
+    'successful control login must clear only the username key and preserve the shared IP quota');
+  assert.doesNotMatch(block, /DELETE FROM auth_attempts WHERE key IN/);
 });
