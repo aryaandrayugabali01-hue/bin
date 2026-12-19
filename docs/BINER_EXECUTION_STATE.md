@@ -377,3 +377,19 @@ Overall Gate 0 remains **NOT GO**. Win/Loss visual screens must remain non-settl
 - Owner authentication mode preflight fix: draft PR #114, commit `49c4b9654a61015cd03fff2752464bb2c3152358`.
 - Exact-head Actions run 50210292224: SUCCESS; source pack, local D1 migrations, `npm run check`, `npm test`; 378/378 pass, 0 failed, 0 skipped; Worker deploy SKIPPED.
 - Targeted isolated tests: 9/9 PASS. PR remains draft/unmerged. Live Owner secret names are still missing and Owner/owner_guard remain 0/0.
+
+
+## Current execution checkpoint — Run 319 (2026-12-19T08:30:31.450+07:00)
+
+**Task:** `G0-RUN319-OUTCOME-PAYOUT-BATCH-TRIGGER-CONTRACT-RECONCILIATION-QA`  
+**Status:** BLOCKED — Gate 0 remains NO-GO.
+
+- Main HEAD: `a50563416a4ae7a969aeba8c26a7555a7058b4a5`; audit-only evidence branch: `audit/gate0-v11`; current candidate PR #126 is draft/open/unmerged.
+- Owner bootstrap: current-main Actions `50320485056` passed 412/412 with 33 migrations on isolated local D1. Test #195 proves four concurrent Member claims create one Owner singleton, guard, Owner session, and audit; three losing Member sessions remain valid. Audit-failure rollback coverage is also present.
+- Contract: production CHECK/trigger rules reject BATCH_QUOTA and permit payout 85–95% / 1.85x–1.95x. Active ZIP requires PROBABILITY and BATCH_QUOTA with independent scope batches, and winning-profit factor 0.89–0.95 / total payout 1.89x–1.95x. Main migrations 0031–0033 and current production triggers do not yet satisfy all of this.
+- D1 production: migration 0028/28; Owner/owner_guard and all checked Koin operational/policy tables are empty. All inspection queries were SELECT-only; rowsWritten=0.
+- Worker: v89 at 100%; Owner secret binding names absent. No deployment, secret change, migration, provisioning, or production data change.
+- Exact evidence: `docs/gate0/evidence/run319-payout-batch-trigger-contract-20261219.md`; progress and decision entries in `docs/gate0/PROGRESS_LEDGER.md` and `docs/gate0/GATE0_DECISION.md`.
+- Remaining blockers: Owner identity/custody/secrets; ZIP-conformant BATCH_QUOTA and payout implementation/acceptance; production Worker source parity; live Koin A/B isolation; D1 restore and Worker rollback rehearsal; market pair/licensing acceptance; positive MOU bearer and pixel/SSIM evidence.
+- **Next exact task:** `G0-RUN320-D1-RESTORE-AND-WORKER-ROLLBACK-REHEARSAL-ON-ISOLATED-COPIES`, with production database and Worker unchanged.
+
