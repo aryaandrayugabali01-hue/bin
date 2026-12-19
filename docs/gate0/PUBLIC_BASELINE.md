@@ -2519,3 +2519,11 @@ A side-by-side visual inspection of the root screenshot against the prior v65 ca
 - No public route, component, asset, copy or auth route was changed. Existing route inventory remains source-level only; live public baseline is PARTIAL / NO-GO.
 - The existing Browser Rendering/screenshot path is not available in this execution context. Continue with the supported browser workflow when available; do not substitute stale v65 screenshots for v89 evidence.
 
+---
+
+## Run 331 addendum — source-level public/auth freeze proof — 2026-12-19T12:48:28+07:00
+
+- PR #127 changes shared `src/ui.js` only in Member Koin navigation/back/header routing, removal of the Member-only Top Up detail view, and the Member portal view map. The public/auth branch of `render()` is byte-identical to current main; the functions `isPublicLandingRoute`, `publicLandingView` and `authView` are also byte-identical. UTF-16 FNV-64 source fingerprints: public/auth branch `b8027b49554935d4`; `isPublicLandingRoute` `0c8c6512db18c87e`; `publicLandingView` `c86f8382e1191fbb`; `authView` `891c9f702ec73680`.
+- Added regression test in PR #127 to pin those exact source blocks. PR #127 latest head `a21a0b7a5f56240f87030fc36655a00017e2c28a`; CI run `50450719685` IN_PROGRESS at capture.
+- This proves source-level public/auth code preservation for the candidate diff only. It does not replace live HTTP status, same-viewport screenshots, screenshot SHA-256 or visual comparison; those remain BELUM DIKETAHUI / NO-GO.
+
