@@ -6550,3 +6550,10 @@ Evidence: `docs/gate0/evidence/run323-koin-ab-isolation-recovery-20261219-0858wi
 - PR #127 now includes a narrow Member-only source fix in `src/ui.js`: removed dormant `koin-topup-detail` route, detail view and click handler; the Log Top Up tab retains only disabled “Segera Hadir”. Updated `tests/member-koin-ui.test.mjs` and `tests/product-contract-reconciliation.test.mjs` to enforce the inert placeholder.
 - PR #127 current exact head `f11197abd3e1f04a0e189805974133eedc846c6c`; Actions run #50433180284 was IN_PROGRESS after the full isolated local D1 migration step completed; regression validation was still running. No pass is claimed yet.
 - Public/auth render paths and all production resources remain unchanged. The UI edit is limited to the authenticated Member Koin route map; no Worker API or migration changed.
+
+
+### Run 327 CI failure and correction record
+
+- PR #127 run #50433180284 reached the test suite after source pack, dependency installation and full isolated D1 migration. Test summary: 418 passed, 1 failed. The only failure was the new payout-amendment regression assertion expecting the phrase “1.85x–1.95x including stake” while the approved addendum correctly phrases it as “total multiplier, including the original stake, is 1.85x–1.95x”.
+- Corrected the test to assert the actual approved wording in commit `d932ec58d1c7f4138eea74de38f1b830375df88a`. This was a test expectation mismatch; no runtime logic change was needed.
+- Exact-head rerun #50433508447 was IN_PROGRESS after source pack, dependency installation and local D1 migration completed. Next run must confirm final pass/failure before PR #127 can be marked validated.
