@@ -6463,3 +6463,18 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 
 The user has explicitly reaffirmed `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad` as the single active authority. This supersedes the Run 319 amendment erratum and any repository-side amendment outside that ZIP. `docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-15.md` is not used as a product instruction for this execution. BATCH_QUOTA remains active; payout profit factor remains 0.89–0.95; unknown initial Global value and stake bounds remain BELUM DIKETAHUI. Evidence: `evidence/run323-authority-override-20261219.md`.
 
+
+## Run 323 — G0-RUN323-ISOLATED-A-B-KOIN-OWNERSHIP-AND-RECOVERY-ACCEPTANCE (2026-12-19T08:58:26+07:00)
+
+- Authoritative ZIP reopened and verified: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; 64/64 manifest hashes/byte lengths match; ZIP integrity PASS.
+- Main HEAD `a50563416a4ae7a969aeba8c26a7555a7058b4a5`; audit branch parent `d44e56852dd489326e304ad8a7de2c55882a51b5`.
+- Worker `biner` v89 / version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; 100% traffic. D1 `biner-db`, binding `DB`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`.
+- Fresh production SELECT: users 5, sessions 4, Koin accounts/ledger/rounds/policy versions/batches/policy audit 0; latest migration 0028; `rowsWritten=0`.
+- v89 source-map SHA `148e7bd4b18a18c8d1ec089705861855f78f77b9c4a24b68bef3520c641d2742`; deployed `src/index.js` blob `10ba2752bc426e1678fba64361c849df13e9471e` and `src/koin-engine.js` blob `4affc928b4700af7db2c58a5f0486c3e5c7fb45f` match commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`, not current main.
+- v89 Member handlers bind account/round/detail/ledger reads to session-derived `user.id`; detail uses both `id` and `user_id`. Live A/B HTTP acceptance remains BELUM DIKETAHUI because production Koin tables are empty.
+- Temporary SQLite harness derived from deployed D1 table/trigger definitions: 14/14 assertions PASS for A/B isolation, resource-ID tampering, settlement idempotency, retry/reconnect, batch rejection, 88% legacy payout acceptance, canonical-symbol rejection and missing technical state. Harness SHA `4e006cc3a2899ced43249cf3daef381d21596de0edd7b98287ad9245d9818eda`; output SHA `6a5012e641d1d408efd43ba4273ca0b12d414e76e4fa32c221050b844d58e5df`.
+- Critical blockers: v89 `currentUser` lacks `owner_guard` predicate; BATCH_QUOTA blocked by production triggers and absent from v89 engine; payout validator accepts 85–95% instead of ZIP 89–95%; canonical market symbols fail legacy `.vxc` CHECK; round status only RUNNING/SETTLED; GET handlers call settlement code.
+- Container `git clone` could not resolve `github.com`; no fresh `npm run check`/`npm test` in this run. No production Worker, D1, balances, ledger, rounds, settlements, users, sessions, secrets, traffic, public/auth pages changed. No migration, DDL, DML or deployment.
+- Decision **NO-GO**. Next task: `G0-RUN324-DEPLOYED-V89-OWNER-SESSION-AND-GET-SETTLEMENT-RECOVERY-REPRODUCTION`.
+
+Evidence: `docs/gate0/evidence/run323-koin-ab-isolation-recovery-20261219-0858wib.md`.

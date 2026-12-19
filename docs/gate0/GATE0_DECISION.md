@@ -8314,3 +8314,16 @@ This supersedes both prior Run319 statements that BATCH_QUOTA/payout/migrations0
 
 The current user has reasserted the exact 11 Dec ZIP SHA as the single active source. The Run 319 amendment erratum and repository-side 15 Dec amendment are superseded for this execution. Gate 0 remains NO-GO: current migration/engine assumptions that retire BATCH_QUOTA or use a conflicting payout factor cannot be accepted under the active ZIP. Do not advance to functional phases until the actual source, schema and tests conform to the ZIP.
 
+
+## Run 323 decision update (2026-12-19T08:58:26+07:00)
+
+**GATE0_DECISION: NO-GO**
+
+- Exact ZIP SHA and all 64 manifest entries verified.
+- Production v89 source blobs match commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`, not current main. Deployed `currentUser` lacks an `owner_guard` predicate.
+- Member source filters use session-derived `user.id`, but production has no Koin account/round/ledger rows; live A/B acceptance is BELUM DIKETAHUI. Synthetic SQLite reproduction passed 14/14 only.
+- Production triggers block BATCH_QUOTA and allow 85–95% payout profit, while the active ZIP requires BATCH_QUOTA and 89–95% payout factor. Legacy `.vxc` symbol CHECK conflicts with canonical display symbols.
+- `koin_rounds` only models RUNNING/SETTLED. Multiple GET handlers call `settleDueRounds`, so GET can write settlement events.
+- No production mutation or deployment; D1 reads report `rowsWritten=0`.
+
+Gate 0 remains **NO-GO** for functional round, ledger/schema, provisioning or production deployment. Evidence: `docs/gate0/evidence/run323-koin-ab-isolation-recovery-20261219-0858wib.md`.
