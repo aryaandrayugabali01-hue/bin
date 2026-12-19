@@ -9005,3 +9005,18 @@ No production resource or public/auth page changed in Run 344.
 **GATE0_DECISION: NO-GO.** Production parity, Owner/auth, approved stake cap, batch-table retirement, public/market acceptance, Worker rollback and live Koin acceptance remain critical blockers. Full evidence: `evidence/run345-live-authority-worker-d1-20261219-2354wib.md`.
 
 **Next exact task:** synchronize PR #133 to current main, resolve the 9 open review threads, obtain independent APPROVED security review, and rerun exact-head CI; keep migration 0034 off production.
+
+## Run 346 — decision matrix refresh (2026-12-20T00:26:38+07:00)
+
+| Area | Current evidence | Decision |
+|---|---|---|
+| Baseline identity | Main `52c7bcd...`; Worker v89 at 100%; D1 binding UUID and migration 0028 re-read | PARTIAL |
+| Public baseline | Run 332 five canonical HTTP 200 views and screenshots; quantitative pixel/SSIM comparison not run | NO-GO |
+| Frontend/Worker production parity | v89 bundle still uses 100,000 Koin cap, legacy .vxc symbols, no auth_epoch/requireKoinAdminUser | NO-GO |
+| API/Owner | 0 production Owner and owner_guard rows; PR #133 candidate CI passes but remains unmerged and lacks independent human security review | NO-GO |
+| Database/ledger | Koin operational tables empty; live stake cap 100,000; batch compatibility remains; no policy-batch insert/update guard observed | NO-GO |
+| Outcome/Admin policy | No production policy or audit rows; deployed parity and live acceptance incomplete | NO-GO |
+| Market Reference | Live v89 lacks exact XAU/USD; provider entitlement and pair mapping unresolved; PR #124 unmergeable and migration 0034 collides with PR #133 | NO-GO |
+| QA/restore/rollback | PR #133 exact-head CI passes; production deploy skipped; remote D1 restore and Worker rollback not rehearsed | NO-GO |
+
+**Gate 0 remains NO-GO.** No functional round/ledger/schema/data release or production deployment is permitted until every critical item has source/deployment evidence and the decision matrix is GO.
