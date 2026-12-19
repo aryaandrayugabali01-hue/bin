@@ -2673,3 +2673,9 @@ The earlier Cloudflare Browser Rendering sweep still has HTTP 200 evidence for t
 ## Run 344 supplemental — Admin/Owner route reachability
 
 Cloudflare Browser Rendering /content at 390×844 returned origin HTTP 200 for `/admin/login`, `/owner/login`, and `/admin`; final URLs were unchanged and title was `Biner | BINER`. This proves unauthenticated route reachability only, not authenticated access. `/index.html` and `/owner` probes were rate-limited at the Browser Rendering API (429; retry-after 10 seconds), so their origin status remains BELUM DIKETAHUI. See `evidence/run344-public-auth-route-status.md`.
+
+
+## Run 344 follow-up — Owner portal route status
+
+- `/owner` now has fresh origin HTTP 200 evidence from Browser Rendering /content at 390×844; final URL unchanged, title `Biner | BINER`. This proves shell reachability only, not authenticated Owner access.
+- `/index.html` retry was Browser Rendering API 429; prior route inventory evidence remains the last successful status for that alias.

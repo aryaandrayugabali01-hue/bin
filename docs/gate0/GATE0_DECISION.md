@@ -8958,3 +8958,8 @@ No production resource or public/auth page changed in Run 344.
 
 - Live Browser Rendering confirmed HTTP 200 for `/admin/login`, `/owner/login`, and `/admin` at 390×844. Authenticated Admin/Owner access remains unproven.
 - `/index.html` and `/owner` probes were API-rate-limited (429); no origin status is inferred. Public route/asset sweep and pixel/SSIM remain incomplete. Gate 0 stays NO-GO.
+
+
+## Run 344 follow-up — Owner route reachability
+
+- Fresh Browser Rendering /content confirms `/owner` HTTP 200 with final URL unchanged. This is not proof of an authenticated Owner session. Gate 0 remains NO-GO for Owner production readiness.

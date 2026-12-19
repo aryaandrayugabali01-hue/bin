@@ -7261,3 +7261,10 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - `/index.html` and `/owner` probes returned Browser Rendering API 429; origin status remains BELUM DIKETAHUI.
 - Evidence: `docs/gate0/evidence/run344-public-auth-route-status.md`.
 - Public baseline remains PARTIAL / NO-GO. Next: `G0-RUN345-VERIFY-PR133-EXACT-HEAD-SECURITY-REVIEW-AND-OWNER-RELEASE-PARITY`.
+
+
+### Run 344 supplemental — Owner portal status (2026-12-19T23:37:32.332+07:00)
+
+- `/owner` Browser Rendering /content returned HTTP 200 at 390×844; title `Biner | BINER`; unauthenticated shell only.
+- `/index.html` retry was rate-limited at the Browser Rendering API (429); no new origin status inferred.
+- Next: verify exact-head PR #133 security review, then continue public static-asset and restore/rollback evidence.
