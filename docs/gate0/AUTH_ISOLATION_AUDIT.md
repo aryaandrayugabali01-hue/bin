@@ -3433,3 +3433,10 @@ These are candidate/local-QA results only. The live v89 Worker source is still t
 - Owner identity, approver, custodian, and recovery authority remain BELUM DIKETAHUI. No Owner provisioning or secret write was attempted.
 - Evidence: `docs/gate0/evidence/run318-owner-admin-session-role-parity-20261219-0729wib.md`.
 - Production Worker, D1, sessions, users, secrets, public/auth pages, and traffic unchanged.
+
+
+### Run 318 verification closeout
+
+- Candidate source/test exact head `c577c2bc6d83ba0f8801081df416bcee86d651f2` passed Actions run `50418365147`: 413/413 tests, 0 failed/skipped; local D1 migration history applied in isolated QA; deploy skipped.
+- Role-to-cookie regression matrix is included in the Wrangler/D1 integration suite. Production Worker v89 has not received this candidate change.
+- Production secret metadata still has no Owner username/password/bootstrap-key names; Owner and `owner_guard` rows remain 0/0. Owner custody remains BELUM DIKETAHUI.
