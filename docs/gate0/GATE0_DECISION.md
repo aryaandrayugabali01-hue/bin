@@ -1,6 +1,6 @@
 ## Run 327/328 candidate validation update
 
-PR #127 now includes a narrow authenticated Member-only Top Up route cleanup: remove the dormant `koin-topup-detail` route/detail view/click handler and keep only the disabled “Segera Hadir” placeholder. Public/auth render paths, Worker API, migrations and production are unchanged. PR #127 exact head `f11197abd3e1f04a0e189805974133eedc846c6c`; Actions #50433180284 was IN_PROGRESS after local D1 migration completed. Audit branch exact-head Actions #50432870654 passed all validation/regression steps; deploy skipped. Gate 0 remains NO-GO.
+PR #127 now includes a narrow authenticated Member-only Top Up route cleanup: remove the dormant `koin-topup-detail` route/detail view/click handler and keep only the disabled “Segera Hadir” placeholder. Public/auth render paths, Worker API, migrations and production are unchanged. PR #127 head `f11197abd3e1f04a0e189805974133eedc846c6c`: Actions #50433180284 was cancelled after 418/419 tests; the sole failure was an assertion regex for amendment wording, corrected in head `d932ec58d1c7f4138eea74de38f1b830375df88a`. Rerun #50433508447 is IN_PROGRESS after local D1 migration. Audit branch exact-head Actions #50432870654 passed; deploy skipped. Gate 0 remains NO-GO.
 
 ---
 
