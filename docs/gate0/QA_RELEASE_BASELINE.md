@@ -4793,3 +4793,10 @@ No production D1 writes, migrations, user/account/ledger/round mutations, Worker
 - No `npm run check` or `npm test` pass is claimed for this new head until the validation step completes. No production deployment job was triggered by this candidate update.
 - Previous exact-head PR #133 run #2162 passed 428/428 tests, but that result does not cover the new Run 341 rate-limit ordering change.
 - Production Worker v89/D1 0028 remain unchanged. Gate 0 remains NO-GO pending candidate validation/security review, production parity, Owner readiness, public baseline, market entitlement and rollback/live acceptance.
+
+## Run 342 — main CI and PR #133 candidate validation
+
+- Current main commit `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5`: Actions run `50468845076` PASS; source pack, `npm run check` and `npm test` PASS, 422/422 tests; production deploy job SKIPPED.
+- `package.json` defines `check` and `test`; no build/lint/typecheck script is present.
+- PR #133 old exact head `ccdb4546fd6702b94c4e5223200d383e355a8dc5`: run `50495983127` FAIL, 3/429 tests. Candidate fix commit `696f9b4f0ef4b7e0b489d23f246167a55cacbfde`; new exact-head run `50499708022` IN_PROGRESS at capture. No pass claimed yet.
+- Public HTTP/screenshot revalidation and Cloudflare PIT restore/Worker rollback/live acceptance remain incomplete. No production deploy was triggered.
