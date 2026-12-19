@@ -2454,3 +2454,14 @@ Live production D1 sqlite_master was queried read-only for the Koin policy/round
 - The settlement trigger's profit component check is 85–95 and total multiplier is 18,500–19,500 bp, consistent with BOS's 19 December correction. Integer SQL arithmetic uses ceiling-to-cent calculations.
 - Live Koin accounts, ledger, rounds and policy versions remain 0 rows. users/sessions still lack auth_epoch.
 - Query metadata: rows_read=137; rows_written=0; changed_db=false. No DDL/DML/migration was run.
+
+
+## Run 337 — current production D1 read-only revalidation — 2026-12-19T17:30:26+07:00
+
+- Cloudflare API confirms D1 biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485, version production, 24 tables, 438,272 bytes. Applied migration history still ends at 0028_winrate_multiplier_contract.sql (migration ID 28; applied 2026-12-15 04:30:11).
+- PR #133 migration 0034_auth_session_generation.sql is not applied. PR candidate adds users.auth_epoch and sessions.auth_epoch; production PRAGMA table_info confirms neither column exists.
+- Aggregate counts: 1 ACTIVE Admin, 4 ACTIVE Members, 0 Owner, owner_guard=0; Koin accounts=0, ledger=0, rounds=0, policy_versions=0, policy_audit=0, policy_batches=0.
+- koin_round_validate_stake_bounds remains 10,000–10,000,000 cents (100.00–100,000.00 Koin); approved 50,000.00 maximum is not live.
+- koin_policy_config_only_winrate and koin_round_probability_only reject BATCH_QUOTA policy/round inserts. koin_policy_batches has only its no-delete trigger; INSERT/UPDATE retirement guards are absent because migration 0033 is not live.
+- Settlement trigger remains aligned with BOS 19 December profit range 85–95 and total multiplier 18,500–19,500 bp.
+- All SQL was SELECT/PRAGMA only. Each query reports rows_written=0 and changed_db=false. No DDL/DML/migration or production mutation.
