@@ -6521,3 +6521,9 @@ Evidence: `docs/gate0/evidence/run323-koin-ab-isolation-recovery-20261219-0858wi
 - No production Worker, D1, data, sessions, secrets, traffic, public/auth pages, or user records changed. No migration/DDL/DML/provisioning/deployment.
 - Decision: **NO-GO**. Next exact task: `G0-RUN327-CANDIDATE-CI-CLOSEOUT-AND-BATCH-IMPLEMENTATION-READINESS`.
 - Evidence: `docs/gate0/evidence/run326-exact-head-ci-and-live-batch-payout-contract-20261219-0912wib.md`.
+
+## Run 326 addendum — D1 Time Travel bookmark and rollback boundary (2026-12-19T09:15:20+07:00)
+
+- Cloudflare API read-only GET confirms `biner-db` storage version `production`, 24 tables, and a current Time Travel bookmark. No restore was run; bookmark presence is not restore verification.
+- D1 plan/retention remains BELUM DIKETAHUI. Official D1 docs updated 2026-12-08 state restore overwrites the database in place; official Workers rollback docs updated 2026-11-19 state rollback creates a new 100%-traffic deployment and does not revert D1 state.
+- No production export/import, restore, migration, DDL/DML, Worker rollback or deployment. Next task remains `G0-RUN327-CANDIDATE-CI-CLOSEOUT-AND-BATCH-IMPLEMENTATION-READINESS`.
