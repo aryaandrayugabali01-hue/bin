@@ -1,3 +1,8 @@
+## Run 330 — CSRF regression candidate evidence — 2026-12-19T11:40:00+07:00
+
+- Current main/deployed v89 unsafe API guard only rejects mismatched Origin and `Sec-Fetch-Site: cross-site`; same-site sibling and missing-context cookie cases are not fail-closed.
+- PR #128 strict guard candidate has same-site sibling/missing-context local-D1 regression coverage and exact-head CI PASS 412/412. It is unreviewed/unmerged; no production change.
+
 
 
 ## Live metadata correction — 2026-12-19T11:38:57+07:00
