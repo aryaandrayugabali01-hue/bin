@@ -8535,3 +8535,12 @@ PR #127 source-level public/auth freeze tests now pass 421/421, and main CI pass
 | QA/release | PARTIAL | Main CI 414/414 and PR127 421/421 pass; deploy skipped. PR132 and latest PR128 exact-head checks pending. |
 
 **Decision: NO-GO.** No functional round/ledger/schema/data changes or production deployment until all NO-GO areas have deployment-backed evidence and the release matrix is complete. Production changes this run: none; rows_written=0; changed_db=false.
+
+
+## Run 332 addendum — product sampling authority corrected (2026-12-19T13:39:18+07:00)
+
+- PR #132 is MERGED as 0585fea76ab3b957595946a0a293020cf2a555dc; exact-head CI 50455200588 passed 422/422, 0 failed, 0 skipped; deploy SKIPPED.
+- Main addendum now states that the allowed r set is the only locked payout-component rule. Sampling distribution, seed/entropy, generator and factor-lock timing remain BELUM DIKETAHUI; no uniform product rule is asserted.
+- Main push CI 50455466865 was queued at checkpoint, so its final result remains pending.
+- This resolves the documentation-authority inconsistency but does not close production payout parity: Worker v89 source identity is not yet matched to current main.
+- Overall decision remains NO-GO because production D1 is still at 0028, 50,000 cap/Global seed/batch write guards are not live, Owner is absent, market rights/mapping are unresolved, and Worker rollback/live acceptance remain incomplete.
