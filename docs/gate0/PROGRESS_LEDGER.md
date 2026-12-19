@@ -6652,3 +6652,21 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - Candidate evidence: PR #128 strict guard at `src/index.js:612-622` and local-D1 sibling/missing-context regression (integration test around lines 474-489); exact-head CI 412/412. PR remains unreviewed/unmerged.
 - BOS-designated PR #102 remains auth/security only, 61 ahead / 15 behind main, no independent reviewer. No code change or production deployment.
 - Next exact task: `G0-RUN331-CSRF-OWNER-AUTH-CANDIDATE-RECONCILIATION` — port/reconcile strict CSRF context and remaining Owner hardening onto current main without mixing product-contract changes; obtain independent security review before any merge.
+
+---
+
+## Run 331 — G0-CSRF-OWNER-MARKET-RESTORE-031
+
+- Timestamp: 2026-12-19T12:39:52+07:00 (Asia/Jakarta); exact authoritative ZIP SHA verified; archive integrity PASS; manifest 64/64 PASS.
+- Main HEAD: `a50563416a4ae7a969aeba8c26a7555a7058b4a5`; audit branch before report: `1ebc50db5eab570732630a0339836e62209881ba`.
+- Worker biner v89 / deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100%; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, migration 0028.
+- PR #128: added Admin/Owner cookie CSRF matrix tests; commit `d3e8e6b3851ab07870d5c301d2adb86dcb5be7fc`; Actions run `50449615835` SUCCESS, 412/412, deploy SKIPPED; no reviews.
+- PR #129: one-time restore workflow trigger candidate; Actions run `50449968619` IN_PROGRESS at capture. No application source/public/auth change.
+- Production SELECT snapshot: 1 active Admin, 4 active Members, 0 Owner; owner_guard 0; Koin accounts/ledger/rounds/policies/audit/batches all 0. D1 rows_written=0; changed_db=false.
+- Production triggers: payout 85–95 / total 1.85x–1.95x; stake cap still 100,000 Koin; BATCH_QUOTA policy/round blocked but batch table insert/update retirement guards from migration 0033 absent. Migrations 0031–0033 not applied.
+- D1 read-only export completed at bookmark `0000038f-00000000-00005145-311ce6929fa5e4b64bd0628fe2c6523d`; signed SQL URL inaccessible from current runtime, so local restore is NOT yet verified.
+- PR #124 Market Reference CI 438/438; Twelve Data Basic internal/non-display rights do not establish external app display permission. Commercial plan, exchange/region rights, exact BTC/USDT and ETH/USDT mapping and production key remain BELUM DIKETAHUI.
+- PR #127 product contract CI 419/419; open/unmerged. Overall Gate 0 remains NO-GO.
+- Files updated this run: Run 331 evidence plus Gate 0 decision, auth isolation, QA/release, market and database reports. No production resource changed.
+- Next task: `G0-RUN332-RESTORE-REHEARSAL-AND-PRODUCTION-PARITY`.
+
