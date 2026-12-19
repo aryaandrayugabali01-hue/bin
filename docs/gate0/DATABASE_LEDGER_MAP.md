@@ -1,3 +1,16 @@
+## Run 329 production D1 schema and ledger parity
+
+- Live database: `biner-db`, UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`, binding `DB`; 24 tables; applied migration head **0028**.
+- SELECT-only row counts: Koin accounts 0; Admin Koin operations 0; Koin ledger 0; Koin rounds 0; policy versions 0; policy audit 0; Owner guard 0. D1 Studio metadata `rows_written=0`; no write operation was sent.
+- Live payout settlement trigger accepts profit 85–95 and total multiplier 18500–19500 bp, matching the current 19 December authority.
+- Live stake trigger still caps at 10,000,000 cents (100,000 Koin); migration 0032's 5,000,000-cent (50,000 Koin) cap is not applied.
+- Live policy/round triggers reject BATCH_QUOTA, but migration 0033's retired batch INSERT/UPDATE triggers are not applied. The legacy batch table remains mutable at the D1 boundary.
+- Migration 0031 Global 50.00% seed, 0032 stake cap, and 0033 batch retirement remain production release blockers. No migration or data mutation was performed.
+
+Evidence: `evidence/run329-live-authority-ci-d1-reconciliation-20261219-1031wib.md`.
+
+---
+
 ## Current D1 contract reconciliation — Run 327 (2026-12-19T09:29:14+07:00)
 
 **Current product contract:** profit component 0.85–0.95; total return 1.85x–1.95x including stake; PROBABILITY only; BATCH_QUOTA retired; initial Global Winrate 50.00%; new-round stake 100.00–50,000.00 Koin; non-cash/no IDR valuation. The 0.89–0.95 value in the 11 December ZIP is superseded by BOS's 19 December correction. See `../BINER_V1_1_PRODUCT_AMENDMENT_2026-12-19.md`.
