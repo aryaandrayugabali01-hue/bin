@@ -3650,3 +3650,13 @@ The deployed v89 source map confirms the Worker includes `/api/owner/bootstrap` 
 - Production Worker deploy job SKIPPED.
 - This is CI evidence for the current PR head only. PR #133 remains OPEN/UNMERGED pending a fresh Codex review of this exact head and production Owner/auth_epoch parity.
 - The previous Codex no-major-issues receipt reviewed older commit b9727f93d1, not f19e46144e30.
+
+
+## Run 337 — password-change generation race correction — 2026-12-19T17:30:26+07:00
+
+- Source audit of PR #133 head f19e461 found that /api/profile/password updated auth_epoch, then performed a separate SELECT to obtain the session generation. A concurrent account transition between those operations could cause the earlier request to adopt a newer generation.
+- Candidate source now uses UPDATE users ... RETURNING auth_epoch and passes the exact returned epoch to sessionForUser. Conditional session insertion fails if any later transition advanced the generation.
+- Added real Wrangler/local-D1 regression using a synthetic AFTER UPDATE trigger to advance the generation after the password mutation. The stale request must return SESSION_GENERATION_CHANGED and issue no session; a subsequent login with the new password must succeed at the current generation.
+- Candidate head: 272b2550f60b783ef6a7785cf546c5e4d7429df6. CI #50476947096 is QUEUED; acceptance is pending. Fresh code/security review requested in PR comment #7865483440; no receipt yet.
+- Previous general Codex review of f19e461 reported no major issues, but it is not a separate explicit security-review approval.
+- Production D1 users/sessions still lack auth_epoch; Owner=0 and owner_guard=0; migration 0034 remains candidate-only. No production auth mutation. Gate 0 auth/Owner remains NO-GO.
