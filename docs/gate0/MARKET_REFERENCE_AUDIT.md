@@ -1146,3 +1146,19 @@ Sources:
 - Binance market-data-only endpoints: https://developers.binance.me/en/docs/products/spot/faqs/market_data_only
 
 **Result:** Market Reference remains NO-GO. Exact XAU/USD, EUR/USD and 30m implementation, provider freshness/error-state acceptance, provider account/plan evidence and external-display permission remain open. No market provider or production configuration was changed.
+
+
+## Run 341 — CoinGecko contractual restriction and current deployed-source parity — 2026-12-19T20:54:13+07:00
+
+The official CoinGecko API Terms page currently identifies its latest version as 5 September 2025. Section 4.1.7.2 prohibits use of the API “for or to promote gambling”; section 4.3 requires prominent “Powered by Coingecko” attribution. BINER's product is a closed-loop non-cash Koin game. This audit does not make a legal classification of that game against the provider clause; written provider clarification is required before CoinGecko may be relied upon for the Koin product. The existing source fallback must not be treated as proof of permission.
+
+Kraken's current official API guide states that prior permission is required for certain non-personal commercial uses of public endpoints, including market data. Binance public market-data documentation proves endpoint access mode only, not external-display rights.
+
+Current main and deployed Worker v89 use the same `src/market-data.js` blob, but the source still maps GOLD through PAXG, omits EUR/USD and 30m, and the current Koin Arena UI remains a placeholder rather than a proven feed integration. Worker v89's `src/index.js`, `src/ui.js`, and `src/koin-engine.js` blobs differ from current main; migrations 0030–0033 are absent from the deployed tree.
+
+Official evidence:
+- CoinGecko API Terms §§4.1.7.2, 4.3: https://www.coingecko.com/en/api_terms
+- Kraken API guide, Notices: https://docs-legacy.kraken.com/api/docs/guides/global-intro/
+- Binance Spot REST API information: https://developers.binance.com/en/docs/products/spot/rest-api
+
+**Result:** Market Reference remains NO-GO. Exact pair/timeframe implementation, provider plan/permission, attribution, venue/region rights and CoinGecko contractual applicability remain unresolved. Full evidence: [Run 341](evidence/run341-live-source-parity-control-login-market-licensing-20261219.md).
