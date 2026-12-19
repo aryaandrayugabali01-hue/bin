@@ -6975,3 +6975,9 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 
 - Fresh Browser Rendering /content confirms /privacy HTTP 200, title Kebijakan Privasi | BINER, 19,368 HTML characters and restrictive CSP/security headers.
 - A subsequent /terms request was rate-limited by Cloudflare API (429); no origin status inferred. Home and privacy status verified; terms remains BELUM DIKETAHUI.
+
+
+## Run 335 continuation — terms status confirmed — 2026-12-19T16:09:17+07:00
+
+- Browser Rendering /content confirms /terms HTTP 200, title Syarat dan Ketentuan | BINER, 19,794 HTML characters and restrictive CSP/security headers.
+- Canonical public routes /, /privacy and /terms now all have HTTP 200 evidence. Existing Run 334 screenshots remain the 390×844 raster baseline; remaining routes/assets and quantitative visual comparison remain open.
