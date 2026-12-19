@@ -2402,3 +2402,17 @@ Read-only D1 Studio evidence; SQL used SELECT/PRAGMA only.
 - Current policy triggers enforce PROBABILITY-only and no batch outcome; round trigger requires payout_factor_bp NULL and profit 85–95 / total multiplier 1.85x–1.95x. The batch table has a no-delete trigger only; migration 0033 insert/update retirement guards are not live.
 - Migration 0031 Global 50% seed and 0032 cap are not live in production. Both plus 0033 applied successfully only to the isolated restored local D1 in workflow 50454521301.
 - rows_written=0; changed_db=false.
+
+
+## Run 333 production D1 schema and row-count refresh — 2026-12-19T14:31:57+07:00
+
+All Cloudflare D1 calls were SELECT-only. Every query reported `rows_written=0` and `changed_db=false`.
+
+- Latest applied migration remains 0028. Tables: 24.
+- Role counts: 1 ACTIVE Admin, 4 ACTIVE Member, 0 Owner; `owner_guard=0`.
+- Koin counts: `koin_accounts=0`, `koin_ledger=0`, `koin_rounds=0`, `koin_policy_versions=0`, `koin_policy_batches=0`; legacy `wallets=18`; deposit and withdrawal request tables each 0.
+- Policy insert trigger enforces PROBABILITY-only; round insert trigger rejects BATCH_QUOTA and batch identifiers. The legacy batch table has only a no-delete trigger, with no INSERT/UPDATE retirement guards. Migration 0033 is not live.
+- Stake trigger still accepts 100.00–100,000.00 Koin; approved maximum 50,000.00 is not live. Migration 0032 is not live.
+- Payout trigger accepts profit component 85–95 and total multiplier 1.85x–1.95x, matching BOS's 19 December correction.
+- Global 50.00% seed is absent; migration 0031 is not live.
+- Evidence: [Run 333](`docs/gate0/evidence/run333-pr133-test-repair-live-d1-market-20261219.md`).
