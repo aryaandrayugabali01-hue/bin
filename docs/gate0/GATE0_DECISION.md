@@ -8348,3 +8348,19 @@ Supersedes prior Run319 amendment claims. Evidence: `docs/gate0/evidence/run324-
 - Model-only SQLite QA passed 6/6 exact-integer and concurrency properties; it is not a deployed engine or D1 migration acceptance.
 - Candidate CI #50428758330 failed 6/412; test fixture and reconciliation-document assertions were corrected on the draft candidate. Exact-head CI #50429276645 remains IN_PROGRESS; do not infer PASS until completed.
 - No production mutation/deployment; D1 writes remain 0.
+
+
+## Run 326 decision update (2026-12-19T09:12:07+07:00)
+
+**GATE0_DECISION: NO-GO**
+
+- Fresh production D1 schema confirms the batch table and scope-key index exist, but the active Global policy trigger rejects BATCH_QUOTA and the round trigger rejects every non-PROBABILITY round/batch reference. This is an executable blocker, not merely missing UI.
+- Production settlement trigger still accepts 85–88% profit and 1.85x–1.88x total, outside the active ZIP's 0.89–0.95 / 1.89x–1.95x requirement.
+- Candidate PR #126 has the 89–95 payout floor correction, but its resolver, migration 0033 and migration 0034 still force PROBABILITY; no batch allocator is implemented.
+- Numeric batch size, fractional quota rounding/carry, partial closure and rollover semantics remain BELUM DIKETAHUI. No model assumption was promoted to product policy.
+- Candidate CI #50429276645 failed one documentation assertion (411/412); fixed in commit `444b6148308cf9bfdcebb7ff0f46ef987522e63c`; exact-head CI #50430183077 is queued and must be rechecked.
+- Koin accounts, ledger, rounds, policy versions, batches, policy audit and owner_guard remain empty in production. D1 queries were read-only, rowsWritten=0, changed_db=false.
+- No production Worker/D1/data/secret/traffic/public/auth change. Gate 0 remains NO-GO for functional rounds, ledger/schema changes, provisioning or deployment.
+
+Evidence: `evidence/run326-exact-head-ci-and-live-batch-payout-contract-20261219-0912wib.md`.
+Next exact task: `G0-RUN327-CANDIDATE-CI-CLOSEOUT-AND-BATCH-IMPLEMENTATION-READINESS`.
