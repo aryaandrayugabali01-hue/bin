@@ -3452,3 +3452,13 @@ Current main has an isolated Wrangler/D1 bootstrap path and exact owner_guard se
 
 Evidence: `evidence/run322-owner-custody-source-parity-20261219.md`.
 
+
+
+## Run 323 — deployed source and A/B ownership acceptance (2026-12-19T08:58:26+07:00)
+
+- Cloudflare read-only script download and source-map inspection identifies deployed v89 source blobs: `src/index.js` Git blob `10ba2752bc426e1678fba64361c849df13e9471e`; `src/koin-engine.js` Git blob `4affc928b4700af7db2c58a5f0486c3e5c7fb45f`. Both match commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`, not current main.
+- Deployed v89 `currentUser` resolves the user from hashed session token joined to `sessions.user_id`, but its query has no `owner_guard` predicate. `biner_owner_session` exists as a cookie name; dedicated `requireKoinAdminUser` is absent. Current main has the owner_guard predicate and dedicated resolver.
+- v89 Member Koin handlers use `user.id` from the resolved session for account, round list, detail and ledger filters. Round detail checks both `id` and `user_id`. No Member Koin query in the inspected handler accepts a client-supplied owner ID.
+- Production Koin accounts, rounds and ledger are all empty. Therefore no real A/B account pair exists for production/QA HTTP acceptance. Owner/owner_guard counts remain 0/0 per the latest prior read-only Owner audit; this run did not provision or inspect personal records.
+- Synthetic SQLite reproduction based on deployed D1 DDL/trigger definitions passed 14/14 assertions: A/B account/round/ledger isolation, cross-owner resource ID rejection, settlement isolation, one-time settlement and reconnect persistence. This is source/schema-level QA only, not a live Worker integration test.
+- Owner identity, approver, primary/backup custodian and recovery authority remain BELUM DIKETAHUI. No credentials or secret values were read. No user/session/secret, Worker, D1, public or auth changes.
