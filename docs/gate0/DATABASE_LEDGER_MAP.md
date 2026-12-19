@@ -2326,3 +2326,14 @@ Source cross-check: `src/koin-engine.js` main lines 83, 94–95, 173–190, and 
 
 The active user instruction reaffirms the ZIP SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad` as the only active contract. Repository-side 15 Dec amendment notes are not used where they conflict. Current migration 0033 batch retirement and any 85–95 payout assumption are therefore schema/engine mismatches against the active ZIP. BATCH_QUOTA must remain representable with isolated GLOBAL/PER_USER pools; payout profit factor is 0.89–0.95. Initial numeric Global value and stake bounds remain BELUM DIKETAHUI.
 
+
+
+## Run 323 — fresh production schema and isolated A/B reproduction (2026-12-19T08:58:26+07:00)
+
+- Fresh read-only D1 count query: users 5; sessions 4; `koin_accounts` 0; `koin_ledger` 0; `koin_rounds` 0; `koin_policy_versions` 0; `koin_policy_batches` 0; `koin_policy_audit` 0; latest applied migration `0028_winrate_multiplier_contract.sql` (ID 28). Query metadata `rowsRead=11`, `rowsWritten=0`.
+- `koin_accounts` stores materialized `available_cents` and `reserved_cents`; `koin_ledger` records immutable reservation/settlement events with unique `(user_id,idempotency_key)`. Round insert trigger moves available to reserved and inserts `ROUND_RESERVED`; RUNNING→SETTLED trigger releases reserved and credits total payout only for MENANG, once.
+- `koin_rounds.status` CHECK allows only `RUNNING` and `SETTLED`. There is no persisted technical state for pending, processing, timeout, disconnect, error or reconciliation. Recovery acceptance remains open.
+- Live `koin_policy_config_only_winrate` blocks Global BATCH_QUOTA policy insertion. Live `koin_round_probability_only` rejects BATCH_QUOTA rounds. Migration-0028 table constraints permit a Per User target-only policy row and separate Per User batch row; the trigger still blocks a batch round.
+- Live payout constraints permit 85–95 profit percent / 18500–19500 total multiplier basis points. A local synthetic test proved 88% is accepted by that legacy rule, although the active ZIP minimum is 89%.
+- The live symbol CHECK accepts legacy `.vxc` identifiers; synthetic insertion of canonical `BTC/USDT` is rejected. The active ZIP's four Market Reference symbols are not represented by the live round CHECK.
+- Synthetic SQLite harness: 14/14 assertions PASS. This is a temporary subset copied from inspected D1 table/trigger definitions, not a Wrangler D1 migration test. Production `rowsWritten=0`; `changed_db=false`.
