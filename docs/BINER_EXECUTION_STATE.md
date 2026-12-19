@@ -393,3 +393,22 @@ Overall Gate 0 remains **NOT GO**. Win/Loss visual screens must remain non-settl
 - Remaining blockers: Owner identity/custody/secrets; ZIP-conformant BATCH_QUOTA and payout implementation/acceptance; production Worker source parity; live Koin A/B isolation; D1 restore and Worker rollback rehearsal; market pair/licensing acceptance; positive MOU bearer and pixel/SSIM evidence.
 - **Next exact task:** `G0-RUN320-D1-RESTORE-AND-WORKER-ROLLBACK-REHEARSAL-ON-ISOLATED-COPIES`, with production database and Worker unchanged.
 
+
+
+## Current execution checkpoint — Run 322 (2026-12-19T08:39:38.259+07:00)
+
+**Task:** `G0-RUN322-OWNER-CUSTODY-SECRET-BINDING-AND-DEPLOYED-SOURCE-PARITY`  
+**Status:** BLOCKED — Gate 0 remains NO-GO.
+
+- Main HEAD: `a50563416a4ae7a969aeba8c26a7555a7058b4a5`; current audit branch: `audit/gate0-v11`.
+- Active ZIP: `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`, SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+- Production D1 aggregate: Admin 1, Member 4, Owner 0, owner_guard 0, sessions 4; Koin account/ledger/round/policy/batch/audit rows all 0. Query SELECT-only, `rows_written=0`.
+- Worker `biner` v89 / 100%; exact version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`. Owner binding names absent. Cron unchanged.
+- Run 317 source-map hashes prove v89 matches commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`, not current main. The current active deployment ID has not changed.
+- Owner identity, approver, custodian utama/cadangan, and recovery authority: BELUM DIKETAHUI. No Owner provisioning/secret writes.
+- PR #102 open/unmergeable. PR #126 open/draft/unmerged; exact-head CI 413/413 local test pass, deploy skipped.
+- Run 319 Per User policy-row interpretation corrected in `docs/gate0/evidence/run319-contract-audit-erratum-20261219.md`.
+- Run 322 evidence: `docs/gate0/evidence/run322-owner-custody-source-parity-20261219-0839wib.md`.
+- No production DDL/DML, migration, Worker upload/deploy, traffic change, secret write, or data mutation.
+- **Next exact task:** `G0-RUN323-ISOLATED-A-B-KOIN-OWNERSHIP-AND-RECOVERY-ACCEPTANCE`, synthetic local D1 only.
+
