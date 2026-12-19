@@ -1727,3 +1727,10 @@ The current user instruction explicitly names the 11 Dec ZIP and SHA-256 `37c951
 - Main addendum wording that called the sampling distribution “uniform” is being corrected in PR #132; CI 50455200588 pending at checkpoint.
 - Production D1 policy versions/audit rows remain 0; Global 50% seed is not live (production migration 0028). Local restored D1 applied migration 0031 and contained one Global policy row; this is QA evidence only.
 - No outcome, payout, balance, ledger or settlement was changed in production.
+
+
+## Run 332 addendum — sampling rule correction merged (2026-12-19T13:39:18+07:00)
+
+- PR #132 merged as 0585fea76ab3b957595946a0a293020cf2a555dc after 422/422 exact-head tests; deploy SKIPPED.
+- Product authority locks only r ∈ {0.85, 0.86, …, 0.95}; sampling distribution, entropy/seed, generator and factor-lock timing remain BELUM DIKETAHUI. Do not promote the current main secureRandomInt implementation to a product requirement.
+- Production Worker v89 parity and live policy/settlement acceptance remain unverified; no production outcome or ledger change.
