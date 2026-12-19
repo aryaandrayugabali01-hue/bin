@@ -4639,3 +4639,12 @@ QA assertions and migration checks must be judged against the user-reaffirmed ZI
 - Production D1 remains migration 0028; local D1 restore evidence from Run 332 is not production restore evidence. No production restore or Worker rollback was run.
 - No production deployment, migration, provisioning, secret write, D1 mutation, balance/ledger/round/settlement mutation, or public/auth source change.
 - Full evidence: [Run 334](evidence/run334-execution-evidence-20261219.md).
+
+ 
+## Run 334 continuation — public screenshots and CI status — 2026-12-19T15:35:40+07:00
+
+- Same-viewport public screenshots captured for home, privacy and terms at 390×844. Raster hashes and evidence files: `docs/gate0/evidence/run334-public-screenshot-evidence.md`.
+- Origin HTTP statuses remain BELUM DIKETAHUI; Browser Rendering content request was rate-limited by Cloudflare API (429).
+- PR #134 exact-head CI #2128 remains in progress; no pass claimed. Its earlier run #2127 failed one stale documentation assertion, which was corrected in head `66dd597`.
+- PR #133 exact-head CI #2125 remains 423/423 PASS; separate security review is still pending.
+- Production D1 restore and Worker rollback rehearsal remain unverified. No production deploy, migration, provisioning, or data mutation.
