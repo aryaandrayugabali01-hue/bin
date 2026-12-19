@@ -1010,3 +1010,10 @@ The exact disclosure required by active ZIP README line 179 is absent from `memb
 
 Evidence: `evidence/run321-market-reference-and-member-disclosure-20261219.md`.
 
+
+
+## Run 323 — production round-symbol constraint cross-check (2026-12-19T08:58:26+07:00)
+
+- The live `koin_rounds.symbol` CHECK still allows only legacy `.vxc` identifiers (`XAUUSD.vxc`, `BTCUSD.vxc`, `CADJPY.vxc`, `EURUSD.vxc`, `EURCAD.vxc`, `XAGUSD.vxc`).
+- A synthetic insert using canonical `BTC/USDT` is rejected by that CHECK. The active ZIP lists BTC/USDT, ETH/USDT, XAU/USD and EUR/USD as visual Market Reference symbols. Exact mapping between these display symbols and persisted internal symbols remains BELUM DIKETAHUI.
+- This is a schema/source integration blocker; no production round was created and no migration was run.
