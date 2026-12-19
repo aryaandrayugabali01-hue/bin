@@ -1,0 +1,1 @@
+BINER Gate 0 Run 331 trigger. This one-time sentinel requests a read-only production D1 export followed by restore and migration verification on isolated local D1. The workflow is restricted to audit/gate0-v11 and performs no production D1 writes, migrations, restores, provisioning, Worker deployment, or traffic changes.
