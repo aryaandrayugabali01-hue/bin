@@ -2594,3 +2594,15 @@ The deployed Koin engine still allows 100,000.00 Koin per round, while current m
 - Main advanced to 52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5 by squash-merging PR #134. The merge contains product authority documentation and regression-test changes only; no Worker source, migration or deployment configuration change.
 - PR #134 exact-head CI #2145 passed 422/422; deploy SKIPPED. Main commit's own workflow run was not yet listed at capture.
 - Production Worker v89 and D1 migration 0028 remain unchanged.
+
+
+## Run 336 — latest repository, Worker and D1 identity — 2026-12-19T16:24:29+07:00
+
+- Current main verified via GitHub branch API: 52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5.
+- Current audit branch: audit/gate0-v11.
+- PR #133 auth candidate branch: security/owner-csrf-main-sync-20261219, latest head f19e46144e30ba2534390da56961a46a697ecd06, OPEN/UNMERGED.
+- Worker biner v89, active version dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, deployment f5623454-2c7c-451e-a0c2-fb59e28edff1, 100% traffic; custom domain biner.my.id.
+- D1 binding DB → biner-db, UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485, production, 24 tables, latest applied migration 0028.
+- D1 users/sessions do not yet contain auth_epoch; Owner=0 and owner_guard=0. Owner/bootstrap secret names remain absent. No secret values were read.
+- Current Worker deployed version does not include the candidate PR #133 changes; source provenance to current main remains BELUM DIKETAHUI.
+- Read-only D1 metadata: rows_written=0; changed_db=false.
