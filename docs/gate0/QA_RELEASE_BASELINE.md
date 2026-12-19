@@ -4648,3 +4648,11 @@ QA assertions and migration checks must be judged against the user-reaffirmed ZI
 - PR #134 exact-head CI #2128 remains in progress; no pass claimed. Its earlier run #2127 failed one stale documentation assertion, which was corrected in head `66dd597`.
 - PR #133 exact-head CI #2125 remains 423/423 PASS; separate security review is still pending.
 - Production D1 restore and Worker rollback rehearsal remain unverified. No production deploy, migration, provisioning, or data mutation.
+
+ 
+## Run 334 continuation — security race regression and restore evidence — 2026-12-19T15:37:00+07:00
+
+- PR #133 P2 Admin reactivation/login race fixed in candidate source and covered by static + real local Wrangler/D1 regression. Exact-head CI #2131 is in progress; no pass claimed. Security re-review pending.
+- PR #134 test assertion syntax issue corrected using `String.includes()`; current head `39feb996`; latest CI not yet reported.
+- Rechecked Run 332 snapshot restore workflow job #155679996019: SUCCESS. Production export was read-only (53,243-byte SQL, SHA-256 `858a8ee3ccc54ecbfbddbd353aef895f5fbcdd96636f01f999c5e21537e9fd43`); local restore and migrations 0031–0033 passed; local integrity and foreign keys passed; Global seed 50%, 50,000 cap, batch retirement and 414/414 tests passed. Ephemeral SQL files were cleaned.
+- This proves production-snapshot-to-local restore only. Production D1 restore and Worker traffic rollback remain untested. No production writes or deploys.
