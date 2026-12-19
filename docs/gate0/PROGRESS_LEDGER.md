@@ -7201,3 +7201,18 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - Files updated on existing `audit/gate0-v11`: Run 341 evidence, `MARKET_REFERENCE_AUDIT.md`, `AUTH_ISOLATION_AUDIT.md`, `GATE0_DECISION.md`, and this ledger.
 - Production Worker/D1, balances, ledger, rounds, settlements, users, sessions, roles, secrets, public/auth UI, domain and traffic: unchanged. Non-production PR #133 auth backend source and regression test changed.
 - Next exact task: inspect Actions run `50495983127`; repair failures or request explicit security review on the exact passing head. Continue independent Owner custody, market entitlement, public baseline and restore/rollback acceptance.
+
+
+## G0-RUN343 — Active Worker source-map and D1 parity recheck
+
+- **Timestamp:** 2026-12-19T22:33:35+07:00 (Asia/Jakarta).
+- **Authority:** `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip`; SHA-256 exact match `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; archive integrity and manifest 64/64 passed.
+- **Task:** Verify current remote main, active Worker v89 source provenance/parity, actual production D1 schema/migration state, public root status and release CI evidence.
+- **Branch/base:** `audit/gate0-v11` at start `810a71bf8356455e3a9af9530b434341e4dc2b8e`; remote main `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5`; latest branch commit before this ledger append `956672df4865c96534fc80f8368f0d608b8d8ef4`.
+- **Files created/updated:** `docs/gate0/evidence/run343-live-worker-source-map-d1-public-20261219.md`; `GATE0_BASELINE.md`, `PUBLIC_BASELINE.md`, `FRONTEND_ROUTE_MAP.md`, `API_INVENTORY.md`, `DATABASE_LEDGER_MAP.md`, `OUTCOME_ADMIN_AUDIT.md`, `MARKET_REFERENCE_AUDIT.md`, `AUTH_ISOLATION_AUDIT.md`, `QA_RELEASE_BASELINE.md`, `GATE0_DECISION.md`, `RUN_PROGRESS.md`.
+- **Evidence:** Worker `content/v2` source-map blob hashes match deployed commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`; v89 traffic 100%; D1 migration 0028; SELECT-only reads report rows_written=0; root HTTP 200; privacy/terms inspection API 429; main CI 422/422; isolated restore PASS; PR #133 CI 429/429, no approved review.
+- **Result:** Closed deployed Worker source-provenance unknown. Confirmed critical v89/main/D1 mismatches: Owner guard/CSRF, 100,000 vs 50,000 stake cap, active Top Up detail, missing required market mappings. Gate 0 remains NO-GO.
+- **Tests:** Main CI #2146 success 422/422; restore workflow #13 success; PR #133 CI #2166 success 429/429. Local clone/test attempt blocked by container DNS resolution for github.com; no local test was claimed.
+- **Blocker:** Public route/screenshot sweep incomplete; independent Owner security review pending; production backup/restore and Worker rollback rehearsal incomplete; required market provider/terms/freshness and live acceptance evidence incomplete.
+- **Production safety:** Public pages, Worker, D1, balances, ledger, rounds, settlements, users and secrets unchanged. No migration, DML, deployment, provisioning, merge or cherry-pick.
+- **Next task:** Finish the public route HTTP and same-viewport screenshot sweep after Browser Rendering rate limiting clears; capture SHA-256 evidence and update `PUBLIC_BASELINE.md`.
