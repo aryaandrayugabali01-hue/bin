@@ -1,25 +1,45 @@
-# Current superseding Gate 0 decision — Run 316 (2026-12-19T05:31:53+07:00)
+# Current superseding Gate 0 decision — Run 318 (2026-12-19T07:29:43+07:00; closeout after CI/public capture)
 
 **GATE0_DECISION: NO-GO**
 
-| Gate area | Run 316 evidence | Status |
+| Gate area | Run 318 evidence | Status |
 |---|---|---|
-| 1. Baseline identity | Main `a50563416a4ae7a969aeba8c26a7555a7058b4a5`; Worker v89/version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` at 100%; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; D1 UUID verified; source-to-Git provenance unknown. | PARTIAL |
-| 2. Public baseline | Fresh web open failed before HTTP; no status or screenshot hash. | NO-GO |
-| 3. Frontend | Nine-artboard map retained; no new browser/responsive visual evidence. | PARTIAL |
-| 4. API | Live Koin routes confirmed; deployed currentUser omits owner_guard; Koin Admin role routing differs from current source; Admin overview GET invokes settlement code. | NO-GO |
-| 5. DB/ledger | 28 migrations through 0028; Koin schema exists but operational rows are 0; 19 Koin triggers enforce Probability-only, 85–95% profit and 100–100,000 Koin stake. | NO-GO |
-| 6. Outcome/Admin | ZIP requires PROBABILITY + BATCH_QUOTA and payout factor 0.89–0.95. Production/candidate reject batch and use 85–95%; candidate seeds 50% and fixes stake bounds without ZIP authority. | NO-GO |
-| 7. Market data | No new provider/licensing evidence; prior blocker remains. | NO-GO |
-| 8. Auth/ownership | Main/candidate source has Owner guard; deployed v89 does not. Owner binding names absent; Owner/guard rows 0/0. | NO-GO |
-| 9. QA/release | PR #126 exact-head CI succeeds: local migrations PASS, check PASS, 413/413 tests, deploy SKIPPED. Current-head independent security review and production recovery remain unknown. | PARTIAL |
-| 10. Overall | Live source drift, Owner readiness, role boundary, outcome contract, public baseline and release recovery remain critical. | **NO-GO** |
+| 1. Baseline identity | Main `a50563416a4ae7a969aeba8c26a7555a7058b4a5`; Worker `biner` v89/version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b` at 100%; deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`; D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485`; deployed source-to-main provenance still BELUM DIKETAHUI. | PARTIAL |
+| 2. Public baseline | Live 40-route GET smoke: 39 HTTP 200, one synthetic MOU HTTP 410; 12 HTML/query screenshots at 390×844/DPR1 with SHA-256; side-by-side root review found no material visible change. Positive MOU bearer path BELUM DIKETAHUI; pixel/SSIM not run because Chrome 152 vs HeadlessChrome 159. | PARTIAL |
+| 3. Frontend | Nine Member artboards remain mapped in source; public/auth visual baseline now captured, but Member 9-screen/14-state responsive acceptance and route/data-state proof remain incomplete. | PARTIAL |
+| 4. API | Candidate GET settlement removal and Owner/Admin role hardening are tested on PR #126; production v89 is older source and still requires deployed route/owner proof. | NO-GO |
+| 5. DB/ledger | Production D1 remains at migration 0028; 24 tables, 19 Koin triggers; Owner/owner_guard 0/0; Koin accounts, ledger, rounds, policy versions, batches and audit rows all 0. Triggers still reject BATCH_QUOTA and enforce legacy payout/stake settings. | NO-GO |
+| 6. Outcome/Admin | Active ZIP requires PROBABILITY and BATCH_QUOTA, independent Global/Per User batches, server-side snapshots, and winning payout factor 0.89–0.95. Production triggers reject batch and still use legacy 85–95 setting. Initial Global value and stake bounds remain BELUM DIKETAHUI. | NO-GO |
+| 7. Market data | Provider entitlement, symbol mapping, freshness and commercial external-display rights remain unproven for the required visual reference pairs. | NO-GO |
+| 8. Auth/ownership | Candidate exact-head role mapping and synthetic Admin/Owner/Member cookie matrix pass CI. Production Owner=0, owner_guard=0, Owner secret names absent; Owner identity/custody and live A/B Koin resource isolation remain BELUM DIKETAHUI. | NO-GO |
+| 9. QA/release | PR #126 exact head `c577c2bc6d83ba0f8801081df416bcee86d651f2`; Actions #50418365147 SUCCESS; `npm run check && npm test`; 413/413 pass, 0 fail, 0 skipped; local D1 migration/restore tests pass; deploy skipped. Production D1 restore and Worker rollback rehearsal remain open. | PARTIAL |
+| 10. Overall | Production Owner/source parity, payout/BATCH_QUOTA mismatch, Koin ownership and recovery remain critical. | **NO-GO** |
 
-Evidence: [Run 316 live Worker, Admin role boundary and D1 recheck](evidence/run316-live-worker-admin-role-d1-20261219-0531wib.md).
+## Run 318 completed evidence
 
-No public/auth pages, main source, production Worker, traffic, D1, balances, ledger, rounds, settlements, users, sessions or secrets changed. All D1 queries were SELECT-only with rowsWritten=0 and changed_db=false.
+- Active ZIP SHA-256 and 64-entry manifest verified; CRC PASS.
+- Candidate source `3faf91602cb2b0864df40fc11b8fdb8ba6fc46e1` enforces Admin role in `biner_admin_session` and Owner role in `biner_owner_session`; mismatched valid role/cookie namespace returns 403 and missing sessions return 401. Existing downstream Koin role gate remains.
+- Candidate integration test head `c577c2bc6d83ba0f8801081df416bcee86d651f2` seeds synthetic Admin and covers Admin/Owner success plus cross-role/cookie rejection.
+- Exact-head Actions #50418365147: SUCCESS; 413 tests passed, 0 failed, 0 skipped; full migration/restore regression ran on isolated local D1; deploy job SKIPPED.
+- Production D1 SELECT aggregate: Owner 0, owner_guard 0, active Admin 1, active Member 4, sessions 4, Koin account/ledger/round/policy/batch/audit 0; rowsRead=19, rowsWritten=0.
+- Worker secret metadata names only: `ADMIN_PASSWORD`, `ADMIN_USERNAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`; Owner username/password/bootstrap-key names absent. Secret values were not read.
+- Public baseline: 40-route live smoke (39×200, expected synthetic MOU 410); 12 fixed-viewport rendered screenshots stored with SHA-256. No public/auth source changed.
+- Evidence: `evidence/run318-owner-admin-session-role-parity-20261219-0729wib.md`, `evidence/public/public-http-smoke-v89-20261219.tsv`, and `evidence/public/run318-v89/`.
 
-Next exact task: `G0-RUN317-OWNER-AND-ADMIN-KOIN-SESSION-BOUNDARY-QA`.
+## Remaining critical blockers
+
+1. Production Worker v89 source parity and exact deployed source-to-commit provenance.
+2. Approved Owner identity, approver, custody, bootstrap and recovery authority; no Owner secret binding or Owner/guard row exists.
+3. Outcome/payout/trigger reconciliation to the active ZIP, including BATCH_QUOTA and separate 0.89–0.95 payout factor; do not infer unspecified initial Global value or stake bounds.
+4. Actual Koin account/ledger/round A/B owner-isolation proof; production Koin operational tables are empty.
+5. Market Reference provider, symbols, freshness and commercial entitlement evidence.
+6. D1 restore and production Worker rollback rehearsal.
+7. Positive MOU bearer route and exact pixel/SSIM remain BELUM DIKETAHUI; the 40-route public HTTP and 12 screenshot baseline is otherwise captured.
+
+**Production change boundary:** no production Worker, traffic, D1 schema/data, balances, ledger, rounds, settlements, users, sessions, secrets, domain, or public/auth pages changed. All production D1 checks were SELECT-only with `rowsWritten=0`. No deployment, migration, provisioning or settlement was executed.
+
+**Next exact task:** `G0-RUN319-OUTCOME-PAYOUT-BATCH-TRIGGER-CONTRACT-RECONCILIATION-QA`. Inspect production trigger SQL and candidate migrations, compare each outcome/payout rule with the active ZIP, and add isolated local-D1 regression tests. Keep all production operations read-only.
+
 
 ---
 
