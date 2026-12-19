@@ -4708,7 +4708,7 @@ async function ownerView(){
     const controls=active
       ? '<button type="button" class="secondary" data-owner-admin-status="FROZEN" data-owner-admin-id="'+esc(item.id)+'">Bekukan</button><button type="button" class="danger" data-owner-admin-delete="'+esc(item.id)+'">Nonaktifkan permanen</button>'
       : frozen
-        ? '<button type="button" class="secondary" data-owner-admin-status="ACTIVE" data-owner-admin-id="'+esc(item.id)+'">Aktifkan kembali</button>'
+        ? '<button type="button" class="secondary" data-owner-admin-status="ACTIVE" data-owner-admin-id="'+esc(item.id)+'">Aktifkan kembali</button><button type="button" class="danger" data-owner-admin-delete="'+esc(item.id)+'">Nonaktifkan permanen</button>'
         : '<span class="owner-proof-note">Nonaktif permanen</span>';
     return '<div class="owner-admin-row"><div><b>'+esc(item.display_name||'Admin')+'</b><small>'+esc(item.status||'-')+' · '+esc(date)+'</small></div>'+controls+'</div>';
   }).join('')||'<div class="owner-data-empty">Belum ada akun Admin.</div>';
