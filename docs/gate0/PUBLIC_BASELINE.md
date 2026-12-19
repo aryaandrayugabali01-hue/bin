@@ -2509,3 +2509,13 @@ The 40-route GET smoke evidence is `evidence/public/public-http-smoke-v89-202612
 A side-by-side visual inspection of the root screenshot against the prior v65 capture at the same 390×844 viewport found no material layout/content change. The previous capture used Chrome 152; current Browser Run uses HeadlessChrome 159. Exact pixel-diff/SSIM is therefore not treated as conclusive and remains NOT RUN. The visible public landing still describes digital-asset wallet/trading services, which is a messaging mismatch with the current Member-only Koin scope; public page is frozen and was not changed.
 
 **Public baseline status:** source ownership + 40-route live HTTP smoke + fixed-viewport screenshots for all 12 HTML/query route variants = PASS for this capture set. Exact pixel/SSIM comparison and positive MOU bearer route remain BELUM DIKETAHUI. No public/auth route or asset was changed.
+
+---
+
+## Run 331 — live public retrieval attempt — 2026-12-19T12:39:52+07:00
+
+- Direct retrieval attempts for `https://biner.my.id/`, `/api/health` and `/api/config` did not return usable HTTP responses in this runtime. HTTP status for each route remains BELUM DIKETAHUI.
+- No current-v89 screenshots were captured. Same-device/viewport comparison, screenshot SHA-256 and pixel/SSIM metrics remain BELUM DIKETAHUI.
+- No public route, component, asset, copy or auth route was changed. Existing route inventory remains source-level only; live public baseline is PARTIAL / NO-GO.
+- The existing Browser Rendering/screenshot path is not available in this execution context. Continue with the supported browser workflow when available; do not substitute stale v65 screenshots for v89 evidence.
+
