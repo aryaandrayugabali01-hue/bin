@@ -6574,3 +6574,11 @@ Evidence: `docs/gate0/evidence/run323-koin-ab-isolation-recovery-20261219-0858wi
 - Production boundary: all D1 operations in this run were SELECT-only; no production D1 writes, migrations, provisioning, role changes, sessions, secret changes, Worker deployment, traffic changes, balances, ledger, rounds, settlements or public/auth edits. Staging D1 databases inspected earlier are schema-incompatible and were not written.
 - Decision: **GATE 0 NO-GO**. Role-boundary fixes are candidate-only until exact-head CI passes, independent review is complete, Owner identity/custody/secrets are approved, deployed Worker source parity is restored, and the remaining Gate 0 recovery/rollback and functional acceptance evidence is complete.
 - Next exact task: close exact-head CI #50433523863; repair only evidence-backed failures; then obtain independent review for PR #128. Keep production read-only.
+
+
+### Run 327 stale-PR sweep extension
+
+- Searched all open PRs for 0.89, BATCH_QUOTA, 100,000 Koin and Rp100/asset-price conversion references.
+- Closed PR #109 (restore verifier would require obsolete 0.89–0.95 and BATCH_QUOTA while rejecting approved Global 50%/50,000 cap), #74 (older Koin engine with active BATCH_QUOTA and pre-integration UI), and #58 (WIP with Rp100 conversion and batch allocation assumptions).
+- Closed PR #103 as redundant: current main already has the conditional INSERT...SELECT Global-pause guard at src/koin-engine.js lines 262–279 and current regression coverage.
+- PR #102 remains auth/security only; PR #60 remains Gate 0 audit evidence; PR #127 remains the current product/UI correction candidate.
