@@ -1,0 +1,48 @@
+captured_during_run	318
+worker	biner
+worker_version	89
+deployment_id	f5623454-2c7c-451e-a0c2-fb59e28edff1
+viewport	390x844
+browser	HeadlessChrome/159.0.0.0
+method	Cloudflare Browser Rendering /script Playwright; GET fetch; cache=no-store; redirects followed
+route	status	final_url	redirected	content_type	bytes
+/	200	https://biner.my.id/	false	text/html; charset=utf-8	570859
+/index.html	200	https://biner.my.id/index.html	false	text/html; charset=utf-8	570859
+/privacy	200	https://biner.my.id/privacy	false	text/html; charset=utf-8	18943
+/privacy-policy	200	https://biner.my.id/privacy-policy	false	text/html; charset=utf-8	18943
+/terms	200	https://biner.my.id/terms	false	text/html; charset=utf-8	19369
+/terms-of-service	200	https://biner.my.id/terms-of-service	false	text/html; charset=utf-8	19369
+/manifest.webmanifest	200	https://biner.my.id/manifest.webmanifest	false	application/manifest+json	227
+/favicon.svg	200	https://biner.my.id/brand/biner-favicon.webp	true	image/webp	1654
+/?auth=login	200	https://biner.my.id/?auth=login	false	text/html; charset=utf-8	570859
+/?auth=register	200	https://biner.my.id/?auth=register	false	text/html; charset=utf-8	570859
+/admin/login	200	https://biner.my.id/admin/login	false	text/html; charset=utf-8	570859
+/owner/login	200	https://biner.my.id/owner/login	false	text/html; charset=utf-8	570859
+/admin	200	https://biner.my.id/admin	false	text/html; charset=utf-8	570859
+/owner	200	https://biner.my.id/owner	false	text/html; charset=utf-8	570859
+/api/health	200	https://biner.my.id/api/health	false	application/json; charset=utf-8	170
+/api/config	200	https://biner.my.id/api/config	false	application/json; charset=utf-8	618
+/api/market	200	https://biner.my.id/api/market	false	application/json; charset=utf-8	1844
+/mou/00000000-0000-4000-8000-000000000001	410	https://biner.my.id/mou/00000000-0000-4000-8000-000000000001	false	text/plain; charset=utf-8	29
+/brand/biner-favicon.webp	200	https://biner.my.id/brand/biner-favicon.webp	false	image/webp	1654
+/brand/biner-logo-dark.webp	200	https://biner.my.id/brand/biner-logo-dark.webp	false	image/webp	6158
+/brand/biner-logo-dark-wide.webp	200	https://biner.my.id/brand/biner-logo-dark-wide.webp	false	image/webp	14622
+/brand/biner-logo-light.webp	200	https://biner.my.id/brand/biner-logo-light.webp	false	image/webp	5672
+/brand/biner-logo-light-wide.webp	200	https://biner.my.id/brand/biner-logo-light-wide.webp	false	image/webp	6980
+/coins/bnb.svg	200	https://biner.my.id/coins/bnb.svg	false	image/svg+xml	1241
+/coins/btc.svg	200	https://biner.my.id/coins/btc.svg	false	image/svg+xml	1182
+/coins/eth.svg	200	https://biner.my.id/coins/eth.svg	false	image/svg+xml	717
+/coins/paxg.svg	200	https://biner.my.id/coins/paxg.svg	false	image/svg+xml	1398
+/coins/sol.svg	200	https://biner.my.id/coins/sol.svg	false	image/svg+xml	1674
+/coins/usdt.svg	200	https://biner.my.id/coins/usdt.svg	false	image/svg+xml	758
+/coins/xrp.svg	200	https://biner.my.id/coins/xrp.svg	false	image/svg+xml	336
+/hero/02-alternative-transactions.webp	200	https://biner.my.id/hero/02-alternative-transactions.webp	false	image/webp	69168
+/hero/03-expert-support.webp	200	https://biner.my.id/hero/03-expert-support.webp	false	image/webp	70790
+/hero/1795070629700.webp	200	https://biner.my.id/hero/1795070629700.webp	false	image/webp	87854
+/hero/1795070738028.webp	200	https://biner.my.id/hero/1795070738028.webp	false	image/webp	88154
+/hero/biner-landing-cta.svg	200	https://biner.my.id/hero/biner-landing-cta.svg	false	image/svg+xml	2673
+/hero/biner-landing-hero.svg	200	https://biner.my.id/hero/biner-landing-hero.svg	false	image/svg+xml	5777
+/hero/biner-landing-promo.svg	200	https://biner.my.id/hero/biner-landing-promo.svg	false	image/svg+xml	3197
+/hero/biner-market-workspace.webp	200	https://biner.my.id/hero/biner-market-workspace.webp	false	image/webp	9662
+/run-block/assets/list-hover.svg	200	https://biner.my.id/run-block/assets/list-hover.svg	false	image/svg+xml	2944
+/run-block/assets/list.svg	200	https://biner.my.id/run-block/assets/list.svg	false	image/svg+xml	2944
