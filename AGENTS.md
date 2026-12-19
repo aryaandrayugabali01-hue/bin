@@ -13,7 +13,7 @@ This repository uses a persistent, evidence-based execution workflow. These inst
 ## Non-negotiable rules
 
 - Resume from the latest execution checkpoint; do not restart completed audits.
-- Do not re-extract or re-audit an unchanged reference ZIP. Use its pinned SHA-256 and baseline manifest.
+- Reopen the exact authoritative Library ZIP and recompute its SHA-256 on every execution. If it matches the pinned value, reuse the prior 64-file manifest verification; if it differs or is incomplete, verify the full manifest before applying product rules.
 - Verify the current Git branch, HEAD, and working-tree changes before editing. Preserve uncommitted user work.
 - Treat the active BINER v1.1 package README and later explicit, dated BOS decisions as product authority. A later decision supersedes an earlier rule only within the specific scope it explicitly changes.
 - Treat code, database, deployed Worker, and test outputs as separate evidence sources. A document or UI preview is not proof of backend implementation.
