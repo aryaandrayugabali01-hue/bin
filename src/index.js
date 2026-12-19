@@ -80,6 +80,10 @@ function sessionCookie(token, maxAge = SESSION_SECONDS, name = 'biner_session', 
   return `${name}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=${sameSite}; Max-Age=${maxAge}`;
 }
 async function currentUser(request, env, cookieName = 'biner_session') {
+  const expectedRole = cookieName === 'biner_session' ? 'user'
+    : cookieName === 'biner_admin_session' ? 'admin'
+      : cookieName === 'biner_owner_session' ? 'owner' : null;
+  if (!expectedRole) return null;
   const token = parseCookie(request, cookieName);
   if (!token) return null;
   const tokenHash = await digest(token);
@@ -91,12 +95,13 @@ async function currentUser(request, env, cookieName = 'biner_session') {
     FROM sessions s JOIN users u ON u.id=s.user_id
     LEFT JOIN auth_identities ai ON ai.user_id=u.id AND ai.provider='google'
     WHERE s.token_hash=? AND s.expires_at > ? AND u.status='ACTIVE'
+      AND u.role=?
       AND (u.role<>'owner' OR (
         EXISTS (SELECT 1 FROM owner_guard g WHERE g.singleton_id=1 AND g.owner_user_id=u.id)
         AND (SELECT COUNT(*) FROM users owner_identity WHERE owner_identity.role='owner')=1
       ))
     LIMIT 1`)
-    .bind(tokenHash, new Date().toISOString()).first();
+    .bind(tokenHash, new Date().toISOString(), expectedRole).first();
 }
 async function requireUser(request, env, cookieName = 'biner_session') {
   const user = await currentUser(request, env, cookieName);
@@ -106,7 +111,7 @@ async function requireUser(request, env, cookieName = 'biner_session') {
 
 async function requireKoinAdminUser(request, env) {
   const adminUser = await currentUser(request, env, 'biner_admin_session');
-  if (adminUser) return adminUser;
+  if (adminUser?.role === 'admin') return adminUser;
   const ownerUser = await currentUser(request, env, 'biner_owner_session');
   if (ownerUser?.role === 'owner') return ownerUser;
   throw Object.assign(new Error('Sesi berakhir. Silakan login kembali.'), { status: 401, code: 'UNAUTHENTICATED' });
@@ -607,8 +612,15 @@ async function routeApi(request, env, ctx) {
   if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
     const origin = request.headers.get('Origin');
     const fetchSite = request.headers.get('Sec-Fetch-Site');
-    if ((origin && origin !== url.origin) || fetchSite === 'cross-site') {
-      return fail('Permintaan lintas origin tidak diizinkan.', 403, 'CROSS_ORIGIN_FORBIDDEN');
+    const sessionCookiePresent = ['biner_session', 'biner_admin_session', 'biner_owner_session']
+      .some(cookieName => Boolean(parseCookie(request, cookieName)));
+    const originMatches = origin === url.origin;
+    const fetchMetadataMatches = fetchSite === 'same-origin';
+    const invalidOrigin = origin !== null && !originMatches;
+    const invalidFetchSite = fetchSite !== null && !fetchMetadataMatches;
+    const missingCookieContext = sessionCookiePresent && !originMatches && !fetchMetadataMatches;
+    if (invalidOrigin || invalidFetchSite || missingCookieContext) {
+      return fail('Permintaan mutasi harus berasal dari origin yang sama.', 403, 'CROSS_ORIGIN_FORBIDDEN');
     }
   }
   if (isLegacyFinancialApiRoute(path, method, url)) {
@@ -766,15 +778,20 @@ if (path === '/api/auth/logout' && method === 'POST') {
   }
 
   const isOwnerBootstrap = path === '/api/owner/bootstrap' && method === 'POST';
-  const ownerBootstrapUsesOwnerSession = isOwnerBootstrap && Boolean(parseCookie(request, 'biner_owner_session'));
+  const ownerBootstrapSession = isOwnerBootstrap
+    ? await currentUser(request, env, 'biner_owner_session')
+    : null;
+  const ownerBootstrapUsesOwnerSession = Boolean(ownerBootstrapSession);
   const isKoinAdminApi = path.startsWith('/api/admin/koin/');
   const sessionName = path.startsWith('/api/admin/') ? 'biner_admin_session'
     : path.startsWith('/api/owner/') && (!isOwnerBootstrap || ownerBootstrapUsesOwnerSession)
       ? 'biner_owner_session'
       : 'biner_session';
-  const user = isKoinAdminApi
-    ? await requireKoinAdminUser(request, env)
-    : await requireUser(request, env, sessionName);
+  const user = ownerBootstrapUsesOwnerSession
+    ? ownerBootstrapSession
+    : isKoinAdminApi
+      ? await requireKoinAdminUser(request, env)
+      : await requireUser(request, env, sessionName);
   const koinResponse = await handleKoinRequest(request, env, user);
   if (koinResponse) return koinResponse;
 
@@ -933,7 +950,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
     
   if (path === '/api/admin/users' && method === 'GET') {
       const rows = await env.DB.prepare(`SELECT id,phone,display_name,role,status,created_at,is_verified
-        FROM users ORDER BY created_at DESC LIMIT 200`).all();
+        FROM users WHERE role='user' ORDER BY created_at DESC LIMIT 200`).all();
       return json({ ok: true, users: rows.results || [] });
     }
     if(path.startsWith('/api/admin/users/')&&path.endsWith('/status')&&method==='POST'){requireRole(user,['admin']);const id=path.split('/')[4];const body=await readJson(request);const status=String(body.status||'').toUpperCase();if(!/^[0-9a-f-]{36}$/i.test(id)||!['ACTIVE','FROZEN'].includes(status))return fail('Status pengguna tidak valid.',400,'INVALID_USER_STATUS');const target=await env.DB.prepare('SELECT id,role,status FROM users WHERE id=? LIMIT 1').bind(id).first();if(!target)return fail('Pengguna tidak ditemukan.',404,'USER_NOT_FOUND');if(target.id===user.id||target.role!=='user')return fail('Admin hanya dapat mengubah status akun User.',403,'ROLE_CHANGE_FORBIDDEN');if(target.status!==status){await env.DB.prepare("UPDATE users SET status=?,updated_at=? WHERE id=? AND role='user'").bind(status,new Date().toISOString(),id).run();await audit(env,user,status==='FROZEN'?'USER_FROZEN':'USER_UNFROZEN','USER',id,{previousStatus:target.status,status},request);}return json({ok:true,status,changed:target.status!==status});}
@@ -967,20 +984,51 @@ if (path === '/api/auth/logout' && method === 'POST') {
       await audit(env,user,'ADMIN_CREATED','CONTROL_ACCOUNT',id,{username},request);
       return json({ok:true,admin:{id,username,status:'ACTIVE',createdAt:now}},201);
     }
+    const ownerAdminStatus=path.match(/^\/api\/owner\/admins\/([0-9a-f-]+)\/status$/i);
+    if(ownerAdminStatus&&method==='POST'){
+      requireRole(user,['owner']);
+      const id=ownerAdminStatus[1];
+      const body=await readJson(request);
+      const status=String(body.status||'').toUpperCase();
+      if(!/^[0-9a-f-]{36}$/i.test(id)||!['ACTIVE','FROZEN'].includes(status))return fail('Status Admin tidak valid.',400,'INVALID_ADMIN_STATUS');
+      const target=await env.DB.prepare("SELECT id,display_name,status,role FROM users WHERE id=? AND role='admin' LIMIT 1").bind(id).first();
+      if(!target)return fail('Akun Admin tidak ditemukan.',404,'ADMIN_NOT_FOUND');
+      if(target.status==='CLOSED')return fail('Akun Admin sudah dinonaktifkan permanen.',409,'ADMIN_CLOSED');
+      if(target.status===status)return json({ok:true,admin:{id:target.id,status},changed:false});
+      const now=new Date().toISOString();
+      if(status==='FROZEN'){
+        const results=await env.DB.batch([
+          env.DB.prepare("UPDATE users SET status='FROZEN',updated_at=? WHERE id=? AND role='admin' AND status='ACTIVE' AND (SELECT COUNT(*) FROM users WHERE role='admin' AND status='ACTIVE')>1").bind(now,id),
+          auditStatement(env,user,'ADMIN_FROZEN','CONTROL_ACCOUNT',id,{username:target.display_name,previousStatus:target.status,status:'FROZEN'},request,true),
+          env.DB.prepare('DELETE FROM sessions WHERE user_id=? AND changes()=1').bind(id)
+        ]);
+        if(Number(results[0]?.meta?.changes||0)!==1)return fail('Minimal satu akun Admin aktif harus dipertahankan.',409,'LAST_ACTIVE_ADMIN');
+      }else{
+        const results=await env.DB.batch([
+          env.DB.prepare("UPDATE users SET status='ACTIVE',updated_at=? WHERE id=? AND role='admin' AND status='FROZEN'").bind(now,id),
+          auditStatement(env,user,'ADMIN_UNFROZEN','CONTROL_ACCOUNT',id,{username:target.display_name,previousStatus:target.status,status:'ACTIVE'},request,true)
+        ]);
+        if(Number(results[0]?.meta?.changes||0)!==1)return fail('Status Admin berubah; muat ulang daftar Admin.',409,'ADMIN_STATUS_CHANGED');
+      }
+      return json({ok:true,admin:{id:target.id,status},changed:true});
+    }
     const ownerAdminDelete=path.match(/^\/api\/owner\/admins\/([0-9a-f-]+)$/i);
     if(ownerAdminDelete&&method==='DELETE'){
       requireRole(user,['owner']);
       const target=await env.DB.prepare("SELECT id,display_name,status,role FROM users WHERE id=? LIMIT 1").bind(ownerAdminDelete[1]).first();
       if(!target||target.role!=='admin')return fail('Akun Admin tidak ditemukan.',404,'ADMIN_NOT_FOUND');
       if(target.status==='CLOSED')return fail('Akun Admin sudah dinonaktifkan.',409,'ADMIN_ALREADY_DISABLED');
-      const active=await env.DB.prepare("SELECT COUNT(*) AS count FROM users WHERE role='admin' AND status='ACTIVE'").first();
-      if(Number(active?.count||0)<=1)return fail('Minimal satu akun Admin aktif harus dipertahankan.',409,'LAST_ACTIVE_ADMIN');
       const now=new Date().toISOString();
-      await env.DB.batch([
-        env.DB.prepare("UPDATE users SET status='CLOSED',updated_at=? WHERE id=? AND role='admin'").bind(now,target.id),
-        env.DB.prepare('DELETE FROM sessions WHERE user_id=?').bind(target.id)
+      const results=await env.DB.batch([
+        env.DB.prepare("UPDATE users SET status='CLOSED',updated_at=? WHERE id=? AND role='admin' AND status=? AND (status<>'ACTIVE' OR (SELECT COUNT(*) FROM users WHERE role='admin' AND status='ACTIVE')>1)").bind(now,target.id,target.status),
+        auditStatement(env,user,'ADMIN_DISABLED','CONTROL_ACCOUNT',target.id,{username:target.display_name,previousStatus:target.status,status:'CLOSED'},request,true),
+        env.DB.prepare('DELETE FROM sessions WHERE user_id=? AND changes()=1').bind(target.id)
       ]);
-      await audit(env,user,'ADMIN_DISABLED','CONTROL_ACCOUNT',target.id,{username:target.display_name},request);
+      if(Number(results[0]?.meta?.changes||0)!==1){
+        const current=await env.DB.prepare("SELECT status FROM users WHERE id=? AND role='admin' LIMIT 1").bind(target.id).first();
+        if(current?.status===target.status&&target.status==='ACTIVE')return fail('Minimal satu akun Admin aktif harus dipertahankan.',409,'LAST_ACTIVE_ADMIN');
+        return fail('Status Admin berubah; muat ulang daftar Admin.',409,'ADMIN_STATUS_CHANGED');
+      }
       return json({ok:true,admin:{id:target.id,status:'CLOSED'}});
     }
     if(path==='/api/owner/system'&&method==='GET'){requireRole(user,['owner']);const x=await env.DB.prepare('SELECT is_paused,reason,updated_by,updated_at FROM system_control WHERE singleton_id=1').first();return json({ok:true,system:{paused:Number(x?.is_paused||0)===1,reason:x?.reason||'',updatedBy:x?.updated_by||null,updatedAt:x?.updated_at||null}});}
