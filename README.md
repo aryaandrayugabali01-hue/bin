@@ -23,7 +23,7 @@ The legacy wallet, deposit/withdrawal, exchange, Dipay, Long/Short trading, Admi
 - Each round stores an immutable snapshot of the effective Winrate and the fixed multiplier rule. Admin Winrate versions and changes are audited.
 - Market Reference symbols and prices are visual references only. They do not create a Koin valuation, IDR/Rupiah conversion, trade signal, or round outcome. Koin has no cash or economic exchange value.
 
-See [BINER v1.1 Product Amendment — 15 December 2026](docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-15.md), the reference package manifest, and execution checkpoint for the exact active authority and implementation state.
+See [BINER v1.1 Product Clarification — 19 December 2026](docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-19.md), [Product Amendment — 15 December 2026](docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-15.md), the reference package manifest, and execution checkpoint for the exact active authority and implementation state.
 
 ## Current runtime boundaries
 
