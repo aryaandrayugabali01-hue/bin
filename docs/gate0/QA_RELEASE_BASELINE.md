@@ -4852,3 +4852,10 @@ No production D1 writes, migrations, user/account/ledger/round mutations, Worker
 - Full migration history through 0034 was applied to isolated local CI D1; production D1 unchanged.
 - Existing Worker deployment job was skipped. No production release or rollback rehearsal is claimed.
 - Exact-head independent Codex review remains unavailable because code-review usage limit was reached.
+
+## Run 346 — exact-head Owner candidate CI and release boundary (2026-12-20)
+
+- PR #133 head `c223ab0a033a82e5589ff2103ddaaa64d251c629`, current-main comparison 55 ahead / 0 behind.
+- Actions #2169 / run `50513163390`: validation job SUCCESS; source pack, full isolated D1 migration history, `npm run check`, and `npm test` step succeeded. Production Worker deploy job SKIPPED.
+- This run did not execute a local npm test suite. It verified the exact-head GitHub Actions result and read-only production state only.
+- Restore workflow is present but no production snapshot export/restore run or Worker rollback rehearsal is evidenced here. Gate 0 remains NO-GO.
