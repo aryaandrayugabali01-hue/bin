@@ -2584,3 +2584,13 @@ A single Cloudflare Browser Rendering `/content` request for `https://biner.my.i
 The active v89 source map shows the authenticated Member render path overrides legacy prototype views with the Koin-specific 9-screen functions; those Koin-specific functions contain no `Rp`, `IDR` or `DATA CONTOH` strings. Legacy prototype functions remain in the bundle but are not selected by the Member role render map. Authenticated browser smoke testing is still BELUM DIKETAHUI.
 
 Deployed v89 still exposes a selectable Top Up tab and a `Pratinjau Detail Top Up` button that opens a detail page; this differs from current main's disabled `Top Up Segera Hadir` placeholder and absent detail route. This is a production parity issue, not a public-page change. Full evidence: [Worker v89 source parity](evidence/run334-worker-v89-source-parity.md).
+
+
+
+## Run 335 — fresh origin response metadata — 2026-12-19T15:54:47+07:00
+
+- Cloudflare Browser Rendering snapshot of https://biner.my.id/ at viewport 390×844 returned page status 200, final URL https://biner.my.id/, title “Biner | BINER”.
+- Response headers observed: content-type text/html; charset=utf-8; CSP present (default-src 'self'; frame-ancestors 'none'); X-Frame-Options DENY; X-Content-Type-Options nosniff; Referrer-Policy strict-origin-when-cross-origin; Permissions-Policy disables camera, microphone and geolocation.
+- The snapshot returned 580,921 characters of rendered HTML and 3,119 characters of Markdown. No screenshot was captured in this request; Run 334's 390×844 screenshot/hash remains the latest raster evidence.
+- Subsequent privacy/terms snapshot requests were rate-limited by Cloudflare Browser Rendering API (HTTP 429 from the API). This is not an origin response; their current origin status remains BELUM DIKETAHUI.
+- Overall public baseline remains PARTIAL / NO-GO: homepage status verified, but privacy/terms status, complete route/asset status, remaining viewports, approved same-version comparison and pixel/SSIM remain open.
