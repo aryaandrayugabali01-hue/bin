@@ -36,7 +36,7 @@ This section supersedes older operational summaries below where they conflict. H
 **Checkpoint initialized:** 2026-12-11  
 **Repository:** aryaandrayugabali01-hue/bin  
 **Default branch:** main  
-**Overall Gate 0 status:** NOT GO — legacy runtime retirement is live and verified by CI/Cloudflare; Koin ledger, reservation/recovery, round outcome engine, and persisted Admin Winrate are still not implemented/verified.
+**Overall Gate 0 status:** NOT GO — current main contains the Koin engine, ledger/reservation/settlement logic, persisted Winrate policy, migrations and local-D1 regression tests, but production is still on Worker v89 and D1 migration 0028 with zero Koin accounts/rounds/policies. Production acceptance, recovery and release evidence remain incomplete.
 
 This file is the single operational checkpoint. Update it after each meaningful work unit. Do not start a new baseline audit while the recorded evidence remains valid.
 
@@ -59,7 +59,7 @@ The repository default branch was inspected on 2026-12-11. The source snapshot b
 - package.json provides source:pack, check, test, db:local, db:remote, dev, and deploy scripts.
 - The checked deployment workflow validates on push/PR to main and can deploy Worker biner on a main push when a supported Cloudflare token is configured.
 
-The latest inspected commit subjects describe Member screens as visual-first/local preview and Admin Winrate as local preview with apply/save controls disabled and no backend/D1 change. This is commit-message evidence only; inspect the implementation and tests before changing those paths.
+That 2026-12-11 commit-message summary is historical and superseded by the current main implementation. Current main includes `src/koin-engine.js`, migrations 0023–0033 and local-D1 tests for provisioning, reservations, idempotency, settlement, recovery, policy and account isolation. Production deployment and production D1 state remain separate evidence.
 
 ## 3. Existing infrastructure references
 
