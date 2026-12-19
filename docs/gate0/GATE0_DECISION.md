@@ -8623,7 +8623,7 @@ GATE 0: NO-GO. Current main remains 0585fea76ab3b957595946a0a293020cf2a555dc. Wo
 | Area | New evidence | Status |
 |---|---|---|
 | Identity | Cloudflare API confirms Worker v89 ID dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, deployment f5623454-2c7c-451e-a0c2-fb59e28edff1, D1 binding DB → 25ca82bc-ff0a-48ef-8a53-71cfa9832485, 100% traffic. | PARTIAL |
-| Public baseline | No new origin HTTP status, complete route sweep or approved same-version visual comparison in this run. | PARTIAL |
+| Public baseline | Home snapshot HTTP 200 at 390×844 with CSP/security headers; privacy/terms follow-up API calls rate-limited; complete route set and approved same-version comparison remain incomplete. | PARTIAL |
 | Frontend/API | Existing route/API source map remains; deployed v89 parity and full external-consumer acceptance incomplete. | PARTIAL / NO-GO |
 | DB/ledger | Migration 0028; stake trigger 100–100,000 Koin; users and sessions lack auth_epoch; Koin tables empty except one unpaused policy-control row; 0031–0034 not live. BATCH_QUOTA remains in table CHECK constraints and batch table lacks 0033 insert/update retirement guards. | NO-GO |
 | Outcome/Admin | Settlement trigger supports 85–95 profit and 1.85x–1.95x total; no live policy versions, rounds, accounts or ledger acceptance. Sampling distribution and factor-lock timing remain unspecified at product level. | NO-GO |
