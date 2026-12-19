@@ -3762,3 +3762,8 @@ This candidate is not deployed. Production still has Owner=0, `owner_guard=0`, n
 ## Run 344 supplemental — deployed auth_epoch absence confirmed
 
 Production D1 schema inspection shows `users` and `sessions` both lack `auth_epoch`; Owner and singleton `owner_guard` counts are both zero. Koin accounts, ledger, rounds and policy versions are also zero. Therefore PR #133's migration-0034/session-generation fence is not active in production. All checks were read-only; rows_written=0; changed_db=false. Evidence: `evidence/run344-owner-koin-production-schema-readonly.md`.
+
+
+## Run 344 — P2 exact-head security finding
+
+Codex review receipt `6424915974` on PR #133 head `6eb291df2c67f8d79d59b7b5d2059bd1f7144a85` reported P2: Member Owner bootstrap is not bound to the authenticated session generation between `currentUser()` and the D1 batch. The stale request can promote a revoked Member and issue a fresh Owner session. Required fix: bind owner_guard claim and role promotion to captured `user.sessionAuthEpoch`; failed checks must leave no guard/session/audit rows. Regression tests were added in commit `bc0680487064727aafc1c7a4f8c2e42859c9127e`; CI #2167 is still running. Manual review also identified Owner Admin create/status/delete and Owner system POST writes lacking an atomic captured-epoch Owner predicate. Evidence: `evidence/run344-pr133-codex-review-p2.md`.

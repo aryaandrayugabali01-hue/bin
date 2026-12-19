@@ -8963,3 +8963,10 @@ No production resource or public/auth page changed in Run 344.
 ## Run 344 follow-up — Owner route reachability
 
 - Fresh Browser Rendering /content confirms `/owner` HTTP 200 with final URL unchanged. This is not proof of an authenticated Owner session. Gate 0 remains NO-GO for Owner production readiness.
+
+
+## Run 344 supplemental — auth security blocker
+
+- Exact-head Codex review found P2 stale Member-to-Owner bootstrap race (receipt `6424915974`, finding `4988842070`, reviewed commit `6eb291df2c67f8d79d59b7b5d2059bd1f7144a85`).
+- Regression test-only commit `bc0680487064727aafc1c7a4f8c2e42859c9127e` added synthetic D1 race tests; CI #2167 is in progress, not yet accepted.
+- Manual audit found additional Owner management/system writes without atomic captured Owner epoch. Auth/ownership remains NO-GO until all are fenced and CI passes.

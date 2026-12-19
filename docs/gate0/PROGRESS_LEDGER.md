@@ -7268,3 +7268,12 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - `/owner` Browser Rendering /content returned HTTP 200 at 390×844; title `Biner | BINER`; unauthenticated shell only.
 - `/index.html` retry was rate-limited at the Browser Rendering API (429); no new origin status inferred.
 - Next: verify exact-head PR #133 security review, then continue public static-asset and restore/rollback evidence.
+
+
+### Run 344 supplemental — exact-head security finding and regression reproduction
+
+- Task ID: `G0-RUN344D-PR133-OWNER-AUTH-EPOCH-RACE`.
+- Codex P2 finding on PR #133 head `6eb291df2c67f8d79d59b7b5d2059bd1f7144a85`: stale Member bootstrap can promote after session revocation and issue a new Owner session.
+- Regression test-only commit: `bc0680487064727aafc1c7a4f8c2e42859c9127e`; new test file covers stale Owner Admin freeze, stale Member bootstrap and stale Owner recovery. CI run #2167 / `50512555646` is still in progress; no pass/fail claimed yet.
+- Manual source audit also identified Owner Admin create/status/delete and Owner system POST writes missing atomic captured-epoch actor predicates. Minimal fix is next.
+- Evidence: `docs/gate0/evidence/run344-pr133-codex-review-p2.md`.
