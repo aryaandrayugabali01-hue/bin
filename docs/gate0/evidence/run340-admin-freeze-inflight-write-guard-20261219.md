@@ -58,3 +58,10 @@ No public page, auth page, production Worker, production D1 schema/data, balance
 - **Validation:** GitHub Actions #2161; source pack and isolated D1 migration pass; full check/test pending.
 - **Blocker:** exact-head CI completion and explicit security review of the new head are pending.
 - **Next exact task:** recheck Actions run #2161; fix any failed check, then obtain an explicit security review against `ef23a2b88f0d2c0613bb6295e6e436a62d2333ed`. Continue the independent Owner bootstrap/binding, public baseline, market rights/mapping and restore/rollback evidence work. Keep Gate 0 NO-GO until all critical evidence is complete.
+
+
+## Additional Run 340 recheck — Worker secret names and production auth schema
+
+- Worker secret names/types only: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Owner/bootstrap and Twelve Data binding names are absent. Secret values were not accessed.
+- Read-only `PRAGMA table_info(users)` and `PRAGMA table_info(sessions)` show no `auth_epoch` column in production. D1 migration head remains 0028; Owner and `owner_guard` remain 0/0.
+- Read-only query metadata: `rows_written=0`. No production mutation.

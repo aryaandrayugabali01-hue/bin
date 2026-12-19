@@ -7096,3 +7096,10 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - No public/auth page, production Worker, D1, user, session, balance, ledger, round, settlement, secret, domain or traffic changed.
 - Gate 0 remains NO-GO.
 - Next exact task: recheck Actions #2161 on commit `ef23a2b88f0d2c0613bb6295e6e436a62d2333ed`; fix any failure; then request explicit security review of that exact head. Continue Owner production bindings/parity, public route/viewport sweep, and production restore/Worker rollback evidence.
+
+
+## Run 340 continuation — Owner bindings and auth schema (2026-12-19T20:26:15+07:00)
+
+- Cloudflare secret-binding names only: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Missing Owner binding names: `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY`; `TWELVE_DATA_API_KEY` also absent. No secret values were accessed.
+- Read-only PRAGMA confirms production `users` and `sessions` do not contain `auth_epoch`; D1 migration head remains 0028. Owner/owner_guard remain 0/0.
+- Evidence appended to `AUTH_ISOLATION_AUDIT.md` and Run 340 evidence. Gate 0 remains NO-GO.

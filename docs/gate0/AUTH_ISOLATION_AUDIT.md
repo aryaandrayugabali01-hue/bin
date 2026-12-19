@@ -3688,3 +3688,12 @@ The deployed v89 source map confirms the Worker includes `/api/owner/bootstrap` 
 - Live Worker settings contain Admin and Google secret binding names plus DB only. `OWNER_USERNAME`, `OWNER_PASSWORD`, and `BINER_BOOTSTRAP_KEY` are absent; values were not read. Owner bootstrap cannot be accepted as production-ready from current evidence.
 - PR #133 head `56e146e797cb518d01d3069f8b0b8d98b1415fb8`: CI #2160 passed 428/428 and deploy was skipped; seven inline review threads resolved; general review no-major-issues receipt exists. Explicit security review was requested again in comment `7867030769` and remains pending.
 - Evidence: `docs/gate0/evidence/run339-current-main-live-d1-auth-market-20261219.md`. No production auth/user/session/secret changes.
+
+
+## Run 340 — live Owner/auth-generation configuration recheck (2026-12-19T20:26:15+07:00)
+
+- Cloudflare Worker `biner` secret-binding metadata was read by name/type only. Present names: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. No `OWNER_USERNAME`, `OWNER_PASSWORD`, `BINER_BOOTSTRAP_KEY` or `TWELVE_DATA_API_KEY` binding name is present. Secret values were not read.
+- Production D1 `PRAGMA table_info(users)` and `PRAGMA table_info(sessions)` confirm neither table has `auth_epoch`. Applied migration head remains 0028; migration 0034 is not live.
+- Production user role counts remain 1 ACTIVE Admin, 4 ACTIVE Members, 0 Owner; `owner_guard` count 0.
+- This confirms an environment/schema blocker, not a proven source defect. PR #133's Owner/auth-generation candidate remains non-production and cannot establish production Owner readiness.
+- Both PRAGMA queries were read-only; `rows_written=0`. No production change occurred.
