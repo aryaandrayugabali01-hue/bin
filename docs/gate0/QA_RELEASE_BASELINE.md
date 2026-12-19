@@ -4515,3 +4515,16 @@ QA assertions and migration checks must be judged against the user-reaffirmed ZI
 - Cloudflare Workers rollback documentation updated 2026-11-19 states rollback creates a new deployment at 100% traffic for the selected version. Worker rollback does not revert D1 state; compatibility must be verified separately. Existing local evidence shows v88 settlement is not compatible with post-0028 D1.
 - No production restore, export/import, rollback, deployment or D1 mutation was performed.
 - Official references: https://developers.cloudflare.com/d1/reference/time-travel/ ; https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/ ; https://developers.cloudflare.com/workers/versions-and-deployments/.
+
+---
+
+## Run 331 — restore workflow and release safety — 2026-12-19T12:39:52+07:00
+
+- PR #128 exact head `d3e8e6b3851ab07870d5c301d2adb86dcb5be7fc`, Actions run `50449615835`: validate SUCCESS; 412 tests, 412 pass, 0 fail, 0 skipped; production deploy SKIPPED. No independent PR review yet.
+- PR #127 exact-head CI: 419/419 PASS; PR #124 exact-head CI: 438/438 PASS; both production deploy jobs SKIPPED. Both remain open/unmerged.
+- Existing workflow `.github/workflows/biner-gate0-production-restore.yml` performs remote D1 export only, then local restore/migrations/integrity verification and cleanup; it contains no remote D1 execute/migration and no Worker deploy.
+- Workflow is `workflow_dispatch` only on main. A push trigger added only on `audit/gate0-v11` did not yield a workflow run because the workflow definition is not active on the default branch. PR #129 adds a one-time push trigger restricted to `audit/gate0-v11` plus `docs/gate0/evidence/run331-restore-rehearsal.trigger`; its Actions run `50449968619` was IN_PROGRESS at capture.
+- Cloudflare D1 export API completed a read-only export at bookmark `0000038f-00000000-00005145-311ce6929fa5e4b64bd0628fe2c6523d`. Temporary signed SQL URL was not downloadable from this runtime; local restore remains unverified. No D1 restore command was issued.
+- Cloudflare D1 Time Travel restore overwrites the target database; Worker rollback changes Worker version/traffic but does not revert D1 state. Restore and Worker rollback must be rehearsed separately. Official docs: https://developers.cloudflare.com/d1/reference/time-travel/ and https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/.
+- No production deployment, D1 migration, D1 restore, provisioning, balance/ledger/round mutation or public/auth change occurred.
+
