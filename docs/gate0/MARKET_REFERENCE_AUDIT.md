@@ -1114,3 +1114,35 @@ The active Worker v89 source map confirms `src/market-data.js` exactly matches c
 - Chart cache TTL 5s, stale fallback up to 60s, provider timeout 7s; ticker cache TTL 5s, stale fallback up to 60s, timeout 5s. `updatedAt` is local fetch time, not provider event time.
 - Live Worker binding names include no Twelve Data key. External display/redistribution permission, attribution compliance and provider venue/region rights remain BELUM DIKETAHUI. Market Reference remains visual-only and not an outcome source.
 - Evidence: `docs/gate0/evidence/run339-current-main-live-d1-auth-market-20261219.md`.
+
+
+## Run 340 — exact Market Reference source and licensing recheck (2026-12-19T20:26:15+07:00)
+
+Current main source blob: `src/market-data.js` = `d6913319fcdf4268022f8ef6cee02b157f24fc43`.
+
+Source facts rechecked:
+- `getLiveMarketSnapshot()` provider order remains Kraken → Binance → CoinGecko. Ticker timeout 5s; cache TTL 5s; maximum stale fallback 60s. Its required bases are PAXG, BTC, ETH, BNB, SOL and XRP plus a fixed USDT row; it does not map EUR/USD.
+- `getLiveTradeMarketData()` accepts PAXG, BTC, ETH, BNB, SOL, XRP and GOLD. GOLD/PAXG maps to PAXGUSDT/PAXGUSD, not a direct XAU/USD instrument. No EUR/USD mapping exists.
+- `TRADE_INTERVALS` includes 1m, 5m, 15m and 1H (provider value `1h`), but no 30m.
+- The current main market service therefore does not satisfy the exact four-symbol/five-timeframe visual contract. Existing API documentation and public endpoints do not prove BINER's external-display entitlement.
+
+Official provider documentation reviewed:
+- Twelve Data's symbol lookup documents EUR/USD as a supported forex pair and its Forex API v2 documents XAU and 1-minute-to-1-month candles. This establishes technical availability, not BINER entitlement.
+- Twelve Data states customer-facing external display requires a Venture or Enterprise business plan; redistribution requires a separate agreement. The actual BINER plan, exchange add-ons and redistribution rights are BELUM DIKETAHUI.
+- Kraken's API guide states prior permission is required for certain non-personal commercial uses of public endpoints, including market data. Its public endpoint being unauthenticated does not grant external-display permission. BINER permission is BELUM DIKETAHUI.
+- CoinGecko's current licensing page allows customer-facing display under paid commercial plans with prominent attribution; redistribution/syndication requires a custom license. BINER plan and required attribution implementation are BELUM DIKETAHUI.
+- GoldAPI's Terms of Service (last updated 2026-08-21) permit displaying data to an application's end users under stated conditions, while restricting independent API redistribution and substantial data reproduction. BINER account/plan, exact pair entitlement and upstream third-party data rights are BELUM DIKETAHUI.
+- Binance market-data-only documentation confirms public unauthenticated endpoints, but the reviewed page does not establish BINER's external-display rights.
+
+Sources:
+- Twelve Data symbol lookup: https://support.twelvedata.com/en/articles/5620513-how-to-find-all-available-symbols-at-twelve-data
+- Twelve Data Forex API v2: https://support.twelvedata.com/en/articles/12520817-forex-api-v2
+- Twelve Data data-use rules: https://support.twelvedata.com/en/articles/18932660-how-you-can-use-the-data
+- Twelve Data business licensing: https://twelvedata.com/pricing-business
+- Kraken API guide / prior permission: https://docs-legacy.kraken.com/api/docs/guides/global-intro/
+- Kraken public endpoints: https://support.kraken.com/articles/360000919986-public-endpoint-examples-you-can-try-them-directly-in-a-web-browser-
+- CoinGecko licensing: https://support.coingecko.com/articles/1043089972-what-are-the-differences-between-commercial-and-custom-licenses
+- GoldAPI Terms: https://www.goldapi.io/kb/tos
+- Binance market-data-only endpoints: https://developers.binance.me/en/docs/products/spot/faqs/market_data_only
+
+**Result:** Market Reference remains NO-GO. Exact XAU/USD, EUR/USD and 30m implementation, provider freshness/error-state acceptance, provider account/plan evidence and external-display permission remain open. No market provider or production configuration was changed.

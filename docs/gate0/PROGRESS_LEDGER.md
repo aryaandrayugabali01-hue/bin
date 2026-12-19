@@ -7080,3 +7080,19 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - Production SQL metadata: `rows_written=0`, `changed_db=false`. No production Worker/D1/public/auth/user/session/secret/ledger/round/settlement change.
 - Gate 0 remains NO-GO.
 - Next exact task: recheck PR #133 explicit security review and Owner bootstrap readiness, then continue the public route/viewport sweep and isolated D1 restore/Worker rollback rehearsal; market rights and exact symbol/timeframe gaps remain open.
+
+
+## Run 340 — Admin freeze/in-flight Koin write fence and Market Reference licensing (2026-12-19T20:26:15+07:00)
+
+- Task ID: `BINER-G0-R340-AUTH-FENCE`.
+- Exact authoritative ZIP reopened; SHA-256 matches `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; ZIP CRC PASS.
+- PR #133 candidate commit: `ef23a2b88f0d2c0613bb6295e6e436a62d2333ed`. Changed `src/koin-engine.js` and `tests/koin-engine-d1.integration.test.mjs`.
+- Privileged Koin writes now re-check current actor ID/role/ACTIVE status and captured `auth_epoch` inside the protected SQL statement/transaction for Global/Per User policy creation, Global pause/resume and manual provisioning. Owner actor additionally requires the singleton Owner guard. Stale requests return 401 `SESSION_GENERATION_CHANGED`.
+- Regression freezes an Admin after the session snapshot is captured, then attempts policy, pause and provisioning; asserts 401 and unchanged policy/audit, pause, account, Admin operation and ledger state.
+- Exact-head Actions run #2161 / `50493487001` was IN_PROGRESS at evidence capture. Source pack, dependency install and full local D1 migration history PASS; `npm run check && npm test` was still running. No overall CI pass claimed.
+- Production D1 SELECT-only recheck: applied migration 0028; 1 ACTIVE Admin, 4 ACTIVE Members, 0 Owner; owner_guard=0; Koin accounts, operations, ledger, rounds and policy rows all 0; rows_written=0; changed_db=false.
+- Market source recheck confirms exact XAU/USD, EUR/USD and 30m are absent. Official provider terms reviewed: Twelve Data external display requires business entitlement and redistribution agreement; Kraken requires prior permission for certain non-personal commercial public-data use; CoinGecko paid commercial display requires attribution and redistribution rights are separate; GoldAPI allows conditional in-app display but account/plan and upstream rights are not proven.
+- Evidence: `evidence/run340-admin-freeze-inflight-write-guard-20261219.md`; market details appended to `MARKET_REFERENCE_AUDIT.md`.
+- No public/auth page, production Worker, D1, user, session, balance, ledger, round, settlement, secret, domain or traffic changed.
+- Gate 0 remains NO-GO.
+- Next exact task: recheck Actions #2161 on commit `ef23a2b88f0d2c0613bb6295e6e436a62d2333ed`; fix any failure; then request explicit security review of that exact head. Continue Owner production bindings/parity, public route/viewport sweep, and production restore/Worker rollback evidence.
