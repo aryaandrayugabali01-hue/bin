@@ -6745,3 +6745,30 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - Public source fingerprint / production source parity remains a separate item. Main HEAD read for route contract: `c2cd7b2ba170b2858e347dc96e1bc340ec1b2735`; live Worker source lineage has not been reconciled here.
 - Exact-head Owner Admin freeze candidate after transaction hardening: PR #128, head `47874e52270c93d5f6d2e48288f7a386b6784948`. CI run `50454455564` was in progress at this update. The preceding candidate head `40988853fb58c327f551cefdc8f67ecc06e55098` passed 414/414 tests, but the final atomic-audit amendment and failure-injection regression still require the new exact-head CI result.
 - D1 recovery workflow still did not start from the sentinel push; local restore evidence remains NOT RUN. Production D1 stays unchanged.
+
+
+## Run 332 final checkpoint — 2026-12-19
+
+### Owner / Admin authority
+- BOS's explicit direction is now reflected in candidate source: Admin is responsible for Member management; Owner does not get Member freeze/status rights, but can freeze and reactivate Admin accounts.
+- Owner route constrains the target with `role='admin'`, accepts temporary `FROZEN` / `ACTIVE` only, revokes Admin sessions, preserves at least one active Admin, and commits status + audit + session revocation in one D1 batch. Permanent `CLOSED` is a separate Owner action.
+- Candidate has integration cases for Owner->Member denial, Admin->Admin denial, session invalidation on freeze, last-active-Admin protection, reactivation and atomic rollback when audit insert fails. Existing Owner permanent-disable logic is separately guarded against concurrency and false audit records.
+- PR #128 remains Draft/unmerged. Current head at checkpoint: `db505f6d27533e3fd8092bd7625d5845ea08834d`. CI run #2119 passed 414/414 on exact earlier head `47874e52270c93d5f6d2e48288f7a386b6784948`. Subsequent commits extended Admin-disable concurrency and freeze/reactivation UI assertions; GitHub returned no workflow run/checks for current head at checkpoint. Latest-head CI: PENDING. Do not use prior 414/414 result as approval for current head.
+
+### Public baseline
+- Evidence: `docs/gate0/evidence/run332-public-baseline.md`, updated screenshot review commit `7ee2a215ade7fe20711b5711bf0cce0599498c35`.
+- Production HTTP 200 confirmed and mobile screenshots visually reviewed at 390×844 for `/`, `/?auth=login`, `/?auth=register`, `/privacy`, and `/terms`. PUBLIC_HTTP_BASELINE PASS; PUBLIC_SCREENSHOT_VISUAL_REVIEW PASS.
+- Direct `/login` is HTTP 404 by current route contract; login and registration use root query parameter `auth=login` / `auth=register`.
+- Landing ticker still displays `DATA MENUNGGU`, with no quote values. Market feed freshness/entitlement is not accepted by this visual baseline and remains PARTIAL. Accessibility/contrast audit NOT RUN.
+
+### D1 recovery and production state
+- A production Time Travel bookmark is available: `0000038f-00000000-00005145-311ce6929fa5e4b64bd0628fe2c6523d`. Bookmark existence is not restore proof.
+- Official export -> isolated local restore -> integrity verification workflow exists, but no execution was available from current GitHub connector; the audit-branch sentinel push did not produce a workflow run. Exact GitHub Actions write/dispatch capability is unavailable in the connected tool set. Therefore `BACKUP_RESTORE_VERIFIED` remains NOT RUN, not PASS.
+- Read-only production recheck: Worker remains v89; D1 migration max remains 0028; role counts remain 1 ACTIVE Admin and 4 ACTIVE Users; Owner row absent; `owner_guard=0`; only secret names `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` are present. No Owner secret values or bindings are available.
+- No production D1 writes/migrations, Worker deploy, secret mutation, account provisioning, or traffic change occurred. Gate 0 remains NO-GO.
+
+### Decision
+- CLOSED: public HTTP and mobile screenshot baseline for five canonical pages.
+- CODE CANDIDATE: Owner/Admin separation and transactional Admin freeze/reactivation; older exact-head CI pass is recorded, latest head CI pending.
+- OPEN: latest-head CI, Owner custodian/credential setup, production source parity, D1 isolated restore drill, Worker rollback rehearsal, and Market feed readiness.
+- Overall Gate 0: NO-GO; production unchanged.
