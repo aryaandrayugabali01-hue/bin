@@ -8614,3 +8614,24 @@ Gate 0 remains **NO-GO**; no production deployment, D1 write/migration, provisio
 ## Run 334 continuation — deployed Worker parity evidence — 2026-12-19T15:42:30+07:00
 
 Active Worker v89 source-map hash is `2f9151444cca7e70033a2a1956697a503a8985c7e4593256856d5cb6e0065d12`. Deployed source matches current main only for `src/market-data.js`; index.js, koin-engine.js and ui.js differ. Deployed Koin engine cap remains 100,000.00 Koin; deployed payout range is 85–95 and PROBABILITY-only mode is present. Deployed Member UI still has a Top Up detail preview route; current main has a disabled placeholder. Deployed auth/Owner source lacks PR #133 CSRF/session fixes. Gate 0 remains **NO-GO**. Full evidence: [Worker v89 source parity](evidence/run334-worker-v89-source-parity.md).
+
+
+## Run 335 — decision refresh — 2026-12-19T15:54:47+07:00
+
+GATE 0: NO-GO. Current main remains 0585fea76ab3b957595946a0a293020cf2a555dc. Worker v89 remains at 100% traffic; D1 biner-db remains at migration 0028.
+
+| Area | New evidence | Status |
+|---|---|---|
+| Identity | Cloudflare API confirms Worker v89 ID dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b, deployment f5623454-2c7c-451e-a0c2-fb59e28edff1, D1 binding DB → 25ca82bc-ff0a-48ef-8a53-71cfa9832485, 100% traffic. | PARTIAL |
+| Public baseline | No new origin HTTP status, complete route sweep or approved same-version visual comparison in this run. | PARTIAL |
+| Frontend/API | Existing route/API source map remains; deployed v89 parity and full external-consumer acceptance incomplete. | PARTIAL / NO-GO |
+| DB/ledger | Migration 0028; stake trigger 100–100,000 Koin; users and sessions lack auth_epoch; Koin tables empty except one unpaused policy-control row; 0031–0034 not live. BATCH_QUOTA remains in table CHECK constraints and batch table lacks 0033 insert/update retirement guards. | NO-GO |
+| Outcome/Admin | Settlement trigger supports 85–95 profit and 1.85x–1.95x total; no live policy versions, rounds, accounts or ledger acceptance. Sampling distribution and factor-lock timing remain unspecified at product level. | NO-GO |
+| Auth/Owner | PR #133 candidate adds auth_epoch generation binding and local D1 regression; exact-head CI #2144 in progress and independent security review pending. Production Owner/owner_guard 0/0; Owner secret bindings absent; migration 0034 not live. | NO-GO |
+| Market | Worker settings do not contain TWELVE_DATA_API_KEY; provider external-display entitlement and exact pair/timeframe rights remain BELUM DIKETAHUI. | NO-GO |
+| Restore/rollback | Local snapshot restore evidence exists; production restore and Worker traffic rollback rehearsal remain unverified. | PARTIAL |
+| QA/release | PR #133 exact-head CI #2144 IN_PROGRESS; PR #134 latest-head CI not yet returned by GitHub. No deployment. | PARTIAL |
+
+Evidence: evidence/run335-execution-evidence-20261219.md.
+
+No production resource or data was changed. D1 read metadata: rows_written=0; changed_db=false.
