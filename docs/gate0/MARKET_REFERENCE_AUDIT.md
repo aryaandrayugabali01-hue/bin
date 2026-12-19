@@ -1100,3 +1100,8 @@ Official provider documentation checked 2026-12-19:
 - Binance's market-data-only endpoints are publicly accessible without authentication; this does not prove external-display rights for BINER.
 
 Market Reference remains NO-GO until plan/permission, attribution, and exchange/region rights are evidenced. Source evidence: [Run 334 market licensing check](evidence/run334-market-licensing-check.md).
+
+ 
+## Run 334 continuation — deployed v89 source parity — 2026-12-19T15:42:30+07:00
+
+The active Worker v89 source map confirms `src/market-data.js` exactly matches current main, while index.js, koin-engine.js and ui.js do not. Deployed v89 market source maps GOLD to PAXG proxy, supports PAXG/BTC/ETH/BNB/SOL/XRP, and does not provide exact XAU/USD or EUR/USD; required 30m interval is absent. The Koin Member home UI still references XAUUSD.vxc/BTCUSD.vxc/EURUSD.vxc/XAGUSD.vxc/ETHUSD.vxc rather than the exact approved reference symbol list. The current provider mapping and external rights remain NO-GO. Full evidence: [Worker v89 source parity](evidence/run334-worker-v89-source-parity.md).
