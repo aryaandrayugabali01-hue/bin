@@ -6582,3 +6582,10 @@ Evidence: `docs/gate0/evidence/run323-koin-ab-isolation-recovery-20261219-0858wi
 - Closed PR #109 (restore verifier would require obsolete 0.89–0.95 and BATCH_QUOTA while rejecting approved Global 50%/50,000 cap), #74 (older Koin engine with active BATCH_QUOTA and pre-integration UI), and #58 (WIP with Rp100 conversion and batch allocation assumptions).
 - Closed PR #103 as redundant: current main already has the conditional INSERT...SELECT Global-pause guard at src/koin-engine.js lines 262–279 and current regression coverage.
 - PR #102 remains auth/security only; PR #60 remains Gate 0 audit evidence; PR #127 remains the current product/UI correction candidate.
+
+
+### Run 327 PR #127 regression follow-up — retired Top Up route allowlists
+
+- PR #127 exact head `d932ec58d1c7f4138eea74de38f1b830375df88a`, Actions #50433508447: source pack PASS; full isolated D1 migration PASS; validation failed 3 existing tests that still expected `koin-topup-detail` in the authenticated Member route whitelist. The new product-contract test passed.
+- Updated `tests/owner-scope.test.mjs`, `tests/stage1-visual-first.test.mjs`, and `tests/user-flow-parity.test.mjs` to remove the retired Top Up detail route from the expected whitelist. No runtime behavior changed in those test updates.
+- Current PR #127 head `e2c68c6eeb82bbce48ae269cc93946b5b6c1ee7b`; Actions #50433956503 IN_PROGRESS after source pack, dependency installation running. Next run must confirm full D1 migration and regression suite pass.
