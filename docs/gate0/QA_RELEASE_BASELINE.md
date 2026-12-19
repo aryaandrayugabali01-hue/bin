@@ -4392,3 +4392,15 @@ Candidate head: `9c230c5da618577345e3b65f8ec7417e8fa606a2`; PR #126 remains draf
 - Production read-only D1 aggregate query returned rowsRead=19, rowsWritten=0. No DDL/DML executed.
 - Current v89 public route smoke: 40 routes; 39 HTTP 200, 1 synthetic MOU 410. Twelve HTML/query routes have fixed 390×844/DPR1/quality60 screenshot captures with SHA-256 metadata; 22 static assets are included in the smoke set.
 - Worker production deployment was not run. No production Worker/D1/user/session/secret/public-page changes.
+
+
+## Run 320 — D1 restore and Worker rollback rehearsal (2026-12-19)
+
+- CI run `50418365147`, validate job `155562145375`: local full migration and regression PASS; 413 tests pass, 0 fail, 0 skipped.
+- Job log confirms `ok 58 - D1 local SQL export restores schema, migration ledger, synthetic rows and immutable triggers` and `ok 91 - Gate 0: a pre-0028 Worker settlement cannot be rolled back onto the post-0028 D1 schema`.
+- Local synthetic D1 restore is verified. Production snapshot-to-local restore workflow has no recorded workflow_dispatch execution; its verifier still assumes legacy 50% seed, 50,000 cap and retired batches, so it must be reconciled before use as v1.1 acceptance.
+- Cloudflare D1 Time Travel bookmark GET succeeded, but a bookmark is not a restore rehearsal.
+- v88 is not rollback-compatible with current post-0028 schema; the isolated test rejects its legacy `payout_factor_bp` settlement. v89-style settlement passes only in local fixture.
+- No production D1/Worker write, restore, rollback, deploy, or traffic change. No `BACKUP_RESTORE_VERIFIED: PASS` or `WORKER_ROLLBACK_VERIFIED: PASS` issued.
+- Evidence: `evidence/run320-d1-restore-rollback-rehearsal-20261219-0832wib.md`.
+

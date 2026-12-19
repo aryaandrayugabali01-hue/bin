@@ -6372,3 +6372,18 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - **Decision: NO-GO.** Diagnosis of Owner concurrency and live payout/batch triggers is complete; implementation and acceptance are not.
 - Evidence: `docs/gate0/evidence/run319-payout-batch-trigger-contract-20261219.md`.
 - Next exact task: `G0-RUN320-D1-RESTORE-AND-WORKER-ROLLBACK-REHEARSAL-ON-ISOLATED-COPIES`.
+
+
+## Run 320 — G0-RUN320-D1-RESTORE-AND-WORKER-ROLLBACK-REHEARSAL-ON-ISOLATED-COPIES (2026-12-19T08:32:23+07:00)
+
+- Main: `a50563416a4ae7a969aeba8c26a7555a7058b4a5`; audit branch before run: `17617ff946f2fbc58be0f8083bf12875afebe961`.
+- Worker v89/version `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`, deployment `f5623454-2c7c-451e-a0c2-fb59e28edff1`, 100%; v88 version `e24e7101-f494-4947-844a-e8c5a5b2721d` remains listed.
+- D1 Time Travel bookmark GET returned `0000038f-00000000-00005145-311ce6929fa5e4b64bd0628fe2c6523d`; bookmark alone is not restore verification.
+- Exact CI run #50418365147 / validate job #155562145375: full local migration + validation completed; 413/413 pass, 0 failed/skipped. Log subtest #58 local D1 export/restore PASS; subtest #91 proves pre-0028 Worker v88 settlement is incompatible with post-0028 D1, while v89-style settlement passes in local SQLite.
+- Manual production-snapshot-to-local workflow `.github/workflows/biner-gate0-production-restore.yml` has no observed workflow_dispatch run. Available GitHub connector exposes no workflow-dispatch action. Its verifier still requires the legacy 50% seed, 50,000 cap, and batch retirement, so it is not active-ZIP acceptance.
+- Local synthetic D1 restore: PASS. Production snapshot restore: BELUM DIJALANKAN. v88 rollback: FAIL/unsafe. No rollback/deployment performed.
+- No production D1/Worker/traffic/schema/data/balance/ledger/round/settlement/user/session/secret changes.
+- Decision: NO-GO; `BACKUP_RESTORE_VERIFIED: PASS` and `WORKER_ROLLBACK_VERIFIED: PASS` are not issued.
+- Evidence: `docs/gate0/evidence/run320-d1-restore-rollback-rehearsal-20261219-0832wib.md`.
+- Next exact task: `G0-RUN321-MARKET-REFERENCE-AND-MEMBER-DISCLOSURE-AUDIT`.
+

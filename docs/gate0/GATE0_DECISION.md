@@ -8225,3 +8225,20 @@ Worker v89 remains at 100%, with Owner binding names absent; production source p
 No production resource or data changed; all direct D1 queries were read-only and reported rowsWritten=0. No migration, provisioning, secret write, Worker deployment, or traffic adjustment was performed.
 
 Evidence: `docs/gate0/evidence/run319-payout-batch-trigger-contract-20261219.md`, Run 318 public baseline, and Run 317 Worker provenance. Gate 0 remains **NO-GO** for functional rounds, ledger/schema changes, provisioning, or production deployment.
+
+
+## Run 320 decision update (2026-12-19T08:32:23+07:00)
+
+**GATE0_DECISION: NO-GO**
+
+- D1 local synthetic export/restore regression passed in exact-head CI (subtest #58); this is not a production snapshot restore.
+- Cloudflare D1 Time Travel bookmark is available, but no restore was executed from it.
+- The manual production-snapshot-to-local workflow has no recorded run. Its verifier still encodes a 50% Global seed, 50,000 stake cap, and batch retirement, which conflicts with the active ZIP.
+- Worker v88 rollback compatibility is disproved by the local regression: the pre-0028 settlement write is rejected on the post-0028 schema. v89-style settlement passes only in the isolated fixture. A safe rollback target is not verified.
+- Release evidence flags remain absent: `BACKUP_RESTORE_VERIFIED: PASS` not issued; `WORKER_ROLLBACK_VERIFIED: PASS` not issued.
+- Production resources/data and approved public/auth pages remain unchanged.
+
+Evidence: `docs/gate0/evidence/run320-d1-restore-rollback-rehearsal-20261219-0832wib.md`.
+
+Next exact task: `G0-RUN321-MARKET-REFERENCE-AND-MEMBER-DISCLOSURE-AUDIT`.
+
