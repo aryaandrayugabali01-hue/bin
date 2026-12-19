@@ -4579,3 +4579,10 @@ QA assertions and migration checks must be judged against the user-reaffirmed ZI
 - PR #132 exact-head Actions run 50455200588: npm run check passed; npm test passed 422/422, 0 failed, 0 skipped; deploy job SKIPPED.
 - PR #132 merged to main as 0585fea76ab3b957595946a0a293020cf2a555dc. Main push CI run 50455466865 was queued at checkpoint; result not yet known.
 - No Worker deployment or D1 production mutation.
+
+## Run 332 addendum — PR #132 and PR #133 validation (2026-12-19T13:41:23+07:00)
+
+- PR #132 exact-head CI 50455200588: npm run check PASS; npm test 422/422, 0 failed, 0 skipped; deploy SKIPPED. Merged as 0585fea76ab3b957595946a0a293020cf2a555dc.
+- Main push CI 50455466865 was IN_PROGRESS at checkpoint.
+- PR #133 current-main security candidate exact-head CI 50455665456 was IN_PROGRESS at checkpoint; deployment is not authorized and will remain skipped for this security candidate.
+- PR #128 closed without merge; PR #133 replaces it on current main and retains Top Up route removal. Independent security review pending.
