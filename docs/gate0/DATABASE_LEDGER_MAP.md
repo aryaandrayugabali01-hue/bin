@@ -2320,3 +2320,9 @@ Source cross-check: `src/koin-engine.js` main lines 83, 94–95, 173–190, and 
 - Live triggers retain PROBABILITY-only policy/round restrictions, 85–95 payout-profit validation, 1.85x–1.95x total multiplier, and 100–100,000 Koin stake bounds. Current main uses 100–50,000 Koin. The active ZIP requires BATCH_QUOTA as well as PROBABILITY and payout factor 0.89–0.95; numeric stake bounds remain BELUM DIKETAHUI in the ZIP.
 - All queries were SELECT-only; every query reports `rowsWritten=0`; `changed_db=false`. No migration, DDL or DML was executed.
 
+
+
+## Authority correction — batch/payout schema acceptance (2026-12-19T08:49:22+07:00)
+
+The active user instruction reaffirms the ZIP SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad` as the only active contract. Repository-side 15 Dec amendment notes are not used where they conflict. Current migration 0033 batch retirement and any 85–95 payout assumption are therefore schema/engine mismatches against the active ZIP. BATCH_QUOTA must remain representable with isolated GLOBAL/PER_USER pools; payout profit factor is 0.89–0.95. Initial numeric Global value and stake bounds remain BELUM DIKETAHUI.
+

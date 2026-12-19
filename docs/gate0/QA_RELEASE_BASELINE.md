@@ -4425,3 +4425,9 @@ Candidate head: `9c230c5da618577345e3b65f8ec7417e8fa606a2`; PR #126 remains draf
 - Deployed Worker v89 predates current main commit and has no source commit annotation. No exact build parity proof.
 - No production change, secret read/write, D1 mutation, Worker deploy or traffic change.
 
+
+
+## Authority correction (2026-12-19T08:49:22+07:00)
+
+QA assertions and migration checks must be judged against the user-reaffirmed ZIP SHA `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`. The repository-side 15 Dec amendment and Run 319 amendment erratum are not active instructions for this execution. Tests that assert retired BATCH_QUOTA or a conflicting payout factor are not v1.1 acceptance, even if green. Candidate PR #126 remains draft/unmerged; its A/B Worker-local D1 tests are isolated QA only.
+

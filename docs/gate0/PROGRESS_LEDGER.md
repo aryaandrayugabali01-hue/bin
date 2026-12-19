@@ -6457,3 +6457,9 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Production D1 remains at 0028, so migration0031 seed, 0032 cap and 0033 batch retirement are still pending production change control. At 0028 the Per User batch table can still accept a direct row; 0033 closes this residual compatibility write path.
 - Corrected detailed record: `docs/gate0/evidence/run319-approved-amendment-override-erratum-20261219.md`. The old ZIP remains immutable historical baseline; the approved amendment governs changed decisions.
 
+
+
+## Authority correction — current user reaffirmation (2026-12-19T08:49:22+07:00)
+
+The user has explicitly reaffirmed `BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip` SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad` as the single active authority. This supersedes the Run 319 amendment erratum and any repository-side amendment outside that ZIP. `docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-15.md` is not used as a product instruction for this execution. BATCH_QUOTA remains active; payout profit factor remains 0.89–0.95; unknown initial Global value and stake bounds remain BELUM DIKETAHUI. Evidence: `evidence/run323-authority-override-20261219.md`.
+

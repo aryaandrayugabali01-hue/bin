@@ -8308,3 +8308,9 @@ The 15 December amendment `docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-15.md` is e
 This supersedes both prior Run319 statements that BATCH_QUOTA/payout/migrations0031–0032 conflict with the active product contract. See `docs/gate0/evidence/run319-approved-amendment-override-erratum-20261219.md`.
 
 **Gate 0 remains NO-GO** due remaining Owner/custody/deployment parity, recovery/restore/rollback, live A/B evidence, public baseline and release acceptance blockers. No production mutation is authorized by this correction.
+
+
+## Authority correction (2026-12-19T08:49:22+07:00)
+
+The current user has reasserted the exact 11 Dec ZIP SHA as the single active source. The Run 319 amendment erratum and repository-side 15 Dec amendment are superseded for this execution. Gate 0 remains NO-GO: current migration/engine assumptions that retire BATCH_QUOTA or use a conflicting payout factor cannot be accepted under the active ZIP. Do not advance to functional phases until the actual source, schema and tests conform to the ZIP.
+

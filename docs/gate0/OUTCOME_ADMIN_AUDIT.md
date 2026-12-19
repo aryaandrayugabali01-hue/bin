@@ -1633,3 +1633,9 @@ Active ZIP README line 179 requires the full sentence containing Admin-configure
 
 Evidence: `evidence/run321-market-reference-and-member-disclosure-20261219.md`.
 
+
+
+## Authority correction — active ZIP contract reaffirmed (2026-12-19T08:49:22+07:00)
+
+The current user instruction explicitly names the 11 Dec ZIP and SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad` as the sole active source. Any conflicting repo amendment outside the ZIP is inactive for this execution. Therefore BATCH_QUOTA is still required, GLOBAL and each PER_USER batch pool must be isolated, and the win-profit factor remains 0.89–0.95 in 0.01 increments. Winrate is not payout factor. Initial Global numeric value and stake min/max remain BELUM DIKETAHUI. The Run 319 amendment erratum is superseded.
+
