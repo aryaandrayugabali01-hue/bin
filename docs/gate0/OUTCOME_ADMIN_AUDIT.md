@@ -1719,3 +1719,11 @@ The current user instruction explicitly names the 11 Dec ZIP and SHA-256 `37c951
 - PROBABILITY only. BATCH_QUOTA is retired; residual batch tables/columns are archive compatibility only and must not be used by policy or new rounds. Main source blocks BATCH_QUOTA policy/round writes; production D1 still lacks migration 0033 batch-table INSERT/UPDATE guards.
 - Koin has no IDR/Rupiah value, conversion, cash value or exchange rate. Market Reference is visual only and does not determine outcome, payout or Koin value.
 - Production D1 payout trigger already accepts 85–95 and 1.85x–1.95x. Production stake cap remains 100,000 Koin until migration 0032 is safely released after Gate 0 GO. No production migration or round/ledger mutation was performed.
+
+## Run 332 payout-sampling and production policy clarification (2026-12-19T13:37:59+07:00)
+
+- Approved product rule: profit component r ∈ {0.85,0.86,...,0.95}; N=M×r; H=M+N; total return 1.85x–1.95x including stake. Admin Winrate 0–100% is separate server-side MENANG/KALAH distribution policy.
+- Current main source calls randomWinProfitPercent() → secureRandomInt() → crypto.getRandomValues() with rejection sampling. This is a source-level implementation fact only; deployed Worker v89 parity remains BELUM DIKETAHUI. The BOS amendment does not specify uniform sampling, seed/entropy, generator or factor-lock timing; these remain BELUM DIKETAHUI until Gate 0 evidence.
+- Main addendum wording that called the sampling distribution “uniform” is being corrected in PR #132; CI 50455200588 pending at checkpoint.
+- Production D1 policy versions/audit rows remain 0; Global 50% seed is not live (production migration 0028). Local restored D1 applied migration 0031 and contained one Global policy row; this is QA evidence only.
+- No outcome, payout, balance, ledger or settlement was changed in production.
