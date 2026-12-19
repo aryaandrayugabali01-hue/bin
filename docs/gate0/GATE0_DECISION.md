@@ -8815,3 +8815,12 @@ Evidence: `evidence/run340-admin-freeze-inflight-write-guard-20261219.md`. Produ
 **Gate 0 item 1 — PASS (identity/provenance only).** GitHub Actions run #1232 checked out main commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`, applied production D1 migration 0028, and deployed Worker version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`. Cloudflare active version 89 matches that ID. Current main `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5` is 40 commits ahead, 0 behind.
 
 This closes the exact deployed-source identity question only. It does not close deployed feature parity, Owner/auth, public baseline, market, restore/rollback or live acceptance. **Overall Gate 0 remains NO-GO.**
+
+
+## Run 340 — payout range and sampling authority (2026-12-19)
+
+- Current main source matches BOS's allowed profit set 85–95 inclusive and total return 1.85x–1.95x including stake.
+- Current main source uses `secureRandomInt(11)`, but the 19 December product amendment explicitly says no sampling distribution or factor-lock timing is specified. Do not treat the current source implementation as a product rule.
+- PR #135 removes the misleading “uniform” test title without changing payout behavior; exact-head CI is pending.
+- Deployed Worker v89 is tied to source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`; current main is 40 commits ahead, so payout implementation parity is not established.
+- Outcome/settlement remains NO-GO; overall Gate 0 remains NO-GO.

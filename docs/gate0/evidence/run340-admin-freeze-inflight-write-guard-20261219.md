@@ -87,3 +87,10 @@ No public page, auth page, production Worker, production D1 schema/data, balance
 - GitHub Actions deployment run #1232 (`49463356231`) checked out `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`, applied only production D1 migration 0028, then deployed Worker version ID `dbe2fa7d-8dcc-4e80-925c-49ca5fd7b66b`.
 - Cloudflare active Worker v89 has the same version ID and creation timestamp `2026-12-15T04:30:15.055542Z`.
 - Current main `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5` is 40 commits ahead, 0 behind. Exact source identity is now evidenced; production parity with later main commits remains open.
+
+
+## Run 340 payout-range authority check
+
+- Current main `src/koin-engine.js` sets profit component 85–95 inclusive and total multiplier 18500–19500 bp; this matches the 19 December correction.
+- Current source uses `secureRandomInt(11)`, but the product amendment explicitly leaves sampling distribution and factor-lock timing BELUM DIKETAHUI. No uniformity rule is inferred.
+- PR #135 `d0ac615765829a8c743bd573e3f7dda4c0b795a0` renames the misleading test title only; no payout logic change. CI pending.

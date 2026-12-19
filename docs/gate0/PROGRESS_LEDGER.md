@@ -7157,3 +7157,11 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - Cloudflare Browser Rendering screenshot/content attempts for the frozen public home page at 360×844 returned HTTP 429 Rate limit exceeded. No screenshot or page content was produced.
 - This does not establish an origin outage. No public page or deployment changed.
 - Public baseline remains partial; next attempt should use the same routes/viewport only after the provider rate limit clears.
+
+
+## Run 340 continuation — payout authority/source reconciliation
+
+- Verified current main source bounds: 85–95 inclusive, step 1 percentage point; total multiplier 18500–19500 basis points. This matches BOS's 19 December allowed set/formula.
+- Product authority does not specify sampling distribution or factor-lock timing. Current main's `secureRandomInt(11)` is implementation behavior only, not an approved product distribution.
+- Opened PR #135 (`d0ac615765829a8c743bd573e3f7dda4c0b795a0`) to remove the misleading “uniform” test title; no functional payout code changed. CI pending.
+- Deployed Worker v89 source commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f` predates current main; production payout parity remains BELUM DIKETAHUI.

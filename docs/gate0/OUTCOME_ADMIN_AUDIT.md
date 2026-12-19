@@ -1785,3 +1785,15 @@ The active v89 source map shows `MIN_WIN_PROFIT_PERCENT=85`, `MAX_WIN_PROFIT_PER
 - Production round INSERT trigger rejects non-PROBABILITY and batch references, but `koin_policy_batches` has only a no-delete trigger. Migration 0033 INSERT/UPDATE retirement guards are not live.
 - Migration 0031 Global seed is not applied; policy version count is zero. Applied production migration head remains 0028.
 - Evidence: `docs/gate0/evidence/run339-current-main-live-d1-auth-market-20261219.md`. SELECT-only; rows_written=0; changed_db=false.
+
+
+## Run 340 — payout-range source and sampling-authority reconciliation (2026-12-19)
+
+Current main source facts:
+- `src/koin-engine.js` blob `07a9fea0b6a4a8b0b222da3aff28221cf8c749b4`: `MIN_WIN_PROFIT_PERCENT=85`, `MAX_WIN_PROFIT_PERCENT=95`, `MIN_TOTAL_MULTIPLIER_BP=18500`, `MAX_TOTAL_MULTIPLIER_BP=19500`; `randomWinProfitPercent()` currently calls `secureRandomInt(11)`.
+- `tests/koin-engine.test.mjs` blob `2ea4090bf5839392f106525d2eec8a2e2099552f` had a test title saying the multiplier was “uniform”, while the test body only checks the allowed 85–95 set and 1.85x–1.95x total-return bounds.
+- `docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-19.md` explicitly supersedes the 15 December equal-likelihood statement and states that sampling distribution, RNG/entropy/seed and factor-lock timing are **BELUM DIKETAHUI** at product level. It explicitly says not to infer uniformity from the range.
+- Therefore the current main RNG is a source implementation fact only; it is not an approved product distribution. Deployed Worker v89 is tied to commit `2b4168843f69db3d09b3993bd6bd2bf1c3bfe51f`, while current main is 40 commits ahead; deployed payout implementation parity is not yet proven.
+- Opened PR #135 from `fix/payout-range-test-contract-20261219`, commit `d0ac615765829a8c743bd573e3f7dda4c0b795a0`, to rename the misleading “uniform” test title and explicitly state that the test does not assert a distribution. No functional payout code is changed. CI pending.
+
+**Outcome audit result:** allowed range/formula are source-aligned with BOS's 19 December correction; sampling distribution and factor-lock timing remain BELUM DIKETAHUI as product rules. Gate 0 outcome parity remains NO-GO until the deployed Worker and acceptance evidence are verified.
