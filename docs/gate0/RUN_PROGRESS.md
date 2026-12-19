@@ -2852,3 +2852,10 @@ PR #105 (`fix: remove retired batch quota schema from BINER v1.1`) was confirmed
 - New exact-head CI run `50500180376` is IN_PROGRESS. No pass claimed until the validation step completes; production deploy remains skipped for PR validation.
 - Production Worker v89, D1 0028, public pages, user data and account/ledger/round state remain unchanged.
 - Next exact task: poll run `50500180376`; if it fails, inspect the exact failing test/source and repair before security review.
+
+## Run 342 supplemental checkpoint — isolated D1 restore — 2026-12-19T21:42:36+07:00
+
+- Trigger commit on `audit/gate0-v11`: `1c6350310c35267388349eedbc44d74301cb368e` updated the existing `run331-restore-rehearsal.trigger` file to run the safe restore workflow against current main.
+- Actions run `50500269060`: production D1 export read-only PASS; local restore and migrations 0029–0033 PASS; restored-clone integrity/migration/Global-policy verifier PASS. Full workflow's source/test step still IN_PROGRESS at capture.
+- No production D1 writes or Worker deployment. Worker rollback evidence remains absent.
+- PR #133 second candidate test repair commit `6eb291df2c67f8d79d59b7b5d2059bd1f7144a85`; exact-head CI run `50500180376` IN_PROGRESS. Next exact task: poll both workflows, record final outcomes, then address independent security review and rollback evidence.
