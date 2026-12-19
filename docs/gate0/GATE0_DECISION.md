@@ -8242,3 +8242,21 @@ Evidence: `docs/gate0/evidence/run320-d1-restore-rollback-rehearsal-20261219-083
 
 Next exact task: `G0-RUN321-MARKET-REFERENCE-AND-MEMBER-DISCLOSURE-AUDIT`.
 
+
+
+## Run 321 decision update (2026-12-19T08:35:22+07:00)
+
+**GATE0_DECISION: NO-GO**
+
+- Current main has public market provider fallback, cache and stale handling, but its symbol/timeframe contract does not cover all active ZIP references.
+- Authenticated Member refresh skips `/api/market`; Arena renders no current quote/feed state and the chart fetcher has no API route.
+- The exact required Member pre-confirmation disclosure is absent.
+- Provider entitlement and deployed v89 source parity remain BELUM DIKETAHUI.
+- CI is green for the existing tests, but tests #154/#156 and Member UI assertions confirm the placeholder/legacy multiplier rather than ZIP acceptance.
+
+No production resource/data or public/auth page changed. No deployment. Gate 0 remains NO-GO.
+
+Evidence: `docs/gate0/evidence/run321-market-reference-and-member-disclosure-20261219.md`.
+
+Next exact task: `G0-RUN322-OWNER-CUSTODY-SECRET-BINDING-AND-DEPLOYED-SOURCE-PARITY`.
+

@@ -4404,3 +4404,14 @@ Candidate head: `9c230c5da618577345e3b65f8ec7417e8fa606a2`; PR #126 remains draf
 - No production D1/Worker write, restore, rollback, deploy, or traffic change. No `BACKUP_RESTORE_VERIFIED: PASS` or `WORKER_ROLLBACK_VERIFIED: PASS` issued.
 - Evidence: `evidence/run320-d1-restore-rollback-rehearsal-20261219-0832wib.md`.
 
+
+
+## Run 321 — market feed and Member disclosure audit (2026-12-19T08:35:22+07:00)
+
+- Exact-head CI run `50418365147`: 413/413 pass, 0 fail/skipped.
+- Relevant log subtests: #148 Kraken preference, #149 Binance fallback, #150 CoinGecko fallback, #151 stale cache, #154 Arena symbol list, #156 confirmation sheet, #157 preview no-submit, #389 offline market response all PASS.
+- Source audit found the Member refresh skips `/api/market`; Arena remains a placeholder; current provider map omits XAU/USD, EUR/USD and 30m; exact ZIP disclosure is absent.
+- The passing tests validate existing behavior and do not cover the active ZIP's exact symbols/timeframes or disclosure. `tests/member-koin-ui.test.mjs` asserts the placeholder and legacy 1.85x–1.95x copy.
+- No test or source code was modified in this run; no production change or deployment.
+- Evidence: `evidence/run321-market-reference-and-member-disclosure-20261219.md`.
+

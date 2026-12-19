@@ -1257,3 +1257,16 @@ Loading/error/empty: partial request failures are collected and reflected in koi
 - Arena `src/ui.js:5079-5158` has the four requested symbols and a single preview/confirm sheet. Preview opens without direction; NAIK/TURUN sets direction; only the confirm handler calls `submitMemberKoinRound` and POSTs `/api/koin/rounds` with an idempotency key. Preview has no request/reservation. Browser acceptance remains unverified.
 - The same Arena source still shows nominal 100–50,000 and total payout 1.85x–1.95x, and the confirm sheet does not contain the exact required disclosure sentence. These are active-ZIP mismatches.
 - Legacy UI functions still contain Rp and DATA CONTOH strings, but they are not selected by the current Member `userArea` view override. Confirm route-level non-exposure with a live browser test before GO.
+
+
+## Run 321 — Member Arena market and confirmation wiring (2026-12-19T08:35:22+07:00)
+
+- `src/ui.js:4063–4065`: authenticated Member refresh explicitly skips `/api/market`.
+- `src/ui.js:4903`: Koin loader requests policy, account, rounds, and ledger only.
+- `src/ui.js:5079–5085`: Arena renders the four required symbol labels but always shows `Market Reference belum tersedia`; no current price, feed timestamp, stale status or provider state.
+- `src/ui.js:5117–5126`: confirmation displays effective Winrate/scope separately but not the exact required disclosure sentence.
+- `src/index.js:653`: public market route exists; `getLiveTradeMarketData` is not routed.
+- `src/market-data.js:1`: 30m absent; supported chart symbols omit XAU/USD and EUR/USD.
+
+The Member market feed and exact disclosure remain BELUM TERPENUHI. Evidence: `evidence/run321-market-reference-and-member-disclosure-20261219.md`.
+

@@ -998,3 +998,15 @@ Sources: https://twelvedata.com/pricing, https://twelvedata.com/pricing-business
 - Chart allowlist `src/market-data.js:135` includes BTC, ETH, BNB, SOL, XRP, PAXG, GOLD; EUR/USD is absent. Exported `getLiveTradeMarketData` is not imported by `src/index.js` in the inspected Worker source.
 - Ticker cache TTL 5s, max stale 60s, fetch timeout 5s. Chart cache TTL 5s, stale fallback 60s, fetch timeout 7s. If all providers fail, a stale cache is served up to 60s; otherwise `/api/market` returns an unavailable empty snapshot.
 - Active ZIP exact pairs/timeframes are not fully served. New Member Koin UI currently shows placeholder prices/charts for all four symbols. Market Reference remains visual-only, but provider/mapping acceptance is NO-GO.
+
+
+## Run 321 — Member market-feed and disclosure audit (2026-12-19T08:35:22+07:00)
+
+Current main source has Kraken → Binance → CoinGecko ticker fallback and Binance → Kraken chart fallback, with 5-second cache TTL, 60-second maximum stale fallback, and 5/7-second request timeouts. However, provider symbols are PAXG/BTC/ETH/BNB/SOL/XRP/USDT and chart symbols are PAXG/BTC/ETH/BNB/SOL/XRP/GOLD; exact XAU/USD and EUR/USD are absent. The chart interval map lacks 30m.
+
+The Member UI does not consume the market API: authenticated `refresh()` skips `/api/market`, `loadMemberKoinData()` fetches only Koin policy/account/rounds/ledger, and Arena renders `Market Reference belum tersedia` for every symbol. The chart data function is not wired in `src/index.js`. Provider licensing and production v89 source parity remain BELUM DIKETAHUI.
+
+The exact disclosure required by active ZIP README line 179 is absent from `memberKoinConfirmHtml()`; current UI shows a shorter generic statement and a separate Winrate grid cell. Existing CI tests pass but assert the placeholder and old 1.85x–1.95x copy, not ZIP conformance.
+
+Evidence: `evidence/run321-market-reference-and-member-disclosure-20261219.md`.
+

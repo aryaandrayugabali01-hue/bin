@@ -6387,3 +6387,20 @@ Task ID: **G0-RUN271-PUBLIC-BASELINE-FRESH-ROUTE-AND-SAME-VIEWPORT-CAPTURE**.
 - Evidence: `docs/gate0/evidence/run320-d1-restore-rollback-rehearsal-20261219-0832wib.md`.
 - Next exact task: `G0-RUN321-MARKET-REFERENCE-AND-MEMBER-DISCLOSURE-AUDIT`.
 
+
+
+## Run 321 — G0-RUN321-MARKET-REFERENCE-AND-MEMBER-DISCLOSURE-AUDIT (2026-12-19T08:35:22+07:00)
+
+- Main SHA: `a50563416a4ae7a969aeba8c26a7555a7058b4a5`; audit branch before run: `833ce1b729887b72181f9228c6d241b0d9a823a4`.
+- Inspected `src/market-data.js`, `src/index.js`, `src/ui.js`, market fallback tests, Member UI tests and current exact ZIP clauses.
+- Provider fallback: Kraken → Binance → CoinGecko ticker; Binance → Kraken chart. Cache 5s, max stale 60s, timeouts 5s ticker / 7s chart.
+- Provider symbol mismatch: exact XAU/USD and EUR/USD missing; chart timeframe 30m missing. GOLD is a PAXG proxy.
+- Member integration mismatch: authenticated refresh skips `/api/market`; Member loader has no market request; Arena renders `Market Reference belum tersedia`; chart fetcher has no route in `src/index.js`.
+- Disclosure mismatch: required exact README line 179 sentence absent from `memberKoinConfirmHtml()`; current copy is shorter and does not identify the Admin-configured Winrate in the sentence.
+- Existing CI #50418365147 logs #148–151, #154, #156–157, #389 PASS; tests still validate current placeholder and legacy 1.85x–1.95x copy, not ZIP acceptance.
+- Provider license/entitlement and deployed Worker v89 source parity remain BELUM DIKETAHUI.
+- No code change, Worker/D1/public/auth/ledger/round/user/session/secret change or deployment.
+- Decision: NO-GO.
+- Evidence: `docs/gate0/evidence/run321-market-reference-and-member-disclosure-20261219.md`.
+- Next exact task: `G0-RUN322-OWNER-CUSTODY-SECRET-BINDING-AND-DEPLOYED-SOURCE-PARITY`.
+
