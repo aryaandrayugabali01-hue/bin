@@ -14,7 +14,7 @@ Admin hanya mengatur persentase Winrate. Pengali kemenangan tetap otomatis diten
 
 ## Penerapan data
 
-Migration 0029 membuat policy Global versi pertama dengan nilai 5000 basis points (50.00%) jika belum ada policy Global. Migration juga menulis audit event POLICY_ENABLED. Policy Global yang sudah ada tidak ditimpa.
+Migration 0029 sengaja tidak membuat policy; ronde tetap fail-closed sampai konfigurasi Global yang sah tersedia. Migration 0031 kemudian menerapkan keputusan default 50.00% sebagai policy Global pertama hanya jika belum ada policy Global dan actor Admin/Owner aktif tersedia. Migration 0031 menulis audit event `POLICY_ENABLED`; policy Global yang sudah ada tidak ditimpa.
 
 Seed memakai identitas Admin/Owner aktif yang sudah tercatat agar foreign key actor dan audit trail tetap valid. Bila database belum mempunyai Admin/Owner aktif, seed tidak membuat identitas palsu; policy tetap fail-closed sampai akun Admin/Owner tersedia dan migration dijalankan pada proses rilis yang disetujui.
 

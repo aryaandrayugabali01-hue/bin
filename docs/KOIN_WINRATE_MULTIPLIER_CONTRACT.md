@@ -1,8 +1,9 @@
 # BINER Winrate and automatic multiplier contract
 
-**Decision date:** 2026-12-15  
+**Decision date:** 2026-12-15; payout range reaffirmed 2026-12-19  
 **Product amendment authority:** BOS approved retirement of `BATCH_QUOTA` from BINER v1.1 on 2026-12-15. The active outcome mode is PROBABILITY only. See [BINER v1.1 Product Amendment](BINER_V1_1_PRODUCT_AMENDMENT_2026-12-15.md).  
-**Scope:** BINER Member v1.1 Koin game, Admin policy API, round snapshots, settlement, and Member/Admin UI.
+**Scope:** BINER Member v1.1 Koin game, Admin policy API, round snapshots, settlement, and Member/Admin UI.  
+**Current BOS clarification:** profit component is 0.85–0.95 inclusive; total return is 1.85x–1.95x including stake. The ZIP's 0.89–0.95 wording is obsolete. The 85–95% value is not Winrate.
 
 ## 1. Admin controls
 
