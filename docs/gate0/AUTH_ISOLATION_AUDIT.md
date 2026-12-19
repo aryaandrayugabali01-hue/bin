@@ -3660,3 +3660,10 @@ The deployed v89 source map confirms the Worker includes `/api/owner/bootstrap` 
 - Candidate head: 272b2550f60b783ef6a7785cf546c5e4d7429df6. CI #50476947096 is QUEUED; acceptance is pending. Fresh code/security review requested in PR comment #7865483440; no receipt yet.
 - Previous general Codex review of f19e461 reported no major issues, but it is not a separate explicit security-review approval.
 - Production D1 users/sessions still lack auth_epoch; Owner=0 and owner_guard=0; migration 0034 remains candidate-only. No production auth mutation. Gate 0 auth/Owner remains NO-GO.
+
+
+## Run 337 continuation — unresolved inline review threads — 2026-12-19T17:30+07:00
+
+- PR #133 head 272b2550f60b783ef6a7785cf546c5e4d7429df6 remains under validation; CI #50476947096 is in progress. The new password-generation race regression has not yet been accepted by CI.
+- GitHub review-thread inspection found three unresolved historical findings: P1 Admin-audit static assertion (PRRT_kwDOWLwST87GcWXo), P2 Admin reactivation/login race (PRRT_kwDOWLwST87GdQjK), and P2 stale login issuance after reactivation (PRRT_kwDOWLwST87GdVCS). Candidate replies describe fixes on older heads; these threads are not marked resolved. Exact-head CI/review must verify the fixes before resolution or merge.
+- Codex general review of f19e461 found no major issues; explicit security review for current head 272b2550 remains pending.
