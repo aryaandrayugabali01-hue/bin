@@ -11,7 +11,7 @@ test('Owner alone can list, create, and disable Admin accounts', () => {
   assert.match(worker, /path===['"]\/api\/owner\/admins['"]&&method===['"]POST['"]/);
   assert.match(worker, /ownerAdminDelete=path\.match\(\/\^\\\/api\\\/owner\\\/admins/);
   assert.match(worker, /requireRole\(user,\['owner'\]\)/);
-  assert.match(worker, /auditStatement\\(env,user,'ADMIN_CREATED','CONTROL_ACCOUNT'/);
+  assert.ok(worker.includes("auditStatement(env,user,'ADMIN_CREATED','CONTROL_ACCOUNT'"));
   assert.match(worker, /ADMIN_DISABLED/);
 });
 
