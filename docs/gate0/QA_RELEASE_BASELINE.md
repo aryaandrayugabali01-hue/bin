@@ -4820,3 +4820,12 @@ No production D1 writes, migrations, user/account/ledger/round mutations, Worker
 - Restored local clone reports 1 active Global policy row, 5 users, 1 active privileged actor, and 0 Koin accounts/ledger/rounds. Snapshot SQL files were removed from ephemeral runner storage.
 - Same workflow source/regression step: `npm run check` PASS and `npm test` PASS 422/422, 0 failures, 0 skipped. Full workflow SUCCESS.
 - This is a local restore rehearsal only. Cloudflare PIT restore and Worker rollback remain unverified; no production migration or deploy occurred.
+
+
+
+## Run 343 — exact-head CI and release guard refresh (2026-12-19T22:33:35+07:00 (Asia/Jakarta))
+
+- Main CI run #2146 / `50468845076` at main SHA `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5`: success; 422/422 tests; production deploy skipped.
+- Existing backup/restore workflow #13 / `50500269060` on `audit/gate0-v11`: success on isolated/local D1. It is not a production restore and does not prove a Worker rollback.
+- PR #133 exact-head CI #2166 / `50500180376`: success; 429/429 tests; production deploy skipped. Independent security review remains pending.
+- `package.json` scripts include `check` and `test`; no separate `build`, `lint` or `typecheck` script. `.github/workflows/deploy.yml` requires explicit Gate 0 GO, backup/restore PASS, Worker rollback PASS, Owner preflight and release approvals before production migration/deploy.
