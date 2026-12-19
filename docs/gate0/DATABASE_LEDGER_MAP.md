@@ -2416,3 +2416,17 @@ All Cloudflare D1 calls were SELECT-only. Every query reported `rows_written=0` 
 - Payout trigger accepts profit component 85–95 and total multiplier 1.85x–1.95x, matching BOS's 19 December correction.
 - Global 50.00% seed is absent; migration 0031 is not live.
 - Evidence: [Run 333](`docs/gate0/evidence/run333-pr133-test-repair-live-d1-market-20261219.md`).
+
+
+## Run 334 — production D1 trigger and ledger recheck — 2026-12-19T15:34:00+07:00
+
+Production D1 `biner-db` UUID `25ca82bc-ff0a-48ef-8a53-71cfa9832485` was queried read-only. The applied migration table confirms id 28 / `0028_winrate_multiplier_contract.sql` as the current head. The application catalog contains 24 tables. Koin accounts, ledger, rounds, policy versions, policy batches and policy audit rows are all zero.
+
+Observed live trigger constraints:
+- `koin_round_validate_stake_bounds`: `stake_cents < 10000 OR stake_cents > 10000000`; current production allows 100.00–100,000.00 Koin. This does not yet match the approved 100.00–50,000.00 cap.
+- `koin_round_validate_settlement`: MENANG requires `win_profit_percent BETWEEN 85 AND 95`, total multiplier 18500–19500 bp, `win_amount_cents = ceil(stake_cents × win_profit_percent / 100)`, and total payout = stake + profit. KALAH requires zero profit/payout. This live payout range matches BOS's 19 December 0.85–0.95 correction.
+- `koin_round_probability_only`: rejects non-PROBABILITY rounds and non-null batch identifiers/positions; snapshot requires payout rule `RANDOM_PER_WIN` and 18500–19500 bp total bounds.
+- `koin_policy_config_only_winrate`: GLOBAL rows require PROBABILITY and null batch size; PER_USER rows require null distribution mode and batch size.
+- `koin_round_reserve_stake` and `koin_round_apply_settlement` atomically move stake between available/reserved balances and append corresponding ledger events. No live Koin data exists to verify account reconciliation or recovery against real rows.
+
+The production Koin tables and triggers are present, but migrations 0031/0032/0033 are not applied. SQL was SELECT-only; `rows_written=0`; `changed_db=false`. Full evidence: [Run 334](evidence/run334-execution-evidence-20261219.md).
