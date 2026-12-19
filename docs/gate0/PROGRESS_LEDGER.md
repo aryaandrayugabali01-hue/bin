@@ -6492,3 +6492,18 @@ Evidence: `docs/gate0/evidence/run323-koin-ab-isolation-recovery-20261219-0858wi
 - Production D1 read-only: migration 0028/28; Owner/guard 0/0; Koin accounts/ledger/round/policy/batches/audit all 0; rows_written=0, changed_db=false. Worker v89 remains 100% traffic; source parity, Owner binding/custody, D1 restore and Worker rollback are not accepted.
 - Evidence: `docs/gate0/evidence/run324-zip-authority-payout-range-and-batch-blocker-20261219.md`.
 - **Decision: NO-GO.** Next task `G0-RUN325-BATCH_QUOTA_ALLOCATION_SEMANTICS-AND-ATOMIC-ENGINE-QA`; no production changes.
+
+
+## Run 325 — G0-RUN325-BATCH_QUOTA_ALLOCATION_SEMANTICS-AND-ATOMIC-ENGINE-QA (2026-12-19T09:05:20+07:00)
+
+- Active ZIP reopened this execution; SHA-256 `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; manifest 64/64 and package integrity previously verified in this execution.
+- Main remains `a50563416a4ae7a969aeba8c26a7555a7058b4a5`. Candidate PR #126 remains OPEN/DRAFT/unmerged at head `282280eebd7b3b5edb6f4bac66cadc2d9d02745d`; base main unchanged.
+- Candidate `src/koin-engine.js` still hardcodes `PROBABILITY` and null batch size; no batch allocator or `BATCH_QUOTA` round path. Candidate migration 0033 explicitly retires batch policy/batch writes; candidate migration 0034 payout trigger also keeps round mode PROBABILITY-only. This candidate does not satisfy active ZIP BATCH_QUOTA.
+- Active ZIP requires independent GLOBAL and each PER_USER batch pool, server-randomized order, and recording of remainder/rounding/partial/rotation/unfinished batches. Numeric batch size, fractional quota rounding/carry, partial closure and rollover rules are not defined; they remain BELUM DIKETAHUI. No formula was inferred.
+- Temporary model-only SQLite QA for exact-integer quotas and serialized allocation: 6/6 PASS (exact integer quota boundaries; fractional quota deliberately unresolved; GLOBAL/PER_USER pool isolation; randomized order preserves counts; concurrent BEGIN IMMEDIATE position claims unique; wins counter reconciles). Script SHA `026d4b7787f236816849d1937c150e395032a6c4746e0506ee2fb61dbb11edd7`; result SHA `6d5839e1e022c596885f18a82f97ddde2c3a330871dddd64cea7d79a2854f323`. This is a model, not current Worker/D1 acceptance.
+- Candidate CI #50428758330 failed 6/412 (406 pass): one rollback fixture used obsolete 18500 snapshot floor after migration 0034 raised it to 18900; five assertions lacked explicit ZIP mismatch/unknown markers in the reconciliation document. Fixed only the QA fixture and Gate0 reconciliation document; no product engine or migration changed. New exact-head CI #50429276645 is IN_PROGRESS at `Install dependencies`; local D1 migration and regression steps pending.
+- Candidate PR #126 remains draft. PR validation event is not a deploy event; deploy workflow requires manual workflow_dispatch plus explicit approval input. No production deployment.
+- No production D1, Worker, balances, ledger, rounds, settlements, users, sessions, secrets, traffic, public or auth pages changed. No migration/DDL/DML.
+- Decision: **NO-GO**. Production BATCH_QUOTA remains blocked by live trigger; candidate still retires batch; fractional quota and batch lifecycle semantics remain unknown.
+- Evidence: `docs/gate0/evidence/run325-batch-quota-semantics-atomic-model-20261219-0905wib.md`.
+- Next exact task: `G0-RUN326-EXACT-HEAD-CI-AND-OWNER-SESSION-REGRESSION`.
