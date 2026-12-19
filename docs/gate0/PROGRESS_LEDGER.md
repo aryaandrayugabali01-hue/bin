@@ -6852,3 +6852,20 @@ This correction supersedes the Worker deployment/version IDs and content fingerp
 - PR #133 exact-head CI #2125 is complete: 423/423 PASS, 0 failed, 0 skipped; its P1 test assertion thread is resolved. Independent security review has not yet returned on the latest head.
 - PR #134 is open for the 19 December sampling-authority documentation correction; CI #2126 / `50461113550` remains in `Validate source and regression tests` (in progress) at this checkpoint.
 - Next exact task: `G0-RUN334-PR133-INDEPENDENT-SECURITY-REVIEW-OWNER-READINESS-PR134-CI-CLOSEOUT`.
+
+ 
+## Run 334 — G0-RUN334-AUTHORITY-MARKET-OWNER-PUBLIC-BASELINE — 2026-12-19T15:31:21+07:00
+
+- Reopened and SHA-256 verified the authoritative ZIP; README is under the archive's single top-level package directory. Manifest contains 64 files.
+- Main commit: 0585fea76ab3b957595946a0a293020cf2a555dc. Audit branch updates: screenshot commit e30b2096d2fbd2422e882d6faf89c15a5d9fd76c, evidence commit 7d970ed9709beb5d6b5dc3e9ee0cf9634494d207, followed by Run 334 baseline/public/market/auth audit commits.
+- Production Worker biner v89 at 100%; D1 biner-db UUID 25ca82bc-ff0a-48ef-8a53-71cfa9832485, migration 0028.
+- Production read-only SQL verified 24 application tables; one active Admin, four active Members, zero Owner/owner_guard, zero Koin accounts/ledger/rounds/policies/batches/policy audit. Stake trigger still allows 100,000 Koin, not the approved 50,000 Koin cap. rows_written=0; changed_db=false.
+- Cloudflare secret inventory names-only check: Admin/Google secrets present; OWNER_USERNAME, OWNER_PASSWORD and BINER_BOOTSTRAP_KEY absent. No values read.
+- PR #133 head 50b76fce38fc671536626c97af86f3f7caae3da6: exact-head CI #2125 423/423 PASS; general Codex review reported no major issues; explicit security review requested and pending.
+- PR #134 head 202e5d0e121f747bdcd7a63338d38098805933d6: P2 stale RNG/after-MENANG wording corrected in decision and contract docs; CI #2127 IN_PROGRESS and Codex re-review running.
+- Market source audit found Binance/Kraken/CoinGecko, no Twelve Data in current main; exact XAU/USD and EUR/USD absent, 30m absent, PAXG proxy only; external-display rights and Worker v89 parity unknown.
+- Public screenshot: 390×844 mobile, 22,796 bytes, SHA-256 57545693a6a419a0899d53931c0ff3ed0f5cb626c9dc950bd783e408a1f8245f; exact PNG embedded in docs/gate0/evidence/public-home-390-20261219.svg. HTTP status and complete route/viewport baseline remain unknown.
+- Files updated: GATE0_BASELINE.md, PUBLIC_BASELINE.md, MARKET_REFERENCE_AUDIT.md, AUTH_ISOLATION_AUDIT.md; new Run 334 evidence file and screenshot evidence.
+- Tests: PR #133 423/423 PASS; PR #134 pending. No production deployment, migration, provisioning, D1/Worker mutation, user/balance/ledger/round/settlement mutation, or public/auth source change.
+- Blockers: Owner secret provisioning; production cap/migration parity; market symbols/timeframe/licensing; complete public HTTP/screenshot baseline; D1 restore and Worker rollback rehearsal.
+- Next exact task: G0-RUN335-PR134-CI-REVIEW-CLOSEOUT-PR133-SECURITY-REVIEW-OWNER-BOOTSTRAP-REHEARSAL.
