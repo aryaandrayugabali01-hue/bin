@@ -425,3 +425,16 @@ The approved 15 December amendment `docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-15
 - Run319's previous payout/BATCH_QUOTA/migration0031/0032 mismatch findings are superseded by `docs/gate0/evidence/run319-approved-amendment-override-erratum-20261219.md`.
 - Gate 0 remains NO-GO for independent Owner/source parity, production recovery rehearsals, A/B and public baseline acceptance.
 
+
+
+## Current execution checkpoint — Run 324 (2026-12-19T09:02:15+07:00)
+
+**Status:** BLOCKED — Gate 0 NO-GO.
+- Active authority: verified ZIP `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`; 64/64 files match; README is highest authority. External 15 Dec repo amendment is non-authoritative.
+- Candidate PR #126 exact head `200e0fcbd4f6d4ba3efa3e66fe9a20230641afc9`; Actions `50428758330` still in progress. Candidate payout code min89/max95, total18900–19500; migration0034 adds forward trigger validation without rewriting history.
+- Payout selection distribution/seed/generator remains BELUM DIKETAHUI; candidate currently uses secureRandomInt(7), this implementation behavior is not a source-approved probability distribution.
+- BATCH_QUOTA missing allocator; current source hardcodes PROBABILITY; live 0028 blocks Global mode and batch rounds; migration0033 blocks batch writes. Exact batch size and quota integer rounding/carry unknown.
+- Migration0031 50% initial seed and 0032 50k cap lack ZIP support, not applied in production.
+- Owner bootstrap QA main 412/412; A/B isolated QA passed 413/413 on prior exact head, enhanced spoof acceptance pending latest CI. PR102 unmergeable; PR126 open draft.
+- Production D1 still 0028; Owner/owner_guard 0/0; Koin accounts/ledger/round/policy/batch/audit 0; rows_written=0. Worker v89 at 100%; Owner binding/custody, source parity, D1 restore and Worker rollback unresolved.
+- Evidence: `docs/gate0/evidence/run324-zip-authority-payout-range-and-batch-blocker-20261219.md`. Next task `G0-RUN325-BATCH_QUOTA_ALLOCATION_SEMANTICS-AND-ATOMIC-ENGINE-QA`. No production change.
