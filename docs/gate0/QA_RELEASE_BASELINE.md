@@ -4800,3 +4800,10 @@ No production D1 writes, migrations, user/account/ledger/round mutations, Worker
 - `package.json` defines `check` and `test`; no build/lint/typecheck script is present.
 - PR #133 old exact head `ccdb4546fd6702b94c4e5223200d383e355a8dc5`: run `50495983127` FAIL, 3/429 tests. Candidate fix commit `696f9b4f0ef4b7e0b489d23f246167a55cacbfde`; new exact-head run `50499708022` IN_PROGRESS at capture. No pass claimed yet.
 - Public HTTP/screenshot revalidation and Cloudflare PIT restore/Worker rollback/live acceptance remain incomplete. No production deploy was triggered.
+
+## Run 342 supplemental — production snapshot restore rehearsal
+
+- Existing workflow `.github/workflows/biner-gate0-production-restore.yml` was triggered on `audit/gate0-v11` by the existing restore trigger file. Actions run `50500269060` completed the production snapshot export (read-only), local D1 restore, local application of migrations 0029–0033, and the restored-clone integrity/migration/Global-policy verifier successfully.
+- The workflow's final current-main source and regression step remained IN_PROGRESS at capture; full workflow completion is not claimed.
+- Current main has only two workflows: the restore rehearsal and `deploy.yml`. No dedicated Worker rollback rehearsal workflow exists. `deploy.yml` explicitly requires a separate `WORKER_ROLLBACK_VERIFIED: PASS` evidence file before production release.
+- PR #133 candidate head `6eb291df2c67f8d79d59b7b5d2059bd1f7144a85` has Actions run `50500180376` IN_PROGRESS after repairing the remaining test structure/assertion failure. No pass claimed.
