@@ -83,8 +83,9 @@ function memberRequest(path, token, body) {
 }
 const context = { waitUntil(){} };
 
-test('revoked Owner generation cannot freeze an Admin after currentUser has resolved', async () => {
+test('revoked Owner generation cannot freeze an Admin after currentUser has resolved', async t => {
   const {database,env}=await makeEnvironment();
+  t.after(()=>database.close());
   const ownerId=randomUUID(), adminId=randomUUID(), otherAdminId=randomUUID();
   const ownerToken='owner-race-token-00000000000000000000000000000001';
   const adminToken='admin-session-token-00000000000000000000000000000001';
@@ -113,9 +114,10 @@ test('revoked Owner generation cannot freeze an Admin after currentUser has reso
   assert.equal(Number(database.prepare('SELECT COUNT(*) AS count FROM sessions WHERE user_id=?').get(adminId).count),1);
 });
 
-test('revoked Member generation cannot bootstrap Owner after currentUser has resolved', async () => {
+test('revoked Member generation cannot bootstrap Owner after currentUser has resolved', async t => {
   const bootstrapKey='0123456789abcdef'.repeat(4);
   const {database,env}=await makeEnvironment({BINER_BOOTSTRAP_KEY:bootstrapKey});
+  t.after(()=>database.close());
   const memberId=randomUUID(), memberToken='member-bootstrap-race-token-0000000000000001';
   insertUser(database,memberId,'user','member@biner.test');
   await insertSession(database,memberToken,memberId);
@@ -136,9 +138,10 @@ test('revoked Member generation cannot bootstrap Owner after currentUser has res
   assert.equal(Number(database.prepare('SELECT COUNT(*) AS count FROM sessions WHERE user_id=?').get(memberId).count),0);
 });
 
-test('revoked Owner generation cannot recover a new Owner session', async () => {
+test('revoked Owner generation cannot recover a new Owner session', async t => {
   const bootstrapKey='0123456789abcdef'.repeat(4);
   const {database,env}=await makeEnvironment({BINER_BOOTSTRAP_KEY:bootstrapKey});
+  t.after(()=>database.close());
   const ownerId=randomUUID(), ownerToken='owner-recovery-race-token-0000000000000001';
   insertUser(database,ownerId,'owner','owner@biner.test');
   database.prepare('INSERT INTO owner_guard(singleton_id,owner_user_id) VALUES(1,?)').run(ownerId);

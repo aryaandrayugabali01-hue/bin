@@ -124,3 +124,28 @@ test('Control login rate-limits before managed Admin password verification and c
     'successful control login must clear only the username key and preserve the shared IP quota');
   assert.doesNotMatch(block, /DELETE FROM auth_attempts WHERE key IN/);
 });
+
+test('Owner mutations are fenced by the current Owner session generation', () => {
+  const createStart = worker.indexOf("if(path==='/api/owner/admins'&&method==='POST'){");
+  const createEnd = worker.indexOf('const ownerAdminStatus', createStart);
+  const statusStart = createEnd;
+  const deleteStart = worker.indexOf('const ownerAdminDelete', statusStart);
+  const systemStart = worker.indexOf("if(path==='/api/owner/system'&&method==='POST')");
+  const systemEnd = worker.indexOf("if(path==='/api/admin/audit'", systemStart);
+  const bootstrapStart = worker.indexOf("if (path === '/api/owner/bootstrap' && method === 'POST')");
+  const bootstrapEnd = worker.indexOf("if (path.startsWith('/api/admin/')", bootstrapStart);
+  assert.ok(createStart >= 0 && createEnd > createStart);
+  assert.ok(deleteStart > statusStart && systemStart > deleteStart);
+  for (const [label, block] of [
+    ['Owner Admin create', worker.slice(createStart, createEnd)],
+    ['Owner Admin status', worker.slice(statusStart, deleteStart)],
+    ['Owner Admin permanent disable', worker.slice(deleteStart, systemStart)],
+    ['Owner system pause/resume', worker.slice(systemStart, systemEnd)]
+  ]) {
+    assert.ok(block.includes('currentOwnerActorPredicate'), label+' must bind the live Owner actor in the write SQL');
+  }
+  assert.ok(bootstrapStart >= 0 && bootstrapEnd > bootstrapStart);
+  assert.ok(worker.slice(bootstrapStart, bootstrapEnd).includes('auth_epoch=?'),
+    'Owner bootstrap and recovery must bind the captured session generation');
+  assert.ok(worker.includes('currentOwnerActorIsActive'));
+});
