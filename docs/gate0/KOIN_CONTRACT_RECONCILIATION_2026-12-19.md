@@ -26,6 +26,7 @@ Pemeriksaan SHA-256 terhadap salinan paket yang tersedia menghasilkan nilai yang
 - KALAH menghilangkan seluruh modal; tidak ada pengembalian atau hadiah.
 - Semua nilai Koin 2 desimal dan ROUND_UP ke 0.01. Gunakan integer cents/decimal arithmetic.
 - README memuat preset nominal UI sebagai contoh visual/produk, tetapi tidak menetapkan batas minimum/maksimum stake. ZIP juga tidak menetapkan angka awal numerik Global. Keduanya **BELUM DIKETAHUI** sampai ada instruksi yang memang menjadi bagian dari acuan aktif.
+- **Batas minimum/maksimum nominal ronde: BELUM DIKETAHUI.** Batas teknis yang ada pada source/schema hanya fakta baseline, bukan keputusan produk dari ZIP.
 - ZIP tidak menetapkan nilai numerik batch size atau aturan keputusan pembulatan kuota yang lengkap. Skema existing dapat dicatat sebagai fakta teknis, tetapi batas/algoritma itu tidak boleh dinyatakan sebagai keputusan produk tanpa bukti.
 
 ## 3. Fakta source dan migration saat ini
