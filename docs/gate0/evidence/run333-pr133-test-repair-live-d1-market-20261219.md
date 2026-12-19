@@ -87,3 +87,11 @@ No public pages, auth pages, production Worker, D1, balances, wallets, Koin acco
 `G0-RUN334-PR133-EXACT-HEAD-CI-AND-INDEPENDENT-SECURITY-REVIEW`
 
 After exact-head CI and review, continue Owner credential custody/bootstrap QA, D1 migration parity review (0031–0033), market display entitlement proof, public baseline residuals, and Worker rollback rehearsal plan. Production release remains blocked until the full Gate 0 decision matrix is GO.
+
+
+## Active Member UI contract check — Run 333
+
+- In the current-main-based PR #133 source, `render()` maps authenticated Member pages to the Koin-specific view functions: `memberKoinHomeView`, `memberKoinArenaView`, `memberKoinRoundsView`, `memberKoinLogView`, `memberKoinStatsView`, `memberKoinBagView`, `memberKoinProfileView`, `memberKoinNotificationsView`, and `memberKoinHelpView`.
+- Static inspection of these active view function bodies found no `DATA CONTOH`, `IDR`, `Rp`, or Rupiah labels. The old prototype functions containing sample IDR / DATA CONTOH markup remain defined in `src/ui.js`, but the Member render map overrides those function references; they are not the active Member view implementations. Runtime screenshot confirmation remains pending with the public baseline/browser evidence.
+- The active Koin Log view exposes Top Up only as a disabled `Segera Hadir` button. Its `data-koin-log-tab` handler changes the selected view only; it does not call an API or mutate the ledger. The obsolete `koin-topup-detail` route is absent from the current PR branch UI.
+- No frontend source was modified in Run 333; this is static source-map evidence only.
