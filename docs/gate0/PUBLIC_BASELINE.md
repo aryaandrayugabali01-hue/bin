@@ -1,3 +1,15 @@
+## Current public baseline boundary — Run 327 (2026-12-19)
+
+- Domain: `https://biner.my.id`; production Worker biner v89 at 100% traffic.
+- Existing public route/screenshot evidence remains in this file and its evidence directory. No new public route smoke or same-viewport capture was performed in Run 327; current visual-comparison approval remains PARTIAL/BELUM DIKETAHUI.
+- Public legal/marketing pages still contain legacy digital-asset, wallet, deposit/withdrawal and IDR wording in historical captures. The current approved scope freezes public/auth pages; no public copy or route was changed.
+- The non-cash/no-IDR display requirement applies to active Member Koin screens. The active Koin view block is source-tested free of Rp/IDR/DATA CONTOH; dormant legacy source strings are not the active Member route.
+- Public baseline remains PARTIAL/NO-GO until same-version live HTTP status, screenshots and reproducible pixel/SSIM comparison are complete.
+
+Evidence: current Worker v89 snapshot and existing public route/screenshot evidence.
+
+---
+
 ## Run 304 — public baseline revalidation (2026-12-18T14:37:49Z)
 
 Source-level public UI routes verified in current main:
