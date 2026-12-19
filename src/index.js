@@ -1006,7 +1006,8 @@ if (path === '/api/auth/logout' && method === 'POST') {
       }else{
         const results=await env.DB.batch([
           env.DB.prepare("UPDATE users SET status='ACTIVE',updated_at=? WHERE id=? AND role='admin' AND status='FROZEN'").bind(now,id),
-          auditStatement(env,user,'ADMIN_UNFROZEN','CONTROL_ACCOUNT',id,{username:target.display_name,previousStatus:target.status,status:'ACTIVE'},request,true)
+          auditStatement(env,user,'ADMIN_UNFROZEN','CONTROL_ACCOUNT',id,{username:target.display_name,previousStatus:target.status,status:'ACTIVE'},request,true),
+          env.DB.prepare('DELETE FROM sessions WHERE user_id=? AND changes()=1').bind(id)
         ]);
         if(Number(results[0]?.meta?.changes||0)!==1)return fail('Status Admin berubah; muat ulang daftar Admin.',409,'ADMIN_STATUS_CHANGED');
       }
