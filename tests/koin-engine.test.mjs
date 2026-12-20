@@ -33,7 +33,7 @@ test('Koin decimal parsing uses cents and ROUND_UP on positive values', () => {
 test('Round stake bounds remain 100–50,000 Koin and accept UP/DOWN aliases', () => {
   assert.equal(MIN_ROUND_STAKE_CENTS, 10000);
   assert.equal(MAX_ROUND_STAKE_CENTS, 5000000);
-  const base = { symbol: 'BTC/USDT', durationSeconds: 15 };
+  const base = { symbol: 'BTCUSD', durationSeconds: 15 };
   assert.equal(validateRoundInput({ ...base, direction:'UP', stake: '100' }).direction,'NAIK');
   assert.equal(validateRoundInput({ ...base, direction:'DOWN', stake: '50000' }).direction,'TURUN');
   assert.equal(validateRoundInput({ ...base, direction:'NAIK', stake: '99.999' }).stakeCents, 10000);
@@ -44,16 +44,17 @@ test('Round stake bounds remain 100–50,000 Koin and accept UP/DOWN aliases', (
   assert.match(stakeLimitsMigration, /NEW[.]stake_cents > 5000000/);
 });
 
-test('New rounds accept exactly the 12 approved Binance USDT reference symbols', () => {
+test('New rounds accept exactly the 12 approved clean Market Reference symbols', () => {
   assert.equal(BINER_KOIN_REFERENCE_SYMBOLS.length, 12);
   for (const symbol of BINER_KOIN_REFERENCE_SYMBOLS) {
     assert.equal(validateRoundInput({symbol,direction:'UP',stake:'100',duration:15}).symbol,symbol);
     assert.ok(marketAssetsMigration.includes("'"+symbol+"'"), 'D1 symbol CHECK must include '+symbol);
   }
-  for (const symbol of ['XAU/USD','EUR/USD','XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURUSD.vxc','EURCAD.vxc','XAGUSD.vxc']) {
+  for (const symbol of ['BTC/USDT','XAU/USD','EUR/USD','XAGUSD.vxc','XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURUSD.vxc','EURCAD.vxc','XAGUSD.CENT']) {
     assert.throws(() => validateRoundInput({symbol,direction:'UP',stake:'100',duration:15}), error => error.code === 'INVALID_SYMBOL');
   }
   for (const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD']) assert.ok(canonicalSymbolsMigration.includes("'"+symbol+"'"));
+  for (const symbol of BINER_KOIN_REFERENCE_SYMBOLS) assert.ok(marketAssetsMigration.includes("'"+symbol+"'"));
   assert.match(canonicalSymbolsMigration,/INSERT INTO koin_rounds_replacement/);
   assert.match(canonicalSymbolsMigration,/FROM koin_rounds;/);
   assert.match(marketAssetsMigration,/INSERT INTO koin_rounds_market_assets_replacement/);

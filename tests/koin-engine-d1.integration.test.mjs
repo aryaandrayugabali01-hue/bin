@@ -4,6 +4,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID, webcrypto } from 'node:crypto';
 import { handleKoinRequest, settleDueRounds } from '../src/koin-engine.js';
+import { BINER_MARKET_ASSETS } from '../src/market-assets.js';
 
 if (!globalThis.crypto) globalThis.crypto = webcrypto;
 
@@ -56,6 +57,7 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
   const database=new DatabaseSync(':memory:');
   const env={DB:new SqliteD1(database)};
   const RealDate=globalThis.Date;
+  const originalFetch=globalThis.fetch;
   let fakeNow=RealDate.now();
   class TestDate extends RealDate {
     constructor(...args){super(...(args.length?args:[fakeNow]));}
@@ -67,6 +69,25 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
   const memberB={id:memberBId,role:'user'};
   const memberC={id:memberCId,role:'user'};
   try {
+    globalThis.__binerKoinMarketSnapshot.cachedAt=0;
+    globalThis.__binerKoinMarketSnapshot.data=null;
+    globalThis.__binerKoinFxRateCache.cachedAt=0;
+    globalThis.__binerKoinFxRateCache.data=null;
+    globalThis.fetch=async url=>{
+      const parsed=new URL(String(url));
+      if(parsed.hostname==='biquote.io') {
+        return new Response(JSON.stringify({data:BINER_MARKET_ASSETS.map((asset,index)=>({
+          symbol:asset.symbol,bid:String(100+index-0.01),ask:String(100+index+0.01),
+          mid:String(100+index),dayDiffPercent:'1.2',marketState:'open',stale:false,
+          quoteAgeSeconds:1,timestamp:new RealDate(fakeNow-1000).toISOString(),source:'BiQuote test fixture'
+        }))}),{status:200,headers:{'Content-Type':'application/json'}});
+      }
+      if(parsed.hostname==='api.frankfurter.dev') {
+        const currency=parsed.pathname.split('/').slice(-2)[0].toUpperCase();
+        return new Response(JSON.stringify({date:'2026-12-19',rate:currency==='EUR'?18000:16000}),{status:200,headers:{'Content-Type':'application/json'}});
+      }
+      throw new Error('Unexpected integration market provider '+parsed.hostname);
+    };
     const migrationDirectory=new URL('../migrations/',import.meta.url);
     const migrationNames=(await readdir(migrationDirectory))
       .filter(name=>/^\d{4}_.+\.sql$/.test(name)).sort();
@@ -183,19 +204,29 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     assert.equal(Number(database.prepare("SELECT COUNT(*) AS count FROM koin_ledger WHERE user_id=? AND event_type='PROVISION'").get(memberAId).count),1);
 
     const roundA=await api(env,memberA,'/api/koin/rounds','POST',{
-      symbol:'BTC/USDT',direction:'UP',stake:'1000',durationSeconds:15
+      symbol:'BTCUSD',direction:'UP',stake:'1000',durationSeconds:15
     },'round-member-a-idempotency-0001');
     assert.equal(roundA.status,201);
     const roundId=roundA.body.round.id;
     assert.equal(roundA.body.round.policy.distributionMode,'PROBABILITY');
+    assert.equal(roundA.body.round.marketEntry.currency,'USD');
+    assert.equal(roundA.body.round.marketEntry.source,'BiQuote test fixture');
+    assert.equal(roundA.body.round.marketEntry.priceKoin,
+      Math.ceil(roundA.body.round.marketEntry.price*roundA.body.round.marketEntry.fxToIdr/100));
+    const storedEntry=database.prepare('SELECT entry_price,entry_currency,entry_price_koin,entry_fx_to_idr,entry_fx_rate_date,entry_price_at FROM koin_rounds WHERE id=?').get(roundId);
+    assert.equal(Number(storedEntry.entry_price),roundA.body.round.marketEntry.price);
+    assert.equal(storedEntry.entry_currency,'USD');
+    assert.equal(Number(storedEntry.entry_price_koin),roundA.body.round.marketEntry.priceKoin);
+    assert.equal(storedEntry.entry_fx_rate_date,'2026-12-19');
+    assert.ok(storedEntry.entry_price_at);
 
     const replayRoundA=await api(env,memberA,'/api/koin/rounds','POST',{
-      symbol:'BTC/USDT',direction:'UP',stake:'1000',durationSeconds:15
+      symbol:'BTCUSD',direction:'UP',stake:'1000',durationSeconds:15
     },'round-member-a-idempotency-0001');
     assert.equal(replayRoundA.status,200);
     assert.equal(replayRoundA.body.replayed,true);
     const changedPayload=await api(env,memberA,'/api/koin/rounds','POST',{
-      symbol:'BTC/USDT',direction:'DOWN',stake:'1000',durationSeconds:15
+      symbol:'BTCUSD',direction:'DOWN',stake:'1000',durationSeconds:15
     },'round-member-a-idempotency-0001');
     assert.equal(changedPayload.status,409);
     assert.equal(changedPayload.body.error.code,'IDEMPOTENCY_KEY_REUSED');
@@ -256,7 +287,7 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     },'provision-member-b-000001');
     assert.equal(provisionB.status,201);
     const roundB=await api(env,memberB,'/api/koin/rounds','POST',{
-      symbol:'BTC/USDT',direction:'DOWN',stake:'1000',durationSeconds:15
+      symbol:'BTCUSD',direction:'DOWN',stake:'1000',durationSeconds:15
     },'round-member-b-idempotency-0001');
     assert.equal(roundB.status,201);
     fakeNow+=20000;
@@ -308,7 +339,7 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     },'policy-global-pause-0001');
     assert.equal(pause.status,200);
     const pausedRound=await api(env,memberA,'/api/koin/rounds','POST',{
-      symbol:'BTC/USDT',direction:'UP',stake:'100',durationSeconds:15
+      symbol:'BTCUSD',direction:'UP',stake:'100',durationSeconds:15
     },'round-paused-global-block-0001');
     assert.equal(pausedRound.status,503);
     assert.equal(pausedRound.body.error.code,'KOIN_POLICY_PAUSED');
@@ -333,7 +364,7 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
       }
     };
     const pauseRace=await api(env,memberA,'/api/koin/rounds','POST',{
-      symbol:'BTC/USDT',direction:'UP',stake:'100',durationSeconds:15
+      symbol:'BTCUSD',direction:'UP',stake:'100',durationSeconds:15
     },'round-pause-race-member-a-0001');
     env.DB.beforeRun=null;
     assert.equal(pauseInjected,true,'the test must pause after policy resolution and immediately before INSERT');
@@ -362,6 +393,7 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     assert.equal(policyAfterDisableB.body.policy.effectiveWinrate,0);
   } finally {
     globalThis.Date=RealDate;
+    globalThis.fetch=originalFetch;
     database.close();
   }
 });

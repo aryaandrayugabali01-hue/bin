@@ -1,45 +1,98 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BINER_MARKET_ASSETS, BINER_KOIN_REFERENCE_SYMBOLS } from '../src/market-assets.js';
-import { getLiveMarketSnapshot } from '../src/market-data.js';
+import { getLiveMarketSnapshot, getKoinMarketEntrySnapshot } from '../src/market-data.js';
 import { validateRoundInput } from '../src/koin-engine.js';
 
 const originalFetch = globalThis.fetch;
-const cache = globalThis.__binerMarketTickerSnapshot;
+const marketCache = globalThis.__binerKoinMarketSnapshot;
+const fxCache = globalThis.__binerKoinFxRateCache;
 
-function resetMarketCache() {
-  cache.cachedAt = 0;
-  cache.data = null;
+function resetCaches() {
+  marketCache.cachedAt = 0;
+  marketCache.data = null;
+  fxCache.cachedAt = 0;
+  fxCache.data = null;
 }
-function jsonResponse(payload, status = 200) {
+function response(payload, status = 200) {
   return new Response(JSON.stringify(payload), {
     status,
     headers: { 'Content-Type': 'application/json' }
   });
 }
-function mockTicker(symbol, index) {
+function biQuotePayload({ omit = [], overrides = {} } = {}) {
+  const now = Date.now();
+  const data = BINER_MARKET_ASSETS
+    .filter(asset => !omit.includes(asset.symbol))
+    .map((asset, index) => {
+      const row = {
+        symbol: asset.symbol,
+        bid: String(100 + index - 0.01),
+        ask: String(100 + index + 0.01),
+        mid: String(100 + index),
+        dayDiffPercent: '1.25',
+        marketState: 'open',
+        stale: false,
+        quoteAgeSeconds: 1,
+        timestamp: new Date(now - 1000).toISOString(),
+        source: 'BiQuote MT5 Market Data'
+      };
+      return { ...row, ...(overrides[asset.symbol] || {}) };
+    });
+  return { data };
+}
+async function mockProviders(options = {}) {
+  const quotes = biQuotePayload(options);
+  globalThis.fetch = async url => {
+    const parsed = new URL(String(url));
+    if (parsed.hostname === 'biquote.io') return response(quotes);
+    if (parsed.hostname === 'api.frankfurter.dev') {
+      const currency = parsed.pathname.split('/').slice(-2)[0].toUpperCase();
+      return response({
+        date: '2026-12-19',
+        base: currency,
+        quote: 'IDR',
+        rate: currency === 'EUR' ? 18000 : 16000
+      });
+    }
+    if (parsed.hostname === 'api.kraken.com') return response(krakenPayload());
+    throw new Error('Unexpected market provider ' + parsed.hostname);
+  };
+}
+function krakenPayload() {
+  const ticker = {
+    a: ['101.00', '1', '1.0'], b: ['100.00', '1', '1.0'],
+    c: ['100.50', '1'], o: '95.00',
+    h: ['110.00', '110.00'], l: ['90.00', '90.00']
+  };
   return {
-    symbol,
-    lastPrice: String(100 + index),
-    priceChangePercent: '1.25',
-    highPrice: String(110 + index),
-    lowPrice: String(90 + index),
-    quoteVolume: '123456.78'
+    error: [],
+    result: {
+      BCHUSD: ticker,
+      XBTEUR: ticker,
+      XBTUSD: ticker,
+      XDGUSD: ticker,
+      ETHUSD: ticker,
+      LTCUSD: ticker
+    }
   };
 }
 
-test('BINER exposes the exact 12 approved Binance USDT reference pairs', () => {
+test('BINER uses exactly the 12 clean symbols from the approved asset screenshot', () => {
+  assert.deepEqual(BINER_KOIN_REFERENCE_SYMBOLS, [
+    'XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD',
+    'BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'
+  ]);
   assert.equal(BINER_MARKET_ASSETS.length, 12);
-  assert.equal(BINER_KOIN_REFERENCE_SYMBOLS.length, 12);
   assert.deepEqual(
-    BINER_MARKET_ASSETS.map(asset => asset.pair),
-    ['BTC/USDT','ETH/USDT','BNB/USDT','SOL/USDT','XRP/USDT','DOGE/USDT',
-      'ADA/USDT','TRX/USDT','LINK/USDT','AVAX/USDT','LTC/USDT','BCH/USDT']
+    BINER_MARKET_ASSETS.map(asset => asset.category),
+    ['Metals','Metals','FX Majors','FX Majors','FX Majors','FX Majors',
+      'Crypto','Crypto','Crypto','Crypto','Crypto','Crypto']
   );
   assert.equal(new Set(BINER_KOIN_REFERENCE_SYMBOLS).size, 12);
 });
 
-test('Koin round backend accepts all 12 assets and rejects retired FX symbols', () => {
+test('New Koin rounds accept only the 12 clean symbols and reject legacy suffix/quote formats', () => {
   for (const symbol of BINER_KOIN_REFERENCE_SYMBOLS) {
     const input = validateRoundInput({ symbol, direction: 'UP', duration: 15, stake: '100.00' });
     assert.equal(input.symbol, symbol);
@@ -47,89 +100,126 @@ test('Koin round backend accepts all 12 assets and rejects retired FX symbols', 
     assert.equal(input.duration, 15);
     assert.equal(input.stakeCents, 10000);
   }
-  for (const symbol of ['XAU/USD', 'EUR/USD', 'DOGE/USD', 'BTCUSD']) {
+  for (const symbol of [
+    'BTC/USDT','XAU/USD','EUR/USD','XAGUSD.vxc','XAUUSD.vxc',
+    'BTCUSD.vxc','EURUSD.vxc','AUDUSD.vxc','BTCUSD.CENT'
+  ]) {
     assert.throws(() => validateRoundInput({
       symbol, direction: 'UP', duration: 15, stake: '100.00'
-    }), error => error.code === 'INVALID_SYMBOL');
+    }), error => error.code === 'INVALID_SYMBOL', symbol);
   }
 });
 
-test('Binance Spot is the primary complete 12-asset market snapshot', async () => {
-  resetMarketCache();
-  const requested = [];
-  globalThis.fetch = async url => {
-    const parsed = new URL(String(url));
-    assert.equal(parsed.hostname, 'data-api.binance.vision');
-    assert.equal(parsed.pathname, '/api/v3/ticker/24hr');
-    const symbols = JSON.parse(parsed.searchParams.get('symbols'));
-    requested.push(...symbols);
-    return jsonResponse(symbols.map((symbol, index) => mockTicker(symbol, index)));
-  };
-  try {
-    const snapshot = await getLiveMarketSnapshot();
-    assert.equal(snapshot.source, 'Binance Spot');
-    assert.equal(snapshot.isLive, true);
-    assert.equal(snapshot.stale, false);
-    for (const asset of BINER_MARKET_ASSETS) {
-      const row = snapshot.markets.find(item => item.base === asset.base);
-      assert.ok(row, 'missing ' + asset.base);
-      assert.equal(row.symbol, asset.symbol);
-      assert.equal(row.name, asset.name);
-      assert.equal(row.source, 'Binance Spot');
-      assert.ok(row.price > 0);
-      assert.equal(row.change24h, 1.25);
+test('BiQuote live quotes are converted with dated Frankfurter rates at Rp100 per Koin', async () => {
+  resetCaches();
+  await mockProviders({
+    overrides: {
+      XAGUSD: { mid: '10.001', bid: '10.000', ask: '10.002' },
+      BTCEUR: { mid: '1000.125', bid: '1000.12', ask: '1000.13' }
     }
-    assert.ok(requested.includes('PAXGUSDT'), 'legacy public PAXG reference remains available');
-    assert.equal(snapshot.markets.find(item => item.base === 'USDT').price, 1);
+  });
+  try {
+    const snapshot = await getLiveMarketSnapshot({ force: true });
+    assert.equal(snapshot.marketAvailable, true);
+    assert.equal(snapshot.conversionAvailable, true);
+    assert.equal(snapshot.conversionSource, 'Frankfurter');
+    assert.equal(snapshot.source, 'BiQuote / Kraken');
+    assert.equal(snapshot.markets.length, 12);
+    const silver = snapshot.markets.find(row => row.symbol === 'XAGUSD');
+    assert.equal(silver.price, 10.001);
+    assert.equal(silver.quote, 'USD');
+    assert.equal(silver.priceKoin, 1601);
+    assert.equal(silver.fxToIdr, 16000);
+    assert.equal(silver.fxRateDate, '2026-12-19');
+    const bitcoinEuro = snapshot.markets.find(row => row.symbol === 'BTCEUR');
+    assert.equal(bitcoinEuro.quote, 'EUR');
+    assert.equal(bitcoinEuro.priceKoin, Math.ceil(1000.125 * 18000 / 100));
+    assert.equal(bitcoinEuro.fxToIdr, 18000);
   } finally {
     globalThis.fetch = originalFetch;
-    resetMarketCache();
+    resetCaches();
   }
 });
 
-test('No-key OKX Spot fallback returns the same complete 12-asset catalogue', async () => {
-  resetMarketCache();
-  const okxPayload = {
-    code: '0',
-    msg: '',
-    data: [
-      ...BINER_MARKET_ASSETS.map((asset, index) => ({
-        instType: 'SPOT', instId: asset.base + '-USDT',
-        last: String(10 + index), open24h: '10',
-        high24h: String(11 + index), low24h: String(9 + index), volCcy24h: '123456'
-      })),
-      { instType: 'SPOT', instId: 'PAXG-USDT', last: '3000', open24h: '2990',
-        high24h: '3050', low24h: '2950', volCcy24h: '200000' }
-    ]
-  };
+test('server captures a fresh live entry price, Koin estimate, FX rate and provider timestamp', async () => {
+  resetCaches();
+  await mockProviders({ overrides: { BTCUSD: { mid: '42000.25', bid: '42000.20', ask: '42000.30' } } });
+  try {
+    const entry = await getKoinMarketEntrySnapshot('BTCUSD');
+    assert.equal(entry.currency, 'USD');
+    assert.equal(entry.price, 42000.25);
+    assert.equal(entry.priceKoin, Math.ceil(42000.25 * 16000 / 100));
+    assert.equal(entry.fxToIdr, 16000);
+    assert.equal(entry.fxRateDate, '2026-12-19');
+    assert.equal(entry.fxSource, 'Frankfurter');
+    assert.equal(entry.source, 'BiQuote MT5 Market Data');
+    assert.ok(Number.isFinite(Date.parse(entry.priceAt)));
+    assert.ok(entry.quoteAgeSeconds <= 30);
+  } finally {
+    globalThis.fetch = originalFetch;
+    resetCaches();
+  }
+});
+
+test('new rounds cannot start from closed or stale quotes', async () => {
+  resetCaches();
+  await mockProviders({
+    overrides: {
+      XAUUSD: { marketState: 'closed', quoteAgeSeconds: 2 },
+      XAGUSD: { stale: true, quoteAgeSeconds: 31, timestamp: new Date(Date.now() - 31000).toISOString() }
+    }
+  });
+  try {
+    await assert.rejects(
+      () => getKoinMarketEntrySnapshot('XAUUSD'),
+      error => error.code === 'MARKET_PRICE_NOT_LIVE'
+    );
+    await assert.rejects(
+      () => getKoinMarketEntrySnapshot('XAGUSD'),
+      error => error.code === 'MARKET_PRICE_NOT_LIVE'
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+    resetCaches();
+  }
+});
+
+test('Kraken public ticker fills missing crypto symbols but does not fabricate missing metal or FX prices', async () => {
+  resetCaches();
+  const crypto = ['BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'];
+  const quotes = biQuotePayload({ omit: crypto });
   globalThis.fetch = async url => {
     const parsed = new URL(String(url));
-    if (parsed.hostname.includes('binance')) return jsonResponse({ error: 'temporarily unavailable' }, 503);
-    if (parsed.hostname === 'www.okx.com') return jsonResponse(okxPayload);
+    if (parsed.hostname === 'biquote.io') return response(quotes);
+    if (parsed.hostname === 'api.kraken.com') return response(krakenPayload());
+    if (parsed.hostname === 'api.frankfurter.dev') {
+      const currency = parsed.pathname.split('/').slice(-2)[0].toUpperCase();
+      return response({ date: '2026-12-19', rate: currency === 'EUR' ? 18000 : 16000 });
+    }
     throw new Error('Unexpected provider ' + parsed.hostname);
   };
   try {
-    const snapshot = await getLiveMarketSnapshot();
-    assert.equal(snapshot.source, 'OKX Spot');
-    assert.equal(snapshot.isLive, true);
-    for (const asset of BINER_MARKET_ASSETS) {
-      const row = snapshot.markets.find(item => item.base === asset.base);
-      assert.ok(row, 'missing fallback asset ' + asset.base);
-      assert.equal(row.price, 10 + BINER_MARKET_ASSETS.indexOf(asset));
-      assert.equal(row.source, 'OKX Spot');
+    const snapshot = await getLiveMarketSnapshot({ force: true });
+    for (const symbol of crypto) {
+      const row = snapshot.markets.find(item => item.symbol === symbol);
+      assert.ok(row && row.price > 0, 'missing Kraken fallback ' + symbol);
+      assert.equal(row.source, 'Kraken Public Market Data');
+      assert.equal(row.isLive, true);
     }
+    assert.equal(snapshot.markets.find(row => row.symbol === 'XAUUSD').source, 'BiQuote MT5 Market Data');
   } finally {
     globalThis.fetch = originalFetch;
-    resetMarketCache();
+    resetCaches();
   }
 });
 
-test('Member UI contains live Binance stream wiring and reference-only disclosure', async () => {
+test('Member UI displays converted prices and polls market without Binance suffix or stream coupling', async () => {
   const { readFile } = await import('node:fs/promises');
   const ui = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
-  assert.ok(ui.includes('wss://data-stream.binance.vision:443/stream?streams='));
-  assert.ok(ui.includes('memberKoinStartMarketFeed'));
+  assert.ok(ui.includes('1 Koin = Rp100'));
+  assert.ok(ui.includes('memberKoinMarketPriceText'));
+  assert.ok(ui.includes('window.setInterval(refreshMarket,5000)'));
   assert.ok(ui.includes('data-member-market-price'));
-  assert.ok(ui.includes('Harga live hanya referensi visual; tidak menentukan hasil ronde.'));
-  assert.ok(ui.includes('Harga Binance Spot hanya referensi visual'));
+  assert.ok(!ui.includes('wss://data-stream.binance.vision'));
+  assert.ok(!ui.includes('BTC/USDT'));
 });

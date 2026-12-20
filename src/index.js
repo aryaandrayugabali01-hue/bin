@@ -653,7 +653,9 @@ async function routeApi(request, env, ctx) {
   if (path === '/api/market' && method === 'GET') {
     try {
       const publicMarket = await marketData();
-      return json({ ok: true, ...publicMarket, tradingMode: 'SANDBOX', marketAvailable: true });
+      return json({ ok: true, ...publicMarket, tradingMode: 'SANDBOX',
+        marketAvailable: publicMarket.marketAvailable === true,
+        conversionAvailable: publicMarket.conversionAvailable === true });
     } catch (error) {
       return json({ ok: true, source: 'UNAVAILABLE', isLive: false, stale: false, updatedAt: null, markets: [], tradingMode: 'SANDBOX', marketAvailable: false, marketMessage: 'Data pasar sedang tidak tersedia. Wallet dan halaman akun tetap dapat digunakan.' });
     }

@@ -49,16 +49,16 @@ test('Koin Member screens do not render legacy IDR, trading or sample-balance co
   assert.match(screens,/Akun Koin belum menerima alokasi Admin/);
 });
 
-test('Arena asset selection uses the approved 12 Binance Spot reference pairs', () => {
+test('Arena asset selection follows the approved 12 clean Market Reference symbols', () => {
   const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinAllSymbolsView(){');
-  for (const symbol of ['BTC/USDT','ETH/USDT','BNB/USDT','SOL/USDT','XRP/USDT','DOGE/USDT','ADA/USDT','TRX/USDT','LINK/USDT','AVAX/USDT','LTC/USDT','BCH/USDT']) assert.ok(marketAssets.includes(symbol), 'missing catalog pair '+symbol);
+  for (const symbol of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD']) assert.ok(marketAssets.includes(symbol), 'missing symbol '+symbol);
   assert.match(arena,/BINER_KOIN_MARKET_ASSETS/);
   assert.match(arena,/data-koin-symbol-search/);
   assert.match(arena,/data-koin-symbol-select/);
   assert.match(arena,/data-koin-symbol-row/);
   assert.match(arena,/data-member-market-price/);
   assert.match(arena,/data-member-market-feed-status/);
-  assert.match(arena,/Harga live hanya referensi visual/);
+  assert.match(arena,/Harga dikonversi ke Koin dengan patokan Rp100 per Koin/);
   const selector=blockBetween(ui,'function memberKoinModalHtml(kind){','function memberKoinConfirmHtml(direction){');
   assert.match(selector,/BINER_KOIN_MARKET_ASSETS/);
   assert.match(selector,/data-koin-asset-select/);
@@ -78,7 +78,7 @@ test('Arena trading layout follows the v1.1 25:75 balance and wager arrangement'
   assert.match(arena,/data-koin-direction="up"/);
   assert.match(arena,/data-koin-direction="down"/);
   assert.match(arena,/Pengali total otomatis 1,85x–1,95x saat MENANG/);
-  assert.match(arena,/Harga live hanya referensi visual/);
+  assert.match(arena,/Harga dikonversi ke Koin dengan patokan Rp100 per Koin/);
 });
 
 test('UP and DOWN open an accessible server-backed confirmation sheet', () => {
@@ -280,7 +280,7 @@ test('Phase 1 Member visual styles are scoped to authenticated Member pages', ()
 });
 
 
-test('Arena All Symbols displays all 12 live Binance Spot reference assets', () => {
+test('Arena All Symbols displays all 12 live Market Reference symbols grouped by category', () => {
   const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinAllSymbolsView(){');
   const allSymbols=blockBetween(ui,'function memberKoinAllSymbolsView(){','function memberKoinModalHtml(kind){');
   assert.match(arena,/data-koin-all-symbols-open/);
@@ -290,7 +290,7 @@ test('Arena All Symbols displays all 12 live Binance Spot reference assets', () 
   assert.match(allSymbols,/data-member-market-price/);
   assert.match(allSymbols,/data-member-market-change/);
   assert.match(allSymbols,/Perubahan 24 jam/);
-  assert.match(allSymbols,/Harga referensi live/);
+  assert.match(allSymbols,/Harga market live dan estimasi nilai Koin/);
   assert.doesNotMatch(allSymbols,/\bBid\b|\bAsk\b/);
   assert.match(ui,/data-koin-all-symbol-empty/);
   assert.match(ui,/memberKoinAllSymbolsView/);
@@ -348,13 +348,13 @@ test('An uncertain Member round request reuses its original payload and idempote
   assert.match(submit,/Keep the original pending key\/payload after uncertain network or server failures/);
 });
 
-test('Member Market Reference supports 12 pairs and cannot determine Koin outcomes',()=>{
+test('Member Market Reference uses the approved symbols and Winrate-only outcomes',()=>{
   const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinAllSymbolsView(){');
   const all=blockBetween(ui,'function memberKoinAllSymbolsView(){','function memberKoinModalHtml(kind){');
-  for(const symbol of ['BTC/USDT','ETH/USDT','BNB/USDT','SOL/USDT','XRP/USDT','DOGE/USDT','ADA/USDT','TRX/USDT','LINK/USDT','AVAX/USDT','LTC/USDT','BCH/USDT'])assert.ok(marketAssets.includes(symbol));
-  assert.match(arena,/Harga live hanya referensi visual; tidak menentukan hasil ronde/);
+  for(const symbol of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'])assert.ok(marketAssets.includes(symbol));
+  assert.match(arena,/Harga dikonversi ke Koin dengan patokan Rp100 per Koin/);
   assert.match(arena,/Hasil ronde ditentukan server melalui policy Winrate/);
-  assert.match(all,/harga bukan penentu hasil ronde/);
+  assert.match(all,/Feed harga publik/);
   assert.match(ui,/Market hanya referensi visual/);
   assert.match(ui,/memberKoinConnectMarketSocket/);
   assert.match(ui,/wss:\/\/data-stream\.binance\.vision/);
