@@ -27,15 +27,15 @@ try {
   assert.ok(sessionColumns.has('auth_epoch'), 'restored sessions table is missing auth_epoch');
 
   const migrations = db.prepare('SELECT id,name FROM d1_migrations ORDER BY id').all();
-  assert.ok(migrations.length >= 34, 'restored local database must include migrations through 0034');
+  assert.ok(migrations.length >= 34, 'restored local database must include the auth epoch migration 0035');
   for (const name of [
     '0031_seed_global_winrate_50.sql',
     '0032_koin_max_stake_50000.sql',
     '0033_retire_batch_policy_writes.sql',
-    '0034_auth_session_generation.sql'
+    '0035_auth_session_generation.sql'
   ]) assert.ok(migrations.some(row => row.name === name), 'restored local D1 is missing required migration: ' + name);
-  assert.equal(migrations.at(-1)?.name, '0034_auth_session_generation.sql',
-    'current main migration 0034 must be applied to restored local clone');
+  assert.equal(migrations.at(-1)?.name, '0035_auth_session_generation.sql',
+    'current main auth migration 0035 must be applied to restored local clone');
 
   const userCount = Number(db.prepare('SELECT COUNT(*) AS count FROM users').get().count);
   assert.ok(userCount > 0, 'production snapshot must preserve user records');
