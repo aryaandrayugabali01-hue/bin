@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import app from '../src/index.js';
 
 const ownerTokenHash = createHash('sha256').update('owner-token').digest('base64');
+const adminTokenHash = createHash('sha256').update('admin-token').digest('base64');
 
 const env = {
   BINER_LEGACY_FEATURES: 'enabled',
@@ -17,7 +18,7 @@ const env = {
           values: [],
           bind(...values) { this.values = values; return this; },
           first: async function () {
-            return this.values[0] === ownerTokenHash ? ({
+            if (this.values[0] === ownerTokenHash) return ({
               id: 'qa-owner',
               email: 'owner@biner.test',
               phone: null,
@@ -25,7 +26,17 @@ const env = {
               role: 'owner',
               status: 'ACTIVE',
               session_auth_epoch: 0
-            }) : null;
+            });
+            if (this.values[0] === adminTokenHash) return ({
+              id: 'qa-admin',
+              email: 'admin@biner.test',
+              phone: null,
+              display_name: 'QA Admin',
+              role: 'admin',
+              status: 'ACTIVE',
+              session_auth_epoch: 0
+            });
+            return null;
           }
         };
         return statement;
@@ -80,6 +91,22 @@ test('Owner session copied into the Admin cookie namespace cannot access non-Koi
       {}
     );
     assert.equal(response.status, 403, 'Owner token copied into Admin cookie must not access ' + path);
+    const body = await response.json();
+    assert.equal(body.ok, false);
+  }
+});
+
+test('Admin session copied into the Owner cookie namespace cannot access Owner APIs', async () => {
+  for (const path of ['/api/owner/system', '/api/owner/admins']) {
+    const response = await app.fetch(
+      new Request('https://biner.web.id' + path, {
+        method: 'GET',
+        headers: { cookie: 'biner_owner_session=admin-token' }
+      }),
+      env,
+      {}
+    );
+    assert.equal(response.status, 403, 'Admin token copied into Owner cookie must not access ' + path);
     const body = await response.json();
     assert.equal(body.ok, false);
   }
