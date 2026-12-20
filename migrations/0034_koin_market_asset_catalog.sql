@@ -21,15 +21,6 @@ CREATE TABLE koin_rounds_market_assets_replacement (
   entry_price_source TEXT,
   entry_price_at TEXT,
   entry_quote_age_seconds INTEGER CHECK (entry_quote_age_seconds IS NULL OR entry_quote_age_seconds >= 0),
-  CHECK (
-    (entry_price IS NULL AND entry_currency IS NULL AND entry_price_koin IS NULL AND
-     entry_fx_to_idr IS NULL AND entry_fx_rate_date IS NULL AND entry_fx_source IS NULL AND
-     entry_price_source IS NULL AND entry_price_at IS NULL AND entry_quote_age_seconds IS NULL)
-    OR
-    (entry_price IS NOT NULL AND entry_currency IS NOT NULL AND entry_price_koin IS NOT NULL AND
-     entry_fx_to_idr IS NOT NULL AND entry_fx_rate_date IS NOT NULL AND entry_fx_source IS NOT NULL AND
-     entry_price_source IS NOT NULL AND entry_price_at IS NOT NULL AND entry_quote_age_seconds IS NOT NULL)
-  ),
   direction TEXT NOT NULL CHECK (direction IN ('NAIK','TURUN')),
   stake_cents INTEGER NOT NULL CHECK (stake_cents > 0),
   duration_seconds INTEGER NOT NULL CHECK (duration_seconds IN (15,30,45,60,300)),
