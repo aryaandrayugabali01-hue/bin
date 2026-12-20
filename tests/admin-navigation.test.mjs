@@ -14,7 +14,7 @@ test('Admin console exposes only Member, Winrate status and audit sections',()=>
  assert.ok(admin.includes('data-admin-notification-read'));
  assert.ok(admin.includes("id='admin-koin-pause-form'")||admin.includes('id="admin-koin-pause-form"'));
  assert.ok(admin.includes("data-admin-tab"));
- assert.ok(admin.includes("Riwayat Policy Koin"));
+ assert.ok(admin.includes("Audit Policy Koin"));
  assert.ok(admin.includes('id="admin-koin-global-form"'));
  assert.ok(admin.includes('id="admin-koin-user-form"'));
  assert.ok(admin.includes('PENGALI OTOMATIS SISTEM'));
