@@ -389,7 +389,7 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     const ownerKoinOverviewBeforeMemberChecks = await api(base, '/api/admin/koin/overview', {
       cookieName:'biner_owner_session', token:firstOwnerToken
     });
-    assert.equal(ownerKoinOverviewBeforeMemberChecks.status, 200, 'Owner role must reach the controlled Koin administration API');
+    assert.equal(ownerKoinOverviewBeforeMemberChecks.status, 401, 'Owner role must not access the Admin Koin API');
     const ownerTokenInAdminNamespace = await api(base, '/api/admin/koin/overview', {
       cookieName:'biner_admin_session', token:firstOwnerToken
     });
@@ -408,8 +408,7 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     const ownerKoinOverview = await api(base, '/api/admin/koin/overview', {
       cookieName:'biner_owner_session', token:firstOwnerToken
     });
-    assert.equal(ownerKoinOverview.status, 200, 'guard-bound Owner session must reach Admin Koin control API');
-    assert.equal((await ownerKoinOverview.json()).ok, true);
+    assert.equal(ownerKoinOverview.status, 401, 'guard-bound Owner session must not access Admin Koin control API');
 
     const memberKoinAdminDenied = await api(base, '/api/admin/koin/overview', {
       cookieName:'biner_session', token:memberTokenB
