@@ -35,10 +35,10 @@ test('snapshot restore and current migration history run local-only after produc
   assert.match(workflow, /Remove production snapshot files from ephemeral runner/);
 });
 
-test('restored snapshot verifier requires migrations through 0034, canonical symbols, seed, stake cap and batch retirement', () => {
+test('restored snapshot verifier requires the auth epoch migration 0035, canonical symbols, seed, stake cap and batch retirement', () => {
   assert.match(verifier, /PRAGMA integrity_check/);
   assert.match(verifier, /PRAGMA foreign_key_check/);
-  assert.match(verifier, /0034_auth_session_generation\.sql/);
+  assert.match(verifier, /0035_auth_session_generation\.sql/);
   assert.match(verifier, /effective_at<=/);
   assert.match(verifier, /global-winrate-default-50-20261218/);
   assert.match(verifier, /POLICY_ENABLED/);
@@ -59,7 +59,7 @@ function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin') {
       31:'0031_seed_global_winrate_50.sql',
       32:'0032_koin_max_stake_50000.sql',
       33:'0033_retire_batch_policy_writes.sql',
-      34:'0034_auth_session_generation.sql'
+      35:'0035_auth_session_generation.sql'
     };
     const name = names[id] || 'migration_' + String(id).padStart(4, '0') + '.sql';
     return "INSERT INTO d1_migrations(id,name,applied_at) VALUES(" + id + ",'" + name + "','2026-12-18T00:00:00.000Z');";
