@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { createHash } from 'node:crypto';
 import app from '../src/index.js';
+
+const ownerTokenHash = createHash('sha256').update('owner-token').digest('base64');
 
 const env = {
   BINER_LEGACY_FEATURES: 'enabled',
@@ -13,7 +16,7 @@ const env = {
         const statement = {
           values: [],
           bind(...values) { this.values = values; return this; },
-          first: async () => this.values[2] === 'owner' ? ({
+          first: async () => this.values[0] === ownerTokenHash ? ({
             id: 'qa-owner',
             email: 'owner@biner.test',
             phone: null,
@@ -34,6 +37,7 @@ const cases = [
   { path: '/api/admin/users', cookie: 'biner_session=user-token', role: 'User' },
   { path: '/api/admin/users', cookie: 'biner_owner_session=owner-token', role: 'Owner' },
   { path: '/api/admin/koin/overview', cookie: 'biner_owner_session=owner-token', role: 'Owner' },
+  { path: '/api/admin/koin/overview', cookie: 'biner_admin_session=owner-token', role: 'Owner token copied into Admin cookie' },
   { path: '/api/owner/system', cookie: 'biner_session=user-token', role: 'User' },
   { path: '/api/owner/system', cookie: 'biner_admin_session=admin-token', role: 'Admin' },
   { path: '/api/admin/login', cookie: 'biner_owner_session=owner-token', role: 'Owner' },
