@@ -20,6 +20,10 @@ test('Admin Member directory is filtered by role in the database query',()=>{
  assert.match(worker,/path\.startsWith\('\/api\/admin\/'\)\) requireRole\(user, \['admin'\]\)/);
  assert.match(worker,/path\.startsWith\('\/api\/owner\/'\) && !bootstrapViaMemberSession\) requireRole\(user, \['owner'\]\)/);
 });
+test('Admin audit response returns only fields rendered by the console',()=>{
+ assert.match(worker,/SELECT a\.id,a\.created_at,a\.action,a\.entity_type,a\.entity_id,COALESCE\(u\.display_name,'Akun'\) AS actor_email FROM audit_logs/);
+ assert.doesNotMatch(worker,/SELECT a\.\*,COALESCE\(u\.display_name,'Akun'\) AS actor_email FROM audit_logs/);
+});
 test('Admin can freeze only User accounts and records the action',()=>{
  for(const marker of ["target.role!=='user'","USER_FROZEN","USER_UNFROZEN"])assert.ok(worker.includes(marker));
  assert.ok(ui.includes('data-user-status='));
