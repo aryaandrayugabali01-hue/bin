@@ -26,6 +26,22 @@ test('Admin UI writes only Global and Per User Winrate percentages',()=>{
   assert.match(engine,/KOIN_GLOBAL_POLICY_WINRATE_ONLY|distribution_mode/);
 });
 
+test('Admin dashboard has read-only Koin policy audit, notification inbox and Global Pause controls',()=>{
+  const admin=blockBetween(ui,'async function adminView(){','async function ownerView(){');
+  assert.match(admin,/api\('\/api\/admin\/koin\/audit\?limit=100'\)/);
+  assert.match(admin,/id="nx-admin-notice-panel"/);
+  assert.match(admin,/data-admin-notifications-toggle/);
+  assert.match(admin,/data-admin-notifications-read-all/);
+  assert.match(admin,/data-admin-notification-read/);
+  assert.match(admin,/id="admin-koin-pause-form"/);
+  assert.match(admin,/api\('\/api\/admin\/koin\/pause'/);
+  assert.match(admin,/Riwayat Policy Koin/);
+});
+test('Admin Koin overview is read-only and Admin Koin routes reject Owner',()=>{
+  const overview=blockBetween(engine,"if (path === '/api/admin/koin/overview' && method === 'GET')","if (path === '/api/admin/koin/policies' && method === 'GET')");
+  assert.doesNotMatch(overview,/settleDueRounds\s*\(/);
+  assert.match(engine,/if \(user\.role !== 'admin'\) return errorReply/);
+});
 test('Admin provisioning UI calls the ledger-backed Admin Koin endpoint',()=>{
   const admin=blockBetween(ui,'async function adminView(){','async function ownerView(){');
   assert.match(admin,/admin-koin-provision-/);
