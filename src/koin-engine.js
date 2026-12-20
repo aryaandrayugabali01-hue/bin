@@ -432,7 +432,6 @@ async function insertPolicy(env, user, request, body, scope) {
 }
 async function adminHandler(request, env, user, path, method, url) {
   if (path === '/api/admin/koin/overview' && method === 'GET') {
-    await settleDueRounds(env);
     const [control, global, accounts, rounds, audit] = await Promise.all([
       env.DB.prepare('SELECT is_paused,reason,updated_by,updated_at FROM koin_policy_control WHERE singleton_id=1').first(),
       currentPolicyRow(env,'GLOBAL',null,isoNow()),
