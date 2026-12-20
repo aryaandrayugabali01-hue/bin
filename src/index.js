@@ -1030,12 +1030,18 @@ if (path === '/api/auth/logout' && method === 'POST') {
       if(target.id===user.id||target.role!=='user')return fail('Admin hanya dapat mengubah status akun User.',403,'ROLE_CHANGE_FORBIDDEN');
       if(target.status!==status){
         const now=new Date().toISOString();
+        const actorEpoch=Number(user.sessionAuthEpoch);
         const results=await env.DB.batch([
-          env.DB.prepare("UPDATE users SET status=?,auth_epoch=auth_epoch+1,updated_at=? WHERE id=? AND role='user' AND status=?").bind(status,now,id,target.status),
+          env.DB.prepare(`UPDATE users SET status=?,auth_epoch=auth_epoch+1,updated_at=? WHERE id=? AND role='user' AND status=?
+            AND EXISTS (SELECT 1 FROM users actor WHERE actor.id=? AND actor.role='admin' AND actor.status='ACTIVE' AND actor.auth_epoch=?)`)
+            .bind(status,now,id,target.status,user.id,actorEpoch),
           auditStatement(env,user,status==='FROZEN'?'USER_FROZEN':'USER_UNFROZEN','USER',id,{previousStatus:target.status,status},request,true),
           env.DB.prepare('DELETE FROM sessions WHERE user_id=? AND changes()=1').bind(id)
         ]);
-        if(Number(results[0]?.meta?.changes||0)!==1)return fail('Status akun berubah. Muat ulang daftar pengguna.',409,'USER_STATUS_CHANGED');
+        if(Number(results[0]?.meta?.changes||0)!==1){
+          if(!(await currentSessionActorIsActive(env,user)))return staleSessionGenerationReply();
+          return fail('Status akun berubah. Muat ulang daftar pengguna.',409,'USER_STATUS_CHANGED');
+        }
       }
       return json({ok:true,status,changed:target.status!==status});
     }
