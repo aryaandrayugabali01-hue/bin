@@ -1,18 +1,18 @@
 export const BINER_MARKET_ASSETS = Object.freeze([
-  { base: 'BTC', symbol: 'BTCUSDT', pair: 'BTC/USDT', name: 'Bitcoin' },
-  { base: 'ETH', symbol: 'ETHUSDT', pair: 'ETH/USDT', name: 'Ethereum' },
-  { base: 'BNB', symbol: 'BNBUSDT', pair: 'BNB/USDT', name: 'BNB' },
-  { base: 'SOL', symbol: 'SOLUSDT', pair: 'SOL/USDT', name: 'Solana' },
-  { base: 'XRP', symbol: 'XRPUSDT', pair: 'XRP/USDT', name: 'XRP' },
-  { base: 'DOGE', symbol: 'DOGEUSDT', pair: 'DOGE/USDT', name: 'Dogecoin' },
-  { base: 'ADA', symbol: 'ADAUSDT', pair: 'ADA/USDT', name: 'Cardano' },
-  { base: 'TRX', symbol: 'TRXUSDT', pair: 'TRX/USDT', name: 'TRON' },
-  { base: 'LINK', symbol: 'LINKUSDT', pair: 'LINK/USDT', name: 'Chainlink' },
-  { base: 'AVAX', symbol: 'AVAXUSDT', pair: 'AVAX/USDT', name: 'Avalanche' },
-  { base: 'LTC', symbol: 'LTCUSDT', pair: 'LTC/USDT', name: 'Litecoin' },
-  { base: 'BCH', symbol: 'BCHUSDT', pair: 'BCH/USDT', name: 'Bitcoin Cash' }
+  { symbol: 'XAGUSD', pair: 'XAGUSD', base: 'XAG', quote: 'USD', name: 'Silver vs US Dollar', category: 'Metals' },
+  { symbol: 'XAUUSD', pair: 'XAUUSD', base: 'XAU', quote: 'USD', name: 'Gold vs US Dollar', category: 'Metals' },
+  { symbol: 'AUDUSD', pair: 'AUDUSD', base: 'AUD', quote: 'USD', name: 'Australian Dollar vs US Dollar', category: 'FX Majors' },
+  { symbol: 'EURUSD', pair: 'EURUSD', base: 'EUR', quote: 'USD', name: 'Euro vs US Dollar', category: 'FX Majors' },
+  { symbol: 'GBPUSD', pair: 'GBPUSD', base: 'GBP', quote: 'USD', name: 'Great Britain Pound vs US Dollar', category: 'FX Majors' },
+  { symbol: 'NZDUSD', pair: 'NZDUSD', base: 'NZD', quote: 'USD', name: 'New Zealand Dollar vs US Dollar', category: 'FX Majors' },
+  { symbol: 'BCHUSD', pair: 'BCHUSD', base: 'BCH', quote: 'USD', name: 'Bitcoin Cash vs US Dollar', category: 'Crypto' },
+  { symbol: 'BTCEUR', pair: 'BTCEUR', base: 'BTC', quote: 'EUR', name: 'Bitcoin vs Euro', category: 'Crypto' },
+  { symbol: 'BTCUSD', pair: 'BTCUSD', base: 'BTC', quote: 'USD', name: 'Bitcoin vs US Dollar', category: 'Crypto' },
+  { symbol: 'DOGEUSD', pair: 'DOGEUSD', base: 'DOGE', quote: 'USD', name: 'Dogecoin vs US Dollar', category: 'Crypto' },
+  { symbol: 'ETHUSD', pair: 'ETHUSD', base: 'ETH', quote: 'USD', name: 'Ethereum vs US Dollar', category: 'Crypto' },
+  { symbol: 'LTCUSD', pair: 'LTCUSD', base: 'LTC', quote: 'USD', name: 'Litecoin vs US Dollar', category: 'Crypto' }
 ]);
 
 export const BINER_KOIN_REFERENCE_SYMBOLS = Object.freeze(
-  BINER_MARKET_ASSETS.map(asset => asset.pair)
+  BINER_MARKET_ASSETS.map(asset => asset.symbol)
 );

@@ -1,17 +1,35 @@
--- Expand Koin round storage to the 12 approved Binance Spot USDT Market Reference assets.
--- Keep prior canonical and .vxc symbols in the CHECK for historical-row compatibility; the current
--- application allowlist controls which symbols new rounds may use. Preserve all round/ledger rows,
--- atomic reservation/settlement triggers, indexes, foreign keys and the current 50,000 Koin cap.
+-- Expand Koin round storage to the 12 approved clean Market Reference symbols.
+-- Retain legacy canonical and .vxc values only for historical-row compatibility; application allowlist
+-- controls new rounds. Preserve round/ledger rows and settlement mechanics while freezing the server's
+-- live market entry price and dated Rupiah-to-Koin conversion snapshot for every new round.
 
 CREATE TABLE koin_rounds_market_assets_replacement (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
   symbol TEXT NOT NULL CHECK (symbol IN (
-    'BTC/USDT','ETH/USDT','BNB/USDT','SOL/USDT','XRP/USDT','DOGE/USDT',
-    'ADA/USDT','TRX/USDT','LINK/USDT','AVAX/USDT','LTC/USDT','BCH/USDT',
+    'XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD',
+    'BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD',
     'XAU/USD','EUR/USD',
     'XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURUSD.vxc','EURCAD.vxc','XAGUSD.vxc'
   )),
+  entry_price REAL CHECK (entry_price IS NULL OR entry_price > 0),
+  entry_currency TEXT CHECK (entry_currency IS NULL OR entry_currency IN ('USD','EUR')),
+  entry_price_koin INTEGER CHECK (entry_price_koin IS NULL OR entry_price_koin >= 1),
+  entry_fx_to_idr REAL CHECK (entry_fx_to_idr IS NULL OR entry_fx_to_idr > 0),
+  entry_fx_rate_date TEXT,
+  entry_fx_source TEXT,
+  entry_price_source TEXT,
+  entry_price_at TEXT,
+  entry_quote_age_seconds INTEGER CHECK (entry_quote_age_seconds IS NULL OR entry_quote_age_seconds >= 0),
+  CHECK (
+    (entry_price IS NULL AND entry_currency IS NULL AND entry_price_koin IS NULL AND
+     entry_fx_to_idr IS NULL AND entry_fx_rate_date IS NULL AND entry_fx_source IS NULL AND
+     entry_price_source IS NULL AND entry_price_at IS NULL AND entry_quote_age_seconds IS NULL)
+    OR
+    (entry_price IS NOT NULL AND entry_currency IS NOT NULL AND entry_price_koin IS NOT NULL AND
+     entry_fx_to_idr IS NOT NULL AND entry_fx_rate_date IS NOT NULL AND entry_fx_source IS NOT NULL AND
+     entry_price_source IS NOT NULL AND entry_price_at IS NOT NULL AND entry_quote_age_seconds IS NOT NULL)
+  ),
   direction TEXT NOT NULL CHECK (direction IN ('NAIK','TURUN')),
   stake_cents INTEGER NOT NULL CHECK (stake_cents > 0),
   duration_seconds INTEGER NOT NULL CHECK (duration_seconds IN (15,30,45,60,300)),
@@ -126,6 +144,23 @@ BEGIN
   END;
 END;
 
+CREATE TRIGGER koin_round_validate_market_entry
+BEFORE INSERT ON koin_rounds
+BEGIN
+  SELECT CASE
+    WHEN NEW.entry_price IS NULL OR NEW.entry_price <= 0
+      OR NEW.entry_currency NOT IN ('USD','EUR')
+      OR NEW.entry_price_koin IS NULL OR NEW.entry_price_koin < 1
+      OR NEW.entry_fx_to_idr IS NULL OR NEW.entry_fx_to_idr <= 0
+      OR NEW.entry_fx_rate_date IS NULL OR NEW.entry_fx_rate_date = ''
+      OR NEW.entry_fx_source IS NULL OR NEW.entry_fx_source = ''
+      OR NEW.entry_price_source IS NULL OR NEW.entry_price_source = ''
+      OR NEW.entry_price_at IS NULL OR NEW.entry_price_at = ''
+      OR NEW.entry_quote_age_seconds IS NULL OR NEW.entry_quote_age_seconds > 30
+    THEN RAISE(ABORT, 'KOIN_MARKET_ENTRY_SNAPSHOT_INVALID')
+  END;
+END;
+
 CREATE TRIGGER koin_round_validate_stake_bounds
 BEFORE INSERT ON koin_rounds
 BEGIN
@@ -153,6 +188,15 @@ BEGIN
     OR NEW.idempotency_key IS NOT OLD.idempotency_key OR NEW.starts_at IS NOT OLD.starts_at
     OR NEW.ends_at IS NOT OLD.ends_at OR NEW.created_at IS NOT OLD.created_at
     OR NEW.payout_factor_bp IS NOT OLD.payout_factor_bp
+    OR NEW.entry_price IS NOT OLD.entry_price
+    OR NEW.entry_currency IS NOT OLD.entry_currency
+    OR NEW.entry_price_koin IS NOT OLD.entry_price_koin
+    OR NEW.entry_fx_to_idr IS NOT OLD.entry_fx_to_idr
+    OR NEW.entry_fx_rate_date IS NOT OLD.entry_fx_rate_date
+    OR NEW.entry_fx_source IS NOT OLD.entry_fx_source
+    OR NEW.entry_price_source IS NOT OLD.entry_price_source
+    OR NEW.entry_price_at IS NOT OLD.entry_price_at
+    OR NEW.entry_quote_age_seconds IS NOT OLD.entry_quote_age_seconds
     THEN RAISE(ABORT, 'KOIN_ROUND_SNAPSHOT_IMMUTABLE') END;
   SELECT CASE WHEN NEW.outcome IS NULL OR NEW.outcome <> OLD.planned_outcome
     THEN RAISE(ABORT, 'KOIN_ROUND_OUTCOME_MISMATCH') END;

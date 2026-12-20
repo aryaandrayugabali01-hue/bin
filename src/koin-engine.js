@@ -1,4 +1,5 @@
 import { BINER_KOIN_REFERENCE_SYMBOLS } from './market-assets.js';
+import { getKoinMarketEntrySnapshot } from './market-data.js';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
 
@@ -80,6 +81,17 @@ function publicRound(row) {
     durationSeconds: row.duration_seconds,
     status: row.status,
     outcome: row.outcome || null,
+    marketEntry: row.entry_price == null ? null : {
+      price: Number(row.entry_price),
+      currency: row.entry_currency,
+      priceKoin: Number(row.entry_price_koin),
+      fxToIdr: Number(row.entry_fx_to_idr),
+      fxRateDate: row.entry_fx_rate_date,
+      fxSource: row.entry_fx_source,
+      source: row.entry_price_source,
+      priceAt: row.entry_price_at,
+      quoteAgeSeconds: Number(row.entry_quote_age_seconds)
+    },
     policy: {
       scope: row.policy_scope,
       effectiveWinrate: Number(row.effective_winrate_bp) / 100,
@@ -237,6 +249,14 @@ async function startRound(env, user, request, body) {
   if (!account.provisioned) return errorReply('Akun Koin belum menerima provisioning Admin.', 409, 'KOIN_ACCOUNT_NOT_PROVISIONED');
   if (input.stakeCents > account.availableCents) return errorReply('Koin tersedia tidak mencukupi.', 409, 'INSUFFICIENT_KOIN');
 
+  let marketEntry;
+  try {
+    marketEntry = await getKoinMarketEntrySnapshot(input.symbol);
+  } catch (error) {
+    return errorReply(error.message || 'Harga market live belum tersedia untuk simbol ini.',
+      Number(error.status) || 503, error.code || 'MARKET_PRICE_UNAVAILABLE');
+  }
+
   const now = isoNow();
   const end = new Date(Date.now() + input.duration * 1000).toISOString();
   const id = uuid();
@@ -263,18 +283,22 @@ async function startRound(env, user, request, body) {
   try {
     const result = await env.DB.prepare(`INSERT INTO koin_rounds(
       id,user_id,symbol,direction,stake_cents,duration_seconds,status,planned_outcome,
+      entry_price,entry_currency,entry_price_koin,entry_fx_to_idr,entry_fx_rate_date,
+      entry_fx_source,entry_price_source,entry_price_at,entry_quote_age_seconds,
       policy_scope,effective_winrate_bp,policy_version,global_policy_version,user_policy_version,
       distribution_mode,policy_effective_at,policy_resolved_at,target_user_id,policy_snapshot_json,
       idempotency_key,starts_at,ends_at,created_at
-    ) SELECT ?,?,?,?,?,?,'RUNNING',?,?,?,?,?,?,? ,?,?,?,?,?,?,?,?
+    ) SELECT ?,?,?,?,?,?,'RUNNING',?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?
     WHERE EXISTS (
       SELECT 1 FROM koin_policy_control
       WHERE singleton_id=1 AND is_paused=0
     )`)
       .bind(id,user.id,input.symbol,input.direction,input.stakeCents,input.duration,outcome,
-        policy.scope,policy.effectiveWinrateBp,policy.policyVersion,policy.globalPolicyVersion,
-        policy.userPolicyVersion,'PROBABILITY',policy.effectiveAt,now,policy.targetUserId,
-        JSON.stringify(policySnapshot),idem,now,end,now).run();
+        marketEntry.price,marketEntry.currency,marketEntry.priceKoin,marketEntry.fxToIdr,
+        marketEntry.fxRateDate,marketEntry.fxSource,marketEntry.source,marketEntry.priceAt,
+        marketEntry.quoteAgeSeconds,policy.scope,policy.effectiveWinrateBp,policy.policyVersion,
+        policy.globalPolicyVersion,policy.userPolicyVersion,'PROBABILITY',policy.effectiveAt,now,
+        policy.targetUserId,JSON.stringify(policySnapshot),idem,now,end,now).run();
     if (!(result.meta?.changes > 0)) {
       const control = await env.DB.prepare('SELECT is_paused,reason,updated_at FROM koin_policy_control WHERE singleton_id=1').first();
       if (!control) return errorReply('Kontrol kebijakan global tidak tersedia. Pembukaan ronde ditolak.',503,'KOIN_POLICY_CONTROL_UNAVAILABLE');

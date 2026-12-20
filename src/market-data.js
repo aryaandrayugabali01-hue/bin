@@ -174,195 +174,280 @@ async function getKrakenSnapshot(symbol, interval) {
     updatedAt: new Date().toISOString(), stale: false
   };
 }
-const MARKET_TICKER_TTL_MS = 5000;
-const MARKET_TICKER_MAX_STALE_MS = 60000;
-const MARKET_TICKER_CACHE = globalThis.__binerMarketTickerSnapshot ||
-  (globalThis.__binerMarketTickerSnapshot = { cachedAt: 0, data: null });
-const MARKET_NAMES = Object.freeze({
-  ...Object.fromEntries(BINER_MARKET_ASSETS.map(asset => [asset.base, asset.name])),
-  PAXG: 'PAX Gold', USDT: 'Tether'
-});
-const REQUIRED_MARKET_BASES = BINER_MARKET_ASSETS.map(asset => asset.base);
-const OPTIONAL_MARKET_BASES = ['PAXG'];
+const KOIN_MARKET_TTL_MS = 2500;
+const KOIN_MARKET_MAX_ENTRY_AGE_SECONDS = 30;
+const KOIN_MARKET_CACHE = globalThis.__binerKoinMarketSnapshot ||
+  (globalThis.__binerKoinMarketSnapshot = { cachedAt: 0, data: null });
+const KOIN_FX_RATE_CACHE = globalThis.__binerKoinFxRateCache ||
+  (globalThis.__binerKoinFxRateCache = { cachedAt: 0, data: null });
+const KOIN_CRYPTO_SYMBOLS = Object.freeze(['BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD']);
 
 async function requestTickerJson(url, source) {
   const response = await fetch(url, {
     headers: { Accept: 'application/json' },
     cache: 'no-store',
-    signal: AbortSignal.timeout(5000)
+    signal: AbortSignal.timeout(7000)
   });
   if (!response.ok) throw new Error(source + ' HTTP ' + response.status);
   return response.json();
 }
 
-function mapLiveMarketPrices(prices, source, fetchedAt) {
-  const markets = REQUIRED_MARKET_BASES.map(base => {
-    const item = prices.get(base);
-    if (!item) throw new Error(source + ' ticker is missing ' + base);
-    const previous = item.price / (1 + item.change / 100);
-    return {
-      symbol: base + 'USDT', base, quote: 'USDT', name: MARKET_NAMES[base],
-      price: item.price, change24h: item.change,
-      high24h: item.high24h || item.price, low24h: item.low24h || item.price,
-      volume24h: item.volume24h || 0,
-      prevPrice: Number.isFinite(previous) && previous > 0 ? previous : item.price,
-      source, updatedAt: new Date(fetchedAt).toISOString()
-    };
-  });
-  for (const base of OPTIONAL_MARKET_BASES) {
-    const item = prices.get(base);
-    if (!item) continue;
-    const previous = item.price / (1 + item.change / 100);
-    markets.push({
-      symbol: base + 'USDT', base, quote: 'USDT', name: MARKET_NAMES[base],
-      price: item.price, change24h: item.change,
-      high24h: item.high24h || item.price, low24h: item.low24h || item.price,
-      volume24h: item.volume24h || 0,
-      prevPrice: Number.isFinite(previous) && previous > 0 ? previous : item.price,
-      source, updatedAt: new Date(fetchedAt).toISOString()
+function validPositiveNumber(value) {
+  const number = Number(value);
+  return Number.isFinite(number) && number > 0 ? number : Number.NaN;
+}
+
+function normalizeBiQuoteRows(payload) {
+  const root = payload && (payload.data || payload.quotes || payload.ticks || payload);
+  if (Array.isArray(root)) {
+    return new Map(root.map(row => [String(row && row.symbol || '').toUpperCase(), row]));
+  }
+  if (root && typeof root === 'object') {
+    return new Map(Object.entries(root).map(([key, row]) => [
+      String(row && row.symbol || key).toUpperCase(), row
+    ]));
+  }
+  throw new Error('BiQuote returned an invalid market payload');
+}
+
+async function getBiQuotePrices() {
+  const url = new URL('https://biquote.io/api/latest');
+  for (const symbol of BINER_KOIN_REFERENCE_SYMBOLS) url.searchParams.append('symbols', symbol);
+  const payload = await requestTickerJson(url.toString(), 'BiQuote');
+  const rows = normalizeBiQuoteRows(payload);
+  const now = Date.now();
+  const prices = new Map();
+  for (const asset of BINER_MARKET_ASSETS) {
+    const row = rows.get(asset.symbol);
+    if (!row || typeof row !== 'object') continue;
+    const bid = validPositiveNumber(row.bid);
+    const ask = validPositiveNumber(row.ask);
+    const midFromBook = Number.isFinite(bid) && Number.isFinite(ask) ? (bid + ask) / 2 : Number.NaN;
+    const price = validPositiveNumber(row.mid) || midFromBook || validPositiveNumber(row.last);
+    if (!Number.isFinite(price)) continue;
+    const timestampRaw = row.timestamp || row.lastQuoteAt || null;
+    const timestampMs = timestampRaw ? Date.parse(timestampRaw) : Number.NaN;
+    const suppliedAge = Number(row.quoteAgeSeconds);
+    const quoteAgeSeconds = Number.isFinite(suppliedAge) && suppliedAge >= 0
+      ? suppliedAge
+      : Number.isFinite(timestampMs) ? Math.max(0, (now - timestampMs) / 1000) : Number.POSITIVE_INFINITY;
+    const marketState = String(row.marketState || 'unknown').toLowerCase();
+    const stale = row.stale === true || quoteAgeSeconds > KOIN_MARKET_MAX_ENTRY_AGE_SECONDS;
+    const isLive = marketState === 'open' && !stale && quoteAgeSeconds <= KOIN_MARKET_MAX_ENTRY_AGE_SECONDS;
+    prices.set(asset.symbol, {
+      symbol: asset.symbol, price, bid: Number.isFinite(bid) ? bid : null,
+      ask: Number.isFinite(ask) ? ask : null,
+      change24h: Number.isFinite(Number(row.dayDiffPercent)) ? Number(row.dayDiffPercent) : null,
+      high24h: validPositiveNumber(row.high) || price,
+      low24h: validPositiveNumber(row.low) || price,
+      marketState, stale, isLive,
+      quoteAgeSeconds: Number.isFinite(quoteAgeSeconds) ? Math.ceil(quoteAgeSeconds) : null,
+      timestamp: Number.isFinite(timestampMs) ? new Date(timestampMs).toISOString() : null,
+      source: String(row.source || 'BiQuote')
     });
   }
-  markets.push({
-    symbol: 'USDT', base: 'USDT', quote: 'USD', name: MARKET_NAMES.USDT,
-    price: 1, change24h: 0, high24h: 1, low24h: 1, volume24h: 0,
-    prevPrice: 1, source, updatedAt: new Date(fetchedAt).toISOString()
-  });
-  return markets;
+  return prices;
 }
 
-async function getKrakenTickerPrices() {
+async function getKrakenCryptoFallback(missingSymbols) {
+  const pairBySymbol = {
+    BCHUSD: 'BCHUSD', BTCEUR: 'XBTEUR', BTCUSD: 'XBTUSD',
+    DOGEUSD: 'XDGUSD', ETHUSD: 'ETHUSD', LTCUSD: 'LTCUSD'
+  };
+  const requested = missingSymbols.map(symbol => pairBySymbol[symbol]).filter(Boolean);
+  if (!requested.length) return new Map();
   const payload = await requestTickerJson(
-    'https://api.kraken.com/0/public/Ticker?pair=PAXGUSD,XBTUSD,ETHUSD,BNBUSD,SOLUSD,XRPUSD',
-    'Kraken'
+    'https://api.kraken.com/0/public/Ticker?pair=' + encodeURIComponent(requested.join(',')),
+    'Kraken Public Ticker'
   );
   if (payload.error && payload.error.length) throw new Error(payload.error.join(', '));
-  if (!payload.result || typeof payload.result !== 'object') throw new Error('Kraken ticker response is invalid');
-  const prices = new Map();
-  for (const [pair, ticker] of Object.entries(payload.result)) {
-    const symbol = pair.includes('PAXG') ? 'PAXG' :
-      pair.includes('XBT') || pair.includes('BTC') ? 'BTC' :
-      pair.includes('ETH') ? 'ETH' : pair.includes('BNB') ? 'BNB' :
-      pair.includes('SOL') ? 'SOL' : pair.includes('XRP') ? 'XRP' : null;
-    if (!symbol) continue;
-    const price = Number(ticker && ticker.c && ticker.c[0]);
-    const open = Number(ticker && ticker.o);
-    const change = open > 0 ? ((price - open) / open) * 100 : Number.NaN;
-    const high24h = Number(ticker && ticker.h && (ticker.h[1] ?? ticker.h[0]));
-    const low24h = Number(ticker && ticker.l && (ticker.l[1] ?? ticker.l[0]));
-    const volume24h = Number(ticker && ticker.v && (ticker.v[1] ?? ticker.v[0])) * price;
-    if ([price, change, high24h, low24h, volume24h].every(Number.isFinite) &&
-        price > 0 && high24h > 0 && low24h > 0 && volume24h >= 0) {
-      prices.set(symbol, { price, change, high24h, low24h, volume24h });
-    }
-  }
-  if (REQUIRED_MARKET_BASES.some(symbol => !prices.has(symbol))) {
-    throw new Error('Kraken ticker response is incomplete');
-  }
-  return prices;
-}
-
-async function getBinanceTickerPrices() {
-  const requested = [...BINER_MARKET_ASSETS.map(asset => asset.symbol), 'PAXGUSDT'];
-  const symbols = encodeURIComponent(JSON.stringify(requested));
-  const hosts = ['https://data-api.binance.vision', 'https://api.binance.com'];
-  let lastError = null;
-  for (const host of hosts) {
-    try {
-      const payload = await requestTickerJson(host + '/api/v3/ticker/24hr?symbols=' + symbols, 'Binance Spot');
-      if (!Array.isArray(payload)) throw new Error('Binance Spot ticker response is invalid');
-      const symbolToBase = Object.fromEntries([
-        ...BINER_MARKET_ASSETS.map(asset => [asset.symbol, asset.base]),
-        ['PAXGUSDT', 'PAXG']
-      ]);
-      const prices = new Map();
-      for (const row of payload) {
-        const base = symbolToBase[row && row.symbol];
-        const price = Number(row && row.lastPrice);
-        const change = Number(row && row.priceChangePercent);
-        const high24h = Number(row && row.highPrice);
-        const low24h = Number(row && row.lowPrice);
-        const volume24h = Number(row && row.quoteVolume);
-        if (base && [price, change, high24h, low24h, volume24h].every(Number.isFinite) &&
-            price > 0 && high24h > 0 && low24h > 0 && volume24h >= 0) {
-          prices.set(base, { price, change, high24h, low24h, volume24h });
-        }
-      }
-      if (REQUIRED_MARKET_BASES.some(base => !prices.has(base))) {
-        throw new Error('Binance Spot ticker response is incomplete');
-      }
-      return prices;
-    } catch (error) { lastError = error; }
-  }
-  throw lastError || new Error('Binance Spot ticker is unavailable');
-}
-
-async function getOkxTickerPrices() {
-  const payload = await requestTickerJson(
-    'https://www.okx.com/api/v5/market/tickers?instType=SPOT',
-    'OKX Spot'
-  );
-  if (!payload || payload.code !== '0' || !Array.isArray(payload.data)) {
-    throw new Error('OKX Spot ticker response is invalid');
-  }
-  const symbolToBase = Object.fromEntries([
-    ...BINER_MARKET_ASSETS.map(asset => [asset.base + '-USDT', asset.base]),
-    ['PAXG-USDT', 'PAXG']
-  ]);
-  const prices = new Map();
-  for (const row of payload.data) {
-    const base = symbolToBase[row && row.instId];
-    if (!base) continue;
-    const price = Number(row.last);
-    const opening = Number(row.open24h);
-    const change = opening > 0 ? ((price - opening) / opening) * 100 : Number.NaN;
-    const high24h = Number(row.high24h);
-    const low24h = Number(row.low24h);
-    const volume24h = Number(row.volCcy24h);
-    if ([price, change, high24h, low24h, volume24h].every(Number.isFinite) &&
-        price > 0 && high24h > 0 && low24h > 0 && volume24h >= 0) {
-      prices.set(base, { price, change, high24h, low24h, volume24h });
-    }
-  }
-  if (REQUIRED_MARKET_BASES.some(base => !prices.has(base))) {
-    throw new Error('OKX Spot ticker response is incomplete for the 12 BINER assets');
-  }
-  return prices;
-}
-
-export async function getLiveMarketSnapshot() {
+  if (!payload.result || typeof payload.result !== 'object') throw new Error('Kraken returned an invalid ticker payload');
   const now = Date.now();
-  const cached = MARKET_TICKER_CACHE.data;
-  if (cached && now - MARKET_TICKER_CACHE.cachedAt < MARKET_TICKER_TTL_MS) {
-    return { ...cached, stale: now - MARKET_TICKER_CACHE.cachedAt > MARKET_TICKER_TTL_MS * 2 };
+  const prices = new Map();
+  const keyMatches = {
+    BCHUSD: key => key.includes('BCH') && key.includes('USD'),
+    BTCEUR: key => key.includes('XBT') && key.includes('EUR'),
+    BTCUSD: key => key.includes('XBT') && key.includes('USD'),
+    DOGEUSD: key => (key.includes('XDG') || key.includes('DOGE')) && key.includes('USD'),
+    ETHUSD: key => key.includes('ETH') && key.includes('USD'),
+    LTCUSD: key => key.includes('LTC') && key.includes('USD')
+  };
+  for (const symbol of missingSymbols) {
+    const found = Object.entries(payload.result).find(([key]) => keyMatches[symbol](key.toUpperCase()));
+    if (!found) continue;
+    const ticker = found[1] || {};
+    const bid = validPositiveNumber(ticker.b && ticker.b[0]);
+    const ask = validPositiveNumber(ticker.a && ticker.a[0]);
+    const last = validPositiveNumber(ticker.c && ticker.c[0]);
+    const price = Number.isFinite(bid) && Number.isFinite(ask) ? (bid + ask) / 2 : last;
+    if (!Number.isFinite(price)) continue;
+    const open = validPositiveNumber(ticker.o);
+    const change24h = Number.isFinite(open) ? ((price - open) / open) * 100 : null;
+    prices.set(symbol, {
+      symbol, price, bid: Number.isFinite(bid) ? bid : null,
+      ask: Number.isFinite(ask) ? ask : null, change24h,
+      high24h: validPositiveNumber(ticker.h && (ticker.h[1] || ticker.h[0])) || price,
+      low24h: validPositiveNumber(ticker.l && (ticker.l[1] || ticker.l[0])) || price,
+      marketState: 'open', stale: false, isLive: true,
+      quoteAgeSeconds: 0, timestamp: new Date(now).toISOString(),
+      source: 'Kraken Public Market Data'
+    });
   }
-  const providers = [
-    ['Binance Spot', getBinanceTickerPrices],
-    ['OKX Spot', getOkxTickerPrices]
-  ];
-  const failures = {};
-  for (const [source, load] of providers) {
+  return prices;
+}
+
+async function getKoinFxRates() {
+  const now = Date.now();
+  const cached = KOIN_FX_RATE_CACHE.data;
+  if (cached && now - KOIN_FX_RATE_CACHE.cachedAt < 6 * 60 * 60 * 1000) return cached;
+  const [usdPayload, eurPayload] = await Promise.all([
+    requestTickerJson('https://api.frankfurter.dev/v2/rate/usd/idr', 'Frankfurter USD/IDR'),
+    requestTickerJson('https://api.frankfurter.dev/v2/rate/eur/idr', 'Frankfurter EUR/IDR')
+  ]);
+  const readRate = payload => {
+    const row = Array.isArray(payload) ? payload[0] : payload;
+    const rate = validPositiveNumber(row && row.rate);
+    const date = String(row && row.date || '');
+    if (!Number.isFinite(rate) || !/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) {
+      throw new Error('Frankfurter returned an invalid currency rate');
+    }
+    return { rate, date };
+  };
+  const data = {
+    USD: readRate(usdPayload),
+    EUR: readRate(eurPayload),
+    source: 'Frankfurter'
+  };
+  KOIN_FX_RATE_CACHE.cachedAt = now;
+  KOIN_FX_RATE_CACHE.data = data;
+  return data;
+}
+
+function koinFromMarketPrice(price, fxToIdr) {
+  if (!Number.isFinite(price) || price <= 0 || !Number.isFinite(fxToIdr) || fxToIdr <= 0) return null;
+  const rupiah = price * fxToIdr;
+  if (!Number.isFinite(rupiah) || rupiah <= 0) return null;
+  return Math.ceil((rupiah - Number.EPSILON * Math.max(1, rupiah)) / 100);
+}
+
+export async function getLiveMarketSnapshot(options = {}) {
+  const force = options === true || Boolean(options && options.force);
+  const now = Date.now();
+  const cached = KOIN_MARKET_CACHE.data;
+  if (!force && cached && now - KOIN_MARKET_CACHE.cachedAt < KOIN_MARKET_TTL_MS) {
+    return { ...cached, stale: false };
+  }
+
+  let prices;
+  let biQuoteError = null;
+  try {
+    prices = await getBiQuotePrices();
+  } catch (error) {
+    biQuoteError = error instanceof Error ? error.message : 'BiQuote unavailable';
+    prices = new Map();
+  }
+
+  const missingCrypto = KOIN_CRYPTO_SYMBOLS.filter(symbol => {
+    const row = prices.get(symbol);
+    return !row || !row.isLive || row.stale || row.marketState !== 'open';
+  });
+  let krakenError = null;
+  if (missingCrypto.length) {
     try {
-      const prices = await load();
-      const fetchedAt = Date.now();
-      const data = {
-        source, isLive: true, stale: false,
-        updatedAt: new Date(fetchedAt).toISOString(),
-        markets: mapLiveMarketPrices(prices, source, fetchedAt)
-      };
-      MARKET_TICKER_CACHE.cachedAt = fetchedAt;
-      MARKET_TICKER_CACHE.data = data;
-      return data;
+      const fallback = await getKrakenCryptoFallback(missingCrypto);
+      for (const [symbol, row] of fallback) prices.set(symbol, row);
     } catch (error) {
-      failures[source] = error instanceof Error ? error.message : 'provider unavailable';
+      krakenError = error instanceof Error ? error.message : 'Kraken fallback unavailable';
     }
   }
-  if (cached && now - MARKET_TICKER_CACHE.cachedAt <= MARKET_TICKER_MAX_STALE_MS) {
-    return { ...cached, isLive: true, stale: true };
+
+  let fxRates = null;
+  let fxError = null;
+  try {
+    fxRates = await getKoinFxRates();
+  } catch (error) {
+    fxError = error instanceof Error ? error.message : 'Frankfurter rates unavailable';
   }
-  throw Object.assign(new Error('Semua sumber market publik belum dapat diakses: ' +
-    Object.entries(failures).map(([name, message]) => name + ': ' + message).join('; ')),
-    { status: 503, code: 'MARKET_DATA_UNAVAILABLE' });
+
+  const fetchedAt = Date.now();
+  const markets = BINER_MARKET_ASSETS.map(asset => {
+    const quote = prices.get(asset.symbol);
+    if (!quote) {
+      return {
+        ...asset, price: null, priceKoin: null, change24h: null, source: 'UNAVAILABLE',
+        marketState: 'unavailable', stale: true, isLive: false,
+        quoteAgeSeconds: null, timestamp: null, fxToIdr: null,
+        fxRateDate: null, fxSource: null
+      };
+    }
+    const fx = fxRates && fxRates[asset.quote];
+    const priceKoin = fx ? koinFromMarketPrice(quote.price, fx.rate) : null;
+    return {
+      ...asset, price: quote.price, priceKoin,
+      change24h: quote.change24h, bid: quote.bid, ask: quote.ask,
+      high24h: quote.high24h, low24h: quote.low24h,
+      marketState: quote.marketState, stale: quote.stale,
+      isLive: quote.isLive, quoteAgeSeconds: quote.quoteAgeSeconds,
+      timestamp: quote.timestamp || new Date(fetchedAt).toISOString(),
+      source: quote.source,
+      fxToIdr: fx ? fx.rate : null,
+      fxRateDate: fx ? fx.date : null,
+      fxSource: fx ? 'Frankfurter' : null
+    };
+  });
+
+  const complete = markets.every(row => Number.isFinite(Number(row.price)) && Number(row.price) > 0);
+  const conversionComplete = markets.every(row => Number.isFinite(Number(row.priceKoin)) && Number(row.priceKoin) >= 1);
+  const data = {
+    source: 'BiQuote / Kraken',
+    isLive: markets.some(row => row.isLive),
+    stale: markets.some(row => row.stale),
+    marketAvailable: complete,
+    conversionAvailable: conversionComplete,
+    conversionSource: fxRates ? 'Frankfurter' : 'UNAVAILABLE',
+    conversionRateDates: fxRates ? { USD: fxRates.USD.date, EUR: fxRates.EUR.date } : null,
+    updatedAt: new Date(fetchedAt).toISOString(),
+    marketMessage: [biQuoteError, krakenError, fxError].filter(Boolean).join('; ') || null,
+    markets
+  };
+  KOIN_MARKET_CACHE.cachedAt = fetchedAt;
+  KOIN_MARKET_CACHE.data = data;
+  return data;
 }
+
+export async function getKoinMarketEntrySnapshot(symbol) {
+  const normalized = String(symbol || '').trim().toUpperCase();
+  if (!BINER_KOIN_REFERENCE_SYMBOLS.includes(normalized)) {
+    throw Object.assign(new Error('Simbol market BINER tidak dikenal.'), { status: 400, code: 'INVALID_SYMBOL' });
+  }
+  const snapshot = await getLiveMarketSnapshot({ force: true });
+  const market = snapshot.markets.find(row => row.symbol === normalized);
+  if (!market || !Number.isFinite(Number(market.price)) || Number(market.price) <= 0) {
+    throw Object.assign(new Error('Harga market untuk ' + normalized + ' belum tersedia.'), { status: 503, code: 'MARKET_PRICE_UNAVAILABLE' });
+  }
+  if (market.marketState !== 'open' || market.stale || !market.isLive ||
+      !Number.isFinite(Number(market.quoteAgeSeconds)) ||
+      Number(market.quoteAgeSeconds) > KOIN_MARKET_MAX_ENTRY_AGE_SECONDS) {
+    throw Object.assign(new Error('Harga ' + normalized + ' tidak live atau pasar sedang tutup. Ronde belum dapat dimulai.'), { status: 503, code: 'MARKET_PRICE_NOT_LIVE' });
+  }
+  if (!Number.isFinite(Number(market.priceKoin)) || Number(market.priceKoin) < 1 ||
+      !Number.isFinite(Number(market.fxToIdr)) || Number(market.fxToIdr) <= 0 ||
+      !market.fxRateDate || !market.fxSource) {
+    throw Object.assign(new Error('Kurs Rupiah untuk konversi Koin belum tersedia.'), { status: 503, code: 'KOIN_CONVERSION_RATE_UNAVAILABLE' });
+  }
+  return {
+    price: Number(market.price),
+    currency: market.quote,
+    priceKoin: Number(market.priceKoin),
+    fxToIdr: Number(market.fxToIdr),
+    fxRateDate: market.fxRateDate,
+    fxSource: market.fxSource,
+    source: market.source,
+    priceAt: market.timestamp || snapshot.updatedAt,
+    quoteAgeSeconds: Number(market.quoteAgeSeconds)
+  };
+}
+
 export async function getLiveTradeMarketData(symbol, intervalKey = '1m') {
   const normalized = String(symbol || '').trim().toUpperCase();
   const interval = TRADE_INTERVALS[intervalKey];
