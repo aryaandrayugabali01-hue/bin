@@ -35,14 +35,21 @@ function binancePayload(includePaxg = true) {
   });
   return assets;
 }
-function coinGeckoPayload() {
-  return Object.fromEntries([
-    ...BINER_MARKET_ASSETS.map((asset, index) => [asset.coinGeckoId, {
-      usd: 100 + index,
-      usd_24h_change: index + 0.5
-    }]),
-    ['pax-gold', { usd: 3000, usd_24h_change: 0.5 }]
-  ]);
+function okxPayload(omitBase = null) {
+  const data = BINER_MARKET_ASSETS.filter(asset => asset.base !== omitBase).map((asset, index) => ({
+    instType: 'SPOT',
+    instId: asset.base + '-USDT',
+    last: String(100 + index),
+    open24h: '100',
+    high24h: String(110 + index),
+    low24h: String(90 + index),
+    volCcy24h: '100000'
+  }));
+  data.push({
+    instType: 'SPOT', instId: 'PAXG-USDT', last: '3000',
+    open24h: '2990', high24h: '3050', low24h: '2950', volCcy24h: '250000'
+  });
+  return { code: '0', msg: '', data };
 }
 function assertTwelveAssetSnapshot(snapshot, expectedSource) {
   assert.equal(snapshot.source, expectedSource);
@@ -106,18 +113,18 @@ test('market ticker uses Binance api.binance.com when its public data API host f
   }
 });
 
-test('market ticker falls back to CoinGecko when both Binance Spot hosts fail', async () => {
+test('market ticker falls back to public OKX Spot when both Binance hosts fail', async () => {
   resetCache();
   const calls = [];
   globalThis.fetch = async url => {
     const value = String(url);
     calls.push(value);
-    if (value.includes('coingecko.com')) return response(coinGeckoPayload());
+    if (value.includes('www.okx.com/api/v5/market/tickers')) return response(okxPayload());
     return response({ error: 'source offline' }, 503);
   };
   try {
     const snapshot = await getLiveMarketSnapshot();
-    assertTwelveAssetSnapshot(snapshot, 'CoinGecko');
+    assertTwelveAssetSnapshot(snapshot, 'OKX Spot');
     assert.equal(snapshot.markets.length, 14);
     assert.equal(calls.length, 3);
     for (const asset of BINER_MARKET_ASSETS) {
@@ -157,17 +164,12 @@ test('market ticker serves the last validated 12-asset snapshot for at most 60 s
   }
 });
 
-test('a partial Binance and CoinGecko snapshot never becomes a live 12-asset catalogue', async () => {
+test('a partial Binance and OKX snapshot never becomes a live 12-asset catalogue', async () => {
   resetCache();
-  const partial = Object.fromEntries(
-    BINER_MARKET_ASSETS.slice(0, 11).map((asset, index) => [asset.coinGeckoId, {
-      usd: 100 + index,
-      usd_24h_change: 1
-    }])
-  );
+  const partial = okxPayload('BCH');
   globalThis.fetch = async url => {
     const value = String(url);
-    if (value.includes('coingecko.com')) return response(partial);
+    if (value.includes('www.okx.com/api/v5/market/tickers')) return response(partial);
     return response({ error: 'offline' }, 503);
   };
   try {
