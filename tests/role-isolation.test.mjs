@@ -68,3 +68,19 @@ test('role-specific API routes reject direct access without any session cookie',
     assert.equal(response.status, 401, 'missing session must reject ' + path);
   }
 });
+
+test('Owner session copied into the Admin cookie namespace cannot access non-Koin Admin APIs', async () => {
+  for (const path of ['/api/admin/users', '/api/admin/audit']) {
+    const response = await app.fetch(
+      new Request('https://biner.web.id' + path, {
+        method: 'GET',
+        headers: { cookie: 'biner_admin_session=owner-token' }
+      }),
+      env,
+      {}
+    );
+    assert.equal(response.status, 403, 'Owner token copied into Admin cookie must not access ' + path);
+    const body = await response.json();
+    assert.equal(body.ok, false);
+  }
+});
