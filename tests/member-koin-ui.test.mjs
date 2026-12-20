@@ -358,5 +358,5 @@ test('Member Market Reference supports 12 pairs and cannot determine Koin outcom
   assert.match(all,/harga bukan penentu hasil ronde/);
   assert.match(ui,/Market hanya referensi visual/);
   assert.match(ui,/memberKoinConnectMarketSocket/);
-  assert.match(ui,/data-api\.binance\.vision/);
+  assert.match(ui,/wss:\/\/data-stream\.binance\.vision/);
 });
