@@ -4670,7 +4670,7 @@ async function adminView(){
   let readNoticeIds=[];
   try{const saved=JSON.parse(localStorage.getItem(noticeStorageKey)||'[]');if(Array.isArray(saved))readNoticeIds=saved.map(String);}catch{}
   const readNoticeSet=new Set(readNoticeIds);
-  const auditNoticeLabels={USER_REGISTERED:'Anggota baru terdaftar',USER_FROZEN:'Akun anggota dibekukan',USER_UNFROZEN:'Akun anggota diaktifkan kembali',SYSTEM_PAUSED:'Kontrol sistem dijeda',SYSTEM_RESUMED:'Kontrol sistem dilanjutkan',ADMIN_CREATED:'Akun Admin dibuat',ADMIN_DISABLED:'Akun Admin dinonaktifkan'};
+  const auditNoticeLabels={USER_REGISTERED:'Anggota baru terdaftar',USER_FROZEN:'Akun anggota dibekukan',USER_UNFROZEN:'Akun anggota diaktifkan kembali'};
   const auditNoticeItems=logs.filter(function(item){return Object.prototype.hasOwnProperty.call(auditNoticeLabels,String(item.action||''));}).map(function(item){
     return {id:'audit:'+String(item.id),title:auditNoticeLabels[item.action],detail:String(item.entity_type||'Aktivitas akun'),created_at:item.created_at||'',read:readNoticeSet.has('audit:'+String(item.id))};
   });
