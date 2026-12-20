@@ -198,7 +198,7 @@ function validPositiveNumber(value) {
 }
 
 function normalizeBiQuoteRows(payload) {
-  const root = payload && (payload.data || payload.quotes || payload.ticks || payload);
+  const root = payload && (payload.data || payload.quotes || payload.ticks || payload.result || payload);
   if (Array.isArray(root)) {
     return new Map(root.map(row => [String(row && row.symbol || '').toUpperCase(), row]));
   }

@@ -288,7 +288,7 @@ async function startRound(env, user, request, body) {
       policy_scope,effective_winrate_bp,policy_version,global_policy_version,user_policy_version,
       distribution_mode,policy_effective_at,policy_resolved_at,target_user_id,policy_snapshot_json,
       idempotency_key,starts_at,ends_at,created_at
-    ) SELECT ?,?,?,?,?,?,'RUNNING',?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?
+    ) SELECT ?,?,?,?,?,?,'RUNNING',?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?
     WHERE EXISTS (
       SELECT 1 FROM koin_policy_control
       WHERE singleton_id=1 AND is_paused=0

@@ -63,7 +63,7 @@ test('Arena asset selection follows the approved 12 clean Market Reference symbo
   assert.match(selector,/BINER_KOIN_MARKET_ASSETS/);
   assert.match(selector,/data-koin-asset-select/);
   assert.match(selector,/data-member-market-price/);
-  assert.doesNotMatch(catalog,/XAU\/USD|EUR\/USD/);
+  assert.doesNotMatch(marketAssets,/\\.vxc|CENT/);
   assert.match(ui,/if\(b\.dataset\.koinSymbolSelect\)/);
 });
 
@@ -98,7 +98,7 @@ test('Arena stage selector is local-only and preview does not submit a round', (
   assert.match(modal,/data-koin-asset-search/);
   assert.match(modal,/BINER_KOIN_MARKET_ASSETS/);
   assert.match(modal,/data-member-market-price/);
-  assert.match(modal,/referensi visual/);
+  assert.match(modal,/Winrate server/);
   assert.doesNotMatch(modal,/XAU\/USD|EUR\/USD/);
   assert.doesNotMatch(modal,/api\s*\(/);
   assert.match(ui,/if\(kind==='preview'\)return memberKoinConfirmHtml/);
@@ -355,7 +355,9 @@ test('Member Market Reference uses the approved symbols and Winrate-only outcome
   assert.match(arena,/Harga dikonversi ke Koin dengan patokan Rp100 per Koin/);
   assert.match(arena,/Hasil ronde ditentukan server melalui policy Winrate/);
   assert.match(all,/Feed harga publik/);
-  assert.match(ui,/Market hanya referensi visual/);
-  assert.match(ui,/memberKoinConnectMarketSocket/);
-  assert.match(ui,/wss:\/\/data-stream\.binance\.vision/);
+  assert.match(ui,/memberKoinStartMarketFeed/);
+  assert.match(ui,/window\.setInterval\(refreshMarket,5000\)/);
+  assert.match(ui,/Harga masuk final diambil ulang oleh server/);
+  assert.match(ui,/Harga Masuk/);
+  assert.doesNotMatch(ui,/wss:\/\/data-stream\.binance\.vision|\.vxc/);
 });
