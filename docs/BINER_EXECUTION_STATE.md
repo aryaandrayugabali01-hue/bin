@@ -480,3 +480,24 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 - Open: independent Owner security review; Owner and verified Member setup; production policy/migration acceptance; manual snapshot restore run; production D1 restore/undo; Worker rollback; branch protection; public/auth browser and live Market Reference acceptance.
 
 **Next exact action:** finish PR #102 exact-head tests and independent security review; then run the manual snapshot workflow against the current production snapshot into local D1, and gather the remaining production/browser/recovery evidence before any controlled release.
+
+
+## 18. Market symbol, live entry price and Rp100/Koin display amendment — 2026-12-20
+
+**BOS authority:** use exactly the 12 symbols shown in the supplied Cent account instrument list without the .vxc or CENT suffix; convert the displayed market instrument price using 1 Koin = Rp100; use the live market quote as the server-captured round entry price; keep MENANG/KALAH determined only by effective Winrate; and make History reflect the saved entry snapshot.
+
+**Approved catalogue:** XAGUSD, XAUUSD, AUDUSD, EURUSD, GBPUSD, NZDUSD, BCHUSD, BTCEUR, BTCUSD, DOGEUSD, ETHUSD and LTCUSD, grouped Metals / FX Majors / Crypto. Older symbols are not allowed for new rounds; database legacy values remain only for historical compatibility.
+
+**Quote and conversion contract:**
+- BiQuote public market-data batch endpoint is primary; Kraken public ticker is a crypto fallback where BiQuote has no fresh quote.
+- Frankfurter supplies dated USD/IDR and EUR/IDR reference rates. These are daily/dated reference rates, not live intraday FX quotes.
+- Whole-Koin display estimate is ceil(marketPrice × datedQuoteCurrencyToIDR ÷ 100).
+- New round acceptance requires a positive, open, non-stale quote no older than 30 seconds and a valid conversion reference.
+- The server fetches the quote at round start, saves raw price/currency/Koin estimate/FX rate/date/source/quote timestamp/age to the round record, and protects those fields from settlement-time mutation.
+- Member History/Detail reads that frozen entry snapshot, never a later market price or FX rate.
+
+**Outcome boundary:** market price is entry/reference data only. It does not determine MENANG/KALAH, Winrate, payout or settlement. Effective server-side Global/Per User Winrate remains the sole outcome driver. Existing 1.85x–1.95x payout rule is unchanged. Rp100/Koin is only a market-instrument display conversion and does not enable wallet conversion, cash redemption or withdrawal.
+
+**Implementation:** PR #136, branch feat/koin-market-assets-12-20261220. Current code changes include clean symbol catalogue, BiQuote/Kraken/Frankfurter market-data resolver, new round entry snapshot columns and immutable D1 trigger, Member price display/refresh and History display. Exact-head validation is required; earlier CI #2175 failed on stale test assertions before this amendment and is not acceptance evidence.
+
+**Production:** no production DB migration, Worker deployment, traffic shift or production data mutation has been made. **Gate 0 remains NOT GO.**
