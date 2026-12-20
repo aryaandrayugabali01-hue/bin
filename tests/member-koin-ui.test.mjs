@@ -41,8 +41,8 @@ test('Koin Member screens do not render legacy IDR, trading or sample-balance co
   for (const [name,start,end] of names) {
     const page=blockBetween(ui,start,end);
     const legacyCashLabels=name==='arena'||name==='log'
-      ? /DATA CONTOH|Saldo IDR virtual|Rise\\s*\\/\\s*Fall|Deposit|Penarikan/i
-      : /DATA CONTOH|IDR|Rp\\s*\\d|Rise\\s*\\/\\s*Fall|Deposit|Penarikan/i;
+      ? /DATA CONTOH|Saldo IDR virtual|Rise.*Fall|Deposit|Penarikan/i
+      : /DATA CONTOH|IDR|Rp *[0-9]|Rise.*Fall|Deposit|Penarikan/i;
     assert.doesNotMatch(page,legacyCashLabels,name+' must not show legacy financial simulator labels');
     assert.doesNotMatch(page,/\bapi\s*\(/,name+' must not call production APIs');
   }
@@ -357,7 +357,7 @@ test('Member Market Reference uses the approved symbols and Winrate-only outcome
   for(const symbol of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'])assert.ok(marketAssets.includes(symbol));
   assert.match(arena,/Harga dikonversi ke Koin dengan patokan Rp100 per Koin/);
   assert.match(arena,/Hasil ronde ditentukan server melalui policy Winrate/);
-  assert.match(all,/Feed publik BiQuote\\/Kraken/);
+  assert.ok(all.includes('Feed publik BiQuote/Kraken'));
   assert.match(ui,/memberKoinStartMarketFeed/);
   assert.match(ui,/window\.setInterval\(refreshMarket,5000\)/);
   assert.match(ui,/Harga masuk final diambil ulang oleh server/);
