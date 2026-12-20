@@ -81,6 +81,19 @@ function memberRequest(path, token, body) {
     body:JSON.stringify(body)
   });
 }
+
+function adminRequest(path, token, body) {
+  return new Request('https://biner.test'+path,{
+    method:'POST',
+    headers:{
+      Cookie:'biner_admin_session='+encodeURIComponent(token),
+      Origin:'https://biner.test',
+      'Sec-Fetch-Site':'same-origin',
+      'Content-Type':'application/json'
+    },
+    body:JSON.stringify(body)
+  });
+}
 const context = { waitUntil(){} };
 
 test('revoked Owner generation cannot freeze an Admin after currentUser has resolved', async t => {
@@ -159,4 +172,30 @@ test('revoked Owner generation cannot recover a new Owner session', async t => {
   assert.equal(body.error?.code,'SESSION_GENERATION_CHANGED');
   assert.equal(Number(database.prepare('SELECT COUNT(*) AS count FROM sessions WHERE user_id=?').get(ownerId).count),0);
   assert.equal(Number(database.prepare("SELECT COUNT(*) AS count FROM audit_logs WHERE action='OWNER_SESSION_RECOVERED'").get().count),0);
+});
+
+test('revoked Admin generation cannot change Member status after currentUser has resolved', async t => {
+  const {database,env}=await makeEnvironment();
+  t.after(()=>database.close());
+  const adminId=randomUUID(), memberId=randomUUID();
+  const adminToken='admin-status-race-token-000000000000000000000001';
+  insertUser(database,adminId,'admin','admin-race@biner.test');
+  insertUser(database,memberId,'user','member-race@biner.test');
+  await insertSession(database,adminToken,adminId);
+
+  // Revoke the Admin after currentUser() has resolved but before its write batch.
+  env.DB.beforeBatch=async()=>{
+    database.prepare('UPDATE users SET auth_epoch=auth_epoch+1 WHERE id=?').run(adminId);
+    database.prepare('DELETE FROM sessions WHERE user_id=?').run(adminId);
+  };
+  const response=await worker.fetch(
+    adminRequest('/api/admin/users/'+memberId+'/status',adminToken,{status:'FROZEN'}),
+    env,context
+  );
+  const body=await response.json();
+  assert.equal(response.status,401,JSON.stringify(body));
+  assert.equal(body.error?.code,'SESSION_GENERATION_CHANGED');
+  assert.equal(database.prepare('SELECT status FROM users WHERE id=?').get(memberId).status,'ACTIVE');
+  assert.equal(Number(database.prepare("SELECT COUNT(*) AS count FROM audit_logs WHERE action='USER_FROZEN'").get().count),0);
+  assert.equal(Number(database.prepare('SELECT COUNT(*) AS count FROM sessions WHERE user_id=?').get(adminId).count),0);
 });
