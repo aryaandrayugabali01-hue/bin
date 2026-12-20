@@ -352,8 +352,11 @@ test('An uncertain Member round request reuses its original payload and idempote
 });
 
 test('Member Market Reference uses the approved symbols and Winrate-only outcomes',()=>{
+  const home=blockBetween(ui,'function memberKoinHomeView(){','function memberKoinArenaView(){');
   const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinAllSymbolsView(){');
   const all=blockBetween(ui,'function memberKoinAllSymbolsView(){','function memberKoinModalHtml(kind){');
+  assert.ok(home.includes('Feed publik BiQuote/Kraken'));
+  assert.ok(home.includes('harga live menjadi harga masuk'));
   for(const symbol of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'])assert.ok(marketAssets.includes(symbol));
   assert.match(arena,/Harga dikonversi ke Koin dengan patokan Rp100 per Koin/);
   assert.match(arena,/Hasil ronde ditentukan server melalui policy Winrate/);

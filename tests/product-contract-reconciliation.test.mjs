@@ -67,7 +67,7 @@ test('Current product metadata and README describe a non-cash Koin game with a 5
   assert.match(readme, /maximum of 50,000\.00 Koin/);
   assert.doesNotMatch(readme, /maximum of 100,000 Koin/);
   assert.match(readme, /The display conversion uses 1 Koin = Rp100/);
-  assert.match(readme, /Market prices never affect outcome or payout/);
+  assert.match(readme, /market prices never affect outcome or payout/);
   assert.match(readme, /not Member wallet balances or cash redemption/);
   assert.doesNotMatch(readme, /asset_price_idr/);
   assert.match(engine, /const MAX_ROUND_STAKE_CENTS = 50000 \* 100;/);

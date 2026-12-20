@@ -308,7 +308,7 @@ async function getKoinFxRates() {
     const row = Array.isArray(payload) ? payload[0] : payload;
     const rate = validPositiveNumber(row && row.rate);
     const date = String(row && row.date || '');
-    if (!Number.isFinite(rate) || !/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) {
+    if (!Number.isFinite(rate) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
       throw new Error('Frankfurter returned an invalid currency rate');
     }
     return { rate, date };
