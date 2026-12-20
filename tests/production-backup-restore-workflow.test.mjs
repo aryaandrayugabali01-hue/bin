@@ -52,7 +52,7 @@ test('restored snapshot verifier requires the auth epoch migration 0035, canonic
 const verifierPath = fileURLToPath(new URL('../scripts/verify-restored-production-d1.mjs', import.meta.url));
 
 function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin') {
-  const migrations = Array.from({ length: 34 }, (_, index) => {
+  const migrations = Array.from({ length: 35 }, (_, index) => {
     const id = index + 1;
     const names = {
       30:'0030_koin_canonical_market_reference_symbols.sql',
