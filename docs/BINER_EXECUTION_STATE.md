@@ -467,3 +467,48 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 - Open: independent Owner security review; Owner and verified Member setup; production policy/migration acceptance; manual snapshot restore run; production D1 restore/undo; Worker rollback; branch protection; public/auth browser and live Market Reference acceptance.
 
 **Next exact action:** finish PR #102 exact-head tests and independent security review; then run the manual snapshot workflow against the current production snapshot into local D1, and gather the remaining production/browser/recovery evidence before any controlled release.
+
+
+## 18. Member post-login dashboard daily data audit — 2026-12-21
+
+**Base main HEAD:** `ac7b098e41629b8580c609d7ed54e19127d621fd`.  
+**Review branch:** `fix/member-dashboard-wib-daily-stats-20261221`.  
+**Scope:** authenticated Member UI and its existing Koin account-read endpoint. No auth, route ownership, account isolation, transaction creation, policy, provisioning, or payment flow changes.
+
+### Audit coverage and findings
+
+The Member screens were checked against the supplied 20-screen visual reference and the current `src/ui.js`, `src/koin-engine.js`, and regression coverage:
+
+1. Authenticated Member shell, global header, notification bell, drawer, and bottom navigation.
+2. Primary tab order: Home, Arena, Log, Profile; secondary-page navigation and back behavior.
+3. Home wallet summary, current active-round count, daily P/L, result counts, and latest rounds.
+4. Arena canonical symbols, permitted durations, Koin limits, server readiness, and confirmation flow.
+5. Round detail, Log filters, Top Up disabled state, and settlement result modal.
+6. Profile identity, masked contact details, account edit, password flow, and verification status.
+7. Notification inbox filters and notification detail/read flow.
+8. Settings/help disclosures, mobile CSS breakpoints, and consistency with the closed-loop Koin product boundary.
+
+**Defects found:**
+- Home's `Hari Ini` panel used `rounds` counters from `GET /api/koin/account`, but that payload aggregated every round in the Member account. The label therefore misrepresented lifetime counts and winrate as daily statistics.
+- Home calculated daily P/L from `createdAt` and only the last 100 rounds. Rounds created on one WIB date and settled on another could be attributed to the wrong day; older same-day results could also be omitted.
+- An account with `is_verified=false` was labelled `BELUM TERSEDIA`, conflating its actual verification state with the missing application/document-submission service.
+- Help described the chart as an educational pattern signal, while the active product screen and disclosure define it only as Market Reference.
+
+### Changes on the review branch
+
+- Added `jakartaDayRange()` and a server-side daily aggregate bounded by WIB midnight. Daily P/L uses the actual settlement date and sums winning profit less losing stake.
+- Kept the lifetime `rounds` aggregate intact and returned a separate `today` summary containing WIB date, finished, wins, losses, net Koin, and daily winrate.
+- Member Home now renders daily values from that dedicated server summary; the currently active-round count remains an account-wide live count.
+- Verification now displays `BELUM TERVERIFIKASI` when the account flag is false and independently explains that document submission/review is not available in the current backend.
+- Help now explains the chart as Market Reference; price movement does not determine the server-side result.
+- Added deterministic WIB-midnight and account API regression tests, plus Member Home/Profile/Help rendering checks.
+
+### Product and operational boundaries
+
+- Top Up remains a disabled `Segera Hadir` placeholder. No payment, invoice, deposit, Koin purchase, conversion, or balance mutation was introduced.
+- Market quotes remain explicitly unavailable in the Member Koin views. The existing public market endpoint does not provide the complete four-symbol canonical set (`BTC/USDT`, `ETH/USDT`, `XAU/USD`, `EUR/USD`) on equivalent quote contracts; PAXG is a proxy and is not silently relabelled as XAU/USD.
+- The latest Library file `BINER_Member_v1.1_ACUAN_TERKINI_REVISI_3_2026-12-20.zip` was located, but Library access did not provide an authorized raw-byte materialization path and file reading failed. Its SHA-256 and contents therefore remain **belum diketahui** in this execution. This audit does not claim to have revalidated the newest ZIP.
+- GitHub CI is the required runtime/source validation because a local repository checkout was unavailable in this session. PR validation status is pending at this checkpoint.
+- No production D1 query/write, migration, Koin provisioning, round, settlement, Worker deployment, traffic change, or merge to `main` was performed. Authenticated Android screenshots and viewport-specific visual acceptance remain outstanding.
+
+**Files changed:** `src/koin-engine.js`, `src/ui.js`, `tests/koin-engine.test.mjs`, `tests/member-koin-ui.test.mjs`, and this checkpoint.
