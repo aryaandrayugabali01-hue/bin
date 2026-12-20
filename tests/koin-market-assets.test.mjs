@@ -87,29 +87,36 @@ test('Binance Spot is the primary complete 12-asset market snapshot', async () =
   }
 });
 
-test('CoinGecko fallback returns the same complete 12-asset catalogue', async () => {
+test('No-key OKX Spot fallback returns the same complete 12-asset catalogue', async () => {
   resetMarketCache();
-  const geckoPrices = Object.fromEntries(
-    BINER_MARKET_ASSETS.map((asset, index) => [asset.coinGeckoId, {
-      usd: 10 + index,
-      usd_24h_change: index - 3.5
-    }])
-  );
-  geckoPrices['pax-gold'] = { usd: 3000, usd_24h_change: 0.1 };
+  const okxPayload = {
+    code: '0',
+    msg: '',
+    data: [
+      ...BINER_MARKET_ASSETS.map((asset, index) => ({
+        instType: 'SPOT', instId: asset.base + '-USDT',
+        last: String(10 + index), open24h: '10',
+        high24h: String(11 + index), low24h: String(9 + index), volCcy24h: '123456'
+      })),
+      { instType: 'SPOT', instId: 'PAXG-USDT', last: '3000', open24h: '2990',
+        high24h: '3050', low24h: '2950', volCcy24h: '200000' }
+    ]
+  };
   globalThis.fetch = async url => {
     const parsed = new URL(String(url));
     if (parsed.hostname.includes('binance')) return jsonResponse({ error: 'temporarily unavailable' }, 503);
-    if (parsed.hostname === 'api.coingecko.com') return jsonResponse(geckoPrices);
+    if (parsed.hostname === 'www.okx.com') return jsonResponse(okxPayload);
     throw new Error('Unexpected provider ' + parsed.hostname);
   };
   try {
     const snapshot = await getLiveMarketSnapshot();
-    assert.equal(snapshot.source, 'CoinGecko');
+    assert.equal(snapshot.source, 'OKX Spot');
     assert.equal(snapshot.isLive, true);
     for (const asset of BINER_MARKET_ASSETS) {
       const row = snapshot.markets.find(item => item.base === asset.base);
       assert.ok(row, 'missing fallback asset ' + asset.base);
       assert.equal(row.price, 10 + BINER_MARKET_ASSETS.indexOf(asset));
+      assert.equal(row.source, 'OKX Spot');
     }
   } finally {
     globalThis.fetch = originalFetch;
