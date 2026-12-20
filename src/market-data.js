@@ -296,27 +296,35 @@ async function getBinanceTickerPrices() {
   throw lastError || new Error('Binance Spot ticker is unavailable');
 }
 
-async function getCoinGeckoTickerPrices() {
-  const ids = [...BINER_MARKET_ASSETS.map(asset => asset.coinGeckoId), 'pax-gold'];
+async function getOkxTickerPrices() {
   const payload = await requestTickerJson(
-    'https://api.coingecko.com/api/v3/simple/price?ids=' + encodeURIComponent(ids.join(',')) +
-      '&vs_currencies=usd&include_24hr_change=true',
-    'CoinGecko'
+    'https://www.okx.com/api/v5/market/tickers?instType=SPOT',
+    'OKX Spot'
   );
-  const mapping = Object.fromEntries([
-    ...BINER_MARKET_ASSETS.map(asset => [asset.coinGeckoId, asset.base]),
-    ['pax-gold', 'PAXG']
+  if (!payload || payload.code !== '0' || !Array.isArray(payload.data)) {
+    throw new Error('OKX Spot ticker response is invalid');
+  }
+  const symbolToBase = Object.fromEntries([
+    ...BINER_MARKET_ASSETS.map(asset => [asset.base + '-USDT', asset.base]),
+    ['PAXG-USDT', 'PAXG']
   ]);
   const prices = new Map();
-  for (const [id, base] of Object.entries(mapping)) {
-    const price = Number(payload && payload[id] && payload[id].usd);
-    const change = Number(payload && payload[id] && payload[id].usd_24h_change);
-    if (Number.isFinite(price) && price > 0 && Number.isFinite(change)) {
-      prices.set(base, { price, change, high24h: price, low24h: price, volume24h: 0 });
+  for (const row of payload.data) {
+    const base = symbolToBase[row && row.instId];
+    if (!base) continue;
+    const price = Number(row.last);
+    const opening = Number(row.open24h);
+    const change = opening > 0 ? ((price - opening) / opening) * 100 : Number.NaN;
+    const high24h = Number(row.high24h);
+    const low24h = Number(row.low24h);
+    const volume24h = Number(row.volCcy24h);
+    if ([price, change, high24h, low24h, volume24h].every(Number.isFinite) &&
+        price > 0 && high24h > 0 && low24h > 0 && volume24h >= 0) {
+      prices.set(base, { price, change, high24h, low24h, volume24h });
     }
   }
   if (REQUIRED_MARKET_BASES.some(base => !prices.has(base))) {
-    throw new Error('CoinGecko fallback response is incomplete for the 12 BINER assets');
+    throw new Error('OKX Spot ticker response is incomplete for the 12 BINER assets');
   }
   return prices;
 }
@@ -329,7 +337,7 @@ export async function getLiveMarketSnapshot() {
   }
   const providers = [
     ['Binance Spot', getBinanceTickerPrices],
-    ['CoinGecko', getCoinGeckoTickerPrices]
+    ['OKX Spot', getOkxTickerPrices]
   ];
   const failures = {};
   for (const [source, load] of providers) {
