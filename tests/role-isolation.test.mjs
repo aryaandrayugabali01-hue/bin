@@ -16,15 +16,17 @@ const env = {
         const statement = {
           values: [],
           bind(...values) { this.values = values; return this; },
-          first: async () => this.values[0] === ownerTokenHash ? ({
-            id: 'qa-owner',
-            email: 'owner@biner.test',
-            phone: null,
-            display_name: 'QA Owner',
-            role: 'owner',
-            status: 'ACTIVE',
-            session_auth_epoch: 0
-          }) : null
+          first: async function () {
+            return this.values[0] === ownerTokenHash ? ({
+              id: 'qa-owner',
+              email: 'owner@biner.test',
+              phone: null,
+              display_name: 'QA Owner',
+              role: 'owner',
+              status: 'ACTIVE',
+              session_auth_epoch: 0
+            }) : null;
+          }
         };
         return statement;
       }
