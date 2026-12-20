@@ -3807,7 +3807,7 @@ const PUBLIC_FOOTER_HTML = ${JSON.stringify(PUBLIC_FOOTER_HTML)};
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LEVERAGE_OPTIONS=Object.freeze([5,10,20,40,80,160]);
 function portalFromPath(pathname,search){let path=String(pathname||'/');while(path.length>1&&path.endsWith('/'))path=path.slice(0,-1);path=path||'/';const params=new URLSearchParams(search||'');if(path==='/admin'||path==='/admin/login'||params.has('admin'))return 'admin';if(path==='/owner'||path==='/owner/login'||params.has('owner'))return 'owner';return 'user';}
-const state={user:null,dipayInvoice:null,page:'home',koinArenaMode:'assets',koinSelectedDuration:'60s',koinSelectedAmount:'',koinLastResult:null,koinPolicy:null,koinAccount:null,koinRoundStats:null,koinRounds:[],koinLedger:[],koinError:'',koinSelectedRound:null,koinSelectedLedgerItem:null,koinSelectedNotification:null,koinBusy:false,koinRefreshing:false,koinRefreshTimer:null,koinRefreshInterval:0,koinLogTab:'games',koinLogFilter:'all',koinLogFrom:'',koinLogTo:'',memberBackStack:[],listPages:{},systemPaused:false,systemPauseReason:'',wallet:[],walletTotalIdr:null,market:[],marketLive:false,marketStale:false,marketSource:'',marketUpdatedAt:'',positions:[],transactions:[],txTab:'deposit',txSearch:'',txFilter:'all',showPhone:false,showBankAccount:false,tab:new URLSearchParams(location.search).get('auth')==='register'?'register':'login',portal:portalFromPath(location.pathname,location.search),registerStep:'phone',registerPhone:'',ownerTab:'home',ownerActivityType:'all',ownerActivityOffset:0,ownerActivitySearch:'',ownerActivityFrom:'',ownerActivityTo:'',ownerNotificationCount:null,adminPendingTransactionCount:null,adminNotificationsOpen:false,adminNotificationItems:[],adminAudioContext:null,adminSoundReady:false,mouDocuments:[],mouLoading:false,margin:'10',symbol:'PAXG',side:'LONG',tradeQuantity:'0.01',tradeMultiplier:5,tradePeriod:'1m',tradeChartType:'candles',tradeMarket:null,globalMenuOpen:false,tradeMarketError:'',tradeMarketLoading:false,tradeMarketKey:'',tradeMarketRequestId:0,tradeMarketTimer:null,tradeConfirm:null,tradeResult:null,tradeBusy:false,exchangeFrom:'IDR',exchangeAmount:'',exchangeUseAll:false,exchangeRate:null,exchangeRateSource:'',exchangeRateUpdatedAt:'',admin:{},heroIndex:0,heroTimer:null,notifications:[],notificationsUnread:0,notificationsError:'',notificationsOpen:false,busy:false,formSubmitBusy:false};
+const state={user:null,dipayInvoice:null,page:'home',koinArenaMode:'assets',koinSelectedDuration:'60s',koinSelectedAmount:'',koinLastResult:null,koinPolicy:null,koinAccount:null,koinRoundStats:null,koinTodayStats:null,koinRounds:[],koinLedger:[],koinError:'',koinSelectedRound:null,koinSelectedLedgerItem:null,koinSelectedNotification:null,koinBusy:false,koinRefreshing:false,koinRefreshTimer:null,koinRefreshInterval:0,koinLogTab:'games',koinLogFilter:'all',koinLogFrom:'',koinLogTo:'',memberBackStack:[],listPages:{},systemPaused:false,systemPauseReason:'',wallet:[],walletTotalIdr:null,market:[],marketLive:false,marketStale:false,marketSource:'',marketUpdatedAt:'',positions:[],transactions:[],txTab:'deposit',txSearch:'',txFilter:'all',showPhone:false,showBankAccount:false,tab:new URLSearchParams(location.search).get('auth')==='register'?'register':'login',portal:portalFromPath(location.pathname,location.search),registerStep:'phone',registerPhone:'',ownerTab:'home',ownerActivityType:'all',ownerActivityOffset:0,ownerActivitySearch:'',ownerActivityFrom:'',ownerActivityTo:'',ownerNotificationCount:null,adminPendingTransactionCount:null,adminNotificationsOpen:false,adminNotificationItems:[],adminAudioContext:null,adminSoundReady:false,mouDocuments:[],mouLoading:false,margin:'10',symbol:'PAXG',side:'LONG',tradeQuantity:'0.01',tradeMultiplier:5,tradePeriod:'1m',tradeChartType:'candles',tradeMarket:null,globalMenuOpen:false,tradeMarketError:'',tradeMarketLoading:false,tradeMarketKey:'',tradeMarketRequestId:0,tradeMarketTimer:null,tradeConfirm:null,tradeResult:null,tradeBusy:false,exchangeFrom:'IDR',exchangeAmount:'',exchangeUseAll:false,exchangeRate:null,exchangeRateSource:'',exchangeRateUpdatedAt:'',admin:{},heroIndex:0,heroTimer:null,notifications:[],notificationsUnread:0,notificationsError:'',notificationsOpen:false,busy:false,formSubmitBusy:false};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=(n,d=2)=>Number(n||0).toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
 const key=()=>crypto.randomUUID();
@@ -4909,7 +4909,7 @@ async function loadMemberKoinData(options={}){
  if(includeLedger)requests.push(api('/api/koin/ledger?limit=100'));
  const results=await Promise.allSettled(requests);
  if(results[0].status==='fulfilled')state.koinPolicy=results[0].value;
- if(results[1].status==='fulfilled'){state.koinAccount=results[1].value.account||null;state.koinRoundStats=results[1].value.rounds||null;}
+ if(results[1].status==='fulfilled'){state.koinAccount=results[1].value.account||null;state.koinRoundStats=results[1].value.rounds||null;state.koinTodayStats=results[1].value.today||null;}
  let transitioned=false;
  if(results[2].status==='fulfilled'){
   const next=Array.isArray(results[2].value.rounds)?results[2].value.rounds:[];
@@ -4919,7 +4919,7 @@ async function loadMemberKoinData(options={}){
  if(includeLedger&&results[3]&&results[3].status==='fulfilled')state.koinLedger=Array.isArray(results[3].value.ledger)?results[3].value.ledger:[];
  if(transitioned){
   const fresh=await Promise.allSettled([api('/api/koin/account'),includeLedger?api('/api/koin/ledger?limit=100'):Promise.resolve(null)]);
-  if(fresh[0].status==='fulfilled'){state.koinAccount=fresh[0].value.account||state.koinAccount;state.koinRoundStats=fresh[0].value.rounds||state.koinRoundStats;}
+  if(fresh[0].status==='fulfilled'){state.koinAccount=fresh[0].value.account||state.koinAccount;state.koinRoundStats=fresh[0].value.rounds||state.koinRoundStats;state.koinTodayStats=fresh[0].value.today||state.koinTodayStats;}
   if(includeLedger&&fresh[1].status==='fulfilled')state.koinLedger=Array.isArray(fresh[1].value.ledger)?fresh[1].value.ledger:state.koinLedger;
   if(state.koinLastResult)state.koinLastResult.display.balance_after=String((state.koinAccount||{}).total||'—')+' Koin';
  }
@@ -5058,10 +5058,10 @@ function memberKoinEmptyState(title,description,page,label){
 }
 
 function memberKoinHomeView(){
- const user=state.user||{},account=state.koinAccount||{},stats=state.koinRoundStats||{},rounds=state.koinRounds||[];
- const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta'}).format(new Date());
- const todayRounds=rounds.filter(round=>String(round.createdAt||'').slice(0,10)===today&&round.status==='SETTLED');
- const net=memberKoinNet(todayRounds);
+ const user=state.user||{},account=state.koinAccount||{},stats=state.koinRoundStats||{},todayStats=state.koinTodayStats||{},rounds=state.koinRounds||[];
+ const net=Number(todayStats.net||0);
+ const todayWins=Number(todayStats.wins||0),todayLosses=Number(todayStats.losses||0),todayFinished=Number(todayStats.finished||0);
+ const todayWinrate=todayStats.winrate==null?'—':memberKoinFormat(todayStats.winrate)+'%';
  const total=account.provisioned?memberKoinFormat(account.total):'—';
  const available=account.provisioned?memberKoinFormat(account.available):'—';
  const reserved=account.provisioned?memberKoinFormat(account.inUse):'—';
@@ -5070,7 +5070,7 @@ function memberKoinHomeView(){
  const error=state.koinError?'<p class="biner-koin-data-error" role="status">'+esc(state.koinError)+'</p>':'';
  return '<div class="biner-koin-page biner-koin-home"><header class="biner-home-header"><div><small>BINER MEMBER AREA</small><h1>Halo, '+esc(user.display_name||'Pemain')+'</h1></div><span class="biner-home-active">AKTIF</span></header>'+error+
  '<section class="biner-home-card biner-home-balance"><div class="biner-home-card-title"><span>◈ &nbsp; TOTAL KOIN GAME</span><small>LEDGER AKUN</small></div><strong class="biner-home-total">'+total+' <span>Koin</span></strong><div class="biner-home-balance-split"><div><small>Tersedia</small><b>'+available+'</b></div><div><small>Dicadangkan</small><b>'+reserved+'</b></div></div><p>'+(account.provisioned?'Saldo dihitung dari ledger akun.':'Akun Koin belum menerima alokasi Admin. Data Koin untuk akun ini belum tersedia.')+'</p></section>'+
- '<section class="biner-home-card biner-home-today"><div class="biner-home-section-title"><h2>Hari Ini</h2><strong class="biner-home-negative">'+(net>0?'+':'')+memberKoinFormat(net)+' Koin</strong></div><div class="biner-home-today-stats"><div><small>Ronde Aktif</small><b>'+String(Number(stats.active||0))+'</b></div><div><small>Menang</small><b>'+String(Number(stats.wins||0))+'</b></div><div><small>Kalah</small><b>'+String(Number(stats.losses||0))+'</b></div></div><small>Selesai: '+String(Number(stats.finished||0))+' · Winrate aktual: '+(stats.winrate==null?'—':memberKoinFormat(stats.winrate)+'%')+'</small></section>'+
+ '<section class="biner-home-card biner-home-today"><div class="biner-home-section-title"><h2>Hari Ini</h2><strong class="biner-home-negative">'+(net>0?'+':'')+memberKoinFormat(net)+' Koin</strong></div><div class="biner-home-today-stats"><div><small>Ronde Aktif</small><b>'+String(Number(stats.active||0))+'</b></div><div><small>Menang Hari Ini</small><b>'+String(todayWins)+'</b></div><div><small>Kalah Hari Ini</small><b>'+String(todayLosses)+'</b></div></div><small>Selesai hari ini: '+String(todayFinished)+' · Winrate hari ini: '+todayWinrate+'</small></section>'+
  '<section class="biner-home-card biner-home-quotes"><div class="biner-home-section-title"><h2>Market Reference</h2><button type="button" data-page="arena">Buka Arena ›</button></div><div class="biner-home-quote-list">'+market+'</div><p class="biner-home-data-note">Market hanya referensi visual; feed belum terhubung dan harga tidak menentukan hasil ronde.</p></section>'+
  '<section class="biner-home-card biner-home-quotes"><div class="biner-home-section-title"><h2>Ronde Terakhir</h2><button type="button" data-page="results">Lihat Log ›</button></div>'+(recent.length?recent.map(memberKoinRoundCard).join(''):'<p class="biner-home-data-note">Belum ada ronde selesai.</p>')+'</section><div class="biner-home-disclosure">'+memberKoinNotice()+'</div></div>';
 }
@@ -5291,7 +5291,7 @@ function memberKoinProfileView(){
   '<section class="biner-profile-v11-section"><header><b>AKUN &amp; KEAMANAN</b><small>Kelola data dan perlindungan akun</small></header><div class="biner-profile-v11-menu">'+
    '<button type="button" data-page="account-settings"><span class="biner-profile-v11-menu-icon">♙</span><span><b>Data Akun</b><small>Nama tampilan dan informasi akun</small></span><i>›</i></button>'+
    '<button type="button" data-page="koin-password"><span class="biner-profile-v11-menu-icon">♢</span><span><b>Ubah Kata Sandi</b><small>Perbarui kata sandi akun</small></span><i>›</i></button>'+
-   '<button type="button" data-page="koin-verification"><span class="biner-profile-v11-menu-icon">✓</span><span><b>Verifikasi Akun</b><small>'+(verified?'Status terverifikasi':'Status verifikasi belum tersedia')+'</small></span><i>›</i></button>'+
+   '<button type="button" data-page="koin-verification"><span class="biner-profile-v11-menu-icon">✓</span><span><b>Verifikasi Akun</b><small>'+(verified?'Status terverifikasi':'Belum terverifikasi')+'</small></span><i>›</i></button>'+
   '</div></section>'+
   '<section class="biner-profile-v11-section"><header><b>PREFERENSI &amp; INFORMASI</b><small>Pengalaman penggunaan BINER</small></header><div class="biner-profile-v11-menu">'+
    '<button type="button" data-page="messages"><span class="biner-profile-v11-menu-icon">✉</span><span><b>Notifikasi</b><small>Pemberitahuan akun dan sistem</small></span><i>›</i></button>'+
@@ -5316,9 +5316,9 @@ function memberKoinPasswordView(){
 function memberKoinVerificationView(){
  const user=state.user||{};
  const verified=Number(user.is_verified)===1||user.is_verified===true;
- const status=verified?'TERVERIFIKASI':'BELUM TERSEDIA';
+ const status=verified?'TERVERIFIKASI':'BELUM TERVERIFIKASI';
  return '<div class="biner-koin-page biner-profile-v11-sub">'+memberKoinHeader('PROFIL / VERIFIKASI','Verifikasi Akun','Status pemeriksaan identitas akun.')+
-  '<section class="biner-profile-v11-verify-card"><span class="biner-profile-v11-verify-icon">'+(verified?'✓':'○')+'</span><small>STATUS VERIFIKASI</small><strong class="'+(verified?'is-verified':'')+'">'+status+'</strong><p>'+(verified?'Status verifikasi akun telah tercatat pada profil.':'Layanan pengajuan dan pemeriksaan dokumen belum tersedia pada backend.')+'</p><button type="button" disabled aria-disabled="true">Pengajuan Verifikasi Belum Tersedia</button></section>'+
+  '<section class="biner-profile-v11-verify-card"><span class="biner-profile-v11-verify-icon">'+(verified?'✓':'○')+'</span><small>STATUS VERIFIKASI</small><strong class="'+(verified?'is-verified':'')+'">'+status+'</strong><p>'+(verified?'Status verifikasi akun telah tercatat pada profil.':'Akun ini belum tercatat terverifikasi. Layanan pengajuan dan pemeriksaan dokumen belum tersedia pada backend.')+'</p><button type="button" disabled aria-disabled="true">Pengajuan Verifikasi Belum Tersedia</button></section>'+
   '<p class="biner-profile-v11-note">Tidak ada dokumen identitas yang diminta atau diunggah pada layar ini. Status hanya mengikuti data akun yang tersedia.</p></div>';
 }
 function memberKoinSettingsView(){
@@ -5340,7 +5340,7 @@ function memberKoinHelpView(){
  const faqs=[
   ['Apa itu Koin Internal?','Koin adalah poin permainan internal dan bersifat non-tunai. Koin tidak dapat ditarik, ditransfer, diperjualbelikan, dibeli dengan uang, atau ditukar menjadi uang maupun manfaat bernilai uang.'],
   ['Bagaimana memulai tantangan?','Pilih grafik referensi, nominal Koin, durasi, dan arah. Pratinjau tidak membuat ronde. Ronde dibuat setelah tombol Konfirmasi & Mulai Ronde dikirim dan diterima server.'],
-  ['Apa fungsi grafik pola?','Grafik merupakan bahan edukasi untuk membaca pola. Grafik tidak menjadi sumber nilai uang dan tidak menentukan hasil ronde.'],
+  ['Apa fungsi grafik referensi?','Grafik hanya menampilkan referensi market. Harga dan pergerakannya tidak menentukan hasil ronde; hasil ditentukan server melalui snapshot Winrate.'],
   ['Bagaimana membaca Log dan Akurasi?','Log memuat ronde yang selesai. Rumus skor, target, dan akurasi final belum ditetapkan dalam panduan yang tersedia.'],
   ['Bagaimana menjaga keamanan akun?','Gunakan kata sandi yang kuat, jangan membagikan kode verifikasi, dan keluar dari akun setelah memakai perangkat bersama.'],
   ['Apakah fitur Koin sudah aktif?','Ronde hanya tersedia jika akun Koin sudah diprovisioning Admin dan Winrate Global aktif. Saldo, ronde, hasil, dan riwayat diambil dari backend. Top Up belum tersedia.']
