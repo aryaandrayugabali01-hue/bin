@@ -4882,7 +4882,7 @@ function memberKoinNumber(value){const n=Number(String(value??'').replace(',','.
 function memberKoinMarketItem(base){return (state.market||[]).find(item=>item.base===base)||null;}
 function memberKoinMarketPriceText(base){const price=Number(memberKoinMarketItem(base)?.price||0);return Number.isFinite(price)&&price>0?price.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:8})+' USDT':'Menunggu harga';}
 function memberKoinMarketChangeText(base){const change=Number(memberKoinMarketItem(base)?.change24h);if(!Number.isFinite(change))return 'Perubahan 24 jam menunggu data';return (change>=0?'▲ +':'▼ ')+Math.abs(change).toFixed(2)+'% · 24 jam';}
-function memberKoinMarketStatusText(){if(state.marketFeedStatus==='LIVE')return 'BINANCE SPOT · LIVE';if(state.marketFeedStatus==='SNAPSHOT')return 'BINANCE SPOT · SNAPSHOT';if(state.marketFeedStatus==='UNAVAILABLE')return 'DATA MARKET TIDAK TERSEDIA';return 'MENGHUBUNGKAN MARKET FEED';}
+function memberKoinMarketStatusText(){const source=String(state.marketSource||'BINANCE SPOT').replace(/WebSocket/i,'').trim().toUpperCase();if(state.marketFeedStatus==='LIVE')return 'BINANCE SPOT · LIVE';if(state.marketFeedStatus==='SNAPSHOT')return source+' · SNAPSHOT';if(state.marketFeedStatus==='UNAVAILABLE')return 'DATA MARKET TIDAK TERSEDIA';return 'MENGHUBUNGKAN MARKET FEED';}
 function memberKoinUpdateMarketNodes(){
  document.querySelectorAll('[data-member-market-price]').forEach(node=>{node.textContent=memberKoinMarketPriceText(node.getAttribute('data-member-market-price'));});
  document.querySelectorAll('[data-member-market-change]').forEach(node=>{node.textContent=memberKoinMarketChangeText(node.getAttribute('data-member-market-change'));});
@@ -4900,7 +4900,7 @@ function memberKoinConnectMarketSocket(){
  if(state.memberMarketSocket&&(state.memberMarketSocket.readyState===WebSocket.CONNECTING||state.memberMarketSocket.readyState===WebSocket.OPEN))return;
  const streams=BINER_KOIN_MARKET_ASSETS.map(asset=>asset.base.toLowerCase()+'usdt@ticker').join('/');
  const socket=new WebSocket('wss://data-stream.binance.vision:443/stream?streams='+streams);state.memberMarketSocket=socket;
- socket.onopen=()=>{if(state.memberMarketSocket===socket){state.marketFeedStatus='LIVE';memberKoinUpdateMarketNodes();}};
+ socket.onopen=()=>{if(state.memberMarketSocket===socket){state.marketSource='Binance Spot WebSocket';state.marketFeedStatus='LIVE';memberKoinUpdateMarketNodes();}};
  socket.onmessage=event=>{
   if(state.memberMarketSocket!==socket)return;
   try{
