@@ -3,6 +3,7 @@ import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 
 const ui = await readFile(new URL('../src/ui.js', import.meta.url), 'utf8');
+const marketAssets = await readFile(new URL('../src/market-assets.js', import.meta.url), 'utf8');
 
 function blockBetween(source, start, end) {
   const first = source.indexOf(start);
@@ -50,8 +51,7 @@ test('Koin Member screens do not render legacy IDR, trading or sample-balance co
 
 test('Arena asset selection uses the approved 12 Binance Spot reference pairs', () => {
   const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinAllSymbolsView(){');
-  const catalog=blockBetween(ui,'const BINER_KOIN_MARKET_ASSETS=Object.freeze([','function portalFromPath(');
-  for (const symbol of ['BTC/USDT','ETH/USDT','BNB/USDT','SOL/USDT','XRP/USDT','DOGE/USDT','ADA/USDT','TRX/USDT','LINK/USDT','AVAX/USDT','LTC/USDT','BCH/USDT']) assert.ok(catalog.includes(symbol), 'missing catalog pair '+symbol);
+  for (const symbol of ['BTC/USDT','ETH/USDT','BNB/USDT','SOL/USDT','XRP/USDT','DOGE/USDT','ADA/USDT','TRX/USDT','LINK/USDT','AVAX/USDT','LTC/USDT','BCH/USDT']) assert.ok(marketAssets.includes(symbol), 'missing catalog pair '+symbol);
   assert.match(arena,/BINER_KOIN_MARKET_ASSETS/);
   assert.match(arena,/data-koin-symbol-search/);
   assert.match(arena,/data-koin-symbol-select/);
@@ -351,8 +351,7 @@ test('An uncertain Member round request reuses its original payload and idempote
 test('Member Market Reference supports 12 pairs and cannot determine Koin outcomes',()=>{
   const arena=blockBetween(ui,'function memberKoinArenaView(){','function memberKoinAllSymbolsView(){');
   const all=blockBetween(ui,'function memberKoinAllSymbolsView(){','function memberKoinModalHtml(kind){');
-  const catalog=blockBetween(ui,'const BINER_KOIN_MARKET_ASSETS=Object.freeze([','function portalFromPath(');
-  for(const symbol of ['BTC/USDT','ETH/USDT','BNB/USDT','SOL/USDT','XRP/USDT','DOGE/USDT','ADA/USDT','TRX/USDT','LINK/USDT','AVAX/USDT','LTC/USDT','BCH/USDT'])assert.ok(catalog.includes(symbol));
+  for(const symbol of ['BTC/USDT','ETH/USDT','BNB/USDT','SOL/USDT','XRP/USDT','DOGE/USDT','ADA/USDT','TRX/USDT','LINK/USDT','AVAX/USDT','LTC/USDT','BCH/USDT'])assert.ok(marketAssets.includes(symbol));
   assert.match(arena,/Harga live hanya referensi visual; tidak menentukan hasil ronde/);
   assert.match(arena,/Hasil ronde ditentukan server melalui policy Winrate/);
   assert.match(all,/harga bukan penentu hasil ronde/);
