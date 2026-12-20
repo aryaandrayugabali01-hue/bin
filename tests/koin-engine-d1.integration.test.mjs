@@ -413,3 +413,38 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     database.close();
   }
 });
+
+
+test('Admin Koin overview GET is read-only and leaves due-round settlement to the scheduled handler', async () => {
+  const statements = [];
+  const env = {
+    DB: {
+      prepare(sql) {
+        statements.push(sql);
+        return {
+          bind() { return this; },
+          async first() { return null; },
+          async all() { return { results: [] }; },
+          async run() { return { success: true, meta: { changes: 0 } }; }
+        };
+      }
+    }
+  };
+  const admin = { id: randomUUID(), role: 'admin', sessionAuthEpoch: 0 };
+  const response = await handleKoinRequest(
+    makeRequest('/api/admin/koin/overview'),
+    env,
+    admin
+  );
+  assert.equal(response.status, 200);
+  assert.equal(
+    statements.some(sql => sql.includes("WHERE status='RUNNING' AND ends_at<=?")),
+    false,
+    'Admin overview must not invoke due-round settlement'
+  );
+  assert.equal(
+    statements.some(sql => /^(?:INSERT|UPDATE|DELETE|REPLACE)\\b/i.test(sql.trim())),
+    false,
+    'Admin overview GET must remain read-only'
+  );
+});
