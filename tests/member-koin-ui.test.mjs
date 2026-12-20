@@ -133,7 +133,7 @@ test('Member verification and settings reflect only supported account state', ()
   const verification=blockBetween(ui,'function memberKoinVerificationView(){','function memberKoinSettingsView(){');
   const settings=blockBetween(ui,'function memberKoinSettingsView(){','function memberKoinNotificationsView(){');
   assert.ok(verification.includes('user.is_verified'));
-  assert.match(verification,/BELUM TERSEDIA/);
+  assert.match(verification,/BELUM TERVERIFIKASI/);
   assert.match(verification,/disabled aria-disabled="true"/);
   assert.doesNotMatch(verification,/<input[^>]+type="file"/i);
   assert.ok(settings.includes('Tampilan gelap BINER v1.1'));
@@ -348,4 +348,36 @@ test('Member Market Reference uses the canonical four symbols and does not enabl
   for(const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD']){assert.ok(arena.includes(symbol));assert.ok(all.includes(symbol));}
   assert.match(arena,/harga tidak menentukan hasil ronde/);
   assert.match(ui,/Market hanya referensi visual/);
+});
+
+
+test('Member Home uses server-aggregated WIB settlement statistics rather than lifetime totals', () => {
+  const home = blockBetween(ui, 'function memberKoinHomeView(){', 'function memberKoinArenaView(){');
+  assert.match(home, /todayStats=state\.koinTodayStats\|\|\{\}/);
+  assert.match(home, /const net=Number\(todayStats\.net\|\|0\)/);
+  assert.match(home, /todayStats\.wins/);
+  assert.match(home, /todayStats\.losses/);
+  assert.match(home, /todayStats\.finished/);
+  assert.match(home, /todayStats\.winrate/);
+  assert.doesNotMatch(home, /todayRounds|createdAt/);
+  assert.doesNotMatch(home, /stats\.wins|stats\.losses|stats\.finished|stats\.winrate/);
+  assert.match(ui, /state\.koinTodayStats=results\[1\]\.value\.today\|\|null/);
+  assert.match(ui, /state\.koinTodayStats=fresh\[0\]\.value\.today\|\|state\.koinTodayStats/);
+});
+
+test('Member verification distinguishes an unverified account from a missing submission service', () => {
+  const verification = blockBetween(ui, 'function memberKoinVerificationView(){', 'function memberKoinSettingsView(){');
+  const profile = blockBetween(ui, 'function memberKoinProfileView(){', 'function memberKoinAccountView(){');
+  assert.match(verification, /BELUM TERVERIFIKASI/);
+  assert.match(verification, /Akun ini belum tercatat terverifikasi/);
+  assert.match(verification, /Layanan pengajuan dan pemeriksaan dokumen belum tersedia pada backend/);
+  assert.match(profile, /Belum terverifikasi/);
+  assert.doesNotMatch(verification, /BELUM TERSEDIA/);
+});
+
+test('Member help describes the graph as a market reference rather than an educational pattern signal', () => {
+  const help = blockBetween(ui, 'function memberKoinHelpView(){', 'function render(){');
+  assert.match(help, /Apa fungsi grafik referensi/);
+  assert.match(help, /Harga dan pergerakannya tidak menentukan hasil ronde/);
+  assert.doesNotMatch(help, /Apa fungsi grafik pola/);
 });
