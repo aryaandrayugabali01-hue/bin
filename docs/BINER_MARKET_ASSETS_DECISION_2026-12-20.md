@@ -30,13 +30,13 @@ This is a curated fixed product catalogue, not a claim that these are the exact 
 - **Primary snapshot:** Binance Spot public Market Data REST API at `https://data-api.binance.vision`.
 - **Primary live stream:** Binance public combined WebSocket streams at `wss://data-stream.binance.vision:443`, one `@ticker` stream for each approved USDT pair.
 - Binance public market-data endpoints do not require an API key. No Binance account, trading permission, order endpoint, or API secret is used.
-- **Fallback snapshot:** CoinGecko public Simple Price API, requested for the same 12 assets. It is used only when Binance snapshot endpoints are unavailable or incomplete.
+- **Fallback snapshot:** OKX public Spot Market Tickers at `https://www.okx.com/api/v5/market/tickers?instType=SPOT`, mapped to the same 12 USDT assets. OKX Market Data endpoints do not require authentication and are used only when both Binance snapshot hosts fail or return an incomplete payload.
 - The existing short server snapshot cache and stale-cache behavior remain in place. The Member UI reconnects the public stream and shows a snapshot/unavailable state if streaming cannot be maintained.
 
 Official provider references:
 - Binance Market Data Only URLs: https://github.com/binance/binance-spot-api-docs/blob/master/faqs/market_data_only.md
 - Binance WebSocket Market Streams: https://github.com/binance/binance-spot-api-docs/blob/master/web-socket-streams.md
-- CoinGecko Simple Price API: https://docs.coingecko.com/reference/simple-price
+- OKX Market Data API: https://www.okx.com/docs-v5/en/#rest-api-market-data-get-tickers
 
 ## 3. Product boundary
 
@@ -51,7 +51,7 @@ Official provider references:
 A release candidate must demonstrate:
 1. The same exact 12-pair allowlist in UI, backend round validation, and market provider mapping.
 2. Binance primary response contains a valid price and 24-hour change for all 12 assets.
-3. CoinGecko fallback can produce all 12 values and cannot return a partial catalogue as live.
+3. OKX fallback can produce all 12 values and cannot return a partial catalogue as live.
 4. WebSocket updates only known symbols, reconnects after disconnect, and presents snapshot/unavailable status honestly.
 5. The source, UI, and API preserve the Market Reference/outcome separation.
 6. Regression tests pass before merge; production remains unchanged until the separate release process is approved and verified.
