@@ -23,7 +23,7 @@ The legacy wallet, deposit/withdrawal, exchange, Dipay, Long/Short trading, Admi
 - Each round stores an immutable snapshot of the effective Winrate and the fixed multiplier rule. Admin Winrate versions and changes are audited.
 - Market Reference symbols and prices are visual references only. They do not create a Koin valuation, IDR/Rupiah conversion, trade signal, or round outcome. Koin has no cash or economic exchange value.
 
-See [BINER v1.1 Product Clarification — 19 December 2026](docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-19.md), [Product Amendment — 15 December 2026](docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-15.md), the reference package manifest, and execution checkpoint for the exact active authority and implementation state.
+**Decision precedence:** the immutable reference ZIP establishes the baseline; the approved [15 December amendment](docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-15.md) changes only its stated Koin, outcome-mode, Global Winrate, stake and provisioning scopes; the [19 December clarification](docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-19.md) changes only the winning-profit range and removes the superseded equal-likelihood and settlement-timing statements. The active profit component is 0.85–0.95 inclusive (step 0.01), with total return 1.85x–1.95x including stake. Admin Winrate is a separate 0.00%–100.00% outcome setting. Sampling distribution, RNG/seed requirements and factor-lock timing remain **BELUM DIKETAHUI** at product level. Use [Koin Winrate and Multiplier Contract](docs/KOIN_WINRATE_MULTIPLIER_CONTRACT.md) for technical mapping and acceptance only; it is not a separate product decision.
 
 ## Current runtime boundaries
 
