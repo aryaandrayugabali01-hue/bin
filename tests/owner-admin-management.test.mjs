@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const worker = readFileSync(new URL('../src/index.js', import.meta.url), 'utf8');
 const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
-const authEpochMigration = readFileSync(new URL('../migrations/0034_auth_session_generation.sql', import.meta.url), 'utf8');
+const authEpochMigration = readFileSync(new URL('../migrations/0035_auth_session_generation.sql', import.meta.url), 'utf8');
 
 test('Owner alone can list, create, and disable Admin accounts', () => {
   assert.match(worker, /path===['"]\/api\/owner\/admins['"]&&method===['"]GET['"]/);
