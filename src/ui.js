@@ -4929,13 +4929,29 @@ function memberKoinStopMarketFeed(){
  const socket=state.memberMarketSocket;state.memberMarketSocket=null;if(socket){socket.onclose=null;socket.onerror=null;socket.close();}
 }
 async function memberKoinStartMarketFeed(){
- if(state.memberMarketFeedStarted)return;state.memberMarketFeedStarted=true;
- try{memberKoinApplyMarketSnapshot(await api('/api/market'));}catch(error){state.marketFeedStatus=state.market.length?'SNAPSHOT':'UNAVAILABLE';memberKoinUpdateMarketNodes();}
+ if(state.memberMarketFeedStarted)return;
+ state.memberMarketFeedStarted=true;
+ try{
+  const snapshot=await api('/api/market');
+  if(!state.memberMarketFeedStarted)return;
+  memberKoinApplyMarketSnapshot(snapshot);
+ }catch(error){
+  if(!state.memberMarketFeedStarted)return;
+  state.marketFeedStatus=state.market.length?'SNAPSHOT':'UNAVAILABLE';memberKoinUpdateMarketNodes();
+ }
+ if(!state.memberMarketFeedStarted)return;
  memberKoinConnectMarketSocket();
  if(!state.memberMarketFallbackTimer)state.memberMarketFallbackTimer=window.setInterval(async()=>{
   if(!state.memberMarketFeedStarted)return;
   const socket=state.memberMarketSocket;if(typeof WebSocket!=='undefined'&&socket&&socket.readyState===WebSocket.OPEN)return;
-  try{memberKoinApplyMarketSnapshot(await api('/api/market'));}catch(error){state.marketFeedStatus=state.market.length?'SNAPSHOT':'UNAVAILABLE';memberKoinUpdateMarketNodes();}
+  try{
+   const snapshot=await api('/api/market');
+   if(!state.memberMarketFeedStarted)return;
+   memberKoinApplyMarketSnapshot(snapshot);
+  }catch(error){
+   if(!state.memberMarketFeedStarted)return;
+   state.marketFeedStatus=state.market.length?'SNAPSHOT':'UNAVAILABLE';memberKoinUpdateMarketNodes();
+  }
  },15000);
 }
 function memberKoinDurationSeconds(value){return ({'15s':15,'30s':30,'45s':45,'60s':60,'5m':300})[String(value||'60s')]||60;}
