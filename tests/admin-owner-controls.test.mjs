@@ -15,6 +15,11 @@ test('User, Admin and Owner keep independent server-side sessions',()=>{
  for(const marker of ['biner_admin_session','biner_owner_session','biner_session'])assert.ok(worker.includes(marker));
  assert.ok(worker.includes("path.startsWith('/api/admin/')")); assert.ok(worker.includes("path.startsWith('/api/owner/')"));
 });
+test('Admin Member directory is filtered by role in the database query',()=>{
+ assert.match(worker,/FROM users WHERE role='user' ORDER BY created_at DESC LIMIT 200/);
+ assert.match(worker,/path\.startsWith\('\/api\/admin\/'\)\) requireRole\(user, \['admin'\]\)/);
+ assert.match(worker,/path\.startsWith\('\/api\/owner\/'\) && !bootstrapViaMemberSession\) requireRole\(user, \['owner'\]\)/);
+});
 test('Admin can freeze only User accounts and records the action',()=>{
  for(const marker of ["target.role!=='user'","USER_FROZEN","USER_UNFROZEN"])assert.ok(worker.includes(marker));
  assert.ok(ui.includes('data-user-status='));
