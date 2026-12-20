@@ -1,4 +1,5 @@
 import { PUBLIC_HEADER_HTML, PUBLIC_FOOTER_HTML, BINER_BRAND_DARK_HTML, BINER_BRAND_LIGHT_HTML, PUBLIC_SHELL_CSS } from './public-shell.js';
+import { BINER_MARKET_ASSETS } from './market-assets.js';
 export const APP_HTML = `<!doctype html>
 <html lang="id">
 <head>
@@ -3806,14 +3807,7 @@ const PUBLIC_FOOTER_HTML = ${JSON.stringify(PUBLIC_FOOTER_HTML)};
 
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LEVERAGE_OPTIONS=Object.freeze([5,10,20,40,80,160]);
-const BINER_KOIN_MARKET_ASSETS=Object.freeze([
- {base:'BTC',pair:'BTC/USDT',name:'Bitcoin'},{base:'ETH',pair:'ETH/USDT',name:'Ethereum'},
- {base:'BNB',pair:'BNB/USDT',name:'BNB'},{base:'SOL',pair:'SOL/USDT',name:'Solana'},
- {base:'XRP',pair:'XRP/USDT',name:'XRP'},{base:'DOGE',pair:'DOGE/USDT',name:'Dogecoin'},
- {base:'ADA',pair:'ADA/USDT',name:'Cardano'},{base:'TRX',pair:'TRX/USDT',name:'TRON'},
- {base:'LINK',pair:'LINK/USDT',name:'Chainlink'},{base:'AVAX',pair:'AVAX/USDT',name:'Avalanche'},
- {base:'LTC',pair:'LTC/USDT',name:'Litecoin'},{base:'BCH',pair:'BCH/USDT',name:'Bitcoin Cash'}
-]);
+const BINER_KOIN_MARKET_ASSETS=Object.freeze(${JSON.stringify(BINER_MARKET_ASSETS.map(({base,pair,name})=>({base,pair,name}))) });
 function portalFromPath(pathname,search){let path=String(pathname||'/');while(path.length>1&&path.endsWith('/'))path=path.slice(0,-1);path=path||'/';const params=new URLSearchParams(search||'');if(path==='/admin'||path==='/admin/login'||params.has('admin'))return 'admin';if(path==='/owner'||path==='/owner/login'||params.has('owner'))return 'owner';return 'user';}
 const state={user:null,dipayInvoice:null,page:'home',koinArenaMode:'assets',koinSelectedDuration:'60s',koinSelectedAmount:'',koinLastResult:null,koinPolicy:null,koinAccount:null,koinRoundStats:null,koinRounds:[],koinLedger:[],koinError:'',koinSelectedRound:null,koinSelectedLedgerItem:null,koinSelectedNotification:null,koinBusy:false,koinRefreshing:false,koinRefreshTimer:null,koinRefreshInterval:0,koinLogTab:'games',koinLogFilter:'all',koinLogFrom:'',koinLogTo:'',memberBackStack:[],listPages:{},systemPaused:false,systemPauseReason:'',wallet:[],walletTotalIdr:null,market:[],marketLive:false,marketStale:false,marketSource:'',marketUpdatedAt:'',memberMarketFeedStarted:false,memberMarketSocket:null,memberMarketReconnectTimer:null,memberMarketFallbackTimer:null,marketFeedStatus:'WAITING',positions:[],transactions:[],txTab:'deposit',txSearch:'',txFilter:'all',showPhone:false,showBankAccount:false,tab:new URLSearchParams(location.search).get('auth')==='register'?'register':'login',portal:portalFromPath(location.pathname,location.search),registerStep:'phone',registerPhone:'',ownerTab:'home',ownerActivityType:'all',ownerActivityOffset:0,ownerActivitySearch:'',ownerActivityFrom:'',ownerActivityTo:'',ownerNotificationCount:null,adminPendingTransactionCount:null,adminNotificationsOpen:false,adminNotificationItems:[],adminAudioContext:null,adminSoundReady:false,mouDocuments:[],mouLoading:false,margin:'10',symbol:'PAXG',side:'LONG',tradeQuantity:'0.01',tradeMultiplier:5,tradePeriod:'1m',tradeChartType:'candles',tradeMarket:null,globalMenuOpen:false,tradeMarketError:'',tradeMarketLoading:false,tradeMarketKey:'',tradeMarketRequestId:0,tradeMarketTimer:null,tradeConfirm:null,tradeResult:null,tradeBusy:false,exchangeFrom:'IDR',exchangeAmount:'',exchangeUseAll:false,exchangeRate:null,exchangeRateSource:'',exchangeRateUpdatedAt:'',admin:{},heroIndex:0,heroTimer:null,notifications:[],notificationsUnread:0,notificationsError:'',notificationsOpen:false,busy:false,formSubmitBusy:false};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
