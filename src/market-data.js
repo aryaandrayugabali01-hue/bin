@@ -1,3 +1,5 @@
+import { BINER_MARKET_ASSETS } from './market-assets.js';
+
 const TRADE_INTERVALS = Object.freeze({
   '1m': '1m', '5m': '5m', '15m': '15m', '1H': '1h', '4H': '4h',
   '1D': '1d', '1W': '1w', '1M': '1M'
@@ -177,10 +179,11 @@ const MARKET_TICKER_MAX_STALE_MS = 60000;
 const MARKET_TICKER_CACHE = globalThis.__binerMarketTickerSnapshot ||
   (globalThis.__binerMarketTickerSnapshot = { cachedAt: 0, data: null });
 const MARKET_NAMES = Object.freeze({
-  PAXG: 'PAX Gold', BTC: 'Bitcoin', ETH: 'Ethereum', BNB: 'BNB',
-  SOL: 'Solana', XRP: 'XRP', USDT: 'Tether'
+  ...Object.fromEntries(BINER_MARKET_ASSETS.map(asset => [asset.base, asset.name])),
+  PAXG: 'PAX Gold', USDT: 'Tether'
 });
-const REQUIRED_MARKET_BASES = ['PAXG', 'BTC', 'ETH', 'BNB', 'SOL', 'XRP'];
+const REQUIRED_MARKET_BASES = BINER_MARKET_ASSETS.map(asset => asset.base);
+const OPTIONAL_MARKET_BASES = ['PAXG'];
 
 async function requestTickerJson(url, source) {
   const response = await fetch(url, {
@@ -206,6 +209,19 @@ function mapLiveMarketPrices(prices, source, fetchedAt) {
       source, updatedAt: new Date(fetchedAt).toISOString()
     };
   });
+  for (const base of OPTIONAL_MARKET_BASES) {
+    const item = prices.get(base);
+    if (!item) continue;
+    const previous = item.price / (1 + item.change / 100);
+    markets.push({
+      symbol: base + 'USDT', base, quote: 'USDT', name: MARKET_NAMES[base],
+      price: item.price, change24h: item.change,
+      high24h: item.high24h || item.price, low24h: item.low24h || item.price,
+      volume24h: item.volume24h || 0,
+      prevPrice: Number.isFinite(previous) && previous > 0 ? previous : item.price,
+      source, updatedAt: new Date(fetchedAt).toISOString()
+    });
+  }
   markets.push({
     symbol: 'USDT', base: 'USDT', quote: 'USD', name: MARKET_NAMES.USDT,
     price: 1, change24h: 0, high24h: 1, low24h: 1, volume24h: 0,
@@ -246,52 +262,61 @@ async function getKrakenTickerPrices() {
 }
 
 async function getBinanceTickerPrices() {
-  const symbols = encodeURIComponent(JSON.stringify(['PAXGUSDT','BTCUSDT','ETHUSDT','BNBUSDT','SOLUSDT','XRPUSDT']));
+  const requested = [...BINER_MARKET_ASSETS.map(asset => asset.symbol), 'PAXGUSDT'];
+  const symbols = encodeURIComponent(JSON.stringify(requested));
   const hosts = ['https://data-api.binance.vision', 'https://api.binance.com'];
   let lastError = null;
   for (const host of hosts) {
     try {
-      const payload = await requestTickerJson(host + '/api/v3/ticker/24hr?symbols=' + symbols, 'Binance');
-      if (!Array.isArray(payload)) throw new Error('Binance ticker response is invalid');
-      const names = { PAXGUSDT:'PAXG', BTCUSDT:'BTC', ETHUSDT:'ETH', BNBUSDT:'BNB', SOLUSDT:'SOL', XRPUSDT:'XRP' };
+      const payload = await requestTickerJson(host + '/api/v3/ticker/24hr?symbols=' + symbols, 'Binance Spot');
+      if (!Array.isArray(payload)) throw new Error('Binance Spot ticker response is invalid');
+      const symbolToBase = Object.fromEntries([
+        ...BINER_MARKET_ASSETS.map(asset => [asset.symbol, asset.base]),
+        ['PAXGUSDT', 'PAXG']
+      ]);
       const prices = new Map();
       for (const row of payload) {
-        const symbol = names[row && row.symbol];
+        const base = symbolToBase[row && row.symbol];
         const price = Number(row && row.lastPrice);
         const change = Number(row && row.priceChangePercent);
         const high24h = Number(row && row.highPrice);
         const low24h = Number(row && row.lowPrice);
         const volume24h = Number(row && row.quoteVolume);
-        if (symbol && [price, change, high24h, low24h, volume24h].every(Number.isFinite) &&
+        if (base && [price, change, high24h, low24h, volume24h].every(Number.isFinite) &&
             price > 0 && high24h > 0 && low24h > 0 && volume24h >= 0) {
-          prices.set(symbol, { price, change, high24h, low24h, volume24h });
+          prices.set(base, { price, change, high24h, low24h, volume24h });
         }
       }
-      if (REQUIRED_MARKET_BASES.some(symbol => !prices.has(symbol))) {
-        throw new Error('Binance ticker response is incomplete');
+      if (REQUIRED_MARKET_BASES.some(base => !prices.has(base))) {
+        throw new Error('Binance Spot ticker response is incomplete');
       }
       return prices;
     } catch (error) { lastError = error; }
   }
-  throw lastError || new Error('Binance ticker is unavailable');
+  throw lastError || new Error('Binance Spot ticker is unavailable');
 }
 
 async function getCoinGeckoTickerPrices() {
+  const ids = [...BINER_MARKET_ASSETS.map(asset => asset.coinGeckoId), 'pax-gold'];
   const payload = await requestTickerJson(
-    'https://api.coingecko.com/api/v3/simple/price?ids=pax-gold,bitcoin,ethereum,binancecoin,solana,ripple&vs_currencies=usd&include_24hr_change=true',
+    'https://api.coingecko.com/api/v3/simple/price?ids=' + encodeURIComponent(ids.join(',')) +
+      '&vs_currencies=usd&include_24hr_change=true',
     'CoinGecko'
   );
-  const mapping = { 'pax-gold':'PAXG', bitcoin:'BTC', ethereum:'ETH', binancecoin:'BNB', solana:'SOL', ripple:'XRP' };
+  const mapping = Object.fromEntries([
+    ...BINER_MARKET_ASSETS.map(asset => [asset.coinGeckoId, asset.base]),
+    ['pax-gold', 'PAXG']
+  ]);
   const prices = new Map();
-  for (const [id, symbol] of Object.entries(mapping)) {
+  for (const [id, base] of Object.entries(mapping)) {
     const price = Number(payload && payload[id] && payload[id].usd);
     const change = Number(payload && payload[id] && payload[id].usd_24h_change);
     if (Number.isFinite(price) && price > 0 && Number.isFinite(change)) {
-      prices.set(symbol, { price, change, high24h: price, low24h: price, volume24h: 0 });
+      prices.set(base, { price, change, high24h: price, low24h: price, volume24h: 0 });
     }
   }
-  if (REQUIRED_MARKET_BASES.some(symbol => !prices.has(symbol))) {
-    throw new Error('CoinGecko ticker response is incomplete');
+  if (REQUIRED_MARKET_BASES.some(base => !prices.has(base))) {
+    throw new Error('CoinGecko fallback response is incomplete for the 12 BINER assets');
   }
   return prices;
 }
@@ -303,8 +328,7 @@ export async function getLiveMarketSnapshot() {
     return { ...cached, stale: now - MARKET_TICKER_CACHE.cachedAt > MARKET_TICKER_TTL_MS * 2 };
   }
   const providers = [
-    ['Kraken', getKrakenTickerPrices],
-    ['Binance', getBinanceTickerPrices],
+    ['Binance Spot', getBinanceTickerPrices],
     ['CoinGecko', getCoinGeckoTickerPrices]
   ];
   const failures = {};
