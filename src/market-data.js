@@ -1,4 +1,4 @@
-import { BINER_MARKET_ASSETS } from './market-assets.js';
+import { BINER_MARKET_ASSETS, BINER_KOIN_REFERENCE_SYMBOLS } from './market-assets.js';
 
 const TRADE_INTERVALS = Object.freeze({
   '1m': '1m', '5m': '5m', '15m': '15m', '1H': '1h', '4H': '4h',

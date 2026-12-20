@@ -98,12 +98,14 @@ async function buildRollbackFixture() {
   ).run(memberId, 20000, now, now);
 
   db.prepare(`INSERT INTO koin_rounds(
-    id,user_id,symbol,direction,stake_cents,duration_seconds,status,planned_outcome,outcome,
+    id,user_id,symbol,entry_price,entry_currency,entry_price_koin,entry_fx_to_idr,
+    entry_fx_rate_date,entry_fx_source,entry_price_source,entry_price_at,entry_quote_age_seconds,
+    direction,stake_cents,duration_seconds,status,planned_outcome,outcome,
     policy_scope,effective_winrate_bp,policy_version,global_policy_version,user_policy_version,
     distribution_mode,batch_id,batch_position,policy_effective_at,policy_resolved_at,target_user_id,
     policy_snapshot_json,payout_factor_bp,win_amount_cents,total_payout_cents,idempotency_key,
     starts_at,ends_at,settled_at,created_at,win_profit_percent,total_multiplier_bp
-  ) VALUES(?,?,?,?,?,15,'RUNNING','MENANG',NULL,'GLOBAL',?,?,?,NULL,'PROBABILITY',NULL,NULL,?,?,NULL,?,NULL,0,0,?,?,?,NULL,?,NULL,NULL)`)
+  ) VALUES(?,?,?,2000,'USD',320000,16000,'2026-12-19','Frankfurter','QA market feed','2026-12-20T00:00:00.000Z',0,?,?,15,'RUNNING','MENANG',NULL,'GLOBAL',?,?,?,NULL,'PROBABILITY',NULL,NULL,?,?,NULL,?,NULL,0,0,?,?,?,NULL,?,NULL,NULL)`)
     .run(
       roundId,
       memberId,
