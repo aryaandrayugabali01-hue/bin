@@ -14,6 +14,19 @@ This section supersedes older operational summaries below where they conflict. H
 - Initial Member Koin is 0; only manual Admin provisioning credits Koin. Top Up remains disabled “Segera Hadir”.
 - Koin is closed-loop, non-cash, non-transferable and has no IDR/Rupiah valuation or conversion. Market Reference is visual only and cannot determine outcomes or Koin value.
 - The 11 December ZIP remains immutable. Later dated BOS amendments are authoritative only for their stated scope.
+ 
+### Market Reference catalogue — 2026-12-20
+
+- **BOS authority:** direct request to add 12 popular Binance crypto assets to the BINER selectable instrument catalogue and display live prices using a free public data source.
+- **Fixed catalogue:** BTC, ETH, BNB, SOL, XRP, DOGE, ADA, TRX, LINK, AVAX, LTC and BCH, each quoted as a USDT pair. This is a curated product catalogue, not a claim of an exact live top-12 turnover ranking.
+- **Market data:** Binance Spot public REST snapshot and public combined WebSocket are primary. OKX Spot public ticker is the no-key snapshot fallback if both Binance REST hosts fail or return an incomplete 12-asset response. Neither source requires exchange account credentials or trading permissions.
+- **Product boundary:** prices and 24-hour changes are Market Reference only. Round outcomes remain server-side using the active Global/Per User Winrate snapshot. No Binance order execution, cash valuation, Koin conversion, deposits or withdrawals are introduced.
+- **Implementation branch:** `feat/koin-market-assets-12-20261220`, based on main HEAD `52c7bcd44e734c7d3daec0e3a9b069ec6540e1c5`. Scope includes shared asset catalogue, public data providers, Member live stream/reconnect/status, backend symbol allowlist, D1 migration `0034_koin_market_asset_catalog.sql`, documentation and regression tests.
+- **D1 migration safety:** migration 0034 rebuilds the existing `koin_rounds` table while preserving all historical rows, indexes and reservation/settlement triggers. It retains legacy symbol values for existing rows and explicitly preserves the 50,000.00 Koin new-round cap from migration 0032.
+- **Validation state:** IN PROGRESS. Regression fixtures have been updated for the 12 active pairs and OKX fallback. Exact-head CI and local D1 migration/test outcome are pending; do not mark DONE or GO until the PR validation is complete.
+- **Production boundary:** no production D1 migration, data mutation, Worker deployment, traffic shift or API credential change was performed. Existing production Worker and D1 remain unchanged.
+- **Next exact action:** create the review PR, run its exact-head workflow (source packing, syntax checks, full test suite and local D1 migration integration), fix any regressions, and update this checkpoint with the final test evidence before seeking merge/release approval.
+
 
 ### Current source and production evidence
 
