@@ -98,7 +98,7 @@ test('Arena stage selector is local-only and preview does not submit a round', (
   assert.match(modal,/data-koin-asset-search/);
   assert.match(modal,/BINER_KOIN_MARKET_ASSETS/);
   assert.match(modal,/data-member-market-price/);
-  assert.match(modal,/Market Reference/);
+  assert.match(modal,/referensi visual/);
   assert.doesNotMatch(modal,/XAU\/USD|EUR\/USD/);
   assert.doesNotMatch(modal,/api\s*\(/);
   assert.match(ui,/if\(kind==='preview'\)return memberKoinConfirmHtml/);
