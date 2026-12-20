@@ -9,6 +9,22 @@ const env = {
       if (sql.includes('SELECT is_paused FROM system_control')) {
         return { first: async () => ({ is_paused: 0 }) };
       }
+      if (sql.includes('FROM sessions s JOIN users u')) {
+        const statement = {
+          values: [],
+          bind(...values) { this.values = values; return this; },
+          first: async () => this.values[2] === 'owner' ? ({
+            id: 'qa-owner',
+            email: 'owner@biner.test',
+            phone: null,
+            display_name: 'QA Owner',
+            role: 'owner',
+            status: 'ACTIVE',
+            session_auth_epoch: 0
+          }) : null
+        };
+        return statement;
+      }
       throw new Error('Unauthenticated request reached a protected database query: ' + sql);
     }
   }
@@ -17,6 +33,7 @@ const env = {
 const cases = [
   { path: '/api/admin/users', cookie: 'biner_session=user-token', role: 'User' },
   { path: '/api/admin/users', cookie: 'biner_owner_session=owner-token', role: 'Owner' },
+  { path: '/api/admin/koin/overview', cookie: 'biner_owner_session=owner-token', role: 'Owner' },
   { path: '/api/owner/system', cookie: 'biner_session=user-token', role: 'User' },
   { path: '/api/owner/system', cookie: 'biner_admin_session=admin-token', role: 'Admin' },
   { path: '/api/admin/login', cookie: 'biner_owner_session=owner-token', role: 'Owner' },
