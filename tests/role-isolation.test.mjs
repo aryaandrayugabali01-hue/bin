@@ -111,3 +111,17 @@ test('Admin session copied into the Owner cookie namespace cannot access Owner A
     assert.equal(body.ok, false);
   }
 });
+
+test('Owner session token copied into Admin cookie cannot access Admin Koin overview', async () => {
+  const response = await app.fetch(
+    new Request('https://biner.web.id/api/admin/koin/overview', {
+      method: 'GET',
+      headers: { cookie: 'biner_admin_session=owner-token' }
+    }),
+    env,
+    {}
+  );
+  assert.equal(response.status, 401);
+  const body = await response.json();
+  assert.equal(body.ok, false);
+});
