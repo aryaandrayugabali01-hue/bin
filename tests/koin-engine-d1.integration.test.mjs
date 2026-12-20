@@ -443,7 +443,7 @@ test('Admin Koin overview GET is read-only and leaves due-round settlement to th
     'Admin overview must not invoke due-round settlement'
   );
   assert.equal(
-    statements.some(sql => ['INSERT', 'UPDATE', 'DELETE', 'REPLACE'].includes(sql.trim().split(/\\s+/, 1)[0].toUpperCase())),
+    statements.some(sql => ['INSERT', 'UPDATE', 'DELETE', 'REPLACE'].includes(sql.trim().split(' ', 1)[0].toUpperCase())),
     false,
     'Admin overview GET must remain read-only'
   );
