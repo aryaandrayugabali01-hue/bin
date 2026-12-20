@@ -6,7 +6,7 @@ import {
   MIN_ROUND_STAKE_CENTS, MAX_ROUND_STAKE_CENTS,
   MIN_WIN_PROFIT_PERCENT, MAX_WIN_PROFIT_PERCENT,
   MIN_TOTAL_MULTIPLIER_BP, MAX_TOTAL_MULTIPLIER_BP,
-  randomWinProfitPercent, resolvePolicy, settleDueRounds, handleKoinRequest
+  randomWinProfitPercent, resolvePolicy, settleDueRounds, handleKoinRequest, jakartaDayRange
 } from '../src/koin-engine.js';
 
 const migration = await readFile(new URL('../migrations/0023_koin_engine.sql', import.meta.url), 'utf8');
@@ -286,4 +286,59 @@ test('Obsolete legacy trading position contracts are removed and Koin rounds rem
   assert.match(legacyRetirement,/DROP TABLE IF EXISTS trade_open_rate_limits/);
   assert.match(migration,/CREATE TABLE IF NOT EXISTS koin_rounds/);
   assert.doesNotMatch(legacyRetirement,/DROP TABLE IF EXISTS koin_rounds/);
+});
+
+
+test('Jakarta daily range uses WIB midnight even when UTC date is still the previous day', () => {
+  const range = jakartaDayRange(new Date('2026-12-21T00:15:00+07:00'));
+  assert.deepEqual(range, {
+    date: '2026-12-21',
+    start: '2026-12-20T17:00:00.000Z',
+    end: '2026-12-21T17:00:00.000Z'
+  });
+  assert.throws(() => jakartaDayRange('not-a-date'), /tidak valid/);
+});
+
+test('Member account API separates lifetime totals from settled-today WIB statistics', async () => {
+  const calls = [];
+  const DB = {
+    prepare(sql) {
+      const call = { sql, values: [] };
+      calls.push(call);
+      return {
+        bind(...values) { call.values = values; return this; },
+        async all() {
+          if (sql.includes('SELECT id,user_id,stake_cents,planned_outcome')) return { results: [] };
+          throw new Error('Unexpected all() query: ' + sql);
+        },
+        async first() {
+          if (sql.includes('FROM koin_accounts')) return null;
+          if (sql.includes('AS net_cents')) return { finished: 2, wins: 1, losses: 1, net_cents: 1250 };
+          if (sql.includes('AS total') && sql.includes('FROM koin_rounds')) {
+            return { total: 9, active: 1, finished: 8, wins: 5, losses: 3 };
+          }
+          throw new Error('Unexpected first() query: ' + sql);
+        }
+      };
+    }
+  };
+  const range = jakartaDayRange();
+  const response = await handleKoinRequest(
+    new Request('https://biner.my.id/api/koin/account'),
+    { DB },
+    { id: 'member-daily-test', role: 'user' }
+  );
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.deepEqual(body.rounds, {
+    total: 9, active: 1, finished: 8, wins: 5, losses: 3, winrate: 62.5
+  });
+  assert.deepEqual(body.today, {
+    date: range.date, finished: 2, wins: 1, losses: 1, net: '12.50', winrate: 50
+  });
+  const dailyQuery = calls.find(call => call.sql.includes('AS net_cents'));
+  assert.ok(dailyQuery);
+  assert.match(dailyQuery.sql, /status='SETTLED'/);
+  assert.match(dailyQuery.sql, /settled_at>=\? AND settled_at<\?/);
+  assert.deepEqual(dailyQuery.values, ['member-daily-test', range.start, range.end]);
 });
