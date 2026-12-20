@@ -2,7 +2,7 @@
 
 **Decision date:** 2026-12-13  
 **Product target:** BINER Member v1.1  
-**Status:** LIVE on the existing Cloudflare Worker `biner`; Cloudflare control-plane confirms 100% traffic on version `d2e174cf-23b4-49d8-8257-05aa479f3b4e`.
+**Status:** The legacy-retirement implementation and its initial production deployment were recorded below on Worker v68 (2026-12-12). That version identifier is historical, not the current production version. The current Worker is v89; exact v89 parity for every legacy-retirement route is not independently re-established by this document. Use `docs/BINER_EXECUTION_STATE.md` for the current Worker snapshot.
 
 ## Purpose
 
@@ -50,7 +50,7 @@ Legacy handlers and some helpers still remain physically in `src/index.js` and `
 - Pull request #44 merged to `main` at commit `2adf2fef8287caae0c723c0ec88fded018e8b30f`.
 - GitHub Actions PR run #648 and latest main push/deploy run #651 completed successfully.
 - `npm run source:pack`, `npm run check`, and `npm test` passed. Final test suite: 359 passed, 0 failed.
-- Existing Worker `biner` deployed version `d2e174cf-23b4-49d8-8257-05aa479f3b4e`, deployment `96443d16-9e2f-4594-a7cd-ea3ccfa27849`, at 100% traffic.
+- Initial production release evidence (historical): Worker `biner` version `d2e174cf-23b4-49d8-8257-05aa479f3b4e`, deployment `96443d16-9e2f-4594-a7cd-ea3ccfa27849`, at 100% traffic. Later deployments superseded this version; this record proves the original release only.
 - Deployment log confirms D1 `biner-db` remains bound as `DB`; the legacy gate is enforced in source and no application toggle is required.
 - CI tests verify retired APIs and public MOU return 410 before D1 access. Direct external HTTP probe from this tool environment could not be completed, so do not claim a separate browser-level live smoke test.
 - Historical D1 data and 22 applied legacy migrations were retained; no remote D1 migration or production data mutation occurred.
