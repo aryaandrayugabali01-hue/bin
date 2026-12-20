@@ -34,7 +34,7 @@ test('Admin dashboard has read-only Koin policy audit, notification inbox and Gl
   assert.match(admin,/data-admin-notifications-read-all/);
   assert.match(admin,/data-admin-notification-read/);
   assert.match(admin,/id="admin-koin-pause-form"/);
-  assert.match(admin,/api\('\/api\/admin\/koin\/pause'/);
+  assert.match(ui,/api\('\/api\/admin\/koin\/pause'/);
   assert.match(admin,/Riwayat Policy Koin/);
 });
 test('Admin Koin overview is read-only and Admin Koin routes reject Owner',()=>{
