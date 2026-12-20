@@ -120,9 +120,7 @@ async function requireUser(request, env, cookieName = 'biner_session') {
 async function requireKoinAdminUser(request, env) {
   const adminUser = await currentUser(request, env, 'biner_admin_session');
   if (adminUser?.role === 'admin') return adminUser;
-  const ownerUser = await currentUser(request, env, 'biner_owner_session');
-  if (ownerUser?.role === 'owner') return ownerUser;
-  throw Object.assign(new Error('Sesi berakhir. Silakan login kembali.'), { status: 401, code: 'UNAUTHENTICATED' });
+  throw Object.assign(new Error('Sesi Admin tidak aktif. Silakan login kembali.'), { status: 401, code: 'UNAUTHENTICATED' });
 }
 function requireRole(user, roles = ['admin', 'owner']) {
   if (!roles.includes(user.role)) throw Object.assign(new Error('Akses tidak diizinkan.'), { status: 403, code: 'FORBIDDEN' });
