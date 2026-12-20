@@ -8,6 +8,17 @@ function errorReply(message, status = 400, code = 'BAD_REQUEST') {
 }
 function uuid() { return crypto.randomUUID(); }
 function isoNow() { return new Date().toISOString(); }
+export function jakartaDayRange(value = new Date()) {
+  const instant = value instanceof Date ? value : new Date(value);
+  if (!Number.isFinite(instant.getTime())) throw new TypeError('Waktu untuk kalender WIB tidak valid.');
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit'
+  }).formatToParts(instant);
+  const fields = Object.fromEntries(parts.filter(part => part.type !== 'literal').map(part => [part.type, part.value]));
+  const date = fields.year + '-' + fields.month + '-' + fields.day;
+  const startMs = Date.UTC(Number(fields.year), Number(fields.month) - 1, Number(fields.day)) - 7 * 60 * 60 * 1000;
+  return { date, start: new Date(startMs).toISOString(), end: new Date(startMs + 24 * 60 * 60 * 1000).toISOString() };
+}
 function validIdempotencyKey(request) {
   const key = String(request.headers.get('Idempotency-Key') || '').trim();
   if (!/^[A-Za-z0-9._:-]{16,128}$/.test(key)) {
@@ -301,16 +312,34 @@ async function memberHandler(request, env, user, path, method, url) {
   }
   if (path === '/api/koin/account' && method === 'GET') {
     await settleDueRounds(env,user.id);
-    const [account, rounds] = await Promise.all([
+    const day = jakartaDayRange();
+    const [account, rounds, today] = await Promise.all([
       accountSummary(env,user.id),
       env.DB.prepare(`SELECT COUNT(*) AS total,
         SUM(CASE WHEN status='RUNNING' THEN 1 ELSE 0 END) AS active,
         SUM(CASE WHEN status='SETTLED' THEN 1 ELSE 0 END) AS finished,
         SUM(CASE WHEN outcome='MENANG' THEN 1 ELSE 0 END) AS wins,
         SUM(CASE WHEN outcome='KALAH' THEN 1 ELSE 0 END) AS losses
-        FROM koin_rounds WHERE user_id=?`).bind(user.id).first()
+        FROM koin_rounds WHERE user_id=?`).bind(user.id).first(),
+      env.DB.prepare(`SELECT COUNT(*) AS finished,
+        SUM(CASE WHEN outcome='MENANG' THEN 1 ELSE 0 END) AS wins,
+        SUM(CASE WHEN outcome='KALAH' THEN 1 ELSE 0 END) AS losses,
+        COALESCE(SUM(CASE WHEN outcome='MENANG' THEN win_amount_cents
+          WHEN outcome='KALAH' THEN -stake_cents ELSE 0 END),0) AS net_cents
+        FROM koin_rounds
+        WHERE user_id=? AND status='SETTLED' AND settled_at>=? AND settled_at<?`)
+        .bind(user.id,day.start,day.end).first()
     ]);
-    return reply({ok:true,account,rounds:{total:Number(rounds?.total||0),active:Number(rounds?.active||0),finished:Number(rounds?.finished||0),wins:Number(rounds?.wins||0),losses:Number(rounds?.losses||0),winrate:Number(rounds?.finished||0)?Number((Number(rounds.wins||0)/Number(rounds.finished||0)*100).toFixed(2)):null}});
+    const finishedToday = Number(today?.finished||0);
+    const winsToday = Number(today?.wins||0);
+    return reply({
+      ok:true,
+      account,
+      rounds:{total:Number(rounds?.total||0),active:Number(rounds?.active||0),finished:Number(rounds?.finished||0),wins:Number(rounds?.wins||0),losses:Number(rounds?.losses||0),winrate:Number(rounds?.finished||0)?Number((Number(rounds.wins||0)/Number(rounds.finished||0)*100).toFixed(2)):null},
+      today:{date:day.date,finished:finishedToday,wins:winsToday,losses:Number(today?.losses||0),
+        net:formatKoin(Number(today?.net_cents||0)),
+        winrate:finishedToday?Number((winsToday/finishedToday*100).toFixed(2)):null}
+    });
   }
   if (path === '/api/koin/rounds' && method === 'POST') return startRound(env,user,request,await request.json());
   if (path === '/api/koin/rounds' && method === 'GET') {
