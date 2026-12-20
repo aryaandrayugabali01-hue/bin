@@ -116,7 +116,7 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
         const policiesAfterMigration=database.prepare("SELECT COUNT(*) AS count FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL").get();
         assert.equal(Number(policiesAfterMigration.count),0,'migration 0029 must not create a Global policy even with an active Admin');
         // Isolated QA fixture only: migration 0030 needs a historical policy
-        // snapshot. The Admin API is exercised after migration 0034 adds auth_epoch.
+        // snapshot. The Admin API is exercised after migration 0035 adds auth_epoch.
         const fixtureEffectiveAt=new RealDate().toISOString();
         database.prepare(`INSERT INTO koin_policy_versions(
           id,scope,target_user_id,version,target_winrate_bp,distribution_mode,batch_size,is_enabled,
