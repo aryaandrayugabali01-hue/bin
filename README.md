@@ -21,6 +21,8 @@ The legacy wallet, deposit/withdrawal, exchange, Dipay, Long/Short trading, Admi
 - On MENANG, the system randomly selects a total multiplier from **1.85x through 1.95x inclusive**, in 0.01x increments. The multiplier **includes the original stake**. The profit component is therefore 85%–95% of the stake. On KALAH, the round returns 0 Koin.
 - The multiplier is system-only. There is no Admin payout/multiplier setting, no Global or Per User multiplier override, and no API input for changing it.
 - Each round stores an immutable snapshot of the effective Winrate and the fixed multiplier rule. Admin Winrate versions and changes are audited.
+- Koin Arena supports the 12 approved Binance Spot reference pairs: BTC, ETH, BNB, SOL, XRP, DOGE, ADA, TRX, LINK, AVAX, LTC, and BCH, all quoted in USDT. The catalogue and provider contract are recorded in [BINER Market Reference Asset Decision — 20 December 2026](docs/BINER_MARKET_ASSETS_DECISION_2026-12-20.md).
+- Binance public Market Data REST and WebSocket are the primary free price sources and require no API key; CoinGecko is the snapshot fallback for the same 12 assets. The Member UI must show live/snapshot/unavailable state honestly.
 - Market Reference symbols and prices are visual references only. They do not create a Koin valuation, IDR/Rupiah conversion, trade signal, or round outcome. Koin has no cash or economic exchange value.
 
 See [BINER v1.1 Product Clarification — 19 December 2026](docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-19.md), [Product Amendment — 15 December 2026](docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-15.md), the reference package manifest, and execution checkpoint for the exact active authority and implementation state.
