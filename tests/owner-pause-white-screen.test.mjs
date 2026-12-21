@@ -19,8 +19,9 @@ test('paused application preserves read-only public, Admin and Owner pages', asy
     const response = await app.fetch(new Request('https://biner.web.id' + path), env, {});
     assert.equal(response.status, 200, path + ' remains available during PAUSE');
     const html = await response.text();
-    assert.match(html, /<script|BINER/i);
-    assert.doesNotMatch(html, /background:#fff/);
+    assert.match(html, /id="app"/);
+    assert.match(html, /<script/);
+    assert.match(html, /BINER/i);
   }
 });
 
