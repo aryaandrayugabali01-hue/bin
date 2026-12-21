@@ -178,3 +178,14 @@ test('Member Arena, browser readiness and server validation all use the 50,000 K
   assert.match(koinEngine,/const MAX_ROUND_STAKE_CENTS = 50000 \* 100;/);
   assert.ok(koinEngine.includes('Modal ronde harus antara 100,00 dan 50.000,00 Koin.'));
 });
+
+
+test('Migration 0034 upgrades the round constraint to the final twelve-symbol Market Master without dropping historical rows', async()=>{
+ const migration=await readFile(new URL('../migrations/0034_koin_market_master_v3_symbols.sql',import.meta.url),'utf8');
+ const expected=['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD'];
+ for(const symbol of expected)assert.ok(migration.includes("'"+symbol+"'"));
+ assert.match(migration,/INSERT INTO koin_rounds_replacement/);
+ assert.match(migration,/FROM koin_rounds;/);
+ assert.match(migration,/DROP TABLE koin_rounds/);
+ assert.match(migration,/NEW[.]stake_cents > 5000000/);
+});
