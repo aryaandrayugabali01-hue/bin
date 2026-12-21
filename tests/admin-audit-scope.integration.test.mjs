@@ -240,8 +240,12 @@ test('90-day audit retention removes expired raw IP and User-Agent while preserv
   });
   insert.run(oldId,adminId,'KOIN_PROVISIONED','KOIN_OPERATION','old-operation',metadata('old'),oldAt);
   insert.run(recentId,adminId,'KOIN_PROVISIONED','KOIN_OPERATION','recent-operation',metadata('recent'),recentAt);
+  const userAgentOnlyId=randomUUID();
+  insert.run(userAgentOnlyId,adminId,'ADMIN_LOGIN','CONTROL_ACCOUNT','agent-only',JSON.stringify({
+    request:{ip:null,userAgent:'agent-only-retained-until-day-90',city:'Bandung'}
+  }),oldAt);
   const redacted=await redactExpiredAuditIps({DB:new SqliteD1(database)},now);
-  assert.equal(redacted,1);
+  assert.equal(redacted,2);
   const oldRow=database.prepare('SELECT action,entity_id,metadata_json,created_at FROM audit_logs WHERE id=?').get(oldId);
   const oldMetadata=JSON.parse(oldRow.metadata_json);
   assert.equal(oldRow.action,'KOIN_PROVISIONED');
@@ -252,11 +256,15 @@ test('90-day audit retention removes expired raw IP and User-Agent while preserv
   assert.equal(oldMetadata.request.city,'Majalaya');
   assert.equal(oldMetadata.request.region,'West Java');
   assert.equal(oldMetadata.correlationId,'old');
+  const userAgentOnly=JSON.parse(database.prepare('SELECT metadata_json FROM audit_logs WHERE id=?').get(userAgentOnlyId).metadata_json);
+  assert.equal(userAgentOnly.request.ip,undefined);
+  assert.equal(userAgentOnly.request.userAgent,undefined,'user-agent-only events must also be redacted after 90 days');
+  assert.equal(userAgentOnly.request.city,'Bandung');
   const recentMetadata=JSON.parse(database.prepare('SELECT metadata_json FROM audit_logs WHERE id=?').get(recentId).metadata_json);
   assert.equal(recentMetadata.request.ip,'198.51.100.101','records younger than 90 days retain IP until expiry');
   assert.equal(recentMetadata.request.userAgent,'retention-test-agent');
   const report=database.prepare('SELECT cutoff_at,redacted_records,executed_at FROM audit_ip_retention_runs ORDER BY executed_at DESC LIMIT 1').get();
-  assert.equal(Number(report.redacted_records),1);
+  assert.equal(Number(report.redacted_records),2);
   assert.ok(report.cutoff_at&&report.executed_at);
   assert.throws(()=>database.prepare("UPDATE audit_logs SET action='TAMPERED' WHERE id=?").run(oldId),/audit log entries are immutable/);
   assert.throws(()=>database.prepare('DELETE FROM audit_logs WHERE id=?').run(oldId),/audit log entries are immutable/);
