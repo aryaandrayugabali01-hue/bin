@@ -127,3 +127,42 @@ test('Owner overview contains aggregate counters only and never returns Member a
   assert.equal(serialized.includes(memberId),false);
   for(const forbidden of ['assignments','unassignedMembers','rounds','policies'])assert.equal(Object.hasOwn(body.overview,forbidden),false);
 });
+test('Owner audit feed includes important Koin Admin actions without exposing raw request or policy metadata',async t=>{
+  const database=new DatabaseSync(':memory:');
+  t.after(()=>database.close());
+  const migrations=(await readdir(new URL('../migrations/',import.meta.url)))
+    .filter(name=>/^\\d{4}_.+\\.sql$/.test(name)).sort();
+  for(const name of migrations)database.exec(await readFile(new URL('../migrations/'+name,import.meta.url),'utf8'));
+  const ownerId=randomUUID(),adminId=randomUUID(),memberId=randomUUID();
+  const token='owner-audit-safe-feed-token-00000000000000000001';
+  addUser(database,ownerId,'owner','owner-audit@biner.test');
+  addUser(database,adminId,'admin','admin-audit@biner.test');
+  addUser(database,memberId,'user','member-audit@biner.test');
+  database.prepare('INSERT INTO owner_guard(singleton_id,owner_user_id) VALUES(1,?)').run(ownerId);
+  const now=new Date().toISOString();
+  const insert=database.prepare(`INSERT INTO audit_logs
+    (id,actor_user_id,action,entity_type,entity_id,metadata_json,created_at) VALUES(?,?,?,?,?,?,?)`);
+  insert.run(randomUUID(),adminId,'KOIN_PROVISIONED','KOIN_OPERATION','operation-001',JSON.stringify({
+    targetUserId:memberId,amountKoin:'500.00',reason:'Owner feed regression',requestId:'provision-001',
+    request:{ip:'198.51.100.88',city:'Medan',userAgent:'private-test-agent'}
+  }),now);
+  insert.run(randomUUID(),adminId,'PER_USER_WINRATE_UPDATED','WINRATE_POLICY','PER_USER',JSON.stringify({
+    scope:'PER_USER',targetUserId:memberId,version:2,targetWinrate:75,reason:'Owner feed regression',
+    request:{ip:'198.51.100.89',city:'Medan',userAgent:'private-test-agent'}
+  }),now);
+  await addSession(database,token,ownerId);
+  const response=await worker.fetch(new Request('https://biner.test/api/owner/audit',{
+    method:'GET',headers:{Cookie:'biner_owner_session='+encodeURIComponent(token)}
+  }),{DB:new SqliteD1(database)},{waitUntil(){}});
+  assert.equal(response.status,200);
+  const body=await response.json();
+  assert.equal(body.ok,true);
+  assert.deepEqual(body.logs.map(row=>row.action).sort(),['KOIN_PROVISIONED','PER_USER_WINRATE_UPDATED']);
+  assert.ok(body.logs.every(row=>row.actor_email==='ADMIN'));
+  const serialized=JSON.stringify(body);
+  assert.equal(serialized.includes('metadata_json'),false);
+  assert.equal(serialized.includes('198.51.100.88'),false);
+  assert.equal(serialized.includes('198.51.100.89'),false);
+  assert.equal(serialized.includes('private-test-agent'),false);
+  assert.equal(serialized.includes(memberId),false,'Owner audit summaries must not expose the Member id stored only in activity metadata');
+});
