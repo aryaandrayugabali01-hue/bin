@@ -124,7 +124,7 @@ test('retired backend implementations are physically removed while active routes
     "path === '/api/auth/register'",
     "path === '/api/auth/login'",
     "path === '/api/auth/me'",
-    "path === '/api/admin/users'",
+    "path==='/api/admin/users'&&method==='GET'",
     "path==='/api/owner/system'",
     "path === '/api/owner/audit'",
     "path === '/api/market' && method === 'GET'"

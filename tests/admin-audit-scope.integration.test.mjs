@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readdir, readFile } from 'node:fs/promises';
+import { DatabaseSync } from 'node:sqlite';
+import { randomUUID, webcrypto } from 'node:crypto';
+import worker from '../src/index.js';
+
+if (!globalThis.crypto) globalThis.crypto = webcrypto;
+
+class SqliteD1Statement {
+  constructor(database,sql,values=[]){this.database=database;this.sql=sql;this.values=values;}
+  bind(...values){return new SqliteD1Statement(this.database,this.sql,values);}
+  async first(){return this.database.prepare(this.sql).get(...this.values)||null;}
+  async all(){return {results:this.database.prepare(this.sql).all(...this.values)};}
+  async run(){const result=this.database.prepare(this.sql).run(...this.values);return {success:true,meta:{changes:Number(result.changes)}};}
+}
+class SqliteD1 {
+  constructor(database){this.database=database;}
+  prepare(sql){return new SqliteD1Statement(this.database,sql);}
+  async batch(statements){
+    this.database.exec('BEGIN IMMEDIATE');
+    try{const results=[];for(const statement of statements)results.push(await statement.run());this.database.exec('COMMIT');return results;}
+    catch(error){this.database.exec('ROLLBACK');throw error;}
+  }
+}
+async function tokenHash(token){
+  const digest=await webcrypto.subtle.digest('SHA-256',new TextEncoder().encode(token));
+  return Buffer.from(digest).toString('base64');
+}
+function insertUser(database,id,role,email){
+  database.prepare(`INSERT INTO users(id,email,display_name,password_hash,role,status,is_verified,auth_epoch)
+    VALUES(?,?,?,'fixture',?,'ACTIVE',1,0)`).run(id,email,role.toUpperCase(),role);
+}
+async function insertSession(database,token,userId){
+  database.prepare('INSERT INTO sessions(token_hash,user_id,expires_at,auth_epoch) VALUES(?,?,?,0)')
+    .run(await tokenHash(token),userId,'2099-01-01T00:00:00.000Z');
+}
+test('Admin audit endpoint enforces own-action and assigned-Member scope and hides IP/location',async t=>{
+  const database=new DatabaseSync(':memory:');
+  t.after(()=>database.close());
+  const migrationNames=(await readdir(new URL('../migrations/',import.meta.url)))
+    .filter(name=>/^\d{4}_.+\.sql$/.test(name)).sort();
+  for(const name of migrationNames)database.exec(await readFile(new URL('../migrations/'+name,import.meta.url),'utf8'));
+  const env={DB:new SqliteD1(database)};
+  const adminA=randomUUID(),adminB=randomUUID(),memberA=randomUUID(),memberB=randomUUID();
+  const adminToken='admin-audit-scope-token-0000000000000000000001';
+  insertUser(database,adminA,'admin','admin-audit-a@biner.test');
+  insertUser(database,adminB,'admin','admin-audit-b@biner.test');
+  insertUser(database,memberA,'user','member-audit-a@biner.test');
+  insertUser(database,memberB,'user','member-audit-b@biner.test');
+  const now=new Date().toISOString();
+  const addAssignment=database.prepare(`INSERT INTO admin_user_assignments(id,user_id,admin_id,status,assigned_at,assigned_by_id)
+    VALUES(?,?,?,'ACTIVE',?,?)`);
+  addAssignment.run(randomUUID(),memberA,adminA,now,adminA);
+  addAssignment.run(randomUUID(),memberB,adminB,now,adminB);
+  await insertSession(database,adminToken,adminA);
+  const addAudit=database.prepare(`INSERT INTO audit_logs(id,actor_user_id,action,entity_type,entity_id,metadata_json,created_at)
+    VALUES(?,?,?,?,?,?,?)`);
+  const privateMetadata=JSON.stringify({reason:'QA scope check',request:{ip:'198.51.100.77',city:'Medan',region:'North Sumatra',country:'ID'}});
+  addAudit.run(randomUUID(),adminA,'ADMIN_LOGIN','CONTROL_ACCOUNT',adminA,privateMetadata,now);
+  addAudit.run(randomUUID(),adminB,'USER_FROZEN','USER',memberA,privateMetadata,now);
+  addAudit.run(randomUUID(),memberB,'USER_LOGIN','USER',memberB,privateMetadata,now);
+  addAudit.run(randomUUID(),adminB,'ADMIN_LOGIN','CONTROL_ACCOUNT',adminB,privateMetadata,now);
+  const response=await worker.fetch(new Request('https://biner.test/api/admin/audit',{
+    method:'GET',headers:{Cookie:'biner_admin_session='+encodeURIComponent(adminToken)}
+  }),env,{waitUntil(){}});
+  assert.equal(response.status,200);
+  const body=await response.json();
+  assert.equal(body.ok,true);
+  assert.deepEqual(body.logs.map(row=>row.action).sort(),['ADMIN_LOGIN','USER_FROZEN']);
+  assert.ok(body.logs.every(row=>row.actor_user_id===adminA||row.entity_id===memberA));
+  const serialized=JSON.stringify(body);
+  assert.equal(serialized.includes('198.51.100.77'),false);
+  assert.equal(serialized.includes('Medan'),false);
+  for(const row of body.logs)assert.equal(Object.hasOwn(JSON.parse(row.metadata_json||'{}'),'request'),false);
+});

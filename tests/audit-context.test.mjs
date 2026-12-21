@@ -6,13 +6,21 @@ const ui=await readFile(new URL('../src/ui.js',import.meta.url),'utf8');
 test('User login audit stores request context',()=>assert.ok(source.includes("audit(env, user, 'USER_LOGIN', 'USER', user.id, {}, request)")));
 test('Password change audit stores request context',()=>assert.ok(source.includes("audit(env, user, 'PASSWORD_CHANGED', 'USER', user.id, {}, request)")));
 test('Owner bootstrap audit stores request context inside the atomic batch',()=>{assert.ok(source.includes("auditStatement(env, { ...user, role:'owner' }, 'OWNER_BOOTSTRAPPED', 'USER', user.id, {}, request, true)"));assert.match(source,/auditStatement\(env,[\s\S]{0,800}request,[\s\S]{0,80}true\)/);});
-test('Admin Member directory uses the protected minimal account API',()=>{
- assert.ok(source.includes("path === '/api/admin/users'"));assert.ok(source.includes("path==='/api/admin/audit'"));
- const start=source.indexOf("if (path === '/api/admin/users'");
- const end=source.indexOf("if (path === '/api/admin/invites'",start);
- const query=source.slice(start,end);
- assert.ok(query.includes('SELECT id,phone,display_name,role,status,created_at,is_verified'));
+test('Admin Member directory and audit use assignment-scoped, privacy-safe APIs',()=>{
+ const userRoute=source.indexOf("if(path==='/api/admin/users'&&method==='GET')");
+ const auditRoute=source.indexOf("if(path==='/api/admin/audit'&&method==='GET')");
+ const inviteRoute=source.indexOf("if (path === '/api/admin/invites'",userRoute);
+ const query=source.slice(userRoute,inviteRoute);
+ const audit=source.slice(auditRoute,source.indexOf("if (path === '/api/owner/audit'",auditRoute));
+ assert.ok(userRoute>=0&&inviteRoute>userRoute);
+ assert.ok(query.includes('SELECT u.id,u.email,u.phone,u.display_name,u.role,u.status,u.created_at,u.is_verified'));
+ assert.ok(query.includes("a.admin_id=? AND a.status='ACTIVE'"));
  assert.doesNotMatch(query,/wallets|account_number|account_name|bank|last_ip/);
+ assert.ok(auditRoute>=0);
+ assert.ok(audit.includes("a.actor_user_id=? OR"));
+ assert.ok(audit.includes("assigned.user_id=a.entity_id AND assigned.admin_id=? AND assigned.status='ACTIVE'"));
+ assert.ok(audit.includes("json_remove(a.metadata_json,'$.request')"));
+ assert.ok(audit.includes('LIMIT 300'));
  const admin=ui.slice(ui.indexOf('async function adminView(){'),ui.indexOf('function mouDocumentHtml('));
  assert.ok(admin.includes("api('/api/admin/users')"));assert.ok(admin.includes("api('/api/admin/audit')"));
  assert.doesNotMatch(admin,/Rekening Pengguna|Deposit Wallet Lama|Trading Wallet Lama/);
