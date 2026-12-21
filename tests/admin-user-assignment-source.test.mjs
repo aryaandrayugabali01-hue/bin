@@ -20,6 +20,6 @@ test('Owner disable releases assignment history and Owner pause blocks new round
   assert.match(worker,/released_by_role='owner'/);
   assert.match(koin,/FROM system_control[\s\S]{0,120}is_paused=0/);
   assert.match(koin,/Pembukaan ronde sedang dijeda oleh Owner atau Admin/);
-  const settleBlock=koin.slice(koin.indexOf('export async function settleDueRounds'),koin.indexOf('export async function startRound'));
+  const settleBlock=koin.slice(koin.indexOf('export async function settleDueRounds'),koin.indexOf('async function startRound'));
   assert.doesNotMatch(settleBlock,/system_control/);
 });
