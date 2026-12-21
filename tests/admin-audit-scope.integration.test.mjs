@@ -160,11 +160,19 @@ test('Owner audit feed includes important Koin Admin actions without exposing ra
   assert.deepEqual(body.logs.map(row=>row.action).sort(),['KOIN_PROVISIONED','PER_USER_WINRATE_UPDATED']);
   assert.ok(body.logs.every(row=>row.actor_email==='ADMIN'));
   const serialized=JSON.stringify(body);
-  assert.equal(serialized.includes('metadata_json'),false);
   assert.equal(serialized.includes('198.51.100.88'),false);
   assert.equal(serialized.includes('198.51.100.89'),false);
   assert.equal(serialized.includes('private-test-agent'),false);
-  assert.equal(serialized.includes(memberId),false,'Owner audit summaries must not expose the Member id stored only in activity metadata');
+  const provisionLog=body.logs.find(row=>row.action==='KOIN_PROVISIONED');
+  const provisionMeta=JSON.parse(provisionLog.metadata_json);
+  assert.equal(provisionMeta.targetUserId,memberId,'Owner can identify the Member target of an important Admin action');
+  assert.equal(provisionMeta.amountKoin,'500.00');
+  assert.equal(Object.hasOwn(provisionMeta,'request'),false,'raw IP and User-Agent must be removed from Owner metadata');
+  const policyLog=body.logs.find(row=>row.action==='PER_USER_WINRATE_UPDATED');
+  const policyMeta=JSON.parse(policyLog.metadata_json);
+  assert.equal(policyMeta.scope,'PER_USER');
+  assert.equal(policyMeta.targetUserId,memberId);
+  assert.equal(Object.hasOwn(policyMeta,'targetWinrate'),false,'Owner audit summary must not disclose Winrate control values');
 });
 test('Owner transaction monitor includes pending records, historical Member/Admin locations and audits the read',async t=>{
   const database=new DatabaseSync(':memory:');
