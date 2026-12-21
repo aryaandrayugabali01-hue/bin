@@ -6,14 +6,14 @@
 
 ## Purpose
 
-BINER's active product direction is a closed-loop Koin game. The old wallet, IDR deposit/withdrawal, exchange, Dipay QRIS, Long/Short trading, settlement, and investment-MOU features are not part of the active Member v1.1 runtime.
+BINER's active product direction is a Koin game with Member Top Up through Dipayuk.com QRIS as a separate Koin-only payment flow. The old wallet, generic IDR deposit/withdrawal, exchange, Long/Short trading, settlement, and investment-MOU features remain retired.
 
 The retirement guard is unconditional in `src/index.js`. Retired endpoints always return HTTP `410` with error code `LEGACY_FEATURE_DISABLED` before accessing D1, even when a request environment contains `BINER_LEGACY_FEATURES=enabled`. The application-level variable has been removed from Wrangler configuration. No environment value can reactivate the legacy routes.
 
 ## Retired API groups
 
 - Legacy wallet and transaction reads: `GET /api/wallet`, `GET /api/transactions`.
-- Deposits, withdrawals, exchange, and Dipay: `POST /api/deposits`, `POST /api/withdrawals`, `POST /api/exchange`, Dipay invoice create/status and callback.
+- Legacy deposits, withdrawals, exchange, and generic Dipay wallet invoices: `POST /api/deposits`, `POST /api/withdrawals`, `POST /api/exchange`, legacy Dipay invoice create/status. The shared callback path is retained only for the signed Koin Top Up flow and is not a legacy wallet callback.
 - Legacy trading: position list/open/close and Admin settlement endpoints.
 - Admin finance operations: legacy overview, deposit, withdrawal, position, trade, account, and wallet-adjust endpoints, including proof and approval actions.
 - Owner finance monitoring: wallet reconciliation, deposit/withdrawal activity and proof endpoints.
@@ -31,7 +31,7 @@ The public landing page, Privacy Policy, Terms, and their static content are out
 ## Koin target contract exposed by config
 
 - Initial Koin provisioning: `0`.
-- Koin credit source: manual Admin provisioning only. The authenticated, ledger-backed credit operation is **not yet implemented**.
+- Koin credit sources: manual Admin provisioning and verified live Dipayuk.com Top Up. Koin Top Up uses a dedicated invoice table and the `TOPUP_CREDIT` append-only ledger event.
 - Koin precision: `0.00`.
 - Round durations: 15, 30, 45, 60, and 300 seconds.
 - Per-round range: 100 to 50,000 Koin.
@@ -45,7 +45,7 @@ No production D1 migration, deletion, wallet-ledger rewrite, or user-data mutati
 
 Legacy handlers and some helpers still remain physically in `src/index.js` and `src/ui.js` behind the unconditional route gate; this is runtime retirement, not a claim that every historical line has been deleted. Their dependency-aware physical removal remains a separate cleanup unit. Historical migration files and production data are retained. Reintroducing a legacy route would require a code change and regression review; an environment variable cannot do it.
 
-## Release verification
+## Koin Top Up amendment (22 December 2026)\n\nThe Dipayuk.com Koin Top Up amendment is documented in `docs/BINER_KOIN_TOPUP_DIPAYUK_AMENDMENT_2026-12-22.md`. Rate: 1 Koin = Rp100. The callback URL `https://biner.my.id/api/dipay/callback` now validates HMAC-SHA256 and settles only invoices in `koin_topup_invoices`. It does not reactivate the legacy IDR wallet/deposit routes.\n\n## Release verification
 
 - Pull request #44 merged to `main` at commit `2adf2fef8287caae0c723c0ec88fded018e8b30f`.
 - GitHub Actions PR run #648 and latest main push/deploy run #651 completed successfully.
