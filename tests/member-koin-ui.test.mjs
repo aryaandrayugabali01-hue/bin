@@ -15,7 +15,7 @@ test('Authenticated Member is routed to the v1.1 Koin-mode screens and detail ro
   assert.match(ui,/data-nav="arena"/);
   assert.match(ui,/\['arena','▥','Arena'\]/);
   assert.match(ui,/const primary=\['home','results','arena','profile'\]/);
-  assert.match(ui,/if\(route==='trade'\)return 'arena'/);
+  assert.doesNotMatch(ui,/if\(route==='trade'\)return 'arena'/);
   assert.match(ui,/koin-round-detail/);
   assert.doesNotMatch(ui,/koin-topup-detail|memberKoinTopUpDetailView|data-koin-log-detail/);
   assert.match(ui,/memberKoinRoundDetailView/);
@@ -143,7 +143,7 @@ test('Member verification and settings reflect only supported account state', ()
 });
 
 test('Member Drawer follows v1.1 destinations and preserves local drawer state', () => {
-  const menu=blockBetween(ui,'function globalMenu(){','function tradeConfirmationModal(){');
+  const menu=ui.slice(ui.indexOf('function globalMenu(){'),ui.indexOf("if(state.portal==='admin'){",ui.indexOf('function globalMenu(){')));
   for(const route of ['home','arena','results','profile','account-settings','koin-password','koin-verification','messages','koin-settings','help']){
     assert.ok(menu.includes("['"+route+"'"),'drawer route missing: '+route);
   }
