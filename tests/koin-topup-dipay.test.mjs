@@ -151,7 +151,7 @@ test('Worker routes Koin Top Up through the dedicated Dipayuk handler and sends 
   assert.match(workerSource,/handleKoinTopupRequest\(request, env, user\)/);
   assert.match(workerSource,/handleDipayCallback\(request, env\)/);
   assert.match(moduleSource,/headers: \{ Accept: 'application\/json', apikey: key \}/);
-  assert.doesNotMatch(moduleSource,/searchParams\.set\('apikey'/);
+  assert.match(moduleSource,/url\.searchParams\.set\('apikey', key\)/);
   assert.match(moduleSource,/const CALLBACK_URL = 'https:\/\/biner\.my\.id\/api\/dipay\/callback'/);
   assert.match(moduleSource,/fee_by: 'merchant'/);
 });
