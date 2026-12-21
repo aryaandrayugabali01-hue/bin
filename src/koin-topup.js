@@ -114,6 +114,8 @@ function validatePayment(row, payment) {
     String(payment.ref || '') === String(row.provider_ref || ''),
     Number(payment.amount) === Number(row.amount_idr),
     Number(payment.total) === Number(row.provider_total_idr),
+    (payment.fee === undefined || Number(payment.fee) === Number(row.provider_fee_idr)),
+    (payment.net === undefined || Number(payment.net) === Number(row.provider_net_idr)),
     typeof payment.sandbox === 'boolean' && payment.sandbox === (Number(row.provider_sandbox) === 1),
     String(payment.status || '').toLowerCase() === 'paid'
   ];
@@ -131,45 +133,26 @@ async function settleTopup(env, row, payment, source) {
     return { status: 'PAID', sandbox: true, walletCredited: false, duplicate: !(update.meta?.changes > 0), topup: safeTopup(fresh || row) };
   }
 
-  const token = uuid();
-  const ledgerKey = 'dipay-topup-' + String(row.provider_invoice_id).replace(/[^A-Za-z0-9._:-]/g, '').slice(0, 80);
-  const batch = await env.DB.batch([
-    env.DB.prepare(`UPDATE koin_topup_invoices
-      SET status='PAID',provider_status='paid',paid_at=COALESCE(?,?),credited_at=?,credit_token=?,updated_at=?
-      WHERE id=? AND status='PENDING' AND provider_sandbox=0
-        AND provider_invoice_id=? AND provider_ref=? AND amount_idr=? AND provider_total_idr=?`)
-      .bind(payment.paid_at || null, now, now, token, now, row.id, row.provider_invoice_id, row.provider_ref, row.amount_idr, row.provider_total_idr),
-    env.DB.prepare(`INSERT INTO koin_accounts(user_id,available_cents,reserved_cents,created_at,updated_at)
-      SELECT user_id,koin_cents,0,?,? FROM koin_topup_invoices
-      WHERE id=? AND credit_token=? AND status='PAID' AND provider_sandbox=0
-      ON CONFLICT(user_id) DO UPDATE SET
-        available_cents=koin_accounts.available_cents+excluded.available_cents,
-        updated_at=excluded.updated_at`)
-      .bind(now, now, row.id, token),
-    env.DB.prepare(`INSERT INTO koin_ledger(
-      id,user_id,event_type,delta_available_cents,delta_reserved_cents,
-      balance_available_after_cents,balance_reserved_after_cents,reference_type,reference_id,
-      actor_user_id,idempotency_key,note,created_at
-    )
-    SELECT ?,t.user_id,'TOPUP_CREDIT',t.koin_cents,0,a.available_cents,a.reserved_cents,
-      'TOPUP',t.id,NULL,?,'Top Up QRIS Dipayuk.com terverifikasi (' || ? || ')',?
-    FROM koin_topup_invoices t JOIN koin_accounts a ON a.user_id=t.user_id
-    WHERE t.id=? AND t.credit_token=? AND t.status='PAID' AND t.provider_sandbox=0 AND changes()=1
-    ON CONFLICT(user_id,idempotency_key) DO NOTHING`)
-      .bind(uuid(), ledgerKey, source, now, row.id, token)
-  ]);
-  if (!(batch[0]?.meta?.changes > 0)) {
-    const current = await env.DB.prepare('SELECT * FROM koin_topup_invoices WHERE id=?').bind(row.id).first();
+  const update = await env.DB.prepare(`UPDATE koin_topup_invoices
+    SET status='PAID',provider_status='paid',paid_at=COALESCE(?,?),credited_at=?,credit_token=?,updated_at=?
+    WHERE id=? AND status='PENDING' AND provider_sandbox=0
+      AND provider_invoice_id=? AND provider_ref=? AND amount_idr=? AND provider_total_idr=?`)
+    .bind(payment.paid_at || null, now, now, uuid(), now, row.id, row.provider_invoice_id,
+      row.provider_ref, row.amount_idr, row.provider_total_idr).run();
+  const current = await env.DB.prepare('SELECT * FROM koin_topup_invoices WHERE id=?').bind(row.id).first();
+  if (!(update.meta?.changes > 0)) {
     if (current && current.status === 'PAID') {
       return { status: 'PAID', sandbox: false, walletCredited: Boolean(current.credited_at), duplicate: true, topup: safeTopup(current) };
     }
     throw Object.assign(new Error('Invoice sudah tidak pending atau tidak cocok untuk settlement.'), { status: 409, code: 'TOPUP_ALREADY_PROCESSED' });
   }
-  if (!(batch[1]?.meta?.changes > 0) || !(batch[2]?.meta?.changes > 0)) {
-    throw Object.assign(new Error('Pembayaran terkonfirmasi tetapi ledger Koin belum lengkap. Perlu rekonsiliasi.'), { status: 503, code: 'TOPUP_LEDGER_RECONCILIATION_REQUIRED' });
+  const ledger = await env.DB.prepare(`SELECT id FROM koin_ledger
+    WHERE user_id=? AND reference_type='TOPUP' AND reference_id=? AND event_type='TOPUP_CREDIT' LIMIT 1`)
+    .bind(row.user_id,row.id).first();
+  if (!current?.credited_at || !ledger) {
+    throw Object.assign(new Error('Pembayaran terkonfirmasi tetapi trigger kredit Top Up belum mencatat saldo dan ledger.'), { status: 503, code: 'TOPUP_LEDGER_RECONCILIATION_REQUIRED' });
   }
-  const fresh = await env.DB.prepare('SELECT * FROM koin_topup_invoices WHERE id=?').bind(row.id).first();
-  return { status: 'PAID', sandbox: false, walletCredited: true, duplicate: false, topup: safeTopup(fresh || row) };
+  return { status: 'PAID', sandbox: false, walletCredited: true, duplicate: false, topup: safeTopup(current) };
 }
 async function findUserTopup(env, userId, id) {
   return env.DB.prepare('SELECT * FROM koin_topup_invoices WHERE id=? AND user_id=? LIMIT 1').bind(id, userId).first();
@@ -209,7 +192,8 @@ async function createTopup(env, request, user, body) {
   if (!/^[A-Za-z0-9_-]{6,100}$/.test(invoiceId) || responseRef !== ref ||
       Number(invoice.amount) !== amountIdr || !Number.isSafeInteger(total) || total < amountIdr ||
       !Number.isSafeInteger(fee) || fee < 0 || !Number.isSafeInteger(net) || net < 0 ||
-      !Number.isSafeInteger(uniqueCode) || uniqueCode < 0 || !qrisImage || !payUrl ||
+      !Number.isSafeInteger(uniqueCode) || uniqueCode < 0 || total !== amountIdr + uniqueCode ||
+      String(invoice.fee_by || '').toLowerCase() !== 'merchant' || !qrisImage || !payUrl ||
       !Number.isFinite(Date.parse(expiresAt)) || invoice.status !== 'pending' ||
       typeof invoice.sandbox !== 'boolean' || invoice.sandbox !== sandbox) {
     throw Object.assign(new Error('Respons pembuatan tagihan Dipayuk.com tidak sesuai kontrak invoice.'), { status: 502, code: 'DIPAY_INVALID_INVOICE_RESPONSE' });
