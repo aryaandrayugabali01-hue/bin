@@ -48,6 +48,8 @@ test('restored snapshot verifier requires Owner singleton, assignment migration 
   assert.match(verifier, /PRAGMA foreign_key_check/);
   assert.match(verifier, /0035_auth_session_generation\.sql/);
   assert.match(verifier, /0036_admin_user_assignment_and_koin_production\.sql/);
+  assert.match(verifier, /0037_audit_ip_retention_90_days\\.sql/);
+  assert.match(verifier, /audit_ip_retention_runs/);
   assert.match(verifier, /admin_user_assignments/);
   assert.match(verifier, /ux_admin_user_one_active_assignment/);
   assert.match(verifier, /KOIN_TARGET_USER_NOT_ASSIGNED/);
