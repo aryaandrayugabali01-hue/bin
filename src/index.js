@@ -567,11 +567,6 @@ async function authBlocked(env, key) {
   return Number(row?.blocked_until || 0) > Math.floor(Date.now() / 1000);
 }
 
-const DIPAY_BASE_URL = 'https://www.dipayuk.com/api';
-const DIPAY_CALLBACK_URL = 'https://biner.my.id/api/dipay/callback';
-
-
-
 const LEGACY_DISABLED_API_ROUTES = new Set([
   'GET /api/wallet','GET /api/transactions','POST /api/deposits','POST /api/withdrawals','POST /api/exchange',
   'GET /api/trading/positions','POST /api/trading/open',
@@ -649,7 +644,7 @@ async function routeApi(request, env, ctx) {
       FROM system_control WHERE singleton_id=1`).first();
     const koinReady = Number(row?.koin_table_count || 0) === 8;
     const policyReady = koinReady && Number(row?.active_global_policy || 0) > 0;
-    return json({ ok: true, brand: 'BINER', app: 'BINER Member v1.1', mode: policyReady ? 'KOIN_BACKEND' : 'KOIN_PREVIEW', legacyFeatures: 'DISABLED', realExecution: false, koin: { engine: koinReady ? 'READY' : 'NOT_CONFIGURED', initialProvisioning: 0, provisioning: 'ADMIN_MANUAL', minimumPerRound: 100, maximumPerRound: 50000, closedLoop: true, topUp: 'DISABLED', precision: 2 }, rounds: { enabled: policyReady, durationsSeconds: [15, 30, 45, 60, 300] }, adminWinrate: { global: policyReady ? 'CONFIGURED' : 'NOT_CONFIGURED', perUser: koinReady ? 'AVAILABLE' : 'NOT_CONFIGURED' }, payout: { mode: 'SYSTEM_RANDOM_ON_WIN', minimumTotalMultiplier: 1.85, maximumTotalMultiplier: 1.95, step: 0.01, includesStake: true, appliesTo: ['UP','DOWN'], adminConfigurable: false } });
+    return json({ ok: true, brand: 'BINER', app: 'BINER Member v1.1', mode: policyReady ? 'KOIN_BACKEND' : 'KOIN_PREVIEW', legacyFeatures: 'DISABLED', realExecution: false, koin: { engine: koinReady ? 'READY' : 'NOT_CONFIGURED', initialProvisioning: 0, provisioning: 'ADMIN_MANUAL', minimumPerRound: 100, maximumPerRound: 50000, closedLoop: true, topUp: 'ENABLED', topUpProvider: 'DIPAYUK_QRIS', rupiahPerKoin: 100, precision: 2 }, rounds: { enabled: policyReady, durationsSeconds: [15, 30, 45, 60, 300] }, adminWinrate: { global: policyReady ? 'CONFIGURED' : 'NOT_CONFIGURED', perUser: koinReady ? 'AVAILABLE' : 'NOT_CONFIGURED' }, payout: { mode: 'SYSTEM_RANDOM_ON_WIN', minimumTotalMultiplier: 1.85, maximumTotalMultiplier: 1.95, step: 0.01, includesStake: true, appliesTo: ['UP','DOWN'], adminConfigurable: false } });
   }
   if (path === '/api/market' && method === 'GET') {
     try {
