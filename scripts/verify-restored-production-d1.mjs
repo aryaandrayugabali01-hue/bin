@@ -17,7 +17,7 @@ try {
 
   const tables = new Set(db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map(row => row.name));
   for (const table of [
-    'users','sessions','owner_guard','d1_migrations','admin_user_assignments','audit_ip_retention_runs','koin_accounts','koin_admin_operations','koin_ledger',
+    'users','sessions','owner_guard','d1_migrations','admin_user_assignments','audit_ip_retention_runs','koin_market_cache','koin_market_cache_legacy_4_symbol','koin_market_usage_daily','koin_accounts','koin_admin_operations','koin_ledger',
     'koin_policy_versions','koin_policy_control','koin_policy_audit','koin_policy_batches','koin_rounds'
   ]) assert.ok(tables.has(table), 'restored D1 is missing required table: ' + table);
 
@@ -27,7 +27,7 @@ try {
   assert.ok(sessionColumns.has('auth_epoch'), 'restored sessions table is missing auth_epoch');
 
   const migrations = db.prepare('SELECT id,name FROM d1_migrations ORDER BY id').all();
-  assert.ok(migrations.length >= 35, 'restored local database must include the assignment foundation migration 0036');
+  assert.ok(migrations.length >= 39, 'restored local database must include the Revision 6 Market Master cache migration 0039');
   for (const name of [
     '0031_seed_global_winrate_50.sql',
     '0032_koin_max_stake_50000.sql',
@@ -35,10 +35,11 @@ try {
     '0035_auth_session_generation.sql',
     '0036_admin_user_assignment_and_koin_production.sql',
     '0037_audit_ip_retention_90_days.sql',
-    '0038_koin_market_master_v3_symbols.sql'
+    '0038_koin_market_master_v3_symbols.sql',
+    '0039_market_cache_master_v3_symbols.sql'
   ]) assert.ok(migrations.some(row => row.name === name), 'restored local D1 is missing required migration: ' + name);
-  assert.equal(migrations.at(-1)?.name, '0038_koin_market_master_v3_symbols.sql',
-    'Market Master migration 0038 must be the latest restored migration');
+  assert.equal(migrations.at(-1)?.name, '0039_market_cache_master_v3_symbols.sql',
+    'Revision 6 Market cache migration 0039 must be the latest restored migration');
 
   for (const triggerName of ['audit_ip_retention_runs_no_update','audit_ip_retention_runs_no_delete','audit_logs_no_update']) {
     const triggerSql=db.prepare("SELECT sql FROM sqlite_master WHERE type='trigger' AND name=?").get(triggerName)?.sql||'';
@@ -113,6 +114,16 @@ try {
     assert.ok(roundSchema.includes(historical), 'historical round symbol must remain readable: ' + historical);
   }
 
+  const marketCacheSchema = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='koin_market_cache'").get()?.sql || '';
+  for (const symbol of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD']) {
+    assert.ok(marketCacheSchema.includes("'" + symbol + "'"), 'Market cache must accept canonical symbol: ' + symbol);
+  }
+  for (const legacy of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD','XAUUSD.vxc']) {
+    assert.ok(!marketCacheSchema.includes(legacy), 'New market cache must reject legacy symbol: ' + legacy);
+  }
+  const archivedCache = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='koin_market_cache_legacy_4_symbol'").get();
+  assert.ok(archivedCache, 'legacy market cache must remain preserved for audit/history');
+
   const stakeTrigger = db.prepare("SELECT sql FROM sqlite_master WHERE type='trigger' AND name='koin_round_validate_stake_bounds'").get()?.sql || '';
   assert.match(stakeTrigger,/NEW[.]stake_cents\s*>\s*5000000/);
   const policyDistributionTrigger = db.prepare("SELECT sql FROM sqlite_master WHERE type='trigger' AND name='koin_policy_distribution_probability_only'").get()?.sql || '';
@@ -130,6 +141,7 @@ try {
   console.log('RESTORED_LOCAL_INTEGRITY_CHECK: PASS');
   console.log('RESTORED_LOCAL_FOREIGN_KEYS: PASS');
   console.log('CANONICAL_KOIN_SYMBOL_SCHEMA: PASS');
+  console.log('MARKET_CACHE_MASTER_V3: PASS');
   console.log('KOIN_MAX_STAKE_50000: PASS');
   console.log('ADMIN_ASSIGNMENT_EXCLUSIVITY: PASS');
   console.log('KOIN_ASSIGNMENT_SCOPE: PASS');
