@@ -960,10 +960,10 @@ if (path === '/api/auth/logout' && method === 'POST') {
         AND EXISTS(SELECT 1 FROM admin_user_assignments a WHERE a.user_id=u.id AND a.admin_id=? AND a.status='ACTIVE') LIMIT 1`).bind(targetId,user.id).first();
       if(!target)return fail('Member tidak ditemukan atau tidak ditangani Admin ini.',404,'MEMBER_NOT_FOUND_OR_NOT_ASSIGNED');
       if(target.status!==status){
-        const result=await env.DB.prepare(`UPDATE users SET status=?,updated_at=? WHERE id=? AND role='user'
-          AND EXISTS(SELECT 1 FROM admin_user_assignments a WHERE a.user_id=users.id AND a.admin_id=? AND a.status='ACTIVE')`).bind(status,new Date().toISOString(),targetId,user.id).run();
-        if(Number(result.meta?.changes||0)!==1)return fail('Member tidak ditemukan atau tidak ditangani Admin ini.',404,'MEMBER_NOT_FOUND_OR_NOT_ASSIGNED');
-        await audit(env,user,status==='FROZEN'?'USER_FROZEN':'USER_UNFROZEN','USER',targetId,{previousStatus:target.status,status},request);
+        const update=env.DB.prepare(`UPDATE users SET status=?,updated_at=? WHERE id=? AND role='user'
+          AND EXISTS(SELECT 1 FROM admin_user_assignments a WHERE a.user_id=users.id AND a.admin_id=? AND a.status='ACTIVE')`).bind(status,new Date().toISOString(),targetId,user.id);
+        const results=await env.DB.batch([update,auditStatement(env,user,status==='FROZEN'?'USER_FROZEN':'USER_UNFROZEN','USER',targetId,{previousStatus:target.status,status},request,true)]);
+        if(Number(results?.[0]?.meta?.changes||0)!==1)return fail('Member tidak ditemukan atau tidak ditangani Admin ini.',404,'MEMBER_NOT_FOUND_OR_NOT_ASSIGNED');
       }
       return json({ok:true,status,changed:target.status!==status});
     }
