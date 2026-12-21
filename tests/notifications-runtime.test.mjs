@@ -106,6 +106,7 @@ function request(path, method = 'GET', body) {
     method,
     headers: {
       Cookie: 'biner_session=' + token,
+      Origin: 'https://biner.web.id',
       ...(body ? { 'Content-Type': 'application/json' } : {})
     },
     ...(body ? { body: JSON.stringify(body) } : {})
