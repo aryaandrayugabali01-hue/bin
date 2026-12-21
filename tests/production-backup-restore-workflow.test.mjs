@@ -12,6 +12,7 @@ const verifier = await readFile(new URL('../scripts/verify-restored-production-d
 const assignmentMigration = await readFile(new URL('../migrations/0036_admin_user_assignment_and_koin_production.sql', import.meta.url), 'utf8');
 const auditRetentionMigration = await readFile(new URL('../migrations/0037_audit_ip_retention_90_days.sql', import.meta.url), 'utf8');
 const marketMasterMigration = await readFile(new URL('../migrations/0038_koin_market_master_v3_symbols.sql', import.meta.url), 'utf8');
+const marketCacheMigration = await readFile(new URL('../migrations/0039_market_cache_master_v3_symbols.sql', import.meta.url), 'utf8');
 
 const globalPolicyMigration = await readFile(new URL('../migrations/0029_global_winrate_requires_explicit_admin_configuration.sql', import.meta.url), 'utf8');
 
@@ -51,6 +52,9 @@ test('restored snapshot verifier requires Owner singleton, assignment migration 
   assert.match(verifier, /0036_admin_user_assignment_and_koin_production\.sql/);
   assert.ok(verifier.includes('0037_audit_ip_retention_90_days.sql'));
   assert.ok(verifier.includes('0038_koin_market_master_v3_symbols.sql'));
+  assert.ok(verifier.includes('0039_market_cache_master_v3_symbols.sql'));
+  for (const symbol of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD']) assert.ok(marketCacheMigration.includes("'"+symbol+"'"));
+  assert.match(marketCacheMigration,/ALTER TABLE koin_market_cache RENAME TO koin_market_cache_legacy_4_symbol/);
   for (const symbol of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD']) assert.ok(verifier.includes("'"+symbol+"'"));
   for (const symbol of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD']) assert.ok(marketMasterMigration.includes("'"+symbol+"'"));
   assert.match(verifier, /audit_ip_retention_runs/);
@@ -72,7 +76,7 @@ test('restored snapshot verifier requires Owner singleton, assignment migration 
 const verifierPath = fileURLToPath(new URL('../scripts/verify-restored-production-d1.mjs', import.meta.url));
 
 function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin', ownerProvisioned = true) {
-  const migrations = Array.from({ length: 38 }, (_, index) => {
+  const migrations = Array.from({ length: 39 }, (_, index) => {
     const id = index + 1;
     const names = {
       30:'0030_koin_canonical_market_reference_symbols.sql',
@@ -83,7 +87,8 @@ function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin', own
       35:'0035_auth_session_generation.sql',
       36:'0036_admin_user_assignment_and_koin_production.sql',
       37:'0037_audit_ip_retention_90_days.sql',
-      38:'0038_koin_market_master_v3_symbols.sql'
+      38:'0038_koin_market_master_v3_symbols.sql',
+      39:'0039_market_cache_master_v3_symbols.sql'
     };
     const name = names[id] || 'migration_' + String(id).padStart(4, '0') + '.sql';
     return "INSERT INTO d1_migrations(id,name,applied_at) VALUES(" + id + ",'" + name + "','2026-12-18T00:00:00.000Z');";
@@ -132,6 +137,9 @@ function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin', own
       effective_at TEXT,request_id TEXT,created_at TEXT
     );`,
     'CREATE TABLE koin_policy_batches(id TEXT);',
+    "CREATE TABLE koin_market_cache_legacy_4_symbol(symbol TEXT CHECK(symbol IN ('BTC/USDT','ETH/USDT','XAU/USD','EUR/USD')));",
+    "CREATE TABLE koin_market_cache(symbol TEXT CHECK(symbol IN ('XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD')));",
+    'CREATE TABLE koin_market_usage_daily(day_utc TEXT PRIMARY KEY,credits INTEGER NOT NULL,updated_at TEXT NOT NULL);',
     `CREATE TRIGGER koin_policy_distribution_probability_only BEFORE INSERT ON koin_policy_versions
       WHEN (NEW.scope='GLOBAL' AND (NEW.distribution_mode IS NOT 'PROBABILITY' OR NEW.batch_size IS NOT NULL))
         OR (NEW.scope='PER_USER' AND (NEW.distribution_mode IS NOT NULL OR NEW.batch_size IS NOT NULL))
