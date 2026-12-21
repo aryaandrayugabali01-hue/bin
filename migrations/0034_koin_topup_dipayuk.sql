@@ -107,7 +107,6 @@ BEGIN
     NEW.settled_at
   FROM koin_accounts a WHERE a.user_id=NEW.user_id;
 END;
-BEGIN SELECT RAISE(ABORT,'KOIN_LEDGER_IMMUTABLE'); END;
 
 CREATE TABLE IF NOT EXISTS koin_topup_invoices (
   id TEXT PRIMARY KEY,
