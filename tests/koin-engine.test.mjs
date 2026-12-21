@@ -318,8 +318,8 @@ test('Member account daily aggregates count opened and settled rounds on their r
  const end=engine.indexOf("if (path === '/api/koin/rounds' && method === 'POST')",start);
  assert.ok(start>=0&&end>start);
  const accountRoute=engine.slice(start,end);
- assert.match(accountRoute,/created_at>=\\? AND created_at<\\?/);
- assert.match(accountRoute,/settled_at>=\\? AND settled_at<\\?/);
+ assert.ok(accountRoute.includes('created_at>=? AND created_at<?'));
+ assert.ok(accountRoute.includes('settled_at>=? AND settled_at<?'));
  assert.match(accountRoute,/status='SETTLED'/);
  assert.match(accountRoute,/status='RUNNING'/);
 });
