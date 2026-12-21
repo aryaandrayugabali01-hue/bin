@@ -369,10 +369,16 @@ test('Cloudflare Worker serves coin and BINER WebP assets from isolated source m
   assert.match(worker, /STATIC_ASSETS_BRAND\[url\.pathname\] \|\| STATIC_ASSETS_CORE\[url\.pathname\] \|\| STATIC_ASSETS_EXTRA\[url\.pathname\]/);
 });
 
-test('Owner audit no longer exposes approval-time transaction spreadsheet or IP details',()=>{
+test('Owner audit summary omits private request metadata while transaction monitor exposes approved evidence',()=>{
  const owner=ui.slice(ui.indexOf('async function ownerView(){'),ui.indexOf('function maskPrivateValue('));
+ const auditStart=owner.indexOf('const auditRows=logs.map');
+ const transactionStart=owner.indexOf('const transactionRows=function',auditStart);
  assert.ok(owner.includes('Catatan Operasional'));
- for(const marker of ['x.reviewedAt','x.userCity','x.reviewerCity','x.userIp','x.reviewerIp','owner-data-ip','Lihat Bukti'])assert.equal(owner.includes(marker),false);
+ assert.ok(auditStart>=0&&transactionStart>auditStart);
+ const auditFeed=owner.slice(auditStart,transactionStart);
+ const transactionFeed=owner.slice(transactionStart);
+ assert.doesNotMatch(auditFeed,/meta\\.request|userIp|reviewerIp|Lihat Bukti/);
+ for(const marker of ['memberIp','adminIp','data-owner-proof','data-owner-withdrawal-proof'])assert.ok(transactionFeed.includes(marker),marker);
 });
 test('Retired MOU document rendering and template payload are absent from the UI bundle', () => {
   assert.doesNotMatch(ui, /function mouDocumentHtml|function mouView|MOU_TEMPLATE_HTML_B64|MOU_TEMPLATE_CLIENT_SCRIPT_B64/);
