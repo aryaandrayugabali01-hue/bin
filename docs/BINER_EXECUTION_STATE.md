@@ -467,3 +467,14 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 - Open: independent Owner security review; Owner and verified Member setup; production policy/migration acceptance; manual snapshot restore run; production D1 restore/undo; Worker rollback; branch protection; public/auth browser and live Market Reference acceptance.
 
 **Next exact action:** finish PR #102 exact-head tests and independent security review; then run the manual snapshot workflow against the current production snapshot into local D1, and gather the remaining production/browser/recovery evidence before any controlled release.
+
+## 2026-12-22 Member UI duplicate cleanup
+
+- Reference package: `BINER_Member_v1.1_ACUAN_FINAL_REVISI_6_2026-12-20.zip`, SHA-256 `123e345331f9036aac7d33f11abc0925cc2bf99008f61abb936264b99dac5533`; manifest verified 81/81 files with no missing, mismatched, or extra entries.
+- Main base at cleanup start: `ecb380da49182cdf749b28ec846e5fab3eb993b9`. Cleanup PR: [#149](https://github.com/aryaandrayugabali01-hue/bin/pull/149), branch `chore/member-ui-dedup-cleanup-20261222`.
+- `src/ui.js`: removed the second identical `all-symbols -> arena` route fallback. The single remaining mapping is covered by a regression test.
+- `tests/member-koin-ui.test.mjs`: removed one repeated Top Up absence assertion and one duplicate All Symbols scope test; replaced the latter with a single-route regression test.
+- Exact-head GitHub Actions run `50875197022` on `0edf3d73c2b6691c0531c33439bc8258405de702`: PASS; source packing, local D1 migration application, `npm run check`, and `npm test` completed. Test result: 422 passed, 0 failed. CSS hygiene checks passed: no exact duplicate declarations in the same selector/media scope and no empty CSS rules/media wrappers. Worker deployment job was skipped.
+- Source inspection found no duplicate function declarations in `src/ui.js`. Legacy wallet/trading/prototype view implementations remain physically present behind the newer Member routing; physical removal is a separate dependency-aware retirement task and was not included in this no-behavior-change cleanup.
+- Related work remains separate: PR #146 covers the 12-symbol Member Market Watch; PR #148 covers Dipayuk Top Up. The latest observed PR #148 validation had five failures (Admin invitation error contract, SQLite row object comparison, and three Owner bootstrap assertions). None of those failures were changed or suppressed in this cleanup.
+- No Worker, production D1 data, production migration, payment secret, or deployment was changed.
