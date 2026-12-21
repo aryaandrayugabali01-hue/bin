@@ -351,8 +351,8 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
     const ownerKoinOverview = await api(base, '/api/admin/koin/overview', {
       cookieName:'biner_owner_session', token:firstOwnerToken
     });
-    assert.equal(ownerKoinOverview.status, 200, 'guard-bound Owner session must reach Admin Koin control API');
-    assert.equal((await ownerKoinOverview.json()).ok, true);
+    assert.equal(ownerKoinOverview.status, 403, 'Owner must not use Admin Koin provisioning or Winrate operations');
+    assert.equal((await ownerKoinOverview.json()).error.code, 'OWNER_ADMIN_OPERATIONS_FORBIDDEN');
 
     const memberKoinAdminDenied = await api(base, '/api/admin/koin/overview', {
       cookieName:'biner_session', token:memberTokenB
