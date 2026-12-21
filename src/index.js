@@ -1262,6 +1262,9 @@ if (path === '/api/auth/logout' && method === 'POST') {
     if (path === '/api/owner/audit' && method === 'GET') {
       requireRole(user, ['owner']);
       const rows = await env.DB.prepare(`SELECT a.id,a.actor_user_id,a.action,a.entity_type,a.entity_id,
+        CASE WHEN a.metadata_json IS NOT NULL AND json_valid(a.metadata_json)
+          THEN json_remove(a.metadata_json,'$.request','$.password','$.token','$.secret','$.credential')
+          ELSE '{}' END AS metadata_json,
         a.created_at,COALESCE(u.phone,u.display_name) AS actor_email
         FROM audit_logs a LEFT JOIN users u ON u.id=a.actor_user_id
         ORDER BY a.created_at DESC LIMIT 300`).all();
