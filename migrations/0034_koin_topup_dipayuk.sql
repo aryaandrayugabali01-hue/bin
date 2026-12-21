@@ -29,7 +29,7 @@ INSERT INTO koin_ledger(
   actor_user_id,idempotency_key,note,created_at
 )
 SELECT id,user_id,event_type,delta_available_cents,delta_reserved_cents,
-  balance_available_after_cents,balance_reserved_cents,reference_type,reference_id,
+  balance_available_after_cents,balance_reserved_after_cents,reference_type,reference_id,
   actor_user_id,idempotency_key,note,created_at
 FROM koin_ledger_before_topup;
 DROP TABLE koin_ledger_before_topup;
