@@ -35,7 +35,7 @@ test('Member Log and inbox use game history and notification ledger rather than 
  const log=blockBetween(ui,'function memberKoinLogView(){','function memberKoinRoundDetailView(){');
  const inbox=blockBetween(ui,'function memberKoinNotificationsView(){','function memberKoinHelpView(){');
  assert.match(log,/Permainan/);
- assert.match(log,/rounds\.filter\(round=>round\.status==='SETTLED'\)/);
+ assert.match(log,/\(state\.koinRounds\|\|\[\]\)\.filter\(round=>round\.status==='SETTLED'\)/);
  assert.match(inbox,/notificationListHtml\(true\)/);
  assert.match(ui,/data-koin-notification-open/);
  assert.doesNotMatch(log,/IDR|Deposit|Penarikan|Exchange|USDT/);
@@ -44,9 +44,11 @@ test('Member Log and inbox use game history and notification ledger rather than 
 test('Member pages do not expose legacy money movement forms or client API calls',()=>{
  for(const form of ['id="deposit-form"','id="withdraw-form"','id="exchange-form"','id="dipay-form"'])assert.equal(ui.includes(form),false,'legacy form remains '+form);
  for(const route of ["api('/api/deposits'","api('/api/withdrawals'","api('/api/exchange'","api('/api/dipay/invoices'"])assert.equal(ui.includes(route),false,'legacy Member request remains '+route);
- const start=worker.indexOf('const LEGACY_DISABLED_API_ROUTES'),end=worker.indexOf('async function routeApi',start);
+ const start=worker.indexOf('function isLegacyFinancialApiRoute('),end=worker.indexOf('async function routeApi(',start);
  assert.ok(start>=0&&end>start);
  const guard=worker.slice(start,end);
- for(const route of ['POST /api/deposits','POST /api/withdrawals','POST /api/exchange','POST /api/dipay/callback','GET /api/wallet','GET /api/transactions'])assert.ok(guard.includes(route));
+ for(const marker of ["path === '/api/dipay/callback'","path === '/api/dipay/invoices'","LEGACY_DISABLED_API_ROUTES.has(method + ' ' + path)",'/api/trading/positions/','/api/admin/withdrawals/','/api/public/mous/'])assert.ok(guard.includes(marker),'missing legacy guard '+marker);
+ const routes=worker.slice(worker.indexOf('const LEGACY_DISABLED_API_ROUTES'),start);
+ for(const marker of ['POST /api/deposits','POST /api/withdrawals','POST /api/exchange','GET /api/wallet','GET /api/transactions'])assert.ok(routes.includes(marker),'missing retired route '+marker);
  assert.match(worker,/LEGACY_FEATURE_DISABLED/);
 });
