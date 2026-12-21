@@ -42,6 +42,7 @@ test('Admin and Owner dashboards no longer surface legacy finance operations',()
   assert.ok(admin.includes("panel('audit-log',"));
   assert.ok(owner.includes("api('/api/owner/audit')"));
   assert.ok(owner.includes("api('/api/owner/transactions')"));
+  assert.ok(owner.includes("(auditResponse.logs||[]).slice(0,300)"));
   assert.match(owner,/owner-system-form/);
   assert.match(owner,/Transaksi Deposit/);
   assert.match(owner,/Transaksi Withdrawal/);

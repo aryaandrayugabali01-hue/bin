@@ -4707,7 +4707,7 @@ async function ownerView(){
   state.systemPaused=Boolean(system.system&&system.system.paused);
   state.systemPauseReason=system.system&&system.system.reason||'';
   const admins=adminAccounts.admins||[];
-  const logs=(auditResponse.logs||[]).slice(0,30);
+  const logs=(auditResponse.logs||[]).slice(0,300);
   const overview=overviewResponse.overview||{};
   const koin=overview.koin||{};
   const deposits=transactionResponse.deposits||[];
