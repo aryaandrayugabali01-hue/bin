@@ -1,5 +1,31 @@
 # BINER Execution State
 
+## Latest Member-area audit — 2026-12-21
+
+### Reference and source baseline
+- Active user-provided package: `BINER_Member_v1.1_ACUAN_FINAL_REVISI_6_2026-12-20.zip`; SHA-256 `123e345331f9036aac7d33f11abc0925cc2bf99008f61abb936264b99dac5533`.
+- ZIP manifest verification: 81 of 81 listed files matched their recorded byte sizes and SHA-256 values.
+- Active market master: `00_ACUAN_TERKINI/12_MARKET_SYMBOL_MASTER_SPECIFICATION.md`, version 3.0 dated 2026-12-20. It fixes the 12-symbol order and the categories METALS/FOREX/CRYPTO. It requires feed state UNAVAILABLE until per-symbol runtime validation passes.
+- Screenshot mockup contains historical/illustrative values and legacy `.vxc` labels; those values were not copied as live feed or configuration.
+
+### Source audit and changes in review
+- Main base SHA at start of this task: `ecb380da49182cdf749b28ec846e5fab3eb993b9`.
+- Working branch: `fix/member-post-login-market-watch-20261221`; pull request: [#146](https://github.com/aryaandrayugabali01-hue/bin/pull/146).
+- Last source/test commit before this checkpoint update: `84d54b33fa83b21d85a4bab747529e5bc3f00df0`.
+- `src/ui.js`: final 12-symbol registry, category filter, working search on Arena and All Symbols, per-account favorites in browser local storage, honest UNAVAILABLE feed status, and initial zero Koin presentation only after account data loads. Search/category state is reapplied after page render.
+- `src/ui.js`: new 12-symbol selection is held at the round-start readiness gate until the backend round contract/schema is aligned. This avoids treating the legacy four-symbol D1/API contract as proof that the new catalog is executable.
+- `src/koin-engine.js`: direct 300-second round requests fail closed with HTTP 503 `MARKET_RESOLUTION_NOT_READY` until the 5m Hybrid feed and resolver pass runtime acceptance. 15s/30s/45s/60s Probability behavior is unchanged.
+- Tests updated in `tests/member-koin-ui.test.mjs` and `tests/koin-engine.test.mjs`; 32 Member UI static regression tests and 20 Koin engine tests are present in the branch.
+- No migration, D1 DDL/DML, ledger, balance, policy, round, Worker deployment, or public landing-page change was made in this task.
+- Favorites currently persist per authenticated user on the current browser/device only. Cross-device server synchronization is not implemented and remains a known limitation.
+- Market prices, Bid/Ask, spreads, OHLC, and live/fresh status remain unavailable until provider QA for each symbol. This task adds the UI catalog and safety gates, not live market-data adapters.
+
+### Verification and release gate
+- Source packing and local D1 full migration history completed successfully on the initial PR workflow run.
+- Final source/check/test validation is being re-run against the updated branch head; record the final GitHub Actions conclusion after it completes.
+- Gate 0 remains **NOT GO**. Production Worker/D1 state was not freshly queried in this task; the 2026-12-19 read-only evidence above remains the last recorded production snapshot, not a new verification.
+- No production changes or deployment were authorized or attempted.
+
 ## Current authoritative snapshot — 2026-12-19
 
 This section supersedes older operational summaries below where they conflict. Historical run entries remain for traceability, not as current product instructions.
