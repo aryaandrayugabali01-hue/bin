@@ -22,7 +22,7 @@ test('Admin tab whitelist rejects legacy menu values',()=>{
 
 test('Admin global drawer contains only active Member, Winrate status and audit destinations',()=>{
  const start=APP_HTML.indexOf('function globalMenu(){');
- const end=APP_HTML.indexOf('function tradeConfirmationModal(){',start);
+ const end=APP_HTML.indexOf('async function refresh(options={}){',start);
  assert.ok(start>=0&&end>start);
  const menu=APP_HTML.slice(start,end);
  const adminStart=menu.indexOf("if(state.portal==='admin'){");
