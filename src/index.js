@@ -1253,7 +1253,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
       },request);
       return json({ok:true,deposits:depositRows,withdrawals:withdrawalRows,counts:{deposits:countStatus(depositRows),withdrawals:countStatus(withdrawalRows)}});
     }
-    const ownerProofMatch=path.match(/^\\/api\\/owner\\/(deposits|withdrawals)\\/([0-9a-f-]{36})\\/proof$/i);
+    const ownerProofMatch=path.match(/^\/api\/owner\/(deposits|withdrawals)\/([0-9a-f-]{36})\/proof$/i);
     if(ownerProofMatch&&method==='GET'){
       requireRole(user,['owner']);
       const isDeposit=ownerProofMatch[1].toLowerCase()==='deposits';
@@ -1263,7 +1263,7 @@ if (path === '/api/auth/logout' && method === 'POST') {
       const row=await env.DB.prepare(`SELECT id,status,${proofColumn} AS proof_data_url FROM ${table} WHERE id=? AND status='APPROVED' LIMIT 1`).bind(targetId).first();
       if(!row||!row.proof_data_url)return fail('Bukti transaksi tidak tersedia.',404,'PROOF_NOT_AVAILABLE');
       const proofDataUrl=String(row.proof_data_url);
-      if(proofDataUrl.length>8*1024*1024||!/^data:image\\/(?:jpeg|png|webp|gif|avif);base64,/i.test(proofDataUrl)){
+      if(proofDataUrl.length>8*1024*1024||!/^data:image\/(?:jpeg|png|webp|gif|avif);base64,/i.test(proofDataUrl)){
         return fail('Format atau ukuran bukti transaksi tidak didukung.',415,'PROOF_FORMAT_UNSUPPORTED');
       }
       await audit(env,user,'OWNER_TRANSACTION_PROOF_VIEWED',isDeposit?'DEPOSIT':'WITHDRAWAL',targetId,{status:'APPROVED'},request);
