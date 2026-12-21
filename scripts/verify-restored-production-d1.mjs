@@ -34,10 +34,11 @@ try {
     '0033_retire_batch_policy_writes.sql',
     '0035_auth_session_generation.sql',
     '0036_admin_user_assignment_and_koin_production.sql',
-    '0037_audit_ip_retention_90_days.sql'
+    '0037_audit_ip_retention_90_days.sql',
+    '0038_koin_market_master_v3_symbols.sql'
   ]) assert.ok(migrations.some(row => row.name === name), 'restored local D1 is missing required migration: ' + name);
-  assert.equal(migrations.at(-1)?.name, '0037_audit_ip_retention_90_days.sql',
-    'audit privacy retention migration 0037 must be the latest restored migration');
+  assert.equal(migrations.at(-1)?.name, '0038_koin_market_master_v3_symbols.sql',
+    'Market Master migration 0038 must be the latest restored migration');
 
   for (const triggerName of ['audit_ip_retention_runs_no_update','audit_ip_retention_runs_no_delete','audit_logs_no_update']) {
     const triggerSql=db.prepare("SELECT sql FROM sqlite_master WHERE type='trigger' AND name=?").get(triggerName)?.sql||'';
@@ -105,8 +106,11 @@ try {
     : (globalPolicies.length > 0 ? 'NO_EFFECTIVE_POLICY' : 'NOT_CONFIGURED');
 
   const roundSchema = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='koin_rounds'").get()?.sql || '';
-  for (const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD']) {
-    assert.ok(roundSchema.includes(symbol), 'canonical Koin symbol missing from restored schema: ' + symbol);
+  for (const symbol of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD']) {
+    assert.ok(roundSchema.includes(symbol), 'Market Master v3.0 symbol missing from restored schema: ' + symbol);
+  }
+  for (const historical of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD','XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURUSD.vxc','EURCAD.vxc','XAGUSD.vxc']) {
+    assert.ok(roundSchema.includes(historical), 'historical round symbol must remain readable: ' + historical);
   }
 
   const stakeTrigger = db.prepare("SELECT sql FROM sqlite_master WHERE type='trigger' AND name='koin_round_validate_stake_bounds'").get()?.sql || '';

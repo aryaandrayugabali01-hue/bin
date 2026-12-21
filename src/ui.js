@@ -3619,6 +3619,24 @@ body.user-portal-active .biner-arena-v11-confirm .biner-koin-confirm-disabled{op
  body.user-portal-active .biner-arena-v11-direction-grid b{font-size:15px}
 }
 
+
+/* BINER Member Market Watch — 12-symbol final catalog */
+body.user-portal-active .biner-member-market-filters{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
+body.user-portal-active .biner-member-market-filters button{flex:0 0 auto;min-height:30px;padding:5px 12px;border:1px solid rgba(0,195,214,.22);border-radius:999px;background:#062a3a;color:#8eabb7;font-size:9px;font-weight:800}
+body.user-portal-active .biner-member-market-filters button.is-active{border-color:#00bed1;background:#00b9ca;color:#00242b}
+body.user-portal-active .biner-member-market-row{display:flex;align-items:stretch;gap:6px;min-width:0}
+body.user-portal-active .biner-member-market-row .biner-arena-v11-symbol{flex:1;min-width:0}
+body.user-portal-active .biner-member-market-favorite{flex:0 0 38px;align-self:center;min-height:38px;border:1px solid rgba(0,195,214,.22);border-radius:10px;background:#062a3a;color:#00cbdc;font-size:18px;font-weight:850}
+body.user-portal-active .biner-member-market-favorite[aria-pressed="true"]{border-color:#b8a05a;background:rgba(184,160,90,.12);color:#e6ca76}
+body.user-portal-active .biner-member-market-row[hidden]{display:none!important}
+body.user-portal-active .biner-all-symbols-table{display:grid;gap:0}
+body.user-portal-active .biner-all-symbols-empty{margin:8px 0;padding:15px;color:#8ca9b6;font-size:10px}
+body.user-portal-active .biner-arena-v11-symbol-quote em{color:#d6b474}
+body.user-portal-active .biner-arena-v11-symbol-quote small{max-width:116px}
+@media(max-width:380px){
+ body.user-portal-active .biner-member-market-favorite{flex-basis:34px;min-height:34px}
+}
+
 /* BINER v1.1 Log mockup — phase 3 */
 body.user-portal-active .biner-log-v11{gap:11px}
 body.user-portal-active .biner-log-v11-heading{padding:2px 1px}
@@ -3807,7 +3825,7 @@ const PUBLIC_FOOTER_HTML = ${JSON.stringify(PUBLIC_FOOTER_HTML)};
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const LEVERAGE_OPTIONS=Object.freeze([5,10,20,40,80,160]);
 function portalFromPath(pathname,search){let path=String(pathname||'/');while(path.length>1&&path.endsWith('/'))path=path.slice(0,-1);path=path||'/';const params=new URLSearchParams(search||'');if(path==='/admin'||path==='/admin/login'||params.has('admin'))return 'admin';if(path==='/owner'||path==='/owner/login'||params.has('owner'))return 'owner';return 'user';}
-const state={user:null,dipayInvoice:null,page:'home',koinArenaMode:'assets',koinSelectedDuration:'60s',koinSelectedAmount:'',koinLastResult:null,koinPolicy:null,koinAccount:null,koinRoundStats:null,koinRounds:[],koinLedger:[],koinError:'',koinSelectedRound:null,koinSelectedLedgerItem:null,koinSelectedNotification:null,koinBusy:false,koinRefreshing:false,koinRefreshTimer:null,koinRefreshInterval:0,koinLogTab:'games',koinLogFilter:'all',koinLogFrom:'',koinLogTo:'',memberBackStack:[],listPages:{},systemPaused:false,systemPauseReason:'',wallet:[],walletTotalIdr:null,market:[],marketLive:false,marketStale:false,marketSource:'',marketUpdatedAt:'',positions:[],transactions:[],txTab:'deposit',txSearch:'',txFilter:'all',showPhone:false,showBankAccount:false,tab:new URLSearchParams(location.search).get('auth')==='register'?'register':'login',portal:portalFromPath(location.pathname,location.search),registerStep:'phone',registerPhone:'',ownerTab:'home',ownerTransactionSearch:'',ownerTransactionFrom:'',ownerTransactionTo:'',ownerActivityType:'all',ownerActivityOffset:0,ownerActivitySearch:'',ownerActivityFrom:'',ownerActivityTo:'',ownerNotificationCount:null,adminPendingTransactionCount:null,adminNotificationsOpen:false,adminNotificationItems:[],adminAudioContext:null,adminSoundReady:false,mouDocuments:[],mouLoading:false,margin:'10',symbol:'PAXG',side:'LONG',tradeQuantity:'0.01',tradeMultiplier:5,tradePeriod:'1m',tradeChartType:'candles',tradeMarket:null,globalMenuOpen:false,tradeMarketError:'',tradeMarketLoading:false,tradeMarketKey:'',tradeMarketRequestId:0,tradeMarketTimer:null,tradeConfirm:null,tradeResult:null,tradeBusy:false,exchangeFrom:'IDR',exchangeAmount:'',exchangeUseAll:false,exchangeRate:null,exchangeRateSource:'',exchangeRateUpdatedAt:'',admin:{},heroIndex:0,heroTimer:null,notifications:[],notificationsUnread:0,notificationsError:'',notificationsOpen:false,busy:false,formSubmitBusy:false};
+const state={user:null,dipayInvoice:null,page:'home',koinArenaMode:'assets',koinSelectedDuration:'60s',koinSelectedAmount:'',koinLastResult:null,koinPolicy:null,koinAccount:null,koinRoundStats:null,koinRounds:[],koinLedger:[],koinError:'',koinSelectedRound:null,koinSelectedLedgerItem:null,koinSelectedNotification:null,koinBusy:false,koinRefreshing:false,koinRefreshTimer:null,koinRefreshInterval:0,koinLogTab:'games',koinLogFilter:'all',koinLogFrom:'',koinLogTo:'',koinFavorites:[],koinFavoritesUserId:null,koinSymbolCategoryFilter:'ALL',koinSymbolSearch:'',memberBackStack:[],listPages:{},systemPaused:false,systemPauseReason:'',wallet:[],walletTotalIdr:null,market:[],marketLive:false,marketStale:false,marketSource:'',marketUpdatedAt:'',positions:[],transactions:[],txTab:'deposit',txSearch:'',txFilter:'all',showPhone:false,showBankAccount:false,tab:new URLSearchParams(location.search).get('auth')==='register'?'register':'login',portal:portalFromPath(location.pathname,location.search),registerStep:'phone',registerPhone:'',ownerTab:'home',ownerTransactionSearch:'',ownerTransactionFrom:'',ownerTransactionTo:'',ownerActivityType:'all',ownerActivityOffset:0,ownerActivitySearch:'',ownerActivityFrom:'',ownerActivityTo:'',ownerNotificationCount:null,adminPendingTransactionCount:null,adminNotificationsOpen:false,adminNotificationItems:[],adminAudioContext:null,adminSoundReady:false,mouDocuments:[],mouLoading:false,margin:'10',symbol:'PAXG',side:'LONG',tradeQuantity:'0.01',tradeMultiplier:5,tradePeriod:'1m',tradeChartType:'candles',tradeMarket:null,globalMenuOpen:false,tradeMarketError:'',tradeMarketLoading:false,tradeMarketKey:'',tradeMarketRequestId:0,tradeMarketTimer:null,tradeConfirm:null,tradeResult:null,tradeBusy:false,exchangeFrom:'IDR',exchangeAmount:'',exchangeUseAll:false,exchangeRate:null,exchangeRateSource:'',exchangeRateUpdatedAt:'',admin:{},heroIndex:0,heroTimer:null,notifications:[],notificationsUnread:0,notificationsError:'',notificationsOpen:false,busy:false,formSubmitBusy:false};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=(n,d=2)=>Number(n||0).toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
 const key=()=>crypto.randomUUID();
@@ -4955,6 +4973,85 @@ function memberKoinHeader(eyebrow,title,description){
  const badge=state.page==='arena'?'<span class="biner-koin-mode">MODE PRATINJAU</span>':'';
  return (secondary?memberBackControl():'')+'<header class="biner-koin-heading"><div><small>'+esc(eyebrow)+'</small><h1>'+esc(title)+'</h1><p>'+esc(description)+'</p></div>'+badge+'</header>';
 }
+
+const MEMBER_MARKET_SYMBOLS = Object.freeze([
+ Object.freeze({symbol:'XAGUSD',name:'Silver vs US Dollar',category:'METALS',provider:'Biquote'}),
+ Object.freeze({symbol:'XAUUSD',name:'Gold vs US Dollar',category:'METALS',provider:'Biquote'}),
+ Object.freeze({symbol:'AUDUSD',name:'Australian Dollar vs US Dollar',category:'FOREX',provider:'Biquote'}),
+ Object.freeze({symbol:'EURUSD',name:'Euro vs US Dollar',category:'FOREX',provider:'Biquote'}),
+ Object.freeze({symbol:'GBPUSD',name:'Great Britain Pound vs US Dollar',category:'FOREX',provider:'Biquote'}),
+ Object.freeze({symbol:'NZDUSD',name:'New Zealand Dollar vs US Dollar',category:'FOREX',provider:'Biquote'}),
+ Object.freeze({symbol:'BCHUSD',name:'Bitcoin Cash vs US Dollar',category:'CRYPTO',provider:'Biquote'}),
+ Object.freeze({symbol:'BTCEUR',name:'Bitcoin vs Euro',category:'CRYPTO',provider:'Kraken'}),
+ Object.freeze({symbol:'BTCUSD',name:'Bitcoin vs US Dollar',category:'CRYPTO',provider:'Biquote'}),
+ Object.freeze({symbol:'DOGEUSD',name:'Dogecoin vs US Dollar',category:'CRYPTO',provider:'Biquote'}),
+ Object.freeze({symbol:'ETHUSD',name:'Ethereum vs US Dollar',category:'CRYPTO',provider:'Biquote'}),
+ Object.freeze({symbol:'LTCUSD',name:'Litecoin vs US Dollar',category:'CRYPTO',provider:'Biquote'})
+]);
+const MEMBER_MARKET_CATEGORIES = Object.freeze([
+ ['ALL','Semua'],['METALS','Metals'],['FOREX','Forex'],['CRYPTO','Crypto']
+]);
+function memberKoinFavoritesStorageKey(userId=state.user&&state.user.id){
+ const id=String(userId||'').trim();
+ return id?'biner.member.market-favorites.v1:'+id:'';
+}
+function memberKoinLoadFavorites(userId=state.user&&state.user.id){
+ const key=memberKoinFavoritesStorageKey(userId);
+ if(!key)return [];
+ try{
+  const stored=JSON.parse(localStorage.getItem(key)||'[]');
+  if(!Array.isArray(stored))return [];
+  return MEMBER_MARKET_SYMBOLS.filter(item=>stored.includes(item.symbol)).map(item=>item.symbol);
+ }catch{return [];}
+}
+function memberKoinEnsureFavorites(){
+ const userId=String(state.user&&state.user.id||'').trim();
+ if(!userId||state.koinFavoritesUserId===userId)return;
+ state.koinFavoritesUserId=userId;
+ state.koinFavorites=memberKoinLoadFavorites(userId);
+}
+function memberKoinToggleFavorite(symbol){
+ if(!MEMBER_MARKET_SYMBOLS.some(item=>item.symbol===symbol))return;
+ const favorites=new Set(state.koinFavorites||[]);
+ if(favorites.has(symbol))favorites.delete(symbol);else favorites.add(symbol);
+ state.koinFavorites=MEMBER_MARKET_SYMBOLS.filter(item=>favorites.has(item.symbol)).map(item=>item.symbol);
+ const key=memberKoinFavoritesStorageKey();
+ if(key){try{localStorage.setItem(key,JSON.stringify(state.koinFavorites));}catch{}}
+}
+function memberKoinMarketFiltersHtml(){
+ const active=String(state.koinSymbolCategoryFilter||'ALL');
+ return '<div class="biner-member-market-filters" role="group" aria-label="Filter kategori simbol">'+MEMBER_MARKET_CATEGORIES.map(item=>'<button type="button" data-koin-category-filter="'+item[0]+'" class="'+(active===item[0]?'is-active':'')+'" aria-pressed="'+(active===item[0]?'true':'false')+'">'+item[1]+'</button>').join('')+'</div>';
+}
+function memberKoinMarketRowsHtml(destination='arena'){
+ const selectAttribute=destination==='all'?'data-koin-all-symbol-select':'data-koin-symbol-select';
+ return MEMBER_MARKET_SYMBOLS.map(item=>{
+  const favorite=(state.koinFavorites||[]).includes(item.symbol);
+  return '<div class="biner-member-market-row" data-market-symbol-row data-market-category="'+item.category+'" data-koin-symbol-row="'+item.symbol+'">'+
+   '<button type="button" class="biner-arena-v11-symbol" '+selectAttribute+'="'+item.symbol+'" aria-label="Lihat '+item.symbol+'">'+
+   '<span class="biner-arena-v11-symbol-mark">●</span>'+
+   '<span class="biner-arena-v11-symbol-name"><b>'+item.symbol+'</b><small>'+item.name+' · '+item.category+'</small></span>'+
+   '<span class="biner-arena-v11-symbol-quote"><em>UNAVAILABLE</em><small>Feed belum diverifikasi</small></span>'+
+   '<span class="biner-arena-v11-chevron">›</span></button>'+
+   '<button type="button" class="biner-member-market-favorite" data-koin-favorite-toggle="'+item.symbol+'" aria-label="'+(favorite?'Hapus':'Simpan')+' '+item.symbol+' '+(favorite?'dari':'ke')+' favorit" aria-pressed="'+(favorite?'true':'false')+'">'+(favorite?'★':'☆')+'</button>'+
+  '</div>';
+ }).join('');
+}
+function memberKoinApplyMarketFilters(root=document){
+ const scope=root&&root.querySelectorAll?root:document;
+ const query=String(state.koinSymbolSearch||'').trim().toLowerCase();
+ const category=String(state.koinSymbolCategoryFilter||'ALL');
+ const rows=[...scope.querySelectorAll('[data-market-symbol-row]')];
+ let visible=0;
+ rows.forEach(row=>{
+  const categoryMatch=category==='ALL'||row.dataset.marketCategory===category;
+  const searchMatch=!query||row.textContent.toLowerCase().includes(query);
+  row.hidden=!(categoryMatch&&searchMatch);
+  if(!row.hidden)visible++;
+ });
+ const empty=scope.querySelector('[data-koin-symbol-empty],[data-koin-all-symbol-empty]');
+ if(empty)empty.hidden=visible>0;
+}
+
 function memberKoinNotice(){
  return '<aside class="biner-koin-disclosure" role="note"><strong>KOIN INTERNAL · CLOSED-LOOP NON-TUNAI</strong><p>Koin adalah poin internal gim (non-tunai). Koin tidak dapat dibeli dengan uang, dijual, ditarik, ditransfer, diperjualbelikan, atau ditukar menjadi uang maupun manfaat bernilai ekonomi.</p></aside>';
 }
@@ -4963,12 +5060,17 @@ function memberKoinFormat(value){const n=Number(value);return Number.isFinite(n)
 function memberKoinNumber(value){const n=Number(String(value??'').replace(',','.'));return Number.isFinite(n)?n:0;}
 function memberKoinDurationSeconds(value){return ({'15s':15,'30s':30,'45s':45,'60s':60,'5m':300})[String(value||'60s')]||60;}
 function memberKoinPolicyText(){const p=state.koinPolicy;if(!p||!p.configured)return p&&p.paused?'RONDE DIJEDA GLOBAL':'WINRATE GLOBAL BELUM AKTIF';return memberKoinFormat(p.policy.effectiveWinrate)+'% · '+(p.policy.source==='PER_USER'?'PER USER':'GLOBAL');}
+function memberKoinOutcomeDisclosure(winrate){
+ return '<p class="biner-arena-v11-disclosure">SIMULASI KOIN NON-TUNAI. Untuk ronde 15s, 30s, 45s, dan 60s, hasil ditentukan oleh Winrate simulasi yang dikonfigurasi Admin. Untuk ronde 5 menit, feed resolusi server yang valid menentukan arah hasil jika perubahan mencapai 2 pip; jika kurang dari 2 pip, hasil mengikuti Winrate PROBABILITY. Ronde 5 menit saat ini NONAKTIF karena feed resolusi belum lulus QA. Winrate efektif akun ini: '+esc(winrate)+'.</p>';
+}
+
 function memberKoinCanStart(checkDirection=true){
  const amount=memberKoinNumber(state.koinSelectedAmount);
  if(state.koinBusy)return {ok:false,reason:'Permintaan ronde sedang diproses.'};
+ if(String(state.koinSelectedDuration||'')==='5m')return {ok:false,reason:'Ronde 5 menit belum aktif: Resolution Feed Hybrid belum lulus validasi runtime.'};
  if(!state.koinPolicy||!state.koinPolicy.configured)return {ok:false,reason:state.koinPolicy&&state.koinPolicy.paused?'Pembukaan ronde dijeda oleh Admin.':'Winrate Global belum dikonfigurasi.'};
  if(!state.koinAccount||!state.koinAccount.provisioned)return {ok:false,reason:'Akun Koin belum menerima alokasi Admin.'};
- if(!state.koinSelectedAsset)return {ok:false,reason:'Pilih grafik referensi.'};
+ if(!MEMBER_MARKET_SYMBOLS.some(item=>item.symbol===String(state.koinSelectedAsset||'')))return {ok:false,reason:'Pilih simbol dari Market Watch final.'};
  if(!Number.isFinite(amount)||amount<100||amount>50000)return {ok:false,reason:'Nominal ronde harus 100.00–50,000.00 Koin.'};
  if(amount>memberKoinNumber(state.koinAccount.available))return {ok:false,reason:'Koin tersedia tidak mencukupi.'};
  if(checkDirection&&!['up','down'].includes(state.koinPreviewDirection))return {ok:false,reason:'Pilih arah NAIK atau TURUN.'};
@@ -5142,62 +5244,77 @@ function memberKoinEmptyState(title,description,page,label){
 }
 
 function memberKoinHomeView(){
- const user=state.user||{},account=state.koinAccount||{},stats=state.koinRoundStats||{},rounds=state.koinRounds||[];
- const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta'}).format(new Date());
- const todayRounds=rounds.filter(round=>String(round.createdAt||'').slice(0,10)===today&&round.status==='SETTLED');
+ const user=state.user||{},account=state.koinAccount||{},accountLoaded=Boolean(state.koinAccount),stats=state.koinRoundStats||{},rounds=state.koinRounds||[];
+ const jakartaDate=value=>{const date=new Date(value);return Number.isFinite(date.getTime())?new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta'}).format(date):''};
+ const today=jakartaDate(new Date());
+ const todayRounds=rounds.filter(round=>jakartaDate(round.settledAt)===today&&round.status==='SETTLED');
  const net=memberKoinNet(todayRounds);
- const total=account.provisioned?memberKoinFormat(account.total):'—';
- const available=account.provisioned?memberKoinFormat(account.available):'—';
- const reserved=account.provisioned?memberKoinFormat(account.inUse):'—';
- const market=['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'].map(symbol=>'<button type="button" class="biner-home-quote-row" data-page="arena"><span><b>'+symbol+'</b><small>Market Reference</small></span><strong>—</strong><em>Feed visual belum tersedia</em></button>').join('');
+ const total=accountLoaded?memberKoinFormat(account.total??0):'—';
+ const available=accountLoaded?memberKoinFormat(account.available??0):'—';
+ const reserved=accountLoaded?memberKoinFormat(account.inUse??0):'—';
+ const favorites=MEMBER_MARKET_SYMBOLS.filter(item=>(state.koinFavorites||[]).includes(item.symbol));
+ const featured=[...favorites,...MEMBER_MARKET_SYMBOLS.filter(item=>!favorites.some(fav=>fav.symbol===item.symbol))].slice(0,4);
+ const market=featured.map(item=>'<button type="button" class="biner-home-quote-row" data-page="arena"><span><b>'+item.symbol+'</b><small>'+item.name+'</small></span><strong>UNAVAILABLE</strong><em>Feed belum diverifikasi</em></button>').join('');
  const recent=rounds.filter(round=>round.status==='SETTLED').slice(0,3);
  const error=state.koinError?'<p class="biner-koin-data-error" role="status">'+esc(state.koinError)+'</p>':'';
  return '<div class="biner-koin-page biner-koin-home"><header class="biner-home-header"><div><small>BINER MEMBER AREA</small><h1>Halo, '+esc(user.display_name||'Pemain')+'</h1></div><span class="biner-home-active">AKTIF</span></header>'+error+
- '<section class="biner-home-card biner-home-balance"><div class="biner-home-card-title"><span>◈ &nbsp; TOTAL KOIN GAME</span><small>LEDGER AKUN</small></div><strong class="biner-home-total">'+total+' <span>Koin</span></strong><div class="biner-home-balance-split"><div><small>Tersedia</small><b>'+available+'</b></div><div><small>Dicadangkan</small><b>'+reserved+'</b></div></div><p>'+(account.provisioned?'Saldo dihitung dari ledger akun.':'Akun Koin belum menerima alokasi Admin. Data Koin untuk akun ini belum tersedia.')+'</p></section>'+
+ '<section class="biner-home-card biner-home-balance"><div class="biner-home-card-title"><span>◈ &nbsp; TOTAL KOIN GAME</span><small>LEDGER AKUN</small></div><strong class="biner-home-total">'+total+' <span>Koin</span></strong><div class="biner-home-balance-split"><div><small>Tersedia</small><b>'+available+'</b></div><div><small>Dicadangkan</small><b>'+reserved+'</b></div></div><p>'+(accountLoaded?(account.provisioned?'Saldo dihitung dari ledger akun.':'Saldo awal 0,00 Koin. Alokasi hanya melalui provisioning manual Admin.'):'Data Koin untuk akun ini belum tersedia karena backend belum berhasil dimuat.')+'</p></section>'+
  '<section class="biner-home-card biner-home-today"><div class="biner-home-section-title"><h2>Hari Ini</h2><strong class="biner-home-negative">'+(net>0?'+':'')+memberKoinFormat(net)+' Koin</strong></div><div class="biner-home-today-stats"><div><small>Ronde Aktif</small><b>'+String(Number(stats.active||0))+'</b></div><div><small>Menang</small><b>'+String(Number(stats.wins||0))+'</b></div><div><small>Kalah</small><b>'+String(Number(stats.losses||0))+'</b></div></div><small>Selesai: '+String(Number(stats.finished||0))+' · Winrate aktual: '+(stats.winrate==null?'—':memberKoinFormat(stats.winrate)+'%')+'</small></section>'+
- '<section class="biner-home-card biner-home-quotes"><div class="biner-home-section-title"><h2>Market Reference</h2><button type="button" data-page="arena">Buka Arena ›</button></div><div class="biner-home-quote-list">'+market+'</div><p class="biner-home-data-note">Market hanya referensi visual; feed belum terhubung dan harga tidak menentukan hasil ronde.</p></section>'+
+ '<section class="biner-home-card biner-home-quotes"><div class="biner-home-section-title"><h2>Market Watch</h2><button type="button" data-page="arena">Buka Arena ›</button></div><div class="biner-home-quote-list">'+market+'</div><p class="biner-home-data-note">Pratinjau 4 dari 12 instrumen. Favorit pribadi ditampilkan lebih dulu. Harga, Bid/Ask, dan status live tetap UNAVAILABLE sampai feed lulus QA runtime; favorit saat ini tersimpan pada perangkat ini.</p></section>'+
  '<section class="biner-home-card biner-home-quotes"><div class="biner-home-section-title"><h2>Ronde Terakhir</h2><button type="button" data-page="results">Lihat Log ›</button></div>'+(recent.length?recent.map(memberKoinRoundCard).join(''):'<p class="biner-home-data-note">Belum ada ronde selesai.</p>')+'</section><div class="biner-home-disclosure">'+memberKoinNotice()+'</div></div>';
 }
 
 
+
 function memberKoinArenaView(){
- const symbols=[['BTC/USDT','Bitcoin / Tether'],['ETH/USDT','Ethereum / Tether'],['XAU/USD','Gold / US Dollar'],['EUR/USD','Euro / US Dollar']];
  const selectedAsset=String(state.koinSelectedAsset||''),selectedDuration=String(state.koinSelectedDuration||'60s');
- const account=state.koinAccount||{},policy=state.koinPolicy||{},ready=memberKoinCanStart(false);
- const trading=state.koinArenaMode==='trading'&&symbols.some(item=>item[0]===selectedAsset);
+ const selectedSymbol=MEMBER_MARKET_SYMBOLS.find(item=>item.symbol===selectedAsset);
+ const account=state.koinAccount||{},accountLoaded=Boolean(state.koinAccount),policy=state.koinPolicy||{},ready=memberKoinCanStart(false);
+ const trading=state.koinArenaMode==='trading'&&Boolean(selectedSymbol);
  if(!trading){
-  const rows=symbols.map(item=>'<button type="button" class="biner-arena-v11-symbol" data-koin-symbol-select="'+item[0]+'" data-koin-symbol-row="'+item[0]+'"><span class="biner-arena-v11-symbol-mark">●</span><span class="biner-arena-v11-symbol-name"><b>'+item[0]+'</b><small>'+item[1]+'</small></span><span class="biner-arena-v11-symbol-quote"><em>—</em><small>Market Reference belum tersedia</small></span><span class="biner-arena-v11-chevron">›</span></button>').join('');
-  return '<div class="biner-koin-page biner-arena-v11-assets"><header class="biner-arena-v11-title"><div><h1>Arena Tantangan</h1><p>Pilih grafik referensi untuk ronde Koin internal.</p></div><button type="button" class="biner-arena-v11-all-symbols" data-koin-all-symbols-open>Semua Simbol ›</button></header><label class="biner-arena-v11-search"><span>⌕</span><input type="search" data-koin-symbol-search placeholder="Cari BTC/USDT, ETH/USDT, XAU/USD, EUR/USD..." autocomplete="off" aria-label="Cari simbol"></label><div class="biner-arena-v11-symbol-list" data-koin-symbol-list>'+rows+'</div><p class="biner-arena-v11-data-note" data-koin-symbol-empty hidden>Simbol tidak ditemukan.</p><div class="biner-arena-v11-disclosure">Grafik hanya referensi visual. Hasil ronde ditentukan server melalui policy Winrate.</div></div>';
+  const rows=memberKoinMarketRowsHtml('arena');
+  return '<div class="biner-koin-page biner-arena-v11-assets"><header class="biner-arena-v11-title"><div><h1>Arena Tantangan</h1><p>Market Watch BINER · 12 instrumen final dan read-only.</p></div><button type="button" class="biner-arena-v11-all-symbols" data-koin-all-symbols-open>Semua Simbol ›</button></header>'+
+   '<label class="biner-arena-v11-search"><span>⌕</span><input type="search" data-koin-symbol-search value="'+esc(state.koinSymbolSearch||'')+'" placeholder="Cari kode atau nama simbol..." autocomplete="off" aria-label="Cari simbol"></label>'+
+   memberKoinMarketFiltersHtml()+
+   '<div class="biner-arena-v11-symbol-list" data-koin-symbol-list>'+rows+'</div><p class="biner-arena-v11-data-note" data-koin-symbol-empty hidden>Simbol tidak ditemukan pada filter ini.</p>'+
+   '<div class="biner-arena-v11-disclosure">Semua simbol tampil dengan status UNAVAILABLE sampai provider dan mapping lulus QA runtime. Katalog read-only; harga belum tersedia sebelum feed lolos QA.</div></div>';
  }
- const description=symbols.find(item=>item[0]===selectedAsset)?.[1]||'';
- const durations=['15s','30s','45s','60s','5m'].map(duration=>'<button type="button" data-koin-duration="'+duration+'" class="'+(duration===selectedDuration?'is-active':'')+'" aria-pressed="'+(duration===selectedDuration?'true':'false')+'">'+duration+'</button>').join('');
+ const description=selectedSymbol.name+' · '+selectedSymbol.category;
+ const durations=['15s','30s','45s','60s','5m'].map(duration=>{
+  const active=duration===selectedDuration,blocked=duration==='5m';
+  return '<button type="button" data-koin-duration="'+duration+'" class="'+(active?'is-active':'')+'" aria-pressed="'+(active?'true':'false')+'"'+(blocked?' disabled aria-disabled="true" title="Menunggu Resolution Feed Hybrid lulus QA runtime"':'')+'>'+duration+'</button>';
+ }).join('');
  const winrate=policy&&policy.configured?memberKoinPolicyText():(policy&&policy.paused?'RONDE DIJEDA':'WINRATE GLOBAL BELUM AKTIF');
- const available=account.provisioned?memberKoinFormat(account.available):'—';
+ const available=accountLoaded?memberKoinFormat(account.available??0):'—';
  const disabled=ready.ok?'':' disabled';
- return '<div class="biner-koin-page biner-arena-v11-trading"><section class="biner-arena-v11-market-head"><div><h1>'+esc(selectedAsset)+'</h1><small>'+esc(description)+'</small><strong>Market Reference</strong></div><div class="biner-arena-v11-market-ask"><small>Winrate efektif</small><b>'+esc(winrate)+'</b><strong>'+esc(policy.policy&&policy.policy.source||'—')+'</strong></div></section>'+
- '<section class="biner-arena-v11-chart" role="img" aria-label="Market reference belum tersedia"><div class="biner-arena-v11-chart-grid"></div><p>Grafik referensi belum tersedia; harga tidak menentukan hasil ronde.</p></section><div class="biner-arena-v11-duration" aria-label="Durasi ronde">'+durations+'</div>'+
- '<section class="biner-arena-v11-wager"><div class="biner-arena-v11-balance"><small>Koin tersedia</small><strong>'+available+'</strong><em>'+(account.provisioned?'Saldo ledger akun':'Akun belum diprovisioning Admin')+'</em></div><div class="biner-arena-v11-amount"><button type="button" data-koin-wager-step="-1" aria-label="Kurangi nominal">−</button><input type="number" min="100" max="50000" step="0.01" inputmode="decimal" data-koin-wager-input value="'+esc(state.koinSelectedAmount||'')+'" placeholder="Nominal Koin" aria-label="Nominal taruhan"><button type="button" data-koin-wager-step="1" aria-label="Tambah nominal">+</button></div></section>'+
- '<div class="biner-arena-v11-disclosure">Nominal 100.00–50,000.00 Koin. Winrate berlaku dari policy efektif yang ditampilkan.</div><section class="biner-arena-v11-direction-grid"><button type="button" data-koin-direction="up"'+disabled+'><b>▲ &nbsp; NAIK</b><strong>'+esc(winrate)+'</strong><small>Pengali total otomatis 1,85x–1,95x saat MENANG</small></button><button type="button" data-koin-direction="down"'+disabled+'><b>▼ &nbsp; TURUN</b><strong>'+esc(winrate)+'</strong><small>Pengali total otomatis 1,85x–1,95x saat MENANG</small></button></section><p class="biner-arena-v11-disclosure" data-koin-round-readiness>'+esc(ready.ok?'Periksa parameter sebelum konfirmasi.':ready.reason)+'</p><div class="biner-arena-v11-trading-actions"><button type="button" data-koin-arena-back>‹ Pilih simbol lain</button><button type="button" data-koin-preview>Pratinjau</button><button type="button" data-koin-stage-open>Pilih grafik referensi</button></div><div class="biner-arena-v11-disclosure">MENANG membayar modal kembali beserta profit acak sistem. KALAH menghabiskan nominal ronde. Top Up belum tersedia.</div></div>';
+ return '<div class="biner-koin-page biner-arena-v11-trading"><section class="biner-arena-v11-market-head"><div><h1>'+esc(selectedAsset)+'</h1><small>'+esc(description)+'</small><strong>UNAVAILABLE</strong></div><div class="biner-arena-v11-market-ask"><small>Winrate efektif</small><b>'+esc(winrate)+'</b><strong>'+esc(policy.policy&&policy.policy.source||'—')+'</strong></div></section>'+
+ '<section class="biner-arena-v11-chart" role="img" aria-label="Feed Market Reference belum diverifikasi"><div class="biner-arena-v11-chart-grid"></div><p>Grafik referensi belum tersedia. Chart dan harga belum tersedia. Feed provider untuk simbol ini belum lulus QA runtime; tidak ada harga atau OHLC contoh.</p></section><div class="biner-arena-v11-duration" aria-label="Durasi ronde">'+durations+'</div>'+
+ '<section class="biner-arena-v11-wager"><div class="biner-arena-v11-balance"><small>Koin tersedia</small><strong>'+available+'</strong><em>'+(accountLoaded?(account.provisioned?'Saldo ledger akun':'Belum menerima provisioning Admin'):'Data akun belum dimuat')+'</em></div><div class="biner-arena-v11-amount"><button type="button" data-koin-wager-step="-1" aria-label="Kurangi nominal">−</button><input type="number" min="100" max="50000" step="0.01" inputmode="decimal" data-koin-wager-input value="'+esc(state.koinSelectedAmount||'')+'" placeholder="Nominal Koin" aria-label="Nominal ronde"><button type="button" data-koin-wager-step="1" aria-label="Tambah nominal">+</button></div></section>'+
+ '<div class="biner-arena-v11-disclosure">Modal 100,00–50.000,00 Koin. Ronde 15s/30s/45s/60s memakai Winrate PROBABILITY; feed pasar hanya referensi visual. Ronde 5 menit tetap nonaktif sampai Hybrid 2 pip lulus QA.</div><section class="biner-arena-v11-direction-grid"><button type="button" data-koin-direction="up"'+disabled+'><b>▲ &nbsp; NAIK</b><strong>'+esc(winrate)+'</strong><small>Pengali total otomatis 1,85x–1,95x saat MENANG</small></button><button type="button" data-koin-direction="down"'+disabled+'><b>▼ &nbsp; TURUN</b><strong>'+esc(winrate)+'</strong><small>Pengali total otomatis 1,85x–1,95x saat MENANG</small></button></section><p class="biner-arena-v11-disclosure" data-koin-round-readiness>'+esc(ready.ok?'Periksa parameter sebelum konfirmasi.':ready.reason)+'</p><div class="biner-arena-v11-trading-actions"><button type="button" data-koin-arena-back>‹ Pilih simbol lain</button><button type="button" data-koin-preview>Pratinjau</button><button type="button" data-koin-stage-open>Pilih grafik referensi</button></div><div class="biner-arena-v11-disclosure">Katalog Market Watch bersifat read-only. Feed dan kontrak ronde baru belum aktif; Koin tetap poin permainan internal non-tunai.</div>'+memberKoinOutcomeDisclosure(winrate)+'</div>';
 }
 
 function memberKoinAllSymbolsView(){
- const symbols=['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'];
- const rows=symbols.map(function(symbol){
-  return '<button type="button" class="biner-all-symbols-row" data-koin-all-symbol-select="'+symbol+'" aria-label="Pilih '+symbol+'"><b>'+symbol+'</b><span class="biner-all-symbols-change">—</span><span>—</span><span>—</span></button>';
- }).join('');
- return '<div class="biner-koin-page biner-all-symbols-page">'+memberKoinHeader('BINER / ARENA','Semua Simbol','Daftar simbol dan market reference yang tersedia.')+
-  '<label class="biner-arena-v11-search"><span>⌕</span><input type="search" data-koin-all-symbol-search placeholder="Cari simbol..." autocomplete="off" aria-label="Cari semua simbol"></label>'+
-  '<section class="biner-koin-panel biner-all-symbols-table" aria-label="Daftar semua simbol"><div class="biner-all-symbols-head"><span>Simbol</span><span>Perubahan</span><span>Bid</span><span>Ask</span></div>'+rows+
-  '<p class="biner-all-symbols-empty" data-koin-all-symbol-empty hidden>Simbol tidak ditemukan.</p></section>'+
-  '<p class="biner-arena-v11-disclosure">Bid, Ask, dan persentase perubahan menunggu market reference yang tervalidasi.</p></div>';
+ const rows=memberKoinMarketRowsHtml('all');
+ return '<div class="biner-koin-page biner-all-symbols-page">'+memberKoinHeader('BINER / ARENA','Market Watch','Katalog tetap 12 instrumen, dikelompokkan berdasarkan kategori.')+
+  '<label class="biner-arena-v11-search"><span>⌕</span><input type="search" data-koin-all-symbol-search value="'+esc(state.koinSymbolSearch||'')+'" placeholder="Cari kode atau nama simbol..." autocomplete="off" aria-label="Cari semua simbol"></label>'+
+  memberKoinMarketFiltersHtml()+
+  '<section class="biner-koin-panel biner-all-symbols-table" aria-label="Katalog 12 simbol">'+rows+
+  '<p class="biner-all-symbols-empty" data-koin-all-symbol-empty hidden>Simbol tidak ditemukan pada filter ini.</p></section>'+
+  '<p class="biner-arena-v11-disclosure">Status semua feed saat ini UNAVAILABLE / belum diverifikasi. Bid, Ask, Mid, chart, dan harga Koin hanya akan ditampilkan setelah provider QA lulus. Favorit disimpan per akun pada perangkat ini.</p></div>';
 }
 
 function memberKoinModalHtml(kind){
  if(kind==='preview')return memberKoinConfirmHtml(state.koinPreviewDirection||'');
- const symbols=['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'];
- const content='<label class="biner-koin-asset-search">Cari simbol<input type="search" data-koin-asset-search placeholder="Cari simbol..." autocomplete="off"></label><p class="biner-koin-asset-empty" data-koin-asset-empty hidden>Simbol tidak ditemukan.</p><div class="biner-koin-asset-list">'+symbols.map(symbol=>'<button type="button" class="biner-koin-asset-option'+(String(state.koinSelectedAsset||'')===symbol?' is-selected':'')+'" data-koin-asset-select="'+symbol+'"><span><b>'+symbol+'</b><small>Market Reference</small></span><em>Pilih</em></button>').join('')+'</div><p>Grafik hanya referensi visual; hasil ronde ditentukan server melalui Winrate.</p>';
+ const content='<label class="biner-koin-asset-search">Cari simbol<input type="search" data-koin-asset-search placeholder="Cari 12 simbol..." autocomplete="off"></label><p class="biner-koin-asset-empty" data-koin-asset-empty hidden>Simbol tidak ditemukan.</p><div class="biner-koin-asset-list">'+MEMBER_MARKET_SYMBOLS.map(item=>'<button type="button" class="biner-koin-asset-option'+(String(state.koinSelectedAsset||'')===item.symbol?' is-selected':'')+'" data-koin-asset-select="'+item.symbol+'"><span><b>'+item.symbol+'</b><small>'+item.name+' · '+item.category+'</small></span><em>UNAVAILABLE</em></button>').join('')+'</div><p>Feed untuk seluruh instrumen masih menunggu QA runtime. Pemilihan simbol tidak membuat ronde.</p>';
  return '<div class="biner-koin-modal-backdrop"><section class="biner-koin-modal" role="dialog" aria-modal="true" aria-labelledby="biner-koin-modal-title"><div class="biner-koin-modal-head"><small>BINER · PILIH GRAFIK</small><button type="button" class="biner-koin-modal-close" data-koin-modal-close aria-label="Tutup dialog">×</button></div><h2 id="biner-koin-modal-title">Pilih Simbol</h2>'+content+'<div class="biner-koin-modal-footer"><button type="button" data-koin-modal-close>Tutup</button></div></section></div>';
 }
+function memberKoinRoundConfirmationDisclosure(){
+ if(String(state.koinSelectedDuration||'')==='5m'){
+  return 'SIMULASI KOIN NON-TUNAI. Ronde 5 menit hanya menggunakan Hybrid 2 pip jika feed resolusi server P0/P1 valid dan source stabil. Jika perubahan kurang dari 2 pip, Winrate PROBABILITY digunakan. Saat ini durasi 5 menit NONAKTIF sampai feed resolusi lulus QA.';
+ }
+ return 'SIMULASI KOIN NON-TUNAI. Ronde 15s, 30s, 45s, dan 60s menggunakan snapshot Winrate PROBABILITY. Market Reference hanya visual dan tidak menentukan outcome pada durasi ini.';
+}
+
 function memberKoinConfirmHtml(direction){
  const selected=direction==='up'?'up':direction==='down'?'down':'';
  const readiness=memberKoinCanStart(true),account=state.koinAccount||{};
@@ -5207,7 +5324,7 @@ function memberKoinConfirmHtml(direction){
  const message=selected?(readiness.ok?'Konfirmasi akan mencadangkan Koin dan mengunci snapshot policy server.':readiness.reason):'Pilih NAIK atau TURUN.';
  const amount=state.koinSelectedAmount?memberKoinFormat(state.koinSelectedAmount)+' Koin':'Belum diisi';
  const disabled=selected&&readiness.ok&&!state.koinBusy?'':' disabled';
- return '<div class="biner-koin-modal-backdrop"><section class="biner-koin-modal biner-arena-v11-confirm" role="dialog" aria-modal="true" aria-labelledby="biner-arena-confirm-title"><div class="biner-koin-modal-head"><small>BINER · PRATINJAU / KONFIRMASI RONDE</small><button type="button" class="biner-koin-modal-close" data-koin-modal-close aria-label="Tutup dialog">×</button></div><h2 id="biner-arena-confirm-title">Periksa Ronde</h2>'+choices+'<div class="biner-koin-modal-grid"><div><small>Grafik Referensi</small><strong>'+esc(state.koinSelectedAsset||'—')+'</strong></div><div><small>Arah</small><strong>'+(selected==='up'?'NAIK':selected==='down'?'TURUN':'Belum dipilih')+'</strong></div><div><small>Koin Ronde</small><strong>'+esc(amount)+'</strong></div><div><small>Durasi</small><strong>'+String(memberKoinDurationSeconds(state.koinSelectedDuration))+' detik</strong></div><div><small>Winrate efektif</small><strong>'+esc(policyText)+'</strong></div><div><small>Saldo tersedia</small><strong>'+(account.provisioned?memberKoinFormat(account.available)+' Koin':'Belum diprovisioning')+'</strong></div><div><small>Pengali total saat MENANG</small><strong>1,85x–1,95x termasuk modal</strong></div></div><p>SIMULASI KOIN NON-TUNAI. Hasil ditentukan server melalui snapshot policy. Grafik hanya referensi visual.</p><p class="biner-koin-modal-status" role="status">'+esc(message)+'</p><div class="biner-koin-modal-footer"><button type="button" data-koin-round-confirm'+disabled+'>Konfirmasi &amp; Mulai Ronde</button><button type="button" data-koin-modal-close>Batal</button></div></section></div>';
+ return '<div class="biner-koin-modal-backdrop"><section class="biner-koin-modal biner-arena-v11-confirm" role="dialog" aria-modal="true" aria-labelledby="biner-arena-confirm-title"><div class="biner-koin-modal-head"><small>BINER · PRATINJAU / KONFIRMASI RONDE</small><button type="button" class="biner-koin-modal-close" data-koin-modal-close aria-label="Tutup dialog">×</button></div><h2 id="biner-arena-confirm-title">Periksa Ronde</h2>'+choices+'<div class="biner-koin-modal-grid"><div><small>Grafik Referensi</small><strong>'+esc(state.koinSelectedAsset||'—')+'</strong></div><div><small>Arah</small><strong>'+(selected==='up'?'NAIK':selected==='down'?'TURUN':'Belum dipilih')+'</strong></div><div><small>Koin Ronde</small><strong>'+esc(amount)+'</strong></div><div><small>Durasi</small><strong>'+String(memberKoinDurationSeconds(state.koinSelectedDuration))+' detik</strong></div><div><small>Winrate efektif</small><strong>'+esc(policyText)+'</strong></div><div><small>Saldo tersedia</small><strong>'+(account.provisioned?memberKoinFormat(account.available)+' Koin':'Belum diprovisioning')+'</strong></div><div><small>Pengali total saat MENANG</small><strong>1,85x–1,95x termasuk modal</strong></div></div>'+memberKoinRoundConfirmationDisclosure()+'<p class="biner-koin-modal-status" role="status">'+esc(message)+'</p><div class="biner-koin-modal-footer"><button type="button" data-koin-round-confirm'+disabled+'>Konfirmasi &amp; Mulai Ronde</button><button type="button" data-koin-modal-close>Batal</button></div></section></div>';
 }
 
 function memberKoinOutcomeModalHtml(outcome,result){
@@ -5251,8 +5368,8 @@ function memberKoinLogView(){
  const rounds=(state.koinRounds||[]).filter(round=>round.status==='SETTLED');
  const fromMs=from?new Date(from+'T00:00:00+07:00').getTime():0,toMs=to?new Date(to+'T23:59:59+07:00').getTime():Number.MAX_SAFE_INTEGER;
  const filtered=rounds.filter(round=>{const time=new Date(round.settledAt||round.createdAt||0).getTime();if(time<fromMs||time>toMs)return false;if(filter==='profit'&&round.outcome!=='MENANG')return false;if(filter==='loss'&&round.outcome!=='KALAH')return false;return true;});
- const net=memberKoinNet(filtered),account=state.koinAccount||{};
- const summary='<section class="biner-log-v11-summary"><article><small>Total Koin</small><strong>'+esc(account.total||'—')+'</strong><em>Saldo ledger akun</em></article><article><small>Profit / P&amp;L</small><strong>'+(net>0?'+':'')+memberKoinFormat(net)+'</strong><em>Koin bersih ronde selesai</em></article></section>';
+ const net=memberKoinNet(filtered),account=state.koinAccount||{},balance=state.koinAccount?memberKoinFormat(account.total??0):'—';
+ const summary='<section class="biner-log-v11-summary"><article><small>Total Koin</small><strong>'+esc(balance)+'</strong><em>Saldo ledger akun</em></article><article><small>Profit / P&amp;L</small><strong>'+(net>0?'+':'')+memberKoinFormat(net)+'</strong><em>Koin bersih ronde selesai</em></article></section>';
  const dates='<section class="biner-log-v11-date" aria-label="Filter tanggal"><label>Dari<input type="date" data-koin-log-date="from" value="'+esc(from)+'"></label><label>Sampai<input type="date" data-koin-log-date="to" value="'+esc(to)+'"></label></section>';
  const tabs='<div class="biner-log-v11-tabs" role="tablist" aria-label="Kategori log"><button type="button" data-koin-log-tab="topup" role="tab" aria-selected="'+(tab==='topup'?'true':'false')+'" class="'+(tab==='topup'?'is-active':'')+'">Top Up</button><button type="button" data-koin-log-tab="games" role="tab" aria-selected="'+(tab==='games'?'true':'false')+'" class="'+(tab==='games'?'is-active':'')+'">Permainan</button></div>';
  const filters='<div class="biner-log-v11-filters" role="group" aria-label="Filter hasil ronde">'+[['all','Semua'],['profit','MENANG'],['loss','KALAH']].map(item=>'<button type="button" data-koin-log-filter="'+item[0]+'" class="'+(filter===item[0]?'is-active':'')+'">'+item[1]+'</button>').join('')+'</div>';
@@ -5293,8 +5410,14 @@ function memberKoinRoundDetailView(){
 
 function memberKoinStatsView(){
  const active=String(state.koinStatsPeriod||'7d'),periods=[['today','Hari Ini'],['7d','7 Hari'],['30d','30 Hari']];
- const windowMs=active==='today'?86400000:active==='7d'?604800000:2592000000,since=Date.now()-windowMs;
- const rounds=(state.koinRounds||[]).filter(round=>round.status==='SETTLED'&&new Date(round.settledAt||round.createdAt||0).getTime()>=since);
+ const now=Date.now(),windowMs=active==='7d'?604800000:2592000000;
+ const jakartaToday=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta'}).format(new Date(now));
+ const todayStart=new Date(jakartaToday+'T00:00:00+07:00').getTime(),todayEnd=todayStart+86400000;
+ const rounds=(state.koinRounds||[]).filter(round=>{
+  if(round.status!=='SETTLED')return false;
+  const settledAt=new Date(round.settledAt||round.createdAt||0).getTime();
+  return active==='today'?settledAt>=todayStart&&settledAt<todayEnd:settledAt>=now-windowMs;
+ });
  const wins=rounds.filter(round=>round.outcome==='MENANG'),losses=rounds.filter(round=>round.outcome==='KALAH'),net=memberKoinNet(rounds);
  const accuracy=rounds.length?memberKoinFormat(wins.length/rounds.length*100)+'%':'—',avg=rounds.length?memberKoinFormat(net/rounds.length)+' Koin':'—';
  return '<div class="biner-koin-page">'+memberKoinHeader('GAME AREA / STATISTIK','Statistik &amp; Performa','Ringkasan hasil ronde pada periode terpilih.')+memberKoinNotice()+'<section class="biner-koin-section"><div class="biner-koin-section-head"><div><small>RINGKASAN PERFORMA</small><h2>Statistik Ronde</h2></div><span>DATA AKUN</span></div><div class="biner-koin-filter-row" role="group" aria-label="Periode statistik">'+periods.map(item=>'<button type="button" data-koin-stats-period="'+item[0]+'" class="'+(active===item[0]?'is-active':'')+'">'+item[1]+'</button>').join('')+'</div><div class="biner-koin-metrics">'+
@@ -5309,14 +5432,14 @@ function memberKoinStatsView(){
 
 
 function memberKoinBagView(){
- const account=state.koinAccount||{},ledger=Array.isArray(state.koinLedger)?state.koinLedger:[];
+ const account=state.koinAccount||{},accountLoaded=Boolean(state.koinAccount),ledger=Array.isArray(state.koinLedger)?state.koinLedger:[];
  const labels={PROVISION:'Alokasi Koin',ROUND_RESERVED:'Koin Dicadangkan',ROUND_SETTLED_WIN:'Hasil MENANG',ROUND_SETTLED_LOSS:'Hasil KALAH'};
  const rows=ledger.length?ledger.map(item=>{
   const delta=memberKoinNumber(item.deltaAvailable),signed=delta===0?memberKoinFormat(item.deltaReserved)+' dicadangkan':(delta>0?'+':'')+memberKoinFormat(delta)+' Koin';
   const time=item.created_at?new Date(item.created_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}):'—';
   return '<button type="button" class="biner-koin-ledger-row" style="display:flex;width:100%;align-items:center;gap:12px;text-align:left;background:transparent;border:0;color:inherit;font:inherit;cursor:pointer" data-koin-ledger-open="'+esc(item.id)+'"><span><b>'+esc(labels[item.event_type]||item.event_type||'Mutasi Koin')+'</b><small>'+esc(time)+' · '+esc(item.reference_id||'—')+'</small></span><strong>'+esc(signed)+'</strong><small>Tersedia setelah mutasi: '+esc(item.availableAfter||'—')+'</small><i aria-hidden="true">›</i></button>';
  }).join(''):'<p class="biner-koin-empty">Belum ada mutasi Koin pada ledger akun ini.</p>';
- return '<div class="biner-koin-page">'+memberKoinHeader('GAME AREA / TAS KOIN','Tas Koin','Ringkasan saldo dan riwayat ledger Koin internal.')+memberKoinNotice()+'<section class="biner-koin-balance-card"><div class="biner-koin-balance-top"><div><small>TOTAL KOIN INTERNAL</small><strong>'+(account.provisioned?memberKoinFormat(account.total):'—')+' <span>Koin</span></strong><p>'+(account.provisioned?'Saldo dihitung dari ledger akun.':'Akun Koin belum diprovisioning Admin.')+'</p></div><span class="biner-koin-balance-symbol" aria-hidden="true">◈</span></div><div class="biner-koin-balance-split"><div><small>Koin Tersedia</small><b>'+(account.provisioned?memberKoinFormat(account.available):'—')+' Koin</b></div><div><small>Koin Dicadangkan</small><b>'+(account.provisioned?memberKoinFormat(account.inUse):'—')+' Koin</b></div></div></section><section class="biner-koin-panel"><div class="biner-koin-panel-head"><div><h2>Riwayat Koin</h2><p>Alokasi, reservasi, dan settlement dari ledger.</p></div></div>'+rows+'</section></div>';
+ return '<div class="biner-koin-page">'+memberKoinHeader('GAME AREA / TAS KOIN','Tas Koin','Ringkasan saldo dan riwayat ledger Koin internal.')+memberKoinNotice()+'<section class="biner-koin-balance-card"><div class="biner-koin-balance-top"><div><small>TOTAL KOIN INTERNAL</small><strong>'+(accountLoaded?memberKoinFormat(account.total??0):'—')+' <span>Koin</span></strong><p>'+(account.provisioned?'Saldo dihitung dari ledger akun.':'Akun Koin belum diprovisioning Admin.')+'</p></div><span class="biner-koin-balance-symbol" aria-hidden="true">◈</span></div><div class="biner-koin-balance-split"><div><small>Koin Tersedia</small><b>'+(accountLoaded?memberKoinFormat(account.available??0):'—')+' Koin</b></div><div><small>Koin Dicadangkan</small><b>'+(accountLoaded?memberKoinFormat(account.inUse??0):'—')+' Koin</b></div></div></section><section class="biner-koin-panel"><div class="biner-koin-panel-head"><div><h2>Riwayat Koin</h2><p>Alokasi, reservasi, dan settlement dari ledger.</p></div></div>'+rows+'</section></div>';
 }
 
 
@@ -5424,7 +5547,7 @@ function memberKoinHelpView(){
  const faqs=[
   ['Apa itu Koin Internal?','Koin adalah poin permainan internal dan bersifat non-tunai. Koin tidak dapat ditarik, ditransfer, diperjualbelikan, dibeli dengan uang, atau ditukar menjadi uang maupun manfaat bernilai uang.'],
   ['Bagaimana memulai tantangan?','Pilih grafik referensi, nominal Koin, durasi, dan arah. Pratinjau tidak membuat ronde. Ronde dibuat setelah tombol Konfirmasi & Mulai Ronde dikirim dan diterima server.'],
-  ['Apa fungsi grafik pola?','Grafik merupakan bahan edukasi untuk membaca pola. Grafik tidak menjadi sumber nilai uang dan tidak menentukan hasil ronde.'],
+  ['Apa fungsi grafik pola?','Market Reference adalah informasi visual dan tidak menentukan outcome untuk ronde 15s, 30s, 45s, atau 60s. Ronde 5 menit memakai feed resolusi server: perubahan minimal 2 pip menentukan arah pasar; jika kurang dari 2 pip dan P0/P1 valid, outcome mengikuti snapshot Winrate PROBABILITY. Feed tidak valid membuat ronde 5 menit tetap nonaktif atau masuk rekonsiliasi teknis. Harga tidak menentukan nilai Koin atau payout.'],
   ['Bagaimana membaca Log dan Akurasi?','Log memuat ronde yang selesai. Rumus skor, target, dan akurasi final belum ditetapkan dalam panduan yang tersedia.'],
   ['Bagaimana menjaga keamanan akun?','Gunakan kata sandi yang kuat, jangan membagikan kode verifikasi, dan keluar dari akun setelah memakai perangkat bersama.'],
   ['Apakah fitur Koin sudah aktif?','Ronde hanya tersedia jika akun Koin sudah diprovisioning Admin dan Winrate Global aktif. Saldo, ronde, hasil, dan riwayat diambil dari backend. Top Up belum tersedia.']
@@ -5432,7 +5555,7 @@ function memberKoinHelpView(){
  return '<div class="biner-koin-page">'+memberKoinHeader('BINER / PANDUAN','Pusat Bantuan','Informasi permainan Koin internal dan keamanan akun.')+memberKoinNotice()+
   '<section class="biner-koin-panel biner-koin-faq"><div class="biner-koin-panel-head"><div><h2>Pertanyaan Umum</h2><p>Panduan penggunaan Mode Game Koin Internal.</p></div></div><label class="biner-koin-help-search">Cari topik bantuan<input type="search" data-koin-help-search placeholder="Cari topik bantuan..." autocomplete="off"></label><p class="biner-koin-help-empty" data-koin-help-empty hidden>Topik bantuan tidak ditemukan.</p>'+faqs.map(function(item,index){return '<details '+(index===0?'open':'')+'><summary>'+esc(item[0])+'</summary><p>'+esc(item[1])+'</p></details>';}).join('')+'</section></div>';
 }
-function render(){const splash=$('#nx-boot-splash');if(splash){splash.classList.add('is-hidden');splash.hidden=true;splash.setAttribute('aria-hidden','true');const themeColor=$('meta[name="theme-color"]');const initialPublicLanding=isPublicLandingRoute();if(themeColor)themeColor.content='#071629';}const app=$('#app');const userArea=Boolean(state.user&&state.user.role==='user'&&state.portal==='user');if(userArea&&!['home','results','arena','contracts','profit','sim-wallet','help','profile','account-settings','messages','koin-round-detail','koin-ledger-detail','koin-notification-detail','koin-password','koin-verification','koin-settings','all-symbols'].includes(state.page))state.page='home';const bellSlot=$('#global-notification-slot'),notificationRoot=$('#global-notifications-root'),menuRoot=$('#global-menu-panel');if(bellSlot)bellSlot.innerHTML=userArea?notificationBell():'';if(!userArea&&state.user)bellSlot.innerHTML=globalNotificationControl();if(notificationRoot)notificationRoot.innerHTML=userArea?notificationsPanel():'';if(menuRoot){menuRoot.innerHTML=globalMenu();menuRoot.hidden=!state.globalMenuOpen;}document.body.classList.toggle('nx-user-drawer-open',Boolean(userArea&&state.globalMenuOpen));document.body.classList.toggle('owner-portal-active',Boolean(state.user&&state.user.role==='owner'&&state.portal==='owner'));const menuToggle=$('[data-global-menu-toggle]');if(menuToggle)menuToggle.setAttribute('aria-expanded',state.globalMenuOpen?'true':'false');document.body.classList.toggle('auth-screen',!state.user);document.body.classList.toggle('auth-user-screen',!state.user&&state.portal==='user');document.body.classList.toggle('trade-page-active',Boolean(state.user&&state.portal==='user'&&(state.page==='trade'||state.page==='legacy-trade')));document.body.classList.toggle('user-portal-active',userArea);document.body.classList.toggle('trade-sheet-open',Boolean(state.user&&state.portal==='user'&&state.page==='legacy-trade'&&(state.tradeConfirm||state.tradeResult)));$('#whoami').textContent=state.user?state.user.display_name+' · '+state.user.role:state.portal==='admin'?'Admin Login':state.portal==='owner'?'Owner Login':'Guest';document.title=state.user?'Biner | '+String(state.user.role||'Account').toUpperCase():state.portal==='admin'?'Admin Login | Biner':state.portal==='owner'?'Owner Login | Biner':'Biner | BINER';if(!state.user){const landing=isPublicLandingRoute();document.body.classList.toggle('landing-screen',landing);const globalHeader=$('.nx-global-header');if(landing){if(globalHeader)globalHeader.hidden=true;stopHeroCarousel();$('#bottom').style.display='none';app.innerHTML=publicLandingView();syncTradeOverlays();return}if(globalHeader)globalHeader.hidden=false;stopHeroCarousel();$('#bottom').style.display='none';app.innerHTML=authView();syncTradeOverlays();return}document.body.classList.remove('landing-screen');const globalHeader=$('.nx-global-header');if(globalHeader)globalHeader.hidden=false;$('#bottom').style.display=userArea?'flex':'none';updateMemberKoinPolling(userArea);const activeMemberNav=userArea?memberNavTarget(state.page):(state.page==='account-settings'?'profile':state.page);$$('[data-nav]').forEach(b=>{const active=b.dataset.nav===activeMemberNav;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});const views={home:homeView,transactions:transactionsView,deposit:depositView,exchange:exchangeView,withdraw:withdrawView,trade:tradeView,'legacy-trade':legacyTradeView,contracts:contractsView,results:resultsView,profit:profitView,'sim-wallet':simWalletView,help:helpView,profile:profileView,'account-settings':accountSettingsView,messages:messagesView,arena:memberKoinArenaView,admin:()=>'<div class="empty">Memuat admin…</div>',owner:()=>'<div class="empty">Memuat owner console…</div>'};if(userArea)Object.assign(views,{home:memberKoinHomeView,arena:memberKoinArenaView,contracts:memberKoinRoundsView,results:memberKoinLogView,profit:memberKoinStatsView,'sim-wallet':memberKoinBagView,help:memberKoinHelpView,profile:memberKoinProfileView,messages:memberKoinNotificationsView,'koin-round-detail':memberKoinRoundDetailView,'koin-ledger-detail':memberKoinLedgerDetailView,'koin-notification-detail':memberKoinNotificationDetailView,'account-settings':memberKoinAccountView,'koin-password':memberKoinPasswordView,'koin-verification':memberKoinVerificationView,'koin-settings':memberKoinSettingsView,'all-symbols':memberKoinAllSymbolsView});app.innerHTML=(views[state.page]||homeView)();const outcome=state.koinLastResult&&String(state.koinLastResult.outcome||'').toUpperCase();const existingKoinResult=document.querySelector('[data-koin-result-modal]');if(userArea&&['WIN','LOSS'].includes(outcome)){existingKoinResult?.remove();const resultMarkup=memberKoinOutcomeModalHtml(outcome,state.koinLastResult);if(resultMarkup)document.body.insertAdjacentHTML('beforeend',resultMarkup)}else existingKoinResult?.remove();syncTradeOverlays();if(state.page==='home'&&userArea)initHeroCarousel();else stopHeroCarousel();if(state.page==='exchange'||(state.page==='transactions'&&state.txTab==='exchange'))loadExchangeRate();if(state.page==='trade'||state.page==='legacy-trade')loadTradeMarket(!state.tradeMarketTimer||state.tradeMarketKey!==state.symbol+':'+state.tradePeriod);else if(state.tradeMarketTimer){clearInterval(state.tradeMarketTimer);state.tradeMarketTimer=null;}if(state.page==='admin')adminView().then(html=>{if(state.page==='admin'){app.innerHTML=html;applyAdminTab()}}).catch(e=>{if(state.page==='admin')app.innerHTML='<section class="card"><h3>Dashboard Admin belum dapat dimuat</h3><p class="muted">'+esc(e.message)+'</p><button type="button" data-refresh>Ulangi memuat dashboard</button></section>';toast(e.message)});if(state.page==='owner'&&state.user.role==='owner')ownerView().then(html=>{if(state.page==='owner')app.innerHTML=html}).catch(e=>{if(state.page==='owner')app.innerHTML='<section class="card"><h3>Dashboard Owner belum dapat dimuat</h3><p class="muted">'+esc(e.message)+'</p><button type="button" data-refresh>Ulangi memuat dashboard</button></section>';toast(e.message)});if(state.page==='owner'&&state.user.role!=='owner'){state.page='home';render()}}
+function render(){const splash=$('#nx-boot-splash');if(splash){splash.classList.add('is-hidden');splash.hidden=true;splash.setAttribute('aria-hidden','true');const themeColor=$('meta[name="theme-color"]');const initialPublicLanding=isPublicLandingRoute();if(themeColor)themeColor.content='#071629';}const app=$('#app');const userArea=Boolean(state.user&&state.user.role==='user'&&state.portal==='user');if(userArea)memberKoinEnsureFavorites();if(userArea&&!['home','results','arena','contracts','profit','sim-wallet','help','profile','account-settings','messages','koin-round-detail','koin-ledger-detail','koin-notification-detail','koin-password','koin-verification','koin-settings','all-symbols'].includes(state.page))state.page='home';const bellSlot=$('#global-notification-slot'),notificationRoot=$('#global-notifications-root'),menuRoot=$('#global-menu-panel');if(bellSlot)bellSlot.innerHTML=userArea?notificationBell():'';if(!userArea&&state.user)bellSlot.innerHTML=globalNotificationControl();if(notificationRoot)notificationRoot.innerHTML=userArea?notificationsPanel():'';if(menuRoot){menuRoot.innerHTML=globalMenu();menuRoot.hidden=!state.globalMenuOpen;}document.body.classList.toggle('nx-user-drawer-open',Boolean(userArea&&state.globalMenuOpen));document.body.classList.toggle('owner-portal-active',Boolean(state.user&&state.user.role==='owner'&&state.portal==='owner'));const menuToggle=$('[data-global-menu-toggle]');if(menuToggle)menuToggle.setAttribute('aria-expanded',state.globalMenuOpen?'true':'false');document.body.classList.toggle('auth-screen',!state.user);document.body.classList.toggle('auth-user-screen',!state.user&&state.portal==='user');document.body.classList.toggle('trade-page-active',Boolean(state.user&&state.portal==='user'&&(state.page==='trade'||state.page==='legacy-trade')));document.body.classList.toggle('user-portal-active',userArea);document.body.classList.toggle('trade-sheet-open',Boolean(state.user&&state.portal==='user'&&state.page==='legacy-trade'&&(state.tradeConfirm||state.tradeResult)));$('#whoami').textContent=state.user?state.user.display_name+' · '+state.user.role:state.portal==='admin'?'Admin Login':state.portal==='owner'?'Owner Login':'Guest';document.title=state.user?'Biner | '+String(state.user.role||'Account').toUpperCase():state.portal==='admin'?'Admin Login | Biner':state.portal==='owner'?'Owner Login | Biner':'Biner | BINER';if(!state.user){const landing=isPublicLandingRoute();document.body.classList.toggle('landing-screen',landing);const globalHeader=$('.nx-global-header');if(landing){if(globalHeader)globalHeader.hidden=true;stopHeroCarousel();$('#bottom').style.display='none';app.innerHTML=publicLandingView();syncTradeOverlays();return}if(globalHeader)globalHeader.hidden=false;stopHeroCarousel();$('#bottom').style.display='none';app.innerHTML=authView();syncTradeOverlays();return}document.body.classList.remove('landing-screen');const globalHeader=$('.nx-global-header');if(globalHeader)globalHeader.hidden=false;$('#bottom').style.display=userArea?'flex':'none';updateMemberKoinPolling(userArea);const activeMemberNav=userArea?memberNavTarget(state.page):(state.page==='account-settings'?'profile':state.page);$$('[data-nav]').forEach(b=>{const active=b.dataset.nav===activeMemberNav;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});const views={home:homeView,transactions:transactionsView,deposit:depositView,exchange:exchangeView,withdraw:withdrawView,trade:tradeView,'legacy-trade':legacyTradeView,contracts:contractsView,results:resultsView,profit:profitView,'sim-wallet':simWalletView,help:helpView,profile:profileView,'account-settings':accountSettingsView,messages:messagesView,arena:memberKoinArenaView,admin:()=>'<div class="empty">Memuat admin…</div>',owner:()=>'<div class="empty">Memuat owner console…</div>'};if(userArea)Object.assign(views,{home:memberKoinHomeView,arena:memberKoinArenaView,contracts:memberKoinRoundsView,results:memberKoinLogView,profit:memberKoinStatsView,'sim-wallet':memberKoinBagView,help:memberKoinHelpView,profile:memberKoinProfileView,messages:memberKoinNotificationsView,'koin-round-detail':memberKoinRoundDetailView,'koin-ledger-detail':memberKoinLedgerDetailView,'koin-notification-detail':memberKoinNotificationDetailView,'account-settings':memberKoinAccountView,'koin-password':memberKoinPasswordView,'koin-verification':memberKoinVerificationView,'koin-settings':memberKoinSettingsView,'all-symbols':memberKoinAllSymbolsView});app.innerHTML=(views[state.page]||homeView)();if(userArea&&(state.page==='arena'||state.page==='all-symbols'))memberKoinApplyMarketFilters(app);const outcome=state.koinLastResult&&String(state.koinLastResult.outcome||'').toUpperCase();const existingKoinResult=document.querySelector('[data-koin-result-modal]');if(userArea&&['WIN','LOSS'].includes(outcome)){existingKoinResult?.remove();const resultMarkup=memberKoinOutcomeModalHtml(outcome,state.koinLastResult);if(resultMarkup)document.body.insertAdjacentHTML('beforeend',resultMarkup)}else existingKoinResult?.remove();syncTradeOverlays();if(state.page==='home'&&userArea)initHeroCarousel();else stopHeroCarousel();if(state.page==='exchange'||(state.page==='transactions'&&state.txTab==='exchange'))loadExchangeRate();if(state.page==='trade'||state.page==='legacy-trade')loadTradeMarket(!state.tradeMarketTimer||state.tradeMarketKey!==state.symbol+':'+state.tradePeriod);else if(state.tradeMarketTimer){clearInterval(state.tradeMarketTimer);state.tradeMarketTimer=null;}if(state.page==='admin')adminView().then(html=>{if(state.page==='admin'){app.innerHTML=html;applyAdminTab()}}).catch(e=>{if(state.page==='admin')app.innerHTML='<section class="card"><h3>Dashboard Admin belum dapat dimuat</h3><p class="muted">'+esc(e.message)+'</p><button type="button" data-refresh>Ulangi memuat dashboard</button></section>';toast(e.message)});if(state.page==='owner'&&state.user.role==='owner')ownerView().then(html=>{if(state.page==='owner')app.innerHTML=html}).catch(e=>{if(state.page==='owner')app.innerHTML='<section class="card"><h3>Dashboard Owner belum dapat dimuat</h3><p class="muted">'+esc(e.message)+'</p><button type="button" data-refresh>Ulangi memuat dashboard</button></section>';toast(e.message)});if(state.page==='owner'&&state.user.role!=='owner'){state.page='home';render()}}
 async function boot(){
   try{
     const endpoint=state.portal==='admin'?'/api/admin/login':state.portal==='owner'?'/api/owner/login':'/api/auth/me';
@@ -5500,18 +5623,8 @@ document.addEventListener('change',e=>{if(e.target.matches('[data-profit-filter]
 document.addEventListener('input',e=>{
  const wager=e.target.closest('[data-koin-wager-input]');
  if(wager){state.koinSelectedAmount=String(wager.value||'');const ready=memberKoinCanStart(false);document.querySelectorAll('[data-koin-direction]').forEach(button=>{button.disabled=!ready.ok;});const status=document.querySelector('[data-koin-round-readiness]');if(status)status.textContent=ready.ok?'Pilih NAIK atau TURUN.':ready.reason;return;}
- const field=e.target.closest('[data-koin-all-symbol-search]');
- if(!field)return;
- const query=String(field.value||'').trim().toLowerCase();
- const rows=[...document.querySelectorAll('[data-koin-all-symbol-select]')];
- let visible=0;
- rows.forEach(function(row){
-  const show=row.textContent.toLowerCase().includes(query);
-  row.hidden=!show;
-  if(show)visible++;
- });
- const empty=document.querySelector('[data-koin-all-symbol-empty]');
- if(empty)empty.hidden=visible>0;
+ const marketSearch=e.target.closest('[data-koin-symbol-search],[data-koin-all-symbol-search]');
+ if(marketSearch){state.koinSymbolSearch=String(marketSearch.value||'');memberKoinApplyMarketFilters(marketSearch.closest('.biner-koin-page'));return;}
 });
 document.addEventListener('input',e=>{if(e.target.id==='exchange-amount'){state.exchangeAmount=e.target.value;const available=Number((state.wallet.find(w=>w.asset===(state.exchangeFrom||'IDR'))||{}).available||0);if(state.exchangeUseAll&&Number(e.target.value)!==available)state.exchangeUseAll=false;updateExchangePreview()}if(e.target.id==='transaction-search'){state.txSearch=e.target.value;const host=$('#tx-results');if(host)host.innerHTML=transactionHistoryRows()}if(e.target.id==='margin-input'){state.margin=e.target.value;const value=$('#trade-estimate');if(value)value.textContent=state.margin}if(e.target.id==='trade-quantity'){state.tradeQuantity=normalizeTradeDecimalInput(e.target.value);e.target.value=state.tradeQuantity;updateTradeOpenButton()}});
 document.addEventListener('input',e=>{
@@ -5548,7 +5661,7 @@ document.addEventListener('change',e=>{
   if(form&&!state.formSubmitBusy)form.requestSubmit();
  }
 });
-async function pollUserNotifications(){if(!state.user||state.user.role!=='user'||state.portal!=='user')return;const previous=Number(state.notificationsUnread||0);try{const result=await api('/api/notifications');const previousIds=new Set((state.notifications||[]).map(item=>String(item.id)));const nextItems=Array.isArray(result.items)?result.items:[];const newItems=nextItems.filter(item=>!previousIds.has(String(item.id)));state.notifications=nextItems;state.notificationsUnread=Number(result.unreadCount||0);state.notificationsError='';const bell=$('#global-notification-slot'),panel=$('#global-notifications-root');if(bell)bell.innerHTML=notificationBell();if(panel)panel.innerHTML=notificationsPanel();if(state.page==='messages'&&newItems.length){const messageApp=$('#app');if(messageApp)messageApp.innerHTML=messagesView();}if(newItems.length){const message=newItems.length===1?String(newItems[0].title||'Notifikasi baru')+': '+String(newItems[0].body||'Ada aktivitas baru pada akun Anda.'):newItems.length+' notifikasi transaksi/trading baru.';toast(message);}else if(state.notificationsUnread>previous){toast('Ada notifikasi transaksi yang belum dibaca.');}}catch(error){state.notificationsError=error.message||'Notifikasi belum dapat dimuat.';}}document.addEventListener('submit',async e=>{const f=e.target;if(!f.id.endsWith('-form'))return;e.preventDefault();if(f.id==='admin-mou-form')return;if(state.formSubmitBusy)return;state.formSubmitBusy=true;const submitButton=e.submitter||f.querySelector('button[type="submit"],button:not([type])');if(submitButton)submitButton.disabled=true;const data=Object.fromEntries(new FormData(f).entries());const needsIdem=f.id==='withdraw-form'||f.id==='exchange-form'||f.id==='admin-adjust-form'||f.id.startsWith('admin-trade-settle-')||f.id==='admin-koin-global-form'||f.id==='admin-koin-user-form'||f.id.startsWith('admin-koin-provision-');const idemKey=needsIdem?idemFor(f.id,data):null;const idemOpt=needsIdem?{idem:true,idemKey:idemKey}:{};try{if(f.id==='control-form'){
+async function pollUserNotifications(){if(!state.user||state.user.role!=='user'||state.portal!=='user')return;const previous=Number(state.notificationsUnread||0);try{const result=await api('/api/notifications');const previousIds=new Set((state.notifications||[]).map(item=>String(item.id)));const nextItems=Array.isArray(result.items)?result.items:[];const newItems=nextItems.filter(item=>!previousIds.has(String(item.id)));state.notifications=nextItems;state.notificationsUnread=Number(result.unreadCount||0);state.notificationsError='';const bell=$('#global-notification-slot'),panel=$('#global-notifications-root');if(bell)bell.innerHTML=notificationBell();if(panel)panel.innerHTML=notificationsPanel();if(state.page==='messages'&&newItems.length){const messageApp=$('#app');if(messageApp)messageApp.innerHTML=memberKoinNotificationsView();}if(newItems.length){const message=newItems.length===1?String(newItems[0].title||'Notifikasi baru')+': '+String(newItems[0].body||'Ada aktivitas baru pada akun Anda.'):newItems.length+' pemberitahuan baru.';toast(message);}else if(state.notificationsUnread>previous){toast('Ada pemberitahuan yang belum dibaca.');}}catch(error){state.notificationsError=error.message||'Notifikasi belum dapat dimuat.';}}document.addEventListener('submit',async e=>{const f=e.target;if(!f.id.endsWith('-form'))return;e.preventDefault();if(f.id==='admin-mou-form')return;if(state.formSubmitBusy)return;state.formSubmitBusy=true;const submitButton=e.submitter||f.querySelector('button[type="submit"],button:not([type])');if(submitButton)submitButton.disabled=true;const data=Object.fromEntries(new FormData(f).entries());const needsIdem=f.id==='withdraw-form'||f.id==='exchange-form'||f.id==='admin-adjust-form'||f.id.startsWith('admin-trade-settle-')||f.id==='admin-koin-global-form'||f.id==='admin-koin-user-form'||f.id.startsWith('admin-koin-provision-');const idemKey=needsIdem?idemFor(f.id,data):null;const idemOpt=needsIdem?{idem:true,idemKey:idemKey}:{};try{if(f.id==='control-form'){
   const endpoint=state.portal==='admin'?'/api/admin/login':'/api/owner/login';
   const res=await api(endpoint,{method:'POST',body:data});
   state.user=res.user;state.page=state.portal==='owner'?'owner':'admin';

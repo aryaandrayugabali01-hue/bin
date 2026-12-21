@@ -11,6 +11,7 @@ const workflow = await readFile(new URL('../.github/workflows/biner-gate0-produc
 const verifier = await readFile(new URL('../scripts/verify-restored-production-d1.mjs', import.meta.url), 'utf8');
 const assignmentMigration = await readFile(new URL('../migrations/0036_admin_user_assignment_and_koin_production.sql', import.meta.url), 'utf8');
 const auditRetentionMigration = await readFile(new URL('../migrations/0037_audit_ip_retention_90_days.sql', import.meta.url), 'utf8');
+const marketMasterMigration = await readFile(new URL('../migrations/0038_koin_market_master_v3_symbols.sql', import.meta.url), 'utf8');
 
 const globalPolicyMigration = await readFile(new URL('../migrations/0029_global_winrate_requires_explicit_admin_configuration.sql', import.meta.url), 'utf8');
 
@@ -49,6 +50,9 @@ test('restored snapshot verifier requires Owner singleton, assignment migration 
   assert.match(verifier, /0035_auth_session_generation\.sql/);
   assert.match(verifier, /0036_admin_user_assignment_and_koin_production\.sql/);
   assert.ok(verifier.includes('0037_audit_ip_retention_90_days.sql'));
+  assert.ok(verifier.includes('0038_koin_market_master_v3_symbols.sql'));
+  for (const symbol of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD']) assert.ok(verifier.includes("'"+symbol+"'"));
+  for (const symbol of ['XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD']) assert.ok(marketMasterMigration.includes("'"+symbol+"'"));
   assert.match(verifier, /audit_ip_retention_runs/);
   assert.match(verifier, /admin_user_assignments/);
   assert.match(verifier, /ux_admin_user_one_active_assignment/);
@@ -59,8 +63,8 @@ test('restored snapshot verifier requires Owner singleton, assignment migration 
   assert.match(verifier, /POLICY_ENABLED/);
   assert.match(verifier, /assert[.]match\(stakeTrigger,\/NEW\[.\]stake_cents/);
   assert.match(assignmentMigration, /NEW[.]stake_cents\s*>\s*5000000/);
-  assert.match(verifier, /BTC\/USDT/);
-  assert.match(verifier, /XAU\/USD/);
+  assert.match(verifier, /BTCEUR/);
+  assert.match(verifier, /XAGUSD/);
   assert.match(verifier, /BACKUP_RESTORE_VERIFIED: PASS/);
 });
 
@@ -68,7 +72,7 @@ test('restored snapshot verifier requires Owner singleton, assignment migration 
 const verifierPath = fileURLToPath(new URL('../scripts/verify-restored-production-d1.mjs', import.meta.url));
 
 function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin', ownerProvisioned = true) {
-  const migrations = Array.from({ length: 37 }, (_, index) => {
+  const migrations = Array.from({ length: 38 }, (_, index) => {
     const id = index + 1;
     const names = {
       30:'0030_koin_canonical_market_reference_symbols.sql',
@@ -78,7 +82,8 @@ function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin', own
       34:'0034_koin_market_shared_cache.sql',
       35:'0035_auth_session_generation.sql',
       36:'0036_admin_user_assignment_and_koin_production.sql',
-      37:'0037_audit_ip_retention_90_days.sql'
+      37:'0037_audit_ip_retention_90_days.sql',
+      38:'0038_koin_market_master_v3_symbols.sql'
     };
     const name = names[id] || 'migration_' + String(id).padStart(4, '0') + '.sql';
     return "INSERT INTO d1_migrations(id,name,applied_at) VALUES(" + id + ",'" + name + "','2026-12-18T00:00:00.000Z');";
@@ -135,7 +140,7 @@ function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin', own
       BEGIN SELECT RAISE(ABORT,'KOIN_POLICY_BATCHES_RETIRED'); END;`,
     `CREATE TRIGGER koin_policy_batches_retired_update BEFORE UPDATE ON koin_policy_batches
       BEGIN SELECT RAISE(ABORT,'KOIN_POLICY_BATCHES_RETIRED'); END;`,
-    "CREATE TABLE koin_rounds(id TEXT PRIMARY KEY, stake_cents INTEGER, symbol TEXT CHECK(symbol IN ('BTC/USDT','ETH/USDT','XAU/USD','EUR/USD')));",
+    "CREATE TABLE koin_rounds(id TEXT PRIMARY KEY, stake_cents INTEGER, symbol TEXT CHECK(symbol IN ('XAGUSD','XAUUSD','AUDUSD','EURUSD','GBPUSD','NZDUSD','BCHUSD','BTCEUR','BTCUSD','DOGEUSD','ETHUSD','LTCUSD','BTC/USDT','ETH/USDT','XAU/USD','EUR/USD','XAUUSD.vxc','BTCUSD.vxc','CADJPY.vxc','EURUSD.vxc','EURCAD.vxc','XAGUSD.vxc')));",
     `CREATE TRIGGER koin_round_validate_stake_bounds BEFORE INSERT ON koin_rounds BEGIN
       SELECT CASE WHEN NEW.stake_cents < 10000 OR NEW.stake_cents > 5000000
         THEN RAISE(ABORT,'KOIN_STAKE_OUT_OF_RANGE') END;
