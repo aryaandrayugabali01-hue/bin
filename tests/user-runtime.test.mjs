@@ -18,7 +18,8 @@ const user={
   bank:'BCA',
   account_number:'1234567890',
   account_name:'Verified Account',
-  is_verified:1
+  is_verified:1,
+  session_auth_epoch:0
 };
 
 class AuthSnapshotD1 {
