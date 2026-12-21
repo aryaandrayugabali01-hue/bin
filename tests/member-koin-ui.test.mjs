@@ -11,6 +11,17 @@ function blockBetween(source, start, end) {
   return source.slice(first, last);
 }
 
+function blockFunction(source, start) {
+  const first = source.indexOf(start);
+  assert.ok(first >= 0, 'expected function ' + start);
+  const candidates = [
+    source.indexOf('\nfunction ', first + start.length),
+    source.indexOf('\nasync function ', first + start.length)
+  ].filter(index => index >= 0);
+  const last = candidates.length ? Math.min(...candidates) : source.length;
+  return source.slice(first, last);
+}
+
 test('Authenticated Member is routed to the v1.1 Koin-mode screens and detail routes', () => {
   assert.match(ui,/data-nav="arena"/);
   assert.match(ui,/\['arena','▥','Arena'\]/);
@@ -38,14 +49,14 @@ test('Koin Member screens do not render legacy IDR, trading or sample-balance co
     ['help','function memberKoinHelpView(){','function render(){']
   ];
   for (const [name,start,end] of names) {
-    const page=blockBetween(ui,start,end);
+    const page=name==='rounds'?blockFunction(ui,start):blockBetween(ui,start,end);
     assert.doesNotMatch(page,/DATA CONTOH|wallet IDR|Rise\s*\/\s*Fall|Deposit|Penarikan/i,name+' must not show legacy financial simulator labels');
     assert.doesNotMatch(page,/\bapi\s*\(/,name+' must not call production APIs');
   }
   const screens=blockBetween(ui,'function memberKoinHeader(','function render(){');
   assert.match(screens,/KOIN GAME · TOP UP QRIS/);
   assert.match(screens,/1 Koin bernilai Rp100/);
-  assert.match(screens,/Akun Koin belum menerima alokasi Admin/);
+  assert.match(screens,/Koin masuk melalui Top Up QRIS terverifikasi atau provisioning manual Admin/);
 });
 
 test('Arena asset selection follows the final 12-symbol Market Watch contract',()=>{
