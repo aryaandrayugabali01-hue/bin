@@ -16,25 +16,16 @@ test('Owner alone can list, create, and disable Admin accounts', () => {
 });
 
 
-test('Owner can freeze and reactivate Admin accounts without Member status authority', () => {
-  assert.match(worker, /ownerAdminStatus=path\.match\(\/\^\\\/api\\\/owner\\\/admins/);
-  assert.match(worker, /SELECT id,display_name,status,role FROM users WHERE id=\? AND role='admin'/);
-  assert.match(worker, /ADMIN_FROZEN/);
-  assert.match(worker, /ADMIN_UNFROZEN/);
-  const reactivateStart = worker.indexOf("UPDATE users SET status='ACTIVE',auth_epoch=auth_epoch+1,updated_at=?");
-  const reactivateEnd = worker.indexOf("if(Number(results[0]?.meta?.changes||0)!==1)", reactivateStart);
-  assert.ok(reactivateStart >= 0 && reactivateEnd > reactivateStart, 'reactivation must use the guarded atomic batch');
-  assert.ok(worker.slice(reactivateStart, reactivateEnd).includes('DELETE FROM sessions WHERE user_id=? AND changes()=1'));
-  assert.match(worker, /LAST_ACTIVE_ADMIN/);
-  assert.match(worker, /DELETE FROM sessions WHERE user_id=\? AND changes\(\)=1/);
-  assert.match(ui, /data-owner-admin-status="FROZEN"/);
-  assert.match(ui, /data-owner-admin-status="ACTIVE"/);
-  assert.match(ui, /Aktifkan kembali/);
-  assert.match(ui, /Bekukan/);
-  const frozenStart = ui.indexOf('data-owner-admin-status="ACTIVE"');
-  const frozenEnd = ui.indexOf("Nonaktif permanen", frozenStart);
-  assert.ok(frozenStart >= 0 && frozenEnd > frozenStart);
-  assert.ok(ui.slice(frozenStart, frozenEnd).includes('data-owner-admin-delete='));
+test('Owner cannot freeze or reactivate Admins and may disable the last active Admin',()=>{
+  assert.doesNotMatch(worker,/ownerAdminStatus/);
+  assert.doesNotMatch(worker,/ADMIN_UNFROZEN/);
+  assert.doesNotMatch(ui,/data-owner-admin-status/);
+  assert.doesNotMatch(ui,/Aktifkan kembali/);
+  assert.match(worker,/UPDATE users SET status='CLOSED',auth_epoch=auth_epoch\+1,updated_at=\?/);
+  assert.doesNotMatch(worker,/LAST_ACTIVE_ADMIN/);
+  assert.match(worker,/UPDATE admin_user_assignments[\s\S]*SET status='RELEASED'/);
+  assert.match(worker,/released_by_role='owner'/);
+  assert.match(worker,/DELETE FROM sessions WHERE user_id=\?/);
 });
 
 test('Sessions are bound to auth generation and account transitions advance it', () => {
@@ -63,9 +54,9 @@ test('Managed Admin passwords use the existing PBKDF2 verifier and have a minimu
   assert.match(worker, /managed-admin:/);
 });
 
-test('Disabling an Admin revokes sessions and preserves at least one active Admin', () => {
+test('Disabling an Admin revokes sessions and allows the last active Admin to be disabled', () => {
   assert.match(worker, /DELETE FROM sessions WHERE user_id=\?/);
-  assert.match(worker, /LAST_ACTIVE_ADMIN/);
+  assert.doesNotMatch(worker, /LAST_ACTIVE_ADMIN/);
   assert.match(worker, /UPDATE users SET status='CLOSED'/);
 });
 
@@ -125,27 +116,26 @@ test('Control login rate-limits before managed Admin password verification and c
   assert.doesNotMatch(block, /DELETE FROM auth_attempts WHERE key IN/);
 });
 
-test('Owner mutations are fenced by the current Owner session generation', () => {
-  const createStart = worker.indexOf("if(path==='/api/owner/admins'&&method==='POST'){");
-  const createEnd = worker.indexOf('const ownerAdminStatus', createStart);
-  const statusStart = createEnd;
-  const deleteStart = worker.indexOf('const ownerAdminDelete', statusStart);
-  const systemStart = worker.indexOf("if(path==='/api/owner/system'&&method==='POST')");
-  const systemEnd = worker.indexOf("if(path==='/api/admin/audit'", systemStart);
-  const bootstrapStart = worker.indexOf("if (path === '/api/owner/bootstrap' && method === 'POST')");
-  const bootstrapEnd = worker.indexOf("if (path.startsWith('/api/admin/')", bootstrapStart);
-  assert.ok(createStart >= 0 && createEnd > createStart);
-  assert.ok(deleteStart > statusStart && systemStart > deleteStart);
-  for (const [label, block] of [
-    ['Owner Admin create', worker.slice(createStart, createEnd)],
-    ['Owner Admin status', worker.slice(statusStart, deleteStart)],
-    ['Owner Admin permanent disable', worker.slice(deleteStart, systemStart)],
-    ['Owner system pause/resume', worker.slice(systemStart, systemEnd)]
-  ]) {
-    assert.ok(block.includes('currentOwnerActorPredicate'), label+' must bind the live Owner actor in the write SQL');
-  }
-  assert.ok(bootstrapStart >= 0 && bootstrapEnd > bootstrapStart);
-  assert.ok(worker.slice(bootstrapStart, bootstrapEnd).includes('auth_epoch=?'),
-    'Owner bootstrap and recovery must bind the captured session generation');
+test('Owner mutations use current Owner session and release assignments only through Owner disable',()=>{
+  const createStart=worker.indexOf("if(path==='/api/owner/admins'&&method==='POST'){");
+  const deleteStart=worker.indexOf('const ownerAdminDelete',createStart);
+  const systemStart=worker.indexOf("if(path==='/api/owner/system'&&method==='POST')");
+  const systemEnd=worker.indexOf("if(path==='/api/admin/audit'",systemStart);
+  assert.ok(createStart>=0&&deleteStart>createStart&&systemStart>deleteStart&&systemEnd>systemStart);
+  for(const [label,block] of [
+    ['Owner Admin create',worker.slice(createStart,deleteStart)],
+    ['Owner Admin disable',worker.slice(deleteStart,systemStart)],
+    ['Owner system pause/resume',worker.slice(systemStart,systemEnd)]
+  ]) assert.ok(block.includes('currentOwnerActorPredicate'),label+' must bind the active Owner session');
+  const disable=worker.slice(deleteStart,systemStart);
+  assert.ok(disable.includes('UPDATE admin_user_assignments'));
+  assert.ok(disable.includes("released_by_role='owner'"));
+  assert.ok(disable.includes('DELETE FROM sessions WHERE user_id=?'));
+  assert.doesNotMatch(worker,/ownerAdminStatus/);
+  assert.doesNotMatch(worker,/\/api\/owner\/.*assignment/);
+  const bootstrapStart=worker.indexOf("if (path === '/api/owner/bootstrap' && method === 'POST')");
+  const bootstrapEnd=worker.indexOf("if (path.startsWith('/api/admin/')",bootstrapStart);
+  assert.ok(bootstrapStart>=0&&bootstrapEnd>bootstrapStart);
+  assert.ok(worker.slice(bootstrapStart,bootstrapEnd).includes('auth_epoch=?'));
   assert.ok(worker.includes('currentOwnerActorIsActive'));
 });

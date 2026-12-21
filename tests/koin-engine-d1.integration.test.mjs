@@ -61,8 +61,9 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     constructor(...args){super(...(args.length?args:[fakeNow]));}
     static now(){return fakeNow;}
   }
-  const adminId=randomUUID(),memberAId=randomUUID(),memberBId=randomUUID(),memberCId=randomUUID();
+  const adminId=randomUUID(),adminBId=randomUUID(),memberAId=randomUUID(),memberBId=randomUUID(),memberCId=randomUUID();
   const admin={id:adminId,role:'admin',sessionAuthEpoch:0};
+  const adminB={id:adminBId,role:'admin',sessionAuthEpoch:0};
   const memberA={id:memberAId,role:'user'};
   const memberB={id:memberBId,role:'user'};
   const memberC={id:memberCId,role:'user'};
@@ -78,6 +79,7 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
         assert.ok(columns.includes('is_verified'),'migrations must create Member verification state');
         const insertUser=database.prepare('INSERT INTO users(id,email,display_name,password_hash,role,status,is_verified) VALUES(?,?,?,?,?,?,?)');
         insertUser.run(adminId,'admin@biner.test','QA Admin','fixture','admin','ACTIVE',1);
+        insertUser.run(adminBId,'admin-b@biner.test','QA Admin B','fixture','admin','ACTIVE',1);
         insertUser.run(memberAId,'member-a@biner.test','Member A','fixture','user','ACTIVE',1);
         insertUser.run(memberBId,'member-b@biner.test','Member B','fixture','user','ACTIVE',1);
         insertUser.run(memberCId,'member-c@biner.test','Member C','fixture','user','ACTIVE',0);
@@ -129,7 +131,23 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
       }
     }
     assert.equal(usersInserted,true);
+    const assignedAt=new RealDate().toISOString();
+    for(const memberId of [memberAId,memberBId,memberCId]){
+      database.prepare("INSERT INTO admin_user_assignments(id,user_id,admin_id,status,assigned_at,assigned_by_id) VALUES(?,?,?,'ACTIVE',?,?)")
+        .run(randomUUID(),memberId,adminId,assignedAt,adminId);
+    }
     admin.sessionAuthEpoch=Number(database.prepare('SELECT auth_epoch FROM users WHERE id=?').get(adminId).auth_epoch);
+    adminB.sessionAuthEpoch=Number(database.prepare('SELECT auth_epoch FROM users WHERE id=?').get(adminBId).auth_epoch);
+    const crossAccount=await api(env,adminB,'/api/admin/koin/accounts/'+memberAId);
+    assert.equal(crossAccount.status,404);
+    assert.equal(crossAccount.body.error.code,'USER_NOT_FOUND_OR_NOT_ASSIGNED');
+    const crossProvision=await api(env,adminB,'/api/admin/koin/accounts/'+memberAId+'/provision','POST',{
+      amountKoin:'5000',reason:'Cross Admin provisioning denied'
+    },'provision-cross-admin-000001');
+    assert.equal(crossProvision.status,404);
+    assert.equal(crossProvision.body.error.code,'USER_NOT_FOUND_OR_NOT_ASSIGNED');
+    assert.throws(()=>database.prepare("INSERT INTO admin_user_assignments(id,user_id,admin_id,status,assigned_at,assigned_by_id) VALUES(?,?,?,'ACTIVE',?,?)")
+      .run(randomUUID(),memberAId,adminBId,assignedAt,adminBId),/UNIQUE constraint failed/);
     const explicitGlobal=await api(env,admin,'/api/admin/koin/policies/global','POST',{
       targetWinrate:50,
       reason:'QA fixture: explicit Admin Global policy after auth generation migration'

@@ -67,6 +67,7 @@ function currentPrivilegedActorBindings(user) {
   const epoch = Number(user?.sessionAuthEpoch);
   return [user?.id || '', user?.role || '', Number.isSafeInteger(epoch) && epoch >= 0 ? epoch : -1];
 }
+function assignedMemberNotFound(){return errorReply('Member tidak ditemukan atau tidak ditangani Admin ini.',404,'USER_NOT_FOUND_OR_NOT_ASSIGNED');}
 function stalePrivilegedSessionReply() {
   return errorReply('Sesi Admin tidak lagi aktif. Silakan login kembali.', 401, 'SESSION_GENERATION_CHANGED');
 }
@@ -370,6 +371,14 @@ async function insertPolicy(env, user, request, body, scope) {
   const target = scope === 'PER_USER' ? String(body.userId||body.targetUserId||'').trim() : null;
   const targetBp = toBasisPoints(body.targetWinrate ?? body.winrate);
   const enabled = body.enabled === false || String(body.enabled).toLowerCase()==='false' ? 0 : 1;
+  if (scope === 'PER_USER') {
+    const targetUser = await env.DB.prepare(`SELECT u.id,u.is_verified FROM users u
+      WHERE u.id=? AND u.role='user' AND u.status='ACTIVE'
+        AND EXISTS (SELECT 1 FROM admin_user_assignments a WHERE a.user_id=u.id AND a.admin_id=? AND a.status='ACTIVE')
+      LIMIT 1`).bind(target,user.id).first();
+    if (!targetUser) return assignedMemberNotFound();
+    if (Number(targetUser.is_verified)!==1) return errorReply('Target Member belum terverifikasi.',404,'TARGET_USER_NOT_VERIFIED');
+  }
   const existingRequest = await env.DB.prepare('SELECT * FROM koin_policy_versions WHERE actor_user_id=? AND request_id=? LIMIT 1').bind(user.id,requestId).first();
   const effectiveAt = Object.prototype.hasOwnProperty.call(body,'effectiveAt')
     ? parseEffectiveAt(body.effectiveAt)
@@ -390,10 +399,6 @@ async function insertPolicy(env, user, request, body, scope) {
       && existingRequest.reason === reason;
     if (!samePayload) return errorReply('Idempotency-Key sudah digunakan untuk perubahan policy yang berbeda.',409,'IDEMPOTENCY_KEY_REUSED');
     return reply({ok:true,replayed:true,policy:{id:existingRequest.id,scope:existingRequest.scope,targetUserId:existingRequest.target_user_id,version:Number(existingRequest.version),targetWinrate:Number(existingRequest.target_winrate_bp)/100,enabled:Boolean(existingRequest.is_enabled),effectiveAt:existingRequest.effective_at,expiresAt:existingRequest.expires_at,reason:existingRequest.reason}});
-  }
-  if (scope === 'PER_USER') {
-    const targetUser = await env.DB.prepare("SELECT id FROM users WHERE id=? AND role='user' AND status='ACTIVE' AND is_verified=1 LIMIT 1").bind(target).first();
-    if (!targetUser) return errorReply('Target harus merupakan akun Member aktif yang sudah terverifikasi.',404,'TARGET_USER_NOT_VERIFIED');
   }
   const latest = scope === 'GLOBAL'
     ? await env.DB.prepare("SELECT * FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL ORDER BY version DESC LIMIT 1").first()
@@ -453,7 +458,11 @@ async function adminHandler(request, env, user, path, method, url) {
   if (path === '/api/admin/koin/policies' && method === 'GET') {
     const [globalRows,userRows] = await Promise.all([
       env.DB.prepare("SELECT * FROM koin_policy_versions WHERE scope='GLOBAL' ORDER BY version DESC LIMIT 100").all(),
-      env.DB.prepare("SELECT p.*,u.display_name AS target_user_name FROM koin_policy_versions p LEFT JOIN users u ON u.id=p.target_user_id WHERE p.scope='PER_USER' ORDER BY p.created_at DESC LIMIT 100").all()
+      env.DB.prepare(`SELECT p.*,u.display_name AS target_user_name FROM koin_policy_versions p
+        LEFT JOIN users u ON u.id=p.target_user_id
+        WHERE p.scope='PER_USER' AND EXISTS (SELECT 1 FROM admin_user_assignments a
+          WHERE a.user_id=p.target_user_id AND a.admin_id=? AND a.status='ACTIVE')
+        ORDER BY p.created_at DESC LIMIT 100`).bind(user.id).all()
     ]);
     const publicPolicy = row => ({id:row.id,scope:row.scope,target_user_id:row.target_user_id,target_user_name:row.target_user_name||null,
       version:Number(row.version),target_winrate_bp:Number(row.target_winrate_bp),is_enabled:Boolean(row.is_enabled),
@@ -503,14 +512,19 @@ async function adminHandler(request, env, user, path, method, url) {
         && Number(operation.amount_cents) === amountCents
         && operation.reason === reason;
       if (!samePayload) return errorReply('Idempotency-Key sudah digunakan untuk provisioning dengan parameter berbeda.',409,'IDEMPOTENCY_KEY_REUSED');
-      const target = await env.DB.prepare("SELECT id,display_name FROM users WHERE id=? AND role='user' LIMIT 1").bind(targetId).first();
-      if (!target) return errorReply('Akun Member tidak ditemukan.',404,'TARGET_USER_NOT_FOUND');
+      const target = await env.DB.prepare(`SELECT u.id,u.display_name FROM users u
+        WHERE u.id=? AND u.role='user' AND EXISTS (SELECT 1 FROM admin_user_assignments a
+          WHERE a.user_id=u.id AND a.admin_id=? AND a.status='ACTIVE') LIMIT 1`).bind(targetId,user.id).first();
+      if (!target) return assignedMemberNotFound();
       return reply({ok:true,replayed:true,operationId:operation.id,targetUserId:target.id,targetUserName:target.display_name,
         amountKoin:formatKoin(amountCents),account:await accountSummary(env,target.id)});
     };
     if (existing) return replayProvision(existing);
-    const target = await env.DB.prepare("SELECT id,display_name FROM users WHERE id=? AND role='user' AND status='ACTIVE' LIMIT 1").bind(targetId).first();
-    if (!target) return errorReply('Akun Member aktif tidak ditemukan.',404,'TARGET_USER_NOT_FOUND');
+    const target = await env.DB.prepare(`SELECT u.id,u.display_name FROM users u
+      WHERE u.id=? AND u.role='user' AND u.status='ACTIVE'
+        AND EXISTS (SELECT 1 FROM admin_user_assignments a WHERE a.user_id=u.id AND a.admin_id=? AND a.status='ACTIVE')
+      LIMIT 1`).bind(targetId,user.id).first();
+    if (!target) return assignedMemberNotFound();
     const opId = uuid(), now = isoNow();
     try {
       const actorPredicate = currentPrivilegedActorPredicate('actor');
@@ -535,20 +549,25 @@ async function adminHandler(request, env, user, path, method, url) {
       amountKoin:formatKoin(amountCents),account:await accountSummary(env,target.id)},201);
   }
   const accountMatch = path.match(/^\/api\/admin\/koin\/accounts\/([0-9a-f-]{36})$/i);
-  if (accountMatch && method === 'GET') {
-    const id = accountMatch[1];
-    const [target,account,ledger] = await Promise.all([
-      env.DB.prepare("SELECT id,display_name,status,is_verified FROM users WHERE id=? AND role='user' LIMIT 1").bind(id).first(),
+  if(accountMatch&&method==='GET'){
+    const id=accountMatch[1];
+    const target=await env.DB.prepare(`SELECT u.id,u.display_name,u.status,u.is_verified FROM users u
+      WHERE u.id=? AND u.role='user' AND EXISTS (SELECT 1 FROM admin_user_assignments a
+        WHERE a.user_id=u.id AND a.admin_id=? AND a.status='ACTIVE') LIMIT 1`).bind(id,user.id).first();
+    if(!target)return assignedMemberNotFound();
+    const [account,ledger]=await Promise.all([
       accountSummary(env,id),
       env.DB.prepare('SELECT event_type,delta_available_cents,delta_reserved_cents,reference_id,actor_user_id,note,created_at FROM koin_ledger WHERE user_id=? ORDER BY created_at DESC LIMIT 50').bind(id).all()
     ]);
-    if (!target) return errorReply('Akun Member tidak ditemukan.',404,'TARGET_USER_NOT_FOUND');
     return reply({ok:true,user:target,account,ledger:ledger.results||[]});
   }
   if (path === '/api/admin/koin/audit' && method === 'GET') {
     const limit = Number(url.searchParams.get('limit')||100);
     if (!Number.isInteger(limit)||limit<1||limit>300) return errorReply('limit harus 1–300.',400,'INVALID_LIMIT');
-    const rows = await env.DB.prepare('SELECT * FROM koin_policy_audit ORDER BY created_at DESC LIMIT ?').bind(limit).all();
+    const rows = await env.DB.prepare(`SELECT * FROM koin_policy_audit
+      WHERE scope='GLOBAL' OR (scope='PER_USER' AND target_user_id IN (
+        SELECT user_id FROM admin_user_assignments WHERE admin_id=? AND status='ACTIVE'
+      )) ORDER BY created_at DESC LIMIT ?`).bind(user.id,limit).all();
     return reply({ok:true,events:rows.results||[]});
   }
   if (path === '/api/admin/koin/batches' && method === 'GET') {
