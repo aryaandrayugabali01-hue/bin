@@ -4,6 +4,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID, webcrypto } from 'node:crypto';
 import { handleKoinRequest, settleDueRounds } from '../src/koin-engine.js';
+import { claimAdminMember } from '../src/admin-member-assignment.js';
 
 if (!globalThis.crypto) globalThis.crypto = webcrypto;
 
@@ -61,11 +62,9 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     constructor(...args){super(...(args.length?args:[fakeNow]));}
     static now(){return fakeNow;}
   }
-  const adminId=randomUUID(),memberAId=randomUUID(),memberBId=randomUUID(),memberCId=randomUUID();
-  const admin={id:adminId,role:'admin'};
-  const memberA={id:memberAId,role:'user'};
-  const memberB={id:memberBId,role:'user'};
-  const memberC={id:memberCId,role:'user'};
+  const adminId=randomUUID(),adminBId=randomUUID(),ownerId=randomUUID(),memberAId=randomUUID(),memberBId=randomUUID(),memberCId=randomUUID();
+  const admin={id:adminId,role:'admin'},adminB={id:adminBId,role:'admin'},owner={id:ownerId,role:'owner'};
+  const memberA={id:memberAId,role:'user'},memberB={id:memberBId,role:'user'},memberC={id:memberCId,role:'user'};
   try {
     const migrationDirectory=new URL('../migrations/',import.meta.url);
     const migrationNames=(await readdir(migrationDirectory))
@@ -78,6 +77,8 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
         assert.ok(columns.includes('is_verified'),'migrations must create Member verification state');
         const insertUser=database.prepare('INSERT INTO users(id,email,display_name,password_hash,role,status,is_verified) VALUES(?,?,?,?,?,?,?)');
         insertUser.run(adminId,'admin@biner.test','QA Admin','fixture','admin','ACTIVE',1);
+        insertUser.run(adminBId,'admin-b@biner.test','QA Admin B','fixture','admin','ACTIVE',1);
+        insertUser.run(ownerId,'owner@biner.test','QA Owner','fixture','owner','ACTIVE',1);
         insertUser.run(memberAId,'member-a@biner.test','Member A','fixture','user','ACTIVE',1);
         insertUser.run(memberBId,'member-b@biner.test','Member B','fixture','user','ACTIVE',1);
         insertUser.run(memberCId,'member-c@biner.test','Member C','fixture','user','ACTIVE',0);
@@ -127,6 +128,23 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     }
     assert.equal(usersInserted,true);
 
+    const claimA=await claimAdminMember(env,admin,memberAId);
+    const claimB=await claimAdminMember(env,admin,memberBId);
+    const claimC=await claimAdminMember(env,admin,memberCId);
+    assert.equal(claimA.ok,true);assert.equal(claimA.claimed,true);
+    assert.equal(claimB.ok,true);assert.equal(claimC.ok,true);
+    const crossClaim=await claimAdminMember(env,adminB,memberAId);
+    assert.equal(crossClaim.ok,false);assert.equal(crossClaim.status,404);
+    assert.equal(crossClaim.code,'MEMBER_NOT_FOUND_OR_NOT_ASSIGNED');
+    const crossProvision=await api(env,adminB,'/api/admin/koin/accounts/'+memberAId+'/provision','POST',{amountKoin:'1000',reason:'Cross Admin assignment must be denied'},'cross-admin-provision-000001');
+    assert.equal(crossProvision.status,404);assert.equal(crossProvision.body.error.code,'MEMBER_NOT_FOUND_OR_NOT_ASSIGNED');
+    const crossPolicy=await api(env,adminB,'/api/admin/koin/policies/per-user','POST',{userId:memberAId,targetWinrate:75,reason:'Cross Admin policy must be denied'},'cross-admin-policy-000001');
+    assert.equal(crossPolicy.status,404);assert.equal(crossPolicy.body.error.code,'MEMBER_NOT_FOUND_OR_NOT_ASSIGNED');
+    const crossAccount=await api(env,adminB,'/api/admin/koin/accounts/'+memberAId);
+    assert.equal(crossAccount.status,404);assert.equal(crossAccount.body.error.code,'MEMBER_NOT_FOUND_OR_NOT_ASSIGNED');
+    const ownerKoin=await api(env,owner,'/api/admin/koin/overview');
+    assert.equal(ownerKoin.status,403);assert.equal(ownerKoin.body.error.code,'FORBIDDEN');
+
     const preservedLegacyRound=database.prepare('SELECT id,symbol,status,stake_cents FROM koin_rounds WHERE id=?').get(
       database.prepare("SELECT id FROM koin_rounds WHERE symbol='XAUUSD.vxc' ORDER BY created_at DESC LIMIT 1").get()?.id || ''
     );
@@ -164,6 +182,13 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     },'policy-unverified-member-0001');
     assert.equal(perUserUnverified.status,404);
     assert.equal(perUserUnverified.body.error.code,'TARGET_USER_NOT_VERIFIED');
+
+    database.prepare("UPDATE system_control SET is_paused=1,reason='Owner QA pause' WHERE singleton_id=1").run();
+    const pausedPolicy=await api(env,memberA,'/api/koin/policy');
+    assert.equal(pausedPolicy.status,200);assert.equal(pausedPolicy.body.paused,true);
+    const pausedRound=await api(env,memberA,'/api/koin/rounds','POST',{symbol:'XAU/USD',direction:'UP',stake:'1000',durationSeconds:15},'round-paused-by-owner-0001');
+    assert.equal(pausedRound.status,503);assert.equal(pausedRound.body.error.code,'KOIN_POLICY_PAUSED');
+    database.prepare("UPDATE system_control SET is_paused=0,reason='' WHERE singleton_id=1").run();
 
     const provisionPath='/api/admin/koin/accounts/'+memberAId+'/provision';
     const provisionA=await api(env,admin,provisionPath,'POST',{
@@ -209,6 +234,10 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     assert.equal(Number(database.prepare("SELECT COUNT(*) AS count FROM koin_ledger WHERE user_id=? AND event_type='ROUND_RESERVED'").get(memberAId).count),1);
 
     fakeNow+=20000;
+    database.prepare("UPDATE system_control SET is_paused=1,reason='Owner QA settlement pause' WHERE singleton_id=1").run();
+    assert.equal(await settleDueRounds(env),0);
+    assert.equal(database.prepare('SELECT status FROM koin_rounds WHERE id=?').get(roundId).status,'RUNNING');
+    database.prepare("UPDATE system_control SET is_paused=0,reason='' WHERE singleton_id=1").run();
     env.DB.failNextSettlement=true;
     await assert.rejects(()=>settleDueRounds(env),/Synthetic transient settlement write failure/);
     assert.equal(database.prepare('SELECT status FROM koin_rounds WHERE id=?').get(roundId).status,'RUNNING');

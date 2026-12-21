@@ -1,3 +1,5 @@
+import { isMemberAssignedToAdmin } from './admin-member-assignment.js';
+
 const JSON_HEADERS = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
 
 function reply(data, status = 200) {
@@ -6,6 +8,7 @@ function reply(data, status = 200) {
 function errorReply(message, status = 400, code = 'BAD_REQUEST') {
   return reply({ ok: false, error: { code, message } }, status);
 }
+function assignedMemberNotFound(){return errorReply('Member tidak ditemukan atau tidak ditangani Admin ini.',404,'MEMBER_NOT_FOUND_OR_NOT_ASSIGNED');}
 function uuid() { return crypto.randomUUID(); }
 function isoNow() { return new Date().toISOString(); }
 function validIdempotencyKey(request) {
@@ -111,11 +114,14 @@ async function currentPolicyRow(env, scope, userId, now) {
     WHERE scope='PER_USER' AND target_user_id=? AND effective_at<=?
     ORDER BY effective_at DESC, version DESC LIMIT 1`).bind(userId, now).first();
 }
-async function resolvePolicy(env, userId, now = isoNow()) {
-  const control = await env.DB.prepare('SELECT is_paused,reason,updated_at FROM koin_policy_control WHERE singleton_id=1').first();
-  if (Number(control?.is_paused || 0) === 1) {
-    return { configured: false, paused: true, pauseReason: control.reason || '', policy: null };
-  }
+async function resolvePolicy(env,userId,now=isoNow()){
+  const [control,system]=await Promise.all([
+    env.DB.prepare('SELECT is_paused,reason,updated_at FROM koin_policy_control WHERE singleton_id=1').first(),
+    env.DB.prepare('SELECT is_paused,reason FROM system_control WHERE singleton_id=1').first()
+  ]);
+  if(!control||!system)return {configured:false,paused:true,reason:'SYSTEM_CONTROL_UNAVAILABLE',pauseReason:'Kontrol sistem tidak tersedia.',policy:null};
+  if(Number(system.is_paused||0)===1)return {configured:false,paused:true,pauseReason:system.reason||'Aktivitas dijeda oleh Owner.',policy:null};
+  if(Number(control.is_paused||0)===1)return {configured:false,paused:true,pauseReason:control.reason||'',policy:null};
   const global = await currentPolicyRow(env, 'GLOBAL', null, now);
   if (!global || Number(global.is_enabled) !== 1 || (global.expires_at && global.expires_at <= now)) {
     return { configured: false, paused: false, reason: 'GLOBAL_POLICY_NOT_ACTIVE', policy: null };
@@ -160,14 +166,14 @@ async function accountSummary(env, userId) {
     updatedAt: account?.updated_at || null
   };
 }
-export async function settleDueRounds(env, userId = null) {
-  const now = isoNow();
-  const query = userId
-    ? env.DB.prepare(`SELECT id,user_id,stake_cents,planned_outcome FROM koin_rounds
-        WHERE status='RUNNING' AND ends_at<=? AND user_id=? ORDER BY ends_at LIMIT 100`).bind(now, userId)
-    : env.DB.prepare(`SELECT id,user_id,stake_cents,planned_outcome FROM koin_rounds
-        WHERE status='RUNNING' AND ends_at<=? ORDER BY ends_at LIMIT 100`).bind(now);
-  const due = await query.all();
+export async function settleDueRounds(env,userId=null){
+  const now=isoNow();
+  const query=userId
+    ? env.DB.prepare(`SELECT id,user_id,stake_cents,planned_outcome FROM koin_rounds WHERE status='RUNNING' AND ends_at<=? AND user_id=?
+        AND EXISTS(SELECT 1 FROM system_control WHERE singleton_id=1 AND is_paused=0) ORDER BY ends_at LIMIT 100`).bind(now,userId)
+    : env.DB.prepare(`SELECT id,user_id,stake_cents,planned_outcome FROM koin_rounds WHERE status='RUNNING' AND ends_at<=?
+        AND EXISTS(SELECT 1 FROM system_control WHERE singleton_id=1 AND is_paused=0) ORDER BY ends_at LIMIT 100`).bind(now);
+  const due=await query.all();
   let settled = 0;
   for (const row of (due.results || [])) {
     // The profit component is random from 85% to 95%; total return is 1.85x to 1.95x including stake.
@@ -268,16 +274,23 @@ async function startRound(env, user, request, body) {
     WHERE EXISTS (
       SELECT 1 FROM koin_policy_control
       WHERE singleton_id=1 AND is_paused=0
+    )
+    AND EXISTS (
+      SELECT 1 FROM system_control
+      WHERE singleton_id=1 AND is_paused=0
     )`)
       .bind(id,user.id,input.symbol,input.direction,input.stakeCents,input.duration,outcome,
         policy.scope,policy.effectiveWinrateBp,policy.policyVersion,policy.globalPolicyVersion,
         policy.userPolicyVersion,'PROBABILITY',policy.effectiveAt,now,policy.targetUserId,
         JSON.stringify(policySnapshot),idem,now,end,now).run();
-    if (!(result.meta?.changes > 0)) {
-      const control = await env.DB.prepare('SELECT is_paused,reason,updated_at FROM koin_policy_control WHERE singleton_id=1').first();
-      if (!control) return errorReply('Kontrol kebijakan global tidak tersedia. Pembukaan ronde ditolak.',503,'KOIN_POLICY_CONTROL_UNAVAILABLE');
-      if (Number(control.is_paused || 0) === 1) return errorReply('Pembukaan ronde sedang dijeda oleh Admin.',503,'KOIN_POLICY_PAUSED');
-      throw Object.assign(new Error('Ronde tidak berhasil dibuat.'), { status: 503, code: 'ROUND_CREATE_FAILED' });
+    if(!(result.meta?.changes>0)){
+      const [control,system]=await Promise.all([
+        env.DB.prepare('SELECT is_paused,reason,updated_at FROM koin_policy_control WHERE singleton_id=1').first(),
+        env.DB.prepare('SELECT is_paused,reason FROM system_control WHERE singleton_id=1').first()
+      ]);
+      if(!control||!system)return errorReply('Kontrol kebijakan global tidak tersedia. Pembukaan ronde ditolak.',503,'KOIN_POLICY_CONTROL_UNAVAILABLE');
+      if(Number(control.is_paused||0)===1||Number(system.is_paused||0)===1)return errorReply('Pembukaan ronde sedang dijeda oleh Owner atau Admin.',503,'KOIN_POLICY_PAUSED');
+      throw Object.assign(new Error('Ronde tidak berhasil dibuat.'),{status:503,code:'ROUND_CREATE_FAILED'});
     }
   } catch (error) {
     if (String(error).toUpperCase().includes('UNIQUE') || String(error).toUpperCase().includes('IDEMPOTENCY')) {
@@ -351,7 +364,13 @@ async function insertPolicy(env, user, request, body, scope) {
   const target = scope === 'PER_USER' ? String(body.userId||body.targetUserId||'').trim() : null;
   const targetBp = toBasisPoints(body.targetWinrate ?? body.winrate);
   const enabled = body.enabled === false || String(body.enabled).toLowerCase()==='false' ? 0 : 1;
-  const existingRequest = await env.DB.prepare('SELECT * FROM koin_policy_versions WHERE actor_user_id=? AND request_id=? LIMIT 1').bind(user.id,requestId).first();
+  if(scope==='PER_USER'){
+    const targetUser=await env.DB.prepare(`SELECT u.id,u.is_verified FROM users u WHERE u.id=? AND u.role='user' AND u.status='ACTIVE'
+      AND EXISTS(SELECT 1 FROM admin_user_assignments a WHERE a.user_id=u.id AND a.admin_id=? AND a.status='ACTIVE') LIMIT 1`).bind(target,user.id).first();
+    if(!targetUser)return assignedMemberNotFound();
+    if(Number(targetUser.is_verified)!==1)return errorReply('Target Member belum terverifikasi.',404,'TARGET_USER_NOT_VERIFIED');
+  }
+  const existingRequest=await env.DB.prepare('SELECT * FROM koin_policy_versions WHERE actor_user_id=? AND request_id=? LIMIT 1').bind(user.id,requestId).first();
   const effectiveAt = Object.prototype.hasOwnProperty.call(body,'effectiveAt')
     ? parseEffectiveAt(body.effectiveAt)
     : existingRequest?.effective_at || isoNow();
@@ -407,37 +426,40 @@ async function insertPolicy(env, user, request, body, scope) {
   return reply({ok:true,policy:after,previous:before},201);
 }
 async function adminHandler(request, env, user, path, method, url) {
-  if (path === '/api/admin/koin/overview' && method === 'GET') {
+  if(path==='/api/admin/koin/overview'&&method==='GET'){
     await settleDueRounds(env);
-    const [control, global, accounts, rounds, audit] = await Promise.all([
+    const [control,global,accounts,rounds,audit]=await Promise.all([
       env.DB.prepare('SELECT is_paused,reason,updated_by,updated_at FROM koin_policy_control WHERE singleton_id=1').first(),
       currentPolicyRow(env,'GLOBAL',null,isoNow()),
-      env.DB.prepare('SELECT COUNT(*) AS accounts,COALESCE(SUM(available_cents),0) AS available,COALESCE(SUM(reserved_cents),0) AS reserved FROM koin_accounts').first(),
-      env.DB.prepare(`SELECT COUNT(*) AS total,SUM(CASE WHEN status='RUNNING' THEN 1 ELSE 0 END) AS active,
-        SUM(CASE WHEN status='SETTLED' THEN 1 ELSE 0 END) AS finished,
-        SUM(CASE WHEN outcome='MENANG' THEN 1 ELSE 0 END) AS wins,
-        SUM(CASE WHEN outcome='KALAH' THEN 1 ELSE 0 END) AS losses FROM koin_rounds`).first(),
-      env.DB.prepare('SELECT COUNT(*) AS count FROM koin_policy_audit').first()
+      env.DB.prepare(`SELECT COUNT(*) AS accounts,COALESCE(SUM(a.available_cents),0) AS available,COALESCE(SUM(a.reserved_cents),0) AS reserved
+        FROM koin_accounts a WHERE EXISTS(SELECT 1 FROM admin_user_assignments x WHERE x.user_id=a.user_id AND x.admin_id=? AND x.status='ACTIVE')`).bind(user.id).first(),
+      env.DB.prepare(`SELECT COUNT(*) AS total,SUM(CASE WHEN r.status='RUNNING' THEN 1 ELSE 0 END) AS active,SUM(CASE WHEN r.status='SETTLED' THEN 1 ELSE 0 END) AS finished,
+        SUM(CASE WHEN r.outcome='MENANG' THEN 1 ELSE 0 END) AS wins,SUM(CASE WHEN r.outcome='KALAH' THEN 1 ELSE 0 END) AS losses
+        FROM koin_rounds r WHERE EXISTS(SELECT 1 FROM admin_user_assignments x WHERE x.user_id=r.user_id AND x.admin_id=? AND x.status='ACTIVE')`).bind(user.id).first(),
+      env.DB.prepare(`SELECT COUNT(*) AS count FROM koin_policy_audit p WHERE p.scope='GLOBAL' OR (p.scope='PER_USER' AND EXISTS(
+        SELECT 1 FROM admin_user_assignments x WHERE x.user_id=p.target_user_id AND x.admin_id=? AND x.status='ACTIVE'))`).bind(user.id).first()
     ]);
     return reply({ok:true,control:{paused:Number(control?.is_paused||0)===1,reason:control?.reason||'',updatedBy:control?.updated_by||null,updatedAt:control?.updated_at||null},
-      globalPolicy:global?{version:Number(global.version),targetWinrate:Number(global.target_winrate_bp)/100,
-        enabled:Boolean(global.is_enabled),active:Boolean(Number(global.is_enabled)===1&&(!global.expires_at||global.expires_at>isoNow())),
-        effectiveAt:global.effective_at,expiresAt:global.expires_at}:null,
+      globalPolicy:global?{version:Number(global.version),targetWinrate:Number(global.target_winrate_bp)/100,enabled:Boolean(global.is_enabled),
+        active:Boolean(Number(global.is_enabled)===1&&(!global.expires_at||global.expires_at>isoNow())),effectiveAt:global.effective_at,expiresAt:global.expires_at}:null,
       accounts:{count:Number(accounts?.accounts||0),available:formatKoin(accounts?.available||0),reserved:formatKoin(accounts?.reserved||0)},
-      rounds:{total:Number(rounds?.total||0),active:Number(rounds?.active||0),finished:Number(rounds?.finished||0),wins:Number(rounds?.wins||0),losses:Number(rounds?.losses||0),actualWinrate:Number(rounds?.finished||0)?Number((Number(rounds.wins||0)/Number(rounds.finished||0)*100).toFixed(2)):null},
+      rounds:{total:Number(rounds?.total||0),active:Number(rounds?.active||0),finished:Number(rounds?.finished||0),wins:Number(rounds?.wins||0),losses:Number(rounds?.losses||0),
+        actualWinrate:Number(rounds?.finished||0)?Number((Number(rounds.wins||0)/Number(rounds.finished||0)*100).toFixed(2)):null},
       policyAuditCount:Number(audit?.count||0)});
   }
-  if (path === '/api/admin/koin/policies' && method === 'GET') {
-    const [globalRows,userRows] = await Promise.all([
+    if(path==='/api/admin/koin/policies'&&method==='GET'){
+    const [globalRows,userRows]=await Promise.all([
       env.DB.prepare("SELECT * FROM koin_policy_versions WHERE scope='GLOBAL' ORDER BY version DESC LIMIT 100").all(),
-      env.DB.prepare("SELECT p.*,u.display_name AS target_user_name FROM koin_policy_versions p LEFT JOIN users u ON u.id=p.target_user_id WHERE p.scope='PER_USER' ORDER BY p.created_at DESC LIMIT 100").all()
+      env.DB.prepare(`SELECT p.*,u.display_name AS target_user_name FROM koin_policy_versions p LEFT JOIN users u ON u.id=p.target_user_id
+        WHERE p.scope='PER_USER' AND EXISTS(SELECT 1 FROM admin_user_assignments a WHERE a.user_id=p.target_user_id AND a.admin_id=? AND a.status='ACTIVE')
+        ORDER BY p.created_at DESC LIMIT 100`).bind(user.id).all()
     ]);
-    const publicPolicy = row => ({id:row.id,scope:row.scope,target_user_id:row.target_user_id,target_user_name:row.target_user_name||null,
-      version:Number(row.version),target_winrate_bp:Number(row.target_winrate_bp),is_enabled:Boolean(row.is_enabled),
-      effective_at:row.effective_at,expires_at:row.expires_at,reason:row.reason,actor_user_id:row.actor_user_id,created_at:row.created_at});
+    const publicPolicy=row=>({id:row.id,scope:row.scope,target_user_id:row.target_user_id,target_user_name:row.target_user_name||null,
+      version:Number(row.version),target_winrate_bp:Number(row.target_winrate_bp),is_enabled:Boolean(row.is_enabled),effective_at:row.effective_at,
+      expires_at:row.expires_at,reason:row.reason,actor_user_id:row.actor_user_id,created_at:row.created_at});
     return reply({ok:true,global:(globalRows.results||[]).map(publicPolicy),perUser:(userRows.results||[]).map(publicPolicy)});
   }
-  if (path === '/api/admin/koin/policies/global' && method === 'POST') return insertPolicy(env,user,request,await request.json(),'GLOBAL');
+    if (path === '/api/admin/koin/policies/global' && method === 'POST') return insertPolicy(env,user,request,await request.json(),'GLOBAL');
   if (path === '/api/admin/koin/policies/per-user' && method === 'POST') return insertPolicy(env,user,request,await request.json(),'PER_USER');
   if (path === '/api/admin/koin/pause' && method === 'POST') {
     const requestId = validIdempotencyKey(request);
@@ -474,14 +496,16 @@ async function adminHandler(request, env, user, path, method, url) {
         && Number(operation.amount_cents) === amountCents
         && operation.reason === reason;
       if (!samePayload) return errorReply('Idempotency-Key sudah digunakan untuk provisioning dengan parameter berbeda.',409,'IDEMPOTENCY_KEY_REUSED');
-      const target = await env.DB.prepare("SELECT id,display_name FROM users WHERE id=? AND role='user' LIMIT 1").bind(targetId).first();
-      if (!target) return errorReply('Akun Member tidak ditemukan.',404,'TARGET_USER_NOT_FOUND');
+      const target = await env.DB.prepare(`SELECT u.id,u.display_name FROM users u WHERE u.id=? AND u.role='user'
+        AND EXISTS(SELECT 1 FROM admin_user_assignments a WHERE a.user_id=u.id AND a.admin_id=? AND a.status='ACTIVE') LIMIT 1`).bind(targetId,user.id).first();
+      if(!target)return assignedMemberNotFound();
       return reply({ok:true,replayed:true,operationId:operation.id,targetUserId:target.id,targetUserName:target.display_name,
         amountKoin:formatKoin(amountCents),account:await accountSummary(env,target.id)});
     };
     if (existing) return replayProvision(existing);
-    const target = await env.DB.prepare("SELECT id,display_name FROM users WHERE id=? AND role='user' AND status='ACTIVE' LIMIT 1").bind(targetId).first();
-    if (!target) return errorReply('Akun Member aktif tidak ditemukan.',404,'TARGET_USER_NOT_FOUND');
+    const target = await env.DB.prepare(`SELECT u.id,u.display_name FROM users u WHERE u.id=? AND u.role='user' AND u.status='ACTIVE'
+      AND EXISTS(SELECT 1 FROM admin_user_assignments a WHERE a.user_id=u.id AND a.admin_id=? AND a.status='ACTIVE') LIMIT 1`).bind(targetId,user.id).first();
+    if(!target)return assignedMemberNotFound();
     const opId = uuid(), now = isoNow();
     try {
       await env.DB.prepare(`INSERT INTO koin_admin_operations(
@@ -493,27 +517,28 @@ async function adminHandler(request, env, user, path, method, url) {
         if (raced) return replayProvision(raced);
         return errorReply('Provisioning dengan Idempotency-Key yang sama sudah pernah diproses.',409,'PROVISION_REPLAY');
       }
-      if (String(error).includes('KOIN_TARGET_USER_INVALID')) return errorReply('Target provisioning bukan Member aktif.',404,'TARGET_USER_NOT_FOUND');
+      if (String(error).includes('KOIN_TARGET_USER_INVALID') || String(error).includes('KOIN_TARGET_USER_NOT_ASSIGNED')) return assignedMemberNotFound();
       throw error;
     }
     return reply({ok:true,operationId:opId,targetUserId:target.id,targetUserName:target.display_name,
       amountKoin:formatKoin(amountCents),account:await accountSummary(env,target.id)},201);
   }
-  const accountMatch = path.match(/^\/api\/admin\/koin\/accounts\/([0-9a-f-]{36})$/i);
-  if (accountMatch && method === 'GET') {
-    const id = accountMatch[1];
-    const [target,account,ledger] = await Promise.all([
-      env.DB.prepare("SELECT id,display_name,status,is_verified FROM users WHERE id=? AND role='user' LIMIT 1").bind(id).first(),
-      accountSummary(env,id),
-      env.DB.prepare('SELECT event_type,delta_available_cents,delta_reserved_cents,reference_id,actor_user_id,note,created_at FROM koin_ledger WHERE user_id=? ORDER BY created_at DESC LIMIT 50').bind(id).all()
-    ]);
-    if (!target) return errorReply('Akun Member tidak ditemukan.',404,'TARGET_USER_NOT_FOUND');
+  const accountMatch=path.match(/^\\/api\\/admin\\/koin\\/accounts\\/([0-9a-f-]{36})$/i);
+  if(accountMatch&&method==='GET'){
+    const id=accountMatch[1];
+    const target=await env.DB.prepare(`SELECT id,display_name,status,is_verified FROM users u WHERE u.id=? AND u.role='user'
+      AND EXISTS(SELECT 1 FROM admin_user_assignments a WHERE a.user_id=u.id AND a.admin_id=? AND a.status='ACTIVE') LIMIT 1`).bind(id,user.id).first();
+    if(!target)return assignedMemberNotFound();
+    const [account,ledger]=await Promise.all([accountSummary(env,id),
+      env.DB.prepare('SELECT event_type,delta_available_cents,delta_reserved_cents,reference_id,actor_user_id,note,created_at FROM koin_ledger WHERE user_id=? ORDER BY created_at DESC LIMIT 50').bind(id).all()]);
     return reply({ok:true,user:target,account,ledger:ledger.results||[]});
   }
-  if (path === '/api/admin/koin/audit' && method === 'GET') {
+    if (path === '/api/admin/koin/audit' && method === 'GET') {
     const limit = Number(url.searchParams.get('limit')||100);
     if (!Number.isInteger(limit)||limit<1||limit>300) return errorReply('limit harus 1–300.',400,'INVALID_LIMIT');
-    const rows = await env.DB.prepare('SELECT * FROM koin_policy_audit ORDER BY created_at DESC LIMIT ?').bind(limit).all();
+    const rows = await env.DB.prepare(`SELECT * FROM koin_policy_audit WHERE scope='GLOBAL' OR (scope='PER_USER' AND target_user_id IN(
+      SELECT user_id FROM admin_user_assignments WHERE admin_id=? AND status='ACTIVE'
+    )) ORDER BY created_at DESC LIMIT ?`).bind(user.id,limit).all();
     return reply({ok:true,events:rows.results||[]});
   }
   if (path === '/api/admin/koin/batches' && method === 'GET') {
@@ -528,7 +553,7 @@ export async function handleKoinRequest(request, env, user) {
   const method = request.method.toUpperCase();
   try {
     if (path.startsWith('/api/admin/koin/')) {
-      if (!['admin','owner'].includes(user.role)) return errorReply('Akses Admin tidak diizinkan.',403,'FORBIDDEN');
+      if (user.role !== 'admin') return errorReply('Akses Admin tidak diizinkan.',403,'FORBIDDEN');
       return await adminHandler(request,env,user,path,method,url) || errorReply('Endpoint Admin Koin tidak ditemukan.',404,'NOT_FOUND');
     }
     if (path.startsWith('/api/koin/')) {
