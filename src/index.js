@@ -1243,8 +1243,8 @@ if (path === '/api/auth/logout' && method === 'POST') {
         (SELECT CASE WHEN json_valid(a.metadata_json) THEN json_extract(a.metadata_json,'$.request.region') END FROM audit_logs a WHERE a.entity_id=${table}.id AND a.actor_user_id=${table}.reviewed_by ORDER BY a.created_at DESC LIMIT 1) AS admin_region,
         (SELECT CASE WHEN json_valid(a.metadata_json) THEN json_extract(a.metadata_json,'$.request.country') END FROM audit_logs a WHERE a.entity_id=${table}.id AND a.actor_user_id=${table}.reviewed_by ORDER BY a.created_at DESC LIMIT 1) AS admin_country`;
       const [deposits,withdrawals]=await Promise.all([
-        env.DB.prepare(`SELECT d.id,d.user_id,COALESCE(member.display_name,member.phone,'Member') AS member_name,d.asset,d.amount_units,d.status,d.created_at,d.reviewed_at,d.review_note,COALESCE(reviewer.display_name,reviewer.phone) AS reviewer_name,${transactionLocationFields('d')} FROM deposit_requests d LEFT JOIN users member ON member.id=d.user_id LEFT JOIN users reviewer ON reviewer.id=d.reviewed_by WHERE d.status='APPROVED' ORDER BY COALESCE(d.reviewed_at,d.created_at) DESC,d.created_at DESC LIMIT ?`).bind(rawLimit).all(),
-        env.DB.prepare(`SELECT w.id,w.user_id,COALESCE(member.display_name,member.phone,'Member') AS member_name,w.asset,w.amount_units,w.status,w.created_at,w.reviewed_at,w.review_note,COALESCE(reviewer.display_name,reviewer.phone) AS reviewer_name,${transactionLocationFields('w')} FROM withdrawal_requests w LEFT JOIN users member ON member.id=w.user_id LEFT JOIN users reviewer ON reviewer.id=w.reviewed_by WHERE w.status='APPROVED' ORDER BY COALESCE(w.reviewed_at,w.created_at) DESC,w.created_at DESC LIMIT ?`).bind(rawLimit).all()
+        env.DB.prepare(`SELECT d.id,d.user_id,COALESCE(member.display_name,member.phone,'Member') AS member_name,d.asset,d.amount_units,d.status,d.created_at,d.reviewed_at,d.review_note,CASE WHEN d.proof_data_url IS NOT NULL AND length(d.proof_data_url)>0 THEN 1 ELSE 0 END AS proof_available,COALESCE(reviewer.display_name,reviewer.phone) AS reviewer_name,${transactionLocationFields('d')} FROM deposit_requests d LEFT JOIN users member ON member.id=d.user_id LEFT JOIN users reviewer ON reviewer.id=d.reviewed_by WHERE d.status='APPROVED' ORDER BY COALESCE(d.reviewed_at,d.created_at) DESC,d.created_at DESC LIMIT ?`).bind(rawLimit).all(),
+        env.DB.prepare(`SELECT w.id,w.user_id,COALESCE(member.display_name,member.phone,'Member') AS member_name,w.asset,w.amount_units,w.status,w.created_at,w.reviewed_at,w.review_note,CASE WHEN w.payout_proof_data_url IS NOT NULL AND length(w.payout_proof_data_url)>0 THEN 1 ELSE 0 END AS proof_available,COALESCE(reviewer.display_name,reviewer.phone) AS reviewer_name,${transactionLocationFields('w')} FROM withdrawal_requests w LEFT JOIN users member ON member.id=w.user_id LEFT JOIN users reviewer ON reviewer.id=w.reviewed_by WHERE w.status='APPROVED' ORDER BY COALESCE(w.reviewed_at,w.created_at) DESC,w.created_at DESC LIMIT ?`).bind(rawLimit).all()
       ]);
       const depositRows=deposits.results||[],withdrawalRows=withdrawals.results||[];
       const countStatus=rows=>({pending:rows.filter(x=>x.status==='PENDING').length,approved:rows.filter(x=>x.status==='APPROVED').length});
@@ -1252,6 +1252,22 @@ if (path === '/api/auth/logout' && method === 'POST') {
         deposits:depositRows.length,withdrawals:withdrawalRows.length,includesHistoricalLocation:true,result:'SUCCESS'
       },request);
       return json({ok:true,deposits:depositRows,withdrawals:withdrawalRows,counts:{deposits:countStatus(depositRows),withdrawals:countStatus(withdrawalRows)}});
+    }
+    const ownerProofMatch=path.match(/^\\/api\\/owner\\/(deposits|withdrawals)\\/([0-9a-f-]{36})\\/proof$/i);
+    if(ownerProofMatch&&method==='GET'){
+      requireRole(user,['owner']);
+      const isDeposit=ownerProofMatch[1].toLowerCase()==='deposits';
+      const targetId=ownerProofMatch[2];
+      const proofColumn=isDeposit?'proof_data_url':'payout_proof_data_url';
+      const table=isDeposit?'deposit_requests':'withdrawal_requests';
+      const row=await env.DB.prepare(`SELECT id,status,${proofColumn} AS proof_data_url FROM ${table} WHERE id=? AND status='APPROVED' LIMIT 1`).bind(targetId).first();
+      if(!row||!row.proof_data_url)return fail('Bukti transaksi tidak tersedia.',404,'PROOF_NOT_AVAILABLE');
+      const proofDataUrl=String(row.proof_data_url);
+      if(proofDataUrl.length>8*1024*1024||!/^data:image\\/(?:jpeg|png|webp|gif|avif);base64,/i.test(proofDataUrl)){
+        return fail('Format atau ukuran bukti transaksi tidak didukung.',415,'PROOF_FORMAT_UNSUPPORTED');
+      }
+      await audit(env,user,'OWNER_TRANSACTION_PROOF_VIEWED',isDeposit?'DEPOSIT':'WITHDRAWAL',targetId,{status:'APPROVED'},request);
+      return json({ok:true,proofDataUrl});
     }
     if(path==='/api/owner/system'&&method==='GET'){
       requireRole(user,['owner']);
