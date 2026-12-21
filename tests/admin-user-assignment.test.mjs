@@ -3,7 +3,7 @@ import test from 'node:test';
 import { DatabaseSync } from 'node:sqlite';
 import { readFile } from 'node:fs/promises';
 import { webcrypto } from 'node:crypto';
-import { claimAdminMember,isMemberAssignedToAdmin } from '../src/admin-00000000-0000-4000-8000-000000000004ssignment.js';
+import { claimAdminMember,isMemberAssignedToAdmin } from '../src/admin-member-assignment.js';
 if(!globalThis.crypto)globalThis.crypto=webcrypto;
 class Statement{constructor(db,sql,values=[]){this.db=db;this.sql=sql;this.values=values;}bind(...v){return new Statement(this.db,this.sql,v);}async first(){return this.db.database.prepare(this.sql).get(...this.values)||null;}async all(){return {results:this.db.database.prepare(this.sql).all(...this.values)};}async run(){const r=this.db.database.prepare(this.sql).run(...this.values);return {success:true,meta:{changes:Number(r.changes)}};}}
 class D1{constructor(database){this.database=database;this.queue=Promise.resolve();}prepare(sql){return new Statement(this,sql);}async batch(statements){const run=async()=>{this.database.exec('BEGIN IMMEDIATE');try{const out=[];for(const s of statements)out.push(await s.run());this.database.exec('COMMIT');return out;}catch(e){this.database.exec('ROLLBACK');throw e;}};const next=this.queue.then(run,run);this.queue=next.then(()=>undefined,()=>undefined);return next;}}
