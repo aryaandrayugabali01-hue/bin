@@ -5,11 +5,16 @@ const worker=await readFile(new URL('../src/index.js',import.meta.url),'utf8');
 const ui=await readFile(new URL('../src/ui.js',import.meta.url),'utf8');
 const market=await readFile(new URL('../src/market-data.js',import.meta.url),'utf8');
 
-test('Member Home lists simulator favorite instruments and keeps market reference in Trading',()=>{
- const home=ui.slice(ui.indexOf('function homeView()'),ui.indexOf('function transactionsView()'));
- for(const symbol of ['BTC','ETH','PAXG','BNB']) assert.ok(home.includes('data-symbol="'+symbol+'"'),symbol+' favorite instrument');
+test('Member Home shows the Koin account summary and Arena exposes the four canonical visual references',()=>{
+ const home=ui.slice(ui.indexOf('function memberKoinHomeView(){'),ui.indexOf('function memberKoinArenaView(){'));
+ const arena=ui.slice(ui.indexOf('function memberKoinArenaView(){'),ui.indexOf('function memberKoinAllSymbolsView(){'));
+ assert.ok(home.includes('TOTAL KOIN GAME'));
+ assert.ok(home.includes('Saldo dihitung dari ledger akun'));
+ for(const symbol of ['BTC/USDT','ETH/USDT','XAU/USD','EUR/USD'])assert.ok(arena.includes(symbol),'missing visual reference '+symbol);
+ assert.match(arena,/Market Reference/);
+ assert.match(arena,/hasil ronde ditentukan server melalui policy Winrate/i);
  assert.match(market,/REQUIRED_MARKET_BASES/);
- assert.doesNotMatch(home,/Pasar Populer|TEST|HT|DOGE/);
+ assert.doesNotMatch(arena,/data-open-trade-side|data-trade-period|OHLC live/i);
 });
 test('User registration does not advertise a 10,000 USDT credit',()=>{
  assert.doesNotMatch(ui,/10\.000 USDT/);
