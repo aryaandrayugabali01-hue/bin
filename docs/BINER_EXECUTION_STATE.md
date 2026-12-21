@@ -60,7 +60,7 @@ This section supersedes older operational summaries below where they conflict. H
 
 - `src/koin-engine.js` defines profit bounds 85–95 and total multiplier bounds 18500–19500 basis points.
 - `tests/koin-engine.test.mjs` checks the 85–95 profit component and 1.85x–1.95x total return.
-- `tests/member-koin-ui.test.mjs` checks active Member Koin screens for absence of IDR, Rupiah and “DATA CONTOH” content; legacy simulator functions remain in source but the authenticated Member view map overrides those routes with the Koin screens.
+- `tests/member-koin-ui.test.mjs` checks active Member Koin screens for absence of legacy wallet/IDR-account fixtures and “DATA CONTOH” content; the approved 1 Koin = Rp100 Top Up presentation is the explicit exception; legacy simulator functions remain in source but the authenticated Member view map overrides those routes with the Koin screens.
 - Active Member UI displays the total 1.85x–1.95x multiplier. The profit component is not presented as Admin Winrate.
 
 
