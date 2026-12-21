@@ -41,3 +41,14 @@ test('Owner pause synchronizes app and Koin controls; Admin cannot invoke global
   assert.match(koin,/AND EXISTS \(SELECT 1 FROM system_control WHERE singleton_id=1 AND is_paused=0\)/);
   assert.match(koin,/status='RUNNING' AND ends_at<=\?[\s\S]{0,180}system_control/);
 });
+
+test('Admin audit is scoped to current assignments and strips private request context',()=>{
+  assert.match(worker,/a\\.actor_user_id=\\? OR EXISTS/);
+  assert.match(worker,/assigned\\.user_id=a\\.entity_id AND assigned\\.admin_id=\\? AND assigned\\.status='ACTIVE'/);
+  assert.match(worker,/json_remove\\(a\\.metadata_json,'\\$\\.request'\\)/);
+});
+test('Owner transaction monitor separates Member and Admin locations',()=>{
+  for(const name of ['member_city','member_region','member_country','admin_city','admin_region','admin_country'])assert.ok(worker.includes('AS '+name));
+  assert.match(ui,/Lokasi Member/);
+  assert.match(ui,/Lokasi Admin/);
+});
