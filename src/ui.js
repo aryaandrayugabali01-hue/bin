@@ -64,7 +64,7 @@ body{
  border:1px solid rgba(103,151,188,.19);
  border-radius:18px;
  box-shadow:0 13px 34px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.025);
-}.card{padding:19px}.kicker{color:#51e4d6;letter-spacing:.15em}.title{font-weight:850;letter-spacing:-.035em}.muted,.tiny{color:var(--muted)}.tabs{
+}.card{padding:19px}.kicker{color:#51e4d6;letter-spacing:.15em}.title{font-weight:850}.muted,.tiny{color:var(--muted)}.tabs{
  gap:6px;padding:4px;border:1px solid rgba(95,145,181,.16);
  border-radius:13px;background:rgba(6,19,33,.62)
 }.tabs button{background:#19324e;color:#a9bfd5;box-shadow:none;border-radius:10px;min-height:38px}.tabs button.active,.admin-tabs button.active{
@@ -1227,13 +1227,6 @@ async function ownerView(){
   const home='<div class="owner-home-grid"><div class="owner-summary-grid owner-home-cards"><section class="owner-summary-card"><small>♙ &nbsp; ADMIN AKTIF</small><strong>'+activeAdmins+'</strong><span>Akun Admin dengan akses aktif</span></section><section class="owner-summary-card owner-system-summary"><small>◉ &nbsp; STATUS SISTEM</small><strong class="'+(state.systemPaused?'is-paused':'is-active')+'">'+(state.systemPaused?'DIJEDA':'AKTIF')+'</strong><span>'+esc(state.systemPauseReason||'Sistem berjalan normal.')+'</span></section><section class="owner-summary-card"><small>▤ &nbsp; AUDIT LOG</small><strong>'+logs.length+'</strong><span>Catatan terbaru yang dimuat</span></section></div><section class="owner-admin-panel"><h2>Catatan Operasional</h2><div class="owner-data-table-scroll"><table class="owner-data-table"><thead><tr><th>Waktu</th><th>Pelaku</th><th>Aksi</th></tr></thead><tbody>'+auditRows+'</tbody></table></div></section></div>';
   return '<div class="owner-console owner-console-shell"><header class="owner-shell-header"><div><div class="kicker">BINER OWNER CONSOLE</div><h1 class="title">'+(active==='home'?'Ringkasan Owner':active==='admins'?'Kelola Admin':'Kontrol Sistem')+'</h1><p>Kontrol akses dan status sistem BINER v1.1.</p></div><button type="button" class="ghost" id="logout">Keluar</button></header>'+panel('home',home)+panel('admins',adminPanel)+panel('system',systemPanel)+navigation+'</div>';
 }
-function maskPrivateValue(value,show){
-  const text=String(value||'');
-  if(!text)return '-';
-  if(show)return text;
-  if(text.length<=4)return '••••';
-  return text.slice(0,2)+'••••••'+text.slice(-4);
-}
 function applyAdminTab(){const allowed=['dashboard','users','winrate','audit-log'];const active=allowed.includes(state.adminTab)?state.adminTab:'dashboard';state.adminTab=active;$('[data-admin-panel]').forEach(panel=>{panel.style.display=panel.dataset.adminPanel===active?'':'none'});$('[data-admin-tab]').forEach(button=>{const selected=button.dataset.adminTab===active;button.classList.toggle('active',selected);button.classList.toggle('secondary',!selected)});}
 function memberNavigate(page){
  const requested=String(page||'home');
@@ -1754,7 +1747,8 @@ function render(){
  const memberPages=['home','arena','results','contracts','profit','sim-wallet','help','profile','account-settings','messages','koin-round-detail','koin-ledger-detail','koin-notification-detail','koin-password','koin-verification','koin-settings','all-symbols'];
  if(userArea&&!memberPages.includes(state.page))state.page='home';
  const bellSlot=$('#global-notification-slot'),notificationRoot=$('#global-notifications-root'),menuRoot=$('#global-menu-panel');
- if(bellSlot)bellSlot.innerHTML=userArea?notificationBell():(state.user?globalNotificationControl():'');
+ if(bellSlot)bellSlot.innerHTML=userArea?notificationBell():'';
+ if(!userArea&&state.user)bellSlot.innerHTML=globalNotificationControl();
  if(notificationRoot)notificationRoot.innerHTML=userArea?notificationsPanel():'';
  if(menuRoot){menuRoot.innerHTML=globalMenu();menuRoot.hidden=!state.globalMenuOpen;}
  document.body.classList.toggle('nx-user-drawer-open',Boolean(userArea&&state.globalMenuOpen));
