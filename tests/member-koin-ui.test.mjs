@@ -388,6 +388,15 @@ test('Member market filters are reapplied after route renders so category and se
 test('Member Home calculates daily P/L using the Asia/Jakarta date, not the UTC date prefix',()=>{
  const home=blockBetween(ui,'function memberKoinHomeView(){','function memberKoinArenaView(){');
  assert.match(home,/const jakartaDate=value=>/);
- assert.ok(home.includes('jakartaDate(round.createdAt)===today'));
+ assert.ok(home.includes('jakartaDate(round.settledAt)===today'));
  assert.doesNotMatch(home,/String(round.createdAt||'').slice(0,10)/);
+});
+
+
+test('Member Home Market Watch clearly distinguishes a four-item preview from the full 12-symbol catalog',()=>{
+ const home=blockBetween(ui,'function memberKoinHomeView(){','function memberKoinArenaView(){');
+ assert.match(home,/<h2>Market Watch<\\/h2>/);
+ assert.match(home,/Pratinjau 4 dari 12 instrumen/);
+ assert.match(home,/UNAVAILABLE/);
+ assert.match(home,/data-page="arena"/);
 });
