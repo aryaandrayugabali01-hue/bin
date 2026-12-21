@@ -10,6 +10,7 @@ import test from 'node:test';
 const workflow = await readFile(new URL('../.github/workflows/biner-gate0-production-restore.yml', import.meta.url), 'utf8');
 const verifier = await readFile(new URL('../scripts/verify-restored-production-d1.mjs', import.meta.url), 'utf8');
 const assignmentMigration = await readFile(new URL('../migrations/0036_admin_user_assignment_and_koin_production.sql', import.meta.url), 'utf8');
+const auditRetentionMigration = await readFile(new URL('../migrations/0037_audit_ip_retention_90_days.sql', import.meta.url), 'utf8');
 
 const globalPolicyMigration = await readFile(new URL('../migrations/0029_global_winrate_requires_explicit_admin_configuration.sql', import.meta.url), 'utf8');
 
@@ -65,7 +66,7 @@ test('restored snapshot verifier requires Owner singleton, assignment migration 
 const verifierPath = fileURLToPath(new URL('../scripts/verify-restored-production-d1.mjs', import.meta.url));
 
 function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin', ownerProvisioned = true) {
-  const migrations = Array.from({ length: 36 }, (_, index) => {
+  const migrations = Array.from({ length: 37 }, (_, index) => {
     const id = index + 1;
     const names = {
       30:'0030_koin_canonical_market_reference_symbols.sql',
@@ -74,7 +75,8 @@ function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin', own
       33:'0033_retire_batch_policy_writes.sql',
       34:'0034_koin_market_shared_cache.sql',
       35:'0035_auth_session_generation.sql',
-      36:'0036_admin_user_assignment_and_koin_production.sql'
+      36:'0036_admin_user_assignment_and_koin_production.sql',
+      37:'0037_audit_ip_retention_90_days.sql'
     };
     const name = names[id] || 'migration_' + String(id).padStart(4, '0') + '.sql';
     return "INSERT INTO d1_migrations(id,name,applied_at) VALUES(" + id + ",'" + name + "','2026-12-18T00:00:00.000Z');";
@@ -107,6 +109,7 @@ function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin', own
     'CREATE TABLE owner_guard(singleton_id INTEGER PRIMARY KEY,owner_user_id TEXT NOT NULL);',
     'CREATE TABLE sessions(id TEXT PRIMARY KEY, user_id TEXT, auth_epoch INTEGER NOT NULL DEFAULT 0);',
     'CREATE TABLE d1_migrations(id INTEGER PRIMARY KEY, name TEXT, applied_at TEXT);',
+    `CREATE TABLE audit_logs(id TEXT PRIMARY KEY,actor_user_id TEXT,action TEXT,entity_type TEXT,entity_id TEXT,metadata_json TEXT,created_at TEXT);`,
     'CREATE TABLE koin_accounts(user_id TEXT PRIMARY KEY,available_cents INTEGER NOT NULL DEFAULT 0,reserved_cents INTEGER NOT NULL DEFAULT 0);',
     'CREATE TABLE koin_admin_operations(id TEXT PRIMARY KEY,operation_type TEXT,target_user_id TEXT,amount_cents INTEGER,reason TEXT,actor_user_id TEXT,actor_role TEXT,idempotency_key TEXT,created_at TEXT);',
     'CREATE TABLE koin_ledger(id TEXT,user_id TEXT,delta_available_cents INTEGER,delta_reserved_cents INTEGER);',
@@ -140,6 +143,7 @@ function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin', own
     "INSERT INTO users(id,role,status) VALUES('qa-member','user','ACTIVE');",
     ...(ownerProvisioned?["INSERT INTO owner_guard(singleton_id,owner_user_id) VALUES(1,'" + (actorRole==='owner'?'qa-admin':'qa-owner') + "');"]:[]),
     assignmentMigration,
+    auditRetentionMigration,
     migrations,
     seed
   ].filter(Boolean).join('\n');
