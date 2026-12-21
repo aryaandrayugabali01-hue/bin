@@ -4,6 +4,11 @@ PRAGMA foreign_keys = ON;
 -- Extend the append-only Koin ledger with the dedicated top-up credit event.
 DROP TRIGGER IF EXISTS koin_ledger_no_update;
 DROP TRIGGER IF EXISTS koin_ledger_no_delete;
+-- These ledger-writing triggers live on other tables. Drop them before renaming
+-- koin_ledger; SQLite otherwise rewrites their references to the temporary table.
+DROP TRIGGER IF EXISTS koin_admin_operation_apply;
+DROP TRIGGER IF EXISTS koin_round_reserve_stake;
+DROP TRIGGER IF EXISTS koin_round_apply_settlement;
 DROP INDEX IF EXISTS idx_koin_ledger_user_created;
 DROP INDEX IF EXISTS idx_koin_ledger_reference;
 ALTER TABLE koin_ledger RENAME TO koin_ledger_before_topup;
@@ -38,6 +43,70 @@ CREATE INDEX IF NOT EXISTS idx_koin_ledger_reference ON koin_ledger(reference_ty
 CREATE TRIGGER koin_ledger_no_update BEFORE UPDATE ON koin_ledger
 BEGIN SELECT RAISE(ABORT,'KOIN_LEDGER_IMMUTABLE'); END;
 CREATE TRIGGER koin_ledger_no_delete BEFORE DELETE ON koin_ledger
+BEGIN SELECT RAISE(ABORT,'KOIN_LEDGER_IMMUTABLE'); END;
+
+-- Restore the existing Koin ledger writers against the new ledger schema.
+CREATE TRIGGER koin_admin_operation_apply
+AFTER INSERT ON koin_admin_operations
+BEGIN
+  INSERT INTO koin_accounts(user_id, available_cents, reserved_cents, created_at, updated_at)
+  VALUES (NEW.target_user_id, NEW.amount_cents, 0, NEW.created_at, NEW.created_at)
+  ON CONFLICT(user_id) DO UPDATE SET
+    available_cents=koin_accounts.available_cents + NEW.amount_cents,
+    updated_at=NEW.created_at;
+  INSERT INTO koin_ledger(
+    id,user_id,event_type,delta_available_cents,delta_reserved_cents,
+    balance_available_after_cents,balance_reserved_after_cents,
+    reference_type,reference_id,actor_user_id,idempotency_key,note,created_at
+  ) SELECT
+    lower(hex(randomblob(16))), NEW.target_user_id, 'PROVISION', NEW.amount_cents, 0,
+    a.available_cents, a.reserved_cents, 'ADMIN_OPERATION', NEW.id,
+    NEW.actor_user_id, 'provision:' || NEW.id, NEW.reason, NEW.created_at
+  FROM koin_accounts a WHERE a.user_id=NEW.target_user_id;
+END;
+
+CREATE TRIGGER koin_round_reserve_stake
+AFTER INSERT ON koin_rounds
+BEGIN
+  UPDATE koin_accounts
+  SET available_cents=available_cents - NEW.stake_cents,
+      reserved_cents=reserved_cents + NEW.stake_cents,
+      updated_at=NEW.created_at
+  WHERE user_id=NEW.user_id;
+  INSERT INTO koin_ledger(
+    id,user_id,event_type,delta_available_cents,delta_reserved_cents,
+    balance_available_after_cents,balance_reserved_after_cents,
+    reference_type,reference_id,actor_user_id,idempotency_key,note,created_at
+  ) SELECT
+    lower(hex(randomblob(16))), NEW.user_id, 'ROUND_RESERVED', -NEW.stake_cents, NEW.stake_cents,
+    a.available_cents, a.reserved_cents, 'ROUND', NEW.id, NEW.user_id,
+    'round:' || NEW.id || ':reserve', 'Modal ronde dipindahkan ke saldo terkunci.', NEW.created_at
+  FROM koin_accounts a WHERE a.user_id=NEW.user_id;
+END;
+
+CREATE TRIGGER koin_round_apply_settlement
+AFTER UPDATE OF status ON koin_rounds
+WHEN OLD.status='RUNNING' AND NEW.status='SETTLED'
+BEGIN
+  UPDATE koin_accounts
+  SET reserved_cents=reserved_cents - NEW.stake_cents,
+      available_cents=available_cents + CASE WHEN NEW.outcome='MENANG' THEN NEW.total_payout_cents ELSE 0 END,
+      updated_at=NEW.settled_at
+  WHERE user_id=NEW.user_id;
+  INSERT INTO koin_ledger(
+    id,user_id,event_type,delta_available_cents,delta_reserved_cents,
+    balance_available_after_cents,balance_reserved_after_cents,
+    reference_type,reference_id,actor_user_id,idempotency_key,note,created_at
+  ) SELECT
+    lower(hex(randomblob(16))), NEW.user_id,
+    CASE WHEN NEW.outcome='MENANG' THEN 'ROUND_SETTLED_WIN' ELSE 'ROUND_SETTLED_LOSS' END,
+    CASE WHEN NEW.outcome='MENANG' THEN NEW.total_payout_cents ELSE 0 END,
+    -NEW.stake_cents, a.available_cents, a.reserved_cents,
+    'ROUND', NEW.id, NULL, 'round:' || NEW.id || ':settlement',
+    CASE WHEN NEW.outcome='MENANG' THEN 'Settlement MENANG; modal dan hadiah dikreditkan satu kali.' ELSE 'Settlement KALAH; seluruh modal ronde dikonsumsi.' END,
+    NEW.settled_at
+  FROM koin_accounts a WHERE a.user_id=NEW.user_id;
+END;
 BEGIN SELECT RAISE(ABORT,'KOIN_LEDGER_IMMUTABLE'); END;
 
 CREATE TABLE IF NOT EXISTS koin_topup_invoices (
