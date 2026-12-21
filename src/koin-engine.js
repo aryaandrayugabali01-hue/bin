@@ -315,12 +315,17 @@ async function memberHandler(request, env, user, path, method, url) {
     const dayRange = jakartaDayRange();
     const [account, rounds] = await Promise.all([
       accountSummary(env,user.id),
-      env.DB.prepare(`SELECT COUNT(*) AS total,
-        SUM(CASE WHEN status='RUNNING' THEN 1 ELSE 0 END) AS active,
-        SUM(CASE WHEN status='SETTLED' THEN 1 ELSE 0 END) AS finished,
-        SUM(CASE WHEN outcome='MENANG' THEN 1 ELSE 0 END) AS wins,
-        SUM(CASE WHEN outcome='KALAH' THEN 1 ELSE 0 END) AS losses
-        FROM koin_rounds WHERE user_id=? AND created_at>=? AND created_at<?`).bind(user.id,dayRange.start,dayRange.end).first()
+      env.DB.prepare(`SELECT
+        SUM(CASE WHEN created_at>=? AND created_at<? THEN 1 ELSE 0 END) AS total,
+        SUM(CASE WHEN status='RUNNING' AND created_at>=? AND created_at<? THEN 1 ELSE 0 END) AS active,
+        SUM(CASE WHEN status='SETTLED' AND settled_at>=? AND settled_at<? THEN 1 ELSE 0 END) AS finished,
+        SUM(CASE WHEN outcome='MENANG' AND settled_at>=? AND settled_at<? THEN 1 ELSE 0 END) AS wins,
+        SUM(CASE WHEN outcome='KALAH' AND settled_at>=? AND settled_at<? THEN 1 ELSE 0 END) AS losses
+        FROM koin_rounds WHERE user_id=?`).bind(
+          dayRange.start,dayRange.end,dayRange.start,dayRange.end,
+          dayRange.start,dayRange.end,dayRange.start,dayRange.end,
+          dayRange.start,dayRange.end,user.id
+        ).first()
     ]);
     return reply({ok:true,account,rounds:{total:Number(rounds?.total||0),active:Number(rounds?.active||0),finished:Number(rounds?.finished||0),wins:Number(rounds?.wins||0),losses:Number(rounds?.losses||0),winrate:Number(rounds?.finished||0)?Number((Number(rounds.wins||0)/Number(rounds.finished||0)*100).toFixed(2)):null}});
   }
