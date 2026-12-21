@@ -38,6 +38,7 @@ This block supersedes earlier "current" snapshots below where they conflict. Ear
   6. Koin round validator and current database catalog allow four new canonical symbols (plus historical symbols), not the Revision 6 12-symbol Master.
   7. Five-minute rounds are accepted but `startRound()` always applies Probability. No P0/P1 resolver, pip threshold, source-stability/freshness gate, or `RECONCILIATION_PENDING` path was found.
   8. Current market provider module does not establish the required Biquote 11-symbol + Kraken exact XBT/EUR + Frankfurter reference-FX contract or per-symbol runtime acceptance.
+  9. Migration 0031 selects an active Admin or Owner as actor for the initial Global Winrate seed, with Owner as fallback; this conflicts with the Revision 6 Admin-only Winrate permission.
 - Source hashes and exact file findings are recorded in `docs/REV6_REFERENCE_AUDIT_2026-12-21.md`.
 
 ### Release state and boundaries
