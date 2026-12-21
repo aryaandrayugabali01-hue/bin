@@ -220,6 +220,8 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     },'provision-member-a-000001');
     assert.equal(replayProvisionA.status,200);
     assert.equal(replayProvisionA.body.replayed,true);
+    assert.equal(Number(database.prepare("SELECT COUNT(*) AS count FROM audit_logs WHERE actor_user_id=? AND action='KOIN_PROVISIONED'").get(adminId).count),1,
+      'an idempotent provisioning replay must not create a duplicate Owner activity event');
 
     let accountA=database.prepare('SELECT available_cents,reserved_cents FROM koin_accounts WHERE user_id=?').get(memberAId);
     assert.equal(Number(accountA.available_cents),500000);
@@ -494,4 +496,24 @@ test('Admin Koin overview GET is read-only and leaves due-round settlement to th
     false,
     'Admin overview GET must remain read-only'
   );
+});
+
+test('Owner role cannot invoke Admin Koin overview, policy or provisioning endpoints',async()=>{
+  const statements=[];
+  const env={DB:{prepare(sql){statements.push(sql);return {
+    bind(){return this;},async first(){return null;},async all(){return {results:[]};},
+    async run(){return {success:true,meta:{changes:0};}
+  };}}}};
+  const owner={id:randomUUID(),role:'owner'};
+  const targetId=randomUUID();
+  for(const [path,method,body] of [
+    ['/api/admin/koin/overview','GET',null],
+    ['/api/admin/koin/policies','GET',null],
+    ['/api/admin/koin/accounts/'+targetId+'/provision','POST',{amountKoin:'100',reason:'Owner provisioning forbidden'}]
+  ]){
+    const response=await handleKoinRequest(makeRequest(path,method,body,'owner-admin-koin-forbidden-0001'),env,owner);
+    assert.equal(response.status,403);
+    assert.equal((await response.json()).error.code,'FORBIDDEN');
+  }
+  assert.equal(statements.length,0,'Owner must be rejected before Admin Koin storage is queried');
 });
