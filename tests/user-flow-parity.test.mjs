@@ -47,10 +47,10 @@ test('Dipay, money movement and MOU routes are rejected by the central retiremen
  const end=worker.indexOf('async function routeApi',start);
  const guard=worker.slice(start,end);
  assert.ok(start>=0&&end>start);
+ assert.ok(worker.includes("if (path === '/api/dipay/callback') return await handleDipayCallback(request, env);"),'active Dipay Koin callback must use dedicated verified handler');
  for(const marker of [
   'POST /api/deposits','POST /api/withdrawals','POST /api/exchange',
   'GET /api/wallet','GET /api/transactions',
-  "path === '/api/dipay/callback'",
   "path === '/api/mous' && method === 'GET'",
   "path.startsWith('/api/public/mous/')"
  ])assert.ok(guard.includes(marker),'retirement guard missing '+marker);
