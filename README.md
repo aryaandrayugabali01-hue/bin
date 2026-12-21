@@ -17,13 +17,13 @@ The legacy wallet, deposit/withdrawal, exchange, Dipay, Long/Short trading, Admi
 - Each round uses one of the approved durations: 15, 30, 45, 60, or 300 seconds.
 - Each round has a minimum of 100.00 and maximum of 50,000.00 Koin for new rounds.
 - Initial Admin Winrate Global is **50.00%**. Admin changes Global and active, verified Member overrides through 0.00%–100.00% sliders; Per User overrides apply only to the selected Member.
-- Outcome distribution is **PROBABILITY only** using the effective Winrate policy. `BATCH_QUOTA` is officially retired from BINER v1.1 by the 15 December 2026 BOS product amendment; no batch allocator or batch-mode configuration is active. Historical `koin_policy_batches` storage is retained only for migration/history compatibility and is not an active execution mode. The selected UP/DOWN direction does not configure or alter the multiplier; asset prices are reference visuals, not the settlement source.
+- `BATCH_QUOTA` is retired; no batch allocator or batch policy is active. Durations 15s/30s/45s/60s use PROBABILITY with the effective Winrate snapshot. Exactly 5m is a later, narrowly scoped Revision 6 exception: gated server-side Hybrid resolution using the immutable 12-symbol Market Master and a 2.00-pip threshold. If the 5m feed gates fail, the round is `RECONCILIATION_PENDING`, not Probability fallback. Direction and market price do not configure the multiplier or create Koin value.
 - On MENANG, the system randomly selects a total multiplier from **1.85x through 1.95x inclusive**, in 0.01x increments. The multiplier **includes the original stake**. The profit component is therefore 85%–95% of the stake. On KALAH, the round returns 0 Koin.
 - The multiplier is system-only. There is no Admin payout/multiplier setting, no Global or Per User multiplier override, and no API input for changing it.
 - Each round stores an immutable snapshot of the effective Winrate and the fixed multiplier rule. Admin Winrate versions and changes are audited.
-- Market Reference symbols and prices are visual references only. They do not create a Koin valuation, IDR/Rupiah conversion, trade signal, or round outcome. Koin has no cash or economic exchange value.
+- Koin has no cash/economic exchange value and cannot be purchased, sold, transferred, withdrawn, redeemed or exchanged. The exact 12-symbol Master is immutable from Member/Admin/Owner controls. The backend-only `INTERNAL_NOMINAL_PER_COIN_IDR=100` constant is used only to normalize reference prices into two-decimal Koin display values; it is not a purchase price, cash balance or conversion rate and must never be shown as Rp/IDR/equivalent to Members. For 15s/30s/45s/60s, market references do not determine outcomes. Exactly 5m uses the gated Hybrid resolver; market direction can determine the outcome only when the validated same-source P0/P1 movement reaches at least 2.00 pips. Below threshold, Probability applies only if all feed gates pass. Feed failure/source change/stale data produces `RECONCILIATION_PENDING`.
 
-See [BINER v1.1 Product Clarification — 19 December 2026](docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-19.md), [Product Amendment — 15 December 2026](docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-15.md), the reference package manifest, and execution checkpoint for the exact active authority and implementation state.
+See [Revision 6 Reference Audit](docs/REV6_REFERENCE_AUDIT_2026-12-21.md), [Revision 6 baseline manifest](docs/BASELINE_MANIFEST.md), [BINER v1.1 Product Clarification — 19 December 2026](docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-19.md), and [Product Amendment — 15 December 2026](docs/BINER_V1_1_PRODUCT_AMENDMENT_2026-12-15.md) for current authority and source gaps.
 
 ## Current runtime boundaries
 
@@ -81,5 +81,6 @@ Resume each task from the current checkpoint rather than repeating unchanged bas
 - [Agent and contributor rules](AGENTS.md)
 - [Persistent execution workflow](docs/EXECUTION_WORKFLOW.md)
 - [Reference ZIP baseline manifest](docs/BASELINE_MANIFEST.md)
+- [Revision 6 reference/source audit](docs/REV6_REFERENCE_AUDIT_2026-12-21.md)
 - [Legacy feature retirement](docs/LEGACY_FEATURE_RETIREMENT.md)
 - [Current execution checkpoint](docs/BINER_EXECUTION_STATE.md)
