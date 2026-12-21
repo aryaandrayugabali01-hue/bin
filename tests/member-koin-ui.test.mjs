@@ -19,7 +19,6 @@ test('Authenticated Member is routed to the v1.1 Koin-mode screens and detail ro
   assert.match(ui,/koin-round-detail/);
   assert.doesNotMatch(ui,/koin-topup-detail|memberKoinTopUpDetailView|data-koin-log-detail/);
   assert.match(ui,/memberKoinRoundDetailView/);
-  assert.doesNotMatch(ui,/koin-topup-detail|memberKoinTopUpDetailView|data-koin-log-detail/);
   assert.match(ui,/if\(route==='account-settings'\)return 'profile'/);
   for (const fn of ['memberKoinHomeView','memberKoinArenaView','memberKoinRoundsView','memberKoinLogView','memberKoinRoundDetailView','memberKoinStatsView','memberKoinBagView','memberKoinProfileView','memberKoinNotificationsView','memberKoinHelpView']) {
     assert.ok(ui.includes('function '+fn+'()'), 'missing Member screen '+fn);
@@ -314,11 +313,10 @@ test('All Symbols and result presentation remain scoped to authenticated Member 
   assert.ok(ui.includes('data-koin-result-modal'));
 });
 
-test('All Symbols and result presentation remain scoped to authenticated Member UI', () => {
-  assert.ok(ui.includes('body.user-portal-active .biner-all-symbols-page'));
-  assert.ok(ui.includes('body.user-portal-active .biner-koin-result-backdrop'));
-  assert.match(ui,/koinLastResult:null/);
-  assert.match(ui,/data-koin-result-modal/);
+test('Member secondary navigation maps All Symbols to Arena exactly once', () => {
+  const routes=blockBetween(ui,'function memberNavTarget(page){','function memberKoinHeader(');
+  assert.equal((routes.match(/if\(route==='all-symbols'\)return 'arena';/g)||[]).length,1);
+  assert.ok(routes.includes("if(route==='koin-round-detail')return 'results';"));
 });
 
 
