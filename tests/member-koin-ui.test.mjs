@@ -440,3 +440,13 @@ test('Round confirmation explains PROBABILITY for short durations and Hybrid 2-p
  assert.match(confirm,/memberKoinRoundConfirmationDisclosure\(\)/);
  assert.doesNotMatch(confirm,/Hasil ditentukan server melalui snapshot policy\. Grafik hanya referensi visual/);
 });
+
+
+test('Member Stats Hari Ini uses the Asia/Jakarta calendar day, while 7/30 days remain rolling windows',()=>{
+ const stats=blockBetween(ui,'function memberKoinStatsView(){','function memberKoinBagView(){');
+ assert.match(stats,/timeZone:'Asia\\/Jakarta'/);
+ assert.match(stats,/const todayStart=new Date\\(jakartaToday\\+'T00:00:00\\+07:00'\\)\\.getTime\\(\\)/);
+ assert.match(stats,/active==='today'\\?settledAt>=todayStart&&settledAt<todayEnd/);
+ assert.match(stats,/settledAt>=now-windowMs/);
+ assert.doesNotMatch(stats,/active==='today'\\?86400000/);
+});
