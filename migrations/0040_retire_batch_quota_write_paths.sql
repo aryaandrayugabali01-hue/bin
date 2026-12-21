@@ -52,3 +52,10 @@ BEFORE DELETE ON koin_policy_batches
 BEGIN
   SELECT RAISE(ABORT,'BATCH_QUOTA_ARCHIVE_IMMUTABLE');
 END;
+-- Existing BATCH_QUOTA policy rows are archive-only: they cannot be reactivated or converted.
+CREATE TRIGGER IF NOT EXISTS koin_policy_versions_legacy_batch_immutable
+BEFORE UPDATE ON koin_policy_versions
+WHEN OLD.distribution_mode='BATCH_QUOTA' OR OLD.batch_size IS NOT NULL
+BEGIN
+  SELECT RAISE(ABORT,'BATCH_QUOTA_ARCHIVE_IMMUTABLE');
+END;
