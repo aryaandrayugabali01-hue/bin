@@ -1,74 +1,68 @@
-# BINER Baseline Manifest
+# BINER Member v1.1 — Reference Baseline Manifest
 
-**Baseline ID:** BINER-MEMBER-v1.1-GATE0-REV7  
-**Captured:** 2026-12-11  
-**Purpose:** Pin the approved product-reference package so repeated sessions do not re-extract or re-audit an unchanged ZIP.
+**Baseline ID:** `BINER-MEMBER-v1.1-REV6-20261220`  
+**Revalidated:** 2026-12-21 (WIB)  
+**Repository:** `aryaandrayugabali01-hue/bin`, branch `main`  
+**Purpose:** Pin the current approved package and distinguish specification integrity from implementation/runtime evidence.
 
-## Reference archive identity
+## Current reference archive
 
-| Field | Recorded value |
+| Field | Verified value |
 |---|---|
-| Current Library filename | BINER_Member_v1.1_ACUAN_FINAL_Gate0(2).zip |
-| Original source filename | BINER_Member_v1.1_ACUAN_FINAL_Gate0.zip |
-| Earlier Library alias | BINER_Member_v1.1_ACUAN_FINAL_Gate0(1).zip (same SHA-256) |
-| Package name | BINER_Member_v1.1_ACUAN_FINAL_Gate0 |
-| Package revision | 7 |
-| Package date | 2026-12-11 |
-| Archive root | BINER_Rencana_Pengerjaan_Member_v1.1/ |
-| Archive entries | 65 (64 package files plus MANIFEST.json) |
-| Manifest file count | 64 |
-| SHA-256 | 37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad |
+| Filename | `BINER_Member_v1.1_ACUAN_FINAL_REVISI_6_2026-12-20.zip` |
+| Repository path | `docs/BINER_Member_v1.1_ACUAN_FINAL_REVISI_6_2026-12-20.zip` |
+| Package revision | 6 |
+| Package date | 2026-12-20 |
+| Archive size | 8,996,262 bytes |
+| Archive entries | 82 total (81 package files + `MANIFEST_TERKINI.json`) |
+| Internal manifest file count | 81 |
+| SHA-256 | `123e345331f9036aac7d33f11abc0925cc2bf99008f61abb936264b99dac5533` |
+| Git blob SHA | `07c03dec892d14055d2424a0afeb771dbcbe8eab` |
+
+The uploaded ZIP and the ZIP stored under `docs/` are byte-identical. The SHA-256 was recomputed from the uploaded file in this execution.
 
 ## Integrity verification
 
-The archive MANIFEST.json was read and all 64 listed files were checked against both their recorded byte sizes and SHA-256 hashes.
+- ZIP integrity: `unzip -t` **PASS**.
+- Current revision manifest: **81/81** package files match the listed sizes and SHA-256 hashes.
+- Preserved 11 December baseline: its nested manifest was checked independently; **64/64** files match.
+- Original baseline archive SHA-256 remains `37c951f565ca5fb11b714d2e569db0d52049ac41d4086b4a5b602961aa9572ad`.
+- Included RBAC/Admin-assignment logic tests: `19 passed, 0 failed`; seven subtests also passed.
 
-**Result:** 64/64 files matched; 0 hash failures; 0 missing entries.
+The supplied logic-test module explicitly describes itself as a model of the agreed policy and **does not exercise the live Worker or D1**. These results verify the local test model only.
 
-This baseline binds the exact uploaded archive above. A file with the same display name but a different SHA-256 is a different input and must be compared before use.
+## Authority inside Revision 6
 
-## What this package is
+1. Root `README.md` — current package authority and reading order.
+2. `00_ACUAN_TERKINI/01_AMANDEMEN_KEPUTUSAN_15_19_20_DESEMBER_2026.md` — product, role and Owner permission amendments.
+3. `02_MATRIKS_TIGA_ROLE_DAN_PERMISSION.md` — closed RBAC permission matrix.
+4. `03_OWNER_CONSOLE_4_MENU_DAN_REFERENSI_NEXUS.md` — exact Owner menu/navigation and allowed monitoring.
+5. `04_SPESIFIKASI_PRODUK_TERPADU.md` — integrated product contract.
+6. `05_STATUS_TEKNIS_DAN_GERBANG_RILIS.md` — Gate 0 and release requirements.
+7. `06_REGISTER_SUPERSESI.md` — superseded rule register.
+8. `07_CHECKLIST_ACCEPTANCE_TERKINI.md` — acceptance checklist; unchecked means not proven.
+9. `08_DATA_TRANSAKSI_PRIVASI_DAN_AUDIT.md` — transaction, privacy and audit requirements.
+10. `12_MARKET_SYMBOL_MASTER_SPECIFICATION.md` — sole authority for the 12-symbol catalog, internal reference-price normalization, providers and Hybrid 5m.
+11. `09_UJI_LOGIKA_RBAC_DAN_ADMIN_ASSIGNMENT.md` plus `tests/test_rbac_assignment_logic.py` — local logic-model evidence only.
 
-The package is the approved product specification, work plan, data/API invariants, interaction flow, acceptance criteria, templates, visual mockups, and brand assets for BINER Member v1.1 and Admin Winrate.
+The 11 December folder is preserved byte-for-byte as a historical baseline. `99_ARSIP_NON_AKTIF` content is not an active operating instruction.
 
-It is not the application source code, a database export, a migration package, or a deployment artifact. The active application implementation is inspected in this repository and verified separately.
+## Active amendments carried by Revision 6
 
-## Product-document authority inside the package
+- Koin remains closed-loop, non-cash and non-transferable. Initial Member Koin is 0; manual Admin provisioning is the only credit path; Top Up/payment remains disabled.
+- Winrate Global and Per User are Admin-only. Initial Global Winrate is 50.00%; Per User override applies only within the responsible Admin's User scope.
+- Global Pause/Resume is Owner-only. Owner does not inherit Admin permissions.
+- Owner has exactly four menus: HOME, TRANSAKSI, KELOLA ADMIN, KONTROL SISTEM, with a closed allowlist of permissions.
+- Admin cannot manage or inspect another Admin's account, session, role, password or private audit.
+- A User has at most one active Admin. Claim must be atomic; every read/search/aggregate/export/write is assignment-scoped. Disable/delete of an Admin releases assignments to UNASSIGNED; no transfer/reassignment route exists.
+- The exact Market Symbol Master has 12 immutable symbols. Market reference normalization uses an internal 100-per-Koin nominal constant in backend only; no Rupiah/IDR equivalent is presented to a Member.
+- 15s/30s/45s/60s outcomes use PROBABILITY. Exactly 5m uses Hybrid 2.00-pip resolution with strict source, P0/P1, freshness and validity gates; feed failure/source change/stale data produces `RECONCILIATION_PENDING`, not a Probability fallback or fabricated result.
+- Existing 15 December and 19 December payout amendments remain active within their stated scope: profit component 0.85–0.95 and total return 1.85x–1.95x including stake.
 
-1. BINER_Rencana_Pengerjaan_Member_v1.1/README.md — highest active authority.
-2. 00_PANDUAN/00_MASTER_PLAN.md, 02_KEPUTUSAN_PRODUK_FINAL.md, and 04_SPESIFIKASI_ADMIN_WINRATE_FINAL.md — detailed decisions and plans subordinate to the root README.
-3. Documents in 01_RENCANA through 07_TEMPLATE — task, matrix, audit, data/API, flow, QA, and template details.
-4. 09_MOCKUP_REFERENSI and 10_ASET_LOGO — visual reference only; written product rules override illustrative mockup fixture values.
-5. 00_PANDUAN/01_RINGKASAN_PAKET.md — quick reference, not an independent decision authority.
-6. 99_ARSIP_NON_AKTIF — historical material only; never use as active operating instruction.
+## Implementation and production boundary
 
-A later explicit BOS decision supersedes an earlier package rule only within the exact scope stated in that decision. Record such an amendment in a dated addendum and the execution checkpoint.
+This ZIP is a specification, mockup, acceptance and test-reference package. It is **not** application source, a migration package, a Worker deployment artifact or proof of a live feature.
 
-## Revalidation policy
+The repository audit on 2026-12-21 found material implementation gaps. In particular, Owner can still reach Admin Koin handlers through a session fallback; exclusive Admin-to-User assignment is absent from the inspected source/migrations; Owner UI still has three menus rather than four; the current round validator accepts only four symbols; and the 5m Hybrid resolver is absent. See [Revision 6 Reference Audit](REV6_REFERENCE_AUDIT_2026-12-21.md).
 
-At every execution, reopen the exact current Library file and recompute its SHA-256 before relying on it.
-
-Full 64-file manifest verification and extraction are required when:
-- the per-execution SHA-256 differs from the pinned value;
-- a required document or manifest entry cannot be read;
-- a concrete integrity discrepancy is found.
-
-If the per-execution SHA-256 matches, the prior 64/64 manifest verification may be reused; still read the active authority documents needed for the current task.
-
-Additional revalidation triggers:
-- a newly supplied archive has a different SHA-256;
-- BOS explicitly provides a new package revision;
-- a required package file is unavailable or inconsistent;
-- a concrete integrity concern is identified.
-
-For a matching hash, the original manifest verification remains valid, but the ZIP itself must still be reopened and its SHA-256 checked at every execution. Start from BINER_EXECUTION_STATE.md and inspect the source files relevant to the active task.
-
-## Repository implementation snapshot
-
-The GitHub repository snapshot used to initialize the execution workflow was:
-- Repository: aryaandrayugabali01-hue/bin
-- Branch: main
-- Base HEAD: db34a2608b48de7ac52a9d8d8c442a1dfd12feb1
-- Base commit tree: 28da23633f02dfec85e13280da9b3ef1253d1c1c
-
-The source snapshot and live Cloudflare/D1 state are separate from the ZIP baseline. See BINER_EXECUTION_STATE.md for what was and was not verified.
+**Gate 0: NO-GO.** No production migration, balance/ledger/round mutation, Worker deployment or traffic change is authorized by this manifest. Revalidate the repository, Worker and D1 independently before release.
