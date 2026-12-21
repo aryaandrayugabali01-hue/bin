@@ -5,10 +5,10 @@ Admin hanya dapat membuat policy persentase Winrate:
 - `GLOBAL`: nilai awal **50.00%**, menjadi nilai dasar untuk semua anggota.
 - `PER_USER`: override untuk satu anggota aktif dan terverifikasi; jika aktif dan efektif, mengalahkan Global.
 - Panel Admin mengatur kedua persentase melalui slider 0.00%–100.00%, langkah 0.01%; perubahan disimpan otomatis saat slider dilepas.
-- Outcome distribution BINER v1.1 hanya `PROBABILITY`; `BATCH_QUOTA` resmi dihapus pada amendment BOS 15 Desember 2026. Tidak ada allocator batch aktif.
+- Untuk durasi 15s/30s/45s/60s, outcome menggunakan `PROBABILITY`. Tepat 5m mengikuti Hybrid 2.00 pip sesuai Market Symbol Master Revisi 6. `BATCH_QUOTA` tetap resmi dihapus untuk semua durasi. Tidak ada allocator batch aktif.
 - Tidak ada field konfigurasi payout, multiplier, distribusi hasil, atau ukuran batch pada API policy Admin.
 
-Permintaan policy yang menyertakan `payout`, `payoutMultiplier`, `payoutFactor`, `distributionMode`, `mode`, atau `batchSize` ditolak dengan `UNSUPPORTED_POLICY_FIELD`. Outcome dibuat per ronde melalui PROBABILITY berdasarkan Winrate efektif. Tabel batch lama hanya artefak kompatibilitas migrasi/riwayat dan tidak dipakai untuk eksekusi.
+Permintaan policy yang menyertakan `payout`, `payoutMultiplier`, `payoutFactor`, `distributionMode`, `mode`, atau `batchSize` ditolak dengan `UNSUPPORTED_POLICY_FIELD`. Outcome 15s/30s/45s/60s dibuat per ronde melalui PROBABILITY berdasarkan Winrate efektif. 5m menggunakan Hybrid server-side dengan P0/P1 dan batas PIP_COUNT >= 2.00; feed gagal masuk RECONCILIATION_PENDING, tanpa fallback Probability. Tabel batch lama hanya artefak kompatibilitas migrasi/riwayat dan tidak dipakai untuk eksekusi.
 
 ## Multiplier hasil MENANG
 Multiplier total termasuk modal berada pada rentang inklusif **1.85x–1.95x**.
@@ -39,3 +39,11 @@ Nama `tradeMultiplier`, `.nx-trade-multipliers`, dan label leverage 5X–160X be
 
 
 Keputusan default Global 50.00% dan perilaku slider dicatat pada [addendum 15 Desember 2026](KOIN_GLOBAL_WINRATE_DEFAULT_2026-12-15.md).
+
+## Revision 6 — 5m Hybrid and 12-symbol Market Master
+
+- Exactly 12 canonical symbols and provider mapping are defined only in the Revision 6 12_MARKET_SYMBOL_MASTER_SPECIFICATION.md; application controls cannot edit the catalog.
+- Backend-only nominal reference 100 per Koin is used for display-price normalization with CEILING to two decimals. It is not a cash price/rate and must not appear as Rupiah/IDR or equivalent value to Members.
+- Only the four short durations are Probability-only. The exact 5m Hybrid uses the original provider quote-currency mid and immutable pip_size, with source-stable P0/P1 and strict freshness/validity/spread gates.
+- Provider outage/source instability produces RECONCILIATION_PENDING; do not convert a feed failure into a Probability outcome.
+- Current main source has not passed this contract: see docs/REV6_REFERENCE_AUDIT_2026-12-21.md.
