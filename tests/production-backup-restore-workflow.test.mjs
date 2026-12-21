@@ -9,6 +9,7 @@ import test from 'node:test';
 
 const workflow = await readFile(new URL('../.github/workflows/biner-gate0-production-restore.yml', import.meta.url), 'utf8');
 const verifier = await readFile(new URL('../scripts/verify-restored-production-d1.mjs', import.meta.url), 'utf8');
+const assignmentMigration = await readFile(new URL('../migrations/0036_admin_user_assignment_and_koin_production.sql', import.meta.url), 'utf8');
 
 const globalPolicyMigration = await readFile(new URL('../migrations/0029_global_winrate_requires_explicit_admin_configuration.sql', import.meta.url), 'utf8');
 
@@ -35,10 +36,15 @@ test('snapshot restore and current migration history run local-only after produc
   assert.match(workflow, /Remove production snapshot files from ephemeral runner/);
 });
 
-test('restored snapshot verifier requires migrations through 0033, canonical symbols, seed, stake cap and batch retirement', () => {
+test('restored snapshot verifier requires Owner singleton, assignment migration 0036 and Koin ledger reconciliation', () => {
   assert.match(verifier, /PRAGMA integrity_check/);
   assert.match(verifier, /PRAGMA foreign_key_check/);
-  assert.match(verifier, /0033_retire_batch_policy_writes\.sql/);
+  assert.match(verifier, /0035_auth_session_generation\.sql/);
+  assert.match(verifier, /0036_admin_user_assignment_and_koin_production\.sql/);
+  assert.match(verifier, /admin_user_assignments/);
+  assert.match(verifier, /ux_admin_user_one_active_assignment/);
+  assert.match(verifier, /KOIN_TARGET_USER_NOT_ASSIGNED/);
+  assert.match(verifier, /KOIN_LEDGER_RECONCILIATION: PASS/);
   assert.match(verifier, /effective_at<=/);
   assert.match(verifier, /global-winrate-default-50-20261218/);
   assert.match(verifier, /POLICY_ENABLED/);
@@ -52,13 +58,16 @@ test('restored snapshot verifier requires migrations through 0033, canonical sym
 const verifierPath = fileURLToPath(new URL('../scripts/verify-restored-production-d1.mjs', import.meta.url));
 
 function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin') {
-  const migrations = Array.from({ length: 33 }, (_, index) => {
+  const migrations = Array.from({ length: 36 }, (_, index) => {
     const id = index + 1;
     const names = {
       30:'0030_koin_canonical_market_reference_symbols.sql',
       31:'0031_seed_global_winrate_50.sql',
       32:'0032_koin_max_stake_50000.sql',
-      33:'0033_retire_batch_policy_writes.sql'
+      33:'0033_retire_batch_policy_writes.sql',
+      34:'0034_koin_market_shared_cache.sql',
+      35:'0035_auth_session_generation.sql',
+      36:'0036_admin_user_assignment_and_koin_production.sql'
     };
     const name = names[id] || 'migration_' + String(id).padStart(4, '0') + '.sql';
     return "INSERT INTO d1_migrations(id,name,applied_at) VALUES(" + id + ",'" + name + "','2026-12-18T00:00:00.000Z');";
@@ -87,11 +96,13 @@ function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin') {
 
   return [
     'PRAGMA foreign_keys=ON;',
-    'CREATE TABLE users(id TEXT PRIMARY KEY, role TEXT, status TEXT);',
+    'CREATE TABLE users(id TEXT PRIMARY KEY, role TEXT, status TEXT, auth_epoch INTEGER NOT NULL DEFAULT 0);',
+    'CREATE TABLE owner_guard(singleton_id INTEGER PRIMARY KEY,owner_user_id TEXT NOT NULL);',
+    'CREATE TABLE sessions(id TEXT PRIMARY KEY, user_id TEXT, auth_epoch INTEGER NOT NULL DEFAULT 0);',
     'CREATE TABLE d1_migrations(id INTEGER PRIMARY KEY, name TEXT, applied_at TEXT);',
-    'CREATE TABLE koin_accounts(user_id TEXT);',
-    'CREATE TABLE koin_admin_operations(id TEXT);',
-    'CREATE TABLE koin_ledger(id TEXT);',
+    'CREATE TABLE koin_accounts(user_id TEXT PRIMARY KEY,available_cents INTEGER NOT NULL DEFAULT 0,reserved_cents INTEGER NOT NULL DEFAULT 0);',
+    'CREATE TABLE koin_admin_operations(id TEXT PRIMARY KEY,operation_type TEXT,target_user_id TEXT,amount_cents INTEGER,reason TEXT,actor_user_id TEXT,actor_role TEXT,idempotency_key TEXT,created_at TEXT);',
+    'CREATE TABLE koin_ledger(id TEXT,user_id TEXT,delta_available_cents INTEGER,delta_reserved_cents INTEGER);',
     `CREATE TABLE koin_policy_versions(
       id TEXT PRIMARY KEY, scope TEXT, target_user_id TEXT, version INTEGER, target_winrate_bp INTEGER,
       distribution_mode TEXT,batch_size INTEGER,is_enabled INTEGER,effective_at TEXT,expires_at TEXT,
@@ -118,7 +129,10 @@ function buildRestoreSnapshotSql(policyInsert = 'seed', actorRole = 'admin') {
         THEN RAISE(ABORT,'KOIN_STAKE_OUT_OF_RANGE') END;
     END;`,
     "INSERT INTO users(id,role,status) VALUES('qa-admin','" + actorRole + "','ACTIVE');",
+    ...(actorRole==='owner'?[]:["INSERT INTO users(id,role,status) VALUES('qa-owner','owner','ACTIVE');"]),
     "INSERT INTO users(id,role,status) VALUES('qa-member','user','ACTIVE');",
+    "INSERT INTO owner_guard(singleton_id,owner_user_id) VALUES(1,'" + (actorRole==='owner'?'qa-admin':'qa-owner') + "');",
+    assignmentMigration,
     migrations,
     seed
   ].filter(Boolean).join('\n');
@@ -163,12 +177,13 @@ test('restore verifier preserves an explicitly configured Global policy at a non
   assert.match(result.stdout, /GLOBAL_WINRATE_SEED_50: EXISTING_POLICY_PRESERVED/);
 });
 
-test('restore verifier seeds and accepts the audited Global policy when only an active Owner exists', () => {
+test('restore verifier seeds and accepts the audited Global policy when the singleton Owner is the actor', () => {
   const result = runRestoreVerifier('seed','owner');
   assert.equal(result.status, 0, result.stderr || result.stdout);
   assert.match(result.stdout, /GLOBAL_POLICY_STATE: CONFIGURED/);
   assert.match(result.stdout, /GLOBAL_WINRATE_SEED_50: PASS/);
   assert.match(result.stdout, /ACTIVE_PRIVILEGED_ACTOR_COUNT: 1/);
+  assert.match(result.stdout, /OWNER_SINGLETON: PASS/);
 });
 
 test('restore verifier rejects a missing Global policy when an active privileged actor exists', () => {

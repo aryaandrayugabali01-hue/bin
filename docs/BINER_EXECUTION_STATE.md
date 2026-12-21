@@ -467,3 +467,24 @@ Admin must set the approved Global Winrate percentage, then provision Koin to an
 - Open: independent Owner security review; Owner and verified Member setup; production policy/migration acceptance; manual snapshot restore run; production D1 restore/undo; Worker rollback; branch protection; public/auth browser and live Market Reference acceptance.
 
 **Next exact action:** finish PR #102 exact-head tests and independent security review; then run the manual snapshot workflow against the current production snapshot into local D1, and gather the remaining production/browser/recovery evidence before any controlled release.
+
+
+## 19. Admin assignment, Owner bootstrap and Koin production foundation — 2026-12-21
+
+**Status:** Candidate on `security/admin-assignment-koin-foundation-20261221`; migration `0036_admin_user_assignment_and_koin_production.sql`. Not merged or deployed.
+
+**Revisi 6 behavior included:**
+- `admin_user_assignments` preserves claim/release history. A partial unique index permits at most one ACTIVE Admin per Member. Existing Members stay UNASSIGNED until explicitly claimed; prior ownership is not inferred.
+- Admin directory returns only assigned Members and a minimal UNASSIGNED queue. Claim is a conditional insert and audit in one D1 batch; a competing Admin receives `409 ASSIGNMENT_CONFLICT`.
+- Member status, audit, Per User Winrate, Koin details, provisioning/replay and Per User policy audit are scoped to the active Admin assignment. Cross-Admin lookups return `404 USER_NOT_FOUND_OR_NOT_ASSIGNED`.
+- The Koin provisioning API and D1 trigger require an active Admin and an active assignment to the target Member. Owner is not a provisioning actor.
+- Owner Admin controls are disable-only. Disabling uses the existing allowed `CLOSED` status, increments `auth_epoch`, writes an audit, releases active assignments and revokes Admin sessions atomically. The final active Admin may be disabled.
+- Owner singleton create/guard repair emits an audit event on first secret-backed Owner login. Owner credential shape is checked (username 3–40, password 10–128 characters).
+- Migration 0036 reasserts the 50,000 Koin new-round ceiling. Historical rounds and Koin ledger entries are not rewritten.
+- Added SQLite migration tests, cross-Admin D1 assertions, Owner permission regressions and stricter restore-verifier checks.
+
+**Production evidence captured read-only:** D1 was at migration 0028 with one active Admin and ten active Members, no Owner/owner_guard record, no assignment table, no Koin accounts/ledger/operations/rounds, and an old 100,000 Koin stake trigger. No production writes occurred.
+
+**Release blockers:** Apply the ordered migration chain (0034 is reserved by Market Cache PR #124; 0035 contains Owner/auth session generation; this work adds 0036), obtain exact-head CI and independent security approval, and complete backup/restore/undo plus Worker rollback evidence. The Worker secret inventory does not contain `OWNER_USERNAME` or `OWNER_PASSWORD`; until configured securely and first Owner login succeeds, the production Owner and singleton guard remain absent. Existing Members must be manually assigned after release; migration 0036 deliberately leaves them UNASSIGNED.
+
+**Decision:** Gate 0 remains **NO-GO**. Production D1, Worker traffic, secrets, balances, ledger, assignments, rounds and settlements are unchanged.

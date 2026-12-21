@@ -61,8 +61,9 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     constructor(...args){super(...(args.length?args:[fakeNow]));}
     static now(){return fakeNow;}
   }
-  const adminId=randomUUID(),memberAId=randomUUID(),memberBId=randomUUID(),memberCId=randomUUID();
-  const admin={id:adminId,role:'admin'};
+  const adminId=randomUUID(),adminBId=randomUUID(),memberAId=randomUUID(),memberBId=randomUUID(),memberCId=randomUUID();
+  const admin={id:adminId,role:'admin',sessionAuthEpoch:0};
+  const adminB={id:adminBId,role:'admin',sessionAuthEpoch:0};
   const memberA={id:memberAId,role:'user'};
   const memberB={id:memberBId,role:'user'};
   const memberC={id:memberCId,role:'user'};
@@ -78,6 +79,7 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
         assert.ok(columns.includes('is_verified'),'migrations must create Member verification state');
         const insertUser=database.prepare('INSERT INTO users(id,email,display_name,password_hash,role,status,is_verified) VALUES(?,?,?,?,?,?,?)');
         insertUser.run(adminId,'admin@biner.test','QA Admin','fixture','admin','ACTIVE',1);
+        insertUser.run(adminBId,'admin-b@biner.test','QA Admin B','fixture','admin','ACTIVE',1);
         insertUser.run(memberAId,'member-a@biner.test','Member A','fixture','user','ACTIVE',1);
         insertUser.run(memberBId,'member-b@biner.test','Member B','fixture','user','ACTIVE',1);
         insertUser.run(memberCId,'member-c@biner.test','Member C','fixture','user','ACTIVE',0);
@@ -115,17 +117,43 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
       if(name==='0029_global_winrate_requires_explicit_admin_configuration.sql') {
         const policiesAfterMigration=database.prepare("SELECT COUNT(*) AS count FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL").get();
         assert.equal(Number(policiesAfterMigration.count),0,'migration 0029 must not create a Global policy even with an active Admin');
-        // QA fixture: an Admin explicitly creates the initial Global policy.
-        // Migration 0029 itself remains a no-op under the active ZIP.
-        const explicitGlobal=await api(env,admin,'/api/admin/koin/policies/global','POST',{
-          targetWinrate:50,
-          reason:'QA fixture: explicit Admin Global policy before legacy symbol migration'
-        },'policy-global-explicit-qa-000001');
-        assert.equal(explicitGlobal.status,201);
-        assert.equal(explicitGlobal.body.policy.targetWinrate,50);
+        // Isolated QA fixture only: migration 0030 needs a historical policy
+        // snapshot. The Admin API is exercised after migration 0035 adds auth_epoch.
+        const fixtureEffectiveAt=new RealDate().toISOString();
+        database.prepare(`INSERT INTO koin_policy_versions(
+          id,scope,target_user_id,version,target_winrate_bp,distribution_mode,batch_size,is_enabled,
+          effective_at,expires_at,reason,actor_user_id,actor_role,request_id,created_at
+        ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
+          randomUUID(),'GLOBAL',null,1,5000,'PROBABILITY',null,1,fixtureEffectiveAt,null,
+          'Isolated QA fixture for legacy round migration',adminId,'admin',
+          'policy-global-legacy-fixture-000001',fixtureEffectiveAt
+        );
       }
     }
     assert.equal(usersInserted,true);
+    const assignedAt=new RealDate().toISOString();
+    for(const memberId of [memberAId,memberBId,memberCId]){
+      database.prepare("INSERT INTO admin_user_assignments(id,user_id,admin_id,status,assigned_at,assigned_by_id) VALUES(?,?,?,'ACTIVE',?,?)")
+        .run(randomUUID(),memberId,adminId,assignedAt,adminId);
+    }
+    admin.sessionAuthEpoch=Number(database.prepare('SELECT auth_epoch FROM users WHERE id=?').get(adminId).auth_epoch);
+    adminB.sessionAuthEpoch=Number(database.prepare('SELECT auth_epoch FROM users WHERE id=?').get(adminBId).auth_epoch);
+    const crossAccount=await api(env,adminB,'/api/admin/koin/accounts/'+memberAId);
+    assert.equal(crossAccount.status,404);
+    assert.equal(crossAccount.body.error.code,'USER_NOT_FOUND_OR_NOT_ASSIGNED');
+    const crossProvision=await api(env,adminB,'/api/admin/koin/accounts/'+memberAId+'/provision','POST',{
+      amountKoin:'5000',reason:'Cross Admin provisioning denied'
+    },'provision-cross-admin-000001');
+    assert.equal(crossProvision.status,404);
+    assert.equal(crossProvision.body.error.code,'USER_NOT_FOUND_OR_NOT_ASSIGNED');
+    assert.throws(()=>database.prepare("INSERT INTO admin_user_assignments(id,user_id,admin_id,status,assigned_at,assigned_by_id) VALUES(?,?,?,'ACTIVE',?,?)")
+      .run(randomUUID(),memberAId,adminBId,assignedAt,adminBId),/UNIQUE constraint failed/);
+    const explicitGlobal=await api(env,admin,'/api/admin/koin/policies/global','POST',{
+      targetWinrate:50,
+      reason:'QA fixture: explicit Admin Global policy after auth generation migration'
+    },'policy-global-explicit-qa-000001');
+    assert.equal(explicitGlobal.status,201);
+    assert.equal(explicitGlobal.body.policy.targetWinrate,50);
 
     const preservedLegacyRound=database.prepare('SELECT id,symbol,status,stake_cents FROM koin_rounds WHERE id=?').get(
       database.prepare("SELECT id FROM koin_rounds WHERE symbol='XAUUSD.vxc' ORDER BY created_at DESC LIMIT 1").get()?.id || ''
@@ -302,20 +330,20 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     assert.ok(ledgerReadA.body.ledger.every(row=>row.reference_id!==roundB.body.round.id));
     assert.ok(ledgerReadB.body.ledger.every(row=>row.reference_id!==roundId));
 
-    const pause=await api(env,admin,'/api/admin/koin/pause','POST',{
-      paused:true,reason:'QA verifies Global pause blocks new rounds'
-    },'policy-global-pause-0001');
-    assert.equal(pause.status,200);
+    const adminPause=await api(env,admin,'/api/admin/koin/pause','POST',{
+      paused:true,reason:'Admin must not control global pause'
+    },'policy-global-pause-admin-denied-0001');
+    assert.equal(adminPause.status,403);
+    assert.equal(adminPause.body.error.code,'OWNER_REQUIRED');
+    database.prepare('UPDATE system_control SET is_paused=1,reason=?,updated_by=?,updated_at=? WHERE singleton_id=1')
+      .run('QA verifies Owner global pause blocks new rounds',adminId,new RealDate().toISOString());
     const pausedRound=await api(env,memberA,'/api/koin/rounds','POST',{
       symbol:'XAU/USD',direction:'UP',stake:'100',durationSeconds:15
     },'round-paused-global-block-0001');
     assert.equal(pausedRound.status,503);
     assert.equal(pausedRound.body.error.code,'KOIN_POLICY_PAUSED');
-
-    const resumed=await api(env,admin,'/api/admin/koin/pause','POST',{
-      paused:false,reason:'QA resume after pause coverage'
-    },'policy-global-resume-0001');
-    assert.equal(resumed.status,200);
+    database.prepare('UPDATE system_control SET is_paused=0,reason=?,updated_by=?,updated_at=? WHERE singleton_id=1')
+      .run('',adminId,new RealDate().toISOString());
 
     // A pause committed after policy resolution must still block the atomic round INSERT.
     const beforeRaceAccount=database.prepare('SELECT available_cents,reserved_cents FROM koin_accounts WHERE user_id=?').get(memberAId);
@@ -326,7 +354,7 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
       if(!pauseInjected && sql.startsWith('INSERT INTO koin_rounds')) {
         pauseInjected=true;
         env.DB.beforeRun=null;
-        database.prepare(`UPDATE koin_policy_control
+        database.prepare(`UPDATE system_control
           SET is_paused=1,reason=?,updated_by=?,updated_at=? WHERE singleton_id=1`)
           .run('Synthetic pause race at round acceptance',adminId,new RealDate().toISOString());
       }
@@ -344,10 +372,22 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     assert.deepEqual(afterRaceAccount,beforeRaceAccount,'rejected round must not reserve Koin');
     assert.equal(afterRaceRounds,beforeRaceRounds,'rejected round must not persist a round');
     assert.equal(afterRaceLedger,beforeRaceLedger,'rejected round must not append a ledger event');
-    const resumedAfterRace=await api(env,admin,'/api/admin/koin/pause','POST',{
-      paused:false,reason:'QA resume after atomic pause-race coverage'
-    },'policy-global-resume-after-race-0001');
-    assert.equal(resumedAfterRace.status,200);
+    database.prepare('UPDATE system_control SET is_paused=0,reason=?,updated_by=?,updated_at=? WHERE singleton_id=1')
+      .run('',adminId,new RealDate().toISOString());
+
+    const pendingSettlement=await api(env,memberB,'/api/koin/rounds','POST',{
+      symbol:'XAU/USD',direction:'DOWN',stake:'100',durationSeconds:15
+    },'round-owner-pause-settlement-0001');
+    assert.equal(pendingSettlement.status,201);
+    fakeNow+=20000;
+    database.prepare('UPDATE system_control SET is_paused=1,reason=?,updated_by=?,updated_at=? WHERE singleton_id=1')
+      .run('QA settlement hold while Owner pauses',adminId,new RealDate().toISOString());
+    assert.equal(await settleDueRounds(env,memberBId),0,'Owner pause must hold settlement writes');
+    assert.equal(database.prepare('SELECT status FROM koin_rounds WHERE id=?').get(pendingSettlement.body.round.id).status,'RUNNING');
+    database.prepare('UPDATE system_control SET is_paused=0,reason=?,updated_by=?,updated_at=? WHERE singleton_id=1')
+      .run('',adminId,new RealDate().toISOString());
+    assert.equal(await settleDueRounds(env,memberBId),1,'due settlement must resume exactly once after Owner resumes');
+    assert.equal(database.prepare('SELECT status FROM koin_rounds WHERE id=?').get(pendingSettlement.body.round.id).status,'SETTLED');
 
     const disabledOverride=await api(env,admin,'/api/admin/koin/policies/per-user','POST',{
       userId:memberAId,targetWinrate:75,enabled:false,effectiveAt,reason:'QA disabled override falls back to Global'
@@ -359,8 +399,82 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     assert.equal(policyAfterDisableA.body.policy.effectiveWinrate,0);
     assert.equal(policyAfterDisableB.body.policy.scope,'GLOBAL');
     assert.equal(policyAfterDisableB.body.policy.effectiveWinrate,0);
+
+    // Reproduce an in-flight request that passed currentUser before an Owner
+    // froze the Admin. The captured session epoch must be checked atomically
+    // by every privileged Koin write, not trusted from the stale user object.
+    const currentAdminEpoch=Number(database.prepare('SELECT auth_epoch FROM users WHERE id=?').get(adminId).auth_epoch);
+    assert.equal(currentAdminEpoch,Number(admin.sessionAuthEpoch));
+    const policyCountBeforeFreeze=Number(database.prepare('SELECT COUNT(*) AS count FROM koin_policy_versions').get().count);
+    const policyAuditBeforeFreeze=Number(database.prepare('SELECT COUNT(*) AS count FROM koin_policy_audit').get().count);
+    const adminOperationsBeforeFreeze=Number(database.prepare('SELECT COUNT(*) AS count FROM koin_admin_operations').get().count);
+    const ledgerBeforeFreeze=Number(database.prepare('SELECT COUNT(*) AS count FROM koin_ledger').get().count);
+    const accountBeforeFreeze=database.prepare('SELECT available_cents,reserved_cents FROM koin_accounts WHERE user_id=?').get(memberAId);
+    const controlBeforeFreeze=database.prepare('SELECT is_paused,reason,updated_by FROM koin_policy_control WHERE singleton_id=1').get();
+    const freeze=database.prepare("UPDATE users SET status='FROZEN',auth_epoch=auth_epoch+1 WHERE id=? AND role='admin' AND status='ACTIVE'").run(adminId);
+    assert.equal(Number(freeze.changes),1);
+
+    const stalePolicy=await api(env,admin,'/api/admin/koin/policies/global','POST',{
+      targetWinrate:25,reason:'Reject stale Admin policy write'
+    },'policy-stale-admin-write-0001');
+    assert.equal(stalePolicy.status,401);
+    assert.equal(stalePolicy.body.error.code,'SESSION_GENERATION_CHANGED');
+
+    const stalePause=await api(env,admin,'/api/admin/koin/pause','POST',{
+      paused:true,reason:'Reject stale Admin pause write'
+    },'pause-stale-admin-write-0001');
+    assert.equal(stalePause.status,401);
+    assert.equal(stalePause.body.error.code,'SESSION_GENERATION_CHANGED');
+
+    const staleProvision=await api(env,admin,'/api/admin/koin/accounts/'+memberAId+'/provision','POST',{
+      amountKoin:'100',reason:'Reject stale Admin provisioning'
+    },'provision-stale-admin-write-0001');
+    assert.equal(staleProvision.status,401);
+    assert.equal(staleProvision.body.error.code,'SESSION_GENERATION_CHANGED');
+
+    assert.equal(Number(database.prepare('SELECT COUNT(*) AS count FROM koin_policy_versions').get().count),policyCountBeforeFreeze);
+    assert.equal(Number(database.prepare('SELECT COUNT(*) AS count FROM koin_policy_audit').get().count),policyAuditBeforeFreeze);
+    assert.equal(Number(database.prepare('SELECT COUNT(*) AS count FROM koin_admin_operations').get().count),adminOperationsBeforeFreeze);
+    assert.equal(Number(database.prepare('SELECT COUNT(*) AS count FROM koin_ledger').get().count),ledgerBeforeFreeze);
+    assert.deepEqual(database.prepare('SELECT available_cents,reserved_cents FROM koin_accounts WHERE user_id=?').get(memberAId),accountBeforeFreeze);
+    assert.deepEqual(database.prepare('SELECT is_paused,reason,updated_by FROM koin_policy_control WHERE singleton_id=1').get(),controlBeforeFreeze);
   } finally {
     globalThis.Date=RealDate;
     database.close();
   }
+});
+
+
+test('Admin Koin overview GET is read-only and leaves due-round settlement to the scheduled handler', async () => {
+  const statements = [];
+  const env = {
+    DB: {
+      prepare(sql) {
+        statements.push(sql);
+        return {
+          bind() { return this; },
+          async first() { return null; },
+          async all() { return { results: [] }; },
+          async run() { return { success: true, meta: { changes: 0 } }; }
+        };
+      }
+    }
+  };
+  const admin = { id: randomUUID(), role: 'admin', sessionAuthEpoch: 0 };
+  const response = await handleKoinRequest(
+    makeRequest('/api/admin/koin/overview'),
+    env,
+    admin
+  );
+  assert.equal(response.status, 200);
+  assert.equal(
+    statements.some(sql => sql.includes("WHERE status='RUNNING' AND ends_at<=?")),
+    false,
+    'Admin overview must not invoke due-round settlement'
+  );
+  assert.equal(
+    statements.some(sql => ['INSERT', 'UPDATE', 'DELETE', 'REPLACE'].includes(sql.trim().split(' ', 1)[0].toUpperCase())),
+    false,
+    'Admin overview GET must remain read-only'
+  );
 });
