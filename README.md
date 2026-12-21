@@ -7,7 +7,7 @@ BINER is a mobile-first, closed-loop Koin game platform built on the existing Cl
 **Product target:** BINER Member v1.1  
 **Execution status:** Gate 0 is NOT GO until the Koin ledger, reservation/recovery, round outcome engine, and Admin Winrate persistence pass their invariants and regression tests.
 
-The legacy wallet, deposit/withdrawal, exchange, Dipay, Long/Short trading, Admin settlement, and MOU features have been retired from the active runtime and deployed to the existing Worker. Release evidence, route coverage, preserved data, and remaining physical-cleanup limits are recorded in [Legacy Feature Retirement](docs/LEGACY_FEATURE_RETIREMENT.md).
+The current main source contains an unconditional retirement gate for legacy wallet, money-movement, trading and MOU routes. Production parity was not independently verified in this Revision 6 audit, so the live Worker must not be assumed to match main. Historical release notes and cleanup limits are recorded in [Legacy Feature Retirement](docs/LEGACY_FEATURE_RETIREMENT.md).
 
 ## Active product rules
 
