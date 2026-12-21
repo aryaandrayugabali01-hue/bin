@@ -242,10 +242,10 @@ test('audit-branch sentinel triggers only the isolated restore workflow', () => 
 
 test('production snapshot restore is excluded from Pull Request workflows', () => {
   assert.doesNotMatch(workflow, /pull_request:/);
-  assert.doesNotMatch(workflow, /github\\.head_ref/);
-  assert.match(workflow, /ref: \\$\\{\\{ github\\.sha \\}\\}/);
+  assert.doesNotMatch(workflow, /github\.head_ref/);
+  assert.match(workflow, /ref: \$\{\{ github\.sha \}\}/);
   assert.match(workflow, /workflow_dispatch:/);
-  assert.match(workflow, /branches:\\s*\\n\\s*-\\s*audit\\/gate0-v11/);
+  assert.match(workflow, /branches:\s*\n\s*-\s*audit\/gate0-v11/);
   assert.doesNotMatch(workflow, /wrangler d1 execute biner-db --remote/);
   assert.doesNotMatch(workflow, /wrangler d1 migrations apply biner-db --remote/);
 });
