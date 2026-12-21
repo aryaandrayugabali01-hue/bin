@@ -58,6 +58,9 @@ function trustedProviderUrl(value) {
 async function dipayRequest(env, path, params, sandbox) {
   const key = providerKey(env, sandbox);
   const url = new URL(BASE_URL + path);
+  // Docs use the apikey query parameter; the merchant dashboard also asks for
+  // the apikey header. Send both so the server follows either official surface.
+  url.searchParams.set('apikey', key);
   for (const [name, value] of Object.entries(params || {})) {
     if (value !== undefined && value !== null && String(value) !== '') url.searchParams.set(name, String(value));
   }
@@ -162,24 +165,61 @@ async function createTopup(env, request, user, body) {
   const koinCents = convertIdrToKoinCents(amountIdr);
   const idem = String(request.headers.get('Idempotency-Key') || '').trim();
   if (!/^[A-Za-z0-9._:-]{16,128}$/.test(idem)) return fail('Idempotency-Key wajib 16–128 karakter.', 400, 'MISSING_IDEMPOTENCY_KEY');
-  const previous = await env.DB.prepare('SELECT * FROM koin_topup_invoices WHERE user_id=? AND idempotency_key=? LIMIT 1').bind(user.id, idem).first();
-  if (previous) {
-    if (Number(previous.amount_idr) !== amountIdr) return fail('Idempotency-Key sudah digunakan untuk nominal berbeda.', 409, 'IDEMPOTENCY_KEY_REUSED');
-    return response({ ok: true, topup: safeTopup(previous), replayed: true }, 200);
+  const requestHash = await digestHex(JSON.stringify({ amountIdr }));
+  const findPrevious = () => env.DB.prepare('SELECT * FROM koin_topup_invoices WHERE user_id=? AND idempotency_key=? LIMIT 1').bind(user.id, idem).first();
+
+  // Reserve the idempotency key before contacting Dipay. Two tabs or rapid
+  // submissions can therefore never create two provider invoices for one key.
+  try {
+    await env.DB.prepare(`INSERT INTO idempotency_requests(user_id,operation,idempotency_key,request_hash,status)
+      VALUES(?,'koin-topup',?,?,'PROCESSING')`).bind(user.id, idem, requestHash).run();
+  } catch (error) {
+    const ticket = await env.DB.prepare(`SELECT request_hash,status,response_json FROM idempotency_requests
+      WHERE user_id=? AND operation='koin-topup' AND idempotency_key=? LIMIT 1`).bind(user.id, idem).first();
+    if (!ticket) throw error;
+    if (ticket.request_hash !== requestHash) return fail('Idempotency-Key sudah digunakan untuk nominal berbeda.', 409, 'IDEMPOTENCY_KEY_REUSED');
+    const previous = await findPrevious();
+    if (previous) return response({ ok:true, topup:safeTopup(previous), replayed:true }, 200);
+    if (ticket.status === 'COMPLETED' && ticket.response_json) {
+      return response({ ...JSON.parse(ticket.response_json), replayed:true }, 200);
+    }
+    return fail('Permintaan Top Up dengan kunci ini masih diproses atau perlu rekonsiliasi.', 409, 'IDEMPOTENCY_IN_PROGRESS');
   }
-  const sandbox = String(env.DIPAY_MODE || 'sandbox').trim().toLowerCase() !== 'live';
+
   const mode = String(env.DIPAY_MODE || 'sandbox').trim().toLowerCase();
-  if (!['sandbox','live'].includes(mode)) return fail('DIPAY_MODE harus sandbox atau live.', 503, 'DIPAY_MODE_INVALID');
+  if (!['sandbox','live'].includes(mode)) {
+    await env.DB.prepare("DELETE FROM idempotency_requests WHERE user_id=? AND operation='koin-topup' AND idempotency_key=? AND status='PROCESSING'").bind(user.id,idem).run();
+    return fail('DIPAY_MODE harus sandbox atau live.', 503, 'DIPAY_MODE_INVALID');
+  }
+  const sandbox = mode === 'sandbox';
+  try {
+    providerKey(env, sandbox);
+  } catch (error) {
+    await env.DB.prepare("DELETE FROM idempotency_requests WHERE user_id=? AND operation='koin-topup' AND idempotency_key=? AND status='PROCESSING'").bind(user.id,idem).run();
+    return fail(error.message, Number(error.status)||503, error.code||'DIPAY_CREDENTIALS_MISSING');
+  }
+
   const hash = await digestHex(user.id + ':' + idem);
   const ref = 'BNR-K-' + hash.slice(0, 28).toUpperCase();
-  const invoice = await dipayRequest(env, '/create', {
-    amount: amountIdr,
-    ref,
-    note: 'BINER Top Up ' + formatKoin(koinCents) + ' Koin',
-    callback_url: CALLBACK_URL,
-    fee_by: 'merchant',
-    qris_type: 'qris'
-  }, sandbox);
+  let invoice;
+  try {
+    invoice = await dipayRequest(env, '/create', {
+      amount: amountIdr,
+      ref,
+      note: 'BINER Top Up ' + formatKoin(koinCents) + ' Koin',
+      callback_url: CALLBACK_URL,
+      fee_by: 'merchant'
+      // qris_type is omitted so Dipay applies the merchant account's QRIS setting.
+    }, sandbox);
+  } catch (error) {
+    // A provider rejection is definitive; network failures are ambiguous and
+    // keep the reservation so a retry cannot accidentally create a second bill.
+    if (error?.code === 'DIPAY_PROVIDER_ERROR') {
+      await env.DB.prepare("DELETE FROM idempotency_requests WHERE user_id=? AND operation='koin-topup' AND idempotency_key=? AND status='PROCESSING'").bind(user.id,idem).run();
+    }
+    throw error;
+  }
+
   const invoiceId = String(invoice.id || '');
   const responseRef = String(invoice.ref || '');
   const total = Number(invoice.total);
@@ -189,15 +229,20 @@ async function createTopup(env, request, user, body) {
   const qrisImage = trustedProviderUrl(invoice.qris_image);
   const payUrl = trustedProviderUrl(invoice.pay_url);
   const expiresAt = String(invoice.expires_at || '');
+  const qrisType = String(invoice.qris_type || 'qris');
   if (!/^[A-Za-z0-9_-]{6,100}$/.test(invoiceId) || responseRef !== ref ||
       Number(invoice.amount) !== amountIdr || !Number.isSafeInteger(total) || total < amountIdr ||
       !Number.isSafeInteger(fee) || fee < 0 || !Number.isSafeInteger(net) || net < 0 ||
       !Number.isSafeInteger(uniqueCode) || uniqueCode < 0 || total !== amountIdr + uniqueCode ||
-      String(invoice.fee_by || '').toLowerCase() !== 'merchant' || !qrisImage || !payUrl ||
+      String(invoice.fee_by || '').toLowerCase() !== 'merchant' ||
+      !['qris','qris_custom'].includes(qrisType) || !qrisImage || !payUrl ||
       !Number.isFinite(Date.parse(expiresAt)) || invoice.status !== 'pending' ||
       typeof invoice.sandbox !== 'boolean' || invoice.sandbox !== sandbox) {
-    throw Object.assign(new Error('Respons pembuatan tagihan Dipayuk.com tidak sesuai kontrak invoice.'), { status: 502, code: 'DIPAY_INVALID_INVOICE_RESPONSE' });
+    // An invoice may already exist at the provider. Keep the processing key
+    // reserved and require reconciliation rather than silently creating a new one.
+    throw Object.assign(new Error('Respons pembuatan tagihan Dipayuk.com tidak sesuai kontrak invoice. Periksa referensi ' + ref + '.'), { status: 502, code: 'DIPAY_INVALID_INVOICE_RESPONSE' });
   }
+
   const id = uuid(), now = nowIso();
   await env.DB.prepare(`INSERT INTO koin_topup_invoices(
     id,user_id,idempotency_key,provider_invoice_id,provider_ref,amount_idr,koin_cents,
@@ -206,10 +251,14 @@ async function createTopup(env, request, user, body) {
     provider_expires_at,provider_sandbox,status,created_at,updated_at
   ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
     .bind(id,user.id,idem,invoiceId,ref,amountIdr,koinCents,total,uniqueCode,fee,net,
-      String(invoice.fee_by || 'merchant'),String(invoice.qris_type || 'qris'),
-      String(invoice.qris || '').slice(0,4000),qrisImage,payUrl,'pending',expiresAt,sandbox?1:0,'PENDING',now,now).run();
+      String(invoice.fee_by || 'merchant'),qrisType,String(invoice.qris || '').slice(0,4000),
+      qrisImage,payUrl,'pending',expiresAt,sandbox?1:0,'PENDING',now,now).run();
   const row = await findUserTopup(env,user.id,id);
-  return response({ ok: true, topup: safeTopup(row) }, 201);
+  const payload = { ok:true, topup:safeTopup(row) };
+  await env.DB.prepare(`UPDATE idempotency_requests SET status='COMPLETED',response_json=?,completed_at=?
+    WHERE user_id=? AND operation='koin-topup' AND idempotency_key=? AND status='PROCESSING'`)
+    .bind(JSON.stringify(payload),now,user.id,idem).run();
+  return response(payload, 201);
 }
 async function refreshTopupStatus(env, row) {
   if (row.status !== 'PENDING') return safeTopup(row);
@@ -266,11 +315,25 @@ export async function handleDipayCallback(request, env) {
   if (!rawBody || rawBody.length > 65536) return fail('Payload callback kosong atau terlalu besar.',400,'INVALID_CALLBACK');
   let payment;
   try { payment = JSON.parse(rawBody); } catch { return fail('Payload callback bukan JSON valid.',400,'INVALID_CALLBACK'); }
+
+  const signature = request.headers.get('X-Dipay-Signature') || '';
+  // Dashboard webhook tests may omit the sandbox flag. For that test-only
+  // event, accept a valid HMAC under either configured merchant key.
+  if (payment?.event === 'test' && typeof payment.sandbox !== 'boolean') {
+    for (const sandbox of [true,false]) {
+      try {
+        const key = providerKey(env,sandbox);
+        if (constantTimeEqual(await signatureHex(rawBody,key),signature)) {
+          return response({ok:true,received:true,event:'test'});
+        }
+      } catch {}
+    }
+    return fail('Signature webhook uji coba tidak valid.',401,'DIPAY_SIGNATURE_INVALID');
+  }
   if (!payment || typeof payment.sandbox !== 'boolean') return fail('Field sandbox callback wajib boolean.',400,'DIPAY_SANDBOX_FLAG_MISSING');
   let key;
   try { key = providerKey(env,payment.sandbox); }
   catch (error) { return fail(error.message,503,error.code || 'DIPAY_CREDENTIALS_MISSING'); }
-  const signature = request.headers.get('X-Dipay-Signature') || '';
   if (!constantTimeEqual(await signatureHex(rawBody,key),signature)) return fail('Signature callback Dipayuk.com tidak valid.',401,'DIPAY_SIGNATURE_INVALID');
   if (payment.event === 'test') return response({ok:true,received:true,event:'test'});
   if (payment.event !== 'invoice.paid') return response({ok:true,received:true,ignored:true});
