@@ -8,7 +8,9 @@ const config = await readFile(new URL('../wrangler.jsonc', import.meta.url), 'ut
 
 test('Worker schedules idempotent Koin due-round settlement recovery', () => {
   assert.match(engine, /export async function settleDueRounds/);
-  assert.match(worker, /async scheduled\(_controller, env, ctx\)/);
+  assert.match(worker, /async scheduled\\(controller, env, ctx\\)/);
+  assert.match(worker, /scheduledAt\\.getUTCHours\\(\\)===0&&scheduledAt\\.getUTCMinutes\\(\\)===0/);
+  assert.match(worker, /redactExpiredAuditIps\\(env\\)/);
   assert.match(worker, /ctx\.waitUntil\(settleDueRounds\(env\)/);
   assert.match(config, /"crons": \["\* \* \* \* \*"\]/);
 });
