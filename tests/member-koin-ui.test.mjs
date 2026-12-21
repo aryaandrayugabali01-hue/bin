@@ -400,3 +400,16 @@ test('Member Home Market Watch clearly distinguishes a four-item preview from th
  assert.match(home,/UNAVAILABLE/);
  assert.match(home,/data-page="arena"/);
 });
+
+
+test('Member notification polling refreshes the Koin inbox renderer and never uses legacy transaction wording',()=>{
+ const start=ui.indexOf('async function pollUserNotifications()');
+ const end=ui.indexOf("document.addEventListener('submit'",start);
+ assert.ok(start>=0&&end>start);
+ const poller=ui.slice(start,end);
+ assert.match(poller,/messageApp\.innerHTML=memberKoinNotificationsView\(\)/);
+ assert.doesNotMatch(poller,/messageApp\.innerHTML=messagesView\(\)/);
+ assert.match(poller,/pemberitahuan baru/);
+ assert.match(poller,/Ada pemberitahuan yang belum dibaca/);
+ assert.doesNotMatch(poller,/transaksi\/trading|notifikasi transaksi/);
+});
