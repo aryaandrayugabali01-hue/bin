@@ -116,14 +116,27 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
       if(name==='0029_global_winrate_requires_explicit_admin_configuration.sql') {
         const policiesAfterMigration=database.prepare("SELECT COUNT(*) AS count FROM koin_policy_versions WHERE scope='GLOBAL' AND target_user_id IS NULL").get();
         assert.equal(Number(policiesAfterMigration.count),0,'migration 0029 must not create a Global policy even with an active Admin');
-        // QA fixture: an Admin explicitly creates the initial Global policy.
-        // Migration 0029 itself remains a no-op under the active ZIP.
-        const explicitGlobal=await api(env,admin,'/api/admin/koin/policies/global','POST',{
-          targetWinrate:50,
-          reason:'QA fixture: explicit Admin Global policy before legacy symbol migration'
-        },'policy-global-explicit-qa-000001');
-        assert.equal(explicitGlobal.status,201);
-        assert.equal(explicitGlobal.body.policy.targetWinrate,50);
+        // QA-only direct fixture seed: this point in migration order precedes
+        // migration 0035 auth_epoch. Privileged API writes are exercised below,
+        // after the full auth-generation schema has been applied.
+        const fixturePolicyId=randomUUID();
+        const fixturePolicyAt=new RealDate().toISOString();
+        const fixturePolicyReason='QA fixture: explicit Admin Global policy before legacy symbol migration';
+        database.prepare(`INSERT INTO koin_policy_versions(
+          id,scope,target_user_id,version,target_winrate_bp,distribution_mode,batch_size,is_enabled,
+          effective_at,expires_at,reason,actor_user_id,actor_role,request_id,created_at
+        ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
+          fixturePolicyId,'GLOBAL',null,1,5000,'PROBABILITY',null,1,fixturePolicyAt,null,
+          fixturePolicyReason,adminId,'admin','policy-global-explicit-qa-000001',fixturePolicyAt
+        );
+        database.prepare(`INSERT INTO koin_policy_audit(
+          id,event_type,actor_user_id,actor_role,scope,target_user_id,version_before,version_after,
+          before_json,after_json,reason,effective_at,request_id,created_at
+        ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
+          randomUUID(),'POLICY_CREATED',adminId,'admin','GLOBAL',null,null,1,'{}',
+          JSON.stringify({targetWinrateBp:5000,enabled:true,distributionMode:'PROBABILITY'}),
+          fixturePolicyReason,fixturePolicyAt,'policy-global-explicit-qa-000001',fixturePolicyAt
+        );
       }
     }
     assert.equal(usersInserted,true);
@@ -194,7 +207,7 @@ test('Koin SQLite D1 integration covers policy, provisioning, round reserve, set
     const provisionA=await api(env,admin,provisionPath,'POST',{
       amountKoin:'5000',reason:'Controlled isolated D1 acceptance'
     },'provision-member-a-000001');
-    assert.equal(provisionA.status,201);
+    assert.equal(provisionA.status,201,JSON.stringify(provisionA.body));
     const replayProvisionA=await api(env,admin,provisionPath,'POST',{
       amountKoin:'5000',reason:'Controlled isolated D1 acceptance'
     },'provision-member-a-000001');
