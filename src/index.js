@@ -1217,6 +1217,9 @@ if (path === '/api/auth/logout' && method === 'POST') {
       ]);
       const depositRows=deposits.results||[],withdrawalRows=withdrawals.results||[];
       const countStatus=rows=>({pending:rows.filter(x=>x.status==='PENDING').length,approved:rows.filter(x=>x.status==='APPROVED').length});
+      await audit(env,user,'OWNER_TRANSACTION_MONITOR_VIEWED','TRANSACTION_MONITOR','LEGACY_DEPOSIT_WITHDRAWAL',{
+        deposits:depositRows.length,withdrawals:withdrawalRows.length,includesHistoricalLocation:true,result:'SUCCESS'
+      },request);
       return json({ok:true,deposits:depositRows,withdrawals:withdrawalRows,counts:{deposits:countStatus(depositRows),withdrawals:countStatus(withdrawalRows)}});
     }
     if(path==='/api/owner/system'&&method==='GET'){
