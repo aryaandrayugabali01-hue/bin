@@ -414,12 +414,11 @@ test('Owner bootstrap and recovery use real Wrangler Worker + isolated local D1 
       headers:{'Idempotency-Key':'qa-admin-a-provision-'+memberB}
     });
     const provisionABody = await provisionA.clone().json().catch(() => ({}));
-    const adminASessionHash = createHash('sha256').update(adminAToken).digest('hex');
     const adminASessionSnapshot = queryRows(workspace,persistDir,
-      'SELECT u.role,u.status,u.auth_epoch,s.auth_epoch AS session_auth_epoch FROM users u JOIN sessions s ON s.user_id=u.id WHERE u.id=' + sqlLiteral(adminAId) + ' AND s.token_hash=' + sqlLiteral(adminASessionHash) + ' LIMIT 1'
+      'SELECT u.role,u.status,u.auth_epoch,MAX(s.auth_epoch) AS session_auth_epoch,COUNT(s.id) AS session_count FROM users u LEFT JOIN sessions s ON s.user_id=u.id WHERE u.id=' + sqlLiteral(adminAId) + ' GROUP BY u.id'
     )[0] || null;
     const adminAActorPredicateCount = adminASessionSnapshot ? queryRows(workspace,persistDir,
-      'SELECT COUNT(*) AS count FROM users actor WHERE actor.id=' + sqlLiteral(adminAId) + " AND actor.role='admin' AND actor.status='ACTIVE' AND actor.auth_epoch=" + Number(adminASessionSnapshot.session_auth_epoch)
+      'SELECT COUNT(*) AS count FROM users actor WHERE actor.id=' + sqlLiteral(adminAId) + " AND actor.role='admin' AND actor.status='ACTIVE' AND actor.auth_epoch=" + Number(adminASessionSnapshot.auth_epoch)
     )[0]?.count : 0;
     assert.equal(provisionA.status, 201, JSON.stringify({body:provisionABody,adminASessionSnapshot,adminAActorPredicateCount}));
     const provisionB = await api(base, '/api/admin/koin/accounts/'+memberB+'/provision', {
