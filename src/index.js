@@ -161,6 +161,19 @@ function auditStatement(env,actor,action,entityType,entityId,metadata={},request
 async function audit(env,actor,action,entityType,entityId,metadata={},request=null){
   await auditStatement(env,actor,action,entityType,entityId,metadata,request).run();
 }
+export async function redactExpiredAuditIps(env,now=new Date()){
+  const timestamp=now instanceof Date?now:new Date(now);
+  if(!Number.isFinite(timestamp.getTime()))throw new TypeError('Invalid audit retention timestamp.');
+  const cutoff=new Date(timestamp.getTime()-90*24*60*60*1000).toISOString();
+  const redact=env.DB.prepare(`UPDATE audit_logs
+    SET metadata_json=json_remove(metadata_json,'$.request.ip','$.request.userAgent')
+    WHERE created_at<? AND json_valid(metadata_json)
+      AND json_extract(metadata_json,'$.request.ip') IS NOT NULL`).bind(cutoff);
+  const report=env.DB.prepare(`INSERT INTO audit_ip_retention_runs(id,cutoff_at,redacted_records,executed_at)
+    VALUES(?,?,changes(),?)`).bind(uuid(),cutoff,timestamp.toISOString());
+  const results=await env.DB.batch([redact,report]);
+  return Number(results[0]?.meta?.changes||0);
+}
 async function marketData() {
   return getLiveMarketSnapshot();
 }
@@ -1277,10 +1290,16 @@ if (path === '/api/auth/logout' && method === 'POST') {
 }
 
 export default {
-  async scheduled(_controller, env, ctx) {
+  async scheduled(controller, env, ctx) {
     ctx.waitUntil(settleDueRounds(env).catch(error => {
       console.error('BINER Koin scheduled recovery failure', error?.stack || error);
     }));
+    const scheduledAt=new Date(Number(controller?.scheduledTime||Date.now()));
+    if(scheduledAt.getUTCHours()===0&&scheduledAt.getUTCMinutes()===0){
+      ctx.waitUntil(redactExpiredAuditIps(env).catch(error=>{
+        console.error('BINER audit IP retention failure',error?.stack||error);
+      }));
+    }
   },
   async fetch(request, env, ctx) {
     try {
