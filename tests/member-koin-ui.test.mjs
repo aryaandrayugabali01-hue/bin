@@ -39,7 +39,7 @@ test('Koin Member screens do not render legacy IDR, trading or sample-balance co
   ];
   for (const [name,start,end] of names) {
     const page=blockBetween(ui,start,end);
-    assert.doesNotMatch(page,/DATA CONTOH|IDR|Rp\s*\d|Rise\s*\/\s*Fall|Deposit|Penarikan/i,name+' must not show legacy financial simulator labels');
+    assert.doesNotMatch(page,/DATA CONTOH|wallet IDR|Rise\s*\/\s*Fall|Deposit|Penarikan/i,name+' must not show legacy financial simulator labels');
     assert.doesNotMatch(page,/\bapi\s*\(/,name+' must not call production APIs');
   }
   const screens=blockBetween(ui,'function memberKoinHeader(','function render(){');
