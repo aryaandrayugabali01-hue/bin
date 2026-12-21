@@ -5159,8 +5159,9 @@ function memberKoinEmptyState(title,description,page,label){
 
 function memberKoinHomeView(){
  const user=state.user||{},account=state.koinAccount||{},accountLoaded=Boolean(state.koinAccount),stats=state.koinRoundStats||{},rounds=state.koinRounds||[];
- const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta'}).format(new Date());
- const todayRounds=rounds.filter(round=>String(round.createdAt||'').slice(0,10)===today&&round.status==='SETTLED');
+ const jakartaDate=value=>{const date=new Date(value);return Number.isFinite(date.getTime())?new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta'}).format(date):''};
+ const today=jakartaDate(new Date());
+ const todayRounds=rounds.filter(round=>jakartaDate(round.createdAt)===today&&round.status==='SETTLED');
  const net=memberKoinNet(todayRounds);
  const total=accountLoaded?memberKoinFormat(account.total??0):'—';
  const available=accountLoaded?memberKoinFormat(account.available??0):'—';
