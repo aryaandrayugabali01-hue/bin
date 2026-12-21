@@ -3,7 +3,7 @@ import test from 'node:test';
 import { readdir, readFile } from 'node:fs/promises';
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID, webcrypto } from 'node:crypto';
-import worker from '../src/index.js';
+import worker, { redactExpiredAuditIps } from '../src/index.js';
 
 if (!globalThis.crypto) globalThis.crypto = webcrypto;
 
@@ -216,4 +216,46 @@ test('Owner transaction monitor includes pending records, historical Member/Admi
   assert.equal(viewAudit.entity_type,'TRANSACTION_MONITOR');
   assert.equal(viewAudit.entity_id,'LEGACY_DEPOSIT_WITHDRAWAL');
   assert.equal(JSON.parse(viewAudit.metadata_json).includesHistoricalLocation,true);
+});
+
+test('90-day audit retention removes expired raw IP and User-Agent while preserving immutable audit data',async t=>{
+  const database=new DatabaseSync(':memory:');
+  t.after(()=>database.close());
+  const migrations=(await readdir(new URL('../migrations/',import.meta.url)))
+    .filter(name=>/^\\d{4}_.+\\.sql$/.test(name)).sort();
+  for(const name of migrations)database.exec(await readFile(new URL('../migrations/'+name,import.meta.url),'utf8'));
+  const adminId=randomUUID();
+  addUser(database,adminId,'admin','retention-admin@biner.test');
+  const now=new Date(),oldAt=new Date(now.getTime()-91*24*60*60*1000).toISOString();
+  const recentAt=new Date(now.getTime()-30*24*60*60*1000).toISOString();
+  const oldId=randomUUID(),recentId=randomUUID();
+  const insert=database.prepare(`INSERT INTO audit_logs
+    (id,actor_user_id,action,entity_type,entity_id,metadata_json,created_at) VALUES(?,?,?,?,?,?,?)`);
+  const metadata=id=>JSON.stringify({
+    reason:'Retain operational context',request:{ip:'198.51.100.101',userAgent:'retention-test-agent',city:'Majalaya',region:'West Java',country:'ID'},
+    correlationId:id
+  });
+  insert.run(oldId,adminId,'KOIN_PROVISIONED','KOIN_OPERATION','old-operation',metadata('old'),oldAt);
+  insert.run(recentId,adminId,'KOIN_PROVISIONED','KOIN_OPERATION','recent-operation',metadata('recent'),recentAt);
+  const redacted=await redactExpiredAuditIps({DB:new SqliteD1(database)},now);
+  assert.equal(redacted,1);
+  const oldRow=database.prepare('SELECT action,entity_id,metadata_json,created_at FROM audit_logs WHERE id=?').get(oldId);
+  const oldMetadata=JSON.parse(oldRow.metadata_json);
+  assert.equal(oldRow.action,'KOIN_PROVISIONED');
+  assert.equal(oldRow.entity_id,'old-operation');
+  assert.equal(oldMetadata.reason,'Retain operational context');
+  assert.equal(oldMetadata.request.ip,undefined);
+  assert.equal(oldMetadata.request.userAgent,undefined);
+  assert.equal(oldMetadata.request.city,'Majalaya');
+  assert.equal(oldMetadata.request.region,'West Java');
+  assert.equal(oldMetadata.correlationId,'old');
+  const recentMetadata=JSON.parse(database.prepare('SELECT metadata_json FROM audit_logs WHERE id=?').get(recentId).metadata_json);
+  assert.equal(recentMetadata.request.ip,'198.51.100.101','records younger than 90 days retain IP until expiry');
+  assert.equal(recentMetadata.request.userAgent,'retention-test-agent');
+  const report=database.prepare('SELECT cutoff_at,redacted_records,executed_at FROM audit_ip_retention_runs ORDER BY executed_at DESC LIMIT 1').get();
+  assert.equal(Number(report.redacted_records),1);
+  assert.ok(report.cutoff_at&&report.executed_at);
+  assert.throws(()=>database.prepare("UPDATE audit_logs SET action='TAMPERED' WHERE id=?").run(oldId),/audit log entries are immutable/);
+  assert.throws(()=>database.prepare('DELETE FROM audit_logs WHERE id=?').run(oldId),/audit log entries are immutable/);
+  assert.throws(()=>database.prepare('UPDATE audit_ip_retention_runs SET redacted_records=0').run(),/audit IP retention run records are immutable/);
 });
