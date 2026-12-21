@@ -54,7 +54,8 @@ test('restored snapshot verifier requires Owner singleton, assignment migration 
   assert.match(verifier, /effective_at<=/);
   assert.match(verifier, /global-winrate-default-50-20261218/);
   assert.match(verifier, /POLICY_ENABLED/);
-  assert.match(verifier, /NEW[.]stake_cents\s*>\s*5000000/);
+  assert.match(verifier, /assert[.]match\(stakeTrigger,\/NEW\[.\]stake_cents/);
+  assert.match(assignmentMigration, /NEW[.]stake_cents\s*>\s*5000000/);
   assert.match(verifier, /BTC\/USDT/);
   assert.match(verifier, /XAU\/USD/);
   assert.match(verifier, /BACKUP_RESTORE_VERIFIED: PASS/);
