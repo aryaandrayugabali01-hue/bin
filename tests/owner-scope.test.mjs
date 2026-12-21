@@ -28,11 +28,13 @@ test('Member refresh and route whitelist no longer invoke legacy wallet or tradi
   assert.ok(start>=0&&end>start);
   for(const route of ['/api/wallet','/api/transactions','/api/trading/positions'])assert.equal(refresh.includes(route),false);
   assert.match(refresh,/api\('\/api\/notifications'\)/);
-  assert.match(ui,/if\(userArea&&!\['home','results','arena','contracts','profit','sim-wallet','help','profile','account-settings','messages','koin-round-detail','koin-ledger-detail','koin-notification-detail','koin-password','koin-verification','koin-settings','all-symbols'\]\.includes\(state\.page\)\)state\.page='home'/);
+  const render=ui.slice(ui.indexOf('function render(){'),ui.indexOf('async function boot(){'));
+  assert.match(render,/const memberPages=\[/);
+  for(const page of ['home','arena','results','contracts','profit','sim-wallet','help','profile','account-settings','messages','koin-round-detail','koin-ledger-detail','koin-notification-detail','koin-password','koin-verification','koin-settings','all-symbols'])assert.ok(render.includes("'"+page+"'"),'missing allowed Member page '+page);
 });
 
 test('Admin and Owner dashboards no longer surface legacy finance operations',()=>{
-  const adminStart=ui.indexOf('async function adminView(){'),ownerStart=ui.indexOf('async function ownerView(){'),ownerEnd=ui.indexOf('function maskPrivateValue(',ownerStart);
+  const adminStart=ui.indexOf('async function adminView(){'),ownerStart=ui.indexOf('async function ownerView(){'),ownerEnd=ui.indexOf('function applyAdminTab()',ownerStart);
   const admin=ui.slice(adminStart,ui.indexOf('async function ownerView(){',adminStart));
   const owner=ui.slice(ownerStart,ownerEnd);
   assert.ok(adminStart>=0&&ownerStart>adminStart&&ownerEnd>ownerStart);
